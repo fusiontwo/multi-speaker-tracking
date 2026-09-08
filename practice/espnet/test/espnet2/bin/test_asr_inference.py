@@ -1,0 +1,767 @@
+import logging
+import string
+from argparse import ArgumentParser
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+import yaml
+from packaging.version import parse as V
+
+from espnet2.bin.asr_inference import Speech2Text, get_parser, main
+from espnet2.bin.asr_inference_streaming import Speech2TextStreaming
+from espnet2.bin.whisper_export_vocabulary import export_vocabulary
+from espnet2.legacy.nets.beam_search import Hypothesis
+from espnet2.tasks.asr import ASRTask
+from espnet2.tasks.enh_s2t import EnhS2TTask
+from espnet2.tasks.lm import LMTask
+
+is_torch_2_6_plus = V(torch.__version__) >= V("2.6.0")
+
+
+def test_get_parser():
+    assert isinstance(get_parser(), ArgumentParser)
+
+
+def test_main():
+    with pytest.raises(SystemExit):
+        main()
+
+
+@pytest.fixture()
+def token_list(tmp_path: Path):
+    with (tmp_path / "tokens.txt").open("w") as f:
+        f.write("<blank>\n")
+        for c in string.ascii_letters:
+            f.write(f"{c}\n")
+        f.write("<unk>\n")
+        f.write("<sos/eos>\n")
+    return tmp_path / "tokens.txt"
+
+
+@pytest.fixture()
+def asr_config_file(tmp_path: Path, token_list):
+    # Write default configuration file
+    ASRTask.main(
+        cmd=[
+            "--dry_run",
+            "true",
+            "--output_dir",
+            str(tmp_path / "asr"),
+            "--token_list",
+            str(token_list),
+            "--token_type",
+            "char",
+            "--decoder",
+            "rnn",
+        ]
+    )
+    return tmp_path / "asr" / "config.yaml"
+
+
+@pytest.fixture()
+def lm_config_file(tmp_path: Path, token_list):
+    # Write default configuration file
+    LMTask.main(
+        cmd=[
+            "--dry_run",
+            "true",
+            "--output_dir",
+            str(tmp_path / "lm"),
+            "--token_list",
+            str(token_list),
+            "--token_type",
+            "char",
+        ]
+    )
+    return tmp_path / "lm" / "config.yaml"
+
+
+@pytest.mark.execution_timeout(5)
+def test_Speech2Text(asr_config_file, lm_config_file):
+    speech2text = Speech2Text(
+        asr_train_config=asr_config_file, lm_train_config=lm_config_file, beam_size=1
+    )
+    speech = np.random.randn(1000)
+    results = speech2text(speech)
+    for text, token, token_int, hyp in results:
+        assert isinstance(text, str)
+        assert isinstance(token[0], str)
+        assert isinstance(token_int[0], int)
+        assert isinstance(hyp, Hypothesis)
+
+
+@pytest.mark.execution_timeout(10)
+def test_Speech2Text_quantized(asr_config_file, lm_config_file):
+    speech2text = Speech2Text(
+        asr_train_config=asr_config_file,
+        lm_train_config=lm_config_file,
+        beam_size=1,
+        quantize_asr_model=True,
+        quantize_lm=True,
+    )
+    speech = np.random.randn(1000)
+    results = speech2text(speech)
+    for text, token, token_int, hyp in results:
+        assert isinstance(text, str)
+        assert isinstance(token[0], str)
+        assert isinstance(token_int[0], int)
+        assert isinstance(hyp, Hypothesis)
+
+
+@pytest.fixture()
+def asr_config_file_transformer(tmp_path: Path, token_list):
+    # A decoder whose scorers are batch scorers, as required by batch decoding
+    ASRTask.main(
+        cmd=[
+            "--dry_run",
+            "true",
+            "--output_dir",
+            str(tmp_path / "asr_transformer"),
+            "--token_list",
+            str(token_list),
+            "--token_type",
+            "char",
+            "--decoder",
+            "transformer",
+        ]
+    )
+    return tmp_path / "asr_transformer" / "config.yaml"
+
+
+@pytest.mark.execution_timeout(60)
+@pytest.mark.parametrize("ctc_weight", [0.0, 0.3])
+def test_Speech2Text_batch_decode(
+    asr_config_file_transformer, lm_config_file, ctc_weight
+):
+    """`batch_decode` must reproduce the per-utterance results."""
+    kwargs = dict(
+        asr_train_config=asr_config_file_transformer,
+        lm_train_config=lm_config_file,
+        beam_size=2,
+        ctc_weight=ctc_weight,
+        lm_weight=0.3,
+    )
+    single = Speech2Text(batch_size=1, **kwargs)
+    batched = Speech2Text(batch_size=3, **kwargs)
+    # both are randomly initialized, so make them the same model
+    batched.asr_model.load_state_dict(single.asr_model.state_dict())
+    batched.beam_search.nn_dict.load_state_dict(single.beam_search.nn_dict.state_dict())
+
+    lengths = [16000, 12000, 20000]
+    speeches = [np.random.randn(n) for n in lengths]
+
+    # the encoder sees one utterance at a time in both cases, so that the
+    # comparison isolates the beam search from feature-extraction padding
+    expected = [single(s) for s in speeches]
+    encs = []
+    for n, sp in zip(lengths, speeches):
+        enc, enc_olens = batched.asr_model.encode(
+            speech=torch.tensor(sp).float().unsqueeze(0),
+            speech_lengths=torch.tensor([n]),
+        )
+        encs.append(enc[0, : enc_olens[0]])
+
+    padded = torch.zeros(len(encs), max(e.size(0) for e in encs), encs[0].size(1))
+    for i, e in enumerate(encs):
+        padded[i, : e.size(0)] = e
+    enc_lengths = torch.tensor([e.size(0) for e in encs])
+    nbest_hyps = batched.beam_search(
+        x=padded,
+        x_lengths=enc_lengths,
+        maxlenratio=batched.maxlenratio,
+        minlenratio=batched.minlenratio,
+    )
+    actual = [batched._hyps_to_results(hyps) for hyps in nbest_hyps]
+
+    assert len(actual) == len(speeches)
+    for exp, act in zip(expected, actual):
+        assert [e[1] for e in exp] == [a[1] for a in act]
+        np.testing.assert_allclose(
+            float(exp[0][3].score), float(act[0][3].score), rtol=1e-4
+        )
+
+
+@pytest.mark.execution_timeout(60)
+def test_Speech2Text_batch_decode_end_to_end(asr_config_file_transformer):
+    """`batch_decode` accepts a collated batch and restores the input order."""
+    batched = Speech2Text(
+        asr_train_config=asr_config_file_transformer, beam_size=2, batch_size=3
+    )
+    lengths = [16000, 12000, 20000]
+    padded = torch.zeros(len(lengths), max(lengths))
+    for i, n in enumerate(lengths):
+        padded[i, :n] = torch.randn(n)
+
+    results = batched.batch_decode(padded, torch.tensor(lengths))
+    assert len(results) == len(lengths)
+    for res in results:
+        text, token, token_int, hyp = res[0]
+        assert isinstance(text, str)
+        assert isinstance(hyp, Hypothesis)
+
+    # decoding the same utterances in a different order gives the same results
+    perm = [2, 0, 1]
+    shuffled = batched.batch_decode(
+        padded[perm], torch.tensor([lengths[i] for i in perm])
+    )
+    for j, i in enumerate(perm):
+        assert [r[1] for r in shuffled[j]] == [r[1] for r in results[i]]
+        # compare scores too, so that a wrong permutation is still caught when
+        # two utterances happen to decode to the same tokens
+        np.testing.assert_allclose(
+            [float(r[3].score) for r in shuffled[j]],
+            [float(r[3].score) for r in results[i]],
+            rtol=1e-5,
+        )
+
+
+def test_Speech2Text_batch_decode_rejects_non_batch_scorer(
+    asr_config_file, lm_config_file
+):
+    """The RNN decoder is not a batch scorer, so batching must be refused."""
+    with pytest.raises(NotImplementedError):
+        Speech2Text(
+            asr_train_config=asr_config_file,
+            lm_train_config=lm_config_file,
+            beam_size=1,
+            batch_size=2,
+        )
+
+
+@pytest.mark.execution_timeout(60)
+def test_Speech2Text_batch_decode_rtf_log_contract(asr_config_file_transformer, caplog):
+    """Keep the log lines `calculate_rtf.py` parses one-per-utterance.
+
+    `pyscripts/utils/calculate_rtf.py` reads a decoding start time from every
+    `INFO: speech length: <int>` line and an end time from every
+    `INFO: ... best hypo` line, and asserts the two counts match. Logging one
+    line for the whole batch, or pluralizing the wording, breaks the recipe at
+    stage 12 without breaking any decoding result.
+    """
+    batched = Speech2Text(
+        asr_train_config=asr_config_file_transformer, beam_size=2, batch_size=3
+    )
+    lengths = [16000, 12000, 20000]
+    padded = torch.zeros(len(lengths), max(lengths))
+    for i, n in enumerate(lengths):
+        padded[i, :n] = torch.randn(n)
+
+    with caplog.at_level(logging.INFO):
+        batched.batch_decode(padded, torch.tensor(lengths))
+
+    # calculate_rtf.py matches "INFO: " immediately followed by the marker,
+    # against the formatted line, so reproduce that exactly. A prefix inserted
+    # between the level and the marker is enough to break it.
+    lines = [f"{r.levelname}: {r.getMessage()}" for r in caplog.records]
+    starts = [ln for ln in lines if "INFO: speech length" in ln]
+    ends = [ln for ln in lines if "INFO: best hypo" in ln]
+    assert len(starts) == len(lengths), starts
+    assert len(ends) == len(lengths), [ln for ln in lines if "best hypo" in ln]
+    # each start line must parse the way calculate_rtf.py parses it
+    for line in starts:
+        int(line.split("speech length: ")[1])
+
+
+@pytest.fixture()
+def asr_config_file_streaming(tmp_path: Path, token_list):
+    # Write default configuration file
+    ASRTask.main(
+        cmd=[
+            "--dry_run",
+            "true",
+            "--output_dir",
+            str(tmp_path / "asr_streaming"),
+            "--token_list",
+            str(token_list),
+            "--token_type",
+            "char",
+            "--decoder",
+            "transformer",
+            "--encoder",
+            "contextual_block_transformer",
+        ]
+    )
+    return tmp_path / "asr_streaming" / "config.yaml"
+
+
+@pytest.mark.execution_timeout(20)
+def test_Speech2Text_streaming(asr_config_file_streaming, lm_config_file):
+    file = open(asr_config_file_streaming, "r", encoding="utf-8")
+    asr_train_config = file.read()
+    asr_train_config = yaml.full_load(asr_train_config)
+    asr_train_config["frontend"] = "default"
+    asr_train_config["encoder_conf"] = {
+        "look_ahead": 16,
+        "hop_size": 16,
+        "block_size": 40,
+    }
+    # Change the configuration file
+    with open(asr_config_file_streaming, "w", encoding="utf-8") as files:
+        yaml.dump(asr_train_config, files)
+    speech2text = Speech2TextStreaming(
+        asr_train_config=asr_config_file_streaming,
+        lm_train_config=lm_config_file,
+        beam_size=1,
+    )
+    speech = np.random.randn(10000)
+    for sim_chunk_length in [1, 32, 128, 512, 1024, 2048]:
+        if (len(speech) // sim_chunk_length) > 1:
+            for i in range(len(speech) // sim_chunk_length):
+                speech2text(
+                    speech=speech[i * sim_chunk_length : (i + 1) * sim_chunk_length],
+                    is_final=False,
+                )
+            results = speech2text(
+                speech[(i + 1) * sim_chunk_length : len(speech)], is_final=True
+            )
+        else:
+            results = speech2text(speech)
+        for text, token, token_int, hyp in results:
+            assert isinstance(text, str)
+            assert isinstance(token[0], str)
+            assert isinstance(token_int[0], int)
+            assert isinstance(hyp, Hypothesis)
+
+    # Test edge case: https://github.com/espnet/espnet/pull/4216
+    file = open(asr_config_file_streaming, "r", encoding="utf-8")
+    asr_train_config = file.read()
+    asr_train_config = yaml.full_load(asr_train_config)
+    asr_train_config["frontend"] = "default"
+    asr_train_config["frontend_conf"] = {
+        "n_fft": 256,
+        "win_length": 256,
+        "hop_length": 128,
+    }
+    # Change the configuration file
+    with open(asr_config_file_streaming, "w", encoding="utf-8") as files:
+        yaml.dump(asr_train_config, files)
+    speech2text = Speech2TextStreaming(
+        asr_train_config=asr_config_file_streaming,
+        lm_train_config=lm_config_file,
+        beam_size=1,
+    )
+    # edge case: speech is exactly multiple of sim_chunk_length, e.g., 10240 = 5 x 2048
+    speech = np.random.randn(10240)
+    for sim_chunk_length in [1, 32, 64, 128, 512, 1024, 2048]:
+        if (len(speech) // sim_chunk_length) > 1:
+            for i in range(len(speech) // sim_chunk_length):
+                speech2text(
+                    speech=speech[i * sim_chunk_length : (i + 1) * sim_chunk_length],
+                    is_final=False,
+                )
+            results = speech2text(
+                speech[(i + 1) * sim_chunk_length : len(speech)], is_final=True
+            )
+        else:
+            results = speech2text(speech)
+        for text, token, token_int, hyp in results:
+            assert isinstance(text, str)
+            assert isinstance(token[0], str)
+            assert isinstance(token_int[0], int)
+            assert isinstance(hyp, Hypothesis)
+
+
+@pytest.fixture()
+def enh_asr_config_file(tmp_path: Path, token_list):
+    # Write default configuration file
+    EnhS2TTask.main(
+        cmd=[
+            "--dry_run",
+            "true",
+            "--output_dir",
+            str(tmp_path / "enh_asr"),
+            "--token_list",
+            str(token_list),
+            "--token_type",
+            "char",
+            "--asr_decoder",
+            "rnn",
+        ]
+    )
+    return tmp_path / "enh_asr" / "config.yaml"
+
+
+@pytest.mark.execution_timeout(5)
+def test_EnhS2T_Speech2Text(enh_asr_config_file, lm_config_file):
+    speech2text = Speech2Text(
+        asr_train_config=enh_asr_config_file,
+        lm_train_config=lm_config_file,
+        beam_size=1,
+        enh_s2t_task=True,
+    )
+    speech = np.random.randn(10240)
+    results = speech2text(speech)
+    for ret in results:
+        for text, token, token_int, hyp in ret:
+            assert isinstance(text, str)
+            assert isinstance(token[0], str)
+            assert isinstance(token_int[0], int)
+            assert isinstance(hyp, Hypothesis)
+
+
+@pytest.fixture()
+def token_list_hugging_face(tmp_path: Path, request):
+    max_tokens = request.param if hasattr(request, "param") else 250023
+    with (tmp_path / "tokens_hugging_face.txt").open("w") as f:
+        f.write("<s>\n")
+        f.write("<pad>\n")
+        f.write("</s>\n")
+        f.write("<unk>\n")
+        for c in range(max_tokens):
+            f.write(f"{c}\n")
+    return tmp_path / "tokens_hugging_face.txt"
+
+
+@pytest.fixture()
+def token_list_whisper(tmp_path: Path):
+    pytest.importorskip("whisper")
+    tknlist_path = tmp_path / "token_whisper.txt"
+    tknlist_path.touch()
+
+    export_vocabulary(
+        output=str(tknlist_path),
+        whisper_model="whisper_multilingual",
+        whisper_language="en",
+        log_level="INFO",
+    )
+    return tmp_path / "token_whisper.txt"
+
+
+@pytest.fixture()
+def token_list_whisper_lang_add(tmp_path: Path):
+    add_tknlist_path = tmp_path / "add_token_list.txt"
+    with open(add_tknlist_path, "w") as f:
+        f.write("<|er|>\n")
+    return tmp_path / "add_token_list.txt"
+
+
+@pytest.fixture()
+def token_list_whisper_lang(tmp_path: Path, token_list_whisper_lang_add):
+    pytest.importorskip("whisper")
+    tknlist_path = tmp_path / "token_whisper_lang.txt"
+    tknlist_path.touch()
+
+    export_vocabulary(
+        output=str(tknlist_path),
+        whisper_model="whisper_multilingual",
+        whisper_language="en",
+        log_level="INFO",
+        add_token_file_name=str(token_list_whisper_lang_add),
+    )
+    return tmp_path / "token_whisper_lang.txt"
+
+
+@pytest.mark.skipif(not is_torch_2_6_plus, reason="Require torch 2.6.0+")
+@pytest.mark.parametrize(
+    "model_name_or_path",
+    [
+        "hf-internal-testing/tiny-random-MBartModel",
+    ],
+)
+@pytest.mark.parametrize("token_list_hugging_face", [250023], indirect=True)
+@pytest.mark.execution_timeout(30)
+def test_Speech2Text_hugging_face(
+    asr_config_file, token_list_hugging_face, model_name_or_path
+):
+    file = open(asr_config_file, "r", encoding="utf-8")
+    asr_train_config = file.read()
+    asr_train_config = yaml.full_load(asr_train_config)
+    asr_train_config["token_type"] = "hugging_face"
+    asr_train_config["bpemodel"] = "facebook/mbart-large-50-many-to-many-mmt"
+    asr_train_config["token_list"] = str(token_list_hugging_face)
+    asr_train_config["model_conf"]["ignore_id"] = 1
+    asr_train_config["model_conf"]["sym_blank"] = "<pad>"
+    asr_train_config["model_conf"]["sym_sos"] = "<s>"
+    asr_train_config["model_conf"]["sym_eos"] = "</s>"
+    asr_train_config["decoder"] = "hugging_face_transformers"
+    asr_train_config["decoder_conf"] = {
+        "model_name_or_path": model_name_or_path,
+    }
+    # Change the configuration file
+    with open(asr_config_file, "w", encoding="utf-8") as files:
+        yaml.dump(asr_train_config, files)
+    speech2text = Speech2Text(
+        asr_train_config=asr_config_file,
+        hugging_face_decoder=True,
+        hugging_face_decoder_conf={"num_beams": 2, "max_new_tokens": 4},
+        ctc_weight=0.0,
+    )
+    speech = np.random.randn(1000)
+    results = speech2text(speech)
+    for text, token, token_int, hyp in results:
+        assert isinstance(text, str)
+        assert isinstance(token[0], str)
+        assert isinstance(token_int[0], int)
+        assert isinstance(hyp, Hypothesis)
+
+
+@pytest.mark.skipif(not is_torch_2_6_plus, reason="Require torch 2.6.0+")
+@pytest.mark.parametrize(
+    "model_name_or_path",
+    [
+        # test a model with tokenizer.padding_side=="left"
+        "hf-internal-testing/tiny-random-LlamaForCausalLM",
+        # test a model with tokenizer.padding_side=="right"
+        "hf-internal-testing/tiny-random-BloomForCausalLM",
+    ],
+)
+@pytest.mark.parametrize("prefix", ["prefix", ""])
+@pytest.mark.parametrize("postfix", ["postfix", ""])
+@pytest.mark.parametrize("token_list_hugging_face", [1020], indirect=True)
+@pytest.mark.execution_timeout(60)
+def test_Speech2Text_hugging_face_causal_lm(
+    asr_config_file, token_list_hugging_face, model_name_or_path, prefix, postfix
+):
+    file = open(asr_config_file, "r", encoding="utf-8")
+    asr_train_config = file.read()
+    asr_train_config = yaml.full_load(asr_train_config)
+    asr_train_config["token_type"] = "hugging_face"
+    asr_train_config["bpemodel"] = model_name_or_path
+    asr_train_config["token_list"] = str(token_list_hugging_face)
+    asr_train_config["model_conf"]["ignore_id"] = 1
+    asr_train_config["model_conf"]["sym_blank"] = "<pad>"
+    asr_train_config["model_conf"]["sym_sos"] = "<s>"
+    asr_train_config["model_conf"]["sym_eos"] = "</s>"
+    asr_train_config["decoder"] = "hugging_face_transformers"
+    asr_train_config["decoder_conf"] = {
+        "model_name_or_path": model_name_or_path,
+        "causal_lm": True,
+        "prefix": prefix,
+        "postfix": postfix,
+    }
+    # Change the configuration file
+    with open(asr_config_file, "w", encoding="utf-8") as files:
+        yaml.dump(asr_train_config, files)
+    speech2text = Speech2Text(
+        asr_train_config=asr_config_file,
+        hugging_face_decoder=True,
+        hugging_face_decoder_conf={"num_beams": 2, "max_new_tokens": 4},
+        ctc_weight=0.0,
+    )
+    speech = np.random.randn(1000)
+    results = speech2text(speech)
+    for text, token, token_int, hyp in results:
+        assert isinstance(text, str)
+        assert isinstance(token[0], str)
+        assert isinstance(token_int[0], int)
+        assert isinstance(hyp, Hypothesis)
+
+
+@pytest.fixture()
+def asr_config_file_pit(tmp_path: Path, token_list):
+    # Write default configuration file
+    ASRTask.main(
+        cmd=[
+            "--dry_run",
+            "true",
+            "--output_dir",
+            str(tmp_path / "asr_pit"),
+            "--token_list",
+            str(token_list),
+            "--token_type",
+            "char",
+            "--decoder",
+            "transformer",
+            "--encoder",
+            "transformer_multispkr",
+        ]
+    )
+    return tmp_path / "asr_pit" / "config.yaml"
+
+
+@pytest.mark.execution_timeout(20)
+def test_Speech2Text_pit(asr_config_file_pit, lm_config_file):
+    file = open(asr_config_file_pit, "r", encoding="utf-8")
+    asr_train_config = file.read()
+    asr_train_config = yaml.full_load(asr_train_config)
+    asr_train_config["frontend"] = "default"
+    asr_train_config["encoder_conf"] = {"num_inf": 2}
+    asr_train_config["ctc_conf"] = {"reduce": False}
+    asr_train_config["model"] = "pit_espnet"
+    asr_train_config["model_conf"] = {"num_inf": 2, "num_ref": 2}
+    # Change the configuration file
+    with open(asr_config_file_pit, "w", encoding="utf-8") as files:
+        yaml.dump(asr_train_config, files)
+    speech2text = Speech2Text(
+        asr_train_config=asr_config_file_pit,
+        lm_train_config=lm_config_file,
+        beam_size=1,
+        multi_asr=True,
+    )
+    speech = np.random.randn(10000)
+    results = speech2text(speech)
+    for ret in results:
+        for text, token, token_int, hyp in ret:
+            assert isinstance(text, str)
+            assert isinstance(token[0], str)
+            assert isinstance(token_int[0], int)
+            assert isinstance(hyp, Hypothesis)
+
+
+@pytest.mark.execution_timeout(20)
+@pytest.mark.parametrize(
+    "encoder_class", ["transformer", "conformer", "e_branchformer"]
+)
+def test_Speech2Text_interctc(asr_config_file, lm_config_file, encoder_class):
+    # Change the configuration file to enable InterCTC
+    file = open(asr_config_file, "r", encoding="utf-8")
+    asr_train_config = file.read()
+    asr_train_config = yaml.full_load(asr_train_config)
+    asr_train_config["encoder"] = encoder_class
+    asr_train_config["encoder_conf"]["interctc_layer_idx"] = [1, 2]
+    asr_train_config["model_conf"]["interctc_weight"] = 0.5
+    with open(asr_config_file, "w", encoding="utf-8") as files:
+        yaml.dump(asr_train_config, files)
+
+    speech2text = Speech2Text(
+        asr_train_config=asr_config_file, lm_train_config=lm_config_file, beam_size=1
+    )
+    speech = np.random.randn(1000)
+    results, interctc_res = speech2text(speech)
+    for text, token, token_int, hyp in results:
+        assert isinstance(text, str)
+        assert isinstance(token[0], str)
+        assert isinstance(token_int[0], int)
+        assert isinstance(hyp, Hypothesis)
+
+    assert isinstance(interctc_res, dict)
+    for k, tokens in interctc_res.items():
+        assert isinstance(k, int)
+        assert isinstance(tokens, list)
+        assert isinstance(tokens[0], str)
+
+
+@pytest.mark.execution_timeout(10)
+def test_Speech2Text_whisper(
+    asr_config_file,
+    token_list_whisper,
+):
+    file = open(asr_config_file, "r", encoding="utf-8")
+    asr_train_config = file.read()
+    asr_train_config = yaml.full_load(asr_train_config)
+    asr_train_config["token_type"] = "whisper"
+    asr_train_config["bpemodel"] = "whisper_multilingual"
+    asr_train_config["token_list"] = str(token_list_whisper)
+    asr_train_config["model_conf"]["ignore_id"] = 1
+    asr_train_config["model_conf"]["sym_blank"] = "<pad>"
+    asr_train_config["model_conf"]["sym_sos"] = "<s>"
+    asr_train_config["model_conf"]["sym_eos"] = "</s>"
+    # Change the configuration file
+    with open(asr_config_file, "w", encoding="utf-8") as files:
+        yaml.dump(asr_train_config, files)
+    speech2text = Speech2Text(
+        asr_train_config=asr_config_file,
+        ctc_weight=0.0,
+        maxlenratio=-1,
+    )
+    speech = np.random.randn(1000)
+    results = speech2text(speech)
+    for text, token, token_int, hyp in results:
+        assert isinstance(text, str)
+        assert isinstance(token[0], str)
+        assert isinstance(token_int[0], int)
+        assert isinstance(hyp, Hypothesis)
+
+
+@pytest.mark.execution_timeout(50)
+def test_Speech2Text_whisper_prompt(
+    asr_config_file, token_list_whisper_lang, token_list_whisper_lang_add
+):
+    pytest.importorskip("whisper")
+    file = open(asr_config_file, "r", encoding="utf-8")
+    asr_train_config = file.read()
+    asr_train_config = yaml.full_load(asr_train_config)
+    asr_train_config["token_type"] = "whisper"
+    asr_train_config["bpemodel"] = "whisper_multilingual"
+    asr_train_config["token_list"] = str(token_list_whisper_lang)
+    asr_train_config["model_conf"]["ignore_id"] = 1
+    asr_train_config["model_conf"]["sym_blank"] = "<pad>"
+    asr_train_config["model_conf"]["sym_sos"] = "<s>"
+    asr_train_config["model_conf"]["sym_eos"] = "</s>"
+    # Change the configuration file
+    with open(asr_config_file, "w", encoding="utf-8") as files:
+        yaml.dump(asr_train_config, files)
+    speech2text = Speech2Text(
+        asr_train_config=asr_config_file,
+        ctc_weight=0.0,
+        maxlenratio=-1,
+        lang_prompt_token="<|en|> <|er|>",
+        prompt_token_file=str(token_list_whisper_lang_add),
+    )
+    speech = np.random.randn(1000)
+    results = speech2text(speech)
+    for text, token, token_int, hyp in results:
+        assert isinstance(text, str)
+        assert isinstance(token[0], str)
+        assert isinstance(token_int[0], int)
+        assert isinstance(hyp, Hypothesis)
+
+
+@pytest.mark.execution_timeout(50)
+def test_Speech2Text_whisper_nlp_prompt(
+    asr_config_file,
+    token_list_whisper,
+):
+    pytest.importorskip("whisper")
+    file = open(asr_config_file, "r", encoding="utf-8")
+    asr_train_config = file.read()
+    asr_train_config = yaml.full_load(asr_train_config)
+    asr_train_config["token_type"] = "whisper"
+    asr_train_config["bpemodel"] = "whisper_multilingual"
+    asr_train_config["token_list"] = str(token_list_whisper)
+    asr_train_config["model_conf"]["ignore_id"] = 1
+    asr_train_config["model_conf"]["sym_blank"] = "<pad>"
+    asr_train_config["model_conf"]["sym_sos"] = "<s>"
+    asr_train_config["model_conf"]["sym_eos"] = "</s>"
+    # Change the configuration file
+    with open(asr_config_file, "w", encoding="utf-8") as files:
+        yaml.dump(asr_train_config, files)
+    speech2text = Speech2Text(
+        asr_train_config=asr_config_file,
+        ctc_weight=0.0,
+        maxlenratio=-1,
+        nlp_prompt_token="Emotion Recognition",
+    )
+    speech = np.random.randn(1000)
+    results = speech2text(speech)
+    for text, token, token_int, hyp in results:
+        assert isinstance(text, str)
+        assert isinstance(token[0], str)
+        assert isinstance(token_int[0], int)
+        assert isinstance(hyp, Hypothesis)
+
+
+@pytest.mark.execution_timeout(50)
+def test_Speech2Text_whisper_lid_prompt(
+    asr_config_file,
+    token_list_whisper,
+):
+    pytest.importorskip("whisper")
+    file = open(asr_config_file, "r", encoding="utf-8")
+    asr_train_config = file.read()
+    asr_train_config = yaml.full_load(asr_train_config)
+    asr_train_config["token_type"] = "whisper"
+    asr_train_config["bpemodel"] = "whisper_multilingual"
+    asr_train_config["token_list"] = str(token_list_whisper)
+    asr_train_config["model_conf"]["ignore_id"] = 1
+    asr_train_config["model_conf"]["sym_blank"] = "<pad>"
+    asr_train_config["model_conf"]["sym_sos"] = "<s>"
+    asr_train_config["model_conf"]["sym_eos"] = "</s>"
+    # Change the configuration file
+    with open(asr_config_file, "w", encoding="utf-8") as files:
+        yaml.dump(asr_train_config, files)
+    speech2text = Speech2Text(
+        asr_train_config=asr_config_file,
+        ctc_weight=0.0,
+        maxlenratio=-1,
+        lid_prompt=True,
+    )
+    speech = np.random.randn(1000)
+    results = speech2text(speech)
+    for text, token, token_int, hyp in results:
+        assert isinstance(text, str)
+        assert isinstance(token[0], str)
+        assert isinstance(token_int[0], int)
+        assert isinstance(hyp, Hypothesis)
