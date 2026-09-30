@@ -1,0 +1,61 @@
+#### Conv-TasNet Setting
+name: Conv_Tasnet
+# gpu_ids: [0,1,2,3,6,7]
+gpu_ids: [0]
+epochs: 100
+
+#### Dataset Configure
+datasets:
+  num_workers: 4
+  # batch_size: 20
+  batch_size: 4
+  fs: 8000
+  chunk_len: 4
+  chunk_size: 32000
+  train:
+    mix_scp: ./data1/create_scp/tr_mix.scp
+    ref_scp: 
+      - ./data1/create_scp/tr_s1.scp
+      - ./data1/create_scp/tr_s2.scp
+    sr: 8000
+  val:
+    mix_scp: ./data1/create_scp/cv_mix.scp
+    ref_scp: 
+      - ./data1/create_scp/cv_s1.scp
+      - ./data1/create_scp/cv_s2.scp
+    sr: 8000
+
+#### training settings: learning rate scheme, loss
+train:
+  optimizer: adam
+  min_lr: !!float 1e-8
+  patience: 2
+  factor: 0.5
+  logging_period: 200
+  clip_norm: 200
+  num_epochs: 100
+  checkpoint: Conv-TasNet-new 
+
+optimizer_kwargs:
+  lr: !!float 1e-3
+  weight_decay: !!float 1e-5
+
+#### network configure
+net_conf:
+  N: 512              # Encoder feature
+  L: 16               # Kernel length of Encoder convolution
+  B: 128              # Bottleneck channel (Reduce feature dimension)
+  H: 512              # Hidden channel in TCN
+  P: 3                # TCN convolution kernel size
+  X: 8                # # of Convolution block
+  R: 3                # repeat # of TCN block
+  norm: gln           # global layer normalization method 
+  num_spks: 2         # # of speakers
+  activate: relu       # activation function
+  causal: false       # non-causal
+  ##skip_con: false
+
+#### resume model
+resume:
+  path: ./data1/Conv-TasNet
+  resume_state: false

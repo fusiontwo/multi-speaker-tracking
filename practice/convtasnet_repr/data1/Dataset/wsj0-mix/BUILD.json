@@ -1,0 +1,45 @@
+{
+  "dataset": "WSJ0-2mix",
+  "splits": {
+    "tr": 20000,
+    "cv": 5000,
+    "tt": 3000
+  },
+  "sample_rates": [
+    8000,
+    16000
+  ],
+  "mode": "min",
+  "official_recipe_url": "https://www.merl.com/demos/deep-clustering/create-speaker-mixtures.zip",
+  "recipe_sha256": "cf7af8fb5189ff1e1396aa96caf2e021b74d2743269ab7bed4c9da31137073e1",
+  "source_metadata": "../wsj0-source-validation.json",
+  "runtime": "GNU Octave 8.4.0 with signal 1.4.5",
+  "execution": "MERL recipe executed in memory, local paths and min mode; official training rows processed in 8 contiguous partitions and recombined in order. Project source files unchanged.",
+  "resampling": {
+    "filter_order": 40,
+    "design": "firls + Kaiser window beta=5; unit DC normalization",
+    "ratio": "1/2",
+    "reference": "https://www.mathworks.com/help/signal/ref/resample.html"
+  },
+  "matlab_bit_exact_comparison": "Not performed; no MATLAB reference outputs available.",
+  "validation_status": "passed",
+  "validation_report": "VALIDATION.json",
+  "project_code_and_configuration_unchanged": true,
+  "project_code_sha256": {
+    "utils.py": "9a77a88ce5b2f222bb62cd78842ce7c25981a264c721f12927043b86ca4f22e4",
+    "AudioReader.py": "6b3953532c276308caa09a98b7d46ed4d30d6356258b16fba757208c826e346b",
+    "trainer.py": "d5627819251b5760c33a3298e3026528c9db8b7ad10768db2725447e1c47c6a7",
+    "create_scp.py": "69d7f5b84a34d66e2eb5039e049d7713b7dd70ee40734532c0158127fd920e19",
+    "train.py": "9de84fe0ba7c8a8004f31cc8b8e12e96ad5bb364241850292efd547154519b47",
+    "DataLoaders.py": "415aa1e9f25fbc9eefb9fdb51212062d9d952d1fcc81b9d664a4689268f413f3",
+    "Separation_wav.py": "f2c5decf0e7d4302b64c4a1ca2832dd42ed172baa1ec6ac086e13c5a85695384",
+    "Separation.py": "53c45f32272ec2027a1d16877e6e88d13ef2bd133546560b8b1602ad1b39ba8d",
+    "SI_SNR.py": "7ce6f39b06456e469f0a9005b1c8dfa4788c6489efe0aca38321513d8738e0e2",
+    "Conv_TasNet.py": "a2f5609ec42f1987e0e7f1019b2e6a2bd13cb54b043774572eab98e464c591f7",
+    "environment.yml": "177526d78144bbf2472eae4d47710028c7fd00373bcf91ee720669a42fdd3c0e",
+    "options/train/train.yml": "630afef103012883769a15451746202922d0c63aa681101e25229827e7a412c0"
+  },
+  "scp_validation_report": "SCP_VALIDATION.json",
+  "loader_validation_report": "LOADER_VALIDATION.json",
+  "cpu_two_example_forward_backward": "passed; no model weights or checkpoints saved"
+}
