@@ -20,7 +20,7 @@ class Separation():
         dicts = torch.load(model, map_location='cpu')
         net.load_state_dict(dicts["model_state_dict"])
         self.logger = get_logger(__name__)
-        self.logger.info('Load checkpoint from {}, epoch {: d}'.format(model, dicts["epochs"]))
+        self.logger.info('Load checkpoint from {}, epoch {: d}'.format(model, dicts["epoch"]))
         self.net=net.cuda()
         self.device=torch.device('cuda:{}'.format(
             gpuid[0]) if len(gpuid) > 0 else 'cpu')
@@ -31,22 +31,23 @@ class Separation():
             for key, egs in tqdm.tqdm(self.mix):
                 #self.logger.info("Compute on utterance {}...".format(key))
                 egs=egs.to(self.device)
-                norm = torch.norm(egs, float('inf'))
+                # norm = torch.norm(egs,float('inf'))
+                norm = torch.norm(egs,float('inf')).item()
                 if len(self.gpuid) != 0:
                     ests=self.net(egs)
                     spks=[torch.squeeze(s.detach().cpu()) for s in ests]
                 else:
                     ests=self.net(egs)
                     spks=[torch.squeeze(s.detach()) for s in ests]
-                index = 0
+                index=0
                 for s in spks:
                     s = s[:egs.shape[0]]
-                    # norm
+                    #norm
                     s = s*norm/torch.max(torch.abs(s))
                     index += 1
                     os.makedirs(file_path+'/spk'+str(index), exist_ok=True)
                     filename=file_path+'/spk'+str(index)+'/'+key
-                    write_wav(filename, s, 8000)
+                    write_wav(filename, s.unsqueeze(0), 8000)
             self.logger.info("Compute over {:d} utterances".format(len(self.mix)))
 
 
