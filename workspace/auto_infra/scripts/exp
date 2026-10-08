@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+workflow_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ ! -x "$workflow_root/.workflow-venv/bin/python" ]]; then
+  echo '먼저 bash auto_infra/scripts/setup-workflow.sh 를 실행하세요.' >&2
+  exit 2
+fi
+# Keep the caller's PATH: a step's `python` must use the research environment.
+exec "$workflow_root/.workflow-venv/bin/python" "$workflow_root/tools/experiments.py" "$@"

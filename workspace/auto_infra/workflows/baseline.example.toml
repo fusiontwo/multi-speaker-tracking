@@ -1,0 +1,33 @@
+# Copy to auto_infra/workflows/baseline.toml and replace commands with YOUR scripts.
+# Paths are relative to workspace/, not this TOML file.
+name = "baseline-a-seed42"
+purpose = "Compare baseline A against the fixed evaluation protocol."
+data_version = "REPLACE_WITH_DATASET_AND_SPLIT_VERSION"
+metric_version = "REPLACE_WITH_EVALUATION_PROTOCOL_VERSION"
+seed = 42
+tags = ["baseline"]
+
+# Every source directory used by the commands must be covered here.
+# Include another repo-relative directory if your code lives outside workspace.
+code_paths = ["."]
+
+# Small, Git-tracked config/lock files to copy into the archived artifacts.
+# E.g. ["configs/baseline.yaml", "requirements.txt"]. No dataset files here.
+inputs = []
+
+# Require these paths relative to {artifacts} before declaring success.
+# Set this to [] for evaluation-only runs.
+required_outputs = ["checkpoints/best.pt"]
+expect_metrics = true
+
+[[steps]]
+name = "train"
+command = ["python", "train.py", "--seed", "42", "--output-dir", "{artifacts}/checkpoints"]
+
+[[steps]]
+name = "predict"
+command = ["python", "predict.py", "--checkpoint", "{artifacts}/checkpoints/best.pt", "--output", "{artifacts}/predictions.jsonl"]
+
+[[steps]]
+name = "evaluate"
+command = ["python", "evaluate.py", "--predictions", "{artifacts}/predictions.jsonl", "--output", "{metrics}"]

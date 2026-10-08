@@ -1,0 +1,13 @@
+name = "storage-check"
+purpose = "Verify workflow recording, DVC upload, GitHub sync, and restore with tiny synthetic files."
+data_version = "synthetic-no-dataset"
+metric_version = "archive-check-v1"
+tags = ["infrastructure-check"]
+code_paths = ["auto_infra"]
+inputs = ["auto_infra/requirements-workflow.txt"]
+required_outputs = ["storage-check.txt"]
+expect_metrics = true
+
+[[steps]]
+name = "check"
+command = ["python3", "auto_infra/tools/storage_check.py"]

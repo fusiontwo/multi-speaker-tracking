@@ -1,0 +1,14 @@
+# Restore an earlier run first, then pass --parent RUN_ID when running this file.
+# {parent_artifacts} points to the restored parent artifacts.
+name = "reevaluate-baseline-a"
+purpose = "Evaluate an existing checkpoint or predictions with a new metric."
+data_version = "REPLACE_WITH_DATASET_AND_SPLIT_VERSION"
+metric_version = "REPLACE_WITH_NEW_EVALUATION_PROTOCOL_VERSION"
+code_paths = ["."]
+inputs = []
+required_outputs = []
+expect_metrics = true
+
+[[steps]]
+name = "evaluate"
+command = ["python", "evaluate.py", "--predictions", "{parent_artifacts}/predictions.jsonl", "--output", "{metrics}"]
