@@ -4,7 +4,7 @@
 
 **설정 작성 → 코드·설정 커밋 → 실행 → GitHub 확인 → 해석 기록 → 체크포인트 복원.**
 
-현재 PC는 설치·저장소·5분 주기 동기화 설정이 끝나 있습니다. 아래는 직접 작성한 `train.py`, `predict.py`, `evaluate.py`를 연결하는 예시입니다. 파일명과 인자는 본인 코드에 맞게 바꾸세요.
+현재 PC는 설치·저장소·5분 주기 동기화 설정이 끝나 있습니다. 아래는 직접 작성한 `train.py`, `inference.py`, `evaluate.py`를 연결하는 예시입니다. 파일명과 인자는 본인 코드에 맞게 바꾸세요.
 
 **① `workspace/`에서 연구용 conda/venv를 활성화하고 템플릿을 복사합니다.**
 
@@ -28,7 +28,7 @@ cp auto_infra/workflows/baseline.example.toml auto_infra/workflows/baseline.toml
 
 ```bash
 # 실제 사용하는 코드·설정 파일을 모두 포함하세요.
-git add -- train.py predict.py evaluate.py
+git add -- train.py inference.py evaluate.py
 git add -A -- auto_infra
 git commit -m "Add baseline A experiment"
 
