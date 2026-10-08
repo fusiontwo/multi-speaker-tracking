@@ -1,5 +1,61 @@
 # 연구 실험 기록·보관 워크플로우
 
+## End-to-end: 내 실험 한 번 돌리고 복원하기
+
+**설정 작성 → 코드·설정 커밋 → 실행 → GitHub 확인 → 해석 기록 → 체크포인트 복원.**
+
+현재 PC는 설치·저장소·5분 주기 동기화 설정이 끝나 있습니다. 아래는 직접 작성한 `train.py`, `predict.py`, `evaluate.py`를 연결하는 예시입니다. 파일명과 인자는 본인 코드에 맞게 바꾸세요.
+
+**① `workspace/`에서 연구용 conda/venv를 활성화하고 템플릿을 복사합니다.**
+
+```bash
+cd /home/yereum/proj/multi-speaker/workspace
+cp auto_infra/workflows/baseline.example.toml auto_infra/workflows/baseline.toml
+```
+
+**② `baseline.toml`에서 아래 항목만 먼저 채웁니다.**
+
+| 항목 | 넣을 내용 |
+| --- | --- |
+| `name`, `purpose` | 실험 이름과 이번에 확인할 가설 |
+| `data_version`, `metric_version` | 데이터·분할 버전과 평가 방식 버전 |
+| 각 단계의 `command` | 본인의 학습 → 추론 → 평가 명령 |
+| `inputs`, `required_outputs` | 보관할 설정·lockfile과 반드시 생성돼야 할 산출물 |
+
+**출력 규칙 두 가지:** 체크포인트·추론 결과는 `{artifacts}` 아래에, 최종 점수는 `{metrics}`에 `{"wer": 0.123, "der": 0.087}` 같은 JSON으로 저장합니다. 템플릿에서는 `checkpoints/best.pt`가 필수입니다.
+
+**③ 실행할 코드·설정을 커밋하고 실행합니다.**
+
+```bash
+# 실제 사용하는 코드·설정 파일을 모두 포함하세요.
+git add -- train.py predict.py evaluate.py
+git add -A -- auto_infra
+git commit -m "Add baseline A experiment"
+
+bash auto_infra/scripts/exp validate auto_infra/workflows/baseline.toml
+bash auto_infra/scripts/exp run auto_infra/workflows/baseline.toml
+```
+
+실행 화면의 **`RUN_ID=...` 값을 복사**하세요. 실행 후 로그·점수·산출물 저장, DVC 전송, GitHub 기록·비교표 갱신까지 자동으로 이어집니다.
+
+**④ 보관 완료를 확인하고 해석을 남긴 뒤, 파일을 복원합니다.**
+
+```bash
+bash auto_infra/scripts/exp status
+# 해당 실행이 succeeded / uploaded / records-synced 이면 완료
+
+experiment_run_id="위에서_출력된_RUN_ID로_교체"
+bash auto_infra/scripts/exp note "$experiment_run_id" --text "기준 성능 확보. 다음 실험은 augmentation 추가."
+bash auto_infra/scripts/exp restore "$experiment_run_id"
+```
+
+- **결과 표:** [GitHub experiment-records](https://github.com/fusiontwo/multi-speaker-tracking/tree/experiment-records)
+- **복원된 파일:** `auto_infra/.workflow/restored/<RUN_ID>/artifacts/`
+- **전송만 실패했다면:** `bash auto_infra/scripts/exp sync`로 재시도합니다. 학습을 다시 돌릴 필요는 없습니다.
+- **새 metric으로 다시 평가하려면:** 아래 6절의 평가 템플릿을 수정·커밋한 뒤 `run ... --parent <RUN_ID>`로 새 평가 기록을 만듭니다.
+
+---
+
 모델, 학습, 추론, metric 코드는 직접 작성합니다. 이 도구는 TOML에 적은 명령을 순서대로 실행하고, 설정·로그·결과·체크포인트를 기록해 DVC 저장소와 GitHub에 보관합니다.
 
 - 코드 저장소: https://github.com/fusiontwo/multi-speaker-tracking
