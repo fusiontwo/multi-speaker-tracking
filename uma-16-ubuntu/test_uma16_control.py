@@ -79,7 +79,8 @@ class LifecycleTests(unittest.TestCase):
 
         def capture(args, progress, should_stop):
             try:
-                progress(phase='recording', folder=str(folder), frames=16000, duration_seconds=1)
+                progress(phase='recording', folder=str(folder), frames=16000, duration_seconds=1,
+                         active_channels=[2, 8, 9, 15])
                 ready.set()
                 for _ in range(500):
                     if should_stop():
@@ -92,13 +93,14 @@ class LifecycleTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     self.control.lock()
                 uma16.write_json(folder / 'metadata.json', {'status': 'stopped', 'frames': 16000,
-                                 'duration_seconds': 1, 'verification': {'all_16_channels_bit_exact': True}})
+                                 'duration_seconds': 1, 'active_channels': [2, 8, 9, 15],
+                                 'verification': {'all_saved_channels_bit_exact': True}})
                 finished.set()
             except BaseException as exc:
                 errors.append(exc)
                 raise
 
-        with patch('uma16.capture', side_effect=capture), redirect_stdout(io.StringIO()):
+        with patch('uma16.capture', side_effect=capture), redirect_stdout(io.StringIO()) as output:
             worker = threading.Thread(target=lambda: self.control.foreground(self.args))
             worker.start()
             try:
@@ -112,6 +114,8 @@ class LifecycleTests(unittest.TestCase):
                 worker.join(timeout=6)
             self.assertFalse(worker.is_alive())
             self.assertEqual(errors, [])
+            self.assertIn('모노 4개', output.getvalue())
+            self.assertEqual(self.control.status()['last_session']['active_channels'], [2, 8, 9, 15])
 
     def test_spawn_failure_does_not_leave_active_lock(self):
         with patch('uma16_control.subprocess.Popen', side_effect=OSError('spawn failed')):

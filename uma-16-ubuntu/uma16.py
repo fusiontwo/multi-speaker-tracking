@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ubuntu UMA16 recorder: ALSA S32_LE bytes -> WAV + 16 exact mono copies.
+"""Ubuntu UMA16 recorder: ALSA S32_LE bytes -> raw WAV + enabled mono channels.
 
 Only Python's standard library and alsa-utils are required. No gain, AGC,
 normalization, channel mixing, resampling, or floating-point audio conversion.
@@ -93,18 +93,48 @@ def check_stream(card, rate):
 
 
 def mixer_snapshot(card):
-    """Read master and all 16 channel controls; never change the mixer."""
+    """Read master and all 16 channel controls, including muted ones.
+
+    Keep the ALSA channel order; no signal-level threshold determines selection.
+    This function only reads settings. Validation is separate so that a changed
+    or invalid end state can still be saved in the session metadata.
+    """
     result = {}
     for control, count in (('Mic,0', 16), ('Mic,1', 1)):
         text = run_text(['amixer', '-c', card['id'], 'sget', control])
         values = re.findall(r'\[(-?\d+(?:\.\d+)?)dB\]\s+\[(on|off)\]', text)
         result[control] = {'text': text, 'db': [float(v[0]) for v in values],
                            'enabled': [v[1] == 'on' for v in values]}
-        if len(values) != count or any(float(db) != 0 or switch != 'on' for db, switch in values):
-            raise RuntimeError(
-                f'{control}: 모든 입력이 0 dB, unmuted여야 합니다. 현재 설정:\n{text}\n'
-                f'직접 설정하려면: amixer -c {card["id"]} sset {control} 0dB cap')
+        if len(values) != count:
+            raise RuntimeError(f'{control}: 입력 설정 {count}개를 읽을 수 없습니다. 현재 설정:\n{text}')
     return result
+
+
+def active_channels(snapshot):
+    """Validate recording conditions and return enabled physical IDs (1..16)."""
+    if not snapshot['Mic,1']['enabled'][0]:
+        raise RuntimeError('마스터 입력이 꺼져 있습니다. QasHctl의 Mic Capture Switch, 1을 켜세요.')
+    channels = [ch + 1 for ch, enabled in enumerate(snapshot['Mic,0']['enabled']) if enabled]
+    if not channels:
+        raise RuntimeError('켜진 마이크가 없습니다. QasHctl의 Mic Capture Switch, 0에서 하나 이상 켜세요.')
+    if snapshot['Mic,1']['db'][0] != 0 or any(snapshot['Mic,0']['db'][ch - 1] != 0 for ch in channels):
+        raise RuntimeError('켜진 채널과 마스터의 입력 음량은 0 dB여야 합니다. '
+                           'QasHctl의 Mic Capture Volume에서 해당 음량을 0 dB로 설정하세요.')
+    return channels
+
+
+def require_same_mixer(before, after):
+    for control in ('Mic,0', 'Mic,1'):
+        if any(before[control][field] != after[control][field] for field in ('db', 'enabled')):
+            raise RuntimeError('녹음 준비 또는 녹음 중 입력 스위치/음량이 변경됐습니다. '
+                               '설정 변경은 녹음 전에 완료하세요. raw와 시작 시 선택 채널을 보존합니다.')
+
+
+def channel_ids_or_all(channel_ids=None):
+    ids = list(range(1, CHANNELS + 1)) if channel_ids is None else list(channel_ids)
+    if not ids or any(type(ch) is not int or not 1 <= ch <= CHANNELS for ch in ids) or len(set(ids)) != len(ids):
+        raise ValueError('채널 번호는 중복 없는 1..16 정수 목록이어야 합니다.')
+    return ids
 
 
 def mono_bytes(data, channel, channels=CHANNELS, width=WIDTH):
@@ -208,37 +238,41 @@ def create_session_folder(output, label=''):
     return folder
 
 
-def recording_files(folder, rate):
+def recording_files(folder, rate, channel_ids=None):
     detail = f'{rate}Hz_PCM32'
     raw = folder / 'raw' / f'{folder.name}_raw_{CHANNELS}ch_{detail}.wav'
     channels = [folder / 'multi-array' / f'{folder.name}_channel_{ch:02d}_{detail}.wav'
-                for ch in range(1, CHANNELS + 1)]
+                for ch in channel_ids_or_all(channel_ids)]
     return raw, channels
 
 
-def split_and_measure(raw_path, folder):
+def split_and_measure(raw_path, folder, channel_ids=None):
+    channel_ids = channel_ids_or_all(channel_ids)
     folder.mkdir(exist_ok=True)
     if any(folder.iterdir()):
         raise FileExistsError(f'채널 폴더에 기존 파일이 있습니다: {folder}')
     with wave.open(str(raw_path), 'rb') as reader, ExitStack() as stack:
         check_raw(reader)
-        files = [folder / path.name for path in recording_files(folder.parent, reader.getframerate())[1]]
+        files = [folder / path.name for path in recording_files(folder.parent, reader.getframerate(), channel_ids)[1]]
         meter = Levels(reader.getframerate())
-        writers = [new_wav(stack, path, 1, reader.getframerate()) for path in files]
+        writers = {ch - 1: new_wav(stack, path, 1, reader.getframerate()) for ch, path in zip(channel_ids, files)}
         while data := reader.readframes(8192):
-            for ch, writer in enumerate(writers):
+            # Measure all raw channels for diagnosis, but only write selected ones.
+            for ch in range(CHANNELS):
                 mono = mono_bytes(data, ch)
-                writer.writeframesraw(mono)
+                if ch in writers:
+                    writers[ch].writeframesraw(mono)
                 meter.add(ch, mono)
         if meter.frames != reader.getnframes():
             raise ValueError('Truncated raw WAV')
     return files, meter.report()
 
 
-def verify_files(raw_path, files, expected_hash=None):
+def verify_files(raw_path, files, expected_hash=None, channel_ids=None):
     """Read saved files back; compare every mono sample with its raw channel."""
-    if len(files) != CHANNELS:
-        raise ValueError('Exactly 16 mono files required')
+    channel_ids = channel_ids_or_all(channel_ids)
+    if len(files) != len(channel_ids):
+        raise ValueError('선택한 채널 수와 모노 파일 수가 다릅니다.')
     digest = hashlib.sha256()
     frames = 0
     with wave.open(str(raw_path), 'rb') as raw, ExitStack() as stack:
@@ -252,14 +286,16 @@ def verify_files(raw_path, files, expected_hash=None):
             digest.update(data)
             count = len(data) // FRAME_BYTES
             frames += count
-            for ch, reader in enumerate(readers):
-                if reader.readframes(count) != mono_bytes(data, ch):
-                    raise ValueError(f'CH{ch + 1:02d}: raw/mono sample mismatch')
+            for ch, reader in zip(channel_ids, readers):
+                if reader.readframes(count) != mono_bytes(data, ch - 1):
+                    raise ValueError(f'CH{ch:02d}: raw/mono sample mismatch')
         if frames != raw.getnframes() or frames == 0:
             raise ValueError('Empty or truncated raw WAV')
     if expected_hash is not None and digest.hexdigest() != expected_hash:
         raise ValueError('Captured PCM / saved WAV payload SHA-256 mismatch')
-    return {'frames': frames, 'all_16_channels_bit_exact': True,
+    return {'frames': frames, 'all_saved_channels_bit_exact': True,
+            'verified_channel_ids': channel_ids,
+            'all_16_channels_bit_exact': True if len(channel_ids) == CHANNELS else None,
             'raw_pcm_sha256': digest.hexdigest(),
             'capture_payload_sha256_matches': True if expected_hash is not None else None}
 
@@ -269,7 +305,9 @@ def save_report(folder, meta):
              f"16 channels, {meta['sample_rate']} Hz, PCM32, {meta['frames']} frames, {meta['duration_seconds']:.3f} seconds",
              'Software capture gain: 0 dB; no normalization / AGC / mixing / resampling.',
              'PCM32 stores all ALSA S32_LE bytes, including the device padding/low bits.',
-             f"Raw/mono exact sample verification: {meta['verification']['all_16_channels_bit_exact']}",
+             f"Saved mono channels (physical IDs): {meta['active_channels']}",
+             f"Muted channels at start: {meta['muted_channels']}",
+             f"Raw/mono exact sample verification: {meta['verification']['all_saved_channels_bit_exact']}",
              '', 'CH   RMS dBFS   Peak dBFS   Loudest 100ms RMS dBFS   Near clip samples']
     for row in meta['levels']:
         lines.append(f"{row['channel']:02d}   {show_db(row['rms_dbfs']):>8}   {show_db(row['peak_dbfs']):>9}   "
@@ -285,15 +323,22 @@ def save_report(folder, meta):
 
 
 def finalize(folder, raw_path, meta, capture_hash=None):
-    files, levels = split_and_measure(raw_path, folder / 'multi-array')
-    verification = verify_files(raw_path, files, capture_hash)
+    channel_ids = channel_ids_or_all(meta.get('active_channels'))
+    meta['active_channels'] = channel_ids
+    meta['muted_channels'] = [ch for ch in range(1, CHANNELS + 1) if ch not in channel_ids]
+    files, levels = split_and_measure(raw_path, folder / 'multi-array', channel_ids)
+    verification = verify_files(raw_path, files, capture_hash, channel_ids)
+    for row in levels:
+        row['enabled_at_start'] = row['channel'] in channel_ids
     meta.update(frames=verification['frames'], duration_seconds=verification['frames'] / meta['sample_rate'],
                 levels=levels, verification=verification,
                 files={'raw': str(raw_path.relative_to(folder)),
                        'channels': [str(p.relative_to(folder)) for p in files],
                        'multichannel': str(raw_path.relative_to(folder)),
                        'individual': [str(p.relative_to(folder)) for p in files],
-                       'wav_count': CHANNELS + 1})
+                       'channel_ids': channel_ids,
+                       'raw_channel_ids': list(range(1, CHANNELS + 1)),
+                       'wav_count': len(channel_ids) + 1})
     save_report(folder, meta)
 
 
@@ -313,8 +358,10 @@ def capture(args, progress=None, should_stop=lambda: False):
     card = find_card(args.card)
     check_stream(card, args.rate)
     before = mixer_snapshot(card)
+    channel_ids = active_channels(before)
     args.output.mkdir(parents=True, exist_ok=True)
-    needed = target * FRAME_BYTES * 2 if args.seconds else args.rate * FRAME_BYTES * 20
+    saved_frame_bytes = FRAME_BYTES + WIDTH * len(channel_ids)
+    needed = (target if args.seconds else args.rate * 10) * saved_frame_bytes
     if shutil.disk_usage(args.output).free < needed + 100 * 1024**2:
         raise RuntimeError('원본 + 채널별 WAV를 저장할 공간이 부족합니다.')
     folder = create_session_folder(args.output, args.label)
@@ -325,11 +372,17 @@ def capture(args, progress=None, should_stop=lambda: False):
     meta = {'status': 'recording', 'created_at': now(), 'sample_rate': args.rate,
             'channels': CHANNELS, 'sample_format': 'S32_LE', 'wav_bits': 32, 'software_gain_db': 0,
             'requested_seconds': args.seconds, 'device': card, 'mixer_before': before,
+            'active_channels': channel_ids,
+            'muted_channels': [ch for ch in range(1, CHANNELS + 1) if ch not in channel_ids],
+            'channel_selection_source': 'Mic Capture Switch, index=0; snapshot before capture',
+            'mixer_checks': 'before countdown, immediately before capture, after capture; not continuous',
             'arecord_command': command, 'error': None}
     write_json(folder / 'metadata.json', meta)
     progress(phase='starting', folder=str(folder), sample_rate=args.rate, device=card,
-             frames=0, duration_seconds=0, software_gain_db=0)
+             frames=0, duration_seconds=0, software_gain_db=0, active_channels=channel_ids,
+             muted_channels=meta['muted_channels'])
     print(f"저장 위치: {folder}\n{card['device']} | {args.rate} Hz | 16ch | gain 0 dB", flush=True)
+    print(f'모노 저장 채널: {channel_ids} | raw: 16채널 원본', flush=True)
     for remaining in range(args.countdown, 0, -1):
         if should_stop():
             meta.update(status='cancelled', ended_at=now())
@@ -352,6 +405,8 @@ def capture(args, progress=None, should_stop=lambda: False):
     handlers = {s: signal.signal(s, request_stop) for s in (signal.SIGINT, signal.SIGTERM)}
     proc = None
     try:
+        meta['mixer_at_capture_start'] = mixer_snapshot(card)
+        require_same_mixer(before, meta['mixer_at_capture_start'])
         with ExitStack() as stack:
             writer = new_wav(stack, raw_path, CHANNELS, args.rate)
             log = stack.enter_context((folder / 'capture.log').open('w'))
@@ -399,7 +454,7 @@ def capture(args, progress=None, should_stop=lambda: False):
                     last_update = frames
                     progress(phase='recording', frames=frames, duration_seconds=frames / args.rate,
                              input_level=block_levels(block))
-                    if shutil.disk_usage(folder).free < frames * FRAME_BYTES + 100 * 1024**2:
+                    if shutil.disk_usage(folder).free < frames * WIDTH * len(channel_ids) + 100 * 1024**2:
                         raise RuntimeError('채널별 WAV용 공간이 부족해 녹음을 중단했습니다.')
             result = proc.wait(timeout=3)
             meta['arecord_returncode'] = result
@@ -431,8 +486,9 @@ def capture(args, progress=None, should_stop=lambda: False):
         meta['ended_at'] = now()
         try:
             meta['mixer_after'] = mixer_snapshot(card)
+            require_same_mixer(before, meta['mixer_after'])
         except Exception as exc:
-            meta.update(status='error', error=f"{meta.get('error') or ''}\n종료 시 입력 게인 검증 실패: {exc}".strip())
+            meta.update(status='error', error=f"{meta.get('error') or ''}\n종료 시 입력 설정 검증 실패: {exc}".strip())
         write_json(folder / 'metadata.json', meta)
     if frames:
         progress(phase='finalizing', frames=frames, duration_seconds=frames / args.rate)
@@ -448,7 +504,7 @@ def capture(args, progress=None, should_stop=lambda: False):
     if meta['status'] == 'wav_size_limit':
         print('단일 RIFF WAV 크기 한도에 도달해 종료했습니다.', flush=True)
     if frames:
-        print(f'완료: 원본 1개 + 모노 16개\n재생: arrplay "{folder}"', flush=True)
+        print(f'완료: 원본 1개 + 모노 {len(channel_ids)}개\n재생: arrplay "{folder}"', flush=True)
     else:
         print('입력 시작 전에 녹음을 취소했습니다.', flush=True)
     return 0
@@ -536,16 +592,26 @@ def playback_source(path):
     return source
 
 
+def playback_channel(path, requested=None):
+    if requested is not None:
+        return requested
+    if path.is_dir() and (path / 'metadata.json').exists():
+        meta = json.loads((path / 'metadata.json').read_text(encoding='utf-8'))
+        return channel_ids_or_all(meta.get('active_channels'))[0]
+    return 1
+
+
 def play(args):
     source = playback_source(args.path)
+    channel = playback_channel(args.path, args.channel)
     if args.check:
-        print(json.dumps(prepare_playback(source, None, args.channel, args.start, args.seconds),
+        print(json.dumps(prepare_playback(source, None, channel, args.start, args.seconds),
                          ensure_ascii=False, indent=2))
         return 0
     with tempfile.TemporaryDirectory(prefix='uma16_play_') as tmp:
         preview = Path(tmp) / 'unity_stereo.wav'
-        prepare_playback(source, preview, args.channel, args.start, args.seconds)
-        print(f'CH{args.channel:02d} → 좌/우 동일 샘플 | 재생 게인 0 dB | 자동 증폭 없음', flush=True)
+        prepare_playback(source, preview, channel, args.start, args.seconds)
+        print(f'CH{channel:02d} → 좌/우 동일 샘플 | 재생 게인 0 dB | 자동 증폭 없음', flush=True)
         print('스피커/헤드폰의 시스템 출력 볼륨은 현재 설정을 유지합니다.', flush=True)
         if shutil.which('pw-play'):
             command = ['pw-play', '--volume', '1.0', str(preview)]
@@ -585,7 +651,7 @@ def main():
     start = sub.add_parser('start', help='백그라운드 녹음 시작; arrstop으로 종료')
     recording_arguments(start, background=True)
     start.add_argument('device_index', nargs='?', help='arrdevices의 ALSA 카드 번호 또는 ID')
-    sub.add_parser('stop', help='녹음 종료 후 17개 WAV 저장·검증까지 대기')
+    sub.add_parser('stop', help='녹음 종료 후 raw + 켜진 채널 WAV 저장·검증까지 대기')
     status_parser = sub.add_parser('status', help='백그라운드 녹음 상태·경로·입력 레벨 확인')
     status_parser.add_argument('--json', action='store_true', help='자동화용 JSON 상태 출력')
     worker = sub.add_parser('_worker', help=argparse.SUPPRESS)
@@ -593,13 +659,13 @@ def main():
     worker.add_argument('--lock-fd', required=True, type=int)
     player = sub.add_parser('play', help='선택 채널을 원래 크기로 재생 (gain 0 dB)')
     player.add_argument('path', type=Path, help='세션 폴더 또는 PCM WAV 파일')
-    player.add_argument('--channel', type=int, default=1)
+    player.add_argument('--channel', type=int, help='물리 채널 번호; 기본: 세션의 첫 활성 채널, 파일은 CH1')
     player.add_argument('--start', type=float, default=0, help='재생 시작 위치(초)')
     player.add_argument('--seconds', type=float, help='재생 길이(초)')
     player.add_argument('--check', action='store_true', help='소리를 내지 않고 구간·레벨만 검사')
     player.add_argument('--gain-db', type=float, choices=(0.0,), default=0.0,
                         help='이 무증폭 버전에서는 0만 허용 (기본 0)')
-    verify = sub.add_parser('verify', help='저장된 세션의 16개 채널 전체 샘플 재검증')
+    verify = sub.add_parser('verify', help='저장된 세션의 raw + 선택 채널 전체 샘플 재검증')
     verify.add_argument('path', type=Path)
     args = parser.parse_args()
     try:
@@ -633,7 +699,9 @@ def main():
                 print(f"{card['index']} | {card['id']} | ALSA | {card['device']}")
                 print(f"  선택: arrstart {card['index']} 또는 arrstart {card['id']}")
                 snapshot = mixer_snapshot(card)
-                print('  마스터 + 마이크 16개: 모두 0 dB, unmute')
+                enabled = active_channels(snapshot)
+                print(f'  켜진 채널: {enabled} (마스터 및 해당 입력 0 dB)')
+                print(f'  저장: raw 16채널 1개 + 모노 {len(enabled)}개')
                 if args.verbose:
                     print(card['stream'])
                     print(json.dumps(snapshot, ensure_ascii=False, indent=2))
@@ -641,7 +709,8 @@ def main():
             meta = json.loads((args.path / 'metadata.json').read_text())
             result = verify_files(args.path / meta['files']['raw'],
                                   [args.path / p for p in meta['files']['channels']],
-                                  meta['verification']['raw_pcm_sha256'])
+                                  meta['verification']['raw_pcm_sha256'],
+                                  meta['files'].get('channel_ids', meta.get('active_channels')))
             print(json.dumps(result, indent=2))
         return 0
     except (OSError, ValueError, RuntimeError, wave.Error, subprocess.SubprocessError) as exc:

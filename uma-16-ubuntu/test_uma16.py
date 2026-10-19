@@ -1,9 +1,15 @@
 """Signal preservation tests; no microphone or third-party packages required."""
 import hashlib
+from argparse import Namespace
+import base64
+from contextlib import redirect_stdout
+import io
 import json
 import math
 from pathlib import Path
 import struct
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -163,11 +169,43 @@ class SignalIntegrityTests(unittest.TestCase):
         self.assertIsNone(report[1]['rms_dbfs'])
         self.assertIsNone(report[1]['peak_dbfs'])
 
-    def test_nonzero_or_muted_input_rejected(self):
-        for text in ['[100%] [-1.00dB] [on]\n' * 16, '[100%] [0.00dB] [off]\n' * 16]:
-            with patch('uma16.run_text', return_value=text):
-                with self.assertRaisesRegex(RuntimeError, '0 dB'):
-                    uma16.mixer_snapshot({'id': 'UMA16v2'})
+    @staticmethod
+    def mixer_texts(enabled=range(1, 17), master=True, gain=0, muted_gain=0):
+        channels = ''.join(f"[100%] [{gain if ch in enabled else muted_gain:.2f}dB] "
+                           f"[{'on' if ch in enabled else 'off'}]\n" for ch in range(1, 17))
+        return [channels, f"[100%] [0.00dB] [{'on' if master else 'off'}]\n"]
+
+    def snapshot(self, **kwargs):
+        with patch('uma16.run_text', side_effect=self.mixer_texts(**kwargs)):
+            return uma16.mixer_snapshot({'id': 'UMA16v2'})
+
+    def test_active_inputs_require_unity_but_muted_inputs_may_be_attenuated(self):
+        with self.assertRaisesRegex(RuntimeError, '0 dB'):
+            uma16.active_channels(self.snapshot(enabled=[2, 8], gain=-1))
+        self.assertEqual(uma16.active_channels(self.snapshot(enabled=[2, 8], muted_gain=-10)), [2, 8])
+
+    def test_partial_switch_selection_including_last_channel(self):
+        for enabled in ([2, 8, 9, 15], [16], [3, 5, 12, 14]):
+            self.assertEqual(uma16.active_channels(self.snapshot(enabled=enabled)), enabled)
+
+    def test_master_mute_and_no_enabled_channel_rejected(self):
+        with self.assertRaisesRegex(RuntimeError, '마스터'):
+            uma16.active_channels(self.snapshot(master=False))
+        with self.assertRaisesRegex(RuntimeError, '켜진 마이크'):
+            uma16.active_channels(self.snapshot(enabled=[]))
+
+    def test_unparseable_mixer_read_is_not_assumed_all_on(self):
+        with patch('uma16.run_text', return_value='[100%] [0.00dB] [on]\n' * 15):
+            with self.assertRaisesRegex(RuntimeError, '16개를 읽을 수 없습니다'):
+                uma16.mixer_snapshot({'id': 'UMA16v2'})
+
+    def test_changes_to_switches_or_volumes_are_detected(self):
+        before = self.snapshot(enabled=[2, 8])
+        uma16.require_same_mixer(before, self.snapshot(enabled=[2, 8]))
+        for after in (self.snapshot(), self.snapshot(enabled=[2, 8], master=False),
+                      self.snapshot(enabled=[2, 8], gain=-1)):
+            with self.assertRaisesRegex(RuntimeError, '변경'):
+                uma16.require_same_mixer(before, after)
 
     def test_all_seventeen_input_controls_must_be_unity(self):
         texts = ['[100%] [0.00dB] [on]\n' * 16, '[100%] [0.00dB] [on]\n']
@@ -176,6 +214,106 @@ class SignalIntegrityTests(unittest.TestCase):
             self.assertEqual(len(result['Mic,0']['db']), 16)
             self.assertEqual(result['Mic,1']['db'], [0.0])
             self.assertEqual(command.call_count, 2)
+            self.assertEqual(uma16.active_channels(result), list(range(1, 17)))
+
+    def test_sparse_selection_preserves_physical_ids_samples_and_raw(self):
+        before = self.raw.read_bytes()
+        for ids in ([2, 8, 9, 15], [16]):
+            folder = self.root / f'mono_{len(ids)}'
+            files, levels = uma16.split_and_measure(self.raw, folder, ids)
+            self.assertEqual(len(list(folder.glob('*.wav'))), len(ids))
+            for ch, path in zip(ids, files):
+                self.assertIn(f'_channel_{ch:02d}_', path.name)
+                with wave.open(str(path), 'rb') as reader:
+                    self.assertEqual(reader.readframes(len(self.frames)),
+                                     b''.join(struct.pack('<i', frame[ch - 1]) for frame in self.frames))
+            result = uma16.verify_files(self.raw, files, hashlib.sha256(self.data).hexdigest(), ids)
+            self.assertTrue(result['all_saved_channels_bit_exact'])
+            self.assertIsNone(result['all_16_channels_bit_exact'])
+            self.assertEqual(result['verified_channel_ids'], ids)
+            self.assertEqual(len(levels), 16)
+        self.assertEqual(self.raw.read_bytes(), before)
+
+    def test_wrong_sparse_channel_mapping_detected(self):
+        files, _ = uma16.split_and_measure(self.raw, self.root / 'mono', [2, 8, 9, 15])
+        with self.assertRaisesRegex(ValueError, 'CH01'):
+            uma16.verify_files(self.raw, files, channel_ids=[1, 8, 9, 15])
+        with self.assertRaisesRegex(ValueError, '파일 수'):
+            uma16.verify_files(self.raw, files[:-1], channel_ids=[2, 8, 9, 15])
+
+    def test_invalid_channel_lists_rejected(self):
+        for ids in ([], [0], [17], [2, 2], [True], ['2']):
+            with self.assertRaises(ValueError):
+                uma16.split_and_measure(self.raw, self.root / 'mono', ids)
+
+    def test_enabled_silent_channel_is_saved_without_energy_heuristic(self):
+        self.write_wav(self.raw, b'\0' * len(self.data), 16)
+        files, _ = uma16.split_and_measure(self.raw, self.root / 'mono', [16])
+        self.assertEqual(len(files), 1)
+        self.assertTrue(uma16.verify_files(self.raw, files, channel_ids=[16])['all_saved_channels_bit_exact'])
+
+    def test_partial_session_metadata_verification_and_default_playback(self):
+        folder = uma16.create_session_folder(self.root, 'partial')
+        ids = [2, 8, 9, 15]
+        raw, _ = uma16.recording_files(folder, 16000)
+        self.write_wav(raw, self.data, 16)
+        meta = {'status': 'complete', 'sample_rate': 16000, 'active_channels': ids}
+        with redirect_stdout(io.StringIO()):
+            uma16.finalize(folder, raw, meta, hashlib.sha256(self.data).hexdigest())
+        saved = json.loads((folder / 'metadata.json').read_text())
+        self.assertEqual(saved['files']['wav_count'], 5)
+        self.assertEqual(saved['files']['channel_ids'], ids)
+        self.assertEqual(saved['files']['raw_channel_ids'], list(range(1, 17)))
+        self.assertFalse(saved['levels'][0]['enabled_at_start'])
+        self.assertTrue(saved['levels'][1]['enabled_at_start'])
+        self.assertEqual(uma16.playback_channel(folder), 2)
+        self.assertEqual(uma16.playback_channel(folder, 15), 15)
+        self.assertEqual(uma16.playback_channel(raw), 1)
+        self.assertEqual(len(list(folder.rglob('*.wav'))), 5)
+        with patch('sys.argv', ['uma16.py', 'verify', str(folder)]), redirect_stdout(io.StringIO()):
+            self.assertEqual(uma16.main(), 0)
+
+    def test_capture_pipeline_with_muted_channels_and_changed_end_state(self):
+        # Exercise real pipe IO, WAV finalization and hashes without a microphone.
+        # A process emits known PCM and the ALSA rate diagnostic instead of arecord.
+        real_popen = subprocess.Popen
+        read_text = Path.read_text
+        encoded = base64.b64encode(self.data).decode('ascii')
+        producer = ("import sys,base64; print('rate : 16000',file=sys.stderr); "
+                    f"sys.stdout.buffer.write(base64.b64decode({encoded!r}))")
+        card = {'id': 'TEST_UMA16', 'index': 99999, 'device': 'test',
+                'stream': 'Capture:\nFormat: S32_LE\nChannels: 16\nRates: 16000'}
+        before = self.snapshot(enabled=[2, 8, 9, 15])
+
+        def patched_read(path, *args, **kwargs):
+            if str(path).startswith('/proc/asound/card99999/'):
+                return 'closed'
+            return read_text(path, *args, **kwargs)
+
+        for changed in (False, True):
+            with self.subTest(changed_at_end=changed):
+                output = self.root / f'pipeline_{changed}'
+                args = Namespace(rate=16000, seconds=len(self.frames) / 16000,
+                                 countdown=0, card=None, output=output, label='test')
+                after = self.snapshot(enabled=[2]) if changed else before
+                with patch('uma16.find_card', return_value=card), \
+                     patch('uma16.mixer_snapshot', side_effect=[before, before, after]), \
+                     patch('uma16.subprocess.Popen', side_effect=lambda command, **kw: real_popen(
+                         [sys.executable, '-c', producer], **kw)), \
+                     patch.object(Path, 'read_text', patched_read), redirect_stdout(io.StringIO()):
+                    if changed:
+                        with self.assertRaisesRegex(RuntimeError, '입력 설정 검증 실패'):
+                            uma16.capture(args)
+                    else:
+                        self.assertEqual(uma16.capture(args), 0)
+                folder, = output.iterdir()
+                meta = json.loads((folder / 'metadata.json').read_text())
+                self.assertEqual(meta['status'], 'error' if changed else 'complete')
+                self.assertEqual(meta['active_channels'], [2, 8, 9, 15])
+                self.assertEqual(meta['mixer_after'], after)
+                self.assertEqual(len(list(folder.rglob('*.wav'))), 5)
+                self.assertTrue(meta['verification']['capture_payload_sha256_matches'])
+                self.assertTrue(meta['verification']['all_saved_channels_bit_exact'])
 
 
 if __name__ == '__main__':

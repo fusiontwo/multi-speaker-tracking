@@ -120,7 +120,9 @@ class Controller:
             if metadata:
                 state.update(frames=metadata.get('frames', 0),
                              duration_seconds=metadata.get('duration_seconds', 0),
-                             verification=metadata.get('verification'))
+                             verification=metadata.get('verification'),
+                             active_channels=metadata.get('active_channels', list(range(1, 17))),
+                             muted_channels=metadata.get('muted_channels', []))
         except uma16.CaptureCancelled as exc:
             state.update(phase='cancelled', message=str(exc))
         except BaseException as exc:
@@ -187,8 +189,9 @@ class Controller:
                     raise RuntimeError(current['error'])
                 if current and current.get('ready'):
                     print(f"녹음 시작 확인: {current['folder']}", flush=True)
-                    print(f"{args.rate} Hz | 16채널 | 입력 게인 0 dB", flush=True)
-                    print('arrstatus: 상태 확인 / arrstop: 종료 후 17개 WAV 저장·검증', flush=True)
+                    enabled = current.get('active_channels', list(range(1, 17)))
+                    print(f"{args.rate} Hz | raw 16채널 | 모노 저장 {enabled} | 입력 게인 0 dB", flush=True)
+                    print(f'arrstatus: 상태 확인 / arrstop: 종료 후 {len(enabled) + 1}개 WAV 저장·검증', flush=True)
                     if args.seconds == 0:
                         print(f'단일 WAV 크기 한도: 약 {uma16.MAX_FRAMES / args.rate / 60:.1f}분', flush=True)
                     return 0
@@ -236,7 +239,8 @@ class Controller:
                         print('입력 시작 전에 취소했습니다.')
                     else:
                         print(f"저장 완료: {result['folder']}\n"
-                              f"{result['duration_seconds']:.3f}초 | 원본 1개 + 모노 16개 | 모든 샘플 일치", flush=True)
+                              f"{result['duration_seconds']:.3f}초 | 원본 1개 + 모노 "
+                              f"{len(result.get('active_channels', list(range(1, 17))))}개 | 모든 샘플 일치", flush=True)
                     return 0
                 if not result and not same_worker:
                     raise RuntimeError(f"완료 보고서 없이 녹음 프로세스가 종료됐습니다. 확인: {state.get('folder')}")
@@ -283,12 +287,17 @@ def print_status(state):
         print('마지막 녹음: ' + labels.get(details['phase'], details['phase']))
     print(f"길이: {details.get('duration_seconds', 0):.3f}초 | "
           f"{details['sample_rate']} Hz | 16채널 | 게인 0 dB")
+    enabled = details.get('active_channels', list(range(1, 17)))
+    print(f'모노 저장 채널: {enabled} | raw 1개 + 모노 {len(enabled)}개')
+    if details.get('muted_channels'):
+        print(f"시작 시 꺼진 채널: {details['muted_channels']}")
     if details.get('folder'):
         print('저장 경로: ' + details['folder'])
     if details.get('error'):
         print('오류: ' + details['error'])
     if state.get('active') and details.get('input_level'):
         print('최근 입력 블록 레벨 (dBFS):')
-        print(' CH      RMS     Peak')
+        print(' CH      RMS     Peak   시작 시 입력')
         for row in details['input_level']['channels']:
-            print(f" {row['channel']:02d}  {uma16.show_db(row['rms_dbfs']):>7}  {uma16.show_db(row['peak_dbfs']):>7}")
+            print(f" {row['channel']:02d}  {uma16.show_db(row['rms_dbfs']):>7}  "
+                  f"{uma16.show_db(row['peak_dbfs']):>7}   {'ON' if row['channel'] in enabled else 'OFF'}")
