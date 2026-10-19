@@ -1,11 +1,11 @@
 """UMA16 discovery, mixer configuration and per-device capture exclusion."""
-from contextlib import contextmanager
-import fcntl
-from pathlib import Path
-import re
 
-from .common import CHANNELS, run_text
-from .audio import channel_ids_or_all
+import fcntl
+import re
+from contextlib import contextmanager
+from pathlib import Path
+
+from .common import CHANNELS, channel_ids_or_all, run_text
 
 
 def list_cards():
@@ -17,63 +17,75 @@ def list_cards():
         if 'uma16' in re.sub(r'[^a-z0-9]', '', card_id.lower()):
             cards.append({'index': int(path.name[4:]), 'id': card_id, 'stream': stream})
     for card in cards:
-        card['device'] = f"hw:CARD={card['id']},DEV=0"
+        card['device'] = f'hw:CARD={card["id"]},DEV=0'
     return cards
 
 
 def find_card(requested=None):
     cards = list_cards()
-    selected = [c for c in cards if requested is None or str(requested) in (c['id'], str(c['index']))]
+    selected = [
+        c for c in cards if requested is None or str(requested) in (c['id'], str(c['index']))
+    ]
     if len(selected) != 1:
-        raise RuntimeError(f"UMA16 장치를 하나로 선택할 수 없습니다: {[c['id'] for c in cards]}. USB 연결과 --card를 확인하세요.")
+        raise RuntimeError(
+            f'Cannot select a unique UMA16 device: {[c["id"] for c in cards]}. Check the USB connection and --card.'
+        )
     return selected[0]
 
 
 def check_stream(card, rate):
     capture = card['stream'].partition('Capture:')[2]
     if not re.search(r'Format: S32_LE\s+Channels: 16\b', capture):
-        raise RuntimeError('UMA16의 16채널 S32_LE 입력을 확인할 수 없습니다.')
+        raise RuntimeError('Cannot confirm 16-channel S32_LE capture support.')
     rates = re.search(r'Rates: ([\d, ]+)', capture)
     if not rates or rate not in [int(v) for v in rates[1].split(',')]:
-        raise RuntimeError(f'장치가 {rate} Hz 입력을 지원하지 않습니다.')
+        raise RuntimeError(f'The device does not support capture at {rate} Hz.')
 
 
 def mixer_snapshot(card):
-    """Read master and all 16 channel controls, including muted ones.
-
-    Keep the ALSA channel order; no signal-level threshold determines selection.
-    This function only reads settings. Validation is separate so that a changed
-    or invalid end state can still be saved in the session metadata.
-    """
+    """Read all controls in ALSA order, preserving invalid states for diagnosis."""
     result = {}
     for control, count in (('Mic,0', 16), ('Mic,1', 1)):
         text = run_text(['amixer', '-c', card['id'], 'sget', control])
         values = re.findall(r'\[(-?\d+(?:\.\d+)?)dB\]\s+\[(on|off)\]', text)
-        result[control] = {'text': text, 'db': [float(v[0]) for v in values],
-                           'enabled': [v[1] == 'on' for v in values]}
+        result[control] = {
+            'text': text,
+            'db': [float(v[0]) for v in values],
+            'enabled': [v[1] == 'on' for v in values],
+        }
         if len(values) != count:
-            raise RuntimeError(f'{control}: 입력 설정 {count}개를 읽을 수 없습니다. 현재 설정:\n{text}')
+            raise RuntimeError(
+                f'{control}: Cannot read {count} input settings. Current settings:\n{text}'
+            )
     return result
 
 
 def active_channels(snapshot):
     """Validate recording conditions and return enabled physical IDs (1..16)."""
     if not snapshot['Mic,1']['enabled'][0]:
-        raise RuntimeError('마스터 입력이 꺼져 있습니다. 설정 적용 결과를 확인하세요.')
+        raise RuntimeError('Master input is disabled. Check the applied settings.')
     channels = [ch + 1 for ch, enabled in enumerate(snapshot['Mic,0']['enabled']) if enabled]
     if not channels:
-        raise RuntimeError('켜진 마이크가 없습니다. config.py에서 하나 이상 True로 지정하세요.')
-    if snapshot['Mic,1']['db'][0] != 0 or any(snapshot['Mic,0']['db'][ch - 1] != 0 for ch in channels):
-        raise RuntimeError('켜진 채널과 마스터의 입력 음량은 0 dB여야 합니다. '
-                           'umastart의 입력 설정 적용 결과를 확인하세요.')
+        raise RuntimeError(
+            'No microphones are enabled. Set at least one channel to True in config.py.'
+        )
+    if snapshot['Mic,1']['db'][0] != 0 or any(
+        snapshot['Mic,0']['db'][ch - 1] != 0 for ch in channels
+    ):
+        raise RuntimeError(
+            'Enabled channels and master input must use 0 dB. '
+            'Check the settings applied by umastart.'
+        )
     return channels
 
 
 def require_same_mixer(before, after):
     for control in ('Mic,0', 'Mic,1'):
         if any(before[control][field] != after[control][field] for field in ('db', 'enabled')):
-            raise RuntimeError('녹음 준비 또는 녹음 중 입력 스위치/음량이 변경됐습니다. '
-                               '설정 변경은 녹음 전에 완료하세요. raw와 시작 시 선택 채널을 보존합니다.')
+            raise RuntimeError(
+                'Input switches or volume changed during startup or recording. '
+                'Change settings before recording. Raw audio and the initial channel selection are preserved.'
+            )
 
 
 @contextmanager
@@ -86,37 +98,40 @@ def device_lock(card):
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise RuntimeError(f"{card['id']}: 다른 UMA 녹음기가 사용 중입니다.") from exc
+            raise RuntimeError(f'{card["id"]}: Device is in use by another UMA recorder.') from exc
         yield
 
 
 def require_idle_device(card):
     """Refuse mixer writes if another application already has capture open."""
-    states = sorted(Path(f"/proc/asound/card{card['index']}/pcm0c").glob('sub*/status'))
+    states = sorted(Path(f'/proc/asound/card{card["index"]}/pcm0c').glob('sub*/status'))
     if not states:
-        raise RuntimeError('UMA16 입력 장치의 사용 상태를 확인할 수 없습니다.')
+        raise RuntimeError('Cannot determine whether the UMA16 capture device is idle.')
     if any(path.read_text().strip() != 'closed' for path in states):
-        raise RuntimeError('UMA16이 다른 녹음 앱에서 사용 중입니다. 해당 녹음을 먼저 종료하세요.')
+        raise RuntimeError(
+            'UMA16 is in use by another recording application. Stop that recording first.'
+        )
 
 
 def _control_values(card, control):
     text = run_text(['amixer', '-c', card['id'], 'cget', control])
     match = re.search(r'^\s*: values=([^\n]+)', text, re.M)
     if not match:
-        raise RuntimeError(f'입력 설정 백업 실패: {control}')
+        raise RuntimeError(f'Cannot back up input settings: {control}')
     return match[1].strip()
 
 
 def apply_channels(card, channel_ids):
-    """Apply physical IDs, enable the master, set unity gain, then read back.
-
-    The caller holds the device lock and checks capture is idle. Failed setup
-    restores exact raw control values; successful setup stays until next start.
-    """
+    """Apply and verify channels at unity gain; restore controls on failure."""
+    if channel_ids is None:
+        raise ValueError('Specify the physical channels to enable.')
     selected = channel_ids_or_all(channel_ids)
     before = mixer_snapshot(card)
-    controls = [f'name=Mic Capture {kind},index={index}'
-                for kind in ('Volume', 'Switch') for index in (0, 1)]
+    controls = [
+        f'name=Mic Capture {kind},index={index}'
+        for kind in ('Volume', 'Switch')
+        for index in (0, 1)
+    ]
     backup = [(control, _control_values(card, control)) for control in controls]
     try:
         for control in ('Mic,0', 'Mic,1'):
@@ -126,7 +141,7 @@ def apply_channels(card, channel_ids):
         run_text(['amixer', '-c', card['id'], 'cset', controls[3], 'on'])
         after = mixer_snapshot(card)
         if active_channels(after) != sorted(selected) or any(after['Mic,0']['db']):
-            raise RuntimeError('요청한 채널/0 dB 설정과 장치 응답이 다릅니다.')
+            raise RuntimeError('Device settings do not match the requested channels and 0 dB gain.')
         return {'before': before, 'after': after}
     except Exception as exc:
         failures = []
@@ -139,8 +154,12 @@ def apply_channels(card, channel_ids):
             for control, values in backup:
                 try:
                     if _control_values(card, control) != values:
-                        failures.append(f'{control}: 복원 후 장치 응답이 다릅니다.')
+                        failures.append(f'{control}: Device settings differ after restoration.')
                 except Exception as restore_error:
                     failures.append(f'{control}: {restore_error}')
-        restored = '이전 입력 설정으로 복원했습니다.' if not failures else '복원 실패: ' + '; '.join(failures)
-        raise RuntimeError(f'채널 설정 적용 실패: {exc}\n{restored}') from exc
+        restored = (
+            'Previous input settings restored.'
+            if not failures
+            else 'Restoration failed: ' + '; '.join(failures)
+        )
+        raise RuntimeError(f'Cannot apply channel settings: {exc}\n{restored}') from exc

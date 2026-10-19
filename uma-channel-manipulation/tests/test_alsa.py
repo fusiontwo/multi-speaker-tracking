@@ -1,15 +1,16 @@
 """Mixer setup and failure isolation with a stateful ALSA control model."""
-from argparse import Namespace
-from contextlib import nullcontext
+
 import copy
-from pathlib import Path
 import tempfile
 import unittest
+from argparse import Namespace
+from contextlib import nullcontext
+from pathlib import Path
 from unittest.mock import patch
 
+from tests.helpers import source_for
 from uma_recorder import alsa, capture
 from uma_recorder.config import ChannelConfig
-from test_config import source_for
 
 
 class MixerModel:
@@ -30,7 +31,9 @@ class MixerModel:
             index = control[-1]
             volumes = self.controls[f'name=Mic Capture Volume,index={index}']
             switches = self.controls[f'name=Mic Capture Switch,index={index}']
-            return ''.join(f'[{volume - 127:.2f}dB] [{flag}]\n' for volume, flag in zip(volumes, switches))
+            return ''.join(
+                f'[{volume - 127:.2f}dB] [{flag}]\n' for volume, flag in zip(volumes, switches)
+            )
         if operation == 'cget':
             return '  : values=' + ','.join(map(str, self.controls[control])) + '\n'
         self.writes.append(command)
@@ -71,7 +74,7 @@ class MixerSetupTests(unittest.TestCase):
         before = copy.deepcopy(model.controls)
         model.fail_once = True
         with patch('uma_recorder.alsa.run_text', side_effect=model.run):
-            with self.assertRaisesRegex(RuntimeError, '이전 입력 설정으로 복원'):
+            with self.assertRaisesRegex(RuntimeError, 'Previous input settings restored'):
                 alsa.apply_channels(self.card, [3, 5, 12, 14])
         self.assertEqual(model.controls, before)
 
@@ -79,7 +82,7 @@ class MixerSetupTests(unittest.TestCase):
         model = MixerModel()
         model.ignore_channel_write = True
         with patch('uma_recorder.alsa.run_text', side_effect=model.run):
-            with self.assertRaisesRegex(RuntimeError, '장치 응답이 다릅니다'):
+            with self.assertRaisesRegex(RuntimeError, 'Device settings do not match'):
                 alsa.apply_channels(self.card, [3])
 
     def test_ignored_rollback_is_reported_as_restore_failure(self):
@@ -92,7 +95,7 @@ class MixerSetupTests(unittest.TestCase):
             return model.run(command)
 
         with patch('uma_recorder.alsa.run_text', side_effect=run):
-            with self.assertRaisesRegex(RuntimeError, '복원 실패'):
+            with self.assertRaisesRegex(RuntimeError, 'Restoration failed'):
                 alsa.apply_channels(self.card, [3])
 
     def test_invalid_channel_list_causes_no_hardware_access(self):
@@ -103,22 +106,36 @@ class MixerSetupTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_device_lock_excludes_another_project_copy(self):
-        with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'home', return_value=Path(directory)):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(Path, 'home', return_value=Path(directory)),
+        ):
             with alsa.device_lock(self.card):
-                with self.assertRaisesRegex(RuntimeError, '사용 중'):
+                with self.assertRaisesRegex(RuntimeError, 'in use'):
                     with alsa.device_lock(self.card):
                         self.fail('lock admitted another recorder')
             with alsa.device_lock(self.card):
                 pass
 
     def test_busy_external_capture_never_changes_mixer(self):
-        args = Namespace(card=None, rate=16000, channel_config=ChannelConfig.from_source(source_for([3])).snapshot())
-        with patch('uma_recorder.capture.find_card', return_value=self.card), \
-             patch('uma_recorder.capture.check_stream'), \
-             patch('uma_recorder.capture.device_lock', return_value=nullcontext()), \
-             patch('uma_recorder.capture.require_idle_device', side_effect=RuntimeError('다른 녹음 앱')), \
-             patch('uma_recorder.capture.apply_channels') as apply:
-            with self.assertRaisesRegex(RuntimeError, '다른 녹음 앱'):
+        args = Namespace(
+            card=None,
+            rate=16000,
+            seconds=1,
+            countdown=0,
+            channel_config=ChannelConfig.from_source(source_for([3])).snapshot(),
+        )
+        with (
+            patch('uma_recorder.capture.find_card', return_value=self.card),
+            patch('uma_recorder.capture.check_stream'),
+            patch('uma_recorder.capture.device_lock', return_value=nullcontext()),
+            patch(
+                'uma_recorder.capture.require_idle_device',
+                side_effect=RuntimeError('another recording application'),
+            ),
+            patch('uma_recorder.capture.apply_channels') as apply,
+        ):
+            with self.assertRaisesRegex(RuntimeError, 'another recording application'):
                 capture.capture(args)
             apply.assert_not_called()
 
@@ -129,8 +146,8 @@ class MixerSetupTests(unittest.TestCase):
                 status.write_text('closed\n')
                 alsa.require_idle_device(self.card)
                 status.write_text('state: RUNNING\n')
-                with self.assertRaisesRegex(RuntimeError, '사용 중'):
+                with self.assertRaisesRegex(RuntimeError, 'in use'):
                     alsa.require_idle_device(self.card)
             with patch.object(Path, 'glob', return_value=[]):
-                with self.assertRaisesRegex(RuntimeError, '확인할 수 없습니다'):
+                with self.assertRaisesRegex(RuntimeError, 'Cannot determine'):
                     alsa.require_idle_device(self.card)

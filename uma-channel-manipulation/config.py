@@ -1,13 +1,11 @@
-"""마이크 그림의 번호 그대로 설정하세요. True = ON, False = OFF.
+"""Enable physical microphones by number; changes apply on the next umastart."""
 
-    8 ── 7 ── 10 ── 9
-    6 ── 5 ── 12 ── 11
-    4 ── 3 ── 14 ── 13
-    2 ── 1 ── 16 ── 15
-
-저장 후 umastart를 실행하면 적용됩니다. 녹음 중 수정은 다음 녹음부터 적용됩니다.
-번호 1~16을 모두 유지하고 True 또는 False만 사용하세요.
-"""
+# Physical layout, viewed as in the microphone diagram:
+#  8   7  10   9
+#  6   5  12  11
+#  4   3  14  13
+#  2   1  16  15
+# Keep all 16 entries; use True for ON and False for OFF.
 
 CHANNEL_ENABLED = {
     1: False,

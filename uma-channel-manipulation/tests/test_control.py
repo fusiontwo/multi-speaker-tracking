@@ -1,14 +1,16 @@
 """Recorder lifecycle tests without opening an audio device."""
-from argparse import Namespace
-from contextlib import redirect_stdout, redirect_stderr
+
 import io
-from pathlib import Path
 import tempfile
 import threading
 import unittest
+from argparse import Namespace
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 from unittest.mock import patch
 
-from uma_recorder import capture as capture_module, common
+from uma_recorder import capture as capture_module
+from uma_recorder import common
 from uma_recorder.config import load_config
 from uma_recorder.control import Controller
 
@@ -19,12 +21,19 @@ class LifecycleTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.control = Controller(self.root)
-        self.args = Namespace(seconds=0, rate=16000, card=None, output=self.root / 'recordings',
-                              label='', countdown=0, channel_config=load_config().snapshot())
+        self.args = Namespace(
+            seconds=0,
+            rate=16000,
+            card=None,
+            output=self.root / 'recordings',
+            label='',
+            countdown=0,
+            channel_config=load_config().snapshot(),
+        )
 
     def test_lifetime_lock_rejects_second_recorder(self):
         with self.control.lock():
-            with self.assertRaisesRegex(RuntimeError, '이미 녹음'):
+            with self.assertRaisesRegex(RuntimeError, 'Already recording'):
                 self.control.lock()
         with self.control.lock():
             pass
@@ -35,11 +44,39 @@ class LifecycleTests(unittest.TestCase):
         state = self.control.status()
         self.assertFalse(state['active'])
         self.assertEqual(state['phase'], 'error')
-        with self.assertRaisesRegex(RuntimeError, '비정상 종료'):
+        with self.assertRaisesRegex(RuntimeError, 'exited unexpectedly'):
             self.control.stop()
 
+    def test_starting_status_uses_frozen_channel_selection(self):
+        with self.control.lock():
+            state = self.control.initialize(self.args)
+            current = self.control.status()
+            expected = [
+                int(ch)
+                for ch, enabled in self.args.channel_config['channel_enabled'].items()
+                if enabled
+            ]
+            self.assertEqual(current['active_channels'], expected)
+            self.assertEqual(current['token'], state['token'])
+            self.assertEqual(current['phase'], 'starting')
+            self.assertTrue(current['active'])
+
+    def test_invalid_duration_does_not_replace_saved_state(self):
+        self.control.setup()
+        previous = {'phase': 'complete', 'token': 'a' * 32}
+        common.write_json(self.control.state_path, previous)
+        self.args.seconds = float('nan')
+        with self.assertRaises(ValueError):
+            self.control.initialize(self.args)
+        self.assertEqual(self.control.read(self.control.state_path), previous)
+
     def test_capture_failure_is_reported_and_lock_released(self):
-        with patch('uma_recorder.control.capture.capture', side_effect=RuntimeError('capture failed')), redirect_stderr(io.StringIO()):
+        with (
+            patch(
+                'uma_recorder.control.capture.capture', side_effect=RuntimeError('capture failed')
+            ),
+            redirect_stderr(io.StringIO()),
+        ):
             self.assertEqual(self.control.foreground(self.args), 1)
         state = self.control.status()
         self.assertFalse(state['active'])
@@ -80,28 +117,43 @@ class LifecycleTests(unittest.TestCase):
 
         def capture(args, progress, should_stop):
             try:
-                progress(phase='recording', folder=str(folder), frames=16000, duration_seconds=1,
-                         active_channels=[2, 8, 9, 15])
+                progress(
+                    phase='recording',
+                    folder=str(folder),
+                    frames=16000,
+                    duration_seconds=1,
+                    active_channels=[2, 8, 9, 15],
+                )
                 ready.set()
                 for _ in range(500):
                     if should_stop():
                         break
-                    stopped.wait(.01)
+                    stopped.wait(0.01)
                 else:
                     raise RuntimeError('Test stop request timed out')
                 progress(phase='finalizing')
                 self.assertEqual(self.control.status()['phase'], 'finalizing')
                 with self.assertRaises(RuntimeError):
                     self.control.lock()
-                common.write_json(folder / 'metadata.json', {'status': 'stopped', 'frames': 16000,
-                                 'duration_seconds': 1, 'active_channels': [2, 8, 9, 15],
-                                 'verification': {'all_saved_channels_bit_exact': True}})
+                common.write_json(
+                    folder / 'metadata.json',
+                    {
+                        'status': 'stopped',
+                        'frames': 16000,
+                        'duration_seconds': 1,
+                        'active_channels': [2, 8, 9, 15],
+                        'verification': {'all_saved_channels_bit_exact': True},
+                    },
+                )
                 finished.set()
             except BaseException as exc:
                 errors.append(exc)
                 raise
 
-        with patch('uma_recorder.control.capture.capture', side_effect=capture), redirect_stdout(io.StringIO()) as output:
+        with (
+            patch('uma_recorder.control.capture.capture', side_effect=capture),
+            redirect_stdout(io.StringIO()) as output,
+        ):
             worker = threading.Thread(target=lambda: self.control.foreground(self.args))
             worker.start()
             try:
@@ -115,8 +167,10 @@ class LifecycleTests(unittest.TestCase):
                 worker.join(timeout=6)
             self.assertFalse(worker.is_alive())
             self.assertEqual(errors, [])
-            self.assertIn('모노 4개', output.getvalue())
-            self.assertEqual(self.control.status()['last_session']['active_channels'], [2, 8, 9, 15])
+            self.assertIn('4 mono WAVs', output.getvalue())
+            self.assertEqual(
+                self.control.status()['last_session']['active_channels'], [2, 8, 9, 15]
+            )
 
     def test_spawn_failure_does_not_leave_active_lock(self):
         with patch('uma_recorder.control.subprocess.Popen', side_effect=OSError('spawn failed')):
