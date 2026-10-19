@@ -1,0 +1,38 @@
+--- a/qashctl/CMakeLists.txt
++++ b/qashctl/CMakeLists.txt
+@@ -3 +3 @@
+-SET ( PROGRAM_TITLE "QasHCtl" )
++SET ( PROGRAM_TITLE "QasHCtl (channels 1-based)" )
+--- a/qashctl/src/mwdg/hctl/edit/bool.cpp
++++ b/qashctl/src/mwdg/hctl/edit/bool.cpp
+@@ -192 +192 @@
+-            editor_data ()->ttip_grid_widget.arg ( gii ).arg ( pii ) );
++            editor_data ()->ttip_grid_widget.arg ( gii ).arg ( pii + 1 ) );
+@@ -218,2 +218,2 @@
+-        lbl->setText ( editor_data ()->str_list_channel.arg ( cii ) );
+-        lbl->setToolTip ( editor_data ()->ttip_list_channel.arg ( cii ) );
++        lbl->setText ( editor_data ()->str_list_channel.arg ( cii + 1 ) );
++        lbl->setToolTip ( editor_data ()->ttip_list_channel.arg ( cii + 1 ) );
+--- a/qashctl/src/mwdg/hctl/edit/enum.cpp
++++ b/qashctl/src/mwdg/hctl/edit/enum.cpp
+@@ -207 +207 @@
+-            editor_data ()->ttip_grid_widget.arg ( gii ).arg ( pii ) );
++            editor_data ()->ttip_grid_widget.arg ( gii ).arg ( pii + 1 ) );
+@@ -229,2 +229,2 @@
+-        lbl->setText ( editor_data ()->str_list_channel.arg ( cii ) );
+-        lbl->setToolTip ( editor_data ()->ttip_list_channel.arg ( cii ) );
++        lbl->setText ( editor_data ()->str_list_channel.arg ( cii + 1 ) );
++        lbl->setToolTip ( editor_data ()->ttip_list_channel.arg ( cii + 1 ) );
+--- a/qashctl/src/mwdg/hctl/edit/int.cpp
++++ b/qashctl/src/mwdg/hctl/edit/int.cpp
+@@ -151 +151 @@
+-        pslider->set_item_name ( str_ch.arg ( ii ) );
++        pslider->set_item_name ( str_ch.arg ( ii + 1 ) );
+@@ -179 +179 @@
+-      pslider->set_tool_tip ( str_ch.arg ( ii ) );
++      pslider->set_tool_tip ( str_ch.arg ( ii + 1 ) );
+--- a/qashctl/src/mwdg/hctl/editor.cpp
++++ b/qashctl/src/mwdg/hctl/editor.cpp
+@@ -64 +64 @@
+-    const QString str_idx ( val.arg ( cii ) );
++    const QString str_idx ( val.arg ( cii + 1 ) );

@@ -4,6 +4,8 @@ Windows ZIP의 시작·종료·상태·재생 흐름과 세션/파일명 규칙�
 
 **2026-10-19: QasHctl에서 켠 채널만 모노 WAV로 저장하도록 수정했습니다.** raw는 USB에서 받은 **16채널 WAV 1개**로 보존합니다. CH02·CH04만 켜면 `multi-array/`에는 `channel_02`, `channel_04` 두 파일만 생기고, 전체 WAV 수는 3개입니다. 꺼진 채널을 자동으로 켜거나 채널 번호를 재배정하지 않습니다.
 
+**채널 번호 통일:** 이 PC의 QasHCtl을 **1부터 표시하는 버전**으로 설치했습니다. 화면의 `Ch. 3` = 첨부 도식의 3번 = `channel_03.wav`입니다. 스위치·음량 화면과 도움말에 같은 번호를 사용합니다.
+
 ## 사용할 명령
 
 이 PC에는 `~/.local/bin`에 아래 명령이 등록되어 있으므로 어느 폴더에서든 실행할 수 있습니다.
@@ -91,13 +93,27 @@ Windows 파일명은 `PCM24`였지만 이 버전은 실제 저장 형식에 맞�
 
 ## QasHctl에서 채널 선택 후 녹음
 
-1. 오른쪽 `UMA16v2`를 선택하고 `Mic Capture Switch`를 엽니다.
-2. `0` 열 아래 `Joined`를 해제합니다. `Ch. 0`은 CH01, `Ch. 15`는 CH16입니다.
-3. 사용할 채널만 켜고, `1` 열의 마스터 스위치는 켜 둡니다.
-4. `Mic Capture Volume`에서 켜진 채널과 마스터를 0 dB로 둡니다. 꺼진 채널의 음량은 녹음 시작 조건에 영향을 주지 않습니다.
-5. `arrdevices`로 저장할 번호를 확인하고 `arrstart`, `arrstatus`, `arrstop`을 평소처럼 실행합니다. 새 옵션이나 재설치는 필요 없습니다.
+첨부한 마이크 도식의 번호를 그대로 사용합니다. 그림과 같은 방향에서 본 배치는 다음과 같습니다.
 
-예를 들어 사진의 바깥 네 모서리 CH02·CH08·CH09·CH15를 사용하려면 QasHctl의 **`Ch. 1, Ch. 7, Ch. 8, Ch. 14`**를 켭니다. 결과는 raw 1개와 `channel_02`, `channel_08`, `channel_09`, `channel_15` 모노 4개입니다.
+```text
+  8 ── 7 ── 10 ── 9
+  │    │     │    │
+  6 ── 5 ── 12 ── 11
+  │    │     │    │
+  4 ── 3 ── 14 ── 13
+  │    │     │    │
+  2 ── 1 ── 16 ── 15
+```
+
+1. `qashctl` 또는 앱 메뉴의 **QasHCtl (channels 1-based)**를 엽니다. 오른쪽 `UMA16v2`를 선택하고 `Mic Capture Switch`를 엽니다.
+2. `0` 열 아래 `Joined`를 해제합니다. 왼쪽 채널 행은 **`Ch. 1`~`Ch. 16`**이고 도식·파일명과 같습니다.
+3. 사용할 채널만 켜고, `1` 열의 마스터 스위치는 켜 둡니다. 위쪽의 `0`·`1`은 채널 번호가 아닌 제어 그룹 번호입니다.
+4. `Mic Capture Volume`에서 켜진 채널과 마스터를 0 dB로 둡니다. 꺼진 채널의 음량은 녹음 시작 조건에 영향을 주지 않습니다.
+5. `arrdevices`로 저장할 번호를 확인하고 `arrstart`, `arrstatus`, `arrstop`을 평소처럼 실행합니다.
+
+예를 들어 안쪽 네 마이크 **3·5·12·14**를 사용하려면 **`Ch. 3, Ch. 5, Ch. 12, Ch. 14`**를 켭니다. 결과는 raw 1개와 `channel_03`, `channel_05`, `channel_12`, `channel_14` 모노 4개입니다. 바깥 네 모서리 **2·8·9·15**도 화면에서 같은 번호를 켜면 됩니다.
+
+`~/.local/bin/qashctl`과 앱 메뉴는 표시를 수정한 사용자용 실행 파일을 엽니다. 시스템 원본인 **`/usr/bin/qashctl`은 여전히 0부터 표시**하므로 직접 실행하면 도식 번호에서 1을 빼야 합니다. 기존에 열린 원본 창은 닫고 다시 여세요. 녹음기의 raw 열 순서와 기존 녹음 파일명은 바꾸지 않습니다.
 
 스위치의 ALSA 상태로 선택하며, 소리가 작거나 무음이라는 이유로 채널을 제외하지 않습니다. 마스터가 꺼져 있거나 모든 마이크가 꺼져 있으면 녹음을 시작하지 않고 원인을 표시합니다. 켜진 입력의 0 dB 조건도 유지합니다.
 
@@ -144,6 +160,14 @@ bash install_commands.sh
 
 설치기는 `~/.local/bin/arr*` 링크를 만들며 이름이 같은 다른 파일을 덮어쓰지 않습니다. `~/.local/bin`이 PATH에 없다면 설치기가 안내하는 줄을 셸 설정에 추가하세요. 현재 PC의 `~/.profile`에는 이미 등록되어 있습니다. 기존 `rstart` 등 시스템 명령은 변경하지 않습니다. `pw-play`가 있으면 `--volume 1.0`으로 재생하고, 없으면 `aplay`를 사용합니다.
 
+QasHCtl 번호 표시 수정은 다음 명령으로 재설치할 수 있습니다. Ubuntu 24.04의 기존 `qashctl`·`qastools-common` 및 `g++`, `make`, `patch`가 필요합니다. 설치기는 공식 QasTools 1.4.0 소스를 SHA-256으로 확인하고 `qashctl-channels-1based.patch`를 적용합니다. 빌드 의존성은 `.uma16/qashctl-numbering/`에 내려받아 풀며, 시스템 패키지를 변경하거나 관리자 권한을 요구하지 않습니다.
+
+```bash
+/usr/bin/python3 install_qashctl_numbering.py
+```
+
+수정본은 `~/.local/lib/uma16/qashctl`, 명령 링크는 `~/.local/bin/qashctl`, 앱 바로가기는 `~/.local/share/applications/qashctl.desktop`입니다. 원래 표시로 되돌리려면 뒤의 명령 링크와 앱 바로가기를 제거하고 `/usr/bin/qashctl`을 실행하세요.
+
 기존 Python 실행 방식도 유지합니다.
 
 ```bash
@@ -170,6 +194,8 @@ python3 -m unittest -v test_uma16.py test_uma16_control.py
 ```
 
 샘플 보존·파일명 충돌·구간 재생·실패 상태·중복 실행·종료 후 검증 대기 등에 더해 부분 채널 선택, CH16 단독 저장, 0인 활성 채널 보존, 잘못된 채널 매핑 검출, 설정 변경 시 오류 표시와 raw 보존까지 **35개 테스트**가 통과했습니다.
+
+1부터 표시하는 QasHCtl의 `Ch. 1`~`Ch. 16`을 화면에서 확인했습니다. 실제 마이크 **3·5·12·14**를 켠 뒤 16 kHz에서 **16,000 samples, 1초**를 녹음해 `channel_03`, `channel_05`, `channel_12`, `channel_14`만 생성되고 raw와 모든 샘플이 일치함을 확인했습니다. 입력/raw SHA-256도 일치하고 입력 음량·마스터는 그대로입니다. 결과는 `.uma16/qashctl-numbering/validation_result.json`에 보관했으며 사용자의 이전 세션·`arrstatus` 마지막 녹음 기록은 유지했습니다.
 
 2026-10-19 실제 장치의 QasHctl 설정(CH02·CH04 ON)을 변경하지 않고 `arrstart → arrstatus → arrstop`을 실행했습니다. 16 kHz에서 **34,015 samples, 2.1259375초**, raw 1개 + CH02·CH04 모노 2개만 생성됐고 입력/raw SHA-256과 raw/mono 모든 샘플이 일치했습니다. 종료 후 `verify` 재검증과 `arrplay --check`의 기본 CH02 선택도 확인했습니다. 증거는 `.uma16/validation_20261019/validation_result.json`입니다. 이번 검증의 마이크 스위치·음량은 변경하지 않았습니다.
 
