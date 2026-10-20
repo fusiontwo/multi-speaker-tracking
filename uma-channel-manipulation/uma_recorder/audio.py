@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .common import CHANNELS, FRAME_BYTES, WIDTH, channel_ids_or_all, write_json
+from .preview import verify_preview, write_preview
 
 
 def mono_bytes(data, channel, channels=CHANNELS, width=WIDTH):
@@ -251,7 +252,48 @@ def verify_session(folder):
     with wave.open(str(paths[0]), 'rb') as reader:
         if reader.getframerate() != meta.get('sample_rate'):
             raise ValueError('Saved WAV sample rate does not match session metadata.')
+    if 'playback_preview' in manifest:
+        name = manifest['playback_preview']
+        if (
+            not isinstance(name, str)
+            or not name
+            or not (folder / name).resolve().is_relative_to(folder)
+        ):
+            raise ValueError('Playback preview path must stay inside the session directory.')
+        checked = verify_preview(paths[0], folder / name, channel_ids)
+        if checked != meta.get('playback_preview') or checked['source_pcm_sha256'] != expected_hash:
+            raise ValueError('Playback preview metadata or source hash mismatch.')
+        result['playback_preview_matches_mix'] = True
     return result
+
+
+def add_playback_preview(folder, raw_path, meta):
+    """Attach a verified listening mix to a finalized session's manifest."""
+    channel_ids = channel_ids_or_all(meta.get('active_channels'))
+    target = (
+        folder
+        / 'playback'
+        / f'{folder.name}_stereo_preview_{meta["sample_rate"]}Hz_PCM32.wav'
+    )
+    info = write_preview(raw_path, target, channel_ids)
+    if info['source_pcm_sha256'] != meta['verification']['raw_pcm_sha256']:
+        raise ValueError('Playback preview source differs from the verified raw recording.')
+    meta['playback_preview'] = info
+    meta['files']['playback_preview'] = str(target.relative_to(folder))
+    meta['files']['wav_count'] = len(channel_ids) + 2
+    return target
+
+
+def preview_session(folder):
+    """Add a listening WAV to an existing session without changing its originals."""
+    folder = Path(folder).expanduser().resolve()
+    verify_session(folder)
+    meta = read_session_metadata(folder)
+    if meta.get('status') in ('recording', 'starting', 'finalizing'):
+        raise ValueError('Finish recording before creating a playback preview.')
+    target = add_playback_preview(folder, folder / meta['files']['raw'], meta)
+    save_report(folder, meta)
+    return target
 
 
 def save_report(folder, meta):
@@ -264,9 +306,17 @@ def save_report(folder, meta):
         f'Saved mono channels (physical IDs): {meta["active_channels"]}',
         f'Muted channels at start: {meta["muted_channels"]}',
         f'Raw/mono exact sample verification: {meta["verification"]["all_saved_channels_bit_exact"]}',
-        '',
-        'CH   RMS dBFS   Peak dBFS   Loudest 100ms RMS dBFS   Near clip samples',
     ]
+    if meta.get('playback_preview'):
+        lines.extend(
+            [
+                'Playback preview: ' + str(folder / meta['files']['playback_preview']),
+                f'Preview only: mean of channels {meta["playback_preview"]["channel_ids"]}, '
+                'copied to left/right; PCM32 at the original sample rate.',
+                'The preview is a listening mix; use raw/mono files for original samples.',
+            ]
+        )
+    lines.extend(['', 'CH   RMS dBFS   Peak dBFS   Loudest 100ms RMS dBFS   Near clip samples'])
     for row in meta['levels']:
         lines.append(
             f'{row["channel"]:02d}   {show_db(row["rms_dbfs"]):>8}   {show_db(row["peak_dbfs"]):>9}   '
@@ -310,6 +360,7 @@ def finalize(folder, raw_path, meta, capture_hash=None):
             'wav_count': len(channel_ids) + 1,
         },
     )
+    add_playback_preview(folder, raw_path, meta)
     save_report(folder, meta)
 
 

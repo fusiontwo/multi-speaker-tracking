@@ -94,6 +94,10 @@ def main(argv=None):
     player.add_argument('--gain-db', type=float, choices=(0.0,), default=0.0)
     verify = sub.add_parser('verify', help='verify every saved mono sample against the raw WAV')
     verify.add_argument('path', type=Path)
+    preview = sub.add_parser(
+        'preview', help='add a stereo listening WAV to an existing recording session'
+    )
+    preview.add_argument('path', type=Path, help='completed session directory')
     args = parser.parse_args(argv)
     try:
         if args.command in ('start', 'record'):
@@ -127,6 +131,9 @@ def main(argv=None):
         if args.command == 'verify':
             result = audio.verify_session(args.path)
             print(json.dumps(result, indent=2))
+            return 0
+        if args.command == 'preview':
+            print('Open in your audio player: ' + str(audio.preview_session(args.path)))
             return 0
     except (OSError, ValueError, RuntimeError, wave.Error, subprocess.SubprocessError) as exc:
         print(f'Error: {exc}', file=sys.stderr)

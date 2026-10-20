@@ -33,6 +33,11 @@ umastop                           # Stop, save, and wait for sample verification
 umaplay "/path/to/session"         # Play the first enabled channel at unity gain.
 ```
 
+After stopping, open the WAV in the session's `playback/` directory in VS Code
+or Ubuntu's audio player. This stereo listening preview is saved automatically.
+It averages the enabled microphones and copies that mix to left and right. The
+16-channel raw and individual mono recordings retain their original samples.
+
 The former `arrdevices`, `arrstart`, `arrstatus`, `arrstop`, and `arrplay` commands
 correspond to these five `uma` commands. Their processes and state are separate.
 
@@ -104,6 +109,8 @@ existing recordings. With the default selection, a session contains:
     20261019_160000_meeting_channel_05_16000Hz_PCM32.wav
     20261019_160000_meeting_channel_12_16000Hz_PCM32.wav
     20261019_160000_meeting_channel_14_16000Hz_PCM32.wav
+  playback/
+    20261019_160000_meeting_stereo_preview_16000Hz_PCM32.wav
   metadata.json
   report.txt
   capture.log
@@ -115,6 +122,28 @@ Splitting copies sample bytes without amplification, normalization, AGC, mixing,
 or resampling. Finalization compares the captured PCM hash against raw WAV and
 every mono sample against its raw channel. Metadata records the configuration,
 channel IDs, levels, and mixer settings before and after capture.
+
+The stereo preview is a separate listening mix, not an original measurement
+channel. It uses the arithmetic mean of the enabled channels, rounds down to
+integer PCM32, and retains the original sample rate and duration. Both speakers
+receive the same mix. There is no additional normalization, AGC, or resampling.
+The average cannot exceed the PCM32 range, although phase cancellation between
+microphones can make it quieter. Every preview sample is checked against the
+expected mix, and its source channels and hashes are recorded in `metadata.json`.
+Use the raw/mono recordings for analysis or `umaplay --channel N` to hear a single
+microphone without mixing.
+
+Ordinary media players may reject the 16-channel raw WAV because they cannot
+map the independent microphone channels to a speaker layout. Open the stereo
+preview for ordinary playback; the raw file remains 16-channel PCM32. To add a
+preview to an older completed session, run:
+
+```bash
+/usr/bin/python3 uma.py preview "/path/to/session"
+```
+
+This verifies the originals first and does not overwrite any WAV. Repeating the
+command verifies and reuses an existing matching preview.
 
 From this project directory:
 
@@ -152,6 +181,7 @@ local validation artifacts stay in the ignored `.uma/` directory.
 | `uma_recorder/capture.py` | Capture stream and session finalization |
 | `uma_recorder/audio.py` | WAV splitting, levels, reports, and verification |
 | `uma_recorder/playback.py` | Channel selection and unity-gain playback |
+| `uma_recorder/preview.py` | Separate stereo listening mixes and sample verification |
 | `uma_recorder/control.py` | Background lifecycle, state, and stop requests |
 | `uma_recorder/common.py` | Shared constants, channel validation, and atomic JSON |
 | `tests/` | Hardware-independent regression tests |

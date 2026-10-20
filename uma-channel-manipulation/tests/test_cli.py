@@ -58,7 +58,7 @@ class CommandValidationTests(unittest.TestCase):
                     self.assertNotIn('Traceback', errors.getvalue())
 
     def test_public_help_uses_english(self):
-        for command in ([], ['start'], ['record'], ['devices'], ['play']):
+        for command in ([], ['start'], ['record'], ['devices'], ['play'], ['preview']):
             with redirect_stdout(io.StringIO()) as output, self.assertRaises(SystemExit) as result:
                 cli.main([*command, '--help'])
             self.assertEqual(result.exception.code, 0)

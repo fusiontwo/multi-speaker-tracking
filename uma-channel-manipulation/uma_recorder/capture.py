@@ -78,7 +78,7 @@ def _capture(args, card, selection, target, progress=None, should_stop=lambda: F
     progress = progress or (lambda **kwargs: None)
     channel_ids = list(selection.active_channels)
     args.output.mkdir(parents=True, exist_ok=True)
-    saved_frame_bytes = FRAME_BYTES + WIDTH * len(channel_ids)
+    saved_frame_bytes = FRAME_BYTES + WIDTH * (len(channel_ids) + 2)
     needed = (target if args.seconds else args.rate * 10) * saved_frame_bytes
     if shutil.disk_usage(args.output).free < needed + 100 * 1024**2:
         raise RuntimeError('Insufficient disk space for raw and mono WAV files.')
@@ -216,7 +216,7 @@ def _capture(args, card, selection, target, progress=None, should_stop=lambda: F
                     )
                     if (
                         shutil.disk_usage(folder).free
-                        < frames * WIDTH * len(channel_ids) + 100 * 1024**2
+                        < frames * WIDTH * (len(channel_ids) + 2) + 100 * 1024**2
                     ):
                         raise RuntimeError(
                             'Recording stopped: insufficient space for mono WAV files.'
@@ -268,7 +268,10 @@ def _capture(args, card, selection, target, progress=None, should_stop=lambda: F
         print('Recording stopped at the single RIFF WAV size limit.', flush=True)
     if frames:
         print(
-            f'Saved: 1 raw WAV + {len(channel_ids)} mono WAVs\nPlay: umaplay "{folder}"', flush=True
+            f'Saved: 1 raw WAV + {len(channel_ids)} mono WAVs + 1 stereo preview\n'
+            f'Play: umaplay "{folder}"\n'
+            f'Open in VS Code or your audio player: {folder / meta["files"]["playback_preview"]}',
+            flush=True,
         )
     else:
         print('Recording cancelled before capture started.', flush=True)

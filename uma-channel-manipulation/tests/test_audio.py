@@ -346,7 +346,7 @@ class SignalIntegrityTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             audio.finalize(folder, raw, meta, hashlib.sha256(self.data).hexdigest())
         saved = json.loads((folder / 'metadata.json').read_text())
-        self.assertEqual(saved['files']['wav_count'], 5)
+        self.assertEqual(saved['files']['wav_count'], 6)
         self.assertEqual(saved['files']['channel_ids'], ids)
         self.assertEqual(saved['files']['raw_channel_ids'], list(range(1, 17)))
         self.assertFalse(saved['levels'][0]['enabled_at_start'])
@@ -354,7 +354,8 @@ class SignalIntegrityTests(unittest.TestCase):
         self.assertEqual(playback.playback_channel(folder), 2)
         self.assertEqual(playback.playback_channel(folder, 15), 15)
         self.assertEqual(playback.playback_channel(raw), 1)
-        self.assertEqual(len(list(folder.rglob('*.wav'))), 5)
+        self.assertEqual(len(list(folder.rglob('*.wav'))), 6)
+        self.assertTrue(audio.verify_session(folder)['playback_preview_matches_mix'])
         with patch('sys.argv', ['audio.py', 'verify', str(folder)]), redirect_stdout(io.StringIO()):
             self.assertEqual(cli.main(), 0)
 
@@ -427,9 +428,10 @@ class SignalIntegrityTests(unittest.TestCase):
                 self.assertEqual(meta['status'], 'error' if changed else 'complete')
                 self.assertEqual(meta['active_channels'], [2, 8, 9, 15])
                 self.assertEqual(meta['mixer_after'], after)
-                self.assertEqual(len(list(folder.rglob('*.wav'))), 5)
+                self.assertEqual(len(list(folder.rglob('*.wav'))), 6)
                 self.assertTrue(meta['verification']['capture_payload_sha256_matches'])
                 self.assertTrue(meta['verification']['all_saved_channels_bit_exact'])
+                self.assertTrue(audio.verify_session(folder)['playback_preview_matches_mix'])
 
 
 if __name__ == '__main__':
