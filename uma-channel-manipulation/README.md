@@ -30,8 +30,16 @@ umadevices                        # Show configured and actual device settings.
 umastart                          # Apply config.py and start background capture.
 umastatus                         # Show channels, output path, and input levels.
 umastop                           # Stop, save, and wait for sample verification.
-umaplay "/path/to/session"         # Play the first enabled channel at unity gain.
+umaplay "/path/to/session"         # Hear all enabled channels as a stereo mean.
 ```
+
+`umaplay` accepts a session directory or its raw WAV path. By default, it reads
+the recorded channel selection and averages all enabled microphones to stereo.
+Use `--channel N` to hear one physical channel with its samples unchanged.
+A 16-channel WAV without matching session metadata uses all 16 channels.
+An individual mono WAV plays directly. `--start`, `--seconds`, and `--check` work
+for both the mix and a selected channel. Check output lists `channel_ids` and
+`mixing` for a mix, or `channel` for a single input.
 
 After stopping, open the WAV in the session's `playback/` directory in VS Code
 or Ubuntu's audio player. This stereo listening preview is saved automatically.
@@ -169,6 +177,13 @@ error while preserving received audio. Mixer changes are not monitored continuou
 Use `umastatus` for status, `.uma/recorder_process.log` for startup errors, and the
 session's `metadata.json` and `capture.log` for capture errors. Runtime state and
 local validation artifacts stay in the ignored `.uma/` directory.
+
+If startup failed before a session folder was created, `umastop` reports that no
+recording is active, shows the previous startup failure and its log path, and
+returns successfully. That message describes the previous attempt; it does not
+check current device availability. The failure remains visible in `umastatus`.
+An unexpected recorder exit, an error in a session with an output folder, or a
+failure while `umastop` waits for the active worker still returns an error.
 
 ## Code and checks
 

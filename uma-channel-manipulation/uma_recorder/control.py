@@ -269,13 +269,24 @@ class Controller:
             print(f'Startup log: {self.runtime / "recorder_process.log"}', file=sys.stderr)
             raise
 
+    def error_details(self, state):
+        if state.get('folder'):
+            location = f'Session: {state["folder"]}'
+        else:
+            location = f'Startup log: {self.runtime / "recorder_process.log"}'
+        return f'{state["error"]}\n{location}'
+
     def stop(self):
         state = self.status()
         if not state['active']:
             last = state.get('last_session', state)
-            if last.get('error'):
-                raise RuntimeError(f'{last["error"]}\nSession: {last.get("folder")}')
+            if last.get('error') and (
+                state['phase'] != 'idle' or last.get('folder') or last.get('ready')
+            ):
+                raise RuntimeError(self.error_details(last))
             print('No recording is active.')
+            if last.get('error'):
+                print('Last startup failed: ' + self.error_details(last))
             if last.get('folder'):
                 print('Last session: ' + last['folder'])
             return 0
@@ -295,7 +306,7 @@ class Controller:
                 same_worker = current.get('active') and current.get('token') == token
                 if result and not same_worker:
                     if result.get('error'):
-                        raise RuntimeError(f'{result["error"]}\nSession: {result.get("folder")}')
+                        raise RuntimeError(self.error_details(result))
                     if result['phase'] == 'cancelled':
                         print('Cancelled before capture started.')
                     else:

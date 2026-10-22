@@ -79,12 +79,12 @@ def main(argv=None):
     worker = sub.add_parser('_worker', help=argparse.SUPPRESS)
     worker.add_argument('--token', required=True)
     worker.add_argument('--lock-fd', required=True, type=int)
-    player = sub.add_parser('play', help='play a physical channel at unity gain')
+    player = sub.add_parser('play', help='hear all active channels or select one physical channel')
     player.add_argument('path', type=Path)
     player.add_argument(
         '--channel',
         type=int,
-        help='physical channel 1-16; defaults to the first enabled channel in the session',
+        help='play only this physical channel; default: average all active channels',
     )
     player.add_argument('--start', type=float, default=0)
     player.add_argument('--seconds', type=float)

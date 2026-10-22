@@ -70,21 +70,65 @@ class LifecycleTests(unittest.TestCase):
             self.control.initialize(self.args)
         self.assertEqual(self.control.read(self.control.state_path), previous)
 
-    def test_capture_failure_is_reported_and_lock_released(self):
+    def test_failed_startup_does_not_make_idle_stop_fail(self):
+        error = 'UMA16 is in use by another recording application. Stop that recording first.'
         with (
-            patch(
-                'uma_recorder.control.capture.capture', side_effect=RuntimeError('capture failed')
-            ),
+            patch('uma_recorder.control.capture.capture', side_effect=RuntimeError(error)),
             redirect_stderr(io.StringIO()),
         ):
             self.assertEqual(self.control.foreground(self.args), 1)
         state = self.control.status()
         self.assertFalse(state['active'])
-        self.assertEqual(state['last_session']['error'], 'capture failed')
+        self.assertEqual(state['last_session']['error'], error)
         with self.control.lock():
             pass
-        with self.assertRaisesRegex(RuntimeError, 'capture failed'):
+        with redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(self.control.stop(), 0)
+            self.assertEqual(self.control.stop(), 0)
+        self.assertIn('No recording is active.', output.getvalue())
+        self.assertIn('Last startup failed: ' + error, output.getvalue())
+        self.assertIn(str(self.control.runtime / 'recorder_process.log'), output.getvalue())
+        self.assertNotIn('Session: None', output.getvalue())
+        self.assertEqual(self.control.status(), state)
+        self.assertFalse(list(self.control.runtime.glob('stop_*')))
+
+    def test_capture_failure_is_reported_and_lock_released(self):
+        folder = self.root / 'session'
+        folder.mkdir()
+
+        def fail(args, progress, should_stop):
+            progress(phase='recording', folder=str(folder), frames=16000)
+            raise RuntimeError('capture failed')
+
+        with (
+            patch('uma_recorder.control.capture.capture', side_effect=fail),
+            redirect_stderr(io.StringIO()),
+        ):
+            self.assertEqual(self.control.foreground(self.args), 1)
+        self.assertFalse(self.control.status()['active'])
+        with self.control.lock():
+            pass
+        with self.assertRaises(RuntimeError) as error:
             self.control.stop()
+        self.assertIn('capture failed', str(error.exception))
+        self.assertIn('Session: ' + str(folder), str(error.exception))
+
+    def test_stop_reports_failure_of_active_startup_with_log_path(self):
+        with self.control.lock():
+            state = self.control.initialize(self.args)
+        state.update(phase='error', error='device busy')
+        common.write_json(self.control.result_path(state['token']), state)
+        with patch.object(
+            self.control,
+            'status',
+            side_effect=[dict(state, active=True), dict(state, active=False)],
+        ):
+            with redirect_stdout(io.StringIO()), self.assertRaises(RuntimeError) as error:
+                self.control.stop()
+        self.assertIn('device busy', str(error.exception))
+        self.assertIn(str(self.control.runtime / 'recorder_process.log'), str(error.exception))
+        self.assertNotIn('Session: None', str(error.exception))
+        self.assertFalse(self.control.stop_path(state['token']).exists())
 
     def test_stop_before_capture_is_cancelled(self):
         with self.control.lock():

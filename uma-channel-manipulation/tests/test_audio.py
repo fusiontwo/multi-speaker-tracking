@@ -351,9 +351,9 @@ class SignalIntegrityTests(unittest.TestCase):
         self.assertEqual(saved['files']['raw_channel_ids'], list(range(1, 17)))
         self.assertFalse(saved['levels'][0]['enabled_at_start'])
         self.assertTrue(saved['levels'][1]['enabled_at_start'])
-        self.assertEqual(playback.playback_channel(folder), 2)
-        self.assertEqual(playback.playback_channel(folder, 15), 15)
-        self.assertEqual(playback.playback_channel(raw), 1)
+        self.assertEqual(playback.playback_channels(folder), ids)
+        self.assertEqual(playback.playback_channels(folder, 15), [15])
+        self.assertEqual(playback.playback_channels(raw), ids)
         self.assertEqual(len(list(folder.rglob('*.wav'))), 6)
         self.assertTrue(audio.verify_session(folder)['playback_preview_matches_mix'])
         with patch('sys.argv', ['audio.py', 'verify', str(folder)]), redirect_stdout(io.StringIO()):
