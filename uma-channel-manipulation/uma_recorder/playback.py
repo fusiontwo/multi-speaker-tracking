@@ -14,7 +14,7 @@ from .common import CHANNELS, WIDTH, channel_ids_or_all
 from .preview import stereo_mix
 
 
-def _stereo_mix(data, channel_ids, width):
+def _stereo_mix(data, channel_ids, width):  # Average of multiple channels => stereo PCM data
     if width == WIDTH:
         return stereo_mix(data, channel_ids)
     stride = CHANNELS * width
@@ -102,7 +102,7 @@ def prepare_playback(source, target, channel, start=0, seconds=None, *, channel_
         return result
 
 
-def playback_source(path):
+def playback_source(path):  # find the raw WAV
     source = path.expanduser().resolve()
     if source.is_dir():
         metadata = source / 'metadata.json'
@@ -134,7 +134,7 @@ def playback_source(path):
     return source
 
 
-def playback_channels(path, requested=None):
+def playback_channels(path, requested=None):  # Return the physical channel numbers to play, or one channel if requested
     """Use recorded channel flags for sessions and their raw WAVs; honor overrides."""
     if requested is not None:
         return [requested]

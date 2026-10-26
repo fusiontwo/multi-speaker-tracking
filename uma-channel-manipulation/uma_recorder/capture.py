@@ -48,7 +48,7 @@ def target_frames(args):
     return target
 
 
-def _countdown(seconds, should_stop, folder, meta):
+def _countdown(seconds, should_stop, folder, meta):  # Waiting before recording
     try:
         for remaining in range(seconds, -1, -1):
             if should_stop():
@@ -62,7 +62,7 @@ def _countdown(seconds, should_stop, folder, meta):
         raise CaptureCancelled('Recording cancelled before capture started.') from exc
 
 
-def _verify_capture_log(folder, returncode, interrupted, rate, frames, target):
+def _verify_capture_log(folder, returncode, interrupted, rate, frames, target):  # Check the result of arecord & log
     text = (folder / 'capture.log').read_text()
     if re.search(r'overrun|xrun|read error|input/output error', text, re.I):
         raise RuntimeError('ALSA input error. See capture.log.')
@@ -75,32 +75,34 @@ def _verify_capture_log(folder, returncode, interrupted, rate, frames, target):
 
 
 def _capture(args, card, selection, target, progress=None, should_stop=lambda: False):
+    # Record the sounds
     progress = progress or (lambda **kwargs: None)
     channel_ids = list(selection.active_channels)
     args.output.mkdir(parents=True, exist_ok=True)
+    # 16-channel original + selected channel mono + 2 channel preview
     saved_frame_bytes = FRAME_BYTES + WIDTH * (len(channel_ids) + 2)
     needed = (target if args.seconds else args.rate * 10) * saved_frame_bytes
     if shutil.disk_usage(args.output).free < needed + 100 * 1024**2:
         raise RuntimeError('Insufficient disk space for raw and mono WAV files.')
     if should_stop():
         raise CaptureCancelled('Recording cancelled before applying input settings.')
-    mixer_setup = apply_channels(card, channel_ids)
+    mixer_setup = apply_channels(card, channel_ids)  # Apply the channel configuration to the device
     before = mixer_setup['after']
     folder = create_session_folder(args.output, args.label)
     raw_path, _ = recording_files(folder, args.rate)
-    command = [
+    command = [  # arecord command
         'arecord',
-        '-D',
+        '-D',  # ALSA device
         card['device'],
         '-t',
-        'raw',
+        'raw',  # PCM Binary format
         '-f',
-        'S32_LE',
+        'S32_LE',  # Signed 32-bit
         '-c',
-        '16',
-        '-r',
+        '16',  # 16 channels
+        '-r',  # sample rate
         str(args.rate),
-        '-s',
+        '-s',  # frames
         str(target),
         '--disable-resample',
         '--disable-channels',
@@ -109,7 +111,7 @@ def _capture(args, card, selection, target, progress=None, should_stop=lambda: F
         '--fatal-errors',
         '-v',
     ]
-    meta = {
+    meta = {  # Metadata of recordings
         'status': 'recording',
         'created_at': now(),
         'sample_rate': args.rate,
@@ -153,7 +155,7 @@ def _capture(args, card, selection, target, progress=None, should_stop=lambda: F
 
     def request_stop(signum, frame):
         nonlocal interrupted
-        interrupted = True
+        interrupted = True  # Stop flag
 
     handlers = {s: signal.signal(s, request_stop) for s in (signal.SIGINT, signal.SIGTERM)}
     proc = None
@@ -161,9 +163,9 @@ def _capture(args, card, selection, target, progress=None, should_stop=lambda: F
         meta['mixer_at_capture_start'] = mixer_snapshot(card)
         require_same_mixer(before, meta['mixer_at_capture_start'])
         with ExitStack() as stack:
-            writer = new_wav(stack, raw_path, CHANNELS, args.rate)
-            log = stack.enter_context((folder / 'capture.log').open('w'))
-            proc = subprocess.Popen(
+            writer = new_wav(stack, raw_path, CHANNELS, args.rate)  # standard output
+            log = stack.enter_context((folder / 'capture.log').open('w'))  # standard error
+            proc = subprocess.Popen(  # Open original wav and log files & Execute arecord
                 command, stdout=subprocess.PIPE, stderr=log, env=ENV, start_new_session=True
             )
             stack.callback(proc.stdout.close)
@@ -175,7 +177,7 @@ def _capture(args, card, selection, target, progress=None, should_stop=lambda: F
             meta['started_at'] = now()
             print('Recording started. Press Ctrl+C to stop.', flush=True)
             while True:
-                interrupted = interrupted or should_stop()
+                interrupted = interrupted or should_stop()  # stop request
                 if interrupted and stop_sent is None:
                     proc.send_signal(signal.SIGINT)
                     stop_sent = time.monotonic()
@@ -185,6 +187,7 @@ def _capture(args, card, selection, target, progress=None, should_stop=lambda: F
                     raise RuntimeError('The recording process did not respond to the stop request.')
                 if not selector.select(timeout=0.1):
                     continue
+                # Maximum read size for arecord is 65536 bytes; 16 channels * 4 bytes * 1024 frames
                 data = os.read(proc.stdout.fileno(), 65536)
                 if not data:
                     break
@@ -278,11 +281,11 @@ def _capture(args, card, selection, target, progress=None, should_stop=lambda: F
     return 0
 
 
-def capture(args, progress=None, should_stop=lambda: False):
-    target = target_frames(args)
-    selection = ChannelConfig.from_snapshot(args.channel_config)
-    card = find_card(args.card)
-    check_stream(card, args.rate)
+def capture(args, progress=None, should_stop=lambda: False):  # Entry point for the capture command: validate options, apply channels, and record
+    target = target_frames(args)  # Calculate target frames
+    selection = ChannelConfig.from_snapshot(args.channel_config)  # Channel snapshot
+    card = find_card(args.card)  # UMA16
+    check_stream(card, args.rate)  # record format
     with device_lock(card):
         require_idle_device(card)
         return _capture(args, card, selection, target, progress, should_stop)

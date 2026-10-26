@@ -15,7 +15,7 @@ from .common import CHANNELS, FRAME_BYTES, WIDTH, channel_ids_or_all, write_json
 from .preview import verify_preview, write_preview
 
 
-def mono_bytes(data, channel, channels=CHANNELS, width=WIDTH):
+def mono_bytes(data, channel, channels=CHANNELS, width=WIDTH):  # Selecting one channel from multi-channel
     """Deinterleave bytes without converting, scaling, or reordering samples."""
     if (
         type(channels) is not int
@@ -29,20 +29,20 @@ def mono_bytes(data, channel, channels=CHANNELS, width=WIDTH):
     stride = channels * width
     if len(data) % stride:
         raise ValueError('Incomplete PCM frame')
-    result = bytearray(len(data) // channels)
-    for byte in range(width):
+    result = bytearray(len(data) // channels)  # Space for storing data
+    for byte in range(width):  # Copy bytes of selected channel
         result[byte::width] = data[channel * width + byte :: stride]
     return bytes(result)
 
 
-def new_wav(stack, path, channels, rate, width=WIDTH):
+def new_wav(stack, path, channels, rate, width=WIDTH): # Prepare new audio data
     handle = stack.enter_context(path.open('xb'))
     writer = stack.enter_context(wave.open(handle, 'wb'))
     writer.setparams((channels, width, rate, 0, 'NONE', 'not compressed'))
     return writer
 
 
-def dbfs(value):
+def dbfs(value):  # decibels relative to full scale
     return 20 * math.log10(value) if value else None
 
 
@@ -90,7 +90,7 @@ class Levels:
         self.peaks[channel] = max(self.peaks[channel], peak)
         self.near_clip[channel] += near
 
-    def report(self):
+    def report(self):  # Statistics of per channel result
         rows = []
         for ch in range(CHANNELS):
             rows.append(
@@ -107,9 +107,9 @@ class Levels:
 
 def check_raw(reader):
     if (reader.getnchannels(), reader.getsampwidth(), reader.getcomptype()) != (
-        CHANNELS,
-        WIDTH,
-        'NONE',
+        CHANNELS,  # Number of channels
+        WIDTH,  # Byte
+        'NONE',  # Compression Method
     ):
         raise ValueError('Expected a 16-channel PCM32 WAV produced by this recorder')
 
@@ -133,7 +133,7 @@ def create_session_folder(output, label=''):
     return folder
 
 
-def recording_files(folder, rate, channel_ids=None):
+def recording_files(folder, rate, channel_ids=None):  # record raw & multi-array files
     detail = f'{rate}Hz_PCM32'
     raw = folder / 'raw' / f'{folder.name}_raw_{CHANNELS}ch_{detail}.wav'
     channels = [
@@ -150,7 +150,7 @@ def split_and_measure(raw_path, folder, channel_ids=None):
         raise FileExistsError(f'Channel directory is not empty: {folder}')
     with wave.open(str(raw_path), 'rb') as reader, ExitStack() as stack:
         check_raw(reader)
-        files = [
+        files = [  # Mono wav file path
             folder / path.name
             for path in recording_files(folder.parent, reader.getframerate(), channel_ids)[1]
         ]
@@ -176,12 +176,12 @@ def verify_files(raw_path, files, expected_hash=None, channel_ids=None):
     channel_ids = channel_ids_or_all(channel_ids)
     if len(files) != len(channel_ids):
         raise ValueError('Selected channel count does not match mono file count.')
-    digest = hashlib.sha256()
-    frames = 0
+    digest = hashlib.sha256()  # Hash
+    frames = 0  # Cumulative frame count
     with wave.open(str(raw_path), 'rb') as raw, ExitStack() as stack:
         check_raw(raw)
         readers = [stack.enter_context(wave.open(str(p), 'rb')) for p in files]
-        for reader in readers:
+        for reader in readers:  # Check the format and length of Mono files
             if (
                 reader.getnchannels(),
                 reader.getsampwidth(),
@@ -246,6 +246,7 @@ def verify_session(folder):
     paths = [folder / raw_name, *(folder / name for name in mono_names)]
     if any(not path.resolve().is_relative_to(folder) for path in paths):
         raise ValueError('Session WAV paths must stay inside the session directory.')
+    # Raw wav file & List of Mono wave files
     result = verify_files(paths[0], paths[1:], expected_hash, channel_ids)
     if result['frames'] != meta.get('frames'):
         raise ValueError('Saved WAV frame count does not match session metadata.')

@@ -12,7 +12,7 @@ from .common import RATES, RECORDINGS
 from .config import DEFAULT_CONFIG, load_config
 
 
-def recording_arguments(parser, *, background=False):
+def recording_arguments(parser, *, background=False):  # Add common arguments for start and record subcommands
     parser.add_argument(
         '--config',
         type=Path,
@@ -34,7 +34,7 @@ def recording_arguments(parser, *, background=False):
     parser.add_argument('--countdown', type=int, default=0 if background else 3)
 
 
-def show_devices(args):
+def show_devices(args):  # setting and actual device settings
     selection = load_config(args.config)
     print(f'Config file: {selection.path}\nConfigured ON: {list(selection.active_channels)}')
     cards = [alsa.find_card(args.card)] if args.card else alsa.list_cards()
@@ -43,6 +43,7 @@ def show_devices(args):
     for card in cards:
         alsa.check_stream(card, 16000)
         snapshot = alsa.mixer_snapshot(card)
+        # Extract enabled channels
         enabled = [ch for ch, flag in enumerate(snapshot['Mic,0']['enabled'], 1) if flag]
         master = 'ON' if snapshot['Mic,1']['enabled'][0] else 'OFF'
         print(f'{card["index"]} | {card["id"]} | {card["device"]}')

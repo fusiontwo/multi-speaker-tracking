@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RECORDINGS = Path.home() / 'MeetingRecordings_yereum' / 'recordings'
 CHANNELS = 16
-WIDTH = 4
+WIDTH = 4  # bytes
 FRAME_BYTES = CHANNELS * WIDTH
 MAX_FRAMES = (2**32 - 4096) // FRAME_BYTES
 RATES = (8000, 11025, 12000, 16000, 32000, 44100, 48000)

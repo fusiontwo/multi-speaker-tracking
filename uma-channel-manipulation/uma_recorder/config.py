@@ -17,7 +17,7 @@ class ChannelConfig:
     enabled: tuple[bool, ...]
 
     @property
-    def active_channels(self):
+    def active_channels(self):  # Return a tuple of the physical channel numbers
         return tuple(ch for ch, enabled in enumerate(self.enabled, 1) if enabled)
 
     def snapshot(self):

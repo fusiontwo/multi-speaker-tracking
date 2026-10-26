@@ -11,7 +11,7 @@ from pathlib import Path
 from .common import CHANNELS, FRAME_BYTES, WIDTH, channel_ids_or_all
 
 
-def stereo_mix(data, channel_ids):
+def stereo_mix(data, channel_ids):  # Average selected PCM32 channels => stereo PCM32 data
     """Average selected PCM32 channels, rounding down, and copy to left/right."""
     if len(data) % FRAME_BYTES:
         raise ValueError('Incomplete PCM frame in playback preview source.')
@@ -82,7 +82,7 @@ def verify_preview(source, target, channel_ids):
     }
 
 
-def write_preview(source, target, channel_ids):
+def write_preview(source, target, channel_ids):  # generate a stereo listening WAV
     """Publish a complete, verified preview; never overwrite an existing file."""
     source, target = Path(source), Path(target)
     channel_ids = channel_ids_or_all(channel_ids)

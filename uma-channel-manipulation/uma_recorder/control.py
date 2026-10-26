@@ -108,7 +108,7 @@ class Controller:
             'duration_seconds': 0,
             'folder': None,
             'options': options,
-            'max_duration_seconds': MAX_FRAMES / args.rate,
+            'max_duration_seconds': MAX_FRAMES / args.rate,  # Maximum duration of a single WAV file in seconds
             'channel_config': args.channel_config,
             'error': None,
         }
@@ -169,7 +169,7 @@ class Controller:
             stop_path.unlink(missing_ok=True)
         return code
 
-    def foreground(self, args):
+    def foreground(self, args):  # Execute the recorder in the current process
         with self.transaction():
             handle = self.lock()
             try:
@@ -192,7 +192,7 @@ class Controller:
                 raise RuntimeError('Recorder startup state does not match.')
             return self.execute(state)
 
-    def start(self, args):
+    def start(self, args):  # start a new recording in a background process
         with self.transaction(), self.lock() as handle:
             state = self.initialize(args)
             token = state['token']
