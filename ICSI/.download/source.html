@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ICSI Corpus Download</title>
+
+    <!-- Bootstrap -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <script src="http://code.jquery.com/jquery-1.9.1.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+  </head>
+  <body>
+
+<nav class="navbar navbar-default" role="navigation">
+  <div class="container-fluid">
+    <!-- Brand and toggle get grouped for better mobile display -->
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="http://groups.inf.ed.ac.uk/ami/icsi/">ICSI Corpus</a>
+    </div>
+
+    <!-- Collect the nav links, forms, and other content for toggling -->
+    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+      <ul class="nav navbar-nav">
+        <li class="active"><a href="/ami/icsi/download">Download</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown">Documentation <b class="caret"></b></a>
+          <ul class="dropdown-menu">
+<!--            <li><a href="/ami/icsi/overview.shtml">Overview</a></li>
+            <li><a href="/ami/icsi/signals.shtml">Audio and video signals</a></li>
+            <li><a href="/ami/icsi/datapresent.shtml">Data present for each meeting</a></li>
+            <li><a href="/ami/icsi/annotationpresent.shtml">Annotations present for each meeting</a></li>
+-->
+            <li><a href="/ami/icsi/license.shtml">License</a></li>
+          </ul>
+        </li>
+      </ul>
+      <form class="navbar-form navbar-left" role="search">
+      </form>
+
+    </div><!-- /.navbar-collapse -->
+  </div><!-- /.container-fluid -->
+</nav>
+
+
+
+<div class="bs-docs-section" id="content">
+<div class="container">
+<h1>ICSI corpus download</h1>
+
+
+<p>Use this page to download audio and annotations from the ICSI
+corpus.  The annotations, which include the orthographic
+transcription, come all together in two zip files: one for core
+annotations: transcription and dialogue acts, and one containing third
+party annotations. The audio files are too large to package in this way,
+so you need to use the chooser to indicate which ones you wish to
+download.  </p>
+
+<h2>Annotations, including transcription</h2>
+
+<p>Annotations are in <a href="http://groups.inf.ed.ac.uk/nxt/">NXT
+format</a>. To use with signals downloaded below, unzip one or both of
+these files into the 'amicorpus' directory. Requires NXT version
+1.4.4.</p>
+
+<ul>
+<li><a href="https://groups.inf.ed.ac.uk/ami/ICSICorpusAnnotations/ICSI_core_NXT.zip">ICSI core annotations v1.0</a> 22-July-2016 (19MB): transcripts plus dialogue act coding</li> 
+<li><a href="https://groups.inf.ed.ac.uk/ami/ICSICorpusAnnotations/ICSI_plus_NXT.zip">ICSI core plus contributed annotations v1.0</a> (53MB): all the above plus third-party annotations for topic, hotspot, summarization etc.</li>
+<li><a href="https://groups.inf.ed.ac.uk/ami/ICSICorpusAnnotations/ICSI_original_transcripts.zip">ICSI original MRT format transcripts with documentation</a> (4MB)</li>
+</ul>
+
+<p>To use the signals below with NXT, download the Headset mix files,
+and unzip them into the directory where your ICSI-metadata.xml file
+is. Some programs assume the wav files are directly in the Signals
+directory, so you may need to use soft links to use those programs
+with audio.</p>
+
+
+<h2>Signals</h2>
+
+
+<h3>1) Select one or more ICSI meetings</h3>
+
+
+<form method='POST' action='https://homepages.inf.ed.ac.uk/cgi/simonk/ICSI/estimate.cgi'>
+
+
+<select name="sessionID" multiple=true >
+     <OPTION selected label="none" value=""></OPTION>  
+<option value='Bdb001'>Bdb001</option>
+<option value='Bed002'>Bed002</option>
+<option value='Bed003'>Bed003</option>
+<option value='Bed004'>Bed004</option>
+<option value='Bed005'>Bed005</option>
+<option value='Bed006'>Bed006</option>
+<option value='Bed008'>Bed008</option>
+<option value='Bed009'>Bed009</option>
+<option value='Bed010'>Bed010</option>
+<option value='Bed011'>Bed011</option>
+<option value='Bed012'>Bed012</option>
+<option value='Bed013'>Bed013</option>
+<option value='Bed014'>Bed014</option>
+<option value='Bed015'>Bed015</option>
+<option value='Bed016'>Bed016</option>
+<option value='Bed017'>Bed017</option>
+<option value='Bmr001'>Bmr001</option>
+<option value='Bmr002'>Bmr002</option>
+<option value='Bmr003'>Bmr003</option>
+<option value='Bmr005'>Bmr005</option>
+<option value='Bmr006'>Bmr006</option>
+<option value='Bmr007'>Bmr007</option>
+<option value='Bmr008'>Bmr008</option>
+<option value='Bmr009'>Bmr009</option>
+<option value='Bmr010'>Bmr010</option>
+<option value='Bmr011'>Bmr011</option>
+<option value='Bmr012'>Bmr012</option>
+<option value='Bmr013'>Bmr013</option>
+<option value='Bmr014'>Bmr014</option>
+<option value='Bmr015'>Bmr015</option>
+<option value='Bmr016'>Bmr016</option>
+<option value='Bmr018'>Bmr018</option>
+<option value='Bmr019'>Bmr019</option>
+<option value='Bmr020'>Bmr020</option>
+<option value='Bmr021'>Bmr021</option>
+<option value='Bmr022'>Bmr022</option>
+<option value='Bmr023'>Bmr023</option>
+<option value='Bmr024'>Bmr024</option>
+<option value='Bmr025'>Bmr025</option>
+<option value='Bmr026'>Bmr026</option>
+<option value='Bmr027'>Bmr027</option>
+<option value='Bmr028'>Bmr028</option>
+<option value='Bmr029'>Bmr029</option>
+<option value='Bmr030'>Bmr030</option>
+<option value='Bmr031'>Bmr031</option>
+<option value='Bns001'>Bns001</option>
+<option value='Bns002'>Bns002</option>
+<option value='Bns003'>Bns003</option>
+<option value='Bro003'>Bro003</option>
+<option value='Bro004'>Bro004</option>
+<option value='Bro005'>Bro005</option>
+<option value='Bro007'>Bro007</option>
+<option value='Bro008'>Bro008</option>
+<option value='Bro010'>Bro010</option>
+<option value='Bro011'>Bro011</option>
+<option value='Bro012'>Bro012</option>
+<option value='Bro013'>Bro013</option>
+<option value='Bro014'>Bro014</option>
+<option value='Bro015'>Bro015</option>
+<option value='Bro016'>Bro016</option>
+<option value='Bro017'>Bro017</option>
+<option value='Bro018'>Bro018</option>
+<option value='Bro019'>Bro019</option>
+<option value='Bro021'>Bro021</option>
+<option value='Bro022'>Bro022</option>
+<option value='Bro023'>Bro023</option>
+<option value='Bro024'>Bro024</option>
+<option value='Bro025'>Bro025</option>
+<option value='Bro026'>Bro026</option>
+<option value='Bro027'>Bro027</option>
+<option value='Bro028'>Bro028</option>
+<option value='Bsr001'>Bsr001</option>
+<option value='Btr001'>Btr001</option>
+<option value='Btr002'>Btr002</option>
+<option value='Buw001'>Buw001</option>
+    </select>
+
+
+<h3>2) Select Audio streams</h3>
+
+
+<p>For detailed information about formats and exact descriptions of each signal type, please visit the <a href="/ami/icsi">ICSI corpus documentation</a>.
+</p>
+
+
+<table  width=100% border=0 align=nocenter cellspacing=1 cellpadding=1>
+
+<tr valign=middle>
+<th class=blue width=220> Media types</th>  <th align=left width=120 class=blue>average size<br> per meeting</th> <th class=blue align=center> comments </th>
+
+</tr>
+
+<tr valign=top>
+<td>
+<input type='checkbox' name='mediaType' value='Mix-Headset'> Headset mix 
+</td>
+<td>
+120M
+</td>
+<td class=grayfont>
+single wav file
+</td>
+</tr>
+
+<tr valign=top>
+<td>
+<input type='checkbox' name='mediaType' value='Headset-'> Individual channel headsets 
+
+</td>
+<td>
+350M
+</td>
+<td class=grayfont>
+individual SPH files: original ICSI release
+</td>
+</tr>
+
+</table>
+
+
+<h3>3) Press the button once your selection is done</h3>
+
+<br><br>
+<center>
+
+
+<input type=hidden name=detailed value="no">
+
+
+<input type=submit value="Get data size estimation before downloading">
+</center>
+
+</form>
+<br>
+<br>
+
+<p>
+All of the signals and transcription, and some of the annotations,
+have been released publicly under
+the <a href="http://creativecommons.org/licenses/by/4.0/"> Creative
+Commons Attribution 4.0 International Licence (CC BY 4.0)</a>.  
+</p>
+</div>
+</div>
+</body>
+</html>
+

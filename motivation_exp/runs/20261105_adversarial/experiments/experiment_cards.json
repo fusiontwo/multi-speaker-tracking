@@ -1,0 +1,236 @@
+[
+  {
+    "experiment": "EXP-H00",
+    "status": "completed_fail_gate",
+    "hypothesis": "10 simultaneous sources valid",
+    "controlled_variables": "Current connection; direct ALSA; probe level",
+    "manipulated_variables": "1/2/4/6/8/10 sources, order, code/tone",
+    "baselines": "Isolated 10 devices",
+    "metrics": "Code recall; held-out timing; exit code",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/hardware_analysis.json",
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/hardware_tone_analysis.json"
+    ],
+    "failure_cases": "Ten-source gate failed, two detectors agree 3/10",
+    "alternative_explanations": "False detection, routing, controller/hub/power unresolved",
+    "novelty_implications": "No speech-algorithm novelty; block 10-source speech"
+  },
+  {
+    "experiment": "EXP-01",
+    "status": "partial",
+    "hypothesis": "Useful calibrated spatial information",
+    "controlled_variables": "Fixed physical marks/room",
+    "manipulated_variables": "Device and mic channel",
+    "baselines": "Single-device response; nominal near/far",
+    "metrics": "RMS; relative delay/transfer; repeatability",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/calibration_repeatability.json",
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/nominal_nearfield.json"
+    ],
+    "failure_cases": "Measured responses differ; true angle/DRR unmeasured",
+    "alternative_explanations": "Same probe/device/room confounding",
+    "novelty_implications": "No near-field physical superiority claim"
+  },
+  {
+    "experiment": "EXP-02",
+    "status": "partial_simulation_only",
+    "hypothesis": "Angle changes ASR/separation",
+    "controlled_variables": "5 fixed pairs, source RMS, model",
+    "manipulated_variables": "36/72/108/144/180 degrees",
+    "baselines": "Single/far-DAS/near-DAS/LCMV oracle",
+    "metrics": "SI-SDRi; target WER",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/nominal_spatial_asr.csv",
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/nominal_angular_screen.csv"
+    ],
+    "failure_cases": "25 ideal mixtures executed; no physical angle mapping",
+    "alternative_explanations": "No reverberation; known positions; headset leakage",
+    "novelty_implications": "Simulation motivation only"
+  },
+  {
+    "experiment": "EXP-03",
+    "status": "partial_verified_subset",
+    "hypothesis": "Concurrent source count causes omission",
+    "controlled_variables": "Same 3 source snippets, subset, 3 rotations",
+    "manipulated_variables": "1/2/3 active sources",
+    "baselines": "Legacy/strong16/strong4 normalized",
+    "metrics": "cpWER; empty; inventory; activity coverage",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/replay_summary.json"
+    ],
+    "failure_cases": "Three-source strong baseline inventory2, empty3/9",
+    "alternative_explanations": "Short clips, old source identities, mapping unknown",
+    "novelty_implications": "Failure observed, no 36deg/10source claim"
+  },
+  {
+    "experiment": "EXP-04",
+    "status": "completed_bounded_screen",
+    "hypothesis": "Failures persist in stronger public systems",
+    "controlled_variables": "New meeting windows; shared lexical scoring",
+    "manipulated_variables": "Legacy vs DiariZen; GSS vs DiCoW",
+    "baselines": "Silero-ECAPA-GSS-Whisper; overlap-aware; target-conditioned ASR",
+    "metrics": "cpWER; empty; DER/JER; inventory",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/baseline_summary.json",
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/lexical_comparison.json"
+    ],
+    "failure_cases": "Strong baseline sharply reduces omission; bounded remaining failure",
+    "alternative_explanations": "Not CHiME/TSSEP/PATSE best recipe, 4 meetings only",
+    "novelty_implications": "Weak-baseline argument rejected"
+  },
+  {
+    "experiment": "EXP-05",
+    "status": "partial_oracle_diagnostics",
+    "hypothesis": "Separate failure sources",
+    "controlled_variables": "Reference set, model backends",
+    "manipulated_variables": "GT timing/channel/activity/action interventions",
+    "baselines": "Strong baseline with KEEP",
+    "metrics": "Utterance success; coverage; ambiguity",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/oracle_decomposition.csv"
+    ],
+    "failure_cases": "Keep-inclusive oracle 78->117; mechanisms not additive",
+    "alternative_explanations": "Matched identity oracle confounds pure timing",
+    "novelty_implications": "Headroom not deployment evidence"
+  },
+  {
+    "experiment": "EXP-06",
+    "status": "partial",
+    "hypothesis": "Raw multichannel evidence discovers missing candidates",
+    "controlled_variables": "4 meetings or fixed physical calibration",
+    "manipulated_variables": "VAD union/disagreement/residual; measured bank",
+    "baselines": "Single activity vs fusion; strong baseline",
+    "metrics": "Tile recall at FP cap; false calibrated locations",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/candidate_ranking.csv",
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/replay_baseline_metrics.csv"
+    ],
+    "failure_cases": "No validated 16ch unknown-speaker advantage",
+    "alternative_explanations": "Empty-tile labels differ from true missed speech; physical crosstalk",
+    "novelty_implications": "C1 not established"
+  },
+  {
+    "experiment": "EXP-07",
+    "status": "completed_bounded_negative_screen",
+    "hypothesis": "LLM context adds unique evidence",
+    "controlled_variables": "240 tiles; same candidate features",
+    "manipulated_variables": "2 LLMs; context/fusion/shuffle/wrong/hallucination",
+    "baselines": "Acoustic residual/simple fusion/logistic LOMO",
+    "metrics": "ROC recall; cost/tokens; controls",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/candidate_ranking.csv",
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/candidate_inference_cost.json"
+    ],
+    "failure_cases": "Both small LLM fusion below lightweight predictor at 1 FP/min",
+    "alternative_explanations": "Small sample, text-only LLM, fixed prompt, no action-choice recovery",
+    "novelty_implications": "LLM core claim not supported"
+  },
+  {
+    "experiment": "EXP-08",
+    "status": "partial",
+    "hypothesis": "Dynamic spatial control improves recognition",
+    "controlled_variables": "Predicted candidates and ASR backends",
+    "manipulated_variables": "Energy1/GSS2/GSS4; physical static16/4",
+    "baselines": "Static all-channel; finite oracle",
+    "metrics": "WER; gains/harms; costs",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/action_evaluation_labels.csv",
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/replay_summary.json"
+    ],
+    "failure_cases": "No consistent deployable dynamic spatial gain",
+    "alternative_explanations": "Limited bank; target-agnostic energy; no unknown-speaker extraction",
+    "novelty_implications": "Dynamic selection not a validated contribution"
+  },
+  {
+    "experiment": "EXP-09",
+    "status": "completed_bounded_negative_screen",
+    "hypothesis": "Joint beats independent control",
+    "controlled_variables": "Same features/folds/budget caps/action bank",
+    "manipulated_variables": "B0/B1/B2/B3/B4/B5",
+    "baselines": "Factorized effects vs pairwise Ridge",
+    "metrics": "Net recovery; harm; cpWER; measured cost",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/control_comparison.csv"
+    ],
+    "failure_cases": "Joint +100% recovered1/harmed3; no superiority",
+    "alternative_explanations": "Small action space; four training clusters; interactions",
+    "novelty_implications": "Current joint novelty claim rejected"
+  },
+  {
+    "experiment": "EXP-10",
+    "status": "partial",
+    "hypothesis": "Counterfactual net utility can guide recovery",
+    "controlled_variables": "Same action bank; leave-meeting-out",
+    "manipulated_variables": "Ridge utility vs confidence/random/oracle",
+    "baselines": "No-GT policy; GT oracle",
+    "metrics": "Benefit/harm AUROC; net utility",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/utility_prediction_summary.json"
+    ],
+    "failure_cases": "Benefit AUC .522, harm proxy .599",
+    "alternative_explanations": "Scalar uncalibrated value, correlated action labels",
+    "novelty_implications": "Useful deployed predictor not established"
+  },
+  {
+    "experiment": "EXP-11",
+    "status": "partial",
+    "hypothesis": "Acceptance reduces harm",
+    "controlled_variables": "Joint selected actions; full spent cost",
+    "manipulated_variables": "Always accept vs same-ASR confidence acceptance",
+    "baselines": "Preserve original; confidence gate",
+    "metrics": "Recovered/harmed; spent cost",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/control_comparison.csv"
+    ],
+    "failure_cases": "Confidence gate joint1 recovery/2 harm; net -1",
+    "alternative_explanations": "No independent acoustic verifier; no unknown speaker births",
+    "novelty_implications": "Prioritize independent verification; no safety claim"
+  },
+  {
+    "experiment": "EXP-12",
+    "status": "completed_restricted_trace_screen",
+    "hypothesis": "Selective recovery helps at fixed caps",
+    "controlled_variables": "Frozen baseline; same candidates",
+    "manipulated_variables": "0/10/25/50/100% added runtime",
+    "baselines": "Random/confidence/array/AI/independent/joint/oracle",
+    "metrics": "Actual+estimated costs; valid budget; net/cpWER",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/control_comparison.csv",
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/control_traces.json"
+    ],
+    "failure_cases": "Budget sweep executed; no joint net benefit claim",
+    "alternative_explanations": "Trace replay not live scheduler; limited actions; no LLM in this policy",
+    "novelty_implications": "System novelty unproven"
+  },
+  {
+    "experiment": "EXP-13",
+    "status": "diagnostic_only_not_scheduler",
+    "hypothesis": "Worst-speaker allocation improves fairness",
+    "controlled_variables": "Observed speaker windows",
+    "manipulated_variables": "No scheduling intervention executed",
+    "baselines": "Mean vs worst diagnostics only",
+    "metrics": "Speaker-window WER",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/speaker_errors.csv",
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/control_comparison.csv"
+    ],
+    "failure_cases": "Per-speaker errors measured; allocation not run",
+    "alternative_explanations": "Recovery utility prerequisite not established",
+    "novelty_implications": "Direction D deferred"
+  },
+  {
+    "experiment": "EXP-14",
+    "status": "partial_controls_no_transfer_test",
+    "hypothesis": "Results generalize geometry/identity/room",
+    "controlled_variables": "Separate A/B/C analyses",
+    "manipulated_variables": "Device crossover in B only",
+    "baselines": "Known-template B and blind C are different experiments",
+    "metrics": "No same-policy transfer metric",
+    "results": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/results/replay_summary.json"
+    ],
+    "failure_cases": "3-device crossover executed; no cross-room/geometry transfer",
+    "alternative_explanations": "Unknown acoustic centers; one room/session; repeated sources",
+    "novelty_implications": "No generalization claim"
+  }
+]

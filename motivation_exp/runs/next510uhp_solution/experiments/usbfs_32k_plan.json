@@ -1,0 +1,16 @@
+{
+  "scope": "Same approved two Jieli speakers only",
+  "native_advertised_rate": 48000,
+  "experimental_requested_rate": 32000,
+  "requirements": [
+    "SET_CUR accepts",
+    "GET_CUR returns exactly 32000",
+    "actual probe duration/pitch remains correct in UMA recording"
+  ],
+  "payload_bytes_per_ms": 128,
+  "duration_s": 7,
+  "source_peak_at_most": 0.061,
+  "speaker_volume_percent": 25,
+  "status": "prepared, not executed",
+  "rollback": "SET_INTERFACE alt0; release USBFS; reattach snd-usb-audio; ALSA native format next playback requests 48000; restore desired quiet 25%; restore USB node ACLs"
+}

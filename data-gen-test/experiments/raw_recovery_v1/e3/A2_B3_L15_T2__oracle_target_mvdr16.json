@@ -1,0 +1,153 @@
+{
+  "scene": "A2_B3_L15_T2",
+  "condition": "overlap",
+  "a_output": 2,
+  "b_output": 3,
+  "level_db": -15,
+  "onset": 2.0,
+  "action": "oracle_target_mvdr16",
+  "oracle_known_target": true,
+  "outputs": [
+    {
+      "stream": "known_target",
+      "text": "And that's my first question.",
+      "words": [
+        {
+          "start": 1.8599999999999999,
+          "end": 2.22,
+          "word": "And",
+          "probability": 0.290283203125
+        },
+        {
+          "start": 2.22,
+          "end": 2.38,
+          "word": "that's",
+          "probability": 0.98681640625
+        },
+        {
+          "start": 2.38,
+          "end": 2.5,
+          "word": "my",
+          "probability": 0.99755859375
+        },
+        {
+          "start": 2.5,
+          "end": 2.7,
+          "word": "first",
+          "probability": 0.9951171875
+        },
+        {
+          "start": 2.7,
+          "end": 3.08,
+          "word": "question.",
+          "probability": 0.99755859375
+        }
+      ],
+      "seconds": 0.10590068297460675,
+      "level": {
+        "gain": 424.1445169112834,
+        "input_rms": 0.00014657266951573038,
+        "input_peak": 0.0022398026194423437,
+        "rule": "mono RMS -23 dBFS with peak <=0.95; one scalar after spatial processing"
+      },
+      "segments": [
+        {
+          "start": 1.8599999999999999,
+          "end": 3.08,
+          "text": " And that's my first question.",
+          "avg_logprob": -0.436328136920929,
+          "no_speech_prob": 0.0
+        }
+      ]
+    }
+  ],
+  "enhancement_seconds": 0.17767769505735487,
+  "asr_seconds": 0.10590068297460675,
+  "diarization_seconds": 0.0,
+  "vad_seconds": 0.055560040986165404,
+  "cpwer": {
+    "cpwer": 0.8928571428571429,
+    "errors": 25,
+    "n_words": 28,
+    "per_speaker": [
+      {
+        "speaker": "A",
+        "predicted_speaker": null,
+        "reference": "down on inventory but um we will make sequential improvement from where we are in the third quarter uh so while down year",
+        "hypothesis": "",
+        "n_words": 23,
+        "errors": 23,
+        "substitutions": 0,
+        "deletions": 23,
+        "insertions": 0,
+        "hits": 0,
+        "wer": 1.0,
+        "deletion_rate": 1.0,
+        "empty": true,
+        "success": false
+      },
+      {
+        "speaker": "B",
+        "predicted_speaker": "known_target",
+        "reference": "that's my first question matt",
+        "hypothesis": "and that's my first question",
+        "n_words": 5,
+        "errors": 2,
+        "substitutions": 0,
+        "deletions": 1,
+        "insertions": 1,
+        "hits": 4,
+        "wer": 0.4,
+        "deletion_rate": 0.2,
+        "empty": false,
+        "success": false
+      }
+    ],
+    "extra_stream_insertions": 0
+  },
+  "target": {
+    "text": "that's my first question matt",
+    "present": true,
+    "token_recall": 0.8,
+    "timed_token_recall": 0.8,
+    "lexical_recovered": true,
+    "timed_lexical_recovered": true,
+    "lexical_false_detection": false,
+    "vad_union_coverage": 1.0,
+    "note": "Lexical evidence only; not proof of target identity. Mixture VAD cannot detect a hidden B independently of A.",
+    "target_only_wer": {
+      "reference": "that's my first question matt",
+      "hypothesis": "and that's my first question",
+      "n_words": 5,
+      "errors": 2,
+      "substitutions": 0,
+      "deletions": 1,
+      "insertions": 1,
+      "hits": 4,
+      "wer": 0.4,
+      "deletion_rate": 0.2,
+      "empty": false,
+      "success": false
+    }
+  },
+  "diarization": {
+    "der": 0.18526315789473685,
+    "missed_speaker_seconds": 1.76,
+    "false_alarm_speaker_seconds": 0.0,
+    "confusion_speaker_seconds": 0.0,
+    "coverage": {
+      "A": 0.9555555555555556,
+      "B": 0.0
+    },
+    "mapping": {
+      "0": "A"
+    },
+    "predicted_speakers": 1,
+    "reference_speakers": 2,
+    "inventory_recall_coverage50": 0.5,
+    "collar_seconds": 0.0,
+    "overlap_scored": true,
+    "reference_time_note": "estimated acoustic alignment"
+  },
+  "identity_metric_scope": "Synthetic clip-support inventory diagnostic, not fine speech-boundary DER"
+}

@@ -1,0 +1,38 @@
+Collecting git+https://github.com/desh2608/gss.git
+  Cloning https://github.com/desh2608/gss.git to /tmp/pip-req-build-c113qatm
+  Running command git clone --filter=blob:none --quiet https://github.com/desh2608/gss.git /tmp/pip-req-build-c113qatm
+  Resolved https://github.com/desh2608/gss.git to commit 10fad18cae85e2e4342c77421abc70c9c5da23ed
+  Running command git submodule update --init --recursive -q
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'error'
+  error: subprocess-exited-with-error
+  
+  × python setup.py egg_info did not run successfully.
+  │ exit code: 1
+  ╰─> [13 lines of output]
+      Traceback (most recent call last):
+        File "/tmp/pip-req-build-c113qatm/setup.py", line 12, in <module>
+          import cupy
+      ModuleNotFoundError: No module named 'cupy'
+      
+      During handling of the above exception, another exception occurred:
+      
+      Traceback (most recent call last):
+        File "<string>", line 2, in <module>
+        File "<pip-setuptools-caller>", line 34, in <module>
+        File "/tmp/pip-req-build-c113qatm/setup.py", line 14, in <module>
+          raise RuntimeError(
+      RuntimeError: CuPy is not available. Please install it manually: https://docs.cupy.dev/en/stable/install.html
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+error: metadata-generation-failed
+
+× Encountered error while generating package metadata.
+╰─> See above for output.
+
+note: This is an issue with the package mentioned above, not pip.
+hint: See above for details.
+
+[notice] A new release of pip is available: 23.0.1 -> 26.3
+[notice] To update, run: /home/yereum/proj/multi-speaker/motivation_exp/.venv/bin/python -m pip install --upgrade pip

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<meta charset="utf-8"/><title>A/S/L experiment evidence</title>
+<style>body{font:15px system-ui;max-width:1300px;margin:32px auto;padding:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}img{max-width:100%}code{word-break:break-all}</style>
+<h1>다중화자 A/S/L 실험 실행 기록</h1><p>원본 가이드 전체를 완료한 상태가 아닙니다. 실제 완료된 실행과 접근·측정 조건이 부족한 항목을 아래에 구분합니다. 실행 상태의 원본은 <a href="../../results/recovery_20261116/state.json">state.json</a>입니다.</p>
+<p>예비 실행과 실패 기록은 보존했습니다. 공식 LibriCSS 점수와 보조 tcORC-WER는 서로 다른 표에 있습니다. 현재 데이터에 없는 각도·이동 정답, 모델 출력 또는 결과값을 생성하지 않았습니다.</p>
+<h2>주요 관측 결과</h2><p>현재 저장된 결과의 기술 통계입니다. 표의 n은 독립적인 화자/회의 수와 다를 수 있습니다. 유의성·불확실성은 하단 paired CI 표와 함께 해석해야 하며, 실행 완료가 성능 기준 통과를 뜻하지 않습니다.</p>
+<table><tr><th>실험</th><th>조건</th><th>n</th><th>지표</th><th>값</th><th>집계 기준</th></tr>
+<tr><td>LibriCSS test</td><td>css_mc_mvdr</td><td>644</td><td>WER (%)</td><td>8.08</td><td>공식 SCTK 오류 수 / 전체 정답 단어 수</td></tr>
+<tr><td>LibriCSS test</td><td>css_mono</td><td>644</td><td>WER (%)</td><td>10.53</td><td>공식 SCTK 오류 수 / 전체 정답 단어 수</td></tr>
+<tr><td>LibriCSS test</td><td>raw_mono</td><td>644</td><td>WER (%)</td><td>15.17</td><td>공식 SCTK 오류 수 / 전체 정답 단어 수</td></tr>
+<tr><td>NOTSOFAR test</td><td>ECAPA/AHC</td><td>386</td><td>der (%)</td><td>69.57</td><td>장치 녹음별 단순 평균; 화자 수 미제공; CI는 회의 단위</td></tr>
+<tr><td>NOTSOFAR test</td><td>ECAPA/AHC</td><td>386</td><td>cpwer (%)</td><td>94.45</td><td>장치 녹음별 단순 평균; 화자 수 미제공; CI는 회의 단위</td></tr>
+<tr><td>NOTSOFAR test</td><td>Community-1</td><td>386</td><td>der (%)</td><td>25.11</td><td>장치 녹음별 단순 평균; 화자 수 미제공; CI는 회의 단위</td></tr>
+<tr><td>NOTSOFAR test</td><td>Community-1</td><td>386</td><td>cpwer (%)</td><td>44.29</td><td>장치 녹음별 단순 평균; 화자 수 미제공; CI는 회의 단위</td></tr>
+<tr><td>NOTSOFAR test</td><td>SortFormer N&lt;=4</td><td>195</td><td>der (%)</td><td>11.75</td><td>4개 화자 슬롯; 용량별 장치 녹음 단순 평균</td></tr>
+<tr><td>NOTSOFAR test</td><td>SortFormer N&lt;=4</td><td>195</td><td>cpwer (%)</td><td>37.59</td><td>4개 화자 슬롯; 용량별 장치 녹음 단순 평균</td></tr>
+<tr><td>NOTSOFAR test</td><td>SortFormer N&gt;4</td><td>191</td><td>der (%)</td><td>31.50</td><td>4개 화자 슬롯; 용량별 장치 녹음 단순 평균</td></tr>
+<tr><td>NOTSOFAR test</td><td>SortFormer N&gt;4</td><td>191</td><td>cpwer (%)</td><td>61.99</td><td>4개 화자 슬롯; 용량별 장치 녹음 단순 평균</td></tr>
+<tr><td>A3 target absent</td><td>blind_css_enrollment_selection</td><td>200</td><td>false extraction (%)</td><td>99.50</td><td>출력/입력 파워 &gt; -20 dB; 5개 화자 조합을 반복 사용한 파일럿</td></tr>
+<tr><td>A3 target absent</td><td>speakerbeam</td><td>200</td><td>false extraction (%)</td><td>100.00</td><td>출력/입력 파워 &gt; -20 dB; 5개 화자 조합을 반복 사용한 파일럿</td></tr>
+<tr><td>C3 ALM</td><td>T0_text_only</td><td>48</td><td>cpWER (%)</td><td>61.85</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>C3 ALM</td><td>T1_raw_mono</td><td>48</td><td>cpWER (%)</td><td>97.49</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>C3 ALM</td><td>T2_raw_plus_ASR</td><td>48</td><td>cpWER (%)</td><td>77.97</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>C3 ALM</td><td>T3_beamformed_mono</td><td>48</td><td>cpWER (%)</td><td>96.17</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>C3 ALM</td><td>T4_separated_tracks</td><td>48</td><td>cpWER (%)</td><td>130.19</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>C3 ALM</td><td>misleading_hint</td><td>48</td><td>cpWER (%)</td><td>84.34</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>C3 ALM</td><td>oracle_transcript</td><td>48</td><td>cpWER (%)</td><td>64.50</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>D A/S/L</td><td>A</td><td>48</td><td>cpWER (%)</td><td>43.21</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>D A/S/L</td><td>A+L</td><td>48</td><td>cpWER (%)</td><td>48.62</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>D A/S/L</td><td>A+S</td><td>48</td><td>cpWER (%)</td><td>32.12</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>D A/S/L</td><td>A+S+L</td><td>48</td><td>cpWER (%)</td><td>36.23</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>D A/S/L</td><td>L</td><td>48</td><td>cpWER (%)</td><td>61.75</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>D A/S/L</td><td>None</td><td>48</td><td>cpWER (%)</td><td>62.30</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>D A/S/L</td><td>S</td><td>48</td><td>cpWER (%)</td><td>38.51</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+<tr><td>D A/S/L</td><td>S+L</td><td>48</td><td>cpWER (%)</td><td>42.15</td><td>동일한 20초 개발 구간별 평균; 모델 용량 차이 포함</td></tr>
+</table><h2>실험 누락 점검표</h2><table><tr><th>ID</th><th>요구 사항</th><th>상태</th><th>남은 조건/해석 제한</th></tr>
+<tr><td>Priority1</td><td>LibriCSS official mono vs multichannel CSS</td><td>completed</td><td>All official mini-sessions must finish before benchmark completion.</td></tr>
+<tr><td>A1-clean</td><td>ECAPA clean identity full declared grid</td><td>completed</td><td>N is enrollment inventory; a full temporal N-speaker factorial remains separate.</td></tr>
+<tr><td>A1-WOLF</td><td>WOLF disjoint-half headmic robustness</td><td>completed</td><td>Headmic purity and cross-session identities are not annotated; no clean or speaker-disjoint claim.</td></tr>
+<tr><td>A1-similarity</td><td>Voice-similarity quantile analysis</td><td>completed</td><td>Pilot power assessment remains separate from the five-repeat minimum.</td></tr>
+<tr><td>A2-ECAPA</td><td>VAD/ECAPA/AHC known vs unknown count, 0-ms overlap DER</td><td>completed</td><td>Session/speaker/room-disjoint interpretation must follow release metadata.</td></tr>
+<tr><td>A2-ASR-protocol</td><td>NOTSOFAR official-normalized 5-s tcORC-WER for shared mono ASR</td><td>completed</td><td>Declared raw-mono baseline, not a reproduction of the full challenge system; attributed tcpWER also reported per diarization model.</td></tr>
+<tr><td>A2-Community1</td><td>pyannote Community-1 comparator</td><td>completed</td><td>Access granted and pinned model downloaded; regular overlapping diarization, known/unknown count, shared ASR.</td></tr>
+<tr><td>A2-SortFormer</td><td>SortFormer comparator</td><td>completed</td><td>Official 4-slot checkpoint; all dev devices exceed capacity. Test has 195 in-capacity device recordings; report strata separately.</td></tr>
+<tr><td>A3</td><td>SpeakerBeam vs blind extraction with absent-target controls</td><td>completed</td><td>Public 8-kHz two-speaker model; K=3 is a stress test, dev-clean is development data.</td></tr>
+<tr><td>B1-level-RIR</td><td>Ten individual output checks, RIR/GCC/IPD/levels</td><td>completed</td><td>Report accepted outputs only; measured response includes playback/capture transducers.</td></tr>
+<tr><td>B1-geometry</td><td>Measured DoA confusion/error/angular recall</td><td>blocked</td><td>Do not infer positions from enumeration or nominal 4x4 geometry.</td></tr>
+<tr><td>B1-moving-distance-room</td><td>0.3/1/2-m, moving/static, room/angle sweeps</td><td>blocked</td><td>Current fixed setup cannot execute these physical interventions remotely.</td></tr>
+<tr><td>B2-methods</td><td>S0-S5 analytical/neural spatial comparisons</td><td>completed</td><td>S4 uses Conformer neural masks; no SpatialNet comparison claimed.</td></tr>
+<tr><td>B2-channel-controls</td><td>16/8/4/2, duplicated mono, magnitude, phase, mapping</td><td>completed</td><td>16-channel ablations are analytical; neural checkpoint supports seven channels.</td></tr>
+<tr><td>B3-P</td><td>Separation -&gt; embedding -&gt; global association</td><td>partial</td><td>20-second static synthetic sessions completed; full tracking, position crossing and trajectory continuity remain untested.</td></tr>
+<tr><td>B3-moving-localization</td><td>RealMAN annotated moving/static source tracking</td><td>completed</td><td>All 689 utterances in four fixed rooms; 9/32ch SRP-PHAT, framewise and causal track. Single-source localization is separate from multi-speaker identity association.</td></tr>
+<tr><td>B3-Q</td><td>DoA-track -&gt; embedding association</td><td>partial</td><td>Do not treat one moving source as real multi-speaker diarization.</td></tr>
+<tr><td>C1</td><td>Frozen-text speaker correction and context controls</td><td>completed</td><td>12 sampled predicted utterances per dev meeting; matching coverage reported with custom WDER.</td></tr>
+<tr><td>C2-injection</td><td>Six injected errors plus clean negative controls</td><td>completed</td><td>Detection is separate from content recovery; not evidence of acoustic recovery.</td></tr>
+<tr><td>C2-real-recovery</td><td>Real missing-utterance detection and acoustic re-verification</td><td>completed</td><td>Reference-alignment missing/attribution proxies on real A-baseline errors; independent spatial-ASR success. No listening-adjudicated truth claimed.</td></tr>
+<tr><td>C3</td><td>T0-T4, oracle transcript, misleading hint ALM comparison</td><td>completed</td><td>Qwen2-Audio NF4, mono &lt;=30 s; lexical grounding/overlap metrics are reference proxies, not a listening audit. GPU board energy excludes CPU energy.</td></tr>
+<tr><td>C3-clean-counterfactual</td><td>Isolated-source ASR/ALM and correct/misleading hints</td><td>completed</td><td>Complete clean source transcripts, measured response synthesis; recognizability is a model-based audibility proxy.</td></tr>
+<tr><td>D-eight</td><td>All eight A/S/L conditions on common task</td><td>completed</td><td>Different compute/model capacity, sampled 20-second dev windows; no pure causal claim.</td></tr>
+<tr><td>D-router</td><td>Learned confidence/risk router on held-out test</td><td>future_work</td><td>Do not represent the proposed final architecture as an implemented system.</td></tr>
+<tr><td>Tier3-gate-recheck</td><td>Playback mixer normalization and independent transfer-matched gate</td><td>failed_validation</td><td>Historical fixed-template gate retained; one muted PCM output found before recheck; original mixers restored afterward.</td></tr>
+<tr><td>Tier3-gate</td><td>Synchronized actual ten-source playback validity</td><td>failed_validation</td><td>Executing the validation is distinct from passing it. No ten-source physical ground truth is admitted after a failed gate.</td></tr>
+<tr><td>Factorial-NKO</td><td>N={4,8,10}, K/O/SIR temporal session generation</td><td>completed</td><td>Exact imposed source support is reported separately from natural within-turn phonetic activity; static measured-response simulation only.</td></tr>
+<tr><td>Statistics</td><td>Paired cluster bootstrap, error intersections, costs</td><td>completed</td><td>CI unit is meeting/source pairing/target identity as declared; pilot precision planning is not achieved power. Five synthetic pairings are a small pilot.</td></tr>
+<tr><td>CrossDataset-MCoRec</td><td>Audio-only MCoRec cross-domain diarization</td><td>completed</td><td>No video cues and no claim of 16-channel geometry.</td></tr>
+<tr><td>Figures</td><td>Six requested figure families</td><td>partial</td><td>Measured angular figures cannot be manufactured without geometry evidence.</td></tr>
+</table><h2>데이터 표</h2><ul>
+<li><a href="../../results/recovery_20261116/report/paired_experiment_statistics.csv">paired_experiment_statistics.csv</a>: 61 rows</li>
+<li><a href="../../results/recovery_20261116/report/pilot_precision_planning.csv">pilot_precision_planning.csv</a>: 61 rows</li>
+<li><a href="../../results/recovery_20261116/report/libricss_official_segments.csv">libricss_official_segments.csv</a>: 2145 rows</li>
+<li><a href="../../results/recovery_20261116/report/libricss_official_summary.csv">libricss_official_summary.csv</a>: 36 rows</li>
+<li><a href="../../results/recovery_20261116/report/libricss_paired_cluster_ci.csv">libricss_paired_cluster_ci.csv</a>: 24 rows</li>
+<li><a href="../../results/recovery_20261116/report/diarization.csv">diarization.csv</a>: 1080 rows</li>
+<li><a href="../../results/recovery_20261116/report/sortformer.csv">sortformer.csv</a>: 515 rows</li>
+<li><a href="../../results/recovery_20261116/report/community1.csv">community1.csv</a>: 1030 rows</li>
+<li><a href="../../results/recovery_20261116/report/notsofar_official_asr.csv">notsofar_official_asr.csv</a>: 515 rows</li>
+<li><a href="../../results/recovery_20261116/report/realman_localization.csv">realman_localization.csv</a>: 2756 rows</li>
+<li><a href="../../results/recovery_20261116/report/real_error_detection.csv">real_error_detection.csv</a>: 192 rows</li>
+<li><a href="../../results/recovery_20261116/report/clean_counterfactual.csv">clean_counterfactual.csv</a>: 105 rows</li>
+<li><a href="../../results/recovery_20261116/report/wolf_identity.csv">wolf_identity.csv</a>: 925 rows</li>
+<li><a href="../../results/recovery_20261116/report/clean_identity.csv">clean_identity.csv</a>: 4625 rows</li>
+<li><a href="../../results/recovery_20261116/report/target_extraction.csv">target_extraction.csv</a>: 800 rows</li>
+<li><a href="../../results/recovery_20261116/report/text_correction.csv">text_correction.csv</a>: 504 rows</li>
+<li><a href="../../results/recovery_20261116/report/controlled_error_detection.csv">controlled_error_detection.csv</a>: 140 rows</li>
+<li><a href="../../results/recovery_20261116/report/audio_language.csv">audio_language.csv</a>: 336 rows</li>
+<li><a href="../../results/recovery_20261116/report/spatial.csv">spatial.csv</a>: 4000 rows</li>
+<li><a href="../../results/recovery_20261116/report/temporal_factorial.csv">temporal_factorial.csv</a>: 1140 rows</li>
+<li><a href="../../results/recovery_20261116/report/fusion.csv">fusion.csv</a>: 384 rows</li>
+<li><a href="../../results/recovery_20261116/report/fusion_pairwise_recovery.csv">fusion_pairwise_recovery.csv</a>: 2688 rows</li>
+<li><a href="../../results/recovery_20261116/report/fusion_speaker_wer.csv">fusion_speaker_wer.csv</a>: 480 rows</li>
+<li><a href="../../results/recovery_20261116/report/fusion_worst_speaker.csv">fusion_worst_speaker.csv</a>: 8 rows</li>
+<li><a href="../../results/recovery_20261116/report/paired_condition_ci.csv">paired_condition_ci.csv</a>: 29 rows</li>
+<li><a href="../../results/recovery_20261116/report/result_highlights.csv">result_highlights.csv</a>: 28 rows</li>
+</ul>
+<img alt="fig1_identity_grid" src="../../results/recovery_20261116/report/figures/fig1_identity_grid.png"/>
+<img alt="fig1_libricss_overlap" src="../../results/recovery_20261116/report/figures/fig1_libricss_overlap.png"/>
+<img alt="fig4_context" src="../../results/recovery_20261116/report/figures/fig4_context.png"/>
+<img alt="fig5_factorial" src="../../results/recovery_20261116/report/figures/fig5_factorial.png"/>
+<img alt="fig6_tradeoff" src="../../results/recovery_20261116/report/figures/fig6_tradeoff.png"/>
+<img alt="supplement_realman_localization" src="../../results/recovery_20261116/report/figures/supplement_realman_localization.png"/>

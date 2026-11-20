@@ -1,0 +1,117 @@
+{
+  "scene": "control_B3",
+  "condition": "B_only",
+  "a_output": null,
+  "b_output": 3,
+  "level_db": null,
+  "onset": 2.0,
+  "action": "pred_gss16",
+  "oracle_known_target": false,
+  "outputs": [
+    {
+      "stream": "0",
+      "text": "That's my first question.",
+      "words": [
+        {
+          "start": 1.9000000000000004,
+          "end": 2.38,
+          "word": "That's",
+          "probability": 0.853759765625
+        },
+        {
+          "start": 2.38,
+          "end": 2.48,
+          "word": "my",
+          "probability": 0.99853515625
+        },
+        {
+          "start": 2.48,
+          "end": 2.7,
+          "word": "first",
+          "probability": 0.9990234375
+        },
+        {
+          "start": 2.7,
+          "end": 3.06,
+          "word": "question.",
+          "probability": 0.99951171875
+        }
+      ],
+      "seconds": 0.10112799692433327,
+      "level": {
+        "gain": 40.7950061273211,
+        "input_rms": 0.001440498939104191,
+        "input_peak": 0.02328716404736042,
+        "rule": "mono RMS -23 dBFS with peak <=0.95; one scalar after spatial processing"
+      },
+      "segments": [
+        {
+          "start": 1.9000000000000004,
+          "end": 3.06,
+          "text": " That's my first question.",
+          "avg_logprob": -0.3075086805555556,
+          "no_speech_prob": 0.0
+        }
+      ]
+    }
+  ],
+  "enhancement_seconds": 0.3937068940140307,
+  "asr_seconds": 0.10112799692433327,
+  "diarization_seconds": 0.22699078789446503,
+  "vad_seconds": 0.06089485401753336,
+  "cpwer": {
+    "cpwer": 0.2,
+    "errors": 1,
+    "n_words": 5,
+    "per_speaker": [
+      {
+        "speaker": "B",
+        "predicted_speaker": "0",
+        "reference": "that's my first question matt",
+        "hypothesis": "that's my first question",
+        "n_words": 5,
+        "errors": 1,
+        "substitutions": 0,
+        "deletions": 1,
+        "insertions": 0,
+        "hits": 4,
+        "wer": 0.2,
+        "deletion_rate": 0.2,
+        "empty": false,
+        "success": true
+      }
+    ],
+    "extra_stream_insertions": 0
+  },
+  "target": {
+    "text": "that's my first question matt",
+    "present": true,
+    "token_recall": 0.8,
+    "timed_token_recall": 0.8,
+    "lexical_recovered": true,
+    "timed_lexical_recovered": true,
+    "lexical_false_detection": false,
+    "vad_union_coverage": 0.9285714285714285,
+    "note": "Lexical evidence only; not proof of target identity. Mixture VAD cannot detect a hidden B independently of A.",
+    "isolated_vad_miss": false
+  },
+  "diarization": {
+    "der": 0.1357142857142857,
+    "missed_speaker_seconds": 0.0,
+    "false_alarm_speaker_seconds": 0.19,
+    "confusion_speaker_seconds": 0.0,
+    "coverage": {
+      "B": 1.0
+    },
+    "mapping": {
+      "0": "B"
+    },
+    "predicted_speakers": 1,
+    "reference_speakers": 1,
+    "inventory_recall_coverage50": 1.0,
+    "collar_seconds": 0.0,
+    "overlap_scored": true,
+    "reference_time_note": "estimated acoustic alignment"
+  },
+  "identity_metric_scope": "Synthetic clip-support inventory diagnostic, not fine speech-boundary DER"
+}

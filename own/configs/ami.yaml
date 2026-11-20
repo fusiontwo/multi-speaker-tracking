@@ -1,0 +1,28 @@
+# Resolve relative paths from this YAML file's directory.
+data:
+  data_dir: ../../ami-test-data/amicorpus
+  annotations_dir: ../../ami-test-data/amicorpus/ami_public_manual_1.6.2
+  manifest_dir: ../data/manifests/ami/array1
+  mic: mdm
+  arrays: [Array1]                    # Use [Array1, Array2] for all 16 channels
+  channels: [1, 2, 3, 4, 5, 6, 7, 8] # Physical channel numbers within each array
+  sample_rate: 16000                  # Validate the original rate without resampling
+  partition: full-corpus
+  meeting_ids: null                   # null: all local meetings; example: [ES2004a]
+
+annotations:
+  normalize_text: kaldi               # none / upper / kaldi
+  max_words_per_segment: null         # Word limit for text segments, independent of audio windows
+  merge_consecutive: false
+  keep_punctuation: false
+
+dataset:
+  chunk_duration: 5.0                 # Maximum audio window duration in seconds
+  chunk_shift: 5.0                    # Interval between window starts in seconds
+  drop_last: false                    # Keep the final audio window if it is shorter
+
+loader:
+  batch_size: 4
+  num_workers: 0
+  shuffle: false                      # Preserve temporal order for tracking evaluation
+  drop_last: false                    # Keep the final batch if it has fewer samples

@@ -1,0 +1,759 @@
+0	(Substitutions + deletions + insertions) / reference words. Lower is better.
+1	(Missed speech + false-alarm speech + speaker confusion time) / reference speaker time
+2	Distances of 0.3/1/2 m, room changes, and physical source motion
+3	Within 10° (%)
+4	Simultaneous arrival from all 10 outputs and 285 real-speech conditions
+5	ECE (10 bins)
+6	129 test meetings × 14 conditions = 1,806 meeting–condition pairs
+7	129 test meetings, 516 fixed windows; clean evaluation on 40 disjoint speakers
+8	129 meetings × 2 development-selected prompts = 258 additional responses
+9	Four fixed windows from each of 129 meetings
+10	14 × 4 windows × 7 conditions = 392 responses
+11	14 × 7 contexts × 2 confidence conditions = 196 conditions; 2,352 model responses
+12	140 responses
+13	14 recordings; known/unknown speaker count and ASR
+14	14 recordings; 4,164 candidate rows; 156 full headset segments
+15	14 stages finished; 19/19 output-file and evaluation-condition checks passed
+16	16 kHz input. Baseline clustering extracts embeddings from up to 3 s of speech and assigns labels every 1.5 s.
+17	16 kHz; 512-sample Hann window (32 ms); 160-sample hop (10 ms); no boundary padding. One second with 16 channels yields a 97 × 257 × 16 complex array.
+18	16 log magnitudes + 15 IPD cosines + 15 IPD sines = 46 dimensions; 61 with ILD
+19	Measurement unit for 16-channel mask inference
+20	16-channel direction-to-embedding association
+21	16-channel averaged mask
+22	16-channel averaged mask + MVDR
+23	Top-1 identification accuracy (%)
+24	Evaluate after the initial channel-selection study succeeds; include additional TSE cost and detection errors.
+25	2/4/8/16-channel MVDR WER: 73.98 / 65.78 / 71.97 / 68.46%
+26	20 log₁₀((|X₀|+ε)/(|Xₘ|+ε)), 15 pairs
+27	200 matched mixtures × 11 conditions = 2,200 runs
+28	200 mixtures; sequential per-channel inference
+29	Within 20° (%)
+30	25 speaker combinations; speakers and source signals are reused
+31	Two sources, crossing
+32	Two sources, moving
+33	Two sources, static
+34	2-channel averaged mask
+35	2-channel averaged mask + MVDR
+36	4-bit NF4; deterministic decoding; up to 384 output tokens. Direct-audio and ASR-hint conditions are distinguished.
+37	400 conditions × 2 methods = 800 runs
+38	Only four nested subsets were compared. This experiment does not identify the optimal channels or establish a benefit from dynamic selection.
+39	4-channel averaged mask
+40	4-channel averaged mask + MVDR
+41	Speaker–meeting pairs with ≥50 reference words
+42	Reached the 512-token limit (%)
+43	516 windows × 8 conditions = 4,128 runs
+44	516 windows × 8 feature combinations × 2 speaker-count settings = 8,256 runs
+45	516 test windows × 7 conditions = 3,612 runs
+46	7-channel direction-to-embedding association
+47	8-channel averaged mask
+48	8-channel averaged mask + MVDR
+49	95% CI
+50	97 × 257 × 46 or 61. Each feature dimension corresponds to a fixed channel/pair and feature type.
+51	A · known speaker count
+52	A · unknown speaker count
+53	A+L · known speaker count
+54	A+L · unknown speaker count
+55	A+S · known speaker count
+56	A+S · unknown speaker count
+57	A+S revalidation success (%)
+58	A+S+L · known speaker count
+59	A+S+L · unknown speaker count
+60	A+S+L revalidation success (%)
+61	A/S/L combination
+62	A1 speaker-identity robustness
+63	A3 target-speaker extraction
+64	ALM comparison
+65	Can the ALM reliably transcribe overlapping speech directly?
+66	ASR word alignment rate (%)
+67	ASR transcript → text LLM
+68	Adaptive Microphone Selection · published patent application, 2024. Maintains speaker–microphone associations and suppresses frequent switching using quality differences and duration thresholds. [R10]
+69	Automatic Channel Selection and Spatial Feature Integration · ICASSP 2024. Combines utterance-level subset selection with interchannel spatial features; uses oracle segments on CHiME-7. [R5]
+70	B2 neural channel comparison
+71	C1 contextual correction
+72	C2 error detection
+73	C3 audio language model
+74	C3 separate output-format evaluation
+75	CUDA float16; English; beam size 5; temperature 0; word timestamps; VAD enabled; previous-transcript conditioning disabled
+76	Clean/WOLF × 5 candidate counts × 5 durations = 50 conditions
+77	Communication-Cost Aware Selection · ICASSP 2021. Jointly trains a selector and enhancement network to trade off quality and communication cost; evaluates moving sources. [R3]
+78	Community-1 − ECAPA/AHC (unknown speaker count)
+79	Community-1 permits overlapping outputs; SortFormer retains the four speaker slots of the checkpoint used.
+80	D shared-model feature ablation
+81	D existing information-combination pipeline
+82	DER difference (pp)
+83	DER: diarization error rate
+84	DS (oracle transfer response)
+85	EER/minDCF source tables and duration curves
+86	Geometry-Aware Regional TSE · public preprint, 2026. Studies regional target extraction across different microphone geometries and counts. [R11]
+87	Windows with ID changes (%)
+88	JER: speaker-wise Jaccard error rate
+89	JSON compliance (%)
+90	K=1 identification accuracy (%)
+91	K=2 identification accuracy (%)
+92	K=3 identification accuracy (%)
+93	L · known speaker count
+94	L · unknown speaker count
+95	Official LibriCSS WER: 15.17% → 8.08%; raw input → multichannel separation + MVDR
+96	Official LibriCSS test WER: 15.17% → 8.08%
+97	Official LibriCSS evaluation WER: raw input 15.17% → multichannel separation + MVDR 8.08%
+98	Multichannel processing on official LibriCSS segments
+99	LibriSpeech dev-clean + measured transfer responses
+100	MCoRec speaker count
+101	MVDR (oracle response and covariance)
+102	MicRank · Interspeech 2021. Learns microphone rankings from speech-recognition performance. [R1]
+103	Main NOTSOFAR ALM comparison
+104	NOTSOFAR split
+105	The NOTSOFAR comparison uses a 5 s collar and the specified normalization. This differs from the 0 ms collar used for DER.
+106	NTT CHiME-8 system · Computer Speech & Language 2025. Uses envelope variance and C50 for microphone selection and improves beamforming within a multi-speaker diarization–GSS–ASR system. [R6]
+107	PCM-channel-to-physical-microphone mapping
+108	PickNet / sparse attention / cost-aware selection
+109	PickNet · ICASSP 2022. Uses short spectral context to select a microphone near the active speaker at each frame; assumes one active speaker. [R2]
+110	Predicted-SDR microphone selection · TASLP 2025. The author's bibliography confirms a study using predicted signal-to-distortion ratio as a selection criterion. [R12]
+111	RTF / processing time
+112	S · known speaker count
+113	S · unknown speaker count
+114	S revalidation success (%)
+115	S+L · known speaker count
+116	S+L · unknown speaker count
+117	Valid SI-SDRi samples
+118	SNR / EV·C50 / recognition ranking / pSDR
+119	Scaling Sparsemax · Interspeech 2021. Uses sparse weights to discard unfavorable channels in multichannel ASR. [R4]
+120	SortFormer (4 slots)
+121	SpeakerBeam − separation with enrollment-based selection
+122	Target WER: SpeakerBeam 18.99%; separation with enrollment-based selection 42.53%
+123	T0: transcript → text LM
+124	T1: raw audio → ALM
+125	T2: raw audio + ASR
+126	T3: beamformed audio
+127	T4: separated streams
+128	TS-SEP · TASLP 2024. Connects diarization and separation through speaker-embedding-conditioned time–frequency activity estimation. [R8]
+129	Use a strong speaker-conditioned separator such as TS-SEP as a downstream candidate; isolate the benefit of selecting its channel subset and transitions within a fixed budget.
+130	UMA-16 physical distance, motion, and room changes; measured DoA confusion matrix
+131	Measure actual downstream savings on UMA-16. Include speaker-wise errors and transition preparation cost, and compare selectors under the same cost constraint.
+132	USB enumeration index
+133	WDER change (pp)
+134	WDER before (%)
+135	WDER after (%)
+136	WDER: word-level speaker attribution error
+137	WER: word error rate
+138	WOLF · unverified reference
+139	Preparation for independent WOLF annotation review
+140	Human WOLF references and independent listening evaluation
+141	Official WOLF transcription and utterance-timing performance
+142	Windowed Cross-Attention · WASPAA 2025. Addresses asynchronous-device delays and clock differences; proposes training targets based on microphones close to each overlapping speaker and discusses rapid-switching problems. [R7]
+143	Cosine and sine of arg(X₀ · Xₘ*), 15 pairs relative to the reference channel
+144	Attention-based selection or setting channel weights to zero is insufficient as a novelty claim.
+145	cpWER: concatenated minimum-permutation word error rate
+146	129 dev + 386 test = 515 device recordings
+147	71 dev + 644 test official segments; 3 methods = 2,145 method-specific scores
+148	The 129 test meetings include multiple device recordings; device observations are not independent samples.
+149	23,125 test-clean trials; 625 unenrolled queries
+150	689 real recordings selected from four val/test rooms; 9/32-channel and temporal-tracking comparisons
+151	§19 final adaptive processing architecture
+152	Selecting microphones by ASR performance instead of SNR is not sufficient novelty.
+153	Channel selection combined with spatial features such as IPD and ASR has already been published.
+154	Avoid the broad novelty claim of selecting channels by predicted post-processing quality.
+155	Potential benefit
+156	Variable microphone counts, cost constraints, and context-dependent use of more channels are established ideas.
+157	Robustness to varying channel counts or array geometries is not itself claimed as novel.
+158	Word share of the most talkative speaker
+159	Highest-energy spatial-processing output → ALM
+160	Assumed effect (pp)
+161	Identical weights, transcript, timestamps, and clustering rule
+162	Equal candidate counts per subset size and multiple fixed random seeds. Use geometry labels only for calibrated arrays.
+163	Error computed from the intersection and union of each speaker's reference and predicted activity
+164	First fixed window of each meeting; paired with the existing speaker-wise JSON output
+165	Not produced because ground-truth angles are unavailable. The synthetic confusion matrix is not a substitute.
+166	Mean absolute circular angular error / fraction within a specified angular tolerance
+167	Interference leakage (dB)
+168	Absolute cosine similarity to interference
+169	Retain a strong multi-speaker backend and learn selection utility by continuous segment and transition state; compare with quality-based selectors under identical channel and compute budgets.
+170	Word-multiset recall on the same 129 inputs: speaker-wise JSON 1.56%, plain transcription 67.56%, single-text JSON 70.73%
+171	Paired method comparisons on identical windows
+172	Identical separator, ASR, target reference, and output count. Select fixed subsets on development data.
+173	Extraction improved under identical amplitude normalization and disjoint test speakers. Target-presence detection remains a separate problem with low sensitivity. Technical evidence §3.2.
+174	At equal total cost, the dynamic oracle must improve on the development-selected fixed subset. Separately compare against the post-hoc best fixed subset for each meeting.
+175	Development
+176	Development EER threshold
+177	Development clusters
+178	Required cluster counts and detectable differences were approximated from development variance. The available repetitions and public data do not guarantee adequate statistical power.
+179	Development comparison
+180	Development FAR 5% threshold
+181	Development / test data
+182	Thresholds selected on development data and frozen for evaluation
+183	Development data with reused speaker combinations; condition counts are not independent speaker counts.
+184	Extend channel ranking to per-speaker recovery, damage, and subset interactions during overlap. Include ranking under identical input and backend conditions as a required baseline.
+185	Repaired words
+186	Parseable object (%)
+187	Distance (m)
+188	Distances of 0.3/1/2 m, motion, room changes, and 285 real-speech conditions
+189	False positives
+190	False positives / valid no-error responses
+191	Results and correction history
+192	Success requires matched speaker identity, utterance WER≤0.2, and temporal IoU≥0.5.
+193	Overlapping-word recall (%)
+194	Evaluate subsets that preserve multiple overlapping speakers and global speaker-ID continuity. Also report whether PickNet-style selection performs better with one speaker.
+195	Empirical EER (%)
+196	Confirms that computational outputs exist within the declared scope; does not establish superior performance
+197	Computation and array dimensions
+198	Fixed ASR, shared model: A+S − A = −0.27 pp [−0.80, +0.29]
+199	Fixed local model; float16; deterministic decoding. Speaker-ID correction with fixed transcript and timestamps.
+200	Frozen acceptance threshold
+201	Transcription and format failures under fixed input, quantization, and prompts
+202	Frozen power-ratio threshold (dB)
+203	Benefits and damage from speaker-ID correction with fixed transcript and timestamps
+204	Frozen score
+205	SI-SDRi on fixed mixtures and a separate amplitude-normalized evaluation
+206	Frozen configuration
+207	Spatial covariance
+208	Spatial information: processing using intermicrophone phase, time differences, covariance, etc.
+209	Prioritize spatial information for waveform recovery.
+210	Did spatial processing reduce transcription errors?
+211	Does spatial processing reduce transcription errors?
+212	Spatial simulation
+213	Public 8 kHz, two-source example model; three-source mixtures are out-of-domain stress conditions
+214	Public-data and controlled-mixture comparisons, additional evaluation, and paired statistics
+215	Results on public data; not on-site performance of the current UMA-16 setup
+216	Official transcription evaluation
+217	Controlled comparison requirements
+218	Shared-model cpWER: A+S 40.80% → A+S+L 40.64%; difference −0.16 pp [95% CI −0.38, +0.02]
+219	Shared speech recognizer
+220	Past speaker embeddings, enrollment similarity, per-active-speaker confidence, and suspected omissions
+221	Relevant context
+222	Observed result
+223	Observations and features
+224	Before correction
+225	Correction proposals
+226	After correction (%)
+227	Windows
+228	Do not hide ID switches by reoptimizing reference-speaker assignments in every window. Devices from the same meeting are not independent samples.
+229	Spherical wave, causal tracking
+230	Spherical wave, framewise
+231	Category
+232	Cluster-bootstrap 95% CI
+233	Clusters
+234	Cluster-mean difference
+235	400 existing conditions, 2 methods; 24 aggregate rows and 12 paired contrasts
+236	Preserved historical records
+237	Existing dynamic / learned selection
+238	Mapping from previous execution checks to the current deliverables
+239	Do not claim that all prior work assumes one speaker or ignores switching problems.
+240	Fraction of previously failed utterances that satisfy the success criteria / fraction of previously successful utterances that become failures
+241	Conditional recovery of baseline errors (%)
+242	Damage to previously correct words (%)
+243	Damage to baseline successes (%)
+244	Target ≤0.5 pp increase in damage to baseline successes; also assess worst-speaker, overlap-region, and ID-continuity degradation.
+245	Damage to baseline successes (%)
+246	Existing pipeline cpWER: A+S 34.75%, A+S+L 36.80%; difference +2.05 pp [1.26, 2.87]
+247	Existing pipeline cpWER: A+S 34.75% → A+S+L 36.80%; difference +2.05 pp [95% CI +1.26, +2.87]
+248	Existing quality / recognition-based selection
+249	Existing speaker-wise JSON
+250	Digital source signals convolved with previously measured transfer responses; distinct from new on-site speech recordings
+251	Criterion
+252	Baseline · known speaker count
+253	Baseline · unknown speaker count
+254	Reference microphone
+255	Reference-channel phase + MVDR
+256	Data used to select models and thresholds / data evaluated using frozen selections
+257	Baseline content-omission utterances
+258	Other / format failure
+259	Geometry-robust processing is a possible backend. This proposal focuses on temporal selection decisions and their cost and damage. Relevance was checked at the public-abstract level.
+260	Duration (s)
+261	Outstanding item
+262	Proposed-content WER (%) / proposals
+263	Content proposals
+264	Shuffled-content context
+265	Recovery of real omitted speech by a text model without direct audio access
+266	Recordings
+267	Captures both who spoke and what was said. Arbitrary speaker-label names are not errors.
+268	Omitted-utterance recovery recall (%)
+269	Supplementary diarization evaluation in another conversational domain
+270	Speaker embeddings, text models, and ALMs in multi-participant settings
+271	Multiple speakers, crossing
+272	Multiple speakers, moving
+273	Multichannel neural mask
+274	The first microphone-selection system for multi-speaker ASR is not a defensible novelty claim.
+275	Stage
+276	Short-term energy, voice activity, overlap probability, IPD/GCC statistics, and subset covariance condition number
+277	Simple hysteresis + identical state transfer
+278	Predicting transition damage to covariance, separation state, and speaker IDs must add value over a simple threshold-persistence rule. This is a technical disclosure comparison, not a legal assessment.
+279	First test recovery through changes to the observed waveform, rather than feature concatenation alone.
+280	Simple diarization baseline
+281	Simple, strong deployment baseline
+282	Word-interval confusion before (%)
+283	Word-interval confusion after (%)
+284	Word-interval DER (%)
+285	Word-multiset recall (%)
+286	Word alignment rate (%)
+287	Word-weighted WER (%)
+288	Unit
+289	Single-text JSON
+290	Single-reference-channel tcORC-WER (%)
+291	Distinguish single-channel selection from subset selection. Backend/input-matched adaptations must not be presented as the original paper's reported results.
+292	Measured single-source recordings; distinct from real multi-speaker diarization validation
+293	Single-text-field JSON
+294	One channel duplicated 16 times + MVDR
+295	Single-channel separation + enrollment-based selection
+296	Single-channel neural separation
+297	Transcription performance of single- and multichannel separation
+298	The trend is not monotonic. The 16−2-channel difference is uncertain: −5.52 pp [95% CI −21.73, +11.07]. Results use measured-response synthetic mixtures. Technical evidence §4.3.
+299	Target WER (%)
+300	False acceptance when target absent (%)
+301	Target absent: mixture-projected power >−20 dB
+302	Target present
+303	Target-present / target-absent conditions
+304	200 target-present and 200 target-absent conditions; 5 speaker combinations
+305	WER on 200 target-present conditions: SpeakerBeam 18.99%; separation with enrollment-based selection 42.53%
+306	Target-presence TPR is 11.5%; an automatically triggered end-to-end system is not complete.
+307	Acceptance when target present (%)
+308	Target-present conditions
+309	Target extraction
+310	Evidence supports investigating target-speaker recovery as a candidate action.
+311	Target-speaker extraction
+312	Is target-speaker extraction effective?
+313	The schematic is approximate and supplies neither ground-truth angles nor USB-device mappings.
+314	Expanded independent evaluation
+315	Independent measured ground truth unavailable
+316	Independent reference coordinates are required to quantify real angular error.
+317	Simultaneous detection threshold
+318	Simultaneous sources K
+319	Minimum simultaneous correlation
+320	Model errors on identical NOTSOFAR inputs
+321	Quality, damage, and processing cost on identical development windows
+322	Do linguistic features help within the same model?
+323	Identical neural model + MVDR WER: 2 channels 73.98%, 4 channels 65.78%, 8 channels 71.97%, 16 channels 68.46%
+324	Proposed target: ≥2 pp lower cpWER at the same budget, or ≥25% lower total processing cost within a +1 pp cpWER noninferiority margin.
+325	Mean WER after identical peak normalization (%)
+326	Dynamic subset policy, state transfer, and total-cost evaluation
+327	Accuracy, real-time operation, and energy gains from dynamic selection remain unverified.
+328	Enrolled / unenrolled queries
+329	Enrolled / unenrolled conditions
+330	Enrollment duration (s)
+331	Enrolled-speaker acceptance (%)
+332	Enrollment candidates N
+333	Different from candidate-identification accuracy. Averaged stratum EER also differs from EER pooled over all trials.
+334	Separate effects of microphone selection and recovery-algorithm changes
+335	Does performance improve monotonically with more microphones?
+336	The last completed diagnostic passed 2/10 outputs; real-speech conditions were not run. Stopped device operations were not resumed.
+337	Unaligned words are excluded from this auxiliary metric's denominator; report alignment coverage as well.
+338	Additional simulation using nominal array coordinates
+339	Distinguish nominal manufacturer geometry from independent verification of actual device mappings.
+340	Specify inclusion of model loading, shared ASR, and separation cost. Measurements were taken on a shared host, not an isolated benchmark.
+341	Pure causal effect of speaker information after controlling model capacity
+342	Model / method
+343	Apply every correction
+344	Do not apply linguistic correction to every window; evaluate damage risk.
+345	The same improvement across all natural conversation environments
+346	The objective is a budget-constrained policy predicting per-speaker transcription recovery and transition damage, rather than alignment or audio quality alone. Asynchronous-device support is not a contribution for synchronous UMA-16.
+347	Unrelated context
+348	Unrelated context
+349	No-error controls
+350	False positives on no-error controls (%)
+351	Invalid no-error responses
+352	Random / spatially distributed fixed subsets
+353	Context
+354	No context
+355	Context / confidence availability
+356	A follow-up development direction specified in the plan. The shared model and correction-acceptance rule do not complete the full architecture.
+357	Physical interpretation
+358	Unenrolled-speaker false acceptance (%)
+359	Unenrolled-speaker detection
+360	On unseen meetings, satisfy preregistered confidence-interval, noninferiority, and cost-budget requirements together.
+361	Incomplete conditions listed in Technical evidence §9.1
+362	Not provided
+363	Unknown count: predicted − reference
+364	Unknown count: mean ID switches
+365	Unknown
+366	Failed
+367	Unavailable / not performed
+368	Utterance omission
+369	Utterance recovery and damage
+370	Provides a view distinct from overall DER, which is more influenced by speakers with more speech.
+371	Method
+372	Architectures differ across methods; this does not imply that all linguistic information is useless.
+373	Azimuth MAE / Recall@10°, @20°
+374	Scale-invariant signal-to-distortion improvement over the input mixture, in dB. Higher is better.
+375	Not run because the physical layout must remain unchanged; supplemented with public measurements and explicitly labeled simulations.
+376	Layout preservation, stopped playback, and missing independent coordinates prevent completion. Simulations are not counted as physical validation.
+377	On-site generalization was not established under the unchanged-layout and stopped-playback constraints.
+378	Scope
+379	Separate 1,024-sample window; 100 ms hop; 200–3,500 Hz; 2° azimuth grid; 4× correlation interpolation
+380	No separate human annotations. Headset-generated transcripts may contain leakage and recognition errors.
+381	Words in calibration evaluation
+382	Detailed analysis of corrected target-speaker extraction
+383	Recovery (%)
+384	Report recovery and damage with their own denominators and event counts. Disclose exclusions of short utterances.
+385	Distinguish complex-format failure from general recognition limitations. This metric assesses neither word order nor speaker accuracy. Technical evidence §5.2.
+386	Main speaker-wise transcription schema
+387	Claims that this study must avoid
+388	Frequent metadata output instead of transcription under this condition
+389	Includes format failures; reference validity is also unverified
+390	Separation + enrollment-based selection
+391	Include separation cost. Do not use oracle source selection.
+392	Feed each of three separated outputs to the ALM
+393	Separation + enrollment-based selection
+394	Separation followed by embedding association
+395	Include separation and multiple ALM calls. Duplicate content and inconsistent speaker IDs contribute to final errors.
+396	Uncertainty
+397	Baseline without the experiment's additional A/S/L features; the shared ASR is retained
+398	Comparison: unknown speaker count
+399	Baseline family
+400	Video was not used; this is not a reproduction of the full official task.
+401	Official accuracy against human references
+402	No human-verified annotations. Existing automatic-reference scores remain exploratory and unverified.
+403	Human judgments of hallucinations and listening quality
+404	Stopped at the user's request
+405	Deliverable
+406	Insertion rate (%)
+407	Can exceed 100% with many insertions. Official word-weighted LibriCSS scores and development-window means use different aggregation rules.
+408	State variable
+409	Status / evidence
+410	Newly misattributed words
+411	Generated coordinates and simplified reflections; not a physical relocation experiment
+412	Worst aggregated WER over selected windows (%)
+413	Selected recordings
+414	Selection policy
+415	Match selection interval, minimum dwell time, and state-transfer cost.
+416	Subset selection only / processing-action selection only / joint selection
+417	25 selected audio-only recordings
+418	Prior work and established capability
+419	Design component
+420	Simplify or discard the policy if its gain does not offset selection and probing costs.
+421	Mean WER of the worst-performing 20% (%)
+422	Do not generalize significance from a few source combinations into a universal performance guarantee.
+423	Damage (%)
+424	Damaged words
+425	Correction precision (%)
+426	Instantaneous active speakers K
+427	Shuffled context
+428	Sequential detection threshold
+429	Minimum sequential correlation
+430	Time × frequency × microphone. The last axis indexes PCM channels, not speakers.
+431	Time-constrained minimum-permutation speaker-wise WER
+432	Stop dynamic-selection research if there is no temporal headroom; focus on fixed subsets and stronger separation.
+433	Not run because identification-signal validation failed. Zero of the planned 285 real-speech conditions were recorded.
+434	Neural mask + MVDR
+435	The CI includes zero; this does not establish that spatial features are generally ineffective.
+436	Confidence
+437	Confidence-gated correction
+438	Real-time dynamic selection, limited context, and low-cost decisions are already established.
+439	Words whose IDs actually changed
+440	Actual UMA-16 coordinates, PCM mapping, and USB-source mapping
+441	Supplementary sensitivity analysis of spatial assumptions with the physical layout unchanged
+442	Responses for actual-error evaluation
+443	Actual errors: 516 windows × 4 contexts
+444	Reference for real-speech recordings
+445	Real-speech playback
+446	Real-meeting diarization
+447	Do not construct SI-SDR scores when clean source references are unavailable in real meetings.
+448	Diarization, ASR, and linguistic correction on real meetings
+449	Measured DoA confusion matrix
+450	Decision if the gate fails
+451	Preserved execution results, source tables, and raw responses
+452	Execution scope
+453	Evaluated clusters
+454	Experiment
+455	Paired comparison
+456	No
+457	Known source IDs + per-source automatic VAD + arrival-time estimation from identification signals; not human-verified utterance timing
+458	Sensitivity under known sources, responses, and generated coordinates
+459	Two neighboring utterances
+460	Five neighboring utterances
+461	Linguistic correction condition
+462	Does adding linguistic context always help?
+463	Does adding linguistic context always improve results?
+464	Linguistic information: transcripts, utterance context, or language-model representations
+465	Role
+466	Implication for research direction
+467	Implication for research claims
+468	Research question
+469	Yes
+470	Illustrative proposed decision criterion
+471	Predicted − reference count
+472	Audio language model
+473	Does the ALM output instruction affect results?
+474	No direct audio access.
+475	Context for no-error controls
+476	Invalid responses to injected errors
+477	Right
+478	Correctly repaired words
+479	Completion evidence
+480	Completed scope, unmet conditions, and reference-file inventory
+481	Completion status
+482	Completed execution scope
+483	Left
+484	Requested-schema compliance (%)
+485	Requests
+486	Requested format
+487	Operating-threshold calibration
+488	Operational constraint
+489	Entire original plan
+490	Original-design-to-result comparison
+491	Preserved raw responses, waveforms, CSVs, executed source snapshots, logs, and previous editions
+492	Original scores provided
+493	Compare objectives, reference-channel optimization, and cost scope after obtaining the full text. This report does not make definitive claims about unread details.
+494	Raw audio + ASR hint → ALM
+495	Raw-input DER (%)
+496	Raw single-channel audio → ALM
+497	Access to acoustic and linguistic information through raw audio.
+498	Reason / status
+499	Randomized phase + MVDR
+500	Phase-coded sweep signal
+501	Phase is 2π-periodic and frequency-dependent. A single IPD value is not an azimuth.
+502	Successful localization / injected-error requests
+503	Location match / all requests (%)
+504	Location-matched TP
+505	Location-matched proposals
+506	Location-matched true positives
+507	Correct error type / all requests (%)
+508	Valid responses (%)
+509	False error proposals among valid responses (%)
+510	23,125 identity trials, 400 target-extraction conditions, 4,000 spatial-processing conditions, etc.
+511	Connecting speaker embeddings, activity, and separation is established prior work.
+512	Speech recognition error
+513	Voice activity / speaker embeddings
+514	Source
+515	Sources
+516	Acoustic revalidation requests
+517	Acoustic processing
+518	Acoustic fidelity
+519	Acoustic / spatial state
+520	Acoustic speaker characteristics, primarily voice information represented by speaker embeddings
+521	Responses
+522	Meaning
+523	Multichannel processing improved results for these data and this implementation; this is not a measured UMA-16 on-site error.
+524	Follow-up design specified in this report
+525	Interpretation caveat
+526	Moving
+527	585 motion/crossing tracking conditions; 600 distance/room/motion sensitivity conditions
+528	Current work
+529	Computations completed in this work
+530	Earlier public baseline results were already inspected; this is not a completely unseen final test.
+531	Distinguish utility when retaining the previous subset from utility when switching subsets.
+532	STFT for standard spatial features
+533	Plain transcription request
+534	Plain transcription prompt
+535	Different from the 10 ms general-feature hop; aggregates channel-pair delays under the assumed geometry
+536	Input
+537	Exploratory error conditions derived from automatic transcripts
+538	Automatic-reference WDER before correction (%)
+539	Exploratory automatic-reference analysis and raw-response inspection
+540	Automatic-reference context
+541	Automatic-reference scores cannot establish official recovery accuracy.
+542	Dataset
+543	Frozen data and criteria
+544	Supports the current findings within each dataset's limitations.
+545	Resource state
+546	Resources / transitions
+547	Local UMA-16 setup
+548	Task
+549	Misleading hint
+550	Misleading hints can affect the output.
+551	Device recordings
+552	Not resumed; remaining files and interruption records preserved
+553	Replayed conversational data, not eight speakers speaking simultaneously throughout
+554	Recall (%)
+555	Spatial features computed from 10 saved sequential recordings
+556	Speaker-ID correction with fixed transcript and timestamps
+557	Dedicated diarization
+558	An implementation comparison supporting dedicated diarization models; not a causal separation of architecture and training-data effects
+559	All 16 channels / development-selected fixed subsets of 2, 4, or 8
+560	Do not use post-hoc full-recording runtime or future compute load as free input.
+561	Total
+562	No overall verdict
+563	Transition state
+564	Process continuous meetings without oracle segments; include subset-state transfer and per-speaker damage. Treat oracle segmentation as a separate upper-bound condition.
+565	Oracle context
+566	Reference events
+567	Reference count supplied / speaker count estimated; different operational assumptions
+568	Mean word-multiset recall (%)
+569	Clean-reference control experiment
+570	Clean-reference synthetic mixtures
+571	Controlled mixtures with known clean sources
+572	Reference transcript → text LM
+573	Reference-alignment proxies and STOI/PESQ were computed; these are not independent listening evaluations.
+574	Reference supplied
+575	Error proposals outside the reference adjudication scope
+576	Known / unknown speaker count
+577	Known-speaker-count DER (%)
+578	Do not input reference speaker counts or current reference transcripts. Keep new speakers unresolved instead of forcing them into existing IDs.
+579	Reference speaker time (s)
+580	Correct speaker proposals / proposals
+581	Correct speaker proposals / scored proposals
+582	Fraction of reference-aligned ASR words assigned to the wrong speaker
+583	Output words absent from the reference
+584	SI-SDRi, interference leakage, and target-absent output on reference-available synthetic data
+585	Precision (%)
+586	Correct context
+587	Definition
+588	Schema-compliant after correction
+589	Static
+590	Direction estimation for static and moving sources
+591	Compare sparse weights in a fixed computation graph with actually skipping channel-encoder execution; account for their different costs.
+592	Exact source coordinates
+593	Independent verification of exact source coordinates and physical PCM-channel mapping is unavailable.
+594	Measured angular error of the current UMA-16 without accurate reference coordinates
+595	Provided
+596	Not supplied; only an approximate schematic is available.
+597	Proposals
+598	Specific proposed distinction / required comparison
+599	Objective and state ablations
+600	Condition
+601	Conditions / valid SI-SDRi samples
+602	Conditions
+603	Mean condition-level WER (%)
+604	Mean condition-level EER (%)
+605	Condition-specific WER, source tables, confidence intervals, and target-absence score distributions
+606	Mean condition-level minDCF
+607	Present / absent samples
+608	Overall assessment
+609	Primary scoring uses a 0 ms collar and includes overlap; overlapping time contributes reference time for each active speaker.
+610	Primary use
+611	Primary metric
+612	Injected error
+613	Identify the claimed contribution
+614	Frequency-dependent received-level ratio; jointly affected by source level, distance, room, and sensor characteristics
+615	Frequency-wise mean of X · Xᴴ; 257 × 16 × 16 complex matrices
+616	The last completed noise-probe check passed 2/10 outputs. Zero of 285 planned real-speech conditions were recorded.
+617	10 sequential recordings completed before interruption
+618	Metric
+619	Previous subset, dwell time, effective covariance sample count, and freshness of newly added channels
+620	Mean WER before amplitude normalization (%)
+621	Claiming calibrated target-absence detection from unnormalized raw-output power
+622	Question
+623	Query duration (s)
+624	Queries
+625	Objective proxies depend on reference signals and sample rate; they are not human word-understanding rates or listening-quality survey scores.
+626	Reference error events
+627	Reference-based intelligibility / perceptual-quality predictors. Higher is better.
+628	Damage to reference-defined baseline successes (%)
+629	Complex interchannel correlation. Speaker-specific covariance additionally requires that speaker's segments, masks, or equivalent information.
+630	Effects of channel count and geometry
+631	Channel levels, GCC delays, repeated IPD, and covariance
+632	Evaluate channel count, subset composition, and processing method separately.
+633	Channel responses and playback validity; conditional real-speech recordings
+634	Channel condition
+635	Processing scope
+636	Processing time / input-audio duration, or elapsed time in seconds
+637	Runtime, energy, memory, selection/preparation cost, and errors around transitions
+638	Initial errors are retained; reporting is not restricted to improved results.
+639	Initial headset-identification study + central 120 s from each of 14 additional local recordings
+640	Noise code with peak amplitude 0.06
+641	Noise code with peak amplitude 0.20
+642	Mean / maximum peak allocation (MiB)
+643	Approximate minimum detectable difference (pp)
+644	Worst-speaker WER (%)
+645	Windows eligible for worst-speaker evaluation
+646	Final task
+647	Spatial features of additional recordings
+648	Extra words / reference words (%)
+649	Additional cost / interpretation
+650	Further design required
+651	Additional software runs
+652	SRP settings for the additional tracking study
+653	Errors increased in the additional evaluation; applying linguistic correction everywhere is unsupported. Technical evidence §6.
+654	Correct output-ID count (%)
+655	Does not guarantee suitable output amplitude or correct target detection. Undefined scores for silent outputs must not be replaced by arbitrary favorable values.
+656	Schema violations and acoustic-recognition errors are mixed; do not generalize these scores to overall model capability.
+657	Inferring general auditory understanding solely from output-format failures
+658	Projected output/input power ratio (dB)
+659	Adequate independent samples and final confirmatory evaluation
+660	Measurement record
+661	Measured-response synthetic mixtures
+662	2/4/8/16-channel and spatial-control conditions on measured-response mixtures
+663	Measurement and assessment complete
+664	Cosine distance; raw-input baseline threshold 0.65. Known-count conditions use a fixed cluster count. Detailed separation/tracking settings are recorded in each run's protocol.json.
+665	Text correction
+666	Text language model
+667	Outputs passing validation
+668	140 controlled-error conditions + 2,064 actual-error conditions
+669	Controlled-error detection
+670	Feature concatenation
+671	Feature condition
+672	Feature condition and speaker-count availability
+673	Scope of assessment
+674	Abstention
+675	Abstention (%)
+676	Limit of inference
+677	Percentage points
+678	Evaluation
+679	Evaluation result
+680	Operating thresholds are not retuned to the evaluation results.
+681	Evaluation unit
+682	Evaluation axis
+683	Mean DER (%)
+684	Mean GPU energy (J)
+685	Mean cpWER (%)
+686	Do not declare success if average gains arise from losing some speakers or introducing transition errors.
+687	Mean time (s)
+688	Average-linkage AHC
+689	Mean proposal WER (%)
+690	Mean difference (pp)
+691	Mean processing time (s)
+692	Mean peak PyTorch CUDA allocation (MiB)
+693	Mean cosine margin
+694	Mean/maximum runtime budget, GPU memory, policy runtime, and queue delay
+695	The mean decreased slightly, but the CI includes zero; consistent incremental benefit was not established. Technical evidence §6.
+696	Plane wave, causal tracking
+697	Plane wave, framewise
+698	Notation
+699	Approximate required clusters
+700	Distinguish training-only information from operational cost. Apply identical observations and budgets to all methods.
+701	Unseen-test performance of a learned selector or completed final-system validation
+702	Incremental value of learned transition utility
+703	Report exploratory results under limited conditions; claim neither universal superiority nor completed field validation.
+704	Item
+705	Improvement on the specified public data and implementation; not measured performance of the current UMA-16 layout. Technical evidence §4.1.
+706	Undefined or inapplicable for this condition; does not mean zero performance
+707	Meetings represented
+708	Interpretation
+709	Interpretation rule
+710	Interpretation limit
+711	Hallucinated insertion
+712	Provisional metrics against automatic headset transcripts
+713	Field experiments incomplete; distinguish them from supplementary public-data and simulation results.
+714	Field work, annotation, confirmatory evaluation, and the follow-up architecture remain separate tasks.
+715	Sequential and simultaneous output measurements with the current 10-speaker layout unchanged
+716	Supported conclusion
+717	No consistent incremental benefit from linguistic correction was established in the current development sample.
+718	Current result
+719	Current utterance
+720	Cannot establish absolute angular error or an optimal physical layout for the current setup.
+721	Current status
+722	Use observations only up to the current time. Include compute and memory costs if features are extracted from all channels.
+723	Were real angular error and simultaneous speech from all 10 outputs validated on the current device?
+724	Unsupported claim
+725	Current evidence
+726	Current interpretation
+727	Schema compliance (%)
+728	Schema-assessment correction
+729	Mixtures
+730	Mixture speakers
+731	Words with changed speaker IDs
+732	Compute speaker-wise transcription error after optimally matching speaker-label identities.
+733	Remove speaker weighting, subset interactions, transition-damage prediction, state preservation, and uncertainty-based abstention in separate ablations.
+734	Equal-error point of false acceptance/rejection / minimum detection cost incorporating priors and error costs
+735	Speaker swap
+736	Speaker merge
+737	Speaker preservation
+738	Speaker split
+739	Speaker state
+740	Speaker count
+741	Unknown-speaker-count DER (%)
+742	50 identity conditions, 2 target-presence methods, and correction acceptance on 129 meetings
+743	Are embeddings and clustering sufficient for real-meeting speaker attribution?
+744	Speaker-embedding-based microphone association or hysteresis alone is not sufficient differentiation.
+745	Speaker combinations
+746	Speakers / transitions
+747	Speaker-wise WER, worst 20%, omitted-utterance recovery, damage to baseline successes, and global ID switches
+748	Reproduce from available full texts and official implementations, or explicitly identify reimplementations. Include quality-feature computation cost.
+749	Confirmation
+750	Confirmatory statistical design
+751	Meeting-level paired differences, room/speaker breakdowns, and repeated training seeds
+752	Preserved meeting splits, evaluation windows, detection thresholds, correction-acceptance rules, and model hashes
+753	Meetings
+754	Whole-meeting cpWER / tcpWER; distinguish word-weighted scores from meeting means
+755	Up to 12 fixed target utterances per meeting
+756	Candidate-correction, omission-addition, and full-segment review forms with an import utility
+757	Candidate information
+758	Freeze candidates, objectives, and thresholds on development data. Distinguish multiple comparisons, exploratory analyses, and confirmation.

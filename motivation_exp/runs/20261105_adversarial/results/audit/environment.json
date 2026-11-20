@@ -1,0 +1,146 @@
+{
+  "date": {
+    "command": [
+      "date",
+      "-Is"
+    ],
+    "returncode": 0,
+    "stdout": "2026-11-05T08:04:00+09:00\n",
+    "stderr": ""
+  },
+  "uname": {
+    "command": [
+      "uname",
+      "-a"
+    ],
+    "returncode": 0,
+    "stdout": "Linux yereum-PC 7.0.0-42-generic #42~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Mon Oct 19 14:43:01 UTC 2 x86_64 x86_64 x86_64 GNU/Linux\n",
+    "stderr": ""
+  },
+  "cpu": {
+    "command": [
+      "lscpu"
+    ],
+    "returncode": 0,
+    "stdout": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  16\nOn-line CPU(s) list:                     0-15\nVendor ID:                               AuthenticAMD\nModel name:                              AMD Ryzen 7 9800X3D 8-Core Processor\nCPU family:                              26\nModel:                                   68\nThread(s) per core:                      2\nCore(s) per socket:                      8\nSocket(s):                               1\nStepping:                                0\nFrequency boost:                         enabled\nCPU(s) scaling MHz:                      77%\nCPU max MHz:                             5271.6221\nCPU min MHz:                             603.3790\nBogoMIPS:                                9381.75\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl xtopology nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpuid_fault cpb cat_l3 cdp_l3 hw_pstate ssbd mba perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local user_shstk avx_vnni avx512_bf16 clzero irperf xsaveerptr rdpru wbnoinvd cppc arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmload vgif x2avic v_spec_ctrl vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid bus_lock_detect movdiri movdir64b overflow_recov succor smca fsrm avx512_vp2intersect flush_l1d amd_lbr_pmc_freeze\nVirtualization:                          AMD-V\nL1d cache:                               384 KiB (8 instances)\nL1i cache:                               256 KiB (8 instances)\nL2 cache:                                8 MiB (8 instances)\nL3 cache:                                96 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-15\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Mitigation; IBPB on VMEXIT only\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; STIBP always-on; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB on VMEXIT\n",
+    "stderr": ""
+  },
+  "memory": {
+    "command": [
+      "free",
+      "-b"
+    ],
+    "returncode": 0,
+    "stdout": "               total        used        free      shared  buff/cache   available\nMem:     64933232640 10472775680  1708339200   311836672 53773348864 54460456960\nSwap:     8589930496      614400  8589316096\n",
+    "stderr": ""
+  },
+  "gpu": {
+    "command": [
+      "nvidia-smi"
+    ],
+    "returncode": 0,
+    "stdout": "Thu Nov  5 08:04:00 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA GeForce RTX 5080        Off |   00000000:01:00.0 Off |                  N/A |\n|  0%   35C    P8             14W /  360W |      15MiB /  16303MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            4113      G   /usr/lib/xorg/Xorg                        4MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "stderr": ""
+  },
+  "alsa_playback": {
+    "command": [
+      "aplay",
+      "-l"
+    ],
+    "returncode": 0,
+    "stdout": "**** List of PLAYBACK Hardware Devices ****\ncard 0: NVidia [HDA NVidia], device 3: HDMI 0 [HDMI 0]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 0: NVidia [HDA NVidia], device 7: HDMI 1 [HDMI 1]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 0: NVidia [HDA NVidia], device 8: HDMI 2 [HDMI 2]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 0: NVidia [HDA NVidia], device 9: HDMI 3 [HDMI 3]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 1: Generic [HD-Audio Generic], device 3: HDMI 0 [LG ULTRAFINE]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 1: Generic [HD-Audio Generic], device 7: HDMI 1 [LG ULTRAFINE]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 2: Generic_1 [HD-Audio Generic], device 0: ALC1220 Analog [ALC1220 Analog]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 4: UMA16v2 [UMA16v2], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 5: UACDemoV10 [UACDemoV1.0], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 6: UACDemoV10_1 [UACDemoV1.0], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 7: UACDemoV10_2 [UACDemoV1.0], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 8: UACDemoV10_3 [UACDemoV1.0], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 9: UACDemoV10_4 [UACDemoV1.0], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 10: UACDemoV10_5 [UACDemoV1.0], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 11: UACDemoV10_6 [UACDemoV1.0], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 12: UACDemoV10_7 [UACDemoV1.0], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 13: UACDemoV10_8 [UACDemoV1.0], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 14: UACDemoV10_9 [UACDemoV1.0], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\n",
+    "stderr": ""
+  },
+  "alsa_capture": {
+    "command": [
+      "arecord",
+      "-l"
+    ],
+    "returncode": 0,
+    "stdout": "**** List of CAPTURE Hardware Devices ****\ncard 2: Generic_1 [HD-Audio Generic], device 0: ALC1220 Analog [ALC1220 Analog]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 2: Generic_1 [HD-Audio Generic], device 2: ALC1220 Alt Analog [ALC1220 Alt Analog]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 3: B100 [Brio 100], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 4: UMA16v2 [UMA16v2], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\n",
+    "stderr": ""
+  },
+  "usb_topology": {
+    "command": [
+      "lsusb",
+      "-t"
+    ],
+    "returncode": 0,
+    "stdout": "/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/12p, 480M\n    |__ Port 002: Dev 002, If 0, Class=Human Interface Device, Driver=usbhid, 12M\n    |__ Port 002: Dev 002, If 1, Class=Human Interface Device, Driver=usbhid, 12M\n    |__ Port 002: Dev 002, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n    |__ Port 004: Dev 003, If 0, Class=Hub, Driver=hub/4p, 480M\n        |__ Port 001: Dev 005, If 0, Class=Human Interface Device, Driver=usbhid, 12M\n        |__ Port 001: Dev 005, If 1, Class=Human Interface Device, Driver=usbhid, 12M\n        |__ Port 002: Dev 007, If 0, Class=Video, Driver=uvcvideo, 480M\n        |__ Port 002: Dev 007, If 1, Class=Video, Driver=uvcvideo, 480M\n        |__ Port 002: Dev 007, If 2, Class=Audio, Driver=snd-usb-audio, 480M\n        |__ Port 002: Dev 007, If 3, Class=Audio, Driver=snd-usb-audio, 480M\n        |__ Port 003: Dev 009, If 0, Class=Hub, Driver=hub/4p, 480M\n            |__ Port 002: Dev 011, If 0, Class=Audio, Driver=snd-usb-audio, 480M\n            |__ Port 002: Dev 011, If 1, Class=Audio, Driver=snd-usb-audio, 480M\n            |__ Port 002: Dev 011, If 2, Class=Audio, Driver=snd-usb-audio, 480M\n            |__ Port 002: Dev 011, If 3, Class=Application Specific Interface, Driver=[none], 480M\n            |__ Port 002: Dev 011, If 4, Class=Human Interface Device, Driver=usbhid, 480M\n        |__ Port 004: Dev 010, If 0, Class=Hub, Driver=hub/4p, 480M\n            |__ Port 003: Dev 025, If 0, Class=Hub, Driver=hub/4p, 480M\n                |__ Port 001: Dev 026, If 0, Class=Hub, Driver=hub/4p, 480M\n                    |__ Port 001: Dev 028, If 0, Class=Hub, Driver=hub/4p, 480M\n                        |__ Port 001: Dev 033, If 0, Class=Audio, Driver=snd-usb-audio, 12M\n                        |__ Port 001: Dev 033, If 1, Class=Audio, Driver=snd-usb-audio, 12M\n                        |__ Port 001: Dev 033, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n                        |__ Port 002: Dev 042, If 0, Class=Audio, Driver=snd-usb-audio, 12M\n                        |__ Port 002: Dev 042, If 1, Class=Audio, Driver=snd-usb-audio, 12M\n                        |__ Port 002: Dev 042, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n                        |__ Port 003: Dev 040, If 0, Class=Audio, Driver=snd-usb-audio, 12M\n                        |__ Port 003: Dev 040, If 1, Class=Audio, Driver=snd-usb-audio, 12M\n                        |__ Port 003: Dev 040, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n                        |__ Port 004: Dev 043, If 0, Class=Audio, Driver=snd-usb-audio, 12M\n                        |__ Port 004: Dev 043, If 1, Class=Audio, Driver=snd-usb-audio, 12M\n                        |__ Port 004: Dev 043, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n                    |__ Port 002: Dev 031, If 0, Class=Audio, Driver=snd-usb-audio, 12M\n                    |__ Port 002: Dev 031, If 1, Class=Audio, Driver=snd-usb-audio, 12M\n                    |__ Port 002: Dev 031, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n                    |__ Port 003: Dev 035, If 0, Class=Audio, Driver=snd-usb-audio, 12M\n                    |__ Port 003: Dev 035, If 1, Class=Audio, Driver=snd-usb-audio, 12M\n                    |__ Port 003: Dev 035, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n                    |__ Port 004: Dev 038, If 0, Class=Audio, Driver=snd-usb-audio, 12M\n                    |__ Port 004: Dev 038, If 1, Class=Audio, Driver=snd-usb-audio, 12M\n                    |__ Port 004: Dev 038, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n                |__ Port 002: Dev 027, If 0, Class=Audio, Driver=snd-usb-audio, 12M\n                |__ Port 002: Dev 027, If 1, Class=Audio, Driver=snd-usb-audio, 12M\n                |__ Port 002: Dev 027, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n                |__ Port 003: Dev 030, If 0, Class=Audio, Driver=snd-usb-audio, 12M\n                |__ Port 003: Dev 030, If 1, Class=Audio, Driver=snd-usb-audio, 12M\n                |__ Port 003: Dev 030, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n                |__ Port 004: Dev 034, If 0, Class=Audio, Driver=snd-usb-audio, 12M\n                |__ Port 004: Dev 034, If 1, Class=Audio, Driver=snd-usb-audio, 12M\n                |__ Port 004: Dev 034, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n    |__ Port 006: Dev 004, If 0, Class=Wireless, Driver=btusb, 12M\n    |__ Port 006: Dev 004, If 1, Class=Wireless, Driver=btusb, 12M\n    |__ Port 011: Dev 006, If 0, Class=Vendor Specific Class, Driver=[none], 12M\n    |__ Port 011: Dev 006, If 2, Class=Human Interface Device, Driver=usbhid, 12M\n    |__ Port 012: Dev 008, If 0, Class=Human Interface Device, Driver=usbhid, 12M\n/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/5p, 20000M/x2\n    |__ Port 004: Dev 002, If 0, Class=Hub, Driver=hub/4p, 5000M\n/:  Bus 003.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/2p, 480M\n/:  Bus 004.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/2p, 10000M\n/:  Bus 005.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/2p, 480M\n/:  Bus 006.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/2p, 10000M\n/:  Bus 007.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/1p, 480M\n",
+    "stderr": ""
+  },
+  "disk": {
+    "command": [
+      "df",
+      "-h",
+      "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial"
+    ],
+    "returncode": 0,
+    "stdout": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p2  1.5T  1.3T   81G  95% /\n",
+    "stderr": ""
+  },
+  "mixer": {
+    "command": [
+      "amixer",
+      "-c",
+      "UMA16v2",
+      "contents"
+    ],
+    "returncode": 0,
+    "stdout": "numid=6,iface=CARD,name='miniDSP Internal Clock Validity'\n  ; type=BOOLEAN,access=r-------,values=1\n  : values=on\nnumid=7,iface=MIXER,name='Mic Capture Switch'\n  ; type=BOOLEAN,access=rw------,values=16\n  : values=off,off,on,off,on,off,off,off,off,off,off,on,off,on,off,off\nnumid=8,iface=MIXER,name='Mic Capture Switch',index=1\n  ; type=BOOLEAN,access=rw------,values=1\n  : values=on\nnumid=9,iface=MIXER,name='Mic Capture Volume'\n  ; type=INTEGER,access=rw---R--,values=16,min=0,max=127,step=0\n  : values=127,127,127,127,127,127,127,127,127,127,127,127,127,127,127,127\n  | dBminmax-min=-127.00dB,max=0.00dB\nnumid=10,iface=MIXER,name='Mic Capture Volume',index=1\n  ; type=INTEGER,access=rw---R--,values=1,min=0,max=127,step=0\n  : values=127\n  | dBminmax-min=-127.00dB,max=0.00dB\nnumid=2,iface=MIXER,name='UMA16v2  Playback Switch'\n  ; type=BOOLEAN,access=rw------,values=2\n  : values=on,on\nnumid=3,iface=MIXER,name='UMA16v2  Playback Switch',index=1\n  ; type=BOOLEAN,access=rw------,values=1\n  : values=on\nnumid=4,iface=MIXER,name='UMA16v2  Playback Volume'\n  ; type=INTEGER,access=rw---R--,values=2,min=0,max=127,step=0\n  : values=127,127\n  | dBminmax-min=-127.00dB,max=0.00dB\nnumid=5,iface=MIXER,name='UMA16v2  Playback Volume',index=1\n  ; type=INTEGER,access=rw---R--,values=1,min=0,max=127,step=0\n  : values=127\n  | dBminmax-min=-127.00dB,max=0.00dB\nnumid=1,iface=PCM,name='Playback Channel Map'\n  ; type=INTEGER,access=r--v-R--,values=2,min=0,max=36,step=0\n  : values=0,0\n  | container\n    | chmap-fixed=FL,FR\n",
+    "stderr": ""
+  },
+  "git_head": {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "returncode": 0,
+    "stdout": "220450ee96e8c295a9d3e4873f3bfb141fbcfe03\n",
+    "stderr": ""
+  },
+  "git_project_status": {
+    "command": [
+      "git",
+      "status",
+      "--short",
+      "--",
+      "/home/yereum/proj/multi-speaker/motivation_exp"
+    ],
+    "returncode": 0,
+    "stdout": "?? ./\n",
+    "stderr": ""
+  },
+  "pipewire": {
+    "command": [
+      "wpctl",
+      "status"
+    ],
+    "returncode": 0,
+    "stdout": "PipeWire 'pipewire-0' [1.0.5, yereum@yereum-PC, cookie:3965399899]\n \u2514\u2500 Clients:\n        32. pipewire                            [1.0.5, yereum@yereum-PC, pid:2529]\n        34. WirePlumber                         [1.0.5, yereum@yereum-PC, pid:2528]\n        35. WirePlumber [export]                [1.0.5, yereum@yereum-PC, pid:2528]\n        43. xdg-desktop-portal                  [1.0.5, yereum@yereum-PC, pid:4286]\n       143. GNOME Volume Control Media Keys     [1.0.5, yereum@yereum-PC, pid:4734]\n       144. gnome-shell                         [1.0.5, yereum@yereum-PC, pid:4613]\n       145. GNOME Shell Volume Control          [1.0.5, yereum@yereum-PC, pid:4613]\n       146. Slack                               [1.0.5, yereum@yereum-PC, pid:5756]\n       147. anydesk                             [1.0.5, yereum@yereum-PC, pid:5796]\n       148. anydesk                             [1.0.5, yereum@yereum-PC, pid:5796]\n       149. anydesk                             [1.0.5, yereum@yereum-PC, pid:6386]\n       150. AnyDesk                             [1.0.5, yereum@yereum-PC, pid:6386]\n       151. anydesk                             [1.0.5, yereum@yereum-PC, pid:6386]\n       159. Google Chrome input                 [1.0.5, yereum@yereum-PC, pid:6815]\n       160. xdg-desktop-portal-gtk              [1.0.5, yereum@yereum-PC, pid:4291]\n       161. Mutter                              [1.0.5, yereum@yereum-PC, pid:4613]\n       162. Zotero                              [1.0.5, yereum@yereum-PC, pid:11124]\n       163. Image Viewer                        [1.0.5, yereum@yereum-PC, pid:8181]\n       169. Terminal                            [1.0.5, yereum@yereum-PC, pid:15981]\n       173. Document Viewer                     [1.0.5, yereum@yereum-PC, pid:16647]\n       185. wpctl                               [1.0.5, yereum@yereum-PC, pid:36165]\n       187. code                                [1.0.5, yereum@yereum-PC, pid:26475]\n\nAudio\n \u251c\u2500 Devices:\n \u2502      50. Brio 100                            [alsa]\n \u2502      51. HDA NVidia                          [alsa]\n \u2502      56. Family 17h/19h HD Audio Controller  [alsa]\n \u2502      60. Rembrandt Radeon High Definition Audio Controller [alsa]\n \u2502      62. UMA16v2                             [alsa]\n \u2502      69. UACDemoV1.0                         [alsa]\n \u2502      70. UACDemoV1.0                         [alsa]\n \u2502      73. UACDemoV1.0                         [alsa]\n \u2502      77. UACDemoV1.0                         [alsa]\n \u2502      79. UACDemoV1.0                         [alsa]\n \u2502      80. UACDemoV1.0                         [alsa]\n \u2502     108. UACDemoV1.0                         [alsa]\n \u2502     110. UACDemoV1.0                         [alsa]\n \u2502     120. UACDemoV1.0                         [alsa]\n \u2502     122. UACDemoV1.0                         [alsa]\n \u2502  \n \u251c\u2500 Sinks:\n \u2502      39. Family 17h/19h HD Audio Controller Analog Stereo [vol: 0.12]\n \u2502      49. UACDemoV1.0 Analog Stereo           [vol: 0.80]\n \u2502      53. UACDemoV1.0 Analog Stereo           [vol: 0.80]\n \u2502      58. UACDemoV1.0 Analog Stereo           [vol: 0.80]\n \u2502      61. UACDemoV1.0 Analog Stereo           [vol: 0.80]\n \u2502      72. Rembrandt Radeon High Definition Audio Controller Digital Stereo (HDMI) [vol: 0.00]\n \u2502      95. UACDemoV1.0 Analog Stereo           [vol: 0.80]\n \u2502     106. UACDemoV1.0 Analog Stereo           [vol: 0.80]\n \u2502     107. UACDemoV1.0 Analog Stereo           [vol: 0.80]\n \u2502  *  109. UACDemoV1.0 Analog Stereo           [vol: 0.80]\n \u2502     119. UACDemoV1.0 Analog Stereo           [vol: 0.80]\n \u2502     121. UACDemoV1.0 Analog Stereo           [vol: 0.80]\n \u2502  \n \u251c\u2500 Sink endpoints:\n \u2502  \n \u251c\u2500 Sources:\n \u2502      67. Brio 100 Mono                       [vol: 1.00]\n \u2502      68. Family 17h/19h HD Audio Controller Analog Stereo [vol: 1.00]\n \u2502  *   74. UMA16v2 Multichannel                [vol: 0.85]\n \u2502  \n \u251c\u2500 Source endpoints:\n \u2502  \n \u2514\u2500 Streams:\n\nVideo\n \u251c\u2500 Devices:\n \u2502      44. Brio 100                            [v4l2]\n \u2502      45. Brio 100                            [v4l2]\n \u2502  \n \u251c\u2500 Sinks:\n \u2502  \n \u251c\u2500 Sink endpoints:\n \u2502  \n \u251c\u2500 Sources:\n \u2502  *   64. Brio 100 (V4L2)                    \n \u2502  \n \u251c\u2500 Source endpoints:\n \u2502  \n \u2514\u2500 Streams:\n\nSettings\n \u2514\u2500 Default Configured Node Names:\n         0. Audio/Sink    alsa_output.usb-Jieli_Technology_UACDemoV1.0_4150353131373114-00.analog-stereo\n         1. Audio/Source  alsa_input.usb-miniDSP_UMA16v2_00026-00.multichannel-input\n",
+    "stderr": ""
+  },
+  "alsa_streams": {
+    "/proc/asound/card3/stream0": "Brio 100 at usb-0000:0a:00.0-4.2, high speed : USB Audio\n\nCapture:\n  Status: Stop\n  Interface 3\n    Altset 1\n    Format: S16_LE\n    Channels: 1\n    Endpoint: 0x86 (6 IN) (ASYNC)\n    Rates: 16000\n    Data packet interval: 1000 us\n    Bits: 16\n    Channel map: MONO\n  Interface 3\n    Altset 2\n    Format: S16_LE\n    Channels: 1\n    Endpoint: 0x86 (6 IN) (ASYNC)\n    Rates: 32000\n    Data packet interval: 1000 us\n    Bits: 16\n    Channel map: MONO\n  Interface 3\n    Altset 3\n    Format: S16_LE\n    Channels: 1\n    Endpoint: 0x86 (6 IN) (ASYNC)\n    Rates: 48000\n    Data packet interval: 1000 us\n    Bits: 16\n    Channel map: MONO\n",
+    "/proc/asound/card4/stream0": "miniDSP UMA16v2 at usb-0000:0a:00.0-4.3.2, high speed : USB Audio\n\nPlayback:\n  Status: Stop\n  Interface 1\n    Altset 1\n    Format: S32_LE\n    Channels: 2\n    Endpoint: 0x01 (1 OUT) (ASYNC)\n    Rates: 8000, 11025, 12000, 16000, 32000, 44100, 48000\n    Data packet interval: 125 us\n    Bits: 24\n    Channel map: FL FR\n    Sync Endpoint: 0x81 (1 IN)\n    Sync EP Interface: 1\n    Sync EP Altset: 1\n    Implicit Feedback Mode: No\n  Interface 1\n    Altset 2\n    Format: S16_LE\n    Channels: 2\n    Endpoint: 0x01 (1 OUT) (ASYNC)\n    Rates: 8000, 11025, 12000, 16000, 32000, 44100, 48000\n    Data packet interval: 125 us\n    Bits: 16\n    Channel map: FL FR\n    Sync Endpoint: 0x81 (1 IN)\n    Sync EP Interface: 1\n    Sync EP Altset: 2\n    Implicit Feedback Mode: No\n\nCapture:\n  Status: Stop\n  Interface 2\n    Altset 1\n    Format: S32_LE\n    Channels: 16\n    Endpoint: 0x82 (2 IN) (ASYNC)\n    Rates: 8000, 11025, 12000, 16000, 32000, 44100, 48000\n    Data packet interval: 125 us\n    Bits: 24\n",
+    "/proc/asound/card5/stream0": "Jieli Technology UACDemoV1.0 at usb-0000:0a:00.0-4.4.3.2, full speed : USB Audio\n\nPlayback:\n  Status: Stop\n  Interface 1\n    Altset 1\n    Format: S16_LE\n    Channels: 2\n    Endpoint: 0x03 (3 OUT) (ADAPTIVE)\n    Rates: 48000\n    Bits: 16\n    Channel map: FL FR\n",
+    "/proc/asound/card6/stream0": "Jieli Technology UACDemoV1.0 at usb-0000:0a:00.0-4.4.3.3, full speed : USB Audio\n\nPlayback:\n  Status: Stop\n  Interface 1\n    Altset 1\n    Format: S16_LE\n    Channels: 2\n    Endpoint: 0x03 (3 OUT) (ADAPTIVE)\n    Rates: 48000\n    Bits: 16\n    Channel map: FL FR\n",
+    "/proc/asound/card7/stream0": "Jieli Technology UACDemoV1.0 at usb-0000:0a:00.0-4.4.3.1.2, full speed : USB Audio\n\nPlayback:\n  Status: Stop\n  Interface 1\n    Altset 1\n    Format: S16_LE\n    Channels: 2\n    Endpoint: 0x03 (3 OUT) (ADAPTIVE)\n    Rates: 48000\n    Bits: 16\n    Channel map: FL FR\n",
+    "/proc/asound/card8/stream0": "Jieli Technology UACDemoV1.0 at usb-0000:0a:00.0-4.4.3.1.1.1, full speed : USB Audio\n\nPlayback:\n  Status: Stop\n  Interface 1\n    Altset 1\n    Format: S16_LE\n    Channels: 2\n    Endpoint: 0x03 (3 OUT) (ADAPTIVE)\n    Rates: 48000\n    Bits: 16\n    Channel map: FL FR\n",
+    "/proc/asound/card9/stream0": "Jieli Technology UACDemoV1.0 at usb-0000:0a:00.0-4.4.3.4, full speed : USB Audio\n\nPlayback:\n  Status: Stop\n  Interface 1\n    Altset 1\n    Format: S16_LE\n    Channels: 2\n    Endpoint: 0x03 (3 OUT) (ADAPTIVE)\n    Rates: 48000\n    Bits: 16\n    Channel map: FL FR\n",
+    "/proc/asound/card10/stream0": "Jieli Technology UACDemoV1.0 at usb-0000:0a:00.0-4.4.3.1.3, full speed : USB Audio\n\nPlayback:\n  Status: Stop\n  Interface 1\n    Altset 1\n    Format: S16_LE\n    Channels: 2\n    Endpoint: 0x03 (3 OUT) (ADAPTIVE)\n    Rates: 48000\n    Bits: 16\n    Channel map: FL FR\n",
+    "/proc/asound/card11/stream0": "Jieli Technology UACDemoV1.0 at usb-0000:0a:00.0-4.4.3.1.1.2, full speed : USB Audio\n\nPlayback:\n  Status: Stop\n  Interface 1\n    Altset 1\n    Format: S16_LE\n    Channels: 2\n    Endpoint: 0x03 (3 OUT) (ADAPTIVE)\n    Rates: 48000\n    Bits: 16\n    Channel map: FL FR\n",
+    "/proc/asound/card12/stream0": "Jieli Technology UACDemoV1.0 at usb-0000:0a:00.0-4.4.3.1.4, full speed : USB Audio\n\nPlayback:\n  Status: Stop\n  Interface 1\n    Altset 1\n    Format: S16_LE\n    Channels: 2\n    Endpoint: 0x03 (3 OUT) (ADAPTIVE)\n    Rates: 48000\n    Bits: 16\n    Channel map: FL FR\n",
+    "/proc/asound/card13/stream0": "Jieli Technology UACDemoV1.0 at usb-0000:0a:00.0-4.4.3.1.1.3, full speed : USB Audio\n\nPlayback:\n  Status: Stop\n  Interface 1\n    Altset 1\n    Format: S16_LE\n    Channels: 2\n    Endpoint: 0x03 (3 OUT) (ADAPTIVE)\n    Rates: 48000\n    Bits: 16\n    Channel map: FL FR\n",
+    "/proc/asound/card14/stream0": "Jieli Technology UACDemoV1.0 at usb-0000:0a:00.0-4.4.3.1.1.4, full speed : USB Audio\n\nPlayback:\n  Status: Stop\n  Interface 1\n    Altset 1\n    Format: S16_LE\n    Channels: 2\n    Endpoint: 0x03 (3 OUT) (ADAPTIVE)\n    Rates: 48000\n    Bits: 16\n    Channel map: FL FR\n"
+  },
+  "legacy_reports_sha256": {
+    "/home/yereum/proj/multi-speaker/motivation_exp/reports/motivation_experiments.md": "06e0d2807c64eb60ed2a88382a5499259c4b481f5feed8483d490fe9a503e123",
+    "/home/yereum/proj/multi-speaker/motivation_exp/reports/environment_audit.md": "e32669907a1ab309097c8068bf2265476fba5937b734b66e103ba457e742b6b2",
+    "/home/yereum/proj/multi-speaker/motivation_exp/reports/novelty_discovery.md": "05aa43115d71451469f1e0847a67353c57fb760928231c085b774aee5192f31d",
+    "/home/yereum/proj/multi-speaker/motivation_exp/reports/literature_review.md": "948bdf0e619aca8f122daecb361757a6063ae5b7c43782b5e288db512d825d23",
+    "/home/yereum/proj/multi-speaker/motivation_exp/reports/metric_protocol.md": "dd6548f374a68448583f125a607d257747f2dc601f230e137bcf589114c7d195"
+  },
+  "time_utc": "2026-11-04T23:04:00Z"
+}

@@ -1,0 +1,8 @@
+id,experiment,entry_point,result,outcome,capture_duration
+U01,capture/playback control readback,src/control_audit.py readback,results/readback.json,256 capture level readbacks exact; playback control readback only,
+U02,native rate/channel/format capture,src/control_audit.py formats,results/formats.json,7 native rates captured; unsupported exact formats/channels/rates rejected,7 x 1 s
+U03,live gain acoustic capture,src/control_audit.py live,results/live_gain/analysis.json,16 channels; 1008000 frames; 40/40 tested 10 Hz states detected; channel 8 impulses retained,63 s
+U04,static versus changing gain; no speaker,src/ambient_control.py,results/ambient_control/isolated_impulse_analysis.json,16 channels; 704000 frames; 200 gain writes; isolated ch8 impulse also during static controls,44 s
+U05,small ALSA buffer capture and lower bound,src/buffer_audit.py,results/buffering/results.json,"1/4,2/8,5/20,10/40 ms period/buffer probes completed; lower bound clamped",4 x 1 s
+U06,gain analysis,src/analyze_live_gain.py,results/live_gain/gain_measurements.csv,band RMS and unchanged-channel normalization; raw preserved,offline
+U07,impulse analysis,src/analyze_ambient_control.py,results/ambient_control/isolated_impulse_analysis.json,declared threshold; no deletion of outliers,offline

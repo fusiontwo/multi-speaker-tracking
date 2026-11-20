@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8"/><title>A/S/L experiment evidence</title>
+<style>body{font:15px system-ui;max-width:1300px;margin:32px auto;padding:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}img{max-width:100%}code{word-break:break-all}</style>
+<h1>다중화자 A/S/L 실험 실행 기록</h1><p>원본 가이드 전체를 완료한 상태가 아닙니다. 실제 완료된 실행과 접근·측정 조건이 부족한 항목을 아래에 구분합니다. 실행 상태의 원본은 <a href="../../results/overnight_20261116/state.json">state.json</a>입니다.</p>
+<p>예비 실행과 실패 기록은 보존했습니다. 공식 LibriCSS 점수와 보조 tcORC-WER는 서로 다른 표에 있습니다. 현재 데이터에 없는 각도·이동 정답, 모델 출력 또는 결과값을 생성하지 않았습니다.</p>
+<h2>실험 누락 점검표</h2><table><tr><th>ID</th><th>요구 사항</th><th>상태</th><th>남은 조건/해석 제한</th></tr>
+<tr><td>Priority1</td><td>LibriCSS official mono vs multichannel CSS</td><td>completed</td><td>All official mini-sessions must finish before benchmark completion.</td></tr>
+<tr><td>A1-clean</td><td>ECAPA clean identity full declared grid</td><td>completed</td><td>N is enrollment inventory; a full temporal N-speaker factorial remains separate.</td></tr>
+<tr><td>A1-WOLF</td><td>WOLF disjoint-half headmic robustness</td><td>completed</td><td>Headmic purity and cross-session identities are not annotated; no clean or speaker-disjoint claim.</td></tr>
+<tr><td>A1-similarity</td><td>Voice-similarity quantile analysis</td><td>completed</td><td>Pilot power assessment remains separate from the five-repeat minimum.</td></tr>
+<tr><td>A2-ECAPA</td><td>VAD/ECAPA/AHC known vs unknown count, 0-ms overlap DER</td><td>blocked</td><td>Session/speaker/room-disjoint interpretation must follow release metadata.</td></tr>
+<tr><td>A2-Community1</td><td>pyannote Community-1 comparator</td><td>blocked</td><td>Model access terms/access must be resolved by the account owner.</td></tr>
+<tr><td>A2-SortFormer</td><td>SortFormer comparator</td><td>blocked</td><td>Official 4-slot checkpoint; all dev devices exceed capacity. Test has 195 in-capacity device recordings; report strata separately.</td></tr>
+<tr><td>A3</td><td>SpeakerBeam vs blind extraction with absent-target controls</td><td>failed</td><td>Public 8-kHz two-speaker model; K=3 is a stress test, dev-clean is development data.</td></tr>
+<tr><td>B1-level-RIR</td><td>Ten individual output checks, RIR/GCC/IPD/levels</td><td>completed</td><td>Report accepted outputs only; measured response includes playback/capture transducers.</td></tr>
+<tr><td>B1-geometry</td><td>Measured DoA confusion/error/angular recall</td><td>blocked</td><td>Do not infer positions from enumeration or nominal 4x4 geometry.</td></tr>
+<tr><td>B1-moving-distance-room</td><td>0.3/1/2-m, moving/static, room/angle sweeps</td><td>blocked</td><td>Current fixed setup cannot execute these physical interventions remotely.</td></tr>
+<tr><td>B2-methods</td><td>S0-S5 analytical/neural spatial comparisons</td><td>failed</td><td>S4 uses Conformer neural masks; no SpatialNet comparison claimed.</td></tr>
+<tr><td>B2-channel-controls</td><td>16/8/4/2, duplicated mono, magnitude, phase, mapping</td><td>failed</td><td>16-channel ablations are analytical; neural checkpoint supports seven channels.</td></tr>
+<tr><td>B3-P</td><td>Separation -&gt; embedding -&gt; global association</td><td>completed</td><td>20-second static synthetic sessions and D A+S windows; position crossing and trajectory continuity remain untested.</td></tr>
+<tr><td>B3-Q</td><td>DoA-track -&gt; embedding association</td><td>blocked</td><td>RealMAN data not downloaded; original recording is not a multi-speaker diarization corpus.</td></tr>
+<tr><td>C1</td><td>Frozen-text speaker correction and context controls</td><td>blocked</td><td>12 sampled predicted utterances per dev meeting; matching coverage reported with custom WDER.</td></tr>
+<tr><td>C2-injection</td><td>Six injected errors plus clean negative controls</td><td>blocked</td><td>Detection is separate from content recovery; not evidence of acoustic recovery.</td></tr>
+<tr><td>C2-real-recovery</td><td>Real missing-utterance detection and acoustic re-verification</td><td>pending</td><td>Text-only proposed content is never counted as verified recovery.</td></tr>
+<tr><td>C3</td><td>T0-T4, oracle transcript, misleading hint ALM comparison</td><td>blocked</td><td>Qwen2-Audio NF4, mono &lt;=30 s; insertion proxy requires listening audit to claim hallucination.</td></tr>
+<tr><td>D-eight</td><td>All eight A/S/L conditions on common task</td><td>blocked</td><td>Different compute/model capacity, sampled 20-second dev windows; no pure causal claim.</td></tr>
+<tr><td>D-router</td><td>Learned confidence/risk router on held-out test</td><td>not_run</td><td>Need disjoint training/calibration and a preregistered deployment decision rule.</td></tr>
+<tr><td>Tier3-gate</td><td>Synchronized actual ten-source playback validity</td><td>completed</td><td>If any output fails, no ten-source physical ground truth is admitted.</td></tr>
+<tr><td>Factorial-NKO</td><td>N={4,8,10}, K/O/SIR temporal session generation</td><td>completed</td><td>Exact imposed source support is reported separately from natural within-turn phonetic activity; static measured-response simulation only.</td></tr>
+<tr><td>Statistics</td><td>Paired cluster bootstrap, error intersections, costs</td><td>partial</td><td>CI unit is session/meeting; no CI for one dev LibriCSS session. Power analysis remains pending.</td></tr>
+<tr><td>CrossDataset-MCoRec</td><td>Audio-only MCoRec cross-domain diarization</td><td>failed</td><td>No video cues and no claim of 16-channel geometry.</td></tr>
+<tr><td>Figures</td><td>Six requested figure families</td><td>partial</td><td>Measured angular figures cannot be manufactured without geometry evidence.</td></tr>
+</table><h2>데이터 표</h2><ul>
+<li><a href="../../results/overnight_20261116/report/libricss_official_segments.csv">libricss_official_segments.csv</a>: 2145 rows</li>
+<li><a href="../../results/overnight_20261116/report/libricss_official_summary.csv">libricss_official_summary.csv</a>: 36 rows</li>
+<li><a href="../../results/overnight_20261116/report/libricss_paired_cluster_ci.csv">libricss_paired_cluster_ci.csv</a>: 24 rows</li>
+<li><a href="../../results/overnight_20261116/report/wolf_identity.csv">wolf_identity.csv</a>: 925 rows</li>
+<li><a href="../../results/overnight_20261116/report/clean_identity.csv">clean_identity.csv</a>: 4625 rows</li>
+<li><a href="../../results/overnight_20261116/report/target_extraction.csv">target_extraction.csv</a>: 160 rows</li>
+<li><a href="../../results/overnight_20261116/report/spatial.csv">spatial.csv</a>: 17 rows</li>
+<li><a href="../../results/overnight_20261116/report/temporal_factorial.csv">temporal_factorial.csv</a>: 1140 rows</li>
+</ul>
+<img alt="fig1_identity_grid" src="../../results/overnight_20261116/report/figures/fig1_identity_grid.png"/>
+<img alt="fig1_libricss_overlap" src="../../results/overnight_20261116/report/figures/fig1_libricss_overlap.png"/>

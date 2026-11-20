@@ -1,0 +1,35 @@
+name: notsofar
+data:
+  root: ../data/notsofar
+  raw_dir: ../data/notsofar/raw
+  manifest_dir: ../data/notsofar/manifests
+  splits:
+    train: benchmark-datasets/train_set/240825.1_train/MTG
+    dev: benchmark-datasets/dev_set/240825.1_dev1/MTG
+    test: benchmark-datasets/eval_set/240825.1_eval_full_with_GT/MTG
+  expected_meetings: {train: 72, dev: 36, test: 129}
+  expected_devices: {train: 250, dev: 129, test: 386}
+download:
+  enabled: true
+  provider: huggingface
+  repo_id: microsoft/NOTSOFAR
+  revision: ba8fd0f034ce185fe4d24f47e53b4b8194795f07
+  prefixes:
+    - benchmark-datasets/train_set/240825.1_train
+    - benchmark-datasets/dev_set/240825.1_dev1
+    - benchmark-datasets/eval_set/240825.1_eval_full_with_GT
+  include: ['**']
+  exclude: []
+  workers: 24
+  reserve_gib: 10
+  extract: false
+dataset:
+  chunk_duration: 5.0
+  chunk_shift: 5.0
+  drop_last: false
+  channels: null
+loader:
+  batch_size: 4
+  num_workers: 0
+  shuffle: false
+  drop_last: false

@@ -1,0 +1,31 @@
+name: realman
+data:
+  root: ../data/realman
+  raw_dir: ../data/realman/raw
+  manifest_dir: ../data/realman/manifests
+  splits:
+    train: train
+    dev: val
+    test: test
+download:
+  enabled: false # User requested code/config only; no REALMAN data download.
+  provider: huggingface
+  repo_id: AISHELL/RealMAN
+  revision: fea47505cae8041f4b652b0954ba61c77d2b6df1
+  prefixes: ['']
+  include: ['**'] # Includes train/val/test, raw noise/speech and metadata.
+  exclude: ['.gitattributes']
+  workers: 2
+  reserve_gib: 10
+  extract: true
+  keep_archives: false
+dataset:
+  chunk_duration: 5.0
+  chunk_shift: 5.0
+  drop_last: false
+  channels: null # All 32 physical channels; preserve original sample rate.
+loader:
+  batch_size: 2
+  num_workers: 0
+  shuffle: false
+  drop_last: false

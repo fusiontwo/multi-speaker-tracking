@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/src/run_dicow.py", line 16, in <module>
+    t=time.perf_counter();model=AutoModelForSpeechSeq2Seq.from_pretrained(P,trust_remote_code=True,torch_dtype=torch.float16,attn_implementation='eager').to('cuda').eval();model.set_tokenizer(tok);loadsec=time.perf_counter()-t
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/.venv/lib/python3.10/site-packages/transformers/models/auto/auto_factory.py", line 582, in from_pretrained
+    model_class = get_class_from_dynamic_module(
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/.venv/lib/python3.10/site-packages/transformers/dynamic_module_utils.py", line 582, in get_class_from_dynamic_module
+    return get_class_in_module(class_name, final_module, force_reload=force_download)
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/.venv/lib/python3.10/site-packages/transformers/dynamic_module_utils.py", line 265, in get_class_in_module
+    module_files: list[Path] = [module_file] + sorted(map(Path, get_relative_import_files(module_file)))
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/.venv/lib/python3.10/site-packages/transformers/dynamic_module_utils.py", line 130, in get_relative_import_files
+    new_imports.extend(get_relative_imports(f))
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/.venv/lib/python3.10/site-packages/transformers/dynamic_module_utils.py", line 99, in get_relative_imports
+    with open(module_file, encoding="utf-8") as f:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/yereum/.cache/huggingface/modules/transformers_modules/DiCoW_v3_3_large/layers.py'

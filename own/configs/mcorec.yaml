@@ -1,0 +1,31 @@
+name: mcorec
+data:
+  root: ../data/mcorec
+  raw_dir: ../data/mcorec/raw
+  manifest_dir: ../data/mcorec/manifests
+  splits:
+    train: train
+    dev: dev
+    test: eval
+download:
+  enabled: true
+  provider: huggingface
+  repo_id: MCoRecChallenge/MCoRec
+  revision: 8fc353aacbdb039bf3c673bdb02a5d0d781fab13
+  prefixes: ['']
+  include: ['README.md', '*_only_central_videos.zip', '*_without_central_videos.zip']
+  exclude: [] # Original sessions; processed training shards are derived duplicates.
+  workers: 1
+  reserve_gib: 10
+  extract: true
+  keep_archives: false
+dataset:
+  chunk_duration: 5.0
+  chunk_shift: 5.0
+  drop_last: false
+  channels: null
+loader:
+  batch_size: 4
+  num_workers: 0
+  shuffle: false
+  drop_last: false

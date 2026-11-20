@@ -1,0 +1,23 @@
+name: libricss
+data:
+  root: ../data/libricss
+  raw_dir: ../data/libricss/raw
+  manifest_dir: ../data/libricss/manifests
+  dev_sessions: [0]
+  require_complete: true
+download:
+  enabled: true
+  provider: gdrive
+  file_id: 1Piioxd5G_85K9Bhcr8ebdhXx0CnaHy7l
+  local_source: ../../practice/datasets/libri_css/exp/data-orig/for_release
+  reserve_gib: 10
+dataset:
+  chunk_duration: 5.0
+  chunk_shift: 5.0
+  drop_last: false
+  channels: null
+loader:
+  batch_size: 4
+  num_workers: 0
+  shuffle: false
+  drop_last: false

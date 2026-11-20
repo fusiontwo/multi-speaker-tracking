@@ -1,0 +1,29 @@
+/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/pyannote-audio/pyannote/audio/pipelines/speaker_verification.py:43: UserWarning: Module 'speechbrain.pretrained' was deprecated, redirecting to 'speechbrain.inference'. Please update your script. This is a change from SpeechBrain 1.0. See: https://github.com/speechbrain/speechbrain/releases/tag/v1.0.0
+  from speechbrain.pretrained import (
+Loaded configuration: {'model': {'path': 'diarizen.models.eend.model_wavlm_conformer.Model', 'args': {'wavlm_src': 'wavlm_large_s80_md', 'wavlm_layer_num': 25, 'wavlm_feat_dim': 1024, 'attention_in': 256, 'ffn_hidden': 1024, 'num_head': 4, 'num_layer': 4, 'dropout': 0.1, 'max_speakers_per_chunk': 4, 'max_speakers_per_frame': 4, 'chunk_size': 16, 'use_posi': False, 'output_activate_function': False, 'selected_channel': 0}}, 'inference': {'args': {'seg_duration': 16, 'segmentation_step': 0.1, 'batch_size': 32, 'apply_median_filtering': True}}, 'clustering': {'args': {'method': 'VBxClustering', 'min_speakers': 1, 'max_speakers': 20, 'ahc_criterion': 'distance', 'ahc_threshold': 0.6, 'Fa': 0.07, 'Fb': 0.8, 'lda_dim': 128, 'max_iters': 20}}}
+self.embedding: /home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/data/models/speaker_embedding.bin
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/src/run_diarizen.py", line 9, in <module>
+    pipeline=DiariZenPipeline(R/'data/models/diarizen-wavlm-large-s80-md-v2',str(R/'data/models/speaker_embedding.bin'))
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/diarizen/pipelines/inference.py", line 47, in __init__
+    super().__init__(
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/pyannote-audio/pyannote/audio/pipelines/speaker_diarization.py", line 174, in __init__
+    self._embedding = PretrainedSpeakerEmbedding(
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/pyannote-audio/pyannote/audio/pipelines/speaker_verification.py", line 762, in PretrainedSpeakerEmbedding
+    return PyannoteAudioPretrainedSpeakerEmbedding(
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/pyannote-audio/pyannote/audio/pipelines/speaker_verification.py", line 651, in __init__
+    self.model_: Model = get_model(self.embedding, use_auth_token=use_auth_token)
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/pyannote-audio/pyannote/audio/pipelines/utils/getter.py", line 76, in get_model
+    model = Model.from_pretrained(
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/pyannote-audio/pyannote/audio/core/model.py", line 460, in from_pretrained
+    loaded_checkpoint = pl_load(path_for_pl, map_location=map_location)
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/lightning_fabric/utilities/cloud_io.py", line 73, in _load
+    return torch.load(
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/torch/serialization.py", line 1614, in load
+    raise pickle.UnpicklingError(_get_wo_message(str(e))) from None
+_pickle.UnpicklingError: Weights only load failed. This file can still be loaded, to do so you have two options, [1mdo those steps only if you trust the source of the checkpoint[0m. 
+	(1) In PyTorch 2.6, we changed the default value of the `weights_only` argument in `torch.load` from `False` to `True`. Re-running `torch.load` with `weights_only` set to `False` will likely succeed, but it can result in arbitrary code execution. Do it only if you got the file from a trusted source.
+	(2) Alternatively, to load with `weights_only=True` please check the recommended steps in the following error message.
+	WeightsUnpickler error: Unsupported global: GLOBAL torch.torch_version.TorchVersion was not an allowed global by default. Please use `torch.serialization.add_safe_globals([torch.torch_version.TorchVersion])` or the `torch.serialization.safe_globals([torch.torch_version.TorchVersion])` context manager to allowlist this global if you trust this class/function.
+
+Check the documentation of torch.load to learn more about types accepted by default with weights_only https://pytorch.org/docs/stable/generated/torch.load.html.

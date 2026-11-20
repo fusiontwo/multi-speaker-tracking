@@ -1,0 +1,368 @@
+{
+  "order": "Guide section 9; one inference process at a time",
+  "jobs": [
+    {
+      "id": "01_libricss_dev_v2",
+      "module": "aslbench.css_experiment",
+      "scope": "All 6 session-0 recordings, all 7 declared methods",
+      "args": [
+        "--split",
+        "dev",
+        "--output",
+        "results/overnight_20261116/libricss_dev_v2"
+      ]
+    },
+    {
+      "id": "01b_models_preflight",
+      "module": "aslbench.model_preflight",
+      "scope": "Sequential ECAPA, SpeakerBeam, text Qwen and Qwen2-Audio actual GPU inference checks",
+      "args": [
+        "--output",
+        "results/overnight_20261116/models_preflight"
+      ]
+    },
+    {
+      "id": "02_libricss_official_dev",
+      "module": "aslbench.libricss_official",
+      "scope": "All official mini-sessions in the six dev recordings; official SCTK scores",
+      "args": [
+        "--split",
+        "dev",
+        "--output",
+        "results/overnight_20261116/libricss_official_dev"
+      ],
+      "requires": [
+        "01_libricss_dev_v2"
+      ]
+    },
+    {
+      "id": "02b_libricss_dev_rescore",
+      "module": "aslbench.libricss_official",
+      "scope": "Retain raw ASR; remove punctuation from CTM and rerun official scoring; prior results preserved",
+      "requires": [
+        "02_libricss_official_dev"
+      ],
+      "args": [
+        "--split",
+        "dev",
+        "--rescore-only",
+        "--output",
+        "results/overnight_20261116/libricss_official_dev"
+      ]
+    },
+    {
+      "id": "02c_diar_preflight",
+      "module": "aslbench.diar_experiment",
+      "scope": "One 30-second development recording: VAD, ECAPA, AHC, ASR and exact metrics",
+      "args": [
+        "--device-policy",
+        "one_mc_per_meeting",
+        "--limit",
+        "1",
+        "--seconds",
+        "30",
+        "--output",
+        "results/overnight_20261116/pipeline_preflight/diar"
+      ],
+      "requires": [
+        "01b_models_preflight"
+      ]
+    },
+    {
+      "id": "02d_tse_preflight",
+      "module": "aslbench.tse_experiment",
+      "scope": "Eight actual TSE development cases; present/absent, K2/3, enrollment 1/10 s",
+      "args": [
+        "--repeats",
+        "1",
+        "--smoke",
+        "--output",
+        "results/overnight_20261116/pipeline_preflight/tse"
+      ],
+      "requires": [
+        "01b_models_preflight"
+      ]
+    },
+    {
+      "id": "02e_text_preflight",
+      "module": "aslbench.language_experiment",
+      "scope": "One development meeting, two targets, all context conditions and controlled C2 injections",
+      "args": [
+        "--diarization",
+        "results/overnight_20261116/pipeline_preflight/diar",
+        "--limit",
+        "1",
+        "--targets",
+        "2",
+        "--output",
+        "results/overnight_20261116/pipeline_preflight/text"
+      ],
+      "requires": [
+        "02c_diar_preflight"
+      ]
+    },
+    {
+      "id": "02f_audio_preflight",
+      "module": "aslbench.audio_language_experiment",
+      "scope": "One actual 20-second development window: T0-T4, misleading hint and oracle text",
+      "args": [
+        "--diarization",
+        "results/overnight_20261116/pipeline_preflight/diar",
+        "--sessions",
+        "1",
+        "--windows",
+        "1",
+        "--output",
+        "results/overnight_20261116/pipeline_preflight/audio"
+      ],
+      "requires": [
+        "02c_diar_preflight"
+      ]
+    },
+    {
+      "id": "02g_fusion_preflight",
+      "module": "aslbench.fusion_experiment",
+      "scope": "All eight A/S/L conditions on the common development window",
+      "args": [
+        "--audio-cases",
+        "results/overnight_20261116/pipeline_preflight/audio",
+        "--output",
+        "results/overnight_20261116/pipeline_preflight/fusion"
+      ],
+      "requires": [
+        "02f_audio_preflight"
+      ]
+    },
+    {
+      "id": "03_libricss_official_test",
+      "module": "aslbench.libricss_official",
+      "scope": "All official mini-sessions in 54 test recordings; three fixed methods",
+      "args": [
+        "--split",
+        "test",
+        "--output",
+        "results/overnight_20261116/libricss_official_test"
+      ],
+      "requires": [
+        "02b_libricss_dev_rescore"
+      ]
+    },
+    {
+      "id": "04_notsofar_dev",
+      "module": "aslbench.diar_experiment",
+      "scope": "All 129 dev devices, known/unknown count and ASR",
+      "args": [
+        "--split",
+        "dev",
+        "--output",
+        "results/overnight_20261116/notsofar_dev"
+      ],
+      "requires": [
+        "02c_diar_preflight"
+      ]
+    },
+    {
+      "id": "04b_sortformer_dev",
+      "module": "aslbench.nemo_dispatch",
+      "scope": "All NOTSOFAR dev devices; official SortFormer 4-speaker limit explicitly stratified",
+      "args": [
+        "--split",
+        "dev",
+        "--baseline",
+        "results/overnight_20261116/notsofar_dev",
+        "--output",
+        "results/overnight_20261116/sortformer_dev"
+      ],
+      "requires": [
+        "04_notsofar_dev"
+      ]
+    },
+    {
+      "id": "05_notsofar_test",
+      "module": "aslbench.diar_experiment",
+      "scope": "All 386 test devices, frozen AHC threshold and ASR",
+      "args": [
+        "--split",
+        "test",
+        "--output",
+        "results/overnight_20261116/notsofar_test"
+      ],
+      "requires": [
+        "04_notsofar_dev"
+      ]
+    },
+    {
+      "id": "05b_sortformer_test",
+      "module": "aslbench.nemo_dispatch",
+      "scope": "All NOTSOFAR test devices; official SortFormer 4-speaker limit explicitly stratified",
+      "args": [
+        "--split",
+        "test",
+        "--baseline",
+        "results/overnight_20261116/notsofar_test",
+        "--output",
+        "results/overnight_20261116/sortformer_test"
+      ],
+      "requires": [
+        "05_notsofar_test",
+        "04b_sortformer_dev"
+      ]
+    },
+    {
+      "id": "06_wolf_identity",
+      "module": "aslbench.identity_experiment",
+      "scope": "All 14 WOLF session banks; 14 paired repetitions per valid grid cell",
+      "args": [
+        "--source",
+        "wolf",
+        "--repeats",
+        "14",
+        "--output",
+        "results/overnight_20261116/wolf_identity"
+      ]
+    },
+    {
+      "id": "07_clean_identity",
+      "module": "aslbench.identity_experiment",
+      "scope": "Clean A1 full grid; five pairings in each of five enrollment-similarity quantiles",
+      "args": [
+        "--source",
+        "clean",
+        "--repeats",
+        "25",
+        "--output",
+        "results/overnight_20261116/clean_identity"
+      ]
+    },
+    {
+      "id": "08_target_extraction",
+      "module": "aslbench.tse_experiment",
+      "scope": "A3, K2/3, all SIR/enrollment values, matched absent enrollment controls",
+      "args": [
+        "--repeats",
+        "5",
+        "--output",
+        "results/overnight_20261116/target_extraction"
+      ],
+      "requires": [
+        "07_clean_identity",
+        "01b_models_preflight",
+        "02d_tse_preflight"
+      ]
+    },
+    {
+      "id": "09_text_correction",
+      "module": "aslbench.language_experiment",
+      "scope": "C1 36 dev meetings x 12 targets x 14 context/confidence conditions; C2 140 controls",
+      "args": [
+        "--diarization",
+        "results/overnight_20261116/notsofar_dev",
+        "--output",
+        "results/overnight_20261116/text_correction"
+      ],
+      "requires": [
+        "04_notsofar_dev",
+        "01b_models_preflight",
+        "02e_text_preflight"
+      ]
+    },
+    {
+      "id": "10_audio_language",
+      "module": "aslbench.audio_language_experiment",
+      "scope": "C3 T0-T4 + misleading/oracle hints; 12 dev meetings x 4 windows",
+      "args": [
+        "--diarization",
+        "results/overnight_20261116/notsofar_dev",
+        "--output",
+        "results/overnight_20261116/audio_language"
+      ],
+      "requires": [
+        "04_notsofar_dev",
+        "01b_models_preflight",
+        "02f_audio_preflight"
+      ]
+    },
+    {
+      "id": "11_uma_verification",
+      "module": "aslbench.hardware_experiment",
+      "scope": "Ten sequential sweep captures, measured transfer estimates and concurrent code-arrival gate",
+      "args": [
+        "--output",
+        "results/overnight_20261116/hardware"
+      ]
+    },
+    {
+      "id": "12_measured_rir_spatial",
+      "module": "aslbench.spatial_experiment",
+      "scope": "B2 measured-RIR synthetic, channel ablations, analytical and neural methods",
+      "args": [
+        "--hardware",
+        "results/overnight_20261116/hardware",
+        "--clean-bank",
+        "results/overnight_20261116/clean_identity",
+        "--output",
+        "results/overnight_20261116/measured_rir_spatial"
+      ],
+      "requires": [
+        "11_uma_verification",
+        "07_clean_identity"
+      ]
+    },
+    {
+      "id": "12b_temporal_factorial",
+      "module": "aslbench.session_factorial",
+      "scope": "285 measured-response sessions: temporal N4/8/10 x K/O/SIR, five paired repetitions; raw and P global association",
+      "args": [
+        "--hardware",
+        "results/overnight_20261116/hardware",
+        "--clean-bank",
+        "results/overnight_20261116/clean_identity",
+        "--output",
+        "results/overnight_20261116/session_factorial"
+      ],
+      "requires": [
+        "11_uma_verification",
+        "07_clean_identity"
+      ]
+    },
+    {
+      "id": "13_factorial_fusion",
+      "module": "aslbench.fusion_experiment",
+      "scope": "D all eight A/S/L conditions on the same 48 windows",
+      "args": [
+        "--audio-cases",
+        "results/overnight_20261116/audio_language",
+        "--output",
+        "results/overnight_20261116/fusion"
+      ],
+      "requires": [
+        "10_audio_language",
+        "02g_fusion_preflight"
+      ]
+    },
+    {
+      "id": "14_mcorec_cross_domain",
+      "module": "aslbench.diar_experiment",
+      "scope": "All available MCoRec dev sessions, audio only, no video inputs",
+      "args": [
+        "--dataset",
+        "mcorec",
+        "--split",
+        "dev",
+        "--device-policy",
+        "all",
+        "--output",
+        "results/overnight_20261116/mcorec_dev"
+      ]
+    },
+    {
+      "id": "15_report",
+      "module": "aslbench.report",
+      "scope": "Aggregate all completed evidence, paired cluster CIs, figures, incomplete requirements",
+      "args": [
+        "--run",
+        "results/overnight_20261116"
+      ]
+    }
+  ]
+}

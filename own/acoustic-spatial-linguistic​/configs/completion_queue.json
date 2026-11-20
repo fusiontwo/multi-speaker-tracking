@@ -1,0 +1,219 @@
+{
+  "order": "Remaining guide requirements; one model process at a time; prior recovery evidence preserved",
+  "jobs": [
+    {
+      "id": "01_wolf_prepare",
+      "module": "aslbench.wolf_prepare",
+      "scope": "All 14 local WOLF recordings, centered 120-second windows, independent headset ASR candidates and human review pack",
+      "args": [
+        "--output",
+        "results/completion_20261116/wolf_input"
+      ]
+    },
+    {
+      "id": "02_wolf_acoustic",
+      "module": "aslbench.diar_experiment",
+      "scope": "WOLF known/unknown diarization plus raw array ASR; scores against unverified headset-ASR are explicitly provisional",
+      "requires": [
+        "01_wolf_prepare"
+      ],
+      "args": [
+        "--dataset",
+        "wolf",
+        "--manifest",
+        "results/completion_20261116/wolf_input/manifest_candidates.json",
+        "--output",
+        "results/completion_20261116/wolf_acoustic"
+      ]
+    },
+    {
+      "id": "03_wolf_text",
+      "module": "aslbench.language_experiment",
+      "scope": "WOLF C1 all seven contexts and confidence conditions, C2 controls; headset-ASR candidate references are not human truth",
+      "requires": [
+        "02_wolf_acoustic"
+      ],
+      "args": [
+        "--manifest",
+        "results/completion_20261116/wolf_input/manifest_candidates.json",
+        "--diarization",
+        "results/completion_20261116/wolf_acoustic",
+        "--output",
+        "results/completion_20261116/wolf_text"
+      ]
+    },
+    {
+      "id": "04_wolf_audio",
+      "module": "aslbench.audio_language_experiment",
+      "scope": "WOLF all 14 local sessions, four 20-second windows, T0-T4 and oracle-candidate/misleading hint controls",
+      "requires": [
+        "02_wolf_acoustic"
+      ],
+      "args": [
+        "--manifest",
+        "results/completion_20261116/wolf_input/manifest_candidates.json",
+        "--diarization",
+        "results/completion_20261116/wolf_acoustic",
+        "--sessions",
+        "14",
+        "--output",
+        "results/completion_20261116/wolf_audio"
+      ]
+    },
+    {
+      "id": "05_tracking_preflight",
+      "module": "aslbench.tracking_experiment",
+      "scope": "One fixed synthetic case, all P/Q/raw conditions, end-to-end integration",
+      "args": [
+        "--prior",
+        "results/recovery_20261116",
+        "--output",
+        "results/completion_20261116/tracking_preflight",
+        "--limit",
+        "1"
+      ]
+    },
+    {
+      "id": "06_multisource_tracking",
+      "module": "aslbench.tracking_experiment",
+      "scope": "525 angle/voice/static/moving/crossing pairs plus 60 multi-speaker trajectory stress cases, all nine conditions",
+      "requires": [
+        "05_tracking_preflight"
+      ],
+      "args": [
+        "--prior",
+        "results/recovery_20261116",
+        "--output",
+        "results/completion_20261116/tracking"
+      ]
+    },
+    {
+      "id": "07_empirical_output_gate",
+      "module": "aslbench.empirical_playback_gate",
+      "scope": "Fresh held-out recorded-probe templates; ten concurrent output detection and clock stability with phase-randomized negative controls; original mixers restored",
+      "args": [
+        "--output",
+        "results/completion_20261116/empirical_output_gate"
+      ]
+    },
+    {
+      "id": "07a_fixed_layout_features",
+      "module": "aslbench.fixed_layout_features",
+      "requires": [
+        "07_empirical_output_gate"
+      ],
+      "scope": "Current-layout measured channel levels, GCC/TDOA and held-out IPD consistency; no invented physical angles or SPL",
+      "args": [
+        "--gate",
+        "results/completion_20261116/empirical_output_gate",
+        "--output",
+        "results/completion_20261116/fixed_layout_features"
+      ]
+    },
+    {
+      "id": "07a2_physical_speech_capture",
+      "module": "aslbench.physical_speech",
+      "requires": [
+        "07_empirical_output_gate"
+      ],
+      "scope": "Unchanged-layout known-source speech: full 285-case N/K/overlap/digital-SIR grid, per-trial codes, original mixers restored; conditional on gate",
+      "args": [
+        "capture",
+        "--gate",
+        "results/completion_20261116/empirical_output_gate",
+        "--prior",
+        "results/recovery_20261116",
+        "--output",
+        "results/completion_20261116/physical_speech"
+      ]
+    },
+    {
+      "id": "07a3_physical_speech_analysis",
+      "module": "aslbench.physical_speech",
+      "requires": [
+        "07a2_physical_speech_capture"
+      ],
+      "scope": "Eligible actual speech captures: raw and P known/unknown; preserve excluded captures and automatic reference limitations",
+      "args": [
+        "analyze",
+        "--output",
+        "results/completion_20261116/physical_speech"
+      ]
+    },
+    {
+      "id": "07b_geometry_simulation",
+      "module": "aslbench.geometry_simulation",
+      "scope": "Fixed-layout supplement: 600 explicit simulated angle/distance/static-moving/room cases, plane versus spherical wave; no equipment relocation",
+      "args": [
+        "--prior",
+        "results/recovery_20261116",
+        "--output",
+        "results/completion_20261116/geometry_simulation"
+      ]
+    },
+    {
+      "id": "08_guide_slices",
+      "module": "aslbench.guide_analysis",
+      "scope": "All 2575 NOTSOFAR system/count conditions, active-speaker and utterance-duration slices, imbalance and session diagnostics; reuse frozen predictions",
+      "args": [
+        "--prior",
+        "results/recovery_20261116",
+        "--output",
+        "results/completion_20261116/guide_slices"
+      ]
+    },
+    {
+      "id": "08a_tse_amplitude_correction",
+      "module": "aslbench.tse_amplitude_audit",
+      "scope": "Correct scale-sensitive A3 ASR and absent-output interpretation using immutable saved waveforms; official peak matching and mixture-projection sensitivity",
+      "args": [
+        "--prior",
+        "results/recovery_20261116",
+        "--output",
+        "results/completion_20261116/tse_amplitude_correction"
+      ]
+    },
+    {
+      "id": "08b_review_pack",
+      "module": "aslbench.review_pack",
+      "scope": "Preserve original model responses; correct output-schema validity metadata and prepare independent audibility-review materials",
+      "args": [
+        "--run",
+        "results/completion_20261116",
+        "--prior",
+        "results/recovery_20261116"
+      ]
+    },
+    {
+      "id": "08b2_audio_format_diagnostic",
+      "module": "aslbench.audio_format_diagnostic",
+      "scope": "Fixed post-hoc output-format diagnostic: 41 paired existing development mixtures, official plain prompt and single-text JSON; primary C3 preserved",
+      "args": [
+        "--run",
+        "results/completion_20261116",
+        "--prior",
+        "results/recovery_20261116"
+      ]
+    },
+    {
+      "id": "08c_supplementary_statistics",
+      "module": "aslbench.completion_statistics",
+      "scope": "Paired WOLF recording, simulated source-identity and eligible physical pairing summaries; retain reference-validity limitations",
+      "args": [
+        "--run",
+        "results/completion_20261116"
+      ]
+    },
+    {
+      "id": "09_completion_report",
+      "module": "aslbench.completion_report",
+      "scope": "Guide-level evidence, partial/blocked physical requirements, provisional WOLF reference scope and additional software integrity checks",
+      "args": [
+        "--run",
+        "results/completion_20261116",
+        "--prior",
+        "results/recovery_20261116"
+      ]
+    }
+  ]
+}

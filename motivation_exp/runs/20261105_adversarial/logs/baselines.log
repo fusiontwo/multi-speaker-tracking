@@ -1,0 +1,24 @@
+/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/torch/jit/_serialization.py:176: FutureWarning: `torch.jit.load` is deprecated. Please switch to `torch.export`.
+  warnings.warn(
+Bns001_120_180 legacy 0 25
+Bns001_120_180 legacy 20 25
+SAVED Bns001_120_180 legacy 0.8278688524590164
+Bns001_120_180 strong 0 25
+Bns001_120_180 strong 20 25
+SAVED Bns001_120_180 strong 0.8114754098360656
+Bns001_480_540 legacy 0 22
+Bns001_480_540 legacy 20 22
+SAVED Bns001_480_540 legacy 0.8050847457627118
+Bns001_480_540 strong 0 2
+SAVED Bns001_480_540 strong 0.211864406779661
+Bro007_120_180 legacy 0 4
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/src/run_baselines.py", line 57, in <module>
+    if __name__=='__main__':main()
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/src/run_baselines.py", line 55, in main
+    result=dict(scene=s['id'],variant=variant,diar=diar,vad=vad,diar_seconds=dt,segments=segs,words=words,baseline_seconds=dt+sum(z['gss_seconds']+z['asr']['seconds'] for z in segs),**score(s,diar,words))
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/src/run_baselines.py", line 30, in score
+    keep=[u for u in keep if u not in dropped];excluded=merge(excluded+[(u['start'],u['end']) for u in dropped])
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/src/run_baselines.py", line 13, in merge
+    for a,b in sorted(intervals):
+TypeError: '<' not supported between instances of 'tuple' and 'list'

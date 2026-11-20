@@ -1,0 +1,259 @@
+UMA-16 공간 복구 실험 결과 — 기존 녹음으로 수행, 새 모델 학습 없음
+실험 시작일: 2026-11-11 / 데이터: YETI Q3 2020 Earnings-21 재생 녹음
+
+결론
+
+현재 데이터는 '모든 발화에 더 복잡한 공간 처리를 적용해야 한다'는 주장을
+강하게 지지하지 않는다. 대신 다음의 좁고 검증 가능한 연구 방향을 지지한다.
+
+  단일 마이크의 화자 구분기가 놓친 짧고 약한 화자 후보를 공간 관측으로
+  발견하고, 존재 근거가 있을 때만 추가 추출하여 기존 발화를 보존한다.
+
+근거는 세 가지다.
+1) 거의 비중첩인 원 녹음의 GT 구간 ASR은 원음보다 크게 나쁘지 않았다.
+2) 합성 중첩은 기존 DiariZen + 16채널 GSS가 이미 84/96개를 복구했다.
+3) 남은 12개는 알려진 목표 RTF를 쓰는 MVDR에서 전부 복구됐고,
+   11개는 자동 화자 구분기가 후보를 한 명만 출력한 사례였다.
+
+이는 일반적인 'Dynamic Controller'의 새로움을 입증한 결과가 아니다.
+기존 강한 처리 이후에도 남는 후보 발견/화자 배정 병목을 찾은 동기 실험이다.
+
+1. 입력과 검증
+
+원 녹음:
+recordings/20261111_205142_006869_conference_16ch/
+main/20261111_205258_main/raw/
+20261111_205258_main_raw_16ch_16000Hz_PCM32.wav
+
+16 kHz, 16채널, PCM32, 19,994,000 프레임, 1,249.625초.
+16개 mono 파일을 전체 샘플에 걸쳐 원 interleaved PCM과 대조했다.
+모두 정확히 일치했고, 완전히 중복된 채널은 없었다. 포화 샘플은 0개였다.
+전체 채널 RMS는 약 -55.3~-54.3 dBFS, peak는 -28.7~-22.0 dBFS였다.
+낮은 원 레벨을 고려해 모든 ASR 입력에 같은 mono 레벨 정규화 규칙을 적용했다.
+공간 처리 이전에 채널별 레벨을 따로 바꾸지는 않았다.
+
+19개 재생 turn 모두 저장된 음향 상관 검증을 통과했다. 최소 상관은 0.8215.
+출력 스피커 번호/USB 경로는 수집 당시 저장한 매핑과 사용자 청취 확인을 쓴다.
+이는 재생 성공의 증거이며, 모든 순간의 패킷 무손실이나 물리 좌표를 입증하지는 않는다.
+마이크 좌표, 각도, 음원 거리, '30 cm'는 측정된 것으로 가정하지 않았다.
+UMA 채널들은 같은 캡처 클록을 쓰지만 USB 스피커 재생 클록은 독립적이다.
+GT 시간은 turn별 음향 지연 추정치이며 수동 단어 경계/위상 교정 GT는 아니다.
+자세한 수치와 원 PCM 해시: audit.json.
+
+원음은 Rev Earnings-21의 YETI Q3 2020 call, 파일 4385388이다.
+고정 revision: c05ab6fd8b4b627d123c922a22a39e993dd37635.
+원본 회의 음원은 전화회의 녹음이며 완전히 무잔향인 개별 음원 이미지가 아니다.
+발표자 S1/S2와 청중 S3~S10, 전체 19개 turn을 사용했다.
+원문에 inaudible/crosstalk 표기가 없는 15개 turn, 2,498단어가 주 평가 집합이다.
+나머지도 별도 집계했다. S8의 유일한 전체 turn은 불확실 표기를 포함하므로
+15개 clean-reference 주 평가에는 없고 all-reference 표에만 포함된다.
+
+2. 고정 모델과 평가 조건
+
+ASR: faster-whisper large-v3-turbo, English, float16, beam 5, temperature 0,
+VAD gating 없음, previous-text conditioning 없음. 원음/마이크/필터 모두 동일.
+모델 학습, GT prompt, GT를 이용한 deployable 채널 선택은 하지 않았다.
+단어 정규화는 기존 export_ground_truth.normalize를 그대로 썼다.
+uh/um, 반복어도 정답에 남긴 strict WER다. 모델과 패키지 해시는 audit.json에 있다.
+Silero VAD는 인식 입력을 자르지 않고 별도 진단으로만 측정했다.
+
+연속 화자 구분: 기존 DiariZen WavLM large, 정답 화자 수/시점/ID 제공 없음.
+강한 공간 처리: 예측 화자 활동으로 유도한 GSS(cACGMM + MVDR/BAN), 모든 16채널.
+이것은 고정된 처리 파이프라인이며, 고정 계수 beamformer라는 뜻은 아니다.
+단순 고정 전방 DAS, GT 활동 GSS, GT best-channel, 알려진 목표 RTF MVDR를 구분했다.
+GT 사용 조건은 전부 진단/Oracle이며 실제 자동 선택 성능으로 주장하지 않는다.
+
+3. E1/E2: 실제 비중첩 중심 녹음
+
+동일한 15개 전체 turn을 GT 시점으로 자른 주 평가:
+입력/처리                         WER       Deletion rate
+원음                              12.77%     9.77%
+Mic 1                             13.41%    10.21%
+GT 시점 기반 지연 정렬 DAS16      13.45%    10.41%
+GT 활동 GSS16                     13.17%    10.05%
+GT로 사후 선택한 Best Mic         11.57%     8.61%
+
+GT 구간에서 빈 전사는 없었다. 원음과 Mic 1 모두 Silero의 발화 단위 미탐은
+0/19였다(정답 speech 시간의 50% 미만 탐지 기준). 세부 경계 미탐은 별도 표에 있다.
+주 평가에서 GSS는 Mic 1 대비 WER<=20% 성공 기준으로 1개를 복구하고
+새로 실패한 turn은 0개였다. 단어 오류 총수는 6개 감소했으므로 큰 전체 이득은 아니다.
+
+구체적 복구 사례: S3의 yeti_005, Mic1 WER 23.2% -> GT GSS 13.6%, 오류 12개 감소.
+채널 Oracle의 큰 사례: S7 yeti_043, Mic1 19.83% -> Mic11 3.45%.
+후자는 uh/um, 반복어, 담화 표현을 보존하는 전사 스타일 변화가 상당 부분을 차지한다.
+따라서 이것만으로 핵심 의미가 공간 처리 덕분에 살아났다고 주장하면 안 된다.
+실제로 dry 주 평가의 삭제 244개 중 117개가 uh/um이었다.
+원음 WER도 음향적 인식 한계나 '성능 바닥'으로 해석하지 않는다.
+
+연속 자동 처리의 전체 19개 turn cpWER(모든 출력 단어와 화자 배정 오류 포함):
+예측 화자 구분 + Mic1 ASR         29.02%
+예측 화자 구분 + GSS16 ASR        28.88%
+이 값은 GT 구간 WER와 평가 조건/화자 오류 포함 여부가 달라 직접 차감하면 안 된다.
+불확실 원문 4개 turn도 포함한 진단 수치다.
+
+DiariZen 결과:
+원음 연속 대화:   8개 군집, DER 8.87% (100ms collar, overlap 포함).
+UMA Mic1 녹음:    7개 군집, DER 10.39% (같은 기준).
+원음에서는 S6/S9, 재녹음에서는 S6/S7/S9가 독립된 화자로 대응되지 않았다.
+재녹음에서 이 세 화자의 speech 시간 약 95%는 어떤 화자의 음성으로 탐지됐다.
+따라서 일차 분류는 speech detection miss가 아니라 speaker attribution miss다.
+이를 '세 사람이 실제로 재생되지 않았다'거나 '세 사람의 말이 전부 안 들린다'고
+해석하면 안 된다. GT 창에서 화자 ID를 무시한 인식 결과도 표에 함께 저장했다.
+
+4. E3: 기존 16채널 관측을 선형 합성한 중첩
+
+발표자 2개 문맥(약 8초), 청중 8개의 짧은 구절(0.88~2.76초)을 썼다.
+2 발표자 x 8 청중 x 3 레벨(-3/-9/-15dB) x 2 시작 시점(2/5초) = 중첩 96개.
+추가 방 잡음 대조군 96개, A 단독 2개, B 단독 8개로 총 202개 장면이다.
+총 1,006개 처리 조건 결과를 저장했다.
+
+모든 채널에 동일한 alpha를 적용했고, 채널 순서/상대 레벨/시간/위상을 유지했다.
+FLOAT WAV의 저장 후 샘플 일치와 각 조건의 실제 component level을 검증했다.
+레벨은 B 지지 구간에서 16채널을 합친 관측 에너지 B/A 비다. 녹음된 잡음을
+포함하므로 clean-speech SIR 또는 실제 동시 발성의 물리 SIR라고 부르지 않는다.
+잡음 대조군은 B와 같은 alpha와 구간으로 speech-free 방 잡음을 추가한다.
+각 녹음에 포함된 잡음이 정확히 같거나 제거됐다는 가정은 하지 않는다.
+
+모든 B 단독 구절은 Mic1에서 목표 단어 recall 100%, VAD 발화 미탐 0/8이었다.
+짧은 목표가 원래부터 인식 불가능해서 발생한 현상은 아니다.
+
+목표 복구율: 한 출력 스트림에서 순서를 보존한 목표 단어의 80% 이상 인식.
+시점 제한(+/-0.3초) 결과도 같은 성공률이었다. 완벽한 문장 인식률이나 화자 ID
+정확도가 아니다. 인사/질문 도입 구절도 포함되므로 모두 완전한 질문은 아니다.
+
+방법                              -3dB          -9dB         -15dB
+Mic1                              1/32           0/32          0/32
+고정 전방 DAS16                   0/32           0/32          0/32
+예측 화자 구분 + GSS16           32/32          31/32         21/32
+알려진 목표 DAS16                 8/32           2/32          0/32
+알려진 목표 RTF-MVDR16           32/32          32/32         32/32
+
+GSS는 총 84/96개(87.5%)를 복구했다. -3/-9dB에서는 기존 강한 처리가 거의 해결한다.
+남은 12개 중 11개는 예측 화자가 한 명뿐이었다. 다른 1개는 두 후보가 있으나
+S8의 "is it at the ports"가 recall 0.6에 머문 인식/추출 오류다.
+12개 모두 알려진 목표 MVDR로 복구됐으므로 원 관측에 복구 가능한 정보가 있었다.
+11개 후보 누락은 10개가 -15dB, 1개가 -9dB이며, 한 청중 위치만의 문제는 아니었다.
+자세한 실패 목록: tables/strong_baseline_remaining_failures.csv.
+
+공간 일관성 보조 분석(사후 탐색): 각 출력의 별도 5초 calibration과 테스트 구절의
+RTF를 비교했다. 테스트 샘플과 1초 guard를 두고 분리했다. 10개 모두 자기 template과
+가장 유사했고, 자기 유사도는 0.997~0.999였다. 이는 같은 방/장치에서 안정된 공간
+패턴이 존재한다는 증거다. 알려진 10개 template을 이용한 진단이며, 미지 화자나
+새 방에서의 분류 정확도 또는 실용적 후보 발견 성능은 아니다.
+
+5. E4: 복구와 손상, 부재 대조군
+
+중첩에서 GSS는 Mic1 대비 B 성공 83개를 새로 복구했고 B 성공->실패는 0개였다.
+그러나 발표자 A의 단어 오류는 43개 장면에서 감소, 29개에서 증가, 24개에서 같았다.
+전체 A 오류는 34개 감소했다. 평균 이득이 있어도 개별 발화 손상이 없다는 뜻은 아니다.
+혼합 전체 cpWER는 Mic1 39.26% -> GSS 22.36%였다.
+이 수치는 짧게 잘린 A의 근사 단어 경계 GT에 대한 보조 진단이다.
+완전한 발화를 사용한 E1보다 경계의 인접 단어 유입에 민감하다.
+
+B가 없는 잡음 대조군에서 GSS의 추가 출력 스트림은 0/96개였다.
+그럼에도 A의 오류는 39개 장면에서 줄고 57개에서 늘어, 총 26개 증가했다.
+대조군 전체 WER은 Mic1 23.26% -> GSS 24.52%였다.
+B 단독에서는 GSS가 S8의 앞부분을 잃어 lexical recall이 1.0 -> 0.6으로 악화됐다.
+이는 무조건 enhancement를 적용하는 정책의 손상 사례다.
+
+알려진 목표 MVDR의 B 복구 96/96을 완성된 다화자 시스템 성능으로 제시하지 않는다.
+그 필터는 B를 추출하며 A를 별도 출력하지 않기 때문이다.
+Mic1 출력에 MVDR 목표 스트림을 무조건 추가했을 때도 따로 평가했다.
+중첩 cpWER는 25.74%였고 89개 장면에서 오류 감소, 7개에서 증가했다.
+B가 없는 대조군에서는 96/96개 모두 추가 스트림에 단어가 나왔다.
+추가 삽입 오류는 총 1,734단어, 전체 cpWER는 107.07%로 악화됐다.
+
+부재 장면에서 목표 구절 자체의 오검출률은 0%였다. 그러나 목표 구절이 나오지
+않았다는 사실이 '불필요한 출력이 없다'는 뜻은 아니다. 필터에 남은 A 음성과
+ASR 오류가 새 스트림에 출력되었다. 특히 이번 동일 ASR 조건은 mono 출력별 레벨을
+정규화하고 VAD로 gate하지 않으므로 작은 잔여 음성도 증폭될 수 있다.
+이 수치를 MVDR 자체의 화자 존재 탐지 성능으로 주장해서는 안 된다.
+다음 단계의 존재 판단은 정규화 전 에너지/공간적 근거와 함께 검증해야 한다.
+
+6. 실제 계산 비용
+
+RTX 5080 1장, 측정 중 GPU 추론을 서로 겹쳐 실행하지 않았다.
+주 평가 15개 turn의 ASR: Mic1 11.15초. GT GSS는 enhancement 39.79초 + ASR 10.82초.
+16개 채널 Oracle 탐색에 사용한 ASR은 179.12초이며 선택된 채널의 비용만 제시하지 않았다.
+실제 연속 녹음: 화자 구분 포함 Mic1 경로 112.77초, GSS 경로 201.54초.
+약 8초 중첩 장면에서 평균 추론 비용(ASR+공간 처리+필요한 화자 구분):
+Mic1 약 0.14~0.15초, GSS 약 1.02~1.22초, 알려진 목표 MVDR 약 0.28~0.29초.
+목표 MVDR 비용에는 이미 알려진 target template을 찾는 실제 탐색 비용이 없다.
+
+실험 전체에서 실제 측정한 stage 시간의 합은 1,215.81초(약 20.26분).
+ASR 489.82초, VAD 190.75초, 공간 처리 339.75초, 화자 구분 195.48초.
+공유 화자 구분은 한 번만 합산했다. 모델 로딩은 별도이며 파일 I/O, 합성/플롯 생성,
+초기 Silero 모델 로딩과 작업 대기 시간은 이 합계에 포함되지 않는다.
+이는 작업 시작부터 끝까지의 경과 시간이나 온라인 지연 보장이 아니다.
+자세한 내역: compute_cost.json, tables/compute_cost.csv.
+
+7. 지금 지지되는 연구와 다음 판별 실험
+
+우선순위 1: Missing-speaker candidate discovery + 검증된 추가 출력.
+단일채널 diarization에서 후보가 사라진 11개 사례를 대상으로 공간 잔차나
+다른 spatial view로 추가 후보를 찾고, 존재하지 않는 96개 대조군에서 억제하는가?
+정답 화자 수/시점/위치를 test decision에 주지 않고 평가해야 한다.
+현재 Oracle 결과는 이를 할 가치가 있음을 보여줄 뿐, 자동 방법을 입증하지 않는다.
+
+우선순위 2: 공간 단서를 이용한 화자 배정의 일관성.
+실제 녹음의 S6/S7/S9 군집 병합을 공간 패턴이 구별할 수 있는지 검증한다.
+S6/S9는 원음에서도 합쳐졌으므로 전부 방 수음 문제로 돌리지 않는다.
+기존 diarizer의 threshold/embedding/cluster 설정 개선으로 해결되는지도 비교해야 한다.
+
+우선순위 3: Recovery와 harm을 함께 제한하는 선택적 처리.
+GSS의 발표자 손상 29개와 부재 대조군의 불필요한 추가 출력이 기준점이다.
+처리 전후 단어 오류, 잘못 추가된 화자/단어, 전체 cpWER, 실제 비용을 같이 비교한다.
+정답으로 선택한 best action이나 정답으로 제거한 중복 출력을 deployable 성능에 섞지 않는다.
+
+현재 근거가 약한 주장:
+- 대부분의 비중첩 청중이 UMA 수음 때문에 안 들린다는 주장.
+- -3/-9dB 중첩에서 새 Dynamic Controller가 강한 기존 방법보다 필요하다는 주장.
+- 단순한 채널 수 증가/전방 DAS만으로 약한 청중이 복구된다는 주장.
+- Oracle target MVDR 100%를 자동 시스템의 100% 성능으로 옮기는 주장.
+
+다음 데이터 수집은 같은 문장을 여러 위치에서 재생하여 voice와 위치를 분리하고,
+실제 동시 발화, 더 많은 독립 구절, 새 calibration/test 녹음, 다른 방/움직임 조건으로
+확장하는 것이 적합하다. 이 보고서는 그 추가 수집이나 새 모델 학습을 수행하지 않았다.
+
+한계:
+2개 A와 8개 B를 반복 합성했으므로 96개를 독립 표본으로 간주할 수 없다.
+실제 동시 재생의 비선형성, 시간에 따른 방 변화, 음원/장치/위치 효과가 분리되지 않았다.
+짧은 구절은 dry ASR와 GT가 일치하는 부분에서 선택되어 원음 인식 가능성에 조건부다.
+현재 목표는 모든 자연 질문의 일반화 정확도가 아니라 복구 가능성의 통제 실험이다.
+기존 원음의 잔향/잡음이 있어 real-data SI-SDR을 clean source 성능처럼 제시하지 않았다.
+
+8. 결과 파일 안내
+
+plots/speaker_channel_wer.png                 화자 x 채널 WER (PDF도 저장)
+plots/dry_vs_recorded.png                     원음 vs 재녹음 비교
+plots/overlap_recall_and_false_detections.png  중첩 레벨별 목표 recall
+plots/audience_overlap_recovery.png           청중별 GSS/Oracle 복구율
+plots/recovery_harm_real.png                  실제 turn 복구/손상
+plots/recovery_harm_synthetic.png             합성 B 복구와 A 손상
+plots/spatial_template_consistency.png        사후 공간 일관성 진단
+tables/strong_baseline_remaining_failures.csv 강한 baseline 이후 남은 12개
+tables/ranked_synthetic_recoveries.csv         복구된 구절과 전후 ASR
+tables/ranked_recoverable_failures.csv         실제 turn/채널 복구 순위
+tables/newly_damaged_real.csv                 실제 turn에서 증가한 오류
+tables/presenter_recovery_harm.csv            합성 발표자 전후 오류/전사
+tables/predicted_failure_taxonomy.csv         탐지/배정/인식 오류 구분
+tables/vad_utterance_diagnostics.csv           원음/16채널 VAD 진단
+tables/append_target_stream_cost.csv          추가 스트림의 모든 단어 비용
+synthetic/scenes.json, sources.json           합성 GT, 원 녹음 구간, 계수, calibration
+synthetic/audio/                             전체 16채널 합성 WAV
+review_audio/index.json                      청취용 5개 사례의 GT와 전사/파일 매핑
+real_results.json, synthetic_results.json     기계 판독 집계
+audit.json, completion.json, provenance.json 검증과 코드/모델/참조 해시
+executed_code/                               실행/최종 코드 스냅샷
+
+재현 코드: 프로젝트 루트의 research_recovery/README.txt.
+전체 재현/재개: bash research_recovery/run_all.sh
+원 녹음 및 기존 GT 파일은 수정하지 않았다.
+
+사용한 기존 구현/방법의 출처:
+https://github.com/SYSTRAN/faster-whisper
+https://github.com/BUTSpeechFIT/DiariZen
+https://arxiv.org/abs/2409.09408
+https://github.com/desh2608/gss
+https://arxiv.org/abs/2212.05271
+https://github.com/revdotcom/speech-datasets

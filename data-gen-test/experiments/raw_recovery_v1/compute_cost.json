@@ -1,0 +1,103 @@
+{
+  "stages": [
+    {
+      "stage": "E1 all 323 inputs",
+      "asr_seconds": 265.45048651262186,
+      "vad_seconds": 135.01118373824283,
+      "enhancement_seconds": 0.0,
+      "diarization_seconds": 0.0,
+      "measured_seconds": 400.4616702508647
+    },
+    {
+      "stage": "E2 38 GT diagnostics",
+      "asr_seconds": 30.36529110406991,
+      "vad_seconds": 0.0,
+      "enhancement_seconds": 81.29428975027986,
+      "diarization_seconds": 0.0,
+      "measured_seconds": 111.65958085434977
+    },
+    {
+      "stage": "E2 pred_raw",
+      "asr_seconds": 24.418747417163104,
+      "vad_seconds": 0.0,
+      "enhancement_seconds": 0.0,
+      "diarization_seconds": 0.0,
+      "measured_seconds": 24.418747417163104
+    },
+    {
+      "stage": "E2 pred_gss16",
+      "asr_seconds": 24.140105397906154,
+      "vad_seconds": 0.0,
+      "enhancement_seconds": 89.04042671585921,
+      "diarization_seconds": 0.0,
+      "measured_seconds": 113.18053211376537
+    },
+    {
+      "stage": "Shared continuous real + source diarization",
+      "asr_seconds": 0.0,
+      "vad_seconds": 0.0,
+      "enhancement_seconds": 0.0,
+      "diarization_seconds": 164.47900135815144,
+      "measured_seconds": 164.47900135815144
+    },
+    {
+      "stage": "E3 fixed_front_das16",
+      "asr_seconds": 26.703671929892153,
+      "vad_seconds": 11.165963094099425,
+      "enhancement_seconds": 15.274775897152722,
+      "diarization_seconds": 0.0,
+      "measured_seconds": 53.1444109211443
+    },
+    {
+      "stage": "E3 mic01",
+      "asr_seconds": 28.240093606640585,
+      "vad_seconds": 11.22788723593112,
+      "enhancement_seconds": 0.0,
+      "diarization_seconds": 0.0,
+      "measured_seconds": 39.467980842571706
+    },
+    {
+      "stage": "E3 oracle_target_das16",
+      "asr_seconds": 30.27885208884254,
+      "vad_seconds": 11.060579828103073,
+      "enhancement_seconds": 14.928750853752717,
+      "diarization_seconds": 0.0,
+      "measured_seconds": 56.26818277069833
+    },
+    {
+      "stage": "E3 oracle_target_mvdr16",
+      "asr_seconds": 23.678363633225672,
+      "vad_seconds": 11.061288520810194,
+      "enhancement_seconds": 36.04597243212629,
+      "diarization_seconds": 0.0,
+      "measured_seconds": 70.78562458616216
+    },
+    {
+      "stage": "E3 pred_gss16",
+      "asr_seconds": 36.546833252650686,
+      "vad_seconds": 11.227326389984228,
+      "enhancement_seconds": 103.16907655785326,
+      "diarization_seconds": 30.99934925872367,
+      "measured_seconds": 181.94258545921184
+    }
+  ],
+  "total": {
+    "asr_seconds": 489.82244494301267,
+    "vad_seconds": 190.75422880717088,
+    "enhancement_seconds": 339.75329220702406,
+    "diarization_seconds": 195.4783506168751,
+    "measured_seconds": 1215.8083165740827
+  },
+  "model_loads": {
+    "e3_diarization/model.json": 1.9155147259589285,
+    "diarization/model.json": 1.2763854879885912,
+    "e1/model.json": 1.663211278966628,
+    "source_diarization/model.json": 1.142206292017363,
+    "e2/model.json": 1.5480457750381902,
+    "e3/model.json": 1.5416033029323444
+  },
+  "calibration_seconds": 1.6506176650291309,
+  "timing_scope": "Measured stage time, not end-to-end job wall time. Shared diarization counted once. Includes VAD actually repeated per synthetic action.",
+  "excluded": "File I/O/preparation/plotting, initial Silero model setup (not timed), test/provenance work and review-audio re-rendering.",
+  "hardware": "One NVIDIA RTX 5080; no concurrent GPU inference during measured runs; 4 inference threads."
+}

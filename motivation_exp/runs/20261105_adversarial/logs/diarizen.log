@@ -1,0 +1,23 @@
+/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/pyannote-audio/pyannote/audio/pipelines/speaker_verification.py:43: UserWarning: Module 'speechbrain.pretrained' was deprecated, redirecting to 'speechbrain.inference'. Please update your script. This is a change from SpeechBrain 1.0. See: https://github.com/speechbrain/speechbrain/releases/tag/v1.0.0
+  from speechbrain.pretrained import (
+/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py:123: UserWarning: Specified provider 'CUDAExecutionProvider' is not in available provider names.Available providers: 'AzureExecutionProvider, CPUExecutionProvider'
+  warnings.warn(
+Loaded configuration: {'model': {'path': 'diarizen.models.eend.model_wavlm_conformer.Model', 'args': {'wavlm_src': 'wavlm_large_s80_md', 'wavlm_layer_num': 25, 'wavlm_feat_dim': 1024, 'attention_in': 256, 'ffn_hidden': 1024, 'num_head': 4, 'num_layer': 4, 'dropout': 0.1, 'max_speakers_per_chunk': 4, 'max_speakers_per_frame': 4, 'chunk_size': 16, 'use_posi': False, 'output_activate_function': False, 'selected_channel': 0}}, 'inference': {'args': {'seg_duration': 16, 'segmentation_step': 0.1, 'batch_size': 32, 'apply_median_filtering': True}}, 'clustering': {'args': {'method': 'VBxClustering', 'min_speakers': 1, 'max_speakers': 20, 'ahc_criterion': 'distance', 'ahc_threshold': 0.6, 'Fa': 0.07, 'Fb': 0.8, 'lda_dim': 128, 'max_iters': 20}}}
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/src/run_diarizen.py", line 9, in <module>
+    pipeline=DiariZenPipeline(R/'data/models/diarizen-wavlm-large-s80-md-v2',str(R/'data/models/wespeaker-voxceleb-resnet34-LM/pytorch_model.bin'))
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/diarizen/pipelines/inference.py", line 47, in __init__
+    super().__init__(
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/pyannote-audio/pyannote/audio/pipelines/speaker_diarization.py", line 174, in __init__
+    self._embedding = PretrainedSpeakerEmbedding(
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/pyannote-audio/pyannote/audio/pipelines/speaker_verification.py", line 758, in PretrainedSpeakerEmbedding
+    return ONNXWeSpeakerPretrainedSpeakerEmbedding(embedding, device=device)
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/pyannote-audio/pyannote/audio/pipelines/speaker_verification.py", line 435, in __init__
+    self.to(device or torch.device("cpu"))
+  File "/home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/third_party/DiariZen/pyannote-audio/pyannote/audio/pipelines/speaker_verification.py", line 464, in to
+    self.session_ = ort.InferenceSession(
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py", line 485, in __init__
+    self._create_inference_session(providers, provider_options, disabled_optimizers)
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py", line 573, in _create_inference_session
+    sess = C.InferenceSession(session_options, self._model_path, True, self._read_config_from_model)
+onnxruntime.capi.onnxruntime_pybind11_state.InvalidProtobuf: [ONNXRuntimeError] : 7 : INVALID_PROTOBUF : Load model from /home/yereum/proj/multi-speaker/motivation_exp/runs/20261105_adversarial/data/models/wespeaker-voxceleb-resnet34-LM/pytorch_model.bin failed:Protobuf parsing failed.

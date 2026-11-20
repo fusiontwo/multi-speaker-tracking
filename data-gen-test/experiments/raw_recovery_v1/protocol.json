@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "source_run": "/home/yereum/proj/multi-speaker/data-gen-test/recordings/20261111_205142_006869_conference_16ch",
+  "asr": {
+    "model": "/home/yereum/proj/multi-speaker/motivation_exp/data/models/whisper-large-v3-turbo",
+    "decode": {
+      "language": "en",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "condition_on_previous_text": false
+    },
+    "normalization": "export_ground_truth.normalize",
+    "precision": "float16",
+    "asr_level": "RMS -23 dBFS capped at peak 0.95, per mono input",
+    "model_load_not_in_action_time": true,
+    "sample_rate": 16000
+  },
+  "e1": "19 complete original turns, dry replay source and all 16 recorded microphones; GT-timed diagnostic",
+  "primary_reference": "15 turns without inaudible/crosstalk tags; all 19 also reported descriptively",
+  "e2": "Fixed 16-channel GSS/cACGMM+MVDR guided by predicted diarization; separate GT-activity diagnostic and delay-and-sum",
+  "e3": {
+    "kind": "synthetic linear addition of recorded 16-channel source images",
+    "presenter_outputs": [
+      1,
+      2
+    ],
+    "audience_outputs": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "levels_db_B_relative_A": [
+      -3,
+      -9,
+      -15
+    ],
+    "onset_seconds": [
+      2,
+      5
+    ],
+    "target_duration": "Natural complete clause/phrase 0.6..3 seconds, exact GT match to source-ASR words",
+    "background_duration": "At least 8 seconds; complete clause where possible",
+    "amplitude_rule": "one alpha for all 16 channels; common peak scale; never per-channel normalization",
+    "controls": [
+      "A only",
+      "B only",
+      "A plus matched-level recorded room noise"
+    ],
+    "split": "Disjoint same-session calibration and test windows; not an independent-room evaluation"
+  },
+  "success_threshold_wer": 0.2,
+  "target_recall_threshold": 0.8,
+  "oracle_policy": "GT timing/identity, best-channel WER and calibrated target filters are labelled diagnostic; not deployment claims",
+  "cost_policy": "Actual preprocessing, enhancement, VAD and ASR times; lazy decoding consumed; model load separate",
+  "unsupported": [
+    "30 cm physical distance",
+    "measured microphone geometry/azimuth",
+    "physical simultaneous-source recordings",
+    "new-model training",
+    "room/general-speaker generalization"
+  ]
+}

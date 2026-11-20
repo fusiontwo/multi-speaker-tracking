@@ -1,0 +1,111 @@
+{
+  "scene": "control_B4",
+  "condition": "B_only",
+  "a_output": null,
+  "b_output": 4,
+  "level_db": null,
+  "onset": 2.0,
+  "action": "mic01",
+  "oracle_known_target": false,
+  "outputs": [
+    {
+      "stream": "single",
+      "text": "Hi, good morning.",
+      "words": [
+        {
+          "start": 1.7599999999999993,
+          "end": 2.28,
+          "word": "Hi,",
+          "probability": 0.72607421875
+        },
+        {
+          "start": 2.4,
+          "end": 2.48,
+          "word": "good",
+          "probability": 0.9755859375
+        },
+        {
+          "start": 2.48,
+          "end": 2.74,
+          "word": "morning.",
+          "probability": 0.9990234375
+        }
+      ],
+      "seconds": 0.09760962799191475,
+      "level": {
+        "gain": 52.583545243960124,
+        "input_rms": 0.0008345926285644912,
+        "input_peak": 0.018066488206386566,
+        "rule": "mono RMS -23 dBFS with peak <=0.95; one scalar after spatial processing"
+      },
+      "segments": [
+        {
+          "start": 1.7599999999999993,
+          "end": 2.74,
+          "text": " Hi, good morning.",
+          "avg_logprob": -0.3625488206744194,
+          "no_speech_prob": 0.0
+        }
+      ]
+    }
+  ],
+  "enhancement_seconds": 0.0,
+  "asr_seconds": 0.09760962799191475,
+  "diarization_seconds": 0.0,
+  "vad_seconds": 0.06172643695026636,
+  "cpwer": {
+    "cpwer": 0.0,
+    "errors": 0,
+    "n_words": 3,
+    "per_speaker": [
+      {
+        "speaker": "B",
+        "predicted_speaker": "single",
+        "reference": "hi good morning",
+        "hypothesis": "hi good morning",
+        "n_words": 3,
+        "errors": 0,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "hits": 3,
+        "wer": 0.0,
+        "deletion_rate": 0.0,
+        "empty": false,
+        "success": true
+      }
+    ],
+    "extra_stream_insertions": 0
+  },
+  "target": {
+    "text": "hi good morning",
+    "present": true,
+    "token_recall": 1.0,
+    "timed_token_recall": 1.0,
+    "lexical_recovered": true,
+    "timed_lexical_recovered": true,
+    "lexical_false_detection": false,
+    "vad_union_coverage": 0.8863636363636362,
+    "note": "Lexical evidence only; not proof of target identity. Mixture VAD cannot detect a hidden B independently of A.",
+    "isolated_vad_miss": false
+  },
+  "diarization": {
+    "der": 0.07954545454545454,
+    "missed_speaker_seconds": 0.0,
+    "false_alarm_speaker_seconds": 0.07,
+    "confusion_speaker_seconds": 0.0,
+    "coverage": {
+      "B": 1.0
+    },
+    "mapping": {
+      "0": "B"
+    },
+    "predicted_speakers": 1,
+    "reference_speakers": 1,
+    "inventory_recall_coverage50": 1.0,
+    "collar_seconds": 0.0,
+    "overlap_scored": true,
+    "reference_time_note": "estimated acoustic alignment"
+  },
+  "identity_metric_scope": "Synthetic clip-support inventory diagnostic, not fine speech-boundary DER"
+}

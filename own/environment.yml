@@ -1,0 +1,19 @@
+name: own
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - numpy>=1.26,<3
+  - pysoundfile>=0.12,<1
+  - pyyaml>=6,<7
+  - ffmpeg>=6,<9
+  - libarchive>=3.7,<4
+  - pip
+  - pip:
+      # Data preparation/loading only; GPU builds can be selected when training starts.
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+      - torch==2.5.1+cpu
+      - huggingface-hub>=0.34,<2
+      - gdown>=5,<6
+      - rarfile>=4.2,<5

@@ -1,0 +1,63 @@
+Session folder: /home/yereum/proj/multi-speaker/motivation_exp/results/hardware/20261105_041115_capture
+hw:CARD=UMA16v2,DEV=0 | 16000 Hz | 16ch | gain 0 dB
+Saved mono channels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] | raw: all 16 channels
+Recording started. Press Ctrl+C to stop.
+  1.0 seconds captured
+  2.0 seconds captured
+  3.0 seconds captured
+  4.0 seconds captured
+  5.0 seconds captured
+  6.0 seconds captured
+  7.0 seconds captured
+  8.0 seconds captured
+  9.0 seconds captured
+  10.0 seconds captured
+Capture finished. Splitting channels and verifying every sample...
+Status: complete
+Folder: /home/yereum/proj/multi-speaker/motivation_exp/results/hardware/20261105_041115_capture
+16 channels, 16000 Hz, PCM32, 160000 frames, 10.000 seconds
+Software capture gain: 0 dB; no normalization / AGC / mixing / resampling.
+PCM32 stores all ALSA S32_LE bytes, including the device padding/low bits.
+Saved mono channels (physical IDs): [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+Muted channels at start: []
+Raw/mono exact sample verification: True
+Playback preview: /home/yereum/proj/multi-speaker/motivation_exp/results/hardware/20261105_041115_capture/playback/20261105_041115_capture_stereo_preview_16000Hz_PCM32.wav
+Preview only: mean of channels [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], copied to left/right; PCM32 at the original sample rate.
+The preview is a listening mix; use raw/mono files for original samples.
+
+CH   RMS dBFS   Peak dBFS   Loudest 100ms RMS dBFS   Near clip samples
+01     -82.99      -70.50                    -80.21   0
+02     -83.05      -70.85                    -80.33   0
+03     -83.10      -70.54                    -81.03   0
+04     -83.36      -70.53                    -80.87   0
+05     -83.02      -71.08                    -80.75   0
+06     -82.70      -70.43                    -80.45   0
+07     -82.53      -70.91                    -80.24   0
+08     -82.07      -40.81                    -71.88   0
+09     -82.49      -69.84                    -80.48   0
+10     -82.33      -62.27                    -73.34   0
+11     -82.55      -70.17                    -80.75   0
+12     -82.51      -62.14                    -73.17   0
+13     -82.99      -70.71                    -80.52   0
+14     -82.64      -62.31                    -73.36   0
+15     -82.87      -70.55                    -81.08   0
+16     -83.07      -62.11                    -73.01   0
+
+dBFS is a digital level, not acoustic dB SPL or a speech intelligibility score.
+Audibility also depends on speech distance, room noise, output volume and speakers/headphones.
+100ms windows are non-overlapping; the final incomplete window is excluded.
+Saved: 1 raw WAV + 16 mono WAVs + 1 stereo preview
+Play: umaplay "/home/yereum/proj/multi-speaker/motivation_exp/results/hardware/20261105_041115_capture"
+Open in VS Code or your audio player: /home/yereum/proj/multi-speaker/motivation_exp/results/hardware/20261105_041115_capture/playback/20261105_041115_capture_stereo_preview_16000Hz_PCM32.wav
+Traceback (most recent call last):
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yereum/proj/multi-speaker/motivation_exp/src/motivation/hardware.py", line 120, in <module>
+    if __name__=='__main__': main()
+  File "/home/yereum/proj/multi-speaker/motivation_exp/src/motivation/hardware.py", line 116, in main
+    if a.mode=='capture': print(record('capture',a.seconds))
+  File "/home/yereum/proj/multi-speaker/motivation_exp/src/motivation/hardware.py", line 58, in record
+    raw=next(p for p in folder.glob('*.wav') if sf.info(p).channels==16)
+StopIteration

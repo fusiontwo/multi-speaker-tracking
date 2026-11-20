@@ -1,0 +1,225 @@
+{
+  "order": "Software only; one inference process at a time; original results immutable",
+  "jobs": [
+    {
+      "id": "01_test_text",
+      "module": "aslbench.language_experiment",
+      "scope": "All test meetings, original C1/C2 prompts; independent request batching",
+      "args": [
+        "--split",
+        "test",
+        "--batch-size",
+        "8",
+        "--diarization",
+        "results/recovery_20261116/notsofar_test",
+        "--output",
+        "results/extension_20261116/text_test"
+      ]
+    },
+    {
+      "id": "12_speaker_confidence",
+      "module": "aslbench.confidence_extension",
+      "requires": [
+        "01_test_text"
+      ],
+      "scope": "Train/calibrate speaker confidence on disjoint development meetings, freeze gating, evaluate all 129 test meetings",
+      "args": [
+        "--run",
+        "results/extension_20261116",
+        "--prior",
+        "results/recovery_20261116",
+        "--output",
+        "results/extension_20261116/speaker_confidence"
+      ]
+    },
+    {
+      "id": "05_clean_test_identity",
+      "module": "aslbench.identity_experiment",
+      "scope": "Full A1 grid on disjoint LibriSpeech test-clean identities, 25 seeded pairings",
+      "args": [
+        "--source",
+        "clean",
+        "--source-root",
+        "data/LibriSpeech/test-clean",
+        "--repeats",
+        "25",
+        "--output",
+        "results/extension_20261116/clean_test_identity"
+      ]
+    },
+    {
+      "id": "06_clean_test_extraction",
+      "module": "aslbench.tse_experiment",
+      "scope": "All 400 A3 conditions on test-clean, peak-normalized ASR and absent controls",
+      "args": [
+        "--source-root",
+        "data/LibriSpeech/test-clean",
+        "--normalize-asr",
+        "--repeats",
+        "5",
+        "--output",
+        "results/extension_20261116/target_extraction_test"
+      ]
+    },
+    {
+      "id": "07_fixed_threshold_test",
+      "module": "aslbench.heldout_calibration",
+      "requires": [
+        "05_clean_test_identity",
+        "06_clean_test_extraction"
+      ],
+      "scope": "Apply frozen development thresholds to disjoint clean test speaker identities",
+      "args": [
+        "--run",
+        "results/extension_20261116",
+        "--dev-clean",
+        "data/LibriSpeech/dev-clean",
+        "--test-clean",
+        "data/LibriSpeech/test-clean",
+        "--output",
+        "results/extension_20261116/heldout_calibration"
+      ]
+    },
+    {
+      "id": "08_neural_channels_preflight",
+      "module": "aslbench.neural_channel_extension",
+      "scope": "One paired mixture, all 11 variable-channel shared-neural conditions",
+      "args": [
+        "--prior",
+        "results/recovery_20261116",
+        "--limit",
+        "1",
+        "--output",
+        "results/extension_20261116/neural_channels_preflight"
+      ]
+    },
+    {
+      "id": "09_neural_channels",
+      "module": "aslbench.neural_channel_extension",
+      "requires": [
+        "08_neural_channels_preflight"
+      ],
+      "scope": "All 200 paired mixtures x 11 shared-neural channel conditions, 2200 outputs",
+      "args": [
+        "--prior",
+        "results/recovery_20261116",
+        "--output",
+        "results/extension_20261116/neural_channels"
+      ]
+    },
+    {
+      "id": "02_test_audio",
+      "module": "aslbench.audio_language_experiment",
+      "scope": "All test meetings, four windows, seven original C3 conditions",
+      "args": [
+        "--split",
+        "test",
+        "--sessions",
+        "129",
+        "--windows",
+        "4",
+        "--diarization",
+        "results/recovery_20261116/notsofar_test",
+        "--output",
+        "results/extension_20261116/audio_test"
+      ]
+    },
+    {
+      "id": "14_test_audio_format",
+      "module": "aslbench.audio_format_diagnostic",
+      "requires": [
+        "02_test_audio"
+      ],
+      "scope": "129 test meetings, first frozen window, two unchanged development prompt formats, lexical-content sensitivity",
+      "args": [
+        "--run",
+        "results/extension_20261116",
+        "--prior",
+        "results/recovery_20261116",
+        "--audio-cases",
+        "results/extension_20261116/audio_test",
+        "--expected-cases",
+        "129"
+      ]
+    },
+    {
+      "id": "03_test_fusion",
+      "module": "aslbench.fusion_experiment",
+      "requires": [
+        "02_test_audio"
+      ],
+      "scope": "All eight original D conditions on shared test windows",
+      "args": [
+        "--audio-cases",
+        "results/extension_20261116/audio_test",
+        "--output",
+        "results/extension_20261116/fusion_test"
+      ]
+    },
+    {
+      "id": "04_test_real_errors",
+      "module": "aslbench.real_error_experiment",
+      "requires": [
+        "03_test_fusion"
+      ],
+      "scope": "Four context settings on actual test acoustic errors",
+      "args": [
+        "--fusion",
+        "results/extension_20261116/fusion_test",
+        "--output",
+        "results/extension_20261116/real_errors_test"
+      ]
+    },
+    {
+      "id": "10_common_features",
+      "module": "aslbench.common_backbone",
+      "scope": "All dev/test meetings, fixed ASR-unit acoustic/spatial/text features",
+      "args": [
+        "features",
+        "--prior",
+        "results/recovery_20261116",
+        "--extension",
+        "results/extension_20261116",
+        "--output",
+        "results/extension_20261116/common_backbone"
+      ]
+    },
+    {
+      "id": "11_common_model",
+      "module": "aslbench.common_backbone",
+      "requires": [
+        "10_common_features"
+      ],
+      "scope": "Train one shared model on 24 dev meetings, calibrate on 12, evaluate eight feature masks on all test meetings with known/unknown count",
+      "args": [
+        "model",
+        "--output",
+        "results/extension_20261116/common_backbone"
+      ]
+    },
+    {
+      "id": "13_analysis_report",
+      "module": "aslbench.extension_report",
+      "requires": [
+        "01_test_text",
+        "12_speaker_confidence",
+        "05_clean_test_identity",
+        "06_clean_test_extraction",
+        "07_fixed_threshold_test",
+        "08_neural_channels_preflight",
+        "09_neural_channels",
+        "02_test_audio",
+        "03_test_fusion",
+        "04_test_real_errors",
+        "10_common_features",
+        "11_common_model",
+        "14_test_audio_format"
+      ],
+      "scope": "Audit all declared software comparisons, clustered analysis, scientific figures, integrated detailed report",
+      "args": [
+        "--run",
+        "results/extension_20261116"
+      ]
+    }
+  ]
+}
