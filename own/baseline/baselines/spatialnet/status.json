@@ -1,0 +1,34 @@
+{
+  "baseline": "spatialnet",
+  "state": "All 132553 original LibriSpeech FLACs independently SHA-verified; original mixer bit parity, eight- and 100-update local Small checkpoints and original LibriCSS ASR on 54 held-out utterances verified; long training workflow stored separately from automatic execution. The full-source Large model has eight real updates and matched 54-utterance native ASR. The fixed 1,000-update model has original oracle-utterance ASR for the first cohort (54 utterances). The fixed 1,000-update model has original oracle-utterance ASR for the all cohort (4479 utterances). Independently rescored original published trained outputs: spatialnet_author_demos. Independently rescored original published trained outputs: spatialnet_author_reverb.",
+  "remaining": "Full Small/Large supervised training and held-out task evaluation. Unpublished task-specific normalization, kernel and RIR settings remain qualified.",
+  "evidence": [
+    "results/logs/spatialnet_gpu_smoke.json",
+    "results/metrics/spatialnet_supervised_contract_small_v3/summary.json",
+    "results/metrics/spatialnet_supervised_contract_large/summary.json",
+    "results/metrics/spatialnet_original_asr_contract.json",
+    "results/metrics/libricss_original_asr_dev/summary.json",
+    "results/metrics/libricss_original_asr_test/summary.json",
+    "results/logs/spatialnet_streaming_v2_source/spatialnet_streaming_validation.json",
+    "results/logs/spatialnet_workflow_launch.json",
+    "results/logs/spatialnet_complete_source_integrity.json",
+    "results/logs/spatialnet_full_source_workflow/state.json",
+    "results/metrics/spatialnet_eight_updates_libricss/summary.json",
+    "results/metrics/spatialnet_original_sim_transfer/summary.json",
+    "results/metrics/spatialnet_first_periodic_libricss/summary.json",
+    "results/metrics/spatialnet_thousand_updates_libricss/first/summary.json",
+    "results/metrics/spatialnet_author_demos/summary.json",
+    "results/metrics/spatialnet_author_reverb/summary.json",
+    "results/metrics/spatialnet_thousand_updates_libricss/all/summary.json",
+    "results/metrics/spatialnet_large_eight_updates/summary.json"
+  ],
+  "full_paper_reproduction": false,
+  "trained_local_full_dataset_evaluation": false,
+  "specification": "docs/specs/spatialnet.md",
+  "workflow_state_path": "results/logs/spatialnet_full_source_workflow/state.json",
+  "current_local_assessment": {
+    "five_axes_and_training_feasibility": "docs/local_method_readiness_ko.md",
+    "model_status_and_source_digests": "results/tables/local_model_readiness.csv",
+    "local_corpus_cells": "results/tables/local_baseline_dataset_status.csv"
+  }
+}

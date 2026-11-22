@@ -1,0 +1,28 @@
+[
+  [
+    ".venv/bin/python",
+    "-m",
+    "baselines.mca_dcf_ds.initial_clustering",
+    "--input",
+    "results/metrics/design_validation/dev_pairs/MTG_30860/mc_rockfall_2/tmprm3xlest/audio.json",
+    "--output",
+    "results/metrics/design_validation/dev_pairs/MTG_30860/mc_rockfall_2/tmprm3xlest/sc"
+  ],
+  [
+    ".venv/bin/python",
+    "-m",
+    "baselines.mca_dcf_ds.kaldi_features",
+    "--dataset",
+    "notsofar",
+    "--session",
+    "MTG_30860",
+    "--recording",
+    "mc_rockfall_2",
+    "--prior",
+    "results/metrics/design_validation/dev_pairs/MTG_30860/mc_rockfall_2/sc_prior.json",
+    "--output",
+    "results/metrics/design_validation/dev_pairs/MTG_30860/mc_rockfall_2/tmprm3xlest/front",
+    "--fbank-frame-shift-ms",
+    "10"
+  ]
+]

@@ -1,0 +1,8 @@
+{
+  "checkpoint_updates": 1000,
+  "actions": ["full", "remove_IPD", "remove_ILD", "remove_cross_band", "remove_narrow_band"],
+  "data": "All three previously registered NOTSOFAR simulation training scenes and all nine independent validation scenes. Two crops from each scene. Preserve the original seven microphone waveforms and select the central three seconds of each registered crop. No source recordings cross the training and validation scene split.",
+  "interventions": "Operate only inside the frozen inference model. Remove IPD by setting normalized complex features to the reference microphone phase with each original magnitude. Remove ILD by setting magnitudes to the reference magnitude while preserving phase per physical microphone. Remove cross-band or narrow-band by setting just those residual updates to zero in every published layer. Input files and reference normalization remain unchanged. The reference zero-phase convention applies only to zero-power bins. These are post-training sensitivity tests with an intermediate checkpoint.",
+  "metrics": "Train regularized linear count probes only on three training scenes, either refit per representation or apply the same intact-model readout. Score central STFT frames with known activity. Separately measure source SI-SDR against direct/early images at microphone zero in crops with one or two active targets, with independent reference-based output permutation. Keep explicit rows for masks with greater than two active targets. Cluster intervals by validation scene. No retraining of the separator.",
+  "seed": 2026
+}

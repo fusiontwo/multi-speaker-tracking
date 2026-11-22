@@ -1,0 +1,53 @@
+{
+  "scenes": 6,
+  "crops": 12,
+  "targets": 33,
+  "comparisons": [
+    {
+      "change": "Learned mask context",
+      "targets": 33,
+      "scenes": 6,
+      "delta_dB": 0.2938764399511585,
+      "low": 0.18308337253569984,
+      "high": 0.520173978508583,
+      "positive": 24,
+      "left": "learned_long_short",
+      "right": "learned_short_short"
+    },
+    {
+      "change": "Learned-mask SCM context",
+      "targets": 33,
+      "scenes": 6,
+      "delta_dB": -0.17505431317119138,
+      "low": -0.3623276064926758,
+      "high": 0.004794489618635216,
+      "positive": 19,
+      "left": "learned_long_long",
+      "right": "learned_long_short"
+    },
+    {
+      "change": "Reference-mask SCM context",
+      "targets": 33,
+      "scenes": 6,
+      "delta_dB": -1.0059050497017912,
+      "low": -1.8588919455621475,
+      "high": -0.3385536422951823,
+      "positive": 5,
+      "left": "reference_long",
+      "right": "reference_short"
+    }
+  ],
+  "mean_gain_dB": {
+    "learned_long_long": -0.4151655244343199,
+    "learned_long_short": -0.24011121126312854,
+    "learned_short_short": -0.533987651214287,
+    "reference_long": 9.851271107333924,
+    "reference_short": 10.857176157035713
+  },
+  "max_stft_difference": 0.0,
+  "acquisition_sha256": "e648b2ddfccc96b71aa0f42f1cf37e6fab19cdc78296faeb3193edcf224cf741",
+  "training_weights_sha256": "477b062a3cbcb4803bc4b0e8da183b00359a4719460ca6771bc710d6f1e5e382",
+  "ledger_sha256": "b676d1796b13bea0da82ade1a47eaf3d47b2c1b7cbb08576dc22121b1e4d7a8a",
+  "code_sha256": "b7fc9a2467cfc2c11a4954a0c41d943a8f010b17c3d8570a37a69de285738c51",
+  "scope": "Same three-slot pilot trained on 3-second crops with reference activity. The 12.8-second action is an input-context transfer. These six held-out original validation scenes provide target samples for a paired mask/SCM test; they do not reproduce the paper-trained 12.8-second MCA."
+}

@@ -1,0 +1,99 @@
+{
+  "meetings": 129,
+  "utterances": 25186,
+  "timed_words": 187970,
+  "rules": [
+    {
+      "rule": "anchored",
+      "initially_incomplete": 24843,
+      "initially_covered": 343,
+      "union": 231,
+      "best_fixed": 196,
+      "extra_fraction_ci95": [
+        0.0007257283012185069,
+        0.0018303995592447817
+      ],
+      "actions": [
+        {
+          "action": "baseline",
+          "recovered": 0,
+          "damaged": 0,
+          "unique": 0
+        },
+        {
+          "action": "hybrid_alpha1",
+          "recovered": 196,
+          "damaged": 326,
+          "unique": 10
+        },
+        {
+          "action": "hybrid_alpha2",
+          "recovered": 195,
+          "damaged": 323,
+          "unique": 15
+        },
+        {
+          "action": "eda_baseline",
+          "recovered": 72,
+          "damaged": 101,
+          "unique": 19
+        }
+      ]
+    },
+    {
+      "rule": "attributed_only",
+      "initially_incomplete": 25156,
+      "initially_covered": 30,
+      "union": 218,
+      "best_fixed": 196,
+      "extra_fraction_ci95": [
+        0.00031556198582247217,
+        0.001203462867347335
+      ],
+      "actions": [
+        {
+          "action": "baseline",
+          "recovered": 0,
+          "damaged": 0,
+          "unique": 0
+        },
+        {
+          "action": "hybrid_alpha1",
+          "recovered": 196,
+          "damaged": 13,
+          "unique": 10
+        },
+        {
+          "action": "hybrid_alpha2",
+          "recovered": 195,
+          "damaged": 12,
+          "unique": 15
+        },
+        {
+          "action": "eda_baseline",
+          "recovered": 59,
+          "damaged": 14,
+          "unique": 6
+        }
+      ]
+    }
+  ],
+  "figure": "notsofar_word_identity_alignment",
+  "inputs": {
+    "results/metrics/notsofar_timed_asr/test/scoring_complete.json": "4bea08c313c0fa0c73648486ee798d181b82ec18e46075042f22ab5bb56d9790",
+    "results/metrics/notsofar_word_failure/summary.json": "ac8f749f71517f7e85d3c59e98b27ab511a05d9fec31977cac9770a05e4c9d94",
+    "results/manifests/sessions.jsonl": "7cb8783332f5442e57096042c4be57aa3717f4e7c82f2424c4a7948135ee6d3a",
+    "results/metrics/beyond_der_local/baseline/notsofar/predictions.jsonl": "0742754e3d3cd1305740a72351e88cf389a1b4623343eb3440a223e08c55c56c",
+    "results/metrics/beyond_der_local/hybrid_alpha1/notsofar/predictions.jsonl": "0f0fdfa5f7d5de1c67b498bd017c7f49d3a5798135e914b9ef36ccd96c55ad77",
+    "results/metrics/beyond_der_local/hybrid_alpha2/notsofar/predictions.jsonl": "5998cf0e7aa1a5ab8f9844d74f4a7ba507b22167fff0c8366daa1ab68cf439b8",
+    "results/metrics/beyond_der_local/eda_baseline/notsofar/predictions.jsonl": "e8d6c990d1cc31d39bc3c49b89e5f75024255d0499ab6669a396ed21556008af"
+  },
+  "outputs": {
+    "per_utterance.csv.gz": "07aeba6a0827871f011544975703408aacc33992b81e27599e032435513ead09",
+    "insertions.jsonl.gz": "9ddda2f93e9b300529c6710496311c9d02a901844f24166527ebb36a6329eb1c",
+    "identity_links.json": "35eb1b8efacf8cf5f39078fd3a9a25b3aa45843a9fb5f469edd04cbace75e7fb",
+    "meeting_word_errors.csv": "51a41adaee46fb1167a90c3b87d21437821add236b3bc6cda9a4092ec0294874"
+  },
+  "scope": "Post-hoc association sensitivity. Reference speaker mapping is learned only for scoring the initial hypothesis. Alternative tracks are associated to predicted baseline activity using full recording times. A genuinely new speaker absent from the initial identity set has no path to recovery under this rule. Fixed IDs use future audio. Coverage excludes insertions, whose native timestamps are preserved. No audio or decoded token changes.",
+  "code_sha256": "48b808dd5b0c09f92855fe9262f11ff95d5758ab894e2bdd951fd0044a1014f4"
+}

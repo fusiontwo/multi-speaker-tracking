@@ -1,0 +1,81 @@
+[
+  {
+    "number": 1,
+    "research_question": "Which speakers and utterances lose their mapped identity?",
+    "experimental_setup": "Frozen locally trained TA. Whole recordings, zero collar and one session-wide speaker assignment. Report held-out cohorts by speaking time and overlap.",
+    "quantitative_evidence": "NOTSOFAR test had 14/14 speaker-recordings below 5% recall at 10–30 s of speech, versus 135/195 above 120 s. Turn misses were 3,666/3,723 without overlap and 13,967/16,386 above 75% overlap.",
+    "supporting": [
+      "results/tables/local_failure_strata.csv",
+      "results/figures/local_closeout/local_failure_profile.pdf"
+    ],
+    "interpretation": "Some low-activity speakers are almost absent from the output. Missing activity is common even on single-speaker turns for this checkpoint.",
+    "existing_method_limit": "A trigger that requires overlap cannot process an entirely solo missed turn.",
+    "design_implication": "Test candidate proposals on low-evidence solo turns as well as overlaps, including reappearing identities.",
+    "limitations": "The small 10–30 s bin and the weak local training regime limit extrapolation. Correlated speech level, identity availability and conversation composition can explain some of the association."
+  },
+  {
+    "number": 2,
+    "research_question": "Does a learned spatial representation supply information beyond an inter-channel phase cue?",
+    "experimental_setup": "Fixed first-half solo enrollment, same nominal seven-channel geometry, classifier and 12,778 probes from all 129 NOTSOFAR test meetings.",
+    "quantitative_evidence": "IPD 53.21%, PhaseCoder 52.52%. PhaseCoder minus IPD was −0.69 points, with 95% CI −1.52 to +0.18. Only PhaseCoder was correct on 793 probes and only IPD on 881.",
+    "supporting": [
+      "results/metrics/phasecoder_full_probe/summary.json",
+      "results/figures/phasecoder_full_split_comparison.pdf"
+    ],
+    "interpretation": "Individual disagreements coexist with similar pooled identification accuracy.",
+    "existing_method_limit": "A fixed single descriptor discards instances resolved only by the other descriptor. An oracle union requires knowledge of the correct identity.",
+    "design_implication": "Test a held-out cue-agreement signal for routing or verification and charge its extraction cost.",
+    "limitations": "This is a closed-set identity diagnostic. The microphone geometry is nominal and the local recordings lack physical source angles. No causal separation benefit in dB is established."
+  },
+  {
+    "number": 3,
+    "research_question": "How much action complementarity survives without ground-truth identity reassignment?",
+    "experimental_setup": "Apply the same actions on the same initial misses. Contrast independently rematched and fixed predicted speaker IDs. The oracle sees ground truth after inference.",
+    "quantitative_evidence": "On 301 LibriCSS misses, independent assignment gave 159 recoveries versus 150 best fixed. Fixed-ID alignment gave 150 versus 150. On 10,268 NOTSOFAR misses the fixed-ID comparison gave 780 versus 719. In 80 NOTSOFAR test meetings the excess was 61/10,268 or 0.59 percentage points (95% paired meeting interval 0.40 to 0.83). The three actions uniquely recovered 43, 18 and 74 misses; 645 turns responded to multiple actions.",
+    "supporting": [
+      "results/metrics/libricss_joint_failure/estimated_alignment_summary.json",
+      "results/recovery_oracle/notsofar_sc_array/summary.json",
+      "results/figures/libricss_joint_activity_heatmap.pdf",
+      "results/recovery_oracle/notsofar_sc_array/reaudit/summary.json",
+      "results/recovery_oracle/notsofar_sc_array/reaudit/exclusive_patterns.csv",
+      "results/figures/local_closeout/notsofar_oracle_audit.pdf"
+    ],
+    "interpretation": "Part of the apparent gain can come from reassigning identities. Residual action complementarity varied by dataset.",
+    "existing_method_limit": "An output restricted to the original predicted identities has no explicit enrollment path for a new speaker.",
+    "design_implication": "Test new-ID insertion separately from reprocessing of existing identities, accounting for duplicate IDs.",
+    "limitations": "Full-recording association looks into future audio; these estimates measure offline activity coverage. The methods do not share identical training data. The three NOTSOFAR actions combine physical arrays and initializer refinements. All per-turn oracle decisions see the answer. Integer timestamps give 781 versus 721 at the coverage boundaries."
+  },
+  {
+    "number": 4,
+    "research_question": "Can timing and channel choice improve recovery under the same compute ceiling?",
+    "experimental_setup": "Use the same 54 LibriCSS recordings, three fixed subsets and measured processing costs. Compare record selection and subset selection under a common seconds budget.",
+    "quantitative_evidence": "At a 1,522 s ceiling, low-margin seven-channel selection recovered 100 turns; optimal timing at fixed seven channels recovered 129, and joint oracle timing/subset choice recovered 137. The zero-observed-damage oracle recovered 134.",
+    "supporting": [
+      "results/metrics/estimated_spatial_channels/budget_summary.json",
+      "results/tables/estimated_spatial_channel_pareto.csv",
+      "results/figures/estimated_spatial_channel_pareto.pdf"
+    ],
+    "interpretation": "At this budget, timing accounts for more of the observed headroom than the final choice among the tested subsets.",
+    "existing_method_limit": "An always-on fixed strategy spends computation on meetings with little marginal recovery.",
+    "design_implication": "Start with a low-margin fixed-channel policy; require an adaptive channel scheduler to outperform it at equal charged time and damage.",
+    "limitations": "Upper bounds know actual costs and outcomes. Failed-attempt cost, complete end-to-end FLOPs and isolation from all system load are unavailable."
+  },
+  {
+    "number": 5,
+    "research_question": "What happens to previously correct output when additional activity is recovered?",
+    "experimental_setup": "Pair gains with losses on the same fixed identities in 80 NOTSOFAR meetings. In one separate meeting inspect inserted words on two real devices after separation and re-recognition.",
+    "quantitative_evidence": "The strongest fixed action recovered 719 turns and damaged 1,390 previously covered turns. Across the two devices, 2,104/2,808 inserted words from the early separator coincided with the same token on another stream; 79 were in reference silence. Gross recovery minus damage was +47 for Plaza NSD, −937 for Rockfall SC and −671 for Rockfall NSD. The last action added 3,296 activity islands with no time support from the assigned reference speaker.",
+    "supporting": [
+      "results/recovery_oracle/notsofar_sc_array/summary.json",
+      "results/failure_analysis/notsofar_separated_words/test/scores_first_pair/summary.json",
+      "results/figures/notsofar_separated_word_risk_test_scores_first_pair.pdf",
+      "results/recovery_oracle/notsofar_sc_array/reaudit/actions.csv",
+      "results/recovery_oracle/notsofar_sc_array/reaudit/added_activity.csv",
+      "results/figures/local_closeout/notsofar_oracle_audit.pdf"
+    ],
+    "interpretation": "An action can recover some missed turns and still be harmful to existing coverage. Cross-stream token repetition is directly observable.",
+    "existing_method_limit": "Recovery-only selection does not penalize lost identities, extra words or duplicated lexical output.",
+    "design_implication": "Test an acceptance rule that protects previously covered words and checks identity and cross-stream consistency.",
+    "limitations": "Coincident words can be genuine simultaneous speech; the categories overlap. They do not establish acoustic hallucination or calibrated false-recovery precision. Added activity events have different units from reference turns. Gains from the middle (5% to below 50%) stratum are reported separately."
+  }
+]

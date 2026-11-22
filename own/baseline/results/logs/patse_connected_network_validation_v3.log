@@ -1,0 +1,61 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/patse/validate_network.py", line 104, in <module>
+    main()
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/patse/validate_network.py", line 59, in main
+    estimate = model(x, phase)
+               ^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/patse/model.py", line 146, in forward
+    separated = self.separator(conditioned)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/tiger/look2hear/models/tiger.py", line 485, in forward
+    x = self.freq_time_process(self.concat_block(mixture + x), B, nband, N, T) # B, N, nband, T
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/tiger/look2hear/models/tiger.py", line 493, in freq_time_process
+    freq_fea = self.freq_path[0](x.view(B*T, N, nband)) # B*T, N, nband
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/tiger/look2hear/models/tiger.py", line 293, in forward
+    output1 = self.proj_1x1(x)
+              ^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/tiger/look2hear/models/tiger.py", line 38, in forward
+    output = self.norm(output)
+             ^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/normalization.py", line 313, in forward
+    return F.group_norm(input, self.num_groups, self.weight, self.bias, self.eps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/functional.py", line 2965, in group_norm
+    return torch.group_norm(
+           ^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 28.00 MiB. GPU 0 has a total capacity of 15.44 GiB of which 62.00 MiB is free. Process 1430441 has 2.12 GiB memory in use. Process 1431178 has 2.12 GiB memory in use. Including non-PyTorch memory, this process has 10.50 GiB memory in use. Of the allocated memory 10.01 GiB is allocated by PyTorch, and 168.52 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 10, 10, 10, 10, 20, 20, 20, 20, 20, 20, 20, 20, np.int64(1)]

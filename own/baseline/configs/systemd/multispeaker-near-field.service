@@ -1,0 +1,25 @@
+[Unit]
+Description=Render original near-field training waveforms from verified local audio
+ConditionPathExists=%h/proj/multi-speaker/own/baseline/data_external/mca_near_field/native_audio.json
+StartLimitIntervalSec=1h
+StartLimitBurst=4
+
+[Service]
+Type=exec
+WorkingDirectory=%h/proj/multi-speaker/own/baseline
+ExecStart=/usr/bin/python3 -u -m scripts.serial_experiments --near-field
+Restart=on-failure
+RestartSec=90
+TimeoutStopSec=25
+KillMode=control-group
+MemoryHigh=4G
+MemoryMax=6G
+MemorySwapMax=0
+TasksMax=32
+CPUQuota=100%
+Nice=15
+OOMPolicy=stop
+Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+
+[Install]
+WantedBy=default.target

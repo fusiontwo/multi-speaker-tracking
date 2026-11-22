@@ -1,0 +1,1146 @@
+{
+  "status": "completed",
+  "entry": {
+    "split": "test",
+    "index": 21,
+    "input": {
+      "dataset": "libricss",
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session4_actual10.0",
+      "recording": "array",
+      "audio_path": "/home/yereum/proj/multi-speaker/own/data/libricss/raw/for_release/OV10/overlap_ratio_10.0_sil0.1_1.0_session4_actual10.0/record/raw_recording.wav",
+      "channel": 0,
+      "sample_rate": 16000,
+      "duration": 612.4078125
+    },
+    "prior": "results/metrics/espnet_libricss_sc_test/021/prior.json",
+    "prior_sha256": "70af1a0986b1292aaba06b9265c84fafea2f99d083075099e40ac7a62946496f",
+    "initial_metadata": "results/metrics/espnet_libricss_sc_test/021/metadata.json",
+    "initial_metadata_sha256": "6072ac9368f15fa4cbb3c61f16143dfe7b1a91f16b841f1dd71df6eb93088dff",
+    "estimated_count": 9,
+    "state_capacity_extension": true,
+    "source_audio_sha256": "7ebe37b31e0a27c7ae9c9b05b9ef3de9f9783668dfd47cc3bbdab6b5e3986cb8"
+  },
+  "profile": "channel4",
+  "physical_channels": [
+    0,
+    2,
+    4,
+    6
+  ],
+  "protocol_sha256": "0b87b66a7ae32e206130c596e610576a669914a2f2ac92bf753aec06a770f6f7",
+  "speakers": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "windows": [
+    {
+      "start": 0.0,
+      "end": 90.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "ccf47f25e51e940ca32b540a78e8861a73033fb295ff441cf3bb94c736281b01",
+      "statistics_path": "window_000_statistics.npz",
+      "statistics_sha256": "47b7df3a38590e8ff57e5e93885e032337afc88629550413ad50846619dcd524",
+      "wall_seconds": 3.5469400210131425,
+      "vad_audit": {
+        "window": 0,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "73c57fcc022c2e662d6788611410720a7107728d6feacd32a440fa14befe23f4",
+        "decisions_sha256": "57929bb668ac836b885e428bcac10570d622f6f73d33fd8463d1c115bfd2789e"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 3.1112872999801766,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 45.0,
+      "end": 135.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "a20f5fac9a1d81b3ef4dfd7688752e6e57d34ad15953480441e6e48abbb9d204",
+      "statistics_path": "window_001_statistics.npz",
+      "statistics_sha256": "dd9d4d2b8444266312342cdf1d9eb6669fdbc5c87a2d389ed5424d6efda379f6",
+      "wall_seconds": 3.328141816018615,
+      "vad_audit": {
+        "window": 1,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "8ed93dccf9d9bd0a53f8fcae6ce3cdfba18ef24d97aea778fb2afdbd6f19f5b3",
+        "decisions_sha256": "efbed1e46805d44526bb7c7ce7da288b21c5c58e1cb4e9581fc03edc749ef5fc"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.9389937839878257,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 90.0,
+      "end": 180.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "5a6d843619afe49cae03a44f4d8c12067b279ec13f7e131b8da7e3b4cde226ad",
+      "statistics_path": "window_002_statistics.npz",
+      "statistics_sha256": "5dcbf8c87d7b9444e7ad904fa83dd6ed14fe18f52b0e595a454c1b832197c7c0",
+      "wall_seconds": 3.3129533379978966,
+      "vad_audit": {
+        "window": 2,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "a5329c960644158073b37f3eefb56e2153e1ab40f88d29dfed6797f85aba9fe4",
+        "decisions_sha256": "834d9e35e47f750cb3f739f1bf79a73ed2f4ad5e3cb6a23f923e5767d2b74039"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.929012694017729,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 135.0,
+      "end": 225.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "646af14b0a0bcc16fe0ab815cbb17d2ecbaa418e5ef38362f6c0cba349f3f676",
+      "statistics_path": "window_003_statistics.npz",
+      "statistics_sha256": "7137307b0dc7746a19ed585f4e7b98dfbbe3fa944559cebb481e6bb672c3db11",
+      "wall_seconds": 3.3081176970154047,
+      "vad_audit": {
+        "window": 3,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "4fe2627be43964a8bd761eac642f923d9fb112ae8563073883611428fa55c622",
+        "decisions_sha256": "9a3459bfb8f72d6df40952aad649eab5247731ae26454647b67c205ad5a89399"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.9276219939929433,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 180.0,
+      "end": 270.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "738b8a7d9a64ce2a1f0c6ee108d87f43e4ce525d97f3d60cc7c051ea478ed33a",
+      "statistics_path": "window_004_statistics.npz",
+      "statistics_sha256": "e7f6426787e24f776b44b7eef902347e7964d2eba19ec06cfa6d6b96a400bcd9",
+      "wall_seconds": 3.292508119979175,
+      "vad_audit": {
+        "window": 4,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "99480c4ba0ea744682498c44a9b2704726b99e00d1e97bb6ea01173c5515e684",
+        "decisions_sha256": "1281d01658a8204372c3f8dd67a9ba4be759057db85890359dd007479f6bdc5a"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.909113156987587,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 225.0,
+      "end": 315.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "a7d8b6799bbccc29f6be64eb45cd2879499d447552a60c401c3deb6368a7da1b",
+      "statistics_path": "window_005_statistics.npz",
+      "statistics_sha256": "c92133c5b7c7db208afd696bae0b7a64f3a04ca95f82f11799cd2bd2e99df8bd",
+      "wall_seconds": 3.3087998910050374,
+      "vad_audit": {
+        "window": 5,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "99533e4f45adbf7800d5c8755585ca9db991b01e79422cdb2389e5f752933b12",
+        "decisions_sha256": "58062fdfb9fd884fe3c5c925bd1d2e22def7955b1f872e3b56740cb97672e6b1"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.9220343439956196,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 270.0,
+      "end": 360.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "c929ea705869ca611ea6bed76ff23741560308f796cf89e166d5d58c7dce418f",
+      "statistics_path": "window_006_statistics.npz",
+      "statistics_sha256": "3bf54d51776faceb331131c89fee6c8075e82a7daeb69806c7702b61778160f3",
+      "wall_seconds": 3.340610029990785,
+      "vad_audit": {
+        "window": 6,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "0985e69915853cc4c3590498db4405ec9e9c27541ef8803e2dc02a377c336928",
+        "decisions_sha256": "e8745712e65fa023f18eeb68fe54f5624c83517553e39cb0246af49517a2b1b2"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.9343216189881787,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 315.0,
+      "end": 405.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "3787b2286ba88be9e85dc3f9a89d4e3c5be2051bcc0b3aa7172f9828cfb7f362",
+      "statistics_path": "window_007_statistics.npz",
+      "statistics_sha256": "6a6cdd65b3ae8601d70a326b3f6a3028b19d3a00e195cd4bdb7f2ae685883563",
+      "wall_seconds": 3.3085839599953033,
+      "vad_audit": {
+        "window": 7,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "ebf7e431ee011d80426a6d104684b3fb68e26219fb28d75c467dc1bc0192d8f1",
+        "decisions_sha256": "f1ca16f33173cc211881b3cd2990454926ddf4ec46baa21fbd15871aa63aaa99"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.9265604779939167,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 360.0,
+      "end": 450.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "0e7de86d3fc9d517483f3e8197339640c86b2c4a41ca94fa3184951247313e60",
+      "statistics_path": "window_008_statistics.npz",
+      "statistics_sha256": "8105a73a6190885875396c6094b8492524fae0e96fced9dc8c288998b04d760a",
+      "wall_seconds": 3.3115203559864312,
+      "vad_audit": {
+        "window": 8,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "62fb31d2f898c5bb948984236fa426868401c6aa64806029966a02a9ceba268e",
+        "decisions_sha256": "3a14066712e3330ce6e2aec1e8cdc9947bd9ba046e47de85f25815b7fed6fb91"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.9257725570059847,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 405.0,
+      "end": 495.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "61b9bc77a84a82304f5365be856f6c0e1c8dc399ad3688b24f2dfc9cf042efda",
+      "statistics_path": "window_009_statistics.npz",
+      "statistics_sha256": "05d50aa4ccb82d32f964830f950a470eb6a1511e96cbc237c1855b49b0a21e2e",
+      "wall_seconds": 3.3134751559991855,
+      "vad_audit": {
+        "window": 9,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "4862eab97a248ee12aa0635fdb2a7ad78c7f369a00949e2f56b471d77b918835",
+        "decisions_sha256": "3ca443ebe06219897db4ca0134b31fda86eb3d3041c2bba8c253f63f7bded937"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.931096526008332,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 450.0,
+      "end": 540.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "4e5a087b2ad1864b1e335b48f822ff10c30a3ff1b14661339c128be3be2e49bc",
+      "statistics_path": "window_010_statistics.npz",
+      "statistics_sha256": "b1a3f1dafe004b5107166b2036a146147db1d1d6eada18c52997931ad8b6beae",
+      "wall_seconds": 3.318093697016593,
+      "vad_audit": {
+        "window": 10,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "92bfaee998136892b8f4d296feee80486397b5a4568156ddb8eef9fdaa2af310",
+        "decisions_sha256": "7c41545484d1953180c5f670aadc9899ee8be1a773ac290edd5244a255b02a04"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.9313505180180073,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 495.0,
+      "end": 585.0,
+      "raw_mask_shape": [
+        10,
+        5628,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "880b7c17c8f58c85dcdc5785755e2fdf1d475f353b73ad5d07067d6c471dc881",
+      "statistics_path": "window_011_statistics.npz",
+      "statistics_sha256": "b2f3cc22da197c309cb933531c0d325b53e9783b7765be260c2e794cb9df7f8b",
+      "wall_seconds": 3.295300497004064,
+      "vad_audit": {
+        "window": 11,
+        "frames": 2813,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "52925bf0c046ad8b3d5b502d30d1a24d8b68afd40bdfdaf1d293841bdf4d1b19",
+        "decisions_sha256": "d4116a22b2db88f00b054c04b71b53da71235e57a64c39fcd5bb0c040c6e6eca"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.913119344972074,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    },
+    {
+      "start": 540.0,
+      "end": 612.4078125,
+      "raw_mask_shape": [
+        10,
+        4529,
+        513
+      ],
+      "raw_mask_dtype": "float64",
+      "raw_mask_sha256": "820ffa8cde5a75aefd2c2f3b634f4b494abee52b78fc89ac3580308c3ae8aeab",
+      "statistics_path": "window_012_statistics.npz",
+      "statistics_sha256": "7ba58ef6b03f1a03853def70dfd9797be0cd23e9675d097bd27c06adf85d912f",
+      "wall_seconds": 2.8067893290135544,
+      "vad_audit": {
+        "window": 12,
+        "frames": 4529,
+        "zeroed_preceding_frames": 0,
+        "prepared_mask_sha256": "1083a6e90c5390911f05dc17e44e2062728c9b0c84d198ba4ce91289f84b39b9",
+        "decisions_sha256": "7ea39e1d54454d1daeaa53b5fcbcf43a0c1ce0a4642bf62d1bc7a034df017139"
+      },
+      "physical_channels": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "repository": "https://github.com/rywang99/cacgmm_refinement",
+      "commit": "e03c717a61d96ee2ef638329f4c467d2110e25a1",
+      "compatibility_changes": [
+        {
+          "file": "__init__.py",
+          "original_sha256": "2b490dcb6e959ba03ed55e65493de2972eb256c34b51b8aa93a0190c59b69c92",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "core/stft_module.py",
+          "original_sha256": "a9184a3e6b09f93e864fc66f03afb4c7f89407f0847951c5188c7bea82aeaaf2",
+          "overlay_sha256": "3f045e60a92db175bfded430550797da0f3f8797728e1b19fa65efb94a7de9b2"
+        },
+        {
+          "file": "core/__init__.py",
+          "original_sha256": "624feb5f19c39539b4fd98784e0f7abe421d576ae61940cf85493e94c6ead850",
+          "overlay_sha256": "4cb38cb67de732a5f13cf62adb0d13e28fa60e81f3c0ab6d088b260bbb48a997"
+        },
+        {
+          "file": "wpe/wpe.py",
+          "original_sha256": "a7d75ae855b3b61a582f6e035cfac32dc59cb9b488310aa7126d68f1b8e111ef",
+          "overlay_sha256": "58472decd69e040ea1cd44e0d5df8de1f33382a6a7369abfc2f407a51f4b8af1"
+        },
+        {
+          "file": "utils/numpy_utils.py",
+          "original_sha256": "bd06a4ea31477ce3e84c060c3fbbe81a954b836030f890478fa1b627ae6bc3d9",
+          "overlay_sha256": "2042a686484c265b5e3fdb30b2e3ebac78c4f3ef3967e90b80019d58b8796ecb"
+        }
+      ],
+      "change_scope": "package init excludes unused Lhotse imports; removed NumPy/CuPy integer aliases replaced; no numeric algorithm changes",
+      "seconds": 2.3674366580089554,
+      "stft_size": 1024,
+      "stft_shift": 256,
+      "stft_window": "periodic Blackman",
+      "fading_samples_each_side": 768,
+      "wpe": {
+        "enabled": true,
+        "taps": 10,
+        "delay": 2,
+        "iterations": 3,
+        "psd_context": 0
+      },
+      "cACGMM": {
+        "iterations": 20,
+        "iterations_post": 1,
+        "weight_constant_axis": [
+          -1
+        ],
+        "eigenvalue_floor": 1e-10,
+        "source_activity_mask_during_EM": true,
+        "source_activity_mask_during_final_prediction": false
+      },
+      "cupy": "14.2.0",
+      "allocator_pool_bytes_at_end": 9377421824,
+      "peak_gpu_memory_bytes": null,
+      "memory_note": "CuPy pool at end is not peak device memory"
+    }
+  ],
+  "decision_replay_bitwise_equal": true,
+  "additional_wall_seconds": 45.12451044298359,
+  "peak_gpu_memory_bytes": null,
+  "FLOPs": null,
+  "runtime_scope": "Successful recording processing/IO/replay; separate outer command measures process startup and exit",
+  "artifact_hashes": {
+    "activity.npz": "2319c38ff50d5223608d646a803f51caa73734d5af34e1738ffc62825a9f7247",
+    "window_006_statistics.npz": "3bf54d51776faceb331131c89fee6c8075e82a7daeb69806c7702b61778160f3",
+    "window_009_statistics.npz": "05d50aa4ccb82d32f964830f950a470eb6a1511e96cbc237c1855b49b0a21e2e",
+    "window_002_statistics.npz": "5dcbf8c87d7b9444e7ad904fa83dd6ed14fe18f52b0e595a454c1b832197c7c0",
+    "window_008_statistics.npz": "8105a73a6190885875396c6094b8492524fae0e96fced9dc8c288998b04d760a",
+    "window_010_statistics.npz": "b1a3f1dafe004b5107166b2036a146147db1d1d6eada18c52997931ad8b6beae",
+    "window_001_statistics.npz": "dd9d4d2b8444266312342cdf1d9eb6669fdbc5c87a2d389ed5424d6efda379f6",
+    "window_007_statistics.npz": "6a6cdd65b3ae8601d70a326b3f6a3028b19d3a00e195cd4bdb7f2ae685883563",
+    "window_012_statistics.npz": "7ba58ef6b03f1a03853def70dfd9797be0cd23e9675d097bd27c06adf85d912f",
+    "window_005_statistics.npz": "c92133c5b7c7db208afd696bae0b7a64f3a04ca95f82f11799cd2bd2e99df8bd",
+    "window_004_statistics.npz": "e7f6426787e24f776b44b7eef902347e7964d2eba19ec06cfa6d6b96a400bcd9",
+    "window_003_statistics.npz": "7137307b0dc7746a19ed585f4e7b98dfbbe3fa944559cebb481e6bb672c3db11",
+    "prediction.json": "1231d430fcaec31114571dc84ac8bfdab46b3047e599b4eb568debac39922d77",
+    "window_000_statistics.npz": "47b7df3a38590e8ff57e5e93885e032337afc88629550413ad50846619dcd524",
+    "prediction.rttm": "b290b0b861fc1c75289da838caa401465360230376dade2f9e632650dd046237",
+    "window_011_statistics.npz": "b2f3cc22da197c309cb933531c0d325b53e9783b7765be260c2e794cb9df7f8b"
+  }
+}

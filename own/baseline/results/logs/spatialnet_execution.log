@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/run.py", line 55, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/run.py", line 40, in main
+    arch.eval().to(device);stft.to(device);norm.to(device);x=x.to(device)
+    ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1340, in to
+    return self._apply(convert)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/torch/nn/modules/module.py", line 900, in _apply
+    module._apply(fn)
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/torch/nn/modules/module.py", line 927, in _apply
+    param_applied = fn(param)
+                    ^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1326, in convert
+    return t.to(
+           ^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/torch/cuda/__init__.py", line 310, in _lazy_init
+    raise AssertionError("Torch not compiled with CUDA enabled")
+AssertionError: Torch not compiled with CUDA enabled

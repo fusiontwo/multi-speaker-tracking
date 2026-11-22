@@ -1,0 +1,154 @@
+{
+  "status": "completed_real_supervised_software_contract",
+  "size": "small",
+  "parameters": 1772660,
+  "input_shape": [
+    2,
+    7,
+    64000
+  ],
+  "target_shape": [
+    2,
+    2,
+    64000
+  ],
+  "sample_rate": 16000,
+  "source_indices": [
+    0,
+    2
+  ],
+  "target_type": "official NOTSOFAR direct-plus-early image at reference channel 0; not paper LibriCSS direct-path corpus",
+  "true_empty_source_in_batch": true,
+  "supervised_updates": 3,
+  "additional_exact_resume_comparison_updates": 1,
+  "trace": [
+    {
+      "loss": 6.3433637619018555,
+      "gradient_norm_before_clip": 33.927093505859375,
+      "permutation": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "step": 1
+    },
+    {
+      "loss": 5.421590328216553,
+      "gradient_norm_before_clip": 51.55998992919922,
+      "permutation": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "step": 2
+    },
+    {
+      "loss": 3.8996973037719727,
+      "gradient_norm_before_clip": 47.848419189453125,
+      "permutation": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "step": 3
+    }
+  ],
+  "changed_parameter_tensors": 294,
+  "recomputation_gradient_tensors": 294,
+  "gradient_parity_start_sample": 11771,
+  "recomputation_max_gradient_absolute_difference": 0.0,
+  "recomputation_gradient_tolerance": {
+    "rtol": 2e-05,
+    "atol": 2e-06
+  },
+  "optimizer_resume_next_update_bitwise_equal": true,
+  "checkpoint_roundtrip_bitwise_equal": true,
+  "supervised_update_seconds": 1.8070637630007695,
+  "full_input_samples": 160000,
+  "chunks": [
+    {
+      "start_sample": 0,
+      "valid_samples": 64000,
+      "right_padding_samples": 0,
+      "permutation": [
+        0,
+        1
+      ],
+      "seam_sample": null
+    },
+    {
+      "start_sample": 32000,
+      "valid_samples": 64000,
+      "right_padding_samples": 0,
+      "permutation": [
+        0,
+        1
+      ],
+      "seam_sample": 48000
+    },
+    {
+      "start_sample": 64000,
+      "valid_samples": 64000,
+      "right_padding_samples": 0,
+      "permutation": [
+        0,
+        1
+      ],
+      "seam_sample": 80000
+    },
+    {
+      "start_sample": 96000,
+      "valid_samples": 64000,
+      "right_padding_samples": 0,
+      "permutation": [
+        0,
+        1
+      ],
+      "seam_sample": 112000
+    }
+  ],
+  "checkpoint_sha256": "8746e037c7e4cf27ca6f18713013575392d838b368fac6e988f94606eef5a625",
+  "resume_probe_start_sha256": "eaa72cad23002a2e6d171a419f510fe0e9f42cd2168e4f1f5964b953b1ca3833",
+  "output_hashes": {
+    "results/metrics/spatialnet_supervised_contract_small_v3/unscored_stream_0.wav": "17aaf227147977e77e5d00c57053b837e515d72249fa5335e2881dc9a453f0ad",
+    "results/metrics/spatialnet_supervised_contract_small_v3/unscored_stream_1.wav": "b5f191c9a536e7b7e5458ea5633132afe5c61dab7449885180c06435a309c701"
+  },
+  "source_audio_hashes": {
+    "/home/yereum/proj/multi-speaker/own/baseline/vendor/notsofar_challenge/sample_data/css_train_set/0000_Libri.clean-500.book_00082_chp_0009_reader_02124_53.json": "a2bbfb8fe8adcfab4e6984198b2170e20a5a1d350c2ca047b5656ca5a53da507",
+    "/home/yereum/proj/multi-speaker/own/baseline/vendor/notsofar_challenge/sample_data/css_train_set/0000_Libri.clean-500.book_00082_chp_0009_reader_02124_53.mixture": "2c37cf2484ba0f1955f559d7d64cb989306e021e82fcb88411f1d30e4c095466",
+    "/home/yereum/proj/multi-speaker/own/baseline/vendor/notsofar_challenge/sample_data/css_train_set/0000_Libri.clean-500.book_00082_chp_0009_reader_02124_53.gt_spk_direct_early_echoes": "be0276783bcf6b5a360d83fe0160b100a10b7ac7bc53b91137064ee7eb2a1629",
+    "/home/yereum/proj/multi-speaker/own/baseline/vendor/notsofar_challenge/sample_data/css_train_set/0000_Libri.clean-500.book_00082_chp_0009_reader_02124_53.gt_spk_activity_scores": "297f92f80e1fc1e62ba6d66570237e4e4cbc20f4ae3578481e6547469e006afa"
+  },
+  "source_hashes": {
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/validate_supervised.py": "779d3704d766ddeee6f9ecc15afac5b0587760b4fe9f616c4aeb7d9f2e7f0246",
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/system.py": "e68a1d8bf3fc6450a82d471bf2d249f89062aa5af7a6af4a3949cfe1e6dc1a68",
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/training.py": "eaf6d62174938e44c7f183436b7b7ea9d528d6ca10e334c36b43345056674401",
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/continuous.py": "775643717760430f49e76567cc56f691e82939c5f325ae3b62f2ab68f38cb158",
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/runtime.py": "df09e9c48d580f873e5ca72b35b33311f96bc13bada569811321a4ae2b2e92f2",
+    "/home/yereum/proj/multi-speaker/own/baseline/vendor/nbss/models/arch/SpatialNet.py": "846c1b691357fddee45d854103863d15658ccbfb7e3d6ca6c45f5f6b4f347df3",
+    "/home/yereum/proj/multi-speaker/own/baseline/vendor/nbss/models/io/loss.py": "b57d19738e08182432c5445a18628a9c6512b710bf780d366965d4616164aea9"
+  },
+  "peak_gpu_allocated_bytes": 2560354816,
+  "dataset_metrics": null,
+  "original_paper_reproduction": false,
+  "limitations": [
+    "One fixed original sample, no held-out evaluation, no accuracy or generalization claim",
+    "New trained contract checkpoint is rejected by ordinary inference; never presented as a baseline",
+    "Full original simulation, session0 ASR checkpoint selection and training remain necessary"
+  ]
+}

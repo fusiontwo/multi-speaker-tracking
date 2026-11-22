@@ -1,0 +1,98 @@
+{
+  "meetings": 80,
+  "devices": 160,
+  "scores": [
+    {
+      "action": "SC_initialized_NSD",
+      "DER": 0.4630903803754349,
+      "miss_seconds": 0.3003502346890221,
+      "false_alarm_seconds": 0.06332970084531857,
+      "confusion_seconds": 0.0994104448410942,
+      "mean_device_JER": 0.4990999838801541,
+      "count_MAE": 0.81875,
+      "stage_RTF": 0.028257408624024812
+    },
+    {
+      "action": "spectral_clustering",
+      "DER": 0.4403146600522425,
+      "miss_seconds": 0.3313204830871295,
+      "false_alarm_seconds": 0.01729381331713705,
+      "confusion_seconds": 0.09170036364797593,
+      "mean_device_JER": 0.49047695429608995,
+      "count_MAE": 0.81875,
+      "stage_RTF": 0.009890163881973878
+    }
+  ],
+  "changes": [
+    {
+      "component": "miss_seconds",
+      "delta_pp": -3.097024839810751,
+      "CI95_pp": [
+        -3.932398818696585,
+        -2.3659106763575277
+      ]
+    },
+    {
+      "component": "false_alarm_seconds",
+      "delta_pp": 4.603588752818152,
+      "CI95_pp": [
+        3.8174996561085988,
+        5.487351468544753
+      ]
+    },
+    {
+      "component": "confusion_seconds",
+      "delta_pp": 0.771008119311826,
+      "CI95_pp": [
+        0.48313638616971843,
+        1.1084563328150498
+      ]
+    },
+    {
+      "component": "DER",
+      "delta_pp": 2.277572032319227,
+      "CI95_pp": [
+        1.8446931548971695,
+        2.767582664613941
+      ]
+    }
+  ],
+  "activity": [
+    {
+      "scope": "all",
+      "turn_devices": 38662,
+      "reference_turns": 19331,
+      "initially_missed": 20937,
+      "previously_covered": 15726,
+      "recovered": 284,
+      "damaged": 125,
+      "rematched_recovered": 479
+    },
+    {
+      "scope": "zero overlap",
+      "turn_devices": 4536,
+      "reference_turns": 2268,
+      "initially_missed": 768,
+      "previously_covered": 3546,
+      "recovered": 168,
+      "damaged": 13,
+      "rematched_recovered": 213
+    },
+    {
+      "scope": "any overlap",
+      "turn_devices": 34126,
+      "reference_turns": 17063,
+      "initially_missed": 20169,
+      "previously_covered": 12180,
+      "recovered": 116,
+      "damaged": 112,
+      "rematched_recovered": 266
+    }
+  ],
+  "figure": "notsofar_initializer_full",
+  "source_sha256": "b2bb6360b0a125d1ee46344e0a785a47be9569bd7f3c6e799db3e07372dd55ac",
+  "records_sha256": "3bc3077754475f08894c05b6f94ac95bd8c6e30cefaf4f844922cb745a7c28ce",
+  "devices_sha256": "8bcfabc9b462a5ab97dce80e5bee8644dd73a7f8444b1f6a8c9d67f0042e4198",
+  "code_sha256": "f8e5dffc8637c24522d6d748bac7e93246e0cdc1d0f6728c1b58e1fea6ef7008",
+  "scope": "Reference activity and NIST scoring only. Recovery requires initially below 5% and finally at least 50% coverage; damage crosses downward through 50%. NSD keeps the spectral cluster enrollment identity. The original target model and author teacher are unavailable. These two physical devices per meeting share the underlying reference words. Timings use the respective native SC and full SC-to-NSD pipeline logs."
+}

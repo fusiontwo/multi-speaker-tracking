@@ -1,0 +1,58 @@
+{
+  "status": "completed_posthoc_development_diagnostic",
+  "profiles": [
+    {
+      "profile": "baseline",
+      "dev_sessions": 61,
+      "checkpoints": [
+        {
+          "kind": "best_single_dev_checkpoint",
+          "checkpoint": "checkpoints/beyond_der_local_baseline/epoch_114.pt",
+          "checkpoint_sha256": "0b6f595b13996ccb0a35b6b5617fa7e1b0a9399aac474016fba95c802e3c3866",
+          "development_DER": 0.6852194191428068,
+          "development_count_MAE": 1.1311475409836065
+        },
+        {
+          "kind": "frozen_ten_checkpoint_average",
+          "checkpoint": "checkpoints/beyond_der_local_baseline/averaged.pt",
+          "checkpoint_sha256": "0e9559b40d79f3f19875969468ec36ed38a0c02f0eb4af8de4f24d3a5aa2081d",
+          "development_DER": 0.801866711719985,
+          "development_count_MAE": 0.7377049180327869
+        }
+      ],
+      "averaged_minus_best_dev_DER": 0.11664729257717821,
+      "original_validation_reproduced": true,
+      "all_original_dev_features_bitwise_verified": true
+    },
+    {
+      "profile": "hybrid_alpha1",
+      "dev_sessions": 61,
+      "checkpoints": [
+        {
+          "kind": "best_single_dev_checkpoint",
+          "checkpoint": "checkpoints/beyond_der_local_hybrid_alpha1/epoch_054.pt",
+          "checkpoint_sha256": "4717bce99ed4f15e65d40ff74bba3d17d10da507cd0c92698d447d541b78bf90",
+          "development_DER": 0.6190663455253154,
+          "development_count_MAE": 1.2950819672131149
+        },
+        {
+          "kind": "frozen_ten_checkpoint_average",
+          "checkpoint": "checkpoints/beyond_der_local_hybrid_alpha1/averaged.pt",
+          "checkpoint_sha256": "e91678b71af26fd2f449974be026c956dd95fbbb4a3396c4a4549a9702a04b2a",
+          "development_DER": 0.6393465300528599,
+          "development_count_MAE": 1.721311475409836
+        }
+      ],
+      "averaged_minus_best_dev_DER": 0.020280184527544542,
+      "original_validation_reproduced": true,
+      "all_original_dev_features_bitwise_verified": true
+    }
+  ],
+  "test_predictions_changed": false,
+  "test_data_loaded": false,
+  "checkpoint_policy_changed": false,
+  "purpose": "Investigate local training/averaging behavior, not tune held-out performance or replace the frozen averaged result",
+  "original_pretraining_absent": true,
+  "generator_sha256": "cbc43642026ad52d918ef667250a33eed0a2f13bcc91b6743e54c0e34422fa26"
+}
+

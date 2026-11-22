@@ -1,0 +1,57 @@
+# Local dataset audit and adapter contract
+
+Raw data are read only. Inventories in `results/logs/*_files.json` and `*_audio_inventory.json` enumerate paths and every WAV header, not just directory names. `evaluation/datasets.py` creates session-level manifests; `results/manifests/issues.jsonl` retains incomplete devices, missing labels and UEM warnings. The adapter does not import pre-existing crop/prediction manifests.
+
+| Dataset | Actual inputs selected | Train / dev / test | Annotation and restrictions |
+|---|---|---|---|
+| LibriCSS | 60 full raw arrays, 7 channels, 16 kHz | none / 6 mini-sessions from parent session0 / 54 from sessions1–9 | 5,023 transcript utterances, 8 speakers each; six conditions per parent are dependent |
+| MCoRec | 148 central recordings, genuinely mono, 16 kHz | 56 / 25 / 67 | Train/dev VTT speaker labels; local eval has no VTT; use central per-speaker common UEM |
+| NOTSOFAR | 2,107 complete distant device recordings; 765 seven-channel and 1,342 mono, 16 kHz | 72 / 36 / 129 meetings | Explicit ordered channel lists in devices.json; transcript/word metadata, close-talk excluded from inputs |
+| WOLF | 282 mono WAVs, 48 kHz, 14 folders | unassigned | Published synchronization and identical local headers support an 8-channel central array view in all 14 games. Speaker-time labels, ordered microphone coordinates and split unavailable. |
+
+NOTSOFAR consists of separate mono channel files. They are stacked only when one `devices.json` entry identifies a multichannel device, all listed files exist, and sample rate/length agree. Missing channels are not padded or substituted. No signals from different devices are combined. Some local downloads are incomplete. Session UEM ends at the shortest complete distant recording so all reported device comparisons share the available interval. Transcript extension beyond UEM is logged and excluded, not silently moved.
+
+LibriCSS has 5,918 total WAV files, including many utterance/segment derivatives. These are not independent extra examples. The 8-channel `clean/each_spk.wav` files are **speaker stems**, not an 8-microphone array. The author-provided speaker/channel map published in [Lhotse's LibriCSS recipe](https://lhotse.readthedocs.io/en/v1.29.0/_modules/lhotse/recipes/libricss.html) has now been imported and checked against the speaker IDs of all 60 local sessions. The pinned v1.29.0 source, license and hashes are in `docs/sources/lhotse`; the separate reference manifest is `results/manifests/libricss_clean_references.jsonl`. This reference metadata never adds eight microphones to the input manifest. Known array topology/radius is not a verified mapping from this local WAV's channel indices to coordinates.
+
+All 60 clean files are exactly one second shorter than the corresponding raw arrays. `scripts/audit_clean_references.py` measures raw-channel-0 versus clean-stem cross-correlation on 192 development solo intervals (first/last two per speaker). Peak lags span -88.56 to +8.38 ms; positive means raw lags clean. No fitted shift is applied to any recording. The logs preserve per-window lags and correlations, search bounds, integer sample indices and source identities. These observations resolve source identity but do not establish a unique sample-aligned reference or reference-microphone source-image convention. Naive SI-SDR/SDR remains inappropriate until reference timing and the intended separation/dereverberation target are validated. Test waveform alignment was not fitted.
+
+MCoRec train/dev annotations yield 19,076/8,561 utterances before UEM clipping; test/eval labels are absent. It is excluded from all multichannel spatial analyses. NOTSOFAR train/dev/test annotations yield 18,178/10,473/29,777 utterances, including explicitly flagged nonlexical events. Close-talk recordings are not anechoic clean targets. The WOLF author paper confirms a synchronized 8-channel array. The updated manifest adds the 14 central array views in file-number order and preserves access to all 282 original mono files. This adds views of existing files, without adding recording time. [Author paper](https://publications.idiap.ch/publications/show/1914)
+
+## Reading audio without changing spatial information
+
+`evaluation.io.load_audio` reads the same integer sample interval for every requested channel, preserves declared channel order, and rejects mismatched rates/lengths or duplicate channel indices. It does not normalize individual channels, downmix, resample, align by independently shifting channels, truncate unequal files or synthesize microphones. When a model explicitly needs 8 kHz (ArrayDPS), a common polyphase operation is applied along the sample axis to the entire channel matrix and logged. Source files remain unchanged.
+
+## Available versus unavailable labels
+
+Speaker/time/transcript labels support diarization/counting/ASR in annotated splits. NOTSOFAR lexical word timing can support tcpWER after a verified word-level conversion; LibriCSS utterance timestamps alone do not justify word-level tcpWER. Exact DOA, speaker distance, motion, SNR and RT60 are not available in the generated manifests and remain null. Source number in selected ArrayDPS segments is an oracle input. No claimed measured localization error or angular-separation trend is generated.
+
+There are 90,922 scored per-utterance characteristic records after UEM handling. Their baseline predictions/errors/recovery fields are null until an actual compatible inference result is attached. Annotation counts and scored counts are different quantities. Train data can be described but cannot be reported as evaluation. Physical identity overlap across standard dataset splits is not the same as session leakage; user-specific speaker-independent partitions would need additional metadata.
+
+## Leakage and statistical units
+
+LibriCSS parent session is the recording-group bootstrap key, so the six session0 mini-sessions form one group. NOTSOFAR groups all devices within the same meeting. MCoRec groups by recording session. Exact resolved audio paths may not cross splits. Thresholds are recorded in `configs/evaluation.json`; subsequent test runs preserve their development-selected settings and protocol hashes. Follow-ups after earlier test results were inspected are explicitly exploratory, rather than untouched confirmation.
+
+An additional exact annotation audit (`experiments/libricss_source_reuse.py`, output `results/metrics/libricss_source_reuse.json`) finds **430 shared source-utterance IDs and31 shared speakers between the official LibriCSS dev/test partitions**. The dev/test unique-source counts are503/2,122;946 of4,479 test utterances reuse a source ID present in dev. Thus the official recording partition is not source- or speaker-disjoint. No partition, prediction or threshold is changed after observing this audit. Parent-session bootstrap intervals describe variation conditional on this released corpus; they do not prove independent speech content or unseen-source generalization. Test-parent pairwise source overlaps are also saved. This qualification applies to all LibriCSS figures and earlier uses of the word “independent” for parent-session groups.
+
+## Subsequent public geometry/training-source audit
+
+The official NOTSOFAR Challenge source includes `utils/mic_array_model.py`: seven ordered coordinates, center microphone plus a4.25cm hexagonal perimeter, with an explicit statement that order matches the WAV files. It also retains a TODO to finalize orientation values. This is stronger evidence than an assumed array shape, but not an independently calibrated local geometry. `experiments/phasecoder_probe.py` uses that exact function only in an explicitly named nominal-geometry development diagnostic; source-position/DOA labels are still absent. `results/metrics/phasecoder_probe/geometry.json` preserves the coordinates, source commit/hash and caveat. Original manifest unknown fields are not silently overwritten.
+
+Public NOTSOFAR simulation data were located at `microsoft/NOTSOFAR`, `css-datasets/v1.5/1000hrs`. The archived tree lists999tar files totaling about5.274TB, exceeding currently available local disk; the original full training was not attempted. This is a publicly located source, not a claim that the dataset is unreleased. Streaming would require an additional verified training/data pipeline and does not resolve the exact MC model configuration or near-field700h recipe by itself.
+
+The frozen original manifests remain the provenance of earlier experiments. The rebuilt complete inventory is in [the updated manifest](../results/manifests_20261122/sessions.jsonl). All WOLF spatial runs use verified source order; measured windows and original member hashes appear in [the array audit](../results/metrics/wolf_spatial/summary.json).
+
+### MCoRec evaluation rosters and the WOLF reference minute
+
+MCoRec's official data card specifies a target participant directory for each evaluated person. The local 67 evaluation recordings each provide participant-indexed metadata, central audio and participant directories. Across all 56 training and 25 development recordings, the published metadata IDs agree with the identities in their utterance labels. The held-out audio-only evaluation measures predicted first-stop count versus participant roster size, with separate per-recording receipts. Time-specific activity and diarization labels remain missing on test. [Official corpus semantics](https://huggingface.co/datasets/MCoRecChallenge/MCoRec)
+
+The WOLF paper reports one manually segmented minute in an eight-player game and describes it as distributed with the corpus. The two current Idiap download pages point to the same restricted Zenodo record. The local extracted game directories contain audio, video and playback descriptors. All 14 local compressed game archives passed full-stream gzip CRC validation. Their 380 regular members comprise audio, video and playback descriptors. No separate annotation file was present. The archive receipts total 78,891,395,019 compressed bytes. [Per-archive inventory](../results/metrics/wolf_archive_annotations/summary.json) [WOLF paper](https://publications.idiap.ch/publications/show/1914) · [Official deposit](https://zenodo.org/records/4633635)
+
+
+## 공개 배포와 로컬 정답의 차이
+
+MCoRec의 초판 데이터 카드는 평가 녹음 69개를 예고한다. 이 환경에는 67개가 있으며 이 67개 전부에서 점검한 자료는 대상 참가자 명단이다. 원 음원의 마이크와 단계별 annotation을 로컬 파일에서 따로 확인했다. 참가자 수 일치와 실제 발화 활동 추정을 별개로 집계한다. WOLF에서 배포자가 기록한 전체 15게임과 로컬 14게임도 분리했다. [MCoRec 배포자](https://huggingface.co/datasets/MCoRecChallenge/MCoRec) · [CHiME-9 공식 태스크](https://www.chimechallenge.org/challenges/chime9/task1/index) · [Idiap WOLF](https://www.idiap.ch/en/scientific-research/data/wolf)
+
+### CHiME-8 공식 다채널 80회의와 확장판의 관계
+
+주최 측은 `240629.1_eval_small_with_GT`를 공식 CHiME-8 시험 세트로 지정한다. 고정 revision `ba8fd0f034ce185fe4d24f47e53b4b8194795f07`에서 해당 80회의의 GT 전사 Git blob, 두 기기의 명세와 순서를 조회했다. 로컬 확장판에서 일치하는 160개 실제 배열을 찾았고, 1,120개 WAV 전부의 실제 바이트 SHA256이 해당 배포 객체와 같았다. 모든 회의에서 두 배열의 샘플 수도 일치한다. 기기 조합은 Plaza 0/Rockfall 0가 38회의, Plaza 0/Rockfall 2가 42회의다. 확장판 129회의에서 앞서 택한 기기는 이 80회의 각각에서 Plaza 0 한 대에 해당한다. 기기 두 대가 같은 회의를 녹음했으므로 통계적 반복 단위는 회의로 둔다. [주최 측 시험 세트 설명](https://github.com/microsoft/NOTSOFAR1-Challenge/blob/6f58e08b008f7530ba4141f0aeb02447c70b6fd7/README.md) · [160개 입력 및 채널별 해시](../results/metrics/notsofar_challenge_devices/roster.json) · [검증 기록](../results/metrics/notsofar_challenge_devices/roster_complete.json)

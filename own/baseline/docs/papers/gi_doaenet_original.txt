@@ -1,0 +1,1101 @@
+2360                                                                       IEEE TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. 33, 2025
+
+
+
+
+       DNN-Based Geometry-Invariant DOA Estimation
+         With Microphone Positional Encoding and
+              Complexity Gradual Training
+             Min-Sang Baek , Joon-Hyuk Chang , Senior Member, IEEE, and Israel Cohen , Fellow, IEEE
+
+
+   Abstract—Recent deep neural network (DNN)-based direction-                       the TDOA between microphone pairs by applying a weight-
+of-arrival (DOA) estimation methods demonstrate greater robust-                     ing function to the cross-correlation of their signals, thereby
+ness compared to conventional methods. However, most DNNs are                       emphasizing the time delay. Steered response power phase
+designed for specific microphone arrays, requiring retraining for
+different geometries. Although some geometry-invariant methods                      transform (SRP-PHAT) [3] calculates the output power spec-
+employ conventional features, they often incur high computational                   trum of a beamformer steered towards different grid points
+costs and are prone to interference. This paper proposes a geometry-                in space. Multiple signal classification (MUSIC) [4] is a
+invariant DOA estimation network (GI-DOAEnet). It employs mi-                       subspace-based method that computes a pseudo-spectrum us-
+crophone positional encodings (MPEs) that modulate microphone
+                                                                                    ing steering vectors and the covariance matrix of the received
+spherical coordinates using sinusoidal functions to provide unique
+geometric information. Combining MPEs and channel-wise la-                          signals.
+tent features, the network captures spatio-temporal correlations                       Recently, deep neural network (DNN)-based DOA estimation
+through geometry-invariant modules, ultimately producing spatial                    models have demonstrated robustness in challenging situations
+spectra. To train GI-DOAEnet effectively with diverse geometries,                   involving noise, reverberation, or simultaneous utterances by
+a complexity gradual training strategy is introduced, integrating
+                                                                                    various speakers [5], [6], [7], [8], [9], [10], [11], [12], [13],
+deeply supervised curriculum learning with a novel multi-stage ge-
+ometry learning method. This gradually increases task difficulty                    [14], [15], [16], [17], [18], [19], [20], compared to conventional
+by training through varying soft labels and staged transitions                      methods. Despite their promising results, these models are typ-
+from fixed to dynamic geometries. GI-DOAEnet achieves superior                      ically designed and trained for specific MA geometries, where
+performance over baselines in terms of degree error and accuracy                    the number and positions of the microphones remain static.
+across diverse acoustic environments, while reducing FLOPS and
+                                                                                    Consequently, they do not operate appropriately for different
+inference time by eliminating pair-wise features and employing
+channel-wise aggregation.                                                           geometries. Owing to the diversity in MA geometries for appli-
+                                                                                    cations such as vehicles and wearable devices, along with the
+   Index Terms—Direction-of-arrival, geometry-invariant, micro-                     demand for adaptive beamforming [21], these models require
+phone positional encoding, complexity gradual training, multi-
+stage geometry learning.                                                            retraining, which is both time- and resource-intensive.
+                                                                                       Meanwhile, for tasks such as speech enhancement [22],
+                                                                                    [23], [24], [25], [26], [27], [28], separation [29], [30], and
+                            I. INTRODUCTION
+                                                                                    recognition [31], [32], [33], geometry-invariant DNNs have
+      IRECTION-OF-ARRIVAL (DOA) estimation aims to                                  been proposed to avoid tailoring to a specific MA. These
+D     predict the origins of sound sources using multi-channel
+signals captured by a microphone array (MA). These sig-
+                                                                                    models are designed with channel-invariant structures and are
+                                                                                    trained to be agnostic for various MAs. Batch-wise process-
+nals contain the cue for the DOA primarily through the time                         ing and permutation-invariant operations on channel dimen-
+difference of arrival (TDOA) of the signal between the mi-                          sions are widely used to achieve geometry-invariant charac-
+crophones [1]. Based on this property, several conventional                         teristics. In batch-wise processing, identical modules, such as
+methods are widely used for DOA estimation. Generalized                             convolutional neural networks (CNNs) or gated recurrent units
+cross-correlation phase transform (GCC-PHAT) [2] estimates                          (GRUs) [34], are applied independently to each channel di-
+                                                                                    mension. Although the parameters of these modules are shared
+  Received 23 August 2024; revised 29 April 2025 and 29 May 2025; accepted 2        across channels, the information is not shared between them. To
+June 2025. Date of publication 6 June 2025; date of current version 20 June 2025.   manage this, permutation-invariant operations are used, which
+This work was supported by the National Research Foundation of Korea (NRF)
+grant funded by the Korea Government (MSIT) under Grant RS-2025-00557944.           are defined as operations invariant to the input order, such as
+The associate editor coordinating the review of this article and approving it for   mean, sum, standard deviation, Softmax, and multi-head self-
+publication was Dr. Marc Delcroix. (Corresponding author: Joon-Hyuk Chang.)         attention (MHSA) [35]. The MHSA was initially introduced
+  Min-Sang Baek and Joon-Hyuk Chang are with the School of Electronics,
+Hanyang University, Seoul 04763, South Korea (e-mail: kng643@hanyang.               to manage long-range dependencies in sequence data by com-
+ac.kr; jchang@hanyang.ac.kr).                                                       puting the attention weights between sequence elements [35].
+  Israel Cohen is with the Andrew and Erna Viterbi Faculty of Electrical            Adopting this concept, channel-wise MHSA (CW-MHSA) [24]
+and Computer Engineering, Technion – Israel Institute of Technology, Haifa
+3200003, Israel (e-mail: icohen@ee.technion.ac.il).                                 has been widely used as a permutation-invariant operation for
+  Digital Object Identifier 10.1109/TASLPRO.2025.3577336                            geometry-invariant DNNs [26], [27], [28]. CW-MHSA applies
+      2998-4173 © 2025 IEEE. All rights reserved, including rights for text and data mining, and training of artificial intelligence and similar technologies.
+Personal use is permitted, but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+
+
+  Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+BAEK et al.: DNN-BASED GEOMETRY-INVARIANT DOA ESTIMATION WITH MICROPHONE POSITIONAL ENCODING                                                                2361
+
+
+
+the MHSA to the channel dimension, computing the attention                        learning (DSCL) [5] with a new multi-stage geometry learning
+weights between channels and effectively capturing channel-                       (MSGL) method. MSGL involves multiple stages that progres-
+wise correlations in the latent space.                                            sively alter the MA geometry, transitioning from a fixed to a
+   However, these approaches are not directly applicable to DOA                   varying configuration. This staged approach enables the model
+estimation because they rely solely on captured signals. Geomet-                  to first focus on DOA estimation under fixed conditions and then
+ric information, specifically the microphone coordinates, is also                 adapt to more dynamic geometries. In parallel, DSCL provides
+crucial for DOA estimation, since the microphone positions di-                    soft labels with gradually decreasing beamwidths, depending
+rectly affect the TDOA, which is the primary cue for determining                  on both the network depth and the training epoch. It encourages
+the DOA. From this perspective, DNN-based geometry-invariant                      the model to estimate more precise spatial spectra at the deeper
+DOA estimation methods incorporating geometric information                        layers and later epochs.
+have also been proposed [15], [17]. In [15], a Unet architecture                     We evaluated the proposed method using real recorded
+was proposed that leverages the SRP-PHAT feature to address                       datasets [37], [38] and synthetic datasets configured with var-
+the MA mismatch. The Unet utilizes the SRP-PHAT feature                           ious MAs. Experimental results demonstrate that our method
+directly without considering the number of channels or micro-                     outperformed baseline approaches [15], [17] in terms of de-
+phone coordinates because the size of the input is determined                     gree error and accuracy. Notably, GI-DOAEnet exhibited robust
+solely by the number of grid points, and it inherently encodes                    performance across diverse noise levels, reverberation times
+geometric information.                                                            (RT60 s), and the number of channels, highlighting its adapt-
+   Meanwhile, Neural-SRP [17], initially proposed for moving-                     ability to challenging acoustic environments. This robustness
+source tracking, is adaptable to different geometries. It cal-                    is attributed to its independence from conventional features,
+culates the GCC-PHAT features for all microphone pairs and                        which are known to be prone to interferences such as noise
+stacks them along the batch dimension. They are then processed                    and reverberation that corrupt phase coherence between signals
+through the CNNs and GRUs using batch-wise processing.                            and lead to spurious peaks in cross-correlation functions [2]. In
+The resulting features are concatenated with the correspond-                      terms of model complexity, we analyzed the number of param-
+ing Cartesian coordinates of each pair to provide geometric                       eters, floating-point operations per second (FLOPS), memory
+information, which is further steered through multiple layers.                    usage, and inference time. GI-DOAEnet demonstrated superior
+The output is aggregated via a permutation-invariant operation,                   computational efficiency in terms of FLOPS and inference time,
+summing over each feature, with subsequent layers estimating                      particularly as the number of channels increased, compared to
+the DOA. Although these methods are effective and robust to                       the baseline methods. This improvement was attributed to the
+different geometries, conventional features require additional                    elimination of computationally expensive conventional features
+computation, which increases quadratically with the number of                     and the adoption of the CWSA mechanism.
+microphones [36], and remain susceptible to interference [11].                       The remainder of this paper is organized as follows.
+   This paper proposes a novel geometry-invariant DOA esti-                       Sections II and III introduce the GI-DOAEnet and CGT strategy.
+mation model, the geometry-invariant DOA estimation network                       Sections IV and V describe the experimental setup and results.
+(GI-DOAEnet). First, GI-DOAEnet extracts latent features from                     Finally, Section VI concludes the paper and discusses future
+each channel independently, eliminating the need for computa-                     works. The open-source code of this study is available online.1
+tionally expensive and interference-prone conventional features.
+Importantly, recognizing the crucial role of geometric informa-                          II. GEOMETRY-INVARIANT DIRECTION-OF-ARRIVAL
+tion in DOA estimation, we introduce microphone positional                                          ESTIMATION NETWORK
+encodings (MPEs) to provide the DNN with microphone po-
+                                                                                     This section introduces GI-DOAEnet, a novel DNN architec-
+sitions. Inspired by [35], MPEs encode spherical microphone
+                                                                                  ture designed for causal geometry-invariant DOA estimation, as
+coordinates by modulating sinusoidal functions with their az-
+                                                                                  shown in Fig. 1. This study focuses on azimuth spatial spectra
+imuth, elevation, and distance values. This enables geometric
+                                                                                  estimation using a classification method. This architecture can
+information to be transformed into a vector of adjustable length,
+                                                                                  be expanded to estimate the elevations [10] or output the DOA
+uniquely representing the MA geometry in a format suitable for
+                                                                                  using a regression method [11], [17] by modifying the output
+DNN processing. By combining the latent features of signals
+                                                                                  layers and loss functions.
+with MPEs, subsequent geometry-invariant blocks are used to
+                                                                                     For clarity, we denote the tensor size in the equations and
+capture spatial and temporal correlations through CW-MHSA
+                                                                                  figures by treating the numbers enclosed in parentheses (·) as
+and frame-wise GRU (FW-GRU) with channel-wise Softmax
+                                                                                  the batch dimension where batch-wise processing is applied.
+aggregation (CWSA), respectively, ultimately generating spatial
+                                                                                  The notation ← denotes the tensor assignment to the variable.
+spectra.
+   We observed that the model struggled to converge on the train-
+ing loss during the GI-DOAEnet training with MAs featuring                        A. STFT Domain Signal Representation
+varying microphone numbers and positions. This suggests that                         Suppose that up to NS speakers speak in a noisy and
+simultaneously estimating DOA and incorporating geometric                         reverberated environment where a C-channel MA is placed. The
+information is too complex to learn from scratch. To address                      input signal of the c-th channel is expressed in the short-time
+this issue, we propose a complexity gradual training (CGT)
+strategy. The CGT strategy steadily increases task complexity by
+integrating our previous work on deeply supervised curriculum                       1 https://github.com/BaekMS/GI-DOAEnet
+
+
+  Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+2362                                                                    IEEE TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. 33, 2025
+
+
+
+
+Fig. 1. Overall architecture of GI-DOAEnet, with the number of channels and speakers set to 3 and 2 for illustration purposes. During both training and inference
+phases, the microphone array geometry, the location of each microphone in spherical coordinates, is provided as metadata. After combining the audio features with
+the microphone positional encodings, NST spatio-temporal dual-path blocks and spatial spectrum mapping blocks are applied to produce NO spatial spectra.
+
+
+
+Fourier transform (STFT) domain as follows:                                       feature dimension, following a similar approach of [39], [40].
+                                                                                 The initial normalization layer is first applied to the input. Next,
+               Yc,t (f ) =    s
+                             Xc,t (f ) + Vc,t (f ),                       (1)     an initial CB, consisting of a causal 1D CNN layer, an exponen-
+                               s∈St                                               tial linear unit (ELU) activation [41], and a normalization layer,
+where f is the frequency bin index, t is the frame index, and St is               is applied. The 1D CNN uses a kernel size of 3 and a stride of
+the set of speakers speaking in the frame. Additionally, Xc,ts
+                                                               (f )               1 along the temporal dimension, transforming the feature size
+and Vc,t (f ) are the components of the s-th speaker and the noise                to M . This is followed by the ELU activation and an additional
+of the c-th channel, respectively. To obtain a real-valued feature,               normalization layer. Each RCB is composed of two sequential
+                                                                                  CBs:
+the real and imaginary parts of the STFT are concatenated along                       r The first CB is similar to the initial CB but uses a pointwise
+the frequency dimension. Subsequently, the inputs from all chan-
+                                                                                         (kernel size of 1) convolution.
+nels are stacked along the channel dimension to form the input                        r The second CB also resembles the initial CB but uses a
+feature YSTFT ∈ RC×2F ×T , where F and T are the numbers
+of frequency bins and frames, respectively. While the STFT                               depthwise convolution with a feature group size of 1, a
+input in Cartesian coordinates does not directly encode phase                            kernel size of 3, and a causal dilated convolution. Dilated
+differences that indicate TDOA, the underlying phase relations                           convolution applies kernels with element-wise gaps deter-
+between channels can be recovered via polar conversion. This                             mined by dilation factors that are set to 2i−1 , where i is
+implicit representation allows the DNN to indirectly leverage                            the RCB index, to increase the receptive field and capture
+TDOA cues through learning.                                                              long-sequence dependencies.
+                                                                                     All CNNs in the RCB maintain the feature size of M , and
+                                                                                  a residual connection is added between the RCB input and the
+B. Channel Independent Feature Extractor                                          output of its second CB. Batch normalization [42] is used for all
+   Instead of using DOA-specialized features like SRP-PHAT                        normalization layers within CIFE.
+or GCC-PHAT, which require computationally expensive mi-                             A CIFE module sequence is applied to the input in the batch-
+crophone pair-wise operations, a channel-independent feature                      wise processing to generate the output YCIFE, out ∈ R(C)×M ×T .
+extractor (CIFE) is developed to independently extract latent                     Then, it is permuted back to the original channel dimension
+features from each channel, suitable for DOA estimation via                       YCIFE, out ∈ RC×M ×T . As the CIFE modules operate indepen-
+batch-wise processing. Furthermore, to prevent the model from                     dently on each channel, the following modules are designed to
+being affected by interference-prone conventional features, we                    focus on channel-wise correlations, combined with geometric
+propose using a simple STFT feature as input.                                     information.
+   CIFE is composed of an initial normalization layer, an initial
+ConvBlock (CB), and NR Residual ConvBlocks (RCBs). For
+                                                                                  C. Microphone Positional Encoding
+the CIFE input, the channel dimension is permuted to the batch
+dimension as YSTFT ∈ R(C)×2F ×T , and this feature is treated                       As microphone coordinates are essential for DOA estimation
+as a 1D feature, where the frequency axis is interpreted as the                   owing to their direct impact on the TDOA, we propose MPEs to
+
+ Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+BAEK et al.: DNN-BASED GEOMETRY-INVARIANT DOA ESTIMATION WITH MICROPHONE POSITIONAL ENCODING                                                                2363
+
+
+
+
+Fig. 2. Examples of sinusoidal modulations with y = r sin(θ · x + φ). x is the input value with a range of [0, 2π]. The default parameter values are r = 0.03,
+θ = 1, and φ = 0.
+
+
+
+provide geometric information to GI-DOAEnet. Unlike methods                          As shown in Fig. 2, PM adjusts the sinusoidal functions
+that concatenate Cartesian coordinates of microphones [13],                       by adding θc or φc to 2π β v, altering the phase that shifts
+[15], MPEs employ sinusoidal modulation to encode absolute                        them along the sample-wise direction. Similarly, FM scales
+spherical coordinates, indicating the position of each micro-                     β v by multiplying θc or φc , adjusting the oscillatory rate of
+phone relative to the origin. This approach follows the original                  the sinusoidal functions. Amplitude modulation (AM) controls
+positional encoding method [35], which was initially introduced                   the amplitude of the sinusoidal functions by scaling rc . With
+to distinguish sequence order by modulating sinusoidal func-                      these methods, MPEs do not require learnable parameters and
+tions with sequence indices for MHSA, and further developed                       guarantee that different microphone coordinates remain unique.
+in subsequent studies [43], [44], [45]. Positional encoding has                   Additionally, the MPEs of different channels exhibit a linear
+been widely adopted in fields such as computer vision [46], [47],                 relationship and are determined solely by relative coordinates,
+[48], [49], [50] for relative position information between patches                rather than absolute positions, as verified in the Appendix.
+and audio applications [51], [52] to encode frequency index or                    Furthermore, MPEs offer flexibility in terms of vector size,
+order of spectrogram patches.                                                     expanding from 3D coordinates to M , allowing them to be
+   Specifically, phase modulation (PM) or frequency modulation                    combined with latent features using various operations such
+(FM) types of MPEs are proposed to encode the microphone                          as addition or concatenation. For GI-DOAEnet, each Pc is
+positions. The formulation for both MPEs is as follows:                           stacked to form P ∈ RC×M . Then, it is used to explicitly provide
+                                                                               geometric information along with latent features from the CIFE.
+                 4                  M           M
+          v=          0, 1, . . . ,   −1 ∈R 4 ,                (2)
+                M                   4
+                      ⎡                    ⎤                                      D. Spatio-Temporal Dual-Path Block
+                        cos(2π β v + θc )
+                      ⎢ sin(2π β v + θ ) ⎥                                           Latent features from the signals, YCIFE, out , and MPEs, P,
+                      ⎢                  c ⎥                                      are fed into the spatio-temporal dual-path blocks (STDPBs) to
+       PcPM = α rc ⎢                       ⎥,                  (3)
+                      ⎣cos(2π β v + φc )⎦                                         capture channel- and frame-wise correlations. STDPBs employ
+                     sin(2π β v + φc )                                            a dual-path processing approach [53] designed to sequentially
+                       ⎡         ⎤                                                capture correlations across different tensor dimensions. Specif-
+                     cos(θc β v)                                                  ically, dual-path processing alternates processing between spe-
+                   ⎢ sin(θ β v) ⎥                                                 cific dimensions while treating others as unaffected batches,
+                   ⎢      c      ⎥
+       PcFM = α rc ⎢             ⎥,                                       (4)     a process known as batch-wise processing. This approach en-
+                   ⎣cos(φc β v)⎦
+                                                                                  sures comprehensive processing across channels and frames.
+                           sin(φc β v)
+                                                                                  It was further developed in subsequent research for multi-
+                    − π < θc ≤ π, 0 ≤ φc ≤ π, 0 ≤ rc ,                    (5)     channel applications [24], [25], [26], [27], [28], [29] to handle
+                                                                                  multi-dimensional tensors with different numbers of channels
+                                  M
+           0 < α, 0 < β <           ,                                     (6)     effectively.
+                                  8                                                  Multiple STDPBs are stacked to configure the model, where
+where v is a vector uniformly sampled in the range of [0, 1) with                 NST denotes the number of these blocks. They are sequentially
+                                                         
+a size of M 4 , considering the latent feature size, and   denotes                applied to the input features to iteratively gather spatial and
+the transpose operation. Pc is the MPE of the c-th channel,                       temporal information by transforming the feature dimensions
+where the superscripts denote the modulation type, PM or FM.                      at each step. Each STDPB consists of a CW-MHSA block, a
+rc , θc , and φc are the distance, azimuth, and elevation of the                  CWSA, and an FW-GRU block, depicted in Fig. 3. First, MPEs
+c-th microphone in spherical coordinates, respectively. These                     are added to the input feature, and the dimensions are permuted
+coordinates naturally fall within the ranges specified in (5). α                  as follows:
+and β are used for amplitude and frequency scaling, respectively.
+They are set as (6) to ensure distinguishability and mitigate                               Yc,t
+                                                                                             steered
+                                                                                                     ← Yc,t
+                                                                                                        MHSA, in
+                                                                                                                 + Pc ,                                      (7)
+aliasing effects in the sinusoidal functions, thereby providing
+unique MPEs for each microphone position.                                                   Ysteered ∈ R(T )×C×M ← Ysteered ∈ RC×M ×T ,                      (8)
+
+
+  Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+2364                                                                      IEEE TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. 33, 2025
+
+
+
+
+                                                                                  After processing, YMHSA, out is permuted back to the same di-
+                                                                                  mensions as YMHSA, in , denoted in (14), and added to the input,
+                                                                                  resulting in YCWSA . Incorporating MPE into the CW-MHSA
+                                                                                  block ensures the acquisition of channel-wise correlations along
+                                                                                  with microphone coordinates, thereby enabling DOA estimation
+                                                                                  with enriched spatial information within the latent space. More-
+                                                                                  over, as the CW-MHSA is a permutation-invariant operation,
+                                                                                  the channel order does not affect the output, thereby preserving
+                                                                                  geometric invariance.
+                                                                                     After the CW-MHSA blocks, a CWSA and an FW-GRU block
+                                                                                  are followed to capture the frame-wise correlations. CWSA is
+                                                                                  introduced to aggregate the CW-MHSA block output into a
+                                                                                  single channel, thereby enhancing the computational efficiency.
+                                                                                  This process is expressed as follows:
+
+                                                                                        YtSoftmax ← Softmax YtCWSA  YtCWSA ,                                 (16)
+                                                                                                    
+                                                                                                    C
+                                                                                        Ytsum ←           Yc,t
+                                                                                                           Softmax
+                                                                                                                   ,                                          (17)
+                                                                                                    c=1
+                                                                                                                                                2
+                                                                                                      1 C            Softmax − Yt
+                                                                                                                                 sum
+                                                                                        Ytstd ←                     Yc,t                              ,       (18)
+                                                                                                   C −1       c=1                C
+                                                                                                           
+                                                                                                     Ytsum
+Fig. 3.   Architecture of the spatio-temporal dual-path block.                          YtGRU, in ←           ∈ R(1)×2M .                                     (19)
+                                                                                                      Ytstd
+
+                                                                                  The Softmax function is initially applied along the channel di-
+where Yc,t  MHSA, in
+                     is the CW-MHSA block input. Initially,
+                                                                                  mension, emphasizing the varying importance of each channel.
+Y CIFE, out
+            serves as the input, and the subsequent blocks use the                Subsequently, element-wise multiplication, denoted by , with
+output of the previous STDPB, YSTDPB, out . Pc steers the input                   YCWSA , produces YSoftmax . Ytsum and Ytstd represent the sum
+feature per channel to incorporate the geometric information.                     and standard deviation of YtSoftmax across the channel dimension,
+The dimension of tensor Ysteered is permuted, as shown in (8),                    respectively, providing insights into aggregated and differenti-
+to apply the CW-MHSA block to each frame in the batch-wise                        ated channel information. Finally, YtGRU, in is formed by stacking
+processing.                                                                       Ytsum and Ytstd , which serve as inputs for the subsequent GRUs.
+   CW-MHSA is designed to capture channel-wise correlations                       These operations reduce the tensor size from C channels to a
+within the latent space of Ysteered by using the MHSA operation:                  single channel, thus enhancing computational efficiency. Impor-
+                    Qt ← LQ Ytsteered ,                                    (9)    tantly, all operations from (16) to (19) are permutation-invariant,
+                                                                                  ensuring that the channel order does not affect the output.
+                    Kt ← LK Ytsteered ,                                   (10)       YGRU, in is fed into the causal uni-directional NG GRUs to
+                                                                                  capture the frame-wise correlation with input and output feature
+                    Vt ← LV        Ytsteered   ,                          (11)
+                                                                                  sizes of 2M and M , respectively. These operations are expressed
+                                                   
+                                                     
+                                          Qt Kt                                   as follows:
+                    At ← Softmax          √              Vt ,             (12)
+                                             M
+                                                                                      YGRU, out ← LNG LG ELU GRU YGRU, in                                 ,   (20)
+where Qt , Kt , and Vt represent the query, key, and value
+matrices, respectively, projected from Ytsteered using linear layers                  YcSTDPB, out ← YGRU, out + YcCWSA ,                                     (21)
+LQ , LK , and LV . These matrices are segmented into NH heads,
+                                                                                  where the ELU function is applied to the GRU output, followed
+and the CW-MHSA is applied independently to each head. The
+                                                                                  by a linear layer LG and a layer normalization LNG . The
+outputs from all heads are concatenated to form At . This output
+                                                                                  FW-GRU block output, YGRU, out , is then added to YcCWSA by
+is processed further:
+                                                                                  using a residual connection to produce YcSTDPB, out . The final
+   YtMHSA, out ← LNA (LA (At )) ,                                         (13)    STDPB block integrates frame-wise channel correlations ac-
+                                                                                  quired through repeated dual-path processing of the input fea-
+                        C×M ×T                             (T )×C×M
+   Y   MHSA, out
+                   ∈R             ←Y     MHSA, out
+                                                     ∈R               ,   (14)    tures. CW-MHSA captures channel-wise correlations, whereas
+                                                                                  FW-GRU captures frame-wise correlations, ensuring compre-
+   YtCWSA ← YtMHSA, out + YtMHSA, in ,                                    (15)
+                                                                                  hensive processing of the input features. The output is further
+where LA and LNA , respectively, denote the linear and layer                      processed using the captured spatio-temporal correlations to
+normalization [54] layers applied across the feature dimension.                   generate spatial spectra.
+
+ Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+BAEK et al.: DNN-BASED GEOMETRY-INVARIANT DOA ESTIMATION WITH MICROPHONE POSITIONAL ENCODING                                                                2365
+
+
+
+                                                                 TABLE I
+                               OVERALL CONFIGURATION OF GI-DOAENET WITH INPUT AND OUTPUT SIZES OF EACH MODULE
+
+
+
+
+E. Spatial Spectrum Mapping Block                                                 A. Multi-Stage Geometry Learning
+   The final STDPB output is processed by spatial spectrum                           GI-DOAEnet struggled to converge when trained from scratch
+mapping blocks (SSMBs) to generate multiple spatial spectra                       using various MAs. To address this issue, we propose an MSGL
+by adopting a deep supervision (DS) approach for DOA estima-                      approach comprising three stages, designed to train the model
+tion [5], as shown in the rightmost side of Fig. 1. Initially, the                progressively on varying geometries.
+input is aggregated into a single channel using the CWSA, result-                    Stage 1: Train the model with a single MA type, focusing on
+ing in a feature size of 2M . Next, the output is passed through NO               straightforward configurations to ensure initial convergence on
+SSMBs, where NO is the number of output spectra. Each SSMB                        DNN parameters suitable for DOA estimation.
+consists of an RCB, a linear layer without bias, and a Sigmoid                       Stage 2: Expand the geometries from static to dynamic,
+function. The RCB structure mirrors that of the CIFE, but with                    with different positions, but maintaining the same number of
+a layer normalization layer instead of batch normalization, and                   microphones as in the first stage. This stage aims to teach the
+the input and output feature sizes are 2M , corresponding to the                  model how to use the MPEs effectively with a restricted number
+CWSA output. The output from each RCB is sequentially fed                         of microphones.
+into the subsequent SSMB’s RCB. Simultaneously, the output                           Stage 3: Train the model with dynamic MAs featuring varying
+from each RCB is passed through a linear layer that projects the                  numbers of microphones, introducing complexity by adapting to
+feature size from 2M to D, followed by a Sigmoid function to                      a wide range of geometries commonly encountered in practical
+constrain the output values between 0 and 1. Here, D denotes the                  applications.
+number of uniformly divided candidate azimuth angles covering                        Each stage employs specific initial learning rates and weight
+the entire range [0, 2π). These output values form what we refer                  decays tailored to the model parameters to ensure adequate
+to as spatial spectra, which describe the distribution of signal                  training and mitigate overfitting risks. For the second and third
+energy across the D candidate directions for each time frame.                     stages, the microphones are dynamically placed in a 3D space,
+In practice, the spatial spectrum serves as an angular heatmap,                   ensuring that the distances between microphone pairs fall within
+where peaks indicate the most likely DOAs. During training,                       the ranges of Rmin and Rmax , which are minimum and maximum
+the output spectra are compared with the reference spectra using                  distance ranges between microphones, respectively. The exact
+the training strategy described in Section III-B. In the inference                parameterization of these ranges used in the experiments is
+phase, the spectrum obtained from the last SSMB is decoded                        provided in (25). These ranges are designed to prevent con-
+to determine the DOA for each frame through an iterative peak                     figurations where microphones are placed too closely, which
+selection process, as elaborated in [5].                                          could lead to indistinguishable TDOA, or too far apart, which
+   A comprehensive overview of the GI-DOAEnet configuration                       may cause spatial aliasing at high frequencies, thereby degrading
+is provided in Table I, where k is the kernel size and l is the                   DOA estimation performance. Additionally, as the C increases,
+dilation factor with the block index i of each RCB.                               the lower bound of Rmin is decreased and the upper bound of
+                                                                                  Rmax is increased, providing greater geometric design flexibility
+       III. COMPLEXITY GRADUAL TRAINING STRATEGY                                  of larger MAs. These settings are empirically determined based
+                                                                                  on experimental results and inspired by the configurations of
+   As the proposed GI-DOAEnet is designed for DOA estimation
+                                                                                  widely used MAs [37], [38]. Furthermore, the origin of the coor-
+with various geometries, we initially attempted to train the model
+                                                                                  dinate system is set at the center of the MA, and the microphone
+from scratch with diverse geometries. However, the training loss
+                                                                                  positions are slightly adjusted along the x-, y-, and z-axes, each
+did not converge appropriately, highlighting the complexity of
+                                                                                  randomly selected from the Rorigin with a uniform distribution.
+this task. The model’s dual nature, which estimates DOAs while
+using the geometric information provided by the MPEs, further
+complicates this process. To address this issue, based on our                     B. Deeply Supervised Curriculum Learning With Soft Labels
+previous study [5], we propose a CGT strategy in which the                           To train the proposed GI-DOAEnet in line with the CGT
+model is trained effectively through multiple stages with diverse                 strategy, we combined the MSGL with the DSCL approach [5].
+MAs and varying soft labels, thereby gradually increasing the                     The DSCL approach uses a soft label as the training objective,
+task difficulty.                                                                  assigning peak and decreased values to the target and nearby
+  Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+2366                                                                    IEEE TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. 33, 2025
+
+
+
+azimuths. With this label, the DSCL is designed to train models                                                 TABLE II
+                                                                                                MULTI-STAGE GEOMETRY LEARNING PARAMETERS
+from easier but ambiguous labels to harder but more distinct
+labels. A soft label is formed as follows:
+              ⎧                             
+              ⎨ max eκ(γo )(cos (d(ψ,ψ ))−1) , if |Ψt | > 0,
+  g (t, γo ) = ψ ∈Ψt
+                  
+
+              ⎩0,                                otherwise,
+                                                                         (22)
+                     d (ψ, ψ  ) = abs (ψ − ψ  ) ,                      (23)
+                                      √
+                                 − ln 2
+                     κ (γ) =              ,                              (24)
+                                cos γ − 1
+                                                                                  512-point STFT of real-valued signals. The GI-DOAEnet hyper-
+where γo is the parameter controlling the beamwidth of the o-                     parameters were set as follows: M = 128; NR = 4; NST = 4;
+th layer target. To avoid ambiguity due to the periodicity of                     NH = 16; NG = 2; NO = 3; α = 7; and β = 4. D was set to
+the cosine function, γo is constrained within the range [0, 180]                  360 for all DNN-based models, which resulted in an azimuth res-
+degrees. Ψt is the set of target azimuths for the t-th frame of the               olution of 1◦ . With these settings and a sampling rate of 16 kHz,
+active speakers, and ψ is the vector of candidate azimuths with a                 the algorithmic latency, determined solely by the STFT hop size,
+size of D. | · | denotes the cardinality of the set, and the absolute             was 128 samples (8 ms), which can be adjusted by modifying
+angular distance between the target and candidate is calculated                   the hop size. To ensure reliable predictions, the GI-DOAEnet
+using (23). The gain function g(·) is designed to assign −3 dB                    requires at least 46 frames (392 ms), which corresponds to the
+to angular distance γo based on the beamwidth definition [55].                    sum of the receptive field of the CNNs. Additionally, more
+   For larger γ, the beamwidth becomes wider, assigning larger                    frames can be used to enhance performance, as the GRU layers
+values to the target vicinities, smoothing the spectrum, and                      can process longer sequences.
+providing more spatial relationships between the target and the                      In this study, MUSIC [4], SRP-PHAT [3], CRNN [5],
+other azimuths. Wider beamwidths facilitate faster and more                       Unet [15], and Neural-SRP [17] were used as the baselines.
+robust learning but result in a less distinct peak. Conversely, for               All were causal systems and employed the same settings as
+smaller γ, the beamwidth becomes narrower, assigning smaller                      the STFT of GI-DOAEnet, resulting in a latency of 8 ms. For
+values to the nearby areas from the target direction, making                      MUSIC and SRP-PHAT, the azimuth and elevation were equally
+it harder to learn but focusing more accurately on the peak.                      divided into 32 and 16 points, respectively, and the maximum
+Examples of soft labels with different γ values are shown on the                  points were selected for DOA estimation. CRNN [5] was used to
+rightmost side of Fig. 1.                                                         compare the performance of the model trained with only a single
+   With these properties, the DSCL comprises two components:                      C-channel MA. We used CRNN4 and CRNN12 to compare the
+DS and curriculum learning (CL). DS is applied using different                    performance with a 4-channel MA, ReSpeaker,2 and 12-channel
+γo values for the corresponding layer depths to provide diverse                   NAO robot,3 which were used to record the real datasets in [37]
+spatial relationships simultaneously. CL is implemented by de-                    and the LOCATA Challenge [38], respectively. The Unet used
+creasing γo as training progresses, changing the target from a                    the SRP-PHAT as the input feature. We constructed a model
+wider to narrower beamwidth, and gradually increasing the task                    similar to that in [15]; however, due to the 3D MA geometries,
+difficulty while inducing the model output to focus on the peak                   which differ from the linear ones used in [15], the azimuth and
+spatial spectra. Specifically, γo is initialized with γoinit , subtracted         elevation dimensions were flattened before being fed into the
+by a specific value until it reaches γoend , and then fixed until the             Unet. The outputs of the last NO blocks of Unet were fed to
+end of training.                                                                  each linear layer and a Sigmoid function to estimate the spatial
+   Adopting the DSCL approach, GI-DOAEnet produces multi-                         spectra, resembling the SSMBs of GI-DOAEnet, to apply the
+ple spatial spectra in a DS manner. Furthermore, CL begins after                  DSCL. For Neural-SRP [17], we used an open-source code4
+a few epochs spent in the third MSGL stage, ensuring that the                     and modified the regression estimator to the SSMBs of the
+model parameters are optimized to execute the DOA estimation                      GI-DOAEnet. All the DNN-based methods were trained with a
+initially while producing peak-focused spatial spectra at the end.                batch size of 16, except for Neural-SRP, which was set to 1 due to
+In conclusion, the CGT strategy, which comprises MSGL and                         the computational memory constraints of the graphic processing
+DSCL, ensures that GI-DOAEnet is effectively trained to exe-                      unit (GPU), which is further discussed in Section V-D.
+cute DOA estimation with diverse geometries by incrementally
+increasing the complexity of tasks.
+                                                                                  B. Complexity Gradual Training Strategy Settings
+                      IV. EXPERIMENTAL SETUP                                        The MSGL settings are listed in Table II. In the first stage, the
+                                                                                  ReSpeaker geometry was used as a fixed MA configuration. The
+A. Proposed and Baseline Model Implementation
+   For the STFT of GI-DOAEnet, a Hann window with 512 sam-                          2 https://wiki.seeedstudio.com/ReSpeaker
+ples and a hop size of 128 samples were used. F was set to 257,                     3 https://www.aldebaran.com/en/nao
+
+corresponding to the number of unique frequency bins from a                         4 https://github.com/egrinstein/neural_srp
+
+
+
+
+ Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+BAEK et al.: DNN-BASED GEOMETRY-INVARIANT DOA ESTIMATION WITH MICROPHONE POSITIONAL ENCODING                                                                2367
+
+
+
+second stage involved training with a dynamically configured 4-                                                 TABLE III
+                                                                                                 SYNTHETIC DATASET GENERATION PARAMETERS
+channel MA, maintaining the same number of microphones as in
+the first stage while diversifying the array geometries. In the third
+stage, the number of channels was increased to 12, matching the
+configuration of the NAO robot. To emphasize the importance of
+the third stage, the number of training epochs in the first and sec-
+ond stages was minimized. Nevertheless, each stage was ensured
+to reach a sufficient level of convergence, which was empirically
+achieved within 5 epochs. The initial learning rates were set
+to smaller values in the first stage and gradually increased in
+the subsequent stages, enabling smooth adaptation in the early
+stages. The weight decay values were set higher in the first stage
+to avoid overfitting to a single MA geometry, and reduced in the                  40 dB, with omni-directional microphone settings. All datasets
+second and third stages to effectively accommodate dynamic                        were resampled to 16 kHz.
+MAs. Although these hyperparameters had a limited impact on                          The synthetic dataset generation parameters selected from a
+the final performance, they were empirically tuned to ensure                      uniform distribution are listed in Table III. The room size and
+stable and consistent training. The experimental ranges for the                   RT60 were randomly selected. The MA configuration corre-
+minimum and maximum microphone pair distances, denoted as                         sponded to the MSGL stages. Each batch was configured with
+Rmin and Rmax , were set in centimeters as follows:                               the same number of channels if the MA type was dynamic. The
+                                                 
+                                      C − Cmin                                    microphone coordinates were randomly selected to ensure that
+       Rmin = max 1, 4 − 3 ·                       ,6 ,
+                                    Cmax − Cmin                                   the distances between them adhered to (25). The MA was ran-
+                                                                               domly set in the room, maintaining a minimum distance of 0.1 m
+                                          C − Cmin                                from the walls, and randomly rotated to ensure environmental
+       Rmax = 7, max 7, 9 + 4 ·                          ,       (25)
+                                        Cmax − Cmin                               diversity.
+where Cmin and Cmax were set to 4 and 12, respectively, cor-                         Setting NS as 2, multiple anechoic utterances from different
+responding to the minimum and maximum number of micro-                            speakers were randomly selected from the dataset. The presence
+phones used in the experiments. Additionally, Rorigin was set to                  of utterances in each frame was determined using the WebRTC
+[ −0.5, 0.5 ] cm.                                                                 voice activity detection (VAD) tool.5 One coherent noise was
+   For the DSCL settings, the γoinit s were set to [ 16, 6, 2.5 ], and            randomly selected from the coherent noise dataset, and white
+  end
+γo s were uniformly set to 2.5 across all final output layers.                    noise was generated for each channel. All speech and noise
+The CL involved fixing γoinit s until the 20-th epoch to anneal                   were trimmed or padded to fit a 4 s length. Speaker positions
+the model parameters with a larger beamwidth, followed by a                       were randomly selected in the room with the distance, azimuth,
+reduction until reaching γoend s by the 45-th epoch. The binary                   and elevation parameters selected from Table III. The minimum
+cross-entropy loss between the target and output was calculated                   azimuth angular distance between speakers was set to 10◦ . At
+and summed for each layer. If the validation loss did not decrease                elevations close to the poles of the sphere, the azimuth becomes
+for two consecutive epochs, a learning rate scheduler reduced                     indistinguishable because of the convergence of the longitudinal
+the learning rate by multiplying 0.9 to the current learning rate.                lines; therefore, the elevation was limited. The coherent noise
+Back-propagation was performed to update the model parame-                        was positioned anywhere in the room, apart from the MA, by at
+ters using the Adam optimizer [56], and the gradient clipping                     least 2.5 m.
+was set to 1. The model that exhibited the best performance on                       The RIRs for utterances and coherent noise were generated us-
+the validation set was selected for the evaluation.                               ing the abovementioned parameters and convolved with the cor-
+                                                                                  responding signals. The first utterance served as a reference, and
+C. Training Dataset                                                               the signal-to-interference ratio (SIR) between randomly selected
+                                                                                  speakers was mixed with the reference. Additionally, the SIR
+   Both training and validation sets were generated using syn-                    between the noises was randomly chosen and mixed to create the
+thetic datasets that included anechoic speech, noise, and syn-                    final noise. Finally, the signal-to-noise ratio (SNR) between the
+thetic room impulse responses (RIRs) to train the DNNs. For                       reference utterance and noise was determined. Training datasets
+the anechoic speech dataset, we used Librispeech [57] with                        were generated on the fly, with different datasets created for each
+train-clean-100 for training and test-clean for vali-                             epoch during training, for a total of 28,000 noisy utterances per
+dation. For coherent noise, which is a directional noise source,                  epoch.
+we used MS-SNSD [58] with train for training and test                                Four sets were generated for validation. The first set was
+for validation. Synthetic white noise generated from a Gaussian                   generated with ReSpeaker, which was used for CRNN4 , and
+distribution was used as spatially uncorrelated noise at each                     the first MSGL stage. The second set was generated using the
+microphone. We used the gpuRIR toolkit [59] to generate the                       NAO Robot used for CRNN12 . The third set was generated
+synthetic RIRs. The image source method [60] was applied from
+the beginning to an attenuation power of 12 dB from the RIR
+peak, and the diffused reverberation model was used from 12 to                      5 https://github.com/wiseman/py-webrtcvad
+
+
+
+
+  Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+2368                                                                    IEEE TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. 33, 2025
+
+
+
+                              TABLE IV                                              The MAE was calculated to evaluate the angular distance be-
+                   EVALUATION DATASET CONFIGURATION
+                                                                                  tween the estimated and ground-truth DOAs, with lower values
+                                                                                  indicating better performance. For each utterance, the MAE was
+                                                                                  calculated as follows:
+
+                                                                                                    180 1  1          St             
+                                                                                    MAE (◦ ) =                    min      d ψs , ψ̂p(s) , (26)
+                                                                                                     π |Tact | St p∈Pt s=1
+                                                                                                                 t∈Tact
+
+                                                                                  where Tact is the set of frames with active speakers, St is
+                                                                                  the number of active speakers in the t-th frame, and Pt is the
+                                                                                  permutation set in St . ψs represents the ground truth DOA of the
+using a random 4-channel MA, which was used for the second                        s-th speaker, and ψ̂p(s) is the estimated DOA of the s-th speaker
+MSGL stage. Finally, the fourth set was generated with random                     according to permutation p. The permutations with the minimum
+4–12-channel MAs used for the third MSGL stage. All four                          sum of absolute angular distances, (23), were selected.
+sets were generated using the same method but with different                         The ACC10 was defined as the percentage of frames in which
+utterances and noise. From the first to the third sets, 2,000                     the MAE is within a threshold compared to the ground truth,
+utterances were generated, while 300 utterances were generated                    with higher values indicating better performance. The ACC10
+for each channel in the fourth set.                                               for each utterance is computed as follows:
+                                                                                                                          |Tacc |
+                                                                                                       ACC10 (%) =                × 100,                    (27)
+D. Evaluation Dataset                                                                                                     |Tact |
+   The proposed and baseline methods were compared using                          where Tacc denotes the set of frames in which the MAE of
+both the real and synthetic datasets. The configurations of each                  each frame was within a threshold of 10◦ . The MAE and ACC10
+evaluation dataset are listed in Table IV.                                        results were averaged over each evaluation dataset and analyzed
+   Real Datasets: LOCATA, RSL Dev, and RSL Eval were                              to compare the model performance.
+used. LOCATA includes selected recordings from the LOCATA
+challenge dataset [38], which were recorded with the NAO robot                                        V. RESULTS AND DISCUSSIONS
+MA in an RT60 = 0.55 s environment. Task 1 involved one
+                                                                                  A. Evaluation Results on Various Datasets
+active speaker, and Task 2 involved two active speakers. The
+RSL2019 dataset [37] was recorded using ReSpeaker, and the                           1) Performance of Baseline Methods: Table V presents the
+development and evaluation sets were used as RSL Dev and                          overall evaluation results for MAE and ACC10 across the
+RSL Eval, respectively. RSL Dev was recorded in a natural                         datasets and methods. Among the conventional methods, SRP-
+environment characterized by minimal noise and reverberation,                     PHAT exhibited the worst performance across all datasets, fol-
+while RSL Eval was recorded in a natural environment with                         lowed by MUSIC. Both of these methods showed relatively
+noticeable noise and reverberation. The VAD results for RSL                       better performance on the real datasets than on the synthetic
+Dev and RSL Eval were obtained using the WebRTC VAD tool.                         datasets due to the challenging conditions in the latter. Notably,
+   Synthetic Datasets: The test set of the TIMIT corpus [61]                      they showed similar results for RSL Dev, which has low noise
+was used to provide anechoic speech data, and the ESC-50                          and reverberation and involves a single speaker, compared to
+dataset [62] was used for coherent noise. These datasets were                     DNN-based methods, but not for other datasets. These results
+generated following the same configurations used for the syn-                     indicate that the conventional methods were more vulnerable
+thetic training dataset generation but with different anechoic                    to interference. CRNNs were not evaluated on some datasets
+speech and coherent noise sources. NAO Robot and ReSpeaker,                       owing to mismatched geometries. The results on the synthetic
+each comprising 2,000 utterances, were generated with the                         datasets significantly outperformed those of the other methods.
+NAO robot and ReSpeaker MA, respectively, to evaluate the                         For the real datasets, the CRNNs achieved the best performance
+performance with the widely used MAs. Dynamic, comprising                         in terms of ACC10 for LOCATA and RSL Dev, but GI-DOAEnets
+300 utterances, was generated using dynamically positioned                        performed better in terms of MAE on these datasets and RSL
+4–12-channel MAs to evaluate the performance with various                         Eval. This suggests that training with diverse geometries helps
+MAs.                                                                              generalize the real dataset performance.
+                                                                                     For Unet and Neural-SRP, the first row in Table V for each
+                                                                                  model shows the results for the model trained without DSCL
+E. Evaluation Metrics                                                             and with the third MSGL stage. The second row retains the same
+  The model performance was evaluated using the mean ab-                          settings as the first but includes the DSCL. The third row is sim-
+solute error (MAE) and accuracy (ACC10 ) of the DOA esti-                         ilar to the second but includes the full MSGL stages. For Unet,
+mates. While identifying the number of active speakers is an                      the DSCL improved the performance on the synthetic datasets
+important task, this study focused solely on the DOA estimation                   but decreased it mostly on the real datasets. When MSGL was
+performance. Consequently, the number of active speakers was                      applied along with DSCL, the performance improved across all
+obtained from the VAD results for each utterance.                                 datasets, except for the MAE of RSL Eval. For Neural-SRP,
+
+ Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+BAEK et al.: DNN-BASED GEOMETRY-INVARIANT DOA ESTIMATION WITH MICROPHONE POSITIONAL ENCODING                                                                 2369
+
+
+
+                                                               TABLE V
+   EXPERIMENTAL RESULTS ON EACH EVALUATION DATASET. MAE (◦ ) AND ACC10 (%) WERE USED AS EVALUATION METRICS. THE BEST RESULTS ON EACH
+                               DATASET ACHIEVED WITH GEOMETRY-INVARIANT METHODS ARE INDICATED IN BOLD.
+
+
+
+
+applying the DSCL improved the performance on all datasets.
+Notably, the ACC10 of the RSL Dev of the Neural-SRP with
+DSCL reached 98.90%, the best among geometry-invariant
+methods. When MSGL was also applied, the ACC10 perfor-
+mance of LOCATA and the MAE of RSL Dev degraded; however,
+the synthetic datasets improved compared with the first row.
+Compared with the second row, the performance on the real
+datasets decreased, but it improved on the synthetic datasets.                    Fig. 4. Box and violin plot of MAE result on the Dynamic dataset. The box
+This demonstrates that the CGT strategy containing DSCL and                       plots with higher chroma indicate the interquartile range. The violin plots with
+                                                                                  lower chroma illustrate the distribution shape of the estimation errors.
+MSGL was effective for both models on most datasets.
+   2) Analysis of the Proposed GI-DOAEnet: The first row of
+each GI-DOAEnet entry in Table V presents the results using
+default settings. The second row applies the same configuration                   that using the real and imaginary parts of the STFT as input
+but replaces the input features with concatenated magnitude                       features was more effective than using magnitude and phase.
+and phase components of the STFT. From the third to the                              In Fig. 4, the box and violin plots of the MAE results on the
+seventh rows, results on ablation studies with various config-                    Dynamic dataset for Unet and Neural-SRP trained with DSCL
+urations of the proposed modules are reported, as discussed in                    and MSGL, as well as GI-DOAEnets with default settings,
+Section V-B. GI-DOAEnetPM with default settings exhibited the                     are presented to assess the reliability and consistency of the
+best performance across all synthetic datasets. GI-DOAEnetFM                      models. The box plots, shown with higher chroma, represent
+also performed competitively, showing the best MAE on LO-                         the interquartile range (IQR) of the results, with the black solid
+CATA and adept results across most synthetic datasets, except for                 lines indicating 1.5 times the IQR. The violin plots, depicted with
+ACC10 on ReSpeaker and Dynamic compared to its variations.                        lower chroma, illustrate the distribution of the results. Both the
+All GI-DOAEnet variants outperformed the baseline methods on                      mean and median values, indicated by the dashed and dotted
+all datasets, with the exception of ACC10 on RSL Dev, demon-                      lines, respectively, were lower for GI-DOAEnets compared to
+strating the effectiveness of the proposed framework. Despite                     Unet and Neural-SRP, indicating that the proposed methods
+being trained on 4 s audio segments, GI-DOAEnets maintained                       achieved better average performance. In addition, the IQRs
+robust performance on real datasets containing variable-length                    of GI-DOAEnets were narrower, suggesting more consistent
+segments. When the magnitude and phase of the STFT were used                      and reliable predictions. The violin plots further reveal that the
+as input features, the performance degraded across all datasets                   distributions for GI-DOAEnets were more concentrated around
+except for the RSL Eval of the PM case. These results indicate                    the median, demonstrating that the proposed methods exhibit
+
+
+  Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+2370                                                                     IEEE TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. 33, 2025
+
+
+
+
+                                                                                  Fig. 6.   Loss graph and spatial spectra of the validation set.
+
+Fig. 5.   Spatial spectra of the oracle and estimates from the models.
+
+                                                                                  learnable encoder (MLE), as shown in Fig. 6(a). The blue and
+lower uncertainty than baselines. These findings confirm that                     green lines indicate the loss of GI-DOAEnetPM with the default
+GI-DOAEnets outperformed the baselines not only in terms of                       settings and without CL, respectively. For comparison, the MLE
+average MAE but also in terms of consistency and robustness.                      replaced MPEs, where a learnable linear layer was used to
+   In Fig. 5, the spatial spectra of the oracle and estimates for an              transform the 3D Cartesian coordinates into an M -size vector.
+utterance from the LOCATA dataset are presented. The oracle                       The orange and red lines represent the loss of GI-DOAEnetPM
+was generated using γ = 2.5 in (22). The Unet output displayed                    using the MLE, with and without CL, respectively. During the
+a clear, distinctive peak; however, some ripples interfered with                  first stage (gray background), where only a single MA was used,
+the formation of a straight line in the spatial spectrum, which                   all models converged to similar loss values, since geometric
+could disrupt the DOA estimation. Additionally, some voice-                       information was not crucial. At the beginning of the second
+active regions were missing. The Neural-SRP output had the                        stage (purple background), the validation loss increased for
+most ambiguous peak and omitted several voice-active regions                      all models as various MAs were introduced. Shortly after, the
+compared to the oracle, resulting in the worst performance.                       models with MPEs successfully converged, whereas those with
+Conversely, the GI-DOAEnet outputs exhibited a more defined                       the MLE diverged, indicating that the MLE representation was
+peak with significantly fewer ripples, closely resembling the                     insufficient for conveying geometric information. In the third
+oracle spatial spectrum. This resemblance to the oracle demon-                    stage (yellow background) without CL, the model with MPEs
+strates the effectiveness of the proposed method and explains its                 continued to converge, while the model with the MLE diverged.
+superior performance.                                                             When CL was applied (diagonal pattern), the model with MPEs
+                                                                                  achieved lower loss than its non-CL counterpart, as the target
+                                                                                  beamwidth decreased, which reduced the lower bound of the
+B. Ablation Studies on Proposed Methods
+                                                                                  binary cross-entropy loss, plotted in the purple dashed line.
+   1) Analysis of Different Geometry Encoding Methods: To in-                     Although the MLE-based models appeared to converge at this
+vestigate the effectiveness of the proposed MPEs, we conducted                    stage, this was attributed to the CL effect rather than effective
+several alternative experiments by replacing MPEs with other                      geometry encoding.
+geometry encoding methods. First, GI-DOAEnet without any                             Fig. 6(b) and (c) show the spatial spectra of the oracle and
+geometric information was evaluated. As expected, it worked                       the MLE-based model estimate, respectively, for a validation
+only for a single type of MA and failed to generalize to other                    utterance. The oracle was generated using γ = 16 in (22),
+MAs due to the absence of microphone position cues. Next,                         and the estimate was obtained at the 10-th epoch, the end of
+we experimented by directly adding the spherical or Cartesian                     the second stage. While the estimate was able to distinguish
+coordinates to the first three elements of the feature; however,                  voice-active regions, it failed to localize a specific direction,
+this approach led to divergence during training. We also ex-                      displaying similar patterns across almost all directions. These
+plored encoding the spherical or Cartesian coordinates using a                    results demonstrate that the MLE failed to effectively represent
+linear layer with trainable parameters, mapping them into an                      geometric information, whereas the proposed MPE successfully
+M -dimensional vector. Despite this modification, the models                      provided meaningful positional cues to the model. Moreover,
+still failed to train properly.                                                   other alternative methods that failed to converge exhibited sim-
+   To further analyze these failures, we compared the valida-                     ilar behavior, further emphasizing the essential role of MPEs in
+tion loss curves of the models using MPEs and a microphone                        the proposed GI-DOAEnet.
+
+ Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+BAEK et al.: DNN-BASED GEOMETRY-INVARIANT DOA ESTIMATION WITH MICROPHONE POSITIONAL ENCODING                                                                2371
+
+
+
+   2) Ablation Study on MSGL: To analyze the contribution                         function effectively aggregated the channels and improved the
+of each component in the CGT strategy, different settings of                      GI-DOAEnet performance.
+MSGL and DSCL were applied to GI-DOAEnets. For MSGL,
+when only the third stage was applied or the second stage was
+omitted, the training loss failed to converge properly, similar                   C. Analysis of Different SNR, RT60, and Number of Channels
+to the case of using MLE instead of MPE. This indicates that                         We analyzed the proposed method’s performance under var-
+gradually modifying the MA types across stages was essential                      ious conditions, including different SNRs, RT60 values, and
+for training the model. The third row of each GI-DOAEnet in                       numbers of channels, using the Dynamic dataset to evaluate the
+Table V evaluates the effect of fixed initial parameters across                   robustness of the proposed method. For Unet and Neural-SRP,
+all stages, where learning rate δ = 1.0 × 10−3 and weight                         we used the models with DSCL and MSGL settings that ex-
+decay λ = 1.0 × 10−6 were used. For GI-DOAEnetPM , the                            hibited the best performance for Dynamic. For GI-DOAEnet,
+performance on the RSL Eval dataset slightly improved; how-                       the default settings with PM or FM were used in the analysis.
+ever, results on the remaining datasets deteriorated compared                     To evaluate the impact of the SNR and RT60, we equally
+to the default configuration. For GI-DOAEnetFM , ACC10 on                         divided each parameter into ten bins, covering the entire SNR
+ReSpeaker and Dynamic improved slightly, while the MAE                            and RT60 ranges. Each channel was used as a bin to evaluate
+on RSL Eval remained unchanged. Nonetheless, performance                          the number of channels. The MAE and ACC10 values were
+declined on most other datasets. Additionally, setting the weight                 calculated for each utterance, and the nearest values within each
+decay to 1.0 × 10−4 resulted in training divergence, and using                    bin were averaged. The results are presented as line graphs in
+smaller learning rates led to insufficient convergence. These                     Fig. 7.
+results suggest that alternating the learning rate and weight                        For the SNR, both the MAE and ACC10 improved as the SNR
+decay across stages was generally effective, although not strictly                increased for all models. At SNR levels above 15 dB, the Unet
+required for acceptable performance.                                              performed similarly or slightly better than GI-DOAEnetPM . In
+   3) Ablation Study on DSCL: For DSCL, alternative settings                      contrast, when the SNR was below 15 dB, the GI-DOAEnets
+were tested by applying single or multiple static targets with                    significantly outperformed the Unet and Neural-SRP in terms
+γ = 2.5 in (22), but none of these configurations resulted in                     of both metrics. In scenarios where the SNR was below 5 dB,
+successful convergence, like the MLE case. This indicates that a                  Neural-SRP had a better MAE than Unet, whereas Unet ex-
+soft label with a large beamwidth was essential for training the                  hibited a better ACC10 than Neural-SRP. This indicates that
+model. Further ablation was conducted by individually removing                    the SRP-PHAT features used in Unet provided an advantage
+the DS and CL components, as shown in the fourth and fifth                        at higher SNR levels, whereas GI-DOAEnets were more robust
+rows of each GI-DOAEnet. When the DS was removed from                             at lower SNR levels.
+GI-DOAEnet, the PM variant showed improved ACC10 on some                             For RT60, the model performance degraded as RT60 in-
+real datasets, whereas the FM variant recorded the best ACC10                     creased for all models. In terms of MAE, the GI-DOAEnets
+on LOCATA and RSL Eval. However, the overall performance                          outperformed Unet and Neural-SRP across all RT60 bins. For
+declined across most datasets. Similarly, removing the CL re-                     ACC10 , GI-DOAEnetPM consistently exhibited the best perfor-
+sulted in the best MAE performance on RSL Eval with FM and                        mance across all RT60 bins, while GI-DOAEnetFM also per-
+exhibited improved results with both methods on some datasets.                    formed better than the baseline methods, except in the bin near
+Despite this, it also led to decreased performance for the majority               0.7 s. Like the SNR analysis, the GI-DOAEnets were more robust
+of datasets. Overall, the combined application of DS and CL was                   to higher RT60 values than the other methods.
+generally beneficial for the GI-DOAEnets performance.                                For the number of channels, performance improved as the
+   4) Ablation Study on CWSA: To analyze the contribution of                      number increased due to enhanced spatial resolution. Addition-
+each component in the CWSA, different settings of CWSA were                       ally, the increased computational complexity associated with a
+applied to GI-DOAEnets. When both the standard deviation and                      higher number of channels affected the performance, discussed
+Softmax function were removed, the experiment was unsuccess-                      in Section V-D. Specifically, at the 8-channel configuration,
+ful, similar to the case of using MLE. The results of removing                    Unet and GI-DOAEnetPM achieved comparable performance in
+the standard deviation and Softmax function from CWSA are                         terms of ACC10 , while the proposed GI-DOAEnets consistently
+shown in the sixth and seventh rows of each GI-DOAEnet.                           outperformed the other methods. Notable performance improve-
+Removing the standard deviation changed the CWSA output                           ments were primarily observed up to 7-channel, beyond which
+feature size to M from 2M , thereby changing the feature size                     the gains tended to plateau. This indicates that increasing the
+of the GRUs and SSMBs to M from 2M . The performance                              number of channels provided richer spatial information for DOA
+declined across all datasets for PM. For FM, the results for                      estimation up to a certain point. However, since the microphone
+LOCATA and RSL Eval improved, achieving the best MAE                              spacing was constrained by (25), excessive redundancy can re-
+result for RSL Dev among the compared methods. However, the                       duce spatial diversity, while too large spacing may cause spatial
+performance declined significantly in the other cases compared                    aliasing, ultimately limiting performance gains.
+with the default settings. Removing the Softmax function in the                      In conclusion, the GI-DOAEnets consistently outperformed
+CWSA led to performance degradation across all datasets for                       the other methods under almost all conditions, including differ-
+both PM and FM. These findings suggest that using the standard                    ent SNRs, RT60 s, and channel configurations. This consistent
+deviation and an attention mechanism through the Softmax                          superiority under diverse acoustic environments demonstrates
+
+  Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+2372                                                                    IEEE TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. 33, 2025
+
+
+
+
+Fig. 7. Mean absolute error (MAE) and accuracy (ACC10 ) results across different signal-to-noise ratios (SNRs), reverberation times (RT60s), and number of
+channels.
+
+
+
+the robustness and generalizability of the proposed method,                                                   TABLE VI
+                                                                                   EXPERIMENTAL RESULTS FOR DIFFERENT NUMBERS OF CHANNELS. NUMBER
+rather than indicating a particular advantage limited to specific                      OF PARAMETERS, FLOPS, MEMORY USAGE, AND INFERENCE TIME.
+scenarios.
+
+D. Analysis of Model Size and Computational Complexity
+   We evaluated the complexity of the proposed and baseline
+methods by examining the number of parameters, FLOPS,
+memory usage, and inference times. The number of parameters
+indicates the capacity of the model, while FLOPS reflects the
+number of operations during inference. Memory usage refers to
+the runtime consumption of both model parameters and interme-
+diate operations. Inference time measures the actual processing
+latency in a real device, which is crucial for practical appli-
+cations. These metrics collectively provide a comprehensive
+understanding of the computational complexity and practical-
+ity of each method. For SRP-PHAT, which has no trainable                          in Table VI, where the second column presents the number of
+parameters, the FLOPS was obtained from [36, Eq. (12)], and                       parameters for each method. To assess the impact of varying the
+memory usage was measured using Memory Profiler6 . For the                        number of channels, FLOPS, memory usage, and inference times
+DNNs, the number of parameters and FLOPS were analyzed                            were reported for 4-, 8-, and 12-channel configurations. For each
+using fvcore7 , while memory usage was measured with the                          method and channel configuration, the first row reports FLOPS
+Pytorch Profiler8 . Inference times were measured on an Intel(R)                  and memory usage, while the second row presents inference
+Core(TM) i7-12700 K central processing unit (CPU) with a                          times for both CPU and GPU. Importantly, SRP-PHAT and Unet
+single thread and an NVIDIA RTX 3090 GPU, averaged over                           were evaluated separately, though they should be considered
+1,000 trials with a 1-second input. The results are presented                     together since Unet depends on SRP-PHAT outputs as its input.
+                                                                                     Among the DNNs, Unet had the largest number of parameters,
+  6 https://github.com/pythonprofilers/memory_profiler                            GI-DOAEnet had an intermediate number, and Neural-SRP had
+  7 https://github.com/facebookresearch/fvcore                                    the fewest. In [15], the number of parameters for Unet was
+  8 https://pytorch.org/docs/stable/profiler.html                                 reported as 18 M, but in our implementation, a version with
+
+ Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+BAEK et al.: DNN-BASED GEOMETRY-INVARIANT DOA ESTIMATION WITH MICROPHONE POSITIONAL ENCODING                                                                 2373
+
+
+
+                                                                                   of Neural-SRP, the train batch size was limited to 1, as mentioned
+                                                                                   in Section IV-A.
+                                                                                      For the CPU inference time, SRP-PHAT achieved the fastest
+                                                                                   performance in the 4-channel case, followed by GI-DOAEnet
+                                                                                   and Unet, which showed similar inference times, while
+                                                                                   Neural-SRP recorded the longest inference time. In the 8- and
+                                                                                   12-channel cases, GI-DOAEnet outperformed the others, as the
+                                                                                   SRP-PHAT and GCC-PHAT operations required by Unet and
+                                                                                   Neural-SRP scaled quadratically with the number of channels,
+                                                                                   resulting in longer inference times. For GPU inference, only the
+Fig. 8.   FLOPS comparison with respect to the number of channels.
+                                                                                   DNN components were measured since SRP-PHAT was exe-
+                                                                                   cuted on the CPU. When considering only the DNN operations,
+                                                                                   Unet exhibited the lowest inference time. However, when the
+                                                                                   entire pipeline including SRP-PHAT was taken into account, GI-
+                                                                                   DOAEnet achieved the lowest overall inference time due to GPU
+                                                                                   acceleration. Furthermore, the inference time of GI-DOAEnet
+                                                                                   remained nearly constant from 4–12-channel, demonstrating its
+                                                                                   scalability. Neural-SRP also benefited from GPU acceleration,
+                                                                                   outperforming in terms of inference time compared to Unet with
+                                                                                   SRP-PHAT.
+                                                                                      In summary, GI-DOAEnet exhibited a moderate number of
+                                                                                   parameters and memory usage compared to other methods, while
+                                                                                   achieving superior performance in terms of FLOPS and infer-
+Fig. 9. Comparison of mean absolute error (MAE) across models with varying         ence time in most cases. Furthermore, by avoiding the quadratic
+FLOPS.                                                                             complexity associated with conventional pair-wise features, the
+                                                                                   FLOPS, memory usage, and inference time remained stable as
+                                                                                   the number of channels increased, demonstrating the scalability
+7.64 M parameters achieved the best performance. Therefore,                        of the proposed approach.
+we adopted this configuration for the evaluation.
+   SRP-PHAT demonstrated the lowest FLOPS, with GI-
+DOAEnet achieving the lowest FLOPS among the DNN-based
+methods. The exact relationship between the number of channels                                                 VI. CONCLUSION
+and FLOPS is depicted in Fig. 8. It can be observed that the                          In this paper, we have introduced GI-DOAEnet, a novel
+FLOPS of SRP-PHAT and Neural-SRP increase quadratically                            geometry-invariant DOA estimation model, along with the CGT
+with the number of microphones, due to the pair-wise com-                          strategy, a new training paradigm for geometry-sensitive tasks.
+putations among all microphone combinations, which grow                            A key contribution of this work is the introduction of MPEs,
+as C(C−1)
+       2   . In contrast, the computational complexity of GI-                      which encode spherical microphone positions into sinusoidal
+DOAEnet exhibited linear growth with increasing channels. Al-                      vectors. While previous studies employing CW-MHSA have
+though the CW-MHSA operations are characterized by O(C 2 )                         primarily focused on acquiring spatial relationships without
+complexity, they were selectively employed within the GI-                          geometric information of the array, our proposed MPEs naturally
+DOAEnet, while the channel aggregation performed by CWSA                           integrate microphone coordinates into the latent representation
+further contributed to the stability of FLOPS across different                     of multi-channel audio signals, effectively bridging the gap
+channel configurations. In Fig. 9, the results between FLOPS and                   between DNN usage and array signal processing. Beyond DOA
+MAE are shown. As the FLOPS increased due to the number of                         estimation, we believe that the concept of MPEs holds potential
+channels, the MAE decreased, highlighting that more channels                       for a wide range of tasks where spherical coordinate information
+with higher computational complexity were associated with                          is critical, as MPEs are not restricted by specific sequence
+better performance. Notably, among the DNN-based methods,                          indexing.
+GI-DOAEnets achieved the best performance while maintaining                           The CGT strategy gradually increases the complexity of both
+the lowest FLOPS, highlighting the computational efficiency                        target labels and array geometries during training. This approach
+and precision of the proposed approach.                                            significantly enhances the robustness and generalizability of GI-
+   For the memory usage, SRP-PHAT exhibited the lowest value,                      DOAEnet and has also demonstrated improvements when ap-
+followed by Unet, GI-DOAEnet, and Neural-SRP in all cases.                         plied to other baseline models, suggesting a promising direction
+However, the memory usage of SRP-PHAT and Neural-SRP                               for geometry-sensitive learning problems. Experimental results
+increased quadratically with the number of channels. The mem-                      confirm that GI-DOAEnet consistently outperforms baseline
+ory usage of Unet without SRP-PHAT remained static, while                          methods in both precision and computational efficiency across
+GI-DOAEnet exhibited a linear increase, maintaining a stable                       various array configurations and diverse scenarios, highlighting
+memory footprint. In addition, due to the large memory usage                       its practicality for real-world applications.
+
+   Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+2374                                                                    IEEE TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. 33, 2025
+
+
+
+   In future work, we plan to enhance the model for 3D location                   By applying the trigonometric addition formulas to (33), we
+estimation and tracking of moving sound sources across various                    derive:
+array geometries. In addition, we will explore applying both
+MPE and CGT strategy to other array signal-processing tasks,                             cos (ωm + 2πβvm + θp ) = cos (2πβvm + θq ),
+including beamforming, to further validate their versatility and                          sin (ωm + 2πβvm + θp ) = sin (2πβvm + θq ).                       (34)
+effectiveness.
+                                                                                  From (34), it follows that:
+                                 APPENDIX
+                                                                                                                ωm = θ q − θ p ,                            (35)
+ A. Linearity and Relative Property of the MPE With PM
+                                                                                  where ωm represents the relative azimuth difference between the
+  In [45], it was shown that the sinusoidal positional encoding                   p-th and q-th microphones, assumes the principal solution of ωm
+possesses both linearity and relative properties. In a similar                    within [0, 2π). Thus, the transformation matrix Tθp,q depends
+manner, we verify that the MPE with PM also satisfies these                       solely on the relative azimuth difference and the ratio of the
+properties. Reordering the elements of the original MPE with                      microphone distances. Since the elevation component φc can
+PM in (3), the azimuth component can be expressed as:                             be derived analogously, we conclude that the MPE with PM
+                     ⎡                       ⎤                                    preserves both the linearity and relative properties with respect
+                         cos (2πβv0 + θc )
+                     ⎢ sin (2πβv + θ ) ⎥                                          to microphone positions.
+                     ⎢                 0 c   ⎥
+                     ⎢                       ⎥
+                     ⎢ cos (2πβv1 + θc ) ⎥
+                     ⎢                       ⎥                                      B. Linearity and Relative Property of the MPE With FM
+                     ⎢ sin (2πβv1 + θc ) ⎥
+           PM        ⎢
+         P̃c,θ = αrc ⎢                       ⎥ ∈ R M2 ,    (28)                     Similar to the PM case, the MPE with FM in (4) can be
+                                  .          ⎥
+                     ⎢            ..         ⎥                                    expressed as:
+                     ⎢                      ⎥
+                                            ⎥
+                     ⎢
+                     ⎢cos 2πβv M −1 + θc ⎥                                                               ⎡                  ⎤
+                     ⎣              4      ⎦                                                               cos (θc βv0 )
+                       sin 2πβv M −1 + θc                                                                ⎢ sin (θ βv ) ⎥
+                                                                                                         ⎢          c   0   ⎥
+                                            4
+                                                                                                         ⎢                  ⎥
+                                                                                                         ⎢ cos (θc βv1 ) ⎥
+where vm is the m-th element of v. Assuming that the p-th                                                ⎢                  ⎥
+                                                                                                         ⎢ sin (θc βv1 ) ⎥
+and q-th MPEs are linearly related, their relationship can be                                P̃c,θ
+                                                                                                FM
+                                                                                                   = αrc ⎢
+                                                                                                         ⎢
+                                                                                                                            ⎥ ∈ R M2 .
+                                                                                                                            ⎥          (36)
+described by:                                                                                            ⎢         ..       ⎥
+                                                                                                         ⎢     .          ⎥
+    PM               PM                                                                                  ⎢                  ⎥
+  P̃q,θ  = Tθp,q · P̃p,θ ,                                               (29)                            ⎢cos θc βv M −1 ⎥
+                                                                                                         ⎣           4    ⎦
+           ⎡ p,q,θ                                       ⎤
+             Ω0            0         ···          0                                                        sin θc βv M −1
+                                                                                                                               4
+           ⎢ 0          Ω1 p,q,θ
+                                     ···          0      ⎥
+           ⎢                                             ⎥
+   Tθp,q = ⎢
+           ⎢ ..             ..       ..           ..     ⎥ ∈ R M2 × M2 , (30)
+                                                         ⎥
+                                                                                  Assuming that the p-th and q-th MPEs are linearly related, the
+           ⎣ .               .          .          .     ⎦                        transformation, similar to (32), can be expressed as:
+                0          0         ···        Ωp,q,θ                                                                                     
+                                                 M
+                                                  4 −1                                              cos (θ p βv m )          cos  (θ q βv m )
+                                                                                     Ωp,q,θ
+                                                                                        m   · αrp                     = αrq                     . (37)
+where Tθp,q is a block diagonal matrix and 0 ∈ R2×2 is a zero                                       sin (θp βvm )             sin (θq βvm )
+matrix. Each m-th block Ωp,q,θ
+                            m    is assumed to be a rotation
+                                                                                  Simplifying (37), we obtain:
+matrix, given by:
+                                                                                  cos ωm cos (θp βvm ) − sin ωm sin (θp βvm ) = cos (θq βvm ),
+                    rq         cos ωm       − sin ωm
+           Ωp,q,θ
+            m     =                                    ∈ R2×2 ,          (31)       sin ωm cos (θp βvm ) + cos ωm sin (θp βvm ) = sin (θq βvm ).
+                    rp         sin ωm        cos ωm
+                                                                                                                                             (38)
+where ωm is a rotation angle. Focusing on the m-th block in
+(29), we obtain:                                                By applying the trigonometric addition formulas to (38), we can
+                                                           rewrite it as:
+               cos (2πβvm + θp )           cos (2πβvm + θq )
+Ωp,q,θ
+  m    · αrp                       = αrq                      .               cos (ωm + θp βvm ) = cos (θq βvm ),
+               sin (2πβvm + θp )           sin (2πβvm + θq )
+                                                         (32)                 sin (ωm + θp βvm ) = sin (θq βvm ).          (39)
+Simplifying (32), we obtain:                                                      From (39), it directly follows that:
+       cos ωm cos (2πβvm + θp ) − sin ωm sin (2πβvm + θp )                                                  ωm = (θq − θp ) βvm ,                           (40)
+       = cos (2πβvm + θq ),                                                       where ωm is the principal solution proportional to the azimuth
+       sin ωm cos (2πβvm + θp ) + cos ωm sin (2πβvm + θp )                        difference, scaled by βvm . As the elevation component φc can
+                                                                                  be treated in the same way, it follows that the MPE with FM also
+       = sin (2πβvm + θq ).                                              (33)     exhibits linear and relative properties.
+
+ Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+BAEK et al.: DNN-BASED GEOMETRY-INVARIANT DOA ESTIMATION WITH MICROPHONE POSITIONAL ENCODING                                                                    2375
+
+
+
+                                   REFERENCES                                        [25] W. Zhang, K. Saijo, Z.-Q. Wang, S. Watanabe, and Y. Qian, “Toward
+                                                                                          universal speech enhancement for diverse input conditions,” in Proc. IEEE
+ [1] J. Benesty, J. Chen, and Y. Huang, Microphone Array Signal Processing.               Autom. Speech Recognit. Understand. Workshop, 2023, pp. 1–6.
+     Berlin, Germany: Springer, 2008.                                                [26] A. Pandey et al., “Time-domain ad-hoc array speech enhancement using
+ [2] C. Knapp and G. Carter, “The generalized correlation method for es-                  a triple-path network,” in Proc. Interspeech, 2022, pp. 729–733.
+     timation of time delay,” IEEE Trans. Acoust., Speech, Signal Process.,          [27] W. Zhang, J.-w. Jung, and Y. Qian, “Improving design of input condition
+     vol. TASSP-24, no. 4, pp. 320–327, Aug. 1976.                                        invariant speech enhancement,” in Proc. IEEE Int. Conf. Acoust., Speech
+ [3] J. H. Dibiase, “A high-accuracy, low-latency technique for talker localiza-          Signal Process., 2024, pp. 10696–10700.
+     tion in reverberant environments using microphone arrays,” Ph.D. thesis,        [28] D. Lee and J.-W. Choi, “DeFTAN-AA: Array geometry agnostic multi-
+     Brown Univ., Providence, RI, USA, 2000.                                              channel speech enhancement,” in Proc. Interspeech, 2024, pp. 3360–3364.
+ [4] R. Schmidt, “Multiple emitter location and signal parameter estimation,”        [29] Y. Luo, Z. Chen, N. Mesgarani, and T. Yoshioka, “End-to-end micro-
+     IEEE Trans. Antennas Propag., vol. 34, no. 3, pp. 276–280, Mar. 1986.                phone permutation and number invariant multi-channel speech separa-
+ [5] M.-S. Baek, J.-Y. Yang, and J.-H. Chang, “Deeply supervised curriculum               tion,” in Proc. IEEE Int. Conf. Acoust., Speech Signal Process., 2020,
+     learning for deep neural network-based sound source localization,” in Proc.          pp. 6394–6398.
+     Interspeech, 2023, pp. 3744–3748.                                               [30] T. Yoshioka et al., “VarArray: Array-geometry-agnostic continuous speech
+ [6] P.-A. Grumiaux, S. Kitić, L. Girin, and A. Guérin, “A survey of sound               separation,” in Proc. IEEE Int. Conf. Acoust., Speech Signal Process.,
+     source localization with deep learning methods,” J. Acoust. Soc. Amer.,              2022, pp. 6027–6031.
+     vol. 152, no. 1, pp. 107–151, 2022.                                             [31] N. Kanda et al., “Vararray meets T-sot: Advancing the state of the art of
+ [7] X. Xiao et al., “A learning-based approach to direction of arrival estimation        streaming distant conversational speech recognition,” in Proc. IEEE Int.
+     in noisy and reverberant environments,” in Proc. IEEE Int. Conf. Acoust.,            Conf. Acoust., Speech Signal Process., 2023, pp. 1–5.
+     Speech Signal Process., 2015, pp. 2814–2818.                                    [32] F.-J. Chang, M. Radfar, A. Mouchtaris, B. King, and S. Kunzmann, “End-
+ [8] W. He, P. Motlicek, and J.-M. Odobez, “Deep neural networks for multiple             to-end multi-channel transformer for speech recognition,” in Proc. IEEE
+     speaker detection and localization,” in Proc. IEEE Int. Conf. Robot.,                Int. Conf. Acoust., Speech Signal Process., 2021, pp. 5884–5888.
+     Autom., 2018, pp. 74–79.                                                        [33] B. Mu et al., “Automatic channel selection and spatial feature integra-
+ [9] S. Chakrabarty and E. A. P. Habets, “Multi-speaker DOA estimation using              tion for multi-channel speech recognition across various array topolo-
+     deep convolutional networks trained with noise signals,” IEEE J. Sel.                gies,” in Proc. IEEE Int. Conf. Acoust., Speech Signal Process., 2024,
+     Topics Signal Process., vol. 13, no. 1, pp. 8–21, Mar. 2019.                         pp. 11396–11400.
+[10] S. Adavanne, A. Politis, and T. Virtanen, “Direction of arrival estimation      [34] K. Cho et al., “Learning phrase representations using RNN encoder–
+     for multiple sound sources using convolutional recurrent neural network,”            decoder for statistical machine translation,” in Proc. Conf. Empir. Methods
+     in Proc. Eur. Signal Process. Conf., 2018, pp. 1462–1466.                            Nat. Lang. Process., 2014, pp. 1724–1734.
+[11] D. D.-Guerra, A. Miguel, and J. R. Beltran, “Robust sound source tracking       [35] A. Vaswani et al., “Attention is all you need,” in Proc. Adv. Neural Inf.
+     using SRP-PHAT and 3D convolutional neural networks,” IEEE/ACM                       Process. Syst., 2017, vol. 30, pp. 5998–6008.
+     Trans. Audio, Speech, Lang. Process., vol. 29, pp. 300–311, 2021.               [36] T. Dietzen, E. De Sena, and T. van Waterschoot, “Low-complexity
+[12] D. D.-Guerra, A. Miguel, and J. R. Beltran, “Direction of arrival estimation         steered response power mapping based on nyquist-shannon sampling,”
+     of sound sources using icosahedral CNNs,” IEEE/ACM Trans. Audio,                     in Proc. IEEE Workshop Appl. Signal Process. Audio Acoust., 2021,
+     Speech, Lang. Process., vol. 31, pp. 313–321, 2023.                                  pp. 206–210.
+[13] U. Kowalk, S. Doclo, and J. Bitzer, “Geometry-aware DOA estimation              [37] R. Sheelvant et al., “RSL2019: A realistic speech localization cor-
+     using a deep neural network with mixed-data input features,” in Proc.                pus,” in Proc. IEEE Conf. Oriental COCOSDA Int. Committee Co-
+     IEEE Int. Conf. Acoust., Speech Signal Process., 2023, pp. 1–5.                      Ordination Standardisation Speech Databases Assess. Tech., 2019,
+[14] J.-H. Cho and J.-H. Chang, “SR-SRP: Super-resolution based SRP-PHAT                  pp. 1–6.
+     for sound source localization and tracking,” in Proc. Interspeech, 2023,        [38] H. W. Löllmann et al., “The LOCATA challenge data corpus for acoustic
+     pp. 3769–3773.                                                                       source localization and tracking,” in Proc. IEEE Sens. Array, Multichannel
+[15] A. Schwartz, E. Hadad, S. Gannot, and S. E. Chazan, “Array configuration             Signal Process. Workshop, 2018, pp. 410–414.
+     mismatch in deep DOA estimation: Towards robust training,” in Proc.             [39] T. Lan, Y. Qian, Y. Lyu, R. Mokhosi, W. Tai, and Q. Liu, “Improved speech
+     IEEE Workshop Appl. Signal Process. Audio Acoust., 2023, pp. 1–5.                    separation with time-and-frequency cross-domain feature selection,” in
+[16] A. S. Roman, I. R. Roman, and J. P. Bello, “Robust DoA estimation from               Proc. Interspeech, 2021, pp. 3525–3529.
+     deep acoustic imaging,” in Proc. IEEE Int. Conf. Acoust., Speech Signal         [40] Y. Hu, Y. Chen, W. Yang, L. He, and H. Huang, “Hierarchic temporal
+     Process., 2024, pp. 1321–1325.                                                       convolutional network with cross-domain encoder for music source sepa-
+[17] E. Grinstein, C. M. Hicks, T. van Waterschoot, M. Brookes, and P.                    ration,” IEEE Signal Process. Lett., vol. 29, pp. 1517–1521, 2022.
+     A. Naylor, “The Neural-SRP method for universal robust multi-source             [41] D.-A. Clevert, T. Unterthiner, and S. Hochreiter, “Fast and accurate deep
+     tracking,” IEEE Open J. Signal Process., vol. 5, pp. 19–28, 2024.                    network learning by exponential linear units (ELUs),” in Proc. Int. Conf.
+[18] R. Varzandeh, S. Doclo, and V. Hohmann, “Speech-aware binaural DOA                   Learn. Representations, 2016.
+     estimation utilizing periodicity and spatial features in convolutional neural   [42] S. Ioffe and C. Szegedy, “Batch normalization: Accelerating deep network
+     networks,” IEEE/ACM Trans. Audio, Speech, Lang. Process., vol. 32,                   training by reducing internal covariate shift,” in Proc. Int. Conf. Mach.
+     pp. 1198–1213, 2024.                                                                 Learn., 2015, pp. 448–456.
+[19] O. B. Zaken, A. Kumar, V. Tourbabin, and B. Rafaely, “Neural-network-           [43] P. Dufter, M. Schmitt, and H. Schütze, “Position information in trans-
+     based direction-of-arrival estimation for reverberant speech - the impor-            formers: An overview,” Comput. Linguist., vol. 48, no. 3, pp. 733–763,
+     tance of energetic, temporal, and spatial information,” IEEE/ACM Trans.              2022.
+     Audio, Speech, Lang. Process., vol. 32, pp. 1298–1309, 2024.                    [44] P.-C. Chen et al., “A simple and effective positional encoding for trans-
+[20] D. A. Krause, G. G. a-Barrios, A. Politis, and A. Mesaros, “Binaural                 formers,” in Proc. Conf. Empir. Methods Nat. Lang. Process., 2021,
+     sound source distance estimation and localization for a moving listener,”            pp. 2974–2988.
+     IEEE/ACM Trans. Audio, Speech, Lang. Process., vol. 32, pp. 996–1011,           [45] J. Su et al., “RoFormer: Enhanced transformer with rotary position em-
+     2024.                                                                                bedding,” Neurocomputing, vol. 568, 2024, Art. no. 127063.
+[21] J. Benesty, I. Cohen, and J. Chen, Fundamentals of Signal Enhancement           [46] Z. Liu et al., “Swin transformer: Hierarchical vision transformer using
+     and Array Signal Processing. Hoboken, NJ, USA: Wiley, 2018.                          shifted windows,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recog-
+[22] Y. Luo, C. Han, N. Mesgarani, E. Ceolini, and S.-C. Liu, “FaSNet: Low-               nit., 2021, pp. 10012–10022.
+     latency adaptive beamforming for multi-microphone audio processing,”            [47] A. Athwale et al., “DarSwin: Distortion aware radial swin trans-
+     in Proc. IEEE Autom. Speech Recognit. Understand. Workshop, 2019,                    former,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit., 2023,
+     pp. 260–267.                                                                         pp. 5929–5938.
+[23] A. Kovalyov, K. Patel, and I. Panahi, “DFSNet: A steerable neural beam-         [48] K. Ning, L. Xie, F. Wu, and Q. Tian, “Polar relative positional encoding
+     former invariant to microphone array configuration for real-time, low-               for video-language segmentation,” in Proc. Int. Joint Conf. Artif. Intell.,
+     latency speech enhancement,” in Proc. Interspeech, 2023, pp. 2493–2497.              2020, pp. 948–954.
+[24] A. Pandey et al., “TPARN: Triple-path attentive recurrent network for           [49] X. Chu, Z. Tian, B. Zhang, X. Wang, and C. Shen, “Conditional positional
+     time-domain multichannel speech enhancement,” in Proc. IEEE Int. Conf.               encodings for vision transformers,” in Proc. Int. Conf. Learn. Representa-
+     Acoust., Speech Signal Process., 2022, pp. 6497–6501.                                tions, 2023.
+
+
+
+   Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+2376                                                                      IEEE TRANSACTIONS ON AUDIO, SPEECH AND LANGUAGE PROCESSING, VOL. 33, 2025
+
+
+
+[50] R. Xu, X. Wang, K. Chen, B. Zhou, and C. C. Loy, “Positional encoding         [57] V. Panayotov, G. Chen, D. Povey, and S. Khudanpur, “Librispeech: An
+     as spatial inductive bias in GANs,” in Proc. IEEE/CVF Conf. Comput. Vis.           ASR corpus based on public domain audio books,” in Proc. IEEE Int.
+     Pattern Recognit., 2021, pp. 13569–13578.                                          Conf. Acoust., Speech Signal Process., 2015, pp. 5206–5210.
+[51] U. Isik et al., “PoCoNet: Better speech enhancement with frequency-           [58] C. K. A. Reddy et al., “A scalable noisy speech dataset and online
+     positional embeddings, semi-supervised conversational data, and biased             subjective test framework,” in Proc. Interspeech, 2019, pp. 1816–1820.
+     loss,” in Proc. Interspeech, 2020, pp. 2487–2491.                             [59] D. D.-Guerra, A. Miguel, and J. R. Beltran, “gpuRIR: A python library for
+[52] L. Pepino, P. Riera, and L. Ferrer, “Study of positional encoding ap-              room impulse response simulation with GPU acceleration,” Multimedia
+     proaches for audio spectrogram transformers,” in Proc. IEEE Int. Conf.             Tools Appl., vol. 80, no. 4, pp. 5653–5671, 2021.
+     Acoust., Speech Signal Process., 2022, pp. 3713–3717.                         [60] J. B. Allen and D. A. Berkley, “Image method for efficiently simulating
+[53] Y. Luo, Z. Chen, and T. Yoshioka, “Dual-path RNN: Efficient long                   small-room acoustics,” J. Acoust. Soc. Amer., vol. 65, no. 4, pp. 943–950,
+     sequence modeling for time-domain single-channel speech separa-                    1979.
+     tion,” in Proc. IEEE Int. Conf. Acoust., Speech Signal Process., 2020,        [61] J. S. Garofolo, L. F. Lamel, W. M. Fisher, J. G. Fiscus, and D. S. Pallett,
+     pp. 46–50.                                                                         “DARPA TIMIT acoustic-phonetic continous speech corpus CD-ROM.
+[54] J. L. Ba, J. R. Kiros, and G. E. Hinton, “Layer normalization,” 2016,              NIST speech disc 1-1.1,” NASA STI/Recon Tech. Rep., vol. 93, 1993,
+     arXiv:1607.06450.                                                                  Art. no. 27403.
+[55] J. Choi and J.-H. Chang, “Supervised learning approach for explicit spatial   [62] K. J. Piczak, “ESC: Dataset for environmental sound classification,” in
+     filtering of speech,” IEEE Signal Process. Lett., vol. 29, pp. 1412–1416,          Proc. ACM Int. Conf. Multimedia, 2015, pp. 1015–1018.
+     2022.
+[56] D. P. Kingma and J. Ba, “Adam: A method for stochastic optimization,”
+     in Proc. Int. Conf. Learn. Representations, 2014, pp. 1–15.
+
+
+
+
+ Authorized licensed use limited to: Technion Israel Institute of Technology. Downloaded on June 22,2025 at 12:58:55 UTC from IEEE Xplore. Restrictions apply.
+

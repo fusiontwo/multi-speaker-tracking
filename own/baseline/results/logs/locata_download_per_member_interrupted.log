@@ -1,0 +1,68 @@
+{"split": "dev", "selected": 60, "compressed_bytes": 35620214, "uncompressed_bytes": 269232831, "examples": ["dev/task1/recording1/benchmark2/VAD_benchmark2_loudspeaker1.txt", "dev/task1/recording1/benchmark2/audio_array_timestamps_benchmark2.txt", "dev/task1/recording1/benchmark2/position_source_loudspeaker1.txt", "dev/task1/recording1/benchmark2/VAD_source_loudspeaker1.txt", "dev/task1/recording1/benchmark2/audio_array_benchmark2.wav", "dev/task1/recording1/benchmark2/audio_source_loudspeaker1.wav", "dev/task1/recording1/benchmark2/position_array_benchmark2.txt", "dev/task1/recording1/benchmark2/required_time.txt"]}
+dev: 1/60 dev/task1/recording1/benchmark2/VAD_benchmark2_loudspeaker1.txt
+dev: 2/60 dev/task1/recording1/benchmark2/audio_array_timestamps_benchmark2.txt
+dev: 3/60 dev/task1/recording1/benchmark2/position_source_loudspeaker1.txt
+dev: 4/60 dev/task1/recording1/benchmark2/VAD_source_loudspeaker1.txt
+dev: 5/60 dev/task1/recording1/benchmark2/audio_array_benchmark2.wav
+dev: 6/60 dev/task1/recording1/benchmark2/audio_source_loudspeaker1.wav
+dev: 7/60 dev/task1/recording1/benchmark2/position_array_benchmark2.txt
+dev: 8/60 dev/task1/recording1/benchmark2/required_time.txt
+dev: 9/60 dev/task1/recording1/benchmark2/audio_source_timestamps_loudspeaker1.txt
+dev: 10/60 dev/task1/recording2/benchmark2/VAD_benchmark2_loudspeaker2.txt
+dev: 11/60 dev/task1/recording2/benchmark2/position_source_loudspeaker2.txt
+dev: 12/60 dev/task1/recording2/benchmark2/audio_array_timestamps_benchmark2.txt
+dev: 13/60 dev/task1/recording2/benchmark2/audio_source_loudspeaker2.wav
+dev: 14/60 dev/task1/recording2/benchmark2/audio_array_benchmark2.wav
+dev: 15/60 dev/task1/recording2/benchmark2/VAD_source_loudspeaker2.txt
+dev: 16/60 dev/task1/recording2/benchmark2/position_array_benchmark2.txt
+dev: 17/60 dev/task1/recording2/benchmark2/required_time.txt
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/fetch_locata.py", line 117, in <module>
+    if __name__ == '__main__': main()
+                               ^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/fetch_locata.py", line 103, in main
+    reader.preload(member.header_offset, stop)
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/fetch_locata.py", line 51, in preload
+    self.cache = [(start, self.fetch(start, stop))]
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/fetch_locata.py", line 36, in fetch
+    response = self.session.get(self.url + separator + f'byte_range={start}-{stop-1}',
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/requests/sessions.py", line 671, in get
+    return self.request("GET", url, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/requests/sessions.py", line 827, in send
+    r.content
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/requests/models.py", line 1042, in content
+    self._content = b"".join(self.iter_content(CONTENT_CHUNK_SIZE)) or b""
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/requests/models.py", line 937, in generate
+    yield from self.raw.stream(chunk_size, decode_content=True)
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/urllib3/response.py", line 1291, in stream
+    data = self.read(amt=amt, decode_content=decode_content)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/urllib3/response.py", line 1134, in read
+    data = self._raw_read(amt)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/urllib3/response.py", line 1046, in _raw_read
+    data = self._fp_read(amt, read1=read1) if not fp_closed else b""
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/urllib3/response.py", line 1029, in _fp_read
+    return self._fp.read(amt) if amt is not None else self._fp.read()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/http/client.py", line 488, in read
+    s = self.fp.read(amt)
+        ^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/socket.py", line 718, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/ssl.py", line 1179, in read
+    return self._sslobj.read(len, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

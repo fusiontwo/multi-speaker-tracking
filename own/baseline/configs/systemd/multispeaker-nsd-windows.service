@@ -1,0 +1,22 @@
+[Unit]
+Description=Read-only exact reconstruction of verified NSD inference windows
+ConditionPathExists=%h/proj/multi-speaker/own/baseline/results/nsd_window_archive/manifest.json
+Before=multispeaker-baselines.service
+
+[Service]
+Type=exec
+WorkingDirectory=%h/proj/multi-speaker/own/baseline
+ExecStart=%h/proj/multi-speaker/own/baseline/.venv/bin/python -m scripts.nsd_window_archive serve
+ExecStartPost=%h/proj/multi-speaker/own/baseline/.venv/bin/python -m scripts.nsd_window_archive ready
+ExecStopPost=-/bin/fusermount3 -u %h/proj/multi-speaker/own/baseline/results/nsd_window_archive/view
+Restart=on-failure
+RestartSec=5s
+MemoryHigh=384M
+MemoryMax=640M
+MemorySwapMax=0
+CPUQuota=100%
+TasksMax=24
+Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+
+[Install]
+WantedBy=default.target

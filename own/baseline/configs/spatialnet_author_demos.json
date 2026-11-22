@@ -1,0 +1,8 @@
+{
+  "cohort": "Every published LibriCSS demo mixture. Search all 5023 original utterances with the same sample count. Require positive normalized correlation above 0.999 on every physical channel in each quarter, relative residual below 0.0015 under one positive gain, and runner-up correlation below 0.98 or no runner-up. Preserve the sample clock and channel order.",
+  "utterances": "Primary cohort uses each matched author-selected anchor. Secondary cohort contains complete additional original utterance waveforms identified inside its mixture by all seven original channels, with the same quarter-correlation and residual checks. Do not infer ground truth for partial secondary utterances.",
+  "decoder": "Original Kaldi BLSTM and LM setting from raw LibriCSS development. Decode original raw, author raw, both released Small and Large streams, and the 1000-update local Small on the unmodified matching local mixture. Grade all transcripts after saving. Report oracle and prediction-only stream choice separately.",
+  "scope": "Author-selected examples. Published demo audio is a trained system output, with unavailable original weights, playback gain and selection rules. Retain dev/test membership and do not treat the selected examples as the full original benchmark.",
+  "sample_alignment_tolerance": 32,
+  "seed": 2026
+}

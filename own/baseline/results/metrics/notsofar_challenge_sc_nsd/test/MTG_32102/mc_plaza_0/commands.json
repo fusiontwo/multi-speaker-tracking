@@ -1,0 +1,28 @@
+[
+  [
+    ".venv/bin/python",
+    "-m",
+    "baselines.mca_dcf_ds.initial_clustering",
+    "--input",
+    "results/metrics/notsofar_challenge_sc_nsd/test/MTG_32102/mc_plaza_0/tmpzu49c1bc/audio.json",
+    "--output",
+    "results/metrics/notsofar_challenge_sc_nsd/test/MTG_32102/mc_plaza_0/tmpzu49c1bc/sc"
+  ],
+  [
+    ".venv/bin/python",
+    "-m",
+    "baselines.mca_dcf_ds.kaldi_features",
+    "--dataset",
+    "notsofar",
+    "--session",
+    "MTG_32102",
+    "--recording",
+    "mc_plaza_0",
+    "--prior",
+    "results/metrics/notsofar_challenge_sc_nsd/test/MTG_32102/mc_plaza_0/sc_prior.json",
+    "--output",
+    "results/metrics/notsofar_challenge_sc_nsd/test/MTG_32102/mc_plaza_0/tmpzu49c1bc/front",
+    "--fbank-frame-shift-ms",
+    "10"
+  ]
+]

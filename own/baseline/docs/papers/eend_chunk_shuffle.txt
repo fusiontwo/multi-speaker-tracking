@@ -1,0 +1,246 @@
+      End-to-End Speaker Diarization System for the
+      Third DIHARD Challenge System Description
+                              Tsun-Yat Leung                                      Lahiru Samarakoon
+                          Fano Labs, Hong Kong                                  Fano Labs, Hong Kong
+                             ty.leung@fano.ai                                       lahiru@fano.ai
+
+
+
+   Abstract—This work aims to improve the recently proposed        using the scripts provided in [2] 1 . The simulated training set
+self-attentive end-to-end diarization model with encoder-decoder   is created from the Librispeech 960 hour training set, and the
+based attractors (EDA-EEND) for the third DIHARD Challenge.        simulated validation set is created from the Librispeech dev
+We propose to (1) replace the transformer encoders with con-
+former encoders to capture local information; (2) use convolu-     clean set. For the fine-tuning datasets, we split the DIHARD
+tional upsampling to increase result resolution; (3) incorporate   III development (LDC2020E12) into training and validation
+the attention mechanism into the attractor calculation; (4) add    sets with a ratio of 80%:20% per domain. We also include
+the additive margin penalty to increase the robustness; (5)        the DIHARD II Clinical development set (LDC2019E31) and
+shuffle chunks in each recording to increase combinations. In      VoxConverse [3] into the fine-tuning Dataset 2 . Actually, the
+DIHARD III track 2, our final system achieved 23.86% and
+20.05% diarization error rate (DER) on core evaluation set and     DIHARD II Clinical development set is a subset of DIHARD
+full evaluation set, respectively, while the strong DIHARD III     III development set, so it could be removed in the future
+conventional baseline achieved 27.34% and 25.36% DER.              experiments.
+   Index Terms—speaker diarization, end-to-end diarization, DI-
+HARD                                                                       III. D ETAILED D ESCRIPTION OF ALGORITHM
+                                                                      Our system is based on the recently proposed end-to-end
+                  I. N OTABLE H IGHLIGHTS
+                                                                   diarization system (EDA-EEND) [1], and our modifications
+   Our system is based on the recently proposed end-to-            are described in the following subsections. Also, the procedure
+end diarization system (EDA-EEND) [1]. We propose to (1)           for getting the track 1 result and the training procedure are
+replace the transformer encoders with conformer encoders to        described below.
+capture local information; (2) use convolutional upsampling
+to increase result resolution; (3) incorporate the attention       A. Conformer Encoder
+mechanism into the attractor calculation; (4) add the additive        Transformers are good at capturing global features of a
+margin penalty to increase the robustness; (5) shuffle chunks in   sequence while lack in capturing fine-grained local features.
+each recording to increase combinations. In DIHARD III track       To address this issue, conformer was proposed, which com-
+2, our final system achieved 23.86% and 20.05% diarization         bines transformers and convolutions networks in a parameter
+error rate (DER) on core evaluation set and full evaluation        efficient way [4]. Conformer achieved state-of-the-art per-
+set, respectively. We focus on track 2 because our end-to-end      formance of Librispeech speech recognition task. Therefore,
+system is capable of implicit speech activity detection.           we replace transformer blocks in our model with conformer
+                                                                   blocks. In the our conformer setting, relative position encoding
+                    II. DATA R ESOURCES
+                                                                   and Macaron style feed-forward modules are used. The convo-
+                                                                   lution kernel size is 15 and the number of attention heads is 4.
+                            TABLE I
+               T RAINING AND VALIDATION DATASETS
+                                                                   The number of hidden units in feed-forward module is 1024.
+                                                                   In our study (Sec. IV), two different settings are explored.
+       Dataset                                 #Mixtures           One has 4 layers of conformer blocks with 256 hidden units
+       Pretraining Training Set                                    and another has 7 layers of conformer blocks with 128 hidden
+       Librispeech Simulated (β=2, 2, 4, 6)    400,000
+       Pretraining Validation Set
+                                                                   units.
+       Librispeech Simulated (β=2, 2, 4, 6)    2000                B. Convolution Subsampling and Upsampling
+       Fine-Tuning Training Set
+       VoxConverse Development                 216                    The input features in the EDA-EEND [1] are subsampled
+       DIHARD III Development (Training)       203                 by a factor of ten to lower the computation cost. This low res-
+       DIHARD II Development Clinical          24                  olution leads to a significant increase in DER when no collar
+       Fine-Tuning Validation Set
+                                                                   is used in the evaluation. However, removal of subsampling
+       DIHARD III Development (Validation)     51
+                                                                   is not an option due to the increased computational cost. To
+   The datasets used are summarized in Table I. We created 1,        1 https://www.openslr.org/12
+
+2, 3 and 4-speaker simulated mixtures from the Librispeech           2 https://www.robots.ox.ac.uk/~vgg/data/voxconverse/
+                                                                           hidden units in the attractor encoders equals to the number of
+                                                                           hidden units in the conformer encoder, the number of attention
+                                                                           heads is 4 and the number of hidden units in feed-forward
+                                                                           module is 512.
+                                                                              In addition, inspired by the global attentional model in [7],
+                                                                           a multi-head attention module [6] is added on the decoder
+                                                                           outputs to allow retrieving information from the embeddings at
+                                                                           each timestamps. The keys and values in the above attentions
+                                                                           are the embeddings E, and the queries in the attractor encoder
+                                                                           attentions and the decoder attention are trainable vectors and
+                                                                           the hidden state ht , respectively. The context vector ĉt from
+                                                                           the decoder attention is concatenated with the hidden state ht ,
+                                                                           and then projected by a linear layer to produce the attractor
+                                                                           at .
+
+                                                                           D. Additive Margin Penalty
+                                                                              Angular softmax shows its effectiveness in face recognition
+                                                                           and speaker verification [8, 9] by introducing a margin penalty
+Fig. 1. Proposed system with conformer blocks, convolutional subsampling
+and upsampling, attractor with multiple attentions.                        to the target class logit. Here we incorporate the additive
+                                                                           margin idea [8] into the speaker diarization result calculation.
+                                                                           First, attractors are normalized for the diarization loss calcu-
+increase the result resolution without significant overheads,              lation 3 . Then, the correct permutation of speaker labels is
+a convolution upsampling module, consisting of transposed                  determined in the same way as [1] using the PIT with the
+convolutional layers, is placed after the conformer encoders               normal diarization loss. Having the correct permutation, we
+to upsample features by a factor of ten. In the meantime, we               know whom the attractors represent and we can add the margin
+use convolution subsampling instead of manual subsampling.                 penalty accordingly. The posterior probability ŷt,s of speaker
+So, each frame of feature is the 23-dimensional log-Mel filter-            s at time t becomes:
+banks with a 25ms-frame length and 10-ms frame shift only.
+Finally, the diarization posterior probabilities are calculated by                ŷt,s = sigmoid(γ(et as − yt,s m + (1 − yt,s )m))                    (1)
+multiplying the upsampled embeddings E0 with the attractor
+                                                                           where yt,s ∈ {0, 1} is the label of speaker s at t, et is the
+matrix A followed by a sigmoid non-linear transformation, as
+                                                                           embedding at time t, as is the attractor of speaker s, γ is the
+shown on the right of Figure 1.
+                                                                           scale factor, m is the additive margin value. γ and m are the
+   The subsampling module consists of two convolutional
+                                                                           hyperparameters. Be noted that et is not normalized in this
+layers. The first layer has 1D filters with a kernel size of 3 and
+                                                                           work. m is set to 0.35 and γ is set to 10.
+a stride of 2, and the second layer has 1D filters with a kernel
+size of 5 and a stride of 5. The upsampling module consists
+                                                                           E. Chunk Shuffling
+of two transposed convolution layers with batch normalization
+and ReLU activation. The first layer has 1D filters with a                   Similar to [2], our model uses a 50 seconds audio from
+kernel size of 3, a stride of 2 and a output padding of 1,                 the original recording as a training sample. To increase the
+and the second layer has 1D filters with a kernel size of 5 and            combinations of different audio segments, we divide the orig-
+a stride of 5. The number of output channels equals to the                 inal recording into chunks of 10 seconds and shuffle with a
+number of hidden units in the conformer encoder.                           probability of 0.5 when generating the training sample of 50
+                                                                           seconds.
+C. Attractor Calculation with Attentions
+   In EDA-EEND, the attractor LSTM encoder compresses all                  F. Producing Track 1 result
+the essential information into two fixed dimension vectors,                  End-to-end model is capable of handling the speech activity
+i.e. the hidden state h0 and cell state c0 . However, diarization          detection internally. In order to improve the performance
+needs to process long sequences. Consequently, number of                   of track 1 submission, the segmentation provided by the
+time steps in embeddings E can be considerably large. There-               challenge is used to modify our system outputs. First, we
+fore, the LSTM attractor encoder-decoder may not be optimal                removed the false alarm speeches from our system outputs
+in handling long audio inputs [5]. Instead of using the last               according to the ground-truth segmentation. Then, the missed
+timestamp of the encoder outputs and cell states as the h0                 speeches in our system output are labeled with the speaker
+and c0 , two separate networks with multi-head attentions [6]              with the highest posterior probability.
+are used as a pooling mechanism to initialize h0 and c0 . This
+is illustrated on the left of Figure 1. In details, the number of            3 The attractor existence calculation still uses the unnormalized attractors.
+G. Training Procedure                                                                            TABLE III
+                                                                        T RACK 2 RESULT OF ATTRACTOR WITH ATTENTIONS AND ADDITIVE
+   The training procedure is similar to that in [2]. Our mod-                                 MARGIN PENALTY.
+els were pretrained with all Librispeech simulated mixtures
+                                                                              Attractor          Additive         DER (%)           JER (%)
+together for 35 epochs except that our primary system was              Part
+                                                                              with Attention     Margin Penalty   Val     Eval      Val     Eval
+trained for 60 epochs. During fine-tuning, for each recording          core   No                 No               25.06   27.90     53.32   52.20
+                                                                       core   Yes                No               24.05   26.08     52.01   51.73
+we sampled ten different audio of 50s. Then, they were fine-           core   Yes                Yes              22.66   26.12     51.43   50.87
+tuned for 400 epochs with a learning rate of 5e−5 . The                full   No                 No               22.48   23.05     47.28   44.93
+weighting parameter mentioned in the total loss in [2] was             full   Yes                No               22.25   21.65     45.75   44.35
+                                                                       full   Yes                Yes              21.07   21.70     45.17   43.86
+set to 0.1. In addition, the model was trained only to output
+four most dominant speakers. Similar to the augmentation
+procedure in [10], we used a 6-fold augmentation for DI-
+                                                                      As a result, we continue our development on the system with
+HARD development set that combines the original DIHARD
+                                                                      both modifications despite that it performs slightly worse than
+development set with five augmented copies. Each copy was
+                                                                      the system without additive margin penalty in DER on the
+augmented with one of the following:
+                                                                      evaluation set. Be noted that the system with additive margin
+   • babble: randomly picked three to seven speaker from              penalty could be sub-optimal because the pretrained model is
+     MUSAN and mixed them with the original audio (17-                not trained with additive margin penalty in this work.
+     20dB SNR)
+   • music: randomly selected one or two music audio from             C. Results with chunk shuffling and additional training
+     MUSAN and added it to the original signal (5-15dB SNR)
+     with repeating or trimming.                                                                   TABLE IV
+   • noise: added MUSAN noises at one second intervals to               T RACK 2 RESULT OF CHUNK SHUFFLING AND ADDITIONAL TRAINING .
+     the recording (0-15dB SNR).                                         “D EV ” REFERS TO ORIGINAL DIHARD III DEVELOPMENT SET, AND
+                                                                      “L ARGER E POCH ” MEANS THAT THE PRETRAINED MODEL IS PRETRAINED
+   • background noise: randomly selected one or two back-
+                                                                                         WITH MORE NUMBER OF EPOCHS .
+     ground noise audio from MUSAN and added it to the
+     original signal (5-20dB SNR) with repeating or trimming.                 Chunk         Larger   DER (%)                   JER (%)
+                                                                       Part
+                                                                              Shuffling     Epoch    Val     Dev       Eval    Val     Dev      Eval
+   • reverb: : artificially reverberated the recording via convo-      core   Yes           No       22.32   18.33     24.72   51.44   42.33    49.75
+     lution with Room Impulse Response and Noise Database.             core   Yes           Yes      21.85   18.64     23.86   50.61   43.03    48.85
+                                                                       full   Yes           No       20.92   16.36     20.72   45.21   36.69    42.86
+                           IV. R ESULTS                                full   Yes           Yes      20.04   16.53     20.05   44.01   37.21    42.06
+
+A. Experiments on Conformer and Resolution                               Table IV shows the results for the systems where they are
+                                                                      fine-tuned with 500 epochs instead of 400 epochs. It can be
+                            TABLE II                                  clearly seen that chunk shuffling and pretraining the pretrained
+  T RACK 2 RESULT OF CONFORMER AND RESOLUTION EXPERIMENTS .           model for a longer time gives the best DER and JER on the
+        “VAL ” REFERS TO OUR FINE - TUNING VALIDATION SET.
+                                                                      validation set and the evaluation set. Our primary system uses
+                           Conv.      DER (%)         JER (%)         chunk shuffling and is pretrained for 60 epochs.
+ Part   Conformer   Deep
+                           Sub & Up   Val     Eval    Val     Eval
+ core   No          No     No         28.29   30.15   54.51   53.20
+ core   Yes         No     No         27.18   29.03   51.94   50.86   D. Track 1 Result
+ core   Yes         Yes    No         25.95   29.05   53.32   52.65
+ core   Yes         Yes    Yes        25.06   27.90   51.85   52.20
+ full   No          No     No         26.58   25.70   48.60   46.47                                 TABLE V
+ full   Yes         No     No         25.21   24.64   45.82   44.38                  T RACK 1 RESULT OF THE PRIMARY SYSTEM
+ full   Yes         Yes    No         24.25   24.69   47.28   45.84
+ full   Yes         Yes    Yes        22.48   23.05   45.25   44.93                              DER(%)              JER(%)
+                                                                                          Part
+                                                                                                 Dev    Eval         Dev    Eval
+                                                                                          core   14.14  18.40        39.90  46.31
+   Table II reports the track 2 diarization result of using con-                          full   12.37  15.12        34.13  39.32
+former encoders, convolution subsampling and upsampling,
+and a deeper network architecture with 7 layers of encoders
+                                                                        The result of track 1 submission is described in Table V.
+and 128 hidden units. The above 3 modifications significantly
+improve the DER compared to the EDA-EEND. Therefore, we                                   V. H ARDWARE REQUIREMENTS
+apply those changes to our systems for the later experiments.
+                                                                        The hardware details are shown below:
+B. Results on attractor with attentions and additive margin             • Intel(R) Xeon(R) Gold 6138 CPU @ 2.00GHz is used.
+penalty                                                                 • Total available of RAM = 256 GB.
+
+  From Table III, it shows that the attractor with attentions           • One GeForce RTX 2080 is needed for training.
+
+improves the system on all sets of data. The system with that           • Pytorch is used as the machine learning framework.
+
+and additive margin penalty gives further improvement in the          The system execution time for processing the entire develop-
+DER on the validation set and the JER on the evaluation set.          ment set is 1332 seconds with CPU inference.
+                             R EFERENCES
+ [1] S. Horiguchi, Y. Fujita, S. Watanabe, Y. Xue, and K. Nagamatsu, “End-
+     to-end speaker diarization for an unknown number of speakers with
+     encoder-decoder based attractors,” Proc. Interspeech 2020, 2020.
+ [2] Y. Fujita, S. Watanabe, S. Horiguchi, Y. Xue, and K. Nagamatsu, “End-
+     to-end neural diarization: Reformulating speaker diarization as simple
+     multi-label classification,” arXiv preprint arXiv:2003.02966, 2020.
+ [3] J. S. Chung, J. Huh, A. Nagrani, T. Afouras, and A. Zisserman, “Spot the
+     conversation: speaker diarisation in the wild,” Proc. Interspeech 2020,
+     2020.
+ [4] A. Gulati, J. Qin, C.-C. Chiu, N. Parmar, Y. Zhang, J. Yu, W. Han,
+     S. Wang, Z. Zhang, Y. Wu et al., “Conformer: Convolution-augmented
+     transformer for speech recognition,” Proc. Interspeech 2020, 2020.
+ [5] K. Cho, B. van Merriënboer, D. Bahdanau, and Y. Bengio, “On the
+     properties of neural machine translation: Encoder–decoder approaches,”
+     in Proceedings of SSST-8, Eighth Workshop on Syntax, Semantics
+     and Structure in Statistical Translation. Doha, Qatar: Association
+     for Computational Linguistics, Oct. 2014, pp. 103–111. [Online].
+     Available: https://www.aclweb.org/anthology/W14-4012
+ [6] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+     Ł. Kaiser, and I. Polosukhin, “Attention is all you need,” Advances in
+     neural information processing systems, vol. 30, pp. 5998–6008, 2017.
+ [7] T. Luong, H. Pham, and C. D. Manning, “Effective approaches to
+     attention-based neural machine translation,” in Proceedings of the
+     2015 Conference on Empirical Methods in Natural Language
+     Processing.     Lisbon, Portugal: Association for Computational
+     Linguistics, Sep. 2015, pp. 1412–1421. [Online]. Available:
+     https://www.aclweb.org/anthology/D15-1166
+ [8] F. Wang, J. Cheng, W. Liu, and H. Liu, “Additive margin softmax for
+     face verification,” IEEE Signal Processing Letters, vol. 25, no. 7, pp.
+     926–930, 2018.
+ [9] D. Garcia-Romero, D. Snyder, G. Sell, A. McCree, D. Povey, and
+     S. Khudanpur, “X-Vector DNN Refinement with Full-Length Recordings
+     for Speaker Recognition,” in Proc. Interspeech 2019, 2019, pp. 1493–
+     1496. [Online]. Available: http://dx.doi.org/10.21437/Interspeech.2019-
+     2205
+[10] D. Snyder, D. Garcia-Romero, G. Sell, D. Povey, and S. Khudanpur, “X-
+     vectors: Robust dnn embeddings for speaker recognition,” in 2018 IEEE
+     International Conference on Acoustics, Speech and Signal Processing
+     (ICASSP). IEEE, 2018, pp. 5329–5333.
+

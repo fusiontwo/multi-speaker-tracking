@@ -1,0 +1,23 @@
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files:  20%|██        | 1/5 [00:00<00:02,  1.63it/s]Fetching 5 files:  60%|██████    | 3/5 [00:00<00:00,  4.34it/s]Fetching 5 files:  80%|████████  | 4/5 [00:00<00:00,  4.70it/s]Fetching 5 files: 100%|██████████| 5/5 [05:28<00:00, 108.49s/it]Fetching 5 files: 100%|██████████| 5/5 [05:28<00:00, 65.70s/it] 
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/experiments/patse_asr_control.py", line 130, in <module>
+    scope='Full test clean-target downstream control. The separate 97-second author TEIDAN excerpt has no matching text in its release.',
+
+  File "/home/yereum/proj/multi-speaker/own/baseline/experiments/patse_asr_control.py", line 83, in main
+    # CTranslate2 has loaded the published weights; return temporary space immediately.
+               ^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/patse/transcribe.py", line 49, in recognize
+    text=' '.join(s.text.strip() for s in decoded).strip()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/patse/transcribe.py", line 49, in <genexpr>
+    text=' '.join(s.text.strip() for s in decoded).strip()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/faster_whisper/transcribe.py", line 1190, in generate_segments
+    encoder_output = self.encode(segment)
+                     ^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/faster_whisper/transcribe.py", line 1400, in encode
+    return self.model.encode(features, to_cpu=to_cpu)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Library libcublas.so.12 is not found or cannot be loaded

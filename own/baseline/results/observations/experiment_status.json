@@ -1,0 +1,1168 @@
+{
+  "A": {
+    "status": "Measured activity, counting, original ASR and disruption on named test partitions",
+    "evidence": "90,922 GT condition records; original estimated SC and spatial predecessor on all6dev/54test LibriCSS recordings;5,023 paired fixed-ID utterances;480 speaker-time ledgers;180 real NIST comparisons across SC/spatial/count-oracle outputs;32 synthetic scorer checks; insertion/reappearance/concurrency analyses",
+    "missing": "Original pretrained target-baseline benchmarks remain incomplete; local TA outcomes and cited SC/NSD components are separately qualified.",
+    "estimated_NSD_extension": "1195 actual original-network windows on the same2dev recordings; qualified four-slot session adapter;474 component utterance records; SC branch is not verified independent RTM",
+    "VAD_attribution": "All480speaker instances audited; nine exact-zero test misses retain79.03%of their solo speech in VAD and final activity under other IDs. Posthoc component attribution, not causal diagnosis.",
+    "count_intervention": "Original count-only NME oracle on all60recordings;40 unchanged-count outputs byte-identical. Correct count is supplied only in this diagnostic, not estimated spatial inference.",
+    "full_NSD_component_extension": {
+      "recordings": 60,
+      "windows": 35959,
+      "utterance_records": 5023,
+      "scope": "Existing qualified SC-checkpoint NSD branch, estimated priors only; not independent RTM or full MCA",
+      "failure_conditions": 52,
+      "mechanisms": [
+        {
+          "split": "dev",
+          "nsd_miss_mechanism": "less_than_5pct_selected_window_support",
+          "utterances": 1
+        },
+        {
+          "split": "dev",
+          "nsd_miss_mechanism": "posterior_rejection_despite_selected_support",
+          "utterances": 8
+        },
+        {
+          "split": "dev",
+          "nsd_miss_mechanism": "zero_selected_window_support",
+          "utterances": 24
+        },
+        {
+          "split": "test",
+          "nsd_miss_mechanism": "no_initial_mapped_identity",
+          "utterances": 95
+        },
+        {
+          "split": "test",
+          "nsd_miss_mechanism": "posterior_rejection_despite_selected_support",
+          "utterances": 44
+        },
+        {
+          "split": "test",
+          "nsd_miss_mechanism": "zero_selected_window_support",
+          "utterances": 160
+        }
+      ]
+    },
+    "local_Beyond_DER": {
+      "profiles": [
+        "baseline",
+        "hybrid_alpha1",
+        "hybrid_alpha2"
+      ],
+      "recordings_per_profile": 183,
+      "reference_utterances_per_profile": 34256,
+      "summary": "results/metrics/beyond_der_local/analysis_triple/summary.json",
+      "original_paper_reproduction": false,
+      "scope": "Full-size local TA; independent estimated counts; exact-zero speaker miss and separate5%-coverage utterance miss; original80khpretraining absent"
+    },
+    "NSD_initialized_spatial": {
+      "recordings": 60,
+      "utterances": 5023,
+      "summary": "results/metrics/nsd_initialized_spatial/summary.json",
+      "scope": "Qualified NSD and literal spatial equations; not independent RTM/full MCA"
+    },
+    "original_raw_ASR": {
+      "recordings": 54,
+      "utterances": 4479,
+      "WER": {
+        "value": [
+          0.2645338303049128
+        ],
+        "ci_low": [
+          0.24362017596529398
+        ],
+        "ci_high": [
+          0.2934892250517672
+        ],
+        "draws": 2000,
+        "undefined_zero_denominator_draws": 0,
+        "seed": 2026,
+        "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+      },
+      "scope": "Original BLSTM/LM, raw channel0, oracle utterance boundaries; no discovery/separation claim"
+    },
+    "matched_source_followup": {
+      "results/metrics/libricss_joint_failure/summary.json": "708e21e0238c44ed46777ef80b328b2dea2f2b004bda00e8e87b717c859e821c",
+      "results/metrics/beyond_der_ami/summary.json": "ddd13231a9229bffa9c59e8bb1eae94bef318c1749c8a9100732642cfa172309",
+      "results/metrics/patse_original_asr/activity_and_WER.json": "89c563f8c22ebb70ea5890e471f2db175b7f5ec336928dde00e83b4b32378b32",
+      "results/metrics/beyond_der_voxconverse/summary.json": "44fb6d193103e41a79096c9adbe010043c8a7070ed6b7d923a7ff43812cac59f",
+      "results/metrics/beyond_der_local/analysis_eda/summary.json": "a880b53ac1883456182e38d2392c46c0b3fe55740051d11423c59ffe35b3881a",
+      "results/metrics/replay_verified_words/summary.json": "c388d22252eb13fd5649ad6241ce9bec2b08768e760e87fb0be044945d284478",
+      "results/metrics/replay_matched_actions/first32/bounds/summary.json": "5c2612dc031f05b294a17012299487e66a583c883a28c86d21fd5160f1ca9477",
+      "results/metrics/replay_matched_actions/whole/bounds/summary.json": "1bdfbcc2ca586e753e18dd53842ef9ed3f249daeb91746ccf2c15669f71c2585",
+      "results/metrics/mcorec_roster/summary.json": "ad55305e2c6cc4898c44bea0a10a08129b3dc55ac9d8519897bab4535dc09e96",
+      "results/metrics/beyond_der_aishell4/summary.json": "93c7522d4ed426439705c907d555fdc3f6f4c09dbff1f0210a46cfdb4eae3e49",
+      "results/metrics/beyond_der_alimeeting/summary.json": "4cefaf6974fe5b0a1281680f5fd1ccf7a277bc37d95987db7f873b6909784a2a",
+      "results/metrics/beyond_der_dihard_sample/summary.json": "98f594466a42b9eb020ce7d92ccbb6d240b71d9bf64bbf97ddcbd0c0241ab484",
+      "results/metrics/beyond_der_local/nist_all_local/summary.json": "05572dfc9a57c58848245f7c1ae65599fcaec835b217531163617ed0d55a6917",
+      "results/metrics/beyond_der_ramc_repack/summary.json": "caf386109fb15ae5f0cc750da82e7ca57caa2fb9fb8194e8928f159e2b2ff898",
+      "results/metrics/spatialnet_thousand_updates_libricss/first/summary.json": "35ca250e2270f17960bf866012c44d270062eb6a1d004596766833cef3717d3c",
+      "results/metrics/spatialnet_thousand_updates_libricss/all/summary.json": "2fc033a3bfef55b912f85c24ca9d2ea1da0279c8907b4e004241ec2a9e3b85c4",
+      "results/metrics/notsofar_timed_asr/test/summary.json": "ec3925990ad4c5bce7cdac2244fddadb4e453445088bee83145f4afddec29eb3",
+      "results/metrics/notsofar_organizer_asr/test/summary.json": "d66867518d06d9a6705bffb04fe815ee016fc5430a4470f2090c01d4166312d2",
+      "results/metrics/notsofar_word_failure/summary.json": "ac8f749f71517f7e85d3c59e98b27ab511a05d9fec31977cac9770a05e4c9d94",
+      "results/metrics/spatialnet_author_demos/summary.json": "7ee40a1d33dad6ce0dc45b81034890d615d09677aea4de21e64224d220cc5921",
+      "results/metrics/spatialnet_demo_verification/summary.json": "ddcf502a20c36cc83d1b80edca83cad62944f7ad4ca01d579b2d51a3efb32ec3",
+      "results/metrics/spatialnet_transcript_consistency/first/summary.json": "5f4c3954ee1f0d7299e9858da6769f99757af5f690a49f0f96ac004ddbc1b159",
+      "results/metrics/spatialnet_transcript_consistency/all/summary.json": "23d96d506b0aa183f7c451093a8eef040e061d33955f482c046d4bc8e758837e",
+      "results/metrics/spatialnet_corpus_voice_choice/first/summary.json": "6d14370c320edd40cc44bda83fb8227e2a2090c6cb56b905b183d5fe4b91b69c",
+      "results/metrics/ramc_reference_counts/ta/summary.json": "47a396e29f89dddd61e3c06625bf9c1a6e0a4fae202de5662f5115bbea47f41b",
+      "results/metrics/ramc_reference_counts/eda/summary.json": "54ffcc6919e1483b2d69e9d4a9f5608ac7cbe6ec0a3c14d2b9c0a1fec9d0786e",
+      "results/metrics/ramc_official_member_identity/complete.json": "4dc6504cf52cb6e67e0db323e4e9b197d235a5ca13c73cd556c24684ff0ff8ad",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/condition_effects.json": "7e7770a66fdac0cc6839cd5898bdf6446f662c018cdb4fe3da69e43f12e08255",
+      "results/metrics/spatialnet_intermediate_dev/condition_2100/summary.json": "d3b38e31c29a14538591c3d86f072e42f2acdf625e9307de3e6a833cf71a26b8",
+      "results/metrics/spatialnet_intermediate_dev/condition_paired/summary.json": "f90af7a76a5b60915c956b5b3fa6f04b5ec49a79831569204bb15cdfd5a45f2f",
+      "results/metrics/beyond_der_simulation_audit/frozen_evaluation/summary.json": "829b72a3ca89d3126ec85d63c807870917fbea0eacd2b189597d66141061fa7d",
+      "results/metrics/spatialnet_eight_updates_libricss/summary.json": "863863493d00531023c85033676fc3fb673603db921da49ba6f1b88d5add6d80"
+    },
+    "complete_requested_scope": false
+  },
+  "B": {
+    "status": "Measured channel, mask, covariance, geometry and representation comparisons on eligible arrays",
+    "evidence": "803 initial handcrafted probes; initial matched PhaseCoder539; frozen full cohorts dev36 meetings/4638 probes, test129/12778, with matched inputs and meeting-cluster uncertainty",
+    "missing": "NOTSOFAR identity probe uses oracle enrollment and nominal geometry; LOCATA physical label/amplitude contract unresolved; no learned SpatialNet representation or retrained feature-removal baseline",
+    "LOCATA_extension": "31recordings771frames with measured geometry/GT;4frozen input ablations, original unsigned-grid results retained; posthoc dev-only gain/signed-grid diagnosis, not reproduced paper performance",
+    "matched_channel_extension": "All60recordings: original estimated-prior spatial method on fixed2/4/7physical subsets, one method/no oracle conditioning; same float64 numerics; no source DOA or optimal-combination claim",
+    "LOCATA_transfer_extension": {
+      "recording_profiles": 124,
+      "frame_predictions": 3084,
+      "scope": "Frozen exploratory common-gain/signed-decoder transfer and4channel/MPE profiles; prior unsigned eval was already inspected; physical elevation bounds remain unresolved"
+    },
+    "matched_source_followup": {
+      "results/metrics/locata_arraydps/summary.json": "fe7f0061e3182f834c21ab930c63056bf767106b562fca7a11e842e11b1c4487",
+      "results/metrics/locata_patse_paired_room/summary.json": "17546bda4d0f91d21c1e016bf9deffb9d27cb16983e04a61d260b674ff9beb18",
+      "results/metrics/wolf_spatial/summary.json": "8e59788ce527048c5096636749f60a5e62688842e955369bc196adf6797f6fdd",
+      "results/metrics/mca_original_simulation/beamforming/summary.json": "b7bb884b2a40a5d6c9e221ce9ad13bf3e6675d498290ad21bab471e3322671e0",
+      "results/metrics/patse_replay_geometric/first_dialogue/acoustic_summary.json": "2ebbb8dd698c47da76a899987eceb07757ffdc9d03deb4ae41211a2789152a18",
+      "results/metrics/phasecoder_rsl_test/first_two.json": "a2d13fcc11a01c051eb9e8d46a33770d6c9a9dac63746e8a7ef1abb64f0a00e4",
+      "results/metrics/phasecoder_rsl_test/whole_test_directory.json": "95849b05e41acb582b4da57ea4c58bc6031e2e7abce03cc187d2a360dada58fa",
+      "results/metrics/mca_original_simulation/spatial_oracle/summary.json": "58e720ad3055aaf2ddc031c27b5cc41b99b6c7b6946b6f2202874a8285f68622",
+      "results/metrics/patse_replay_transfer/target_angle_summary.json": "cdc516b18c3c7f0d18f7d811a6346b9edf8ea2a16b9a64b7dfbad48bb272658f",
+      "results/metrics/mca_long_context/summary.json": "a10852b128366a2f2050eba6b5c6576d31b23ecbed4f2dee282eb13d987eb071",
+      "results/metrics/phasecoder_rsl_test/gain_first12/summary.json": "8fb15ce03ff5619f1be42ddbb127b02dc95e9ede8733ef099c0b10c8bc1b1351",
+      "results/metrics/phasecoder_rsl_test/gain_pre_reset36/summary.json": "9876f7fb1ee63ffde8474fd289ddbfa91502b8ab887dcb6d6b39cb50c4eedb27",
+      "results/metrics/phasecoder_rsl_test/gain_whole/summary.json": "9849953b68a6f3cc34d30f952ee4e1ce7a111b093038c3f7e40dceee6b9b89ea",
+      "results/metrics/replay_steering_choice/0-25/summary.json": "a625b44997ae7f265fcdb249bc10f9a7f8901d0d569305f0ccca30265d19dce0",
+      "results/metrics/replay_steering_choice/25-50/summary.json": "27dd7e8fa38c182cc405c5119748f3393daf99d2e27c20a8e05668905cd89d5c",
+      "results/metrics/replay_steering_choice/50-75/summary.json": "03341b4246468061b6a7fb3737483fed142b9203be30333871073d0334b25591",
+      "results/metrics/replay_steering_choice/75-100/summary.json": "1034e94cb5c49c5b1dff00bf9bc4837c431c284b23bd844aafeb49206f1c992f",
+      "results/metrics/replay_steering_choice/all/summary.json": "02bd727dd516bc8f7f61a6be2ccc1626ecce9275d514bc1d4ab3e16f2d850813",
+      "results/metrics/patse_replay_geometric/full_streamed/summary.json": "6ed8ba1d51157a3e858929f1c3381bb14b287a450faaf8a658884eb784766125",
+      "results/metrics/patse_replay_geometric/full_streamed/target_angle_summary.json": "6f551cea309ace980c369652b141b452404123a907916dfbd7cb9b35382257f8",
+      "results/metrics/spatialnet_representation_ablation/summary.json": "b8783ba6ffafbaf54118cf72a781a306621395feda953c00ce613af413414490",
+      "results/metrics/notsofar_matched_extractors/summary.json": "11aba0af5954e644e1b9f2dac2d6ed78f33f0fd80bcb827f7b5a90e5afbf6570",
+      "results/metrics/phasecoder_rsl_test/channel_subsets/scores/summary.json": "b32d42dec786da55cd963a21373017199deded197e7cce5dc730ef62afdb9250",
+      "results/metrics/phasecoder_rsl_test/channel_subsets/gain_interaction/summary.json": "245b6c7e84b44a5926a0aae33c641c4dc856d6c2dae9638d633030ad755535ab",
+      "results/metrics/spatialnet_original_sim_transfer/summary.json": "924fee49bdad65c98dd4886cc3aef87e771f1aa0cf69afff1966b1a8fc4b888d"
+    },
+    "remaining_full_scope": "Trained feature-removal ablations and exact original model conditions. Whole-source LOCATA geometry/quality pairs now exist.",
+    "complete_requested_scope": false
+  },
+  "C": {
+    "status": "Matched activity, acoustic and identifiable lexical recovery under separate criteria",
+    "evidence": "Ten segments, 20 utterances; raw+ArrayDPS+oracle cACGMM-MVDR 2/4/7 ch ; 100 timed-phrase records; union/best-fixed new 10/10, oracle gap 0",
+    "missing": "No seven-model recovery matrix or full trained target models; lexical pilot uses oracle segments; full-cohort activity extension compares three subsets of one statistical predecessor with inherited identities",
+    "additional_evidence": {
+      "profile": "three ArrayDPS recipes plus oracle MVDR, not seven models",
+      "records": 140,
+      "union": 10,
+      "best_fixed": 10,
+      "gap": 0
+    },
+    "estimated_activity_recovery": "Full60recording cohort;5,023 fixed-initial-ID records, one original statistical spatial action; activity thresholds remain5%/50%; no lexical or seven-model claim",
+    "five_sample_followup": {
+      "trials": 50,
+      "records": 160,
+      "scope": "Five fixed samples and mixture-only selection on the same ten oracle segments; lexical oracle is not SDR A-Max"
+    },
+    "matched_channel_extension": {
+      "records": 15069,
+      "initial_misses": 301,
+      "actions": 3,
+      "complementarity": {
+        "initial_misses": 301,
+        "union_recovered": 150,
+        "best_fixed_recovered": 150,
+        "oracle_gap": 0,
+        "per_action": {
+          "channel2": {
+            "recovered": 17,
+            "unique": 0
+          },
+          "channel4": {
+            "recovered": 124,
+            "unique": 0
+          },
+          "channel7": {
+            "recovered": 150,
+            "unique": 26
+          }
+        },
+        "interpretation": "Per-utterance GT activity oracle without compute limit; actions can differ within a recording; not an inference policy or lexical recovery"
+      },
+      "scope": "Complete fixed-ID activity recovery matrix for3channel subsets of one statistical method; not lexical recovery or7trained models"
+    },
+    "NSD_spatial_complementarity": {
+      "initial_misses": 301,
+      "union_recovered": 150,
+      "best_fixed": "channel7",
+      "best_fixed_recovered": 150,
+      "oracle_gap": 0,
+      "actions": [
+        {
+          "profile": "channel2",
+          "recovered": 17,
+          "unique": 0
+        },
+        {
+          "profile": "channel4",
+          "recovered": 124,
+          "unique": 0
+        },
+        {
+          "profile": "channel7",
+          "recovered": 150,
+          "unique": 26
+        },
+        {
+          "profile": "qualified_NSD",
+          "recovered": 0,
+          "unique": 0
+        }
+      ],
+      "paired_conditional_CI": {
+        "value": [
+          0.4983388704318937,
+          0.4983388704318937,
+          0.0
+        ],
+        "ci_low": [
+          0.38067181498079383,
+          0.38067181498079383,
+          0.0
+        ],
+        "ci_high": [
+          0.6466102113371518,
+          0.6466102113371518,
+          0.0
+        ],
+        "draws": 2000,
+        "undefined_zero_denominator_draws": 0,
+        "seed": 2026,
+        "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+      }
+    },
+    "local_Beyond_DER": {
+      "summary": [
+        {
+          "dataset": "notsofar",
+          "utterances": 29777,
+          "initial_misses": 26231,
+          "previously_covered": 926,
+          "oracle_activity_recovered": 9598,
+          "observed_best_fixed_recovered": 9339,
+          "oracle_gap": 259,
+          "actions": [
+            {
+              "profile": "hybrid_alpha1",
+              "recovered": 8438,
+              "unique_recovered": 259,
+              "damaged_prior_coverage": 117
+            },
+            {
+              "profile": "hybrid_alpha2",
+              "recovered": 9339,
+              "unique_recovered": 1160,
+              "damaged_prior_coverage": 158
+            }
+          ],
+          "identity_policy": "Each independent diarizer is globally mapped to GT in its own session; analysis-only association",
+          "ASR_success": null,
+          "false_acoustic_recovery": null,
+          "deployable_policy": false
+        },
+        {
+          "dataset": "libricss",
+          "utterances": 4479,
+          "initial_misses": 3812,
+          "previously_covered": 354,
+          "oracle_activity_recovered": 663,
+          "observed_best_fixed_recovered": 578,
+          "oracle_gap": 85,
+          "actions": [
+            {
+              "profile": "hybrid_alpha1",
+              "recovered": 556,
+              "unique_recovered": 85,
+              "damaged_prior_coverage": 89
+            },
+            {
+              "profile": "hybrid_alpha2",
+              "recovered": 578,
+              "unique_recovered": 107,
+              "damaged_prior_coverage": 113
+            }
+          ],
+          "identity_policy": "Each independent diarizer is globally mapped to GT in its own session; analysis-only association",
+          "ASR_success": null,
+          "false_acoustic_recovery": null,
+          "deployable_policy": false
+        }
+      ],
+      "scope": "Post-hoc activity oracle under separately GT-mapped independent systems; no word/source recovery or deployable identity matching"
+    },
+    "five_component_actions": {
+      "initial_misses": 301,
+      "actions": [
+        {
+          "action": "channel2",
+          "recovered": 17,
+          "unique": 0
+        },
+        {
+          "action": "channel4",
+          "recovered": 124,
+          "unique": 0
+        },
+        {
+          "action": "channel7",
+          "recovered": 150,
+          "unique": 25
+        },
+        {
+          "action": "qualified_NSD",
+          "recovered": 0,
+          "unique": 0
+        },
+        {
+          "action": "NSD_then_spatial",
+          "recovered": 51,
+          "unique": 0
+        }
+      ],
+      "oracle_union": 150,
+      "best_fixed": "channel7",
+      "best_fixed_recovered": 150,
+      "oracle_gap": 0,
+      "conditional_parent_CI": {
+        "value": [
+          0.4983388704318937,
+          0.4983388704318937,
+          0.0
+        ],
+        "ci_low": [
+          0.38067181498079383,
+          0.38067181498079383,
+          0.0
+        ],
+        "ci_high": [
+          0.6466102113371518,
+          0.6466102113371518,
+          0.0
+        ],
+        "draws": 2000,
+        "undefined_zero_denominator_draws": 0,
+        "seed": 2026,
+        "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+      },
+      "no_initial_mapped_identity_misses": 95,
+      "fixed_identity_contract_upper_bound": 206,
+      "unrecovered_despite_available_identity": 56,
+      "identity_limit_scope": "Only this inherited-slot/frozen-session-mapping action pool; not an acoustic impossibility or a bound on models that create/reassign identities"
+    },
+    "matched_source_followup": {
+      "results/metrics/libricss_joint_failure/estimated_alignment_summary.json": "9479e711fc3f88f5b64f50b00fd6b4918fabaaed1ece55e415c99cc2e40f0d09",
+      "results/metrics/locata_patse_paired_room/summary.json": "17546bda4d0f91d21c1e016bf9deffb9d27cb16983e04a61d260b674ff9beb18",
+      "results/metrics/locata_acoustic_asr/verified_summary.json": "8b9cd6424d018cfe907a650dc3c0aec42bd7fa8007f7a5ee87f34a48ed22b3f3",
+      "results/metrics/replay_verified_words/summary.json": "c388d22252eb13fd5649ad6241ce9bec2b08768e760e87fb0be044945d284478",
+      "results/metrics/mca_original_simulation/spatial_oracle/summary.json": "58e720ad3055aaf2ddc031c27b5cc41b99b6c7b6946b6f2202874a8285f68622",
+      "results/metrics/replay_matched_actions/first32/bounds/summary.json": "5c2612dc031f05b294a17012299487e66a583c883a28c86d21fd5160f1ca9477",
+      "results/metrics/replay_matched_actions/whole/bounds/summary.json": "1bdfbcc2ca586e753e18dd53842ef9ed3f249daeb91746ccf2c15669f71c2585",
+      "results/metrics/replay_phrase_attribution/summary.json": "d3da665b6c1254e0b37166aaf5ab85b7647bcb8abe9de31c8a3b688c6a58ad91",
+      "results/metrics/spatialnet_first_periodic_libricss/summary.json": "f0be90d3f2d575eae7c29663434c87c5016e929dd204f4059222c8147920910f",
+      "results/metrics/spatialnet_selective_asr/summary.json": "c9f3c4dab31afd1c2d606c907a46d71b8933b34c14bc300b061ca5d248f7a2bc",
+      "results/metrics/replay_steering_choice/0-25/summary.json": "a625b44997ae7f265fcdb249bc10f9a7f8901d0d569305f0ccca30265d19dce0",
+      "results/metrics/replay_steering_choice/25-50/summary.json": "27dd7e8fa38c182cc405c5119748f3393daf99d2e27c20a8e05668905cd89d5c",
+      "results/metrics/replay_steering_choice/50-75/summary.json": "03341b4246468061b6a7fb3737483fed142b9203be30333871073d0334b25591",
+      "results/metrics/replay_steering_choice/75-100/summary.json": "1034e94cb5c49c5b1dff00bf9bc4837c431c284b23bd844aafeb49206f1c992f",
+      "results/metrics/replay_steering_choice/all/summary.json": "02bd727dd516bc8f7f61a6be2ccc1626ecce9275d514bc1d4ab3e16f2d850813",
+      "results/metrics/patse_replay_geometric/full_streamed/summary.json": "6ed8ba1d51157a3e858929f1c3381bb14b287a450faaf8a658884eb784766125",
+      "results/metrics/patse_replay_geometric/full_streamed/target_angle_summary.json": "6f551cea309ace980c369652b141b452404123a907916dfbd7cb9b35382257f8",
+      "results/metrics/spatialnet_thousand_updates_libricss/first/summary.json": "35ca250e2270f17960bf866012c44d270062eb6a1d004596766833cef3717d3c",
+      "results/metrics/spatialnet_thousand_updates_libricss/all/summary.json": "2fc033a3bfef55b912f85c24ca9d2ea1da0279c8907b4e004241ec2a9e3b85c4",
+      "results/metrics/notsofar_matched_extractors/summary.json": "11aba0af5954e644e1b9f2dac2d6ed78f33f0fd80bcb827f7b5a90e5afbf6570",
+      "results/metrics/notsofar_timed_asr/test/summary.json": "ec3925990ad4c5bce7cdac2244fddadb4e453445088bee83145f4afddec29eb3",
+      "results/metrics/notsofar_organizer_asr/test/summary.json": "d66867518d06d9a6705bffb04fe815ee016fc5430a4470f2090c01d4166312d2",
+      "results/metrics/notsofar_word_failure/summary.json": "ac8f749f71517f7e85d3c59e98b27ab511a05d9fec31977cac9770a05e4c9d94",
+      "results/metrics/spatialnet_author_demos/summary.json": "7ee40a1d33dad6ce0dc45b81034890d615d09677aea4de21e64224d220cc5921",
+      "results/metrics/spatialnet_demo_verification/summary.json": "ddcf502a20c36cc83d1b80edca83cad62944f7ad4ca01d579b2d51a3efb32ec3",
+      "results/metrics/spatialnet_transcript_consistency/first/summary.json": "5f4c3954ee1f0d7299e9858da6769f99757af5f690a49f0f96ac004ddbc1b159",
+      "results/metrics/spatialnet_transcript_consistency/all/summary.json": "23d96d506b0aa183f7c451093a8eef040e061d33955f482c046d4bc8e758837e",
+      "results/metrics/spatialnet_corpus_voice_choice/first/summary.json": "6d14370c320edd40cc44bda83fb8227e2a2090c6cb56b905b183d5fe4b91b69c",
+      "results/metrics/phasecoder_rsl_test/channel_subsets/scores/summary.json": "b32d42dec786da55cd963a21373017199deded197e7cce5dc730ef62afdb9250",
+      "results/metrics/phasecoder_rsl_test/channel_subsets/gain_interaction/summary.json": "245b6c7e84b44a5926a0aae33c641c4dc856d6c2dae9638d633030ad755535ab",
+      "results/metrics/spatialnet_eight_updates_libricss/summary.json": "863863493d00531023c85033676fc3fb673603db921da49ba6f1b88d5add6d80",
+      "results/metrics/spatialnet_original_sim_transfer/summary.json": "924fee49bdad65c98dd4886cc3aef87e771f1aa0cf69afff1966b1a8fc4b888d"
+    },
+    "complete_requested_scope": false
+  },
+  "D": {
+    "status": "Measured-stage budget replays for activity and word edits with fixed and oracle selection",
+    "evidence": "40 measured segment actions; fixed/random/quality/confidence and exact MILP oracle; fixed-action oracle scheduling control",
+    "missing": "No realistic candidate detector or end-to-end latency; FLOPs unmeasured; one dev cluster; no deployable oracle",
+    "additional_evidence": "Expanded60segment actions,140utterance/action records; same cost accounting;50prespecified random policy seeds and6policy comparisons",
+    "five_sample_cost": "All five actual generations charged for mixture-ML plus selected ASR; cold loads, selector and candidate detection excluded, CPU/GPU work overlaps; not end-to-end latency",
+    "full_cohort_session_extension": {
+      "recordings": 54,
+      "parents": 9,
+      "policy_rows": 44,
+      "random_rows": 550,
+      "evidence": "Offline session-level selection under measured action costs; frozen audio-only cluster-margin heuristic; all feature overhead and heuristic selection time charged; exact integer oracle and no-coverage-damage oracle",
+      "limitation": "One action per recording; future measured costs known in replay; no utterance trigger/channel selection/deployed latency; failure-attempt cost unmeasured"
+    },
+    "matched_channel_extension": {
+      "policy_rows": 99,
+      "random_rows": 550,
+      "oracle_gaps": [
+        {
+          "budget_fraction": 0.0,
+          "budget_seconds": 0.0,
+          "dynamic_oracle": 0,
+          "best_fixed_oracle": 0,
+          "best_fixed_action": "channel2",
+          "action_choice_oracle_gap": 0
+        },
+        {
+          "budget_fraction": 0.1,
+          "budget_seconds": 304.5641555798968,
+          "dynamic_oracle": 54,
+          "best_fixed_oracle": 51,
+          "best_fixed_action": "channel4",
+          "action_choice_oracle_gap": 3
+        },
+        {
+          "budget_fraction": 0.2,
+          "budget_seconds": 608.8625463328034,
+          "dynamic_oracle": 86,
+          "best_fixed_oracle": 81,
+          "best_fixed_action": "channel4",
+          "action_choice_oracle_gap": 5
+        },
+        {
+          "budget_fraction": 0.3,
+          "budget_seconds": 913.1609370857099,
+          "dynamic_oracle": 108,
+          "best_fixed_oracle": 101,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 7
+        },
+        {
+          "budget_fraction": 0.4,
+          "budget_seconds": 1217.4593278386164,
+          "dynamic_oracle": 124,
+          "best_fixed_oracle": 117,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 7
+        },
+        {
+          "budget_fraction": 0.5,
+          "budget_seconds": 1521.757718591523,
+          "dynamic_oracle": 137,
+          "best_fixed_oracle": 129,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 8
+        },
+        {
+          "budget_fraction": 0.6,
+          "budget_seconds": 1826.0561093444294,
+          "dynamic_oracle": 144,
+          "best_fixed_oracle": 137,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 7
+        },
+        {
+          "budget_fraction": 0.7,
+          "budget_seconds": 2130.354500097336,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 143,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 7
+        },
+        {
+          "budget_fraction": 0.8,
+          "budget_seconds": 2434.652890850243,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 149,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 1
+        },
+        {
+          "budget_fraction": 0.9,
+          "budget_seconds": 2738.9512816031493,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 150,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 0
+        },
+        {
+          "budget_fraction": 1.0,
+          "budget_seconds": 3043.2496723560557,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 150,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 0
+        }
+      ],
+      "scope": "At most one whole-recording action; dynamic versus best fixed-subset oracle both have GT recording selection; measured successful costs, not deployed or failure-inclusive latency"
+    },
+    "NSD_spatial_extension": {
+      "policy_rows": 132,
+      "random_rows": 550,
+      "oracle_gaps": [
+        {
+          "budget_fraction": 0.0,
+          "budget_seconds": 0.0,
+          "dynamic_oracle": 0,
+          "best_fixed_oracle": 0,
+          "best_fixed_action": "channel2",
+          "action_choice_oracle_gap": 0
+        },
+        {
+          "budget_fraction": 0.1,
+          "budget_seconds": 304.5641555798968,
+          "dynamic_oracle": 54,
+          "best_fixed_oracle": 51,
+          "best_fixed_action": "channel4",
+          "action_choice_oracle_gap": 3
+        },
+        {
+          "budget_fraction": 0.2,
+          "budget_seconds": 608.8625463328034,
+          "dynamic_oracle": 86,
+          "best_fixed_oracle": 81,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 5
+        },
+        {
+          "budget_fraction": 0.3,
+          "budget_seconds": 913.1609370857099,
+          "dynamic_oracle": 108,
+          "best_fixed_oracle": 101,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 7
+        },
+        {
+          "budget_fraction": 0.4,
+          "budget_seconds": 1217.4593278386164,
+          "dynamic_oracle": 124,
+          "best_fixed_oracle": 117,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 7
+        },
+        {
+          "budget_fraction": 0.5,
+          "budget_seconds": 1521.757718591523,
+          "dynamic_oracle": 137,
+          "best_fixed_oracle": 129,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 8
+        },
+        {
+          "budget_fraction": 0.6,
+          "budget_seconds": 1826.0561093444294,
+          "dynamic_oracle": 144,
+          "best_fixed_oracle": 137,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 7
+        },
+        {
+          "budget_fraction": 0.7,
+          "budget_seconds": 2130.354500097336,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 143,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 7
+        },
+        {
+          "budget_fraction": 0.8,
+          "budget_seconds": 2434.652890850243,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 149,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 1
+        },
+        {
+          "budget_fraction": 0.9,
+          "budget_seconds": 2738.9512816031493,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 150,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 0
+        },
+        {
+          "budget_fraction": 1.0,
+          "budget_seconds": 3043.2496723560557,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 150,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 0
+        }
+      ],
+      "scope": "Four component actions; one per recording; measured-cost offline replay with unchanged seeds/budget fractions, not a deployable scheduler"
+    },
+    "five_component_actions": {
+      "policy_rows": 704,
+      "oracle_gaps": [
+        {
+          "budget_fraction": 0.0,
+          "budget_seconds": 0.0,
+          "dynamic_oracle": 0,
+          "best_fixed_oracle": 0,
+          "best_fixed_action": "channel2",
+          "action_choice_gap": 0
+        },
+        {
+          "budget_fraction": 0.1,
+          "budget_seconds": 497.1080546071113,
+          "dynamic_oracle": 73,
+          "best_fixed_oracle": 69,
+          "best_fixed_action": "channel4",
+          "action_choice_gap": 4
+        },
+        {
+          "budget_fraction": 0.2,
+          "budget_seconds": 973.1509560222272,
+          "dynamic_oracle": 111,
+          "best_fixed_oracle": 104,
+          "best_fixed_action": "channel7",
+          "action_choice_gap": 7
+        },
+        {
+          "budget_fraction": 0.3,
+          "budget_seconds": 1449.193857437343,
+          "dynamic_oracle": 133,
+          "best_fixed_oracle": 125,
+          "best_fixed_action": "channel7",
+          "action_choice_gap": 8
+        },
+        {
+          "budget_fraction": 0.4,
+          "budget_seconds": 1925.236758852459,
+          "dynamic_oracle": 146,
+          "best_fixed_oracle": 139,
+          "best_fixed_action": "channel7",
+          "action_choice_gap": 7
+        },
+        {
+          "budget_fraction": 0.5,
+          "budget_seconds": 2401.279660267575,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 148,
+          "best_fixed_action": "channel7",
+          "action_choice_gap": 2
+        },
+        {
+          "budget_fraction": 0.6,
+          "budget_seconds": 2877.322561682691,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 150,
+          "best_fixed_action": "channel7",
+          "action_choice_gap": 0
+        },
+        {
+          "budget_fraction": 0.7,
+          "budget_seconds": 3353.3654630978067,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 150,
+          "best_fixed_action": "channel7",
+          "action_choice_gap": 0
+        },
+        {
+          "budget_fraction": 0.8,
+          "budget_seconds": 3829.4083645129226,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 150,
+          "best_fixed_action": "channel7",
+          "action_choice_gap": 0
+        },
+        {
+          "budget_fraction": 0.9,
+          "budget_seconds": 4305.451265928039,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 150,
+          "best_fixed_action": "channel7",
+          "action_choice_gap": 0
+        },
+        {
+          "budget_fraction": 1.0,
+          "budget_seconds": 4781.494167343155,
+          "dynamic_oracle": 150,
+          "best_fixed_oracle": 150,
+          "best_fixed_action": "channel7",
+          "action_choice_gap": 0
+        }
+      ],
+      "quality_choices": {
+        "channel2": 23,
+        "channel7": 21,
+        "channel4": 10
+      },
+      "scope": "Whole-recording measured-cost replay, energy-contrast proxy, no isolated/deployed latency claim"
+    },
+    "matched_source_followup": {
+      "results/metrics/libricss_joint_failure/estimated_alignment_summary.json": "9479e711fc3f88f5b64f50b00fd6b4918fabaaed1ece55e415c99cc2e40f0d09",
+      "results/metrics/replay_processing_budget/summary.json": "af7d1df304e00b8755fc78b8ffbd6606b8c06059bbccec18e6e91a742a657fee",
+      "results/metrics/spatialnet_selective_asr/summary.json": "c9f3c4dab31afd1c2d606c907a46d71b8933b34c14bc300b061ca5d248f7a2bc",
+      "results/metrics/replay_steering_choice/0-25/summary.json": "a625b44997ae7f265fcdb249bc10f9a7f8901d0d569305f0ccca30265d19dce0",
+      "results/metrics/replay_steering_choice/25-50/summary.json": "27dd7e8fa38c182cc405c5119748f3393daf99d2e27c20a8e05668905cd89d5c",
+      "results/metrics/replay_steering_choice/50-75/summary.json": "03341b4246468061b6a7fb3737483fed142b9203be30333871073d0334b25591",
+      "results/metrics/replay_steering_choice/75-100/summary.json": "1034e94cb5c49c5b1dff00bf9bc4837c431c284b23bd844aafeb49206f1c992f",
+      "results/metrics/replay_steering_choice/all/summary.json": "02bd727dd516bc8f7f61a6be2ccc1626ecce9275d514bc1d4ab3e16f2d850813",
+      "results/metrics/patse_replay_geometric/full_streamed/summary.json": "6ed8ba1d51157a3e858929f1c3381bb14b287a450faaf8a658884eb784766125",
+      "results/metrics/patse_replay_geometric/full_streamed/target_angle_summary.json": "6f551cea309ace980c369652b141b452404123a907916dfbd7cb9b35382257f8",
+      "results/metrics/spatialnet_thousand_updates_libricss/first/summary.json": "35ca250e2270f17960bf866012c44d270062eb6a1d004596766833cef3717d3c",
+      "results/metrics/spatialnet_thousand_updates_libricss/all/summary.json": "2fc033a3bfef55b912f85c24ca9d2ea1da0279c8907b4e004241ec2a9e3b85c4",
+      "results/metrics/native_compute/summary.json": "e159c4c98e0e570b666b43e23daeb31e3b30b95867a672484765a4b4a4072654",
+      "results/metrics/native_compute/arraydps_repeatability.json": "091929f4237e6aa50f01cea07d01e02d6d5e1b37e3766496cbe052db8c1e7e57",
+      "results/metrics/notsofar_native_whisper/test/timing_10_meetings/summary.json": "0f365bb7ac0ad87061be796f4a2878d57f94a40a80a58b788ecd89042a1e09ec"
+    },
+    "complete_requested_scope": false
+  },
+  "E": {
+    "status": "Measured losses of activity, word accuracy, direction decisions and cross-stream phrase attribution",
+    "evidence": "New/lost exact timed phrases per action; ArrayDPS 0/5, 2 ch 5/1, 4 ch 10/1, 7 ch 9/1; zero-phrase-damage oracle",
+    "missing": "No adjudicated acoustic hallucination/artifact labels, calibrated verifier, lexical false-recovery precision or seven-model damage comparison",
+    "additional_evidence": [
+      {
+        "action": "raw",
+        "new": 0,
+        "lost": 0
+      },
+      {
+        "action": "released",
+        "new": 0,
+        "lost": 5
+      },
+      {
+        "action": "paper_parameters",
+        "new": 0,
+        "lost": 5
+      },
+      {
+        "action": "paper_c2",
+        "new": 0,
+        "lost": 3
+      },
+      {
+        "action": "mvdr2",
+        "new": 5,
+        "lost": 1
+      },
+      {
+        "action": "mvdr4",
+        "new": 10,
+        "lost": 1
+      },
+      {
+        "action": "mvdr7",
+        "new": 9,
+        "lost": 1
+      }
+    ],
+    "controlled_normalization_followup": {
+      "records": 40,
+      "aggregate": [
+        {
+          "profile": "control",
+          "cases": 10,
+          "reference_words": 228,
+          "cpWER": 1.25,
+          "orcWER": 1.25,
+          "warm_processing_RTF": 8.715639070177296,
+          "peak_gpu_GiB": 2.151386260986328,
+          "new_correct": 0,
+          "lost_correct": 5,
+          "timed_phrase_correct": 0,
+          "independent_clusters": 1,
+          "CI": null
+        },
+        {
+          "profile": "independent",
+          "cases": 10,
+          "reference_words": 228,
+          "cpWER": 1.3421052631578947,
+          "orcWER": 1.3421052631578947,
+          "warm_processing_RTF": 9.736928920771867,
+          "peak_gpu_GiB": 2.2681241035461426,
+          "new_correct": 0,
+          "lost_correct": 5,
+          "timed_phrase_correct": 0,
+          "independent_clusters": 1,
+          "CI": null
+        }
+      ],
+      "scope": "Same development cohort; post-result hypothesis, not held-out confirmation or a fourth model"
+    },
+    "estimated_activity_risk": "All60recordings: exact fixed-ID correct-time gains/losses; wrong-ID activity, unassigned-ID activity and output in reference silence partitioned separately; coarse utterance coverage damage and ordinary NIST false alarm both retained",
+    "adaptation_prior_quality": "Measured Eq10-13 integration and3934 candidate audits; OV40 correct-solo fraction68.00%to68.44%, NSD overlap recall2.21%; qualified component evidence, not adapted MCA or acoustic fidelity",
+    "five_sample_followup": [
+      {
+        "action": "raw",
+        "cases": 10,
+        "reference_words": 228,
+        "cpWER": 0.7456140350877193,
+        "orcWER": 0.2631578947368421,
+        "correct": 5,
+        "new_correct": 0,
+        "lost_correct": 0,
+        "sampling_seconds": 0.0,
+        "selected_output_asr_seconds": 21.369906727981288,
+        "peak_gpu_GiB": null,
+        "measured_sampling_plus_asr_RTF": 0.3878478468249006
+      },
+      {
+        "action": "seed_0",
+        "cases": 10,
+        "reference_words": 228,
+        "cpWER": 1.0833333333333333,
+        "orcWER": 1.0614035087719298,
+        "correct": 0,
+        "new_correct": 0,
+        "lost_correct": 5,
+        "sampling_seconds": 415.7491874760017,
+        "selected_output_asr_seconds": 40.867098034126684,
+        "peak_gpu_GiB": 1.9945392608642578,
+        "measured_sampling_plus_asr_RTF": 8.287244554436896
+      },
+      {
+        "action": "seed_1",
+        "cases": 10,
+        "reference_words": 228,
+        "cpWER": 1.5219298245614035,
+        "orcWER": 1.5219298245614035,
+        "correct": 0,
+        "new_correct": 0,
+        "lost_correct": 5,
+        "sampling_seconds": 421.1268234580348,
+        "selected_output_asr_seconds": 50.14259241698892,
+        "peak_gpu_GiB": 1.9945392608642578,
+        "measured_sampling_plus_asr_RTF": 8.553187926750628
+      },
+      {
+        "action": "seed_2",
+        "cases": 10,
+        "reference_words": 228,
+        "cpWER": 0.9078947368421053,
+        "orcWER": 0.8640350877192983,
+        "correct": 0,
+        "new_correct": 0,
+        "lost_correct": 5,
+        "sampling_seconds": 408.3669514070207,
+        "selected_output_asr_seconds": 45.41606119700009,
+        "peak_gpu_GiB": 1.9973649978637695,
+        "measured_sampling_plus_asr_RTF": 8.235822767243866
+      },
+      {
+        "action": "seed_3",
+        "cases": 10,
+        "reference_words": 228,
+        "cpWER": 0.8377192982456141,
+        "orcWER": 0.8289473684210527,
+        "correct": 0,
+        "new_correct": 0,
+        "lost_correct": 5,
+        "sampling_seconds": 408.54544752894435,
+        "selected_output_asr_seconds": 42.56422772502992,
+        "peak_gpu_GiB": 1.9973459243774414,
+        "measured_sampling_plus_asr_RTF": 8.18730369094418
+      },
+      {
+        "action": "seed_4",
+        "cases": 10,
+        "reference_words": 228,
+        "cpWER": 0.8903508771929824,
+        "orcWER": 0.8464912280701754,
+        "correct": 0,
+        "new_correct": 0,
+        "lost_correct": 5,
+        "sampling_seconds": 408.2709016230656,
+        "selected_output_asr_seconds": 42.028398093854776,
+        "peak_gpu_GiB": 1.9973459243774414,
+        "measured_sampling_plus_asr_RTF": 8.172595980182185
+      },
+      {
+        "action": "mixture_ML",
+        "cases": 10,
+        "reference_words": 228,
+        "cpWER": 0.8114035087719298,
+        "orcWER": 0.8114035087719298,
+        "correct": 0,
+        "new_correct": 0,
+        "lost_correct": 5,
+        "sampling_seconds": 2062.059311493067,
+        "selected_output_asr_seconds": 43.4811380210449,
+        "peak_gpu_GiB": 1.9973649978637695,
+        "measured_sampling_plus_asr_RTF": 38.21398661873919
+      },
+      {
+        "action": "lexical_oracle",
+        "cases": 10,
+        "reference_words": 228,
+        "cpWER": 0.7192982456140351,
+        "orcWER": 0.7192982456140351,
+        "correct": 0,
+        "new_correct": 0,
+        "lost_correct": 5,
+        "sampling_seconds": 2062.059311493067,
+        "selected_output_asr_seconds": 43.03028000800987,
+        "peak_gpu_GiB": 1.9973649978637695,
+        "measured_sampling_plus_asr_RTF": 38.205803882529565
+      }
+    ],
+    "matched_channel_extension": "15,069paired utterance/action rows across2/4/7channels; lost correct-time, coarse coverage damage and false-alarm time per action; exact no-coverage-damage budget oracle; no acoustic artifact labels",
+    "full_candidate_prior_quality": {
+      "recordings": 60,
+      "quality_rows": 120,
+      "aggregate": [
+        {
+          "split": "dev",
+          "recordings": 6,
+          "parents": 1,
+          "stages": [
+            {
+              "stage": "frequency_mean",
+              "segments": 12110,
+              "correct_solo": 2144.7496319999987,
+              "target_present_overlap": 318.5801240000013,
+              "wrong_identity": 29.799812000000273,
+              "silence": 1.6544320000001314,
+              "total_speaker_seconds": 2494.7840000000006,
+              "solo_precision": {
+                "value": [
+                  0.859693517354608
+                ],
+                "ci_low": null,
+                "ci_high": null,
+                "reason": "One independent parent"
+              }
+            },
+            {
+              "stage": "clean_prior",
+              "segments": 12106,
+              "correct_solo": 2136.679631999999,
+              "target_present_overlap": 311.46412400000145,
+              "wrong_identity": 29.325812000000234,
+              "silence": 1.5844320000001313,
+              "total_speaker_seconds": 2479.0540000000005,
+              "solo_precision": {
+                "value": [
+                  0.8618931382696781
+                ],
+                "ci_low": null,
+                "ci_high": null,
+                "reason": "One independent parent"
+              }
+            }
+          ],
+          "overlap_precision": {
+            "value": [
+              0.046925694589511936
+            ],
+            "ci_low": null,
+            "ci_high": null,
+            "reason": "One independent parent"
+          },
+          "overlap_recall": {
+            "value": [
+              0.019256782937761383
+            ],
+            "ci_low": null,
+            "ci_high": null,
+            "reason": "One independent parent"
+          },
+          "true_positive_seconds": 6.738998999999807,
+          "false_positive_seconds": 136.87100100000018,
+          "false_negative_seconds": 343.2155610000009,
+          "additional_assembly_seconds": 1.5065512060245965
+        },
+        {
+          "split": "test",
+          "recordings": 54,
+          "parents": 9,
+          "stages": [
+            {
+              "stage": "frequency_mean",
+              "segments": 100911,
+              "correct_solo": 18808.167833999996,
+              "target_present_overlap": 3014.075793999999,
+              "wrong_identity": 318.35830999999877,
+              "silence": 12.333874499999629,
+              "total_speaker_seconds": 22152.935812500004,
+              "solo_precision": {
+                "value": [
+                  0.8490146856015046
+                ],
+                "ci_low": [
+                  0.8435294190984985
+                ],
+                "ci_high": [
+                  0.8539678751613486
+                ],
+                "draws": 2000,
+                "undefined_zero_denominator_draws": 0,
+                "seed": 2026,
+                "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+              }
+            },
+            {
+              "stage": "clean_prior",
+              "segments": 101006,
+              "correct_solo": 18756.553900000003,
+              "target_present_overlap": 2976.8294789999995,
+              "wrong_identity": 311.4402489999992,
+              "silence": 11.148371999999348,
+              "total_speaker_seconds": 22055.971999999994,
+              "solo_precision": {
+                "value": [
+                  0.850407041684674
+                ],
+                "ci_low": [
+                  0.8448170012048092
+                ],
+                "ci_high": [
+                  0.8554862068063135
+                ],
+                "draws": 2000,
+                "undefined_zero_denominator_draws": 0,
+                "seed": 2026,
+                "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+              }
+            }
+          ],
+          "overlap_precision": {
+            "value": [
+              0.02806850248160165
+            ],
+            "ci_low": [
+              0.02353074087898244
+            ],
+            "ci_high": [
+              0.03311037292160816
+            ],
+            "draws": 2000,
+            "undefined_zero_denominator_draws": 0,
+            "seed": 2026,
+            "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+          },
+          "overlap_recall": {
+            "value": [
+              0.012979132679223914
+            ],
+            "ci_low": [
+              0.010521165204240351
+            ],
+            "ci_high": [
+              0.015259428152696566
+            ],
+            "draws": 2000,
+            "undefined_zero_denominator_draws": 0,
+            "seed": 2026,
+            "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+          },
+          "true_positive_seconds": 41.00106499999965,
+          "false_positive_seconds": 1419.7489350000014,
+          "false_negative_seconds": 3117.9977690000005,
+          "additional_assembly_seconds": 13.14198660501279
+        }
+      ],
+      "scope": "Actual frequency means and estimated overlap exclusion; not clean waveform synthesis, adaptation or KD training"
+    },
+    "local_Beyond_DER": "Previously covered utterances losing coverage are measured for every completed local TA action; not lexical damage or adjudicated false acoustic recovery.",
+    "RAISE_component_case": "Actual original SAM EXTRACT passes disclosed RMS gate but final QA is incorrect; DIRECT also incorrect; one fixed case, no full-router or corpus-rate claim.",
+    "NSD_initialized_spatial": [
+      {
+        "split": "dev",
+        "recovered": 11,
+        "coverage_damage": 40
+      },
+      {
+        "split": "test",
+        "recovered": 51,
+        "coverage_damage": 383
+      }
+    ],
+    "RAISE_imagination_component": {
+      "summary": "results/metrics/raise_imagine_structured/summary.json",
+      "cases": 1,
+      "generated_references": 4,
+      "joint_audio_inputs": 5,
+      "strict_correct": 0,
+      "router_evaluated": false,
+      "scope": "Previously exposed software fixture; valid IMAGINE completion but incorrect final QA; not an acoustic hallucination adjudication or population rate"
+    },
+    "development_fitted_count_confidence": {
+      "summary": "results/metrics/beyond_der_temperature/evaluation/summary.json",
+      "actual_dev_model_predictions": 183,
+      "test_model_recordings": 549,
+      "changed_count_decisions": 0,
+      "false_recovery_calibration": false
+    },
+    "matched_source_followup": {
+      "results/metrics/libricss_joint_failure/estimated_alignment_summary.json": "9479e711fc3f88f5b64f50b00fd6b4918fabaaed1ece55e415c99cc2e40f0d09",
+      "results/metrics/locata_patse_paired_room/summary.json": "17546bda4d0f91d21c1e016bf9deffb9d27cb16983e04a61d260b674ff9beb18",
+      "results/metrics/replay_verified_words/summary.json": "c388d22252eb13fd5649ad6241ce9bec2b08768e760e87fb0be044945d284478",
+      "results/metrics/beyond_der_local/analysis_eda/summary.json": "a880b53ac1883456182e38d2392c46c0b3fe55740051d11423c59ffe35b3881a",
+      "results/metrics/phasecoder_rsl_test/gain_first12/summary.json": "8fb15ce03ff5619f1be42ddbb127b02dc95e9ede8733ef099c0b10c8bc1b1351",
+      "results/metrics/phasecoder_rsl_test/gain_pre_reset36/summary.json": "9876f7fb1ee63ffde8474fd289ddbfa91502b8ab887dcb6d6b39cb50c4eedb27",
+      "results/metrics/phasecoder_rsl_test/gain_whole/summary.json": "9849953b68a6f3cc34d30f952ee4e1ce7a111b093038c3f7e40dceee6b9b89ea",
+      "results/metrics/replay_matched_actions/first32/bounds/summary.json": "5c2612dc031f05b294a17012299487e66a583c883a28c86d21fd5160f1ca9477",
+      "results/metrics/replay_matched_actions/whole/bounds/summary.json": "1bdfbcc2ca586e753e18dd53842ef9ed3f249daeb91746ccf2c15669f71c2585",
+      "results/metrics/replay_processing_budget/summary.json": "af7d1df304e00b8755fc78b8ffbd6606b8c06059bbccec18e6e91a742a657fee",
+      "results/metrics/replay_phrase_attribution/summary.json": "d3da665b6c1254e0b37166aaf5ab85b7647bcb8abe9de31c8a3b688c6a58ad91",
+      "results/metrics/spatialnet_first_periodic_libricss/summary.json": "f0be90d3f2d575eae7c29663434c87c5016e929dd204f4059222c8147920910f",
+      "results/metrics/replay_proposed_phrases/summary.json": "e21c6c6aef3f6245b6d81a2099211b08cd354d8c94e644b6dacb60a47665ccb4",
+      "results/metrics/spatialnet_selective_asr/summary.json": "c9f3c4dab31afd1c2d606c907a46d71b8933b34c14bc300b061ca5d248f7a2bc",
+      "results/metrics/replay_steering_choice/0-25/summary.json": "a625b44997ae7f265fcdb249bc10f9a7f8901d0d569305f0ccca30265d19dce0",
+      "results/metrics/replay_steering_choice/25-50/summary.json": "27dd7e8fa38c182cc405c5119748f3393daf99d2e27c20a8e05668905cd89d5c",
+      "results/metrics/replay_steering_choice/50-75/summary.json": "03341b4246468061b6a7fb3737483fed142b9203be30333871073d0334b25591",
+      "results/metrics/replay_steering_choice/75-100/summary.json": "1034e94cb5c49c5b1dff00bf9bc4837c431c284b23bd844aafeb49206f1c992f",
+      "results/metrics/replay_steering_choice/all/summary.json": "02bd727dd516bc8f7f61a6be2ccc1626ecce9275d514bc1d4ab3e16f2d850813",
+      "results/metrics/patse_replay_geometric/full_streamed/summary.json": "6ed8ba1d51157a3e858929f1c3381bb14b287a450faaf8a658884eb784766125",
+      "results/metrics/patse_replay_geometric/full_streamed/target_angle_summary.json": "6f551cea309ace980c369652b141b452404123a907916dfbd7cb9b35382257f8",
+      "results/metrics/spatialnet_thousand_updates_libricss/first/summary.json": "35ca250e2270f17960bf866012c44d270062eb6a1d004596766833cef3717d3c",
+      "results/metrics/spatialnet_thousand_updates_libricss/all/summary.json": "2fc033a3bfef55b912f85c24ca9d2ea1da0279c8907b4e004241ec2a9e3b85c4",
+      "results/metrics/notsofar_matched_extractors/summary.json": "11aba0af5954e644e1b9f2dac2d6ed78f33f0fd80bcb827f7b5a90e5afbf6570",
+      "results/metrics/notsofar_timed_asr/test/summary.json": "ec3925990ad4c5bce7cdac2244fddadb4e453445088bee83145f4afddec29eb3",
+      "results/metrics/notsofar_organizer_asr/test/summary.json": "d66867518d06d9a6705bffb04fe815ee016fc5430a4470f2090c01d4166312d2",
+      "results/metrics/notsofar_word_failure/summary.json": "ac8f749f71517f7e85d3c59e98b27ab511a05d9fec31977cac9770a05e4c9d94",
+      "results/metrics/spatialnet_author_demos/summary.json": "7ee40a1d33dad6ce0dc45b81034890d615d09677aea4de21e64224d220cc5921",
+      "results/metrics/spatialnet_demo_verification/summary.json": "ddcf502a20c36cc83d1b80edca83cad62944f7ad4ca01d579b2d51a3efb32ec3",
+      "results/metrics/spatialnet_transcript_consistency/first/summary.json": "5f4c3954ee1f0d7299e9858da6769f99757af5f690a49f0f96ac004ddbc1b159",
+      "results/metrics/spatialnet_transcript_consistency/all/summary.json": "23d96d506b0aa183f7c451093a8eef040e061d33955f482c046d4bc8e758837e",
+      "results/metrics/spatialnet_corpus_voice_choice/first/summary.json": "6d14370c320edd40cc44bda83fb8227e2a2090c6cb56b905b183d5fe4b91b69c",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/condition_effects.json": "7e7770a66fdac0cc6839cd5898bdf6446f662c018cdb4fe3da69e43f12e08255",
+      "results/metrics/spatialnet_intermediate_dev/condition_2100/summary.json": "d3b38e31c29a14538591c3d86f072e42f2acdf625e9307de3e6a833cf71a26b8",
+      "results/metrics/spatialnet_intermediate_dev/condition_paired/summary.json": "f90af7a76a5b60915c956b5b3fa6f04b5ec49a79831569204bb15cdfd5a45f2f",
+      "results/metrics/phasecoder_rsl_test/confidence/summary.json": "b5a21fab2b9b13e09e7c5389e71199fa34ec9be1c0b505fc381a1d00e9550ad1",
+      "results/metrics/spatialnet_eight_updates_libricss/summary.json": "863863493d00531023c85033676fc3fb673603db921da49ba6f1b88d5add6d80"
+    },
+    "complete_requested_scope": false
+  },
+  "adaptation_synthesis_extension": {
+    "recordings": 60,
+    "mixtures": 25026,
+    "generated_seconds": 865050.3722500001,
+    "status": "completed_waveform_generation_and_independent_replay",
+    "full_MCA_training": false,
+    "evidence": "results/metrics/mca_adaptation_synthesis/summary.json"
+  },
+  "LibriCSS_source_reuse_qualification": {
+    "audit": "results/metrics/libricss_source_reuse.json",
+    "shared_dev_test_source_ids": 430,
+    "shared_speakers": 31,
+    "test_occurrences_using_dev_sources": 946,
+    "scope": "All LibriCSS results use the official recording split; source independence and unseen-source generalization are not established."
+  }
+}

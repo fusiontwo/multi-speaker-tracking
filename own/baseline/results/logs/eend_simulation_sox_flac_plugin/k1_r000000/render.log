@@ -1,0 +1,18 @@
+sox FAIL formats: no handler for detected file type `flac'
+sox FAIL formats: can't open input  `-': WAVE: RIFF header not found
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/eend_simulation/eend/bin/make_mixture.py", line 78, in <module>
+    speech, _ = kaldi_data.load_wav(wav_rxfilename, st, et)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/eend_simulation/eend/kaldi_data.py", line 70, in load_wav
+    data, samplerate = sf.read(io.BytesIO(p.stdout.read()),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv-phasecoder/lib/python3.11/site-packages/soundfile.py", line 313, in read
+    with SoundFile(file, 'r', samplerate, channels,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv-phasecoder/lib/python3.11/site-packages/soundfile.py", line 708, in __init__
+    self._file = self._open(file, mode_int, closefd)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv-phasecoder/lib/python3.11/site-packages/soundfile.py", line 1296, in _open
+    raise LibsndfileError(err, prefix=f"Error opening {self.name!r}: ")
+soundfile.LibsndfileError: Error opening <_io.BytesIO object at 0x7790705bcd10>: Format not recognised.

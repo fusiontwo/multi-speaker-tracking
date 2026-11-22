@@ -1,0 +1,185 @@
+[
+  {
+    "name": "native_whisper_asset",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.notsofar_whisper_asset"
+    ],
+    "outputs": [
+      "/dev/shm/multispeaker_native_whisper/ready.json"
+    ]
+  },
+  {
+    "name": "native_whisper_full",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_whisper",
+      "--split",
+      "test"
+    ],
+    "gpu": true,
+    "needs": [
+      "/dev/shm/multispeaker_native_whisper/ready.json",
+      "results/metrics/notsofar_challenge_devices/roster_complete.json",
+      "results/metrics/notsofar_native_whisper/test/scores_first_pair/summary.json",
+      "results/logs/serial_experiments/publication_words.published.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_native_whisper/test/inference_complete.json"
+    ]
+  },
+  {
+    "name": "native_whisper_scores",
+    "argv": [
+      "flock",
+      "results/logs/local_asr_score.lock",
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_whisper_scores",
+      "--split",
+      "test"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/notsofar_native_whisper/test/inference_complete.json",
+      "results/metrics/notsofar_challenge_devices/diarization_complete.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_native_whisper/test/scores/summary.json"
+    ]
+  },
+  {
+    "name": "native_whisper_scores_word_scores",
+    "argv": [
+      "flock",
+      "results/logs/local_asr_score.lock",
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_precursor_scores",
+      "--split",
+      "test"
+    ],
+    "needs": [
+      "results/metrics/notsofar_native_whisper/test/inference_complete.json",
+      "results/metrics/notsofar_challenge_sc_nsd/test/completion.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_sc_nsd/test/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "native_whisper_timing_80",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.notsofar_asr_timing",
+      "80"
+    ],
+    "needs": [
+      "results/metrics/notsofar_native_whisper/test/inference_complete.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_native_whisper/test/timing_80_meetings/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "arraydps_local_notsofar_case",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.arraydps_local_notsofar",
+      "evaluate"
+    ],
+    "needs": [
+      "results/metrics/arraydps_local_notsofar/case.json",
+      "results/metrics/notsofar_native_whisper/test/inference_complete.json"
+    ],
+    "outputs": [
+      "results/metrics/arraydps_local_notsofar/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publish_local_four_corpus_reports",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.local_closeout"
+    ],
+    "needs": [
+      "results/metrics/arraydps_local_notsofar/summary.json",
+      "results/failure_analysis/local_census/analysis.json",
+      "results/metrics/notsofar_challenge_sc_nsd/test/scores/summary.json",
+      "results/metrics/notsofar_native_whisper/test/scores/summary.json",
+      "results/metrics/notsofar_native_whisper/test/timing_80_meetings/summary.json",
+      "results/logs/local_baseline_tests/summary.json",
+      "results/recovery_oracle/notsofar_sc_array/reaudit/summary.json",
+      "results/figures/local_closeout/notsofar_oracle_audit.pdf",
+      "results/logs/phasecoder_supervised_encoder_contract.log",
+      "results/logs/arraydps_official_training_config.log"
+    ],
+    "outputs": [
+      "results/logs/local_scope_complete.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "spatialnet_first_original_epoch",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "baselines.spatialnet.train_streaming",
+      "--assets",
+      "configs/spatialnet_recovered_original.json",
+      "--output",
+      "results/metrics/spatialnet_full_source_recovery",
+      "--epochs",
+      "100",
+      "--size",
+      "small",
+      "--continue-from",
+      "results/metrics/spatialnet_full_source_local",
+      "--stop-after-epoch",
+      "1"
+    ],
+    "needs": [
+      "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+      "results/logs/spatialnet_recovered_mixer_parity.json",
+      "results/metrics/spatialnet_full_source_recovery/milestone_2100.json"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_full_source_recovery/epoch_001.json",
+      "results/metrics/spatialnet_full_source_recovery/validation_001.json",
+      "results/metrics/spatialnet_full_source_recovery/stop_epoch_001.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "mca_four_mask_diagnosis",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.qualify_mca_masks"
+    ],
+    "gpu": true,
+    "needs": [
+      "results/metrics/baseline_qualification/mca_four/MTG_32000/word_scores.json",
+      "results/metrics/baseline_qualification/mca_four/selected.pt"
+    ],
+    "outputs": [
+      "results/metrics/baseline_qualification/mca_four/MTG_32000/mask_diagnosis.json"
+    ]
+  }
+]

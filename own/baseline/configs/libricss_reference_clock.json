@@ -1,0 +1,20 @@
+{
+  "split": "dev",
+  "sample_rate": 16000,
+  "reference_microphone": 0,
+  "window_seconds": 3.0,
+  "minimum_window_seconds": 1.0,
+  "maximum_lag_seconds": 0.25,
+  "minimum_calibration_correlation": 0.25,
+  "partition": "Chronological disjoint solo windows, alternating calibration/validation within each speaker",
+  "model": "One recording-level affine rate plus a separate delay per speaker; robust soft-L1 at two samples, rate bounded to +/-200 ppm",
+  "acceptance": {
+    "minimum_validation_windows_per_speaker": 2,
+    "median_absolute_residual_samples_max": 0.5,
+    "p95_absolute_residual_samples_max": 2.0,
+    "all_validation_windows_measurable": true
+  },
+  "scope": "Post-hoc development reference-contract diagnostic only. Fit never sees validation lags or separator outputs. This does not establish reference-microphone source images.",
+  "raw_audio_changes": false,
+  "test_data_used": false
+}

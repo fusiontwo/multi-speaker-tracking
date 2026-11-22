@@ -1,0 +1,7 @@
+{
+  "provenance": "Reconstructed from the RAISE method; exact author templates not released. These are not claimed to be original prompts.",
+  "router": "Choose an audio reasoning strategy from the question and answer choices. DIRECT: answer by listening to the original clip when ordinary semantic reasoning suffices. IMAGINE: compare the input with generated references when alternatives describe distinct physically realizable sounds and perceptual ambiguity is the issue. EXTRACT: isolate a target sound when background interference obscures evidence needed for the question. Return the required JSON route only.",
+  "answer": "Answer the multiple-choice question using the input audio. Any additional clips are auditory reference examples, in answer-choice order; they are not microphones of the input. Return only the single letter of the best answer, with no explanation.",
+  "validate": "For each answer choice, decide whether it describes a physically realizable sound that could help distinguish the choices by listening. Return a JSON array in choice order, containing a short text-to-audio description for each realizable sound or null for an abstract, non-acoustic, or unsuitable choice. Return only JSON.",
+  "describe": "Listen to the actual audio and describe the physical acoustic characteristics of the target sound whose isolation would help answer this question. Describe the audible target itself, not an answer inferred from the question. Return only a concise sound description suitable for text-guided extraction."
+}

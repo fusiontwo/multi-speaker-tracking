@@ -1,0 +1,9 @@
+{
+  "cohort": "All 129 test meetings in the supplied NOTSOFAR release, exactly the local Beyond DER recording in each meeting, central reference microphone zero. No source count or reference activity enters ASR. Two prespecified development sessions, sorted first and last, verify original word clock and scoring before test.",
+  "recognizer": "Original public LibriCSS BLSTM/Kaldi AM/LM, with microphone-zero LM weight and insertion penalty frozen on LibriCSS development. Cross-corpus recognizer is held fixed for every diarizer. No target-domain adaptation. Decode contiguous 12-second windows from the original clock, merge a tail shorter than 50 ms into the preceding window. No GT segmentation. Verify that original Kaldi best-path words and CTM words agree before scoring.",
+  "profiles": ["single_stream", "baseline", "hybrid_alpha1", "hybrid_alpha2", "eda_baseline", "reference_activity"],
+  "speaker_assignment": "For every CTM word, pick the speaker with the largest sum of overlap with that speaker's merged activity; ties follow the sorted speaker label. Put a word with no positive overlap into one explicit unassigned stream. Preserve every word. The reference activity condition uses oracle activity and identities, including overlaps; no reference transcript enters any assignment.",
+  "scoring": "One word per segment with original reference word_timing or Kaldi best-path CTM. MeetEval cpWER and tcpWER at a 5 s collar. Lexical word normalization uses the official NOTSOFAR CHiME8 normalizer independently per time-aligned token. Keep token interval if normalization expands a token. This word-timed diagnostic differs from the organizer's original turn-level normalization and official Whisper/CSS system. Bootstrap 2000 paired meeting samples with seed 2026.",
+  "chunk_seconds": 12,
+  "seed": 2026
+}

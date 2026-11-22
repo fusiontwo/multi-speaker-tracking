@@ -1,0 +1,178 @@
+[
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/prepare_ivector_numpy2_compat.py",
+      "--silence_weight",
+      "0",
+      "--overlap_weight",
+      "0",
+      "--datadir",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/data",
+      "--ivector_dir",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/ivector_data",
+      "--rttm",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/initial.rttm",
+      "--max_speaker",
+      "8",
+      "--min_segment_length",
+      "10"
+    ],
+    "seconds": 0.08220468900981359,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/extract-segments",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/data/wav.scp",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/ivector_data/segments",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/segments.ark"
+    ],
+    "seconds": 0.244986998004606,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-mfcc-feats",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/conf/mfcc_hires_16k.conf",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/segments.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/mfcc_raw.ark"
+    ],
+    "seconds": 0.5165606790105812,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/mfcc_raw.ark",
+      "ark,scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/mfcc.ark,/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/mfcc.scp"
+    ],
+    "seconds": 0.04137349998927675,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-online",
+      "--spk2utt=ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/ivector_data/spk2utt",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/online_cmvn.conf",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/global_cmvn.stats",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/mfcc.scp",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/mfcc_online_cmn.ark"
+    ],
+    "seconds": 0.023973150993697345,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+      "--left-context=3",
+      "--right-context=3",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/mfcc_online_cmn.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/gmm_spliced.ark"
+    ],
+    "seconds": 0.01170299100340344,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/gmm_spliced.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/gmm_feats.ark"
+    ],
+    "seconds": 0.014901863993145525,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+      "--left-context=3",
+      "--right-context=3",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/mfcc.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/ivector_spliced.ark"
+    ],
+    "seconds": 0.018005509016802534,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/ivector_spliced.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/ivector_feats.ark"
+    ],
+    "seconds": 0.01431852500536479,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/gmm-global-get-post",
+      "--n=5",
+      "--min-post=0.025",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.dubm",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/gmm_feats.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/post.ark"
+    ],
+    "seconds": 0.07980251399567351,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/weight-post",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/post.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/ivector_data/weights",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/weighted_post.ark"
+    ],
+    "seconds": 0.021683607017621398,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/ivector-extract",
+      "--num-threads=1",
+      "--acoustic-weight=0.1",
+      "--compute-objf-change=true",
+      "--max-count=75",
+      "--spk2utt=ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/ivector_data/spk2utt",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.ie",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/ivector_feats.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/weighted_post.ark",
+      "ark,t:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/ivectors.ark"
+    ],
+    "seconds": 0.06233447801787406,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-fbank-feats",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/fbank.conf",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/data/wav.scp",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/fbank_raw.ark"
+    ],
+    "seconds": 0.703399822989013,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/fbank_raw.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/fbank_compressed.ark"
+    ],
+    "seconds": 0.03557643698877655,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-sliding",
+      "--norm-vars=false",
+      "--center=true",
+      "--cmn-window=300",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/fbank_compressed.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/nsd_full_cohort/test/049/frontend/fbank.ark"
+    ],
+    "seconds": 0.023182766017271206,
+    "returncode": 0
+  }
+]

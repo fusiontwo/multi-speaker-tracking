@@ -1,0 +1,257 @@
+                     Baseline Reproduction Audit and
+                            Evaluation Report
+ Snapshot: 20 November 2026. Partial implementation and exploratory pilot, not completion of
+ seven paper reproductions. The deliverable contains actual code, logs, data manifests, formula tests
+ and measured diagnostics. Missing trained systems and unexecuted A–E combinations are explicitly
+ retained. No published paper score has been inserted as a locally measured result.
+
+
+ 1. Experimental setup and dataset characteristics
+ Ubuntu workspace: /home/yereum/proj/multi-speaker/own/baseline. GPU: one NVIDIA GeForce RTX5080,
+ 16 GB. Separate Python3.11 environments isolate CPU analysis, CUDA PyTorch and JAX/NNX. Exact
+ dependency inventories and upstream commits are in results/logs/reproducibility.json and
+ environment_*.lock.txt. Seed2026 is recorded; bitwise cross-hardware reproducibility is not assumed.
+
+   Dataset / split                 Sessions      Recordings       Channels               Annotated utterances
+
+
+   libricss / dev                  6             6                {'7': 6}               544
+
+
+   libricss / test                 54            54               {'7': 54}              4479
+
+
+   mcorec / train                  56            56               {'1': 56}              19076
+
+
+   mcorec / dev                    25            25               {'1': 25}              8561
+
+
+   mcorec / test                   67            67               {'1': 67}              0
+
+
+   notsofar / train                72            596              {'7': 250, '1': 346}   18178
+
+
+   notsofar / dev                  36            306              {'7': 129, '1': 177}   10473
+
+
+   notsofar / test                 129           1205             {'7': 386, '1': 819}   29777
+
+
+   wolf / unassigned               14            282              {'1': 282}             0
+
+
+
+ Counts describe the actual local release before UEM clipping. There are 90,922 scored GT utterance
+ characteristic records. LibriCSS uses only 60 raw full arrays; thousands of overlapping crops are excluded.
+ Its eight-channel clean stems are sources, not microphones. MCoRec is mono; its evaluation labels are
+ missing. NOTSOFAR stacks seven mono files only according to devices.json, rejecting incomplete devices.
+ WOLF retains separate mono files because synchronization, annotation and splits are unverified. Raw
+ audio is unchanged.
+
+ LibriCSS parent session0 is development and sessions1–9 are test. NOTSOFAR and MCoRec retain local
+ release splits. Multiple devices/mini-sessions are grouped by shared meeting/parent for leakage and
+ uncertainty. DOA, distance, movement, SNR, RT60 and aligned clean reference information are not
+ fabricated. See docs/datasets.md for exact adapters and limitations.
+
+
+
+
+Multi-speaker baseline audit · exploratory development evidence                                                 1
+ Empirical distributions of lexical utterance duration and overlap in the locally available development annotations. UEM governs
+ scored overlap. These distributions describe annotation units, which differ across corpora; they are not speaker-miss
+ measurements. All examples are real, and no model output is inferred.
+
+
+ 2. Baseline reproduction results
+   Baseline              Executed or implemented                             Still required
+
+
+   Beyond DER            Loss equations / gradient tests                     Full EEND-TA/EDA integration, original training and weights
+
+
+   MCA-DCF-DS            IPD, adaptation and literal KD utilities            NSD/MC/SI-SSD/cACGMM integration, training and weights
+
+
+   SpatialNet            Official architecture CPU/CUDA smoke                Task-matched trained checkpoint and original training
+
+
+   PATSE                 Spatial/MCFF/FiLM/loss components                   Complete spatial encoder specification, weights, target DOA
+
+
+   PhaseCoder            Official weights: 95 leaves, official JAX forward   Verified local geometry and localization labels
+
+
+   ArrayDPS              Official prior + 400-step real-audio inference      Original benchmark and continuous-input full-dataset
+                                                                             evaluation
+
+
+   RAISE                 Mock-tested original branching logic                Real model/API backends, prompts and QA benchmark
+
+
+ Equation–code correspondence, architecture/tensor interfaces, training and inference requirements, cited
+ predecessors, official-code differences and unresolved parameters are written individually in
+ docs/specs/*.md. Baseline directories contain independent validation/inference instructions and
+ machine-readable status.json. A component test is not an end-to-end trained baseline.
+
+ PhaseCoder restored 95 published checkpoint leaves and produced finite
+ azimuth/distance/elevation/embedding arrays for an official-geometry synthetic 250 ms input. Shape:
+ [1,33,129,8], output dimensions 38/13/18/256. Warm CPU model call: 5.36 ms. This is a checkpoint/shape
+ test, with no localization accuracy claim. SpatialNet instantiated its official 1,191,092-parameter default
+ architecture and passed CPU/CUDA finite-output tests; its random-weight timing is excluded from
+ performance comparisons.
+
+
+ 3. ArrayDPS implementation audit and controlled ASR pilot
+ The published anechoic EMA checkpoint (SHA256
+ 34e10fb3f9e3ac08a15e996a260c8def03063f9f822b8536fe3eebee5af54d24) and numerical sampler/FCP
+ are used. An overlay removes only an unused import of absent FCP_V2. Every segment runs 400 steps.
+ The exact released-code behavior differs from paper/README settings: sigma_min is 1e-4, S_churn is 5
+ because the CLI argument is not applied, hop128, reference weight .3. The paper states 1e-6, 30, hop64
+ and weight1.3. The corrected adapter matches the effective released code and removes padding before
+ the final FCP fit. The initial mixed-setting run remains archived under arraydps_overlap/SUPERSEDED.json,
+ excluded from results below.
+
+
+
+
+Multi-speaker baseline audit · exploratory development evidence                                                                            2
+ The cohort contains all ten prespecified eligible two-utterance overlap components in the development
+ selection, 20 reference utterances, 55.099 s total. Exactly two sources and segment boundaries are oracle
+ inputs. Channels [0,1,2], fixed one trial, seed2026. This is a cross-dataset, short-segment pilot; neither
+ SMS-WSJ reproduction nor continuous speaker discovery. Both conditions use identical
+ Whisper-large-v3-turbo CPU-int8 settings, with official MeetEval cpWER and supplemental ORC-WER.
+
+   Condition                       cpWER            ORC-WER        Warm processing RTF            Peak separator GPU
+
+
+   arraydps_3ch                    108.33%          106.14%        8.31                           1.99 GiB
+
+
+   raw_channel_0                   74.56%           26.32%         0.39                           CPU ASR
+
+
+
+ cpWER improves on 0 segments, worsens on 10, and ties on 0. ORC-WER improves on 0 and worsens on
+ 10. All cases belong to one parent session: a session-bootstrap confidence interval is undefined. cpWER
+ structurally penalizes the raw single ASR stream for merging speakers, so ORC-WER is also shown. Neither
+ metric is a session-level speaker miss count. Error rates can exceed 100% due to insertions.
+
+
+
+
+ Paired ASR errors on ten prespecified two-utterance LibriCSS development segments. The official trained ArrayDPS prior runs
+ 400 steps with effective released-code settings, oracle source count two and oracle segment boundaries. Both conditions use
+ the same Whisper-large-v3-turbo CPU-int8 decoder. cpWER enforces speaker-stream consistency; supplemental ORC-WER
+ permits reference utterance combination. Values above 100% are possible through insertions and are not clipped. Points above
+ the diagonal indicate harm. All segments come from parent session0, so no independent-session confidence interval is
+ available.
+
+
+
+
+ Measured warm processing cost and CUDA allocation for the same ten ArrayDPS pilot segments on one RTX5080. ASR runs on
+ CPU with four threads. CUDA timing is synchronized and peak allocation reset per trial. Cold model loads, GT-based candidate
+ selection, scoring and disk writes are not included; this figure must not be labeled an end-to-end recovery-scheduler
+ benchmark. FLOPs are unmeasured.
+
+
+ Warm processing cost includes actual preprocessing, separator/postfilter and ASR, but excludes oracle
+ candidate construction, scoring and disk writes; cold loads are separate CSV columns. It is not an
+ end-to-end recovery-scheduler RTF. FLOPs are unmeasured. Mixture reconstruction SNR is only additive
+
+
+
+Multi-speaker baseline audit · exploratory development evidence                                                                 3
+ acoustic consistency, not SI-SDR or a hallucination check. Clean playback-channel identity and delay are
+ not verified, so SI-SDR/SDR are withheld.
+
+
+ 4. Failure characterization and spatial effectiveness
+ The common scorer supports session-global identity assignment, exact-zero speaker misses, separate
+ paper recall<5% misses, utterance mapped-recall misses, overlap-concurrency deficits, confusion and
+ separately nullable ASR errors. No trained diarizer output exists yet, so full Experiment A statistics are
+ unavailable. The transcript records of the ArrayDPS pilot must not be relabeled as diarization misses.
+
+
+
+
+ Development-only, oracle-enrolled target-identity probe; this is not a trained-baseline ablation. Enrollment uses solo speech in
+ the first half, and probes use at most two seconds of second-half utterances. Unknown speakers count as incorrect. Bars use
+ seven channels except reference-channel magnitude. Error bars are 95% session-cluster bootstrap intervals (2,000 resamples);
+ LibriCSS has one parent session, so its interval is not estimable. Features and classifier are defined in
+ configs/spatial_probe.json.
+
+
+ The feature probe uses 803 real development utterances: 264 from LibriCSS and 539 from six NOTSOFAR
+ sessions. First-half solo speech provides oracle identities; at most two seconds from each second-half
+ utterance are classified by cosine nearest prototype. Magnitude, IPD, ILD and normalized pooled SCM are
+ compared, with actual 1/2/4/7-channel subsets. This is a supplemental within-session probe, not a trained
+ baseline ablation or test-set generalization result. Null geometry prevents angular analyses; missing
+ task-matched trained weights prevent learned SpatialNet ablations.
+
+
+ 5. Recovery oracle, compute and damage analysis status
+ Complete Experiments C–E are not run. The library implements complete-action-set complementarity,
+ unique recovery, fixed/random/confidence/channel-quality policies and a multiple-choice MILP oracle with
+ at most one action per utterance. It rejects missing measured outcome/cost fields. No seven-model action
+ matrix or calibrated confidence policy is fabricated. Shared detection/feature overhead is a required
+ experiment-level charge in recovery_analysis.py.
+
+
+
+
+Multi-speaker baseline audit · exploratory development evidence                                                                     4
+ A measured unfavorable case, selected by largest ORC-WER increase among the fixed ten-case cohort. Panels show raw
+ waveform, raw STFT magnitude (dB relative to the segment peak), GT utterance intervals and actual ArrayDPS-output ASR
+ intervals. Output stream numbers are not inferred session speaker IDs, and ASR intervals are not diarization predictions. Text
+ and word confidence remain in asr.json. This panel alone does not establish an acoustic hallucination.
+
+
+ ASR degradation is measured, but acoustic hallucination, duplicate generation, wrong session speaker ID
+ and separation-artifact ground truth have not been adjudicated. A transcript insertion alone is insufficient
+ evidence for acoustic hallucination. False-recovery/damage trade-off and scheduler Pareto curves are
+ withheld. results/observations/experiment_status.json and results/figures/requested_figure_status.json
+ enumerate every requested experiment/figure and its actual scope.
+
+
+ 6. Validation and reproducibility
+ Executed unit-test result: 25 passed in 0.84s. Tests cover interval scoring/matching, channel/sample
+ preservation, nonzero phase signs, SCM symmetry, GCC delay, stable gated loss and gradients, literal KD,
+ undefined reduction domains, known recovery-oracle optimum and RAISE routing fixtures. Official trained
+ PhaseCoder forward and full ArrayDPS inference are separate integration evidence. An independent check
+ also passed 32 synthetic fixture/configuration comparisons against dscore JER and NIST md-eval
+ DER/MI/FA/CF, including nonzero collars and overlap exclusion. This limited parity check does not validate
+ every benchmark condition. Original seven-paper training and full held-out dataset benchmarks remain
+ unvalidated.
+
+ Commands are in docs/commands.md, with actual model invocations preserved per ArrayDPS case.
+ Environment installation traces, failed attempts, checkpoint hashes and source commits are retained.
+ PDF/SVG figures and 600 dpi PNGs have English captions and source CSV/NPZ data. All 60 catalogued
+ reference figures were visually reviewed via contact sheets; the ledger discloses that resolution. No
+ entire-paper-native-resolution figure-review claim is made.
+
+
+ 7. Limitations and concrete completion requirements
+ The main remaining work is substantial implementation/training, not only missing metadata: full
+ EEND-TA/EDA, MC NSD/SI-SSD/cACGMM integration and PATSE spatial attention are unfinished. Exact
+ architecture choices must be resolved before implementation claims. Trained task-matched weights or
+ original training corpora are needed for Beyond DER/MCA/PATSE/SpatialNet. RAISE needs real backends,
+ exact prompts and the original QA benchmarks. Geometry and word/reference alignment must be
+ independently verified. The original 80,000-hour/large simulation recipes cannot be represented by a
+ small local fine-tuning substitute.
+
+
+Multi-speaker baseline audit · exploratory development evidence                                                                   5
+ After each complete baseline, execute dev inference, validate scorer agreement, lock thresholds/config
+ hashes, run held-out sessions, attach per-utterance errors, and immediately extend A–E on matched
+ candidate/action sets. Current evidence supports bounded pilot observations only. It does not yet support
+ a publication claim that the seven baselines miss particular speakers or that a dynamic recovery
+ scheduler is necessary.
+
+
+
+
+Multi-speaker baseline audit · exploratory development evidence                                              6
+

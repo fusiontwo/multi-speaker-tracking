@@ -1,0 +1,178 @@
+[
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/prepare_ivector_numpy2_compat.py",
+      "--silence_weight",
+      "0",
+      "--overlap_weight",
+      "0",
+      "--datadir",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/data",
+      "--ivector_dir",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/ivector_data",
+      "--rttm",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/initial.rttm",
+      "--max_speaker",
+      "2",
+      "--min_segment_length",
+      "10"
+    ],
+    "seconds": 0.05035296099958941,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/extract-segments",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/data/wav.scp",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/ivector_data/segments",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/segments.ark"
+    ],
+    "seconds": 0.050598789006471634,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-mfcc-feats",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/conf/mfcc_hires_16k.conf",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/segments.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/mfcc_raw.ark"
+    ],
+    "seconds": 0.2787780200014822,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/mfcc_raw.ark",
+      "ark,scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/mfcc.ark,/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/mfcc.scp"
+    ],
+    "seconds": 0.023795822999090888,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-online",
+      "--spk2utt=ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/ivector_data/spk2utt",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/online_cmvn.conf",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/global_cmvn.stats",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/mfcc.scp",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/mfcc_online_cmn.ark"
+    ],
+    "seconds": 0.017529023993120063,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+      "--left-context=3",
+      "--right-context=3",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/mfcc_online_cmn.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/gmm_spliced.ark"
+    ],
+    "seconds": 0.007755567996355239,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/gmm_spliced.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/gmm_feats.ark"
+    ],
+    "seconds": 0.009472061996348202,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+      "--left-context=3",
+      "--right-context=3",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/mfcc.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/ivector_spliced.ark"
+    ],
+    "seconds": 0.010602914000628516,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/ivector_spliced.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/ivector_feats.ark"
+    ],
+    "seconds": 0.009277388999180403,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/gmm-global-get-post",
+      "--n=5",
+      "--min-post=0.025",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.dubm",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/gmm_feats.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/post.ark"
+    ],
+    "seconds": 0.04544580999936443,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/weight-post",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/post.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/ivector_data/weights",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/weighted_post.ark"
+    ],
+    "seconds": 0.011856794997584075,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/ivector-extract",
+      "--num-threads=1",
+      "--acoustic-weight=0.1",
+      "--compute-objf-change=true",
+      "--max-count=75",
+      "--spk2utt=ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/ivector_data/spk2utt",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.ie",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/ivector_feats.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/weighted_post.ark",
+      "ark,t:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/ivectors.ark"
+    ],
+    "seconds": 0.04163943299499806,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-fbank-feats",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/fbank.conf",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/data/wav.scp",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/fbank_raw.ark"
+    ],
+    "seconds": 0.3321270829983405,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/fbank_raw.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/fbank_compressed.ark"
+    ],
+    "seconds": 0.025395078999281395,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-sliding",
+      "--norm-vars=false",
+      "--center=true",
+      "--cmn-window=300",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/fbank_compressed.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32029/mc_rockfall_2/tmpi9hz6tpi/front/fbank.ark"
+    ],
+    "seconds": 0.015340808997279964,
+    "returncode": 0
+  }
+]

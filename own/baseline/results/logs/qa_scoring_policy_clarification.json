@@ -1,0 +1,23 @@
+{
+  "timestamp_ns": 1795191034297028834,
+  "reason": "Format-invalid responses observed during inference: frozen strict option policy and original author text scorer have different semantics.",
+  "primary": "strict_accuracy; invalid outputs count as incorrect exactly as frozen protocols specify",
+  "secondary": "accuracy; unchanged author string_match applied to exact valid option text or unmodified invalid raw output",
+  "no_changes_to": [
+    "model",
+    "prompt",
+    "inference plans",
+    "option parser",
+    "predictions",
+    "frozen invalid-answer policy"
+  ],
+  "analysis_timing": "Score distinction clarified after observing response formats, before aggregate ground-truth grading. Do not describe all descriptive analyses as preregistered.",
+  "inference_progress": {
+    "mmar_direct_full": 865,
+    "mmau_direct_full": 0
+  },
+  "sources": {
+    "experiments/mmar_direct_analysis.py": "d4e2aa5904e7c754266085c0f12da4523efac73a461a769f982d6834bbe01206",
+    "experiments/mmau_direct_analysis.py": "ea6ca3a768c893f8936548acaf1f23289c2584fa61277fcf6e9198eaf80f4a2a"
+  }
+}

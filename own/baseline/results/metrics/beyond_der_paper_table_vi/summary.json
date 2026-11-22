@@ -1,0 +1,133 @@
+{
+  "inputs": {
+    "results/metrics/beyond_der_voxconverse/complete.json": "87abf08db4f3cf432015fc9821431ef926e4cb33c5f8290d1c46316dc2e6db93",
+    "results/tables/voxconverse_session_scores.csv": "8b1fc734e9427b2db33f36eb93954e2af235f1b726fbf1be8b46a33e1a06636a",
+    "results/metrics/beyond_der_aishell4/complete.json": "8495f3fb2901837eb27d5bc0ffddaacad08cd0ed6e8341c293c245933c84c043",
+    "results/tables/aishell4_session_scores.csv": "cf2f5b0b8825bac803799969a2465a815d1843990df61ee926967b9024e13596"
+  },
+  "paper_sha256": "bba773f447fa55b527cbff0e3e99c1843623064616081b5dd0c3c94ff90c177f",
+  "table_sha256": "00fd2a874157611363c8c22e2d2c77c6b4e5d3dd6b65ab7b3ee0820c9ecf6913",
+  "recordings_sha256": "822968277e78e3d14ed946ed0d58a29b8d05cd8dcc45327b7e57bc18860f29d6",
+  "code_sha256": "0db79d72953b489b132e8fe8dfbb065a282cc713bd258fa2d698fb8231280e3e",
+  "rows": [
+    {
+      "dataset": "voxconverse",
+      "profile": "baseline",
+      "test_recordings": 232,
+      "crowded_recordings": 85,
+      "paper_exact_pct": 29,
+      "paper_within_one_pct": 59,
+      "paper_count_bias": -0.99,
+      "local_exact": 12,
+      "local_exact_pct": 14.117647058823529,
+      "local_within_one": 32,
+      "local_within_one_pct": 37.64705882352941,
+      "local_count_bias": -1.7411764705882353,
+      "local_weight_sha256": "0e9559b40d79f3f19875969468ec36ed38a0c02f0eb4af8de4f24d3a5aa2081d"
+    },
+    {
+      "dataset": "voxconverse",
+      "profile": "hybrid_alpha2",
+      "test_recordings": 232,
+      "crowded_recordings": 85,
+      "paper_exact_pct": 38,
+      "paper_within_one_pct": 66,
+      "paper_count_bias": -0.61,
+      "local_exact": 7,
+      "local_exact_pct": 8.235294117647058,
+      "local_within_one": 21,
+      "local_within_one_pct": 24.705882352941178,
+      "local_count_bias": -2.8588235294117648,
+      "local_weight_sha256": "0b1072dca04c5b85c1c4bdd625f4b9d4409eb41e22209e374366d3ae12279aa4"
+    },
+    {
+      "dataset": "aishell4",
+      "profile": "baseline",
+      "test_recordings": 20,
+      "crowded_recordings": 20,
+      "paper_exact_pct": 65,
+      "paper_within_one_pct": 85,
+      "paper_count_bias": -0.55,
+      "local_exact": 1,
+      "local_exact_pct": 5.0,
+      "local_within_one": 16,
+      "local_within_one_pct": 80.0,
+      "local_count_bias": -0.35,
+      "local_weight_sha256": "0e9559b40d79f3f19875969468ec36ed38a0c02f0eb4af8de4f24d3a5aa2081d"
+    },
+    {
+      "dataset": "aishell4",
+      "profile": "hybrid_alpha2",
+      "test_recordings": 20,
+      "crowded_recordings": 20,
+      "paper_exact_pct": 70,
+      "paper_within_one_pct": 100,
+      "paper_count_bias": -0.1,
+      "local_exact": 0,
+      "local_exact_pct": 0.0,
+      "local_within_one": 4,
+      "local_within_one_pct": 20.0,
+      "local_count_bias": 2.2,
+      "local_weight_sha256": "0b1072dca04c5b85c1c4bdd625f4b9d4409eb41e22209e374366d3ae12279aa4"
+    }
+  ],
+  "paired": [
+    {
+      "dataset": "voxconverse",
+      "recordings": 85,
+      "newly_exact": 3,
+      "lost_exact": 8,
+      "metrics": [
+        "exact fraction",
+        "within-one fraction",
+        "signed count bias"
+      ],
+      "hybrid_minus_baseline": [
+        -0.058823529411764705,
+        -0.12941176470588237,
+        -1.1176470588235294
+      ],
+      "paired_recording_bootstrap_CI95": [
+        [
+          -0.1411764705882353,
+          -0.24705882352941178,
+          -1.4705882352941178
+        ],
+        [
+          0.011764705882352941,
+          -0.023529411764705882,
+          -0.7647058823529411
+        ]
+      ]
+    },
+    {
+      "dataset": "aishell4",
+      "recordings": 20,
+      "newly_exact": 0,
+      "lost_exact": 1,
+      "metrics": [
+        "exact fraction",
+        "within-one fraction",
+        "signed count bias"
+      ],
+      "hybrid_minus_baseline": [
+        -0.05,
+        -0.6,
+        2.55
+      ],
+      "paired_recording_bootstrap_CI95": [
+        [
+          -0.15,
+          -0.9,
+          2.35
+        ],
+        [
+          0.0,
+          -0.2,
+          2.75
+        ]
+      ]
+    }
+  ],
+  "scope": "Table VI, two public original evaluation domains. Local models used 128 real training recordings and a different initialization. The article does not publish a file-level selection list. Whole-recording bootstrap intervals do not model dependencies between rooms or recordings from the same show. DIHARD-3, CallHome and the pooled author row are unverified."
+}

@@ -1,0 +1,102 @@
+{
+  "speech_inventory": "data_external/spatialnet_original/librispeech_inventory.json",
+  "speech_cache": "data_external/spatialnet_original/audio_cache",
+  "cache_bytes_per_split": 536870912,
+  "reverb_dir": "data_external/spatialnet_original/reverb",
+  "rir": {
+    "train_count": 40000,
+    "dev_count": 5000,
+    "geometry": {
+      "spk_num": 3,
+      "noise_num": 0,
+      "room_size_lims": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "mic_zlim": [
+        1.0,
+        1.5
+      ],
+      "spk_zlim": [
+        1.0,
+        1.8
+      ],
+      "RT60_lim": [
+        0.2,
+        1.0
+      ],
+      "arr_geometry": "libricss",
+      "arr_radius": [
+        0.0425,
+        0.0425
+      ],
+      "arr_rotate_lims": [
+        null,
+        null,
+        [
+          0,
+          6.283185307179586
+        ]
+      ],
+      "arr_room_dist": [
+        1.0,
+        0.5
+      ],
+      "wall_abs_weights_lims": [
+        [
+          0.5,
+          1.0
+        ],
+        [
+          0.5,
+          1.0
+        ],
+        [
+          0.5,
+          1.0
+        ],
+        [
+          0.5,
+          1.0
+        ],
+        [
+          0.5,
+          1.0
+        ],
+        [
+          0.5,
+          1.0
+        ]
+      ],
+      "mic_num": 7,
+      "mic_pos_var": 0,
+      "spk_arr_dist": [
+        0.5,
+        4.5
+      ],
+      "fs": 16000,
+      "seed": 2026
+    }
+  },
+  "reconstruction_choices": [
+    "Full 460 h source inventory. Each requested FLAC from pinned public LibriSpeech is compared against its original OpenSLR tar member size and SHA256 before use. The complete source distribution and original speaker holdout are preserved. Network and cache latency contribute to update wall time.",
+    "RIR generation uses original gpuRIR through unmodified NBSS functions. Full ISM (att_diff=None, function default) is deterministic for on-demand regeneration. Exact author LibriCSS diffuse-transition setting is unpublished.",
+    "Room dimensions, source/microphone heights, absorption and RIR counts follow released generic generator defaults; LibriCSS geometry/distance defaults and paper T60 bounds override them. These unpublished task-specific choices are not verified author settings.",
+    "Source probabilities are 1/3 and conditional 0.8, approximating paper 33/53/14 percent; released class conditional default 0.7 differs.",
+    "100 epochs is an explicit reconstruction budget; exact original stopping epoch is not published.",
+    "Original architecture frequency normalization and paper/code kernel order discrepancy remain documented in system.paper_config.",
+    "Original LibriCSS session0 ASR selects checkpoints; utterance stream selection uses original evaluation oracle. This does not supply a deployable speaker counting policy."
+  ],
+  "local_speech_dir": "data_external/spatialnet_original/LibriSpeech",
+  "verified_readthrough": true
+}

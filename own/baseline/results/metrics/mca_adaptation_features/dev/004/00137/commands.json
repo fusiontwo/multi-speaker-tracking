@@ -1,0 +1,178 @@
+[
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "/tmp/mca_features_fc7khsft/frontend/prepare_ivector_numpy2_compat.py",
+      "--silence_weight",
+      "0",
+      "--overlap_weight",
+      "0",
+      "--datadir",
+      "/tmp/mca_features_fc7khsft/frontend/data",
+      "--ivector_dir",
+      "/tmp/mca_features_fc7khsft/frontend/ivector_data",
+      "--rttm",
+      "/tmp/mca_features_fc7khsft/frontend/initial.rttm",
+      "--max_speaker",
+      "8",
+      "--min_segment_length",
+      "10"
+    ],
+    "seconds": 0.044173702015541494,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/extract-segments",
+      "scp:/tmp/mca_features_fc7khsft/frontend/data/wav.scp",
+      "/tmp/mca_features_fc7khsft/frontend/ivector_data/segments",
+      "ark:/tmp/mca_features_fc7khsft/frontend/segments.ark"
+    ],
+    "seconds": 0.0049194459861610085,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-mfcc-feats",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/conf/mfcc_hires_16k.conf",
+      "ark:/tmp/mca_features_fc7khsft/frontend/segments.ark",
+      "ark:/tmp/mca_features_fc7khsft/frontend/mfcc_raw.ark"
+    ],
+    "seconds": 0.01186111499555409,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "ark:/tmp/mca_features_fc7khsft/frontend/mfcc_raw.ark",
+      "ark,scp:/tmp/mca_features_fc7khsft/frontend/mfcc.ark,/tmp/mca_features_fc7khsft/frontend/mfcc.scp"
+    ],
+    "seconds": 0.003501327009871602,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-online",
+      "--spk2utt=ark:/tmp/mca_features_fc7khsft/frontend/ivector_data/spk2utt",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/online_cmvn.conf",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/global_cmvn.stats",
+      "scp:/tmp/mca_features_fc7khsft/frontend/mfcc.scp",
+      "ark:/tmp/mca_features_fc7khsft/frontend/mfcc_online_cmn.ark"
+    ],
+    "seconds": 0.006944054999621585,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+      "--left-context=3",
+      "--right-context=3",
+      "ark:/tmp/mca_features_fc7khsft/frontend/mfcc_online_cmn.ark",
+      "ark:/tmp/mca_features_fc7khsft/frontend/gmm_spliced.ark"
+    ],
+    "seconds": 0.002803126990329474,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+      "ark:/tmp/mca_features_fc7khsft/frontend/gmm_spliced.ark",
+      "ark:/tmp/mca_features_fc7khsft/frontend/gmm_feats.ark"
+    ],
+    "seconds": 0.0031264739809557796,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+      "--left-context=3",
+      "--right-context=3",
+      "ark:/tmp/mca_features_fc7khsft/frontend/mfcc.ark",
+      "ark:/tmp/mca_features_fc7khsft/frontend/ivector_spliced.ark"
+    ],
+    "seconds": 0.0029926169954705983,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+      "ark:/tmp/mca_features_fc7khsft/frontend/ivector_spliced.ark",
+      "ark:/tmp/mca_features_fc7khsft/frontend/ivector_feats.ark"
+    ],
+    "seconds": 0.0031902719929348677,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/gmm-global-get-post",
+      "--n=5",
+      "--min-post=0.025",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.dubm",
+      "ark:/tmp/mca_features_fc7khsft/frontend/gmm_feats.ark",
+      "ark:/tmp/mca_features_fc7khsft/frontend/post.ark"
+    ],
+    "seconds": 0.004711632005637512,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/weight-post",
+      "ark:/tmp/mca_features_fc7khsft/frontend/post.ark",
+      "ark:/tmp/mca_features_fc7khsft/frontend/ivector_data/weights",
+      "ark:/tmp/mca_features_fc7khsft/frontend/weighted_post.ark"
+    ],
+    "seconds": 0.0028792569937650114,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/ivector-extract",
+      "--num-threads=1",
+      "--acoustic-weight=0.1",
+      "--compute-objf-change=true",
+      "--max-count=75",
+      "--spk2utt=ark:/tmp/mca_features_fc7khsft/frontend/ivector_data/spk2utt",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.ie",
+      "ark:/tmp/mca_features_fc7khsft/frontend/ivector_feats.ark",
+      "ark:/tmp/mca_features_fc7khsft/frontend/weighted_post.ark",
+      "ark,t:/tmp/mca_features_fc7khsft/frontend/ivectors.ark"
+    ],
+    "seconds": 0.04659559499123134,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-fbank-feats",
+      "--config=/tmp/mca_features_fc7khsft/frontend/fbank.conf",
+      "scp:/tmp/mca_features_fc7khsft/frontend/data/wav.scp",
+      "ark:/tmp/mca_features_fc7khsft/frontend/fbank_raw.ark"
+    ],
+    "seconds": 0.03414555199560709,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "ark:/tmp/mca_features_fc7khsft/frontend/fbank_raw.ark",
+      "ark:/tmp/mca_features_fc7khsft/frontend/fbank_compressed.ark"
+    ],
+    "seconds": 0.00453075798577629,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-sliding",
+      "--norm-vars=false",
+      "--center=true",
+      "--cmn-window=300",
+      "ark:/tmp/mca_features_fc7khsft/frontend/fbank_compressed.ark",
+      "ark:/tmp/mca_features_fc7khsft/frontend/fbank.ark"
+    ],
+    "seconds": 0.0036272190045565367,
+    "returncode": 0
+  }
+]

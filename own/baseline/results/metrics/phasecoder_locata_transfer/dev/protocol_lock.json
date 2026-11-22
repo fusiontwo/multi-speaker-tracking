@@ -1,0 +1,91 @@
+{
+  "created_utc": "2026-11-20T19:24:55.634944+00:00",
+  "config": {
+    "seed": 2026,
+    "batch_size": 8,
+    "selected_channels_for_gain": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "common_peak_target": 0.9,
+    "gain_scope": "One scalar from all complete 250ms frames and the first eight ordered channels of each recording, reused unchanged across every subset. No GT used. Offline recording-level preprocessing, not streaming.",
+    "azimuth_decoder": "37 bins from -180 to +180 inclusive; bin37 is no-source. Hypothesis motivated by Appendix B atan2, not confirmed training labels.",
+    "profiles": [
+      {
+        "name": "shared_gain8",
+        "channels": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "MPE": "original",
+        "scope": "Dev-motivated common-gain and signed-decoder transfer; published model unchanged"
+      },
+      {
+        "name": "shared_gain4",
+        "channels": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "MPE": "original",
+        "scope": "Inference-time fixed first-four subset; same common gain; no retraining"
+      },
+      {
+        "name": "shared_gain2",
+        "channels": [
+          0,
+          1
+        ],
+        "MPE": "original",
+        "scope": "Inference-time fixed first-two subset outside the published 3..8-channel training range; same common gain"
+      },
+      {
+        "name": "shared_gain_zero_MPE8",
+        "channels": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "MPE": "zero",
+        "scope": "Inference-time MPE removal; phase and magnitude retained; not a no-spatial-information model"
+      }
+    ],
+    "cohort": "All previously integrity-verified LOCATA task1/2 NAO dev5 and eval26 recordings; no performance-dependent exclusions",
+    "scoring": "Official propagation-delay-adjusted array VAD >=0.5 primary; >0 sensitivity; at most one matched GT source per frame within10degrees; abstentions are incorrect",
+    "statistical_unit": "Recording-cluster bootstrap, 2000 draws, seed2026; pooled frame ratios and equal-recording means reported separately",
+    "single_channel": "Not evaluated: released centroid-normalized positional encoding divides by zero for a single microphone. No replacement positional encoding introduced.",
+    "interpretation": "Exploratory transfer and ablation, not exact Table1 reproduction. Eval was previously inspected under the original failed input/decoder contract; it is not a pristine unseen holdout. Settings fixed here before this transfer inference.",
+    "dev_evidence": "results/metrics/phasecoder_locata_contract_dev/plan.json"
+  },
+  "config_sha256": "0d45f202bca2ce6dcf556db83ac72059513e5f1c6dca43a627b8bb47e8c5fc87",
+  "runner_sha256": "d2dc0982669480b229f7111e7f1a737e9fb9547686f57f4f5362c297a0657b1d",
+  "adapter_sha256": "7c704960efd56ea6d29a95b9f4abb19676d6922804ba0ee25308fea58fbda426",
+  "preprocessing_sha256": "a12ef9e35a1a42aeda9ca75849337bbde3290388c87969a9ea23d571b9f6850e",
+  "original_protocol_sha256": "250ad7132758cd90e0309451e08c485c012458f5adb2c70e277f3a579a31e3df",
+  "dev_diagnostic_sha256": "8d97959b968ddbbd7fae4df2dc5156560dde35e0a01e9a901e336e3597edcc2f",
+  "cohort": [
+    "data_external/locata/dev/task1/recording1/benchmark2",
+    "data_external/locata/dev/task1/recording2/benchmark2",
+    "data_external/locata/dev/task1/recording3/benchmark2",
+    "data_external/locata/dev/task2/recording1/benchmark2",
+    "data_external/locata/dev/task2/recording3/benchmark2"
+  ]
+}

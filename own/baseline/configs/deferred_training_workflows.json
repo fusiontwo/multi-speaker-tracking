@@ -1,0 +1,292 @@
+{
+  "reason": "Fixed-duration recording-specific adaptations, original-device separation, ASR and damage analyses are active. Remaining corpus training depends on unverified original supervision, settings or stopping points.",
+  "model_jobs": [
+    {
+      "name": "patse_corpus_pass",
+      "argv": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "experiments.patse_recovered_training"
+      ],
+      "outputs": [
+        "results/metrics/patse_full_dialogue_recovery/completion.json"
+      ],
+      "needs": [
+        "results/metrics/patse_full_dialogue_recovery/milestone_71.json"
+      ],
+      "gpu": true
+    },
+    {
+      "name": "patse_room_pass_test",
+      "argv": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "experiments.replay_geometric_full",
+        "--completed-room-pass"
+      ],
+      "outputs": [
+        "results/metrics/patse_full_dialogue_replay/inference_complete.json"
+      ],
+      "needs": [
+        "results/metrics/patse_full_dialogue_recovery/completion.json",
+        "/run/user/1000/multispeaker_full_whisper_control/verified_recovery.json"
+      ],
+      "gpu": true
+    },
+    {
+      "name": "patse_room_pass_score",
+      "argv": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.replay_patse_scoring",
+        "--completed-room-pass"
+      ],
+      "outputs": [
+        "results/metrics/patse_full_dialogue_replay/summary.json"
+      ],
+      "needs": [
+        "results/metrics/patse_full_dialogue_replay/inference_complete.json"
+      ]
+    },
+    {
+      "name": "publication_room_pass",
+      "argv": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "scripts.guarded_publication",
+        "publication_room_pass",
+        "results/metrics/patse_full_dialogue_replay/summary.json"
+      ],
+      "outputs": [
+        "results/logs/serial_experiments/publication_room_pass.published.json"
+      ],
+      "needs": [
+        "results/metrics/patse_full_dialogue_replay/summary.json"
+      ]
+    },
+    {
+      "name": "publication_nf_rendered",
+      "argv": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "scripts.guarded_publication",
+        "publication_nf_rendered",
+        "results/metrics/mca_near_field/rendered_all.json"
+      ],
+      "outputs": [
+        "results/logs/serial_experiments/publication_nf_rendered.published.json"
+      ],
+      "needs": [
+        "results/metrics/mca_near_field/rendered_all.json"
+      ],
+      "gpu": false
+    },
+    {
+      "name": "spatialnet_training",
+      "argv": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "baselines.spatialnet.train_streaming",
+        "--assets",
+        "configs/spatialnet_recovered_original.json",
+        "--output",
+        "results/metrics/spatialnet_full_source_recovery",
+        "--epochs",
+        "100",
+        "--size",
+        "small",
+        "--continue-from",
+        "results/metrics/spatialnet_full_source_local"
+      ],
+      "outputs": [
+        "results/metrics/spatialnet_full_source_recovery/completion.json"
+      ],
+      "needs": [
+        "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+        "results/logs/spatialnet_recovered_mixer_parity.json"
+      ],
+      "gpu": true
+    },
+    {
+      "name": "spatialnet_trained_dev",
+      "argv": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "baselines.spatialnet.validate_asr",
+        "--checkpoint",
+        "results/metrics/spatialnet_full_source_recovery/averaged.pt",
+        "--output",
+        "results/metrics/spatialnet_full_source_recovery/validation_averaged.json",
+        "--selection-policy",
+        "corrected_dev_min",
+        "--asr-device",
+        "cpu"
+      ],
+      "outputs": [
+        "results/metrics/spatialnet_full_source_recovery/validation_averaged.json"
+      ],
+      "needs": [
+        "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+        "results/metrics/spatialnet_full_source_recovery/completion.json"
+      ],
+      "gpu": false
+    },
+    {
+      "name": "spatialnet_trained_test",
+      "argv": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "experiments.spatialnet_trained_original_asr",
+        "--training-run",
+        "results/metrics/spatialnet_full_source_recovery",
+        "--development",
+        "results/metrics/spatialnet_full_source_recovery/validation_averaged.json",
+        "--output",
+        "results/metrics/spatialnet_full_source_recovery/test_original_ASR"
+      ],
+      "outputs": [
+        "results/metrics/spatialnet_full_source_recovery/test_original_ASR/completion.json"
+      ],
+      "needs": [
+        "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+        "results/metrics/spatialnet_full_source_recovery/validation_averaged.json"
+      ],
+      "gpu": true
+    },
+    {
+      "name": "publication_trained",
+      "argv": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "scripts.guarded_publication",
+        "publication_trained",
+        "results/metrics/spatialnet_full_source_recovery/test_original_ASR/completion.json",
+        "results/metrics/patse_full_dialogue_recovery/completion.json"
+      ],
+      "outputs": [
+        "results/logs/serial_experiments/publication_trained.published.json"
+      ],
+      "needs": [
+        "results/metrics/spatialnet_full_source_recovery/test_original_ASR/completion.json",
+        "results/metrics/patse_full_dialogue_recovery/completion.json"
+      ],
+      "gpu": false
+    },
+    {
+      "name": "spatialnet_large_full",
+      "argv": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "experiments.spatialnet_large_source",
+        "full"
+      ],
+      "needs": [
+        "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+        "results/metrics/spatialnet_large_full_source/milestone_8.json"
+      ],
+      "outputs": [
+        "results/metrics/spatialnet_large_full_source/completion.json"
+      ],
+      "gpu": true
+    },
+    {
+      "name": "spatialnet_large_trained_dev",
+      "argv": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "baselines.spatialnet.validate_asr",
+        "--checkpoint",
+        "results/metrics/spatialnet_large_full_source/averaged.pt",
+        "--output",
+        "results/metrics/spatialnet_large_full_source/validation_averaged.json",
+        "--selection-policy",
+        "corrected_dev_min",
+        "--asr-device",
+        "cpu"
+      ],
+      "outputs": [
+        "results/metrics/spatialnet_large_full_source/validation_averaged.json"
+      ],
+      "needs": [
+        "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+        "results/metrics/spatialnet_large_full_source/completion.json"
+      ],
+      "gpu": false
+    },
+    {
+      "name": "spatialnet_large_trained_test",
+      "argv": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "experiments.spatialnet_trained_original_asr",
+        "--training-run",
+        "results/metrics/spatialnet_large_full_source",
+        "--development",
+        "results/metrics/spatialnet_large_full_source/validation_averaged.json",
+        "--output",
+        "results/metrics/spatialnet_large_full_source/test_original_ASR"
+      ],
+      "outputs": [
+        "results/metrics/spatialnet_large_full_source/test_original_ASR/completion.json"
+      ],
+      "needs": [
+        "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+        "results/metrics/spatialnet_large_full_source/validation_averaged.json"
+      ],
+      "gpu": true
+    },
+    {
+      "name": "publication_large_trained",
+      "argv": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "scripts.guarded_publication",
+        "publication_large_trained",
+        "results/metrics/spatialnet_large_full_source/test_original_ASR/completion.json"
+      ],
+      "needs": [
+        "results/metrics/spatialnet_large_full_source/test_original_ASR/completion.json"
+      ],
+      "outputs": [
+        "results/logs/serial_experiments/publication_large_trained.published.json"
+      ],
+      "gpu": false
+    }
+  ],
+  "source_generation": [
+    {
+      "name": "mca_nf_waveform_corpus",
+      "argv": [
+        "flock",
+        "results/logs/nf_waveform.lock",
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.mca_near_field_render",
+        "--all"
+      ],
+      "outputs": [
+        "results/metrics/mca_near_field/rendered_all.json"
+      ],
+      "needs": [
+        "data_external/mca_near_field/native_audio.json",
+        "results/metrics/mca_near_field/first_room.json",
+        "data_external/mca_near_field/schedule.json"
+      ],
+      "gpu": false
+    }
+  ]
+}

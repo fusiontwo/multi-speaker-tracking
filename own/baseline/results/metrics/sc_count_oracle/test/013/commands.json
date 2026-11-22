@@ -1,0 +1,28 @@
+[
+  {
+    "command": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "vendor/espnet_libricss/diarization/spec_clust.py",
+      "--num_clusters",
+      "8",
+      "ark:results/metrics/espnet_libricss_sc_test/013/scores.ark",
+      "results/metrics/espnet_libricss_sc_test/013/reco2utt",
+      "results/metrics/sc_count_oracle/test/013/labels"
+    ],
+    "returncode": 0,
+    "seconds": 1.6506624360044952
+  },
+  {
+    "command": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "vendor/espnet_libricss/diarization/make_rttm.py",
+      "--rttm-channel",
+      "1",
+      "results/metrics/espnet_libricss_sc_test/013/absolute_segments",
+      "results/metrics/sc_count_oracle/test/013/labels",
+      "results/metrics/sc_count_oracle/test/013/prediction.rttm"
+    ],
+    "returncode": 0,
+    "seconds": 0.014227767998818308
+  }
+]

@@ -1,0 +1,113 @@
+{
+  "status": "completed_full_qualified_NSD_spatial_equations",
+  "aggregate": [
+    {
+      "split": "dev",
+      "recordings": 6,
+      "parents": 1,
+      "DER": {
+        "value": [
+          0.18237888834696422,
+          0.3472560169838801
+        ],
+        "ci_low": null,
+        "ci_high": null,
+        "reason": "One independent parent"
+      },
+      "initial_misses": 33,
+      "recovered": 11,
+      "damage": 40,
+      "additional_seconds": 527.8868384940724,
+      "gained_correct_seconds": 241.1240629999998,
+      "lost_correct_seconds": 882.8236240000008
+    },
+    {
+      "split": "test",
+      "recordings": 54,
+      "parents": 9,
+      "DER": {
+        "value": [
+          0.18628037314868237,
+          0.3549148622959536
+        ],
+        "ci_low": [
+          0.17401591100104177,
+          0.32094198858164136
+        ],
+        "ci_high": [
+          0.200960643974202,
+          0.400185305154884
+        ],
+        "draws": 2000,
+        "undefined_zero_denominator_draws": 0,
+        "seed": 2026,
+        "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+      },
+      "initial_misses": 301,
+      "recovered": 51,
+      "damage": 383,
+      "additional_seconds": 4760.429014151159,
+      "gained_correct_seconds": 1743.1543729999994,
+      "lost_correct_seconds": 7786.073308999998
+    }
+  ],
+  "complementarity": {
+    "initial_misses": 301,
+    "actions": [
+      {
+        "action": "channel2",
+        "recovered": 17,
+        "unique": 0
+      },
+      {
+        "action": "channel4",
+        "recovered": 124,
+        "unique": 0
+      },
+      {
+        "action": "channel7",
+        "recovered": 150,
+        "unique": 25
+      },
+      {
+        "action": "qualified_NSD",
+        "recovered": 0,
+        "unique": 0
+      },
+      {
+        "action": "NSD_then_spatial",
+        "recovered": 51,
+        "unique": 0
+      }
+    ],
+    "oracle_union": 150,
+    "best_fixed": "channel7",
+    "best_fixed_recovered": 150,
+    "oracle_gap": 0,
+    "conditional_parent_CI": {
+      "value": [
+        0.4983388704318937,
+        0.4983388704318937,
+        0.0
+      ],
+      "ci_low": [
+        0.38067181498079383,
+        0.38067181498079383,
+        0.0
+      ],
+      "ci_high": [
+        0.6466102113371518,
+        0.6466102113371518,
+        0.0
+      ],
+      "draws": 2000,
+      "undefined_zero_denominator_draws": 0,
+      "seed": 2026,
+      "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+    },
+    "no_initial_mapped_identity_misses": 95,
+    "fixed_identity_contract_upper_bound": 206,
+    "unrecovered_despite_available_identity": 56,
+    "identity_limit_scope": "Only this inherited-slot/frozen-session-mapping action pool; not an acoustic impossibility or a bound on models that create/reassign identities"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "status": "completed_saved_probability_diagnostic",
+  "profiles": [
+    "baseline",
+    "hybrid_alpha1"
+  ],
+  "summary": [
+    {
+      "dataset": "notsofar",
+      "profile": "baseline",
+      "recordings": 129,
+      "query_events": 1161,
+      "independent_parent_clusters": 129,
+      "Brier": {
+        "value": [
+          0.1494188594017616
+        ],
+        "ci_low": [
+          0.1356875188981759
+        ],
+        "ci_high": [
+          0.16310295026914615
+        ],
+        "draws": 2000,
+        "undefined_zero_denominator_draws": 0,
+        "seed": 2026,
+        "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+      },
+      "ECE_equal_width_10_bins": 0.18532270523916025
+    },
+    {
+      "dataset": "notsofar",
+      "profile": "hybrid_alpha1",
+      "recordings": 129,
+      "query_events": 1161,
+      "independent_parent_clusters": 129,
+      "Brier": {
+        "value": [
+          0.3092362194702065
+        ],
+        "ci_low": [
+          0.2892424966691935
+        ],
+        "ci_high": [
+          0.3281616359808255
+        ],
+        "draws": 2000,
+        "undefined_zero_denominator_draws": 0,
+        "seed": 2026,
+        "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+      },
+      "ECE_equal_width_10_bins": 0.3461809163258558
+    },
+    {
+      "dataset": "libricss",
+      "profile": "baseline",
+      "recordings": 54,
+      "query_events": 486,
+      "independent_parent_clusters": 9,
+      "Brier": {
+        "value": [
+          0.2593244629884699
+        ],
+        "ci_low": [
+          0.24629636368281319
+        ],
+        "ci_high": [
+          0.2722192492792587
+        ],
+        "draws": 2000,
+        "undefined_zero_denominator_draws": 0,
+        "seed": 2026,
+        "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+      },
+      "ECE_equal_width_10_bins": 0.32843690673813974
+    },
+    {
+      "dataset": "libricss",
+      "profile": "hybrid_alpha1",
+      "recordings": 54,
+      "query_events": 486,
+      "independent_parent_clusters": 9,
+      "Brier": {
+        "value": [
+          0.15851283676892308
+        ],
+        "ci_low": [
+          0.1322699189029609
+        ],
+        "ci_high": [
+          0.18763886940595717
+        ],
+        "draws": 2000,
+        "undefined_zero_denominator_draws": 0,
+        "seed": 2026,
+        "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+      },
+      "ECE_equal_width_10_bins": 0.22064131123184821
+    }
+  ],
+  "scope": "Ordered existence-query count targets only; not calibrated utterance recovery, identity correctness or ASR confidence.",
+  "targets": "Rank k has target1 iff reference count >= k; ninth query is the stop slot; reference count used only in post-hoc grading.",
+  "original_paper_reproduction": false,
+  "thresholds_changed": false,
+  "analysis_timing": "Exploratory after Test outputs; equal-width10bins; no threshold/policy selected.",
+  "uncertainty": "2000 parent-cluster draws; all nine correlated queries stay within their recording and parent; marginal bin-frequency intervals; one training seed.",
+  "limitations": [
+    "ECE depends on binning and is descriptive here; no ECE interval or multiplicity guarantee.",
+    "LibriCSS reference count is always8; calibration cannot establish count generalization.",
+    "Original80khpretraining absent; local reconstruction/batch choices and checkpoint averaging are confounds.",
+    "Alpha2 has additional alpha1 warm-start training; no equal-total-training-compute claim."
+  ],
+  "source_hashes": {
+    "results/metrics/beyond_der_local/analysis_pair/summary.json": "3b08d6686b82b87985921ab9d52164b1a366c4d47e5225308978da89d4644149",
+    "results/metrics/beyond_der_local/baseline/notsofar/metrics.jsonl": "c3cfecacfe1864f709b8ba937628840f50257e5ccf51fd63d23903b6c78df6d8",
+    "results/metrics/beyond_der_local/baseline/notsofar/predictions.jsonl": "0742754e3d3cd1305740a72351e88cf389a1b4623343eb3440a223e08c55c56c",
+    "results/metrics/beyond_der_local/hybrid_alpha1/notsofar/metrics.jsonl": "6d9e3c05ad4f99137ac915738813997d9b5d4e34c2ce77d6b1fe3cae0e4f1ae5",
+    "results/metrics/beyond_der_local/hybrid_alpha1/notsofar/predictions.jsonl": "0f0fdfa5f7d5de1c67b498bd017c7f49d3a5798135e914b9ef36ccd96c55ad77",
+    "results/metrics/beyond_der_local/baseline/libricss/metrics.jsonl": "5322f127bac0756acb31b21ecd88820addd38b092ab4eed33c77ba267782ff65",
+    "results/metrics/beyond_der_local/baseline/libricss/predictions.jsonl": "64b3dd23db12462cea85f9d1b1c0f122434d4f8fcb17a6955c785ac4511f18ed",
+    "results/metrics/beyond_der_local/hybrid_alpha1/libricss/metrics.jsonl": "a4f7db4d73364eec3f2572ca7b924fb224e19c97b3a8da53f287fb8f4fae21a7",
+    "results/metrics/beyond_der_local/hybrid_alpha1/libricss/predictions.jsonl": "03815528d91c9dec5027a395252eb7efab2824492649a941f21acb403b48ba9f"
+  },
+  "generator_sha256": "904a0508de8d1dff389c418bfad71f05d65716051fa67bc66068b5eb3b4c6950"
+}

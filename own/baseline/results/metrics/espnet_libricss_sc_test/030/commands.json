@@ -1,0 +1,149 @@
+[
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/espnet_libricss/local/segmentation/apply_webrtcvad.py",
+      "--mode",
+      "0",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/data"
+    ],
+    "seconds": 0.11045780597487465,
+    "returncode": 0,
+    "stdout_path": "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/data/segments"
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/extract-segments",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/data/wav.scp",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/data/segments",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/wave_segments.ark"
+    ],
+    "seconds": 0.08931911899708211,
+    "returncode": 0,
+    "stdout_path": null
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-mfcc-feats",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/espnet_libricss/conf/mfcc_hires.conf",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/wave_segments.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/mfcc_raw.ark"
+    ],
+    "seconds": 0.5148105489788577,
+    "returncode": 0,
+    "stdout_path": null
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/mfcc_raw.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/mfcc.ark"
+    ],
+    "seconds": 0.04108355499920435,
+    "returncode": 0,
+    "stdout_path": null
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-sliding",
+      "--norm-vars=false",
+      "--center=true",
+      "--cmn-window=300",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/mfcc.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/cmn_raw.ark"
+    ],
+    "seconds": 0.015595708013279364,
+    "returncode": 0,
+    "stdout_path": null
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "--write-num-frames=ark,t:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/utt2num_frames",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/cmn_raw.ark",
+      "ark,scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/cmn.ark,/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/cmn.scp"
+    ],
+    "seconds": 0.040188031998695806,
+    "returncode": 0,
+    "stdout_path": null
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/utils/data/get_uniform_subsegments.py",
+      "--max-segment-duration=1.5",
+      "--overlap-duration=0.75",
+      "--max-remaining-duration=0.5",
+      "--constant-duration=True",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/data/segments"
+    ],
+    "seconds": 0.015055213996674865,
+    "returncode": 0,
+    "stdout_path": "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/subsegments"
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/nnet3-copy",
+      "--nnet-config=/home/yereum/proj/multi-speaker/own/baseline/checkpoints/espnet_libricss_xvector/0012_diarization_v1/exp/xvector_nnet_1a/extract.config",
+      "/home/yereum/proj/multi-speaker/own/baseline/checkpoints/espnet_libricss_xvector/0012_diarization_v1/exp/xvector_nnet_1a/final.raw",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/extract.raw"
+    ],
+    "seconds": 0.013668011000845581,
+    "returncode": 0,
+    "stdout_path": null
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/nnet3-xvector-compute",
+      "--use-gpu=no",
+      "--min-chunk-size=20",
+      "--chunk-size=400",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/extract.raw",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/subfeats.scp",
+      "ark,scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/xvector.ark,/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/xvector.scp"
+    ],
+    "seconds": 3.6850002269784454,
+    "returncode": 0,
+    "stdout_path": null
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/espnet_libricss/diarization/calc_cossim_scores.py",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/reco2utt",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/xvector.scp",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/scores.ark"
+    ],
+    "seconds": 0.15803778599365614,
+    "returncode": 0,
+    "stdout_path": null
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/espnet_libricss/diarization/spec_clust.py",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/scores.ark",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/reco2utt",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/labels"
+    ],
+    "seconds": 1.4889783520193305,
+    "returncode": 0,
+    "stdout_path": null
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/espnet_libricss/diarization/make_rttm.py",
+      "--rttm-channel",
+      "1",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/absolute_segments",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/labels",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/espnet_libricss_sc_test/030/prediction.rttm"
+    ],
+    "seconds": 0.014374775986652821,
+    "returncode": 0,
+    "stdout_path": null
+  }
+]

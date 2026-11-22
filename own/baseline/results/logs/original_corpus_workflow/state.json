@@ -1,0 +1,349 @@
+{
+  "runs": {
+    "vox_inference": {
+      "completion": "results/metrics/beyond_der_voxconverse/complete.json",
+      "log": "results/logs/original_corpus_workflow/vox_inference.log",
+      "status": "completed_artifact",
+      "pid": 1503671
+    },
+    "vox_score": {
+      "completion": "results/metrics/beyond_der_voxconverse/summary.json",
+      "log": "results/logs/original_corpus_workflow/vox_score.log",
+      "status": "completed_artifact",
+      "pid": 1508388,
+      "command": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.voxconverse_analysis"
+      ]
+    },
+    "ramc_inference": {
+      "completion": "results/metrics/beyond_der_ramc/complete.json",
+      "log": "results/logs/original_corpus_workflow/ramc_inference.log",
+      "status": "running",
+      "pid": 1543028,
+      "command": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "experiments.ramc_transfer"
+      ]
+    },
+    "ramc_score": {
+      "completion": "results/metrics/beyond_der_ramc/summary.json",
+      "log": "results/logs/original_corpus_workflow/ramc_score.log",
+      "status": "waiting_on_required_artifact"
+    },
+    "replay_inference": {
+      "completion": "results/metrics/patse_replay_transfer/inference_complete.json",
+      "log": "results/logs/original_corpus_workflow/replay_inference.log",
+      "status": "completed_artifact",
+      "pid": 1518307,
+      "command": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "experiments.replay_patse_transfer"
+      ]
+    },
+    "replay_score": {
+      "completion": "results/metrics/patse_replay_transfer/summary.json",
+      "log": "results/logs/original_corpus_workflow/replay_score.log",
+      "status": "completed_artifact",
+      "pid": 1526734,
+      "command": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.replay_patse_scoring"
+      ],
+      "last_exit_code": 0
+    },
+    "replay_word_score": {
+      "completion": "results/metrics/replay_verified_words/summary.json",
+      "log": "results/logs/original_corpus_workflow/replay_word_score.log",
+      "status": "completed_artifact",
+      "pid": 1526840,
+      "command": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.replay_verified_words"
+      ],
+      "last_exit_code": 0
+    },
+    "rsl_acquisition": {
+      "completion": "results/metrics/rsl_release_inventory/complete.json",
+      "log": "results/logs/original_corpus_workflow/rsl_acquisition.log",
+      "status": "running",
+      "pid": 1523857,
+      "command": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "scripts.rsl_release_inventory"
+      ]
+    },
+    "rsl_native_score": {
+      "completion": "results/metrics/phasecoder_rsl_test/whole_test_directory.json",
+      "log": "results/logs/original_corpus_workflow/rsl_native_score.log",
+      "status": "running",
+      "pid": 1535073,
+      "command": [
+        ".venv-phasecoder/bin/python",
+        "-u",
+        "-m",
+        "experiments.rsl_test_localization",
+        "--watch"
+      ]
+    },
+    "rsl_fixed_source": {
+      "completion": "results/metrics/phasecoder_rsl/all_positions.json",
+      "log": "results/logs/original_corpus_workflow/rsl_fixed_source.log",
+      "status": "waiting_on_required_artifact"
+    },
+    "eda_training": {
+      "completion": "checkpoints/beyond_der_local_eda_baseline/completion.json",
+      "log": "results/logs/original_corpus_workflow/eda_training.log",
+      "status": "completed_artifact",
+      "pid": 1502684
+    },
+    "eda_average": {
+      "completion": "checkpoints/beyond_der_local_eda_baseline/averaged.pt",
+      "log": "results/logs/original_corpus_workflow/eda_average.log",
+      "status": "completed_artifact"
+    },
+    "eda_evaluate": {
+      "completion": "results/metrics/beyond_der_local/eda_baseline/libricss/completion.json",
+      "log": "results/logs/original_corpus_workflow/eda_evaluate.log",
+      "status": "completed_artifact",
+      "pid": 1522093
+    },
+    "eda_score": {
+      "completion": "results/metrics/beyond_der_local/analysis_eda/summary.json",
+      "log": "results/logs/original_corpus_workflow/eda_score.log",
+      "status": "completed_artifact",
+      "pid": 1522740,
+      "command": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.beyond_der_eda_analysis"
+      ],
+      "last_exit_code": 0
+    },
+    "patse_train": {
+      "completion": "results/metrics/patse_full_dialogue_pass/completion.json",
+      "log": "results/logs/original_corpus_workflow/patse_train.log",
+      "status": "running",
+      "pid": 1517845,
+      "command": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "baselines.patse.train_dialogues",
+        "--epochs",
+        "1",
+        "--output",
+        "results/metrics/patse_full_dialogue_pass",
+        "--resume"
+      ]
+    },
+    "spatial_original_evaluation": {
+      "completion": "results/metrics/spatialnet_full_source_local/test_original_ASR/completion.json",
+      "log": "results/logs/original_corpus_workflow/spatial_original_evaluation.log",
+      "status": "running",
+      "pid": 1519046,
+      "command": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "scripts.run_spatialnet_full_source_workflow"
+      ],
+      "last_exit_code": -15,
+      "failures": 2,
+      "last_failure_unix": 1795284602.3549936
+    },
+    "replay_geometry": {
+      "completion": "results/metrics/patse_replay_geometric/first_dialogue/inference_complete.json",
+      "log": "results/logs/original_corpus_workflow/replay_geometry.log",
+      "status": "completed_artifact",
+      "pid": 1507569
+    },
+    "replay_geometry_acoustic": {
+      "completion": "results/metrics/patse_replay_geometric/first_dialogue/acoustic_summary.json",
+      "log": "results/logs/original_corpus_workflow/replay_geometry_acoustic.log",
+      "status": "completed_artifact",
+      "pid": 1510619,
+      "command": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.replay_geometric_scoring",
+        "acoustic"
+      ],
+      "last_exit_code": 0
+    },
+    "replay_geometry_asr": {
+      "completion": "results/metrics/patse_replay_geometric/first_dialogue/lexical_summary.json",
+      "log": "results/logs/original_corpus_workflow/replay_geometry_asr.log",
+      "status": "completed_artifact",
+      "pid": 1526735,
+      "command": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.replay_geometric_scoring",
+        "lexical"
+      ],
+      "last_exit_code": 0
+    },
+    "reports": {
+      "failures": 0,
+      "pending": [
+        "aishell4_score",
+        "alimeeting_score",
+        "eda_score",
+        "ramc_repack_score",
+        "replay_budget",
+        "replay_geometry_acoustic",
+        "replay_geometry_asr",
+        "replay_score",
+        "replay_word_score",
+        "vox_score"
+      ],
+      "pid": 1531706,
+      "last_exit_code": 0,
+      "last_failure_unix": 1795286360.887975
+    },
+    "replay_full_geometry": {
+      "completion": "results/metrics/patse_replay_geometric/full_streamed/inference_complete.json",
+      "log": "results/logs/original_corpus_workflow/replay_full_geometry.log",
+      "status": "running",
+      "pid": 1526890,
+      "command": [
+        ".venv-gpu/bin/python",
+        "-u",
+        "-m",
+        "experiments.replay_geometric_full"
+      ]
+    },
+    "replay_full_geometry_score": {
+      "completion": "results/metrics/patse_replay_geometric/full_streamed/summary.json",
+      "log": "results/logs/original_corpus_workflow/replay_full_geometry_score.log",
+      "status": "waiting_on_required_artifact"
+    },
+    "aishell4_inference": {
+      "completion": "results/metrics/beyond_der_aishell4/complete.json",
+      "log": "results/logs/original_corpus_workflow/aishell4_inference.log",
+      "status": "completed_artifact",
+      "pid": 1515897
+    },
+    "alimeeting_inference": {
+      "completion": "results/metrics/beyond_der_alimeeting/complete.json",
+      "log": "results/logs/original_corpus_workflow/alimeeting_inference.log",
+      "status": "completed_artifact",
+      "pid": 1515898
+    },
+    "aishell4_score": {
+      "completion": "results/metrics/beyond_der_aishell4/summary.json",
+      "log": "results/logs/original_corpus_workflow/aishell4_score.log",
+      "status": "completed_artifact",
+      "pid": 1526581,
+      "command": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.mandarin_meeting_analysis",
+        "--corpus",
+        "aishell4"
+      ],
+      "last_exit_code": 0
+    },
+    "alimeeting_score": {
+      "completion": "results/metrics/beyond_der_alimeeting/summary.json",
+      "log": "results/logs/original_corpus_workflow/alimeeting_score.log",
+      "status": "completed_artifact",
+      "pid": 1528540,
+      "command": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.mandarin_meeting_analysis",
+        "--corpus",
+        "alimeeting"
+      ],
+      "last_exit_code": 0
+    },
+    "replay_exact_matched": {
+      "completion": "results/metrics/replay_matched_actions/whole/summary.json",
+      "log": "results/logs/original_corpus_workflow/replay_exact_matched.log",
+      "status": "waiting_on_required_artifact"
+    },
+    "replay_exact_bounds": {
+      "completion": "results/metrics/replay_matched_actions/whole/bounds/summary.json",
+      "log": "results/logs/original_corpus_workflow/replay_exact_bounds.log",
+      "status": "waiting_on_required_artifact"
+    },
+    "rsl_gain_full": {
+      "completion": "results/metrics/phasecoder_rsl_test/gain_whole/summary.json",
+      "log": "results/logs/original_corpus_workflow/rsl_gain_full.log",
+      "status": "waiting_on_required_artifact"
+    },
+    "replay_quality": {
+      "completion": "results/metrics/replay_processing_budget/quality_complete.json",
+      "log": "results/logs/original_corpus_workflow/replay_quality.log",
+      "status": "completed_artifact",
+      "pid": 1521966
+    },
+    "replay_budget": {
+      "completion": "results/metrics/replay_processing_budget/summary.json",
+      "log": "results/logs/original_corpus_workflow/replay_budget.log",
+      "status": "completed_artifact",
+      "pid": 1526839,
+      "command": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.replay_processing_budget"
+      ],
+      "last_exit_code": 0
+    },
+    "ramc_repack": {
+      "completion": "results/metrics/beyond_der_ramc_repack/complete.json",
+      "log": "results/logs/original_corpus_workflow/ramc_repack.log",
+      "status": "completed_artifact",
+      "pid": 1521982
+    },
+    "ramc_repack_score": {
+      "completion": "results/metrics/beyond_der_ramc_repack/summary.json",
+      "log": "results/logs/original_corpus_workflow/ramc_repack_score.log",
+      "status": "completed_artifact",
+      "pid": 1531224,
+      "command": [
+        ".venv/bin/python",
+        "-u",
+        "-m",
+        "experiments.ramc_analysis",
+        "--repack"
+      ],
+      "last_exit_code": 0
+    }
+  },
+  "published_inputs": [
+    "aishell4_score",
+    "alimeeting_score",
+    "eda_score",
+    "ramc_repack_score",
+    "replay_budget",
+    "replay_geometry_acoustic",
+    "replay_geometry_asr",
+    "replay_score",
+    "replay_word_score",
+    "vox_score"
+  ],
+  "supervisor_pid": 1522587,
+  "updated_unix": 1795292063.4283679,
+  "full_seven_reproductions_complete": false
+}

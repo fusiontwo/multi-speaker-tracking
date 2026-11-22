@@ -1,0 +1,28 @@
+make: Entering directory '/home/yereum/proj/multi-speaker/own/baseline/.runtime/jsalt_rir_build'
+g++ -fPIC -Wall -Wextra -c -O3 -std=c++11 rirgen.cpp
+rirgen.cpp: In function ‘std::vector<std::vector<double> > gen_rir(double, double, const std::vector<std::vector<double> >&, const std::vector<double>&, const std::vector<double>&, const std::vector<double>&, const std::vector<double>&, int, int, int, int, char)’:
+rirgen.cpp:226:54: warning: ‘reverberation_time’ may be used uninitialized [-Wmaybe-uninitialized]
+  226 |                 nSamples = (int) (reverberation_time * fs);
+      |                                  ~~~~~~~~~~~~~~~~~~~~^~~~~
+rirgen.cpp:169:22: note: ‘reverberation_time’ was declared here
+  169 |         double       reverberation_time;
+      |                      ^~~~~~~~~~~~~~~~~~
+g++ -shared -o librirgen.so rirgen.o
+make: Leaving directory '/home/yereum/proj/multi-speaker/own/baseline/.runtime/jsalt_rir_build'
+Processing ./.runtime/jsalt_rir_build
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Collecting resampy==0.4.3
+  Using cached resampy-0.4.3-py3-none-any.whl.metadata (3.0 kB)
+Using cached resampy-0.4.3-py3-none-any.whl (3.1 MB)
+Building wheels for collected packages: pyrirgen
+  Building wheel for pyrirgen (setup.py): started
+  Building wheel for pyrirgen (setup.py): finished with status 'done'
+  Created wheel for pyrirgen: filename=pyrirgen-0.0.0-cp311-cp311-linux_x86_64.whl size=43004 sha256=461d5fcbb9a063873a1595e1f00d0376b1075ea33a586dc09a265ab41ce9b298
+  Stored in directory: /tmp/pip-ephem-wheel-cache-7gcx0r0z/wheels/f3/c1/28/afade502dc6eb356b9d6c2d7db8f87895d008f52066bbc6c55
+Successfully built pyrirgen
+Installing collected packages: resampy, pyrirgen
+Successfully installed pyrirgen-0.0.0 resampy-0.4.3
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: /home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python -m pip install --upgrade pip

@@ -1,0 +1,44 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/experiments/mmau_direct_analysis.py", line 116, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/experiments/mmau_direct_analysis.py", line 41, in main
+    for value,g in df.groupby(field):
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/pandas/core/groupby/ops.py", line 641, in get_iterator
+    splitter = self._get_splitter(data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/pandas/core/groupby/ops.py", line 661, in _get_splitter
+    self.ngroups,
+    ^^^^^^^^^^^^
+  File "pandas/_libs/properties.pyx", line 36, in pandas._libs.properties.CachedProperty.__get__
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/pandas/core/groupby/ops.py", line 823, in ngroups
+    return len(self.result_index)
+               ^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/pandas/core/groupby/ops.py", line 827, in result_index
+    return self.result_index_and_ids[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pandas/_libs/properties.pyx", line 36, in pandas._libs.properties.CachedProperty.__get__
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/pandas/core/groupby/ops.py", line 835, in result_index_and_ids
+    levels = [
+             ^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/pandas/core/groupby/ops.py", line 836, in <listcomp>
+    Index._with_infer(ping.uniques, copy=False) for ping in self.groupings
+                      ^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/pandas/core/groupby/grouper.py", line 633, in uniques
+    return self._codes_and_uniques[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "pandas/_libs/properties.pyx", line 36, in pandas._libs.properties.CachedProperty.__get__
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/pandas/core/groupby/grouper.py", line 702, in _codes_and_uniques
+    codes, uniques = algorithms.factorize(  # type: ignore[assignment]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/pandas/core/algorithms.py", line 1008, in factorize
+    codes, uniques = factorize_array(
+                     ^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/pandas/core/algorithms.py", line 774, in factorize_array
+    uniques, codes = table.factorize(
+                     ^^^^^^^^^^^^^^^^
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7940, in pandas._libs.hashtable.PyObjectHashTable.factorize
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7849, in pandas._libs.hashtable.PyObjectHashTable._unique
+TypeError: unhashable type: 'list'

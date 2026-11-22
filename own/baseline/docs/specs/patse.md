@@ -1,0 +1,60 @@
+# PATSE — implementation specification and audit
+
+[2026-11-22 공개 자료, 실제 감독 학습, 동일 음원의 복구·화자 ID 검증 및 실행 명령](../measured_recovery_followup.md)
+
+Sources: [paper](https://arxiv.org/abs/2606.29497), [author audio demo](https://exp-demos.github.io/PATSE-audio-demo/), official TIGER precursor in `vendor/tiger`. No exact PATSE source or trained checkpoint was identified in the checked author/demo locations. The TIGER separator is not itself PATSE. A connected paper-based network now implements the complete stated topology, with unpublished details explicitly chosen below. It is not a trained reproduction.
+
+## Architecture and interfaces
+
+Input waveform [B,M,L] and target DOA, with verified microphone geometry. Shared TIGER encoder performs complex STFT and band split per microphone; encoded tensor is [B,M,N,K,T] in the paper. Our MCFF utility takes the equivalent feature-last layout [B,M,K,T,N]. TAC-style transform/average/concatenate fuses across channels, preserving a residual, then averages microphones to one [B,K,T,N] stream. A DOA-guided spatial encoder operates on all M(M-1)/2 microphone pairs. Band-specific stacked self-attention refines these features; a linear FiLM generator produces gamma/beta for the TIGER features. The original TIGER FFI separator and band restore/iSTFT then produce one target waveform.
+
+The implementation paragraph specifies T as two Conv2D/PReLU layers and F as one Conv2D/PReLU layer. `ConvMCFF` implements this topology. `model.SpatialEncoder` projects all four IPD/PSF features within each original TIGER band, refines each microphone pair through stacked temporal self-attention, then aggregates pairs. No band or pair is discarded. The published text does not specify attention axes, dimensions, depth, aggregation or the convolution kernels; the configuration below records reconstruction choices rather than author facts.
+
+## Equation–code correspondence
+
+| Equation | Code | Scope |
+|---|---|---|
+| Eq. 1 full extraction | `model.PATSE.forward` | Full multichannel waveform → conditioned target waveform; actual real-array forward/backward |
+| Eqs. 2–4 MCFF | `components.MCFF`, `ConvMCFF` | Exact stated two-layer/one-layer Conv2D topology; widths/kernels explicitly required; channel permutation/gradient test |
+| Eqs. 5–6 pair IPD | `components.pair_features` | Lexicographic i<j, angle(Xi conj Xj), cos/sin |
+| Eq. 7 theoretical phase | `components.theoretical_phase`, `model.phases_from_geometry` | Pair-relative formula and equivalent Cartesian projection; verified coordinates and unit direction required |
+| Eqs. 8–9 PSF and concatenation | `components.pair_features` | sin(TPD-IPD), cos(TPD-IPD), after IPD cos/sin |
+| Spatial self-attention | `model.SpatialEncoder` | Complete per-band stacked attention; unpublished fine settings declared below |
+| Eqs. 10–11 FiLM | `components.SpatialConditioner` | Supplied linear projections; gamma*features+beta |
+| Eqs. 12–14 activity-aware objective | `components.activity_aware_loss` | Silent log energy plus non-silent negative SNR, alpha .005 |
+
+The displayed Eq. 7 writes a target angle without a full global-to-pair convention. A global azimuth cannot simply be reused for all differently oriented pairs: the implemented utility requires an explicit pair-relative angle. The loss uses the sum of squared silent samples, not mean energy, and non-scale-invariant SNR. Silence segmentation and epsilon are explicit inputs because the original exact rule is not established. Undefined empty-region cases are rejected.
+
+## Recipe and original experiments
+
+TIGER-Large is the cited backbone. The exact linked [TIGER-speech checkpoint](https://huggingface.co/JusperLee/TIGER-speech) revision `f0340340b2d9bbf72074edf8c076dcab59a10ba2` is now downloaded and838 tensors load strictly into the original source. SHA256 `7e5fac7a9083c94b3a00c524f323188d4dd19ef09a54c29d1fec12ac114922db`;821,932parameters. `run.py` executed its original two-source mono forward on a real4.2966s LibriCSS interval; this is backbone validation, not PATSE. The original decoder enforces masks summing to one: naively setting `num_sources=1` forces a real mask1/imaginary mask0 and returns the mixture. A faithful one-target decoder adaptation therefore cannot be inferred simply by changing that argument; the author's exact change is unresolved.
+
+Training uses 50 h simulated dialogues and 6 h validation, gpuRIR, a four-channel circular array of radius 0.032 m, rooms [3,3,2.4] to [10,8,4] m, RT60 .2–.8 s, interspeaker separation >=.3 m, speaker-relative SNR 0–5 dB and DNS noise at mixture SNR 0–20 dB. Learning rate is 5e-4. Inference uses 4 s chunks with 2 s overlap and target-conditioned direct stitching. Original evaluation uses LibriReplay-DOA (456 recordings/~7 h), including angular configurations, and English TEIDAN sessions 01–05 (~2.5 h); these are not the local LibriCSS corpus. The public LibriReplay-DOA test metadata and first WAV header were retrieved (4channels,16kHz); no original train/dev simulation or ordered microphone-coordinate file was identified there. See `docs/asset_search.md`.
+
+## Validation and unavailable evaluation
+
+`ReconstructionConfig` specifies two separate Transformer layers per band, width128, four heads, FFN512, pre-normalization and dropout0.1. The projection is shared across pairs within a band; attention operates over time per pair and outputs are averaged across pairs. MCFF uses hidden/transform width128 and three 1×1 convolutions. FiLM uses two learned linear128→128 maps. The target decoder keeps TIGER's PReLU and gated complex-mask topology with one output and reference channel0, but removes the across-source sum constraint that would otherwise force an identity output. These are explicit, unconfirmed reconstruction decisions. The original pretrained BN and FFI modules are reused; MCFF, spatial encoding, FiLM and target decoding are newly initialized. This is not a remapped two-speaker checkpoint.
+
+`validate_network.py` executes the complete 27,660,971-parameter network on four seconds from LOCATA dev/task1/recording2, original channels0–3, jointly resampled48→16kHz. The array coordinates and target direction come from measured metadata. The fixed mid-interval target direction is oracle information used only for software validation. Output is exactly64,000 samples and changes when the requested direction is reversed as a counterfactual conditioning test. Every active module receives finite gradients and one Adam5e-4 update executes. The objective is **output energy for a gradient contract**, not Eq12–14 supervised training; no aligned clean reference is assumed and no quality metric is reported. Seed2026, complete input/source hashes, outputs and gradient counts are in `results/logs/patse_connected_network_validation.json`. Runtime is shared-device software timing, not a benchmark.
+
+The first full backward attempts exceeded available GPU memory; their failed receipts are retained. Activation recomputation now wraps each spatial band and each original full TIGER FFI iteration. No block, iteration, dimension or precision is reduced. An independent original-TIGER training-mode test restores its dropout RNG and verifies **bitwise identical outputs, input gradients and parameter gradients**, recorded in `patse_checkpointing_parity.json`. The completed full-array check allocates3,000,242,176GPU bytes. The spatial recomputation unit test likewise checks dropout and all parameter gradients exactly.
+
+Full PATSE training, trained long-form evaluation/VAD and original evaluations remain unexecuted. The four requested local speech datasets lack verified per-speaker DOA/trajectory; guessed azimuths and channel-to-coordinate mappings are prohibited. Measured LOCATA metadata enables the separate software contract, not evaluation on the original PATSE benchmark. Completion still requires the 50h/6h simulated training inputs (or a fully specified faithful generation), complete training and task-appropriate reference/conditioning data. Unpublished choices remain fidelity limits even after implementation.
+
+## Uniform target-preserving session inference
+
+`session_inference.extract_session` uses the published4s window/2s overlap and preserves the supplied target order across all chunks without cross-chunk permutation or GT assignment. The original paper specifies permutation-free concatenation but not which overlapping samples survive. The named local `midpoint_cut_with_zero_tail_padding` profile therefore explicitly records midpoint overlap cuts and right-zero padding. This is an implementation choice, not an author-verified seam rule. Tests establish exact sample coverage, constant target identities and unchanged length.
+
+`validate_session.py` actually processes the entire LOCATA dev/task1/recording2 input, including its non250ms tail:87190samples at16kHz after joint48kHz downsampling, original channels0–3, two4s windows. A fixed measured static-source direction conditions both chunks. Output, exact chunk boundaries, hashes and execution receipt are retained under `results/metrics/patse_session_validation/`. The new PATSE modules are untrained; no extraction quality or ASR/VAD score is inferred.
+
+## Supervised optimization implementation follow-up
+
+`training_data.SupervisedDataset` requires verified, hash-pinned aligned mixture/target/activity/geometry records and rejects Train/Dev overlap in sessions, rooms, speakers, source utterances and file hashes. Missing labels are never synthesized. `training.objective` forms Eq7 from the supplied coordinates/unit direction and applies Eq12–14 independently per example before the explicit mean batch reduction. The paper does not specify optimizer, batch size, epoch count, epsilon, clipping, scheduler or selection rule. These are required CLI choices or documented local policies; Adam5e-4, fixed LR and minimum mean Dev-loss selection are not falsely presented as the author recipe. Epoch checkpoints preserve optimizer and all RNG states.
+
+`supervised_inference.load_supervised` strictly loads the complete model configuration/state and excludes analytic software checkpoints. `supervised_inference.main` runs the published4s/2s target-preserving session path using independently supplied oracle/estimated conditioning metadata. The subsequent frozen Silero/Whisper control covers all 285 clean LibriReplay streams and the empirical target path covers 65 dialogues at four placements. The fully trained author end-to-end benchmark remains open.
+
+`validate_supervised.py` executed the full27,660,971-parameter network on an explicitly analytic four-channel plane-wave fixture. Its purpose is Eq12–14/gradient/optimizer/checkpoint verification. It is not real speech, simulated room training or evidence of extraction quality. The first update and saved-state next-update comparison completed; all connected gradients were finite, all next-update parameters matched bitwise in this execution, and peak allocation was3,703,879,680 bytes. Original adaptive-pooling and memory-efficient attention CUDA backward are potentially nondeterministic, so repeat executions are checked against declared FP32 tolerances and retain warnings. No universal bitwise guarantee is made.
+
+An actual upstream detail was exposed: `UConvBlock.forward` builds `x_fused[-1]` but the return graph never uses it (original lines313–326). Exactly18 parameter tensors in the two last `loc_glo_fus` modules therefore have no gradient. The complete weights/source remain unchanged; `training.upstream_disconnected_parameters` permits only this precise structurally audited set. A separate test confirms the same missing-gradient set in unchanged upstream forward/backward. All remaining parameters must receive finite gradients. Prior failed strict-determinism and missing-gradient receipts are retained, not overwritten.
+
+Evidence: `results/metrics/patse_supervised_contract_v3/summary.json`, `results/logs/patse_supervised_contract_v3_receipt.json`. Original50h/6h training, held-out task evaluation and missing author configuration details remain unresolved.

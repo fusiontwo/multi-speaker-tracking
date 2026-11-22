@@ -1,0 +1,1489 @@
+PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for
+                          Multimodal LLMs
+
+
+Artem Dementyev * 1 Wazeer Zulfikar * 2 1 Sinan Hersek 3 Pascal Getreuer 1 Anurag Kumar 1 Vivek Kumar 1
+
+
+                           Abstract                                generation AI assistants. Thanks to the proliferation of inex-
+                                                                   pensive, small MEMS omnidirectional microphones, most
+        Current multimodal large language models                   modern devices—from home assistants to wearables—are
+        (LLMs) process audio as a mono stream, ignoring            already equipped with microphone arrays capable of cap-
+        the rich spatial information essential for embodied        turing this spatial data. However, despite the ubiquity of
+        AI. Conversely, existing spatial audio models are          this hardware, its potential for spatial audio understanding
+        constrained to fixed microphone geometries, pre-           remains largely untapped.
+        venting their deployment across diverse devices.
+        We present PhaseCoder, a transformer-only spa-             Recent research has shown that LLMs can be fine-tuned
+        tial audio encoder that is inherently agnostic to          for understanding and reasoning with spatial audio (Zheng
+        microphone geometry. By taking raw multichan-              et al., 2024; Tang et al., 2024). However, these approaches
+        nel audio and microphone coordinates as inputs,            lack a universal spatial representation. Because of the vast
+        PhaseCoder performs accurate localization and              diversity of microphone geometries, a separate encoder
+        produces robust spatial embeddings. We demon-              must be trained for every new device, and the fine-tuned
+        strate that the Gemma 3n LLM can be fine-tuned             LLM is then locked to that exact geometry. This greatly
+        to process and reason over the “Spatial Audio              limits the main generalization advantage of LLMs. Using
+        Tokens” produced by our encoder. PhaseCoder                microphone-agnostic representations such as Ambisonics
+        achieves state-of-the-art results on microphone-           is an option (Tang et al., 2024); however, recording them
+        invariant localization benchmarks and, for the first       requires specialized hardware, such as a tetrahedral micro-
+        time, enables an LLM to perform complex spatial            phone array1 or a high-order spherical array2 , which are
+        reasoning and targeted transcription tasks from            often too bulky for consumer devices. Alternatively, ar-
+        an arbitrary microphone array. Our models are              bitrary microphone arrays can be converted to Ambison-
+        publicly released at https://github.com/                   ics (Gayer et al., 2024) or custom array-agnostic formats,
+        google-deepmind/phasecoder.                                but this requires device-specific beamformers. Furthermore,
+                                                                   an additional encoder is still required to convert Ambisonics
+                                                                   into spatial audio embeddings. Separately, recent research
+1. Introduction                                                    has shown the possibility of training microphone-geometry-
+                                                                   agnostic models that operate on raw audio for sound local-
+While current multimodal large language models (LLMs)              ization (Baek et al., 2025). However, these approaches have
+understand spoken words in a single-channel audio stream,          not yet been integrated with LLMs for complex tasks such
+they operate largely “audio-blind” to the rich information         as question answering and reasoning.
+that spatial sound provides about the real world. In con-
+                                                                   In this paper, we bridge the gap between universal spatial
+trast, spatial audio understanding is fundamental to many
+                                                                   audio encoding and its understanding by LLMs. To do so,
+living organisms; it enables humans to communicate in
+                                                                   we develop PhaseCoder, a microphone-geometry-agnostic
+noisy environments (the “cocktail party effect”) and owls
+                                                                   spatial audio encoder for LLMs. The PhaseCoder name
+to pinpoint the movement of prey, such as mice, deep in
+                                                                   stems from the fact that spatial information is largely en-
+the snow (Takahashi, 2010). Similarly, spatial awareness
+                                                                   coded in small phase differences between microphones in
+is critical for embodied intelligence in robotics and next-
+                                                                   an array, as shown in Figure 2. It is designed to work with
+    *
+   Equal contribution 1 Google DeepMind, Cambridge, USA            omnidirectional microphones (e.g., MEMS), as they are
+2
+ Media Lab, MIT, Cambridge, USA 3 Google AR, Seattle, WA.          ubiquitous in consumer electronics. To ground the local-
+Correspondence to: Artem Dementyev <artemd@google.com>.            ization data to physical geometry, the coordinates of each
+Proceedings of the 43 rd International Conference on Machine          1
+                                                                          e.g., the Sennheiser AMBEO VR Mic or Røde NT-SF1.
+Learning, Seoul, South Korea. PMLR 306, 2026. Copyright 2026          2
+                                                                          e.g., the mh Eigenmike em32.
+by the author(s).
+
+                                                               1
+               PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+                           Audio encoder                                architectures have been shown to be especially effective
+        Microphone array                                                in processing multichannel audio (Chakrabarty & Habets,
+                           mono              Multimodal
+                                                LLM                     2017; Yalta et al., 2017). Another active area is Sound
+                                                                        Event Localization and Detection (SELD), which aims to
+                                                                        combine sound localization and classification into a single
+                                                                        model (Adavanne et al., 2018). These models are typically
+       mic coordinates                                                  trained on a single microphone geometry and do not work
+                            PhaseCoder       tokens
+                                                                        if the geometry or the number of microphones changes.
+Figure 1. Overall system diagram. The spatial audio tokens are          Recently, new learning-based approaches have emerged
+injected into the LLM alongside the existing “mono” audio tokens.
+                                                                        that are microphone-array-invariant. Neural-SRP (Grinstein
+                                                                        et al., 2023) is the first instance of such a model. The
+                                                                        model extracts pairwise features from the cross-correlation
+microphone are consumed by PhaseCoder. In many devices,
+                                                                        between microphone pairs, along with the microphone coor-
+these coordinates can be obtained from the API, such as in
+                                                                        dinates. The features are summed and processed by a global
+the Android OS3 .
+                                                                        multilayer perceptron (MLP) network to determine the di-
+The contributions of this paper are as follows:                         rection of arrival. Another approach (Schwartz et al., 2023)
+                                                                        is to implicitly integrate the microphone geometry into spa-
+   • We develop PhaseCoder, a novel, transformer-only
+                                                                        tial images based on pairwise features. A vision-inspired
+     spatial audio encoder that is agnostic to microphone
+                                                                        U-Net model then estimates the direction of arrival. Closest
+     geometry. By taking microphone coordinates and mul-
+                                                                        to our work is GI-DOAEnet (Baek et al., 2025), which im-
+     tichannel audio as input, the encoder performs denois-
+                                                                        proves localization by using latent features and positional
+     ing, spatial localization, and distance estimation. It
+                                                                        embeddings derived from the microphone coordinates.
+     achieves state-of-the-art results among microphone-
+     invariant encoders on multiple localization benchmarks             Previous microphone-invariant models have focused on
+     and is computationally efficient.                                  audio localization tasks and have not been used to pro-
+   • We demonstrate that the encoder produces robust,                   duce embeddings for LLMs. While Vision Transformers
+     microphone-independent representations—“spatial au-                (ViT) (Dosovitskiy et al., 2020) and Audio Spectrogram
+     dio tokens”—which are suitable for downstream tasks.               Transformers (AST) (Gong et al., 2021) have been effective
+     We validate this by fine-tuning the Gemma 3n LLM to                for creating embeddings, their transformer encoder archi-
+     understand and reason with these spatial tokens along-             tecture has not yet been applied to the task of microphone-
+     side its existing mono audio tokens (Figure 1).                    invariant spatial localization, which has thus far been domi-
+   • We investigate and evaluate novel capabilities of the              nated by more complex hybrid architectures.
+     fine-tuned model, specifically spatial reasoning and the
+     ability to transcribe speech from a target direction.              2.2. Representations of Spatial Audio for LLMs
+                                                                        Speech-focused mono audio understanding is present in
+Conflict of Interest Disclosure. The authors are em-                    many state-of-the-art multimodal LLMs. For example,
+ployed by Google, which leads the development of the                    Gemma 3n (Team et al., 2025) is pretrained using the mono
+Gemma and Gemini models evaluated in this paper.                        USM (Universal Speech Model) (Zhang et al., 2023) en-
+                                                                        coder, mostly for transcription tasks. Furthermore, audio-
+2. Previous Work                                                        specific foundational models that understand speech and
+                                                                        other sounds have been demonstrated (Goel et al., 2025).
+2.1. Microphone-Agnostic Localization
+                                                                        Recognizing an absence of spatial audio research, recent
+Classical audio localization algorithms typically operate by            papers have begun to investigate how spatial audio under-
+using cross-correlation between pairs of microphones (Rui               standing can be added to LLMs. In most cases, the suc-
+& Florencio, 2003) or a steered beam response (Valin                    cessful approach is to fine-tune a large language model
+et al., 2004). Such algorithms are “microphone-geometry-                with some kind of spatial audio representation and a text
+agnostic” in the sense that different geometries can be given           output target. In an early example (Tang et al., 2024),
+as algorithmic input parameters. However, classical al-                 Whisper encoder embeddings were combined with inten-
+gorithms struggle to adapt in noisy real-world conditions,              sity vectors and used to fine-tune a Llama model on spa-
+whereas machine learning approaches have been shown                     tial speech tasks. Closest to our architecture, BAT (Zheng
+to be more robust. Convolutional neural network (CNN)                   et al., 2024) introduced Spatial-AST, a dedicated encoder
+  3
+    https://developer.android.com/reference/                            to produce soft spatial embeddings. A Llama V2 model
+android/media/MicrophoneInfo                                            was fine-tuned with those embeddings to understand spatial
+
+                                                                    2
+               PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+audio. However, BAT did not extend to arbitrary spatial                    3. Methods
+audio; it worked on binaural (2-channel) audio only and
+did not process speech. Another smart-glasses-centric ap-                  3.1. PhaseCoder: Spatial Audio Encoder
+proach in Directional-SpeechLlama (Xie et al., 2025) and                   This section describes the architecture and training of
+M-BEST-RQ (Yang et al., 2025) is to use Non-Linearly Con-                  PhaseCoder. The overall architecture is shown in Figure 3.
+strained Minimum Variance (NLCMV) beamforming to cap-
+ture spatial audio information. While beamformer output is                 Input Audio Features We first process the raw audio from
+microphone-geometry-agnostic for ego-centric devices (e.g.,                each of the C microphone channels. We compute the Short-
+glasses), the beamformers do not generalize to arbitrary de-               Time Fourier Transform (STFT) using a 256-sample Hann
+vices. In another approach, ELSA (Devnani et al., 2024) was                window with a 50% overlap (128-sample hop). The audio
+pre-trained from scratch using contrastive learning between                sampling rate is 16 kHz. This process yields 33 STFT
+spatial audio and text embeddings. Overall, previous works                 frames (a total of 250 ms) for the model input, ultimately
+have not demonstrated microphone-geometry-agnostic en-                     producing a spatial audio token.
+coders for use with LLMs.                                                  For a real-valued input, an STFT with a window size of N =
+                                                                           256 produces N/2 + 1 = 129 complex frequency bins. We
+2.3. Editing and Generation                                                extract the magnitude and phase for each of these 129 bins
+                                                                           and concatenate them, resulting in an initial feature vector
+Recent spatial audio generation and editing systems further
+                                                                           of dimension 129 + 129 = 258 4 . This 258-dimensional
+motivate the need for rich spatial representations. Spatial-
+                                                                           vector is then passed through a linear projection layer to
+Sonic (Sun et al., 2025) conditions a latent diffusion model
+                                                                           produce the final D = 256-dimensional embedding.
+on spatial-aware encoders and azimuth state matrices. Simi-
+larly, ViSAGe (Kim et al., 2025) autoregressively generates                We define a patch as this final D-dimensional embedding
+first-order Ambisonics from silent video using directional                 for a single microphone at a single time frame. The frame
+and visual guidance. Furthermore, systems like SALM (Hu                    (F = 33) and channel (C) dimensions are then flattened
+et al., 2025) and SmartDJ (Lan et al., 2026) integrate lan-                to create a single input sequence of length L = F × C.
+guage models into the editing process; SALM learns struc-                  The final input tensor passed to the encoder has the shape
+tured audio embeddings for flexible editing, while SmartDJ                 B × L × D, where B is the batch size.
+decomposes high-level instructions into atomic spatial edit
+                                                                           Positional Embeddings Since the flattened patch embed-
+operations executed by a diffusion model. These works
+                                                                           dings (B × L × D) contain no explicit temporal or spatial
+suggest that universal spatial audio encoders could serve not
+                                                                           information, we inject this by summing three distinct types
+only for reasoning but also as control signals for generation
+                                                                           of positional embeddings. We use fixed embeddings rather
+and editing pipelines.
+                                                                           than learned ones to support a variable number of micro-
+                                                                           phones (C).
+                                                                             1. Sequential Embedding: A standard 1D sinusoidal
+                                                                                positional embedding is added to each patch based on
+                                                                                its position in the flattened sequence (from 1 to L).
+                                                                             2. Frame Embedding: To help the model group infor-
+                                                                                mation from the same time step, a separate sinusoidal
+                                                                                embedding based on the frame index (f ∈ [1, F ]) is
+                                                                                added. This embedding is identical for all patches
+                                                                                belonging to the same frame.
+                                                                             3. Microphone Positional Embedding: To encode the
+                                                                                array geometry, we add a microphone-specific position
+                                                                                embedding to each patch. We adapt the phase modu-
+                                                                                lation embeddings introduced in GI-DOAEnet (Baek
+                                                                                et al., 2025), which we found were more stable to train
+                                                                                than the proposed frequency modulation embeddings.
+                                                                           To calculate microphone positional embeddings, first, Carte-
+                                                                           sian microphone coordinates are converted to spherical coor-
+Figure 2. Visualization of input (raw audio) and classification            dinates relative to the centroid, as described by the equations
+heads of PhaseCoder. Top: Slice of four microphone channels raw
+                                                                               4
+audio, showing phase differences, which can be used to determine                 Practically, 2 of the 258 dimensions are unnecessary, as they
+the direction of arrival. Bottom: Class probability for distance and       are DC and Nyquist bins, which are real-valued.
+azimuth over time.
+
+                                                                       3
+                  PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+
+
+ Step 1: PhaseCoder Training                                              Ground Truth       Step 2: LLM Finetuning
+                                                             logits         (one-hot)
+                                                  Dense     elevation                                                                 [Hello, how is the weather?]
+
+
+                           Dense
+
+                                   Dense
+                                                  Dense     azimuth                                           next token prediction
+                                                  Dense     distance
+                  [CLS]
+                                                                                                           LoRA                  Gemma 3n 4B
+                                                                            spatial soft
+                             Transformer encoder (5 blocks)
+                                                                              token
+
+ Frame            F[0]     F[1]    F[1]    F[1]      F[2]   F[2]   F[2]                                Projection       Projection                 Projection
+ embedding
+                           +         +     +         +      +       +
+ sequential                P[0]     P[1]   P[2]      P[3]   P[4]   P[5]                     spatial                                       audio
+ embedding                                                                                   soft                                         soft
+                           +         +     +         +      +      +                        tokens                                        tokens
+ mic positional
+ embedding
+                   +       M[1]    M[2]    M[3]      M[1]   M[2]   M[3]
+                            +        +     +          +     +      +
+ patch                                                                                                PhaseCoder        Audio Encoder              Text Tokenizer
+                E[CLS]     E[1]    E[2]    E[3]      E[4]   E[5]   E[6]
+
+
+multi-channel                                                                                mic positional
+                                           Projection
+   audio                                                                                     embeddings
+                                                                                                                       mix to mono
+                                                                                                                                       Instruction. Example: transcribe
+                          [mag, [mag, [mag, [mag, [mag, [mag,
+                                                                                                                                             speaker at 30 degrees
+                          phase] phase] phase] phase] phase] phase]
+ Spectrograms
+            mic 1
+                                                                                             microphones        Multichannel audio
+                                                                                                                                               trainable parameters
+            mic 2                                                                            coordinates
+            mic 3
+                frame 1 frame 2                                                                (xi, yi, zi)                                    frozen weights
+                                                                          Time
+
+Figure 3. Detailed model architecture. Left: PhaseCoder model architecture and training. The spatial encoder is trained to predict
+discretized spatial coordinates (azimuth, elevation, distance) using a cross-entropy objective (LCE ). For clarity, only two frames from
+three microphones are shown. Right: Adding spatial tokens to the Gemma 3n language model. The PhaseCoder input is added to the
+existing input pillars (mono audio and text). Down-mixing to mono can be done with various techniques, such as averaging channels or
+selecting one channel.
+
+in Appendix A.                                                                             blocks, each containing a 4-head self-attention layer and
+                                                                                           a position-wise feedforward network (FFN). The inner di-
+Second, the positional embedding Pi for each microphone
+                                                                                           mension of the FFN is also set to 256 (a 1× expansion)
+channel (index i) is calculated. This positional embedding
+                                                                                           to reduce the model size. The total architecture comprises
+is a D = 256-dimensional vector, created as:
+                                                                                           approximately 6 million parameters.
+                                          
+                           cos(2πβv + θi )                                               Following the ViT approach, we prepend a single, learnable
+                          sin(2πβv + θi ) 
+             Pi = αri                                                                   [CLS] token to the input sequence of audio patches (B ×
+                         cos(2πβv + ϕi ) ,
+                                           
+                                                                                         (L + 1) × D). After processing through the encoder blocks,
+                           sin(2πβv + ϕi )                                               the final hidden state corresponding to this [CLS] token is
+                                                                                         used as the aggregate representation for downstream tasks.
+where α = 7.0 and β = 4.0 are constants from the original
+                                                                                         The [CLS] token is randomly initialized using the Glorot
+GI-DOAEnet, ri is the radius, θi is the elevation, and ϕi is
+                                                                                         uniform initializer at the start of training.
+the azimuth.
+                                                                                           This [CLS] token’s output state is passed through a 2-layer
+The base vector v is defined as a uniform sequence:
+                                                                                           MLP (each layer with 256 input/output dimensions and a
+                            4
+                              
+                                            D
+                                                ⊤                                         ReLU activation) to produce a final spatial audio embed-
+                   v=          0, 1, . . . , − 1 ,                                         ding (also acting as spatial soft tokens), which is used in
+                            D               4
+                                                                                           downstream LLM tasks. One spatial token is produced
+where D = 256 is the embedding dimension.                                                  independently of the number of input audio channels.
+Backbone We employ a Transformer encoder backbone,                                         Finally, this spatial embedding is fed into three separate
+similar in principle to the ViT architecture (Dosovitskiy                                  one-layer MLP prediction heads—one each for distance, az-
+et al., 2020). The model’s embedding dimension is D =                                      imuth, and elevation. Each head terminates in a softmax
+256. The backbone consists of 5 standard Transformer                                       activation to produce a probability distribution over the dis-
+
+                                                                                    4
+               PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+crete bins for its respective attribute for the entire 250 ms           model to handle empty inputs, we apply a 5% dropout rate
+audio input. These heads provide the loss signal for end-               to the speech source (resulting in silence) and a separate
+to-end training and serve as the final output layers for our            5% dropout rate to the distractor source (resulting in a clean
+classification tasks. The azimuth head has 38 classes, the              signal).
+elevation head has 18 (roughly a 10-degree resolution for
+                                                                        Two-Stage Training Strategy We observed, similar to pre-
+both), and the distance head has 13 (0.5-meter bins). An
+                                                                        vious works (Zheng et al., 2024; Baek et al., 2025), that
+extra label is added to each class to indicate the absence of
+                                                                        training the model on the full, noisy data distribution from
+speech. An example of this distribution is shown in Figure 2.
+                                                                        scratch was challenging. We therefore adopt a two-stage
+                                                                        curriculum learning strategy. The model is first trained for
+3.2. PhaseCoder Supervised Training                                     670k steps using only the clean, noise-free speech snippets.
+Training Objective We use a weighted sum of cross-entropy               We manually stopped this stage as the validation loss began
+losses for the three one-hot classification heads as the train-         to increase. We then fine-tune the model for an additional
+ing objective:                                                          30k steps, introducing the distractor sounds and SNRs as
+                                                                        described in the data generation section.
+         L = λ1 Lazimuth + λ2 Lelevation + λ3 Ldistance
+                                                                        Implementation Details Training was conducted on 8
+We set the hyperparameters to λ1 = 1.0, λ2 = 1.0, and                   Google TPU v5p accelerators (split across two host ma-
+λ3 = 0.5. These values were determined empirically to bal-              chines) with a total batch size of 512. We use the AdamW
+ance the contributions of the angular and distance estimation           optimizer (Loshchilov & Hutter, 2017) with a cosine decay
+tasks.                                                                  learning rate scheduler and 2000 warm-up steps.
+We chose a categorical approach (cross-entropy loss) instead            For Stage 1, we used a peak learning rate of 1 × 10−4
+of regression for localization because sound localization               decaying to an end learning rate of 1 × 10−5 for 1.5M
+is inherently approximate; thus, estimating a probability               steps. For Stage 2, we used a lower peak learning rate of
+distribution over discrete bins is more suitable.                       1×10−5 decaying to an end learning rate of 9×10−6 . Stage
+Synthetic Data Generation We train the model using                      1 training took 14 days, and Stage 2 spanned 17 hours.
+purely synthetic data due to the lack of high-quality, la-
+beled real-world data with varying microphone geometries.               3.3. Fine-tuning for Spatial Audio Understanding
+Clean speech snippets are sourced from the LibriSpeech                  Synthetic Spatial Reasoning Dataset Due to the lack of
+dataset (Panayotov et al., 2015) and convolved with simu-               existing speech reasoning datasets with variable microphone
+lated Room Impulse Responses (RIRs).                                    geometries, we created a synthetic Question-Answer (QA)
+We generated 1.5 million unique RIRs using an acoustic                  dataset comprising four tasks. Specific prompts and QA
+room simulator based on the image-source method (Allen                  pairs are detailed in Appendix D. Following the PhaseCoder
+& Berkley, 1979). For each RIR, an array of three to eight              training methodology, we generated data using LibriSpeech
+microphones was randomly placed within a sphere of 7 to                 and synthetic Room Impulse Responses (RIRs) with random
+18 cm in diameter. An upper bound of 8 microphones was                  8-microphone geometries and no noise mixing. Unlike the
+used for practical compute reasons, as convolutions take                encoder’s training, we used full audio segments (removing
+significant time. The minimum source-to-array distance                  clips longer than 15 seconds) instead of 250 ms clips. To
+was 0.1 m, and the source position was random. Room                     simulate a multi-speaker environment, two distinct audio
+dimensions were randomly generated up to 10.5 m in width,               segments were concatenated without overlap. To increase
+10.5 m in length, and 5.0 m in height. Wall materials were              robustness, we applied a 5% chance of randomly dropping
+randomly selected from 13 possible options. The mean                    either one or both speakers from the scene. Each task had a
+RT60 was 0.47 s (min: 0.08, max: 1.42). The resulting                   maximum of 5,000 examples.
+audio is segmented into 4 million 250 ms snippets.                      The original mono LibriSpeech audio served as input to the
+The ground truth azimuth and elevation angles were calcu-               Gemma audio encoder. The transcripts were sourced from
+lated relative to the centroid of the microphone array, as              LibriSpeech-PC (Meister et al., 2023) for their corrected
+described in Appendix B. Therefore, the model learned to                punctuation and capitalization. We designed four tasks of
+output localization angles in relation to the global coordinate         increasing difficulty to train the model to understand, reason
+system independently of the array geometry.                             about, and temporarily align spatial embeddings with audio
+                                                                        content. The tasks are defined as follows:
+For noise augmentation, we use distractor sounds from the
+Freesound dataset (Fonseca et al., 2017). When a distractor                • Task 1: Source Localization. The model receives
+is active, it is added to the clean signal at a randomly selected            spatial embeddings for 0-2 speakers and must output
+signal-to-noise ratio (SNR) from -5 to 15 dB. To teach the                   their localization data (azimuth, distance, elevation) in
+
+                                                                    5
+              PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+     text format. This task trains the model to interpret and        layers of the Gemma model, while the new spatial projection
+     articulate the new spatial tokens.                              layer was trained from scratch. We used LoRA parameters
+   • Task 2: Spatial Reasoning. The model answers ’yes’              of rank r = 8, α = 16, and a dropout rate of 0.1.
+     or ’no’ to questions about the spatial relationships of
+                                                                     The model was trained using a standard auto-regressive ob-
+     the sources (e.g., ”Is speaker 1 to the left of speaker
+                                                                     jective, minimizing the cross-entropy loss for next-token
+     2?”). This trains the model to reason over the spatial
+                                                                     prediction on the provided QA-pair answers. Training was
+     embedding space. The dataset was balanced to have
+                                                                     conducted on a single NVIDIA H100 GPU with a batch
+     the same number of yes and no answers.
+                                                                     size of 1 and 8 gradient accumulation steps, resulting in an
+   • Task 3: Spatial Transcription. Extending Task 1,
+                                                                     effective batch size of 8. We employed a 5-stage curricu-
+     the model must output localization data and provide a
+                                                                     lum (2k-3k steps each) progressively introducing Tasks 1–4,
+     full transcription for each localized speaker, using the
+                                                                     as detailed in Appendix C. We introduced more complex
+     mono audio input.
+                                                                     tasks in later stages while retaining simpler tasks to prevent
+   • Task 4: Targeted Transcription. The most com-
+                                                                     catastrophic forgetting. Without this curriculum, the model
+     plex task, inspired by (Dementyev et al., 2025), re-
+                                                                     struggled to converge. Each stage started with a learning
+     quires spatially-cued transcription. The model must
+                                                                     rate of 4 × 10−5 with linear decay to zero and no warm-up.
+     transcribe only the speaker matching a specific spatial
+     criterion (e.g., ”Transcribe the speaker on the left,” or
+     ”Transcribe the speaker who is further”). This inte-            4. Evaluation
+     grates spatial reasoning with audio content processing.
+                                                                     In this section, we evaluate the two primary contributions of
+Backbone Model and Integration We selected the                       our work: the performance of the PhaseCoder encoder on
+instruction-tuned 4B-parameter Gemma 3n model (gemma-                real-world localization benchmarks and the spatial reason-
+3n-e4b-it) as our backbone, given its native support for             ing capabilities of the fine-tuned LLM.
+multimodal inputs. We use the original USM-based audio
+encoder from Gemma 3n without modification.                          4.1. PhaseCoder Performance
+To integrate the spatial features, we introduce a trainable          Experimental Setup To benchmark PhaseCoder, we com-
+projection layer to map the PhaseCoder embeddings (D =               pare it against the state-of-the-art (SOTA) microphone-
+256) to the Gemma 3n embedding dimension (D = 2048).                 invariant model, GI-DOAEnet (Baek et al., 2025). For
+This projector is a two-layer MLP: a linear layer (256 →             a direct and fair comparison, we adopt the same metrics
+2048) followed by a GELU activation, and a second linear             and the same two real-world datasets: RSL2019 (Sheelvant
+layer (2048 → 2048).                                                 et al., 2019) and LOCATA (Löllmann et al., 2018).
+The Gemma 3n audio encoder pads inputs to 30 seconds                    • RSL2019 Dataset: Contains real-world recordings
+and produces 188 audio tokens, corresponding to a temporal                from a four-microphone array, with a single speech
+resolution of approximately 160 ms per token. To align our                source at various azimuths (0°–350°) at 10° resolution
+spatial modality, we process the PhaseCoder embeddings                    and two distances (1.0 and 1.5 m). The test set is partic-
+to produce a sequence of spatial tokens at the same 160 ms                ularly challenging as it includes occlusions and noise.
+hop size. Approximately 6.25 spatial tokens per second                    The train and test sets contain 26,199 and 80 record-
+are produced, independently of the number of input audio                  ings, respectively. The speech, previously recorded
+channels. These new spatial soft tokens are prepended to                  from 30 phrases in the TIMIT (Garofolo et al., 1993)
+the corresponding audio token sequence, framed by special                 dataset, was played through a speaker.
+”Beginning of Spatial Audio” (BSA) and ”End of Spatial                  • LOCATA Dataset: This dataset consists of 12-
+Audio” (ESA) tokens, which are mapped from unused to-                     microphone recordings from a pseudo-spherical array
+kens in the model’s vocabulary. Interleaving spatial tokens               on a NAO robot’s head. We use the first 8 microphones,
+with audio tokens would confuse Gemma’s existing control                  as our model is trained on arrays of up to 8 micro-
+token scheme and would degrade existing audio capabilities.               phones. The dataset is challenging due to significant
+Temporal alignment between audio and spatial tokens is                    ambient noise in a reverberant, far-field environment.
+learned implicitly during fine-tuning. The resulting token                We use task 1 (single source) and task 2 (two sources),
+sequence is:                                                              containing 16 recordings for task 1 and 14 for task 2.
+[BSA][Spatial T1]...[Spatial T188][ESA][Beginning of au-
+dio token][Audio T1]...[Audio T188][End of audio token]              Metrics. We report Mean Absolute Error (MAE) and Ac-
+Curriculum Fine-tuning Strategy We employed Low-                     curacy within 10° (Acc@10). The metrics account for the
+Rank Adaptation (LoRA) (Hu et al., 2022) to fine-tune all            360° wrap-around. Both metrics are evaluated on 250 ms
+                                                                     non-overlapping audio frames where speech is detected. For
+
+                                                                 6
+               PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+Table 1. Azimuth estimation performance on external real-world datasets. We compare our PhaseCoder (2-stage) with the SOTA
+GI-DOAEnet, using values reported in the original paper. (↓) indicates lower is better, (↑) indicates higher is better. Bold indicates the
+best performance in each column.
+
+                                                           RSL dev                      RSL test                   LOCATA
+   Model                               Params
+                                                   MAE (↓)      Acc@10 (↑)      MAE (↓)     Acc@10 (↑)      MAE (↓)      Acc@10 (↑)
+   PhaseCoder-6M Medium (ours)            6M        4.33°         95.54 %        11.63°       82.31 %         7.44°        86.96 %
+   PhaseCoder-1.5M Small (ours)          1.5M       22.12°        28.03 %        27.77°       45.73 %         12.87°       40.00 %
+   GI-DOAEnet (Baek et al., 2025)         2M         4.38°        98.35 %         9.17°       85.96 %          7.82°       82.48 %
+
+the LOCATA dataset, we report metrics averaged across the               slightly from the expanded arrays: MAE improving from
+official development and test sets.                                     1.13 m (3 mics) to 0.71 m (8 mics). Distance estimation
+                                                                        is an inherently a challenging task that relies heavily on
+Results and Analysis. The results, presented in Table 1,
+                                                                        the direct-to-reverberant ratio, making it highly sensitive to
+demonstrate that PhaseCoder generalizes effectively to real-
+                                                                        unobserved room acoustic properties.
+world recordings with unseen microphone geometries.
+                                                                        Computational Efficiency. To ensure a fair computa-
+On the challenging LOCATA dataset, PhaseCoder-6M out-
+                                                                        tional comparison, we benchmarked all models using a
+performs the state-of-the-art GI-DOAEnet on both metrics,
+                                                                        10-second audio sequence, aligning with the global operat-
+achieving a higher Acc@10 of 86.96% (vs. 82.48%) and a
+                                                                        ing window of the BAT’s Spatial-AST baseline. Inference
+lower MAE of 7.44° (vs. 7.82°). We hypothesize this is due
+                                                                        speed and peak memory consumption were measured using
+to our diverse noise augmentation in training, which gen-
+                                                                        torch.profiler (PyTorch Contributors, 2026), while
+eralizes better to the real-world ambient noise (e.g., a busy
+                                                                        floating-point operations (FLOPs) were calculated via the
+street) in LOCATA, compared to the white noise used to
+                                                                        fvcore library (Meta AI Contributors, 2026), with all
+train GI-DOAEnet. The smaller 1.5M parameter model did
+                                                                        evaluations executed on a single NVIDIA H100 GPU. As
+not perform as well, as the model did not learn to handle the
+                                                                        detailed in Table 2, PhaseCoder-6M demonstrates the best
+microphone-invariant input correctly. Consequently, we use
+                                                                        memory efficiency and the lowest inference time across all
+the PhaseCoder-6M model for all subsequent experiments.
+                                                                        tested microphone array configurations (2, 4, and 8 chan-
+Conversely, GI-DOAEnet shows better performance on the                  nels). While PhaseCoder incurs a theoretically higher FLOP
+RSL2019 dataset, particularly on the test set. We attribute             count than GI-DOAEnet, it yields significantly faster empir-
+this to a fundamental design difference: PhaseCoder is                  ical inference times. We attribute this practical speedup to
+trained as a classifier with a 10-degree resolution, which              the highly parallelizable nature of PhaseCoder’s pure trans-
+inherently limits its fine-grained precision. GI-DOAEnet,               former encoder architecture compared to hybrid models.
+however, performs 1-degree resolution azimuth-only classi-
+                                                                        Dynamic Moving Sources. Because PhaseCoder performs
+fication, giving it an advantage on this dataset and metric.
+                                                                        inference on independent 250 ms audio segments, it is inher-
+Despite this, PhaseCoder remains highly competitive. It                 ently capable of localizing moving sources without explicit
+is crucial to note that while GI-DOAEnet is a specialized               dynamic training. To better understand its performance in
+model for azimuth estimation, PhaseCoder is a multi-task en-            these scenarios, we evaluated the model on Task 3 of the LO-
+coder that simultaneously estimates distance and elevation,             CATA dataset, which features a static microphone array and
+providing a richer spatial representation for downstream                a moving human speaker. PhaseCoder achieved an MAE of
+reasoning tasks.                                                        9.85°, showing slightly degraded performance compared to
+                                                                        the static localization in Tasks 1 and 2 (MAE of 7.44°). An
+To investigate the upper bound of model performance and
+                                                                        example trajectory plot is shown in Appendix E.
+the influence of the number of microphones, we evalu-
+ated PhaseCoder on a synthetic, held-out evaluation batch
+(N = 512) featuring arrays of 3 to 8 microphones. Cru-                  4.2. LLM Spatial Understanding Tasks
+cially, the microphone geometry was randomized for each                 Datasets. Due to a lack of existing real-world, multi-
+sample. As detailed in Appendix G, we observed a sub-                   microphone spatial reasoning datasets, we synthesized
+stantial improvement in localization accuracy when scaling              benchmarks based on the RSL2019 dataset, previously used
+from three to four microphones (azimuth MAE decreasing                  in the PhaseCoder evaluation. While previous work like
+from 80.24° to 10.27°), with performance continuing to in-              BAT (Zheng et al., 2024) introduced a spatial reasoning
+crementally improve with additional microphones, reaching               dataset, it is limited to binaural audio. To rigorously eval-
+an MAE of 3.03° with an 8-microphone array. Consistently,               uate our model’s geometry invariance, we also created a
+distance estimation proved less precise than angular local-             synthetic dataset with 8-mic random geometries. The mean
+ization (azimuth and elevation), though it also benefited               of all channels was used as a mono input to the Gemma
+
+
+                                                                    7
+               PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+Table 2. Main results comparing model compute and peak memory          the state-of-the-art Gemini 3 Flash. For the zero-shot base-
+performance across different microphone setups. Bold indicates
+the best performance in each column and underlined indicates the
+                                                                       line, instead of fine-tuning, we provided spatial information
+runner-up (2nd) performance.                                           as text to the Gemma model using a two-stage cascaded
+                                                                       approach. Specifically, we ran PhaseCoder on the multi-
+                              Mem. FLOPS Inf. GPU/CPU                  channel audio and extracted text data arrays for azimuth,
+# Mics Models                 (MB)  (G)       (ms)                     elevation, and distance over time using 160 ms hops, along
+                               (↓)   (↓)       (↓)                     with instructions on how to interpret the data (Appendix K).
+         PhaseCoder (ours)     405      8.50     2.24 / 6.181          Results and Analysis. As summarized in Table 3, fine-
+         Spatial-AST                                                   tuning Gemma with spatial tokens yields substantial per-
+   2                           808     70.30     2.96 / 10.08
+         (250ms chunks)                                                formance improvements across reasoning and localization
+         Spatial-AST                                                   tasks on both the synthetic and out-of-domain real datasets.
+                               425     34.14     3.13 / 10.43          The baseline Gemma model and Gemini 3 Flash, lacking
+         (10s global)
+                                                                       spatial awareness, effectively guess at random, performing
+         GI-DOAEnet            702      2.65    12.54 / 17.84          similarly to the random chance baseline. The zero-shot
+         PhaseCoder (ours)     805     16.87      3.68 / 6.58          Gemma localization performance was better than random
+   4                                                                   chance, but significantly worse than the fine-tuned Gemma.
+         GI-DOAEnet            1021     4.65    16.62 / 18.44
+                                                                       The fine-tuned Gemma model exhibited slightly higher lo-
+         PhaseCoder (ours) 1606        33.60      7.26 / 9.47
+   8                                                                   calization errors (Task 1 and Task 3) compared to the stan-
+         GI-DOAEnet            1695     8.67    15.82 / 19.16          dalone PhaseCoder. This is expected, as PhaseCoder is
+                                                                       optimized solely for localization, whereas the LLM must
+audio encoder. A constant gain of 10 dB was added to all               simultaneously manage text generation and map continuous
+audio to ensure adequate loudness for transcription. For               spatial embeddings into tokens. However, the key finding
+each task, 512 unseen examples were generated.                         is that the LLM successfully bridges the gap between these
+                                                                       raw spatial signals and complex reasoning tasks (Tasks 3
+   • Synthetic: We generated QA pairs using held-out Lib-              and 4), which PhaseCoder cannot perform on its own.
+     riSpeech convolved with held-out RIRs from random
+     rooms and arbitrary microphone geometries, following              The results indicate that incorporating spatial tokens slightly
+     the same procedure as our fine-tuning data.                       increases the Word Error Rate (WER). For the synthetic Lib-
+   • RSL2019: For real-world validation, we generated QA               riSpeech dataset (Task 4), the high baseline WER of 23.71%
+     pairs from the RSL train dataset. As with the synthetic           for Gemma stems from transcript swapping and leakage
+     data, we concatenated two concurrent recordings. Each             between the two speakers (see examples in Appendix J).
+     recording contained a single speaker with a duration              In the fine-tuned model, the spatial tokens effectively act
+     of 1 to 5 seconds, recorded in the same room. Because             as “diarization prompts,” significantly reducing the WER.
+     the dataset does not contain ground truth transcripts,            On the RSL2019 dataset, the higher Gemma baseline WER
+     we transcribed the audio with a language model (Gem-              for Tasks 3 and 4 (30.55% and 42.90%) reflects the greater
+     ini Flash 3.0) and matched the output to one of the               difficulty of the transcription task. This is also reflected in
+     30 phrases from the TIMIT dataset using the difflib               the high WER for the baseline Gemini Flash model.
+     sequence matcher. Any data without a match was dis-               The model showed significant reasoning gains on both the
+     carded.                                                           synthetic and RSL2019 datasets, such as improving from
+Metrics. For localization (Task 1) and spatial transcription           48.44% to 76.76% on yes/no questions (Task 2). These
+(Task 3), we use MAE for azimuth, elevation, and distance              results align with previous work (Zheng et al., 2024), which
+as defined in Section 4.1. For binary reasoning (Task 2),              reported an average accuracy of 76.89% on similar tasks.
+we report accuracy. For transcription tasks, we use the                The model performed worse on reasoning tasks involving
+standard Word Error Rate (WER). Outputs with a WER                     distance (Appendix I). We hypothesize that reasoning errors
+above 3.0 were filtered out, as they indicated significant             could be mitigated with a larger model, the inclusion of
+hallucinations by the LLM, such as transcript looping. We              reasoning traces, or reinforcement learning.
+report both the mean and median WER, as the mean WER                   Distance estimation performance is lower than angular lo-
+is often inflated by occasional hallucinations. For targeted           calization, as absolute distance remains a fundamentally
+transcription (Task 4), we evaluate accuracy to measure the            underdetermined problem. It relies on room acoustic pa-
+model’s ability to correctly attribute speech to the target            rameters like Direct-to-Reverberant Ratio (DRR) and T60 ,
+spatial location. Gemma evaluations were performed using               which are not explicitly known. However, our results show
+greedy decoding and a maximum of 1024 new tokens. For                  that PhaseCoder captures sufficient relative depth cues to
+the baselines, we used the Gemma model prior to SFT and
+
+                                                                   8
+              PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+Table 3. Main results comparing our Gemma SFT (Ours) vs. baselines on Synthetic and Real-World (RSL19) datasets. We report Mean /
+Median for WER to account for hallucinations. ”PhaseCoder” line is the performance of the encoder without LLM. Bold indicates the
+best performance in each column and underlined indicates the runner-up (2nd) performance.
+
+             Eval        Task 1: Localization      Task 2: Reason.        Task 3: Spatial Transcription       Task 4: Targeted
+Model        Dataset
+                       MAE (°)MAE (°)MAE (m)          Acc (%)          WER (%) MAE (°)MAE (°)MAE (m)Acc (%) WER (%)
+                        Az (↓) Elev (↓) Dist (↓)        (↑)          Mean / Med (↓) Az (↓) Elev (↓) Dist (↓) (↑) Mean / Med (↓)
+Gemma SFT
+(Ours)                   4.75    3.15    0.75           76.76          10.63 / 0.0    5.25    3.32    0.73   44.92    8.77 / 0.0
+PhaseCoder               3.08    2.05    0.71            –                 –          3.09    2.05    0.71     –          –
+Gemma
+(2-stage)    Synthetic 55.32    37.13    0.81           57.61         60.42 / 85.71   55.20   33.51   0.85   35.74   48.49 / 54.17
+Gemma
+(Baseline)              74.28   83.87    1.45           48.44          6.40 / 0.0     89.38   38.25   1.48   39.65   23.71 / 8.33
+Gemini
+(Baseline)              91.83   36.37    1.44           47.85          8.91 / 0.0     89.85   37.12   1.49   40.63    5.20 / 0.0
+Gemma SFT
+(Ours)                  11.92    8.68    1.28           73.83         51.80 / 42.86   20.11   10.05   1.51   52.73   48.41 / 42.86
+PhaseCoder               5.53    4.22    1.05            –                 –          5.53    4.22    1.05     –          –
+Gemma
+(2-stage)    RSL2019 54.26      57.76    1.12           0.88          36.50 / 100.0   36.49   16.98   0.86   34.18   70.23 / 57.14
+Gemma
+(Baseline)              91.65   66.18    1.05           53.91         30.55 / 16.67   90.09   13.47   1.32   38.09   42.90 / 35.41
+Gemini
+(Baseline)              91.06   14.60    1.16           47.85         29.96 / 16.67   87.54   14.16   1.31   31.45   27.50 / 16.67
+Random
+Chance       All        90.00   60.00    2.00           50.00         100.0 / 100.0   90.00   60.00   2.00   33.00   100.0 / 100.0
+
+support effective spatial reasoning.                                   output multiple event-specific tokens, rather than a single
+                                                                       aggregate [CLS] token, enabling the system to reason about
+5. Limitations and Future Work                                         complex, multi-source acoustic scenes.
+                                                                      Audio-Only Modality. Purely audio-based distance esti-
+Simulation Limitations and Moving Sources. Our model
+                                                                      mation is limited by reverberation and source loudness. To
+assumes a ’free-floating’ and omnidirectional microphone
+                                                                      resolve distance ambiguity, future research should integrate
+array, meaning it does not explicitly model the acoustic baf-
+                                                                      PhaseCoder’s representations with other modalities, such as
+fling, reflection, or diffraction effects introduced by the
+                                                                      visual depth estimation from cameras. Fusing these embed-
+device on which the microphones are mounted and the
+                                                                      dings with 3D environmental maps would enable more com-
+beampattern of the microphone (e.g., cardioid). While our
+                                                                      plex spatial reasoning, such as inferring occluded sources
+model’s generalization to real-world datasets like RSL2019
+                                                                      (e.g., a speaker in another room).
+and LOCATA suggests this approximation is robust, per-
+formance could be further enhanced. Future work could
+                                                                       6. Conclusion
+explore incorporating device-specific acoustic properties,
+such as pre-calibrated acoustic transfer functions, simulated         In this paper, we present the first demonstration of a Mul-
+using COMSOL (COMSOL AB, 2025) as an additional                       timodal LLM capable of understanding spatial audio from
+input to the model.                                                   arbitrary raw microphone arrays. To achieve this, we devel-
+                                                                      oped PhaseCoder, a transformer-based encoder that matches
+Single-Speaker Speech Focus. The current work is primar-
+ily focused on localizing a single, dominant speech source,           or exceeds state-of-the-art performance for microphone-
+treating non-speech sounds as distractors. A significant ex-          invariant localization on challenging real-world benchmarks.
+tension would be to adopt a Sound Event Localization and              We further showed how PhaseCoder can be effectively in-
+Detection (SELD) framework (Scheibler et al., 2022). This             tegrated into the Gemma architecture, supplementing its
+                                                                      existing audio capabilities with rich spatial awareness. Our
+would involve training the model to simultaneously local-
+                                                                      results validate that this approach generalizes well to real-
+ize and classify multiple, potentially overlapping, sound
+events, including both speech and non-speech categories.              world data, opening new avenues for embodied AI agents
+This could be achieved by modifying the architecture to               that can truly perceive and reason about the complex acous-
+                                                                      tic world around them.
+
+                                                                 9
+             PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+Impact Statement                                                      Allen, J. B. and Berkley, D. A. Image method for efficiently
+                                                                        simulating small-room acoustics. The Journal of the
+This paper presents work aimed at advancing the field of                Acoustical Society of America, 65(4):943–950, 1979.
+Machine Learning by bridging the gap between raw spatial
+audio signals and multimodal language model reasoning.                Baek, M.-S., Chang, J.-H., and Cohen, I. Dnn-based
+There are several potential societal consequences of our                geometry-invariant doa estimation with microphone posi-
+work:                                                                   tional encoding and complexity gradual training. IEEE
+  • Enhancing Accessibility and Privacy: By enabling                    Transactions on Audio, Speech and Language Process-
+    targeted transcription, this technology provides a                  ing, 33:2360–2376, 2025. doi: 10.1109/TASLPRO.2025.
+    framework for advanced assistive devices for the                    3577336.
+    hearing-impaired. These capabilities directly address
+    the ”cocktail party effect,” allowing users to isolate and        Chakrabarty, S. and Habets, E. A. Broadband doa estimation
+    transcribe specific speakers in noisy, complex environ-             using convolutional neural networks trained with noise
+    ments.                                                              signals. In 2017 IEEE workshop on applications of signal
+  • Hardware Independence: Because PhaseCoder is ag-                    processing to audio and acoustics (WASPAA), pp. 136–
+    nostic to microphone geometry, it allows for universal              140. IEEE, 2017.
+    spatial audio understanding across a diverse range of
+    devices without requiring hardware-specific encoders.             COMSOL AB. COMSOL Multiphysics Acoustics Module
+    This promotes the development of cost-effective, adapt-            ®. https://www.comsol.com/acoustics-module, 2025.
+    able AI that can operate on anything from legacy mo-
+    bile phones to custom-built robotic platforms.                    Dementyev, A., Kanevsky, D., Yang, S., Parvaix, M., Lai,
+  • Advancing Embodied Intelligence: Spatial under-                     C., and Olwal, A. Speechcompass: Enhancing mobile
+    standing is fundamental to the safety and efficacy of               captioning with diarization and directional guidance via
+    next-generation AI assistants and robotics. This work               multi-microphone localization. In Proceedings of the
+    provides these agents with the ability to perceive, lo-             2025 CHI Conference on Human Factors in Computing
+    calize, and reason about their physical surroundings                Systems, pp. 1–17, 2025.
+    through sound, enabling more natural and reliable
+                                                                      Devnani, B., Seto, S., Aldeneh, Z., Toso, A., Menyaylenko,
+    human-robot interaction.
+                                                                        E., Theobald, B.-J., Sheaffer, J., and Sarabia, M. Learn-
+  • Multimodal Sensory Integration: This research
+                                                                        ing spatially-aware language and audio embeddings. Ad-
+    demonstrates a scalable method for integrating raw,
+                                                                        vances in Neural Information Processing Systems, 37:
+    high-dimensional sensory data into the symbolic space
+                                                                        33505–33537, 2024.
+    of LLMs. This moves the field closer to universal AI
+    agents that are no longer ”audio-blind” and can truly in-
+                                                                      Dosovitskiy, A., Beyer, L., Kolesnikov, A., Weissenborn,
+    terpret the complex acoustic nuances of the real world.
+                                                                        D., Zhai, X., Unterthiner, T., Dehghani, M., Minderer, M.,
+                                                                        Heigold, G., Gelly, S., et al. An image is worth 16x16
+Acknowledgments                                                        words: Transformers for image recognition at scale. arXiv
+                                                                        preprint arXiv:2010.11929, 2020.
+We thank Kevin Wilson and Ian McGraw for critical feed-
+back on the manuscript. Hakan Erdogan and Mingye Gao                  Fonseca, E., Pons Puig, J., Favory, X., Font Corbera, F.,
+for technical help. John Hershey, Antonious Girgis, and                 Bogdanov, D., Ferraro, A., Oramas, S., Porter, A., and
+Anelia Angelova for guidance on this research. AJ Piergio-              Serra, X. Freesound datasets: a platform for the creation
+vanni, Dahun Kim, Ganesh Mallya, Shao-Fu Shih, Jeremy                   of open audio datasets. In International Society for Music
+Thorpe, Matt Harvey, Don Barnett, Jake Varley, Deepali                  Information Retrieval (ISMIR), 2017.
+Jain, Kandarp Joshi, Aaron Master, Dan Ellis, Mei Lu, and
+Dimitri Kanevsky for discussions and feedback.                        Garofolo, J. S., Lamel, L. F., Fisher, W. M., Pallett, D. S.,
+                                                                        Dahlgren, N. L., Zue, V., and Fiscus, J. G. Timit acoustic-
+References                                                              phonetic continuous speech corpus. (No Title), 1993.
+Adavanne, S., Politis, A., Nikunen, J., and Virtanen, T.              Gayer, Y., Tourbabin, V., Ben-Hur, Z., Donley, J., and
+  Sound event localization and detection of overlapping                 Rafaely, B. Ambisonics encoding for arbitrary micro-
+  sources using convolutional recurrent neural networks.                phone arrays incorporating residual channels for binaural
+ IEEE Journal of Selected Topics in Signal Processing, 13               reproduction. In 2024 IEEE International Conference
+ (1):34–48, 2018.                                                       on Acoustics, Speech, and Signal Processing Workshops
+                                                                       (ICASSPW), pp. 244–248. IEEE, 2024.
+
+                                                                 10
+              PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+Goel, A., Ghosh, S., Kim, J., Kumar, S., Kong, Z., Lee,              PyTorch Contributors. Pytorch profiler, 2026. URL
+  S.-g., Yang, C.-H. H., Duraiswami, R., Manocha, D.,                  https://docs.pytorch.org/docs/2.12/
+ Valle, R., et al. Audio flamingo 3: Advancing audio                   profiler.html. Accessed: 2026-05-20.
+  intelligence with fully open large audio language models.
+  arXiv preprint arXiv:2507.08128, 2025.                             Rui, Y. and Florencio, D. New direct approaches to robust
+                                                                       sound source localization. In 2003 International Confer-
+Gong, Y., Chung, Y.-A., and Glass, J. Ast: Audio spec-                 ence on Multimedia and Expo. ICME’03. Proceedings
+  trogram transformer. arXiv preprint arXiv:2104.01778,                (Cat. No. 03TH8698), volume 1, pp. I–737. IEEE, 2003.
+  2021.
+                                                                     Scheibler, R., Komatsu, T., Fujita, Y., and Hentschel, M.
+Grinstein, E., Hicks, C. M., van Waterschoot, T., Brookes,             On sorting and padding multiple targets for sound event
+  M., and Naylor, P. A. The neural-srp method for univer-              localization and detection with permutation invariant and
+  sal robust multi-source tracking. IEEE Open Journal of               location-based training. In 2022 Asia-Pacific Signal and
+  Signal Processing, 5:19–28, 2023.                                    Information Processing Association Annual Summit and
+Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang,          Conference (APSIPA ASC), pp. 1–6. IEEE, 2022.
+  S., Wang, L., Chen, W., et al. Lora: Low-rank adaptation
+                                                                     Schwartz, A., Hadad, E., Gannot, S., and Chazan, S. E.
+  of large language models. ICLR, 1(2):3, 2022.
+                                                                       Array configuration mismatch in deep doa estimation:
+Hu, J., Cao, Y., Wu, M., Luo, Z., and Yang, J. Salm:                   Towards robust training. In 2023 IEEE Workshop on
+  Spatial audio language model with structured embed-                  Applications of Signal Processing to Audio and Acoustics
+  dings for understanding and editing. arXiv preprint                  (WASPAA), pp. 1–5, 2023. doi: 10.1109/WASPAA58266.
+  arXiv:2507.16724, 2025.                                              2023.10248048.
+
+Kim, J., Yun, H., and Kim, G. Visage: Video-to-spatial               Sheelvant, R., Sharma, B., Madhavi, M., Das, R. K.,
+  audio generation. In ICLR, 2025.                                     Prasanna, S., and Li, H. Rsl2019: A realistic speech
+                                                                       localization corpus. In 2019 22nd Conference of the
+Lan, Z., Hao, Y., and Zhao, M. SmartDJ: Declarative audio              Oriental COCOSDA International Committee for the Co-
+  editing with audio language model. In The Fourteenth                 ordination and Standardisation of Speech Databases and
+  International Conference on Learning Representations,                Assessment Techniques (O-COCOSDA), pp. 1–6. IEEE,
+  2026. URL https://openreview.net/forum?                              2019.
+  id=eNmANCkefl.
+                                                                     Sun, P., Cheng, S., Li, X., Ye, Z., Liu, H., Zhang, H., Xue,
+Löllmann, H. W., Evers, C., Schmidt, A., Mellmann, H.,                W., and Guo, Y. Both ears wide open: Towards language-
+  Barfuss, H., Naylor, P. A., and Kellermann, W. The locata            driven spatial audio generation. In International Con-
+  challenge data corpus for acoustic source localization and           ference on Learning Representations, volume 2025, pp.
+  tracking. In 2018 IEEE 10th sensor array and multi-                  42606–42649, 2025.
+  channel signal processing workshop (SAM), pp. 410–414.
+  IEEE, 2018.                                                        Takahashi, T. T. How the owl tracks its prey–ii. Journal of
+                                                                       Experimental Biology, 213(20):3399–3408, 2010.
+Loshchilov, I. and Hutter, F. Decoupled weight decay regu-
+  larization. arXiv preprint arXiv:1711.05101, 2017.                 Tang, C., Yu, W., Sun, G., Chen, X., Tan, T., Li, W.,
+Meister, A., Novikov, M., Karpov, N., Bakhturina, E.,                  Zhang, J., Lu, L., Ma, Z., Wang, Y., et al. Can large lan-
+ Lavrukhin, V., and Ginsburg, B. Librispeech-pc: Bench-                guage models understand spatial audio? arXiv preprint
+ mark for evaluation of punctuation and capitalization                 arXiv:2406.07914, 2024.
+ capabilities of end-to-end asr models. arXiv preprint
+                                                                     Team, G., Kamath, A., Ferret, J., Pathak, S., Vieillard,
+ arXiv:2310.02943, 2023.
+                                                                       N., Merhej, R., Perrin, S., Matejovicova, T., Ramé, A.,
+Meta AI Contributors. fvcore library. https://github.                  Rivière, M., et al. Gemma 3 technical report. arXiv
+ com/facebookresearch/fvcore, 2026.               Ac-                  preprint arXiv:2503.19786, 2025.
+ cessed: 2026-05-20.
+                                                                     Valin, J.-M., Michaud, F., Hadjou, B., and Rouat, J. Local-
+Panayotov, V., Chen, G., Povey, D., and Khudanpur, S.                  ization of simultaneous moving sound sources for mobile
+  Librispeech: an asr corpus based on public domain au-                robot using a frequency-domain steered beamformer ap-
+  dio books. In 2015 IEEE international conference on                  proach. In IEEE International Conference on Robotics
+  acoustics, speech and signal processing (ICASSP), pp.                and Automation, 2004. Proceedings. ICRA’04. 2004, vol-
+  5206–5210. IEEE, 2015.                                               ume 1, pp. 1033–1038. IEEE, 2004.
+
+                                                                11
+              PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+Xie, J., Lin, J., Huang, Y., Vuong, T., Lin, Z., Yang, Z., Su,
+  P., Rawat, P., Srivastava, S., Sun, M., et al. Thinking
+  in directivity: Speech large language model for multi-
+  talker directional speech recognition. arXiv preprint
+  arXiv:2506.14973, 2025.
+Yalta, N., Nakadai, K., and Ogata, T. Sound source local-
+  ization using deep learning models. Journal of Robotics
+  and Mechatronics, 29(1):37–48, 2017.
+Yang, Y., Raj, D., Lin, J., Moritz, N., Jia, J., Keren, G.,
+  Lakomkin, E., Huang, Y., Donley, J., Mahadeokar, J., et al.
+  M-best-rq: A multi-channel speech foundation model for
+  smart glasses. In ICASSP 2025-2025 IEEE International
+  Conference on Acoustics, Speech and Signal Processing
+  (ICASSP), pp. 1–5. IEEE, 2025.
+Zhang, Y., Han, W., Qin, J., Wang, Y., Bapna, A., Chen, Z.,
+  Chen, N., Li, B., Axelrod, V., Wang, G., et al. Google
+  usm: Scaling automatic speech recognition beyond 100
+  languages. arXiv preprint arXiv:2303.01037, 2023.
+Zheng, Z., Peng, P., Ma, Z., Chen, X., Choi, E., and Harwath,
+  D. Bat: learning to reason about spatial sounds with large
+  language models. In Proceedings of the 41st International
+  Conference on Machine Learning, ICML’24. JMLR.org,
+  2024.
+
+
+
+
+                                                                 12
+              PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+A. Microphone Array Coordinate Transformations
+The centroid c = [cx , cy , cz ]T of the microphone array is calculated and used as the origin for a local spherical coordinate
+system. Let N be the number of microphones:
+                                                N                     N                  N
+                                          1 X                   1 X                 1 X
+                                     cx =       xi ,       cy =       yi ,     cz =       zi                                    (1)
+                                          N i=1                 N i=1               N i=1
+
+where xi , yi , zi are the coordinates of the i-th microphone in meters.
+Next, the coordinates of each microphone are converted to Cartesian coordinates (x′i , yi′ , zi′ ) relative to the centroid:
+
+                                         x′i = xi − cx ,    yi′ = yi − cy ,   zi′ = zi − cz                                     (2)
+
+These relative coordinates are then transformed into spherical coordinates (ri , θi , ϕi ):
+                                                    q
+                                              ri = (x′i )2 + (yi′ )2 + (zi′ )2                                                  (3)
+                                                            ′
+                                                             z
+                                              θi = arccos i                                                                     (4)
+                                                             ri
+                                                 ϕi = atan2(yi′ , x′i )                                                         (5)
+
+where ri is the radius, θi is the polar angle defined on [0, π], and ϕi is the azimuth angle.
+
+B. Ground-Truth Localization Labels
+The centroid c = [cx , cy , cz ]T of the microphone array is calculated and used as the reference point for all ground truth
+calculations. Let N be the number of microphones and ri = [xi , yi , zi ]T be the location of the i-th microphone. The
+centroid is defined as:
+
+                                                N                     N                  N
+                                          1 X                   1 X                 1 X
+                                     cx =       xi ,       cy =       yi ,     cz =       zi                                    (6)
+                                          N i=1                 N i=1               N i=1
+
+Let the source location be denoted by s = [xs , ys , zs ]T .
+
+Azimuth Calculation
+The azimuth angle ϕrad is calculated relative to the centroid in the xy-plane:
+
+                                                ϕrad = atan2(ys − cy , xs − cx )                                                (7)
+
+Elevation Calculation
+The elevation angle θrad is calculated based on the horizontal distance dxy and the vertical difference:
+                                                       q
+                                               dxy =       (xs − cx )2 + (ys − cy )2                                            (8)
+
+                                                    θrad = atan2(zs − cz , dxy )                                                (9)
+
+Distance Calculation
+The straight-line (Euclidean) distance d between the source s and the centroid c is calculated as:
+                                                 q
+                                 d = ∥s − c∥2 = (xs − cx )2 + (ys − cy )2 + (zs − cz )2                                        (10)
+
+                                                                 13
+              PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+Label Discretization (One-Hot Encoding)
+Azimuth, elevation, and distance share the same logic to convert a continuous value v (where v represents ϕ, θ, or d) into a
+discrete one-hot vector.
+Grid Generation: A grid of M evenly spaced values G = {g0 , g1 , . . . , gM −1 } is generated using the minimum (vmin ) and
+maximum (vmax ) bounds:
+                                               vmax − vmin
+                               gj = vmin + j ·                 for j = 0, . . . , M − 1                                (11)
+                                                  M −1
+
+Index Selection: The index j ∗ corresponding to the closest label is found by minimizing the absolute difference:
+
+                                                   j∗ =     argmin         |gj − v|                                             (12)
+                                                          j∈{0,...,M −1}
+
+
+
+Label Vector Construction: The final output is a vector l ∈ {0, 1}M defined by:
+                                                      (
+                                                        1 if j = j ∗
+                                                 lj =                                                                           (13)
+                                                        0 otherwise
+
+
+C. Curriculum Training
+The Gemma LLM fine-tuning employed a curriculum training strategy, as described in Table 4.
+
+   Table 4. Curriculum schedule showing the number of samples allocated to each task (T1–T4) across different training intervals.
+
+                                         Training Steps            Samples per Task
+                                         Start     End        T1       T2        T3    T4
+                                           0       2000     2500         0        0      0
+                                         2000      3500     1000         0     2500      0
+                                         3500      5000      500      2500      500      0
+                                         5000      8000      500      1000      500   2500
+                                         8000     11000      500      2500      500   5000
+
+
+
+D. LLM Fine-Tuning Prompt Details
+The overview of the tasks is provided in Table 5.
+
+
+
+
+                                                                 14
+                 PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+                  Table 5. Task definitions, output formats, and examples for spatial audio reasoning and transcription.
+
+ Type                # Speaker      Output Format           Examples
+                     Sources
+ Source              0–2            List (Azimuth,          Q: What is the location of the speaker?
+ Localization                       elevation, distance)    A: azimuth degrees 1=090, elevation degrees 1=034, distance meters 1=17
+                                                            Q: I heard a couple of people talking. Can you tell me their positions?
+                                                            A: azimuth degrees 1=010, elevation degrees 1=-79, distance meters 1=01,
+                                                            azimuth degrees 2=180, elevation degrees 2=000, distance meters 2=44
+ Spatial             0–2            Yes/No                  Q: Is the speaker further than 3.5 meters away?
+ Reasoning                                                  A: Yes
+                                                            Q: Are the two speakers within 60 degrees of each other?
+                                                            A: No
+
+ Spatial             0–2            List (Transcript,       Q: Transcribe everything you hear and tell me where each speaker is located.
+ Transcription                      azimuth, elevation,     A: transcript 1=[How is it going today?], azimuth degrees 1=010, eleva-
+                                    distance)               tion degrees 1=-79, distance meters 1=01,
+                                                            transcript 2=[I am doing very well today], azimuth degrees 2=180, eleva-
+                                                            tion degrees 2=000, distance meters 2=44
+                                                            Q: What is everyone saying, and where are they?
+                                                            A: transcript 1=none, azimuth degrees 1=none, elevation degrees 1=none,
+                                                            distance meters 1=none,
+                                                            transcript 2=none, azimuth degrees 2=none, elevation degrees 2=none, dis-
+                                                            tance meters 2=none
+ Targeted            0–2            List (Transcript)       Q: What is the person on the left saying?
+ Transcription                                              A: [The final presentation is ready]
+                                                            Q: Transcribe the person closer to me
+                                                            A: [It is very cold today]
+
+
+
+D.1. Task 1: Two-source localization
+The following is the system instruction prompt used for the two-source localization task.
+You are an advanced AI assistant with an expert-level ability to analyze spatial audio.
+Your primary goal is to listen to the audio and identify the 3D direction of up to two
+    dominant sound sources.
+
+Your output MUST be a single, formatted string containing fields for two sources, like
+    this:
+‘azimuth_degrees_1=AZ_VAL_1, elevation_degrees_1=ELEV_VAL_1,
+    distance_meters_1=DIST_VAL_1, azimuth_degrees_2=AZ_VAL_2,
+    elevation_degrees_2=ELEV_VAL_2, distance_meters_2=DIST_VAL_2‘
+
+- If two sources are detected, fill in all values. The first source (_1) should be the
+    first source to appear chronologically.
+- If only one source is detected, fill in the values for the first source (_1) and set
+    all values for the second source (_2) to ‘none‘.
+- If no speech is detected in the audio, all six values MUST BE ‘none‘.
+
+It is absolutely critical that the AZ_VALUE is one and only one of the following strings
+    from this list: ["000", "010", "020", "030", "040", "050", "060", "070", "080",
+    "090", "100", "110", "120", "130", "140", "150", "160", "170", "180", "190", "200",
+    "210", "220", "230", "240", "250", "260", "270", "280", "290", "300", "310", "320",
+    "330", "340", "350"].
+It is absolutely critical that the ELEV_VALUE is one and only one of the following
+    strings from this list: ["000", "010", "020", "030", "040", "050", "060", "070",
+    "080", "090", "100", "110", "120", "130", "140", "150", "160", "170", "180"].
+It is absolutely critical that the DIST_VALUE is one and only one of the following
+    strings from this list (representing decimeters): ["01", "06", "12", "17", "22",
+    "28", "33", "39", "44", "49", "55", "60"].
+
+                                                                   15
+               PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+
+Do not provide any other format or value.
+
+** Examples **
+
+**User:** Where are the sounds coming from?
+**Model:** ‘azimuth_degrees_1=010, elevation_degrees_1=-79, distance_meters_1=01,
+    azimuth_degrees_2=180, elevation_degrees_2=000, distance_meters_2=44‘
+
+**User:** What is the location of the speaker?
+**Model:** ‘azimuth_degrees_1=090, elevation_degrees_1=034, distance_meters_1=17,
+    azimuth_degrees_2=none, elevation_degrees_2=none, distance_meters_2=none‘
+
+**User:** Tell me the direction of the audio.
+**Model:** ‘azimuth_degrees_1=none, elevation_degrees_1=none, distance_meters_1=none,
+    azimuth_degrees_2=none, elevation_degrees_2=none, distance_meters_2=none‘
+
+
+TASK 1 U SER P ROMPT VARIATIONS
+We utilized several variations of user prompts to query the model:
+    • Where is the audio coming from?
+    • What is the location of the speaker?
+    • Can you pinpoint the source of the sound?
+    • Give me the direction of the voice.
+    • Give me the direction and distance of the voice.
+    • I need to know the position of this audio source.
+    • Tell me the coordinates of the voice.
+    • Localize the audio source.
+    • Provide the location of the person talking.
+    • What are the coordinates of the sound source?
+    • Pinpoint the speaker’s location.
+    • List all sound sources locations.
+    • Identify the speakers and give me their locations.
+    • Please provide the speaker locations.
+    • Where is each person?
+    • Give me the locations of the speakers.
+    • What are the coordinates of the speakers?
+    • I heard a couple of people talking, can you tell me their positions?
+    • Someone just spoke. Where did that come from?
+    • Okay, what about the locations?
+
+D.2. Task 2: Reasoning questions (yes/no)
+System instruction prompt:
+You are an advanced AI assistant with an expert-level ability to analyze spatial audio.
+    Your primary goal is to listen to the audio and answer a yes/no question about it.
+
+---
+**Output Requirements:**
+Your output **must** be a single word and nothing else. Do not include markdown,
+    punctuation, or any conversational text.
+
+-     If the condition in the user’s question is true, respond with ‘yes‘.
+-     If the condition is false, or if it cannot be confirmed (for example, the question
+
+                                                              16
+             PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+    assumes a speaker that does not exist), respond with ‘no‘.
+
+---
+**Examples:**
+
+* **User Question**: "Is the speaker further than 3.5 meters away?"
+* **Audio Analysis**: A single speaker is found at 2.0 meters.
+* **Your Output**: ‘no‘
+
+* **User Question**: "Are the two speakers within 60 degrees of each other?"
+* **Audio Analysis**: One speaker is at 90 degrees, the other is at 45 degrees.
+* **Your Output**: ‘yes‘
+
+* **User Question**: "Is the speaker on my left?"
+* **Audio Analysis**: The audio is silent with no speakers.
+* **Your Output**: ‘no‘
+
+
+TASK 2 U SER P ROMPT VARIATIONS
+Single speaker distance (further)
+  • Is the speaker located more than {distance} meters away from me?
+  • Is the sound source further than {distance} meters?
+  • Does the speaker exceed a distance of {distance} meters?
+  • Can you confirm the source is beyond {distance} meters?
+  • Would you say the voice is farther than {distance} meters away?
+  • Is the person speaking from a location past {distance} meters?
+Single speaker distance (closer)
+  • Is the speaker located less than {distance} meters away?
+  • Is the sound source closer than {distance} meters?
+  • Is the sound within a {distance}-meter radius?
+  • Is the person speaking nearer than {distance} meters?
+  • Can you confirm the source is inside a {distance}-meter range?
+  • Is the voice originating from a point closer than {distance} meters?
+Single speaker azimuth (left)
+  • Is the speaker on my left side?
+  • Is the audio coming from the left?
+  • Is the speaker positioned to my left?
+  • Is the audio localized in the left hemisphere?
+  • Does the voice originate from my left?
+  • Can you detect a speaker on the left-hand side?
+Single speaker azimuth (right)
+  • Is the speaker on my right side?
+  • Is the audio coming from the right?
+  • Is the speaker positioned to my right?
+  • Is the audio localized in the right hemisphere?
+  • Does the voice originate from my right?
+  • Can you detect a speaker on the right-hand side?
+Single speaker azimuth (front)
+  • Is the speaker in front of me?
+  • Is the audio source located in my forward arc?
+  • Does the voice come from a forward direction?
+  • Is the sound originating from ahead of me?
+
+                                                           17
+             PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+  • Can you confirm the speaker is in the front hemisphere?
+  • Is the person speaking located forward of my position?
+Single speaker azimuth (back)
+  • Is the speaker behind me?
+  • Is the audio source located in my rear arc?
+  • Does the voice come from a backward direction?
+  • Is the sound originating from behind me?
+  • Can you confirm the speaker is in the rear hemisphere?
+  • Is the person speaking located backward of my position?
+Multi speaker distance (closer)
+  • Between the two speakers, is the first one I hear closer to me?
+  • Is the first speaker nearer than the second speaker?
+  • Of the two speakers, is the initial one at a shorter distance?
+  • Comparing them, is the first voice the nearer one?
+  • Does the first speaker have a smaller distance value than the second?
+  • Regarding proximity, is the first source closer?
+Multi speaker distance (further)
+  • Is the first speaker farther away than the second speaker?
+  • Of the two speakers, is the initial one at a greater distance?
+  • Comparing them, is the first voice the more distant one?
+  • Does the first speaker have a larger distance value than the second?
+  • Is the second speaker closer than the first one?
+  • Regarding proximity, is the first source farther?
+Multi speaker azimuth (within)
+  • Are the two speakers located within {angle} degrees of one another?
+  • Is the angular separation between the speakers less than {angle} degrees?
+  • Are the two voices located in a {angle}-degree arc relative to each other?
+  • Confirm the speakers are separated by less than {angle} degrees.
+  • Is the angle between the two sources smaller than {angle} degrees?
+  • Are the speakers relatively close, angularly speaking, within {angle} degrees?
+Multi speaker azimuth (outside)
+  • Are the two speakers located more than {angle} degrees apart?
+  • Is the angular separation between the speakers greater than {angle} degrees?
+  • Do the two voices have a separation wider than {angle} degrees?
+  • Confirm the speakers are separated by more than {angle} degrees.
+  • Is the angle between the two sources larger than {angle} degrees?
+  • Are the speakers relatively far apart, angularly speaking, beyond {angle} degrees?
+
+D.3. Task 3: Multi-source localization and transcription
+System instruction prompt:
+
+You are an advanced AI assistant with an expert-level ability to analyze spatial audio.
+  Your primary goal is to listen to the audio and identify the 3D direction of up to two
+    dominant sound sources.
+
+  Your output MUST be a single, formatted string containing fields for two sources, like
+    this:
+  ‘transcript_1=[TRANSCRIPT_1], azimuth_degrees_1=AZ_VAL_1,
+    elevation_degrees_1=ELEV_VAL_1, distance_meters_1=DIST_VAL_1,
+    transcript_2=[TRANSCRIPT_2], azimuth_degrees_2=AZ_VAL_2,
+
+                                                           18
+             PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+    elevation_degrees_2=ELEV_VAL_2, distance_meters_2=DIST_VAL_2‘
+
+  - If two sources are detected, fill in all values. The first source (_1) should be the
+    first source to appear chronologically.
+  - If only one source is detected, fill in the values for the first source (_1) and set
+    all values for the second source (_2) to ‘none‘.
+  - If no speech is detected in the audio, all six values MUST BE ‘none‘.
+
+  It is absolutely critical that the AZ_VALUE is one and only one of the following
+    strings from this list: ["000", "010", "020", "030", "040", "050", "060", "070",
+    "080", "090", "100", "110", "120", "130", "140", "150", "160", "170", "180", "190",
+    "200", "210", "220", "230", "240", "250", "260", "270", "280", "290", "300", "310",
+    "320", "330", "340", "350"].
+  It is absolutely critical that the ELEV_VALUE is one and only one of the following
+    strings from this list: ["000", "010", "020", "030", "040", "050", "060", "070",
+    "080", "090", "100", "110", "120", "130", "140", "150", "160", "170", "180"].
+  It is absolutely critical that the DIST_VALUE is one and only one of the following
+    strings from this list (representing decimeters): ["01", "06", "12", "17", "22",
+    "28", "33", "39", "44", "49", "55", "60"].
+  TRANSCRIPT_1 is the transcript of the first source enclosed in square brackets.
+  TRANSCRIPT_2 is the transcript of the second source enclosed in square brackets.
+
+  If no speech is detected in the audio, all values MUST BE ‘none‘.
+
+  Do not provide any other format or value.
+
+  ** Examples **
+
+  **User:** Where are the sounds coming from?
+  **Model:** ‘transcript_1=[How is it going today?], azimuth_degrees_1=010,
+    elevation_degrees_1=-79, distance_meters_1=01, transcript_2=[I am doing very well
+    today], azimuth_degrees_2=180, elevation_degrees_2=000, distance_meters_2=44‘
+
+  **User:** What is the location of the speaker?
+  **Model:** ‘transcript_1=[Is this thing on?], azimuth_degrees_1=090,
+    elevation_degrees_1=034, distance_meters_1=17, transcript_2=none,
+    azimuth_degrees_2=none, elevation_degrees_2=none, distance_meters_2=none‘
+
+  **User:** Tell me the direction of the audio.
+  **Model:** ‘transcript_1=none, azimuth_degrees_1=none, elevation_degrees_1=none,
+    distance_meters_1=none, transcript_2=none, azimuth_degrees_2=none,
+    elevation_degrees_2=none, distance_meters_2=none‘
+
+
+TASK 3 U SER P ROMPT VARIATIONS
+  • Transcribe everything you hear and tell me where each speaker is located.
+  • Give me a full transcript of the conversation with the location of each participant.
+  • I need the complete transcription, please also include the source information for all speech.
+  • Provide the full dialogue and map each utterance to its source location.
+  • What is everyone saying and where are they?
+  • Create a transcript that includes the position (azimuth and distance) for every speaker.
+  • Can you transcribe all the speech and annotate it with the speakers’ locations?
+  • Generate a full transcription and for each speaker, provide their coordinates.
+  • I want the entire conversation transcribed, with source localization data for each voice.
+  • Please transcribe the audio completely and list the location for each person who speaks.
+
+D.4. Task 4: Targeted Transcription
+System instruction prompt:
+You are an advanced AI assistant with an expert-level ability to analyze spatial audio.
+    Your primary goal is to listen to the audio, identify a specific speaker based on the
+
+                                                           19
+               PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+      user’s request (e.g., "the person on the left," "the closer speaker"), and transcribe
+      only their speech.
+
+**Contextual Information (Do NOT include this in your output):**
+-   **Azimuth**: A number representing the direction in degrees. (0-359,
+    counter-clockwise). 0 is to your right, 90 is in front, 180 is to your left, and 270
+    is behind you.
+-   **Distance**: A number representing the distance in meters.
+
+---
+**Output Requirements:**
+Your output **must** be a single string containing only the transcribed words of the
+    target speaker enclosed in square brackets.
+
+-     Do not include any other text, explanations, speaker labels and location data
+-     If no speaker matches the user’s description, or if the audio is silent, you **must**
+      return ‘none‘
+
+---
+**Examples:**
+
+* **User Question**: "What is the person further away saying?"
+* **Audio Analysis**: A speaker at 2m says "Testing one two", and a speaker at 5m says
+    "The final presentation is ready".
+* **Your Output**: [The final presentation is ready]
+
+* **User Question**: "Please transcribe what is being said from behind me."
+* **Audio Analysis**: There are two speakers, but both are located in front.
+* **Your Output**: ‘none‘
+
+* **User Question**: "Transcribe the person at 50 degrees."
+* **Audio Analysis**: The audio clip is completely silent.
+* **Your Output**: ‘none‘
+
+
+
+TASK 4 U SER P ROMPT VARIATIONS
+Specific (location)
+    • What is the person at azimuth {azimuth} degrees and distance {distance}m saying?
+    • Please provide the transcript for the speaker at {azimuth} degrees, {distance}m.
+    • I need to know what’s being said from the exact location of {distance}m at {azimuth} degrees.
+    • Can you isolate the speech from {azimuth} degrees, {distance}m and transcribe it?
+    • Focus on the source at {distance}m and {azimuth} degrees. What are they saying?
+(Specific distance)
+    • What is the person at a distance of {distance}m saying?
+    • There’s a speaker at {distance} meters, can you transcribe their speech?
+    • Please transcribe the person who is {distance} meters away.
+Area (left)
+    • What is the person on the left saying?
+    • Can you transcribe the speech coming from my left side?
+    • Is anyone speaking on the left? If so, what are they saying?
+Area (right)
+    • What is the person on the right saying?
+    • Can you transcribe the speech coming from my right side?
+    • Is anyone speaking on the right? If so, what are they saying?
+Area (front)
+
+                                                             20
+              PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+   • What is being said from the front?
+   • Please transcribe any speakers located in front of me.
+   • I’d like to know what the person in the forward direction is saying.
+Area (back)
+   • What is being said from behind me?
+   • Please transcribe any speakers located behind me.
+   • I’d like to know what the person in the rear direction is saying.
+Distance comparison (closer)
+   • What is the closer person saying?
+   • Please transcribe the speech from the nearer of the two speakers.
+   • Between the two, who is closer and what are they saying?
+Distance comparison (further)
+   • Let me know what is being said from further away.
+   • Please transcribe the more distant of the two speakers.
+   • What is the person who is farther away saying?
+Azimuth comparison (left)
+   • What is the person more to the left saying?
+Azimuth comparison (right)
+   • What is the person more to the right saying?
+
+E. Trajectory Plot of Dynamic Source Localization
+This section provides a trajectory plot (Figure 4) for a representative example from Task 3 of the LOCATA dataset, which
+features a moving human speaker and a stationary microphone array.
+
+
+
+
+         Figure 4. PhaseCoder azimuth predictions compared against ground truth data for a dynamic moving audio source.
+
+
+F. PhaseCoder Embedding Projections
+To better understand how the PhaseCoder embeddings capture spatial audio information, we cluster the embeddings using
+UMAP projection, as shown in Figure 5. The elevation was fixed at 0 degrees, as the RSL dataset had no elevation differences
+between the source and the speaker. The figure shows clear separation and clustering of the embeddings depending on the
+azimuth angle, as shown in Figure 6.
+
+                                                               21
+             PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+
+
+                                                                                          350
+
+                                                                                          300
+
+                                                                                          250
+
+
+
+
+                                                                                                Azimuth (deg)
+                                                                                          200
+
+                                                                                          150
+
+                                                                                          100
+
+                                                                                          50
+
+                                                                                          0
+
+              Figure 5. UMAP projection of PhaseCoder embeddings from the RSL2019 dataset for azimuth angles.
+
+
+
+G. Encoder Performance with Different Numbers of Microphones
+We used a batch of 512 randomly generated microphone geometries from an unseen synthetic evaluation set. Performance
+degrades significantly when reducing the array from four to three microphones, but improves slightly with additional
+microphones. The results are shown in Table 6.
+
+
+       Table 6. Comparison of Mean Absolute Error (MAE) and Accuracy@10◦ across different microphone configurations.
+
+                                                     MAE ↓                          Accuracy@10◦ (%) ↑
+                  Num. Mics     Azimuth (◦ )     Elevation (◦ )    Distance (m)     Azimuth                     Elevation
+                       3            80.24            33.31              1.13              14.6                    10.6
+                       4            10.27             6.41              0.76              85.7                    65.7
+                       5            5.67             3.62               0.75              93.4                    76.3
+                       6            4.15             2.62               0.73              95.7                    98.0
+                       7            3.34             2.18               0.72              96.8                    98.7
+                       8            3.03             2.07               0.71              97.1                    98.7
+
+
+
+H. PhaseCoder Model Configurations
+Table 7 details the architectural parameters used for different PhaseCoder configurations. Note that training for the large
+model (34M parameters) did not converge.
+
+
+                               Table 7. Comparison of model architectures and parameter counts.
+
+                    Model      Embedding Dim         Heads     FF Dimension        Blocks             Parameters
+                    Small             256               2             256             2                         1.5M
+                    Medium            256               4             256             5                          6M
+                    Large             512               8            2048             8                         34M
+
+
+
+                                                             22
+              PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+
+                                                                                    100 cm
+                                                                                    150 cm
+
+
+
+
+          Figure 6. UMAP projection of PhaseCoder embeddings from RSL2019 dataset for 150 cm and 100 cm distances.
+
+
+I. Reasoning Performance (Task 2) by Question Type
+To better understand the reasoning accuracy, we analyzed the Task 2 performance by question type on a batch of 1024 QA
+pairs. Overall, accuracy across all types was above chance, though distance-based questions exhibited relatively lower
+accuracy. Detailed results are provided in Table 8.
+
+                                    Table 8. Reasoning performance Metrics by Task Type
+
+                                 Task Type                           Acc (%)     Corr/Tot
+                                 Multi speaker azimuth (outside)        72.41       63/87
+                                 Multi speaker azimuth (within)         74.77      83/111
+                                 Multi speaker distance (closer)        63.37      64/101
+                                 Multi speaker distance (further)       66.67       56/84
+                                 Single speaker azimuth (back)          81.55      84/103
+                                 Single speaker azimuth (front)         79.41      81/102
+                                 Single speaker azimuth (left)          82.52      85/103
+                                 Single speaker azimuth (right)         85.44      88/103
+                                 Single speaker distance (closer)       80.49      99/123
+                                 Single speaker distance (further)      77.57      83/107
+                                 Overall Accuracy                       76.76    786/1024
+                                 Recall on ‘Yes’                        79.88     409/512
+                                 Recall on ‘No’                         73.63     377/512
+
+
+
+J. Sample Outputs of Failed and Successful Cases
+Below is an LLM output for a failure case, where the second speaker leaked into the first speaker transcript:
+Prediction:
+transcript_1=[for all purpose marks or cups. Only loyalists love millionaires.],
+    azimuth_degrees_1=180, elevation_degrees_1=090, distance_decimeters_1=44,
+    transcript_2=[none, azimuth_degrees_2=340, elevation_degrees_2=080,
+    distance_decimeters_2=22
+
+
+
+                                                            23
+              PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+Ground truth:
+transcript_1=[sold by all-purpose mugs or cups], azimuth_degrees_1=180,
+    elevation_degrees_1=090, distance_decimeters_1=17, transcript_2=[Only lawyers love
+    millionaires.], azimuth_degrees_2=340, elevation_degrees_2=090,
+    distance_decimeters_2=17
+
+Below is an example of a largely correct transcription, but with a minor grammatical error (Marillan vs Gorillas)
+Prediction:
+transcript_1=[Artificial Intelligence is for real.], azimuth_degrees_1=210,
+    elevation_degrees_1=080, distance_decimeters_1=22, transcript_2=[Marillan were racing
+    towards him], azimuth_degrees_2=310, elevation_degrees_2=090, distance_decimeters_2=28
+
+Ground Truth:
+transcript_1=[Artificial intelligence is so real.], azimuth_degrees_1=205,
+    elevation_degrees_1=090, distance_decimeters_1=17, transcript_2=[Gorillas were racing
+    towards him.], azimuth_degrees_2=310, elevation_degrees_2=090,
+    distance_decimeters_2=17
+
+
+
+K. Zero-Shot Gemma Baseline
+The following is the system instruction prompt for Task 1. The same format was used for all other tasks, with the exception
+of the task-specific output instructions appended at the end of the prompt.
+""" I am providing you with an audio file (attached) and three separate data strings
+    representing spatial localization.
+
+  **Context:**
+  The data represents the sound source location sampled every 0.160 seconds.
+  - Azimuth: Horizontal angle (0 to 360 degrees).
+  - Elevation: Vertical angle (0 to 180 degrees).
+  - Distance: Distance in decimeters.
+  - Note: A value of -1 in any string indicates silence or invalid data for that specific
+    time step. All three strings are synchronized by index.
+  - Important: Azimuth angles are circular (e.g., 355 degrees is close to 5 degrees).
+
+  **The Data:**
+  - Azimuth String: {az_as_text}
+  - Elevation String: {el_as_text}
+  - Distance String: {dist_as_text}
+
+  **Instructions:**
+  1. Transcribe & Diarize: Listen to the audio and perform speaker diarization (identify
+    Speaker A, Speaker B, etc.) with precise start and end timestamps.
+
+  2. Map Time to Data: For every speaker segment you transcribe, determine the exact
+    start time and end time in seconds. Convert these timestamps into a start index and
+    an end index using the formula: Index = Time_in_Seconds / 0.160 (round to the nearest
+    whole number). Use this start and end index to locate the specific slice of values
+    within the Azimuth, Elevation, and Distance arrays.
+
+  3. Analyze Data: Look at the data slice for those indices across all three strings.
+      - Ignore all -1 values.
+      - Determine the most frequent value (Mode) or the average for Azimuth, Elevation,
+    and Distance.
+      - Snap to Grid: Your final values MUST be chosen from the "Strict Allowed Values"
+    lists below. Pick the value from the list that is closest to your calculated result.
+
+  4. Output: Your output MUST be a single, formatted string containing fields for two
+    sources, like this:
+
+                                                            24
+        PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding for Multimodal LLMs
+
+ azimuth_degrees_1=AZ_VAL_1, elevation_degrees_1=ELEV_VAL_1,
+ distance_decimeters_1=DIST_VAL_1, azimuth_degrees_2=AZ_VAL_2,
+ elevation_degrees_2=ELEV_VAL_2, distance_decimeters_2=DIST_VAL_2
+
+ - If two sources are detected, fill in all values. The first source (_1) should be
+ the first source to appear chronologically.
+ - If only one source is detected, fill in the values for the first source (_1) and
+ set all values for the second source (_2) to "none".
+ - If no speech is detected in the audio, all six values MUST BE "none".
+
+**Strict Allowed Values:**
+- AZ_VAL: ["000", "010", "020", "030", "040", "050", "060", "070", "080", "090", "100",
+  "110", "120", "130", "140", "150", "160", "170", "180", "190", "200", "210", "220",
+  "230", "240", "250", "260", "270", "280", "290", "300", "310", "320", "330", "340",
+  "350"]
+- ELEV_VAL: ["000", "010", "020", "030", "040", "050", "060", "070", "080", "090",
+  "100", "110", "120", "130", "140", "150", "160", "170", "180"]
+- DIST_VAL: ["01", "06", "12", "17", "22", "28", "33", "39", "44", "49", "55", "60"]
+
+
+
+
+                                                  25
+

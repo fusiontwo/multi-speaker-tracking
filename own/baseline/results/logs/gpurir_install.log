@@ -1,0 +1,131 @@
+Processing ./vendor/gpuRIR
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: gpuRIR
+  Building wheel for gpuRIR (pyproject.toml): started
+  Building wheel for gpuRIR (pyproject.toml): finished with status 'error'
+  error: subprocess-exited-with-error
+  
+  × Building wheel for gpuRIR (pyproject.toml) did not run successfully.
+  │ exit code: 1
+  ╰─> [111 lines of output]
+      /home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: SetuptoolsDeprecationWarning: License classifiers are deprecated.
+      !!
+      
+              ********************************************************************************
+              Please consider removing the following classifiers in favor of a SPDX license expression:
+      
+              License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)
+      
+              See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+              ********************************************************************************
+      
+      !!
+        dist._finalize_license_expression()
+      /home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/dist.py:759: SetuptoolsDeprecationWarning: License classifiers are deprecated.
+      !!
+      
+              ********************************************************************************
+              Please consider removing the following classifiers in favor of a SPDX license expression:
+      
+              License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)
+      
+              See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+              ********************************************************************************
+      
+      !!
+        self._finalize_license_expression()
+      running bdist_wheel
+      running build
+      running build_py
+      creating build/lib.linux-x86_64-cpython-311/gpuRIR
+      copying gpuRIR/__init__.py -> build/lib.linux-x86_64-cpython-311/gpuRIR
+      running egg_info
+      creating gpuRIR.egg-info
+      writing gpuRIR.egg-info/PKG-INFO
+      writing dependency_links to gpuRIR.egg-info/dependency_links.txt
+      writing requirements to gpuRIR.egg-info/requires.txt
+      writing top-level names to gpuRIR.egg-info/top_level.txt
+      writing manifest file 'gpuRIR.egg-info/SOURCES.txt'
+      reading manifest file 'gpuRIR.egg-info/SOURCES.txt'
+      reading manifest template 'MANIFEST.in'
+      adding license file 'LICENSE'
+      writing manifest file 'gpuRIR.egg-info/SOURCES.txt'
+      running build_ext
+      Traceback (most recent call last):
+        File "<string>", line 22, in run
+        File "/home/yereum/miniconda3/envs/dv/lib/python3.11/subprocess.py", line 466, in check_output
+          return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/home/yereum/miniconda3/envs/dv/lib/python3.11/subprocess.py", line 548, in run
+          with Popen(*popenargs, **kwargs) as process:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/home/yereum/miniconda3/envs/dv/lib/python3.11/subprocess.py", line 1026, in __init__
+          self._execute_child(args, executable, preexec_fn, close_fds,
+        File "/home/yereum/miniconda3/envs/dv/lib/python3.11/subprocess.py", line 1955, in _execute_child
+          raise child_exception_type(errno_num, err_msg, err_filename)
+      FileNotFoundError: [Errno 2] No such file or directory: 'cmake'
+      
+      During handling of the above exception, another exception occurred:
+      
+      Traceback (most recent call last):
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 353, in <module>
+          main()
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 335, in main
+          json_out['return_val'] = hook(**hook_input['kwargs'])
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 251, in build_wheel
+          return _build_backend().build_wheel(wheel_directory, config_settings,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/build_meta.py", line 435, in build_wheel
+          return _build(['bdist_wheel', '--dist-info-dir', str(metadata_directory)])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/build_meta.py", line 423, in _build
+          return self._build_with_temp_dir(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/build_meta.py", line 404, in _build_with_temp_dir
+          self.run_setup()
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/build_meta.py", line 317, in run_setup
+          exec(code, locals())
+        File "<string>", line 61, in <module>
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/__init__.py", line 117, in setup
+          return distutils.core.setup(**attrs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/_distutils/core.py", line 186, in setup
+          return run_commands(dist)
+                 ^^^^^^^^^^^^^^^^^^
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/_distutils/core.py", line 202, in run_commands
+          dist.run_commands()
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/_distutils/dist.py", line 1002, in run_commands
+          self.run_command(cmd)
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/dist.py", line 1104, in run_command
+          super().run_command(command)
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/_distutils/dist.py", line 1021, in run_command
+          cmd_obj.run()
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/command/bdist_wheel.py", line 370, in run
+          self.run_command("build")
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/_distutils/cmd.py", line 357, in run_command
+          self.distribution.run_command(command)
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/dist.py", line 1104, in run_command
+          super().run_command(command)
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/_distutils/dist.py", line 1021, in run_command
+          cmd_obj.run()
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/_distutils/command/build.py", line 135, in run
+          self.run_command(cmd_name)
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/_distutils/cmd.py", line 357, in run_command
+          self.distribution.run_command(command)
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/dist.py", line 1104, in run_command
+          super().run_command(command)
+        File "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/lib/python3.11/site-packages/setuptools/_distutils/dist.py", line 1021, in run_command
+          cmd_obj.run()
+        File "<string>", line 24, in run
+      RuntimeError: CMake must be installed to build the following extensions: gpuRIR_bind
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+  ERROR: Failed building wheel for gpuRIR
+Failed to build gpuRIR
+ERROR: Could not build wheels for gpuRIR, which is required to install pyproject.toml-based projects
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: /home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/bin/python -m pip install --upgrade pip

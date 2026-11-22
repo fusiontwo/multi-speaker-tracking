@@ -1,0 +1,42 @@
+2026-11-22T06:26:57.624451+00:00 ['.venv/bin/python', '-u', '-m', 'scripts.bounded_training', 'configs/bounded_training.json']
+{'input_dim': 40, 'average_pooling': 301, 'cnn_configs': [[2, 64, 3, 1], [64, 64, 3, 1], [64, 128, 3, (2, 1)], [128, 128, 3, 1]], 'conformer_layers': 6, 'conformer_conv_kernel_size': 15, 'conformer_ff_dropout': 0.1, 'decoder_layers': 6, 'decoder_num_heads': 8, 'decoder_ffn_num_hiddens': 1024, 'decoder_mlp_num_hiddens': 512, 'decoder_attn_dropout': 0.0, 'decoder_dropout': 0.0, 'decode_Time': 800, 'n_heads1': 8, 'n_heads2': 8, 'fea_dim': 512, 'embedding_path1': '/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/cluster_center_128.npy', 'ma_mse_layers_1': 1, 'embedding_path2': '/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/xvector_cluster_center_128.npy', 'ma_mse_layers_2': 1, 'output_speaker': 4}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/experiments/mca_joint_nf_comparison.py", line 138, in <module>
+    train() if a.stage=='train' else score()
+    ^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/experiments/mca_joint_nf_comparison.py", line 49, in train
+    cohort=training_inputs(parts,records,cfg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/experiments/mca_joint_nf_comparison.py", line 40, in training_inputs
+    x=item(r,d,stft,bank,rng,dict(cfg,nsd_frames=native_features['frames']))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/experiments/mca_joint_original_crops.py", line 42, in item
+    z=spectrum(mix[section]);ref=ratio_mask_target(spectrum(early[section]).abs(),z[:,0].abs())
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/mca_dcf_ds/paper_objective.py", line 15, in ratio_mask_target
+    raise ValueError('Finite nonnegative B,S,F,T source and strictly positive B,F,T mixture magnitudes required')
+ValueError: Finite nonnegative B,S,F,T source and strictly positive B,F,T mixture magnitudes required
+2026-11-22T06:28:46.587296+00:00 ['.venv/bin/python', '-u', '-m', 'scripts.bounded_training', 'configs/bounded_training.json']
+{'input_dim': 40, 'average_pooling': 301, 'cnn_configs': [[2, 64, 3, 1], [64, 64, 3, 1], [64, 128, 3, (2, 1)], [128, 128, 3, 1]], 'conformer_layers': 6, 'conformer_conv_kernel_size': 15, 'conformer_ff_dropout': 0.1, 'decoder_layers': 6, 'decoder_num_heads': 8, 'decoder_ffn_num_hiddens': 1024, 'decoder_mlp_num_hiddens': 512, 'decoder_attn_dropout': 0.0, 'decoder_dropout': 0.0, 'decode_Time': 800, 'n_heads1': 8, 'n_heads2': 8, 'fea_dim': 512, 'embedding_path1': '/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/cluster_center_128.npy', 'ma_mse_layers_1': 1, 'embedding_path2': '/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/xvector_cluster_center_128.npy', 'ma_mse_layers_2': 1, 'output_speaker': 4}
+1 {'mask_mae': 0.46990520474007275, 'activity_bce': 0.28572923303853076, 'total': 0.7556344403137223} {'mask_mae': 0.3938540646379938, 'activity_bce': 0.14997471456180744, 'total': 0.5438287790769843}
+2 {'mask_mae': 0.4293370147297068, 'activity_bce': 0.10665771456963695, 'total': 0.535994732209838} {'mask_mae': 0.35188545936484633, 'activity_bce': 0.11598961910780307, 'total': 0.4678750717122259}
+3 {'mask_mae': 0.40170932428443445, 'activity_bce': 0.03997744452839837, 'total': 0.44168676892802505} {'mask_mae': 0.3217382229757362, 'activity_bce': 0.09383732290416755, 'total': 0.41557554607902275}
+4 {'mask_mae': 0.38204069874661245, 'activity_bce': 0.019074695253541912, 'total': 0.4011153959791036} {'mask_mae': 0.3004942636275617, 'activity_bce': 0.0857033109429182, 'total': 0.38619758016231065}
+5 {'mask_mae': 0.36941446941221395, 'activity_bce': 0.012337674198444459, 'total': 0.38175214278763436} {'mask_mae': 0.2870548134863281, 'activity_bce': 0.09257416102495826, 'total': 0.37962897156918235}
+6 {'mask_mae': 0.3619263227815529, 'activity_bce': 0.009254054149531394, 'total': 0.3711803756785911} {'mask_mae': 0.27991080473109886, 'activity_bce': 0.08985173026243469, 'total': 0.36976253366408746}
+7 {'mask_mae': 0.35730512733033076, 'activity_bce': 0.0070694817026962335, 'total': 0.3643746120301934} {'mask_mae': 0.2749677891183683, 'activity_bce': 0.08395827478578073, 'total': 0.35892606269889454}
+8 {'mask_mae': 0.35437371941157036, 'activity_bce': 0.005629316650138885, 'total': 0.36000303550665164} {'mask_mae': 0.2719655790068241, 'activity_bce': 0.08981141767573761, 'total': 0.3617769957563947}
+9 {'mask_mae': 0.3524817790224109, 'activity_bce': 0.005185897430658977, 'total': 0.35766767397337906} {'mask_mae': 0.2698692524601047, 'activity_bce': 0.09080343496231762, 'total': 0.3606726897754181}
+10 {'mask_mae': 0.3511671106639712, 'activity_bce': 0.004047312892069675, 'total': 0.355214424838722} {'mask_mae': 0.2684724370735072, 'activity_bce': 0.08904505404497641, 'total': 0.35751748917976534}
+11 {'mask_mae': 0.35017017315656884, 'activity_bce': 0.0037168026518178063, 'total': 0.3538869732053312} {'mask_mae': 0.2674448745308481, 'activity_bce': 0.0933691783694635, 'total': 0.3608140554913795}
+12 {'mask_mae': 0.3494721272819762, 'activity_bce': 0.0032238568629876694, 'total': 0.3526959843051183} {'mask_mae': 0.2667186316132531, 'activity_bce': 0.09055945282025903, 'total': 0.3572780844697156}
+13 {'mask_mae': 0.3489880241496344, 'activity_bce': 0.00286276617701523, 'total': 0.35185078807787146} {'mask_mae': 0.26604729287554557, 'activity_bce': 0.0905410957848407, 'total': 0.35658838942799126}
+14 {'mask_mae': 0.3485808419286066, 'activity_bce': 0.0026509632468099038, 'total': 0.3512318056083881} {'mask_mae': 0.26556792775890103, 'activity_bce': 0.09160137768669394, 'total': 0.3571693040334309}
+15 {'mask_mae': 0.3482757306425568, 'activity_bce': 0.002459941508176787, 'total': 0.35073567156741303} {'mask_mae': 0.26509483711264026, 'activity_bce': 0.09226279354199762, 'total': 0.3573576295994674}
+16 {'mask_mae': 0.34792047767849227, 'activity_bce': 0.0022594165299684296, 'total': 0.3501798915031874} {'mask_mae': 0.2649322097896723, 'activity_bce': 0.08903883049178166, 'total': 0.3539710355312391}
+17 {'mask_mae': 0.34768142460808943, 'activity_bce': 0.002127531475745877, 'total': 0.34980895388568994} {'mask_mae': 0.26466894536378244, 'activity_bce': 0.09428888850733463, 'total': 0.358957830031488}
+18 {'mask_mae': 0.3474885469628098, 'activity_bce': 0.002020543033007006, 'total': 0.3495090899752398} {'mask_mae': 0.26444459365865725, 'activity_bce': 0.09094507017936239, 'total': 0.35538966777961417}
+19 {'mask_mae': 0.34737179635240273, 'activity_bce': 0.0018583607800826258, 'total': 0.3492301560337046} {'mask_mae': 0.2642207673619867, 'activity_bce': 0.09049875154240733, 'total': 0.35471952073702234}
+20 {'mask_mae': 0.34717855523158053, 'activity_bce': 0.0017801561525534397, 'total': 0.3489587110429006} {'mask_mae': 0.26403441817495915, 'activity_bce': 0.09007723945842479, 'total': 0.35411165546323853}

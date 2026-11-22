@@ -1,0 +1,28 @@
+{
+  "ASR_config_sha256": "bbb309755eab61e734e0e6e2a9dc8160e0bddfa9aeea100bf3ab9ed84acb3f9a",
+  "weight_sha256": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1",
+  "original": {
+    "repository": "Systran/faster-whisper-large-v3",
+    "revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+    "silero": {
+      "threshold": 0.5,
+      "min_speech_duration_ms": 250,
+      "max_speech_duration_s": 28.0,
+      "min_silence_duration_ms": 100,
+      "speech_pad_ms": 30
+    },
+    "decoder": {
+      "language": "en",
+      "task": "transcribe",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "condition_on_previous_text": false,
+      "without_timestamps": true
+    },
+    "scope": "Silero VAD plus the full Whisper Large-v3 weights converted to CTranslate2. VAD version, thresholds, precision, segmentation and decoding details are local declared choices.",
+    "score": "Lowercase English letter/digit tokens with internal apostrophes; pooled word edit distance per target. No oracle boundaries. Clean LibriReplay measures downstream transcription on original playback sources. TEIDAN author output has no paired transcript in its demo."
+  },
+  "targets_sha256": "b7bf578e50566786e641006dc044f71defd20a9fb7ae911488205db82ea255f6",
+  "patse_protocol_sha256": "39113586f4a70a77172495080b97480ccf9ef9be94809790a05b6b361db2d734",
+  "scope": "Full-recording transcription; one channel-0 raw decode per session. For each known source ID score its entire output stream with unchanged English Silero/Whisper settings. Playback recognizer used only to search for original text and never as reference. ArrayDPS source IDs inherit eSTOI-optimal assignment. A raw mixture decoded once does not do speaker attribution."
+}

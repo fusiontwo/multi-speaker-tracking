@@ -1,0 +1,25 @@
+[Unit]
+Description=Resume registered multi-speaker experiments one workload at a time
+StartLimitIntervalSec=1h
+StartLimitBurst=4
+
+[Service]
+Type=exec
+WorkingDirectory=%h/proj/multi-speaker/own/baseline
+ExecStart=/usr/bin/python3 -u -m scripts.serial_experiments
+Restart=on-failure
+RestartSec=90s
+KillMode=control-group
+TimeoutStopSec=25s
+MemoryAccounting=yes
+MemoryHigh=18G
+MemoryMax=24G
+MemorySwapMax=512M
+TasksMax=196
+CPUQuota=650%
+Nice=8
+OOMPolicy=stop
+Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

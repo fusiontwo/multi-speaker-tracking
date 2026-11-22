@@ -1,0 +1,75 @@
+{
+  "status": "completed_posthoc_saved_statistics_audit",
+  "recording_actions": 180,
+  "aggregate": [
+    {
+      "split": "dev",
+      "profile": "channel2",
+      "recordings": 6,
+      "mean_raw_noise_posterior": 0.9482705591686668,
+      "mean_raw_maximum_speech_posterior": 0.043952629159226965,
+      "zeroed_preceding_frame_fraction": 0.0,
+      "positive_VAD_gate_fraction": 0.009926402023876773,
+      "output_activity_fraction": 0.017027809385836645
+    },
+    {
+      "split": "dev",
+      "profile": "channel4",
+      "recordings": 6,
+      "mean_raw_noise_posterior": 0.7103513053209423,
+      "mean_raw_maximum_speech_posterior": 0.2571360509526556,
+      "zeroed_preceding_frame_fraction": 0.0,
+      "positive_VAD_gate_fraction": 0.08517094028644559,
+      "output_activity_fraction": 0.11760107896849314
+    },
+    {
+      "split": "dev",
+      "profile": "channel7",
+      "recordings": 6,
+      "mean_raw_noise_posterior": 0.6107546396513776,
+      "mean_raw_maximum_speech_posterior": 0.3622265454969986,
+      "zeroed_preceding_frame_fraction": 0.0,
+      "positive_VAD_gate_fraction": 0.09686985618258136,
+      "output_activity_fraction": 0.12053310557512102
+    },
+    {
+      "split": "test",
+      "profile": "channel2",
+      "recordings": 54,
+      "mean_raw_noise_posterior": 0.92413134917851,
+      "mean_raw_maximum_speech_posterior": 0.06497656004784662,
+      "zeroed_preceding_frame_fraction": 0.0,
+      "positive_VAD_gate_fraction": 0.02709177347635858,
+      "output_activity_fraction": 0.041951240085831724
+    },
+    {
+      "split": "test",
+      "profile": "channel4",
+      "recordings": 54,
+      "mean_raw_noise_posterior": 0.6915966695860697,
+      "mean_raw_maximum_speech_posterior": 0.2796987275210772,
+      "zeroed_preceding_frame_fraction": 2.583921907678537e-07,
+      "positive_VAD_gate_fraction": 0.08784800419662943,
+      "output_activity_fraction": 0.11494879796394968
+    },
+    {
+      "split": "test",
+      "profile": "channel7",
+      "recordings": 54,
+      "mean_raw_noise_posterior": 0.6032093958924004,
+      "mean_raw_maximum_speech_posterior": 0.3743529944259995,
+      "zeroed_preceding_frame_fraction": 3.875882861517806e-06,
+      "positive_VAD_gate_fraction": 0.09787174157987837,
+      "output_activity_fraction": 0.11982066930193248
+    }
+  ],
+  "analysis_sha256": "bd58e8e40cbaba2a520161a891738b9520284467df163380d565578daafef6be",
+  "table_sha256": "82830d14cf8c07e0823767d7b7cad33b6918e4f9953b3c4df26885ef95cf46b0",
+  "definition": "Frequency-mean raw posterior mass; fraction of prepared speaker-frames passing either unchanged author frequency-bin VAD gate; final binary activity duty cycle",
+  "limitations": [
+    "Post-hoc audit motivated by the observed two-channel degradation; no threshold retuning",
+    "Raw window statistics double-count overlapping context and are not unique audio-time rates",
+    "No causal isolation of microphone information, WPE/cACGMM estimation, spectral bin choices or VAD thresholds",
+    "Recorded gates determine VAD exactly, but frequency means cannot reconstruct per-frequency posteriors"
+  ]
+}

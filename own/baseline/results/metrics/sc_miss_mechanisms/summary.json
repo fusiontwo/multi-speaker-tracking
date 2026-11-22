@@ -1,0 +1,459 @@
+{
+  "status": "completed_posthoc_VAD_coverage_attribution_of_saved_SC_predictions",
+  "total_speaker_instances": 480,
+  "test_speaker_instances": 432,
+  "test_exact_zero_speaker_misses": 9,
+  "independent_missed_parent_sessions": 7,
+  "missed_speaker_speaking_seconds": 373.20000100000044,
+  "missed_speaker_solo_seconds": 241.81119300000017,
+  "missed_speaker_overlapping_seconds": 131.38880800000027,
+  "missed_speaker_solo_vad_seconds": 191.09131600000032,
+  "missed_speaker_solo_output_any_id_seconds": 191.09131599999998,
+  "missed_speaker_solo_vad_recall": 0.7902500857352793,
+  "missed_speaker_solo_output_any_id_recall": 0.7902500857352779,
+  "missed_speakers_with_solo_audio": 9,
+  "missed_speakers_with_any_VAD_covered_solo": 9,
+  "missed_speakers_with_any_output_covered_solo": 9,
+  "missed_speaker_predicted_count_histogram": {
+    "7": 9
+  },
+  "missed_speaker_reference_count_histogram": {
+    "8": 9
+  },
+  "confidence_interval": null,
+  "limitations": [
+    "Post-hoc analysis of already observed test misses; no tuning or new inference",
+    "Conditional on exact-zero session-mapped misses; small selected cohort, no population or causal claim",
+    "Activity coverage is not correct words or valid source extraction",
+    "Overlapping speech cannot identify which voice triggered VAD, so attribution uses solo intervals only",
+    "All nine misses have 7 inferred versus 8 reference identities; one-to-one matching cannot cover all 8. This does not isolate why count selection fails or prove that forcing 8 would recover the correct identities.",
+    "Original cited initializer only, not trained MCA-DCF-DS"
+  ],
+  "source_hashes": {
+    "results/manifests/sessions.jsonl": "7cb8783332f5442e57096042c4be57aa3717f4e7c82f2424c4a7948135ee6d3a",
+    "results/failure_analysis/sc_initializer_utterances.jsonl": "87f6442210655054625f20697e95c825cf57b274a94048334e8873b80a562fe7",
+    "/home/yereum/proj/multi-speaker/own/baseline/experiments/sc_miss_mechanisms.py": "a87fe50bdea83b2da8028466e2bd7cc3c9f078240e6f9a894ca262dca2efb49d"
+  },
+  "provenance": [
+    {
+      "session": "overlap_ratio_0.0_sil2.9_3.0_session0_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_dev/000/data/segments",
+      "vad_sha256": "454b509d786992d5b55d10bd02887982aa25389bdcd3704899677c7ad25c7990",
+      "prediction": "results/metrics/espnet_libricss_sc_dev/000/prediction.json",
+      "prediction_sha256": "480deb199cd9cb7a6a8b89fda6a8f6cc45f34302ff37e9e50176d54e0eb1ba10"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil0.1_0.5_session0_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_dev/001/data/segments",
+      "vad_sha256": "dd854017fc500619d76765f670f8153ceebe47c28754da2540bb9d79620af5e0",
+      "prediction": "results/metrics/espnet_libricss_sc_dev/001/prediction.json",
+      "prediction_sha256": "feb035102984b02ad109ec2c58befc947bb41cd32e300688b2184edba586230b"
+    },
+    {
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session0_actual10.1",
+      "vad": "results/metrics/espnet_libricss_sc_dev/002/data/segments",
+      "vad_sha256": "f959ff7e56ac0a59124e94f052100715174461a59fa8372cdeb96a93555adf7c",
+      "prediction": "results/metrics/espnet_libricss_sc_dev/002/prediction.json",
+      "prediction_sha256": "072a9f1bff5e4b79d8b3a55cce80b19de24577d8ec1fcd9a73addf75bab3f7cd"
+    },
+    {
+      "session": "overlap_ratio_20.0_sil0.1_1.0_session0_actual20.8",
+      "vad": "results/metrics/espnet_libricss_sc_dev/003/data/segments",
+      "vad_sha256": "372d834d8731888287d6b3f338dee0f5f03e1a16b231fe23af603658712de176",
+      "prediction": "results/metrics/espnet_libricss_sc_dev/003/prediction.json",
+      "prediction_sha256": "f7044b1872c614f36ba8d10daa943f8660c32e8058460c8895f5f07b179486d9"
+    },
+    {
+      "session": "overlap_ratio_30.0_sil0.1_1.0_session0_actual29.7",
+      "vad": "results/metrics/espnet_libricss_sc_dev/004/data/segments",
+      "vad_sha256": "05d1d43e856e5e02621144b500a7cf554f069e1c5f721e67ecb1413c4a94a971",
+      "prediction": "results/metrics/espnet_libricss_sc_dev/004/prediction.json",
+      "prediction_sha256": "08f9ebf3564f6174b0df0c80fd872606877fd9387d659ed4feeda64503fe5d6d"
+    },
+    {
+      "session": "overlap_ratio_40.0_sil0.1_1.0_session0_actual39.5",
+      "vad": "results/metrics/espnet_libricss_sc_dev/005/data/segments",
+      "vad_sha256": "002b948dccef4db08e4838da26539d84b4f54333c32a557e7638e99fa837b142",
+      "prediction": "results/metrics/espnet_libricss_sc_dev/005/prediction.json",
+      "prediction_sha256": "8e4697283724c91886b50e771bbb661e50d00d80823373caf399cc96bf0b3619"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil2.9_3.0_session1_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/000/data/segments",
+      "vad_sha256": "e5db9ef8f1f47b165862b9020457396b7153d0794d9d3358846baf9ba3a138e6",
+      "prediction": "results/metrics/espnet_libricss_sc_test/000/prediction.json",
+      "prediction_sha256": "72121cb00a0a9d0d380d4b49d57b58549e9afe9f574e2af2390cb76e47c0752e"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil2.9_3.0_session2_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/001/data/segments",
+      "vad_sha256": "acade674986666700bb03159562ca96788abba84fbaad622e71bf01798e4f532",
+      "prediction": "results/metrics/espnet_libricss_sc_test/001/prediction.json",
+      "prediction_sha256": "f06c68af5d74daedb01e904fc5badbfa8bb4f59e7f1ab5859d8f590aec9bb62c"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil2.9_3.0_session3_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/002/data/segments",
+      "vad_sha256": "7383558e5fcc0013d9f4a230f7cdcc0d41b14acaf08e27c28e4c7b87b7357f57",
+      "prediction": "results/metrics/espnet_libricss_sc_test/002/prediction.json",
+      "prediction_sha256": "45ca2980fd5761fd5cb5a2b1be4d54dc662241576ef872c234a1d4eba0fc163e"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil2.9_3.0_session4_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/003/data/segments",
+      "vad_sha256": "0bb090273250814c4169b2342e7554a90420bf9cd7d9220c11f1525fce62b15d",
+      "prediction": "results/metrics/espnet_libricss_sc_test/003/prediction.json",
+      "prediction_sha256": "88dfc0b9c296d67a509b32ad4678fe274cffcc86621cd49cf5d0b348ba599b91"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil2.9_3.0_session5_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/004/data/segments",
+      "vad_sha256": "267f627d47c3087032728cf5749309aef3638d328a13ace0cd21cbcbb9ed6a5e",
+      "prediction": "results/metrics/espnet_libricss_sc_test/004/prediction.json",
+      "prediction_sha256": "f59d03b65ed4314591a5a8d5c063017db71ea588fbc56a991714b82879b33d40"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil2.9_3.0_session6_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/005/data/segments",
+      "vad_sha256": "c558e3ff52534a28ef12d39183560617b54e617c21eb91a20e5854005405f049",
+      "prediction": "results/metrics/espnet_libricss_sc_test/005/prediction.json",
+      "prediction_sha256": "ad52d02ae5b6382df28acfaaf80a03c4b6665324e3492cb4c797b523fa1edb62"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil2.9_3.0_session7_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/006/data/segments",
+      "vad_sha256": "9b3ae4afae1ad7c953f6b9d134c49a6a064e8be5bf4a71dfde6d5af94c6635e4",
+      "prediction": "results/metrics/espnet_libricss_sc_test/006/prediction.json",
+      "prediction_sha256": "b8a759acb84b0b2335de38f939982cff799ea051a4816fc318a1c97f3bef5ed5"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil2.9_3.0_session8_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/007/data/segments",
+      "vad_sha256": "936262086bfc48f05657e608134cdec817761c698b3c5f41d47bc8a67b0d4c7e",
+      "prediction": "results/metrics/espnet_libricss_sc_test/007/prediction.json",
+      "prediction_sha256": "63a1eef7362b17dc71c9d2099a2f2277982477aff28bf55b5f0edfbb4f74df86"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil2.9_3.0_session9_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/008/data/segments",
+      "vad_sha256": "1a516b35b8444bc430687d6583382214b8e8d822c171b435126a621b7898df9b",
+      "prediction": "results/metrics/espnet_libricss_sc_test/008/prediction.json",
+      "prediction_sha256": "d75e62c7cb2ea42319e156b6324b0a84b6cfceadc9af8156f2a54252232656b0"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil0.1_0.5_session1_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/009/data/segments",
+      "vad_sha256": "e0db6d890f57d227742f0abe6162552056a4325eec98bf3835baa2fcc023cb95",
+      "prediction": "results/metrics/espnet_libricss_sc_test/009/prediction.json",
+      "prediction_sha256": "c1986e7890c2c2c03071f9d4f2da1d461bb6fa047e10c87990a8ff839b425fbd"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil0.1_0.5_session2_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/010/data/segments",
+      "vad_sha256": "52c89123106c69191c8035632bf25bca7a211c9d5974514592987939bc77f92e",
+      "prediction": "results/metrics/espnet_libricss_sc_test/010/prediction.json",
+      "prediction_sha256": "0f3d3057cc3b2c2dad2359a3bb95506eafca9a4a1857cb2a67e177e3725de9e7"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil0.1_0.5_session3_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/011/data/segments",
+      "vad_sha256": "de899829f429c9e848e18716e4e9dc05b8a76b9bca26d0ca51bae675620915e4",
+      "prediction": "results/metrics/espnet_libricss_sc_test/011/prediction.json",
+      "prediction_sha256": "daf5ce5e93892cebf93595f16a0eeffdc67798a2066c9d07d166a8ad3419fe59"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil0.1_0.5_session4_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/012/data/segments",
+      "vad_sha256": "d69055887d8b79eb6aec0c93233d79e9ae2db51640c2e28be89576f80c8a2359",
+      "prediction": "results/metrics/espnet_libricss_sc_test/012/prediction.json",
+      "prediction_sha256": "f7fe70662f39ba81949fe62d3cc576b9921da0d0da891d7f8ea5e4aa2cabfae9"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil0.1_0.5_session5_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/013/data/segments",
+      "vad_sha256": "c50084a19785125b1808f3aac7bbeb2f16dc8fdf36a512a488e0bfa5c8bc0eaa",
+      "prediction": "results/metrics/espnet_libricss_sc_test/013/prediction.json",
+      "prediction_sha256": "d939a45c2f460d29e1d9e3fbcbdad86ecb21e047863f69eafac6b8b7f61f0ff8"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil0.1_0.5_session6_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/014/data/segments",
+      "vad_sha256": "98aeee4ab77dc9843932791c52008515a3bb7cfd15704eb55fe4c2d78e75cd7a",
+      "prediction": "results/metrics/espnet_libricss_sc_test/014/prediction.json",
+      "prediction_sha256": "3665a47a0f5476baa1027d10e57317c13dd023eedbacaf50da669182273a3a73"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil0.1_0.5_session7_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/015/data/segments",
+      "vad_sha256": "a4964ca8b288d07eab4263aa2a3aa16814644e1781ab408698257a050fb41cd0",
+      "prediction": "results/metrics/espnet_libricss_sc_test/015/prediction.json",
+      "prediction_sha256": "07e4f41871cc7616718ec9337c0b624b3fa98d5589d37a1edfda8f974a3a6e91"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil0.1_0.5_session8_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/016/data/segments",
+      "vad_sha256": "f89f394ff32a74a289785ee1292c3007aec82c4b01d5074d1e02130de8c9ff30",
+      "prediction": "results/metrics/espnet_libricss_sc_test/016/prediction.json",
+      "prediction_sha256": "35babf179360c8b0af3323306fb81c7a8da25b23af9c1f46598789f928eaba4f"
+    },
+    {
+      "session": "overlap_ratio_0.0_sil0.1_0.5_session9_actual0.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/017/data/segments",
+      "vad_sha256": "54cf0c3a549640edb2fa708028e77f574658dd68922b2feb49a1b7ff33fd7988",
+      "prediction": "results/metrics/espnet_libricss_sc_test/017/prediction.json",
+      "prediction_sha256": "74dd0d56f7a3c2944f22c1ef14956f8faec175c10c6e5649f308ade11b049cb2"
+    },
+    {
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session1_actual10.2",
+      "vad": "results/metrics/espnet_libricss_sc_test/018/data/segments",
+      "vad_sha256": "3d64756fd1124f45accf657476b427d7cf37c4aea33c108092da39abf7ffd517",
+      "prediction": "results/metrics/espnet_libricss_sc_test/018/prediction.json",
+      "prediction_sha256": "ebf5499f9ef0fb0b01138b5651b814d93f09833a1e03fb05a205f52b3ff837c1"
+    },
+    {
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session2_actual10.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/019/data/segments",
+      "vad_sha256": "66408bc62f535e2915224bbcff184e06f832796b438ab63cb6b587b55b74667c",
+      "prediction": "results/metrics/espnet_libricss_sc_test/019/prediction.json",
+      "prediction_sha256": "04481d75c129ec9cbf22eb1f9fa979c307bd5886aba29b49cb8176aabfa5a1ca"
+    },
+    {
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session3_actual10.1",
+      "vad": "results/metrics/espnet_libricss_sc_test/020/data/segments",
+      "vad_sha256": "fad9522ff8ef37610353d7672e6855571246ce04dd97c611e4f2aca3ce7980c8",
+      "prediction": "results/metrics/espnet_libricss_sc_test/020/prediction.json",
+      "prediction_sha256": "5b01a5ca3b2cae1b4f70dd77caa53049e3233a861496ce9725d17924f984bf26"
+    },
+    {
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session4_actual10.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/021/data/segments",
+      "vad_sha256": "fea38090ae4beea7ba1fac6eca0a2ddddcce74763dcf32c271a857de63560657",
+      "prediction": "results/metrics/espnet_libricss_sc_test/021/prediction.json",
+      "prediction_sha256": "bd51e6f69b88e900cdc72f4aab9eb70efe0f021b29d936aaf079ceb6ef189c97"
+    },
+    {
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session5_actual9.9",
+      "vad": "results/metrics/espnet_libricss_sc_test/022/data/segments",
+      "vad_sha256": "4f40dc7fe7afeea77f16c303fed7c02e39c240943f08c06111befce0caf8cbbc",
+      "prediction": "results/metrics/espnet_libricss_sc_test/022/prediction.json",
+      "prediction_sha256": "3a875d25717bad6562d7092e9aa86e22a2f6e22cb20aae62019b41870257940b"
+    },
+    {
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session6_actual9.9",
+      "vad": "results/metrics/espnet_libricss_sc_test/023/data/segments",
+      "vad_sha256": "a555483cda1a8ad2524e4b8d8bb9f1d7580ac591671e11dc37af5c5403d4155d",
+      "prediction": "results/metrics/espnet_libricss_sc_test/023/prediction.json",
+      "prediction_sha256": "6f0dd2c8676458488af3ddce0db23cbe0f3414c6fc1f01e65ad2de4fa78af22a"
+    },
+    {
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session7_actual10.1",
+      "vad": "results/metrics/espnet_libricss_sc_test/024/data/segments",
+      "vad_sha256": "49ecf28d4725c61b0ba51b3137f4f2501f46a2a430279481828f18659fa4bbd3",
+      "prediction": "results/metrics/espnet_libricss_sc_test/024/prediction.json",
+      "prediction_sha256": "5a5a385c1c6afa05150415401c7925c249a41f8ecc3a3f83564f976cb8a154ad"
+    },
+    {
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session8_actual10.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/025/data/segments",
+      "vad_sha256": "a9cdb60546117467f01b17c72c0a0ffca6ac2253cc9563ab8a88f8e09d72157d",
+      "prediction": "results/metrics/espnet_libricss_sc_test/025/prediction.json",
+      "prediction_sha256": "a9f95264425902eb217ba77e23d14d8904036b673947c0bec3331a5846ff0fcd"
+    },
+    {
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session9_actual10.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/026/data/segments",
+      "vad_sha256": "329cedb979063e3a54660bb5e446d94b56b21d624582a81aff2ad4cc685061c1",
+      "prediction": "results/metrics/espnet_libricss_sc_test/026/prediction.json",
+      "prediction_sha256": "c2d4f4267636eb7bc60bf18e45c2b9756f38e93fa3dc53b6c7dc151da740c17f"
+    },
+    {
+      "session": "overlap_ratio_20.0_sil0.1_1.0_session1_actual20.5",
+      "vad": "results/metrics/espnet_libricss_sc_test/027/data/segments",
+      "vad_sha256": "c0c2ba566f1bb528b8a718be87fa5188092755241f8357478ea88c2b0dcd39e4",
+      "prediction": "results/metrics/espnet_libricss_sc_test/027/prediction.json",
+      "prediction_sha256": "aebfc82b1e95940bbd8eacfb3dbad4004b333d79650bcc56c76af5f5905f84f4"
+    },
+    {
+      "session": "overlap_ratio_20.0_sil0.1_1.0_session2_actual21.1",
+      "vad": "results/metrics/espnet_libricss_sc_test/028/data/segments",
+      "vad_sha256": "6904b07f74b2eea7c27f6635bbe976a91232da6ebf0571dadd7b74fe016ab1ec",
+      "prediction": "results/metrics/espnet_libricss_sc_test/028/prediction.json",
+      "prediction_sha256": "bb0de08d36973f4ed53879edd84aacee29d94a60202d401bfdc317004f02b4ef"
+    },
+    {
+      "session": "overlap_ratio_20.0_sil0.1_1.0_session3_actual20.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/029/data/segments",
+      "vad_sha256": "2357232750a424a0f0d4403fe5623c36b64842154cba40214811402969278277",
+      "prediction": "results/metrics/espnet_libricss_sc_test/029/prediction.json",
+      "prediction_sha256": "a81f00682c06e5e0907b4dccd20b831096bb3436d9712a5ced771c77155a3fa6"
+    },
+    {
+      "session": "overlap_ratio_20.0_sil0.1_1.0_session4_actual20.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/030/data/segments",
+      "vad_sha256": "628b8bde541109c185f9859b2473d065a5cc8e0144c4592105c2256cf70f595b",
+      "prediction": "results/metrics/espnet_libricss_sc_test/030/prediction.json",
+      "prediction_sha256": "3a7f5785705696a61d7be2271a10ac0e6617c7bb7918c5ed1f8262c539baf9da"
+    },
+    {
+      "session": "overlap_ratio_20.0_sil0.1_1.0_session5_actual19.6",
+      "vad": "results/metrics/espnet_libricss_sc_test/031/data/segments",
+      "vad_sha256": "9c99b00a38b8625eb7bfe9b90ddde3416b39c6123e1980f10b6f00c69ffd2a76",
+      "prediction": "results/metrics/espnet_libricss_sc_test/031/prediction.json",
+      "prediction_sha256": "5ff7b8296bf10900843c670fe6ae2741f01a857205013d0caec43a18dda15b2c"
+    },
+    {
+      "session": "overlap_ratio_20.0_sil0.1_1.0_session6_actual20.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/032/data/segments",
+      "vad_sha256": "31885d61d6b4373f2b928aa0479fe8a8399eacd82f54de6f7a78dc909db58492",
+      "prediction": "results/metrics/espnet_libricss_sc_test/032/prediction.json",
+      "prediction_sha256": "8bdf484af16759801f2f5add793e2c09a165e369985b20a5d7d7fccd50e56d07"
+    },
+    {
+      "session": "overlap_ratio_20.0_sil0.1_1.0_session7_actual20.1",
+      "vad": "results/metrics/espnet_libricss_sc_test/033/data/segments",
+      "vad_sha256": "ef71c954935067371574246237cdf45bd7f0c144119e1a880ee545a48ad12c2c",
+      "prediction": "results/metrics/espnet_libricss_sc_test/033/prediction.json",
+      "prediction_sha256": "cfbee8af07b3e5a26ca6e7c38ab6d0cd4f24d1eb156a37454152a0c601f869be"
+    },
+    {
+      "session": "overlap_ratio_20.0_sil0.1_1.0_session8_actual19.8",
+      "vad": "results/metrics/espnet_libricss_sc_test/034/data/segments",
+      "vad_sha256": "0068f252238227b7d9676bd53d216c53c71261b11309e503214db6cb3ecb93cd",
+      "prediction": "results/metrics/espnet_libricss_sc_test/034/prediction.json",
+      "prediction_sha256": "1f8777360e67626e3543115c9ae8456b7094ee717540d2aadd8f59cdfe28f83c"
+    },
+    {
+      "session": "overlap_ratio_20.0_sil0.1_1.0_session9_actual20.7",
+      "vad": "results/metrics/espnet_libricss_sc_test/035/data/segments",
+      "vad_sha256": "ff1806d833ba27326ad3ce8e9f90028811362f258eec186aeedce4cfd0bff046",
+      "prediction": "results/metrics/espnet_libricss_sc_test/035/prediction.json",
+      "prediction_sha256": "f0c1a86bdf30908fecf5b547b83fca440cdca6dcfcaeeeda8dece4823c5dfe93"
+    },
+    {
+      "session": "overlap_ratio_30.0_sil0.1_1.0_session1_actual30.4",
+      "vad": "results/metrics/espnet_libricss_sc_test/036/data/segments",
+      "vad_sha256": "6b70e8319de4d429d69f67a5008235e4ee2667db7d2d34156a47414b4813dd06",
+      "prediction": "results/metrics/espnet_libricss_sc_test/036/prediction.json",
+      "prediction_sha256": "881151e432337ba86f31e0c4baffd6cf35131d4b1182b74df2fdb67a9402ec0d"
+    },
+    {
+      "session": "overlap_ratio_30.0_sil0.1_1.0_session2_actual29.6",
+      "vad": "results/metrics/espnet_libricss_sc_test/037/data/segments",
+      "vad_sha256": "488bbed17e416470f1bf37bcccc9f2bcedeb047ceb8a17820ba80482fb1ae00f",
+      "prediction": "results/metrics/espnet_libricss_sc_test/037/prediction.json",
+      "prediction_sha256": "3b78f84bcb72772cbb0128be9fca8de582d3c816f1cf7f1d2832131930d2363e"
+    },
+    {
+      "session": "overlap_ratio_30.0_sil0.1_1.0_session3_actual30.2",
+      "vad": "results/metrics/espnet_libricss_sc_test/038/data/segments",
+      "vad_sha256": "819182251af79b07373eab716d982c3cc270493c6aa90a490d32b7f211f87705",
+      "prediction": "results/metrics/espnet_libricss_sc_test/038/prediction.json",
+      "prediction_sha256": "b7a29b2839a392bb2207783915e52ed88c38f096f4112028f3e86e351cc64050"
+    },
+    {
+      "session": "overlap_ratio_30.0_sil0.1_1.0_session4_actual29.8",
+      "vad": "results/metrics/espnet_libricss_sc_test/039/data/segments",
+      "vad_sha256": "999a6623a2a7d157c461b66c4ff3b92f35277ecbc95a5c08c516c33b3b26a90a",
+      "prediction": "results/metrics/espnet_libricss_sc_test/039/prediction.json",
+      "prediction_sha256": "7ed4fdf8f2433ed81a230f19600d57ec065719989cdea097207ba4440eb119b6"
+    },
+    {
+      "session": "overlap_ratio_30.0_sil0.1_1.0_session5_actual29.7",
+      "vad": "results/metrics/espnet_libricss_sc_test/040/data/segments",
+      "vad_sha256": "3c27722cb919f2d0eabf0759b826aec89fec003b610bfcb101742b1d62505e99",
+      "prediction": "results/metrics/espnet_libricss_sc_test/040/prediction.json",
+      "prediction_sha256": "12a735f0a52a5427c66c1b3954bb6bb7a680a8665f5290d23b01d58148997de8"
+    },
+    {
+      "session": "overlap_ratio_30.0_sil0.1_1.0_session6_actual30.1",
+      "vad": "results/metrics/espnet_libricss_sc_test/041/data/segments",
+      "vad_sha256": "3e97d41e493dfdc76817b0dfdf2ab5d1258f4ff66e4998b38fd70d892c0cd36f",
+      "prediction": "results/metrics/espnet_libricss_sc_test/041/prediction.json",
+      "prediction_sha256": "8240cac069c6674756eb9b58ac5e028ed9e65399e1d6d5e6650610a90839d4e7"
+    },
+    {
+      "session": "overlap_ratio_30.0_sil0.1_1.0_session7_actual30.2",
+      "vad": "results/metrics/espnet_libricss_sc_test/042/data/segments",
+      "vad_sha256": "8c2491b4ee24ef6ab1bd004b970bc3f4bd25602df4e413f10a4583744fc7c2b4",
+      "prediction": "results/metrics/espnet_libricss_sc_test/042/prediction.json",
+      "prediction_sha256": "fd9269018fbde93cb9529985e2fc0b3f4dca57a9ffffd30f4792bb10b3a6840b"
+    },
+    {
+      "session": "overlap_ratio_30.0_sil0.1_1.0_session8_actual29.7",
+      "vad": "results/metrics/espnet_libricss_sc_test/043/data/segments",
+      "vad_sha256": "36b7902cf4d8e30feb7c458c24debe828c32099d2f3c9aa9973983697f3a44e4",
+      "prediction": "results/metrics/espnet_libricss_sc_test/043/prediction.json",
+      "prediction_sha256": "8cf5b86039c509894b33aa47b0fd458ff88e2db45b19d580075bfc9d8871a6c3"
+    },
+    {
+      "session": "overlap_ratio_30.0_sil0.1_1.0_session9_actual29.8",
+      "vad": "results/metrics/espnet_libricss_sc_test/044/data/segments",
+      "vad_sha256": "a3f2bbdadadaca9fe48b0277a6921f9b9d8ee36749861802bdf7d1012816ca7f",
+      "prediction": "results/metrics/espnet_libricss_sc_test/044/prediction.json",
+      "prediction_sha256": "10dac54e15c94584f4f73548b5bb9d39546ca61b29bb3a5395af9daf901a04e0"
+    },
+    {
+      "session": "overlap_ratio_40.0_sil0.1_1.0_session1_actual39.7",
+      "vad": "results/metrics/espnet_libricss_sc_test/045/data/segments",
+      "vad_sha256": "e7df63c57fa8c3290eef17d4f5f54e565267ed38bf903a96b9ca8786bac05790",
+      "prediction": "results/metrics/espnet_libricss_sc_test/045/prediction.json",
+      "prediction_sha256": "fae078d3bb6d9a9681ede8c9ec816c3ff59ce432cd9b88c96d3cab0f7f735053"
+    },
+    {
+      "session": "overlap_ratio_40.0_sil0.1_1.0_session2_actual41.2",
+      "vad": "results/metrics/espnet_libricss_sc_test/046/data/segments",
+      "vad_sha256": "b44f1506a9dfd79404b74a1473ddc65df8337146ae47283fd7aba9607db234ea",
+      "prediction": "results/metrics/espnet_libricss_sc_test/046/prediction.json",
+      "prediction_sha256": "4bf6f0a0da51a55a03b339119dd669f9c8bbed30faa9ac749e9a1a7296ba53e4"
+    },
+    {
+      "session": "overlap_ratio_40.0_sil0.1_1.0_session3_actual40.2",
+      "vad": "results/metrics/espnet_libricss_sc_test/047/data/segments",
+      "vad_sha256": "0ca9a340027547ae98c41323a2613d7a4b5b76f43e73237c7464d1d618c9363d",
+      "prediction": "results/metrics/espnet_libricss_sc_test/047/prediction.json",
+      "prediction_sha256": "b80d505e3182f6beda41d32ad27e9c09e2d49909ad2251c083e8c433c78dd3ce"
+    },
+    {
+      "session": "overlap_ratio_40.0_sil0.1_1.0_session4_actual39.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/048/data/segments",
+      "vad_sha256": "da5253639c29752743af0407ddb7ef9031ef3ca4effd700ecba2db0a1b8d7c62",
+      "prediction": "results/metrics/espnet_libricss_sc_test/048/prediction.json",
+      "prediction_sha256": "65aa05c4e232448c06067e4b3c8670c9a9f3878ce9e7ce06ef23e58457002c94"
+    },
+    {
+      "session": "overlap_ratio_40.0_sil0.1_1.0_session5_actual42.0",
+      "vad": "results/metrics/espnet_libricss_sc_test/049/data/segments",
+      "vad_sha256": "1866a339f03a9d25adf1d655e876b4c302324b6bc49daa9d3ea0d69579333754",
+      "prediction": "results/metrics/espnet_libricss_sc_test/049/prediction.json",
+      "prediction_sha256": "1442f485fcb57cabae62337cc85c659255027dc741c868dc8fddd76682c0411b"
+    },
+    {
+      "session": "overlap_ratio_40.0_sil0.1_1.0_session6_actual39.9",
+      "vad": "results/metrics/espnet_libricss_sc_test/050/data/segments",
+      "vad_sha256": "cd364b06bc5b344cb151b678606064cd2cb888c182e4a4c4db3d14c9fede1f97",
+      "prediction": "results/metrics/espnet_libricss_sc_test/050/prediction.json",
+      "prediction_sha256": "ac6da4ab0b03d46f3e8418e6d7c0207cbe98152d8363929dfb974d23a432d7a1"
+    },
+    {
+      "session": "overlap_ratio_40.0_sil0.1_1.0_session7_actual40.5",
+      "vad": "results/metrics/espnet_libricss_sc_test/051/data/segments",
+      "vad_sha256": "68042414a8d4175d106ec07300c978fa532db2b63d237aef7fc353cd7ba7e985",
+      "prediction": "results/metrics/espnet_libricss_sc_test/051/prediction.json",
+      "prediction_sha256": "4d78ff9f09eaf4d0670de81574ccb2dc07966c2f53813a5519222880c7c404ff"
+    },
+    {
+      "session": "overlap_ratio_40.0_sil0.1_1.0_session8_actual40.5",
+      "vad": "results/metrics/espnet_libricss_sc_test/052/data/segments",
+      "vad_sha256": "0a6e35bdfe3442e2544680c28c5f6d17f69a9791ebf39f045127bc66a0a2d295",
+      "prediction": "results/metrics/espnet_libricss_sc_test/052/prediction.json",
+      "prediction_sha256": "5ab0e73ddc881d648b15305e894101a51b53a55dc11892394b0170898cfd453e"
+    },
+    {
+      "session": "overlap_ratio_40.0_sil0.1_1.0_session9_actual39.9",
+      "vad": "results/metrics/espnet_libricss_sc_test/053/data/segments",
+      "vad_sha256": "308bf95e9f53faffa4eac54c05145529237ab97322eca816da211a5d9ba707fa",
+      "prediction": "results/metrics/espnet_libricss_sc_test/053/prediction.json",
+      "prediction_sha256": "544c8d061abcd5e493f5cce4bbcb30a960c1abd25636b1d2f62a3945695e5da8"
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "enrollment": [
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+        "/dev/shm/mca_teacher_l8qw3vx7/enrollment/prepare_ivector_numpy2_compat.py",
+        "--silence_weight",
+        "0",
+        "--overlap_weight",
+        "0",
+        "--datadir",
+        "/dev/shm/mca_teacher_l8qw3vx7/enrollment/data",
+        "--ivector_dir",
+        "/dev/shm/mca_teacher_l8qw3vx7/enrollment/ivector_data",
+        "--rttm",
+        "/dev/shm/mca_teacher_l8qw3vx7/enrollment/initial.rttm",
+        "--max_speaker",
+        "8",
+        "--min_segment_length",
+        "10"
+      ],
+      "seconds": 0.10134131499944488,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/extract-segments",
+        "scp:/dev/shm/mca_teacher_l8qw3vx7/enrollment/data/wav.scp",
+        "/dev/shm/mca_teacher_l8qw3vx7/enrollment/ivector_data/segments",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/segments.ark"
+      ],
+      "seconds": 0.06864404600128182,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-mfcc-feats",
+        "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/conf/mfcc_hires_16k.conf",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/segments.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/mfcc_raw.ark"
+      ],
+      "seconds": 0.2577936769994267,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+        "--compress=true",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/mfcc_raw.ark",
+        "ark,scp:/dev/shm/mca_teacher_l8qw3vx7/enrollment/mfcc.ark,/dev/shm/mca_teacher_l8qw3vx7/enrollment/mfcc.scp"
+      ],
+      "seconds": 0.022831348000181606,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-online",
+        "--spk2utt=ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/ivector_data/spk2utt",
+        "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/online_cmvn.conf",
+        "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/global_cmvn.stats",
+        "scp:/dev/shm/mca_teacher_l8qw3vx7/enrollment/mfcc.scp",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/mfcc_online_cmn.ark"
+      ],
+      "seconds": 0.015286281999578932,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+        "--left-context=3",
+        "--right-context=3",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/mfcc_online_cmn.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/gmm_spliced.ark"
+      ],
+      "seconds": 0.007407254997815471,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+        "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/gmm_spliced.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/gmm_feats.ark"
+      ],
+      "seconds": 0.00783696700091241,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+        "--left-context=3",
+        "--right-context=3",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/mfcc.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/ivector_spliced.ark"
+      ],
+      "seconds": 0.02449810699908994,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+        "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/ivector_spliced.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/ivector_feats.ark"
+      ],
+      "seconds": 0.01365187400006107,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/gmm-global-get-post",
+        "--n=5",
+        "--min-post=0.025",
+        "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.dubm",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/gmm_feats.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/post.ark"
+      ],
+      "seconds": 0.044474931000877405,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/weight-post",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/post.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/ivector_data/weights",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/weighted_post.ark"
+      ],
+      "seconds": 0.009931053999025607,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/ivector-extract",
+        "--num-threads=1",
+        "--acoustic-weight=0.1",
+        "--compute-objf-change=true",
+        "--max-count=75",
+        "--spk2utt=ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/ivector_data/spk2utt",
+        "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.ie",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/ivector_feats.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/weighted_post.ark",
+        "ark,t:/dev/shm/mca_teacher_l8qw3vx7/enrollment/ivectors.ark"
+      ],
+      "seconds": 0.18384608199994545,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-fbank-feats",
+        "--config=/dev/shm/mca_teacher_l8qw3vx7/enrollment/fbank.conf",
+        "scp:/dev/shm/mca_teacher_l8qw3vx7/enrollment/data/wav.scp",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/fbank_raw.ark"
+      ],
+      "seconds": 0.4900559119996615,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+        "--compress=true",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/fbank_raw.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/fbank_compressed.ark"
+      ],
+      "seconds": 0.02631476800161181,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-sliding",
+        "--norm-vars=false",
+        "--center=true",
+        "--cmn-window=300",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/fbank_compressed.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/enrollment/fbank.ark"
+      ],
+      "seconds": 0.03804012199907447,
+      "returncode": 0
+    }
+  ],
+  "fbank": [
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-fbank-feats",
+        "--config=/dev/shm/mca_teacher_l8qw3vx7/fbank.conf",
+        "scp:/dev/shm/mca_teacher_l8qw3vx7/wav.scp",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/raw.ark"
+      ],
+      "seconds": 0.16334987099980935,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+        "--compress=true",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/raw.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/compressed.ark"
+      ],
+      "seconds": 0.03177646000040113,
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-sliding",
+        "--norm-vars=false",
+        "--center=true",
+        "--cmn-window=300",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/compressed.ark",
+        "ark:/dev/shm/mca_teacher_l8qw3vx7/fbank.ark"
+      ],
+      "seconds": 0.016419302999565843,
+      "returncode": 0
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "captured_utc": "2026-11-22T15:21:20.696571+00:00",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "GPU": "NVIDIA GeForce RTX 5080, 580.178.04, 16303 MiB",
+  "gpu_runtime": "2.7.1+cu128 12.8 NVIDIA GeForce RTX 5080",
+  "CPU": "x86_64",
+  "environments": {
+    "results/logs/environment_gpu_current.lock.txt": "65691648f4b390e38e22c1e13272390bbf4bcb3f7d94b0c15e5d049169d3f0c1",
+    "results/logs/environment_analysis_current.lock.txt": "e7b5a195de72fe6f8b757c42dd9ad9337e1780d43119dc6af5c2d9ab892ce5f7",
+    "results/logs/environment_phasecoder_current.lock.txt": "54e690d4913126eb16bfbde98c62f6b4bc045a99688e174d7e0bdd4fde0061f1"
+  },
+  "units": {
+    "multispeaker-paper-mca": "ExecStart={ path=/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/bin/python ; argv[]=/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/bin/python -u -m experiments.mca_paper_cohort run ; ignore_errors=no ; start_time=[Mon 2026-11-23 00:05:00 KST] ; stop_time=[n/a] ; pid=399429 ; code=(null) ; status=0/0 }\nCPUQuotaPerSecUSec=3.500000s\nMemoryMax=17179869184\nEnvironment=OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1",
+    "multispeaker-paper-spatial": "ExecStart={ path=/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/bin/python ; argv[]=/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/bin/python -u -c import sys,runpy;sys.path.append(\".venv/lib/python3.11/site-packages\");runpy.run_module(\"experiments.spatialnet_paper_streams\",run_name=\"__main__\") ; ignore_errors=no ; start_time=[Mon 2026-11-23 00:06:10 KST] ; stop_time=[n/a] ; pid=401574 ; code=(null) ; status=0/0 }\nCPUQuotaPerSecUSec=9.500000s\nMemoryMax=17179869184\nEnvironment=OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1",
+    "multispeaker-paper-spatial-batches": "ExecStart={ path=/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/bin/python ; argv[]=/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/bin/python -u -c import sys,runpy;sys.path.append(\".venv/lib/python3.11/site-packages\");runpy.run_module(\"experiments.spatialnet_paper_batch_worker\",run_name=\"__main__\") ; ignore_errors=no ; start_time=[Mon 2026-11-23 00:23:09 KST] ; stop_time=[n/a] ; pid=432776 ; code=(null) ; status=0/0 }\nCPUQuotaPerSecUSec=6.500000s\nMemoryMax=12884901888\nEnvironment=OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1"
+  },
+  "disk_free": 5156098048,
+  "tmpfs_free": 20235096064,
+  "scheduling": "MCA completed before the additional inference worker. Independent fixed 10k test batches share the same scored inputs, seed, selector and ASR with the serial command. Batch timings are shared-host timings."
+}

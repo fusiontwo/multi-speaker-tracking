@@ -1,0 +1,21 @@
+{
+  "training": [
+    "/home/yereum/proj/multi-speaker/own/baseline/.venv-gpu/bin/python",
+    "-u",
+    "-m",
+    "baselines.mca_dcf_ds.train_adaptation",
+    "--corpus",
+    "/dev/shm/multispeaker_notsofar_device_kd/dev/MTG_30932/mc_plaza_0/corpus",
+    "--student",
+    "checkpoints/dcf_ds/SC_DCF_DS.model",
+    "--teacher",
+    "results/metrics/mca_reconstructed_teacher/selected.pt",
+    "--teacher-manifest",
+    "results/metrics/mca_reconstructed_teacher/teacher_manifest.json",
+    "--batch-size",
+    "4",
+    "--output",
+    "/dev/shm/multispeaker_notsofar_device_kd/dev/MTG_30932/mc_plaza_0/optimization",
+    "--resume"
+  ]
+}

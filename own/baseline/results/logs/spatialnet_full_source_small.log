@@ -1,0 +1,35 @@
+{"status": "training", "pid": 1492095, "time_unix": 1795271566.6882734, "epoch": 1, "completed_updates": 0, "next_batch": 0, "planned_epochs": 100, "planned_updates": 1000000, "best_epoch": null, "full_training_completed": false, "original_paper_reproduction": false}
+{"status": "training", "pid": 1492095, "time_unix": 1795271571.41304, "epoch": 1, "completed_updates": 1, "next_batch": 1, "planned_epochs": 100, "planned_updates": 1000000, "best_epoch": null, "full_training_completed": false, "original_paper_reproduction": false, "mean_epoch_loss": 9.73802375793457, "last_batch_seconds": 1.0957820970215835}
+{"status": "failed", "pid": 1492095, "time_unix": 1795271607.8110447, "epoch": 1, "completed_updates": 15, "next_batch": 15, "planned_epochs": 100, "planned_updates": 1000000, "best_epoch": null, "full_training_completed": false, "original_paper_reproduction": false, "error_type": "RuntimeError", "error": "Remote original audio unavailable; refusing substitute utterance", "resume_checkpoint": "results/metrics/spatialnet_full_source_small/latest.pt"}
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/streaming_data.py", line 62, in _request
+    response.raise_for_status()
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://datasets-server.huggingface.co/rows?dataset=openslr%2Flibrispeech_asr&config=clean&split=train.360&offset=78423&length=1
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/train_streaming.py", line 230, in <module>
+    main()
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/train_streaming.py", line 173, in main
+    pending.pop(b).result()
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/train_streaming.py", line 158, in prefetch
+    train.uttrs.fetch(index)
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/streaming_data.py", line 85, in fetch
+    viewer = self._request('https://datasets-server.huggingface.co/rows', params=dict(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/streaming_data.py", line 69, in _request
+    raise RuntimeError('Remote original audio unavailable; refusing substitute utterance') from last
+RuntimeError: Remote original audio unavailable; refusing substitute utterance

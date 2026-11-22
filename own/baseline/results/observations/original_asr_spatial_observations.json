@@ -1,0 +1,447 @@
+{
+  "observations": [
+    {
+      "number": "NSD-spatial-1",
+      "status": "observed_qualified_component_result",
+      "research_question": "Can the available NSD-initialized spatial path recover initial SC misses?",
+      "experimental_setup": "54 test recordings/9parent sessions; estimated priors, fixed initial identity matching,5%/50% thresholds; previously inspected corpus",
+      "quantitative_evidence": {
+        "DER_before_after": {
+          "value": [
+            0.18628037314868237,
+            0.3549148622959536
+          ],
+          "ci_low": [
+            0.17401591100104177,
+            0.32094198858164136
+          ],
+          "ci_high": [
+            0.200960643974202,
+            0.400185305154884
+          ],
+          "draws": 2000,
+          "undefined_zero_denominator_draws": 0,
+          "seed": 2026,
+          "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+        },
+        "recovered": 51,
+        "damage": 383,
+        "complementarity": {
+          "initial_misses": 301,
+          "actions": [
+            {
+              "action": "channel2",
+              "recovered": 17,
+              "unique": 0
+            },
+            {
+              "action": "channel4",
+              "recovered": 124,
+              "unique": 0
+            },
+            {
+              "action": "channel7",
+              "recovered": 150,
+              "unique": 25
+            },
+            {
+              "action": "qualified_NSD",
+              "recovered": 0,
+              "unique": 0
+            },
+            {
+              "action": "NSD_then_spatial",
+              "recovered": 51,
+              "unique": 0
+            }
+          ],
+          "oracle_union": 150,
+          "best_fixed": "channel7",
+          "best_fixed_recovered": 150,
+          "oracle_gap": 0,
+          "conditional_parent_CI": {
+            "value": [
+              0.4983388704318937,
+              0.4983388704318937,
+              0.0
+            ],
+            "ci_low": [
+              0.38067181498079383,
+              0.38067181498079383,
+              0.0
+            ],
+            "ci_high": [
+              0.6466102113371518,
+              0.6466102113371518,
+              0.0
+            ],
+            "draws": 2000,
+            "undefined_zero_denominator_draws": 0,
+            "seed": 2026,
+            "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+          },
+          "no_initial_mapped_identity_misses": 95,
+          "fixed_identity_contract_upper_bound": 206,
+          "unrecovered_despite_available_identity": 56,
+          "identity_limit_scope": "Only this inherited-slot/frozen-session-mapping action pool; not an acoustic impossibility or a bound on models that create/reassign identities"
+        }
+      },
+      "supporting_figures": [
+        "nsd_initialized_spatial_failure",
+        "nsd_initialized_complementarity"
+      ],
+      "interpretation": "Recovery, damage and union headroom are measured independently; pipeline variants are not independent complete models.",
+      "why_evaluated_methods_are_insufficient": "Inherited-slot actions cannot cover a GT identity absent from the frozen initial assignment; this is a contract-specific limitation, not acoustic impossibility.",
+      "implication_for_system_design": "Test identity creation/reassignment separately from same-slot activity repair, and require incremental recovery plus damage evidence before adding scheduling complexity.",
+      "limitations_alternative_explanations": [
+        "Qualified SC-checkpoint NSD is not separately trained RTM or MC model.",
+        "Spatial Eqs9-13 processing order now executes; independent RTM, adaptation/KD training remain missing.",
+        "SC-spatial comparison also differs in final VAD versus Eq11 threshold/alignment; not an isolated initializer intervention.",
+        "Five actions are subsets/components, not five independent full baselines.",
+        "Recovery and damage measure fixed-ID activity coverage, not intelligible words or acoustic hallucinations.",
+        "Test outputs previously inspected; all additions are post-hoc, not untouched confirmation.",
+        "All nine parent sessions enter bootstrap; best-fixed selection is conditional on the observed cohort.",
+        "Official dev/test recording splits reuse430 source utterance IDs and 31 speakers; parent-group bootstrap does not establish source-independent generalization. See results/metrics/libricss_source_reuse.json.",
+        "Whole-recording measured costs are retained; full FLOPs/device-wide peak unmeasured."
+      ]
+    },
+    {
+      "number": "ASR-1",
+      "status": "observed_original_raw_ASR_result",
+      "research_question": "How much recognition error remains when true utterance boundaries are supplied?",
+      "experimental_setup": "All4479 held-out LibriCSS oracle utterances; original raw channel0 BLSTM/Kaldi LM; decoder setting frozen on544session0utterances",
+      "quantitative_evidence": {
+        "word_errors": 25550,
+        "reference_words": 96585,
+        "WER": {
+          "value": [
+            0.2645338303049128
+          ],
+          "ci_low": [
+            0.24362017596529398
+          ],
+          "ci_high": [
+            0.2934892250517672
+          ],
+          "draws": 2000,
+          "undefined_zero_denominator_draws": 0,
+          "seed": 2026,
+          "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+        },
+        "conditions": [
+          {
+            "variable": "condition",
+            "bin": "0L",
+            "utterances": 547,
+            "reference_words": 11021,
+            "word_errors": 1309,
+            "parents_with_data": 9,
+            "WER": 0.11877325106614645,
+            "ci_low": 0.08759209695279024,
+            "ci_high": 0.16908929311424215,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "condition",
+            "bin": "0S",
+            "utterances": 724,
+            "reference_words": 14994,
+            "word_errors": 1784,
+            "parents_with_data": 9,
+            "WER": 0.11898092570361478,
+            "ci_low": 0.08928188059568391,
+            "ci_high": 0.15754909645620002,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "condition",
+            "bin": "OV10",
+            "utterances": 720,
+            "reference_words": 16017,
+            "word_errors": 2996,
+            "parents_with_data": 9,
+            "WER": 0.18705125803833428,
+            "ci_low": 0.1666150953648518,
+            "ci_high": 0.2106270509222066,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "condition",
+            "bin": "OV20",
+            "utterances": 776,
+            "reference_words": 16963,
+            "word_errors": 4538,
+            "parents_with_data": 9,
+            "WER": 0.267523433354949,
+            "ci_low": 0.24608924780218439,
+            "ci_high": 0.2912097809650686,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "condition",
+            "bin": "OV30",
+            "utterances": 873,
+            "reference_words": 18492,
+            "word_errors": 6565,
+            "parents_with_data": 9,
+            "WER": 0.35501838632922345,
+            "ci_low": 0.3294052357449094,
+            "ci_high": 0.38643414854191477,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "condition",
+            "bin": "OV40",
+            "utterances": 839,
+            "reference_words": 19098,
+            "word_errors": 8358,
+            "parents_with_data": 9,
+            "WER": 0.43763744894753376,
+            "ci_low": 0.41432326088203114,
+            "ci_high": 0.4681714494535925,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "source_seen_in_dev",
+            "bin": "False",
+            "utterances": 3533,
+            "reference_words": 76949,
+            "word_errors": 20673,
+            "parents_with_data": 9,
+            "WER": 0.2686584620982729,
+            "ci_low": 0.24459401690429777,
+            "ci_high": 0.29983637070259406,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "source_seen_in_dev",
+            "bin": "True",
+            "utterances": 946,
+            "reference_words": 19636,
+            "word_errors": 4877,
+            "parents_with_data": 9,
+            "WER": 0.24837034019148502,
+            "ci_low": 0.22697050075221922,
+            "ci_high": 0.27396321758681713,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "overlap_ratio",
+            "bin": "(-0.001000000001, 0.0]",
+            "utterances": 1563,
+            "reference_words": 32067,
+            "word_errors": 3749,
+            "parents_with_data": 9,
+            "WER": 0.11691146661677114,
+            "ci_low": 0.08967062110703174,
+            "ci_high": 0.15614696126474495,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "overlap_ratio",
+            "bin": "(0.0, 0.25]",
+            "utterances": 1236,
+            "reference_words": 33544,
+            "word_errors": 7624,
+            "parents_with_data": 9,
+            "WER": 0.22728356785118053,
+            "ci_low": 0.19999362033286855,
+            "ci_high": 0.25972657629529666,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "overlap_ratio",
+            "bin": "(0.25, 0.5]",
+            "utterances": 1021,
+            "reference_words": 22608,
+            "word_errors": 8869,
+            "parents_with_data": 9,
+            "WER": 0.392294762915782,
+            "ci_low": 0.37286999518402053,
+            "ci_high": 0.4164418867787135,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "overlap_ratio",
+            "bin": "(0.5, 0.75]",
+            "utterances": 328,
+            "reference_words": 5074,
+            "word_errors": 2745,
+            "parents_with_data": 9,
+            "WER": 0.5409932991722507,
+            "ci_low": 0.5130851179088891,
+            "ci_high": 0.5683529879035915,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "overlap_ratio",
+            "bin": "(0.75, 1.0]",
+            "utterances": 331,
+            "reference_words": 3292,
+            "word_errors": 2563,
+            "parents_with_data": 9,
+            "WER": 0.778554070473876,
+            "ci_low": 0.7505741218243529,
+            "ci_high": 0.8071451644167584,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "utterance_duration",
+            "bin": "(-0.001, 1.0]",
+            "utterances": 5,
+            "reference_words": 8,
+            "word_errors": 8,
+            "parents_with_data": 3,
+            "WER": 1.0,
+            "ci_low": 0.0,
+            "ci_high": 1.5,
+            "undefined_resamples": 53
+          },
+          {
+            "variable": "utterance_duration",
+            "bin": "(1.0, 2.0]",
+            "utterances": 284,
+            "reference_words": 1474,
+            "word_errors": 656,
+            "parents_with_data": 9,
+            "WER": 0.4450474898236092,
+            "ci_low": 0.3891690140605781,
+            "ci_high": 0.5054414348409296,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "utterance_duration",
+            "bin": "(2.0, 5.0]",
+            "utterances": 1600,
+            "reference_words": 17166,
+            "word_errors": 5819,
+            "parents_with_data": 9,
+            "WER": 0.33898403821507633,
+            "ci_low": 0.31508694613723376,
+            "ci_high": 0.3654441924732595,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "utterance_duration",
+            "bin": "(5.0, 10.0]",
+            "utterances": 1421,
+            "reference_words": 30070,
+            "word_errors": 7764,
+            "parents_with_data": 9,
+            "WER": 0.25819753907549053,
+            "ci_low": 0.23118017310596817,
+            "ci_high": 0.2905767907559005,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "utterance_duration",
+            "bin": "(10.0, 20.0]",
+            "utterances": 1014,
+            "reference_words": 38646,
+            "word_errors": 8999,
+            "parents_with_data": 9,
+            "WER": 0.2328572167882834,
+            "ci_low": 0.21254190262159167,
+            "ci_high": 0.26319899147637815,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "utterance_duration",
+            "bin": "(20.0, inf]",
+            "utterances": 155,
+            "reference_words": 9221,
+            "word_errors": 2304,
+            "parents_with_data": 9,
+            "WER": 0.24986443986552434,
+            "ci_low": 0.21303380715267517,
+            "ci_high": 0.2942506848466563,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "speaker_total_duration",
+            "bin": "(-0.001, 30.0]",
+            "utterances": 122,
+            "reference_words": 1701,
+            "word_errors": 342,
+            "parents_with_data": 9,
+            "WER": 0.20105820105820105,
+            "ci_low": 0.15247253023541818,
+            "ci_high": 0.2578722434892385,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "speaker_total_duration",
+            "bin": "(30.0, 60.0]",
+            "utterances": 1025,
+            "reference_words": 16436,
+            "word_errors": 3954,
+            "parents_with_data": 9,
+            "WER": 0.2405694816256997,
+            "ci_low": 0.1978173622268788,
+            "ci_high": 0.28224886975981567,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "speaker_total_duration",
+            "bin": "(60.0, 90.0]",
+            "utterances": 1695,
+            "reference_words": 34600,
+            "word_errors": 8668,
+            "parents_with_data": 9,
+            "WER": 0.25052023121387285,
+            "ci_low": 0.2301662478148213,
+            "ci_high": 0.2779596093939037,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "speaker_total_duration",
+            "bin": "(90.0, 120.0]",
+            "utterances": 1045,
+            "reference_words": 25762,
+            "word_errors": 6977,
+            "parents_with_data": 9,
+            "WER": 0.270825246487074,
+            "ci_low": 0.2397796897909464,
+            "ci_high": 0.29707826420451894,
+            "undefined_resamples": 0
+          },
+          {
+            "variable": "speaker_total_duration",
+            "bin": "(120.0, inf]",
+            "utterances": 592,
+            "reference_words": 18086,
+            "word_errors": 5609,
+            "parents_with_data": 9,
+            "WER": 0.310129381842309,
+            "ci_low": 0.25558005783025556,
+            "ci_high": 0.386212481438435,
+            "undefined_resamples": 0
+          }
+        ]
+      },
+      "supporting_figures": [
+        "libricss_original_asr_overlap_conditions",
+        "libricss_original_asr_overlap_error"
+      ],
+      "interpretation": "These word errors are separate from diarization misses. Associations with overlap do not identify a causal mechanism.",
+      "why_evaluated_methods_are_insufficient": "Perfect boundary availability alone does not guarantee correct words for this fixed raw-channel recognizer.",
+      "implication_for_system_design": "Verify lexical correctness separately from detected activity; an activity-only recovery matrix cannot establish ASR recovery.",
+      "limitations_alternative_explanations": [
+        "Original release oracle utterance boundaries; no VAD, speaker estimation or recovery decision is evaluated.",
+        "Word errors can exceed reference count; ratios are not clipped.",
+        "Nine test parent sessions are bootstrap units; associations are descriptive, not causal.",
+        "Official recording/session partition is preserved, but source speech and speakers are not disjoint. No threshold or prediction is changed by this post-execution audit.",
+        "Parent-session bootstrap captures recording-group variation conditional on this released reused-source corpus; it does not establish independence of underlying speech content or speaker identities, nor unseen-source generalization.",
+        "Runtime includes the audit of all33 decoder parameter outputs, though only dev-selected parameters are scored.",
+        "CPU ASR overlaps GPU spatial execution; runtime is a recorded workload, not controlled comparative efficiency.",
+        "Current libraries/seeded ordering and corrected exact-ID/dev-min reporting differ from the old author container."
+      ]
+    }
+  ],
+  "full_seven_baseline_reproduction": false,
+  "generator_sha256": "17cfcb0d931fd906af0a3ead97d860e634c22e49650eb4c897419eee3ba06d17",
+  "source_hashes": {
+    "results/metrics/nsd_initialized_spatial/summary.json": "5e7e2f53c451cb8b8914e83c3846095c0fbdf8406469f4fc5dc5e68ff1531fd3",
+    "results/metrics/libricss_original_asr_test/analysis.json": "f1e3b3cbaf7bd2096a22d319bfea6c5dcfd6ef240361f8b36a65ada77caa93ca"
+  }
+}

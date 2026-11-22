@@ -1,0 +1,69 @@
+{
+  "cards": [
+    {
+      "experiment": "A",
+      "question": "Which speakers and utterances lose their mapped identity?",
+      "source_files": {
+        "results/tables/local_failure_strata.csv": "b37e6ac6231c183a4eb2ed3c1b70e1f1617c2d005598a6d02086a8b00c548d4b",
+        "results/figures/local_closeout/local_failure_profile.pdf": "4b7586769585df0cae1e9bb47457717b24e1c2c5e2f8c0651f451ca18ae6a962"
+      },
+      "consumes_failed_four_stream": false,
+      "provenance": "A uses the separate Beyond DER local diarization checkpoints and session identity matching."
+    },
+    {
+      "experiment": "B",
+      "question": "Does a learned spatial representation supply information beyond an inter-channel phase cue?",
+      "source_files": {
+        "results/metrics/phasecoder_full_probe/summary.json": "5728d70d4ca5c40e801e4845a79f1a74193981c5f349ea434b44c142d5b58080",
+        "results/figures/phasecoder_full_split_comparison.pdf": "697f76ac184289b21600aa7fade40b500ff12edc44d1a5df7575d7cdca5d2a0a"
+      },
+      "consumes_failed_four_stream": false,
+      "provenance": "B reads original array features and the official PhaseCoder embedding. The four-output MC model is absent."
+    },
+    {
+      "experiment": "C",
+      "question": "How much action complementarity survives without ground-truth identity reassignment?",
+      "source_files": {
+        "results/metrics/libricss_joint_failure/estimated_alignment_summary.json": "9479e711fc3f88f5b64f50b00fd6b4918fabaaed1ece55e415c99cc2e40f0d09",
+        "results/recovery_oracle/notsofar_sc_array/summary.json": "3f357e3edf9b6f2b57bac30647ff24f0bdc4a3b8e8ffb44206cebeddecdea06d",
+        "results/figures/libricss_joint_activity_heatmap.pdf": "28f2619a1bdbcc50ab18c78f2aff57806cbfec2ce96ca01cea77be2316d8562c",
+        "results/recovery_oracle/notsofar_sc_array/reaudit/summary.json": "880731e245adb7f8728a65bd649fb5cd6a13b49ecc61e582d3d66d2270768bba",
+        "results/recovery_oracle/notsofar_sc_array/reaudit/exclusive_patterns.csv": "2ec98b99132cac24250cf6c1d545f789ef5e68d848d756d152439bfd482037a3",
+        "results/figures/local_closeout/notsofar_oracle_audit.pdf": "6006388239fd7479eeb30ef1231ec09232346638891641200f6007b01c5b9d85"
+      },
+      "consumes_failed_four_stream": false,
+      "provenance": "C consumes speaker activity from SC and NSD across devices. LibriCSS estimated alignment uses its own clustering and activity input."
+    },
+    {
+      "experiment": "D",
+      "question": "Can timing and channel choice improve recovery under the same compute ceiling?",
+      "source_files": {
+        "results/metrics/estimated_spatial_channels/budget_summary.json": "ab56edc9d07d3010c02cfadb3ef5d24e93370d655cd68575274a90eae20126da",
+        "results/tables/estimated_spatial_channel_pareto.csv": "27aeece4b804f7555852ba56090d53615e872c75179f06c80326b2204b613137",
+        "results/figures/estimated_spatial_channel_pareto.pdf": "d7d2108c65ad927bcadf3b82b4dc40c4df68724547dbc5fe3a107c544bcd1110"
+      },
+      "consumes_failed_four_stream": false,
+      "provenance": "D consumes GCC/TDOA and estimated speaker activity channel actions. Its cost and clock refer to that pipeline."
+    },
+    {
+      "experiment": "E",
+      "question": "What happens to previously correct output when additional activity is recovered?",
+      "source_files": {
+        "results/recovery_oracle/notsofar_sc_array/summary.json": "3f357e3edf9b6f2b57bac30647ff24f0bdc4a3b8e8ffb44206cebeddecdea06d",
+        "results/failure_analysis/notsofar_separated_words/test/scores_first_pair/summary.json": "3a232aafface1185e255443383c5b4de9ce6fa24a25d60536db95a50a67df8ca",
+        "results/figures/notsofar_separated_word_risk_test_scores_first_pair.pdf": "f4e554c46f61e4baf2eae2e3d8a1a6aff2fe84a65869eced514117e8af4de1c4",
+        "results/recovery_oracle/notsofar_sc_array/reaudit/actions.csv": "e2a2b2b707bbaacd8323ee6baa7a1f3dfc0a437ac38fb073e69ba98a6172cf5f",
+        "results/recovery_oracle/notsofar_sc_array/reaudit/added_activity.csv": "349d1088cd3b4e2c16fd1cbe34261bf542ee5a6e76666ab244afb170c5e84b5b",
+        "results/figures/local_closeout/notsofar_oracle_audit.pdf": "6006388239fd7479eeb30ef1231ec09232346638891641200f6007b01c5b9d85"
+      },
+      "consumes_failed_four_stream": false,
+      "provenance": "E includes the activity-based oracle and separate three-slot MC/Whisper examples. The original three-slot weights and all 972 windows were replayed on four device inputs. 0 windows had any identical pair of local STFTs. Weak lexical recovery remains a property of those examples."
+    }
+  ],
+  "oracle_recordings": 160,
+  "scope": "Five published local observations. Historical raw results are retained. Replaced meeting recognition is scored separately in mca_spatial_repair.",
+  "source": "64ba9093f2ff3b4237917950d1aa0c608383c9b596faa7b0dc12f9eb619c68f7",
+  "oracle_receipt": "ea0aa42b4ef7e67d0b3706cc5262dba4e9a512d01c9fdf5c9751211abd604950",
+  "three_slot_replay": "444d184cfdfacb785876e1849a6040a9ab9d45401c8588c9293101ae2f6e29e0",
+  "failure_receipt": "31f122b6fe039e66afcc3314bab53ed32c36e4df9c971282f7453360d8ff2ba4"
+}

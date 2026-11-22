@@ -1,0 +1,50 @@
+{
+  "scope": "Locally trained paper-based architecture/objectives; original 80 kh pretraining absent",
+  "original_paper_reproduction": false,
+  "seed": 2026,
+  "epochs": 150,
+  "checkpoint_average": 10,
+  "profiles": [
+    "baseline",
+    "hybrid_alpha1",
+    "hybrid_alpha2"
+  ],
+  "train_datasets": [
+    "mcorec",
+    "notsofar"
+  ],
+  "train_sessions": 128,
+  "validation_sessions": 61,
+  "checkpoint_selection": "pooled no-collar overlap-included dev DER with estimated first-stop counts",
+  "cohorts": [
+    {
+      "dataset": "notsofar",
+      "split": "test",
+      "sessions": 129,
+      "scope": "held-out local dataset split"
+    },
+    {
+      "dataset": "libricss",
+      "split": "test",
+      "sessions": 54,
+      "scope": "cross-dataset transfer; previously inspected by other methods"
+    }
+  ],
+  "thresholds": {
+    "activity": 0.5,
+    "existence": 0.5,
+    "utterance_miss": 0.05,
+    "recovered_activity": 0.5
+  },
+  "recording_selection": "largest actual channel count, then lexical ID, one device per session",
+  "frontend": "unchanged train frontend; mono arithmetic downmix only for diarization",
+  "inference": "whole original recording, no ground-truth crop, count or speaker ID",
+  "scoring": "session-global maximum-overlap mapping; JER has separate IoU optimum",
+  "counting": "report first-stop estimate separately from number of nonempty hypothesis streams",
+  "comparison": "same architecture, dataset, seed and optimizer; hybrid alpha2 warm-starts alpha1 as prescribed",
+  "recovery_scope": "post-hoc activity coverage, separately GT-matched system identities; not ASR recovery or a deployable selector",
+  "confidence_intervals": "2000 paired cluster resamples: NOTSOFAR meeting; LibriCSS parent session",
+  "test_threshold_tuning": false,
+  "manifest_sha256": "7cb8783332f5442e57096042c4be57aa3717f4e7c82f2424c4a7948135ee6d3a",
+  "evaluation_protocol_sha256": "8261227a8aac53938954abf66ef767c89e52734d3220d46529984de8927bda29"
+}

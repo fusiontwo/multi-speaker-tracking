@@ -1,0 +1,37 @@
+..........................................F............................. [ 60%]
+...............................................                          [100%]
+=================================== FAILURES ===================================
+___________ test_original_feature_matches_scalar_window_fft_and_cmn ____________
+
+    def test_original_feature_matches_scalar_window_fft_and_cmn():
+        # Independent explicit framing catches sample-origin/padding/preemphasis drift.
+        wave = np.random.default_rng(8).normal(0, .01, 16481).astype(np.float32)
+>       dataset = Features([dict(decode_id='u')], lambda _:wave)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_libricss_original_asr.py:10: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+evaluation/libricss_original_asr.py:88: in __init__
+    self.author = module('libricss_author_features', 'feature/feature.py')
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+evaluation/libricss_original_asr.py:40: in module
+    spec.loader.exec_module(value)
+<frozen importlib._bootstrap_external>:940: in exec_module
+    ???
+<frozen importlib._bootstrap>:241: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    import numpy as np
+    import scipy as sp
+    import scipy.signal
+    import scipy.fftpack
+    import sys
+    sys.path.append("..")
+>   import six
+E   ModuleNotFoundError: No module named 'six'
+
+vendor/pykaldi2_libricss/feature/feature.py:7: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_libricss_original_asr.py::test_original_feature_matches_scalar_window_fft_and_cmn
+1 failed, 118 passed in 5.06s

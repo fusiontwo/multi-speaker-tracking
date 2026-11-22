@@ -1,0 +1,4332 @@
+{
+  "status": "completed_restricted_development_recipe_comparison",
+  "aggregate": [
+    {
+      "action": "raw",
+      "cases": 10,
+      "reference_words": 228,
+      "cpWER": 0.7456140350877193,
+      "orcWER": 0.2631578947368421,
+      "warm_processing_RTF": 0.3878478468249006,
+      "new_correct": 0,
+      "lost_correct": 0,
+      "timed_phrase_correct": 5,
+      "peak_gpu_GiB": null,
+      "CI": null,
+      "independent_clusters": 1
+    },
+    {
+      "action": "released",
+      "cases": 10,
+      "reference_words": 228,
+      "cpWER": 1.0833333333333333,
+      "orcWER": 1.0614035087719298,
+      "warm_processing_RTF": 8.3134458425757,
+      "new_correct": 0,
+      "lost_correct": 5,
+      "timed_phrase_correct": 0,
+      "peak_gpu_GiB": 1.9945392608642578,
+      "CI": null,
+      "independent_clusters": 1
+    },
+    {
+      "action": "paper_parameters",
+      "cases": 10,
+      "reference_words": 228,
+      "cpWER": 1.25,
+      "orcWER": 1.25,
+      "warm_processing_RTF": 8.715639070177296,
+      "new_correct": 0,
+      "lost_correct": 5,
+      "timed_phrase_correct": 0,
+      "peak_gpu_GiB": 2.151386260986328,
+      "CI": null,
+      "independent_clusters": 1
+    },
+    {
+      "action": "paper_c2",
+      "cases": 10,
+      "reference_words": 228,
+      "cpWER": 0.7236842105263158,
+      "orcWER": 0.7149122807017544,
+      "warm_processing_RTF": 9.533611420025762,
+      "new_correct": 0,
+      "lost_correct": 3,
+      "timed_phrase_correct": 2,
+      "peak_gpu_GiB": 2.26593017578125,
+      "CI": null,
+      "independent_clusters": 1
+    },
+    {
+      "action": "mvdr2",
+      "cases": 10,
+      "reference_words": 228,
+      "cpWER": 0.5394736842105263,
+      "orcWER": 0.5394736842105263,
+      "warm_processing_RTF": 0.8140472343752718,
+      "new_correct": 5,
+      "lost_correct": 1,
+      "timed_phrase_correct": 9,
+      "peak_gpu_GiB": null,
+      "CI": null,
+      "independent_clusters": 1
+    },
+    {
+      "action": "mvdr4",
+      "cases": 10,
+      "reference_words": 228,
+      "cpWER": 0.07456140350877193,
+      "orcWER": 0.07456140350877193,
+      "warm_processing_RTF": 0.8869082332220435,
+      "new_correct": 10,
+      "lost_correct": 1,
+      "timed_phrase_correct": 14,
+      "peak_gpu_GiB": null,
+      "CI": null,
+      "independent_clusters": 1
+    },
+    {
+      "action": "mvdr7",
+      "cases": 10,
+      "reference_words": 228,
+      "cpWER": 0.04824561403508772,
+      "orcWER": 0.04824561403508772,
+      "warm_processing_RTF": 1.1415042174326249,
+      "new_correct": 9,
+      "lost_correct": 1,
+      "timed_phrase_correct": 13,
+      "peak_gpu_GiB": null,
+      "CI": null,
+      "independent_clusters": 1
+    }
+  ],
+  "paired_cpWER_vs_released": [
+    {
+      "recipe": "paper_parameters",
+      "improved": 6,
+      "worsened": 2,
+      "tied": 2
+    },
+    {
+      "recipe": "paper_c2",
+      "improved": 10,
+      "worsened": 0,
+      "tied": 0
+    }
+  ],
+  "utterances": 20,
+  "action_records": 140,
+  "unique_recoveries": {
+    "released": 0,
+    "paper_parameters": 0,
+    "paper_c2": 0,
+    "mvdr2": 0,
+    "mvdr4": 1,
+    "mvdr7": 0
+  },
+  "candidates": 15,
+  "union_new": 10,
+  "best_fixed_new": 10,
+  "unrestricted_oracle_gap": 0,
+  "shared_raw_asr_seconds": 21.369906727981288,
+  "channel_quality_seconds": 0.1135286879434716,
+  "random_policy_seed_count": 50,
+  "ASR_signature": [
+    "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
+    "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "cpu",
+    "int8",
+    5,
+    "lowercase ASCII alphanumerics plus apostrophe; punctuation removed; no number/contraction expansion"
+  ],
+  "policies": [
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 0,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 0,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 0,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 0,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 0,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 0,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 0,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 5,
+      "gain": 2,
+      "damage": 0,
+      "seconds": 4.2970887810515705,
+      "selected": [
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 5,
+      "gain": 2,
+      "damage": 0,
+      "seconds": 4.2970887810515705,
+      "selected": [
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 5,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 5,
+      "gain": 2,
+      "damage": 0,
+      "seconds": 4.599056573992129,
+      "selected": [
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 5,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 5,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 5,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 4.575225728971418,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 10,
+      "gain": 4,
+      "damage": 0,
+      "seconds": 8.8961453550437,
+      "selected": [
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 10,
+      "gain": 4,
+      "damage": 0,
+      "seconds": 8.8961453550437,
+      "selected": [
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 10,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 10,
+      "gain": 4,
+      "damage": 0,
+      "seconds": 9.13720763308811,
+      "selected": [
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 10,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 5.692531131004216,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 10,
+      "gain": 0,
+      "damage": 1,
+      "seconds": 6.016178138990654,
+      "selected": [
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        }
+      ]
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 10,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 8.89856737892842,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr2",
+          "seconds": 4.323341649957001,
+          "gain": 0,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 15,
+      "gain": 6,
+      "damage": 0,
+      "seconds": 14.009111479099374,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 15,
+      "gain": 6,
+      "damage": 0,
+      "seconds": 14.009111479099374,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 15,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 0.0,
+      "selected": []
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 15,
+      "gain": 6,
+      "damage": 0,
+      "seconds": 14.250173757143784,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 15,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 11.490331315988442,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 15,
+      "gain": 0,
+      "damage": 1,
+      "seconds": 12.108826361974934,
+      "selected": [
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 15,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 13.291689837933518,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr2",
+          "seconds": 4.323341649957001,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr2",
+          "seconds": 4.393122459005099,
+          "gain": 0,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 20,
+      "gain": 8,
+      "damage": 0,
+      "seconds": 19.230603553063702,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 20,
+      "gain": 8,
+      "damage": 0,
+      "seconds": 19.230603553063702,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 20,
+      "gain": 2,
+      "damage": 0,
+      "seconds": 19.196028933103662,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr4",
+          "seconds": 4.597046157054137,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr4",
+          "seconds": 4.727566629007924,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr4",
+          "seconds": 4.758450022985926,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 20,
+      "gain": 8,
+      "damage": 0,
+      "seconds": 19.471665831108112,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 20,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 17.582979538972722,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 20,
+      "gain": 1,
+      "damage": 1,
+      "seconds": 17.31302113897982,
+      "selected": [
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 20,
+      "gain": 0,
+      "damage": 0,
+      "seconds": 17.768611954932567,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr2",
+          "seconds": 4.323341649957001,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr2",
+          "seconds": 4.393122459005099,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr2",
+          "seconds": 4.476922116999049,
+          "gain": 0,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 30,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 30,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 30,
+      "gain": 4,
+      "damage": 1,
+      "seconds": 29.199369670066517,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr4",
+          "seconds": 4.597046157054137,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr4",
+          "seconds": 4.727566629007924,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr4",
+          "seconds": 4.758450022985926,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr4",
+          "seconds": 4.781848662998527,
+          "gain": 0,
+          "damage": 1
+        }
+      ]
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 30,
+      "gain": 9,
+      "damage": 0,
+      "seconds": 24.716290353098884,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 30,
+      "gain": 2,
+      "damage": 0,
+      "seconds": 24.43416190496646,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 30,
+      "gain": 1,
+      "damage": 1,
+      "seconds": 23.110821323964046,
+      "selected": [
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 30,
+      "gain": 1,
+      "damage": 1,
+      "seconds": 26.83419299891102,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr2",
+          "seconds": 4.323341649957001,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr2",
+          "seconds": 4.393122459005099,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr2",
+          "seconds": 4.476922116999049,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr2",
+          "seconds": 4.757587886997499,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr2",
+          "seconds": 4.307993156980956,
+          "gain": 0,
+          "damage": 1
+        }
+      ]
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 40,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 40,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 40,
+      "gain": 7,
+      "damage": 1,
+      "seconds": 38.74108297310886,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr4",
+          "seconds": 4.597046157054137,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr4",
+          "seconds": 4.727566629007924,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr4",
+          "seconds": 4.758450022985926,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr4",
+          "seconds": 4.781848662998527,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 40,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 30.002566781069618,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 40,
+      "gain": 4,
+      "damage": 1,
+      "seconds": 37.51883879097295,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr7",
+          "seconds": 7.068498747015838,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        }
+      ]
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 40,
+      "gain": 2,
+      "damage": 1,
+      "seconds": 35.91918733398779,
+      "selected": [
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 40,
+      "gain": 2,
+      "damage": 1,
+      "seconds": 36.1848474809085,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr2",
+          "seconds": 4.323341649957001,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr2",
+          "seconds": 4.393122459005099,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr2",
+          "seconds": 4.476922116999049,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr2",
+          "seconds": 4.757587886997499,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr2",
+          "seconds": 4.307993156980956,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr2",
+          "seconds": 4.106029960006708,
+          "gain": 0,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 50,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 50,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 50,
+      "gain": 10,
+      "damage": 1,
+      "seconds": 48.86747825311613,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr4",
+          "seconds": 4.597046157054137,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr4",
+          "seconds": 4.727566629007924,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr4",
+          "seconds": 4.758450022985926,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr4",
+          "seconds": 4.781848662998527,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 50,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 30.002566781069618,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 50,
+      "gain": 6,
+      "damage": 1,
+      "seconds": 49.78394970597583,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr7",
+          "seconds": 7.068498747015838,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 50,
+      "gain": 5,
+      "damage": 1,
+      "seconds": 49.83128583797952,
+      "selected": [
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 50,
+      "gain": 5,
+      "damage": 1,
+      "seconds": 45.35168751893798,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr2",
+          "seconds": 4.323341649957001,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr2",
+          "seconds": 4.393122459005099,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr2",
+          "seconds": 4.476922116999049,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr2",
+          "seconds": 4.757587886997499,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr2",
+          "seconds": 4.307993156980956,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr2",
+          "seconds": 4.106029960006708,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 60,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 60,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 60,
+      "gain": 10,
+      "damage": 1,
+      "seconds": 48.86747825311613,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr4",
+          "seconds": 4.597046157054137,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr4",
+          "seconds": 4.727566629007924,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr4",
+          "seconds": 4.758450022985926,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr4",
+          "seconds": 4.781848662998527,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 60,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 30.002566781069618,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 60,
+      "gain": 7,
+      "damage": 1,
+      "seconds": 56.89978458499536,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr7",
+          "seconds": 7.068498747015838,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 60,
+      "gain": 7,
+      "damage": 1,
+      "seconds": 55.826883696980076,
+      "selected": [
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr7",
+          "seconds": 5.995597859000554,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 60,
+      "gain": 5,
+      "damage": 1,
+      "seconds": 45.35168751893798,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr2",
+          "seconds": 4.323341649957001,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr2",
+          "seconds": 4.393122459005099,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr2",
+          "seconds": 4.476922116999049,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr2",
+          "seconds": 4.757587886997499,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr2",
+          "seconds": 4.307993156980956,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr2",
+          "seconds": 4.106029960006708,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 80,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 80,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 80,
+      "gain": 10,
+      "damage": 1,
+      "seconds": 48.86747825311613,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr4",
+          "seconds": 4.597046157054137,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr4",
+          "seconds": 4.727566629007924,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr4",
+          "seconds": 4.758450022985926,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr4",
+          "seconds": 4.781848662998527,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 80,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 30.002566781069618,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 80,
+      "gain": 9,
+      "damage": 1,
+      "seconds": 62.89538244399591,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr7",
+          "seconds": 7.068498747015838,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr7",
+          "seconds": 5.995597859000554,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 80,
+      "gain": 9,
+      "damage": 1,
+      "seconds": 62.89538244399591,
+      "selected": [
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr7",
+          "seconds": 5.995597859000554,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr7",
+          "seconds": 7.068498747015838,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 80,
+      "gain": 5,
+      "damage": 1,
+      "seconds": 45.35168751893798,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr2",
+          "seconds": 4.323341649957001,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr2",
+          "seconds": 4.393122459005099,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr2",
+          "seconds": 4.476922116999049,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr2",
+          "seconds": 4.757587886997499,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr2",
+          "seconds": 4.307993156980956,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr2",
+          "seconds": 4.106029960006708,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 120,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 120,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 120,
+      "gain": 10,
+      "damage": 1,
+      "seconds": 48.86747825311613,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr4",
+          "seconds": 4.597046157054137,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr4",
+          "seconds": 4.727566629007924,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr4",
+          "seconds": 4.758450022985926,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr4",
+          "seconds": 4.781848662998527,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 120,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 30.002566781069618,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 120,
+      "gain": 9,
+      "damage": 1,
+      "seconds": 62.89538244399591,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr7",
+          "seconds": 7.068498747015838,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr7",
+          "seconds": 5.995597859000554,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 120,
+      "gain": 9,
+      "damage": 1,
+      "seconds": 62.89538244399591,
+      "selected": [
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr7",
+          "seconds": 5.995597859000554,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr7",
+          "seconds": 7.068498747015838,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 120,
+      "gain": 5,
+      "damage": 1,
+      "seconds": 45.35168751893798,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr2",
+          "seconds": 4.323341649957001,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr2",
+          "seconds": 4.393122459005099,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr2",
+          "seconds": 4.476922116999049,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr2",
+          "seconds": 4.757587886997499,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr2",
+          "seconds": 4.307993156980956,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr2",
+          "seconds": 4.106029960006708,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 240,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 240,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 240,
+      "gain": 10,
+      "damage": 1,
+      "seconds": 48.86747825311613,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr4",
+          "seconds": 4.597046157054137,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr4",
+          "seconds": 4.727566629007924,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr4",
+          "seconds": 4.758450022985926,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr4",
+          "seconds": 4.781848662998527,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 240,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 30.002566781069618,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 240,
+      "gain": 9,
+      "damage": 1,
+      "seconds": 62.89538244399591,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr7",
+          "seconds": 7.068498747015838,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr7",
+          "seconds": 5.995597859000554,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 240,
+      "gain": 9,
+      "damage": 1,
+      "seconds": 62.89538244399591,
+      "selected": [
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr7",
+          "seconds": 5.995597859000554,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr7",
+          "seconds": 7.068498747015838,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 240,
+      "gain": 5,
+      "damage": 1,
+      "seconds": 45.35168751893798,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr2",
+          "seconds": 4.323341649957001,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr2",
+          "seconds": 4.393122459005099,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr2",
+          "seconds": 4.476922116999049,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr2",
+          "seconds": 4.757587886997499,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr2",
+          "seconds": 4.307993156980956,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr2",
+          "seconds": 4.106029960006708,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Dynamic oracle",
+      "budget_seconds": 480,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "No-phrase-damage oracle",
+      "budget_seconds": 480,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 28.657785664108815,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr2",
+          "seconds": 4.859398647007765,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Best fixed prefix",
+      "budget_seconds": 480,
+      "gain": 10,
+      "damage": 1,
+      "seconds": 48.86747825311613,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr4",
+          "seconds": 4.597046157054137,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr4",
+          "seconds": 4.727566629007924,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr4",
+          "seconds": 4.758450022985926,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr4",
+          "seconds": 4.781848662998527,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed-action oracle trigger",
+      "budget_seconds": 480,
+      "gain": 10,
+      "damage": 0,
+      "seconds": 30.002566781069618,
+      "selected": [
+        {
+          "case": 3,
+          "action": "mvdr4",
+          "seconds": 5.112966124055674,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr4",
+          "seconds": 5.221492073964328,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr4",
+          "seconds": 4.2970887810515705,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr4",
+          "seconds": 5.2862764279707335,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr4",
+          "seconds": 4.8401188520365395,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Fixed full-channel",
+      "budget_seconds": 480,
+      "gain": 9,
+      "damage": 1,
+      "seconds": 62.89538244399591,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr7",
+          "seconds": 7.068498747015838,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr7",
+          "seconds": 5.995597859000554,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Confidence",
+      "budget_seconds": 480,
+      "gain": 9,
+      "damage": 1,
+      "seconds": 62.89538244399591,
+      "selected": [
+        {
+          "case": 5,
+          "action": "mvdr7",
+          "seconds": 6.016178138990654,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 2,
+          "action": "mvdr7",
+          "seconds": 6.09264822298428,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr7",
+          "seconds": 5.204194777004886,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr7",
+          "seconds": 5.797800184984226,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr7",
+          "seconds": 7.1158348790195305,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 0,
+          "action": "mvdr7",
+          "seconds": 5.692531131004216,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 6,
+          "action": "mvdr7",
+          "seconds": 7.060916137997992,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr7",
+          "seconds": 6.851182365993736,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr7",
+          "seconds": 5.995597859000554,
+          "gain": 2,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr7",
+          "seconds": 7.068498747015838,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "policy": "Channel quality",
+      "budget_seconds": 480,
+      "gain": 5,
+      "damage": 1,
+      "seconds": 45.35168751893798,
+      "selected": [
+        {
+          "case": 0,
+          "action": "mvdr2",
+          "seconds": 4.461697041027946,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 1,
+          "action": "mvdr2",
+          "seconds": 4.323341649957001,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 2,
+          "action": "mvdr2",
+          "seconds": 4.393122459005099,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 3,
+          "action": "mvdr2",
+          "seconds": 4.476922116999049,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 4,
+          "action": "mvdr2",
+          "seconds": 4.757587886997499,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 5,
+          "action": "mvdr2",
+          "seconds": 4.307993156980956,
+          "gain": 0,
+          "damage": 1
+        },
+        {
+          "case": 6,
+          "action": "mvdr4",
+          "seconds": 5.244624521990772,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 7,
+          "action": "mvdr2",
+          "seconds": 4.106029960006708,
+          "gain": 0,
+          "damage": 0
+        },
+        {
+          "case": 8,
+          "action": "mvdr2",
+          "seconds": 4.567783464037348,
+          "gain": 1,
+          "damage": 0
+        },
+        {
+          "case": 9,
+          "action": "mvdr2",
+          "seconds": 4.599056573992129,
+          "gain": 2,
+          "damage": 0
+        }
+      ]
+    }
+  ],
+  "configurations": {
+    "arraydps_paper_parameters_comparison": "1c7b0c4f6bd85e7ff472fc3d3bfce32de7b9641d01dab092bd731e0946200d22",
+    "arraydps_paper_c2_comparison": "5095a9be53fd042923b79d1e69197f48af2e10f6e901879822ae5a70ce69bbf3",
+    "recipe_recovery_policies": "bed7db0a7bce6cf530ed7b8f3edf4e799ed3415886bc64d92b8d231e7b3f0497"
+  },
+  "scope": "Three recipes of one ArrayDPS model, not three models; oracle MVDR has additional activity GT; no full-paper or speaker-recovery claim",
+  "limitations": [
+    "One parent session, no session CI",
+    "Oracle segments/count; no candidate detector",
+    "Paper C.2 contradictions resolved explicitly; original FCP stabilizers retained",
+    "Several settings change together, so no single-mechanism attribution",
+    "ASR/timed phrase damage is not adjudicated acoustic hallucination",
+    "Measured warm processing, not FLOPs or complete end-to-end latency"
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  [
+    ".venv/bin/python",
+    "-m",
+    "baselines.mca_dcf_ds.kaldi_features",
+    "--dataset",
+    "libricss",
+    "--session",
+    "overlap_ratio_10.0_sil0.1_1.0_session7_actual10.1",
+    "--recording",
+    "array",
+    "--prior",
+    "results/metrics/espnet_libricss_sc_test/024/prior.json",
+    "--output",
+    "results/metrics/nsd_full_cohort/test/024/frontend",
+    "--fbank-frame-shift-ms",
+    "10",
+    "--seed",
+    "2026"
+  ],
+  [
+    ".venv/bin/python",
+    "-m",
+    "baselines.mca_dcf_ds.session_nsd",
+    "--frontend",
+    "results/metrics/nsd_full_cohort/test/024/frontend",
+    "--output",
+    "results/metrics/nsd_full_cohort/test/024/nsd",
+    "--seed",
+    "2026"
+  ]
+]

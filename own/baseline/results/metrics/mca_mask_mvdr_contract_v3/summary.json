@@ -1,0 +1,144 @@
+{
+  "status": "completed_real_mask_objective_and_author_MVDR_software_contract",
+  "full_MC_parameters": 61086340,
+  "config": {
+    "attention_dim": 512,
+    "attention_heads": 4,
+    "linear_units": 1024,
+    "num_blocks": 18,
+    "kernel_size": 33,
+    "dropout_rate": 0.1
+  },
+  "actual_source_intervals_samples": [
+    [
+      0,
+      48000
+    ],
+    [
+      112000,
+      160000
+    ]
+  ],
+  "sample_rate": 16000,
+  "input_shape": [
+    2,
+    7,
+    48000
+  ],
+  "stft_shape": [
+    2,
+    7,
+    513,
+    184
+  ],
+  "activity_shape": [
+    2,
+    3,
+    184
+  ],
+  "reference_shape": [
+    2,
+    3,
+    513,
+    184
+  ],
+  "conditioning": "oracle activity from the original sample; not estimated NSD",
+  "activity_encoding": "Author -1 silence,0 borderline,1 speech; borderline zero prior, excluded from supervised losses",
+  "supervised_unambiguous_frames": [
+    171,
+    171
+  ],
+  "excluded_borderline_frames": [
+    13,
+    13
+  ],
+  "training_target": "Original NOTSOFAR direct-plus-early source magnitude ratio at reference0",
+  "source_mask_values_above_one": 40862,
+  "target_ratio_max": 209.34194946289062,
+  "noise_loss": "Absent in DCF printed Eqs21-24; not invented; zero noise-head gradient explicitly retained",
+  "joint_NSD_training": false,
+  "original_MCA_training": false,
+  "dataset_performance_metrics": null,
+  "updates": [
+    {
+      "step": 1,
+      "mask_mae": 0.4875454306602478,
+      "oracle_activity_bce": 0.0,
+      "noise_head_max_gradient": 0.0
+    },
+    {
+      "step": 2,
+      "mask_mae": 0.4645821154117584,
+      "oracle_activity_bce": 0.0,
+      "noise_head_max_gradient": 0.0
+    },
+    {
+      "step": 3,
+      "mask_mae": 0.45079949498176575,
+      "oracle_activity_bce": 0.0,
+      "noise_head_max_gradient": 0.0
+    }
+  ],
+  "optimizer_seconds": 0.49195261095883325,
+  "peak_gpu_allocated_bytes": 1625267200,
+  "beamforming": [
+    {
+      "item": 0,
+      "seconds": 0.1617734000319615,
+      "shape": [
+        3,
+        513,
+        184
+      ],
+      "finite": true,
+      "artifact": "results/metrics/mca_mask_mvdr_contract_v3/item_0.npz",
+      "sha256": "0b485c31e1be4b655171f4761e127098d9039a2cf1b6b6e5fb886003c7a4b217",
+      "source": "/home/yereum/proj/multi-speaker/own/baseline/vendor/notsofar_challenge/css/css_with_conformer/utils/mvdr_util.py",
+      "source_sha256": "09ac2467bf46c61ec19bc4b3150bae82da064353cceb0e80d2d5b240953b9ef9",
+      "channels": 7,
+      "reference_channel": 0,
+      "numerical_functions_modified": false,
+      "window_alignment": "Exact input shape required; upstream silent min-length truncation prevented",
+      "covariance": "Original unnormalized WTA-weighted SCM,1e-15 identity floor",
+      "denominator": "Original trace; extra1e-15 only at frequency0, retained literally",
+      "limitation": "Cited NOTSOFAR implementation; exact unpublished MCA beamformer configuration unconfirmed"
+    },
+    {
+      "item": 1,
+      "seconds": 0.1577958359848708,
+      "shape": [
+        3,
+        513,
+        184
+      ],
+      "finite": true,
+      "artifact": "results/metrics/mca_mask_mvdr_contract_v3/item_1.npz",
+      "sha256": "834a17b90072c1dd0f3f1e1869d42547895e91ed46a2039000d1c38a23207c32",
+      "source": "/home/yereum/proj/multi-speaker/own/baseline/vendor/notsofar_challenge/css/css_with_conformer/utils/mvdr_util.py",
+      "source_sha256": "09ac2467bf46c61ec19bc4b3150bae82da064353cceb0e80d2d5b240953b9ef9",
+      "channels": 7,
+      "reference_channel": 0,
+      "numerical_functions_modified": false,
+      "window_alignment": "Exact input shape required; upstream silent min-length truncation prevented",
+      "covariance": "Original unnormalized WTA-weighted SCM,1e-15 identity floor",
+      "denominator": "Original trace; extra1e-15 only at frequency0, retained literally",
+      "limitation": "Cited NOTSOFAR implementation; exact unpublished MCA beamformer configuration unconfirmed"
+    }
+  ],
+  "checkpoint_sha256": "bb8fc717a4ed9aea66c50dd7b57a497bb0af22d548177d33a30978ee9ac24047",
+  "checkpoint_is_software_fixture": true,
+  "source_audio_hashes": {
+    "vendor/notsofar_challenge/sample_data/css_train_set/0000_Libri.clean-500.book_00082_chp_0009_reader_02124_53.json": "a2bbfb8fe8adcfab4e6984198b2170e20a5a1d350c2ca047b5656ca5a53da507",
+    "vendor/notsofar_challenge/sample_data/css_train_set/0000_Libri.clean-500.book_00082_chp_0009_reader_02124_53.mixture": "2c37cf2484ba0f1955f559d7d64cb989306e021e82fcb88411f1d30e4c095466",
+    "vendor/notsofar_challenge/sample_data/css_train_set/0000_Libri.clean-500.book_00082_chp_0009_reader_02124_53.gt_spk_direct_early_echoes": "be0276783bcf6b5a360d83fe0160b100a10b7ac7bc53b91137064ee7eb2a1629",
+    "vendor/notsofar_challenge/sample_data/css_train_set/0000_Libri.clean-500.book_00082_chp_0009_reader_02124_53.gt_spk_activity_scores": "297f92f80e1fc1e62ba6d66570237e4e4cbc20f4ae3578481e6547469e006afa"
+  },
+  "source_hashes": {
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/mca_dcf_ds/validate_mask_mvdr.py": "5eafdf18ff4dcf44598ca9cc821dcb770d9992139655e021283a05c7492bee72",
+    "baselines/mca_dcf_ds/paper_objective.py": "8dd0b783cf1082cf3dce412a7bd0a8bb5d05bbc94dd781244be5af14c46c8a2d",
+    "baselines/mca_dcf_ds/author_mvdr.py": "04bd25a3131865d82a89f95d32d5440378d6fbc8786f388cb5f54ef5aebb9c09",
+    "baselines/mca_dcf_ds/upstream.py": "d72edbe2418b364f9c81a882fd700aefdbb19102049f474af25097acf034ff12",
+    "/home/yereum/proj/multi-speaker/own/baseline/vendor/dcf_ds/local_gb/css_conformer_noise_jointrain_800_sc/css_with_conformer/executor/feature.py": "8aabd8f887ed631a27c34c9b717c29e0014878e1595c90e0ed873e8af479b6b2"
+  },
+  "limitation": "Unconfirmed MC width/depth and noise supervision; 3updates on one released sample cannot establish original trained performance."
+}

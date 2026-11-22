@@ -1,0 +1,8 @@
+{
+  "scope": "Exploratory follow-up on previously inspected LibriCSS results. Preserve the original 5% miss, 50% recovery and damage rules. All three measured subsets and bypass are allowed.",
+  "levels": ["development_fixed", "test_fixed_oracle", "recording_oracle", "recording_speaker_oracle", "utterance_oracle", "earlier_verified_turns"],
+  "tie": "Maximize initially missed turns recovered, then minimize damage to initially covered turns. Remaining ties prefer bypass, two, four then seven microphones.",
+  "history": "Only verified turns of the same reference speaker in the same recording that ended by the current onset can inform a history choice. Before observing an earlier missed turn, use the development-fixed action. Past outcomes of all actions and identities are privileged. This is an analysis, not an online policy.",
+  "statistics": "Report all 4479 turns, each of the 301 initial misses and all initially covered turns. Distinct recording/action wall times are charged once even when several turns select the same full-session action. Bootstrap paired differences over nine original test-session groups.",
+  "seed": 2026
+}

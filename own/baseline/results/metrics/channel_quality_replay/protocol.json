@@ -1,0 +1,32 @@
+{
+  "created_utc": "2026-11-21T11:04:21.442162+00:00",
+  "source_sha256": "156ae2b1106d0bbad0a15f57314123c74d7d3d38691f24919e77d94c97a81b62",
+  "plan_sha256": "1b20639333625ad31d8b58400cbca11dc92d0468e1ef4870fc56fb19f384213b",
+  "subsets": {
+    "channel2": [
+      0,
+      1
+    ],
+    "channel4": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "channel7": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "split": "test",
+  "rule": "Mean per-channel10log10((P90+1e-12)/(P10+1e-12)) of nonoverlapping1s waveform mean-square energy; max wins, insertion-order ties",
+  "threshold_tuning": false,
+  "reference_annotations_read": false,
+  "interpretation": "Unsupervised temporal-energy contrast proxy only, not annotated SNR or calibrated channel quality",
+  "scope": "Post-hoc scheduling replay on previously inspected corpus; no trained-baseline modification"
+}

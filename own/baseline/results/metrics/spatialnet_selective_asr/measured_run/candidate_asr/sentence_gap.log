@@ -1,0 +1,7 @@
+/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/lattice-confidence ark:- ark,t:results/metrics/spatialnet_selective_asr/measured_run/candidate_asr/sentence_gap.txt 
+/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/lattice-scale --inv-acoustic-scale=15 ark:results/metrics/spatialnet_selective_asr/measured_run/candidate_asr/rescored.ark ark:- 
+/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/lattice-add-penalty --word-ins-penalty=0.5 ark:- ark:- 
+LOG (lattice-scale[5.5.1172]:main():latbin/lattice-scale.cc:107) Done 26 lattices.
+LOG (lattice-add-penalty[5.5.1172]:main():latbin/lattice-add-penalty.cc:62) Done adding word insertion penalty to 26 lattices.
+LOG (lattice-confidence[5.5.1172]:main():latbin/lattice-confidence.cc:155) Done 26 lattices, of which 1 contained only one sentence. 0 were equivalent to the empty lattice.
+LOG (lattice-confidence[5.5.1172]:main():latbin/lattice-confidence.cc:159) Average confidence (averaged in negative-log space) is 0.494528

@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang=" en-US">
+
+<head>
+  <title>Yueqian Lin | Duke University</title>
+
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The homepage of Yueqian Lin.">
+  <meta name="color-scheme" content="light">
+
+  <!-- AI Scraper Protection -->
+  <meta name="robots" content="noai, noimageai">
+  <meta name="googlebot" content="noai, noimageai">
+  <meta name="googlebot-image" content="noindex">
+  <meta name="bingbot" content="noai, noimageai">
+  <meta name="bingbot-image" content="noindex">
+  <meta name="twitter:dnt" content="on">
+  <meta property="og:image:secure_url" content="">
+  <meta name="pinterest" content="nopin">
+  
+  <script async src="/assets/js/gtag.js"></script>
+  
+  
+  <meta name="keywords" content="Yueqian Lin Homepage">
+  
+  
+  <link rel="canonical" href="https://yueqianlin.com/" />
+  
+
+  <!-- DNS prefetch for external domains -->
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://ghchart.rshah.org">
+  <link rel="dns-prefetch" href="https://assets.calendly.com">
+
+  <link rel="icon" href="/assets/img/favicon.ico" type="image/png" />
+
+  <!-- Critical CSS first, icon fonts deferred -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/modal.css">
+  <link rel="stylesheet" href="/assets/css/publications.css">
+  <link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css
+    integrity="sha256-uFVgMKfistnJAfoCUQigIl+JfUaP47GrRKjf6CTPVmw=" crossorigin=anonymous media="print" onload="this.media='all'">
+  <link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css media="print" onload="this.media='all'">
+
+  <style>
+    :root {
+      --spacing-unit: 1.5rem;
+      --max-width: 1600px;
+      --sidebar-width: 250px;
+      --content-width: 1300px;
+      --text-color: #1d1d1f;
+      --text-secondary: #86868b;
+      --bg-color: #fbfbfd;
+      --border-color: rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --duke-blue: #012169;
+      --apple-gray: #f5f5f7;
+      --apple-gray-dark: #86868b;
+      --link-color: #39c;
+      --apple-blue: #0071e3;
+      --apple-border-radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.47059;
+      letter-spacing: -0.022em;
+      color: var(--text-color);
+      background: var(--bg-color);
+      margin: 0;
+      padding: 0;
+      padding-top: 5.5rem; /* Banner height + spacing */
+    }
+    
+    .banner {
+      width: 100%;
+      background-color: var(--duke-blue);
+      padding: 1.5rem 0; /* Adjusted: Vertical padding only, wrapper handles horizontal */
+      margin-bottom: 0;
+      display: flex; /* Keep flex for vertical alignment if needed, or remove if wrapper handles all */
+      justify-content: center; /* Center the new wrapper if banner itself is flex */
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+    }
+    
+    .banner img {
+      max-width: 280px;
+      height: auto;
+      filter: brightness(1.05);
+      margin-left: 0; /* Remains 0, spacing controlled by wrapper padding */
+    }
+    
+    /* New wrapper for banner content */
+    .banner-content-wrapper {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto; /* Centers the wrapper */
+      padding: 0 2rem; /* Mirrors page-container padding */
+      position: relative; /* For absolute positioning of mobile menu if needed */
+    }
+
+    .nav-links {
+      display: flex;
+      margin-left: auto;
+      margin-right: 0; /* Adjusted: banner padding handles spacing */
+    }
+    
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 0 1rem;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+    
+    .nav-links a:hover {
+      opacity: 0.8;
+    }
+
+    .nav-links a:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.6);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    
+    /* Menu Toggle Button (hidden by default) */
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 1.8rem;
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      margin-left: 1rem; 
+      line-height: 1;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        /* display: none; -- This will be handled by JS toggling '.open' */
+        /* Original nav-links are hidden, and then shown as dropdown */
+        display: none; 
+      }
+
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%; /* Relative to banner */
+        left: 0;
+        right: 0;
+        background-color: var(--duke-blue);
+        padding: 0.5rem 0;
+        box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+        z-index: 998; 
+      }
+
+      .nav-links.open a {
+        color: white;
+        padding: 0.75rem 1rem; /* Match adjusted banner padding on mobile */
+        text-align: left;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+      }
+
+      .nav-links.open a:last-child {
+        border-bottom: none;
+      }
+
+      .nav-links.open a:hover {
+        background-color: rgba(255,255,255,0.15);
+        opacity: 1;
+      }
+      
+      .menu-toggle {
+        display: inline-flex; /* Show toggle on small screens */
+        margin-left: auto; /* Push to the far right */
+      }
+    }
+
+    .page-container {
+      display: flex;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      position: fixed;
+      top: 5.5rem; /* Match banner height */
+      padding-right: 2rem;
+      padding-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 100;
+      background-color: var(--bg-color);
+    }
+
+    .content {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      padding: 2rem 2rem 2rem 2rem;
+      max-width: var(--content-width);
+      width: 100%;
+    }
+
+    .avatar {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      margin: 0 auto calc(var(--spacing-unit) * 0.75);
+      transition: var(--transition);
+      box-shadow: var(--shadow);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: calc(var(--spacing-unit) / 3);
+      color: var(--text-color);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .position {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      margin-bottom: calc(var(--spacing-unit) * 0.75);
+      font-weight: 500;
+    }
+
+    .contact-info {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 0.9rem;
+      margin: calc(var(--spacing-unit) * 0.75) 0;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    
+    .contact-info div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    .contact-info i {
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 0.4rem;
+      margin: calc(var(--spacing-unit) * 0.55) 0;
+    }
+
+    .social-icons a {
+      color: var(--text-secondary);
+      transition: var(--transition);
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .social-icons a:hover {
+      color: var(--text-color);
+      transform: translateY(-2px);
+    }
+
+    .social-icons i {
+      font-size: 1.1rem;
+    }
+
+    .meeting-button {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.6rem 1rem;
+      border: none;
+      border-radius: 980px;
+      text-decoration: none;
+      color: #fff;
+      background: var(--text-color);
+      transition: var(--transition);
+      font-weight: 500;
+      gap: 0.5rem;
+      margin: calc(var(--spacing-unit) * 0.5) 0 calc(var(--spacing-unit) * 0.75);
+      font-size: 0.85rem;
+    }
+
+    .meeting-button:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+      color: #fff;
+    }
+
+    .meeting-button:focus-visible {
+      outline: 2px solid var(--apple-blue);
+      outline-offset: 2px;
+    }
+
+    .content-section h2 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin: 0 0 1rem;
+      color: var(--text-color);
+    }
+
+    /* Add consistent spacing for main section headings */
+    .content h1 {
+      margin-top: 2.5rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    /* First heading shouldn't have top margin */
+    .content h1:first-of-type {
+      margin-top: 0;
+    }
+
+    .content-section ul {
+      padding-left: 1.2rem;
+      margin: 1rem 0;
+    }
+
+    .content-section li {
+      margin: 0.5rem 0;
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      border-top: 1px solid var(--border-color);
+      margin-top: 3rem;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .edit-timestamp {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      float: right;
+    }
+    
+    .template-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 1700px) {
+      :root {
+        --max-width: 1200px;
+        --sidebar-width: 250px;
+        --content-width: 900px;
+      }
+    }
+
+    @media (max-width: 1300px) {
+      :root {
+        --max-width: 1000px;
+        --sidebar-width: 250px;
+        --content-width: 700px;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      :root {
+        --max-width: 800px;
+        --sidebar-width: 250px;
+        --content-width: 520px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      :root {
+        --spacing-unit: 1rem;
+        --sidebar-width: 100%;
+        --content-width: 100%;
+      }
+      
+      .page-container {
+        flex-direction: column;
+        padding: 0 1rem;
+      }
+      
+      .sidebar {
+        position: static;
+        width: 100%;
+        padding: 1rem 0;
+      }
+      
+      .content {
+        margin-left: 0;
+        padding: 1rem 0;
+        width: 100%;
+      }
+      
+      body {
+        padding-top: 3.8rem;
+      }
+      
+      .banner {
+        padding: 0.75rem 0; /* Adjusted: Vertical padding only */
+      }
+      
+      .banner-content-wrapper { /* Responsive padding for wrapper */
+        padding: 0 1rem;
+      }
+      
+      .banner img {
+        max-width: 180px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .avatar {
+        width: 140px;
+        height: 140px;
+      }
+      
+      footer {
+        margin-top: 2rem;
+        padding: 1.5rem 0;
+      }
+    }
+
+    .expand-btn {
+      cursor: pointer;
+      color: #0366d6;
+      display: inline-block;
+      margin: 0.5rem 0;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .expand-btn:hover {
+      text-decoration: underline;
+    }
+
+    .expandable {
+      display: none;
+    }
+
+    .expandable.show {
+      display: block;
+    }
+
+    #returnToTop {
+      opacity: 0;
+      visibility: hidden;
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 99;
+      border: none;
+      outline: none;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 50%;
+      transform: translateY(10px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    #returnToTop.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    
+    #returnToTop:hover {
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    #returnToTop:active {
+      transform: translateY(0);
+    }
+    
+    #returnToTop svg {
+      color: var(--text-color, #1d1d1f);
+      opacity: 0.8;
+    }
+    
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Avatar and general image protection */
+    .avatar img,
+    .image.avatar img {
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      -webkit-user-drag: none;
+      -khtml-user-drag: none;
+      -moz-user-drag: none;
+      -o-user-drag: none;
+    }
+  </style>
+
+  <script>
+    // Global image protection
+    (function() {
+      function protectAllImages() {
+        // Protect avatar and other sensitive images
+        var sensitiveImages = document.querySelectorAll('.avatar img, .image.avatar img');
+        sensitiveImages.forEach(function(img) {
+          img.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+          });
+          img.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+            return false;
+          });
+          img.setAttribute('data-noai', 'true');
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', protectAllImages);
+      } else {
+        protectAllImages();
+      }
+    })();
+  </script>
+</head>
+
+<body>
+  <div class="banner">
+    <div class="banner-content-wrapper">
+      <img src="/assets/img/cei-logo-white.svg" alt="Duke University" width="280" height="25">
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/research/">Research</a>
+        <a href="/publications/">Publications</a>
+        <a href="/repository/">Repositories</a>
+        <a href="/life/">Life</a>
+      </div>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <i class="fas fa-bars menu-icon-open"></i>
+        <i class="fas fa-times menu-icon-close" style="display:none;"></i>
+      </button>
+    </div>
+  </div>
+  
+  <div class="page-container">
+    <div class="sidebar">
+      
+      <div class="avatar">
+        <img src="/assets/img/avatar.webp" alt="avatar" fetchpriority="high" width="160" height="160" />
+      </div>
+      
+
+      <h1>Yueqian Lin</h1>
+      
+      
+      <div class="position">ECE PhD Candidate</div>
+      
+      
+      <div class="schedule-meeting">
+        <a href="https://calendly.com/yueqian" onclick="return openCalendly()" class="meeting-button">
+          Schedule a Meeting
+        </a>
+      </div>
+
+      
+      <div class="contact-info">
+        <div><i class="fa-solid fa-briefcase"></i>y.lin [AT] duke [DOT] edu</div>
+        <div><i class="fa-solid fa-home"></i>lin [AT] yueqian [DOT] us</div>
+      </div>
+      
+
+      <div class="social-icons">
+        
+        <a href="https://scholar.google.com/citations?user=X5TIJzUAAAAJ&hl=en" title="Google Scholar">
+          <i class="ai ai-google-scholar"></i>
+        </a>
+        
+
+        
+        <a href="https://github.com/linyueqian" title="GitHub">
+          <i class="fab fa-github"></i>
+        </a>
+        
+
+        
+        <a href="https://www.linkedin.com/in/yueqian-lin/" title="LinkedIn">
+          <i class="fab fa-linkedin"></i>
+        </a>
+        
+
+        
+        <a href="https://x.com/YueqianL" title="Twitter">
+          <i class="fa-brands fa-x-twitter"></i>
+        </a>
+        
+
+        
+        <a href="https://blog.yueqianlin.com" title="Blog" rel="noopener">
+          <i class="fa-solid fa-book"></i>
+        </a>
+
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="content-section">
+        <h1 id="about-me">About Me</h1>
+
+<p>I am Max Yueqian Lin. I am a PhD candidate in the <a href="https://cei.pratt.duke.edu/">CEI lab</a> of the <a href="https://ece.duke.edu/">Department of Electrical and Computer Engineering</a> at <a href="https://www.duke.edu/">Duke University</a>. I am fortunate to be advised by <a href="https://ece.duke.edu/faculty/yiran-chen">Prof. Yiran Chen</a> and <a href="https://ece.duke.edu/faculty/hai-helen-li">Prof. Hai “Helen” Li</a>. I hold a Bachelor’s degree in Data Science from Duke University and Duke Kunshan University, where I graduated in May 2024 with summa cum laude honors, a signature work distinction, and served as the valedictorian. My undergraduate studies were guided by <a href="https://sites.duke.edu/dkusmiip/">Prof. Ming Li</a> and <a href="https://sites.google.com/site/kaizhangstatmech/">Prof. Kai Zhang</a>.</p>
+
+<p>My research interests are broadly in the area of multimodal large language models, with a focus on audio and vision understanding and generation. I am also a committer of <a href="https://github.com/vllm-project/vllm-omni">vLLM-Omni</a>.</p>
+
+<style>
+.content-section > p {
+  line-height: 1.6;
+}
+</style>
+
+<p><img src="https://ghchart.rshah.org/linyueqian" alt="linyueqian's Github chart" loading="lazy" style="width:100%; max-width:1000px" /></p>
+
+<div class="membership-badges">
+  <span class="membership-badge ieee">IEEE Member</span>
+  <span class="membership-badge acm">ACM Member</span>
+  <span class="membership-badge sigma-xi">Sigma Xi Member</span>
+</div>
+
+<h1 id="news">News</h1>
+
+<ul>
+  <li><strong>[Sep. 2026]</strong> I gave an oral presentation of our paper <a href="https://www.isca-archive.org/interspeech_2026/lin26i_interspeech.html">RAISE: Resolving Ambiguity in Audio Understanding with Imagination and Selective Extraction</a> at <a href="https://www.interspeech2026.org/">Interspeech 2026</a> in Sydney, Australia.</li>
+  <li><strong>[Jun. 2026]</strong> I presented our paper <a href="https://arxiv.org/abs/2504.10739">HippoMM: Hippocampal-inspired Multimodal Memory for Long Audiovisual Event Understanding</a> at <a href="https://cvpr.thecvf.com/">CVPR 2026</a> in Denver, CO.</li>
+  <li><strong>[Jun. 2026]</strong> Our paper “RAISE: Resolving Ambiguity in Audio Understanding with Imagination and Selective Extraction” has been accepted by <a href="https://www.interspeech2026.org/">Interspeech 2026</a>. See you in Sydney, Australia!</li>
+</ul>
+<p>[more]</p>
+<ul>
+  <li><strong>[Jun. 2026]</strong> I received the Google <a href="https://ai.google.dev/gemini-api/docs/gemini-for-research#gemini-academic-program">Gemini Academic Program</a> Award ($20,000 in Google Cloud credits) to support my research on the trustworthiness of AI voice assistants.</li>
+  <li><strong>[Jun. 2026]</strong> I am excited to join <a href="https://www.microsoft.com/en-us/research/">Microsoft Research</a> in Redmond as a Research Intern this summer.</li>
+  <li><strong>[Mar. 2026]</strong> I am now an official committer of <a href="https://github.com/vllm-project/vllm-omni">vLLM-Omni</a>!</li>
+  <li><strong>[Mar. 2026]</strong> New preprint: <a href="https://arxiv.org/abs/2603.02482">MUSE: A Run-Centric Platform for Multimodal Unified Safety Evaluation of Large Language Models</a>. Check out the <a href="https://youtu.be/xHTUJlXJSmc">demo video</a>!</li>
+  <li><strong>[Feb. 2026]</strong> Our paper <a href="https://arxiv.org/abs/2504.10739">HippoMM: Hippocampal-inspired Multimodal Memory for Long Audiovisual Event Understanding</a> has been accepted by <a href="https://cvpr.thecvf.com/">CVPR 2026</a> Findings Track. See you in Denver!</li>
+  <li><strong>[Feb. 2026]</strong> I passed my PhD preliminary exam and officially became a PhD candidate!</li>
+  <li><strong>[Jan. 2026]</strong> Our paper <a href="https://arxiv.org/abs/2509.25541">Vision-Zero: Scalable VLM Self-Improvement via Strategic Gamified Self-Play</a> has been accepted by <a href="https://iclr.cc/Conferences/2026">ICLR 2026</a>. Code is released at the <a href="https://github.com/wangqinsi1/Vision-Zero">project page</a>. Congrats to Qinsi and the team!</li>
+  <li><strong>[Aug. 2025]</strong> I successfully passed my PhD qualifying exam on August 12, 2025. A milestone in my doctoral journey!</li>
+  <li><strong>[Jul. 2025]</strong> I have presented our paper <a href="https://arxiv.org/abs/2412.12009">SpeechPrune: Context-aware Token Pruning for Speech Information Retrieval</a> in Nantes, France.</li>
+  <li><strong>[May. 2025]</strong> I am excited to join Adobe Research as a Research Intern in San Jose this summer.</li>
+  <li><strong>[Apr. 2025]</strong> Our paper <a href="https://arxiv.org/abs/2505.19235">CoreMatching: A Co-adaptive Sparse Inference Framework with Token and Neuron Pruning for Comprehensive Acceleration of Vision-Language Models</a> has been accepted by <a href="https://icml.cc/Conferences/2025">ICML 2025</a>. Congrats to Qinsi and the team!</li>
+  <li><strong>[Mar. 2025]</strong> Our paper <a href="https://arxiv.org/abs/2412.12009">SpeechPrune: Context-aware Token Pruning for Speech Information Retrieval</a> has been accepted by <a href="https://2025.ieeeicme.org/">ICME 2025</a>. See you in Nantes, France!</li>
+  <li><strong>[Oct. 2024]</strong> I have reached 100 citations in Google Scholar.</li>
+  <li><strong>[May. 2024]</strong> I was proud to speak on behalf of my class at Duke Kunshan University’s 2024 commencement. I touched on the theme of “the three begot ten thousand things” from the Tao Te Ching, reflecting our journey from novices to graduates ready to impact the world. See news coverage <a href="https://news.dukekunshan.edu.cn/campus-news/dku-celebrates-resilience-and-achievements-of-class-of-2024/">here</a>.</li>
+  <li><strong>[May. 2024]</strong> I visted Vienna for attending ICLR 2024. I presented our paper <a href="https://arxiv.org/abs/2311.12981">SD-NAE: Generating Natural Adversarial Examples with Stable Diffusion</a> in the Tiny Papers track.</li>
+  <li><strong>[Mar. 2024]</strong> I am excited to announce that I will join the <a href="https://ece.duke.edu/">Department of Electrical and Computer Engineering</a> at <a href="https://www.duke.edu">Duke University</a> as a PhD student in Fall 2024.</li>
+  <li><strong>[Feb. 2024]</strong> A short version of our paper <a href="https://arxiv.org/abs/2311.12981">SD-NAE: Generating Natural Adversarial Examples with Stable Diffusion</a> has been accepted by <a href="https://iclr.cc/Conferences/2024">ICLR 2024</a> in the Tiny Papers track. See you in Vienna, Austria!</li>
+  <li><strong>[Feb. 2024]</strong> Our paper <a href="https://arxiv.org/abs/2401.17619">Singing Voice Data Scaling-up: An Introduction to ACE-Opencpop and KiSing-v2</a> has been uploaded to arXiv. We introduce two large-scale singing voice datasets, ACE-Opencpop and KiSing-v2, both of which are available for download via <a href="https://github.com/espnet/espnet/blob/master/egs2/acesinger/svs1/">ESPnet</a>.</li>
+  <li><strong>[Nov. 2023]</strong> We release <a href="https://github.com/linyueqian/SD-NAE">SD-NAE</a>, a novel method to generate Natural Adversarial Examples (NAEs) for deep image classifiers.</li>
+  <li><strong>[Nov. 2023]</strong> Our paper <a href="/assets/files/ncmmsc23.pdf">EEG-Based Speech Envelope Decoding: Structured State Space and U-Net Model Integration</a> has been accepted by <a href="http://www.ncmmsc.org.cn/">National Conference on Man-Machine Speech Communication 2023</a>. See you in Suzhou, China!</li>
+  <li><strong>[Oct. 2023]</strong> I present our poster <a href="https://arxiv.org/abs/2307.10162">RTVis: Research Trend Visualization Toolkit</a> in <a href="https://ieeevis.org/year/2023/welcome">IEEE VIS 2023</a>, which is held in Melbourne, Australia.</li>
+  <li><strong>[Sep. 2023]</strong> Our paper <a href="https://arxiv.org/abs/2309.14089">BiSinger: Bilingual Singing Voice Synthesis</a> has been accepted by <a href="https://asru2023.org/">IEEE ASRU 2023</a>.</li>
+  <li><strong>[Jul. 2023]</strong> Our poster <a href="https://arxiv.org/abs/2307.10162">RTVis: Research Trend Visualization Toolkit</a> has been accepted by <a href="https://ieeevis.org/year/2023/welcome">IEEE VIS 2023</a>. See you in Melbourne, Australia!</li>
+  <li><strong>[Jun. 2023]</strong> We release RTVis: A real-time visualization tool for visualizing the research trend of a specific topic (<a href="https://github.com/RTVis/RTVis">GitHub</a>).</li>
+  <li><strong>[Jun. 2022]</strong> Our paper about in-situ AFM tracking of nanoparticle has been published on ACM Macro Letters.</li>
+  <li><strong>[Jun. 2021]</strong> Our entrepreneurship project Elderly E (supported by DKU Innovation Incubator) is selected into 2021 Jiangsu Innovation and Entrepreneurship Plan for College Students (<a href="https://mp.weixin.qq.com/s/0XDizwzgTuLqx8sYptH4WQ">WeChat Article</a>).</li>
+  <li><strong>[May. 2021]</strong> I receive the 2021 Natural and Applied Sciences Division Award from DKU (<a href="https://mp.weixin.qq.com/s/HElazxRxiEWjb7jno4vEgw">Wechat Article</a>).</li>
+</ul>
+
+<p>[/more]</p>
+
+<h1 id="selected-publications">Selected Publications</h1>
+
+<div class="featured-publications">
+  <div class="publication-grid">
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-1" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/goldilocks.webp" alt="Who Is Asking? Personalized and Tiered Memory for Long-Lived AI Assistants illustration" loading="lazy" />
+          
+          
+            <div class="collaboration-badge" aria-label="In collaboration with Microsoft Research">
+              <img src="/assets/img/msr_tile.webp" alt="Microsoft Research" />
+            </div>
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2026</span>
+          </div>
+
+          <h3 class="publication-title">Who Is Asking? Personalized and Tiered Memory for Long-Lived AI Assistants</h3>
+
+          <p class="publication-venue">
+            
+              EMNLP Demo
+            
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-1" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2026</span>
+              </div>
+              <h3 class="modal-title">Who Is Asking? Personalized and Tiered Memory for Long-Lived AI Assistants</h3>
+              
+                
+                <p class="modal-authors"><strong>Yueqian Lin</strong>, Sathiya Kumaran Mani, Yiran Chen, Sujata Banerjee, Vaishnavi Ranganathan</p>
+              
+              <p class="modal-venue">
+                
+                  Conference on Empirical Methods in Natural Language Processing (EMNLP) System Demonstrations, 2026
+                
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/goldilocks.webp" alt="Who Is Asking? Personalized and Tiered Memory for Long-Lived AI Assistants illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://aclanthology.org/2026.emnlp-demos.16.pdf" target="_blank" rel="noopener">Paper</a>
+              
+              
+              
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>Goldilocks</strong> is a multimodal assistive-agent demo with tiered personal memory: a lightweight private resident memory per user alongside a shared team memory, both grounded in a common event store. A sufficiency gate answers from the low-cost resident tier first and escalates only when needed, so the same question can get different answers depending on <strong>who is asking</strong>. On <strong>WhoQA</strong>, a new 500-question set built from public GitHub history, the deployed small-model configuration beats a strong hybrid RAG baseline by <strong>7.0 points</strong> (59.0 vs. 52.0) at <strong>13% lower</strong> estimated energy, and serves 42.6% of queries from the resident tier.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-2" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/muse.webp" alt="MUSE: A Run-Centric Platform for Multimodal Unified Safety Evaluation of Large Language Models illustration" loading="lazy" />
+          
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2026</span>
+          </div>
+
+          <h3 class="publication-title">MUSE: A Run-Centric Platform for Multimodal Unified Safety Evaluation of Large Language Models</h3>
+
+          <p class="publication-venue">
+            
+              EMNLP Demo
+            
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-2" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2026</span>
+              </div>
+              <h3 class="modal-title">MUSE: A Run-Centric Platform for Multimodal Unified Safety Evaluation of Large Language Models</h3>
+              
+                
+                <p class="modal-authors"><author_mentee>Zhongxi Wang</author_mentee><span class="contribution">*</span>, <strong>Yueqian Lin</strong><span class="contribution">*</span>, Jingyang Zhang, Zinuo Cheng, Hai Li, Yiran Chen</p>
+              
+              <p class="modal-venue">
+                
+                  Conference on Empirical Methods in Natural Language Processing (EMNLP) System Demonstrations, 2026
+                
+                
+              </p>
+            </div>
+
+            
+              
+              <div class="modal-video">
+                <iframe src="https://www.youtube.com/embed/xHTUJlXJSmc" title="MUSE: A Run-Centric Platform for Multimodal Unified Safety Evaluation of Large Language Models demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://aclanthology.org/2026.emnlp-demos.17.pdf" target="_blank" rel="noopener">Paper</a>
+              
+              
+                <a href="https://youtu.be/xHTUJlXJSmc" target="_blank" rel="noopener">Demo</a>
+              
+              
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>MUSE</strong> is an open-source, run-centric platform for multimodal safety evaluation and red-teaming of LLMs. It integrates automatic cross-modal payload generation, three multi-turn attack algorithms (Crescendo, PAIR, Violent Durian), provider-agnostic routing, and an LLM judge with a five-level safety taxonomy into a single browser-based system. A dual-metric framework distinguishes hard from soft Attack Success Rate to capture partial information leakage that binary metrics miss. Experiments across six multimodal LLMs show that multi-turn strategies can achieve up to <strong>90–100% ASR</strong> against models with near-perfect single-turn refusal, and Inter-Turn Modality Switching accelerates convergence by destabilizing early-turn defenses.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-3" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/raise.webp" alt="RAISE: Resolving Ambiguity in Audio Understanding with Imagination and Selective Extraction illustration" loading="lazy" />
+          
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2026</span>
+          </div>
+
+          <h3 class="publication-title">RAISE: Resolving Ambiguity in Audio Understanding with Imagination and Selective Extraction</h3>
+
+          <p class="publication-venue">
+            
+              INTERSPEECH
+            
+            
+              <span class="publication-note">Oral presentation</span>
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-3" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2026</span>
+              </div>
+              <h3 class="modal-title">RAISE: Resolving Ambiguity in Audio Understanding with Imagination and Selective Extraction</h3>
+              
+                
+                <p class="modal-authors"><strong>Yueqian Lin</strong>, Qinsi Wang, Yudong Liu, Hancheng Ye, Hai Li, Yiran Chen</p>
+              
+              <p class="modal-venue">
+                
+                  Interspeech, 2026
+                
+                
+                  <span class="modal-note">Oral presentation</span>
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/raise.webp" alt="RAISE: Resolving Ambiguity in Audio Understanding with Imagination and Selective Extraction illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://www.isca-archive.org/interspeech_2026/lin26i_interspeech.pdf" target="_blank" rel="noopener">Paper</a>
+              
+              
+              
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>RAISE</strong> is a training-free framework that equips Audio LLMs with two cognitively motivated listening strategies to combat perceptual hallucination under acoustic interference or fine-grained ambiguity. <strong>Selective Extraction</strong> isolates target signals from noise, while <strong>Auditory Imagination</strong> synthesizes candidate references for comparative reasoning, grounding every prediction in explicit acoustic evidence instead of ambiguous internal representations. On the MMAR and MMAU benchmarks, RAISE delivers consistent gains of up to <strong>12.4%</strong> without any parameter updates.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-4" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/hippomm.webp" alt="HippoMM: Hippocampal-inspired Multimodal Memory for Long Audiovisual Event Understanding illustration" loading="lazy" />
+          
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2026</span>
+          </div>
+
+          <h3 class="publication-title">HippoMM: Hippocampal-inspired Multimodal Memory for Long Audiovisual Event Understanding</h3>
+
+          <p class="publication-venue">
+            
+              CVPR
+            
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-4" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2026</span>
+              </div>
+              <h3 class="modal-title">HippoMM: Hippocampal-inspired Multimodal Memory for Long Audiovisual Event Understanding</h3>
+              
+                
+                <p class="modal-authors"><strong>Yueqian Lin</strong>, Jingyang Zhang, Qinsi Wang, Hancheng Ye, Yuzhe Fu, Yudong Liu, Hai Li, Yiran Chen</p>
+              
+              <p class="modal-venue">
+                
+                  Findings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2026
+                
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/hippomm.webp" alt="HippoMM: Hippocampal-inspired Multimodal Memory for Long Audiovisual Event Understanding illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://arxiv.org/pdf/2504.10739" target="_blank" rel="noopener">Paper</a>
+              
+              
+                <a href="https://hippomultimodalmemory.github.io/" target="_blank" rel="noopener">Demo</a>
+              
+              
+                <a href="https://github.com/linyueqian/HippoMM" target="_blank" rel="noopener">Code</a>
+              
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>HippoMM</strong> tackles long, noisy audiovisual streams with a memory system inspired by the hippocampus. It combines <strong>pattern separation and completion</strong>, <strong>short-to-long consolidation</strong>, and <strong>cross-modal associative retrieval</strong> so audio and vision episodes can be stored and queried efficiently. On the HippoVlog benchmark, HippoMM jumps to <strong>78.2%</strong> accuracy versus <strong>64.2%</strong> for the prior best while cutting response time from <strong>112.5s</strong> to <strong>20.4s</strong>, showing that biologically grounded memory can be both sharper and faster.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-5" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/cofi_agent.webp" alt="Bridging the Perception Gap: A Lightweight Coarse-to-Fine Architecture for Edge Audio Systems illustration" loading="lazy" />
+          
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2026</span>
+          </div>
+
+          <h3 class="publication-title">Bridging the Perception Gap: A Lightweight Coarse-to-Fine Architecture for Edge Audio Systems</h3>
+
+          <p class="publication-venue">
+            
+              Edge AI
+            
+            
+              <span class="publication-note">Oral presentation</span>
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-5" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2026</span>
+              </div>
+              <h3 class="modal-title">Bridging the Perception Gap: A Lightweight Coarse-to-Fine Architecture for Edge Audio Systems</h3>
+              
+                
+                <p class="modal-authors"><author_mentee>Hengfan Zhang</author_mentee>, <strong>Yueqian Lin</strong>, Hai Li, Yiran Chen</p>
+              
+              <p class="modal-venue">
+                
+                  Edge AI Research Symposium, 2026
+                
+                
+                  <span class="modal-note">Oral presentation</span>
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/cofi_agent.webp" alt="Bridging the Perception Gap: A Lightweight Coarse-to-Fine Architecture for Edge Audio Systems illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://arxiv.org/pdf/2601.15676" target="_blank" rel="noopener">Paper</a>
+              
+              
+              
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>CoFi-Agent</strong> bridges the perception gap in edge audio systems through tool-augmented coarse-to-fine processing. It runs fast local perception on a 7B Audio-LLM, then conditionally triggers forensic refinement only when uncertainty is detected, using lightweight plans for on-device tools like temporal re-listening and local ASR. On the MMAR benchmark, CoFi-Agent improves accuracy from <strong>27.20%</strong> to <strong>53.60%</strong> while achieving better accuracy-efficiency trade-offs than always-on investigation pipelines, enabling practical edge-cloud collaboration under real system constraints.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-6" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/vera.webp" alt="Voice Evaluation of Reasoning Ability: Diagnosing the Modality-Induced Performance Gap illustration" loading="lazy" />
+          
+          
+            <div class="collaboration-badge" aria-label="In collaboration with Adobe">
+              <img src="/assets/img/adobe_square.webp" alt="Adobe" />
+            </div>
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Workshop
+              
+            <span class="publication-year">· 2026</span>
+          </div>
+
+          <h3 class="publication-title">Voice Evaluation of Reasoning Ability: Diagnosing the Modality-Induced Performance Gap</h3>
+
+          <p class="publication-venue">
+            
+              ICLRW
+            
+            
+              <span class="publication-note">Spotlight + Oral</span>
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-6" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Workshop
+                  
+                <span>· 2026</span>
+              </div>
+              <h3 class="modal-title">Voice Evaluation of Reasoning Ability: Diagnosing the Modality-Induced Performance Gap</h3>
+              
+                
+                <p class="modal-authors"><strong>Yueqian Lin</strong>, Zhengmian Hu, Qinsi Wang, Yudong Liu, <author_mentee>Hengfan Zhang</author_mentee>, Jayakumar Subramanian, Nikos Vlassis, Hai Li, Yiran Chen</p>
+              
+              <p class="modal-venue">
+                
+                  I Can't Believe It's Not Better Workshop at the International Conference on Learning Representations (ICLR), 2026
+                
+                
+                  <span class="modal-note">Spotlight + Oral</span>
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/vera.webp" alt="Voice Evaluation of Reasoning Ability: Diagnosing the Modality-Induced Performance Gap illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://arxiv.org/pdf/2509.26542" target="_blank" rel="noopener">Paper</a>
+              
+              
+              
+                <a href="https://github.com/linyueqian/VERA" target="_blank" rel="noopener">Code</a>
+              
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>VERA</strong> is a voice-native benchmark that finally tests reasoning rather than speech perception under real-time conversational constraints. It packs 2,931 spoken episodes across Math, Web, Science, Long-Context, and Factual tracks, each adapted from text tasks so voice and text models can be compared apples-to-apples. The evaluations expose a systematic <strong>voice-to-text reasoning gap</strong> and a clear <strong>latency-versus-accuracy frontier</strong>: fast voice systems cluster around low accuracy, while text-level performance demands sacrificing real-time response. Diagnostics reveal distinct failure signatures across streaming, end-to-end, and cascade pipelines, giving a principled way to measure progress toward assistants that can both talk and think.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-7" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/async_voice.webp" alt="AsyncVoice Agent: Real-Time Explanation for LLM Planning and Reasoning illustration" loading="lazy" />
+          
+          
+            <div class="collaboration-badge" aria-label="In collaboration with Adobe">
+              <img src="/assets/img/adobe_square.webp" alt="Adobe" />
+            </div>
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2025</span>
+          </div>
+
+          <h3 class="publication-title">AsyncVoice Agent: Real-Time Explanation for LLM Planning and Reasoning</h3>
+
+          <p class="publication-venue">
+            
+              ASRU
+            
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-7" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2025</span>
+              </div>
+              <h3 class="modal-title">AsyncVoice Agent: Real-Time Explanation for LLM Planning and Reasoning</h3>
+              
+                
+                <p class="modal-authors"><strong>Yueqian Lin</strong>, Zhengmian Hu, Jayakumar Subramanian, Qinsi Wang, Nikos Vlassis, Hai  Li, Yiran Chen</p>
+              
+              <p class="modal-venue">
+                
+                  IEEE Automatic Speech Recognition &amp; Understanding, Demo Track, 2025
+                
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/async_voice.webp" alt="AsyncVoice Agent: Real-Time Explanation for LLM Planning and Reasoning illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://arxiv.org/pdf/2510.16156" target="_blank" rel="noopener">Paper</a>
+              
+              
+              
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>AsyncVoice</strong> wraps any slow reasoning or planning backend with a live voice layer that explains what is happening while it waits. It streams updates about the planner’s hypotheses, tool calls, and confidence as soon as they surface, so users can stay engaged with a long-running system instead of waiting in silence. Because the voice presenter is decoupled from the underlying model, it can be dropped in front of existing agents to make their “thinking time” conversational without retraining or redesigning the core planner.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-8" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/vision_prune.webp" alt="Keyframe-oriented Vision Token Pruning: Enhancing Efficiency of Large Vision Language Models on Long-Form Video Processing illustration" loading="lazy" />
+          
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2025</span>
+          </div>
+
+          <h3 class="publication-title">Keyframe-oriented Vision Token Pruning: Enhancing Efficiency of Large Vision Language Models on Long-Form Video Processing</h3>
+
+          <p class="publication-venue">
+            
+              ICCV
+            
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-8" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2025</span>
+              </div>
+              <h3 class="modal-title">Keyframe-oriented Vision Token Pruning: Enhancing Efficiency of Large Vision Language Models on Long-Form Video Processing</h3>
+              
+                
+                <p class="modal-authors">Yudong Liu, Jingwei Sun, <strong>Yueqian Lin</strong>, Jingyang Zhang, Ming Yin, Qinsi Wang, Jianyi Zhang, Hai Li, Yiran Chen</p>
+              
+              <p class="modal-venue">
+                
+                  International Conference on Computer Vision, 2025
+                
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/vision_prune.webp" alt="Keyframe-oriented Vision Token Pruning: Enhancing Efficiency of Large Vision Language Models on Long-Form Video Processing illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://arxiv.org/pdf/2503.10742" target="_blank" rel="noopener">Paper</a>
+              
+              
+              
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>KVTP</strong> trims long-form video for VLMs without losing the timeline by adapting the pruning rate per frame based on query relevance. It softly elevates keyframes while keeping just enough context from the rest. Across SparseKV-QA and other long-video QA tasks, KVTP cuts up to <strong>80%</strong> of tokens and about <strong>64%</strong> of FLOPs while preserving accuracy, unifying keyframe selection and token pruning in a drop-in module.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-9" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/speechprune.webp" alt="SpeechPrune: Context-aware Token Pruning for Speech Information Retrieval illustration" loading="lazy" />
+          
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2025</span>
+          </div>
+
+          <h3 class="publication-title">SpeechPrune: Context-aware Token Pruning for Speech Information Retrieval</h3>
+
+          <p class="publication-venue">
+            
+              ICME
+            
+            
+              <span class="publication-note">Oral presentation</span>
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-9" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2025</span>
+              </div>
+              <h3 class="modal-title">SpeechPrune: Context-aware Token Pruning for Speech Information Retrieval</h3>
+              
+                
+                <p class="modal-authors"><strong>Yueqian Lin</strong><span class="contribution">*</span>, Yuzhe Fu<span class="contribution">*</span>, Jingyang Zhang, Yudong Liu, Jianyi Zhang, Jingwei Sun, Hai Li, Yiran Chen</p>
+              
+              <p class="modal-venue">
+                
+                  IEEE International Conference on Multimedia and Expo, 2025
+                
+                
+                  <span class="modal-note">Oral presentation</span>
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/speechprune.webp" alt="SpeechPrune: Context-aware Token Pruning for Speech Information Retrieval illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://arxiv.org/pdf/2412.12009" target="_blank" rel="noopener">Paper</a>
+              
+              
+                <a href="https://speechprune.github.io/" target="_blank" rel="noopener">Demo</a>
+              
+              
+              
+                <a href="https://github.com/linyueqian/SPIRAL_Dataset" target="_blank" rel="noopener">Dataset</a>
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p>We introduce <strong>SpeechPrune</strong> alongside <strong>SPIRAL</strong>, a 1,012-example benchmark that probes long-form queries where a single spoken snippet matters. The method prunes tokens using speech-text similarity and approximated early-layer attention, all without retraining. On SPIRAL it raises accuracy by about <strong>29%</strong> on average (up to <strong>47%</strong>) at <strong>20%</strong> pruning and stays competitive even after removing <strong>80%</strong> of tokens, delivering efficient long-context understanding for speech LLMs.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-10" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/sd-evg.webp" alt="Bridging Facial Imagery and Vocal Reality: Stable Diffusion-Enhanced Voice Generation illustration" loading="lazy" />
+          
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2024</span>
+          </div>
+
+          <h3 class="publication-title">Bridging Facial Imagery and Vocal Reality: Stable Diffusion-Enhanced Voice Generation</h3>
+
+          <p class="publication-venue">
+            
+              ISCSLP
+            
+            
+              <span class="publication-note">Oral presentation</span>
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-10" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2024</span>
+              </div>
+              <h3 class="modal-title">Bridging Facial Imagery and Vocal Reality: Stable Diffusion-Enhanced Voice Generation</h3>
+              
+                
+                <p class="modal-authors"><strong>Yueqian Lin</strong>, Dong Liu, Yunfei Xu, Hongbin Suo, Ming Li</p>
+              
+              <p class="modal-venue">
+                
+                  International Symposium on Chinese Spoken Language Processing, 2024
+                
+                
+                  <span class="modal-note">Oral presentation</span>
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/sd-evg.webp" alt="Bridging Facial Imagery and Vocal Reality: Stable Diffusion-Enhanced Voice Generation illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="/assets/files/ISCSLP24.pdf" target="_blank" rel="noopener">Paper</a>
+              
+              
+              
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>SD-EVG</strong> bridges face, voice, and text with a shared diffusion backbone. It implements three pipelines: voice to face for data enrichment, face to voice to map facial traits to vocal style, and prompt to face for style staging, then feeds the learned style into TTS. The recipe delivers expressive voice generation when the available modalities do not align, making multimodal voice design practical.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-11" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/acesinger.webp" alt="Singing Voice Data Scaling-up: An Introduction to ACE-Opencpop and ACE-KiSing illustration" loading="lazy" />
+          
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2024</span>
+          </div>
+
+          <h3 class="publication-title">Singing Voice Data Scaling-up: An Introduction to ACE-Opencpop and ACE-KiSing</h3>
+
+          <p class="publication-venue">
+            
+              INTERSPEECH
+            
+            
+              <span class="publication-note">Oral presentation</span>
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-11" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2024</span>
+              </div>
+              <h3 class="modal-title">Singing Voice Data Scaling-up: An Introduction to ACE-Opencpop and ACE-KiSing</h3>
+              
+                
+                <p class="modal-authors">Jiatong Shi<span class="contribution">*</span>, <strong>Yueqian Lin</strong><span class="contribution">*</span>, Xinyi Bai, Keyi Zhang, Yuning Wu, Yuxun Tang, Yifeng Yu, Qin Jin, Shinji Watanabe</p>
+              
+              <p class="modal-venue">
+                
+                  Interspeech, 2024
+                
+                
+                  <span class="modal-note">Oral presentation</span>
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/acesinger.webp" alt="Singing Voice Data Scaling-up: An Introduction to ACE-Opencpop and ACE-KiSing illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://www.isca-archive.org/interspeech_2024/shi24_interspeech.pdf" target="_blank" rel="noopener">Paper</a>
+              
+              
+              
+                <a href="https://github.com/espnet/espnet/blob/master/egs2/acesinger/svs1/" target="_blank" rel="noopener">Code</a>
+              
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>ACE-Opencpop</strong> and <strong>ACE-KiSing</strong> scale singing voice data with a high-quality synthesizer and careful manual tuning. The corpora span <strong>30</strong> and <strong>33</strong> singers respectively at 48 kHz, ship with standardized splits, and plug directly into ESPnet and Muskits recipes. Across downstream SVS systems they consistently lift quality, giving practitioners a ready-made path to large-scale singing voice training.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-12" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/sdnae.webp" alt="SD-NAE: Generating Natural Adversarial Examples with Stable Diffusion illustration" loading="lazy" />
+          
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2024</span>
+          </div>
+
+          <h3 class="publication-title">SD-NAE: Generating Natural Adversarial Examples with Stable Diffusion</h3>
+
+          <p class="publication-venue">
+            
+              ICLR
+            
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-12" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2024</span>
+              </div>
+              <h3 class="modal-title">SD-NAE: Generating Natural Adversarial Examples with Stable Diffusion</h3>
+              
+                
+                <p class="modal-authors"><strong>Yueqian Lin</strong><span class="contribution">*</span>, Jingyang Zhang<span class="contribution">*</span>, Yiran Chen, Hai Li</p>
+              
+              <p class="modal-venue">
+                
+                  International Conference on Learning Representations, Tiny Papers Track, 2024
+                
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/sdnae.webp" alt="SD-NAE: Generating Natural Adversarial Examples with Stable Diffusion illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://openreview.net/forum?id=D87rimdkGd" target="_blank" rel="noopener">Paper</a>
+              
+              
+              
+                <a href="https://github.com/linyueqian/SD-NAE" target="_blank" rel="noopener">Code</a>
+              
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>SD-NAE</strong> synthesizes natural adversarial examples by steering Stable Diffusion with classifier feedback. A controlled optimization loop nudges latents while preserving semantics, yielding photorealistic yet adversarial images that meaningfully stress-test vision models. The pipeline delivers a practical generator for robustness studies with fully released code.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-13" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/openood.webp" alt="OpenOOD v1.5: Enhanced Benchmark for Out-of-Distribution Detection illustration" loading="lazy" />
+          
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Journal
+              
+            <span class="publication-year">· 2024</span>
+          </div>
+
+          <h3 class="publication-title">OpenOOD v1.5: Enhanced Benchmark for Out-of-Distribution Detection</h3>
+
+          <p class="publication-venue">
+            
+              DMLR
+            
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-13" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Journal
+                  
+                <span>· 2024</span>
+              </div>
+              <h3 class="modal-title">OpenOOD v1.5: Enhanced Benchmark for Out-of-Distribution Detection</h3>
+              
+                
+                <p class="modal-authors">Jingyang Zhang, Jingkang Yang, Pengyun Wang, Haoqi Wang, <strong>Yueqian Lin</strong>, Haoran Zhang, Yiyou Sun, Xuefeng Du, Yixuan Li, Ziwei Liu, Yiran Chen, Hai Li</p>
+              
+              <p class="modal-venue">
+                
+                  Journal of Data-centric Machine Learning Research
+                
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/openood.webp" alt="OpenOOD v1.5: Enhanced Benchmark for Out-of-Distribution Detection illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://openreview.net/forum?id=cnnTnJQigs" target="_blank" rel="noopener">Paper</a>
+              
+              
+              
+                <a href="https://github.com/Jingkang50/OpenOOD/" target="_blank" rel="noopener">Code</a>
+              
+              
+                <a href="https://zjysteven.github.io/OpenOOD/" target="_blank" rel="noopener">Leaderboard</a>
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>OpenOOD v1.5</strong> upgrades OOD evaluation to ImageNet scale with foundation models like CLIP and DINOv2 plus a spectrum of semantic and covariate shifts. It ships an easy evaluator, standardized splits, and a public leaderboard so researchers can compare methods apples-to-apples, enabling reproducible, trustworthy OOD testing for the modern era.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+      
+      
+      
+      
+      
+
+      
+      
+
+      
+
+      <article class="publication-card" data-publication-card="" data-modal-trigger="" aria-haspopup="dialog" aria-expanded="false" aria-controls="publication-modal-14" tabindex="0">
+        <div class="publication-thumb">
+          
+            <img src="/assets/img/bisinger.webp" alt="BiSinger: Bilingual Singing Voice Synthesis illustration" loading="lazy" />
+          
+          
+        </div>
+
+        <div class="publication-body">
+          <div class="publication-tag">
+            Conference
+              
+            <span class="publication-year">· 2023</span>
+          </div>
+
+          <h3 class="publication-title">BiSinger: Bilingual Singing Voice Synthesis</h3>
+
+          <p class="publication-venue">
+            
+              ASRU
+            
+            
+          </p>
+
+          <div class="publication-cta-hint">
+            <span class="hint-text">Click to view details</span>
+            <span class="hint-arrow" aria-hidden="true">→</span>
+          </div>
+
+          <div class="publication-modal-content" id="publication-modal-14" data-modal-content="" hidden="">
+            <div class="modal-header">
+              <div class="modal-tag">
+                Conference
+                  
+                <span>· 2023</span>
+              </div>
+              <h3 class="modal-title">BiSinger: Bilingual Singing Voice Synthesis</h3>
+              
+                
+                <p class="modal-authors">Huali Zhou<span class="contribution">*</span>, <strong>Yueqian Lin</strong><span class="contribution">*</span>, Yao Shi, Peng Sun, Ming Li</p>
+              
+              <p class="modal-venue">
+                
+                  IEEE Automatic Speech Recognition &amp; Understanding, 2023
+                
+                
+              </p>
+            </div>
+
+            
+              <div class="modal-image">
+                <img src="/assets/img/bisinger.webp" alt="BiSinger: Bilingual Singing Voice Synthesis illustration" />
+              </div>
+            
+
+            <div class="modal-links">
+              
+                <a href="https://arxiv.org/pdf/2309.14089" target="_blank" rel="noopener">Paper</a>
+              
+              
+                <a href="https://bisinger-svs.github.io/" target="_blank" rel="noopener">Demo</a>
+              
+              
+                <a href="https://github.com/BiSinger-SVS/BiSinger/" target="_blank" rel="noopener">Code</a>
+              
+              
+                <a href="https://youtu.be/Tiw1tiuOcnU" target="_blank" rel="noopener">Presentation</a>
+              
+            </div>
+
+            
+            
+              <div class="modal-summary">
+                <p><strong>BiSinger</strong> trains a single pop-singing model that handles Chinese, English, and natural code-switching. By mapping phonetics through CMUdict and carefully fusing data, the system learns a language-independent representation, so multilingual singing no longer requires juggling separate models. The demos show strong English and mixed-language vocals while maintaining Chinese quality.</p>
+
+              </div>
+            
+          </div>
+        </div>
+      </article>
+    
+  </div>
+
+  <div class="publications-cta"><a href="/publications#full-publication-list">See the full publication list →</a></div>
+</div>
+
+<div class="publication-modal" data-publication-modal="" hidden="" aria-hidden="true">
+  <div class="publication-modal-backdrop" data-modal-close=""></div>
+  <div class="publication-modal-dialog" role="dialog" aria-modal="true" tabindex="-1">
+    <button type="button" class="modal-close" data-modal-close="" aria-label="Close details">&times;</button>
+    <div class="modal-body" data-modal-body=""></div>
+  </div>
+</div>
+
+<style>
+  .featured-publications {
+    margin-top: 1.5rem;
+  }
+  .publication-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .publication-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-color, #fbfbfd);
+    border-radius: var(--apple-border-radius, 12px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 10px 24px -18px rgba(1, 33, 105, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .publication-card:hover,
+  .publication-card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 30px -18px rgba(1, 33, 105, 0.35);
+  }
+  .publication-card:hover .hint-arrow,
+  .publication-card:focus-visible .hint-arrow {
+    transform: translateX(3px);
+  }
+  .publication-card:focus-visible {
+    outline: 2px solid var(--apple-blue, #0071e3);
+    outline-offset: 3px;
+  }
+  .publication-thumb {
+    position: relative;
+    width: 100%;
+    padding-top: 58%;
+    background: linear-gradient(135deg, rgba(51, 153, 204, 0.12), rgba(1, 33, 105, 0.05));
+  }
+  .publication-thumb > img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+  }
+  .publication-thumb::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    pointer-events: auto;
+  }
+  .collaboration-badge {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+    background: white;
+    border: 2px solid rgba(255, 255, 255, 0.95);
+  }
+  .collaboration-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .thumb-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: var(--text-secondary, #86868b);
+    background: linear-gradient(135deg, rgba(51, 153, 204, 0.2), rgba(1, 33, 105, 0.08));
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  }
+  .publication-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.2rem 1.35rem 1.35rem;
+  }
+  .publication-tag {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #39c;
+    letter-spacing: 0.01em;
+  }
+  .publication-year {
+    color: var(--text-secondary, #86868b);
+    font-weight: 500;
+  }
+  .publication-title {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    color: var(--text-color, #1d1d1f);
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    display: -webkit-box;
+    -webkit-line-clamp: unset;
+    -webkit-box-orient: vertical;
+    overflow: visible;
+    min-height: 0;
+    position: relative;
+  }
+  .publication-venue {
+    margin: 0;
+    font-size: 0.85rem;
+    letter-spacing: 0.01em;
+    color: var(--text-secondary, #86868b);
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  .publication-note {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #db4c40;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    border-radius: 999px;
+    border: 1px solid rgba(219, 76, 64, 0.3);
+    background: rgba(219, 76, 64, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(219, 76, 64, 0.05);
+  }
+  .publication-cta-hint {
+    margin-top: auto; /* Push to bottom of card */
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #39c;
+    letter-spacing: 0.01em;
+  }
+  .hint-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+  .publications-cta {
+    margin-top: 2rem;
+    text-align: center;
+  }
+  .publications-cta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #39c;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .publications-cta a:hover {
+    color: #39c;
+    text-decoration: underline;
+  }
+
+  /* Embedded video */
+  .modal-video {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%; /* 16:9 aspect ratio */
+    margin: 1rem 0 1.25rem;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+  }
+  .modal-video iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  /* Modal styling */
+  .publication-modal[hidden] {
+    display: none !important;
+  }
+  .publication-modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .publication-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .publication-modal-dialog {
+    position: relative;
+    max-width: min(720px, 90vw);
+    max-height: 90vh;
+    background: var(--bg-color, #fff);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Publication-specific modal content */
+  .modal-authors {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--text-secondary, #86868b);
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  .modal-authors strong {
+    color: var(--text-color, #1d1d1f);
+  }
+  .modal-note {
+    display: inline-block;
+    margin-left: 0.5rem;
+    color: #db4c40;
+    font-weight: 600;
+  }
+  @media (max-width: 640px) {
+    .publication-body {
+      padding: 1.05rem 1.2rem 1.25rem;
+    }
+  }
+
+</style>
+
+<script>
+  (function() {
+    function initSelectedPublicationsModal() {
+      if (window.__selectedPublicationsModalInit) return;
+      window.__selectedPublicationsModalInit = true;
+
+    var cards = document.querySelectorAll('[data-publication-card]');
+    if (!cards.length) return;
+
+    var modal = document.querySelector('[data-publication-modal]');
+      if (!modal) return;
+      var modalBody = modal.querySelector('[data-modal-body]');
+      var closeTargets = modal.querySelectorAll('[data-modal-close]');
+      var dialog = modal.querySelector('.publication-modal-dialog');
+      var previouslyFocused = null;
+      var activeTrigger = null;
+
+      function setTriggerState(trigger, expanded) {
+        if (!trigger) return;
+        trigger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      }
+
+      function openModal(content, trigger) {
+        activeTrigger = trigger;
+        previouslyFocused = trigger || document.activeElement;
+        modalBody.innerHTML = '';
+        var clone = content.cloneNode(true);
+        clone.removeAttribute('hidden');
+        clone.setAttribute('aria-hidden', 'false');
+        modalBody.appendChild(clone);
+        modal.removeAttribute('hidden');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        window.requestAnimationFrame(function() {
+          dialog.focus();
+        });
+      }
+
+      function closeModal() {
+        modal.setAttribute('hidden', 'hidden');
+        modal.setAttribute('aria-hidden', 'true');
+        modalBody.innerHTML = '';
+        document.body.classList.remove('modal-open');
+        if (activeTrigger) {
+          setTriggerState(activeTrigger, false);
+          activeTrigger = null;
+        }
+        if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+          previouslyFocused.focus();
+        }
+      }
+
+      window.addEventListener('resize', function() {
+        if (modal.getAttribute('aria-hidden') !== 'false') return;
+        if (window.innerWidth < 640) {
+          dialog.style.maxWidth = '92vw';
+        } else {
+          dialog.style.maxWidth = 'min(720px, 90vw)';
+        }
+      });
+
+
+    cards.forEach(function(card) {
+      var content = card.querySelector('[data-modal-content]');
+      if (!content) return;
+
+      function handleCardActivation() {
+        var isExpanded = card.getAttribute('aria-expanded') === 'true';
+
+        if (isExpanded) {
+          closeModal();
+          return;
+        }
+
+        if (activeTrigger && activeTrigger !== card) {
+          setTriggerState(activeTrigger, false);
+        }
+
+        setTriggerState(card, true);
+        openModal(content, card);
+      }
+
+      card.addEventListener('click', handleCardActivation);
+      card.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleCardActivation();
+        }
+      });
+    });
+
+      closeTargets.forEach(function(target) {
+        target.addEventListener('click', function() {
+          closeModal();
+        });
+      });
+
+      document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && modal.getAttribute('aria-hidden') === 'false') {
+          closeModal();
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSelectedPublicationsModal);
+    } else {
+      initSelectedPublicationsModal();
+    }
+  })();
+
+  // Image protection for publications
+  (function() {
+    function protectPublicationImages() {
+      // Prevent right-click and drag on all publication images
+      var pubImages = document.querySelectorAll('.publication-thumb img, .modal-image img');
+      pubImages.forEach(function(img) {
+        img.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+          return false;
+        });
+        img.addEventListener('dragstart', function(e) {
+          e.preventDefault();
+          return false;
+        });
+        // Add noai attribute
+        img.setAttribute('data-noai', 'true');
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', protectPublicationImages);
+    } else {
+      protectPublicationImages();
+    }
+
+    // Re-apply protection when modal opens (for dynamic content)
+    var observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        if (mutation.addedNodes.length) {
+          protectPublicationImages();
+        }
+      });
+    });
+
+    if (document.body) {
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  })();
+</script>
+
+
+        <script>
+  var elements = document.querySelectorAll('p');
+  Array.prototype.forEach.call(elements, function(el, i) {
+    if (el.innerHTML === '[more]') {
+      var parent = el.parentNode;
+      var html = parent.innerHTML;
+
+      html = html.replace(/\n\s*<p>\[more\]<\/p>\s*\n/g, '\n<p>[more]</p>\n')
+                 .replace('<p>[more]</p>', '<div class="more" style="display: none; height: 0; overflow: hidden; margin: 0; padding: 0;">')
+                 .replace('<p>[/more]</p>', '</div>')
+                 .replace(/>\s+</g, '><');
+
+      parent.innerHTML = html;
+    }
+  });
+
+  var elements = document.querySelectorAll('div.more');
+  Array.prototype.forEach.call(elements, function(el, i) {
+    var prev = el.previousElementSibling;
+    if (!prev) return;
+
+    prev.style.marginBottom = '0';
+    prev.style.paddingBottom = '0';
+    el.style.marginTop = '0';
+    el.style.paddingTop = '0';
+    el.style.marginBottom = '1em';
+
+    var trigger = document.createElement('span');
+    var link = document.createElement('a');
+    link.href = '#';
+    link.textContent = 'More\u00a0...\u00a0';
+    link.setAttribute('role', 'button');
+    link.setAttribute('aria-expanded', 'false');
+    link.setAttribute('aria-label', 'Show more news');
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      var moreDiv = trigger.parentNode ? trigger.parentNode.nextElementSibling : null;
+      if (!moreDiv) return;
+      moreDiv.style.display = 'block';
+      moreDiv.style.height = 'auto';
+      moreDiv.style.marginTop = '0';
+      moreDiv.style.paddingTop = '0';
+      var fec = moreDiv.firstElementChild;
+      if (fec) {
+        fec.style.marginTop = '0';
+        var fli = fec.firstElementChild;
+        if (fli) fli.style.marginTop = '0';
+      }
+      trigger.style.display = 'none';
+      link.setAttribute('aria-expanded', 'true');
+    });
+    link.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        link.click();
+      }
+    });
+    trigger.appendChild(link);
+    prev.appendChild(trigger);
+  });
+</script>
+
+        <script>
+    var elements = document.querySelectorAll('p');
+    Array.prototype.forEach.call(elements, function(el, i){
+        if(el.innerHTML=='[expand]') {
+            var parentcontent = el.parentNode.innerHTML.replace('<p>[expand]</p>','<div class="expand" style="display: none; height: 0; overflow: hidden;">').replace('<p>[/expand]</p>','</div>');
+            el.parentNode.innerHTML = parentcontent;
+        }
+    });
+
+    var expandDivs = document.querySelectorAll('div.expand');
+    Array.prototype.forEach.call(expandDivs, function(el, i){
+        var prev = el.previousElementSibling;
+        if (!prev) return;
+
+        var trigger = document.createElement('span');
+        var link = document.createElement('a');
+        link.href = '#';
+        link.textContent = 'More\u00a0about\u00a0me\u00a0...\u00a0';
+        link.setAttribute('role', 'button');
+        link.setAttribute('aria-expanded', 'false');
+        link.setAttribute('aria-label', 'Show more about me');
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            var expandDiv = trigger.parentNode ? trigger.parentNode.nextElementSibling : null;
+            if (!expandDiv) return;
+            expandDiv.style.display = 'block';
+            expandDiv.style.height = 'auto';
+            trigger.style.display = 'none';
+            link.setAttribute('aria-expanded', 'true');
+        });
+        link.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                link.click();
+            }
+        });
+        trigger.appendChild(link);
+        prev.appendChild(trigger);
+    });
+</script>
+
+        
+        <div class="template-info">
+          <small><a href="https://github.com/linyueqian/personal_page_template" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">Use this template</a></small>
+          <small class="edit-timestamp" style="text-decoration: none; color: inherit;">Last edited on October 31, 2026</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Return to top button -->
+  <button onclick="topFunction()" id="returnToTop" title="Go to top">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 4L4 12M12 4L20 12M12 4V20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  
+  <script defer src="/assets/js/scale.fix.js"></script>
+  <script>
+    // Lazy-load Calendly only when user clicks the meeting button
+    function openCalendly() {
+      if (typeof Calendly !== 'undefined') {
+        Calendly.initPopupWidget({url: 'https://calendly.com/yueqian'});
+        return false;
+      }
+      var link = document.createElement('link');
+      link.href = 'https://assets.calendly.com/assets/external/widget.css';
+      link.rel = 'stylesheet';
+      document.head.appendChild(link);
+      var script = document.createElement('script');
+      script.src = 'https://assets.calendly.com/assets/external/widget.js';
+      script.onload = function() {
+        Calendly.initPopupWidget({url: 'https://calendly.com/yueqian'});
+      };
+      document.head.appendChild(script);
+      return false;
+    }
+  </script>
+  <script>
+    var mybutton = document.getElementById("returnToTop");
+
+    window.addEventListener('scroll', function() {
+      if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+        mybutton.classList.add("show");
+      } else {
+        mybutton.classList.remove("show");
+      }
+    }, { passive: true });
+
+    function topFunction() {
+      var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+    }
+
+    // Add smooth scroll behavior to all internal links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        var target = document.querySelector(this.getAttribute('href'));
+        if (!target) return;
+        e.preventDefault();
+        var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({
+          behavior: prefersReducedMotion ? 'auto' : 'smooth'
+        });
+      });
+    });
+
+    // Expand functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.expand-btn').forEach(button => {
+        button.addEventListener('click', function() {
+          const content = this.nextElementSibling;
+          if (!content) return;
+          content.classList.toggle('show');
+          this.textContent = content.classList.contains('show') ? '[collapse]' : '[expand]';
+          this.setAttribute('aria-expanded', content.classList.contains('show'));
+        });
+      });
+
+      // Menu Toggle Functionality
+      const menuToggle = document.querySelector('.menu-toggle');
+      const navLinks = document.querySelector('.nav-links');
+      const menuIconOpen = document.querySelector('.menu-icon-open');
+      const menuIconClose = document.querySelector('.menu-icon-close');
+
+      if (menuToggle && navLinks && menuIconOpen && menuIconClose) {
+        menuToggle.addEventListener('click', function() {
+          navLinks.classList.toggle('open');
+          const isOpen = navLinks.classList.contains('open');
+          menuToggle.setAttribute('aria-expanded', isOpen.toString());
+          
+          if (isOpen) {
+            if (menuIconOpen) menuIconOpen.style.display = 'none';
+            if (menuIconClose) menuIconClose.style.display = 'inline';
+          } else {
+            if (menuIconOpen) menuIconOpen.style.display = 'inline';
+            if (menuIconClose) menuIconClose.style.display = 'none';
+          }
+        });
+      }
+    });
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5df93faf9ed5df5',t:'MTc5NTI2Mjg4OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5df93faf9ed5df5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+</html>

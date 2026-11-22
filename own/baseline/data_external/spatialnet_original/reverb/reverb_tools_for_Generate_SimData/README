@@ -1,0 +1,55 @@
+-------------------------------------------------------------------------------
+README file for the tool to generate SimData development and evaluation sets
+of the REVERB challenge 2014
+
+For any inquiries regarding this document and scripts, please contact us via 
+REVERB-challenge@lab.ntt.co.jp
+-------------------------------------------------------------------------------
+
+This directory/folder contains tools to generate SimData development and 
+evaluation sets (in WAV format) with MATLAB 
+(the scripts has been tested with matlab-2010a).
+
+This document provides:
+(A) procedures to generate the data, 
+(B) information about room impulse responses and noise data used in the script
+
+-------------------------------------------------------------------------------
+(A) Procedure to generate the data
+-------------------------------------------------------------------------------
+
+The followings are the steps to generate the data.
+
+  0. After uncompressing reverb_tools_for_Generate_SimData.tgz, keep the directory 
+     structure as it is.
+  
+  1. At any directory, 
+     install the ASR baseline system distributed at http://reverb2014.dereverberation.com/download.html
+     or
+     download and intall "NIST SPHERE software" distributed at ftp://jaguar.ncsl.nist.gov/pub/sphere_2.6a.tgz  
+
+  2. Copy the following 2 functions to ./bin/ 
+      - h_strip  : copy this function from reverb_tools_for_asr/tools/SPHERE/nist/bin/h_strip or nist/bin/h_strip
+      - w_decode : copy this function from reverb_tools_for_asr/tools/SPHERE/nist/bin/w_decode or nist/bin/w_decode
+
+  3. Launch MATLAB, and change your current directory to this folder (the folder where you have this README file).
+  
+  4. Run the function called Generate_SimData.m on Matlab
+     according to the following example.
+     The script will generate both develop and evaluation data ./REVERB_WSJCAM0/.      
+      
+     >>Generate_SimData(WSJCAM0_data_path)
+        *Note:
+         WSJCAM0_data_path: string indicating the directory of the original (clean) WSJCAM0
+        *Example of function usage
+        >>Generate_SimData('/data/corpus/wsjcam0/')
+
+   5. Done! (The script will run about an hour to generate all the data)
+
+-------------------------------------------------------------------------------
+(B) information about room impulse responses and noise data used in the script
+-------------------------------------------------------------------------------
+
+In the ./doc folder, you will find the document that contains description about
+measurement conditions of the room impulse responses and noise data used in
+Generate_SimData.m.

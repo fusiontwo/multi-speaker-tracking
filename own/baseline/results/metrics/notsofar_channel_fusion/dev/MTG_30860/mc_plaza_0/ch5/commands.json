@@ -1,0 +1,178 @@
+[
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/prepare_ivector_numpy2_compat.py",
+      "--silence_weight",
+      "0",
+      "--overlap_weight",
+      "0",
+      "--datadir",
+      "/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/data",
+      "--ivector_dir",
+      "/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/ivector_data",
+      "--rttm",
+      "/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/initial.rttm",
+      "--max_speaker",
+      "1",
+      "--min_segment_length",
+      "10"
+    ],
+    "seconds": 0.04834462600047118,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/extract-segments",
+      "scp:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/data/wav.scp",
+      "/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/ivector_data/segments",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/segments.ark"
+    ],
+    "seconds": 0.054109931999846594,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-mfcc-feats",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/conf/mfcc_hires_16k.conf",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/segments.ark",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/mfcc_raw.ark"
+    ],
+    "seconds": 0.30740717200023937,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/mfcc_raw.ark",
+      "ark,scp:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/mfcc.ark,/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/mfcc.scp"
+    ],
+    "seconds": 0.02462985199963441,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-online",
+      "--spk2utt=ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/ivector_data/spk2utt",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/online_cmvn.conf",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/global_cmvn.stats",
+      "scp:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/mfcc.scp",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/mfcc_online_cmn.ark"
+    ],
+    "seconds": 0.017468005997216096,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+      "--left-context=3",
+      "--right-context=3",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/mfcc_online_cmn.ark",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/gmm_spliced.ark"
+    ],
+    "seconds": 0.010345462000259431,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/gmm_spliced.ark",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/gmm_feats.ark"
+    ],
+    "seconds": 0.010829800998180872,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+      "--left-context=3",
+      "--right-context=3",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/mfcc.ark",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/ivector_spliced.ark"
+    ],
+    "seconds": 0.01340156200240017,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/ivector_spliced.ark",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/ivector_feats.ark"
+    ],
+    "seconds": 0.010928684001555666,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/gmm-global-get-post",
+      "--n=5",
+      "--min-post=0.025",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.dubm",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/gmm_feats.ark",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/post.ark"
+    ],
+    "seconds": 0.05043810899951495,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/weight-post",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/post.ark",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/ivector_data/weights",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/weighted_post.ark"
+    ],
+    "seconds": 0.012754090999806067,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/ivector-extract",
+      "--num-threads=1",
+      "--acoustic-weight=0.1",
+      "--compute-objf-change=true",
+      "--max-count=75",
+      "--spk2utt=ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/ivector_data/spk2utt",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.ie",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/ivector_feats.ark",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/weighted_post.ark",
+      "ark,t:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/ivectors.ark"
+    ],
+    "seconds": 0.04018189299677033,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-fbank-feats",
+      "--config=/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/fbank.conf",
+      "scp:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/data/wav.scp",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/fbank_raw.ark"
+    ],
+    "seconds": 0.33135119199869223,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/fbank_raw.ark",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/fbank_compressed.ark"
+    ],
+    "seconds": 0.024090391998470295,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-sliding",
+      "--norm-vars=false",
+      "--center=true",
+      "--cmn-window=300",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/fbank_compressed.ark",
+      "ark:/dev/shm/notsofar_native_channel_g4sytdk3/kaldi/fbank.ark"
+    ],
+    "seconds": 0.01425870200182544,
+    "returncode": 0
+  }
+]

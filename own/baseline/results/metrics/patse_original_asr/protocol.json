@@ -1,0 +1,39 @@
+{
+  "config": {
+    "repository": "Systran/faster-whisper-large-v3",
+    "revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+    "silero": {
+      "threshold": 0.5,
+      "min_speech_duration_ms": 250,
+      "max_speech_duration_s": 28.0,
+      "min_silence_duration_ms": 100,
+      "speech_pad_ms": 30
+    },
+    "decoder": {
+      "language": "en",
+      "task": "transcribe",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "condition_on_previous_text": false,
+      "without_timestamps": true
+    },
+    "scope": "Silero VAD plus the full Whisper Large-v3 weights converted to CTranslate2. VAD version, thresholds, precision, segmentation and decoding details are local declared choices.",
+    "score": "Lowercase English letter/digit tokens with internal apostrophes; pooled word edit distance per target. No oracle boundaries. Clean LibriReplay measures downstream transcription on original playback sources. TEIDAN author output has no paired transcript in its demo."
+  },
+  "revision": "3dbff9bef0a6b5466c050e79d661334c1a112ca7",
+  "demo_revision": "6e75f51bab6f207bf1cc1871d595639f12d7d440",
+  "corpus": "all 285 distinct clean playback streams",
+  "reuse": "Four physical configurations share each clean target; score the target once.",
+  "weights": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+  "seed": null,
+  "deterministic_decode": "temperature 0, beam 5",
+  "dependency_versions": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.0",
+    "onnxruntime": "1.32.0"
+  },
+  "vad_sha256": "4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2",
+  "config_sha256": "bbb309755eab61e734e0e6e2a9dc8160e0bddfa9aeea100bf3ab9ed84acb3f9a",
+  "code_sha256": "ddaa9e9d13230612f53b107998fd7efd57fd0e6b6328406edf430ef8bc5194c7",
+  "index_sha256": "82cfd54beda49e862b93aec20dc730cd3020140a38b84613bdc9b454e2535864"
+}

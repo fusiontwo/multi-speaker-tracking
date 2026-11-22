@@ -1,0 +1,11 @@
+make: Entering directory '/home/yereum/proj/multi-speaker/own/baseline/.runtime/jsalt_rir_build'
+g++ -fPIC -Wall -Wextra -c -O3 -std=c++11 rirgen.cpp
+rirgen.cpp: In function ‘std::vector<std::vector<double> > gen_rir(double, double, const std::vector<std::vector<double> >&, const std::vector<double>&, const std::vector<double>&, const std::vector<double>&, const std::vector<double>&, int, int, int, int, char)’:
+rirgen.cpp:226:54: warning: ‘reverberation_time’ may be used uninitialized [-Wmaybe-uninitialized]
+  226 |                 nSamples = (int) (reverberation_time * fs);
+      |                                  ~~~~~~~~~~~~~~~~~~~~^~~~~
+rirgen.cpp:169:22: note: ‘reverberation_time’ was declared here
+  169 |         double       reverberation_time;
+      |                      ^~~~~~~~~~~~~~~~~~
+g++ -shared -o librirgen.so rirgen.o
+make: Leaving directory '/home/yereum/proj/multi-speaker/own/baseline/.runtime/jsalt_rir_build'

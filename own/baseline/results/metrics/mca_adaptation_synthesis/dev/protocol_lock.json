@@ -1,0 +1,94 @@
+{
+  "created_utc": "2026-11-20T20:41:57.037514+00:00",
+  "configuration": {
+    "seed": 2026,
+    "segments_per_speaker": 10,
+    "target_seconds_per_recording": 14400,
+    "sample_rate": 16000,
+    "channels": 7,
+    "target_overlap_ratio": 0.3,
+    "silence_probability": 0.2,
+    "silence_duration": [
+      0.3,
+      2.0
+    ],
+    "allow_3fold_overlap": false,
+    "segment_rule": "Maximal contiguous runs where exactly one Eq13 pseudo-label is active; no duration filter, merging or GT selection",
+    "sampling_rule": "Uniform without replacement, ten candidates per estimated speaker once per recording; use all and record shortage if fewer exist; reuse the sampled pool with fresh timing until at least four hours",
+    "timing_rule": "Unmodified give_timing from original cited JSALT repository; all-segment shuffled ordering is an explicit local choice",
+    "unknown_paper_details": [
+      "minimum segment duration",
+      "confidence ranking",
+      "whether sampling repeats per mixture",
+      "exact overlap/silence distribution",
+      "utterance grouping"
+    ],
+    "scope": "Eq14 multichannel synthesis component with existing qualified Eq10-13 priors on LibriCSS; not original NOTSOFAR MCA training or validated clean speech",
+    "ground_truth_use": "No annotation enters sampling, scheduling or rendering. Subsequent segment-quality scoring is analysis only.",
+    "storage": "All waveforms fully rendered and hashed; exact replay recipes plus original sample ranges retained; first waveform per recording also saved as FLOAT WAV. No lossy audio storage or materialized 387 GB duplicate corpus."
+  },
+  "configuration_sha256": "932e0de10d9e58c636b3b6790dbbce59681d78c403f02aafa289bad4644be63e",
+  "cohort": [
+    {
+      "dataset": "libricss",
+      "session": "overlap_ratio_0.0_sil2.9_3.0_session0_actual0.0",
+      "recording": "array",
+      "audio_path": "/home/yereum/proj/multi-speaker/own/data/libricss/raw/for_release/0L/overlap_ratio_0.0_sil2.9_3.0_session0_actual0.0/record/raw_recording.wav",
+      "channel": 0,
+      "sample_rate": 16000,
+      "duration": 603.794375
+    },
+    {
+      "dataset": "libricss",
+      "session": "overlap_ratio_0.0_sil0.1_0.5_session0_actual0.0",
+      "recording": "array",
+      "audio_path": "/home/yereum/proj/multi-speaker/own/data/libricss/raw/for_release/0S/overlap_ratio_0.0_sil0.1_0.5_session0_actual0.0/record/raw_recording.wav",
+      "channel": 0,
+      "sample_rate": 16000,
+      "duration": 602.6805
+    },
+    {
+      "dataset": "libricss",
+      "session": "overlap_ratio_10.0_sil0.1_1.0_session0_actual10.1",
+      "recording": "array",
+      "audio_path": "/home/yereum/proj/multi-speaker/own/data/libricss/raw/for_release/OV10/overlap_ratio_10.0_sil0.1_1.0_session0_actual10.1/record/raw_recording.wav",
+      "channel": 0,
+      "sample_rate": 16000,
+      "duration": 605.3114375
+    },
+    {
+      "dataset": "libricss",
+      "session": "overlap_ratio_20.0_sil0.1_1.0_session0_actual20.8",
+      "recording": "array",
+      "audio_path": "/home/yereum/proj/multi-speaker/own/data/libricss/raw/for_release/OV20/overlap_ratio_20.0_sil0.1_1.0_session0_actual20.8/record/raw_recording.wav",
+      "channel": 0,
+      "sample_rate": 16000,
+      "duration": 603.5446875
+    },
+    {
+      "dataset": "libricss",
+      "session": "overlap_ratio_30.0_sil0.1_1.0_session0_actual29.7",
+      "recording": "array",
+      "audio_path": "/home/yereum/proj/multi-speaker/own/data/libricss/raw/for_release/OV30/overlap_ratio_30.0_sil0.1_1.0_session0_actual29.7/record/raw_recording.wav",
+      "channel": 0,
+      "sample_rate": 16000,
+      "duration": 603.7505625
+    },
+    {
+      "dataset": "libricss",
+      "session": "overlap_ratio_40.0_sil0.1_1.0_session0_actual39.5",
+      "recording": "array",
+      "audio_path": "/home/yereum/proj/multi-speaker/own/data/libricss/raw/for_release/OV40/overlap_ratio_40.0_sil0.1_1.0_session0_actual39.5/record/raw_recording.wav",
+      "channel": 0,
+      "sample_rate": 16000,
+      "duration": 604.372125
+    }
+  ],
+  "cohort_source_sha256": "10442537176af0c0c8d3eaa2c5927bfb7aa9d86474bba627fb67fb1257e66634",
+  "scheduler_commit": "9929edadc9fdb6b393263b43540f45506546dfa4",
+  "scheduler_sha256": "58662c99e51acee2c60af299877952f7490f8da0da47ee2641065102a0820c82",
+  "code_sha256": "38cfadd8162246c0db4e1452408056c7c7f310831f01a044818aa4882e565ed1",
+  "implementation_sha256": "6613801e68219bc08c5946fd39496e3f3270013328e27b25c1c88056f725e3e9",
+  "timing_parameters": "Original scheduler defaults; not established MCA training configuration",
+  "split_policy": "Same-recording transductive pseudo-label simulation. No training or cross-recording mixing. Prior exploratory test analyses already exist; not a pristine confirmatory holdout."
+}

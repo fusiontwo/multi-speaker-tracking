@@ -1,0 +1,71 @@
+{
+  "type": "component_observation_not_paper_model_claim",
+  "title": "Generated hours do not guarantee sustained, clean adaptation candidates",
+  "research_question": "Do current spatial/NSD pseudo-labels yield sufficient sustained single-speaker material?",
+  "experimental_setup": "All6dev/54test LibriCSS recordings, fixed estimated Eq10-13 prior, maximal exclusive runs, ten uniformly sampled without replacement; original JSALT defaults; GT only after generation.",
+  "quantitative_evidence": {
+    "generated_seconds": 865050.3722500001,
+    "mixtures": 25026,
+    "sampled_test_segments": 4320,
+    "sampled_test_duration_quantiles": {
+      "0": 0.008,
+      "0.1": 0.032,
+      "0.25": 0.072,
+      "0.5": 0.144,
+      "0.75": 0.296,
+      "0.9": 0.512,
+      "1": 10.448
+    },
+    "correct_solo_and_contamination": {
+      "value": [
+        0.8973448278269874,
+        0.08772831876945138,
+        0.01388094924587072,
+        0.0010459041576886677,
+        0.0
+      ],
+      "ci_low": [
+        0.884326064956308,
+        0.08020295656082042,
+        0.0072372043880268725,
+        0.0006707483238996472,
+        0.0
+      ],
+      "ci_high": [
+        0.9086463329227971,
+        0.09611537718193247,
+        0.021645909508460404,
+        0.0014665809224561417,
+        0.0
+      ],
+      "draws": 2000,
+      "undefined_zero_denominator_draws": 0,
+      "seed": 2026,
+      "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+    },
+    "zero_candidate_slots": 1,
+    "slots_with_ten_1s": 54,
+    "speaker_slots": 433
+  },
+  "supporting_figure_table": [
+    "results/figures/mca_adaptation_candidate_audit.pdf",
+    "results/tables/mca_adaptation_candidate_audit.csv",
+    "results/tables/mca_synthesis_sessions.csv"
+  ],
+  "interpretation": "Actual four-hour-per-recording generation repeatedly reuses short, imperfect pseudo-clean segments. The selected test pool has median144ms; generated duration alone is an inadequate data-quality summary.",
+  "why_existing_methods_are_insufficient": "These executed components and explicit local selection rule do not guarantee long exclusive segments or correct solo labels; this does not establish insufficiency of the original trained MCA system.",
+  "implication_for_new_system_design": "Hypothesis: measure continuity and independent verification as well as confidence when choosing adaptation material; verify downstream impact with a trained original teacher before claiming benefit.",
+  "limitations_alternative_explanations": [
+    "Unverified SC NSD branch training role",
+    "Exact original segmentation/confidence policy unavailable",
+    "Existing exploratory test exposure",
+    "One fixed sampling seed; parent intervals condition on this pool",
+    "Temporal alignment and domain mismatch",
+    "Correct-solo label coverage is not an acoustically clean reference"
+  ],
+  "source_hashes": {
+    "results/metrics/mca_adaptation_synthesis/summary.json": "f13cdca4779a545db94f060dc667238f87437af1bbc53d3ff0762d79eae5250d",
+    "results/logs/mca_synthesis_validation.json": "e349e31c7a295a1ec65b3d01466d4d1311236b4cbf6e07726fd3bdf62275e724"
+  },
+  "full_paper_reproduction": false
+}

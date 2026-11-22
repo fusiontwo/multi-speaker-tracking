@@ -1,0 +1,4601 @@
+[
+  {
+    "name": "runtime_and_original_head_decoding",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_regressions",
+      "--receipt",
+      "runtime_and_original_head_decoding"
+    ],
+    "needs": [],
+    "outputs": [
+      "results/logs/serial_experiments/runtime_and_original_head_decoding.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_native_decoder_and_cost",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_native_decoder_and_cost",
+      "results/logs/serial_experiments/runtime_and_original_head_decoding.json",
+      "results/metrics/phasecoder_rsl_test/colab_first60/summary.json",
+      "results/metrics/mca_five_epoch_local_teacher/cohort_cost_at_first_recording.json"
+    ],
+    "needs": [
+      "results/logs/serial_experiments/runtime_and_original_head_decoding.json",
+      "results/metrics/phasecoder_rsl_test/colab_first60/summary.json",
+      "results/metrics/mca_five_epoch_local_teacher/cohort_cost_at_first_recording.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_native_decoder_and_cost.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_fixed_word_identity",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.notsofar_fixed_word_identity"
+    ],
+    "needs": [
+      "results/metrics/notsofar_word_failure/summary.json"
+    ],
+    "outputs": [
+      "results/recovery_oracle/notsofar_fixed_word_identity/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_notsofar_fixed_ids_and_training_time",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_fixed_ids_and_training_time",
+      "results/recovery_oracle/notsofar_fixed_word_identity/summary.json",
+      "results/metrics/spatialnet_training_timing/summary.json",
+      "results/metrics/notsofar_organizer_asr/test/summary.json"
+    ],
+    "needs": [
+      "results/recovery_oracle/notsofar_fixed_word_identity/summary.json",
+      "results/metrics/spatialnet_training_timing/summary.json",
+      "results/metrics/notsofar_organizer_asr/test/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_fixed_ids_and_training_time.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "spatialnet_observed_training_time",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.spatialnet_training_timing"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_full_source_recovery/milestone_2100.json"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_training_timing/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "spatial_ablation",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_representation_ablation"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_representation_ablation/summary.json"
+    ],
+    "gpu": false,
+    "needs": []
+  },
+  {
+    "name": "ablation_figure",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_ablation_figure"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_representation_ablation/figure.json"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_representation_ablation/summary.json"
+    ]
+  },
+  {
+    "name": "durable_checkpoints",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "scripts.check_recovered_checkpoints"
+    ],
+    "outputs": [
+      "results/logs/host_incident_20261122/durable_checkpoints.json"
+    ],
+    "needs": [],
+    "gpu": false
+  },
+  {
+    "name": "regressions",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_regressions"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/regressions.json"
+    ],
+    "needs": [],
+    "gpu": false
+  },
+  {
+    "name": "source_transport",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "scripts.verify_recovered_speech"
+    ],
+    "outputs": [
+      "results/logs/spatialnet_verified_readthrough.json"
+    ],
+    "needs": [],
+    "gpu": false
+  },
+  {
+    "name": "restore_whisper",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.restore_inference_cache",
+      "whisper"
+    ],
+    "outputs": [
+      "/run/user/1000/multispeaker_full_whisper_control/verified_recovery.json"
+    ],
+    "gpu": false,
+    "needs": []
+  },
+  {
+    "name": "patse_geometry",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.replay_geometric_full"
+    ],
+    "outputs": [
+      "results/metrics/patse_replay_geometric/full_streamed/inference_complete.json"
+    ],
+    "gpu": true,
+    "needs": [
+      "/run/user/1000/multispeaker_full_whisper_control/verified_recovery.json"
+    ]
+  },
+  {
+    "name": "geometry_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.replay_patse_scoring",
+      "--geometry"
+    ],
+    "outputs": [
+      "results/metrics/patse_replay_geometric/full_streamed/summary.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/patse_replay_geometric/full_streamed/inference_complete.json"
+    ]
+  },
+  {
+    "name": "geometry_actions",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.replay_matched_actions",
+      "--cohort",
+      "whole"
+    ],
+    "outputs": [
+      "results/metrics/replay_matched_actions/whole/summary.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/patse_replay_geometric/full_streamed/inference_complete.json"
+    ]
+  },
+  {
+    "name": "geometry_bounds",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.replay_word_bounds",
+      "--cohort",
+      "whole"
+    ],
+    "outputs": [
+      "results/metrics/replay_matched_actions/whole/bounds/summary.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/replay_matched_actions/whole/summary.json"
+    ]
+  },
+  {
+    "name": "geometry_steering",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.replay_steering_choice",
+      "--ready"
+    ],
+    "outputs": [
+      "results/metrics/replay_steering_choice/all/summary.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/patse_replay_geometric/full_streamed/inference_complete.json"
+    ]
+  },
+  {
+    "name": "publication_geometry",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_geometry",
+      "results/metrics/patse_replay_geometric/full_streamed/summary.json",
+      "results/metrics/spatialnet_representation_ablation/figure.json",
+      "results/metrics/replay_steering_choice/all/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_geometry.published.json"
+    ],
+    "needs": [
+      "results/metrics/patse_replay_geometric/full_streamed/summary.json",
+      "results/metrics/spatialnet_representation_ablation/figure.json",
+      "results/metrics/replay_steering_choice/all/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "matched_extractors",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_matched_extractors"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_matched_extractors/inference_complete.json"
+    ],
+    "gpu": true,
+    "needs": []
+  },
+  {
+    "name": "supervisor_upgrade",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.reload_worker_at_boundary"
+    ],
+    "needs": [
+      "results/metrics/notsofar_matched_extractors/inference_complete.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/supervisor_upgrade.json"
+    ]
+  },
+  {
+    "name": "speaker_subset_choices",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.speaker_channel_choice"
+    ],
+    "outputs": [
+      "results/metrics/speaker_channel_choice/summary.json"
+    ]
+  },
+  {
+    "name": "speaker_subset_budget",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.speaker_channel_budget"
+    ],
+    "needs": [
+      "results/metrics/speaker_channel_choice/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/speaker_channel_budget/summary.json"
+    ]
+  },
+  {
+    "name": "matched_scoring",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_extractor_analysis"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_matched_extractors/summary.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/notsofar_matched_extractors/inference_complete.json"
+    ]
+  },
+  {
+    "name": "publication_matched",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_matched",
+      "results/metrics/notsofar_matched_extractors/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_matched.published.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_matched_extractors/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "restore_kaldi",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.restore_inference_cache",
+      "kaldi"
+    ],
+    "outputs": [
+      "/dev/shm/multispeaker_libricss_asr/verified_recovery.json"
+    ],
+    "gpu": false,
+    "needs": []
+  },
+  {
+    "name": "verified_mixer",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "scripts.validate_recovered_mixer"
+    ],
+    "outputs": [
+      "results/logs/spatialnet_recovered_mixer_parity.json"
+    ],
+    "needs": [
+      "results/logs/spatialnet_verified_readthrough.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "patse_restored_waveforms",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.patse_recovered_training",
+      "--validate"
+    ],
+    "needs": [],
+    "outputs": [
+      "results/logs/patse_recovered_mixer_parity.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "patse_restored_optimizer",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.patse_recovered_training",
+      "--stop-after-rooms",
+      "71"
+    ],
+    "needs": [
+      "results/logs/patse_recovered_mixer_parity.json"
+    ],
+    "outputs": [
+      "results/metrics/patse_full_dialogue_recovery/milestone_71.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "rsl_surviving_prefix",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.rsl_gain_analysis",
+      "--pre-reset"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/gain_pre_reset36/summary.json"
+    ]
+  },
+  {
+    "name": "matched_target_acoustics",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.matched_source_acoustics"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_matched_acoustics/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_matched_extractors/summary.json"
+    ]
+  },
+  {
+    "name": "notsofar_scored_prefix",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_verified_prefix"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_verified_prefix/summary.json"
+    ],
+    "needs": [
+      "results/logs/host_incident_20261122/group_integrity.json"
+    ]
+  },
+  {
+    "name": "validated_subset_regressions",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_regressions",
+      "--receipt",
+      "post_recovery_regressions"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/post_recovery_regressions.json"
+    ]
+  },
+  {
+    "name": "training_milestone",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "baselines.spatialnet.train_streaming",
+      "--assets",
+      "configs/spatialnet_recovered_original.json",
+      "--output",
+      "results/metrics/spatialnet_full_source_recovery",
+      "--epochs",
+      "100",
+      "--size",
+      "small",
+      "--continue-from",
+      "results/metrics/spatialnet_full_source_local",
+      "--stop-after-update",
+      "2100"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_full_source_recovery/milestone_2100.json"
+    ],
+    "needs": [
+      "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+      "results/logs/spatialnet_recovered_mixer_parity.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_recovery",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_recovery",
+      "results/logs/host_incident_20261122/group_integrity.json",
+      "results/metrics/speaker_channel_budget/summary.json",
+      "results/metrics/notsofar_matched_extractors/figure.json",
+      "results/metrics/phasecoder_rsl_test/gain_pre_reset36/summary.json",
+      "results/metrics/notsofar_matched_acoustics/summary.json",
+      "results/metrics/notsofar_verified_prefix/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_recovery.published.json"
+    ],
+    "needs": [
+      "results/logs/serial_experiments/post_recovery_regressions.json",
+      "results/metrics/phasecoder_rsl_test/gain_pre_reset36/summary.json",
+      "results/metrics/notsofar_matched_acoustics/summary.json",
+      "results/metrics/notsofar_verified_prefix/summary.json"
+    ]
+  },
+  {
+    "name": "native_entrypoint_tests",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.test_baseline_entrypoints"
+    ],
+    "outputs": [
+      "results/logs/baseline_entrypoints/completion.json"
+    ]
+  },
+  {
+    "name": "spatial_full",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_partial_cohort"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_thousand_updates_libricss/inference_complete.json"
+    ],
+    "gpu": true,
+    "needs": [
+      "/dev/shm/multispeaker_libricss_asr/verified_recovery.json"
+    ]
+  },
+  {
+    "name": "spatial_score",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_partial_analysis"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_thousand_updates_libricss/all/summary.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/spatialnet_thousand_updates_libricss/inference_complete.json"
+    ]
+  },
+  {
+    "name": "spatial_asr_verification",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_transcript_consistency"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_transcript_consistency/all/summary.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/spatialnet_thousand_updates_libricss/inference_complete.json"
+    ]
+  },
+  {
+    "name": "runtime_regimes_libricss",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.recovered_runtime",
+      "libricss"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_thousand_updates_libricss/inference_complete.json"
+    ],
+    "outputs": [
+      "results/metrics/recovered_runtime_libricss/summary.json"
+    ]
+  },
+  {
+    "name": "publication_spatial",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_spatial",
+      "results/metrics/spatialnet_thousand_updates_libricss/all/summary.json",
+      "results/metrics/spatialnet_transcript_consistency/all/summary.json",
+      "results/metrics/recovered_runtime_libricss/summary.json",
+      "results/logs/baseline_entrypoints/completion.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_spatial.published.json"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_thousand_updates_libricss/all/summary.json",
+      "results/metrics/spatialnet_transcript_consistency/all/summary.json",
+      "results/metrics/recovered_runtime_libricss/summary.json",
+      "results/logs/baseline_entrypoints/completion.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "challenge_roster",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.notsofar_challenge_roster"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_devices/roster_complete.json"
+    ],
+    "needs": [],
+    "gpu": false
+  },
+  {
+    "name": "native_whisper_asset",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.notsofar_whisper_asset"
+    ],
+    "outputs": [
+      "/dev/shm/multispeaker_native_whisper/ready.json"
+    ]
+  },
+  {
+    "name": "mca_teacher_gradient",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_reconstructed_teacher",
+      "--first"
+    ],
+    "needs": [
+      "results/metrics/mca_reconstructed_teacher_corpus/first_scene.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_reconstructed_teacher/first_train_scene/completion.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "teacher_and_asr_regressions",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_regressions",
+      "--receipt",
+      "teacher_and_asr_regressions"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/teacher_and_asr_regressions.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "native_whisper_dev",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_whisper",
+      "--split",
+      "dev"
+    ],
+    "gpu": true,
+    "needs": [
+      "/dev/shm/multispeaker_native_whisper/ready.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_native_whisper/dev/inference_complete.json"
+    ]
+  },
+  {
+    "name": "native_whisper_dev_score",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_whisper_scores",
+      "--split",
+      "dev"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/notsofar_native_whisper/dev/inference_complete.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_native_whisper/dev/scores/summary.json"
+    ]
+  },
+  {
+    "name": "challenge_diarizers",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_challenge_diarizers"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_devices/diarization_complete.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_devices/roster_complete.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "challenge_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_challenge_device_scores"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_devices/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_devices/diarization_complete.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_challenge",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_challenge",
+      "results/metrics/notsofar_challenge_devices/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_devices/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_challenge.published.json"
+    ]
+  },
+  {
+    "name": "native_whisper_first_pair",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_whisper",
+      "--split",
+      "test",
+      "--first-pair"
+    ],
+    "gpu": true,
+    "needs": [
+      "/dev/shm/multispeaker_native_whisper/ready.json",
+      "results/metrics/notsofar_challenge_devices/roster_complete.json",
+      "results/metrics/notsofar_native_whisper/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_native_whisper/test/first_pair.json"
+    ]
+  },
+  {
+    "name": "challenge_links",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_device_identity"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_devices/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_identity/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_identity",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_identity",
+      "results/metrics/notsofar_device_identity/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_identity/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_identity.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "native_whisper_first_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_whisper_scores",
+      "--split",
+      "test",
+      "--first-pair"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/notsofar_challenge_devices/diarization_complete.json",
+      "results/metrics/notsofar_native_whisper/test/first_pair.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_native_whisper/test/scores_first_pair/summary.json"
+    ]
+  },
+  {
+    "name": "mca_teacher_features",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_teacher_corpus"
+    ],
+    "needs": [
+      "results/metrics/mca_reconstructed_teacher_corpus/first_scene.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_reconstructed_teacher_corpus/completion.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_teacher_training",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_reconstructed_teacher"
+    ],
+    "needs": [
+      "results/metrics/mca_reconstructed_teacher_corpus/completion.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_reconstructed_teacher/completion.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "notsofar_nsd_parity",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_precursor",
+      "--parity"
+    ],
+    "needs": [],
+    "outputs": [
+      "results/metrics/notsofar_challenge_sc_nsd/parity.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "notsofar_nsd_dev",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_precursor",
+      "--split",
+      "dev"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_sc_nsd/parity.json",
+      "results/metrics/notsofar_native_whisper/dev/inference_complete.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_sc_nsd/dev/completion.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "notsofar_nsd_dev_word_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_precursor_scores",
+      "--split",
+      "dev"
+    ],
+    "needs": [
+      "results/metrics/notsofar_native_whisper/dev/inference_complete.json",
+      "results/metrics/notsofar_challenge_sc_nsd/dev/completion.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_sc_nsd/dev/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_notsofar_nsd_dev_word_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_nsd_dev_word_scores",
+      "results/metrics/notsofar_challenge_sc_nsd/dev/scores/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_sc_nsd/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_nsd_dev_word_scores.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_nsd_first_pair",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_precursor",
+      "--split",
+      "test",
+      "--first-pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_sc_nsd/dev/completion.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_sc_nsd/test/first_pair.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "notsofar_nsd_first_pair_word_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_precursor_scores",
+      "--split",
+      "test",
+      "--first-pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_native_whisper/test/first_pair.json",
+      "results/metrics/notsofar_challenge_sc_nsd/test/first_pair.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_sc_nsd/test/scores_first_pair/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_notsofar_nsd_first_pair_word_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_nsd_first_pair_word_scores",
+      "results/metrics/notsofar_challenge_sc_nsd/test/scores_first_pair/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_sc_nsd/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_nsd_first_pair_word_scores.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_adapt_dev_first",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_local_kd_workflow",
+      "--split",
+      "dev",
+      "--first"
+    ],
+    "needs": [
+      "results/metrics/mca_reconstructed_teacher/completion.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/first.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "mca_turns_dev_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_kd_turns",
+      "--split",
+      "dev",
+      "--first"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/first.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_first/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_changes_dev_first",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.mca_kd_error_budget",
+      "--split",
+      "dev",
+      "--first"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_first/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_first/error_components.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_teacher_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_teacher_dev",
+      "results/metrics/mca_five_epoch_local_teacher/dev/first.json",
+      "results/metrics/mca_reconstructed_teacher/completion.json",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_first/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_teacher_dev.published.json"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/first.json",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_first/summary.json"
+    ]
+  },
+  {
+    "name": "mmau_speech_counts",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mmau_speaker_count"
+    ],
+    "needs": [
+      "results/metrics/mmau_direct_full/completion.json"
+    ],
+    "outputs": [
+      "results/metrics/mmau_speaker_count/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_mmau_speech_counts",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_mmau_speech_counts",
+      "results/metrics/mmau_speaker_count/summary.json"
+    ],
+    "needs": [
+      "results/metrics/mmau_speaker_count/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_mmau_speech_counts.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_spatial_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_precursor_spatial",
+      "--split",
+      "dev"
+    ],
+    "needs": [
+      "results/metrics/notsofar_native_whisper/dev/inference_complete.json",
+      "results/metrics/notsofar_challenge_sc_nsd/dev/completion.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_nsd_spatial/dev/scores/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_notsofar_spatial_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_spatial_dev",
+      "results/metrics/notsofar_challenge_nsd_spatial/dev/scores/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_nsd_spatial/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_spatial_dev.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_spatial_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_precursor_spatial",
+      "--split",
+      "test",
+      "--first-pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_native_whisper/test/first_pair.json",
+      "results/metrics/notsofar_challenge_sc_nsd/test/first_pair.json",
+      "results/metrics/notsofar_challenge_nsd_spatial/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_nsd_spatial/test/scores_first_pair/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_notsofar_spatial_first",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_spatial_first",
+      "results/metrics/notsofar_challenge_nsd_spatial/test/scores_first_pair/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_nsd_spatial/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_spatial_first.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_adapt_test_first",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_local_kd_workflow",
+      "--split",
+      "test",
+      "--first"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/first.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/first.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "mca_turns_test_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_kd_turns",
+      "--split",
+      "test",
+      "--first"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/first.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_first/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_changes_test_first",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.mca_kd_error_budget",
+      "--split",
+      "test",
+      "--first"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_first/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_first/error_components.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_mca_turns_test_first",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_mca_turns_test_first",
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_first/summary.json"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_first/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_mca_turns_test_first.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "spatialnet_large_eight",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_large_source",
+      "first-eight"
+    ],
+    "needs": [
+      "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+      "results/logs/spatialnet_recovered_mixer_parity.json"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_large_full_source/milestone_8.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "spatialnet_large_eight_asr",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_large_source",
+      "evaluation"
+    ],
+    "needs": [
+      "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+      "results/metrics/spatialnet_large_full_source/milestone_8.json"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_large_eight_updates/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_spatialnet_large_eight",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_spatialnet_large_eight",
+      "results/metrics/spatialnet_large_eight_updates/summary.json"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_large_eight_updates/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_spatialnet_large_eight.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_device_synthesis_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_adaptation_synthesis",
+      "--split",
+      "dev"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_nsd_spatial/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_adaptation/dev/scores/synthesis.json"
+    ]
+  },
+  {
+    "name": "notsofar_device_synthesis_dev_support",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_adaptation_support",
+      "dev/scores"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/dev/scores/synthesis.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_adaptation/dev/scores/support.json"
+    ]
+  },
+  {
+    "name": "publication_notsofar_device_synthesis_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_device_synthesis_dev",
+      "results/metrics/notsofar_device_adaptation/dev/scores/support.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/dev/scores/support.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_device_synthesis_dev.published.json"
+    ]
+  },
+  {
+    "name": "notsofar_channel_fusion_dev",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_channel_fusion",
+      "--split",
+      "dev"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_sc_nsd/dev/completion.json",
+      "results/metrics/notsofar_native_whisper/dev/inference_complete.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_channel_fusion/dev/scores/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "notsofar_channel_fusion_dev_figure",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_channel_fusion_figure",
+      "dev/scores"
+    ],
+    "needs": [
+      "results/metrics/notsofar_channel_fusion/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_channel_fusion/dev/scores/figure.json"
+    ]
+  },
+  {
+    "name": "publication_notsofar_channel_fusion_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_channel_fusion_dev",
+      "results/metrics/notsofar_channel_fusion/dev/scores/summary.json",
+      "results/metrics/notsofar_channel_fusion/dev/scores/figure.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_channel_fusion/dev/scores/summary.json",
+      "results/metrics/notsofar_channel_fusion/dev/scores/figure.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_channel_fusion_dev.published.json"
+    ]
+  },
+  {
+    "name": "notsofar_device_synthesis_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_adaptation_synthesis",
+      "--split",
+      "test",
+      "--first-pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_nsd_spatial/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/synthesis.json"
+    ]
+  },
+  {
+    "name": "notsofar_device_synthesis_first_support",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_adaptation_support",
+      "test/scores_first_pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/synthesis.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/support.json"
+    ]
+  },
+  {
+    "name": "publication_notsofar_device_synthesis_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_device_synthesis_first",
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/support.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/support.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_device_synthesis_first.published.json"
+    ]
+  },
+  {
+    "name": "notsofar_channel_fusion_first",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_channel_fusion",
+      "--split",
+      "test",
+      "--first-pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_sc_nsd/test/first_pair.json",
+      "results/metrics/notsofar_native_whisper/test/first_pair.json",
+      "results/metrics/notsofar_channel_fusion/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_channel_fusion/test/scores_first_pair/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "notsofar_channel_fusion_first_figure",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_channel_fusion_figure",
+      "test/scores_first_pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_channel_fusion/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_channel_fusion/test/scores_first_pair/figure.json"
+    ]
+  },
+  {
+    "name": "publication_notsofar_channel_fusion_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_channel_fusion_first",
+      "results/metrics/notsofar_channel_fusion/test/scores_first_pair/summary.json",
+      "results/metrics/notsofar_channel_fusion/test/scores_first_pair/figure.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_channel_fusion/test/scores_first_pair/summary.json",
+      "results/metrics/notsofar_channel_fusion/test/scores_first_pair/figure.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_channel_fusion_first.published.json"
+    ]
+  },
+  {
+    "name": "notsofar_device_kd_dev",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_device_kd",
+      "--split",
+      "dev"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/dev/scores/synthesis.json",
+      "results/metrics/mca_reconstructed_teacher/completion.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_adaptation/dev/scores/KD.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_notsofar_device_kd_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_device_kd_dev",
+      "results/metrics/notsofar_device_adaptation/dev/scores/KD.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/dev/scores/KD.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_device_kd_dev.published.json"
+    ]
+  },
+  {
+    "name": "native_actions_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_actions",
+      "dev/scores"
+    ],
+    "outputs": [
+      "results/recovery_oracle/notsofar_native_actions/dev/scores/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_channel_fusion/dev/scores/summary.json",
+      "results/metrics/notsofar_challenge_nsd_spatial/dev/scores/summary.json",
+      "results/metrics/notsofar_device_adaptation/dev/scores/KD.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "native_actions_dev_figure",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_actions_figure",
+      "dev/scores"
+    ],
+    "outputs": [
+      "results/recovery_oracle/notsofar_native_actions/dev/scores/figure.json"
+    ],
+    "needs": [
+      "results/recovery_oracle/notsofar_native_actions/dev/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_native_actions_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_native_actions_dev",
+      "results/recovery_oracle/notsofar_native_actions/dev/scores/figure.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_native_actions_dev.published.json"
+    ],
+    "needs": [
+      "results/recovery_oracle/notsofar_native_actions/dev/scores/figure.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "ami_eda_available_pair",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.beyond_der_ami_eda",
+      "available_pair"
+    ],
+    "outputs": [
+      "results/metrics/beyond_der_ami_eda/available_pair/summary.json"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_ami/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_ami_eda_available_pair",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_ami_eda_available_pair",
+      "results/metrics/beyond_der_ami_eda/available_pair/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_ami_eda_available_pair.published.json"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_ami_eda/available_pair/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_adapted_separation_dev",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_adapted_separation",
+      "dev/scores"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/dev/scores/KD.json",
+      "/dev/shm/multispeaker_native_whisper/ready.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_adapted_separation/dev/scores/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "notsofar_separation_damage_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_separation_damage",
+      "dev/scores"
+    ],
+    "needs": [
+      "results/metrics/notsofar_adapted_separation/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_separated_words/dev/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_word_consistency_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_word_consistency",
+      "dev/scores"
+    ],
+    "needs": [
+      "results/failure_analysis/notsofar_separated_words/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_word_consistency/dev/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_notsofar_word_consistency_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_word_consistency_dev",
+      "results/failure_analysis/notsofar_word_consistency/dev/scores/summary.json"
+    ],
+    "needs": [
+      "results/failure_analysis/notsofar_word_consistency/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_word_consistency_dev.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_notsofar_adapted_separation_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_adapted_separation_dev",
+      "results/metrics/notsofar_adapted_separation/dev/scores/summary.json",
+      "results/failure_analysis/notsofar_separated_words/dev/scores/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_adapted_separation/dev/scores/summary.json",
+      "results/failure_analysis/notsofar_separated_words/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_adapted_separation_dev.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "archive_verified_diarization_text",
+    "argv": [
+      "/usr/bin/python3",
+      "-u",
+      "-m",
+      "scripts.compact_diarization_predictions",
+      "pack"
+    ],
+    "outputs": [
+      "results/prediction_archive/placement.json"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_aishell4/complete.json",
+      "results/metrics/beyond_der_alimeeting/complete.json"
+    ]
+  },
+  {
+    "name": "notsofar_device_kd_first",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_device_kd",
+      "--split",
+      "test",
+      "--first-pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/synthesis.json",
+      "results/metrics/mca_reconstructed_teacher/completion.json",
+      "results/metrics/notsofar_device_adaptation/dev/scores/KD.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/KD.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_notsofar_device_kd_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_device_kd_first",
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/KD.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/KD.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_device_kd_first.published.json"
+    ]
+  },
+  {
+    "name": "target_device_regressions",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_regressions",
+      "--receipt",
+      "target_device_regressions"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/target_device_regressions.json"
+    ],
+    "needs": [],
+    "gpu": false
+  },
+  {
+    "name": "native_actions_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_actions",
+      "test/scores_first_pair"
+    ],
+    "outputs": [
+      "results/recovery_oracle/notsofar_native_actions/test/scores_first_pair/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_channel_fusion/test/scores_first_pair/summary.json",
+      "results/metrics/notsofar_challenge_nsd_spatial/test/scores_first_pair/summary.json",
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/KD.json",
+      "results/recovery_oracle/notsofar_native_actions/dev/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "native_actions_first_figure",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_actions_figure",
+      "test/scores_first_pair"
+    ],
+    "outputs": [
+      "results/recovery_oracle/notsofar_native_actions/test/scores_first_pair/figure.json"
+    ],
+    "needs": [
+      "results/recovery_oracle/notsofar_native_actions/test/scores_first_pair/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_native_actions_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_native_actions_first",
+      "results/recovery_oracle/notsofar_native_actions/test/scores_first_pair/figure.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_native_actions_first.published.json"
+    ],
+    "needs": [
+      "results/recovery_oracle/notsofar_native_actions/test/scores_first_pair/figure.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_adapted_separation_first",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_adapted_separation",
+      "test/scores_first_pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/KD.json",
+      "/dev/shm/multispeaker_native_whisper/ready.json",
+      "results/metrics/notsofar_adapted_separation/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_adapted_separation/test/scores_first_pair/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "notsofar_separation_damage_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_separation_damage",
+      "test/scores_first_pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_adapted_separation/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_separated_words/test/scores_first_pair/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_word_consistency_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_word_consistency",
+      "test/scores_first_pair"
+    ],
+    "needs": [
+      "results/failure_analysis/notsofar_separated_words/test/scores_first_pair/summary.json",
+      "results/failure_analysis/notsofar_word_consistency/dev/scores/model.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_word_consistency/test/scores_first_pair/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_notsofar_word_consistency_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_word_consistency_first",
+      "results/failure_analysis/notsofar_word_consistency/test/scores_first_pair/summary.json"
+    ],
+    "needs": [
+      "results/failure_analysis/notsofar_word_consistency/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_word_consistency_first.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_notsofar_adapted_separation_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_adapted_separation_first",
+      "results/metrics/notsofar_adapted_separation/test/scores_first_pair/summary.json",
+      "results/failure_analysis/notsofar_separated_words/test/scores_first_pair/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_adapted_separation/test/scores_first_pair/summary.json",
+      "results/failure_analysis/notsofar_separated_words/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_adapted_separation_first.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_available_streams_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_available_streams",
+      "dev/scores"
+    ],
+    "needs": [
+      "results/failure_analysis/notsofar_word_consistency/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_word_consistency/dev/scores/available_streams.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_available_streams_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_available_streams",
+      "test/scores_first_pair"
+    ],
+    "needs": [
+      "results/failure_analysis/notsofar_word_consistency/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_word_consistency/test/scores_first_pair/available_streams.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_separated_case_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_separated_case",
+      "dev/scores"
+    ],
+    "needs": [
+      "results/metrics/notsofar_adapted_separation/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_separated_words/dev/scores/case.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_separated_case_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_separated_case",
+      "test/scores_first_pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_adapted_separation/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_separated_words/test/scores_first_pair/case.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_joint_context_data",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.acquire_mca_joint_context"
+    ],
+    "needs": [
+      "data_external/notsofar_long_context/receipt.json"
+    ],
+    "outputs": [
+      "data_external/mca_joint_context/receipt.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_joint_crop_features",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_joint_features"
+    ],
+    "needs": [
+      "data_external/mca_joint_context/receipt.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_joint_original_crops/features.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_joint_crop_training",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_joint_original_crops"
+    ],
+    "needs": [
+      "results/metrics/mca_joint_original_crops/features.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_joint_original_crops/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "mca_joint_source_eval",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_joint_source_eval"
+    ],
+    "needs": [
+      "results/metrics/mca_joint_original_crops/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_joint_original_crops/source_evaluation.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_mca_joint_crop_training",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_mca_joint_crop_training",
+      "results/metrics/mca_joint_original_crops/summary.json",
+      "results/metrics/mca_joint_original_crops/source_evaluation.json"
+    ],
+    "needs": [
+      "results/metrics/mca_joint_original_crops/summary.json",
+      "results/metrics/mca_joint_original_crops/source_evaluation.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_mca_joint_crop_training.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_joint_checkpoint_dev",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_joint_checkpoint",
+      "dev/scores"
+    ],
+    "needs": [
+      "/dev/shm/multispeaker_native_whisper/ready.json",
+      "results/metrics/notsofar_adapted_separation/dev/scores/summary.json",
+      "results/metrics/mca_joint_original_crops/source_evaluation.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_joint_checkpoint/dev/scores/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_notsofar_joint_checkpoint_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_joint_checkpoint_dev",
+      "results/metrics/notsofar_joint_checkpoint/dev/scores/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_joint_checkpoint/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_joint_checkpoint_dev.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_joint_checkpoint_first",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_joint_checkpoint",
+      "test/scores_first_pair"
+    ],
+    "needs": [
+      "/dev/shm/multispeaker_native_whisper/ready.json",
+      "results/metrics/notsofar_adapted_separation/test/scores_first_pair/summary.json",
+      "results/metrics/mca_joint_original_crops/source_evaluation.json",
+      "results/metrics/notsofar_joint_checkpoint/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_joint_checkpoint/test/scores_first_pair/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_notsofar_joint_checkpoint_first",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_joint_checkpoint_first",
+      "results/metrics/notsofar_joint_checkpoint/test/scores_first_pair/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_joint_checkpoint/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_joint_checkpoint_first.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "wearer_reference_dev_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_wearer_reference",
+      "dev/scores"
+    ],
+    "needs": [
+      "data_external/notsofar_close_talk/matched_audio.json",
+      "results/metrics/notsofar_adapted_separation/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_wearer_reference/dev/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "wearer_reference_test_scores_first_pair",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_wearer_reference",
+      "test/scores_first_pair"
+    ],
+    "needs": [
+      "data_external/notsofar_close_talk/matched_audio.json",
+      "results/metrics/notsofar_adapted_separation/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_wearer_reference/test/scores_first_pair/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "joint_lexical_plot_dev_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.notsofar_joint_checkpoint_figure",
+      "dev/scores"
+    ],
+    "needs": [
+      "results/metrics/notsofar_joint_checkpoint/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_joint_checkpoint/dev/scores/figure.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "joint_lexical_plot_test_scores_first_pair",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.notsofar_joint_checkpoint_figure",
+      "test/scores_first_pair"
+    ],
+    "needs": [
+      "results/metrics/notsofar_joint_checkpoint/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_joint_checkpoint/test/scores_first_pair/figure.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_joint_long_window",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_joint_long_context"
+    ],
+    "outputs": [
+      "results/metrics/mca_joint_long_context/summary.json"
+    ],
+    "needs": [
+      "results/metrics/mca_joint_original_crops/source_evaluation.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "mca_joint_long_sources",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_joint_long_source_eval"
+    ],
+    "outputs": [
+      "results/metrics/mca_joint_long_context/source_evaluation.json"
+    ],
+    "needs": [
+      "results/metrics/mca_joint_long_context/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "joint_original_native_entrypoints",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.test_baseline_entrypoints",
+      "--output",
+      "results/logs/baseline_entrypoints_joint_original"
+    ],
+    "outputs": [
+      "results/logs/baseline_entrypoints_joint_original/completion.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "joint_original_regressions",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_regressions",
+      "--receipt",
+      "joint_original_regressions"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/joint_original_regressions.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_joint_long_original",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_joint_long_original",
+      "results/metrics/mca_joint_long_context/source_evaluation.json",
+      "results/logs/serial_experiments/joint_original_regressions.json",
+      "results/logs/baseline_entrypoints_joint_original/completion.json",
+      "results/failure_analysis/notsofar_wearer_reference/test/scores_first_pair/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_joint_long_original.published.json"
+    ],
+    "needs": [
+      "results/metrics/mca_joint_long_context/source_evaluation.json",
+      "results/logs/serial_experiments/joint_original_regressions.json",
+      "results/logs/baseline_entrypoints_joint_original/completion.json",
+      "results/failure_analysis/notsofar_wearer_reference/test/scores_first_pair/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "ami_eda_all",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.beyond_der_ami_eda",
+      "all"
+    ],
+    "outputs": [
+      "results/metrics/beyond_der_ami_eda/all/summary.json"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_ami/summary.json"
+    ],
+    "gpu": true,
+    "env": {
+      "MULTISPEAKER_AMI_VERIFIED_TRANSPORT": "1"
+    }
+  },
+  {
+    "name": "publication_ami_eda_all",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_ami_eda_all",
+      "results/metrics/beyond_der_ami_eda/all/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_ami_eda_all.published.json"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_ami_eda/all/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_simulation_inventory",
+    "argv": [
+      "flock",
+      "results/logs/mca_inventory.lock",
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.mca_simulation_inventory"
+    ],
+    "needs": [
+      "data_external/mca_joint_context/receipt.json"
+    ],
+    "outputs": [
+      "data_external/mca_joint_context/inventory/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_mca_simulation_inventory",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_mca_simulation_inventory",
+      "data_external/mca_joint_context/inventory/summary.json"
+    ],
+    "needs": [
+      "data_external/mca_joint_context/inventory/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_mca_simulation_inventory.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_nf_schedule",
+    "argv": [
+      "flock",
+      "results/logs/nf_simulation.lock",
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.notsofar_nf_schedule"
+    ],
+    "outputs": [
+      "data_external/mca_near_field/schedule.json"
+    ],
+    "needs": [
+      "data_external/notsofar_close_talk/inventory.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_nf_original_audio",
+    "argv": [
+      "flock",
+      "results/logs/nf_source_audio.lock",
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.notsofar_nf_audio"
+    ],
+    "outputs": [
+      "data_external/mca_near_field/native_audio.json"
+    ],
+    "needs": [
+      "data_external/mca_near_field/schedule.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_nf_first_room",
+    "argv": [
+      "flock",
+      "results/logs/nf_waveform.lock",
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_near_field_render"
+    ],
+    "outputs": [
+      "results/metrics/mca_near_field/first_room.json"
+    ],
+    "needs": [
+      "data_external/mca_near_field/native_audio.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_nf_cold_replay",
+    "argv": [
+      "flock",
+      "results/logs/nf_waveform.lock",
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.verify_nf_room"
+    ],
+    "outputs": [
+      "results/metrics/mca_near_field/original_replay.json"
+    ],
+    "needs": [
+      "results/metrics/mca_near_field/first_room.json",
+      "results/logs/jsalt_nf_build.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_mca_near_field",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_mca_near_field",
+      "data_external/mca_near_field/schedule.json",
+      "data_external/mca_near_field/native_audio.json",
+      "results/metrics/mca_near_field/first_room.json",
+      "results/metrics/mca_near_field/original_replay.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_mca_near_field.published.json"
+    ],
+    "needs": [
+      "data_external/mca_near_field/schedule.json",
+      "data_external/mca_near_field/native_audio.json",
+      "results/metrics/mca_near_field/first_room.json",
+      "results/metrics/mca_near_field/original_replay.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "native_nf_first_round",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.near_field_round_audit",
+      "0"
+    ],
+    "outputs": [
+      "results/metrics/mca_near_field/round_0000.json"
+    ],
+    "needs": [
+      "results/metrics/mca_near_field/rounds/0000/0075.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_nf_first_round",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_nf_first_round",
+      "results/metrics/mca_near_field/round_0000.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_nf_first_round.published.json"
+    ],
+    "needs": [
+      "results/metrics/mca_near_field/round_0000.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "ami_failure_decomposition",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.beyond_der_ami_concurrency"
+    ],
+    "outputs": [
+      "results/failure_analysis/beyond_der_ami_concurrency/summary.json"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_ami_eda/all/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "source_archive_and_count_regressions",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_regressions",
+      "--receipt",
+      "source_archive_and_count_regressions"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/source_archive_and_count_regressions.json"
+    ],
+    "needs": [],
+    "gpu": false
+  },
+  {
+    "name": "publication_original_mca_ami_accounting",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_original_mca_ami_accounting",
+      "results/failure_analysis/beyond_der_ami_concurrency/summary.json",
+      "results/metrics/mca_near_field/round_0000.json",
+      "results/nsd_window_archive/placement.json",
+      "results/logs/serial_experiments/source_archive_and_count_regressions.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_original_mca_ami_accounting.published.json"
+    ],
+    "needs": [
+      "results/failure_analysis/beyond_der_ami_concurrency/summary.json",
+      "results/metrics/mca_near_field/round_0000.json",
+      "results/nsd_window_archive/placement.json",
+      "results/logs/serial_experiments/source_archive_and_count_regressions.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "rsl_recovered_first60",
+    "argv": [
+      "flock",
+      "results/logs/rsl_inference.lock",
+      ".venv-phasecoder/bin/python",
+      "-u",
+      "-m",
+      "experiments.rsl_available_prefix"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/gain_pre_reset36/summary.json",
+      "data_external/rsl2019/RSL2019/test_data/test_150_180_t2.riff.json"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/recovered_first60/completion.json"
+    ],
+    "env": {
+      "JAX_PLATFORMS": "cpu",
+      "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false"
+    },
+    "gpu": false
+  },
+  {
+    "name": "rsl_official_test",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.rsl_completed_study",
+      "native"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/whole_test_directory.json"
+    ],
+    "needs": [
+      "results/metrics/rsl_release_inventory/complete.json"
+    ],
+    "gpu": false,
+    "env": {
+      "JAX_PLATFORMS": "cpu",
+      "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false"
+    }
+  },
+  {
+    "name": "rsl_gain",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.rsl_completed_study",
+      "gain"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/gain_whole/summary.json"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/whole_test_directory.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "rsl_colab_first60",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.rsl_colab_decoder",
+      "first60"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/recovered_first60/native_scores.json"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/colab_first60/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "rsl_colab_whole",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.rsl_colab_decoder",
+      "whole"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/whole_test_directory.json"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/colab_whole/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "rsl_physical_conditions",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.rsl_physical_conditions"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/whole_test_directory.json",
+      "results/metrics/rsl_release_inventory/complete.json"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/original_conditions/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "rsl_positions",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.rsl_completed_study",
+      "positions"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl/all_positions.json"
+    ],
+    "needs": [
+      "results/metrics/rsl_release_inventory/complete.json"
+    ],
+    "gpu": false,
+    "env": {
+      "JAX_PLATFORMS": "cpu",
+      "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false"
+    }
+  },
+  {
+    "name": "publication_phasecoder",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_phasecoder",
+      "results/metrics/phasecoder_rsl_test/gain_whole/summary.json",
+      "results/metrics/phasecoder_rsl/all_positions.json",
+      "results/metrics/phasecoder_rsl_test/colab_whole/summary.json",
+      "results/metrics/phasecoder_rsl_test/original_conditions/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_phasecoder.published.json"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/gain_whole/summary.json",
+      "results/metrics/phasecoder_rsl/all_positions.json",
+      "results/metrics/phasecoder_rsl_test/colab_whole/summary.json",
+      "results/metrics/phasecoder_rsl_test/original_conditions/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_ramc",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_ramc",
+      "results/metrics/ramc_official_member_identity/complete.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_ramc.published.json"
+    ],
+    "needs": [
+      "results/metrics/ramc_official_member_identity/complete.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_training_nf_features",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_near_field_training_data"
+    ],
+    "outputs": [
+      "results/metrics/mca_joint_near_field/features.json"
+    ],
+    "needs": [
+      "data_external/mca_near_field/native_audio.json",
+      "results/metrics/mca_near_field/round_0000.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_training_nf_joint",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.bounded_training",
+      "configs/bounded_training.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_joint_near_field/training.json"
+    ],
+    "needs": [
+      "results/metrics/mca_joint_long_context/source_evaluation.json",
+      "results/metrics/mca_joint_near_field/features.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "mca_training_nf_beamforming",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_joint_nf_comparison",
+      "score"
+    ],
+    "outputs": [
+      "results/metrics/mca_joint_near_field/source_evaluation.json"
+    ],
+    "needs": [
+      "results/metrics/mca_joint_near_field/training.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_native_nf_training",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_native_nf_training",
+      "results/metrics/mca_joint_near_field/source_evaluation.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_native_nf_training.published.json"
+    ],
+    "needs": [
+      "results/metrics/mca_joint_near_field/source_evaluation.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_training_time_audit",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_training_time_audit",
+      "results/logs/serial_experiments/hour_scale_original_models.json",
+      "results/logs/hour_scale_training_policy.json",
+      "docs/training_time_audit_ko.md",
+      "results/metrics/mca_joint_near_field/source_evaluation.json"
+    ],
+    "needs": [
+      "results/logs/serial_experiments/hour_scale_original_models.json",
+      "results/logs/hour_scale_training_policy.json",
+      "docs/training_time_audit_ko.md",
+      "results/metrics/mca_joint_near_field/source_evaluation.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_training_time_audit.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "patse_author_activity",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.patse_author_activity"
+    ],
+    "outputs": [
+      "results/metrics/patse_author_activity/summary.json"
+    ],
+    "needs": [
+      "results/metrics/patse_original_asr/teidan_author_streams.jsonl"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_official_audio_and_rsl60",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_official_audio_and_rsl60",
+      "results/metrics/patse_author_activity/summary.json",
+      "results/metrics/phasecoder_rsl_test/recovered_first60/completion.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_official_audio_and_rsl60.published.json"
+    ],
+    "needs": [
+      "results/metrics/patse_author_activity/summary.json",
+      "results/metrics/phasecoder_rsl_test/recovered_first60/completion.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "rsl_first60_scoring",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.rsl_cached_scores"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/recovered_first60/completion.json"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/recovered_first60/native_scores.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mcorec_labeled_development",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mcorec_development_diarization"
+    ],
+    "outputs": [
+      "results/metrics/mcorec_development_diarization/summary.json",
+      "results/metrics/mcorec_development_diarization/publication.json"
+    ],
+    "needs": [
+      "results/metrics/mcorec_roster/summary.json"
+    ],
+    "gpu": false,
+    "env": {
+      "CUDA_VISIBLE_DEVICES": ""
+    }
+  },
+  {
+    "name": "publication_mcorec_development_reference",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_mcorec_development_reference",
+      "results/metrics/mcorec_development_diarization/summary.json"
+    ],
+    "needs": [
+      "results/metrics/mcorec_development_diarization/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_mcorec_development_reference.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mcorec_paired_count_error",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.mcorec_count_vs_activity"
+    ],
+    "needs": [
+      "results/metrics/mcorec_development_diarization/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/mcorec_development_diarization/count_and_activity.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_paired_counts_and_time",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_paired_counts_and_time",
+      "results/metrics/mcorec_development_diarization/count_and_activity.json",
+      "results/metrics/mcorec_development_diarization/publication.json",
+      "results/metrics/phasecoder_rsl_test/recovered_first60/native_scores.json",
+      "results/logs/serial_experiments/measured_activity_and_masks.json"
+    ],
+    "needs": [
+      "results/metrics/mcorec_development_diarization/count_and_activity.json",
+      "results/metrics/mcorec_development_diarization/publication.json",
+      "results/metrics/phasecoder_rsl_test/recovered_first60/native_scores.json",
+      "results/logs/serial_experiments/measured_activity_and_masks.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_paired_counts_and_time.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_words",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_timed_asr",
+      "--split",
+      "test"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_timed_asr/test/inference_complete.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "/dev/shm/multispeaker_libricss_asr/verified_recovery.json"
+    ]
+  },
+  {
+    "name": "notsofar_scoring",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_word_attribution",
+      "--split",
+      "test"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_timed_asr/test/scoring_complete.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/notsofar_timed_asr/test/inference_complete.json"
+    ]
+  },
+  {
+    "name": "notsofar_organizer",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_original_word_scorer",
+      "--split",
+      "test"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_organizer_asr/test/summary.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/notsofar_timed_asr/test/inference_complete.json"
+    ]
+  },
+  {
+    "name": "notsofar_failure",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_word_failure"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_word_failure/summary.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/notsofar_timed_asr/test/scoring_complete.json"
+    ]
+  },
+  {
+    "name": "runtime_regimes_notsofar",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.recovered_runtime",
+      "notsofar"
+    ],
+    "needs": [
+      "results/metrics/notsofar_timed_asr/test/inference_complete.json"
+    ],
+    "outputs": [
+      "results/metrics/recovered_runtime_notsofar/summary.json"
+    ]
+  },
+  {
+    "name": "publication_words",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_words",
+      "results/metrics/notsofar_word_failure/summary.json",
+      "results/metrics/notsofar_organizer_asr/test/summary.json",
+      "results/metrics/recovered_runtime_notsofar/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_words.published.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_word_failure/summary.json",
+      "results/metrics/notsofar_organizer_asr/test/summary.json",
+      "results/metrics/recovered_runtime_notsofar/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_nsd_all",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_precursor",
+      "--split",
+      "test"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_sc_nsd/test/first_pair.json",
+      "results/logs/serial_experiments/publication_words.published.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_sc_nsd/test/completion.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "mca_target_cost_estimate",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.mca_adaptation_time"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/first.json",
+      "results/metrics/mca_five_epoch_local_teacher/test/first.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/cohort_cost_at_first_recording.json"
+    ]
+  },
+  {
+    "name": "notsofar_initializer_full",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.notsofar_initializer_full"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_sc_nsd/test/completion.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_initializer_full/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_notsofar_initializer_full",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_initializer_full",
+      "results/failure_analysis/notsofar_initializer_full/summary.json"
+    ],
+    "needs": [
+      "results/failure_analysis/notsofar_initializer_full/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_initializer_full.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_adapt_dev_all",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_local_kd_workflow",
+      "--split",
+      "dev"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/first.json",
+      "results/metrics/mca_five_epoch_local_teacher/cohort_cost_at_first_recording.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "mca_turns_dev_all",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_kd_turns",
+      "--split",
+      "dev"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_changes_dev_all",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.mca_kd_error_budget",
+      "--split",
+      "dev"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/error_components.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_mca_all_development",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_mca_all_development",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/error_components.json",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/summary.json"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/error_components.json",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_mca_all_development.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "native_whisper_full",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_whisper",
+      "--split",
+      "test"
+    ],
+    "gpu": true,
+    "needs": [
+      "/dev/shm/multispeaker_native_whisper/ready.json",
+      "results/metrics/notsofar_challenge_devices/roster_complete.json",
+      "results/metrics/notsofar_native_whisper/test/scores_first_pair/summary.json",
+      "results/logs/serial_experiments/publication_words.published.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_native_whisper/test/inference_complete.json"
+    ]
+  },
+  {
+    "name": "native_whisper_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_whisper_scores",
+      "--split",
+      "test"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/notsofar_native_whisper/test/inference_complete.json",
+      "results/metrics/notsofar_challenge_devices/diarization_complete.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_native_whisper/test/scores/summary.json"
+    ]
+  },
+  {
+    "name": "native_whisper_scores_word_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_precursor_scores",
+      "--split",
+      "test"
+    ],
+    "needs": [
+      "results/metrics/notsofar_native_whisper/test/inference_complete.json",
+      "results/metrics/notsofar_challenge_sc_nsd/test/completion.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_sc_nsd/test/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_native_whisper_scores_word_scores",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_native_whisper_scores_word_scores",
+      "results/metrics/notsofar_challenge_sc_nsd/test/scores/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_sc_nsd/test/scores/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_native_whisper_scores_word_scores.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "beyond_der_local_gated_duration",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.beyond_der_loss_comparison",
+      "gated_duration"
+    ],
+    "needs": [
+      "results/logs/beyond_der_local_baseline_training_receipt.json",
+      "configs/beyond_der_local_loss_comparison.json"
+    ],
+    "outputs": [
+      "results/metrics/beyond_der_local_loss_comparison/gated_duration/complete.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "beyond_der_local_gated_duration_score",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.beyond_der_loss_table",
+      "gated_duration"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_local_loss_comparison/gated_duration/complete.json"
+    ],
+    "outputs": [
+      "results/metrics/beyond_der_local_loss_comparison/gated_duration/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "beyond_der_local_gated_duration_mcorec",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.beyond_der_loss_mcorec",
+      "gated_duration"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_local_loss_comparison/gated_duration/complete.json",
+      "results/metrics/beyond_der_local_loss_comparison/baseline/mcorec/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/beyond_der_local_loss_comparison/gated_duration/mcorec/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_beyond_der_local_gated_duration",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_beyond_der_local_gated_duration",
+      "results/metrics/beyond_der_local_loss_comparison/gated_duration/scores/summary.json",
+      "results/metrics/beyond_der_local_loss_comparison/gated_duration/mcorec/summary.json"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_local_loss_comparison/gated_duration/scores/summary.json",
+      "results/metrics/beyond_der_local_loss_comparison/gated_duration/mcorec/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_beyond_der_local_gated_duration.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "beyond_der_local_hybrid_duration",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.beyond_der_loss_comparison",
+      "hybrid_duration"
+    ],
+    "needs": [
+      "results/logs/beyond_der_local_baseline_training_receipt.json",
+      "configs/beyond_der_local_loss_comparison.json"
+    ],
+    "outputs": [
+      "results/metrics/beyond_der_local_loss_comparison/hybrid_duration/complete.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "beyond_der_local_hybrid_duration_score",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.beyond_der_loss_table",
+      "hybrid_duration"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_local_loss_comparison/hybrid_duration/complete.json"
+    ],
+    "outputs": [
+      "results/metrics/beyond_der_local_loss_comparison/hybrid_duration/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "beyond_der_local_hybrid_duration_mcorec",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.beyond_der_loss_mcorec",
+      "hybrid_duration"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_local_loss_comparison/hybrid_duration/complete.json",
+      "results/metrics/beyond_der_local_loss_comparison/baseline/mcorec/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/beyond_der_local_loss_comparison/hybrid_duration/mcorec/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_beyond_der_local_hybrid_duration",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_beyond_der_local_hybrid_duration",
+      "results/metrics/beyond_der_local_loss_comparison/hybrid_duration/scores/summary.json",
+      "results/metrics/beyond_der_local_loss_comparison/hybrid_duration/mcorec/summary.json"
+    ],
+    "needs": [
+      "results/metrics/beyond_der_local_loss_comparison/hybrid_duration/scores/summary.json",
+      "results/metrics/beyond_der_local_loss_comparison/hybrid_duration/mcorec/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_beyond_der_local_hybrid_duration.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_spatial_full",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_precursor_spatial",
+      "--split",
+      "test"
+    ],
+    "needs": [
+      "results/metrics/notsofar_native_whisper/test/inference_complete.json",
+      "results/metrics/notsofar_challenge_sc_nsd/test/completion.json",
+      "results/metrics/notsofar_challenge_nsd_spatial/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_challenge_nsd_spatial/test/scores/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_notsofar_spatial_full",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_spatial_full",
+      "results/metrics/notsofar_challenge_nsd_spatial/test/scores/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_nsd_spatial/test/scores/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_spatial_full.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_channel_fusion_full",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_channel_fusion",
+      "--split",
+      "test"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_sc_nsd/test/completion.json",
+      "results/metrics/notsofar_native_whisper/test/inference_complete.json",
+      "results/metrics/notsofar_channel_fusion/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_channel_fusion/test/scores/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "notsofar_channel_fusion_full_figure",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_channel_fusion_figure",
+      "test/scores"
+    ],
+    "needs": [
+      "results/metrics/notsofar_channel_fusion/test/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_channel_fusion/test/scores/figure.json"
+    ]
+  },
+  {
+    "name": "publication_notsofar_channel_fusion_full",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_channel_fusion_full",
+      "results/metrics/notsofar_channel_fusion/test/scores/summary.json",
+      "results/metrics/notsofar_channel_fusion/test/scores/figure.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_channel_fusion/test/scores/summary.json",
+      "results/metrics/notsofar_channel_fusion/test/scores/figure.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_channel_fusion_full.published.json"
+    ]
+  },
+  {
+    "name": "publication_native_asr",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_native_asr",
+      "results/metrics/notsofar_native_whisper/test/scores/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_native_asr.published.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_native_whisper/test/scores/summary.json"
+    ]
+  },
+  {
+    "name": "spatialnet_first_original_epoch",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "baselines.spatialnet.train_streaming",
+      "--assets",
+      "configs/spatialnet_recovered_original.json",
+      "--output",
+      "results/metrics/spatialnet_full_source_recovery",
+      "--epochs",
+      "100",
+      "--size",
+      "small",
+      "--continue-from",
+      "results/metrics/spatialnet_full_source_local",
+      "--stop-after-update",
+      "10001"
+    ],
+    "needs": [
+      "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+      "results/logs/spatialnet_recovered_mixer_parity.json",
+      "results/metrics/spatialnet_full_source_recovery/milestone_2100.json"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_full_source_recovery/epoch_001.json",
+      "results/metrics/spatialnet_full_source_recovery/validation_001.json",
+      "results/metrics/spatialnet_full_source_recovery/milestone_10001.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_spatialnet_first_original_epoch",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_spatialnet_first_original_epoch",
+      "results/metrics/spatialnet_full_source_recovery/epoch_001.json",
+      "results/metrics/spatialnet_full_source_recovery/validation_001.json",
+      "results/metrics/spatialnet_full_source_recovery/milestone_10001.json"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_full_source_recovery/epoch_001.json",
+      "results/metrics/spatialnet_full_source_recovery/validation_001.json",
+      "results/metrics/spatialnet_full_source_recovery/milestone_10001.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_spatialnet_first_original_epoch.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "spatialnet_first_epoch_heldout",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_trained_original_asr",
+      "--training-run",
+      "results/metrics/spatialnet_full_source_recovery",
+      "--epoch",
+      "1",
+      "--development",
+      "results/metrics/spatialnet_full_source_recovery/validation_001.json",
+      "--output",
+      "results/metrics/spatialnet_full_source_recovery/test_epoch_001"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_full_source_recovery/epoch_001.json",
+      "results/metrics/spatialnet_full_source_recovery/validation_001.json",
+      "results/metrics/spatialnet_full_source_recovery/milestone_10001.json"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_full_source_recovery/test_epoch_001/completion.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_spatialnet_first_epoch_heldout",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_spatialnet_first_epoch_heldout",
+      "results/metrics/spatialnet_full_source_recovery/test_epoch_001/completion.json"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_full_source_recovery/test_epoch_001/completion.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_spatialnet_first_epoch_heldout.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "spatial_voice_choice",
+    "argv": [
+      "/home/yereum/proj/multi-speaker/motivation_exp/.venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_corpus_voice_choice"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_corpus_voice_choice/predictions_complete.json"
+    ],
+    "gpu": true,
+    "needs": [
+      "results/metrics/spatialnet_thousand_updates_libricss/inference_complete.json",
+      "results/logs/serial_experiments/publication_words.published.json"
+    ],
+    "env": {
+      "HF_HUB_OFFLINE": "1"
+    }
+  },
+  {
+    "name": "spatial_voice_score",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_corpus_voice_scoring"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_corpus_voice_choice/all/summary.json"
+    ],
+    "gpu": false,
+    "needs": [
+      "results/metrics/spatialnet_corpus_voice_choice/predictions_complete.json"
+    ]
+  },
+  {
+    "name": "publication_voice",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_voice",
+      "results/metrics/spatialnet_corpus_voice_choice/all/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_voice.published.json"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_corpus_voice_choice/all/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_adapt_test_all",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_local_kd_workflow",
+      "--split",
+      "test"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/first.json",
+      "results/metrics/mca_five_epoch_local_teacher/cohort_cost_at_first_recording.json",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/error_components.json",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "mca_turns_test_all",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.mca_kd_turns",
+      "--split",
+      "test"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_all/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_changes_test_all",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.mca_kd_error_budget",
+      "--split",
+      "test"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_all/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_all/error_components.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_local_KD",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_local_KD",
+      "results/metrics/mca_five_epoch_local_teacher/dev/summary.json",
+      "results/metrics/mca_five_epoch_local_teacher/test/summary.json",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/summary.json",
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_all/summary.json"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/summary.json",
+      "results/metrics/mca_five_epoch_local_teacher/test/summary.json",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/summary.json",
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_all/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_local_KD.published.json"
+    ]
+  },
+  {
+    "name": "notsofar_device_training_time",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.notsofar_adaptation_time"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_adaptation/measured_device_training_time.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/test/scores_first_pair/KD.json",
+      "results/metrics/notsofar_device_adaptation/dev/scores/KD.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_device_full_training_cost",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.notsofar_adaptation_time",
+      "--full"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_adaptation/test/scores/training_cost.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/measured_device_training_time.json",
+      "results/metrics/notsofar_device_adaptation/test/scores/synthesis.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_device_synthesis_full",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_adaptation_synthesis",
+      "--split",
+      "test"
+    ],
+    "needs": [
+      "results/metrics/notsofar_challenge_nsd_spatial/test/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_adaptation/test/scores/synthesis.json"
+    ]
+  },
+  {
+    "name": "notsofar_device_synthesis_full_support",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_adaptation_support",
+      "test/scores"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/test/scores/synthesis.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_adaptation/test/scores/support.json"
+    ]
+  },
+  {
+    "name": "publication_notsofar_device_synthesis_full",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_device_synthesis_full",
+      "results/metrics/notsofar_device_adaptation/test/scores/support.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/test/scores/support.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_device_synthesis_full.published.json"
+    ]
+  },
+  {
+    "name": "notsofar_device_kd_full",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_device_kd",
+      "--split",
+      "test"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/test/scores/synthesis.json",
+      "results/metrics/mca_reconstructed_teacher/completion.json",
+      "results/metrics/notsofar_device_adaptation/dev/scores/KD.json",
+      "results/metrics/notsofar_device_adaptation/test/scores/training_cost.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_device_adaptation/test/scores/KD.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "publication_notsofar_device_kd_full",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_device_kd_full",
+      "results/metrics/notsofar_device_adaptation/test/scores/KD.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/test/scores/KD.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_device_kd_full.published.json"
+    ]
+  },
+  {
+    "name": "native_actions_full",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_actions",
+      "test/scores"
+    ],
+    "outputs": [
+      "results/recovery_oracle/notsofar_native_actions/test/scores/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_channel_fusion/test/scores/summary.json",
+      "results/metrics/notsofar_challenge_nsd_spatial/test/scores/summary.json",
+      "results/metrics/notsofar_device_adaptation/test/scores/KD.json",
+      "results/recovery_oracle/notsofar_native_actions/dev/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "native_actions_full_figure",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_native_actions_figure",
+      "test/scores"
+    ],
+    "outputs": [
+      "results/recovery_oracle/notsofar_native_actions/test/scores/figure.json"
+    ],
+    "needs": [
+      "results/recovery_oracle/notsofar_native_actions/test/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_native_actions_full",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_native_actions_full",
+      "results/recovery_oracle/notsofar_native_actions/test/scores/figure.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_native_actions_full.published.json"
+    ],
+    "needs": [
+      "results/recovery_oracle/notsofar_native_actions/test/scores/figure.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_adapted_separation_full",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_adapted_separation",
+      "test/scores"
+    ],
+    "needs": [
+      "results/metrics/notsofar_device_adaptation/test/scores/KD.json",
+      "/dev/shm/multispeaker_native_whisper/ready.json",
+      "results/metrics/notsofar_adapted_separation/dev/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_adapted_separation/test/scores/summary.json"
+    ],
+    "gpu": true
+  },
+  {
+    "name": "notsofar_separation_damage_full",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_separation_damage",
+      "test/scores"
+    ],
+    "needs": [
+      "results/metrics/notsofar_adapted_separation/test/scores/summary.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_separated_words/test/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_notsofar_adapted_separation_full",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_notsofar_adapted_separation_full",
+      "results/metrics/notsofar_adapted_separation/test/scores/summary.json",
+      "results/failure_analysis/notsofar_separated_words/test/scores/summary.json"
+    ],
+    "needs": [
+      "results/metrics/notsofar_adapted_separation/test/scores/summary.json",
+      "results/failure_analysis/notsofar_separated_words/test/scores/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_notsofar_adapted_separation_full.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_sc_array_oracle",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_sc_array_oracle"
+    ],
+    "needs": [
+      "results/failure_analysis/notsofar_initializer_full/summary.json"
+    ],
+    "outputs": [
+      "results/recovery_oracle/notsofar_sc_array/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "notsofar_enrollment_support",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.notsofar_nsd_support"
+    ],
+    "needs": [
+      "results/failure_analysis/notsofar_initializer_full/summary.json"
+    ],
+    "outputs": [
+      "results/failure_analysis/notsofar_nsd_support/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "spatialnet_intermediate_dev_2100",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_intermediate_dev",
+      "2100"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_intermediate_dev/2100/summary.json"
+    ],
+    "needs": [
+      "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+      "results/metrics/spatialnet_full_source_recovery/milestone_2100.pt"
+    ],
+    "gpu": false,
+    "env": {
+      "OMP_NUM_THREADS": "3",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "3"
+    }
+  },
+  {
+    "name": "publication_spatialnet_intermediate_dev_2100",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_spatialnet_intermediate_dev_2100",
+      "results/metrics/spatialnet_intermediate_dev/2100/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_spatialnet_intermediate_dev_2100.published.json"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_intermediate_dev/2100/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "spatialnet_intermediate_dev_1000",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.spatialnet_intermediate_dev",
+      "1000"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_intermediate_dev/1000/summary.json"
+    ],
+    "needs": [
+      "/dev/shm/multispeaker_libricss_asr/verified_recovery.json",
+      "results/metrics/spatialnet_thousand_updates_libricss/optimizer_state.pt",
+      "results/metrics/spatialnet_intermediate_dev/2100/summary.json"
+    ],
+    "gpu": false,
+    "env": {
+      "OMP_NUM_THREADS": "3",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "3"
+    }
+  },
+  {
+    "name": "publication_spatialnet_intermediate_dev_1000",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_spatialnet_intermediate_dev_1000",
+      "results/metrics/spatialnet_intermediate_dev/1000/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_spatialnet_intermediate_dev_1000.published.json"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_intermediate_dev/1000/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "rsl_channel_subsets_first",
+    "argv": [
+      ".venv-phasecoder/bin/python",
+      "-u",
+      "-m",
+      "experiments.rsl_channel_subsets",
+      "--first"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/channel_subsets/first.json"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/whole_test_directory.json"
+    ],
+    "gpu": false,
+    "env": {
+      "JAX_PLATFORMS": "cpu",
+      "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
+  },
+  {
+    "name": "rsl_channel_subsets_full",
+    "argv": [
+      ".venv-phasecoder/bin/python",
+      "-u",
+      "-m",
+      "experiments.rsl_channel_subsets"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/channel_subsets/inference_complete.json"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/channel_subsets/first.json"
+    ],
+    "gpu": false,
+    "env": {
+      "JAX_PLATFORMS": "cpu",
+      "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
+  },
+  {
+    "name": "rsl_channel_subsets_score",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.rsl_channel_subset_scores"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/channel_subsets/scores/summary.json"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/channel_subsets/inference_complete.json"
+    ],
+    "gpu": false,
+    "env": {
+      "JAX_PLATFORMS": "cpu",
+      "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
+  },
+  {
+    "name": "publication_rsl_channel_subsets",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_rsl_channel_subsets",
+      "results/metrics/phasecoder_rsl_test/channel_subsets/scores/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_rsl_channel_subsets.published.json"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/channel_subsets/scores/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "rsl_gain_channel_interaction",
+    "argv": [
+      ".venv-phasecoder/bin/python",
+      "-u",
+      "-m",
+      "experiments.rsl_gain_channel_interaction"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/channel_subsets/scores/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/channel_subsets/gain_interaction/inference_complete.json"
+    ],
+    "gpu": false,
+    "env": {
+      "JAX_PLATFORMS": "cpu",
+      "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    }
+  },
+  {
+    "name": "rsl_gain_channel_interaction_score",
+    "argv": [
+      ".venv/bin/python",
+      "-u",
+      "-m",
+      "experiments.rsl_gain_channel_interaction",
+      "--score"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/channel_subsets/gain_interaction/inference_complete.json"
+    ],
+    "outputs": [
+      "results/metrics/phasecoder_rsl_test/channel_subsets/gain_interaction/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_rsl_gain_channel_interaction",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_rsl_gain_channel_interaction",
+      "results/metrics/phasecoder_rsl_test/channel_subsets/gain_interaction/summary.json"
+    ],
+    "needs": [
+      "results/metrics/phasecoder_rsl_test/channel_subsets/gain_interaction/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_rsl_gain_channel_interaction.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_condition_effects_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.mca_adaptation_conditions",
+      "dev"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/summary.json",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/error_components.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/condition_effects.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_mca_condition_effects_dev",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_mca_condition_effects_dev",
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/condition_effects.json"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/condition_effects.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_mca_condition_effects_dev.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "mca_condition_effects_test",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.mca_adaptation_conditions",
+      "test"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_all/summary.json",
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_all/error_components.json"
+    ],
+    "outputs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_all/condition_effects.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_mca_condition_effects_test",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_mca_condition_effects_test",
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_all/condition_effects.json"
+    ],
+    "needs": [
+      "results/metrics/mca_five_epoch_local_teacher/test/failure_all/condition_effects.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_mca_condition_effects_test.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "ramc_eda_verified",
+    "argv": [
+      ".venv-gpu/bin/python",
+      "-u",
+      "-m",
+      "experiments.ramc_eda_inference"
+    ],
+    "needs": [
+      "results/metrics/ramc_official_member_identity/complete.json"
+    ],
+    "outputs": [
+      "results/metrics/ramc_eda/complete.json"
+    ],
+    "gpu": false,
+    "env": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "2"
+    }
+  },
+  {
+    "name": "ramc_participant_counts_ta",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.ramc_reference_counts",
+      "ta"
+    ],
+    "needs": [
+      "results/metrics/ramc_official_member_identity/complete.json"
+    ],
+    "outputs": [
+      "results/metrics/ramc_reference_counts/ta/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_ramc_participant_counts_ta",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_ramc_participant_counts_ta",
+      "results/metrics/ramc_reference_counts/ta/summary.json"
+    ],
+    "needs": [
+      "results/metrics/ramc_reference_counts/ta/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_ramc_participant_counts_ta.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "ramc_participant_counts_eda",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.ramc_reference_counts",
+      "eda"
+    ],
+    "needs": [
+      "results/metrics/ramc_official_member_identity/complete.json",
+      "results/metrics/ramc_eda/complete.json"
+    ],
+    "outputs": [
+      "results/metrics/ramc_reference_counts/eda/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_ramc_participant_counts_eda",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_ramc_participant_counts_eda",
+      "results/metrics/ramc_reference_counts/eda/summary.json"
+    ],
+    "needs": [
+      "results/metrics/ramc_reference_counts/eda/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_ramc_participant_counts_eda.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "native_whisper_timing_10",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.notsofar_asr_timing",
+      "10"
+    ],
+    "needs": [
+      "results/metrics/notsofar_native_whisper/test/MTG_32000/mc_plaza_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32000/mc_rockfall_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32003/mc_plaza_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32003/mc_rockfall_2/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32004/mc_plaza_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32004/mc_rockfall_2/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32005/mc_plaza_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32005/mc_rockfall_2/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32006/mc_plaza_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32006/mc_rockfall_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32007/mc_plaza_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32007/mc_rockfall_2/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32008/mc_plaza_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32008/mc_rockfall_2/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32009/mc_plaza_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32009/mc_rockfall_2/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32020/mc_plaza_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32020/mc_rockfall_2/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32021/mc_plaza_0/complete.json",
+      "results/metrics/notsofar_native_whisper/test/MTG_32021/mc_rockfall_2/complete.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_native_whisper/test/timing_10_meetings/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "native_whisper_timing_80",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.notsofar_asr_timing",
+      "80"
+    ],
+    "needs": [
+      "results/metrics/notsofar_native_whisper/test/inference_complete.json"
+    ],
+    "outputs": [
+      "results/metrics/notsofar_native_whisper/test/timing_80_meetings/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_training_time_evidence",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_training_time_evidence",
+      "results/metrics/spatialnet_first_epoch_inputs/plan.json",
+      "results/metrics/spatialnet_intermediate_dev/2100/summary.json",
+      "results/metrics/notsofar_native_whisper/test/timing_10_meetings/summary.json",
+      "results/metrics/ramc_reference_counts/eda/summary.json"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_first_epoch_inputs/plan.json",
+      "results/metrics/spatialnet_intermediate_dev/2100/summary.json",
+      "results/metrics/notsofar_native_whisper/test/timing_10_meetings/summary.json",
+      "results/metrics/ramc_reference_counts/eda/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_training_time_evidence.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "spatialnet_dev_condition_2100",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.spatialnet_checkpoint_words",
+      "2100"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_intermediate_dev/2100/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_intermediate_dev/condition_2100/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_spatialnet_dev_condition_2100",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_spatialnet_dev_condition_2100",
+      "results/metrics/spatialnet_intermediate_dev/condition_2100/summary.json"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_intermediate_dev/condition_2100/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_spatialnet_dev_condition_2100.published.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "spatialnet_dev_condition_paired",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "experiments.spatialnet_checkpoint_words",
+      "paired"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_intermediate_dev/2100/summary.json",
+      "results/metrics/spatialnet_intermediate_dev/1000/summary.json"
+    ],
+    "outputs": [
+      "results/metrics/spatialnet_intermediate_dev/condition_paired/summary.json"
+    ],
+    "gpu": false
+  },
+  {
+    "name": "publication_spatialnet_dev_condition_paired",
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "scripts.guarded_publication",
+      "publication_spatialnet_dev_condition_paired",
+      "results/metrics/spatialnet_intermediate_dev/condition_paired/summary.json"
+    ],
+    "needs": [
+      "results/metrics/spatialnet_intermediate_dev/condition_paired/summary.json"
+    ],
+    "outputs": [
+      "results/logs/serial_experiments/publication_spatialnet_dev_condition_paired.published.json"
+    ],
+    "gpu": false
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "epochs": 20,
+  "updates": 240,
+  "train_scenes": 6,
+  "validation_scenes": 6,
+  "train_windows": 12,
+  "validation_windows": 12,
+  "before": {
+    "mask_mae": 0.47320122313845536,
+    "activity_bce": 0.5748898442094507,
+    "total": 1.0480910674248958
+  },
+  "after": {
+    "mask_mae": 0.26301831336776066,
+    "activity_bce": 0.12697094083492247,
+    "total": 0.38998924736160384
+  },
+  "peak_gpu_bytes": 13874223104,
+  "training_wall_s": 135.76438856602908,
+  "minimum_mask_to_nsd_gradient": 3.066010023644594e-08,
+  "weights_sha256": "5a5aca036326f8d39b2a65cd1e14e911002a2d35ebb05ed45c7df74f642c482a",
+  "epoch_sha256": {
+    "epoch_00.json": "88e5a56340dcc0998c5c32145a13987e1835ccee2c39bda7dad88a5429b1c871",
+    "epoch_01.json": "bedd0923abaf655886a452d5f782229e0370a503c9dd3aa1498d8dfd368f7906",
+    "epoch_02.json": "04e20b9184ff9f3dfd2783a1be8ad3ac3daed4dabb31a312819e8dd197702107",
+    "epoch_03.json": "27f30d3af199b9d81c38a41133006f95dfa10737312b2edd75703487a8af0532",
+    "epoch_04.json": "7772dbe5eda04b0dadda1d94e79862556763c4b5f07fb757cbb6a7c8e453b40b",
+    "epoch_05.json": "9ac3a84a923ee3eb862eefd16ff6555bb98863fd81b85cc1e1428f2883720b02",
+    "epoch_06.json": "e0117f11fd6444621dafb94c9e50ca8b8b1b4d8922cbe5f615b0bb101aa891f4",
+    "epoch_07.json": "9a2fcdaab5dc2bec7df44f768515f64b5dffaaa7a5662faeaa1e9e83e587007d",
+    "epoch_08.json": "6eabf4ef7e4ee8f0cc448c0b797e52877e3e194ae38c5a8aba3aee31b48dcd23",
+    "epoch_09.json": "dba0407780a91b22304235c2dc2e3db578ecfd932db452dbc903464b5f038c6b",
+    "epoch_10.json": "e9b15069363cb40e8581e85ee70f98fa7a56511a19a7c7e4c404789403093b66",
+    "epoch_11.json": "1651dc6e410ecb06d779dce1fd4ef8150e0b810d566fd0e2c28f00d8a455ed74",
+    "epoch_12.json": "8d2afb0f7bc692edac2d953f564f068ea44fd74454101c2d2c4122a5504bfce4",
+    "epoch_13.json": "53f679e141b52fcb9908cfc510551042091b024a1e62c65422eaa0df29abde55",
+    "epoch_14.json": "4ea05d871a622f2be940a13556cbc3e68f7862b3672d8615bb1b5fe85d7cdc59",
+    "epoch_15.json": "b3057d8137327e6a749b34fe742eab4064c456b6401ab7dcf680b48466eb0c28",
+    "epoch_16.json": "0a4f688b791760564d443d6a9ec8dd7ec432db12d3d552cf94c90bc5245998ac",
+    "epoch_17.json": "3f219b3a43a1f8184e4826cf7d29763854898b7197db5c0d36324986b2dc0cee",
+    "epoch_18.json": "cfcc81e9b039efc089c628cb773fc25335c9bc264cb06f67b5c546f96192d43a",
+    "epoch_19.json": "fb2230a824ac324253cc821640f720b619af0706fbea2996ff3221c87012cfc1",
+    "epoch_20.json": "3f9a3996dd360bf643faf7d6509eb29c3b00e16ca584d16bf5f6b746cb7fea09"
+  },
+  "inputs": {
+    "configs/mca_joint_long_context.json": "6e558a2d3dbf94b1405946e4ec38c14106c19cdc6f30b4dd89c2030197496324",
+    "data_external/mca_joint_context/receipt.json": "e12c8234d73b54811da27df7b69ca9b8266629b8d371707722a2c9e4b700b830",
+    "results/metrics/mca_joint_original_crops/features.json": "83aaa3782ff9426d6f9d83478be72b7c166a8768c41b86ef362329b7bcfa9e01",
+    "checkpoints/dcf_ds/SC_DCF_DS.model": "1036bca55b9737f41eed52fc7e4292a805798027e13af45119f920e249ea4091",
+    "vendor/nsd_ms2s/exp/nnet3_recipe_ivector/ivectors_chime7_train_array_Oracle/ivectors_spk.txt": "1c36b9244fd6eff583117d3f36cb4cd990a4810113500932dd79d11418a0437b",
+    "/home/yereum/proj/multi-speaker/own/baseline/experiments/mca_joint_long_context.py": "5f60fe36b84f0c1e5f7ddbffd459b204ce9bc4c88a23e584ddf370cbb54f2021",
+    "baselines/mca_dcf_ds/windowed_nsd.py": "fc698c0a24f32076bdffda918b56eb1fcb15d0fc1d71a25deff67c6ca210a444",
+    "experiments/mca_joint_original_crops.py": "cfab6635e607ab1f140efc7a0f66de146ed234b5aaddc5c1e3e34c59fd74b61f"
+  },
+  "device": "NVIDIA GeForce RTX 5080",
+  "scope": "Paper 12.8-second multichannel analysis on actual isolated original scenes. The predecessor's standalone NSD receives the same native 10 ms Kaldi features and 800-frame clock as the registered 3 s branch. Average its probabilities over complete overlapping native windows before gathering the physically aligned separator frame centers. These implementation choices, oracle speaker enrollment and 12 source windows do not reproduce the unavailable full author training corpus."
+}

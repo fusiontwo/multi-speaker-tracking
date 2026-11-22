@@ -1,0 +1,266 @@
+     The Idiap Wolf Corpus: Exploring Group Behaviour in a
+                Competitive Role-Playing Game
+
+                                                         ∗
+                                  Hayley Hung                                                     Gokul Chittaranjan
+             Informatics Institute, University of Amsterdam                                      IDIAP Research Institute
+                           Science Park 904                                                          Rue Marconi 19
+                      1098 XG , The Netherlands                                                    CH-1920 Switzerland
+                                H.Hung@uva.nl                                              Gokul.Thattaguppa@idiap.ch
+
+ABSTRACT                                                                             [8], and interest [6] have been addressed under multi-party
+In this paper we present the Idiap Wolf Database. This is a                          conversational conditions, to our knowledge, there has been
+audio-visual corpus containing natural conversational data                           no multi-modal corpus that has been used to capture infor-
+of volunteers who took part in a competitive role-playing                            mation in a competitive setting where the roles of each of
+game. Four groups of 8-12 people were recorded. In total,                            the participants is not universally transparent. The compet-
+just over 7 hours of interactive conversational data was col-                        itive aspect of the game means that some players will need
+lected. The data has been annotated in terms of the roles                            to deceive others which will lead to their behaviour being
+and outcomes of the game. There are 371 examples of dif-                             affected by the stress of having to lie. This corpus serves
+ferent roles played over 50 games. Recordings were made                              to enrich the pool of behaviours that can be observed and
+with headset microphones, an 8-microphone array, and 3                               analysed using existing publicly available corpora.
+video cameras and are fully synchronised. The novelty of                                Investigating deception in a controlled environment is not
+this data is that some players have deceptive roles and the                          an entirely new research area. The Columbia/SRI/Colorado
+participants do not know what roles other people play.                               (CSC) Corpus [7] was developed for the purposes of provid-
+                                                                                     ing clean train and test data for analysing deceptive speech.
+Categories and Subject Descriptors                                                   In their scenario, conversations were recorded in dyads where
+H.3.1 [Information Storage and Retrieval]: Content                                   a subject was encouraged to lie to a confederate. In this
+Analysis and Indexing Methods                                                        scenario, the subjects were led to believe that the confed-
+                                                                                     erate was unaware of possible deception. Experiments were
+General Terms                                                                        carried out on the corpus by assuming that deceptive be-
+Multimodal, Database                                                                 haviour could be detected by changes in the subject’s speech
+Keywords                                                                             patterns. Other research has been carried out in the social
+                                                                                     sciences to understand deceptive behaviour but also using
+deception, human behaviour, multi-party, corpus                                      dyadic conversational data. To our knowledge, the Idiap
+1. BACKGROUND                                                                        Wolf Database is the first dataset recorded that captures
+  In recent years, the automatic analysis of human behaviour                         deceptive behaviour in a group conversational scenario.
+in group conversational settings has become a growing area                           2.   THE “WEREWOLF” GAME
+of research [11, 4, 9, 5, 13, 6, 8, 14]. Different corpora                             The scenario of the data is mainly focussed on a group
+have been used (e.g., the M4 meeting corpus,1 and the AMI                            of people playing a conversational role playing game. “Are
+corpus 2 ), or created for this purpose (e.g., the Mission Sur-                      you a Werewolf?” is an RPG suited for large groups and is
+vival Corpus,3 Free Talk,4 or the Canal 9 Political Debates5 )                       a game of accusations, lying, second-guessing, assassination
+While behavioural traits such as personality [4], dominance                          and mob hysteria [12]. The game is directed by a narrator
+∗The author was working at Idiap Research Institute,                                 and the players are randomly divided into villagers and were-
+                                                                                     wolves; some villagers can also have special roles (explained
+Switzerland when this work was carried out.
+1                                                                                    subsequently).
+  http://www.idiap.ch/mmm/corpora/m4-corpus
+2                                                                                      The game proceeds in two alternating phases. (1) The
+  http://corpus.amiproject.org/
+3
+  http://i3.fbk.eu/en/resources/ms2                                                  night-phase; in which the villagers are asleep (have their
+4
+  http://freetalk-db.sspnet.eu/files/                                                eyes closed) and the werewolves kill a villager of their choice
+5
+  http://canal9-db.sspnet.eu                                                         (they make their decision in a discrete manner, so that it is
+                                                                                     not revealed to anybody except for the narrator). (2) The
+                                                                                     day-phase; the narrator reveals who the werewolves killed.
+                                                                                     In this phase, all alive players can talk freely and decide
+Permission to make digital or hard copies of all or part of this work for            whom they believe to be a werewolf. The werewolves in this
+personal or classroom use is granted without fee provided that copies are            phase have to protect their real identity by trying to get
+not made or distributed for profit or commercial advantage and that copies           an innocent villager lynched, without attracting suspicion.
+bear this notice and the full citation on the first page. To copy otherwise, to      Players who are still alive decide collectively by voting to
+republish, to post on servers or to redistribute to lists, requires prior specific   decide who should be lynched. The voting must be cast
+permission and/or a fee.
+MM’10, October 25–29, 2010, Firenze, Italy.                                          before the end of that day. In each day phase, the total time
+Copyright 2010 ACM 978-1-60558-933-6/10/10 ...$10.00.                                that the players can discuss is calculated by accumulating 2
+Figure 1: Video sample from right, front and left
+cameras (Right-Left). For privacy reasons, this is
+the sole image that can be shown from the data set.
+
+minutes per alive player. If a lynching is not made before
+the time is up, no-one is killed. Once someone is lynched,
+they are out of the game and may not speak. The game ends             Figure 3: Organization of the Werewolf Corpus
+when all werewolves are killed (villagers win) or the number     among the participants. Each group spent the initial part of
+of werewolves and villagers become equal (werewolves win).       the recording learning the rules of the game together. The
+   Some players in the game can have several special roles       rules were distributed randomly to each of the players so that
+[12]. Of these, we used two special roles that help villagers    they would need to work together to make sense of the rules
+identify the werewolves. (1) The seer - who can determine        (which are provided as a text document in the corpus). This
+the true identity of any one person during the night-phase.      also provided an opportunity to record the group interacting
+This is done by the narrator asking the seer to discretely       in non-game conditions.
+point a person after the werewolves have made their choice in      The video was recorded using three horizontally mounted
+the night-phase. (2) The little girl, who can watch the game     cameras at 30 fps and at a distance from the subjects so that
+with her eyes open in any phase of the game. However, if the     faces are captured at about 30-40 pixels in height. Audio was
+little girl’s identity becomes known to the werewolves, they     recorded from head-mounted omni-directional microphones
+almost certainly kill the little girl, to avoid complications.   and an array microphone (containing 8 microphones) placed
+This requires her to be discrete in “spying” other players.      at the centre at 48kHz. Figs. 1 and 2 show a sample of
+                                                                 the visual data and the game room layout respectively. A
+3. DESCRIPTION OF THE DATA                                       total of 81.17 hours of audio-visual data from 7.3 hours of
+                                                                 recordings was collected. In total, there are 50 day-phase
+                                                                 games, which are divided per group as shown in Table 1.
+                                                                          Group ID                  1     2   3    4
+                                                                          Number of players         10    8   10   12
+                                                                          Number of Day-phases      13    8   10   19
+                                                                      Table 1: The number of day-phases per group.
+                                                                   The average length of each day-phase, depending on the
+                                                                 group size or the number of alive players, is shown in Table 2.
+                                                                 The summary also shows the number of day phases or data
+                                                                 points depending on the size of the group. In general, odd
+                                                                 numbers of alive players tended to have fewer data points
+    Figure 2: The layout of the recording room                   because there tend to be two-deaths per night-day cycle and
+                                                                 games always start with even numbers of players.
+   The Idiap Wolf Database can be accessed from http://
+www.idiap.ch/dataset/wolf-database.      Our recordings con-     4.     LABELLING AND ANNOTATION
+tain 2 werewolves per game, with optionally a seer and/or           In the corpus, there are four possible roles that the par-
+a little girl. The choice of whether these roles existed in a    ticipants can play in the game. These are shown in Table 3
+game as well as the assignments were made at random. The         including the number of examples or data points observed
+organization of the corpus is given in Fig. 3. The data set      for each role. In addition to these roles, the lynching de-
+consists of audio-visual recordings of 15 games played by 4      cision by the group provides labels for each player’s role
+groups of people. The participants were volunteers from the      relative to the outcome of each day-phase, as shown in Ta-
+research community at the Idiap Research Institute. In total     ble 4. Start and end times of each game as well as who is
+36 different people were recorded for the data set. In addi-     killed in each game phase are also included. Finally, some
+tion to the players, one person acted as a moderator to guide    reference segmentations for speaking activity are provided
+the proceedings of the game. All participants consented to       which is described in more detail in the next section.
+have their data used for research purposes.                      5.     PRELIMINARY RESULTS
+   All participants who volunteered for the recordings were         An initial study was carried out on half of the data set
+not required to prepare anything before playing the game.        in [2] using a Relevance Vector Machine [1] that trained
+Each group also had a discussion phase at the start of the       a speaker-independent model for classifying the L and N L
+session, so that players could familiarize themselves with the   classes using normalized non-verbal audio cues of all the
+rules of the game. Most participants did not know the rules      players in the data set. Using the same method [2], we
+of the game. The rules of the game were written down,            provide some preliminary results over the complete data.
+and divided into parts that were then randomly distributed       Features were extracted using the audio signal collected from
+    Number of alive players                 3        4        5         6         7         8         9        10        11       12
+    Number of day-phases                    1        3        3        10         4         11        4        8         3        3
+        Duration (s)                      76.00    186.67   67.33     307.7     409.25    437.00    450.75   568.00    418.33   243.33
+       Table 2: The average day-lengths (seconds) and number of occurrences of different group sizes.
+
+        Class               Pts Description                                       Feature          Description
+                                                                                   Name
+       Liar (L)             81     Werewolves,
+                                   {SL}∪{U SL}                                 Total Speaking      Ratio of number of frames with
+                                                                               Length (T SL)       speaker-activity to the duration of
+    Non-Liar (N L)          290 Villagers and Special                                              the day.
+                                Roles, {SV }∪{N V }
+                                                                                 mean Pitch        Mean and standard deviation (SD) of
+  Special Role 1 (S)        72     Seer, {S}⊂{N L}                                 (µF 0)          the median pitch values for each turn
+ Special Role 2 (LG)        36     Little Girl, {LG}⊂{N L}                                         (computed using [3]).
+                                                                               mean Speaking       Mean and SD value of speaking rate
+Table 3: Number of examples (Pts) per role. See
+                                                                                Rate (µSR)         (computed from [10])
+Table 4 for other role abbreviations.
+                                                                                Total Energy       The sum of the energies of all frames
+      Class            Pts Description                                             (T E)           on audio in a given speaker turn (see
+                                                                                                   Equation 1).
+ Suspected Player      42    Lynched                players,
+      (SP )                  {U SL}∪{SV }                                          Table 5: Features extracted per day-phase
+  Normal Player        329 Players  not             lynched,
+                                                                              where Di , Ei refer to the ith row of D and E respectively.
+     (N P )                {SL}∪{N V }
+                                                                              A threshold was determined empirically to obtain the voice
+  Successful Liar      66    A werewolf surviving the                         activity in the group using D. The channel having the high-
+      (SL)                   day-phase without being                          est energy for the frames with voice activity was labelled as
+                             lynched.                                         having voice activity. The output of the voice activity de-
+   Unsuccessful        15    A werewolf lynched by the                        tector is stored in binary format where a “1” represents the
+   Liar (U SL)               villagers during the day-                        presence of voice activity in a 32ms window of the energy.
+                             phase.                                           Each window was also shifted by 16ms.
+                                                                                 For simplicity, we have assumed that two people are not
+    Suspicious         27    A villager mistaken for a                        speaking simultaneously. Previously [2], we used a more so-
+   Villager (SV )            werewolf and lynched dur-                        phisticated VAD which could detect multiple simultaneous
+                             ing the day-phase                                speakers. We found that there was not a significant differ-
+ Normal Villager       263 A villager not killed in the                       ence in both the VAD performance for the features we used
+     (N V )                day-phase                                          and also the liar/ non-liar detection performance.
+                                                                                 The VAD was qualitatively satisfactory upon inspection
+              Table 4: Outcome statistics                                     of several random files. Furthermore, we evaluated the out-
+                                                                              put of the VAD using 1-minute of manually segmented audio
+                                                                              from an 8-speaker game, during a period when the players
+the headset microphones by sub-sampling the signal to 8kHz                    were very active in their discussions. The false-rejection rate
+at 16-bit precision and passing the result through a voice                    averaged over all players, for silence and speech was 1.03%
+activity detector (VAD). We used an energy threshold to                       and 1.07% respectively. The average, highest and lowest
+detect voice activity. The speaking energy of person i in a                   percentage of speech activity in the 1 minute duration was
+speech frame f of size K was estimated using the equation:                    14.95%, 29% and 1.94% respectively. The reference segmen-
+                                 K
+                                 X                                            tations are also provided in the corpus.
+                     Ei,f =            |xf (n)|,                (1)              The output of the voice activity detector and the sub-
+                                 n=1                                          sampled audio were used to extract a selection of non-verbal
+                                                                              features, which are summarised in Table 5. For each feature,
+where xf (n) is the nth sample in frame f and K was chosen                    the classification experiments were run 200 times on different
+as 256 samples (32ms) for 8kHz audio with an overlap of                       subsets of the data. The evaluation was carried out in a sim-
+16ms between consecutive frames.                                              ilar manner to leave-4-out cross validation. However, since
+  The energy of all the head-set audio was computed to                        there is a large imbalance between the L and N L classes,
+give a matrix E ∈ RN ×F , where N is the number of partici-                   the training data was under-sampled for the N L class such
+pants in the recording and F is the number of frames. Since                   that the two classes had equal numbers of points. We see
+the audio channels were synchronized, the following matrix                    that the best performance was achieved when the total en-
+D ∈ RN ×F was computed, so that the values of each frame                      ergy feature is used. Therefore, for our data, liars tend to
+in D containing voice activity from the person wearing the                    have more discriminative differences in their speaking en-
+microphone would have a higher value than the frames that                     ergy. This performed significantly better than the baseline,
+do not. For each person i, Di was defined as,                                 which would always classify a test example as a liar. Table
+                              N                                               6 shows the mean f-measure for 200 runs.
+                              X
+                    Di =               Ei − En ,                (2)
+                            n=1,n6=i
+         Feature               FL       FN L    Mean F            It can also be used for testing feature extraction systems.
+           T SL               0.63      0.23       0.43           Initial experiments on the data show that it captures nat-
+           TE                 0.68      0.5        0.59           ural behaviour well and can be used for a wider variety of
+           µSR                0.65      0.15        0.4           experiments. To our knowledge, this is the only publicly
+           µF 0               0.63      0.28       0.45           available corpus that provides audio-visual recordings of de-
+                                                                  ceptive behaviour in a group conversation scenario.
+         Baseline              0.67      0         0.33
+                                                                  Acknowledgements
+Table 6: Results of automatically detecting liars (L)             The collection of this corpus has been supported by Euro-
+and non-liars (N L) using RVMs. Results are re-                   pean IST Program Project FP6-033812 (AMIDA). Thanks
+ported in terms of mean f-measure. See Table 5 for                to Bastien Crettol and Olivier Masson for their assistance
+a summary of the feature descriptions.                            with the data collection and to Daniel Gatica-Perez for his
+                                                                  valuable guidance. We also thank all the volunteers who
+                                                                  gave up their free time to take part in these recordings.
+6. DISCUSSION
+   Our preliminary tests have only been carried out on two        8.   REFERENCES
+of the possible annotated classes in the data. Tables 3 and 4      [1] C. M. Bishop. Pattern Recognition and Machine Learning.
+show that there are a number of roles and also derived classes         Springer, August 2006.
+based on the outcomes of each day-phase. Therefore, there          [2] G. Chittaranjan and H. Hung. Are you a werewolf?
+is scope to carry out experiments on group behaviour such              detecting deceptive roles and outcomes in a conversational
+                                                                       role-playing game. In Proc. IEEE Int. Conf. on Acoustics,
+as predicting who will be killed at the end of a day, who will         Speech and Signal Processing (ICASSP), 2010.
+be suspected incorrectly, who is good or bad at lying etc.         [3] A. De Chevigne and H. Kawahara. Yin, a fundamental
+In addition to studying deceptive behaviour and roles, the             frequency estimator for speech and music. Acoustical
+data has many more potential applications.                             Society of America, 2002.
+   From a behavioural perspective, games were often driven         [4] W. Dong, B. Lepri, A. Cappelletti, A. S. Pentland,
+by one or two players who led the collective decision process,         F. Pianesi, and M. Zancanaro. Using the influence model to
+providing many examples of agreement and disagreement                  recognize functional roles in meetings. In ICMI ’07:
+                                                                       Proceedings of the 9th international conference on
+during the conversations as well as affiliative and confronta-         Multimodal interfaces, pages 271–278, New York, NY,
+tional behaviours. As well as persuasive and leadership be-            USA, 2007. ACM.
+haviours, submissive behaviour was also seen from players          [5] D. Gatica-Perez. Automatic nonverbal analysis of social
+who were accused of being a wolf. Also, varying levels of              interaction in small groups: A review. Image Vision
+excitement were seen over each or progressing day-phases.              Comput., 27(12):1775–1787, 2009.
+   While the preliminary tests were carried using just the         [6] D. Gatica-Perez, I. McCowan, D. Zhang, and S. Bengio.
+audio data, the corpus provides an opportunity for the study           Detecting group interest-level in meetings. In Proc. IEEE
+                                                                       Int. Conf. on Acoustics, Speech and Signal Processing
+of audio-visual deceptive behaviour. We believe that this
+                                                                       (ICASSP), Philadelphia, Mar. 2005.
+constitutes the largest publicly available data set that could     [7] J. Hirschberg, S. Benus, and et. al. Distinguishing deceptive
+be used to analyse deceptive roles, both in the quantity of            and non-deceptive speech. Proc. Eurospeech, 2005.
+data, and the number of participants.                              [8] D. Jayagopi, H. Hung, C. Yeo, and D. GaticaPerez.
+   In terms of video feature extraction, some initial tracking         Modeling dominance in group conversations from
+tests suggest that a person’s face can be tracked but quanti-          non-verbal activity cues. Special issue on Multimedia in
+tative evaluations are yet to be carried out. All the partic-          IEEE Trans. on Audio, Speech and Language Processing.
+ipants are filmed while seated facing the camera but some          [9] N. Mana, B. Lepri, P. Chippendale, A. Cappelletti,
+                                                                       F. Pianesi, P. Svaizer, and M. Zancanaro. Multimodal
+leaning can cause more challenging periods where the faces
+                                                                       corpus of multi-party meetings for automatic social
+may be concealed or viewed from extreme tilt or pan angles.            behavior analysis and personality traits detection. In TMR
+Given the resolution of each face, it is unlikely that detailed        ’07: Proceedings of the 2007 workshop on Tagging, mining
+facial expression estimation can be used. Also, there are              and retrieval of human related activity information, pages
+many examples of pointing that are used in the game dur-               9–14, New York, NY, USA, 2007. ACM.
+ing voting for who to lynch or who the wolves want to kill.       [10] N. Morgon. mrate estimater. http: // www. icsi. berkeley.
+   For audio feature extraction, all participants were recorded        edu/ ftp/ global/ pub/ speech/ morgan/ , Accessed
+                                                                       25/07/2009.
+using both head-set microphones and also an 8-microphone
+                                                                  [11] K. Otsuka, H. Sawada, and J. Yamato. Automatic inference
+array. With the inclusion of a some scripted speech, the               of cross-modal nonverbal interactions in multiparty
+data provides good examples of controlled speech, and free             conversations: ”who responds to whom, when, and how?”
+speech in both excited and also more calm stages of the                from gaze, head gestures, and utterances. In International
+conversations using the same speakers.                                 conference on Multimodal Interfaces, pages 255–262, New
+   Aside from the practicalities of the data, the aim was to           York, NY, USA, 2007. ACM.
+produce a corpus that captures natural interactive behaviour      [12] A. Plotkin. Werewolf party game.
+                                                                       http: // www. eblong. com/ zarf/ werewolf. html , Accessed
+in a face-to-face scenario. Interviews with participants after-
+                                                                       August 27, 2009.
+wards indicated that players found the game enjoyable and         [13] H. Salamin, S. Favre, and A. Vinciarelli. Automatic role
+engaging. The competitive aspect of the game and the par-              recognition in multiparty recordings: using social affiliation
+ticipants’ willingness to play helped to make their behaviour          networks for feature extraction. IEEE Transactions on
+natural and emotions genuine.                                          Multimedia, 11(7):1373–1380, 2009.
+                                                                  [14] A. Vinciarelli, M. Pantic, and H. Bourlard. Social signal
+7. CONCLUSION                                                          processing: Survey of an emerging domain. Image and
+                                                                       Vision Computing, December 2008.
+  The Idiap Wolf Database provides a rich corpus for the
+analysis of natural interactive behaviour in a play scenario.
+

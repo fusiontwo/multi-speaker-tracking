@@ -1,0 +1,30 @@
+[
+  [
+    ".venv-gpu/bin/python",
+    "-m",
+    "baselines.mca_dcf_ds.official_spatial",
+    "--dataset",
+    "libricss",
+    "--session",
+    "overlap_ratio_40.0_sil0.1_1.0_session0_actual39.5",
+    "--recording",
+    "array",
+    "--activity",
+    "results/metrics/espnet_libricss_sc_dev/005/prior.json",
+    "--conditioning",
+    "estimated",
+    "--end",
+    "604.372125",
+    "--output",
+    "results/metrics/mca_estimated_spatial_dev/005/spatial"
+  ],
+  [
+    ".venv/bin/python",
+    "-m",
+    "baselines.mca_dcf_ds.author_vad",
+    "--input",
+    "results/metrics/mca_estimated_spatial_dev/005/spatial",
+    "--output",
+    "results/metrics/mca_estimated_spatial_dev/005/vad"
+  ]
+]

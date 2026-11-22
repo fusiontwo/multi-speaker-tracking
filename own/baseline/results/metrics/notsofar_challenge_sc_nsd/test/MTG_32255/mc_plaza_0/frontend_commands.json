@@ -1,0 +1,178 @@
+[
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/prepare_ivector_numpy2_compat.py",
+      "--silence_weight",
+      "0",
+      "--overlap_weight",
+      "0",
+      "--datadir",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/data",
+      "--ivector_dir",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/ivector_data",
+      "--rttm",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/initial.rttm",
+      "--max_speaker",
+      "4",
+      "--min_segment_length",
+      "10"
+    ],
+    "seconds": 0.05521043000044301,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/extract-segments",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/data/wav.scp",
+      "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/ivector_data/segments",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/segments.ark"
+    ],
+    "seconds": 0.04859533900162205,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-mfcc-feats",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/conf/mfcc_hires_16k.conf",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/segments.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/mfcc_raw.ark"
+    ],
+    "seconds": 0.25548212099965895,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/mfcc_raw.ark",
+      "ark,scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/mfcc.ark,/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/mfcc.scp"
+    ],
+    "seconds": 0.022060235001845285,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-online",
+      "--spk2utt=ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/ivector_data/spk2utt",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/online_cmvn.conf",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/global_cmvn.stats",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/mfcc.scp",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/mfcc_online_cmn.ark"
+    ],
+    "seconds": 0.016020852999645285,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+      "--left-context=3",
+      "--right-context=3",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/mfcc_online_cmn.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/gmm_spliced.ark"
+    ],
+    "seconds": 0.008587532996898517,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/gmm_spliced.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/gmm_feats.ark"
+    ],
+    "seconds": 0.009481082001002505,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/splice-feats",
+      "--left-context=3",
+      "--right-context=3",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/mfcc.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/ivector_spliced.ark"
+    ],
+    "seconds": 0.011047118998249061,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/transform-feats",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.mat",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/ivector_spliced.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/ivector_feats.ark"
+    ],
+    "seconds": 0.008695413001987617,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/gmm-global-get-post",
+      "--n=5",
+      "--min-post=0.025",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.dubm",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/gmm_feats.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/post.ark"
+    ],
+    "seconds": 0.04330303300230298,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/weight-post",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/post.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/ivector_data/weights",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/weighted_post.ark"
+    ],
+    "seconds": 0.011072416004026309,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/ivector-extract",
+      "--num-threads=1",
+      "--acoustic-weight=0.1",
+      "--compute-objf-change=true",
+      "--max-count=75",
+      "--spk2utt=ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/ivector_data/spk2utt",
+      "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/exp/nnet3_recipe_ivector/extractor/final.ie",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/ivector_feats.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/weighted_post.ark",
+      "ark,t:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/ivectors.ark"
+    ],
+    "seconds": 0.045982208001078106,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/compute-fbank-feats",
+      "--config=/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/fbank.conf",
+      "scp:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/data/wav.scp",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/fbank_raw.ark"
+    ],
+    "seconds": 0.33058122499642195,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/copy-feats",
+      "--compress=true",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/fbank_raw.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/fbank_compressed.ark"
+    ],
+    "seconds": 0.023602870001923293,
+    "returncode": 0
+  },
+  {
+    "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/.kaldi/bin/apply-cmvn-sliding",
+      "--norm-vars=false",
+      "--center=true",
+      "--cmn-window=300",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/fbank_compressed.ark",
+      "ark:/home/yereum/proj/multi-speaker/own/baseline/results/metrics/notsofar_challenge_sc_nsd/test/MTG_32255/mc_plaza_0/tmpz9d4wkc8/front/fbank.ark"
+    ],
+    "seconds": 0.0149130560021149,
+    "returncode": 0
+  }
+]

@@ -1,0 +1,77 @@
+{'input_dim': 40, 'average_pooling': 301, 'cnn_configs': [[2, 64, 3, 1], [64, 64, 3, 1], [64, 128, 3, (2, 1)], [128, 128, 3, 1]], 'conformer_layers': 6, 'conformer_conv_kernel_size': 15, 'conformer_ff_dropout': 0.1, 'decoder_layers': 6, 'decoder_num_heads': 8, 'decoder_ffn_num_hiddens': 1024, 'decoder_mlp_num_hiddens': 512, 'decoder_attn_dropout': 0.0, 'decoder_dropout': 0.0, 'decode_Time': 800, 'n_heads1': 8, 'n_heads2': 8, 'fea_dim': 512, 'embedding_path1': '/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/cluster_center_128.npy', 'ma_mse_layers_1': 1, 'embedding_path2': '/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/xvector_cluster_center_128.npy', 'ma_mse_layers_2': 1, 'output_speaker': 4}
+{'input_dim': 40, 'average_pooling': 301, 'cnn_configs': [[2, 64, 3, 1], [64, 64, 3, 1], [64, 128, 3, (2, 1)], [128, 128, 3, 1]], 'conformer_layers': 6, 'conformer_conv_kernel_size': 15, 'conformer_ff_dropout': 0.1, 'decoder_layers': 6, 'decoder_num_heads': 8, 'decoder_ffn_num_hiddens': 1024, 'decoder_mlp_num_hiddens': 512, 'decoder_attn_dropout': 0.0, 'decoder_dropout': 0.0, 'decode_Time': 800, 'n_heads1': 8, 'n_heads2': 8, 'fea_dim': 512, 'embedding_path1': '/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/cluster_center_128.npy', 'ma_mse_layers_1': 1, 'embedding_path2': '/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/xvector_cluster_center_128.npy', 'ma_mse_layers_2': 1, 'output_speaker': 4}
+{
+  "status": "completed_actual_synthesis_frontend_full_NSD_KD_integration_contract",
+  "full_paper_training": false,
+  "examples": 1,
+  "updates": 1,
+  "teacher": "Independent SC checkpoint copy; NOT verified MCA training-set teacher",
+  "dataset": {
+    "dataset": "libricss_adaptation_synthesis",
+    "session": "overlap_ratio_0.0_sil2.9_3.0_session0_actual0.0::mixture0",
+    "recording": "array"
+  },
+  "input_audio_sha256": "4f6bf6010bff5484f8a8c74e9c3afe028ee5199f50b187b060bde441e600e7ac",
+  "original_channels": 7,
+  "NSD_reference_channel": 0,
+  "synthesized_pseudo_labels": true,
+  "ground_truth_used": false,
+  "frame_count": 4202,
+  "window_frames": 800,
+  "enrolled_speakers": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+  ],
+  "window_speakers": [
+    "2",
+    "3",
+    "7",
+    "5"
+  ],
+  "padding_ids": [],
+  "padding_bank_sha256": "1c36b9244fd6eff583117d3f36cb4cd990a4810113500932dd79d11418a0437b",
+  "feature_metadata_sha256": "06ba5057591a9059703a59f775296502eca3a78070dee73f58512d6d8baf8165",
+  "features_sha256": "e4315ad1997e1196cd9e5feafe9d7fe3373a913dfa43acf0aca04df288ab94df",
+  "inputs_sha256": "f20e72a5d96cecdffd5df38829d692903131711c4c01abece194a4ef31fadc19",
+  "checkpoint_sha256": "1036bca55b9737f41eed52fc7e4292a805798027e13af45119f920e249ea4091",
+  "original_tensors": 531,
+  "student_before": "63a9aff1a3c7dffcdb4c51f17259c84c64664e8c14ae51bafe26a10ddd3bc409",
+  "student_after": "61a5585c03649c48d476887ead6a9d03f81e11f2beba18edd1c04ae7294736f4",
+  "teacher_before": "63a9aff1a3c7dffcdb4c51f17259c84c64664e8c14ae51bafe26a10ddd3bc409",
+  "teacher_after": "63a9aff1a3c7dffcdb4c51f17259c84c64664e8c14ae51bafe26a10ddd3bc409",
+  "losses": {
+    "kd": 0.07157548516988754,
+    "bce": 1.1610010862350464,
+    "total": 1.155553936958313
+  },
+  "learning_rate": 1e-05,
+  "alpha": 0.005,
+  "seed": 2026,
+  "update_seconds": 0.32787588197970763,
+  "peak_gpu_allocated_bytes": 2390776320,
+  "input_quantization": {
+    "profile": "explicit_derived_mono_PCM16_cache",
+    "rounding": "nearest, ties to even",
+    "sample_count": 672605,
+    "sample_rate": 16000,
+    "normalization": false,
+    "resampling": false,
+    "clipping": false,
+    "max_absolute_quantization_error": 0.0,
+    "rms_quantization_error": 0.0,
+    "path": "/home/yereum/proj/multi-speaker/own/baseline/results/metrics/mca_synthesis_integration/frontend/input_channel_pcm16.wav",
+    "sha256": "8890d6bf215b07b8792ee070aaad4296463690ea236884dddb4811dd721d4ba2"
+  },
+  "source_hashes": {
+    "/home/yereum/proj/multi-speaker/own/baseline/experiments/mca_synthesis_integration.py": "d3d4552a6728d618d4e1e172579a332e2b8bcc3826cdd9b949c3d34c14f8cd1d",
+    "baselines/mca_dcf_ds/kaldi_features.py": "22793ea09ed180d93e5744b961a14e64ec7f7de9957b862bd2fac75357fdf7e3",
+    "baselines/mca_dcf_ds/kd_adaptation.py": "b830c09bddd1865d0df5ee874a81f43324373d1890daa47493aa8622057f4d17"
+  },
+  "limitation": "Actual generated-waveform integration is verified for one development example. No claim of full generated-corpus feature extraction, five-epoch training, verified teacher or adapted accuracy."
+}

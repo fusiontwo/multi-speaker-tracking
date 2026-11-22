@@ -1,0 +1,337 @@
+{
+  "status": "measured_component_observations_and_explicit_design_hypotheses",
+  "full_seven_baseline_reproduction": false,
+  "observations": [
+    {
+      "id": "Component observation 1",
+      "research_question": "Can the available NSD branch recover missed activity when conditioned on estimated initial identities?",
+      "experimental_setup": "All 6 dev / 54 test LibriCSS recordings; frozen four-slot adapter, 800/100-frame windows/hop, threshold0.5; initial session IDs fixed for recovery/damage. Original SC checkpoint NSD branch, not verified independent RTM/MCA.",
+      "quantitative_evidence": {
+        "test_recordings": 54,
+        "parents": 9,
+        "windows": 35959,
+        "initial_misses": 301,
+        "recovered": 0,
+        "damaged": 8,
+        "DER_before_after": {
+          "value": [
+            0.18628037314868237,
+            0.26230035598027057
+          ],
+          "ci_low": [
+            0.17401591100104183,
+            0.24610426370872193
+          ],
+          "ci_high": [
+            0.200960643974202,
+            0.2812309398728932
+          ],
+          "draws": 2000,
+          "undefined_zero_denominator_draws": 0,
+          "seed": 2026,
+          "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+        },
+        "DER_difference": {
+          "value": [
+            0.07601998283158821
+          ],
+          "ci_low": [
+            0.07096121108713932
+          ],
+          "ci_high": [
+            0.08082438913582639
+          ],
+          "draws": 2000,
+          "undefined_zero_denominator_draws": 0,
+          "seed": 2026,
+          "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+        },
+        "false_alarm_seconds": [
+          435.57607000000144,
+          3613.264825000002
+        ],
+        "remaining_miss_mechanisms": [
+          {
+            "split": "test",
+            "nsd_miss_mechanism": "no_initial_mapped_identity",
+            "utterances": 95
+          },
+          {
+            "split": "test",
+            "nsd_miss_mechanism": "posterior_rejection_despite_selected_support",
+            "utterances": 44
+          },
+          {
+            "split": "test",
+            "nsd_miss_mechanism": "zero_selected_window_support",
+            "utterances": 160
+          }
+        ]
+      },
+      "supporting_figure_table": [
+        "results/figures/nsd_full_failure_and_damage.pdf",
+        "results/tables/nsd_full_sessions.csv",
+        "results/failure_analysis/nsd_full_utterances.jsonl"
+      ],
+      "interpretation": "No initial miss reaches the fixed50% recovery threshold. Of299 remaining misses,95 lack an initial mapped identity and160 have no selected-window support;44 remain missed despite support. Structural gating must be distinguished from posterior rejection.",
+      "why_existing_methods_are_insufficient": "This evaluated component cannot introduce a new identity absent from its inherited slots; activity expansion also adds substantial false-alarm time. This does not establish the failure of the unavailable fully trained MCA system.",
+      "implication_for_new_system_design": "Hypothesis: test missing-identity discovery and window eligibility separately from acoustic posterior refinement; evaluate false activity and preservation alongside recall.",
+      "limitations_alternative_explanations": [
+        "Qualified checkpoint role and adapter differ from verified full RTM/MCA.",
+        "Domain mismatch and the four-slot selection rule can explain poor neural outputs.",
+        "Activity coverage is not recovered intelligible speech or correct words.",
+        "Prior test outcomes were inspected; this extension is exploratory."
+      ]
+    },
+    {
+      "id": "Component observation 2",
+      "research_question": "Does adding another action create unrestricted or budget-limited recovery headroom?",
+      "experimental_setup": "Complete301-by4 initial-miss matrix: fixed2/4/7-channel statistical refinement plus qualified NSD;54 full-recording action costs;11 budgets and50 fixed random seeds.",
+      "quantitative_evidence": {
+        "complementarity": {
+          "initial_misses": 301,
+          "union_recovered": 150,
+          "best_fixed": "channel7",
+          "best_fixed_recovered": 150,
+          "oracle_gap": 0,
+          "actions": [
+            {
+              "profile": "channel2",
+              "recovered": 17,
+              "unique": 0
+            },
+            {
+              "profile": "channel4",
+              "recovered": 124,
+              "unique": 0
+            },
+            {
+              "profile": "channel7",
+              "recovered": 150,
+              "unique": 26
+            },
+            {
+              "profile": "qualified_NSD",
+              "recovered": 0,
+              "unique": 0
+            }
+          ],
+          "paired_conditional_CI": {
+            "value": [
+              0.4983388704318937,
+              0.4983388704318937,
+              0.0
+            ],
+            "ci_low": [
+              0.38067181498079383,
+              0.38067181498079383,
+              0.0
+            ],
+            "ci_high": [
+              0.6466102113371518,
+              0.6466102113371518,
+              0.0
+            ],
+            "draws": 2000,
+            "undefined_zero_denominator_draws": 0,
+            "seed": 2026,
+            "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+          }
+        },
+        "half_budget": {
+          "budget_fraction": 0.5,
+          "budget_seconds": 1521.757718591523,
+          "dynamic_oracle": 137,
+          "best_fixed_oracle": 129,
+          "best_fixed_action": "channel7",
+          "action_choice_oracle_gap": 8
+        },
+        "full_budget_recording_oracle": 150,
+        "policy_rows": 132,
+        "random_rows": 550
+      },
+      "supporting_figure_table": [
+        "results/figures/nsd_spatial_recovery_complementarity.pdf",
+        "results/figures/nsd_spatial_compute_recovery.pdf",
+        "results/figures/nsd_spatial_pareto_damage.pdf",
+        "results/recovery_oracle/nsd_spatial_success_matrix.csv"
+      ],
+      "interpretation": "The unrestricted activity union equals the observed best fixed action:150recoveries, gap0. At half budget, GT-aware recording/action selection yields137 versus129 for GT-aware recording selection with the best fixed action. The8-utterance gap is conditional on measured costs and the evaluated cohort.",
+      "why_existing_methods_are_insufficient": "The qualified neural action adds no unique recovery in this cohort. A claim that model diversity automatically produces useful recovery headroom is unsupported here.",
+      "implication_for_new_system_design": "Hypothesis: justify scheduling with matched-cost gains beyond a best-fixed-action recording-selection control; permit a simple fixed or bypass policy if the gap vanishes.",
+      "limitations_alternative_explanations": [
+        "The actions are components/subsets, not four complete trained baselines.",
+        "Oracle choices use GT and known future measured costs; not deployable policies.",
+        "One action per recording differs from per-utterance switching.",
+        "Interrupted-attempt duration, feature startup and FLOPs are unmeasured; no ASR recovery or calibrated confidence is claimed."
+      ]
+    },
+    {
+      "id": "Spatial diagnostic observation 3",
+      "research_question": "Do physical channel subsets offer complementary directions under the explicit transferred input contract?",
+      "experimental_setup": "Unchanged official PhaseCoder checkpoint;31LOCATA recordings,124profile runs and3084new frame predictions. Eval has459majority-VAD speech frames in26recordings. Common eight-channel-derived gain and signed azimuth decoder are exploratory contract hypotheses.",
+      "quantitative_evidence": {
+        "four_channel_complementarity": {
+          "split": "eval",
+          "profile": "shared_gain4",
+          "frames": 459,
+          "correct": 347,
+          "unique_correct": 49,
+          "gain_vs_gain8": 58,
+          "damage_vs_gain8": 73,
+          "oracle_union_correct": 427,
+          "best_fixed_profile": "shared_gain8",
+          "best_fixed_correct": 362,
+          "oracle_gap": 65,
+          "oracle_gap_fraction_CI": {
+            "mean": 0.14161220043572983,
+            "low": 0.093166668962003,
+            "high": 0.19421601627351173,
+            "denominator": 459,
+            "recordings": 26
+          }
+        },
+        "paired_four_minus_eight_accuracy": {
+          "mean": -0.032679738562091505,
+          "low": -0.10514835747085836,
+          "high": 0.03950309684684684,
+          "denominator": 459,
+          "recordings": 26
+        },
+        "frame_predictions": 3084,
+        "evaluation_speech_frames": 459
+      },
+      "supporting_figure_table": [
+        "results/figures/phasecoder_transfer_complementarity.pdf",
+        "results/figures/phasecoder_transfer_false_and_damage.pdf",
+        "results/figures/phasecoder_transfer_angular_separation.pdf",
+        "results/metrics/phasecoder_locata_transfer/analysis/eval_success_matrix.csv"
+      ],
+      "interpretation": "Four channels gain58correct directions but lose73relative to eight. The four-profile GT union adds65correct directions over the best fixed profile, while the paired4-minus8accuracy interval includes zero. There is no simple monotonic angular-separation collapse in these strata.",
+      "why_existing_methods_are_insufficient": "A single direction head covers at most one active source per frame; low nearest-source error can coexist with low multi-source recall. An unverified input/label convention can dominate an apparent feature failure.",
+      "implication_for_new_system_design": "Hypothesis: validate physical coordinates and model input conventions before attributing failure to spatial features, then jointly test subset selection and damage verification.",
+      "limitations_alternative_explanations": [
+        "This does not reproduce the original training contract or exact paper table.",
+        "Original unsigned evaluation outputs had already been inspected.",
+        "A direction match is not recovered audio, words or speaker identity.",
+        "The union includes an out-of-training-range2-channel profile and zero-MPE ablation.",
+        "Angular bins have only2\u20139recordings and room/activity/geometry confounding."
+      ]
+    },
+    {
+      "id": "Candidate-quality observation 4",
+      "research_question": "Does estimated overlap exclusion substantially purify adaptation candidates?",
+      "experimental_setup": "Actual frequency means saved from original float64 cACGMM masks across all60LibriCSS recordings; exact sample partition; unchanged0.2spatial/0.5NSD thresholds; initial identity mapping fixed.",
+      "quantitative_evidence": {
+        "split": "test",
+        "recordings": 54,
+        "parents": 9,
+        "stages": [
+          {
+            "stage": "frequency_mean",
+            "segments": 100911,
+            "correct_solo": 18808.167833999996,
+            "target_present_overlap": 3014.075793999999,
+            "wrong_identity": 318.35830999999877,
+            "silence": 12.333874499999629,
+            "total_speaker_seconds": 22152.935812500004,
+            "solo_precision": {
+              "value": [
+                0.8490146856015046
+              ],
+              "ci_low": [
+                0.8435294190984985
+              ],
+              "ci_high": [
+                0.8539678751613486
+              ],
+              "draws": 2000,
+              "undefined_zero_denominator_draws": 0,
+              "seed": 2026,
+              "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+            }
+          },
+          {
+            "stage": "clean_prior",
+            "segments": 101006,
+            "correct_solo": 18756.553900000003,
+            "target_present_overlap": 2976.8294789999995,
+            "wrong_identity": 311.4402489999992,
+            "silence": 11.148371999999348,
+            "total_speaker_seconds": 22055.971999999994,
+            "solo_precision": {
+              "value": [
+                0.850407041684674
+              ],
+              "ci_low": [
+                0.8448170012048092
+              ],
+              "ci_high": [
+                0.8554862068063135
+              ],
+              "draws": 2000,
+              "undefined_zero_denominator_draws": 0,
+              "seed": 2026,
+              "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+            }
+          }
+        ],
+        "overlap_precision": {
+          "value": [
+            0.02806850248160165
+          ],
+          "ci_low": [
+            0.02353074087898244
+          ],
+          "ci_high": [
+            0.03311037292160816
+          ],
+          "draws": 2000,
+          "undefined_zero_denominator_draws": 0,
+          "seed": 2026,
+          "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+        },
+        "overlap_recall": {
+          "value": [
+            0.012979132679223914
+          ],
+          "ci_low": [
+            0.010521165204240351
+          ],
+          "ci_high": [
+            0.015259428152696566
+          ],
+          "draws": 2000,
+          "undefined_zero_denominator_draws": 0,
+          "seed": 2026,
+          "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+        },
+        "true_positive_seconds": 41.00106499999965,
+        "false_positive_seconds": 1419.7489350000014,
+        "false_negative_seconds": 3117.9977690000005,
+        "additional_assembly_seconds": 13.14198660501279
+      },
+      "supporting_figure_table": [
+        "results/figures/adaptation_full_prior_quality.pdf",
+        "results/metrics/adaptation_full_cohort/prior_quality.jsonl",
+        "results/metrics/adaptation_full_cohort/overlap_detection.jsonl"
+      ],
+      "interpretation": "Test correct-solo candidate precision changes84.90% to85.04%. The qualified overlap detector recall is1.30%; filtering retains nearly all candidate overlap and also discards some correct-solo time.",
+      "why_existing_methods_are_insufficient": "These computed candidates cannot be treated as clean supervision merely because the equations executed; their estimated overlap and identity quality must be audited.",
+      "implication_for_new_system_design": "Hypothesis: measure pseudo-label precision and retained useful duration before spending adaptation compute, and separate detector failure from synthesis/training failure.",
+      "limitations_alternative_explanations": [
+        "The available SC-checkpoint NSD is not verified as independent RTM.",
+        "This is candidate-label quality, not clean-waveform quality or adaptation gain.",
+        "Full SI-SSD, synthesis, adaptation and KD remain unexecuted."
+      ]
+    }
+  ],
+  "source_hashes": {
+    "results/metrics/nsd_full_cohort/summary.json": "f2e1a42dc9f541bcc95e4aeabad9adbf0facd6342f073cc827f2bc40587cea8c",
+    "results/metrics/nsd_full_cohort/budget_summary.json": "7b09cc8358aff3c6dddf915bc36b27e2caf8745ef1b490c99229813903b669a7",
+    "results/metrics/adaptation_full_cohort/summary.json": "79f039398a3b803c924b3fb235561e1d82029746c9fe836228d2a8631fcf63ac",
+    "results/metrics/phasecoder_locata_transfer/analysis/summary.json": "ee922588eced859a76801a1a10149230e64ea48c4642e8aabebed4111e5539b4"
+  },
+  "generator_sha256": "2c24035f13a717515f9cb13d37b83f6eaecd2d8453e81ff79fa1e1f630bd6e21",
+  "novelty_scope": "No new system novelty claim. Existing low-activity loss and selective-reprocessing literature is discussed in docs/novelty_followup.md."
+}

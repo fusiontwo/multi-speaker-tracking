@@ -1,0 +1,397 @@
+ICASSP 2024 - 2024 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP) | 979-8-3503-4485-1/24/$31.00 ©2024 IEEE | DOI: 10.1109/ICASSP48485.2024.10446168
+
+
+
+
+                                                                                                                                                                                                       A SPATIAL LONG-TERM ITERATIVE MASK ESTIMATION APPROACH FOR
+                                                                                                                                                                                                       MULTI-CHANNEL SPEAKER DIARIZATION AND SPEECH RECOGNITION
+
+                                                                                                                                                                                                                             Feng Ma1 , Yanhui Tu2 , Maokui He1 , Ruoyu Wang1 ,
+                                                                                                                                                                                                                   Shutong Niu1 , Lei Sun2 , Zhongfu Ye1 , Jun Du1,∗ , Jia Pan2 , Chin-Hui Lee3
+                                                                                                                                                                                                                               1
+                                                                                                                                                                                                                                 University of Science and Technology of China, China
+                                                                                                                                                                                                                        2
+                                                                                                                                                                                                                            iFlytek Research, China 3 Georgia Institute of Technology, USA
+
+
+                                                                                                                                                                                                                         ABSTRACT                                           CHiME-3 Challenge [17]. In the CHiME-4 Challenge, the best
+                                                                                                                                                                                                                                                                            system introduced a novel approach that combines conventional
+                                                                                                                                                                                          Deep learning (DL)-based speaker diarization methods have proven                  multi-channel speech enhancement with deep learning methods [18]
+                                                                                                                                                                                          powerful performance comparing to traditional clustering-based                    to improve multi-channel speech recognition.
+                                                                                                                                                                                          methods for multi-talker speech diarization and recognition in far-
+                                                                                                                                                                                          field scenes. However, most DL-based approaches cannot utilize the                     The CHiME-5 [19] and CHiME-6 [20] Challenge have recently
+                                                                                                                                                                                          spatial information well due to the poor robustness to unknown array              provided the first large-scale corpus of real multi-talker conversa-
+                                                                                                                                                                                          topology and acoustic scenario. In this paper, a spatial long-term                tional speech recorded via commercially available microphone ar-
+                                                                                                                                                                                          iterative mask estimation (SLT-IME) method is proposed to im-                     rays in multiple realistic homes [19]. And the CHiME-6 challenge
+                                                                                                                                                                                          prove the performance of speaker diarization in various real-world                revisits the previous CHiME-5 challenge and further considers the
+                                                                                                                                                                                          acoustic scenarios. First, the complex angular central gaussian mix-              problem of distant multi-microphone conversational speech diariza-
+                                                                                                                                                                                          ture model (cACGMM) with diarization results as initial values is                 tion and recognition in everyday home environments. The latest
+                                                                                                                                                                                          used to estimate the presence probability of each speaker at each                 CHiME-7 [21] task involves joint ASR and diarization in far-field
+                                                                                                                                                                                          time-frequency bin, namely speaker masks, in a long-term chunk.                   settings using multiple recording devices, which may be heteroge-
+                                                                                                                                                                                          Then, the speaker masks are converted to speaker activities accord-               neous. Unlike previous challenges, the evaluation of systems in-
+                                                                                                                                                                                          ing to the threshold, which deliver the diarization information of                cludes 3 diverse scenarios (CHiME-6, DiPCo, and Mixer 6). The
+                                                                                                                                                                                          which speaker is active and when. Finally, the estimated speaker                  objective is for participants to develop a single system that can adapt
+                                                                                                                                                                                          activity can also serve as the initial input for the diarization system,          to different array geometries and use cases without any prior infor-
+                                                                                                                                                                                          resulting in improved ASR performance. Experimental results on                    mation. The official baseline report shows a diarization attributed
+                                                                                                                                                                                          the CHiME-7 three datasets (CHiME-6, DiPCo, Mixer 6) show                         word error ratio (DA-WER) of 55.30%, highlighting the difficulty of
+                                                                                                                                                                                          proposed method can improve diarization and recognition systems                   the CHiME-7 ASR task.
+                                                                                                                                                                                          performance simultaneously. It also plays a key role in the ensem-                     Previous methods usually optimize the front-end modules in-
+                                                                                                                                                                                          ble system that achieves the best performance in the main track of                dependently, such as using the diarization module and then using
+                                                                                                                                                                                          CHiME-7 DASR Challenge.                                                           the GSS module to get the segment single-channel speech, ig-
+                                                                                                                                                                                                                                                                            noring the interaction of each module information and the use of
+                                                                                                                                                                                              Index Terms— Speaker diarization, multi-channel speech en-                    long-term information. In this paper, we propose a novel method
+                                                                                                                                                                                          hancement, iterative mask estimation, CHiME-7 Challenge                           called spatial long-term iterative mask estimation (SLT-IME) to
+                                                                                                                                                                                                                                                                            enhance speaker diarization performance in various real-world
+                                                                                                                                                                                                                   1. INTRODUCTION                                          acoustic scenarios. Our approach leverages the complementary
+                                                                                                                                                                                                                                                                            information from a spatial long-term (SLT)-based spatial mixture
+                                                                                                                                                                                          Automatic speech recognition (ASR) in distant-talking scenarios                   model (SMM) to iteratively improve diarization accuracy. While
+                                                                                                                                                                                          based on the use of microphone arrays has become an important                     the neural speaker diarization using memory-aware multi-speaker
+                                                                                                                                                                                          part of everyday life with the emergence of speech-enabled applica-               embedding (NSD-MA-MSE)-based diarization approach has shown
+                                                                                                                                                                                          tions on multi-microphone portable devices due to its convenience                 powerful performance for multi-talker environments, it often strug-
+                                                                                                                                                                                          and flexibility [1]. Several limited tasks were initially investigated,           gles with accurate speaker estimation in low signal-to-noise ratio
+                                                                                                                                                                                          including the TIdigits corpus [2], the TIMIT [3], the Wall Street                 (SNR) or same gender cases due to limited spatial information. To
+                                                                                                                                                                                          Journal (WSJ) [4] and the LibriSpeech [5] corpora. However, these                 improve the performance of the diarization system, we first seg-
+                                                                                                                                                                                          tasks do not take into account noisy or reverberant conditions. The               ment the multi-channel data and NSD-MA-MSE-based diarization
+                                                                                                                                                                                          CHiME (1-4) [6, 7, 8] series were launched to investigate the im-                 results into overlapping long-term blocks. This ensures that each
+                                                                                                                                                                                          pact of background noises in far-field scenarios, which aimed to                  block contains sufficient speech from all speakers. Next, we utilize
+                                                                                                                                                                                          address ASR challenges in real-world applications. To enhance                     cACGMM to estimate each speaker mask for each block and get
+                                                                                                                                                                                          ASR robustness, a common approach is to use multi-channel speech                  the long masks with overlap-add. The long masks are converted
+                                                                                                                                                                                          enhancement as the front-end system. This category includes rep-                  to each speaker activity by threshold. Finally, we use the obtained
+                                                                                                                                                                                          resentative algorithms such as multi-channel Wiener filtering [9],                speaker activity as initial values for official cACGMM and then fed
+                                                                                                                                                                                          blind source separation methods [10, 11, 12, 13], and beamforming                 the corresponding beamformed speech to the recognition system.
+                                                                                                                                                                                          methods [14, 15, 16]. Beamforming has gained popularity in the                    The estimated speaker activity can also serve as the initial input
+                                                                                                                                                                                                                                                                            for the diarization system, resulting in improved ASR performance.
+                                                                                                                                                                                               ∗ corresponding author                                                       When tested on CHiME-7 Challenge track 1 tasks (multiple-array
+
+
+                                                                                                                                                                                          979-8-3503-4485-1/24/$31.00 ©2024 IEEE                                     12331                                                            ICASSP 2024
+
+                                                                                                                                                                                         Authorized licensed use limited to: University of Science & Technology of China. Downloaded on May 09,2024 at 12:18:24 UTC from IEEE Xplore. Restrictions apply.
+ speech recognition), our proposed SLT-IME approach further en-
+                                                                                            Channel
+ hances both diarization and ASR performance. Additionally, this                            Selection                      CSD                NSD-MA-MSE
+ approach plays a crucial role in our ensemble system which achieves                         Audio
+ top performance in CHiME-7 Challenge main track tasks.
+
+                   2. THE WHOLE FRAMEWORK
+                                                                                        Spatial Long-term Iteration                            Short-term
+                                                                                                                      NSD-MA-MSE
+                                                                                           Processing                                         Beamforming
+ The Fig. 1 illustrates the entire framework, which primarily focuses
+ on addressing the issue of multi-speaker diarization and speech
+ recognition in various far-field scenarios where the array location
+                                                                                                               Spatial Long-term Processing
+ and speaker information are unknown. The framework includes
+ channel selection, diarization, spatial long-term iterative mask es-                      Long-term                                          Overlap-add &
+                                                                                                                        cACGMM
+ timation (SLT-IME), and automatic speech recognition (ASR). To                           Segmentation                                        Mask to VAD
+ begin with, envelope variance measure (EV) is employed for channel
+ selection to eliminate faulty channels (further details can be found
+ in [22]). We initially employ the NSD-MA-MSE-based diarization                    Fig. 1. The whole framework and proposed spatial long-term itera-
+ approach, which is a neural speaker diarization using memory-aware                tive mask estimation method.
+ multi-speaker embedding. This approach demonstrates strong per-
+ formance and utilizes a framework similar to target-speaker voice
+ activity detection (TS-VAD). The key distinction lies in the use of
+ dynamic speaker embeddings obtained by weighting the original                                     4. PROPOSED SLT-IME METHOD
+ speaker embeddings in the memory block. For further details, refer
+ to [23]. Next, the proposed SLT-IME approach is used to reduce the                Compared to standard reading speech, conversational and sponta-
+ speaker error caused by the initial diarization system by leveraging              neous speech pose a greater challenge for speech recognition sys-
+ long-term multi-channel signal processing. The spatial information                tems in dialogue scenarios. Casual pronunciation and frequent over-
+ contained in the multi-channel data not only makes the clustering                 lapping of speech significantly reduce the accuracy of acoustic mod-
+ more stable, but also makes the recognition performance better. The               els. The most significant hurdle is accurately identifying the speaker
+ outputs of SLT-IME can be utilized for diarization system to extract              at any given moment. [23] introduces a novel diarization system
+ more reliable speaker features, which can enhance the performance                 that addresses this problem by utilizing speaker features and a deep
+ of NSD-MA-MSE-based diarization system through an iterative                       learning model. However, diarization systems may experience re-
+ process. Finally, we employ speaker adaptive automatic speech                     duced performance in cases where speech is heavily affected by
+ recognition (SA-ASR) [24] as our recognition system to tackle the                 background noises or when two speakers have similar acoustic prop-
+ challenges in multi-speaker recognition task.                                     erties (e.g., same gender). In order to improve robustness of the di-
+                                                                                   arization system in multi-talker situations, a method based on spatial
+                                                                                   long-term iterative mask estimation (SLT-IME) is proposed.
+                           3. SIGNAL MODEL
+                                                                                        The SLT-IME method consists of four stages: segmentation,
+                                                                                   long-term block processing, overlap-add, short-term beamforming.
+ In the short-time-Fourier-transform (STFT) domain [25], the signal                In the segmentation stage, sequential multi-channel audios and di-
+ model can be expressed as [26]:                                                   arization results are segmented into long overlapped blocks. Then,
+                                                                                   each block is passed to cACGMM to estimate the presence proba-
+    Y (l, f ) = g(k)S(l, f ) + N (l, f ) = X(l, f ) + N (l, f ),          (1)      bility of each speaker and noise, denoted as speaker mask. Next,
+                                                                                   the speaker masks in all blocks are concatenated into long sequential
+ where f is the frequency bin index, l is the frame index, S(l, f ) is             masks with overlap-add method and VAD for each speakers are gen-
+ the STFT of clean speech. X(l, f ) and N (l, f ) are M -dimensional               erated by the long sequential masks. Finally, the estimated speaker
+ complex vectors that represent the STFT-domain representations of                 activity can also serve as the initial input for the diarization system,
+ clean speech received by microphone arrays and noise signal, re-                  resulting in improved ASR performance.
+ spectively. g(k) is the signal propagation vector, which is in the
+ same form as the so-called steering vector in the literature of array             4.1. Long-term segmentation
+ beamforming [27]. We assume that the analysis window is longer
+ than all the channel impulse responses and that N (l, f ) is relatively           The sequential inputs Y and D are split into blocks of length B
+ stationary.                                                                       (B is pre-defined) and hop size W = B/2, with 50% overlap.
+      For the diarization system, we can get the K vectors of 2-class              The length of last block is L − ⌊L/W ⌋ × W , where ⌊·⌋ is round
+ outputs, denoted as D, as following:                                              down function. The inputs in each blocks are generated, denoted as
+                                                                                   Y s and D s , s = 1, ..., S, where S = ⌈L/W ⌉ is the number of
+                         D = dia(Y m ; E),                                (2)      blocks, where ⌈·⌉ is round up function. To make each block con-
+                                                                                   taining enough speech for all speakers, the block size should be long
+ where Y m is the mth microphone data and K is the speaker number.                 enough.
+ E = [E 1 , ..., E K ] is the speaker embeddings, and dia(·) is the
+ NSD-MA-MSE-based diarization algorithm. D = [D 1 , ..., D K ],                    4.2. Long-term block processing
+ where D k = [d(1, k), ..., d(L, k)] represents the probabilities of
+ speech and silence of speaker k in each frame l. More detailed can                The segmentation outputs Y s and D s are then passed to the spa-
+ refer to [23].                                                                    tial mixture model, namely the complex Angular Central Gaussian
+
+
+                                                                            12332
+
+Authorized licensed use limited to: University of Science & Technology of China. Downloaded on May 09,2024 at 12:18:24 UTC from IEEE Xplore. Restrictions apply.
+ Mixture Model (cACGMM) [28]:                                                          4.4. Short-term beamforming
+                               K+1
+                               X                                                       To generate the speech for speech recognition, we also utilize
+              p(z(l, f )) =          π(l, f )A(z(l, f ); B(l, f )),              (3)   the short-term beamforming, which is the official GSS process in
+                               k=1                                                     CHiME-7. In this process, the whole sequential inputs Y is split
+                                                                                       into many short-term segments according to the diarization results.
+ where π(l, f ) is a time-varying a priori probability and z(l, f ) =                  The beamformed speech at each segment, denoted as X̂ seg , can be
+ Y(l, f )/||Y(l, f )||. The number of classes K + 1 is set to the num-                 obtained as follow:
+ ber of speakers K plus one for the noise. The cACGMM parameters
+ are trained using the EM algorithm, which involves alternating E-                                       X̂ seg = bf(Y seg ; M seg ),                      (9)
+ and M-steps. The update equations for the cACGMM are as follows:
+                                         −1
+                                                                                       where bf(·) denotes the beamforming algorithm. Y seg and M seg
+                   π(l,f )det(B(l,f ))    (z(l,f )H B(l,f )−1 z(l,f ))−N
+    γ(l, f, k) = PK+1
+                        π(l,f )det(B(l,f )) −1 (z(l,f )H B(l,f )−1 z(l,f ))−N
+                                                                                 (4)   denote the segment of Y and M re
+                                                                                                                     vad .
+                    k=1
+
+                      N
+                                 PL                      z(l,f )H z(l,f )
+    B(l, f ) = PL                    l=1 γ(l, f, k) z(l,f )H B(l,f )−1 z(l,f )   (5)                           5. EXPERIMENTS
+                  l=1
+                      γ(l,f,k)
+                                                                                       5.1. Data corpus
+ where γ(l, f, k) is the a posterior probability that the class k is ac-               The recently CHiME-7 Challenge provides the large-scale corpus of
+ tive at a time-frequency (l, f ) bin. Based on the description of                     real multi-talker conversational speech recorded via commercially
+ cACGMM algorithm, the EM algorithm converges to a local opti-                         available microphone arrays in multiple realistic homes and meeting
+ mum of the objective function and is thus susceptible to its initial-                 rooms [21]. This challenge contains three datasets: CHiME-6 [29],
+ ization. It is important to choose a appropriate initial values for the               Dipco [30] and Mixer6 [31]. The three corpus essentially congre-
+ posterior γ(l, f, k).                                                                 gates a large number of acoustic problems that may exist in real life,
+      For block s, the posterior is initialled with the diarization results            which poses a great challenge to existing ASR systems, especially
+ ds (l, k) as                                                                          for the front-end processing in the case of noise, reverberation, over-
+                                      ds (l, f, k)                                     lapping speech. There are four main challenging of the corpus: 1)
+                 γsinit (l, f, k) = PK+1              ,                          (6)   different array topologies: linear (CHiME-6, 6 Kinect array devices
+                                     k=1 ds (l, f, k)                                  with 4 microphones each for a total of 24 microphones), circular
+                                                                                       (DiPCo, 5 far-field devices each with a 7-mic circular array (six plus
+ where ds (l, f, k) is a copy of ds (l, k) in the frequency dimension.
+                                                                                       one microphone at the center)), or heterogeneous (Mixer 6, 14 mi-
+ Suppose that noise is present at any time, so ds (t, K + 1) = 1, t =
+                                                                                       crophones of varying styles, placed in various locations); 2) vari-
+ 1, ..., T . For current novelty diarization algorithm based on deep
+                                                                                       able numbers of speakers in each session; 3) linguistic differences
+ learning, there are few researches to explore how to utilize the spatial
+                                                                                       between dinner party scenarios (CHiME-6 and DiPCo) versus inter-
+ information for multi-array cases. Because it is hard to construct a
+                                                                                       views (Mixer 6); and (4) diverse acoustic conditions.
+ training dataset containing kinds of array shapes and distributions for
+ model training. cACGMM is an algorithm adaptive to the test signal                    5.2. Implementation details
+ and it can utilize the spatial information for every time steps. If one
+ speaker are recognized as the other speakers or missed detection in a                 For front-end configurations, speech waveform is sampled at 16 kHz,
+ long-term block, the cACGMM model can correct the wrong speaker                       and the corresponding frame length is set to 1024 samples (64 msec)
+ activity information while iterating. Therefore, it can further reduces               with a frame shift of 256 samples. The STFT analysis is used to com-
+ the speaker error significantly in low SNR cases or the same gender                   pute the DFT of each overlapping windowed frame. The diarization
+ of speakers.                                                                          system is mainly based on neural speaker diarization using memory-
+                                                                                       aware multi-speaker embedding (NSD-MA-MSE). For the proposed
+ 4.3. Overlap-add                                                                      SLT-IME system, the long-term block size is 7500, and the hop size
+                                                                                       is 3750. For beamforming, we stack all arrays into one big array
+ After the convergence of the EM algorithm initialized with diariza-
+                                                                                       according to [32]. The channel selection [33] and beamforming [34]
+ tion results in each block, the probability of speech presence at (l, f )
+                                                                                       are also adopted. For the back-end configurations, The speaker adap-
+ bin is detected through the learned class posterior probabilities, de-
+                                                                                       tive automatic speech recognition (SA-ASR) is just used as black-
+ noted as γsdia (l, f, k).
+                                                                                       box for evaluating the performance. More details can refer to [24].
+                                   γsdia (l, f, k),
+                    
+                                                              s=1
+   γsre (l, f, k) =                                                   (7)              5.3. Results and analysis
+                        [γs−1 (l, f, k) + γsdia (l, f, k)]/2, s > 1,
+                           dia
+
+                                                                                       Table 1 shows the Diarization results (false alarm (FA), missed
+ where (s − 1)W ≤ l < sW . All blocks are then concatenated                            (MISS), speaker error (SPKERR) and diarization error rate (DER))
+                                                            L×F ×K
+ together to form a 3-D tensor γ re = [γ re         re
+                                         1 , ..., γ S ] ∈ R        . The               on the DEV with the NSD-MA-MSE and the proposed SLT and
+                                                         re                            SLT-IME based diarization refine strategies. Note that base on the
+ final speaker activity at frame level, denoted as Mvad (l, k), which
+ also provides the diarization information of which speaker is active                  speech analysis of the three datasets, the overall signal-to-noise
+ and when can be obtained as follow:                                                   ratio (SNR) of CHiME-6 and DiPCo is much lower than that of
+                                                                                      Mixer 6. And CHiME-6 has a more casual speaking style than
+    re                    1,     if β(l, k) > 0.2, l = l − 6, ..., l                   other sets. First, the “NSD-MA-MSE”, “SLT” and “SLT-IME”
+   Mvad (l, k) =                                                                 (8)
+                          0,                  else,                                    denote the diarization system [23], the proposed spatial long-term
+                                                                                       (SLT) and spatial long-term iterative mask estimation (SLT-IME)
+ where β(l, k) = ( F        re
+                   P
+                      f =1 γ (l, f, k))/F can provide the probability                  approach. For the SPKERR index in diarization, the proposed SLT
+ of speaker presence at each frame l. We also can repeat the whole                     can hugely reduce the SPKERR in development and evaluation sets,
+ process using the refined speaker activity M re
+                                              vad .                                    e.g., the SPKERR were significantly reduced from 1.92% to 1.45%
+
+
+                                                                                  12333
+
+Authorized licensed use limited to: University of Science & Technology of China. Downloaded on May 09,2024 at 12:18:24 UTC from IEEE Xplore. Restrictions apply.
+ Table 1. Diarization results on the DEV with the baseline and the
+ proposed SLT-based diarization refine.
+                                                       DEV
+        Scenario       Method
+                                        FA     MISS      SPKERR    DER
+
+                    NSD-MA-MSE          1.64   25.44      2.85     29.93
+       CHiME-6          +SLT           13.32   16.32      2.58     32.22
+                      +SLT-IME          2.66   19.91      3.43     26.00
+
+                    NSD-MA-MSE          1.80   14.50      1.92     18.22
+         DiPCo          +SLT           16.65   6.64       1.45     24.74
+                      +SLT-IME          2.61   11.11      1.39     15.12
+
+                    NSD-MA-MSE          1.54   7.68       0.63      9.85
+        Mixer 6         +SLT           13.25   3.11       0.11     16.48
+                      +SLT-IME          1.48   7.57       0.36     9.41
+
+
+
+
+ Table 2. DA-WER on the DEV and EVAL with the baseline and the
+ proposed SLT-based diarization refine.
+                       Baseline         NSD-MA-MSE          SLT-IME                Fig. 2. An example of a long speech segment from the DiPCo devel-
+         Scenario
+                     DEV    EVAL        DEV   EVAL        DEV    EVAL              opment set: a) Spectrogram; b) Oracle speaker activity labels; c) The
+         CHiME-6      62.4      77.4    33.6    35.8      32.8    33.2             baseline diarization results; d) - g) The SLT-IME results for speaker
+                                                                                   s ∈ {1, 2, 3, 4}.
+          DiPCo       56.6      54.7    35.1    33.7      32.0    31.6
+          Mixer 6     22.5      33.7    12.8    11.9      12.4    11.6
+
+          Macro       47.2      55.3    27.2    27.1      25.7    25.5
+
+
+
+
+ on development set of DiPCo, respectively. With better SPKERR
+ initialization for NSD-MA-MSE, the SLT-IME provided huge di-
+ arization performance improvement on all three datasets, e.g., the
+ SPKERR were significantly reduced from 29.93% to 26.00% on
+ development set of ChiME-6.
+      Table 2 shows the Diarization Attributed Word Error Rate (DA-
+ WER) on the DEV and EVAL with the official baseline, NSD-MA-                      Fig. 3. Comparison of Word Error Ratio (WER%) between SLT-
+ MSE and the proposed SLT-IME. Comparing with NSD-MA-MSE,                          IME method under different lengths of long-term chunks configura-
+ SLT-IME can further improve the performance of the recognition                    tions for multi-channel speech enhancement on the development set.
+ in terms of WER on both DEV and EVAL sets, e.g., the WER re-
+ duced from 35.8% to 33.2%, 33.7% to 31.6% and 11.9% to 11.6%                      influence of noise segments. And this also explains the deterioration
+ on EVAL sets of CHiME-6, DiPCo and Mixer 6. By utilizing spatial                  of the FA index in Table 1.
+ information effectively, especially on overlapping regions, SLT-IME                    Fig. 3 shows the comparison of Word Error Ratio (WER%) be-
+ can serve as a better initialization system for NSD-MA-MSE.                       tween SLT-IME method under different lengths of long-term chunks
+      Fig. 2 presents the oracle label and diarization label of 16s                configurations for multi-channel speech enhancement on the devel-
+ speech segments from selected utterance which belong to DiPCo                     opment set. We can find that the performance is worst when the
+ dataset. Fig. 2 a) shows the spectrogram of speech segments from                  length of the chunk is 90s. And SLT-IME gets the best performance
+ selected utterance which belong to DiPCo dataset. We can find that                when the length is 120s. As the length becomes longer, the perfor-
+ there are some overlap and background noise which is challenge                    mance gradually deteriorates.
+ for diarization. Fig. 2 b) shows the oracle labels. We can find that
+ the official annotation labels two consecutive speech segments as                                           6. CONCLUSION
+ one segment, causing the silent segment in the middle to also be                  In this paper, we propose a simple and effective method called SLT-
+ labeled as a human voice, for example the first segment of speaker                IME to enhance the robustness of diarization systems iteratively,
+ 4. Fig. 2 c) shows the diarization labels. The baseline diarization               yielding a ASR performance improvement. By utilizing spatial long-
+ system can detect most speech segments, but it misses some seg-                   term information, the SLT model can not only make full use of the
+ ments belong to speaker 1 and speaker 2 due to the background                     space and speaker information but also distinguish different speakers
+ noise and overlap. Fig. 2 d) and e) show the estimated masks and                  from multi-channel noisy data. In the future, we can improve SLT-
+ vad by SLT-IME method corresponding to speaker 1 and speaker                      IME by leveraging upon better spatial beamforming approaches and
+ 2. We can find that SLT-IME method is able to retrieve the speech                 more informative feedback from diarization system.
+ segments missed by baseline diarization system due to its powerful
+ spatial modeling capabilities. Fig. 2 g) shows the estimated mask                                    7. ACKNOWLEDGEMENTS
+ and vad by SLT-IME method for speaker 4. The SLT-IME method
+ can obtain more accurate VAD information for each speaker and the                 This work was supported by the National Natural Science Founda-
+ refined segments information is better for beamforming avoiding the               tion of China under Grant 62171427 and 62001446.
+
+
+                                                                            12334
+
+Authorized licensed use limited to: University of Science & Technology of China. Downloaded on May 09,2024 at 12:18:24 UTC from IEEE Xplore. Restrictions apply.
+                             8. REFERENCES                                         [18] Yanhui Tu, Jun Du, Lei Sun, Feng Ma, Haikun Wang, Jingdong Chen,
+                                                                                        and Chinhui Lee, “An iterative mask estimation approach to deep learn-
+   [1] L. Deng, G. Hinton, and B. Kingsbury, “New types of deep neural                  ing based multi-channel speech recognition,” Speech Communication,
+       network learning for speech recognition and related applications: an             vol. 106, pp. 31–43, 2019.
+       overview,” in Acoustics, Speech and Signal Processing (ICASSP), 2013        [19] J. Barker, S. Watanabe, E. Vincent, and J. Trmal, “The fifth ’CHiME’
+       IEEE International Conference on, 2013, pp. 8599–8603.                           speech separation and recognition challenge: dataset, task and base-
+   [2] R. Leonard, “A database for speaker-independent digit recognition,” in           lines,” arXiv preprint arXiv:1803.10609, 2018.
+       Acoustics, Speech and Signal Processing (ICASSP), 1984 IEEE Inter-          [20] Shinji Watanabe, Michael Mandel, Jon Barker, and Emmanuel Vincent,
+       national Conference on, 1984, vol. 9, pp. 328–331.                               “Overview of the 6th chime challenge,” in CHiME6 Workshop, 2020.
+   [3] John S Garofolo, Lori F Lamel, William M Fisher, Jonathan G Fiscus,         [21] Samuele Cornell, Matthew Wiesner, Shinji Watanabe, Desh Raj, Xu-
+       and David S Pallett, “Getting started with the darpa timit cd-rom: An            ankai Chang, Paola Garcia, Matthew Maciejewski, Yoshiki Masuyama,
+       acoustic phonetic continuous speech database,” National Institute of             Zhong-Qiu Wang, Stefano Squartini, and Sanjeev Khudanpur, “The
+       Standards and Technology (NIST), Gaithersburgh, MD, vol. 107, pp.                chime-7 dasr challenge: Distant meeting transcription with multiple
+       16, 1988.                                                                        devices in diverse scenarios,” 2023.
+   [4] D.B. Paul and J.M. Baker, “The design for the Wall Street Journal-          [22] Martin Wolf and Climent Nadeu, “Channel selection measures for
+       based CSR corpus,” in Proceedings of the workshop on Speech and                  multi-microphone speech recognition,” Speech Communication, vol.
+       Natural Language. Association for Computational Linguistics, 1992,               57, pp. 170–180, 2014.
+       pp. 357–362.                                                                [23] Mao-Kui He, Jun Du, Qing-Feng Liu, and Chin-Hui Lee, “Ansd-ma-
+   [5] V. Panayotov, G. Chen, D. Povey, and S. Khudanpur, “Librispeech: an              mse: Adaptive neural speaker diarization using memory-aware multi-
+       asr corpus based on public domain audio books,” in Acoustics, Speech             speaker embedding,” IEEE/ACM Transactions on Audio, Speech, and
+       and Signal Processing (ICASSP), 2015 IEEE International Conference               Language Processing, vol. 31, pp. 1561–1573, 2023.
+       on, 2015, pp. 5206–5210.                                                    [24] Ruoyu Wang, Maokui He, Jun Du, Hengshun Zhou, Shutong Niu, Hang
+   [6] J. Barker, E. Vincent, N. Ma, H. Christensen, and P. Green, “The PAS-            Chen, Yanyan Yue, Gaobin Yang, Shilong Wu, Lei Sun, Yanhui Tu,
+       CAL CHiME speech separation and recognition challenge,” Computer                 Haitao Tang, Shuangqing Qian, Tian Gao, Mengzhi Wang, Genshun
+       Speech & Language, vol. 27, no. 3, pp. 621–633, 2013.                            Wan, Jia Pan, Jianqing Gao, and Chin-Hui Lee, “The ustc-nercslip sys-
+                                                                                        tems for the chime-7 dasr challenge,” in Interspeech 2023 Workshop,
+   [7] E. Vincent, J. Barker, S. Watanabe, Jonathan Le R., F. Nesta, and                2023.
+       M. Matassoni, “The second ‘CHiME’ speech separation and recog-              [25] R. J Mcaulay and T. F Quatieri, “Speech analysis/synthesis based on
+       nition challenge: datasets, tasks and baselines,” in Acoustics, Speech           a sinusoidal representation,” IEEE Transactions on Acoustics, Speech,
+       and Signal Processing (ICASSP), IEEE International Conference on.                and Signal Processing, vol. 34, no. 4, pp. 744–754, 1986.
+       IEEE, 2013, pp. 126–130.
+                                                                                   [26] C. Zhang, D. Florencio, D. E. Ba, and Z. Zhang, “Maximum likelihood
+   [8] J. Barker, R. Marxer, E. Vincent, and S. Watanabe, “The third ‘CHiME’            sound source localization and beamforming for directional microphone
+       speech separation and recognition challenge: dataset, task and base-             arrays in distributed meetings,” IEEE Transactions on Signal Process-
+       lines,” in Automatic Speech Recognition and Understanding (ASRU),                ing, vol. 10, no. 3, pp. 538–548, 2008.
+       2015 IEEE Workshop on, 2015, pp. 504–511.
+                                                                                   [27] B. D. Veen and K. M. Buckley, “Beamforming: a versatile approach to
+   [9] B. Cornelis, M. Moonen, and J. Wouters, “Performance analysis of                 spatial filtering,” IEEE Signal Processing Magazine, vol. 10, no. 3, pp.
+       multichannel Wiener filter-based noise reduction in hearing aids under           4–24, 1988.
+       second order statistics estimation errors,” IEEE Transactions on Audio,     [28] Nobutaka Ito, Shoko Araki, and Tomohiro Nakatani, “Complex angular
+       Speech, and Language Processing, vol. 19, no. 5, pp. 1368–1381, 2011.            central gaussian mixture model for directional statistics in mask-based
+ [10] P. Comon, “Independent component analysis, a new concept?,” Signal                microphone array signal processing,” in 2016 24th European Signal
+      Processing, vol. 36, no. 3, pp. 287–314, 1994.                                    Processing Conference (EUSIPCO), 2016, pp. 1153–1157.
+ [11] N. Ono, “Stable and fast update rules for independent vector analysis        [29] Jon Barker, Shinji Watanabe, Emmanuel Vincent, and Jan Trmal, “The
+      based on auxiliary function technique,” in Applications of Signal Pro-            fifth ’chime’ speech separation and recognition challenge: Dataset, task
+      cessing to Audio and Acoustics (WASPAA), 2011 IEEE Workshop on,                   and baselines,” INTERSPEECH 2018 – 19th Annual Conference of
+      2011, pp. 189–192.                                                                the International Speech Communication Association, pp. 1561–1565,
+                                                                                        2018.
+ [12] H. Buchner, R. Aichner, and W. Kellermann, “A generalization of blind
+      source separation algorithms for convolutive mixtures based on second-       [30] Maarten Van Segbroeck, Ahmed Zaid, Ksenia Kutsenko, Cirenia
+      order statistics,” IEEE transactions on speech and audio processing,              Huerta, Tinh Nguyen, Xuewen Luo, Björn Hoffmeister, Jan Trmal,
+      vol. 13, no. 1, pp. 120–134, 2005.                                                Maurizio Omologo, and Roland Maas, “Dipco – dinner party corpus,”
+                                                                                        2019.
+ [13] L. Wang, H. Ding, and F. Yin, “A region-growing permutation align-
+                                                                                   [31] Linda Brandschain, David Graff, Christopher Cieri, Kevin Walker,
+      ment approach in frequency-domain blind source separation of speech
+                                                                                        Chris Caruso, and A Neely, “The mixer 6 corpus: Resources for cross-
+      mixtures,” IEEE transactions on audio, speech, and language process-
+                                                                                        channel and text independent speaker recognition,” in Proc. of LREC,
+      ing, vol. 19, no. 3, pp. 549–557, 2011.
+                                                                                        2010.
+ [14] H. Cox, R. Zeskind, and M. Owen, “Robust adaptive beamforming,”              [32] Naoyuki Kanda, Christoph Boeddeker, Jens Heitkaemper, Yusuke Fu-
+      IEEE Transactions on Acoustics, Speech, and Signal Processing, vol.               jita, Shota Horiguchi, and Reinhold Haebumbach, “Guided source
+      35, no. 10, pp. 1365–1376, 1987.                                                  separation meets a strong asr backend: Hitachi/paderborn university
+ [15] R. Talmon, I. Cohen, and S. Gannot, “Convolutive transfer function                joint investigation for dinner party asr,” conference of the international
+      generalized sidelobe canceler,” IEEE transactions on audio, speech,               speech communication association, 2019.
+      and language processing, vol. 17, no. 7, pp. 1420–1434, 2009.                [33] Kamil Wojcicki and Philipos C Loizou, “Channel selection in the mod-
+ [16] M. Souden, J. Benesty, and S. Affes, “A study of the LCMV and                     ulation domain for improved speech intelligibility in noise,” Journal
+      MVDR noise reduction filters,” IEEE Transactions on Signal Process-               of the Acoustical Society of America, vol. 131, no. 4, pp. 2904–2913,
+      ing, vol. 58, no. 9, pp. 4925–4935, 2010.                                         2012.
+ [17] Jon Barker, Ricard Marxer, Emmanuel Vincent, and Shinji Watanabe,            [34] Takuya Higuchi, Nobutaka Ito, Takuya Yoshioka, and Tomohiro
+      “The third ¡®chime¡¯ speech separation and recognition challenge:                 Nakatani, “Robust mvdr beamforming using time-frequency masks
+      Dataset, task and baselines,” in Proc. IEEE Automat. Speech Recogni-              for online/offline asr in noise,” in IEEE International Conference on
+      tion and Understanding Workshop.(ASRU), 2015.                                     Acoustics, Speech and Signal Processing, 2016.
+
+
+
+                                                                            12335
+
+Authorized licensed use limited to: University of Science & Technology of China. Downloaded on May 09,2024 at 12:18:24 UTC from IEEE Xplore. Restrictions apply.
+

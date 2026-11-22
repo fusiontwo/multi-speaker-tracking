@@ -1,0 +1,165 @@
+{
+  "status": "completed_full_cohort_candidate_prior_quality_audit",
+  "recordings": 60,
+  "quality_rows": 120,
+  "aggregate": [
+    {
+      "split": "dev",
+      "recordings": 6,
+      "parents": 1,
+      "stages": [
+        {
+          "stage": "frequency_mean",
+          "segments": 12110,
+          "correct_solo": 2144.7496319999987,
+          "target_present_overlap": 318.5801240000013,
+          "wrong_identity": 29.799812000000273,
+          "silence": 1.6544320000001314,
+          "total_speaker_seconds": 2494.7840000000006,
+          "solo_precision": {
+            "value": [
+              0.859693517354608
+            ],
+            "ci_low": null,
+            "ci_high": null,
+            "reason": "One independent parent"
+          }
+        },
+        {
+          "stage": "clean_prior",
+          "segments": 12106,
+          "correct_solo": 2136.679631999999,
+          "target_present_overlap": 311.46412400000145,
+          "wrong_identity": 29.325812000000234,
+          "silence": 1.5844320000001313,
+          "total_speaker_seconds": 2479.0540000000005,
+          "solo_precision": {
+            "value": [
+              0.8618931382696781
+            ],
+            "ci_low": null,
+            "ci_high": null,
+            "reason": "One independent parent"
+          }
+        }
+      ],
+      "overlap_precision": {
+        "value": [
+          0.046925694589511936
+        ],
+        "ci_low": null,
+        "ci_high": null,
+        "reason": "One independent parent"
+      },
+      "overlap_recall": {
+        "value": [
+          0.019256782937761383
+        ],
+        "ci_low": null,
+        "ci_high": null,
+        "reason": "One independent parent"
+      },
+      "true_positive_seconds": 6.738998999999807,
+      "false_positive_seconds": 136.87100100000018,
+      "false_negative_seconds": 343.2155610000009,
+      "additional_assembly_seconds": 1.5065512060245965
+    },
+    {
+      "split": "test",
+      "recordings": 54,
+      "parents": 9,
+      "stages": [
+        {
+          "stage": "frequency_mean",
+          "segments": 100911,
+          "correct_solo": 18808.167833999996,
+          "target_present_overlap": 3014.075793999999,
+          "wrong_identity": 318.35830999999877,
+          "silence": 12.333874499999629,
+          "total_speaker_seconds": 22152.935812500004,
+          "solo_precision": {
+            "value": [
+              0.8490146856015046
+            ],
+            "ci_low": [
+              0.8435294190984985
+            ],
+            "ci_high": [
+              0.8539678751613486
+            ],
+            "draws": 2000,
+            "undefined_zero_denominator_draws": 0,
+            "seed": 2026,
+            "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+          }
+        },
+        {
+          "stage": "clean_prior",
+          "segments": 101006,
+          "correct_solo": 18756.553900000003,
+          "target_present_overlap": 2976.8294789999995,
+          "wrong_identity": 311.4402489999992,
+          "silence": 11.148371999999348,
+          "total_speaker_seconds": 22055.971999999994,
+          "solo_precision": {
+            "value": [
+              0.850407041684674
+            ],
+            "ci_low": [
+              0.8448170012048092
+            ],
+            "ci_high": [
+              0.8554862068063135
+            ],
+            "draws": 2000,
+            "undefined_zero_denominator_draws": 0,
+            "seed": 2026,
+            "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+          }
+        }
+      ],
+      "overlap_precision": {
+        "value": [
+          0.02806850248160165
+        ],
+        "ci_low": [
+          0.02353074087898244
+        ],
+        "ci_high": [
+          0.03311037292160816
+        ],
+        "draws": 2000,
+        "undefined_zero_denominator_draws": 0,
+        "seed": 2026,
+        "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+      },
+      "overlap_recall": {
+        "value": [
+          0.012979132679223914
+        ],
+        "ci_low": [
+          0.010521165204240351
+        ],
+        "ci_high": [
+          0.015259428152696566
+        ],
+        "draws": 2000,
+        "undefined_zero_denominator_draws": 0,
+        "seed": 2026,
+        "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+      },
+      "true_positive_seconds": 41.00106499999965,
+      "false_positive_seconds": 1419.7489350000014,
+      "false_negative_seconds": 3117.9977690000005,
+      "additional_assembly_seconds": 13.14198660501279
+    }
+  ],
+  "analysis_sha256": "c93d42c6701e314ad8b6104fbe47fbc8499f27d1ee77e18ae0dc0bb9626c1f08",
+  "full_adaptation_or_KD_training": false,
+  "limits": [
+    "Qualified SC-checkpoint NSD and author cACGMM components, not full SI-SSD or MCA.",
+    "Candidate non-overlap activity is an adaptation input; it is not a clean waveform or GT label.",
+    "Original identity assignment fixed for all quality categories; silence/wrong-ID/overlap separated.",
+    "Thresholds and alignment unchanged from prior two-dev diagnostic; no tuning on full test."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "profile": "exploratory_development_oracle_segment_lexical_recovery",
+  "primary_success": "full normalized reference phrase present in one output stream with both span boundaries within 0.5 s of GT",
+  "secondary_success": "full normalized reference phrase present anywhere in one segment output stream",
+  "boundary_tolerance_seconds": 0.5,
+  "speaker_tracking_evaluated": false,
+  "fixed_action": "oracle_cacgmm_mvdr_7ch",
+  "confidence": "descending raw ASR mean negative avg_logprob; fixed 7-channel action",
+  "channel_quality": "highest mean per-channel inverse spectral flatness; select among MVDR subsets; no GT used for quality",
+  "random_seed": 2026,
+  "cost_unit": "one whole two-utterance segment action; never double-count per-utterance costs",
+  "cost_scope": "warm measured separator and ASR processing; raw candidate ASR and audio read reported separately; no realistic candidate detector",
+  "budgets_seconds": [
+    0,
+    5,
+    10,
+    15,
+    20,
+    30,
+    40,
+    50,
+    60,
+    80,
+    120,
+    240,
+    480
+  ],
+  "oracle_objective": "maximize newly correct timed lexical phrases, optionally constrained to zero loss of previously correct phrases",
+  "limitations": [
+    "one independent development parent session",
+    "oracle candidate boundaries and source count",
+    "MVDR additionally has oracle initial activity",
+    "not full missed-speaker recovery",
+    "not acoustic hallucination labels",
+    "development exploration, no test results"
+  ],
+  "policy_budget_rule": "fixed ordered prefix; stop before first unaffordable action; no outcome-dependent skipping",
+  "analysis_revision": 2,
+  "revision_note": "Exploratory dev analysis: replaced skip-if-unaffordable with nested prefixes; exact two-stage MILP cost tie-break; added fixed-action oracle scheduling control. No held-out test evaluated."
+}

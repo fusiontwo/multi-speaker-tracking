@@ -1,0 +1,28 @@
+[
+  [
+    ".venv/bin/python",
+    "-m",
+    "baselines.mca_dcf_ds.initial_clustering",
+    "--input",
+    "results/metrics/notsofar_challenge_sc_nsd/test/MTG_32008/mc_rockfall_2/tmpm1gbu_y9/audio.json",
+    "--output",
+    "results/metrics/notsofar_challenge_sc_nsd/test/MTG_32008/mc_rockfall_2/tmpm1gbu_y9/sc"
+  ],
+  [
+    ".venv/bin/python",
+    "-m",
+    "baselines.mca_dcf_ds.kaldi_features",
+    "--dataset",
+    "notsofar",
+    "--session",
+    "MTG_32008",
+    "--recording",
+    "mc_rockfall_2",
+    "--prior",
+    "results/metrics/notsofar_challenge_sc_nsd/test/MTG_32008/mc_rockfall_2/sc_prior.json",
+    "--output",
+    "results/metrics/notsofar_challenge_sc_nsd/test/MTG_32008/mc_rockfall_2/tmpm1gbu_y9/front",
+    "--fbank-frame-shift-ms",
+    "10"
+  ]
+]

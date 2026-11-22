@@ -1,0 +1,11 @@
+{
+  "conditions": ["75-100","50-75","25-50","0-25","all"],
+  "dialogues_per_condition": [13,12,19,21,65],
+  "clock_seconds": 0.03,
+  "extra_time_quantum_s": 0.1,
+  "budget_fractions": [0,0.1,0.25,0.5,0.75,1],
+  "setup": "Both actions run the same 28-update PATSE and same Whisper/Silero. Physical Eq. 7 uses board geometry fitted on three separate dialogues. The empirical action uses delays calibrated on those same dialogues. All actions share byte-identical raw transcripts. Compare full publisher overlap strata as their original physical outputs become available. Each includes all four placements per dialogue.",
+  "oracle": "Choose at most one target processing action for a recording, or keep the raw transcript. Globally maximize saved cpWER edit count at each budget, rounding each additional stage time up to 0.1 seconds. Budget 100% covers the more expensive action on every recording. Single-action oracles separate the value of a bypass decision from the value of choosing steering. Fixed policies use blind ascending input SHA. Acquisition, pose/roster estimation and model startup are outside the stage replay.",
+  "utterances": "Exact sentence reconciliation on the primary previously registered 30 ms clock. A strict denominator requires unambiguous native segments on raw, empirical and geometric outputs. Publish the complete record matrix including exclusions. Classify which steering action uniquely recovers an initially inexact target, and which damages initially exact targets.",
+  "status": "Exploratory analysis registered after earlier whole empirical and single-dialogue geometric results. No choices fit to these test labels."
+}

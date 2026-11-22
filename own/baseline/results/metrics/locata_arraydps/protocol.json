@@ -1,0 +1,27 @@
+{
+  "config": {
+    "cohort": "All dev and eval LOCATA task2 benchmark2 recordings in the official archive listing; static sources, static array. No selection by angle, activity, result or duration.",
+    "channels": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "count": "oracle physical source count from official position files",
+    "seed": 2026,
+    "trials": 1,
+    "arraydps_recipe": "official_code",
+    "steps": 400,
+    "comparison": "Unprocessed channel 0 versus blind ArrayDPS reference-microphone source images. Single fixed trial, full untrimmed recordings. Four-source recordings are an extrapolation beyond paper evaluations.",
+    "score": "Extended STOI on whole recordings at 8 kHz against separately supplied dry playback, for raw and estimated outputs with the same reference. No clean reference enters inference. Average over target-recording instances.",
+    "alignment": "For scoring only, translate dry source samples by the median of matched official array minus source VAD transition indices rounded to a native sample, then polyphase-resample all waveforms identically. Require matching edge polarities/counts and exclude unmatched alignment from scoring with reason. Report edge residuals and sensitivity at +/- 5 ms. No waveform-based fitting.",
+    "assignment": "One-to-one session assignment maximizing total extended STOI; keep assignment fixed for delay sensitivity. Raw same channel for every target. Exact equality in paired gain is a tie.",
+    "spatial_separation": "Minimum circular azimuth distance to another physical source in the complete recording, relative to the centroid of the four input microphones. Store target distance. Inactive intervals are retained, so this is a scene-level metric.",
+    "inference_independence": "Existing localization work has inspected these recordings; no new thresholds are tuned. dev and eval reported separately. No transcript or ASR-correct recovery inference.",
+    "interval": "Percentile cluster bootstrap, 2000 draws over recordings within split, seed 2026. Descriptive, few recordings; VCTK source reuse across rooms not controlled."
+  },
+  "config_sha256": "7bc3f77b4cba93f62be90a59c5486891f70689d3f2ab4225ea07c9eddcf7a5be",
+  "manifest_sha256": "9c1b4b3f3d5e86c98e84110c74b40dd94bf652e284a52e5c74a47e3688a97c4a",
+  "runner_sha256": "0f8dd4b03c07560b054c29b107c715ac2ae730fe511b1546adf57fd9b641b4a8",
+  "checkpoint_sha256": "34e10fb3f9e3ac08a15e996a260c8def03063f9f822b8536fe3eebee5af54d24"
+}

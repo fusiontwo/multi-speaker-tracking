@@ -1,0 +1,25 @@
+[Unit]
+Description=Stream and verify original research archives one at a time
+StartLimitIntervalSec=1h
+StartLimitBurst=4
+
+[Service]
+Type=exec
+WorkingDirectory=%h/proj/multi-speaker/own/baseline
+ExecStart=/usr/bin/python3 -u -m scripts.serial_experiments --source-archives
+Restart=on-failure
+RestartSec=90s
+KillMode=control-group
+MemoryAccounting=yes
+MemoryHigh=750M
+MemoryMax=1G
+MemorySwapMax=0
+CPUQuota=90%
+IOWeight=20
+TasksMax=40
+Nice=17
+OOMPolicy=stop
+Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

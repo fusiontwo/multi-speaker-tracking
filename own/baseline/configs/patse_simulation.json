@@ -1,0 +1,17 @@
+{
+  "seed": 2026,
+  "sample_rate": 16000,
+  "scene_seconds": 60,
+  "scenes": {"train":3000, "dev":360},
+  "paper_parameters": {"speakers":[2,3],"room_min_m":[3,3,2.4],"room_max_m":[10,8,4],"rt60_s":[0.2,0.8],"min_speaker_spacing_m":0.3,"array_radius_m":0.032,"relative_speaker_db":[0,5],"noise_snr_db":[0,20]},
+  "dns_commit": "70f19285c36cca4df2338f9248775ddc50980c6b",
+  "dns_noise_tree": "aeb1a7ed90f9a2464d9eb106aef790237efac407",
+  "reconstruction_choices": [
+    "Original LibriSpeech train-clean-100 only. Exclude every named LibriReplay test speaker, then reserve 25 training-corpus speakers for local validation. The authors did not specify a LibriSpeech partition or source inventory.",
+    "The two speaker counts alternate. Uniform rooms, array positions, rotations, table radii 0.45 to 0.95 m, fixed equal source/table microphone height sampled from 1.05 to 1.45 m. Room walls at least 0.12 m from virtual table. Explicitly simulated XYZ and channel order apply only to generated training scenes.",
+    "Each target uses whole LibriSpeech utterances with initial and intervening independent uniform 0.25 to 6.0 second pauses. The final utterance may be trimmed at the 60 s boundary. The author pause law, conditioning and sampling recipe were unpublished.",
+    "One distinct indexed DNS recording per scene. Use one mono point source in the room. Tile a short mono noise clip and truncate to duration. Speech and noise powers are measured over the 60 s reference-microphone source images. Set the loudest speaker to 0 dB attenuation and each other speaker to a uniform 0 to 5 dB attenuation.",
+    "Full image-source gpuRIR to a 40 dB decay, uniform wall absorption via Sabine, no artificial diffuse tail, 343 m/s. The target is the simulated source image at original microphone zero. The silence mask uses exactly zero scheduled dry input after excluding the finite RIR tail; this convention and scoring windows with both active and silent samples are local.",
+    "The full-size manifest defines 56 hours. Report separately which scenes, windows and optimizer updates have actually executed."
+  ]
+}

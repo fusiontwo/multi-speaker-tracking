@@ -1,0 +1,354 @@
+{
+  "config": {
+    "seed": 2026,
+    "profiles": [
+      "baseline",
+      "hybrid_alpha1",
+      "hybrid_alpha2"
+    ],
+    "development_datasets": [
+      "mcorec",
+      "notsofar"
+    ],
+    "development_recordings": 61,
+    "evaluation_cohorts": {
+      "notsofar": 129,
+      "libricss": 54
+    },
+    "probability_clip": 1e-06,
+    "temperature_bounds": [
+      0.05,
+      20.0
+    ],
+    "reliability_bins": 10,
+    "cluster_bootstrap_samples": 2000,
+    "fitting": "One positive scalar per model, minimizing mean binary NLL of all nine ordered existence ranks on development only",
+    "target": "Rank k exists iff reference speaker count exceeds zero-based k; not identity or utterance recovery correctness",
+    "test_policy": "No test labels or predictions enter fitting; previous uncalibrated test results were already inspected, so this is an exploratory follow-up",
+    "inference": "Whole recording; unchanged averaged locally trained EEND-TA weights and frontend; no oracle count or activity input",
+    "scope": "Local reconstruction confidence calibration; original pretraining and seven-model A-E reproduction remain incomplete",
+    "original_paper_reproduction": false
+  },
+  "source_hashes": {
+    "configs/beyond_der_temperature.json": "a6fae3db219073a70ffcbca09768157244f6d29b0cbed0d6ae1918937d26615d",
+    "results/manifests/sessions.jsonl": "7cb8783332f5442e57096042c4be57aa3717f4e7c82f2424c4a7948135ee6d3a",
+    "/home/yereum/proj/multi-speaker/own/baseline/experiments/beyond_der_temperature.py": "040d03f43769376e72316dfb4a138a7e6e1a72b9db828d6d6d82843a5e4d5b8b",
+    "evaluation/existence_calibration.py": "439c6ee16e27a163855cad9ac3010d983e4f22fd077c8ef5b1c2dcb12d6b884e",
+    "baselines/beyond_der/model.py": "de40037f57c2cff6a087d49edd395a1ea6e501de0cd42a480e845b57b5f41c1d",
+    "baselines/beyond_der/data.py": "b71d10ef57e9132782219af1f100c6f7b5e37037f63958cbca356cbfb53e3f1b",
+    "checkpoints/beyond_der_local_baseline/averaged.pt": "0e9559b40d79f3f19875969468ec36ed38a0c02f0eb4af8de4f24d3a5aa2081d",
+    "checkpoints/beyond_der_local_hybrid_alpha1/averaged.pt": "e91678b71af26fd2f449974be026c956dd95fbbb4a3396c4a4549a9702a04b2a",
+    "checkpoints/beyond_der_local_hybrid_alpha2/averaged.pt": "0b1072dca04c5b85c1c4bdd625f4b9d4409eb41e22209e374366d3ae12279aa4"
+  },
+  "split": "dev",
+  "sessions": [
+    {
+      "dataset": "mcorec",
+      "session": "session_132",
+      "leakage_group": "mcorec:session_132"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_133",
+      "leakage_group": "mcorec:session_133"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_134",
+      "leakage_group": "mcorec:session_134"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_135",
+      "leakage_group": "mcorec:session_135"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_136",
+      "leakage_group": "mcorec:session_136"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_137",
+      "leakage_group": "mcorec:session_137"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_138",
+      "leakage_group": "mcorec:session_138"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_139",
+      "leakage_group": "mcorec:session_139"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_140",
+      "leakage_group": "mcorec:session_140"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_141",
+      "leakage_group": "mcorec:session_141"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_40",
+      "leakage_group": "mcorec:session_40"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_41",
+      "leakage_group": "mcorec:session_41"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_42",
+      "leakage_group": "mcorec:session_42"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_43",
+      "leakage_group": "mcorec:session_43"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_44",
+      "leakage_group": "mcorec:session_44"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_48",
+      "leakage_group": "mcorec:session_48"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_49",
+      "leakage_group": "mcorec:session_49"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_50",
+      "leakage_group": "mcorec:session_50"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_51",
+      "leakage_group": "mcorec:session_51"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_52",
+      "leakage_group": "mcorec:session_52"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_53",
+      "leakage_group": "mcorec:session_53"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_54",
+      "leakage_group": "mcorec:session_54"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_55",
+      "leakage_group": "mcorec:session_55"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_56",
+      "leakage_group": "mcorec:session_56"
+    },
+    {
+      "dataset": "mcorec",
+      "session": "session_57",
+      "leakage_group": "mcorec:session_57"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30860",
+      "leakage_group": "notsofar:MTG_30860"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30861",
+      "leakage_group": "notsofar:MTG_30861"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30862",
+      "leakage_group": "notsofar:MTG_30862"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30864",
+      "leakage_group": "notsofar:MTG_30864"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30865",
+      "leakage_group": "notsofar:MTG_30865"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30866",
+      "leakage_group": "notsofar:MTG_30866"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30868",
+      "leakage_group": "notsofar:MTG_30868"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30869",
+      "leakage_group": "notsofar:MTG_30869"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30870",
+      "leakage_group": "notsofar:MTG_30870"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30871",
+      "leakage_group": "notsofar:MTG_30871"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30872",
+      "leakage_group": "notsofar:MTG_30872"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30878",
+      "leakage_group": "notsofar:MTG_30878"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30879",
+      "leakage_group": "notsofar:MTG_30879"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30880",
+      "leakage_group": "notsofar:MTG_30880"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30881",
+      "leakage_group": "notsofar:MTG_30881"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30884",
+      "leakage_group": "notsofar:MTG_30884"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30890",
+      "leakage_group": "notsofar:MTG_30890"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30891",
+      "leakage_group": "notsofar:MTG_30891"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30892",
+      "leakage_group": "notsofar:MTG_30892"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30893",
+      "leakage_group": "notsofar:MTG_30893"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30900",
+      "leakage_group": "notsofar:MTG_30900"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30901",
+      "leakage_group": "notsofar:MTG_30901"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30902",
+      "leakage_group": "notsofar:MTG_30902"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30914",
+      "leakage_group": "notsofar:MTG_30914"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30915",
+      "leakage_group": "notsofar:MTG_30915"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30917",
+      "leakage_group": "notsofar:MTG_30917"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30918",
+      "leakage_group": "notsofar:MTG_30918"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30921",
+      "leakage_group": "notsofar:MTG_30921"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30922",
+      "leakage_group": "notsofar:MTG_30922"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30925",
+      "leakage_group": "notsofar:MTG_30925"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30927",
+      "leakage_group": "notsofar:MTG_30927"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30928",
+      "leakage_group": "notsofar:MTG_30928"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30929",
+      "leakage_group": "notsofar:MTG_30929"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30930",
+      "leakage_group": "notsofar:MTG_30930"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30931",
+      "leakage_group": "notsofar:MTG_30931"
+    },
+    {
+      "dataset": "notsofar",
+      "session": "MTG_30932",
+      "leakage_group": "notsofar:MTG_30932"
+    }
+  ],
+  "test_data_read": false,
+  "original_paper_reproduction": false,
+  "timings": "Shared audio/frontend measured once; model calls synchronized separately. No efficiency ranking across original baselines."
+}

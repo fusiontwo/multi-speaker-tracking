@@ -1,0 +1,38 @@
+{
+  "training": [
+    ".venv-gpu/bin/python",
+    "-u",
+    "-m",
+    "baselines.mca_dcf_ds.train_adaptation",
+    "--corpus",
+    "results/metrics/mca_session_enrolled_features/dev/004",
+    "--student",
+    "checkpoints/dcf_ds/SC_DCF_DS.model",
+    "--teacher",
+    "results/metrics/mca_reconstructed_teacher/selected.pt",
+    "--teacher-manifest",
+    "results/metrics/mca_reconstructed_teacher/teacher_manifest.json",
+    "--batch-size",
+    "4",
+    "--output",
+    "/dev/shm/multispeaker_mca_kd/dev/004",
+    "--resume"
+  ],
+  "inference": [
+    ".venv-gpu/bin/python",
+    "-u",
+    "-m",
+    "baselines.mca_dcf_ds.run",
+    "nsd",
+    "--inputs",
+    "results/metrics/nsd_full_cohort/dev/004/nsd/windows.npz",
+    "--metadata",
+    "results/metrics/nsd_full_cohort/dev/004/nsd/windows.json",
+    "--output",
+    "results/metrics/mca_five_epoch_local_teacher/dev/004/probabilities.npz",
+    "--checkpoint",
+    "/dev/shm/multispeaker_mca_kd/dev/004/latest.pt",
+    "--seed",
+    "2026"
+  ]
+}

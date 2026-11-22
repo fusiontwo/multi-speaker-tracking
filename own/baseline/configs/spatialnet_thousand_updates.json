@@ -1,0 +1,8 @@
+{
+  "update": 1000,
+  "split": "test",
+  "cohort": "All 4479 released seven-channel LibriCSS utterances, 54 recordings and 9 independent recording sessions. Also report the 54 previously prespecified first utterances as a paired learning comparison. Retain source IDs shared with development and report the source-disjoint subgroup.",
+  "action": "Fixed SpatialNet-Small from the full source pool at the first 1000 optimizer updates. Same original BLSTM/Kaldi, raw dev-selected grid and reference-best stream as the earlier 8/100-update diagnostics. Bypass and stream-oracle results are evaluation upper bounds.",
+  "inference": "Original released utterance boundaries, fixed physical channels in release order, two complete output streams. No scoring references or separation labels are consumed by either model. Every supplied utterance is decoded.",
+  "prior_exposure": "The official test set and the two earlier checkpoint outcomes were previously inspected. This is an exploratory learning and transfer measurement. The checkpoint was saved at a prespecified round update without inspecting its performance."
+}

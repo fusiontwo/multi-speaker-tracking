@@ -1,0 +1,66 @@
+2026-11-22T02:56:24.473164+00:00 ['.venv/bin/python', '-u', '-m', 'scripts.guarded_publication', 'publication_matched', 'results/metrics/notsofar_matched_extractors/summary.json']
+134 measured task/condition/metric rows from 26 native summaries
+{"full_seven_baseline_completion": false, "baselines": 7, "completed_evidence": 86}
+Wrote evaluation and research reports (PDF + Markdown)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/validate_presentation.py", line 52, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/validate_presentation.py", line 25, in main
+    assert len(doc)==1 and not any(page.get_images() for page in doc),name
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: notsofar_matched_extractor_sources
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/guarded_publication.py", line 25, in <module>
+    main()
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/guarded_publication.py", line 15, in main
+    publish()
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/publish_measured_results.py", line 24, in main
+    subprocess.run([sys.executable,'-m',module],check=True)
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/yereum/proj/multi-speaker/own/baseline/.venv/bin/python', '-m', 'scripts.validate_presentation']' returned non-zero exit status 1.
+2026-11-22T03:00:21.506029+00:00 ['.venv/bin/python', '-u', '-m', 'scripts.guarded_publication', 'publication_matched', 'results/metrics/notsofar_matched_extractors/summary.json']
+146 measured task/condition/metric rows from 27 native summaries
+{"full_seven_baseline_completion": false, "baselines": 7, "completed_evidence": 86}
+Wrote evaluation and research reports (PDF + Markdown)
+{"figures": 109, "report_pages": 212, "status": "latest_presentation_format_hash_and_bounds_verified"}
+{
+  "status": "verified_measured_recovery_followup",
+  "full_original_paper_reproductions": 0,
+  "aligned_libricss_test_utterances": 4,
+  "complete_locata_target_streams_per_extractor": 44,
+  "original_ami_conditions": 96,
+  "verified_clean_asr_words": 30329,
+  "figure_formats_validated": 109,
+  "reports": [
+    {
+      "name": "evaluation_report",
+      "pages": 101,
+      "sha256": "627294dc786cb68f24ce574a950e10f84d81ed52ea7734264ed1407c5275bd1e"
+    },
+    {
+      "name": "research_observation_report",
+      "pages": 111,
+      "sha256": "db44019b512b0e3eca6ff68dd87d35852e3dd8c2b2aa94459c11eaf26a0231f4"
+    }
+  ],
+  "validator_sha256": "a0d2de3d92e0bd8b9356ce047fb786789536fc877782c4ba16565b0258c67643"
+}
+{
+  "created_utc": "2026-11-22T03:01:25.511120+00:00",
+  "repository": "results/logs/source_snapshots/20261122T030125.511120Z",
+  "commit": "9187e429f21f15abd55ada0d2fa7a8435249f856",
+  "manifest": "results/logs/source_snapshots/20261122T030125.511120Z/SOURCE_MANIFEST.json",
+  "manifest_sha256": "4492aef0d404cce78379b6946b26b3de652b4f037f914d431ed66dece976922f",
+  "source_files": 693,
+  "committed_blob_hashes_verified": true,
+  "parent_repository_modified": false,
+  "scope": "Local source/configuration/documentation snapshot; dependencies, raw data, checkpoints and results remain separately recorded."
+}
+Captured 25 upstream commits and 693 source hashes
+59 requirements linked to existing artifacts

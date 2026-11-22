@@ -1,0 +1,14 @@
+{
+  "seed": 2026,
+  "preselection": "Declared before reading localization metrics; same complete dev+eval public cohort as the 8-channel baseline",
+  "profiles": [
+    {"name": "first2", "channels": [0,1], "MPE": "original", "scope": "Inference-time input ablation outside the trained 3..8-channel range"},
+    {"name": "first4", "channels": [0,1,2,3], "MPE": "original", "scope": "Inference-time subset ablation, no retraining"},
+    {"name": "full12", "channels": [0,1,2,3,4,5,6,7,8,9,10,11], "MPE": "original", "scope": "Inference-time full-array ablation outside the trained 3..8-channel range"},
+    {"name": "zero_MPE8", "channels": [0,1,2,3,4,5,6,7], "MPE": "zero", "scope": "Inference-time removal of microphone positional encoding; multichannel magnitude and phase are retained, so this is not no-spatial-information or a retrained baseline"}
+  ],
+  "one_channel": "Not used: original centroid-centered MPE has zero radius for one microphone and divides by zero; no custom substitute encoding",
+  "fixed_reference": "Original first-eight-channel model with its exact saved predictions; physical GT is recomputed around each selected subset centroid",
+  "evaluation": "Same no-source, majority/any VAD, dual azimuth decoding and source coverage rules as the independent baseline protocol; no result-based profile selection",
+  "runtime": "CPU measurements include I/O, resampling and inference; profiles run sequentially; first shape-specific calls include JIT compilation; no GPU memory or FLOPs inferred"
+}

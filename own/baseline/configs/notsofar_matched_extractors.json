@@ -1,0 +1,11 @@
+{
+  "seed": 2026,
+  "steps": 400,
+  "trials": 1,
+  "recipe": "official_code",
+  "subsets": {"four": [0, 2, 4, 6], "seven": [0, 1, 2, 3, 4, 5, 6]},
+  "cohort": "All previously selected 3-second original validation crops containing at least two distinct source slots with documented activity in the shared score region. The one single-speaker window has no multispeaker separation target. Include every target, even when a two-stream model has insufficient capacity.",
+  "actions": "Official ArrayDPS-A at four and seven native microphones with oracle active count; six-update native MCA with oracle slot activity, seven microphones; 1000-update strict SpatialNet-Small, seven microphones and two outputs. Both blind systems use a single offline one-to-one assignment on each whole crop. Fixed source slots for MCA. Seven microphones for ArrayDPS is a transfer beyond the paper comparison.",
+  "score": "Fixed microphone-0 direct/early source image from the publisher, independently aligned. All signals share 8 kHz bandwidth using entire-waveform polyphase resampling 1:2. Crop to the MCA synthesis interior, excluding an additional 32 output samples at each edge for resampler support. Raw baseline from the identical physical mixture. For an unassigned slot report absence and do not score it as zero dB.",
+  "analysis": "Positive SI-SDR improvement and a separate +1 dB sensitivity criterion. Compare all actions on the same source image, and the two-stream and all-target denominators separately. Source-image cells are acoustic, not utterance discovery or correct-word recovery. Three validation scenes previously used for exploratory comparisons. No causal or population conclusion."
+}

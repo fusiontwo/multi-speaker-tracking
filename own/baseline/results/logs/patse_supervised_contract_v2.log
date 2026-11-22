@@ -1,0 +1,17 @@
+/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/autograd/graph.py:824: UserWarning: adaptive_avg_pool2d_backward_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /pytorch/aten/src/ATen/Context.cpp:93.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/autograd/graph.py:824: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:752.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/patse/validate_supervised.py", line 104, in <module>
+    if __name__ == '__main__': main()
+                               ^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/patse/validate_supervised.py", line 48, in main
+    first = train_batch(model, optimizer, batch, 1e-8, 5., a.device)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/patse/training.py", line 78, in train_batch
+    raise FloatingPointError('Missing/nonfinite connected-network gradient: '+name)
+FloatingPointError: Missing/nonfinite connected-network gradient: separator.freq_path.0.loc_glo_fus.4.local_embedding.conv.weight
+[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 10, 10, 10, 10, 20, 20, 20, 20, 20, 20, 20, 20, np.int64(1)]

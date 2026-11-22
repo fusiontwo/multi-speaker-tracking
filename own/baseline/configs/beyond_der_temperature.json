@@ -1,0 +1,17 @@
+{
+  "seed": 2026,
+  "profiles": ["baseline", "hybrid_alpha1", "hybrid_alpha2"],
+  "development_datasets": ["mcorec", "notsofar"],
+  "development_recordings": 61,
+  "evaluation_cohorts": {"notsofar": 129, "libricss": 54},
+  "probability_clip": 0.000001,
+  "temperature_bounds": [0.05, 20.0],
+  "reliability_bins": 10,
+  "cluster_bootstrap_samples": 2000,
+  "fitting": "One positive scalar per model, minimizing mean binary NLL of all nine ordered existence ranks on development only",
+  "target": "Rank k exists iff reference speaker count exceeds zero-based k; not identity or utterance recovery correctness",
+  "test_policy": "No test labels or predictions enter fitting; previous uncalibrated test results were already inspected, so this is an exploratory follow-up",
+  "inference": "Whole recording; unchanged averaged locally trained EEND-TA weights and frontend; no oracle count or activity input",
+  "scope": "Local reconstruction confidence calibration; original pretraining and seven-model A-E reproduction remain incomplete",
+  "original_paper_reproduction": false
+}

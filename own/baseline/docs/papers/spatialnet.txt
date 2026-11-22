@@ -1,0 +1,1010 @@
+                                                                                                                                                                                     1
+
+
+
+
+                                                       SpatialNet: Extensively Learning Spatial
+                                                      Information for Multichannel Joint Speech
+                                                      Separation, Denoising and Dereverberation
+                                                                                                Changsheng Quan, Xiaofei Li
+
+
+
+                                            Abstract—This work proposes a neural network to exten-                    information and spatial information [1], [2], and each of them
+arXiv:2307.16516v2 [cs.SD] 22 Dec 2023
+
+
+
+
+                                         sively exploit spatial information for multichannel joint speech             has their respective temporal dynamics and dependencies.
+                                         separation, denoising and dereverberation, named SpatialNet.                 Spectral information mainly refers to the spectral components
+                                         In the short-time Fourier transform (STFT) domain, the pro-
+                                         posed network performs end-to-end speech enhancement. It is                  (spectral pattern) of signals, which carries the signal content.
+                                         mainly composed of interleaved narrow-band and cross-band                    Spatial information mainly refers to the information of signal
+                                         blocks to respectively exploit narrow-band and cross-band spa-               propagation and sound field. Traditional speech enhancement
+                                         tial information. The narrow-band blocks process frequencies                 methods mainly leverage the spatial information, and thus
+                                         independently, and use self-attention mechanism and temporal                 normally agnostic to the signal’s spectral content. Speech pro-
+                                         convolutional layers to respectively perform spatial-feature-based
+                                         speaker clustering and temporal smoothing/filtering. The cross-              cessing is normally performed in time-frequency (T-F) domain,
+                                         band blocks process frames independently, and use full-band                  by applying short-time Fourier transform (STFT), and speech
+                                         linear layer and frequency convolutional layers to respectively              enhancement methods are formulated in narrow-band. Beam-
+                                         learn the correlation between all frequencies and adjacent                   forming (spatial filtering), e.g. the minimum variance/power
+                                         frequencies. Experiments are conducted on various simulated                  distortionless response (MVDR/MPDR) beamformer, is one
+                                         and real datasets, and the results show that 1) the proposed
+                                         network achieves the state-of-the-art performance on almost all              fundamental speech enhancement method [2]–[4], which sup-
+                                         tasks; 2) the proposed network suffers little from the spectral              presses noise and undesired speakers by applying linear spatial
+                                         generalization problem; and 3) the proposed network is indeed                filtering onto the microphone signals. Weighted prediction
+                                         performing speaker clustering (demonstrated by attention maps).              error (WPE) [5] is one popular speech dereverberation tech-
+                                                                                                                      nique. Based on the narrow-band convolutive transfer function
+                                            Index Terms—Joint speech separation, denoising and dere-                  (CTF) model [6], [7], WPE applies linear prediction to perform
+                                         verberation, end-to-end speech enhancement, learning spatial                 inverse filtering onto the microphone signals. In recent years,
+                                         information.                                                                 beamforming and WPE are combined for simultaneous de-
+                                                                                                                      noising/separation and dereverberation, such as the Weighted
+                                                                  I. I NTRODUCTION                                    Power minimization Distortionless response (WPD) technique
+                                                                                                                      [8] combines MPDR with WPE. Spatial clustering is one
+                                            Microphone array signal processing is widely used in                      popular blind source separation method, where T-F bins are
+                                         many applications, like hearing aid, robot and smart home                    clustered according to the spatial vectors (or spatial cues
+                                         equipment (e.g. smart speaker). In real-life applications, the               like inter-channel phase/level difference, IPD/ILD) of different
+                                         speech recordings are inevitably impaired by ambient noise,                  speakers [9], [10]. According to the W-disjoint orthogonality
+                                         room reverberation, and interfering speech signals. Suppress-                assumption [11], each T-F bin is considered to be domi-
+                                         ing these interferences, namely removing noises and rever-                   nated by a single speaker. The T-F bins belong to the same
+                                         berations, separating speakers, from the recorded signals can                speaker would have identical/correlated spatial vectors (when
+                                         improve the speech quality and promote the accuracy of                       the speaker is static), and thus can be clustered together.
+                                         automatic speech recognition (ASR). This work aims to design                     There are several ways to leverage deep neural networks
+                                         a neural network for jointly performing multichannel speech                  for multichannel speech enhancement. One way is to perform
+                                         separation, denoising and dereverberation. In the following, for             end-to-end multichannel speech enhancement, such as FasNet
+                                         presentation simplicity, sometimes we use the term ‘speech                   with transform-average-concatenate (TAC) [12], MC-TasNet
+                                         enhancement’ indiscriminately to refer to either one of the                  [13], Channel-Attention (CA) Dense U-net [14], etc. Another
+                                         three tasks or the joint task.                                               important technique is the so-called neural beamformer, which
+                                            In multichannel recordings, there are two kinds of informa-               estimates the spatial filter using the neural enhanced (multi-
+                                         tion can be leveraged for speech enhancement, namely spectral                channel) signals/masks [15]–[19]. In the two-stage methods,
+                                                                                                                      such as [17], [18], the neural beamformer is followed by a neu-
+                                           Changsheng Quan is with Zhejiang University and Westlake University &
+                                         Westlake Institute for Advanced Study, Hangzhou, China. e-mail: quanchang-   ral post-processing. Neural beamformer is currently the main
+                                         sheng@westlake.edu.cn                                                        stream research direction, mainly due to that the linear spatial
+                                           Xiaofei Li is with the School of Engineering, Westlake University,         filtering of beamforming is friendly to the ASR backend.
+                                         Hangzhou 310030, China, and also with the Institute of Advanced Tech-
+                                         nology, Westlake Institute for Advanced Study, Hangzhou 310024, China.           As discussed above, spatial information are well-formulated
+                                         Corresponding author: lixiaofei@westlake.edu.cn.                             in narrow-band, in the form of steering vector, covariance
+                                                                                                                                    2
+
+
+
+matrix, IPD/ILD, CTF, etc. Accordingly, traditional meth-          linear function of frequency, and the slope is the TDOA. The
+ods like beamforming, WPE and spatial clustering are all           full-band linear module applies a linear mapping onto the
+performed in narrow-band. Besides, many other important            frequency axis to learn such linear correlations. The cross-
+signal properties are also formulated in narrow-band, for          band block helps to better modelling the spatial information
+example the signal stationarity [4] and spatial coherence [2],     extracted by the narrow-band block, especially for the target
+[20], [21], which are important for discriminating between         direct-path signal.
+speech and noise. Inspired by these facts, our previous works          In summary, as analyzed above, spatial information are
+proposed to leverage the narrow-band information especially        sophisticated in the sense that: (i) the direct-path (and early
+the narrow-band spatial information using a neural network         reflections) and late reverberation of speech, and the spatial
+for multichannel speech denoising [22], [23] and separation        field of ambient noise have different characteristics, which
+[24], [25]. The same narrow-band network is used to pro-           can be formulated/modelled in narrow-band and/or full-band;
+cess each STFT frequency independently. [22]–[24] all use a        (ii) these information can be exploited in many different
+simple two-layer long short-term memory (LSTM) network,            ways for conducting speech enhancement, such as spatial
+and achieve promising speech denoising and separation per-         filtering, temporal filtering, spatial clustering, coherence test,
+formance, which demonstrates that the narrow-band network          etc. The proposed SpatialNet is designed for learning such
+is indeed suitable for denoising and separation. In addition,      sophisticated spatial information, and meanwhile it is made
+[24] shows that the narrow-band network works well for             as concise as possible, in terms of the network architec-
+reverberant speech, which means it also suitable for mod-          ture, model size and computational complexity. Experiments
+elling/processing reverberation. Similar discussions about the     have been conducted on multiple simulated and real datasets,
+importance of leveraging narrow-band information can also be       performing speech separation, denoising and dereverberation
+found in [26].                                                     either individually or jointly. In almost all the experiments, the
+    Proposed Method. As a continuation work of our pre-            proposed SpatialNet achieves the state-of-the-art performance
+vious narrow-band networks [22]–[25], this work proposes           in terms of both speech quality and ASR performance. Code
+a more powerful network architecture to extensively exploit        and audio examples for the proposed method are available at
+spatial information, for jointly performing multichannel speech    1
+                                                                     .
+separation, denoising and dereverberation, and it is named             This work is an extension of our previously published
+SpatialNet. The proposed network is composed of a narrow-          conference paper [25], in which we proposed the NBC network
+band block and a cross-band block. The narrow-band block is        for multichannel speech separation. The main contributions
+a revision of our previously proposed narrow-band conformer        of this work over [25] include: (i) we propose the new
+(NBC) network [25]. The narrow-band block processes each           cross-band block; (ii) the network is extended for jointly
+frequency independently, and is shared by all frequencies.         performing speech separation, denoising and dereverberation,
+It consists of a multi-head self-attention (MHSA) module           and is evaluated with much more experiments.
+and a time-convolutional module. One important functional              Related works about full-band and narrow-band com-
+of the MHSA module is to cluster the spatial vector/feature        bination. Recently, several works have been proposed also
+of different frames dominated by different speakers, as is         for exploiting full-band/cross-band and sub-band/narrow-band
+done in [9], [10]. Clustering spatial vectors shares a similar     information separately and then combining them. Our previous
+principle with the self-attention mechanism [27] in the sense      work of FullSubNet [29] was first proposed for single-channel
+of computing the similarity of vectors and then aggregating        speech enhancement by combining full-band and sub-band
+similar vectors. The time-convolutional module is designed for     spectral information. Based on our multichannel narrow-band
+performing local smoothing on the signals, and for modelling       LSTM network [22], FT-JNF [30] flips the first LSTM layer to
+the convolutional reverberation. Speech and noise signals are      the frequency axis to learn cross-band information, used for
+random processes, and important information can be estimated       multichannel speech enhancement. The proposed SpatialNet
+by computing the signal statistics, such as the covariance         shares a similar spirit with FT-JNF, but it replaces the LSTM
+matrix, which requires to smooth the raw signals. Based on         networks with a more powerful Conformer narrow-band block
+the CTF model [6], [7], in narrow-band, the microphone signal      and a convolutional-linear cross-band block. TFGridNet [26]
+is still a convolution between the source signal and the room      also uses cross-band and narrow-band LSTM networks, plus
+filter, thus convolutional network seems a natural choice for      a cross-frame self-attention module. TFGridNet is a two-stage
+modelling and processing reverberation.                            neural beamformer, using the same cross-band and narrow-
+    The cross-band block is composed of two frequency-             band combination network for the two stages. Compared
+convolutional modules and one full-band linear module, de-         to TFGridNet, the proposed SpatialNet has a much simpler
+signed for learning cross-band spatial information. It processes   pipeline, performing end-to-end multichannel speech enhance-
+each frame independently, and is shared by all frames. Accord-     ment. DasFormer [31] uses self-attention for both cross-band
+ing to the bandwidth of STFT window, the adjacent frequen-         and narrow-band processing. The proposed SpatialNet uses
+cies highly correlate to each other [28], and the frequency-       a convolutional-linear cross-band block, which is more func-
+convolutional layers are used to learn such correlation. For       tionally and computationally efficient. Overall, the proposed
+one signal propagation path, e.g. the direct-path, the spatial     SpatialNet is quite different from these existing networks.
+features (such as IPD) for all frequencies correlate to the
+time difference of arrival (TDOA). Specifically, IPD is a            1 https://github.com/Audio-WestlakeU/NBSS
+                                                                                                                                          3
+
+
+
+Experiments show that, SpatialNet achieves either comparable           Applying STFT to (2), the time-domain convolution model
+or better performance than these existing networks on all tasks.    is represented with the inter-frame and inter-frequency convo-
+                                                                    lution model [2], [28]:
+                                                                                             F −1
+                II. P ROBLEM F ORMULATION                                                    X
+                                                                              Ypm (f, t) =            Apm (f, f ′ , t) ∗ Sp (f ′ , t)   (5)
+A. Time Domain Formulation                                                                   f ′ =0
+
+   For P speech sources in a noisy reverberant environment,         where Sp (f, t) is the STFT coefficient of sp (n), and
+the M -channel microphone signals can be formulated in the          Apm (f, f ′ , t) is a set of band-to-band (f ′ = f ) and cross-
+time domain as:                                                     band (f ′ ̸= f ) filters derived from apm , convolution is applied
+                 P
+                                                                    to the time axis. Theoretically, (5) is fully valid when the
+                                                                    summation over f ′ takes all frequencies. However, it’s shown
+                 X
+      xm (n) =         ypm (n) + em (n), m ∈ {1, ..., M }     (1)
+                 p=1
+                                                                    in [28] that a sufficiently valid approximation of Ypm (f, t) can
+                                                                    be obtained when f ′ only takes neighbouring frequencies in
+where m, p and n denote the indices of microphone channel,          the range of [f − l, f + l] (normally l = 4, determined by the
+speech source and discrete time, respectively. ypm (n) is the       bandwidth of the mainlobe of STFT window).
+reverberant spatial image of the p-th source at the m-th               Although the inter-frame and inter-frequency convolution
+microphone, em (n) is ambient noise.                                model is accurate, it is rarely used in practice due to the large
+   The spatial image ypm (n) is the convolution of the source       complexity of cross-band filtering. Instead, the convolutive
+signal sp (n) and the room impulse responses (RIR) apm (n):         transfer function (CTF) approximation [6], [7] can be used,
+                                                                    by discarding the cross-band filters:
+                  ypm (n) = apm (n) ∗ sp (n),                 (2)
+                                                                                   Ypm (f, t) ≈ Apm (f, t) ∗ Sp (f, t).                 (6)
+where ∗ denotes convolution. In this work, we only con-
+                                                                    Using this model, the narrowband inverse filtering techniques
+sider static speakers, and thus the RIRs are time-invariant.
+                                                                    have been developed for speech dereverberation in [32] based
+RIR is composed of direct-path, early reflections and late
+                                                                    on channel equalization, and in [8], [33] based on linear
+reverberation, and can be divided into two parts: the desired
+                                                                    prediction.
+part adpm (n) and the undesired part apm (n) − adpm (n). In
+                                                                      The filtering model can be further simplified with the
+this work, we conduct joint speech separation, denoising
+                                                                    multiplicative transfer function (MTF) approximation (also
+and dereverberation, namely estimating the P desired speech
+                                                                    called narrow-band approximation) [34]:
+signals
+           d
+                                                                                     Ypm (f, t) ≈ Apm (f )Sp (f, t)                     (7)
+          ypm (n) = adpm (n) ∗ sp (n), p ∈ {1, ..., P }       (3)
+                                                                    where Apm (f ) is the time-invariant acoustic transfer function
+from the multichannel recordings. In practice, we only esti-        (ATF) of RIR, namely it is the same for all frames of
+mate the desired speech for one reference microphone, say the       one speaker. The ATF of multiple channels can form the
+r-th microphone. Correspondingly, the desired speech signal         steering/spatial vector. The MTF approximation is the most
+  d
+ypr (n) will be taken as the training target of the proposed        widely used model for its simplicity, based on which many
+neural network. Normally, the desired RIR part is the direct-       classic speech denoising and separation techniques have been
+path component with or without some early reflections. In this      developed, such as beamforming [2], spatial vector clustering
+paper, we take the direct-path component as the training target     [9], [10]. However, the MTF approximation is only valid when
+of the proposed method.                                             the STFT window is sufficiently larger than RIR, so it is not
+                                                                    suitable for high reverberation scenarios.
+                                                                       The desired speech signal, i.e. Eq. (3), can be well modelled
+B. STFT Domain Formulation                                          with the MTF model, as the desired part of RIR (the direct-
+  In the STFT domain, (1) can be written as:                        path component) is shorter than the STFT window:
+                                                                                       d
+               P
+               X                                                                     Ypm (f, t) ≈ Adpm (f )Sp (f, t),                   (8)
+ Xm (f, t) =         Ypm (f, t) + Em (f, t), m ∈ {1, ..., M } (4)            d                                      d
+                                                                    where Ypm   (f, t) is the STFT coefficient of ypm  (n), Adpm (f )
+               p=1                                                                                         d
+                                                                    is the Fourier transformation of apm (n). In practice, for
+where Xm (f, t), Ypm (f, t) and Em (f, t) are the STFT co-          estimating the desired speech of one reference channel, instead
+efficients of corresponding signals, t ∈ {1, ..., T } and f ∈       of using the ATF itself, we actually use the relative transfer
+{0, ..., F − 1} denote the time frame and frequency indices,        function (RTF) between other channels and the reference
+respectively. Based on the W-disjoint orthogonality assumption      channel: Ãdpm (f ) = Adpm (f )/Adpr (f ). In the free field, for
+[11], i.e. each T-F bin is dominated by one speaker, one            the direct-path wave propagation, the RTF is Ãdpm (f ) =
+effective way [9], [10] to perform speech separation is to          Bpm e−j2πvf τpm in theory, where vf is the frequency in Hz,
+cluster the frames using the spatial vector (will be presented      Bpm and τpm are the frequency-independent inter-channel
+latter) estimated at each frame, as different speakers have         level and time differences, respectively, caused by the different
+different spatial vectors.                                          propagation distances from the p-th source to the m-th and
+                                                                                                                                        4
+
+
+
+the r-th microphones. This means the RTFs of desired speech            where [:] is an operator to take all values of one dimension
+are highly correlated across frequencies. More specifically, the       of a tensor, and R(·) and I(·) denote the real and imaginary
+magnitude of RTF is the same for all frequencies, and the              parts of complex number, respectively. The network output is
+phase of RTF is linearly proportional to frequency. Therefore,         the prediction of concatenated STFT coefficients of all desired
+modelling the RTFs (of desired speech) across frequencies              speech signals for each T-F bin:
+would be helpful for increasing the modelling accuracy. This                                  d              d
+                                                                            y[f, t, :] = [R(Y1r (f, t)), I(Y1r (f, t))), ...,
+across-frequency relation of RTFs is also widely used for
+resolving the frequency ambiguity problem of narrow-band                                    R(YPdr (f, t))), I(YPdr (f, t)))] ∈ R2P
+methods, such as in [10], [35]. Note that, this across-frequency          As shown in Fig. 1 (a), SpatialNet is composed of one
+relation of RTFs is still valid to a large extent in non-free field,   convolutional input layer (T-Conv1d), L interleaved narrow-
+for example, as shown in Fig. 8 of [36] that the IPD of binaural       band blocks (see Section III-A) and cross-band blocks (see
+signals is also almost linearly proportional to frequency. From        Section III-B), and one linear output layer. The convolutional
+Eq. (8), it is obvious that the desired speech is spatially            input layer conducts convolution on x with a kernel size of 1
+coherent.                                                              and 5 on the frequency and time axes, respectively, and with
+   The undesired signals to be removed mainly consists of the          C channels, obtaining a hidden representation h0 ∈ RF ×T ×C .
+late reverberation and ambient noise. Ambient noise is random          Then, it will be processed by the interleaved cross-band and
+signal with either time-invariant (stationary) or time-variant         narrow-band blocks. The Linear output layer maps the output
+(non-stationary) power spectrum. Spatially, the sound field for        of the last block to the concatenated target STFT coefficients
+both late reverberation and ambient noise are (partially) diffuse      y. Finally, the time-domain speech signals can be obtained
+[2], [20], with the spatial correlation between two microphones        by applying inverse STFT. For network training, the loss
+of                                                                     function is set as the negative of the scale-invariant signal-to-
+                                sin(2πvf d/c)
+                    r(f, d) =                  ,                 (9)   distortion ratio (SI-SDR) [37] of the time-domain enhanced
+                                   2πvf d/c
+                                                                       speech signals. Permutation invariant training is adopted for
+where d is the distance of the two microphones, c denotes              solving the label permutation problem [38].
+the propagation speed of sound. The spatial correlation is a              Along the entire network, the input and output of one
+sinc function of f and d, and it gradually decreases with              layer/block will always be a hidden tensor with the dimension
+the increase of f and d. In [21], a coherence test method              of F × T × C. For notational simplicity, hereafter, we omit
+is proposed for detecting direct-path dominated frames based           the layer/block index for the hidden tensors, and denote them
+on the difference of spatial correlation for the desired (direct-      as h ∈ RF ×T ×C whenever there is no ambiguity.
+path) signal and the undesired reverberation and noise.
+   Overall, the above mentioned methods, i.e. narrowband
+                                                                       A. Narrow-band Block
+inverse filtering, beamforming, T-F bin clustering and coher-
+ence test, all largely leverage the narrow-band spatial infor-            As presented in Section II-B, narrow-band involves rich
+mation to conduct speech enhancement. Narrowband indeed                information for speech enhancement, and the narrow-band
+involves rich information for discriminating one desired speech        block is designed for learning such information. The narrow-
+from other signals, such as from other desired speech with             band block processes each frequency independently, and all
+their different RTFs (steering vectors), from reverberation            frequencies share the same network parameters. At one fre-
+either by identifying the CTFs (narrowband room filters)               quency, the frames dominated by different speakers (and non-
+or with their different spatial correlations, from noise with          speech signals) can be clustered based on their spatial vectors
+their different spatial correlations. Besides the narrow-band          [9], [10]. From the perspective of computing the similarity of
+information, leveraging the cross-frequency information would          vectors, spatial vector clustering shares a similar principle with
+also be helpful for increasing the modelling accuracy of               the self-attention mechanism, which motivates us to employ
+desired speech. Based on these analysis, we will propose our           self-attention in our narrow-band block. In a similar spirit, the
+SpatialNet in the next section.                                        self-attention mechanism is also used in [39] for measuring
+                                                                       the similarity of the instantaneous spatial covariance matrix
+                        III. S PATIAL N ET                             of different time frames.
+                                                                          Speech and noise signals are random processes, and the es-
+   This section presents the proposed SpatialNet. It is designed
+                                                                       timation of spatial features relies on the computation of signal
+for learning the sophisticated spatial information mentioned in
+                                                                       statistics, such as the covariance matrix. This motivates us to
+the previous section, and a lot of efforts have been made to
+                                                                       use convolution layers to perform local smoothing/averaging
+maintain the network architecture as simple as possible. Fig. 1
+                                                                       operations for the computation of signal statistics. In addition,
+(a) shows the systematic overview of SpatialNet. Before/after
+                                                                       based on the CTF model shown in Eq. (6), in narrow-band,
+the network processing, the time domain waveforms are trans-
+                                                                       the microphone signal is still a convolution between the
+formed to/from STFT coefficients. The input of the network
+                                                                       source signal and CTF. Thus, it seems a natural choice to
+is formed by concatenating the real and imaginary parts of
+                                                                       use convolutional layers along the time axis for modelling
+multichannel microphone signals for each T-F bin:
+                                                                       and processing reverberation. For example, the convolutional
+      x[f, t, :] = [R(X1 (f, t)), I(X1 (f, t)), ...,                   layers may imitate the inverse filtering process in the way of
+                     R(XM (f, t)), I(XM (f, t))] ∈ R2M                 linear prediction [8], [33].
+                                                                                                                                                  5
+
+
+
+
+Fig. 1. The proposed SpatialNet. (a) The system overview. The input dimensions of neural blocks are presented before each of them in the form “batch
+dimension × (dimension of one sample in batch)”. (b) The narrow-band block. (c) The cross-band block.
+
+
+   As shown in Fig. 1 (b), the narrow-band block is composed                  Compared to the convolutional network used in Conformer
+of one multi-head self-attention (MHSA) module and one                     proposed in [45], the major differences of the proposed
+time-convolutional feed forward network (T-ConvFFN). This                  T-ConvFFN include (i) [45] uses one convolutional layer,
+block works on a single STFT frequency, and the frequency                  and we use three convolutional layers; (ii) [45] puts the
+axis is taken within the batch dimension.                                  convolutional layer before the feed-forward module, and the
+   1) Multi-head Self-attention Module: This module is de-                 number of channels is C, while we put the convolutional
+signed to collect/separate the components of the same/different            layers in between the two feed-forward linear layers, thus
+speakers using the self-attention technique [40] by computing              time convolution is conducted on a larger number of channels,
+the similarity of spatial vectors in one STFT frequency.                   i.e. C ′ . These differences account for the high requirement
+It consists of a Layer Norm (LN) [41], a standard Multi-                   of local smoothing/averaging and reverberation processing for
+Head Self-Attention (MHSA) [40], a dropout, and a residual                 narrowband signal modelling.
+connection from the module input to the module output. This
+module is formulated as:
+    h[f, :, :] ← h[f, :, :] + Dropout(MHSA(LN(h[f, :, :])))                B. Cross-band Block
+
+for all f ’s.                                                                 As introduced in Section II-B, due to the STFT window
+   2) T-ConvFFN Module: This module modifies the feed                      effect, the microphone signal of Ypm (f, t) for frequency f
+forward network used in Transformer [40] by inserting time-                contains the information of the source signal Sp (f, t) for
+convolutional layers (denoted as T-Convs) in between the two               l (about 4) neighbouring frequencies [28]. Reversely, the
+linear layers. The whole module is formulated as:                          neighbouring frequencies of microphone signals would also be
+                                                                           helpful for the estimation of source signal. Besides, the spatial
+        h[f, :, :] ←h[f, :, :] + Dropout(Linear(T-Convs(
+                                                                           feature of desired speech, i.e. the RTF of direct-path speech,
+                     SiLU(Linear(LN(h[f, :, :])))))).                      is highly correlated across all frequencies. Accordingly, we
+for all f ’s, where the first linear layer transforms the hidden           propose the cross-band block for learning these cross-band
+vector from C-dim to a higher dimension, say C ′ , while the               spatial information, including two frequency-convolutional
+last linear layer transforms the hidden vector from C ′ -dim               layers and one full-band linear module, which are shown in
+back to C-dim. The Sigmoid Linear Unit (SiLU) activation                   Figure 1 (c). This cross-band block processes each time frame
+function [42], [43] is applied after the first linear layer and            independently, and all time frames use the same network. In
+after the convolutional layers in T-Convs.                                 other words, this block works on a single STFT frame, and
+   In T-Convs, three group convolutional layers are used and               the time frame axis is taken within the batch dimension.
+group normalization (GN) [44] is applied after the second                     1) Frequency-convolutional Module: The frequency-
+convolutional layer. The group convolutional layers perform                convolutional module is proposed to model the correlation
+1-D convolution along the time dimension. The number of                    between neighbouring frequencies. This module consists
+channels for the convolutional layers is C ′ , and the channels            of one LN, one group convolution along frequency axis
+are split into G groups.                                                   (F-GConv1d) and one parametric ReLU (PReLU) activation
+                                                                                                                                       6
+
+
+
+unit [46]. It can be formulated as:                                      Regarding the order of narrow-band and cross-band blocks,
+                                                                      our designing order is first narrow-band then cross-band. As
+  h[:, t, :] ← h[:, t, :] + PReLU(F-GConv1d(LN(h[:, t, :])))          demonstrated by many narrow-band techniques, e.g. beam-
+for all t’s.                                                          forming, narrow-band inverse filtering and frame clustering,
+   2) Full-band Linear Module: Due to the existence of                narrow-band provides fundamental information, while cross-
+interference signals, e.g. interfering speakers, reverberation        band provides some auxiliary information. Our experiments
+and noise, it is difficult to accurately model the spatial feature    (Section IV-B1) also testify that, in our designed SpatialNet,
+of desired speech in narrow-band. Leveraging the spatial              compared to the cross-band block, the narrow-band block
+feature correlation across frequencies would be helpful, which        contributes much more to the performance, and also consumes
+motivates us to propose the full-band module. In the full-            much more computations. The cross-band block is put before
+band linear module, we first use a Linear layer with SiLU             the narrow-band blocks, since this order achieves somewhat
+activation (shared by all T-F bins) to reduce the number of           better performance than the other way around. However, the
+hidden channels to C ′′ :                                             two blocks will be repeated many times, so the order of them
+                                                          ′′
+                                                                      does not matter much.
+          h′ [f, t, :] = SiLU(Linear(h[f, t, :])) ∈ RC
+for all f ’s and t’s. Then, full-band mapping is conducted onto                             IV. E XPERIMENTS
+the frequency axis by a group of linear networks. Different           A. Experimental Setups
+hidden channels use different linear networks, denoted as                1) Network Configuration: For the proposed network, we
+F-Linearc for c = 1, ..., C ′′ . It is formulated as                  set the kernel size of the convolutional input layer (T-
+                h′ [:, t, c] ← F-Linearc (h′ [:, t, c])               Conv1d), time-dimension group convolution (T-GConv1d),
+                                                                      and frequency-dimension group convolution (F-GConv1d) to
+for all t’s and c’s. Finally, the output of the module is obtained    5, 5 and 3, respectively. The group numbers of T-GConv1d,
+by increasing the number of channels to C using a Linear              F-GConv1d and GN, i.e. G, are all set to 8. The number of
+layer with SiLU activation, then add the original input of this       self-attention heads is set to 4. A small version and a large
+module:                                                               version of the proposed network are proposed/suggested. The
+                                                                      small network, referred to as SpatialNet-small, uses L = 8
+      h[f, t, :] ← h[f, t, :] + SiLU(Linear(h′ [f, t, :]))     (10)   blocks; and the numbers of hidden units are set to C = 96,
+for all f ’s and t’s.                                                 C ′ = 192, and C ′′ = 8. The large network, referred to as
+   In this module, C ′′ is several times smaller than C, and          SpatialNet-large, uses L = 12 blocks; and the numbers of
+F is comparable to or larger than C. Thus, the parameters             hidden units are set to C = 192, C ′ = 384 and C ′′ = 16.
+and computations of this module mainly lie in the F-Linear               STFT is applied using Hanning window with a length of
+networks. To be parameter efficient, the same F-Linear net-           512/256 samples (32ms) and a hop size of 256/128 samples
+works are shared for all the repeated cross-band blocks. It           (16ms) for the 16/8 kHz data. The number of frequency bins
+is interesting to find from our preliminary experiments that          processed by the network is 257/129 for the 16/8 kHz data.
+sharing the F-Linear networks for all cross-band blocks does          The model size is dependent on the number of frequencies
+not degrade the performance.                                          due to the full-band mapping networks. Specifically, for the
+                                                                      16/8 kHz data, the model size of SpatialNet-small is 1.6/1.2
+                                                                      M, and the model size of SpatialNet-large is 7.3/6.5 M.
+C. Discussions                                                           As for network training, the batch size is set to 2 utterances.
+   The proposed SpatialNet is designed for learning narrow-           In our preliminary experiments, 2, 4 and 8 utterances have
+band and cross-band spatial information. However, it is dif-          all been tried (the learning rate for the three cases are the
+ficult to fully disentangle spatial information from spectral         same one as will be described later), and their performance
+information. The narrow-band block processes frequencies              are very close. The narrow-band/cross-band blocks in the
+independently, but one frequency still involves some spectral         proposed network process frequencies/frames independently,
+information. For example, the narrow-band spectral evolu-             and are shared by all frequencies/frames. Thence, different
+tion/envelope of speech is quite different from the one of noise,     frequencies/frames can be somewhat considered as indepen-
+as speech is more temporally correlated and non-stationary,           dent training samples for the narrow-band/cross-band blocks,
+while noise is typically less temporally correlated and sta-          and a few utterances may provide sufficient training samples
+tionary. The narrow-band block may also learn this spectral           for one batch. The length of training utterances are always
+difference for denoising. The full-band mapping networks see          4 seconds. The Adam [47] optimizer is used with a learn-
+all frequencies, thus may learn the full-band spectral pattern        ing rate initialized to 0.001 and exponentially decayed as
+of signals, but we believe that it does not learn much, as            lr ←− 0.001 ∗ 0.99epoch . Gradient clipping is applied with a
+the cross-band block processes frames independently, and one          gradient norm threshold of 5.
+frame does not include any spectral dynamics. In addition, the           2) Datasets: The proposed network is developed for joint
+representation capabilities of the full-band mapping networks         speech separation, denoising and dereverberation. However,
+are limited, as they are shared for all cross-band blocks. This       there are few public datasets designed for the joint task. We
+issue will be verified in Section IV-B3.                              evaluate the proposed network with six widely used public
+                                                                                                                                                    7
+
+
+
+datasets conducting either one or two of the three tasks, or the                                TABLE I
+joint three tasks, including SMS-WSJ [48], WHAMR! [49],             C ONTRIBUTION OF SUB - NETWORKS , EXPERIMENTS ON SMS-WSJ-P LUS .
+Spatialized WSJ0-2mix [50], LibriCSS [51], Reverb Challenge          Network                           #Param FLOPs NB-PESQ ESTOI SI-SDR WER
+[52] and CHiME 3/4 Challege [53]. The former three are               Architecture                       (M)    (G/s)               (dB)  (%)
+simulated two-speaker mixture datasets, while the latter three       unproc.                             -     -     1.35   0.261   -11.4   91.13
+are real-recorded datasets.                                          SpatialNet-Small                   1.2   23.1   3.11   0.878   13.8    15.89
+   The proposed SpatialNet performs end-to-end multichan-             remove MHSA                       0.9   12.1   2.55   0.777   9.5     31.62
+                                                                      replace T-ConvFFN with
+nel speech enhancement in the STFT domain, thus it is                                                   0.9   17.7   2.67   0.796   10.5    26.91
+                                                                        Transformer FFN
+microphone-array-dependent. For different datasets, the net-          remove Frequency-convolutional    1.1   21.6   3.03   0.863   12.8    17.01
+works are independently trained using the training data               remove Full-band Linear Module    1.0   22.8   2.80   0.838   12.1    20.99
+
+recorded/simulated with their specific microphone arrays. If
+not otherwise stated, the first channel (according to the mi-       generated using [20] is added to the speech mixture with a
+crophone order of each dataset) is chosen as the reference          SNR sampled in [0, 20] dB.
+microphone for both training and evaluation.                           1) Contribution of Sub-networks: Table I shows the en-
+   3) Evaluation Metrics: The speech enhancement perfor-            hancement performance, the number of parameters and the
+mance is evaluated in terms of both speech quality and              number of floating point operations (FLOPs) 2 of SpatialNet-
+ASR. As for speech quality, we use the widely used metrics,         small and its variants by removing or replacing each sub-
+including signal-to-distortion ratio (SDR) [54], scale-invariant    network of it. It can be seen that every sub-networks noticeably
+SDR (SI-SDR) [55], narrow-band or wide-band perceptual              contribute to the enhancement performance. The narrow-band
+evaluation of speech quality (NB- or WB-PESQ) [56], short-          modules, i.e. MHSA and T-ConvFFN, have 0.3 M and 0.6 M
+time objective intelligibility (STOI) [57] and extended STOI        parameters, and 11.0 G/s and 10.1 G/s FLOPs, respectively.
+(eSTOI) [58]. For all these metrics, the larger the better. As      By contrast, the two cross-band modules, i.e. frequency-
+for ASR, Word Error Rate (WER) is used as the evaluation            convolutional modules and full-band linear module, have 0.1
+metric, for which the smaller the better. One exception is that,    M and 0.15 M parameters, and 1.5 G/s and 0.3 G/s FLOPs,
+for the Reverb Challenge dataset, we use the official evaluation    respectively. Correspondingly, in our designed SpatialNet,
+metrics of the challenge.                                           the narrow-band block plays a more fundamental role, and
+   4) Comparison Methods: As experiments are conducted              contributes more than the cross-band block.
+on multiple datasets and tasks, it is not easy to reproduce            2) Attention Map Analysis: As shown in Table I, the
+other methods with proper configurations. Therefore, for each       narrow-band MHSA module contributes the most to the speech
+dataset, we compare with the methods that have reported their       enhancement performance. It is expected to perform spatial
+results on the dataset, and if not otherwise stated their results   clustering of different speakers and of non-speech frames. To
+are directly quoted from their original paper. We have carefully    verify this, in Fig. 2, we draw the attention maps of one
+searched the literature to involve as much as possible recently     example utterance. The first three rows and the first three
+proposed SOTA methods for comparison.                               columns of Fig. 2 are the spectrogram of clean speech signal
+                                                                    of the first speaker (‘spk1’), the second speaker (‘spk2’) and
+B. Ablation Studies                                                 their noisy reverberant mixture (‘mix’), respectively. Let’s
+                                                                    denote the attention score of one head for all frequencies as
+   To analyze the characteristics of the proposed network,          Attentionf,q,k ∈ [0, 1], where f ∈ {0, ..., F −1}, q ∈ {1, ..., T }
+we conduct ablation experiments on an extended SMS-WSJ              and k ∈ {1, ..., T } denote
+dataset. SMS-WSJ [48] is a simulated two-speaker mixture                                      P the indices of frequency, query and
+                                                                    key, respectively, with k Attentionf,q,k = 1 according to the
+dataset. Clean speech signals are sampled from the Wall Street      softmax function along k. In the fourth row, we draw the Q-
+Journal (WSJ) corpus. A six-microphone circular array with          K (Query-Key) attention maps of two representative heads in
+a radius of 10 cm is simulated. RIRs are generated using the        the fourth and fifth columns, respectively. The Q-K attention
+image method [59]. The reverberation time (T60) is uniformly        maps draw
+sampled from 0.2 s to 0.5 s. The source positions are randomly              P the attention scores averaged over frequencies,
+                                                                    i.e. F1 f Attentionf,q,k , and reflect the attentions between
+sampled being [1, 2] m away from the microphone array               frames. In the fifth row, we draw the F-K (Frequency-Key)
+center. Artificially generated white sensor noise is added to       attention maps of the same two heads. The F-K attention
+speech mixtures with a signal-to-noise ratio (SNR) uniformly        maps
+sampled in the range of [20, 30] dB. The sampling rate is 8          1
+                                                                       P draw the attention scores averaged over queries, i.e.
+                                                                    T     q Attentionf,q,k , and reflect the contribution of each T-
+kHz. A baseline ASR model is provided based on Kaldi [60].          F bin (to other T-F bins at the same frequency). We can see
+   The original SMS-WSJ dataset is extended by introducing          that the two heads model the non-speech signals and (direct-
+larger reverberation and noise to evaluate the proposed net-        path) speech signals, respectively. In the first head (the fourth
+work in more adverse environments. The extended dataset is          column), the non-speech T-F bins are attended (shown by the
+named SMS-WSJ-Plus. All the six microphones are used. T60
+is extended to [0.1, 1.0] s. The speaker-to-microphone distance        2 FLOPs in Giga per second (G/s) is measured with four-second long
+
+is extended to [1, 4] m. Two speech signals are mixed together      utterance and then divided by four, as we normally process four-second
+                                                                    long signals in this work. We use the official tool provided by PyTorch
+with a signal-to-interference ratio (SIR) randomly sampled          (torch.utils.flop counter.FlopCounterMode on meta device) for FLOPs com-
+in [-5, 5] dB. Multichannel diffuse babble or white noise           putation.
+                                                                                                                                      8
+
+
+
+                                                                                              TABLE II
+                                                                   E XPERIMENTS OF PUTTING TWO SPEAKERS AT THE SAME POSITION AND
+                                                                               SINGLE - CHANNEL SPEECH ENHANCEMENT.
+
+                                                                          Network           #CH Same Position NB-PESQ ESTOI SDR(dB)
+                                                                                                     ✗          1.37  0.262   -2.7
+                                                                          unproc.            -
+                                                                                                     ✓          1.37  0.261   -2.7
+                                                                     Beam-Guided TasNet              ✗          1.98  0.606    8.0
+                                                                                             6
+                                                                          (iter=2) [18]              ✓          1.65  0.481    4.2
+                                                                                                     ✗          3.04  0.857   15.1
+                                                                    SpatialNet-small (prop.) 6
+                                                                                                     ✓          1.69  0.552    1.8
+                                                                                                     ✗          2.27  0.690    9.2
+                                                                    SpatialNet-small (prop.) 1
+                                                                                                     ✓          1.73  0.541    3.3
+
+
+
+                                                                   much more relying on spatial information. By listening to the
+                                                                   enhanced signals, when the two speakers are put at the same
+                                                                   position, noise and reverberation can still be largely suppressed
+                                                                   (thus the performance measures are still improved relative to
+                                                                   the unprocessed signals), but the two speakers almost cannot
+Fig. 2. Attention maps of one example utterance.                   be separated, which indicates that the proposed SpatialNet
+                                                                   leverages little spectral information for speech separation.
+F-K map) and the attentions are temporally global (shown              Single-channel Speech Enhancement. We also train the
+as the vertical bars in the Q-K map). In the second head           proposed SpatialNet for single-channel speech enhancement,
+(the fifth column), only the speech T-F bins are attended,         to test how the network behaves when less spatial information
+as shown by the F-K map. Moreover, two speakers are well           can be used. The two speakers are also put at different
+clustered as shown in the Q-K map that the speech frames           positions in training, and can be put at the same position for
+of one speaker only attend to the speech frames of the same        test. The results are also shown in Table II. It is interesting
+speaker. This verifies that the narrow-band MHSA module is         to find that the proposed SpatialNet also performs well for
+indeed performing speaker (and non-speech) clustering based        single-channel speech enhancement, although it is designed
+on narrow-band spatial features.                                   for multi-channel speech enhancement. When the two speak-
+   3) Exploitation of Spectral Information : The proposed          ers are put at the same position, the performance measures
+SpatialNet is proposed to extensively leverage the spatial         also significantly degrade for the single-channel case, which
+information. However, as mentioned in Section III-C, it may        indicates that speech separation is conducted by exploiting the
+also learn some spectral information. In order to investigate      single-channel spatial difference (RIR difference) of the two
+the extent to which spectral information is utilized, we conduct   speakers. This is somehow out of expectation as the network
+three ablation experiments on the six-channel SMS-WSJ-Plus         needs to blindly identify the RIR information for each speaker
+dataset. An advanced two-stage neural beamformer, i.e. Beam-       from single-channel speech signal, which is very difficult
+Guided TasNet [18], is compared using it’s official imple-         and has rarely been studied in the field as far as we know.
+mentation9 . It interleaves an end-to-end speech enhancement       When two speakers are put at different positions, the self-
+neural network (i.e. MC-TasNet [13]) and the MVDR beam-            attention maps for single-channel enhancement exhibit similar
+former. The beamformer is spectral-agnostic, while the end-        speaker clustering characteristics as for the multi-channel case
+to-end network learns both spectral and spatial information. It    shown in Fig. 2, which further verifies that the proposed
+may not be very suitable for Beam-Guided TasNet to process         SpatialNet can perform single-channel speech separation based
+the highly-reverberant SMS-WSJ-Plus dataset, as the MVDR           on spatial clustering. Compared to the six-channel case, the
+beamformer is designed not for dereverberation, and does not       single-channel case leverages more spectral information, as
+work well for high-reverberation scenarios. So, Beam-Guided        its performance degradation is smaller when the two speakers
+TasNet mainly serves here as a baseline method for evaluating      are put at the same position.
+the exploitation of spectral information by different methods.        Spectral Generalization Experiment. If the network learns
+   Same Speaker Position. In the first experiment, we put          spectral information, it would suffer from the spectral general-
+two speakers at the same position (using the same RIR for          ization problem. In this experiment, the spectral generalization
+the two speakers), such that the network can only rely on          ability of the proposed SpatialNet is evaluated by performing
+spectral information to separate the two speakers. Note that,      cross-language speech enhancement, as the spectral pattern of
+the two speakers are always put at different positions in          different languages are quite different. SMS-WSJ-Plus is used
+training, and can be put at the same position for test. Table      here as an English dataset. A Chinese dataset is constructed by
+II shows the results. For the six-channel case, when the two       simply replacing the clean speech signals of SMS-WSJ-Plus
+speakers are put at the same position, the performance of          with (our private) clean Chinese speech signals. The length of
+both Beam-Guided TasNet and the proposed network degrade,          test utterances in the two datasets are all set to four seconds.
+but the performance degradation of the proposed network is         Table III reports the results. We can see that both the pro-
+much more significant, which means the proposed network is         posed SpatialNet and Beam-Guided TasNet have certain cross-
+                                                                                                                                                                                    9
+
+
+
+                             TABLE III                                                                                  TABLE IV
+C ROSS - LANGUAGE SPEECH ENHANCEMENT RESULTS . NB-PESQ, ESTOI                                   R ESULTS ON 2- CHANNEL AND 6- CHANNEL SMS-WSJ DATASET. ⋆
+            AND SDR ( D B) ARE REPORTED IN THE FORM OF                                                DENOTE THAT THE SCORES ARE QUOTED FROM [17].
+                     ”NB-PESQ/ESTOI/SDR”.
+                                                                                             Method                          SISDR (dB) SDR (dB) NB-PESQ eSTOI WER (%)
+     Test Language                     English                         Chinese               unproc.                           -5.45       -0.38          1.50      0.441   78.7
+   Training Language         English             Chinese     English             Chinese     oracle direct-path                 ∞           ∞             4.5        1.0    6.31
+          unproc.                  1.37/0.262/-2.7                 1.20/0.302/-2.8                                      Results for 2-channel SMS-WSJ
+ Beam-Guided TasNet
+  (iter=2) [18]
+                          1.98/0.606/8.0 1.76/0.485/5.5 1.53/0.507/4.8 1.68/0.604/6.9        FasNet+TAC ⋆ [12]                  6.9         -             2.27      0.731   34.84
+ SpatialNet-small (prop.) 3.04/0.857/15.1 2.87/0.839/14.6 2.76/0.877/15.9 2.94/0.875/15.9    Multi-TasNet ⋆ [61]                5.8         -             2.16      0.720   45.72
+                                                                                             MISO1 -BF-MISO3 [17]              12.7         -             3.43      0.907   10.67
+                                                                                             Convolutional Prediction [62]     15.8         -             3.71        -     8.60
+language generalization problem, as the performance measures                                 TFGridNet [26]                    20.3        22.0           3.81      0.967   7.41
+                                                                                             SpatialNet-small (prop.)          19.4        21.0           3.80      0.957   8.10
+degrade when training with different language as the test data.
+                                                                                             SpatialNet-large (prop.)          23.3        24.6           4.03      0.975   7.20
+It is obvious that the performance degradation of the proposed                                                          Results for 6-channel SMS-WSJ
+SpatialNet is smaller than the one of Beam-Guided TasNet. As                                 FasNet+TAC ⋆ [12]                 8.60         -             2.37      0.771   29.8
+an anchor, we can analyze the ‘English’ test case, for which                                 Multi-TasNet ⋆ [61]               10.8         -             2.78      0.844   23.1
+SpatialNet achieves similar ESTOI and SDR scores when                                        MISO1 -BF-MISO3 [17]              15.6         -             3.76      0.942   8.28
+                                                                                             MC-CSM with LBT [63]              13.2        14.8           3.33      0.910   9.62
+trained with ‘English’ or ‘Chinese’ data, while Beam-Guided
+                                                                                             TFGridNet [26]                    22.8        24.9           4.08      0.980   6.76
+TasNet achieves much lower scores trained with ‘Chinese’                                     SpatialNet-small (prop.)          21.3        23.2           3.99      0.974   7.05
+than ‘English’ data. Overall, the performance degradation of                                 SpatialNet-large (prop.)          25.1        27.1           4.17      0.986   6.70
+the proposed SpatialNet is mild for cross-language speech
+enhancement, which indicates that the network dominantly                                                                TABLE V
+                                                                                               R ESULTS ON 2- CHANNEL WHAMR! DATASET. ⋆ DENOTE THAT THE
+leverages spatial information over spectral information.                                                       SCORES ARE QUOTED FROM [26].
+
+
+                                                                                             Method                           SISDR (dB)     SDR (dB)            NB-PESQ    eSTOI
+C. Results on SMS-WSJ                                                                        unproc.                                -6.1           -3.5            1.41     0.317
+                                                                                             Multi-TasNet ⋆ [61]                    6.0
+   We evaluate the proposed networks on the original SMS-                                    Multi-TasNet with ⋆
+                                                                                                                 [65]               7.3
+WSJ dataset, and compare with other methods. Two-channel                                      speaker extraction
+                                                                                             TFGridNet [26]                       13.7             14.8            3.16     0.868
+and six-channel results are reported in Table IV. For the
+                                                                                             SpatialNet-small (prop.)             11.8             13.1            2.93     0.826
+comparison methods, if the results of several variants have
+                                                                                             SpatialNet-large (prop.)             14.1             15.0            3.16     0.870
+been reported in their papers, we quote the results of the
+best variant. From the table, we can see that both speech
+quality and ASR performance can be largely improved by                                      D. Results on WHAMR!
+the speech enhancement methods. The time-domain end-to-                                        WHAMR! [49] extends the WSJ0-2mix dataset [64] by
+end networks, i.e. FaSNet+TAC [12] and Multi-TasNet [61],                                   adding noise recorded with binaural microphones in urban
+don’t perform as well as other methods. Other comparison                                    environments and introducing reverberation to the speech
+methods, i.e. MISO1 -BF-MISO3 [17], Convolutional Predic-                                   sources. The SNR is randomly sampled from -6 to +3 dB.
+tion [62], MC-CSM with LBT [63] and TFGridNet [26],                                         We test on the same version of the dataset as in [26], namely
+all perform neural beamforming plus neural post-processing,                                 the 8 kHz and ’min’ version. The first channel is taken
+and achieve much better ASR performance than the time-                                      as the reference channel. Table V shows the results. The
+domain end-to-end networks. This demonstrates the advantage                                 proposed SpatialNet-large slightly outperforms TFGridNet.
+of combining beamforming and deep learning techniques. It                                   This WHAMR! dataset is more difficult to process than SMS-
+is also consistent to the widely agreed view in the field that                              WSJ, as it involves severe environmental noise, and all the
+beamforming (linear spatial filtering) is more friendly to ASR,                             performance scores of unprocessed signals are lower. Thence,
+compared to end-to-end neural speech enhancement. Among                                     it is more challenging for the proposed network to process
+the comparison methods, TFGridNet performs the best, by                                     by mainly exploiting spatial information, especially when only
+adopting an advanced full-band and sub-band combination                                     two microphones are provided. By contrast, TFGridNet adopts
+network.                                                                                    a strong network to fully exploit spectral information.
+   Compared to TFGridNet, the proposed SpatialNet-large
+achieves better speech enhancement performance and com-
+parable ASR performance. This demonstrates that, by exten-                                  E. Results on Spatialized WSJ0-2mix
+sively exploit the narrow-band and cross-band spatial infor-                                   The Spatialized WSJ0-2mix dataset [50] is a spatialized
+mation, target direct-path signals can be well recovered from                               extension of the WSJ0-2mix dataset [64]. The clean speech
+very noisy microphone recordings. In addition, our (STFT-                                   signals in WSJ0-2mix are convolved with 8-channel simulated
+domain) end-to-end speech enhancement network is efficient                                  RIRs. The microphone array geometry is randomly sampled
+for improving both speech quality and ASR performance.                                      with an aperture size drawn from 15 cm to 25 cm. T60 is
+SpatialNet-small also achieves very good performance with                                   randomly drawn from 0.2 s to 0.6 s. The speech pairs are
+much less parameters and computations.                                                      overlapped in “max” or “min” type [50], [64]. The relative
+                                                                                                                                           10
+
+
+
+                            TABLE VI                                                                 TABLE VII
+ R ESULTS ON THE 4- CHANNEL S PATIALIZED WSJ0-2 MIX DATASET. ⋆ , ∗          WER (%) FOR L IBRI CSS (7- CHANNEL , UTTERANCE EVALUATION ).
+      †
+  AND DENOTE THAT THE SCORES ARE QUOTED FROM [50], [16] AND
+                       [18], RESPECTIVELY.                                                                     Overlap ratio (%)
+                                                                            Method
+                                                                                                         0S 0L 10        20 30    40
+                                       8 kHz            16 kHz              unproc.                     11.8 11.7 18.8 27.2 35.6 43.3
+ Method
+                                  NB-PESQ SDR (dB) WB-PESQ SDR (dB)         LSTM + MVDR [51]             8.4 8.3 11.6 15.8 18.7 21.7
+               Speech signals are overlapped in the “max” type              Conformer-base + MVDR [67] 7.3 7.3 9.6 11.9 13.9 15.9
+ unproc.                               2.00       0.1      1.45     0.1     Conformer-large + MVDR [67] 7.2 7.5 9.6 11.3 13.7 15.1
+ MC Deep Clustering [50]                 -       9.4⋆        -       -      MISO1 -BF-MISO3 [17]         5.8 5.8 5.9 6.5 7.7 8.3
+ MC-TasNet [13]                          -         -         -    12.1∗     SpatialNet-small (prop.)     5.5 5.5 5.8 6.7 7.8 8.6
+ Beam-TasNet [16]                        -      17.4†        -    16.8∗     SpatialNet-large (prop.)     5.6 5.4 5.6 5.9 6.5 6.9
+ Beam-Guided TasNet (iter=4) [18]        -      21.5†        -       -
+ Oracle signal MVDR                      -      23.5†        -    21.7∗
+ SpatialNet-Small (prop.)              4.35      27.6      4.33    28.0   performance of our networks for utterance-wise evaluation,
+ SpatialNet-Large (prop.)              4.43      32.7      4.46    32.4
+                                                                          where utterances are split with oracle boundary information
+                Speech signals are overlapped in the “min” type
+ unproc.                               1.81       0.2      1.29    0.0
+                                                                          of each utterance.
+ DasFormer [31]                        4.33      26.1        -      -        As this dataset only provides the evaluation data, we use
+ SpatialNet-small (prop.)              4.35      26.8      4.34   26.6    simulated signals to train our networks. The simulated array
+ SpatialNet-large (prop.)              4.43      31.7      4.45   31.2    has the same geometry with the LibriCSS array. According to
+                                                                          the overlap mode of evaluation data, two speech streams are
+energy ratio between speakers uniformly distributes in [−5, 5]            simulated and mixed. One stream is the speech signal of one
+dB. The sampling rate could be either 8 kHz or 16 kHz.                    (target) speaker. The other stream could include the speech
+For fair comparison with other works, we use the first four               signal of zero, one or two (non-overlapped) speakers, with the
+channels and take the first channel reverberant image as the              proportion of about 33%, 53% and 14%, respectively. When
+target signal, namely only speech separation is conducted.                the other stream includes one speaker, the speech overlap ratio
+   Table VI shows the speech separation results. We can see               is randomly sampled in [10%, 100%]. When the other stream
+that the neural beamformers, i.e. Beam-TasNet and Beam-                   includes two speakers, the two speakers talk respectively in
+Guided TasNet, show the superiority of beamforming over the               the beginning and ending parts of the stream, with a 0.1 ∼
+binary-mask-based method (i.e. MC Deep Clustering), and the               1.0 s silence in between. The clean speech signals are sampled
+time-domain end-to-end method (i.e. MC-TasNet). DasFormer                 from train-clean-100 and train-clean-360 sets of LibriSpeech.
+obtains very good separation results, by alternating frame-               Multichannel diffuse noises are generated using the toolkit
+wise (full-band) and band-wise (narrow-band) self-attention               [20] with the single-channel ambient noise signals of Reverb
+networks. The proposed SpatialNet-small outperforms all the               Challenge dataset [52]. SNR between reverberant mixture and
+comparison methods. Different from DasFormer that uses the                noise is randomly sampled in [5, 20] dB. T60 is randomly
+same self-attention scheme for both full-band and narrow-                 sampled in [0.2, 1.0] s. The gpuRIR toolkit [68] is used for
+band learning, the proposed SpatialNet uses a heavy narrow-               RIR generation. To train the network with one possible empty
+band conformer block and a light convolutional-linear cross-              output stream, the negative of source-aggregated SDR (SA-
+band block to more efficiently exploit the spatial information.           SDR) [69] is used as the loss function. The WER of session0 is
+Moreover, SpatialNet-large achieves almost perfect speech                 taken as the validation metric of network training. To produce
+quality.                                                                  a stable ASR performance, the network weights of the last ten
+   In this dataset, the geometry of microphone array is vary-             checkpoints/epochs (relative to the best epoch) are averaged.
+ing, which is more challenging for the end-to-end networks                At inference, the evaluation utterances are first chunked to 4-
+compared to the beamforming-based methods as beamforming                  second segments and processed by the network, with 2-second
+is array-agnostic, while the end-to-end networks needs to                 overlapping between consecutive segments. The final output is
+generalize across different arrays. Even though, DasFormer                formed by stitching the segment-level outputs according to the
+and the proposed SpatialNet still achieve good performance,               similarity of overlapped parts.
+which shows their capability of array-generalization.                        The proposed networks are compared with three neural
+                                                                          beamformers [17], [51], [67]. Table VII shows the ASR
+                                                                          performance. WERs can be greatly reduced by the neural
+F. Results on LibriCSS
+                                                                          beamformers no matter for single-speaker or multi-speaker
+  LibriCSS [51] is a meeting-like dataset recorded in a regular           situations. The proposed SpatialNet-large largely outperforms
+meeting room by playing utterances sampled from LibriSpeech               other methods, which demonstrates the effectiveness of pro-
+[66] with loudspeakers. There are 10 sessions in LibriCSS,                posed network as an ASR front-end technique on real data.
+among which session0 can be used for hyper-parameter tuning.
+Different speech overlap ratios are set, including 0% with
+short inter-utterance silence (0S) or long inter-utterance silence        G. Results on Reverb Challenge Dataset
+(0L), 10%, 20%, 30% and 40%. A 7-channel circular array is                  The Reverb Challenge dataset [52] includes simulated data
+used. An ASR system is provided along with this dataset to                (SimData) and real-recorded data (RealData), for evaluating
+measure the speech enhancement performance. We report the                 speech dereverberation performance. A 8-channel circular ar-
+                                                                                                                                                                  11
+
+
+
+ray with a diameter of 20 cm is used. The sampling rate is                                                  TABLE VIII
+16 kHz. Two different speaker-to-array distances (near=50 cm                      E NHANCEMENT R ESULTS ON 8- CHANNEL R EVERB DATASET. PESQ WITH
+                                                                                   ∗ STANDS FOR ”NB PESQ MOS”, OTHERWISE FOR ”WB MOS LQO”.
+and far=200 cm) are evaluated. We use the official evaluation
+metrics of Reverb Challenge. Readers can refer to [52] for                                                              SimData           RealData
+                                                                                   Method
+more details about the dataset and evaluation metrics.                                                       CD↓ LLR↓ FWSSNR↑ PESQ↑ SRMR↑ SRMR↑
+   The Reverb Challenge training set only consists of 24 real-                                    Dry source signal is taken as the reference signal
+recorded RIRs, which are insufficient for training the multi-                      unproc.                   3.97 0.58        3.62       1.50    3.68      3.18
+channel speech enhancement networks. For that reason, we use                       WPE [72], [73]      3.48 0.45              6.05       1.96     4.85     5.04
+40,000 simulated RIRs with the same array geometry to train                        WPE+BeamformIt [71] 2.66 0.34              8.72       2.22     5.17     5.62
+our networks. The direct-path signal is taken as the training                      WPD [8], [74]       2.89 0.54              5.94       1.87     5.98     5.72
+and prediction target. Accordingly, the direct-path signal is                      SpatialNet-small (prop.) 1.52 0.44        12.51       3.66     4.65     7.18
+taken as the reference signal for intrusive evaluation metrics.                    SpatialNet-large (prop.) 1.36 0.39        13.04       3.83     4.43     6.88
+However, the Reverb Challenge traditionally takes the dry                                         Direct-path signal is taken as the reference signal
+(source) speech as the reference signal. For fair comparison,                      unproc.                    5.04 0.67        8.38      2.37∗
+                                                                                   WPE [72], [73]      4.75         0.53     11.42      2.83∗
+both dry speech and direct-path signal will be tested. To align
+                                                                                   WPE+BeamformIt [71] 3.94         0.49     12.52      3.12∗
+with [70], 2.5 ms around the peak value of measured RIRs are
+                                                                                   WPD [8], [74]       4.15         0.49     10.50      2.80∗
+considered as the direct-path component. ASR performance is
+                                                                                   Wang et al. [70]    2.78         0.39     18.75      3.71∗
+evaluated using the best pretrained ASR checkpoint 3 for this
+                                                                                   SpatialNet-small (prop.) 2.32 0.32        19.41      3.93∗
+dataset in ESPnet [71].                                                            SpatialNet-large (prop.) 2.26 0.29        21.80      4.05∗
+   We compare with the WPE- and beamforming-based meth-
+ods, including WPE, WPE+BeamformIt and WPD, and the                                                            TABLE IX
+deep learning based methods proposed in [70]. The ESPnet                                      WER (%) RESULTS ON 8- CHANNEL R EVERB DATASET.
+implementation of WPE and WPE+BeamformIt are used. For
+WPD, the implementation 4 is used, where the predication                                     Method
+                                                                                                                             SimData           RealData
+delay and the number of taps are set to 3 and 5, respectively.                                                             far   near        far    near
+   Table VIII shows the enhancement results. The proposed                                    unproc.                       4.9    3.7        6.5     5.9
+                                                                                             clean                         3.4    3.4         -       -
+SpatialNet outperforms the comparison methods in terms of
+                                                                                             WPE [72], [73]                3.8    3.5        4.6     4.9
+CD, FWSSNR, PESQ by a large margin, which demonstrates                                       WPE+BeamformIt [71]           3.7    3.5        4.4     3.6
+that the proposed network is able to largely suppress rever-                                 WPD [8], [74]                 3.8    3.5        4.5     4.1
+beration and meanwhile maintain the speech quality. Table IX                                 SpatialNet-small (prop.)      3.6    3.7        2.8     3.4
+shows the ASR results. On SimData, all methods achieve good                                  SpatialNet-large (prop.)      3.6    3.6        3.1     3.2
+performance, as their WERs are close to the ones of clean
+speech. On RealData, the proposed method performs much
+better than WPE- and beamforming-based methods, especially                        we only report the speech enhancement performance on the
+for the even difficult “far” data. These results show that the                    simulated dataset. Reverberation in this dataset is very small,
+proposed SpatialNet is very efficient for dereverberation in                      as the multichannel speech is either simulated by delaying a
+terms of both speech enhancement and ASR. Note that, the                          single-channel speech, or recorded in a booth. Thence, this
+proposed networks are trained using simulated data, and thus                      dataset only performs speech denoising, with real-recorded
+suffer from the simulation-to-real generalization problem more                    multichannel noise.
+or less. If the networks can be trained with sufficient real-                        Table X shows the enhancement performance. We can
+recorded data, the performance can be further improved.                           see that, narrow-band deep filtering (NBDF) [23] with a
+                                                                                  simple two-layer BLSTM network obtains better performance
+H. Results on CHiME 3/4 Challenge Dataset                                         than MNMF beamforming [77] and time-domain end-to-end
+                                                                                  FasNet+TAC [12], which proves the efficiency of learning
+   The CHiME 3/4 challenge [53] provides both simulated and
+                                                                                  narrow-band information. By flipping the first LSTM layer
+real-recorded datasets. Speech utterances from WSJ0 corpus
+                                                                                  of NBDF from time axis to the frequency axis, FT-JNF
+are used. Multichannel speech are recorded with a speaker
+                                                                                  [30] jointly learns narrow-band and cross-band information,
+holding a tablet device equipped with 6 microphones. The fifth
+                                                                                  and further improves the enhancement performance. This
+channel is taken as the reference channel following [14], [75]–
+                                                                                  demonstrates that the cross-band information is complemen-
+[77]. Multichannel background noise are recorded in four real
+                                                                                  tary to narrow-band information. Based on NBDF and FT-
+environments, including bus, cafe, pedestrian area, and street
+                                                                                  JNF, McNet [75] uses additional LSTM layers to learn the
+junction. The sampling rate is 16 kHz. In the literature, the
+                                                                                  spectral difference between speech and noise, and further
+ASR performance on this dataset have been extensively devel-
+                                                                                  largely improve the performance. [76] is a two-stage neural
+oped, and reached a very high performance level. Therefore,
+                                                                                  beamformer with two temporal convolutional networks and
+   3 https://github.com/espnet/espnet/tree/master/egs2/reverb/asr1#transformer-   two MVDR beamformers, and it prominently outperforms the
+asr–transformer–lm—speedperturbation–specaug–applying-rir-and-noise-              aforementioned methods, which demonstrates the advance-
+data-on-the-fly
+   4 https://github.com/Emrys365/espnet/blob/wsj1 mix spatialized/espnet/         ment of neural beamforming in low-reverberation scenario.
+nets/pytorch backend/frontends/WPD beamfomer v6.py                                   The proposed SpatialNet shares a similar spirit with FT-
+                                                                                                                                                12
+
+
+
+                          TABLE X                                                               TABLE XI
+ S PEECH ENHANCEMENT RESULTS ON 6- CHANNEL SIMULATED CH I ME             C OMPUTATIONAL COMPLEXITY AND MODEL SIZE OF THE PROPOSED
+              ⋆
+  3/4 DATASET. DENOTE THAT THE SCORES ARE QUOTED FROM [75],                         NETWORK AND COMPARISON METHODS .
+                       RESPECTIVELY.
+                                                                                                                8 kHz        16 kHz
+ Method                   NB-PESQ WB-PESQ STOI SI-SDR (dB) SDR (dB)                                       FLOPs #Param FLOPs #Param
+                                                                                     Method
+ unproc.                    1.82    1.27  0.870     7.5       7.5                                          (G/s)    (M)  (G/s)    (M)
+ MNMF Beamforming [77]        -       -   0.940      -       16.2               NBDF 5 [23]                 19.5     1.2 38.9     1.2
+ FasNet+TAC ⋆ [12]          2.53    1.91  0.944    16.0      16.6
+                                                                                FT-JNF 6 [30]              19.5      1.2 38.9     1.2
+ CA Dense U-net [14]          -     2.44    -        -       18.6
+ NBDF ⋆ [23]                2.74    2.13  0.950    15.7      16.6               McNet 7 [75]                29.7     1.9  59.2     1.9
+ FT-JNF ⋆ [30]              3.20    2.61  0.967    17.6      18.3                                            9.7     2.7  10.1     2.8
+                                                                             FaSNet+TAC 8 [12]
+ McNet [75]                 3.38    2.73  0.976    19.2      19.6                                           26.7     2.7  27.9     2.8
+ Wang et al. [76]             -       -   0.986    22.0      22.4      Beam Guided TasNet 9 (iter=2) [18] 34.4       5.9  85.8     6.1
+ Oracle MVDR                2.49    1.94  0.970    17.3      17.7
+                                                                              DasFormer 10 [31]             33.3     2.2  76.4     2.2
+ SpatialNet-small (prop.)   3.49    2.88  0.983    22.1      22.3
+ SpatialNet-large (prop.)   3.45    2.89  0.982    21.8      22.1             TFGridNet 11 [26]            348.4    11.0 695.6    11.2
+                                                                               Wang et al. [76]               -       -    -      26.0
+                                                                             SpatialNet-small (prop.)          23.1     1.2      46.3     1.6
+JNF but is equipped with more powerful neural networks                       SpatialNet-large (prop.)         119.0     6.5     237.9     7.3
+for respectively learning the narrow-band and cross-band spa-
+tial information. The results show that, SpatialNet achieves             Table XI shows the results. The STFT-domain methods,
+comparable results with [76], and largely outperforms other           i.e. NBDF, FT-JNF, McNet, DasFormer, TFGridNet and the
+comparison methods, which shows the effectiveness of the pro-         proposed SpatialNet, all perform narrow-band processing,
+posed network architecture. It is worth noting that SpatialNet-       namely processing frequencies independently, which leads to a
+small slightly outperforms SpatialNet-large on this dataset,          relative larger computational complexity, compared to the full-
+which is different from the results on other datasets. This is        band methods, such as FaSNet+TAC. In addition, the narrow-
+possibly because of the low-reverberation of this dataset, for        band processing methods will double the FLOPs when the
+which less information are needed to learn than other datasets.       sampling rate is increased from 8 kHz to 16 kHz. On the other
+                                                                      hand, the model size of narrow-band processing methods are
+                                                                      normally small, as a small network can process the informa-
+I. Summary of Computational Complexity and Model Size
+                                                                      tion of one frequency well, and the network parameters are
+   In this section, we summarize the number of floating point         shared by all frequencies. The proposed SpatialNet-small has
+operations (FLOPs) and the number of parameters (#Param)              a relatively small FLOPs and model size among the narrow-
+of the proposed SpatialNet and those comparison methods               band processing methods, and achieve outstanding speech
+(involved in this paper) either open-sourced code or reported         enhancement performance as presented previously. TFGridNet
+relevant quantities in their papers. For the methods with code        and the proposed SpatialNet-large have much larger FLOPs
+available, we measure the FLOPs and #Param for both 8                 than other methods, and correspondingly achieve much better
+kHz and 16 kHz data using 6-channel, 4-second, 2-speaker              performance on most of tasks than other methods.
+utterances. FLOPs is computed in the way described in 2 .
+The number of channels and the number of speakers may                                           V. C ONCLUSIONS
+differ from the one reported in their original papers, but their
+contributions to FLOPs and #Param are negligible. Except                 In this paper, we propose the SpatialNet to extensively
+that, FLOPs of FaSNet+TAC [12] linearly increases with the            leverage spatial information for multichannel joint speech sep-
+increase of the number of microphone channels, thus we report         aration, denoising and dereverberation. SpatialNet is mainly
+both the 2-channel and 6-channel results for FaSNet+TAC.              composed of interleaved narrow-band and cross-band blocks,
+NBDF [23], FT-JNF [30], McNet [75], DasFormer [31], TF-               to respectively exploit narrow-band and cross-band spatial
+GridNet [26] and the proposed SpatialNet are STFT-domain              information. Experiments show that the proposed SpatialNet
+methods, for which STFT window length and hop size are                outperforms other state-of-the-art methods on various simu-
+respectively set to 32 ms and 16 ms according to their original       lated and real-world tasks. The excellent performance of the
+papers except that TFGridNet is 32 ms and 8 ms according to           proposed SpatialNet verifies that spatial information is highly
+its paper. TFGridNet stacks two networks (DNN1 and DNN2 )             discriminative for speech separation, denoising and derever-
+with the same architecture (having a minor difference for             beration, and SpatialNet is effective to fully leverage these
+the input dimension), thus we report twice the FLOPs and                5 https://github.com/Audio-WestlakeU/Narrowband DeepFiltering
+#Param of one DNN. We use the code provided in 11 , but                  6 The same architecture with NBDF, but flips the first LSTM to frequency
+the DNN is configured according to the configuration for the          axis.
+                                                                         7 https://github.com/Audio-WestlakeU/McNet
+SMS-WSJ dataset reported in [26]. Similarly, twice #Param is
+                                                                         8 https://github.com/yluo42/TAC
+reported for the method presented in [76]. FaSNet+TAC [12]               9 https://github.com/hangtingchen/Beam-Guided-TasNet
+and Beam Guided TasNet [18] are time-domain methods, and                 10 the source code is kindly provided by its author
+the window length and hop size are respectively 4ms and 2 ms             11 https://github.com/espnet/espnet/blob/master/espnet2/enh/separator/
+in FaSNet+TAC, and 2ms and 1ms in Beam Guided TasNet.                 tfgridnet separator.py
+                                                                                                                                                           13
+
+
+
+information. In addition, the proposed SpatialNet suffers little                [20] E. A. Habets, I. Cohen, and S. Gannot, “Generating nonstationary
+from the spectral generalization problem, and thus preforms                          multisensor signals under a spatial coherence constraint,” The Journal
+                                                                                     of the Acoustical Society of America, vol. 124, no. 5, pp. 2911–2917,
+well on a cross-language speech enhancement task. Currently,                         2008.
+the proposed SpatialNet is only designed for offline (non-                      [21] S. Mohan, M. E. Lockwood, M. L. Kramer, and D. L. Jones, “Local-
+causal) processing, and the online version will be developed                         ization of multiple acoustic sources with small arrays using a coherence
+                                                                                     test,” The Journal of the Acoustical Society of America, vol. 123, no. 4,
+in the future.                                                                       pp. 2136–2147, 2008.
+                                                                                [22] X. Li and R. Horaud, “Multichannel speech enhancement based on time-
+                                                                                     frequency masking using subband long short-term memory,” in 2019
+                             R EFERENCES                                             IEEE Workshop on Applications of Signal Processing to Audio and
+                                                                                     Acoustics (WASPAA). IEEE, 2019, pp. 298–302.
+ [1] E. Vincent, N. Bertin, R. Gribonval, and F. Bimbot, “From Blind to
+                                                                                [23] X. Li and R. Horaud, “Narrow-band Deep Filtering for Multichannel
+     Guided Audio Source Separation: How models and side information can
+                                                                                     Speech Enhancement,” arXiv preprint arXiv:1911.10791, 2019.
+     improve the separation of sound,” IEEE Signal Processing Magazine,
+                                                                                [24] C. Quan and X. Li, “Multi-Channel Narrow-Band Deep Speech Separa-
+     vol. 31, no. 3, pp. 107–115, May 2014.
+                                                                                     tion with Full-Band Permutation Invariant Training,” in ICASSP, 2022,
+ [2] S. Gannot, E. Vincent, S. Markovich-Golan, and A. Ozerov, “A Consoli-
+                                                                                     pp. 541–545.
+     dated Perspective on Multimicrophone Speech Enhancement and Source
+                                                                                [25] C. Quan and X. Li, “Multichannel Speech Separation with Narrow-band
+     Separation,” IEEE/ACM Transactions on Audio, Speech, and Language
+                                                                                     Conformer,” in Interspeech, 2022, pp. 5378–5382.
+     Processing, vol. 25, no. 4, pp. 692–730, Apr. 2017.
+ [3] S. Markovich-Golan, W. Kellermann, and S. Gannot, Audio Source             [26] Z.-Q. Wang, S. Cornell, S. Choi, Y. Lee, B.-Y. Kim, and S. Watanabe,
+     Separation and Speech Enhancement. Wiley, Sep. 2018, ch. Spatial                “TF-GridNet: Integrating Full- and Sub-Band Modeling for Speech
+     filtering.                                                                      Separation,” Nov. 2022.
+ [4] S. Gannot, D. Burshtein, and E. Weinstein, “Signal enhancement using       [27] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+     beamforming and nonstationarity with applications to speech,” IEEE              Ł. Kaiser, and I. Polosukhin, “Attention is all you need,” Advances in
+     Transactions on Signal Processing, vol. 49, no. 8, pp. 1614–1626, 2001.         neural information processing systems, vol. 30, 2017.
+ [5] T. Nakatani, T. Yoshioka, K. Kinoshita, M. Miyoshi, and B.-H. Juang,       [28] Y. Avargel and I. Cohen, “System Identification in the Short-Time
+     “Speech dereverberation based on variance-normalized delayed linear             Fourier Transform Domain With Crossband Filtering,” IEEE Transac-
+     prediction,” IEEE Transactions on Audio, Speech, and Language Pro-              tions on Audio, Speech, and Language Processing, vol. 15, no. 4, pp.
+     cessing, vol. 18, no. 7, pp. 1717–1731, 2010.                                   1305–1319, May 2007.
+ [6] R. Talmon, I. Cohen, and S. Gannot, “Convolutive transfer function         [29] X. Hao, X. Su, R. Horaud, and X. Li, “Fullsubnet: A full-band and sub-
+     generalized sidelobe canceler,” IEEE transactions on audio, speech, and         band fusion model for real-time single-channel speech enhancement,”
+     language processing, vol. 17, no. 7, pp. 1420–1434, 2009.                       in ICASSP. IEEE, 2021, pp. 6633–6637.
+ [7] X. Li, L. Girin, S. Gannot, and R. Horaud, “Multichannel speech            [30] K. Tesch and T. Gerkmann, “Insights Into Deep Non-Linear Filters for
+     separation and enhancement using the convolutive transfer function,”            Improved Multi-Channel Speech Enhancement,” IEEE/ACM Transac-
+     IEEE/ACM Transactions on Audio, Speech, and Language Processing,                tions on Audio, Speech, and Language Processing, vol. 31, pp. 563–575,
+     vol. 27, no. 3, pp. 645–659, 2019.                                              2023.
+ [8] T. Nakatani and K. Kinoshita, “A Unified Convolutional Beamformer for      [31] S. Wang, X. Kong, X. Peng, H. Movassagh, V. Prakash, and Y. Lu, “Das-
+     Simultaneous Denoising and Dereverberation,” IEEE Signal Processing             former: Deep Alternating Spectrogram Transformer For Multi/Single-
+     Letters, vol. 26, no. 6, pp. 903–907, Jun. 2019.                                Channel Speech Separation,” in ICASSP, Jun. 2023, pp. 1–5.
+ [9] S. Winter, W. Kellermann, H. Sawada, and S. Makino, “MAP-Based             [32] X. Li, L. Girin, S. Gannot, and R. Horaud, “Multichannel Online Dere-
+     Underdetermined Blind Source Separation of Convolutive Mixtures by              verberation based on Spectral Magnitude Inverse Filtering,” IEEE/ACM
+     Hierarchical Clustering and l1 -Norm Minimization,” EURASIP Journal             Transactions on Audio, Speech, and Language Processing, vol. 27, no. 9,
+     on Advances in Signal Processing, vol. 2007, no. 1, pp. 1–12, Dec. 2006.        pp. 1365–1377, Sep. 2019.
+[10] C. Boeddecker, J. Heitkaemper, J. Schmalenstroeer, L. Drude, J. Hey-       [33] T. Yoshioka and T. Nakatani, “Generalization of Multi-Channel Linear
+     mann, and R. Haeb-Umbach, “Front-end processing for the CHiME-5                 Prediction Methods for Blind MIMO Impulse Response Shortening,”
+     dinner party scenario,” in CHiME, Sep. 2018, pp. 35–40.                         IEEE Transactions on Audio, Speech, and Language Processing, vol. 20,
+[11] O. Yilmaz and S. Rickard, “Blind Separation of Speech Mixtures via              no. 10, pp. 2707–2720, Dec. 2012.
+     Time-Frequency Masking,” IEEE Transactions on Signal Processing,           [34] Y. Avargel and I. Cohen, “On Multiplicative Transfer Function Approx-
+     vol. 52, no. 7, pp. 1830–1847, Jul. 2004.                                       imation in the Short-Time Fourier Transform Domain,” IEEE Signal
+[12] Y. Luo, Z. Chen, N. Mesgarani, and T. Yoshioka, “End-to-end Mi-                 Processing Letters, vol. 14, no. 5, pp. 337–340, May 2007.
+     crophone Permutation and Number Invariant Multi-channel Speech             [35] M. Mandel, R. Weiss, and D. Ellis, “Model-Based Expectation-
+     Separation,” in ICASSP, May 2020, pp. 6394–6398.                                Maximization Source Separation and Localization,” IEEE Transactions
+[13] R. Gu, J. Wu, S.-X. Zhang, L. Chen, Y. Xu, M. Yu, D. Su, Y. Zou, and            on Audio, Speech, and Language Processing, vol. 18, no. 2, pp. 382–
+     D. Yu, “End-to-End Multi-Channel Speech Separation,” arXiv preprint             394, 2010.
+     arXiv:1905.06286, 2019.                                                    [36] B. Yang, H. Liu, and X. Li, “Learning deep direct-path relative transfer
+[14] B. Tolooshams, R. Giri, A. H. Song, U. Isik, and A. Krishnaswamy,               function for binaural sound source localization,” IEEE/ACM Transac-
+     “Channel-Attention Dense U-Net for Multichannel Speech Enhance-                 tions on Audio, Speech, and Language Processing, vol. 29, pp. 3491–
+     ment,” in ICASSP, May 2020, pp. 836–840.                                        3503, 2021.
+[15] J. Heymann, L. Drude, A. Chinaev, and R. Haeb-Umbach, “BLSTM               [37] J. L. Roux, S. Wisdom, H. Erdogan, and J. R. Hershey, “SDR Half-
+     supported GEV beamformer front-end for the 3RD CHiME challenge,”                baked or Well Done?” in ICASSP, May 2019, pp. 626–630.
+     in ASRU, 2015, pp. 444–451.                                                [38] D. Yu, M. Kolbaek, Z.-H. Tan, and J. Jensen, “Permutation invariant
+[16] T. Ochiai, M. Delcroix, R. Ikeshita, K. Kinoshita, T. Nakatani, and             training of deep models for speaker-independent multi-talker speech
+     S. Araki, “Beam-TasNet: Time-domain Audio Separation Network                    separation,” in ICASSP, Mar. 2017, pp. 241–245.
+     Meets Frequency-domain Beamformer,” in ICASSP, May 2020, pp.               [39] T. Ochiai, M. Delcroix, T. Nakatani, and S. Araki, “Mask-Based
+     6384–6388.                                                                      Neural Beamforming for Moving Speakers With Self-Attention-Based
+[17] Z.-Q. Wang, P. Wang, and D. Wang, “Multi-microphone Complex Spec-               Tracking,” IEEE/ACM Transactions on Audio, Speech, and Language
+     tral Mapping for Utterance-wise and Continuous Speech Separation,”              Processing, vol. 31, pp. 835–848, 2023.
+     IEEE/ACM Transactions on Audio, Speech, and Language Processing,           [40] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+     vol. 29, pp. 2001–2014, 2021.                                                   . Kaiser, and I. Polosukhin, “Attention is All you Need,” in Advances in
+[18] H. Chen, Y. Yang, F. Dang, and P. Zhang, “Beam-Guided TasNet: An                Neural Information Processing Systems, vol. 30, 2017, pp. 5998–6008.
+     Iterative Speech Separation Framework with Multi-Channel Output,” in       [41] J. L. Ba, J. R. Kiros, and G. E. Hinton, “Layer Normalization,” arXiv
+     Interspeech, 2022, pp. 866–870.                                                 preprint arXiv:1607.06450, 2016.
+[19] R. Gu, S.-X. Zhang, Y. Zou, and D. Yu, “Towards Unified All-Neural         [42] D. Hendrycks and K. Gimpel, “Gaussian Error Linear Units (GELUs),”
+     Beamforming for Time and Frequency Domain Speech Separation,”                   arXiv preprint arXiv:1606.08415, Jul. 2020.
+     IEEE/ACM Transactions on Audio, Speech, and Language Processing,           [43] P. Ramachandran, B. Zoph, and Q. V. Le, “Searching for Activation
+     vol. 31, pp. 849–862, 2023.                                                     Functions,” arXiv preprint arXiv:1710.05941, Oct. 2017.
+                                                                                                                                                            14
+
+
+
+[44] Y. Wu and K. He, “Group Normalization,” arXiv preprint                       [67] S. Chen, Y. Wu, Z. Chen, J. Wu, J. Li, T. Yoshioka, C. Wang, S. Liu, and
+     arXiv:1803.08494, Jun. 2018.                                                      M. Zhou, “Continuous Speech Separation with Conformer,” in ICASSP,
+[45] A. Gulati, J. Qin, C.-C. Chiu, N. Parmar, Y. Zhang, J. Yu, W. Han,                Jun. 2021, pp. 5749–5753.
+     S. Wang, Z. Zhang, Y. Wu et al., “Conformer: Convolution-augmented           [68] D. Diaz-Guerra, A. Miguel, and J. R. Beltran, “gpuRIR: A python
+     transformer for speech recognition,” arXiv preprint arXiv:2005.08100,             library for room impulse response simulation with GPU acceleration,”
+     2020.                                                                             Multimedia Tools and Applications, vol. 80, no. 4, pp. 5653–5671, Feb.
+[46] K. He, X. Zhang, S. Ren, and J. Sun, “Delving Deep into Rectifiers:               2021.
+     Surpassing Human-Level Performance on ImageNet Classification,”              [69] T. von Neumann, K. Kinoshita, C. Boeddeker, M. Delcroix, and R. Haeb-
+     arXiv preprint arXiv:1502.01852, 2015.                                            Umbach, “SA-SDR: A Novel Loss Function for Separation of Meeting
+[47] D. P. Kingma and J. L. Ba, “Adam: A method for stochastic optimiza-               Style Data,” in ICASSP, 2022, pp. 6022–6026.
+     tion,” in International Conference on Learning Representations, 2015.        [70] Z.-Q. Wang and D. Wang, “Deep Learning Based Target Cancellation
+[48] L. Drude, J. Heitkaemper, C. Boeddeker, and R. Haeb-Umbach,                       for Speech Dereverberation,” IEEE/ACM Transactions on Audio, Speech,
+     “SMS-WSJ: Database, performance measures, and baseline recipe                     and Language Processing, vol. 28, pp. 941–950, 2020.
+     for multi-channel source separation and recognition,” arXiv preprint         [71] C. Li, J. Shi, W. Zhang, A. S. Subramanian, X. Chang, N. Kamo,
+     arXiv:1910.13934, 2019.                                                           M. Hira, T. Hayashi, C. Boeddeker, Z. Chen, and S. Watanabe, “ESPnet-
+[49] M. Maciejewski, G. Wichern, E. McQuinn, and J. L. Roux, “WHAMR!:                  SE: End-to-end speech enhancement and separation toolkit designed for
+     Noisy and Reverberant Single-Channel Speech Separation,” in ICASSP.               ASR integration,” in SLT. IEEE, 2021, pp. 785–792.
+     Barcelona, Spain: IEEE, May 2020, pp. 696–700.                               [72] T. Nakatani, T. Yoshioka, K. Kinoshita, M. Miyoshi, and B.-H. Juang,
+[50] Z.-Q. Wang, J. Le Roux, and J. R. Hershey, “Multi-Channel Deep                    “Speech Dereverberation Based on Variance-Normalized Delayed Lin-
+     Clustering: Discriminative Spectral and Spatial Embeddings for Speaker-           ear Prediction,” IEEE Transactions on Audio, Speech, and Language
+     Independent Speech Separation,” in ICASSP, Apr. 2018, pp. 1–5.                    Processing, vol. 18, no. 7, pp. 1717–1731, Sep. 2010.
+[51] Z. Chen, T. Yoshioka, L. Lu, T. Zhou, Z. Meng, Y. Luo, J. Wu, X. Xiao,       [73] L. Drude, J. Heymann, C. Boeddeker, and R. Haeb-Umbach, “NARA-
+     and J. Li, “Continuous Speech Separation: Dataset and Analysis,” in               WPE: A Python package for weighted prediction error dereverberation
+     ICASSP, 2020, pp. 7284–7288.                                                      in Numpy and Tensorflow for online and offline processing,” in Speech
+[52] K. Kinoshita, M. Delcroix, T. Yoshioka, T. Nakatani, E. Habets, R. Haeb-          Communication; 13th ITG-Symposium, Oct. 2018, pp. 1–5.
+     Umbach, V. Leutnant, A. Sehr, W. Kellermann, R. Maas, S. Gannot, and         [74] W. Zhang, A. S. Subramanian, X. Chang, S. Watanabe, and Y. Qian,
+     B. Raj, “The reverb challenge: A common evaluation framework for                  “End-to-End Far-Field Speech Recognition with Unified Dereverberation
+     dereverberation and recognition of reverberant speech,” in 2013 IEEE              and Beamforming,” in Interspeech 2020, Oct. 2020, pp. 324–328.
+     Workshop on Applications of Signal Processing to Audio and Acoustics.        [75] Y. Yang, C. Quan, and X. Li, “MCNET: Fuse Multiple Cues for
+     New Paltz, NY: IEEE, Oct. 2013, pp. 1–4.                                          Multichannel Speech Enhancement,” in ICASSP, Jun. 2023, pp. 1–5.
+[53] J. Barker, R. Marxer, E. Vincent, and S. Watanabe, “The third ‘CHiME’        [76] Z.-Q. Wang, P. Wang, and D. Wang, “Complex Spectral Mapping for
+     speech separation and recognition challenge: Dataset, task and base-              Single- and Multi-Channel Speech Enhancement and Robust ASR,”
+     lines,” in 2015 IEEE Workshop on Automatic Speech Recognition and                 IEEE/ACM Transactions on Audio, Speech, and Language Processing,
+     Understanding (ASRU), Dec. 2015, pp. 504–511.                                     vol. 28, pp. 1778–1787, 2020.
+                                                                                  [77] K. Shimada, Y. Bando, M. Mimura, K. Itoyama, K. Yoshii, and
+[54] E. Vincent, R. Gribonval, and C. Fevotte, “Performance measurement
+                                                                                       T. Kawahara, “Unsupervised Speech Enhancement Based on Multichan-
+     in blind audio source separation,” IEEE Transactions on Audio, Speech
+                                                                                       nel NMF-Informed Beamforming for Noise-Robust Automatic Speech
+     and Language Processing, vol. 14, no. 4, pp. 1462–1469, Jul. 2006.
+                                                                                       Recognition,” IEEE/ACM Transactions on Audio, Speech, and Language
+[55] J. Le Roux, S. Wisdom, H. Erdogan, and J. R. Hershey, “Sdr–half-baked
+                                                                                       Processing, vol. 27, no. 5, pp. 960–971, May 2019.
+     or well done?” in ICASSP, 2019, pp. 626–630.
+[56] A. Rix, J. Beerends, M. Hollier, and A. Hekstra, “Perceptual evaluation
+     of speech quality (PESQ)-a new method for speech quality assessment
+     of telephone networks and codecs,” in ICASSP, 2001, pp. 749–752.
+[57] C. H. Taal, R. C. Hendriks, R. Heusdens, and J. Jensen, “A short-
+     time objective intelligibility measure for time-frequency weighted noisy
+     speech,” in ICASSP, 2010, pp. 4214–4217.
+[58] J. Jensen and C. H. Taal, “An algorithm for predicting the intelligibility
+     of speech masked by modulated noise maskers,” IEEE/ACM Transac-
+     tions on Audio, Speech, and Language Processing, vol. 24, no. 11, pp.
+     2009–2022, 2016.
+[59] J. B. Allen and D. A. Berkley, “Image method for efficiently simulating
+     smallroom acoustics,” The Journal of the Acoustical Society of America,
+     vol. 65, no. 4, pp. 943–950, Apr. 1979.
+[60] D. Povey, A. Ghoshal, G. Boulianne, L. Burget, O. Glembek, N. Goel,
+     M. Hannemann, P. Motlicek, Y. Qian, P. Schwarz, J. Silovsky, G. Stem-
+     mer, and K. Vesely, “The kaldi speech recognition toolkit,” in IEEE 2011
+     Workshop on Automatic Speech Recognition and Understanding. IEEE
+     Signal Processing Society, Dec. 2011, iEEE Catalog No.: CFP11SRW-
+     USB.
+[61] J. Zhang, C. Zoril, R. Doddipatla, and J. Barker, “On end-to-end multi-
+     channel time domain speech separation in reverberant environments,” in
+     ICASSP, 2020, pp. 6389–6393.
+[62] Z.-Q. Wang, G. Wichern, and J. Le Roux, “Convolutive Prediction for
+     Reverberant Speech Separation,” in WASPAA, Oct. 2021, pp. 56–60.
+[63] H. Taherian, K. Tan, and D. Wang, “Multi-Channel Talker-Independent
+     Speaker Separation Through Location-Based Training,” IEEE/ACM
+     Transactions on Audio, Speech, and Language Processing, vol. 30, pp.
+     2791–2800, 2022.
+[64] J. R. Hershey, Z. Chen, J. Le Roux, and S. Watanabe, “Deep clus-
+     tering: Discriminative embeddings for segmentation and separation,” in
+     ICASSP, 2016, pp. 31–35.
+[65] J. Zhang, C. Zorilă, R. Doddipatla, and J. Barker, “Time-Domain Speech
+     Extraction with Spatial Information and Multi Speaker Conditioning
+     Mechanism,” in ICASSP, Jun. 2021, pp. 6084–6088.
+[66] V. Panayotov, G. Chen, D. Povey, and S. Khudanpur, “Librispeech: An
+     ASR corpus based on public domain audio books,” in ICASSP, 2015,
+     pp. 5206–5210.
+

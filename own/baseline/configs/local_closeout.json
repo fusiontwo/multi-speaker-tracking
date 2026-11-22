@@ -1,0 +1,309 @@
+{
+  "datasets": [
+    "libricss",
+    "mcorec",
+    "notsofar",
+    "wolf"
+  ],
+  "primary_diarizer": "beyond_der_local_baseline",
+  "completion": "Report implementation and weight readiness, local evaluation coverage, and evidence for A-E independently. Use source-trained or fully fitted weights for their declared task. Label early checkpoints, cross-task proxies, oracle inputs and partial systems explicitly.",
+  "models": [
+    {
+      "id": "beyond_der",
+      "name": "Beyond DER",
+      "implementation": "Paper reconstruction of full-size EEND-TA and EDA, first-stop counting and gated, speaker-weighted and hybrid losses. Four local configurations completed their 150-epoch training stages.",
+      "weights": "Locally trained and validation-averaged. The alpha=2 stage continues from alpha=1. Original pretrained initialization and some frontend details differ.",
+      "status_ko": "로컬 학습 모델 평가 완료",
+      "observation_ko": "TA·EDA 및 hybrid의 화자 누락과 혼동을 세 데이터셋에서 대조했다. 개발 집합은 가중치 선택에 사용했다.",
+      "proof": [
+        "results/metrics/beyond_der_local/nist_all_local/summary.json",
+        "results/failure_analysis/beyond_der_missed_speakers/summary.json",
+        "results/failure_analysis/local_census/analysis.json",
+        "results/failure_analysis/local_census/validation.json"
+      ],
+      "cells": [
+        [
+          "evaluated",
+          "All 54 test and six development recordings. Test sessions use nine parent clusters."
+        ],
+        [
+          "evaluated",
+          "All 56 training and 25 development recordings have time-based diagnostic scores. Test has only target rosters for 67 recordings."
+        ],
+        [
+          "evaluated",
+          "All 129 test, 36 development and 72 training meetings, one original recording per meeting. Four trained profiles on all test meetings."
+        ],
+        [
+          "no timed reference",
+          "Fourteen games lack verified speaker-time labels and a published local split."
+        ]
+      ],
+      "readiness": {
+        "architecture": "Complete paper reconstruction of the TA/EDA architectures and the loss variants named in the method. Unpublished frontend choices are documented.",
+        "checkpoint": "Local, validated through a held-out forward and NIST scoring. Four 150-epoch checkpoints; the authors’ pretrained weights are unavailable.",
+        "end_to_end": "Real recordings to speaker activity, session ID mapping, speaker count and errors. The frozen TA scored 90,922 turns in 378 recordings.",
+        "local_performance": "LibriCSS and NOTSOFAR time labels; MCoRec train/dev time labels and test rosters. WOLF lacks a validated time reference.",
+        "differences": "Local adaptation data comprise 128 training meetings and a distinct development set. The original simulated pretraining initialization and exact feature conventions differ.",
+        "training_feasibility": "Four runs of 2,400 optimizer updates finished. Measured epoch-loop totals ranged from 32.7 to 127.1 minutes. Original-scale initialization needs the predecessor’s approximately 80,000 simulated speech hours or its checkpoint. The local weights can be used for checkpoint-specific analysis.",
+        "training_entry": "baselines/beyond_der/train_cached.py",
+        "inference_entry": "baselines/beyond_der/run.py"
+      }
+    },
+    {
+      "id": "mca_dcf_ds",
+      "name": "MCA-DCF-DS",
+      "implementation": "Reconstructed IPD, Conformer, mask/MVDR, speaker-independent joint training, guided cACGMM, synthesis and five-epoch distillation. Official single-channel predecessor can initialize the NSD path.",
+      "weights": "SC/NSD predecessor and locally trained teacher/student or early MC separator. Independent author RTM and validated complete multi-channel weights unavailable.",
+      "status_ko": "구성요소 평가 완료 · 완성 모델 미확보",
+      "observation_ko": "채널 변경·복구에 따른 이득과 기존 화자 훼손, 단어 삽입을 같은 녹음에서 검증했다.",
+      "proof": [
+        "results/metrics/nsd_initialized_spatial/summary.json",
+        "results/metrics/notsofar_challenge_sc_nsd/test/completion.json",
+        "results/metrics/mca_five_epoch_local_teacher/dev/failure_all/condition_effects.json",
+        "results/failure_analysis/notsofar_separated_words/test/scores_first_pair/summary.json",
+        "results/metrics/notsofar_joint_checkpoint/test/scores_first_pair/summary.json",
+        "results/metrics/notsofar_adapted_separation/test/scores_first_pair/summary.json",
+        "results/metrics/notsofar_challenge_sc_nsd/test/scores/summary.json"
+      ],
+      "cells": [
+        [
+          "component measured",
+          "Spatial and initialization paths on all 60 recordings. Six development recordings and one test recording also have five-epoch adaptation."
+        ],
+        [
+          "inapplicable",
+          "The central input has one channel."
+        ],
+        [
+          "component measured",
+          "SC to NSD on all 160 paired challenge devices. Spatial processing, local adaptation and separated-stream scoring on representative real devices."
+        ],
+        [
+          "no timed reference",
+          "The eight-channel array has no validated identities or timed reference for scoring."
+        ]
+      ],
+      "readiness": {
+        "architecture": "Partial full-system equivalence. NSD-MS2S, IPD, Conformer masks, MVDR, SI-SSD, guided cACGMM, synthesis and distillation have code. The independent RTM teacher is unresolved.",
+        "checkpoint": "531 weights loaded into the SC predecessor NSD. Locally trained MC, adaptation teacher and student checkpoints exist. No verified final author MC/RTM pair.",
+        "end_to_end": "Real 7-channel recordings through local MC masks, MVDR separation and re-ASR on selected devices. The 160-device test score covers SC and SC-initialized NSD only.",
+        "local_performance": "LibriCSS and NOTSOFAR stage and local-checkpoint metrics. MCoRec is mono, and WOLF lacks scored speaker activity and matching deployment references.",
+        "differences": "Full authors’ RTM/MC initialization and adaptation supervision unverified. Word attribution on a shared ASR timeline and re-recognition of separated signals are separate experiments.",
+        "training_feasibility": "Original recipe uses roughly 1,000 + 700 h simulation, 20 training epochs and 5 adaptation epochs per session. Local near-field training ran 240 updates on 12 windows, peaking at 12.92 GiB GPU. Native teacher timing exists. A paired independent teacher and corresponding simulated supervision are still needed for equivalence.",
+        "training_entry": "baselines/mca_dcf_ds/train_adaptation.py",
+        "inference_entry": "experiments/nsd_initialized_spatial.py"
+      }
+    },
+    {
+      "id": "spatialnet",
+      "name": "SpatialNet",
+      "implementation": "Official Small/Large narrow-band and cross-band architecture, supervised separation and array frontend.",
+      "weights": "Intermediate local Small checkpoints. The author provides selected rendered examples. A validated final task-matched checkpoint for full local inference is unavailable.",
+      "status_ko": "공식 구조 검증 · 중간 가중치 진단",
+      "observation_ko": "LibriCSS 시험 전체의 1,000회 체크포인트가 원 채널보다 높은 WER을 보였다. 개발 544발화에서는 2,100회 모델의 WER이 내려갔다.",
+      "proof": [
+        "results/logs/spatialnet_gpu_smoke.json",
+        "results/metrics/spatialnet_thousand_updates_libricss/all/summary.json",
+        "results/metrics/spatialnet_intermediate_dev/condition_paired/summary.json"
+      ],
+      "cells": [
+        [
+          "intermediate measured",
+          "Native Kaldi on all 4,479 test utterances. Reference-assisted choice of output stream, with the original single-channel control."
+        ],
+        [
+          "inapplicable",
+          "Native mono central recording cannot support this array separator."
+        ],
+        [
+          "final weights unavailable",
+          "Real-meeting final-model performance unavailable. Separate synthetic source-image diagnostics are outside the four-corpus evaluation."
+        ],
+        [
+          "unscored",
+          "No validated final local checkpoint or aligned source/lexical references for these games."
+        ]
+      ],
+      "readiness": {
+        "architecture": "Official Small/Large narrow-band and cross-band blocks, separation frontend and supervised pipeline.",
+        "checkpoint": "Task-specific local intermediate Small/Large weights. No validated final author checkpoint for the local LibriCSS task.",
+        "end_to_end": "Real multichannel mixture to separated streams and original Kaldi decoding. Small at 1,000 updates covered all 4,479 test utterances. The 2,100-update Small has development metrics.",
+        "local_performance": "Full LibriCSS test for the intermediate Small. Other local corpora lack a matched final model or aligned clean targets for original metrics.",
+        "differences": "Validation-selected average of ten epoch states is missing. Where the stream choice sees the reference transcript, WER is explicitly conditional on that oracle.",
+        "training_feasibility": "Original loader supplies 20,000 mixtures per epoch at batch 2. About 7.0–8.1 additional hours to the first epoch at observed speed from 2,100 updates, excluding validation. A single epoch gives no convergence guarantee. The repository contains the verified source mixer and training/resume path.",
+        "training_entry": "baselines/spatialnet/train_streaming.py",
+        "inference_entry": "baselines/spatialnet/continuous.py"
+      }
+    },
+    {
+      "id": "patse",
+      "name": "PATSE",
+      "implementation": "Reconstructed full TIGER, multichannel feature fusion and DOA-guided spatial encoder/conditioner. Supervision and target-extraction paths exercised.",
+      "weights": "TIGER precursor plus partial locally supervised PATSE weights. A target-trained final PATSE checkpoint has not been validated.",
+      "status_ko": "구조·감독 경로 검증 · 최종 가중치와 타깃 DOA 부족",
+      "observation_ko": "네 코퍼스에서 신뢰할 수 있는 화자별 DOA 조건을 구성할 수 없어 PATSE 실패율을 산출할 수 없다.",
+      "proof": [
+        "results/logs/patse_connected_network_validation_v5_receipt.json",
+        "results/metrics/patse_paired_room_supervision/completion.json",
+        "results/metrics/patse_replay_transfer/summary.json"
+      ],
+      "cells": [
+        [
+          "conditioning unavailable",
+          "No verified per-target DOA tied to local channel order. Clean playback stems do not specify this input."
+        ],
+        [
+          "inapplicable",
+          "One central channel and no synchronized target DOA."
+        ],
+        [
+          "conditioning unavailable",
+          "Nominal array coordinates do not specify synchronized speaker directions."
+        ],
+        [
+          "conditioning unavailable",
+          "No ordered geometry, target directions or speaker-time references."
+        ]
+      ],
+      "readiness": {
+        "architecture": "Paper reconstruction of the TIGER backbone, MCFF, DOA encoder, conditioner, extraction and 4 s / 2 s target-preserving session inference. Weight parity with an author PATSE is unknown.",
+        "checkpoint": "Official TIGER precursor and locally supervised PATSE checkpoint (28 updates). Final target-trained weights unavailable.",
+        "end_to_end": "Measured-coordinate real external recordings processed end to end. LibriReplay transfer used declared direction/geometry assumptions. These are external checks.",
+        "local_performance": "No validated speaker-specific target DOA with synchronized reference in the four requested corpora. No local target-extraction quality score.",
+        "differences": "Paper omits several optimization and architecture choices. Ordered four-channel geometry and target trajectories/angles are essential. No true local angles were inferred from identities.",
+        "training_feasibility": "Trainer and source mixer exist. Published supervision requires 50 h train, 6 h validation, aligned dry targets, target activity, positions, room responses and noise. An independent room/speaker split and target-domain validation are prerequisites. 71 prepared local extension rooms are preserved; no full 50/6 h equivalence was established.",
+        "training_entry": "baselines/patse/train_dialogues.py",
+        "inference_entry": "baselines/patse/supervised_inference.py"
+      }
+    },
+    {
+      "id": "phasecoder",
+      "name": "PhaseCoder",
+      "implementation": "Official JAX spatial encoder and localization heads. Published checkpoint loaded with its 95 leaves.",
+      "weights": "Official frozen encoder. Direction, elevation and distance accuracy require ground-truth source positions and a verified physical output convention.",
+      "status_ko": "공식 가중치 검증 · 임베딩 평가 완료",
+      "observation_ko": "NOTSOFAR의 동일 발화에서 IPD와 임베딩의 식별 정확도 및 서로만 성공한 사례를 측정했다.",
+      "proof": [
+        "results/logs/phasecoder_smoke.json",
+        "results/metrics/phasecoder_full_probe/summary.json",
+        "results/logs/phasecoder_supervised_encoder_contract.log",
+        "baselines/phasecoder/validate_training.py"
+      ],
+      "cells": [
+        [
+          "geometry unavailable",
+          "An ordered coordinate map to this seven-channel recording and target localization references are unverified."
+        ],
+        [
+          "inapplicable",
+          "Genuinely mono input."
+        ],
+        [
+          "embedding measured",
+          "All 36 development and 129 test meetings in the registered identity probe, nominal geometry and first-half solo enrollment. Physical DOA error unavailable."
+        ],
+        [
+          "geometry unavailable",
+          "The synchronized eight-channel signal lacks verified channel coordinates and target locations."
+        ]
+      ],
+      "readiness": {
+        "architecture": "Official JAX spatial encoder, geometry embeddings, STFT representation and three localization heads.",
+        "checkpoint": "Official trained encoder restored with all 95 leaves. No local updates were made to the evaluated checkpoint.",
+        "end_to_end": "Real multichannel audio and ordered geometry to azimuth/elevation/distance distributions and 256-D embeddings. NOTSOFAR dev/test uses nominal array geometry.",
+        "local_performance": "Paired closed-set probe on NOTSOFAR test. No physically calibrated local azimuth/elevation/distance error without source positions.",
+        "differences": "Supervised encoder training is a paper reconstruction. Simulated corpus, original bin encoding and optimizer details are unavailable. Gemma multimodal tuning is outside this encoder evaluation.",
+        "training_feasibility": "The implemented trainer uses two stages, weighted head cross entropy, 2,000 warm-up steps, cosine decay and AdamW. Full paper training used 4 million labelled snippets, batch 512 and eight TPU v5p. The published weights suffice for inference. A disposable small-batch gradient, resume and stage transition test carries no model-performance claim.",
+        "training_entry": "baselines/phasecoder/train.py",
+        "inference_entry": "baselines/phasecoder/run.py"
+      }
+    },
+    {
+      "id": "arraydps",
+      "name": "ArrayDPS",
+      "implementation": "Official EMA diffusion prior, estimated room filters and full 400-step posterior sampler. Released-code parameters are labeled separately from manuscript ablations.",
+      "weights": "Published trained prior; supplied oracle active source count and oracle segment boundaries in local short-segment evaluations.",
+      "status_ko": "공식 가중치 검증 · 대표 중첩 구간 평가",
+      "observation_ko": "LibriCSS 개발 10구간·NOTSOFAR 시험 1구간을 처리했다. NOTSOFAR 단일 사례의 cpWER는 원음 10/20, 분리 19/20이었다.",
+      "proof": [
+        "results/metrics/arraydps_libricss_pilot/run.json",
+        "results/metrics/arraydps_recipe_comparison/summary.json",
+        "results/metrics/arraydps_local_notsofar/summary.json",
+        "results/metrics/arraydps_five_trials/summary.json",
+        "results/logs/arraydps_official_training_config.log"
+      ],
+      "cells": [
+        [
+          "representative measured",
+          "Ten oracle-segmented, overlapping development mixtures from one parent. Same ASR for raw and separated speech."
+        ],
+        [
+          "inapplicable",
+          "Single central microphone."
+        ],
+        [
+          "registered local crop",
+          "First eligible four-second two-speaker window in the existing local recovery cohort. Released three-channel sampler and common-bandwidth raw control."
+        ],
+        [
+          "unscored",
+          "No validated active source count, aligned clean source images or lexical references for scoring."
+        ]
+      ],
+      "readiness": {
+        "architecture": "Official learned prior, blind room-filter estimation, posterior sampler and reference-channel reconstruction. The released effective and paper parameter profiles are tracked independently.",
+        "checkpoint": "Official anechoic EMA weights. All 434 tensors are restored by name/shape/order checks.",
+        "end_to_end": "Real LibriCSS speech through 400-step sampling, waveform reconstruction and re-ASR. One registered NOTSOFAR two-speaker crop also completed.",
+        "local_performance": "LibriCSS development overlap components and one NOTSOFAR test crop, conditional on oracle source count and segment. No aligned local clean images for target SI-SDR.",
+        "differences": "Fixed trial counts remove the released ground-truth SDR-dependent retry. Paper and released parameter settings differ; reconstruction SNR measures mixture consistency.",
+        "training_feasibility": "Official trainer and LibriTTS loader are present. Explicit 8 kHz Hydra config selects the attention waveform U-Net. The default loader requests train-clean-100. Clean prior training from scratch is unnecessary for use of the released EMA. Full retraining and its optimization trajectory have not been verified here.",
+        "training_entry": "vendor/arraydps/train.py",
+        "inference_entry": "baselines/arraydps/run.py"
+      }
+    },
+    {
+      "id": "raise",
+      "name": "RAISE",
+      "implementation": "Semantic routing driver, DIRECT, Stable Audio imagination, SAM-Audio extraction and response verification. Individual branches exercised on reasoning data.",
+      "weights": "Component models available or previously restored. Full router execution needs access to the specified API; complete routing and original prompts remain unverified.",
+      "status_ko": "분기 실행 검증 · 로컬 추론 정답 부재",
+      "observation_ko": "네 코퍼스 모두 원 태스크의 음향 추론 질문·정답이 없어 RAISE 정확도나 복구 실패에 관한 로컬 결론은 유보했다.",
+      "proof": [
+        "results/metrics/raise_imagination_validation/summary.json",
+        "results/metrics/raise_extraction_validation/summary.json",
+        "results/metrics/raise_imagine_structured/summary.json",
+        "results/metrics/mmau_direct_full/summary.json",
+        "results/metrics/raise_imagination_branch/summary.json"
+      ],
+      "cells": [
+        [
+          "no task labels",
+          "No labeled audio-reasoning questions."
+        ],
+        [
+          "no task labels",
+          "Speaker rosters and VTTs do not define reasoning QA."
+        ],
+        [
+          "no task labels",
+          "Meeting transcripts do not define reasoning QA."
+        ],
+        [
+          "no task labels",
+          "No verified reasoning question or answer annotation."
+        ]
+      ],
+      "readiness": {
+        "architecture": "Paper reconstruction of the semantic router interface, DIRECT, IMAGINE, EXTRACT and verification. Exact prompts/policies are unpublished.",
+        "checkpoint": "Original component model revisions have been exercised. The required GPT-4o-mini routing service is separate. RAISE has no jointly trained task checkpoint.",
+        "end_to_end": "Real audio through individual branches including external DIRECT QA and registered extraction/imagination paths. Full autonomous original-router E2E is unverified.",
+        "local_performance": "The four local corpora lack the QA prompts, choices and answer keys for original reasoning accuracy.",
+        "differences": "Designated routes or reconstructed candidate prompts do not establish the original router decisions. Availability of individual component weights does not establish routing accuracy.",
+        "training_feasibility": "RAISE is training-free. A faithful full run requires authorized GPT-4o-mini access, the published component versions, verified routing prompts and a QA evaluation with reference answers. Local speech labels cannot supply these QA answers.",
+        "training_entry": null,
+        "inference_entry": "baselines/raise/pipeline.py"
+      }
+    }
+  ]
+}

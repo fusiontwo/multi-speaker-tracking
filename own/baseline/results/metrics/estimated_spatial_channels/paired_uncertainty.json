@@ -1,0 +1,97 @@
+{
+  "parents": [
+    "libricss:session1",
+    "libricss:session2",
+    "libricss:session3",
+    "libricss:session4",
+    "libricss:session5",
+    "libricss:session6",
+    "libricss:session7",
+    "libricss:session8",
+    "libricss:session9"
+  ],
+  "utterances": 4479,
+  "initial_misses": 301,
+  "observed_best_fixed_action": "channel7",
+  "recovery_metric_order": [
+    "channel2",
+    "channel4",
+    "channel7",
+    "oracle_union",
+    "union_minus_observed_best",
+    "unique_channel2",
+    "unique_channel4",
+    "unique_channel7"
+  ],
+  "recovery": {
+    "value": [
+      0.05647840531561462,
+      0.4119601328903654,
+      0.4983388704318937,
+      0.4983388704318937,
+      0.0,
+      0.0,
+      0.0,
+      0.08637873754152824
+    ],
+    "ci_low": [
+      0.02769060773480663,
+      0.2961035333381702,
+      0.38067181498079383,
+      0.38067181498079383,
+      0.0,
+      0.0,
+      0.0,
+      0.04864455364455365
+    ],
+    "ci_high": [
+      0.10599252897639994,
+      0.561078869978726,
+      0.6466102113371518,
+      0.6466102113371518,
+      0.0,
+      0.0,
+      0.0,
+      0.13493744955609352
+    ],
+    "draws": 2000,
+    "undefined_zero_denominator_draws": 0,
+    "seed": 2026,
+    "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+  },
+  "paired_DER_order": [
+    "channel2",
+    "channel4",
+    "channel7"
+  ],
+  "paired_DER_difference_vs7": {
+    "value": [
+      0.5604282562792842,
+      0.02134433408917205,
+      0.0
+    ],
+    "ci_low": [
+      0.5043870218354901,
+      0.010657337138125503,
+      0.0
+    ],
+    "ci_high": [
+      0.6141510677696008,
+      0.03887867377040423,
+      0.0
+    ],
+    "draws": 2000,
+    "undefined_zero_denominator_draws": 0,
+    "seed": 2026,
+    "scope": "Paired percentile bootstrap over all parent sessions; conditional on nonzero denominator"
+  },
+  "source_sha256": "5e321b6088d260b1b6db372270c8c631df9fb8adbe2678ae451c784bd569d29d",
+  "action_table_sha256": "11df3ee6743f3fa992589b5d12b05bcd0b13a0bc744d790b83a80d6eb986bc38",
+  "analysis_sha256": "cb188f650da377c07b1c2ef0b834ab5a66ad8d3d74c2fdb81bfd562406431a9f",
+  "limitations": [
+    "Nine parent clusters only; conditional corpus uncertainty",
+    "Best fixed subset selected from observed data, not independently validated; interval conditional on that choice",
+    "Per-utterance oracle is GT-aware and ignores compute; not a deployable policy",
+    "Simultaneous multiple-comparison coverage is not claimed"
+  ]
+}

@@ -1,0 +1,255 @@
+                                                       Why Do Low-Activity Speakers Disappear in Speaker Diarization?
+                                                            Decomposing Lost Speakers and What Training-Free Fixes Can Recover
+                                                                                                Fumiaki Yamaguchi
+                                                                                 Independent Researcher   panchorange2203@gmail.com
+
+
+                                           Abstract                                                               EEND under-counts speakers in recordings with five or more
+                                              Speaker diarization can drop people who speak only a lit-           speakers, that DER hides this, and retrained the model with a
+                                           tle from its output entirely, and such losses barely affect the        speaker-weighted loss. We instead classify each lost speaker
+                                           diarization error rate (DER), which measures the fraction of           by how it was lost and measure how far training-free methods
+                                           misattributed time. We examine Nemotron-3, an end-to-end               can go. The speaker cap can be lifted by iterative inference that
+                                           diarization model with eight output slots, on 990 recordings           removes the training-time maximum (EEND-EDA [8]) or by
+                                           from four corpora, and count lost speakers by how they were            running inference per window and linking window speakers.
+                                           lost (overlap, merge, miss). Nine in ten lost speakers are             EEND-VC [9] clusters window-level speaker embeddings, and
+                                                                                                                  EEND-GLA [11] combines global (whole-recording) and lo-
+arXiv:2611.19160v1 [eess.AS] 14 Nov 2026
+
+
+
+
+                                           low-activity speakers with less than 10 s of total speech, and
+                                           the cause splits by the number of speakers in the recording.           cal (window) attractors (DiariZen [10] is of the same family).
+                                           In recordings with nine or more speakers, merges and misses            Chen et al. [12] split recordings into windows for Sortformer
+                                           caused by running out of slots dominate; re-running the model          without training and cluster per-window mean embeddings to
+                                           on short windows only for recordings that fill all eight slots,        handle long recordings. Our windowing follows the same idea;
+                                           without any training, reduces these losses from 228 to 101             the difference is that we choose which recordings to window
+                                           speakers, while extra output speakers grow from 5 to 50. In            by whether all slots are used, not by duration. For overlaps
+                                           recordings with up to eight speakers, 60% of the losses are            we also try PixIT [13], which jointly trains diarization and
+                                           speakers hidden under someone else’s speech, and none of the           separation.
+                                           training-free methods we tried reduced them.
+                                                                                                                  3   Lost Speakers and Their Decomposition
+                                           1   Introduction                                                          Reference and output speakers are matched with the same
+                                               Speaker diarization estimates who spoke when, e.g., for            optimal one-to-one mapping as DER. A reference speaker’s
+                                           meeting minutes and subtitles. If someone who only gives               recall is the fraction of their speech covered by the matched
+                                           backchannels or short questions is dropped, everything they            output speaker. A reference speaker with recall 0 is lost, one
+                                           said vanishes from the transcript, yet DER, which divides              with recall ≥ 0.5 is detected, and one with less than 10 s of total
+                                           misattributed time by total speech time, barely changes. In the        speech is a low-activity speaker. An output speaker matched
+                                           recording of Fig. 1(a), one of three speakers is lost, yet DER         to no reference speaker is an extra speaker; this is a count of
+                                           is 7.6%, and 0.0% with a 0.25 s collar and overlap excluded.           speakers, distinct from DER false alarm (seconds of output
+                                               End-to-end diarizers such as Sortformer [1, 3] output a            where nobody speaks).
+                                           speech probability for a fixed number of speakers, so the num-            Speakers with recall below 0.5 get a type in this order:
+                                           ber of speakers they can output (slots) is capped. We study            overlap if at least half of their speech overlaps others, miss if
+                                           Nemotron-3, which has eight slots and a lower DER than a               nothing is output for at least half of their solo speech, merge
+                                           pyannote-based pipeline in our evaluation (Table 2), decom-            if at least half of their solo speech is attributed to one other
+                                           pose what it means for a speaker to be lost, and ask whether           output speaker, and split otherwise. Overlap is tested first be-
+                                           each component can be reduced without training. Our contri-            cause solo-speech tests are unreliable for speakers who mostly
+                                           butions are:                                                           overlap; this inflates the overlap share accordingly. Being lost
+                                           • We classify each lost speaker by how it was lost and show            is the outcome and the type its breakdown; a miss is one kind
+                                              that lost speakers are those who speak briefly, and that the        of loss (Fig. 1).
+                                              cause splits by the number of speakers into slot shortage              Counting lost speakers alone favors methods that output
+                                              and overlap.                                                        speakers longer, which hit hidden speech by chance (Sec. 7.3),
+                                           • We show that losses from slot shortage can be halved, with           so we always report lost, detected and extra speakers together.
+                                              recordings of up to eight speakers left almost unchanged, by        Whether extra speakers increase over the baseline is tested
+                                              a simple training-free method that leaves the trained model         with a one-sided Wilcoxon signed-rank test on per-recording
+                                              untouched and re-runs it on windows only for recordings that        differences; recordings with zero difference drop out of the
+                                              fill all eight slots (the window-and-link idea itself follows       test, so we also report how many recordings changed.
+                                              prior work).
+                                           • We show that losses in recordings with up to eight speak-            4   Experimental Setup
+                                              ers are not reduced by the training-free methods we tried,            Data. We use 990 recordings: ICSI [14] (75), AMI [15]
+                                              and that counting lost speakers alone can overstate improve-        (16, test), VoxConverse [16] (232, test), and the many (177)
+                                              ments.                                                              and few (490) subsets of MSDWild [17]. They are split 3:7
+                                                                                                                  by the MD5 of the file name into calib (309) and eval (681).
+                                           2   Related Work                                                       Thresholds are chosen on calib and methods are compared on
+                                             Besides DER, diarization is evaluated with JER [4], which            eval (except the 30-minute condition in Sec. 6, which was also
+                                           averages errors per speaker, BER [5], which emphasizes short           chosen after looking at eval results of the adaptive variant).
+                                           segments and low-activity speakers, and CDER [6], which                The loss analysis (Sec. 5) chooses no thresholds and uses all
+                                           counts utterances. Samarakoon and Zhu [7] showed that                  990 recordings. Every number is reported with the set in
+
+
+                                                                                                              1
+Figure 1: Examples of the three loss types (voxmap studio). Each panel shows the Nemotron-3 output (top) and the reference (bottom);
+speakers matched by the optimal mapping share a color. In every example the lost speaker (green or orange) has recall 0.
+ Table 1: Sets used for counting. Speakers are reference speakers.               low-activity speakers in VoxConverse and MSDWild (28%),
+      Set                             Recordings         Speakers                the reference segments are not speech-like per the AST audio
+                                                                                 event classifier [21] (voices under music, singing, laughter,
+      All (Sec. 5)                            990          4,362
+                                                                                 coughs); we count all speakers as annotated.
+        ≤ 8 / ≥ 9 speakers                909 / 81    3,468 / 894
+      eval (Sec. 7)                           681          2,954                    How speakers are lost. The type depends on the number of
+        ≤ 8 / ≥ 9 speakers                623 / 58    2,307 / 647                speakers (Fig. 2, right). With up to eight speakers, 296 of the
+      calib MSDWild (Sec. 7.3)                  59            319                485 speakers Nemotron-3 loses (61%) are overlaps. With nine
+                                                                                 or more speakers (81 recordings, 894 speakers), 313 (35%)
+Table 1 it was counted on. Unless noted, DER uses collar 0                       are lost, and 209 of them (67%) are merges or misses. fast,
+with overlap scored and is the total error time over the total                   which has no speaker cap, loses more than Nemotron-3 with
+speech time of the set; JER is the per-recording mean; all                       up to eight speakers (713 vs. 485) but fewer with nine or more
+counts are totals over the set.                                                  (214 vs. 313). Indeed, Nemotron-3 outputs eight speakers in
+    Systems. Nemotron-3 (nvidia/Nemotron-3-Diarization) [2]                      67 of the 81 recordings with nine or more speakers (32 of
+is a streaming Sortformer [1, 3] with eight output slots; we run                 909 with up to eight). We therefore attribute the merges and
+it once per recording with NeMo 3.1.0 in a high-latency setting                  misses with nine or more speakers to the eight slots not fitting
+(30.4 s input buffer) and threshold each slot at 0.5. fast is the                everyone, and treat the causes as slot shortage (nine or more)
+fast pyannote-3.1-style configuration of the voxmap diariza-                     and overlap (up to eight).
+tion library1 : segmentation-3.0 [18] local speakers clustered
+agglomeratively with CAM++ [19] embeddings, with no cap                          6     Remedies by Cause
+on the number of speakers.                                                           None of the methods retrains the model.
+    Environment. Everything runs on one MacBook Pro (Ap-
+ple M4, 24 GB). Nemotron-3 and fast run on the Apple GPU                         6.1     Slot shortage: windowed re-inference with global as-
+(MPS), except four Nemotron-3 recordings longer than about                               signment
+87 minutes, which run on CPU2 . For the first pass of global as-                     Gate. Nemotron-3 is first run on the whole recording;
+signment, these four run with features on CPU and the rest on                    we continue only if the output reaches eight speakers and
+MPS. Speaker embeddings (CAM++) are computed on CPU.                             the recording is shorter than 30 minutes. Of the 309 calib
+RTFx is total audio duration over total inference time for the                   recordings, 18 of the 31 whose first-pass output had eight
+set, excluding audio and model loading.                                          speakers had nine or more reference speakers, versus 5 of the
+                                                                                 278 with seven or fewer. Windows. The audio is cut into 120 s
+5    Analysis of Lost Speakers                                                   windows and Nemotron-3 is run per window; within a window,
+   Who is lost. In the recordings with up to eight speakers                      even crowded recordings fit in eight speakers. Linking. For
+(909 recordings, 3,468 reference speakers), Nemotron-3 loses                     each window speaker we collect up to 20 s of their solo output,
+485 speakers (14.0%), and at least one speaker is lost in 31% of                 longest first, extract one CAM++ embedding, and repeatedly
+the recordings. fast loses 713 (20.6%). Loss depends strongly                    merge the pair with the highest centroid cosine similarity while
+on speaking time (Fig. 2, left): Nemotron-3 loses 181 of the                     it is at least 0.6; two speakers from the same window are never
+252 speakers with less than 2 s of speech (72%), but only 4 of                   merged. Global assignment. Window speakers with less than
+the 921 speakers with 60 s or more (0.4%). Of the 485 lost                       10 s of speech have unstable embeddings, fail to link and tend
+speakers, 425 (88%) are low-activity speakers; for fast, 633                     to become extra speakers. They are held out of linking and
+of 713 (89%). Some are non-verbal: for 411 of the 1,467                          finally assigned to the group of the first-pass (global) speaker
+    1 https://github.com/panchorange/voxmap
+                                                                                 that overlaps at least half of their speech (kept as separate
+   2 Recordings longer than about 65,536 frames of 80 ms produce almost no       speakers if the embedding similarity is below 0.2). We call
+output on MPS. Computing only the input features on CPU lets the rest run        this global assignment. All thresholds were chosen on calib.
+on MPS.                                                                          For comparison we also report an adaptive variant that neither
+
+
+                                                                             2
+Figure 2: Left: fraction of lost speakers by total speech (all, up to eight speakers, 909 recordings); the denominator is the number of reference
+speakers in each bin, numbers are Nemotron-3. Right: lost speakers by type and number of speakers (all 990 recordings). With nine or more
+speakers, Nemotron-3 has more merges and misses than fast.
+
+
+
+
+Figure 3: Examples of global assignment (VoxConverse gukoa and optsn, voxmap studio). Each panel shows, from top, the Nemotron-3
+output, the global-assignment output (labelled with its experiment name, chunked-anchor) and the reference; rows of speakers with no segments
+are omitted.
+
+gates on duration nor uses global assignment (600 s windows                merges (103 to 33) and misses (58 to 15), the types attributed
+for recordings of 30 minutes or more).                                     to slot shortage in Sec. 5, and detected low-activity speakers
+                                                                           rise from 68 to 111 out of 209. In Fig. 3(a), spk09 and spk01,
+6.2 Overlap: adding a hidden second speaker
+                                                                           lost in the first pass, appear as their own speakers g5 and g9.
+   We tried four methods. (i) Probabilities: following overlap-               On the same 58 recordings, however, extra speakers grow
+aware reassignment [20], in frames where segmentation-3.0                  from 5 to 50 (0.8 per recording on average; 24 recordings
+estimates more concurrent speakers than are output, add                    changed, 𝑝 < 0.001). In Fig. 3(b), speech of spk04 that the
+Nemotron-3 slots below 0.5 in order of probability. (ii) Em-               first pass matched correctly fails to link across windows af-
+beddings: compare the frame’s embedding with speakers ab-                  ter windowing and becomes g7, which matches no reference
+sent from the window, add the most similar one, or create a new            speaker. The adaptive variant reduces losses further to 79 on
+speaker if none is similar. (iii) Separated embeddings: split              these 58 recordings but yields 132 extra speakers. Global as-
+the candidate audio into two sources with MossFormer2 [23]                 signment yields fewer extra speakers because it returns short
+and use the embedding of the source unlike the active speaker.             fragments to first-pass speakers, though it can also return a dif-
+(iv) PixIT: run PixIT (pyannote/speech-separation-ami-1.0)                 ferent person the first pass had merged; since it barely changes
+separately and add PixIT speakers that match no speaker of                 recordings with up to eight speakers, we take it as our main
+the global-assignment output.                                              method. Windowing costs inference: eval RTFx is 96 (base-
+                                                                           line), 85 (global assignment) and 71 (adaptive).
+7    Results and Discussion
+                                                                           7.2 Recordings with up to eight speakers do not change
+  Table 2 shows overall eval results and Table 3 splits them
+by the number of speakers.                                                    On the eval recordings with up to eight speakers (623),
+                                                                           lost speakers are 318 (baseline) vs. 316 (global assignment)
+7.1 Slot shortage is halved without training                               and DER 15.74% vs. 15.71%, almost unchanged. Per-speaker
+   On the eval recordings with nine or more speakers (58),                 recall and the number of output speakers are identical to the
+lost speakers drop from 228 (baseline) to 101 (global assign-              baseline in 612 of the 623 recordings. Extra speakers total 45
+ment), and DER from 20.10% to 14.99% (losses drop in 36                    (baseline) vs. 50 (global assignment). Only four recordings
+of 58 recordings; one-sided Wilcoxon test on per-recording                 changed their count (differences −1, +1, +1, +4); with four
+differences, 𝑝 < 10−7 ). The reduction comes mainly from                   recordings the test cannot go below 𝑝 = 0.0625 even if all
+
+
+                                                                       3
+Table 2: Results on eval (681 recordings). DER: collar 0, overlap scored (in parentheses: collar 0.25, overlap excluded). Lost, detected and
+extra speakers are totals over the 681 recordings; the lost breakdown is overlap / merge / miss / split, and detected counts out of 999 low-activity
+speakers. RTFx is over the 681 recordings; global assignment and adaptive include the first-pass inference used for gating.
+               System                               DER (%)        JER (%)                                    Lost      Detected         Extra      RTFx
+               fast                             23.11 (12.82)          45.6          629 (312 / 265 / 37 / 15)                 314         397         193
+               Nemotron-3 (baseline)             16.56 (9.39)          29.7         546 (251 / 168 / 111 / 16)                 516          50          96
+               Adaptive                          15.67 (8.14)          27.9            396 (243 / 80 / 66 / 7)                 577         236          71
+               Global assignment (ours)          15.57 (8.16)          28.2            417 (246 / 97 / 68 / 6)                 560         100          85
+
+Table 3: eval results by number of speakers. DER: collar 0, overlap                  Table 4: Pilot of overlap remedies (59 calib MSDWild recordings).
+scored. Detected counts out of the low-activity speakers (790 with                   DER: collar 0.25, overlap excluded. Recovered (recall > 0), detected
+up to eight, 209 with nine or more). p: one-sided Wilcoxon test for                  and well-placed count out of the 118 speakers lost to overlap; extra
+an increase in extra speakers over the baseline.                                     is the total over 59 recordings. –: not computed. The well-placed
+                                                                                     threshold (3×) was set after seeing (iv).
+       Set         System       DER Lost Det.              Extra (p)
+                                                                                        System                         DER Rec. / det. Well-placed Extra
+                Baseline 15.74          318 448            45
+       ≤ 8 spk.
+                Global   15.71          316 449     50 (0.13)                           Global assignment     19.98                    0/0                0/0           4
+       623 rec.
+                Adaptive 15.82          317 449 104 (<0.001)                            + (ii) embeddings     21.64                   19 / 2                  –        28
+                                                                                        + (iii) separated     21.68                   21 / 2                  –        28
+                Baseline 20.10          228 68             5
+       ≥ 9 spk.                                                                         + (iv) PixIT speakers 48.91                  62 / 33             13 / 8        35
+                Global   14.99          101 111 50 (<0.001)
+       58 rec.
+                Adaptive 14.99           79 128 132 (<0.001)
+                                                                                     overlap directly such as target-speaker voice activity detec-
+increase, so 𝑝 = 0.13 says neither that extra speakers increased                     tion [22]. Limitations: no comparison with recent systems
+nor that they did not. Global assignment thus neither harms                          such as DiariZen [10]; non-official calib/eval splits, with the
+nor improves these recordings. The adaptive variant changes                          30-minute condition also chosen after seeing eval results; loss
+the count in 15 of the 623 recordings and raises extra speakers                      types are our own definition, not verified by listening.
+to 104 (𝑝 < 0.001).                                                                  References
+   Of the 316 speakers still lost there, 195 are overlaps; for                         [1] T. Park et al., “Sortformer: A novel approach for permutation-resolved speaker
+the remaining 64 merges and 53 misses, which occur although                                supervision in speech-to-text systems,” in Proc. ICML, 2025.
+                                                                                       [2] I. Medennikov et al., “Nemotron 3 Diarization: Advancing the accuracy-
+slots are available, we found no remedy and leave them unre-                               efficiency frontier in streaming speaker diarization,” arXiv:2611.12246, 2026.
+solved.                                                                                [3] I. Medennikov et al., “Streaming Sortformer: Speaker cache-based online
+                                                                                           speaker diarization with arrival-time ordering,” in Proc. Interspeech, 2025.
+7.3 Overlap is not recovered without training                                          [4] N. Ryant et al., “The second DIHARD diarization challenge: Dataset, task, and
+                                                                                           baselines,” in Proc. Interspeech, 2019.
+   None of the four methods substantially reduced overlap                              [5] T. Liu and K. Yu, “BER: Balanced error rate for speaker diarization,”
+losses. (i) reduced overlap losses on eval (681) by 15%, but                               arXiv:2211.04304, 2022.
+                                                                                       [6] G. Cheng et al., “The conversational short-phrase speaker diarization (CSSD)
+merge losses increased by 39% and DER (collar 0.25, overlap                                task: Dataset, evaluation metric and baselines,” arXiv:2208.08042, 2022.
+excluded) rose from 13.50% to 14.73%3 . (ii), applied on top                           [7] L. Samarakoon and H. Zhu, “Beyond DER: Speaker counting in crowded end-
+                                                                                           to-end diarization,” in Proc. SLT, 2026.
+of an output that windows every recording at 120 s, reduced                            [8] S. Horiguchi, Y. Fujita, S. Watanabe, Y. Xue, and P. Garcı́a, “Encoder-decoder
+overlap losses on eval from 251 to 185, but the recovered                                  based attractors for end-to-end neural diarization,” IEEE/ACM Trans. Audio,
+                                                                                           Speech, Lang. Process., 2022.
+speakers had a median recall of 0.16 (fragments of speech),                            [9] K. Kinoshita, M. Delcroix, and N. Tawara, “Integrating end-to-end neural and
+and extra speakers grew from 50 to 1,968.                                                  clustering-based diarization: Getting the best of both worlds,” in Proc. ICASSP,
+                                                                                           2021.
+   (iii) and (iv) were piloted on the 59 calib MSDWild record-                        [10] J. Han, F. Landini, J. Rohdin, A. Silnova, M. Diez, and L. Burget, “Leveraging
+ings in which Nemotron-3 has overlap losses (118 speakers                                  self-supervised learning for speaker diarization,” in Proc. ICASSP, 2025.
+                                                                                      [11] S. Horiguchi, S. Watanabe, P. Garcı́a, Y. Takashima, and Y. Kawaguchi, “Online
+lost to overlap; Table 4). (iii) left the hit rate of added speak-                         neural diarization of unlimited numbers of speakers using global and local attrac-
+ers unchanged relative to mixed audio. (iv) gave nonzero recall                            tors,” IEEE/ACM Trans. Audio, Speech, Lang. Process., vol. 31, pp. 706–720,
+                                                                                           2023.
+to 62 of the 118, but the added speakers paint long stretches of                      [12] Y.-W. Chen et al., “From who said what to who they are: Modular training-
+the recording (32 of 33 s in one case) and hit hidden speakers                             free identity-aware LLM refinement of speaker diarization,” arXiv:2509.15082,
+                                                                                           2025.
+only by chance. Counting only those whose recall is at least                          [13] J. Kalda et al., “PixIT: Joint training of speaker diarization and speech separation
+three times the fraction of the recording the speaker was output                           from real-world multi-speaker recordings,” in Proc. Odyssey, 2024.
+                                                                                      [14] A. Janin et al., “The ICSI meeting corpus,” in Proc. ICASSP, 2003.
+for (well-placed), just 13 of 118 remain (8 detected), and DER                        [15] J. Carletta et al., “The AMI meeting corpus: A pre-announcement,” in Proc.
+on the 59 recordings rises from 19.98% (global assignment)                                 MLMI, 2005.
+                                                                                      [16] J. S. Chung et al., “Spot the conversation: Speaker diarisation in the wild,” in
+to 48.91%.                                                                                 Proc. Interspeech, 2020.
+                                                                                      [17] T. Liu et al., “MSDWild: Multi-modal speaker diarization dataset in the wild,”
+8    Conclusion                                                                            in Proc. Interspeech, 2022.
+                                                                                      [18] A. Plaquet and H. Bredin, “Powerset multi-class cross entropy loss for neural
+   In an eight-slot end-to-end diarizer, nine in ten lost speakers                         speaker diarization,” in Proc. Interspeech, 2023.
+                                                                                      [19] H. Wang et al., “CAM++: A fast and efficient network for speaker verification
+speak for less than 10 s. Of the two causes, only slot shortage                            using context-aware masking,” in Proc. Interspeech, 2023.
+(nine or more speakers) could be fixed without training; with                         [20] L. Bullock, H. Bredin, and L. P. Garcia-Perera, “Overlap-aware diarization:
+                                                                                           Resegmentation using neural end-to-end overlapped speech detection,” in Proc.
+up to eight speakers, neither overlaps (60% of losses) nor the                             ICASSP, 2020.
+remaining merges and misses were reduced by the training-                             [21] Y. Gong, Y.-A. Chung, and J. Glass, “AST: Audio spectrogram transformer,” in
+                                                                                           Proc. Interspeech, 2021.
+free methods we tried. Recovering short speech hidden under                           [22] I. Medennikov et al., “Target-speaker voice activity detection: A novel approach
+others will likely require training, such as speaker-weighted                              for multi-speaker diarization in a dinner party scenario,” in Proc. Interspeech,
+                                                                                           2020.
+losses [7] or synthetic overlap data, or methods that model                           [23] S. Zhao et al., “MossFormer2: Combining transformer and RNN-free recur-
+                                                                                           rent network for enhanced time-domain monaural speech separation,” in Proc.
+  3 Only (i) is compared with a baseline that ran the four long recordings on              ICASSP, 2024.
+MPS.
+
+
+                                                                                4
+
