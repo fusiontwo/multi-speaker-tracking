@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild the result from recordings and archived proposals in a fresh directory.
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd)
+here=$(dirname "$(realpath "$0")")
 base=$(cd "$here/../../.." && pwd)
 cd "$base"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
@@ -39,4 +39,9 @@ run paired_sources
 .venv-gpu/bin/python "$here/code/parity_aux.py"
 run plot_aux
 run validate_aux
+run revision_audit
+run cli_check
 run replay_check "$here"
+cp "$here/figures/captions.md" "$AUX_EXISTENCE_OUT/figures/"
+cp "$here/experiment_report.md" "$AUX_EXISTENCE_OUT/"
+ln -s "$here/code" "$here/reproduction.sh" "$here/test_all.sh" "$AUX_EXISTENCE_OUT/"
