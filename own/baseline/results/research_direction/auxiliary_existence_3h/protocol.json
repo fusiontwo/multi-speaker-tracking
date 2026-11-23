@@ -1,0 +1,47 @@
+{
+  "files": {
+    "auxlib.py": "0a869afe359de5bd60c9d9b70db694a7c287695953c1424126a04679e5da1dd2",
+    "cohort_aux.py": "030a2fc3bf62d4628a9fbc3d272c0dbab2823a91ad9ce05d4444ff906a8b804d",
+    "stream_io.py": "0d965e7f000afc3a136f6eaaa962f4f7c9f4d8b5cf9cc5328f0797d8d29396f2",
+    "extract_aux.py": "bb9ebd513a5693fe0e1c091b26884688dd259a32bda78146885169627342c050",
+    "model_pairs.py": "be993dfc9da37bfb04a1dd52bdc4f7f6fc39f80638d5689b0c91472d537b61ef",
+    "blind_features.py": "af4ddf97fd953f291c29012c75188e63e2140ea4d037c19510e5086a9ad9c2f4",
+    "witness.py": "998e4d157779ef508b01fbd712ebe145a988854035023f81953efc41d479a48a",
+    "certify.py": "2cf154c13a9cf4dac26d8c151228e868cb3e74801cb9d628e73622d0b2e3bd42",
+    "image_witness.py": "1dc5a7e56397f2d4783f7247ee2de4abe252d613e773b83f321247eeb55c3efe",
+    "fit_aux.py": "8b82f8aa956b790cb1e5d7644403ade22f75c875fdebb00632c9743663c47af2",
+    "verify_aux.py": "0a4418c6759800254f7bd221517c8e9a6620a2d09fb212bbec1d002175cb11d3",
+    "metrics_aux.py": "1a21738b2cbe7b7435896f6946e051624a7ffb261dc8eaf0c0b614ce16a17011"
+  },
+  "primary": "source-purged original directional proposals on research test parents 6-9. Trained on parents 0-3. Threshold frozen on 4-5 at <=10% empirical FAR.",
+  "criteria": "CONDITIONAL GO for signal availability with limited coverage. Additional spatial contribution supported only by positive held-out delta at matched 10% FAR with paired uncertainty excluding zero; four test parents limit generalization. NOTSOFAR requires separate ownership evidence.",
+  "sources": "Primary source-matched observers test unique cross-validated explained energy, current waveform attribution and band-envelope agreement. Unknown and mixed outputs are excluded from binary label metrics.",
+  "additional_witness": "A cross-fitted room impulse response trained on independent solo blocks can quarantine contradicted labels. It cannot promote an unknown. Same-source calls require auxiliary source share >=.85 and runner unique power <=.08 when multiple references are plausible.",
+  "acoustic": [
+    "voice_cosine",
+    "within_aux_voice",
+    "within_primary_voice",
+    "vad_aux",
+    "vad_primary",
+    "aux_gain_db",
+    "wave_corr",
+    "envelope_corr",
+    "spectral_cosine",
+    "wave_coherence",
+    "speech_modulation"
+  ],
+  "spatial": [
+    "scm_similarity",
+    "phase_distance",
+    "rtf_distance",
+    "spatial_concentration_aux",
+    "spatial_concentration_primary",
+    "cross_array_consistency",
+    "independent_pair_distance",
+    "phase_dispersion",
+    "spatial_stability"
+  ],
+  "negative": "LEAKAGE or ARTIFACT only",
+  "no_verification": "accept all. Ties yield AUROC .5 and AP prevalence; no deployable matched-FAR operating point.",
+  "prohibitions": "No model update, cross-set speaker ID, test threshold selection, ground-truth signal as a verifier feature, or new registration state."
+}

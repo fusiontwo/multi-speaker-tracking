@@ -1,0 +1,51 @@
+from pathlib import Path
+import sys
+
+import numpy as np
+import pandas as pd
+import pytest
+
+CODE = Path(__file__).resolve().parents[1] / 'code'
+sys.path.insert(0, str(CODE))
+from auxlib import FS
+from certify import certification
+from fit_aux import cut_at_far
+from metrics_aux import metrics
+from validate_aux import ranking
+from verify_aux import predict
+from witness import PAD, classify
+
+
+def test_finite_sample_cap_respects_negative_ties():
+    positive = np.array([False, False, False, False, True, True, True])
+    values = np.array([.9, .8, .8, .4, .95, .85, .8])
+    accepted = values >= cut_at_far(positive, values, .50)
+    assert accepted.tolist() == [True, False, False, False, True, True, False]
+    assert ranking(values, positive, .50)[2] == 2
+
+
+def test_pass_all_has_no_low_far_operating_point():
+    sample = pd.DataFrame(dict(label=['DISTINCT', 'LEAKAGE', 'UNVERIFIABLE'],
+                               score=[1.] * 3, decision=['ACCEPT'] * 3))
+    reported = metrics(sample, 'No Verification')
+    assert reported['recall_at_far10'] is None
+    assert reported['known'] == 2 and reported['FP'] == 1
+    assert reported['precision_bound_low'] == 1 / 3 and reported['precision_bound_high'] == 2 / 3
+
+
+def test_silence_requires_direct_evidence_and_invalid_input_fails():
+    rng = np.random.default_rng(197)
+    primary = rng.normal(0., .02, FS).astype(np.float32)
+    streams = np.column_stack([primary, np.zeros(FS)])
+    ref = np.pad(primary[:, None], ((PAD, PAD), (0, 0)))
+    record = classify(primary, streams, ref, np.ones(1))
+    assert record['label'] == 'ARTIFACT' and 'silent auxiliary' in record['reason']
+    with pytest.raises(ValueError, match='seven synchronized'):
+        predict(np.ones((FS, 1)), streams, {})
+
+
+def test_same_leading_speaker_with_substantial_runner_up_is_unknown():
+    metadata = dict(label=['LEAKAGE'] * 3, plausible_reference_sources=[2, 2, 1],
+                    aux_source_share=[.91, .80, 1.], aux_unique=[.51, .51, .51],
+                    aux_margin=[.47, .35, .51])
+    assert certification(pd.DataFrame(metadata)).label.tolist() == ['LEAKAGE', 'UNVERIFIABLE', 'LEAKAGE']
