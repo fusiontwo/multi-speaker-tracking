@@ -28,10 +28,11 @@ def main():
     blocks = []
     i = 0
     figures = {
+        "Six baselines": "six_baselines",
         "Observation 1": "01_failure_landscape",
         "Observation 2": "02_speaker_coverage",
-        "Observation 3": "06_recoverability",
-        "Observation 4": "03_spatial_conditions",
+        "Observation 3": "04_target_access",
+        "Observation 4": "S1_spatial_evidence",
     }
     while i < len(md):
         s = md[i]
@@ -54,7 +55,10 @@ def main():
             blocks.append(f'<h2 class="{cla}">' + inline(name) + "</h2>")
             key = next((k for k in figures if name.startswith(k)), None)
             if key:
-                p = OUT / "figures_main" / (figures[key] + ".svg")
+                folder = "figures_supplementary" if figures[key].startswith("S") else "figures_main"
+                if key == "Six baselines":
+                    folder = "tables"
+                p = OUT / folder / (figures[key] + ".svg")
                 blocks.append(f'<img src="{p.as_uri()}" alt="{escape(key)}">')
         elif s.startswith("- "):
             blocks.append('<p class="bullet">• ' + inline(s[2:]) + "</p>")

@@ -1,7 +1,10 @@
 """Independent spot checks of the protected-capacity bound, sample draw, words and output media."""
 
 import hashlib, subprocess, tempfile
+import pymupdf
 from pathlib import Path
+from itertools import combinations
+from plates import PLATES
 import numpy as np
 import pandas as pd
 from PIL import Image
@@ -98,9 +101,40 @@ def main():
     index = csv("00_inventory/source_index.csv")
     assert index.sha256.str.len().eq(64).all()
     media = []
-    for folder, n in [("figures_main", 7), ("figures_supplementary", 4)]:
+    ledger = csv("05_model_complementarity/model_evidence_by_turn.csv.gz")
+    assert len(ledger) == 61 and ledger.session.nunique() == 18
+    assert (
+        ledger.phase_start_s.notna().sum() == 33 and ledger.phase_window_fully_inside_asr_crop.sum() == 12
+    )
+    three_actions = ledger[["mca_gain", "spatialnet_gain", "arraydps_gain"]].any(axis=1)
+    assert three_actions.sum() == 11 and ledger.id_confirmed_lexical_recovery.sum() == 6
+    assert ledger.mca_gain_with_id_and_no_extra_words.sum() == 4
+    contained = ledger[ledger.phase_window_fully_inside_asr_crop]
+    assert (
+        contained.phase_oracle_enrollment_correct.sum() == 8
+        and ledger.beyond_der_full_turn_coverage.ge(0.5).sum() == 26
+    )
+    co = csv("tables/overlapping_turn_outcomes.csv")
+    assert (
+        co[["recovered_targets", "overlap_other", "overlap_originally_exact", "overlap_lost_exact"]]
+        .eq([79, 70, 9, 1])
+        .all()
+        .all()
+    )
+    pymupdf.TOOLS.set_small_glyph_heights(True)
+    expected = {
+        "figures_main": [
+            "01_failure_landscape",
+            "02_speaker_coverage",
+            "03_model_comparison",
+            "04_target_access",
+        ],
+        "figures_supplementary": ["S1_spatial_evidence", "S2_microphone_budget"],
+        "tables": ["six_baselines"],
+    }
+    for folder, names in expected.items():
         pdfs = sorted((OUT / folder).glob("*.pdf"))
-        assert len(pdfs) == n
+        assert [p.stem for p in pdfs] == names
         for pdf in pdfs:
             svg = pdf.with_suffix(".svg")
             png = pdf.with_suffix(".png")
@@ -115,7 +149,31 @@ def main():
                 with Image.open(path.with_suffix(".png")) as im:
                     assert np.asarray(im).mean() < 253 and im.width > 1000
             text = subprocess.check_output(["pdftotext", str(pdf), "-"], text=True)
-            assert "(a)" in text and "(b)" in text
+            if folder == "tables":
+                assert all(name in text for name in scope.model)
+            else:
+                assert "(a)" in text and "(b)" in text and ("NOTSOFAR" in text or "LibriCSS" in text)
+            fonts = subprocess.check_output(["pdffonts", str(pdf)], text=True).splitlines()[2:]
+            assert fonts and all(
+                "TimesNewRomanPS" in row and row.split()[-5:-2] == ["yes", "yes", "yes"] for row in fonts
+            )
+            with pymupdf.open(pdf) as doc:
+                page = doc[0]
+                words = page.get_text("words", clip=pymupdf.INFINITE_RECT())
+                assert all(
+                    x0 >= 2 and y0 >= 2 and x1 <= page.rect.width - 2 and y1 <= page.rect.height - 2
+                    for x0, y0, x1, y1, *_ in words
+                ), pdf
+                for word, other in combinations(words, 2):
+                    a, b = pymupdf.Rect(word[:4]), pymupdf.Rect(other[:4])
+                    assert (a & b).get_area() <= 0.12 * min(a.get_area(), b.get_area()), (
+                        pdf,
+                        word[4],
+                        other[4],
+                    )
+                label = next(row[2] for row in PLATES if row[1] == pdf.stem)
+                assert label in text and len(doc) == 1
+
             media.append(
                 dict(
                     figure=pdf.stem,
@@ -125,6 +183,11 @@ def main():
                     png_sha256=sha(png),
                 )
             )
+    with pymupdf.open(OUT / "observation_report/figure_collection.pdf") as book:
+        assert len(book) == len(PLATES)
+        for page, (folder, name, label, _) in zip(book, PLATES):
+            with pymupdf.open(OUT / folder / (name + ".pdf")) as original:
+                assert page.get_pixmap().samples == original[0].get_pixmap().samples
     js(
         dict(
             census_turns=len(census),

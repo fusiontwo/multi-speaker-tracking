@@ -1,451 +1,424 @@
-"""Double-column scientific plates. Coordinates, intervals and sample sizes come from CSVs."""
+"""Journal-size vector plates. Each plate carries the dataset, model, endpoint and denominator."""
 
 import os
+import re
+import textwrap
+from pathlib import Path
 
 os.environ.setdefault("SOURCE_DATE_EPOCH", "1795392000")
-import numpy as np
+
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import ListedColormap
+from matplotlib import font_manager
+from matplotlib.lines import Line2D
+from matplotlib.transforms import Bbox
+from plates import PLATES
 from matplotlib.patches import Patch
-from common import OUT
+import numpy as np
+from common import BASE, OUT
 from derive import csv
 
-BLUE = "#23658A"
-TEAL = "#117C71"
-AMBER = "#BF7430"
-RED = "#AF5035"
-INK = "#232C33"
-GREY = "#6C7981"
-LIGHT = "#D8DFE2"
-PURPLE = "#745D92"
+FONT_DIR = Path(os.environ.get("PAPER_TIMES_DIR", BASE / ".runtime/observation_fonts"))
+for face in ["Times.TTF", "Timesbd.TTF", "Timesi.TTF", "Timesbi.TTF"]:
+    font_manager.fontManager.addfont(FONT_DIR / face)
+INK, BLUE, GREEN, RUST = "#30434A", "#0072A8", "#008467", "#BC4B1B"
+GRID = "#d6dbda"
 plt.rcParams.update(
     {
-        "font.family": "DejaVu Sans",
-        "font.size": 8,
-        "axes.labelsize": 8,
-        "xtick.labelsize": 7.4,
-        "ytick.labelsize": 7.4,
-        "axes.labelcolor": INK,
+        "font.family": "Times New Roman",
+        "font.size": 9.3,
+        "axes.titlesize": 10.3,
+        "axes.labelsize": 9.3,
+        "xtick.labelsize": 8.8,
+        "ytick.labelsize": 9,
         "text.color": INK,
+        "axes.labelcolor": INK,
         "xtick.color": INK,
         "ytick.color": INK,
-        "axes.edgecolor": "#879299",
-        "axes.linewidth": 0.55,
-        "lines.linewidth": 1.4,
+        "axes.edgecolor": "#6b7271",
+        "axes.linewidth": 0.65,
         "axes.spines.top": False,
         "axes.spines.right": False,
-        "xtick.major.size": 2.5,
-        "ytick.major.size": 2.5,
+        "xtick.major.size": 3,
+        "ytick.major.size": 3,
         "legend.frameon": False,
-        "legend.fontsize": 7.1,
+        "legend.fontsize": 8.4,
         "pdf.fonttype": 42,
-        "svg.fonttype": "none",
-        "svg.hashsalt": "multi-speaker-20261123",
-        "hatch.linewidth": 0.7,
+        "svg.fonttype": "path",
+        "svg.hashsalt": "paper-observations-times",
+        "hatch.linewidth": 0.6,
     }
 )
+NAMES = {"Community-1": "Community-1", "MCA / NSD": "MCA-DCF-DS (local)"}
+MODEL_STYLES = [("Community-1", INK, "o", "-"), ("MCA / NSD", BLUE, "s", "--")]
 
 
-def fig(n=3, h=2.7, weights=None):
-    f, ax = plt.subplots(
-        1, n, figsize=(7.1, h), layout="constrained", gridspec_kw={"width_ratios": weights or [1] * n}
-    )
-    f.set_constrained_layout_pads(w_pad=0.055, h_pad=0.055, wspace=0.07, hspace=0.06)
-    return f, ax
+def page(h):
+    return plt.figure(figsize=(7.1, h))
 
 
-def tag(ax, l, s):
-    ax.set_title(f"({l})  {s}", loc="left", fontweight="bold", fontsize=8.7, pad=7)
+def panel(f, box, letter):
+    ax = f.add_axes(box)
+    ax.text(0, 1.035, f"({letter})", transform=ax.transAxes, weight="bold", fontsize=9.6, va="bottom")
+    return ax
 
 
-def grid(ax):
-    ax.grid(axis="y", color="#E4E7E8", lw=0.55)
+def caption(f, label, prose, top, renderer):
+    w, h = f.get_size_inches()
+    size = 9.3
+    normal = font_manager.FontProperties(family="Times New Roman", size=size)
+    bold = font_manager.FontProperties(family="Times New Roman", size=size, weight="bold")
+
+    def width(s, font):
+        return renderer.get_text_width_height_descent(s, font, False)[0] / f.dpi
+
+    x = 0.028 * w
+    right = 0.972 * w
+    label_width = width(label + "  ", bold)
+    f.text(x / w, top / h, label, fontsize=size, weight="bold", va="top")
+    offset = label_width
+    row = ""
+    y = top
+    for word in prose.split():
+        trial = (row + " " + word).strip()
+        if row and x + offset + width(trial, normal) > right:
+            f.text((x + offset) / w, y / h, row, fontsize=size, va="top")
+            offset = 0
+            y -= size * 1.22 / 72
+            row = word
+        else:
+            row = trial
+    f.text((x + offset) / w, y / h, row, fontsize=size, va="top")
+    return y - size * 1.28 / 72
+
+
+def grid(ax, axis="x"):
     ax.set_axisbelow(True)
+    ax.grid(axis=axis, color=GRID, lw=0.5)
+    ax.tick_params(axis="y" if axis == "x" else "x", length=0)
+    if axis == "x":
+        ax.spines["left"].set_visible(False)
 
 
-def ci(ax, x, g, factor=100, color=BLUE, marker="o", line="none", label=None):
-    y = g.value.to_numpy() * factor
-    err = np.stack([y - g.lo.to_numpy() * factor, g.hi.to_numpy() * factor - y]).clip(0)
-    ax.errorbar(
-        x, y, yerr=err, linestyle=line, color=color, fmt=marker, ms=4, capsize=2, lw=1.2, label=label
-    )
-
-
-def done(f, name, supp=False):
-    dest = OUT / ("figures_supplementary" if supp else "figures_main") / name
+def export(f, name, folder="figures_main"):
+    dest = OUT / folder / name
+    _, _, label, prose = next(row for row in PLATES if row[1] == name)
+    f.canvas.draw()
+    renderer = f.canvas.get_renderer()
+    boxes = [ax.get_tightbbox(renderer) for ax in f.axes]
+    boxes += [artist.get_window_extent(renderer) for artist in [*f.texts, *f.artists, *f.legends]]
+    content = Bbox.union(boxes).transformed(f.dpi_scale_trans.inverted())
+    floor = caption(f, label, prose, content.y0 - 0.13, renderer)
+    frame = Bbox.from_extents(0, floor - 0.045, 7.1, content.y1 + 0.09)
     for ext in ["pdf", "svg", "png"]:
-        f.savefig(str(dest) + "." + ext, dpi=360, facecolor="white")
-    import re
-
+        f.savefig(dest.with_suffix("." + ext), dpi=360, facecolor="white", bbox_inches=frame, pad_inches=0)
     svg = dest.with_suffix(".svg")
-    content = svg.read_text()
-    for i, old in enumerate(dict.fromkeys(re.findall(r'<clipPath id="([^"]+)"', content))):
-        content = content.replace(old, f"panel-clip-{i}")
-    svg.write_text("\n".join(line.rstrip() for line in content.splitlines()) + "\n")
+    s = svg.read_text()
+    for i, old in enumerate(dict.fromkeys(re.findall(r'<clipPath id="([^"]+)"', s))):
+        s = s.replace(old, f"panel-clip-{i}")
+    svg.write_text("\n".join(line.rstrip() for line in s.splitlines()) + "\n")
     plt.close(f)
 
 
-def handles(cs, labels):
-    return [Patch(facecolor=c, label=l) for c, l in zip(cs, labels)]
-
-
-def flow():
-    f, (a, b, c) = fig(h=2.72, weights=[1.18, 0.98, 0.94])
-    stage = [
-        "Insufficient speech time",
-        "Concurrent-slot deficit",
-        "Attribution disagreement",
-        "Mapped, word error",
-        "Correct activity and words",
+def landscape():
+    f = page(3.65)
+    a = panel(f, [0.17, 0.325, 0.26, 0.41], "a")
+    interval = csv("08_case_studies/intervals.csv").query("reason=='Masked turn'")
+    ex = csv("08_case_studies/examples.csv").query("reason=='Masked turn'").iloc[0]
+    rows = [
+        ("GT", "Sarah"),
+        ("GT", "Beth"),
+        ("Estimate", str(int(ex.mapped))),
+        ("Estimate", str(int(ex.shown_slot))),
     ]
-    labels = ["Too little activity", "Slot deficit", "Attribution", "Word error", "Both correct"]
-    colors = [INK, AMBER, PURPLE, "#AAC2D0", TEAL]
-    v = csv("01_failure_landscape/landscape.csv").query("stage=='separated'")
-    for ax, ks, ls in [(a, ["All", "1", "2", "3"], ["All", "1", "2", "3+"])]:
-        bottom = np.zeros(len(ks))
-        for name, col in zip(stage, colors):
-            r = v[v.outcome == name].set_index("peak").loc[ks].value.to_numpy() * 100
-            ax.bar(np.arange(len(ks)), r, 0.7, bottom=bottom, color=col, edgecolor="white", linewidth=0.35)
-            bottom += r
-        ax.set_xticks(range(4), ls)
-        ax.set_xlabel("Peak active speakers")
-        ax.set_ylabel("Share of reference turns (%)")
-        ax.set_ylim(0, 100)
-    tag(a, "a", "Turn outcomes")
-    a.legend(
-        handles=handles(colors, labels),
-        ncol=2,
-        loc="upper center",
-        bbox_to_anchor=(0.47, -0.29),
-        columnspacing=0.6,
-        handlelength=0.9,
-        fontsize=6.5,
+    ys = [3, 2, 1, 0]
+    for (layer, who), y in zip(rows, ys):
+        for r in interval[(interval.layer == layer) & (interval.identity == who)].itertuples():
+            a.plot(
+                [r.start, r.end],
+                [y, y],
+                color=BLUE if who in ("Sarah", str(int(ex.mapped))) else INK,
+                lw=5,
+                solid_capstyle="butt",
+            )
+    a.axvspan(ex.start, ex.end, color="#e9f1f4", zorder=-1)
+    a.text((ex.start + ex.end) / 2, 3.26, "“yeah”", ha="center", color=BLUE, fontsize=8.5)
+    a.text((ex.start + ex.end) / 2, 1, "no output", va="center", ha="center", fontsize=8.3, color=INK)
+    a.axhline(1.5, color=GRID, lw=0.7)
+    a.set(
+        yticks=ys,
+        yticklabels=["Sarah · reference", "Beth · reference", "Sarah · MCA track", "MCA track 1"],
+        xlim=(64.4, 65.8),
+        ylim=(-0.45, 3.8),
+        xticks=[64.5, 65, 65.5],
+        xlabel="Time in meeting MTG_32045 (s)",
     )
-    w = csv("tables/stage_changes.csv")
-    order = [
-        "Mapped activity",
-        "Concurrent-slot deficit",
-        "Attribution disagreement",
-        "Insufficient speech time",
-    ]
-    w = w.set_index("stage").loc[order]
-    xs = np.arange(4)
-    b.bar(xs, w.gain, color=TEAL, width=0.62)
-    b.bar(xs, -w.damage, color=RED, width=0.62)
-    b.axhline(0, color=INK, lw=0.6)
-    for i, (gg, dd) in enumerate(zip(w.gain, w.damage)):
-        if gg:
-            b.text(i, gg + 2, str(gg), ha="center", fontsize=7)
-        if dd:
-            b.text(i, -dd - 3, f"−{dd}", va="top", ha="center", fontsize=7)
-    b.set_xticks(xs, ["Mapped", "Deficit", "Attrib.", "Low act."], rotation=33, ha="right")
-    b.set_ylabel("Exact transcripts gained / lost")
-    b.set_ylim(-24, 94)
-    grid(b)
-    tag(b, "b", "Audio intervention")
-    v = (
+    a.tick_params(axis="y", length=0, pad=5)
+    a.spines["left"].set_visible(False)
+    b = panel(f, [0.595, 0.325, 0.356, 0.41], "b")
+    bounds = (
         csv("tables/coverage_bounds.csv")
         .query("cut==0.5 and status=='One other slot covers half'")
-        .sort_values("model")
+        .set_index("model")
     )
-    capacity = (
+    cap = (
         csv("tables/protected_capacity.csv")
         .query("denominator=='all misses' and status=='Retiming or reassignment possible'")
-        .sort_values("model")
+        .set_index("model")
     )
-    for j, (r, k) in enumerate(zip(v.itertuples(), capacity.itertuples())):
-        for dx, pc, col in [(-0.18, 100 * r.turns / r.den, BLUE), (0.18, 100 * k.value, AMBER)]:
-            c.bar(j + dx, pc, 0.32, color=col)
-            c.text(j + dx, pc + 2, f"{pc:.0f}", ha="center", fontsize=6.8)
-    c.set_xticks([0, 1], ["Comm.-1", "MCA"])
-    c.set_ylim(0, 108)
-    c.set_ylabel("Share of missed turns (%)")
-    c.legend(
-        handles=handles([BLUE, AMBER], ["Slot overlaps", "Capacity free"]),
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.2),
-        ncol=1,
-        fontsize=6.4,
-    )
-    tag(c, "c", "Available capacity")
-    done(f, "01_failure_landscape")
-
-
-def speaker():
-    f, (a, b, c) = fig(h=2.72, weights=[1.04, 1, 0.98])
-    d = csv("02_speaker_coverage/strata.csv")
-    for name, col, m, ls in [("Community-1", TEAL, "o", "-"), ("MCA / NSD", BLUE, "s", "--")]:
-        s = d[(d.model == name) & (d.factor == "activity_bin") & (d.metric == "miss")].sort_values("level")
-        ci(a, np.arange(4), s, color=col, marker=m, line=ls, label="Comm.-1" if m == "o" else "MCA")
-    a.set_xticks(range(4), ["Q1", "Q2", "Q3", "Q4"])
-    a.set(xlabel="Speaking-time quartile", ylabel="Missed turns (%)", ylim=(0, 85))
-    grid(a)
-    a.legend(loc="lower left")
-    tag(a, "a", "Participation rank")
-    for ax, model, title, l in [
-        (b, "Community-1", "Community-1", "b"),
-        (c, "MCA / NSD", "MCA activity", "c"),
-    ]:
-        s = d[(d.model == model) & (d.factor == "overlap_bin+activity_bin") & (d.metric == "miss")].copy()
-        s[["overlap", "q"]] = s.level.str.split("/", expand=True)
-        y = (
-            s.pivot(index="overlap", columns="q", values="value")
-            .loc[["0–1%", "1–25%", "25–75%", "75–100%"]]
-            .to_numpy()
-            * 100
-        )
-        ax.pcolormesh(
-            np.arange(5) - 0.5, np.arange(5) - 0.5, y, vmin=0, vmax=100, cmap="Blues", shading="flat"
-        )
-        ax.invert_yaxis()
-        for (i, j), v in np.ndenumerate(y):
-            ax.text(
-                j, i, f"{v:.0f}", ha="center", va="center", color="white" if v >= 55 else INK, fontsize=8
+    for j, model in enumerate(NAMES):
+        for off, val, col, hatch in [
+            (0.16, bounds.loc[model, "turns"] / bounds.loc[model, "den"], INK, None),
+            (-0.16, cap.loc[model, "value"], GREEN, "///"),
+        ]:
+            b.barh(
+                1 - j + off,
+                val * 100,
+                0.23,
+                color=col if not hatch else "white",
+                edgecolor=col,
+                hatch=hatch,
+                lw=0.9,
             )
-        ax.set_xticks(range(4), ["Q1", "Q2", "Q3", "Q4"])
-        ax.set_yticks(range(4), ["0–1", "1–25", "25–75", "75–100"] if ax is b else [""] * 4)
-        ax.set_xlabel("Speaking-time quartile")
-        if ax is b:
-            ax.set_ylabel("Overlapped duration (%)")
-        ax.tick_params(length=0)
-        tag(ax, l, title)
-    done(f, "02_speaker_coverage")
-
-
-def spatial():
-    f, (a, b, c) = fig(h=2.66, weights=[1.17, 1, 1])
-    v = csv("03_spatial_effectiveness/paired_bearings.csv").query("source==0")
-    for _, g in v.groupby("room"):
-        a.plot(g.angle, g.gain, color="#B0C6CD", lw=0.75)
-    s = csv("tables/bearings.csv")
-    ci(a, s.angle, s, factor=1, color=BLUE, line="-")
-    a.axhline(0, lw=0.65, ls="--", color=GREY)
-    a.set_xticks([0, 45, 90, 135, 180])
-    a.set(xlabel="Interferer angle (deg)", ylabel="Target SI-SDR gain (dB)")
-    grid(a)
-    tag(a, "a", "PATSE · known DOA")
-    s = csv("03_spatial_effectiveness/spatialnet_overlap.csv")
-    ci(b, np.arange(4), s, color=TEAL, line="-")
-    b.set_xticks(range(4), ["0", "0–25", "25–75", "75–100"], rotation=23)
-    b.set(xlabel="Overlapped duration (%)", ylabel="WER reduction (pp)", ylim=(0, 11))
+            b.text(val * 100 + 1.5, 1 - j + off, f"{val:.1%}", va="center", size=8.3, color=col)
+    b.set(
+        yticks=[1, 0],
+        yticklabels=["Community-1\n9,000 misses", "MCA-DCF-DS\n11,768 misses"],
+        xlim=(0, 114),
+        ylim=(-0.48, 1.45),
+        xticks=[0, 25, 50, 75, 100],
+        xlabel="Share of each model’s missed turns (%)",
+    )
     grid(b)
-    tag(b, "b", "SpatialNet · known turns")
-    s = (
-        csv("tables/phase_probe.csv")
-        .query("cohort=='all'")
-        .set_index("feature")
-        .loc[["magnitude", "SCM", "IPD", "PhaseCoder"]]
+    f.legend(
+        handles=[
+            Patch(fc=INK, label="Another track covers the turn"),
+            Patch(fc="white", ec=GREEN, hatch="///", label="Free track time (reference identities)"),
+        ],
+        loc="center right",
+        bbox_to_anchor=(0.974, 0.18),
+        borderaxespad=0,
+        ncol=2,
+        fontsize=8.2,
+        columnspacing=1.5,
+        handlelength=1.4,
     )
-    ci(c, np.arange(4), s, color=PURPLE, marker="D")
-    c.set_xticks(range(4), ["Mag.", "SCM", "IPD", "PhaseCoder"], rotation=32, ha="right")
-    c.set(ylabel="Identity probe accuracy (%)", ylim=(25, 65))
-    grid(c)
-    tag(c, "c", "Identity probe")
-    done(f, "03_spatial_conditions")
+    export(f, "01_failure_landscape")
 
 
-def microphone():
-    f, axs = plt.subplots(2, 2, figsize=(7.1, 4.02), layout="constrained")
-    f.set_constrained_layout_pads(w_pad=0.06, h_pad=0.055, wspace=0.07, hspace=0.11)
-    a, b, c, d = axs.ravel()
-    v = csv("tables/channel_outcomes.csv")
-    s = (
-        v.query("cohort=='all' and metric=='adequate'")
-        .set_index("action")
-        .loc[["mono SC", "channel2", "channel4", "channel7"]]
-    )
-    ci(a, np.arange(4), s, color=BLUE)
-    a.set_xticks(range(4), ["SC¹", "2", "4", "7"])
-    a.set(ylabel="Adequate turns (%)", ylim=(0, 105), xlabel="Input microphones")
-    grid(a)
-    tag(a, "a", "Activity coverage")
-    v = csv("tables/channel_rtf.csv")
-    s = v.query("cohort=='all'").sort_values("action")
-    ci(b, range(3), s, color=TEAL, factor=1, marker="s")
-    b.set_xticks(range(3), ["2", "4", "7"])
-    b.set(xlabel="Input microphones", ylabel="Additional RTF", ylim=(0, 0.12))
-    grid(b)
-    tag(b, "b", "Measured runtime")
-    v = csv("tables/channel_outcomes.csv")
-    s = v.query("cohort=='OV30' and metric=='adequate'").set_index("action")
-    order = ["channel4", "wide_a", "wide_b", "channel7"]
-    ci(c, range(4), s.loc[order], color=PURPLE, marker="D")
-    c.set_xticks(range(4), ["4\n7.36", "4a\n8.50", "4b\n8.50", "7\n8.50"])
-    c.set(xlabel="Mics / aperture (cm)", ylabel="Adequate turns (%)")
-    grid(c)
-    tag(c, "c", "Aperture control")
-    s = csv("tables/threshold_sensitivity.csv").query("action=='channel4'")
-    for field, label, col, m, ls in [
-        ("subset_only", "Only 4 mics", AMBER, "s", "--"),
-        ("full_only", "Only 7 mics", BLUE, "o", "-"),
-    ]:
-        d.plot(s.cut * 100, 100 * s[field] / s.n, color=col, marker=m, ms=3.6, ls=ls, label=label)
-    d.set(xlabel="Required target coverage (%)", ylabel="Exclusive successes (%)", ylim=(-0.2, 11))
-    d.set_xticks([5, 25, 50, 75, 95])
-    d.legend(loc="upper left")
-    grid(d)
-    tag(d, "d", "When subsets disagree")
-    done(f, "04_microphone_layouts")
-
-
-def models():
-    f, (a, b, c) = fig(h=2.95, weights=[0.8, 1.04, 1.03])
-    d = csv("05_model_complementarity/matched_turns.csv.gz")
-    acts = ["channel1", "spatialnet", "mca", "arraydps"]
-    d["delta"] = d.recovery_success.astype(int) - d.damage.astype(int)
-    m = d.pivot(index=["dataset", "case", "utterance_id"], columns="action", values="delta")[
-        acts
-    ].sort_index()
-    a.pcolormesh(
-        np.arange(5) - 0.5,
-        np.arange(len(m) + 1) - 0.5,
-        m.to_numpy(),
-        cmap=ListedColormap([RED, "#EDEFEF", TEAL]),
-        vmin=-1,
-        vmax=1,
-        shading="flat",
-    )
-    a.invert_yaxis()
-    a.axhline(35.5, color=INK, lw=0.7)
-    a.set_yticks([17.5, 66], ["LibriCSS", "NOTSOFAR"])
-    a.set_xticks(range(4), ["Mic 1", "SpatialNet", "MCA", "ArrayDPS"], rotation=45, ha="right")
-    a.tick_params(length=0)
-    tag(a, "a", "All 97 turns")
-    s = csv("tables/complementarity.csv")
-    for ax, ds, l in [(b, "libricss", "b"), (c, "notsofar", "c")]:
-        g = s[s.dataset == ds].set_index("action").loc[acts]
-        y = np.arange(4)
-        ax.barh(y, g.gain, color=TEAL, height=0.5)
-        ax.barh(y, -g.damage, color=RED, height=0.5)
-        ax.axvline(0, color=INK, lw=0.6)
-        ax.set_yticks(y, ["Mic 1", "SpatialNet", "MCA", "ArrayDPS"] if ax is b else [""] * 4)
-        ax.invert_yaxis()
-        ax.set_xlim(-8.7, 17.5)
-        ax.set_xticks([-5, 0, 5, 10, 15])
-        ax.set_xlabel("Turns lost  /  gained")
-        for j, r in enumerate(g.itertuples()):
-            ax.text(r.gain + 0.4, j, str(r.gain), fontsize=7, va="center")
-            if r.damage:
-                ax.text(-r.damage - 0.35, j, "−" + str(r.damage), fontsize=7, ha="right", va="center")
-        tag(ax, l, "LibriCSS · 36 turns" if ax is b else "NOTSOFAR · 61 turns")
-    done(f, "05_model_complementarity")
-
-
-def recover():
-    f, (a, b, c) = fig(h=2.85, weights=[1, 0.97, 1.13])
-    s = csv("tables/complementarity.csv").query("action=='mca'")
-    for j, (ds, col, m) in enumerate([("libricss", TEAL, "o"), ("notsofar", BLUE, "s")]):
-        r = s[s.dataset == ds].iloc[0]
-        y = [r.gain, r.confirmed, r.clean_id_gain]
-        a.plot(
-            range(3),
+def coverage():
+    f = page(3.5)
+    a = panel(f, [0.103, 0.325, 0.35, 0.42], "a")
+    d = csv("02_speaker_coverage/strata.csv").query("factor=='activity_bin' and metric=='miss'")
+    b = panel(f, [0.654, 0.325, 0.304, 0.42], "b")
+    ctrl = csv("02_speaker_coverage/controlled.csv")
+    for j, (model, col, marker, ls) in enumerate(MODEL_STYLES):
+        v = d[d.model == model].sort_values("level")
+        y = v.value.to_numpy() * 100
+        a.errorbar(
+            np.arange(4) + [-0.037, 0.037][j],
             y,
-            marker=m,
+            yerr=[y - v.lo * 100, v.hi * 100 - y],
             color=col,
-            ls="--" if j else "-",
-            label="LibriCSS" if not j else "NOTSOFAR",
+            fmt=marker,
+            ls=ls,
+            mfc="white" if j else col,
+            ms=4,
+            capsize=2,
+            lw=1.3,
+            label=NAMES[model],
         )
-        for k, v in enumerate(y):
-            a.annotate(
-                str(int(v)),
-                (k, v),
-                xytext=((-8 if k == 2 else 0), 5 if not j else -10),
-                textcoords="offset points",
-                ha="center",
-                fontsize=7,
-                color=col,
-            )
-    a.set_xticks(range(3), ["Words", "+ ID", "+ Clean"])
-    a.set(xlabel="Acceptance requirement", ylabel="Recovered MC turns", ylim=(0, 18))
-    a.legend(loc="upper right", fontsize=6.2)
-    grid(a)
-    tag(a, "a", "Evidence for recovery")
-    s = csv("tables/timing_target.csv").query("stratum=='all'").set_index("action")
-    order = ["Estimated RTTM", "Timed raw mic", "Timed mapped slot", "Timed best slot", "Target wearable"]
-    labels = ["Estimated", "Timed mic", "Mapped slot", "Best slot", "Wearable"]
-    ci(b, range(5), s.loc[order], color=PURPLE)
-    b.set_xticks(range(5), labels, rotation=48, ha="right")
-    b.set(ylabel="Exact turns (%)", ylim=(0, 100))
-    grid(b)
-    tag(b, "b", "Privileged inputs")
-    s = csv("tables/timing_target.csv")
-    order = ["Estimated RTTM", "Keep or timed raw", "Also any MCA slot", "Also target wearable"]
-    for sg, col, m in [("inadequate", BLUE, "s"), ("adequate", TEAL, "o")]:
-        v = s[s.stratum == sg].set_index("action").loc[order]
-        ci(
-            c,
-            np.arange(4) + (-0.05 if sg == "inadequate" else 0.05),
-            v,
+        r = ctrl[(ctrl.model == model) & ctrl.contrast.str.startswith("Q1 minus")].iloc[0]
+        b.errorbar(
+            r.value * 100,
+            1 - j,
+            xerr=[[100 * (r.value - r.lo)], [100 * (r.hi - r.value)]],
+            fmt=marker,
+            ms=5,
             color=col,
-            marker=m,
-            line="--" if sg == "inadequate" else "-",
-            label="Missed" if sg == "inadequate" else "Covered",
+            mfc="white" if j else col,
+            capsize=3,
+            lw=1.5,
         )
-    c.set_xticks(range(4), ["Current", "+ Mic", "+ Slots", "+ Wearer"], rotation=32, ha="right")
-    c.set(xlabel="Cumulative oracle options", ylabel="Exact turns (%)", ylim=(-3, 103))
-    c.legend(loc="best", fontsize=6.7)
-    grid(c)
-    tag(c, "c", "Oracle options")
-    done(f, "06_recoverability")
-
-
-def compute():
-    f, (a, b, c) = fig(h=2.75, weights=[1.2, 1, 1])
-    d = csv("07_compute_tradeoff/channel_policies.csv")
-    modes = [
-        ("chronological_channel7", "Fixed 7", BLUE, "o", "-"),
-        ("low_margin_channel7", "Low margin", PURPLE, "v", ":"),
-        ("oracle_fixed_channel7", "Oracle 7", AMBER, "s", "--"),
-        ("oracle_dynamic", "Oracle 2/4/7", TEAL, "D", "-."),
-    ]
-    for name, label, col, m, ls in modes:
-        s = d[d.policy == name].sort_values("fraction")
-        a.plot(s.fraction * 100, s.net, color=col, marker=m, ms=3, ls=ls, label=label)
-    a.set(xlabel="Additional budget (%)", ylabel="Net activity recoveries")
-    a.legend(fontsize=6.4)
-    grid(a)
-    tag(a, "a", "Budgeted interventions")
-    s = csv("07_compute_tradeoff/optimizer_recheck.csv")
-    s = s[s.policy.str.endswith("net_objective")]
-    for name, col, m, ls in [
-        ("oracle_dynamic_net_objective", TEAL, "D", "-"),
-        ("oracle_fixed_channel7_net_objective", AMBER, "s", "--"),
-    ]:
-        q = s[s.policy == name]
-        x = q.fraction * 100 + (-0.8 if m == "D" else 0.8)
-        b.plot(x, q.gain - q.damage, color=col, marker=m, ls=ls, label="2/4/7" if m == "D" else "Fixed 7")
-    b.set_xticks([50, 100])
-    b.set(xlabel="Additional budget (%)", ylabel="Net-optimal recoveries")
-    b.legend(fontsize=6.4)
-    grid(b)
-    tag(b, "b", "Net objective")
-    s = d[d.policy == "oracle_dynamic"].sort_values("fraction")
-    bot = np.zeros(len(s))
-    for k, col in zip([2, 4, 7], [GREY, AMBER, BLUE]):
-        v = s[f"channel{k}"].to_numpy()
-        c.bar(s.fraction * 100, v, bottom=bot, width=4, color=col, edgecolor="white", lw=0.3, label=str(k))
-        bot += v
-    c.set(xlabel="Additional budget (%)", ylabel="Recordings purchased")
-    c.legend(
-        title="Mics",
-        title_fontsize=7,
-        ncol=3,
-        columnspacing=0.45,
-        handlelength=0.65,
-        loc="upper left",
-        fontsize=6.5,
+        b.text(
+            r.value * 100,
+            1 - j + 0.15,
+            f"+{r.value * 100:.1f} pp",
+            ha="center",
+            weight="bold",
+            size=8.5,
+            color=col,
+        )
+    a.set(
+        xticks=range(4),
+        xticklabels=["Least", "2nd", "3rd", "Most"],
+        xlabel="Speaker talking-time quartile in meeting",
+        ylabel="Reference turns missed (%)",
+        ylim=(0, 85),
+        yticks=[0, 20, 40, 60, 80],
+        xlim=(-0.25, 3.25),
     )
-    grid(c)
-    tag(c, "c", "Oracle purchases")
-    done(f, "07_compute_budget")
+    grid(a, "y")
+    a.legend(loc="lower left", fontsize=7.7, labelspacing=0.15)
+    b.set(
+        yticks=[1, 0],
+        yticklabels=["Community-1", "MCA-DCF-DS\n(local)"],
+        ylim=(-0.45, 1.55),
+        xticks=[0, 5, 10, 15, 20, 25],
+        xlim=(0, 26),
+        xlabel="Adjusted miss-rate gap (percentage points)",
+    )
+    grid(b)
+    export(f, "02_speaker_coverage")
+
+
+def matched():
+    f = page(3.56)
+    v = csv("tables/complementarity.csv")
+    for i, (dataset, label, box) in enumerate(
+        [
+            ("libricss", "LibriCSS", [0.18, 0.34, 0.305, 0.36]),
+            ("notsofar", "NOTSOFAR", [0.68, 0.34, 0.29, 0.36]),
+        ]
+    ):
+        ax = panel(f, box, "ab"[i])
+        g = v[v.dataset == dataset].set_index("action")
+        for y, model in zip([2, 1, 0], ["mca", "spatialnet", "arraydps"]):
+            r = g.loc[model]
+            ax.barh(y, r.gain, 0.37, color=BLUE)
+            ax.barh(y, -r.damage, 0.37, color="white", hatch="////", edgecolor=RUST, lw=0.9)
+            ax.text(r.gain + 0.45, y, str(int(r.gain)), color=BLUE, ha="left", va="center", fontsize=9)
+            ax.text(
+                -r.damage - 0.45, y, str(int(r.damage)), color=RUST, ha="right", va="center", fontsize=9
+            )
+        ax.axvline(0, lw=0.7, color=INK)
+        ax.set(
+            xlim=(-8, 17.6),
+            ylim=(-0.55, 2.55),
+            yticks=[2, 1, 0],
+            yticklabels=["MCA-DCF-DS (local)", "SpatialNet", "ArrayDPS"],
+            xticks=[-5, 0, 5, 10, 15],
+            xticklabels=["5", "0", "5", "10", "15"],
+            xlabel=f"Lost  ←  {label} turns  →  Gained",
+        )
+        grid(ax)
+    export(f, "03_model_comparison")
+
+
+def target():
+    f = page(3.78)
+    d = csv("tables/timing_target.csv")
+    a = panel(f, [0.237, 0.32, 0.22, 0.43], "a")
+    r = d.query("stratum=='inadequate'").set_index("action")
+    keys = ["Estimated RTTM", "Keep or timed raw", "Also any MCA slot", "Also target wearable"]
+    for y, k in enumerate(keys[::-1]):
+        row = r.loc[k]
+        val = row["count"]
+        a.plot([0, val], [y, y], color="#c4d1d6", lw=2)
+        a.errorbar(
+            val,
+            y,
+            xerr=[[(row.value - row.lo) * 32], [(row.hi - row.value) * 32]],
+            fmt="D" if k != "Estimated RTTM" else "s",
+            color=GREEN if k != "Estimated RTTM" else INK,
+            capsize=2,
+            ms=4,
+        )
+        a.text(val, y + 0.18, str(int(val)), ha="center", fontsize=8.4, weight="bold")
+    a.set(
+        yticks=range(4),
+        yticklabels=[
+            "Add target’s wearable mic",
+            "Add any MCA stream",
+            "Add mic 0, true timing",
+            "Current MCA output",
+        ],
+        xticks=[0, 8, 16, 24, 32],
+        xlim=(-1, 33),
+        ylim=(-0.48, 3.55),
+        xlabel="Turns with exact words (of 32)",
+    )
+    grid(a)
+    b = panel(f, [0.69, 0.32, 0.275, 0.43], "b")
+    r = d.query("stratum=='all'").set_index("action")
+    for y, k in enumerate(["Target wearable", "Timed best slot", "Timed mapped slot", "Timed raw mic"]):
+        row = r.loc[k]
+        for delta, key, col, marker in [(0.13, "gain", BLUE, "o"), (-0.13, "damage", RUST, "x")]:
+            val = row[key]
+            b.plot([0, val], [y + delta] * 2, color=GRID, lw=0.85)
+            b.plot(val, y + delta, marker, color=col, ms=4.5)
+            b.text(val + 1.5, y + delta, str(int(val)), va="center", fontsize=8, color=col)
+    b.set(
+        yticks=range(4),
+        yticklabels=["Target’s wearable mic", "Best MCA stream", "Mapped MCA stream", "Mic 0"],
+        xlim=(-1, 41),
+        ylim=(-0.5, 3.55),
+        xticks=[0, 10, 20, 30, 40],
+        xlabel="Exact transcripts gained or lost (count)",
+    )
+    grid(b)
+    f.legend(
+        handles=[
+            Line2D([], [], ls="", marker="o", color=BLUE, label="Gained"),
+            Line2D([], [], ls="", marker="x", color=RUST, label="Lost"),
+        ],
+        loc="center",
+        bbox_to_anchor=(0.83, 0.195),
+        ncol=2,
+        columnspacing=1.1,
+        handletextpad=0.2,
+    )
+    export(f, "04_target_access")
+
+
+def overview():
+    f = page(4.6)
+    data = csv("tables/six_baselines.csv")
+    heads = [
+        "Baseline and output",
+        "Dataset, condition and measured result",
+        "Shared 61 turns",
+        "Remaining limitation",
+    ]
+    xpos = [0.027, 0.254, 0.594, 0.75]
+    for x, title in zip(xpos, heads):
+        f.text(x, 0.808, title, weight="bold", fontsize=8.6)
+    for i, r in enumerate(data.itertuples()):
+        y = 0.763 - i * 0.096
+        f.add_artist(
+            Line2D(
+                [0.027, 0.973],
+                [y + 0.023] * 2,
+                transform=f.transFigure,
+                color=INK if i == 0 else GRID,
+                lw=0.72 if i == 0 else 0.48,
+            )
+        )
+        f.text(xpos[0], y, r.model, weight="bold", size=9.45, va="top")
+        f.text(
+            xpos[0], y - 0.03, "\n".join(textwrap.wrap(r.output, 31)), size=8, va="top", linespacing=0.98
+        )
+        f.text(xpos[1], y, r.native_condition, size=8.15, va="top")
+        f.text(xpos[1], y - 0.036, r.measurement, size=8.15, va="top")
+        f.text(
+            xpos[2],
+            y,
+            r.shared_turn_support.replace(" · covered", " covered"),
+            size=8.6,
+            va="top",
+            linespacing=1.15,
+        )
+        f.text(
+            xpos[3], y, "\n".join(textwrap.wrap(r.interpretation, 29)), size=8.1, va="top", linespacing=1.20
+        )
+    export(f, "six_baselines", "tables")
 
 
 if __name__ == "__main__":
-    import sys
-
-    for fn in (flow, speaker, spatial, microphone, models, recover, compute):
-        if len(sys.argv) == 1 or fn.__name__ in sys.argv:
-            fn()
+    overview()
+    landscape()
+    coverage()
+    matched()
+    target()

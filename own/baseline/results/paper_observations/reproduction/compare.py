@@ -11,7 +11,10 @@ def main():
     assert replay != HERE
     paths = sorted(
         [
-            *(HERE / "tables").glob("*.csv"),
+            *(HERE / "tables").glob("*"),
+            HERE / "05_model_complementarity/model_evidence_by_turn.csv.gz",
+            HERE / "06_recoverability/overlapping_turn_outcomes.csv.gz",
+            HERE / "observation_report/figure_collection.pdf",
             *(HERE / "figures_main").glob("*"),
             *(HERE / "figures_supplementary").glob("*"),
         ]

@@ -1,5 +1,7 @@
-# Paper observations from six frozen multi-speaker baselines
+# Speaker coverage and recovery across six multi-speaker baselines
 
-[Research observation report (PDF)](observation_report/research_observation_report.pdf) · [Report with evidence links](observation_report/research_observation_report.md) · [Eleven figure plates and captions](observation_report/figure_guide.md) · [Paper motivation](observation_report/paper_motivation.md) · [Data inventory](00_inventory/design.md) · [Reproduction](reproduction/README.md)
+[Figure collection (PDF)](observation_report/figure_collection.pdf) · [Six-model comparison (Table 1)](tables/six_baselines.pdf) · [Four main figures](figures_main/) · [Captions and evidence](observation_report/figure_guide.md)
 
-The first page presents the three observations most strongly supported by the measurements. Figures 1, 2 and 6 connect occupied speech time, unequal speaker coverage and the cost of recovering a target without damaging someone else's output. The release includes seven main figures, four supplementary figures, original-output pointers, paired analyses and the results of the new angle, microphone-layout and target-access experiments.
+Table 1 compares the six frozen systems on their own tasks and connects their outputs to the same 61 NOTSOFAR reference turns. The main figures show who is missed, who loses coverage, which audio treatments recover or damage exact transcripts, and how much recovery depends on privileged target information. Two supplementary figures test geometry and microphone-selection alternatives. All real-session comparisons are exploratory.
+
+[Observation report (PDF)](observation_report/research_observation_report.pdf) · [Report with source links](observation_report/research_observation_report.md) · [Research question and prior work](observation_report/paper_motivation.md) · [Original-data inventory](00_inventory/design.md) · [Reproduction](reproduction/README.md)
