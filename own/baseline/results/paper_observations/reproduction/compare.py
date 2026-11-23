@@ -1,0 +1,36 @@
+"""Byte-compare replayed measurements and media with the released results."""
+
+from pathlib import Path
+import sys
+import pandas as pd
+from common import HERE, sha
+
+
+def main():
+    replay = Path(sys.argv[1]).resolve()
+    assert replay != HERE
+    paths = sorted(
+        [
+            *(HERE / "tables").glob("*.csv"),
+            *(HERE / "figures_main").glob("*"),
+            *(HERE / "figures_supplementary").glob("*"),
+        ]
+    )
+    rows = []
+    for f in paths:
+        if not f.is_file():
+            continue
+        rel = f.relative_to(HERE)
+        other = replay / rel
+        sig = sha(f)
+        new = sha(other)
+        if sig != new:
+            raise ValueError(f"Different output {rel}")
+        rows.append(dict(file=str(rel), sha256=sig, identical=True))
+    print(f"{len(rows)} published tables and figure files reproduced byte for byte.")
+    if len(sys.argv) > 2:
+        pd.DataFrame(rows).to_csv(sys.argv[2], index=False)
+
+
+if __name__ == "__main__":
+    main()
