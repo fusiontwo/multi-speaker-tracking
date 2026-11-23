@@ -1,0 +1,7 @@
+# Figure captions
+
+**Figure 1.** Fraction of the original 452 LibriCSS proposals with reference-supported ownership, by parent session. The right panel uses identical test candidates for each score. Filled markers use original development thresholds and hollow markers use the same selection rule on expanded development labels. Acoustic operating points coincide. The shaded region is the target FAR budget.
+
+**Figure 2.** Frozen thresholds across the four previously examined LibriCSS session families and controlled sums of independently recorded fields in the other 100 NOTSOFAR meetings. Left whiskers are two-sided exact 95% binomial intervals conditional on the known negatives, without a within-session independence correction. Right whiskers resample meetings. Only 108 of 574 controlled overlaps met the directional-output dominance criteria.
+
+**Figure 3.** Acceptance of source-supported negatives, native source-silent outputs and constructed negative controls (below the dotted divider). The MCA subset comprises outputs with independently measured context-dependent energy. The right panel shows the first qualifying case in recording/time order, overlap_ratio_0.0_sil2.9_3.0_session0_actual0.0 at 6 s. Both counterfactual histories preserve the complete current microphone interval. The dashed trace is the larger RMS from the two histories in the matched slot. The dotted line is the materiality threshold. The example documents non-speech separation behavior.

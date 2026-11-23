@@ -1,4 +1,5 @@
 """Paths for the follow-up; frozen sprint files are read-only inputs."""
+
 import hashlib
 import json
 import os
@@ -11,6 +12,9 @@ SPRINT = HERE.parent / "active_discovery_sprint"
 BASE = HERE.parents[2]
 OUT = Path(os.environ.get("RELIABILITY_OUT", HERE))
 OUT.mkdir(exist_ok=True, parents=True)
+Path(os.environ.setdefault("AUX_EXISTENCE_SCRATCH", "/dev/shm/aux-verification-reliability")).mkdir(
+    parents=True, exist_ok=True
+)
 sys.path.insert(0, str(PRE / "code"))
 SEED = 20261124
 FS = 16000
