@@ -12,6 +12,7 @@ def main():
     paths = sorted(
         [
             *(HERE / "tables").glob("*"),
+            *(HERE / "05_model_complementarity").glob("shared*"),
             HERE / "05_model_complementarity/model_evidence_by_turn.csv.gz",
             HERE / "01_failure_landscape/core_der_by_meeting.csv.gz",
             HERE / "observation_report/main_figures.pdf",

@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from matplotlib.lines import Line2D
 from matplotlib.transforms import Bbox
-from plates import PLATES
+from plates import PLATES, DETAILS
 from matplotlib.patches import Patch
 import numpy as np
 from common import BASE, OUT
@@ -107,6 +107,9 @@ def grid(ax, axis="x"):
 
 
 def export(f, name, folder="figures_main"):
+    original = name
+    if name in DETAILS:
+        name, folder = DETAILS[name], "figures_supplementary"
     dest = OUT / folder / name
     _, _, label, prose = next(row for row in PLATES if row[1] == name)
     f.canvas.draw()
@@ -125,9 +128,9 @@ def export(f, name, folder="figures_main"):
         "S2_microphone_budget": ("Four versus seven microphones", "Oracle runtime budgets"),
         "S3_which_recordings": ("Selected recordings", "Matched-budget recovery"),
     }
-    if name in subtitles:
+    if original in subtitles:
         ypos = content.y0 - 0.075
-        for i, (ax, title) in enumerate(zip(f.axes, subtitles[name], strict=True)):
+        for i, (ax, title) in enumerate(zip(f.axes, subtitles[original], strict=True)):
             center = [0.27, 0.77][i]
             f.text(
                 center,

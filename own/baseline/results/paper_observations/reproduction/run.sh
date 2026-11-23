@@ -18,11 +18,13 @@ if [[ "$mode" == --raw ]]; then
   "$gpu" "$repro_dir/geometry.py"
   "$gpu" "$repro_dir/aperture.py"
   "$gpu" "$repro_dir/target_probe.py"
+  "$cpu" "$repro_dir/shared_inference.py"
 else
+  cp "$archive_dir/05_model_complementarity/shared_inference.json" "$PAPER_OBS_OUT/05_model_complementarity/"
   cp "$archive_dir/03_spatial_effectiveness/paired_bearings.csv" "$PAPER_OBS_OUT/03_spatial_effectiveness/"
   cp "$archive_dir"/04_channel_ablation/wide_*.json "$PAPER_OBS_OUT/04_channel_ablation/"
   cp "$archive_dir/06_recoverability/target_probe.csv.gz" "$PAPER_OBS_OUT/06_recoverability/"
 fi
 bash "$repro_dir/prepare_fonts.sh"
-for job in channels cases derive thresholds sensitivity capacity probe_summary physical evidence_view graphics supplement paired_observations core_metrics collection report_pdf provenance validate; do "$cpu" "$repro_dir/$job.py"; done
+for job in channels cases derive thresholds sensitivity capacity probe_summary physical core_metrics shared_cohort evidence_view graphics supplement paired_observations shared_figures collection report_pdf provenance validate; do "$cpu" "$repro_dir/$job.py"; done
 echo "Reproduced observations in $PAPER_OBS_OUT"

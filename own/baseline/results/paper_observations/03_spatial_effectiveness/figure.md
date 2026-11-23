@@ -1,4 +1,4 @@
-# Figs. 6 and S1 · Target direction and spatial evidence
+# Figs. S8 and S1 · Target direction and spatial evidence
 
 [Open the plate with its English caption](../figures_supplementary/S1_spatial_evidence.pdf)
 
@@ -6,6 +6,6 @@ PATSE uses a supplied target direction. The interferer moves while target, room,
 
 [Room outcomes](paired_bearings.csv) · [ID probes](../tables/phase_probe.csv) · [Physical azimuth](../tables/phase_azimuth.csv) · [SpatialNet by overlap](spatialnet_overlap.csv) · [WOLF windows](wolf_measured_pairs.csv.gz)
 
-**Two-direction test.** At each of eight angles, both dry sources, noise and the rendered mixture are held fixed within a room. Run the existing extraction with each true target direction. A query succeeds when its output has strictly greater scale-invariant signal-to-distortion ratio to the intended reference than to the interferer. Both queries succeed in 0, 3, 5, 6, 6, 6, 6 and 6 of the six rooms at 0°, 15°, 30°, 45°, 60°, 90°, 120° and 180°. The zero-degree queries are identical by construction. These counts quantify a directional preference. They cannot establish intelligibility or a universal angular threshold. [Fig. 6](../figures_main/06_spatial_conditions.pdf) · [Paired room records](../tables/patse_paired_queries.csv)
+**Two-direction test.** At each of eight angles, both dry sources, noise and the rendered mixture are held fixed within a room. Run the existing extraction with each true target direction. A query succeeds when its output has strictly greater scale-invariant signal-to-distortion ratio to the intended reference than to the interferer. Both queries succeed in 0, 3, 5, 6, 6, 6, 6 and 6 of the six rooms at 0°, 15°, 30°, 45°, 60°, 90°, 120° and 180°. The zero-degree queries are identical by construction. These counts quantify a directional preference. They cannot establish intelligibility or a universal angular threshold. [Fig. S8](../figures_supplementary/S8_spatial_conditions.pdf) · [Paired room records](../tables/patse_paired_queries.csv)
 
 **Natural overlap.** In a separate LibriCSS evaluation the same reference-bounded turns and recognizer give SpatialNet word error rates of 9.49% on nonoverlap and 71.29% on turns with over 75% overlap. Relative to mic 0 the WER decreases by 2.20 and 6.56 percentage points, respectively. For their difference the 95% interval is 1.65–8.20 percentage points under paired resampling of nine parent sessions. This is an observational comparison of overlap strata on one array. The isolated contribution of spatial features and any natural-room target angles are unknown. [Word edits and denominators](../tables/spatialnet_paired_wer.csv) · [Paired contrast](../tables/spatialnet_overlap_contrast.csv)

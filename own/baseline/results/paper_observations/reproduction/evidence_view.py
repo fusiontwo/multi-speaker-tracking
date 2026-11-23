@@ -13,9 +13,7 @@ def overlapping_turns():
         ["session", "utterance_id", "speaker", "start", "end", "edits"]
     ]
     separated = word_paths.query("stage_word=='separated'")[["utterance_id", "edits"]]
-    outcomes = raw.merge(
-        separated, on="utterance_id", validate="one_to_one", suffixes=("_raw", "_separated")
-    )
+    outcomes = raw.merge(separated, on="utterance_id", validate="one_to_one", suffixes=("_raw", "_separated"))
     recovered = outcomes[outcomes.edits_raw.gt(0) & outcomes.edits_separated.eq(0)]
     pairs = recovered.merge(outcomes, on="session", suffixes=("_target", "_other"))
     pairs["overlap_s"] = np.minimum(pairs.end_target, pairs.end_other) - np.maximum(
@@ -136,6 +134,10 @@ def main():
     probe = csv("tables/phase_probe.csv").query("cohort=='all' and feature=='PhaseCoder'").iloc[0]
     sources = csv("tables/array_sources.csv")
     mca = csv("tables/stage_changes.csv")
+    shared = csv("05_model_complementarity/shared_turns.csv.gz")
+    assert set(shared.utterance_id) == set(turns.utterance_id)
+    fixed_gain = (shared.raw.gt(0) & shared.patse.eq(0)).sum()
+    fixed_loss = (shared.raw.eq(0) & shared.patse.gt(0)).sum()
     total = len(turns)
     cells = [
         (
@@ -167,15 +169,15 @@ def main():
             "Extracts a target by direction",
             "Six simulated rooms · direction given",
             f"120° vs. 15°: {angles.value:+.2f} dB target gain",
-            "No target bearing",
-            "A missed speaker’s direction is unknown in these meetings.",
+            f"{fixed_gain} gained · {fixed_loss} lost",
+            "Fixed queries at 0° and 180°. True bearings are unknown.",
         ),
         (
             "PhaseCoder",
             "Estimates sound direction",
             "NOTSOFAR · labeled voice enrollment",
             f"Speaker ID correct: {100 * probe.value:.2f}% of {int(probe.n):,}",
-            f"{int(inside.phase_oracle_enrollment_correct.sum())}/{eligible} correct IDs",
+            f"{shared.phase_peak.ge(0.5 - 1e-8).sum()}/{total} bearing\n{int(inside.phase_oracle_enrollment_correct.sum())}/{eligible} correct IDs",
             "A spatial match alone cannot certify who spoke.",
         ),
         (

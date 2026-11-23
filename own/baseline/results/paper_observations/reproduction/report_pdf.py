@@ -29,10 +29,10 @@ def main():
     i = 0
     figures = {
         "Six baselines": "01_six_baselines",
-        "Observation 1": "02_failure_landscape",
-        "Observation 2": "03_speaker_coverage",
-        "Observation 3": "05_target_access",
-        "Observation 4": "06_spatial_conditions",
+        "Observation 1": "S4_failure_landscape",
+        "Observation 2": "S5_speaker_coverage",
+        "Observation 3": "S7_target_access",
+        "Observation 4": "S8_spatial_conditions",
     }
     while i < len(md):
         s = md[i]

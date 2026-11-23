@@ -37,6 +37,18 @@ def main():
         add("six-model figure DER", f)
     for f in csv("00_inventory/mcorec_rosters.csv").file:
         add("roster count", f)
+    cohort_plan = MET / "independent_audit/arraydps/meetings/protocol.json"
+    add(
+        "common-clip roster and nominal array geometry",
+        cohort_plan,
+        MET / "phasecoder_probe_all_test/geometry.json",
+        BASE / "vendor/notsofar_challenge/utils/mic_array_model.py",
+    )
+    by_session = {r["session"]: r for r in sessions if r["dataset"] == "notsofar"}
+    for c in read(cohort_plan)["cases"]:
+        if c["dataset"] == "notsofar":
+            rec = next(r for r in by_session[c["session"]]["recordings"] if r["recording"] == c["recording"])
+            add("seven-channel common-clip audio", *rec["audio_paths"])
     add("official roster", MET / "mcorec_roster/target_rosters.jsonl")
     for f in csv("05_model_complementarity/matched_turns.csv.gz").source.unique():
         add("matched hypotheses", f)
@@ -109,8 +121,7 @@ def main():
             bootstrap_draws=2000,
             environment=read(MET / "final_implementation_audit/environment.json"),
             plotting={
-                k: pkg.version(k)
-                for k in ["matplotlib", "numpy", "pandas", "scipy", "soundfile", "meeteval"]
+                k: pkg.version(k) for k in ["matplotlib", "numpy", "pandas", "scipy", "soundfile", "meeteval"]
             },
             accelerator=subprocess.check_output(
                 ["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"],

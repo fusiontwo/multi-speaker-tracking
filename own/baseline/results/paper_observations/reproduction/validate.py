@@ -81,9 +81,7 @@ def main():
     )
     assert len(p) == 384 and p.groupby("utterance_id").size().eq(6).all()
     assert all(
-        Levenshtein.distance(
-            v.reference.split(), str(v.hypothesis).split() if pd.notna(v.hypothesis) else []
-        )
+        Levenshtein.distance(v.reference.split(), str(v.hypothesis).split() if pd.notna(v.hypothesis) else [])
         == v.edits
         for v in p.itertuples()
     )
@@ -103,9 +101,7 @@ def main():
     media = []
     ledger = csv("05_model_complementarity/model_evidence_by_turn.csv.gz")
     assert len(ledger) == 61 and ledger.session.nunique() == 18
-    assert (
-        ledger.phase_start_s.notna().sum() == 33 and ledger.phase_window_fully_inside_asr_crop.sum() == 12
-    )
+    assert ledger.phase_start_s.notna().sum() == 33 and ledger.phase_window_fully_inside_asr_crop.sum() == 12
     three_actions = ledger[["mca_gain", "spatialnet_gain", "arraydps_gain"]].any(axis=1)
     assert three_actions.sum() == 11 and ledger.id_confirmed_lexical_recovery.sum() == 6
     assert ledger.mca_gain_with_id_and_no_extra_words.sum() == 4
@@ -124,8 +120,7 @@ def main():
     geometry = csv("tables/patse_paired_queries.csv")
     assert geometry.groupby("angle").both_targets.sum().tolist() == [0, 3, 5, 6, 6, 6, 6, 6]
     assert (
-        len(geometry) == 48
-        and geometry.both_targets.eq(geometry.first_target & geometry.second_target).all()
+        len(geometry) == 48 and geometry.both_targets.eq(geometry.first_target & geometry.second_target).all()
     )
     strata = csv("tables/spatialnet_paired_wer.csv")
     assert strata.query("measure=='energy'").edits.sum() == 21613
@@ -174,16 +169,53 @@ def main():
     expected = {
         "figures_main": [
             "01_six_baselines",
-            "02_failure_landscape",
-            "03_speaker_coverage",
-            "04_model_comparison",
-            "05_target_access",
-            "06_spatial_conditions",
-            "07_attributed_recovery",
+            "02_turn_evidence",
+            "03_overlap",
+            "04_recovery_damage",
+            "05_two_speakers",
+            "06_scoring_rule",
+            "07_meeting_example",
         ],
-        "figures_supplementary": ["S1_spatial_evidence", "S2_microphone_budget", "S3_which_recordings"],
+        "figures_supplementary": [
+            "S1_spatial_evidence",
+            "S2_microphone_budget",
+            "S3_which_recordings",
+            "S4_failure_landscape",
+            "S5_speaker_coverage",
+            "S6_model_comparison",
+            "S7_target_access",
+            "S8_spatial_conditions",
+            "S9_attributed_recovery",
+        ],
         "tables": ["six_baselines"],
     }
+    common = csv("05_model_complementarity/shared_turns.csv.gz")
+    assert common.utterance_id.is_unique and set(common.utterance_id) == set(ledger.utterance_id)
+    assert common.groupby("case").speaker.nunique().eq(2).all() and common.words.sum() == 259
+    joined = common.merge(ledger, on=["case", "session", "utterance_id"], validate="one_to_one")
+    for k in ("spatialnet", "mca", "arraydps", "raw"):
+        assert joined[k].eq(joined[k + "_word_edits"]).all()
+    case_scores = csv("05_model_complementarity/shared_clip_words.csv.gz")
+    assert case_scores.groupby("case").words.nunique().eq(1).all()
+    d = common.groupby("case")[["raw", "spatialnet", "mca", "arraydps", "patse"]].sum()
+    for e in case_scores.itertuples():
+        assert e.errors == d.loc[e.case, e.model] + e.unassigned
+    frames = csv("05_model_complementarity/shared_frames.csv.gz")
+    assert len(frames) == 288 and np.allclose(frames[["silence", "single", "overlap"]].sum(axis=1), 0.25)
+    for r in common.itertuples():
+        frame = frames[frames.case.eq(r.case)]
+        widths = (np.minimum(frame.end, r.end) - np.maximum(frame.start, r.start)).clip(lower=0)
+        assert np.isclose(widths.sum(), r.end - r.start)
+        for profile in ("raw", "peak"):
+            assert np.isclose(
+                widths[frame[profile + "_bin"].ne(37)].sum() / widths.sum(), getattr(r, "phase_" + profile)
+            )
+    assert (common.phase_peak.ge(0.5 - 1e-8).sum(), common.mca.eq(0).sum(), common.patse.eq(0).sum()) == (
+        61,
+        15,
+        1,
+    )
+    assert not csv("tables/shared_complete_speakers.csv").query("family==0").complete.eq(2).any()
     for folder, names in expected.items():
         pdfs = sorted((OUT / folder).glob("*.pdf"))
         assert [p.stem for p in pdfs] == names
@@ -201,6 +233,10 @@ def main():
                 with Image.open(path.with_suffix(".png")) as im:
                     assert np.asarray(im).mean() < 253 and im.width > 1000
             text = subprocess.check_output(["pdftotext", str(pdf), "-"], text=True)
+            if folder == "figures_main" and pdf.stem != "01_six_baselines":
+                native_order = subprocess.check_output(["pdftotext", "-raw", str(pdf), "-"], text=True)
+                compact = "".join(native_order.split())
+                assert all("".join(name.split()) in compact for name in scope.model), pdf
             if folder == "tables":
                 assert all(name in text for name in scope.model)
             else:
