@@ -1,0 +1,48 @@
+...................................................................F.... [ 30%]
+........................................................................ [ 61%]
+............s........................................................... [ 91%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+_ test_extractor_rejects_bad_clocks_and_undefined_microphone_angles_before_inference _
+
+    def test_extractor_rejects_bad_clocks_and_undefined_microphone_angles_before_inference():
+        encoder=PhaseCoderExtractor.__new__(PhaseCoderExtractor)
+        wave=np.zeros((4352,3),np.float32)
+        xyz=[[1,0,0],[0,0,0],[-1,0,0]]
+>       with pytest.raises(ValueError,match='centroid'):encoder.extract(wave,16000,xyz)
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_four_model_validation.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <baselines.phasecoder.extractor.PhaseCoderExtractor object at 0x78933468ee10>
+waveform = array([[0., 0., 0.],
+       [0., 0., 0.],
+       [0., 0., 0.],
+       ...,
+       [0., 0., 0.],
+       [0., 0., 0.],
+       [0., 0., 0.]], shape=(4352, 3), dtype=float32)
+sample_rate = 16000, positions_m = [[1, 0, 0], [0, 0, 0], [-1, 0, 0]]
+batch_size = 8, framing = 'paper_250ms', geometry_layout = 'release'
+
+    def extract(self, waveform, sample_rate, positions_m, batch_size=8, framing="paper_250ms", geometry_layout="release"):
+        if framing not in WINDOWS:raise ValueError("Unknown PhaseCoder framing profile")
+        if geometry_layout == "release":
+>           step = self._step
+                   ^^^^^^^^^^
+E           AttributeError: 'PhaseCoderExtractor' object has no attribute '_step'
+
+baselines/phasecoder/extractor.py:32: AttributeError
+=============================== warnings summary ===============================
+.venv/lib/python3.11/site-packages/webrtcvad.py:1
+  /home/yereum/proj/multi-speaker/own/baseline/.venv/lib/python3.11/site-packages/webrtcvad.py:1: DeprecationWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html
+    import pkg_resources
+
+tests/test_active_baseline_qualification.py::test_predecessor_export_crops_the_correct_enrolled_waveform
+  <unknown>:791: DeprecationWarning: invalid escape sequence '\_'
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_four_model_validation.py::test_extractor_rejects_bad_clocks_and_undefined_microphone_angles_before_inference
+1 failed, 233 passed, 1 skipped, 2 warnings in 12.54s
