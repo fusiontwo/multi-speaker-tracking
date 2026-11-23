@@ -59,3 +59,13 @@ The 8 kHz attention waveform prior has a native Hydra training entry and an expl
 The default `official_code` prior now keeps the parameter graph used by the author's EMA loader. DPS differentiates the guidance with respect to the input. An optimizer does not update these weights. On the audited CUDA system, disabling parameter gradients changed the first guidance tensor and the final reference images for an identical random seed. Use `--legacy-frozen-prior` to replay the numerical graph used by version 2. Named paper-hyperparameter ablations retain their archived graph. Each new receipt records the graph and the adapter version. The archived meeting scores belong to the version that emitted their waveforms.
 
 The full release comparison and fixed-roster meeting replay run with `bash scripts/independent_audit.sh array` and `bash scripts/independent_audit.sh array-meetings`. [Audit and exact inputs](../../docs/independent_reproducibility_audit.md)
+
+## Current PyTorch training entry
+
+The registered launcher runs the release UNet and EDM learner on both LibriTTS clean training subsets from Appendix D. The native loader defaults to the 100-hour subset. The launcher uses the standard Python iterator, saves Adam and the scheduler with the EMA, and stops after 840,000 completed updates. A legacy checkpoint can restore its raw and EMA weights with a fresh optimizer. The normal training command below expects the two original subsets under the specified root.
+
+```sh
+PYTHONPATH=.runtime/arraydps_training .venv-gpu/bin/python -m baselines.arraydps.train_prior dataset.root=/path/to/parent/of/LibriTTS model_dir=/path/to/new/run log=false
+```
+
+The independent restart and EDM checks also run one optimizer step through the registered launcher with two short synthetic WAVs and a fresh release U-Net. The published EMA supplies the audited separation results. [Measured training and restart](../../results/metrics/final_implementation_audit/array_train.json)

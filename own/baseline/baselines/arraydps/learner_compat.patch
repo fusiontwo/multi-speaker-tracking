@@ -1,0 +1,95 @@
+--- a/src/learner.py
++++ b/src/learner.py
+@@ -12,7 +12,12 @@
+ import time
+ from src.sampler import Sampler
+ import src.utils.logging as utils_logging
+-import wandb
++try:
++    import wandb
++except ModuleNotFoundError as exc:
++    if exc.name != "wandb":
++        raise
++    wandb = None
+ 
+ from src.sde import  VE_Sde_Elucidating
+ 
+@@ -36,8 +41,6 @@
+ 
+         self.step = 0
+         self.device=next(self.model.parameters()).device
+-        if args.restore:
+-            self.restore_from_checkpoint()
+ 
+         self.ema_weights = [param.clone().detach()
+                             for param in self.model.parameters()]
+@@ -56,6 +59,8 @@
+         self.scheduler = torch.optim.lr_scheduler.StepLR(
+             self.optimizer, step_size=self.args.scheduler_step_size, gamma=self.args.scheduler_gamma)
+ 
++        if args.restore:
++            self.restore_from_checkpoint()
+ 
+         self.loss_fn = nn.MSELoss()
+         self.v_loss = nn.MSELoss(reduction="none")
+@@ -90,6 +95,8 @@
+                   "Stmax": args.diffusion_parameters.Stmax,
+                   "total_params": total_params
+                    }
++            if wandb is None:
++                raise ImportError("Install wandb for log=true or use log=false")
+             wandb.init(project=args.wandb.project, entity=args.wandb.entity, config=config_dict)
+             wandb.run.name=args.wandb.run_name+"_"+wandb.run.id
+     
+@@ -107,6 +114,9 @@
+                 for k, v in model_state.items()
+             },
+             'ema_weights': self.ema_weights,
++            'optimizer': self.optimizer.state_dict(),
++            'scheduler': self.scheduler.state_dict(),
++            'completed_updates': self.step + 1,
+         }
+ 
+     def load_state_dict(self, state_dict):
+@@ -114,7 +124,13 @@
+             self.model.module.load_state_dict(state_dict["model"])
+         else:
+             self.model.load_state_dict(state_dict["model"])
+-        self.step = state_dict["step"]
++        self.step = state_dict.get("completed_updates", state_dict["step"] + 1)
++        if "optimizer" in state_dict and "scheduler" in state_dict:
++            self.optimizer.load_state_dict(state_dict["optimizer"])
++            self.scheduler.load_state_dict(state_dict["scheduler"])
++        else:
++            import warnings
++            warnings.warn("Legacy checkpoint: restoring weights and EMA with fresh Adam and scheduler state")
+         self.ema_weights = state_dict['ema_weights']
+ 
+     def save_to_checkpoint(self, filename="weights"):
+@@ -161,7 +177,7 @@
+                 Everything is logged into wandb
+         """
+         device = self.device
+-        while True:
++        while self.step < self.args.get("max_updates", 840000):
+             start=time.time()
+             
+             #calling the train_step(), which  does all the important stuff
+@@ -179,7 +195,7 @@
+                     #Will save a checkpoint a checkpoint every "save_interval" steps
+                     self.save_to_checkpoint()
+ 
+-            if (self.step+1) % self.args.sample_interval==0:
++            if self.log and (self.step+1) % self.args.sample_interval==0:
+                 # if self.log:
+                 #Will sample some unconditional examples every "save_interval" steps, to wandb
+                 self.sample()
+@@ -198,7 +214,7 @@
+     def get_data_batch(self):
+         #get one batch of data from the dataset and resample it (if necessary)
+         
+-        y=self.train_set.next()    
++        y=next(self.train_set)    
+         y=y.to(self.device)
+ 
+         # if self.args.resample_factor!=1:
