@@ -2,7 +2,9 @@
 
 2026-11-23 · 동결 가중치 · 로컬 재현과 전이 평가
 
-여섯 모델의 실행 경로를 확인했다. SpatialNet과 MCA의 로컬 MC 분기에서는 기존 음성과 동일한 디코더로 측정한 회의 인식 개선을 재현했다. PATSE와 ArrayDPS에서는 알려진 방향 또는 화자 수를 주었을 때 합성 참조에 대한 추출·분리 효과를 확인했다. PhaseCoder는 공식 가중치의 수치 재현과 물리적 방위각 판독을 각각 통과했다. Beyond DER는 수식·기울기 검증을 통과했지만 현재 체크포인트로는 논문 성능을 재현할 수 없다. 어느 행도 저자 논문 전체의 재현 완료로 판정하지 않았다.
+여섯 모델의 실행 경로를 확인했다. SpatialNet과 MCA의 로컬 MC 분기에서는 기존 음성과 동일한 디코더로 측정한 회의 인식 개선을 재현했다. PATSE와 ArrayDPS에서는 알려진 방향 또는 화자 수를 주었을 때 합성 참조에 대한 추출·분리 효과를 확인했다. PhaseCoder는 공식 가중치의 forward를 재현했고, 개발 결과로 정한 판독식의 물리적 방위각 정확도를 측정했다. Beyond DER는 수식·기울기 검증을 통과했지만 현재 체크포인트로는 논문 성능을 재현할 수 없다. 어느 행도 저자 논문 전체의 재현 완료로 판정하지 않았다.
+
+최종 구현 판정과 정정 범위는 [독립 구현 감사](../../docs/final_audit/report.md)에 정리했다.
 
 ## 감사 기준과 변경
 
@@ -24,10 +26,10 @@ CPU 테스트 234개 통과, 환경 의존 테스트 1개 skip. CUDA 회귀 테�
 |---|---|---|---|---|---|---|
 | PATSE | 공식 TIGER와 논문 기반 MCFF·공간 조건기·단일 타깃 디코더 | 방향 부호, FiLM, active/silent 미분, TIGER gradient 검증 | 부분 학습 로컬 가중치 | 정확한 방향과 배열 좌표 필요 | 아래 고정 방향·각도 실험 | 방·음원·시드·가중치 기록. 저자 PATSE 가중치·디코더 세부 부재 |
 | MCA-DCF-DS | SC/NSD → 18-block MC Conformer → speech/noise mask → MVDR. 전체 적응 시스템 부분 재현 | 특징·18개 블록·입력/투영 gradient·4개 파형 확인 | 공개 SC 전신에서 전이한 로컬 MC | 회의에서 추정된 enrollment와 RTTM, 4개 지역 슬롯 → 전역 ID | NOTSOFAR 원래 RTTM 조건 및 두 코퍼스의 공통 구간 | 모델·NSD·SC 초기값 해시, 선택 epoch, 채점 경계 보존. 저자 RTM/teacher/student 미확보 |
-| Beyond DER | 원문·선행 논문에서 TA 및 EDA 구성, 주 평가는 TA | PIT·existence first-stop·gated/hybrid·기울기·배치 BN 검사 | 로컬 가중치, 저자 공통 초기값 부재 | 전 회의 activity·count·ID 추론 | NOTSOFAR DER 67.83%, count 붕괴 | 원시 posterior와 임계값 동결. 저자 성능 미재현 |
+| Beyond DER | 원문·선행 논문에서 TA 및 EDA 구성, 주 평가는 TA | PIT·existence first-stop·gated/hybrid·기울기·배치 BN 검사 | 로컬 가중치, 저자 공통 초기값 부재 | 전 회의 activity·count·ID 추론 | NOTSOFAR 기본 TA DER 67.83%, 129/129에서 6명. 제안 hybrid α=2는 129/129에서 8명 | 원시 posterior와 임계값 동결. 저자 성능 미재현 |
 | PhaseCoder | 공식 JAX 인코더와 세 위치 head·embedding | 공식 복원 경로의 95개 leaf와 네 출력 일치, gradient 확인 | 공개 원본 OCDBT | 좌표가 식별된 배열에서 추출·decoding | 실제 방위각 및 별도 화자 식별 probe | 모델·좌표 순서·gain·bin convention별 기록. 고도 정답 bin표에 불확실성 |
 | ArrayDPS | 공식 prior·IVA·blind FCP·조건부 sampler | release CLI와 guidance·파형 직접 대조 | 공식 EMA | 8 kHz, 알려진 K, 400단계 전체 | 합성 분리 개선, 실제 구간 cpWER 악화 | 코드와 논문 설정 차이 고정. 전체 원 논문 코퍼스/5회 시행 미재현 |
-| SpatialNet | 공식 NBSS Small의 교차대역·협대역 블록 및 STFT | 8개 블록, 입력 미분, 손실, 파형 검증 | 원 소스 코퍼스를 이용한 로컬 10k 체크포인트 | 발화 경계에서 energy 선택, 연속 추론은 별도 stitch | LibriCSS 4,479개 발화 WER 22.38% | 112개 파형·ASR 재생, 40개 보존 배치 전체 전사 재채점. 저자 가중치 부재 |
+| SpatialNet | 공식 NBSS Small의 교차대역·협대역 블록 및 STFT | 8개 블록, 입력 미분, 손실, 파형 검증 | 원 소스 코퍼스를 이용한 로컬 10k 체크포인트 | 발화 경계에서 energy 선택, 연속 추론은 별도 stitch | LibriCSS 4,479개 발화 WER 22.38% | 4,479개 × 두 출력 파형·ASR을 원음부터 재생하고 release 원문으로 재채점. 저자 가중치 부재 |
 
 각 함수의 현재 파일·줄, 원문 절, 계산, 실행 여부, 검사 자료를 90행으로 대조했다. 원문 PDF·텍스트 해시와 공식 Git HEAD를 확인하고, 표의 각 심볼은 현재 소스의 AST에서 해석했다. 전체 시스템에 들어가지 않는 MCA 함수는 별도 단계로 표시했다. [수식–코드 대응표](equation_code.csv) · [가중치와 설정](weights.csv)
 
@@ -49,7 +51,7 @@ CPU 테스트 234개 통과, 환경 의존 테스트 1개 skip. CUDA 회귀 테�
 
 16 kHz [B,4000,M]에서 FFT 256/hop128로 [B,33,129,2M] magnitude/phase를 만든다. 프레임 인코딩과 순서 있는 마이크 기하를 넣고 5개 Transformer를 거쳐 azimuth 38, distance 13, elevation 18, embedding 256을 낸다. 마지막 no-source bin은 별도로 센다. 95개 텐서와 네 출력이 공식 loader와 정확히 같았다. Orbax에는 스키마 메타데이터만 보완했다. 동일 JIT 모드에서 특징 입력 및 좌표 gradient 차이 0. 공식 배열 token 반복과 frame-major 시험 구현은 198개 중 164개 geometry index가 다르며, 주 결과는 공식 순서를 따른다. 원래 670k+30k steps, batch 512, 가중 분류 목적의 학습은 재실행하지 않았다. [공식 저장소](https://github.com/google-deepmind/phasecoder) · [모델과 학습 원문](https://proceedings.mlr.press/v306/dementyev26a.html) · [복원](validation/phasecoder/native_restore.json) · [미분](validation/phase_gradient.json)
 
-물리 단일 음원 방위각 ±10° 성공은 사전 고정 signed 판독에서 합성 32/32, 측정 좌표 195/208이었다. 외부 RSL의 80개 녹음·12,220개 활성 프레임에서 원래 입력 gain은 9,107개, 전 채널 공통 peak 정규화는 9,461개 성공했다. 같은 raw logits에 notebook 표시 각도를 적용하면 22개다. LOCATA 거리의 공개 표시 중심 기준 조건부 MAE는 0.912 m(206/208 방출)였다. 고도 head의 수치 일치와 방향 반응은 검사했지만 학습 label의 정확한 bin 경계가 없어 공식 고도 MAE는 미확정이다. 지정 네 코퍼스의 특징 probe에는 물리 위치 정답이 없다. [원시 head와 좌표](validation/phasecoder/results.json) · [gain·거리 판독](validation/phasecoder/physical_tasks.json)
+LOCATA의 종전 eval 결과에서 방향 반전과 no-source를 관찰한 후 dev에서 signed 판독과 공통 gain을 정했다. 그 뒤 고정한 규칙의 단일 음원 방위각 ±10° 성공은 새 합성 32/32, 이전에 노출된 측정 좌표 195/208이었다. [좌표 선택 이력](../../configs/phasecoder_locata_transfer.json) 외부 RSL의 80개 녹음·12,220개 활성 프레임에서 원래 입력 gain은 9,107개, 전 채널 공통 peak 정규화는 9,461개 성공했다. 같은 raw logits에 notebook 표시 각도를 적용하면 22개다. LOCATA 거리의 공개 표시 중심 기준 조건부 MAE는 0.912 m(206/208 방출)였다. 고도 head의 수치 일치와 방향 반응은 검사했지만 학습 label의 정확한 bin 경계가 없어 공식 고도 MAE는 미확정이다. 지정 네 코퍼스의 특징 probe에는 물리 위치 정답이 없다. [원시 head와 좌표](validation/phasecoder/results.json) · [gain·거리 판독](validation/phasecoder/physical_tasks.json)
 
 ### ArrayDPS
 
@@ -59,7 +61,7 @@ CPU 테스트 234개 통과, 환경 의존 테스트 1개 skip. CUDA 회귀 테�
 
 동기화된 [B,7,L]을 FFT 512/hop 256으로 변환해 기준 mic의 크기로 정규화하고 RI를 [B,F,T,14]로 배열한다. Small 8층, hidden 96, FF192, squeeze8, 4 heads. frequency conv → shared full-band → frequency conv → per-frequency temporal attention → conv FFN 순서로 residual을 적용하고, 복소 출력 2개를 역정규화·iSTFT한다. 감독 학습은 simulation의 두 화자 이미지와 PIT negative source-aggregated SDR을 사용했다. 동일 가중치에서 공식 블록 출력·입력 미분 차이는 0이었다. 로컬 1 epoch·20,000 mixtures·10,000 updates를 동결했다. 16 kHz 7채널 LibriCSS task 설정과 공식 저장소의 8 kHz 기본값을 구분한다. 시험 시 제공된 경계 안에서 파형 에너지로 출력을 선택한다. [공식 구현](https://github.com/Audio-WestlakeU/NBSS) · [원 논문](https://doi.org/10.1109/TASLP.2024.3357036) · [공식 블록과 미분](validation/spatial_parity.json)
 
-동일한 원래 BLSTM/Kaldi ASR에서 54개 테스트 녹음, 9개 독립 parent, 4,479개 발화·96,585단어. 원음 25,550편집(26.45%, 95% CI 24.41–29.24), energy 21,613편집(22.38%, 20.63–24.55), 참조 전사를 본 출력 oracle 19,798편집(20.50%, 18.85–22.64). 원래 계산을 112개 발화에서 다시 돌려 파형·ASR을 확인하고 모든 보존 배치의 실제 전사를 재채점했다. [발화별 원문·전사·출력 선택](libricss_asr.csv.gz) · [불확실성](observation_checks.json)
+동일한 원래 BLSTM/Kaldi ASR에서 54개 테스트 녹음, 9개 독립 parent, 4,479개 발화·96,585단어. 원음 25,550편집(26.45%, 95% CI 24.41–29.24), energy 21,613편집(22.38%, 20.63–24.55), 참조 전사를 본 출력 oracle 19,798편집(20.50%, 18.85–22.64). 최종 감사에서 4,479개 모두 원음부터 분리·디코딩한 결과 두 파형 SHA·energy 선택·두 전사가 발화별로 일치했다. 원음 제어군의 전사는 보존 결과를 재채점했다. [전체 재실행·원문 검산](../metrics/final_implementation_audit/spatial_release_score.json) [발화별 원문·전사·출력 선택](libricss_asr.csv.gz) · [불확실성](observation_checks.json)
 
 ## 지정 코퍼스와 평가 가능 범위
 

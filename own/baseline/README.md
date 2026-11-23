@@ -1,5 +1,7 @@
 # Multi-speaker baselines on four local corpora
 
+[6종 독립 구현 최종 감사](docs/final_audit/report.md)에는 모델별 판정, 공식 구현과의 수치 대조, 전체 LibriCSS 재실행, 수정 커밋 및 비교 가능한 조건이 있다.
+
 2026-11-23 재분석은 [6종 재현 평가 PDF](results/baseline_reanalysis/evaluation_report.pdf), [Research Observation Report와 Q1–Q7 PDF](results/baseline_reanalysis/research_observation_report.pdf), [원자료·재현 절차](results/baseline_reanalysis/reproduction.md)에 있다. SCOPE의 No-Go 기록은 보존 커밋 `9d803d44c`와 [별도 보고서](results/observations/scope_feasibility.md)에서 확인할 수 있다.
 
 현행 비교 대상은 **Beyond DER, MCA-DCF-DS, SpatialNet, PATSE, PhaseCoder, ArrayDPS** 여섯 방법이다. LibriCSS, MCoRec, NOTSOFAR, WOLF에서 각 모델의 입력 조건과 정답이 맞는 경우를 평가한다. RAISE는 연구자의 결정으로 비교 대상에서 제외했다.
