@@ -88,7 +88,7 @@ def main():
          'Compared to one native physical batch. The in-memory capacity test and matched held-out DER are reported separately.','beyond_batch_fix.json / beyond_capacity.json'),
         ('PhaseCoder','Coordinate ownership of release tokens',f'{phase["parity"]["patch_geometry_index_disagreements"]}/{phase["parity"]["total"]} mismatched',
          'One coordinate per input microphone in optional paper_frame_major mode.',
-         'Preserve released layout in official-weight baseline. Replacing it reduced held-out analytic and recorded azimuth accuracy.',
+         'Preserve released layout in official-weight baseline. Replacing it reduced accuracy on held-out synthetic bearings and previously exposed LOCATA recordings.',
          'phasecoder/results.json'),
         ('ArrayDPS','Release CLI prior parameter graph',f'{prior_check["legacy"]["matching_scores"]}/11 hashes, max waveform error {prior_check["legacy"]["reference_image_max_abs"]:.6f}',
          f'11/11 hashes, max waveform error {cli["reference_image_max_abs"]}',
