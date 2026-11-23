@@ -234,7 +234,10 @@ def main():
         group=[v for v in paired['cases'] if v['dataset']==ds]
         delta=lambda v:v['corrected']['oracle']['errors']-v['legacy']['oracle']['errors']
         top=max(group,key=lambda v:abs(delta(v)))
-        r.p(f'{ds}: {sum(delta(v)<0 for v in group)} clips had fewer word edits after the graph fix, {sum(delta(v)==0 for v in group)} tied and {sum(delta(v)>0 for v in group)} had more. The largest absolute change was {delta(top):+d} edits in case {top["case"]} ({top["session"]}).')
+        observed=read(A/f'arraydps/meetings/case_{top["case"]:02d}/score.json')
+        h=max((v.split() for v in observed['scores']['oracle']['hyp'].values()),key=len)
+        bigram=max(Counter(zip(h,h[1:])).values(),default=0)
+        r.p(f'{ds}: {sum(delta(v)<0 for v in group)} clips had fewer word edits after the graph fix, {sum(delta(v)==0 for v in group)} tied and {sum(delta(v)>0 for v in group)} had more. The largest absolute change was {delta(top):+d} edits in case {top["case"]} ({top["session"]}). Insertions in that case changed from {top["legacy"]["oracle"]["insertions"]} to {top["corrected"]["oracle"]["insertions"]}. The longest revised output contained {len(h)} words and its most frequent consecutive word pair occurred {bigram} times.')
     proof(r,['arraydps/meetings/paired.json','arraydps/scene0/release_pair.json','arraydps/scene0/release_probe_native.json','arraydps/scene0/release_probe_frozen.json'])
     page(r,'Reproduction and paper-to-code index')
     r.p('From the own/baseline directory, use bash scripts/independent_audit.sh followed by spatial, mca, patse, beyond, phase, array, array-meetings, equations, rescore or tests. For a clean waveform replay set INDEPENDENT_AUDIT_DIR to a new writable directory. Keep the original assets on their registered paths. The report stage reads the archived delivery and validates all forty SpatialNet test batches.')
