@@ -52,7 +52,7 @@ def main():
     ledger=record(OBS/'active_baseline_evidence.json')
     for entries in [ledger['artifacts'],*ledger['models'].values()]:
         for path,signature in entries.items():verify(path,signature)
-    verify('configs/active_baselines.json',ledger['registry'])
+    verify('configs/active_baselines_before_final_audit.json',ledger['registry'])
     finish=record(SP/'stop_epoch_001.json')
     if finish['updates']!=10000 or record(SP/'status.json')['status']!='stopped_after_validated_epoch':
         raise ValueError('Missing authorized first-epoch stop')

@@ -16,7 +16,7 @@
       "weights": "SC predecessor initialized the local NSD and shared Conformer trunk. The 12.8 s four-speaker replacement was selected on validation scenes disjoint from training; controlled source identities and real-session output were checked separately. The local teacher and student have separate provenance.",
       "inference": "baselines/mca_dcf_ds/infer_four_stream.py",
       "training": "baselines/mca_dcf_ds/repair_spatial_transfer.py",
-      "evidence": ["results/metrics/baseline_qualification/mca_four/summary.json", "results/metrics/baseline_qualification/mca_four/MTG_32000/complete.json", "results/metrics/baseline_qualification/mca_four/MTG_32000/word_scores.json"]
+      "evidence": ["results/metrics/baseline_qualification/mca_spatial_repair/summary.json", "results/metrics/baseline_qualification/mca_spatial_repair/MTG_32000/complete.json", "results/metrics/paper_qualification/mca/scores.json"]
     },
     {
       "id": "spatialnet",
@@ -24,15 +24,15 @@
       "weights": "Local supervised Small weights, resumed from 2,100 updates with original optimizer, sampler and room simulation. Large has an eight-update checkpoint. Use the registered epoch validation for the current Small condition.",
       "inference": "baselines/spatialnet/continuous.py",
       "training": "baselines/spatialnet/train_streaming.py",
-      "evidence": ["results/metrics/baseline_qualification/spatialnet/summary.json", "results/metrics/spatialnet_intermediate_dev/2100/summary.json", "results/metrics/spatialnet_full_source_recovery/milestone_2100.json"]
+      "evidence": ["results/metrics/spatialnet_full_source_recovery/epoch_001.json", "results/metrics/paper_qualification/spatialnet/test_complete.json", "results/metrics/paper_qualification/spatialnet/test/scores.json"]
     },
     {
       "id": "patse",
       "role": "Conditional target extraction with measured target direction",
-      "weights": "Locally supervised PATSE after 2,152 real optimizer updates over 71 simulated rooms, starting with TIGER weights. No author PATSE checkpoint. All 2,593 exported tensors were checked against the native optimizer checkpoint.",
+      "weights": "Locally trained TIGER-initialized PATSE. Development loss selected rooms_77.pt at 2,323 updates from a continuation of room_71.pt.",
       "inference": "baselines/patse/supervised_inference.py",
-      "training": "baselines/patse/train_dialogues.py",
-      "evidence": ["results/metrics/baseline_qualification/patse/export.json", "results/metrics/baseline_qualification/patse/summary.json", "results/metrics/baseline_qualification/patse/targets.csv"]
+      "training": "experiments/patse_target_validation.py",
+      "evidence": ["results/metrics/four_model_validation/patse/selected.json", "results/metrics/four_model_validation/patse/plan.json", "results/metrics/four_model_validation/patse/targets.jsonl"]
     },
     {
       "id": "phasecoder",
@@ -48,7 +48,7 @@
       "weights": "Official pretrained anechoic waveform EMA, 434 tensors restored.",
       "inference": "baselines/arraydps/run.py",
       "training": "vendor/arraydps/train.py",
-      "evidence": ["results/metrics/arraydps_local_notsofar/summary.json", "results/metrics/arraydps_libricss_pilot/run.json"]
+      "evidence": ["results/metrics/independent_audit/arraydps/scene0/release_cli.json", "results/metrics/independent_audit/arraydps/meetings/summary.json"]
     }
   ],
   "retired": {"raise": "Excluded from the active comparison by user decision. Historical source and results are archived."}

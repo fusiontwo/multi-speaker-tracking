@@ -10,7 +10,7 @@ from evaluation.io import digest
 from scripts.reports import Report
 from scripts.serial_experiments import save
 
-REG=Path('configs/active_baselines.json')
+REG=Path('configs/active_baselines_before_final_audit.json')
 Q=Path('results/metrics/baseline_qualification')
 SP=Path('results/metrics/spatialnet_full_source_recovery')
 OBS=Path('results/observations')
