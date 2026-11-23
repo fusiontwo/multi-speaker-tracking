@@ -28,11 +28,11 @@ def main():
     blocks = []
     i = 0
     figures = {
-        "Six baselines": "six_baselines",
-        "Observation 1": "01_failure_landscape",
-        "Observation 2": "02_speaker_coverage",
-        "Observation 3": "04_target_access",
-        "Observation 4": "S1_spatial_evidence",
+        "Six baselines": "01_six_baselines",
+        "Observation 1": "02_failure_landscape",
+        "Observation 2": "03_speaker_coverage",
+        "Observation 3": "05_target_access",
+        "Observation 4": "06_spatial_conditions",
     }
     while i < len(md):
         s = md[i]
@@ -56,8 +56,6 @@ def main():
             key = next((k for k in figures if name.startswith(k)), None)
             if key:
                 folder = "figures_supplementary" if figures[key].startswith("S") else "figures_main"
-                if key == "Six baselines":
-                    folder = "tables"
                 p = OUT / folder / (figures[key] + ".svg")
                 blocks.append(f'<img src="{p.as_uri()}" alt="{escape(key)}">')
         elif s.startswith("- "):

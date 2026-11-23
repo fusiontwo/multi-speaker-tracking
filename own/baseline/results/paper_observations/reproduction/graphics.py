@@ -61,7 +61,7 @@ def page(h):
 
 def panel(f, box, letter):
     ax = f.add_axes(box)
-    ax.text(0, 1.035, f"({letter})", transform=ax.transAxes, weight="bold", fontsize=9.6, va="bottom")
+    ax.set_gid(letter)
     return ax
 
 
@@ -76,21 +76,25 @@ def caption(f, label, prose, top, renderer):
 
     x = 0.028 * w
     right = 0.972 * w
-    label_width = width(label + "  ", bold)
-    f.text(x / w, top / h, label, fontsize=size, weight="bold", va="top")
-    offset = label_width
+    first = width(label + "  ", bold)
+    rows = []
     row = ""
-    y = top
     for word in prose.split():
         trial = (row + " " + word).strip()
-        if row and x + offset + width(trial, normal) > right:
-            f.text((x + offset) / w, y / h, row, fontsize=size, va="top")
-            offset = 0
-            y -= size * 1.22 / 72
+        if row and width(trial, normal) + (first if not rows else 0) > right - x:
+            rows.append(row)
             row = word
         else:
             row = trial
-    f.text((x + offset) / w, y / h, row, fontsize=size, va="top")
+    rows.append(row)
+    for idx, row in enumerate(rows):
+        y = top - idx * size * 1.24 / 72
+        if idx == 0:
+            start = (w - width(row, normal) - first) / 2
+            f.text(start / w, y / h, label, fontsize=size, weight="bold", va="top")
+            f.text((start + first) / w, y / h, row, fontsize=size, va="top")
+        else:
+            f.text(0.5, y / h, row, fontsize=size, ha="center", va="top")
     return y - size * 1.28 / 72
 
 
@@ -110,6 +114,31 @@ def export(f, name, folder="figures_main"):
     boxes = [ax.get_tightbbox(renderer) for ax in f.axes]
     boxes += [artist.get_window_extent(renderer) for artist in [*f.texts, *f.artists, *f.legends]]
     content = Bbox.union(boxes).transformed(f.dpi_scale_trans.inverted())
+    subtitles = {
+        "02_failure_landscape": ("A missed interjection", "Activity during missed turns"),
+        "03_speaker_coverage": ("Speaker participation", "Matched miss-rate gap"),
+        "04_model_comparison": ("LibriCSS · 36 turns", "NOTSOFAR · 61 turns"),
+        "05_target_access": ("32 missed turns", "All 64 sampled turns"),
+        "06_spatial_conditions": ("PATSE · six simulated rooms", "SpatialNet · LibriCSS"),
+        "07_attributed_recovery": ("Speaker attribution in clips", "Recovery on continuous meetings"),
+        "S1_spatial_evidence": ("PATSE target quality", "PhaseCoder speaker identification"),
+        "S2_microphone_budget": ("Four versus seven microphones", "Oracle runtime budgets"),
+        "S3_which_recordings": ("Selected recordings", "Matched-budget recovery"),
+    }
+    if name in subtitles:
+        ypos = content.y0 - 0.075
+        for i, (ax, title) in enumerate(zip(f.axes, subtitles[name], strict=True)):
+            center = [0.27, 0.77][i]
+            f.text(
+                center,
+                ypos / f.get_figheight(),
+                f"({ax.get_gid()})  {title}",
+                ha="center",
+                va="top",
+                fontsize=9.3,
+                weight="bold",
+            )
+        content.y0 = ypos - 0.165
     floor = caption(f, label, prose, content.y0 - 0.13, renderer)
     frame = Bbox.from_extents(0, floor - 0.045, 7.1, content.y1 + 0.09)
     for ext in ["pdf", "svg", "png"]:
@@ -205,7 +234,7 @@ def landscape():
         columnspacing=1.5,
         handlelength=1.4,
     )
-    export(f, "01_failure_landscape")
+    export(f, "02_failure_landscape")
 
 
 def coverage():
@@ -271,7 +300,7 @@ def coverage():
         xlabel="Adjusted miss-rate gap (percentage points)",
     )
     grid(b)
-    export(f, "02_speaker_coverage")
+    export(f, "03_speaker_coverage")
 
 
 def matched():
@@ -304,7 +333,7 @@ def matched():
             xlabel=f"Lost  ←  {label} turns  →  Gained",
         )
         grid(ax)
-    export(f, "03_model_comparison")
+    export(f, "04_model_comparison")
 
 
 def target():
@@ -370,7 +399,7 @@ def target():
         columnspacing=1.1,
         handletextpad=0.2,
     )
-    export(f, "04_target_access")
+    export(f, "05_target_access")
 
 
 def overview():

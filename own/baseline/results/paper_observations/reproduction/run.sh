@@ -24,5 +24,5 @@ else
   cp "$archive_dir/06_recoverability/target_probe.csv.gz" "$PAPER_OBS_OUT/06_recoverability/"
 fi
 bash "$repro_dir/prepare_fonts.sh"
-for job in channels cases derive thresholds sensitivity capacity probe_summary physical evidence_view graphics supplement collection report_pdf provenance validate; do "$cpu" "$repro_dir/$job.py"; done
+for job in channels cases derive thresholds sensitivity capacity probe_summary physical evidence_view graphics supplement paired_observations core_metrics collection report_pdf provenance validate; do "$cpu" "$repro_dir/$job.py"; done
 echo "Reproduced observations in $PAPER_OBS_OUT"

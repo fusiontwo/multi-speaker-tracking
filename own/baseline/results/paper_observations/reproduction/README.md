@@ -27,13 +27,15 @@ bash "$P/reproduction/prepare_fonts.sh"
 .venv/bin/python "$P/reproduction/evidence_view.py"
 .venv/bin/python "$P/reproduction/graphics.py"
 .venv/bin/python "$P/reproduction/supplement.py"
+.venv/bin/python "$P/reproduction/paired_observations.py"
+.venv/bin/python "$P/reproduction/core_metrics.py"
 .venv/bin/python "$P/reproduction/collection.py"
 .venv/bin/python "$P/reproduction/report_pdf.py"
 .venv/bin/python "$P/reproduction/validate.py"
 ```
 
-The font preparation script uses the checksum-verified Microsoft Times New Roman core-font archive and extracts the original TTF files into the ignored project runtime directory. Set `PAPER_TIMES_DIR` to a directory containing the same four verified faces to run offline. No system-wide installation is used. The figures are 7.1 inches wide, with TrueType subsets in the vector PDFs, outlined glyphs in the SVGs and 360-dpi PNGs. Source labels and captions remain editable in Python. The seven-page PDF collection contains the standalone vector pages.
+The font preparation script uses the checksum-verified Microsoft Times New Roman core-font archive and extracts the original TTF files into the ignored project runtime directory. Set `PAPER_TIMES_DIR` to a directory containing the same four verified faces to run offline. No system-wide installation is used. The figures are 7.1 inches wide, with TrueType subsets in the vector PDFs, outlined glyphs in the SVGs and 360-dpi PNGs. Source labels and captions remain editable in Python. The eleven-page PDF collection contains the standalone vector pages.
 
-Validation checks the stable 64-turn sample, recomputes word edit counts, reintegrates activity intervals, checks the 61-turn cross-model join and physically contained ID windows, rasterizes all seven plates and rejects off-page words or font substitutions. The resampling unit is the meeting, LibriCSS parent session or simulated room. Seed 20261123 controls 2,000 paired bootstrap draws and the target-access draw. The original inference and native decoder retain seed 2026.
+Validation checks the stable 64-turn sample, recomputes word edit counts, reintegrates activity intervals, checks the 61-turn cross-model join and physically contained ID windows, rasterizes all eleven plates and rejects off-page words or font substitutions. The resampling unit is the meeting, LibriCSS parent session or simulated room. Seed 20261123 controls 2,000 paired bootstrap draws and the target-access draw. The original inference and native decoder retain seed 2026.
 
 [Source index](../00_inventory/source_index.csv) · [WOLF sample hashes and channel paths](../00_inventory/wolf_sample_ranges.csv) · [Six checkpoint and config hashes](../00_inventory/checkpoints.csv) · [Software and hardware](environment.json) · [Independent checks](validation.json) · [Clean replay file hashes](clean_replay.csv) · [Full regression log](regression.log)

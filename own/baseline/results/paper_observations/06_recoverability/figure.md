@@ -1,7 +1,9 @@
-# Fig. 4 · Target access and mandatory replacement
+# Figs. 5 and 7 · Target access and attributed recovery
 
-[Open the plate with its English caption](../figures_main/04_target_access.pdf)
+[Open the plate with its English caption](../figures_main/05_target_access.pdf)
 
 Each of four meetings supplies eight insufficiently tracked and eight adequately tracked turns selected by seeded hash. Each turn has six true-boundary decodes from raw mic 0, four MCA streams and the target wearable. Panel (a) lets an offline oracle keep the old result and add options cumulatively. Panel (b) replaces the output for every sampled turn, including the 16 originally correct turns. Reading 29/32 as deployable recovery would assume access to timing, the desired wearable and reference words. Common short words, wearable bleed and changed ASR context limit causal attribution.
 
 [Exact source ranges and words](target_probe.csv.gz) · [Outcome by intervention](../tables/timing_target.csv) · [Phrase sensitivity](../tables/probe_phrase_sensitivity.csv)
+
+**Attributed recovery.** The first panel of Fig. 7 follows a fixed denominator per corpus. It requires exact words after separation, then the same speaker slot under the whole-meeting map plus at least 50% target activity coverage, then zero insertions from unassigned streams anywhere in the clip. This last condition does not certify that every concurrent speaker’s transcript survived. The trajectory is 15 → 12 → 3 on 33 originally incorrect LibriCSS turns and 10 → 6 → 4 on 55 originally incorrect NOTSOFAR turns. In a separate four-meeting test with the estimated boundaries held fixed, 78/361 initially incorrect transcripts were recovered on adequately tracked speakers, compared with 1/120 on inadequately tracked speakers. The cluster intervals for these rates are 14.7–27.3% and 0–2.9%. [Fig. 7](../figures_main/07_attributed_recovery.pdf) · [Numerators, denominators and intervals](../tables/attributed_recovery.csv)

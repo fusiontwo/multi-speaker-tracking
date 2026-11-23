@@ -4,9 +4,9 @@
 
 | Observation | 직접 측정한 근거 | 논문용 Figure |
 |---|---|---|
-| **An occupied output slot is a poor proxy for recoverable speaker activity.** | 같은 NOTSOFAR 93회의에서 Community-1이 놓친 9,000개 중 8,729개(97.0%)에 다른 슬롯이 있었다. 이미 포착한 동시 화자들의 활동을 보존하면, 이상적으로 재배정해도 충분한 슬롯 시간이 남는 발화는 4,629개(51.4%)다. 로컬 MCA에서도 96.1%에서 27.6%로 줄었다. 별도 4회의에서 분리 후 정확해진 전사 79개 중 78개는 원래부터 올바른 활동 트랙이 있었다. | [Fig. 1 · Where the pipeline fails](../figures_main/01_failure_landscape.pdf) |
-| **Low-participation speakers lose coverage even within comparable turns.** | 같은 회의·발화 길이·중첩 구간에서 비교한 하위 대 상위 발화시간 사분위의 누락률 차이는 Community-1 **+19.0%p** [14.5, 23.3], 로컬 MCA **+11.5%p** [4.6, 19.1]였다. 439개 회의-화자, 공통 지지가 있는 9,734개 발화에서 추정했다. | [Fig. 2 · Coverage by speaker](../figures_main/02_speaker_coverage.pdf) |
-| **Recovery depends on access to the intended speaker and on preserving correct outputs.** | 미검출 32개 발화에서 기존 정확 전사는 0개였다. 정답 경계와 원음·기존 MCA 슬롯 사이의 사후 선택으로 17개, 착용 마이크도 선택지에 넣으면 29개가 정확해졌다. 전체 균형 표본 64개에 정답 경계 원음만 일괄 적용하면 기존 정답 8개를 잃었다. | [Fig. 4 · Target access](../figures_main/04_target_access.pdf) |
+| **An occupied output slot is a poor proxy for recoverable speaker activity.** | 같은 NOTSOFAR 93회의에서 Community-1이 놓친 9,000개 중 8,729개(97.0%)에 다른 슬롯이 있었다. 이미 포착한 동시 화자들의 활동을 보존하면, 이상적으로 재배정해도 충분한 슬롯 시간이 남는 발화는 4,629개(51.4%)다. 로컬 MCA에서도 96.1%에서 27.6%로 줄었다. 별도 4회의에서 분리 후 정확해진 전사 79개 중 78개는 원래부터 올바른 활동 트랙이 있었다. | [Fig. 2 · Where the pipeline fails](../figures_main/02_failure_landscape.pdf) |
+| **Low-participation speakers lose coverage even within comparable turns.** | 같은 회의·발화 길이·중첩 구간에서 비교한 하위 대 상위 발화시간 사분위의 누락률 차이는 Community-1 **+19.0%p** [14.5, 23.3], 로컬 MCA **+11.5%p** [4.6, 19.1]였다. 439개 회의-화자, 공통 지지가 있는 9,734개 발화에서 추정했다. | [Fig. 3 · Coverage by speaker](../figures_main/03_speaker_coverage.pdf) |
+| **Recovery depends on access to the intended speaker and on preserving correct outputs.** | 미검출 32개 발화에서 기존 정확 전사는 0개였다. 정답 경계와 원음·기존 MCA 슬롯 사이의 사후 선택으로 17개, 착용 마이크도 선택지에 넣으면 29개가 정확해졌다. 전체 균형 표본 64개에 정답 경계 원음만 일괄 적용하면 기존 정답 8개를 잃었다. | [Fig. 5 · Target access](../figures_main/05_target_access.pdf) |
 
 **The most promising research problem.** 이미 다른 사람이 말하고 있는 시간에 과소대표 화자의 활동을 추가하면서, 기존에 올바르게 포착한 동시 화자의 활동과 단어를 보존할 수 있는가? 방향 A(화자별 누락 탐색)를 주 문제로, 방향 E(복구로 인한 훼손)를 성공 조건으로 선정한다. **문제 검증은 GO, 구현 방법의 채택은 보류**한다. 실제 시스템이 정답 경계·화자·참조 전사 없이 이 여지를 실현하는지는 열려 있다.
 
@@ -27,13 +27,15 @@
 
 ## Six baselines on the same meeting turns
 
-18개 NOTSOFAR 클립의 61개 참조 발화를 녹음 ID·발화 ID·샘플 시각으로 연결했다. 같은 ASR 평가에서 기존 오답 55개 중 세 분리기 중 하나라도 정확한 전사를 낸 발화는 **11개**였다. SpatialNet은 2개를 복구하고 기존 정답 1개를 잃었다. 로컬 MCA는 10개를 복구하고 1개를 잃었고, ArrayDPS는 2개를 복구하고 기존 정답 6개 전부를 잃었다. 기존 분석의 12개 복구는 마이크 1 단독 행동까지 포함한 합집합이다. 해석 단위는 선택된 발화이며 61개 중 43개는 클립이 참조 발화 경계를 잘랐다. [Table 1 · 여섯 모델](../tables/six_baselines.pdf) · [Fig. 3 · 직접 비교](../figures_main/03_model_comparison.pdf)
+[Fig. 1 · 6개 모델의 핵심 지표](../figures_main/01_six_baselines.pdf)는 네 패널에 공통 조건을 명시했다. LibriCSS 18개 클립에서 MCA는 틀렸던 전사 15개를 정확히 복구했지만 미배정 출력 등의 삽입까지 채점한 cpWER은 118.6%였다(원음 61.1%). 같은 평가 규칙의 NOTSOFAR 18개 클립에서는 61.8%에서 54.1%로 낮아졌다. 별도 NOTSOFAR 93회의·45,185.05 참조 화자-초에서 DER은 Community-1 27.2%, 로컬 MCA 42.3%, 로컬 Beyond DER 67.9%였다. PATSE 패널은 실제 제공된 목표 방위, PhaseCoder 패널은 RSL2019의 측정 방위와 기존 signed 좌표 규약을 사용한다. [전사 분모·삽입 포함](../tables/core_transcription.csv) · [회의별 DER](../01_failure_landscape/core_der_by_meeting.csv.gz) · [거리별 정위 결과](../tables/core_localization.csv)
+
+18개 NOTSOFAR 클립의 61개 참조 발화를 녹음 ID·발화 ID·샘플 시각으로 연결했다. 같은 ASR 평가에서 기존 오답 55개 중 세 분리기 중 하나라도 정확한 전사를 낸 발화는 **11개**였다. SpatialNet은 2개를 복구하고 기존 정답 1개를 잃었다. 로컬 MCA는 10개를 복구하고 1개를 잃었고, ArrayDPS는 2개를 복구하고 기존 정답 6개 전부를 잃었다. 기존 분석의 12개 복구는 마이크 1 단독 행동까지 포함한 합집합이다. 해석 단위는 선택된 발화이며 61개 중 43개는 클립이 참조 발화 경계를 잘랐다. [Table 1 · 여섯 모델](../tables/six_baselines.pdf) · [Fig. 4 · 직접 비교](../figures_main/04_model_comparison.pdf)
 
 MCA가 복구한 10개에 회의 전체에서 일관된 화자 ID와 절반 이상의 활동 커버리지를 함께 요구하면 6개가 남는다. 해당 클립에서 미배정 출력의 추가 단어까지 배제하면 4개다. 이 4개도 동시 화자의 모든 단어를 보존했다는 보장은 없다. 고정된 Beyond DER 로컬 활동 트랙은 61개 중 26개를 절반 이상 포착했다. PhaseCoder에는 발화 키가 같은 신원 시험 33개가 있지만 실제 특징 창 전체가 클립 안에 있는 12개에서만 비교할 수 있다. 이 중 8개에서 ID가 맞았다. PATSE에 필요한 실제 타깃 방위는 확보되지 않았다. 이 자료에서 판별해야 할 빈틈은 **누구의 발화가 추가됐으며 그때 기존 화자 출력이 보존됐는지 동시에 확인하는 것**이다. 여섯 모델 전체의 우열을 나타내는 단일 점수는 정의되지 않는다. [시간·출력·ID 연결 원자료](../05_model_complementarity/model_evidence_by_turn.csv.gz) · [모델 자격과 감사 범위](../00_inventory/qualified_scope.csv)
 
 ## Observation 1 — An occupied output slot is a poor proxy for recoverable speaker activity.
 
-**Question and setup.** 발화가 누락된 시점에 시스템이 조용했는가, 아니면 다른 사람이 슬롯을 쓰고 있었는가? 네 회의·17개 회의-화자·610개 유단어 발화에 대해 MCA 활동 ID를 단어 채점까지 고정했다. 발화당 처음 실패한 단계 하나에 귀속했다. 전체 활동 시간이 부족한 1개, 수적으로 슬롯이 모자란 상태가 미포착 시간의 절반을 넘는 65개, 나머지 배정 불일치 57개, 충분히 포착했으나 단어 오류가 있는 294개, 활동·전사 모두 정확한 193개였다. 417개 종단 실패 중 70.5% [66.1, 77.8]는 활동 단계를 통과했다. 활동을 충분히 포착한 487개 안에서의 정확 전사율은 39.6%다. 음성 분리와 인식기 중 어느 쪽이 294개의 원인인지는 이 조인만으로 식별할 수 없다. [Fig. 1](../figures_main/01_failure_landscape.pdf) · [단계 전이](../tables/stage_changes.csv) · [조건부 분모](../tables/conditional_landscape.csv)
+**Question and setup.** 발화가 누락된 시점에 시스템이 조용했는가, 아니면 다른 사람이 슬롯을 쓰고 있었는가? 네 회의·17개 회의-화자·610개 유단어 발화에 대해 MCA 활동 ID를 단어 채점까지 고정했다. 발화당 처음 실패한 단계 하나에 귀속했다. 전체 활동 시간이 부족한 1개, 수적으로 슬롯이 모자란 상태가 미포착 시간의 절반을 넘는 65개, 나머지 배정 불일치 57개, 충분히 포착했으나 단어 오류가 있는 294개, 활동·전사 모두 정확한 193개였다. 417개 종단 실패 중 70.5% [66.1, 77.8]는 활동 단계를 통과했다. 활동을 충분히 포착한 487개 안에서의 정확 전사율은 39.6%다. 음성 분리와 인식기 중 어느 쪽이 294개의 원인인지는 이 조인만으로 식별할 수 없다. [Fig. 2](../figures_main/02_failure_landscape.pdf) · [단계 전이](../tables/stage_changes.csv) · [조건부 분모](../tables/conditional_landscape.csv)
 
 **Evidence and interpretation.** 추정 RTTM을 고정하고 분리 음성만 바꾸면 정확 전사 79개를 얻고 13개를 잃는다. 그중 원래부터 커버되던 트랙에서 78개를 얻고 11개를 잃었다. 이는 새로운 트랙을 생성하지 않는 경로에서 생긴 전사 개선이다. 더 넓은 93회의에서 Community-1의 9,000개 미포착 중 순수 시간 부족이 225개, 이미 올바르게 포착한 다른 화자를 유지할 때 슬롯 시간이 부족한 경우가 4,146개, 이론적으로 재배정할 시간이 충분한 경우가 4,629개였다. MCA는 각 170, 8,354, 3,244개였다. 5% 미만의 심각한 누락으로 제한해도 보호 후 사용 가능한 시간 비율은 각각 49.0%, 26.0%다. 한편 회의 전체에서 매핑할 ID 자체가 없었던 발화는 각 1,126개와 3,101개였다. 추가 동시 **활동량**과 신규 **영구 ID**의 수는 서로 다른 측정치다. [시간 수용량 원자료](../06_recoverability/temporal_capacity.csv.gz) · [보호 조건별 상한](../tables/protected_capacity.csv)
 
@@ -41,7 +43,7 @@ MCA가 복구한 10개에 회의 전체에서 일관된 화자 ID와 절반 이�
 
 ## Observation 2 — Low-participation speakers lose coverage even within comparable turns.
 
-**Question and setup.** 적게 말하는 화자가 짧거나 겹친 말을 많이 해서만 손실이 커지는가? 전체 회의 내 합집합 발화시간으로 각 화자의 순위를 정했다. 동일한 회의 × 4개 길이 구간 × 4개 중첩 구간 안에서 하위·상위 사분위가 모두 있는 772개 셀에 각 셀의 두 집단 발화 수로 가중했다. 동일 입력·시간·정답의 두 시스템을 비교했다. [Fig. 2](../figures_main/02_speaker_coverage.pdf) · [귀환 시점·매크로 평균](../02_speaker_coverage/strata.csv)
+**Question and setup.** 적게 말하는 화자가 짧거나 겹친 말을 많이 해서만 손실이 커지는가? 전체 회의 내 합집합 발화시간으로 각 화자의 순위를 정했다. 동일한 회의 × 4개 길이 구간 × 4개 중첩 구간 안에서 하위·상위 사분위가 모두 있는 772개 셀에 각 셀의 두 집단 발화 수로 가중했다. 동일 입력·시간·정답의 두 시스템을 비교했다. [Fig. 3](../figures_main/03_speaker_coverage.pdf) · [귀환 시점·매크로 평균](../02_speaker_coverage/strata.csv)
 
 **Evidence.** Community-1에서 Q1 누락률 55.8% 대 Q4 26.7%였다. 회의·길이·중첩 보정 후 차이는 +19.0%p였다. MCA에서 보정 후 +11.5%p였다. 방을 재표집해도 각각 [14.1, 24.4] 및 [4.4, 18.9]%p였고, 어느 한 방을 제외해도 두 차이의 점추정치는 양수였다. Community-1의 시간 가중 화자 recall 76.2%가 화자별 균등 평균에서는 73.7%였다. MCA는 64.4%와 62.6%였다. 별도 LibriCSS에서 같은 7마이크 고정 행동은 최하 참여 사분위의 심각한 누락 135건 중 39건만 회복했다. 최상 사분위는 25건 중 17건이었다. 누락이 많은 집단과 같은 행동의 성공률이 높은 집단을 구분해야 한다. [통제 대조](../02_speaker_coverage/controlled.csv) · [방 민감도](../tables/room_sensitivity.csv) · [고정 행동의 사분위별 결과](../tables/coverage_and_compute.csv)
 
@@ -49,11 +51,13 @@ MCA가 복구한 10개에 회의 전체에서 일관된 화자 ID와 절반 이�
 
 ## Observation 3 — Target access changes the recovery ceiling, while mandatory reprocessing can destroy correct words.
 
-**Question and setup.** 같은 발화에서 정답 시간만 주거나 의도한 음원을 직접 들려주면 얼마나 바뀌는가? 회의당 충분히 포착된 8개와 미포착 8개를 전사 결과를 보지 않고 해시 순위로 뽑았다. 64개 발화 모두에서 마이크 0, 전체 네 MCA 스트림, 해당 화자의 착용 마이크를 GT 경계로 잘랐다. 원래 피크 정규화 PCM writer와 고정 organizer Whisper Large-v3로 384개 입력을 평가했다. 기존 경로는 추정 RTTM에서 나온 회의 단어 정렬이다. 정답 크롭은 경계와 인식기 문맥까지 바꾸므로 순수한 경계 인과 효과로 해석할 수 없다. [Fig. 4](../figures_main/04_target_access.pdf) · [원 음원·샘플 범위·전사](../06_recoverability/target_probe.csv.gz)
+**Question and setup.** 같은 발화에서 정답 시간만 주거나 의도한 음원을 직접 들려주면 얼마나 바뀌는가? 회의당 충분히 포착된 8개와 미포착 8개를 전사 결과를 보지 않고 해시 순위로 뽑았다. 64개 발화 모두에서 마이크 0, 전체 네 MCA 스트림, 해당 화자의 착용 마이크를 GT 경계로 잘랐다. 원래 피크 정규화 PCM writer와 고정 organizer Whisper Large-v3로 384개 입력을 평가했다. 기존 경로는 추정 RTTM에서 나온 회의 단어 정렬이다. 정답 크롭은 경계와 인식기 문맥까지 바꾸므로 순수한 경계 인과 효과로 해석할 수 없다. [Fig. 5](../figures_main/05_target_access.pdf) · [원 음원·샘플 범위·전사](../06_recoverability/target_probe.csv.gz)
 
 **Evidence.** 추정 경로, 정답 경계 마이크 0, 정답 경계의 매핑된 MCA 스트림, GT 전사로 최선의 MCA 스트림을 고른 경우, 착용 마이크에서 각각 **16, 23, 30, 36, 51/64**가 정확했다. 기존 결과를 유지할 수도 있는 사후 선택 상한은 16→31→40→53이다. 미포착 32개에서는 0→11→17→29였다. 이 중 2단어 이상이고 동시 타 화자와 동일한 전사가 없는 14개에서도 0→4→6→12다. 모든 발화를 정답 경계 마이크 0으로 교체하면 15개를 얻고 8개를 잃었다. 착용 마이크조차 기존 정답 1개를 잃었다. 네 회의뿐인 균형 표본에서 얻은 결과로 자연회의 발생률을 추정하지 않는다. [짝지은 진단](../tables/timing_target.csv) · [짧고 구분이 어려운 문구 제외](../tables/probe_phrase_sensitivity.csv)
 
-**Complementarity and alternative.** 동일 36개 크롭의 Word-ASR 비교에서 LibriCSS의 원래 오답 33개 중 하나 이상의 행동이 16개를 복구했다. MCA 단독이 15개였다. NOTSOFAR는 55개 중 12개, MCA 단독 10개였다. ArrayDPS는 두 데이터셋에서 각각 1개·2개를 복구하면서 기존 정답 3개·6개를 훼손했다. LibriCSS/NOTSOFAR의 MCA 복구 수 15/10은 원 녹음의 ID와 활동 커버리지를 요구하면 12/6, 해당 크롭의 추가 미배정 단어까지 없어야 하면 3/4로 줄었다. 범위가 참조 발화를 자른 NOTSOFAR 43개를 제외하면 MCA는 원래 오답 15개 중 3개를 복구했다. 다른 코퍼스에서 발생률이 다르므로 결과를 합산해 하나의 WER로 만들지 않았다. 두 그룹에서 원래 맞은 발화는 각각 3개와 6개뿐이다. 착용 마이크에도 누화가 있고, 흔한 짧은 단어의 일치만으로 화자 신원은 확정되지 않는다. [Fig. 3](../figures_main/03_model_comparison.pdf) · [독자적 기여와 피해](../tables/complementarity.csv) · [범위 민감도](../tables/crop_boundary_sensitivity.csv) · [실제 시간축 사례](../figures_main/01_failure_landscape.pdf)
+**Complementarity and alternative.** 동일 36개 크롭의 Word-ASR 비교에서 LibriCSS의 원래 오답 33개 중 하나 이상의 행동이 16개를 복구했다. MCA 단독이 15개였다. NOTSOFAR는 55개 중 12개, MCA 단독 10개였다. ArrayDPS는 두 데이터셋에서 각각 1개·2개를 복구하면서 기존 정답 3개·6개를 훼손했다. LibriCSS/NOTSOFAR의 MCA 복구 수 15/10은 원 녹음의 ID와 활동 커버리지를 요구하면 12/6, 해당 크롭의 추가 미배정 단어까지 없어야 하면 3/4로 줄었다. 범위가 참조 발화를 자른 NOTSOFAR 43개를 제외하면 MCA는 원래 오답 15개 중 3개를 복구했다. 다른 코퍼스에서 발생률이 다르므로 결과를 합산해 하나의 WER로 만들지 않았다. 두 그룹에서 원래 맞은 발화는 각각 3개와 6개뿐이다. 착용 마이크에도 누화가 있고, 흔한 짧은 단어의 일치만으로 화자 신원은 확정되지 않는다. [Fig. 4](../figures_main/04_model_comparison.pdf) · [독자적 기여와 피해](../tables/complementarity.csv) · [범위 민감도](../tables/crop_boundary_sensitivity.csv) · [실제 시간축 사례](../figures_main/02_failure_landscape.pdf)
+
+**전사가 맞은 발화의 귀속.** 로컬 MCA가 마이크 0에서 틀렸던 전사를 복구한 뒤, 같은 화자 트랙을 유지했는지와 미배정 스트림에서 추가 단어가 나왔는지를 차례로 확인했다. 해당 발화 수는 LibriCSS 15→12→3, NOTSOFAR 10→6→4였다. 별도 4회의의 추정 경계를 고정하면 분리 후 전사가 정확해진 비율은 충분히 검출된 화자에서 78/361(21.6%), 놓친 화자에서 1/120(0.8%)였다. [Fig. 7](../figures_main/07_attributed_recovery.pdf) · [분모와 신뢰구간](../tables/attributed_recovery.csv)
 
 **같은 시간에 타 화자도 손상됐는가?** 별도 4회의 610개 발화에서 MCA 분리로 정확해진 79개를 모든 동시 발화와 대조했다. 70개에 다른 사람이 말했고, 그 상대의 전사가 원래 정확했던 경우는 9개였다. 그중 1개에서 상대의 정답이 사라졌다. MTG_32319의 159.64–160.22초에 Chris의 긴 발화가 정확해지는 동시에 Sally의 “yeah”가 “yep”으로 바뀌었다. 최소 중첩을 100 ms 또는 250 ms로 두어도 이 사례와 분모는 같았다. 적절한 비교 대상이 9개뿐이어서 동시 화자 훼손의 모집단 빈도나 트랙 경쟁의 인과 효과는 추정하기 어렵다. [동시 발화 쌍 원자료](../06_recoverability/overlapping_turn_outcomes.csv.gz) · [분모와 시간 민감도](../tables/overlapping_turn_outcomes.csv)
 
@@ -65,9 +69,13 @@ MCA가 복구한 10개에 회의 전체에서 일관된 화자 ID와 절반 이�
 
 **Evidence.** 여섯 모의 방에서 고정 타깃의 PATSE 개선은 15°에서 −0.11 dB, 120°에서 +4.88 dB였다. 방 내 짝차이는 **+5.00 dB [3.88, 6.15]**이고, 120°→180° 차이는 +0.20 dB [−0.28, 0.66]였다. LibriCSS의 참조 경계에서 SpatialNet은 WER를 26.45%에서 22.38%로 낮췄다. 공간 처리의 WER 감소는 비중첩 +2.20%p에서 75–100% 중첩 +6.56%p였다. 이는 원음 대 전체 분리기 효과이며 공간 특징만의 인과 기여는 아니다. 129개 실회의에서 등록이 허용된 PhaseCoder의 신원 probe는 전체 12,778발화에서 52.52%, IPD는 53.21%였다. 짝차이 −0.69%p [−1.53, +0.25]. 이 신원 probe로 실제 방위 정확도를 측정할 수 없다. 기존 외부 RSL의 방위 bin 원자료에서는 signed convention·공통 gain으로 ±10° 성공 9,461/12,220이었다. 좌표 부호는 이전 LOCATA 평가 노출 후 개발 자료에서 고정했다. [각도 짝차이](../tables/paired_angle_effects.csv) · [공간 probe](../tables/phase_probe.csv) · [외부 물리 평가 복원](../tables/phase_azimuth.csv)
 
+**같은 혼합음에서 타깃만 바꿨을 때.** PATSE 출력이 두 방향 모두에서 해당 화자의 참조 음성과 더 유사한 방은 0°에서 0/6, 15°에서 3/6, 30°에서 5/6이었다. 측정한 45° 이상 각도에서는 여섯 방 모두 성공했다. 0°는 두 질의 입력이 같은 대조군이다. 별도의 LibriCSS에서 SpatialNet은 비중첩보다 75% 초과 중첩 구간에서 원음 대비 WER을 4.36%p 더 낮췄지만(부모 세션 짝지은 95% 구간 1.65–8.20), 높은 중첩 구간의 처리 후 WER은 71.29%였다. [Fig. 6](../figures_main/06_spatial_conditions.pdf) · [방별 결과](../tables/patse_paired_queries.csv) · [중첩 구간별 원점수](../tables/spatialnet_paired_wer.csv)
+
 **Systems counterexample.** 같은 물리 어레이와 화자 매핑에서 2·4·7채널 활동이 적절했던 발화는 1,264·4,189·4,293/4,479개였다. 절반 커버리지에서 2 또는 4채널만 성공하고 7채널은 실패한 발화는 0개였다. 연속 커버리지에서는 4채널이 276개 발화에서 더 높았고 그중 7개에서 5%p 넘게 높았다. 기준을 90%로 올리면 4채널만 성공한 17개와 7채널만 성공한 393개가 생겼다. 9개 OV30 녹음의 새 4채널 실험에서는 기존 배치와 넓은 두 배치가 792·790·789/873개를 포착했다. 넓은 첫 배치만 성공한 4개와 기존 배치만 성공한 6개가 서로 달랐으나, 7채널의 818개를 넘지 못했다. 전통 공간 후처리의 추가 RTF는 2/4/7마이크에서 .044/.069/.093이었다. 수음 배열이 다른 일반 모델의 결과로 확대할 수 없다. 감소한 실행 시간은 측정했지만 단말 소비전력·FLOPs는 N/A다. [짝지은 배치 대조](../tables/paired_layouts.csv) · [실측 RTF](../tables/channel_rtf.csv)
 
 **Objective and limitation.** 절반 예산에서 회복 **건수**를 우선하면 동적 oracle은 137개 회복·8개 훼손, 고정 7채널에 oracle 실행 여부를 결합하면 129·0이다. 순회복을 직접 최적화하면 각각 **134·0 대 129·0**이다. 전 예산에서 두 최적 정책은 150·1로 같았다. 무조건 7채널을 쓰면 150·7이다. 동적 선택에는 같은 순회복을 더 적은 비용으로 달성하는 이점도 있다. 전 예산에서 동적/고정 7채널의 사후 구매 비용은 2,188/2,495초였다. 절반 예산의 실제 low-margin 단일 채널 구성 정책은 순회복 100개로 입력 목록 순서의 7채널 정책의 27개를 넘었다. 이 차이는 어느 **회의**를 처리하느냐의 효과도 포함한다. 현 근거로 화자별 동적 스케줄러를 정당화하기 어렵다. [최적화 목적 검산](../07_compute_tradeoff/optimizer_recheck.csv) · [다른 정책과 비용](../07_compute_tradeoff/channel_policies.csv)
+
+**같은 녹음 구성과 비용에서의 대조.** 고정 7마이크로 26개 녹음에 같은 예산을 썼을 때, 입력 순서는 순복구 27개, 군집 구분이 어려운 녹음 우선은 100개였다. 26개를 무작위로 뽑으면 중앙값 69개, 후자와 동일한 여섯 중첩 조건별 녹음 수를 고정하면 92개였다. 조건을 맞춘 비용 충족 무작위 계획 9,990개의 중앙 95% 범위는 77–104개로 관측값 100개를 포함한다. 이 차이를 화자별 스케줄러 자체의 효과라고 확정할 근거는 부족하다. [Fig. S3](../figures_supplementary/S3_which_recordings.pdf) · [추출 규칙과 비용](../07_compute_tradeoff/figure.md) · [재표집 결과](../tables/budget_order_controls.csv)
 
 ## Negative results and scope of the six-model evidence
 

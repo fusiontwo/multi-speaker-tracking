@@ -121,15 +121,67 @@ def main():
         .all()
         .all()
     )
+    geometry = csv("tables/patse_paired_queries.csv")
+    assert geometry.groupby("angle").both_targets.sum().tolist() == [0, 3, 5, 6, 6, 6, 6, 6]
+    assert (
+        len(geometry) == 48
+        and geometry.both_targets.eq(geometry.first_target & geometry.second_target).all()
+    )
+    strata = csv("tables/spatialnet_paired_wer.csv")
+    assert strata.query("measure=='energy'").edits.sum() == 21613
+    assert strata.query("measure=='raw'").words.sum() == 96585
+    attribution = csv("tables/attributed_recovery.csv")
+    for corpus in ["libricss", "notsofar"]:
+        truth = em[(em.action == "mca") & (em.dataset == corpus)].iloc[0]
+        assert list(attribution[attribution.dataset == corpus]["count"]) == [
+            truth.gain,
+            truth.confirmed,
+            truth.clean_id_gain,
+        ]
+    control = csv("tables/budget_order_controls.csv").set_index("policy")
+    draws = csv("07_compute_tradeoff/random_fixed7_controls.csv.gz")
+    assert (draws.action_seconds <= control.action_cap_seconds.iloc[0]).all()
+    assert not draws.duplicated(["control", "draw"]).any()
+    for policy, g in draws.groupby("control"):
+        assert np.array_equal(
+            g.net.quantile([0.025, 0.5, 0.975]).to_numpy(),
+            control.loc[policy, ["low", "net", "high"]].to_numpy(),
+        )
+    assert (
+        control.loc["Same condition mix", "low"]
+        <= control.loc["low_margin_channel7", "net"]
+        <= control.loc["Same condition mix", "high"]
+    )
+    word_metric = csv("tables/core_transcription.csv")
+    assert word_metric.groupby("dataset").words.nunique().eq(1).all()
+    # Agreement with the separately saved per-case scorer, including words on unassigned streams.
+    from common import OLD, MET
+
+    archive = pd.read_csv(OLD / "matched_summary.csv").query("cohort=='all' and action!='channel1'")
+    merged = word_metric.merge(
+        archive, left_on=["dataset", "model"], right_on=["dataset", "action"], validate="one_to_one"
+    )
+    assert len(merged) == 8 and np.allclose(merged.value, merged.cpWER_all)
+    loc = csv("tables/core_localization.csv")
+    assert loc.groupby("profile").correct.sum().to_dict() == {"raw": 9107, "common_peak": 9461}
+    recordings = csv("01_failure_landscape/core_der_by_meeting.csv.gz")
+    archive_der = pd.read_csv(MET / "baseline_qualification/beyond_der/sessions.csv").query(
+        "profile=='dev_selected'"
+    )
+    local = recordings.query("model=='Beyond DER'").merge(archive_der, on="session", validate="one_to_one")
+    assert len(local) == 93 and np.allclose(local.all_errors / local.reference_speaker_seconds_x, local.DER)
     pymupdf.TOOLS.set_small_glyph_heights(True)
     expected = {
         "figures_main": [
-            "01_failure_landscape",
-            "02_speaker_coverage",
-            "03_model_comparison",
-            "04_target_access",
+            "01_six_baselines",
+            "02_failure_landscape",
+            "03_speaker_coverage",
+            "04_model_comparison",
+            "05_target_access",
+            "06_spatial_conditions",
+            "07_attributed_recovery",
         ],
-        "figures_supplementary": ["S1_spatial_evidence", "S2_microphone_budget"],
+        "figures_supplementary": ["S1_spatial_evidence", "S2_microphone_budget", "S3_which_recordings"],
         "tables": ["six_baselines"],
     }
     for folder, names in expected.items():
@@ -188,6 +240,12 @@ def main():
         for page, (folder, name, label, _) in zip(book, PLATES):
             with pymupdf.open(OUT / folder / (name + ".pdf")) as original:
                 assert page.get_pixmap().samples == original[0].get_pixmap().samples
+    with pymupdf.open(OUT / "observation_report/main_figures.pdf") as main_book:
+        assert len(main_book) == 7
+        for i, (folder, name, *_) in enumerate(PLATES[:7]):
+            assert folder == "figures_main"
+            with pymupdf.open(OUT / folder / (name + ".pdf")) as original:
+                assert main_book[i].get_pixmap().samples == original[0].get_pixmap().samples
     js(
         dict(
             census_turns=len(census),

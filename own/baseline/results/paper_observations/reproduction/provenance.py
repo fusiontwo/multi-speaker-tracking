@@ -33,6 +33,8 @@ def main():
         add("census posterior or segments", f)
     for f in csv("00_inventory/diarization_sources.csv").file:
         add("estimated activity", f)
+    for f in csv("01_failure_landscape/core_der_by_meeting.csv.gz").file.unique():
+        add("six-model figure DER", f)
     for f in csv("00_inventory/mcorec_rosters.csv").file:
         add("roster count", f)
     add("official roster", MET / "mcorec_roster/target_rosters.jsonl")
