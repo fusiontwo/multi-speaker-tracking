@@ -1,8 +1,8 @@
 """Reconstruction trainer with explicit experiment provenance and split checks.
 
-Uses per-recording forwards and gradient accumulation. This avoids inventing
-padding labels; BN statistics consequently differ from a padded simultaneous
-batch. That implementation difference is recorded in every checkpoint.
+Paper-profile minibatches share normalization statistics across valid frames.
+The local profile can replay the historical per-recording updates. Checkpoints
+record the active normalization and gradient convention.
 """
 import argparse
 from dataclasses import asdict
@@ -43,14 +43,30 @@ def select_recording(s):
 
 
 def record_loss(model, x, y, settings, generator):
+    return loss_from_output(model, model(x[None], generator=generator), y, settings)
+
+
+def loss_from_output(model, out, y, settings):
     if not 0 < y.shape[1] <= model.config.max_speakers:
         raise ValueError('No speech or speaker count exceeds configured maximum; no silent truncation')
-    out = model(x[None], generator=generator)
     slots = list(range(y.shape[1])) if settings['pit_domain'] == 'first_reference_count' else list(range(model.config.max_speakers+1))
     matched = hungarian_match(out['activity_logits'][0], y, slots)
     part = components(out['activity_logits'][0], out['existence_logits'][0], y, matched,
-                      alpha=settings['alpha'], beta=1., reduction=settings['reduction'], empty_weight=.1)
+                      alpha=settings['alpha'], beta=1., reduction=('duration' if settings['objective']=='baseline' else settings['reduction']), empty_weight=.1)
     return objective(part, settings['objective'], existence_weight=.1, gated_weight=.5)
+
+
+def physical_batch_backward(model, recordings, settings, generator):
+    """Each normalization layer updates once, including a variable-length final batch."""
+    from .physical_batch import forward_recordings
+    features, targets = zip(*recordings, strict=True)
+    outputs = forward_recordings(model, features, generator)
+    losses = torch.stack([loss_from_output(model, out, y, settings)
+                          for out, y in zip(outputs, targets, strict=True)])
+    if not torch.isfinite(losses).all():
+        raise RuntimeError('Non-finite loss')
+    losses.mean().backward()
+    return losses.detach().sum().item()
 
 
 @torch.inference_mode()
@@ -82,7 +98,13 @@ def main():
     p.add_argument('--initialize-encoder-only', action='store_true', help='EDA comparison from the shared TA encoder')
     p.add_argument('--profile', choices=['paper_finetune','local_supplemental'], required=True)
     p.add_argument('--device', default='cuda'); p.add_argument('--seed', type=int, default=2026)
-    a = p.parse_args(); config = json.loads(Path(a.config).read_text())
+    p.add_argument('--batch-statistics', choices=['simultaneous', 'per_recording'],
+                   help='Default: simultaneous in the paper profile, historical serial BN in the local profile')
+    a = p.parse_args()
+    batch_statistics = a.batch_statistics or ('simultaneous' if a.profile == 'paper_finetune' else 'per_recording')
+    if a.profile == 'paper_finetune' and batch_statistics != 'simultaneous':
+        p.error('The paper batch must share batch-normalization statistics')
+    config = json.loads(Path(a.config).read_text())
     cfg = config['training']
     if cfg['pit_domain'] not in ('first_reference_count','all_attractors'):
         raise ValueError('Explicit PIT domain required')
@@ -121,12 +143,13 @@ def main():
         raise ValueError('alpha=2 requires the prescribed alpha=1 warm start')
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg['learning_rate'])
     outdir = Path(a.output); outdir.mkdir(parents=True, exist_ok=False)
-    provenance = dict(manifest_sha256=digest(a.manifest), config_sha256=digest(a.config),
+    provenance = dict(batch_statistics=batch_statistics, manifest_sha256=digest(a.manifest), config_sha256=digest(a.config),
         datasets=a.datasets, seed=a.seed, initialization_sha256=initialization,
         initialization_scope='encoder_only' if a.initialize_encoder_only else 'all_parameters',
         train_groups=sorted(s['leakage_group'] for s in train), dev_groups=sorted(s['leakage_group'] for s in dev),
         record_selection='largest channel count, then lexical recording ID, one recording per session',
-        batch_convention='per-recording forward/BN, average losses with gradient accumulation',
+        batch_convention=('simultaneous unpadded BN, mean per-record loss' if batch_statistics == 'simultaneous'
+                          else 'per-recording forward/BN, average losses with gradient accumulation'),
         original_pretraining_completed=False if initialization is None else ck.get('training_provenance',{}).get('original_pretraining_completed',False))
     (outdir/'provenance.json').write_text(json.dumps(provenance, indent=2))
     steps = 0; index = []
@@ -135,6 +158,7 @@ def main():
         start_time = time.perf_counter()
         for base in range(0, len(order), cfg['batch_size']):
             batch = order[base:base+cfg['batch_size']]; optimizer.zero_grad(set_to_none=True)
+            recordings = []
             for i in batch:
                 s = train[i]
                 # Shuffle chunks of the original recording before choosing the
@@ -146,10 +170,16 @@ def main():
                     offset = int(torch.randint(len(x)-crop_frames+1, (), generator=generator))
                     x, y = x[offset:offset+crop_frames], y[offset:offset+crop_frames]
                 keep = y.any(0); y = y[:, keep]
-                loss = record_loss(model, x.to(a.device), y.to(a.device), cfg, generator)
+                x, y = x.to(a.device), y.to(a.device)
+                if batch_statistics == 'simultaneous':
+                    recordings.append((x, y))
+                    continue
+                loss = record_loss(model, x, y, cfg, generator)
                 if not torch.isfinite(loss):
                     raise RuntimeError('Non-finite loss')
                 (loss/len(batch)).backward(); total_loss += float(loss.detach())
+            if recordings:
+                total_loss += physical_batch_backward(model, recordings, cfg, generator)
             torch.nn.utils.clip_grad_norm_(model.parameters(), cfg['gradient_clip_norm'], error_if_nonfinite=True)
             optimizer.step(); steps += 1
         der, rows = validation(model, dev, frontend, a.device, a.seed)

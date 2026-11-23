@@ -9,7 +9,6 @@ from pathlib import Path
 import argparse,json,sys,time,hashlib,importlib.util,math,os
 import numpy as np
 import torch,yaml
-from dotmap import DotMap
 from scipy.signal import resample_poly
 from evaluation.io import load_audio,read_jsonl,digest
 ROOT=Path(__file__).resolve().parents[2];VENDOR=ROOT/'vendor/arraydps';sys.path.insert(0,str(VENDOR))
@@ -25,12 +24,21 @@ def load_sampler_class(output):
     spec=importlib.util.spec_from_file_location('arraydps_upstream_compat',q);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     return module.Sampler
 
+def configure_inference_prior(model, recipe, legacy_frozen_prior=False):
+    """Match the public CLI parameter graph used in input-gradient guidance."""
+    use_release_graph = recipe == 'official_code' and not legacy_frozen_prior
+    model.train(use_release_graph)
+    model.requires_grad_(use_release_graph)
+    return use_release_graph
+
 def main():
+    from dotmap import DotMap
     p=argparse.ArgumentParser();p.add_argument('--manifest',default='results/manifests/sessions.jsonl');p.add_argument('--dataset',required=True);p.add_argument('--session',required=True);p.add_argument('--recording',required=True)
     p.add_argument('--start',type=float,required=True);p.add_argument('--duration',type=float,required=True);p.add_argument('--channels',type=int,nargs='+',default=[0,1,2]);p.add_argument('--speakers',type=int,required=True)
     p.add_argument('--speaker-count-source',choices=['oracle','estimated'],required=True);p.add_argument('--checkpoint',default='checkpoints/arraydps/model_ckpt.pt');p.add_argument('--steps',type=int,default=400);p.add_argument('--trials',type=int,default=1)
     p.add_argument('--start-trial',type=int,default=0,help='First fixed trial index; seed is base seed plus this index. Does not reuse or overwrite prior trials.')
     p.add_argument('--deterministic-backend',action='store_true',help='Use deterministic PyTorch/cuDNN algorithms and cuBLAS workspace :4096:8 for repeatable samples on the same hardware')
+    p.add_argument('--legacy-frozen-prior', action='store_true', help='Replay the historical local frozen-parameter graph')
     p.add_argument('--recipe',choices=['official_code','paper_hyperparameter_ablation','paper_c2_qualified','independent_guidance_ablation'],default='official_code');p.add_argument('--output',required=True);p.add_argument('--seed',type=int,default=2026);a=p.parse_args()
     if a.steps!=400:raise ValueError('Use 400 steps for the faithful sampler; no shortened benchmark')
     if a.trials<=0 or a.start_trial<0:raise ValueError('Positive trial count and nonnegative first index required')
@@ -75,9 +83,8 @@ def main():
     keys=list(ckpt['model'])
     if len(keys)!=len(ckpt['ema_weights']):raise ValueError('EMA correspondence requires explicit review')
     state=dict(zip(keys,ckpt['ema_weights']));model.load_state_dict(state,strict=True);del ckpt,state
-    model.eval().cuda()
-    # Only input gradients are used by DPS; parameter gradient accumulation is not needed.
-    model.requires_grad_(False)
+    model.cuda()
+    release_graph=configure_inference_prior(model,a.recipe,a.legacy_frozen_prior)
     load_seconds=time.perf_counter()-t0
     hop=128 if a.recipe=='official_code' else 64
     sampler=Sampler(model,VE_Sde_Elucidating(args.diffusion_parameters,.057),args,xi=2.,order=2,n_fft=512,hop_length=hop,win_length=512,
@@ -109,7 +116,7 @@ def main():
         start=a.start,duration=a.duration,channels=a.channels,num_sources=a.speakers,source_count_provenance=a.speaker_count_source,
         checkpoint_sha256=digest(a.checkpoint),checkpoint_bytes=Path(a.checkpoint).stat().st_size,checkpoint_source='https://uofi.box.com/shared/static/eent06t4b4hdkjf0vgjzsqw8defa3xbn.pt',
         upstream_commit='750ac2b7c75458f4ca5bad203dafda528f575e55',steps=400,trials=a.trials,trial_start=a.start_trial,recipe=a.recipe,hop_length=hop,
-        adapter_version=2,deterministic_backend=a.deterministic_backend,sigma_min=sigma_min,Schurn=churn,final_filter_fit='unpadded signals',
+        adapter_version=3,prior_parameter_graph='release' if release_graph else 'legacy_frozen',deterministic_backend=a.deterministic_backend,sigma_min=sigma_min,Schurn=churn,final_filter_fit='unpadded signals',
         paper_resolution_file='paper_resolutions.json' if a.recipe=='paper_c2_qualified' else None,
         score_execution_counts=getattr(sampler,'execution_counts',None),
         preprocessing_seconds=preprocessing,model_load_seconds=load_seconds,measurements=records,

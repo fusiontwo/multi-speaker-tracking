@@ -26,7 +26,7 @@ class PhaseCoderExtractor:
             if p.is_file():h.update(str(p.relative_to(checkpoint)).encode());h.update(p.read_bytes())
         self.checkpoint_sha256=h.hexdigest()
 
-    def extract(self, waveform, sample_rate, positions_m, batch_size=8, framing="paper_250ms"):
+    def extract(self, waveform, sample_rate, positions_m, batch_size=8, framing="paper_250ms", geometry_layout="release"):
         if framing not in WINDOWS:raise ValueError("Unknown PhaseCoder framing profile")
         size=WINDOWS[framing]
         x=np.asarray(waveform);xyz=np.asarray(positions_m,dtype=float)
@@ -37,13 +37,19 @@ class PhaseCoderExtractor:
         if np.any(np.linalg.norm(xyz-xyz.mean(axis=0),axis=1)<1e-10):raise ValueError('Undefined published spherical encoding for a microphone at the centroid')
         if not isinstance(batch_size,int) or batch_size<1:raise ValueError('Positive integer batch size required')
         frames=len(x)//size
+        if geometry_layout == "release":
+            step = self._step
+        elif geometry_layout == "paper_frame_major":
+            from .frame_major import eval_step as step
+        else:
+            raise ValueError("Unknown PhaseCoder geometry layout")
         windows=x[:frames*size].astype('float32',copy=False).reshape(frames,size,x.shape[1])
         mpe=self._geometry(xyz)
         arrays={k:[] for k in HEADS}
         for lo in range(0,frames,batch_size):
             batch=windows[lo:lo+batch_size];n=len(batch)
             if n<batch_size:batch=np.pad(batch,((0,batch_size-n),(0,0),(0,0)))
-            outs=self._step(self.model,self._features(batch),mpe)
+            outs=step(self.model,self._features(batch),mpe)
             for (name,width),out in zip(HEADS.items(),outs,strict=True):
                 a=np.asarray(out)[:n]
                 if a.shape!=(n,width) or not np.isfinite(a).all():raise ValueError(f'Invalid {name} output')
@@ -56,12 +62,13 @@ def main():
     ap=argparse.ArgumentParser()
     for opt in ('audio','geometry','output'):ap.add_argument('--'+opt,type=Path,required=True)
     ap.add_argument('--framing',choices=list(WINDOWS),default='paper_250ms')
+    ap.add_argument('--geometry-layout',choices=['release','paper_frame_major'],default='release')
     ap.add_argument('--batch-size',type=int,default=8);a=ap.parse_args()
     g=json.loads(a.geometry.read_text());wave,sr=sf.read(a.audio,dtype='float32',always_2d=True)
     if not g.get('source'):raise ValueError('Geometry source required')
     model=PhaseCoderExtractor()
-    outputs=model.extract(wave,sr,g['positions_m'],a.batch_size,a.framing)
+    outputs=model.extract(wave,sr,g['positions_m'],a.batch_size,a.framing,a.geometry_layout)
     a.output.parent.mkdir(exist_ok=True,parents=True)
-    with a.output.open('xb') as f:np.savez_compressed(f,**outputs,framing=a.framing,checkpoint_sha256=model.checkpoint_sha256,geometry_source=g['source'],positions_m=g['positions_m'],input_sha256=hashlib.sha256(a.audio.read_bytes()).hexdigest())
+    with a.output.open('xb') as f:np.savez_compressed(f,**outputs,framing=a.framing,geometry_layout=a.geometry_layout,checkpoint_sha256=model.checkpoint_sha256,geometry_source=g['source'],positions_m=g['positions_m'],input_sha256=hashlib.sha256(a.audio.read_bytes()).hexdigest())
 
 if __name__=='__main__':main()

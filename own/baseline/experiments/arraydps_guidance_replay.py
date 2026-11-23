@@ -75,7 +75,10 @@ def main():
 
     with TemporaryDirectory(dir="/dev/shm",prefix="arraydps_guidance_") as tmp:
         dest = Path(tmp)
-        with patch.object(sys, "argv", [command[2], *command[3:-1], str(dest)]), patch.object(torch.autograd, "grad", observe):
+        args = [command[2], *command[3:-1], str(dest)]
+        if original.get("adapter_version", 1) < 3 or original.get("prior_parameter_graph") == "legacy_frozen":
+            args.insert(1, "--legacy-frozen-prior")
+        with patch.object(sys, "argv", args), patch.object(torch.autograd, "grad", observe):
             adapter.main()
         new = json.loads((dest/"run.json").read_text())
         assert new["checkpoint_sha256"] == original["checkpoint_sha256"]

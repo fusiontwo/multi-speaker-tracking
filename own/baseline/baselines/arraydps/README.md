@@ -53,3 +53,9 @@ The 8 kHz attention waveform prior has a native Hydra training entry and an expl
 ```
 
 [Resolved native config](../../results/logs/arraydps_official_training_config.log) · [Author training entry](../../vendor/arraydps/train.py) · [Data loader](../../vendor/arraydps/src/dataset_libritts.py)
+
+## Release CLI parity and archived runs
+
+The default `official_code` prior now keeps the parameter graph used by the author's EMA loader. DPS differentiates the guidance with respect to the input. An optimizer does not update these weights. On the audited CUDA system, disabling parameter gradients changed the first guidance tensor and the final reference images for an identical random seed. Use `--legacy-frozen-prior` to replay the numerical graph used by version 2. Named paper-hyperparameter ablations retain their archived graph. Each new receipt records the graph and the adapter version. The archived meeting scores belong to the version that emitted their waveforms.
+
+The full release comparison and fixed-roster meeting replay run with `bash scripts/independent_audit.sh array` and `bash scripts/independent_audit.sh array-meetings`. [Audit and exact inputs](../../docs/independent_reproducibility_audit.md)

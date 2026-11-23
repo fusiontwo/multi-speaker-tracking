@@ -32,6 +32,8 @@ def log_softplus_negative(z):
     return torch.where(z > 40, -z, F.softplus(-z.clamp_max(40)).log())
 
 def components(activity_logits,existence_logits,targets,matched_indices,alpha=1.,beta=1.,reduction='speaker',empty_weight=.1):
+    # Torch treats a bare tuple as multidimensional indexing, even on the 1-D existence head.
+    matched_indices = list(matched_indices)
     T,N=activity_logits.shape;S=targets.shape[1]
     if S==0 or T==0:raise ValueError('Paper does not define empty-reference/zero-frame reduction')
     if targets.shape!=(T,S) or existence_logits.shape!=(N,) or len(matched_indices)!=S or len(set(matched_indices))!=S:raise ValueError('Invalid shapes/matching')
