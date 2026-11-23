@@ -1,0 +1,91 @@
+{
+  "parent_commit": "1d07e6a41",
+  "rules": "03f9901eae34af8d1a19695f55d7b8fc1839a97c475bc3448e30973ea5c84bf9",
+  "code": {
+    "code/signals.py": "ff1a9adf4c8d017726f61e8df20a5d0c1fdc4f3148473ee530fc30a63253ebd5",
+    "code/cohort.py": "488fc5780a0fc9efab6e2cee95d565b5af1ff7b17df6ed34c370f15dcb78b123",
+    "code/common.py": "5efdcd7fd5fa10e52f53ddf952823d537289390384ff603e663421590dd9f792",
+    "code/features.py": "2ffa19f5bf5e118e94d50d5713c5d19d13617bdc40acd33eaafa61bd065c5200",
+    "code/inventory.py": "ab6acb125bbe321b940d7a24675b57179128dfc3271f1ef5c9249f914d552eb8",
+    "code/multiview.py": "88ed5c4b7121ced0918fa4750be840151c656f6386529284341d519ff9962968",
+    "code/active.py": "ad037c4cd3c6cb743f0f53fc151ead6e4cf084b02fc77c9980a6acdbc3c6d938",
+    "code/seal_actions.py": "5a07a5758f6bea1695cc81ba9da7c7f48a8cc83a79573cf1b194c5d6a67c0690",
+    "code/commit_gate.py": "f170b091727e904b2de31c21d7c134b4d2a2c04137c57359e073ad241bf87f5a",
+    "code/verify_spatial.py": "33af761c4de9fedb21a0d81cf60b6348ddec7465905b3381413efd9b2687b7b6",
+    "code/separator_check.py": "271977269caa2496559cbe0782de936986dd2046d390d5387c9c502aab285c89",
+    "code/gpu_stream.py": "2f8ccf4ec426a4ea0323f724b0729e9bdcf71362c6ffcce497031796590e395c",
+    "code/separator_gate.py": "4b984ea690f3cb118defbfce8cbc373da03ebcd25b896a47db06246e130fcffb",
+    "code/equal_cost.py": "09d5c6fe0e48f5b4454f039c4f7881eae036187a77ac3572c0e6837225ba8341",
+    "code/run_policies.py": "189b34a0d41b0dd9ee5106aec3bd4868f378803db50d8f9710d26ee79c1df77a",
+    "code/calibrate.py": "63abdf20ddb03d58e7a6249174948d4c55a61d0eca65dcbb9b31ba0d274d54d4",
+    "code/shared_gallery.py": "9a7b10a8d48422120bbd419406f40c2667766732be4bb93bc06c06120fd05df5",
+    "code/anchored.py": "064ff96c00d9a776273bf14c54f2e2759ef31c662ce5ff2f9bd082732ed9d167",
+    "code/reference.py": "563cfb4a76d74518c9f22e27adc5c191907a99f3c2ab500b3027943987214125",
+    "code/evaluate.py": "1b7d1a9454b86414d64858c79a431fa9da747af544025260b6e2343ba0ea9fa1",
+    "code/scoring.py": "63afd107aaf1a7c4fb2083ea6aa56ca775d80bc3c7ba72bff9ba6541fae07fa2",
+    "code/ownership.py": "8c6229137e255839318102002aeadb8552e5e0568c940b2a3d27b4ce33d33f58",
+    "code/controlled_tracks.py": "8758f0607750eea20ebcccf0b9294b13f8e233a1bfd4f196cd9d658047a65546",
+    "code/witness_audit.py": "f054792c20857e917a1e51bdea5eedbccde410d7ed5ef7cf0070102a6572adb7",
+    "code/design.py": "e15c84101494e09f50333611fb155b71fb2d684a017c900c1c3feb2d018e17fb"
+  },
+  "resources": {
+    "config.json": "30ac2eef0c128eb21db9cef9aa6cb43dd574f321beb4d2f7543f93b938050ecd",
+    "audio_cohort.json": "6390d83017b3e5823f629234ef9473876e8c133e36b4c03a0e7c05272cf15243",
+    "frozen_rules.json": "03f9901eae34af8d1a19695f55d7b8fc1839a97c475bc3448e30973ea5c84bf9",
+    "frozen_gate.json": "b6ef80465f23e30502415dd9602ed1ac842987ad6fae1a9cb108ae8ee98626cf",
+    "separator_rule.json": "a6209d5de1451698bc38b15a4b5872ca1ec026ac9b11f4b79c6cf53d08b5c22f",
+    "shared_gallery_rules.json": "b9c0228fbc5216e7b96cb36f68239abd3a1731204428bf353dd2ce0c8fd0a562",
+    "witness_rule.json": "805c4e874dbf5e4a613e3d5355ebbdd75255585cf689a673431ccdbb93cefede"
+  },
+  "comparisons": [
+    [
+      "acc_combined",
+      "immediate_at_acc"
+    ],
+    [
+      "acc_acoustic",
+      "immediate_acoustic_at_acc"
+    ],
+    [
+      "acc_combined",
+      "acc_acoustic"
+    ],
+    [
+      "acc_spatial",
+      "acc_acoustic"
+    ],
+    [
+      "defer_combined",
+      "acc_at_defer"
+    ],
+    [
+      "defer_combined",
+      "immediate_at_defer"
+    ],
+    [
+      "defer_combined",
+      "defer_acoustic"
+    ],
+    [
+      "diverse_spatial_voice",
+      "diverse_acoustic"
+    ],
+    [
+      "diverse_acoustic",
+      "defer_acoustic"
+    ],
+    [
+      "defer_combined",
+      "mono_immediate"
+    ],
+    [
+      "immediate",
+      "mono_immediate"
+    ]
+  ],
+  "estimand": "Primary is the pooled ratio across 111 meetings outside historical 18. Paired meeting bootstrap (5000, seed 20261123); room bootstrap is a sensitivity. Previous 18 separately.",
+  "decision": "For deferred commitment require fewer confirmed false births AND preserved confirmed NEW, 30 s recall loss <=5 pp and restricted mean delay increase <=5 s. Unresolved births never credited; report uncertainty. For active selection require fewer confirmed wrong births at equal cost without fewer correct births. No-go if unsupported.",
+  "timeline": "First lexicographic extension session with a confirmed duplicate birth on immediate and an auxiliary proposal; first such birth is time origin. Otherwise first extension session.",
+  "inference": "Rule selection uses official dev only. Audio-only provisional and paid decisions, including same-compute comparison, sealed before first official-test scoring. Offline baseline overlay, evaluation-only oracle and additive controlled simulations are separate.",
+  "exposure": "111 meetings extend the 18-meeting policy study. All 129 official evaluation sessions appeared in prior annotated analyses."
+}
