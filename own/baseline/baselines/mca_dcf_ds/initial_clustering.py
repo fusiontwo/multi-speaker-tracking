@@ -160,7 +160,7 @@ def run_recording(item, output):
     (out / 'prior.json').write_text(json.dumps(dict(**identity, conditioning='estimated',
                                                   provenance=provenance, segments=prediction), indent=2))
     result = dict(**identity, baseline='espnet_libricss_SC_initializer', status='completed',
-                  run_id=str(out.relative_to(ROOT)), conditioning='estimated',
+                  run_id=os.path.relpath(out, ROOT), conditioning='estimated',
                   checkpoint_sha256=checkpoint, experiment_profile='original_recipe_predecessor_component',
                   cost_scope='CPU inference including process startup and cache IO', segments=prediction)
     (out / 'prediction.json').write_text(json.dumps(result, indent=2))

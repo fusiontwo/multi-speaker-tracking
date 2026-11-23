@@ -30,8 +30,13 @@ def main():
     model,_=load_supervised(weight,'cuda');rows=[];real=[]
     plan=json.loads(PLAN.read_text())
     for sid in plan['rooms']['test']:
-        for p in sorted(SCRATCH.glob(sid+'*.npz')):
-            tag=p.stem;meta=json.loads((TRAIN/(tag+'_render.json')).read_text())
+        room = json.loads((TRAIN / (sid + '_render.json')).read_text())
+        tags = [sid, sid + '_single'] if len(room['positions']) == 2 else [sid]
+        for tag in tags:
+            p = SCRATCH / (tag + '.npz')
+            if not p.is_file():
+                raise FileNotFoundError(f'Missing registered PATSE evaluation input: {p}')
+            meta=json.loads((TRAIN/(tag+'_render.json')).read_text())
             with np.load(p) as data:
                 assert str(data['plan'])==digest(PLAN)
                 x,y,silent=data['x'],data['y'],data['m'].astype(bool)

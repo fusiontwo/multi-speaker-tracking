@@ -35,6 +35,7 @@ def require_acceptance(receipt,weight):
 def main(argv=None):
     p=argparse.ArgumentParser()
     p.add_argument('--model-dir',required=True,type=Path);p.add_argument('--session',required=True)
+    p.add_argument('--dataset',choices=['notsofar','libricss'],default='notsofar')
     p.add_argument('--recording',default='mc_plaza_0');p.add_argument('--output',required=True,type=Path)
     p.add_argument('--acceptance',type=Path,help='Measured controlled separation result for the selected weights')
     p.add_argument('--diagnostic',action='store_true',help='Allow an unqualified branch for trace inspection')
@@ -48,7 +49,7 @@ def main(argv=None):
     out.mkdir(parents=True,exist_ok=True)
     saved=torch.load(path,map_location='cpu',weights_only=True,mmap=True)
     if saved['slots']!=4 or saved['protocol_sha256']!=digest(a.model_dir/'protocol.json'):raise ValueError('Wrong model')
-    s=next(z for z in read_jsonl(precursor.MANIFEST) if z['session']==a.session and z['dataset']=='notsofar')
+    s=next(z for z in read_jsonl(precursor.MANIFEST) if z['session']==a.session and z['dataset']==a.dataset)
     rec=next(r for r in s['recordings'] if r['recording']==a.recording)
     if rec['channels']!=7 or rec['sample_rate']!=16000:raise ValueError('Seven synchronized 16 kHz channels required')
     cached=precursor.OUT/s['split']/s['session']/a.recording
@@ -70,12 +71,12 @@ def main(argv=None):
                 raise ValueError('Incompatible spectral clustering prior')
             sc_s=precursor.read(cached/'sc_metadata.json')['seconds']
         else:
-            plan=work/'audio.json';save(plan,[dict(dataset='notsofar',session=a.session,recording=a.recording,
+            plan=work/'audio.json';save(plan,[dict(dataset=a.dataset,session=a.session,recording=a.recording,
                 audio_path=rec['audio_paths'][0],channel=0,sample_rate=sr,duration=rec['duration'])])
             stage=perf_counter()
             subprocess.run(['.venv/bin/python','-m','baselines.mca_dcf_ds.initial_clustering','--input',str(plan),'--output',str(work/'sc')],check=True)
             sc_s=perf_counter()-stage;prior=work/'sc/000/prior.json'
-        subprocess.run(['.venv/bin/python','-m','baselines.mca_dcf_ds.kaldi_features','--dataset','notsofar','--session',a.session,
+        subprocess.run(['.venv/bin/python','-m','baselines.mca_dcf_ds.kaldi_features','--dataset',a.dataset,'--session',a.session,
             '--recording',a.recording,'--prior',str(prior),'--output',str(front),'--fbank-frame-shift-ms','10'],check=True)
         nsd,_=load_predecessor_nsd(precursor.PARENT);nsd.load_state_dict(saved['nsd'],strict=True);nsd.eval()
         with kaldiio.ReadHelper('ark:'+precursor.BANK) as reader:bank=np.stack([v for _,v in reader]).reshape(-1,100)
