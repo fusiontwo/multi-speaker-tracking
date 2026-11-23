@@ -22,6 +22,8 @@ MODEL = {
     "Community-1": "Community-1",
     "MCA / NSD": "MCA-DCF-DS (local)",
     "Beyond DER": "Beyond DER (local)",
+    "Turn oracle": "Best of both (oracle)",
+    "Three-way oracle": "Best of three (oracle)",
 }
 WAVES = {"mca": "MCA-DCF-DS", "spatialnet": "SpatialNet", "arraydps": "ArrayDPS", "patse": "PATSE"}
 BANDS = ["0–1", ">1–25", ">25–75", ">75–100"]
@@ -65,6 +67,97 @@ def interval(rep):
     return np.nanquantile(rep, [0.025, 0.975])
 
 
+def activity_duration(segments, start, end):
+    """Seconds at each concurrency level inside the evaluation interval."""
+    events = [(start, 0), (end, 0)]
+    for seg in segments:
+        lo, hi = max(start, seg["start"]), min(end, seg["end"])
+        if hi > lo:
+            events.extend([(lo, 1), (hi, -1)])
+    times, changes = np.array(sorted(events)).T
+    levels = np.cumsum(changes)[:-1].astype(int)
+    widths = np.diff(times)
+    keep = widths > 0
+    return np.bincount(levels[keep], weights=widths[keep])
+
+
+def timing_control(m, sessions, predictions, cov, oracle, meetings, draw):
+    """Keep slot duty and concurrency; rotate all local Beyond DER slots by the same amount."""
+    from activity import score
+
+    high = oracle.band.eq(BANDS[-1])
+    candidates = high & oracle.coverage.lt(0.5)
+    real = cov["Beyond DER"].ge(0.5) & candidates
+    rows = []
+    for sid in meetings:
+        ((a, b),) = sessions[sid]["uem"]
+        total = b - a
+        native = predictions[sid, "Beyond DER"]
+        duration_signature = activity_duration(native, a, b)
+        eligible = candidates.loc[sid]
+        original = real.loc[sid]
+        for shift in [0.25, 0.5, 0.75]:
+            rotated = []
+            for seg in native:
+                lo, hi = max(a, seg["start"]), min(b, seg["end"])
+                if hi <= lo:
+                    continue
+                start = ((lo - a) + shift * total) % total
+                end = start + (hi - lo)
+                rotated.append(dict(speaker=seg["speaker"], start=a + start, end=a + min(end, total)))
+                if end > total:
+                    rotated.append(dict(speaker=seg["speaker"], start=a, end=a + end - total))
+            assert np.allclose(activity_duration(rotated, a, b), duration_signature, rtol=0, atol=1e-6)
+            turns, _, _ = score(sessions[sid], rotated, "Beyond DER", "rotated timing control")
+            covered = pd.DataFrame(turns).set_index("utterance_id").coverage.ge(0.5)
+            assert set(covered.index) == set(eligible.index)
+            added = eligible & covered
+            rows.append(
+                dict(
+                    session=sid,
+                    rotation=shift,
+                    shared_misses=eligible.sum(),
+                    real_rescues=original.sum(),
+                    rotated_rescues=added.sum(),
+                    same_turns=(original & added).sum(),
+                )
+            )
+    ledger = pd.DataFrame(rows)
+    m.save("B_timing_control_meetings", ledger)
+    avg = ledger.groupby("session").mean().reindex(meetings)
+    rates = []
+    for column, condition in [("real_rescues", "Recorded timing"), ("rotated_rescues", "Shifted timing")]:
+        value, boot = fraction(avg[column], avg.shared_misses, draw)
+        lo, hi = 100 * interval(boot)
+        rates.append(
+            dict(
+                condition=condition,
+                mean_count=avg[column].sum(),
+                shared_misses=avg.shared_misses.sum(),
+                pct=100 * value,
+                lo=lo,
+                hi=hi,
+            )
+        )
+    m.save("B_timing_rates", rates)
+    vals, boot = fraction(avg.real_rescues - avg.rotated_rescues, avg.shared_misses, draw)
+    lo, hi = 100 * interval(boot)
+    m.save(
+        "B_timing_control",
+        [
+            dict(
+                shared_misses=avg.shared_misses.sum(),
+                real=avg.real_rescues.sum(),
+                rotated_mean=avg.rotated_rescues.sum(),
+                same_turns_mean=avg.same_turns.sum(),
+                aligned_minus_rotated_pp=100 * vals,
+                lo=lo,
+                hi=hi,
+            )
+        ],
+    )
+
+
 def diarizers(m, sessions):
     from activity import score
 
@@ -94,6 +187,60 @@ def diarizers(m, sessions):
     d["miss"] = d.coverage.lt(0.5)
     d["band"] = pd.cut(d.overlap, [-0.001, 0.01, 0.25, 0.75, 1.000001], labels=BANDS)
     draw = bootstrap_rows(len(meetings))
+    # Select one existing diarizer per complete turn using its reference speaker mapping.
+    ids = ["session", "utterance_id"]
+    cov = d.pivot(index=ids, columns="model", values="coverage")
+    speech = d.pivot(index=ids, columns="model", values="any_coverage")
+    pair = ["Community-1", "MCA / NSD"]
+    oracle = d.loc[d.model.eq("Community-1")].copy().set_index(ids)
+    oracle["coverage"] = cov[pair].max(axis=1)
+    oracle["model"] = "Turn oracle"
+    oracle["miss"] = oracle.coverage.lt(0.5)
+
+    # A run can register activity yet have insufficient coverage for the target speaker.
+    shared = []
+    for threshold in [0.25, 0.50, 0.75]:
+        v = oracle[["band"]].copy()
+        v["both_miss"] = cov[pair].max(axis=1).lt(threshold)
+        v["both_miss_speech_present"] = v.both_miss & speech[pair].min(axis=1).ge(threshold)
+        v["all_three_miss"] = cov.max(axis=1).lt(threshold)
+        v["turns"] = 1
+        g = v.groupby(["session", "band"], observed=True).sum().reset_index()
+        g["coverage_threshold"] = threshold
+        shared.append(g)
+    shared = pd.concat(shared, ignore_index=True)
+    m.save("B_shared_misses_by_meeting", shared)
+    ratios = []
+    for (threshold, band), g in shared.groupby(["coverage_threshold", "band"], observed=True):
+        v = g.set_index("session")[
+            ["both_miss", "both_miss_speech_present", "all_three_miss", "turns"]
+        ].reindex(meetings, fill_value=0)
+        for key, num, den in [
+            ("Both miss", "both_miss", "turns"),
+            ("Both detect speech given both miss", "both_miss_speech_present", "both_miss"),
+            ("Three-system oracle misses", "all_three_miss", "turns"),
+        ]:
+            rate, boot = fraction(v[num], v[den], draw)
+            lo, hi = 100 * interval(boot)
+            ratios.append(
+                dict(
+                    coverage_threshold=threshold,
+                    overlap_band=band,
+                    measure=key,
+                    numerator=v[num].sum(),
+                    denominator=v[den].sum(),
+                    pct=100 * rate,
+                    lo=lo,
+                    hi=hi,
+                )
+            )
+    m.save("B_shared_misses", ratios)
+    timing_control(m, sessions, pred, cov, oracle, meetings, draw)
+    three = oracle.copy()
+    three["model"] = "Three-way oracle"
+    three["coverage"] = cov.max(axis=1)
+    three["miss"] = three.coverage.lt(0.5)
+    d = pd.concat([d, oracle.reset_index(), three.reset_index()], ignore_index=True)
     sums = d.groupby(["model", "session", "band"], observed=True).miss.agg(["sum", "size"]).reset_index()
     m.save("B_meeting_counts", sums)
     rows, changes = [], []
@@ -120,7 +267,7 @@ def diarizers(m, sessions):
         changes.append(dict(model=MODEL[model], gap_pp=100 * (reps[-1][0] - reps[0][0]), lo=lo, hi=hi))
     m.save("B_overlap", rows)
     m.save("B_high_minus_low", changes)
-    q = d[d.model != "Beyond DER"].copy()
+    q = d.copy()
     sp = q[["session", "model", "speaker", "speaker_seconds"]].drop_duplicates()
     assert not sp.duplicated(["session", "model", "speaker"]).any()
     gr = sp.groupby(["model", "session"]).speaker_seconds
@@ -140,10 +287,25 @@ def diarizers(m, sessions):
     t["weight"] = t.size1 + t.size4
     t["weighted_gap"] = (t.sum1 / t.size1 - t.sum4 / t.size4) * t.weight
     m.save("C_matched_cells", t)
+    quartiles = []
+    for model, g in t.groupby("model"):
+        for j in [1, 4]:
+            by = (
+                g.assign(events=g["sum" + str(j)] / g["size" + str(j)] * g.weight)
+                .groupby("session")[["events", "weight"]]
+                .sum()
+                .reindex(meetings, fill_value=0)
+            )
+            value, boot = fraction(by.events, by.weight, draw)
+            lo, hi = 100 * interval(boot)
+            quartiles.append(dict(model=MODEL[model], quartile=j, miss_pct=100 * value, lo=lo, hi=hi))
+    m.save("C_quartile_rates", quartiles)
     rows = []
+    gap_draws = {}
     for model, g in t.groupby("model"):
         by = g.groupby("session")[["weighted_gap", "weight"]].sum().reindex(meetings, fill_value=0)
         value, boot = fraction(by.weighted_gap, by.weight, draw)
+        gap_draws[model] = (value, boot)
         lo, hi = interval(boot)
         rows.append(
             dict(
@@ -157,6 +319,25 @@ def diarizers(m, sessions):
             )
         )
     m.save("C_participation", rows)
+    changes = []
+    for oracle_id, baseline_id in [
+        ("Turn oracle", "Community-1"),
+        ("Three-way oracle", "Community-1"),
+        ("Three-way oracle", "Turn oracle"),
+    ]:
+        value, boot = gap_draws[oracle_id]
+        base, base_draw = gap_draws[baseline_id]
+        lo, hi = 100 * interval(boot - base_draw)
+        changes.append(
+            dict(
+                model=MODEL[oracle_id],
+                reference=MODEL[baseline_id],
+                gap_change_pp=100 * (value - base),
+                lo=lo,
+                hi=hi,
+            )
+        )
+    m.save("C_oracle_change", changes)
     return pred, mapping
 
 
@@ -271,6 +452,25 @@ def waveform_turns(m, sessions, pred, mapping):
     m.save("AE_paired_turns", d)
     high = d[d.overlap.ge(0.5 - 1e-8)]
     assert len(high) == 32 and high.session.nunique() == 16
+    # A lexical oracle can keep any exact transcript across four front ends on the same turn.
+    complementarity = []
+    for label, q in [("At least 50%", high), ("Below 50%", d.loc[~d.index.isin(high.index)]), ("All", d)]:
+        exact = q[list(WAVES)].eq(0).any(axis=1)
+        tracked = q.mca_track.ge(0.5 - 1e-8) | q.beyond.ge(0.5 - 1e-8)
+        complementarity.append(
+            dict(
+                overlap=label,
+                turns=len(q),
+                meetings=q.session.nunique(),
+                mca_exact=q.mca.eq(0).sum(),
+                any_four_exact=exact.sum(),
+                extra_beyond_mca=(exact & q.mca.gt(0)).sum(),
+                either_track=tracked.sum(),
+                tracked_without_any_exact=(tracked & ~exact).sum(),
+                any_exact_and_either_track=(exact & tracked).sum(),
+            )
+        )
+    m.save("A_output_union", complementarity)
     conditions = {
         "spatialnet": "Blind separation",
         "mca": "Local MC branch",
@@ -360,6 +560,67 @@ def oracle(m):
         "E_continuous_check",
         by_meeting.agg(turns=("raw", "size"), gained=("gained", "sum"), lost=("lost", "sum")).reset_index(),
     )
+    # Keep the raw-error denominator for recovery and the raw-exact denominator for damage.
+    activity = continuous.loc[continuous.stage_word.eq("raw")].set_index(["session", "utterance_id"])
+    separated_activity = continuous.loc[continuous.stage_word.eq("separated")].set_index(
+        ["session", "utterance_id"]
+    )
+    assert (
+        activity[["coverage", "adequate", "slot"]]
+        .sort_index()
+        .equals(separated_activity[["coverage", "adequate", "slot"]].sort_index())
+    )
+    targets = turns.join(activity[["coverage"]], validate="one_to_one")
+    meetings = sorted(targets.index.get_level_values("session").unique())
+    draw = bootstrap_rows(len(meetings))
+    strata = []
+    transitions = []
+    differences = []
+    for threshold in [0.25, 0.5, 0.75]:
+        by = targets.assign(
+            tracked=targets.coverage.ge(threshold),
+            turns=1,
+            wrong=~targets.raw,
+            correct=targets.raw,
+            gained=~targets.raw & targets.separated,
+            lost=targets.raw & ~targets.separated,
+        )
+        g = (
+            by.groupby(["session", "tracked"])[["turns", "wrong", "correct", "gained", "lost"]]
+            .sum()
+            .reset_index()
+        )
+        g["coverage_threshold"] = threshold
+        strata.append(g)
+        rates = {}
+        for tracked, q in g.groupby("tracked"):
+            v = q.set_index("session").reindex(meetings, fill_value=0)
+            for num, den in [("gained", "wrong"), ("lost", "correct")]:
+                rate, boot = fraction(v[num], v[den], draw)
+                lo, hi = 100 * interval(boot)
+                transitions.append(
+                    dict(
+                        coverage_threshold=threshold,
+                        tracked=tracked,
+                        transition=num,
+                        numerator=v[num].sum(),
+                        denominator=v[den].sum(),
+                        pct=100 * rate,
+                        lo=lo,
+                        hi=hi,
+                    )
+                )
+                if num == "gained":
+                    rates[tracked] = (rate, boot)
+        lo, hi = 100 * interval(rates[True][1] - rates[False][1])
+        differences.append(
+            dict(
+                coverage_threshold=threshold, gap_pp=100 * (rates[True][0] - rates[False][0]), lo=lo, hi=hi
+            )
+        )
+    m.save("E_outcomes_by_meeting", pd.concat(strata))
+    m.save("E_recovery_by_track", transitions)
+    m.save("E_track_gap", differences)
     current = continuous.query("stage_word=='separated' and adequate==False").copy()
     current["priority"] = current.utterance_id.map(
         lambda s: hashlib.sha256(f"{SEED}/{s}".encode()).hexdigest()

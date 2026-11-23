@@ -1,62 +1,56 @@
 [
   {
-    "label": "Fig. A",
-    "title": "Which outputs connect a speaker to the words?",
-    "path": "overview/A_evidence",
-    "finding": "Local MCA covers 23 of 32 overlapping turns with the correct track and delivers exact words on that same track for four.",
-    "implication": "Crediting a speaker recovery requires checking who spoke and which output carried the words.",
-    "caption": "Evidence available for the same 32 word-bearing reference turns with at least 50% overlap in 16 NOTSOFAR meetings. Each numeric cell counts turns out of 32. Exact words require zero scored edits after clip-level permutation. A correct track covers at least half the scored turn under a whole-meeting reference mapping. ID-linked words satisfy both tests on the same output slot. The local MCA multi-channel branch supplies seven exact transcripts, four on a matching active slot. Dashes mark unsupported checks and zero is a measured count. PhaseCoder produces bearings but the source azimuths are unknown. ArrayDPS receives the true source count of two. PATSE uses two fixed directions in these meetings. Beyond DER uses local weights without author pretraining. Input channel subsets and accessible temporal context vary across paths.",
-    "source": "[Same-turn evidence](../data/AE_paired_turns.csv) · [matrix](../data/A_evidence.csv)",
-    "placement": "End of Background, before introducing speaker coverage."
-  },
-  {
     "label": "Fig. 1",
-    "title": "Which turns lose their speaker track?",
-    "path": "figures_main/B_overlap",
-    "finding": "At more than 75% overlap, Community-1 misses 61% of turns and local MCA misses 78%, compared with 5% and 11% when overlap is 1% or less.",
-    "implication": "A system searching for uncovered speech must examine intervals where another speaker is already active.",
-    "caption": "Fraction of NOTSOFAR turns for which the mapped speaker track covers less than half the scored duration. Overlap is the percentage of each turn occupied by another reference speaker. The four bands contain 2,684, 2,140, 4,816 and 12,477 turns, respectively, on the same set of 93 meetings. The curves join ordered bands. Whiskers give pointwise 95% meeting-bootstrap intervals. The paired increases between extreme bands are 55.8 percentage points for Community-1 (95% interval 52.9–58.5) and 66.2 for the local MCA activity branch (61.6–70.2). Community-1 is a reference diarizer. A miss counts a turn, and a person can contribute multiple turns.",
-    "source": "[Native prediction paths and hashes](../data/input_hashes.csv) · [meeting counts](../data/B_meeting_counts.csv) · [bands](../data/B_overlap.csv) · [paired changes](../data/B_high_minus_low.csv)",
-    "placement": "Lead observation in Motivation."
+    "title": "Which outputs recover the same speakers?",
+    "path": "overview/A_evidence",
+    "caption": "All turns have at least 50% overlap. The rows use the same reference turns. A transcript is exact if it has zero scored word edits after clip-level permutation. A correct speaker track covers at least half the scored turn after whole-meeting reference mapping. Linking words to a speaker additionally requires the matching output slot. N/A marks unsupported endpoints. PhaseCoder returns a bearing without a labeled source direction for verification. ArrayDPS receives the true speaker count, PATSE uses fixed directions, and Beyond DER lacks author pretraining. Inputs and temporal context differ by path.",
+    "source": "[Six native outputs](../data/A_evidence.csv) · [Exact-turn unions](../data/A_output_union.csv) · [Turn ledger](../data/AE_paired_turns.csv)",
+    "placement": "End of Background, before introducing speaker coverage.",
+    "short_caption": "Across 32 overlapping turns in 16 NOTSOFAR meetings, four audio front ends together produce exact transcripts on seven turns, all seven already exact with local MCA. Four are exact on the correct MCA track."
   },
   {
     "label": "Fig. 2",
-    "title": "Does the participation gap persist within similar turns?",
-    "path": "figures_main/C_participation",
-    "finding": "Within the same meeting, duration band and overlap band, the least-active speaker quartile has a 19.0-point higher miss rate for Community-1 and an 11.5-point higher rate for local MCA.",
-    "implication": "Evaluate coverage across speakers with different amounts of speech, including those who contribute little to meeting-wide averages.",
-    "caption": "Bottom minus top speaking-time quartile in each NOTSOFAR meeting. The effect is averaged across 772 meeting-by-duration-by-overlap cells with turns from both groups, weighted by their combined number of turns. The 9,734 matched turns span 93 meetings. Duration bins end at 1, 2 and 5 seconds and overlap bins use the boundaries in Fig. 1. Whiskers give paired 95% meeting-bootstrap intervals of 14.5–23.3 and 4.6–19.1 percentage points (pp). Unmeasured speaker position, signal quality and differences within bins can also contribute. Whole-meeting speaking time is an evaluation stratifier.",
-    "source": "[Matched cell numerators, denominators and weights](../data/C_matched_cells.csv) · [paired effects](../data/C_participation.csv)",
-    "placement": "Immediately after Fig. 1 in Motivation."
+    "title": "Does a third model’s coverage depend on correct timing?",
+    "path": "figures_main/B_overlap",
+    "caption": "From 12,477 turns with over 75% overlap, 6,677 have less than half coverage by their assigned speaker track in both Community-1 and local MCA-DCF-DS. Of these, both runs already register speech for at least half the turn on 6,569. For the added local Beyond DER output, each meeting’s entire multitrack activity pattern is circularly shifted by a quarter, half and three quarters of the scored duration. Each shift preserves each slot’s duty cycle and the concurrent track count distribution. The reference-to-slot assignment is re-estimated per meeting for the original and each shifted condition. The shifted point is the average of three counts. Whiskers give 95% paired meeting-bootstrap intervals. This diagnostic endpoint credits time coverage only. Beyond DER lacks author pretraining.",
+    "source": "[Miss rates](../data/B_overlap.csv) · [Shared misses and activity](../data/B_shared_misses.csv) · [Time-shift control](../data/B_timing_control.csv)",
+    "placement": "Lead observation in Motivation.",
+    "short_caption": "Community-1 and local MCA both missed 6,677 NOTSOFAR turns with over 75% overlap. Time-shifted local Beyond DER tracks still covered 73% as many of these turns, on average, as the original tracks."
   },
   {
     "label": "Fig. 3",
-    "title": "How much does interferer direction change extraction?",
-    "path": "figures_main/D_geometry",
-    "finding": "With the true target direction supplied, moving the interferer from 15° to 120° raises PATSE’s mean target SI-SDR gain by 5.00 dB.",
-    "implication": "Evaluate an extractor across angular separations and report how it obtains the target direction.",
-    "caption": "Local frozen PATSE in six simulated four-microphone rooms. At eight interferer bearings per room the target, dry speech pair, room and noise seed remain fixed. The sources have equal power at microphone 0, with 15 dB signal-to-noise ratio. The vertical axis gives the scale-invariant signal-to-distortion ratio (SI-SDR) improvement relative to microphone 0, for the fixed target only. The ribbon is a pointwise 95% room-bootstrap interval. The paired 120° minus 15° effect is 5.00 dB (3.88–6.15). The six rooms also have six distinct speech pairs. The controlled experiment supplies ground-truth direction.",
-    "source": "[Per-room, per-angle reference and output scores](../data/D_room_gains.csv) · [means](../data/D_geometry.csv) · [paired contrast](../data/D_paired_difference.csv)",
-    "placement": "Controlled experiment in Evaluation, with the oracle target condition visible."
+    "title": "Who benefits when an oracle has another track to choose?",
+    "path": "figures_main/C_participation",
+    "caption": "Each meeting’s speakers are ranked by total speaking time. Compare the bottom and top quartiles within the same meeting, duration and overlap band, weighting each of 772 shared cells by its combined number of turns. A miss means the mapped track covers less than half of the turn. The two-system oracle chooses a whole track from Community-1 or local MCA. The three-system oracle can also use the experimental local Beyond DER track. Whiskers are 95% meeting-bootstrap intervals. Whole-meeting reference speaker mappings and the best-track choice are for evaluation.",
+    "source": "[Conditional miss rates](../data/C_quartile_rates.csv) · [Matching cells](../data/C_matched_cells.csv) · [Paired gaps](../data/C_participation.csv)",
+    "placement": "Immediately after Fig. 1 in Motivation.",
+    "short_caption": "Across 9,734 NOTSOFAR turns matched by meeting, duration and overlap, adding local Beyond DER to the oracle widens the speaking-time quartile gap from 19.2 to 37.1 points."
   },
   {
     "label": "Fig. 4",
-    "title": "What does a replacement transcript cost?",
+    "title": "How does source angle affect PATSE extraction?",
+    "path": "figures_main/D_geometry",
+    "caption": "Local frozen PATSE in six simulated four-microphone rooms. At eight interferer bearings per room the target, dry speech pair, room and noise seed remain fixed. The sources have equal power at microphone 0, with 15 dB signal-to-noise ratio. The vertical axis gives the scale-invariant signal-to-distortion ratio (SI-SDR) improvement relative to microphone 0, for the fixed target only. The ribbon is a pointwise 95% room-bootstrap interval. The paired 120° minus 15° effect is 5.00 dB (3.88–6.15). The six rooms also have six distinct speech pairs. The controlled experiment supplies ground-truth direction.",
+    "source": "[Per-room, per-angle reference and output scores](../data/D_room_gains.csv) · [means](../data/D_geometry.csv) · [paired contrast](../data/D_paired_difference.csv)",
+    "placement": "Controlled experiment in Evaluation, with the oracle target condition visible.",
+    "short_caption": "With the true target direction supplied in six simulated rooms, PATSE gains 5.00 dB more at 120° than at 15° (paired 95% interval, 3.88–6.15 dB)."
+  },
+  {
+    "label": "Fig. 5",
+    "title": "Which transcription errors does separation repair?",
     "path": "figures_main/E_damage",
-    "finding": "Local MCA recovers ten exact transcripts and loses one, while ArrayDPS with the true count recovers two and loses six on the same 61 turns.",
-    "implication": "Score each intervention on both the errors it repairs and the correct speech it displaces.",
-    "caption": "Paired changes relative to the microphone-0 transcript on 61 word-bearing turns (259 reference words) from 18 four-second NOTSOFAR clips. Fifty-five turns were initially incorrect and six exact. Rightward bars count incorrect-to-exact transitions and leftward bars count exact-to-incorrect transitions. Whiskers give a 95% bootstrap range for counts in a resample of 18 meetings, whose initial numbers of correct turns can vary. All waveforms use the common recognizer and clip-level permutation scoring. Unassigned-stream insertions do not enter an individual turn. ArrayDPS receives the true source count, K = 2. PATSE uses fixed 0° and 180° directions without target direction-of-arrival (DOA) labels. This small sample measures transcript transitions under the tested pipelines.",
-    "source": "[Paired turn edits](../data/AE_paired_turns.csv) · [transition counts](../data/E_replacements.csv) · [separate continuous-meeting check](../data/E_continuous_check.csv)",
-    "placement": "Last motivation result, before defining the intervention objective."
+    "caption": "Of 610 turns in four previously studied NOTSOFAR meetings, 481 had an incorrect microphone-0 transcript under the same estimated timing and fixed speaker mapping. A recovery changes a previously incorrect transcript to zero scored word errors on the separated stream. The two rates have their own initially incorrect denominators. Coverage uses the reference-mapped track and never selects an ASR hypothesis. Whiskers resample the four meetings. These groups can differ in SNR, duration and intrinsic difficulty. The fixed segmentation also directly constrains which words can be emitted.",
+    "source": "[Recovery and damage by track](../data/E_recovery_by_track.csv) · [Meeting-level counts](../data/E_outcomes_by_meeting.csv) · [Paired contrast](../data/E_track_gap.csv)",
+    "placement": "Last motivation result, before defining the intervention objective.",
+    "short_caption": "In four NOTSOFAR meetings, 78 of the 79 transcripts corrected by local MCA-DCF-DS already had a speaker track covering at least half the turn."
   },
   {
     "label": "Fig. S1",
-    "title": "Which missing information raises the recovery ceiling?",
+    "title": "What additional evidence raises the recovery ceiling?",
     "path": "figures_supplementary/S1_recoverability",
-    "finding": "With reference boundaries and transcript-guided choice, far-field audio yields 17 exact transcripts from 32 track misses, rising to 29 when the target wearable is available.",
-    "implication": "Measure which targets the available microphones can recover before attributing the remaining errors to an action selector.",
     "caption": "Diagnostic upper bound in four NOTSOFAR meetings. From turns with less than half coverage by the target’s mapped track, eight per meeting were selected by a fixed hash. Rows cumulatively retain the current path and add access to the microphone-0 signal on reference boundaries, four local MCA slots on those boundaries, and the target speaker’s wearable. A transcript oracle keeps any exact output. The wearable alone gives 28 exact transcripts. Whiskers show count sensitivity under four-meeting resampling. Neither the reference boundaries, transcript selector nor target microphone is available to a deployed far-field policy.",
     "source": "[32 sampled turns and nested choices](../data/F_sampled_turns.csv) · [oracle totals](../data/F_oracle.csv)",
-    "placement": "Supplement, with the nested information sets and sampling rule."
+    "placement": "Supplement, with the nested information sets and sampling rule.",
+    "short_caption": "For 32 track misses in four NOTSOFAR meetings, true boundaries and transcript-guided choice recover 17 exact transcripts from mic 0 and local MCA, or 29 with the target’s microphone."
   }
 ]

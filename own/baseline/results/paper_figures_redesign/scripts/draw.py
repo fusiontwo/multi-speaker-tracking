@@ -1,6 +1,7 @@
 """Draw the print-size plates. All marks read the CSVs produced by measure.py."""
 
 import argparse
+import json
 import os
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
+from matplotlib.font_manager import FontProperties
 import numpy as np
 import pandas as pd
 
@@ -20,7 +22,6 @@ for filename in ["Times.TTF", "Timesbd.TTF", "Timesi.TTF", "Timesbi.TTF"]:
     font_manager.fontManager.addfont(FONT / filename)
 INK = "#20292d"
 BLUE = "#16658b"
-RUST = "#a34127"
 GREY = "#576066"
 RULE = "#d5d9da"
 MAIN = "figures_main"
@@ -58,19 +59,66 @@ plt.rcParams.update(
         "svg.hashsalt": "single-observation-2026",
         "figure.facecolor": "white",
         "savefig.facecolor": "white",
-        "hatch.linewidth": 0.5,
     }
 )
 
 
-def plate(w, h, title, context, box):
-    f = plt.figure(figsize=(w, h))
-    f.text(0.035, 0.975, title, ha="left", va="top", size=10.5, weight="bold")
-    f.text(0.035, 1 - 0.265 / h, context, ha="left", va="top", size=8.25, color=GREY)
-    return f, f.add_axes(box)
+PLATES = {p["path"]: p for p in json.loads((PACKAGE / "captions/plates.json").read_text())}
+
+
+def plate(w, h, box):
+    fig = plt.figure(figsize=(w, h))
+    return fig, fig.add_axes(box)
+
+
+def add_caption(fig, meta):
+    # Wrap in physical points using the same native TNR files as the printed marks.
+    font_size = 9
+    regular = FontProperties(fname=FONT / "Times.TTF", size=font_size)
+    bold = FontProperties(fname=FONT / "Timesbd.TTF", size=font_size)
+    renderer = fig.canvas.get_renderer()
+
+    def width(s, prop):
+        return renderer.get_text_width_height_descent(s, prop, False)[0] / fig.dpi
+
+    w, h = fig.get_size_inches()
+    margin = 0.065 if w < 4 else 0.11
+    lead = 11.35 / 72
+    label = meta["label"] + "."
+    indent = width(label + "  ", bold)
+    lines = []
+    line = []
+    for word in meta["short_caption"].split():
+        candidate = " ".join(line + [word])
+        if line and width(candidate, regular) > w - 2 * margin - (indent if not lines else 0) - 0.045:
+            lines.append(" ".join(line))
+            line = []
+        line.append(word)
+    lines.append(" ".join(line))
+    extra = len(lines) * lead + 0.10
+    bounds = [(ax, ax.get_position().bounds) for ax in fig.axes]
+    fig.set_size_inches(w, h + extra)
+    for ax, (x, y, aw, ah) in bounds:
+        ax.set_position((x, (extra + y * h) / (h + extra), aw, ah * h / (h + extra)))
+    bottom = extra - 0.025
+    fig.text(margin / w, bottom / (h + extra), label, fontproperties=bold, va="top")
+    for j, line in enumerate(lines):
+        fig.text(
+            (margin + (indent if j == 0 else 0)) / w,
+            (bottom - j * lead) / (h + extra),
+            line,
+            fontproperties=regular,
+            va="top",
+        )
 
 
 def save(root, f, folder, name):
+    add_caption(f, PLATES[folder + "/" + name])
+    f.canvas.draw()
+    bounds = f.get_tightbbox(f.canvas.get_renderer())
+    w, h = f.get_size_inches()
+    if bounds.x0 < 0 or bounds.y0 < 0 or bounds.x1 > w or bounds.y1 > h:
+        raise ValueError(f"{name} has marks outside the page: {bounds.extents}")
     dest = root / folder / name
     dest.parent.mkdir(exist_ok=True, parents=True)
     for fmt in ["pdf", "svg", "png"]:
@@ -91,239 +139,210 @@ def grid(ax, axis="y"):
 
 
 def overview(root):
-    d = data(root, "A_evidence", keep_default_na=False)
-    fig, ax = plate(
-        7.05,
-        2.96,
-        "Only local MCA links exact words to a speaker track in this probe",
-        "NOTSOFAR  ·  32 turns with at least 50% overlap  ·  16 meetings",
-        [0.035, 0.125, 0.936, 0.665],
-    )
-    ax.set(xlim=(0, 1), ylim=(0, 7))
+    table = data(root, "A_evidence", keep_default_na=False).set_index("model")
+    f, ax = plate(7.05, 1.82, [0.016, 0.025, 0.968, 0.945])
+    ax.set(xlim=(0, 1), ylim=(0, 7.3))
     ax.axis("off")
     columns = [
-        (0.01, "Baseline"),
-        (0.204, "Tested input or output"),
-        (0.493, "Exact\ntranscript"),
-        (0.625, "Correct\ntrack"),
-        (0.766, "ID-linked exact\ntranscript"),
-        (0.927, "Azimuth\naccuracy"),
+        (0.005, "Baseline"),
+        (0.20, "Tested output or condition"),
+        (0.585, "Exact\ntranscript"),
+        (0.735, "Correct track\ncovers ≥50%"),
+        (0.912, "Exact words on\ncorrect track"),
     ]
     for j, (x, title) in enumerate(columns):
-        ax.text(x, 6.7, title, ha="left" if j < 2 else "center", va="center", size=8.6, weight="bold")
-    ax.hlines([6.12, 0.04], 0, 1, color=INK, lw=0.6)
-    for j, r in enumerate(d.itertuples()):
-        y = 5.61 - j
-        ax.text(
-            columns[0][0],
-            y,
-            r.model,
-            size=9.3,
-            va="center",
-            weight="bold" if r.model == "MCA-DCF-DS" else "normal",
-        )
-        ax.text(columns[1][0], y, r.condition, size=8.4, va="center")
-        for n, value in enumerate(
-            [r.exact_words, r.mapped_activity, r.linked_words, r.azimuth_accuracy], 2
-        ):
-            measured = value.isdigit()
-            text = value if value != "N/A" else "—"
-            focus = r.model == "MCA-DCF-DS" and n == 4
+        ax.text(x, 6.68, title, ha="left" if j < 2 else "center", va="center", weight="bold", size=9)
+    ax.hlines([6.02, 0.05], 0, 1, color=INK, lw=0.65)
+    conditions = {
+        "SpatialNet": "Blind separation",
+        "ArrayDPS": "Separation, true count (2)",
+        "PATSE": "Extraction at 0° and 180°",
+        "MCA-DCF-DS": "Local multi-channel branch",
+        "Beyond DER": "Local diarizer, no author pretraining",
+        "PhaseCoder": "Bearing, no reference angles",
+    }
+    for j, (model, condition) in enumerate(conditions.items()):
+        r = table.loc[model]
+        y = 5.52 - j
+        ax.text(columns[0][0], y, model, va="center", size=9.1)
+        ax.text(columns[1][0], y, condition, va="center", size=8.5)
+        for (x, _), key in zip(columns[2:], ["exact_words", "mapped_activity", "linked_words"]):
+            val = r[key]
+            available = val != "N/A"
             ax.text(
-                columns[n][0],
+                x,
                 y,
-                text if not focus else f"{text} / {r.denominator}",
-                va="center",
+                f"{val}/{r.denominator}" if available else "N/A",
                 ha="center",
-                size=9.7 if measured else 8.4,
-                weight="bold" if focus else "normal",
-                color=BLUE if focus else INK if measured else GREY,
+                va="center",
+                color=(BLUE if key == "linked_words" else INK) if available else GREY,
+                weight="bold" if available and key == "linked_words" else "normal",
+                size=9.2,
             )
-    fig.text(
-        0.04,
-        0.054,
-        "Counts of turns.    —  N/A for this output.    Unverified = no reference source angles.",
-        size=8.3,
-        color=GREY,
-    )
-    save(root, fig, *ORDER[0])
+    save(root, f, *ORDER[0])
 
 
 def overlap(root):
-    d = data(root, "B_overlap")
-    f, ax = plate(
-        3.45,
-        2.42,
-        "Most heavily overlapped turns are missed",
-        "NOTSOFAR  ·  22,117 turns  ·  93 meetings",
-        [0.165, 0.215, 0.79, 0.55],
-    )
-    for m, color, mk, style, dy in [
-        ("Community-1", INK, "o", "--", -3),
-        ("MCA-DCF-DS (local)", BLUE, "s", "-", 4),
-    ]:
-        r = d[d.model == m]
-        x = np.arange(len(r))
+    d = data(root, "B_timing_rates")
+    f, ax = plate(3.45, 1.40, [0.30, 0.32, 0.63, 0.61])
+    for i, r in enumerate(d.itertuples()):
+        color = BLUE if i == 0 else INK
         ax.errorbar(
-            x,
-            r.miss_pct,
-            yerr=[r.miss_pct - r.lo, r.hi - r.miss_pct],
-            marker=mk,
-            ms=3.6,
-            mfc="white" if mk == "o" else color,
-            mec=color,
+            r.pct,
+            1 - i,
+            xerr=[[r.pct - r.lo], [r.hi - r.pct]],
+            fmt="s" if i == 0 else "o",
+            mfc=color if i == 0 else "white",
             color=color,
-            ls=style,
-            lw=1.15,
-            elinewidth=0.8,
-            capsize=1.7,
-            label=m,
+            ms=4.3,
+            capsize=2,
         )
         ax.annotate(
-            f"{r.miss_pct.iloc[-1]:.0f}%",
-            (x[-1], r.miss_pct.iloc[-1]),
-            xytext=(5, dy),
+            f"{r.pct:.1f}%",
+            (r.pct, 1 - i),
+            xytext=(0, 5),
             textcoords="offset points",
-            va="center",
+            ha="center",
+            size=8.5,
             color=color,
-            fontsize=8.2,
-            weight="bold",
         )
     ax.set(
-        xlim=(-0.16, 3.5),
-        ylim=(0, 100),
-        xticks=x,
-        xticklabels=r.overlap_band,
-        yticks=[0, 25, 50, 75, 100],
-        xlabel="Turn time overlapping another speaker (%)",
-        ylabel="Missed speaker turns (%)",
+        xlim=(0, 50),
+        ylim=(-0.4, 1.7),
+        xticks=[0, 10, 20, 30, 40, 50],
+        yticks=[1, 0],
+        yticklabels=d.condition,
+        xlabel="Shared misses covered by Beyond DER (%)",
     )
-    ax.legend(loc="upper left", fontsize=8.1, handlelength=1.65, labelspacing=0.34, borderpad=0.15)
-    grid(ax)
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    grid(ax, "x")
     save(root, f, *ORDER[1])
 
 
 def participation(root):
-    d = data(root, "C_participation")
-    f, ax = plate(
-        3.45,
-        1.97,
-        "Less active speakers are missed more often",
-        "NOTSOFAR  ·  9,734 matched turns  ·  93 meetings",
-        [0.374, 0.29, 0.577, 0.40],
-    )
-    ax.axvline(0, color=GREY, lw=0.8, ls=":")
-    for j, r in enumerate(d.itertuples()):
-        y = 1 - j
-        color = INK if j == 0 else BLUE
+    d = data(root, "C_quartile_rates").set_index(["model", "quartile"])
+    f, ax = plate(3.45, 1.98, [0.145, 0.26, 0.75, 0.675])
+    x = np.arange(3)
+    models = ["Community-1", "Best of both (oracle)", "Best of three (oracle)"]
+    for q, color, marker, style, label in [
+        (1, BLUE, "s", "-", "Least speaking time (bottom 25%)"),
+        (4, INK, "o", "--", "Most speaking time (top 25%)"),
+    ]:
+        r = d.loc[[(m, q) for m in models]]
         ax.errorbar(
-            r.gap_pp,
-            y,
-            xerr=[[r.gap_pp - r.lo], [r.hi - r.gap_pp]],
-            fmt="o" if j == 0 else "s",
+            x,
+            r.miss_pct,
+            yerr=[r.miss_pct - r.lo, r.hi - r.miss_pct],
             color=color,
-            mfc="white" if j == 0 else color,
-            ms=4.5,
-            elinewidth=1.15,
+            mfc=color if q == 1 else "white",
+            marker=marker,
+            ms=3.8,
+            lw=1.1,
             capsize=2,
+            ls=style,
+            label=label,
         )
-        ax.annotate(
-            f"+{r.gap_pp:.1f}",
-            (r.gap_pp, y),
-            xytext=(0, 4),
-            textcoords="offset points",
-            ha="center",
-            va="bottom",
-            color=color,
-            size=8.4,
-            weight="bold",
-        )
-    ax.set(ylim=(-0.43, 1.6), xlim=(-5, 30), xticks=[0, 10, 20, 30], yticks=[1, 0], yticklabels=d.model)
-    ax.tick_params(axis="y", length=0)
-    ax.spines["left"].set_visible(False)
-    f.text(0.50, 0.063, "Miss-rate gap by speaking time (bottom − top quartile, pp)", ha="center", size=8.6)
+    ax.set(
+        xlim=(-0.19, 2.21),
+        ylim=(0, 83),
+        xticks=x,
+        xticklabels=["Community-1", "+ MCA-DCF-DS\n(local, oracle)", "+ local Beyond DER\n(oracle)"],
+        yticks=[0, 20, 40, 60, 80],
+        ylabel="Missed speaker turns (%)",
+    )
+    grid(ax)
+    ax.legend(loc="upper left", handlelength=1.65, fontsize=8, borderpad=0.06, labelspacing=0.28)
     save(root, f, *ORDER[2])
 
 
 def geometry(root):
     d = data(root, "D_geometry")
-    f, ax = plate(
-        3.45,
-        2.39,
-        "PATSE gains 5 dB from 15° to 120°",
-        "Six simulated rooms  ·  true target direction supplied",
-        [0.163, 0.215, 0.787, 0.55],
-    )
+    f, ax = plate(3.45, 1.89, [0.155, 0.255, 0.79, 0.675])
     grid(ax)
-    ax.axhline(0, lw=0.75, color=GREY, ls="--")
-    ax.fill_between(d.angle, d.lo, d.hi, color=BLUE, alpha=0.12, lw=0)
-    ax.plot(d.angle, d.gain, color=BLUE, lw=1.3, marker="o", ms=3.1)
+    ax.axhline(0, color=GREY, ls="--", lw=0.65)
+    ax.fill_between(d.angle, d.lo, d.hi, color=BLUE, alpha=0.13, lw=0)
+    ax.plot(d.angle, d.gain, color=BLUE, lw=1.25, marker="o", ms=3.3)
     ax.set(
         xlim=(-3, 183),
         ylim=(-2, 8),
         xticks=[0, 15, 45, 90, 120, 180],
         yticks=[-2, 0, 2, 4, 6, 8],
-        xlabel="Target–interferer angular separation (°)",
+        xlabel="Angle between target and interferer (degrees)",
         ylabel="SI-SDR gain over mic 0 (dB)",
     )
     save(root, f, *ORDER[3])
 
 
 def damage(root):
-    d = data(root, "E_replacements")
-    f, ax = plate(
-        3.45,
-        2.32,
-        "Recovery can erase correct transcripts",
-        "NOTSOFAR  ·  61 turns  ·  18 meetings",
-        [0.341, 0.23, 0.617, 0.50],
+    d = (
+        data(root, "E_recovery_by_track")
+        .query("coverage_threshold==0.5 and transition=='gained'")
+        .set_index("tracked")
     )
-    ax.axvline(0, lw=0.75, color=INK)
-    for i, r in enumerate(d.itertuples()):
-        y = len(d) - i - 1
-        ax.barh(y, r.gained, 0.42, color=BLUE, zorder=2)
-        ax.barh(y, -r.lost, 0.42, color="white", edgecolor=RUST, linewidth=0.8, zorder=2)
-        for val, lo, hi in [(r.gained, r.gain_lo, r.gain_hi), (-r.lost, -r.loss_hi, -r.loss_lo)]:
-            if lo == hi:
-                continue
-            ax.hlines(y, lo, hi, colors=INK, lw=0.62, zorder=3)
-            ax.vlines([lo, hi], y - 0.095, y + 0.095, colors=INK, lw=0.62, zorder=3)
+    f, ax = plate(3.45, 1.53, [0.34, 0.32, 0.60, 0.60])
+    for i, tracked in enumerate([True, False]):
+        r = d.loc[tracked]
+        color = BLUE if tracked else INK
+        ax.errorbar(
+            r.pct,
+            1 - i,
+            xerr=[[r.pct - r.lo], [r.hi - r.pct]],
+            fmt="s" if tracked else "o",
+            mfc=color if tracked else "white",
+            color=color,
+            ms=4.2,
+            capsize=2,
+            clip_on=False,
+        )
+        ax.annotate(
+            f"{int(r.numerator)}/{int(r.denominator)}",
+            (r.pct, 1 - i),
+            xytext=(0 if tracked else 8, 5),
+            textcoords="offset points",
+            ha="center",
+            size=8.5,
+            color=color,
+        )
     ax.set(
-        yticks=range(len(d) - 1, -1, -1),
-        yticklabels=["MCA-DCF-DS (local)", "SpatialNet", "ArrayDPS (K = 2)", "PATSE (fixed DOA)"],
-        xlim=(-15, 15),
-        ylim=(-0.65, 3.66),
-        xticks=[-15, -10, -5, 0, 5, 10, 15],
-        xticklabels=["15", "10", "5", "0", "5", "10", "15"],
+        xlim=(0, 30),
+        xticks=[0, 10, 20, 30],
+        ylim=(-0.46, 1.65),
+        yticks=[1, 0],
+        yticklabels=["Track covers ≥50%", "Track covers <50%"],
+        xlabel="Transcription errors corrected (%)",
     )
-    ax.tick_params(axis="y", length=0, pad=3)
+    ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
-    for x, l, c in [(0.26, "Lost", RUST), (0.74, "Recovered", BLUE)]:
-        ax.text(x, 1.035, l, transform=ax.transAxes, ha="center", size=8.6, color=c, weight="bold")
-    f.text(0.54, 0.054, "Exact transcripts changed relative to mic 0 (turns)", ha="center", size=8.5)
+    grid(ax, "x")
     save(root, f, *ORDER[4])
 
 
 def ceiling(root):
     d = data(root, "F_oracle")
-    f, ax = plate(
-        3.45,
-        2.4,
-        "A target wearable raises the oracle ceiling",
-        "NOTSOFAR  ·  32 missed turns  ·  4 meetings",
-        [0.365, 0.25, 0.59, 0.52],
-    )
-    vals = d.exact.to_numpy()
+    f, ax = plate(3.45, 1.67, [0.40, 0.28, 0.55, 0.66])
     ys = np.arange(len(d))[::-1]
-    ax.barh(ys, vals, height=0.48, color=[GREY, "#b5c2c8", "#b5c2c8", BLUE])
+    ax.barh(ys, d.exact, height=0.42, color=[GREY, "#bbc5c9", "#bbc5c9", BLUE])
     ax.scatter([0], [ys[0]], color=GREY, s=10, zorder=3, clip_on=False)
     ax.errorbar(
-        vals, ys, xerr=[vals - d.lo, d.hi - vals], fmt="none", ecolor=INK, elinewidth=0.65, capsize=1.9
+        d.exact,
+        ys,
+        xerr=[d.exact - d.lo, d.hi - d.exact],
+        fmt="none",
+        ecolor=INK,
+        elinewidth=0.65,
+        capsize=1.9,
     )
-    ax.set(yticks=ys, yticklabels=d.condition, ylim=(-0.55, 3.6), xlim=(0, 32), xticks=[0, 8, 16, 24, 32])
+    ax.set(
+        yticks=ys,
+        yticklabels=["Estimated timing", "+ Timed mic 0", "+ Any local MCA stream", "+ Target microphone"],
+        xlim=(0, 32),
+        ylim=(-0.48, 3.5),
+        xticks=[0, 8, 16, 24, 32],
+        xlabel="Exact transcripts (out of 32)",
+    )
+    ax.tick_params(axis="y", length=0, pad=5)
     ax.spines["left"].set_visible(False)
-    ax.tick_params(axis="y", length=0, pad=4)
-    f.text(0.53, 0.064, "Turns with exact transcripts (out of 32)", ha="center", size=8.6)
     save(root, f, *ORDER[5])
 
 

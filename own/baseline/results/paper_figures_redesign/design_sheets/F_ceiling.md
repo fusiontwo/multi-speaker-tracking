@@ -1,5 +1,7 @@
 # F · Supplement S1
 
+Initial design. The current figure design is in [paired comparisons](paired_questions.md).
+
 **Figure ID**
 
 F · Supplement S1

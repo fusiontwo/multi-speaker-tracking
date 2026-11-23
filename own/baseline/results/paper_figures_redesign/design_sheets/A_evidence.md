@@ -1,5 +1,7 @@
 # A · Separate overview
 
+Initial design. The current figure design is in [paired comparisons](paired_questions.md).
+
 **Figure ID**
 
 A · Separate overview

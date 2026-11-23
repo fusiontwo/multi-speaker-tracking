@@ -1,21 +1,21 @@
 # Speaker coverage and recovery
 
-[**Read the six-baseline overview and four main observation figures (PDF)**](review/main_figures.pdf) · [All figures at print scale](review/print_proof.png) · [Findings, implications and publication review](review/publication_review.md)
+[**Read the six-baseline overview and four main observation figures (PDF)**](review/main_figures.pdf) · [All figures at print scale](review/print_proof.png) · [Observations and publication review](review/publication_review.md)
 
 | Figure | Question | Data |
 |---|---|---|
-| [A · Six baselines](overview/A_evidence.pdf) | Which outputs connect a speaker to the words? | 32 highly overlapping NOTSOFAR turns |
-| [1 · Overlap](figures_main/B_overlap.pdf) | When do diarizers miss the target speaker? | 22,117 turns in 93 meetings |
-| [2 · Participation](figures_main/C_participation.pdf) | Who is missed within comparable turns? | 9,734 matched turns in 93 meetings |
-| [3 · Geometry](figures_main/D_geometry.pdf) | How much does moving the interferer change target extraction? | Six simulated rooms, 48 paired room-angle measurements |
-| [4 · Recovery and damage](figures_main/E_damage.pdf) | Which exact transcripts are gained and lost? | 61 turns in 18 meetings |
+| [1 · Six baselines](overview/A_evidence.pdf) | Do the audio front ends transcribe different turns exactly? | 32 overlapping NOTSOFAR turns in 16 meetings |
+| [2 · Time-shift control](figures_main/B_overlap.pdf) | How much apparent coverage survives moving a third model’s tracks in time? | 6,677 shared misses at >75% overlap in NOTSOFAR |
+| [3 · Unequal benefits](figures_main/C_participation.pdf) | Which speakers benefit from adding an oracle track choice? | 9,734 matched NOTSOFAR turns in 93 meetings |
+| [4 · Geometry](figures_main/D_geometry.pdf) | How does moving an interferer change PATSE extraction? | Six simulated rooms, 48 room-angle measurements |
+| [5 · Recovery by track coverage](figures_main/E_damage.pdf) | Which microphone transcript errors can local MCA correct? | 481 initially incorrect turns in four NOTSOFAR meetings |
 | [S1 · Oracle ceiling](figures_supplementary/S1_recoverability.pdf) | Which additional information raises the ceiling? | 32 sampled track misses in four meetings |
 
-[Paper motivation](review/paper_motivation.md) · [English captions](captions/english.md) · [Design sheets](design_sheets/) · [Source and cluster-level data](data/) · [Validation](review/validation.json) · [Clean replay hashes](review/replay_sha256.csv)
+[Paper motivation](review/paper_motivation.md) · [English captions](captions/english.md) · [Paired experiment design](design_sheets/paired_questions.md) · [Source and cluster-level data](data/) · [Validation](review/validation.json) · [Clean replay hashes](review/replay_sha256.csv)
 
 ## Reproduce
 
-Run the following command from the baseline checkout. With the frozen input receipts and project environment available, it recomputes all six plates from saved predictions, paired room measurements and references, builds the reader and validates the outputs. An optional argument gives a fresh destination. To render from the packaged CSVs alone, run the two rendering commands under the comment below. The PDF and SVG are vector files. Each standalone chart has a matching 360 dpi PNG.
+Run the following command from the baseline checkout. With the frozen input receipts and project environment available, it recomputes all six plates from saved predictions, paired room measurements and references, builds the reader and validates the outputs. An optional argument gives a fresh destination. To render from the packaged CSVs alone, run the two rendering commands under the comment below. The PDF and SVG are vector files. Each standalone chart has a matching 360 dpi PNG. All formats carry one numbered caption below the axes.
 
 ```sh
 bash results/paper_figures_redesign/scripts/reproduce.sh /tmp/paper-figures-replay

@@ -2,82 +2,39 @@
 
 [Open the overview and four main figures with captions (PDF)](main_figures.pdf)
 
-[![Fig. A. Which outputs connect a speaker to the words?](../overview/A_evidence.png)](../overview/A_evidence.pdf)
+[![Fig. 1. Which outputs recover the same speakers?](../overview/A_evidence.png)](../overview/A_evidence.pdf)
 
-**Fig. A. Finding:** Local MCA covers 23 of 32 overlapping turns with the correct track and delivers exact words on that same track for four.
+[![Fig. 2. Does a third model’s coverage depend on correct timing?](../figures_main/B_overlap.png)](../figures_main/B_overlap.pdf)
 
-**Implication:** Crediting a speaker recovery requires checking who spoke and which output carried the words.
+[![Fig. 3. Who benefits when an oracle has another track to choose?](../figures_main/C_participation.png)](../figures_main/C_participation.pdf)
 
-[![Fig. 1. Which turns lose their speaker track?](../figures_main/B_overlap.png)](../figures_main/B_overlap.pdf)
+[![Fig. 4. How does source angle affect PATSE extraction?](../figures_main/D_geometry.png)](../figures_main/D_geometry.pdf)
 
-**Fig. 1. Finding:** At more than 75% overlap, Community-1 misses 61% of turns and local MCA misses 78%, compared with 5% and 11% when overlap is 1% or less.
+[![Fig. 5. Which transcription errors does separation repair?](../figures_main/E_damage.png)](../figures_main/E_damage.pdf)
 
-**Implication:** A system searching for uncovered speech must examine intervals where another speaker is already active.
+[![Fig. S1. What additional evidence raises the recovery ceiling?](../figures_supplementary/S1_recoverability.png)](../figures_supplementary/S1_recoverability.pdf)
 
-[![Fig. 2. Does the participation gap persist within similar turns?](../figures_main/C_participation.png)](../figures_main/C_participation.pdf)
+## What the comparisons establish
 
-**Fig. 2. Finding:** Within the same meeting, duration band and overlap band, the least-active speaker quartile has a 19.0-point higher miss rate for Community-1 and an 11.5-point higher rate for local MCA.
-
-**Implication:** Evaluate coverage across speakers with different amounts of speech, including those who contribute little to meeting-wide averages.
-
-[![Fig. 3. How much does interferer direction change extraction?](../figures_main/D_geometry.png)](../figures_main/D_geometry.pdf)
-
-**Fig. 3. Finding:** With the true target direction supplied, moving the interferer from 15° to 120° raises PATSE’s mean target SI-SDR gain by 5.00 dB.
-
-**Implication:** Evaluate an extractor across angular separations and report how it obtains the target direction.
-
-[![Fig. 4. What does a replacement transcript cost?](../figures_main/E_damage.png)](../figures_main/E_damage.pdf)
-
-**Fig. 4. Finding:** Local MCA recovers ten exact transcripts and loses one, while ArrayDPS with the true count recovers two and loses six on the same 61 turns.
-
-**Implication:** Score each intervention on both the errors it repairs and the correct speech it displaces.
-
-[![Fig. S1. Which missing information raises the recovery ceiling?](../figures_supplementary/S1_recoverability.png)](../figures_supplementary/S1_recoverability.pdf)
-
-**Fig. S1. Finding:** With reference boundaries and transcript-guided choice, far-field audio yields 17 exact transcripts from 32 track misses, rising to 29 when the target wearable is available.
-
-**Implication:** Measure which targets the available microphones can recover before attributing the remaining errors to an action selector.
-
-## Editorial decisions and evidence
-
-Fig. 1 is the strongest population description in this collection. It compares the same 22,117 turns in 93 meetings on the same activity endpoint. Fig. 2 tests whether an imbalance persists within meeting, overlap and duration bands. Fig. 4 asks what happens when the available audio is actually replaced. Together they motivate a system that can find uncovered speech, attribute the evidence to an output and preserve correct speech during an intervention. These are exploratory, previously exposed cohorts. [Paper motivation](paper_motivation.md) · [Full paper captions](../captions/english.md)
-
-| Figure | Raw evidence and scientific decision | Place in the paper |
-|---|---|---|
-| A | Rejoined the ASR hypotheses to the activity run that produced the corresponding MCA audio. On 32 heavily overlapping turns it covers 23, with seven exact transcripts and four satisfying both on the same slot. A dash denotes an unsupported check. The PhaseCoder output has no physical azimuth annotations for validation here. [Turn ledger](../data/AE_paired_turns.csv) | Background, immediately before Motivation |
-| 1 | Reintegrated scored reference and prediction intervals. Community-1 misses 137/2,684 at ≤1% and 7,605/12,477 at >75% overlap. Local MCA misses 306/2,684 and 9,681/12,477. Whiskers and paired changes resample meetings. [Counts](../data/B_overlap.csv) · [Contrasts](../data/B_high_minus_low.csv) | First field observation |
-| 2 | Matched top and bottom speaking-time quartiles within each meeting and within duration and overlap bins. Both intervals exclude zero. The matched-cell estimates are +19.0 and +11.5 percentage points. [772 strata per model](../data/C_matched_cells.csv) | Coverage across speakers |
-| 3 | Recomputed the gain from the target and mic-0 SI-SDR measurements for each of 48 room-angle pairs. The target stays fixed. The paired 5.00 dB difference has a room-bootstrap interval of 3.88–6.15 dB. [Room measurements](../data/D_room_gains.csv) | Controlled geometry experiment |
-| 4 | Rescored four waveform paths and the original mic against the same reference words. Gains/losses were 10/1 for local MCA, 2/1 for SpatialNet, 2/6 for oracle-count ArrayDPS and 0/5 for fixed-direction PATSE. Transition direction is encoded by position and fill. [Paired ASR decisions](../data/E_replacements.csv) | Last motivation result before specifying the objective |
-| S1 | Rechecked each transcript against its reference and reproduced the hash-selected cohort. The nested ceilings are 0, 11, 17 and 29 turns out of 32. Just four meetings and privileged information support this diagnostic. [Turn choices](../data/F_sampled_turns.csv) | Supplement only |
-
-### Correction to the earlier six-model comparison
-
-The earlier overlap figure reported local MCA coverage of **17/32**. In four affected meetings the activity records used for the old comparison gave different coverage from the records attached to the exported MCA audio. The new overview verifies the run’s model digest and matches every activity segment overlapping each of the 18 crops to that run’s crop receipt, then computes the whole-meeting speaker permutation from those same native tracks. Six high-overlap turns cross the coverage threshold, all upward, yielding **23/32**. Across the full 61-turn cohort the change is **42 → 49**. The four exact transcripts on a matching active slot require a separate lexical and slot check. Fig. 1 and Fig. 2 explicitly analyze the original 93-meeting diarization series. That series contains 79 SC-initialized NSD profile files and 14 native activity files and does not join their outputs to ASR audio. [Paired original and audio-linked coverage](../data/AE_paired_turns.csv) · [Native file identities](../data/input_hashes.csv)
-
-### What changed from Figs. 1–7
-
-| Earlier figure | Editorial decision |
+| Figure | Comparison and qualification |
 |---|---|
-| 1 · Four metric panels | Fig. A now uses a shared turn set and distinguishes kinds of evidence in a single table. |
-| 2 · 61-row evidence grid | The turn ledger remains available for inspection. A reader can see all supported checks in Fig. A without reading a grid of individual turns. |
-| 3 · Two overlap strata on clips | Fig. 1 uses all shared meeting predictions, four specified exposure bands and paired uncertainty. Fig. 2 addresses speaker participation in a separate plot. |
-| 4 · Lexical, track and bearing gains/losses | Fig. 4 mirrors two directions of the same exact-transcript transition on one axis. |
-| 5 · Both speakers entirely correct | Near-zero complete-clip counts were sensitive to crop boundaries. The small cohort contributes to the two scoped comparisons A and 4. |
-| 6 · Strict and lenient cutoffs | Repeated plots of the same clips were retired. The new plots define their endpoint and show sample or cluster counts. |
-| 7 · One selected exchange | The example remains in the original archive. Controlled geometry and the privileged-input ceiling now have their own, separately scoped figures. |
+| 1 · Six outputs | Same 32 overlapping turns, 16 NOTSOFAR meetings. Either of the two activity outputs covers 28 turns, yet on 23 of those 28, none of the four audio front ends gives an exact transcript. The union of exact transcripts is seven with four front ends and seven with local MCA alone. Four are exact on the matching MCA track. True source count for ArrayDPS, fixed directions for PATSE, unverified physical source angles for PhaseCoder and local weights for Beyond DER are marked in the figure. The lower-overlap cohort does contain one extra exact transcript beyond MCA. [Turn identities](../data/AE_paired_turns.csv) · [Unions and intersections](../data/A_output_union.csv) |
+| 2 · Track timing control | The 6,677 shared misses are drawn from 12,477 heavily overlapping turns in 92 of the 93 common meetings. The threshold for coverage is half the reference turn. Both Community-1 and local MCA already register speech on 6,569 of those misses. On that same denominator, correct timing gives local Beyond DER a **9.9-point** advantage over circular shifts [8.4, 11.6]. A substantial fraction of the apparent benefit survives timing displacement. The shifted output can cover different turns. [Raw meeting counts](../data/B_timing_control_meetings.csv) · [Paired timing difference](../data/B_timing_control.csv) |
+| 3 · Who benefits | An oracle chooses the better complete track for each reference turn. Adding local Beyond DER to Community-1 and local MCA improves both participation groups, while increasing the gap between their miss rates from 19.2 to 37.1 percentage points. The same 9,734 turns in 772 cells supply both comparisons. The controls match the meeting, duration band and overlap band. Microphone position, level and within-band differences remain possible explanations. [Group rates](../data/C_quartile_rates.csv) · [Within-cell counts](../data/C_matched_cells.csv) · [Changes in the gap](../data/C_oracle_change.csv) |
+| 4 · Geometry | Holding each dry speech pair, target, room and noise seed fixed, PATSE’s mean target SI-SDR gain over mic 0 changes from −0.11 dB at 15° to +4.88 dB at 120°. The paired difference is +5.00 dB [3.88, 6.15]. A known direction and six simulated rooms bound this result. [Room measurements](../data/D_room_gains.csv) |
+| 5 · Who gets a corrected transcript | Local MCA separation repaired 78/361 initially incorrect transcripts with adequate coverage and 1/120 with poor coverage. The within-meeting direction agreed in all four meetings. Among 129 initially exact transcripts, 13 became wrong. Under a separate 61-turn clip protocol the gains/losses were local MCA 10/1, SpatialNet 2/1, oracle-count ArrayDPS 2/6 and fixed-direction PATSE 0/5. Different cohorts, stream assignment and timing preclude pooling the two protocols. [Four continuous runs](../data/E_outcomes_by_meeting.csv) · [Coverage sensitivity](../data/E_track_gap.csv) · [Clip transitions](../data/E_replacements.csv) |
+| S1 · Additional information | Thirty-two hash-selected track misses in four meetings. Nested exact-transcript counts are 0, 11, 17 and 29 with progressively more oracle information and finally a target wearable. The wearable alone gives 28. The small cohort and transcript-guided selection limit its use to diagnosis. [Per-turn nested outcomes](../data/F_sampled_turns.csv) |
 
-### Statistical and measurement limits
+### Counterfactual and uncertainty
 
-- Meetings are the resampling unit for the field plots, and rooms for the geometry experiment. All intervals use 2,000 paired percentile bootstrap draws, seed 20261123. The pointwise bands do not guarantee simultaneous coverage. Counts in Fig. A describe its fixed probe. The original score keys, input digests and tested checkpoints allow inspection of the saved inference; the redesign recalculates measurements from these inputs. [Input manifest](../data/input_hashes.csv) · [Frozen checkpoint ledger](../../paper_observations/00_inventory/checkpoints.csv)
-- Fig. 1 and Fig. 2 use a whole-meeting reference permutation to assign anonymous tracks for scoring. Community-1 provides an additional reference system. The local Beyond DER checkpoint gives a high-minus-low overlap difference of −3.9 points (95% interval −9.1 to +1.7), with 58.1% already missed in the lowest band. It lacks author pretraining. This counterexample limits generalization across diarizers. Neither plot identifies a newly arrived speaker. [All three systems](../data/B_overlap.csv)
-- Fig. 2 compares talking-time quartiles ranked inside each individual meeting. It has a different denominator from Fig. 1. The estimand weights cells by the number of included turns, so larger cells have more influence. These observational data leave microphone distance, level, voice and fine-grained overlap as alternative explanations. [Cell weights](../data/C_matched_cells.csv)
-- Fig. 3 holds the dry speech and noise seed fixed at all eight angles within each room. Room reverberation interacts with bearing. Only six room/speech pairs support its interval. It cannot establish a real-meeting direction estimator or select a run-time switching angle. [Rendering protocol](../../baseline_reanalysis/bearing_plan.json)
-- In Fig. 4, 43 of 61 reference utterances intersect a crop boundary. Clip-level permutation allows oracle assignment during scoring. Recognition, channel count and available context mediate differences. The zero observed PATSE gains also produce a degenerate empirical bootstrap interval. A separate continuous-meeting check, using fixed speaker mapping and estimated timing across 610 turns, yielded **79 transcripts gained and 13 lost** with local MCA. The four meetings have gains/losses of 15/2, 15/3, 28/4 and 21/4. The continuous experiment has a different protocol and shares one meeting with the crop cohort. [Per-meeting counts](../data/E_continuous_check.csv)
-- S1 selects eight inadequate-track turns per meeting under the frozen hash rule. The transcript oracle can retain any previously exact result as more outputs are added. The target wearable alone produces 28 exact transcripts. Close-talk access, target identity and reference time boundaries limit operational interpretation. [Sampling and oracle](../scripts/measure.py)
+- The timing control rotates the complete local Beyond DER activity pattern by 25%, 50% and 75% of each meeting’s scored interval, wrapping all slots across the same boundary. This preserves slot durations and simultaneous activity. Reference overlap and the two primary diarizers stay fixed. Each condition receives the same whole-meeting reference-to-slot assignment algorithm. Multiple slots, persistent activity and oracle mapping can yield correct time coverage even after rotation. The control also displaces the speech/silence pattern. It cannot attribute the advantage to any one acoustic cue. [Timing-control implementation](../scripts/measure.py)
+- At the 50% coverage threshold, a two-system oracle misses 53.5% of heavy-overlap turns [50.4, 56.6]. A three-system oracle misses 33.8% [31.1, 36.4]. Adding a local model can help on a reference-guided coverage metric even when it is unreliable for counting. Extra active tracks carry no false-alarm penalty on this particular metric. Shared misses with 25%, 50% and 75% required coverage are available for sensitivity analysis. [Selector ceilings](../data/B_shared_misses.csv)
+- In Fig. 3 the target population and within-cell weights are identical for both quartiles and each candidate policy. The participation gap with Community-1 alone is 19.0 points and with local MCA alone 11.5 points. The local Beyond DER checkpoint is unusually skewed in isolation (79.5 points). The size of the three-system gap depends on that checkpoint. [Matched effects](../data/C_participation.csv)
+- Fig. 5 holds segmentation and speaker mapping fixed. Missing an input window can itself prevent a word from being emitted. A harder acoustic mixture can also cause both poor coverage and poor ASR. The two recovery rates measure this operational dependence. Four meetings provide limited independent replication. The counts of damaged transcripts in the poor-coverage group have just three initially exact turns as a denominator. [Conditional transitions](../data/E_recovery_by_track.csv)
+- All field cohorts had prior evaluation exposure. Whiskers and ribbons are pointwise 95% paired cluster-bootstrap intervals, using 2,000 draws over meetings or simulated rooms and seed 20261123. For shifted timing the three rotations are averaged within each meeting before resampling. Speaker coverage is the fraction of scored time with the reference-mapped target slot active. Fig. 1 uses descriptive counts. [Captions and definitions](../captions/english.md)
 
-### Design and print inspection
+### Provenance and publication layout
 
-The standalone plots are 3.45 inches wide. Fig. A uses 7.05 inches. The type is embedded Microsoft Times New Roman, and the SVGs preserve glyph outlines. Marker shape and dash distinguish the diarizers, open versus solid bars distinguish damage and recovery, and sign has its own position relative to zero. All plotted count and rate axes include zero. The controlled-angle plot uses a linear degree scale. The context line under each title names the data or experimental setting and its sample size. [Rendered PDF proofs](print_proof.png) · [Grayscale proofs](grayscale_proof.png)
+The six-baseline overview verifies that the activity segments and speaker indices came from the same run that produced the exported MCA audio. This corrects the earlier 17/32 coverage count to 23/32. The 93-meeting diarization cohort includes 79 SC-initialized NSD files and 14 native activity files. Fig. 5 instead uses four runs with estimated meeting timing, the corresponding separation outputs and a fixed speaker map. [Source identities](../data/input_hashes.csv) · [Checkpoint ledger](../../paper_observations/00_inventory/checkpoints.csv)
 
-We examined local MobiSys examples, including TimelyLLM Fig. 11, ARIA Fig. 12 and SynCheck Fig. 12, at their plotted scale. Their unit labels and economical placement of symbols informed the axes and keys. We also inspected participant-level measurements in SenSys, throughput comparisons in NSDI and the paired axes and compact tabulation in OSDI. The single-question plots here keep these elements and give the local MCA tracking and lexical measures separate definitions. [Local reference collection](/home/yereum/proj/toptier_figures/graphs) · [NutriEar, Fig. 8](https://mobile-systems.cl.cam.ac.uk/papers/sensys26.pdf#page=8) · [OrbitCache, Fig. 8](https://www.usenix.org/system/files/nsdi25-kim.pdf#page=10) · [Clockwork, Fig. 7 and Table 2](https://www.usenix.org/system/files/osdi20-gujarati.pdf#page=12)
+The legacy four-metric overview, 61-row heatmap, repeated strict/lenient plots and single example remain in the archive. The revised Fig. 1 is a task-aware six-model comparison. Figs. 2, 3 and 5 form the motivation sequence. Fig. 4 belongs with controlled extraction experiments and S1 with the upper bounds. Each standalone PDF, SVG and PNG contains its numbered English caption directly below the plot. The overview is 7.05 inches wide and the individual charts 3.45 inches, with Times New Roman in all outputs. [Previous collection](../../paper_observations/README.md) · [Print proof](print_proof.png) · [Grayscale proof](grayscale_proof.png) · [Paper motivation](paper_motivation.md)

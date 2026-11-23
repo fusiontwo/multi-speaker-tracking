@@ -1,5 +1,7 @@
 # D · Main 3
 
+Initial design. The current figure design is in [paired comparisons](paired_questions.md).
+
 **Figure ID**
 
 D · Main 3
