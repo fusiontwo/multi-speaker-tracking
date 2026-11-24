@@ -903,3 +903,19 @@ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatiospectral "$V" 
 ```
 
 실제 분리 실행에서는 자원 확인을 매 회의 사이에 수행하도록 위 GSS 명령에 `--session`과 고정 명단의 회의 ID를 하나씩 전달했다. CPU/GPU 인식기 관계 및 논문 비교에 적용되는 가정은 원래의 9.0554% 실험과 같다.
+
+Community-1 AMI SDM 원 시험 16개에 한정해 공개 카드 행을 검증한다. 두 음향 추론 명령은 위의 서로 다른 설치에서 실행된 순방향·역방향 실행이다. 아래 검산은 양쪽 원 출력의 모든 구간, 두 채점의 회의별 오류항, 원 Git 주석, 고정 Hub 리비전의 Git blob 및 LFS 해시 및 점수 반올림을 확인한다.
+
+```bash
+B=results/audit_16/confirm_20261125/community_sdm_condition
+R=results/metrics/beyond_der_ami/references
+REPO=.runtime/repro16_sources/ami_diarization_history
+mkdir -p "$B"
+git -C "$REPO" fetch https://github.com/pyannote/AMI-diarization-setup 67c2d539286e89f68952d5dcf83912bd9f01dfae
+for pair in 'community1 native_first' 'community_clean native_repeat'; do
+  read -r run label <<< "$pair"
+  bash scripts/run_rebuild_guarded.sh .runtime/repro16-community/bin/python -m evaluation.rebuild.pyannote_ami_metrics "results/audit_16/$run" "$B/$label.json" --reference "$R"/only_words/rttms/test/*.rttm --uem "$R"/uems/test/*.uem
+done
+.venv/bin/python -m scripts.compare_ami_replays results/audit_16/community1 results/audit_16/community_clean .runtime/repro16_pristine_ami "$B/waveform_and_segments.json"
+.venv/bin/python -m scripts.verify_community_sdm_condition "$B" "$R" "$REPO"
+```
