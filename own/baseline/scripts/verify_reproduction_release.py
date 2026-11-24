@@ -37,6 +37,26 @@ def full_paper_evidence(model, claim, scores_passed):
     return gates
 
 
+def community_sdm_condition(target, protocol):
+    directory = ROOT / "results/audit_16/confirm_20261125/community_sdm_condition"
+    proof = read(directory / "verified.json")
+    receipts = ("native_first.json", "native_repeat.json", "waveform_and_segments.json")
+    if (proof["input_receipts"] != {name: digest(directory / name) for name in receipts}
+            or proof["registered_protocol_sha256"] != digest(protocol)):
+        raise ValueError("Community-1 SDM score inputs or registered protocol changed")
+    scores = [read(directory / name) for name in receipts[:2]]
+    recordings = read(directory / receipts[2])
+    values = [100 * score["DER"] for score in scores]
+    if (proof["native_DER_percent"] != values or proof["published_DER_percent"] != target
+            or values[0] != values[1] or not displayed(values[0], target)
+            or proof["meetings"] != 16 or recordings["matching"] != 16
+            or len(set(proof["installation_paths"])) != 2
+            or not all(score["complete"] and len(score["sessions"]) == 16 for score in scores)):
+        raise ValueError("Community-1 SDM condition or independent result changed")
+    return dict(scope=proof["benchmark"], model_revision=proof["revision"], metric="DER %",
+                published=target, measured=values, evidence_sha256=digest(directory / "verified.json"))
+
+
 def paper_results(targets):
     comparisons = read(TRACK / "comparisons.json")
     v1 = read(TRACK / "diarizen_v1_score.json")
@@ -147,6 +167,10 @@ def main():
             verified = passes and paper[model].get("complete_paper_protocol_verified", False)
             row["paper_evidence_sha256"] = full_paper_evidence(model, claim, verified)
             row["paper_comparison_eligible"] = True
+        if model == "pyannote_community1":
+            row["verified_comparison_conditions"] = [
+                community_sdm_condition(contract["fixed_examples"]["community1_ami_sdm_der_pct"], protocol_file)
+            ]
         rows[model] = row
     result = dict(
         protocol_sha256=digest(protocol_file),

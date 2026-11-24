@@ -119,8 +119,9 @@ def main(argv):
     ramc_transfer = "scripts.audit_beyond_count" in argv and "magicdata-ramc" in argv
     large_cpu_model = not use_gpu and ("scripts.replay_patse_control_isolated" in argv
                                         or "baselines.diarizen.run" in argv and "cpu" in argv)
+    bounded_moss = use_gpu and "evaluation.rebuild.aishell_long" in argv and "--audio-chunk-batch" in argv
     framing_replay = "scripts.reproduce_libricss_gss" in argv and "upstream-majority" in argv and "--session" in argv
-    monitor_pressure = framing_replay or large_cpu_model or large_asr or large_nemo_batch or ramc_transfer or any(module in argv for module in (
+    monitor_pressure = bounded_moss or framing_replay or large_cpu_model or large_asr or large_nemo_batch or ramc_transfer or any(module in argv for module in (
         "baselines.spatiospectral_diarization.paper_libriwasn", "scripts.replay_beyond_short",
     ))
     if monitor_pressure:
@@ -130,6 +131,8 @@ def main(argv):
             admission_limit = (16 if "scripts.replay_patse_control_isolated" in argv else 13)*GIB
         if framing_replay:
             admission_limit = 20*GIB
+        if bounded_moss:
+            admission_limit = 19*GIB
         if pressure >= 15 or charged >= admission_limit:
             print(json.dumps(dict(launch_deferred=True, user_full_psi_avg10=pressure,
                                   experiment_GiB=charged/GIB)), file=sys.stderr)
@@ -142,7 +145,7 @@ def main(argv):
         first["gpu"], _ = gpu.sample()
         # Reserve additional space for the CUDA context and non-PyTorch allocations.
         budget = (first["gpu"] - limits["gpu"]) // MIB - 512
-        if (large_asr or large_nemo_batch) and budget < 8192:
+        if (large_asr or large_nemo_batch or bounded_moss) and budget < 8192:
             print(json.dumps(dict(launch_deferred=True, torch_budget_MiB=budget,
                                   required_torch_budget_MiB=8192)), file=sys.stderr)
             gpu.driver.nvmlShutdown()

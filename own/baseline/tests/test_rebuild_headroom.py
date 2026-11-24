@@ -50,3 +50,10 @@ def test_full_user_pressure_defers_memory_heavy_inference_before_import(monkeypa
     status = gpu_headroom.main(["--cpu", sys.executable, "-m", "baselines.spatiospectral_diarization.paper_libriwasn"])
     assert status == 75
     assert json.loads(capsys.readouterr().err)["user_full_psi_avg10"] == 20
+
+
+def test_bounded_moss_defers_under_aggregate_load_before_cuda(monkeypatch, capsys):
+    monkeypatch.setattr(gpu_headroom, "experiment_pressure", lambda: (0, 19*gpu_headroom.GIB))
+    status = gpu_headroom.main([sys.executable, "-m", "evaluation.rebuild.aishell_long", "--audio-chunk-batch", "2"])
+    assert status == 75
+    assert json.loads(capsys.readouterr().err)["experiment_GiB"] == 19

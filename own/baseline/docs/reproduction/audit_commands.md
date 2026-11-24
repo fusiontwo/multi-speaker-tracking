@@ -919,3 +919,12 @@ done
 .venv/bin/python -m scripts.compare_ami_replays results/audit_16/community1 results/audit_16/community_clean .runtime/repro16_pristine_ami "$B/waveform_and_segments.json"
 .venv/bin/python -m scripts.verify_community_sdm_condition "$B" "$R" "$REPO"
 ```
+
+LibriCSS의 원·변경 GSS 결과에 대해 동일 시작 시각과 길이의 float32 PCM을 대조한다. 전체 60회는 마지막 세션 옵션을 생략한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+SID=overlap_ratio_0.0_sil0.1_0.5_session0_actual0.0
+.venv/bin/python -m scripts.compare_gss_activity_waveforms .runtime/repro16_gss_corpus .runtime/audit16_gss_majority "$B/gss_activity_framing.json" /tmp/gss-first-meeting.json --session "$SID"
+cmp /tmp/gss-first-meeting.json "$B/gss_framing_rerun/first_meeting.json"
+```

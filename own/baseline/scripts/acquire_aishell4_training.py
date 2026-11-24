@@ -103,7 +103,7 @@ class ArchiveReader:
 
 
 @contextmanager
-def archive_stream(url, part, references_only):
+def archive_stream(url, part, references_only, connections=4):
     if references_only:
         headers = {"Range":"bytes=0-33554431", "Accept-Encoding":"identity"}
         with requests.get(url, headers=headers, stream=True, timeout=(15,90)) as response:
@@ -112,13 +112,13 @@ def archive_stream(url, part, references_only):
                 raise ValueError("Wrong archive prefix")
             yield ArchiveReader(response.raw)
     else:
-        with RangeStream(url, connections=4, attempts=25) as remote:
+        with RangeStream(url, connections=connections, attempts=25) as remote:
             if remote.length != SIZES[part] or not remote.etag:
                 raise ValueError("Wrong archive length or missing publisher version")
             yield ArchiveReader(remote)
 
 
-def restore(root, part, catalog, references_only, mirror=BASE, hashes_only=False):
+def restore(root, part, catalog, references_only, mirror=BASE, hashes_only=False, connections=4):
     local = root / part
     local.mkdir(exist_ok=True)
     suffix = "references" if references_only else ("compressed_members" if hashes_only else "complete")
@@ -134,7 +134,7 @@ def restore(root, part, catalog, references_only, mirror=BASE, hashes_only=False
         return old
     refs, waves = {}, {}
     url = mirror + "/" + part + ".tar.gz"
-    with archive_stream(url, part, references_only) as source:
+    with archive_stream(url, part, references_only, connections) as source:
         with gzip.GzipFile(fileobj=source) as gz, tarfile.open(fileobj=gz,mode="r|") as tar:
             for member in tar:
                 if not member.isfile():

@@ -33,6 +33,10 @@ def export(grades, output):
 
     path = CONFIRM/"community.json"
     paired("pyannote_community1","AMI SDM, 16","DER %","19.9",read(path)["dscore_DER_percent"],"original-wave inference and full scoring",path)
+    path = CONFIRM/"community_sdm_condition/verified.json"
+    for run, value in enumerate(read(path)["native_DER_percent"], start=1):
+        paired("pyannote_community1",f"AMI SDM, 16, independent installation {run}","DER %","19.9",value,
+               "raw waveform inference, pinned official annotations and pyannote.metrics 4.1",path)
     path = CONFIRM/"community_ihm_gpu.json"
     paired("pyannote_community1","AMI IHM mix, 16","DER %","17.0",100*read(path)["DER"],
            "fresh GPU inference in reverse meeting order; pyannote.metrics 4.1 zero collar, overlap scored",path)

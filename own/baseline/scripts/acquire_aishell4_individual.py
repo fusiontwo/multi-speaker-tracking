@@ -16,6 +16,8 @@ from scripts.acquire_aishell4_training import load_catalog, mix, restore, REV, s
 
 MIRROR = "shenyunhang/AISHELL-4"
 MIRROR_REV = "df062e4993eeb9873605f8c74d6fac1db0560799"
+OPENSLR = {"trmal": "https://openslr.trmal.net/resources/111",
+           "magicdata": "https://openslr.magicdatatech.com/resources/111"}
 
 
 def catalog(root, roster):
@@ -74,18 +76,20 @@ def main():
     for key in ("root","reference_receipt","output"):
         p.add_argument(key,type=Path)
     p.add_argument("--medium-archive",action="store_true",help="Verify the full original 25.5 GB archive against the separate mirror")
+    p.add_argument("--archive-mirror", choices=OPENSLR, default="trmal")
     a=p.parse_args()
     roster=json.loads(a.reference_receipt.read_text())
     entries=catalog(a.root,roster["by_recording"])
     if a.medium_archive:
         # A distinct working directory avoids a race with the repository-file acquisition.
-        base=a.root/"medium_archive"
+        base=a.root/("medium_archive" if a.archive_mirror=="trmal" else "medium_archive_"+a.archive_mirror)
         base.mkdir(exist_ok=True)
-        verified=restore(base,"train_M",load_catalog(a.root),False,mirror="https://openslr.trmal.net/resources/111",hashes_only=True)
+        verified=restore(base,"train_M",load_catalog(a.root),False,mirror=OPENSLR[a.archive_mirror],
+                         hashes_only=True,connections=8 if a.archive_mirror=="magicdata" else 4)
         for sid,data in verified["audio"].items():
             if data["original_sha256"]!=entries[sid]["sha256"]:
                 raise ValueError(f"Original and mirrored compressed waveform differ at {sid}")
-        save(a.output,dict(archive_sha256=verified["processed_sha256"],bytes=verified["processed_bytes"],
+        save(a.output,dict(url=verified["url"],archive_sha256=verified["processed_sha256"],bytes=verified["processed_bytes"],
                            full_archive_crc_verified=verified["full_archive_crc_verified"],recordings=verified["audio"]))
         return
     save(a.output.with_name("aishell4_individual_catalog.json"),entries)
