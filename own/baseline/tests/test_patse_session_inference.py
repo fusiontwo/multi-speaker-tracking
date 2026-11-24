@@ -28,3 +28,32 @@ def test_patse_target_order_and_tail_are_preserved_by_direct_concatenation():
     assert metadata['chunks'][-1]['right_padding']>0
     with pytest.raises(ValueError,match='explicit'):
         extract_session(model,x,phases,seam_policy='unspecified')
+
+
+def test_dialogue_loss_gradient_uses_pure_silence_and_pure_speech_windows():
+    from baselines.patse.components import activity_aware_loss
+    from scripts.train_patse_dialogue_loss import estimate_dialogue
+
+    class Gain(torch.nn.Module):
+        sample_rate = 10
+
+        def __init__(self):
+            super().__init__()
+            self.weight = torch.nn.Parameter(torch.tensor(0.75))
+
+        def forward(self, wave, phase):
+            return self.weight * wave[:, 0] * phase[:, 0, 0, None]
+
+    model = Gain()
+    x = torch.ones((2, 105))
+    phase = torch.ones(1, 1)
+    silence = torch.arange(x.shape[-1]) < 48
+    ref = (~silence).float()
+    direct = model(x[None], phase[None])[0]
+    expected = activity_aware_loss(direct, ref, silence, 1e-8)
+    expected_gradient, = torch.autograd.grad(expected, model.weight)
+    windowed = estimate_dialogue(model, x, phase)
+    actual = activity_aware_loss(windowed, ref, silence, 1e-8)
+    gradient, = torch.autograd.grad(actual, model.weight)
+    torch.testing.assert_close(windowed, direct, rtol=0, atol=0)
+    torch.testing.assert_close(gradient, expected_gradient)

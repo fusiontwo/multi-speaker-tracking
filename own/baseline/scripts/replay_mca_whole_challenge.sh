@@ -11,7 +11,13 @@ mapfile -t keys < <(.venv/bin/python -c 'import json,sys;print(*sorted(v["sessio
 options=()
 case "$stage" in
     front) batch=1; options=(--frequency-block 16) ;;
-    adapt|recognize) batch=1 ;;
+    adapt)
+        batch=1
+        # The training and organizer scoring subprocesses select different Python environments.
+        # Each interpreter must import its own pandas, torch and dependencies.
+        runner=(bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH= .venv-gpu/bin/python -u -m scripts.replay_mca_whole_challenge)
+        ;;
+    recognize) batch=1 ;;
     *) exit 2 ;;
 esac
 for ((offset=0;offset<160;offset+=batch)); do

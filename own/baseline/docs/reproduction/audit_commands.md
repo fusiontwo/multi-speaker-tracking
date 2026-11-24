@@ -407,3 +407,43 @@ MOSS는 긴 AISHELL-4 녹음이 GPU 메모리 한도에서 실행되도록 Whisp
 bash scripts/run_rebuild_guarded.sh --gpu "$GPU" -m scripts.verify_moss_audio_chunks "$OUT/moss_audio_chunks.json"
 bash scripts/run_rebuild_guarded.sh --gpu "$GPU" -m evaluation.rebuild.aishell_long data_external/aishell4 "$OUT/moss_chunked" --channel mean --author-inference --audio-chunk-batch 2
 ```
+
+## DOVER-Lap 입력계와 학습 자료
+
+원 2020년 Kaldi fork에서 x-vector 생성기를 먼저 실행한다. 3.8 wheel은 저자가 배포한 바이너리다. 아래에서 `FRONT`는 16회의의 `xvectors`와 `cossim`가 모두 있는 디렉터리다.
+
+```bash
+PAPER=.runtime/repro16_sources/dover_paper
+FRONT=.runtime/audit16_dover_front
+RPN=.runtime/repro16_sources/rpnsd
+SCENV="$WORK/dover_overlap_env"
+conda create -y -p "$SCENV" --override-channels -c conda-forge python=3.8 pip
+"$SCENV/bin/python" -m pip install pip==24.0
+"$SCENV/bin/python" -m pip install -r results/audit_16/confirm_20261125/dover_overlap_freeze.txt
+"$SCENV/bin/python" -m pip check
+PYTHONPATH=.runtime/ls_eend:.runtime/dicow_scoring:.venv/lib/python3.11/site-packages "$GPU" -m scripts.replay_dover_overlap masks "$OUT/ls_paper_test.json" "$WORK/ls_paper_test/paper_features" "$OUT/dover_overlap_estimates.rttm"
+bash scripts/run_rebuild_guarded.sh "$SCENV/bin/python" -u -m scripts.replay_dover_overlap cluster "$FRONT" "$OUT/ls_paper_test.json" "$OUT/dover_overlap_estimates.rttm" "$OUT/dover_overlap"
+for mode in single estimated; do
+  env PYTHONHASHSEED=17 .runtime/repro16_dover_old/bin/python "$PAPER/run.py" -i "$PAPER/egs/ami/rttm_test_rpn" "$OUT/dover_overlap/$mode.rttm" "$PAPER/egs/ami/rttm_test_vb" -o "$OUT/dover_overlap/fusion_$mode.rttm" > "$OUT/dover_overlap/fusion_$mode.log"
+  "$PY" vendor/dscore/score.py -r "$PAPER/egs/ami/ref_rttm_test" -s "$OUT/dover_overlap/$mode.rttm" --collar 0 --n_digits 5 > "$OUT/dover_overlap/$mode.log"
+  "$PY" vendor/dscore/score.py -r "$PAPER/egs/ami/ref_rttm_test" -s "$OUT/dover_overlap/fusion_$mode.rttm" --collar 0 --n_digits 5 > "$OUT/dover_overlap/fusion_${mode}_score.log"
+done
+"$PY" vendor/dscore/score.py -r "$PAPER/egs/ami/ref_rttm_test" -s "$PAPER/egs/ami/rttm_test_sc" --collar 0 --n_digits 5 > "$OUT/dover_overlap/author_sc_score.log"
+"$PY" -m scripts.replay_dover_overlap compare "$PAPER" .runtime/repro16_dover_old/perl5 "$OUT/dover_overlap"
+"$GPU" -m scripts.acquire_dover_rpn_initialization "$RPN" checkpoints/rpnsd_pretrain/modelbest.pth.tar "$OUT/dover_rpn_weights.json"
+git -C .runtime/repro16_sources/kaldi_overlap sparse-checkout add egs/ami/s5b/local egs/ami/s5/local
+"$PY" -m scripts.prepare_dover_original_ami .runtime/repro16_sources/kaldi_overlap/egs/ami/s5c "$PAPER/egs/ami/ref_rttm_test" data_external/dover_ami_training "$OUT/dover_original_ami" --audio
+```
+
+PATSE의 전체 대화 손실 실험은 고정된 71방 체크포인트에서 시작한다. 재구성한 학습 발화 전체를 목표 화자별로 사용하고 개발 1방을 학습 전후에 측정한다. SpatialNet은 10,110 업데이트의 기존 optimizer와 검증 epoch 가중치를 복구한 후 최대 8분씩 GPU를 사용하고 원래 trainer의 종료 핸들러로 저장한다. 제시한 시간은 장치 공유를 위한 실행 단위다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dependencies "$GPU" -u -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("scripts.train_patse_dialogue_loss",run_name="__main__")' results/metrics/patse_full_dialogue_recovery "$WORK/patse_dialogue/first_room.pt" "$OUT/patse_dialogue_loss.json"
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dependencies "$GPU" -u -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("scripts.continue_spatialnet_full",run_name="__main__")' .runtime/audit16_spatial_train --minutes 8
+```
+
+16종 실측 CSV는 각 영수증에서 수치를 직접 읽는다. 측정 지표나 코호트가 다르면 차이 열이 비어 있다.
+
+```bash
+python3 -m scripts.export_reproduction_scores results/reproduction/grades.json "$OUT/measured_conditions.csv"
+```

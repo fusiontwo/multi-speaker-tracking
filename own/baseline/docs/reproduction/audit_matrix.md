@@ -1,6 +1,6 @@
 # 16개 모델의 원 논문 재현 결과
 
-**논문 대표 조건에서 우리 모델과 직접 비교할 수 있는 기준선은 현재 0/16개다.** 공식 가중치 추론 8개, 부분 재현 4개, 로컬 검증 3개, 반복 실패 1개다. 과거에 공개값과 일치했던 AMI 단일 조건이나 DOVER 결합 단계에도 같은 판정 기준을 적용했다. 모델별 판정과 근거 파일의 SHA-256은 기계 판독용 원장에 있다. [현재 등급](../../results/audit_16/confirm_20261125/grades.json) · [논문·저자 저장소 대조](../../results/audit_16/confirm_20261125/sources.json) · [121개 가중치·부속 파일](../../results/audit_16/confirm_20261125/weights.json)
+**논문 대표 조건에서 우리 모델과 직접 비교할 수 있는 기준선은 현재 0/16개다.** 공식 가중치 추론 8개, 부분 재현 4개, 로컬 검증 3개, 반복 실패 1개다. 과거에 공개값과 일치했던 AMI 단일 조건이나 DOVER 결합 단계에도 같은 판정 기준을 적용했다. 모델별 판정과 근거 파일의 SHA-256은 기계 판독용 원장에 있다. [16개 모델의 실측 CSV](../../results/audit_16/confirm_20261125/measured_conditions.csv) · [현재 등급](../../results/audit_16/confirm_20261125/grades.json) · [논문·저자 저장소 대조](../../results/audit_16/confirm_20261125/sources.json) · [121개 가중치·부속 파일](../../results/audit_16/confirm_20261125/weights.json)
 
 판정 단위는 표에 명시한 모델 변형·데이터·대표 지표다. 같은 논문에서 입력 장치, 체크포인트 또는 과제가 달라지면 그 조건의 근거를 따로 적었다. 차이는 실측값에서 공개값을 뺀 값이며 서로 다른 데이터에 대한 차이는 계산하지 않았다. 이전 시험 결과가 알려진 상태에서 이번 재실행 전에 등록한 수치 기준은 모든 대표 스칼라가 논문 표의 자릿수에서 반올림해 일치하는 것이다. 기존 출력을 읽어 다시 채점한 곳에는 그 사실을 표시했다. [수치 기준](protocol.json) · [모델별 구조·전처리·oracle 조건](model_contracts.md) · [실행 명령](audit_commands.md)
 
@@ -46,3 +46,22 @@
 | SpatialNet | 저자가 배포한 Small 출력 10쌍과 그에 대응하는 7채널 원음을 검증했다. 동일한 분리 경로에서 저자 출력과의 절대 Pearson 상관(두 출력의 순열 정렬, 발췌별 평균)은 10,000 업데이트 0.62686, 10,110 업데이트 0.64711이었다. 10개 중 6개에서 증가했다. 두 로컬 모델의 파형은 여전히 저자 출력과 다르며 이 지표의 단위는 WER가 아니다. [원음·두 가중치·저자 출력 대조](../../results/audit_16/confirm_20261125/spatialnet_published_streams.json) |
 | MCA-DCF-DS | 실제 MTG_32000의 mc_plaza_0에서 로컬 RTM 적용 전후 분리기의 tcpWER 오류가 372/1,431→361/1,431단어(25.9958→25.2271%)였다. 양쪽의 원음 인식은 553오류, DER는 모두 19.9225%였다. 기기 적응 학생의 7채널 평균과는 별개의 RTM 실험이며 160개 장치 중 하나에서 측정했다. [단어·시각·오류항과 입력 해시](../../results/audit_16/confirm_20261125/mca_rtm_plaza_comparison.json) |
 | PATSE | 전체 3,000개 학습 방의 4초 창 217,500개를 복원했다. 현재 손실에 들어가는 혼합 상태 창은 89,475개다. 완전 활성 122,632개와 완전 무음 5,393개는 기존 구현이 제외한다. 개발 360개 방에서도 26,100개 중 10,773개만 사용한다. 직접 합성·학습했던 71개 방의 창 수와 모두 일치했다. 50시간 분량의 장면을 준비한 사실만으로 원 논문과 같은 학습 분포를 입증할 수 없다. [방별 원장과 원 학습 기록 대조](../../results/audit_16/confirm_20261125/patse_training_windows.json) |
+
+## DOVER-Lap의 원음 입력계 복원
+
+저자 배포 scikit-learn 0.24 패치 wheel을 Python 3.8 환경에 설치했다. 원 Kaldi 드라이버는 overlap RTTM 인자를 받아도 하위 호출에 전달하지 않았다. 하위 코드도 x-vector ID를 7개 필드로 나누는데, 실제 추출한 ID에는 6개가 있었다. 추출기의 원래 `segments`에 있는 절대 시작·종료 시각을 사용해 저자의 overlap 판정 함수에 전달했다. 16회의 x-vector 35,236개를 고정했고 원 논문의 oracle SAD 조건을 유지했다. [저자 배포 wheel과 해시](../../results/audit_16/confirm_20261125/dover_overlap_freeze.txt) · [시간 필드 오류](../../results/audit_16/confirm_20261125/dover_overlap_cluster.log) · [원 코드와 실행 입력](../../results/audit_16/confirm_20261125/dover_overlap/receipt.json)
+
+| AMI 전체 시험의 조건 | DER |
+|---|---:|
+| 기존 단일 라벨 군집화 | 62.1515% |
+| 저자의 overlap-aware 군집화에서 겹침 벡터를 0으로 고정 | 26.42860% |
+| 같은 군집화에 원음에서 추론한 LS-EEND 겹침 2,955창 적용 | 23.84066% |
+| 저자가 공개한 SC 출력 자체 재채점 | 23.55581% |
+| 위 로컬 SC와 저자 VB·RPN 입력 두 개로 실제 DOVER 결합 | 19.74769% |
+| 저자 VB·RPN·SC 입력 세 개로 실제 DOVER 결합 | 20.5030% |
+
+시스템 패키지를 상속하지 않는 Python 3.8 환경에 저자의 wheel과 의존성을 다시 설치했다. 순서를 뒤집고 hash seed를 바꿔 16회의를 재실행한 결과 두 조건의 RTTM과 회의별 군집화 결과가 모두 바이트 단위로 일치했다. [독립 재실행](../../results/audit_16/confirm_20261125/dover_overlap/independent_repeat.json)
+
+각 로컬 조건을 저자의 md-eval과 dscore로 다시 채점했다. 19.74769%는 겹침 검출기가 달라진 조건의 값이다. 저자의 RPNSD 전화 음성 사전학습 모델 388,981,171바이트를 내려받아 텐서 534개의 이름과 크기를 검증했다. 논문의 AMI 강제정렬 적응 가중치는 여전히 확인되지 않았다. 저자 Kaldi가 지정한 AMI 1.6.1 export에서 훈련 137, 개발 18, 시험 16회의 주석을 재생성했다. 시험 12,643행 중 화자와 시작·길이가 저자 배포 시험 8,247행과 정확히 같은 행은 0개였다. 이 후보를 DOVER 시험 정답으로 사용하면 점수의 의미가 달라진다. [두 채점기의 오류와 RTTM](../../results/audit_16/confirm_20261125/dover_overlap/comparison.json) · [다운로드한 RPNSD 가중치](../../results/audit_16/confirm_20261125/dover_rpn_weights.json) · [훈련·검증·시험 주석 대조](../../results/audit_16/confirm_20261125/dover_original_ami/dataset.json)
+
+NeMo의 AliMeeting Far 시험 20회의를 0.32초 지연으로 원음부터 실행했다. dscore DER는 11.6236%, NVIDIA 채점은 11.62%로 공개된 11.60%와 각각 +0.0236, +0.02%p 차이가 났다. 화자 수 정확도 85.00%, MAE 0.15명은 공개값과 일치했다. [전체 시험 결과](../../results/audit_16/nemo_latency/ali-far_0.32/score.json) · [NVIDIA 공식 표](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/ecafaca4af16315355cf664e6d913b775e919963/README.md)

@@ -1,0 +1,106 @@
+"""Export measured values for all 16 baselines with explicit score provenance and comparison scope."""
+import argparse
+import csv
+import json
+from decimal import Decimal
+from pathlib import Path
+
+from common.file_hash import sha256_file
+
+BASE = Path("results/audit_16")
+CONFIRM = BASE / "confirm_20261125"
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def export(grades, output):
+    ledger = read(grades)["Track_A"]
+    rows = []
+    def row(model, condition, paper_metric, published, observed_metric, measured, gap, source, evidence):
+        verdict = ledger[model]
+        rows.append(dict(model=model, condition=condition, published_metric=paper_metric, published=published,
+                         measured_metric=observed_metric, measured=format(measured,".10g"),
+                         measured_minus_published=(format(Decimal(str(measured))-Decimal(published),".8f")
+                                                   if gap else ""),
+                         measurement_origin=source, grade=verdict["grade"],
+                         paper_comparison_eligible=verdict["paper_comparison_eligible"],
+                         evidence=str(evidence), evidence_sha256=sha256_file(evidence),
+                         unresolved=verdict["unresolved_paper_condition"]))
+    def paired(model, condition, metric, target, value, source, path):
+        row(model,condition,metric,target,metric,value,True,source,path)
+
+    path = CONFIRM/"community.json"
+    paired("pyannote_community1","AMI SDM, 16","DER %","19.9",read(path)["dscore_DER_percent"],"original-wave inference and full scoring",path)
+    path = BASE/"diarizen_v1_release_score.json"
+    score = read(path)["summary"]
+    paired("diarizen","v1, AMI SDM, 16, release batch 32","DER %","10.4",100*score["DER"],"original-wave inference and author's scorer",path)
+    paired("diarizen","v1, AMI SDM, 16, release batch 32","MSCE speakers","0.38",score["MSCE"],"original-wave inference and author's scorer",path)
+    path = CONFIRM/"dicow-archived-score.json"
+    paired("dicow","v3.3 turbo, AMI EMMA, 16","tcpWER %","18.6",100*read(path)["summary"]["tcpWER"]["estimate"],"independent scoring of stored decoding",path)
+    for name,title,target in [("nemo-ami","AMI SDM, 16, 30.4s","11.14"),("nemo-nsf","NOTSOFAR single channel, 160, 30.4s","11.00"),
+                              ("nemo_latency/ali-far_0.32/score","AliMeeting far, 20, 0.32s","11.60")]:
+        path = BASE/(name+".json")
+        paired("nemotron3_diarization",title,"DER %",target,read(path)["dscore_DER_percent"],"official inference, dscore on full split",path)
+    path = Path("results/reproduction/track_a/dover_paper.json")
+    paired("dover_lap","AMI IHM, 16, published 3 RTTMs as input","DER %","20.5",read(path)["independent_dscore_pct"],"paper-era fusion; upstream outputs supplied",path)
+    path = CONFIRM/"dover_overlap/comparison.json"
+    paired("dover_lap","AMI IHM, 16, SC with LS-EEND estimated overlap","DER %","23.6",read(path)["conditions"]["estimated"]["dscore_percent"],"new acoustic SC input; overlap detector differs",path)
+    path = CONFIRM/"clean_gss.json"
+    paired("spatiospectral_diarization","LibriCSS, all 60, time-initialized GSS","cpWER %","6.53",100*read(path)["cpWER"],"isolated rescore of complete stored decoding",path)
+    path = CONFIRM/"ls_paper_test.json"
+    paired("ls_eend","AMI IHM, 16, real-data test function","DER %","20.76",100*read(path)["scores"]["paper_test"]["DER"],"fresh inference and native full-test scorer",path)
+    path = CONFIRM/"moss_score.json"
+    score = read(path)["summary"]
+    paired("moss_transcribe_diarize","AISHELL-4, 20","cpCER %","15.83",100*score["estimate"],"independent scoring of stored decoding",path)
+    paired("moss_transcribe_diarize","AISHELL-4, 20","CER %","14.84",100*score["chronological_CER"]["estimate"],"independent scoring of stored decoding",path)
+    path = CONFIRM/"spatex_samples.json"
+    for condition,score in read(path)["conditions"].items():
+        paired("spatex",condition+", regenerated 500","reference-mic SI-SNRi dB",format(score["paper_db"],".2f"),
+               score["original_reference_mic_si_snri_db"],"official checkpoint; regeneration seeds/bytes not attributable to paper",path)
+    path = BASE/"dixtral_qa_score.json"
+    score = read(path)
+    for tokenizer,result in score["rougeL"].items():
+        paired("dixtral","NSF-QA summaries, 758, "+tokenizer,"ROUGE-L points","41.4",100*result,"full-summary rescore; other QA tasks separate",path)
+    path = BASE/"spatialnet.json"
+    published = {"overlap_ratio_0.0_sil2.9_3.0":"5.5","overlap_ratio_0.0_sil0.1_0.5":"5.5",
+                 **{f"overlap_ratio_{percent}.0_sil0.1_1.0":value for percent,value in [(10,"5.8"),(20,"6.7"),(30,"7.8"),(40,"8.6")]}}
+    scores = read(path)["conditions"]
+    if scores.keys()!=published.keys():
+        raise ValueError("SpatialNet condition list changed")
+    for condition,target in published.items():
+        paired("spatialnet",condition+"; 10000 updates","WER %",target,100*scores[condition]["energy_WER"],
+               "complete original 4479-utterance test; local Small checkpoint",path)
+    path = CONFIRM/"phase_static_clean.json"
+    score = read(path)["unweighted_split_mean"]
+    for metric,pub,value in [("Acc@10 %","86.96",score["accuracy_pct"]),("conditional MAE deg","7.44",score["conditional_mae_degrees"])]:
+        row("phasecoder","all 31 available static LOCATA recordings; paper used 30",metric,pub,metric,value,False,"fresh clean-environment inference",path)
+    path = CONFIRM/"array_trials_dispersion.json"
+    row("arraydps","5 demos x 5 native trials; paper used 1332 x 5","SI-SDR dB","15.0","SI-SDR dB",read(path)["mean_si_sdr_db"],
+        False,"new six-channel separation and independent SI-SDR",path)
+    path = BASE/"patse_recorded/lexical_summary.json"
+    row("patse","1 dialogue in 4 placements, 77-room local checkpoint","WER %","14.0","cpWER %",100*read(path)["actions"]["geometry"]["cpWER"],
+        False,"local training and new four-placement decoding",path)
+    path = CONFIRM/"mca_rtm_plaza_comparison.json"
+    row("mca_dcf_ds","MTG_32000, mc_plaza_0, local RTM; paper evaluated full cohort","tcpWER %","17.86","tcpWER %",
+        100*read(path)["conditions"]["after"]["separated"]["tcpWER"],False,"one device, local separator; organizer normalization and 5s collar",path)
+    path = BASE/"vox_prior_hybrid/independent_count.json"
+    counts = read(path)
+    for label,target,key in [("exact count %","38","exact"),("count within one %","66","within_one")]:
+        paired("beyond_der","Table VI, VoxConverse v0.3: 85 reference 5–8-speaker cases within full 232",label,target,
+               100*counts[key]/counts["crowded_recordings"],"full raw-wave inference, local hybrid trained on NOTSOFAR, independent counting",path)
+    if set(r["model"] for r in rows) != set(ledger) or len(ledger)!=16:
+        raise ValueError("Every enrolled model must have an explicitly scoped result")
+    with output.open("w",newline="") as stream:
+        writer = csv.DictWriter(stream,fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("grades",type=Path)
+    parser.add_argument("output",type=Path)
+    args=parser.parse_args()
+    export(args.grades,args.output)

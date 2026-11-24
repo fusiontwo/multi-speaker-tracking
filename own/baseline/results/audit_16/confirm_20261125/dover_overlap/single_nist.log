@@ -1,0 +1,60 @@
+command line (run on 2026 Nov 25 at 01:54:58) Version: 22  .runtime/repro16_sources/dover_paper/libs/md-eval.pl -c 0 -r .runtime/repro16_sources/dover_paper/egs/ami/ref_rttm_test -s results/audit_16/confirm_20261125/dover_overlap/single.rttm
+
+Time-based metadata alignment
+
+Metadata evaluation parameters:
+    time-optimized metadata mapping
+        max gap between matching metadata events = 1 sec
+        max extent to match for SU's = 0.5 sec
+
+Speaker Diarization evaluation parameters:
+    The max time to extend no-score zones for NON-LEX exclusions is 0.5 sec
+    The no-score collar at SPEAKER boundaries is 0 sec
+
+Exclusion zones for evaluation and scoring are:
+                             -----MetaData-----        -----SpkrData-----
+     exclusion set name:     DEFAULT    DEFAULT        DEFAULT    DEFAULT
+     token type/subtype      no-eval   no-score        no-eval   no-score
+             (UEM)              X                         X
+         LEXEME/un-lex                    X                          
+        NON-LEX/breath                                              X
+        NON-LEX/cough                                               X
+        NON-LEX/laugh                                               X
+        NON-LEX/lipsmack                                            X
+        NON-LEX/other                                               X
+        NON-LEX/sneeze                                              X
+        NOSCORE/<na>            X         X               X         X
+ NO_RT_METADATA/<na>            X                                    
+             SU/unannotated               X                          
+
+*** Performance analysis for Speaker Diarization for ALL ***
+
+    EVAL TIME =  31716.75 secs
+  EVAL SPEECH =  27192.29 secs ( 85.7 percent of evaluated time)
+  SCORED TIME =  31716.75 secs (100.0 percent of evaluated time)
+SCORED SPEECH =  27192.29 secs ( 85.7 percent of scored time)
+   EVAL WORDS =      0        
+ SCORED WORDS =      0         (100.0 percent of evaluated words)
+---------------------------------------------
+MISSED SPEECH =      6.44 secs (  0.0 percent of scored time)
+FALARM SPEECH =      6.50 secs (  0.0 percent of scored time)
+ MISSED WORDS =      0         (100.0 percent of scored words)
+---------------------------------------------
+SCORED SPEAKER TIME =  33952.95 secs (124.9 percent of scored speech)
+MISSED SPEAKER TIME =   6767.10 secs (19.93 percent of scored speaker time)
+FALARM SPEAKER TIME =      6.50 secs ( 0.02 percent of scored speaker time)
+ SPEAKER ERROR TIME =   2199.68 secs ( 6.48 percent of scored speaker time)
+SPEAKER ERROR WORDS =      0         (100.0 percent of scored speaker words)
+---------------------------------------------
+ OVERALL SPEAKER DIARIZATION ERROR = 26.43 percent of scored speaker time  `(ALL)
+---------------------------------------------
+ Speaker type confusion matrix -- speaker weighted
+  REF\SYS (count)      unknown               MISS              
+unknown                  62 /  98.4%          1 /   1.6%
+  FALSE ALARM             5 /   7.9%
+---------------------------------------------
+ Speaker type confusion matrix -- time weighted
+  REF\SYS (seconds)    unknown               MISS              
+unknown            27185.85 /  80.1%    6767.10 /  19.9%
+  FALSE ALARM          6.50 /   0.0%
+---------------------------------------------
