@@ -28,6 +28,14 @@ def output(name, value):
     temp.replace(path)
 
 
+def separator_weights():
+    protocol = EMPIRICAL/'protocol.json'
+    if read(EMPIRICAL/'inference_protocol.json')['cohort'] != digest(protocol):
+        raise ValueError('Empirical extraction protocol no longer matches its source checkpoint receipt')
+    return dict(geometry=read(ROOT/'protocol.json')['checkpoint_sha256'],
+                empirical=read(protocol)['checkpoint_sha256'], raw_single=None)
+
+
 def receipts():
     complete = read(ROOT/'inference_complete.json')
     records = sorted(ROOT.glob('*/complete.json'))
@@ -103,6 +111,7 @@ def acoustics():
         if measures:
             metrics[action] = dict(targets=len(measures), mean_eSTOI={str(i):float(np.mean([m[str(i)] for m in measures])) for i in OFFSETS})
     output('acoustic_summary.json', dict(recordings=4, distinct_dialogues=1, distinct_targets=len(existing),
+        separator_sha256=separator_weights(),
         target_recording_pairs=len(rows), actions=metrics, lag_samples=[min(r['lag_samples'] for r in rows),max(r['lag_samples'] for r in rows)],
         score='Dry playback reference at integer maximum absolute full-recording cross-correlation with raw mic 0. Apply the same registration and support to all actions. Offset sensitivity in samples at 16 kHz. No population CI for one dialogue.',
         inputs=digest(ROOT/'protocol.json'), table_sha256=digest(ROOT/'acoustic_targets.jsonl'), code_sha256=digest(__file__)))
@@ -153,6 +162,7 @@ def lexical():
         attr=sum(r['errors'] for r in details if r['action']==action)
         scores[action]=dict(words=n,cp_errors=errors,cpWER=errors/n,attributed_errors=attr if action!='raw_single' else None)
     output('lexical_summary.json',dict(actions=scores,recordings=4,distinct_dialogues=1,
+        separator_sha256=separator_weights(),asr_checkpoint_sha256=model.weight_sha256,
         scope='Four placements repeat the same three targets. The raw single-output baseline pools comparisons against three references. No population interval.',
         checkpoint_sha256=model.weight_sha256,runner_sha256=digest(__file__),config_sha256=digest('configs/patse_asr.json'),
         target_table_sha256=digest(ROOT/'lexical_targets.jsonl'),recordings_sha256=digest(ROOT/'lexical_recordings.jsonl')))

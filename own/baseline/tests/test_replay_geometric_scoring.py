@@ -12,3 +12,22 @@ def test_dry_reference_registration_applies_one_clock_to_both_actions():
     assert scores['mic'] == scores['same']
     assert scores['mic']['0'] == pytest.approx(1,abs=1e-5)
     assert scores['mic']['80'] < scores['mic']['0']
+
+
+def test_empirical_and_geometric_separator_identities_are_independent(tmp_path, monkeypatch):
+    import json
+    from experiments import replay_geometric_scoring as scorer
+
+    locations = {}
+    for name in ("ROOT", "EMPIRICAL"):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "protocol.json").write_text(json.dumps({"checkpoint_sha256": name}))
+        monkeypatch.setattr(scorer, name, folder)
+        locations[name] = folder
+    empirical = locations["EMPIRICAL"]
+    (empirical / "inference_protocol.json").write_text(json.dumps({"cohort": scorer.digest(empirical / "protocol.json")}))
+    assert scorer.separator_weights() == {"geometry":"ROOT", "empirical":"EMPIRICAL", "raw_single":None}
+    (empirical / "protocol.json").write_text(json.dumps({"checkpoint_sha256":"ROOT"}))
+    with pytest.raises(ValueError, match="Empirical extraction"):
+        scorer.separator_weights()

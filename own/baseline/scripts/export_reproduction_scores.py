@@ -40,6 +40,9 @@ def export(grades, output):
     score = read(path)["summary"]
     paired("diarizen","v1, AMI SDM, 16, release batch 32","DER %","10.4",100*score["DER"],"original-wave inference and author's scorer",path)
     paired("diarizen","v1, AMI SDM, 16, release batch 32","MSCE speakers","0.38",score["MSCE"],"original-wave inference and author's scorer",path)
+    path = CONFIRM/"diarizen_v2.json"
+    paired("diarizen","v2, AMI SDM, 16","DER %","13.9",read(path)["dscore_DER_percent"],
+           "full v2 release score, zero collar and overlap retained",path)
     path = CONFIRM/"dicow-archived-score.json"
     paired("dicow","v3.3 turbo, AMI EMMA, 16","tcpWER %","18.6",100*read(path)["summary"]["tcpWER"]["estimate"],"independent scoring of stored decoding",path)
     for name,title,target in [("nemo-ami","AMI SDM, 16, 30.4s","11.14"),("nemo-nsf","NOTSOFAR single channel, 160, 30.4s","11.00"),
@@ -76,12 +79,29 @@ def export(grades, output):
     paired("dover_lap","AMI IHM, 16, SC with LS-EEND estimated overlap","DER %","23.6",read(path)["conditions"]["estimated"]["dscore_percent"],"new acoustic SC input; overlap detector differs",path)
     path = CONFIRM/"clean_gss.json"
     paired("spatiospectral_diarization","LibriCSS, all 60, time-initialized GSS","cpWER %","6.53",100*read(path)["cpWER"],"isolated rescore of complete stored decoding",path)
+    path = BASE/"spatial_der.json"
+    spatial=read(path)
+    pooled=spatial["summary"]["all"]["refined"]
+    if pooled["recordings"]!=60:
+        raise ValueError("Incomplete refined LibriCSS output")
+    for key,metric,ref in (("DER","DER %","7.17"),("overlap_DER_global_mapping","overlap DER %","9.97")):
+        paired("spatiospectral_diarization","LibriCSS, all 60, four-channel refined diarization",
+               metric,ref,100*pooled[key]["estimate"],"pooled original meeting_info; overlap uses whole-recording mapping",path)
     path = CONFIRM/"ls_paper_test.json"
     paired("ls_eend","AMI IHM, 16, real-data test function","DER %","20.76",100*read(path)["scores"]["paper_test"]["DER"],"fresh inference and native full-test scorer",path)
+    path = CONFIRM/"ls_2025_test.json"
+    paired("ls_eend","AMI IHM, 16, publication-era PyTorch 1.13.0","DER %","20.76",
+           100*read(path)["scores"]["paper_test"]["DER"],"independent installation and August 2025 test model; original 16 waveforms",path)
+    path = CONFIRM/"ls_2025_domains/score.json"
+    row("ls_eend","DIHARD III LDC evaluation excerpt, 49.319 s","DER %","19.61","DER %",
+        100*read(path)["ldc_evaluation_excerpt"]["scorer"]["DER"],False,"original domain weights; subset without challenge UEM",path)
     path = CONFIRM/"moss_score.json"
     score = read(path)["summary"]
     paired("moss_transcribe_diarize","AISHELL-4, 20","cpCER %","15.83",100*score["estimate"],"independent scoring of stored decoding",path)
     paired("moss_transcribe_diarize","AISHELL-4, 20","CER %","14.84",100*score["chronological_CER"]["estimate"],"independent scoring of stored decoding",path)
+    for metric,pub in (("cpCER","15.83"),("CER","14.84")):
+        paired("moss_transcribe_diarize","AISHELL-4, 20, author SGLang evaluation",metric+" %",pub,
+               100*score["sglang_scorer_on_public_TextGrid"][metric]["estimate"],"author normalization applied to all stored decoding",path)
     path = CONFIRM/"spatex_all_repeats.json"
     for condition,score in read(path)["conditions"].items():
         paired("spatex",condition+", regenerated 500","reference-mic SI-SNRi dB",format(score["paper_db"],".2f"),
@@ -94,6 +114,9 @@ def export(grades, output):
     score = read(path)
     for tokenizer,result in score["rougeL"].items():
         paired("dixtral","NSF-QA summaries, 758, "+tokenizer,"ROUGE-L points","41.4",100*result,"full-summary rescore; other QA tasks separate",path)
+    path = BASE/"dixtral_asr_score.json"
+    paired("dixtral","ASR-only Table 2, AMI SDM, 16","cpWER %","19.8",100*read(path)["cpwer"],
+           "complete ASR-only transcript rescore; QA judge is separate",path)
     path = CONFIRM/"spatialnet_table_vii/score.json"
     published = {"overlap_ratio_0.0_sil2.9_3.0":"5.5","overlap_ratio_0.0_sil0.1_0.5":"5.5",
                  **{f"overlap_ratio_{percent}.0_sil0.1_1.0":value for percent,value in [(10,"5.8"),(20,"6.7"),(30,"7.8"),(40,"8.6")]}}
@@ -133,12 +156,15 @@ def export(grades, output):
     path = CONFIRM/"array_trials_dispersion.json"
     row("arraydps","5 demos x 5 native trials; paper used 1332 x 5","SI-SDR dB","15.0","SI-SDR dB",read(path)["mean_si_sdr_db"],
         False,"new six-channel separation and independent SI-SDR",path)
-    path = BASE/"patse_recorded/lexical_summary.json"
-    row("patse","1 dialogue in 4 placements, 77-room local checkpoint","WER %","14.0","cpWER %",100*read(path)["actions"]["geometry"]["cpWER"],
-        False,"local training and new four-placement decoding",path)
+    path = CONFIRM/"patse_steering_original/score.json"
+    for arm,scores in read(path)["scores"].items():
+        for key,metric in [("cpWER_percent","cpWER %"),("attributed_WER_percent","fixed-target WER %")]:
+            row("patse","1 dialogue in 4 placements, "+arm,"WER %","14.0",metric,scores[key],False,
+                "MeetEval rescore of 36 checked waveforms; pilot=28 updates, selected=77 rooms. Separator SHA-256: "+scores["separator_sha256"],path)
     path = CONFIRM/"mca_rtm_plaza_comparison.json"
-    row("mca_dcf_ds","MTG_32000, mc_plaza_0, local RTM; paper evaluated full cohort","tcpWER %","17.86","tcpWER %",
-        100*read(path)["conditions"]["after"]["separated"]["tcpWER"],False,"one device, local separator; organizer normalization and 5s collar",path)
+    for condition in ("before","after"):
+        row("mca_dcf_ds","MTG_32000, mc_plaza_0, "+condition+" local RTM; paper evaluated full cohort","tcpWER %","17.86","tcpWER %",
+            100*read(path)["conditions"][condition]["separated"]["tcpWER"],False,"one device, local separator; organizer normalization and 5s collar",path)
     path = CONFIRM/"mca_student_plaza_comparison.json"
     for name, channels in [("before", 1), ("after", 7)]:
         condition = f"MTG_32000, mc_plaza_0, adapted student posterior from {channels} channel(s)"

@@ -727,3 +727,11 @@ for label in native clean; do
 done
 bash scripts/run_rebuild_guarded.sh .runtime/audit16_rpn_cpu_clean/bin/python -m scripts.cross_dover_rpn_postprocess compare "$OUT/dover_cross_native" "$OUT/dover_cross_clean" "$OUT/dover_cross.json"
 ```
+
+PATSE는 동일한 첫 대화의 4개 배치에서 방향 조건과 분리기 가중치를 개별 추적한다. 첫 명령은 보존한 36개 파형의 해시·ASR 입력·개발 선택을 확인하고 다시 채점한다. 이어지는 두 명령은 77방 가중치로 경험 위상 파형 12개를 새로 생성하고 같은 77방 기하 위상 파형 12개까지 합쳐 동일 CPU float32 Whisper로 인식한다. 실험 전사와 논문 전체 시험 WER의 분모는 다르다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.replay_patse_steering_control score "$OUT/patse_steering_original"
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.replay_patse_steering_control extract .runtime/audit16_patse_77_empirical
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.replay_patse_steering_control score "$OUT/patse_steering_77" --controlled-waves .runtime/audit16_patse_77_empirical
+```
