@@ -1008,3 +1008,10 @@ LibriCSS 첫 회의의 교정 전후 직접 비교에는 두 번의 신규 CPU �
 G="$B/gss_framing_rerun"
 .venv/bin/python -m scripts.compare_gss_framing_asr results/manifests/sessions.jsonl "$G/first_meeting.json" results/reproduction/track_a/gss_cpu_gpu_comparison.json "$G/first_cpu_center.json" "$G/first_cpu_upstream-majority.json" /tmp/first-cpu-both-fresh.json
 ```
+
+Beyond DER의 화자 수 구간별 집계는 개발셋에서 화자 수가 1~8명인 녹음 및 그중 5~8명인 녹음의 정확도·편향, DER와 JER를 계산한다.
+
+```bash
+.venv/bin/python -m scripts.score_beyond_joint_dev .runtime/audit16_beyond_joint_training/alpha1 /tmp/beyond-two-groups.json --count-groups
+.venv/bin/python -m scripts.score_beyond_joint_dev .runtime/audit16_beyond_joint_ramc /tmp/beyond-three-groups.json --count-groups
+```

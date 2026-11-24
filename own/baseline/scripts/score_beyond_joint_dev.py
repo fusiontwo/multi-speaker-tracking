@@ -19,7 +19,20 @@ def pool(rows):
                 exact=sum(r["estimated_count"] == r["reference_count"] for r in rows))
 
 
-def score(folder):
+def count_group(rows):
+    summary = pool(rows)
+    bias = [r["estimated_count"]-r["reference_count"] for r in rows]
+    speakers = sum(r["reference_count"] for r in rows)
+    if any(r["JER"] is None or not 0 <= r["JER"] <= 1 for r in rows):
+        raise ValueError("Missing speaker-overlap score for a nonempty reference")
+    summary.update(within_one=sum(abs(e)<=1 for e in bias),
+                   signed_count_bias=math.fsum(bias)/len(rows) if rows else None,
+                   reference_speakers=speakers,
+                   JER_percent=100*math.fsum(r["JER"]*r["reference_count"] for r in rows)/speakers if rows else None)
+    return summary
+
+
+def score(folder, count_groups=False):
     files = ["validation_001.json", "provenance.json", "training.jsonl", "epoch_001.pt", "validation_index.json"]
     rows = json.loads((folder/"validation_001.json").read_text())
     provenance = json.loads((folder/"provenance.json").read_text())
@@ -38,17 +51,26 @@ def score(folder):
             or not all(math.isclose(value, der, rel_tol=1e-12)
                        for value in (train["validation_der"], registered[0]["der"]))):
         raise ValueError("Pooled development score differs from training")
-    return dict(epoch=1, updates=train["steps"], training=len(provenance["train_groups"]),
+    result = dict(epoch=1, updates=train["steps"], training=len(provenance["train_groups"]),
                 initialization_sha256=provenance["initialization_sha256"], all_domains=all_domains,
                 by_corpus={d: pool([r for r in rows if r["dataset"] == d]) for d in provenance["datasets"]},
                 files_sha256={f: digest(folder/f) for f in files})
+    if count_groups:
+        result["by_reference_count"] = {
+            "1_to_8":count_group([r for r in rows if 1<=r["reference_count"]<=8]),
+            "5_to_8":count_group([r for r in rows if 5<=r["reference_count"]<=8])}
+        result["count_group_protocol"] = ("Development only. Counts use the first-stop estimate. "
+            "JER averages reference speakers' assigned interval Jaccard errors over recordings. "
+            "DER uses pooled speaker time, includes overlap and has zero collar.")
+    return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--count-groups", action="store_true")
     args = parser.parse_args()
-    receipt = score(args.folder)
+    receipt = score(args.folder,args.count_groups)
     args.output.write_text(json.dumps(receipt, indent=2) + "\n")
     print(receipt["training"], receipt["updates"], receipt["all_domains"], receipt["by_corpus"])

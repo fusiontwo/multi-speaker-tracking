@@ -38,12 +38,28 @@ def verify(directory):
         check(row["evidence"], row["evidence_sha256"])
         if row["grade"] != grades[row["model"]]["grade"]:
             raise ValueError(f"Score grade disagrees with ledger: {row['model']}")
+    additional = directory/"local_training_checkpoints.json"
+    training = json.loads(additional.read_text()) if additional.is_file() else []
+    for row in training:
+        name = row["path"]
+        ref = row["receipt"]
+        value = json.loads(Path(ref).read_text())
+        for key in row["receipt_keys"]:
+            value = value[key]
+        if row["model"] not in grades or value != row["sha256"] or sha256_file(name) != value:
+            raise ValueError(f"Training checkpoint disagrees with its execution receipt: {name}")
+        assets[name] = value
+        if ref not in proofs:
+            proofs[ref] = sha256_file(ref)
     tracked = set(subprocess.check_output(["git","ls-files","-z","--",*proofs]).decode().split("\0"))
     if set(proofs)-tracked:
         raise ValueError(f"Untracked measurement evidence: {sorted(set(proofs)-tracked)}")
-    files = ("weights_with_ls_domains.json", "grades.json", "measured_conditions.csv", "sources.json")
+    files = ["weights_with_ls_domains.json", "grades.json", "measured_conditions.csv", "sources.json"]
+    if training:
+        files.append(additional.name)
     return dict(revision=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(), models=len(grades),
                 grade_counts=dict(Counter(v["grade"] for v in grades.values())), active_asset_entries=len(sources),
+                additional_training_checkpoint_paths=len(training),
                 distinct_asset_paths=len(assets), measurement_rows=len(measured), committed_evidence_paths=len(proofs),
                 bundle_sha256={name:sha256_file(directory/name) for name in files})
 

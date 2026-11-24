@@ -1,7 +1,17 @@
 import json
 import pytest
 
-from scripts.score_beyond_joint_dev import score
+from scripts.score_beyond_joint_dev import count_group, score
+
+
+def test_count_group_weights_the_references_and_uses_the_inference_count():
+    components = dict(reference_speaker_seconds=10,miss_seconds=0,false_alarm_seconds=0,confusion_seconds=0)
+    rows = [dict(components,reference_count=2,estimated_count=4,predicted_count=2,JER=.25),
+            dict(components,reference_count=6,estimated_count=4,predicted_count=2,JER=.75)]
+    result = count_group(rows)
+    assert result["JER_percent"] == 62.5
+    assert result["exact"] == result["within_one"] == result["signed_count_bias"] == 0
+    assert count_group([])["JER_percent"] is None
 
 
 def test_uncached_development_score_keeps_training_only_domain_unscored(tmp_path):

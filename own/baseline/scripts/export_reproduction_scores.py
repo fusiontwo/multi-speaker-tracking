@@ -268,6 +268,14 @@ def export(grades, output):
             row("beyond_der",f"First epoch after {domain_count}-domain training, {corpus} development {entry['recordings']}",
                 "", "", "DER %", entry["DER_percent"],False,
                 f"local serial batch normalization, {joint['training']} train, {joint['updates']} updates",path)
+        path = CONFIRM/f"beyond_joint_{domain_count}_dev/count_groups.json"
+        crowded = read(path)["by_reference_count"]["5_to_8"]
+        if crowded["recordings"] != 15:
+            raise ValueError("Different crowded development roster")
+        for metric in ("DER","JER"):
+            row("beyond_der",f"Same 15 crowded VoxConverse development recordings, {domain_count}-domain epoch 1",
+                "", "", metric+" %",crowded[metric+"_percent"],False,
+                "estimated speaker count, reference speakers 5–8, zero collar, overlap scored",path)
     path = CONFIRM/"beyond_ramc_1024/score.json"
     ramc = read(path)
     if (ramc["recordings"] != 43 or ramc["crowded"]["recordings"] != 0
