@@ -11,7 +11,7 @@ from evaluation.io import digest
 from evaluation.rebuild.benchmark import registered_ids
 
 
-def summarize(inputs, raw, frozen, lock):
+def summarize(inputs, raw, frozen, lock, milestone=None):
     transcript = {
         r["utterance_id"]: r for r in map(json.loads, inputs.read_text().splitlines())
     }
@@ -19,7 +19,14 @@ def summarize(inputs, raw, frozen, lock):
         r["utterance_id"]: r["hypothesis"]
         for r in map(json.loads, raw.read_text().splitlines())
     }
-    hashes = json.loads(lock.read_text())["batch_files"]
+    index = json.loads(lock.read_text())
+    hashes = index["batch_files"]
+    weight = "c8171efb401ba7e7f436bb48d392921a28e8bd41c6c8a3ef5fd8178838a50c8c"
+    if milestone is not None:
+        proof = json.loads(milestone.read_text())
+        weight = proof["checkpoint_sha256"]
+        if digest(milestone) != index["milestone_sha256"] or digest(proof["checkpoint"]) != weight:
+            raise ValueError("Changed training milestone or checkpoint")
     expected_sessions = {s for s in registered_ids("libricss") if "_session0_" not in s}
     sessions, seen = set(), set()
     groups = defaultdict(
@@ -32,10 +39,7 @@ def summarize(inputs, raw, frozen, lock):
         if digest(path) != sha:
             raise ValueError(f"Changed ASR batch {path}")
         batch = json.loads(path.read_text())
-        if (
-            batch["key"]["weight"]
-            != "c8171efb401ba7e7f436bb48d392921a28e8bd41c6c8a3ef5fd8178838a50c8c"
-        ):
+        if batch["key"]["weight"] != weight:
             raise ValueError("Wrong SpatialNet weight")
         for row in batch["rows"]:
             uid = row["uid"]
@@ -68,6 +72,7 @@ def summarize(inputs, raw, frozen, lock):
             row[name + "_WER"] = row[name + "_errors"] / row["words"]
     return dict(
         complete=True,
+        checkpoint_sha256=weight,
         sessions=sorted(sessions),
         utterances=len(seen),
         conditions=groups,
@@ -84,7 +89,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("inputs", "raw", "frozen", "lock", "output"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--milestone", type=Path)
     a = parser.parse_args()
-    report = summarize(a.inputs, a.raw, a.frozen, a.lock)
+    report = summarize(a.inputs, a.raw, a.frozen, a.lock, a.milestone)
     with a.output.open("x") as stream:
         json.dump(report, stream, indent=2)

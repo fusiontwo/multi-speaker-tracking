@@ -52,6 +52,7 @@ def main():
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--recognition-device", choices=("cpu", "cuda"), default="cpu")
     p.add_argument("--beamformer", choices=("segment", "switching"), default="segment")
+    p.add_argument("--initialization", choices=("time", "estimated-tf"), default="time")
     a = p.parse_args()
     ids = registered_ids("libricss")
     if len(ids) != 60 or a.workers < 1:
@@ -88,6 +89,8 @@ def main():
                         str(stage),
                         "--beamformer",
                         a.beamformer,
+                        "--initialization",
+                        a.initialization,
                     ],
                     check=True,
                 )
@@ -95,6 +98,7 @@ def main():
         r = json.loads(receipt.read_text())
         if (
             r.get("beamformer", "segment") != a.beamformer
+            or r.get("initialization", "time") != a.initialization
             or r["session"] != sid
             or r["audio_sha256"] != digest(capture[sid])
             or r["mask_sha256"]
@@ -191,7 +195,7 @@ def main():
                         len(r["pause_split_fallbacks"]) for r in rows
                     ),
                     independent_check="per-recording RapidFuzz edit distances + SciPy Hungarian match agree with MeetEval",
-                    conditioning="7 original channels, four-channel estimated RTTM, time-only GSS initialization",
+                    conditioning=f"7 original channels, four-channel estimated RTTM, {a.initialization} GSS initialization",
                     scope="whole-corpus release-path comparison; exact author seven-channel initialization unconfirmed",
                 ),
                 f,

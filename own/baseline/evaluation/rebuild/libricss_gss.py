@@ -18,6 +18,7 @@ def main():
     p.add_argument("session")
     p.add_argument("output", type=Path)
     p.add_argument("--beamformer", choices=("segment", "switching"), default="segment")
+    p.add_argument("--initialization", choices=("time", "estimated-tf"), default="time")
     a = p.parse_args()
     for repo in REPOS:
         sys.path.insert(0, str(ROOT / "vendor" / repo))
@@ -53,13 +54,17 @@ def main():
         active[ids.index(r[7]), (centers >= lo) & (centers < hi)] = True
     # The author exports four-microphone RTTM without the six delays needed by
     # spatial TF initialization on seven microphones. Exercise its time-only mode.
-    unused_delays = np.zeros((len(ids), 6))
+    delays = np.zeros((len(ids), 6))
+    tf_init = a.initialization == "estimated-tf"
+    if tf_init:
+        from evaluation.rebuild.libricss_delays import estimate_delays
+        delays, support = estimate_delays(mix, active)
     a.output.mkdir(parents=True, exist_ok=False)
     timing = time.perf_counter()
     segments = []
     separate = switching_gss if a.beamformer == "switching" else gss
     for i, speaker in enumerate(ids):
-        waves, starts, _ = separate(i, mix.T, active, unused_delays, tf_init=False)
+        waves, starts, _ = separate(i, mix.T, active, delays, tf_init=tf_init)
         for j, (wave, start) in enumerate(zip(waves, starts, strict=True)):
             path = a.output / f"speaker_{i}_segment_{j:04d}.wav"
             sf.write(path, wave, sr, subtype="FLOAT")
@@ -80,6 +85,10 @@ def main():
         seconds=time.perf_counter() - timing,
         segments=segments,
     )
+    if tf_init:
+        report.update(initialization=a.initialization, estimated_delays_samples=delays.tolist(),
+                      support_windows=dict(zip(ids, support, strict=True)),
+                      scope="Author TF mask initialization with locally recovered seven-channel GCC-PHAT delays from estimated solo speech.")
     (a.output / "receipt.json").write_text(json.dumps(report, indent=1) + "\n")
 
 

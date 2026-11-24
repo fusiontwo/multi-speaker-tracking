@@ -3,6 +3,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import re
 from urllib.parse import quote
@@ -24,6 +25,11 @@ PAIRS=list(combinations(range(4),2))
 
 
 def assets():
+    if receipt := os.environ.get('LIBRIREPLAY_SNAPSHOT_RECEIPT'):
+        snapshot=json.loads(Path(receipt).read_text())
+        if (snapshot['repo'],snapshot['revision'])!=(DATASET,REV):
+            raise ValueError('Wrong LibriReplay snapshot')
+        return {k:v['sha256'] for k,v in snapshot['files'].items() if k.endswith('.wav')}
     api=HfApi().dataset_info(DATASET,revision=REV,files_metadata=True)
     return {p.rfilename:(p.lfs.sha256 if p.lfs else p.blob_id) for p in api.siblings}
 
@@ -31,11 +37,19 @@ def assets():
 def audio(path,index):
     from requests.adapters import HTTPAdapter
     from urllib3.util.retry import Retry
+    local=Path('data_external/libri_replay_doa')/REV/path
+    if local.is_file():
+        if digest(local)!=index[path]:raise ValueError('Cached LibriReplay audio differs from original LFS')
+        return read_audio(local)
     with requests.Session() as sess:
         sess.mount('https://',HTTPAdapter(max_retries=Retry(total=4,backoff_factor=.5,status_forcelist=(429,500,502,503,504))))
         response=sess.get(f'https://huggingface.co/datasets/{DATASET}/resolve/{REV}/'+quote(path),timeout=(20,120));response.raise_for_status()
     if hashlib.sha256(response.content).hexdigest()!=index[path]:raise ValueError('Audio differs from original LFS')
-    x,sr=sf.read(io.BytesIO(response.content),dtype='float32',always_2d=True)
+    return read_audio(io.BytesIO(response.content))
+
+
+def read_audio(source):
+    x,sr=sf.read(source,dtype='float32',always_2d=True)
     if sr!=16000 or not np.isfinite(x).all():raise ValueError('Unexpected LibriReplay header')
     return x
 

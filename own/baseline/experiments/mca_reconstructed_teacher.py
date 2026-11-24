@@ -74,11 +74,14 @@ def epoch_run(model,optimizer,items,bank,cfg,epoch,training):
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--first',action='store_true');a=ap.parse_args()
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--first',action='store_true')
+    ap.add_argument('--output', type=Path, help='Directory for independent teacher training')
+    a=ap.parse_args()
     cfg=json.loads(CFG.read_text())
     data_receipt=DATA/('first_scene.json' if a.first else 'completion.json')
     data=json.loads(data_receipt.read_text())
-    out=OUT/'first_train_scene' if a.first else OUT
+    out=a.output or (OUT/'first_train_scene' if a.first else OUT)
     out.mkdir(parents=True,exist_ok=True)
     roster={'train':[],'dev':[]}
     for i,(k,h) in enumerate(sorted(data['receipts'].items())):

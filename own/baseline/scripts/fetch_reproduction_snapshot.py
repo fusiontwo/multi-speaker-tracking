@@ -1,4 +1,4 @@
-"""Download a pinned Hugging Face model with Git blob and Git LFS verification."""
+"""Download a pinned Hugging Face snapshot with Git blob and Git LFS verification."""
 
 import argparse
 import hashlib
@@ -31,6 +31,7 @@ def main():
     p.add_argument("revision")
     p.add_argument("directory", type=Path)
     p.add_argument("receipt", type=Path)
+    p.add_argument("--repo-type", choices=["model", "dataset"], default="model")
     a = p.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}", a.revision):
         p.error("Supply an immutable Git revision")
@@ -38,8 +39,9 @@ def main():
     if os.environ.get("HF_TOKEN"):
         session.headers["Authorization"] = "Bearer " + os.environ["HF_TOKEN"]
     base = "https://huggingface.co"
+    namespace = "datasets/" if a.repo_type == "dataset" else ""
     meta = session.get(
-        f"{base}/api/models/{a.repo}/revision/{a.revision}",
+        f"{base}/api/{a.repo_type}s/{a.repo}/revision/{a.revision}",
         params={"blobs": "true"},
         timeout=40,
     )
@@ -64,7 +66,7 @@ def main():
                     break
                 try:
                     with session.get(
-                        f"{base}/{a.repo}/resolve/{a.revision}/{name}",
+                        f"{base}/{namespace}{a.repo}/resolve/{a.revision}/{name}",
                         headers={"Range": f"bytes={offset}-"}
                         if 0 < offset < item["size"]
                         else {},
@@ -95,7 +97,7 @@ def main():
         print(name, item["size"], flush=True)
     a.receipt.parent.mkdir(parents=True, exist_ok=True)
     a.receipt.write_text(
-        json.dumps(dict(repo=a.repo, revision=a.revision, files=files), indent=2) + "\n"
+        json.dumps(dict(repo=a.repo, repo_type=a.repo_type, revision=a.revision, files=files), indent=2) + "\n"
     )
 
 

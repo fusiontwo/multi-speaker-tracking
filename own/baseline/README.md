@@ -1,6 +1,8 @@
 # Robust multi-speaker conversational speech processing
 
-[16종 독립 재현 기술 보고서](docs/reproduction/technical_report.md) · [모델별 판정과 수치](docs/reproduction/matrix.md) · [새 checkout 실행법](docs/reproduction/runbook.md)
+[원음 재실행 및 수정 후 16종 행렬](docs/reproduction/audit_matrix.md) · [재실행 명령과 환경](docs/reproduction/audit_commands.md)
+
+[이전 16종 기술 보고서](docs/reproduction/technical_report.md) · [이전 모델별 판정과 수치](docs/reproduction/matrix.md) · [새 checkout 실행법](docs/reproduction/runbook.md)
 
 
 대용량 실험은 공유 cgroup에서 실행한다. 이 워크스테이션의 연구 작업 전체 RAM 상한은 28 GiB이고 GPU 작업은 순차 실행한다. [커널 패닉 원인과 적용값](docs/rebuild/memory_recovery.json) · [메모리 제한을 적용하는 실행 명령](docs/rebuild/replay.md#workstation-memory-limits-and-interrupted-sessions)

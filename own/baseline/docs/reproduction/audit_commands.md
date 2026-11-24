@@ -33,7 +33,7 @@ python3 -m scripts.audit_ami_references "$REF" "$OUT/ami_references.json"
 | SPATEX | `bash scripts/replay_spatex_paper.sh "$OUT/spatex_full" "$WORK/spatex"`. 저자 소스에서 3개 조건을 각각 500개 생성하고 epoch 85로 테스트한다. `stage spatex`는 별도로 공개 데모에서 추정 DOA를 시험한다. |
 | Dixtral QA | `stage dixtral-score`는 ASR 전용 AMI 16개와 QA 758개 요약을 재채점한다. 새 ASR 추론은 아래에 있다. 원 7,861개 문항의 Gemini 판정은 별도다. |
 | SpatialNet | `stage spatialnet-score`는 54개 세션, 4,479개 발화의 원 BLSTM/Kaldi 인식 결과를 다시 집계한다. `bash scripts/replay_audit_16.sh spatialnet-train "$OUT" "$WORK/spatialnet_train"`는 확인된 10,010번째 업데이트의 optimizer를 복원해 10,110번째까지 진행한다. |
-| PhaseCoder | `stage phase`. 체크포인트가 복원된 JAX로 동결된 LOCATA eval/task3의 5개 benchmark2 녹음을 다시 처리한다. 원 논문의 NAO task1/2와 다른 입력이다. |
+| PhaseCoder | `stage phase`. 체크포인트가 복원된 JAX로 동결된 LOCATA eval/task3의 5개 benchmark2 녹음을 다시 처리한다. 같은 NAO 배열의 이동 화자 과제다. 정적 task1/2는 아래의 별도 명령에서 실행한다. |
 | ArrayDPS | `stage array`, `"$PY" -m scripts.audit_array_separation "$OUT/array.json" --predictions "$OUT/array"`. 신규 합성 시험은 3개 혼합, 400단계, 단일 trial이다. `--recipe paper_c2_qualified`로 바꾸면 인쇄된 알고리즘의 재구성을 대조할 수 있다. 저자 배포 음원 재채점은 `"$PY" -m scripts.audit_array_separation "$OUT/array_demos.json"`. SMS-WSJ 원 실험은 [1,332개 × 5회 절차](runbook.md#libricss-7채널과-sms-wsj)에 있다. |
 | PATSE | `stage patse`로 동결된 rooms_77 모델의 개발 22창을 처리한다. 아래 명령은 동일 모델에 실측 재생 녹음 전체와 논문 표의 대상 방향을 입력한다. |
 | MCA-DCF-DS | `stage mca`. 녹음별로 5 epoch 적응한 추정 활동을 로컬 4출력 분리기에 넣고 실제 장치 2개에서 인식한다. 학습·시뮬레이션·적응·최종 인식은 [개별 진입점](runbook.md)에 있다. |
@@ -91,3 +91,49 @@ for ck in "$OUT/pretrain/latest.pt" checkpoints/beyond_der_local_hybrid_alpha2/a
 done
 bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -m scripts.beyond_validation_order "$OUT/beyond_after.json"
 ```
+
+## 원 배포 파일 다운로드와 추가 학습
+
+```bash
+mkdir -p "$OUT/web"
+LREV=3dbff9bef0a6b5466c050e79d661334c1a112ca7
+WREV=edaa852ec7e145841d8ffdb056a99866b5f0a478
+"$PY" -m scripts.fetch_reproduction_snapshot real-recordings/LibriReplay-DOA "$LREV" \
+  "data_external/libri_replay_doa/$LREV" "$OUT/web/libri_replay_doa.json" --repo-type dataset
+"$PY" -m scripts.fetch_reproduction_snapshot Systran/faster-whisper-large-v3 "$WREV" \
+  "$WORK/whisper" "$OUT/web/whisper_large.json"
+"$PY" -m scripts.acquire_mca_training_shard data_external/notsofar_simulation_ranges/train-000000.tar "$OUT/web/mca_training_shard.json"
+python3 -m scripts.acquire_sms_wsj_test_rirs data_external/sms_wsj_rirs "$OUT/web/sms_wsj_rirs.json" --workers 16
+```
+
+LibriReplay 다운로드 기록에는 전체 파일별 해시가 들어 있다. MCA의 위 shard에는 57개 시뮬레이션 녹음, 0.822시간이 있다. 보존해 둔 crop의 원래 byte range 10개를 전체 파일에서 다시 읽어 대조한다. SMS-WSJ 명령은 원 배포 압축을 순서대로 읽어 시험용 5,328개 RIR만 저장한다. 원 발화 취득 조건은 [데이터 문서](data_rights.md)에 있다.
+
+```bash
+NVIDIA_LIB=/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/nvidia
+for part in {0..11}; do
+  bash scripts/run_rebuild_guarded.sh --gpu env "LD_LIBRARY_PATH=$NVIDIA_LIB/cublas/lib:$NVIDIA_LIB/cudnn/lib:${LD_LIBRARY_PATH:-}" \
+    PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -m scripts.replay_patse_corpus infer \
+    "$OUT/patse_full" --snapshot "$OUT/web/libri_replay_doa.json" --work "$WORK/patse_waves" --asr "$WORK/whisper" --parts 12 --part "$part"
+done
+"$PY" -m scripts.replay_patse_corpus score "$OUT/patse_full" --snapshot "$OUT/web/libri_replay_doa.json"
+bash scripts/run_rebuild_guarded.sh env JAX_PLATFORMS=cpu .venv-phasecoder/bin/python -m scripts.replay_phasecoder_static \
+  .runtime/repro16_locata "$OUT/phase_static.json"
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" \
+  -m experiments.mca_reconstructed_teacher --output "$WORK/mca_teacher"
+```
+
+SpatialNet의 추가 학습을 마친 후 다음 명령으로 4,479개 원 발화를 분리하고 두 출력에 각각 BLSTM/Kaldi를 실행한다. 채점기는 입력 명단 및 checkpoint milestone의 SHA-256을 다시 검사한다.
+
+```bash
+CK="$WORK/spatialnet_train/milestone_10110.json"
+GRID=results/metrics/libricss_original_asr_test
+for ((start=0;start<40;start+=5)); do
+  bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dependencies TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 \
+    "$GPU" -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("experiments.independent_spatial_replay",run_name="__main__")' \
+    --first-batch "$start" --stop-batch "$((start+5))" --milestone "$CK" --output "$OUT/spatialnet_10110"
+done
+"$PY" -m evaluation.rebuild.spatialnet_conditions "$GRID/inputs.jsonl" "$GRID/predictions.jsonl" \
+  "$OUT/spatialnet_10110" "$OUT/spatialnet_10110/manifest.json" "$OUT/spatialnet_10110_score.json" --milestone "$CK"
+```
+
+Spatio-spectral의 개발 6개 시간·주파수 마스크 초기화 조건에서는 위 7채널 명령의 활동 경로에 `$OUT/blind_diarization`을 주고 `--beamformer switching --initialization estimated-tf`로 실행한다. 독립적으로 얻은 실제 채널 간 지연을 회의별 영수증에 포함한다. [선행연구](https://arxiv.org/abs/2311.15597)
