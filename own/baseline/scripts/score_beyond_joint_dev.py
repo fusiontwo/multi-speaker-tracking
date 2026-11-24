@@ -11,21 +11,24 @@ from evaluation.io import digest, read_jsonl
 def pool(rows):
     keys = ("reference_speaker_seconds", "miss_seconds", "false_alarm_seconds", "confusion_seconds")
     seconds = {k: math.fsum(r[k] for r in rows) for k in keys}
+    if rows and seconds[keys[0]] <= 0:
+        raise ValueError("Development recordings have no scored speech")
     return dict(recordings=len(rows), seconds=seconds,
-                DER_percent=100 * sum(seconds[k] for k in keys[1:]) / seconds[keys[0]],
+                DER_percent=100 * sum(seconds[k] for k in keys[1:]) / seconds[keys[0]] if rows else None,
                 estimated_counts=dict(Counter(r["estimated_count"] for r in rows)),
                 exact=sum(r["estimated_count"] == r["reference_count"] for r in rows))
 
 
 def score(folder):
-    files = ["validation_001.json", "provenance.json", "training.jsonl",
-             "epoch_001.pt", "feature_evidence.json", "validation_index.json"]
-    rows = json.loads((folder/files[0]).read_text())
-    provenance = json.loads((folder/files[1]).read_text())
-    train = read_jsonl(folder/files[2])[0]
-    index = json.loads((folder/files[5]).read_text())
+    files = ["validation_001.json", "provenance.json", "training.jsonl", "epoch_001.pt", "validation_index.json"]
+    rows = json.loads((folder/"validation_001.json").read_text())
+    provenance = json.loads((folder/"provenance.json").read_text())
+    if "batch_statistics" not in provenance:  # Cached training records separate feature identities.
+        files.append("feature_evidence.json")
+    train = read_jsonl(folder/"training.jsonl")[0]
+    index = json.loads((folder/"validation_index.json").read_text())
     ids = {r["dataset"] + ":" + r["session"] for r in rows}
-    if (train["epoch"] != 1 or ids != set(provenance["dev_groups"]) or len(rows) != len(ids)
+    if (train["epoch"] != 1 or not ids or ids != set(provenance["dev_groups"]) or len(rows) != len(ids)
             or ids.intersection(provenance["train_groups"])):
         raise ValueError("Wrong development roster")
     all_domains = pool(rows)

@@ -46,21 +46,22 @@ run .venv/bin/python -m scripts.check_beyond_split_audio "$joint/train_dev.jsonl
     --ramc-test "$ramc/test_transport/paper_test/test_manifest.jsonl" --aishell-test "$proof_dir/aishell4_downmix.json" >> "$logs/prepare.log" 2>&1
 if [[ ! -s "$training/validation_index.json" ]]; then
     mkdir -p "$(dirname "$training")"
+    if [[ -e "$training" ]]; then echo "Training directory already contains an incomplete prior run" >&2; exit 1; fi
     while :; do
-        stage=$(mktemp -d "${training}.attempt.XXXXXXXX")
         code=0
         bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages .venv-gpu/bin/python -u -m baselines.beyond_der.train \
         --manifest "$joint/train_dev.jsonl" --datasets ami-mix voxconverse magicdata-ramc aishell4 \
-        --config "$proof_dir/beyond_joint_four_one_epoch.json" --output "$stage/model" \
+        --config "$proof_dir/beyond_joint_four_one_epoch.json" --output "$training" \
         --initialize .runtime/audit16_beyond_64_pretrain/latest.pt --profile local_supplemental \
         --batch-statistics per_recording --seed 2026 >> "$logs/training.log" 2>&1 || code=$?
         if ((code==0)); then
-            mv -T "$stage/model" "$training"
-            rmdir "$stage"
             break
         fi
-        if [[ ! -d "$stage/model" ]]; then rmdir "$stage"; fi
         if ((code!=75)); then exit "$code"; fi
+        if [[ -d "$training" ]]; then
+            stage=$(mktemp -d "${training}.attempt.XXXXXXXX")
+            mv -T "$training" "$stage/model"
+        fi
         sleep 30
     done
 fi
