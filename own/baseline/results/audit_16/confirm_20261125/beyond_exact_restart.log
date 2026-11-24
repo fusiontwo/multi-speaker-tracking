@@ -1,0 +1,81 @@
+Running as unit: run-u2764.service; invocation ID: e2af1fb5b47d4a8b9e901733ee2167ad
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/train_cached.py", line 15, in <module>
+    import torch
+  File "/home/yereum/proj/multi-speaker/own/baseline/.runtime/audit16_beyond_cpu_clean/lib/python3.11/site-packages/torch/__init__.py", line 367, in <module>
+    from torch._C import *  # noqa: F403
+    ^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Unable to open /dev/urandom
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/check_beyond_frozen_resume.py", line 74, in <module>
+    result = check(args.manifest, args.revision)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/check_beyond_frozen_resume.py", line 48, in check
+    subprocess.run([*pinned, *trainer, *common, "--output", str(root/folder), "--stop-after-epoch", str(epoch)], check=True)
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bwrap', '--die-with-parent', '--bind', '/', '/', '--ro-bind', '/tmp/beyond-native-resume-v4szwj5_/data.py', '/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/data.py', '--setenv', 'PYTHONPYCACHEPREFIX', '/tmp/beyond-native-resume-v4szwj5_/old-bytecode', '--', '/home/yereum/proj/multi-speaker/own/baseline/.runtime/audit16_beyond_cpu_clean/bin/python', '-m', 'baselines.beyond_der.train_cached', '--manifest', '/tmp/beyond-native-resume-v4szwj5_/manifest.jsonl', '--datasets', 'voxconverse', '--config', 'baselines/beyond_der/train_config.json', '--device', 'cpu', '--threads', '1', '--seed', '2026', '--output', '/tmp/beyond-native-resume-v4szwj5_/continuous', '--stop-after-epoch', '2']' returned non-zero exit status 1.
+{"resource_monitor": true, "ram_min_available_GiB": 36.66, "disk_min_available_GiB": 96.66, "disk_reserve_GiB": 80, "stopped_for": null, "child_exit": 1, "elapsed_s": 2.3}
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=1
+Service runtime: 2.284s
+CPU time consumed: 1.941s
+Memory peak: 256.0K
+Memory swap peak: 0B
+Running as unit: run-u2767.service; invocation ID: 3c8ef85a256c41cfaad4eb535db628da
+{"event": "features_ready", "train": 1, "dev": 1, "starting_epoch": 1}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/train_cached.py", line 230, in <module>
+    main()
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/train_cached.py", line 185, in main
+    loss = record_loss(model, x.to(a.device), y.to(a.device), settings, generator)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/train.py", line 46, in record_loss
+    return loss_from_output(model, model(x[None], generator=generator), y, settings)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/train.py", line 54, in loss_from_output
+    part = components(out['activity_logits'][0], out['existence_logits'][0], y, matched,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/losses.py", line 62, in components
+    raise ValueError('Eq. (9) has undefined zero denominator; choose an explicitly documented extension before use')
+ValueError: Eq. (9) has undefined zero denominator; choose an explicitly documented extension before use
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/check_beyond_frozen_resume.py", line 74, in <module>
+    result = check(args.manifest, args.revision)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/check_beyond_frozen_resume.py", line 48, in check
+    subprocess.run([*pinned, *trainer, *common, "--output", str(root/folder), "--stop-after-epoch", str(epoch)], check=True)
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bwrap', '--die-with-parent', '--bind', '/', '/', '--dev-bind', '/dev', '/dev', '--ro-bind', '/tmp/beyond-native-resume-4x04pp79/data.py', '/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/data.py', '--setenv', 'PYTHONPYCACHEPREFIX', '/tmp/beyond-native-resume-4x04pp79/old-bytecode', '--', '/home/yereum/proj/multi-speaker/own/baseline/.runtime/audit16_beyond_cpu_clean/bin/python', '-m', 'baselines.beyond_der.train_cached', '--manifest', '/tmp/beyond-native-resume-4x04pp79/manifest.jsonl', '--datasets', 'voxconverse', '--config', 'baselines/beyond_der/train_config.json', '--device', 'cpu', '--threads', '1', '--seed', '2026', '--output', '/tmp/beyond-native-resume-4x04pp79/continuous', '--stop-after-epoch', '2']' returned non-zero exit status 1.
+{"resource_monitor": true, "ram_min_available_GiB": 35.91, "disk_min_available_GiB": 96.59, "disk_reserve_GiB": 80, "stopped_for": null, "child_exit": 1, "elapsed_s": 7.3}
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=1
+Service runtime: 7.289s
+CPU time consumed: 6.898s
+Memory peak: 256.0K
+Memory swap peak: 0B
+Running as unit: run-u2770.service; invocation ID: 5bc7a66cccdb41bcb9fe047b7000b308
+{"event": "features_ready", "train": 1, "dev": 1, "starting_epoch": 1}
+{"epoch": 1, "steps": 1, "mean_loss": 1.2928516794117455, "validation_der": 1.0, "seconds": 0.4200748000002932, "peak_gpu_allocated_bytes": null}
+{"epoch": 2, "steps": 2, "mean_loss": 1.2138522605826314, "validation_der": 0.7083333333333334, "seconds": 0.44309611100470647, "peak_gpu_allocated_bytes": null}
+{"event": "features_ready", "train": 1, "dev": 1, "starting_epoch": 1}
+{"epoch": 1, "steps": 1, "mean_loss": 1.2928516794117455, "validation_der": 1.0, "seconds": 0.3994110380008351, "peak_gpu_allocated_bytes": null}
+{"trainer_revision": "e8e2e84bc15ef8ce09a1f949b4b959bd5fe35d27", "provenance_sha256": "5ba7f03b05edd806cfb3c63aa0e4117afaff18124f03ac42338beb5bba624fbe", "source_sha256": {"/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/train_cached.py": "4326ad2862396dab36506cf216dcaeaee6fe77562066fc8aa23039862bf5eff6", "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/train.py": "1c91f1bd2cfbf0c63a64a361524c27e55e4705ee9138c2b3a28bf1213286ee1e", "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/model.py": "de40037f57c2cff6a087d49edd395a1ea6e501de0cd42a480e845b57b5f41c1d", "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/data.py": "72bc5ef147e81134d42348258c9600c74982ec0359e511c055e282d3f2066f0b", "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/losses.py": "5c08f41dfdf67a6a70aa499e2180e469c5f9e85b52c94b478f2fc0e24929eab2"}}
+{"event": "features_ready", "train": 1, "dev": 1, "starting_epoch": 2}
+{"epoch": 2, "steps": 2, "mean_loss": 1.2138522605826314, "validation_der": 0.7083333333333334, "seconds": 0.3025667290057754, "peak_gpu_allocated_bytes": null}
+{"resource_monitor": true, "ram_min_available_GiB": 35.7, "disk_min_available_GiB": 97.67, "disk_reserve_GiB": 80, "stopped_for": null, "child_exit": 0, "elapsed_s": 17.8}
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 17.804s
+CPU time consumed: 17.395s
+Memory peak: 256.0K
+Memory swap peak: 0B

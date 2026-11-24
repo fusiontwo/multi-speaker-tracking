@@ -15,12 +15,14 @@ for profile in alpha1 alpha2; do
     folder=$out/$profile
     for ((ep=1;ep<=150;ep++)); do
         resume=()
+        trainer=baselines.beyond_der.train_cached
         if [[ -s $folder/latest.pt ]]; then
             finished=$(wc -l <"$folder/training.jsonl")
             if ((finished >= ep)); then continue; fi
             resume=(--resume)
+            trainer=scripts.resume_beyond_cached
         fi
-        "${guard[@]}" --gpu "${envs[@]}" "$py" -u -m baselines.beyond_der.train_cached --manifest "$mf" \
+        "${guard[@]}" --gpu "${envs[@]}" "$py" -u -m "$trainer" --manifest "$mf" \
           --datasets voxconverse --config "$config" --output "$folder" --initialize "$initial" --device cuda --seed 2026 \
           --stop-after-epoch "$ep" "${resume[@]}"
     done

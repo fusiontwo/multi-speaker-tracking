@@ -1047,3 +1047,14 @@ R=results/metrics/beyond_der_ami/references
 scorers=(../acoustic-spatial-linguistic*/.venv-community/bin/python)
 bash scripts/run_rebuild_guarded.sh "${scorers[0]}" -m evaluation.rebuild.pyannote_ami_metrics results/audit_16/community_clean /tmp/ami-sdm-rerun-scorer.json --reference "$R"/only_words/rttms/test/*.rttm --uem "$R"/uems/test/*.uem
 ```
+
+기존 Beyond DER 체크포인트에서 재개할 때에는 최초 학습이 기록한 다섯 소스 파일의 SHA-256을 사용한다. 한 Git 리비전에서 다섯 파일이 모두 확인되면 해당 프로세스에만 읽기 전용으로 마운트한다. 과거의 두 도메인 학습은 전처리 최적화 후 원 검증기에서 재개가 거부됐다. 다음 명령은 최초 코드로 재개하며 원래의 설정·입력·특징·상태 검사를 수행한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+D=.runtime/audit16_beyond_joint_training/alpha1
+.venv/bin/python -m scripts.resume_beyond_cached --verify-sources-only --output "$D"
+bash scripts/run_rebuild_guarded.sh .runtime/audit16_beyond_cpu_clean/bin/python -m scripts.check_beyond_frozen_resume "$B/beyond_ami_vox/train_dev.jsonl" e8e2e84bc15ef8ce09a1f949b4b959bd5fe35d27 /tmp/beyond-exact-restart.json
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages .venv-gpu/bin/python -u -m scripts.resume_beyond_cached --manifest "$B/beyond_ami_vox/train_dev.jsonl" --datasets ami-mix voxconverse --config baselines/beyond_der/train_config.json --output "$D" --initialize .runtime/audit16_beyond_64_pretrain/latest.pt --device cuda --threads 1 --seed 2026 --stop-after-epoch 2 --resume
+.venv/bin/python -m scripts.score_beyond_joint_dev "$D" /tmp/beyond-two-domain-epoch2.json --epoch 2 --count-groups
+```

@@ -1,4 +1,4 @@
-"""Pool the fixed development roster by corpus after one epoch of joint training."""
+"""Pool the fixed development roster by corpus at a retained joint-training epoch."""
 import argparse
 from collections import Counter
 import json
@@ -32,26 +32,31 @@ def count_group(rows):
     return summary
 
 
-def score(folder, count_groups=False):
-    files = ["validation_001.json", "provenance.json", "training.jsonl", "epoch_001.pt", "validation_index.json"]
-    rows = json.loads((folder/"validation_001.json").read_text())
+def score(folder, count_groups=False, epoch=1):
+    checkpoint = f"epoch_{epoch:03}.pt"
+    validation = f"validation_{epoch:03}.json"
+    files = [validation, "provenance.json", "training.jsonl", checkpoint, "validation_index.json"]
+    rows = json.loads((folder/validation).read_text())
     provenance = json.loads((folder/"provenance.json").read_text())
     if "batch_statistics" not in provenance:  # Cached training records separate feature identities.
         files.append("feature_evidence.json")
-    train = read_jsonl(folder/"training.jsonl")[0]
+    training = [r for r in read_jsonl(folder/"training.jsonl") if r["epoch"] == epoch]
+    if len(training) != 1:
+        raise ValueError("Expected exactly one training record for the requested epoch")
+    train = training[0]
     index = json.loads((folder/"validation_index.json").read_text())
     ids = {r["dataset"] + ":" + r["session"] for r in rows}
-    if (train["epoch"] != 1 or not ids or ids != set(provenance["dev_groups"]) or len(rows) != len(ids)
+    if (not ids or ids != set(provenance["dev_groups"]) or len(rows) != len(ids)
             or ids.intersection(provenance["train_groups"])):
         raise ValueError("Wrong development roster")
     all_domains = pool(rows)
     der = all_domains["DER_percent"] / 100
-    registered = [r for r in index if Path(r["path"]).name == "epoch_001.pt"]
+    registered = [r for r in index if Path(r["path"]).name == checkpoint]
     if (len(registered) != 1 or registered[0]["count_mode"] != "estimated"
             or not all(math.isclose(value, der, rel_tol=1e-12)
                        for value in (train["validation_der"], registered[0]["der"]))):
         raise ValueError("Pooled development score differs from training")
-    result = dict(epoch=1, updates=train["steps"], training=len(provenance["train_groups"]),
+    result = dict(epoch=epoch, updates=train["steps"], training=len(provenance["train_groups"]),
                 initialization_sha256=provenance["initialization_sha256"], all_domains=all_domains,
                 by_corpus={d: pool([r for r in rows if r["dataset"] == d]) for d in provenance["datasets"]},
                 files_sha256={f: digest(folder/f) for f in files})
@@ -70,7 +75,8 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--count-groups", action="store_true")
+    parser.add_argument("--epoch", type=int, default=1)
     args = parser.parse_args()
-    receipt = score(args.folder,args.count_groups)
+    receipt = score(args.folder,args.count_groups,args.epoch)
     args.output.write_text(json.dumps(receipt, indent=2) + "\n")
     print(receipt["training"], receipt["updates"], receipt["all_domains"], receipt["by_corpus"])

@@ -30,8 +30,16 @@ def test_uncached_development_score_keeps_training_only_domain_unscored(tmp_path
     assert result["by_corpus"]["aishell4"]["recordings"] == 0
     assert result["by_corpus"]["aishell4"]["DER_percent"] is None
     assert "feature_evidence.json" not in result["files_sha256"]
+    (tmp_path/"validation_002.json").write_bytes((tmp_path/"validation_001.json").read_bytes())
+    (tmp_path/"epoch_002.pt").write_bytes(b"second checkpoint")
+    save("validation_index.json", [dict(path="epoch_002.pt", count_mode="estimated", der=.4)])
+    with (tmp_path/"training.jsonl").open("a") as stream:
+        stream.write("\n"+json.dumps(dict(epoch=2, steps=2, validation_der=.4))+"\n")
+    second = score(tmp_path, epoch=2)
+    assert second["updates"] == second["epoch"] == 2
+    assert "epoch_002.pt" in second["files_sha256"]
     row = json.loads((tmp_path/"provenance.json").read_text())
     del row["batch_statistics"]
     save("provenance.json", row)
     with pytest.raises(FileNotFoundError):
-        score(tmp_path)
+        score(tmp_path, epoch=2)
