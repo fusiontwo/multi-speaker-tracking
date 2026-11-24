@@ -202,6 +202,14 @@ def export(grades, output):
     row("beyond_der","NOTSOFAR 129, separate CPU installation, 1024-update local precursor",
         "DER %","16.67","DER %",repeat["DER_percent"][1],False,
         "full raw PyTorch 2.5.1 CPU inference and NIST scoring; paper used pooled crowded hybrid",path)
+    path = CONFIRM/"beyond_vox_batch8/serial_comparison.json"
+    development = read(path)
+    if development["development_recordings"] != 41 or development["feature_and_label_hashes_equal"] != 196:
+        raise ValueError("Expected both first-epoch fine-tunes on identical feature and label inputs")
+    for entry in development["runs"]:
+        row("beyond_der",f"VoxConverse registered dev 41 after 1 epoch from {entry['pretraining_updates']} updates",
+            "", "", "DER %", entry["DER_percent"],False,
+            "first-epoch developer-split validation, 155 train and no test examples; no published target",path)
     path = CONFIRM/"beyond_ramc_1024/score.json"
     ramc = read(path)
     if (ramc["recordings"] != 43 or ramc["crowded"]["recordings"] != 0

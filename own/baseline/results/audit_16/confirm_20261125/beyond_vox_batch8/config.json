@@ -1,0 +1,67 @@
+{
+  "model": {
+    "input_dim": 23,
+    "dim": 256,
+    "encoder_layers": 6,
+    "heads": 4,
+    "ff_dim": 1024,
+    "conv_kernel": 15,
+    "decoder_layers": 3,
+    "max_speakers": 8,
+    "dropout": 0.1,
+    "attractor": "ta",
+    "combiner": "amplitude",
+    "combiner_amplitude": 1.0,
+    "eda_summary_input": true,
+    "eda_shuffle": true,
+    "eda_detach_existence_encoder": true,
+    "subsample_padding": [
+      1,
+      2
+    ],
+    "upsample_padding": [
+      1,
+      0
+    ]
+  },
+  "features": {
+    "sample_rate": 16000,
+    "num_mel_bins": 23,
+    "frame_length": 25.0,
+    "frame_shift": 10.0,
+    "dither": 0.0,
+    "snip_edges": false,
+    "window_type": "hamming",
+    "preemphasis_coefficient": 0.97,
+    "remove_dc_offset": true,
+    "low_freq": 20.0,
+    "high_freq": 0.0,
+    "use_power": true,
+    "use_log_fbank": true,
+    "use_energy": false,
+    "round_to_power_of_two": true,
+    "waveform_scale": 32768.0,
+    "downmix": "mean"
+  },
+  "training": {
+    "epochs": 1,
+    "batch_size": 8,
+    "learning_rate": 1e-05,
+    "crop_seconds": 600,
+    "chunk_frames": 1000,
+    "shuffle_probability": 0.5,
+    "gradient_clip_norm": 5.0,
+    "pit_domain": "first_reference_count",
+    "alpha": 1.0,
+    "reduction": "speaker",
+    "objective": "hybrid"
+  },
+  "implementation_choices": [
+    "Kaldi frontend detailed defaults, waveform scaling",
+    "subsampler symmetric padding; upsample then tail trim",
+    "dropout 0.1",
+    "gradient clip norm 5",
+    "first S matching domain inherited from EEND-TA",
+    "One registered training epoch for a batch-normalization comparison, using eight real recordings and their unpadded frames."
+  ]
+}

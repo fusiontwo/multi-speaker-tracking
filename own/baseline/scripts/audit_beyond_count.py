@@ -34,22 +34,33 @@ def main():
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--manifest", type=Path, default=Path("results/manifests/sessions.jsonl"))
     parser.add_argument("--dataset", choices=TEST_COUNTS, default="notsofar")
+    parser.add_argument("--split", choices=("test","dev"), default="test",
+                        help="The registered VoxConverse development draw is available for validation.")
     parser.add_argument("--rescore-to", type=Path, help="Independently score saved predictions in output and write a separate report")
     parser.add_argument("--memory-efficient-attention", action="store_true")
     parser.add_argument("--reverse", action="store_true", help="Process the same registered recordings in reverse order")
     parser.add_argument("--isolate-recordings", action="store_true", help="Release the CPU process and all audio buffers between complete recordings")
     args = parser.parse_args()
     manifest = args.manifest
-    cohort = [s for s in read_jsonl(manifest) if s["dataset"] == args.dataset and s["split"] == "test"]
+    if args.split == "dev" and args.dataset != "voxconverse":
+        parser.error("Only VoxConverse has a registered development draw in this runner")
+    cohort = [s for s in read_jsonl(manifest) if s["dataset"] == args.dataset and s["split"] == args.split]
     sessions = {s["session"]: s for s in cohort}
-    if len(sessions) != len(cohort) or len(sessions) != TEST_COUNTS[args.dataset]:
-        raise ValueError("Changed registered test split")
+    if args.split == "dev":
+        release = json.loads(Path("results/audit_16/web/beyond_voxconverse.json").read_text())
+        original = release["sources"]["dev"]
+        registered = {sid for sid, r in original["files"].items() if r["fold"]=="dev" and sid not in original["exclusions"]}
+        if digest(manifest) != release["manifest_sha256"] or sessions.keys() != registered:
+            raise ValueError("VoxConverse development draw differs from the fixed 80:20 split")
+    expected_count = 41 if args.split == "dev" else TEST_COUNTS[args.dataset]
+    if len(sessions) != len(cohort) or len(sessions) != expected_count:
+        raise ValueError("Changed registered split")
     inputs = args.output / "inputs.jsonl"
     predictions = args.output / "predictions.jsonl"
     rows = []
     for sid, session in sorted(sessions.items(), reverse=args.reverse):
         recording = select_recording(session)
-        rows.append(dict(dataset=args.dataset, session=sid, split="test", recordings=[recording]))
+        rows.append(dict(dataset=args.dataset, session=sid, split=args.split, recordings=[recording]))
     if args.rescore_to:
         if read_jsonl(inputs) != rows:
             raise ValueError("Saved inference inputs differ from the registered roster")
@@ -60,7 +71,7 @@ def main():
         write_jsonl(inputs, rows)
         command = [
             sys.executable, "-m", "baselines.beyond_der.run", "infer", "--manifest", str(inputs),
-            "--checkpoint", str(args.checkpoint), "--dataset", args.dataset, "--split", "test",
+            "--checkpoint", str(args.checkpoint), "--dataset", args.dataset, "--split", args.split,
             "--device", args.device, "--run-id", "count-transfer",
             *(["--memory-efficient-attention"] if args.memory_efficient_attention else []),
         ]
@@ -95,11 +106,13 @@ def main():
     if set(scores) != set(sessions):
         raise ValueError("Incomplete recording set")
     crowded = [r for r in scores.values() if 5 <= r["reference"] <= 8]
-    report = dict(scope=f"All {len(sessions)} {args.dataset} test recordings, first-stop threshold 0.5",
+    report = dict(scope=f"All {len(sessions)} {args.dataset} {args.split} recordings, first-stop threshold 0.5",
                   checkpoint_sha256=weights, manifest_sha256=digest(manifest), inputs_sha256=digest(inputs),
                   predictions_sha256=digest(predictions), **summarize(list(scores.values())),
                   at_most_eight=summarize([r for r in scores.values() if r["reference"] <= 8]),
                   crowded=summarize(crowded), sessions=scores)
+    if args.split != "test":
+        report["split"] = args.split
     if args.memory_efficient_attention:
         report["attention_backend"] = expected_backend
     report_path = args.rescore_to or args.output / "score.json"

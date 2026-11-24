@@ -18,7 +18,10 @@ def main():
     base = args.directory
     predictions = base/"predictions.jsonl"
     scored = json.loads((base/"score.json").read_text())
-    sessions = {s["session"]:s for s in read_jsonl(args.manifest) if s["split"]=="test" and s["dataset"]==args.dataset}
+    split = scored.get("split","test")
+    if split not in ("dev","test"):
+        raise ValueError("Unregistered validation partition")
+    sessions = {s["session"]:s for s in read_jsonl(args.manifest) if s["split"]==split and s["dataset"]==args.dataset}
     if (digest(args.manifest)!=scored["manifest_sha256"] or digest(predictions)!=scored["predictions_sha256"]
             or set(scored["sessions"])!=set(sessions)):
         raise ValueError("Changed test manifest, output or roster")

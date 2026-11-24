@@ -811,3 +811,25 @@ J="$OUT/beyond_ami_vox_ramc_aishell"
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.prepare_beyond_joint_domains .runtime/repro16_sources/ami_diarization_history "$J" --ramc "$D/train_dev" --ramc-receipt "$OUT/ramc_all_partitions.json" --aishell "$A/train.jsonl" --aishell-receipt "$OUT/aishell4_training_audio.json"
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.check_beyond_split_audio "$J/train_dev.jsonl" "$J/audio_identity.json" --ramc-test "$D/test_transport/paper_test/test_manifest.jsonl" --aishell-test "$OUT/aishell4_downmix.json"
 ```
+
+VoxConverse 개발 41개는 원 저자 개발 자료에서 사전에 고정한 80:20 분할의 일부다. 같은 첫 epoch에서 두 사전학습 초기값을 대조하고, 별도 설치에서는 원음부터 다시 추론한다. 또 다른 훈련 실행은 같은 1,024-update 사전학습값으로 8개 녹음의 배치 통계를 동시에 계산한다. 별도 설치 추론 및 배치 통계 실험은 각 완료 로그와 점수가 있어야 결과가 된다.
+
+```bash
+D=data_external/beyond_voxconverse/manifest.jsonl
+V=.runtime/audit16_beyond_64_vox_training
+E=.runtime/audit16_beyond_cpu_clean/bin/python
+Q="$OUT/beyond_vox_batch8"
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.compare_beyond_finetune_dev "$Q/serial_comparison.json" --folders .runtime/audit16_beyond_vox/alpha1 "$V/alpha1" --completions results/audit_16/pretrain/completion.json .runtime/audit16_beyond_64_pretrain/completion.json
+for updates in 1024 128; do
+  if [[ $updates = 1024 ]]; then weights="$V/alpha1/epoch_001.pt"; else weights=.runtime/audit16_beyond_vox/alpha1/epoch_001.pt; fi
+  bash scripts/run_rebuild_guarded.sh env PYTHONHASHSEED=23 "$E" -m scripts.audit_beyond_count "$weights" "$Q/dev_$updates" --dataset voxconverse --split dev --manifest "$D" --reverse --memory-efficient-attention
+  bash scripts/run_rebuild_guarded.sh "$E" -m scripts.verify_beyond_native "$D" "$Q/dev_$updates" --dataset voxconverse
+done
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -u -m baselines.beyond_der.train --manifest "$D" --datasets voxconverse --config "$Q/config.json" --output "$V/physical_alpha1" --initialize .runtime/audit16_beyond_64_pretrain/latest.pt --profile local_supplemental --batch-statistics simultaneous --seed 2026
+```
+
+네 도메인에서 훈련할 때 첫 epoch의 음성 특징은 녹음별로 계산한다. 이 실행은 두·세 도메인 로컬 대조군과 같이 녹음별 BN과 batch 8의 평균 손실을 사용한다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -u -m baselines.beyond_der.train --manifest "$OUT/beyond_ami_vox_ramc_aishell/train_dev.jsonl" --datasets ami-mix voxconverse magicdata-ramc aishell4 --config "$OUT/beyond_joint_four_one_epoch.json" --output .runtime/audit16_beyond_joint_training/four_domain_alpha1 --initialize .runtime/audit16_beyond_64_pretrain/latest.pt --profile local_supplemental --batch-statistics per_recording --seed 2026
+```
