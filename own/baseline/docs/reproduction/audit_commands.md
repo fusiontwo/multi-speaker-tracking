@@ -634,3 +634,23 @@ bash scripts/run_rebuild_guarded.sh env JAX_PLATFORMS=cpu .runtime/audit16_phase
 ```bash
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.rescore_phasecoder_rsl .runtime/fresh_phase_rsl_80 "$OUT/phase_rsl_80.json" "$OUT/phase_rsl_reducers.json"
 ```
+
+DiCoW의 최종 BF16 입력을 마스크별 16 kHz 점유 샘플에서 독립적으로 계산한다. 공개 preprocessor의 30초 padding과 네 채널의 20ms 격자를 그대로 쓴다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh ../../motivation_exp/runs/20261105_adversarial/.venv/bin/python -m scripts.compare_dicow_conditioning docs/rebuild/ami_sdm.json results/audit_16/diarizen-v1 results/audit_16/diarizen-v1-release checkpoints/dicow_v3_3_turbo "$OUT/dicow_conditioning.json"
+```
+
+PATSE 영어 TEIDAN 01–05에 해당하는 후보 파일을 코퍼스 원 논문의 표 2와 PATSE 출판본에서 검산한다. IPU는 발화 간 쉼을 기준으로 정의한 주석 단위다.
+
+```bash
+curl -fsSL 'https://arxiv.org/html/2609.00802v1' -o "$WORK/teidan.html"
+curl -fsSL 'https://sap.ist.i.kyoto-u.ac.jp/lab/bib/intl/WAN-INTERSP26.pdf' -o "$WORK/patse.pdf"
+"$PY" -m scripts.check_patse_teidan_roster "$WORK/teidan.html" "$WORK/patse.pdf" "$OUT/patse_teidan_roster.json"
+```
+
+Beyond DER는 3 GiB 서비스 상한 안에서 NOTSOFAR 등록 녹음 129개(최대 480초)를 역순으로 추론할 수 있다. 8개씩 처리한 뒤 원 입력·가중치·난수·출력을 검증하고, 전수 완료 후 원래 순서로 정렬해 NIST md-eval과 독립 채점을 대조한다. 이 코호트의 성능은 논문의 pooled 5–8인 점수와 단위가 다르다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -u -m scripts.replay_beyond_short .runtime/audit16_beyond_64_pretrain/latest.pt "$OUT/beyond_64_nsf_reverse"
+```

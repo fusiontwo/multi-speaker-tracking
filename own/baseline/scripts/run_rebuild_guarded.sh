@@ -32,8 +32,10 @@ else
 fi
 receipt=$(mktemp "${XDG_RUNTIME_DIR:?}/msbaseline-exit.XXXXXXXX")
 trap 'rm -f "$receipt"' EXIT
+service_memory=16G
+if [[ " $* " == *" scripts.replay_beyond_short "* ]]; then service_memory=3G; fi
 systemd-run --user --slice="$slice" --working-directory="$PWD" --wait --pipe --collect \
-    --property=OOMPolicy=kill --property=MemoryMax=16G --property=MemorySwapMax=256M \
+    --property=OOMPolicy=kill --property="MemoryMax=$service_memory" --property=MemorySwapMax=256M \
     --setenv=OMP_NUM_THREADS=1 --setenv=OPENBLAS_NUM_THREADS=1 --setenv=MKL_NUM_THREADS=1 \
     --setenv=NUMEXPR_NUM_THREADS=1 --setenv="BASELINE_EXIT_RECEIPT=$receipt" -- "${command[@]}"
 # A systemd service stopped externally can report success even when its command never completed.

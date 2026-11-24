@@ -114,7 +114,9 @@ def main(argv):
         "scripts.mca_whisper_loader" in argv or
         "scripts.replay_mca_whole_challenge" in argv and "recognize" in argv
     )
-    monitor_pressure = large_asr or "baselines.spatiospectral_diarization.paper_libriwasn" in argv
+    monitor_pressure = large_asr or any(module in argv for module in (
+        "baselines.spatiospectral_diarization.paper_libriwasn", "scripts.replay_beyond_short",
+    ))
     if monitor_pressure:
         pressure, charged = experiment_pressure()
         if pressure >= 15 or charged >= 23*GIB:

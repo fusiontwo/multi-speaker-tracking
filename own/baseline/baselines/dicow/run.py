@@ -59,6 +59,23 @@ def serialized_diarization(segments):
     return result
 
 
+def conditioning_masks(intervals, frames, samples, fractional):
+    speakers = sorted({str(row["speaker"]) for row in intervals})
+    activity = speaker_activity(intervals, speakers, frames, samples, fractional)
+    masks = []
+    for idx in range(len(speakers)):
+        other_ids = [j for j in range(len(speakers)) if j != idx]
+        others = (1 - activity[other_ids]).prod(dim=0)
+        target = activity[idx] * others
+        masks.append(torch.stack([
+            (1 - activity).prod(dim=0),
+            target,
+            (1 - activity[idx]) * (1 - others),
+            activity[idx] - target,
+        ]))
+    return speakers, masks
+
+
 class Transcriber:
     def __init__(self, weights, *, paper_joint=False, device="cuda", compact_ctc=False):
         self.device = device
@@ -133,26 +150,8 @@ class Transcriber:
             padding="longest",
             pad_to_multiple_of=self.features.n_samples if self.paper_joint else None,
         )
-        speakers = sorted({str(row["speaker"]) for row in intervals})
         frames = inputs.input_features.shape[-1] // 2
-        activity = speaker_activity(
-            intervals, speakers, frames, len(waveform), self.paper_joint
-        )
-        masks = []
-        for idx in range(len(speakers)):
-            others = (1 - activity[[j for j in range(len(speakers)) if j != idx]]).prod(
-                dim=0
-            )
-            target = activity[idx] * others
-            mask = torch.stack(
-                [
-                    (1 - activity).prod(dim=0),
-                    target,
-                    (1 - activity[idx]) * (1 - others),
-                    activity[idx] - target,
-                ]
-            )
-            masks.append(mask)
+        speakers, masks = conditioning_masks(intervals, frames, len(waveform), self.paper_joint)
         streams, timed = {}, {}
         target_batch = 2 if self.paper_joint else 1
         for offset in range(0, len(speakers), target_batch):

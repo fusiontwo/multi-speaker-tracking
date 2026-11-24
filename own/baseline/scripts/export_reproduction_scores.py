@@ -133,6 +133,11 @@ def export(grades, output):
     for label,target,key in [("exact count %","38","exact"),("count within one %","66","within_one")]:
         paired("beyond_der","Table VI, VoxConverse v0.3: 85 reference 5–8-speaker cases within full 232",label,target,
                100*counts[key]/counts["crowded_recordings"],"full raw-wave inference, local hybrid trained on NOTSOFAR, independent counting",path)
+    path = CONFIRM/"beyond_64_nsf_reverse/score.json"
+    score = read(path)
+    for metric,target,measured in [("DER %","16.67",100*score["DER"]),("exact count %","41.6",100*score["exact"])]:
+        row("beyond_der","NOTSOFAR 129; 64-scene 1024-update precursor, paper pooled crowded hybrid",metric,target,
+            metric,measured,False,"full reverse-order raw inference, unchanged 0.5 thresholds, native md-eval parity",path)
     if set(r["model"] for r in rows) != set(ledger) or len(ledger)!=16:
         raise ValueError("Every enrolled model must have an explicitly scoped result")
     with output.open("w",newline="") as stream:
