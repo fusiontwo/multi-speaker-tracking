@@ -24,6 +24,9 @@ def load(args):
     )
     if args.feature_norm_rows is not None:
         args.inference_settings["first_feature_norm_rows"] = args.feature_norm_rows
+        from common.file_hash import sha256_file
+        from pathlib import Path
+        args.inference_settings["feature_norm_sha256"] = sha256_file(Path(__file__).with_name("feature_norm.py"))
     return lambda path: annotation_segments(pipeline(str(path), sess_name=path.stem))
 
 

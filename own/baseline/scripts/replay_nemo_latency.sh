@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
-tag=${1:?ami-sdm, ami-mhm, nsf-sc or ali-far}
+tag=${1:?ami-sdm, ami-mhm, nsf-sc, ali-far or ali-near}
 out=${2:?new output directory}
 work=${3:?extended input directory}
 host=(../acoustic-spatial-linguistic*/)
 weight=checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo
 case "$tag" in
-    ami-sdm) count=16; mf=.runtime/repro16_ami/manifest.json; cap=2500; opts=(); presets=(1.04 0.32) ;;
-    nsf-sc) count=160; mf=results/rebuild/notsofar_sc_inputs/manifest.json; cap=1000; opts=(--groups docs/rebuild/notsofar_sc_inputs.json); presets=(1.04 0.32) ;;
-    ami-mhm|ali-far)
-      .venv/bin/python -m scripts.prepare_nemo_microphones "$tag" "$work/$tag"
-      mf=$work/$tag/manifest.jsonl; count=16; if [[ $tag == ali-far ]]; then count=20; fi
-      cap=2500; opts=(--input-roster "$work/$tag/input_receipt.json"); presets=(30.4 1.04 0.32) ;;
+    ami-sdm) count=16; mf=.runtime/repro16_ami/manifest.json; cap=2500; opts=(); presets=(1.04 0.32 0.64) ;;
+    nsf-sc) count=160; mf=results/rebuild/notsofar_sc_inputs/manifest.json; cap=1000; opts=(--groups docs/rebuild/notsofar_sc_inputs.json); presets=(1.04 0.32 0.64) ;;
+    ami-mhm|ali-far|ali-near)
+      bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.prepare_nemo_microphones "$tag" "$work/$tag"
+      mf=$work/$tag/manifest.jsonl; count=16; if [[ $tag == ali-* ]]; then count=20; fi
+      cap=2500; opts=(--input-roster "$work/$tag/input_receipt.json"); presets=(30.4 1.04 0.32 0.64) ;;
     *) exit 2 ;;
 esac
 mkdir -p "$out"

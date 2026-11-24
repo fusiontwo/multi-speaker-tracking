@@ -196,17 +196,18 @@ PATSE의 동일 조건 비교는 위 456녹음 명령에서 `--model pilot28`과
 
 ```bash
 while [[ ! -s $WORK/patse_room_pass/completion.json ]]; do
-  bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv-gpu/lib/python3.11/site-packages:.venv/lib/python3.11/site-packages \
-    "$GPU" -m scripts.continue_patse_training "$WORK/patse_room_pass" "$OUT/patse_room_pass" --rooms 12
+  bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dependencies \
+    "$GPU" -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("scripts.continue_patse_training",run_name="__main__")' \
+    "$WORK/patse_room_pass" "$OUT/patse_room_pass" --rooms 3
 done
 "$PY" -m scripts.acquire_alimeeting_test data_external/alimeeting_test "$OUT/web/alimeeting_test.json"
 "$PY" -m scripts.acquire_ami_headset_mix .runtime/audit16_ami_mhm_mirror docs/rebuild/ami_ihm.json
-for profile in ami-sdm ami-mhm nsf-sc ali-far; do
+for profile in ami-sdm ami-mhm nsf-sc ali-far ali-near; do
   bash scripts/replay_nemo_latency.sh "$profile" "$OUT/nemo_latency" "$WORK/nemo_inputs"
 done
 ```
 
-NeMo의 입력 버퍼는 원 표의 30.4초, 1.04초, 0.32초다. AliMeeting은 저자의 forced alignment를 별도로 받아 원 시험 20회의와 ID를 대조하고 원 배열의 채널 0을 사용한다. [NVIDIA 추론·채점 설명](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/main/diarization_evaluation.md) · [강제 정렬 배포처](https://github.com/nttcslab-sp/diar-forced-alignment)
+NeMo의 입력 버퍼는 원 표의 30.4초, 1.04초, 0.64초, 0.32초다. AliMeeting은 저자의 forced alignment를 별도로 받아 원 시험 20회의와 ID를 대조했다. Far에서는 배열의 채널 0을, Near에서는 60개 원 헤드셋의 회의별 동일 이득 믹스를 사용한다. [NVIDIA 추론·채점 설명](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/main/diarization_evaluation.md) · [강제 정렬 배포처](https://github.com/nttcslab-sp/diar-forced-alignment)
 
 ## LS-EEND의 AMI 개발셋과 oracle SAD 별도 조건
 
@@ -246,3 +247,31 @@ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-pac
 PATSE의 전체 학습 패스는 train 3,000개 방과 dev 360개 방의 완료 기록을 검증한다. 완료 후 456녹음 명령에 `--model full-pass --training-directory "$WORK/patse_room_pass"`를 추가하고 별도 출력 디렉터리에서 실행하면 개발 점수로 선택한 체크포인트가 적용된다.
 
 DiariZen v2의 원 배치 32에서는 첫 WavLM 합성곱 뒤의 채널 정규화가 3.12 GiB를 추가 요청했다. 메모리 상한에서 원본 실행이 멈춘 실제 예외를 보존했다. `stage diarizen-v2-tiled`는 같은 32개 입력에 동일 가중치와 정규화 함수를 적용한다. 첫 층의 행별 정규화만 두 행씩 계산하고, 출력 stride를 보존하며 실제 첫 입력에서 네 행의 원 연산과 원소별로 대조한다. 이 조건은 별도 디렉터리에 기록한다. [원본 실행 로그](../../results/audit_16/diarizen-v2.log) · [실제 배포 라이브러리를 사용한 CPU 연산 대조](../../results/audit_16/diarizen_norm_cpu.log)
+
+### Beyond DER 도메인과 MCA teacher 재실행
+
+VoxConverse 시험 232개는 공식 v0.3 전체다. AISHELL-4는 20개 원본 8채널 음원을 모델의 산술 평균 전처리로 읽는다. AMI SDM와 headset mix는 같은 16회의로 공개 only_words 레이블과 시험 UEM을 사용한다. AliMeeting near는 원 60개 헤드셋으로 만든 20개 믹스다. 논문에서 명시하지 않은 AliMeeting 마이크 선택 및 주석 버전은 입력 명세에 기록했다. 참조 화자 수는 추론이 끝난 뒤에만 평가군을 나누는 데 사용한다. 해당 군에 녹음이 없으면 지표는 null이다.
+
+```bash
+"$PY" -m scripts.prepare_beyond_domains "$OUT/beyond_domains" --inputs "$WORK/nemo_inputs"
+for domain in aishell4 ami-sdm ami-mix alimeeting-near; do
+  bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" \
+    -m scripts.audit_beyond_count "$OUT/pretrain/latest.pt" "$OUT/beyond_domains/$domain-flash" \
+    --memory-efficient-attention --dataset "$domain" --manifest "$OUT/beyond_domains/public_test.jsonl"
+done
+"$PY" -m scripts.acquire_magicdata_ramc data_external/magicdata_ramc "$OUT/web/magicdata_ramc.json"
+for i in 1 2; do
+  bash scripts/run_rebuild_guarded.sh --gpu env CUBLAS_WORKSPACE_CONFIG=:4096:8 \
+      PYTHONPATH=.venv-gpu/lib/python3.11/site-packages:.venv/lib/python3.11/site-packages "$GPU" \
+      -m scripts.repeat_mca_teacher train "$WORK/mca_teacher_det$i"
+done
+"$GPU" -m scripts.repeat_mca_teacher compare "$WORK/mca_teacher_det1" "$WORK/mca_teacher_det2" "$OUT/mca_teacher/deterministic_comparison.json"
+```
+
+같은 AMI EN2002a의 첫 120초에서 CPU attention 구현을 대조하려면 다음 명령을 사용한다. 108,000개 화자 활동 logit 중 비활성 슬롯에서 이진 판정 하나가 달랐고, 두 출력의 추정 화자 수와 실제 출력 구간은 같았다. 이 결과의 적용 범위는 측정한 120초다. [원 출력 비교](../../results/audit_16/beyond_domains/attention_120s.json)
+
+```bash
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" \
+    -m scripts.compare_beyond_attention "$OUT/beyond_domains/public_test.jsonl" "$OUT/pretrain/latest.pt" \
+    "$OUT/beyond_domains/attention_120s.json"
+```

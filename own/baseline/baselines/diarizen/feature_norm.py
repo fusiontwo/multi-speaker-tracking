@@ -19,14 +19,18 @@ def install_feature_norm(model, rows):
             raise RuntimeError("Tiled feature normalization is inference-only")
         if len(x) <= rows:
             return native(x)
-        # The native return is a transposed contiguous B,T,C tensor. Preserve its strides.
-        output = torch.empty_like(x.transpose(-2, -1), memory_format=torch.contiguous_format).transpose(-2, -1)
+        # The release's ConvLayerBlock gives this layer the private result of its convolution.
+        # Each batch row occupies disjoint storage. Read that row before reusing its storage
+        # with the same strides as the native transposed, contiguous B,T,C result.
+        n = min(len(x), 2 * rows)
+        comparison = None if checked else native(x[:n])
+        if not x.is_contiguous():
+            raise ValueError("Expected a private contiguous first convolution output")
+        output = x.view(x.shape[0], x.shape[2], x.shape[1]).transpose(-2, -1)
         for start in range(0, len(x), rows):
             block = slice(start, start + rows)
             output[block].copy_(native(x[block]))
         if not checked:
-            n = min(len(x), 2 * rows)
-            comparison = native(x[:n])
             if not torch.equal(output[:n], comparison):
                 raise ValueError("Tiled layer normalization differed from release on original input")
             print(f"First feature normalization matched all {comparison.numel()} values in {n} original chunks", flush=True)

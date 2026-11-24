@@ -21,16 +21,16 @@ community1)
     "${gpu[@]}" env HF_HUB_OFFLINE=1 .runtime/repro16-community/bin/python -m baselines.pyannote_community1.run --write-rttm "${host[0]}models/community1" "$out/community1" "$ami"/*.wav ;;
 community-score)
     "${guard[@]}" "$p" -m evaluation.rebuild.benchmark "$out/community1" "$out/community_score.json" --reference "$ref"/only_words/rttms/test/*.rttm --uem "$ref"/uems/test/*.uem ;;
-diarizen-v1|diarizen-v1-release|diarizen-v1-batch4|diarizen-v2|diarizen-v2-tiled)
+diarizen-v1|diarizen-v1-release|diarizen-v1-batch4|diarizen-v2|diarizen-v2-tiled|diarizen-v2-tiled-storage)
     weights=checkpoints/diarizen_s80_md
     [[ $stage != diarizen-v2* ]] || weights="$models/diarizen-wavlm-large-s80-md-v2"
     batch=()
     [[ $stage != diarizen-v1-batch4 ]] || batch=(--batch-size 4)
-    [[ $stage != diarizen-v2-tiled ]] || batch=(--feature-norm-rows 2)
+    [[ $stage != diarizen-v2-tiled* ]] || batch=(--feature-norm-rows 2)
     "${gpu[@]}" env TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 HF_HUB_OFFLINE=1 "$d" -m baselines.diarizen.run --write-rttm "${batch[@]}" --embedding "$models/speaker_embedding.bin" "$weights" "$out/$stage" "$ami"/*.wav ;;
 diarizen-v1-score)
     "${guard[@]}" env PYTHONPATH=.runtime/dicow_scoring "$d" -m evaluation.rebuild.dicow_diar_score docs/rebuild/ami_sdm.json data_external/ami_sdm/ami-sdm_supervisions_test.jsonl.gz "$out/diarizen-v1" "$out/diarizen_v1_score.json" --waveforms "$ami" ;;
-diarizen-v2-score|diarizen-v2-tiled-score|ls-score)
+diarizen-v2-score|diarizen-v2-tiled-score|diarizen-v2-tiled-storage-score|ls-score)
     pred=${stage%-score}
     "${guard[@]}" "$p" -m evaluation.rebuild.benchmark "$out/$pred" "$out/${pred}_score.json" --reference "$refdir/rttm" --uem "$refdir/all.uem" ;;
 dicow|dicow-release)

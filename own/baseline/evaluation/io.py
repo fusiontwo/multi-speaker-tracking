@@ -45,15 +45,11 @@ def load_audio(recording, start=0, end=None, channels=None):
     stop_sample = info[0].frames if end is None else round(end * sr)
     if not 0 <= first_sample < stop_sample <= info[0].frames:
         raise ValueError("Invalid audio interval")
-    out = np.concatenate(
-        [
-            sf.read(
-                p, start=first_sample, stop=stop_sample, dtype="float32", always_2d=True
-            )[0]
-            for p in paths
-        ],
-        axis=1,
-    )
+    tracks = [
+        sf.read(p, start=first_sample, stop=stop_sample, dtype="float32", always_2d=True)[0]
+        for p in paths
+    ]
+    out = tracks[0] if len(tracks) == 1 else np.concatenate(tracks, axis=1)
     if channels is not None:
         if (
             not channels

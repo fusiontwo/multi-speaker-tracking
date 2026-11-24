@@ -1,5 +1,6 @@
 """Independent waveform inference, architecture smoke validation and averaging."""
 import argparse
+from contextlib import nullcontext
 from dataclasses import asdict
 import hashlib
 import json
@@ -40,6 +41,13 @@ def infer(args):
         sessions = [s for s in sessions if s['session'] == args.session]
     if not sessions:
         raise ValueError('No matching sessions')
+    efficient = getattr(args, 'memory_efficient_attention', False)
+    if efficient:
+        from torch.nn.attention import SDPBackend, sdpa_kernel
+        # The MHA inference shortcut materializes all frame pairs. The SDPA kernel
+        # computes the same full-context attention, retaining all keys in every query.
+        torch.backends.mha.set_fastpath_enabled(False)
+    checkpoint_digest = digest(args.checkpoint)
     results = []
     for s in sessions:
         recordings = [r for r in s['recordings'] if args.recording is None or r['recording'] == args.recording]
@@ -52,10 +60,12 @@ def infer(args):
                 torch.cuda.synchronize(); torch.cuda.reset_peak_memory_stats()
             start = time.perf_counter()
             waveform, sr = load_audio(r)
+            seconds = len(waveform) / sr
             feat = features(waveform, sr, feature_cfg).to(args.device)
-            with torch.inference_mode():
+            del waveform
+            with torch.inference_mode(), (sdpa_kernel(SDPBackend.FLASH_ATTENTION) if efficient else nullcontext()):
                 output = model(feat[None], generator=seed_generator)
-                count, segments = decode_segments(output, len(waveform)/sr,
+                count, segments = decode_segments(output, seconds,
                                                   frame_shift=feature_cfg.frame_shift/1000, activity_threshold=activity_threshold,
                                                   existence_threshold=existence_threshold)
             if args.device.startswith('cuda'):
@@ -63,16 +73,18 @@ def infer(args):
             elapsed = time.perf_counter()-start
             results.append(dict(dataset=s['dataset'], session=s['session'], recording=r['recording'],
                 baseline=f'beyond_der_{model.config.attractor}_{ck["profile"]}', status='completed',
-                run_id=args.run_id, checkpoint_sha256=digest(args.checkpoint), seed=args.seed,
+                run_id=args.run_id, checkpoint_sha256=checkpoint_digest, seed=args.seed,
                 recording_seed=local_seed, seed_policy='sha256-recording-v1',
                 decision_thresholds=dict(activity=activity_threshold,existence=existence_threshold),
                 operating_point_sha256=digest(operating_point) if operating_point else None,
                 model_config=model.configuration(), feature_config=ck['feature_config'],
                 profile=ck['profile'], training_provenance=ck.get('training_provenance'),
                 estimated_count=count, existence_probabilities=output['existence_logits'][0].sigmoid().cpu().tolist(),
-                segments=segments, runtime_seconds=elapsed, rtf=elapsed/(len(waveform)/sr),
+                segments=segments, runtime_seconds=elapsed, rtf=elapsed/seconds,
                 peak_gpu_allocated_bytes=torch.cuda.max_memory_allocated() if args.device.startswith('cuda') else None,
                 flops=None, cost_scope='audio_read+feature+model+decode; excludes model load/scoring/output I/O'))
+            if efficient:
+                results[-1]['attention_backend'] = 'pytorch_full_context_flash_sdpa'
             write_jsonl(args.output, results)
             print(json.dumps({k: results[-1][k] for k in ('dataset','session','recording','estimated_count','rtf')}), flush=True)
 
@@ -239,6 +251,7 @@ def main():
     i = sub.add_parser('infer'); i.add_argument('--checkpoint', required=True)
     i.add_argument('--manifest', default='results/manifests/sessions.jsonl')
     i.add_argument('--operating-point', help='Optional checkpoint- and dataset-bound local Dev calibration JSON')
+    i.add_argument('--memory-efficient-attention', action='store_true', help='Use full-context fused SDPA without the quadratic MHA inference shortcut')
     i.add_argument('--dataset', required=True); i.add_argument('--split', choices=['dev','test'], required=True)
     i.add_argument('--session'); i.add_argument('--recording'); i.add_argument('--output', required=True)
     i.add_argument('--run-id', required=True); i.add_argument('--device', default='cpu'); i.add_argument('--seed', type=int, default=2026)

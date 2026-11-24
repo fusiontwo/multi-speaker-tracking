@@ -11,8 +11,12 @@ from baselines.beyond_der.train import select_recording
 from evaluation.io import digest, read_jsonl, write_jsonl
 from evaluation.metrics import diarization
 
+TEST_COUNTS = {"notsofar": 129, "voxconverse": 232, "aishell4": 20, "ami-sdm": 16, "ami-mix": 16, "alimeeting-near": 20}
+
 
 def summarize(rows):
+    if not rows:
+        return dict(recordings=0, estimated_count_histogram={}, DER=None, exact=None, within_one=None, signed_count_bias=None)
     denom = sum(r["reference_speaker_seconds"] for r in rows)
     errors = sum(r["miss_seconds"] + r["confusion_seconds"] + r["false_alarm_seconds"] for r in rows)
     distance = [abs(r["estimated"] - r["reference"]) for r in rows]
@@ -28,12 +32,13 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--manifest", type=Path, default=Path("results/manifests/sessions.jsonl"))
-    parser.add_argument("--dataset", choices=["notsofar", "voxconverse"], default="notsofar")
+    parser.add_argument("--dataset", choices=TEST_COUNTS, default="notsofar")
     parser.add_argument("--rescore-to", type=Path, help="Independently score saved predictions in output and write a separate report")
+    parser.add_argument("--memory-efficient-attention", action="store_true")
     args = parser.parse_args()
     manifest = args.manifest
     sessions = {s["session"]: s for s in read_jsonl(manifest) if s["dataset"] == args.dataset and s["split"] == "test"}
-    if len(sessions) != {"notsofar": 129, "voxconverse": 232}[args.dataset]:
+    if len(sessions) != TEST_COUNTS[args.dataset]:
         raise ValueError("Changed registered test split")
     inputs = args.output / "inputs.jsonl"
     predictions = args.output / "predictions.jsonl"
@@ -53,11 +58,15 @@ def main():
             sys.executable, "-m", "baselines.beyond_der.run", "infer", "--manifest", str(inputs),
             "--checkpoint", str(args.checkpoint), "--dataset", args.dataset, "--split", "test",
             "--output", str(predictions), "--device", args.device, "--run-id", "count-transfer",
+            *(["--memory-efficient-attention"] if args.memory_efficient_attention else []),
         ], check=True)
     scores = {}
     weights = digest(args.checkpoint)
+    expected_backend = "pytorch_full_context_flash_sdpa" if args.memory_efficient_attention else "pytorch_native"
     for r in read_jsonl(predictions):
         sid = r["session"]
+        if r.get("attention_backend", "pytorch_native") != expected_backend:
+            raise ValueError(f"Saved attention backend differs from requested configuration: {sid}")
         if sid in scores or r["checkpoint_sha256"] != weights or r["recording"] != select_recording(sessions[sid])["recording"]:
             raise ValueError("Inconsistent prediction identity")
         truth = sessions[sid]["utterances"]
@@ -72,6 +81,8 @@ def main():
                   predictions_sha256=digest(predictions), **summarize(list(scores.values())),
                   at_most_eight=summarize([r for r in scores.values() if r["reference"] <= 8]),
                   crowded=summarize(crowded), sessions=scores)
+    if args.memory_efficient_attention:
+        report["attention_backend"] = expected_backend
     report_path = args.rescore_to or args.output / "score.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n")
 

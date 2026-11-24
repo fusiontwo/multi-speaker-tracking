@@ -56,11 +56,13 @@ def capped_command(argv):
         return argv
     entry = argv[index + 1]
     if argv[index] == "-c":
-        use_torch = any(name in entry for name in ("libricss_gss_asr", "spatialnet", "independent_spatial_replay", "mca_rttm_words"))
+        use_torch = any(name in entry for name in (
+            "libricss_gss_asr", "spatialnet", "independent_spatial_replay", "mca_rttm_words", "continue_patse_training",
+        ))
     else:
         prefixes = (
             "baselines.", "experiments.", "evaluation.rebuild.", "scripts.replay_patse_",
-            "scripts.replay_mca_", "scripts.replay_dixtral", "scripts.continue_patse", "src.training.",
+            "scripts.replay_mca_", "scripts.repeat_mca_teacher", "scripts.replay_dixtral", "scripts.continue_patse", "src.training.",
         )
         # The NeMo coordinator applies the cap to its native child interpreter.
         use_torch = entry.startswith(prefixes) and not entry.endswith(".evaluate_nemo")
@@ -148,4 +150,7 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    result = main(sys.argv[1:])
+    if receipt := os.environ.get("BASELINE_EXIT_RECEIPT"):
+        Path(receipt).write_text(f"{result}\n")
+    raise SystemExit(result)
