@@ -31,7 +31,7 @@ python3 -m scripts.audit_ami_references "$REF" "$OUT/ami_references.json"
 | LS-EEND | `stage ls`, `stage ls-score`. 16개 Mix-Headset 원본 FLAC, AMI 도메인 가중치, 8 kHz 변환, 프레임 스트리밍. 채점에는 보유한 DiariZen RTTM/UEM을 사용한다. |
 | MOSS | `stage moss`. AISHELL-4 20개 회의의 원 8채널 평균, 공식 생성 함수, batch 1. 공개 TextGrid로 일반 채점과 SGLang 채점을 함께 기록한다. `stage moss-score`는 종전 출력 재채점이다. |
 | SPATEX | `bash scripts/replay_spatex_paper.sh "$OUT/spatex_full" "$WORK/spatex"`. 저자 소스에서 3개 조건을 각각 500개 생성하고 epoch 85로 테스트한다. `stage spatex`는 별도로 공개 데모에서 추정 DOA를 시험한다. |
-| Dixtral QA | `stage dixtral-score`는 ASR 전용 AMI 16개와 QA 758개 요약을 재채점한다. 새 ASR 추론은 아래에 있다. 원 7,861개 문항의 Gemini 판정은 별도다. |
+| Dixtral QA | `stage dixtral-score`는 ASR 전용 AMI 16개와 QA 758개 요약을 재채점한다. 새 ASR 추론은 아래에 있다. 공개 QA 7,861문항 중 표 4 유형은 6,056개다. 원 Gemini 판정은 별도다. |
 | SpatialNet | `stage spatialnet-score`는 54개 세션, 4,479개 발화의 원 BLSTM/Kaldi 인식 결과를 다시 집계한다. `bash scripts/replay_audit_16.sh spatialnet-train "$OUT" "$WORK/spatialnet_train"`는 확인된 10,010번째 업데이트의 optimizer를 복원해 10,110번째까지 진행한다. |
 | PhaseCoder | `stage phase`. 체크포인트가 복원된 JAX로 동결된 LOCATA eval/task3의 5개 benchmark2 녹음을 다시 처리한다. 같은 NAO 배열의 이동 화자 과제다. 정적 task1/2는 아래의 별도 명령에서 실행한다. |
 | ArrayDPS | `stage array`, `"$PY" -m scripts.audit_array_separation "$OUT/array.json" --predictions "$OUT/array"`. 신규 합성 시험은 3개 혼합, 400단계, 단일 trial이다. `--recipe paper_c2_qualified`로 바꾸면 인쇄된 알고리즘의 재구성을 대조할 수 있다. 저자 배포 음원 재채점은 `"$PY" -m scripts.audit_array_separation "$OUT/array_demos.json"`. SMS-WSJ 원 실험은 [1,332개 × 5회 절차](runbook.md#libricss-7채널과-sms-wsj)에 있다. |
@@ -584,4 +584,17 @@ python3 -m scripts.score_spatex_extrapolation "$EX" "$EX" "$EX/matched_9mic_veri
 for geometry in matched unmatched; do
     python3 -m scripts.score_spatex_extrapolation "$EX" "$EX" "$EX/${geometry}_balanced.json" --geometry "$geometry"
 done
+```
+
+LibriCSS 원음에서 회의별 고주파 대역 에너지가 가장 낮은 화자를 식별하고, 이미 확정한 ASR 전사에서 이 화자에게 귀속되는 오류 수를 구한다. 각 회의에서 가능한 모든 최소비용 화자 순열에 대해 해당 오류 수의 최솟값과 최댓값을 계산한다. 참조 화자 ID는 이 사후 분석에만 사용한다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh "$PY" -m evaluation.rebuild.libricss_bandwidth results/manifests/sessions.jsonl results/rebuild/spatial_paper_libricss "$OUT/libricss_bandwidth_full.json" --complete
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.attribute_libricss_word_errors results/manifests/sessions.jsonl "$OUT/libricss_bandwidth_full.json" results/reproduction/track_a/gss_gpu_corpus "$OUT/clean_gss.json" "$OUT/libricss_bandwidth_cpwer.json"
+```
+
+Dixtral의 공개 커밋별 원 주석과 ISCA 표 1을 대조한다. 이 명령은 전체 공개 명단을 사용하며 구버전 파일의 Git blob과 다운로드한 내용의 SHA-256을 검증한다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.check_dixtral_annotation_history .runtime/audit16_dixtral_annotation data_external/nsf_qa/eval_qa_flat.json "$OUT/dixtral_annotation_history.json"
 ```
