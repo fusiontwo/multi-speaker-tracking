@@ -980,3 +980,23 @@ AMI SDM의 직접 원본 대조는 OpenSLR의 Array1-01 압축 파일을 스트�
 ```bash
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -u -m scripts.verify_ami_sdm_originals "$B/beyond_ami_sdm_original_members" "$B/beyond_ami_sdm_train_dev.json" results/audit_16/ami_audio.json "$B/beyond_ami_sdm_openslr.json"
 ```
+
+RAMC 등록 참가자 조건도 배포 RTTM 조건과 같은 녹음 순서, 초기 가중치, 씨드, 스레드 수, batch 8, 73 업데이트에서 비교한다. 두 가중치의 성능 차이와 동일한 출력에서 참조만 바꾼 차이는 각각 계산한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+P="$B/beyond_joint_three_participants"
+.venv/bin/python -m scripts.prepare_ramc_participant_supervision "$B/beyond_ami_vox_ramc/train_dev.jsonl" "$B/ramc_original_archive.json" "$P"
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages .venv-gpu/bin/python -u -m baselines.beyond_der.train_cached --manifest "$P/train_dev.jsonl" --datasets ami-mix voxconverse magicdata-ramc --config baselines/beyond_der/train_config.json --output .runtime/audit16_beyond_joint_ramc_people --initialize .runtime/audit16_beyond_64_pretrain/latest.pt --device cuda --threads 1 --seed 2026 --stop-after-epoch 1
+.venv/bin/python -m scripts.score_beyond_joint_dev .runtime/audit16_beyond_joint_ramc_people "$P/score.json"
+bash scripts/run_rebuild_guarded.sh env PYTHONHASHSEED=23 MALLOC_ARENA_MAX=2 .runtime/audit16_beyond_cpu_clean/bin/python -u -m scripts.audit_beyond_count .runtime/audit16_beyond_joint_ramc/epoch_001.pt "$B/beyond_ramc_three_dev_replay" --dataset magicdata-ramc --split dev --manifest data_external/magicdata_ramc/train_dev/dev.jsonl --memory-efficient-attention --isolate-recordings --reverse --resume
+.venv/bin/python -m scripts.score_ramc_dev_supervision "$B/beyond_ramc_three_dev_replay" "$B/beyond_joint_three_dev" "$P" "$B/beyond_ramc_three_dev_reference_comparison.json"
+```
+
+AliMeeting 공식 시험 20개의 마이크 입력 조건을 대조하기 위해 기존 첫 채널 조건과 별도로 8개 원 채널의 산술평균을 사용한다. 테스트 점수를 확인하기 전에 산술평균, 원 TextGrid, 전체 회의 UEM, 같은 모델 설정과 NIST 교차 채점을 지정했다. 개별 WAV는 앞서 전체 OpenSLR 배포에서 얻은 멤버 SHA-256과 일치해야 한다. 저자가 모델 카드를 평가할 때 사용한 AliMeeting 주석·UEM은 별도 검증 대상이다.
+
+```bash
+HOST=(../acoustic-spatial-linguistic*/)
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -u -m scripts.acquire_alimeeting_far_mean results/audit_16/web/alimeeting_test.json data_external/alimeeting_test/far_mean "$B/ali_original_far_mean.json"
+bash scripts/replay_community_ali_mean.sh "$B" "${HOST[0]}models/community1"
+```

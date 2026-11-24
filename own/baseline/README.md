@@ -1,6 +1,8 @@
 # Robust multi-speaker conversational speech processing
 
-**원 논문 기준으로 비교 가능한 모델은 현재 0/16개다.** [모델별 측정값과 판정](docs/reproduction/audit_matrix.md) · [재실행 명령과 환경](docs/reproduction/audit_commands.md)
+**원 논문의 전체 대표 조건을 통과한 모델은 현재 0/16개다.** [모델별 측정값과 판정](docs/reproduction/audit_matrix.md) · [재실행 명령과 환경](docs/reproduction/audit_commands.md)
+
+AMI SDM 조건에서 자체 모델의 DER를 비교할 때는 Community-1의 **19.908608%**를 사용할 수 있다. 공식 시험 16회의 전체, 원 RTTM·UEM, 0초 collar, 중첩 포함, 화자 수 추정 조건이며 서로 다른 두 설치의 추론 출력이 16회의 모두 일치했다. 공개 모델 카드 표시는 19.9%다. [해당 조건의 가중치·실행·채점 기록](results/audit_16/confirm_20261125/community_sdm_condition/verified.json)
 
 [이전 16종 기술 보고서](docs/reproduction/technical_report.md) · [이전 모델별 판정과 수치](docs/reproduction/matrix.md) · [새 checkout 실행법](docs/reproduction/runbook.md)
 

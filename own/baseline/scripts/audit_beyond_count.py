@@ -2,17 +2,60 @@
 
 import argparse
 from collections import Counter
+import fcntl
 import json
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 from baselines.beyond_der.train import select_recording
 from evaluation.io import digest, read_jsonl, write_jsonl
 from evaluation.metrics import diarization
 
 TEST_COUNTS = {"notsofar": 129, "voxconverse": 232, "aishell4": 20, "ami-sdm": 16, "ami-mix": 16, "alimeeting-near": 20, "magicdata-ramc": 43}
+
+
+def isolated(command, rows, predictions, contract):
+    parts = predictions.parent/"recordings"
+    parts.mkdir(exist_ok=True)
+    with (parts/".lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        registration = parts/"inputs.json"
+        if registration.exists() and json.loads(registration.read_text()) != contract:
+            raise ValueError("Different input, checkpoint, implementation or environment in resumed inference")
+        if not registration.exists():
+            if any(parts.glob("*.jsonl")):
+                raise ValueError("Existing isolated predictions without a run registration")
+            temporary = registration.with_suffix(".tmp")
+            temporary.write_text(json.dumps(contract))
+            temporary.replace(registration)
+        with tempfile.TemporaryDirectory(dir=parts) as name:
+            stage = Path(name)
+            with (stage/"joined").open("wb") as joined:
+                for row in rows:
+                    sid = row["session"]
+                    part = parts/(sid+".jsonl")
+                    fingerprint = part.with_suffix(".sha256")
+                    if not fingerprint.exists():
+                        scratch = stage/(sid+".jsonl")
+                        subprocess.run([*command,"--session",sid,"--output",str(scratch)],check=True)
+                        expected = digest(scratch)
+                        scratch.replace(part)
+                        scratch_hash = stage/fingerprint.name
+                        scratch_hash.write_text(expected+"\n")
+                        scratch_hash.replace(fingerprint)
+                    if digest(part) != fingerprint.read_text().strip():
+                        raise ValueError(f"Changed saved prediction bytes for {sid}")
+                    output, = read_jsonl(part)
+                    if (output["session"] != sid or output["dataset"] != row["dataset"] or
+                            output["checkpoint_sha256"] != contract["checkpoint"] or
+                            output["recording"] != row["recordings"][0]["recording"]):
+                        raise ValueError(f"Changed isolated inference for {sid}")
+                    with part.open("rb") as stream:
+                        shutil.copyfileobj(stream,joined)
+            (stage/"joined").replace(predictions)
 
 
 def summarize(rows):
@@ -35,24 +78,33 @@ def main():
     parser.add_argument("--manifest", type=Path, default=Path("results/manifests/sessions.jsonl"))
     parser.add_argument("--dataset", choices=TEST_COUNTS, default="notsofar")
     parser.add_argument("--split", choices=("test","dev"), default="test",
-                        help="The registered VoxConverse development draw is available for validation.")
+                        help="The registered VoxConverse and publisher RAMC development splits are available.")
     parser.add_argument("--rescore-to", type=Path, help="Independently score saved predictions in output and write a separate report")
     parser.add_argument("--memory-efficient-attention", action="store_true")
     parser.add_argument("--reverse", action="store_true", help="Process the same registered recordings in reverse order")
     parser.add_argument("--isolate-recordings", action="store_true", help="Release the CPU process and all audio buffers between complete recordings")
+    parser.add_argument("--resume",action="store_true",help="Reuse complete registered isolated recordings")
     args = parser.parse_args()
+    if args.resume and (not args.isolate_recordings or args.rescore_to):
+        parser.error("--resume requires isolated inference")
     manifest = args.manifest
-    if args.split == "dev" and args.dataset != "voxconverse":
-        parser.error("Only VoxConverse has a registered development draw in this runner")
+    dev_counts = {"voxconverse":41,"magicdata-ramc":19}
+    if args.split == "dev" and args.dataset not in dev_counts:
+        parser.error("No registered development set for this dataset")
     cohort = [s for s in read_jsonl(manifest) if s["dataset"] == args.dataset and s["split"] == args.split]
     sessions = {s["session"]: s for s in cohort}
-    if args.split == "dev":
+    if args.split == "dev" and args.dataset == "voxconverse":
         release = json.loads(Path("results/audit_16/web/beyond_voxconverse.json").read_text())
         original = release["sources"]["dev"]
         registered = {sid for sid, r in original["files"].items() if r["fold"]=="dev" and sid not in original["exclusions"]}
         if digest(manifest) != release["manifest_sha256"] or sessions.keys() != registered:
             raise ValueError("VoxConverse development draw differs from the fixed 80:20 split")
-    expected_count = 41 if args.split == "dev" else TEST_COUNTS[args.dataset]
+    if args.split == "dev" and args.dataset == "magicdata-ramc":
+        release = json.loads(Path("results/audit_16/confirm_20261125/ramc_all_partitions.json").read_text())
+        if (sessions.keys() != set(release["splits"]["dev"])
+                or digest(manifest) != release["partition_sha256"]["dev"]["manifest"]):
+            raise ValueError("RAMC development references differ from the verified original population")
+    expected_count = dev_counts[args.dataset] if args.split == "dev" else TEST_COUNTS[args.dataset]
     if len(sessions) != len(cohort) or len(sessions) != expected_count:
         raise ValueError("Changed registered split")
     inputs = args.output / "inputs.jsonl"
@@ -67,8 +119,15 @@ def main():
         if args.rescore_to.exists():
             raise FileExistsError(args.rescore_to)
     else:
-        args.output.mkdir(parents=True, exist_ok=False)
-        write_jsonl(inputs, rows)
+        args.output.mkdir(parents=True, exist_ok=args.resume)
+        if inputs.exists():
+            if read_jsonl(inputs) != rows:
+                raise ValueError("Different registered acoustic input order")
+        else:
+            with tempfile.TemporaryDirectory(dir=args.output) as folder:
+                temp_inputs = Path(folder)/inputs.name
+                write_jsonl(temp_inputs,rows)
+                temp_inputs.replace(inputs)
         command = [
             sys.executable, "-m", "baselines.beyond_der.run", "infer", "--manifest", str(inputs),
             "--checkpoint", str(args.checkpoint), "--dataset", args.dataset, "--split", args.split,
@@ -76,18 +135,13 @@ def main():
             *(["--memory-efficient-attention"] if args.memory_efficient_attention else []),
         ]
         if args.isolate_recordings:
-            with predictions.with_suffix(".partial").open("xb") as joined:
-                for row in rows:
-                    part = args.output / (row["session"] + ".jsonl")
-                    subprocess.run([*command, "--session", row["session"], "--output", str(part)], check=True)
-                    output, = read_jsonl(part)
-                    if output["session"] != row["session"]:
-                        raise ValueError("Unexpected session in isolated inference")
-                    with part.open("rb") as stream:
-                        shutil.copyfileobj(stream, joined)
-                    joined.flush()
-                    part.unlink()
-            predictions.with_suffix(".partial").replace(predictions)
+            import torch
+            contract = dict(inputs=digest(inputs),manifest=digest(manifest),checkpoint=digest(args.checkpoint),
+                            python=sys.executable,torch=str(torch.__version__),device=args.device,
+                            memory_efficient_attention=args.memory_efficient_attention,
+                            code={name:digest(Path("baselines/beyond_der")/name)
+                                  for name in ("model.py","data.py","losses.py","run.py")})
+            isolated(command,rows,predictions,contract)
         else:
             subprocess.run([*command, "--output", str(predictions)], check=True)
     scores = {}

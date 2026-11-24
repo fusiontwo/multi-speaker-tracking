@@ -10,7 +10,7 @@ from evaluation.io import digest, read_rttm_recording
 from evaluation.rebuild.additional_data import read_textgrid
 
 
-def corpus(name):
+def corpus(name, far_mean=None):
     if name == "ali":
         root = Path("data_external/alimeeting_test")
         receipt = Path("results/audit_16/web/alimeeting_test.json")
@@ -46,6 +46,21 @@ def corpus(name):
             })
     if len(rows) != 20:
         raise ValueError("Expected twenty complete original test meetings")
+    if far_mean is not None:
+        if name != "ali":
+            raise ValueError("The eight-microphone mean comparison requires AliMeeting")
+        restored = json.loads(far_mean.read_text())
+        original = release
+        if (restored["original_archive_receipt_sha256"] != digest(receipt)
+                or set(restored["recordings"]) != set(rows)):
+            raise ValueError("Different original archive or incomplete mean-input rows")
+        for sid,r in restored["recordings"].items():
+            member = original["audio"][r["member"]]
+            if (Path(r["member"]).stem.rsplit("_",1)[0] != sid or member["channels"] != 8
+                    or member["archive_member_sha256"] != r["original_sha256"]
+                    or member["frames"] != r["frames"]):
+                raise ValueError(f"Different original AliMeeting source for {sid}")
+            rows[sid] = ((Path(r["path"]), r["mono_sha256"]), rows[sid][1])
     return receipt, rows
 
 
@@ -58,11 +73,11 @@ def annotation(sid, turns):
     return result
 
 
-def score(dataset, directory):
+def score(dataset, directory, far_mean=None):
     from pyannote.core import Segment, Timeline
     from pyannote.metrics.diarization import DiarizationErrorRate
 
-    receipt, roster = corpus(dataset)
+    receipt, roster = corpus(dataset,far_mean)
     if {p.stem for p in directory.glob("*.json")} != set(roster):
         raise ValueError("Incomplete test predictions")
     scorers = {}
@@ -88,11 +103,14 @@ def score(dataset, directory):
             components = scorers[key](annotation(sid, turns), hyp, uem=uem, detailed=True)
             row["references"][key] = dict(sha256=expected, turns=len(turns), components=components)
         meetings[sid] = row
-    return dict(dataset=dataset, release_receipt_sha256=digest(receipt), pyannote_metrics=version("pyannote.metrics"),
+    result = dict(dataset=dataset, release_receipt_sha256=digest(receipt), pyannote_metrics=version("pyannote.metrics"),
                 primary_reference="publisher_TextGrid" if dataset == "ali" else "publisher_RTTM",
                 audio="first physical microphone" if dataset == "ali" else "official pipeline on eight-channel audio",
                 collar=0., skip_overlap=False, oracle_count=False, uem="entire recording",
                 DER_percent={key:100*abs(metric) for key,metric in scorers.items()}, meetings=meetings)
+    if far_mean is not None:
+        result.update(audio="exact arithmetic mean of eight far-field microphones",mean_input_receipt_sha256=digest(far_mean))
+    return result
 
 
 if __name__ == "__main__":
@@ -100,8 +118,9 @@ if __name__ == "__main__":
     p.add_argument("dataset", choices=["aishell","ali"])
     p.add_argument("predictions", type=Path)
     p.add_argument("out", type=Path)
+    p.add_argument("--far-mean",type=Path)
     a = p.parse_args()
-    result = score(a.dataset, a.predictions)
+    result = score(a.dataset, a.predictions, a.far_mean)
     with a.out.open("x") as stream:
         json.dump(result, stream, indent=2)
         stream.write("\n")

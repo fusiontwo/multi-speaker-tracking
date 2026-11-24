@@ -14,9 +14,11 @@ from experiments.beyond_der_ami_analysis import nist_score
 from scripts.score_community_corpora import corpus
 
 
-def verify(predictions, score_path, output):
-    release, roster = corpus("ali")
+def verify(predictions, score_path, output, far_mean=None):
+    release, roster = corpus("ali",far_mean)
     previous = json.loads(score_path.read_text())
+    if previous.get("mean_input_receipt_sha256") != (digest(far_mean) if far_mean else None):
+        raise ValueError("Different microphone representation for independent scoring")
     if (len(roster) != 20 or set(previous["meetings"]) != set(roster)
             or previous["release_receipt_sha256"] != digest(release)):
         raise ValueError("Different AliMeeting original release or test roster")
@@ -50,7 +52,7 @@ def verify(predictions, score_path, output):
                                 nist_reference_sha256=digest(rttm), nist_uem_sha256=digest(uem))
     totals = {key: sum(r["components"][key] for r in results.values()) for key in parts}
     metric = 100 * (totals["miss_seconds"] + totals["false_alarm_seconds"] + totals["confusion_seconds"]) / totals["reference_speaker_seconds"]
-    result = dict(scope="OpenSLR Test_Ali_far, first physical microphone, original TextGrid, full recording UEM",
+    result = dict(scope=f"OpenSLR Test_Ali_far, {previous['audio']}, original TextGrid, full recording UEM",
                   meetings=results, recordings=len(results), turns=sum(row["turns"] for row in results.values()),
                   components=totals, NIST_DER_percent=metric, pyannote_DER_percent=previous["DER_percent"]["publisher_TextGrid"],
                   parser=version("textgrid"), md_eval_sha256=digest("vendor/dscore/scorelib/md-eval-22.pl"),
@@ -65,5 +67,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("predictions", "score", "output"):
         parser.add_argument(key, type=Path)
+    parser.add_argument("--far-mean",type=Path)
     args = parser.parse_args()
-    verify(args.predictions, args.score, args.output)
+    verify(args.predictions, args.score, args.output,args.far_mean)
