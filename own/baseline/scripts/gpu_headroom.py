@@ -116,12 +116,13 @@ def main(argv):
     )
     large_nemo_batch = (use_gpu and "baselines.nemotron3_diarization.evaluate_nemo" in argv
                          and "--batch-size" in argv and int(argv[argv.index("--batch-size")+1]) >= 16)
-    monitor_pressure = large_asr or large_nemo_batch or any(module in argv for module in (
+    ramc_transfer = "scripts.audit_beyond_count" in argv and "magicdata-ramc" in argv
+    monitor_pressure = large_asr or large_nemo_batch or ramc_transfer or any(module in argv for module in (
         "baselines.spatiospectral_diarization.paper_libriwasn", "scripts.replay_beyond_short",
     ))
     if monitor_pressure:
         pressure, charged = experiment_pressure()
-        admission_limit = 19*GIB if large_nemo_batch else 23*GIB
+        admission_limit = 19*GIB if large_nemo_batch else (21*GIB if ramc_transfer else 23*GIB)
         if pressure >= 15 or charged >= admission_limit:
             print(json.dumps(dict(launch_deferred=True, user_full_psi_avg10=pressure,
                                   experiment_GiB=charged/GIB)), file=sys.stderr)

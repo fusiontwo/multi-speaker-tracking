@@ -1,6 +1,6 @@
 """Download the original OpenSLR 123 archive for Beyond DER and index its official splits."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import gzip
 import hashlib
 import json
@@ -16,6 +16,7 @@ MIRRORS = (
     "https://openslr.elda.org/resources/123/MagicData-RAMC.tar.gz",
     "https://openslr.trmal.net/resources/123/MagicData-RAMC.tar.gz",
     "https://openslr.magicdatatech.com/resources/123/MagicData-RAMC.tar.gz",
+    "https://www.openslr.org/resources/123/MagicData-RAMC.tar.gz",
 )
 SIZE = 15470673657
 ETAG = '"39a1fbef9-5dce8b0c5c27a"'
@@ -27,7 +28,7 @@ ARCHIVE_SHA256 = "65d2ff24cc3cd1312d70a008387abea81fd24aa82ac52b18cd1f8630107dc3
 def fetch(index):
     start = index * BLOCK
     end = min(start + BLOCK, SIZE) - 1
-    for attempt in range(6):
+    for attempt in range(2*len(MIRRORS)):
         try:
             url = MIRRORS[attempt % len(MIRRORS)]
             headers = {"Range": f"bytes={start}-{end}", "If-Match": ETAG, "Accept-Encoding": "identity"}
@@ -41,9 +42,9 @@ def fetch(index):
                 raise IOError("Incomplete OpenSLR range")
             return data
         except (requests.RequestException, IOError):
-            if attempt == 5:
+            if attempt + 1 == 2*len(MIRRORS):
                 raise
-            time.sleep(2**attempt)
+            time.sleep(min(2**attempt, 16))
 
 
 def acquire(root, workers):
@@ -71,12 +72,24 @@ def acquire(root, workers):
                 raise IOError("Short local archive write")
             return index, hashlib.sha256(data).hexdigest()
         with ThreadPoolExecutor(workers) as pool:
-            for index, digest in pool.map(receive, range(count)):
-                if digest:
-                    ledger.write(json.dumps([index, digest]) + "\n")
-                    ledger.flush()
-                if index % 32 == 0:
-                    print(index + 1, count, flush=True)
+            done = 0
+            for base in range(0, count, 8*workers):
+                batch = [pool.submit(receive, i) for i in range(base,min(count, base+8*workers))]
+                errors = []
+                for job in as_completed(batch):
+                    try:
+                        index, digest = job.result()
+                    except (requests.RequestException, IOError) as error:
+                        errors.append(error)
+                        continue
+                    if digest:
+                        ledger.write(json.dumps([index, digest]) + "\n")
+                        ledger.flush()
+                    done += 1
+                    if done % 32 == 0:
+                        print(done, count, flush=True)
+                if errors:
+                    raise errors[0]
         stream.flush()
         os.fsync(stream.fileno())
     if partial.stat().st_size != SIZE:

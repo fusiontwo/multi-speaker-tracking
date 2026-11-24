@@ -688,3 +688,42 @@ W=.runtime/audit16_dover_rpn_ami
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.compare_dover_rpn_systems .runtime/repro16_sources/dover_paper .runtime/repro16_dover_old/bin/python "$W/ami16_native" "$W/whole2/adapted.pth" "$OUT/dover_rpn_full16"
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.replay_dover_table1 .runtime/repro16_sources/dover_paper "$OUT/dover_table1_local" --local "$OUT/dover_rpn_full16" --perl-lib .runtime/repro16_dover_old/perl5
 ```
+
+LS-EEND 2025년 논문 시점의 PyTorch·디코더와 2026년 스트리밍 릴리스를 같은 파형에서 대조한 명령이다. 첫 릴리스는 원 체크포인트 텐서 키를 그대로 사용한다. 별도의 2026년 결과에는 디코더 키 이름 변환이 필요하다.
+
+```bash
+H=.runtime/audit16_ls_history
+E=.runtime/audit16_ls_paper_env
+git clone --filter=blob:none --no-checkout https://github.com/Audio-WestlakeU/FS-EEND.git "$H"
+git -C "$H" sparse-checkout set LS-EEND
+git -C "$H" checkout --detach bd71ab5197eb584552ea05c99d2a3e4fc902f079
+"$PY" -m venv "$E"
+"$E/bin/python" -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==1.13.0+cpu'
+"$E/bin/python" -m pip install -r results/audit_16/confirm_20261125/ls_paper_requirements.txt
+for part in test dev; do
+  bash scripts/run_rebuild_guarded.sh env PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg CUDA_VISIBLE_DEVICES= "$E/bin/python" -u -m scripts.replay_ls_eend_paper_test "$part" ".runtime/audit16_ls_$part" "results/audit_16/ls_$part/scores.json" "$WORK/ls_2025_$part" "$OUT/ls_2025_$part.json" --paper-repo "$H" --compare-run "results/audit_16/confirm_20261125/ls_paper_$part.json" --compare-hyp ".runtime/audit16_ls_paper_$part/paper_features"
+done
+bash scripts/run_rebuild_guarded.sh env PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg "$E/bin/python" -m scripts.replay_ls_eend_domains "$H" data_external/dihard_ldc_samples "$OUT/ls_2025_domains"
+```
+
+MagicData-RAMC 시험 전용 재배포본의 전송 해시와 원본 멤버별 해시를 따로 검증한다. 원본 전체 아카이브를 사용하는 위 명령과 다른 경로에 기록한다. 시험 전사에는 출판자의 이벤트 라벨도 그대로 포함한다.
+
+```bash
+D=data_external/magicdata_ramc/test_transport
+mkdir -p "$D"
+curl -fL --retry 4 --continue-at - -o "$D/test.tar.gz" 'https://huggingface.co/datasets/EaseZh/magicdata_ramc/resolve/79d508c3c3de40a0db55135f78113a7dfe6066d2/test.tar.gz?download=true'
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.prepare_ramc_test_transport "$D/test.tar.gz" results/metrics/ramc_official_member_identity/complete.json "$D/paper_test" "$OUT/ramc_test_transport.json"
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -u -m scripts.audit_beyond_count .runtime/audit16_beyond_64_pretrain/latest.pt "$OUT/beyond_ramc_1024" --dataset magicdata-ramc --manifest "$D/paper_test/test_manifest.jsonl" --memory-efficient-attention
+```
+
+DOVER 제안과 후처리의 환경 영향을 분리할 때는 각 독립 추론 결과의 전체 회의 명단과 파일 해시를 확인한 뒤 같은 두 입력을 각 설치에서 처리한다. 두 회의 진단을 재현하려면 `replay` 호출에 `--meetings EN2002a EN2002b`를 추가한다.
+
+```bash
+R=.runtime/repro16_sources
+W=.runtime/audit16_dover_rpn_ami
+for label in native clean; do
+  if [[ $label == native ]]; then py=.venv-gpu/bin/python; rpndeps=.runtime/audit16_rpnsd_deps; else py=.runtime/audit16_rpn_cpu_clean/bin/python; rpndeps=; fi
+  bash scripts/run_rebuild_guarded.sh env PYTHONPATH="$rpndeps" "$py" -m scripts.cross_dover_rpn_postprocess replay "$R/rpnsd" "$R/faster_rcnn_rpn" "$R/dover_paper/egs/ami/ref_rttm_test" "$W/ami16_native" "$W/ami16_clean" "$OUT/dover_cross_$label" --environment "$label"
+done
+bash scripts/run_rebuild_guarded.sh .runtime/audit16_rpn_cpu_clean/bin/python -m scripts.cross_dover_rpn_postprocess compare "$OUT/dover_cross_native" "$OUT/dover_cross_clean" "$OUT/dover_cross.json"
+```

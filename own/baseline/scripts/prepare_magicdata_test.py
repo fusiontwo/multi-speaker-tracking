@@ -18,6 +18,23 @@ SCRIPT = f"https://raw.githubusercontent.com/MagicHub-io/MagicData-RAMC/{REV}/sd
 SCRIPT_SHA = "ba07aa0ee4f2cf42cb2861552a1148626c6ef0c15dc79c0e33d1a283bf935292"
 
 
+def write_test_manifest(ids, waves, rttm, manifest):
+    annotations = {sid:[] for sid in ids}
+    for line in rttm.read_text().splitlines():
+        _, sid, _, start, duration, _, _, speaker, *_ = line.split()
+        annotations[sid].append(dict(speaker=speaker, start=float(start), end=float(start)+float(duration)))
+    rows = []
+    for sid in ids:
+        wave = waves[sid]
+        if not annotations[sid]:
+            raise ValueError("Empty publisher RTTM")
+        rows.append(dict(dataset="magicdata-ramc", session=sid, split="test", uem=[[0.,wave["seconds"]]],
+                         leakage_group="magicdata-ramc:"+sid, utterances=annotations[sid],
+                         recordings=[dict(recording="original", channels=wave["channels"],
+                                          audio_paths=[wave["path"]], duration=wave["seconds"])]))
+    write_jsonl(manifest, rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -87,21 +104,8 @@ def main():
                                     channels=info.channels, sample_rate=info.samplerate, seconds=info.duration)
     if set(waves)!=roster or any(x["sample_rate"]!=16000 for x in waves.values()):
         raise ValueError("Incomplete original test audio")
-    annotations = {sid:[] for sid in roster}
-    for line in (work/"rttm_gt_test").read_text().splitlines():
-        _, sid, _, start, duration, _, _, speaker, *_ = line.split()
-        annotations[sid].append(dict(speaker=speaker, start=float(start), end=float(start)+float(duration)))
     manifest = root/"test_manifest.jsonl"
-    rows = []
-    for sid in split["test"]:
-        wave = waves[sid]
-        if not annotations[sid]:
-            raise ValueError("Empty publisher RTTM")
-        rows.append(dict(dataset="magicdata-ramc", session=sid, split="test", uem=[[0.,wave["seconds"]]],
-                         leakage_group="magicdata-ramc:"+sid, utterances=annotations[sid],
-                         recordings=[dict(recording="original", channels=wave["channels"],
-                                          audio_paths=[wave["path"]], duration=wave["seconds"])]))
-    write_jsonl(manifest, rows)
+    write_test_manifest(split["test"], waves, work/"rttm_gt_test", manifest)
     args.receipt.write_text(json.dumps(dict(recipe_url=SCRIPT, recipe_sha256=SCRIPT_SHA, splits=split,
         acquisition_sha256=digest(args.acquisition), test_rttm_sha256=digest(work/"rttm_gt_test"),
         manifest_sha256=digest(manifest), test_originals=waves), indent=2)+"\n")

@@ -26,6 +26,8 @@ if (( gpu )); then
     fi
 else
     case " $* " in
+        *" scripts.audit_beyond_count "*" --dataset magicdata-ramc "*" --memory-efficient-attention "*)
+            command=(/usr/bin/flock --exclusive "${XDG_RUNTIME_DIR:?}/msbaseline-ramc-cpu.lock" "${command[@]}") ;;
         *" scripts.audit_beyond_count "*|*" src.training.run_testsets "*|*" scripts.reproduce_libricss_gss gss "*|*" baselines.spatiospectral_diarization.paper_libricss "*|*" scripts.replay_ls_eend_conditions "*|*independent_spatial_replay*" --stage decode "*)
             command=(/usr/bin/flock --exclusive "${XDG_RUNTIME_DIR:?}/msbaseline-heavy-cpu.lock" "${command[@]}") ;;
     esac
@@ -34,6 +36,7 @@ receipt=$(mktemp "${XDG_RUNTIME_DIR:?}/msbaseline-exit.XXXXXXXX")
 trap 'rm -f "$receipt"' EXIT
 service_memory=16G
 if [[ " $* " == *" scripts.replay_beyond_short "* ]]; then service_memory=3G; fi
+if [[ " $* " == *" scripts.audit_beyond_count "*" --dataset magicdata-ramc "*" --memory-efficient-attention "* ]]; then service_memory=4G; fi
 systemd-run --user --slice="$slice" --working-directory="$PWD" --wait --pipe --collect \
     --property=OOMPolicy=kill --property="MemoryMax=$service_memory" --property=MemorySwapMax=256M \
     --setenv=OMP_NUM_THREADS=1 --setenv=OPENBLAS_NUM_THREADS=1 --setenv=MKL_NUM_THREADS=1 \

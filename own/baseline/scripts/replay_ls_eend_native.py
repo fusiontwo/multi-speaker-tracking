@@ -4,6 +4,7 @@ from collections import defaultdict
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 import h5py
@@ -28,24 +29,44 @@ def native_score(data, hyp, config, scorer):
                 recordings=len(metric.results_))
 
 
-def native_components(seed=2026):
-    sys.path.insert(0,str(UPSTREAM))
-    import streaming_infer_dia as release
-    path=UPSTREAM/"metrics.py"
+PAPER_RELEASE = "bd71ab5197eb584552ea05c99d2a3e4fc902f079"
+
+
+def native_components(seed=2026, paper_repo=None, domain="ami"):
+    source = UPSTREAM if paper_repo is None else paper_repo.resolve() / "LS-EEND"
+    sys.path.insert(0, str(source))
+    if paper_repo is None:
+        import streaming_infer_dia as release
+    else:
+        revision = subprocess.check_output(["git", "-C", paper_repo, "rev-parse", "HEAD"], text=True).strip()
+        if revision != PAPER_RELEASE or torch.__version__.split("+")[0] != "1.13.0":
+            raise ValueError("Publication-era replay requires the August 2025 release and its pinned torch 1.13.0")
+        subprocess.run(["git", "-C", paper_repo, "diff", "--quiet", "HEAD", "--", "LS-EEND"], check=True)
+        from nnet.model import onl_conformer_retention_enc_1dcnn_tfm_retention_enc_linear_non_autoreg_pos_enc_l2norm_emb_loss_mask as release
+    path=source/"metrics.py"
     spec=importlib.util.spec_from_file_location("ls_eend_metrics",path)
     scorer=importlib.util.module_from_spec(spec); spec.loader.exec_module(scorer)
-    cfgfile=UPSTREAM/"conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml"
+    cfgfile=source/f"conf/spk_onl_conformer_retention_enc_dec_nonautoreg_{domain}_infer.yaml"
     cfg=hyperpyyaml.load_hyperpyyaml(cfgfile.read_text()); data=cfg["data"]
-    ck=Path("checkpoints/ls_eend/ami.ckpt")
-    if digest(ck)!=AMI_SHA256: raise ValueError("Wrong AMI weights")
+    short = {"ami":"ami", "callhome":"ch", "dihard2":"dih2", "dihard3":"dih3"}[domain]
+    ck=Path(f"checkpoints/ls_eend/{short}.ckpt")
+    files = json.loads(Path("docs/reproduction/checkpoint_files.json").read_text())["ls_eend"]
+    expected, = [r["sha256"] for r in files if r["path"] == str(ck)]
+    if digest(ck) != expected or (domain == "ami" and expected != AMI_SHA256):
+        raise ValueError(f"Wrong LS-EEND weights for {domain}")
     torch.set_num_threads(2); torch.manual_seed(seed)
-    with torch.serialization.safe_globals([defaultdict,float]):
+    if paper_repo is None:
+        with torch.serialization.safe_globals([defaultdict,float]):
+            state=torch.load(ck,map_location="cpu")
+    else:
+        # PyTorch 1.13 predates safe_globals. The official file digest was checked above.
         state=torch.load(ck,map_location="cpu")
-        if "state_dict" in state:
-            state=state["state_dict"]
+    state = {k.removeprefix("model."): v for k, v in state.get("state_dict", state).items()}
+    if paper_repo is None:
+        state = {k.replace("dec.attractor_decoder.layers.","dec.layers."): v for k,v in state.items()}
     model=release.OnlineConformerRetentionDADiarization(n_speakers=data["num_speakers"],
           in_size=(2*data["context_recp"]+1)*data["feat"]["n_mels"], **cfg["model"]["params"]).eval()
-    model.load_state_dict({k.removeprefix("model.").replace("dec.attractor_decoder.layers.","dec.layers."):v for k,v in state.items()},strict=True)
+    model.load_state_dict(state,strict=True)
     return release, scorer, path, cfgfile, cfg, data, ck, model
 
 

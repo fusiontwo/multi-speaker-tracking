@@ -61,6 +61,23 @@ def bounded(model, width):
     model._head_to_tail=lambda encoded:encoded
 
 
+def postprocess_proposals(cluster_nms, sid, detections, gold, destination):
+    # DOVER uses the reference count and SAD only after native acoustic proposals exist.
+    recipe=Namespace(thres=0.5,cluster_type="kmeans",merge_seg=1,merge_len=0,min_len=0,remove_short=0)
+    clustered=cluster_nms.cluster(detections,{sid:len({r[0] for r in gold})},recipe)
+    pred=cluster_nms.apply_nms(clustered,0.3,torch.device("cpu"))
+    pred=cluster_nms.post_process(pred,recipe)
+    raw=destination/"original_postprocess.rttm"
+    cluster_nms.write_rttm(pred,str(raw),1)
+    sad=merge([(lo,hi) for _,lo,hi in gold])
+    filtered=destination/"filtered.rttm"
+    with filtered.open("w") as stream:
+        for turn in read_rttm_recording(raw,sid):
+            for lo,hi in intersect([(turn["start"],turn["end"])],sad):
+                print(f"SPEAKER {sid}.Mix-Headset 1 {lo:.7f} {hi-lo:.7f} <NA> <NA> {turn['speaker']} <NA> <NA>",file=stream)
+    return raw, filtered
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for key in ("rpnsd","faster","checkpoint","audio","reference","out"):
@@ -147,20 +164,8 @@ def main():
                 if not np.allclose(actual,before,rtol=2e-4,atol=2e-5):
                     raise ValueError(f"Tiled proposals diverged: {result}")
                 return
-            # Original DOVER explicitly supplies these two oracles only after inference.
             gold=references[sid]
-            recipe=Namespace(thres=0.5,cluster_type="kmeans",merge_seg=1,merge_len=0,min_len=0,remove_short=0)
-            clustered=cluster_nms.cluster(det,{sid:len({r[0] for r in gold})},recipe)
-            pred=cluster_nms.apply_nms(clustered,0.3,torch.device("cpu"))
-            pred=cluster_nms.post_process(pred,recipe)
-            raw=dest/"original_postprocess.rttm"
-            cluster_nms.write_rttm(pred,str(raw),1)
-            sad=merge([(lo,hi) for _,lo,hi in gold])
-            out=dest/"filtered.rttm"
-            with out.open("w") as f:
-                for turn in read_rttm_recording(raw,sid):
-                    for lo,hi in intersect([(turn["start"],turn["end"])],sad):
-                        print(f"SPEAKER {sid}.Mix-Headset 1 {lo:.7f} {hi-lo:.7f} <NA> <NA> {turn['speaker']} <NA> <NA>",file=f)
+            raw,out=postprocess_proposals(cluster_nms,sid,det,gold,dest)
             rec=dict(meeting=sid,checkpoint_sha256=cksha,original_audio_sha256=sha256_file(wav),
                      oracle_reference_sha256=sha256_file(a.reference),oracle_speakers=len({r[0] for r in gold}),
                      detections_sha256=sha256_file(dest/"detections.pkl"),original_postprocess_sha256=sha256_file(raw),
