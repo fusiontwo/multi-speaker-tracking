@@ -1,0 +1,17 @@
+Nov 25 03:40:17 yereum-PC systemd-oomd[1743]: Killed /user.slice/user-1000.slice/user@1000.service/msbaseline.slice/run-u2023.service due to memory pressure for /user.slice/user-1000.slice/user@1000.service being 70.75% > 50.00% for > 20s with reclaim activity
+Nov 25 03:40:33 yereum-PC systemd-oomd[1743]: Killed /user.slice/user-1000.slice/user@1000.service/msbaseline.slice/run-u1994.service due to memory pressure for /user.slice/user-1000.slice/user@1000.service being 75.77% > 50.00% for > 20s with reclaim activity
+  [Previous line repeated 2 more times]
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 942, in _apply
+    param_applied = fn(param)
+                    ^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1341, in convert
+    return t.to(
+           ^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 26.00 MiB. GPU 0 has a total capacity of 15.44 GiB of which 10.98 GiB is free. Including non-PyTorch memory, this process has 3.81 GiB memory in use. 3.56 GiB allowed; Of the allocated memory 3.55 GiB is allocated by PyTorch, and 10.11 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+{"resource_monitor": true, "ram_min_available_GiB": 28.49, "disk_min_available_GiB": 135.25, "disk_reserve_GiB": 80, "stopped_for": null, "child_exit": 1, "elapsed_s": 57.7, "gpu_min_free_MiB": 8258, "gpu_reserve_MiB": 4096, "torch_budget_MiB": 3649, "gpu_peak_utilization_pct": 26, "gpu_mean_utilization_pct": 5.9}
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=1
+Service runtime: 1h 21min 56.610s
+CPU time consumed: 56.982s
+Memory peak: 256.0K
+Memory swap peak: 0B

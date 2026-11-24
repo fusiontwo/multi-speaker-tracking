@@ -53,7 +53,7 @@ def adapt(key, session, work, teacher):
     return device(key, session, digest(source), True, root=base, teacher=teacher)
 
 
-def recognize(key, work, row, fused):
+def recognize(key, work, row, fused, loader_proof=None):
     sid, mic = key.split("/")
     kd = work/"kd/test"/key/"adapted"
     out = work/("recognition_fused" if fused else "recognition")/key
@@ -77,7 +77,16 @@ def recognize(key, work, row, fused):
     if ("channel_fusion" in protocol) != (fused and result["epochs"] == 5):
         raise ValueError("Different channel fusion condition")
     from experiments.mca_rttm_words import main as score_words
-    score_words(out, acceptance=ACCEPTANCE, checkpoint=MODEL/"selected.pt")
+    if loader_proof:
+        from scripts import mca_whisper_loader
+        proof = read(loader_proof)
+        if (proof["loader_sha256"] != digest(mca_whisper_loader.__file__) or
+                not proof["native_transcripts_and_timestamps_equal"] or len(proof["crops"]) != 12):
+            raise ValueError("Unverified organizer model loader")
+        with mca_whisper_loader.organizer_loader():
+            score_words(out, acceptance=ACCEPTANCE, checkpoint=MODEL/"selected.pt")
+    else:
+        score_words(out, acceptance=ACCEPTANCE, checkpoint=MODEL/"selected.pt")
     score = read(out/"rttm_asr/summary.json")
     return dict(mode=mode, fused_student=("channel_fusion" in protocol),
                 source_sha256=row["input_sha256"], adapted_receipt=digest(kd/"complete.json"),
@@ -97,6 +106,7 @@ def main():
     p.add_argument("--teacher", type=Path)
     p.add_argument("--frequency-block", type=int)
     p.add_argument("--fuse-adapted-channels", action="store_true")
+    p.add_argument("--loader-proof", type=Path)
     a = p.parse_args()
     if not 0 <= a.first < a.stop <= 160 or a.stage == "adapt" and a.teacher is None:
         p.error("Give a valid index range and the training-only teacher for adaptation")
@@ -143,7 +153,9 @@ def main():
             result = adapt(key, session, a.work, a.teacher)
             print(key, result["status"], result["windows"], flush=True)
         else:
-            out = recognize(key, a.work, rows[key], a.fuse_adapted_channels)
+            out = recognize(key, a.work, rows[key], a.fuse_adapted_channels, a.loader_proof)
+            if a.loader_proof:
+                out["loader_proof_sha256"] = digest(a.loader_proof)
             save(a.evidence/(sid+"_"+mic+".json"),out)
             print(key, out["mode"], out["errors"], out["target_words"], flush=True)
 

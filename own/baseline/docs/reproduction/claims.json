@@ -185,7 +185,7 @@
   },
   "phasecoder": {
     "grade": "PARTIAL",
-    "scope": "Official encoder and three heads, independent task-3 holdout; original angle conventions unresolved.",
+    "scope": "Official 6M encoder, three heads, 31 static LOCATA sessions, five task-3 holdouts and all 80 original RSL test recordings with independent inference.",
     "evidence": [
       "results/reproduction/track_a/rescore_phase.json",
       "results/reproduction/track_a/phase_holdout.json",
@@ -196,9 +196,15 @@
       "results/audit_16/confirm_20261125/phase_holdout_clean.json",
       "results/audit_16/confirm_20261125/phase_env_freeze.txt",
       "results/audit_16/confirm_20261125/phase_env_check.log",
-      "results/audit_16/confirm_20261125/phase_roster_bounds.json"
+      "results/audit_16/confirm_20261125/phase_roster_bounds.json",
+      "results/audit_16/confirm_20261125/phase_rsl_80.json",
+      "results/audit_16/confirm_20261125/phase_rsl_80.log",
+      "results/audit_16/confirm_20261125/phase_rsl_frames.csv.gz",
+      "results/audit_16/confirm_20261125/phase_rsl_requirements.txt",
+      "docs/reproduction/phasecoder_rsl_scoring.json",
+      "results/audit_16/confirm_20261125/phase_rsl_reducers.json"
     ],
-    "unresolved_paper_condition": "The public static split contains 15 task-2 recordings versus the paper’s 14. The author exclusion, frame selection and reference assignment remain unverified."
+    "unresolved_paper_condition": "LOCATA has 15 public task-2 recordings versus 14 used by the authors. The original VAD and angle assignment are unverified. On all 80 RSL test recordings neither registered gain reproduces published Acc@10."
   },
   "arraydps": {
     "grade": "PARTIAL",
@@ -259,7 +265,9 @@
       "results/audit_16/beyond_domains/aishell4-flash/nist_native.json",
       "results/audit_16/confirm_20261125/beyond_generator_replay.json",
       "results/audit_16/confirm_20261125/beyond_64_native/complete.json",
-      "results/audit_16/confirm_20261125/beyond_64_native/scenes.jsonl"
+      "results/audit_16/confirm_20261125/beyond_64_native/scenes.jsonl",
+      "results/audit_16/confirm_20261125/beyond_1024_training/completion.json",
+      "results/audit_16/confirm_20261125/beyond_1024_crops.json"
     ],
     "unresolved_paper_condition": "The local initialization and hybrid repeatedly fail speaker counting. Original 80,000-hour pretraining, comparable fine-tuning and the complete pooled paper evaluation are missing."
   }

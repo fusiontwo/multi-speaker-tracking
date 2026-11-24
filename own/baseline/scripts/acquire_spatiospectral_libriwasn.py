@@ -55,6 +55,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("audio",type=Path)
     p.add_argument("evidence",type=Path)
+    p.add_argument("--archives-at-once",type=int, choices=(1, 2, 3), default=1)
     a = p.parse_args()
     a.audio.mkdir(parents=True,exist_ok=True)
     a.evidence.mkdir(parents=True,exist_ok=True)
@@ -142,7 +143,7 @@ def main():
                         os.replace(tmp,proof)
                     print(room,sid,device,flush=True)
         return room,ids
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(a.archives_at_once) as pool:
         ids = set()
         for room,sessions in pool.map(collect, sorted(archives,key=lambda f:f["key"])):
             ids.update((room,s) for s in sessions)

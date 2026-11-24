@@ -62,7 +62,7 @@ def capped_command(argv):
     else:
         prefixes = (
             "baselines.", "experiments.", "evaluation.rebuild.", "scripts.replay_patse_",
-            "scripts.replay_mca_", "scripts.repeat_mca_teacher", "scripts.replay_dixtral", "scripts.continue_patse", "src.training.",
+            "scripts.replay_mca_", "scripts.mca_whisper_loader", "scripts.repeat_mca_teacher", "scripts.replay_dixtral", "scripts.continue_patse", "src.training.",
         )
         # The NeMo coordinator applies the cap to its native child interpreter.
         use_torch = entry.startswith(prefixes) and not entry.endswith(".evaluate_nemo")
@@ -76,6 +76,17 @@ def host_headroom():
     with open("/proc/meminfo") as stream:
         kib = next(line.split()[1] for line in stream if line.startswith("MemAvailable:"))
     return {"ram": int(kib) * 1024, "disk": shutil.disk_usage(".").free}
+
+
+def experiment_pressure():
+    # systemd-oomd evaluates PSI on the user service, even when MemAvailable is high.
+    group = Path("/sys/fs/cgroup") / Path(Path("/proc/self/cgroup").read_text().strip().split("::")[-1]).relative_to("/")
+    experiment = next((p for p in group.parents if p.name == "msbaseline.slice"), None)
+    if experiment is None:
+        raise RuntimeError("Memory pressure monitoring requires the experiment slice")
+    pressure = (experiment.parent/"memory.pressure").read_text().splitlines()
+    full = next(float(line.split()[1].split("=")[1]) for line in pressure if line.startswith("full "))
+    return full, int((experiment/"memory.current").read_text())
 
 
 def stop_group(job):
@@ -99,6 +110,17 @@ def main(argv):
     env = os.environ.copy()
     first = host_headroom()
     gpu = None
+    large_asr = use_gpu and (
+        "scripts.mca_whisper_loader" in argv or
+        "scripts.replay_mca_whole_challenge" in argv and "recognize" in argv
+    )
+    monitor_pressure = large_asr or "baselines.spatiospectral_diarization.paper_libriwasn" in argv
+    if monitor_pressure:
+        pressure, charged = experiment_pressure()
+        if pressure >= 15 or charged >= 23*GIB:
+            print(json.dumps(dict(launch_deferred=True, user_full_psi_avg10=pressure,
+                                  experiment_GiB=charged/GIB)), file=sys.stderr)
+            return 75
     if use_gpu:
         gpu = Gpu()
         limits["gpu"] = int(env.get("BASELINE_GPU_RESERVE_MIB", "4096")) * MIB
@@ -107,6 +129,11 @@ def main(argv):
         first["gpu"], _ = gpu.sample()
         # Reserve additional space for the CUDA context and non-PyTorch allocations.
         budget = (first["gpu"] - limits["gpu"]) // MIB - 512
+        if large_asr and budget < 8192:
+            print(json.dumps(dict(launch_deferred=True, torch_budget_MiB=budget,
+                                  required_torch_budget_MiB=8192)), file=sys.stderr)
+            gpu.driver.nvmlShutdown()
+            return 75
         env["BASELINE_TORCH_LIMIT_MIB"] = str(max(1, budget))
         env["CUPY_GPU_MEMORY_LIMIT"] = str(max(1, budget) * MIB)
         env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True,garbage_collection_threshold:0.75")
@@ -119,6 +146,7 @@ def main(argv):
     minima = first.copy()
     total_utilization = samples = peak_utilization = 0
     reason = None
+    pressure = 0.
     job = subprocess.Popen(argv, env=env, start_new_session=True)
     try:
         while job.poll() is None:
@@ -128,6 +156,11 @@ def main(argv):
                 total_utilization += utilization
                 samples += 1
                 peak_utilization = max(peak_utilization, utilization)
+            if monitor_pressure:
+                current, charged = experiment_pressure()
+                pressure = max(pressure, current)
+                if current >= 20 and charged >= 22*GIB:
+                    reason = "user memory pressure during experiment"
             for key, floor in limits.items():
                 minima[key] = min(minima[key], available[key])
                 if available[key] < floor:
@@ -146,6 +179,8 @@ def main(argv):
             report.update(gpu_min_free_MiB=round(minima["gpu"] / MIB), gpu_reserve_MiB=limits["gpu"] // MIB,
                           torch_budget_MiB=budget, gpu_peak_utilization_pct=peak_utilization,
                           gpu_mean_utilization_pct=round(total_utilization / samples, 1) if samples else None)
+        if monitor_pressure:
+            report["user_full_psi_peak_avg10"] = pressure
         print(json.dumps(report), file=sys.stderr, flush=True)
     return 75 if reason else (128-job.returncode if job.returncode < 0 else job.returncode)
 

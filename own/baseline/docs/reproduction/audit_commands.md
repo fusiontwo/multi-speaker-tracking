@@ -608,3 +608,29 @@ bash scripts/repeat_dicow_release.sh "$OUT/dicow_release_alt" ../../motivation_e
 ```
 
 DiCoW의 두 번째 환경은 마스크가 바뀐 두 회의를 먼저 디코딩한 뒤, 나머지 14개를 역순으로 처리한다. 전체 점수는 동일한 EMMA 참조와 5초 tcpWER로 계산한다.
+
+Beyond DER 1,024회 사전학습을 마친 뒤 원 WAV, 실제 구간, 매 업데이트의 입력 추첨과 화자 ID를 다시 계산한다. 완성 체크포인트 안의 모든 Adam 상태에서 마지막 step을 확인한다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh "$GPU" -m scripts.verify_beyond_crop_schedule .runtime/audit16_beyond_64 .runtime/audit16_beyond_64_pretrain "$OUT/beyond_1024_crops.json"
+```
+
+MCA의 160기기 추론을 메모리 절약 로더로 재개하려면 먼저 기존과 동일한 공식 Whisper에서 12구간의 단어·시각을 다시 비교한다. 원 코드가 저장한 기존 구간은 WAV와 코드 해시를 대조한다. 예시의 첫 경로는 기존 12구간이 있는 실행 경로다. 별도 디렉터리에 단일채널 학생 및 7채널 결합 학생 결과를 저장한다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv-gpu/lib/python3.11/site-packages:.venv/lib/python3.11/site-packages "$GPU" -u -m scripts.mca_whisper_loader .runtime/audit16_mca_complete/recognition_fused/MTG_32000/mc_plaza_0 "$OUT/mca_loader"
+bash scripts/replay_mca_whole_challenge.sh recognize results/audit_16/mca_roster .runtime/audit16_mca_complete "$OUT/mca_complete" .runtime/audit16_mca_teacher --loader-proof "$OUT/mca_loader/verified.json"
+bash scripts/replay_mca_whole_challenge.sh recognize results/audit_16/mca_roster .runtime/audit16_mca_complete "$OUT/mca_complete_fused" .runtime/audit16_mca_teacher --loader-proof "$OUT/mca_loader/verified.json" --fuse-adapted-channels
+```
+
+PhaseCoder는 80개 공식 RSL 시험 WAV 원 바이트를 각 SHA-256으로 확인한다. 별도 Flax 환경에서 매 녹음의 세 헤드와 임베딩을 선행 결과와 대조하고, 두 이득 조건과 같은 VAD에서 프레임별 결과를 다시 생성한다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh env JAX_PLATFORMS=cpu .runtime/audit16_phase_clean_20261125/bin/python -u -m scripts.repeat_phasecoder_rsl .runtime/fresh_phase_rsl_80 "$OUT/phase_rsl_80.json"
+```
+
+동일한 RSL 추론 출력에서 사전 등록한 두 프레임 판정과 두 집계를 독립 구현으로 계산한다. 기존 방식은 저장한 전체 점수를 1e−12 이내로 복원해야 한다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.rescore_phasecoder_rsl .runtime/fresh_phase_rsl_80 "$OUT/phase_rsl_80.json" "$OUT/phase_rsl_reducers.json"
+```

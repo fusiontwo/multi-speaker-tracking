@@ -31,3 +31,22 @@ def test_running_job_stops_if_memory_drops(monkeypatch, capsys):
     result = json.loads(capsys.readouterr().err)
     assert result["stopped_for"] == "ram available below reserve"
     assert result["child_exit"] < 0
+
+
+def test_whisper_defers_before_model_load_if_allocator_cannot_hold_weights(monkeypatch, capsys):
+    class GPU:
+        driver = type("Driver", (), {"nvmlShutdown": lambda self: 0})()
+        def sample(self):
+            return 8258 * gpu_headroom.MIB, 0
+    monkeypatch.setattr(gpu_headroom, "Gpu", GPU)
+    monkeypatch.setattr(gpu_headroom, "experiment_pressure", lambda: (0, 18*gpu_headroom.GIB))
+    status = gpu_headroom.main([sys.executable, "-m", "scripts.mca_whisper_loader", "original", "output"])
+    assert status == 75
+    assert json.loads(capsys.readouterr().err)["required_torch_budget_MiB"] == 8192
+
+
+def test_full_user_pressure_defers_memory_heavy_inference_before_import(monkeypatch, capsys):
+    monkeypatch.setattr(gpu_headroom, "experiment_pressure", lambda: (20, 20*gpu_headroom.GIB))
+    status = gpu_headroom.main(["--cpu", sys.executable, "-m", "baselines.spatiospectral_diarization.paper_libriwasn"])
+    assert status == 75
+    assert json.loads(capsys.readouterr().err)["user_full_psi_avg10"] == 20

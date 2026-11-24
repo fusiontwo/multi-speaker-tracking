@@ -94,6 +94,25 @@ def export(grades, output):
     score = read(path)["unweighted_split_mean"]
     for metric,pub,value in [("Acc@10 %","86.96",score["accuracy_pct"]),("conditional MAE deg","7.44",score["conditional_mae_degrees"])]:
         row("phasecoder","all 31 available static LOCATA recordings; paper used 30",metric,pub,metric,value,False,"fresh clean-environment inference",path)
+    path = CONFIRM/"phase_rsl_80.json"
+    rsl = read(path)
+    if rsl["recordings"] != 80 or len(rsl["inputs"]) != 80:
+        raise ValueError("Incomplete RSL test directory")
+    for result in rsl["profiles"]:
+        condition = "RSL2019 full 80 recordings; "+result["profile"]
+        origin = "independent reverse-order Flax inference, WebRTC VAD; original author VAD and gain unverified"
+        paired("phasecoder",condition,"Acc@10 %","82.31",100*result["signed_accuracy10"],origin,path)
+        row("phasecoder",condition,"MAE deg","11.63","conditional MAE deg",result["signed_conditional_MAE_deg"],
+            False,origin+"; undefined angle outputs excluded from this MAE",path)
+    path = CONFIRM/"phase_rsl_reducers.json"
+    for condition,scores in read(path)["conditions"].items():
+        if not condition.endswith("/one_direction_from_vad"):
+            continue
+        for reducer in ("pooled","recording_macro"):
+            score = scores[reducer]
+            origin = "fixed one-source VAD-conditioned diagnostic, scoring registered before application"
+            for name,metric,pub in [("acc10_percent","Acc@10 %","82.31"),("mae_degrees","MAE deg","11.63")]:
+                row("phasecoder","RSL2019 80 recordings, "+condition+", "+reducer,metric,pub,metric,score[name],False,origin,path)
     path = CONFIRM/"array_trials_dispersion.json"
     row("arraydps","5 demos x 5 native trials; paper used 1332 x 5","SI-SDR dB","15.0","SI-SDR dB",read(path)["mean_si_sdr_db"],
         False,"new six-channel separation and independent SI-SDR",path)
