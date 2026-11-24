@@ -1,0 +1,9 @@
+{
+  "roster": "All 80 original RSL2019 test recordings",
+  "motivation": "PhaseCoder ICML §4.1 follows GI-DOAEnet. The cited GI-DOAEnet §IV-E, Eqs. 26–27, scores each utterance then averages. It obtains the number of active sources from VAD. PhaseCoder reports 250 ms speech frames but does not fully specify aggregation or how its null class participates.",
+  "references": ["https://proceedings.mlr.press/v306/dementyev26a.html", "https://doi.org/10.1109/TASLPRO.2025.3577336"],
+  "inputs": "Fixed reverse-order full inference. Keep BOTH original amplitude and the previously registered common peak 0.9 profile. Use original channel order. Reuse the frozen active-frame mask WebRTC VAD2 at 10ms and >=0.5 occupancy in each 250 ms window.",
+  "reducers": ["pooled active frames", "unweighted arithmetic mean of the 80 per-recording metrics"],
+  "decisions": ["existing 38-class argmax, null incorrect for Acc@10, undefined for MAE", "one direction per VAD-selected frame from 37 angle scores, argmax excluding null, same signed -180+10*k mapping"],
+  "comparison": "Report all four combinations for each gain. No test-selected gain, threshold, geometry or decision. The count-conditioned diagnostic uses the single-source dataset design. Treating the recording as the utterance for macro averaging is an inference about the cited method. This cannot establish the unpublished PhaseCoder evaluation code."
+}
