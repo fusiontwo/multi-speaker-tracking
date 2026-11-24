@@ -1,6 +1,6 @@
 # Community-1
 
-16 kHz mono → overlapping speaker turns; offline VBx clustering and estimated count. Use the gated repository with your own approved access.
+The official pipeline averages multichannel input and resamples it to 16 kHz. It estimates speaker count and emits overlapping speaker turns using offline VBx clustering.
 
 [Paper or release](https://huggingface.co/pyannote/speaker-diarization-community-1) · [Official code at 78c0d16a5](https://github.com/pyannote/pyannote-audio/tree/78c0d16a5f558adb1024d112e6857b3204b450b3) · [Checkpoint revision](https://huggingface.co/pyannote/speaker-diarization-community-1/tree/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee)
 

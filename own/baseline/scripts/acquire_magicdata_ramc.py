@@ -26,6 +26,9 @@ ETAG = '"39a1fbef9-5dce8b0c5c27a"'
 BLOCK = 8 << 20
 # Independently streamed from OpenSLR with the gzip trailer checked in ramc_archive_identity.
 ARCHIVE_SHA256 = "65d2ff24cc3cd1312d70a008387abea81fd24aa82ac52b18cd1f8630107dc3e5"
+EXTRA_MEMBERS = {"KeywordList/kwlist.txt", "KeywordList/ref_test_kwlist.txt",
+                 "KeywordList/ref_dev_kwlist.txt", "DataPartition/test.tsv",
+                 "DataPartition/dev.tsv", "DataPartition/train.tsv"}
 
 
 def fetch(index):
@@ -119,9 +122,10 @@ def main():
             if not member.isfile():
                 continue
             path = PurePosixPath(member.name)
-            if path.is_absolute() or ".." in path.parts or not path.parts or path.parts[0] != "MDT2021S003":
-                raise ValueError("Unexpected member")
             name = str(path)
+            if (path.is_absolute() or ".." in path.parts or not path.parts
+                    or (path.parts[0] != "MDT2021S003" and name not in EXTRA_MEMBERS)):
+                raise ValueError(f"Unexpected member: {member.name!r}")
             if name in inventory:
                 raise ValueError(f"Duplicate member {name}")
             inventory[name] = {"bytes": member.size}
@@ -132,6 +136,8 @@ def main():
                 inventory[name]["sha256"] = sha256_file(dest)
         while compressed.read(1 << 20):
             pass  # Verify the gzip trailer after the tar end marker.
+    if not EXTRA_MEMBERS <= inventory.keys():
+        raise ValueError("Incomplete published keyword or partition files")
     result = dict(sources=MIRRORS, public_etag=ETAG, bytes=SIZE, archive_sha256=ARCHIVE_SHA256,
                   gzip_crc_verified=True, files=inventory, license="CC BY-NC-ND 4.0")
     args.receipt.parent.mkdir(parents=True, exist_ok=True)

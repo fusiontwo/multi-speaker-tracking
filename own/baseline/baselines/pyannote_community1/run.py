@@ -11,9 +11,9 @@ def load(args):
     pipeline = Pipeline.from_pretrained(str(args.weights)).to(torch.device(args.device))
 
     def predict(path):
-        audio, rate = sf.read(path, dtype="float32")
+        audio, rate = sf.read(path, dtype="float32", always_2d=True)
         result = pipeline(
-            {"waveform": torch.from_numpy(audio)[None], "sample_rate": rate}
+            {"waveform": torch.from_numpy(audio.T), "sample_rate": rate}
         )
         return annotation_segments(result.speaker_diarization)
 
@@ -21,4 +21,4 @@ def load(args):
 
 
 if __name__ == "__main__":
-    run(load)
+    run(load, require_mono_16k=False)

@@ -1,4 +1,4 @@
-"""Run a loaded official diarizer on explicit 16 kHz mono waveforms."""
+"""Run a loaded official diarizer and retain its input and output identities."""
 
 import argparse
 import fcntl
@@ -14,7 +14,7 @@ import torch
 from common.file_hash import sha256_file
 
 
-def run(load, configure=None):
+def run(load, configure=None, *, require_mono_16k=True):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("weights", type=Path)
     p.add_argument("output", type=Path)
@@ -37,7 +37,7 @@ def run(load, configure=None):
         if dest.exists():
             raise FileExistsError(dest)
         info = sf.info(path)
-        if info.samplerate != 16000 or info.channels != 1:
+        if require_mono_16k and (info.samplerate != 16000 or info.channels != 1):
             raise ValueError(f"Expected 16 kHz mono: {path}")
         if a.device == "cuda":
             torch.cuda.synchronize()

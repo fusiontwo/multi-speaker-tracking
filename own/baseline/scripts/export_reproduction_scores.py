@@ -113,6 +113,12 @@ def export(grades, output):
     row("spatex","matched 9 microphones, regenerated 500; paper pools 9 and 10 microphones",
         "reference-mic SI-SNRi dB","15.04","reference-mic SI-SNRi dB",read(path)["reference_mic_si_snri_db"],
         False,"original epoch-85 checkpoint, all 500 native per-scene scores independently pooled",path)
+    path = CONFIRM/"spatex_extrapolation/matched_balanced.json"
+    matched = read(path)
+    if not matched["balanced_paper_cohort_count_met"] or matched["samples"] != 1000:
+        raise ValueError("Expected both complete matched extrapolation cohorts")
+    paired("spatex","matched 9 and 10 microphones, regenerated 500 each","reference-mic SI-SNRi dB","15.04",
+           matched["reference_mic_si_snri_db"],"official epoch-85 inference; all 1000 scene scores pooled",path)
     path = BASE/"dixtral_qa_score.json"
     score = read(path)
     for tokenizer,result in score["rougeL"].items():
@@ -197,6 +203,13 @@ def export(grades, output):
     for metric,key,target in [("DER %","DER","16.67"), ("exact count %","exact","41.6")]:
         row("beyond_der","RAMC full official test 43, including unattributed event track",metric,target,metric,
             100*ramc[key],False,"fresh 1024-update precursor, original publisher RTTM; no crowded recordings",path)
+    path = CONFIRM/"ramc_participant_effect.json"
+    diagnostic = read(path)
+    if (len(diagnostic["participant_only_sessions"]) != 43 or diagnostic["predictions_sha256"] != ramc["predictions_sha256"]):
+        raise ValueError("The participant-reference comparison must use the same 43 predictions")
+    row("beyond_der","RAMC full test 43, registered participant reference only","DER %","16.67","DER %",
+        diagnostic["pooled"]["registered_participants_only"]["DER_percent"],False,
+        "NIST rescore of identical predictions; diagnostic two-person annotation, no crowded recordings",path)
     if set(r["model"] for r in rows) != set(ledger) or len(ledger)!=16:
         raise ValueError("Every enrolled model must have an explicitly scoped result")
     with output.open("w",newline="") as stream:

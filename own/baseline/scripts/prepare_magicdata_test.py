@@ -1,4 +1,4 @@
-"""Run the publisher's split/RTTM generator and materialize its full 43-recording test."""
+"""Run the publisher's split/RTTM generator and verify the audio in its selected partitions."""
 import argparse
 from contextlib import chdir
 import hashlib
@@ -14,10 +14,35 @@ import requests
 import soundfile as sf
 
 from evaluation.io import digest, write_jsonl
+from scripts.acquire_magicdata_ramc import ARCHIVE_SHA256
 
 REV = "3f945d23f3707fd2a7972f6730ebc5053d5f15bb"
 SCRIPT = f"https://raw.githubusercontent.com/MagicHub-io/MagicData-RAMC/{REV}/sd/scripts/prepare_magicdata_180h.py"
 SCRIPT_SHA = "ba07aa0ee4f2cf42cb2861552a1148626c6ef0c15dc79c0e33d1a283bf935292"
+SPLIT_SHA = {
+    "train": "35229a41269461db9c586c6317f9a87916423b31d7e6a763e43315221f0035c1",
+    "dev": "a3298b7efcf04b1cd57a4827c20eb15de45f5e9b7b6764dd391ab52145f9ab22",
+    "test": "192b11c131b04feadf2e75e2190f4c157875b9285bd50ef55041fa9d20c68b33",
+}
+
+
+def verify_publisher_rosters(work, splits, downloaded=None):
+    for subset, expected in SPLIT_SHA.items():
+        name = subset + ".tsv"
+        local = work / name
+        if not local.is_file():
+            if downloaded and (downloaded / name).is_file():
+                data = (downloaded / name).read_bytes()
+            else:
+                url = f"https://raw.githubusercontent.com/MagicHub-io/MagicData-RAMC/{REV}/tsv/{name}"
+                response = requests.get(url, timeout=30)
+                response.raise_for_status()
+                data = response.content
+            if hashlib.sha256(data).hexdigest() != expected:
+                raise ValueError(f"Unexpected publisher split file: {name}")
+            local.write_bytes(data)
+        if digest(local) != expected or splits[subset] != [Path(line).stem for line in local.read_text().splitlines()]:
+            raise ValueError(f"Generated IDs or order differ from publisher {name}")
 
 
 def write_partition_manifest(ids, waves, rttm, manifest, split):
@@ -79,7 +104,7 @@ def main():
     root = args.root.resolve()
     archive = root / "MagicData-RAMC.tar.gz"
     acquisition = json.loads(args.acquisition.read_text())
-    if not acquisition["gzip_crc_verified"] or digest(archive) != acquisition["archive_sha256"]:
+    if not acquisition["gzip_crc_verified"] or digest(archive) != acquisition["archive_sha256"] or acquisition["archive_sha256"] != ARCHIVE_SHA256:
         raise ValueError("Original archive verification failed")
     names = acquisition["files"]
     wavs = {PurePosixPath(p).name:p for p in names if str(PurePosixPath(p).parent) == "MDT2021S003/WAV"}
@@ -121,6 +146,7 @@ def main():
     ids = [sid for subset in split.values() for sid in subset]
     if [len(split[s]) for s in ("train","dev","test")] != [289,19,43] or len(set(ids))!=351:
         raise ValueError("Original split identity mismatch")
+    verify_publisher_rosters(work, split, wave_dir.parent if args.test_wavs else None)
     selected = set(ids) if args.train_dev else roster
     if args.train_dev:
         args.train_dev = args.train_dev.resolve()
@@ -157,7 +183,7 @@ def main():
         raise ValueError("Incomplete original audio")
     manifest = root/"test_manifest.jsonl"
     write_test_manifest(split["test"], waves, work/"rttm_gt_test", manifest)
-    result = dict(recipe_url=SCRIPT, recipe_sha256=SCRIPT_SHA, splits=split,
+    result = dict(recipe_url=SCRIPT, recipe_sha256=SCRIPT_SHA, splits=split, publisher_split_sha256=SPLIT_SHA,
         acquisition_sha256=digest(args.acquisition), test_rttm_sha256=digest(work/"rttm_gt_test"),
         manifest_sha256=digest(manifest), test_originals={s:waves[s] for s in split["test"]})
     if args.train_dev:

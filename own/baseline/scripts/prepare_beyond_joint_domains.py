@@ -1,4 +1,4 @@
-"""Register the original train/dev audio of two available Beyond DER fine-tuning domains."""
+"""Register the original train/dev audio for the available Beyond DER fine-tuning domains."""
 import argparse
 from collections import Counter
 import json
@@ -72,9 +72,9 @@ def prepare(repo, out, ramc=None, ramc_receipt=None):
             for r in records_ramc:
                 wav, = r["recordings"]
                 path, = wav["audio_paths"]
-                source = identity["train_dev_originals"][r["session"]]
+                original = identity["train_dev_originals"][r["session"]]
                 if (r["dataset"]!="magicdata-ramc" or r["split"]!=subset
-                        or source["path"]!=path or digest(path)!=source["sha256"]):
+                        or original["path"]!=path or digest(path)!=original["sha256"]):
                     raise ValueError(f"Incorrect RAMC input: {r['session']}")
             rows.extend(records_ramc)
         test_groups.update("magicdata-ramc:"+sid for sid in registered["test"])

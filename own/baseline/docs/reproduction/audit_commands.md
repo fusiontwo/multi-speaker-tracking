@@ -764,3 +764,21 @@ Spatio-spectral의 무음 분할 예외는 전사 결과와 상관없이 원 파
 ```bash
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.check_gss_pause_impact results/manifests/sessions.jsonl "$OUT/clean_gss.json" .runtime/repro16_gss_corpus results/reproduction/track_a/gss_gpu_corpus "$OUT/gss_pause_impact.json"
 ```
+
+Community-1은 공식 파이프라인이 다채널 평균과 리샘플링을 처리한다. 로컬 명령과 원 파이프라인의 구간 출력을 같은 AISHELL-4 녹음에서 비교했다. 별도 전체 시험 명령은 AliMeeting의 원 첫 채널 또는 AISHELL-4의 원 8채널을 입력한다. AliMeeting의 주 참조는 원 TextGrid이며 AISHELL-4는 원 RTTM이다. 두 참조 해석을 모두 고정해 저장한다.
+
+```bash
+C=.runtime/repro16-community/bin/python
+bash scripts/run_rebuild_guarded.sh env HF_HUB_OFFLINE=1 PYTHONHASHSEED=23 "$C" -m scripts.check_community_audio_input "${HOST[0]}models/community1" data_external/aishell4/test/wav/L_R003S01C02.flac "$OUT/community_multichannel.json"
+bash scripts/run_rebuild_guarded.sh --gpu env HF_HUB_OFFLINE=1 PYTHONHASHSEED=23 "$C" -m baselines.pyannote_community1.run --write-rttm "${HOST[0]}models/community1" "$OUT/community_ali_far" .runtime/audit16_nemo_inputs/ali-far/*.flac
+bash scripts/run_rebuild_guarded.sh "$C" -m scripts.score_community_corpora ali "$OUT/community_ali_far" "$OUT/community_ali_score.json"
+bash scripts/run_rebuild_guarded.sh --gpu env HF_HUB_OFFLINE=1 PYTHONHASHSEED=23 "$C" -m baselines.pyannote_community1.run --write-rttm "${HOST[0]}models/community1" "$OUT/community_aishell" data_external/aishell4/test/wav/*.flac
+bash scripts/run_rebuild_guarded.sh "$C" -m scripts.score_community_corpora aishell "$OUT/community_aishell" "$OUT/community_aishell_score.json"
+```
+
+RAMC 원 배포의 화자 명부와 세 TSV를 대조하고, 동일한 추정 구간을 원 참조 및 등록된 두 참가자의 참조로 각각 채점한다. 원 주석 3종 도메인의 학습은 누출 검사를 마친 뒤에만 실행한다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.check_ramc_participants "$D" "$OUT/ramc_original_archive.json" "$OUT/beyond_ramc_1024" "$OUT/ramc_participant_effect.json"
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -u -m baselines.beyond_der.train_cached --manifest "$OUT/beyond_ami_vox_ramc/train_dev.jsonl" --datasets ami-mix voxconverse magicdata-ramc --config baselines/beyond_der/train_config.json --output "$WORK/joint_ramc_alpha1" --initialize .runtime/audit16_beyond_64_pretrain/latest.pt --seed 2026 --threads 1 --stop-after-epoch 1
+```
