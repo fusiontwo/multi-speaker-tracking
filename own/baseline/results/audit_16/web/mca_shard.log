@@ -1,0 +1,54 @@
+Traceback (most recent call last):
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/urllib3/response.py", line 929, in _error_catcher
+    yield
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/urllib3/response.py", line 1046, in _raw_read
+    data = self._fp_read(amt, read1=read1) if not fp_closed else b""
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/urllib3/response.py", line 1029, in _fp_read
+    return self._fp.read(amt) if amt is not None else self._fp.read()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/http/client.py", line 488, in read
+    s = self.fp.read(amt)
+        ^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/socket.py", line 718, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/ssl.py", line 1179, in read
+    return self._sslobj.read(len, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/requests/models.py", line 937, in generate
+    yield from self.raw.stream(chunk_size, decode_content=True)
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/urllib3/response.py", line 1291, in stream
+    data = self.read(amt=amt, decode_content=decode_content)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/urllib3/response.py", line 1179, in read
+    data = self._raw_read(amt)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/urllib3/response.py", line 1045, in _raw_read
+    with self._error_catcher():
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/contextlib.py", line 158, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/urllib3/response.py", line 952, in _error_catcher
+    raise ProtocolError(f"Connection broken: {e!r}", e) from e
+urllib3.exceptions.ProtocolError: ("Connection broken: BrokenPipeError(32, 'Broken pipe')", BrokenPipeError(32, 'Broken pipe'))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/acquire_mca_training_shard.py", line 73, in <module>
+    main()
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/acquire_mca_training_shard.py", line 39, in main
+    for data in r.iter_content(4 << 20):
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/requests/models.py", line 939, in generate
+    raise ChunkedEncodingError(e)
+requests.exceptions.ChunkedEncodingError: ("Connection broken: BrokenPipeError(32, 'Broken pipe')", BrokenPipeError(32, 'Broken pipe'))

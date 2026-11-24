@@ -1,0 +1,34 @@
+Running as unit: run-u1550.service; invocation ID: b5750bb03ae74f6bb72b91542280cb9c
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/acquire_reproduction_ami.py", line 73, in <module>
+    main()
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/acquire_reproduction_ami.py", line 68, in main
+    rows = dict(pool.map(acquire, receipts))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/acquire_reproduction_ami.py", line 36, in acquire
+    response.raise_for_status()
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 503 Server Error: Service Unavailable for url: https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/EN2002a/audio/EN2002a.Mix-Headset.wav
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=1
+Service runtime: 3.063s
+CPU time consumed: 566ms
+Memory peak: 256.0K
+Memory swap peak: 0B

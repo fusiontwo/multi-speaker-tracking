@@ -1,0 +1,29 @@
++ set -euo pipefail
++ stage=spatex
++ out=results/audit_16
++ mkdir -p results/audit_16
++ guard=(bash scripts/run_rebuild_guarded.sh)
++ gpu=("${guard[@]}" --gpu)
++ p=.venv/bin/python
++ pg=.venv-gpu/bin/python
++ d=.runtime/repro16-diarizen/bin/python
++ host=(../acoustic-spatial-linguistic*/)
++ models=../../motivation_exp/runs/20261105_adversarial/data/models
++ refdir=../../motivation_exp/runs/20261105_adversarial/third_party/DiariZen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI
++ ami=.runtime/repro16_pristine_ami
++ ref=results/metrics/beyond_der_ami/references
++ track=results/reproduction/track_a
++ m=results/manifests/sessions.jsonl
++ case "$stage" in
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatex .venv-gpu/bin/python -m evaluation.rebuild.spatex_estimated results/audit_16/spatex.json
+Running as unit: run-u1309.service; invocation ID: 45655ed60257414db1fcc7be92efc5e4
+/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/functional.py:730: UserWarning: stft with return_complex=False is deprecated. In a future pytorch release, stft will return complex tensors for all inputs, and return_complex=False will raise an error.
+Note: you can still call torch.view_as_real on the complex output to recover the old return format. (Triggered internally at /pytorch/aten/src/ATen/native/SpectralOps.cpp:875.)
+  return _VF.stft(  # type: ignore[attr-defined]
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 7min 13.350s
+CPU time consumed: 7min 12.889s
+Memory peak: 256.0K
+Memory swap peak: 0B
+scripts/replay_audit_16.sh: line 78: syntax error near unexpected token `;;'
