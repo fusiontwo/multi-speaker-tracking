@@ -1,0 +1,38 @@
+Running as unit: run-u2051.service; invocation ID: 783afd934ad64b66b619adc3c0ec98a6
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/train_dover_rpn_adaptation.py", line 121, in <module>
+    main()
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/train_dover_rpn_adaptation.py", line 92, in main
+    output=model(feature.to(a.device).float(),target.to(a.device).float(),counts.to(a.device),"train")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.runtime/repro16_sources/rpnsd/scripts/model/faster_rcnn/faster_rcnn.py", line 65, in forward
+    roi_data = self.RCNN_proposal_target(rois, gt_boxes, num_boxes)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.runtime/repro16_sources/rpnsd/scripts/model/rpn/proposal_target_layer_cascade.py", line 50, in forward
+    labels, rois, bbox_targets, bbox_inside_weights = self._sample_rois_pytorch(
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.runtime/repro16_sources/rpnsd/scripts/model/rpn/proposal_target_layer_cascade.py", line 133, in _sample_rois_pytorch
+    labels = gt_boxes[:,:,2].contiguous().view(-1).index((offset.view(-1),)).view(batch_size, -1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Tensor' object has no attribute 'index'. Did you mean: 'inner'?
+{"resource_monitor": true, "ram_min_available_GiB": 36.91, "disk_min_available_GiB": 138.29, "disk_reserve_GiB": 80, "stopped_for": null, "child_exit": 1, "elapsed_s": 6.5}
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=1
+Service runtime: 6.540s
+CPU time consumed: 6.065s
+Memory peak: 256.0K
+Memory swap peak: 0B

@@ -33,6 +33,9 @@ def export(grades, output):
 
     path = CONFIRM/"community.json"
     paired("pyannote_community1","AMI SDM, 16","DER %","19.9",read(path)["dscore_DER_percent"],"original-wave inference and full scoring",path)
+    path = CONFIRM/"community_ihm_gpu.json"
+    paired("pyannote_community1","AMI IHM mix, 16","DER %","17.0",100*read(path)["DER"],
+           "fresh GPU inference in reverse meeting order; pyannote.metrics 4.1 zero collar, overlap scored",path)
     path = BASE/"diarizen_v1_release_score.json"
     score = read(path)["summary"]
     paired("diarizen","v1, AMI SDM, 16, release batch 32","DER %","10.4",100*score["DER"],"original-wave inference and author's scorer",path)

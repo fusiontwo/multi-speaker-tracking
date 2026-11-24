@@ -527,3 +527,37 @@ LibriWASN의 실제 겹침 구간 채점은 WAV 길이를 명시하고, 동일�
 ```bash
 "$PY" -m scripts.score_libriwasn_diarization data_external/spatiospectral_libriwasn "$OUT/libriwasn_inference/200/compact" "$OUT/libriwasn_200_compact" --complete
 ```
+
+DOVER RPN에 사용하는 AMI 원 강제 정렬 단어, RPNSD 10초 구간, 전방·역전파 연산을 다음과 같이 준비한다. RPNSD 커밋은 `031377388cb498c0dee080a76bd588a9ee8b39e0`, 원 Faster R-CNN 커밋은 `f9d984d27b48a067b29792932bcb5321a39c1f09`다. 배포 체크포인트는 SHA-256 `568522bb9663f86a847516e5bcf3f133b63f236bedac6bd0edea690f1c849dc4`로 검사한다. 소스 코드의 단일 화자 축 Tensor.index 호출을 현재 PyTorch의 같은 유형 인덱싱으로 옮겼다. 원 ROIAlign C 커널은 CC로 직접 빌드한다.
+
+```bash
+RPN=.runtime/repro16_sources/rpnsd
+RCNN=.runtime/repro16_sources/faster_rcnn_rpn
+WORK=.runtime/audit16_dover_rpn_ami
+PROOF="$OUT/dover_rpn_train"
+PRETRAIN=checkpoints/rpnsd_pretrain/modelbest.pth.tar
+git clone https://github.com/HuangZiliAndy/RPNSD "$RPN"
+git -C "$RPN" checkout 031377388cb498c0dee080a76bd588a9ee8b39e0
+git clone https://github.com/jwyang/faster-rcnn.pytorch "$RCNN"
+git -C "$RCNN" checkout f9d984d27b48a067b29792932bcb5321a39c1f09
+.venv-gpu/bin/python -m pip install --no-deps --target .runtime/audit16_rpnsd_deps opencv-python-headless==4.11.0.86
+SOXBIN="$PWD/.runtime/eend_sox/usr/bin"
+SOXLIB="$PWD/.runtime/eend_sox/usr/lib/x86_64-linux-gnu"
+RUN=(env PYTHONPATH=.runtime/audit16_rpnsd_deps PATH="$SOXBIN:$PATH" LD_LIBRARY_PATH="$SOXLIB")
+bash scripts/run_rebuild_guarded.sh "${RUN[@]}" "$PY" -m scripts.prepare_dover_rpn_training "$RPN" data_external/dover_ami_training/ami_manual_1.6.2.zip "$OUT/dover_original_ami/dataset.json" data_external/dover_ami_training/train_audio_mirror "$WORK" "$PROOF"
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.verify_dover_rpn_chunks "$WORK" "$PROOF"
+TRAIN=(-m scripts.train_dover_rpn_adaptation "$RPN" "$RCNN" "$PRETRAIN" "$WORK/chunks" "$PROOF")
+for i in 1 2; do
+    bash scripts/run_rebuild_guarded.sh "${RUN[@]}" .venv-gpu/bin/python "${TRAIN[@]}" "$WORK/split2" --device cpu --batch 1 --steps 2 --updates-per-run 1
+done
+bash scripts/run_rebuild_guarded.sh "${RUN[@]}" .venv-gpu/bin/python "${TRAIN[@]}" "$WORK/whole2" --device cpu --batch 1 --steps 2
+bash scripts/run_rebuild_guarded.sh .venv-gpu/bin/python -m scripts.check_dover_rpn_resume "$WORK/whole2" "$WORK/split2" "$PROOF/resume.json"
+while [[ ! -f "$WORK/paper_batch/updates_36620_36630.json" ]]; do
+    bash scripts/run_rebuild_guarded.sh --gpu "${RUN[@]}" .venv-gpu/bin/python scripts/capped_torch.py "${TRAIN[@]}" "$WORK/paper_batch" --device cuda --batch 8 --steps 36630 --updates-per-run 10 || break
+done
+EVAL=(-m scripts.replay_dover_rpn_ami "$RPN" "$RCNN" "$WORK/whole2/adapted.pth" data_external/ami_ihm .runtime/repro16_sources/dover_paper/egs/ami/ref_rttm_test)
+bash scripts/run_rebuild_guarded.sh "${RUN[@]}" .venv-gpu/bin/python "${EVAL[@]}" "$WORK/tiles_native" --verify-tiles
+bash scripts/run_rebuild_guarded.sh "${RUN[@]}" .venv-gpu/bin/python "${EVAL[@]}" "$WORK/ami16_native"
+```
+
+37,000회에 가까운 적응 일정은 RPNSD가 CALLHOME에 공개한 10 epoch를 AMI에 적용한 로컬 복원 조건이다. 첫 전체 시험은 두 번의 업데이트로 고정한 모델에서 실행한다. K-means 화자 수와 SAD의 합집합은 DOVER 논문에 명시된 oracle이며, 모델의 영역 제안이 끝난 뒤에만 사용한다.
