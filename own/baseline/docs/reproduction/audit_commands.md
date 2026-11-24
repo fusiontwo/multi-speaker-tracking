@@ -110,10 +110,10 @@ LibriReplay 다운로드 기록에는 전체 파일별 해시가 들어 있다. 
 
 ```bash
 NVIDIA_LIB=/home/yereum/miniconda3/envs/dv/lib/python3.11/site-packages/nvidia
-for part in {0..11}; do
+for part in {0..113}; do
   bash scripts/run_rebuild_guarded.sh --gpu env "LD_LIBRARY_PATH=$NVIDIA_LIB/cublas/lib:$NVIDIA_LIB/cudnn/lib:${LD_LIBRARY_PATH:-}" \
     PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -m scripts.replay_patse_corpus infer \
-    "$OUT/patse_full" --snapshot "$OUT/web/libri_replay_doa.json" --work "$WORK/patse_waves" --asr "$WORK/whisper" --parts 12 --part "$part"
+    "$OUT/patse_full" --snapshot "$OUT/web/libri_replay_doa.json" --work "$WORK/patse_waves" --asr "$WORK/whisper" --parts 114 --part "$part"
 done
 "$PY" -m scripts.replay_patse_corpus score "$OUT/patse_full" --snapshot "$OUT/web/libri_replay_doa.json"
 bash scripts/run_rebuild_guarded.sh env JAX_PLATFORMS=cpu .venv-phasecoder/bin/python -m scripts.replay_phasecoder_static \
@@ -231,3 +231,18 @@ done
 "$PY" -m scripts.restore_mca_legacy_features dev 000
 "$PY" -m scripts.acquire_chime6_clips --full-dev data_external/chime6
 ```
+
+## 워크스테이션 자원과 재개
+
+GPU 추론과 학습은 동일한 잠금을 사용한다. GPU가 필요한 작업을 한 번에 한 개 실행하고 GPU 메모리 4 GiB, 호스트 가용 메모리 12 GiB, 루트 디스크 여유 80 GiB를 감시한다. PyTorch 모델은 시작할 때 NVML이 읽은 가용량에서 GPU 예약분과 512 MiB를 뺀 값을 allocator 상한으로 적용한다. NeMo는 모델을 실제로 읽는 자식 프로세스에 적용한다. 실행 중 250 ms 간격의 측정에서 여유가 부족해지면 해당 실험 프로세스 그룹에 종료 신호를 보낸다. 순간적인 외부 할당은 두 측정 사이에 발생할 수 있다. 각 실행 로그에 최저 여유량과 종료 이유가 남는다.
+
+MOSS는 동일한 BF16, 전체 녹음과 원 decoder를 유지하며 녹음마다 Python을 종료한다. 완료한 20개 원 출력을 모아 CER와 cpCER를 채점한다. Beyond DER은 아래 명령으로 원본 232개 예측의 화자 수 편향과 독립 채점을 다시 계산할 수 있다. 보관된 압축 예측은 해제한 파일의 SHA-256이 첫 채점 결과의 `predictions_sha256`과 일치한다.
+
+```bash
+bash scripts/replay_moss_recordings.sh "$OUT"
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" \
+    -m scripts.audit_beyond_count "$OUT/pretrain/latest.pt" "$OUT/vox_pretrain" \
+    --dataset voxconverse --manifest data_external/beyond_voxconverse/manifest.jsonl --rescore-to "$OUT/vox_count_repeat.json"
+```
+
+PATSE의 전체 학습 패스는 train 3,000개 방과 dev 360개 방의 완료 기록을 검증한다. 완료 후 456녹음 명령에 `--model full-pass --training-directory "$WORK/patse_room_pass"`를 추가하고 별도 출력 디렉터리에서 실행하면 개발 점수로 선택한 체크포인트가 적용된다.

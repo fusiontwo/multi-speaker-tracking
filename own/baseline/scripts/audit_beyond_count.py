@@ -18,7 +18,8 @@ def summarize(rows):
     distance = [abs(r["estimated"] - r["reference"]) for r in rows]
     return dict(recordings=len(rows), estimated_count_histogram=Counter(r["estimated"] for r in rows),
                 DER=errors/denom, exact=sum(d==0 for d in distance)/len(rows),
-                within_one=sum(d<=1 for d in distance)/len(rows))
+                within_one=sum(d<=1 for d in distance)/len(rows),
+                signed_count_bias=sum(r["estimated"] - r["reference"] for r in rows)/len(rows))
 
 
 def main():
@@ -28,24 +29,31 @@ def main():
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--manifest", type=Path, default=Path("results/manifests/sessions.jsonl"))
     parser.add_argument("--dataset", choices=["notsofar", "voxconverse"], default="notsofar")
+    parser.add_argument("--rescore-to", type=Path, help="Independently score saved predictions in output and write a separate report")
     args = parser.parse_args()
     manifest = args.manifest
     sessions = {s["session"]: s for s in read_jsonl(manifest) if s["dataset"] == args.dataset and s["split"] == "test"}
     if len(sessions) != {"notsofar": 129, "voxconverse": 232}[args.dataset]:
         raise ValueError("Changed registered test split")
-    args.output.mkdir(parents=True, exist_ok=False)
     inputs = args.output / "inputs.jsonl"
     predictions = args.output / "predictions.jsonl"
     rows = []
     for sid, session in sorted(sessions.items()):
         recording = select_recording(session)
         rows.append(dict(dataset=args.dataset, session=sid, split="test", recordings=[recording]))
-    write_jsonl(inputs, rows)
-    subprocess.run([
-        sys.executable, "-m", "baselines.beyond_der.run", "infer", "--manifest", str(inputs),
-        "--checkpoint", str(args.checkpoint), "--dataset", args.dataset, "--split", "test",
-        "--output", str(predictions), "--device", args.device, "--run-id", "count-transfer",
-    ], check=True)
+    if args.rescore_to:
+        if read_jsonl(inputs) != rows:
+            raise ValueError("Saved inference inputs differ from the registered roster")
+        if args.rescore_to.exists():
+            raise FileExistsError(args.rescore_to)
+    else:
+        args.output.mkdir(parents=True, exist_ok=False)
+        write_jsonl(inputs, rows)
+        subprocess.run([
+            sys.executable, "-m", "baselines.beyond_der.run", "infer", "--manifest", str(inputs),
+            "--checkpoint", str(args.checkpoint), "--dataset", args.dataset, "--split", "test",
+            "--output", str(predictions), "--device", args.device, "--run-id", "count-transfer",
+        ], check=True)
     scores = {}
     weights = digest(args.checkpoint)
     for r in read_jsonl(predictions):
@@ -64,7 +72,8 @@ def main():
                   predictions_sha256=digest(predictions), **summarize(list(scores.values())),
                   at_most_eight=summarize([r for r in scores.values() if r["reference"] <= 8]),
                   crowded=summarize(crowded), sessions=scores)
-    (args.output / "score.json").write_text(json.dumps(report, indent=2))
+    report_path = args.rescore_to or args.output / "score.json"
+    report_path.write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":

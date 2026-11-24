@@ -16,9 +16,9 @@ if (( available_kib < 12*1024*1024 )); then
     echo "Deferred launch: less than 12 GiB host memory available" >&2
     exit 75
 fi
-command=("$@")
+command=(/usr/bin/python3 -m scripts.gpu_headroom --cpu "$@")
 if (( gpu )); then
-    command=(/usr/bin/flock --exclusive "${XDG_RUNTIME_DIR:?}/msbaseline-gpu.lock" "$@")
+    command=(/usr/bin/flock --exclusive "${XDG_RUNTIME_DIR:?}/msbaseline-gpu.lock" /usr/bin/python3 -m scripts.gpu_headroom "$@")
 fi
 exec systemd-run --user --slice="$slice" --working-directory="$PWD" --wait --pipe --collect \
     --property=OOMPolicy=kill --property=MemoryMax=16G --property=MemorySwapMax=256M \

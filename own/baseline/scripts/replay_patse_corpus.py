@@ -59,10 +59,19 @@ def infer(args, files, groups):
         selection = load(source)
         weight = Path(selection["weight"])
         expected = selection["sha256"]
-    else:
+    elif args.model == "pilot28":
         source = Path("results/metrics/patse_replay_geometric/full_streamed/inference_protocol.json")
         weight = Path("results/metrics/patse_paired_room_supervision/best.pt")
         expected = load(source)["checkpoint_sha256"]
+    else:
+        source = args.training_directory / "completion.json"
+        trained = load(source)
+        if not trained["all_declared_passes_complete"] or (
+            trained["training_rooms"], trained["dev_rooms"], trained["completed_room_passes"]
+        ) != (3000, 360, 3360):
+            raise ValueError("The registered full room pass has not completed")
+        weight = source.with_name("best.pt")
+        expected = trained["checkpoint_sha256"]
     if digest(weight) != expected:
         raise ValueError("Registered model differs from original checkpoint")
     order = load(ORDER)
@@ -196,10 +205,13 @@ def main():
     parser.add_argument("--asr", type=Path, default=Path(".runtime/audit16_whisper"))
     parser.add_argument("--parts", type=int, default=1)
     parser.add_argument("--part", type=int, default=0)
-    parser.add_argument("--model", choices=["rooms77","pilot28"], default="rooms77")
+    parser.add_argument("--model", choices=["rooms77","pilot28","full-pass"], default="rooms77")
+    parser.add_argument("--training-directory", type=Path)
     args = parser.parse_args()
     if not 0 <= args.part < args.parts:
         parser.error("Invalid part")
+    if args.model == "full-pass" and args.action == "infer" and not args.training_directory:
+        parser.error("Supply the completed training directory to select its development checkpoint")
     args.output.mkdir(parents=True, exist_ok=True)
     files, groups = corpus(args.snapshot)
     (infer if args.action == "infer" else score)(args, files, groups)

@@ -51,6 +51,8 @@ def main():
         "/usr/bin/time",
         "-v",
         sys.executable,
+        *([str(Path(__file__).resolve().parents[2] / "scripts/capped_torch.py"), "--file"]
+          if env.get("BASELINE_TORCH_LIMIT_MIB") else []),
         str(script.resolve()),
         f"model_path={a.weight.resolve()}",
         f"dataset_manifest={a.manifest.resolve()}",

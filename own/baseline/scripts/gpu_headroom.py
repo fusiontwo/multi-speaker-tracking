@@ -1,0 +1,151 @@
+"""Run one admitted experiment while monitoring workstation memory and storage."""
+import ctypes
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+MIB = 1024**2
+GIB = 1024**3
+RAM_RESERVE = 12 * GIB
+DISK_RESERVE = 80 * GIB
+
+
+class Memory(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_ulonglong) for name in ("total", "free", "used")]
+
+
+class Utilization(ctypes.Structure):
+    _fields_ = [("gpu", ctypes.c_uint), ("memory", ctypes.c_uint)]
+
+
+class Gpu:
+    def __init__(self):
+        self.driver = ctypes.CDLL("libnvidia-ml.so.1")
+        self.handle = ctypes.c_void_p()
+        if self.driver.nvmlInit_v2() or self.driver.nvmlDeviceGetHandleByIndex_v2(0, ctypes.byref(self.handle)):
+            raise RuntimeError("Cannot initialize the workstation GPU monitor")
+
+    def sample(self):
+        memory = Memory()
+        rates = Utilization()
+        if self.driver.nvmlDeviceGetMemoryInfo(self.handle, ctypes.byref(memory)):
+            raise RuntimeError("Cannot read GPU memory")
+        if self.driver.nvmlDeviceGetUtilizationRates(self.handle, ctypes.byref(rates)):
+            raise RuntimeError("Cannot read GPU utilization")
+        return memory.free, rates.gpu
+
+
+def capped_command(argv):
+    # Retain the original interpreter, flags, environment assignments and working directory.
+    start = 0
+    if Path(argv[0]).name == "env":
+        start += 1
+        while start < len(argv) and "=" in argv[start] and not argv[start].startswith("-"):
+            start += 1
+    if start >= len(argv) or not Path(argv[start]).name.startswith("python"):
+        return argv
+    index = start + 1
+    while index < len(argv) and argv[index] in {"-u", "-B"}:
+        index += 1
+    if index + 1 >= len(argv) or argv[index] not in {"-m", "-c"}:
+        return argv
+    entry = argv[index + 1]
+    if argv[index] == "-c":
+        use_torch = any(name in entry for name in ("libricss_gss_asr", "spatialnet", "independent_spatial_replay", "mca_rttm_words"))
+    else:
+        prefixes = (
+            "baselines.", "experiments.", "evaluation.rebuild.", "scripts.replay_patse_",
+            "scripts.replay_mca_", "scripts.replay_dixtral", "scripts.continue_patse", "src.training.",
+        )
+        # The NeMo coordinator applies the cap to its native child interpreter.
+        use_torch = entry.startswith(prefixes) and not entry.endswith(".evaluate_nemo")
+    if not use_torch:
+        return argv
+    wrapper = str(Path(__file__).with_name("capped_torch.py").resolve())
+    return [*argv[:index], wrapper, *argv[index:]]
+
+
+def host_headroom():
+    with open("/proc/meminfo") as stream:
+        kib = next(line.split()[1] for line in stream if line.startswith("MemAvailable:"))
+    return {"ram": int(kib) * 1024, "disk": shutil.disk_usage(".").free}
+
+
+def stop_group(job):
+    if job.poll() is not None:
+        return
+    try:
+        os.killpg(job.pid, signal.SIGTERM)
+        job.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        os.killpg(job.pid, signal.SIGKILL)
+        job.wait()
+    except ProcessLookupError:
+        pass
+
+
+def main(argv):
+    use_gpu = argv[0] != "--cpu"
+    if not use_gpu:
+        argv = argv[1:]
+    limits = {"ram": RAM_RESERVE, "disk": DISK_RESERVE}
+    env = os.environ.copy()
+    first = host_headroom()
+    gpu = None
+    if use_gpu:
+        gpu = Gpu()
+        limits["gpu"] = int(env.get("BASELINE_GPU_RESERVE_MIB", "4096")) * MIB
+        if limits["gpu"] <= 0:
+            raise ValueError("GPU reserve must be positive")
+        first["gpu"], _ = gpu.sample()
+        # Reserve additional space for the CUDA context and non-PyTorch allocations.
+        budget = (first["gpu"] - limits["gpu"]) // MIB - 512
+        env["BASELINE_TORCH_LIMIT_MIB"] = str(max(1, budget))
+        env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True,garbage_collection_threshold:0.75")
+        argv = capped_command(argv)
+    if any(first[k] <= v for k, v in limits.items()):
+        print(json.dumps({"launch_deferred": True, "available_bytes": first, "reserved_bytes": limits}), file=sys.stderr)
+        return 75
+
+    start = time.monotonic()
+    minima = first.copy()
+    total_utilization = samples = peak_utilization = 0
+    reason = None
+    job = subprocess.Popen(argv, env=env, start_new_session=True)
+    try:
+        while job.poll() is None:
+            available = host_headroom()
+            if gpu:
+                available["gpu"], utilization = gpu.sample()
+                total_utilization += utilization
+                samples += 1
+                peak_utilization = max(peak_utilization, utilization)
+            for key, floor in limits.items():
+                minima[key] = min(minima[key], available[key])
+                if available[key] < floor:
+                    reason = f"{key} available below reserve"
+                    break
+            if reason:
+                break
+            time.sleep(.25)
+    finally:
+        stop_group(job)
+        report = dict(resource_monitor=True, ram_min_available_GiB=round(minima["ram"] / GIB, 2),
+                      disk_min_available_GiB=round(minima["disk"] / GIB, 2), disk_reserve_GiB=DISK_RESERVE // GIB,
+                      stopped_for=reason, child_exit=job.returncode, elapsed_s=round(time.monotonic()-start, 1))
+        if gpu:
+            gpu.driver.nvmlShutdown()
+            report.update(gpu_min_free_MiB=round(minima["gpu"] / MIB), gpu_reserve_MiB=limits["gpu"] // MIB,
+                          torch_budget_MiB=budget, gpu_peak_utilization_pct=peak_utilization,
+                          gpu_mean_utilization_pct=round(total_utilization / samples, 1) if samples else None)
+        print(json.dumps(report), file=sys.stderr, flush=True)
+    return 75 if reason else (128-job.returncode if job.returncode < 0 else job.returncode)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

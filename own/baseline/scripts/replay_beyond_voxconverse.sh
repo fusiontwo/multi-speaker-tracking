@@ -13,7 +13,7 @@ for profile in alpha1 alpha2; do
     config=baselines/beyond_der/train_config.json
     [[ $profile == alpha1 ]] || config=baselines/beyond_der/train_alpha2_config.json
     folder=$out/$profile
-    for ((ep=15;ep<=150;ep+=15)); do
+    for ((ep=1;ep<=150;ep++)); do
         resume=()
         if [[ -s $folder/latest.pt ]]; then
             finished=$(wc -l <"$folder/training.jsonl")

@@ -93,6 +93,7 @@ def validate(model,stft,data):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ("train","val","output","evidence"):p.add_argument(name,type=Path)
+    p.add_argument("--stop-after-epoch", type=int, default=20, choices=range(1,21))
     a=p.parse_args(); a.output.mkdir(parents=True,exist_ok=True); a.evidence.mkdir(parents=True,exist_ok=True)
     train,val=Shard(a.train),Shard(a.val)
     if set(train.records)&set(val.records):raise ValueError("Train/validation ID leakage")
@@ -123,7 +124,7 @@ def main():
         model.load_state_dict(state["model"]);optim.load_state_dict(state["optimizer"])
         history=state["history"];torch.set_rng_state(state["rng"]);torch.cuda.set_rng_state(state["cuda_rng"]);del state
     ids=sorted(train.records)
-    for epoch in range(len(history),20):
+    for epoch in range(len(history),a.stop_after_epoch):
         model.train(); rng=np.random.default_rng(np.random.SeedSequence([2026,epoch])); measures=[]
         for ind in rng.permutation(len(ids)):
             sid=ids[ind]; n=train.records[sid][0]; start=int(rng.integers(n-48000+1))
@@ -138,6 +139,8 @@ def main():
                         cuda_rng=torch.cuda.get_rng_state(),protocol_sha256=digest(protocol)),tmp)
         tmp.replace(checkpoint)
         print(epoch+1,len(measures),flush=True)
+    if len(history) < 20:
+        return
     result=validate(model,stft,val);result.update(checkpoint_sha256=digest(checkpoint),epochs=20,train_records=len(ids))
     (a.evidence/"after.json").write_text(json.dumps(result,indent=2)+"\n")
     (a.evidence/"epochs.json").write_text(json.dumps(history,indent=2)+"\n")
