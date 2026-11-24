@@ -20,6 +20,7 @@ sub="$dest/$prefix"
 for name in results data_external checkpoints vendor; do ln -s "$base/$name" "$sub/$name"; done
 mkdir -p "$sub/.runtime"
 ln -s "$base/.runtime/spatialnet_dependencies" "$sub/.runtime/spatialnet_dependencies"
+ln -s "$base/.runtime/spatiospectral" "$sub/.runtime/spatiospectral"
 for dir in ../acoustic-spatial-linguistic*/; do ln -s "$(realpath "$dir")" "$sub/../$(basename "$dir")"; done
 ln -s "$repo/motivation_exp" "$dest/motivation_exp"
 {

@@ -63,12 +63,16 @@ def main():
     p.add_argument("--recognition-device", choices=("cpu", "cuda"), default="cpu")
     p.add_argument("--beamformer", choices=("segment", "switching"), default="segment")
     p.add_argument("--initialization", choices=("time", "estimated-tf"), default="time")
+    p.add_argument("--activity-framing", choices=("center","upstream-majority"), default="center")
+    p.add_argument("--session", help="Prepare one registered recording; corpus scoring always requires all sixty")
     a = p.parse_args()
     ids = registered_ids("libricss")
     if len(ids) != 60 or a.workers < 1:
         p.error("Expected a complete LibriCSS registration and positive workers")
     if a.stage == "score" and not a.output:
         p.error("Supply --output for scoring")
+    if a.session and (a.stage == "score" or a.session not in ids):
+        p.error("A single registered recording may be requested only for inference")
     if a.stage == "asr" and not (a.archive and a.cache):
         p.error("Supply --archive and --cache for recognition")
     a.gss.mkdir(parents=True, exist_ok=True)
@@ -101,6 +105,8 @@ def main():
                         a.beamformer,
                         "--initialization",
                         a.initialization,
+                        "--activity-framing",
+                        a.activity_framing,
                     ],
                     check=True,
                 )
@@ -109,6 +115,7 @@ def main():
         if (
             r.get("beamformer", "segment") != a.beamformer
             or r.get("initialization", "time") != a.initialization
+            or r.get("activity_framing", "center") != a.activity_framing
             or r["session"] != sid
             or r["audio_sha256"] != digest(capture[sid])
             or r["mask_sha256"]
@@ -178,7 +185,7 @@ def main():
     if a.stage == "score" and {f.stem for f in a.predictions.glob("*.json")} != ids:
         raise ValueError("Incomplete or unexpected LibriCSS ASR recordings")
     with ThreadPoolExecutor(a.workers) as workers:
-        rows = list(workers.map(process, sorted(ids)))
+        rows = list(workers.map(process, [a.session] if a.session else sorted(ids)))
     if a.stage == "score":
         words = sum(r["words"] for r in rows)
         errors = sum(r["errors"] for r in rows)
@@ -197,6 +204,7 @@ def main():
                 dict(
                     complete=True,
                     recognition_device=a.recognition_device,
+                    **({"activity_framing": a.activity_framing} if a.activity_framing != "center" else {}),
                     **({"beamformer": a.beamformer} if a.beamformer != "segment" else {}),
                     sessions=rows,
                     words=words,

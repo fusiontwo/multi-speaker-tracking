@@ -885,3 +885,21 @@ PATSE의 원래 CPU 인식 서비스가 8개 전사를 저장한 뒤 메모리 �
 ```bash
 .venv/bin/python -u -m scripts.replay_patse_control_isolated "$B/patse_steering_77" .runtime/audit16_patse_77_empirical
 ```
+
+LibriCSS의 7채널 분리에서 저자 배포 함수로 1,024표본 창의 과반 활동을 구한다. 과거 9.0554% 실행은 창의 중앙 표본으로 같은 창을 판정했다. 동일 음원, 추정 RTTM, 빔포머, 시간 초기화, 인식기에서 이 처리만 바꿨다. 전체 60개를 채점할 때는 모든 출력과 원음을 다시 확인한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+M=results/manifests/sessions.jsonl
+A=results/rebuild/spatial_paper_libricss
+W=.runtime/audit16_gss_majority
+O="$B/gss_framing_rerun"
+V=.venv/bin/python
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatiospectral "$V" -m scripts.check_gss_activity_framing "$M" "$A" "$B/gss_activity_framing.json"
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatiospectral "$V" -m scripts.replay_gss_framing_excerpt "$M" "$A" "$B/gss_extractor_regression.json" .runtime/audit16_gss_framing_aligned_clock "$B/gss_framing_aligned_clock.json" --full-clock
+mkdir -p "$O"
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatiospectral "$V" -m scripts.reproduce_libricss_gss gss "$M" "$A" "$W" "$O/segment_majority_asr" --activity-framing upstream-majority
+"$V" -m scripts.replay_switching_asr "$W" "$O" --beamformer segment --activity-framing upstream-majority
+```
+
+실제 분리 실행에서는 자원 확인을 매 회의 사이에 수행하도록 위 GSS 명령에 `--session`과 고정 명단의 회의 ID를 하나씩 전달했다. CPU/GPU 인식기 관계 및 논문 비교에 적용되는 가정은 원래의 9.0554% 실험과 같다.

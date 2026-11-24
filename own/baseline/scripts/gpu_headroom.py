@@ -119,7 +119,8 @@ def main(argv):
     ramc_transfer = "scripts.audit_beyond_count" in argv and "magicdata-ramc" in argv
     large_cpu_model = not use_gpu and ("scripts.replay_patse_control_isolated" in argv
                                         or "baselines.diarizen.run" in argv and "cpu" in argv)
-    monitor_pressure = large_cpu_model or large_asr or large_nemo_batch or ramc_transfer or any(module in argv for module in (
+    framing_replay = "scripts.reproduce_libricss_gss" in argv and "upstream-majority" in argv and "--session" in argv
+    monitor_pressure = framing_replay or large_cpu_model or large_asr or large_nemo_batch or ramc_transfer or any(module in argv for module in (
         "baselines.spatiospectral_diarization.paper_libriwasn", "scripts.replay_beyond_short",
     ))
     if monitor_pressure:
@@ -127,6 +128,8 @@ def main(argv):
         admission_limit = 19*GIB if large_nemo_batch else (21*GIB if ramc_transfer else 23*GIB)
         if large_cpu_model:
             admission_limit = (16 if "scripts.replay_patse_control_isolated" in argv else 13)*GIB
+        if framing_replay:
+            admission_limit = 20*GIB
         if pressure >= 15 or charged >= admission_limit:
             print(json.dumps(dict(launch_deferred=True, user_full_psi_avg10=pressure,
                                   experiment_GiB=charged/GIB)), file=sys.stderr)

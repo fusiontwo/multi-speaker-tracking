@@ -13,9 +13,13 @@ def main():
     parser.add_argument("gss", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--initialization", choices=["time", "estimated-tf"], default="time")
+    parser.add_argument("--beamformer", choices=["segment","switching"], default="switching")
+    parser.add_argument("--activity-framing", choices=["center","upstream-majority"], default="center")
     args = parser.parse_args()
     ids = set(json.loads(Path("configs/libricss_test_roster.json").read_text())["sessions"])
-    name = "switching" if args.initialization == "time" else "switching_tf"
+    name = args.beamformer + ("_tf" if args.initialization == "estimated-tf" else "")
+    if args.activity_framing != "center":
+        name += "_majority"
     predictions = args.output / (name + "_asr")
     predictions.mkdir(parents=True, exist_ok=True)
     model = ".runtime/repro16_espnet/from_officials.zip"
@@ -31,6 +35,11 @@ def main():
             time.sleep(20)
             continue
         sid = ready[0]
+        receipt = json.loads((args.gss/sid/"receipt.json").read_text())
+        if (receipt.get("beamformer", "segment") != args.beamformer or
+                receipt.get("initialization", "time") != args.initialization or
+                receipt.get("activity_framing", "center") != args.activity_framing):
+            raise ValueError(f"Different separation condition at {sid}")
         with tempfile.TemporaryDirectory(dir=predictions) as tmp:
             stage = Path(tmp) / "prediction.json"
             command = [
@@ -51,7 +60,7 @@ def main():
     subprocess.run([
         ".venv/bin/python", "-m", "scripts.reproduce_libricss_gss", "score",
         manifest, "results/rebuild/spatial_paper_libricss", str(args.gss), str(predictions),
-        "--recognition-device", "cuda", "--beamformer", "switching",
+        "--recognition-device", "cuda", "--beamformer", args.beamformer, "--activity-framing", args.activity_framing,
         "--initialization", args.initialization, "--output", str(args.output / (name + "_score.json")),
     ], check=True)
 
