@@ -55,10 +55,10 @@ def export(grades, output):
     score = read(path)["summary"]
     paired("moss_transcribe_diarize","AISHELL-4, 20","cpCER %","15.83",100*score["estimate"],"independent scoring of stored decoding",path)
     paired("moss_transcribe_diarize","AISHELL-4, 20","CER %","14.84",100*score["chronological_CER"]["estimate"],"independent scoring of stored decoding",path)
-    path = CONFIRM/"spatex_samples.json"
+    path = CONFIRM/"spatex_all_repeats.json"
     for condition,score in read(path)["conditions"].items():
         paired("spatex",condition+", regenerated 500","reference-mic SI-SNRi dB",format(score["paper_db"],".2f"),
-               score["original_reference_mic_si_snri_db"],"official checkpoint; regeneration seeds/bytes not attributable to paper",path)
+               score["original_reference_mic_si_snri_db"],"two GPU batches agree for each of 500 regenerated inputs; original draw unverified",path)
     path = BASE/"dixtral_qa_score.json"
     score = read(path)
     for tokenizer,result in score["rougeL"].items():
@@ -93,7 +93,7 @@ def export(grades, output):
     if set(r["model"] for r in rows) != set(ledger) or len(ledger)!=16:
         raise ValueError("Every enrolled model must have an explicitly scoped result")
     with output.open("w",newline="") as stream:
-        writer = csv.DictWriter(stream,fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream,fieldnames=list(rows[0]),lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

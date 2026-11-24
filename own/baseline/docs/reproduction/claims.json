@@ -72,7 +72,9 @@
       "results/audit_16/confirm_20261125/dover_overlap/receipt.json",
       "results/audit_16/confirm_20261125/dover_rpn_weights.json",
       "results/audit_16/confirm_20261125/dover_original_ami/dataset.json",
-      "results/audit_16/confirm_20261125/dover_overlap/independent_repeat.json"
+      "results/audit_16/confirm_20261125/dover_overlap/independent_repeat.json",
+      "results/audit_16/confirm_20261125/dover_original_ami/mirror_index.json",
+      "results/audit_16/confirm_20261125/dover_original_ami/audio_incomplete.json"
     ],
     "verified_stage": "Published three RTTMs through the paper-era fusion and scoring.",
     "unresolved_paper_condition": "The author fusion outputs are reproducible from published input RTTMs. The three original audio-to-RTTM systems and their explicit oracle conditioning are not fully reconstructed."
@@ -112,7 +114,8 @@
     "evidence": [
       "results/reproduction/track_a/rescore_moss.json",
       "docs/rebuild/aishell_channel_comparison.json",
-      "results/audit_16/confirm_20261125/moss_score.json"
+      "results/audit_16/confirm_20261125/moss_score.json",
+      "results/audit_16/confirm_20261125/moss_audio_chunks.json"
     ],
     "unresolved_paper_condition": "Full AISHELL-4 predictions under eight-channel averaging miss the reported CER and cpCER. The exact paper generator and scorer combination is unconfirmed."
   },
@@ -125,9 +128,11 @@
       "results/rebuild/spatex/metrics/1_4ch_fixed.txt",
       "results/rebuild/spatex/metrics/3_var_match.txt",
       "results/rebuild/spatex/metrics/4_var_unmatch.txt",
-      "results/audit_16/confirm_20261125/spatex_samples.json"
+      "results/audit_16/confirm_20261125/spatex_samples.json",
+      "results/audit_16/confirm_20261125/spatex_all_repeats.json",
+      "results/audit_16/confirm_20261125/spatex_extrapolation/cli_comparison.json"
     ],
-    "unresolved_paper_condition": "All three regenerated 500-example sets have official inference; the original test waveform identities and displayed SI-SNRi values have not been matched."
+    "unresolved_paper_condition": "Both local GPU batches agree on every reference-mic SI-SNRi for 1,500 regenerated scenes, but none of the three mean values matches the published precision. The original waveform roster and the two complete 9–10-microphone paper results remain unverified."
   },
   "dixtral": {
     "grade": "PARTIAL",
@@ -195,7 +200,8 @@
       "results/audit_16/patse_room_pass/rooms_0077.json",
       "results/audit_16/patse_recorded/lexical_summary.json",
       "results/audit_16/web/libri_replay_doa.json",
-      "results/audit_16/confirm_20261125/patse_training_windows.json"
+      "results/audit_16/confirm_20261125/patse_training_windows.json",
+      "results/audit_16/confirm_20261125/patse_dialogue_loss.json"
     ],
     "unresolved_paper_condition": "TIGER initializes a local reconstruction. Neither final author weights nor equivalently completed and selected training and both full evaluation corpora have been established."
   },

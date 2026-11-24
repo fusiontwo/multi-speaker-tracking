@@ -69,18 +69,23 @@ def fetch_audio(url, dest):
         raise ValueError("Incomplete source audio")
 
 
-def train_audio(sid, folder):
-    url = f"{MIRROR}/{sid}/audio/{sid}.Mix-Headset.wav"
+def train_audio(sid, folder, *, url=None, download=fetch_audio, expected_sha=None):
+    url = url or f"{MIRROR}/{sid}/audio/{sid}.Mix-Headset.wav"
     dest = folder / (sid + ".flac")
     proof = folder / (sid + ".json")
     if dest.exists() and proof.exists():
         row = json.loads(proof.read_text())
         if row["flac_sha256"] != sha256_file(dest) or row["source"] != url:
             raise ValueError(f"Changed saved original for {sid}")
+        if expected_sha is not None and row["wav_sha256"] != expected_sha:
+            raise ValueError(f"Changed source WAV for {sid}")
         return row
     with tempfile.TemporaryDirectory(dir=folder) as work:
         wav, compressed = Path(work)/"original.wav", Path(work)/"audio.flac"
-        fetch_audio(url, wav)
+        download(url, wav)
+        wav_sha = sha256_file(wav)
+        if expected_sha is not None and wav_sha != expected_sha:
+            raise ValueError(f"Source WAV digest mismatch for {sid}")
         with sf.SoundFile(wav) as a:
             if (a.channels,a.samplerate,a.subtype) != (1,16000,"PCM_16"):
                 raise ValueError(f"Unexpected headset format for {sid}")
@@ -91,7 +96,7 @@ def train_audio(sid, folder):
         with sf.SoundFile(wav) as a, sf.SoundFile(compressed) as b:
             if len(a) != len(b) or any(not np.array_equal(x,b.read(len(x),dtype="int16")) for x in a.blocks(blocksize=65536,dtype="int16")):
                 raise ValueError(f"Lossless conversion mismatch for {sid}")
-        row = dict(session=sid, source=url, wav_sha256=sha256_file(wav), flac_sha256=sha256_file(compressed), frames=frames)
+        row = dict(session=sid, source=url, wav_sha256=wav_sha, flac_sha256=sha256_file(compressed), frames=frames)
         compressed.replace(dest)
         staged = Path(work)/"receipt.json"
         staged.write_text(json.dumps(row, indent=2)+"\n")

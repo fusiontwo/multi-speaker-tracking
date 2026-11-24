@@ -447,3 +447,31 @@ bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dep
 ```bash
 python3 -m scripts.export_reproduction_scores results/reproduction/grades.json "$OUT/measured_conditions.csv"
 ```
+
+DOVER의 원 AMI WAV와 대조한 고정 미러에서 학습 음원을 받고, 각 회의의 40차 MFCC와 silence/single/overlap 목표를 생성한다. 원 Kaldi 학습의 8→12 작업은 GPU 하나에서 순차 실행하며 native iteration 경계에 체크포인트를 쓴다.
+
+```bash
+RECIPE=.runtime/repro16_sources/kaldi_overlap/egs/ami/s5c
+DATA=data_external/dover_ami_training
+ANN="$OUT/dover_original_ami"
+DETECTOR=.runtime/audit16_dover_detector
+"$PY" -m scripts.acquire_dover_ami_mirror "$DATA" "$ANN"
+bash scripts/run_rebuild_guarded.sh "$PY" -u -m scripts.prepare_dover_overlap_training "$RECIPE" .kaldi/bin .runtime/audit16_dover_overlap_env/bin/python "$DATA/train_audio_mirror" "$ANN" "$DETECTOR" "$ANN/training_features.json"
+conda create -y -p "$PWD/.runtime/audit16_kaldi_gpu" --override-channels -c conda-forge 'kaldi=5.5.1172=cuda129h1c2ad95_5'
+bash scripts/train_dover_overlap_kaldi.sh "$RECIPE" "$DETECTOR" .runtime/audit16_kaldi_gpu .runtime/audit16_dover_overlap_env "$ANN/training_features.json"
+```
+
+SPATEX의 원 1,500개 장면 검산과 추가 9·10채널 평가를 실행한다. 2초 PCM16 음원, 기준 마이크, 알려진 방향 및 원 신경망을 사용한다. 독립적인 9·10채널 파형 비교에는 먼저 두 공개 CLI 출력을 저장한다.
+
+```bash
+python3 -m scripts.verify_spatex_samples results/audit_16/spatex_full/details results/audit_16/spatex_gpu_repeat/details .runtime/audit16_spatex/audio "$OUT/spatex_all_repeats.json"
+AUDIO=.runtime/audit16_spatex_extrapolation
+EX="$OUT/spatex_extrapolation"
+bash scripts/replay_spatex_extrapolation.sh .runtime/audit16_spatex/source ../acoustic*/data/LibriSpeech "$AUDIO" "$EX"
+for n in 9 10; do
+  d="$AUDIO/seg_2s/matched_${n}mic"
+  az=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["azim_deg"])' "$d/meta/000000.json")
+  bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatex .venv-gpu/bin/python -m baselines.spatex.run --mixture "$d/mixture/000000.wav" --geometry "$d/meta/000000.json" --azimuth "$az" --output "$AUDIO/cli_${n}.wav"
+done
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatex .venv-gpu/bin/python -m scripts.check_spatex_extrapolation_cli vendor/spatex "$AUDIO" "$EX/cli_comparison.json"
+```

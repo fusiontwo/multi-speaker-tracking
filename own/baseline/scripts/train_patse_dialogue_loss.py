@@ -59,6 +59,7 @@ def main():
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--train-rooms", type=int, default=1)
+    parser.add_argument("--strict-determinism", action="store_true")
     args = parser.parse_args()
     if args.checkpoint.exists() or args.receipt.exists():
         raise FileExistsError("Specify new checkpoint and receipt paths")
@@ -69,6 +70,9 @@ def main():
     if sha256_file(parent) != proof["checkpoint_sha256"] or sha256_file(plan) != json.loads((ROOT/"plan.json").read_text())["plan_sha256"]:
         raise ValueError("Changed initial checkpoint or scene plan")
     model, _ = pretrained_backbone_model(device="cuda")
+    if args.strict_determinism:
+        from baselines.patse.deterministic_pool import install
+        install()
     # Outer activation recomputation must not advance running statistics twice.
     if any(getattr(m, "track_running_stats", False) for m in model.modules()):
         raise ValueError("Unaccounted state in the model's checkpointed forward")
@@ -115,7 +119,7 @@ def main():
     atomic_save(dict(kind="patse_dialogue_loss", config=model.configuration(), state_dict=model.state_dict(),
                      optimizer=opt.state_dict(), parent_sha256=proof["checkpoint_sha256"], train_rooms=[r["session"] for r in rows]),
                 args.checkpoint)
-    result = dict(seed=2026, plan_sha256=sha256_file(plan), parent_sha256=proof["checkpoint_sha256"],
+    result = dict(seed=2026, strict_determinism=args.strict_determinism, plan_sha256=sha256_file(plan), parent_sha256=proof["checkpoint_sha256"],
                   checkpoint_sha256=sha256_file(args.checkpoint), training=rows,
                   dev=dict(session=dev["session"], render=dev_room[-1], before=before, after=after),
                   conditioning="Same native 4 s / 2 s network and midpoint seams. Apply original Eq.12-14 to each "
