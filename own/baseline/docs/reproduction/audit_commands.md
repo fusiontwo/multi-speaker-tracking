@@ -742,9 +742,9 @@ AMI 시험의 16개 headset mix를 별도의 원 WAV 배포판에서 확보해 �
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.verify_ami_headset_transport docs/rebuild/ami_ihm.json "$OUT/ami_headset_pcm.json"
 M=data_external/magicdata_ramc/test_transport/paper_test/test_manifest.jsonl
 E=.runtime/audit16_beyond_cpu_clean/bin/python
-bash scripts/run_rebuild_guarded.sh env PYTHONHASHSEED=23 "$E" -m scripts.audit_beyond_count .runtime/audit16_beyond_64_pretrain/latest.pt "$OUT/beyond_ramc_clean" --dataset magicdata-ramc --manifest "$M" --memory-efficient-attention --reverse
-bash scripts/run_rebuild_guarded.sh "$E" -m scripts.verify_beyond_native "$M" "$OUT/beyond_ramc_clean" --dataset magicdata-ramc
-bash scripts/run_rebuild_guarded.sh "$E" -m scripts.compare_beyond_environments "$OUT/beyond_ramc_1024" "$OUT/beyond_ramc_clean" "$OUT/beyond_ramc_environments.json" --ramc-transport "$OUT/ramc_test_transport.json"
+bash scripts/run_rebuild_guarded.sh env PYTHONHASHSEED=23 MALLOC_ARENA_MAX=2 "$E" -m scripts.audit_beyond_count .runtime/audit16_beyond_64_pretrain/latest.pt "$OUT/beyond_ramc_clean_isolated" --dataset magicdata-ramc --manifest "$M" --memory-efficient-attention --reverse --isolate-recordings
+bash scripts/run_rebuild_guarded.sh "$E" -m scripts.verify_beyond_native "$M" "$OUT/beyond_ramc_clean_isolated" --dataset magicdata-ramc
+bash scripts/run_rebuild_guarded.sh "$E" -m scripts.compare_beyond_environments "$OUT/beyond_ramc_1024" "$OUT/beyond_ramc_clean_isolated" "$OUT/beyond_ramc_environments.json" --ramc-transport "$OUT/ramc_test_transport.json"
 ```
 
 OpenSLR 123 원 전체 압축 파일은 15,470,673,657바이트와 등록 SHA-256을 검사한다. 출판자 디렉터리의 모든 TXT를 원 RTTM 생성기에 전달하며, 시험 43 WAV는 이미 검증한 사본을 재사용한다. 학습·개발 WAV는 원본에서 int16 샘플을 하나씩 대조한 FLAC으로 저장한다. 이어지는 명령은 세 도메인의 전체 원음이 학습·개발·시험 사이에 중복되는지 확인한다.
@@ -758,3 +758,9 @@ bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.check_beyond_split_audio "$
 ```
 
 소스 클린 테스트는 Git에 기록된 LFS 포인터를 사용한다. 별도로 검증한 모델 가중치와 데이터 경로는 기존과 같이 연결한다. 완료한 16개 checkout에서 같은 613,056,028바이트 배포 묶음이 반복 저장된 것을 원본 SHA-256 및 각 Git revision의 포인터와 대조하고 9.135 GiB의 복사본을 회수했다. [파일별 기록](../../results/audit_16/confirm_20261125/clean_checkout_lfs_reclamation.json)
+
+Spatio-spectral의 무음 분할 예외는 전사 결과와 상관없이 원 파형의 길이와 에너지 창으로 찾는다. 이 구간들을 생략한 경우까지 동일한 60개 회의와 단어 분모에서 재채점한다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.check_gss_pause_impact results/manifests/sessions.jsonl "$OUT/clean_gss.json" .runtime/repro16_gss_corpus results/reproduction/track_a/gss_gpu_corpus "$OUT/gss_pause_impact.json"
+```

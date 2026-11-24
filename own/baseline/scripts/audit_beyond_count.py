@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -36,6 +37,7 @@ def main():
     parser.add_argument("--rescore-to", type=Path, help="Independently score saved predictions in output and write a separate report")
     parser.add_argument("--memory-efficient-attention", action="store_true")
     parser.add_argument("--reverse", action="store_true", help="Process the same registered recordings in reverse order")
+    parser.add_argument("--isolate-recordings", action="store_true", help="Release the CPU process and all audio buffers between complete recordings")
     args = parser.parse_args()
     manifest = args.manifest
     cohort = [s for s in read_jsonl(manifest) if s["dataset"] == args.dataset and s["split"] == "test"]
@@ -56,12 +58,27 @@ def main():
     else:
         args.output.mkdir(parents=True, exist_ok=False)
         write_jsonl(inputs, rows)
-        subprocess.run([
+        command = [
             sys.executable, "-m", "baselines.beyond_der.run", "infer", "--manifest", str(inputs),
             "--checkpoint", str(args.checkpoint), "--dataset", args.dataset, "--split", "test",
-            "--output", str(predictions), "--device", args.device, "--run-id", "count-transfer",
+            "--device", args.device, "--run-id", "count-transfer",
             *(["--memory-efficient-attention"] if args.memory_efficient_attention else []),
-        ], check=True)
+        ]
+        if args.isolate_recordings:
+            with predictions.with_suffix(".partial").open("xb") as joined:
+                for row in rows:
+                    part = args.output / (row["session"] + ".jsonl")
+                    subprocess.run([*command, "--session", row["session"], "--output", str(part)], check=True)
+                    output, = read_jsonl(part)
+                    if output["session"] != row["session"]:
+                        raise ValueError("Unexpected session in isolated inference")
+                    with part.open("rb") as stream:
+                        shutil.copyfileobj(stream, joined)
+                    joined.flush()
+                    part.unlink()
+            predictions.with_suffix(".partial").replace(predictions)
+        else:
+            subprocess.run([*command, "--output", str(predictions)], check=True)
     scores = {}
     weights = digest(args.checkpoint)
     expected_backend = "pytorch_full_context_flash_sdpa" if args.memory_efficient_attention else "pytorch_native"
