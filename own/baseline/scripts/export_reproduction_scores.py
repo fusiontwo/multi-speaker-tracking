@@ -252,12 +252,13 @@ def export(grades, output):
         row("beyond_der",f"VoxConverse registered dev 41 after 1 epoch from {entry['pretraining_updates']} updates",
             "", "", "DER %", entry["DER_percent"],False,
             "first-epoch developer-split validation, 155 train and no test examples; no published target",path)
-    path = CONFIRM/"beyond_joint_two_dev/score.json"
-    joint = read(path)
-    for corpus, entry in joint["by_corpus"].items():
-        row("beyond_der",f"First epoch after joint training, {corpus} development {entry['recordings']}",
-            "", "", "DER %", entry["DER_percent"],False,
-            f"local serial batch normalization, {joint['training']} train, {joint['updates']} updates",path)
+    for domain_count in ("two","three"):
+        path = CONFIRM/f"beyond_joint_{domain_count}_dev/score.json"
+        joint = read(path)
+        for corpus, entry in joint["by_corpus"].items():
+            row("beyond_der",f"First epoch after {domain_count}-domain training, {corpus} development {entry['recordings']}",
+                "", "", "DER %", entry["DER_percent"],False,
+                f"local serial batch normalization, {joint['training']} train, {joint['updates']} updates",path)
     path = CONFIRM/"beyond_ramc_1024/score.json"
     ramc = read(path)
     if (ramc["recordings"] != 43 or ramc["crowded"]["recordings"] != 0

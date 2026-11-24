@@ -4,6 +4,7 @@ import argparse
 import csv
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+import fcntl
 import json
 from pathlib import Path
 import subprocess
@@ -90,27 +91,17 @@ def main():
         receipt = work / "receipt.json"
         dest = a.predictions / (sid + ".json")
         if a.stage == "gss" and not receipt.is_file():
-            with tempfile.TemporaryDirectory(dir=a.gss) as tmp:
-                stage = Path(tmp) / "separation"
-                subprocess.run(
-                    [
-                        sys.executable,
-                        "-m",
-                        "evaluation.rebuild.libricss_gss",
-                        str(a.manifest),
-                        str(a.activity),
-                        sid,
-                        str(stage),
-                        "--beamformer",
-                        a.beamformer,
-                        "--initialization",
-                        a.initialization,
-                        "--activity-framing",
-                        a.activity_framing,
-                    ],
-                    check=True,
-                )
-                stage.rename(work)
+            partial = a.gss/".partial"
+            partial.mkdir(exist_ok=True)
+            with (partial/(sid+".lock")).open("a") as lock:
+                fcntl.flock(lock,fcntl.LOCK_EX)
+                if not receipt.is_file():
+                    stage = partial/sid
+                    subprocess.run([sys.executable, "-m", "evaluation.rebuild.libricss_gss",
+                                    str(a.manifest), str(a.activity), sid, str(stage),
+                                    "--beamformer", a.beamformer, "--initialization", a.initialization,
+                                    "--activity-framing", a.activity_framing, "--resume-speakers"],check=True)
+                    stage.rename(work)
         r = json.loads(receipt.read_text())
         if (
             r.get("beamformer", "segment") != a.beamformer

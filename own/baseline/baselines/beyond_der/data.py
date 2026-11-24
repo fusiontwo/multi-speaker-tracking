@@ -59,9 +59,14 @@ def targets(utterances, frames, offset=0., frame_shift=.01):
     speakers = sorted({str(u['speaker']) for u in utterances
                        if u['end'] > offset and u['start'] < offset+frames*frame_shift})
     y = torch.zeros(frames, len(speakers))
-    for u in utterances:
-        if str(u['speaker']) in speakers:
-            y[(centres >= u['start']) & (centres < u['end']), speakers.index(str(u['speaker']))] = 1
+    slots = {speaker: i for i, speaker in enumerate(speakers)}
+    turns = [u for u in utterances if str(u['speaker']) in slots and u['start'] < u['end']]
+    if turns:
+        # Left insertion at both boundaries preserves the half-open recording clock.
+        boundaries = centres.new_tensor([[u['start'], u['end']] for u in turns])
+        intervals = torch.searchsorted(centres, boundaries).tolist()
+        for turn, (first, last) in zip(turns, intervals):
+            y[first:last, slots[str(turn['speaker'])]] = 1
     keep = y.any(dim=0)
     return y[:, keep], [s for s, k in zip(speakers, keep) if k]
 

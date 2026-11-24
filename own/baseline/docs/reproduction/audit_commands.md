@@ -964,3 +964,19 @@ S=overlap_ratio_0.0_sil0.1_0.5_session0_actual0.0
 .venv/bin/python -m scripts.compare_gss_framing_asr results/manifests/sessions.jsonl "$B/gss_framing_rerun/first_meeting.json" results/reproduction/track_a/gss_cpu_gpu_comparison.json "results/reproduction/track_a/gss_corpus/$S.json" "$B/gss_framing_rerun/first_cpu_upstream-majority.json" "$OUT/first_cpu_score.json"
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.acquire_beyond_ami_sdm .runtime/repro16_sources/ami_diarization_history data_external/ami_sdm_train_dev "$OUT/beyond_ami_sdm_train_dev.json"
 ```
+
+3개 도메인 학습 결과와 라벨 최적화를 다음 명령으로 재검증한다. 라벨 비교에는 실제로 학습할 때 기록한 프레임 수, 시작 시각, 화자 순서와 SHA-256을 사용한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages .venv-gpu/bin/python -m scripts.verify_beyond_frame_targets "$B/beyond_ami_vox_ramc/train_dev.jsonl" "$B/beyond_joint_three_dev/feature_evidence.json" /tmp/beyond-three-domains-labels.json
+.venv/bin/python -m scripts.score_beyond_joint_dev .runtime/audit16_beyond_joint_ramc /tmp/beyond-three-domains-score.json
+bash scripts/replay_beyond_four_domains.sh "$B" "$B/beyond_ami_vox_ramc_aishell_sdm" .runtime/audit16_beyond_joint_training/five_domain_alpha1 --with-ami-sdm
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatiospectral .venv/bin/python -m scripts.verify_gss_speaker_resume results/manifests/sessions.jsonl results/rebuild/spatial_paper_libricss /tmp/gss-speaker-resume /tmp/gss-speaker-resume.json
+```
+
+AMI SDM의 직접 원본 대조는 OpenSLR의 Array1-01 압축 파일을 스트리밍하며 회의별 WAV 바이트의 SHA-256을 계산한다. 마지막 gzip CRC 및 전체 바이트 수를 검사한 뒤 복원한 학습 134개, 개발 18개, 시험 16개와 비교한다. [OpenSLR SLR16](https://openslr.org/16/)
+
+```bash
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -u -m scripts.verify_ami_sdm_originals "$B/beyond_ami_sdm_original_members" "$B/beyond_ami_sdm_train_dev.json" results/audit_16/ami_audio.json "$B/beyond_ami_sdm_openslr.json"
+```
