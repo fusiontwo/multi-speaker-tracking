@@ -15,10 +15,13 @@ from common.file_hash import sha256_file
 MIRRORS = (
     "https://openslr.elda.org/resources/123/MagicData-RAMC.tar.gz",
     "https://openslr.trmal.net/resources/123/MagicData-RAMC.tar.gz",
+    "https://openslr.magicdatatech.com/resources/123/MagicData-RAMC.tar.gz",
 )
 SIZE = 15470673657
 ETAG = '"39a1fbef9-5dce8b0c5c27a"'
 BLOCK = 8 << 20
+# Independently streamed from OpenSLR with the gzip trailer checked in ramc_archive_identity.
+ARCHIVE_SHA256 = "65d2ff24cc3cd1312d70a008387abea81fd24aa82ac52b18cd1f8630107dc3e5"
 
 
 def fetch(index):
@@ -86,14 +89,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("receipt", type=Path)
-    parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--workers", type=int, default=3)
     args = parser.parse_args()
     if args.workers < 1:
         parser.error("Positive worker count required")
     args.directory.mkdir(parents=True, exist_ok=True)
     archive = acquire(args.directory, args.workers)
-    if archive.stat().st_size != SIZE:
-        raise ValueError("Wrong archive size")
+    if archive.stat().st_size != SIZE or sha256_file(archive) != ARCHIVE_SHA256:
+        raise ValueError("Archive differs from the independent full OpenSLR acquisition")
     inventory = {}
     with gzip.open(archive, "rb") as compressed, tarfile.open(fileobj=compressed, mode="r|") as tar:
         for member in tar:
@@ -113,7 +116,7 @@ def main():
                 inventory[name]["sha256"] = sha256_file(dest)
         while compressed.read(1 << 20):
             pass  # Verify the gzip trailer after the tar end marker.
-    result = dict(sources=MIRRORS, public_etag=ETAG, bytes=SIZE, archive_sha256=sha256_file(archive),
+    result = dict(sources=MIRRORS, public_etag=ETAG, bytes=SIZE, archive_sha256=ARCHIVE_SHA256,
                   gzip_crc_verified=True, files=inventory, license="CC BY-NC-ND 4.0")
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     args.receipt.write_text(json.dumps(result, indent=2) + "\n")

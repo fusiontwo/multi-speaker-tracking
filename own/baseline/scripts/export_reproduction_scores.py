@@ -50,6 +50,10 @@ def export(grades, output):
         paired("nemotron3_diarization",title,"DER %",target,read(path)["dscore_DER_percent"],"official inference, dscore on full split",path)
     path = Path("results/reproduction/track_a/dover_paper.json")
     paired("dover_lap","AMI IHM, 16, published 3 RTTMs as input","DER %","20.5",read(path)["independent_dscore_pct"],"paper-era fusion; upstream outputs supplied",path)
+    path = CONFIRM/"dover_table1_author/score.json"
+    for name, result in read(path)["scores"].items():
+        paired("dover_lap","Table 1 test, AMI IHM 16, "+name,"DER %",str(result["paper_DER_percent"]),
+               result["dscore_DER_percent"],"paper-era component RTTM, direct native NIST and dscore; inputs supplied",path)
     path = CONFIRM/"dover_rpn_first4/score.json"
     for label in ("author", "local"):
         row("dover_lap",f"AMI EN2002a–d, {label} RPN + author SC/VB; paper used 16 meetings",
@@ -138,6 +142,11 @@ def export(grades, output):
     for metric,target,measured in [("DER %","16.67",100*score["DER"]),("exact count %","41.6",100*score["exact"])]:
         row("beyond_der","NOTSOFAR 129; 64-scene 1024-update precursor, paper pooled crowded hybrid",metric,target,
             metric,measured,False,"full reverse-order raw inference, unchanged 0.5 thresholds, native md-eval parity",path)
+    path = CONFIRM/"beyond_environment_comparison.json"
+    repeat = read(path)
+    row("beyond_der","NOTSOFAR 129, separate CPU installation, 1024-update local precursor",
+        "DER %","16.67","DER %",repeat["DER_percent"][1],False,
+        "full raw PyTorch 2.5.1 CPU inference and NIST scoring; paper used pooled crowded hybrid",path)
     if set(r["model"] for r in rows) != set(ledger) or len(ledger)!=16:
         raise ValueError("Every enrolled model must have an explicitly scoped result")
     with output.open("w",newline="") as stream:

@@ -654,3 +654,22 @@ Beyond DER는 3 GiB 서비스 상한 안에서 NOTSOFAR 등록 녹음 129개(최
 ```bash
 bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -u -m scripts.replay_beyond_short .runtime/audit16_beyond_64_pretrain/latest.pt "$OUT/beyond_64_nsf_reverse"
 ```
+
+아래는 별도로 설치한 CPU PyTorch에서 NOTSOFAR 전수를 검증하고, 원 논문 표와 원 입력의 집계를 확인하는 명령이다. 출력 디렉터리는 새 경로를 사용한다.
+
+```bash
+CLEAN="$WORK/beyond_cpu_clean"
+"$PY" -m venv "$CLEAN"
+"$CLEAN/bin/python" -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.5.1+cpu' 'torchaudio==2.5.1+cpu'
+"$CLEAN/bin/python" -m pip install -r results/audit_16/confirm_20261125/beyond_cpu_requirements.txt
+"$CLEAN/bin/python" -m pip check
+bash scripts/run_rebuild_guarded.sh "$CLEAN/bin/python" -u -m scripts.replay_beyond_short .runtime/audit16_beyond_64_pretrain/latest.pt "$OUT/beyond_clean"
+"$CLEAN/bin/python" -m scripts.compare_beyond_environments "$OUT/beyond_64_nsf_reverse" "$OUT/beyond_clean" "$OUT/beyond_environment_comparison.json"
+"$PY" -m scripts.prepare_beyond_joint_domains .runtime/repro16_sources/ami_diarization_history "$OUT/beyond_ami_vox"
+"$PY" -m scripts.check_beyond_split_audio "$OUT/beyond_ami_vox/train_dev.jsonl" "$OUT/beyond_ami_vox/audio_identity.json"
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -u -m baselines.beyond_der.train_cached --manifest "$OUT/beyond_ami_vox/train_dev.jsonl" --datasets ami-mix voxconverse --config baselines/beyond_der/train_config.json --output "$WORK/joint_alpha1" --initialize .runtime/audit16_beyond_64_pretrain/latest.pt --seed 2026 --threads 1 --stop-after-epoch 1
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.replay_dover_table1 .runtime/repro16_sources/dover_paper "$OUT/dover_table1_author" --perl-lib .runtime/repro16_dover_old/perl5
+"$PY" -m scripts.check_patse_table2 results/audit_16/web/libri_replay_doa.json .runtime/audit16_web/patse_final.pdf "$OUT/patse_table2_weighting.json"
+```
+
+혼합 학습에서 등록한 단계는 α=1에서 150 epoch, 개발 DER 상위 10개 가중치 산술평균, 그 결과로 초기화한 α=2에서 150 epoch다. 이후 각 epoch는 같은 학습 출력에 `--resume --stop-after-epoch EPOCH`를 사용한다. 이 실험은 두 도메인, 로컬 사전학습, 녹음별 batch normalization을 사용한다.
