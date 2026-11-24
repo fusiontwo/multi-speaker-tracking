@@ -86,11 +86,11 @@ def prepare(s,rec,d,front,corpus):
     return counts
 
 
-def device(key,s,source_sha,keep_model):
-    sid,dev=key.split('/');split=s['split'];d=OUT/split/key;out=d/'adapted';out.mkdir(exist_ok=True)
+def device(key,s,source_sha,keep_model, root=OUT, teacher=TEACHER):
+    sid,dev=key.split('/');split=s['split'];d=root/split/key;out=d/'adapted';out.mkdir(exist_ok=True)
     synthesis=d/'synthesis/complete.json';parent=SC/split/key;words=NATIVE/split/key
     if digest(synthesis)!=source_sha:raise ValueError('Changed target-device synthesis')
-    signature=dict(synthesis=source_sha,teacher=digest(TEACHER/'selected.pt'),parent=digest(parent/'complete.json'),
+    signature=dict(synthesis=source_sha,teacher=digest(teacher/'selected.pt'),parent=digest(parent/'complete.json'),
                    words=digest(words/'complete.json'),runner=digest(__file__),optimizer=digest('baselines/mca_dcf_ds/train_adaptation.py'))
     marker=out/'complete.json'
     if marker.exists():
@@ -98,7 +98,11 @@ def device(key,s,source_sha,keep_model):
         if signature!=r['inputs'] or any(digest(out/p)!=h for p,h in r['files'].items()):raise ValueError('Changed adapted result')
         return r
     src=read(synthesis);rec=next(r for r in s['recordings'] if r['recording']==dev)
-    work=Path('/dev/shm/multispeaker_notsofar_device_kd')/split/sid/dev;work.mkdir(parents=True,exist_ok=True)
+    work=Path('/dev/shm/multispeaker_notsofar_device_kd')
+    if root != OUT:
+        import hashlib
+        work=work/hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:16]
+    work=work/split/sid/dev;work.mkdir(parents=True,exist_ok=True)
     front=work/'front';corpus=work/'corpus';corpus.mkdir(exist_ok=True)
     tic=time.perf_counter()
     if not (front/'metadata.json').exists():
@@ -118,7 +122,7 @@ def device(key,s,source_sha,keep_model):
         save(marker,result);shutil.rmtree(work);return result
     train=work/'optimization'
     args=[sys.executable,'-u','-m','baselines.mca_dcf_ds.train_adaptation','--corpus',str(corpus),'--student',str(PARENT),
-          '--teacher',str(TEACHER/'selected.pt'),'--teacher-manifest',str(TEACHER/'teacher_manifest.json'),
+          '--teacher',str(teacher/'selected.pt'),'--teacher-manifest',str(teacher/'teacher_manifest.json'),
           '--batch-size','4','--output',str(train),'--resume']
     if not (train/'completion.json').exists():
         with (out/'training.log').open('a') as log:subprocess.run(args,check=True,stdout=log,stderr=subprocess.STDOUT)
@@ -149,7 +153,7 @@ def device(key,s,source_sha,keep_model):
                 print(json.dumps(row,allow_nan=False),file=stream)
     save(out/'metrics.json',metrics);save(out/'commands.json',dict(training=args))
     for n in ['completion.json','epochs.json','protocol.json']:shutil.copyfile(train/n,out/('training_'+n))
-    subprocess.run(['.venv/bin/python','-m','experiments.notsofar_device_kd','--split',split,'--grade-device',key],check=True)
+    subprocess.run(['.venv/bin/python','-m','experiments.notsofar_device_kd','--split',split,'--grade-device',key,'--output',str(root)],check=True)
     files+=['posterior.npz','profiles.json','turns.jsonl.gz','metrics.json','commands.json','training_completion.json','training_epochs.json','training_protocol.json','organizer/'+split+'/'+sid+'/scores.json']
     if keep_model:
         saved=torch.load(weight,map_location='cpu',weights_only=True)
@@ -167,16 +171,40 @@ def device(key,s,source_sha,keep_model):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--split',required=True,choices=['dev','test']);p.add_argument('--first-pair',action='store_true')
-    p.add_argument('--grade-device');a=p.parse_args()
+    p.add_argument('--grade-device')
+    p.add_argument('--replay-device', help='Replay a previously synthesized device in a separate output directory')
+    p.add_argument('--output', type=Path, default=OUT)
+    p.add_argument('--teacher', type=Path, default=TEACHER)
+    a=p.parse_args()
     sessions={s['session']:s for s in read_jsonl(MANIFEST) if s['dataset']=='notsofar' and s['split']==a.split}
     if a.grade_device:
         from experiments import notsofar_original_word_scorer as organizer
         sid,dev=a.grade_device.split('/')
         if dev not in {r['recording'] for r in sessions[sid]['recordings']}:raise ValueError('Unknown recording')
-        d=OUT/a.split/sid/dev/'adapted'
+        d=a.output/a.split/sid/dev/'adapted'
         with patch.object(organizer,'OUT',d/'organizer'):
             organizer.grade(NATIVE/a.split/sid/dev,sessions[sid],read(d/'profiles.json'))
         return
+    if a.replay_device:
+        if a.output.resolve() == OUT.resolve():
+            p.error('--replay-device needs a separate output directory')
+        cohort=read(OUT/a.split/('scores_first_pair' if a.first_pair else 'scores')/'synthesis.json')
+        source_sha=cohort['receipts'][a.replay_device]
+        sid, dev=a.replay_device.split('/')
+        source=(OUT/a.split/sid/dev/'synthesis').resolve()
+        if digest(source/'complete.json') != source_sha:
+            raise ValueError('Source synthesis is different from registered recipe')
+        folder=a.output/a.split/sid/dev
+        folder.mkdir(exist_ok=True, parents=True)
+        link=folder/'synthesis'
+        if not link.exists():
+            link.symlink_to(source, target_is_directory=True)
+        if link.resolve()!=source:
+            raise ValueError('Unexpected replay synthesis directory')
+        device(a.replay_device,sessions[sid],source_sha,True,root=a.output,teacher=a.teacher)
+        return
+    if a.output != OUT or a.teacher != TEACHER:
+        p.error('Set --replay-device when overriding the adaptation run')
     folder=OUT/a.split/('scores_first_pair' if a.first_pair else 'scores')
     cohort=read(folder/'synthesis.json')
     if a.split=='test' and not (OUT/'dev/scores/KD.json').exists():raise ValueError('Development integration required')

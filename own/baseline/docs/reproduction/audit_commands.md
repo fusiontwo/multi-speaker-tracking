@@ -137,3 +137,26 @@ done
 ```
 
 Spatio-spectral의 개발 6개 시간·주파수 마스크 초기화 조건에서는 위 7채널 명령의 활동 경로에 `$OUT/blind_diarization`을 주고 `--beamformer switching --initialization estimated-tf`로 실행한다. 독립적으로 얻은 실제 채널 간 지연을 회의별 영수증에 포함한다. [선행연구](https://arxiv.org/abs/2311.15597)
+
+## 원음 복원 및 추가 대조 실험
+
+```bash
+env PYTHONPATH=.runtime/audit16_smstool:.runtime/repro16_sources/sms_wsj:.runtime/spatiospectral SLURM_STEP_NUM_TASKS=1 \
+  "$PY" -m scripts.recover_arraydps_demo_inputs "$WORK/sms_demo" "$OUT/web/array_demo_render.json"
+"$PY" -m scripts.replay_arraydps_demos "$OUT/web/array_demo_render.json" "$WORK/sms_demo/manifest.jsonl" "$OUT/array_demo_fresh"
+bash scripts/replay_mca_adaptation.sh "$WORK/mca_teacher" "$WORK/mca_adapt"
+"$PY" -m scripts.acquire_beyond_voxconverse data_external/beyond_voxconverse "$OUT/web/beyond_voxconverse.json"
+bash scripts/replay_beyond_voxconverse.sh data_external/beyond_voxconverse/manifest.jsonl "$OUT/pretrain/latest.pt" "$WORK/beyond_vox" "$OUT"
+```
+
+ArrayDPS는 저자가 올린 무향 PCM 10개와 공개 `sms_wsj`의 ID 기반 난수·이득·잡음·6채널 RIR로 5개 입력을 생성한다. 원 혼합 및 원 개별 화상 첫 채널은 생성 후 검증에 사용한다. 원 데모가 선택한 예제 전체에서 채널 0/2/4와 400 step, 5 trial을 고정했다. [저자 데모](https://arraydps.github.io/ArrayDPSDemo/) · [방향·파형 검증](../../results/audit_16/web/array_demo_render.json)
+
+VoxConverse는 저자의 216개 개발 원음과 232개 테스트 원음을 재취득해 원 MD5와 주석 ID를 검증한다. 개발 자료의 80:20 분할 순서는 `SHA256(2026/<recording>)`이다. 학습기의 8인 한도 밖인 예제별 제외 사유도 남긴다. 이번 학습은 Beyond DER 원 설정 중 VoxConverse 한 도메인에 해당한다. 체크포인트는 개발 회의의 추정 화자 수 DER로 선택한다. [VoxConverse 공식 다운로드와 MD5](https://mm.kaist.ac.kr/datasets/voxconverse/)
+
+LS-EEND는 저자의 batch forward와 10 ms frame-domain scorer도 실행한다. 모델은 음원만 입력받는다. 각각 DiariZen과 BUT only_words의 AMI 참조를 Kaldi 형식으로 만들어 후속 채점에 전달한다.
+
+```bash
+"$PY" -m pip install --no-deps --target "$WORK/lsdeps" pyannote.metrics==3.2.1 pyannote.core==5.0.0 pyannote.database==5.1.3 docopt==0.6.2
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH="$WORK/lsdeps:.runtime/ls_eend:.runtime/dicow_scoring:.venv/lib/python3.11/site-packages" \
+  CUDA_VISIBLE_DEVICES= "$GPU" -m scripts.replay_ls_eend_native "$OUT/ls_native" "$WORK/ls_native"
+```

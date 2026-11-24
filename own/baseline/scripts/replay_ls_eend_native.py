@@ -1,0 +1,102 @@
+"""Run the released AMI batch model and its frame-domain DER scorer on all 16 headset mixtures."""
+import argparse
+from collections import defaultdict
+import importlib.util
+import json
+from pathlib import Path
+import sys
+
+import h5py
+import hyperpyyaml
+import numpy as np
+from scipy.signal import resample_poly
+import soundfile as sf
+import torch
+
+from baselines.ls_eend.ami import AMI_SHA256
+from baselines.ls_eend.run import UPSTREAM
+from evaluation.io import digest
+from evaluation.rebuild.benchmark import registered_ids
+
+
+def native_score(data, hyp, config, scorer):
+    from pyannote.metrics.diarization import DiarizationErrorRate
+    config["data"]["val_data_dir"] = str(data)
+    metric = DiarizationErrorRate(collar=0, skip_overlap=False)
+    scorer.gen_ref(config, str(hyp), metric, threshold=.5, median=1)
+    return dict(DER=abs(metric), components={k:float(v) for k,v in metric.accumulated_.items()},
+                recordings=len(metric.results_))
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("output",type=Path); p.add_argument("work",type=Path)
+    args=p.parse_args(); args.output.mkdir(exist_ok=True,parents=True); args.work.mkdir(exist_ok=True,parents=True)
+    sys.path.insert(0,str(UPSTREAM))
+    import streaming_infer_dia as release
+    path=UPSTREAM/"metrics.py"
+    spec=importlib.util.spec_from_file_location("ls_eend_metrics",path)
+    scorer=importlib.util.module_from_spec(spec); spec.loader.exec_module(scorer)
+    cfgfile=UPSTREAM/"conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml"
+    cfg=hyperpyyaml.load_hyperpyyaml(cfgfile.read_text()); data=cfg["data"]
+    ck=Path("checkpoints/ls_eend/ami.ckpt")
+    if digest(ck)!=AMI_SHA256: raise ValueError("Wrong AMI weights")
+    torch.set_num_threads(2); torch.manual_seed(2026)
+    with torch.serialization.safe_globals([defaultdict,float]):
+        state=torch.load(ck,map_location="cpu")
+        if "state_dict" in state:
+            state=state["state_dict"]
+    model=release.OnlineConformerRetentionDADiarization(n_speakers=data["num_speakers"],
+          in_size=(2*data["context_recp"]+1)*data["feat"]["n_mels"], **cfg["model"]["params"]).eval()
+    model.load_state_dict({k.removeprefix("model.").replace("dec.attractor_decoder.layers.","dec.layers."):v for k,v in state.items()},strict=True)
+    rows={}; scp=[]; durations=[]; hyp=args.work/"hyp"; hyp.mkdir(exist_ok=True)
+    ids=sorted(registered_ids("ami")); assert len(ids)==16
+    for sid in ids:
+        src=Path("data_external/ami_ihm")/(sid+".flac"); audio,sr=sf.read(src,dtype="float32")
+        if (sr,audio.ndim)!=(16000,1): raise ValueError("Wrong original headset format")
+        wav=args.work/(sid+".wav"); sf.write(wav,resample_poly(audio,1,2),8000,subtype="PCM_16")
+        scp.append(f"{sid} {wav.resolve()}\n"); durations.append(f"{sid} {sf.info(wav).duration:.9f}\n")
+        stream=json.loads((args.output.parent/"ls"/(sid+".json")).read_text())
+        if digest(wav)!=stream["wav_8k_sha256"]: raise ValueError("Batch/stream input mismatch")
+        outfile=hyp/(sid+".h5")
+        if not outfile.exists():
+            feat=release.extract_fbank(str(wav),data["context_recp"],data["feat"]["win_length"],data["feat"]["hop_length"],data["feat_type"],data["subsampling"])
+            with torch.inference_mode():
+                pred=model.test([feat],[len(feat)],max_nspks=data["max_speakers"]+2)[0][0][:,1:].sigmoid().cpu().numpy()
+            tmp=outfile.with_suffix(".tmp")
+            with h5py.File(tmp,"w") as f:f.create_dataset("T_hat",data=pred)
+            tmp.replace(outfile)
+        with h5py.File(outfile) as f: pred=f["T_hat"][:]
+        binary=np.zeros(pred.shape,dtype=bool)
+        for segment in stream["segments"]:
+            slot=int(segment["speaker"].rsplit("_",1)[1])
+            binary[round(segment["start"]*10):round(segment["end"]*10),slot]=True
+        rows[sid]=dict(input_sha256=digest(src),wav8k_sha256=digest(wav),batch_h5_sha256=digest(outfile),
+            streaming_json_sha256=digest(args.output.parent/"ls"/(sid+".json")),frames=len(pred),
+            batch_stream_binary_disagreements=int(np.count_nonzero(binary!=(pred>.5))))
+        print(sid,rows[sid],flush=True)
+    sources={"diarizen":Path("../../motivation_exp/runs/20261105_adversarial/third_party/DiariZen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI/rttm"),
+             "only_words":Path("results/metrics/beyond_der_ami/references/only_words/rttms/test")}
+    scores={}
+    for tag,source in sources.items():
+        refs=defaultdict(list)
+        files=[source] if source.is_file() else sorted(source.glob("*.rttm"))
+        for rttm in files:
+            for line in rttm.read_text().splitlines():
+                f=line.split()
+                if f and f[0]=="SPEAKER":refs[f[1]].append((float(f[3]),float(f[4]),f[7]))
+        if set(refs)!=set(ids):raise ValueError("Reference roster changed")
+        directory=args.work/tag;directory.mkdir(exist_ok=True)
+        seg=[];spk=[]
+        for sid in ids:
+            for i,(start,length,who) in enumerate(refs[sid]):
+                utt=f"{sid}-{i:05d}";seg.append(f"{utt} {sid} {start:.6f} {start+length:.6f}\n");spk.append(f"{utt} {who}\n")
+        for name,lines in [("wav.scp",scp),("reco2dur",durations),("segments",seg),("utt2spk",spk)]:
+            (directory/name).write_text("".join(lines))
+        scores[tag]=dict(**native_score(directory,hyp,cfg,scorer),references={str(f):digest(f) for f in files})
+    report=dict(scores=scores,sessions=rows,checkpoint_sha256=digest(ck),native_scorer_sha256=digest(path),config_sha256=digest(cfgfile),
+                scope="Full original AMI headset test, official batch forward and frame-quantized metric, two labelled candidate reference sources. Estimated SAD and original 0-collar/no-median condition.")
+    (args.output/"scores.json").write_text(json.dumps(report,indent=2)+"\n")
+
+
+if __name__=="__main__":main()

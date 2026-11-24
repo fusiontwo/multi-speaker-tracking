@@ -84,6 +84,7 @@ def main():
     p.add_argument('--resume', action='store_true')
     p.add_argument('--device', default='cuda')
     p.add_argument('--seed', type=int, default=2026)
+    p.add_argument('--stop-after-epoch', type=int, help='Yield the device after saving this absolute epoch')
     p.add_argument('--threads', type=int, default=4)
     a = p.parse_args()
     torch.set_num_threads(a.threads)
@@ -93,6 +94,9 @@ def main():
     settings = config['training']
     if settings['epochs'] != 150 or settings['batch_size'] != 8 or settings['learning_rate'] != 1e-5:
         raise ValueError('This local protocol preserves the published 150 epochs, batch 8 and Adam lr=1e-5')
+    stop_epoch = a.stop_after_epoch if a.stop_after_epoch is not None else settings['epochs']
+    if not 1 <= stop_epoch <= settings['epochs']:
+        p.error('Requested stop must be within the configured training schedule')
     if settings['pit_domain'] != 'first_reference_count':
         raise ValueError('This run freezes the documented EEND-TA PIT convention')
     sessions = [s for s in read_jsonl(a.manifest) if s['dataset'] in a.datasets and s['split'] in ('train','dev')]
@@ -161,7 +165,7 @@ def main():
     else:
         (outdir/'feature_evidence.json').write_text(json.dumps(evidence, indent=2))
     print(json.dumps(dict(event='features_ready', train=len(train), dev=len(dev), starting_epoch=first_epoch+1)), flush=True)
-    for epoch in range(first_epoch, settings['epochs']):
+    for epoch in range(first_epoch, stop_epoch):
         model.train()
         if a.device.startswith('cuda'):
             torch.cuda.reset_peak_memory_stats()
@@ -215,6 +219,8 @@ def main():
         with (outdir/'training.jsonl').open('a') as stream:
             stream.write(json.dumps(row)+'\n')
         print(json.dumps(row), flush=True)
+    if stop_epoch < settings['epochs']:
+        return
     (outdir/'completion.json').write_text(json.dumps(dict(status='completed_150_epoch_local_training',
         epochs=settings['epochs'], training_steps=steps, retained_checkpoints=len(index),
         original_pretraining_completed=False, original_paper_reproduction_complete=False), indent=2))
