@@ -493,3 +493,37 @@ bash scripts/run_rebuild_guarded.sh "$PY" -u -m scripts.acquire_spatiospectral_l
 python3 -u -m scripts.replay_libriwasn_conditions data_external/spatiospectral_libriwasn "$OUT/libriwasn_inference"
 "$PY" -m scripts.compare_gss_asr_conditions results/manifests/sessions.jsonl "$OUT/gss_paired.json" --condition original .runtime/repro16_gss_corpus results/reproduction/track_a/gss_gpu_corpus --condition switching .runtime/audit16_switching results/audit_16/switching_asr --condition tf_switching .runtime/audit16_switching_tf results/audit_16/switching_tf_asr
 ```
+
+동일 장치의 적응 학생, 훈련 예제 전체, GSS 집계를 각각 독립적으로 검산한다.
+
+```bash
+"$PY" -m scripts.compare_mca_device .runtime/repro16_mca_adapt/mc_plaza_0/MTG_32000 "$OUT/mca_student_fusion/mc_plaza_0" /tmp/mca_student_plaza_score.json
+python3 -m scripts.verify_dover_training_examples .runtime/audit16_dover_nxt_detector "$OUT/dover_nxt/training_features.json" "$OUT/dover_nxt/egs.json"
+python3 -m scripts.check_gss_aggregation "$OUT/clean_gss.json" "$OUT/gss_aggregation.json"
+```
+
+LibriWASN의 4채널 원음과 추정 RTTM으로 switching GSS를 실행한다. distributed 조건에서는 저자 코드와 같은 순서·마이크 극성·SRO 추정/보상을 적용한다. ASR은 배포 ESPnet 모델, 원 LibriCSS 전사를 공유하는 자료 제공자의 cpWER 규약을 사용한다. 다음 두 명령은 각각 완료된 입력부터 소비한다.
+
+```bash
+for stage in gss asr; do
+    python3 -u -m scripts.replay_libriwasn_transcription "$stage" data_external/spatiospectral_libriwasn "$OUT/libriwasn_inference" .runtime/audit16_libriwasn_gss "$OUT/libriwasn_asr" >"$OUT/libriwasn_${stage}_runner.log" 2>&1 &
+done
+wait
+python3 -m scripts.replay_libriwasn_transcription score data_external/spatiospectral_libriwasn "$OUT/libriwasn_inference" .runtime/audit16_libriwasn_gss "$OUT/libriwasn_asr"
+```
+
+SPATEX의 추가 2,000장면 전체에 대해 CPU 독립 재실행은 생성 때 고정한 8,000개 파일 해시를 먼저 확인한다.
+
+```bash
+for geometry in matched unmatched; do
+    for channels in 9 10; do
+        bash scripts/run_rebuild_guarded.sh env MPLBACKEND=Agg PYTHONPATH=.runtime/audit16_spatex/source:.runtime/spatex .venv-gpu/bin/python -m scripts.replay_spatex_extrapolation score .runtime/audit16_spatex/source ../acoustic*/data/LibriSpeech .runtime/audit16_spatex_extrapolation "$OUT/spatex_cpu_extrapolation" --geometry "$geometry" --channels "$channels" --device cpu --batch 2 --input-manifests "$OUT/spatex_extrapolation"
+    done
+done
+```
+
+LibriWASN의 실제 겹침 구간 채점은 WAV 길이를 명시하고, 동일한 세 파일에 짧은 회의 ID를 할당한다. 개별 회의의 부분 실행은 전체 평가를 의미하지 않는다.
+
+```bash
+"$PY" -m scripts.score_libriwasn_diarization data_external/spatiospectral_libriwasn "$OUT/libriwasn_inference/200/compact" "$OUT/libriwasn_200_compact" --complete
+```

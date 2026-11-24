@@ -83,3 +83,11 @@ NeMo의 NOTSOFAR1 혼합 헤드셋 80회의에서 30.4초 지연 dscore DER는 6
 Beyond DER의 원 EEND 합성기로 화자 수 1~8명 각각 8개씩, 64개 훈련 대화를 생성했다. 4,357개 발화 구간, 총 10.30854시간이고 64개 WAV의 SHA-256을 독립적으로 다시 계산했다. 모델의 화자 수 성능은 이 합성 결과와 별도로 평가한다. [64개 파형·구간·합성계획 해시](../../results/audit_16/confirm_20261125/beyond_64_native/scenes.jsonl)
 
 DOVER의 훈련용 Mix-Headset WAV 137개 전체를 복구했다. 원 WAV 81.23370시간을 SHA-256으로 확인하고 원 Kaldi와 동일하게 첫 채널을 선택했다. 2채널로 저장된 ES2010d는 두 PCM 채널의 다른 샘플 수가 0이었다. 원 MFCC 40차원 특징과 NXT에서 만든 silence·single·overlap 학습 목표 29,243,852프레임을 생성했다. [원음별 SHA-256](../../results/audit_16/confirm_20261125/dover_original_ami/audio_mirror.json) · [훈련별 특징·목표 검증](../../results/audit_16/confirm_20261125/dover_nxt/training_features.json)
+
+MCA-DCF-DS의 같은 MTG_32000/mc_plaza_0에서 기기별 적응 학생의 단일채널 posterior와 7채널 posterior 평균을 각각 추론·인식했다. 같은 분리기에서 tcpWER가 553/1,431단어(38.6443%)에서 519/1,431단어(36.2683%)로, DER는 33.7129%에서 32.1794%로 낮아졌다. 이 실험에서는 화자 활동도 바뀌므로 원음 인식 오류도 671개에서 653개로 줄었다. 위의 독립 RTM 비교와 초기 마스크가 다르다. [입력·출력·채점 검산](../../results/audit_16/confirm_20261125/mca_student_plaza_comparison.json)
+
+DOVER 원 Kaldi가 훈련 137회의 중 12회의를 내부 진단에 배정했다. 남은 125회의 26,842,316 특징 프레임에서 536,868개 학습 예제를 생성했다. 각 원 작업의 읽기·쓰기 개수가 일치하고 오류는 0이었다. 30개 ark, 초기 네트워크, LDA, 레이어 설정의 SHA-256을 저장했다. [포함 회의와 원 예제 해시](../../results/audit_16/confirm_20261125/dover_nxt/egs.json)
+
+Spatio-spectral 표 1의 LibriWASN 200/800은 두 방에서 각각 60회의를 compact·distributed 배열로 평가한다. DER/cpWER 공개값은 200 compact 5.16/5.13%, 200 distributed 3.79/3.36%, 800 compact 5.00/5.50%, 800 distributed 3.92/3.60%다. 표 2는 LibriCSS cpWER를 6.52%로, 표 1·3은 6.53%로 기재했다. 현재 LibriCSS 9.0554%는 두 표 모두와 차이가 난다. LibriWASN v2의 12개 원 ZIP 색인에서 해당 600개 장치 파형과 120개 주석의 정확한 경로·크기·CRC를 확인했다. 전체 음원 수신과 네 조건 채점은 진행 중이다. [회의·장치 원 색인](../../results/audit_16/confirm_20261125/libriwasn/source_roster.json) · [원 논문 표 1–3](https://arxiv.org/html/2506.16228v1) · [공식 데이터](https://zenodo.org/records/10952434)
+
+LibriWASN 200 compact의 첫 OV10 회의에서 원 모델이 생성한 세 RTTM을 보존했다. 4마이크 원음 전체를 채점 구간으로 명시한 refined DER는 5.195541%, 실제로 2명 이상 발화한 구간에서만 다시 채점한 DER는 7.548618%였다. UEM을 생략한 dscore 기본값은 5.180093%였다. 60회의 중 1회의 값이며 전체 표와의 차이는 비워뒀다. [구간·주석·원 채점 로그](../../results/audit_16/confirm_20261125/libriwasn_first_segment_scores/score.json)

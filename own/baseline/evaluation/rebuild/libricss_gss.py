@@ -11,6 +11,52 @@ from baselines.spatiospectral_diarization.run import REPOS, ROOT
 from evaluation.io import digest
 
 
+def separate_recording(mix, sr, mask, output, beamformer, initialization):
+    for repo in REPOS:
+        sys.path.insert(0, str(ROOT / "vendor" / repo))
+    # The pinned pb_bss release refers to the old boolean dtype alias.
+    if "bool" not in np.__dict__:
+        np.bool = np.bool_
+    from spatiospectral_diarization.extraction.gss import gss, switching_gss
+
+    entries = [r.split() for r in mask.read_text().splitlines() if r.strip()]
+    ids = sorted({r[7] for r in entries})
+    centers = (np.arange(1 + (len(mix) - 1024) // 256) * 256 + 512) / sr
+    active = np.zeros((len(ids), len(centers)), bool)
+    for r in entries:
+        lo = float(r[3])
+        hi = lo + float(r[4])
+        active[ids.index(r[7]), (centers >= lo) & (centers < hi)] = True
+    delays = np.zeros((len(ids), mix.shape[1] - 1))
+    tf_init = initialization == "estimated-tf"
+    if tf_init:
+        from evaluation.rebuild.libricss_delays import estimate_delays
+        delays, support = estimate_delays(mix, active)
+    output.mkdir(parents=True, exist_ok=False)
+    timing = time.perf_counter()
+    segments = []
+    separate = switching_gss if beamformer == "switching" else gss
+    for i, speaker in enumerate(ids):
+        waves, starts, _ = separate(i, mix.T, active, delays, tf_init=tf_init)
+        for j, (wave, start) in enumerate(zip(waves, starts, strict=True)):
+            path = output / f"speaker_{i}_segment_{j:04d}.wav"
+            sf.write(path, wave, sr, subtype="FLOAT")
+            segments.append(
+                dict(
+                    speaker=speaker,
+                    start=int(start) / sr,
+                    file=path.name,
+                    sha256=digest(path),
+                )
+            )
+    extra = {}
+    if tf_init:
+        extra = dict(initialization=initialization, estimated_delays_samples=delays.tolist(),
+                     support_windows=dict(zip(ids, support, strict=True)),
+                     scope="Author TF mask initialization with locally recovered seven-channel GCC-PHAT delays from estimated solo speech.")
+    return segments, time.perf_counter() - timing, extra
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("manifest", type=Path)
@@ -20,13 +66,6 @@ def main():
     p.add_argument("--beamformer", choices=("segment", "switching"), default="segment")
     p.add_argument("--initialization", choices=("time", "estimated-tf"), default="time")
     a = p.parse_args()
-    for repo in REPOS:
-        sys.path.insert(0, str(ROOT / "vendor" / repo))
-    # The pinned pb_bss release refers to the old boolean dtype alias.
-    if "bool" not in np.__dict__:
-        np.bool = np.bool_
-    from spatiospectral_diarization.extraction.gss import gss, switching_gss
-
     ref = a.diarization / a.session
     old = json.loads((ref / "receipt.json").read_text())
     mask = ref / "diarization_estimates_mm_libricss.rttm"
@@ -44,51 +83,17 @@ def main():
     mix, sr = sf.read(audio, dtype="float32", always_2d=True)
     if sr != 16000 or mix.shape[1] != 7:
         raise ValueError("Expected the original seven-channel session")
-    entries = [r.split() for r in mask.read_text().splitlines() if r.strip()]
-    ids = sorted({r[7] for r in entries})
-    centers = (np.arange(1 + (len(mix) - 1024) // 256) * 256 + 512) / sr
-    active = np.zeros((len(ids), len(centers)), bool)
-    for r in entries:
-        lo = float(r[3])
-        hi = lo + float(r[4])
-        active[ids.index(r[7]), (centers >= lo) & (centers < hi)] = True
-    # The author exports four-microphone RTTM without the six delays needed by
-    # spatial TF initialization on seven microphones. Exercise its time-only mode.
-    delays = np.zeros((len(ids), 6))
-    tf_init = a.initialization == "estimated-tf"
-    if tf_init:
-        from evaluation.rebuild.libricss_delays import estimate_delays
-        delays, support = estimate_delays(mix, active)
-    a.output.mkdir(parents=True, exist_ok=False)
-    timing = time.perf_counter()
-    segments = []
-    separate = switching_gss if a.beamformer == "switching" else gss
-    for i, speaker in enumerate(ids):
-        waves, starts, _ = separate(i, mix.T, active, delays, tf_init=tf_init)
-        for j, (wave, start) in enumerate(zip(waves, starts, strict=True)):
-            path = a.output / f"speaker_{i}_segment_{j:04d}.wav"
-            sf.write(path, wave, sr, subtype="FLOAT")
-            segments.append(
-                dict(
-                    speaker=speaker,
-                    start=int(start) / sr,
-                    file=path.name,
-                    sha256=digest(path),
-                )
-            )
+    segments, seconds, extra = separate_recording(mix, sr, mask, a.output, a.beamformer, a.initialization)
     report = dict(
         session=a.session,
         beamformer=a.beamformer,
         scope="7ch GSS with author time-only initialization; paper uses unspecified initialization",
         audio_sha256=digest(audio),
         mask_sha256=digest(mask),
-        seconds=time.perf_counter() - timing,
+        seconds=seconds,
         segments=segments,
     )
-    if tf_init:
-        report.update(initialization=a.initialization, estimated_delays_samples=delays.tolist(),
-                      support_windows=dict(zip(ids, support, strict=True)),
-                      scope="Author TF mask initialization with locally recovered seven-channel GCC-PHAT delays from estimated solo speech.")
+    report.update(extra)
     (a.output / "receipt.json").write_text(json.dumps(report, indent=1) + "\n")
 
 

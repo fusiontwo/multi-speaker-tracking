@@ -40,6 +40,8 @@ def main():
     for room in ("200","800"):
         for setup in ("compact","distributed"):
             base=args.out/room/setup
+            subprocess.run([".venv/bin/python","-m","scripts.score_libriwasn_diarization",
+                            str(args.audio),str(base),str(base/"refined_scores"),"--complete"],check=True)
             for stage in ("mm","wo_mm","spattial"):
                 joined=base/f"{stage}.rttm"
                 ref=base/"references.rttm"

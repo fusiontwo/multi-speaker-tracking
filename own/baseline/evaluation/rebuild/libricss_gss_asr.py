@@ -40,6 +40,8 @@ def main():
     for k in ("archive", "gss", "manifest", "cache", "output"):
         p.add_argument(k, type=Path)
     p.add_argument("--gpu", action="store_true")
+    p.add_argument("--libriwasn-recording", type=Path,
+                   help="Original LibriWASN device folder. The publisher uses the matching LibriCSS meeting transcription.")
     a = p.parse_args()
     for key in REPOS:
         sys.path.insert(0, str(ROOT / "vendor" / key))
@@ -61,8 +63,20 @@ def main():
         if r["dataset"] == "libricss" and r["session"] == gss["session"]
     )
     wav = Path(meeting["recordings"][0]["audio_paths"][0])
-    if digest(wav) != gss["audio_sha256"]:
-        raise ValueError("Different LibriCSS recording")
+    if a.libriwasn_recording is None:
+        if gss.get("dataset", "libricss") != "libricss" or digest(wav) != gss["audio_sha256"]:
+            raise ValueError("Different LibriCSS recording")
+    else:
+        src = a.libriwasn_recording
+        devices = {"compact": {"asnupb7"}, "distributed": {"Pixel6a", "Pixel6b", "Pixel7", "Xiaomi"}}
+        if (gss["session"], gss["dataset"]) != (src.name, "libriwasn" + src.parent.name):
+            raise ValueError("Different LibriWASN room/meeting")
+        if set(gss["input_files"]) != devices[gss["setup"]] or gss["inputs"].keys() != gss["input_files"].keys():
+            raise ValueError("Incomplete LibriWASN microphone inputs")
+        for device, expected in gss["input_files"].items():
+            original = json.loads((src / (device + ".json")).read_text())
+            if digest(src / (device + ".flac")) != expected or original["original_sha256"] != gss["inputs"][device]:
+                raise ValueError(f"Different LibriWASN device {device}")
     files = sorted(gss["segments"], key=lambda r: r["start"])
     if not files or any(digest(a.gss / r["file"]) != r["sha256"] for r in files):
         raise ValueError("GSS output checksum mismatch")
@@ -127,6 +141,8 @@ def main():
         normalization="LibriCSS space-delimited uppercase words",
         configuration="author ESPnetASR.load_model and apply_asr; CTC .3 LM .5 beam 20, pause segmentation",
     )
+    if a.libriwasn_recording is not None:
+        out.update(dataset=gss["dataset"], setup=gss["setup"])
     with a.output.open("x") as dest:
         json.dump(out, dest, indent=1)
 

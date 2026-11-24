@@ -87,6 +87,12 @@ def export(grades, output):
     path = CONFIRM/"mca_rtm_plaza_comparison.json"
     row("mca_dcf_ds","MTG_32000, mc_plaza_0, local RTM; paper evaluated full cohort","tcpWER %","17.86","tcpWER %",
         100*read(path)["conditions"]["after"]["separated"]["tcpWER"],False,"one device, local separator; organizer normalization and 5s collar",path)
+    path = CONFIRM/"mca_student_plaza_comparison.json"
+    for name, channels in [("before", 1), ("after", 7)]:
+        condition = f"MTG_32000, mc_plaza_0, adapted student posterior from {channels} channel(s)"
+        row("mca_dcf_ds",condition,"tcpWER %","17.86","tcpWER %",
+            100*read(path)["conditions"][name]["separated"]["tcpWER"],False,
+            "fresh device-specific separation and ASR, independently rescored against the same 1431 words",path)
     path = BASE/"vox_prior_hybrid/independent_count.json"
     counts = read(path)
     for label,target,key in [("exact count %","38","exact"),("count within one %","66","within_one")]:

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import tempfile
+import threading
 import time
 from zipfile import ZipFile
 
@@ -18,6 +19,26 @@ from scripts.fetch_locata import RangeReader
 
 RECORD = "10952434"
 DEVICES = {"asnupb7":4, "Pixel6a":1, "Pixel6b":1, "Pixel7":1, "Xiaomi":1}
+
+
+class ParallelArchiveReader(RangeReader):
+    """Read each large ZIP payload through bounded, independently checked HTTP ranges."""
+    def __init__(self, url, size, pool):
+        super().__init__(url, size)
+        self.workers = pool
+        self.local = threading.local()
+
+    def _range(self, bounds):
+        if not hasattr(self.local, "reader"):
+            self.local.reader = RangeReader(self.url, self.size)
+        return self.local.reader.fetch(*bounds)
+
+    def fetch(self, start, stop):
+        chunk = 256 * 1024
+        if stop - start <= chunk:
+            return super().fetch(start, stop)
+        bounds = [(i, min(i + chunk, stop)) for i in range(start, stop, chunk)]
+        return b"".join(self.workers.map(self._range, bounds))
 
 
 def member_type(path):
@@ -46,8 +67,7 @@ def main():
     def collect(item):
         room = item["key"].split("_")[1]
         url, size = item["links"]["content"], item["size"]
-        stream = RangeReader(url,size)
-        with ZipFile(stream) as z:
+        with ThreadPoolExecutor(4) as pool, ZipFile(ParallelArchiveReader(url,size,pool)) as z:
             members = {}
             for info in z.infolist():
                 path = Path(info.filename)
