@@ -1,5 +1,6 @@
 """Match every original CHiME-8 MC evaluation input against the local expanded release."""
 from collections import defaultdict
+import argparse
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -20,8 +21,8 @@ MANIFEST=Path('results/manifests/sessions.jsonl')
 def git_blob(blob):
     return hashlib.sha1(b'blob '+str(len(blob)).encode()+b'\0'+blob).hexdigest()
 
-def main():
-    OUT.mkdir(exist_ok=True)
+def main(output=OUT):
+    output.mkdir(exist_ok=True, parents=True)
     client=requests.Session()
     client.mount('https://',HTTPAdapter(max_retries=Retry(total=4,backoff_factor=1,status_forcelist=(429,500,502,503,504))))
     url=API+'?recursive=true&limit=1000'
@@ -66,9 +67,12 @@ def main():
                 channels=list(map(str,names)),input_sha256=hashes,original_devices_oid=members['devices.json']['oid'],
                 original_reference_oid=members[tr]['oid'],local_reference_sha256=s['annotation_sha256']))
         print(sid,len(evidence),flush=True)
-    save(OUT/'roster.json',evidence)
-    save(OUT/'roster_complete.json',dict(meetings=len(files),recordings=len(evidence),channels_verified=7*len(evidence),
-        roster_sha256=digest(OUT/'roster.json'),manifest_sha256=digest(MANIFEST),revision=REV,tree_url=API,
+    save(output/'roster.json',evidence)
+    save(output/'roster_complete.json',dict(meetings=len(files),recordings=len(evidence),channels_verified=7*len(evidence),
+        roster_sha256=digest(output/'roster.json'),manifest_sha256=digest(MANIFEST),revision=REV,tree_url=API,
         source_sha256=digest(__file__),scope='CHiME-8 Task 2 original multichannel evaluation input identity. Every WAV SHA256 and every original reference Git blob verified; devices.json matched per ordered multichannel device.'))
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output',type=Path,default=OUT)
+    main(parser.parse_args().output)

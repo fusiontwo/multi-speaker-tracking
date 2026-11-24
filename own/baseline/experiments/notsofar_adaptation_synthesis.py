@@ -44,10 +44,10 @@ def physical_pool(rec,selected):
     return bank
 
 
-def make(key,session,source_hash,seed):
+def make(key,session,source_hash,seed,*,output_root=OUT,spatial_root=SP):
     split=session['split'];sid,device=key.split('/')
-    folder=OUT/split/key/'synthesis';folder.mkdir(parents=True,exist_ok=True)
-    spatial=SP/split/key;front=SC/split/key;completed=folder/'complete.json'
+    folder=output_root/split/key/'synthesis';folder.mkdir(parents=True,exist_ok=True)
+    spatial=spatial_root/split/key;front=SC/split/key;completed=folder/'complete.json'
     rec=next(r for r in session['recordings'] if r['recording']==device)
     parent=read(spatial/'complete.json');input_record=read(spatial/'input.json')
     if digest(spatial/'complete.json')!=source_hash or digest(spatial/'activity.npz')!=parent['files']['activity.npz']:

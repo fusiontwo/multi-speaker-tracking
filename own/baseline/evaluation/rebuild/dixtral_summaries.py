@@ -47,8 +47,7 @@ def references(cut):
     return rows
 
 
-def generate(cuts, ids, weights, output, cut_hash):
-    import soundfile as sf
+def load_qa_model(weights):
     import torch
     from baselines.dixtral.run import demo
 
@@ -67,6 +66,14 @@ def generate(cuts, ids, weights, output, cut_hash):
     demo.DIXTRAL_MODEL = str(weights.resolve())
     proc._load_model()
     proc.model.to(proc.device).eval()
+    return proc
+
+
+def generate(cuts, ids, weights, output, cut_hash):
+    import soundfile as sf
+    import torch
+
+    proc = load_qa_model(weights)
     output.mkdir(parents=True, exist_ok=True)
     for sid in ids:
         cut = cuts[sid]

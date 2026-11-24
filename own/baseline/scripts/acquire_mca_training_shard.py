@@ -16,9 +16,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("receipt", type=Path)
+    parser.add_argument("--split", choices=["train", "val"], default="train")
     args = parser.parse_args()
-    path = "css-datasets/v1.5/1000hrs/train/dataset-000000.tar"
-    tree = json.loads((INFO / "notsofar_sim1000_tree_page1.json").read_text())["data"]
+    path = f"css-datasets/v1.5/1000hrs/{args.split}/dataset-000000.tar"
+    tree = [row for page in (1, 2) for row in
+            json.loads((INFO / f"notsofar_sim1000_tree_page{page}.json").read_text())["data"]]
     item = next(x for x in tree if x["path"] == path)
     url = f"https://huggingface.co/datasets/microsoft/NOTSOFAR/resolve/{REV}/{path}"
     upstream = requests.head(url, timeout=30)

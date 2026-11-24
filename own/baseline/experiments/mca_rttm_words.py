@@ -209,7 +209,7 @@ def main(root=ROOT, acceptance=ACCEPT, checkpoint=None):
             raw=read(out / "raw/scored.json"),
             separated=read(out / "separated/scored.json"),
             run=digest(protocol),
-            scope="Single previously examined NOTSOFAR meeting. Reference-channel control and enhanced audio use the same released crop writer, estimated RTTM, native Large-v3, global word offsets, organizer normalization and five-second collar. Published full-utterance ASR baseline and full-stream fault comparisons are reported separately.",
+            scope="One full NOTSOFAR recording from one microphone array. Reference-channel control and enhanced audio use the same released crop writer, estimated RTTM, native Large-v3, global word offsets, organizer normalization and five-second collar. Published full-utterance ASR baseline and full-stream fault comparisons are reported separately.",
         ),
     )
 

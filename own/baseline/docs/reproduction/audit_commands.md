@@ -149,7 +149,7 @@ bash scripts/replay_mca_adaptation.sh "$WORK/mca_teacher" "$WORK/mca_adapt"
 bash scripts/replay_beyond_voxconverse.sh data_external/beyond_voxconverse/manifest.jsonl "$OUT/pretrain/latest.pt" "$WORK/beyond_vox" "$OUT"
 ```
 
-ArrayDPS는 저자가 올린 무향 PCM 10개와 공개 `sms_wsj`의 ID 기반 난수·이득·잡음·6채널 RIR로 5개 입력을 생성한다. 원 혼합 및 원 개별 화상 첫 채널은 생성 후 검증에 사용한다. 원 데모가 선택한 예제 전체에서 채널 0/2/4와 400 step, 5 trial을 고정했다. [저자 데모](https://arraydps.github.io/ArrayDPSDemo/) · [방향·파형 검증](../../results/audit_16/web/array_demo_render.json)
+ArrayDPS는 저자가 올린 무향 PCM 10개와 공개 `sms_wsj`의 ID 기반 난수·이득·잡음·6채널 RIR로 5개 입력을 생성한다. 원 혼합 및 원 화자별 기준 파형의 첫 채널은 생성 후 검증에 사용한다. 원 데모가 선택한 예제 전체에서 채널 0/2/4와 400 step, 5 trial을 고정했다. [저자 데모](https://arraydps.github.io/ArrayDPSDemo/) · [방향·파형 검증](../../results/audit_16/web/array_demo_render.json)
 
 VoxConverse는 저자의 216개 개발 원음과 232개 테스트 원음을 재취득해 원 MD5와 주석 ID를 검증한다. 개발 자료의 80:20 분할 순서는 `SHA256(2026/<recording>)`이다. 학습기의 8인 한도 밖인 예제별 제외 사유도 남긴다. 이번 학습은 Beyond DER 원 설정 중 VoxConverse 한 도메인에 해당한다. 체크포인트는 개발 회의의 추정 화자 수 DER로 선택한다. [VoxConverse 공식 다운로드와 MD5](https://mm.kaist.ac.kr/datasets/voxconverse/)
 
@@ -160,3 +160,52 @@ LS-EEND는 저자의 batch forward와 10 ms frame-domain scorer도 실행한다.
 bash scripts/run_rebuild_guarded.sh env PYTHONPATH="$WORK/lsdeps:.runtime/ls_eend:.runtime/dicow_scoring:.venv/lib/python3.11/site-packages" \
   CUDA_VISIBLE_DEVICES= "$GPU" -m scripts.replay_ls_eend_native "$OUT/ls_native" "$WORK/ls_native"
 ```
+
+### 추가 원자료 검증과 학습
+
+```bash
+env PYTHONPATH=.runtime/audit16_smstool:.runtime/repro16_sources/sms_wsj:.runtime/spatiospectral SLURM_STEP_NUM_TASKS=1 \
+  "$PY" -m scripts.verify_arraydps_demo_rirs "$OUT/web/array_demo_render.json" data_external/sms_wsj_rirs "$OUT/web/array_six_channel_rirs.json"
+"$PY" -m scripts.acquire_mca_training_shard data_external/notsofar_simulation_ranges/val-000000.tar "$OUT/web/mca_validation_shard.json" --split val
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -m experiments.mca_native_shard_training \
+  "$OUT/web/mca_training_shard.json" "$OUT/web/mca_validation_shard.json" "$WORK/mca_native_shard" "$OUT/mca_native_shard"
+QA=(.runtime/repro16_nsf_qa/native3/*_qa.jsonl.gz)
+for part in {0..9}; do
+  bash scripts/run_rebuild_guarded.sh --gpu env HF_HUB_OFFLINE=1 PYTHONPATH=.runtime/dixtral:.runtime/dicow_scoring \
+    ../../motivation_exp/runs/20261105_adversarial/.venv/bin/python -m scripts.replay_dixtral_questions generate \
+    "${QA[0]}" "$OUT/dixtral_gender" --group gender --part "$part" --parts 10
+done
+"$PY" -m scripts.replay_dixtral_questions verify "${QA[0]}" "$OUT/dixtral_gender" --group gender
+bash scripts/test_reproduction_checkout.sh HEAD "$WORK/checkout" "$OUT/clean_checkout.log"
+```
+
+Dixtral의 `--group all`은 평가 원표 7,861문항을 두 장치에서 생성한다. `gender`는 같은 원표에서 해당 유형 442개를 두 장치에서 생성한다. 판정 파일이 없는 항목은 공식 Gemini 정확도를 산출할 수 없다. MCA의 검증 샤드에는 학습 샤드와 공통인 원 녹음 ID가 없어야 한다. 3초 창에 쓰는 화자 활동 정답은 분리기 구성요소 학습·검증에만 적용한다. 테스트 녹음에 적용하는 KD 실험은 실제 추정 활동으로 진행한다.
+
+### MCA 전체 평가 장치
+
+```bash
+"$PY" -m scripts.notsofar_challenge_roster --output "$OUT/mca_roster"
+for stage in front adapt recognize; do
+  bash scripts/replay_mca_whole_challenge.sh "$stage" "$OUT/mca_roster" "$WORK/mca_complete" "$OUT/mca_complete" "$WORK/mca_teacher"
+done
+```
+
+원 배포에 등록된 80개 회의, 160개 장치, 1,120개 마이크 파일과 정답 전사를 대조한다. `front`는 저자의 채널 0 NSD 계통에서 출발해 실제 7채널에 공간 마스크를 계산하고, 추정 단일 화자 발화로 장치별 적응 자료를 합성한다. `adapt`는 해당 장치에서 만든 자료와 별도 train teacher로 NSD를 5 epoch 학습한다. `recognize`는 고정된 로컬 4출력 MC와 MVDR, 저자의 구간 작성기와 Whisper Large-v3를 한 장치씩 실행한다. 완전한 8초 합성 학습창을 만들 수 없는 장치는 전용 학생을 학습할 수 없으므로, 보조 평가에서는 원래의 로컬 결합 모델을 실행하고 장치 ID와 조건을 기록한다. 전체 채점은 160개 장치 파일이 모두 있어야 완료된다. 선행 논문이 정의한 RTM은 별도 NSD의 확률로 시간 마스크를 교체하는 연산이다. [DCF-DS 선행 논문](https://arxiv.org/abs/2411.06667) · [MCA 출판본](https://www.isca-archive.org/interspeech_2026/niu26b_interspeech.html)
+
+### PATSE와 NeMo 비교 조건
+
+PATSE의 동일 조건 비교는 위 456녹음 명령에서 `--model pilot28`과 별도의 파형·결과 폴더를 지정해 실행한다. 두 가중치에 같은 공장 좌표, 목표 DOA, Silero, Whisper Large-v3, 영어 정규화를 사용한다. 이전 260녹음의 82.84%는 별도로 캘리브레이션한 방향 조건을 사용했다. 이번 456녹음 평가의 일부 발화는 과거의 캘리브레이션·검증에 등장한 적이 있다. 새 학습은 LibriReplay의 화자를 제외한 원 시뮬레이션 계획에 따라 50시간 train, 6시간 dev의 첫 패스를 재개한다. CUDA의 TIGER pooling backward에는 비결정적 원자 연산이 남아 있다.
+
+```bash
+while [[ ! -s $WORK/patse_room_pass/completion.json ]]; do
+  bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv-gpu/lib/python3.11/site-packages:.venv/lib/python3.11/site-packages \
+    "$GPU" -m scripts.continue_patse_training "$WORK/patse_room_pass" "$OUT/patse_room_pass" --rooms 12
+done
+"$PY" -m scripts.acquire_alimeeting_test data_external/alimeeting_test "$OUT/web/alimeeting_test.json"
+"$PY" -m scripts.acquire_ami_headset_mix .runtime/audit16_ami_mhm_mirror docs/rebuild/ami_ihm.json
+for profile in ami-sdm ami-mhm nsf-sc ali-far; do
+  bash scripts/replay_nemo_latency.sh "$profile" "$OUT/nemo_latency" "$WORK/nemo_inputs"
+done
+```
+
+NeMo의 입력 버퍼는 원 표의 30.4초, 1.04초, 0.32초다. AliMeeting은 저자의 forced alignment를 별도로 받아 원 시험 20회의와 ID를 대조하고 원 배열의 채널 0을 사용한다. [NVIDIA 추론·채점 설명](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/main/diarization_evaluation.md) · [강제 정렬 배포처](https://github.com/nttcslab-sp/diar-forced-alignment)

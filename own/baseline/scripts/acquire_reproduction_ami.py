@@ -1,4 +1,4 @@
-"""Fetch all 16 AMI SDM original WAVs and compare samples with registered lossless copies."""
+"""Fetch all 16 AMI original microphone WAVs and compare their PCM to registered lossless copies."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -15,8 +15,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
     p.add_argument("audit", type=Path)
+    p.add_argument("--microphone", choices=["sdm","mix-headset"], default="sdm")
     a = p.parse_args()
-    receipts = json.loads(Path("docs/rebuild/ami_sdm.json").read_text())
+    if a.microphone == "mix-headset":
+        originals = json.loads(Path("docs/rebuild/ami_ihm.json").read_text())
+        receipts = [dict(session=r["session"],source=r["official"],original_sha256=r["wav_sha256"],
+                         local=str(Path("data_external/ami_ihm")/(r["session"]+".flac")),local_sha256=r["flac_sha256"]) for r in originals]
+    else:
+        receipts = json.loads(Path("docs/rebuild/ami_sdm.json").read_text())
     if {r["session"] for r in receipts} != registered_ids("ami"):
         raise ValueError("Wrong roster")
     a.output.mkdir(parents=True, exist_ok=True)

@@ -13,6 +13,14 @@ from evaluation.io import digest
 from evaluation.metrics import word_errors
 
 CONFIG=Path('configs/patse_asr.json')
+WHISPER_RELEASE = ('Systran/faster-whisper-large-v3', 'edaa852ec7e145841d8ffdb056a99866b5f0a478')
+WHISPER_FILES = {
+    'model.bin': '69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1',
+    'config.json': 'a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9',
+    'preprocessor_config.json': '7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711',
+    'tokenizer.json': '6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca',
+    'vocabulary.json': 'c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1',
+}
 
 
 def tokens(text):
@@ -23,13 +31,12 @@ class TargetTranscriber:
     def __init__(self,model_dir,device='cuda'):
         self.config=json.loads(CONFIG.read_text())
         self.folder=Path(model_dir)
-        # Validate against pinned public LFS identity even for explicitly supplied local models.
-        from huggingface_hub import HfApi
-        info=HfApi().model_info(self.config['repository'],revision=self.config['revision'],files_metadata=True)
-        expected=next(x.lfs.sha256 for x in info.siblings if x.rfilename=='model.bin')
-        if digest(self.folder/'model.bin')!=expected:
-            raise ValueError('Whisper Large-v3 weight mismatch')
-        self.weight_sha256=expected
+        if (self.config['repository'], self.config['revision']) != WHISPER_RELEASE:
+            raise ValueError('Whisper release differs from registered decoder')
+        for name, expected in WHISPER_FILES.items():
+            if digest(self.folder/name) != expected:
+                raise ValueError(f'Whisper Large-v3 file mismatch in {name}')
+        self.weight_sha256=WHISPER_FILES['model.bin']
         self.model=WhisperModel(str(self.folder),local_files_only=True,device=device,
                                 compute_type='float16' if device=='cuda' else 'float32',cpu_threads=4)
         self.vad=VadOptions(**self.config['silero'])

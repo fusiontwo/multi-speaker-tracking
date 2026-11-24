@@ -12,9 +12,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gss", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--initialization", choices=["time", "estimated-tf"], default="time")
     args = parser.parse_args()
     ids = set(json.loads(Path("configs/libricss_test_roster.json").read_text())["sessions"])
-    predictions = args.output / "switching_asr"
+    name = "switching" if args.initialization == "time" else "switching_tf"
+    predictions = args.output / (name + "_asr")
     predictions.mkdir(parents=True, exist_ok=True)
     model = ".runtime/repro16_espnet/from_officials.zip"
     cache = ".runtime/repro16_espnet/cache"
@@ -50,7 +52,7 @@ def main():
         ".venv/bin/python", "-m", "scripts.reproduce_libricss_gss", "score",
         manifest, "results/rebuild/spatial_paper_libricss", str(args.gss), str(predictions),
         "--recognition-device", "cuda", "--beamformer", "switching",
-        "--output", str(args.output / "switching_score.json"),
+        "--initialization", args.initialization, "--output", str(args.output / (name + "_score.json")),
     ], check=True)
 
 

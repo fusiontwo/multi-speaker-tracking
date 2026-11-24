@@ -54,14 +54,21 @@ def infer(args, files, groups):
     from baselines.patse.session_inference import extract_session
     from baselines.patse.supervised_inference import load_supervised
 
-    selection = load(SELECTION)
-    weight = Path(selection["weight"])
-    if digest(weight) != selection["sha256"]:
-        raise ValueError("Development-selected weight changed")
+    if args.model == "rooms77":
+        source = SELECTION
+        selection = load(source)
+        weight = Path(selection["weight"])
+        expected = selection["sha256"]
+    else:
+        source = Path("results/metrics/patse_replay_geometric/full_streamed/inference_protocol.json")
+        weight = Path("results/metrics/patse_paired_room_supervision/best.pt")
+        expected = load(source)["checkpoint_sha256"]
+    if digest(weight) != expected:
+        raise ValueError("Registered model differs from original checkpoint")
     order = load(ORDER)
     if not order["ordering_accepted"] or digest(BOARD) != order["protocol_sha256"]:
         raise ValueError("Physical ReSpeaker geometry mismatch")
-    protocol = {"snapshot": digest(args.snapshot), "checkpoint_sha256": digest(weight), "selection": digest(SELECTION),
+    protocol = {"snapshot": digest(args.snapshot), "checkpoint_sha256": digest(weight), "selection": digest(source), "model": args.model,
                 "board": digest(BOARD), "order": digest(ORDER), "asr": digest(ASR), "seed": 2026,
                 "script": digest(__file__), "extraction": digest("baselines/patse/session_inference.py"),
                 "transcriber": digest("baselines/patse/transcribe.py"),
@@ -164,12 +171,20 @@ def score(args, files, groups):
         rows.append({"recording": key, "words": sum(map(len, refs)), "errors": subtotal,
                      "cp_errors": minimum_errors(refs, hyps), "targets": len(targets)})
     words = sum(r["words"] for r in rows)
+    table = []
+    for (placement, overlap), summary in sorted(strata.items()):
+        angles = [int(x) for x in placement.removeprefix("doa_").split("-")]
+        angle = min(abs((a-b+180)%360-180) for i,a in enumerate(angles) for b in angles[i+1:])
+        table.append(dict(placement=placement, nearest_angle=angle, overlap=overlap, **summary,
+                          wer_pct=100*summary["errors"]/summary["words"]))
+    if len({(v["nearest_angle"], v["overlap"]) for v in table}) != 16:
+        raise ValueError("Missing original angle/overlap cell")
     write(args.output / "scores.json", {"recordings": len(rows), "targets": sum(r["targets"] for r in rows),
           "words": words, "wer_pct": 100 * sum(r["errors"] for r in rows) / words,
           "cpwer_pct": 100 * sum(r["cp_errors"] for r in rows) / words,
-          "strata": [{"placement": p, "overlap": o, **m} for (p, o), m in sorted(strata.items())],
+          "strata": table, "equal_cell_mean_wer_pct": sum(x["wer_pct"] for x in table)/len(table),
           "per_recording": rows, "normalization": "Lowercase English tokens and internal apostrophes",
-          "published_wer_pct": 14.0, "checkpoint_role": "Locally trained, dev-selected 77-room model"})
+          "published_wer_pct": 14.0, "checkpoint_role": load(args.output/"protocol.json")["model"]})
 
 
 def main():
@@ -181,6 +196,7 @@ def main():
     parser.add_argument("--asr", type=Path, default=Path(".runtime/audit16_whisper"))
     parser.add_argument("--parts", type=int, default=1)
     parser.add_argument("--part", type=int, default=0)
+    parser.add_argument("--model", choices=["rooms77","pilot28"], default="rooms77")
     args = parser.parse_args()
     if not 0 <= args.part < args.parts:
         parser.error("Invalid part")

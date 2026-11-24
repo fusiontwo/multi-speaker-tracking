@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from evaluation.io import digest
 
 
 def count_strata(records, runs, inputs):
@@ -78,11 +79,13 @@ def main():
         default=16,
         help="Number of distinct evaluation device recordings in the released split",
     )
-    parser.add_argument(
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument(
         "--groups",
         type=Path,
         help="Verified NOTSOFAR single-channel input receipt for pooled speaker-count strata",
     )
+    inputs.add_argument("--input-roster", type=Path, help="Source-checked extended benchmark input inventory")
     a = parser.parse_args()
     rows = [json.loads(x) for x in a.manifest.read_text().splitlines()]
     refs = [Path(r["rttm_filepath"]) for r in rows]
@@ -90,6 +93,16 @@ def main():
     predictions = [a.runs / "rttm" / r.name for r in refs]
     log = (a.runs / "author.log").read_text()
     expected_ids = set(json.loads(a.groups.read_text())["records"]) if a.groups else registered_ids("ami")
+    if a.input_roster:
+        roster = json.loads(a.input_roster.read_text())
+        expected_ids = set(roster["recordings"])
+        if digest(a.manifest) != roster["manifest_sha256"]:
+            raise ValueError("Input list changed")
+        for row in rows:
+            meta = roster["recordings"][Path(row["rttm_filepath"]).stem]
+            for field in ("audio_filepath","rttm_filepath","uem_filepath"):
+                if digest(row[field]) != meta[field]:
+                    raise ValueError(f"Changed {field}")
     if (
         {p.stem for p in refs} != expected_ids
         or len(rows) != a.expected

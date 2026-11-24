@@ -24,7 +24,7 @@ def native_score(data, hyp, config, scorer):
     config["data"]["val_data_dir"] = str(data)
     metric = DiarizationErrorRate(collar=0, skip_overlap=False)
     scorer.gen_ref(config, str(hyp), metric, threshold=.5, median=1)
-    return dict(DER=abs(metric), components={k:float(v) for k,v in metric.accumulated_.items()},
+    return dict(DER=float(abs(metric)), components={k:float(v) for k,v in metric.accumulated_.items()},
                 recordings=len(metric.results_))
 
 
