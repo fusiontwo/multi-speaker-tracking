@@ -1,0 +1,27 @@
++ set -euo pipefail
++ stage=beyond-pretrain
++ out=results/audit_16
++ mkdir -p results/audit_16
++ guard=(bash scripts/run_rebuild_guarded.sh)
++ gpu=("${guard[@]}" --gpu)
++ p=.venv/bin/python
++ pg=.venv-gpu/bin/python
++ d=.runtime/repro16-diarizen/bin/python
++ host=(../acoustic-spatial-linguistic*/)
++ models=../../motivation_exp/runs/20261105_adversarial/data/models
++ refdir=../../motivation_exp/runs/20261105_adversarial/third_party/DiariZen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI
++ ami=.runtime/repro16_pristine_ami
++ ref=results/metrics/beyond_der_ami/references
++ track=results/reproduction/track_a
++ m=results/manifests/sessions.jsonl
++ case "$stage" in
++ bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages .venv-gpu/bin/python -m baselines.beyond_der.pretrain_scenes --corpus results/metrics/beyond_der_simulation_audit --output results/audit_16/pretrain --profile pilot --steps 128 --global-batch 2 --noam-scale 1 --seed 2026 --device cuda
+Running as unit: run-u1334.service; invocation ID: b64e68708dab4fcf87f04678d40352df
+1 0.794498085975647 0.8665302395820618 1.976423537605237e-09
+128 0.8051138520240784 0.893541157245636 2.5298221281347034e-07
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 13min 3.543s
+CPU time consumed: 1min 3.953s
+Memory peak: 256.0K
+Memory swap peak: 0B

@@ -1,0 +1,109 @@
+{
+  "profile": "full_original_source_corpus_disclosed_reconstruction",
+  "config": {
+    "sample_rate": 16000,
+    "channels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "reference": 0,
+    "architecture": {
+      "dim_input": 14,
+      "dim_output": 4,
+      "num_layers": 8,
+      "encoder_kernel_size": 5,
+      "dim_hidden": 96,
+      "dim_ffn": 192,
+      "num_heads": 4,
+      "dropout": [
+        0,
+        0,
+        0
+      ],
+      "kernel_size": [
+        3,
+        5
+      ],
+      "conv_groups": [
+        8,
+        8
+      ],
+      "norms": [
+        "LN",
+        "LN",
+        "GN",
+        "LN",
+        "LN",
+        "LN"
+      ],
+      "dim_squeeze": 8,
+      "num_freqs": 257,
+      "full_share": 0
+    },
+    "stft": {
+      "n_fft": 512,
+      "n_hop": 256,
+      "win_len": 512
+    },
+    "norm": {
+      "mode": "frequency"
+    },
+    "checkpoint_layers": true,
+    "reconstruction_choices": [
+      "frequency normalization follows released YAML; task-specific saved config unavailable",
+      "constructor kernel order is frequency/time: [3,5] follows paper; released default [5,3] remains a separate profile"
+    ],
+    "upstream_commit": "cc42fc8ad2e6642c09b8f4169a85b4766dc22b7e"
+  },
+  "sources": {
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/train_streaming.py": "bab46b53e3132a67b06aa179789f5bf86141e2bc62caa7857f573a855bd6fe0f",
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/streaming_data.py": "dc430fdc7bdf81f2004cffb1f3dfdc7afc42825e0917d7264e43a6297cbc6f62",
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/training.py": "ff891f7cf81d68bf593ba5db97b2add4d65ebeaad3789f2020ba37181f76bb69",
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/system.py": "e68a1d8bf3fc6450a82d471bf2d249f89062aa5af7a6af4a3949cfe1e6dc1a68",
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/continuous.py": "775643717760430f49e76567cc56f691e82939c5f325ae3b62f2ab68f38cb158",
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/validate_asr.py": "ea17ce1d39fc03fd97b9ef093f3a21359067e45e69880fd4cc36452a6c83a74a",
+    "/home/yereum/proj/multi-speaker/own/baseline/evaluation/libricss_original_asr.py": "90bc35a00e66e64711ec625cb3657d6686f7f7ed5a3c5566133c1a852f945755",
+    "/home/yereum/proj/multi-speaker/own/baseline/vendor/nbss/data_loaders/libricss.py": "e637eb4abe7f7dc07bfbf6d17aeae310c1103b2960476e4a4caa46a1af77617a",
+    "/home/yereum/proj/multi-speaker/own/baseline/vendor/nbss/generate_rirs.py": "e8a99264bdc3edf4dc6115386f43add15f1115f7d563aae2dd7779446195c92e",
+    "/home/yereum/proj/multi-speaker/own/baseline/vendor/nbss/models/arch/SpatialNet.py": "846c1b691357fddee45d854103863d15658ccbfb7e3d6ca6c45f5f6b4f347df3",
+    "/home/yereum/proj/multi-speaker/own/baseline/vendor/nbss/models/io/loss.py": "b57d19738e08182432c5445a18628a9c6512b710bf780d366965d4616164aea9",
+    "/home/yereum/proj/multi-speaker/own/baseline/baselines/spatialnet/verified_source.py": "6835631b250bb478df97513932e7e15a42fe18c66945cd45663cd0e8a6303d9e"
+  },
+  "assets_sha256": "b213d0779e7f09d5fa3fb5eb70109453685615d2052d13ed2dd364843d5e7607",
+  "parity_sha256": "0715a2d3418f26ed8d85d1f5ad5481e463372a8f18e1bdd1fb97fce0dedd5219",
+  "epochs": 100,
+  "seed": 2026,
+  "batch_size": 2,
+  "mixtures_per_epoch": 20000,
+  "updates_per_epoch": 10000,
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "decay": 0.99,
+  "clip_norm": 5.0,
+  "validation": "All 544 original LibriCSS session0 utterances and original BLSTM/Kaldi; corrected dev minimum grid",
+  "asr_device": "cuda",
+  "checkpoint_every": 100,
+  "reconstruction_choices": [
+    "Full 460 h source inventory. Each requested FLAC from pinned public LibriSpeech is compared against its original OpenSLR tar member size and SHA256 before use. The complete source distribution and original speaker holdout are preserved. Network and cache latency contribute to update wall time.",
+    "RIR generation uses original gpuRIR through unmodified NBSS functions. Full ISM (att_diff=None, function default) is deterministic for on-demand regeneration. Exact author LibriCSS diffuse-transition setting is unpublished.",
+    "Room dimensions, source/microphone heights, absorption and RIR counts follow released generic generator defaults; LibriCSS geometry/distance defaults and paper T60 bounds override them. These unpublished task-specific choices are not verified author settings.",
+    "Source probabilities are 1/3 and conditional 0.8, approximating paper 33/53/14 percent; released class conditional default 0.7 differs.",
+    "100 epochs is an explicit reconstruction budget; exact original stopping epoch is not published.",
+    "Original architecture frequency normalization and paper/code kernel order discrepancy remain documented in system.paper_config.",
+    "Original LibriCSS session0 ASR selects checkpoints; utterance stream selection uses original evaluation oracle. This does not supply a deployable speaker counting policy."
+  ],
+  "original_paper_reproduction": false,
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "torch_version": "2.7.1+cu128",
+  "gpurir_commit": "06da27dd2621d0598bc63f5b279b96e96c501eb8",
+  "restored_from": {
+    "checkpoint": "864d3990fe92cc19a3a4e10336a36f03f88df12160750433bc2ec23589c95630",
+    "parent_protocol": "a6156d0387f5934d03e1cdbe3ecd34f77617d4752bc8806b31ca902d7df1244b",
+    "path": ".runtime/repro16_spatial_train"
+  }
+}

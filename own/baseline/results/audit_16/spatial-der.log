@@ -1,0 +1,25 @@
++ set -euo pipefail
++ stage=spatial-der
++ out=results/audit_16
++ mkdir -p results/audit_16
++ guard=(bash scripts/run_rebuild_guarded.sh)
++ gpu=("${guard[@]}" --gpu)
++ p=.venv/bin/python
++ pg=.venv-gpu/bin/python
++ d=.runtime/repro16-diarizen/bin/python
++ host=(../acoustic-spatial-linguistic*/)
++ models=../../motivation_exp/runs/20261105_adversarial/data/models
++ refdir=../../motivation_exp/runs/20261105_adversarial/third_party/DiariZen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI
++ ami=.runtime/repro16_pristine_ami
++ ref=results/metrics/beyond_der_ami/references
++ track=results/reproduction/track_a
++ m=results/manifests/sessions.jsonl
++ case "$stage" in
++ bash scripts/run_rebuild_guarded.sh .venv/bin/python -m evaluation.rebuild.libricss_paper_score results/manifests/sessions.jsonl results/rebuild/spatial_paper_libricss results/audit_16/spatial_der.json --complete
+Running as unit: run-u1308.service; invocation ID: e648c71898a94e329e25f8e23f666d8a
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 8.165s
+CPU time consumed: 6.951s
+Memory peak: 512.0K
+Memory swap peak: 0B

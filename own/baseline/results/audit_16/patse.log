@@ -1,0 +1,26 @@
++ set -euo pipefail
++ stage=patse
++ out=results/audit_16
++ mkdir -p results/audit_16
++ guard=(bash scripts/run_rebuild_guarded.sh)
++ gpu=("${guard[@]}" --gpu)
++ p=.venv/bin/python
++ pg=.venv-gpu/bin/python
++ d=.runtime/repro16-diarizen/bin/python
++ host=(../acoustic-spatial-linguistic*/)
++ models=../../motivation_exp/runs/20261105_adversarial/data/models
++ refdir=../../motivation_exp/runs/20261105_adversarial/third_party/DiariZen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI
++ ami=.runtime/repro16_pristine_ami
++ ref=results/metrics/beyond_der_ami/references
++ track=results/reproduction/track_a
++ m=results/manifests/sessions.jsonl
++ case "$stage" in
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages .venv-gpu/bin/python -m evaluation.rebuild.patse_direction data_external/patse_simulation/first_1_each_split/manifest.json results/metrics/four_model_validation/patse/rooms_77.pt results/audit_16/patse.json
+Running as unit: run-u1339.service; invocation ID: bee25bab1874420395776c2abbaeb5e7
+[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 10, 10, 10, 10, 20, 20, 20, 20, 20, 20, 20, 20, np.int64(1)]
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 4min 32.427s
+CPU time consumed: 8min 53.079s
+Memory peak: 256.0K
+Memory swap peak: 0B

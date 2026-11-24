@@ -1,0 +1,25 @@
++ set -euo pipefail
++ stage=diarizen-v1-score
++ out=results/audit_16
++ mkdir -p results/audit_16
++ guard=(bash scripts/run_rebuild_guarded.sh)
++ gpu=("${guard[@]}" --gpu)
++ p=.venv/bin/python
++ pg=.venv-gpu/bin/python
++ d=.runtime/repro16-diarizen/bin/python
++ host=(../acoustic-spatial-linguistic*/)
++ models=../../motivation_exp/runs/20261105_adversarial/data/models
++ refdir=../../motivation_exp/runs/20261105_adversarial/third_party/DiariZen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI
++ ami=.runtime/repro16_pristine_ami
++ ref=results/metrics/beyond_der_ami/references
++ track=results/reproduction/track_a
++ m=results/manifests/sessions.jsonl
++ case "$stage" in
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/dicow_scoring .runtime/repro16-diarizen/bin/python -m evaluation.rebuild.dicow_diar_score docs/rebuild/ami_sdm.json data_external/ami_sdm/ami-sdm_supervisions_test.jsonl.gz results/audit_16/diarizen-v1 results/audit_16/diarizen_v1_score.json --waveforms .runtime/repro16_pristine_ami
+Running as unit: run-u1361.service; invocation ID: b11760c4b649404cb91db203436fb9a4
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 24.802s
+CPU time consumed: 24.615s
+Memory peak: 288.0K
+Memory swap peak: 0B

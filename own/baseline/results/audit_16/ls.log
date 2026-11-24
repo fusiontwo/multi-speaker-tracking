@@ -1,0 +1,194 @@
++ set -euo pipefail
++ stage=ls
++ out=results/audit_16
++ mkdir -p results/audit_16
++ guard=(bash scripts/run_rebuild_guarded.sh)
++ gpu=("${guard[@]}" --gpu)
++ p=.venv/bin/python
++ pg=.venv-gpu/bin/python
++ d=.runtime/repro16-diarizen/bin/python
++ host=(../acoustic-spatial-linguistic*/)
++ models=../../motivation_exp/runs/20261105_adversarial/data/models
++ refdir=../../motivation_exp/runs/20261105_adversarial/third_party/DiariZen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI
++ ami=.runtime/repro16_pristine_ami
++ ref=results/metrics/beyond_der_ami/references
++ track=results/reproduction/track_a
++ m=results/manifests/sessions.jsonl
++ case "$stage" in
++ mkdir -p results/audit_16/ls
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/EN2002a.flac .flac
++ name=EN2002a
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/EN2002a.flac results/audit_16/ls/EN2002a.json
+Running as unit: run-u1345.service; invocation ID: c46dc07cdb044f52966022616a58a0db
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 1min 42.412s
+CPU time consumed: 1min 42.061s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/EN2002b.flac .flac
++ name=EN2002b
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/EN2002b.flac results/audit_16/ls/EN2002b.json
+Running as unit: run-u1349.service; invocation ID: 5175ae6342c04d13b086fe31a45adee1
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 1min 18.969s
+CPU time consumed: 1min 18.865s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/EN2002c.flac .flac
++ name=EN2002c
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/EN2002c.flac results/audit_16/ls/EN2002c.json
+Running as unit: run-u1350.service; invocation ID: 169ebf4bc226449bb765228d72d41a50
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 2min 9.156s
+CPU time consumed: 2min 9.072s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/EN2002d.flac .flac
++ name=EN2002d
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/EN2002d.flac results/audit_16/ls/EN2002d.json
+Running as unit: run-u1360.service; invocation ID: cf00cd549a2d446f9d81a2e6f1b10eea
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 1min 50.738s
+CPU time consumed: 1min 50.641s
+Memory peak: 512.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/ES2004a.flac .flac
++ name=ES2004a
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/ES2004a.flac results/audit_16/ls/ES2004a.json
+Running as unit: run-u1365.service; invocation ID: c8380b4ef4a249df9e7e12da9555e2b0
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 50.270s
+CPU time consumed: 50.165s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/ES2004b.flac .flac
++ name=ES2004b
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/ES2004b.flac results/audit_16/ls/ES2004b.json
+Running as unit: run-u1366.service; invocation ID: c47ae5fa47e242a28ffa20e5142edc2e
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 1min 41.305s
+CPU time consumed: 1min 41.263s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/ES2004c.flac .flac
++ name=ES2004c
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/ES2004c.flac results/audit_16/ls/ES2004c.json
+Running as unit: run-u1367.service; invocation ID: c0d3f7c54f894db9b729523b95949077
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 2min 27.878s
+CPU time consumed: 2min 27.767s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/ES2004d.flac .flac
++ name=ES2004d
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/ES2004d.flac results/audit_16/ls/ES2004d.json
+Running as unit: run-u1374.service; invocation ID: b79abecce3394a79b4beb0490718551a
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 2min 46.047s
+CPU time consumed: 2min 45.851s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/IS1009a.flac .flac
++ name=IS1009a
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/IS1009a.flac results/audit_16/ls/IS1009a.json
+Running as unit: run-u1377.service; invocation ID: 8b4e9390425c4568a98c43f9faa7e4df
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 1min 12.261s
+CPU time consumed: 1min 12.026s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/IS1009b.flac .flac
++ name=IS1009b
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/IS1009b.flac results/audit_16/ls/IS1009b.json
+Running as unit: run-u1378.service; invocation ID: e72e46894cbe40329e3e2062034b73e3
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 2min 39.118s
+CPU time consumed: 2min 38.989s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/IS1009c.flac .flac
++ name=IS1009c
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/IS1009c.flac results/audit_16/ls/IS1009c.json
+Running as unit: run-u1381.service; invocation ID: d1df9b6347f6449c9859dfd502d62c12
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 2min 20.908s
+CPU time consumed: 2min 20.736s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/IS1009d.flac .flac
++ name=IS1009d
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/IS1009d.flac results/audit_16/ls/IS1009d.json
+Running as unit: run-u1395.service; invocation ID: f16cccb3d3db4caf9f4e14b8214ca231
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 2min 33.844s
+CPU time consumed: 2min 33.575s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/TS3003a.flac .flac
++ name=TS3003a
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/TS3003a.flac results/audit_16/ls/TS3003a.json
+Running as unit: run-u1397.service; invocation ID: a6c10382921340c9b5727d3b91e4cef0
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 1min 59.536s
+CPU time consumed: 1min 59.218s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/TS3003b.flac .flac
++ name=TS3003b
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/TS3003b.flac results/audit_16/ls/TS3003b.json
+Running as unit: run-u1399.service; invocation ID: c7968e08f5e4480182a606153928deb7
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 3min 644ms
+CPU time consumed: 3min 352ms
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/TS3003c.flac .flac
++ name=TS3003c
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/TS3003c.flac results/audit_16/ls/TS3003c.json
+Running as unit: run-u1403.service; invocation ID: 58958ca8e9764512bbfeacfef4481c7c
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 3min 39.640s
+CPU time consumed: 3min 38.760s
+Memory peak: 256.0K
+Memory swap peak: 0B
++ for wave in data_external/ami_ihm/*.flac
+++ basename data_external/ami_ihm/TS3003d.flac .flac
++ name=TS3003d
++ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/ls_eend:.venv/lib/python3.11/site-packages CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m baselines.ls_eend.ami data_external/ami_ihm/TS3003d.flac results/audit_16/ls/TS3003d.json
+Running as unit: run-u1414.service; invocation ID: ce122af14d604c3bab982b65e44b88ed
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 4min 37.994s
+CPU time consumed: 4min 37.316s
+Memory peak: 256.0K
+Memory swap peak: 0B
