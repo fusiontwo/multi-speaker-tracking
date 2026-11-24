@@ -148,7 +148,7 @@ def main():
                 matches[arm] = value == run["rttm_sha256"][name]
             repeats[sid] = {
                 "identical_predictions": matches,
-                "seconds": repeated["elapsed_seconds"],
+                "seconds": repeated["elapsed_seconds"] if "elapsed_seconds" in repeated else repeated["seconds"],
             }
         gold = reference(wav.parents[1] / "transcription/meeting_info.txt")
         ref = {"reference": gold, "duration": rec["duration"], "uem": data[sid]["uem"]}

@@ -23,6 +23,7 @@ def score(references, mixture, estimates):
 def run(args):
     report = {}
     if args.predictions:
+        recipes = set()
         inputs = Path("results/metrics/independent_audit/arraydps")
         for sid in ("scene0", "scene1", "scene2"):
             scene = args.predictions / sid
@@ -32,12 +33,15 @@ def run(args):
             run = json.loads((scene / "run.json").read_text())
             if (run["session"], run["steps"], run["trials"], sr) != (sid, 400, 1, 8000):
                 raise ValueError(f"Unexpected local inference protocol in {sid}")
+            recipes.add(run["recipe"])
             files = [scene / f"trial0_reference_s{i}.wav" for i in (0, 1)]
             estimates = [wave(p, sr) for p in files]
             report[sid] = dict(trials=[score(refs, mix[:, 0], estimates)], input_sha256=digest(inputs / sid / "input.wav"),
                                reference_sha256=digest(inputs / sid / "truth.npz"), run_sha256=digest(scene / "run.json"),
                                prediction_sha256=[digest(p) for p in files], channels=mix.shape[1])
-        scope = "Fresh release inference, three local synthetic mixtures, supplied two-speaker count, one trial each"
+        if len(recipes) != 1:
+            raise ValueError("Different samplers across the three mixtures")
+        scope = f"Fresh {recipes.pop()} inference, three local synthetic mixtures, supplied two-speaker count, one trial each"
     else:
         base = Path("data_external/arraydps_author_examples/demo_results")
         for path in sorted((base / "mixture/smswsj").glob("*.wav")):

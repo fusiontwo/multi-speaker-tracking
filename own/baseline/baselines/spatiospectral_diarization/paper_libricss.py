@@ -15,8 +15,11 @@ from baselines.spatiospectral_diarization.run import REPOS, ROOT, WEIGHT_SHA
 from evaluation.io import digest
 
 
-def database(session):
-    turns = session["utterances"]
+def database(session, *, author_reference=False):
+    # The released evaluator pads a spatial diagnostic to the reference speaker count.
+    # Its three estimators accept an empty reference, and the scorer reads the release
+    # transcription independently. Keep the old database for explicit archival replay.
+    turns = session["utterances"] if author_reference else []
     # Match the author's LibriCSS database constructor for the reference RTTM.
     starts = [int(turn["start"] * 16000) for turn in turns]
     sizes = [int((turn["end"] - turn["start"]) * 16000) for turn in turns]
@@ -66,6 +69,7 @@ def main():
         action="store_true",
         help="Resume a pre-output interruption with a byte-identical session database",
     )
+    parser.add_argument("--author-reference", action="store_true", help="Replay the archived evaluator with reference turns in its database")
     a = parser.parse_args()
     with a.manifest.open() as f:
         (session,) = (
@@ -76,7 +80,7 @@ def main():
     local_paths()
     out = a.out.resolve()
     db = out / "database.json"
-    serialized = json.dumps(database(session))
+    serialized = json.dumps(database(session, author_reference=a.author_reference))
     if out.exists() and a.resume_interrupted:
         if (
             set(p.name for p in out.iterdir()) - {"database.json", "pipeline.log"}
@@ -114,6 +118,7 @@ def main():
     receipt = {
         "session": a.session,
         "split": session["split"],
+        "reference_provided_to_evaluator": a.author_reference,
         "channels": [1, 3, 4, 6],
         "seconds": time.perf_counter() - start,
         "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
