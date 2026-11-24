@@ -44,16 +44,29 @@ def export(grades, output):
     paired("dicow","v3.3 turbo, AMI EMMA, 16","tcpWER %","18.6",100*read(path)["summary"]["tcpWER"]["estimate"],"independent scoring of stored decoding",path)
     for name,title,target in [("nemo-ami","AMI SDM, 16, 30.4s","11.14"),("nemo-nsf","NOTSOFAR single channel, 160, 30.4s","11.00"),
                               ("nemo_latency/ali-far_0.32/score","AliMeeting far, 20, 0.32s","11.60"),
-                              ("nemo_latency/ali-far_0.64/score","AliMeeting far, 20, 0.64s","11.03"),
-                              ("nemo_latency/nsf-mhm_30.4/score","NOTSOFAR headset mix, 80 unique meetings, 30.4s","6.77")]:
+                              ("nemo_latency/ali-far_0.64/score","AliMeeting far, 20, 0.64s","11.03")]:
         path = BASE/(name+".json")
         paired("nemotron3_diarization",title,"DER %",target,read(path)["dscore_DER_percent"],"official inference, dscore on full split",path)
+    for latency, target in (("30.4","6.77"),("1.04","7.70")):
+        path = BASE/f"nemo_latency/nsf-mhm_{latency}/score.json"
+        row("nemotron3_diarization",f"NOTSOFAR MHM, 80 unique headset mixes, {latency}s, paper lists 160",
+            "DER %",target,"DER %",read(path)["dscore_DER_percent"],False,
+            "official weights on equal-gain headset mixes; publisher device multiplicity unverified",path)
+    path = CONFIRM/"nemo_headset_3latencies.json"
+    for latency, result in read(path)["results"].items():
+        paired("nemotron3_diarization",f"AMI MHM, 16, {latency}s, batch 1","DER %",
+               format(result["published_DER_percent"],".2f"),result["independent_DER_percent"],
+               "full native BF16 inference; independently pooled per-meeting DER components",path)
     path = Path("results/reproduction/track_a/dover_paper.json")
     paired("dover_lap","AMI IHM, 16, published 3 RTTMs as input","DER %","20.5",read(path)["independent_dscore_pct"],"paper-era fusion; upstream outputs supplied",path)
     path = CONFIRM/"dover_table1_author/score.json"
     for name, result in read(path)["scores"].items():
         paired("dover_lap","Table 1 test, AMI IHM 16, "+name,"DER %",str(result["paper_DER_percent"]),
                result["dscore_DER_percent"],"paper-era component RTTM, direct native NIST and dscore; inputs supplied",path)
+    path = CONFIRM/"dover_table1_local/score.json"
+    for name, result in read(path)["scores"].items():
+        paired("dover_lap","AMI IHM 16, local two-update RPN, "+name,"DER %",str(result["paper_DER_percent"]),
+               result["dscore_DER_percent"],"from raw audio; fusion holds author VB and SC fixed; paper oracle SAD and count",path)
     path = CONFIRM/"dover_rpn_first4/score.json"
     for label in ("author", "local"):
         row("dover_lap",f"AMI EN2002a–d, {label} RPN + author SC/VB; paper used 16 meetings",

@@ -114,12 +114,15 @@ def main(argv):
         "scripts.mca_whisper_loader" in argv or
         "scripts.replay_mca_whole_challenge" in argv and "recognize" in argv
     )
-    monitor_pressure = large_asr or any(module in argv for module in (
+    large_nemo_batch = (use_gpu and "baselines.nemotron3_diarization.evaluate_nemo" in argv
+                         and "--batch-size" in argv and int(argv[argv.index("--batch-size")+1]) >= 16)
+    monitor_pressure = large_asr or large_nemo_batch or any(module in argv for module in (
         "baselines.spatiospectral_diarization.paper_libriwasn", "scripts.replay_beyond_short",
     ))
     if monitor_pressure:
         pressure, charged = experiment_pressure()
-        if pressure >= 15 or charged >= 23*GIB:
+        admission_limit = 19*GIB if large_nemo_batch else 23*GIB
+        if pressure >= 15 or charged >= admission_limit:
             print(json.dumps(dict(launch_deferred=True, user_full_psi_avg10=pressure,
                                   experiment_GiB=charged/GIB)), file=sys.stderr)
             return 75
@@ -131,7 +134,7 @@ def main(argv):
         first["gpu"], _ = gpu.sample()
         # Reserve additional space for the CUDA context and non-PyTorch allocations.
         budget = (first["gpu"] - limits["gpu"]) // MIB - 512
-        if large_asr and budget < 8192:
+        if (large_asr or large_nemo_batch) and budget < 8192:
             print(json.dumps(dict(launch_deferred=True, torch_budget_MiB=budget,
                                   required_torch_budget_MiB=8192)), file=sys.stderr)
             gpu.driver.nvmlShutdown()

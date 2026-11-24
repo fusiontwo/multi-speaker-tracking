@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 
 from common.file_hash import sha256_file
@@ -37,6 +38,8 @@ def main():
         paths[name].write_text("".join(lines))
     weights = sha256_file(args.checkpoint)
     receipt_sha = {}
+    receipts = args.out / "meeting_receipts"
+    receipts.mkdir()
     local = args.out/"local_rpn.rttm"
     with local.open("w") as f:
         for sid in sorted(meetings):
@@ -52,6 +55,7 @@ def main():
             if {recording_id(line) for line in text.splitlines()} != {sid}:
                 raise ValueError(f"Unexpected local output in {sid}")
             f.write(text)
+            shutil.copyfile(receipt, receipts / (sid + ".json"))
             receipt_sha[sid] = sha256_file(receipt)
     scores = {}
     for label, rpn in (("author",paths["rttm_test_rpn"]),("local",local)):

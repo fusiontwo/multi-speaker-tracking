@@ -673,3 +673,18 @@ bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.replay_dover_table1 .runtim
 ```
 
 혼합 학습에서 등록한 단계는 α=1에서 150 epoch, 개발 DER 상위 10개 가중치 산술평균, 그 결과로 초기화한 α=2에서 150 epoch다. 이후 각 epoch는 같은 학습 출력에 `--resume --stop-after-epoch EPOCH`를 사용한다. 이 실험은 두 도메인, 로컬 사전학습, 녹음별 batch normalization을 사용한다.
+
+NeMo의 AMI headset mix 세 지연 실험과 DOVER-Lap 원음 RPN 교체 후의 추가 채점에 사용한 명령은 다음과 같다. NeMo의 첫 실행은 배치 1이다. 별도의 배치 32 실행은 원 모델의 계산 배치를 유지하면서 특징 추출 시 `max_batch_dur=2500`을 주며, 전체 가중치·설정·출력과 성공 로그가 있어야 정량 비교가 가능하다.
+
+```bash
+"$PY" -m scripts.verify_nemotron_headset_latencies .runtime/audit16_nemo_inputs/ami-mhm results/audit_16/nemo_latency .runtime/audit16_web/nemo.pdf "$OUT/nemo_headset_3latencies.json"
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/nemotron_nemo HF_HUB_OFFLINE=1 "${HOST[0]}.venv-nemo/bin/python" -m baselines.nemotron3_diarization.evaluate_nemo vendor/nemo_speech checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo .runtime/audit16_nemo_inputs/ami-mhm/manifest.jsonl "$OUT/nemo_headset_batch32" --batch-size 32 --buffer 30.4 --max-batch-duration 2500
+"$PY" -m evaluation.rebuild.nemo_native_score .runtime/audit16_nemo_inputs/ami-mhm/manifest.jsonl "$OUT/nemo_headset_batch32" "$OUT/nemo_headset_batch32/score.json" --expected 16 --input-roster .runtime/audit16_nemo_inputs/ami-mhm/input_receipt.json
+```
+DOVER의 두 번 갱신 가중치와 같은 SC·VB를 두고 AMI 시험 16개 회의를 전수 비교한 명령이다. 결과 경로는 새 디렉터리를 사용한다.
+
+```bash
+W=.runtime/audit16_dover_rpn_ami
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.compare_dover_rpn_systems .runtime/repro16_sources/dover_paper .runtime/repro16_dover_old/bin/python "$W/ami16_native" "$W/whole2/adapted.pth" "$OUT/dover_rpn_full16"
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.replay_dover_table1 .runtime/repro16_sources/dover_paper "$OUT/dover_table1_local" --local "$OUT/dover_rpn_full16" --perl-lib .runtime/repro16_dover_old/perl5
+```
