@@ -4,8 +4,6 @@ from importlib.metadata import version
 import json
 from pathlib import Path
 
-from pyannote.core import Annotation, Segment, Timeline
-from pyannote.metrics.diarization import DiarizationErrorRate
 import soundfile as sf
 
 from evaluation.io import digest, read_rttm_recording
@@ -52,6 +50,8 @@ def corpus(name):
 
 
 def annotation(sid, turns):
+    from pyannote.core import Annotation, Segment
+
     result = Annotation(uri=sid)
     for index, turn in enumerate(turns):
         result[Segment(turn["start"], turn["end"]), index] = turn["speaker"]
@@ -59,6 +59,9 @@ def annotation(sid, turns):
 
 
 def score(dataset, directory):
+    from pyannote.core import Segment, Timeline
+    from pyannote.metrics.diarization import DiarizationErrorRate
+
     receipt, roster = corpus(dataset)
     if {p.stem for p in directory.glob("*.json")} != set(roster):
         raise ValueError("Incomplete test predictions")

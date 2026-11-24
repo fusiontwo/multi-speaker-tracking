@@ -40,6 +40,15 @@ def export(grades, output):
     path = CONFIRM/"community_ihm_gpu.json"
     paired("pyannote_community1","AMI IHM mix, 16","DER %","17.0",100*read(path)["DER"],
            "fresh GPU inference in reverse meeting order; pyannote.metrics 4.1 zero collar, overlap scored",path)
+    path = CONFIRM/"community_ali_score.json"
+    ali = read(path)["DER_percent"]
+    row("pyannote_community1","AliMeeting test, channel 1, 20","DER %","20.3","DER %",ali["publisher_TextGrid"],True,
+        "fresh original-wave inference, original TextGrid, full recording UEM; publisher score UEM unverified",path)
+    row("pyannote_community1","AliMeeting test, channel 1, 20, aligned references","DER %","20.3","DER %",ali["forced_alignment"],False,
+        "same 20 predictions on separate forced-alignment annotations",path)
+    path = CONFIRM/"community_ali_nist.json"
+    paired("pyannote_community1","AliMeeting test, channel 1, independent scorer","DER %","20.3",
+           read(path)["NIST_DER_percent"],"md-eval, independent Praat TextGrid reader, 20 recordings, full UEM",path)
     path = BASE/"diarizen_v1_release_score.json"
     score = read(path)["summary"]
     paired("diarizen","v1, AMI SDM, 16, release batch 32","DER %","10.4",100*score["DER"],"original-wave inference and author's scorer",path)
@@ -196,6 +205,11 @@ def export(grades, output):
         for key,metric in [("cpWER_percent","cpWER %"),("attributed_WER_percent","fixed-target WER %")]:
             row("patse","1 dialogue in 4 placements, "+arm,"WER %","14.0",metric,scores[key],False,
                 "MeetEval rescore of 36 checked waveforms; pilot=28 updates, selected=77 rooms. Separator SHA-256: "+scores["separator_sha256"],path)
+    path = CONFIRM/"patse_steering_77/score.json"
+    for arm,scores in read(path)["scores"].items():
+        for key, metric in [("cpWER_percent", "cpWER %"), ("attributed_WER_percent", "fixed-target WER %")]:
+            row("patse","1 dialogue, 4 placements, 77-room separator, "+arm,"WER %","14.0",metric,scores[key],False,
+                "24 independent float32 CPU decodes, four placements share one 383-word dialogue; calibrated steering comparison",path)
     path = CONFIRM/"mca_rtm_plaza_comparison.json"
     for condition in ("before","after"):
         row("mca_dcf_ds","MTG_32000, mc_plaza_0, "+condition+" local RTM; paper evaluated full cohort","tcpWER %","17.86","tcpWER %",

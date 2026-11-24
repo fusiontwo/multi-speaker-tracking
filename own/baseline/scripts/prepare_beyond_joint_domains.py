@@ -19,11 +19,19 @@ def aishell_rows(receipt, manifest):
     proof = json.loads(receipt.read_text())
     if proof["references_only"] or proof["registered_train"] != 191 or proof["held_out_test"] != 20:
         raise ValueError("Expected the entire original AISHELL-4 training release")
-    if proof.get("verification_method") == "publisher_individual_and_original_medium_archive":
-        if (not proof["original_medium_crc_verified"] or proof["original_medium_bytes"] != 25499868580
+    method = proof.get("verification_method")
+    if method in ("publisher_individual_and_original_medium_archive", "publisher_individual_and_original_pcm"):
+        if (proof["original_medium_bytes"] != 25499868580
                 or proof["official_repository_audio"] != 183 or len(set(proof["confirmed_from_original_archive"])) != 8):
             raise ValueError("Incomplete coverage by publisher hashes and the original archive")
+        if method == "publisher_individual_and_original_medium_archive" and not proof["original_medium_crc_verified"]:
+            raise ValueError("Incomplete original medium archive")
+        if method == "publisher_individual_and_original_pcm" and (
+                proof["verified_original_pcm_count"] != 8 or proof["independent_archive_mirrors"] != 2):
+            raise ValueError("Incomplete original medium PCM verification")
     else:
+        if method is not None or set(proof["partitions"]) != {"train_L", "train_M", "train_S"}:
+            raise ValueError("Missing original training partitions")
         for partition in proof["partitions"].values():
             if not partition["full_archive_crc_verified"] or partition["archive_bytes"] != partition["processed_bytes"]:
                 raise ValueError("Incomplete AISHELL-4 archive")

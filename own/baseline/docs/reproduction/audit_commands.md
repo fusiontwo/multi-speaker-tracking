@@ -928,3 +928,22 @@ SID=overlap_ratio_0.0_sil0.1_0.5_session0_actual0.0
 .venv/bin/python -m scripts.compare_gss_activity_waveforms .runtime/repro16_gss_corpus .runtime/audit16_gss_majority "$B/gss_activity_framing.json" /tmp/gss-first-meeting.json --session "$SID"
 cmp /tmp/gss-first-meeting.json "$B/gss_framing_rerun/first_meeting.json"
 ```
+
+AliMeeting 시험 20회의 원 TextGrid를 별도 파서로 읽어 NIST로 채점한다. 저장된 파일에는 회의별 오류 시간, 입력과 로그의 SHA-256이 들어 있다.
+
+```bash
+B=results/audit_16/confirm_20261125
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_community_ali_metrics "$B/community_ali_far" "$B/community_ali_score.json" "$OUT/community_ali_nist.json"
+```
+
+AISHELL-4 학습용 원음 8개의 원 tar 헤더와 FLAC STREAMINFO를 OpenSLR 두 서버에서 독립적으로 복원한다. 각 원음의 전 채널 int16 PCM을 디코딩해 원 FLAC가 기록한 MD5에 대조하고 훈련 파일의 lossless 평균과 SHA-256을 검증한다. 입력 파일 목록은 고정된 저자·보조 배포 리비전을 따른다.
+
+```bash
+B=results/audit_16/confirm_20261125
+A=data_external/aishell4_training
+for host in trmal magicdata; do
+  bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_aishell4_archive_members "$B/aishell4_individual_catalog.json" "$WORK/aishell4_ranges" "$OUT/headers_$host.json" --mirror "$host"
+done
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_aishell4_multichannel_pcm "$B/aishell4_individual_catalog.json" "$A" "$OUT/decoded_pcm.json"
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.finalize_aishell4_individual "$A" "$B/aishell4_training_roster.json" "$B/aishell4_individual.json" "$OUT/headers_magicdata.json" "$OUT/verified_train.json" --other-headers "$OUT/headers_trmal.json" --native-pcm "$OUT/decoded_pcm.json"
+```
