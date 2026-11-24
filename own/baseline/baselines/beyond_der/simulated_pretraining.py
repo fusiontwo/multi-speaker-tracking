@@ -1,5 +1,8 @@
 """Render reference-labelled 1–8 speaker pretraining scenes with the cited EEND simulator."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import io
 import json
 import fcntl
 import os
@@ -79,22 +82,21 @@ def prepare():
         files[uid]=SP/'LibriSpeech'/row['subset']/spk/str(row['chapter_id'])/(uid+'.flac')
     write_scp(ROOT/'speech/wav.scp',[(uid,uid) for uid in sorted(files)])
     write_scp(ROOT/'speech/spk2utt',[(s,' '.join(sorted(ids))) for s,ids in sorted(groups.items())])
-    return files,dict(utterances=len(files),speakers=len(groups),RIRs=len(paths),noises=len(noises),
+    return files,source,dict(utterances=len(files),speakers=len(groups),RIRs=len(paths),noises=len(noises),
         rir_source_sha256=digest(rir_zip),noise_package_sha256=digest(archive),
         simulator_commit=subprocess.check_output(['git','-C',str(UP),'rev-parse','HEAD'],text=True).strip())
 
 
-def vad_extent(path):
-    pcm,sr=sf.read(path,dtype='int16')
+def vad_extent(pcm,sr,uid):
     if pcm.ndim!=1 or sr!=RATE:raise ValueError('Unexpected original source PCM')
     model=webrtcvad.Vad(2)
     blocks=pcm[:len(pcm)//160*160].reshape(-1,160)
     active=[i for i,v in enumerate(blocks) if model.is_speech(v.astype('<i2',copy=False).tobytes(),RATE)]
-    if not active:raise ValueError(f'No activity in selected original {path.name}')
+    if not active:raise ValueError(f'No activity in selected original {uid}')
     return active[0]*160,(active[-1]+1)*160
 
 
-def render(n,replica,files,environment,out):
+def render(n,replica,read_speech,environment,out):
     stem=f'k{n}_r{replica:06d}'
     folder=out/stem;folder.mkdir(exist_ok=True)
     receipt=folder/'complete.json'
@@ -111,6 +113,10 @@ def render(n,replica,files,environment,out):
     (folder/'author_random_plan.json').write_text(json.dumps(proposal,indent=2))
     proposal['recid']=stem
     per_speaker=[];all_turns=[]
+    # The original sampler selects utterance identities before fetching any audio.
+    utterances = sorted({uid for speaker in proposal['speakers'] for uid in speaker['utts']})
+    with ThreadPoolExecutor(3) as pool:
+        sources = dict(zip(utterances, pool.map(read_speech, utterances)))
     with zipfile.ZipFile(ROOT/'sim_rir_16k.zip') as z:
         for s in proposal['speakers']:
             if s['rir']:
@@ -119,17 +125,18 @@ def render(n,replica,files,environment,out):
                 s['rir']=str(rir)
             pos=0;turns=[];render_inputs=[]
             for gap,uid in zip(s['intervals'],s['utts']):
-                wav=files[uid];a,b=vad_extent(wav)
+                raw = sources[uid]
+                original,sr=sf.read(io.BytesIO(raw),dtype='int16')
+                a,b=vad_extent(original,sr,uid)
                 start=pos+int(gap*RATE);end=start+b-a;pos=end
                 # Kaldi receives a native PCM WAV. Check every decoded file against the original FLAC samples.
                 decoded=ROOT/'selected_pcm'/(uid+'.wav')
                 decoded.parent.mkdir(exist_ok=True)
-                original,sr=sf.read(wav,dtype='int16')
                 if not decoded.exists():sf.write(decoded,original,sr,subtype='PCM_16')
                 check,rate=sf.read(decoded,dtype='int16')
                 if sr!=rate or not np.array_equal(check,original):raise ValueError('FLAC transport altered source samples')
                 render_inputs.append([str(decoded),a/RATE,b/RATE])
-                t=dict(speaker=s['spkid'],uid=uid,sha256=digest(wav),dry_start=a,dry_end=b,start=start,end=end)
+                t=dict(speaker=s['spkid'],uid=uid,sha256=hashlib.sha256(raw).hexdigest(),dry_start=a,dry_end=b,start=start,end=end)
                 turns.append(t);all_turns.append(t)
             s['utts']=render_inputs;per_speaker.append(turns)
     cuts,map_time=clipped_silence([(t['start'],t['end']) for t in all_turns],np.random.default_rng(seed))
@@ -174,7 +181,7 @@ def main():
     out=a.output.resolve();out.mkdir(parents=True,exist_ok=True)
     lockfile=(ROOT/'preparation.lock').open('a')
     fcntl.flock(lockfile,fcntl.LOCK_EX)
-    files,assets=prepare()
+    files,inventory,assets=prepare()
     fcntl.flock(lockfile,fcntl.LOCK_UN)
     run_lock=(out/'simulation.lock').open('a')
     fcntl.flock(run_lock,fcntl.LOCK_EX)
@@ -192,7 +199,21 @@ def main():
     lock=out/'protocol.json'
     if lock.exists() and json.loads(lock.read_text())!=json.loads(json.dumps(spec)):raise ValueError('Changed simulation procedure')
     lock.write_text(json.dumps(spec,indent=2)+'\n')
-    scenes=[render(n,i,files,env,out) for i in range(a.scenes_per_count) for n in range(1,9)]
+    from baselines.spatialnet.verified_source import VerifiedSpeech, original_hashes
+    rows = inventory['rows']
+    indices = {row['id']: i for i,row in enumerate(rows)}
+    hashes = original_hashes()
+    transport = VerifiedSpeech(rows, inventory['repository'], inventory['revision'], hashes)
+    def read_speech(uid):
+        local = files[uid]
+        if local.is_file():
+            raw = local.read_bytes()
+            sha, size = hashes[uid]
+            if len(raw) != size or hashlib.sha256(raw).hexdigest() != sha:
+                raise ValueError(f'LibriSpeech member differs from its original archive: {uid}')
+            return raw
+        return transport.fetch(indices[uid])
+    scenes=[render(n,i,read_speech,env,out) for i in range(a.scenes_per_count) for n in range(1,9)]
     write_jsonl(out/'scenes.jsonl',scenes)
     (out/'complete.json').write_text(json.dumps(dict(scenes=len(scenes),hours=sum(s['duration'] for s in scenes)/3600,
         source_turns=sum(s['turns'] for s in scenes),protocol_sha256=digest(lock),index_sha256=digest(out/'scenes.jsonl')),indent=2)+'\n')

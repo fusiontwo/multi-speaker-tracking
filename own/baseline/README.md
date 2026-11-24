@@ -1,6 +1,6 @@
 # Robust multi-speaker conversational speech processing
 
-[원음 재실행 및 수정 후 16종 행렬](docs/reproduction/audit_matrix.md) · [재실행 명령과 환경](docs/reproduction/audit_commands.md)
+**원 논문 기준으로 비교 가능한 모델은 현재 0/16개다.** [모델별 측정값과 판정](docs/reproduction/audit_matrix.md) · [재실행 명령과 환경](docs/reproduction/audit_commands.md)
 
 [이전 16종 기술 보고서](docs/reproduction/technical_report.md) · [이전 모델별 판정과 수치](docs/reproduction/matrix.md) · [새 checkout 실행법](docs/reproduction/runbook.md)
 
@@ -11,7 +11,7 @@
 
 - 기존 PATSE, MCA-DCF-DS, Beyond DER, PhaseCoder, ArrayDPS, SpatialNet의 코드·필수 테스트·체크포인트를 보존했다. [가중치 실파일 검산](docs/rebuild/preserved_models.json) · [이전 재현 감사](docs/final_audit/report.md)
 - 다이어리제이션 비교는 동일한 회의·마이크·발화 경계를 사용한다. 입력의 화자 수를 알려 주는 실험, 정답 방향을 제공하는 추출 실험은 별도로 표시한다. [실행별 원출력](results/rebuild/) · [회의 단위 점수와 95% 구간](docs/rebuild/scores.json)
-- 신규 10종을 실제 실행했다. AMI test 16회에서 Community-1과 단채널 DiariZen의 공개 DER을 재현했다. DiCoW v3.3 turbo는 같은 16회에서 5초 허용 tcpWER 18.578%로 논문 18.6%를 재현했다. [두 참조로 검산한 AMI 벤치마크](docs/rebuild/dicow_timed_ami_emma.json) DOVER-Lap은 저자 제공 AMI 결합 출력을 재현했다. NOTSOFAR 공식 평가 80회에서 마이크 1·3·7개와 길이를 맞춘 전사 이력을 비교했다. CHiME-6 개발 세트·LOCATA 궤적을 검산했다. MOSS로 AISHELL-4 test 20회(12.73시간)를 전사했다. 논문과 같은 8채널 평균에서 cpCER는 13.73%였고, 논문 보고값은 15.83%다. [회의별 전사 점수](docs/rebuild/aishell_moss_mean.json) [모델별 상태와 공식 조건](docs/rebuild/selection.md) · [실제 데이터 전이](docs/rebuild/transfer.json)
+- 신규 10종을 실제 실행했다. AMI test 16회에서 Community-1과 단채널 DiariZen의 공개 DER을 재현했다. DiCoW v3.3 turbo의 기존 출력은 같은 16회에서 5초 허용 tcpWER 18.578%였다. 상류 마스크 배치를 원 설정으로 복원한 전체 재추론은 별도 검증 대상이다. [두 참조로 검산한 AMI 벤치마크](docs/rebuild/dicow_timed_ami_emma.json) DOVER-Lap은 저자 제공 AMI 결합 출력을 재현했다. NOTSOFAR 공식 평가 80회에서 마이크 1·3·7개와 길이를 맞춘 전사 이력을 비교했다. CHiME-6 개발 세트·LOCATA 궤적을 검산했다. MOSS로 AISHELL-4 test 20회(12.73시간)를 전사했다. 논문과 같은 8채널 평균에서 cpCER는 13.73%였고, 논문 보고값은 15.83%다. [회의별 전사 점수](docs/rebuild/aishell_moss_mean.json) [모델별 상태와 공식 조건](docs/rebuild/selection.md) · [실제 데이터 전이](docs/rebuild/transfer.json)
 - Spatio-spectral diarization의 공식 4채널 LibriCSS 설정을 60개 전체에 적용했다. DER은 7.535%(논문 7.17%), 중첩 구간 DER은 9.934%(논문 9.97%)였다. [단계별 성능·추론 비용·재실행](docs/rebuild/spatial_paper_libricss.json)
 - 데이터 조사표의 MCoRec 수치는 삭제 전 측정값이다. 현재 로컬 원본은 사용자 요청으로 삭제했다. [삭제 기록](docs/rebuild/mcorec_removal.json) · [전체 데이터 조사](docs/rebuild/dataset_inventory.json) · [대용량 파일·심볼릭 링크·훈련 데이터 가용성](docs/rebuild/storage_audit.json)
 - SCOPE와 Auxiliary Verification 등 이전 실험은 Git 커밋 `3e334d8de078c3888489ddb047be5c4dc273de46`에 남아 있다. 남아 있던 실험 결과 195개는 별도 Git 복구 ref의 커밋 `a03876c98aae2da33fb927cd7c2d1840675e9099`에 바이트 단위로 검증한 뒤 작업 트리에서 제거했다. 날짜별 생성 스냅샷 86개와 과거 Figure 미리보기·실패 캐시도 Git으로 복구 가능하다. [복구 명령](docs/rebuild/replay.md#restore-retired-experiments) · [정리 결과](docs/rebuild/cleanup.json)

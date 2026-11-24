@@ -1,128 +1,169 @@
 {
   "pyannote_community1": {
-    "grade": "PAPER_REPRODUCED",
+    "grade": "OFFICIAL_INFERENCE",
     "scope": "Official Community-1 model card, full AMI SDM, zero collar and scored overlap.",
     "evidence": [
       "results/reproduction/track_a/community1_score.json",
       "results/reproduction/track_a/clean_community1_score.json",
       "results/reproduction/track_a/community1_native_metrics.json",
       "results/reproduction/track_a/comparisons.json",
-      "results/reproduction/clean_checkout.json"
-    ]
+      "results/reproduction/clean_checkout.json",
+      "results/audit_16/confirm_20261125/community.json",
+      "results/audit_16/confirm_20261125/community_independent.json"
+    ],
+    "unresolved_paper_condition": "AMI SDM validates one score in the Community-1 model card. No corresponding paper-wide evaluation was established."
   },
   "diarizen": {
-    "grade": "PAPER_REPRODUCED",
+    "grade": "OFFICIAL_INFERENCE",
     "scope": "Mono v1 and v2, each on its own reference. Multichannel ChAtt final benchmark BLOCKED.",
     "evidence": [
       "results/reproduction/track_a/diarizen_v1_score.json",
       "results/reproduction/track_a/diarizen_v2_score.json",
       "results/reproduction/track_a/comparisons.json",
       "results/reproduction/track_a/diarizen_mc_speech_2.json",
-      "results/reproduction/track_a/clean_diarizen_dicow.json"
-    ]
+      "results/reproduction/track_a/clean_diarizen_dicow.json",
+      "results/audit_16/diarizen_v1_release_score.json",
+      "results/audit_16/confirm_20261125/diarizen_v2.json"
+    ],
+    "unresolved_paper_condition": "The released single-channel v1 and v2 models do not establish identity or scores of the final multichannel ChAtt checkpoint. The v1 source batch size also changed segment boundaries."
   },
   "dicow": {
-    "grade": "PAPER_REPRODUCED",
+    "grade": "OFFICIAL_INFERENCE",
     "scope": "SE-DiCoW Table 1 DiCoW v3.3 turbo on AMI, estimated v1 masks and joint beam decoder.",
     "evidence": [
       "results/reproduction/track_a/dicow_turbo_score.json",
       "results/reproduction/track_a/comparisons.json",
       "docs/rebuild/dicow_timed_ami_emma.json",
       "results/reproduction/track_a/clean_diarizen_dicow.json",
-      "results/reproduction/track_a/dicow_mask_lineage.json"
-    ]
+      "results/reproduction/track_a/dicow_mask_lineage.json",
+      "results/audit_16/confirm_20261125/dicow-archived-score.json",
+      "results/audit_16/diarizen_batches.json"
+    ],
+    "unresolved_paper_condition": "The archived 16-meeting turbo transcript was produced with earlier upstream masks. Independent full decoding from the release-batch estimated masks and a matching separate-environment repeat remain unverified."
   },
   "nemotron3_diarization": {
-    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "grade": "OFFICIAL_INFERENCE",
     "scope": "Native 30.4 s buffer, complete AMI and NOTSOFAR-SC; small residuals and batch-size effect.",
     "evidence": [
       "results/reproduction/track_a/rescore_nemo.json",
       "results/reproduction/track_a/nemo_sc_score.json",
-      "results/reproduction/track_a/nemo_order.json"
-    ]
+      "results/reproduction/track_a/nemo_order.json",
+      "results/audit_16/confirm_20261125/nemo_ali-near_1.04.json",
+      "results/audit_16/confirm_20261125/nemo_ami-mhm_1.04.json"
+    ],
+    "unresolved_paper_condition": "Multiple full native conditions miss the prespecified displayed precision. Some Table 1 corpora and microphone/latency conditions remain unverified."
   },
   "dover_lap": {
-    "grade": "PARTIAL_PIPELINE_REPRODUCED",
+    "grade": "PARTIAL",
     "scope": "Raw audio through the three original diarization systems and fusion. Missing source-system weights.",
     "evidence": [
       "results/reproduction/track_a/dover_paper.json",
       "results/reproduction/track_a/dover_xvector.json",
       "results/reproduction/track_a/dover_inputs.json",
-      "results/reproduction/clean_revision_tests.json"
+      "results/reproduction/clean_revision_tests.json",
+      "results/audit_16/confirm_20261125/dover_17.rttm",
+      "results/audit_16/confirm_20261125/dover_23.rttm",
+      "results/audit_16/confirm_20261125/dover.log"
     ],
-    "verified_stage": "Published three RTTMs through the paper-era fusion and scoring."
+    "verified_stage": "Published three RTTMs through the paper-era fusion and scoring.",
+    "unresolved_paper_condition": "The author fusion outputs are reproducible from published input RTTMs. The three original audio-to-RTTM systems and their explicit oracle conditioning are not fully reconstructed."
   },
   "spatiospectral_diarization": {
-    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "grade": "OFFICIAL_INFERENCE",
     "scope": "Native four-channel DER, separate seven-channel time-initialized GSS plus native ESPnet.",
     "evidence": [
       "results/reproduction/track_a/rescore_spatial_paper.json",
       "results/reproduction/track_a/gss_corpus_score.json",
-      "results/reproduction/track_a/gss_device_control.json"
-    ]
+      "results/reproduction/track_a/gss_device_control.json",
+      "results/audit_16/confirm_20261125/spatial_der.json",
+      "results/audit_16/confirm_20261125/gss_lexical_bound.json",
+      "results/audit_16/confirm_20261125/clean_gss.json",
+      "results/audit_16/confirm_20261125/gss_attribution.json"
+    ],
+    "unresolved_paper_condition": "The 60-meeting seven-channel GSS/ASR result differs from Table 1. Identical author extraction masks and a second end-to-end recognition run are unverified."
   },
   "ls_eend": {
-    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "grade": "OFFICIAL_INFERENCE",
     "scope": "Released streaming example and AMI headset-mixture evaluation, original Kaldi labels unavailable.",
     "evidence": [
       "results/reproduction/track_a/example_hashes.json",
       "results/reproduction/track_a/rescore_ls_ami.json",
-      "results/reproduction/track_a/ls_long_ids.json"
-    ]
+      "results/reproduction/track_a/ls_long_ids.json",
+      "results/audit_16/ls_test/scores.json",
+      "results/audit_16/ls_dev/scores.json"
+    ],
+    "unresolved_paper_condition": "The release AMI model and scorer run on complete splits, but the blind DER misses the paper target and the exact author input preparation is not available."
   },
   "moss_transcribe_diarize": {
-    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "grade": "OFFICIAL_INFERENCE",
     "scope": "Released long-form model, full AISHELL-4 test; channel mixing and text conventions documented.",
     "evidence": [
       "results/reproduction/track_a/rescore_moss.json",
-      "docs/rebuild/aishell_channel_comparison.json"
-    ]
+      "docs/rebuild/aishell_channel_comparison.json",
+      "results/audit_16/confirm_20261125/moss_score.json"
+    ],
+    "unresolved_paper_condition": "Full AISHELL-4 predictions under eight-channel averaging miss the reported CER and cpCER. The exact paper generator and scorer combination is unconfirmed."
   },
   "spatex": {
-    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "grade": "OFFICIAL_INFERENCE",
     "scope": "Native epoch 85, regenerated 500 scenes per array condition. Original draw identity unavailable.",
     "evidence": [
       "results/reproduction/track_a/spatex_channel_limits.json",
       "results/reproduction/track_a/spatex_estimated.json",
       "results/rebuild/spatex/metrics/1_4ch_fixed.txt",
       "results/rebuild/spatex/metrics/3_var_match.txt",
-      "results/rebuild/spatex/metrics/4_var_unmatch.txt"
-    ]
+      "results/rebuild/spatex/metrics/4_var_unmatch.txt",
+      "results/audit_16/confirm_20261125/spatex_samples.json"
+    ],
+    "unresolved_paper_condition": "All three regenerated 500-example sets have official inference; the original test waveform identities and displayed SI-SNRi values have not been matched."
   },
   "dixtral": {
-    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "grade": "PARTIAL",
     "scope": "ASR-only estimated-mask AMI, QA oracle-activity summaries and distinct 16-item controls. Official closed judge unavailable.",
     "evidence": [
       "results/reproduction/track_a/dixtral_qa_conditions.json",
       "results/reproduction/track_a/dixtral_qa_cutset.json",
       "results/reproduction/track_a/dixtral_asr_score.json",
-      "results/reproduction/track_a/dixtral_summaries_score.json"
-    ]
+      "results/reproduction/track_a/dixtral_summaries_score.json",
+      "results/audit_16/confirm_20261125/dixtral_qa_score.json",
+      "results/audit_16/confirm_20261125/dixtral_asr_score.json"
+    ],
+    "unresolved_paper_condition": "The available summary/ASR outputs are different tasks from full 7,861-question judged QA. Full official judging and an independent complete run are missing."
   },
   "spatialnet": {
     "grade": "LOCAL_VALIDATED",
     "scope": "10,000-update local Small, full 54 test recordings; original ASR and training resume.",
     "evidence": [
       "results/reproduction/track_a/spatialnet_conditions.json",
-      "results/reproduction/track_a/spatialnet_continuation.json"
-    ]
+      "results/reproduction/track_a/spatialnet_continuation.json",
+      "results/audit_16/confirm_20261125/spatialnet.json",
+      "results/audit_16/spatialnet_training/milestone_10110.json"
+    ],
+    "unresolved_paper_condition": "Local Small training and the full LibriCSS ASR set are available. The paper final weights/averaging schedule and numerical result have not been recovered."
   },
   "phasecoder": {
-    "grade": "PARTIAL_PIPELINE_REPRODUCED",
+    "grade": "PARTIAL",
     "scope": "Official encoder and three heads, independent task-3 holdout; original angle conventions unresolved.",
     "evidence": [
       "results/reproduction/track_a/rescore_phase.json",
       "results/reproduction/track_a/phase_holdout.json",
-      "docs/reproduction/phasecoder_holdout.json"
-    ]
+      "docs/reproduction/phasecoder_holdout.json",
+      "results/audit_16/confirm_20261125/phase_static.json",
+      "results/audit_16/confirm_20261125/phase_flax_test.log"
+    ],
+    "unresolved_paper_condition": "The public static split contains 15 task-2 recordings versus the paper’s 14. The author exclusion, frame selection and reference assignment remain unverified."
   },
   "arraydps": {
-    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "grade": "PARTIAL",
     "scope": "Released EMA, 400-step sampler; complete licensed SMS-WSJ representative result BLOCKED.",
     "evidence": [
       "results/reproduction/track_a/sms_scorer.json",
-      "docs/rebuild/preserved_models.json"
-    ]
+      "docs/rebuild/preserved_models.json",
+      "results/audit_16/confirm_20261125/array_demos.json",
+      "results/audit_16/web/sms_wsj_rirs.json",
+      "results/audit_16/web/array_six_channel_rirs.json"
+    ],
+    "unresolved_paper_condition": "All 1,332 RIR sets are available. Access to every original WSJ evaluation utterance and a 1,332-mixture, five-trial score remain outstanding."
   },
   "patse": {
     "grade": "LOCAL_VALIDATED",
@@ -130,8 +171,12 @@
     "evidence": [
       "results/reproduction/track_a/patse_directions.json",
       "results/reproduction/track_a/patse_training_budget.json",
-      "results/metrics/patse_replay_geometric/full_streamed/summary.json"
-    ]
+      "results/metrics/patse_replay_geometric/full_streamed/summary.json",
+      "results/audit_16/patse_room_pass/rooms_0077.json",
+      "results/audit_16/patse_recorded/lexical_summary.json",
+      "results/audit_16/web/libri_replay_doa.json"
+    ],
+    "unresolved_paper_condition": "TIGER initializes a local reconstruction. Neither final author weights nor equivalently completed and selected training and both full evaluation corpora have been established."
   },
   "mca_dcf_ds": {
     "grade": "LOCAL_VALIDATED",
@@ -139,15 +184,25 @@
     "evidence": [
       "results/metrics/final_implementation_audit/component_controls.json",
       "results/reproduction/track_a/mca_adapted.json",
-      "results/reproduction/track_a/mca_refactor_repeat.json"
-    ]
+      "results/reproduction/track_a/mca_refactor_repeat.json",
+      "results/audit_16/confirm_20261125/mca_teacher_determinism.json",
+      "results/audit_16/confirm_20261125/mca_rtm/mc_plaza_0/complete.json",
+      "results/audit_16/confirm_20261125/mca_rtm/mc_plaza_0/protocol.json"
+    ],
+    "unresolved_paper_condition": "The public DCF-DS predecessor and a locally trained teacher do not establish the paper final MC system. Original near-field simulation, final models and equivalent full adaptation are missing."
   },
   "beyond_der": {
-    "grade": "REIMPLEMENTED_UNVERIFIED",
+    "grade": "FAILED",
     "scope": "Local TA/EDA/hybrid without original 80,000-hour pretraining. Order invariant EDA after correction.",
     "evidence": [
       "results/reproduction/track_a/eda_order.json",
-      "results/reproduction/track_a/beyond_compute.json"
-    ]
+      "results/reproduction/track_a/beyond_compute.json",
+      "results/audit_16/confirm_20261125/beyond_order.json",
+      "results/audit_16/beyond_domains/ami-mix-flash/score.json",
+      "results/audit_16/beyond_domains/ami-mix-flash/nist_native.json",
+      "results/audit_16/beyond_domains/aishell4-flash/score.json",
+      "results/audit_16/beyond_domains/aishell4-flash/nist_native.json"
+    ],
+    "unresolved_paper_condition": "The local initialization and hybrid repeatedly fail speaker counting. Original 80,000-hour pretraining, comparable fine-tuning and the complete pooled paper evaluation are missing."
   }
 }

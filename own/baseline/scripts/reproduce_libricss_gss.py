@@ -2,7 +2,7 @@
 
 import argparse
 import csv
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
@@ -36,7 +36,17 @@ def independent_counts(transcript, segments):
         [[Levenshtein.distance(a, b) for b in ah] for a in ar], dtype=np.int64
     )
     i, j = linear_sum_assignment(edit)
-    return sum(map(len, ar)), int(edit[i, j].sum())
+    # Dropping both order and speaker identity can only reduce the edit cost.
+    # Each substitution repairs at most one missing and one surplus token.
+    ref_bag = Counter(word for stream in ar for word in stream)
+    hyp_bag = Counter(word for stream in ah for word in stream)
+    missing = sum((ref_bag - hyp_bag).values())
+    surplus = sum((hyp_bag - ref_bag).values())
+    errors = int(edit[i, j].sum())
+    lower_bound = max(missing, surplus)
+    if lower_bound > errors:
+        raise ValueError("Lexical lower bound exceeds the optimal speaker assignment cost")
+    return sum(map(len, ar)), errors, lower_bound
 
 
 def main():
@@ -147,7 +157,7 @@ def main():
         actual_segments = [(s["speaker"], s["start"]) for s in score["segments"]]
         if expected_segments != actual_segments:
             raise ValueError(f"Missing, changed, or reordered GSS segment in {sid}")
-        words, errors = independent_counts(
+        words, errors, lexical_floor = independent_counts(
             capture[sid].parents[1] / "transcription/meeting_info.txt",
             score["segments"],
         )
@@ -157,6 +167,7 @@ def main():
             session=sid,
             words=score["words"],
             errors=score["errors"],
+            lexical_error_lower_bound=lexical_floor,
             sha256=digest(dest),
             gss_seconds=r["seconds"],
             asr_seconds=score["seconds"],
@@ -171,6 +182,7 @@ def main():
     if a.stage == "score":
         words = sum(r["words"] for r in rows)
         errors = sum(r["errors"] for r in rows)
+        lexical_floor = sum(r["lexical_error_lower_bound"] for r in rows)
         groups = {}
         for row in rows:
             key = row["session"].split("_session")[0]
@@ -190,6 +202,9 @@ def main():
                     words=words,
                     errors=errors,
                     cpWER=errors / words,
+                    lexical_error_lower_bound=lexical_floor,
+                    lexical_wer_lower_bound=lexical_floor / words,
+                    lexical_bound_definition="Minimum edits required by the token multiset of each meeting, allowing arbitrary reordering and speaker reassignment. Hypothesis tokens and references are fixed.",
                     by_overlap_condition=groups,
                     unsplit_fallback_segments=sum(
                         len(r["pause_split_fallbacks"]) for r in rows

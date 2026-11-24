@@ -3,6 +3,37 @@ from evaluation.rebuild.benchmark import select_sessions
 from evaluation.rebuild.uma16 import score
 
 
+def test_stage_pass_cannot_certify_a_model_without_full_protocol(tmp_path, monkeypatch):
+    from scripts import verify_reproduction_release as release
+
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    receipt = tmp_path / "verified.json"
+    receipt.write_text("{}")
+    files = {"verified.json": release.digest(receipt)}
+    gates = dict.fromkeys(("model_and_training", "complete_split_and_protocol", "representative_scores",
+                           "independent_inference_and_environment", "code_config_weights_logs"), files)
+    claim = {"paper_evidence_sha256": gates}
+    with pytest.raises(ValueError, match="Unresolved"):
+        release.full_paper_evidence("component", claim, False)
+    with pytest.raises(ValueError, match="Unresolved"):
+        release.full_paper_evidence("wrong-split", dict(claim, unresolved_paper_condition="excluded meetings"), True)
+    with pytest.raises(ValueError, match="Missing full-paper"):
+        release.full_paper_evidence("missing", {"paper_evidence_sha256": {"representative_scores": files}}, True)
+    receipt.write_text("changed")
+    with pytest.raises(ValueError, match="changed"):
+        release.full_paper_evidence("changed", claim, True)
+
+
+def test_lexical_floor_ignores_speaker_and_word_order(tmp_path):
+    from scripts.reproduce_libricss_gss import independent_counts
+
+    ref = tmp_path / "meeting.tsv"
+    ref.write_text("speaker\tstart_time\ttranscription\na\t0\tONE TWO\nb\t1\tTHREE FOUR\n")
+    hyp = [dict(speaker="x", start=0, text="FOUR THREE"), dict(speaker="y", start=1, text="TWO ONE")]
+    assert independent_counts(ref, hyp) == (4, 4, 0)
+    assert independent_counts(ref, [dict(speaker="x", start=0, text="ONE ONE")]) == (4, 3, 3)
+
+
 def test_missing_session_in_all_inputs_is_incomplete():
     roster = {"sessions": ["a", "b"]}
     inputs = [{"a"}] * 3

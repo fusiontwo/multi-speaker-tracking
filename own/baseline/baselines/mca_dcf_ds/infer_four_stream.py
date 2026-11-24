@@ -101,6 +101,8 @@ def main(argv=None):
         type=Path,
         help="Optional verified five-epoch local target-device KD directory",
     )
+    p.add_argument("--rtm-teacher", type=Path,
+                   help="Replace separator time probabilities with a separately trained local NSD; keep the diarization output.")
     p.add_argument(
         "--diagnostic",
         action="store_true",
@@ -157,6 +159,21 @@ def main(argv=None):
             prior="Released SC NSD parent adapted for five epochs with the local teacher on estimated target-device mixtures",
             adapted_receipt_sha256=digest(a.adapted_device / "complete.json"),
         )
+    if a.rtm_teacher:
+        from baselines.mca_dcf_ds.train_adaptation import checkpoint_contract
+
+        weight = a.rtm_teacher / "selected.pt"
+        manifest = a.rtm_teacher / "teacher_manifest.json"
+        trained = precursor.read(a.rtm_teacher / "completion.json")
+        lineage = checkpoint_contract(precursor.PARENT, weight, manifest, {"source_recording": a.session})
+        training_protocol = precursor.read(a.rtm_teacher / "protocol.json")
+        test_ids = {r["session"] for r in read_jsonl(a.manifest) if r["dataset"] == a.dataset and r["split"] == "test"}
+        if (not trained["independently_optimized"] or digest(manifest) != trained["teacher_manifest_sha256"]
+                or digest(lineage["training_data_source"]) != training_protocol["corpus_sha256"]
+                or test_ids.intersection(lineage["training_recording_ids"])):
+            raise ValueError("Unverified or overlapping RTM training data")
+        protocol["rtm"] = dict(checkpoint_sha256=lineage["checkpoint_sha256"], manifest_sha256=digest(manifest),
+                               role="local independently trained NSD, separator input only", frame_shift_ms=10)
     pp = out / "protocol.json"
     if pp.exists() and precursor.read(pp) != protocol:
         raise ValueError("Invalid previous run")
@@ -171,7 +188,7 @@ def main(argv=None):
             a.adapted_device, cached, a.session, a.recording, protocol["inputs"]
         )
         sc_s = precursor.read(cached / "sc_metadata.json")["seconds"]
-    else:
+    if not a.adapted_device or a.rtm_teacher:
         with tempfile.TemporaryDirectory(dir=out) as temp:
             work = Path(temp)
             front = work / "frontend"
@@ -236,14 +253,25 @@ def main(argv=None):
                 ],
                 check=True,
             )
-            nsd, _ = load_predecessor_nsd(precursor.PARENT)
-            nsd.load_state_dict(saved["nsd"], strict=True)
-            nsd.eval()
             with kaldiio.ReadHelper("ark:" + precursor.BANK) as reader:
                 bank = np.stack([v for _, v in reader]).reshape(-1, 100)
-            arr, seg, _, _ = precursor.infer(front, nsd, bank)
-            speakers = precursor.read(front / "metadata.json")["speakers"]
-            del nsd
+            frontend_speakers = precursor.read(front / "metadata.json")["speakers"]
+            if not a.adapted_device:
+                nsd, _ = load_predecessor_nsd(precursor.PARENT)
+                nsd.load_state_dict(saved["nsd"], strict=True)
+                arr, seg, _, _ = precursor.infer(front, nsd.eval(), bank)
+                speakers = frontend_speakers
+                del nsd
+            if a.rtm_teacher:
+                nsd, _ = load_predecessor_nsd(weight)
+                replacement, _, _, _ = precursor.infer(front, nsd.eval(), bank)
+                del nsd
+                masks = replacement["probabilities"]
+                if (speakers != frontend_speakers or masks.shape != arr["probabilities"].shape
+                        or not np.isfinite(masks).all() or np.any((masks < 0) | (masks > 1))):
+                    raise ValueError("RTM identity, frame grid or probability range differs")
+                np.savez_compressed(out / "rtm.npz", diarization=arr["probabilities"], separator=masks,
+                                    speakers=np.asarray(speakers))
     network_cls, decoder = MCSeparator, separate
     if saved.get("feature_profile") == "sc_magnitude_mvn":
         from baselines.mca_dcf_ds.repair_spatial_transfer import TransferredMC
@@ -259,7 +287,7 @@ def main(argv=None):
     stft = feature.STFT(1024, 256, window="hann", normalize=True).cuda()
     torch.cuda.reset_peak_memory_stats()
     tick = perf_counter()
-    waves, windows, error = decoder(audio, arr["probabilities"], mc, stft, protocol)
+    waves, windows, error = decoder(audio, masks if a.rtm_teacher else arr["probabilities"], mc, stft, protocol)
     if not a.diagnostic and any(
         np.array_equal(waves[i], waves[j]) and np.any(waves[i])
         for i in range(len(waves))
@@ -292,6 +320,7 @@ def main(argv=None):
             max_raw_roundtrip_error=error,
             acceptance_sha256=digest(a.acceptance) if a.acceptance else None,
             diagnostic=a.diagnostic,
+            **({"rtm_probabilities_sha256": digest(out / "rtm.npz")} if a.rtm_teacher else {}),
             scope=(
                 "Local four-stream separator with five-epoch device-specific KD activity, no reference conditioning."
                 if a.adapted_device

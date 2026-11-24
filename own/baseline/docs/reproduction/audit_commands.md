@@ -117,7 +117,7 @@ for part in {0..113}; do
 done
 "$PY" -m scripts.replay_patse_corpus score "$OUT/patse_full" --snapshot "$OUT/web/libri_replay_doa.json"
 bash scripts/run_rebuild_guarded.sh env JAX_PLATFORMS=cpu .venv-phasecoder/bin/python -m scripts.replay_phasecoder_static \
-  .runtime/repro16_locata "$OUT/phase_static.json"
+  data_external/locata "$OUT/phase_static.json"
 bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" \
   -m experiments.mca_reconstructed_teacher --output "$WORK/mca_teacher"
 ```
@@ -288,4 +288,55 @@ bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.prepare_magicdata_test data
 bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" \
   -m scripts.audit_beyond_count "$OUT/pretrain/latest.pt" "$OUT/beyond_domains/magicdata-flash" \
   --dataset magicdata-ramc --manifest data_external/magicdata_ramc/test_manifest.jsonl --memory-efficient-attention
+```
+
+## 11월 25일 추가 실행
+
+아래 채점 환경은 시스템 site-packages를 상속하지 않는다. 고정된 60회의 ASR 출력을 읽고 전사 분자와 분모를 재계산한다. GPU 추론 자체의 재실행은 위의 GSS 및 ASR 단계에 있다.
+
+```bash
+/home/yereum/miniconda3/envs/own/bin/python -m venv "$WORK/score_env"
+"$WORK/score_env/bin/python" -m pip install -r results/audit_16/confirm_20261125/score_env_requirements.txt
+T=results/reproduction/track_a
+env -u PYTHONPATH PYTHONNOUSERSITE=1 "$WORK/score_env/bin/python" -m scripts.reproduce_libricss_gss score \
+    results/manifests/sessions.jsonl results/rebuild/spatial_paper_libricss "$T/gss_separation_receipts" \
+    "$T/gss_gpu_corpus" --recognition-device cuda --output "$OUT/clean_gss.json"
+"$PY" -m scripts.diagnose_libricss_attribution results/manifests/sessions.jsonl "$T/gss_gpu_corpus" \
+    "$OUT/clean_gss.json" "$OUT/gss_attribution.json"
+python3 -m scripts.verify_beyond_existence_order "$OUT/beyond_order.json" \
+    results/audit_16/{beyond_pretrain,beyond_hybrid,vox_pretrain,vox_prior_hybrid,beyond_domains/aishell4-flash,beyond_domains/ami-sdm-flash,beyond_domains/ami-mix-flash}
+python3 -m scripts.verify_spatex_samples results/audit_16/spatex_full/details \
+    results/audit_16/spatex_gpu_repeat/details .runtime/audit16_spatex/audio "$OUT/spatex_samples.json"
+```
+
+MCA의 RTM 실험에서 분리기는 별도 학습된 NSD의 추정 확률을 사용한다. 아래 명령은 두 실장치의 기존 네 출력 분리기와 동일한 모델·수음·추정 등록 화자를 사용한다. `--adapted-device`를 추가하는 경우 기기별 KD 학생이 출력하는 diarization과 RTM 확률을 별도로 보관한다.
+
+```bash
+Q=results/metrics/baseline_qualification
+for mic in mc_plaza_0 mc_rockfall_0; do
+  dest="$OUT/mca_rtm/$mic"
+  bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv-gpu/lib/python3.11/site-packages:.venv/lib/python3.11/site-packages \
+    "$GPU" -m baselines.mca_dcf_ds.infer_four_stream --model-dir "$Q/mca_spatial_repair" --session MTG_32000 \
+    --recording "$mic" --output "$dest" --acceptance "$Q/mca_acceptance/identity_stitched/transfer/summary.json" \
+    --rtm-teacher .runtime/audit16_mca_teacher
+  bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv-gpu/lib/python3.11/site-packages:.venv/lib/python3.11/site-packages \
+    "$GPU" -m experiments.mca_rttm_words --inference-root "$dest" --checkpoint "$Q/mca_spatial_repair/selected.pt"
+done
+bash scripts/replay_nemo_latency.sh nsf-mhm "$OUT/nemo_latency" "$WORK/nemo_inputs"
+```
+
+NOTSOFAR MHM 재구성은 공식 240629 평가판의 80개 회의마다 제공된 모든 근접 마이크를 동일 이득으로 합성한다. 공식 MFA에는 160개 SC 장치 ID가 있다. 두 장치 주석이 회의 ID를 제외하고 모든 행에서 일치하고 근접 마이크들의 표본 수가 같은지 확인한 뒤 회의당 한 번만 채점한다. NVIDIA의 MHM 입력 목록과 혼합 이득은 미공개 조건으로 표시했다.
+
+Beyond DER의 확장 실험은 1~8명당 8개씩 64개 장면을 원 EEND 생성기로 만들고 1,024회 로컬 사전학습을 수행한다. 입력 FLAC은 선택 순서를 고정한 뒤 필요할 때마다 원 OpenSLR 파일의 SHA-256과 대조한다. 아래 명령의 시험셋은 학습이나 체크포인트 선택에 사용하지 않는다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatialnet_dependencies "$GPU" -u \
+  -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("baselines.beyond_der.simulated_pretraining",run_name="__main__")' \
+  --scenes-per-count 8 --output "$WORK/beyond_64"
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" \
+  -m baselines.beyond_der.pretrain_scenes --corpus "$WORK/beyond_64" --output "$WORK/beyond_64_pretrain" \
+  --profile pilot --steps 1024 --global-batch 2 --save-every 64 --noam-scale 1 --seed 2026 --device cuda
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" \
+  -m scripts.audit_beyond_count "$WORK/beyond_64_pretrain/latest.pt" "$OUT/beyond_64_vox" \
+  --dataset voxconverse --manifest data_external/beyond_voxconverse/manifest.jsonl --memory-efficient-attention
 ```
