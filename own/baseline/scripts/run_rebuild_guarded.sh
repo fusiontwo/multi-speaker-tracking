@@ -22,7 +22,7 @@ command=(/usr/bin/python3 -m scripts.gpu_headroom --cpu "$@")
 if (( gpu )); then
     command=(/usr/bin/flock --exclusive "${XDG_RUNTIME_DIR:?}/msbaseline-gpu.lock" /usr/bin/python3 -m scripts.gpu_headroom "$@")
     if [[ " $* " == *" evaluation.rebuild.aishell_long "* ]]; then
-        command=(/usr/bin/flock --exclusive "${XDG_RUNTIME_DIR:?}/msbaseline-heavy-cpu.lock" "${command[@]}")
+        command=(/usr/bin/python3 -m scripts.lock_experiment_devices /usr/bin/python3 -m scripts.gpu_headroom "$@")
     fi
 else
     case " $* " in

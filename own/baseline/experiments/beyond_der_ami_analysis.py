@@ -14,13 +14,16 @@ OUT=Path('results/metrics/beyond_der_ami')
 LABEL={'baseline':'Decoupled','hybrid_alpha1':'Hybrid α=1','hybrid_alpha2':'Hybrid α=2'}
 
 
-def nist_score(name,pred,reference,uem,work):
+def nist_score(name,pred,reference,uem,work,log=None):
     path=work/'hyp.rttm'
     # Handle genuinely empty outputs with one out-of-UEM sentinel for md-eval's file pairing.
     utterances=pred['segments'] or [dict(start=86400.,end=86400.01,speaker='outside_coverage')]
     path.write_text(''.join(f"SPEAKER {name} 1 {u['start']:.9f} {u['end']-u['start']:.9f} <NA> <NA> {u['speaker']} <NA> <NA>\n" for u in utterances))
     cmd=['perl','vendor/dscore/scorelib/md-eval-22.pl','-af','-r',str(reference),'-s',str(path),'-u',str(uem),'-c','0']
-    output=subprocess.run(cmd,check=True,capture_output=True,text=True).stdout
+    run=subprocess.run(cmd,check=True,capture_output=True,text=True)
+    output=run.stdout
+    if log is not None:
+        log.write(output+run.stderr)
     return {k:float(re.findall(pattern+r' =\s*([\d.]+)',output)[-1]) for k,pattern in
             [('reference_speaker_seconds','SCORED SPEAKER TIME'),('miss_seconds','MISSED SPEAKER TIME'),
              ('false_alarm_seconds','FALARM SPEAKER TIME'),('confusion_seconds','SPEAKER ERROR TIME')]}
