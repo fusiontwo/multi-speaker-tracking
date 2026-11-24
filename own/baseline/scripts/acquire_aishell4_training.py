@@ -112,28 +112,28 @@ def archive_stream(url, part, references_only):
                 raise ValueError("Wrong archive prefix")
             yield ArchiveReader(response.raw)
     else:
-        with RangeStream(url, connections=4) as remote:
+        with RangeStream(url, connections=4, attempts=25) as remote:
             if remote.length != SIZES[part] or not remote.etag:
                 raise ValueError("Wrong archive length or missing publisher version")
             yield ArchiveReader(remote)
 
 
-def restore(root, part, catalog, references_only):
+def restore(root, part, catalog, references_only, mirror=BASE, hashes_only=False):
     local = root / part
     local.mkdir(exist_ok=True)
-    suffix = "references" if references_only else "complete"
+    suffix = "references" if references_only else ("compressed_members" if hashes_only else "complete")
     proof = local / (suffix + ".json")
     if proof.exists():
         old = json.loads(proof.read_text())
         for sid, row in old["references"].items():
             if digest(local / (sid+".rttm")) != row["sha256"]:
                 raise ValueError(f"Changed reference: {sid}")
-        for sid, row in old.get("audio",{}).items():
+        for sid, row in ({} if hashes_only else old.get("audio",{})).items():
             if digest(local/(sid+".flac")) != row["mono_sha256"]:
                 raise ValueError(f"Changed downmix: {sid}")
         return old
     refs, waves = {}, {}
-    url = BASE + "/" + part + ".tar.gz"
+    url = mirror + "/" + part + ".tar.gz"
     with archive_stream(url, part, references_only) as source:
         with gzip.GzipFile(fileobj=source) as gz, tarfile.open(fileobj=gz,mode="r|") as tar:
             for member in tar:
@@ -169,7 +169,15 @@ def restore(root, part, catalog, references_only):
                         break
                     if sid in waves:
                         raise ValueError(f"Duplicate recording: {sid}")
-                    waves[sid]=mix(member,tar.extractfile(member),local,catalog.get(str(p)))
+                    remote_row = catalog.get(str(p))
+                    body = tar.extractfile(member)
+                    if hashes_only:
+                        checksum = hashlib.file_digest(body, "sha256").hexdigest()
+                        if remote_row and (member.size != remote_row["bytes"] or checksum != remote_row["sha256"]):
+                            raise ValueError(f"Original archive differs from publisher repository: {member.name}")
+                        waves[sid] = dict(original_sha256=checksum, bytes=member.size)
+                    else:
+                        waves[sid]=mix(member,body,local,remote_row)
                     print(part,sid,len(waves),flush=True)
             if not references_only:
                 while gz.read(1<<20):

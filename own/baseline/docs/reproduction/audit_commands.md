@@ -833,3 +833,39 @@ bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/si
 ```bash
 bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -u -m baselines.beyond_der.train --manifest "$OUT/beyond_ami_vox_ramc_aishell/train_dev.jsonl" --datasets ami-mix voxconverse magicdata-ramc aishell4 --config "$OUT/beyond_joint_four_one_epoch.json" --output .runtime/audit16_beyond_joint_training/four_domain_alpha1 --initialize .runtime/audit16_beyond_64_pretrain/latest.pt --profile local_supplemental --batch-statistics per_recording --seed 2026
 ```
+
+### DiariZen v2의 8개 데이터셋 평가
+
+아래 명령은 6개 추가 평가셋의 원음별 SHA-256과 논문 표 I의 화자 수 범위·시간을 검사한다. 각 데이터셋의 원음 추론과 채점이 끝나면 해당 폴더에 `complete.json`이 생긴다. RAMC는 2인 참가자 주석과 미귀속 이벤트를 포함한 배포 주석 양쪽의 채점 로그를 보존한다. DIHARD III의 전체 평가셋은 라이선스 사본이 필요하다.
+
+```bash
+B=results/audit_16/confirm_20261125
+T="$B/diarizen_table_viii"
+R=../../motivation_exp/runs/20261105_adversarial/third_party/DiariZen
+E=.runtime/repro16-diarizen/bin/python
+V=.venv/bin/python
+bash scripts/run_rebuild_guarded.sh "$V" -m scripts.acquire_msdwild_few_val data_external/msdwild_few_val "$T/msdwild_source.json"
+for c in AliMeeting AISHELL4 RAMC VoxConverse NOTSOFAR1 MSDWild; do
+  bash scripts/run_rebuild_guarded.sh "$V" -m scripts.prepare_diarizen_table_viii "$c" "$R" ".runtime/audit16_diarizen_table_viii/$c" "$T/$c"
+done
+"$V" -m scripts.check_diarizen_populations "$T" "$T/population_six.json" AliMeeting AISHELL4 RAMC VoxConverse NOTSOFAR1 MSDWild
+for c in AliMeeting AISHELL4 RAMC VoxConverse NOTSOFAR1 MSDWild; do
+  "$V" -m scripts.replay_diarizen_table_viii "$T/$c/roster.json" "$T/$c/gpu" --device cuda --python "$E" --seed 7 --order lexical --group 4
+  "$V" -m scripts.replay_diarizen_table_viii "$T/$c/roster.json" "$T/$c/cpu" --device cpu --python ../../motivation_exp/runs/20261105_adversarial/.venv/bin/python --seed 23 --order reverse --group 1
+done
+AM="$R/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI"
+for pair in 'results/audit_16/diarizen-v2-tiled-storage AMI_native_scorer' 'results/reproduction/track_a/clean_diarizen_v2 AMI_stored_repeat'; do
+  read -r predictions folder <<< "$pair"
+  bash scripts/run_rebuild_guarded.sh "$E" -m scripts.score_diarizen_release_rttm configs/ami_test_roster.json "$predictions" "$AM/rttm" "$AM/all.uem" "$T/$folder"
+done
+```
+
+AISHELL-4 훈련 원음의 전체 아카이브 다운로드에서 TLS 재시도가 소진됐다. 배포자의 고정 모델 허브에서 183개, 별도 미러에서 나머지 8개를 받고 중간 크기 방 원본 아카이브 전체의 CRC와 108개 압축 멤버 SHA를 대조하는 경로를 추가했다. 아래 최종화 명령은 원음 191개의 신원이 모두 확인된 뒤 훈련 명단을 생성한다.
+
+```bash
+A=data_external/aishell4_training
+bash scripts/run_rebuild_guarded.sh "$V" -m scripts.acquire_aishell4_individual "$A" "$B/aishell4_training_roster.json" "$B/aishell4_individual.json"
+bash scripts/run_rebuild_guarded.sh "$V" -m scripts.acquire_aishell4_individual "$A" "$B/aishell4_training_roster.json" "$B/aishell4_medium.json" --medium-archive
+bash scripts/run_rebuild_guarded.sh "$V" -m scripts.finalize_aishell4_individual "$A" "$B/aishell4_training_roster.json" "$B/aishell4_individual.json" "$B/aishell4_medium.json" "$B/aishell4_training_audio.json"
+"$V" -m scripts.score_beyond_joint_dev .runtime/audit16_beyond_joint_training/alpha1 "$B/beyond_joint_two_dev/score.json"
+```

@@ -26,6 +26,8 @@ if (( gpu )); then
     fi
 else
     case " $* " in
+        *" scripts.replay_patse_control_isolated "*|*" baselines.diarizen.run "*" --device cpu "*)
+            command=(/usr/bin/flock --exclusive "${XDG_RUNTIME_DIR:?}/msbaseline-large-cpu-model.lock" "${command[@]}") ;;
         *" scripts.audit_beyond_count "*" --dataset magicdata-ramc "*" --memory-efficient-attention "*)
             command=(/usr/bin/flock --exclusive "${XDG_RUNTIME_DIR:?}/msbaseline-ramc-cpu.lock" "${command[@]}") ;;
         *" scripts.audit_beyond_count "*|*" src.training.run_testsets "*|*" scripts.reproduce_libricss_gss gss "*|*" baselines.spatiospectral_diarization.paper_libricss "*|*" scripts.replay_ls_eend_conditions "*|*independent_spatial_replay*" --stage decode "*)

@@ -42,7 +42,15 @@ def export(grades, output):
     paired("diarizen","v1, AMI SDM, 16, release batch 32","MSCE speakers","0.38",score["MSCE"],"original-wave inference and author's scorer",path)
     path = CONFIRM/"diarizen_v2.json"
     paired("diarizen","v2, AMI SDM, 16","DER %","13.9",read(path)["dscore_DER_percent"],
-           "full v2 release score, zero collar and overlap retained",path)
+           "nine-decimal RTTM, explicit UEM, zero collar and overlap retained",path)
+    for folder, label in [("AMI_native_scorer", "release batch 32"), ("AMI_stored_repeat", "archived second run")]:
+        path = CONFIRM/"diarizen_table_viii"/folder/"score.json"
+        score = read(path)
+        if score["recordings"] != 16 or len(score["hypotheses"]) != 16:
+            raise ValueError("Incomplete DiariZen AMI comparison")
+        paired("diarizen","v2 pruning Table VIII, full AMI SDM, "+label,"DER %","13.9",
+               score["scores"]["release_implicit_uem"]["DER_percent"],
+               "native RTTM precision and author's public dscore invocation; eight-domain macro incomplete",path)
     path = CONFIRM/"dicow-archived-score.json"
     paired("dicow","v3.3 turbo, AMI EMMA, 16","tcpWER %","18.6",100*read(path)["summary"]["tcpWER"]["estimate"],"independent scoring of stored decoding",path)
     for name,title,target in [("nemo-ami","AMI SDM, 16, 30.4s","11.14"),("nemo-nsf","NOTSOFAR single channel, 160, 30.4s","11.00"),
@@ -210,6 +218,12 @@ def export(grades, output):
         row("beyond_der",f"VoxConverse registered dev 41 after 1 epoch from {entry['pretraining_updates']} updates",
             "", "", "DER %", entry["DER_percent"],False,
             "first-epoch developer-split validation, 155 train and no test examples; no published target",path)
+    path = CONFIRM/"beyond_joint_two_dev/score.json"
+    joint = read(path)
+    for corpus, entry in joint["by_corpus"].items():
+        row("beyond_der",f"First epoch after joint training, {corpus} development {entry['recordings']}",
+            "", "", "DER %", entry["DER_percent"],False,
+            f"local serial batch normalization, {joint['training']} train, {joint['updates']} updates",path)
     path = CONFIRM/"beyond_ramc_1024/score.json"
     ramc = read(path)
     if (ramc["recordings"] != 43 or ramc["crowded"]["recordings"] != 0

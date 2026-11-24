@@ -19,9 +19,14 @@ def aishell_rows(receipt, manifest):
     proof = json.loads(receipt.read_text())
     if proof["references_only"] or proof["registered_train"] != 191 or proof["held_out_test"] != 20:
         raise ValueError("Expected the entire original AISHELL-4 training release")
-    for partition in proof["partitions"].values():
-        if not partition["full_archive_crc_verified"] or partition["archive_bytes"] != partition["processed_bytes"]:
-            raise ValueError("Incomplete AISHELL-4 archive")
+    if proof.get("verification_method") == "publisher_individual_and_original_medium_archive":
+        if (not proof["original_medium_crc_verified"] or proof["original_medium_bytes"] != 25499868580
+                or proof["official_repository_audio"] != 183 or len(set(proof["confirmed_from_original_archive"])) != 8):
+            raise ValueError("Incomplete coverage by publisher hashes and the original archive")
+    else:
+        for partition in proof["partitions"].values():
+            if not partition["full_archive_crc_verified"] or partition["archive_bytes"] != partition["processed_bytes"]:
+                raise ValueError("Incomplete AISHELL-4 archive")
     if digest(manifest) != proof["training_manifest_sha256"]:
         raise ValueError("Incorrect AISHELL-4 training manifest")
     rows = read_jsonl(manifest)

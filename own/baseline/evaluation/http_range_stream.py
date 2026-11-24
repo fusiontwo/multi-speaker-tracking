@@ -7,7 +7,10 @@ from urllib3.exceptions import HTTPError as TransportError
 
 
 class RangeStream:
-    def __init__(self, url, connections=8, chunk_bytes=8*1024**2):
+    def __init__(self, url, connections=8, chunk_bytes=8*1024**2, attempts=5):
+        if attempts < 1:
+            raise ValueError("At least one request attempt is required")
+        self.attempts = attempts
         self.url, self.chunk_bytes, self.connections = url, chunk_bytes, connections
         with requests.get(url, headers={'Range':'bytes=0-0', 'Accept-Encoding':'identity'},
                           stream=True, timeout=(30, 90)) as probe:
@@ -27,7 +30,7 @@ class RangeStream:
     def fetch(self, index):
         first = index*self.chunk_bytes; last = min(self.length, first+self.chunk_bytes)-1
         expected = f'bytes {first}-{last}/{self.length}'
-        for attempt in range(5):
+        for attempt in range(self.attempts):
             try:
                 headers = {'Range':f'bytes={first}-{last}', 'Accept-Encoding':'identity'}
                 if self.etag:
@@ -42,8 +45,8 @@ class RangeStream:
                     raise ValueError('Truncated range')
                 return data
             except (requests.RequestException, TransportError, OSError, ValueError):
-                if attempt == 4: raise
-                time.sleep(min(2**attempt, 8))
+                if attempt + 1 == self.attempts: raise
+                time.sleep(min(2**attempt, 30))
 
     def read(self, n):
         if n < 0: raise ValueError('Bounded reads required')
