@@ -30,12 +30,21 @@ class RangeReader(io.RawIOBase):
 
     def fetch(self, start, stop):
         if not 0 <= start < stop <= self.size: raise ValueError((start, stop))
+        # Zenodo occasionally closes large partial responses mid-transfer.
+        block_size = 2 * 1024 * 1024
+        if stop - start > block_size:
+            return b''.join(self.fetch(i, min(i+block_size,stop)) for i in range(start,stop,block_size))
         for attempt in range(5):
             begin = time.perf_counter()
             # Distinct query keys avoid intermediary caches reusing another Range.
             separator = '&' if '?' in self.url else '?'
-            response = self.session.get(self.url + separator + f'byte_range={start}-{stop-1}',
-                headers={'Range': f'bytes={start}-{stop-1}', 'Accept-Encoding': 'identity'}, timeout=180)
+            try:
+                response = self.session.get(self.url + separator + f'byte_range={start}-{stop-1}',
+                    headers={'Range': f'bytes={start}-{stop-1}', 'Accept-Encoding': 'identity'}, timeout=120)
+            except requests.RequestException:
+                if attempt == 4: raise
+                time.sleep(2**attempt)
+                continue
             if response.status_code in (429, 500, 502, 503, 504):
                 time.sleep(min(30, 2 ** (attempt + 1))); continue
             response.raise_for_status()
@@ -68,18 +77,20 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', default='data_external/locata')
     parser.add_argument('--download', action='store_true')
+    parser.add_argument('--splits', choices=('dev', 'eval'), nargs='+', default=['dev','eval'])
+    parser.add_argument('--tasks', type=int, choices=range(1,7), nargs='+', default=[1,2])
     args = parser.parse_args()
     out = Path(args.output); out.mkdir(parents=True, exist_ok=True)
     meta = json.loads((ROOT/'docs/sources/phasecoder_localization/3630471.json').read_text())
     audit = []
-    for split in ('dev', 'eval'):
+    for split in args.splits:
         entry = next(x for x in meta['files'] if x['key'] == split + '.zip')
         url = f'https://zenodo.org/records/3630471/files/{split}.zip?download=1'
         reader = RangeReader(url, entry['size'])
         with zipfile.ZipFile(reader) as archive:
             members = archive.infolist()
             selected = [x for x in members if not x.is_dir() and
-                re.search(r'/task[12]/', '/' + x.filename) and '/benchmark2/' in x.filename]
+                any(f'/task{t}/' in '/'+x.filename for t in args.tasks) and '/benchmark2/' in x.filename]
             listing = [dict(name=x.filename, bytes=x.file_size, compressed_bytes=x.compress_size,
                 crc32=f'{x.CRC:08x}', header_offset=x.header_offset) for x in members]
             (out/f'{split}_archive_listing.json').write_text(json.dumps(listing, indent=2))

@@ -98,7 +98,8 @@ def filesum(path):
 
 def checkpoints(out):
     weights={}
-    rows=list(csv.DictReader(Path('results/baseline_reanalysis/weights.csv').open()))
+    with Path('configs/preserved_six_weights.csv').open() as registered:
+        rows=list(csv.DictReader(registered))
     extra=list(Path('checkpoints').glob('beyond_der_local_*/averaged.pt'))+[
         Path('checkpoints/tiger/model.safetensors'),Path('checkpoints/dcf_ds/SC_DCF_DS.model'),
         Path('results/metrics/baseline_qualification/patse/room_71.pt'),
@@ -131,8 +132,9 @@ def checkpoints(out):
         'beyond_der':('inference_profile.json','checkpoint_sha256','Beyond DER'),
         'phasecoder':('phasecoder_smoke.json','checkpoint_tree_sha256','PhaseCoder'),
         'arraydps':('release_cli.json','weights','ArrayDPS')}
-    for model in models:
-        suffix,key,label=receipts[model['id']]
+    by_id={model['id']:model for model in models}
+    for model_id,(suffix,key,label) in receipts.items():
+        model=by_id[model_id]
         receipt,=[path for path in model['evidence'] if path.endswith(suffix)]
         row=next(r for r in rows if r['model']==label)
         assert json.loads(Path(receipt).read_text())[key]==weights[row['checkpoint']]['sha256']

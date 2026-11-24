@@ -1,26 +1,12 @@
-# mca_dcf_ds
+# MCA-DCF-DS
 
-The active four-stream entry point uses the repaired local MC weights and the fixed-identity acceptance receipt. It produced distinct float PCM on MTG_32000. The three-speaker and earlier four-speaker checkpoints below document previous pipeline stages. The previous 230.05% tcpWER is labeled as a failed implementation. [Current execution and results](../../docs/active_baselines_ko.md) · [Stage-level diagnosis](../../results/metrics/baseline_qualification/mca_spatial_repair/MTG_32000/mask_diagnosis.json) · [Per-source functional tests](../../results/metrics/baseline_qualification/mca_acceptance/identity_stitched/transfer/sources.csv)
+Local four-output multichannel branch. Final author teacher, domain adaptation, and original RTM are unavailable. [Paper](https://www.isca-archive.org/interspeech_2026/niu26b_interspeech.pdf)
 
+[dcf_ds at d8dc017df](https://github.com/rywang99/DCF-DS/tree/d8dc017df3a42f0e45b3e170806f42f6dea2926a) · [nsd_ms2s at 601759c02](https://github.com/liyunlongaaa/NSD-MS2S/tree/601759c0279d6113081627849a5fb509d2fbff60)
 
-**네 로컬 코퍼스 평가**. 구성요소 평가 완료 · 완성 모델 미확보. 채널 변경·복구에 따른 이득과 기존 화자 훼손, 단어 삽입을 같은 녹음에서 검증했다. [전체 평가와 데이터별 적용 조건](../../results/observations/reproduction_status_ko.md)
+Registered checkpoint `results/metrics/baseline_qualification/mca_spatial_repair/selected.pt`, SHA-256 `e17ed3e672e7b2430b0efe72dee44f871ff232061b1e4d20db9b85e9b9bf8360`. PhaseCoder uses a deterministic tree hash. The audit records source, dependencies, training status and observed scores. [Checkpoint provenance](../../results/metrics/final_implementation_audit/checkpoints.json) · [Measured results and limitations](../../docs/final_audit/report.md)
 
-
-Run the baseline-specific regression suite with `bash baselines/mca_dcf_ds/test.sh` from the workspace root. [Latest measured scope and outstanding experiments](../../results/observations/reproduction_status_ko.md)
-
-**Status: Original cited SC initializer, qualified spatial refinement and NSD components evaluated on all60 LibriCSS recordings; all25,026synthesized mixtures have verified native frontend features. Full MCA remains incomplete.**
-
-Full architecture, equation–code map and differences: [specification](../../docs/specs/mca_dcf_ds.md).
-
-The original RTM, independently trained MC weights, author teacher, complete source training and benchmark scores remain outstanding. The measured local-teacher adaptation on actual original meeting devices, the channel-fusion experiment and the estimated-prior spatial analysis have separate, dated evidence. [Current implementation status](status.json) · [Recent native device runs](../../results/metrics/notsofar_device_adaptation/)
-
-Run commands from the workspace root. Original data are never modified.
-
-## Component verification
-
-```bash
-.venv/bin/python -m pytest -q tests/test_mca_spatial_clustering.py tests/test_losses.py tests/test_nsd_real.py tests/test_author_vad.py tests/test_mca_adaptation_prior.py tests/test_initial_clustering.py
-```
+Run `bash baselines/mca_dcf_ds/test.sh` from the baseline root.
 
 ## Executed entry point
 
@@ -40,7 +26,7 @@ Run commands from the workspace root. Original data are never modified.
 
 - `results/metrics/mca_real_frontend_10ms/metadata.json`
 
-- `results/metrics/nsd_real_oracle_diagnostic_10ms/summary.json`
+- Historical oracle-only diagnostic. Recover the summary with `git show 3e334d8de078c3888489ddb047be5c4dc273de46:own/baseline/results/metrics/nsd_real_oracle_diagnostic_10ms/summary.json`.
 
 - `results/logs/author_vad_parity/summary.json`
 
@@ -61,7 +47,7 @@ CPU analysis: `.venv`; PyTorch/CuPy CUDA: `.venv-gpu`; JAX: `.venv-phasecoder`; 
 
 ## Full-cohort execution
 
-All60 original SC/spatial-predecessor recordings,60count-only oracle outputs and the session-budget study are complete. [Evidence, equation/code mapping, numerical differences and commands](../../docs/sc_initializer.md). These component evaluations do not establish full trained MCA reproduction.
+The SC/spatial predecessor ran on all 60 recordings. The former count-oracle and session-budget studies are historical records. Their inputs, analyses and recovery references are listed in the [cleanup receipt](../../docs/rebuild/cleanup.json). [Evidence, equation/code mapping, numerical differences and commands](../../docs/sc_initializer.md). These component evaluations do not establish full trained MCA reproduction.
 
 
 Full LibriCSS qualified NSD and Eq10–13 candidate-prior follow-up: [execution, equation-to-code scope and limits](../../docs/nsd_full_cohort.md). This does not supply independently trained RTM/MC weights or complete MCA training.
@@ -111,3 +97,7 @@ Six native seven-channel rooms from the reconstructed NF-Sim training schedule u
 The validated inputs, training epochs and per-target SI-SDR outputs are tracked under `results/metrics/mca_joint_near_field/`. Completion requires a separate receipt for each command. [Sampling and supervision protocol](../../configs/mca_joint_near_field.json)
 
 Some reconstructed rooms have digital silence. In the equal-update mixed-source study a training frame contributes to both joint losses only when its source annotations are determinate and every mixture-frequency denominator is positive. The full real waveform still enters the model. Counts of excluded frames and zero-magnitude bins are saved for each training room. The original simulation control has positive denominators throughout.
+
+## Rebuild verification
+
+**Partially Reproduced.** Four-source decoding with the verified local checkpoint and frontend. The original teacher, RTM and exact final trained model remain unavailable. The verified checkpoint digest is SHA-256 `e17ed3e672e7b2430b0efe72dee44f871ff232061b1e4d20db9b85e9b9bf8360`. [Measured runs and weight verification](../../docs/rebuild/preserved_models.json) · [Scope and cost](../../docs/rebuild/report.md)

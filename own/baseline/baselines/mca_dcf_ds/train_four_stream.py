@@ -16,7 +16,7 @@ from evaluation.metrics import si_sdr
 from experiments.mca_joint_long_context import inputs, checkpoint, CFG
 from experiments.mca_joint_original_crops import PARENT,summarize
 from experiments.mca_joint_nf_comparison import training_inputs
-from experiments.mca_simulation_spatial_oracle import waveform
+from baselines.mca_dcf_ds.synthesis import waveform
 from scripts.serial_experiments import save
 
 

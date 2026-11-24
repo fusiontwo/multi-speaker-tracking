@@ -1,23 +1,12 @@
-# phasecoder
+# PhaseCoder
 
-**네 로컬 코퍼스 평가**. 공식 가중치 검증 · 임베딩 평가 완료. NOTSOFAR의 동일 발화에서 IPD와 임베딩의 식별 정확도 및 서로만 성공한 사례를 측정했다. [전체 평가와 데이터별 적용 조건](../../results/observations/reproduction_status_ko.md)
+Author encoder and heads. Array coordinates and an explicit gain and bearing convention are required. [Paper](https://proceedings.mlr.press/v306/dementyev26a.html)
 
+[phasecoder at 7db2e47c4](https://github.com/google-deepmind/phasecoder/tree/7db2e47c4653041d5a526236f6f61e44debf3efa)
 
-Run the baseline-specific regression suite with `bash baselines/phasecoder/test.sh` from the workspace root. [Latest measured scope and outstanding experiments](../../results/observations/reproduction_status_ko.md)
+Registered checkpoint `vendor/phasecoder/checkpoints/v1`, SHA-256 `6e73fdfced023634bdf84064fd15bbd251f3d5faaab2ab2214a29b820eb2478e`. PhaseCoder uses a deterministic tree hash. The audit records source, dependencies, training status and observed scores. [Checkpoint provenance](../../results/metrics/final_implementation_audit/checkpoints.json) · [Measured results and limitations](../../docs/final_audit/report.md)
 
-**Status: Official95-leaf checkpoint; full NOTSOFAR identity diagnostic; measured-coordinate LOCATA31-recording evaluation plus4input ablations, with unresolved physical label/amplitude contract.**
-
-Full architecture, equation–code map and differences: [specification](../../docs/specs/phasecoder.md).
-
-Remaining: Original normalization/physical label map and elevation bounds; exact paper30-recording/VAD/matching/RSL protocol; published-score reproduction unresolved.
-
-Run commands from the workspace root. Original data are never modified.
-
-## Component verification
-
-```bash
-.venv/bin/python -m pytest -q tests/test_locata.py
-```
+Run `bash baselines/phasecoder/test.sh` from the baseline root.
 
 ## Executed entry point
 
@@ -59,7 +48,7 @@ The official evaluation checkpoint and local proxy scores use the released weigh
 JAX_PLATFORMS=cpu .venv-phasecoder/bin/python -m baselines.phasecoder.validate_training
 ```
 
-The weight-decay value above is an example local choice. The default total optimizer batch is 512. The trainer samples preassembled batches uniformly with replacement. It keeps shared microphone gain ratios when mixing at −5 to +15 dB, with independent 5% speech and distractor dropout. It validates a fixed development augmentation draw and writes the model, optimizer and step in one resumable checkpoint. A partial `--max-steps` is a declared partial training run. The published RIR bank, optimizer reset convention, exact SNR definition, class-index conversion and multi-host sharding were unavailable. The CLI accepts verified supervision and does not derive missing physical labels from any evaluation corpus. [Paper §3.2](https://proceedings.mlr.press/v306/dementyev26a.html) · [Executed software check](../../results/logs/phasecoder_supervised_encoder_contract.log)
+The weight-decay value above is an example local choice. The default total optimizer batch is 512. The trainer samples preassembled batches uniformly with replacement. It keeps shared microphone gain ratios when mixing at −5 to +15 dB, with independent 5% speech and distractor dropout. It validates a fixed development augmentation draw and writes the model, optimizer and step in one resumable checkpoint. A partial `--max-steps` is a declared partial training run. The published RIR bank, optimizer reset convention, exact SNR definition, class-index conversion and multi-host sharding were unavailable. The CLI accepts verified supervision and does not derive missing physical labels from any evaluation corpus. [Paper §3.2](https://proceedings.mlr.press/v306/dementyev26a.html) · [Executed CLI and gradient checks](../../results/metrics/final_implementation_audit/phasecoder/cli_and_gradient.json)
 
 A checkpoint produced by the local trainer can be used on its own with the same official encoder. Inference retains the three categorical predictions and embedding per complete, non-overlapping 250 ms snippet. The output records the input, geometry and checkpoint digests and any trailing sample count.
 
@@ -89,3 +78,7 @@ bash scripts/four_model_validation.sh phasecoder
 ```
 
 The geometry JSON contains `positions_m` and `source`. The default `--framing paper_250ms` uses 4,000 samples per window. Use `--framing colab` for the 4,352 input samples constructed by the official localization notebook. The saved arrays retain the elevation bin and no-source class. The physical degree boundaries for the released elevation classifier remain undocumented. Full-recording peak gain and signed angle decoding in the earlier transfer study are distinct preprocessing and scoring choices. [Measured forward parity and native localization](../../results/metrics/four_model_validation/phasecoder/summary.json) · [Transfer protocol](../../docs/phasecoder_transfer.md)
+
+## Rebuild verification
+
+**Partially Reproduced.** Released encoder inference plus local azimuth readout on 17 actual LOCATA recordings. The angle matching, array-pose convention and 4/8-channel selection define this downstream experiment. The verified checkpoint-tree digest is SHA-256 `6e73fdfced023634bdf84064fd15bbd251f3d5faaab2ab2214a29b820eb2478e`. [Measured runs and weight verification](../../docs/rebuild/preserved_models.json) · [Scope and cost](../../docs/rebuild/report.md)

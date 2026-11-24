@@ -1,0 +1,222 @@
+{
+  "pyannote_community1": {
+    "task": "diarization",
+    "recipe": "uma16.pyannote_community1",
+    "input_channels": 1,
+    "rate_hz": 16000,
+    "product": "pred/{session}.json",
+    "metrics": [
+      "activity"
+    ],
+    "requires": [],
+    "dependencies": [],
+    "scope": "overlap-preserving offline output; estimated count"
+  },
+  "diarizen": {
+    "task": "diarization",
+    "recipe": "uma16.diarizen",
+    "input_channels": 1,
+    "rate_hz": 16000,
+    "product": "pred/{session}.json",
+    "metrics": [
+      "activity"
+    ],
+    "requires": [],
+    "dependencies": [],
+    "scope": "mono v1 baseline; estimated count"
+  },
+  "nemotron3_diarization": {
+    "task": "diarization",
+    "recipe": "uma16.nemotron3_diarization",
+    "input_channels": 1,
+    "rate_hz": 16000,
+    "product": "pred/rttm/{session}.rttm",
+    "metrics": [
+      "activity"
+    ],
+    "requires": [],
+    "dependencies": [],
+    "scope": "native NeMo, batch 1, 30.4 s, maximum 8 speakers; reference RTTM used by native scorer"
+  },
+  "ls_eend": {
+    "task": "diarization",
+    "recipe": "uma16.ls_eend",
+    "input_channels": 1,
+    "rate_hz": 8000,
+    "product": "pred.rttm",
+    "metrics": [
+      "activity"
+    ],
+    "requires": [],
+    "dependencies": [],
+    "scope": "released 1–8 speaker simulation model; streaming, mono 8 kHz"
+  },
+  "dover_lap": {
+    "task": "ensemble",
+    "recipe": "uma16.dover_lap",
+    "input_channels": 0,
+    "rate_hz": 16000,
+    "product": "fused.rttm",
+    "metrics": [
+      "activity"
+    ],
+    "requires": [],
+    "dependencies": [
+      "pyannote_community1",
+      "diarizen",
+      "nemotron3_diarization"
+    ],
+    "scope": "historical rank voting on three estimated systems from same capture; research ensemble"
+  },
+  "spatiospectral_diarization": {
+    "task": "diarization",
+    "recipe": "uma16.spatiospectral_diarization",
+    "input_channels": 4,
+    "rate_hz": 16000,
+    "product": "pred.json",
+    "metrics": [
+      "activity"
+    ],
+    "requires": [],
+    "dependencies": [],
+    "scope": "four predeclared synchronized physical microphones, estimated count"
+  },
+  "moss_transcribe_diarize": {
+    "task": "speaker_attributed_asr",
+    "recipe": "uma16.moss_transcribe_diarize",
+    "input_channels": 1,
+    "rate_hz": 16000,
+    "product": "pred.json",
+    "metrics": [
+      "activity",
+      "words"
+    ],
+    "requires": [],
+    "dependencies": [],
+    "scope": "native long-form speaker/timestamp/text generation; fixed token cap"
+  },
+  "dicow": {
+    "task": "speaker_attributed_asr",
+    "recipe": "uma16.dicow",
+    "input_channels": 1,
+    "rate_hz": 16000,
+    "product": "pred.json",
+    "metrics": [
+      "words"
+    ],
+    "requires": [],
+    "dependencies": [
+      "diarizen"
+    ],
+    "scope": "v3.3 turbo, five beams and estimated DiariZen masks"
+  },
+  "dixtral": {
+    "task": "speaker_attributed_asr",
+    "recipe": "uma16.dixtral",
+    "input_channels": 1,
+    "rate_hz": 16000,
+    "product": "pred.json",
+    "metrics": [
+      "words"
+    ],
+    "requires": [],
+    "dependencies": [
+      "diarizen"
+    ],
+    "scope": "ASR-only weights; QA requires independently authored questions, answers and target identity"
+  },
+  "spatialnet": {
+    "task": "separation",
+    "recipe": "uma16.spatialnet",
+    "input_channels": 7,
+    "rate_hz": 16000,
+    "product": "separation/summary.json",
+    "metrics": [],
+    "requires": [],
+    "dependencies": [],
+    "scope": "two ESTIMATED streams; physical channel subset fixed before decoding; SI-SDR requires aligned clean sources"
+  },
+  "phasecoder": {
+    "task": "localization",
+    "recipe": "uma16.phasecoder",
+    "input_channels": 8,
+    "rate_hz": 16000,
+    "product": "features.npz",
+    "metrics": [],
+    "requires": [
+      "geometry"
+    ],
+    "dependencies": [],
+    "scope": "eight fixed microphone positions in metres; direction metrics require independent trajectories and bin calibration"
+  },
+  "spatex": {
+    "task": "target_extraction",
+    "recipe": "uma16.spatex",
+    "input_channels": 4,
+    "rate_hz": 8000,
+    "product": "target.wav",
+    "metrics": [],
+    "requires": [
+      "geometry",
+      "azimuth",
+      "target_provenance"
+    ],
+    "dependencies": [],
+    "scope": "epoch 85; fixed four selected microphones; declare estimated or oracle target direction"
+  },
+  "patse": {
+    "task": "target_extraction",
+    "recipe": "uma16.patse",
+    "input_channels": 4,
+    "rate_hz": 16000,
+    "product": "target/summary.json",
+    "metrics": [],
+    "requires": [
+      "conditioning",
+      "target_provenance"
+    ],
+    "dependencies": [],
+    "scope": "four physical microphones, documented conditioning coordinates and target source"
+  },
+  "beyond_der": {
+    "task": "diarization",
+    "recipe": "uma16.beyond_der",
+    "input_channels": 1,
+    "rate_hz": 16000,
+    "product": "pred.jsonl",
+    "metrics": [
+      "activity"
+    ],
+    "requires": [],
+    "dependencies": [],
+    "scope": "locally trained; independent recording generator; capacity 8"
+  },
+  "arraydps": {
+    "task": "separation",
+    "recipe": "uma16.arraydps",
+    "input_channels": 3,
+    "rate_hz": 16000,
+    "product": "separation/run.json",
+    "metrics": [],
+    "requires": [
+      "sources",
+      "count_source"
+    ],
+    "dependencies": [],
+    "scope": "three fixed microphones and external source count; full-duration diffusion may exceed memory"
+  },
+  "mca_dcf_ds": {
+    "task": "diarization_separation",
+    "recipe": "uma16.mca_dcf_ds",
+    "input_channels": 7,
+    "rate_hz": 16000,
+    "product": "pred/complete.json",
+    "metrics": [],
+    "requires": [
+      "acceptance"
+    ],
+    "dependencies": [],
+    "scope": "unadapted four-stream model and estimated raw channel-zero spectral prior; native outputs and activity",
+    "subtype": "PCM_16"
+  }
+}

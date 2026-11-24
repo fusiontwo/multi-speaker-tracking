@@ -14,7 +14,7 @@ from evaluation.metrics import si_sdr
 from experiments.mca_joint_features import read
 from experiments.mca_joint_long_context import inputs,CFG
 from experiments.mca_separation_acceptance import load_model
-from experiments.mca_simulation_spatial_oracle import waveform
+from baselines.mca_dcf_ds.synthesis import waveform
 from scripts.serial_experiments import save
 
 OUT=BASE.parent/'mca_acceptance'/'native_dev'

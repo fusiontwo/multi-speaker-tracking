@@ -1,0 +1,141 @@
+"""Verify the cited receipts, frozen rounding rule, and independent repeats for sixteen claims."""
+
+import argparse
+import json
+from collections import Counter
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+from common.file_hash import sha256_file as digest
+
+ROOT = Path(__file__).resolve().parents[1]
+EVIDENCE = ROOT / "results/reproduction"
+TRACK = EVIDENCE / "track_a"
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def displayed(value, published):
+    expected = Decimal(published)
+    return Decimal(str(value)).quantize(expected, rounding=ROUND_HALF_UP) == expected
+
+
+def paper_results(targets):
+    comparisons = read(TRACK / "comparisons.json")
+    v1 = read(TRACK / "diarizen_v1_score.json")
+    v2 = read(TRACK / "diarizen_v2_score.json")
+    turbo = read(TRACK / "dicow_turbo_score.json")
+    community = read(TRACK / "clean_community1_score.json")
+    native = read(TRACK / "community1_native_metrics.json")
+    old_dover = read(TRACK / "dover_paper.json")
+
+    def repeated(key):
+        r = comparisons[key]
+        return r["complete"] and r["exact"] == r["expected"] == r["observed"] == 16
+
+    errors = sum(m["tcp_errors"] for m in turbo["meetings"].values())
+    words = sum(m["words"] for m in turbo["meetings"].values())
+    fusion = old_dover["outputs"]["rttm_dl_test"]
+    clean = read(EVIDENCE / "clean_revision_tests.json")
+    return {
+        "pyannote_community1": {
+            "conditions": community["complete"]
+            and native["complete"]
+            and repeated("community1")
+            and repeated("clean_community1"),
+            "checks": [
+                (
+                    community["dscore_DER_percent"],
+                    targets["community1_ami_sdm_der_pct"],
+                ),
+                (100 * native["DER"], targets["community1_ami_sdm_der_pct"]),
+            ],
+        },
+        "diarizen": {
+            "conditions": v1["complete"]
+            and v2["complete"]
+            and repeated("diarizen_v1")
+            and repeated("diarizen_v2"),
+            "checks": [
+                (100 * v1["summary"]["DER"], targets["diarizen_v1_dicow_ami_der_pct"]),
+                (v1["summary"]["MSCE"], targets["diarizen_v1_count_mae"]),
+                (v2["dscore_DER_percent"], targets["diarizen_v2_ami_der_pct"]),
+            ],
+        },
+        "dicow": {
+            "conditions": turbo["complete"]
+            and repeated("dicow_turbo")
+            and words == 89875
+            and errors == 16697,
+            "checks": [(100 * errors / words, targets["dicow_turbo_ami_tcpwer_pct"])],
+        },
+        "dover_lap": {
+            "conditions": old_dover["all_sessions"] == 16
+            and all(
+                digest(TRACK / filename) == fusion
+                for filename in ("dover_paper.rttm", "dover_paper_repeat.rttm")
+            )
+            and clean["paper_era_dover"]["author_rttm_sha256"] == fusion
+            and clean["paper_era_dover"]["repeat_sha256"] == [fusion, fusion],
+            "checks": [
+                (old_dover["md_eval_pct"], str(old_dover["original_DER_pct"])),
+                (
+                    old_dover["independent_dscore_pct"],
+                    str(old_dover["original_DER_pct"]),
+                ),
+            ],
+        },
+    }
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("output", type=Path)
+    a = p.parse_args()
+    claims = read(ROOT / "docs/reproduction/claims.json")
+    protocol_file = ROOT / "docs/reproduction/protocol.json"
+    contract = read(protocol_file)
+    if set(claims) != set(read(ROOT / "configs/uma16_tasks.json")) or len(claims) != 16:
+        raise ValueError("Expected every registered baseline exactly once")
+    paper = paper_results(contract["fixed_examples"])
+    rows = {}
+    for model, claim in claims.items():
+        if claim["grade"] not in contract["statuses"]:
+            raise ValueError(f"Unregistered grade for {model}")
+        evidence = {name: digest(ROOT / name) for name in claim["evidence"]}
+        row = dict(grade=claim["grade"], scope=claim["scope"], evidence_sha256=evidence)
+        if model in paper:
+            r = paper[model]
+            row["independent_protocol_checks_pass"] = bool(r["conditions"])
+            row["numeric_checks"] = [
+                dict(measured=v, published=t, passed=displayed(v, t))
+                for v, t in r["checks"]
+            ]
+            passes = r["conditions"] and all(c["passed"] for c in row["numeric_checks"])
+            if "verified_stage" in claim:
+                if not passes:
+                    raise ValueError(f"Published stage failed verification for {model}")
+                row["verified_stage"] = dict(
+                    scope=claim["verified_stage"], grade="PAPER_REPRODUCED"
+                )
+            elif (claim["grade"] == "PAPER_REPRODUCED") != passes:
+                raise ValueError(
+                    f"Review grade for {model}: full independent numerical checks = {passes}"
+                )
+        elif claim["grade"] == "PAPER_REPRODUCED":
+            raise ValueError(f"Missing independent protocol checks for {model}")
+        rows[model] = row
+    result = dict(
+        protocol_sha256=digest(protocol_file),
+        primary_Track_A_counts=dict(Counter(r["grade"] for r in rows.values())),
+        Track_A=rows,
+        Track_B={name: "BLOCKED" for name in rows},
+        Track_B_reason="No co-present 8–10 speaker UMA-16 original with recording-clock reference; confirmed by researcher",
+    )
+    a.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()

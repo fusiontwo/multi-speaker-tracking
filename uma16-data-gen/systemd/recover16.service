@@ -1,0 +1,13 @@
+[Unit]
+Description=RECOVER-16 nightly UMA-16 capture (resumes an interrupted night at boot)
+
+[Service]
+Type=simple
+WorkingDirectory=/home/yereum/proj/multi-speaker/uma16-data-gen
+ExecStart=/home/yereum/proj/multi-speaker/uma16-data-gen/.venv/bin/python -m recover16 run
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=default.target

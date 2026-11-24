@@ -1,27 +1,12 @@
-# patse
+# PATSE
 
-**네 로컬 코퍼스 평가**. 구조·감독 경로 검증 · 최종 가중치와 타깃 DOA 부족. 네 코퍼스에서 신뢰할 수 있는 화자별 DOA 조건을 구성할 수 없어 PATSE 실패율을 산출할 수 없다. [전체 평가와 데이터별 적용 조건](../../results/observations/reproduction_status_ko.md)
+Local TIGER-initialized target extractor with target DOA. The final author code and PATSE-trained weights are unavailable. [Paper](https://arxiv.org/abs/2606.29497)
 
+[tiger at 9f18d4a10](https://github.com/JusperLee/TIGER/tree/9f18d4a10a7137e1ce8052cfb62215179f1287b6)
 
-Run the baseline-specific regression suite with `bash baselines/patse/test.sh` from the workspace root. [Latest measured scope and outstanding experiments](../../results/observations/reproduction_status_ko.md)
+Registered checkpoint `results/metrics/four_model_validation/patse/rooms_77.pt`, SHA-256 `485ea58d863d99ebd5751eb623d19d633fc8c902827ed4241b9c586e2e74b937`. PhaseCoder uses a deterministic tree hash. The audit records source, dependencies, training status and observed scores. [Checkpoint provenance](../../results/metrics/final_implementation_audit/checkpoints.json) · [Measured results and limitations](../../docs/final_audit/report.md)
 
-[2026-11-22 공개 자료, 실제 감독 학습, 동일 음원의 복구·화자 ID 검증 및 실행 명령](../../docs/measured_recovery_followup.md)
-
-The paper-based PATSE connects the original TIGER backbone, MCFF, spatial attention, FiLM and a target decoder. A locally supervised 28-update checkpoint ran on 260 physical LibriReplay recordings and 616 target streams. A separate 50 h training and 6 h validation reconstruction reached a durable checkpoint after 70 rooms. [Paired steering and ASR results](../../results/metrics/replay_steering_choice/all/summary.json) · [Room training state](../../results/logs/serial_experiments/state.json)
-
-Full architecture, equation–code map and differences: [specification](../../docs/specs/patse.md).
-
-Unpublished spatial/MCFF/decoder choices are explicit in `model.ReconstructionConfig`. Outstanding work includes full supervised training, the authors’ original simulations and weights, and verified target conditioning for the four requested datasets.
-
-The supervised PT+FT driver and trained-checkpoint inference are now implemented. The local room simulation supplies aligned speech supervision. Its reconstruction choices are explicit in the simulation config. The new analytic software fixture tests Eq12–14 through the complete network; it is not speech or an empirical result.
-
-Run commands from the workspace root. Original data are never modified.
-
-## Component verification
-
-```bash
-.venv/bin/python -m pytest -q tests/test_losses.py -k patse
-```
+Run `bash baselines/patse/test.sh` from the baseline root.
 
 ## Executed entry point
 
@@ -75,4 +60,8 @@ Conditioning JSON requires `ordered_microphones_m` (4×3 metres), positive `soun
 
 Original TIGER `UConvBlock.forward` computes its last `loc_glo_fus` output but never consumes it. The exact18 disconnected parameter tensors are retained, reported and independently verified against unchanged upstream execution. All other gradients must exist and be finite. No disconnected weights are removed to make a smaller model.
 
-The empirical steering transfer covers 65 speaker-disjoint LibriReplay dialogues, all 260 four-channel recordings and 616 target streams. Recovered words, cross-stream phrase attribution and duration budgets have separate records. The physical Eq. 7 path uses a board pose calibrated on separate dialogues. Both paths use the 28-update checkpoint. [Source scores](../../results/metrics/patse_replay_transfer/summary.json) · [Physical conditioning](../../results/metrics/patse_replay_geometric/first_dialogue/lexical_summary.json) · [Word-error budgets](../../results/metrics/replay_processing_budget/summary.json)
+The empirical steering transfer covers 65 speaker-disjoint LibriReplay dialogues, all 260 four-channel recordings and 616 target streams. The earlier phrase attribution and duration-budget diagnostics are retained in the LibriReplay recovery ref. The physical Eq. 7 path uses a board pose calibrated on separate dialogues. Both paths use the 28-update checkpoint. [Source scores](../../results/metrics/patse_replay_transfer/summary.json) · [Physical conditioning](../../results/metrics/patse_replay_geometric/first_dialogue/lexical_summary.json) · [Historical diagnostic recovery](../../docs/rebuild/replay.md#restore-retired-experiments)
+
+## Rebuild verification
+
+**Partially Reproduced.** Local supervised TIGER initialization and an oracle target bearing. The authors’ final PATSE task weights and training recipe are unavailable. The verified checkpoint digest is SHA-256 `485ea58d863d99ebd5751eb623d19d633fc8c902827ed4241b9c586e2e74b937`. [Measured runs and weight verification](../../docs/rebuild/preserved_models.json) · [Scope and cost](../../docs/rebuild/report.md)

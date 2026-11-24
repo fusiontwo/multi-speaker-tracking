@@ -1,44 +1,0 @@
-{
-  "status": "ready_for_execution",
-  "failures": [],
-  "checked_items": 1,
-  "assets": 16,
-  "free_disk_bytes": 723623936,
-  "credential_present": false,
-  "protocol_sha256": "4edf973d716011dab56874b1b9c1881a3c8753e88dffbda05c448ce837caa19b",
-  "timestamp_ns": 1795263071576662500,
-  "inference_executed": false
-}
-Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:01,  3.17it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:00<00:01,  2.97it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:00<00:00,  4.19it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00,  6.31it/s]
-Some parameters are on the meta device because they were offloaded to the cpu.
-The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/raise/benchmark.py", line 327, in <module>
-    if __name__=='__main__':main()
-                            ^^^^^^
-  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/raise/benchmark.py", line 323, in main
-    elif args.stage=='run':run(args)
-                           ^^^^^^^^^
-  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/raise/benchmark.py", line 234, in run
-    result = route_workflow(store, dict(router=route, validate=lambda:raw_llm('validate'),
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/raise/durable.py", line 116, in route_workflow
-    result = stage(f'reference_{index}', dict(input=input_signature, prompt=prompt),
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/raise/durable.py", line 101, in stage
-    receipt = store.run(name, dependencies, function)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/raise/durable.py", line 59, in run
-    result, artifacts = function()
-                        ^^^^^^^^^^
-  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/raise/durable.py", line 117, in <lambda>
-    lambda i=index, p=prompt: callbacks['generate'](i, p))
-                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/raise/benchmark.py", line 206, in generate
-    value = generator(prompt, steps=50, guidance=7., duration=5.)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/raise/backends.py", line 154, in __call__
-    from stable_audio_tools.models.factory import create_model_from_config
-ModuleNotFoundError: No module named 'stable_audio_tools'

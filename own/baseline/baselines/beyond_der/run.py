@@ -24,6 +24,12 @@ def load_checkpoint(path, device):
     return model.to(device).eval(), FeatureConfig(**ck['feature_config']), ck
 
 
+def recording_seed(seed, dataset, session, recording):
+    identity = json.dumps([seed, dataset, session, recording], ensure_ascii=False,
+                          separators=(',', ':')).encode('utf-8')
+    return int.from_bytes(hashlib.sha256(identity).digest()[:8], 'little')
+
+
 def infer(args):
     model, feature_cfg, ck = load_checkpoint(args.checkpoint, args.device)
     activity_threshold, existence_threshold = .5, .5
@@ -41,12 +47,13 @@ def infer(args):
     if not sessions:
         raise ValueError('No matching sessions')
     results = []
-    seed_generator = torch.Generator().manual_seed(args.seed)
     for s in sessions:
         recordings = [r for r in s['recordings'] if args.recording is None or r['recording'] == args.recording]
         if not recordings:
             raise ValueError('Unknown recording')
         for r in recordings:
+            local_seed = recording_seed(args.seed, s['dataset'], s['session'], r['recording'])
+            seed_generator = torch.Generator().manual_seed(local_seed)
             if args.device.startswith('cuda'):
                 torch.cuda.synchronize(); torch.cuda.reset_peak_memory_stats()
             start = time.perf_counter()
@@ -63,6 +70,7 @@ def infer(args):
             results.append(dict(dataset=s['dataset'], session=s['session'], recording=r['recording'],
                 baseline=f'beyond_der_{model.config.attractor}_{ck["profile"]}', status='completed',
                 run_id=args.run_id, checkpoint_sha256=digest(args.checkpoint), seed=args.seed,
+                recording_seed=local_seed, seed_policy='sha256-recording-v1',
                 decision_thresholds=dict(activity=activity_threshold,existence=existence_threshold),
                 operating_point_sha256=digest(operating_point) if operating_point else None,
                 model_config=model.configuration(), feature_config=ck['feature_config'],

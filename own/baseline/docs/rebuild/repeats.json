@@ -1,0 +1,111 @@
+[
+ {
+  "paths": [
+   "results/rebuild/nemotron_repeat/MTG_30860.json",
+   "results/rebuild/nemotron_offline/MTG_30860.json"
+  ],
+  "identical_input": true,
+  "identical_segments": true
+ },
+ {
+  "paths": [
+   "results/rebuild/nemotron_repeat/diarization_example.json",
+   "results/rebuild/nemotron_offline/diarization_example.json"
+  ],
+  "identical_input": true,
+  "identical_segments": true
+ },
+ {
+  "paths": [
+   "results/rebuild/nemotron_repeat/ES2004a.json",
+   "results/rebuild/ami_nemotron/ES2004a.json"
+  ],
+  "identical_input": true,
+  "identical_segments": true
+ },
+ {
+  "paths": [
+   "results/rebuild/community1_examples/MTG_30860.json",
+   "results/rebuild/community1/MTG_30860.json"
+  ],
+  "identical_input": true,
+  "identical_segments": true
+ },
+ {
+  "paths": [
+   "results/rebuild/community1_examples/ES2004a.json",
+   "results/rebuild/ami_community1/ES2004a.json"
+  ],
+  "identical_input": true,
+  "identical_segments": true
+ },
+ {
+  "paths": [
+   "results/rebuild/ami_diarizen/MTG_30860.json",
+   "results/rebuild/diarizen/MTG_30860.json"
+  ],
+  "identical_input": true,
+  "identical_segments": true
+ },
+ {
+  "comparison": "Nemotron native AMI 1.04 s",
+  "paths": [
+   "results/rebuild/ami_nemo_native_low/rttm",
+   "results/rebuild/ami_native_1.04s/rttm"
+  ],
+  "meetings": 16,
+  "verified": true,
+  "criterion": "byte-identical RTTM for every recording"
+ },
+ {
+  "comparison": "Dixtral_QA complete held-out meeting",
+  "paths": [
+   "results/rebuild/speaker_qa/MTG_32000.json",
+   "results/rebuild/speaker_qa_repeat/MTG_32000.json"
+  ],
+  "meetings": 1,
+  "verified": true,
+  "criterion": "identical question, target and distractor identities and both generated answer strings"
+ },
+ {
+  "comparison": "Spatio-spectral LibriCSS OV20",
+  "paths": [
+   "results/rebuild/spatiospectral_diarization/libricss_demo.json",
+   "results/rebuild/spatial_identity/overlap_ratio_20.0_sil0.1_1.0_session0_actual20.8_joint.json"
+  ],
+  "meetings": 1,
+  "verified": true,
+  "criterion": "All 28 merged activity intervals and their IDs identical, seven estimated speakers",
+  "seconds": [
+   315.9869612150069,
+   338.0075070320163
+  ]
+ },
+ {
+  "comparison": "MOSS NOTSOFAR MTG_32000 under six free-decode arms and ten teacher-forced arms",
+  "paths": [
+   "results/rebuild/predictive_evidence/MTG_32000.json",
+   "results/rebuild/predictive_lexical/MTG_32000.json",
+   "results/rebuild/predictive_evidence_repeat/MTG_32000.json"
+  ],
+  "meetings": 1,
+  "verified": true,
+  "identical_waveform_and_corrected_reference": true,
+  "identical_free_decodes": 6,
+  "maximum_absolute_teacher_forced_sum_bits_difference": 0.0
+ },
+ {
+  "comparison": "DiCoW complete AMI ES2004a with estimated DiariZen activity",
+  "paths": [
+   "results/rebuild/ami_dicow/ES2004a.json",
+   "results/rebuild/ami_dicow_repeat/ES2004a.json"
+  ],
+  "meetings": 1,
+  "verified": true,
+  "criterion": "Identical waveform and mask hashes, identical transcripts across all four estimated identities",
+  "seconds": [
+   120.70470976800425,
+   112.873942730017
+  ]
+ }
+]

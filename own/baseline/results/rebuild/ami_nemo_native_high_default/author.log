@@ -1,0 +1,153 @@
+Seed set to 42
+[NeMo W 2026-11-24 03:26:40 sortformer_diar_models:282] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-11-24 03:26:40 sortformer_diar_models:282] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-11-24 03:26:40 sortformer_diar_models:282] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-11-24 03:26:40 _instantiate2:129] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-11-24 03:26:40 modelPT:511] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo.
+Using bfloat16 Automatic Mixed Precision (AMP)
+You are using the plain ModelCheckpoint callback. Consider using LitModelCheckpoint which with seamless uploading to Model registry.
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+HPU available: False, using: 0 HPUs
+[NeMo I 2026-11-24 03:26:40 e2e_diarize_speech:368] Number of files to diarize: 16
+[NeMo I 2026-11-24 03:26:40 dataloader:584] We will be using a Lhotse DataLoader.
+[NeMo W 2026-11-24 03:26:40 dataloader:624] The following configuration keys are ignored by Lhotse dataloader: subsampling_factor,soft_targets,num_spks,session_len_sec
+[NeMo I 2026-11-24 03:26:40 dataloader:631] Creating a Lhotse DynamicCutSampler (bucketing is disabled, max_batch_duration=100000.0 max_batch_size=32)
+[NeMo W 2026-11-24 03:26:40 sortformer_diar_models:208] spkcache_update_period (300) is less than chunk_len (340). The effective update period will be 340.
+[NeMo I 2026-11-24 03:26:40 e2e_diarize_speech:412] No postprocessing YAML file has been provided. Default postprocessing configurations will be applied.
+No saved prediction tensors found. Running inference on the dataset...
+0it [00:00, ?it/s][W1124 03:26:43.190215037 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 97583104, total: 16573923328).
+[W1124 03:26:43.226269412 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 85000192, total: 16573923328).
+0it [00:02, ?it/s]
+Error executing job with overrides: ['model_path=/home/yereum/proj/multi-speaker/own/baseline/checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo', 'dataset_manifest=/dev/shm/rebuild_ami_confirm/manifest.json', 'out_rttm_dir=/home/yereum/proj/multi-speaker/own/baseline/results/rebuild/ami_nemo_native_high_default/rttm', 'batch_size=32', 'collar=0', 'ignore_overlap=false', 'precision=bf16', 'compile_encoder=false', 'spkcache_len=264', 'chunk_len=340', 'chunk_right_context=40', 'fifo_len=40', 'spkcache_update_period=300', 'max_batch_dur=36000']
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py", line 486, in <module>
+    main()
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/core/config/hydra_runner.py", line 130, in wrapper
+    _run_hydra(
+  File "/home/yereum/proj/multi-speaker/own/acoustic-spatial-linguistic​/.venv-nemo/lib/python3.10/site-packages/hydra/_internal/utils.py", line 394, in _run_hydra
+    _run_app(
+  File "/home/yereum/proj/multi-speaker/own/acoustic-spatial-linguistic​/.venv-nemo/lib/python3.10/site-packages/hydra/_internal/utils.py", line 457, in _run_app
+    run_and_report(
+  File "/home/yereum/proj/multi-speaker/own/acoustic-spatial-linguistic​/.venv-nemo/lib/python3.10/site-packages/hydra/_internal/utils.py", line 223, in run_and_report
+    raise ex
+  File "/home/yereum/proj/multi-speaker/own/acoustic-spatial-linguistic​/.venv-nemo/lib/python3.10/site-packages/hydra/_internal/utils.py", line 220, in run_and_report
+    return func()
+  File "/home/yereum/proj/multi-speaker/own/acoustic-spatial-linguistic​/.venv-nemo/lib/python3.10/site-packages/hydra/_internal/utils.py", line 458, in <lambda>
+    lambda: hydra.run(
+  File "/home/yereum/proj/multi-speaker/own/acoustic-spatial-linguistic​/.venv-nemo/lib/python3.10/site-packages/hydra/_internal/hydra.py", line 132, in run
+    _ = ret.return_value
+  File "/home/yereum/proj/multi-speaker/own/acoustic-spatial-linguistic​/.venv-nemo/lib/python3.10/site-packages/hydra/core/utils.py", line 263, in return_value
+    raise self._return_value
+  File "/home/yereum/proj/multi-speaker/own/acoustic-spatial-linguistic​/.venv-nemo/lib/python3.10/site-packages/hydra/core/utils.py", line 189, in run_job
+    ret.return_value = task_function(task_cfg)
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py", line 433, in main
+    diar_model.test_batch()
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/collections/asr/models/sortformer_diar_models.py", line 2047, in test_batch
+    preds = self.forward(
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/collections/asr/parts/utils/sortformer_utils.py", line 197, in timed_forward
+    return original_forward(*args, **kwargs)
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/collections/asr/models/sortformer_diar_models.py", line 914, in forward
+    processed_signal, processed_signal_length = self.process_signal(
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/collections/asr/parts/utils/sortformer_utils.py", line 187, in timed_process_signal
+    return original_process_signal(*args, **kwargs)
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/collections/asr/models/sortformer_diar_models.py", line 883, in process_signal
+    processed_signal, processed_signal_length = self.oom_safe_feature_extraction(
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/collections/asr/models/sortformer_diar_models.py", line 837, in oom_safe_feature_extraction
+    processed_signal_div, processed_signal_length_div = self.preprocessor(
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/core/classes/common.py", line 1393, in wrapped_call
+    outputs = wrapped(*args, **kwargs)
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/collections/asr/modules/audio_preprocessing.py", line 92, in forward
+    processed_signal, processed_length = self.get_features(input_signal.to(torch.float32), length)
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/collections/asr/modules/audio_preprocessing.py", line 343, in get_features
+    return self.featurizer(input_signal, length)
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/collections/asr/parts/preprocessing/features.py", line 660, in forward
+    x = self.stft(x)
+  File "/home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/nemo/collections/asr/parts/preprocessing/features.py", line 455, in stft
+    return torch.stft(
+  File "/home/yereum/miniconda3/envs/spatialnet/lib/python3.10/site-packages/torch/functional.py", line 680, in stft
+    return _VF.stft(  # type: ignore[attr-defined]
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.80 GiB. GPU 0 has a total capacity of 15.44 GiB of which 6.37 GiB is free. Including non-PyTorch memory, this process has 8.40 GiB memory in use. Of the allocated memory 7.88 GiB is allocated by PyTorch, and 231.41 MiB is reserved by PyTorch but unallocated.
+Command exited with non-zero status 1
+	Command being timed: "../acoustic-spatial-linguistic​/.venv-nemo/bin/python vendor/nemo_speech/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py model_path=/home/yereum/proj/multi-speaker/own/baseline/checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo dataset_manifest=/dev/shm/rebuild_ami_confirm/manifest.json out_rttm_dir=/home/yereum/proj/multi-speaker/own/baseline/results/rebuild/ami_nemo_native_high_default/rttm batch_size=32 collar=0 ignore_overlap=false precision=bf16 compile_encoder=false spkcache_len=264 chunk_len=340 chunk_right_context=40 fifo_len=40 spkcache_update_period=300 max_batch_dur=36000 hydra.run.dir=/tmp/rebuild_followup/hydra_high_default"
+	User time (seconds): 6.72
+	System time (seconds): 2.50
+	Percent of CPU this job got: 110%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:08.38
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 10678264
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 54
+	Minor (reclaiming a frame) page faults: 1948719
+	Voluntary context switches: 298
+	Involuntary context switches: 87
+	Swaps: 0
+	File system inputs: 12656
+	File system outputs: 388080
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

@@ -55,13 +55,9 @@ def main():
             time.sleep(15)
         run('beyond_der_hybrid_alpha2_scorer_parity','scripts.validate_beyond_der_metrics','--profiles','hybrid_alpha2')
         run('beyond_der_learning_triple','experiments.beyond_der_learning_curves','--profiles','baseline','hybrid_alpha1','hybrid_alpha2')
-        run('beyond_der_local_triple_observations','experiments.beyond_der_observations','--tag','triple')
         run('beyond_der_local_triple_conditions','experiments.beyond_der_failure_conditions','--tag','triple')
         run('beyond_der_local_triple_calibration','experiments.beyond_der_calibration','--tag','triple')
-        run('completion_audit_after_local_training','scripts.refresh_completion_audit')
-        run('completion_followup_validation_after_local_training','scripts.validate_completion_followup')
-        run('reports_after_local_training','scripts.reports')
-        state('analyses_and_reports','completed_pending_explicit_visual_inspection')
+        state('model_analyses','completed')
     except Exception as error:
         state('failed','failed',exception_type=type(error).__name__,reason=str(error))
         raise

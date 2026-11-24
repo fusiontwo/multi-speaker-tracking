@@ -1,25 +1,12 @@
-# arraydps
+# ArrayDPS
 
-**네 로컬 코퍼스 평가**. 공식 가중치 검증 · 대표 중첩 구간 평가. LibriCSS의 동일한 10개 개발 구간에서 분리 후 전사와 기존 정답 손실을 확인했다. 독립 상위 세션은 하나다. [전체 평가와 데이터별 적용 조건](../../results/observations/reproduction_status_ko.md)
+Official anechoic EMA prior and single-trial sampler. Supply the number of sources and identify its provenance. [Paper](https://proceedings.mlr.press/v267/xu25f.html)
 
+[arraydps at 750ac2b7c](https://github.com/ArrayDPS/ArrayDPS/tree/750ac2b7c75458f4ca5bad203dafda528f575e55)
 
-Run the baseline-specific regression suite with `bash baselines/arraydps/test.sh` from the workspace root. [Latest measured scope and outstanding experiments](../../results/observations/reproduction_status_ko.md)
+Registered checkpoint `checkpoints/arraydps/model_ckpt.pt`, SHA-256 `34e10fb3f9e3ac08a15e996a260c8def03063f9f822b8536fe3eebee5af54d24`. PhaseCoder uses a deterministic tree hash. The audit records source, dependencies, training status and observed scores. [Checkpoint provenance](../../results/metrics/final_implementation_audit/checkpoints.json) · [Measured results and limitations](../../docs/final_audit/report.md)
 
-[2026-11-22 공개 자료, 실제 감독 학습, 동일 음원의 복구·화자 ID 검증 및 실행 명령](../../docs/measured_recovery_followup.md)
-
-The official speech prior and 400-step sampler ran on 15 LOCATA task-2 recordings. Ten additional runs on five NOTSOFAR validation crops compare four and seven microphones against the same 13 acoustic targets. Five published SMS-WSJ examples have independent scores. The full original benchmark remains pending. [Matched source-image scores and costs](../../results/metrics/notsofar_matched_extractors/summary.json)
-
-Full architecture, equation–code map and differences: [specification](../../docs/specs/arraydps.md).
-
-Remaining: Original benchmark/clean alignment; unresolved printed algorithm contradictions; continuous source counting/segmentation; held-out full evaluation.
-
-Run commands from the workspace root. Original data are never modified.
-
-## Component verification
-
-```bash
-.venv/bin/python -m pytest -q tests/test_arraydps_paper.py
-```
+Run `bash baselines/arraydps/test.sh` from the baseline root.
 
 ## Executed entry point
 
@@ -52,7 +39,7 @@ The 8 kHz attention waveform prior has a native Hydra training entry and an expl
 (cd vendor/arraydps && PYTHONPATH=../../.runtime/arraydps_training ../../.venv-gpu/bin/python train.py --config-name=conf_libritts_unet1d_attention_8k --cfg job)
 ```
 
-[Resolved native config](../../results/logs/arraydps_official_training_config.log) · [Author training entry](../../vendor/arraydps/train.py) · [Data loader](../../vendor/arraydps/src/dataset_libritts.py)
+[Training configuration audit](../../results/metrics/final_implementation_audit/array_train.json) · [Author training entry](../../vendor/arraydps/train.py) · [Data loader](../../vendor/arraydps/src/dataset_libritts.py)
 
 ## Release CLI parity and archived runs
 
@@ -69,3 +56,7 @@ PYTHONPATH=.runtime/arraydps_training .venv-gpu/bin/python -m baselines.arraydps
 ```
 
 The independent restart and EDM checks also run one optimizer step through the registered launcher with two short synthetic WAVs and a fresh release U-Net. The published EMA supplies the audited separation results. [Measured training and restart](../../results/metrics/final_implementation_audit/array_train.json)
+
+## Rebuild verification
+
+**Partially Reproduced.** Fixed 400-step inference with the published EMA and two specified sources. The complete SMS-WSJ benchmark and source separation with unknown count remain open. The verified checkpoint digest is SHA-256 `34e10fb3f9e3ac08a15e996a260c8def03063f9f822b8536fe3eebee5af54d24`. [Measured runs and weight verification](../../docs/rebuild/preserved_models.json) · [Scope and cost](../../docs/rebuild/report.md)

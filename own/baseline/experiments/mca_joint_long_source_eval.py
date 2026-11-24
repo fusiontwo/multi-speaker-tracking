@@ -11,7 +11,7 @@ from evaluation.io import digest
 from evaluation.metrics import cluster_bootstrap, si_sdr
 from experiments.figures import plt,save as save_figure
 from experiments.mca_joint_long_context import CFG,ROOT,SHORT,inputs,read
-from experiments.mca_simulation_spatial_oracle import waveform
+from baselines.mca_dcf_ds.synthesis import waveform
 from scripts.serial_experiments import save
 
 

@@ -1,5 +1,12 @@
 """Official MeetEval APIs with explicit normalization and timestamp requirements."""
 import dataclasses
+import re
+
+def without_markup(text):
+    # NOTSOFAR word timings include events such as <fill/> and <unknown/>.
+    # Keep spoken fillers or names in ordinary words, including text between paired tags.
+    return re.sub(r"</?[A-Za-z][A-Za-z0-9_:-]*\s*/?>", " ", text)
+
 
 def meeting_word_errors(reference,hypothesis,tcp_collar=5.0,normalizer='lower,rm(.?!,)'):
     import meeteval

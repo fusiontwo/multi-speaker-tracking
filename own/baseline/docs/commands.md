@@ -1,5 +1,7 @@
 # Execution commands and evidence locations
 
+이 문서는 이전 연구 실행 기록이다. 이미 정리한 실험은 원본 Git 커밋 `3e334d8de078c3888489ddb047be5c4dc273de46`에서 확인할 수 있다. 현재 모델 실행 명령은 [재구축 실행 절차](rebuild/replay.md)에 있다.
+
 [2026-11-22 공개 자료, 실제 감독 학습, 동일 음원의 복구·화자 ID 검증 및 실행 명령](measured_recovery_followup.md)
 
 Run from `/home/yereum/proj/multi-speaker/own/baseline`. The original datasets are read only. These commands correspond to operations executed in this artifact; dependencies are recorded as installed snapshots rather than an asserted clean-machine lock.

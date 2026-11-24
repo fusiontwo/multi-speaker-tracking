@@ -1,0 +1,195 @@
+Seed set to 42
+[NeMo W 2026-11-24 02:41:24 sortformer_diar_models:282] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-11-24 02:41:24 sortformer_diar_models:282] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-11-24 02:41:24 sortformer_diar_models:282] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-11-24 02:41:24 _instantiate2:129] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-11-24 02:41:26 modelPT:511] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo.
+Using bfloat16 Automatic Mixed Precision (AMP)
+You are using the plain ModelCheckpoint callback. Consider using LitModelCheckpoint which with seamless uploading to Model registry.
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+HPU available: False, using: 0 HPUs
+[NeMo I 2026-11-24 02:41:26 e2e_diarize_speech:368] Number of files to diarize: 16
+[NeMo I 2026-11-24 02:41:26 dataloader:584] We will be using a Lhotse DataLoader.
+[NeMo W 2026-11-24 02:41:26 dataloader:624] The following configuration keys are ignored by Lhotse dataloader: num_spks,session_len_sec,soft_targets,subsampling_factor
+[NeMo I 2026-11-24 02:41:26 dataloader:631] Creating a Lhotse DynamicCutSampler (bucketing is disabled, max_batch_duration=100000.0 max_batch_size=32)
+[NeMo W 2026-11-24 02:41:26 sortformer_diar_models:208] spkcache_update_period (300) is less than chunk_len (340). The effective update period will be 340.
+[NeMo I 2026-11-24 02:41:26 e2e_diarize_speech:412] No postprocessing YAML file has been provided. Default postprocessing configurations will be applied.
+No saved prediction tensors found. Running inference on the dataset...
+0it [00:00, ?it/s][NeMo W 2026-11-24 02:41:29 sortformer_diar_models:883] Encountered a recording of duration 2972.26s, which exceeds max_batch_dur=2500.0s. Processing it alone; batch-axis splitting cannot reduce its feature-extraction memory.
+
+Streaming Steps:   0%|          | 0/110 [00:00<?, ?it/s][A
+Streaming Steps:   1%|          | 1/110 [00:01<03:12,  1.76s/it][A
+Streaming Steps:   3%|▎         | 3/110 [00:01<00:52,  2.02it/s][A
+Streaming Steps:   5%|▍         | 5/110 [00:02<00:30,  3.48it/s][A
+Streaming Steps:   6%|▋         | 7/110 [00:02<00:21,  4.90it/s][A
+Streaming Steps:   8%|▊         | 9/110 [00:02<00:16,  6.23it/s][A
+Streaming Steps:  10%|█         | 11/110 [00:02<00:13,  7.32it/s][A
+Streaming Steps:  12%|█▏        | 13/110 [00:02<00:11,  8.23it/s][A
+Streaming Steps:  14%|█▎        | 15/110 [00:02<00:10,  8.99it/s][A
+Streaming Steps:  15%|█▌        | 17/110 [00:03<00:09,  9.54it/s][A
+Streaming Steps:  17%|█▋        | 19/110 [00:03<00:09, 10.01it/s][A
+Streaming Steps:  19%|█▉        | 21/110 [00:03<00:08, 10.28it/s][A
+Streaming Steps:  21%|██        | 23/110 [00:03<00:08, 10.49it/s][A
+Streaming Steps:  23%|██▎       | 25/110 [00:03<00:07, 10.68it/s][A
+Streaming Steps:  25%|██▍       | 27/110 [00:04<00:07, 10.75it/s][A
+Streaming Steps:  26%|██▋       | 29/110 [00:04<00:07, 10.85it/s][A
+Streaming Steps:  28%|██▊       | 31/110 [00:04<00:07, 10.96it/s][A
+Streaming Steps:  30%|███       | 33/110 [00:04<00:07, 10.96it/s][A
+Streaming Steps:  32%|███▏      | 35/110 [00:04<00:06, 11.02it/s][A
+Streaming Steps:  34%|███▎      | 37/110 [00:04<00:06, 11.05it/s][A
+Streaming Steps:  35%|███▌      | 39/110 [00:05<00:06, 11.02it/s][A
+Streaming Steps:  37%|███▋      | 41/110 [00:05<00:06, 11.13it/s][A
+Streaming Steps:  39%|███▉      | 43/110 [00:05<00:06, 11.10it/s][A
+Streaming Steps:  41%|████      | 45/110 [00:05<00:05, 11.04it/s][A
+Streaming Steps:  43%|████▎     | 47/110 [00:05<00:05, 11.06it/s][A
+Streaming Steps:  45%|████▍     | 49/110 [00:06<00:05, 11.05it/s][A
+Streaming Steps:  46%|████▋     | 51/110 [00:06<00:05, 11.04it/s][A
+Streaming Steps:  48%|████▊     | 53/110 [00:06<00:05, 11.14it/s][A
+Streaming Steps:  50%|█████     | 55/110 [00:06<00:04, 11.14it/s][A
+Streaming Steps:  52%|█████▏    | 57/110 [00:06<00:04, 11.06it/s][A
+Streaming Steps:  54%|█████▎    | 59/110 [00:06<00:04, 11.13it/s][A
+Streaming Steps:  55%|█████▌    | 61/110 [00:07<00:04, 11.15it/s][A
+Streaming Steps:  57%|█████▋    | 63/110 [00:07<00:04, 11.14it/s][A
+Streaming Steps:  59%|█████▉    | 65/110 [00:07<00:04, 11.20it/s][A
+Streaming Steps:  61%|██████    | 67/110 [00:07<00:03, 11.13it/s][A
+Streaming Steps:  63%|██████▎   | 69/110 [00:07<00:03, 11.12it/s][A
+Streaming Steps:  65%|██████▍   | 71/110 [00:07<00:03, 11.20it/s][A
+Streaming Steps:  66%|██████▋   | 73/110 [00:08<00:03, 11.18it/s][A
+Streaming Steps:  68%|██████▊   | 75/110 [00:08<00:03, 11.17it/s][A
+Streaming Steps:  70%|███████   | 77/110 [00:08<00:02, 11.21it/s][A
+Streaming Steps:  72%|███████▏  | 79/110 [00:08<00:02, 11.25it/s][A
+Streaming Steps:  74%|███████▎  | 81/110 [00:08<00:02, 11.25it/s][A
+Streaming Steps:  75%|███████▌  | 83/110 [00:09<00:02, 11.28it/s][A
+Streaming Steps:  77%|███████▋  | 85/110 [00:09<00:02, 11.35it/s][A
+Streaming Steps:  79%|███████▉  | 87/110 [00:09<00:02, 11.35it/s][A
+Streaming Steps:  81%|████████  | 89/110 [00:09<00:01, 11.41it/s][A
+Streaming Steps:  83%|████████▎ | 91/110 [00:09<00:01, 11.43it/s][A
+Streaming Steps:  85%|████████▍ | 93/110 [00:09<00:01, 11.44it/s][A
+Streaming Steps:  86%|████████▋ | 95/110 [00:10<00:01, 11.49it/s][A
+Streaming Steps:  88%|████████▊ | 97/110 [00:10<00:01, 11.51it/s][A
+Streaming Steps:  90%|█████████ | 99/110 [00:10<00:00, 11.51it/s][A
+Streaming Steps:  92%|█████████▏| 101/110 [00:10<00:00, 11.49it/s][A
+Streaming Steps:  94%|█████████▎| 103/110 [00:10<00:00, 11.51it/s][A
+Streaming Steps:  95%|█████████▌| 105/110 [00:10<00:00, 11.55it/s][A
+Streaming Steps:  97%|█████████▋| 107/110 [00:11<00:00, 11.65it/s][A
+Streaming Steps:  99%|█████████▉| 109/110 [00:11<00:00, 11.62it/s][AStreaming Steps: 100%|██████████| 110/110 [00:11<00:00,  9.65it/s]
+[NeMo I 2026-11-24 02:41:41 sortformer_diar_models:2000] Prediction and target frame counts differ (297225 vs 297226). Truncating both to 297225 frames.
+[NeMo I 2026-11-24 02:41:42 sortformer_diar_models:2051] batch 0: f1_acc=0.9387069344520569, precision=0.9470418095588684, recall=0.9305184483528137
+[NeMo I 2026-11-24 02:41:42 sortformer_diar_models:2051] batch 0: f1_acc_ats=0.38277170062065125, precision_ats=0.38617071509361267, recall_ats=0.3794330358505249
+1it [00:15, 15.83s/it]1it [00:15, 15.83s/it]
+[NeMo I 2026-11-24 02:41:42 e2e_diarize_speech:433] Batch F1Acc. MEAN: 0.9387069344520569
+[NeMo I 2026-11-24 02:41:42 e2e_diarize_speech:433] Batch Precision MEAN: 0.9470418095588684
+[NeMo I 2026-11-24 02:41:42 e2e_diarize_speech:433] Batch Recall MEAN: 0.9305184483528137
+[NeMo I 2026-11-24 02:41:42 e2e_diarize_speech:433] Batch ATS F1Acc. MEAN: 0.38277170062065125
+Inference profile: audio=32624.30s, model_forward=11.999s (RTF=0.000368, 2718.94x realtime), preprocessor=0.535s (4.46%, RTF=0.000016), main_inference=11.464s (95.54%, RTF=0.000351), calls=1
+Streaming step profile: total=11.444s, calls=110, per_call=104.037ms
+  pre_encode: total=0.094s, step=0.82%, calls=110, per_call=0.856ms
+  state_concat: total=0.007s, step=0.06%, calls=110, per_call=0.062ms
+  frontend_encoder: total=10.944s, step=95.63%, calls=110, per_call=99.487ms
+  forward_infer: total=0.248s, step=2.17%, calls=110, per_call=2.259ms
+  prediction_mask: total=0.004s, step=0.03%, calls=110, per_call=0.036ms
+  state_update: total=0.107s, step=0.94%, calls=110, per_call=0.976ms
+  downsample_preds: total=0.003s, step=0.03%, calls=110, per_call=0.027ms
+  other: total=0.037s, step=0.32%
+  cache_compress (inside state_update): total=0.097s, state_update=90.73%, calls=110, per_call=0.885ms
+Running offline diarization evaluation...
+Binarization:   0%|          | 0/16 [00:00<?, ?it/s]Binarization:  44%|████▍     | 7/16 [00:00<00:00, 68.88it/s]Binarization:  94%|█████████▍| 15/16 [00:00<00:00, 70.92it/s]Binarization: 100%|██████████| 16/16 [00:00<00:00, 70.88it/s]
+Evaluating the model on the 16 audio segments...
+[NeMo I 2026-11-24 02:41:43 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: EN2002c, Ref: 3, Hyp: 4
+[NeMo I 2026-11-24 02:41:43 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: ES2004b, Ref: 4, Hyp: 5
+[NeMo I 2026-11-24 02:41:44 e2e_diarize_speech:469] 
+    file          total false alarm       %      missed       %   confusion       %       DER %
+    -------------------------------------------------------------------------------------------
+    EN2002a     1907.90      102.93   5.39%      172.41   9.04%       28.97   1.52%      15.95%
+    EN2002b     1434.72       93.41   6.51%      104.31   7.27%       20.22   1.41%      15.19%
+    EN2002c     2450.92      116.73   4.76%      156.68   6.39%       25.67   1.05%      12.20%
+    EN2002d     1955.01       97.07   4.96%      187.96   9.61%       37.74   1.93%      16.51%
+    ES2004a      708.49       37.44   5.28%       61.41   8.67%       11.91   1.68%      15.63%
+    ES2004b     1804.10       61.14   3.39%       81.91   4.54%       17.51   0.97%       8.90%
+    ES2004c     1831.09       56.05   3.06%       57.22   3.13%        7.63   0.42%       6.60%
+    ES2004d     1628.09       69.69   4.28%       67.69   4.16%       19.56   1.20%       9.64%
+    IS1009a      612.90       31.19   5.09%       39.48   6.44%       11.44   1.87%      13.40%
+    IS1009b     1770.93       55.87   3.16%       58.69   3.31%       17.15   0.97%       7.44%
+    IS1009c     1400.90       53.10   3.79%       37.55   2.68%       17.56   1.25%       7.72%
+    IS1009d     1509.89       59.04   3.91%      105.09   6.96%       27.56   1.83%      12.70%
+    TS3003a      704.45       23.61   3.35%       57.27   8.13%        7.94   1.13%      12.61%
+    TS3003b     1376.24       43.79   3.18%       48.78   3.54%        5.07   0.37%       7.10%
+    TS3003c     1349.56       40.94   3.03%       52.18   3.87%        4.57   0.34%       7.24%
+    TS3003d     1485.34       43.71   2.94%      102.03   6.87%        9.89   0.67%      10.48%
+    -------------------------------------------------------------------------------------------
+    TOTAL      23930.54      985.69   4.12%     1390.67   5.81%      270.38   1.13%      11.06%
+[NeMo I 2026-11-24 02:41:44 e2e_diarize_speech:469] Cumulative Results for collar 0.0 sec and ignore_overlap False: 
+    | FA: 0.0412 | MISS: 0.0581 | CER: 0.0113 | DER: 0.1106 | Spk. Count Acc. 0.8750 | Spk. Count MAE: 0.1250
+    
+PostProcessingParams: {'onset': 0.5, 'offset': 0.5, 'pad_onset': 0.0, 'pad_offset': 0.0, 'min_duration_on': 0.0, 'min_duration_off': 0.0}
+	Command being timed: "../acoustic-spatial-linguistic​/.venv-nemo/bin/python vendor/nemo_speech/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py model_path=/home/yereum/proj/multi-speaker/own/baseline/checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo dataset_manifest=/dev/shm/rebuild_ami_native/manifest.json out_rttm_dir=/home/yereum/proj/multi-speaker/own/baseline/results/rebuild/ami_nemo_native_high/rttm batch_size=32 collar=0 ignore_overlap=false precision=bf16 compile_encoder=false spkcache_len=264 chunk_len=340 chunk_right_context=40 fifo_len=40 spkcache_update_period=300 max_batch_dur=2500 hydra.run.dir=/tmp/rebuild_followup/hydra_high"
+	User time (seconds): 20.86
+	System time (seconds): 9.21
+	Percent of CPU this job got: 108%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:27.64
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 10686636
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 7
+	Minor (reclaiming a frame) page faults: 2405270
+	Voluntary context switches: 12541
+	Involuntary context switches: 1415
+	Swaps: 0
+	File system inputs: 1408232
+	File system outputs: 390288
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

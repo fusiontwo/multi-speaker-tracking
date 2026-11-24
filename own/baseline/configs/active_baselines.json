@@ -1,6 +1,9 @@
 {
-  "datasets": ["libricss", "mcorec", "notsofar", "wolf"],
-  "historical_manifest": "configs/local_closeout.json",
+  "datasets": [
+    "libricss",
+    "notsofar",
+    "wolf"
+  ],
   "models": [
     {
       "id": "beyond_der",
@@ -8,7 +11,11 @@
       "weights": "Four local, development-averaged TA/EDA and hybrid configurations. The operating point for the unregularized TA is bound to its exact checkpoint and NOTSOFAR development split.",
       "inference": "baselines/beyond_der/run.py",
       "training": "baselines/beyond_der/train_cached.py",
-      "evidence": ["results/metrics/baseline_qualification/beyond_der/summary.json", "results/metrics/baseline_qualification/beyond_der/cli_inference.jsonl", "results/metrics/baseline_qualification/beyond_der/inference_profile.json", "results/figures/beyond_activity_review/index.json"]
+      "evidence": [
+        "results/metrics/baseline_qualification/beyond_der/summary.json",
+        "results/metrics/baseline_qualification/beyond_der/cli_inference.jsonl",
+        "results/metrics/baseline_qualification/beyond_der/inference_profile.json"
+      ]
     },
     {
       "id": "mca_dcf_ds",
@@ -16,7 +23,11 @@
       "weights": "SC predecessor initialized the local NSD and shared Conformer trunk. The 12.8 s four-speaker replacement was selected on validation scenes disjoint from training; controlled source identities and real-session output were checked separately. The local teacher and student have separate provenance.",
       "inference": "baselines/mca_dcf_ds/infer_four_stream.py",
       "training": "baselines/mca_dcf_ds/repair_spatial_transfer.py",
-      "evidence": ["results/metrics/baseline_qualification/mca_spatial_repair/summary.json", "results/metrics/baseline_qualification/mca_spatial_repair/MTG_32000/complete.json", "results/metrics/paper_qualification/mca/scores.json"]
+      "evidence": [
+        "results/metrics/baseline_qualification/mca_spatial_repair/summary.json",
+        "results/metrics/baseline_qualification/mca_spatial_repair/MTG_32000/complete.json",
+        "results/metrics/paper_qualification/mca/scores.json"
+      ]
     },
     {
       "id": "spatialnet",
@@ -24,7 +35,11 @@
       "weights": "Local supervised Small weights, resumed from 2,100 updates with original optimizer, sampler and room simulation. Large has an eight-update checkpoint. Use the registered epoch validation for the current Small condition.",
       "inference": "baselines/spatialnet/continuous.py",
       "training": "baselines/spatialnet/train_streaming.py",
-      "evidence": ["results/metrics/spatialnet_full_source_recovery/epoch_001.json", "results/metrics/paper_qualification/spatialnet/test_complete.json", "results/metrics/paper_qualification/spatialnet/test/scores.json"]
+      "evidence": [
+        "results/metrics/spatialnet_full_source_recovery/epoch_001.json",
+        "results/metrics/paper_qualification/spatialnet/test_complete.json",
+        "results/metrics/paper_qualification/spatialnet/test/scores.json"
+      ]
     },
     {
       "id": "patse",
@@ -32,7 +47,11 @@
       "weights": "Locally trained TIGER-initialized PATSE. Development loss selected rooms_77.pt at 2,323 updates from a continuation of room_71.pt.",
       "inference": "baselines/patse/supervised_inference.py",
       "training": "experiments/patse_target_validation.py",
-      "evidence": ["results/metrics/four_model_validation/patse/selected.json", "results/metrics/four_model_validation/patse/plan.json", "results/metrics/four_model_validation/patse/targets.jsonl"]
+      "evidence": [
+        "results/metrics/four_model_validation/patse/selected.json",
+        "results/metrics/four_model_validation/patse/plan.json",
+        "results/metrics/four_model_validation/patse/targets.jsonl"
+      ]
     },
     {
       "id": "phasecoder",
@@ -40,7 +59,10 @@
       "weights": "Official pretrained JAX parameters, all 95 leaves restored.",
       "inference": "baselines/phasecoder/run.py",
       "training": "baselines/phasecoder/train.py",
-      "evidence": ["results/metrics/phasecoder_full_probe/summary.json", "results/logs/phasecoder_smoke.json"]
+      "evidence": [
+        "results/metrics/phasecoder_full_probe/summary.json",
+        "results/logs/phasecoder_smoke.json"
+      ]
     },
     {
       "id": "arraydps",
@@ -48,8 +70,161 @@
       "weights": "Official pretrained anechoic waveform EMA, 434 tensors restored.",
       "inference": "baselines/arraydps/run.py",
       "training": "baselines/arraydps/train_prior.py",
-      "evidence": ["results/metrics/independent_audit/arraydps/scene0/release_cli.json", "results/metrics/independent_audit/arraydps/meetings/summary.json"]
+      "evidence": [
+        "results/metrics/independent_audit/arraydps/scene0/release_cli.json",
+        "results/metrics/independent_audit/arraydps/meetings/summary.json"
+      ]
+    },
+    {
+      "id": "pyannote_community1",
+      "role": "16 kHz mono → overlapping speaker turns; offline VBx clustering and estimated count. Use the gated repository with your own approved access.",
+      "weights": "pyannote/speaker-diarization-community-1@3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
+      "inference": "baselines/pyannote_community1/run.py",
+      "evidence": [
+        "docs/rebuild/scores.json",
+        "docs/rebuild/ami_community1.json"
+      ]
+    },
+    {
+      "id": "diarizen",
+      "role": "Mono 16 kHz → overlapping speaker turns. Four local concurrent tracks, offline embeddings and VBx clustering. This v2 release is trained on mono input.",
+      "weights": "BUT-FIT/diarizen-wavlm-large-s80-md-v2@027b3e221b9d81dce2be794084f1dbd3ba2da403 and BUT-FIT/diarizen-wavlm-large-s80-md@6285693ddd5b38e8229acb93f864f3d04a82bee1",
+      "inference": "baselines/diarizen/run.py",
+      "evidence": [
+        "docs/rebuild/scores.json",
+        "docs/rebuild/ami_diarizen.json",
+        "docs/rebuild/dicow_diarizen_v1_weights.json",
+        "docs/rebuild/ami_diarizen_v1_author.json"
+      ]
+    },
+    {
+      "id": "nemotron3_diarization",
+      "role": "Mono 16 kHz → overlapping segments for up to eight identities. The streaming entry feeds ordered chunks and propagates the speaker cache, then postprocesses the assembled logits.",
+      "weights": "nvidia/Nemotron-3-Diarization@52a432672732425e4c19765b9fec9b5810e6f4ba",
+      "inference": "baselines/nemotron3_diarization/transformers_run.py",
+      "evidence": [
+        "docs/rebuild/scores.json",
+        "docs/rebuild/test_consensus.json",
+        "docs/rebuild/chime_rooms.json",
+        "docs/rebuild/ami_nemo_native.json",
+        "docs/rebuild/ami_nemo_native_headset.json",
+        "docs/rebuild/notsofar_sc_native.json",
+        "docs/rebuild/stream_latency.json",
+        "docs/rebuild/ami_nemo_native_batch32.json",
+        "docs/rebuild/stream_identity.json",
+        "docs/rebuild/ami_nemo_native_single_capped.json",
+        "results/rebuild/ami_nemo_native_high_default/author.log",
+        "docs/rebuild/aishell_identity.json"
+      ]
+    },
+    {
+      "id": "moss_transcribe_diarize",
+      "role": "One waveform and text instruction → generated speaker tags, time spans and transcript. Speaker IDs are local to a decode. English word and Mandarin character scoring.",
+      "weights": "OpenMOSS-Team/MOSS-Transcribe-Diarize@10304d926740cf5a5cee05a268086e3265197910",
+      "inference": "baselines/moss_transcribe_diarize/run.py",
+      "evidence": [
+        "docs/rebuild/scores.json",
+        "docs/rebuild/heldout_evidence.json",
+        "docs/rebuild/word_recovery.json",
+        "docs/rebuild/aishell_moss_long.json",
+        "docs/rebuild/aishell_moss_ch0_matched.json",
+        "docs/rebuild/aishell_identity.json",
+        "docs/rebuild/aishell_moss_mean.json",
+        "docs/rebuild/aishell_channel_comparison.json"
+      ]
+    },
+    {
+      "id": "dicow",
+      "role": "One 16 kHz mono clip + speaker-activity intervals → one transcript per target. The four-state activity mask includes overlap.",
+      "weights": "BUT-FIT/DiCoW_v3_3_large@e4198692189ff6058eaa1e7b63401911e0d78974 and BUT-FIT/DiCoW_v3_3@c34b64d9a9c5148c65fd355bb188d60343a6b44f",
+      "inference": "baselines/dicow/run.py",
+      "evidence": [
+        "docs/rebuild/scores.json",
+        "docs/rebuild/ami_dicow.json",
+        "docs/rebuild/dicow_turbo_weights.json",
+        "docs/rebuild/dicow_diarizen_v1_weights.json",
+        "docs/rebuild/ami_diarizen_v1_author.json",
+        "docs/rebuild/dicow_turbo_repeat.json",
+        "docs/rebuild/dicow_timed_ami_emma.json",
+        "docs/rebuild/dicow_timed_ami.json",
+        "docs/rebuild/dicow_mask_words.json",
+        "docs/rebuild/ami_dicow_segment_words.json"
+      ]
+    },
+    {
+      "id": "spatex",
+      "role": "DOA-conditioned multichannel target extraction, 2–8 microphones at 8 kHz",
+      "weights": "Author epoch 85 in official repository",
+      "inference": "baselines/spatex/run.py",
+      "evidence": [
+        "results/rebuild/spatex/scenes/manifest.json",
+        "results/rebuild/spatex/cues.json",
+        "docs/rebuild/locata_spatex.json"
+      ]
+    },
+    {
+      "id": "ls_eend",
+      "role": "Streaming end-to-end diarization on 8 kHz mono, up to eight speakers",
+      "weights": "Author simulated 1–8 speaker and AMI headset-mix fine-tuned checkpoints",
+      "inference": "baselines/ls_eend/run.py",
+      "evidence": [
+        "results/rebuild/ls_eend/author.rttm",
+        "results/rebuild/ls_eend/scores.json",
+        "docs/rebuild/ls_ami.json"
+      ]
+    },
+    {
+      "id": "dixtral",
+      "role": "Diarization-conditioned target transcription and audio question answering",
+      "weights": "BUT-FIT/Dixtral_QA@83d1ee5649097e4b6c0bd711080aa0cabadd96db",
+      "inference": "baselines/dixtral/run.py",
+      "evidence": [
+        "results/rebuild/dixtral/MTG_30864.json",
+        "docs/rebuild/spoken_target.json",
+        "docs/rebuild/speaker_qa.json"
+      ]
+    },
+    {
+      "id": "dover_lap",
+      "role": "Offline overlap-aware RTTM consensus across independently processed microphones",
+      "weights": "Algorithm without trainable parameters",
+      "inference": "baselines/dover_lap/run.py",
+      "evidence": [
+        "results/rebuild/dover_lap/ami_score.txt",
+        "docs/rebuild/test_consensus.json"
+      ]
+    },
+    {
+      "id": "spatiospectral_diarization",
+      "role": "TDOA segmentation, beamformed d-vectors and speaker clustering; spatial-only branch",
+      "weights": "https://huggingface.co/boeddeker/d_vector_yellow_inherent_elephant",
+      "inference": "baselines/spatiospectral_diarization/run.py",
+      "evidence": [
+        "results/rebuild/spatiospectral_diarization/libricss_demo.json",
+        "docs/rebuild/spatial_search.json",
+        "docs/rebuild/spatial_identity.json",
+        "results/rebuild/spatial_identity_original_limits.json",
+        "docs/rebuild/spatial_paper_libricss.json",
+        "docs/rebuild/libricss_bandwidth.json"
+      ]
     }
   ],
-  "retired": {"raise": "Excluded from the active comparison by user decision. Historical source and results are archived."}
+  "retired": {
+    "raise": "Excluded from the active comparison by user decision. Historical source and results are archived."
+  },
+  "historical_dataset": "mcorec removed on request, see docs/rebuild/mcorec_removal.json",
+  "additional_evaluation_datasets": {
+    "ami_sdm": "docs/rebuild/ami_sdm.json",
+    "chime6": "docs/rebuild/chime6_dev.json",
+    "aishell4": "docs/rebuild/aishell4_receipt.json",
+    "locata": "results/rebuild/locata/",
+    "ami_headset_mix": "docs/rebuild/ami_ihm.json",
+    "nsf_qa": "data_external/nsf_qa/eval_qa_flat.json",
+    "notsofar_sc_forced": {
+      "receipt": "docs/rebuild/notsofar_sc_inputs.json",
+      "archive": "data_external/notsofar_mfa/notsofar1-channels_mfa_rttms.tar.gz",
+      "role": "Original 160 SC-track devices and forced-alignment RTTMs for Nemotron validation"
+    },
+    "ami_local_arrays": "docs/rebuild/ami_local_arrays.json"
+  }
 }

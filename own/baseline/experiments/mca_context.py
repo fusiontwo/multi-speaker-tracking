@@ -11,7 +11,7 @@ from baselines.mca_dcf_ds.upstream import MCSeparator
 from baselines.mca_dcf_ds.author_mvdr import beamform
 from evaluation.io import digest,write_jsonl
 from evaluation.metrics import si_sdr
-from experiments.mca_simulation_spatial_oracle import waveform
+from baselines.mca_dcf_ds.synthesis import waveform
 from experiments.mca_original_simulation import ROOT as PILOT
 from experiments.figures import plt,save
 

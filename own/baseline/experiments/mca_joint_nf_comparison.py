@@ -19,7 +19,7 @@ from experiments.mca_joint_original_crops import run_group,summarize
 from baselines.mca_dcf_ds.paper_objective import ratio_mask_target
 from experiments.mca_joint_features import read
 from experiments.mca_near_field_training_data import CFG,OUT
-from experiments.mca_simulation_spatial_oracle import waveform
+from baselines.mca_dcf_ds.synthesis import waveform
 from scripts.serial_experiments import save
 
 

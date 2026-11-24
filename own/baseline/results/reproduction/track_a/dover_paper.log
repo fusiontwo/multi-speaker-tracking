@@ -1,0 +1,24 @@
+Loading speaker turns from input RTTMs...
+WARNING: No universal evaluation map specified. Approximating from input RTTM turn extents...
+Trimming reference speaker turns to UEM scoring regions...
+Checking for overlapping reference speaker turns...
+Mapping speaker labels..
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/baseline/.runtime/repro16_sources/dover_paper/run.py", line 126, in <module>
+    main()
+  File "/home/yereum/proj/multi-speaker/own/baseline/.runtime/repro16_sources/dover_paper/run.py", line 113, in main
+    file_to_out_turns = dl_object.combine_turns_list(turns_list, file_ids)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.runtime/repro16_sources/dover_paper/src/doverlap.py", line 32, in combine_turns_list
+    file_to_mapped_turns_list, file_to_weights = get_mapped_turns_list(file_to_turns_list, self.second_maximal, self.dover_weight)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/.runtime/repro16_sources/dover_paper/src/label_mapping.py", line 50, in get_mapped_turns_list
+    cost_tensor = np.sum(list(pairwise_costs.values()))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/numpy/_core/fromnumeric.py", line 2425, in sum
+    return _wrapreduction(
+           ^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/envs/own/lib/python3.11/site-packages/numpy/_core/fromnumeric.py", line 83, in _wrapreduction
+    return ufunc.reduce(obj, axis, dtype, out, **passkwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (3,) + inhomogeneous part.

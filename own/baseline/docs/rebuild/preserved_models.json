@@ -1,0 +1,675 @@
+{
+  "SpatialNet": {
+    "path": "results/metrics/spatialnet_full_source_recovery/epoch_001.pt",
+    "sha256": "c8171efb401ba7e7f436bb48d392921a28e8bd41c6c8a3ef5fd8178838a50c8c",
+    "matches_registered": true
+  },
+  "MCA-DCF-DS": {
+    "path": "results/metrics/baseline_qualification/mca_spatial_repair/selected.pt",
+    "sha256": "e17ed3e672e7b2430b0efe72dee44f871ff232061b1e4d20db9b85e9b9bf8360",
+    "matches_registered": true
+  },
+  "PATSE": {
+    "path": "results/metrics/four_model_validation/patse/rooms_77.pt",
+    "sha256": "485ea58d863d99ebd5751eb623d19d633fc8c902827ed4241b9c586e2e74b937",
+    "matches_registered": true
+  },
+  "Beyond DER": {
+    "path": "checkpoints/beyond_der_local_baseline/averaged.pt",
+    "sha256": "0e9559b40d79f3f19875969468ec36ed38a0c02f0eb4af8de4f24d3a5aa2081d",
+    "matches_registered": true
+  },
+  "PhaseCoder": {
+    "path": "vendor/phasecoder/checkpoints/v1",
+    "sha256": "6e73fdfced023634bdf84064fd15bbd251f3d5faaab2ab2214a29b820eb2478e",
+    "matches_registered": true
+  },
+  "ArrayDPS": {
+    "path": "checkpoints/arraydps/model_ckpt.pt",
+    "sha256": "34e10fb3f9e3ac08a15e996a260c8def03063f9f822b8536fe3eebee5af54d24",
+    "matches_registered": true
+  },
+  "patse_fresh_smoke": {
+    "config": {
+      "att_hid_chan": 4,
+      "att_kernel_size": 8,
+      "att_n_head": 4,
+      "att_stride": 1,
+      "in_channels": 256,
+      "num_blocks": 8,
+      "num_sources": 2,
+      "out_channels": 128,
+      "sample_rate": 16000,
+      "stride": 160,
+      "upsampling_depth": 5,
+      "win": 640
+    },
+    "state_tensors": 838,
+    "checkpoint_sha256": "7e5fac7a9083c94b3a00c524f323188d4dd19ef09a54c29d1fec12ac114922db",
+    "config_sha256": "1643c4e30cb97bc67024965aae13d631d44efdd304d8379cfd92143791017946",
+    "status": "original_TIGER_backbone_only_not_PATSE",
+    "seed": 2026,
+    "parameters": 821932,
+    "session": "overlap_ratio_10.0_sil0.1_1.0_session0_actual10.1",
+    "start": 61.7825,
+    "end": 66.079125,
+    "channel_subset": [
+      0
+    ],
+    "input_shape": [
+      1,
+      68746
+    ],
+    "output_shape": [
+      1,
+      2,
+      68746
+    ],
+    "seconds": 0.4574477789865341,
+    "peak_gpu_allocated_bytes": 472472064,
+    "torch": "2.7.1+cu128",
+    "paper_PATSE_metrics": null,
+    "note": "Two-source mono backbone only. PATSE spatial encoder and one-target decoder are not reproduced. Upstream force-mask-sum-to-one becomes identity for one output; do not simply change num_sources to1."
+  },
+  "beyond_fresh_smoke": {
+    "status": "real_train_audio_one_optimizer_step_software_validation_only",
+    "dataset": "mcorec",
+    "session": "session_00",
+    "split": "train",
+    "recording": "central",
+    "audio_paths": [
+      "/home/yereum/proj/multi-speaker/own/data/mcorec/raw/train/session_00/central_audio.wav"
+    ],
+    "start": 73.1985625,
+    "end": 103.1985625,
+    "sample_range": [
+      1171177,
+      1651177
+    ],
+    "sample_rate": 16000,
+    "waveform_shape": [
+      480000,
+      1
+    ],
+    "decoded_waveform_sha256": "0d1f9f37c172d5124d6b696a571ba3b52737d1540dd31aa404087907507864d7",
+    "decoded_waveform_dtype": "float32",
+    "feature_shape": [
+      3000,
+      23
+    ],
+    "speakers": [
+      "spk_1",
+      "spk_3",
+      "spk_4"
+    ],
+    "speaker_count": 3,
+    "loss": 1.3019689619506742,
+    "finite_gradient_tensors": 250,
+    "gradient_norm_before_clipping": 4.19608211517334,
+    "seed": 2026,
+    "device": "cuda",
+    "torch": "2.7.1+cu128",
+    "parameters": 13147905,
+    "feature_seconds": 0.07797241801745258,
+    "optimizer_step_seconds": 0.48484259500401095,
+    "peak_gpu_allocated_bytes": 281862144,
+    "model_config": {
+      "input_dim": 23,
+      "dim": 256,
+      "encoder_layers": 6,
+      "heads": 4,
+      "ff_dim": 1024,
+      "conv_kernel": 15,
+      "decoder_layers": 3,
+      "max_speakers": 8,
+      "dropout": 0.1,
+      "attractor": "ta",
+      "combiner": "amplitude",
+      "combiner_amplitude": 1.0,
+      "eda_summary_input": true,
+      "eda_shuffle": true,
+      "eda_detach_existence_encoder": true,
+      "subsample_padding": [
+        1,
+        2
+      ],
+      "upsample_padding": [
+        1,
+        0
+      ]
+    },
+    "feature_config": {
+      "sample_rate": 16000,
+      "num_mel_bins": 23,
+      "frame_length": 25.0,
+      "frame_shift": 10.0,
+      "dither": 0.0,
+      "snip_edges": false,
+      "window_type": "hamming",
+      "preemphasis_coefficient": 0.97,
+      "remove_dc_offset": true,
+      "low_freq": 20.0,
+      "high_freq": 0.0,
+      "use_power": true,
+      "use_log_fbank": true,
+      "use_energy": false,
+      "round_to_power_of_two": true,
+      "waveform_scale": 32768.0,
+      "downmix": "mean"
+    },
+    "training_settings": {
+      "epochs": 150,
+      "batch_size": 8,
+      "learning_rate": 1e-05,
+      "crop_seconds": 600,
+      "chunk_frames": 1000,
+      "shuffle_probability": 0.5,
+      "gradient_clip_norm": 5.0,
+      "pit_domain": "first_reference_count",
+      "alpha": 1.0,
+      "reduction": "speaker",
+      "objective": "hybrid"
+    },
+    "manifest_sha256": "7cb8783332f5442e57096042c4be57aa3717f4e7c82f2424c4a7948135ee6d3a",
+    "config_sha256": "580029e2e8271effb3e06b0184fb64ccea160db1954d8465562eb6b89285c5a3",
+    "performance_metrics": null,
+    "cost_scope": "optimizer_step_seconds: forward/loss/backward/clip/update; feature_seconds separate; model load excluded"
+  },
+  "phasecoder_fresh_smoke": {
+    "status": "pretrained_synthetic_smoke_only",
+    "seed": 2026,
+    "devices": [
+      "cpu:0"
+    ],
+    "audio_shape": [
+      1,
+      4000,
+      4
+    ],
+    "output_shapes": [
+      [
+        1,
+        38
+      ],
+      [
+        1,
+        13
+      ],
+      [
+        1,
+        18
+      ],
+      [
+        1,
+        256
+      ]
+    ],
+    "window_samples": 4000,
+    "windows": 1,
+    "unscored_tail_samples": 0,
+    "first_call_seconds": 0.9680030129966326,
+    "geometry_source": "upstream README STARSS23 tetrahedral example; synthetic test input only",
+    "checkpoint_tree_sha256": "6e73fdfced023634bdf84064fd15bbd251f3d5faaab2ab2214a29b820eb2478e",
+    "loaded_checkpoint_leaves": 95,
+    "doa_error": null,
+    "upstream_commit": "7db2e47c4653041d5a526236f6f61e44debf3efa",
+    "feature_shape": [
+      1,
+      33,
+      129,
+      8
+    ],
+    "warm_model_seconds": 0.005812254996271804
+  },
+  "mca_fresh_smoke": {
+    "seed": 2026,
+    "torch": "2.7.1+cu128",
+    "nsd": {
+      "status": "official_predecessor_weights_synthetic_input_only",
+      "checkpoint_sha256": "1036bca55b9737f41eed52fc7e4292a805798027e13af45119f920e249ea4091",
+      "role": "NSD tensors contained in public SC DCF-DS checkpoint; not the separately trained RTM NSD or an adapted MCA checkpoint",
+      "provenance_limit": "Public DCF inference bypasses these NSD tensors and accepts external 10ms NSD probabilities, resized to 16ms separation frames; their standalone training history is not established",
+      "state_tensors": 531,
+      "memories": [
+        {
+          "path": "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/cluster_center_128.npy",
+          "sha256": "cca5afddc2459c843d37e6198c56bbef19457badf3848406be10837025f6d271"
+        },
+        {
+          "path": "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/xvector_cluster_center_128.npy",
+          "sha256": "3c291cf1ba5e3a9ee670d8868c64e9af6837632a317dad7ffe6f6043ae319f9e"
+        }
+      ],
+      "config": {
+        "input_dim": 40,
+        "average_pooling": 301,
+        "cnn_configs": [
+          [
+            2,
+            64,
+            3,
+            1
+          ],
+          [
+            64,
+            64,
+            3,
+            1
+          ],
+          [
+            64,
+            128,
+            3,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            128,
+            128,
+            3,
+            1
+          ]
+        ],
+        "conformer_layers": 6,
+        "conformer_conv_kernel_size": 15,
+        "conformer_ff_dropout": 0.1,
+        "decoder_layers": 6,
+        "decoder_num_heads": 8,
+        "decoder_ffn_num_hiddens": 1024,
+        "decoder_mlp_num_hiddens": 512,
+        "decoder_attn_dropout": 0.0,
+        "decoder_dropout": 0.0,
+        "decode_Time": 800,
+        "n_heads1": 8,
+        "n_heads2": 8,
+        "fea_dim": 512,
+        "embedding_path1": "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/cluster_center_128.npy",
+        "ma_mse_layers_1": 1,
+        "embedding_path2": "/home/yereum/proj/multi-speaker/own/baseline/vendor/nsd_ms2s/embedding_raw/voxceleb/xvector_cluster_center_128.npy",
+        "ma_mse_layers_2": 1,
+        "output_speaker": 4
+      },
+      "shape": [
+        1,
+        4,
+        800
+      ],
+      "finite": true,
+      "seconds": 0.2525773190136533,
+      "peak_gpu_allocated_bytes": 503000576
+    },
+    "mc_separator": {
+      "status": "MC_architecture_untrained_shape_gradient_validation_only",
+      "speech_shape": [
+        1,
+        4,
+        513,
+        800
+      ],
+      "noise_shape": [
+        1,
+        513,
+        800
+      ],
+      "parameters": 61613191,
+      "finite_gradients": true,
+      "seconds": 0.7196682129870169,
+      "peak_gpu_allocated_bytes": 2904524288,
+      "conformer_config": {
+        "attention_dim": 512,
+        "attention_heads": 4,
+        "linear_units": 1024,
+        "num_blocks": 18,
+        "kernel_size": 33,
+        "dropout_rate": 0.1
+      },
+      "source": "official DCF-DS Conformer code; MC width unconfirmed"
+    },
+    "performance_metrics": null
+  },
+  "spatialnet_fresh_smoke": {
+    "status": "untrained_shape_smoke_only",
+    "seed": 2026,
+    "device": "cuda",
+    "input_shape": [
+      1,
+      6,
+      8000
+    ],
+    "output_shape": [
+      1,
+      2,
+      8000
+    ],
+    "parameters": 1191092,
+    "elapsed_seconds": 0.2528388499922585,
+    "model_RTF": 0.2528388499922585,
+    "peak_gpu_memory_bytes": 40410112,
+    "checkpoint_sha256": null,
+    "upstream_commit": "cc42fc8ad2e6642c09b8f4169a85b4766dc22b7e",
+    "note": "Smoke timing is not a trained-model dataset benchmark. FLOPs not measured."
+  },
+  "arraydps_fresh_400_steps": {
+    "status": "completed_cross_dataset_inference_only",
+    "dataset": "libricss",
+    "session": "overlap_ratio_0.0_sil2.9_3.0_session0_actual0.0",
+    "recording": "array",
+    "split": "dev",
+    "start": 60.0,
+    "duration": 2.0,
+    "channels": [
+      0,
+      1,
+      2
+    ],
+    "num_sources": 2,
+    "source_count_provenance": "oracle",
+    "checkpoint_sha256": "34e10fb3f9e3ac08a15e996a260c8def03063f9f822b8536fe3eebee5af54d24",
+    "checkpoint_bytes": 3244189881,
+    "checkpoint_source": "https://uofi.box.com/shared/static/eent06t4b4hdkjf0vgjzsqw8defa3xbn.pt",
+    "upstream_commit": "750ac2b7c75458f4ca5bad203dafda528f575e55",
+    "steps": 400,
+    "trials": 1,
+    "trial_start": 0,
+    "recipe": "official_code",
+    "hop_length": 128,
+    "adapter_version": 3,
+    "prior_parameter_graph": "release",
+    "deterministic_backend": false,
+    "sigma_min": 0.0001,
+    "Schurn": 5,
+    "final_filter_fit": "unpadded signals",
+    "paper_resolution_file": null,
+    "score_execution_counts": null,
+    "preprocessing_seconds": 0.24855499499244615,
+    "model_load_seconds": 3.159834094985854,
+    "measurements": [
+      {
+        "trial": 0,
+        "seed": 2026,
+        "sampling_and_postfilter_seconds": 108.51672427999438,
+        "RTF": 54.38263963749341,
+        "peak_gpu_memory_bytes": 1852233216,
+        "mixture_reconstruction_snr_db": 13.292975425720215,
+        "official_mixture_reconstruction_snr_db": 13.292975425720215,
+        "SI_SDR": null,
+        "WER": null,
+        "recovery_success": null,
+        "note": "Mixture reconstruction SNR is NOT target separation quality"
+      }
+    ],
+    "deviations": [
+      "fixed trials avoid upstream GT-SDR stopping",
+      "explicit common resample to 8k",
+      "no clean reference score; missing time alignment",
+      "effective upstream sigma_min1e-4,Schurn5,hop128,refweight0.3 differ from paper1e-6,30,64,1.3",
+      "paper_hyperparameter_ablation is not a full Algorithm2 reimplementation",
+      "unused FCP_V2 import removed in logged overlay"
+    ]
+  },
+  "patse_fresh_supervised": {
+    "input_sha256": "7f4a644f3d9050c16c699da0ce482196526ed815cd3b0edd04c1ad4f253c8433",
+    "checkpoint_sha256": "485ea58d863d99ebd5751eb623d19d633fc8c902827ed4241b9c586e2e74b937",
+    "conditioning_sha256": "b6895404411b90a1b83e51f269dc41e526b45ed4fe2875f7f103367180a80ced",
+    "conditioning": {
+      "ordered_microphones_m": [
+        [
+          1.6215640364397181,
+          2.4445544429976787,
+          1.0806942110037419
+        ],
+        [
+          1.6646711072423028,
+          2.4307783605784654,
+          1.0806942110037419
+        ],
+        [
+          1.678447189661516,
+          2.47388543138105,
+          1.0806942110037419
+        ],
+        [
+          1.6353401188589314,
+          2.4876615138002633,
+          1.0806942110037419
+        ]
+      ],
+      "targets": [
+        {
+          "id": "0",
+          "unit_direction": [
+            -0.9740062911543171,
+            0.22652095883562584,
+            0.0
+          ]
+        },
+        {
+          "id": "1",
+          "unit_direction": [
+            -0.5853082768810318,
+            0.8108108416977152,
+            0.0
+          ]
+        },
+        {
+          "id": "2",
+          "unit_direction": [
+            0.8198164300832609,
+            -0.572626423565607,
+            0.0
+          ]
+        }
+      ],
+      "sound_speed_m_s": 343.0,
+      "geometry_provenance": "dev_0061_render.json",
+      "target_direction_provenance": "simulated source position relative to array centroid",
+      "conditioning_kind": "oracle"
+    },
+    "output": [
+      {
+        "target_id": "0",
+        "path": "/tmp/ms_rebuild_sources/patse_trained/target_000.wav",
+        "sha256": "89c95ac4c8e9ed53afcc280432a590f92abf551393942ea47320029d2095dca5"
+      },
+      {
+        "target_id": "1",
+        "path": "/tmp/ms_rebuild_sources/patse_trained/target_001.wav",
+        "sha256": "b45d4e2f9706c036121bcd6d8737c9a1520803644c34f2513070aa1955219c95"
+      },
+      {
+        "target_id": "2",
+        "path": "/tmp/ms_rebuild_sources/patse_trained/target_002.wav",
+        "sha256": "82198dfa27aba574dc2731d9b06e44ec8736829e8ffe3359385fc7368f63f0f0"
+      }
+    ],
+    "inference_seconds": 11.804684845992597,
+    "rtf": 3.934894948664199,
+    "sample_rate": 16000,
+    "peak_gpu_allocated_bytes": null,
+    "sample_count": 48000,
+    "chunks": {
+      "chunk_samples": 64000,
+      "hop_samples": 32000,
+      "seam_policy": "midpoint_cut_with_zero_tail_padding",
+      "permutation_alignment": false,
+      "constant_verified_target_phase_per_session": true,
+      "chunks": [
+        {
+          "start": 0,
+          "real_end": 48000,
+          "keep_start": 0,
+          "keep_end": 48000,
+          "right_padding": 16000
+        }
+      ]
+    },
+    "original_paper_reproduction": false
+  },
+  "mca_fresh_frozen": {
+    "protocol_sha256": "e160f6395296ad8bd3b377eec792240c50a3ab43d83b74af41c390fb6b170ed2",
+    "segments_sha256": "34b9a4b06f0b91db9f73d8a404d9d6dc8c9de10f573130dff6eddeea52c885f6",
+    "streams": [
+      {
+        "speaker": "1",
+        "file": "/dev/shm/ms_mca_frozen/slot_0.wav",
+        "sha256": "ee18004212096bb8f8e3d0a19d87fa818f08d2f0a382a0f9923fa3cdcc1f8878",
+        "samples": 5814122
+      },
+      {
+        "speaker": "2",
+        "file": "/dev/shm/ms_mca_frozen/slot_1.wav",
+        "sha256": "4a2213e5e6303b837aca769bca7d18aed3de4d1801a7e603a93a4387d0036d44",
+        "samples": 5814122
+      },
+      {
+        "speaker": "3",
+        "file": "/dev/shm/ms_mca_frozen/slot_2.wav",
+        "sha256": "c0a4d0cb5dfd7d9006bf7367eebdcad731af7f96a118a6175a3962039281e485",
+        "samples": 5814122
+      },
+      {
+        "speaker": "4",
+        "file": "/dev/shm/ms_mca_frozen/slot_3.wav",
+        "sha256": "d22f4028c16bfb60c82c7c204572ac284c6f39455a4bff021d84f560f718a550",
+        "samples": 5814122
+      }
+    ],
+    "elapsed_s_including_frontend": 37.08215364199714,
+    "SC_cost_s": 3.405607164000685,
+    "separator_s": 12.732454544020584,
+    "peak_separator_bytes": 1014165504,
+    "max_raw_roundtrip_error": 5.663034427505487e-08,
+    "acceptance_sha256": "1009b8c6c72fa1447920c661df536e133fd1e2847bf6c938fbd52ede36388049",
+    "diagnostic": false,
+    "scope": "Unadapted trained MC-DCF-DS branch, estimated SC enrollment, joint NSD, masks, MVDR and stitched outputs. No reference activity, counts or target boundaries supplied."
+  },
+  "spatialnet_fresh_frozen": {
+    "status": "completed_trained_waveform_inference",
+    "input_sha256": "3e56723b8b213e90ea549df5c92031827f0e4e0ce4c4039cf36227bc60895461",
+    "checkpoint_sha256": "c8171efb401ba7e7f436bb48d392921a28e8bd41c6c8a3ef5fd8178838a50c8c",
+    "output_hashes": {
+      "/tmp/ms_rebuild_sources/spatialnet_trained/stream_0.wav": "96c9e8e624e94562da3251e94705fb0718df932019684182d1702dabf57ac63e",
+      "/tmp/ms_rebuild_sources/spatialnet_trained/stream_1.wav": "89794a19b185d0940e32799b8f5fbbddbcd69efe5439da0a61a2613e1197801a"
+    },
+    "sample_rate": 16000,
+    "input_samples": 128000,
+    "runtime_seconds": 0.5676552939985413,
+    "processing_RTF": 0.07095691174981766,
+    "chunks": [
+      {
+        "start_sample": 0,
+        "valid_samples": 64000,
+        "right_padding_samples": 0,
+        "permutation": [
+          0,
+          1
+        ],
+        "seam_sample": null
+      },
+      {
+        "start_sample": 32000,
+        "valid_samples": 64000,
+        "right_padding_samples": 0,
+        "permutation": [
+          0,
+          1
+        ],
+        "seam_sample": 48000
+      },
+      {
+        "start_sample": 64000,
+        "valid_samples": 64000,
+        "right_padding_samples": 0,
+        "permutation": [
+          0,
+          1
+        ],
+        "seam_sample": 80000
+      }
+    ],
+    "peak_gpu_allocated_bytes": 275829248,
+    "cost_scope": "chunk construction, transfer, inference, matching and stitching; excludes initial file/model load and output serialization",
+    "association": "Hungarian minimum overlap waveform squared error; estimated outputs only",
+    "seam": "midpoint cut; right-zero-padded tail; explicit unpublished choices",
+    "original_paper_reproduction": false
+  },
+  "beyond_fresh_frozen": {
+    "dataset": "notsofar",
+    "session": "MTG_32000",
+    "recording": "mc_plaza_0",
+    "baseline": "beyond_der_ta_local_supplemental",
+    "status": "completed",
+    "run_id": "verified-frozen",
+    "checkpoint_sha256": "0e9559b40d79f3f19875969468ec36ed38a0c02f0eb4af8de4f24d3a5aa2081d",
+    "seed": 2026,
+    "decision_thresholds": {
+      "activity": 0.25,
+      "existence": 0.5
+    },
+    "operating_point_sha256": "18141948fe9d4ed596706b92ecd8f66c41b64eae24b25a7e889bd28131dedac0",
+    "model_config": {
+      "input_dim": 23,
+      "dim": 256,
+      "encoder_layers": 6,
+      "heads": 4,
+      "ff_dim": 1024,
+      "conv_kernel": 15,
+      "decoder_layers": 3,
+      "max_speakers": 8,
+      "dropout": 0.1,
+      "attractor": "ta",
+      "combiner": "amplitude",
+      "combiner_amplitude": 1.0,
+      "eda_summary_input": true,
+      "eda_shuffle": true,
+      "eda_detach_existence_encoder": true,
+      "subsample_padding": [
+        1,
+        2
+      ],
+      "upsample_padding": [
+        1,
+        0
+      ]
+    },
+    "feature_config": {
+      "sample_rate": 16000,
+      "num_mel_bins": 23,
+      "frame_length": 25.0,
+      "frame_shift": 10.0,
+      "dither": 0.0,
+      "snip_edges": false,
+      "window_type": "hamming",
+      "preemphasis_coefficient": 0.97,
+      "remove_dc_offset": true,
+      "low_freq": 20.0,
+      "high_freq": 0.0,
+      "use_power": true,
+      "use_log_fbank": true,
+      "use_energy": false,
+      "round_to_power_of_two": true,
+      "waveform_scale": 32768.0,
+      "downmix": "mean"
+    },
+    "profile": "local_supplemental",
+    "estimated_count": 6,
+    "existence_probabilities": [
+      0.9819492697715759,
+      0.9937533736228943,
+      0.977670431137085,
+      0.9745303392410278,
+      0.9204613566398621,
+      0.8426851630210876,
+      0.3654515743255615,
+      0.2389000952243805,
+      0.03172420337796211
+    ],
+    "runtime_seconds": 1.2458141400129534,
+    "rtf": 0.0034283811451165376,
+    "peak_gpu_allocated_bytes": null,
+    "flops": null,
+    "cost_scope": "audio_read+feature+model+decode; excludes model load/scoring/output I/O"
+  }
+}

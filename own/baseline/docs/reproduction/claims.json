@@ -1,0 +1,153 @@
+{
+  "pyannote_community1": {
+    "grade": "PAPER_REPRODUCED",
+    "scope": "Official Community-1 model card, full AMI SDM, zero collar and scored overlap.",
+    "evidence": [
+      "results/reproduction/track_a/community1_score.json",
+      "results/reproduction/track_a/clean_community1_score.json",
+      "results/reproduction/track_a/community1_native_metrics.json",
+      "results/reproduction/track_a/comparisons.json",
+      "results/reproduction/clean_checkout.json"
+    ]
+  },
+  "diarizen": {
+    "grade": "PAPER_REPRODUCED",
+    "scope": "Mono v1 and v2, each on its own reference. Multichannel ChAtt final benchmark BLOCKED.",
+    "evidence": [
+      "results/reproduction/track_a/diarizen_v1_score.json",
+      "results/reproduction/track_a/diarizen_v2_score.json",
+      "results/reproduction/track_a/comparisons.json",
+      "results/reproduction/track_a/diarizen_mc_speech_2.json",
+      "results/reproduction/track_a/clean_diarizen_dicow.json"
+    ]
+  },
+  "dicow": {
+    "grade": "PAPER_REPRODUCED",
+    "scope": "SE-DiCoW Table 1 DiCoW v3.3 turbo on AMI, estimated v1 masks and joint beam decoder.",
+    "evidence": [
+      "results/reproduction/track_a/dicow_turbo_score.json",
+      "results/reproduction/track_a/comparisons.json",
+      "docs/rebuild/dicow_timed_ami_emma.json",
+      "results/reproduction/track_a/clean_diarizen_dicow.json",
+      "results/reproduction/track_a/dicow_mask_lineage.json"
+    ]
+  },
+  "nemotron3_diarization": {
+    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "scope": "Native 30.4 s buffer, complete AMI and NOTSOFAR-SC; small residuals and batch-size effect.",
+    "evidence": [
+      "results/reproduction/track_a/rescore_nemo.json",
+      "results/reproduction/track_a/nemo_sc_score.json",
+      "results/reproduction/track_a/nemo_order.json"
+    ]
+  },
+  "dover_lap": {
+    "grade": "PARTIAL_PIPELINE_REPRODUCED",
+    "scope": "Raw audio through the three original diarization systems and fusion. Missing source-system weights.",
+    "evidence": [
+      "results/reproduction/track_a/dover_paper.json",
+      "results/reproduction/track_a/dover_xvector.json",
+      "results/reproduction/track_a/dover_inputs.json",
+      "results/reproduction/clean_revision_tests.json"
+    ],
+    "verified_stage": "Published three RTTMs through the paper-era fusion and scoring."
+  },
+  "spatiospectral_diarization": {
+    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "scope": "Native four-channel DER, separate seven-channel time-initialized GSS plus native ESPnet.",
+    "evidence": [
+      "results/reproduction/track_a/rescore_spatial_paper.json",
+      "results/reproduction/track_a/gss_corpus_score.json",
+      "results/reproduction/track_a/gss_device_control.json"
+    ]
+  },
+  "ls_eend": {
+    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "scope": "Released streaming example and AMI headset-mixture evaluation, original Kaldi labels unavailable.",
+    "evidence": [
+      "results/reproduction/track_a/example_hashes.json",
+      "results/reproduction/track_a/rescore_ls_ami.json",
+      "results/reproduction/track_a/ls_long_ids.json"
+    ]
+  },
+  "moss_transcribe_diarize": {
+    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "scope": "Released long-form model, full AISHELL-4 test; channel mixing and text conventions documented.",
+    "evidence": [
+      "results/reproduction/track_a/rescore_moss.json",
+      "docs/rebuild/aishell_channel_comparison.json"
+    ]
+  },
+  "spatex": {
+    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "scope": "Native epoch 85, regenerated 500 scenes per array condition. Original draw identity unavailable.",
+    "evidence": [
+      "results/reproduction/track_a/spatex_channel_limits.json",
+      "results/reproduction/track_a/spatex_estimated.json",
+      "results/rebuild/spatex/metrics/1_4ch_fixed.txt",
+      "results/rebuild/spatex/metrics/3_var_match.txt",
+      "results/rebuild/spatex/metrics/4_var_unmatch.txt"
+    ]
+  },
+  "dixtral": {
+    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "scope": "ASR-only estimated-mask AMI, QA oracle-activity summaries and distinct 16-item controls. Official closed judge unavailable.",
+    "evidence": [
+      "results/reproduction/track_a/dixtral_qa_conditions.json",
+      "results/reproduction/track_a/dixtral_qa_cutset.json",
+      "results/reproduction/track_a/dixtral_asr_score.json",
+      "results/reproduction/track_a/dixtral_summaries_score.json"
+    ]
+  },
+  "spatialnet": {
+    "grade": "LOCAL_VALIDATED",
+    "scope": "10,000-update local Small, full 54 test recordings; original ASR and training resume.",
+    "evidence": [
+      "results/reproduction/track_a/spatialnet_conditions.json",
+      "results/reproduction/track_a/spatialnet_continuation.json"
+    ]
+  },
+  "phasecoder": {
+    "grade": "PARTIAL_PIPELINE_REPRODUCED",
+    "scope": "Official encoder and three heads, independent task-3 holdout; original angle conventions unresolved.",
+    "evidence": [
+      "results/reproduction/track_a/rescore_phase.json",
+      "results/reproduction/track_a/phase_holdout.json",
+      "docs/reproduction/phasecoder_holdout.json"
+    ]
+  },
+  "arraydps": {
+    "grade": "OFFICIAL_INFERENCE_REPRODUCED",
+    "scope": "Released EMA, 400-step sampler; complete licensed SMS-WSJ representative result BLOCKED.",
+    "evidence": [
+      "results/reproduction/track_a/sms_scorer.json",
+      "docs/rebuild/preserved_models.json"
+    ]
+  },
+  "patse": {
+    "grade": "LOCAL_VALIDATED",
+    "scope": "Author final weights unavailable; local TIGER initialization and source-conditional training.",
+    "evidence": [
+      "results/reproduction/track_a/patse_directions.json",
+      "results/reproduction/track_a/patse_training_budget.json",
+      "results/metrics/patse_replay_geometric/full_streamed/summary.json"
+    ]
+  },
+  "mca_dcf_ds": {
+    "grade": "LOCAL_VALIDATED",
+    "scope": "Locally trained nonadaptive four-stream model, separately reconstructed teacher and local device adaptation.",
+    "evidence": [
+      "results/metrics/final_implementation_audit/component_controls.json",
+      "results/reproduction/track_a/mca_adapted.json",
+      "results/reproduction/track_a/mca_refactor_repeat.json"
+    ]
+  },
+  "beyond_der": {
+    "grade": "REIMPLEMENTED_UNVERIFIED",
+    "scope": "Local TA/EDA/hybrid without original 80,000-hour pretraining. Order invariant EDA after correction.",
+    "evidence": [
+      "results/reproduction/track_a/eda_order.json",
+      "results/reproduction/track_a/beyond_compute.json"
+    ]
+  }
+}

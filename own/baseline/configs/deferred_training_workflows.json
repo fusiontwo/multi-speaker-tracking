@@ -52,41 +52,6 @@
       ]
     },
     {
-      "name": "publication_room_pass",
-      "argv": [
-        ".venv/bin/python",
-        "-u",
-        "-m",
-        "scripts.guarded_publication",
-        "publication_room_pass",
-        "results/metrics/patse_full_dialogue_replay/summary.json"
-      ],
-      "outputs": [
-        "results/logs/serial_experiments/publication_room_pass.published.json"
-      ],
-      "needs": [
-        "results/metrics/patse_full_dialogue_replay/summary.json"
-      ]
-    },
-    {
-      "name": "publication_nf_rendered",
-      "argv": [
-        ".venv/bin/python",
-        "-u",
-        "-m",
-        "scripts.guarded_publication",
-        "publication_nf_rendered",
-        "results/metrics/mca_near_field/rendered_all.json"
-      ],
-      "outputs": [
-        "results/logs/serial_experiments/publication_nf_rendered.published.json"
-      ],
-      "needs": [
-        "results/metrics/mca_near_field/rendered_all.json"
-      ],
-      "gpu": false
-    },
-    {
       "name": "spatialnet_training",
       "argv": [
         ".venv-gpu/bin/python",
@@ -162,26 +127,6 @@
       "gpu": true
     },
     {
-      "name": "publication_trained",
-      "argv": [
-        ".venv/bin/python",
-        "-u",
-        "-m",
-        "scripts.guarded_publication",
-        "publication_trained",
-        "results/metrics/spatialnet_full_source_recovery/test_original_ASR/completion.json",
-        "results/metrics/patse_full_dialogue_recovery/completion.json"
-      ],
-      "outputs": [
-        "results/logs/serial_experiments/publication_trained.published.json"
-      ],
-      "needs": [
-        "results/metrics/spatialnet_full_source_recovery/test_original_ASR/completion.json",
-        "results/metrics/patse_full_dialogue_recovery/completion.json"
-      ],
-      "gpu": false
-    },
-    {
       "name": "spatialnet_large_full",
       "argv": [
         ".venv-gpu/bin/python",
@@ -246,24 +191,6 @@
         "results/metrics/spatialnet_large_full_source/validation_averaged.json"
       ],
       "gpu": true
-    },
-    {
-      "name": "publication_large_trained",
-      "argv": [
-        ".venv/bin/python",
-        "-u",
-        "-m",
-        "scripts.guarded_publication",
-        "publication_large_trained",
-        "results/metrics/spatialnet_large_full_source/test_original_ASR/completion.json"
-      ],
-      "needs": [
-        "results/metrics/spatialnet_large_full_source/test_original_ASR/completion.json"
-      ],
-      "outputs": [
-        "results/logs/serial_experiments/publication_large_trained.published.json"
-      ],
-      "gpu": false
     }
   ],
   "source_generation": [

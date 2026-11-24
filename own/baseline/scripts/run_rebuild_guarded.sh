@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Launch a research job under the shared, kernel-enforced workstation budget.
+set -euo pipefail
+gpu=0
+if [[ ${1:-} == --gpu ]]; then gpu=1; shift; fi
+if (( $# == 0 )); then echo "usage: $0 [--gpu] COMMAND [ARG ...]" >&2; exit 2; fi
+slice=msbaseline.slice
+systemctl --user start "$slice"
+systemctl --user set-property --runtime "$slice" MemoryAccounting=yes MemoryHigh=24G MemoryMax=28G MemorySwapMax=512M
+group=$(systemctl --user show "$slice" --property=ControlGroup --value)
+parent=/sys/fs/cgroup$group
+[[ $(<"$parent/memory.max") == 30064771072 && $(<"$parent/memory.high") == 25769803776 && $(<"$parent/memory.swap.max") == 536870912 ]]
+# Leave room for the desktop and unrelated user jobs before a new launch.
+available_kib=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)
+if (( available_kib < 12*1024*1024 )); then
+    echo "Deferred launch: less than 12 GiB host memory available" >&2
+    exit 75
+fi
+command=("$@")
+if (( gpu )); then
+    command=(/usr/bin/flock --exclusive "${XDG_RUNTIME_DIR:?}/msbaseline-gpu.lock" "$@")
+fi
+exec systemd-run --user --slice="$slice" --working-directory="$PWD" --wait --pipe --collect \
+    --property=OOMPolicy=kill --property=MemoryMax=16G --property=MemorySwapMax=256M \
+    --setenv=OMP_NUM_THREADS=1 --setenv=OPENBLAS_NUM_THREADS=1 --setenv=MKL_NUM_THREADS=1 \
+    --setenv=NUMEXPR_NUM_THREADS=1 -- "${command[@]}"

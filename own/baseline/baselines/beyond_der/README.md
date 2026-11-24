@@ -1,25 +1,12 @@
-# beyond_der
+# Beyond DER
 
-**네 로컬 코퍼스 평가**. 로컬 학습 모델 평가 완료. TA·EDA 및 hybrid의 화자 누락과 혼동을 세 데이터셋에서 대조했다. 개발 집합은 가중치 선택에 사용했다. [전체 평가와 데이터별 적용 조건](../../results/observations/reproduction_status_ko.md)
+Local diarization and count model. The authors’ final model and 80k-hour pretraining are unavailable. [Paper](https://arxiv.org/abs/2609.27315)
 
+Upstream paper supplies the method; local implementation is pinned in repository commit 3e334d8de078c3888489ddb047be5c4dc273de46.
 
-Run the baseline-specific regression suite with `bash baselines/beyond_der/test.sh` from the workspace root. [Latest measured scope and outstanding experiments](../../results/observations/reproduction_status_ko.md)
+Registered checkpoint `checkpoints/beyond_der_local_baseline/averaged.pt`, SHA-256 `0e9559b40d79f3f19875969468ec36ed38a0c02f0eb4af8de4f24d3a5aa2081d`. PhaseCoder uses a deterministic tree hash. The audit records source, dependencies, training status and observed scores. [Checkpoint provenance](../../results/metrics/final_implementation_audit/checkpoints.json) · [Measured results and limitations](../../docs/final_audit/report.md)
 
-[2026-11-22 공개 자료, 실제 감독 학습, 동일 음원의 복구·화자 ID 검증 및 실행 명령](../../docs/measured_recovery_followup.md)
-
-**Status: Full paper-based EEND-TA/EDA architecture, losses and trainer; full-size local EEND-TA training and held-out evaluation executed. Original pretrained reproduction remains incomplete.**
-
-Full architecture, equation–code map and differences: [specification](../../docs/specs/beyond_der.md).
-
-Remaining: Original pretraining/fine-tuning corpora and jobs or exact trained weights; unconfirmed frontend/padding/PIT/clipping choices; original trained EDA/objective ablation tables. Local EEND-TA results do not replace these requirements.
-
-Run commands from the workspace root. Original data are never modified.
-
-## Component verification
-
-```bash
-.venv/bin/python -m pytest -q tests/test_beyond_der_model.py tests/test_losses.py
-```
+Run `bash baselines/beyond_der/test.sh` from the baseline root.
 
 ## Executed entry point
 
@@ -93,10 +80,12 @@ objectives. The local closeout uses the four already fitted objectives. The two 
 The local gated-only setting uses duration-weighted reduction. The paper does
 not specify that reduction for the standalone gated row. The comparison keeps
 the fixed inference thresholds and ten-checkpoint development selection.
-[Per-speaker outcomes for the earlier four models](../../results/failure_analysis/beyond_der_missed_speakers/speakers.csv) and
-[paired crowded-cohort changes](../../results/failure_analysis/beyond_der_missed_speakers/paired_crowded.csv)
-distinguish zero recall from the paper's below-5% threshold. MCoRec development
+The historical per-speaker and crowded-cohort CSVs distinguish zero recall from the paper's below-5% threshold. They are recoverable under `own/baseline/results/failure_analysis/beyond_der_missed_speakers/` at Git commit `3e334d8de078c3888489ddb047be5c4dc273de46`. MCoRec development
 has scored intervals. Its test partition supplies a target roster, and the local
 WOLF release has no verified per-speaker timeline.
 
 For each additional duration-reduced checkpoint, run `experiments.beyond_der_loss_mcorec` with the same profile name under `.venv-gpu/bin/python -m`. This evaluates the original mono central input on the 25 labeled development meetings and compares the counts on all 67 held-out recordings with the publisher's target rosters. The development speaker-time components are independently checked with NIST md-eval. Running the same command with `baseline` verifies identical output boundaries and first-stop counts against archived control inference for one actual recording from each split. Test rosters identify participants, some of whom may be silent.
+
+## Rebuild verification
+
+**Partially Reproduced.** Frozen local EEND-TA/EDA transfer to a real NOTSOFAR test meeting. The original large pretraining checkpoint is unavailable. MCoRec evidence in this directory predates removal of the local corpus. The verified checkpoint digest is SHA-256 `0e9559b40d79f3f19875969468ec36ed38a0c02f0eb4af8de4f24d3a5aa2081d`. [Measured runs and weight verification](../../docs/rebuild/preserved_models.json) · [Scope and cost](../../docs/rebuild/report.md)
