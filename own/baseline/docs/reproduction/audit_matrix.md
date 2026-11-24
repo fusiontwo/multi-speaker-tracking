@@ -62,7 +62,7 @@
 
 시스템 패키지를 상속하지 않는 Python 3.8 환경에 저자의 wheel과 의존성을 다시 설치했다. 순서를 뒤집고 hash seed를 바꿔 16회의를 재실행한 결과 두 조건의 RTTM과 회의별 군집화 결과가 모두 바이트 단위로 일치했다. [독립 재실행](../../results/audit_16/confirm_20261125/dover_overlap/independent_repeat.json)
 
-각 로컬 조건을 저자의 md-eval과 dscore로 다시 채점했다. 19.74769%는 겹침 검출기가 달라진 조건의 값이다. 저자의 RPNSD 전화 음성 사전학습 모델 388,981,171바이트를 내려받아 텐서 534개의 이름과 크기를 검증했다. 논문의 AMI 강제정렬 적응 가중치는 여전히 확인되지 않았다. 저자 Kaldi가 지정한 AMI 1.6.1 export에서 훈련 137, 개발 18, 시험 16회의 주석을 재생성했다. 시험 12,643행 중 화자와 시작·길이가 저자 배포 시험 8,247행과 정확히 같은 행은 0개였다. 이 후보를 DOVER 시험 정답으로 사용하면 점수의 의미가 달라진다. [두 채점기의 오류와 RTTM](../../results/audit_16/confirm_20261125/dover_overlap/comparison.json) · [다운로드한 RPNSD 가중치](../../results/audit_16/confirm_20261125/dover_rpn_weights.json) · [훈련·검증·시험 주석 대조](../../results/audit_16/confirm_20261125/dover_original_ami/dataset.json)
+각 로컬 조건을 저자의 md-eval과 dscore로 다시 채점했다. 19.74769%는 겹침 검출기가 달라진 조건의 값이다. 저자의 RPNSD 전화 음성 사전학습 모델 388,981,171바이트를 내려받아 텐서 534개의 이름과 크기를 검증했다. 논문의 AMI 강제정렬 적응 가중치는 여전히 확인되지 않았다. 저자 Kaldi가 지정한 AMI 1.6.1 export에서 훈련 137, 개발 18, 시험 16회의 주석을 재생성했다. 시험 12,643행 중 화자와 시작·길이가 저자 배포 시험 8,247행과 정확히 같은 행은 0개였다. 이후 공식 NXT 1.6.2 XML의 transcriber_start/end와 global_name을 사용해 시험 8,247/8,247행을 정확히 복원했다. [두 채점기의 오류와 RTTM](../../results/audit_16/confirm_20261125/dover_overlap/comparison.json) · [다운로드한 RPNSD 가중치](../../results/audit_16/confirm_20261125/dover_rpn_weights.json) · [훈련·검증·시험 주석 대조](../../results/audit_16/confirm_20261125/dover_original_ami/dataset.json)
 
 NeMo의 AliMeeting Far 시험 20회의를 0.32초 지연으로 원음부터 실행했다. dscore DER는 11.6236%, NVIDIA 채점은 11.62%로 공개된 11.60%와 각각 +0.0236, +0.02%p 차이가 났다. 화자 수 정확도 85.00%, MAE 0.15명은 공개값과 일치했다. [전체 시험 결과](../../results/audit_16/nemo_latency/ali-far_0.32/score.json) · [NVIDIA 공식 표](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/ecafaca4af16315355cf664e6d913b775e919963/README.md)
 
@@ -72,3 +72,14 @@ PATSE는 처음 쓰는 훈련 방의 두 목표에 대화 전체 손실을 적�
 SPATEX의 공개 명령은 8채널을 초과하면 거부하고, 별도의 공개 평가 로더는 나머지 채널을 잘라낸다. 가중치를 그대로 적용하도록 두 입력 경로를 보정했다. 9·10채널 실제 혼합 하나씩에서 명령행 출력 144,000개와 160,000개 샘플이 수정하지 않은 저자 신경망 직접 호출과 전부 일치했다. 논문 표 2의 9–10채널 조건은 배열별로 1,000개이며 공개값은 matched 15.04 dB, unmatched 15.98 dB이다. 로컬 합성 시 9채널에는 공개 평가 기본 seed 42, 10채널에는 별도 seed 43을 지정했다. [출력 파형 대조](../../results/audit_16/confirm_20261125/spatex_extrapolation/cli_comparison.json) · [원 논문 표 2](https://arxiv.org/html/2611.03119v1#S4.T2)
 
 MOSS의 오디오 인코더 배치를 2로 제한한 경로와 기본 경로에 원 AISHELL-4 녹음 65초를 각각 입력했다. 모델 입력 여섯 텐서와 생성한 256토큰 전사가 일치했다. 이 실행의 CUDA 최대 할당은 양쪽 모두 1,966,751,744바이트였다. 전체 녹음의 피크 사용량과 CER는 별도 평가 대상이다. [원본·배치 제한 대조](../../results/audit_16/confirm_20261125/moss_audio_chunks.json)
+
+
+AMI NXT에서 같은 절차로 얻은 DOVER 훈련 137회의에는 구간 75,712개, 개발 18회의에는 9,676개가 있다. 시험의 회의 ID·화자 ID·시작·길이를 Decimal로 비교하니 누락과 추가가 모두 0이었다. 이 사실로 입증한 범위는 시험 주석의 출처다. 원 당시의 겹침 검출기와 RPN 학습에 사용한 프레임 목표는 아직 확인되지 않았다. [16회의별 완전 대조](../../results/audit_16/confirm_20261125/dover_nxt/comparison.json) · [AMI 원본](https://groups.inf.ed.ac.uk/ami/download/)
+
+Spatio-spectral의 같은 전체 전사를 회의별로 단순 평균하면 cpWER 8.6817%, 여섯 중첩 조건을 동일 가중하면 8.6649%, session0을 제외한 표준 54개 부분집합에서는 9.2188%였다. 어느 집계에서도 6.53%가 나오지 않았다. 같은 ASR로 세 조건 모두 재인식된 첫 3개 저중첩 녹음에서는 5,240단어 중 오류가 segment 249개, switching 253개, 추정 TDOA TF 마스크와 switching 256개였다. 전체 60회의의 결론은 두 새 조건의 전사가 모두 필요하다. [전체 집계](../../results/audit_16/confirm_20261125/gss_aggregation.json) · [동일 음원·마스크·참조·ASR의 짝비교](../../results/audit_16/confirm_20261125/gss_three_conditions_first.json)
+
+NeMo의 NOTSOFAR1 혼합 헤드셋 80회의에서 30.4초 지연 dscore DER는 6.7584%, 화자 수 정확도는 92.50%, MAE는 0.0750명이었다. NVIDIA 공개값은 각각 6.77%, 93.75%, 0.0625명이다. AliMeeting Far 전체 20회의에서 0.64초 지연 DER는 11.0023%, 화자 수 정확도 90%, MAE 0.10명이었다. 공개값은 11.03%, 85%, 0.15명이다. [80회의 원 결과](../../results/audit_16/nemo_latency/nsf-mhm_30.4/score.json) · [20회의 원 결과](../../results/audit_16/nemo_latency/ali-far_0.64/score.json) · [NVIDIA 공식 표](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/ecafaca4af16315355cf664e6d913b775e919963/README.md)
+
+Beyond DER의 원 EEND 합성기로 화자 수 1~8명 각각 8개씩, 64개 훈련 대화를 생성했다. 4,357개 발화 구간, 총 10.30854시간이고 64개 WAV의 SHA-256을 독립적으로 다시 계산했다. 모델의 화자 수 성능은 이 합성 결과와 별도로 평가한다. [64개 파형·구간·합성계획 해시](../../results/audit_16/confirm_20261125/beyond_64_native/scenes.jsonl)
+
+DOVER의 훈련용 Mix-Headset WAV 137개 전체를 복구했다. 원 WAV 81.23370시간을 SHA-256으로 확인하고 원 Kaldi와 동일하게 첫 채널을 선택했다. 2채널로 저장된 ES2010d는 두 PCM 채널의 다른 샘플 수가 0이었다. 원 MFCC 40차원 특징과 NXT에서 만든 silence·single·overlap 학습 목표 29,243,852프레임을 생성했다. [원음별 SHA-256](../../results/audit_16/confirm_20261125/dover_original_ami/audio_mirror.json) · [훈련별 특징·목표 검증](../../results/audit_16/confirm_20261125/dover_nxt/training_features.json)

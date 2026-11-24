@@ -475,3 +475,21 @@ for n in 9 10; do
 done
 bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatex .venv-gpu/bin/python -m scripts.check_spatex_extrapolation_cli vendor/spatex "$AUDIO" "$EX/cli_comparison.json"
 ```
+
+1.6.2 전사자 구간의 출처를 시험 전체에서 검증한 뒤 해당 규칙을 훈련에 적용한다. 아래 절차는 앞선 1.6.1 후보와 원음을 공유해 MFCC를 재사용한다. 원 주석 ZIP의 SHA-256은 `b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d`이다.
+
+```bash
+curl -fL --retry 3 https://groups.inf.ed.ac.uk/ami/AMICorpusAnnotations/ami_public_manual_1.6.2.zip -o "$DATA/ami_manual_1.6.2.zip"
+"$PY" -m scripts.compare_dover_transcriber_times "$DATA/ami_manual_1.6.2.zip" "$ANN/dataset.json" "$PAPER/egs/ami/ref_rttm_test" "$OUT/dover_nxt"
+NEW=.runtime/audit16_dover_nxt_detector
+bash scripts/run_rebuild_guarded.sh "$PY" -u -m scripts.prepare_dover_overlap_training "$RECIPE" .kaldi/bin .runtime/audit16_dover_overlap_env/bin/python "$DATA/train_audio_mirror" "$ANN" "$NEW" "$OUT/dover_nxt/training_features.json" --nxt-reference "$OUT/dover_nxt" --reuse-feature-work "$DETECTOR"
+bash scripts/train_dover_overlap_kaldi.sh "$RECIPE" "$NEW" .runtime/audit16_kaldi_gpu .runtime/audit16_dover_overlap_env "$OUT/dover_nxt/training_features.json"
+```
+
+LibriWASN v2에서 저자가 사용한 4마이크 asnupb7, 4개 전화기, 녹음별 원 주석만 가져온다. 각 멤버의 ZIP CRC와 PCM을 검사한다. 두 방·두 배열 구성에 대해 60개씩 원 평가기를 실행하며 주석은 추론 종료 후 채점에만 읽는다. GSS는 완료된 원음·마스크·ASR 설정이 같은 녹음끼리 비교한다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh "$PY" -u -m scripts.acquire_spatiospectral_libriwasn data_external/spatiospectral_libriwasn "$OUT/libriwasn"
+python3 -u -m scripts.replay_libriwasn_conditions data_external/spatiospectral_libriwasn "$OUT/libriwasn_inference"
+"$PY" -m scripts.compare_gss_asr_conditions results/manifests/sessions.jsonl "$OUT/gss_paired.json" --condition original .runtime/repro16_gss_corpus results/reproduction/track_a/gss_gpu_corpus --condition switching .runtime/audit16_switching results/audit_16/switching_asr --condition tf_switching .runtime/audit16_switching_tf results/audit_16/switching_tf_asr
+```

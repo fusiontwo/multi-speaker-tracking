@@ -87,16 +87,20 @@ def train_audio(sid, folder, *, url=None, download=fetch_audio, expected_sha=Non
         if expected_sha is not None and wav_sha != expected_sha:
             raise ValueError(f"Source WAV digest mismatch for {sid}")
         with sf.SoundFile(wav) as a:
-            if (a.channels,a.samplerate,a.subtype) != (1,16000,"PCM_16"):
+            if a.channels < 1 or (a.samplerate, a.subtype) != (16000, "PCM_16"):
                 raise ValueError(f"Unexpected headset format for {sid}")
-            frames = len(a)
+            frames, channels = len(a), a.channels
+            multichannel_differences = 0
             with sf.SoundFile(compressed, "w", 16000, 1, subtype="PCM_16") as b:
-                for block in a.blocks(blocksize=65536,dtype="int16"):
-                    b.write(block)
+                for block in a.blocks(blocksize=65536, dtype="int16", always_2d=True):
+                    # The original Kaldi wav.scp runs sox with remix 1.
+                    multichannel_differences += int(np.count_nonzero(block != block[:, :1]))
+                    b.write(block[:, 0])
         with sf.SoundFile(wav) as a, sf.SoundFile(compressed) as b:
-            if len(a) != len(b) or any(not np.array_equal(x,b.read(len(x),dtype="int16")) for x in a.blocks(blocksize=65536,dtype="int16")):
+            if len(a) != len(b) or any(not np.array_equal(x[:, 0], b.read(len(x),dtype="int16")) for x in a.blocks(blocksize=65536,dtype="int16",always_2d=True)):
                 raise ValueError(f"Lossless conversion mismatch for {sid}")
-        row = dict(session=sid, source=url, wav_sha256=wav_sha, flac_sha256=sha256_file(compressed), frames=frames)
+        row = dict(session=sid, source=url, wav_sha256=wav_sha, flac_sha256=sha256_file(compressed), frames=frames, source_channels=channels,
+                   selected_channel_zero_based=0, source_samples_different_from_first_channel=multichannel_differences)
         compressed.replace(dest)
         staged = Path(work)/"receipt.json"
         staged.write_text(json.dumps(row, indent=2)+"\n")
