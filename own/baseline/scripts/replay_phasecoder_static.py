@@ -18,10 +18,38 @@ def summarize(errors):
             "conditional_mae_degrees": float(np.mean(finite)) if finite else None}
 
 
+def unknown_exclusion(rows, corpus):
+    """Bound the effect of the missing recording ID without selecting any test recording."""
+    candidates = [name for name in rows if "/task2/" in name]
+    if len(candidates) != 15:
+        raise ValueError("Expected all 15 released task-2 recordings")
+    source_counts = {}
+    results = []
+    for omitted in candidates:
+        labels = sorted((corpus / omitted).parent.glob("position_source_*.txt"))
+        if not labels:
+            raise ValueError(f"Missing source-position annotations for {omitted}")
+        source_counts[omitted] = {p.name:digest(p) for p in labels}
+        scores = []
+        for split in ("dev", "eval"):
+            errors = [err for name, row in rows.items() if name.startswith(split+"/") and name != omitted
+                      for err in row["active_frame_errors"]]
+            scores.append(summarize(errors))
+        results.append([float(np.mean([s[metric] for s in scores])) for metric in
+                        ("accuracy_pct", "conditional_mae_degrees")])
+    return dict(possible_rosters=len(candidates), task2_source_position_sha256=source_counts,
+                accuracy_range_pct=[min(r[0] for r in results), max(r[0] for r in results)],
+                conditional_mae_range_degrees=[min(r[1] for r in results), max(r[1] for r in results)],
+                published_accuracy_pct=86.96, published_mae_degrees=7.44,
+                target_accuracy_in_range=min(r[0] for r in results) <= 86.96 <= max(r[0] for r in results),
+                scope="One unknown task-2 exclusion at fixed preprocessing, decoder, VAD and averaging. All possible omissions used only to bound sensitivity. No roster selected.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("corpus", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--roster-diagnostic-output", type=Path)
     args = parser.parse_args()
     model = PhaseCoderExtractor()
     rows = {}
@@ -58,6 +86,12 @@ def main():
               "recordings": rows}
     with args.output.open("x") as f:
         json.dump(report, f, indent=2)
+    if args.roster_diagnostic_output:
+        sensitivity = unknown_exclusion(rows, args.corpus)
+        sensitivity["prediction_sha256"] = digest(args.output)
+        with args.roster_diagnostic_output.open("x") as stream:
+            json.dump(sensitivity, stream, indent=2)
+            stream.write("\n")
 
 
 if __name__ == "__main__":

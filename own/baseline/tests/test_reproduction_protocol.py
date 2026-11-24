@@ -256,6 +256,21 @@ def test_published_display_precision_uses_decimal_half_up():
     assert not displayed(11.1231, "11.14")
 
 
+def test_default_comparison_ledger_matches_recomputed_evidence(tmp_path, monkeypatch):
+    import json
+    import sys
+    from scripts import verify_reproduction_release as release
+
+    fresh = tmp_path / "grades.json"
+    monkeypatch.setattr(sys, "argv", ["verify_reproduction_release", str(fresh)])
+    release.main()
+    published = json.loads((release.EVIDENCE / "grades.json").read_text())
+    assert published == json.loads(fresh.read_text())
+    assert set(published["eligible_paper_baselines"]) == {
+        model for model, row in published["Track_A"].items() if row["grade"] == "PAPER_REPRODUCED"
+    }
+
+
 @pytest.mark.parametrize(
     "reason", ["zero-size array reduction", "negative dimensions are not allowed"]
 )

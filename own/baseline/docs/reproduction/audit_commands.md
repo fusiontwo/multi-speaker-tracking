@@ -390,3 +390,20 @@ for part in dev test; do
     "$WORK/ls_paper_$part" "$OUT/ls_paper_$part.json"
 done
 ```
+
+다음 명령은 두 빔포머의 전체 파형, SpatialNet 저자 발췌 10개, MCA의 단일 장치, PhaseCoder의 정적 평가 명단, PATSE의 전체 훈련창을 검산한다. 독립 결과 파일에는 새 경로를 지정한다.
+
+```bash
+"$PY" -m scripts.compare_libricss_beamformers "$MF" "$ACT" .runtime/repro16_gss_corpus "$WORK/switching" "$OUT/gss_beamformer_comparison.json"
+PYTHONPATH=.runtime/spatialnet_dependencies "$GPU" -m scripts.compare_spatialnet_author_streams .runtime/audit16_spatial_train/milestone_10110.json "$OUT/spatialnet_published_streams.json"
+"$PY" -m scripts.compare_mca_device "$Q/mca_spatial_repair/MTG_32000" "$OUT/mca_rtm/mc_plaza_0" "$OUT/mca_rtm_plaza_comparison.json"
+JAX_PLATFORMS=cpu "$WORK/phase_clean/bin/python" -m scripts.replay_phasecoder_static data_external/locata "$OUT/phase_again.json" --roster-diagnostic-output "$OUT/phase_roster_bounds.json"
+"$PY" -m scripts.check_patse_training_windows data_external/patse_simulation results/metrics/patse_full_dialogue_recovery/room_history.json "$OUT/patse_training_windows.json"
+```
+
+MOSS는 긴 AISHELL-4 녹음이 GPU 메모리 한도에서 실행되도록 Whisper의 독립 30초 입력 묶음 크기를 제한하는 별도 실행 조건을 제공한다. 음성 임베딩을 모두 연결한 뒤 저자 디코더에 회의 전체를 한 번에 전달한다. 아래 첫 명령이 원 경로와의 실제 텐서·생성 결과 차이를 기록한다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh --gpu "$GPU" -m scripts.verify_moss_audio_chunks "$OUT/moss_audio_chunks.json"
+bash scripts/run_rebuild_guarded.sh --gpu "$GPU" -m evaluation.rebuild.aishell_long data_external/aishell4 "$OUT/moss_chunked" --channel mean --author-inference --audio-chunk-batch 2
+```

@@ -1,8 +1,10 @@
 # 16종 음성 베이스라인 독립 재현 감사
 
+이 보고서는 11월 24일 실행 당시의 판단을 보존한다. 우리 모델의 기준선 선정에는 [현재 16종 재현 행렬](audit_matrix.md)과 [검증 등급](../../results/reproduction/grades.json)을 사용한다.
+
 2026년 11월 24일, Linux x86-64, RTX 5080 16 GB. 비교 단위는 특정 모델 버전·학습 가중치·입력·정답·채점의 조합이다. 집계는 [16종 재현 행렬](matrix.md), [판정 규약](protocol.json), [원인별 분석](failure_analysis.md), [체크아웃 실행법](runbook.md)을 따른다.
 
-Track A의 원음 기준 대표 경로에서 Community-1, 단채널 DiariZen, DiCoW turbo 세 모델이 공개 표의 정밀도를 충족했다. 7종은 공식 추론, DOVER-Lap과 PhaseCoder는 부분 파이프라인, 3종은 로컬 검증, Beyond DER은 성능 미검증 재구현으로 판정했다. DOVER-Lap의 공식 입력 RTTM 결합 자체는 원 논문 수치와 해시까지 재현했다. [16종 판정과 근거 파일 해시](../../results/reproduction/grades.json)
+Track A의 원음 기준 대표 경로에서 Community-1, 단채널 DiariZen, DiCoW turbo 세 모델이 공개 표의 정밀도를 충족했다. 7종은 공식 추론, DOVER-Lap과 PhaseCoder는 부분 파이프라인, 3종은 로컬 검증, Beyond DER은 성능 미검증 재구현으로 판정했다. DOVER-Lap의 공식 입력 RTTM 결합 자체는 원 논문 수치와 해시까지 재현했다. [11월 24일 판정과 근거 파일 해시](../../results/reproduction/grades_20261124.json)
 
 ## 어느 경로를 신뢰할 수 있는가
 

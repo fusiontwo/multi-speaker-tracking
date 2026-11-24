@@ -48,7 +48,7 @@ def save(row, dest, path):
     print(path.stem, row["generated_tokens"], round(row["seconds"], 1), flush=True)
 
 
-def validate_saved(path, receipt, channel, author_inference):
+def validate_saved(path, receipt, channel, author_inference, audio_chunk_batch=None):
     row = json.loads(path.read_text())
     source = receipt.get(path.with_suffix(".flac").name)
     expected_channel = 0 if channel == "first" else "mean_of_8"
@@ -59,6 +59,7 @@ def validate_saved(path, receipt, channel, author_inference):
         or row.get("input_seconds") != source["frames"] / source["samplerate"]
         or row.get("channel") != expected_channel
         or author_inference != ("inference_route" in row)
+        or row.get("audio_chunk_batch") != audio_chunk_batch
         or row.get("token_cap") != 65536
         or not isinstance(row.get("segments"), list)
         or not isinstance(row.get("text"), str)
@@ -66,7 +67,7 @@ def validate_saved(path, receipt, channel, author_inference):
         raise ValueError(f"Saved prediction does not match this run: {path}")
 
 
-def run_author(model, path, dest, receipt, channel):
+def run_author(model, path, dest, receipt, channel, audio_chunk_batch=None):
     wave = read_wave(path, receipt, channel)
     pcm_hash = hashlib.sha256(wave).hexdigest()
     seconds = len(wave) / 16000
@@ -84,6 +85,8 @@ def run_author(model, path, dest, receipt, channel):
         inference_route="author generate_transcription, BF16 autocast during prepare_inputs",
         peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
     )
+    if audio_chunk_batch is not None:
+        row["audio_chunk_batch"] = audio_chunk_batch
     save(row, dest, path)
 
 
@@ -141,6 +144,8 @@ def main():
         "--session", help="Repeat one named meeting from the verified test split"
     )
     parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--audio-chunk-batch", type=int,
+        help="Limit simultaneous independent Whisper chunks without changing the complete recording given to the decoder")
     parser.add_argument("--channel", choices=["first", "mean"], default="first")
     parser.add_argument(
         "--author-inference",
@@ -153,6 +158,8 @@ def main():
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("Batch size must be positive")
+    if args.audio_chunk_batch is not None and (args.audio_chunk_batch < 1 or not args.author_inference):
+        parser.error("Chunk batching requires author inference and a positive batch size")
     args.output.mkdir(exist_ok=True, parents=True)
     receipt = {
         Path(r["file"]).name: r
@@ -170,14 +177,17 @@ def main():
         if len(paths) != 1:
             parser.error("Session is absent from the released test split")
     for path in args.output.glob("*.json"):
-        validate_saved(path, receipt, args.channel, args.author_inference)
+        validate_saved(path, receipt, args.channel, args.author_inference, args.audio_chunk_batch)
     todo = [p for p in paths if not (args.output / (p.stem + ".json")).exists()]
     if not todo:
         return
     model = Transcriber(args.weights)
+    if args.audio_chunk_batch is not None:
+        from baselines.moss_transcribe_diarize.bounded_audio import bound_audio_batches
+        bound_audio_batches(model.processor, model.model, args.audio_chunk_batch)
     if args.author_inference:
         for path in todo:
-            run_author(model, path, args.output, receipt, args.channel)
+            run_author(model, path, args.output, receipt, args.channel, args.audio_chunk_batch)
         return
     size = args.batch_size
     while todo:
