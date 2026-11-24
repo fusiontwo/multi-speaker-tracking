@@ -17,13 +17,14 @@ def main():
     p.add_argument("diarization", type=Path)
     p.add_argument("session")
     p.add_argument("output", type=Path)
+    p.add_argument("--beamformer", choices=("segment", "switching"), default="segment")
     a = p.parse_args()
     for repo in REPOS:
         sys.path.insert(0, str(ROOT / "vendor" / repo))
     # The pinned pb_bss release refers to the old boolean dtype alias.
     if "bool" not in np.__dict__:
         np.bool = np.bool_
-    from spatiospectral_diarization.extraction.gss import gss
+    from spatiospectral_diarization.extraction.gss import gss, switching_gss
 
     ref = a.diarization / a.session
     old = json.loads((ref / "receipt.json").read_text())
@@ -56,8 +57,9 @@ def main():
     a.output.mkdir(parents=True, exist_ok=False)
     timing = time.perf_counter()
     segments = []
+    separate = switching_gss if a.beamformer == "switching" else gss
     for i, speaker in enumerate(ids):
-        waves, starts, _ = gss(i, mix.T, active, unused_delays, tf_init=False)
+        waves, starts, _ = separate(i, mix.T, active, unused_delays, tf_init=False)
         for j, (wave, start) in enumerate(zip(waves, starts, strict=True)):
             path = a.output / f"speaker_{i}_segment_{j:04d}.wav"
             sf.write(path, wave, sr, subtype="FLOAT")
@@ -71,6 +73,7 @@ def main():
             )
     report = dict(
         session=a.session,
+        beamformer=a.beamformer,
         scope="7ch GSS with author time-only initialization; paper uses unspecified initialization",
         audio_sha256=digest(audio),
         mask_sha256=digest(mask),

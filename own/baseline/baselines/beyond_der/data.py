@@ -5,8 +5,16 @@ settings. Original recordings remain untouched. Downmixing applies only to this
 mono diarizer and never enters the multichannel spatial manifest.
 """
 from dataclasses import asdict, dataclass
+import hashlib
+import json
 import torch
 from evaluation.io import load_audio
+
+
+def recording_seed(seed, dataset, session, recording):
+    identity = json.dumps([seed, dataset, session, recording], ensure_ascii=False,
+                          separators=(',', ':')).encode('utf-8')
+    return int.from_bytes(hashlib.sha256(identity).digest()[:8], 'little')
 
 
 @dataclass(frozen=True)

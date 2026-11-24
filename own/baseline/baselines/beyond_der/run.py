@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from evaluation.io import read_jsonl, write_jsonl, load_audio, digest
-from .data import FeatureConfig, features, targets
+from .data import FeatureConfig, features, targets, recording_seed
 from .model import EEND, ModelConfig, decode_segments
 from .losses import components, hungarian_match, objective
 
@@ -22,12 +22,6 @@ def load_checkpoint(path, device):
     model = EEND(ModelConfig(**ck['model_config']))
     model.load_state_dict(ck['state_dict'], strict=True)
     return model.to(device).eval(), FeatureConfig(**ck['feature_config']), ck
-
-
-def recording_seed(seed, dataset, session, recording):
-    identity = json.dumps([seed, dataset, session, recording], ensure_ascii=False,
-                          separators=(',', ':')).encode('utf-8')
-    return int.from_bytes(hashlib.sha256(identity).digest()[:8], 'little')
 
 
 def infer(args):

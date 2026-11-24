@@ -162,6 +162,8 @@ def lexical():
 if __name__ == '__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('mode',choices=['acoustic','lexical'])
+    parser.add_argument('--results', type=Path, default=ROOT, help='Four-placement extraction directory')
     args=parser.parse_args()
+    ROOT=args.results
     if args.mode=='acoustic':acoustics()
     else:lexical()

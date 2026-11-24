@@ -14,7 +14,7 @@ import time
 import torch
 from evaluation.io import read_jsonl, digest
 from evaluation.metrics import diarization
-from .data import FeatureConfig, load_example, chunk_shuffle
+from .data import FeatureConfig, recording_seed, load_example, chunk_shuffle
 from .model import EEND, ModelConfig, decode_segments
 from .losses import components, hungarian_match, objective
 
@@ -72,9 +72,10 @@ def physical_batch_backward(model, recordings, settings, generator):
 @torch.inference_mode()
 def validation(model, sessions, feature_config, device, seed):
     model.eval(); rows = []
-    generator = torch.Generator().manual_seed(seed)
     for s in sessions:
-        x, y, speakers, start, end = load_example(s, select_recording(s), feature_config)
+        recording = select_recording(s)
+        generator = torch.Generator().manual_seed(recording_seed(seed, s["dataset"], s["session"], recording["recording"]))
+        x, y, speakers, start, end = load_example(s, recording, feature_config)
         output = model(x[None].to(device), generator=generator)
         count, segments = decode_segments(output, end-start, feature_config.frame_shift/1000)
         for segment in segments:
@@ -151,6 +152,8 @@ def main():
         batch_convention=('simultaneous unpadded BN, mean per-record loss' if batch_statistics == 'simultaneous'
                           else 'per-recording forward/BN, average losses with gradient accumulation'),
         original_pretraining_completed=False if initialization is None else ck.get('training_provenance',{}).get('original_pretraining_completed',False))
+    if model.config.attractor == "eda":
+        provenance["validation_seed_policy"] = "sha256-recording-v1"
     (outdir/'provenance.json').write_text(json.dumps(provenance, indent=2))
     steps = 0; index = []
     for epoch in range(cfg['epochs']):

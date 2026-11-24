@@ -16,7 +16,7 @@ import torch
 
 from evaluation.io import digest, read_jsonl
 from evaluation.metrics import diarization
-from .data import FeatureConfig, chunk_shuffle, load_example
+from .data import FeatureConfig, recording_seed, chunk_shuffle, load_example
 from .model import EEND, ModelConfig, decode_segments
 from .train import record_loss, select_recording, validate_splits
 
@@ -57,9 +57,10 @@ def cache_examples(sessions, frontend):
 @torch.inference_mode()
 def validate_cached(model, sessions, cache, frontend, device, seed):
     model.eval()
-    generator = torch.Generator().manual_seed(seed)
     rows = []
-    for session, (x, _, _, start, end) in zip(sessions, cache):
+    for session, (x, _, _, start, end) in zip(sessions, cache, strict=True):
+        recording = select_recording(session)
+        generator = torch.Generator().manual_seed(recording_seed(seed, session["dataset"], session["session"], recording["recording"]))
         output = model(x[None].to(device), generator=generator)
         count, segments = decode_segments(output, end-start, frontend.frame_shift/1000)
         for segment in segments:
@@ -132,6 +133,8 @@ def main():
     optimizer = torch.optim.Adam(model.parameters(), lr=settings['learning_rate'])
     generator = torch.Generator().manual_seed(a.seed)
     steps, first_epoch, index = 0, 0, []
+    if model.config.attractor == "eda":
+        provenance["validation_seed_policy"] = "sha256-recording-v1"
     if a.resume:
         ck = torch.load(outdir/'latest.pt', map_location='cpu', weights_only=True)
         if ck['training_provenance'] != provenance:

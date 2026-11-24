@@ -61,6 +61,8 @@ def run(load, configure=None):
             else None,
             segments=segments,
         )
+        if hasattr(a, "inference_settings"):
+            row["inference_settings"] = a.inference_settings
         with tempfile.TemporaryDirectory(dir=a.output) as stage:
             staged = Path(stage) / dest.name
             staged.write_text(json.dumps(row))

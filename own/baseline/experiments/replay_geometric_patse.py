@@ -23,8 +23,18 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--first-dialogue',action='store_true')
     p.add_argument('--device',choices=['cpu','cuda'],default='cpu')
+    p.add_argument('--selection',type=Path,help='Development selection receipt with weight path and SHA-256')
+    p.add_argument('--output',type=Path,help='Fresh directory when replaying a development-selected checkpoint')
     args=p.parse_args()
-    root=OUT/('first_dialogue' if args.first_dialogue else 'heldout')
+    if bool(args.selection) != bool(args.output):
+        p.error('Supply both --selection and --output')
+    checkpoint=CK
+    if args.selection:
+        selected=json.loads(args.selection.read_text())
+        checkpoint=Path(selected['weight'])
+        if digest(checkpoint)!=selected['sha256']:
+            raise ValueError('Development-selected weight differs from its receipt')
+    root=args.output or OUT/('first_dialogue' if args.first_dialogue else 'heldout')
     root.mkdir(parents=True,exist_ok=True)
     plan=json.loads((EMPIRICAL/'protocol.json').read_text())
     pose=json.loads((POSE/'summary.json').read_text())
@@ -35,15 +45,17 @@ def main():
     for row in csv.DictReader(CSV.open()):
         if row['session_key'] in ids:rows.setdefault(row['recorded_path'],[]).append(row)
     spec=dict(dataset_revision=plan['dataset_revision'],cohort=ids,selection='Original frozen speaker-disjoint dialogue order. First dialogue: all four public physical placements.',
-              pose_sha256=digest(POSE/'summary.json'),checkpoint_sha256=digest(CK),seed=2026,device=args.device,
+              pose_sha256=digest(POSE/'summary.json'),checkpoint_sha256=digest(checkpoint),seed=2026,device=args.device,
               angle='Target direction from the published location tuple, xy=(cos(theta),sin(theta)). Factory physical positions expressed in the estimated corpus frame. Compute Eq.7 directly at each TIGER analysis frequency.',
               source_sha256=digest(__file__),scope='Original-domain geometric target conditioning. Locally trained 28-update pilot. Calibration estimates recording pose; the paper-trained checkpoint and surveyed fixture orientation are unavailable.')
+    if args.selection:
+        spec.update(selection_sha256=digest(args.selection),scope='Original-domain transfer with a development-selected local checkpoint and fitted recording pose.')
     lock=root/'protocol.json'
     if lock.exists() and json.loads(lock.read_text())!=spec:raise ValueError('Geometric transfer protocol changed')
     lock.write_text(json.dumps(spec,indent=2)+'\n')
     torch.set_num_threads(3);torch.manual_seed(2026)
     device=torch.device(args.device)
-    model,_=load_supervised(CK,args.device)
+    model,_=load_supervised(checkpoint,args.device)
     freq=torch.arange(model.win//2+1,device=device)*16000/model.win
     points=np.array(pose['best']['positions_m'])
     xyz=torch.tensor(np.column_stack((points,np.zeros(4))),device=device,dtype=torch.float32)[None]

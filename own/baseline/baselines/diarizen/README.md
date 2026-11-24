@@ -6,7 +6,7 @@ Mono 16 kHz → overlapping speaker turns. Four local concurrent tracks, offline
 
 ## Environment and execution
 
-author DiariZen package and its pyannote fork; see upstream constraints.txt. This host uses Python 3.10, a soundfile I/O compatibility shim and inference batch size 4.
+Use the author DiariZen package and its pyannote fork with the upstream constraints.txt. This host uses Python 3.10 and a soundfile I/O compatibility shim. Both mono releases specify batch size 32 for segmentation and embedding. The runner reads the released config and records the effective values. Pass `--batch-size 4` to replay the older workstation condition.
 
 From the baseline root, install the upstream package at the recorded commit in a dedicated environment. Download the selected revision into `WEIGHTS`. Use an empty output directory.
 

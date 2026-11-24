@@ -51,6 +51,7 @@ def main():
     p.add_argument("--output", type=Path)
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--recognition-device", choices=("cpu", "cuda"), default="cpu")
+    p.add_argument("--beamformer", choices=("segment", "switching"), default="segment")
     a = p.parse_args()
     ids = registered_ids("libricss")
     if len(ids) != 60 or a.workers < 1:
@@ -85,13 +86,16 @@ def main():
                         str(a.activity),
                         sid,
                         str(stage),
+                        "--beamformer",
+                        a.beamformer,
                     ],
                     check=True,
                 )
                 stage.rename(work)
         r = json.loads(receipt.read_text())
         if (
-            r["session"] != sid
+            r.get("beamformer", "segment") != a.beamformer
+            or r["session"] != sid
             or r["audio_sha256"] != digest(capture[sid])
             or r["mask_sha256"]
             != digest(a.activity / sid / "diarization_estimates_mm_libricss.rttm")
@@ -177,6 +181,7 @@ def main():
                 dict(
                     complete=True,
                     recognition_device=a.recognition_device,
+                    **({"beamformer": a.beamformer} if a.beamformer != "segment" else {}),
                     sessions=rows,
                     words=words,
                     errors=errors,
