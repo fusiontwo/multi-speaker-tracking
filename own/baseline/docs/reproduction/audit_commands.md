@@ -127,13 +127,11 @@ SpatialNet의 추가 학습을 마친 후 다음 명령으로 4,479개 원 발�
 ```bash
 CK="$WORK/spatialnet_train/milestone_10110.json"
 GRID=results/metrics/libricss_original_asr_test
-for ((start=0;start<40;start+=5)); do
-  bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dependencies TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 \
-    "$GPU" -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("experiments.independent_spatial_replay",run_name="__main__")' \
-    --first-batch "$start" --stop-batch "$((start+5))" --milestone "$CK" --output "$OUT/spatialnet_10110"
+for stage in separate decode; do
+    bash scripts/replay_spatialnet_stages.sh "$stage" "$CK" "$WORK/spatialnet_waves" \
+        "$OUT/spatialnet_10110" "$OUT/spatialnet_10110/score.json" &
 done
-"$PY" -m evaluation.rebuild.spatialnet_conditions "$GRID/inputs.jsonl" "$GRID/predictions.jsonl" \
-  "$OUT/spatialnet_10110" "$OUT/spatialnet_10110/manifest.json" "$OUT/spatialnet_10110_score.json" --milestone "$CK"
+wait
 ```
 
 Spatio-spectral의 개발 6개 시간·주파수 마스크 초기화 조건에서는 위 7채널 명령의 활동 경로에 `$OUT/blind_diarization`을 주고 `--beamformer switching --initialization estimated-tf`로 실행한다. 독립적으로 얻은 실제 채널 간 지연을 회의별 영수증에 포함한다. [선행연구](https://arxiv.org/abs/2311.15597)
@@ -246,3 +244,5 @@ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-pac
 ```
 
 PATSE의 전체 학습 패스는 train 3,000개 방과 dev 360개 방의 완료 기록을 검증한다. 완료 후 456녹음 명령에 `--model full-pass --training-directory "$WORK/patse_room_pass"`를 추가하고 별도 출력 디렉터리에서 실행하면 개발 점수로 선택한 체크포인트가 적용된다.
+
+DiariZen v2의 원 배치 32에서는 첫 WavLM 합성곱 뒤의 채널 정규화가 3.12 GiB를 추가 요청했다. 메모리 상한에서 원본 실행이 멈춘 실제 예외를 보존했다. `stage diarizen-v2-tiled`는 같은 32개 입력에 동일 가중치와 정규화 함수를 적용한다. 첫 층의 행별 정규화만 두 행씩 계산하고, 출력 stride를 보존하며 실제 첫 입력에서 네 행의 원 연산과 원소별로 대조한다. 이 조건은 별도 디렉터리에 기록한다. [원본 실행 로그](../../results/audit_16/diarizen-v2.log) · [실제 배포 라이브러리를 사용한 CPU 연산 대조](../../results/audit_16/diarizen_norm_cpu.log)

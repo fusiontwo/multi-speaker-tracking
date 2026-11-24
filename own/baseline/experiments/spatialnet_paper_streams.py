@@ -75,6 +75,11 @@ def run_group(rows, model, stagefile, key):
         return
     if shutil.disk_usage('/dev/shm').free < 2*1024**3 or shutil.disk_usage(OUT).free < 2*1024**3:
         raise RuntimeError('Insufficient scratch or disk headroom')
+    waves, decisions, elapsed = separate_rows(rows, model)
+    decode_streams(waves, decisions, elapsed, stagefile, key)
+
+
+def separate_rows(rows, model):
     waves, decisions = {}, []
     begin = time.monotonic()
     for row in rows:
@@ -88,7 +93,11 @@ def run_group(rows, model, stagefile, key):
                               stream_sha256=[sha256(y.astype('<f4',copy=False).tobytes()).hexdigest() for y in streams]))
         for i, y in enumerate(streams):
             waves[uid+'_'+str(i)] = y
-    separation_seconds = time.monotonic()-begin
+    return waves, decisions, time.monotonic()-begin
+
+
+def decode_streams(waves, decisions, separation_seconds, stagefile, key):
+    begin = time.monotonic()
     with tempfile.TemporaryDirectory(dir='/dev/shm',prefix='paper_spatial_') as tmp, patch.object(native,'GRID',GRID):
         hypotheses, info = native.decode([dict(decode_id=u) for u in waves], ASSETS,Path(tmp)/'asr',
                                           device='cpu',provider=lambda r:waves[r['decode_id']])
@@ -96,7 +105,7 @@ def run_group(rows, model, stagefile, key):
         row['hypotheses'] = [hypotheses[0]['hypotheses'][row['uid']+'_'+str(i)] for i in range(2)]
     info['runtime_scope'] = 'CPU author BLSTM/Kaldi, one fixed LM/WIP setting, both output streams for oracle audit'
     save(stagefile,dict(key=key,rows=decisions,separation_seconds=separation_seconds,
-                        total_seconds=time.monotonic()-begin,asr=info))
+                        total_seconds=separation_seconds+time.monotonic()-begin,asr=info))
 
 
 def main():
