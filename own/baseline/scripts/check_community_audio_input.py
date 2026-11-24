@@ -1,5 +1,6 @@
 """Compare the public Community-1 command with original in-memory inference at two microphone formats."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -11,6 +12,7 @@ import soundfile as sf
 import torch
 from torchaudio.functional import resample
 from pyannote.audio import Pipeline
+from scipy.io import wavfile
 
 from common.diarization_runner import annotation_segments
 from common.file_hash import sha256_file
@@ -30,7 +32,11 @@ def check(weights, source, workspace):
     inputs = []
     for label, rate, wave in (("eight_16k", 16000, block), ("two_24k", 24000, stereo)):
         path = workspace / (label + ".wav")
-        sf.write(path, wave, rate, subtype="FLOAT")
+        # A fixed IEEE float header keeps the test input reproducible across wall-clock times.
+        wavfile.write(path, rate, wave)
+        restored, restored_rate = sf.read(path, dtype="float32", always_2d=True)
+        if restored_rate != rate or not np.array_equal(restored, wave):
+            raise ValueError(f"Changed physical input samples in {label}")
         inputs.append(path)
     out = workspace / "cli"
     subprocess.run([sys.executable, "-m", "baselines.pyannote_community1.run", "--device", "cpu",
@@ -46,7 +52,8 @@ def check(weights, source, workspace):
         if not native or native != actual:
             raise ValueError(f"Native and CLI segments differ for {path.stem}")
         comparisons[path.stem] = dict(rate=rate, channels=wave.shape[1], samples=wave.shape[0],
-            waveform_sha256=sha256_file(path), segment_count=len(actual), segments=actual)
+            waveform_sha256=sha256_file(path), float32le_pcm_sha256=hashlib.sha256(wave.astype("<f4",copy=False).tobytes()).hexdigest(),
+            segment_count=len(actual), segments=actual)
     return dict(source_sha256=item["sha256"], start_sample=60*16000, source_samples=45*16000,
                 pipeline_files={str(p.relative_to(weights)):sha256_file(p) for p in sorted(weights.rglob("*"))
                                 if p.is_file() and p.suffix in {".yaml",".bin",".npz"}}, comparisons=comparisons)

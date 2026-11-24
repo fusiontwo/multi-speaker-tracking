@@ -15,8 +15,6 @@ import torch
 from common.file_hash import sha256_file
 from evaluation.io import read_rttm_recording
 from evaluation.metrics import diarization
-from scripts.replay_dover_rpn_ami import postprocess_proposals
-from scripts.train_dover_rpn_adaptation import bind_author_code
 
 
 class ProposalReader(pickle.Unpickler):
@@ -27,6 +25,8 @@ class ProposalReader(pickle.Unpickler):
 
 
 def run(args):
+    from scripts.train_dover_rpn_adaptation import bind_author_code
+    from scripts.replay_dover_rpn_ami import postprocess_proposals
     args.out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(1)
     bind_author_code(args.rpnsd,args.faster,args.out)
@@ -110,6 +110,8 @@ def compare(args):
             raw_rows_equal_unordered=meeting["unordered_exactly_equal_proposals"],
             all_four_RTTMs_byte_identical=all(lines==entries[0] for lines in entries),
             all_four_RTTMs_same_turns=all(sorted(lines)==sorted(entries[0]) for lines in entries),
+            same_turns_across_installations_for_fixed_proposals={
+                label:sorted(entries[i])==sorted(entries[i+2]) for i,label in enumerate(("native","clean"))},
             same_installation_across_proposal_sets=[entries[0]==entries[1],entries[2]==entries[3]])
     result=dict(complete=first["complete"] and second["complete"], recordings=rows,
         score_files_sha256=[sha256_file(d/"score.json") for d in (args.native,args.clean)],

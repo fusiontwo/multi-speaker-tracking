@@ -70,6 +70,13 @@ def export(grades, output):
     for name, result in read(path)["scores"].items():
         paired("dover_lap","AMI IHM 16, local two-update RPN, "+name,"DER %",str(result["paper_DER_percent"]),
                result["dscore_DER_percent"],"from raw audio; fusion holds author VB and SC fixed; paper oracle SAD and count",path)
+    path = CONFIRM/"dover_rpn_clean16/score.json"
+    independent = read(path)
+    if not independent["complete"] or len(independent["local_receipt_sha256"]) != 16:
+        raise ValueError("Expected all independent RPN outputs")
+    for name, target in (("local_rpn","25.5"),("local_fusion","20.5")):
+        paired("dover_lap","AMI IHM 16, independent PyTorch 2.5.1 CPU "+name,"DER %",target,
+               independent["scores"][name]["DER_percent"],"fresh acoustic inference, paper oracle count/SAD; local RPN trained for two updates",path)
     path = CONFIRM/"dover_rpn_first4/score.json"
     for label in ("author", "local"):
         row("dover_lap",f"AMI EN2002a–d, {label} RPN + author SC/VB; paper used 16 meetings",
@@ -203,6 +210,13 @@ def export(grades, output):
     for metric,key,target in [("DER %","DER","16.67"), ("exact count %","exact","41.6")]:
         row("beyond_der","RAMC full official test 43, including unattributed event track",metric,target,metric,
             100*ramc[key],False,"fresh 1024-update precursor, original publisher RTTM; no crowded recordings",path)
+    path = CONFIRM/"beyond_ramc_environments.json"
+    repeated_ramc = read(path)
+    if repeated_ramc["recordings"] != 43 or repeated_ramc["checkpoint_sha256"] != ramc["checkpoint_sha256"]:
+        raise ValueError("The independent run must use the same RAMC roster and checkpoint")
+    row("beyond_der","RAMC full test 43, reverse order, separate PyTorch 2.5.1 CPU",
+        "DER %","16.67","DER %", repeated_ramc["DER_percent"][1],False,
+        "full-context acoustic inference; NIST components compared by meeting; no crowded recordings",path)
     path = CONFIRM/"ramc_participant_effect.json"
     diagnostic = read(path)
     if (len(diagnostic["participant_only_sessions"]) != 43 or diagnostic["predictions_sha256"] != ramc["predictions_sha256"]):

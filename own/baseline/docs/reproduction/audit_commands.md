@@ -782,3 +782,12 @@ RAMC 원 배포의 화자 명부와 세 TSV를 대조하고, 동일한 추정 �
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.check_ramc_participants "$D" "$OUT/ramc_original_archive.json" "$OUT/beyond_ramc_1024" "$OUT/ramc_participant_effect.json"
 bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" -u -m baselines.beyond_der.train_cached --manifest "$OUT/beyond_ami_vox_ramc/train_dev.jsonl" --datasets ami-mix voxconverse magicdata-ramc --config baselines/beyond_der/train_config.json --output "$WORK/joint_ramc_alpha1" --initialize .runtime/audit16_beyond_64_pretrain/latest.pt --seed 2026 --threads 1 --stop-after-epoch 1
 ```
+
+AISHELL-4는 같은 출판자의 고정 파일 명단과 원본 대·중·소 회의실 묶음을 대조한다. 훈련 파일은 8채널 평균을 저장한 후 모든 표본을 다시 읽어 검사한다. 전체 묶음을 끝까지 읽은 실행에서만 학습 manifest를 발행한다.
+
+```bash
+D=data_external/aishell4_training
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.acquire_aishell4_training "$D" "$OUT/aishell4_training_roster.json" --references-only
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.verify_aishell4_downmix data_external/aishell4 "$OUT/aishell4_downmix.json"
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.acquire_aishell4_training "$D" "$OUT/aishell4_training_audio.json"
+```
