@@ -64,19 +64,27 @@ def export(grades, output):
     for condition,score in read(path)["conditions"].items():
         paired("spatex",condition+", regenerated 500","reference-mic SI-SNRi dB",format(score["paper_db"],".2f"),
                score["original_reference_mic_si_snri_db"],"two GPU batches agree for each of 500 regenerated inputs; original draw unverified",path)
+    path = CONFIRM/"spatex_extrapolation/matched_9mic_verified.json"
+    row("spatex","matched 9 microphones, regenerated 500; paper pools 9 and 10 microphones",
+        "reference-mic SI-SNRi dB","15.04","reference-mic SI-SNRi dB",read(path)["reference_mic_si_snri_db"],
+        False,"original epoch-85 checkpoint, all 500 native per-scene scores independently pooled",path)
     path = BASE/"dixtral_qa_score.json"
     score = read(path)
     for tokenizer,result in score["rougeL"].items():
         paired("dixtral","NSF-QA summaries, 758, "+tokenizer,"ROUGE-L points","41.4",100*result,"full-summary rescore; other QA tasks separate",path)
-    path = BASE/"spatialnet.json"
+    path = CONFIRM/"spatialnet_table_vii/score.json"
     published = {"overlap_ratio_0.0_sil2.9_3.0":"5.5","overlap_ratio_0.0_sil0.1_0.5":"5.5",
                  **{f"overlap_ratio_{percent}.0_sil0.1_1.0":value for percent,value in [(10,"5.8"),(20,"6.7"),(30,"7.8"),(40,"8.6")]}}
     scores = read(path)["conditions"]
     if scores.keys()!=published.keys():
         raise ValueError("SpatialNet condition list changed")
     for condition,target in published.items():
-        paired("spatialnet",condition+"; 10000 updates","WER %",target,100*scores[condition]["energy_WER"],
-               "complete original 4479-utterance test; local Small checkpoint",path)
+        counts = scores[condition]
+        paired("spatialnet",condition+"; Small, 10000 updates","WER %",target,100*counts["oracle_errors"]/counts["words"],
+               "native Kaldi, complete 4479-utterance test, evaluation-only lower-WER selection (LibriCSS §3.3.2)",path)
+        row("spatialnet",condition+"; Small, 10000 updates, energy selection","WER %",target,
+            "energy-selected WER %",100*counts["energy_errors"]/counts["words"],False,
+            "same two decoded streams, alternate selector independent of reference transcript",path)
     path = CONFIRM/"phase_static_clean.json"
     score = read(path)["unweighted_split_mean"]
     for metric,pub,value in [("Acc@10 %","86.96",score["accuracy_pct"]),("conditional MAE deg","7.44",score["conditional_mae_degrees"])]:

@@ -57,3 +57,72 @@ def test_dialogue_loss_gradient_uses_pure_silence_and_pure_speech_windows():
     gradient, = torch.autograd.grad(actual, model.weight)
     torch.testing.assert_close(windowed, direct, rtol=0, atol=0)
     torch.testing.assert_close(gradient, expected_gradient)
+
+
+def test_full_dialogue_pass_preserves_adam_rng_and_room_order_on_resume(tmp_path, monkeypatch):
+    import json
+    import sys
+    import types
+    from scripts import train_patse_dialogue_loss as training
+    from baselines.patse import deterministic_pool
+    from common.file_hash import sha256_file
+
+    class Gain(torch.nn.Module):
+        sample_rate = 10
+        def __init__(self):
+            super().__init__()
+            self.weight = torch.nn.Parameter(torch.tensor(0.75))
+
+        def forward(self, wave, phase):
+            return self.weight * wave[:, 0] * (1 + torch.rand_like(wave[:, 0]) * 0.01)
+
+    class Audio:
+        def render(self, scene, commit, cache):
+            audio = torch.ones(2, 75)
+            mask = torch.arange(75) < 25
+            return audio, (~mask).float()[None], mask[None], torch.ones(1, 1, 1), {}
+
+    fake = types.ModuleType("experiments.patse_recovered_training")
+    fake.SceneAudio = Audio
+    monkeypatch.setitem(sys.modules, fake.__name__, fake)
+    monkeypatch.setattr(training, "configure", torch.manual_seed)
+    monkeypatch.setattr(training, "rng_state", torch.get_rng_state)
+    monkeypatch.setattr(training, "restore_rng", torch.set_rng_state)
+    monkeypatch.setattr(training, "pretrained_backbone_model", lambda device: (Gain(), None))
+    monkeypatch.setattr(training, "tensors", lambda scene, raw, model, device: raw)
+    monkeypatch.setattr(deterministic_pool, "install", lambda: None)
+    monkeypatch.setattr(training, "ROOT", tmp_path)
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps(dict(dns_commit="probe")))
+    monkeypatch.setattr(training, "CONFIG", config)
+    scenes = tmp_path / "scenes.jsonl"
+    scenes.write_text("\n".join(json.dumps(dict(split=split, session=name))
+                                for split, name in [("train", "t0"), ("dev", "d"), ("train", "t1"), ("test", "e")]))
+    (tmp_path / "plan.json").write_text(json.dumps(dict(plan_sha256=sha256_file(scenes))))
+    model = Gain()
+    parent = tmp_path / "milestone_71.pt"
+    opt = torch.optim.Adam(model.parameters(), lr=5e-4)
+    torch.save(dict(state_dict=model.state_dict(), optimizer=opt.state_dict(), rooms=[dict(session="t0")]), parent)
+    (tmp_path / "milestone_71.json").write_text(json.dumps(dict(checkpoint_sha256=sha256_file(parent))))
+
+    def run(name, count):
+        folder = tmp_path / name
+        state = folder / "latest.pt"
+        monkeypatch.setattr(sys, "argv", ["train", str(tmp_path), str(state), str(folder),
+                                          "--train-rooms", str(count), "--strict-determinism", "--resumable-pass"])
+        training.main()
+        return torch.load(state, weights_only=True)
+
+    both = run("continuous", 2)
+    first = run("resumed", 1)
+    # Recover the missing export if the process died after replacing the checkpoint.
+    (tmp_path / "resumed/rooms_0001.json").unlink()
+    resumed = run("resumed", 1)
+    assert (tmp_path / "resumed/rooms_0001.json").is_file()
+    assert (tmp_path / "resumed/completion.json").is_file()
+    assert both["train_rooms"] == resumed["train_rooms"] == ["t0", "t1"]
+    assert first["block"]["training"] + resumed["block"]["training"] == both["block"]["training"]
+    assert torch.equal(both["state_dict"]["weight"], resumed["state_dict"]["weight"])
+    assert torch.equal(both["rng"], resumed["rng"])
+    for key, tensor in both["optimizer"]["state"][0].items():
+        assert torch.equal(tensor, resumed["optimizer"]["state"][0][key])

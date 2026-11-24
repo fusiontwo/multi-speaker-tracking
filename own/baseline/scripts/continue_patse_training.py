@@ -32,7 +32,17 @@ def main():
         raise ValueError("Original optimizer or training inputs changed")
     plan = json.loads(original_protocol.read_text())
     previous = plan["source_sha256"]
-    current = source_hashes()
+    optional_pool = str(Path(training.__file__).with_name("deterministic_pool.py"))
+    def registered_hashes():
+        current = source_hashes()
+        # The separate full-dialogue experiment can install this operator. The
+        # room-order optimizer predates it and must continue with native TIGER.
+        if optional_pool not in previous and optional_pool in current:
+            if "baselines.patse.deterministic_pool" in sys.modules:
+                raise ValueError("An unregistered pooling implementation is active")
+            current.pop(optional_pool)
+        return current
+    current = registered_hashes()
     differences = {f: [previous.get(f), current.get(f)] for f in sorted(previous.keys() | current.keys())
                    if previous.get(f)!=current.get(f)}
     # The historical lock covered every Python file in the package, including inference tools.
@@ -72,8 +82,10 @@ def main():
             os.kill(os.getpid(),signal.SIGTERM)
         return result
     arguments = ["train_dialogues","--output",str(a.output),"--epochs","1","--resume"]
-    with patch.object(sys,"argv",arguments), patch.object(training,"render",render):
+    with patch.object(sys,"argv",arguments), patch.object(training,"render",render), patch.object(training,"source_hashes",registered_hashes):
         training.main()
+    if registered_hashes()!=current:
+        raise ValueError("PATSE training implementation changed during optimization")
     history = json.loads((a.output/"room_history.json").read_text())
     if len(history)!=stop or count!=stop:
         raise ValueError("Incomplete optimizer block")

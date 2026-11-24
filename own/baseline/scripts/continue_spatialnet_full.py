@@ -42,12 +42,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work",type=Path)
     parser.add_argument("--minutes",type=float,default=8)
+    parser.add_argument("--initialize-from", type=Path, help="Verified native optimizer for a new continuation directory")
+    parser.add_argument("--size", choices=("small", "large"), default="small")
     args=parser.parse_args()
     if args.minutes <= 0:
         raise ValueError("Use a positive duration")
-    original=json.loads((args.work/"protocol.json").read_text())
-    prior=Path(original["restored_from"]["path"])
-    print("Inherited validated epoch checkpoints",inherit_validated_epochs(args.work),flush=True)
+    established = (args.work/"protocol.json").is_file()
+    if established:
+        original=json.loads((args.work/"protocol.json").read_text())
+        prior=Path(original["restored_from"]["path"])
+        if args.initialize_from and args.initialize_from.resolve() != prior.resolve():
+            raise ValueError("Optimizer parent differs from the registered continuation")
+        print("Inherited validated epoch checkpoints",inherit_validated_epochs(args.work),flush=True)
+    elif args.initialize_from:
+        prior=args.initialize_from
+    else:
+        parser.error("A new continuation requires --initialize-from")
     from scripts.capped_torch import configure
     configure()
     from baselines.spatialnet import train_streaming
@@ -62,7 +72,9 @@ def main():
     timer=threading.Thread(target=stop_after_turn,daemon=True)
     timer.start()
     sys.argv=["train_streaming","--assets","configs/spatialnet_recovered_original.json",
-              "--output",str(args.work),"--continue-from",str(prior),"--resume"]
+              "--output",str(args.work),"--size",args.size,"--continue-from",str(prior)]
+    if established:
+        sys.argv.append("--resume")
     try:
         train_streaming.main()
     finally:

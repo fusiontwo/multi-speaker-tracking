@@ -561,3 +561,27 @@ bash scripts/run_rebuild_guarded.sh "${RUN[@]}" .venv-gpu/bin/python "${EVAL[@]}
 ```
 
 37,000회에 가까운 적응 일정은 RPNSD가 CALLHOME에 공개한 10 epoch를 AMI에 적용한 로컬 복원 조건이다. 첫 전체 시험은 두 번의 업데이트로 고정한 모델에서 실행한다. K-means 화자 수와 SAD의 합집합은 DOVER 논문에 명시된 oracle이며, 모델의 영역 제안이 끝난 뒤에만 사용한다.
+
+SpatialNet 표 VII의 두 ASR 출력은 LibriCSS가 지정한 발화별 최소 오류 방식으로 채점한다. 아래 정렬은 양쪽의 문자열을 독립적으로 Kaldi에 넣고 전체 오류 수와 로컬 에너지 선택 결과를 따로 기록한다. Large 학습은 보존한 8-update 모델·Adam 상태의 별도 디렉터리에서 8분씩 진행한다.
+
+```bash
+B=results/metrics/final_implementation_audit
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.verify_spatialnet_table_vii results/metrics/libricss_original_asr_test/inputs.jsonl "$B/spatialnet" "$B/spatial_test.json" "$OUT/spatialnet.json" .runtime/audit16_kaldi_gpu/bin/align-text "$OUT/spatialnet_table_vii"
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dependencies "$GPU" -u -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("scripts.continue_spatialnet_full",run_name="__main__")' .runtime/audit16_spatial_large --size large --initialize-from results/metrics/spatialnet_large_full_source --minutes 8
+```
+
+PATSE의 별도 전체 대화 학습은 71방 역사적 체크포인트에서 시작해 훈련 3,000방을 원 명단 순서대로 한 번씩 사용한다. 한 번의 명령은 두 방을 처리한다. 같은 명령을 반복하면 저장된 Adam·난수 상태에서 재개한다. 첫 개발 방을 고정해 전후 손실을 측정한다. 테스트 발화는 이 경로에 없다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dependencies "$GPU" -u -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("scripts.train_patse_dialogue_loss",run_name="__main__")' results/metrics/patse_full_dialogue_recovery .runtime/audit16_patse_dialogue_pass/latest.pt "$OUT/patse_dialogue_pass" --strict-determinism --resumable-pass --train-rooms 2
+```
+
+SPATEX는 9채널만 완료한 상태에서 공개값 차이를 출력하지 않는다. 동일 배치의 10채널 결과가 있으면 1,000개 장면의 평가로 확장한다. `--repeat "$OUT/spatex_cpu_extrapolation"`을 추가하면 CPU 재실행과 원음별로 비교한다.
+
+```bash
+EX="$OUT/spatex_extrapolation"
+python3 -m scripts.score_spatex_extrapolation "$EX" "$EX" "$EX/matched_9mic_verified.json" --geometry matched --channels 9
+for geometry in matched unmatched; do
+    python3 -m scripts.score_spatex_extrapolation "$EX" "$EX" "$EX/${geometry}_balanced.json" --geometry "$geometry"
+done
+```
