@@ -442,10 +442,11 @@ bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dep
 bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dependencies "$GPU" -u -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("scripts.continue_spatialnet_full",run_name="__main__")' .runtime/audit16_spatial_train --minutes 8
 ```
 
-16종 실측 CSV는 각 영수증에서 수치를 직접 읽는다. 측정 지표나 코호트가 다르면 차이 열이 비어 있다.
+16종 실측 CSV는 이번 감사에 고정한 증거 파일에서 수치를 읽는다. 현재 판정 원장을 다시 생성한 다음 CSV를 출력한다. 측정 지표나 코호트가 다르면 차이 열이 비어 있다. `independently_verified_condition`에는 동일한 공식 시험 조건을 두 설치에서 검증한 경우에만 사용 가능한 조건이 명시된다. 모델 전체의 등급은 `grade` 열에서 확인한다.
 
 ```bash
-python3 -m scripts.export_reproduction_scores results/reproduction/grades.json "$OUT/measured_conditions.csv"
+"$PY" -m scripts.verify_reproduction_release "$OUT/grades.json"
+"$PY" -m scripts.export_reproduction_scores "$OUT/grades.json" "$OUT/measured_conditions.csv"
 ```
 
 DOVER의 원 AMI WAV와 대조한 고정 미러에서 학습 음원을 받고, 각 회의의 40차 MFCC와 silence/single/overlap 목표를 생성한다. 원 Kaldi 학습의 8→12 작업은 GPU 하나에서 순차 실행하며 native iteration 경계에 체크포인트를 쓴다.
@@ -999,4 +1000,11 @@ AliMeeting 공식 시험 20개의 마이크 입력 조건을 대조하기 위해
 HOST=(../acoustic-spatial-linguistic*/)
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -u -m scripts.acquire_alimeeting_far_mean results/audit_16/web/alimeeting_test.json data_external/alimeeting_test/far_mean "$B/ali_original_far_mean.json"
 bash scripts/replay_community_ali_mean.sh "$B" "${HOST[0]}models/community1"
+```
+
+LibriCSS 첫 회의의 교정 전후 직접 비교에는 두 번의 신규 CPU 인식 출력을 사용한다.
+
+```bash
+G="$B/gss_framing_rerun"
+.venv/bin/python -m scripts.compare_gss_framing_asr results/manifests/sessions.jsonl "$G/first_meeting.json" results/reproduction/track_a/gss_cpu_gpu_comparison.json "$G/first_cpu_center.json" "$G/first_cpu_upstream-majority.json" /tmp/first-cpu-both-fresh.json
 ```

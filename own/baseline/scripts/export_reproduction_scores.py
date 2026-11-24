@@ -6,6 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from common.file_hash import sha256_file
+from scripts.verify_reproduction_release import displayed
 
 BASE = Path("results/audit_16")
 CONFIRM = BASE / "confirm_20261125"
@@ -18,7 +19,7 @@ def read(path):
 def export(grades, output):
     ledger = read(grades)["Track_A"]
     rows = []
-    def row(model, condition, paper_metric, published, observed_metric, measured, gap, source, evidence):
+    def row(model, condition, paper_metric, published, observed_metric, measured, gap, source, evidence, condition_verified=""):
         verdict = ledger[model]
         rows.append(dict(model=model, condition=condition, published_metric=paper_metric, published=published,
                          measured_metric=observed_metric, measured=format(measured,".10g"),
@@ -26,17 +27,25 @@ def export(grades, output):
                                                    if gap else ""),
                          measurement_origin=source, grade=verdict["grade"],
                          paper_comparison_eligible=verdict["paper_comparison_eligible"],
+                         independently_verified_condition=condition_verified,
                          evidence=str(evidence), evidence_sha256=sha256_file(evidence),
                          unresolved=verdict["unresolved_paper_condition"]))
-    def paired(model, condition, metric, target, value, source, path):
-        row(model,condition,metric,target,metric,value,True,source,path)
+    def paired(model, condition, metric, target, value, source, path, condition_verified=""):
+        row(model,condition,metric,target,metric,value,True,source,path,condition_verified)
 
     path = CONFIRM/"community.json"
     paired("pyannote_community1","AMI SDM, 16","DER %","19.9",read(path)["dscore_DER_percent"],"original-wave inference and full scoring",path)
     path = CONFIRM/"community_sdm_condition/verified.json"
-    for run, value in enumerate(read(path)["native_DER_percent"], start=1):
+    condition = read(path)
+    if (condition["meetings"] != 16 or condition["equal_acoustic_outputs"] != 16 or
+            len(set(condition["installation_paths"])) != 2 or len(condition["native_DER_percent"]) != 2 or
+            condition["collar_seconds"] != 0 or not condition["score_overlap"] or
+            not all(displayed(v,condition["published_DER_percent"]) for v in condition["native_DER_percent"])):
+        raise ValueError("Original AMI SDM condition does not qualify for a verified comparison")
+    for run, value in enumerate(condition["native_DER_percent"], start=1):
         paired("pyannote_community1",f"AMI SDM, 16, independent installation {run}","DER %","19.9",value,
-               "raw waveform inference, pinned official annotations and pyannote.metrics 4.1",path)
+               "raw waveform inference, pinned official annotations and pyannote.metrics 4.1",path,
+               "Community-1 original AMI SDM test, zero collar, overlap scored, estimated count")
     path = CONFIRM/"community_ihm_gpu.json"
     paired("pyannote_community1","AMI IHM mix, 16","DER %","17.0",100*read(path)["DER"],
            "fresh GPU inference in reverse meeting order; pyannote.metrics 4.1 zero collar, overlap scored",path)
@@ -108,12 +117,12 @@ def export(grades, output):
     path = CONFIRM/"clean_gss.json"
     paired("spatiospectral_diarization","LibriCSS, all 60, time-initialized GSS","cpWER %","6.53",100*read(path)["cpWER"],"isolated rescore of complete stored decoding",path)
     path = CONFIRM/"gss_reassignment_verified.json"
-    framing = CONFIRM/"gss_framing_rerun/first_cpu_score.json"
+    framing = CONFIRM/"gss_framing_rerun/first_cpu_both_fresh.json"
     comparison = read(framing)
     for label in ("before","after"):
         row("spatiospectral_diarization","First LibriCSS meeting, matched CPU decoder, "+label+" GSS frame-rule change",
             "full-corpus cpWER %","6.53","meeting cpWER %",comparison[label]["cpWER_percent"],False,
-            "one meeting, 1,782 reference words, separation receipts checked; independent word alignment",framing)
+            "fresh CPU recognition on both waveforms, one meeting, 1,782 reference words, independent word alignment",framing)
     cert = read(path)
     if len(cert["meetings"]) != 60 or cert["words"] != 107383:
         raise ValueError("Expected all frozen LibriCSS reference words")
