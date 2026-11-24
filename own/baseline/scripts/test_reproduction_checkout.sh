@@ -13,7 +13,9 @@ mapfile -t files < <(git -C "$repo" ls-tree --name-only "$revision:$prefix" |
   awk '$0!="results" && $0!="data_external" && $0!="checkpoints" && $0!="vendor"')
 paths=()
 for name in "${files[@]}"; do paths+=("$prefix/$name"); done
-git -C "$repo" archive "$revision" "${paths[@]}" | tar -xC "$dest"
+# Keep committed LFS pointers in this source checkout. The model tests read the
+# separately verified checkpoints below, not the packaged distribution tarball.
+GIT_LFS_SKIP_SMUDGE=1 git -C "$repo" archive "$revision" "${paths[@]}" | tar -xC "$dest"
 sub="$dest/$prefix"
 for name in results data_external checkpoints vendor; do ln -s "$base/$name" "$sub/$name"; done
 mkdir -p "$sub/.runtime"

@@ -746,3 +746,15 @@ bash scripts/run_rebuild_guarded.sh env PYTHONHASHSEED=23 "$E" -m scripts.audit_
 bash scripts/run_rebuild_guarded.sh "$E" -m scripts.verify_beyond_native "$M" "$OUT/beyond_ramc_clean" --dataset magicdata-ramc
 bash scripts/run_rebuild_guarded.sh "$E" -m scripts.compare_beyond_environments "$OUT/beyond_ramc_1024" "$OUT/beyond_ramc_clean" "$OUT/beyond_ramc_environments.json" --ramc-transport "$OUT/ramc_test_transport.json"
 ```
+
+OpenSLR 123 원 전체 압축 파일은 15,470,673,657바이트와 등록 SHA-256을 검사한다. 출판자 디렉터리의 모든 TXT를 원 RTTM 생성기에 전달하며, 시험 43 WAV는 이미 검증한 사본을 재사용한다. 학습·개발 WAV는 원본에서 int16 샘플을 하나씩 대조한 FLAC으로 저장한다. 이어지는 명령은 세 도메인의 전체 원음이 학습·개발·시험 사이에 중복되는지 확인한다.
+
+```bash
+D=data_external/magicdata_ramc
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.acquire_magicdata_ramc "$D" "$OUT/ramc_original_archive.json" --workers 4
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.prepare_magicdata_test "$D" "$OUT/ramc_original_archive.json" "$OUT/ramc_all_partitions.json" --train-dev "$D/train_dev" --test-wavs "$D/test_transport/paper_test/wav"
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.prepare_beyond_joint_domains .runtime/repro16_sources/ami_diarization_history "$OUT/beyond_ami_vox_ramc" --ramc "$D/train_dev" --ramc-receipt "$OUT/ramc_all_partitions.json"
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.check_beyond_split_audio "$OUT/beyond_ami_vox_ramc/train_dev.jsonl" "$OUT/beyond_ami_vox_ramc/audio_identity.json" --ramc-test "$D/test_transport/paper_test/test_manifest.jsonl"
+```
+
+소스 클린 테스트는 Git에 기록된 LFS 포인터를 사용한다. 별도로 검증한 모델 가중치와 데이터 경로는 기존과 같이 연결한다. 완료한 16개 checkout에서 같은 613,056,028바이트 배포 묶음이 반복 저장된 것을 원본 SHA-256 및 각 Git revision의 포인터와 대조하고 9.135 GiB의 복사본을 회수했다. [파일별 기록](../../results/audit_16/confirm_20261125/clean_checkout_lfs_reclamation.json)

@@ -15,7 +15,7 @@ def source(repo, name):
     return subprocess.check_output(["git","-C",str(repo),"show",REV+":"+name])
 
 
-def prepare(repo, out):
+def prepare(repo, out, ramc=None, ramc_receipt=None):
     out.mkdir(parents=True,exist_ok=True)
     train = json.loads(Path("results/audit_16/confirm_20261125/dover_original_ami/audio_mirror.json").read_text())
     waves = {r["session"]:r for r in train["files"]}
@@ -56,6 +56,28 @@ def prepare(repo, out):
         raise ValueError("Different original VoxConverse partitions")
     rows.extend(s for s in vox if s["split"] in ("train","dev"))
     test_groups={s["leakage_group"] for s in vox if s["split"]=="test"}|{f"ami-mix:{s}" for s in held}
+    transport = {}
+    if ramc is not None:
+        identity = json.loads(ramc_receipt.read_text())
+        transport = {"ramc_original_receipt_sha256":digest(ramc_receipt)}
+        registered = identity["splits"]
+        if [len(registered[k]) for k in ("train","dev","test")] != [289,19,43]:
+            raise ValueError("Incomplete publisher RAMC partitions")
+        for subset in ("train","dev"):
+            part = ramc / (subset+".jsonl")
+            records_ramc = read_jsonl(part)
+            if (digest(part)!=identity["partition_sha256"][subset]["manifest"]
+                    or [r["session"] for r in records_ramc]!=registered[subset]):
+                raise ValueError(f"Changed original RAMC {subset} manifest")
+            for r in records_ramc:
+                wav, = r["recordings"]
+                path, = wav["audio_paths"]
+                source = identity["train_dev_originals"][r["session"]]
+                if (r["dataset"]!="magicdata-ramc" or r["split"]!=subset
+                        or source["path"]!=path or digest(path)!=source["sha256"]):
+                    raise ValueError(f"Incorrect RAMC input: {r['session']}")
+            rows.extend(records_ramc)
+        test_groups.update("magicdata-ramc:"+sid for sid in registered["test"])
     by_split={k:{r["leakage_group"] for r in rows if r["split"]==k} for k in ("train","dev")}
     paths={k:{str(Path(p).resolve()) for r in rows if r["split"]==k for wave in r["recordings"] for p in wave["audio_paths"]} for k in by_split}
     if (by_split["train"] & by_split["dev"] or paths["train"] & paths["dev"] or
@@ -68,14 +90,20 @@ def prepare(repo, out):
                 combined_sha256=digest(manifest),counts={f"{k}/{s}":v for (k,s),v in hist.items()},
                 extra_training_audio_excluded=sorted(set(waves)-set(source(repo,"lists/train.meetings.txt").decode().split())),
                 training_dev_recording_intersection=0,train_dev_wave_path_intersection=0,test_recording_intersection=0,
-                scope="Only AMI headset mix and VoxConverse of the paper's aggregated fine-tuning domains. Reference-label choice and Vox 80/20 draw are local. No test examples selected.")
+                **transport, scope=("Only AMI headset mix and VoxConverse" if ramc is None else
+                                    "AMI headset mix, VoxConverse and MagicData-RAMC") +
+                    " of the paper's aggregated fine-tuning domains. Reference-label choice and Vox 80/20 draw are local. No test examples selected.")
 
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("source",type=Path)
     p.add_argument("directory",type=Path)
+    p.add_argument("--ramc",type=Path,help="Verified RAMC lossless train/dev manifests")
+    p.add_argument("--ramc-receipt",type=Path,help="Original full-archive extraction and partition receipt")
     a=p.parse_args()
-    result=prepare(a.source,a.directory)
+    if bool(a.ramc)!=bool(a.ramc_receipt):
+        p.error("Supply both --ramc and --ramc-receipt")
+    result=prepare(a.source,a.directory,a.ramc,a.ramc_receipt)
     (a.directory/"cohort.json").write_text(json.dumps(result,indent=2)+"\n")
     print(result["counts"],result["extra_training_audio_excluded"])

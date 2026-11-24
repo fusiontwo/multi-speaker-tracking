@@ -304,3 +304,20 @@ def test_gss_undefined_pause_split_uses_native_decoder_on_the_whole_wave(
     wave[:1024] = 1
     with pytest.raises(ValueError, match=reason):
         recognize_segment(recognizer, Path("segment.wav"))
+
+
+def test_ramc_training_audio_is_lossless_and_validates_existing_flac(tmp_path):
+    import hashlib
+    import numpy as np
+    import soundfile as sf
+    from scripts.prepare_magicdata_test import lossless_training_wave
+
+    samples = np.array([-32768, -1, 0, 1, 32767], dtype="<i2")
+    original, compressed = tmp_path / "source.wav", tmp_path / "train.flac"
+    sf.write(original, samples, 16000, subtype="PCM_16")
+    pcm_hash = hashlib.sha256(samples.tobytes()).hexdigest()
+    assert lossless_training_wave(original, compressed) == pcm_hash
+    assert lossless_training_wave(original, compressed) == pcm_hash
+    sf.write(compressed, samples[::-1], 16000, subtype="PCM_16")
+    with pytest.raises(ValueError, match="Different decoded"):
+        lossless_training_wave(original, compressed)
