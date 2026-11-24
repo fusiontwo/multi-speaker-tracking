@@ -4,6 +4,7 @@ import shutil
 import requests
 from evaluation.io import digest
 from scripts.serial_experiments import save
+from scripts.restore_inference_cache import link_verified_asset
 
 CACHE=Path('/dev/shm/multispeaker_native_whisper')
 HASH='e5b1a55b89c1367dacf97e3e19bfd829a01529dbfdeefa8caeb59b3f1b81dadb'
@@ -15,6 +16,7 @@ def main():
     if URL not in Path('vendor/whisper/whisper/__init__.py').read_text():raise ValueError('Source release changed')
     CACHE.mkdir(exist_ok=True)
     file=CACHE/'large-v3.pt';part=file.with_suffix('.part')
+    link_verified_asset(Path('checkpoints/native_whisper/large-v3.pt'), file, HASH)
     if not file.is_file():
         offset=part.stat().st_size if part.is_file() else 0
         need=BYTES-offset

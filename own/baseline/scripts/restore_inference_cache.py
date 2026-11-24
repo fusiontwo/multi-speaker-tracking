@@ -11,6 +11,20 @@ from scripts.acquire_libricss_asr import Confirmation, URL
 import zipfile
 
 
+def link_verified_asset(source, destination, checksum):
+    """Use an existing disk asset for an empty volatile cache slot."""
+    if destination.is_file() or not source.is_file():
+        return
+    if digest(source) != checksum:
+        raise ValueError(f"Invalid durable asset: {source}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        destination.symlink_to(source.resolve(strict=True))
+    except FileExistsError:
+        if not destination.is_file() or digest(destination) != checksum:
+            raise ValueError(f"Conflicting cache asset: {destination}")
+
+
 def verified_copy(url, destination, sha, session, google=False):
     if destination.is_file() and digest(destination) == sha:
         return
@@ -49,9 +63,14 @@ def main():
     with requests.Session() as session:
         if asset == 'whisper':
             for name, sha in receipt['files'].items():
+                link_verified_asset(Path('.runtime/audit16_whisper') / name, dest / name, sha)
                 verified_copy(base+name,dest/name,sha,session)
         else:
             files = receipt['files']
+            disk = Path('../../practice/datasets/libri_css/external_tools/pykaldi2')
+            link_verified_asset(Path('checkpoints/libricss_official_asr/libri_AM.zip'), dest/'libri_AM.zip', receipt['sha256'])
+            for name, info in files.items():
+                link_verified_asset(disk/name, dest/name, info['sha256'])
             bad = [k for k,v in files.items() if not (dest/k).is_file() or digest(dest/k) != v['sha256']]
             if bad:
                 if shutil.disk_usage(dest).free < receipt['bytes']+sum(files[k]['bytes'] for k in bad)+4*1024**3:

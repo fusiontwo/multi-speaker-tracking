@@ -28,10 +28,7 @@ def native_score(data, hyp, config, scorer):
                 recordings=len(metric.results_))
 
 
-def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("output",type=Path); p.add_argument("work",type=Path)
-    args=p.parse_args(); args.output.mkdir(exist_ok=True,parents=True); args.work.mkdir(exist_ok=True,parents=True)
+def native_components(seed=2026):
     sys.path.insert(0,str(UPSTREAM))
     import streaming_infer_dia as release
     path=UPSTREAM/"metrics.py"
@@ -41,7 +38,7 @@ def main():
     cfg=hyperpyyaml.load_hyperpyyaml(cfgfile.read_text()); data=cfg["data"]
     ck=Path("checkpoints/ls_eend/ami.ckpt")
     if digest(ck)!=AMI_SHA256: raise ValueError("Wrong AMI weights")
-    torch.set_num_threads(2); torch.manual_seed(2026)
+    torch.set_num_threads(2); torch.manual_seed(seed)
     with torch.serialization.safe_globals([defaultdict,float]):
         state=torch.load(ck,map_location="cpu")
         if "state_dict" in state:
@@ -49,6 +46,14 @@ def main():
     model=release.OnlineConformerRetentionDADiarization(n_speakers=data["num_speakers"],
           in_size=(2*data["context_recp"]+1)*data["feat"]["n_mels"], **cfg["model"]["params"]).eval()
     model.load_state_dict({k.removeprefix("model.").replace("dec.attractor_decoder.layers.","dec.layers."):v for k,v in state.items()},strict=True)
+    return release, scorer, path, cfgfile, cfg, data, ck, model
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("output",type=Path); p.add_argument("work",type=Path)
+    args=p.parse_args(); args.output.mkdir(exist_ok=True,parents=True); args.work.mkdir(exist_ok=True,parents=True)
+    release, scorer, path, cfgfile, cfg, data, ck, model = native_components()
     rows={}; scp=[]; durations=[]; hyp=args.work/"hyp"; hyp.mkdir(exist_ok=True)
     ids=sorted(registered_ids("ami")); assert len(ids)==16
     for sid in ids:

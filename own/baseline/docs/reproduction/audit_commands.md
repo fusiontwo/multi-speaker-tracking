@@ -209,3 +209,25 @@ done
 ```
 
 NeMo의 입력 버퍼는 원 표의 30.4초, 1.04초, 0.32초다. AliMeeting은 저자의 forced alignment를 별도로 받아 원 시험 20회의와 ID를 대조하고 원 배열의 채널 0을 사용한다. [NVIDIA 추론·채점 설명](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/main/diarization_evaluation.md) · [강제 정렬 배포처](https://github.com/nttcslab-sp/diar-forced-alignment)
+
+## LS-EEND의 AMI 개발셋과 oracle SAD 별도 조건
+
+개발 18회의의 Mix-Headset 원본과 개발·시험의 두 가지 RTTM 및 UEM(총 102파일)을 고정 버전으로 확보했다. 시험셋을 역순으로 재추론하는 별도 실험은 메모리 정리 시 중단됐다. 아래 진입점은 모든 녹음을 채점한 후에만 split 점수를 출력한다. oracle SAD 조건은 Horiguchi 등의 Algorithm 1에 따라 10 ms마다 참조 음성 유무를 사후 처리에 사용한다. [취득 기록](../../results/audit_16/web/ls_ami_development.json) · [SAD 알고리즘](https://arxiv.org/abs/2106.10654)
+
+```bash
+"$PY" -m scripts.acquire_ls_eend_ami data_external/ami_ihm_development "$OUT/web/ls_ami_development.json"
+for split in test dev; do
+    env CUDA_VISIBLE_DEVICES= PYTHONPATH="$WORK/lsdeps:.runtime/ls_eend:.runtime/dicow_scoring:.venv/lib/python3.11/site-packages" \
+        "$GPU" -m scripts.replay_ls_eend_conditions "$split" data_external/ami_ihm_development \
+        "$OUT/web/ls_ami_development.json" "$WORK/ls_$split" "$OUT/ls_$split"
+done
+```
+
+## 저장 공간 정리와 복구
+
+현재 baseline의 원 점수, 예측, 학습 체크포인트 및 버전별 로그를 보존했다. 예전 LibriCSS 로컬 MCA 특징 캐시는 각 녹음의 `mixtures.jsonl`에 파일별 SHA-256이 있다. 다음 명령은 지정한 녹음의 모든 특징을 새 경로에 계산해 기존 영수증의 해시와 대조한 뒤 캐시에 설치한다. 복구 과정에서 입력 파형, 등록 소스 또는 특징이 바뀌면 중단한다. CHiME-6 개발 아카이브와 일회용 Community-1 환경의 재설치도 가능하다. [삭제·해시 기록](../../results/audit_16/storage_cleanup.jsonl) · [실제 복구 검사](../../results/audit_16/storage_restore_check.log)
+
+```bash
+"$PY" -m scripts.restore_mca_legacy_features dev 000
+"$PY" -m scripts.acquire_chime6_clips --full-dev data_external/chime6
+```
