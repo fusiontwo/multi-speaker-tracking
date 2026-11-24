@@ -35,12 +35,12 @@ def inputs(directory):
     return rows, old
 
 
-def prepare(key, index, session, work, source):
+def prepare(key, index, session, work, source, frequency_block):
     from experiments.notsofar_adaptation_synthesis import make
     from experiments.notsofar_precursor_spatial import process
     _, microphone = key.split("/")
     spatial = work/"spatial"
-    process(spatial/"test", session, microphone, source)
+    process(spatial/"test", session, microphone, source, frequency_block=frequency_block)
     stamp = spatial/"test"/key/"complete.json"
     return make(key, session, digest(stamp), 2026+1_000_000*(index+3),
                 spatial_root=spatial, output_root=work/"kd")
@@ -90,6 +90,7 @@ def main():
     p.add_argument("--first", type=int, default=0)
     p.add_argument("--stop", type=int, default=160)
     p.add_argument("--teacher", type=Path)
+    p.add_argument("--frequency-block", type=int)
     a = p.parse_args()
     if not 0 <= a.first < a.stop <= 160 or a.stage == "adapt" and a.teacher is None:
         p.error("Give a valid index range and the training-only teacher for adaptation")
@@ -127,7 +128,7 @@ def main():
         sid, mic = key.split("/")
         session = sessions[sid]
         if a.stage == "front":
-            outcome = prepare(key, index, session, a.work, old[key])
+            outcome = prepare(key, index, session, a.work, old[key], a.frequency_block)
             print(key, outcome["eligible_windows"], flush=True)
         elif a.stage == "adapt":
             result = adapt(key, session, a.work, a.teacher)

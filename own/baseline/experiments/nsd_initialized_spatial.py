@@ -83,7 +83,7 @@ def verify(root):
     return protocol, json.loads((root/'plan.json').read_text())
 
 
-def child(root, ordinal):
+def child(root, ordinal, frequency_block=None):
     import cupy as cp
     from baselines.mca_dcf_ds.official_spatial import spatial_window
     protocol,plan=verify(root);entry=plan[ordinal];item=entry['input']
@@ -104,7 +104,7 @@ def child(root, ordinal):
         for segment in predicted:
             lo=max(0,round((segment['start']-a)*rate));hi=min(len(wave),round((segment['end']-a)*rate))
             if hi>lo: prior[speakers.index(segment['speaker']),lo:hi]=True
-        masks,info=spatial_window(wave,prior)
+        masks,info=spatial_window(wave,prior,frequency_block=frequency_block)
         if masks.shape[0]!=len(speakers)+1: raise ValueError('Speaker/noise mask mismatch')
         means=masks.mean(-1,dtype=np.float64)
         start_sample=int(sample_times(a,rate));end_sample=int(sample_times(b,rate))
@@ -185,9 +185,9 @@ def run(root, split):
 def main():
     p=argparse.ArgumentParser();p.add_argument('mode',choices=['prepare','run','child'])
     p.add_argument('--root',type=Path,default=DEFAULT);p.add_argument('--split',choices=['dev','test'])
-    p.add_argument('--index',type=int);a=p.parse_args()
+    p.add_argument('--index',type=int);p.add_argument('--frequency-block',type=int);a=p.parse_args()
     if a.mode=='prepare':prepare(a.root)
-    elif a.mode=='child':child(a.root,a.index)
+    elif a.mode=='child':child(a.root,a.index,a.frequency_block)
     elif a.split:run(a.root,a.split)
     else:raise ValueError('Explicit split required')
 

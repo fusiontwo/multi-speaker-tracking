@@ -11,7 +11,7 @@ from baselines.beyond_der.train import select_recording
 from evaluation.io import digest, read_jsonl, write_jsonl
 from evaluation.metrics import diarization
 
-TEST_COUNTS = {"notsofar": 129, "voxconverse": 232, "aishell4": 20, "ami-sdm": 16, "ami-mix": 16, "alimeeting-near": 20}
+TEST_COUNTS = {"notsofar": 129, "voxconverse": 232, "aishell4": 20, "ami-sdm": 16, "ami-mix": 16, "alimeeting-near": 20, "magicdata-ramc": 43}
 
 
 def summarize(rows):

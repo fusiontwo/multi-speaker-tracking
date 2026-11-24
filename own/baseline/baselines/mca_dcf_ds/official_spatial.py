@@ -47,7 +47,26 @@ def source_modules():
     return stft,gss,wpe,segment,provenance
 
 
-def spatial_window(waveform,sample_activity,*,use_wpe=True):
+def frequency_block_wpe(spectrum, width):
+    import cupy as cp
+    native = importlib.import_module("gss_mask.wpe.wpe")
+    observed = spectrum.transpose(2, 0, 1)
+    restored = observed.copy()
+    for _ in range(3):
+        # The upstream floor uses the maximum over every frequency in the window.
+        inverse = native.get_power_inverse(restored, psd_context=0)
+        for start in range(0, len(observed), width):
+            bins = slice(start, start + width)
+            delayed = native.build_y_tilde(observed[bins], taps=10, delay=2)
+            weighted = delayed * inverse[bins, None, :]
+            covariance = cp.matmul(weighted, native.hermite(delayed))
+            cross = cp.matmul(weighted, native.hermite(observed[bins]))
+            filt = native._stable_solve(covariance, cross)
+            restored[bins] = observed[bins] - cp.matmul(native.hermite(filt), delayed)
+    return restored.transpose(1, 2, 0)
+
+
+def spatial_window(waveform,sample_activity,*,use_wpe=True,frequency_block=None):
     import cupy as cp
     stft,GSS,WPE,segment,provenance=source_modules()
     if waveform.ndim!=2 or waveform.shape[1]<2 or not np.isfinite(waveform).all():
@@ -60,10 +79,21 @@ def spatial_window(waveform,sample_activity,*,use_wpe=True):
     activity_freq=segment(padded,length=1024,shift=256,end='pad').any(axis=-1)
     cp.cuda.Stream.null.synchronize();start=time.perf_counter()
     spectrum=stft(cp.asarray(waveform.T),size=1024,shift=256,fading=True)
-    if use_wpe:spectrum=WPE(taps=10,delay=2,iterations=3,psd_context=0)(spectrum)
-    masks=GSS(iterations=20,iterations_post=1)(spectrum,activity_freq)
+    fit = GSS(iterations=20,iterations_post=1)
+    if frequency_block is None:
+        if use_wpe:spectrum=WPE(taps=10,delay=2,iterations=3,psd_context=0)(spectrum)
+        masks=cp.asnumpy(fit(spectrum,activity_freq))
+    else:
+        if frequency_block < 1:
+            raise ValueError("Positive number of frequency bins required")
+        if use_wpe:
+            spectrum = frequency_block_wpe(spectrum, frequency_block)
+        masks = np.empty((len(activity), spectrum.shape[1], spectrum.shape[2]), dtype=np.float64)
+        for start_bin in range(0, spectrum.shape[2], frequency_block):
+            bins = slice(start_bin, start_bin + frequency_block)
+            masks[..., bins] = cp.asnumpy(fit(spectrum[..., bins], activity_freq))
+        provenance["frequency_block"] = frequency_block
     cp.cuda.Stream.null.synchronize();elapsed=time.perf_counter()-start
-    masks=cp.asnumpy(masks)
     if not np.isfinite(masks).all() or not np.allclose(masks.sum(0),1.,atol=1e-5):
         raise RuntimeError('Invalid posterior probabilities')
     return masks,dict(provenance,seconds=elapsed,stft_size=1024,stft_shift=256,

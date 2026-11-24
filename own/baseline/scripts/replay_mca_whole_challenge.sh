@@ -8,8 +8,9 @@ teacher=${5:?trained teacher directory}
 runner=(bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv-gpu/lib/python3.11/site-packages:.venv/lib/python3.11/site-packages .venv-gpu/bin/python -u -m scripts.replay_mca_whole_challenge)
 mapfile -t keys < <(.venv/bin/python -c 'import json,sys;print(*sorted(v["session"]+"/"+v["recording"] for v in json.load(open(sys.argv[1]))),sep="\n")' "$roster/roster.json")
 [[ ${#keys[@]} == 160 ]]
+options=()
 case "$stage" in
-    front) batch=3 ;;
+    front) batch=1; options=(--frequency-block 16) ;;
     adapt|recognize) batch=1 ;;
     *) exit 2 ;;
 esac
@@ -20,7 +21,7 @@ for ((offset=0;offset<160;offset+=batch)); do
     elif [[ $stage == recognize ]]; then
         while [[ ! -s $work/kd/test/${keys[offset]}/adapted/complete.json ]]; do sleep 45; done
     fi
-    "${runner[@]}" "$stage" "$roster" "$work" "$evidence" --first "$offset" --stop "$stop" --teacher "$teacher"
+    "${runner[@]}" "$stage" "$roster" "$work" "$evidence" --first "$offset" --stop "$stop" --teacher "$teacher" "${options[@]}"
 done
 if [[ $stage == recognize ]]; then
     bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.replay_mca_whole_challenge score "$roster" "$work" "$evidence"

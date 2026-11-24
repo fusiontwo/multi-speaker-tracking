@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Launch a research job under the shared, kernel-enforced workstation budget.
+# Parse the whole job before waiting on the GPU or systemd.
+run_guarded() {
 set -euo pipefail
 gpu=0
 if [[ ${1:-} == --gpu ]]; then gpu=1; shift; fi
@@ -19,6 +21,9 @@ fi
 command=(/usr/bin/python3 -m scripts.gpu_headroom --cpu "$@")
 if (( gpu )); then
     command=(/usr/bin/flock --exclusive "${XDG_RUNTIME_DIR:?}/msbaseline-gpu.lock" /usr/bin/python3 -m scripts.gpu_headroom "$@")
+    if [[ " $* " == *" evaluation.rebuild.aishell_long "* ]]; then
+        command=(/usr/bin/flock --exclusive "${XDG_RUNTIME_DIR:?}/msbaseline-heavy-cpu.lock" "${command[@]}")
+    fi
 else
     case " $* " in
         *" scripts.audit_beyond_count "*|*" src.training.run_testsets "*|*" scripts.reproduce_libricss_gss gss "*|*" baselines.spatiospectral_diarization.paper_libricss "*|*" scripts.replay_ls_eend_conditions "*|*independent_spatial_replay*" --stage decode "*)
@@ -37,3 +42,5 @@ if [[ ! -s $receipt ]]; then
     exit 143
 fi
 exit "$(<"$receipt")"
+}
+run_guarded "$@"

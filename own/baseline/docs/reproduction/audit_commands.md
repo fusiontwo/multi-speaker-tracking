@@ -275,3 +275,17 @@ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-pac
     -m scripts.compare_beyond_attention "$OUT/beyond_domains/public_test.jsonl" "$OUT/pretrain/latest.pt" \
     "$OUT/beyond_domains/attention_120s.json"
 ```
+
+DiCoW의 원 beam 5, 대상 화자 배치 2, CTC 가중치 0.2를 사용한 재실행은 RTX 5080의 VRAM 여유를 보존하는 상한에서 1.45 GiB의 CTC 상태를 할당하지 못했다. `stage dicow-release-compact`는 원래 선택한 토큰 수만큼 재귀 작업 배열을 할당하고 전체 어휘표를 복사하지 않고 선택한 토큰 위치를 갱신한다. 입력 마스크는 DiariZen v1의 원 batch 32 실행 결과다. `stage dicow-release-compact-score`는 16회의 결과가 모두 있을 때 실행한다. [원 예외](../../results/audit_16/dicow-release.log) · [CPU beam 상태 비교](../../scripts/check_dicow_ctc_storage.py)
+
+MCA의 90초 공간 분석에서 메모리를 줄인 실험은 WPE의 매 반복에서 전체 주파수의 공통 전력 하한을 먼저 계산한다. 그다음 16개 주파수씩 원 시간 구간과 7개 채널을 사용해 같은 선형계와 cACGMM을 계산한다. 실행 명령은 위의 `scripts/replay_mca_whole_challenge.sh front`다. 이 계산의 동일성은 같은 입력의 마스크와 경계 결정을 비교해 확인한다. [원 90초 창의 자원 중단](../../results/audit_16/mca_full_front.log)
+
+MagicData-RAMC의 공개 diarization recipe는 351개 녹음을 289개 학습, 19개 개발, 43개 시험으로 나눈다. 아래 명령은 보관된 원 아카이브의 목록으로 저자 분할 및 RTTM 생성 코드를 실행하고 시험 음원 43개를 추출한다. [저자 원 코드](https://github.com/MagicHub-io/MagicData-RAMC/blob/3f945d23f3707fd2a7972f6730ebc5053d5f15bb/sd/scripts/prepare_magicdata_180h.py)
+
+```bash
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.prepare_magicdata_test data_external/magicdata_ramc \
+  "$OUT/web/magicdata_ramc.json" "$OUT/web/magicdata_test.json"
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages "$GPU" \
+  -m scripts.audit_beyond_count "$OUT/pretrain/latest.pt" "$OUT/beyond_domains/magicdata-flash" \
+  --dataset magicdata-ramc --manifest data_external/magicdata_ramc/test_manifest.jsonl --memory-efficient-attention
+```

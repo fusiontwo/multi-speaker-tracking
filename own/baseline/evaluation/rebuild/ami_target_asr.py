@@ -17,6 +17,7 @@ def main():
     for k in ("weights", "receipt", "activity", "output"):
         p.add_argument(k, type=Path)
     p.add_argument("--only", help="Independently repeat one named meeting")
+    p.add_argument("--compact-ctc", action="store_true", help="Size released CTC scratch by the original scored candidate count")
     p.add_argument(
         "--paper-joint",
         action="store_true",
@@ -41,6 +42,7 @@ def main():
         p.error("Meeting must be in the registered cohort")
     model = None
     weights = {p.name: digest(p) for p in sorted(a.weights.glob("*.safetensors"))}
+    ctc_source = digest(Path(__file__).resolve().parents[2] / "baselines/dicow/ctc_storage.py") if a.compact_ctc else None
     if not weights:
         raise ValueError(f"Missing model tensors: {a.weights}")
     for meeting in sorted(meetings, key=lambda r: r["frames"]):
@@ -64,6 +66,7 @@ def main():
                 or previous["source_sha256"] != source_sha
                 or previous["mask_sha256"] != mask_sha
                 or previous.get("model_sha256", weights) != weights
+                or previous.get("ctc_storage_sha256") != ctc_source
                 or (
                     a.paper_joint
                     and previous.get("mask_precision") != "author_rttm_milliseconds"
@@ -92,7 +95,7 @@ def main():
                     f"Estimated mask does not match the source recording: {sid}"
                 )
         if model is None:
-            model = Transcriber(a.weights, paper_joint=a.paper_joint, device=a.device)
+            model = Transcriber(a.weights, paper_joint=a.paper_joint, device=a.device, compact_ctc=a.compact_ctc)
         segments = rows["segments"]
         if a.paper_joint:
             segments = serialized_diarization(segments)
@@ -107,6 +110,8 @@ def main():
         }
         if a.paper_joint:
             row["mask_precision"] = "author_rttm_milliseconds"
+        if ctc_source:
+            row["ctc_storage_sha256"] = ctc_source
         temp = dst.with_suffix(".partial")
         temp.write_text(json.dumps(row))
         temp.replace(dst)

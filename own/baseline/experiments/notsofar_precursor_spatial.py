@@ -53,12 +53,13 @@ def interleave(rec,wav):
                     raise ValueError('Interleaving changed samples or channel order')
 
 
-def process(base,s,device,receipt):
+def process(base,s,device,receipt,frequency_block=None):
     sid=s['session'];key=sid+'/'+device;nsd=SC/s['split']/key;d=base/key;d.mkdir(parents=True,exist_ok=True)
     parent=read(nsd/'complete.json')
     p=d/'complete.json'
     if p.is_file():
         v=read(p)
+        if v.get('frequency_block') != frequency_block:raise ValueError('Different spatial frequency batch')
         if v['parent_sha256']!=receipt or any(digest(d/k)!=h for k,h in v['files'].items()):raise ValueError('Changed spatial output')
         return v
     if digest(nsd/'complete.json')!=receipt or any(digest(nsd/k)!=h for k,h in parent['files'].items()):raise ValueError('Damaged NSD input')
@@ -89,6 +90,7 @@ def process(base,s,device,receipt):
         save(run/'plan.json',[entry]);prot=dict(source_hashes={p:digest(p) for p in lsc.SOURCES},plan_sha256=digest(run/'plan.json'))
         save(run/'protocol.json',prot)
         cmd=['.venv-gpu/bin/python','-u','-m','experiments.nsd_initialized_spatial','child','--root',str(run),'--index','0']
+        if frequency_block is not None:cmd.extend(['--frequency-block',str(frequency_block)])
         with (d/'spatial.log').open('a') as log:
             subprocess.run(cmd,check=True,stdout=log,stderr=subprocess.STDOUT)
         native=run/s['split']/'000';result=read(native/'run.json')
@@ -112,6 +114,7 @@ def process(base,s,device,receipt):
     files=['activity.npz','prediction.json','run.json','input.json','per_turn.jsonl.gz','metrics.json','profiles.json',*(Path(w['statistics']).name for w in result['windows'])]
     row=dict(session=sid,device=device,parent_sha256=receipt,code_sha256=digest(__file__),files={k:digest(d/k) for k in files},
         seconds=parent['seconds']+result['additional_seconds']+prep,spatial_seconds=result['additional_seconds'],interleave_verify_seconds=prep,source_seconds=rec['duration'])
+    if frequency_block is not None:row['frequency_block']=frequency_block
     save(p,row)
     return row
 

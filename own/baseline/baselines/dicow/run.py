@@ -60,7 +60,7 @@ def serialized_diarization(segments):
 
 
 class Transcriber:
-    def __init__(self, weights, *, paper_joint=False, device="cuda"):
+    def __init__(self, weights, *, paper_joint=False, device="cuda", compact_ctc=False):
         self.device = device
         self.paper_joint = paper_joint
         self.dtype = (
@@ -69,11 +69,14 @@ class Transcriber:
             else (torch.float16 if device == "cuda" else torch.float32)
         )
         # The release contains recursive relative imports. Load them together from the pinned snapshot.
-        package = types.ModuleType("dicow_checkpoint")
+        package = types.ModuleType("dicow_checkpoint_compact" if compact_ctc else "dicow_checkpoint")
         package.__path__ = [str(weights.resolve())]
         sys.modules[package.__name__] = package
+        if compact_ctc:
+            from .ctc_storage import load_decoder
+            load_decoder(package.__name__, weights)
         model_class = importlib.import_module(
-            "dicow_checkpoint.modeling_dicow"
+            package.__name__ + ".modeling_dicow"
         ).DiCoWForConditionalGeneration
         self.model = (
             model_class.from_pretrained(

@@ -108,6 +108,7 @@ def main(argv):
         # Reserve additional space for the CUDA context and non-PyTorch allocations.
         budget = (first["gpu"] - limits["gpu"]) // MIB - 512
         env["BASELINE_TORCH_LIMIT_MIB"] = str(max(1, budget))
+        env["CUPY_GPU_MEMORY_LIMIT"] = str(max(1, budget) * MIB)
         env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True,garbage_collection_threshold:0.75")
         argv = capped_command(argv)
     if any(first[k] <= v for k, v in limits.items()):

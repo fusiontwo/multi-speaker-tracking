@@ -30,16 +30,35 @@ diarizen-v1|diarizen-v1-release|diarizen-v1-batch4|diarizen-v2|diarizen-v2-tiled
     "${gpu[@]}" env TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 HF_HUB_OFFLINE=1 "$d" -m baselines.diarizen.run --write-rttm "${batch[@]}" --embedding "$models/speaker_embedding.bin" "$weights" "$out/$stage" "$ami"/*.wav ;;
 diarizen-v1-score)
     "${guard[@]}" env PYTHONPATH=.runtime/dicow_scoring "$d" -m evaluation.rebuild.dicow_diar_score docs/rebuild/ami_sdm.json data_external/ami_sdm/ami-sdm_supervisions_test.jsonl.gz "$out/diarizen-v1" "$out/diarizen_v1_score.json" --waveforms "$ami" ;;
+diarizen-v1-reverse)
+    alt=../../motivation_exp/runs/20261105_adversarial/.venv/bin/python
+    mapfile -t waves < <(find "$ami" -maxdepth 1 -name '*.wav' | LC_ALL=C sort -r)
+    [[ ${#waves[@]} == 16 ]]
+    for wave in "${waves[@]}"; do
+        "${gpu[@]}" env PYTHONHASHSEED=23 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 HF_HUB_OFFLINE=1 "$alt" -m baselines.diarizen.run --write-rttm --feature-norm-rows 2 --embedding "$models/speaker_embedding.bin" checkpoints/diarizen_s80_md "$out/$stage" "$wave"
+    done
+    "${guard[@]}" "$p" -m scripts.compare_ami_replays "$out/diarizen-v1-release" "$out/$stage" "$ami" "$out/diarizen_v1_reverse_comparison.json"
+    "${guard[@]}" env PYTHONPATH=.runtime/dicow_scoring "$alt" -m evaluation.rebuild.dicow_diar_score docs/rebuild/ami_sdm.json data_external/ami_sdm/ami-sdm_supervisions_test.jsonl.gz "$out/$stage" "$out/diarizen_v1_reverse_score.json" --waveforms "$ami" ;;
 diarizen-v2-score|diarizen-v2-tiled-score|diarizen-v2-tiled-storage-score|ls-score)
     pred=${stage%-score}
     "${guard[@]}" "$p" -m evaluation.rebuild.benchmark "$out/$pred" "$out/${pred}_score.json" --reference "$refdir/rttm" --uem "$refdir/all.uem" ;;
-dicow|dicow-release)
+dicow|dicow-release|dicow-release-compact)
     masks=diarizen-v1
-    [[ $stage != dicow-release ]] || masks=diarizen-v1-release
-    "${gpu[@]}" env HF_HUB_OFFLINE=1 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 "$d" -m evaluation.rebuild.ami_target_asr checkpoints/dicow_v3_3_turbo docs/rebuild/ami_sdm.json "$out/$masks" "$out/$stage" --paper-joint --waveforms "$ami" ;;
-dicow-score|dicow-release-score|dicow-archived-score)
+    [[ $stage != dicow-release* ]] || masks=diarizen-v1-release
+    if [[ $stage == dicow-release-compact ]]; then
+        "${guard[@]}" "$d" -m scripts.check_dicow_ctc_storage checkpoints/dicow_v3_3_turbo
+        mapfile -t ids < <("$p" -c 'import json;print(*[r["session"] for r in sorted(json.load(open("docs/rebuild/ami_sdm.json")),key=lambda r:r["frames"])],sep="\n")')
+        [[ ${#ids[@]} == 16 ]]
+        for sid in "${ids[@]}"; do
+            "${gpu[@]}" env HF_HUB_OFFLINE=1 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 "$d" -m evaluation.rebuild.ami_target_asr checkpoints/dicow_v3_3_turbo docs/rebuild/ami_sdm.json "$out/$masks" "$out/$stage" --paper-joint --waveforms "$ami" --only "$sid" --compact-ctc
+        done
+    else
+        "${gpu[@]}" env HF_HUB_OFFLINE=1 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 "$d" -m evaluation.rebuild.ami_target_asr checkpoints/dicow_v3_3_turbo docs/rebuild/ami_sdm.json "$out/$masks" "$out/$stage" --paper-joint --waveforms "$ami"
+    fi ;;
+dicow-score|dicow-release-score|dicow-release-compact-score|dicow-archived-score)
     pred="$out/dicow"
     [[ $stage != dicow-release-score ]] || pred="$out/dicow-release"
+    [[ $stage != dicow-release-compact-score ]] || pred="$out/dicow-release-compact"
     [[ $stage != dicow-archived-score ]] || pred="$track/dicow_turbo"
     "${guard[@]}" env PYTHONPATH=.runtime/dicow_wer_ref "$pg" -c 'import runpy,sys;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("evaluation.rebuild.dicow_timed_score",run_name="__main__")' data_external/ami_sdm/EMMA_single_channel_real_diar_ami-sdm.json "$pred" "$out/$stage.json" --complete ;;
 nemo-ami|nemo-nsf)

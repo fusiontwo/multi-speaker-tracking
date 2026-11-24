@@ -68,16 +68,19 @@ def validate_saved(path, receipt, channel, author_inference):
 
 def run_author(model, path, dest, receipt, channel):
     wave = read_wave(path, receipt, channel)
+    pcm_hash = hashlib.sha256(wave).hexdigest()
+    seconds = len(wave) / 16000
     with TemporaryDirectory() as tmp:
         mono = Path(tmp) / "array.wav"
         sf.write(mono, wave, 16000, subtype="FLOAT")
+        del wave
         row = model.transcribe(mono, limit=65536)
     row.update(
         session=path.stem,
         source_sha256=receipt[path.name]["sha256"],
         channel=0 if channel == "first" else "mean_of_8",
-        input_pcm_f32_sha256=hashlib.sha256(wave).hexdigest(),
-        input_seconds=len(wave) / 16000,
+        input_pcm_f32_sha256=pcm_hash,
+        input_seconds=seconds,
         inference_route="author generate_transcription, BF16 autocast during prepare_inputs",
         peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
     )
