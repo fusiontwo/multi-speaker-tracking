@@ -19,7 +19,7 @@ def pcm(path):
     return dict(sample_rate=rate,channels=channels,frames=frames,int32le_pcm_sha256=h.hexdigest())
 
 
-def check(manifest, ramc_test=None):
+def check(manifest, ramc_test=None, aishell_test=None):
     rows=read_jsonl(manifest)
     vox=read_jsonl("data_external/beyond_voxconverse/manifest.jsonl")
     tests=[s for s in vox if s["split"]=="test"]
@@ -32,6 +32,19 @@ def check(manifest, ramc_test=None):
                 or sum(r["dataset"]=="magicdata-ramc" and r["split"]=="dev" for r in rows)!=19):
             raise ValueError("Unexpected RAMC partitions")
         tests.extend(held_out)
+    if aishell_test:
+        roster = json.loads(aishell_test.read_text())
+        from evaluation.rebuild.benchmark import registered_ids
+        official = set(registered_ids("aishell4"))
+        if set(roster["meetings"]) != official or len(official) != 20 or roster["frames_with_different_downmix"] != 0:
+            raise ValueError("Expected independently verified eight-channel means for the original 20 tests")
+        if sum(r["dataset"]=="aishell4" and r["split"]=="train" for r in rows) != 191:
+            raise ValueError("Incomplete AISHELL-4 training roster")
+        for sid, meta in sorted(roster["meetings"].items()):
+            path = str(Path("data_external/aishell4/test/wav") / (sid+".flac"))
+            if digest(path) != meta["original_sha256"]:
+                raise ValueError(f"Changed original AISHELL-4 test audio: {sid}")
+            tests.append(dict(dataset="aishell4",session=sid,split="test",recordings=[dict(audio_paths=[path])]))
     by_digest=defaultdict(list)
     inventory={}
     for s in rows+tests:
@@ -43,13 +56,24 @@ def check(manifest, ramc_test=None):
             raise ValueError("Repeated corpus recording")
         inventory[identity]=dict(path=path,split=s["split"],**result)
         by_digest[result["sample_rate"],result["channels"],result["frames"],result["int32le_pcm_sha256"]].append(identity)
+        if s["dataset"] == "aishell4" and s["split"] == "test":
+            downmix = roster["meetings"][s["session"]]
+            if result["channels"] != 8 or result["frames"] != downmix["frames"]:
+                raise ValueError(f"Changed test clock or channel count in {identity}")
+            by_digest[result["sample_rate"],1,result["frames"],downmix["mono_int32le_sha256"]].append(identity)
+            inventory[identity]["downmix_int32le_pcm_sha256"] = downmix["mono_int32le_sha256"]
     duplicates=[v for v in by_digest.values() if len({inventory[k]["split"] for k in v})>1]
     expected = (658,291) if ramc_test else (350,248)
+    if aishell_test:
+        expected = (expected[0]+191, expected[1]+20)
     if (len(rows),len(tests))!=expected or duplicates:
         raise ValueError(f"Incorrect roster or shared complete decoded audio across partitions: {duplicates}")
+    scope = "Full decoded waveform equality at native sample rate/channels. "
+    if aishell_test:
+        scope += "Includes the exact eight-microphone mean for AISHELL-4. "
     return dict(train_dev_manifest_sha256=digest(manifest), recordings=inventory, cross_split_duplicates=duplicates,
                 train_dev_recordings=len(rows),held_out_test_recordings=len(tests),
-                scope="Full decoded waveform equality at native sample rate/channels. This check cannot detect a shared excerpt or the same person in different recordings.")
+                scope=scope+"This check cannot detect a shared excerpt or the same person in different recordings.")
 
 
 if __name__=="__main__":
@@ -57,8 +81,9 @@ if __name__=="__main__":
     p.add_argument("manifest",type=Path)
     p.add_argument("output",type=Path)
     p.add_argument("--ramc-test",type=Path)
+    p.add_argument("--aishell-test",type=Path,help="Independent 8-channel downmix receipt on all original test recordings")
     a=p.parse_args()
-    report=check(a.manifest,a.ramc_test)
+    report=check(a.manifest,a.ramc_test,a.aishell_test)
     with a.output.open("x") as f:
         json.dump(report,f,indent=2)
         f.write("\n")

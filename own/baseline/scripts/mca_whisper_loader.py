@@ -35,11 +35,9 @@ def load_checked(whisper, path, device, heads):
 def organizer_loader(device="cuda"):
     from experiments.notsofar_native_whisper import WHISPER
     from scripts.notsofar_whisper_asset import CACHE
-    sys.path.insert(0, str(WHISPER))
-    try:
+    dependencies = Path(".runtime/native_whisper").resolve()
+    with patch.object(sys, "path", [str(WHISPER), str(dependencies), *sys.path]):
         import whisper
-    finally:
-        sys.path.pop(0)
     if Path(whisper.__file__).resolve() != (Path(WHISPER)/"whisper/__init__.py").resolve():
         raise ValueError("Unexpected Whisper package")
     def load(name, device=None):

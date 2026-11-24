@@ -1,0 +1,50 @@
+{
+  "seed": 2026,
+  "strict_determinism": true,
+  "plan_sha256": "ac9c69ccc3c5f6aa560e531ee32df5baaeb17d0c5b963abd9c0d8df14a14ed30",
+  "parent_sha256": "13e0f96547d6a399e3afcdc09dd164daf9273d3dc0b9a459646cbac1ba27609a",
+  "checkpoint_sha256": "cce8289a89bd7f66fe760cde7226d396781dbd62809be9d145a2f977591ba9be",
+  "training": [
+    {
+      "session": "train_0000",
+      "targets": [
+        {
+          "loss": -6.829044342041016,
+          "gradient_norm": 13.063516616821289,
+          "samples": 960000,
+          "silent_samples": 242916
+        },
+        {
+          "loss": -4.694278240203857,
+          "gradient_norm": 9.178900718688965,
+          "samples": 960000,
+          "silent_samples": 223126
+        }
+      ],
+      "render": {
+        "noise_sha256": "829ac4fc2e586530a8e59040e913659fd72d5950b93998d2a0639f765387b45e",
+        "rir_sha256": "cfdc3abbbe0024cc8e7e8521e3da5b40d83baeface7d6a526167899ddf04ebaa",
+        "achieved_noise_SNR_dB": 9.045141985440754,
+        "common_gain": 0.04612287814523598
+      }
+    }
+  ],
+  "dev": {
+    "session": "dev_0000",
+    "render": {
+      "noise_sha256": "e730ca19f3da7eac105a823e114c946ff746532a23c56bd258ed7994f9efe083",
+      "rir_sha256": "0b9bd7c61acf659d08c0b603a72e94100ef25c0a7dc4c48a0a8e997b60d9ba3e",
+      "achieved_noise_SNR_dB": 3.0763355008840154,
+      "common_gain": 0.05775579878336426
+    },
+    "before": [
+      -4.537287712097168,
+      -4.527200698852539
+    ],
+    "after": [
+      -4.463924884796143,
+      -4.434941291809082
+    ]
+  },
+  "conditioning": "Same native 4 s / 2 s network and midpoint seams. Apply original Eq.12-14 to each 60 s target dialogue including all silent and active samples. Local choice of loss context. First unused training rooms in manifest order, first development room fixed before fitting. No test waveforms, no validation-based selection."
+}

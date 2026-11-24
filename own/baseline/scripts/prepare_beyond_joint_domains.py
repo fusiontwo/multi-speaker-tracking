@@ -15,7 +15,30 @@ def source(repo, name):
     return subprocess.check_output(["git","-C",str(repo),"show",REV+":"+name])
 
 
-def prepare(repo, out, ramc=None, ramc_receipt=None):
+def aishell_rows(receipt, manifest):
+    proof = json.loads(receipt.read_text())
+    if proof["references_only"] or proof["registered_train"] != 191 or proof["held_out_test"] != 20:
+        raise ValueError("Expected the entire original AISHELL-4 training release")
+    for partition in proof["partitions"].values():
+        if not partition["full_archive_crc_verified"] or partition["archive_bytes"] != partition["processed_bytes"]:
+            raise ValueError("Incomplete AISHELL-4 archive")
+    if digest(manifest) != proof["training_manifest_sha256"]:
+        raise ValueError("Incorrect AISHELL-4 training manifest")
+    rows = read_jsonl(manifest)
+    if len(rows) != 191 or {row["session"] for row in rows} != set(proof["by_recording"]):
+        raise ValueError("Incorrect AISHELL-4 training roster")
+    for row in rows:
+        sid = row["session"]
+        original = proof["by_recording"][sid]
+        entry, = row["recordings"]
+        audio, = entry["audio_paths"]
+        if (row["split"] != "train" or row["dataset"] != "aishell4" or entry["channels"] != 1
+                or digest(audio) != original["audio"]["mono_sha256"]):
+            raise ValueError(f"Changed AISHELL-4 training waveform: {sid}")
+    return rows
+
+
+def prepare(repo, out, ramc=None, ramc_receipt=None, aishell=None, aishell_receipt=None):
     out.mkdir(parents=True,exist_ok=True)
     train = json.loads(Path("results/audit_16/confirm_20261125/dover_original_ami/audio_mirror.json").read_text())
     waves = {r["session"]:r for r in train["files"]}
@@ -78,6 +101,11 @@ def prepare(repo, out, ramc=None, ramc_receipt=None):
                     raise ValueError(f"Incorrect RAMC input: {r['session']}")
             rows.extend(records_ramc)
         test_groups.update("magicdata-ramc:"+sid for sid in registered["test"])
+    if aishell is not None:
+        rows.extend(aishell_rows(aishell_receipt, aishell))
+        from evaluation.rebuild.benchmark import registered_ids
+        test_groups.update("aishell4:"+sid for sid in registered_ids("aishell4"))
+        transport["aishell4_training_receipt_sha256"] = digest(aishell_receipt)
     by_split={k:{r["leakage_group"] for r in rows if r["split"]==k} for k in ("train","dev")}
     paths={k:{str(Path(p).resolve()) for r in rows if r["split"]==k for wave in r["recordings"] for p in wave["audio_paths"]} for k in by_split}
     if (by_split["train"] & by_split["dev"] or paths["train"] & paths["dev"] or
@@ -86,12 +114,14 @@ def prepare(repo, out, ramc=None, ramc_receipt=None):
     hist=Counter((r["dataset"],r["split"]) for r in rows)
     manifest=out/"train_dev.jsonl"
     write_jsonl(manifest,rows)
+    domains = "Only AMI headset mix and VoxConverse" if ramc is None else "AMI headset mix, VoxConverse and MagicData-RAMC"
+    if aishell is not None:
+        domains += ", plus the original AISHELL-4 training split"
     return dict(ami_reference_revision=REV,ami_files=records,vox_manifest_sha256=digest(vox_manifest),
                 combined_sha256=digest(manifest),counts={f"{k}/{s}":v for (k,s),v in hist.items()},
                 extra_training_audio_excluded=sorted(set(waves)-set(source(repo,"lists/train.meetings.txt").decode().split())),
                 training_dev_recording_intersection=0,train_dev_wave_path_intersection=0,test_recording_intersection=0,
-                **transport, scope=("Only AMI headset mix and VoxConverse" if ramc is None else
-                                    "AMI headset mix, VoxConverse and MagicData-RAMC") +
+                **transport, scope=domains +
                     " of the paper's aggregated fine-tuning domains. Reference-label choice and Vox 80/20 draw are local. No test examples selected.")
 
 
@@ -101,9 +131,13 @@ if __name__=="__main__":
     p.add_argument("directory",type=Path)
     p.add_argument("--ramc",type=Path,help="Verified RAMC lossless train/dev manifests")
     p.add_argument("--ramc-receipt",type=Path,help="Original full-archive extraction and partition receipt")
+    p.add_argument("--aishell", type=Path, help="All 191 losslessly downmixed original training recordings")
+    p.add_argument("--aishell-receipt", type=Path, help="Full-archive CRC and per-recording identity receipt")
     a=p.parse_args()
+    if bool(a.aishell) != bool(a.aishell_receipt):
+        p.error("Supply both --aishell and --aishell-receipt")
     if bool(a.ramc)!=bool(a.ramc_receipt):
         p.error("Supply both --ramc and --ramc-receipt")
-    result=prepare(a.source,a.directory,a.ramc,a.ramc_receipt)
+    result=prepare(a.source,a.directory,a.ramc,a.ramc_receipt,a.aishell,a.aishell_receipt)
     (a.directory/"cohort.json").write_text(json.dumps(result,indent=2)+"\n")
     print(result["counts"],result["extra_training_audio_excluded"])

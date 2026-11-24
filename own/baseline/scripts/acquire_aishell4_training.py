@@ -1,6 +1,7 @@
 """Restore the complete AISHELL-4 training roster and downmix eight microphones without sample loss."""
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import gzip
 import hashlib
@@ -188,10 +189,13 @@ def main():
     p.add_argument("root",type=Path)
     p.add_argument("receipt",type=Path)
     p.add_argument("--references-only",action="store_true")
+    p.add_argument("--archives-at-once", type=int, default=1, choices=range(1,4))
     a=p.parse_args()
     a.root.mkdir(exist_ok=True,parents=True)
     files=load_catalog(a.root)
-    folds={name:restore(a.root,name,files,a.references_only) for name in SIZES}
+    with ThreadPoolExecutor(a.archives_at_once) as pool:
+        jobs = {name:pool.submit(restore, a.root, name, files, a.references_only) for name in SIZES}
+        folds = {name:job.result() for name, job in jobs.items()}
     ids=Counter(s for group in folds.values() for s in group["references"])
     if len(ids)!=191 or set(ids.values())!={1}:
         raise ValueError(f"Incomplete original training roster: {len(ids)}")

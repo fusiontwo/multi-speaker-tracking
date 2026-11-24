@@ -789,5 +789,25 @@ AISHELL-4는 같은 출판자의 고정 파일 명단과 원본 대·중·소 �
 D=data_external/aishell4_training
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.acquire_aishell4_training "$D" "$OUT/aishell4_training_roster.json" --references-only
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.verify_aishell4_downmix data_external/aishell4 "$OUT/aishell4_downmix.json"
-bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.acquire_aishell4_training "$D" "$OUT/aishell4_training_audio.json"
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.acquire_aishell4_training "$D" "$OUT/aishell4_training_audio.json" --archives-at-once 2
+```
+
+
+PATSE의 첫 학습 방에서 결정적 CUDA 설정으로 두 학습 프로세스를 실행해 모델과 옵티마이저의 직렬화된 내용까지 대조한다.
+
+```bash
+for repeat in 1 2; do
+  bash scripts/run_rebuild_guarded.sh --gpu env CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONPATH=.runtime/spatialnet_dependencies "$GPU" -u -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("scripts.train_patse_dialogue_loss",run_name="__main__")' results/metrics/patse_full_dialogue_recovery ".runtime/audit16_patse_dialogue_loss/strict_${repeat}.pt" "$OUT/patse_strict_${repeat}.json" --strict-determinism
+done
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.compare_patse_strict_checkpoints "$OUT/patse_strict_comparison.json" --checkpoints .runtime/audit16_patse_dialogue_loss/strict_{1,2}.pt --receipts "$OUT"/patse_strict_{1,2}.json
+```
+
+AISHELL-4 학습 녹음 191개의 원본 확인이 끝나면 네 도메인의 분할·입력 검사를 실행한다. AISHELL-4의 시험 20개에 대해서는 8채널 원음과 그 모노 평균을 모두 훈련 녹음과 대조한다. AISHELL-4에는 별도의 공개 개발 분할이 없어 학습에는 원 훈련 분할만 넣는다.
+
+```bash
+A=data_external/aishell4_training
+D=data_external/magicdata_ramc
+J="$OUT/beyond_ami_vox_ramc_aishell"
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.prepare_beyond_joint_domains .runtime/repro16_sources/ami_diarization_history "$J" --ramc "$D/train_dev" --ramc-receipt "$OUT/ramc_all_partitions.json" --aishell "$A/train.jsonl" --aishell-receipt "$OUT/aishell4_training_audio.json"
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.check_beyond_split_audio "$J/train_dev.jsonl" "$J/audio_identity.json" --ramc-test "$D/test_transport/paper_test/test_manifest.jsonl" --aishell-test "$OUT/aishell4_downmix.json"
 ```
