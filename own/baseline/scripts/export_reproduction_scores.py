@@ -50,6 +50,11 @@ def export(grades, output):
         paired("nemotron3_diarization",title,"DER %",target,read(path)["dscore_DER_percent"],"official inference, dscore on full split",path)
     path = Path("results/reproduction/track_a/dover_paper.json")
     paired("dover_lap","AMI IHM, 16, published 3 RTTMs as input","DER %","20.5",read(path)["independent_dscore_pct"],"paper-era fusion; upstream outputs supplied",path)
+    path = CONFIRM/"dover_rpn_first4/score.json"
+    for label in ("author", "local"):
+        row("dover_lap",f"AMI EN2002a–d, {label} RPN + author SC/VB; paper used 16 meetings",
+            "DER %","20.5","DER %",read(path)["scores"][label+"_fusion"]["DER_percent"],False,
+            "fresh paper-era fusion, fixed SC and VB; local RPN checkpoint has two native AMI updates",path)
     path = CONFIRM/"dover_overlap/comparison.json"
     paired("dover_lap","AMI IHM, 16, SC with LS-EEND estimated overlap","DER %","23.6",read(path)["conditions"]["estimated"]["dscore_percent"],"new acoustic SC input; overlap detector differs",path)
     path = CONFIRM/"clean_gss.json"

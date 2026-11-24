@@ -598,3 +598,13 @@ Dixtral의 공개 커밋별 원 주석과 ISCA 표 1을 대조한다. 이 명령
 ```bash
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.check_dixtral_annotation_history .runtime/audit16_dixtral_annotation data_external/nsf_qa/eval_qa_flat.json "$OUT/dixtral_annotation_history.json"
 ```
+
+AMI에서 저자 VB·SC 입력을 고정하고 로컬 RPN으로 교체한 뒤 논문 당시 DOVER로 다시 결합한다. 네 회의 진단은 아래 첫 명령으로 실행한다. `--meetings`를 생략하면 입력과 출력에 16회의를 모두 요구한다.
+
+```bash
+W=.runtime/audit16_dover_rpn_ami
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.compare_dover_rpn_systems .runtime/repro16_sources/dover_paper .runtime/repro16_dover_old/bin/python "$W/ami16_native" "$W/whole2/adapted.pth" "$OUT/dover_rpn_first4" --meetings EN2002a EN2002b EN2002c EN2002d
+bash scripts/repeat_dicow_release.sh "$OUT/dicow_release_alt" ../../motivation_exp/runs/20261105_adversarial/.venv/bin/python
+```
+
+DiCoW의 두 번째 환경은 마스크가 바뀐 두 회의를 먼저 디코딩한 뒤, 나머지 14개를 역순으로 처리한다. 전체 점수는 동일한 EMMA 참조와 5초 tcpWER로 계산한다.
