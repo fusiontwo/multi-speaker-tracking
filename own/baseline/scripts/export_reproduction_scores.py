@@ -94,6 +94,13 @@ def export(grades, output):
     paired("dover_lap","AMI IHM, 16, SC with LS-EEND estimated overlap","DER %","23.6",read(path)["conditions"]["estimated"]["dscore_percent"],"new acoustic SC input; overlap detector differs",path)
     path = CONFIRM/"clean_gss.json"
     paired("spatiospectral_diarization","LibriCSS, all 60, time-initialized GSS","cpWER %","6.53",100*read(path)["cpWER"],"isolated rescore of complete stored decoding",path)
+    path = CONFIRM/"gss_reassignment_verified.json"
+    cert = read(path)
+    if len(cert["meetings"]) != 60 or cert["words"] != 107383:
+        raise ValueError("Expected all frozen LibriCSS reference words")
+    row("spatiospectral_diarization","LibriCSS 60, unchanged words and segments, scoring-only speaker reassignment",
+        "cpWER %","6.53","lower bound on optimal reassigned cpWER %",100*cert["lower"]/cert["words"],False,
+        "integer lower bound independently verified on reversed token streams; not an inference score",path)
     path = BASE/"spatial_der.json"
     spatial=read(path)
     pooled=spatial["summary"]["all"]["refined"]

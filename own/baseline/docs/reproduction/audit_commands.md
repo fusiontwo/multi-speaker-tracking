@@ -869,3 +869,19 @@ bash scripts/run_rebuild_guarded.sh "$V" -m scripts.acquire_aishell4_individual 
 bash scripts/run_rebuild_guarded.sh "$V" -m scripts.finalize_aishell4_individual "$A" "$B/aishell4_training_roster.json" "$B/aishell4_individual.json" "$B/aishell4_medium.json" "$B/aishell4_training_audio.json"
 "$V" -m scripts.score_beyond_joint_dev .runtime/audit16_beyond_joint_training/alpha1 "$B/beyond_joint_two_dev/score.json"
 ```
+
+LibriCSS 전체에서 전사와 구간 경계를 고정하고 구간의 화자만 변경하는 진단을 실행한다. 원 입력·체크포인트·인식 조건에는 정답을 전달하지 않는다. 각 화자에 할당할 구간을 독립적으로 선택해 허용 범위를 넓힌 뒤, 구간별 정수 비용을 합산해 모든 실제 할당에 적용되는 하한을 구한다. 별도 환경에서 단어 순서를 역전한 독립 점화식으로 각 인증 값을 검증하고, 상한이 실제 할당의 편집거리와 같은지 확인한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+M=results/manifests/sessions.jsonl
+H=results/reproduction/track_a/gss_gpu_corpus
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.bound_libricss_reassignment "$M" "$H" "$B/gss_attribution.json" "$B/gss_reassignment_bound.json"
+bash scripts/run_rebuild_guarded.sh .runtime/audit16_score_env_20261125/bin/python -I scripts/verify_libricss_reassignment.py "$M" "$H" "$B/gss_attribution.json" "$B/gss_reassignment_bound.json" "$B/gss_reassignment_verified.json"
+```
+
+PATSE의 원래 CPU 인식 서비스가 8개 전사를 저장한 뒤 메모리 압력으로 중단됐다. 같은 24개 고정 파형, float32 Whisper, 동일한 설정에서 각 파일을 새 프로세스로 처리해 메모리를 돌려준다. 전체 채점 전에 저장된 앞선 8개의 입력·가중치·설정도 다시 확인한다.
+
+```bash
+.venv/bin/python -u -m scripts.replay_patse_control_isolated "$B/patse_steering_77" .runtime/audit16_patse_77_empirical
+```

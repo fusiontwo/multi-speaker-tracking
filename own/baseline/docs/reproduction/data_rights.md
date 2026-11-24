@@ -26,3 +26,5 @@ MagicData-RAMC의 원 배포는 OpenSLR 123의 15,470,673,657바이트 압축 �
 OpenSLR의 ELDA 미러에서 MagicData-RAMC 전체를 다시 받았다. 15,470,673,657바이트의 SHA-256은 `65d2ff24cc3cd1312d70a008387abea81fd24aa82ac52b18cd1f8630107dc3e5`이고 gzip CRC를 끝까지 확인했다. 원 아카이브에 함께 들어 있는 DataPartition 명단 세 개와 KeywordList 세 개도 보존했다. [전체 파일 목록과 검증 결과](../../results/audit_16/confirm_20261125/ramc_original_archive.json) · [배포처](https://www.openslr.org/123/)
 
 MSDWild의 저자 Git 저장소와 공개 데이터 허브에서 `few.train`, `many.val`, `few.val` 주석의 동일성과 서로 다른 녹음 ID를 확인했다. 논문 시험에 쓰는 `few.val` 490개만 다운로드했다. 원음별 SHA-256과 출처 리비전은 로컬 영수증에 기록했다. [저자 저장소](https://github.com/X-LANCE/MSDWILD) · [데이터 배포](https://huggingface.co/datasets/taocode/MSDWild) · [파일 검증 결과](../../results/audit_16/confirm_20261125/diarizen_table_viii/msdwild_source.json)
+
+DIHARD III 평가 원본 LDC2022S14는 약 33시간이다. 대회 주최측의 예전 평가 라이선스 배포는 종료됐으며, 이 워크스테이션에서 검증한 LDC 공개 샘플의 길이는 49.319초다. [LDC 평가 원본](https://catalog.ldc.upenn.edu/LDC2022S14) · [대회 FAQ](https://dihardchallenge.github.io/dihard3/faq.html) · [원 샘플 추론](../../results/audit_16/confirm_20261125/ls_2025_domains/score.json)
