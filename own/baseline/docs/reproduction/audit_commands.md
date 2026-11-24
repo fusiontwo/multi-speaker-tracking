@@ -1015,3 +1015,35 @@ Beyond DER의 화자 수 구간별 집계는 개발셋에서 화자 수가 1~8�
 .venv/bin/python -m scripts.score_beyond_joint_dev .runtime/audit16_beyond_joint_training/alpha1 /tmp/beyond-two-groups.json --count-groups
 .venv/bin/python -m scripts.score_beyond_joint_dev .runtime/audit16_beyond_joint_ramc /tmp/beyond-three-groups.json --count-groups
 ```
+
+SpatialNet-Large의 고정 88·105 업데이트와 저자 예제의 출력 파형은 다음 명령으로 대조한다. 모델 크기, 일곱 채널 원음 및 저자가 공개한 두 Large 추정 파형의 SHA-256을 검사한다. 수치는 두 출력의 순열을 맞춘 뒤 활성 기준 파형의 절대 Pearson 상관을 평균한 값이다.
+
+```bash
+W=.runtime/audit16_spatial_large
+.venv/bin/python - <<'PY'
+import json
+from pathlib import Path
+from evaluation.io import digest
+b=Path('results/audit_16/confirm_20261125')
+w=Path('.runtime/audit16_spatial_large')
+for n in (88,105):
+    p=json.loads((b/f'spatial_large_{n}.json').read_text())
+    assert digest(p['checkpoint'])==p['checkpoint_sha256'] and digest(w/'protocol.json')==p['protocol_sha256']
+    record={k:p[k] for k in ('updates','checkpoint','checkpoint_sha256','protocol_sha256')}
+    out=w/f'milestone_{n}.json'
+    if out.exists():
+        assert json.loads(out.read_text())==record
+    else:
+        out.write_text(json.dumps(record,indent=2)+'\n')
+PY
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatialnet_dependencies .venv-gpu/bin/python -u -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("scripts.compare_spatialnet_author_streams",run_name="__main__")' "$W/milestone_105.json" /tmp/spatialnet-large-88-105.json --previous-milestone "$W/milestone_88.json" --size large
+```
+
+두 번째 AMI SDM 음향 실행의 RTTM을 별도로 설치한 pyannote.metrics 4.1로 재채점하는 명령이다. 설치별 패키지 위치는 `community_sdm_condition/separate_scorer_environment.json`에 기록했다.
+
+```bash
+B=results/audit_16/confirm_20261125
+R=results/metrics/beyond_der_ami/references
+scorers=(../acoustic-spatial-linguistic*/.venv-community/bin/python)
+bash scripts/run_rebuild_guarded.sh "${scorers[0]}" -m evaluation.rebuild.pyannote_ami_metrics results/audit_16/community_clean /tmp/ami-sdm-rerun-scorer.json --reference "$R"/only_words/rttms/test/*.rttm --uem "$R"/uems/test/*.uem
+```

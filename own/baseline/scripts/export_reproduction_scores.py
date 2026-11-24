@@ -4,6 +4,7 @@ import csv
 import json
 from decimal import Decimal
 from pathlib import Path
+from statistics import mean
 
 from common.file_hash import sha256_file
 from scripts.verify_reproduction_release import displayed
@@ -189,6 +190,16 @@ def export(grades, output):
         row("spatialnet",condition+"; Small, 10000 updates, energy selection","WER %",target,
             "energy-selected WER %",100*counts["energy_errors"]/counts["words"],False,
             "same two decoded streams, alternate selector independent of reference transcript",path)
+    path = CONFIRM/"spatial_large_88_105_author_streams.json"
+    large = read(path)
+    if set(large["mixtures"]) != {str(i) for i in range(1,11)} or set(large["checkpoints"]) != {"88", "105"}:
+        raise ValueError("Incomplete SpatialNet Large waveform comparison")
+    for update, checkpoint in large["checkpoints"].items():
+        agreement = mean(item["predictions"][update]["agreement"]["mean_abs_pearson"]
+                         for item in large["mixtures"].values())
+        row("spatialnet", f"Large, {update} updates, all ten publisher examples", "", "",
+            "mean absolute Pearson r", agreement, False,
+            "Two output streams matched to author estimates per recording; checkpoint SHA-256 "+checkpoint, path)
     path = CONFIRM/"phase_static_clean.json"
     score = read(path)["unweighted_split_mean"]
     for metric,pub,value in [("Acc@10 %","86.96",score["accuracy_pct"]),("conditional MAE deg","7.44",score["conditional_mae_degrees"])]:
@@ -276,6 +287,13 @@ def export(grades, output):
             row("beyond_der",f"Same 15 crowded VoxConverse development recordings, {domain_count}-domain epoch 1",
                 "", "", metric+" %",crowded[metric+"_percent"],False,
                 "estimated speaker count, reference speakers 5–8, zero collar, overlap scored",path)
+    path = CONFIRM/"beyond_ramc_three_dev_reference_comparison.json"
+    repeat = read(path)
+    if (repeat["recordings"] != 19 or any(r["estimated"] != r["training_run_count"] for r in repeat["sessions"].values())):
+        raise ValueError("Incomplete independent RAMC development replay")
+    for label,entry in repeat["summary"].items():
+        row("beyond_der","Three-domain epoch 1, complete RAMC dev, "+label,"","","DER %",entry["DER_percent"],
+            False,"separate CPU implementation environment, reversed acoustic inference, original NIST scorer",path)
     path = CONFIRM/"beyond_ramc_1024/score.json"
     ramc = read(path)
     if (ramc["recordings"] != 43 or ramc["crowded"]["recordings"] != 0
