@@ -35,15 +35,17 @@ def main():
     parser.add_argument("--dataset", choices=TEST_COUNTS, default="notsofar")
     parser.add_argument("--rescore-to", type=Path, help="Independently score saved predictions in output and write a separate report")
     parser.add_argument("--memory-efficient-attention", action="store_true")
+    parser.add_argument("--reverse", action="store_true", help="Process the same registered recordings in reverse order")
     args = parser.parse_args()
     manifest = args.manifest
-    sessions = {s["session"]: s for s in read_jsonl(manifest) if s["dataset"] == args.dataset and s["split"] == "test"}
-    if len(sessions) != TEST_COUNTS[args.dataset]:
+    cohort = [s for s in read_jsonl(manifest) if s["dataset"] == args.dataset and s["split"] == "test"]
+    sessions = {s["session"]: s for s in cohort}
+    if len(sessions) != len(cohort) or len(sessions) != TEST_COUNTS[args.dataset]:
         raise ValueError("Changed registered test split")
     inputs = args.output / "inputs.jsonl"
     predictions = args.output / "predictions.jsonl"
     rows = []
-    for sid, session in sorted(sessions.items()):
+    for sid, session in sorted(sessions.items(), reverse=args.reverse):
         recording = select_recording(session)
         rows.append(dict(dataset=args.dataset, session=sid, split="test", recordings=[recording]))
     if args.rescore_to:

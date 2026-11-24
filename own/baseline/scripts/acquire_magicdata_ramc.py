@@ -13,6 +13,9 @@ import requests
 from common.file_hash import sha256_file
 
 MIRRORS = (
+    # The publisher's ELDA HTTP endpoint also serves byte ranges during
+    # interruptions of the HTTPS mirrors. The completed archive is hash-pinned.
+    "http://openslr.elda.org/resources/123/MagicData-RAMC.tar.gz",
     "https://openslr.elda.org/resources/123/MagicData-RAMC.tar.gz",
     "https://openslr.trmal.net/resources/123/MagicData-RAMC.tar.gz",
     "https://openslr.magicdatatech.com/resources/123/MagicData-RAMC.tar.gz",

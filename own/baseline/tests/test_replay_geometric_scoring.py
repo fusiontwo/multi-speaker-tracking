@@ -27,7 +27,7 @@ def test_empirical_and_geometric_separator_identities_are_independent(tmp_path, 
         locations[name] = folder
     empirical = locations["EMPIRICAL"]
     (empirical / "inference_protocol.json").write_text(json.dumps({"cohort": scorer.digest(empirical / "protocol.json")}))
-    assert scorer.separator_weights() == {"geometry":"ROOT", "empirical":"EMPIRICAL", "raw_single":None}
+    assert scorer.separator_weights() == {"geometry":"ROOT", "empirical":"EMPIRICAL"}
     (empirical / "protocol.json").write_text(json.dumps({"checkpoint_sha256":"ROOT"}))
     with pytest.raises(ValueError, match="Empirical extraction"):
         scorer.separator_weights()

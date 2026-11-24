@@ -50,7 +50,7 @@ def export(grades, output):
                               ("nemo_latency/ali-far_0.64/score","AliMeeting far, 20, 0.64s","11.03")]:
         path = BASE/(name+".json")
         paired("nemotron3_diarization",title,"DER %",target,read(path)["dscore_DER_percent"],"official inference, dscore on full split",path)
-    for latency, target in (("30.4","6.77"),("1.04","7.70")):
+    for latency, target in (("30.4","6.77"),("1.04","7.70"),("0.32","8.65")):
         path = BASE/f"nemo_latency/nsf-mhm_{latency}/score.json"
         row("nemotron3_diarization",f"NOTSOFAR MHM, 80 unique headset mixes, {latency}s, paper lists 160",
             "DER %",target,"DER %",read(path)["dscore_DER_percent"],False,
@@ -92,6 +92,9 @@ def export(grades, output):
     path = CONFIRM/"ls_2025_test.json"
     paired("ls_eend","AMI IHM, 16, publication-era PyTorch 1.13.0","DER %","20.76",
            100*read(path)["scores"]["paper_test"]["DER"],"independent installation and August 2025 test model; original 16 waveforms",path)
+    path = CONFIRM/"ls_2025_dev.json"
+    paired("ls_eend","AMI IHM development, 18, publication-era PyTorch 1.13.0","DER %","20.97",
+           100*read(path)["scores"]["paper_test"]["DER"],"separate historical installation; 348011 frames from the original 18 development recordings",path)
     path = CONFIRM/"ls_2025_domains/score.json"
     row("ls_eend","DIHARD III LDC evaluation excerpt, 49.319 s","DER %","19.61","DER %",
         100*read(path)["ldc_evaluation_excerpt"]["scorer"]["DER"],False,"original domain weights; subset without challenge UEM",path)
@@ -186,6 +189,14 @@ def export(grades, output):
     row("beyond_der","NOTSOFAR 129, separate CPU installation, 1024-update local precursor",
         "DER %","16.67","DER %",repeat["DER_percent"][1],False,
         "full raw PyTorch 2.5.1 CPU inference and NIST scoring; paper used pooled crowded hybrid",path)
+    path = CONFIRM/"beyond_ramc_1024/score.json"
+    ramc = read(path)
+    if (ramc["recordings"] != 43 or ramc["crowded"]["recordings"] != 0
+            or not read(path.parent/"nist_native.json")["all_match_printed_precision"]):
+        raise ValueError("Expected the complete independently scored non-crowded RAMC cohort")
+    for metric,key,target in [("DER %","DER","16.67"), ("exact count %","exact","41.6")]:
+        row("beyond_der","RAMC full official test 43, including unattributed event track",metric,target,metric,
+            100*ramc[key],False,"fresh 1024-update precursor, original publisher RTTM; no crowded recordings",path)
     if set(r["model"] for r in rows) != set(ledger) or len(ledger)!=16:
         raise ValueError("Every enrolled model must have an explicitly scoped result")
     with output.open("w",newline="") as stream:

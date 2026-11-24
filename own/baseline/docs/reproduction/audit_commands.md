@@ -735,3 +735,14 @@ bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.replay_patse_steering_contr
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.replay_patse_steering_control extract .runtime/audit16_patse_77_empirical
 bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.replay_patse_steering_control score "$OUT/patse_steering_77" --controlled-waves .runtime/audit16_patse_77_empirical
 ```
+
+AMI 시험의 16개 headset mix를 별도의 원 WAV 배포판에서 확보해 로컬 FLAC의 모든 PCM 샘플과 비교한다. RAMC의 두 환경에서는 공식 시험 입력을 반대 순서로 적용해 각각 NIST와 대조한다. CPU 설치에 들어간 정확한 패키지는 `beyond_cpu_requirements.txt`에 있다.
+
+```bash
+bash scripts/run_rebuild_guarded.sh "$PY" -m scripts.verify_ami_headset_transport docs/rebuild/ami_ihm.json "$OUT/ami_headset_pcm.json"
+M=data_external/magicdata_ramc/test_transport/paper_test/test_manifest.jsonl
+E=.runtime/audit16_beyond_cpu_clean/bin/python
+bash scripts/run_rebuild_guarded.sh env PYTHONHASHSEED=23 "$E" -m scripts.audit_beyond_count .runtime/audit16_beyond_64_pretrain/latest.pt "$OUT/beyond_ramc_clean" --dataset magicdata-ramc --manifest "$M" --memory-efficient-attention --reverse
+bash scripts/run_rebuild_guarded.sh "$E" -m scripts.verify_beyond_native "$M" "$OUT/beyond_ramc_clean" --dataset magicdata-ramc
+bash scripts/run_rebuild_guarded.sh "$E" -m scripts.compare_beyond_environments "$OUT/beyond_ramc_1024" "$OUT/beyond_ramc_clean" "$OUT/beyond_ramc_environments.json" --ramc-transport "$OUT/ramc_test_transport.json"
+```

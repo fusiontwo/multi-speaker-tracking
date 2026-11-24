@@ -1,4 +1,4 @@
-"""Verify two complete NOTSOFAR runs from the same originals in separate PyTorch installations."""
+"""Verify full recordings, thresholds, intervals and NIST scores across two PyTorch installations."""
 import argparse
 from collections import Counter
 import json
@@ -13,18 +13,48 @@ def segments(row):
     return Counter((item["speaker"], item["start"], item["end"]) for item in row["segments"])
 
 
-def compare(first, second):
+def ramc_inputs(directories, scores, transport):
+    original = json.loads(transport.read_text())
+    expected = original["test_originals"]
+    if not original["full_test"] or len(expected) != 43:
+        raise ValueError("Missing original RAMC test metadata")
+    orders = []
+    for directory, score in zip(directories, scores, strict=True):
+        path = directory/"inputs.jsonl"
+        if sha256_file(path) != score["inputs_sha256"] or score["manifest_sha256"] != original["manifest_sha256"]:
+            raise ValueError("Changed RAMC input or reference manifest")
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        orders.append([r["session"] for r in rows])
+        for r in rows:
+            audio = expected[r["session"]]
+            recording = dict(recording="original", channels=1, audio_paths=[audio["path"]], duration=audio["seconds"])
+            if (r != dict(dataset="magicdata-ramc", session=r["session"], split="test", recordings=[recording])
+                    or sha256_file(Path(audio["path"])) != audio["sha256"]):
+                raise ValueError(f"Unmatched or annotated inference input: {r['session']}")
+    if orders != [sorted(expected), sorted(expected, reverse=True)]:
+        raise ValueError("Require both full RAMC orders")
+    return set(expected)
+
+
+def compare(first, second, ramc_transport=None):
     directories = (first, second)
-    receipts = [json.loads((directory / "protocol.json").read_text()) for directory in directories]
-    if receipts[0] != receipts[1] or len(receipts[0]["recordings"]) != 129:
-        raise ValueError("Different source code, model weights, audio bytes, seed, order or roster")
     scores, runs = zip(*(load(directory) for directory in directories), strict=True)
-    roster = set(receipts[0]["recordings"])
+    if ramc_transport is None:
+        protocol = first/"protocol.json"
+        receipt = json.loads(protocol.read_text())
+        if receipt != json.loads((second/"protocol.json").read_text()) or len(receipt["recordings"]) != 129:
+            raise ValueError("Different source code, model weights, audio bytes, seed, order or roster")
+        checkpoint = receipt["checkpoint_sha256"]
+        roster = set(receipt["recordings"])
+    else:
+        protocol = ramc_transport
+        roster = ramc_inputs(directories, scores, protocol)
+        checkpoint = scores[0]["checkpoint_sha256"]
     nist = []
     for directory, score, rows in zip(directories, scores, runs, strict=True):
         verified = json.loads((directory / "nist_native.json").read_text())
         if (set(rows) != roster or set(verified["sessions"]) != roster
-                or score["checkpoint_sha256"] != receipts[0]["checkpoint_sha256"]
+                or score["checkpoint_sha256"] != checkpoint
                 or verified["source_sha256"] != score["predictions_sha256"]
                 or verified["log_sha256"] != sha256_file(directory / "nist_native.log.gz")
                 or not verified["all_match_printed_precision"]):
@@ -54,8 +84,8 @@ def compare(first, second):
             intervals_only_in_first=(left-right).total(), intervals_only_in_second=(right-left).total(),
             nist_max_abs_seconds=max(abs(nist[0]["sessions"][sid][k]-nist[1]["sessions"][sid][k]) for k in terms),
         )
-    return dict(recordings=len(meetings), inputs_protocol_sha256=sha256_file(first/"protocol.json"),
-                checkpoint_sha256=receipts[0]["checkpoint_sha256"],
+    return dict(recordings=len(meetings), inputs_protocol_sha256=sha256_file(protocol),
+                checkpoint_sha256=checkpoint,
                 predictions_sha256=[s["predictions_sha256"] for s in scores],
                 DER_percent=[100*s["DER"] for s in scores],
                 counts_changed=sum(len(set(r["estimated_counts"]))>1 for r in meetings.values()),
@@ -70,8 +100,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("first", "second", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--ramc-transport", type=Path, help="Verify the RAMC test WAV hashes and opposite recording orders")
     args = parser.parse_args()
-    result = compare(args.first, args.second)
+    result = compare(args.first, args.second, args.ramc_transport)
     with args.output.open("x") as file:
         json.dump(result, file, indent=2)
         file.write("\n")
