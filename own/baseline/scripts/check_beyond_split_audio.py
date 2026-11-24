@@ -25,6 +25,20 @@ def check(manifest, ramc_test=None, aishell_test=None):
     tests=[s for s in vox if s["split"]=="test"]
     for sid in json.loads(Path("data_external/ami_ihm_development/test.json").read_text())["sessions"]:
         tests.append(dict(dataset="ami-mix",session=sid,split="test",recordings=[dict(audio_paths=[f"data_external/ami_ihm/{sid}.flac"])]))
+    sdm_rows = [r for r in rows if r["dataset"] == "ami-sdm"]
+    if sdm_rows:
+        for split, count in (("train",134),("dev",18)):
+            far = {r["session"] for r in sdm_rows if r["split"] == split}
+            headset = {r["session"] for r in rows if r["dataset"] == "ami-mix" and r["split"] == split}
+            if len(far) != count or not far <= headset:
+                raise ValueError("AMI physical meeting crosses train/dev splits")
+        far_test = json.loads(Path("docs/rebuild/ami_sdm.json").read_text())
+        if {r["session"] for r in far_test} != {r["session"] for r in tests if r["dataset"]=="ami-mix"}:
+            raise ValueError("AMI SDM and headset test meetings disagree")
+        for r in far_test:
+            if digest(r["local"]) != r["local_sha256"]:
+                raise ValueError(f"Changed held-out AMI SDM wave: {r['session']}")
+            tests.append(dict(dataset="ami-sdm",session=r["session"],split="test",recordings=[dict(audio_paths=[r["local"]])]))
     if ramc_test:
         held_out = read_jsonl(ramc_test)
         if (len(held_out)!=43 or any(s["dataset"]!="magicdata-ramc" or s["split"]!="test" for s in held_out)
@@ -66,6 +80,8 @@ def check(manifest, ramc_test=None, aishell_test=None):
     expected = (658,291) if ramc_test else (350,248)
     if aishell_test:
         expected = (expected[0]+191, expected[1]+20)
+    if sdm_rows:
+        expected = (expected[0]+152, expected[1]+16)
     if (len(rows),len(tests))!=expected or duplicates:
         raise ValueError(f"Incorrect roster or shared complete decoded audio across partitions: {duplicates}")
     scope = "Full decoded waveform equality at native sample rate/channels. "

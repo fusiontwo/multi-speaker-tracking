@@ -28,3 +28,5 @@ OpenSLR의 ELDA 미러에서 MagicData-RAMC 전체를 다시 받았다. 15,470,6
 MSDWild의 저자 Git 저장소와 공개 데이터 허브에서 `few.train`, `many.val`, `few.val` 주석의 동일성과 서로 다른 녹음 ID를 확인했다. 논문 시험에 쓰는 `few.val` 490개만 다운로드했다. 원음별 SHA-256과 출처 리비전은 로컬 영수증에 기록했다. [저자 저장소](https://github.com/X-LANCE/MSDWILD) · [데이터 배포](https://huggingface.co/datasets/taocode/MSDWild) · [파일 검증 결과](../../results/audit_16/confirm_20261125/diarizen_table_viii/msdwild_source.json)
 
 DIHARD III 평가 원본 LDC2022S14는 약 33시간이다. 대회 주최측의 예전 평가 라이선스 배포는 종료됐으며, 이 워크스테이션에서 검증한 LDC 공개 샘플의 길이는 49.319초다. [LDC 평가 원본](https://catalog.ldc.upenn.edu/LDC2022S14) · [대회 FAQ](https://dihardchallenge.github.io/dihard3/faq.html) · [원 샘플 추론](../../results/audit_16/confirm_20261125/ls_2025_domains/score.json)
+
+RAMC의 351개 원 녹음 중 시험 43개는 원 WAV, 학습·개발 308개는 원 int16 표본 해시가 같은 FLAC으로 보관했다. 360개 배포 메타데이터와 주석도 원 배포 바이트에 대조했다. 전송 압축본의 SHA-256을 다시 읽고 검증한 뒤 로컬 사본 15,470,673,657바이트를 정리했다. 원 압축본이 필요한 재추출용 명령을 보존했다. [보관된 711개 파일 해시](../../results/audit_16/confirm_20261125/ramc_retained_members.json) · [복원 명령](../../results/audit_16/confirm_20261125/ramc_transport_space.json)

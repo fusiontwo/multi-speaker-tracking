@@ -108,6 +108,12 @@ def export(grades, output):
     path = CONFIRM/"clean_gss.json"
     paired("spatiospectral_diarization","LibriCSS, all 60, time-initialized GSS","cpWER %","6.53",100*read(path)["cpWER"],"isolated rescore of complete stored decoding",path)
     path = CONFIRM/"gss_reassignment_verified.json"
+    framing = CONFIRM/"gss_framing_rerun/first_cpu_score.json"
+    comparison = read(framing)
+    for label in ("before","after"):
+        row("spatiospectral_diarization","First LibriCSS meeting, matched CPU decoder, "+label+" GSS frame-rule change",
+            "full-corpus cpWER %","6.53","meeting cpWER %",comparison[label]["cpWER_percent"],False,
+            "one meeting, 1,782 reference words, separation receipts checked; independent word alignment",framing)
     cert = read(path)
     if len(cert["meetings"]) != 60 or cert["words"] != 107383:
         raise ValueError("Expected all frozen LibriCSS reference words")
@@ -210,10 +216,13 @@ def export(grades, output):
         for key, metric in [("cpWER_percent", "cpWER %"), ("attributed_WER_percent", "fixed-target WER %")]:
             row("patse","1 dialogue, 4 placements, 77-room separator, "+arm,"WER %","14.0",metric,scores[key],False,
                 "24 independent float32 CPU decodes, four placements share one 383-word dialogue; calibrated steering comparison",path)
-    path = CONFIRM/"mca_rtm_plaza_comparison.json"
-    for condition in ("before","after"):
-        row("mca_dcf_ds","MTG_32000, mc_plaza_0, "+condition+" local RTM; paper evaluated full cohort","tcpWER %","17.86","tcpWER %",
-            100*read(path)["conditions"][condition]["separated"]["tcpWER"],False,"one device, local separator; organizer normalization and 5s collar",path)
+    for device in ("plaza", "rockfall"):
+        path = CONFIRM/f"mca_rtm_{device}_comparison.json"
+        measurement = read(path)
+        for condition in ("before","after"):
+            row("mca_dcf_ds",measurement["session"]+", "+measurement["recording"]+", "+condition+" local RTM; paper evaluated full cohort",
+                "tcpWER %","17.86","tcpWER %",100*measurement["conditions"][condition]["separated"]["tcpWER"],False,
+                "one device, local separator; organizer normalization and 5s collar",path)
     path = CONFIRM/"mca_student_plaza_comparison.json"
     for name, channels in [("before", 1), ("after", 7)]:
         condition = f"MTG_32000, mc_plaza_0, adapted student posterior from {channels} channel(s)"

@@ -1,0 +1,60 @@
+"""Rehash native assets, score inputs and all sixteen reviewed claims against a frozen audit bundle."""
+import argparse
+from collections import Counter
+import csv
+import json
+from pathlib import Path
+import subprocess
+
+from common.file_hash import sha256_file
+from scripts.reproduction_assets import tree_checksum
+
+
+def verify(directory):
+    sources = json.loads((directory/"weights_with_ls_domains.json").read_text())
+    grades = json.loads((directory/"grades.json").read_text())["Track_A"]
+    with (directory/"measured_conditions.csv").open() as stream:
+        measured = list(csv.DictReader(stream))
+    if len(grades) != 16 or {row["model"] for row in measured} != set(grades):
+        raise ValueError("Model roster changed")
+    assets = {}
+    for row in sources:
+        name = row["path"]
+        if name not in assets:
+            path = Path(name)
+            assets[name] = tree_checksum(path) if path.is_dir() else sha256_file(path)
+        if assets[name] != row["expected"] or assets[name] != row["actual"]:
+            raise ValueError(f"Changed model input: {name}")
+    proofs = {}
+    def check(name, expected):
+        if name not in proofs:
+            proofs[name] = sha256_file(name)
+        if proofs[name] != expected:
+            raise ValueError(f"Changed evidence: {name}")
+    for claim in grades.values():
+        for name, expected in claim["evidence_sha256"].items():
+            check(name, expected)
+    for row in measured:
+        check(row["evidence"], row["evidence_sha256"])
+        if row["grade"] != grades[row["model"]]["grade"]:
+            raise ValueError(f"Score grade disagrees with ledger: {row['model']}")
+    tracked = set(subprocess.check_output(["git","ls-files","-z","--",*proofs]).decode().split("\0"))
+    if set(proofs)-tracked:
+        raise ValueError(f"Untracked measurement evidence: {sorted(set(proofs)-tracked)}")
+    files = ("weights_with_ls_domains.json", "grades.json", "measured_conditions.csv", "sources.json")
+    return dict(revision=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(), models=len(grades),
+                grade_counts=dict(Counter(v["grade"] for v in grades.values())), active_asset_entries=len(sources),
+                distinct_asset_paths=len(assets), measurement_rows=len(measured), committed_evidence_paths=len(proofs),
+                bundle_sha256={name:sha256_file(directory/name) for name in files})
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory",type=Path)
+    parser.add_argument("out",type=Path)
+    args = parser.parse_args()
+    result = verify(args.directory)
+    with args.out.open("x") as output:
+        json.dump(result,output,indent=2)
+        output.write("\n")
+    print(json.dumps(result))

@@ -51,7 +51,8 @@ def aishell_rows(receipt, manifest):
     return rows
 
 
-def prepare(repo, out, ramc=None, ramc_receipt=None, aishell=None, aishell_receipt=None):
+def prepare(repo, out, ramc=None, ramc_receipt=None, aishell=None, aishell_receipt=None,
+            sdm=None, sdm_receipt=None):
     out.mkdir(parents=True,exist_ok=True)
     train = json.loads(Path("results/audit_16/confirm_20261125/dover_original_ami/audio_mirror.json").read_text())
     waves = {r["session"]:r for r in train["files"]}
@@ -119,6 +120,31 @@ def prepare(repo, out, ramc=None, ramc_receipt=None, aishell=None, aishell_recei
         from evaluation.rebuild.benchmark import registered_ids
         test_groups.update("aishell4:"+sid for sid in registered_ids("aishell4"))
         transport["aishell4_training_receipt_sha256"] = digest(aishell_receipt)
+    if sdm is not None:
+        from scripts.acquire_ami_headset_mix import REVISION as audio_revision
+        restored = json.loads(sdm_receipt.read_text())
+        if restored["revision"] != audio_revision or restored["annotation_revision"] != REV:
+            raise ValueError("Different AMI SDM source revision")
+        for split, count in (("train",134), ("dev",18)):
+            manifest_path = sdm / split / "meetings.jsonl"
+            evidence = restored["splits"][split]
+            same_sessions = {sid for sid, row in records.items() if row["split"] == split}
+            sdm_rows = read_jsonl(manifest_path)
+            if (digest(manifest_path) != evidence["manifest_sha256"] or len(sdm_rows) != count
+                    or set(evidence["recordings"]) != {r["session"] for r in sdm_rows}
+                    or set(evidence["absent_from_sdm_snapshot"]) != ({"IS1003b","IS1007d"} if split == "train" else set())
+                    or set(evidence["recordings"]) != same_sessions-set(evidence["absent_from_sdm_snapshot"])):
+                raise ValueError(f"Different AMI SDM and headset physical-session split: {split}")
+            for r in sdm_rows:
+                sid = r["session"]
+                mic, = r["recordings"]
+                path, = mic["audio_paths"]
+                if (mic["channels"] != 1 or r["dataset"] != "ami-sdm" or r["split"] != split
+                        or digest(path) != evidence["recordings"][sid]["flac_sha256"]):
+                    raise ValueError(f"Different AMI SDM waveform at {sid}")
+            rows.extend(sdm_rows)
+        test_groups.update("ami-sdm:"+sid for sid in held)
+        transport["ami_sdm_training_receipt_sha256"] = digest(sdm_receipt)
     by_split={k:{r["leakage_group"] for r in rows if r["split"]==k} for k in ("train","dev")}
     paths={k:{str(Path(p).resolve()) for r in rows if r["split"]==k for wave in r["recordings"] for p in wave["audio_paths"]} for k in by_split}
     if (by_split["train"] & by_split["dev"] or paths["train"] & paths["dev"] or
@@ -130,6 +156,8 @@ def prepare(repo, out, ramc=None, ramc_receipt=None, aishell=None, aishell_recei
     domains = "Only AMI headset mix and VoxConverse" if ramc is None else "AMI headset mix, VoxConverse and MagicData-RAMC"
     if aishell is not None:
         domains += ", plus the original AISHELL-4 training split"
+    if sdm is not None:
+        domains += ", plus the pinned 134/18 AMI SDM snapshot"
     return dict(ami_reference_revision=REV,ami_files=records,vox_manifest_sha256=digest(vox_manifest),
                 combined_sha256=digest(manifest),counts={f"{k}/{s}":v for (k,s),v in hist.items()},
                 extra_training_audio_excluded=sorted(set(waves)-set(source(repo,"lists/train.meetings.txt").decode().split())),
@@ -146,11 +174,15 @@ if __name__=="__main__":
     p.add_argument("--ramc-receipt",type=Path,help="Original full-archive extraction and partition receipt")
     p.add_argument("--aishell", type=Path, help="All 191 losslessly downmixed original training recordings")
     p.add_argument("--aishell-receipt", type=Path, help="Full-archive CRC and per-recording identity receipt")
+    p.add_argument("--ami-sdm", type=Path, help="Restored SDM training and validation split directory")
+    p.add_argument("--ami-sdm-receipt", type=Path)
     a=p.parse_args()
     if bool(a.aishell) != bool(a.aishell_receipt):
         p.error("Supply both --aishell and --aishell-receipt")
     if bool(a.ramc)!=bool(a.ramc_receipt):
         p.error("Supply both --ramc and --ramc-receipt")
-    result=prepare(a.source,a.directory,a.ramc,a.ramc_receipt,a.aishell,a.aishell_receipt)
+    if bool(a.ami_sdm)!=bool(a.ami_sdm_receipt):
+        p.error("Supply both --ami-sdm and --ami-sdm-receipt")
+    result=prepare(a.source,a.directory,a.ramc,a.ramc_receipt,a.aishell,a.aishell_receipt,a.ami_sdm,a.ami_sdm_receipt)
     (a.directory/"cohort.json").write_text(json.dumps(result,indent=2)+"\n")
     print(result["counts"],result["extra_training_audio_excluded"])

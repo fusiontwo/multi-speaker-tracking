@@ -947,3 +947,20 @@ done
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_aishell4_multichannel_pcm "$B/aishell4_individual_catalog.json" "$A" "$OUT/decoded_pcm.json"
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.finalize_aishell4_individual "$A" "$B/aishell4_training_roster.json" "$B/aishell4_individual.json" "$OUT/headers_magicdata.json" "$OUT/verified_train.json" --other-headers "$OUT/headers_trmal.json" --native-pcm "$OUT/decoded_pcm.json"
 ```
+
+동일한 MCA 원 장치에서 RTM 전후의 인식 결과를 다시 채점한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+.venv/bin/python -m scripts.compare_mca_device "$B/mca_unadapted/mc_rockfall_0" "$B/mca_rtm/mc_rockfall_0" "$OUT/mca_rtm_rockfall_comparison.json"
+cmp "$OUT/mca_rtm_rockfall_comparison.json" "$B/mca_rtm_rockfall_comparison.json"
+```
+
+첫 LibriCSS 회의에서 같은 CPU 인식 조건으로 두 GSS 입력을 채점하고 단어 편집 거리를 검산한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+S=overlap_ratio_0.0_sil0.1_0.5_session0_actual0.0
+.venv/bin/python -m scripts.compare_gss_framing_asr results/manifests/sessions.jsonl "$B/gss_framing_rerun/first_meeting.json" results/reproduction/track_a/gss_cpu_gpu_comparison.json "results/reproduction/track_a/gss_corpus/$S.json" "$B/gss_framing_rerun/first_cpu_upstream-majority.json" "$OUT/first_cpu_score.json"
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.acquire_beyond_ami_sdm .runtime/repro16_sources/ami_diarization_history data_external/ami_sdm_train_dev "$OUT/beyond_ami_sdm_train_dev.json"
+```
