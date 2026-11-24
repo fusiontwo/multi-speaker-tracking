@@ -50,17 +50,19 @@ def adapt(key, session, work, teacher):
     from experiments.notsofar_device_kd import device
     base = work/"kd"
     source = base/"test"/key/"synthesis/complete.json"
-    return device(key, session, digest(source), False, root=base, teacher=teacher)
+    return device(key, session, digest(source), True, root=base, teacher=teacher)
 
 
-def recognize(key, work, row):
+def recognize(key, work, row, fused):
     sid, mic = key.split("/")
     kd = work/"kd/test"/key/"adapted"
-    out = work/"recognition"/key
+    out = work/("recognition_fused" if fused else "recognition")/key
     result = read(kd/"complete.json")
     if result["epochs"] == 5:
         mode = "adapted_student"
         options = ["--adapted-device",str(kd)]
+        if fused:
+            options.append("--fuse-adapted-channels")
     elif result["status"] == "no_native_eight_second_windows" and result["epochs"] == 0:
         mode = "unadapted_joint_model_no_training_windows"
         options = []
@@ -72,10 +74,13 @@ def recognize(key, work, row):
     protocol = read(out/"protocol.json")
     if protocol["inputs"] != row["input_sha256"] or protocol["model"] != digest(MODEL/"selected.pt"):
         raise ValueError("Unverified model or recording")
+    if ("channel_fusion" in protocol) != (fused and result["epochs"] == 5):
+        raise ValueError("Different channel fusion condition")
     from experiments.mca_rttm_words import main as score_words
     score_words(out, acceptance=ACCEPTANCE, checkpoint=MODEL/"selected.pt")
     score = read(out/"rttm_asr/summary.json")
-    return dict(mode=mode, source_sha256=row["input_sha256"], adapted_receipt=digest(kd/"complete.json"),
+    return dict(mode=mode, fused_student=("channel_fusion" in protocol),
+                source_sha256=row["input_sha256"], adapted_receipt=digest(kd/"complete.json"),
                 result_sha256=digest(out/"rttm_asr/summary.json"), transcript_sha256=score["separated"]["words"],
                 target_words=score["separated"]["reference_words"], errors=score["separated"]["errors"],
                 raw_errors=score["raw"]["errors"], estimated_activity_sha256=digest(out/"activity.json"))
@@ -91,6 +96,7 @@ def main():
     p.add_argument("--stop", type=int, default=160)
     p.add_argument("--teacher", type=Path)
     p.add_argument("--frequency-block", type=int)
+    p.add_argument("--fuse-adapted-channels", action="store_true")
     a = p.parse_args()
     if not 0 <= a.first < a.stop <= 160 or a.stage == "adapt" and a.teacher is None:
         p.error("Give a valid index range and the training-only teacher for adaptation")
@@ -104,7 +110,9 @@ def main():
         for key, r in sorted(rows.items()):
             sid, mic = key.split("/")
             d = read(a.evidence/(sid+"_"+mic+".json"))
-            folder = a.work/"recognition"/key
+            folder = a.work/("recognition_fused" if a.fuse_adapted_channels else "recognition")/key
+            if bool(d.get("fused_student")) != (a.fuse_adapted_channels and d["mode"] == "adapted_student"):
+                raise ValueError(f"Wrong scored channel fusion condition for {key}")
             if d["result_sha256"] != digest(folder/"rttm_asr/summary.json") or d["estimated_activity_sha256"] != digest(folder/"activity.json"):
                 raise ValueError("Scored recording or source changed")
             turns = read(folder/"activity.json")
@@ -116,10 +124,11 @@ def main():
             for target, stat in [("missed","miss_seconds"),("false_alarm","false_alarm_seconds"),
                                  ("confusion","confusion_seconds"),("reference_seconds","reference_speaker_seconds")]:
                 totals[target] += metric[stat]
-            evidence[key] = dict(mode=d["mode"], DER=metric["DER"], tcpWER=d["errors"]/d["target_words"])
+            evidence[key] = dict(mode=d["mode"], fused_student=bool(d.get("fused_student")), DER=metric["DER"], tcpWER=d["errors"]/d["target_words"])
         save(a.evidence/"scores.json", dict(totals=totals, tcpWER=totals["errors"]/totals["words"],
             DER=(totals["missed"]+totals["confusion"]+totals["false_alarm"])/totals["reference_seconds"], devices=evidence,
             trained_devices=sum(d["mode"]=="adapted_student" for d in evidence.values()),
+            fused_devices=sum(d["fused_student"] for d in evidence.values()),
             condition="Local teacher, pseudo-supervised NSD, locally trained four-stream MC, joint-model fallback if no native training windows. DER zero collar with overlap; tcpWER with organizer normalization and 5s collar."))
         return
     for index, key in enumerate(sorted(rows)):
@@ -134,7 +143,7 @@ def main():
             result = adapt(key, session, a.work, a.teacher)
             print(key, result["status"], result["windows"], flush=True)
         else:
-            out = recognize(key, a.work, rows[key])
+            out = recognize(key, a.work, rows[key], a.fuse_adapted_channels)
             save(a.evidence/(sid+"_"+mic+".json"),out)
             print(key, out["mode"], out["errors"], out["target_words"], flush=True)
 

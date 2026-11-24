@@ -340,3 +340,53 @@ bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-pac
   -m scripts.audit_beyond_count "$WORK/beyond_64_pretrain/latest.pt" "$OUT/beyond_64_vox" \
   --dataset voxconverse --manifest data_external/beyond_voxconverse/manifest.jsonl --memory-efficient-attention
 ```
+
+## 별도 환경 검산과 두 가지 저자 추론 경로 대조
+
+PhaseCoder는 시스템 site-packages 상속 없이 고정된 Flax/JAX 환경에서 31개 정적 녹음과 5개 이동 녹음을 각각 다시 실행한다. 아래 두 파일은 이전 실행과 바이트별로 비교할 수 있다.
+
+```bash
+python3.11 -m venv "$WORK/phase_clean"
+"$WORK/phase_clean/bin/pip" install -r docs/reproduction/environments/phasecoder.txt
+"$WORK/phase_clean/bin/pip" check
+for route in scripts.replay_phasecoder_static evaluation.rebuild.phase_holdout; do
+  bash scripts/run_rebuild_guarded.sh env JAX_PLATFORMS=cpu "$WORK/phase_clean/bin/python" \
+    -m "$route" data_external/locata "$OUT/$route.json"
+done
+cmp "$OUT/scripts.replay_phasecoder_static.json" results/audit_16/confirm_20261125/phase_static.json
+cmp "$OUT/evaluation.rebuild.phase_holdout.json" results/audit_16/phase.json
+```
+
+ArrayDPS 데모 5개×5회에는 원 샘플러가 반환한 기준 마이크 출력 50개가 있다. 출력 순열과 점수를 제곱 상관계수에서 독립적으로 계산한다. Beyond DER 확장 합성의 첫 반복에서는 원 샘플, 화자, 시각, 원음 선택 및 생성 계획을 대조한다.
+
+```bash
+OPENBLAS_NUM_THREADS=1 "$WORK/score_env/bin/python" -m scripts.verify_arraydps_trials \
+  "$OUT/web/array_demo_render.json" "$OUT/array_demo_fresh" "$OUT/array_trials_independent.json"
+python3 -m scripts.verify_beyond_synthesis_replay results/metrics/beyond_der_simulation_audit \
+  "$WORK/beyond_64" "$OUT/beyond_generator_replay.json"
+```
+
+MCA의 7마이크 조건은 실제 기기에서 5 epoch 학습한 학생의 model.pt를 사용한다. 7개 채널에서 동일한 추정 화자와 시간 프레임이 대응하는지 검증한 후 활동 확률을 평균한다. 같은 분리기를 고정해 단일채널 확률을 썼을 때의 결과와 대조한다.
+
+```bash
+Q=results/metrics/baseline_qualification
+MIC=mc_plaza_0
+DST="$OUT/mca_student_fusion/$MIC"
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv-gpu/lib/python3.11/site-packages:.venv/lib/python3.11/site-packages \
+  "$GPU" -m baselines.mca_dcf_ds.infer_four_stream --model-dir "$Q/mca_spatial_repair" --session MTG_32000 \
+  --recording "$MIC" --output "$DST" --acceptance "$Q/mca_acceptance/identity_stitched/transfer/summary.json" \
+  --adapted-device "results/metrics/notsofar_device_adaptation/test/MTG_32000/$MIC/adapted" --fuse-adapted-channels
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv-gpu/lib/python3.11/site-packages:.venv/lib/python3.11/site-packages \
+  "$GPU" -m experiments.mca_rttm_words --inference-root "$DST" --checkpoint "$Q/mca_spatial_repair/selected.pt"
+```
+
+LS-EEND의 저자 코드에는 서로 다른 두 시험 경로가 있다. 실시간 예제는 첫 비음성 슬롯만 제거한다. 실제 데이터 학습 스크립트의 test_step은 종료 슬롯까지 제거하고 검증 데이터 로더의 프레임 경계를 사용한다. 이 두 변화를 분리해 같은 개발·시험 회의에서 추론과 DER 채점을 다시 실행한다. 기준 주석은 채점 단계에서만 읽는다.
+
+```bash
+for part in dev test; do
+  bash scripts/run_rebuild_guarded.sh env CUDA_VISIBLE_DEVICES= \
+    PYTHONPATH="$WORK/lsdeps:.runtime/ls_eend:.runtime/dicow_scoring:.venv/lib/python3.11/site-packages" \
+    "$GPU" -u -m scripts.replay_ls_eend_paper_test "$part" "$WORK/ls_$part" "$OUT/ls_$part/scores.json" \
+    "$WORK/ls_paper_$part" "$OUT/ls_paper_$part.json"
+done
+```

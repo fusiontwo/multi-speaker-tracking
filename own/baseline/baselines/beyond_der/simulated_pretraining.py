@@ -102,7 +102,10 @@ def render(n,replica,read_speech,environment,out):
     receipt=folder/'complete.json'
     if receipt.exists():
         old=json.loads(receipt.read_text())
-        if old['protocol_sha256']!=digest(out/'protocol.json') or digest(folder/(stem+'.wav'))!=old['wav_sha256']:
+        files = {'wav_sha256': stem+'.wav', 'segments_sha256': 'segments',
+                 'source_segments_sha256': 'source_segments.jsonl', 'render_plan_sha256': 'render.scp'}
+        if (old['protocol_sha256'] != digest(out/'protocol.json')
+                or any(digest(folder/name) != old[key] for key, name in files.items())):
             raise ValueError('Conflicting original simulation')
         return old
     seed=2026+100000*(n-1)+replica

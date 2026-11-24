@@ -80,6 +80,54 @@ def adapted_activity(directory, precursor_dir, session, device, channels):
     return {"probabilities": probabilities}, segments, speakers
 
 
+def fuse_adapted_channels(args, rec, cached, channel_zero, speakers, output):
+    from baselines.mca_dcf_ds.channel_fusion import fuse
+    from baselines.mca_dcf_ds.session_nsd import binary_segments
+
+    student = args.adapted_device / "model.pt"
+    trained = precursor.read(args.adapted_device / "complete.json")
+    if trained["files"].get("model.pt") != digest(student):
+        raise ValueError("Adapted inference checkpoint differs from training receipt")
+    prior = cached / "sc_prior.json"
+    if precursor.read(cached / "complete.json")["files"]["sc_prior.json"] != digest(prior):
+        raise ValueError("Changed device enrollment prior")
+    paths = rec["audio_paths"]
+    if len(paths) != 7 or len({Path(p).resolve() for p in paths}) != 7:
+        raise ValueError("Seven original microphone files required")
+    with np.load(args.adapted_device / "posterior.npz") as z:
+        timing = {k:z[k] for k in ("coverage","slots","starts")}
+    boundaries = np.arange(channel_zero.shape[1]+1)*.01
+    probabilities = [dict(channel=0, speakers=speakers, activity=channel_zero,
+                          boundaries_seconds=boundaries, speaker_coverage=timing["coverage"])]
+    model, _ = load_predecessor_nsd(student)
+    with kaldiio.ReadHelper("ark:" + precursor.BANK) as reader:
+        bank = np.stack([v for _,v in reader]).reshape(-1,100)
+    lineage = [dict(channel=0, native_posterior_sha256=trained["files"]["posterior.npz"])]
+    for channel in range(1,7):
+        with tempfile.TemporaryDirectory(dir=output) as tmp:
+            front = Path(tmp) / "kaldi"
+            subprocess.run([args.frontend_python,"-m","baselines.mca_dcf_ds.kaldi_features","--manifest",str(args.manifest),
+                            "--dataset",args.dataset,"--session",args.session,"--recording",args.recording,
+                            "--prior",str(prior),"--channel",str(channel),"--output",str(front),"--fbank-frame-shift-ms","10"],check=True)
+            meta = precursor.read(front/"metadata.json")
+            if (meta["speakers"] != speakers or meta["conditioning"] != "estimated" or meta["channel"] != channel
+                    or meta["prior_sha256"] != digest(prior) or Path(meta["audio_path"]).resolve() != Path(paths[channel]).resolve()):
+                raise ValueError("Different physical microphone, estimated prior or enrollment identities")
+            arr, _, _, _ = precursor.infer(front, model.eval(), bank)
+            if any(not np.array_equal(arr[key], value) for key,value in timing.items()):
+                raise ValueError("Channel NSD clock or identity support differs")
+            probabilities.append(dict(channel=channel,speakers=speakers,activity=arr["probabilities"],
+                                      boundaries_seconds=boundaries,speaker_coverage=arr["coverage"]))
+            lineage.append(dict(channel=channel, frontend_metadata_sha256=digest(front/"metadata.json"),
+                                features_sha256=digest(front/"features.npz")))
+    mean = fuse(probabilities)
+    np.savez_compressed(output/"fused_student.npz", probabilities=np.stack([r["activity"] for r in probabilities]),
+                        fused=mean, speakers=np.asarray(speakers), **timing)
+    save(output/"fused_student.json", dict(student_sha256=digest(student), adaptation_sha256=digest(args.adapted_device/"complete.json"),
+         inputs=[digest(p) for p in paths], channels=lineage, prior_sha256=digest(prior), arrays_sha256=digest(output/"fused_student.npz")))
+    return {"probabilities":mean}, binary_segments(mean>.5,speakers,boundaries)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--model-dir", required=True, type=Path)
@@ -103,12 +151,16 @@ def main(argv=None):
     )
     p.add_argument("--rtm-teacher", type=Path,
                    help="Replace separator time probabilities with a separately trained local NSD; keep the diarization output.")
+    p.add_argument("--fuse-adapted-channels", action="store_true",
+                   help="Average seven aligned adapted-student NSD probabilities for diarization and separation.")
     p.add_argument(
         "--diagnostic",
         action="store_true",
         help="Allow an unqualified branch for trace inspection",
     )
     a = p.parse_args(argv)
+    if a.fuse_adapted_channels and (not a.adapted_device or a.rtm_teacher):
+        p.error("Seven-channel student fusion requires an adapted device and uses its own separation time masks")
     out = a.output
     summary = precursor.read(a.model_dir / "summary.json")
     path = a.model_dir / "selected.pt"
@@ -174,6 +226,9 @@ def main(argv=None):
             raise ValueError("Unverified or overlapping RTM training data")
         protocol["rtm"] = dict(checkpoint_sha256=lineage["checkpoint_sha256"], manifest_sha256=digest(manifest),
                                role="local independently trained NSD, separator input only", frame_shift_ms=10)
+    if a.fuse_adapted_channels:
+        protocol["channel_fusion"] = dict(channels=list(range(7)), representation="adapted NSD probabilities",
+                                          reduction="aligned arithmetic mean", checkpoint_sha256=digest(a.adapted_device/"model.pt"))
     pp = out / "protocol.json"
     if pp.exists() and precursor.read(pp) != protocol:
         raise ValueError("Invalid previous run")
@@ -188,6 +243,8 @@ def main(argv=None):
             a.adapted_device, cached, a.session, a.recording, protocol["inputs"]
         )
         sc_s = precursor.read(cached / "sc_metadata.json")["seconds"]
+        if a.fuse_adapted_channels:
+            arr, seg = fuse_adapted_channels(a, rec, cached, arr["probabilities"], speakers, out)
     if not a.adapted_device or a.rtm_teacher:
         with tempfile.TemporaryDirectory(dir=out) as temp:
             work = Path(temp)
@@ -321,6 +378,7 @@ def main(argv=None):
             acceptance_sha256=digest(a.acceptance) if a.acceptance else None,
             diagnostic=a.diagnostic,
             **({"rtm_probabilities_sha256": digest(out / "rtm.npz")} if a.rtm_teacher else {}),
+            **({"fused_student_sha256": digest(out / "fused_student.json")} if a.fuse_adapted_channels else {}),
             scope=(
                 "Local four-stream separator with five-epoch device-specific KD activity, no reference conditioning."
                 if a.adapted_device
