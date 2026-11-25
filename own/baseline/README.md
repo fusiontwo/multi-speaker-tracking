@@ -129,6 +129,7 @@ python tools/fetch_moss_scorer.py
 "$r/env/data/bin/python" tools/verify_locata.py "$r/data/locata"
 "$r/env/data/bin/python" tools/prepare_nemotron.py
 "$r/env/data/bin/python" tools/prepare_nsf_mhm.py
+"$r/env/data/bin/python" tools/verify_nsf_headsets.py
 
 "$r/env/diarizen-gpu/bin/python" recipes/ami.py diarizen sdm "$r/outputs/new-diarizen-gpu" --diarizen-batch 4
 "$r/env/dicow-paper/bin/python" -V
@@ -186,6 +187,7 @@ python tools/fetch_dataset.py locks/voxconverse-audio.json "$r/data/voxconverse"
 "$r/env/moss/bin/python" recipes/moss_release_eval.py alimeeting "$r/outputs/new-moss-ali" --score
 "$r/env/nemotron/bin/python" recipes/nemo_frontend_compare.py "$r/outputs/new-nemo-frontends.json"
 CUDA_VISIBLE_DEVICES="" "$r/env/nemotron/bin/python" recipes/nemo_frontend_compare.py "$r/outputs/new-nemo-full-sdm-frontends.json" --device cpu --full-sdm
+"$r/env/nemotron/bin/python" recipes/nemo_frontend_compare.py "$r/outputs/new-nemo-full-sdm-frontends-cuda.json" --device cuda --full-sdm
 PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder_restore_check.py
 "$r/env/data/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/new-phase-locata"
 ```
@@ -235,6 +237,7 @@ python tools/verify_evidence.py
 r=$(realpath .artifacts)
 python tools/bootstrap.py chime-utils
 "$r/env/dicow-paper/bin/python" tools/diarizen_nsf_reference.py
+"$r/env/dicow-paper/bin/python" tools/verify_diarizen_nsf_eval.py
 "$r/env/diarizen-independent/bin/python" recipes/ami.py diarizen nsf "$r/outputs/new-diarizen-independent-nsf" --diarizen-batch 4
 bash recipes/frozen_environment.sh dicow-paper dicow-independent
 "$r/env/dicow-independent/bin/python" recipes/dicow_ctc_parity.py --output "$r/outputs/new-ctc-independent.json"

@@ -54,6 +54,10 @@ def diarizen_score_file(folder, channel, baseline):
     if channel == 'nsf':
         origin = json.loads((baseline / 'evidence/inputs/diarizen-nsf-reference.json').read_text())
         assert origin['training_normalized_exact'] == origin['training_speaker_partition_exact'] == 526
+        official = json.loads((baseline/'evidence/inputs/diarizen-nsf-challenge-eval.json').read_text())
+        assert official['scored_rttm_sha256'] == origin['test_rttm_sha256'] and official['all_mapped_turns_identical']
+        assert official['meetings'] == 80 and official['recordings'] == len(official['rows']) == 160
+        assert {r['uid']:r['scored_rttm_sha256'] for r in official['rows']} == {r['uid']:r['sha256'] for r in origin['test']}
         corrected = folder / 'dscore-nsf-chime.txt'
         if corrected.is_file():
             return corrected

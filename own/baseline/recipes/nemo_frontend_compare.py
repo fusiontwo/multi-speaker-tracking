@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import soundfile as sf
 import torch
@@ -14,6 +15,9 @@ parser.add_argument('--full-sdm',action='store_true',help='compare both full AMI
 args=parser.parse_args()
 root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 device=torch.device(args.device)
+if fraction:=os.environ.get('NEMO_FRONTEND_CUDA_MEMORY_FRACTION'):
+    assert device.type=='cuda' and 0<float(fraction)<=1
+    torch.cuda.set_per_process_memory_fraction(float(fraction))
 net=SortformerEncLabelModel.restore_from(str(root/'models/nemotron/Nemotron-3-Diarization.nemo'),map_location='cpu').eval()
 net=net.to(device=device,dtype=torch.bfloat16)
 assert net.streaming_mode

@@ -17,3 +17,7 @@ Section III-E uses the maximum speaker count in the training set at inference. T
 ## PhaseCoder Figure 4 time grid
 
 The paper uses 250 ms non-overlapping frames for Table 1 and describes a 160 ms hop for its spatial-token sequence. Of 55 independently digitized Figure 4 marker centers, 51 are within one horizontal pixel of integer multiples of 160 ms from time zero. For this qualitative plot, compare the signed 10-degree output on the identified Task 3 recording at the printed 160 ms spacing. Use the 51 unambiguous centers for the comparison. At each grid instant report all three conventional placements of a 250 ms window (beginning, midpoint, end). Do not fit a time lag or angular offset. Keep Table 1's non-overlapping protocol.
+
+## RAMC speaker identities
+
+DiariZen Table I specifies exactly two speakers in each of the 43 RAMC test conversations. The dataset publisher's RTTM converter also emits G00000000, which occurs in all 43 recordings in addition to both participants. Before looking at the first model's complete RAMC score, preserve the publisher's RTTM and separately score the two identified participants as a diagnostic with the original hypotheses and scorer. Exclude only G00000000 in that diagnostic. Keep the scored time region unchanged. Check the source transcripts to establish what the placeholder represents. Neither numerical closeness nor an inferred treatment of unknown intervals establishes the paper's reference protocol.

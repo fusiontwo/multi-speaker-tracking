@@ -89,11 +89,16 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=
         add(model,dataset,condition,k,t,raw.get(k),outcome,run if raw else '',repeat if rep else '',notes=protocol_note,independent_value=rep.get(k))
 
 
+ramc_reference_note = ('The publisher RTTM contains G00000000 in all 43 two-participant conversations. '
+                       'The model authors’ treatment of the placeholder is unverified.')
+
+
 def community_unit(channel, dataset, condition, target, legacy, validate):
     first = 'community-benchmark-' + channel
     second = 'community-benchmark-independent-' + channel
     if community_score_file(OUT/first):
-        evaluate('community',dataset,condition,{'DER_percent':target},first,second,validate)
+        evaluate('community',dataset,condition,{'DER_percent':target},first,second,validate,
+                 ramc_reference_note if channel=='ramc' else '')
         return
     control = OUT/legacy/'score-hungarian-rttm.json'
     value = None
@@ -279,9 +284,11 @@ for dataset,corpus,n,v1,v2 in diarizen_sets:
             if status=='AWAITING_INDEPENDENT_RUN' and rep is not None:
                 assert str(ROOT/'env/diarizen-independent') in (ROOT/'logs'/(second+'.log')).read_text()
                 status='FULLY_REPRODUCED' if abs(rep-target)<=.1 else 'INDEPENDENT_MISMATCH'
+        if corpus=='ramc' and value is not None:
+            status='PROTOCOL_UNVERIFIED'
         add('diarizen',dataset,'WavLM Large 80%, 16 s, '+overlap+'-speaker overlap', 'DER_percent',target,value,status,
             name if value is not None else '',second if rep is not None else '',independent_value=rep,checkpoint=HUB[model]['revision'],
-            notes='Full licensed evaluation audio unavailable.' if status=='BLOCKED' else '')
+            notes='Full licensed evaluation audio unavailable.' if status=='BLOCKED' else ramc_reference_note if corpus=='ramc' else '')
 spatex_rosters = json.loads((BASE/'evidence/inputs/spatex-scene-channels.json').read_text())['subsets']
 spatex_notes = {}
 for condition, subset in [('4ch fixed','1_4ch_fixed'),('2–8 matched','3_var_match'),('2–8 unmatched','4_var_unmatch')]:

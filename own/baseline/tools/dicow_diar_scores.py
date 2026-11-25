@@ -20,12 +20,14 @@ for name,n,der,msce,log,filename in sets:
     for f in [root/'logs'/(log+'.log'),root/'logs'/(log+'-cpu.log')]:
         if not f.is_file() or not p.is_file():continue
         txt=f.read_text()
-        d=re.search(r'^DER: ([\d.]+),',txt,re.M)
+        d=re.search(r'^DER: ([\d.]+), Miss: ([\d.]+), FA: ([\d.]+), Conf: ([\d.]+)',txt,re.M)
         m=re.search(r'^MSCE: ([\d.]+)$',txt,re.M)
         if d and m:
             with gzip.open(p,'rt') as inp:ids=[json.loads(s)['id'] for s in inp]
             assert len(ids)==len(set(ids))==n
-            row.update(DER_percent_as_printed=100*float(d[1]),MSCE_observed=float(m[1]),
+            row.update(DER_percent_as_printed=100*float(d[1]),miss_percent_as_printed=100*float(d[2]),
+                       false_alarm_percent_as_printed=100*float(d[3]),confusion_percent_as_printed=100*float(d[4]),
+                       MSCE_observed=float(m[1]),
                        cutset_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),log_sha256=hashlib.sha256(f.read_bytes()).hexdigest())
             break
     rows.append(row)
