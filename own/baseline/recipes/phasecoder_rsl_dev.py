@@ -41,6 +41,8 @@ with sqlite3.connect(database) as db:
     db.execute("""CREATE TABLE IF NOT EXISTS recordings (
         member TEXT PRIMARY KEY, raw_sha TEXT, frames INTEGER, azimuth INTEGER,
         probability_sha TEXT, probabilities BLOB, webrtc_center_masks BLOB)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS unavailable (
+        member TEXT PRIMARY KEY, raw_sha TEXT, rate INTEGER, samples INTEGER, channels INTEGER)""")
     identity = {v: hashlib.sha256(Path(src.__file__).read_bytes()).hexdigest()
                 for v, src in [("model", phasecoder_model), ("loader", checkpoint_utils)]}
     identity.update(archive_md5=expected_md5, pilot=args.pilot,
@@ -48,7 +50,16 @@ with sqlite3.connect(database) as db:
                     raw_channels={"4": [0, 1, 2, 3], "6": [1, 2, 3, 4]}, coords=coords.tolist())
     config = args.output / "configuration.json"
     if config.exists():
-        assert json.loads(config.read_text()) == identity
+        previous = json.loads(config.read_text())
+        if previous != identity:
+            # Only the manifest handling for inputs without four physical channels changed.
+            original_recipe = "7b1132999c46326ae16d504e14e11b62329cf7188a9b0a1055071c30f1fc3429"
+            assert previous == dict(identity, recipe_sha256=original_recipe)
+            resumed_config = args.output / "coverage-configuration.json"
+            if resumed_config.exists():
+                assert json.loads(resumed_config.read_text()) == identity
+            else:
+                resumed_config.write_text(json.dumps(identity, indent=2) + "\n")
     else:
         config.write_text(json.dumps(identity, indent=2) + "\n")
     with io.BufferedReader(stream, buffer_size=1 << 20) as buf:
@@ -79,7 +90,21 @@ with sqlite3.connect(database) as db:
                     assert old[0] == digest
                     continue
                 sr, pcm = wavfile.read(io.BytesIO(raw))
-                assert pcm.ndim == 2 and pcm.shape[1] in (4, 6), (name, pcm.shape)
+                channels = pcm.shape[1] if pcm.ndim == 2 else 1
+                if str(channels) not in identity["raw_channels"]:
+                    coverage = (member.name, digest, sr, len(pcm), channels)
+                    previous = db.execute("SELECT * FROM unavailable WHERE member=?", (member.name,)).fetchone()
+                    if previous:
+                        assert previous == coverage
+                    else:
+                        db.execute("INSERT INTO unavailable VALUES(?,?,?,?,?)", coverage)
+                        db.commit()
+                    example = args.output / f"unavailable-{channels}ch.wav"
+                    if not example.exists():
+                        example.write_bytes(raw)
+                    if args.pilot:
+                        break
+                    continue
                 raw_mics = pcm[:, identity["raw_channels"][str(pcm.shape[1])]]
                 prob = azimuth_probabilities(model, geometry, raw_mics, sr)
                 assert prob.shape[1] == 38
@@ -99,8 +124,12 @@ with sqlite3.connect(database) as db:
             assert stream.md5.hexdigest() == expected_md5
             assert stream.sha.hexdigest() == "068678d948cc71eb98fb5ffa2e750ababa3c38ab6a4a64f2d68720d67323a762"
     db.commit()
-    assert len(seen) == db.execute("SELECT COUNT(*) FROM recordings").fetchone()[0]
-    summary = dict(pilot=args.pilot, recordings=len(seen), other_members=dict(counts),
+    inferred = db.execute("SELECT COUNT(*) FROM recordings").fetchone()[0]
+    missing = [dict(member=m, raw_sha256=h, sample_rate=sr, samples=n, channels=c)
+               for m,h,sr,n,c in db.execute("SELECT * FROM unavailable ORDER BY member")]
+    assert len(seen) == inferred + len(missing)
+    summary = dict(pilot=args.pilot, recordings=inferred, source_speech_members=len(seen),
+                   missing_four_channel_inputs=missing, other_members=dict(counts),
                    frames=db.execute("SELECT SUM(frames) FROM recordings").fetchone()[0],
                    archive_verified=not args.pilot)
     (args.output / "recordings.json").write_text(json.dumps(summary, indent=2) + "\n")

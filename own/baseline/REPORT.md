@@ -39,7 +39,7 @@ DiCoW의 AMI SDM에서 저자의 마스크 정렬 프로그램이 출력한 중�
 
 DiariZen은 AliMeeting 20개 전체를 독립 환경에서 다시 추론해 첫 실행과 같은 12.48545%를 얻었습니다. AISHELL-4에서 SoX로 전처리한 첫 전체 실행은 9.82409%로 공개 9.8%와 0.02409%p 차이였습니다. 같은 AISHELL-4의 Community-1은 모델 카드 방식으로 20개 원음을 모두 읽었고, DER 11.21094%로 공개 11.7%보다 0.48906%p 낮았습니다. 서로 다른 두 모델의 전처리와 성능 기준은 각각의 배포 문서에 따랐습니다.
 
-LS-EEND는 추론한 동일한 후행확률에 연속 시간 AMI 정답과 공개 UEM을 적용해 시험 DER 21.21000%, 개발 DER 21.57071%를 얻었습니다. 공식 프레임 채점값과 각각 0.003%p 이내여서, 이 채점 차이만으로는 논문과의 0.45·0.60%p 차이를 설명할 수 없습니다. 저자의 합성 시험 8종은 각 500개 혼합음에 사용한 원발화·겹침·레벨의 목록이나 해당 완성 음원이 필요합니다. [AMI 채점 단계 대조](evidence/inputs/lseend-scorer-diagnostic.json)
+LS-EEND의 후행확률에 연속 시간 AMI 정답과 공개 UEM을 적용하고 각 화자의 동시 발화를 개별 트랙으로 보존한 DER은 시험 21.21274%, 개발 21.56798%입니다. 공식 프레임 채점값과의 차이는 각각 0.00012%p 이내입니다. 공식 프레임 채점기에도 트랙 ID를 명시해 시험 16개와 개발 18개를 다시 채점했으며, 이 경우 두 DER 모두 원래 값과 일치했습니다. 저자의 합성 시험 8종은 각 500개 혼합음에 사용한 원발화·겹침·레벨의 목록이나 해당 완성 음원이 필요합니다. [연속 시간과 기존 방식의 대조](evidence/inputs/lseend-scorer-diagnostic.json) · [공식 채점기 시험 분할](evidence/inputs/lseend-overlap-test.json) · [개발 분할](evidence/inputs/lseend-overlap-dev.json)
 
 DiCoW의 CTC 메모리 수정 전후, 같은 30초 원음에서 정답과 가설 텍스트 파일의 SHA-256이 각각 일치했습니다. LibriSpeechMix에서는 원 데이터셋 생성기와 논문 저자의 ASR 코드가 지연 시간을 각각 버림과 반올림으로 샘플화합니다. 2화자 2,620건 중 1,316건, 3화자 2,620건 중 1,988건의 오프셋이 한 샘플 달랐습니다. 각 분할 첫 혼합음에서 ASR 코드의 반올림으로 합성한 PCM16은 ASR 입력과 바이트 단위로 같았습니다. 전체 ASR에는 논문 저자 코드의 동작을 유지했습니다. [CTC 소규모 검증](evidence/inputs/dicow-ctc-pilot.json) · [파형·오프셋 검증](evidence/inputs/dicow-mixture-audio-pilots.json)
 
@@ -71,3 +71,15 @@ PhaseCoder에서는 녹음 좌표를 0°, 90°, 180°, 270°에서 수집한 보
 DiariZen의 공식 AISHELL-4 SoX 명령은 8채널을 PCM16 단일채널로 변환하면서 자동 디더를 적용합니다. 동일한 원음의 첫 4초를 두 번 변환하면 64,000개 샘플 중 28,791개가 달랐고 최대 차이는 PCM16 2단위였습니다. 원인 대조에서만 디더를 끄자 모든 샘플이 일치했습니다. 실제 20개 독립 실행에는 공식 명령을 그대로 사용했습니다. 20개 출력 해시가 모두 달랐고 모든 샘플 차이는 2단위 이내였습니다. [효과 체인·대조 시험·녹음별 분포](evidence/inputs/diarizen-sox-dither.json)
 
 MSDWild에서는 공개된 3.1 RTTM과 평가표 사이의 화자 배정 차이도 검사했습니다. 정답 화자 시간이 0.04초 이상 달랐던 소규모 화자 집합 92개에서 가능한 모든 부분 일대일 대응을 열거했습니다. 85개는 어떤 배정으로도 공개된 정답 일치 시간을 재구성할 수 없었습니다. 이 계산은 RTTM의 밀리초 반올림과 평가표의 반올림 오차를 허용합니다. 공개된 구간과 동일한 구간을 가정하면 화자 라벨을 바꾸거나 무음 평가 영역을 줄이는 것만으로는 이 85개의 차이를 설명할 수 없습니다. [녹음별 가능한 대응과 오차 상한](evidence/inputs/community-msdwild-assignments.json)
+
+MSDWild 저자가 배포한 정답 세 가지를 대조했습니다. `few.val.rttm`과 전체 `all.rttm`의 시험 부분에서 490개 녹음, 화자 구간 14,209개의 행과 순서가 일치했습니다. 녹음별 RTTM으로 분리한 바이트도 490개 모두 저자의 각 Git blob과 일치했습니다. [정답 파일별 해시](evidence/inputs/msdwild-reference-releases.json)
+
+Nemotron AliMeeting 근거리 30.4초 조건의 화자 수 정확도는 95%이고 배포값은 90%입니다. 화자 수가 달랐던 유일한 녹음 R8009_M8028은 정답 2명, 추론 3명입니다. 추가로 검출된 화자의 두 구간은 1,363.17–1,366.21초와 1,422.79–1,423.22초입니다. 짧은 헤드셋 채널에 적용한 무음 패딩은 1,922.94초부터 마지막 0.066초입니다. 저자의 녹음별 예측과 정확한 믹싱 출력은 공개 자료에서 확인하지 못했습니다. [20개 회의의 화자 수·발화 시각 대조](evidence/inputs/nemo-ali-near-count-timing.json)
+
+Community-1의 AliMeeting 녹음 R8002_M8002_MS802를 CPU 환경 두 개에서 각각 추론했습니다. pyannote.audio 4.0.0과 PyTorch 2.8.0을 고정하고 pyannote.core, NumPy, SciPy, scikit-learn에 2025년 9월 당시 설치 가능한 버전을 적용한 환경을 비교했습니다. 입력 파형, 세그멘테이션, 화자 수, 임베딩, 프레임별 화자 배정이 모두 바이트 단위로 일치했습니다. 양쪽의 RTTM 1,014개 구간도 기존 전체 20개 녹음 실행에서 나온 해당 RTTM과 일치했습니다. [버전·단계별 대조](evidence/inputs/community-dependency-probe.json)
+
+LS-EEND 개발 녹음 IS1008a에서 같은 8 kHz PCM을 저자 Kaldi 로더의 파일 경로와 파이프로 각각 읽었습니다. 로더의 float64·float32 차이로 특징값은 최대 0.00005925, 화자 출력 로짓은 최대 0.002185만큼 달랐습니다. 9,438프레임 × 4화자의 이진 발화 판정은 모두 일치했습니다. [원음·특징·로짓 대조](evidence/inputs/lseend-kaldi-reader.json)
+
+Dixtral QA의 가장 짧은 평가 녹음에서 저자 데이터셋의 질문 인덱스와 공식 collator를 거쳐 모델에 들어가는 네 텐서를 검사했습니다. 원음과 목표 화자, 질문이 같을 때 입력 토큰, attention mask, 오디오 특징, 화자 활동 마스크가 모두 요약 실행 경로와 일치했습니다. [공식 경로의 입력별 해시](evidence/inputs/dixtral-summary-input-parity.json)
+
+PhaseCoder RSL2019 개발 음원에서는 14,876개 녹음, 119,803개 구간을 추론한 다음 2채널 WAV를 만났습니다. `RSL_100_210_F001_30.wav`의 크기는 98,247샘플 × 2채널입니다. 재개 코드는 네 마이크의 원음이 없는 파일을 별도로 기록합니다. 이미 처리한 구간은 원음 해시를 대조한 뒤 건너뜁니다. [중단 시점과 처리된 녹음 목록](evidence/inputs/rsl-dev-stereo-interruption.json) · [재개 전후 파일 하나에서의 출력 대조](evidence/inputs/rsl-dev-coverage-pilot.json)

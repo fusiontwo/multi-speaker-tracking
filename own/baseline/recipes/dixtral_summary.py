@@ -17,6 +17,7 @@ os.environ['DIXTRAL_MODEL'] = str(root / 'models/dixtral')
 from pipeline import DixtralDemoProcessor
 from data.local_datasets import TS_QA_Dataset
 from data.collators import DataCollatorQA
+from txt_norm import get_text_norm
 
 parser = argparse.ArgumentParser()
 parser.add_argument('cutset', type=Path)
@@ -49,8 +50,9 @@ if args.encoder_batch:
             chunks.append(result.last_hidden_state)
         return BaseModelOutput(last_hidden_state=torch.cat(chunks,dim=0))
     processor.model.audio_tower.forward=encode_windows
-dataset = TS_QA_Dataset([cuts], audio_cache_size=1, feature_extractor=processor.processor.feature_extractor)
-collator = DataCollatorQA(processor=processor.processor, max_length=1000, model_id='Dixtral_QA',
+dataset = TS_QA_Dataset([cuts], audio_cache_size=1, feature_extractor=processor.processor.feature_extractor,
+                        text_norm=get_text_norm('whisper_nsf'), global_lang_id='en')
+collator = DataCollatorQA(processor=processor.processor, max_length=1000, model_id='mistralai/Voxtral-Mini-3B-2507',
                           prep_for_generate=True, num_soft_prompts=0)
 args.output.mkdir(exist_ok=args.resume, parents=True)
 command=[sys.executable,*[arg for arg in sys.argv if arg!='--resume']]

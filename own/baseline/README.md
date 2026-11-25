@@ -176,6 +176,7 @@ python tools/fetch_reference_assets.py rsl-vad
 JAX_PLATFORMS=cpu "$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py rsl "$r/outputs/new-phase-rsl-release"
 "$r/env/phasecoder/bin/python" recipes/phasecoder_rsl_vad_diagnostic.py "$r/outputs/new-phase-rsl-release"
 "$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py rsl_dev "$r/outputs/new-phase-rsl-dev"
+"$r/env/phasecoder/bin/python" recipes/phasecoder_rsl_dev_summary.py "$r/outputs/new-phase-rsl-dev"
 "$r/env/lseend/bin/python" recipes/lseend_oracle_sad.py "$r/outputs/new-lseend-ami" "$r/outputs/new-lseend-ami-sad" --expected 16
 python tools/verify_evidence.py
 ```
@@ -213,6 +214,7 @@ MOSS_PYTHON="$r/env/moss-independent/bin/python" bash recipes/moss_aishell.sh "$
 ```bash
 "$r/env/data/bin/python" tools/verify_sox_dither.py
 "$r/env/community/bin/python" tools/verify_msd_speaker_assignments.py
+python tools/verify_msd_reference_releases.py
 ```
 
 Dixtral의 독립 실행은 `bash recipes/frozen_environment.sh dixtral-gpu dixtral-independent`로 환경을 준비합니다. `python tools/repeat_dixtral.py`는 758개 요약의 첫 전체 점수가 사전에 정한 오차 이내일 때 같은 원음에서 독립 디코딩합니다.

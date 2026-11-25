@@ -46,6 +46,25 @@ def prepare(folder, rows, dataset, split):
         (folder / name).write_text('\n'.join(lines)+'\n')
 
 
+def validation_set(folder, d):
+    feat = d['feat']
+    return KaldiDiarizationDataset(data_dir=str(folder),data_type='val',chunk_size=d['val_chunk_size'],
+        chunk_step=d['val_chunk_step'],context_size=d['context_recp'],input_transform=d['feat_type'],
+        frame_size=feat['win_length'],frame_shift=feat['hop_length'],subsampling=d['subsampling'],
+        rate=feat['sample_rate'],label_delay=d['label_delay'],n_speakers=d['num_speakers'],
+        use_last_samples=d['use_last_samples'],shuffle=d['shuffle'])
+
+
+def load_model(cfg):
+    d = cfg['data']
+    net = OnlineConformerRetentionDADiarization(n_speakers=d['num_speakers'],
+        in_size=(2*d['context_recp']+1)*d['feat']['n_mels'],**cfg['model']['params']).eval()
+    raw = torch.load(ROOT/'models/lseend/ami.ckpt',map_location='cpu')
+    params = {k.removeprefix('model.').replace('dec.attractor_decoder.layers.','dec.layers.'):v for k,v in raw.items()}
+    net.load_state_dict(params,strict=True)
+    return net
+
+
 def run():
     parser = argparse.ArgumentParser()
     parser.add_argument('output', type=Path)
@@ -65,18 +84,9 @@ def run():
         cfg = hyperpyyaml.load_hyperpyyaml(f)
     d = cfg['data']
     d['val_data_dir'] = str(dest)
-    feat = d['feat']
-    test = KaldiDiarizationDataset(data_dir=str(dest),data_type='val',chunk_size=d['val_chunk_size'],
-        chunk_step=d['val_chunk_step'],context_size=d['context_recp'],input_transform=d['feat_type'],
-        frame_size=feat['win_length'],frame_shift=feat['hop_length'],subsampling=d['subsampling'],
-        rate=feat['sample_rate'],label_delay=d['label_delay'],n_speakers=d['num_speakers'],
-        use_last_samples=d['use_last_samples'],shuffle=d['shuffle'])
+    test = validation_set(dest, d)
     assert len(test)==len(rows) and d['label_delay']==0
-    net = OnlineConformerRetentionDADiarization(n_speakers=d['num_speakers'],
-        in_size=(2*d['context_recp']+1)*feat['n_mels'],**cfg['model']['params']).eval()
-    raw = torch.load(ROOT/'models/lseend/ami.ckpt',map_location='cpu')
-    params = {k.removeprefix('model.').replace('dec.attractor_decoder.layers.','dec.layers.'):v for k,v in raw.items()}
-    net.load_state_dict(params,strict=True)
+    net = load_model(cfg)
     for i in range(len(test)):
         x,_,uri = test[i, cfg['training']['seed']]
         print('inference',uri,tuple(x.shape),flush=True)

@@ -13,3 +13,5 @@
 현재 판정은 데이터 단계의 **BLOCKED**입니다. 완전한 SMS-WSJ test_eval92 또는 공식 생성에 사용할 수 있는 WSJ 원음이 있으면 [전체 분리 레시피](../recipes/arraydps_full.sh)로 진행할 수 있습니다. 검색 API와 ZIP 디렉터리 조사 결과는 [실행 증거 압축 파일](execution.tar.gz)의 docs 아래에 있습니다.
 
 추가 대조에서 WSJ0-2mix 공개 ZIP에 440–447번 화자 전원이 포함되어 있음을 확인했습니다. 파일명 접두부는 이 화자들의 `c02`·`o03`이었고, ArrayDPS 저자 예시에 등장하는 서로 다른 `c04` 발화 16개의 일치 수는 0개였습니다. 별도의 WSJ+WHAMR 시험 ZIP 2,547개 항목에서도 이 16개 원발화 ID를 확인하지 못했습니다. [WSJ0 ZIP의 화자·발화별 대조](inputs/arraydps-source-coverage.json) · [WHAMR 시험 배포본 대조](inputs/arraydps-whamr.json)
+
+필요한 WSJ0 원음은 Sennheiser 녹음입니다. LDC의 해당 배포 번호는 LDC93S6B이고, 단일 채널 16비트 16 kHz SPHERE 형식입니다. SMS-WSJ 생성 코드는 평가용으로 `11-13.1/wsj0/doc/indices/test/nvp/si_et_20.ndx`를 선택합니다. 배포에 접근 가능한 경우 이 인덱스로 필요한 발화를 식별할 수 있습니다. [LDC93S6B 배포 및 이용 조건](https://catalog.ldc.upenn.edu/LDC93S6B) · [SMS-WSJ 인덱스 정의](https://github.com/fgnt/sms_wsj/blob/master/sms_wsj/database/wsj/create_json.py)
