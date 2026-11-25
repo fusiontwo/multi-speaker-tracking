@@ -38,6 +38,14 @@ def verify(directory):
         check(row["evidence"], row["evidence_sha256"])
         if row["grade"] != grades[row["model"]]["grade"]:
             raise ValueError(f"Score grade disagrees with ledger: {row['model']}")
+    patse = directory/"patse_completed72_inputs_vad.json"
+    if any(Path(name).resolve() == patse.resolve() for name in grades["patse"]["evidence_sha256"]):
+        extractions = json.loads(patse.read_text())
+        if len(extractions["meetings"]) != extractions["recordings"]:
+            raise ValueError("Incomplete PATSE extraction receipt")
+        for key, recording in extractions["meetings"].items():
+            name = directory.parent/"patse_full"/(Path(key).stem+".json")
+            check(str(name.resolve().relative_to(Path.cwd())), recording["prediction_sha256"])
     additional = directory/"local_training_checkpoints.json"
     training = json.loads(additional.read_text()) if additional.is_file() else []
     for row in training:
