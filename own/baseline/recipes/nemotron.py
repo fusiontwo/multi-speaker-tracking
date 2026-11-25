@@ -9,12 +9,13 @@ parser = argparse.ArgumentParser()
 parser.add_argument('channel',choices=['smoke','pair','sdm','ihm','ali-far','ali-near','nsf-sc','nsf-mhm'])
 parser.add_argument('output',type=Path)
 parser.add_argument('--latency', choices=['30.4','1.04','0.64','0.32'],default='30.4')
+parser.add_argument('--feature-budget',type=float,help='duration bound for the official memory-safe frontend. The upstream default is 36000 s')
 args = parser.parse_args()
 root = (Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 args.output = args.output.resolve()
 args.output.mkdir(parents=True,exist_ok=False)
 if args.channel.startswith(('ali-','nsf-')):
-    manifest_name = 'mhm.json' if args.channel=='nsf-mhm' else 'manifest.json'
+    manifest_name = {'nsf-mhm':'mhm.json','ali-near':'ali-mhm.json'}.get(args.channel,'manifest.json')
     rows = json.loads((root/'data/nemotron-eval'/manifest_name).read_text())
     selected = [r for r in rows if r['condition']==args.channel]
     assert len(selected)==(160 if args.channel.startswith('nsf-') else 20)
@@ -40,10 +41,11 @@ with manifest.open('w') as f:
             duration=min(30,row['frames']/16000) if args.channel in ('smoke','pair') else row['frames']/16000,
             rttm_filepath=str(ref),text='-',label='infer'))+'\n')
 fifo,chunk,right,update={'30.4':(40,340,40,300),'1.04':(264,9,4,222),'0.64':(264,6,2,222),'0.32':(264,3,1,222)}[args.latency]
+feature_budget=args.feature_budget if args.feature_budget is not None else (30 if args.channel=='pair' else 3000)
 script=root/'src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py'
 cmd=[sys.executable,str(script),'model_path='+str(root/'models/nemotron/Nemotron-3-Diarization.nemo'),
      'dataset_manifest='+str(manifest),'batch_size=32','collar=0','ignore_overlap=false','precision=bf16',
-     'compile_encoder=false',f"max_batch_dur={30 if args.channel=='pair' else 3000}",'chunk_left_context=0','spkcache_len=264',f'chunk_len={chunk}',f'chunk_right_context={right}',
+     'compile_encoder=false',f'max_batch_dur={feature_budget}','chunk_left_context=0','spkcache_len=264',f'chunk_len={chunk}',f'chunk_right_context={right}',
      f'fifo_len={fifo}',f'spkcache_update_period={update}','out_rttm_dir='+str(args.output/'rttm'),
      'out_preds_tensors='+str(args.output/'predictions.pt')]
 (args.output/'command.json').write_text(json.dumps(cmd,indent=2)+'\n')

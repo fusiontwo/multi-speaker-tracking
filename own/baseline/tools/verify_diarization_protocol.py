@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import requests
 
 import soundfile as sf
 from pyannote.core import Segment,Timeline
@@ -13,8 +14,18 @@ base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
 rev='0c6d72ac70c2dca2b11b236f5ca3d54d0c133109'
 records=[]
+stored=base/'evidence/inputs/pyannote-scorer-protocol.json'
+expected={r['dataset']:r['published_files'] for r in json.loads(stored.read_text())} if stored.exists() else {}
 for key in ['AMI','AMI-SDM','AISHELL','AliMeeting']:
     files=[root/'docs'/('pyannote-v3-'+key+suffix) for suffix in ('.rttm','.eval')]
+    for p in files:
+        if not p.exists():
+            url=f'https://raw.githubusercontent.com/pyannote/hf-speaker-diarization-3.1/{rev}/reproducible_research/{key}.SpeakerDiarization.Benchmark.test{p.suffix}'
+            res=requests.get(url,timeout=45)
+            res.raise_for_status()
+            p.write_bytes(res.content)
+        if key in expected:
+            assert hashlib.sha256(p.read_bytes()).hexdigest()==expected[key][p.name]
     hypo=load_rttm(files[0])
     table={}
     for line in files[1].read_text().splitlines():

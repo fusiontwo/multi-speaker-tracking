@@ -1,5 +1,6 @@
 """Assemble results from raw-run evidence and refuse incomplete split comparisons."""
 import csv
+from functools import lru_cache
 import hashlib
 import json
 import re
@@ -13,14 +14,19 @@ SOURCES=json.loads((BASE/'locks/sources.json').read_text())
 AMI=json.loads((BASE/'evidence/inputs/ami-recordings.json').read_text())
 rows=[]
 
+@lru_cache(maxsize=None)
+def file_hash(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest()
 
-def add(model,dataset,condition,metric,target,actual,status,evidence,independent='',notes='',independent_value=None):
+
+def add(model,dataset,condition,metric,target,actual,status,evidence,independent='',notes='',independent_value=None,checkpoint=None):
     direct = {'lseend': 'lseend/ami.ckpt', 'arraydps': 'arraydps/model_ckpt.pt'}
     if model in direct:
         ckpt = json.loads((BASE/'locks/direct.json').read_text())[direct[model]]['sha256']
     else:
         ckpt = HUB[model]['revision'] if model in HUB else SOURCES[model]['commit']
-    rows.append(dict(model=model,checkpoint=ckpt,dataset=dataset,condition=condition,metric=metric,
+    rows.append(dict(model=model,checkpoint=checkpoint or ckpt,dataset=dataset,condition=condition,metric=metric,
         published=target,observed=actual,delta=None if actual is None else actual-target,status=status,
         evidence=evidence,independent=independent,independent_observed=independent_value,notes=notes))
 
@@ -35,6 +41,8 @@ def confirm_ami(folder,chan,engine):
             p=Path(row['audio_filepath'])
             v=expected[p.stem]
             assert p.resolve()==(ROOT/'data/ami'/v['file']).resolve() and row['duration']==v['frames']/16000
+            assert file_hash(p.resolve())==v['sha256']
+            assert Path(row['rttm_filepath']).resolve()==(ROOT/'src/forced/AMI/test'/(p.stem+'.rttm')).resolve()
         assert {p.stem for p in (folder/'rttm').glob('*.rttm')}==set(expected)
         assert 'No saved prediction tensors found' in (ROOT/'logs'/(folder.name+'.log')).read_text()
         cmd=json.loads((folder/'command.json').read_text())
@@ -47,7 +55,7 @@ def confirm_ami(folder,chan,engine):
             assert hashlib.sha256((folder/(row['uri']+'.rttm')).read_bytes()).hexdigest()==row['output_sha256']
 
 
-def evaluate(model,dataset,condition,expected,run,repeat,validate):
+def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=''):
     folder=OUT/run
     second=OUT/repeat if repeat else None
     raw,rep={},{}
@@ -69,25 +77,27 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate):
                     assert (ROOT/'env'/env_name/'pyvenv.cfg').is_file()
                     assert str(ROOT/'env'/env_name/'lib') in (ROOT/'logs'/(folder_name+'.log')).read_text()
             outcome='FULLY_REPRODUCED' if passed(rep) else 'INDEPENDENT_MISMATCH'
+    if raw and protocol_note and outcome!='SCORE_MISMATCH':outcome='PROTOCOL_UNVERIFIED'
     for k,t in expected.items():
-        add(model,dataset,condition,k,t,raw.get(k),outcome,run if raw else '',repeat if rep else '',independent_value=rep.get(k))
+        add(model,dataset,condition,k,t,raw.get(k),outcome,run if raw else '',repeat if rep else '',notes=protocol_note,independent_value=rep.get(k))
 
 
 for channel,reference in [('sdm',19.9),('ihm',17.0)]:
     evaluate('community','AMI test',channel,{'DER_percent':reference},'community-'+channel,
              'community-independent-'+channel,lambda d:confirm_ami(d,channel,'community'))
-for channel,dataset,ref in [('aishell4','AISHELL-4 test',11.7),('alimeeting','AliMeeting test channel 1',20.3)]:
+for channel,dataset,ref,expected_n in [('aishell4','AISHELL-4 test',11.7,20),('alimeeting','AliMeeting test channel 1',20.3,20),
+                                     ('voxconverse','VoxConverse v0.3 test',11.2,232)]:
     folder=OUT/('community-'+channel)
     val=None
     if (folder/'score.json').exists():
         records=json.loads((folder/'recordings.json').read_text())
-        assert len(records)==len({i['uri'] for i in records})==20
+        assert len(records)==len({i['uri'] for i in records})==expected_n
         val=json.loads((folder/'score.json').read_text())['DER_percent']
     add('community',dataset,'collar 0, overlap included','DER_percent',ref,val,
         'NOT_EVALUATED' if val is None else ('SCORE_MISMATCH' if abs(val-ref)>.10 else 'AWAITING_INDEPENDENT_RUN'),folder.name)
 for dataset,ref,licensed in [('AVA-AVD',44.6,False),('CALLHOME Part 2',26.7,True),('DIHARD 3 full',20.2,True),
                             ('Ego4D dev',46.8,True),('MSDWild',22.8,False),('RAMC',20.8,False),
-                            ('REPERE phase2',8.9,True),('VoxConverse v0.3',11.2,False)]:
+                            ('REPERE phase2',8.9,True)]:
     add('community',dataset,'collar 0, overlap included','DER_percent',ref,None,
         'BLOCKED' if licensed else 'NOT_EVALUATED','',notes='Complete licensed audio unavailable in this workspace.' if licensed else '')
 # The pinned evaluation card also lists full-set speaker counting metrics.
@@ -98,7 +108,8 @@ def confirm_nemo(folder,channel):
     if channel in ('sdm','ihm'):
         return confirm_ami(folder,channel,'nemo')
     rows=[json.loads(s) for s in (folder/'audio.jsonl').read_text().splitlines()]
-    roster={r['session']:r for r in json.loads((ROOT/'data/nemotron-eval'/('mhm.json' if channel=='nsf-mhm' else 'manifest.json')).read_text()) if r['condition']==channel}
+    filename={'nsf-mhm':'mhm.json','ali-near':'ali-mhm.json'}.get(channel,'manifest.json')
+    roster={r['session']:r for r in json.loads((ROOT/'data/nemotron-eval'/filename).read_text()) if r['condition']==channel}
     assert len(rows)==len(roster)==(160 if channel.startswith('nsf-') else 20)
     assert {p.stem for p in (folder/'rttm').glob('*.rttm')}==set(roster)
     for r in rows:
@@ -106,6 +117,8 @@ def confirm_nemo(folder,channel):
         verified=roster[p.stem]
         assert p.resolve()==Path(verified['file']).resolve()
         assert Path(r['rttm_filepath']).resolve()==Path(verified['ref']).resolve()
+        assert file_hash(p.resolve())==verified['sha256']
+        assert file_hash(Path(r['rttm_filepath']).resolve())==verified['reference_sha256']
         assert r['duration']==verified['frames']/16000
     assert 'No saved prediction tensors found' in (ROOT/'logs'/(folder.name+'.log')).read_text()
 section=''
@@ -125,7 +138,7 @@ for line in (ROOT/'models/nemotron/README.md').read_text().splitlines():
     primary='nemo-sdm-tiled' if (channel,latency)==('sdm','30.4') else f'nemo-{channel}-{latency}'
     if channel:
         evaluate('nemotron',section,latency+' s',metrics,primary,f'nemo-independent-{channel}-{latency}',
-                 lambda d:confirm_nemo(d,channel))
+                 lambda d:confirm_nemo(d,channel),'Eight meetings have unequal headset lengths. Pad silent tail to the longest input; author mix bytes unavailable.' if channel=='ali-near' else '')
     else:
         for k,t in metrics.items():
             add('nemotron',section,latency+' s',k,t,None,'BLOCKED','',notes='Complete licensed evaluation audio unavailable in this workspace.')
@@ -134,6 +147,18 @@ assert len(list(ls.glob('*.h5')))==16
 add('lseend','AMI eval','mixed headsets, 8 kHz, no median filter','DER_percent',20.76,
     json.loads((ls/'score.json').read_text())['DER_percent'],'SCORE_MISMATCH',ls.name,
     notes='Author demo RTTM exact. Paper-era vs current logits exact on IS1009a. Cause of full-set difference unconfirmed.')
+dev=OUT/'ls-ami-dev'
+dev_score=None
+if (dev/'score.json').exists():
+    assert len(list(dev.glob('*.h5')))==18
+    dev_score=json.loads((dev/'score.json').read_text())['DER_percent']
+add('lseend','AMI dev','mixed headsets, 8 kHz, no median filter','DER_percent',20.97,dev_score,
+    'NOT_EVALUATED' if dev_score is None else 'SCORE_MISMATCH' if abs(dev_score-20.97)>.1 else 'AWAITING_INDEPENDENT_RUN',dev.name)
+for corpus,ref,ckpt,settings in [('CALLHOME Part 2',12.11,'ch','8 kHz, 0.25 s collar, median filter'),
+         ('DIHARD II eval',27.58,'dih2','8 kHz, no median filter'),('DIHARD III eval',19.61,'dih3','8 kHz, no median filter')]:
+    digest=json.loads((BASE/'locks/direct.json').read_text())[f'lseend/{ckpt}.ckpt']['sha256']
+    add('lseend',corpus,settings,'DER_percent',ref,None,'BLOCKED','',checkpoint=digest,
+        notes='Published checkpoint verified. Complete licensed evaluation recordings unavailable in this workspace.')
 for condition,target,path,second in [('AMI SDM',14.0,'diarizen-gpu-batch4-sdm','diarizen-independent-sdm-3'),
                                      ('AliMeeting test',12.5,'diarizen-alimeeting','diarizen-independent-alimeeting'),
                                      ('AISHELL-4 test',9.8,'diarizen-aishell4','diarizen-independent-aishell4')]:

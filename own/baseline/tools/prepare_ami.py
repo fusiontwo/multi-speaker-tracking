@@ -12,9 +12,10 @@ BASE = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('shards', type=Path)
 parser.add_argument('output', type=Path)
+parser.add_argument('--split',choices=['test','dev'],default='test')
 args = parser.parse_args()
-lock = json.loads((BASE / 'locks/ami-audio.json').read_text())
-roster = set((BASE / '.artifacts/src/ami/lists/test.meetings.txt').read_text().split())
+lock = json.loads((BASE / 'locks'/('ami-audio.json' if args.split=='test' else 'ami-dev-ihm.json')).read_text())
+roster = set((BASE/'.artifacts/src/ami/lists'/(args.split+'.meetings.txt')).read_text().split())
 entries = []
 for shard in lock['files']:
     path = args.shards / shard['rfilename']
@@ -33,7 +34,7 @@ for shard in lock['files']:
         dest.write_bytes(audio['bytes'])
         entries.append(dict(session=session, channel=condition, file=str(dest.relative_to(args.output)),
                             sha256=hashlib.sha256(audio['bytes']).hexdigest(), frames=info.frames))
-for channel in ['ihm','sdm']:
+for channel in (['ihm','sdm'] if args.split=='test' else ['ihm']):
     ids = [e['session'] for e in entries if e['channel'] == channel]
     assert len(ids) == len(roster) and set(ids) == roster
 (args.output / 'manifest.json').write_text(json.dumps(entries,indent=2)+'\n')

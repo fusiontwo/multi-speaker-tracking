@@ -125,3 +125,23 @@ PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder
 ```
 
 DiCoW의 회의 단위 실행은 원본 회의 전체와 그 화자를 한 번에 디코딩합니다. 마지막 단계에서 공식 집계 함수가 전체 단어 수와 오류 수로 tcpWER를 계산합니다. 중간 회의의 점수는 전체 결과표에서 제외합니다.
+
+```bash
+python tools/fetch_dataset.py locks/ami-dev-ihm.json "$r/data/ami-dev/shards"
+"$r/env/data/bin/python" tools/prepare_ami.py "$r/data/ami-dev/shards" "$r/data/ami-dev" --split dev
+"$r/env/lseend/bin/python" recipes/lseend_ami.py "$r/outputs/new-lseend-dev" --split dev
+python tools/verify_lseend_rosters.py
+python tools/fetch_dataset.py locks/voxconverse-audio.json "$r/data/voxconverse"
+"$r/env/data/bin/python" tools/prepare_voxconverse.py
+"$r/env/community/bin/python" recipes/ami.py community voxconverse "$r/outputs/new-community-vox"
+"$r/env/community/bin/python" tools/verify_diarization_protocol.py
+"$r/env/data/bin/python" tools/prepare_ali_mhm.py
+"$r/env/data/bin/python" tools/prepare_moss_alimeeting.py
+"$r/env/moss/bin/python" recipes/moss_release_eval.py alimeeting "$r/outputs/new-moss-ali"
+"$r/env/moss/bin/python" recipes/moss_release_eval.py alimeeting "$r/outputs/new-moss-ali" --score
+"$r/env/nemotron/bin/python" recipes/nemo_frontend_compare.py "$r/outputs/new-nemo-frontends.json"
+PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder_restore_check.py
+"$r/env/data/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/new-phase-locata"
+```
+
+RSL2019, VoxConverse, AMI 개발 분할도 이 호스트에서는 재취득 가능한 원음을 RAM에 캐시합니다. 재부팅 후에는 원음 취득 명령을 다시 실행해야 합니다. 코드·가중치·결과·해시는 영구 저장소에 보존합니다.

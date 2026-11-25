@@ -6,8 +6,7 @@ from phasecoder_jax import checkpoint_utils,utils
 
 def azimuth_probabilities(net,geometry,pcm,sr):
     x=pcm.astype(np.float32)
-    if np.issubdtype(pcm.dtype,np.integer):
-        x/=float(-int(np.iinfo(pcm.dtype).min))
+    # The publisher's real-WAV Colab option casts scipy.io.wavfile samples directly.
     common=gcd(sr,16000)
     x=resample_poly(x,16000//common,sr//common,axis=0)
     n=len(x)//4000

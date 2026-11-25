@@ -9,7 +9,7 @@ import sys
 from moss import ReleaseDecoder
 
 parser=argparse.ArgumentParser()
-parser.add_argument('dataset',choices=['movies','aishell','google'])
+parser.add_argument('dataset',choices=['movies','aishell','google','alimeeting'])
 parser.add_argument('output',type=Path)
 parser.add_argument('--start',type=int,default=0)
 parser.add_argument('--count',type=int)
@@ -20,12 +20,18 @@ parser.add_argument('--device',default='auto')
 args=parser.parse_args()
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
-folder=root/'data'/('moss-'+args.dataset)/'validation'
-rows=[json.loads(s) for s in (folder/'metadata.jsonl').read_text().splitlines()]
-expected={'movies':800,'aishell':20,'google':25}[args.dataset]
+if args.dataset=='alimeeting':
+    folder=root/'data/alimeeting/far_mean'
+    metadata=folder.parent/'moss-far-mean.jsonl'
+else:
+    folder=root/'data'/('moss-'+args.dataset)/'validation'
+    metadata=folder/'metadata.jsonl'
+rows=[json.loads(s) for s in metadata.read_text().splitlines()]
+expected={'movies':800,'aishell':20,'google':25,'alimeeting':20}[args.dataset]
 assert len(rows)==len({r['file_name'] for r in rows})==expected
-lock=json.loads((base/'locks'/('moss-'+args.dataset+'.json')).read_text())
-files={m['rfilename']:m for m in lock['files']}
+if args.dataset!='alimeeting':
+    lock=json.loads((base/'locks'/('moss-'+args.dataset+'.json')).read_text())
+    files={m['rfilename']:m for m in lock['files']}
 args.output.mkdir(exist_ok=True,parents=True)
 def target(row):
     return args.output/(Path(row['file_name']).stem+'.json')
@@ -69,7 +75,8 @@ else:
     for row in rows[args.start:(args.start+args.count if args.count else None)]:
         p=folder/row['file_name']
         sha=hashlib.sha256(p.read_bytes()).hexdigest()
-        assert sha==files['validation/'+row['file_name']]['lfs']['sha256']
+        expected_sha=row['sha256'] if args.dataset=='alimeeting' else files['validation/'+row['file_name']]['lfs']['sha256']
+        assert sha==expected_sha
         dest=target(row)
         if dest.exists():raise FileExistsError(dest)
         result=decoder.transcribe(p,5120 if args.dataset=='movies' else 65536)

@@ -12,7 +12,7 @@ import torch
 
 parser = argparse.ArgumentParser()
 parser.add_argument('model', choices=['community', 'diarizen', 'diarizen-v2'])
-parser.add_argument('mode', choices=['smoke', 'sdm', 'ihm', 'aishell4', 'alimeeting'])
+parser.add_argument('mode', choices=['smoke', 'sdm', 'ihm', 'aishell4', 'alimeeting','voxconverse'])
 parser.add_argument('output', type=Path)
 parser.add_argument('--diarizen-batch', type=int, help='memory-only segmentation and embedding minibatch override')
 args = parser.parse_args()
@@ -22,6 +22,8 @@ args.output.mkdir(parents=True, exist_ok=False)
 (args.output/'command.json').write_text(json.dumps([sys.executable,*sys.argv],indent=2)+'\n')
 if args.model != 'community' and args.mode == 'ihm':
     parser.error('DiariZen reports AMI-SDM')
+if args.mode=='voxconverse' and args.model!='community':
+    parser.error('VoxConverse is a Community-1 release benchmark')
 if args.model == 'community':
     from pyannote.audio import Pipeline
     from pyannote.audio.core.task import Problem, Resolution, Specifications
@@ -45,6 +47,15 @@ else:
 records = []
 if args.mode == 'smoke':
     inputs = [('EN2002a_30s', root / 'src/diarizen/example/EN2002a_30s.wav')]
+elif args.mode=='voxconverse':
+    corpus=root/'data/voxconverse'
+    rows=json.loads((corpus/'manifest.json').read_text())
+    assert len(rows)==len({r['uid'] for r in rows})==232
+    inputs=[]
+    for r in rows:
+        path=corpus/'audio'/(r['uid']+'.flac')
+        assert hashlib.sha256(path.read_bytes()).hexdigest()==r['lossless_sha256']
+        inputs.append((r['uid'],path))
 elif args.mode in ('aishell4','alimeeting'):
     corpus = 'AISHELL4' if args.mode=='aishell4' else 'AliMeeting'
     reference = root/'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test'/corpus
@@ -103,7 +114,9 @@ if args.model == 'community':
         else:
             import soundfile as sf
             from pyannote.core import Segment,Timeline
-            rttm=root/'data/aishell4/test/TextGrid'/(uri+'.rttm') if args.mode=='aishell4' else reference/'rttm'
+            if args.mode=='voxconverse':rttm=corpus/'refs'/(uri+'.rttm')
+            elif args.mode=='aishell4':rttm=root/'data/aishell4/test/TextGrid'/(uri+'.rttm')
+            else:rttm=reference/'rttm'
             ref=load_rttm(rttm)[uri]
             info=sf.info(audio)
             uem=Timeline([Segment(0,info.frames/info.samplerate)],uri=uri)

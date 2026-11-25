@@ -23,6 +23,9 @@ parser.add_argument('cutset', type=Path)
 parser.add_argument('output', type=Path)
 parser.add_argument('--device', default='cpu')
 parser.add_argument('--pilot', action='store_true')
+parser.add_argument('--encoder-batch',type=int,help='maximum number of independent 30 s audio windows per encoder call')
+parser.add_argument('--start',type=int,default=0)
+parser.add_argument('--count',type=int)
 args = parser.parse_args()
 cuts = CutSet.from_file(args.cutset).to_eager()
 assert len(cuts) == 160
@@ -32,10 +35,24 @@ class MergedQA(DixtralDemoProcessor):
         self._load_model()
         self.model.to(device)
 processor = MergedQA()
+if args.encoder_batch:
+    if args.encoder_batch<1:parser.error('--encoder-batch must be positive')
+    from transformers.modeling_outputs import BaseModelOutput
+    original=processor.model.audio_tower.forward
+    def encode_windows(input_features,stno_mask):
+        assert len(input_features)==len(stno_mask)
+        chunks=[]
+        for i in range(0,len(input_features),args.encoder_batch):
+            selection=slice(i,i+args.encoder_batch)
+            result=original(input_features[selection],stno_mask=stno_mask[selection])
+            chunks.append(result.last_hidden_state)
+        return BaseModelOutput(last_hidden_state=torch.cat(chunks,dim=0))
+    processor.model.audio_tower.forward=encode_windows
 dataset = TS_QA_Dataset([cuts], audio_cache_size=1, feature_extractor=processor.processor.feature_extractor)
 collator = DataCollatorQA(processor=processor.processor, max_length=1000, model_id='Dixtral_QA',
                           prep_for_generate=True, num_soft_prompts=0)
 args.output.mkdir(exist_ok=False, parents=True)
+(args.output/'command.json').write_text(json.dumps([sys.executable,*sys.argv],indent=2)+'\n')
 expected = []
 for cut in cuts:
     for speaker, questions in cut.custom['speakers'].items():
@@ -45,7 +62,8 @@ for cut in cuts:
             expected.append((cut, speaker, refs))
 assert len(expected)==758, len(expected)
 print('verified',len(expected),'recording/speaker pairs',flush=True)
-for cut, speaker, refs in (expected[:1] if args.pilot else expected):
+limit=1 if args.pilot else args.count
+for cut, speaker, refs in expected[args.start:args.start+limit if limit is not None else None]:
     sample = dataset.cut_to_sample(cut, speaker, refs[0])
     del sample['gt_answer']
     batch = collator([sample])
@@ -55,7 +73,8 @@ for cut, speaker, refs in (expected[:1] if args.pilot else expected):
         ids = processor.model.generate(**batch, max_new_tokens=1000, num_beams=1, do_sample=False)
     answer=processor.processor.tokenizer.decode(ids[0,batch['input_ids'].shape[1]:],skip_special_tokens=True)
     output=dict(cut=cut.id, speaker=speaker, prompt=refs[0]['prompt'], refs=[q['gt_answer'] for q in refs],
-                generated=answer, input_audio_sha256=hashlib.sha256(Path(cut.recording.sources[0].source).read_bytes()).hexdigest())
+                generated=answer,device=str(device),encoder_batch=args.encoder_batch,
+                input_audio_sha256=hashlib.sha256(Path(cut.recording.sources[0].source).read_bytes()).hexdigest())
     with (args.output/'predictions.jsonl').open('a') as f:
         f.write(json.dumps(output,ensure_ascii=False)+'\n')
     print(cut.id,speaker,flush=True)

@@ -22,11 +22,11 @@ from metrics import gen_ref, DiarizationErrorRate
 from streaming_infer_dia import OnlineConformerRetentionDADiarization
 
 
-def prepare(folder, rows):
+def prepare(folder, rows, dataset, split):
     tables = {name: [] for name in ('segments','utt2spk','wav.scp','reco2dur')}
     for row in rows:
         uri = row['session']
-        audio = ROOT / 'data/ami' / row['file']
+        audio = dataset / row['file']
         assert hashlib.sha256(audio.read_bytes()).hexdigest() == row['sha256']
         wav = folder / (uri + '.wav')
         subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-i',str(audio),
@@ -35,7 +35,7 @@ def prepare(folder, rows):
         assert info.channels == 1 and info.samplerate == 8000
         tables['wav.scp'].append(f'{uri} {wav}')
         tables['reco2dur'].append(f'{uri} {info.frames/8000:.8f}')
-        ref = ROOT / 'src/ami/only_words/rttms/test' / (uri+'.rttm')
+        ref = ROOT / 'src/ami/only_words/rttms' / split / (uri+'.rttm')
         for idx,line in enumerate(ref.read_text().splitlines()):
             fields = line.split()
             key = f'{uri}-{idx}'
@@ -50,14 +50,17 @@ def run():
     parser = argparse.ArgumentParser()
     parser.add_argument('output', type=Path)
     parser.add_argument('--pilot', action='store_true')
+    parser.add_argument('--split',choices=['test','dev'],default='test')
     args = parser.parse_args()
     dest = args.output.resolve()
     dest.mkdir(parents=True,exist_ok=False)
-    rows = [r for r in json.loads((ROOT/'data/ami/manifest.json').read_text()) if r['channel']=='ihm']
-    assert len(rows)==16 and set(r['session'] for r in rows)==set((ROOT/'src/ami/lists/test.meetings.txt').read_text().split())
+    dataset=ROOT/'data'/('ami' if args.split=='test' else 'ami-dev')
+    rows = [r for r in json.loads((dataset/'manifest.json').read_text()) if r['channel']=='ihm']
+    assert len(rows)==(16 if args.split=='test' else 18)
+    assert {r['session'] for r in rows}==set((ROOT/'src/ami/lists'/(args.split+'.meetings.txt')).read_text().split())
     if args.pilot:
         rows = [min(rows, key=lambda r:r['frames'])]
-    prepare(dest, rows)
+    prepare(dest, rows, dataset, args.split)
     with (SOURCE/'conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml').open() as f:
         cfg = hyperpyyaml.load_hyperpyyaml(f)
     d = cfg['data']

@@ -43,6 +43,7 @@ for p in (root/'outputs').glob('moss-*/*.json'):
 inputs=[p for p in (root/'data').glob('*/manifest.json')]
 inputs.extend((root/'data/nemotron-eval').glob('*.json'))
 inputs.extend((root/'data/alimeeting').glob('annotations.json'))
+inputs.extend((root/'data/alimeeting').glob('moss-far-mean.jsonl'))
 inputs.extend((root/'data/manifests').rglob('*.jsonl.gz'))
 inputs.extend((root/'data/manifests-diar').rglob('*.jsonl.gz'))
 for p in set(inputs):
