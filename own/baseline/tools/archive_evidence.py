@@ -52,6 +52,9 @@ for p in (root/'outputs').glob('spatex-doa/*/*/*'):
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
 inputs=[p for p in (root/'data').glob('*/manifest.json')]
+inputs.extend((root/'data/phase-locata-task3').glob('*-recording*.json'))
+for p in (root/'staging/raw-inputs').glob('*.json'):
+    members.append((str(p.relative_to(root)),p,False))
 inputs.extend((root/'data/ava-avd/fixed-window').glob('*.json'))
 inputs.extend((root/'data/diarization-benchmarks').glob('*/*.json'))
 inputs.extend((root/'data').glob('*/origin.json'))
@@ -59,6 +62,8 @@ inputs.extend((root/'data/nemotron-eval').glob('*.json'))
 inputs.extend((root/'data/diarizen-nsf-reference').glob('*.rttm'))
 inputs.extend((root/'data/arraydps').rglob('*manifest.json'))
 inputs.extend((root/'data/arraydps').glob('merl-originals.json'))
+for speakers in (2,3):
+    inputs.extend((root/f'data/arraydps/merl-{speakers}mix-test').glob('manifest.json'))
 inputs.extend((root/'data/alimeeting').glob('annotations.json'))
 inputs.extend((root/'data/alimeeting').glob('moss-far-mean.jsonl'))
 inputs.extend((root/'data/manifests').rglob('*.jsonl.gz'))

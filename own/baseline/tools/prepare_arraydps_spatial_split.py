@@ -92,7 +92,9 @@ def main():
             assert all(checksum(d / v['file']) == v['sha256'] for v in row['files'].values())
             records.append(row)
         assert len({r['id'] for r in records}) == 3000
-        (dest / 'manifest.json').write_text(json.dumps(records) + '\n')
+        temporary = dest / 'manifest.partial'
+        temporary.write_text(json.dumps(records) + '\n')
+        temporary.replace(dest / 'manifest.json')
 
 
 if __name__ == '__main__':

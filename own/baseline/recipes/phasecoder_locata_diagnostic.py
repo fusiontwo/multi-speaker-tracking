@@ -10,12 +10,13 @@ import soundfile as sf
 parser=argparse.ArgumentParser()
 parser.add_argument('run',type=Path)
 parser.add_argument('--pilot',action='store_true')
+parser.add_argument('--appendix-grid',action='store_true')
 args=parser.parse_args()
 root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 data=root/'data/locata'
 rows=json.loads((args.run/'recordings.json').read_text())
 assert len(rows)==(1 if args.pilot else 31)
-bins=np.linspace(0,360,37,endpoint=False)
+bins=np.linspace(-180,180,37) if args.appendix_grid else np.linspace(0,360,37,endpoint=False)
 report=[]
 def time_of_day(row):
     return row['hour']*3600+row['minute']*60+row['second']
@@ -67,7 +68,7 @@ def summarize(items):
     return dict(recordings=len(items),single_active_valid_centers=val,detected=det,
                 MAE_detected_deg=sum(r['sum_angular_error'] for r in items)/det if det else None,
                 Acc10_all_valid_percent=100*sum(r['correct_within_10'] for r in items)/val if val else None)
-doc=dict(protocol='Diagnostic: one labeled speaker at window center; closest valid tracking time; Cartesian model geometry; notebook bins; missed source counts against Acc10.',per_recording=report,
+doc=dict(protocol='One labeled speaker at window center, closest valid tracking time, Cartesian geometry. Missed source counts against Acc10.',angle_bins_degrees=bins.tolist(),per_recording=report,
          summary={task:summarize([r for r in report if '/'+task+'/' in r['source']]) for task in ('task1','task2')})
 (args.run/'single-active-diagnostic.json').write_text(json.dumps(doc,indent=2)+'\n')
 print(doc['summary'])

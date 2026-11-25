@@ -1,5 +1,29 @@
 # 공식 음성 베이스라인 재현
 
+### PhaseCoder의 방위각과 원음 검증
+
+아래 명령은 배포 가중치로 독립 방위각 대조와 논문 Figure 4 궤적 대조를 실행합니다. 입력은 새로 확보한 WSJ0 개발 음원과 LOCATA 발행처 원음입니다. RSL 명령은 방위각 검증을 마친 배포 모델에 PCM16의 full-scale 변환을 적용합니다. 모드별 WebRTC 점수는 발화 마스크가 확인될 때까지 진단값으로 기록합니다.
+
+```bash
+r=$(realpath .artifacts)
+export PYTHONPATH="$r/src/phasecoder" JAX_PLATFORMS=cpu
+py="$r/env/phasecoder/bin/python"
+"$py" recipes/phasecoder_release_layout.py direction_control "$r/outputs/new-phase-directions"
+"$r/env/data/bin/python" tools/prepare_phase_trajectory.py
+"$r/env/community/bin/python" tools/phasecoder_figure4.py
+"$r/env/data/bin/python" tools/prepare_phase_trajectory.py --recording eval/recording4
+"$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4"
+"$py" recipes/phasecoder_release_layout.py rsl "$r/outputs/new-phase-rsl" --fractional-pcm
+"$r/env/community/bin/python" recipes/phasecoder_rsl_vad_diagnostic.py "$r/outputs/new-phase-rsl" --appendix-grid
+```
+
+현재 장비에서는 새로 받은 NSF-QA 원음 160개와 LOCATA Figure 4 기록 5개를 영구 디스크에 원본 바이트 그대로 복구 가능한 zstd 파일로 보존했습니다. 재부팅 후 임시 파일시스템의 원음을 다시 열 때는 다음 명령을 사용합니다. 해시는 공식 LFS 또는 원본 ZIP 구성원과 대조합니다.
+
+```bash
+python3 tools/cache_official_audio.py nsf-audio
+python3 tools/cache_official_audio.py phase-locata-task3
+```
+
 평가 단위는 모델, 체크포인트, 데이터셋과 split, 평가 조건의 조합입니다. 허용 오차와 독립 재실행 요건은 원본 오디오 평가 전에 커밋한 [판정 기준](PROTOCOL.md)에 있습니다. 모델별 소스와 모든 가중치 SHA-256은 [검증표](evidence/CATALOG.md), 초기화 전 자료 위치와 검증 결과는 [백업 기록](evidence/backup.json)에 있습니다.
 
 [10종 검증 결과](REPORT.md) · [조건별 성능 CSV](evidence/results.csv) · [로그 및 원본 출력 목록](evidence/execution-members.json)

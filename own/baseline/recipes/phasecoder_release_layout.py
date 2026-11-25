@@ -12,10 +12,12 @@ import tempfile
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
 parser=argparse.ArgumentParser()
-parser.add_argument('corpus',choices=['locata','rsl','rsl_dev'])
+parser.add_argument('corpus',choices=['locata','rsl','rsl_dev','gi_control','direction_control','task3_figure'])
 parser.add_argument('output',type=Path)
 parser.add_argument('--pilot',action='store_true')
 parser.add_argument('--odas-frame',action='store_true')
+parser.add_argument('--fractional-pcm',action='store_true')
+parser.add_argument('--reuse-pilot',type=Path)
 args=parser.parse_args()
 repo=root/'src/phasecoder'
 model=repo/'phasecoder_jax/phasecoder_model.py'
@@ -32,6 +34,10 @@ with tempfile.TemporaryDirectory() as folder:
     (temp/'phasecoder_jax/phasecoder_model.py').write_text(source)
     (temp/'checkpoints').symlink_to(repo/'checkpoints',target_is_directory=True)
     extra=(['--pilot'] if args.pilot else [])+(['--odas-frame'] if args.odas_frame else [])
+    if args.fractional_pcm:
+        extra.append('--fractional-pcm')
+    if args.reuse_pilot:
+        extra+=['--reuse-pilot',str(args.reuse_pilot)]
     subprocess.run([sys.executable,str(base/'recipes'/f'phasecoder_{args.corpus}.py'),str(args.output),*extra],
                    env=dict(os.environ,PYTHONPATH=str(temp)),check=True)
 (args.output/'layout.json').write_text(json.dumps(dict(layout='release jnp.repeat',model_sha256=hashlib.sha256(source.encode()).hexdigest(),
