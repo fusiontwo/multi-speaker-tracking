@@ -260,6 +260,10 @@ python3 tools/recover_spatex_demo_audio.py --reassembled "$r/outputs/new-spatex-
 ```bash
 "$r/env/data/bin/python" tools/verify_sox_dither.py
 CUDA_VISIBLE_DEVICES= "$r/env/diarizen-independent/bin/python" recipes/diarizen_sox_segment_probe.py
+"$r/env/lseend/bin/python" tools/compare_lseend_speaker_bounds.py
+"$r/env/community/bin/python" tools/verify_community_ami.py sdm
+CUDA_VISIBLE_DEVICES= "$r/env/nemotron/bin/python" tools/verify_nemo_native_scores.py nemo-ihm-0.32 "$r/outputs/new-nemo-native-score.json"
+python tools/verify_moss_movie_errors.py
 "$r/env/community/bin/python" tools/verify_msd_speaker_assignments.py
 python tools/verify_msd_reference_releases.py
 ```

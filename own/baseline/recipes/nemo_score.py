@@ -43,5 +43,7 @@ for run in args.runs:
                                             [uems[i] for i in ids],collar=0.0,ignore_overlap=False)
             report[f'DER_{low}_{high}_spk_percent']=100*group_der
             report[f'recordings_{low}_{high}_spk']=len(ids)
-    (run/'score.json').write_text(json.dumps(report,indent=2)+'\n')
+    pending=run/'score.json.pending'
+    pending.write_text(json.dumps(report,indent=2)+'\n')
+    pending.replace(run/'score.json')
     print(run,report)

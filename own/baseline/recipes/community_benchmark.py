@@ -143,7 +143,9 @@ def main():
     (dest/'recordings.json').write_text(json.dumps(records,indent=2)+'\n')
     result = dict(DER_percent=score, scorer='DiarizationErrorRate', in_memory=True,
                   source_commit=revision, official_csv=name+'.csv', csv_sha256=digest(dest/(name+'.csv')))
-    (dest/'score.json').write_text(json.dumps(result,indent=2)+'\n')
+    pending = dest/'score.json.pending'
+    pending.write_text(json.dumps(result,indent=2)+'\n')
+    pending.replace(dest/'score.json')
     print(result,flush=True)
 
 

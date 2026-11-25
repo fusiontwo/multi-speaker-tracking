@@ -16,6 +16,7 @@ from arraydps_spatial_score import audio, compare, digest
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--with-original-runtime', action='store_true')
+    parser.add_argument('--with-release-gradient', action='store_true')
     parser.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
     data = ROOT/'data/arraydps/merl-2mix-test/0000'
@@ -23,6 +24,8 @@ def main():
     ref = np.stack([audio(data,manifest['files'][k]) for k in ('s1','s2')])
     mixture = audio(data,manifest['files']['mix'])
     conditions = dict(paper_gpu='arraydps-table2-primary/0000/trial0', readme_gpu='arraydps-readme-example')
+    if args.with_release_gradient:
+        conditions['release_gradient_paper_settings'] = 'arraydps-release-gradient-example'
     if args.with_original_runtime:
         conditions['paper_cpu'] = 'arraydps-table2-equations-original-runtime-trial0'
     records, aligned = {}, {}

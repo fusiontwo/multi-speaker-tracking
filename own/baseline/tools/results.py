@@ -492,11 +492,12 @@ for model in ['community','diarizen','dicow','nemotron','lseend','moss','spatex'
     blocked=sum(any(r['status']=='BLOCKED' for r in group) for group in subsets.values())
     mismatched=sum(any(r['status'] in ('SCORE_MISMATCH','INDEPENDENT_MISMATCH') for r in group) for group in subsets.values())
     pending=sum(any(r['status'] in ('NOT_EVALUATED','AWAITING_INDEPENDENT_RUN','AWAITING_NATIVE_BENCHMARK') for r in group) for group in subsets.values())
+    unverified=sum(any(r['status']=='PROTOCOL_UNVERIFIED' for r in group) for group in subsets.values())
     summary.append(dict(model=model,units=len(subsets),units_with_any_full_split_measurement=sum(
         any(r['observed'] is not None for r in group) for group in subsets.values()),
         fully_reproduced_units=complete,all_tracked_units_fully_reproduced=bool(subsets and complete==len(subsets)),
-        blocked_units=blocked,mismatched_units=mismatched,pending_units=pending,
-        paper_or_release_status='BLOCKED' if blocked==len(subsets) else 'NOT_DEMONSTRATED'))
+        blocked_units=blocked,mismatched_units=mismatched,protocol_unverified_units=unverified,pending_units=pending,
+        paper_or_release_status='BLOCKED' if blocked else 'NOT_DEMONSTRATED'))
 with (BASE/'evidence/model-status.csv').open('w',newline='') as f:
     w=csv.DictWriter(f,fieldnames=summary[0],lineterminator='\n')
     w.writeheader()
