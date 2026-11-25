@@ -17,6 +17,7 @@ parser.add_argument('output',type=Path)
 parser.add_argument('--pilot',action='store_true')
 parser.add_argument('--odas-frame',action='store_true')
 parser.add_argument('--fractional-pcm',action='store_true')
+parser.add_argument('--plot-clock',action='store_true')
 parser.add_argument('--reuse-pilot',type=Path)
 args=parser.parse_args()
 repo=root/'src/phasecoder'
@@ -36,6 +37,9 @@ with tempfile.TemporaryDirectory() as folder:
     extra=(['--pilot'] if args.pilot else [])+(['--odas-frame'] if args.odas_frame else [])
     if args.fractional_pcm:
         extra.append('--fractional-pcm')
+    if args.plot_clock:
+        assert args.corpus == 'task3_figure'
+        extra.append('--plot-clock')
     if args.reuse_pilot:
         extra+=['--reuse-pilot',str(args.reuse_pilot)]
     subprocess.run([sys.executable,str(base/'recipes'/f'phasecoder_{args.corpus}.py'),str(args.output),*extra],

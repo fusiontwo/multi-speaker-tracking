@@ -13,3 +13,7 @@ PhaseCoder v2 Appendix B gives the signed `atan2(y, x)` label and an endpoint-in
 ## LS-EEND AMI speaker limit check
 
 Section III-E uses the maximum speaker count in the training set at inference. Table II and the 136 public AMI training RTTMs put this maximum at five. The released AMI inference YAML sets it to four. Compare these two documented settings on the shortest development meeting, using the verified new 8 kHz input and checkpoint. Compare the first four activity tracks and the extra track at the published threshold. Keep the release setting for the reported benchmark. Do not choose an upper bound using the evaluation DER.
+
+## PhaseCoder Figure 4 time grid
+
+The paper uses 250 ms non-overlapping frames for Table 1 and describes a 160 ms hop for its spatial-token sequence. Of 55 independently digitized Figure 4 marker centers, 51 are within one horizontal pixel of integer multiples of 160 ms from time zero. For this qualitative plot, compare the signed 10-degree output on the identified Task 3 recording at the printed 160 ms spacing. Use the 51 unambiguous centers for the comparison. At each grid instant report all three conventional placements of a 250 ms window (beginning, midpoint, end). Do not fit a time lag or angular offset. Keep Table 1's non-overlapping protocol.

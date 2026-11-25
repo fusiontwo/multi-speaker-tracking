@@ -13,6 +13,7 @@ py="$r/env/phasecoder/bin/python"
 "$r/env/community/bin/python" tools/phasecoder_figure4.py
 "$r/env/data/bin/python" tools/prepare_phase_trajectory.py --recording eval/recording4
 "$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4"
+"$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4-clock" --plot-clock
 "$py" recipes/phasecoder_release_layout.py rsl "$r/outputs/new-phase-rsl" --fractional-pcm
 "$r/env/community/bin/python" recipes/phasecoder_rsl_vad_diagnostic.py "$r/outputs/new-phase-rsl" --appendix-grid
 "$r/env/community/bin/python" recipes/phasecoder_rsl_spoken_directions.py --run "$r/outputs/new-phase-rsl" --appendix-grid --output "$r/outputs/new-phase-rsl/conditional.json"
