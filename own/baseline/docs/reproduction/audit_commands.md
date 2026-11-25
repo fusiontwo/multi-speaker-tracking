@@ -1351,3 +1351,14 @@ bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.score_libriwasn_
 B=results/audit_16/confirm_20261125
 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES= SLURM_STEP_NUM_TASKS=1 PYTHONHASHSEED=2026 PYTHONPATH=.runtime/spatiospectral:.venv/lib/python3.11/site-packages .venv-gpu/bin/python -u -m scripts.repeat_libriwasn_condition data_external/spatiospectral_libriwasn "$B/libriwasn_inference/200/compact" "$B/libriwasn_200_compact_ov40/score.json" "$B/libriwasn_ov40_alternate"
 ```
+
+PATSE의 95개 방 학습 시점 가중치와 Adam의 실제 step을 검사한다. 77방 체크포인트와 같은 등록 개발 6개 방에서 창을 재생성하는 검증은 gpuRIR 렌더러와 CUDA를 사용한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+P=.runtime/audit16_patse_room_pass
+R=results/audit_16/patse_room_pass/rooms_0095.json
+T=$(mktemp -d)
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.compare_patse_room_development "$P/rooms_0095.pt" "$R" "$P/protocol.json" "$T/weights.json" --inspect
+bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dependencies CUBLAS_WORKSPACE_CONFIG=:4096:8 .venv-gpu/bin/python -u -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("scripts.compare_patse_room_development",run_name="__main__")' "$P/rooms_0095.pt" "$R" "$P/protocol.json" "$T/dev.json"
+```
