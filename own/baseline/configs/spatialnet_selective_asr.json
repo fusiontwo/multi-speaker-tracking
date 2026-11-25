@@ -1,9 +1,0 @@
-{
-  "seed": 2026,
-  "checkpoint_updates": 100,
-  "quantile_dev": 0.25,
-  "budget": "Confidence threshold fixed on all 544 session-0 lattices. This is a real conditional run, with no hard deadline or reuse of test-stage timings.",
-  "selection": "In each of the 54 held-out recordings take the first eligible official utterance after utterance zero. Exclude every source ID in development or the previous 54 first utterances, then exclude any source already selected in this cohort. Apply this in sorted recording order before decoding.",
-  "decision": "Reprocess only raw utterances at or below the development lower quartile of the original Kaldi best-versus-second-best sentence cost gap. Within these candidates return the decoded output with the largest gap across raw and the two SpatialNet outputs, preferring raw on equality.",
-  "scope": "Exploratory analysis using the original utterance boundaries, original seven-channel signal, original raw BLSTM/Kaldi and the 100-update local Small separator. CPU cohort end-to-end timing includes candidate detection, model loading, waveform decode, separator, ASR, confidence and transcript selection. Segmentation is supplied. Scores are calculated only after final transcripts have been saved. This cohort excludes overlapping source utterance IDs; speakers can recur in the original release."
-}

@@ -1,9 +1,0 @@
-{
-  "model": "speechbrain/spkrec-ecapa-voxceleb",
-  "revision": "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
-  "scopes": ["all released LibriCSS test utterances","source absent from development","initial SC miss","development enrollment available"],
-  "inputs": "At the fixed 1,000-update SpatialNet checkpoint re-render both streams. Require identical float32 PCM SHA256 to the actual original Kaldi inputs for every utterance and both output streams. Raw reference microphone is zero. All segment boundaries are supplied.",
-  "guides": "Use raw mixture voice similarity for every utterance. Separately supply the target speaker ID and an enrollment from a distinct development session. For each identified speaker use the first two seconds of solo activity in a development utterance that has no source ID in common with any test input. Chronological ties use session and utterance ID. Trim 200 ms around all activity boundaries. No eligible enrollment uses raw bypass. Each guide picks the stream with the larger cosine, ties favor output zero.",
-  "assessment": "Freeze decisions before reading either ASR output or the evaluation transcript. Compare same two outputs, raw bypass, fixed zero and oracle on whole cohort and subsets. Neither policy is trained or tuned on development/test WER. The author-selected examples were examined before this follow-up, and the local checkpoint is intermediate, so the two comparisons are reported separately.",
-  "seed": 2026
-}

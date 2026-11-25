@@ -1,0 +1,33 @@
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+Model loaded successfully.
+Traceback (most recent call last):
+  File "/home/yereum/baseline-build-20261125-id5jN1/scripts/phasecoder_example.py", line 36, in <module>
+    azimuth, distance, elevation, embeddings = checkpoint_utils.eval_step(
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/baseline-build-20261125-id5jN1/upstream/phasecoder/phasecoder_jax/checkpoint_utils.py", line 145, in eval_step
+    azimuth, distance, elevation, embeddings = _eval_step_jitted(
+                                               ^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/baseline-build-20261125-id5jN1/upstream/phasecoder/phasecoder_jax/checkpoint_utils.py", line 109, in _eval_step_jitted
+    return model(mag_phase, mic_embeddings, train=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/baseline-build-20261125-id5jN1/upstream/phasecoder/phasecoder_jax/phasecoder_model.py", line 253, in __call__
+    x = self.sin_embeddings(x)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/baseline-build-20261125-id5jN1/upstream/phasecoder/phasecoder_jax/phasecoder_model.py", line 71, in __call__
+    return x + self.pe.value[:, :seq_len, :]
+           ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  File "/home/yereum/baseline-build-20261125-id5jN1/envs/phasecoder/lib/python3.12/site-packages/jax/_src/numpy/array_methods.py", line 1531, in op
+    return getattr(self.aval, f"_{name}")(self, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/baseline-build-20261125-id5jN1/envs/phasecoder/lib/python3.12/site-packages/jax/_src/numpy/array_methods.py", line 736, in _operator_add
+    return ufuncs.add(self, cast(ArrayLike, other))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/baseline-build-20261125-id5jN1/envs/phasecoder/lib/python3.12/site-packages/jax/_src/numpy/ufunc_api.py", line 185, in __call__
+    return call(*args)
+           ^^^^^^^^^^^
+  File "/home/yereum/baseline-build-20261125-id5jN1/envs/phasecoder/lib/python3.12/site-packages/jax/_src/numpy/ufuncs.py", line 1285, in add
+    out = lax.add(x, y)
+          ^^^^^^^^^^^^^
+TypeError: add got incompatible shapes for broadcasting: (1, 5005, 256), (1, 5000, 256).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

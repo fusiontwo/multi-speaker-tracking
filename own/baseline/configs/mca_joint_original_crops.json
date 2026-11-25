@@ -1,8 +1,0 @@
-{
-  "seed": 2026, "epochs": 20, "learning_rate": 0.0001, "lambda": 1.0,
-  "nsd_frames": 800, "hop_nsd_samples": 160, "mc_samples": 48000,
-  "stft_frame": 1024, "stft_hop": 256, "attention_heads": 8,
-  "training": "Local joint optimization on a bounded subset of the original publicly available 1000-hour simulation. Adam, batch size one. Train the actual NSD and full-width three-stream Conformer together. The weighted binary cross-entropy and unsaturated ideal ratio mask loss share sample-centre-aligned supervision. The public SC model initializes NSD. The MC input projection has different dimensions and the MC starts from freshly initialized weights. Eight attention heads and lambda=1 follow the cited DCF paper. The MCA paper does not specify these fields.",
-  "frontend": "The complete 12.8 s source images supply oracle speaker enrollment from genuine direct-plus-early microphone-zero speech. The mixture FBANK comes from physical channel zero. NSD receives real negative i-vectors in unused slots and an overlap-removed reference prior in the central eight seconds. The scored 3 s core lies entirely within the native NSD window. Ternary activity equal to zero is ambiguous and excluded from loss. Original clean source images on every evaluated sample are required.",
-  "scope": "The teacher, 700-hour additional simulation and complete released RTM/MC initialization are unavailable. This is a supervised original-data component study. Validation receives oracle enrollment and an overlap-removed initial activity prior. It cannot measure blind diarization or benchmark tcpWER."
-}

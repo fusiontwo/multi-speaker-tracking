@@ -1,755 +1,0 @@
-Seed set to 42
-[NeMo W 2026-11-24 20:10:48 sortformer_diar_models:282] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
-    Train config : 
-    manifest_filepath: null
-    validate_manifest_paths: false
-    sample_rate: 16000
-    num_spks: 8
-    session_len_sec: 105
-    soft_targets: false
-    batch_size: 42
-    shuffle: true
-    num_workers: 18
-    pin_memory: true
-    use_lhotse: false
-    subsegment_mode: true
-    subsegment_single_chunk_min_len_sec: 45
-    subsegment_two_chunks_rate: 0.5
-    subsegment_two_chunk_min_len_sec: 22
-    subsegment_nspk_bias: 1.5
-    subsegment_start_guard_sec: 0.25
-    subsegment_min_first_spk_sec: 0.5
-    subsegment_splice_silence_sec: 0.1
-    
-[NeMo W 2026-11-24 20:10:48 sortformer_diar_models:282] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
-    Validation config : 
-    manifest_filepath: null
-    sample_rate: 16000
-    num_spks: 8
-    session_len_sec: -1
-    soft_targets: false
-    batch_size: 32
-    shuffle: false
-    num_workers: 18
-    drop_last: false
-    pin_memory: true
-    use_lhotse: false
-    
-[NeMo W 2026-11-24 20:10:48 sortformer_diar_models:282] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
-    Test config : 
-    manifest_filepath: null
-    sample_rate: 16000
-    num_spks: 8
-    session_len_sec: -1
-    soft_targets: false
-    batch_size: 32
-    shuffle: false
-    num_workers: 18
-    drop_last: false
-    pin_memory: true
-    use_lhotse: false
-    
-[NeMo W 2026-11-24 20:10:48 _instantiate2:129] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
-[NeMo I 2026-11-24 20:10:48 modelPT:511] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo.
-Using bfloat16 Automatic Mixed Precision (AMP)
-You are using the plain ModelCheckpoint callback. Consider using LitModelCheckpoint which with seamless uploading to Model registry.
-GPU available: True (cuda), used: True
-TPU available: False, using: 0 TPU cores
-HPU available: False, using: 0 HPUs
-[NeMo I 2026-11-24 20:10:48 e2e_diarize_speech:368] Number of files to diarize: 160
-[NeMo I 2026-11-24 20:10:48 dataloader:584] We will be using a Lhotse DataLoader.
-[NeMo W 2026-11-24 20:10:48 dataloader:624] The following configuration keys are ignored by Lhotse dataloader: subsampling_factor,num_spks,soft_targets,session_len_sec
-[NeMo I 2026-11-24 20:10:48 dataloader:631] Creating a Lhotse DynamicCutSampler (bucketing is disabled, max_batch_duration=100000.0 max_batch_size=2)
-[NeMo W 2026-11-24 20:10:48 sortformer_diar_models:208] spkcache_update_period (300) is less than chunk_len (340). The effective update period will be 340.
-[NeMo I 2026-11-24 20:10:48 e2e_diarize_speech:412] No postprocessing YAML file has been provided. Default postprocessing configurations will be applied.
-No saved prediction tensors found. Running inference on the dataset...
-0it [00:00, ?it/s]
-Streaming Steps:   0%|          | 0/18 [00:00<?, ?it/s][A
-Streaming Steps:   6%|▌         | 1/18 [00:01<00:21,  1.26s/it][A
-Streaming Steps:  56%|█████▌    | 10/18 [00:01<00:00,  9.81it/s][AStreaming Steps: 100%|██████████| 18/18 [00:01<00:00, 12.32it/s]
-[NeMo I 2026-11-24 20:10:50 sortformer_diar_models:2000] Prediction and target frame counts differ (47937 vs 47938). Truncating both to 47937 frames.
-[NeMo I 2026-11-24 20:10:50 sortformer_diar_models:2051] batch 0: f1_acc=0.9490277171134949, precision=0.9665694832801819, recall=0.9321122765541077
-[NeMo I 2026-11-24 20:10:50 sortformer_diar_models:2051] batch 0: f1_acc_ats=0.6656851768493652, precision_ats=0.6779897212982178, recall_ats=0.6538200974464417
-1it [00:01,  1.75s/it]
-Streaming Steps:   0%|          | 0/18 [00:00<?, ?it/s][A
-Streaming Steps:  44%|████▍     | 8/18 [00:00<00:00, 72.21it/s][A
-Streaming Steps: 100%|██████████| 18/18 [00:00<00:00, 83.42it/s][AStreaming Steps: 100%|██████████| 18/18 [00:00<00:00, 81.65it/s]
-[NeMo I 2026-11-24 20:10:50 sortformer_diar_models:2051] batch 1: f1_acc=0.8997868895530701, precision=0.8924744725227356, recall=0.9072211384773254
-[NeMo I 2026-11-24 20:10:50 sortformer_diar_models:2051] batch 1: f1_acc_ats=0.8997868895530701, precision_ats=0.8924744725227356, recall_ats=0.9072211384773254
-2it [00:02,  1.11it/s]
-Streaming Steps:   0%|          | 0/18 [00:00<?, ?it/s][A
-Streaming Steps:  44%|████▍     | 8/18 [00:00<00:00, 79.67it/s][A
-Streaming Steps: 100%|██████████| 18/18 [00:00<00:00, 89.54it/s][AStreaming Steps: 100%|██████████| 18/18 [00:00<00:00, 87.96it/s]
-[NeMo I 2026-11-24 20:10:51 sortformer_diar_models:2051] batch 2: f1_acc=0.8037810921669006, precision=0.8508087992668152, recall=0.7616807222366333
-[NeMo I 2026-11-24 20:10:51 sortformer_diar_models:2051] batch 2: f1_acc_ats=0.35801997780799866, precision_ats=0.3789673447608948, recall_ats=0.33926790952682495
-3it [00:02,  1.59it/s]
-Streaming Steps:   0%|          | 0/18 [00:00<?, ?it/s][A
-Streaming Steps:  44%|████▍     | 8/18 [00:00<00:00, 73.26it/s][A
-Streaming Steps: 100%|██████████| 18/18 [00:00<00:00, 84.21it/s][AStreaming Steps: 100%|██████████| 18/18 [00:00<00:00, 82.50it/s]
-[NeMo I 2026-11-24 20:10:51 sortformer_diar_models:2051] batch 3: f1_acc=0.8766445517539978, precision=0.9130745530128479, recall=0.8430108428001404
-[NeMo I 2026-11-24 20:10:51 sortformer_diar_models:2051] batch 3: f1_acc_ats=0.5431662201881409, precision_ats=0.5657383799552917, recall_ats=0.5223271250724792
-4it [00:02,  1.99it/s]
-Streaming Steps:   0%|          | 0/18 [00:00<?, ?it/s][A
-Streaming Steps:  44%|████▍     | 8/18 [00:00<00:00, 73.89it/s][A
-Streaming Steps:  94%|█████████▍| 17/18 [00:00<00:00, 81.85it/s][AStreaming Steps: 100%|██████████| 18/18 [00:00<00:00, 79.63it/s]
-[NeMo I 2026-11-24 20:10:51 sortformer_diar_models:2051] batch 4: f1_acc=0.9116015434265137, precision=0.935172975063324, recall=0.8891900181770325
-[NeMo I 2026-11-24 20:10:51 sortformer_diar_models:2051] batch 4: f1_acc_ats=0.5504392981529236, precision_ats=0.5646722912788391, recall_ats=0.5369070172309875
-5it [00:02,  2.29it/s]
-Streaming Steps:   0%|          | 0/18 [00:00<?, ?it/s][A
-Streaming Steps:  56%|█████▌    | 10/18 [00:00<00:00, 91.50it/s][AStreaming Steps: 100%|██████████| 18/18 [00:00<00:00, 81.31it/s]
-[NeMo I 2026-11-24 20:10:52 sortformer_diar_models:2000] Prediction and target frame counts differ (47833 vs 47834). Truncating both to 47833 frames.
-[NeMo I 2026-11-24 20:10:52 sortformer_diar_models:2051] batch 5: f1_acc=0.9173111915588379, precision=0.9411317110061646, recall=0.8946676254272461
-[NeMo I 2026-11-24 20:10:52 sortformer_diar_models:2051] batch 5: f1_acc_ats=0.43319785594940186, precision_ats=0.4444473385810852, recall_ats=0.4225047528743744
-6it [00:03,  2.55it/s]
-Streaming Steps:   0%|          | 0/18 [00:00<?, ?it/s][A
-Streaming Steps:  50%|█████     | 9/18 [00:00<00:00, 87.52it/s][AStreaming Steps: 100%|██████████| 18/18 [00:00<00:00, 92.42it/s]
-[NeMo I 2026-11-24 20:10:52 sortformer_diar_models:2000] Prediction and target frame counts differ (47768 vs 47769). Truncating both to 47768 frames.
-[NeMo I 2026-11-24 20:10:52 sortformer_diar_models:2051] batch 6: f1_acc=0.8868117332458496, precision=0.9100066423416138, recall=0.864770770072937
-[NeMo I 2026-11-24 20:10:52 sortformer_diar_models:2051] batch 6: f1_acc_ats=0.7484557032585144, precision_ats=0.7680319547653198, recall_ats=0.7298535108566284
-7it [00:03,  2.78it/s]
-Streaming Steps:   0%|          | 0/18 [00:00<?, ?it/s][A
-Streaming Steps:  44%|████▍     | 8/18 [00:00<00:00, 79.56it/s][A
-Streaming Steps: 100%|██████████| 18/18 [00:00<00:00, 88.90it/s][AStreaming Steps: 100%|██████████| 18/18 [00:00<00:00, 87.43it/s]
-[NeMo I 2026-11-24 20:10:52 sortformer_diar_models:2000] Prediction and target frame counts differ (47686 vs 47687). Truncating both to 47686 frames.
-[NeMo I 2026-11-24 20:10:52 sortformer_diar_models:2051] batch 7: f1_acc=0.8744416236877441, precision=0.8867732882499695, recall=0.862449049949646
-[NeMo I 2026-11-24 20:10:52 sortformer_diar_models:2051] batch 7: f1_acc_ats=0.42886170744895935, precision_ats=0.43490996956825256, recall_ats=0.4229803681373596
-8it [00:03,  2.98it/s]
-Streaming Steps:   0%|          | 0/17 [00:00<?, ?it/s][A
-Streaming Steps:  53%|█████▎    | 9/17 [00:00<00:00, 80.93it/s][AStreaming Steps: 100%|██████████| 17/17 [00:00<00:00, 79.15it/s]
-[NeMo I 2026-11-24 20:10:53 sortformer_diar_models:2000] Prediction and target frame counts differ (46088 vs 46089). Truncating both to 46088 frames.
-[NeMo I 2026-11-24 20:10:53 sortformer_diar_models:2051] batch 8: f1_acc=0.966090738773346, precision=0.972500205039978, recall=0.9597662091255188
-[NeMo I 2026-11-24 20:10:53 sortformer_diar_models:2051] batch 8: f1_acc_ats=0.5586385726928711, precision_ats=0.562345027923584, recall_ats=0.5549816489219666
-9it [00:04,  3.05it/s]
-Streaming Steps:   0%|          | 0/17 [00:00<?, ?it/s][A
-Streaming Steps:  59%|█████▉    | 10/17 [00:00<00:00, 89.44it/s][AStreaming Steps: 100%|██████████| 17/17 [00:00<00:00, 81.13it/s]
-[NeMo I 2026-11-24 20:10:53 sortformer_diar_models:2051] batch 9: f1_acc=0.954270601272583, precision=0.9604414701461792, recall=0.9481794238090515
-[NeMo I 2026-11-24 20:10:53 sortformer_diar_models:2051] batch 9: f1_acc_ats=0.5936359167098999, precision_ats=0.5974748730659485, recall_ats=0.5898468494415283
-10it [00:04,  3.16it/s]
-Streaming Steps:   0%|          | 0/15 [00:00<?, ?it/s][A
-Streaming Steps:  67%|██████▋   | 10/15 [00:00<00:00, 97.93it/s][AStreaming Steps: 100%|██████████| 15/15 [00:00<00:00, 93.31it/s]
-[NeMo I 2026-11-24 20:10:53 sortformer_diar_models:2051] batch 10: f1_acc=0.9599027633666992, precision=0.9635382890701294, recall=0.9562954306602478
-[NeMo I 2026-11-24 20:10:53 sortformer_diar_models:2051] batch 10: f1_acc_ats=0.9599027633666992, precision_ats=0.9635382890701294, recall_ats=0.9562954306602478
-11it [00:04,  3.41it/s]
-Streaming Steps:   0%|          | 0/15 [00:00<?, ?it/s][A
-Streaming Steps:  53%|█████▎    | 8/15 [00:00<00:00, 79.66it/s][AStreaming Steps: 100%|██████████| 15/15 [00:00<00:00, 79.63it/s]
-[NeMo I 2026-11-24 20:10:53 sortformer_diar_models:2051] batch 11: f1_acc=0.9575483798980713, precision=0.9617004990577698, recall=0.9534329175949097
-[NeMo I 2026-11-24 20:10:53 sortformer_diar_models:2051] batch 11: f1_acc_ats=0.8161574602127075, precision_ats=0.8196965456008911, recall_ats=0.8126497864723206
-12it [00:04,  3.45it/s]
-Streaming Steps:   0%|          | 0/15 [00:00<?, ?it/s][A
-Streaming Steps:  60%|██████    | 9/15 [00:00<00:00, 85.08it/s][AStreaming Steps: 100%|██████████| 15/15 [00:00<00:00, 87.12it/s]
-[NeMo I 2026-11-24 20:10:54 sortformer_diar_models:2051] batch 12: f1_acc=0.9382363557815552, precision=0.9562912583351135, recall=0.920851469039917
-[NeMo I 2026-11-24 20:10:54 sortformer_diar_models:2051] batch 12: f1_acc_ats=0.2320980727672577, precision_ats=0.23656484484672546, recall_ats=0.22779783606529236
-13it [00:05,  3.58it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 70.85it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 71.14it/s]
-[NeMo I 2026-11-24 20:10:54 sortformer_diar_models:2051] batch 13: f1_acc=0.9499310851097107, precision=0.9567250609397888, recall=0.9432339072227478
-[NeMo I 2026-11-24 20:10:54 sortformer_diar_models:2051] batch 13: f1_acc_ats=0.7463502883911133, precision_ats=0.7516883015632629, recall_ats=0.7410884499549866
-14it [00:05,  3.59it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 74.87it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 79.29it/s]
-[NeMo I 2026-11-24 20:10:54 sortformer_diar_models:2051] batch 14: f1_acc=0.970820426940918, precision=0.9723259806632996, recall=0.9693204760551453
-[NeMo I 2026-11-24 20:10:54 sortformer_diar_models:2051] batch 14: f1_acc_ats=0.970820426940918, precision_ats=0.9723259806632996, recall_ats=0.9693204760551453
-15it [00:05,  3.72it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 80.95it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 79.03it/s]
-[NeMo I 2026-11-24 20:10:54 sortformer_diar_models:2000] Prediction and target frame counts differ (36596 vs 36597). Truncating both to 36596 frames.
-[NeMo I 2026-11-24 20:10:54 sortformer_diar_models:2051] batch 15: f1_acc=0.953830897808075, precision=0.9674494862556458, recall=0.9405914545059204
-[NeMo I 2026-11-24 20:10:54 sortformer_diar_models:2051] batch 15: f1_acc_ats=0.953830897808075, precision_ats=0.9674494862556458, recall_ats=0.9405914545059204
-16it [00:06,  3.79it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 86.38it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 87.17it/s]
-[NeMo I 2026-11-24 20:10:55 sortformer_diar_models:2051] batch 16: f1_acc=0.8730354905128479, precision=0.9035893678665161, recall=0.8444811701774597
-[NeMo I 2026-11-24 20:10:55 sortformer_diar_models:2051] batch 16: f1_acc_ats=0.43259522318840027, precision_ats=0.44773516058921814, recall_ats=0.4184466302394867
-17it [00:06,  3.83it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 76.59it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 81.22it/s]
-[NeMo I 2026-11-24 20:10:55 sortformer_diar_models:2000] Prediction and target frame counts differ (36543 vs 36544). Truncating both to 36543 frames.
-[NeMo I 2026-11-24 20:10:55 sortformer_diar_models:2051] batch 17: f1_acc=0.9661794900894165, precision=0.9704062938690186, recall=0.9619901776313782
-[NeMo I 2026-11-24 20:10:55 sortformer_diar_models:2051] batch 17: f1_acc_ats=0.9661794900894165, precision_ats=0.9704062938690186, recall_ats=0.9619901776313782
-18it [00:06,  3.93it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 89.67it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 80.69it/s]
-[NeMo I 2026-11-24 20:10:55 sortformer_diar_models:2000] Prediction and target frame counts differ (36484 vs 36485). Truncating both to 36484 frames.
-[NeMo I 2026-11-24 20:10:55 sortformer_diar_models:2051] batch 18: f1_acc=0.8652560710906982, precision=0.8980553150177002, recall=0.8347691297531128
-[NeMo I 2026-11-24 20:10:55 sortformer_diar_models:2051] batch 18: f1_acc_ats=0.42729705572128296, precision_ats=0.44349488615989685, recall_ats=0.412241667509079
-19it [00:06,  4.03it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 82.13it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 76.07it/s]
-[NeMo I 2026-11-24 20:10:55 sortformer_diar_models:2000] Prediction and target frame counts differ (36443 vs 36444). Truncating both to 36443 frames.
-[NeMo I 2026-11-24 20:10:55 sortformer_diar_models:2051] batch 19: f1_acc=0.961455762386322, precision=0.9689076542854309, recall=0.9541186094284058
-[NeMo I 2026-11-24 20:10:55 sortformer_diar_models:2051] batch 19: f1_acc_ats=0.961455762386322, precision_ats=0.9689076542854309, recall_ats=0.9541186094284058
-20it [00:07,  4.00it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 92.35it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 94.58it/s]
-[NeMo I 2026-11-24 20:10:56 sortformer_diar_models:2051] batch 20: f1_acc=0.9397745728492737, precision=0.9669393301010132, recall=0.9140954613685608
-[NeMo I 2026-11-24 20:10:56 sortformer_diar_models:2051] batch 20: f1_acc_ats=0.9397745728492737, precision_ats=0.9669393301010132, recall_ats=0.9140954613685608
-21it [00:07,  4.14it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 75.84it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 81.69it/s]
-[NeMo I 2026-11-24 20:10:56 sortformer_diar_models:2051] batch 21: f1_acc=0.9277915358543396, precision=0.9123198390007019, recall=0.9437980651855469
-[NeMo I 2026-11-24 20:10:56 sortformer_diar_models:2051] batch 21: f1_acc_ats=0.9277915358543396, precision_ats=0.9123198390007019, recall_ats=0.9437980651855469
-22it [00:07,  4.05it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 98.91it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 99.62it/s]
-[NeMo I 2026-11-24 20:10:56 sortformer_diar_models:2051] batch 22: f1_acc=0.9268274903297424, precision=0.9485954642295837, recall=0.9060369729995728
-[NeMo I 2026-11-24 20:10:56 sortformer_diar_models:2051] batch 22: f1_acc_ats=0.9268274903297424, precision_ats=0.9485954642295837, recall_ats=0.9060369729995728
-23it [00:07,  4.18it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 74.60it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 79.64it/s]
-[NeMo I 2026-11-24 20:10:56 sortformer_diar_models:2051] batch 23: f1_acc=0.9541965126991272, precision=0.9542267918586731, recall=0.9541671872138977
-[NeMo I 2026-11-24 20:10:56 sortformer_diar_models:2051] batch 23: f1_acc_ats=0.9541965126991272, precision_ats=0.9542267918586731, recall_ats=0.9541671872138977
-24it [00:07,  4.10it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 77.55it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 75.63it/s]
-[NeMo I 2026-11-24 20:10:57 sortformer_diar_models:2051] batch 24: f1_acc=0.94864821434021, precision=0.9559388756752014, recall=0.9414687752723694
-[NeMo I 2026-11-24 20:10:57 sortformer_diar_models:2051] batch 24: f1_acc_ats=0.94864821434021, precision_ats=0.9559388756752014, recall_ats=0.9414687752723694
-25it [00:08,  4.05it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 94.83it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 91.03it/s]
-[NeMo I 2026-11-24 20:10:57 sortformer_diar_models:2000] Prediction and target frame counts differ (36159 vs 36160). Truncating both to 36159 frames.
-[NeMo I 2026-11-24 20:10:57 sortformer_diar_models:2051] batch 25: f1_acc=0.9005764126777649, precision=0.946345865726471, recall=0.8590307235717773
-[NeMo I 2026-11-24 20:10:57 sortformer_diar_models:2051] batch 25: f1_acc_ats=0.5895861387252808, precision_ats=0.6195505261421204, recall_ats=0.5623873472213745
-26it [00:08,  4.20it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 86.57it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 84.39it/s]
-[NeMo I 2026-11-24 20:10:57 sortformer_diar_models:2051] batch 26: f1_acc=0.8940266370773315, precision=0.9158449769020081, recall=0.8732244968414307
-[NeMo I 2026-11-24 20:10:57 sortformer_diar_models:2051] batch 26: f1_acc_ats=0.7144283652305603, precision_ats=0.731863796710968, recall_ats=0.6978052258491516
-27it [00:08,  4.11it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 86.96it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 81.69it/s]
-[NeMo I 2026-11-24 20:10:57 sortformer_diar_models:2000] Prediction and target frame counts differ (36091 vs 36092). Truncating both to 36091 frames.
-[NeMo I 2026-11-24 20:10:57 sortformer_diar_models:2051] batch 27: f1_acc=0.9374404549598694, precision=0.9495003819465637, recall=0.9256839156150818
-[NeMo I 2026-11-24 20:10:57 sortformer_diar_models:2051] batch 27: f1_acc_ats=0.8111709356307983, precision_ats=0.8216065764427185, recall_ats=0.8009980320930481
-28it [00:08,  4.05it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 81.28it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 82.15it/s]
-[NeMo I 2026-11-24 20:10:58 sortformer_diar_models:2000] Prediction and target frame counts differ (36062 vs 36063). Truncating both to 36062 frames.
-[NeMo I 2026-11-24 20:10:58 sortformer_diar_models:2051] batch 28: f1_acc=0.9316885471343994, precision=0.948497474193573, recall=0.9154660105705261
-[NeMo I 2026-11-24 20:10:58 sortformer_diar_models:2051] batch 28: f1_acc_ats=0.5699237585067749, precision_ats=0.5802061557769775, recall_ats=0.5600004196166992
-29it [00:09,  4.05it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 82.13it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 80.36it/s]
-[NeMo I 2026-11-24 20:10:58 sortformer_diar_models:2051] batch 29: f1_acc=0.9231285452842712, precision=0.9450995922088623, recall=0.9021567702293396
-[NeMo I 2026-11-24 20:10:58 sortformer_diar_models:2051] batch 29: f1_acc_ats=0.5145267248153687, precision_ats=0.5267730355262756, recall_ats=0.5028378367424011
-30it [00:09,  4.02it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 82.23it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 78.10it/s]
-[NeMo I 2026-11-24 20:10:58 sortformer_diar_models:2000] Prediction and target frame counts differ (36057 vs 36058). Truncating both to 36057 frames.
-[NeMo I 2026-11-24 20:10:58 sortformer_diar_models:2051] batch 30: f1_acc=0.9518262147903442, precision=0.962031900882721, recall=0.9418356418609619
-[NeMo I 2026-11-24 20:10:58 sortformer_diar_models:2051] batch 30: f1_acc_ats=0.6280617117881775, precision_ats=0.634796142578125, recall_ats=0.6214696764945984
-31it [00:09,  3.92it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 89.70it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 92.60it/s]
-[NeMo I 2026-11-24 20:10:58 sortformer_diar_models:2000] Prediction and target frame counts differ (36019 vs 36020). Truncating both to 36019 frames.
-[NeMo I 2026-11-24 20:10:58 sortformer_diar_models:2051] batch 31: f1_acc=0.9617984890937805, precision=0.9609128832817078, recall=0.9626867771148682
-[NeMo I 2026-11-24 20:10:58 sortformer_diar_models:2051] batch 31: f1_acc_ats=0.9617984890937805, precision_ats=0.9609128832817078, recall_ats=0.9626867771148682
-32it [00:09,  4.04it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  50%|█████     | 7/14 [00:00<00:00, 68.65it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 72.84it/s]
-[NeMo I 2026-11-24 20:10:59 sortformer_diar_models:2000] Prediction and target frame counts differ (36015 vs 36016). Truncating both to 36015 frames.
-[NeMo I 2026-11-24 20:10:59 sortformer_diar_models:2051] batch 32: f1_acc=0.9480863809585571, precision=0.9593263864517212, recall=0.9371076822280884
-[NeMo I 2026-11-24 20:10:59 sortformer_diar_models:2051] batch 32: f1_acc_ats=0.4632393419742584, precision_ats=0.46873152256011963, recall_ats=0.4578753709793091
-33it [00:10,  3.89it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 89.83it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 86.78it/s]
-[NeMo I 2026-11-24 20:10:59 sortformer_diar_models:2000] Prediction and target frame counts differ (35998 vs 35999). Truncating both to 35998 frames.
-[NeMo I 2026-11-24 20:10:59 sortformer_diar_models:2051] batch 33: f1_acc=0.9300770163536072, precision=0.964207112789154, recall=0.898281455039978
-[NeMo I 2026-11-24 20:10:59 sortformer_diar_models:2051] batch 33: f1_acc_ats=0.3914836645126343, precision_ats=0.4058498442173004, recall_ats=0.3781006932258606
-34it [00:10,  3.98it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 71.97it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 73.90it/s]
-[NeMo I 2026-11-24 20:10:59 sortformer_diar_models:2051] batch 34: f1_acc=0.9647499322891235, precision=0.9774833917617798, recall=0.9523449540138245
-[NeMo I 2026-11-24 20:10:59 sortformer_diar_models:2051] batch 34: f1_acc_ats=0.9647499322891235, precision_ats=0.9774833917617798, recall_ats=0.9523449540138245
-35it [00:10,  3.89it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 75.40it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 80.79it/s]
-[NeMo I 2026-11-24 20:10:59 sortformer_diar_models:2051] batch 35: f1_acc=0.9068531394004822, precision=0.9074345827102661, recall=0.9062733054161072
-[NeMo I 2026-11-24 20:10:59 sortformer_diar_models:2051] batch 35: f1_acc_ats=0.7068744897842407, precision_ats=0.7073278427124023, recall_ats=0.7064226269721985
-36it [00:11,  3.81it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 72.01it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 81.00it/s]
-[NeMo I 2026-11-24 20:11:00 sortformer_diar_models:2051] batch 36: f1_acc=0.9266583323478699, precision=0.9437741637229919, recall=0.9101531505584717
-[NeMo I 2026-11-24 20:11:00 sortformer_diar_models:2051] batch 36: f1_acc_ats=0.5078306794166565, precision_ats=0.5172107815742493, recall_ats=0.49878567457199097
-37it [00:11,  3.85it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 84.71it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 88.12it/s]
-[NeMo I 2026-11-24 20:11:00 sortformer_diar_models:2051] batch 37: f1_acc=0.9512708783149719, precision=0.9655102491378784, recall=0.9374463558197021
-[NeMo I 2026-11-24 20:11:00 sortformer_diar_models:2051] batch 37: f1_acc_ats=0.5586510896682739, precision_ats=0.5670136213302612, recall_ats=0.5505325794219971
-38it [00:11,  3.91it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 92.60it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 87.73it/s]
-[NeMo I 2026-11-24 20:11:00 sortformer_diar_models:2000] Prediction and target frame counts differ (35963 vs 35964). Truncating both to 35963 frames.
-[NeMo I 2026-11-24 20:11:00 sortformer_diar_models:2051] batch 38: f1_acc=0.9148183465003967, precision=0.9290284514427185, recall=0.9010374546051025
-[NeMo I 2026-11-24 20:11:00 sortformer_diar_models:2051] batch 38: f1_acc_ats=0.6922823190689087, precision_ats=0.7030357122421265, recall_ats=0.681853711605072
-39it [00:11,  4.01it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 81.14it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 83.47it/s]
-[NeMo I 2026-11-24 20:11:00 sortformer_diar_models:2051] batch 39: f1_acc=0.975501298904419, precision=0.9813841581344604, recall=0.9696894884109497
-[NeMo I 2026-11-24 20:11:00 sortformer_diar_models:2051] batch 39: f1_acc_ats=0.5476819276809692, precision_ats=0.5509849786758423, recall_ats=0.5444191694259644
-40it [00:12,  3.95it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 82.41it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 80.41it/s]
-[NeMo I 2026-11-24 20:11:01 sortformer_diar_models:2051] batch 40: f1_acc=0.9460355043411255, precision=0.9473979473114014, recall=0.9446778297424316
-[NeMo I 2026-11-24 20:11:01 sortformer_diar_models:2051] batch 40: f1_acc_ats=0.7467088103294373, precision_ats=0.7477843761444092, recall_ats=0.7456373572349548
-41it [00:12,  4.00it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 98.68it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 92.22it/s]
-[NeMo I 2026-11-24 20:11:01 sortformer_diar_models:2051] batch 41: f1_acc=0.9423308968544006, precision=0.9527252316474915, recall=0.9321618676185608
-[NeMo I 2026-11-24 20:11:01 sortformer_diar_models:2051] batch 41: f1_acc_ats=0.9423308968544006, precision_ats=0.9527252316474915, recall_ats=0.9321618676185608
-42it [00:12,  4.08it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 95.73it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 90.72it/s]
-[NeMo I 2026-11-24 20:11:01 sortformer_diar_models:2000] Prediction and target frame counts differ (35925 vs 35926). Truncating both to 35925 frames.
-[NeMo I 2026-11-24 20:11:01 sortformer_diar_models:2051] batch 42: f1_acc=0.9830602407455444, precision=0.9864838719367981, recall=0.9796613454818726
-[NeMo I 2026-11-24 20:11:01 sortformer_diar_models:2051] batch 42: f1_acc_ats=0.9830602407455444, precision_ats=0.9864838719367981, recall_ats=0.9796613454818726
-43it [00:12,  4.16it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 92.57it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 94.56it/s]
-[NeMo I 2026-11-24 20:11:01 sortformer_diar_models:2000] Prediction and target frame counts differ (35923 vs 35924). Truncating both to 35923 frames.
-[NeMo I 2026-11-24 20:11:01 sortformer_diar_models:2051] batch 43: f1_acc=0.9096043705940247, precision=0.9301457405090332, recall=0.8899515867233276
-[NeMo I 2026-11-24 20:11:01 sortformer_diar_models:2051] batch 43: f1_acc_ats=0.7088130712509155, precision_ats=0.7248201370239258, recall_ats=0.6934987306594849
-44it [00:12,  4.27it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 87.40it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 91.93it/s]
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2000] Prediction and target frame counts differ (35922 vs 35923). Truncating both to 35922 frames.
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2051] batch 44: f1_acc=0.9680849313735962, precision=0.9721925854682922, recall=0.9640128016471863
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2051] batch 44: f1_acc_ats=0.9680849313735962, precision_ats=0.9721925854682922, recall_ats=0.9640128016471863
-45it [00:13,  4.38it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 99.19it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 99.27it/s]
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2000] Prediction and target frame counts differ (35919 vs 35920). Truncating both to 35919 frames.
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2051] batch 45: f1_acc=0.9334459900856018, precision=0.9578758478164673, recall=0.9102321863174438
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2051] batch 45: f1_acc_ats=0.5712646842002869, precision_ats=0.5862157940864563, recall_ats=0.5570580959320068
-46it [00:13,  4.45it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 85.53it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 89.97it/s]
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2051] batch 46: f1_acc=0.9644854664802551, precision=0.9742528796195984, recall=0.9549129009246826
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2051] batch 46: f1_acc_ats=0.8886257410049438, precision_ats=0.8976249694824219, recall_ats=0.8798061013221741
-47it [00:13,  4.42it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 82.58it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 88.33it/s]
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2051] batch 47: f1_acc=0.9666377902030945, precision=0.9770718812942505, recall=0.9564250707626343
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2051] batch 47: f1_acc_ats=0.9666377902030945, precision_ats=0.9770718812942505, recall_ats=0.9564250707626343
-48it [00:13,  4.47it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 83.15it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 84.07it/s]
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2051] batch 48: f1_acc=0.9558326601982117, precision=0.962051272392273, recall=0.949694812297821
-[NeMo I 2026-11-24 20:11:02 sortformer_diar_models:2051] batch 48: f1_acc_ats=0.5385763645172119, precision_ats=0.5420805811882019, recall_ats=0.5351181626319885
-49it [00:14,  4.43it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 80.29it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 84.36it/s]
-[NeMo I 2026-11-24 20:11:03 sortformer_diar_models:2051] batch 49: f1_acc=0.9610364437103271, precision=0.9679189324378967, recall=0.9542520046234131
-[NeMo I 2026-11-24 20:11:03 sortformer_diar_models:2051] batch 49: f1_acc_ats=0.4426281154155731, precision_ats=0.4457983374595642, recall_ats=0.4395036995410919
-50it [00:14,  4.35it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 84.18it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 88.25it/s]
-[NeMo I 2026-11-24 20:11:03 sortformer_diar_models:2000] Prediction and target frame counts differ (35902 vs 35903). Truncating both to 35902 frames.
-[NeMo I 2026-11-24 20:11:03 sortformer_diar_models:2051] batch 50: f1_acc=0.8519490957260132, precision=0.8604802489280701, recall=0.8435863256454468
-[NeMo I 2026-11-24 20:11:03 sortformer_diar_models:2051] batch 50: f1_acc_ats=0.7377058863639832, precision_ats=0.7450931072235107, recall_ats=0.7304645776748657
-51it [00:14,  4.30it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 90.93it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 89.27it/s]
-[NeMo I 2026-11-24 20:11:03 sortformer_diar_models:2051] batch 51: f1_acc=0.9514976739883423, precision=0.9660784006118774, recall=0.9373514652252197
-[NeMo I 2026-11-24 20:11:03 sortformer_diar_models:2051] batch 51: f1_acc_ats=0.7810394167900085, precision_ats=0.7930082082748413, recall_ats=0.7694275975227356
-52it [00:14,  4.29it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 85.76it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 89.82it/s]
-[NeMo I 2026-11-24 20:11:03 sortformer_diar_models:2000] Prediction and target frame counts differ (35872 vs 35873). Truncating both to 35872 frames.
-[NeMo I 2026-11-24 20:11:03 sortformer_diar_models:2051] batch 52: f1_acc=0.9433262348175049, precision=0.9502706527709961, recall=0.9364834427833557
-[NeMo I 2026-11-24 20:11:03 sortformer_diar_models:2051] batch 52: f1_acc_ats=0.9433262348175049, precision_ats=0.9502706527709961, recall_ats=0.9364834427833557
-53it [00:14,  4.26it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 94.47it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 93.27it/s]
-[NeMo I 2026-11-24 20:11:04 sortformer_diar_models:2000] Prediction and target frame counts differ (35868 vs 35869). Truncating both to 35868 frames.
-[NeMo I 2026-11-24 20:11:04 sortformer_diar_models:2051] batch 53: f1_acc=0.914447009563446, precision=0.965446412563324, recall=0.8685661554336548
-[NeMo I 2026-11-24 20:11:04 sortformer_diar_models:2051] batch 53: f1_acc_ats=0.914447009563446, precision_ats=0.965446412563324, recall_ats=0.8685661554336548
-54it [00:15,  4.27it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 86.05it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 82.40it/s]
-[NeMo I 2026-11-24 20:11:04 sortformer_diar_models:2051] batch 54: f1_acc=0.8295298218727112, precision=0.8768967986106873, recall=0.7870187759399414
-[NeMo I 2026-11-24 20:11:04 sortformer_diar_models:2051] batch 54: f1_acc_ats=0.636191189289093, precision_ats=0.6725183725357056, recall_ats=0.6035882234573364
-55it [00:15,  4.25it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 85.74it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 85.42it/s]
-[NeMo I 2026-11-24 20:11:04 sortformer_diar_models:2051] batch 55: f1_acc=0.9565404057502747, precision=0.9718335866928101, recall=0.9417218565940857
-[NeMo I 2026-11-24 20:11:04 sortformer_diar_models:2051] batch 55: f1_acc_ats=0.7958179116249084, precision_ats=0.8085415363311768, recall_ats=0.7834893465042114
-56it [00:15,  4.16it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 79.58it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 82.11it/s]
-[NeMo I 2026-11-24 20:11:04 sortformer_diar_models:2000] Prediction and target frame counts differ (35849 vs 35850). Truncating both to 35849 frames.
-[NeMo I 2026-11-24 20:11:04 sortformer_diar_models:2051] batch 56: f1_acc=0.9564085602760315, precision=0.9713475704193115, recall=0.9419229626655579
-[NeMo I 2026-11-24 20:11:04 sortformer_diar_models:2051] batch 56: f1_acc_ats=0.9564085602760315, precision_ats=0.9713475704193115, recall_ats=0.9419229626655579
-57it [00:15,  4.03it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 91.30it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 90.25it/s]
-[NeMo I 2026-11-24 20:11:05 sortformer_diar_models:2000] Prediction and target frame counts differ (35847 vs 35848). Truncating both to 35847 frames.
-[NeMo I 2026-11-24 20:11:05 sortformer_diar_models:2051] batch 57: f1_acc=0.9270848035812378, precision=0.9378280639648438, recall=0.9165858030319214
-[NeMo I 2026-11-24 20:11:05 sortformer_diar_models:2051] batch 57: f1_acc_ats=0.6162624359130859, precision_ats=0.6234039664268494, recall_ats=0.6092835664749146
-58it [00:16,  4.08it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 72.25it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 79.39it/s]
-[NeMo I 2026-11-24 20:11:05 sortformer_diar_models:2000] Prediction and target frame counts differ (35846 vs 35847). Truncating both to 35846 frames.
-[NeMo I 2026-11-24 20:11:05 sortformer_diar_models:2051] batch 58: f1_acc=0.9052426218986511, precision=0.9244858026504517, recall=0.8867851495742798
-[NeMo I 2026-11-24 20:11:05 sortformer_diar_models:2051] batch 58: f1_acc_ats=0.7655348777770996, precision_ats=0.7818082571029663, recall_ats=0.7499260306358337
-59it [00:16,  4.03it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  50%|█████     | 7/14 [00:00<00:00, 69.62it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 75.44it/s]
-[NeMo I 2026-11-24 20:11:05 sortformer_diar_models:2051] batch 59: f1_acc=0.9649055600166321, precision=0.9747729301452637, recall=0.9552367925643921
-[NeMo I 2026-11-24 20:11:05 sortformer_diar_models:2051] batch 59: f1_acc_ats=0.9649055600166321, precision_ats=0.9747729301452637, recall_ats=0.9552367925643921
-60it [00:16,  3.87it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 79.96it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 74.45it/s]
-[NeMo I 2026-11-24 20:11:05 sortformer_diar_models:2000] Prediction and target frame counts differ (35834 vs 35835). Truncating both to 35834 frames.
-[NeMo I 2026-11-24 20:11:05 sortformer_diar_models:2051] batch 60: f1_acc=0.9480757713317871, precision=0.9602091312408447, recall=0.9362461566925049
-[NeMo I 2026-11-24 20:11:05 sortformer_diar_models:2051] batch 60: f1_acc_ats=0.7156256437301636, precision_ats=0.7247843146324158, recall_ats=0.7066965699195862
-61it [00:17,  3.82it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 87.24it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 88.56it/s]
-[NeMo I 2026-11-24 20:11:06 sortformer_diar_models:2000] Prediction and target frame counts differ (35825 vs 35826). Truncating both to 35825 frames.
-[NeMo I 2026-11-24 20:11:06 sortformer_diar_models:2051] batch 61: f1_acc=0.9442436099052429, precision=0.9764181971549988, recall=0.9141227602958679
-[NeMo I 2026-11-24 20:11:06 sortformer_diar_models:2051] batch 61: f1_acc_ats=0.8457780480384827, precision_ats=0.8745974898338318, recall_ats=0.8187981843948364
-62it [00:17,  3.93it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 78.14it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 78.43it/s]
-[NeMo I 2026-11-24 20:11:06 sortformer_diar_models:2000] Prediction and target frame counts differ (35822 vs 35823). Truncating both to 35822 frames.
-[NeMo I 2026-11-24 20:11:06 sortformer_diar_models:2051] batch 62: f1_acc=0.9361479878425598, precision=0.9472060799598694, recall=0.9253459572792053
-[NeMo I 2026-11-24 20:11:06 sortformer_diar_models:2051] batch 62: f1_acc_ats=0.7210524678230286, precision_ats=0.7295699715614319, recall_ats=0.7127324938774109
-63it [00:17,  3.88it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 84.13it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 87.70it/s]
-[NeMo I 2026-11-24 20:11:06 sortformer_diar_models:2051] batch 63: f1_acc=0.9422422051429749, precision=0.9498134851455688, recall=0.934791624546051
-[NeMo I 2026-11-24 20:11:06 sortformer_diar_models:2051] batch 63: f1_acc_ats=0.3703446388244629, precision_ats=0.3733208179473877, recall_ats=0.36741650104522705
-64it [00:17,  3.96it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 82.77it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 85.62it/s]
-[NeMo I 2026-11-24 20:11:06 sortformer_diar_models:2051] batch 64: f1_acc=0.9204838871955872, precision=0.935825526714325, recall=0.9056380391120911
-[NeMo I 2026-11-24 20:11:06 sortformer_diar_models:2051] batch 64: f1_acc_ats=0.9204838871955872, precision_ats=0.935825526714325, recall_ats=0.9056380391120911
-65it [00:18,  4.02it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 85.99it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 88.75it/s]
-[NeMo I 2026-11-24 20:11:07 sortformer_diar_models:2051] batch 65: f1_acc=0.9341435432434082, precision=0.9521995186805725, recall=0.9167605638504028
-[NeMo I 2026-11-24 20:11:07 sortformer_diar_models:2051] batch 65: f1_acc_ats=0.5344292521476746, precision_ats=0.5447593927383423, recall_ats=0.5244845151901245
-66it [00:18,  4.18it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 89.04it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 88.90it/s]
-[NeMo I 2026-11-24 20:11:07 sortformer_diar_models:2000] Prediction and target frame counts differ (35803 vs 35804). Truncating both to 35803 frames.
-[NeMo I 2026-11-24 20:11:07 sortformer_diar_models:2051] batch 66: f1_acc=0.9007940292358398, precision=0.9366059303283691, recall=0.8676208853721619
-[NeMo I 2026-11-24 20:11:07 sortformer_diar_models:2051] batch 66: f1_acc_ats=0.528538167476654, precision_ats=0.5495508909225464, recall_ats=0.5090740919113159
-67it [00:18,  4.24it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 81.42it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 83.37it/s]
-[NeMo I 2026-11-24 20:11:07 sortformer_diar_models:2000] Prediction and target frame counts differ (35799 vs 35800). Truncating both to 35799 frames.
-[NeMo I 2026-11-24 20:11:07 sortformer_diar_models:2051] batch 67: f1_acc=0.9404938817024231, precision=0.9591326713562012, recall=0.9225666522979736
-[NeMo I 2026-11-24 20:11:07 sortformer_diar_models:2051] batch 67: f1_acc_ats=0.7865450382232666, precision_ats=0.8021328449249268, recall_ats=0.771552324295044
-68it [00:18,  4.20it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 88.66it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 92.30it/s]
-[NeMo I 2026-11-24 20:11:07 sortformer_diar_models:2000] Prediction and target frame counts differ (35787 vs 35788). Truncating both to 35787 frames.
-[NeMo I 2026-11-24 20:11:07 sortformer_diar_models:2051] batch 68: f1_acc=0.9514513611793518, precision=0.9591108560562134, recall=0.9439141750335693
-[NeMo I 2026-11-24 20:11:07 sortformer_diar_models:2051] batch 68: f1_acc_ats=0.9514513611793518, precision_ats=0.9591108560562134, recall_ats=0.9439141750335693
-69it [00:18,  4.27it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 89.32it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 91.84it/s]
-[NeMo I 2026-11-24 20:11:08 sortformer_diar_models:2000] Prediction and target frame counts differ (35787 vs 35788). Truncating both to 35787 frames.
-[NeMo I 2026-11-24 20:11:08 sortformer_diar_models:2051] batch 69: f1_acc=0.9766707420349121, precision=0.9830181002616882, recall=0.9704057574272156
-[NeMo I 2026-11-24 20:11:08 sortformer_diar_models:2051] batch 69: f1_acc_ats=0.9766707420349121, precision_ats=0.9830181002616882, recall_ats=0.9704057574272156
-70it [00:19,  4.24it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 91.71it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 94.29it/s]
-[NeMo I 2026-11-24 20:11:08 sortformer_diar_models:2051] batch 70: f1_acc=0.9335846900939941, precision=0.9521357417106628, recall=0.9157436490058899
-[NeMo I 2026-11-24 20:11:08 sortformer_diar_models:2051] batch 70: f1_acc_ats=0.8143401145935059, precision_ats=0.8305217623710632, recall_ats=0.7987779378890991
-71it [00:19,  4.29it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 83.04it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 86.82it/s]
-[NeMo I 2026-11-24 20:11:08 sortformer_diar_models:2000] Prediction and target frame counts differ (35776 vs 35777). Truncating both to 35776 frames.
-[NeMo I 2026-11-24 20:11:08 sortformer_diar_models:2051] batch 71: f1_acc=0.9614978432655334, precision=0.9714888334274292, recall=0.9517112374305725
-[NeMo I 2026-11-24 20:11:08 sortformer_diar_models:2051] batch 71: f1_acc_ats=0.9614978432655334, precision_ats=0.9714888334274292, recall_ats=0.9517112374305725
-72it [00:19,  4.10it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 74.84it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 77.87it/s]
-[NeMo I 2026-11-24 20:11:08 sortformer_diar_models:2000] Prediction and target frame counts differ (35767 vs 35768). Truncating both to 35767 frames.
-[NeMo I 2026-11-24 20:11:08 sortformer_diar_models:2051] batch 72: f1_acc=0.9578984379768372, precision=0.9618540406227112, recall=0.9539761543273926
-[NeMo I 2026-11-24 20:11:08 sortformer_diar_models:2051] batch 72: f1_acc_ats=0.9578984379768372, precision_ats=0.9618540406227112, recall_ats=0.9539761543273926
-73it [00:19,  3.99it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 80.81it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 82.00it/s]
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2051] batch 73: f1_acc=0.9754327535629272, precision=0.9742273688316345, recall=0.9766420722007751
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2051] batch 73: f1_acc_ats=0.9754327535629272, precision_ats=0.9742273688316345, recall_ats=0.9766420722007751
-74it [00:20,  3.96it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 78.24it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 86.39it/s]
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2000] Prediction and target frame counts differ (35734 vs 35735). Truncating both to 35734 frames.
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2051] batch 74: f1_acc=0.9742977023124695, precision=0.9779168963432312, recall=0.9707061648368835
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2051] batch 74: f1_acc_ats=0.9742977023124695, precision_ats=0.9779168963432312, recall_ats=0.9707061648368835
-75it [00:20,  4.00it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 86.15it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 85.65it/s]
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2051] batch 75: f1_acc=0.9497804045677185, precision=0.9634926915168762, recall=0.9364538192749023
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2051] batch 75: f1_acc_ats=0.6839912533760071, precision_ats=0.6938663721084595, recall_ats=0.6743940711021423
-76it [00:20,  4.06it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  79%|███████▊  | 11/14 [00:00<00:00, 100.37it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 99.83it/s] 
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2000] Prediction and target frame counts differ (35706 vs 35707). Truncating both to 35706 frames.
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2051] batch 76: f1_acc=0.979709804058075, precision=0.9818078875541687, recall=0.9776216149330139
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2051] batch 76: f1_acc_ats=0.979709804058075, precision_ats=0.9818078875541687, recall_ats=0.9776216149330139
-77it [00:20,  4.25it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 95.32it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 94.86it/s]
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2051] batch 77: f1_acc=0.9404155015945435, precision=0.9556368589401245, recall=0.9256724119186401
-[NeMo I 2026-11-24 20:11:09 sortformer_diar_models:2051] batch 77: f1_acc_ats=0.28610554337501526, precision_ats=0.29073673486709595, recall_ats=0.2816205620765686
-78it [00:21,  4.41it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 99.34it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 100.60it/s]
-[NeMo I 2026-11-24 20:11:10 sortformer_diar_models:2000] Prediction and target frame counts differ (35689 vs 35690). Truncating both to 35689 frames.
-[NeMo I 2026-11-24 20:11:10 sortformer_diar_models:2051] batch 78: f1_acc=0.9034329056739807, precision=0.9295139908790588, recall=0.8787763714790344
-[NeMo I 2026-11-24 20:11:10 sortformer_diar_models:2051] batch 78: f1_acc_ats=0.337567001581192, precision_ats=0.3473125100135803, recall_ats=0.3283544182777405
-79it [00:21,  4.48it/s]
-Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
-Streaming Steps:  64%|██████▍   | 9/14 [00:00<00:00, 87.21it/s][AStreaming Steps: 100%|██████████| 14/14 [00:00<00:00, 91.12it/s]
-[NeMo I 2026-11-24 20:11:10 sortformer_diar_models:2051] batch 79: f1_acc=0.9612862467765808, precision=0.9715790152549744, recall=0.9512101411819458
-[NeMo I 2026-11-24 20:11:10 sortformer_diar_models:2051] batch 79: f1_acc_ats=0.9612862467765808, precision_ats=0.9715790152549744, recall_ats=0.9512101411819458
-80it [00:21,  4.45it/s]80it [00:21,  3.72it/s]
-[NeMo I 2026-11-24 20:11:10 e2e_diarize_speech:433] Batch F1Acc. MEAN: 0.9351908564567566
-[NeMo I 2026-11-24 20:11:10 e2e_diarize_speech:433] Batch Precision MEAN: 0.9496136903762817
-[NeMo I 2026-11-24 20:11:10 e2e_diarize_speech:433] Batch Recall MEAN: 0.9215161204338074
-[NeMo I 2026-11-24 20:11:10 e2e_diarize_speech:433] Batch ATS F1Acc. MEAN: 0.73396897315979
-Inference profile: audio=60001.45s, model_forward=15.456s (RTF=0.000258, 3882.10x realtime), preprocessor=0.477s (3.09%, RTF=0.000008), main_inference=14.979s (96.91%, RTF=0.000250), calls=80
-Streaming step profile: total=14.839s, calls=1161, per_call=12.781ms
-  pre_encode: total=0.149s, step=1.00%, calls=1161, per_call=0.128ms
-  state_concat: total=0.018s, step=0.12%, calls=1161, per_call=0.016ms
-  frontend_encoder: total=13.718s, step=92.45%, calls=1161, per_call=11.816ms
-  forward_infer: total=0.336s, step=2.26%, calls=1161, per_call=0.289ms
-  prediction_mask: total=0.029s, step=0.19%, calls=1161, per_call=0.025ms
-  state_update: total=0.517s, step=3.48%, calls=1161, per_call=0.445ms
-  downsample_preds: total=0.012s, step=0.08%, calls=1161, per_call=0.010ms
-  other: total=0.060s, step=0.41%
-  cache_compress (inside state_update): total=0.478s, state_update=92.35%, calls=1161, per_call=0.411ms
-Running offline diarization evaluation...
-Binarization:   0%|          | 0/160 [00:00<?, ?it/s]Binarization:  24%|██▍       | 38/160 [00:00<00:00, 376.82it/s]Binarization:  52%|█████▏    | 83/160 [00:00<00:00, 418.47it/s]Binarization:  81%|████████  | 129/160 [00:00<00:00, 434.68it/s]Binarization: 100%|██████████| 160/160 [00:00<00:00, 430.31it/s]
-Evaluating the model on the 160 audio segments...
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32105201, Ref: 7, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32106101, Ref: 7, Hyp: 8
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32108301, Ref: 7, Hyp: 8
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32005221, Ref: 4, Hyp: 5
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32005301, Ref: 4, Hyp: 5
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32004101, Ref: 4, Hyp: 5
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32004301, Ref: 4, Hyp: 5
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32003101, Ref: 4, Hyp: 5
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32183501, Ref: 6, Hyp: 5
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32029401, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32055221, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32023401, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32052211, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32070211, Ref: 3, Hyp: 4
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32022101, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32185501, Ref: 6, Hyp: 5
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32191201, Ref: 6, Hyp: 7
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32179201, Ref: 6, Hyp: 7
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32046221, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32030101, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32312211, Ref: 4, Hyp: 5
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32024401, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32346101, Ref: 4, Hyp: 5
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32346501, Ref: 4, Hyp: 5
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32085401, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32069101, Ref: 3, Hyp: 4
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32092401, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32314401, Ref: 4, Hyp: 5
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32089301, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32042101, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32068301, Ref: 3, Hyp: 4
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32073101, Ref: 3, Hyp: 4
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32049401, Ref: 5, Hyp: 6
-[NeMo I 2026-11-24 20:11:11 e2e_diarize_speech:469] Wrong Spk. Count with uniq_id: S32009101, Ref: 4, Hyp: 5
-[NeMo I 2026-11-24 20:11:13 e2e_diarize_speech:469] 
-    file            total false alarm       %      missed       %   confusion       %       DER %
-    ---------------------------------------------------------------------------------------------
-    S32000201      400.11       23.11   5.78%       16.75   4.19%        1.53   0.38%      10.34%
-    S32000301      400.11       10.11   2.53%       16.19   4.05%        1.99   0.50%       7.07%
-    S32003101      388.36       10.62   2.73%       19.35   4.98%        8.09   2.08%       9.80%
-    S32003301      388.36       12.55   3.23%       14.58   3.75%        1.93   0.50%       7.48%
-    S32004101      404.46       12.31   3.04%       15.39   3.81%        2.23   0.55%       7.40%
-    S32004301      404.46       12.35   3.05%       15.19   3.76%        2.45   0.61%       7.41%
-    S32005221      441.39       10.06   2.28%       15.54   3.52%        2.95   0.67%       6.47%
-    S32005301      441.39        9.97   2.26%       15.80   3.58%        1.04   0.24%       6.07%
-    S32006221      429.83       13.15   3.06%       15.19   3.53%        2.90   0.67%       7.27%
-    S32006301      429.83       12.89   3.00%       17.98   4.18%        3.79   0.88%       8.06%
-    S32007101      410.85       10.05   2.45%       10.46   2.55%        1.68   0.41%       5.40%
-    S32007301      410.85        8.72   2.12%       10.60   2.58%        2.30   0.56%       5.26%
-    S32008221      545.09       14.01   2.57%       26.26   4.82%        4.16   0.76%       8.15%
-    S32008301      545.09       18.76   3.44%       19.77   3.63%        5.85   1.07%       8.14%
-    S32009101      351.97        7.86   2.23%       17.98   5.11%        2.11   0.60%       7.94%
-    S32009301      351.97        8.45   2.40%       12.79   3.63%        1.29   0.37%       6.40%
-    S32020101      394.30        6.87   1.74%       20.00   5.07%        3.74   0.95%       7.76%
-    S32020401      394.30        7.12   1.81%       18.28   4.64%        3.78   0.96%       7.40%
-    S32021211      384.15       12.36   3.22%       19.93   5.19%        5.05   1.31%       9.72%
-    S32021301      384.15        8.41   2.19%       16.70   4.35%        2.84   0.74%       7.28%
-    S32022101      380.52        7.45   1.96%       34.18   8.98%        7.49   1.97%      12.91%
-    S32022301      380.52        7.56   1.99%       32.48   8.54%        3.01   0.79%      11.31%
-    S32023101      417.78        9.31   2.23%       16.26   3.89%        3.07   0.73%       6.86%
-    S32023401      417.78        8.52   2.04%       22.00   5.27%       20.42   4.89%      12.19%
-    S32024211      383.75        9.44   2.46%       19.98   5.21%       16.02   4.17%      11.84%
-    S32024401      383.75       13.59   3.54%       17.79   4.64%       66.08  17.22%      25.40%
-    S32025221      431.06       10.16   2.36%       21.96   5.09%        3.91   0.91%       8.36%
-    S32025401      431.06        9.10   2.11%       22.35   5.18%        5.71   1.32%       8.62%
-    S32026221      386.55        9.48   2.45%       13.48   3.49%        2.62   0.68%       6.62%
-    S32026301      386.55        8.97   2.32%       16.60   4.29%        2.56   0.66%       7.28%
-    S32027211      467.37       20.08   4.30%       41.95   8.98%       23.19   4.96%      18.23%
-    S32027401      467.37       16.44   3.52%       37.05   7.93%       15.74   3.37%      14.81%
-    S32029211      424.87        8.76   2.06%       45.14  10.62%       10.71   2.52%      15.21%
-    S32029401      424.87        8.95   2.11%       32.09   7.55%       52.42  12.34%      22.00%
-    S32030101      477.33       12.23   2.56%       31.81   6.66%       30.90   6.47%      15.70%
-    S32030301      477.33       11.38   2.38%       32.59   6.83%        9.31   1.95%      11.16%
-    S32040221      407.75        8.51   2.09%       28.75   7.05%        6.95   1.70%      10.84%
-    S32040401      407.75       10.72   2.63%       30.59   7.50%        6.69   1.64%      11.77%
-    S32041221      472.47       13.23   2.80%       31.73   6.72%        9.98   2.11%      11.63%
-    S32041401      472.47       13.15   2.78%       36.57   7.74%       10.31   2.18%      12.71%
-    S32042101      438.01        8.88   2.03%       41.74   9.53%        8.32   1.90%      13.46%
-    S32042401      438.01       10.55   2.41%       41.70   9.52%       23.92   5.46%      17.39%
-    S32046221      303.37        5.29   1.74%        8.00   2.64%        0.49   0.16%       4.54%
-    S32046301      303.37        5.38   1.77%        9.81   3.23%        0.04   0.01%       5.02%
-    S32047211      401.62       10.36   2.58%       25.68   6.39%        5.50   1.37%      10.34%
-    S32047401      401.62        9.55   2.38%       23.54   5.86%        8.48   2.11%      10.35%
-    S32048211      439.43        7.31   1.66%       25.88   5.89%       43.15   9.82%      17.37%
-    S32048301      439.43        7.60   1.73%       24.44   5.56%        5.83   1.33%       8.62%
-    S32049211      355.47       13.05   3.67%       34.57   9.73%       20.42   5.74%      19.14%
-    S32049401      355.47       12.29   3.46%       29.22   8.22%        1.79   0.50%      12.18%
-    S32050221      475.77       15.40   3.24%       32.84   6.90%       10.76   2.26%      12.40%
-    S32050401      475.77       15.10   3.17%       40.57   8.53%        8.79   1.85%      13.55%
-    S32052211      451.90       13.74   3.04%       28.27   6.26%       12.91   2.86%      12.15%
-    S32052401      451.90       12.43   2.75%       29.02   6.42%        5.96   1.32%      10.49%
-    S32055221      416.15       11.03   2.65%       42.07  10.11%       12.20   2.93%      15.69%
-    S32055401      416.15        9.97   2.40%       55.15  13.25%        7.56   1.82%      17.46%
-    S32063201      397.61       12.31   3.10%       17.72   4.46%        3.91   0.98%       8.54%
-    S32063301      397.61        6.26   1.57%       22.46   5.65%        2.93   0.74%       7.96%
-    S32068101      392.85       12.80   3.26%       15.87   4.04%        1.11   0.28%       7.58%
-    S32068301      392.85       10.12   2.58%       19.01   4.84%        7.76   1.98%       9.39%
-    S32069101      332.96        8.71   2.62%       19.87   5.97%        0.57   0.17%       8.75%
-    S32069301      332.96        8.49   2.55%       17.29   5.19%        0.80   0.24%       7.98%
-    S32070211      415.82       12.99   3.12%       21.57   5.19%        4.70   1.13%       9.44%
-    S32070401      415.82       10.20   2.45%       20.70   4.98%        5.20   1.25%       8.68%
-    S32071101      400.85        9.28   2.32%       32.80   8.18%        5.56   1.39%      11.89%
-    S32071301      400.85        8.64   2.16%       28.49   7.11%        1.64   0.41%       9.67%
-    S32072201      385.67       11.21   2.91%       13.31   3.45%        0.86   0.22%       6.58%
-    S32072301      385.67        8.15   2.11%       12.47   3.23%        2.46   0.64%       5.98%
-    S32073101      384.12        8.67   2.26%       20.01   5.21%        6.25   1.63%       9.09%
-    S32073401      384.12        9.02   2.35%       18.99   4.94%        3.38   0.88%       8.17%
-    S32074201      481.03       18.02   3.75%       26.53   5.52%        3.72   0.77%      10.03%
-    S32074401      481.03       15.57   3.24%       21.39   4.45%        4.53   0.94%       8.63%
-    S32075221      412.28        8.93   2.17%       22.66   5.50%        3.52   0.85%       8.52%
-    S32075301      412.28       10.63   2.58%       21.11   5.12%        4.13   1.00%       8.70%
-    S32080101      355.95        7.91   2.22%       15.07   4.23%        1.21   0.34%       6.80%
-    S32080301      355.95        8.75   2.46%       16.05   4.51%        1.94   0.55%       7.51%
-    S32081101      384.62       12.74   3.31%       21.26   5.53%        7.49   1.95%      10.79%
-    S32081401      384.62        9.87   2.57%       30.50   7.93%        5.34   1.39%      11.88%
-    S32082211      345.75       12.06   3.49%       16.08   4.65%        2.09   0.60%       8.74%
-    S32082301      345.75        9.50   2.75%       14.31   4.14%        2.21   0.64%       7.53%
-    S32085221      512.64       26.10   5.09%       59.15  11.54%       15.64   3.05%      19.68%
-    S32085401      512.64       19.09   3.72%       90.47  17.65%       52.75  10.29%      31.66%
-    S32087101      381.72       12.09   3.17%       25.32   6.63%       10.63   2.78%      12.59%
-    S32087301      381.72       10.31   2.70%       25.14   6.59%        2.15   0.56%       9.85%
-    S32088221      392.27       10.47   2.67%       17.31   4.41%        5.14   1.31%       8.39%
-    S32088301      392.27       10.03   2.56%       22.49   5.73%        4.87   1.24%       9.53%
-    S32089211      338.03        8.29   2.45%       15.90   4.70%        0.69   0.20%       7.36%
-    S32089301      338.03        7.02   2.08%       21.04   6.22%       25.97   7.68%      15.98%
-    S32090221      438.66       10.23   2.33%       26.45   6.03%        9.07   2.07%      10.43%
-    S32090401      438.66       10.90   2.48%       27.72   6.32%        4.36   0.99%       9.80%
-    S32091201      344.00       14.77   4.29%       11.48   3.34%        0.58   0.17%       7.80%
-    S32091401      344.00       11.19   3.25%       13.10   3.81%        0.41   0.12%       7.18%
-    S32092221      340.16        6.38   1.88%       10.75   3.16%       14.77   4.34%       9.38%
-    S32092401      340.16        5.08   1.49%       15.85   4.66%       15.21   4.47%      10.62%
-    S32101211      561.64       39.78   7.08%       55.54   9.89%       27.43   4.88%      21.86%
-    S32101301      561.64       30.13   5.36%       44.02   7.84%       27.03   4.81%      18.02%
-    S32102221      621.85       16.29   2.62%       64.69  10.40%       38.61   6.21%      19.23%
-    S32102301      621.85       15.01   2.41%       61.01   9.81%       30.57   4.92%      17.14%
-    S32105201      390.68       16.28   4.17%        4.98   1.27%       58.00  14.85%      20.29%
-    S32105301      390.68       10.37   2.65%        8.62   2.21%        0.84   0.22%       5.08%
-    S32106101      608.35       11.30   1.86%       44.88   7.38%       25.89   4.26%      13.49%
-    S32106301      608.35       13.08   2.15%       38.97   6.41%       18.08   2.97%      11.53%
-    S32107101      730.73       18.45   2.52%       55.65   7.62%       31.53   4.31%      14.46%
-    S32107301      730.73       20.18   2.76%       54.31   7.43%       20.11   2.75%      12.95%
-    S32108211      609.00       19.10   3.14%       58.97   9.68%       34.97   5.74%      18.56%
-    S32108301      609.00       21.59   3.55%       41.56   6.82%       28.77   4.72%      15.09%
-    S32109101      442.76        9.34   2.11%       24.64   5.57%        2.26   0.51%       8.19%
-    S32109401      442.76        7.43   1.68%       23.47   5.30%        9.63   2.17%       9.15%
-    S32110221      791.69       21.25   2.68%       97.59  12.33%       36.52   4.61%      19.62%
-    S32110401      791.69       86.95  10.98%      175.35  22.15%       67.22   8.49%      41.62%
-    S32178221      362.25       13.48   3.72%       21.21   5.86%        4.60   1.27%      10.85%
-    S32178301      362.25       15.08   4.16%       18.43   5.09%        2.88   0.80%      10.05%
-    S32179201      422.15        9.82   2.33%       29.16   6.91%       24.85   5.89%      15.12%
-    S32179501      422.15       12.28   2.91%       17.72   4.20%       11.48   2.72%       9.83%
-    S32182101      414.94        5.82   1.40%       25.67   6.19%       13.67   3.29%      10.88%
-    S32182501      414.94        9.48   2.28%       15.46   3.73%        6.71   1.62%       7.63%
-    S32183101      441.46        9.64   2.18%       34.82   7.89%       23.55   5.33%      15.41%
-    S32183501      441.46        7.52   1.70%       39.58   8.97%       39.13   8.86%      19.53%
-    S32185201      375.00        6.21   1.66%        7.32   1.95%        0.62   0.17%       3.77%
-    S32185501      375.00        6.23   1.66%        5.82   1.55%       56.44  15.05%      18.26%
-    S32190201      400.02        9.94   2.48%       18.28   4.57%       11.02   2.75%       9.81%
-    S32190501      400.02        8.44   2.11%       17.10   4.27%        7.66   1.91%       8.30%
-    S32191201      403.51       10.06   2.49%       21.56   5.34%       17.61   4.36%      12.20%
-    S32191501      403.51        6.09   1.51%       22.93   5.68%       10.13   2.51%       9.70%
-    S32250201      386.42       12.33   3.19%       13.50   3.49%        4.71   1.22%       7.90%
-    S32250401      386.42       10.63   2.75%       15.41   3.99%        1.69   0.44%       7.18%
-    S32252201      419.92       13.34   3.18%       22.04   5.25%       19.55   4.66%      13.08%
-    S32252401      419.92        8.94   2.13%       19.28   4.59%        1.54   0.37%       7.09%
-    S32255101      363.77        6.59   1.81%       16.12   4.43%        0.77   0.21%       6.45%
-    S32255501      363.77        7.64   2.10%       16.62   4.57%        1.02   0.28%       6.95%
-    S32256101      299.16       13.81   4.62%        3.48   1.16%        0.00   0.00%       5.78%
-    S32256501      299.16       13.34   4.46%        3.08   1.03%       27.02   9.03%      14.52%
-    S32257221      609.26       21.36   3.51%       35.64   5.85%        7.73   1.27%      10.62%
-    S32257501      609.26       23.97   3.93%       26.86   4.41%        6.83   1.12%       9.46%
-    S32260201      405.88       11.72   2.89%       16.32   4.02%        1.78   0.44%       7.35%
-    S32260401      405.88        9.91   2.44%       16.65   4.10%        2.34   0.58%       7.12%
-    S32263101      402.35       11.17   2.78%       14.42   3.58%       12.98   3.23%       9.59%
-    S32263501      402.35       14.38   3.57%       13.18   3.28%        3.65   0.91%       7.76%
-    S32265101      393.17        7.04   1.79%       14.95   3.80%        3.76   0.96%       6.55%
-    S32265501      393.17        6.74   1.71%       14.38   3.66%        1.84   0.47%       5.84%
-    S32312211      349.44        8.16   2.34%       12.20   3.49%        1.69   0.48%       6.31%
-    S32312501      349.44        8.66   2.48%       10.25   2.93%        0.85   0.24%       5.65%
-    S32313221      341.95        3.48   1.02%        6.88   2.01%        0.04   0.01%       3.04%
-    S32313501      341.95        5.61   1.64%        6.87   2.01%        0.07   0.02%       3.67%
-    S32314221      446.20        7.21   1.62%       37.50   8.40%        0.82   0.18%      10.20%
-    S32314401      446.20       10.20   2.29%       36.59   8.20%        1.51   0.34%      10.82%
-    S32315101      560.10        7.31   1.31%       30.74   5.49%        2.08   0.37%       7.16%
-    S32315501      560.10       14.62   2.61%       14.51   2.59%        1.26   0.22%       5.43%
-    S32320221      349.24        5.94   1.70%       12.01   3.44%        0.21   0.06%       5.20%
-    S32320501      349.24        8.13   2.33%        7.17   2.05%        1.00   0.29%       4.67%
-    S32321211      363.52        5.58   1.53%        8.99   2.47%        0.54   0.15%       4.16%
-    S32321501      363.52        6.54   1.80%        6.14   1.69%        0.53   0.15%       3.63%
-    S32322101      390.85        7.52   1.92%       17.25   4.41%        3.83   0.98%       7.32%
-    S32322301      390.85        7.33   1.88%       12.69   3.25%        1.37   0.35%       5.47%
-    S32338221      371.23       14.13   3.81%        7.28   1.96%        0.36   0.10%       5.86%
-    S32338501      371.23        4.54   1.22%        9.58   2.58%        0.14   0.04%       3.84%
-    S32345101      330.43        4.89   1.48%        8.84   2.68%        0.24   0.07%       4.23%
-    S32345501      330.43        5.69   1.72%        9.99   3.02%        0.36   0.11%       4.85%
-    S32346101      549.42        9.73   1.77%       67.32  12.25%        5.15   0.94%      14.96%
-    S32346501      549.42       11.65   2.12%       63.62  11.58%        7.77   1.41%      15.11%
-    ---------------------------------------------------------------------------------------------
-    TOTAL        68054.01     1863.92   2.74%     4057.92   5.96%     1605.30   2.36%      11.06%
-[NeMo I 2026-11-24 20:11:13 e2e_diarize_speech:469] Cumulative Results for collar 0.0 sec and ignore_overlap False: 
-    | FA: 0.0274 | MISS: 0.0596 | CER: 0.0236 | DER: 0.1106 | Spk. Count Acc. 0.7875 | Spk. Count MAE: 0.2125
-    
-PostProcessingParams: {'onset': 0.5, 'offset': 0.5, 'pad_onset': 0.0, 'pad_offset': 0.0, 'min_duration_on': 0.0, 'min_duration_off': 0.0}
-	Command being timed: "/home/yereum/proj/multi-speaker/own/baseline/../acoustic-spatial-linguistic​/.venv-nemo/bin/python /home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py model_path=/home/yereum/proj/multi-speaker/own/baseline/checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo dataset_manifest=/home/yereum/proj/multi-speaker/own/baseline/results/rebuild/notsofar_sc_inputs/manifest.json out_rttm_dir=/home/yereum/proj/multi-speaker/own/baseline/results/audit_16/nemo-nsf/rttm batch_size=2 collar=0 ignore_overlap=false precision=bf16 compile_encoder=false spkcache_len=264 chunk_len=340 chunk_right_context=40 fifo_len=40 spkcache_update_period=300 max_batch_dur=1000"
-	User time (seconds): 29.55
-	System time (seconds): 3.74
-	Percent of CPU this job got: 103%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:32.17
-	Average shared text size (kbytes): 0
-	Average unshared data size (kbytes): 0
-	Average stack size (kbytes): 0
-	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 3413664
-	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 67
-	Minor (reclaiming a frame) page faults: 2831506
-	Voluntary context switches: 5878
-	Involuntary context switches: 799
-	Swaps: 0
-	File system inputs: 1533656
-	File system outputs: 393864
-	Socket messages sent: 0
-	Socket messages received: 0
-	Signals delivered: 0
-	Page size (bytes): 4096
-	Exit status: 0

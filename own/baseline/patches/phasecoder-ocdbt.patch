@@ -1,0 +1,62 @@
+diff --git a/phasecoder_jax/checkpoint_utils.py b/phasecoder_jax/checkpoint_utils.py
+index d4b9a1e..18fc636 100644
+--- a/phasecoder_jax/checkpoint_utils.py
++++ b/phasecoder_jax/checkpoint_utils.py
+@@ -23,7 +23,7 @@ from flax import nnx
+ import jax
+ import jax.numpy as jnp
+ import numpy as np
+-import orbax.checkpoint as ocp
++import tensorstore as ts
+ from . import model_hparams
+ from . import phasecoder_model
+ 
+@@ -71,12 +71,29 @@ def load_model(
+   # Get abstract state for restoring.
+   graphdef, abstract_state = nnx.split(model)
+ 
+-  checkpointer = ocp.StandardCheckpointer()
+-  restored_state = checkpointer.restore(
+-      str(checkpoint_path),
+-      target=abstract_state,
+-  )
+-
++  # The release contains OCDBT/Zarr arrays without an Orbax PyTree metadata file.
++  store = ts.KvStore.open({
++      "driver": "ocdbt", "base": checkpoint_path.resolve().as_uri() + "/",
++  }).result()
++  stored = {
++      key.decode().removesuffix("/.zarray")
++      for key in store.list().result() if key.endswith(b"/.zarray")
++  }
++  leaves, structure = jax.tree_util.tree_flatten_with_path(abstract_state)
++  names = [
++      ".".join(str(k.key if hasattr(k, "key") else k.name) for k in path)
++      for path, _ in leaves
++  ]
++  if len(names) != len(set(names)) or set(names) != stored:
++    raise ValueError(f"Checkpoint keys differ: {set(names) ^ stored}")
++  values = []
++  for name, (_, expected) in zip(names, leaves):
++    array = ts.open({"driver": "zarr", "kvstore": store.spec().to_json(),
++                     "path": name}, open=True).result().read().result()
++    if array.shape != expected.shape or array.dtype != expected.dtype:
++      raise ValueError(f"Checkpoint shape or dtype differs at {name}")
++    values.append(jnp.asarray(array))
++  restored_state = jax.tree_util.tree_unflatten(structure, values)
+   model = nnx.merge(graphdef, restored_state)
+   print("Model loaded successfully.")
+   return model
+diff --git a/phasecoder_jax/phasecoder_model.py b/phasecoder_jax/phasecoder_model.py
+index bf62c14..701b163 100644
+--- a/phasecoder_jax/phasecoder_model.py
++++ b/phasecoder_jax/phasecoder_model.py
+@@ -25,7 +25,7 @@ def _generate_sinusoidal_encoding(
+     embedding_dim: int, max_len: int
+ ) -> np.ndarray:
+   """Generates a sinusoidal positional encoding."""
+-  pe_np = np.zeros((max_len, embedding_dim))
++  pe_np = np.zeros((max_len, embedding_dim), dtype=np.float32)
+   position_np = np.arange(0, max_len, dtype=np.float32)[:, np.newaxis]
+ 
+   # Calculate the sinusoidal positional encodings:

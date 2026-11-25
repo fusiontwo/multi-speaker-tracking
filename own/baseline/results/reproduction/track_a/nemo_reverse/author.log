@@ -1,134 +1,0 @@
-Seed set to 42
-[NeMo W 2026-11-24 14:05:03 sortformer_diar_models:282] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
-    Train config : 
-    manifest_filepath: null
-    validate_manifest_paths: false
-    sample_rate: 16000
-    num_spks: 8
-    session_len_sec: 105
-    soft_targets: false
-    batch_size: 42
-    shuffle: true
-    num_workers: 18
-    pin_memory: true
-    use_lhotse: false
-    subsegment_mode: true
-    subsegment_single_chunk_min_len_sec: 45
-    subsegment_two_chunks_rate: 0.5
-    subsegment_two_chunk_min_len_sec: 22
-    subsegment_nspk_bias: 1.5
-    subsegment_start_guard_sec: 0.25
-    subsegment_min_first_spk_sec: 0.5
-    subsegment_splice_silence_sec: 0.1
-    
-[NeMo W 2026-11-24 14:05:03 sortformer_diar_models:282] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
-    Validation config : 
-    manifest_filepath: null
-    sample_rate: 16000
-    num_spks: 8
-    session_len_sec: -1
-    soft_targets: false
-    batch_size: 32
-    shuffle: false
-    num_workers: 18
-    drop_last: false
-    pin_memory: true
-    use_lhotse: false
-    
-[NeMo W 2026-11-24 14:05:03 sortformer_diar_models:282] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
-    Test config : 
-    manifest_filepath: null
-    sample_rate: 16000
-    num_spks: 8
-    session_len_sec: -1
-    soft_targets: false
-    batch_size: 32
-    shuffle: false
-    num_workers: 18
-    drop_last: false
-    pin_memory: true
-    use_lhotse: false
-    
-[NeMo W 2026-11-24 14:05:03 _instantiate2:129] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
-[NeMo I 2026-11-24 14:05:03 modelPT:511] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo.
-Using bfloat16 Automatic Mixed Precision (AMP)
-You are using the plain ModelCheckpoint callback. Consider using LitModelCheckpoint which with seamless uploading to Model registry.
-GPU available: True (cuda), used: True
-TPU available: False, using: 0 TPU cores
-HPU available: False, using: 0 HPUs
-[NeMo I 2026-11-24 14:05:03 e2e_diarize_speech:368] Number of files to diarize: 2
-[NeMo I 2026-11-24 14:05:03 dataloader:584] We will be using a Lhotse DataLoader.
-[NeMo W 2026-11-24 14:05:03 dataloader:624] The following configuration keys are ignored by Lhotse dataloader: subsampling_factor,soft_targets,session_len_sec,num_spks
-[NeMo I 2026-11-24 14:05:03 dataloader:631] Creating a Lhotse DynamicCutSampler (bucketing is disabled, max_batch_duration=100000.0 max_batch_size=1)
-[NeMo W 2026-11-24 14:05:03 sortformer_diar_models:208] spkcache_update_period (300) is less than chunk_len (340). The effective update period will be 340.
-[NeMo I 2026-11-24 14:05:03 e2e_diarize_speech:412] No postprocessing YAML file has been provided. Default postprocessing configurations will be applied.
-No saved prediction tensors found. Running inference on the dataset...
-0it [00:00, ?it/s]
-Streaming Steps:   0%|          | 0/39 [00:00<?, ?it/s][A
-Streaming Steps:   3%|▎         | 1/39 [00:01<00:46,  1.21s/it][A
-Streaming Steps:  28%|██▊       | 11/39 [00:01<00:02, 11.18it/s][A
-Streaming Steps:  56%|█████▋    | 22/39 [00:01<00:00, 23.69it/s][A
-Streaming Steps:  82%|████████▏ | 32/39 [00:01<00:00, 35.27it/s][AStreaming Steps: 100%|██████████| 39/39 [00:01<00:00, 24.18it/s]
-[NeMo I 2026-11-24 14:05:05 sortformer_diar_models:2051] batch 0: f1_acc=0.8945289254188538, precision=0.9226868152618408, recall=0.868039608001709
-[NeMo I 2026-11-24 14:05:05 sortformer_diar_models:2051] batch 0: f1_acc_ats=0.5905681252479553, precision_ats=0.6091581583023071, recall_ats=0.5730800032615662
-1it [00:01,  1.90s/it]
-Streaming Steps:   0%|          | 0/31 [00:00<?, ?it/s][A
-Streaming Steps:  26%|██▌       | 8/31 [00:00<00:00, 79.22it/s][A
-Streaming Steps:  58%|█████▊    | 18/31 [00:00<00:00, 88.38it/s][A
-Streaming Steps:  87%|████████▋ | 27/31 [00:00<00:00, 69.52it/s][AStreaming Steps: 100%|██████████| 31/31 [00:00<00:00, 75.16it/s]
-[NeMo I 2026-11-24 14:05:06 sortformer_diar_models:2000] Prediction and target frame counts differ (83899 vs 83900). Truncating both to 83899 frames.
-[NeMo I 2026-11-24 14:05:06 sortformer_diar_models:2051] batch 1: f1_acc=0.9248120784759521, precision=0.9307199120521545, recall=0.9189797639846802
-[NeMo I 2026-11-24 14:05:06 sortformer_diar_models:2051] batch 1: f1_acc_ats=0.7805625796318054, precision_ats=0.7855490446090698, recall_ats=0.775640070438385
-2it [00:02,  1.07s/it]2it [00:02,  1.20s/it]
-[NeMo I 2026-11-24 14:05:06 e2e_diarize_speech:433] Batch F1Acc. MEAN: 0.9096704721450806
-[NeMo I 2026-11-24 14:05:06 e2e_diarize_speech:433] Batch Precision MEAN: 0.9267033338546753
-[NeMo I 2026-11-24 14:05:06 e2e_diarize_speech:433] Batch Recall MEAN: 0.8935096859931946
-[NeMo I 2026-11-24 14:05:06 e2e_diarize_speech:433] Batch ATS F1Acc. MEAN: 0.6855653524398804
-Inference profile: audio=1888.35s, model_forward=2.179s (RTF=0.001154, 866.59x realtime), preprocessor=0.147s (6.72%, RTF=0.000078), main_inference=2.033s (93.28%, RTF=0.001076), calls=2
-Streaming step profile: total=2.019s, calls=70, per_call=28.842ms
-  pre_encode: total=0.049s, step=2.41%, calls=70, per_call=0.695ms
-  state_concat: total=0.002s, step=0.10%, calls=70, per_call=0.028ms
-  frontend_encoder: total=1.816s, step=89.96%, calls=70, per_call=25.947ms
-  forward_infer: total=0.082s, step=4.08%, calls=70, per_call=1.178ms
-  prediction_mask: total=0.003s, step=0.15%, calls=70, per_call=0.042ms
-  state_update: total=0.055s, step=2.72%, calls=70, per_call=0.784ms
-  downsample_preds: total=0.003s, step=0.15%, calls=70, per_call=0.043ms
-  other: total=0.009s, step=0.44%
-  cache_compress (inside state_update): total=0.050s, state_update=91.69%, calls=70, per_call=0.719ms
-Running offline diarization evaluation...
-Binarization:   0%|          | 0/2 [00:00<?, ?it/s]Binarization: 100%|██████████| 2/2 [00:00<00:00, 173.72it/s]
-Evaluating the model on the 2 audio segments...
-[NeMo I 2026-11-24 14:05:06 e2e_diarize_speech:469] 
-    file          total false alarm       %      missed       %   confusion       %       DER %
-    -------------------------------------------------------------------------------------------
-    ES2004a      708.49       35.90   5.07%       77.22  10.90%       16.13   2.28%      18.24%
-    IS1009a      612.90       31.33   5.11%       38.86   6.34%       10.85   1.77%      13.22%
-    -------------------------------------------------------------------------------------------
-    TOTAL       1321.39       67.24   5.09%      116.08   8.78%       26.98   2.04%      15.91%
-[NeMo I 2026-11-24 14:05:06 e2e_diarize_speech:469] Cumulative Results for collar 0.0 sec and ignore_overlap False: 
-    | FA: 0.0509 | MISS: 0.0878 | CER: 0.0204 | DER: 0.1591 | Spk. Count Acc. 1.0000 | Spk. Count MAE: 0.0000
-    
-PostProcessingParams: {'onset': 0.5, 'offset': 0.5, 'pad_onset': 0.0, 'pad_offset': 0.0, 'min_duration_on': 0.0, 'min_duration_off': 0.0}
-	Command being timed: "/home/yereum/proj/multi-speaker/own/baseline/../acoustic-spatial-linguistic​/.venv-nemo/bin/python /home/yereum/proj/multi-speaker/own/baseline/vendor/nemo_speech/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py model_path=/home/yereum/proj/multi-speaker/own/baseline/checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo dataset_manifest=/home/yereum/proj/multi-speaker/own/baseline/.runtime/repro16_ami/reverse.json out_rttm_dir=/home/yereum/proj/multi-speaker/own/baseline/results/reproduction/track_a/nemo_reverse/rttm batch_size=1 collar=0 ignore_overlap=false precision=bf16 compile_encoder=false spkcache_len=264 chunk_len=340 chunk_right_context=40 fifo_len=40 spkcache_update_period=300 max_batch_dur=2500"
-	User time (seconds): 9.19
-	System time (seconds): 1.64
-	Percent of CPU this job got: 117%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.25
-	Average shared text size (kbytes): 0
-	Average unshared data size (kbytes): 0
-	Average stack size (kbytes): 0
-	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 3091632
-	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 402
-	Minor (reclaiming a frame) page faults: 806164
-	Voluntary context switches: 1662
-	Involuntary context switches: 332
-	Swaps: 0
-	File system inputs: 70712
-	File system outputs: 388208
-	Socket messages sent: 0
-	Socket messages received: 0
-	Signals delivered: 0
-	Page size (bytes): 4096
-	Exit status: 0

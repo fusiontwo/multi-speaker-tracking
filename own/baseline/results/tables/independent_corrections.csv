@@ -1,7 +1,0 @@
-model,change_or_measurement,before,after,scope,audit_evidence
-Beyond DER,PIT sequence on existence logits,too many indices for tensor of dimension 1,"tuple accepted, list delta 0.0",Original training supplied lists. Frozen checkpoint scores were unaffected.,beyond_batch_fix.json
-Beyond DER,Paper profile minibatch semantics,"3 BN updates, max gradient error 0.10831","1 BN update, max gradient error 2.3842e-07",Compared to one native physical batch. The in-memory capacity test and matched held-out DER are reported separately.,beyond_batch_fix.json / beyond_capacity.json
-PhaseCoder,Coordinate ownership of release tokens,164/198 mismatched,One coordinate per input microphone in optional paper_frame_major mode.,Preserve released layout in official-weight baseline. Replacing it reduced accuracy on held-out synthetic bearings and previously exposed LOCATA recordings.,phasecoder/results.json
-ArrayDPS,Release CLI prior parameter graph,"0/11 hashes, max waveform error 0.040967","11/11 hashes, max waveform error 0.0",Restored default release graph. Historical results remain available under the legacy profile.,arraydps/scene0/release_pair.json
-ArrayDPS,"libricss cpWER, known source count",85.82%,135.21%,"18 paired crops, 409 words, identical fixed ASR",arraydps/meetings/paired.json
-ArrayDPS,"notsofar cpWER, known source count",91.89%,90.73%,"18 paired crops, 259 words, identical fixed ASR",arraydps/meetings/paired.json
