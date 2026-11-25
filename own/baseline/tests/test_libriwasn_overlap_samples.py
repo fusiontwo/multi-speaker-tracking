@@ -1,3 +1,5 @@
+import pytest
+
 from scripts.score_libriwasn_diarization import overlap_samples, scorer
 
 
@@ -15,3 +17,13 @@ def test_overlap_only_scorer_excludes_other_recordings(tmp_path):
     assert rate["reference_speaker_samples"] == 2
     assert abs(rate["scored_speaker_seconds"] - 0.000125) < 1e-6
     assert "elsewhere" not in (tmp_path/"overlap.ref.rttm").read_text()
+
+
+def test_dotted_recording_id_cannot_silently_shorten_uem(tmp_path):
+    ref = ["SPEAKER actual39.5 1 0 1 <NA> <NA> A <NA> <NA>"]
+    hyp = ["SPEAKER actual39.5 1 0 1.064 <NA> <NA> B <NA> <NA>"]
+    with pytest.raises(ValueError, match="dot-free"):
+        scorer(tmp_path, "dotted", ref, hyp, ["actual39.5 1 0 2"], 16000)
+    fixed = scorer(tmp_path, "fixed", [ref[0].replace("actual39.5","recording_000")],
+                   [hyp[0].replace("actual39.5","recording_000")], ["recording_000 1 0 2"], 16000)
+    assert fixed["error_seconds"]["FALARM SPEAKER TIME"] == 0.064

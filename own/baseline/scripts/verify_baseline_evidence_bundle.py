@@ -40,6 +40,19 @@ def verify(directory):
         if row["grade"] != grades[row["model"]]["grade"]:
             raise ValueError(f"Score grade disagrees with ledger: {row['model']}")
     spatial_evidence = grades["spatiospectral_diarization"]["evidence_sha256"]
+    clock_path = directory/"libriwasn_compact_reference_clock_native.json"
+    if str(clock_path) in spatial_evidence:
+        clock = json.loads(clock_path.read_text())
+        prior = json.loads((directory/"libriwasn_compact_reference_clock.json").read_text())
+        independently_measured = json.loads((directory/"libriwasn_200_ov40_device_timing_verified.json").read_text())
+        if (clock["paper_comparison_eligible"] or set(clock["native_scores"]) != {"mapped","original"}
+                or any(clock[k] != prior[k] for k in ("hypothesis_sha256","recording","trajectory_sha256","scores"))
+                or clock["clock_trial_sha256"] != independently_measured["trial_sha256"]):
+            raise ValueError("Inconsistent LibriWASN clock measurements")
+        check(str(directory/"libriwasn_200_ov40_device_timing.json"), clock["clock_trial_sha256"])
+        for metric in clock["native_scores"].values():
+            for name, expected in metric["sha256"].items():
+                check(str(clock_path.with_suffix("")/name), expected)
     wasn_scores = [directory/"libriwasn_200_compact_ov40/score.json",
                    *(directory/"libriwasn_device_verification"/"200"/setup/"score.json" for setup in ("compact","distributed"))]
     for path in wasn_scores:

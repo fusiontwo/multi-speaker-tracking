@@ -200,6 +200,14 @@ def export(grades, output):
     paired("spatiospectral_diarization","LibriWASN 200 compact OV40, all ten Table 1 recordings",
            "DER %","6.89",wasn["results"]["all"]["full"]["DER_percent"],
            "four-channel blind cACGMM inference, original sample-index annotations and zero-collar dscore",path)
+    path = CONFIRM/"libriwasn_compact_reference_clock_native.json"
+    diagnostic = read(path)
+    if diagnostic["paper_comparison_eligible"] or diagnostic["recording"] not in wasn["prediction_receipts"]:
+        raise ValueError("Invalid single-recording LibriWASN timing diagnostic")
+    for label, result in diagnostic["native_scores"].items():
+        row("spatiospectral_diarization", f"LibriWASN 200 compact OV40 session 0, {label} reference clock",
+            "", "", "DER %", result["DER_percent"], False,
+            "fixed estimates, native NIST; the diagnostic time conversion uses a separate soundcard channel", path)
     path = CONFIRM/"ls_paper_test.json"
     paired("ls_eend","AMI IHM, 16, real-data test function","DER %","20.76",100*read(path)["scores"]["paper_test"]["DER"],"fresh inference and native full-test scorer",path)
     path = CONFIRM/"ls_2025_test.json"

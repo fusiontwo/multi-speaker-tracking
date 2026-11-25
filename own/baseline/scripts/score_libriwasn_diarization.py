@@ -24,6 +24,8 @@ def scorer(folder, name, ref, hyp, regions, overlap_reference_samples=None):
     if not regions:
         return None
     paths = [folder / (name + suffix) for suffix in (".ref.rttm", ".hyp.rttm", ".uem")]
+    if any("." in region.split()[0] for region in regions):
+        raise ValueError("Use a dot-free file ID in both RTTM and UEM so md-eval preserves the scored region")
     if overlap_reference_samples is not None:
         covered = {region.split()[0] for region in regions}
         ref, hyp = ([t for t in turns if t.split()[1] in covered] for turns in (ref, hyp))

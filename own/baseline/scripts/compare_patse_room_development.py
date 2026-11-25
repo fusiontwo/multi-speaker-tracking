@@ -33,6 +33,17 @@ def main():
     state = torch.load(args.checkpoint, weights_only=True, mmap=True, map_location="cpu")
     history = state["rooms"]
     dev = plan["rooms"]["dev"]
+    parent_history = json.loads((original.OLD/"room_history.json").read_text())
+    if (not parent_history or history[:len(parent_history)] != parent_history
+            or sha256_file(original.OLD/"milestone_71.pt") != plan["optimizer"]):
+        raise ValueError("Continuation and dev-selected model do not share the verified parent")
+    earlier_count = next(r["rooms"] for r in selected["history"] if r["weight"] == selected["weight"])
+    earlier_training = plan["rooms"]["train"][:earlier_count]
+    later_training = [r["session"] for r in history[len(parent_history):] if r["split"]=="train"]
+    training_rosters = dict(parent_sha256=plan["optimizer"], common_parent_rooms=len(parent_history),
+                            baseline_additional_training_rooms=earlier_training,
+                            continuation_additional_training_rooms=later_training,
+                            shared_additional_rooms=sorted(set(earlier_training) & set(later_training)))
     if (len(history) != proof["end_rooms"] or history[proof["start_rooms"]:] != proof["new_rooms"]
             or sum(r["windows"] for r in history if r["split"]=="train") != proof["train_updates"]
             or len(set(dev)) != len(dev) or len(dev) != 6 or set(dev) & {r["session"] for r in history}
@@ -55,7 +66,8 @@ def main():
                       checkpoint_sha256=proof["state_sha256"], baseline_sha256=selected["sha256"],
                       source_protocol_sha256=proof["protocol_sha256"], plan_sha256=selected["plan"],
                       parameters=len(parameters), changed_parameter_tensors=changed,
-                      held_out_development_rooms=dev, training_room_ids=[r["session"] for r in history])
+                      held_out_development_rooms=dev, training_room_ids=[r["session"] for r in history],
+                      training_rosters=training_rosters)
         with args.output.open("x") as stream:
             json.dump(report, stream, indent=2)
             stream.write("\n")
@@ -93,7 +105,8 @@ def main():
     result = dict(scope="Six registered development rooms, fixed geometry and original mixed-activity selector.",
                   device="cuda", torch=torch.__version__, plan_sha256=selected["plan"],
                   checkpoint_paths=[str(earlier),str(args.checkpoint)], weights_sha256=[selected["sha256"],proof["state_sha256"]],
-                  current_rooms=len(history), current_updates=proof["train_updates"], loss=averages, meetings=measured)
+                  current_rooms=len(history), current_updates=proof["train_updates"], training_rosters=training_rosters,
+                  loss=averages, meetings=measured)
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")

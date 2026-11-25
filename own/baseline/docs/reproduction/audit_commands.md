@@ -1362,3 +1362,14 @@ T=$(mktemp -d)
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.compare_patse_room_development "$P/rooms_0095.pt" "$R" "$P/protocol.json" "$T/weights.json" --inspect
 bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.runtime/spatialnet_dependencies CUBLAS_WORKSPACE_CONFIG=:4096:8 .venv-gpu/bin/python -u -c 'import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module("scripts.compare_patse_room_development",run_name="__main__")' "$P/rooms_0095.pt" "$R" "$P/protocol.json" "$T/dev.json"
 ```
+
+LibriWASN의 주최측 사운드카드 녹음과 각 입력 기기의 도달 시간 차이를 확인한다. OV40의 첫 회의에서 원 ZIP의 8채널 WAV를 끝까지 읽고 CRC와 SHA-256을 기록한다. 30초부터 570초까지 60초 간격으로 첫 채널에서 4초씩 사용한다. 탐색 폭은 양방향 0.5초이며 파형 외의 정보는 입력하지 않는다.
+
+```bash
+B=results/audit_16/confirm_20261125
+T=$(mktemp -d)
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.probe_libriwasn_device_timing "$B/libriwasn/LibriWASN_200_OV40.zip.json" data_external/spatiospectral_libriwasn/200/overlap_ratio_40.0_sil0.1_1.0_session0_actual39.5 "$T/timing.json" --retain-soundcard "$T/original.wav"
+R=data_external/spatiospectral_libriwasn/200/overlap_ratio_40.0_sil0.1_1.0_session0_actual39.5
+bash scripts/run_rebuild_guarded.sh .venv-gpu/bin/python -m scripts.verify_libriwasn_device_timing "$T/timing.json" "$T/original.wav" "$R" "$T/verified.json"
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatiospectral:.venv/lib/python3.11/site-packages .venv-gpu/bin/python -m scripts.score_libriwasn_clock_diagnostic "$T/timing.json" "$T/original.wav" "$R" "$B/libriwasn_inference/200/compact" "$T/reference_clock.json"
+```
