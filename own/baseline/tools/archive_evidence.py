@@ -57,6 +57,8 @@ inputs.extend((root/'data/diarization-benchmarks').glob('*/*.json'))
 inputs.extend((root/'data').glob('*/origin.json'))
 inputs.extend((root/'data/nemotron-eval').glob('*.json'))
 inputs.extend((root/'data/diarizen-nsf-reference').glob('*.rttm'))
+inputs.extend((root/'data/arraydps').rglob('*manifest.json'))
+inputs.extend((root/'data/arraydps').glob('merl-originals.json'))
 inputs.extend((root/'data/alimeeting').glob('annotations.json'))
 inputs.extend((root/'data/alimeeting').glob('moss-far-mean.jsonl'))
 inputs.extend((root/'data/manifests').rglob('*.jsonl.gz'))
@@ -65,7 +67,7 @@ inputs.extend((root/'data/manifests-diar').rglob('*.receipt.json'))
 for p in set(inputs):
     if not p.is_file():continue
     members.append((str(p.relative_to(root)),p,False))
-for name in ('arraydps-web-probe','wsj0-2mix-zip','sms-wsj-hub-search'):
+for name in ('arraydps-web-probe','wsj0-2mix-zip','sms-wsj-hub-search','arraydps-octave-debs'):
     p=root/'docs'/(name+'.json')
     if p.is_file():members.append((str(p.relative_to(root)),p,False))
 checks=archive('execution.tar.gz',set(members))

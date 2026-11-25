@@ -1,4 +1,4 @@
-# ArrayDPS의 SMS-WSJ 전체 평가 자료 확인
+# ArrayDPS의 공식 평가 자료와 프로토콜 검증
 
 논문 Table 1의 ArrayDPS-A는 2화자 SMS-WSJ에서 여섯 마이크 중 1·3·5번을 사용합니다. 공개된 체크포인트로 저자 데모 혼합음의 8,192샘플을 새로 추론했습니다. 데모 WAV는 단일 채널입니다. 전체 분리 실행 전 데이터 검사 결과 이 작업 공간에서 완전한 observation/early/tail 세트를 갖춘 혼합음은 0/1,332개였습니다. [저자 코드](https://github.com/ArrayDPS/ArrayDPS) · [원 논문](https://arxiv.org/abs/2505.05657v3)
 
@@ -17,3 +17,17 @@
 필요한 WSJ0 원음은 Sennheiser 녹음입니다. LDC의 해당 배포 번호는 LDC93S6B이고, 단일 채널 16비트 16 kHz SPHERE 형식입니다. SMS-WSJ 생성 코드는 평가용으로 `11-13.1/wsj0/doc/indices/test/nvp/si_et_20.ndx`를 선택합니다. 배포에 접근 가능한 경우 이 인덱스로 필요한 발화를 식별할 수 있습니다. [LDC93S6B 배포 및 이용 조건](https://catalog.ldc.upenn.edu/LDC93S6B) · [SMS-WSJ 인덱스 정의](https://github.com/fgnt/sms_wsj/blob/master/sms_wsj/database/wsj/create_json.py)
 
 SMS-WSJ 시험 녹음으로 실험한 두 논문의 음원 데모에서 혼합음 20개, 대응하는 direct sound 또는 clean speaker image 40개도 내려받아 WAV 헤더와 SHA-256을 검사했습니다. 60개 모두 단일 채널이며, 이 배포본에서는 ArrayDPS 입력에 필요한 마이크 1·3·5의 관측 파형을 구성할 수 없습니다. [시험 예제 10개의 분리 데모](https://zqwang7.github.io/demos/SMSWSJ_demo/taslp20_SMSWSJ_demo.html) · [UNSSOR 시험 예제 10개](https://zqwang7.github.io/demos/UNSSOR-demo/index.html) · [60개 파일 검증 결과](inputs/arraydps-other-demos.json)
+
+## Spatialized WSJ0-2Mix와 WSJ0-3Mix
+
+MERL이 배포한 두 ZIP에서 2화자·3화자 시험 목록 각 3,000건, 각 혼합음의 방·마이크·음원 좌표와 T60, 검산용 8채널 혼합음 2개와 RIR 2개를 확보했습니다. 2화자 시험에 필요한 1,770개 발화와 3화자 시험에 필요한 1,840개 발화의 정확한 경로가 공개 WSJ0 WAV ZIP에 모두 들어 있습니다. 두 목록의 합집합은 1,857개입니다. 2화자 첫 다섯 조합에서 MERL의 짧은 발화 기준 길이는 35,269·38,899·38,899·38,899·44,898 프레임으로 ArrayDPS 저자 데모 다섯 개와 차례로 일치합니다. 데이터셋 생성의 검산 기준은 MERL 검증 WAV의 전 채널 PCM과 대응하는 RIR입니다. [MERL 데이터 및 생성 코드](https://www.merl.com/research/highlights/deep-clustering) · [ArrayDPS 저자 입력·정답 데모](https://arraydps.github.io/ArrayDPSDemo/) · [원발화 배포본](https://huggingface.co/datasets/6PK/wsj02mix/tree/c07686ed59d54f6603d65f1caf326a77fd99774d)
+
+Table 1은 SMS-WSJ 마이크 1·3·5, Table 2는 Spatialized WSJ0-2Mix의 첫 네 마이크입니다. 부록 Tables 4–7의 2·3·6채널 및 3화자 조건도 결과표에 등록했습니다. 각 혼합음에서 생성한 다섯 표본으로 평균과 표준편차, 지표별 최대값, 혼합음 재구성 SNR이 가장 큰 표본의 점수를 각각 집계합니다. 독립 재실행 허용 오차는 기존 사전 기준을 그대로 적용합니다. [원 논문](https://arxiv.org/abs/2505.05657v3)
+
+공식 Git의 분리기 import에서 배포본에 없는 `FCP_V2` 참조가 오류를 냈습니다. 실제 계산에는 `FCP_V1`만 쓰이므로 사용하지 않는 이름 하나를 제거한 뒤 원래 환경에서 import와 저자 검산 WAV의 4채널 추론을 검증했습니다. PyTorch 1.11 CUDA 11.3 빌드는 현 RTX 5080에서 덧셈 커널부터 실패하여 원래 환경의 CPU 실행을 보존하고 CUDA용 PyTorch 2.8 환경을 별도로 설치했습니다. [수정 diff](../patches/arraydps-sampler-import.patch) · [분리 레시피](../recipes/arraydps_spatial.py)
+
+Appendix C.3은 FCP hop 64, 최종 noise level 1e-6, churn 30, reference guidance 1.3을 명시합니다. 배포 README는 hop 128과 guidance 0.3을 넘기고 실행 파일은 최종 noise level을 1e-4로 덮어씁니다. 옵션 이름에 기록한 churn 30은 실제 SDE에 전달되지 않아 설정 파일의 5가 적용됩니다. 또한 공개 명령은 정답으로 계산한 SI-SDR에 따라 다섯 회 이전에도 멈출 수 있습니다. CSV의 SDR 함수는 스케일 투영을 사용하며 논문의 Vincent SDR을 계산하지 않습니다. 공식 예제는 가상 음원 텐서를 WAV에 쓰고 기준 마이크로 투영한 추정치를 별도로 저장하지 않습니다. 논문 조건의 실행기는 설정 출처, 기준 마이크 추정치와 혼합음 재구성 SNR을 보존합니다. 논문과 일치하는 네 지표의 전체 결과 및 독립 검증은 진행 중입니다. [공식 분리기](https://github.com/ArrayDPS/ArrayDPS/blob/750ac2b7c75458f4ca5bad203dafda528f575e55/separate.py) · [공식 SDR 함수](https://github.com/ArrayDPS/ArrayDPS/blob/750ac2b7c75458f4ca5bad203dafda528f575e55/sdr.py)
+
+독립 검산에서 MERL의 test 목록 1,000번째 혼합음은 44,000프레임·8채널입니다. Octave 기본 resample 필터로 만든 PCM의 최대 차이는 700이었습니다. MATLAB 문서의 40차 least-squares FIR과 Kaiser 창(beta 5), 동일 지연 보상으로 생성하면 최대 1이었습니다. 대응하는 6개 RIR 배열의 최대 차이는 5.21e-18 이하였습니다. 2화자 ArrayDPS 데모 5건의 마이크 1 혼합음과 화자별 정답 총 15개는 원음에서 생성한 결과와 590,592개 PCM 값 전부가 일치했습니다. 3화자 데모의 MERL 시험 인덱스는 0부터 세어 2·3·4·6·7이고, 20개의 공개 파형에서 최대 차이는 2 PCM 단위였습니다. 3화자 원래 스크립트는 구버전 MATLAB의 wavwrite를 호출합니다. 같은 MERL 배포의 명시적인 정수 반올림과 Octave 기본 WAV 직렬화를 같은 원발화에 적용한 결과도 보존했습니다. [실측 대조표](inputs/arraydps-spatial-controls.json) · [MATLAB의 resample 필터 정의](https://www.mathworks.com/help/signal/ref/resample.html) · [원발화 1,857개 파일 검증](inputs/arraydps-merl-originals.json)
+
+전체 생성기는 각 혼합음의 원발화 해시·목록 인덱스·RIR 인덱스·8채널 생성 WAV 해시를 기록합니다. 평가에 쓰는 첫 네 관측 채널과 첫 채널의 화자별 정답은 FLAC 저장 후 PCM을 전부 다시 읽어 대조합니다. [전체 생성기](../tools/prepare_arraydps_spatial_split.py)

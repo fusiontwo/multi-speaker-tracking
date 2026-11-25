@@ -3,7 +3,8 @@ set -euo pipefail
 root=$(realpath "$(dirname "$0")/../.artifacts")
 data=$(realpath "${1:?SMS-WSJ root}")
 out=$(realpath -m "${2:?new output directory}")
-cd "$root/src/arraydps"
+bash "$(dirname "$0")/arraydps_official_source.sh"
+cd "$root/src/arraydps-paper"
 "$root/env/arraydps/bin/python" - "$data" <<'CHECK'
 import sys
 import re

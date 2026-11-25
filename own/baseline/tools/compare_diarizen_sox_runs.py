@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 
 
 base = Path(__file__).resolve().parents[1]
@@ -42,5 +43,30 @@ for uid in sorted(refs):
     rows.append(dict(uid=uid, reference_speakers=len(refs[uid]), primary=a, independent=b, DER_delta_pp=b['DER']-a['DER']))
 report = dict(target_DER=9.8, tolerance_pp=0.10, primary_DER=first, independent_DER=second,
               reference_sha256=hashlib.sha256(ref.read_bytes()).hexdigest(), rows=rows)
+focus = max(rows, key=lambda r: abs(r['DER_delta_pp']))['uid']
+control = root / 'outputs/diarizen-sox-single-recording-score-control'
+control.mkdir(exist_ok=True)
+scorer = root / 'src/diarizen/dscore/score.py'
+hypotheses = [root/'outputs'/('diarizen-independent-aishell4' if uid == focus else 'diarizen-aishell4-sox')/(uid+'.rttm')
+             for uid in sorted(refs)]
+cmd = list(map(str, [root/'env/diarizen-independent/bin/python', scorer, '-r', ref, '-s', *hypotheses,
+                     '--collar', '0', '--n_digits', '15']))
+identity = dict(command=cmd, scorer_sha256=hashlib.sha256(scorer.read_bytes()).hexdigest(),
+                hypothesis_sha256=[hashlib.sha256(p.read_bytes()).hexdigest() for p in hypotheses])
+command_file = control/'command.json'
+if command_file.exists():
+    assert json.loads(command_file.read_text()) == identity
+else:
+    command_file.write_text(json.dumps(identity, indent=2)+'\n')
+score_file = control/'dscore.txt'
+if not score_file.exists():
+    pending = score_file.with_suffix('.pending')
+    with pending.open('w') as stream:
+        subprocess.run(cmd, stdout=stream, check=True)
+    pending.replace(score_file)
+value = float(re.search(r'^\*+ OVERALL \*+\s+([\d.]+)', score_file.read_text(), re.M)[1])
+report['single_hypothesis_substitution'] = dict(uid=focus, unchanged_primary_hypotheses=19,
+                                              DER=value, shift_pp=value-first, complete_run_shift_pp=second-first,
+                                              scorer_output_sha256=hashlib.sha256(score_file.read_bytes()).hexdigest())
 (base / 'evidence/inputs/diarizen-aishell-independent.json').write_text(json.dumps(report, indent=2) + '\n')
 print(first, second, max(rows, key=lambda r: abs(r['DER_delta_pp']))['uid'])

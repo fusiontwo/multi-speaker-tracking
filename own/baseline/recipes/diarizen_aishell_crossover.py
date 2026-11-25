@@ -17,6 +17,7 @@ from pyannote.audio.core.task import Problem, Resolution, Specifications
 parser = argparse.ArgumentParser()
 parser.add_argument('output', type=Path)
 parser.add_argument('--device', choices=('cpu', 'cuda'), required=True)
+parser.add_argument('--primary-only', action='store_true', help='cross the first render into the independent runtime')
 args = parser.parse_args()
 assert torch.cuda.is_available() == (args.device == 'cuda')
 base = Path(__file__).resolve().parents[1]
@@ -65,7 +66,10 @@ torch.set_num_threads(2)
 with torch.serialization.safe_globals([Problem, Resolution, Specifications, torch.torch_version.TorchVersion]):
     model = ObservedPipeline(root/'models/diarizen', str(root/'models/embedding/pytorch_model.bin'), config_parse=cfg)
 reports = []
-for role, name in [('primary', 'diarizen-aishell4-sox'), ('repeat', 'diarizen-independent-aishell4')]:
+inputs = [('primary', 'diarizen-aishell4-sox'), ('repeat', 'diarizen-independent-aishell4')]
+if args.primary_only:
+    inputs = inputs[:1]
+for role, name in inputs:
     original = root/'outputs'/name
     info = next(r for r in map(json.loads, (original/'preprocessing.jsonl').read_text().splitlines()) if r['uri'] == uid)
     audio = original / (uid + '.flac')
@@ -87,9 +91,10 @@ for role, name in [('primary', 'diarizen-aishell4-sox'), ('repeat', 'diarizen-in
     reports.append(dict(input=role, waveform_sha256=info['lossless_sha256'], raw_sha256=info['source_sha256'],
                         raw_run_hypothesis_sha256=digest(raw_hyp), crossover_hypothesis_sha256=digest(hyp),
                         speaker_count=len(result.labels()), DER=float(der[1])))
-assert reports[0]['raw_sha256'] == reports[1]['raw_sha256']
+assert len({r['raw_sha256'] for r in reports}) == 1
 stages = []
-for left in sorted((args.output/'primary').glob('*.npz')):
+paired_stages = sorted((args.output/'primary').glob('*.npz')) if len(reports) == 2 else []
+for left in paired_stages:
     right = args.output/'repeat'/left.name
     with np.load(left) as p, np.load(right) as q:
         x, y = p['data'], q['data']
@@ -101,5 +106,8 @@ for left in sorted((args.output/'primary').glob('*.npz')):
     stages.append(row)
 report = dict(uid=uid, reference_speakers=7, device=args.device, python=sys.executable,
               reference_sha256=digest(ref), reports=reports, stages=stages)
+if args.primary_only:
+    other = root/'outputs/diarizen-independent-aishell4'/(uid+'.rttm')
+    report['independent_gpu_on_second_render_rttm_sha256'] = digest(other)
 (args.output/'recordings.json').write_text(json.dumps(report, indent=2) + '\n')
 print(reports, flush=True)

@@ -301,9 +301,33 @@ for dataset,cond,metrics,why,path in [
     ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'All 80 raw recordings inferred in the recording authors’ axes. Four WebRTC diagnostics are available. Exact scorer and speech-active frames unverified.','phase-rsl-author-axis'),
     ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata-release-layout')]:
     for metric,target in metrics.items():add('phasecoder',dataset,cond,metric,target,None,'BLOCKED',path,notes=why)
-for metric,target in [('SDR_dB',15.8),('SI_SDR_dB',15.0),('PESQ',3.38),('eSTOI',.865)]:
-    add('arraydps','SMS-WSJ test_eval92','ArrayDPS-A, mics 1/3/5, 1332 mixtures',metric,target,None,
-        'BLOCKED','arraydps-prior.pt',notes='Missing complete WSJ0 si_et_20 source audio or SMS-WSJ observation/early/tail.')
+# Each row of values comes directly from the indicated table in arXiv:2505.05657v3.
+# Five trials are shared by the mean, the per-metric oracle maximum, and the mixture-SNR selection.
+array_conditions = [
+    (1, 'SMS-WSJ test_eval92', '1/3/5', [15.8,15.0,3.38,.865], [1.2,1.3,.12,.020], [17.2,16.5,3.52,.888], [16.9,16.2,3.49,.884]),
+    (2, 'Spatialized WSJ0-2Mix test', '1/2/3/4', [16.1,15.3,3.47,.877], [.6,.6,.07,.012], [16.8,16.0,3.54,.891], [16.6,15.8,3.52,.886]),
+    (4, 'Spatialized WSJ0-2Mix test', '1/2', [14.5,13.7,3.32,.853], [.7,.7,.08,.014], [15.3,14.6,3.41,.870], [15.1,14.3,3.39,.865]),
+    (5, 'Spatialized WSJ0-2Mix test', '1/2/3', [15.7,15.0,3.44,.872], [.6,.7,.07,.012], [16.4,15.7,3.52,.886], [16.3,15.5,3.49,.881]),
+    (6, 'SMS-WSJ test_eval92', '1/2/3/4/5/6', [16.3,15.4,3.45,.873], [1.2,1.3,.12,.019], [17.6,16.9,3.59,.896], [17.4,16.6,3.56,.891]),
+    (7, 'Spatialized WSJ0-3Mix test', '1/2/3/4', [12.8,11.8,3.11,.791], [1.2,1.3,.16,.028], [14.3,13.4,3.31,.816], [14.0,13.0,3.27,.807]),
+]
+for table, dataset, channels, means, stds, maxima, ml in array_conditions:
+    metrics = ('SDR_dB', 'SI_SDR_dB', 'PESQ', 'eSTOI')
+    if dataset.startswith('SMS-WSJ'):
+        status, path = 'BLOCKED', 'arraydps-prior.pt'
+        note = 'Missing 333 WSJ0 si_et_20 originals or the complete 1,332 observations and reverberant reference images.'
+    else:
+        status, path = 'NOT_EVALUATED', 'arraydps-merl-cpu-smoke'
+        note = 'MERL provides the fixed room geometries and exact 3,000 test IDs. No complete five-trial raw run and scorer verification yet.'
+    for policy, targets in [('A mean of five', means), ('A-Max oracle best per metric', maxima), ('A-ML highest mixture reconstruction SNR', ml)]:
+        condition = f'Table {table}, ArrayDPS-{policy}, mics {channels}'
+        for metric, target in zip(metrics, targets):
+            add('arraydps', dataset, condition, metric, target, None, status, path, notes=note)
+        if policy == 'A mean of five':
+            for metric, target in zip(metrics, stds):
+                add('arraydps', dataset, condition, metric + '_within_mix_std', target, None, status, path, notes=note)
+
+
 def dixtral_summary_score(name,expected_environments):
     folder=OUT/name
     if not (folder/'rouge.json').is_file():return None

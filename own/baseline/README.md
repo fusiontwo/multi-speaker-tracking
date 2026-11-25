@@ -233,3 +233,25 @@ CUDA_VISIBLE_DEVICES= "$r/env/community-september-2025/bin/python" recipes/commu
 "$r/env/dixtral-gpu/bin/python" recipes/dixtral_qa_input_parity.py
 python tools/verify_arraydps_public_audio.py
 ```
+
+### ArrayDPS Spatialized WSJ0-Mix
+
+MERL의 원 발화 목록·고정된 방 배치와 원저자 C++ RIR 생성기로 다채널 입력을 준비합니다. `--start`는 MERL spatial test 목록의 0부터 시작하는 인덱스입니다. 999번은 MERL이 검산용 RIR과 8채널 녹음을 함께 배포한 2화자 예제입니다. 설치용 Ubuntu 패키지는 전용 디렉터리에 풉니다. [MERL 배포](https://www.merl.com/research/highlights/deep-clustering) · [확인된 원발화 목록과 해시](evidence/inputs/arraydps-merl-originals.json)
+
+```bash
+r=$(realpath .artifacts)
+bash recipes/arraydps_official_source.sh
+bash recipes/arraydps_gpu_env.sh
+"$r/env/data/bin/python" tools/prepare_arraydps_sources.py
+python recipes/arraydps_octave_env.py
+"$r/env/arraydps-gpu/bin/python" tools/prepare_arraydps_spatial.py --speakers 2 --start 999 --output "$r/data/arraydps/new-merl-check"
+"$r/env/arraydps/bin/python" recipes/arraydps_spatial.py "$r/data/arraydps/new-merl-check/0999/mix.wav" "$r/outputs/new-merl-smoke" --device cpu --seed 26000 --smoke
+```
+
+원본 설치 환경은 Python 3.8 / PyTorch 1.11입니다. RTX 5080용 별도 환경은 Python 3.12 / PyTorch 2.8입니다. CUDA 커널 가용성과 계산 결과의 차이를 기록합니다. 원본 검산 WAV의 8,192샘플, 두 diffusion step으로 실행한 결과는 smoke 기록입니다. 정식 분리는 같은 실행기에서 전체 음원과 400 step을 사용합니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/arraydps-gpu/bin/python" tools/prepare_arraydps_spatial_split.py --speakers 2
+"$r/env/arraydps-gpu/bin/python" tools/prepare_arraydps_spatial_split.py --speakers 3
+```

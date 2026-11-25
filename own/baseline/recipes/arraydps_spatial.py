@@ -1,0 +1,85 @@
+"""Run the authors' two/three-speaker posterior sampler on a multichannel 8 kHz waveform."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+from omegaconf import OmegaConf
+import soundfile as sf
+import torch
+
+ROOT = (Path(__file__).resolve().parents[1] / '.artifacts').resolve()
+SRC = ROOT / 'src/arraydps-paper'
+sys.path.insert(0, str(SRC))
+from src.models.unet_wav import UNet1d
+from src.sampler_spatial_v1_reverb_iva_8kHz import Sampler
+from src.sde import VE_Sde_Elucidating
+from src.utils.setup import load_ema_weights
+
+
+def build_sampler(speakers, channels, steps, device):
+    cfg = OmegaConf.load(SRC / 'conf/conf_libritts_unet1d_attention_8k.yaml')
+    cfg.inference.T = steps
+    d = cfg.diffusion_parameters
+    # Appendix C.3, including the churn value omitted by the release's command-line wiring.
+    d.sigma_min, d.sigma_max, d.ro, d.Schurn = 1e-6, 0.8, 10, 30
+    assert (d.sigma_data, d.Snoise, d.Stmin, d.Stmax) == (0.057, 1, 0, 50)
+    model = UNet1d(cfg.unet_wav, torch.device('cpu'))
+    model = load_ema_weights(model, str(ROOT / 'models/arraydps/model_ckpt.pt')).eval().to(device)
+    return Sampler(model, VE_Sde_Elucidating(d, d.sigma_data), cfg, xi=2.0, order=2, n_fft=512,
+                   hop_length=64, win_length=512, lambda_reg=0.002, n_frames_past=13, n_frames_future=0,
+                   fcp_epsilon=0.001, n_spks=speakers, n_ch=channels, use_warm_initialization=True,
+                   warm_initialization_rescale=True, warm_initialization_sigma=0.057, initialized_filter_step=100,
+                   ref_loss_weight=1.3, ref_loss_snr_threshold=float('inf'), ref_loss_max_step=200)
+
+
+def run(sampler, audio, speakers, device, seed):
+    torch.manual_seed(seed)
+    source = torch.as_tensor(audio.T.copy(), dtype=torch.float32, device=device).unsqueeze(0)
+    length = source.shape[-1]
+    padded = torch.nn.functional.pad(source, (0, (1 << (length - 1).bit_length()) - length))
+    virtual = sampler.separate(padded, speakers, device)[..., :length].reshape(1, speakers, length)
+    with torch.no_grad():
+        _, images = sampler.spatialization(virtual, source)
+        channel_one = images[0, :, 0, :].detach().cpu().numpy()
+        likelihood = sampler.spatialization.calc_snr(source[0, 0], images[0, :, 0].sum(0)).item()
+    assert np.isfinite(channel_one).all() and np.isfinite(likelihood)
+    return channel_one, likelihood
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('mixture', type=Path)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--device', choices=('cuda', 'cpu'), required=True)
+    parser.add_argument('--channels', type=int, nargs='+', default=[1, 2, 3, 4])
+    parser.add_argument('--speakers', choices=(2, 3), type=int, default=2)
+    parser.add_argument('--seed', type=int, required=True)
+    parser.add_argument('--smoke', action='store_true', help='Use the first 8192 frames and two diffusion steps for runtime testing.')
+    args = parser.parse_args()
+    if args.output.exists():
+        raise FileExistsError(args.output)
+    audio, sr = sf.read(str(args.mixture), dtype='float32', always_2d=True)
+    assert sr == 8000 and len(set(args.channels)) == len(args.channels) and min(args.channels) >= 1
+    audio = audio[:, np.asarray(args.channels) - 1]
+    steps = 2 if args.smoke else 400
+    if args.smoke:
+        audio = audio[:8192]
+    device = torch.device(args.device)
+    sampler = build_sampler(args.speakers, len(args.channels), steps, device)
+    result, likelihood = run(sampler, audio, args.speakers, device, args.seed)
+    args.output.mkdir(parents=True)
+    np.savez_compressed(args.output / 'reference_channel.npz', estimates=result)
+    row = dict(source_commit='750ac2b7c75458f4ca5bad203dafda528f575e55', mixture=str(args.mixture),
+               mixture_sha256=hashlib.sha256(args.mixture.read_bytes()).hexdigest(), analysis_pcm_sha256=hashlib.sha256(audio.tobytes()).hexdigest(),
+               channels=args.channels, steps=steps, frames=len(audio), seed=args.seed, device=str(device),
+               torch_version=torch.__version__, criterion='mixture reconstruction SNR on channel 1',
+               reconstruction_snr=likelihood, estimates_shape=list(result.shape), estimates_sha256=hashlib.sha256(result.tobytes()).hexdigest())
+    (args.output / 'recordings.json').write_text(json.dumps(row, indent=2) + '\n')
+    print(json.dumps(row), flush=True)
+
+
+if __name__ == '__main__':
+    main()
