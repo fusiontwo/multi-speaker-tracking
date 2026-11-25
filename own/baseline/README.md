@@ -15,6 +15,11 @@ py="$r/env/phasecoder/bin/python"
 "$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4"
 "$py" recipes/phasecoder_release_layout.py rsl "$r/outputs/new-phase-rsl" --fractional-pcm
 "$r/env/community/bin/python" recipes/phasecoder_rsl_vad_diagnostic.py "$r/outputs/new-phase-rsl" --appendix-grid
+"$r/env/community/bin/python" recipes/phasecoder_rsl_spoken_directions.py --run "$r/outputs/new-phase-rsl" --appendix-grid --output "$r/outputs/new-phase-rsl/conditional.json"
+"$py" recipes/phasecoder_release_layout.py locata "$r/outputs/new-phase-locata" --fractional-pcm
+"$r/env/community/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/new-phase-locata" --appendix-grid
+"$py" recipes/phasecoder_release_layout.py rsl_dev "$r/outputs/new-phase-rsl-development" --fractional-pcm
+"$py" recipes/phasecoder_rsl_dev_summary.py "$r/outputs/new-phase-rsl-development" --appendix-grid
 ```
 
 현재 장비에서는 새로 받은 NSF-QA 원음 160개와 LOCATA Figure 4 기록 5개를 영구 디스크에 원본 바이트 그대로 복구 가능한 zstd 파일로 보존했습니다. 재부팅 후 임시 파일시스템의 원음을 다시 열 때는 다음 명령을 사용합니다. 해시는 공식 LFS 또는 원본 ZIP 구성원과 대조합니다.
@@ -254,6 +259,10 @@ CUDA_VISIBLE_DEVICES= "$r/env/community/bin/python" recipes/community_dependency
 CUDA_VISIBLE_DEVICES= "$r/env/community-september-2025/bin/python" recipes/community_dependency_probe.py "$wav" "$historical"
 "$r/env/community/bin/python" tools/compare_community_dependencies.py --current "$current" --historical "$historical" --report "$r/outputs/new-community-stage-comparison.json"
 "$r/env/lseend/bin/python" recipes/lseend_kaldi_reader_probe.py
+"$r/env/lseend/bin/python" recipes/lseend_speaker_limit.py
+for split in dev test; do
+    "$r/env/lseend/bin/python" recipes/lseend_training_max_eval.py "$split" "$r/outputs/new-ls-$split-training-max"
+done
 "$r/env/dixtral-gpu/bin/python" recipes/dixtral_qa_input_parity.py
 python tools/verify_arraydps_public_audio.py
 ```

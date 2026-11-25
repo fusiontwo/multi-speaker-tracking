@@ -27,6 +27,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path)
 parser.add_argument("--pilot", action="store_true")
 parser.add_argument("--odas-frame", action="store_true")
+parser.add_argument("--fractional-pcm", action="store_true")
 args = parser.parse_args()
 args.output.mkdir(exist_ok=True, parents=True)
 url, size, expected_md5 = SOURCES["rsl2019"]
@@ -48,18 +49,19 @@ with sqlite3.connect(database) as db:
     identity.update(archive_md5=expected_md5, pilot=args.pilot,
                     recipe_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                     raw_channels={"4": [0, 1, 2, 3], "6": [1, 2, 3, 4]}, coords=coords.tolist())
+    if args.fractional_pcm:
+        identity['fractional_pcm']=True
     config = args.output / "configuration.json"
     if config.exists():
         previous = json.loads(config.read_text())
         if previous != identity:
-            # Only the manifest handling for inputs without four physical channels changed.
-            original_recipe = "7b1132999c46326ae16d504e14e11b62329cf7188a9b0a1055071c30f1fc3429"
-            assert previous == dict(identity, recipe_sha256=original_recipe)
-            resumed_config = args.output / "coverage-configuration.json"
-            if resumed_config.exists():
-                assert json.loads(resumed_config.read_text()) == identity
-            else:
-                resumed_config.write_text(json.dumps(identity, indent=2) + "\n")
+            compatible = {"7b1132999c46326ae16d504e14e11b62329cf7188a9b0a1055071c30f1fc3429",
+                          "785fe5fe10e301e8ac23cf50aca49eb991600d50afa92913bada7cd34b3adc23"}
+            assert not args.fractional_pcm and previous['recipe_sha256'] in compatible
+            assert previous==dict(identity,recipe_sha256=previous['recipe_sha256'])
+            # Only manifest coverage handling and an opt-in frontend changed since these releases.
+            resumed_config=args.output/('resume-'+identity['recipe_sha256'][:12]+'.json')
+            resumed_config.write_text(json.dumps(identity,indent=2)+'\n')
     else:
         config.write_text(json.dumps(identity, indent=2) + "\n")
     with io.BufferedReader(stream, buffer_size=1 << 20) as buf:
@@ -106,7 +108,7 @@ with sqlite3.connect(database) as db:
                         break
                     continue
                 raw_mics = pcm[:, identity["raw_channels"][str(pcm.shape[1])]]
-                prob = azimuth_probabilities(model, geometry, raw_mics, sr)
+                prob = azimuth_probabilities(model, geometry, raw_mics, sr,fractional_pcm=args.fractional_pcm)
                 assert prob.shape[1] == 38
                 audio_mask = masks(raw_mics, sr, len(prob))
                 packed = prob.astype("<f4", copy=False).tobytes()

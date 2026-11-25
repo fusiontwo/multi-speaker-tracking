@@ -29,7 +29,8 @@ for row in rows:
     d=src.parent
     probs_file=args.run/row['output']
     assert hashlib.sha256(probs_file.read_bytes()).hexdigest()==row['sha256']
-    pred=np.load(probs_file)['azimuth'].argmax(axis=1)
+    probs=np.load(probs_file)['azimuth']
+    pred=probs.argmax(axis=1)
     info=sf.info(src)
     cen=(np.arange(len(pred))+.5)*.25
     sample=np.rint(cen*info.samplerate).astype(int)
@@ -60,15 +61,23 @@ for row in rows:
     tgt=truth[activity.argmax(axis=0),np.arange(len(pred))]
     det=valid&(pred<len(bins))
     err=np.abs((bins[pred[det]]-tgt[det]+180)%360-180)
+    conditional=np.abs((bins[probs[valid,:-1].argmax(axis=1)]-tgt[valid]+180)%360-180)
     report.append(dict(source=row['source'],evaluated_centers=int(valid.sum()),detected=int(det.sum()),
-                       no_source=int((valid&~det).sum()),sum_angular_error=float(err.sum()),correct_within_10=int((err<=10).sum())))
+                       no_source=int((valid&~det).sum()),sum_angular_error=float(err.sum()),correct_within_10=int((err<=10).sum()),
+                       external_vad_error_sum=float(conditional.sum()),external_vad_correct=int((conditional<=10).sum())))
 def summarize(items):
     val=sum(r['evaluated_centers'] for r in items)
     det=sum(r['detected'] for r in items)
     return dict(recordings=len(items),single_active_valid_centers=val,detected=det,
                 MAE_detected_deg=sum(r['sum_angular_error'] for r in items)/det if det else None,
-                Acc10_all_valid_percent=100*sum(r['correct_within_10'] for r in items)/val if val else None)
+                Acc10_all_valid_percent=100*sum(r['correct_within_10'] for r in items)/val if val else None,
+                external_vad_37_class_MAE_deg=sum(r['external_vad_error_sum'] for r in items)/val if val else None,
+                external_vad_37_class_Acc10_percent=100*sum(r['external_vad_correct'] for r in items)/val if val else None)
 doc=dict(protocol='One labeled speaker at window center, closest valid tracking time, Cartesian geometry. Missed source counts against Acc10.',angle_bins_degrees=bins.tolist(),per_recording=report,
          summary={task:summarize([r for r in report if '/'+task+'/' in r['source']]) for task in ('task1','task2')})
+doc['per_split']={split:summarize([r for r in report if r['source'].startswith(split+'/')]) for split in ('dev','eval')}
+if not args.pilot:
+    keys=('MAE_detected_deg','Acc10_all_valid_percent','external_vad_37_class_MAE_deg','external_vad_37_class_Acc10_percent')
+    doc['equal_split_average']={k:float(np.mean([s[k] for s in doc['per_split'].values()])) for k in keys}
 (args.run/'single-active-diagnostic.json').write_text(json.dumps(doc,indent=2)+'\n')
 print(doc['summary'])

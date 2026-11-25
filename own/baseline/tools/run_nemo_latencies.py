@@ -1,0 +1,48 @@
+"""Resume the public full latency conditions, yielding the GPU after each raw decode."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+
+base = Path(__file__).resolve().parents[1]
+root = (base / '.artifacts').resolve()
+parser = argparse.ArgumentParser()
+parser.add_argument('channels', nargs='+', choices=('sdm', 'ihm', 'ali-far', 'ali-near', 'nsf-mhm', 'nsf-sc'))
+parser.add_argument('--latencies', nargs='+', choices=('30.4', '1.04', '0.64', '0.32'),
+                    default=('30.4', '1.04', '0.64', '0.32'))
+parser.add_argument('--independent', action='store_true')
+args = parser.parse_args()
+environment = 'nemotron-independent' if args.independent else 'nemotron'
+python = root / 'env' / environment / 'bin/python'
+env = dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', HF_HUB_OFFLINE='1')
+for latency in args.latencies:
+    for channel in args.channels:
+        name = f"nemo-{'independent-' if args.independent else ''}{channel}-{latency}"
+        if name == 'nemo-sdm-30.4':
+            name = 'nemo-sdm-tiled'
+        elif name == 'nemo-independent-nsf-mhm-30.4':
+            name += '-tiled'
+        dest = root / 'outputs' / name
+        if (dest / 'score.json').is_file():
+            continue
+        with (root / 'large-gpu.lock').open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if not dest.exists():
+                with (root / 'logs' / (name + '.log')).open('a') as log:
+                    subprocess.run([python, base / 'recipes/nemotron.py', channel, dest, '--latency',
+                                    latency, '--feature-budget', '3000'], stdout=log, stderr=subprocess.STDOUT,
+                                   check=True, cwd=base, env=env)
+            manifest = dest / 'audio.jsonl'
+            rows = [json.loads(line) for line in manifest.read_text().splitlines()]
+            expected = {Path(row['audio_filepath']).stem for row in rows}
+            count = 160 if channel.startswith('nsf-') else 20 if channel.startswith('ali-') else 16
+            assert len(expected) == len(rows) == count
+            assert expected == {p.stem for p in (dest / 'rttm').glob('*.rttm')}
+        with (dest / '.score.lock').open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if not (dest / 'score.json').is_file():
+                with (root / 'logs' / (name + '-score.log')).open('a') as log:
+                    subprocess.run([python, base / 'recipes/nemo_score.py', dest], stdout=log,
+                                   stderr=subprocess.STDOUT, check=True, cwd=base, env=env)
