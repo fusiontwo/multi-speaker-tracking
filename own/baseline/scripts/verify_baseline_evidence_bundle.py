@@ -2,6 +2,8 @@
 import argparse
 from collections import Counter
 import csv
+import gzip
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -87,6 +89,28 @@ def verify(directory):
             for name, expected in pair["source_files_sha256"].items():
                 check(name, expected)
     corrected = directory / "dicow_mask_correction.json"
+    ali_partitions = directory/"ali_full_wave_grid_verification.json"
+    if str(ali_partitions) in grades["beyond_der"]["evidence_sha256"]:
+        report = json.loads(ali_partitions.read_text())
+        source = json.loads((directory/"ali_publisher_train_roster_comparison.json").read_text())
+        train = report["splits"]["train"]
+        if (set(source["cuts_by_session"]) != set(train["recordings"]) or
+                source["publisher_receipt_sha256"] != train["receipt_sha256"]
+                or train["sessions"] != 209 or train["paper_sessions"] != 212
+                or any(x["shared_sessions"] or any(x["shared_audio"].values()) for x in report["overlap"].values())):
+            raise ValueError("AliMeeting Far train roster or leakage check changed")
+        for split, entry in report["splits"].items():
+            name = "ali_far_test_native_refs.json" if split == "test" else f"ali_original_{split}.json"
+            check(str(directory/name), entry["receipt_sha256"])
+        joint = directory/"beyond_ami_vox_ramc_aishell_sdm_ali"
+        identity = json.loads((joint/"audio_identity.json").read_text())
+        cohort = json.loads((joint/"cohort.json").read_text())
+        with gzip.open(joint/"train_dev.jsonl.gz", "rb") as archive:
+            manifest = hashlib.file_digest(archive, "sha256").hexdigest()
+        if (manifest != identity["train_dev_manifest_sha256"] or manifest != cohort["combined_sha256"]
+                or identity["cross_split_duplicates"] or identity["train_dev_recordings"] != 1218
+                or identity["held_out_test_recordings"] != 347):
+            raise ValueError("Changed six-domain Beyond DER inputs or incomplete leakage check")
     if any(Path(p).resolve() == corrected.resolve() for p in grades["dicow"]["evidence_sha256"]):
         result = json.loads(corrected.read_text())
         for row in result["sessions"].values():

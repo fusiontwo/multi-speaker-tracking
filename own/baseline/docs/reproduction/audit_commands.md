@@ -1386,3 +1386,12 @@ bash scripts/run_rebuild_guarded.sh "$C" -m scripts.score_community_corpora aish
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_community_aishell_rttm "$B/community_aishell_reverse" "$B/community_aishell_reverse_score.json" "$B/community_aishell_reverse_nist.json"
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_community_ali_repeat "$B" "$B/community_aishell_acoustic_comparison.json" --dataset aishell
 ```
+
+AliMeeting Far 학습·개발을 위 원본 취득 명령으로 복원한 후 전체 PCM과 독립 TextGrid 파서, 별도 Lhotse 목록으로 검산한다. 다른 설치에서 링크된 압축 manifest를 모두 읽어 원본 녹음 ID를 대조한다. Lhotse의 속도 변형 cut은 제외한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+bash scripts/run_rebuild_guarded.sh .venv-gpu/bin/python -m scripts.verify_alimeeting_partitions "$B" "$B/ali_full_wave_grid_verification.json"
+bash scripts/run_rebuild_guarded.sh .venv-gpu/bin/python -m scripts.crosscheck_alimeeting_train_roster "$B/ali_publisher_train_roster_comparison.json" --publisher-receipt "$B/ali_original_train.json"
+bash scripts/replay_beyond_four_domains.sh "$B" "$B/beyond_ami_vox_ramc_aishell_sdm_ali" .runtime/audit16_beyond_joint_training/six_domain_alpha1 --with-ami-sdm-and-alimeeting
+```

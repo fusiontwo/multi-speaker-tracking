@@ -3,6 +3,7 @@ import argparse
 from contextlib import ExitStack
 import fcntl
 import gzip
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -29,6 +30,20 @@ PARTS = {
     "train": ("Train_Ali_far", 78639309701, 7416259116226311466, "Train_Ali_far"),
 }
 SID = r"R\d{4}_M\d{4}"
+# Identities of the complete, CRC64-verified publisher archives. The paper reports 212 Train meetings.
+FAR_RELEASE = {
+    "dev": (8, "dc47343b2474b5ebcf458927e878155f6ddeb59c85e685b3645c32a1f9578d92",
+            "95c4a76b459f2e134e62e5135e4f5327607f050c84d658b3984c952ef823fccb"),
+    "train": (209, "98a5b2840704c7fb2ab3fdc7e5c63c25bd453528e0e32443938279bae8e200e7",
+              "15b3a1d7bb7fea85e6bf1cc512ea2bf5dc979111654b41ab5b4d3c83bc98ca5a"),
+}
+
+
+def verify_release_identity(split, checksum, sessions):
+    ids = sorted(sessions)
+    roster = hashlib.sha256(("\n".join(ids)+"\n").encode()).hexdigest()
+    if (len(ids), checksum, roster) != FAR_RELEASE[split]:
+        raise ValueError(f"AliMeeting Far {split} archive or original recording roster differs")
 
 
 def write_exact(path, data):
@@ -66,6 +81,7 @@ def validated_partition(split, manifest, receipt):
     archive, size, crc, _ = PARTS[split]
     rows = read_jsonl(manifest)
     by_id = {r["session"]: r for r in rows}
+    verify_release_identity(split, release["archive_sha256"], by_id)
     if (release["split"] != split or release["url"] != BASE + archive + ".tar.gz"
             or (release["archive_bytes"], release["archive_crc64"]) != (size, crc)
             or len(by_id) != release["sessions"] or len(rows) != len(by_id)
@@ -136,7 +152,8 @@ def restore(split, directory, test_receipt, output, connections):
         if remote.position != size or source.crc != checksum:
             raise ValueError("Original archive CRC64 differs")
         sha = source.sha.hexdigest()
-    if not audio or audio.keys() != labels.keys() or (split == "dev" and len(audio) != 8):
+    verify_release_identity(split, sha, audio)
+    if audio.keys() != labels.keys():
         raise ValueError(f"Incomplete original far-field pairs: audio={sorted(audio.keys()-labels)}, grid={sorted(labels.keys()-audio)}")
     rows = []
     for sid in sorted(audio):
