@@ -1,5 +1,6 @@
 """Run the released DiariZen or Community-1 pipeline and its AMI scorer."""
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -35,8 +36,13 @@ else:
         import toml
         options = toml.load(root / 'models' / args.model / 'config.toml')
         options['inference']['args']['batch_size'] = args.diarizen_batch
-    pipeline = DiariZenPipeline(root / 'models' / args.model,
-                                str(root / 'models/embedding/pytorch_model.bin'), config_parse=options)
+    loader = nullcontext()
+    if hasattr(torch.serialization,'safe_globals'):
+        from pyannote.audio.core.task import Problem, Resolution, Specifications
+        loader = torch.serialization.safe_globals([Problem, Resolution, Specifications, torch.torch_version.TorchVersion])
+    with loader:
+        pipeline = DiariZenPipeline(root / 'models' / args.model,
+                                    str(root / 'models/embedding/pytorch_model.bin'), config_parse=options)
 records = []
 if args.mode == 'smoke':
     inputs = [('EN2002a_30s', root / 'src/diarizen/example/EN2002a_30s.wav')]

@@ -29,7 +29,7 @@ case "$model" in
     diarizen)
         install torch==2.1.1 torchvision==0.16.1 torchaudio==2.1.1 --index-url "$cpu"
         install 'setuptools<81' wheel flit_core
-        install --no-build-isolation "$root/src/diarizen/pyannote-audio" "$root/src/diarizen" -c "$root/src/diarizen/constraints.txt" 'lightning==2.2.5' 'torchmetrics==1.4.3' 'speechbrain==1.0.3' 'huggingface-hub<1' toml h5py torchinfo thop pandas openpyxl 'accelerate==1.6.0' psutil ;;
+        install --no-build-isolation "$root/src/diarizen/pyannote-audio" "$root/src/diarizen" -c "$root/src/diarizen/constraints.txt" 'lightning==2.2.5' 'torchmetrics==1.4.3' 'speechbrain==1.0.3' 'huggingface-hub<1' toml h5py torchinfo thop pandas openpyxl 'accelerate==1.6.0' psutil -r "$root/src/diarizen/dscore/requirements.txt" ;;
     community|moss|nemotron)
         install torch==2.8.0 torchaudio==2.8.0 --index-url https://pypi.org/simple
         case "$model" in
@@ -50,7 +50,7 @@ case "$model" in
             sed '/^-e git+/d; /^nvidia-/d; /^triton==/d' "$root/src/dicow/requirements.txt" > "$root/logs/dicow-cpu-requirements.txt"
             install --no-build-isolation "$root/src/dicow/DiariZen/pyannote-audio" "$root/src/dicow/DiariZen" -r "$root/logs/dicow-cpu-requirements.txt"
         else
-            install -r "$root/src/$model/requirements.txt"
+            install -r "$root/src/$model/requirements.txt" rouge-score==0.1.2
         fi ;;
 esac
 "$uv" pip freeze --python "$envdir/bin/python" > "$root/logs/$(basename "$envdir").freeze"

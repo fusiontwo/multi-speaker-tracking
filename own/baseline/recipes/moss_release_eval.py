@@ -1,0 +1,51 @@
+"""Decode/scoring entry point for the SGLang and OpenMOSS benchmark distribution."""
+import argparse
+from dataclasses import asdict
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+from moss import ReleaseDecoder
+
+parser=argparse.ArgumentParser()
+parser.add_argument('dataset',choices=['movies','aishell','google'])
+parser.add_argument('output',type=Path)
+parser.add_argument('--start',type=int,default=0)
+parser.add_argument('--count',type=int)
+parser.add_argument('--score',action='store_true')
+parser.add_argument('--device',default='auto')
+args=parser.parse_args()
+base=Path(__file__).resolve().parents[1]
+root=(base/'.artifacts').resolve()
+folder=root/'data'/('moss-'+args.dataset)/'validation'
+rows=[json.loads(s) for s in (folder/'metadata.jsonl').read_text().splitlines()]
+expected={'movies':800,'aishell':20,'google':25}[args.dataset]
+assert len(rows)==len({r['file_name'] for r in rows})==expected
+lock=json.loads((base/'locks'/('moss-'+args.dataset+'.json')).read_text())
+files={m['rfilename']:m for m in lock['files']}
+args.output.mkdir(exist_ok=True,parents=True)
+def target(row):
+    return args.output/(Path(row['file_name']).stem+'.json')
+if args.score:
+    sys.path.insert(0,str(root/'src/sglang-eval'))
+    from benchmarks.metrics.transcribe_diarize_metrics import DiarizationRow,compute_diarization_metrics
+    scored=[]
+    for row in rows:
+        res=json.loads(target(row).read_text())
+        scored.append(DiarizationRow(row['file_name'],str(folder/row['file_name']),row['transcription'],res['raw_text']))
+    m=compute_diarization_metrics(scored)
+    (args.output/'score.json').write_text(json.dumps(asdict(m),indent=2)+'\n')
+    print(m.metrics_percent)
+else:
+    decoder=ReleaseDecoder(args.device)
+    for row in rows[args.start:(args.start+args.count if args.count else None)]:
+        p=folder/row['file_name']
+        sha=hashlib.sha256(p.read_bytes()).hexdigest()
+        assert sha==files['validation/'+row['file_name']]['lfs']['sha256']
+        dest=target(row)
+        if dest.exists():raise FileExistsError(dest)
+        result=decoder.transcribe(p,5120 if args.dataset=='movies' else 65536)
+        result.update(input_sha256=sha,file_name=row['file_name'])
+        with dest.open('x') as f:json.dump(result,f,ensure_ascii=False)
+        print(p.name,flush=True)

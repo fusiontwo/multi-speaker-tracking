@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 parser = argparse.ArgumentParser()
-parser.add_argument('channel',choices=['smoke','pair','sdm','ihm','ali-far','ali-near','nsf-sc'])
+parser.add_argument('channel',choices=['smoke','pair','sdm','ihm','ali-far','ali-near','nsf-sc','nsf-mhm'])
 parser.add_argument('output',type=Path)
 parser.add_argument('--latency', choices=['30.4','1.04','0.64','0.32'],default='30.4')
 args = parser.parse_args()
@@ -14,9 +14,10 @@ root = (Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 args.output = args.output.resolve()
 args.output.mkdir(parents=True,exist_ok=False)
 if args.channel.startswith(('ali-','nsf-')):
-    rows = json.loads((root/'data/nemotron-eval/manifest.json').read_text())
+    manifest_name = 'mhm.json' if args.channel=='nsf-mhm' else 'manifest.json'
+    rows = json.loads((root/'data/nemotron-eval'/manifest_name).read_text())
     selected = [r for r in rows if r['condition']==args.channel]
-    assert len(selected)==(160 if args.channel=='nsf-sc' else 20)
+    assert len(selected)==(160 if args.channel.startswith('nsf-') else 20)
 else:
     rows = json.loads((root/'data/ami/manifest.json').read_text())
     selected = [r for r in rows if r['channel']==('sdm' if args.channel in ('smoke','pair') else args.channel)]

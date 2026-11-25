@@ -4,6 +4,7 @@ from contextlib import ExitStack
 import hashlib
 import json
 from pathlib import Path
+import requests
 import numpy as np
 import soundfile as sf
 
@@ -53,6 +54,14 @@ for audio in folder.glob('*/sc_*/ch0.wav'):
     devices[audio.parent.name].add(audio.parents[1].name.removeprefix('MTG_'))
 for ref in (DATA/'nsf-forced/eval').glob('*.rttm'):
     codes[ref.stem[6:]].add(ref.stem[1:6])
+lock=json.loads((Path(__file__).resolve().parents[1]/'locks/chime8-map.json').read_text())
+mapfile=ROOT/'docs/chime8-map.json'
+if not mapfile.exists():
+    response=requests.get(lock['url'],timeout=30)
+    response.raise_for_status()
+    mapfile.write_bytes(response.content)
+assert hashlib.sha256(mapfile.read_bytes()).hexdigest()==lock['sha256']
+official=json.loads(mapfile.read_text())['sessions_map']['notsofar1']
 mapping={}
 for code,meetings in codes.items():
     candidates=[name for name,roster in devices.items() if roster==meetings]
@@ -61,6 +70,7 @@ for code,meetings in codes.items():
     mapping[code]=device
     for meeting in sorted(meetings):
         uid='S'+meeting+code
+        assert official['MTG_'+meeting+'_'+device.removeprefix('sc_')+'_sc']==uid
         add('nsf-sc',uid,folder/('MTG_'+meeting)/device/'ch0.wav',DATA/'nsf-forced/eval'/(uid+'.rttm'))
 assert len(set(mapping.values()))==7
 counts={key:sum(v['condition']==key for v in rows) for key in ('ali-near','ali-far','nsf-sc')}

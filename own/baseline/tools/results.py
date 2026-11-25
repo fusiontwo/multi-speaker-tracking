@@ -74,27 +74,61 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate):
 for channel,reference in [('sdm',19.9),('ihm',17.0)]:
     evaluate('community','AMI test',channel,{'DER_percent':reference},'community-'+channel,
              'community-independent-'+channel,lambda d:confirm_ami(d,channel,'community'))
-for channel,targets in [('sdm',[11.14,12.80,12.95]),('ihm',[9.25,9.48,10.05])]:
-    for i,latency in enumerate(('30.4','1.04','0.32')):
-        name='nemo-'+channel+'-'+latency
-        primary='nemo-sdm-tiled' if name=='nemo-sdm-30.4' else name
-        exp={'DER_percent':targets[i],'SCA_percent':87.5 if channel=='sdm' or i==0 else 81.25,
-             'speaker_count_MAE':0.125 if channel=='sdm' or i==0 else 0.1875}
-        evaluate('nemotron','AMI test',channel+' '+latency+' s',exp,primary,'nemo-independent-'+channel+'-'+latency,
-                 lambda d:confirm_ami(d,channel,'nemo'))
+# The pinned evaluation card also lists full-set speaker counting metrics.
+nemo_datasets={'DIHARD III':None,'CALLHOME-Part2':None,'AliMeeting Test Near':'ali-near',
+               'AliMeeting Test Far':'ali-far','AMI Test MHM':'ihm','AMI Test SDM':'sdm',
+               'NOTSOFAR1 MHM':'nsf-mhm','NOTSOFAR1 SC':'nsf-sc'}
+def confirm_nemo(folder,channel):
+    if channel in ('sdm','ihm'):
+        return confirm_ami(folder,channel,'nemo')
+    rows=[json.loads(s) for s in (folder/'audio.jsonl').read_text().splitlines()]
+    roster={r['session']:r for r in json.loads((ROOT/'data/nemotron-eval'/('mhm.json' if channel=='nsf-mhm' else 'manifest.json')).read_text()) if r['condition']==channel}
+    assert len(rows)==len(roster)==(160 if channel.startswith('nsf-') else 20)
+    assert {p.stem for p in (folder/'rttm').glob('*.rttm')}==set(roster)
+    for r in rows:
+        p=Path(r['audio_filepath'])
+        verified=roster[p.stem]
+        assert p.resolve()==Path(verified['file']).resolve()
+        assert Path(r['rttm_filepath']).resolve()==Path(verified['ref']).resolve()
+        assert r['duration']==verified['frames']/16000
+    assert 'No saved prediction tensors found' in (ROOT/'logs'/(folder.name+'.log')).read_text()
+section=''
+for line in (ROOT/'models/nemotron/README.md').read_text().splitlines():
+    if line.startswith('#'):
+        section=line[5:].strip() if line.startswith('#### ') else ''
+    if section not in nemo_datasets or not line.startswith('| `Nemotron-3-Diarization`'):
+        continue
+    parts=[v.strip().replace('**','') for v in line.strip('|').split('|')]
+    latency=parts[1].split()[0]
+    metrics=dict(zip(('DER_percent','SCA_percent','speaker_count_MAE'),map(float,parts[-3:])))
+    channel=nemo_datasets[section]
+    primary='nemo-sdm-tiled' if (channel,latency)==('sdm','30.4') else f'nemo-{channel}-{latency}'
+    if channel:
+        evaluate('nemotron',section,latency+' s',metrics,primary,f'nemo-independent-{channel}-{latency}',
+                 lambda d:confirm_nemo(d,channel))
+    else:
+        for k,t in metrics.items():
+            add('nemotron',section,latency+' s',k,t,None,'NOT_EVALUATED','')
 ls=OUT/'ls-ami-main'
 assert len(list(ls.glob('*.h5')))==16
 add('lseend','AMI eval','mixed headsets, 8 kHz, no median filter','DER_percent',20.76,
     json.loads((ls/'score.json').read_text())['DER_percent'],'SCORE_MISMATCH',ls.name,
     notes='Author demo RTTM exact. Paper-era vs current logits exact on IS1009a. Cause of full-set difference unconfirmed.')
-for condition,target,path,second in [('AMI SDM',14.0,'diarizen-gpu-batch4-sdm','diarizen-ami-sdm'),
+for condition,target,path,second in [('AMI SDM',14.0,'diarizen-gpu-batch4-sdm','diarizen-independent-sdm-3'),
                                      ('AliMeeting test',12.5,'diarizen-alimeeting',''),
                                      ('AISHELL-4 test',9.8,'diarizen-aishell4','')]:
     def read_dscore(name):
         file=OUT/name/'dscore.txt'
         if not name or not file.exists():return None
         data=re.findall(r'^\*+ OVERALL \*+\s+([\d.]+)',file.read_text(),re.M)
-        return float(data[0]) if data else None
+        if not data:
+            return None
+        manifest=json.loads((file.parent/'recordings.json').read_text())
+        expected=16 if condition=='AMI SDM' else 20
+        assert len(manifest)==len({r['uri'] for r in manifest})==expected
+        for r in manifest:
+            assert hashlib.sha256((file.parent/(r['uri']+'.rttm')).read_bytes()).hexdigest()==r['output_sha256']
+        return float(data[0])
     score=read_dscore(path)
     independent=read_dscore(second)
     status='NOT_EVALUATED' if score is None else ('SCORE_MISMATCH' if abs(score-target)>.1 else
@@ -123,7 +157,18 @@ for metric,target in [('content_accuracy',73.0),('emotion_accuracy',47.6),('gend
 for corpus,target in [('AISHELL-4',(14.84,15.83,.99)),('AliMeeting',(24.86,22.17,-2.69)),('Podcast',(5.97,7.37,1.40)),('Movies',(6.36,12.76,6.40))]:
     for metric,t in zip(('CER_percent','cpCER_percent','delta_cp_pp'),target):
         add('moss',corpus,'0.9B, paper v7 Table 2',metric,t,None,'BLOCKED' if corpus in ('Podcast','Movies') else 'NOT_EVALUATED','moss-example.json',
-            notes='Authors’ evaluation normalizer/scorer not identified. Podcast/Movies release not located.')
+            notes='SGLang collaboration release located. Movies800 and GoogleTime duration statistics differ from paper Table 1. AISHELL collaboration mono is original channel 1. Paper specifies channel mean.')
+for dataset,target,k,n in [('Movies',(6.36,12.76,6.40),'movies',800),('Podcast',(5.97,7.37,1.4),'google',25),
+                            ('AISHELL-4',(14.84,15.83,.99),'aishell',20)]:
+    folder=OUT/('moss-'+k)
+    values={}
+    if (folder/'score.json').is_file():
+        assert len(list(folder.glob('val_*.json')))==n
+        values=json.loads((folder/'score.json').read_text())['metrics_percent']
+    for metric,key,t in zip(('CER_percent','cpCER_percent','delta_cp_pp'),('cer_no_spk','cp_cer','delta_cer'),target):
+        add('moss',dataset,'SGLang collaboration release '+k,metric,t,values.get(key),
+            'PROTOCOL_UNVERIFIED' if values else 'NOT_EVALUATED',folder.name,
+            notes='Direct comparison requires same original paper evaluation population and channel.')
 for corpus,ref,diar in [('AMI SDM',14.5,18.6),('AMI IHM-mix',11.0,15.2),('NOTSOFAR-1 Small-SDM',16.0,26.6)]:
     for condition,t in [('oracle',ref),('DiariZen',diar)]:
         add('dicow',corpus,condition+' tcpWER, 5 s collar','tcpWER_percent',t,None,'NOT_EVALUATED','dicow-example',

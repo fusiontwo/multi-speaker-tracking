@@ -69,3 +69,45 @@ SPATEX는 검증한 LibriSpeech test-clean을 `data/libri-verified/LibriSpeech/t
 ## 백업
 
 초기화 전 Git HEAD는 `1422325c48361e3fbfa67538d5831c5edb525ceb`입니다. 백업 디렉터리의 `history.bundle`에는 저장소의 전체 참조가, `tree`에는 기존 작업 파일이, `store.tar.zst`에는 당시 외부 저장소 내용이 들어 있습니다. 복구 시 별도 빈 디렉터리에 Git bundle을 clone하고, 보존할 실험 파일은 그곳에 압축 해제할 수 있습니다.
+
+## 논문 설정으로 실행하는 추가 명령
+
+아래의 `r` 및 오프라인 환경 변수는 앞의 실행 예와 같습니다. GPU 비교 실행에 사용한 Python과 패키지 버전은 환경별 freeze로 다시 구성할 수 있습니다. 각 명령의 출력 경로는 실행마다 새 경로로 지정합니다.
+
+```bash
+export UV=$(command -v uv)
+for env in data data-alignment diarizen-gpu spatex-gpu dicow-paper; do bash recipes/frozen_environment.sh "$env"; done
+bash recipes/frozen_environment.sh community community-independent
+bash recipes/frozen_environment.sh nemotron nemotron-independent
+bash recipes/frozen_environment.sh diarizen-gpu diarizen-independent
+
+python tools/fetch_dataset.py locks/nsf-close.json "$r/data/nsf-close"
+python tools/fetch_dataset.py locks/moss-movies.json "$r/data/moss-movies"
+python tools/fetch_dataset.py locks/moss-aishell.json "$r/data/moss-aishell"
+python tools/fetch_dataset.py locks/moss-google.json "$r/data/moss-google"
+python tools/fetch_moss_scorer.py
+"$r/env/data/bin/python" tools/verify_audio_archive.py ami-sdm
+"$r/env/data/bin/python" tools/verify_audio_archive.py rsl2019
+"$r/env/data/bin/python" tools/verify_locata.py "$r/data/locata"
+"$r/env/data/bin/python" tools/prepare_nemotron.py
+"$r/env/data/bin/python" tools/prepare_nsf_mhm.py
+
+"$r/env/diarizen-gpu/bin/python" recipes/ami.py diarizen sdm "$r/outputs/new-diarizen-gpu" --diarizen-batch 4
+"$r/env/dicow-paper/bin/python" -V
+bash recipes/dicow_paper.sh "$r/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz" "$r/outputs/new-dicow-oracle"
+"$r/env/data-alignment/bin/python" recipes/dicow_diar_manifest.py "$r/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz" "$r/outputs/new-diarizen-gpu" "$r/data/manifests-diar/ami/new.jsonl.gz"
+bash recipes/dicow_paper.sh "$r/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz" "$r/outputs/new-dicow-diar" "$r/data/manifests-diar/ami/new.jsonl.gz"
+"$r/env/moss/bin/python" recipes/moss_release_eval.py movies "$r/outputs/new-moss-movies"
+"$r/env/moss/bin/python" recipes/moss_release_eval.py movies "$r/outputs/new-moss-movies" --score
+PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder_locata.py "$r/outputs/new-phase-locata"
+
+cut="$r/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset"
+"$r/env/dixtral/bin/python" "$r/src/dixtral/utils/populate_cutset.py" --split eval --qa_dir "$r/data/nsf-qa/qa_annotations" --summary_dir "$r/data/nsf-qa/qa_annotations/summaries" --cutset_path "$cut.jsonl.gz" --output_cutset "${cut}_qa.jsonl.gz"
+"$r/env/dixtral/bin/python" recipes/dixtral_summary.py "${cut}_qa.jsonl.gz" "$r/outputs/new-dixtral-summary"
+"$r/env/dixtral/bin/python" recipes/dixtral_rouge.py "$r/outputs/new-dixtral-summary"
+
+python tools/results.py
+python tools/archive_evidence.py
+```
+
+SGLang 공개 Movies/GoogleTime과 논문 Movies/Podcast의 길이 통계, AISHELL-4 20건의 채널별 PCM 해시 대조가 [MOSS 입력 검증표](evidence/inputs/moss-benchmarks.json)에 있습니다. 실험 호스트는 원음 재다운로드가 가능한 GoogleTime 및 NOTSOFAR close-talk 입력 캐시를 `/dev/shm`에 두었습니다. 각 파일의 영구 다운로드 주소와 해시는 Git의 locks에 보존합니다. 완료한 중간 텐서와 단일채널 파형 중 일부는 zstd로 보존하며, 원본 바이트 SHA-256 일치는 압축 해제로 검증합니다.

@@ -6,15 +6,26 @@ out=$(realpath -m "${2:?new output directory}")
 cd "$root/src/arraydps"
 "$root/env/arraydps/bin/python" - "$data" <<'CHECK'
 import sys
+import re
+import soundfile as sf
 from pathlib import Path
 base=Path(sys.argv[1])
 observations=list((base/'observation/test_eval92').glob('*.wav'))
 assert len(observations)==1332, f'Expected 1332 observations, found {len(observations)}'
+indices=set()
 for wav in observations:
+    m=re.fullmatch(r'(\d+)_([A-Za-z0-9]+)_([A-Za-z0-9]+)',wav.stem)
+    if not m or m[2]==m[3]:raise ValueError(wav.name)
+    indices.add(int(m[1]))
+    info=sf.info(str(wav))
+    if info.samplerate!=8000 or info.channels!=6:raise ValueError(f'Expected 8 kHz, 6-channel SMS-WSJ: {wav}')
     for part in ['early','tail']:
         for source in [0,1]:
             p=base/part/'test_eval92'/f'{wav.stem}_{source}.wav'
             if not p.is_file(): raise FileNotFoundError(p)
+            other=sf.info(str(p))
+            assert (other.frames,other.channels,other.samplerate)==(info.frames,info.channels,info.samplerate)
+assert indices==set(range(1332))
 CHECK
 mkdir "$out"
 "$root/env/arraydps/bin/python" separate.py \
