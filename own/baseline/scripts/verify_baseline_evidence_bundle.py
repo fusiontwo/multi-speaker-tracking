@@ -46,6 +46,18 @@ def verify(directory):
         for key, recording in extractions["meetings"].items():
             name = directory.parent/"patse_full"/(Path(key).stem+".json")
             check(str(name.resolve().relative_to(Path.cwd())), recording["prediction_sha256"])
+    near = directory/"nemo_ali_near_card_and_paper.json"
+    if any(Path(name).resolve() == near.resolve() for name in grades["nemotron3_diarization"]["evidence_sha256"]):
+        native = json.loads(near.read_text())
+        for latency, condition in native["results"].items():
+            run = (directory.parent/"nemo_latency"/("ali-near_"+latency)).resolve().relative_to(Path.cwd())
+            check(str(run/"author.log"),condition["author_log_sha256"])
+            check(str(run/"score.json"),condition["native_score_sha256"])
+            rttms = json.loads((run/"score.json").read_text())["hypothesis_sha256"]
+            if set(rttms) != {sid+".rttm" for sid in native["meetings"]}:
+                raise ValueError("Incomplete native AliMeeting Near outputs")
+            for name, expected in rttms.items():
+                check(str(run/"rttm"/name),expected)
     additional = directory/"local_training_checkpoints.json"
     training = json.loads(additional.read_text()) if additional.is_file() else []
     for row in training:

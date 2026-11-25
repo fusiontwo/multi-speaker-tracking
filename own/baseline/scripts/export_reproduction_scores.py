@@ -91,6 +91,18 @@ def export(grades, output):
         paired("nemotron3_diarization",f"AMI MHM, 16, {latency}s, batch 1","DER %",
                format(result["published_DER_percent"],".2f"),result["independent_DER_percent"],
                "full native BF16 inference; independently pooled per-meeting DER components",path)
+    path = CONFIRM/"nemo_ali_near_card_and_paper.json"
+    near = read(path)
+    if len(near["verified_headset_mix"]) != 20 or set(near["results"]) != {"30.4","1.04","0.32"}:
+        raise ValueError("Incomplete full AliMeeting Near latency comparison")
+    for latency, result in near["results"].items():
+        if set(result["sessions"]) != set(near["verified_headset_mix"]) or not result["native_count_metrics_match"]:
+            raise ValueError("AliMeeting Near per-meeting or speaker-count result differs")
+        for key, metric in (("DER_percent","DER %"),("SCA_percent","speaker count accuracy %"),("count_MAE","count MAE")):
+            target = near["model_card"]["latency"][latency][key]
+            paired("nemotron3_diarization",f"AliMeeting Near, 20 original headset mixtures, {latency}s, batch 1",
+                   metric,format(target,".2f"),result["independent_"+key],
+                   "Official native inference, integer PCM equality on every input sample, forced alignments, independent interval scorer",path)
     path = Path("results/reproduction/track_a/dover_paper.json")
     paired("dover_lap","AMI IHM, 16, published 3 RTTMs as input","DER %","20.5",read(path)["independent_dscore_pct"],"paper-era fusion; upstream outputs supplied",path)
     path = CONFIRM/"dover_table1_author/score.json"

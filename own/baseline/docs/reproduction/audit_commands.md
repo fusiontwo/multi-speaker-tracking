@@ -1067,3 +1067,24 @@ args=(--snapshot results/audit_16/web/libri_replay_doa.json --whisper .runtime/a
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_patse_extraction_inputs results/audit_16/patse_full /tmp/patse-72-inputs.json "${args[@]}" --roster "$B/patse_completed72_roster.txt"
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_patse_extraction_inputs results/audit_16/patse_full /tmp/patse-456-inputs.json "${args[@]}" --score-complete /tmp/patse-456-wer.json
 ```
+
+AliMeeting Near에서 60개 원 마이크와 20개의 equal-gain 헤드셋 믹스가 표본마다 일치하는지 확인하고, 고정된 세 지연의 원 RTTM을 각각 독립 채점한다. 논문 Table 1의 DER와 공개 카드의 DER·화자 수 정확도·MAE, 그리고 같은 Hub 리비전의 네이티브 체크포인트 LFS SHA-256을 대조한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+curl -fLsS 'https://huggingface.co/nvidia/Nemotron-3-Diarization/resolve/f9b0717c21ca5e0e18dfe3c573da4a37f3e8f1fa/README.md' -o /tmp/nemotron-f9b0717-card.md
+bash scripts/replay_nemo_latency.sh ali-near results/audit_16/nemo_latency .runtime/audit16_nemo_inputs
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_nemotron_headset_latencies .runtime/audit16_nemo_inputs/ali-near results/audit_16/nemo_latency .runtime/audit16_web/nemo.pdf /tmp/nemo-ali-near-3latencies.json --ali-release results/audit_16/web/alimeeting_test.json --ali-model-card /tmp/nemotron-f9b0717-card.md
+```
+
+독립 NeMo 실행에는 첫 추론과 다른 PyTorch 설치 경로를 사용했다. 아래 명령은 해당 환경에 필요한 추가 패키지만 별도 디렉터리에 설치한다. 모든 지연에서 20개 녹음의 순서를 뒤집고 모델의 길이 정렬을 해제한다. 이때 원 스크립트에서 정렬을 끈 경우에만 발생하는 정리 변수 초기화 오류를 처리한다. BF16 GPU 시리즈와 별도로 1.04초는 GPU를 숨긴 원 CPU 경로에서도 실행한다. 이 명령의 결과는 각 20개 출력이 모두 생성되고 채점된 후 해석한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+ALT=.runtime/audit16_nemo_alternate
+mkdir -p "$ALT"
+.runtime/repro16-diarizen/bin/python -m pip install --disable-pip-version-check --no-deps --target "$ALT/site" -r "$B/nemo_ali_alternate_requirements.txt"
+bash scripts/replay_nemo_ali_independent.sh "$B/nemo_ali_independent" .runtime/audit16_nemo_inputs/ali-near "$ALT/site"
+bash scripts/run_rebuild_guarded.sh env CUDA_VISIBLE_DEVICES= PYTHONPATH="$ALT/site:.runtime/nemotron_nemo" HF_HUB_OFFLINE=1 PYTHONHASHSEED=23 .runtime/repro16-diarizen/bin/python -u -m baselines.nemotron3_diarization.evaluate_nemo vendor/nemo_speech checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo "$B/nemo_ali_independent/reverse_manifest.jsonl" "$B/nemo_ali_cpu_104" --buffer 1.04 --batch-size 1 --max-batch-duration 2500 --preserve-order
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m evaluation.rebuild.nemo_native_score "$B/nemo_ali_independent/reverse_manifest.jsonl" "$B/nemo_ali_cpu_104" "$B/nemo_ali_cpu_104/score.json" --expected 20
+```
