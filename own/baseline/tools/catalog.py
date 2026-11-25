@@ -30,6 +30,7 @@ for (key,paper),name in zip(papers.items(),names):
         weight='[저자 배포 파일 및 검증값](../locks/direct.json)'
     lines.append(f'| {name} | {citation} | {source} | {weight} |')
 lines+=['','Community-1 배포 카드는 구성 요소별 논문을 인용합니다. 2025년 9월 배포 성능표가 직접 비교 출처입니다. DiariZen은 WavLM-Large 80%, 16초 모델을 사용했고 화자 임베딩에는 검증한 WeSpeaker ResNet34-LM을 사용했습니다.','',
+        '저자 저장소와 arXiv의 9개 논문 버전을 시각 기준으로 대조했습니다. [논문 제출 시각과 당시 공개 커밋](paper-versions.json) · [실제 추론 관련 소스의 Git blob 비교](inputs/paper-release-numerical-sources.json)','',
         '## 체크포인트 SHA-256','','다중 파일 모델은 각 바이너리를 따로 검증했습니다. PhaseCoder는 OCDBT 디렉터리이므로 모든 조각의 해시는 [파일별 검증표](releases.json)에 보존했습니다. Google Drive와 Box 파일은 저자 URL에서 독립적으로 두 번 전송받아 SHA-256을 대조했습니다. 해당 배포처의 별도 SHA-256 공표값은 확인되지 않았습니다.','',
         '| 모델 | 파일 | SHA-256 |','|---|---|---|']
 for x in releases:

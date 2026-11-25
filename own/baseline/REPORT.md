@@ -1,6 +1,8 @@
 # 공식 베이스라인 재현 결과
 
-[조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 로그, RTTM, 설정 및 입력 해시](evidence/execution.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
+[모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 로그, RTTM, 설정 및 입력 해시](evidence/execution.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
+
+현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 조건별 성공은 모델별 표에서 별도 집계합니다.
 
 이 보고서의 관측값은 초기화 후 원본 음성에 모델을 적용한 결과입니다. 기존 코드는 검증한 [외부 백업](evidence/backup.json)에 보존했습니다. 새 환경과 원본 출력은 `/home/yereum/speech-official-XyMSS1`에 있습니다. 배포 시점 실행을 증명하는 원 논문의 커밋이 기재되지 않은 모델은 검증표에 실제 사용한 공식 커밋을 기록했습니다. 허용 오차는 첫 전체 평가 전에 [판정 기준](PROTOCOL.md)으로 고정했습니다.
 
@@ -32,3 +34,17 @@ Community-1의 AliMeeting 채널 1 전체 DER은 21.14767%로 공개 20.3%와 0.
 DiCoW의 합성 조건 7개에서 원음과 저자 메타데이터로 재구성한 19,860개 혼합음의 정답 45,720개 구간을 독립 공개 정답과 대조했습니다. 모든 구간의 녹음·화자·시작·끝·채점용 텍스트가 일치했습니다. [합성 분할별 대조](evidence/inputs/dicow-synthetic-references.json)
 
 PhaseCoder의 마이크 위치 방송 순서를 배포본 그대로 둔 원음 실행도 별도로 수행했습니다. 동일한 LOCATA 31개 녹음에서 단일 활성 화자가 있는 프레임 중심 326개 중 34개에 방향을 출력했습니다. task 1에서는 248개 중 24개, task 2에서는 78개 중 10개였습니다. 원래 순서에서도 두 태스크 모두 이 진단 집합의 10도 이내 정답은 0개였습니다. 변경한 순서에서는 326개 모두 음원 없음이었습니다. 논문과 같은 평가 대상 녹음과 VAD 판정 규칙이 미확인인 상태에서 이 진단값을 논문 MAE로 대체하지 않았습니다. [동일 원음의 위치 임베딩 대조](evidence/inputs/phase-real-geometry.json)
+
+DiCoW의 AMI SDM에서 저자의 마스크 정렬 프로그램이 출력한 중간 DER은 10.40%, MSCE는 0.375입니다. 논문 Table 1의 중간값은 각각 10.4%, 0.38입니다. 이 일치는 음성 인식의 최종 tcpWER과 별도로 기록했습니다. [마스크 중간 출력](evidence/inputs/dicow-diarization-intermediates.json)
+
+DiariZen은 AliMeeting 20개 전체를 독립 환경에서 다시 추론해 첫 실행과 같은 12.48545%를 얻었습니다. AISHELL-4에서 SoX로 전처리한 첫 전체 실행은 9.82409%로 공개 9.8%와 0.02409%p 차이였습니다. 같은 AISHELL-4의 Community-1은 모델 카드 방식으로 20개 원음을 모두 읽었고, DER 11.21094%로 공개 11.7%보다 0.48906%p 낮았습니다. 서로 다른 두 모델의 전처리와 성능 기준은 각각의 배포 문서에 따랐습니다.
+
+LS-EEND는 추론한 동일한 후행확률에 연속 시간 AMI 정답과 공개 UEM을 적용해 시험 DER 21.21000%, 개발 DER 21.57071%를 얻었습니다. 공식 프레임 채점값과 각각 0.003%p 이내여서, 이 채점 차이만으로는 논문과의 0.45·0.60%p 차이를 설명할 수 없습니다. 저자의 합성 시험 8종은 각 500개 혼합음에 사용한 원발화·겹침·레벨의 목록이나 해당 완성 음원이 필요합니다. [AMI 채점 단계 대조](evidence/inputs/lseend-scorer-diagnostic.json)
+
+DiCoW의 CTC 메모리 수정 전후, 같은 30초 원음에서 정답과 가설 텍스트 파일의 SHA-256이 각각 일치했습니다. LibriSpeechMix에서는 원 데이터셋 생성기와 논문 저자의 ASR 코드가 지연 시간을 각각 버림과 반올림으로 샘플화합니다. 2화자 2,620건 중 1,316건, 3화자 2,620건 중 1,988건의 오프셋이 한 샘플 달랐습니다. 각 분할 첫 혼합음에서 ASR 코드의 반올림으로 합성한 PCM16은 ASR 입력과 바이트 단위로 같았습니다. 전체 ASR에는 논문 저자 코드의 동작을 유지했습니다. [CTC 소규모 검증](evidence/inputs/dicow-ctc-pilot.json) · [파형·오프셋 검증](evidence/inputs/dicow-mixture-audio-pilots.json)
+
+Dixtral은 같은 원음·화자·질문을 CPU와 GPU에서 각각 디코딩해 224바이트의 요약 응답이 일치했습니다. 전체 요약에서는 두 장치가 서로 다른 질문을 맡으며, 합산 전 코드가 질문의 중복과 누락, 원음 해시, 질문별 참조 5개를 확인합니다. [장치 간 대조](evidence/inputs/dixtral-cpu-gpu-pilot.json)
+
+PhaseCoder는 RSL2019의 공식 18,450,132,997바이트 아카이브를 발행처 MD5와 대조했습니다. 80개 시험 녹음의 모든 250 ms 윈도 35,064개에서 배포 마이크 순서는 4,326개, 수정 순서는 4,340개에 방향을 출력했습니다. 평가 프레임 마스크와 파일명의 각도를 기기 좌표로 연결하는 저자의 규약을 확인하지 못해 이 수치로 논문 MAE·Acc@10을 판정할 수 없습니다. [RSL2019 공식 배포](https://zenodo.org/records/4925958) · [녹음별 입력·출력 해시](evidence/execution.tar.gz)
+
+LS-EEND Table VII에서 정답 발화 활동을 제공하는 추가 조건도 평가했습니다. 배포 함수가 첫 시험 회의의 8,388개 모델 프레임과 83,880개 정답 프레임을 직접 곱하면서 예외가 발생했습니다. 저자 파일에 적힌 10배 서브샘플링 한 줄을 활성화한 뒤, 파일 하나에서 출력 길이와 이진 판정을 확인했습니다. AMI 시험 전체의 새 추론에 적용한 DER은 17.59771%이고 논문값은 16.66%입니다. 이 값은 Table VII의 일반 조건과 구별합니다. [실제 수정 diff](patches/lseend-oracle-sad-frames.patch)

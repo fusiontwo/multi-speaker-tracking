@@ -9,7 +9,6 @@ import tarfile
 import tempfile
 import time
 import requests
-import soundfile as sf
 
 ROOT=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 SOURCES={
@@ -54,6 +53,7 @@ class OrderedRanges(io.RawIOBase):
         return n
 
 def main():
+    import soundfile as sf
     parser=argparse.ArgumentParser()
     parser.add_argument('corpus',choices=SOURCES)
     args=parser.parse_args()

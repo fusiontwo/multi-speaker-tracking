@@ -1,0 +1,104 @@
+"""Infer the released PhaseCoder on RSL development utterances in archive order."""
+import argparse
+from collections import Counter
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import sqlite3
+import sys
+import tarfile
+import zlib
+
+import numpy as np
+from scipy.io import wavfile
+from phasecoder_jax import checkpoint_utils, phasecoder_model
+from phasecoder_frames import azimuth_probabilities
+from phasecoder_rsl_vad import masks
+
+base = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(base / "tools"))
+from verify_audio_archive import OrderedRanges, SOURCES
+
+parser = argparse.ArgumentParser()
+parser.add_argument("output", type=Path)
+parser.add_argument("--pilot", action="store_true")
+args = parser.parse_args()
+args.output.mkdir(exist_ok=True, parents=True)
+url, size, expected_md5 = SOURCES["rsl2019"]
+coords = np.array([[-.032, 0, 0], [0, -.032, 0], [.032, 0, 0], [0, .032, 0]])
+geometry = phasecoder_model.arbitrary_mic_geometry_embeddings(coords)
+model = checkpoint_utils.load_model()
+stream = OrderedRanges(url, size)
+counts = Counter()
+seen = set()
+database = args.output / "probabilities.sqlite3"
+with sqlite3.connect(database) as db:
+    db.execute("""CREATE TABLE IF NOT EXISTS recordings (
+        member TEXT PRIMARY KEY, raw_sha TEXT, frames INTEGER, azimuth INTEGER,
+        probability_sha TEXT, probabilities BLOB, webrtc_center_masks BLOB)""")
+    identity = {v: hashlib.sha256(Path(src.__file__).read_bytes()).hexdigest()
+                for v, src in [("model", phasecoder_model), ("loader", checkpoint_utils)]}
+    identity.update(archive_md5=expected_md5, pilot=args.pilot,
+                    recipe_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                    raw_channels={"4": [0, 1, 2, 3], "6": [1, 2, 3, 4]})
+    config = args.output / "configuration.json"
+    if config.exists():
+        prior = json.loads(config.read_text())
+        if prior != identity:
+            receipt = json.loads((args.output/"interrupted.json").read_text())
+            assert receipt["previous_config"] == prior
+            assert prior["recipe_sha256"] == "ea6e81ee6bb3f9c2c8775c13a54b1aba11b92c2dbe421dd3752aa39fa197f19b"
+            assert all(prior[key] == identity[key] for key in ("model","loader","pilot","archive_md5"))
+            saved = db.execute("SELECT member,raw_sha,frames,probability_sha FROM recordings ORDER BY member").fetchall()
+            assert hashlib.sha256(json.dumps(saved,separators=(",",":")).encode()).hexdigest() == receipt["model_receipts_sha256"]
+            config.write_text(json.dumps(identity, indent=2) + "\n")
+    else:
+        config.write_text(json.dumps(identity, indent=2) + "\n")
+    with io.BufferedReader(stream, buffer_size=1 << 20) as buf:
+        with tarfile.open(fileobj=buf, mode="r|gz") as tar:
+            for member in tar:
+                if not member.isfile():
+                    continue
+                name = Path(member.name)
+                match = re.fullmatch(r"RSL_(100|150)_(\d+)_([FM]\d+)_(\d+)\.wav", name.name)
+                if not match:
+                    counts[name.suffix + ":" + name.name.rsplit("_", 1)[-1].split(".")[0]
+                           if name.name.endswith(("NOISE.wav", "TSP.wav")) else name.suffix + ":other"] += 1
+                    continue
+                assert member.name not in seen
+                seen.add(member.name)
+                raw = tar.extractfile(member).read()
+                digest = hashlib.sha256(raw).hexdigest()
+                old = db.execute("SELECT raw_sha FROM recordings WHERE member=?", (member.name,)).fetchone()
+                if old:
+                    assert old[0] == digest
+                    continue
+                sr, pcm = wavfile.read(io.BytesIO(raw))
+                assert pcm.ndim == 2 and pcm.shape[1] in (4, 6), (name, pcm.shape)
+                raw_mics = pcm[:, identity["raw_channels"][str(pcm.shape[1])]]
+                prob = azimuth_probabilities(model, geometry, raw_mics, sr)
+                assert prob.shape[1] == 38
+                audio_mask = masks(raw_mics, sr, len(prob))
+                packed = prob.astype("<f4", copy=False).tobytes()
+                db.execute("INSERT INTO recordings VALUES(?,?,?,?,?,?,?)",
+                           (member.name, digest, len(prob), int(match[2]), hashlib.sha256(packed).hexdigest(),
+                            zlib.compress(packed), np.packbits(audio_mask, axis=1).tobytes()))
+                db.commit()
+                if len(seen) % 32 == 0 or args.pilot:
+                    print("raw speech recordings", len(seen), flush=True)
+                if args.pilot:
+                    break
+        if not args.pilot:
+            while buf.read(1 << 20):
+                pass
+            assert stream.md5.hexdigest() == expected_md5
+            assert stream.sha.hexdigest() == "068678d948cc71eb98fb5ffa2e750ababa3c38ab6a4a64f2d68720d67323a762"
+    db.commit()
+    assert len(seen) == db.execute("SELECT COUNT(*) FROM recordings").fetchone()[0]
+    summary = dict(pilot=args.pilot, recordings=len(seen), other_members=dict(counts),
+                   frames=db.execute("SELECT SUM(frames) FROM recordings").fetchone()[0],
+                   archive_verified=not args.pilot)
+    (args.output / "recordings.json").write_text(json.dumps(summary, indent=2) + "\n")
+stream.pool.shutdown(cancel_futures=True)

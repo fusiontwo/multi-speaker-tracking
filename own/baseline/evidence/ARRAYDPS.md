@@ -11,3 +11,5 @@
 | LDC | 공식 WSJ0 배포에는 5천 단어와 2만 단어 평가 원음이 포함됩니다. 이용 계약 및 접근 권한이 필요한 자료입니다. 현재 제공된 경로 및 권한으로 원본을 확보할 수 없었습니다. [LDC93S6A](https://catalog.ldc.upenn.edu/products/LDC93S6A) · [NIST 1992 평가 디렉터리 설명](https://catalog.ldc.upenn.edu/docs/LDC93S6B/csrnov92.html) |
 
 현재 판정은 데이터 단계의 **BLOCKED**입니다. 완전한 SMS-WSJ test_eval92 또는 공식 생성에 사용할 수 있는 WSJ 원음이 있으면 [전체 분리 레시피](../recipes/arraydps_full.sh)로 진행할 수 있습니다. 검색 API와 ZIP 디렉터리 조사 결과는 [실행 증거 압축 파일](execution.tar.gz)의 docs 아래에 있습니다.
+
+추가 대조에서 WSJ0-2mix 공개 ZIP에 440–447번 화자 전원이 포함되어 있음을 확인했습니다. 파일명 접두부는 이 화자들의 `c02`·`o03`이었고, ArrayDPS 저자 예시에 등장하는 서로 다른 `c04` 발화 16개의 일치 수는 0개였습니다. 별도의 WSJ+WHAMR 시험 ZIP 2,547개 항목에서도 이 16개 원발화 ID를 확인하지 못했습니다. [WSJ0 ZIP의 화자·발화별 대조](inputs/arraydps-source-coverage.json) · [WHAMR 시험 배포본 대조](inputs/arraydps-whamr.json)

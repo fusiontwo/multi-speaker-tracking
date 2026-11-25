@@ -10,3 +10,5 @@
 | ArrayDPS SMS-WSJ | 공식 메타데이터의 평가 혼합음 1,332개는 WSJ0 `si_et_20` 발화 333개를 사용합니다. 원음, 관측 혼합음과 early/tail 대응 참조를 확인한 배포 경로별 결과를 별도 기록했습니다. [ArrayDPS 원음 조사](ARRAYDPS.md) |
 
 AVA-AVD는 저자가 지정한 S3에서 시험 영상 18개를 모두 열어, 원음으로부터 54개 평가 클립을 생성했습니다. [데이터셋 배포자](https://github.com/zcxu-eric/AVA-AVD/tree/8e89732abf101a324b4e02bafbba33095a248335/dataset) · [실행 입력 및 해시](execution.tar.gz)
+
+CALLHOME Part 2는 BUT 저자가 배포한 250개 ID를 Kaldi가 지정한 OpenSLR의 공식 SRE 정답과 결합했습니다. 14,965개 발화 구간에서 얻은 녹음별 화자 수가 공개 목록 250개 전부와 일치했습니다. 2·3·4·5·6화자 녹음 수는 각각 148·74·20·5·3입니다. TalkBank가 공개한 CALLHOME은 중국어·영어·독일어·일본어·스페인어의 별도 전화 코퍼스이며, 해당 목록만으로는 NIST 발췌 음원 250개의 동일성을 증명할 수 없습니다. [평가 ID·RTTM 및 SHA-256](inputs/callhome/origin.json) · [Kaldi 데이터 준비](https://github.com/kaldi-asr/kaldi/blob/master/egs/callhome_diarization/v1/local/make_callhome.sh) · [TalkBank 데이터 설명](https://talkbank.org/ca/access/CallHome/)

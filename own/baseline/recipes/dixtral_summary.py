@@ -26,6 +26,7 @@ parser.add_argument('--pilot', action='store_true')
 parser.add_argument('--encoder-batch',type=int,help='maximum number of independent 30 s audio windows per encoder call')
 parser.add_argument('--start',type=int,default=0)
 parser.add_argument('--count',type=int)
+parser.add_argument('--resume',action='store_true')
 args = parser.parse_args()
 cuts = CutSet.from_file(args.cutset).to_eager()
 assert len(cuts) == 160
@@ -51,8 +52,12 @@ if args.encoder_batch:
 dataset = TS_QA_Dataset([cuts], audio_cache_size=1, feature_extractor=processor.processor.feature_extractor)
 collator = DataCollatorQA(processor=processor.processor, max_length=1000, model_id='Dixtral_QA',
                           prep_for_generate=True, num_soft_prompts=0)
-args.output.mkdir(exist_ok=False, parents=True)
-(args.output/'command.json').write_text(json.dumps([sys.executable,*sys.argv],indent=2)+'\n')
+args.output.mkdir(exist_ok=args.resume, parents=True)
+command=[sys.executable,*[arg for arg in sys.argv if arg!='--resume']]
+receipt=args.output/'command.json'
+if receipt.is_file():
+    assert json.loads(receipt.read_text())==command
+else:receipt.write_text(json.dumps(command,indent=2)+'\n')
 expected = []
 for cut in cuts:
     for speaker, questions in cut.custom['speakers'].items():
@@ -63,7 +68,14 @@ for cut in cuts:
 assert len(expected)==758, len(expected)
 print('verified',len(expected),'recording/speaker pairs',flush=True)
 limit=1 if args.pilot else args.count
-for cut, speaker, refs in expected[args.start:args.start+limit if limit is not None else None]:
+planned=expected[args.start:args.start+limit if limit is not None else None]
+path=args.output/'predictions.jsonl'
+completed=[json.loads(line) for line in path.read_text().splitlines()] if args.resume and path.is_file() else []
+assert len(completed)<=len(planned)
+for row,(cut,speaker,refs) in zip(completed,planned):
+    assert (row['cut'],row['speaker'],row['refs'])==(cut.id,speaker,[q['gt_answer'] for q in refs])
+    assert row['input_audio_sha256']==hashlib.sha256(Path(cut.recording.sources[0].source).read_bytes()).hexdigest()
+for cut,speaker,refs in planned[len(completed):]:
     sample = dataset.cut_to_sample(cut, speaker, refs[0])
     del sample['gt_answer']
     batch = collator([sample])

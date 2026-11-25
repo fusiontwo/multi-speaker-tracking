@@ -1,0 +1,13 @@
+diff --git a/LS-EEND/sad_post_process.py b/LS-EEND/sad_post_process.py
+index b7c14fc..c93a002 100644
+--- a/LS-EEND/sad_post_process.py
++++ b/LS-EEND/sad_post_process.py
+@@ -58,7 +58,7 @@ def sad_post_proposs(configs, hyp_dir, oup_dir, threshold=0.5, median=11, subsam
+         # ref: (5000, C)
+         label, rec = test_set.__getfulllabel__(i)
+ 
+-        # label = label[::subsampling]
++        label = label[::subsampling]
+         
+         # convert label to sad
+         sad, idx = label.max(dim=-1, keepdim=True)

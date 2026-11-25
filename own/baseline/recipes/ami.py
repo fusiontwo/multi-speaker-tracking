@@ -164,6 +164,6 @@ else:
         ref = root / 'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test' / corpus / 'rttm'
     score_py = root / 'src/diarizen/dscore/score.py'
     cmd = [sys.executable, str(score_py), '-r', str(ref), '-s',
-           *map(str, sorted(args.output.glob('*.rttm'))), '--collar', '0', '--n_digits', '5']
+           *map(str, sorted(args.output.glob('*.rttm'))), '--collar', '0', '--n_digits', '15']
     with (args.output / 'dscore.txt').open('w') as f:
         subprocess.run(cmd,stdout=f,check=True)

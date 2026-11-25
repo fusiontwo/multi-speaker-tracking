@@ -7,6 +7,7 @@ import subprocess
 BASE = Path(__file__).resolve().parents[1]
 LOCK = json.loads((BASE / 'locks/sources.json').read_text())
 PATCH = {'phasecoder':['phasecoder-release.patch'],'dicow':['dicow-whisper-timestamps.patch'],
+         'lseend':['lseend-oracle-sad-frames.patch'],
          'ts-asr':['dicow-decode-only.patch','dicow-ctc-state-memory.patch']}
 
 

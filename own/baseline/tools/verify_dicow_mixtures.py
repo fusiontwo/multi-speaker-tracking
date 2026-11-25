@@ -4,9 +4,11 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+from fetch_reference_assets import acquire
 
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
+acquire('emma')
 sys.path.insert(0,str(root/'src/ts-asr/src'))
 from txt_norm import get_text_norm
 from lhotse import CutSet

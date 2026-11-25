@@ -10,9 +10,11 @@ import tarfile
 import numpy as np
 import requests
 import soundfile as sf
+from fetch_reference_assets import acquire
 
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
+acquire('ava')
 corpus=root/'data/ava-avd'
 parser=argparse.ArgumentParser()
 parser.add_argument('--fixed-windows',action='store_true',help='use the AVA 900, 1200, 1500 second benchmark windows')
@@ -30,8 +32,6 @@ groups={}
 for uid in ids:groups.setdefault(uid[:-5],[]).append(uid)
 assert len(groups)==18
 package=corpus/'annotations.tar.gz'
-with package.open('rb') as f:
-    assert hashlib.file_digest(f,'sha256').hexdigest()=='7358c3b028dc2b3d42b1ba4fcd99efeb9f11c2ecd33a18c4328647104cb85834'
 bounds={}
 with tarfile.open(package) as tar:
     for uid in ids:

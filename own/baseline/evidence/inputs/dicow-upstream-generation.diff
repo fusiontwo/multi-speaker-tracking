@@ -1,0 +1,21 @@
+diff --git a/src/models/dicow/generation.py b/src/models/dicow/generation.py
+index 0c06eae..252adca 100644
+--- a/src/models/dicow/generation.py
++++ b/src/models/dicow/generation.py
+@@ -145,7 +145,8 @@ class DiCoWGenerationMixin(WhisperForConditionalGeneration):
+             return forced_decoder_ids
+ 
+         init_tokens = super()._retrieve_init_tokens(input_features, batch_size, generation_config, config, num_segment_frames, kwargs)
+-        del self.enrollments
++        if "enrollments" in kwargs:
++            del self.enrollments
+         return init_tokens
+ 
+     def detect_language(
+@@ -1151,4 +1152,4 @@ class DiCoWGenerationMixin(WhisperForConditionalGeneration):
+                     past_key_values=model_kwargs.get("past_key_values"),
+                 )
+         else:
+-            return sequences
+\ No newline at end of file
++            return sequences

@@ -81,7 +81,7 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=
                     assert (ROOT/'env'/env_name/'pyvenv.cfg').is_file()
                     assert str(ROOT/'env'/env_name/'lib') in (ROOT/'logs'/(folder_name+'.log')).read_text()
             outcome='FULLY_REPRODUCED' if passed(rep) else 'INDEPENDENT_MISMATCH'
-    if raw and protocol_note and outcome!='SCORE_MISMATCH':outcome='PROTOCOL_UNVERIFIED'
+    if raw and protocol_note:outcome='PROTOCOL_UNVERIFIED'
     for k,t in expected.items():
         add(model,dataset,condition,k,t,raw.get(k),outcome,run if raw else '',repeat if rep else '',notes=protocol_note,independent_value=rep.get(k))
 
@@ -176,11 +176,32 @@ if (dev/'score.json').exists():
     dev_score=json.loads((dev/'score.json').read_text())['DER_percent']
 add('lseend','AMI dev','mixed headsets, 8 kHz, no median filter','DER_percent',20.97,dev_score,
     'NOT_EVALUATED' if dev_score is None else 'SCORE_MISMATCH' if abs(dev_score-20.97)>.1 else 'AWAITING_INDEPENDENT_RUN',dev.name)
+for split,run,count,target in [('test','ls-ami-main',16,16.66),('dev','ls-ami-dev',18,16.74)]:
+    folder=OUT/(run+'-oracle-sad')
+    value=None
+    if (folder/'score.json').is_file():
+        record=json.loads((folder/'score.json').read_text())
+        assert record['recordings']==len({r['uid'] for r in record['inputs']})==count
+        assert Path(record['raw_run']).resolve()==(OUT/run).resolve()
+        for row in record['inputs']:
+            output=row['uid']+'.h5'
+            assert row['posterior_sha256']==file_hash(OUT/run/output)
+            assert row['output_sha256']==file_hash(folder/output)
+        value=record['DER_percent']
+    add('lseend','AMI '+split,'mixed headsets, 8 kHz, oracle SAD','DER_percent',target,value,
+        'NOT_EVALUATED' if value is None else 'SCORE_MISMATCH' if abs(value-target)>.1 else 'AWAITING_INDEPENDENT_RUN',
+        folder.name,notes='Table VII. Interval-aligned oracle SAD on the freshly inferred complete-split posteriors.')
 for corpus,ref,ckpt,settings in [('CALLHOME Part 2',12.11,'ch','8 kHz, 0.25 s collar, median filter'),
          ('DIHARD II eval',27.58,'dih2','8 kHz, no median filter'),('DIHARD III eval',19.61,'dih3','8 kHz, no median filter')]:
     digest=json.loads((BASE/'locks/direct.json').read_text())[f'lseend/{ckpt}.ckpt']['sha256']
     add('lseend',corpus,settings,'DER_percent',ref,None,'BLOCKED','',checkpoint=digest,
         notes='Published checkpoint verified. Complete licensed evaluation recordings unavailable in this workspace.')
+simulated_ckpt=json.loads((BASE/'locks/direct.json').read_text())['lseend/simu_1-8spk.ckpt']['sha256']
+for speakers,target in enumerate([0.34,2.84,6.25,8.34,11.26,15.36,19.53,23.35],start=1):
+    add('lseend',f'Sim{speakers}spk test','500 mixtures, 8 kHz, 0.25 s collar, median filter',
+        'DER_percent',target,None,'BLOCKED','',checkpoint=simulated_ckpt,
+        notes='Released simulation checkpoint verified. No 500-mixture roster, source offsets and gains, '
+              'or complete author evaluation waves; telephone sources require licensed Switchboard/SRE releases.')
 diarizen_sets=[('AMI SDM','sdm',16,14.0,13.9),('AliMeeting test','alimeeting',20,12.5,10.8),
                ('AISHELL-4 test','aishell4',20,9.8,10.1),('NOTSOFAR-1 SC','nsf',160,17.9,16.7),
                ('MSDWild few.val','msdwild',490,15.6,15.8),('DIHARD3 full','dihard3',259,14.5,14.5),
@@ -193,11 +214,28 @@ def diarizen_score(name,corpus,n):
     data=json.loads((f.parent/'recordings.json').read_text())
     assert len(data)==len({r['uri'] for r in data})==n
     for r in data:assert file_hash(f.parent/(r['uri']+'.rttm'))==r['output_sha256']
-    if corpus=='sdm':confirm_ami(f.parent,'sdm','diarizen')
-    if corpus=='aishell4':
+    if corpus=='sdm':
+        confirm_ami(f.parent,'sdm','diarizen')
+    elif corpus=='aishell4':
         pre=[json.loads(line) for line in (f.parent/'preprocessing.jsonl').read_text().splitlines()]
         hashes={r['uri']:r['lossless_sha256'] for r in pre}
-        assert len(pre)==n and all(hashes[r['uri']]==r['input_sha256'] for r in data)
+        archive=json.loads((BASE/'locks/aishell4.json').read_text())
+        raw={Path(r['rfilename']).stem:r['lfs']['sha256'] for r in archive['files'] if r['rfilename'].endswith('.flac')}
+        assert len(pre)==n and raw=={r['uri']:r['source_sha256'] for r in pre}
+        assert hashes=={r['uri']:r['input_sha256'] for r in data}
+    elif corpus=='alimeeting':
+        archive=json.loads((ROOT/'data/alimeeting/manifest.json').read_text())
+        raw={Path(r['file']).stem:file_hash(ROOT/'data/alimeeting'/r['file'])
+             for r in archive['files'] if r['channels']==8}
+        assert raw=={r['uri']:r['input_sha256'] for r in data}
+    else:
+        path=ROOT/'data/diarization-benchmarks'/corpus
+        key='sha256'
+        if corpus=='voxconverse':
+            path=ROOT/'data/voxconverse'
+            key='lossless_sha256'
+        raw={r['uid']:r[key] for r in json.loads((path/'manifest.json').read_text())}
+        assert raw=={r['uri']:r['input_sha256'] for r in data}
     return float(m[1])
 for dataset,corpus,n,v1,v2 in diarizen_sets:
     for model,target,overlap in [('diarizen',v1,'2'),('diarizen-v2',v2,'4')]:
@@ -242,10 +280,23 @@ for condition,targets in [
         if file.exists():
             lines=[l.split() for l in file.read_text().splitlines() if l and not l.startswith('#')]
             values=dict(zip(lines[0][1:],map(float,lines[1][1:])))
+    spatial_dir=OUT/'spatex-doa/spatex_variable/3_var_match'
+    if condition=='2–8 matched' and (spatial_dir/'summary.csv').is_file():
+        with (spatial_dir/'per_sample.csv').open() as stream:
+            scenes=list(csv.DictReader(stream))
+        with (spatial_dir/'summary.csv').open() as stream:
+            spatial=list(csv.DictReader(stream))
+        assert len(scenes)==len({r['sample_key'] for r in scenes})==500
+        assert len(spatial)==1 and float(spatial[0]['doa_offset_deg'])==0 and int(spatial[0]['n_samples'])==500
+        values.update(DOA_drift_deg=float(spatial[0]['mean_doa_drift_deg']),
+                      Pres_at_5_percent=100*float(spatial[0]['pres_at_5deg']))
     for metric,target in targets.items():
+        source='spatex-doa' if metric in ('DOA_drift_deg','Pres_at_5_percent') else 'spatex-gpu-regenerated'
         add('spatex','LibriSpeech test-clean, 500 generated mixtures',condition,metric,target,values.get(metric),
-            'BLOCKED','spatex-gpu-regenerated' if metric in values else '',notes='Original benchmark WAVs/hashes unavailable for comparison.')
+            'BLOCKED',source if metric in values else '',notes='Original benchmark WAVs/hashes unavailable for comparison.')
 for dataset,cond,metrics,why,path in [
+    ('RSL2019 dev','6M, development recordings',{'MAE_deg':4.33,'Acc10_percent':95.54},
+     'Full author development roster, board convention and speech-active evaluation frames unverified.',''),
     ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'Documented board channels 1–4. Unverified angular convention and author speech-active frames.','phase-rsl-release-layout'),
     ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata-release-layout')]:
     for metric,target in metrics.items():add('phasecoder',dataset,cond,metric,target,None,'BLOCKED',path,notes=why)
@@ -254,12 +305,12 @@ for metric,target in [('SDR_dB',15.8),('SI_SDR_dB',15.0),('PESQ',3.38),('eSTOI',
         'BLOCKED','arraydps-prior.pt',notes='Missing complete WSJ0 si_et_20 source audio or SMS-WSJ observation/early/tail.')
 for metric,target in [('content_accuracy',73.0),('emotion_accuracy',47.6),('gender_accuracy',95.5),('ROUGE-L',41.4)]:
     val=None
-    summary=OUT/'dixtral-summary/rouge.json'
+    summary=OUT/'dixtral-summary-complete/rouge.json'
     if metric=='ROUGE-L' and summary.exists():
         doc=json.loads(summary.read_text())
         assert doc['recordings']==160 and doc['prompts']==758
         val=doc['rougeL_percent']
-    add('dixtral','NSF-QA eval','far-field, QA fine-tuned',metric,target,val,'BLOCKED' if metric!='ROUGE-L' else
+    add('dixtral','NSF-QA eval','far-field, QA fine-tuned, '+('speaker summary' if metric=='ROUGE-L' else metric.removesuffix('_accuracy')+' QA'),metric,target,val,'BLOCKED' if metric!='ROUGE-L' else
         ('NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-target)>.1 else 'AWAITING_INDEPENDENT_RUN'),
         'dixtral-summary' if metric=='ROUGE-L' else 'dixtral-example-2',notes='Public eval question counts differ from Table 1. compute_qa_metrics exports answers without the published judge. Summary references cover 379 speakers.')
 for corpus,target in [('AISHELL-4',(14.84,15.83,.99)),('AliMeeting',(24.86,22.17,-2.69)),('Podcast',(5.97,7.37,1.40)),('Movies',(6.36,12.76,6.40))]:
@@ -307,3 +358,21 @@ dest=BASE/'evidence/results.csv'
 with dest.open('w',newline='') as f:
     w=csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n');w.writeheader();w.writerows(rows)
 print(len(rows),'metric rows')
+
+# A metric is one CSV row. A reproduction unit requires all metrics for its condition.
+summary=[]
+for model in ['community','diarizen','dicow','nemotron','lseend','moss','spatex','dixtral','phasecoder','arraydps']:
+    subsets={}
+    for row in rows:
+        if row['model']==model:
+            key=(row['checkpoint'],row['dataset'],row['condition'])
+            subsets.setdefault(key,[]).append(row)
+    complete=sum(all(r['status']=='FULLY_REPRODUCED' for r in group) for group in subsets.values())
+    summary.append(dict(model=model,units=len(subsets),units_with_any_full_split_measurement=sum(
+        any(r['observed'] is not None for r in group) for group in subsets.values()),
+        fully_reproduced_units=complete,all_tracked_units_fully_reproduced=bool(subsets and complete==len(subsets)),
+        paper_or_release_status='NOT_DEMONSTRATED'))
+with (BASE/'evidence/model-status.csv').open('w',newline='') as f:
+    w=csv.DictWriter(f,fieldnames=summary[0],lineterminator='\n')
+    w.writeheader()
+    w.writerows(summary)

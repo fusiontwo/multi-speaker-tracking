@@ -165,4 +165,16 @@ r=$(realpath .artifacts)
 "$r/env/community/bin/python" recipes/ami.py community ava "$r/outputs/new-community-ava"
 ```
 
-AVA-AVD는 자료 저자의 고정 커밋과 [정답 아카이브](locks/ava-avd.json)를 사용합니다. 최초 설치 시 해당 아카이브를 `.artifacts/data/ava-avd/annotations.tar.gz`에 둡니다. 실제 pyannote 배포 평가창은 각 영상의 900·1,200·1,500초부터 300초입니다. Community-1의 채점은 배포 파이프라인의 `get_metric()`을 사용합니다. [평가창과 채점기 대조](evidence/inputs/ava-windows.json)
+AVA-AVD 준비 명령은 자료 저자의 고정 커밋과 정답 아카이브를 사용하며, 파일을 내려받아 SHA-256을 확인합니다. 실제 pyannote 배포 평가창은 각 영상의 900·1,200·1,500초부터 300초입니다. Community-1의 채점은 배포 파이프라인의 `get_metric()`을 사용합니다. [정답 아카이브](locks/ava-avd.json) · [평가창과 채점기 대조](evidence/inputs/ava-windows.json)
+
+```bash
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_mixtures.py
+"$r/env/dicow-paper/bin/python" tools/compare_dicow_mixture_audio.py
+"$r/env/lseend/bin/python" tools/verify_lseend_scoring.py
+"$r/env/data/bin/python" tools/verify_audio_archive.py rsl2019
+python tools/fetch_reference_assets.py rsl-vad
+JAX_PLATFORMS=cpu "$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py rsl "$r/outputs/new-phase-rsl-release"
+"$r/env/phasecoder/bin/python" recipes/phasecoder_rsl_vad_diagnostic.py "$r/outputs/new-phase-rsl-release"
+"$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py rsl_dev "$r/outputs/new-phase-rsl-dev"
+"$r/env/lseend/bin/python" recipes/lseend_oracle_sad.py "$r/outputs/new-lseend-ami" "$r/outputs/new-lseend-ami-sad" --expected 16
+```

@@ -38,10 +38,17 @@ for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.js
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
+for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json'):
+    for p in (root/'outputs').rglob(pattern):
+        if p.is_file() and not p.is_symlink():
+            members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('*.json'):
     members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('spatex-gpu-regenerated/metrics/*.txt'):
     members.append((str(p.relative_to(root)),p,False))
+for p in (root/'outputs').glob('spatex-doa/*/*/*'):
+    if p.is_file() and p.suffix in ('.csv','.json'):
+        members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
 inputs=[p for p in (root/'data').glob('*/manifest.json')]

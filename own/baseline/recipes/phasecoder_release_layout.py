@@ -12,7 +12,7 @@ import tempfile
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
 parser=argparse.ArgumentParser()
-parser.add_argument('corpus',choices=['locata','rsl'])
+parser.add_argument('corpus',choices=['locata','rsl','rsl_dev'])
 parser.add_argument('output',type=Path)
 parser.add_argument('--pilot',action='store_true')
 args=parser.parse_args()
