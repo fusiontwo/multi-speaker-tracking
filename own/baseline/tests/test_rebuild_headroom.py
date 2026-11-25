@@ -13,6 +13,18 @@ def test_native_interpreter_and_nemo_child_keep_their_arguments():
     assert gpu_headroom.capped_command(coordinator) == coordinator
 
 
+def test_patse_training_uses_admitted_allocator_in_both_bootstrap_forms():
+    cap = str(Path(gpu_headroom.__file__).with_name("capped_torch.py").resolve())
+    interp = ["env", "CUBLAS_WORKSPACE_CONFIG=:4096:8", "env", "PYTHONPATH=deps", sys.executable, "-u"]
+    calls = [
+        ["-c", "import runpy;runpy.run_module('scripts.train_patse_dialogue_loss')", "weights"],
+        ["-c", "import runpy,sys;runpy.run_module(sys.argv.pop(1))", "scripts.patse_offline_sources", "index"],
+        ["-m", "scripts.patse_offline_sources", "index"],
+    ]
+    for call in calls:
+        assert gpu_headroom.capped_command([*interp, *call]) == [*interp, cap, *call]
+
+
 def test_low_disk_defers_a_cpu_job_before_start(monkeypatch, tmp_path):
     marker = tmp_path / "started"
     def low_disk():

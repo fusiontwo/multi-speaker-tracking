@@ -1088,3 +1088,33 @@ bash scripts/replay_nemo_ali_independent.sh "$B/nemo_ali_independent" .runtime/a
 bash scripts/run_rebuild_guarded.sh env CUDA_VISIBLE_DEVICES= PYTHONPATH="$ALT/site:.runtime/nemotron_nemo" HF_HUB_OFFLINE=1 PYTHONHASHSEED=23 .runtime/repro16-diarizen/bin/python -u -m baselines.nemotron3_diarization.evaluate_nemo vendor/nemo_speech checkpoints/nemotron3_diarization/Nemotron-3-Diarization.nemo "$B/nemo_ali_independent/reverse_manifest.jsonl" "$B/nemo_ali_cpu_104" --buffer 1.04 --batch-size 1 --max-batch-duration 2500 --preserve-order
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m evaluation.rebuild.nemo_native_score "$B/nemo_ali_independent/reverse_manifest.jsonl" "$B/nemo_ali_cpu_104" "$B/nemo_ali_cpu_104/score.json" --expected 20
 ```
+
+PATSE의 등록된 3,000개 학습 장면과 360개 개발 장면에 쓰는 원음은 아래 명령으로 복원한다. 재실행 때 영수증은 새 디렉터리에 쓴다. LibriSpeech 압축은 스트리밍하며 등록된 발화만 영구 파일로 설치한다. DNS 잡음은 Microsoft의 Git 객체에서 확인한 LFS 해시를 파일명으로 사용한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+D=$(mktemp -d)
+S=results/audit_16/web/libri_replay_doa.json
+G=.runtime/audit16_patse_dns_metadata
+U=https://openslr.magicdatatech.com/resources/12/train-clean-100.tar.gz
+git init --bare "$G"
+git -C "$G" fetch --no-tags --depth=1 --filter=blob:limit=200 https://github.com/microsoft/DNS-Challenge.git 70f19285c36cca4df2338f9248775ddc50980c6b
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.restore_patse_training_speech "$S" "$D/speech.json" --archive-url "$U"
+bootstrap='import sys,runpy;sys.path.append(".venv/lib/python3.11/site-packages");runpy.run_module(sys.argv.pop(1),run_name="__main__")'
+py=(env PYTHONPATH=.runtime/spatialnet_dependencies .venv-gpu/bin/python -u -c "$bootstrap")
+bash scripts/run_rebuild_guarded.sh "${py[@]}" scripts.restore_patse_training_speech "$S" "$D/native_speech.json" --offline-loader
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_patse_source_pcm "$D/native_speech.json" "$D/speech_pcm.csv.gz" "$D/speech_pcm.json"
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.restore_patse_dns "$G" "$D/noise.json" --materialize data_external/patse_simulation/noise
+bash scripts/run_rebuild_guarded.sh "${py[@]}" scripts.patse_offline_sources "$D/noise.json" "$G" "$D/native_noise.json" compare
+bash scripts/run_rebuild_guarded.sh --gpu env CUBLAS_WORKSPACE_CONFIG=:4096:8 "${py[@]}" scripts.patse_offline_sources "$D/noise.json" "$G" "$D/transport.json" train-dialogue results/metrics/patse_full_dialogue_recovery "$D/strict_offline.pt" "$D/training.json" --strict-determinism
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.compare_patse_strict_checkpoints "$D/strict_comparison.json" --checkpoints .runtime/audit16_patse_dialogue_loss/strict_1.pt "$D/strict_offline.pt" --receipts "$B/patse_strict_1.json" "$D/training.json"
+```
+
+LibriCSS의 공식 짧은 무음·0% 중첩 조건 10회에서 GSS 수정 전후의 분리 파형을 모두 대조한다. 두 결과의 원 마이크와 추정 화자 활동은 회의별 해시로 고정한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+sessions=()
+for i in {0..9}; do sessions+=(--session "overlap_ratio_0.0_sil0.1_0.5_session${i}_actual0.0"); done
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.compare_gss_activity_waveforms .runtime/repro16_gss_corpus .runtime/audit16_gss_majority "$B/gss_activity_framing.json" /tmp/libricss-short-silence-waves.json "${sessions[@]}"
+```

@@ -43,7 +43,7 @@ class Gpu:
 def capped_command(argv):
     # Retain the original interpreter, flags, environment assignments and working directory.
     start = 0
-    if Path(argv[0]).name == "env":
+    while start < len(argv) and Path(argv[start]).name == "env":
         start += 1
         while start < len(argv) and "=" in argv[start] and not argv[start].startswith("-"):
             start += 1
@@ -55,17 +55,19 @@ def capped_command(argv):
     if index + 1 >= len(argv) or argv[index] not in {"-m", "-c"}:
         return argv
     entry = argv[index + 1]
+    patse_training = ("scripts.train_patse_dialogue_loss", "scripts.patse_offline_sources")
     if argv[index] == "-c":
         use_torch = any(name in entry for name in (
             "libricss_gss_asr", "spatialnet", "independent_spatial_replay", "mca_rttm_words", "continue_patse_training",
-        ))
+            *patse_training,
+        )) or any(name in argv[index + 2:] for name in patse_training)
     else:
         prefixes = (
             "baselines.", "experiments.", "evaluation.rebuild.", "scripts.replay_patse_",
             "scripts.replay_mca_", "scripts.mca_whisper_loader", "scripts.repeat_mca_teacher", "scripts.replay_dixtral", "scripts.continue_patse", "src.training.",
         )
         # The NeMo coordinator applies the cap to its native child interpreter.
-        use_torch = entry.startswith(prefixes) and not entry.endswith(".evaluate_nemo")
+        use_torch = (entry.startswith(prefixes) or entry in patse_training) and not entry.endswith(".evaluate_nemo")
     if not use_torch:
         return argv
     wrapper = str(Path(__file__).with_name("capped_torch.py").resolve())
