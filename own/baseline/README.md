@@ -111,3 +111,17 @@ python tools/archive_evidence.py
 ```
 
 SGLang 공개 Movies/GoogleTime과 논문 Movies/Podcast의 길이 통계, AISHELL-4 20건의 채널별 PCM 해시 대조가 [MOSS 입력 검증표](evidence/inputs/moss-benchmarks.json)에 있습니다. 실험 호스트는 원음 재다운로드가 가능한 GoogleTime 및 NOTSOFAR close-talk 입력 캐시를 `/dev/shm`에 두었습니다. 각 파일의 영구 다운로드 주소와 해시는 Git의 locks에 보존합니다. 완료한 중간 텐서와 단일채널 파형 중 일부는 zstd로 보존하며, 원본 바이트 SHA-256 일치는 압축 해제로 검증합니다.
+
+## 원본 검증과 회의별 실행
+
+```bash
+"$r/env/data/bin/python" tools/verify_alimeeting.py "$r/raw/alimeeting" "$r/data/alimeeting"
+"$r/env/community/bin/python" recipes/ami.py community alimeeting "$r/outputs/new-community-ali"
+"$r/env/community/bin/python" recipes/ami.py community aishell4 "$r/outputs/new-community-aishell"
+"$r/env/dicow-paper/bin/python" recipes/dicow_dataset.py "$r/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz" "$r/outputs/new-dicow-sdm-sessions" --expected 16
+"$r/env/dicow-paper/bin/python" recipes/dicow_dataset.py "$r/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz" "$r/outputs/new-dicow-diar-sessions" --diarization "$r/data/manifests-diar/ami/new.jsonl.gz" --expected 16
+"$r/env/moss/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/new-moss-aishell" --channel-mean --score
+PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder_rsl.py "$r/outputs/new-phase-rsl"
+```
+
+DiCoW의 회의 단위 실행은 원본 회의 전체와 그 화자를 한 번에 디코딩합니다. 마지막 단계에서 공식 집계 함수가 전체 단어 수와 오류 수로 tcpWER를 계산합니다. 중간 회의의 점수는 전체 결과표에서 제외합니다.

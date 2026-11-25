@@ -15,6 +15,7 @@ for run in args.runs:
     refs,hyps,uems=[],[],[]
     mapping={}
     counts=[]
+    reference_counts=[]
     for row in rows:
         uid=Path(row['audio_filepath']).stem
         mapping[uid]=row
@@ -27,8 +28,18 @@ for run in args.runs:
         uems.append(get_uem_object([[start,end]],uid))
         count=lambda segs: len({s.speaker for s in segs if s.start<end and s.end>start})
         counts.append(abs(count(ref)-count(hyp)))
+        reference_counts.append(count(ref))
     metric,_,(der,cer,fa,miss)=score_labels(mapping,refs,hyps,uems,collar=0.0,ignore_overlap=False)
     report=dict(recordings=len(rows),DER_percent=100*der,confusion_percent=100*cer,false_alarm_percent=100*fa,
                 miss_percent=100*miss,SCA_percent=100*counts.count(0)/len(counts),speaker_count_MAE=sum(counts)/len(counts))
+    if len(rows)==160 and 'nsf-' in run.name:
+        assert all(3<=n<=7 for n in reference_counts),sorted(set(reference_counts))
+        for low,high in [(3,4),(5,7)]:
+            ids=[i for i,n in enumerate(reference_counts) if low<=n<=high]
+            group={refs[i][0]:mapping[refs[i][0]] for i in ids}
+            _,_,(group_der,*_)=score_labels(group,[refs[i] for i in ids],[hyps[i] for i in ids],
+                                            [uems[i] for i in ids],collar=0.0,ignore_overlap=False)
+            report[f'DER_{low}_{high}_spk_percent']=100*group_der
+            report[f'recordings_{low}_{high}_spk']=len(ids)
     (run/'score.json').write_text(json.dumps(report,indent=2)+'\n')
     print(run,report)

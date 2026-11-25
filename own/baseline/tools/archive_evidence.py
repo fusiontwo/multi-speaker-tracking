@@ -32,16 +32,19 @@ def archive(name,members):
     return checks
 
 members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
-for pattern in ['*.log','score.json','recordings.json','*.rttm','command.json','audio.jsonl','dscore.txt','preprocessing.sha256','*_results.json','answer.json','predictions.jsonl']:
+for pattern in ['*.log','score.json','recordings.json','*.rttm','command.json','audio.jsonl','dscore.txt','preprocessing.sha256','*_results.json','answer.json','predictions.jsonl','rouge.json','*.sha256.json','all_session_wer.csv','ref.json','*wer_hyp.json','.hydra/*.yaml','meeting.jsonl.gz','diarization.jsonl.gz']:
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
 for p in (root/'outputs').glob('spatex-gpu-regenerated/metrics/*.txt'):
     members.append((str(p.relative_to(root)),p,False))
-for p in (root/'outputs').glob('moss-aishell-*/*.json'):
+for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
 inputs=[p for p in (root/'data').glob('*/manifest.json')]
 inputs.extend((root/'data/nemotron-eval').glob('*.json'))
+inputs.extend((root/'data/alimeeting').glob('annotations.json'))
+inputs.extend((root/'data/manifests').rglob('*.jsonl.gz'))
+inputs.extend((root/'data/manifests-diar').rglob('*.jsonl.gz'))
 for p in set(inputs):
     members.append((str(p.relative_to(root)),p,False))
 for name in ('arraydps-web-probe','wsj0-2mix-zip','sms-wsj-hub-search'):
@@ -56,9 +59,7 @@ files=[]
 for p in sorted((root/'outputs').rglob('*')):
     if p.is_symlink() or not p.is_file():
         continue
-    if p.suffix in ('.h5','.npz','.pt','.wav','.flac','.zst') or 'per_scene' in p.parts:
-        if 'spatex-regenerated/data' in str(p) and p.suffix=='.wav':
-            continue
+    if p.suffix in ('.h5','.npz','.npy','.pt','.wav','.flac','.zst') or 'per_scene' in p.parts:
         files.append(dict(file=str(p.relative_to(root)),bytes=p.stat().st_size,sha256=sha(p)))
 (dest/'output-files.json').write_text(json.dumps(files,indent=2)+'\n')
 print(len(checks),'archived members;',len(files),'external generated files;',sha(dest/'execution.tar.gz'))

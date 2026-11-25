@@ -19,8 +19,7 @@ args = parser.parse_args()
 base = Path(__file__).resolve().parents[1]
 root = (base / '.artifacts').resolve()
 args.output.mkdir(parents=True, exist_ok=False)
-if args.model == 'community' and args.mode in ('aishell4','alimeeting'):
-    parser.error('this corpus option uses the DiariZen reference protocol')
+(args.output/'command.json').write_text(json.dumps([sys.executable,*sys.argv],indent=2)+'\n')
 if args.model != 'community' and args.mode == 'ihm':
     parser.error('DiariZen reports AMI-SDM')
 if args.model == 'community':
@@ -56,6 +55,8 @@ elif args.mode in ('aishell4','alimeeting'):
         if args.mode=='alimeeting':
             if not (root/'data/alimeeting/manifest.json').is_file():raise RuntimeError('unverified archive')
             path=root/'data/alimeeting/far'/(uri+'.flac')
+        elif args.model=='community':
+            path=root/'data/aishell4/test/wav'/(uri+'.flac')
         else:
             raw=root/'data/aishell4/test/wav'/(uri+'.flac')
             path=args.output/(uri+'.flac')
@@ -94,10 +95,18 @@ if args.model == 'community':
     from pyannote.database.util import load_rttm, load_uem
     from pyannote.metrics.diarization import DiarizationErrorRate
     metric = DiarizationErrorRate(collar=0.0,skip_overlap=False)
-    for uri, _ in inputs:
-        protocol = root / 'src/pyami'
-        ref = load_rttm(protocol / 'only_words/rttms/test' / (uri+'.rttm'))[uri]
-        uem = load_uem(protocol / 'uems/test' / (uri+'.uem'))[uri]
+    for uri, audio in inputs:
+        if args.mode in ('sdm','ihm'):
+            protocol = root / 'src/pyami'
+            ref = load_rttm(protocol / 'only_words/rttms/test' / (uri+'.rttm'))[uri]
+            uem = load_uem(protocol / 'uems/test' / (uri+'.uem'))[uri]
+        else:
+            import soundfile as sf
+            from pyannote.core import Segment,Timeline
+            rttm=root/'data/aishell4/test/TextGrid'/(uri+'.rttm') if args.mode=='aishell4' else reference/'rttm'
+            ref=load_rttm(rttm)[uri]
+            info=sf.info(audio)
+            uem=Timeline([Segment(0,info.frames/info.samplerate)],uri=uri)
         hyp = load_rttm(args.output / (uri+'.rttm'))[uri]
         metric(ref, hyp, uem=uem)
     score = {'DER_percent':float(abs(metric))*100,

@@ -65,7 +65,9 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate):
                 cmds=[json.loads((p/'command.json').read_text()) for p in (folder,second)]
                 assert cmds[0][0]!=cmds[1][0]
             else:
-                assert (ROOT/'env'/(model+'-independent')/'pyvenv.cfg').is_file()
+                for folder_name,env_name in [(folder.name,model),(second.name,model+'-independent')]:
+                    assert (ROOT/'env'/env_name/'pyvenv.cfg').is_file()
+                    assert str(ROOT/'env'/env_name/'lib') in (ROOT/'logs'/(folder_name+'.log')).read_text()
             outcome='FULLY_REPRODUCED' if passed(rep) else 'INDEPENDENT_MISMATCH'
     for k,t in expected.items():
         add(model,dataset,condition,k,t,raw.get(k),outcome,run if raw else '',repeat if rep else '',independent_value=rep.get(k))
@@ -74,6 +76,20 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate):
 for channel,reference in [('sdm',19.9),('ihm',17.0)]:
     evaluate('community','AMI test',channel,{'DER_percent':reference},'community-'+channel,
              'community-independent-'+channel,lambda d:confirm_ami(d,channel,'community'))
+for channel,dataset,ref in [('aishell4','AISHELL-4 test',11.7),('alimeeting','AliMeeting test channel 1',20.3)]:
+    folder=OUT/('community-'+channel)
+    val=None
+    if (folder/'score.json').exists():
+        records=json.loads((folder/'recordings.json').read_text())
+        assert len(records)==len({i['uri'] for i in records})==20
+        val=json.loads((folder/'score.json').read_text())['DER_percent']
+    add('community',dataset,'collar 0, overlap included','DER_percent',ref,val,
+        'NOT_EVALUATED' if val is None else ('SCORE_MISMATCH' if abs(val-ref)>.10 else 'AWAITING_INDEPENDENT_RUN'),folder.name)
+for dataset,ref,licensed in [('AVA-AVD',44.6,False),('CALLHOME Part 2',26.7,True),('DIHARD 3 full',20.2,True),
+                            ('Ego4D dev',46.8,True),('MSDWild',22.8,False),('RAMC',20.8,False),
+                            ('REPERE phase2',8.9,True),('VoxConverse v0.3',11.2,False)]:
+    add('community',dataset,'collar 0, overlap included','DER_percent',ref,None,
+        'BLOCKED' if licensed else 'NOT_EVALUATED','',notes='Complete licensed audio unavailable in this workspace.' if licensed else '')
 # The pinned evaluation card also lists full-set speaker counting metrics.
 nemo_datasets={'DIHARD III':None,'CALLHOME-Part2':None,'AliMeeting Test Near':'ali-near',
                'AliMeeting Test Far':'ali-far','AMI Test MHM':'ihm','AMI Test SDM':'sdm',
@@ -101,6 +117,10 @@ for line in (ROOT/'models/nemotron/README.md').read_text().splitlines():
     parts=[v.strip().replace('**','') for v in line.strip('|').split('|')]
     latency=parts[1].split()[0]
     metrics=dict(zip(('DER_percent','SCA_percent','speaker_count_MAE'),map(float,parts[-3:])))
+    extra={'DIHARD III':['1_4','5_9'],'CALLHOME-Part2':['2','3','4','5','6'],
+           'NOTSOFAR1 MHM':['3_4','5_7'],'NOTSOFAR1 SC':['3_4','5_7']}.get(section,[])
+    assert len(extra)==len(parts[2:-3])
+    metrics.update({f'DER_{group}_spk_percent':float(v) for group,v in zip(extra,parts[2:-3])})
     channel=nemo_datasets[section]
     primary='nemo-sdm-tiled' if (channel,latency)==('sdm','30.4') else f'nemo-{channel}-{latency}'
     if channel:
@@ -108,15 +128,15 @@ for line in (ROOT/'models/nemotron/README.md').read_text().splitlines():
                  lambda d:confirm_nemo(d,channel))
     else:
         for k,t in metrics.items():
-            add('nemotron',section,latency+' s',k,t,None,'NOT_EVALUATED','')
+            add('nemotron',section,latency+' s',k,t,None,'BLOCKED','',notes='Complete licensed evaluation audio unavailable in this workspace.')
 ls=OUT/'ls-ami-main'
 assert len(list(ls.glob('*.h5')))==16
 add('lseend','AMI eval','mixed headsets, 8 kHz, no median filter','DER_percent',20.76,
     json.loads((ls/'score.json').read_text())['DER_percent'],'SCORE_MISMATCH',ls.name,
     notes='Author demo RTTM exact. Paper-era vs current logits exact on IS1009a. Cause of full-set difference unconfirmed.')
 for condition,target,path,second in [('AMI SDM',14.0,'diarizen-gpu-batch4-sdm','diarizen-independent-sdm-3'),
-                                     ('AliMeeting test',12.5,'diarizen-alimeeting',''),
-                                     ('AISHELL-4 test',9.8,'diarizen-aishell4','')]:
+                                     ('AliMeeting test',12.5,'diarizen-alimeeting','diarizen-independent-alimeeting'),
+                                     ('AISHELL-4 test',9.8,'diarizen-aishell4','diarizen-independent-aishell4')]:
     def read_dscore(name):
         file=OUT/name/'dscore.txt'
         if not name or not file.exists():return None
@@ -128,11 +148,13 @@ for condition,target,path,second in [('AMI SDM',14.0,'diarizen-gpu-batch4-sdm','
         assert len(manifest)==len({r['uri'] for r in manifest})==expected
         for r in manifest:
             assert hashlib.sha256((file.parent/(r['uri']+'.rttm')).read_bytes()).hexdigest()==r['output_sha256']
+        if condition=='AMI SDM':confirm_ami(file.parent,'sdm','diarizen')
         return float(data[0])
     score=read_dscore(path)
     independent=read_dscore(second)
     status='NOT_EVALUATED' if score is None else ('SCORE_MISMATCH' if abs(score-target)>.1 else
-            'FULLY_REPRODUCED' if independent is not None and abs(independent-target)<=.1 else 'AWAITING_INDEPENDENT_RUN')
+            'AWAITING_INDEPENDENT_RUN' if independent is None else
+            'FULLY_REPRODUCED' if abs(independent-target)<=.1 else 'INDEPENDENT_MISMATCH')
     add('diarizen',condition,'WavLM Large 80%, 16 s, VBx','DER_percent',target,score,status,path,second if independent is not None else '',independent_value=independent)
 for dataset,metric,target,filename in [('4ch fixed','reference_scale_invariant_signal_noise_ratio_i',12.9,'1_4ch_fixed'),
         ('2–8 matched','reference_scale_invariant_signal_noise_ratio_i',14.23,'3_var_match'),
@@ -144,19 +166,52 @@ for dataset,metric,target,filename in [('4ch fixed','reference_scale_invariant_s
         value=float(dict(zip(lines[0],lines[1]))[metric])
     add('spatex','LibriSpeech test-clean, 500 generated mixtures',dataset,metric,target,value,
         'BLOCKED','spatex-gpu-regenerated' if value is not None else '',notes='Diagnostic regenerated WAVs. Original fixed evaluation WAVs/hashes unverified.')
+for condition,targets in [
+    ('2–8 matched',dict(reference_signal_noise_ratio_i=14.81,pesq_nb=3.41,stoi=.891,delta_IPD_mean=.615,
+                        delta_ITD_gccphat_mean=6.,delta_ILD_mean=.165,DOA_drift_deg=2.871,Pres_at_5_percent=90.4)),
+    ('4ch fixed',dict(delta_IPD_mean=.614,delta_ITD_gccphat_mean=5.)),
+    ('9–10 matched',dict(reference_scale_invariant_signal_noise_ratio_i=15.04)),
+    ('9–10 unmatched',dict(reference_scale_invariant_signal_noise_ratio_i=15.98,reference_signal_noise_ratio_i=16.26,
+                          pesq_nb=3.65,stoi=.923,delta_IPD_mean=.604,delta_ITD_gccphat_mean=6.89,delta_ILD_mean=.203,
+                          DOA_drift_deg=1.235,Pres_at_5_percent=97.0))]:
+    values={}
+    if condition in ('2–8 matched','4ch fixed'):
+        stem='3_var_match' if condition=='2–8 matched' else '1_4ch_fixed'
+        file=OUT/'spatex-gpu-regenerated/metrics'/(stem+'.txt')
+        if file.exists():
+            lines=[l.split() for l in file.read_text().splitlines() if l and not l.startswith('#')]
+            values=dict(zip(lines[0][1:],map(float,lines[1][1:])))
+    for metric,target in targets.items():
+        add('spatex','LibriSpeech test-clean, 500 generated mixtures',condition,metric,target,values.get(metric),
+            'BLOCKED','spatex-gpu-regenerated' if metric in values else '',notes='Original benchmark WAVs/hashes unavailable for comparison.')
 for dataset,cond,metrics,why,path in [
-    ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'Missing authors’ evaluated frame and channel mapping.','phase-example-geometry.npz'),
+    ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'Documented board channels 1–4. Unverified angular convention and author speech-active frames.','phase-rsl'),
     ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata')]:
     for metric,target in metrics.items():add('phasecoder',dataset,cond,metric,target,None,'BLOCKED',path,notes=why)
 for metric,target in [('SDR_dB',15.8),('SI_SDR_dB',15.0),('PESQ',3.38),('eSTOI',.865)]:
     add('arraydps','SMS-WSJ test_eval92','ArrayDPS-A, mics 1/3/5, 1332 mixtures',metric,target,None,
         'BLOCKED','arraydps-prior.pt',notes='Missing complete WSJ0 si_et_20 source audio or SMS-WSJ observation/early/tail.')
 for metric,target in [('content_accuracy',73.0),('emotion_accuracy',47.6),('gender_accuracy',95.5),('ROUGE-L',41.4)]:
-    add('dixtral','NSF-QA eval','far-field, QA fine-tuned',metric,target,None,'BLOCKED' if metric!='ROUGE-L' else 'NOT_EVALUATED',
-        'dixtral-example-2',notes='Public eval question counts differ from Table 1. compute_qa_metrics exports answers without the published judge. Summary references cover 379 speakers.')
+    val=None
+    summary=OUT/'dixtral-summary/rouge.json'
+    if metric=='ROUGE-L' and summary.exists():
+        doc=json.loads(summary.read_text())
+        assert doc['recordings']==160 and doc['prompts']==758
+        val=doc['rougeL_percent']
+    add('dixtral','NSF-QA eval','far-field, QA fine-tuned',metric,target,val,'BLOCKED' if metric!='ROUGE-L' else
+        ('NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-target)>.1 else 'AWAITING_INDEPENDENT_RUN'),
+        'dixtral-summary' if metric=='ROUGE-L' else 'dixtral-example-2',notes='Public eval question counts differ from Table 1. compute_qa_metrics exports answers without the published judge. Summary references cover 379 speakers.')
 for corpus,target in [('AISHELL-4',(14.84,15.83,.99)),('AliMeeting',(24.86,22.17,-2.69)),('Podcast',(5.97,7.37,1.40)),('Movies',(6.36,12.76,6.40))]:
     for metric,t in zip(('CER_percent','cpCER_percent','delta_cp_pp'),target):
-        add('moss',corpus,'0.9B, paper v7 Table 2',metric,t,None,'BLOCKED' if corpus in ('Podcast','Movies') else 'NOT_EVALUATED','moss-example.json',
+        folder=OUT/('moss-aishell-2' if corpus=='AISHELL-4' else 'moss-ali-mean')
+        val=None
+        if corpus in ('AISHELL-4','AliMeeting') and (folder/'score.json').is_file():
+            report=json.loads((folder/'score.json').read_text())
+            assert report['metrics']['count']==20
+            key={'CER_percent':'cer_no_spk','cpCER_percent':'cp_cer','delta_cp_pp':'delta_cer'}[metric]
+            val=report['metrics_percent'][key]
+        add('moss',corpus,'0.9B, paper v7 Table 2',metric,t,val,
+            'BLOCKED' if corpus in ('Podcast','Movies') else 'NOT_EVALUATED' if val is None else 'PROTOCOL_UNVERIFIED',folder.name if val is not None else '',
             notes='SGLang collaboration release located. Movies800 and GoogleTime duration statistics differ from paper Table 1. AISHELL collaboration mono is original channel 1. Paper specifies channel mean.')
 for dataset,target,k,n in [('Movies',(6.36,12.76,6.40),'movies',800),('Podcast',(5.97,7.37,1.4),'google',25),
                             ('AISHELL-4',(14.84,15.83,.99),'aishell',20)]:
@@ -171,7 +226,15 @@ for dataset,target,k,n in [('Movies',(6.36,12.76,6.40),'movies',800),('Podcast',
             notes='Direct comparison requires same original paper evaluation population and channel.')
 for corpus,ref,diar in [('AMI SDM',14.5,18.6),('AMI IHM-mix',11.0,15.2),('NOTSOFAR-1 Small-SDM',16.0,26.6)]:
     for condition,t in [('oracle',ref),('DiariZen',diar)]:
-        add('dicow',corpus,condition+' tcpWER, 5 s collar','tcpWER_percent',t,None,'NOT_EVALUATED','dicow-example',
+        suffix={'AMI SDM':'ami-sdm','AMI IHM-mix':'ami-ihm','NOTSOFAR-1 Small-SDM':'nsf'}[corpus]
+        folder=OUT/('dicow-'+suffix+'-'+('oracle' if condition=='oracle' else 'diar'))
+        val=None
+        if (folder/'score.json').exists():
+            report=json.loads((folder/'score.json').read_text())
+            assert report['recordings']==(160 if suffix=='nsf' else 16)
+            val=report['tcpWER_percent']
+        add('dicow',corpus,condition+' tcpWER, 5 s collar','tcpWER_percent',t,val,
+            'NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-t)>.1 else 'AWAITING_INDEPENDENT_RUN',folder.name,
             notes='Training repository beam=5 CTC=0.2. Demo outputs are ineligible.')
 dest=BASE/'evidence/results.csv'
 with dest.open('w',newline='') as f:

@@ -1,0 +1,37 @@
+"""Decode all official RSL2019 test recordings using documented raw microphone channels."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.io import wavfile
+from phasecoder_jax import checkpoint_utils,phasecoder_model
+from phasecoder_frames import azimuth_probabilities
+
+parser=argparse.ArgumentParser()
+parser.add_argument('output',type=Path)
+parser.add_argument('--pilot',action='store_true')
+args=parser.parse_args()
+root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
+raw=root/'data/rsl2019-origin'
+manifest=json.loads((raw/'manifest.json').read_text())
+assert manifest['archive_md5']=='dd52ddd1fd51211cbe4919e9ecf7b401' and len(manifest['files'])==80
+# ODAS stock ReSpeaker USB v2.0 geometry in board coordinates; firmware channels 1..4 (zero based).
+coord=np.array([[-.032,0,0],[0,-.032,0],[.032,0,0],[0,.032,0]])
+net=checkpoint_utils.load_model()
+geometry=phasecoder_model.arbitrary_mic_geometry_embeddings(coord)
+args.output.mkdir(exist_ok=False,parents=True)
+rows=[]
+for m in sorted(manifest['files'],key=lambda r:r['member'])[:1 if args.pilot else 80]:
+    audio=raw/Path(m['member']).name
+    assert hashlib.sha256(audio.read_bytes()).hexdigest()==m['sha256']
+    sr,pcm=wavfile.read(audio)
+    assert pcm.ndim==2 and pcm.shape[1]==6
+    probs=azimuth_probabilities(net,geometry,pcm[:,1:5],sr)
+    dest=args.output/(audio.stem+'.npz')
+    np.savez_compressed(dest,azimuth=probs)
+    rows.append(dict(file=audio.name,raw_sha256=m['sha256'],channels=[1,2,3,4],frames=len(probs),
+                     output=dest.name,sha256=hashlib.sha256(dest.read_bytes()).hexdigest()))
+    (args.output/'recordings.json').write_text(json.dumps(rows,indent=2)+'\n')
+    print(audio.name,len(probs),flush=True)
