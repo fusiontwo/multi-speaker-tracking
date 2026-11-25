@@ -45,7 +45,7 @@ CSV에서 한 행은 모델·데이터·세부 조건·지표의 조합이다. �
 
 - 전체 기존 60회의는 9,724/107,383단어 오류다. 단어와 구간을 그대로 두고 가능한 화자 재배정을 허용해도 최소 8,579오류다. 6.53%로 반올림되는 상한 7,017개까지 최소 **1,562오류**가 남는다. OV40 10회의만 보아도 2,596/21,332오류, 재배정 하한 2,351오류다. [회의·중첩률별 검산](../../results/audit_16/condition_review/gss_full_gap.json)
 - 동일한 0S 8회의·13,428단어에서 시간 초기화+구간 빔포머 703오류, 시간 초기화+switching 683, 추정 TF 초기화+switching 693이었다. 첫 두 조건은 60회의 전체의 4,414개 화자·시작·길이가 같다. TF 조건은 총 4,404개이며 세 조건이 공유하는 튜플은 3,159개다. TF 결과에는 분절 효과도 섞인다. [8회의 동일 비교](../../results/audit_16/condition_review/gss_paired_three.json) · [파형·구간 검산](../../results/audit_16/condition_review/gss_full_gap.json)
-- 원 라이브러리의 프레임 과반 활동 규칙을 복원한 두 0S 회의에서 같은 GPU ASR 오류가 85→81, 79→81이었다. 합계 164→162 / 3,530단어다. 별도로 OV40 마지막 회의의 시간순 첫 네 구간에 세 입력을 다시 디코딩해 실제 단어 변경과 빈 출력을 기록했다. 수정한 전체 60회의 ASR 점수는 미확정이다. [프레임 규칙 전후](../../results/audit_16/condition_review/gss_frame_paired.json) · [OV40 새 ESPnet 출력](../../results/audit_16/condition_review/gss_ov40_espnet.json)
+- 원 라이브러리의 프레임 과반 활동 규칙을 복원한 두 0S 회의에서 같은 GPU ASR 오류가 85→81, 79→81이었다. 합계 164→162 / 3,530단어다. 별도로 OV40 마지막 회의의 시간순 첫 네 구간에 세 입력을 다시 디코딩해 실제 단어 변경과 빈 출력을 기록했다. 같은 OV40 회의의 기존 GSS 파형 71개 전체를 CPU에서 다시 ESPnet으로 전사했다. CUDA 전사와 71/71구간이 일치했고 양쪽 모두 241/2,144오류였다. 이 회의의 차이를 디코더 장치가 설명하지 못한다. [대응 파형·전사·독립 채점](../../results/audit_16/condition_review/gss_ov40_device_comparison.json) 수정한 전체 60회의 ASR 점수는 미확정이다. [프레임 규칙 전후](../../results/audit_16/condition_review/gss_frame_paired.json) · [OV40 새 ESPnet 출력](../../results/audit_16/condition_review/gss_ov40_espnet.json)
 
 ## 공식 최종 모델을 복원하기 위한 조건
 

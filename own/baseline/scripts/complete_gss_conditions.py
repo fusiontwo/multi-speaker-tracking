@@ -134,6 +134,17 @@ def complete(root, workers, arms):
         subprocess.run([sys.executable,"-m","scripts.compare_gss_asr_conditions",str(MANIFEST),str(root/(arm+"_score.json")),
                         "--condition","original",".runtime/repro16_gss_corpus",str(ORIGINAL),"--condition",arm,
                         str(CONDITIONS[arm][0]),str(root/arm)],check=True)
+        if len(measured)==len(roster):
+            gss,old,beam,init,framing=CONDITIONS[arm]
+            target=old.parent/(old.name.removesuffix("_asr")+"_score.json")
+            if not target.exists():
+                subprocess.run([sys.executable,"-m","scripts.reproduce_libricss_gss","score",str(MANIFEST),
+                    "results/rebuild/spatial_paper_libricss",str(gss),str(old),"--recognition-device","cuda",
+                    "--beamformer",beam,"--initialization",init,"--activity-framing",framing,"--output",str(target)],check=True)
+            corpus=read(target)
+            if (not corpus["complete"] or {r["session"]:r["sha256"] for r in corpus["sessions"]}
+                    != {sid:sha256_file(old/(sid+".json")) for sid in roster}):
+                raise ValueError(f"Original full-corpus output does not identify its native predictions for {arm}")
     (root/"coverage.json").write_text(json.dumps(dict(registered=roster,observations=evidence,workers=workers,
                                       per_worker_torch_budget_MiB=allocation),indent=2))
 
