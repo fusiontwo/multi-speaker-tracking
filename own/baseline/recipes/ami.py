@@ -33,7 +33,14 @@ if args.model == 'community' and args.mode != 'smoke' and not (args.preload or a
     os.execv(sys.executable, command)
 args.output.mkdir(parents=True, exist_ok=args.resume)
 run_lock = (args.output / '.run.lock').open('a')
-fcntl.flock(run_lock, fcntl.LOCK_EX if args.resume else fcntl.LOCK_EX | fcntl.LOCK_NB)
+if args.resume and os.environ.get('DIARIZEN_SKIP_BUSY') == '1':
+    try:
+        fcntl.flock(run_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print('Another process owns this run', args.output, flush=True)
+        sys.exit(os.EX_TEMPFAIL)
+else:
+    fcntl.flock(run_lock, fcntl.LOCK_EX if args.resume else fcntl.LOCK_EX | fcntl.LOCK_NB)
 command_path = args.output / 'command.json'
 command = [sys.executable, *[arg for arg in sys.argv if arg != '--resume']]
 if args.resume:

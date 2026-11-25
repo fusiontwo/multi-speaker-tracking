@@ -34,6 +34,7 @@ def main():
     parser.add_argument('--python', type=Path, required=True)
     parser.add_argument('--independent', action='store_true')
     parser.add_argument('--first-trial-only', action='store_true', help='Generate only index 0, trial 0 before the full sweep.')
+    parser.add_argument('--while-process', type=int, help='Yield between trials when the colocated process exits.')
     parser.add_argument('--first-observation-only', action='store_true', help='Execute all five trials of the first full recording.')
     parser.add_argument('--gpu-lock', type=Path, default=ROOT/'large-gpu.lock')
     parser.add_argument('--cuda-memory-fraction', type=float)
@@ -69,6 +70,9 @@ def main():
                     if args.first_trial_only:
                         return
                     continue
+                if args.while_process and not Path(f'/proc/{args.while_process}').is_dir():
+                    print('Colocated process finished. Verified trials have been saved.',flush=True)
+                    return
                 # Write only when the filesystem can accommodate the measured signal, keeping completed outputs intact.
                 estimated_bytes = row['files']['mix']['frames']*speakers*4 + (1<<20)
                 while shutil.disk_usage(target).free < estimated_bytes:

@@ -33,7 +33,13 @@ for channel,dataset in [('nsf-sc','NOTSOFAR1 SC'),('nsf-mhm','NOTSOFAR1 MHM'),('
         scores={r['metric']:float(r['published']) for r in catalog if r['model']=='nemotron' and r['dataset']==dataset and r['condition']==latency+' s'}
         assert scores
         jobs.append(('nemotron',channel,'nemo-'+channel+'-'+latency,'nemo-independent-'+channel+'-'+latency,scores))
-env=dict(os.environ,OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',HF_HUB_OFFLINE='1',PYANNOTE_METRICS_ENABLED='0',TMPDIR='/dev/shm')
+parser = argparse.ArgumentParser()
+parser.add_argument('--only', nargs='+', choices=[job[3] for job in jobs], help='monitor only these independent runs')
+args = parser.parse_args()
+if args.only:
+    jobs = [job for job in jobs if job[3] in args.only]
+env=dict(os.environ,OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',HF_HUB_OFFLINE='1',PYANNOTE_METRICS_ENABLED='0',
+         DIARIZEN_SKIP_BUSY='1',TMPDIR='/dev/shm')
 def measured(model, channel, p):
     if model.startswith('diarizen'):
         score=diarizen_score_file(p,channel,base)
@@ -50,6 +56,13 @@ def launch(model,channel,primary,repeat,metrics):
     if any(abs(vals[k]-target)>(.01 if k=='speaker_count_MAE' else .1) for k,target in metrics.items()):return True
     dest=out/repeat
     if measured(model,channel,dest) is not None:return True
+    run_lock = dest/'.run.lock'
+    if model.startswith('diarizen') and run_lock.is_file():
+        with run_lock.open('a') as guard:
+            try:
+                fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:
+                return False
     if model=='nemotron':
         py=root/'env/nemotron-independent/bin/python'
         command=[str(py),str(base/'recipes/nemotron.py'),channel,str(dest),'--latency',repeat.rsplit('-',1)[1],'--feature-budget','3000']
@@ -75,7 +88,10 @@ def launch(model,channel,primary,repeat,metrics):
                 command+=['--resume']
         if decode:
             with (logs/(repeat+'.log')).open('a') as f:
-                subprocess.run(command,env=env,stdout=f,stderr=subprocess.STDOUT,check=True)
+                finished = subprocess.run(command,env=env,stdout=f,stderr=subprocess.STDOUT)
+                if model.startswith('diarizen') and finished.returncode == os.EX_TEMPFAIL:
+                    return False
+                finished.check_returncode()
         if model=='nemotron':
             with (logs/(repeat+'-score.log')).open('a') as f:
                 subprocess.run([str(py),str(base/'recipes/nemo_score.py'),str(dest)],env=env,stdout=f,stderr=subprocess.STDOUT,check=True)

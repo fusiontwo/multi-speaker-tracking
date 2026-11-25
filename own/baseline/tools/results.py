@@ -282,6 +282,14 @@ for dataset,corpus,n,v1,v2 in diarizen_sets:
         add('diarizen',dataset,'WavLM Large 80%, 16 s, '+overlap+'-speaker overlap', 'DER_percent',target,value,status,
             name if value is not None else '',second if rep is not None else '',independent_value=rep,checkpoint=HUB[model]['revision'],
             notes='Full licensed evaluation audio unavailable.' if status=='BLOCKED' else '')
+spatex_rosters = json.loads((BASE/'evidence/inputs/spatex-scene-channels.json').read_text())['subsets']
+spatex_notes = {}
+for condition, subset in [('4ch fixed','1_4ch_fixed'),('2–8 matched','3_var_match'),('2–8 unmatched','4_var_unmatch')]:
+    evidence = spatex_rosters[subset]
+    assert evidence['scenes'] == 500
+    different = evidence['different_microphone_count']
+    spatex_notes[condition] = (f'{different}/500 regenerated WAVs differ in microphone count from the archived author roster.'
+                               if different else 'All 500 have four microphones. Paper evaluation WAV hashes unavailable.')
 for dataset,metric,target,filename in [('4ch fixed','reference_scale_invariant_signal_noise_ratio_i',12.9,'1_4ch_fixed'),
         ('2–8 matched','reference_scale_invariant_signal_noise_ratio_i',14.23,'3_var_match'),
         ('2–8 unmatched','reference_scale_invariant_signal_noise_ratio_i',13.82,'4_var_unmatch')]:
@@ -291,7 +299,7 @@ for dataset,metric,target,filename in [('4ch fixed','reference_scale_invariant_s
         lines=[x.split() for x in path.read_text().splitlines() if x and not x.startswith('#')]
         value=float(dict(zip(lines[0],lines[1]))[metric])
     add('spatex','LibriSpeech test-clean, 500 generated mixtures',dataset,metric,target,value,
-        'BLOCKED','spatex-gpu-regenerated' if value is not None else '',notes='Diagnostic regenerated WAVs. Original fixed evaluation WAVs/hashes unverified.')
+        'BLOCKED','spatex-gpu-regenerated' if value is not None else '',notes=spatex_notes[dataset])
 for condition,targets in [
     ('2–8 matched',dict(reference_signal_noise_ratio_i=14.81,pesq_nb=3.41,stoi=.891,delta_IPD_mean=.615,
                         delta_ITD_gccphat_mean=6.,delta_ILD_mean=.165,DOA_drift_deg=2.871,Pres_at_5_percent=90.4)),
@@ -320,7 +328,8 @@ for condition,targets in [
     for metric,target in targets.items():
         source='spatex-doa' if metric in ('DOA_drift_deg','Pres_at_5_percent') else 'spatex-gpu-regenerated'
         add('spatex','LibriSpeech test-clean, 500 generated mixtures',condition,metric,target,values.get(metric),
-            'BLOCKED',source if metric in values else '',notes='Original benchmark WAVs/hashes unavailable for comparison.')
+            'BLOCKED',source if metric in values else '',
+            notes=spatex_notes.get(condition,'The published builder does not generate the original 9–10-channel evaluation sets.'))
 for dataset,cond,metrics,why,path in [
     ('RSL2019 dev','6M, development recordings',{'MAE_deg':4.33,'Acc10_percent':95.54},
      'Recording axes recovered from author diagram and measured microphone delays. Exact paper development roster and speech-active frames unverified.','phase-rsl-dev-author-axis'),

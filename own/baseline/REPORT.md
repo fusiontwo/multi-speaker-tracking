@@ -2,11 +2,13 @@
 
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 로그, RTTM, 설정 및 입력 해시](evidence/execution.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
-현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 7개입니다.
+현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 8개입니다.
 
 전체 평가에 필수인 조건 중 하나라도 원음·정답·평가 자산이 없어 차단되면 모델별 표의 논문 전체 상태를 `BLOCKED`로 표시합니다. 같은 모델에서 이미 통과한 조건의 점수와 검증 상태는 조건별 표에 보존합니다. 공개된 자료로 관측값을 구했지만 논문의 정확한 평가 조건을 확인하지 못한 경우는 `PROTOCOL_UNVERIFIED`로 집계합니다.
 
-Community-1의 AMI SDM 성공 판정을 보류했습니다. 배포 당시 공식 `benchmark` 함수는 최적 화자 대응(`DiarizationErrorRate`)으로 RTTM 직렬화 전 예측을 채점합니다. 앞서 사용한 파이프라인 내부 함수는 탐욕적 대응을 사용합니다. MSDWild 원음 02944에서 공식 함수가 산출한 DER은 23.69818%였고, 같은 출력의 RTTM을 최적 대응으로 다시 읽으면 23.70110%였습니다. 두 방식으로 저장한 8개 구간은 화자 이름을 대응시키면 모두 같았습니다. 새로 AMI SDM 16개 원음을 공식 함수로 추론한 DER은 19.90861%입니다. 공개 19.9%와 +0.00861%p 차이입니다. 이 실행에서 저장한 RTTM을 다시 읽은 DER은 19.90953%로 공식 값과 +0.00092%p 차이가 있었습니다. 이 조건의 성공 판정은 같은 공식 함수로 독립 원음 재실행을 마친 뒤 결정합니다. [16개 원음·정답·출력 해시와 원본 CSV 해시](evidence/inputs/community-benchmark-sdm.json) [공식 채점 코드](https://github.com/pyannote/pyannote-audio/blob/a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a/src/pyannote/audio/__main__.py#L600-L668) · [원음 대조와 이전 6개 분할 값](evidence/inputs/community-benchmark-scorer.json)
+Community-1 AMI SDM은 공식 배포 시점의 `benchmark` 함수로 전체 16개 원음을 두 환경에서 각각 새로 처리했습니다. 두 실행 모두 DER 19.90861%로 배포값 19.9%와 +0.00861%p 차이입니다. 회의별 DER 차이는 최대 0이었고, 별도 생성한 RTTM 16개와 공식 점수 CSV의 SHA-256도 모두 일치했습니다. 이전 탐욕적 화자 대응 판정을 철회한 뒤, 공식 최적 대응 채점기를 적용한 이 두 실행으로 `FULLY_REPRODUCED`를 확정했습니다. 공식 함수는 메모리의 예측을 직접 채점합니다. 같은 RTTM 파일을 다시 읽은 값은 19.90953%입니다. [첫 실행](evidence/inputs/community-benchmark-sdm.json) · [독립 실행과 16회 비교](evidence/inputs/community-benchmark-independent-sdm.json) · [공식 채점 코드](https://github.com/pyannote/pyannote-audio/blob/a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a/src/pyannote/audio/__main__.py#L600-L668)
+
+AMI 혼합 헤드셋도 16개 원음 전체의 공식 첫 실행을 마쳤습니다. 공식 메모리 내 DER은 17.04854%, 동일 출력의 RTTM 재채점은 17.04934%이며 배포값은 17.0%입니다. 공식 함수로 독립 환경의 원음 실행을 시작했습니다. [혼합 헤드셋 원음·정답·출력·공식 CSV 검산](evidence/inputs/community-benchmark-ihm.json)
 
 DiariZen의 2화자 중첩 체크포인트는 NOTSOFAR-1 단일 채널 160개에서 첫 실행과 독립 실행의 DER이 모두 17.88824%였습니다. 공개 17.9%와 −0.01176%p 차이입니다. 160개 입력과 두 실행의 녹음별 출력 해시가 모두 일치했습니다. [실행 명령·채점 파일·입출력 대조](evidence/inputs/diarizen-nsf-independent.json)
 
@@ -20,7 +22,7 @@ DiariZen의 MSDWild few.val 490개를 원음에서 추론한 DER은 15.58000%였
 
 DiCoW의 LibriSpeechMix 1화자 2,620개에서 추론한 화자 마스크는 저자 정렬기로 DER 12.21%, 평균 화자 수 절대 오차 0.00344를 기록했습니다. 논문 중간값은 12.2%와 0.00입니다. ASR의 전체 tcpWER는 별도로 집계합니다. [화자 마스크 중간 평가](evidence/inputs/dicow-diarization-intermediates.json)
 
-DiCoW의 Libri3Mix both 시험 혼합음 3,000개에서도 원음부터 화자 마스크를 계산했습니다. 저자 정렬기의 DER은 27.64%로 논문의 27.6%와 +0.04%p 차이가 났고, 평균 화자 수 절대 오차는 0.98867로 공개 0.99와 일치하는 범위였습니다. [전체 정렬 결과 해시와 중간 지표](evidence/inputs/dicow-diarization-intermediates.json)
+DiCoW의 Libri3Mix both 시험 혼합음 3,000개에서도 원음부터 화자 마스크를 계산했습니다. 저자 정렬기의 DER은 27.64%로 논문의 27.6%와 +0.04%p 차이가 났고, 평균 화자 수 절대 오차는 0.98867로 공개 0.99와 일치하는 범위였습니다. Libri3Mix clean도 다른 혼합음 3,000개 전체를 처리했습니다. DER은 29.55%(공개 29.6%), 화자 수 오차는 0.937(공개 0.94)이었습니다. 두 분할의 최종 ASR 오류율은 아직 산출하지 못했습니다. [전체 정렬 결과 해시와 중간 지표](evidence/inputs/dicow-diarization-intermediates.json)
 
 PhaseCoder의 입력과 방위각 변환을 독립 음원으로 점검했습니다. 마이크 네 개와 음원 방향 여덟 개를 물리적으로 정해 둔 발화 32구간에서 배포 모델의 방향 클래스에 부록 B 식 7·11의 부호 있는 10° 격자를 적용한 평균 각도 오차는 2.81°였습니다. 배포 노트북 격자로 같은 출력의 오차는 172.40°였습니다. 32개 중 3개는 전체 클래스의 최댓값이 무음이어서 이 비교는 방향 클래스 안에서 계산했습니다. 마이크 토큰 순서를 수정한 모델의 같은 조건 오차는 35.00°였습니다.
 
@@ -46,6 +48,8 @@ SPATEX의 6초 저자 데모에서 채널별 PCM을 다시 결합하고 WAV 컨�
 
 SPATEX 저자 저장소의 초기 커밋에 남은 2초 시험 장면별 마이크 수를 새로 생성한 혼합음·정답 WAV 3,000개의 실제 채널 수와 대조했습니다. 2–8채널 matched와 unmatched에서 각각 500개 중 같은 427개 장면의 마이크 수가 달랐습니다. 두 조건 모두 장면 000000은 저자 기록 3채널, 생성 WAV 6채널이었습니다. 고정 4채널 조건 500개는 채널 수가 모두 일치했고 원본 파형 해시는 미확인입니다. 초기 저자 표의 unmatched SI-SNRi 평균 13.80135 dB도 최종 논문의 13.82 dB와 구분해 기록했습니다. [장면별 WAV 검산](evidence/inputs/spatex-scene-channels.json) · [저자 원본 장면별 표](https://github.com/Wenanzhi/SPATEX/tree/9f9f2b5fe55ddbe15522a45d574526f368a05c48/results/per_scene/pact_full)
 
+SPATEX의 공식 epoch-85 체크포인트와 배포 설정도 구분해 확인했습니다. 논문 식 (8)은 PCM·IPD·coherence 세 손실을 명시하고, 저자의 배포 기록은 이 체크포인트를 훈련할 때 가중치 0.1의 보조 활동 손실도 사용했다고 밝힙니다. 추론에는 저자가 공개한 epoch-85 가중치를 사용했습니다. [논문 식 (8)](https://arxiv.org/pdf/2611.03119v1) · [저자의 훈련 설정 설명](https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/docs/DATA_AND_METRICS.md#L40-L53)
+
 이 보고서의 관측값은 초기화 후 원본 음성에 모델을 적용한 결과입니다. 기존 코드는 검증한 [외부 백업](evidence/backup.json)에 보존했습니다. 새 환경과 원본 출력은 `/home/yereum/speech-official-XyMSS1`에 있습니다. 배포 시점 실행을 증명하는 원 논문의 커밋이 기재되지 않은 모델은 검증표에 실제 사용한 공식 커밋을 기록했습니다. 허용 오차는 첫 전체 평가 전에 [판정 기준](PROTOCOL.md)으로 고정했습니다.
 
 ArrayDPS Table 2의 첫 4채널 혼합음에서 400단계 추론을 독립된 난수 초기값 다섯 개로 수행했습니다. 회당 84.53–87.02초가 걸렸습니다. 혼합음 복원 SNR로 선택한 세 번째 출력의 SDR은 10.12805 dB, SI-SDR은 9.55078 dB, PESQ는 2.66380, eSTOI는 0.75169였습니다. 저자 데모가 선택한 동일 녹음의 공개 WAV 두 개를 채점한 값은 각각 14.30954 dB, 13.56887 dB, 3.45362, 0.83072였습니다. 원본 혼합음과 정답 PCM은 저자 WAV와 일치합니다. 공개된 다섯 출력에서 저자의 선택 번호를 복원할 수 있는지 별도로 검산했습니다. 이 한 녹음의 점수와 전체 3,000개 점수를 구분했습니다. [다섯 실행·데모 대조](evidence/inputs/arraydps-author-and-local-five.json) · [공식 데모](https://arraydps.github.io/ArrayDPSDemo/)
@@ -58,7 +62,7 @@ ArrayDPS 원본 PyTorch 1.11.0 환경에서 같은 원음·시드로 400단계�
 
 | 모델 | 검증 결과와 차이의 근거 |
 |---|---|
-| pyannote Community-1 | AMI의 공식 테스트 회의 16개, only_words RTTM, 공식 UEM, collar 0, 겹침 포함. SDM 19.90953%와 혼합 헤드셋 17.04934%를 관측했습니다. 비교값은 모델 배포 카드의 19.9%와 17.0%입니다. 두 조건 모두 별도 설치 환경에서 원음 16개씩 다시 추론해 동일한 DER을 얻었습니다. SDM의 추가 독립 실행에서 파이프라인 내부의 탐욕적 대응으로 계산한 DER은 19.90953%였습니다. 공식 benchmark의 직렬화 전 DER은 SDM 19.90861%이며 혼합 헤드셋은 실행 중입니다. 혼합 헤드셋 WAV 16개는 추가 배포처의 LFS SHA-256과도 일치합니다. |
+| pyannote Community-1 | AMI의 공식 테스트 회의 16개, only_words RTTM, 공식 UEM, collar 0, 겹침 포함. SDM 19.90953%와 혼합 헤드셋 17.04934%를 관측했습니다. 비교값은 모델 배포 카드의 19.9%와 17.0%입니다. 두 조건 모두 별도 설치 환경에서 원음 16개씩 다시 추론해 동일한 DER을 얻었습니다. SDM의 추가 독립 실행에서 파이프라인 내부의 탐욕적 대응으로 계산한 DER은 19.90953%였습니다. 공식 benchmark가 RTTM을 쓰기 전에 계산한 첫 DER은 SDM 19.90861%, 혼합 헤드셋 17.04854%입니다. 혼합 헤드셋 WAV 16개는 추가 배포처의 LFS SHA-256과도 일치합니다. |
 | DiariZen | WavLM-Large 80% 16초 모델과 WeSpeaker 임베딩을 사용했습니다. GPU batch 32에서 메모리 부족이 발생했습니다. batch 4로 바꿔 공식 예제와 첫 전체 회의 EN2002b의 RTTM이 저자 버전 CPU 출력과 바이트 단위로 일치하는지 확인했습니다. AMI 전체 bundled dscore의 OVERALL DER은 13.98722%로, 공개 14.0%와 −0.01278%p 차이입니다. AliMeeting 20회 전체 DER은 12.48545%로 공개 12.5%와 −0.01455%p 차이입니다. 두 분할의 독립 검증 상태는 CSV에 기록합니다. |
 | DiCoW v3.3 Turbo | AMI 원본 수동 주석 1.6.2와 NOTSOFAR-1 160개 원본 단일채널 녹음으로 공식 cutset을 생성했습니다. 저자 예제와 beam 5 원음 소규모 디코딩 및 5초 tcpWER 채점을 실행했습니다. 논문 경로는 TS-ASR의 beam 5, CTC 0.2와 5초 collar tcpWER를 사용합니다. decode-only의 불필요한 학습 데이터 로딩 수정 및 예제 타임스탬프 수정 diff를 보존했습니다. |
 | NVIDIA Nemotron 3 Diarization | AMI 혼합 헤드셋 30.4초에서 독립 환경 두 곳이 각각 DER 9.25659%, SCA 87.50%, 화자 수 MAE 0.125를 기록했습니다. 공개 DER은 9.25%입니다. 1.04초에서도 독립 두 실행의 DER 9.50422%, SCA 81.25%, MAE 0.1875가 세 기준을 통과했습니다. NOTSOFAR-1 단일채널 160개 회의·장치 쌍의 30.4초 조건은 DER 10.96973%로 공개 11.00%에 가깝지만 SCA는 78.75%로 공개 78.12%와 달랐습니다. 같은 지연 시간의 SDM에서 공개 11.14% 대비 11.42599%이며 SCA도 6.25%p 차이 납니다. 공개 기준 레이블, 회의별 원음 및 추론 설정은 확보했습니다. 저자의 회의별 예측과의 최초 수치 불일치 위치는 미확정입니다. NOTSOFAR-1 혼합 헤드셋 160조건의 DER은 6.84177%, 공개 6.77%입니다. 메모리에 맞춰 공식 특징 추출기의 배치 분할 한계를 36,000초에서 3,000초로 조정했습니다. 길이가 다른 원음 2개에 대한 직접 추출과 분할 추출의 특징값 및 패딩 차이는 0이었습니다. |
