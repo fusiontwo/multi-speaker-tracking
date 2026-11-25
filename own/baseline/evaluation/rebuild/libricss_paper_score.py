@@ -101,7 +101,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("manifest", "results", "out"):
         p.add_argument(k, type=Path)
-    p.add_argument("--complete", action="store_true")
+    scope = p.add_mutually_exclusive_group()
+    scope.add_argument("--complete", action="store_true")
+    scope.add_argument("--condition", choices=("0S", "0L", "OV10", "OV20", "OV30", "OV40"),
+                       help="Require every recording of one published ten-meeting condition")
+    p.add_argument("--require-blind", action="store_true",
+                   help="Check the actual inference database contains only the waveform and empty reference arrays")
     p.add_argument(
         "--repeats",
         type=Path,
@@ -115,6 +120,12 @@ def main():
     if set(data) != registered_ids("libricss"):
         raise ValueError("Expected the 60 released LibriCSS recordings")
     selected = sorted(s for s in data if (a.results / s / "receipt.json").exists())
+    if a.condition:
+        roster = {s for s, row in data.items()
+                  if Path(row["recordings"][0]["audio_paths"][0]).parents[2].name == a.condition}
+        if len(roster) != 10 or not roster.issubset(selected):
+            raise ValueError(f"Missing registered recordings in LibriCSS condition {a.condition}")
+        selected = sorted(roster)
     if not selected or (a.complete and len(selected) != 60):
         raise ValueError(f"Have {len(selected)} completed full recordings")
     scored, ref_lines, hyp_lines, regions, overlap_regions = {}, [], [], [], []
@@ -137,19 +148,46 @@ def main():
             or digest(root / "database.json") != run["database_sha256"]
         ):
             raise ValueError(f"Input or reference database changed in {sid}")
+        if a.require_blind:
+            expected_source = {"audio_path": {"observation": str(wav)}, "speaker_id": [],
+                               "onset": {"original_source": []}, "num_samples": {"original_source": []}}
+            if (run.get("reference_provided_to_evaluator") is not False
+                    or json.loads((root/"database.json").read_text()) != {"datasets": {"libricss": {sid: expected_source}}}
+                    or (root/"diarization_targets_libricss.rttm").stat().st_size):
+                raise ValueError(f"Unexpected reference information in acoustic inference for {sid}")
         if a.repeats and (a.repeats / sid / "receipt.json").is_file():
             repeated = json.loads((a.repeats / sid / "receipt.json").read_text())
             matches = {}
             for arm, label in ARMS.items():
                 name = f"diarization_estimates_{label}_libricss.rttm"
                 value = digest(a.repeats / sid / name)
-                if value != repeated["rttm_sha256"][name] or repeated["session"] != sid:
+                if (value != repeated["rttm_sha256"][name] or repeated["session"] != sid
+                        or repeated["audio_sha256"] != run["audio_sha256"] or repeated["channels"] != run["channels"]):
                     raise ValueError(f"Invalid independent prediction for {sid}")
                 matches[arm] = value == run["rttm_sha256"][name]
             repeats[sid] = {
                 "identical_predictions": matches,
                 "seconds": repeated["elapsed_seconds"] if "elapsed_seconds" in repeated else repeated["seconds"],
             }
+            if a.require_blind:
+                previous = a.repeats / sid
+                old_db = previous / "database.json"
+                if digest(old_db) != repeated["database_sha256"]:
+                    raise ValueError(f"Earlier inference database changed in {sid}")
+                previous_input = json.loads(old_db.read_text())["datasets"]["libricss"][sid]
+                if previous_input["audio_path"] != expected_source["audio_path"]:
+                    raise ValueError(f"Different original audio path in {sid}")
+                repeats[sid]["earlier_reference_turns"] = len(previous_input["speaker_id"])
+                evidence = {}
+                for directory, receipt in ((root,run), (previous,repeated)):
+                    evidence[str(directory/"database.json")] = receipt["database_sha256"]
+                    evidence[str(directory/"receipt.json")] = digest(directory/"receipt.json")
+                    for name, checksum in receipt["rttm_sha256"].items():
+                        path = directory/name
+                        if digest(path) != checksum:
+                            raise ValueError(f"Changed RTTM in paired evaluation: {path}")
+                        evidence[str(path)] = checksum
+                repeats[sid]["source_files_sha256"] = evidence
         gold = reference(wav.parents[1] / "transcription/meeting_info.txt")
         ref = {"reference": gold, "duration": rec["duration"], "uem": data[sid]["uem"]}
         row = {
@@ -298,6 +336,8 @@ def main():
                     "source": "https://arxiv.org/html/2506.16228v1",
                 },
                 "completed": len(scored),
+                **({"complete_published_condition": a.condition} if a.condition else {}),
+                **({"blind_inputs_verified": len(scored)} if a.require_blind else {}),
                 "audio_seconds": sum(r["duration"] for r in scored.values()),
                 "cumulative_process_seconds": sum(
                     r["seconds"] for r in scored.values()

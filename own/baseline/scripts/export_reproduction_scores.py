@@ -181,6 +181,15 @@ def export(grades, output):
     for key,metric,ref in (("DER","DER %","7.17"),("overlap_DER_global_mapping","overlap DER %","9.97")):
         paired("spatiospectral_diarization","LibriCSS, all 60, four-channel refined diarization",
                metric,ref,100*pooled[key]["estimate"],"pooled original meeting_info; overlap uses whole-recording mapping",path)
+    for condition, target in (("0S", "5.87"), ("0L", "5.90")):
+        path = CONFIRM/"libricss_blind_no_overlap"/(condition+".json")
+        blind = read(path)
+        if (blind["complete_published_condition"] != condition or blind["blind_inputs_verified"] != 10
+                or len(blind["audited_repeats"]) != 10):
+            raise ValueError(f"Blind LibriCSS condition {condition} is incomplete")
+        paired("spatiospectral_diarization", f"LibriCSS {condition}, ten complete blind acoustic replays",
+               "DER %", target, 100*blind["summary"][condition]["refined"]["DER"]["estimate"],
+               "four noncentral microphones, empty reference arrays, original meeting_info, pooled speaker time", path)
     path = CONFIRM/"ls_paper_test.json"
     paired("ls_eend","AMI IHM, 16, real-data test function","DER %","20.76",100*read(path)["scores"]["paper_test"]["DER"],"fresh inference and native full-test scorer",path)
     path = CONFIRM/"ls_2025_test.json"

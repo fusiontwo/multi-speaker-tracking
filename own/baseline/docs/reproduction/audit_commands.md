@@ -1295,3 +1295,22 @@ done
 D=results/audit_16/confirm_20261125/beyond_vox_clean_reverse
 .venv/bin/python -m scripts.archive_beyond_predictions "$D" --restore-to "$D/predictions.jsonl"
 ```
+
+LibriCSS의 주석 없는 독립 실행을 조건별로 검증한다. 각 조건은 원 시험 10회의를 모두 요구한다. 원음, 이전 실행과 이번 실행의 데이터베이스, 세 단계 추정 RTTM을 각각 SHA-256으로 검증한다.
+
+```bash
+D=$(mktemp -d)
+for condition in 0S 0L; do
+    bash scripts/run_rebuild_guarded.sh .venv/bin/python -m evaluation.rebuild.libricss_paper_score results/manifests/sessions.jsonl results/audit_16/blind_diarization "$D/$condition.json" --condition "$condition" --require-blind --repeats results/rebuild/spatial_paper_libricss
+done
+```
+
+Beyond DER의 AliMeeting 역순 실행은 첫 녹음을 처리하기 전에 PyTorch와 torchaudio에서 실제 filterbank 계산이 되는 설치를 확인한다. 두 번째 설치의 등록 경로와 원 시험 명단은 첫 실행과 별도로 보관한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+D="$B/beyond_64_ali_reverse_271"
+W=.runtime/audit16_beyond_64_pretrain/latest.pt
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages PYTHONHASHSEED=2026 MALLOC_ARENA_MAX=2 .venv-gpu/bin/python -u -m scripts.audit_beyond_count "$W" "$D" --dataset alimeeting-far --split test --manifest data_external/alimeeting_train_dev/test/meetings.jsonl --device cpu --memory-efficient-attention --isolate-recordings --reverse --resume
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_beyond_native data_external/alimeeting_train_dev/test/meetings.jsonl "$D" --dataset alimeeting-far
+```

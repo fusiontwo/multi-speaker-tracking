@@ -38,6 +38,18 @@ def verify(directory):
         check(row["evidence"], row["evidence_sha256"])
         if row["grade"] != grades[row["model"]]["grade"]:
             raise ValueError(f"Score grade disagrees with ledger: {row['model']}")
+    spatial_evidence = grades["spatiospectral_diarization"]["evidence_sha256"]
+    for condition in ("0S", "0L"):
+        condition_path = directory/"libricss_blind_no_overlap"/(condition+".json")
+        if str(condition_path.resolve().relative_to(Path.cwd())) not in spatial_evidence:
+            continue
+        scores = json.loads(condition_path.read_text())
+        if (scores["complete_published_condition"] != condition or scores["blind_inputs_verified"] != 10
+                or set(scores["audited_repeats"]) != set(scores["meetings"]) or len(scores["meetings"]) != 10):
+            raise ValueError(f"Incomplete blind LibriCSS condition {condition}")
+        for pair in scores["audited_repeats"].values():
+            for name, expected in pair["source_files_sha256"].items():
+                check(name, expected)
     corrected = directory / "dicow_mask_correction.json"
     if any(Path(p).resolve() == corrected.resolve() for p in grades["dicow"]["evidence_sha256"]):
         result = json.loads(corrected.read_text())
