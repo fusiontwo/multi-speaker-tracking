@@ -29,6 +29,12 @@ python3 tools/cache_official_audio.py nsf-audio
 python3 tools/cache_official_audio.py phase-locata-task3
 ```
 
+두 번째 DiariZen AISHELL-4 실행의 SoX 출력을 복구하려면 아래 명령을 실행합니다. 첫 원음 실행의 FLAC과 보존한 1바이트 단위 PCM 차이로 독립 실행의 FLAC을 복원하고, 전처리 당시의 SHA-256을 대조합니다.
+
+```bash
+"$r/env/diarizen-independent/bin/python" tools/cache_sox_renders.py diarizen-independent-aishell4
+```
+
 평가 단위는 모델, 체크포인트, 데이터셋과 split, 평가 조건의 조합입니다. 허용 오차와 독립 재실행 요건은 원본 오디오 평가 전에 커밋한 [판정 기준](PROTOCOL.md)에 있습니다. 모델별 소스와 모든 가중치 SHA-256은 [검증표](evidence/CATALOG.md), 초기화 전 자료 위치와 검증 결과는 [백업 기록](evidence/backup.json)에 있습니다.
 
 [10종 검증 결과](REPORT.md) · [조건별 성능 CSV](evidence/results.csv) · [로그 및 원본 출력 목록](evidence/execution-members.json)
@@ -237,6 +243,9 @@ MOSS_PYTHON="$r/env/moss-independent/bin/python" bash recipes/moss_aishell.sh "$
 "$r/env/moss/bin/python" tools/verify_moss_movie_references.py
 "$r/env/moss/bin/python" recipes/moss_release_eval.py movies "$r/outputs/new-moss-movies" --score --movies-untimed
 "$r/env/spatex/bin/python" recipes/spatex_demo_verification.py "$r/outputs/new-spatex-author-scenes"
+python3 tools/recover_spatex_demo_audio.py --reassembled "$r/outputs/new-spatex-author-scenes"
+"$r/env/spatex-gpu/bin/python" recipes/spatex_author_gpu.py "$r/outputs/new-spatex-author-gpu"
+"$r/env/spatex/bin/python" tools/verify_spatex_author_metrics.py --run "$r/outputs/new-spatex-author-gpu" --output "$r/outputs/new-spatex-author-gpu/scorer.json"
 "$r/env/phasecoder/bin/python" recipes/phasecoder_rsl_spoken_directions.py
 ```
 
@@ -259,9 +268,11 @@ CUDA_VISIBLE_DEVICES= "$r/env/community/bin/python" recipes/community_dependency
 CUDA_VISIBLE_DEVICES= "$r/env/community-september-2025/bin/python" recipes/community_dependency_probe.py "$wav" "$historical"
 "$r/env/community/bin/python" tools/compare_community_dependencies.py --current "$current" --historical "$historical" --report "$r/outputs/new-community-stage-comparison.json"
 "$r/env/lseend/bin/python" recipes/lseend_kaldi_reader_probe.py
-"$r/env/lseend/bin/python" recipes/lseend_speaker_limit.py
+"$r/env/lseend/bin/python" recipes/lseend_speaker_limit.py --primary "$r/outputs/new-lseend-dev" --output "$r/outputs/new-ls-dev-limit-pilot"
 for split in dev test; do
-    "$r/env/lseend/bin/python" recipes/lseend_training_max_eval.py "$split" "$r/outputs/new-ls-$split-training-max"
+    primary="$r/outputs/new-lseend-dev"
+    if [[ "$split" == test ]]; then primary="$r/outputs/new-lseend-ami"; fi
+    "$r/env/lseend/bin/python" recipes/lseend_training_max_eval.py "$split" "$r/outputs/new-ls-$split-training-max" --primary "$primary" --pilot-output "$r/outputs/new-ls-dev-limit-pilot"
 done
 "$r/env/dixtral-gpu/bin/python" recipes/dixtral_qa_input_parity.py
 python tools/verify_arraydps_public_audio.py

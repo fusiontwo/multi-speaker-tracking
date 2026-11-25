@@ -38,7 +38,7 @@ for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.js
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
-for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json'):
+for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','*.decode.json','*.completed.json'):
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,False))
@@ -54,6 +54,9 @@ for p in (root/'outputs').glob('moss-*/*.json'):
 inputs=[p for p in (root/'data').glob('*/manifest.json')]
 inputs.extend((root/'data/phase-locata-task3').glob('*-recording*.json'))
 for p in (root/'staging/raw-inputs').glob('*.json'):
+    members.append((str(p.relative_to(root)),p,False))
+sox_receipts = list((root/'staging/sox-residuals').glob('*/manifest.json'))
+for p in sox_receipts:
     members.append((str(p.relative_to(root)),p,False))
 inputs.extend((root/'data/ava-avd/fixed-window').glob('*.json'))
 inputs.extend((root/'data/diarization-benchmarks').glob('*/*.json'))
@@ -81,7 +84,16 @@ paper=[dict(file=p.name,sha256=sha(p)) for p in sorted((root/'docs').glob('*.pdf
 (dest/'paper-files.json').write_text(json.dumps(paper,indent=2)+'\n')
 # Do not traverse symlinks to input audio. Include every generated binary and keep its recovery path.
 files=[]
+cached_renders = {}
+for receipt in sox_receipts:
+    for row in json.loads(receipt.read_text()).values():
+        cached_renders[root / row['output']] = row
 for p in sorted((root/'outputs').rglob('*')):
+    if p.is_symlink() and p in cached_renders:
+        row = cached_renders[p]
+        assert sha(p) == row['sha256'] and sha(root / row['packed']) == row['packed_sha256']
+        files.append(dict(file=row['output'], bytes=row['bytes'], sha256=row['sha256']))
+        continue
     if p.is_symlink() or not p.is_file():
         continue
     completed_database = p.suffix=='.sqlite3' and any((p.parent/name).is_file() for name in ('recordings.json','geometry-interrupted.json'))

@@ -1,4 +1,5 @@
 """Compare the released AMI upper bound with the paper's training-roster definition."""
+import argparse
 from collections import Counter
 import hashlib
 import json
@@ -11,6 +12,10 @@ import torch
 from lseend_ami import ROOT, SOURCE, load_model, prepare, validation_set
 
 base = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser()
+parser.add_argument('--primary', type=Path, default=ROOT / 'outputs/ls-ami-dev')
+parser.add_argument('--output', type=Path, default=ROOT / 'outputs/lseend-ami-dev-speaker-limit')
+args = parser.parse_args()
 setup = ROOT / 'src/ami'
 train = (setup / 'lists/train.meetings.txt').read_text().split()
 counts = {}
@@ -27,12 +32,15 @@ with config.open() as stream:
     cfg = hyperpyyaml.load_hyperpyyaml(stream)
 released = cfg['data']['max_speakers']
 assert released == 4
-previous = ROOT / 'outputs/ls-ami-dev'
+previous = args.primary.resolve()
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
     prepare(folder, [row], dataset, 'dev')
     wave_hash = hashlib.sha256((folder / (uid + '.wav')).read_bytes()).hexdigest()
-    assert wave_hash == json.loads((previous / (uid + '.wav.sha256.json')).read_text())['original_sha256']
+    primary_wave = previous / (uid + '.wav')
+    expected = (hashlib.sha256(primary_wave.read_bytes()).hexdigest() if primary_wave.exists() else
+                json.loads((previous / (uid + '.wav.sha256.json')).read_text())['original_sha256'])
+    assert wave_hash == expected
     features, _, session = validation_set(folder, cfg['data'])[0, cfg['training']['seed']]
     assert session == uid
     with torch.inference_mode():
@@ -42,7 +50,7 @@ with tempfile.TemporaryDirectory() as tmp:
 old = np.load(previous / (uid + '.npy'), allow_pickle=False)
 assert wider.shape == (old.shape[0], released + 1) and old.shape[1] == released
 assert np.isfinite(wider).all()
-out = ROOT / 'outputs/lseend-ami-dev-speaker-limit'
+out = args.output.resolve()
 out.mkdir()
 np.save(out / (uid + '.npy'), wider)
 report = dict(split='development', session=uid, yaml_sha256=hashlib.sha256(config.read_bytes()).hexdigest(),

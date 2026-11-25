@@ -2,7 +2,9 @@
 
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 로그, RTTM, 설정 및 입력 해시](evidence/execution.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
-현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 조건별 성공은 모델별 표에서 별도 집계합니다.
+현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 8개입니다.
+
+DiariZen의 2화자 중첩 체크포인트는 NOTSOFAR-1 단일 채널 160개에서 첫 실행과 독립 실행의 DER이 모두 17.88824%였습니다. 공개 17.9%와 −0.01176%p 차이입니다. 160개 입력과 두 실행의 녹음별 출력 해시가 모두 일치했습니다. [실행 명령·채점 파일·입출력 대조](evidence/inputs/diarizen-nsf-independent.json)
 
 Nemotron 30.4초 조건은 추가로 두 데이터셋에서 독립 환경의 원음 실행까지 통과했습니다. AliMeeting far 전체 20회의 두 실행은 모두 DER 10.47623%, 화자 수 정확도 100%, 화자 수 MAE 0이었습니다. 공개 DER은 10.47%입니다. NOTSOFAR-1 mixed headset의 전체 160개 회의·장치 조합은 두 실행이 모두 DER 6.84177%, 화자 수 정확도 93.75%, 화자 수 MAE 0.0625였습니다. 공개 DER 6.77%와 0.07177%p 차이입니다. 3–4명·5–7명 하위 집합의 DER도 각각 5.31146%, 7.95209%로 사전 허용 오차를 통과했습니다.
 
@@ -20,7 +22,11 @@ PhaseCoder의 배포 마이크 순서와 부록의 방위각 격자를 적용해
 
 LOCATA Task 1·2에서는 배포 원음에서 단일 화자가 활동한 250 ms 구간 중심 326개를 확인했습니다. 논문처럼 개발·평가 분할에 같은 가중치를 주고 발화 구간의 방향 클래스 37개를 비교한 진단값은 MAE 7.92262°, Acc@10 84.74206%입니다. 논문값 7.44°와 86.96%에 비해 +0.48262°, −2.21794%p 차이입니다. 공식 배포에는 Task 2가 15개, 논문에는 14개입니다. 정확한 평가 대상과 발화 마스크가 확인될 때까지 두 데이터셋의 판정은 `BLOCKED`입니다. [분할별 프레임 수와 계산 결과](evidence/inputs/phase-locata-appendix-directions.json)
 
+LS-EEND의 공식 합성 예제는 새로 설치한 두 번째 Python 3.10.22 환경에서 원음부터 다시 실행했습니다. 저자 RTTM과 두 직접 실행의 RTTM은 55개 구간 전체가 바이트 단위로 일치했고 SHA-256은 `d5bc31001bbe1306ee8765e5a36d3ae07145bc9cd437ef7bd41c294a8333e54e`입니다. 두 번째 설치에는 패키지 빌드용 도구 세 개가 더 있으며 전체 목록을 기록했습니다. [입력·체크포인트·결과 해시와 두 환경 목록](evidence/inputs/lseend-independent-example.json)
+
 LS-EEND 논문 III-E절은 추론 시 학습 집합에서 관측한 최대 화자 수를 사용한다고 설명합니다. 공개 AMI 학습 회의 136개 중 3개에는 화자가 5명이지만, 배포된 AMI 추론 설정의 상한은 4명입니다. 가장 짧은 개발 회의 IS1008a에서 같은 원음과 가중치로 상한을 5명으로 적용했을 때, 9,438프레임 중 다섯 번째 화자의 활성 프레임은 0개였고 앞 네 화자의 이진 판정은 29개 달랐습니다. 각 설정의 전체 결과는 별도로 검증합니다. [입력·설정·출력 해시와 학습 회의 목록](evidence/inputs/lseend-speaker-limit.json) · [LS-EEND 원 논문](https://arxiv.org/abs/2410.06670v2)
+
+SPATEX의 6초 저자 데모에서 채널별 PCM을 다시 결합하고 WAV 컨테이너의 작성기 표식을 복원했습니다. 세 장면의 다채널 혼합음과 정답 6개 모두 저자 SHA-256과 일치합니다. 이 입력으로 새 GPU 추론을 실행하자 18채널의 SI-SNRi는 저자 데모의 채널별 값과 최대 0.01429 dB 차이였습니다. 같은 채점기로 저자가 공개한 FLOAT 예측을 읽었을 때 최대 차이는 0.00047 dB였습니다. 저자의 초기 공개 기록에는 2초 시험 WAV를 난수 처리 변경 전에 생성했다고 적혀 있습니다. 공개된 첫 커밋과 현재 커밋의 시험 생성기 및 데이터셋 코드가 바이트 단위로 일치합니다. 논문 원본 500장면의 대조는 아직 불가능합니다. [복원한 6개 원본 해시](evidence/inputs/spatex-author-wav.json) · [장면·채널별 두 출력의 평가](evidence/inputs/spatex-author-metrics.json) · [저자 초기 재현 기록](https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md)
 
 이 보고서의 관측값은 초기화 후 원본 음성에 모델을 적용한 결과입니다. 기존 코드는 검증한 [외부 백업](evidence/backup.json)에 보존했습니다. 새 환경과 원본 출력은 `/home/yereum/speech-official-XyMSS1`에 있습니다. 배포 시점 실행을 증명하는 원 논문의 커밋이 기재되지 않은 모델은 검증표에 실제 사용한 공식 커밋을 기록했습니다. 허용 오차는 첫 전체 평가 전에 [판정 기준](PROTOCOL.md)으로 고정했습니다.
 
@@ -67,7 +73,7 @@ PhaseCoder는 RSL2019의 공식 18,450,132,997바이트 아카이브를 발행�
 
 LS-EEND Table VII에서 정답 발화 활동을 제공하는 추가 조건도 평가했습니다. 배포 함수가 첫 시험 회의의 8,388개 모델 프레임과 83,880개 정답 프레임을 직접 곱하면서 예외가 발생했습니다. 저자 파일에 적힌 10배 서브샘플링 한 줄을 활성화한 뒤, 파일 하나에서 출력 길이와 이진 판정을 확인했습니다. 시험 16개와 개발 18개의 새 추론에 적용한 DER은 각각 17.59771%와 17.92120%입니다. 논문값은 16.66%와 16.74%입니다. 이 값은 Table VII의 일반 조건과 구별합니다. [실제 수정 diff](patches/lseend-oracle-sad-frames.patch)
 
-DiariZen의 NOTSOFAR-1 원음 160개와 주석 80개의 해시를 Microsoft 배포본과 대조했습니다. 가공 전 발화 주석으로 산출한 DER은 20.47974%였습니다. CHiME 공식 정규화 결과가 빈 발화를 제외하자 저자가 공개한 학습용 RTTM 526개 모두에서 발화 시각과 화자 분할이 정확히 일치했습니다. 이 변환을 적용한 시험 DER은 17.88824%로 공개값 17.9%와 −0.01176%p 차이입니다. 독립 원음 실행은 별도 조건으로 추적합니다. [공식 원음 확인](evidence/inputs/nsf-microsoft-origin.json) · [526개 주석 비교](evidence/inputs/diarizen-nsf-reference.json) · [수정 전후 점수](evidence/inputs/diarizen-nsf-score.json)
+DiariZen의 NOTSOFAR-1 원음 160개와 주석 80개의 해시를 Microsoft 배포본과 대조했습니다. 가공 전 발화 주석으로 산출한 DER은 20.47974%였습니다. CHiME 공식 정규화 결과가 빈 발화를 제외하자 저자가 공개한 학습용 RTTM 526개 모두에서 발화 시각과 화자 분할이 정확히 일치했습니다. 이 변환을 적용한 시험 DER은 17.88824%로 공개값 17.9%와 −0.01176%p 차이입니다. 독립 환경의 160개 출력 RTTM이 첫 실행과 모두 바이트 단위로 일치했고 전체 DER도 17.88824%였습니다. [공식 원음 확인](evidence/inputs/nsf-microsoft-origin.json) · [526개 주석 비교](evidence/inputs/diarizen-nsf-reference.json) · [수정 전후 점수](evidence/inputs/diarizen-nsf-score.json)
 
 Community-1은 MSDWild의 공식 few.val 490개를 원음부터 추론해 DER 23.42712%를 얻었습니다. 배포값 22.8%와 +0.62712%p 차이입니다. 공개된 이전 버전의 녹음별 평가 보고서와 대조하면 정답 발화 초 수는 490개에서 반올림 오차 이내였습니다. 같은 버전의 공개 예측 RTTM을 공식 greedy scorer에 입력한 DER은 25.05026%로 당시 보고서의 25.33%와 달랐습니다. 평가 영역 차이로 일부 파일의 오경보 차이는 설명되지만 전체 차이의 원인은 아직 확인하지 못했습니다. [녹음별 대조](evidence/inputs/community-msd-vox-protocol.json) · [평가 영역 대조](evidence/inputs/community-msdwild-regions.json)
 

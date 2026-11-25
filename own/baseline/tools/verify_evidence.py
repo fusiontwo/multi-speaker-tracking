@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import tarfile
@@ -36,10 +37,24 @@ assert not members, list(members)[:5]
 print(f"{len(expected)} archived members verified; {digest(archive)}", flush=True)
 if not args.archive_only:
     files = json.loads((evidence/"output-files.json").read_text())
+    sox_cache = {}
+    for manifest in (root / "staging/sox-residuals").glob("*/manifest.json"):
+        for row in json.loads(manifest.read_text()).values():
+            relative = Path(row["output"])
+            assert relative.parts[:2] == ("outputs", manifest.parent.name)
+            live = Path("/dev/shm") / f"official-sox-{os.getuid()}" / manifest.parent.name / relative.name
+            sox_cache[str(relative)] = row, live
     for item in files:
         path = root/item["file"]
         if not path.resolve().is_relative_to(root/"outputs"):
-            raise ValueError(f"Unexpected output path {path}")
+            if item["file"] not in sox_cache:
+                raise ValueError(f"Unexpected output path {path}")
+            row, live = sox_cache[item["file"]]
+            assert path.is_symlink() and path.resolve() == live and item["sha256"] == row["sha256"]
+            assert digest(root / row["packed"]) == row["packed_sha256"]
+            assert digest(root / row["reference"]) == row["reference_sha256"]
+            if not path.is_file():
+                raise FileNotFoundError(f"Restore {live.parent.name} with tools/cache_sox_renders.py before verification")
         if path.is_file():
             assert path.stat().st_size == item["bytes"] and digest(path) == item["sha256"], path
             continue

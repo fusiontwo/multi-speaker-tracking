@@ -17,6 +17,8 @@ from sad_post_process import sad_post_proposs
 parser = argparse.ArgumentParser()
 parser.add_argument('split', choices=('dev', 'test'))
 parser.add_argument('output', type=Path)
+parser.add_argument('--primary', type=Path)
+parser.add_argument('--pilot-output', type=Path, default=ROOT / 'outputs/lseend-ami-dev-speaker-limit')
 args = parser.parse_args()
 dest = args.output.resolve()
 dest.mkdir(parents=True, exist_ok=True)
@@ -32,14 +34,17 @@ assert hashlib.sha256(config.read_bytes()).hexdigest() == pilot['yaml_sha256']
 with config.open() as stream:
     cfg = hyperpyyaml.load_hyperpyyaml(stream)
 net = load_model(cfg)
-previous = ROOT / 'outputs' / ('ls-ami-dev' if args.split == 'dev' else 'ls-ami-main')
+previous = args.primary or ROOT / 'outputs' / ('ls-ami-dev' if args.split == 'dev' else 'ls-ami-main')
 oracle = dest / 'oracle-sad'
 oracle.mkdir(exist_ok=True)
 items = []
 
 def sha(path):
+    digest = hashlib.sha256()
     with path.open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
+        for block in iter(lambda: stream.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
 
 for row in rows:
     uid = row['session']
@@ -56,13 +61,15 @@ for row in rows:
         work = Path(temp)
         prepare(work, [row], source, args.split)
         wave_hash = sha(work / (uid + '.wav'))
-        assert wave_hash == json.loads((previous / (uid + '.wav.sha256.json')).read_text())['original_sha256']
+        primary_wave = previous / (uid + '.wav')
+        expected = sha(primary_wave) if primary_wave.exists() else json.loads((previous / (uid + '.wav.sha256.json')).read_text())['original_sha256']
+        assert wave_hash == expected
         features, _, session = validation_set(work, cfg['data'])[0, cfg['training']['seed']]
         assert session == uid
         feature_hash = hashlib.sha256(features.numpy().tobytes()).hexdigest()
         if args.split == 'dev' and uid == pilot['session']:
             assert uid == pilot['session'] and feature_hash == pilot['features_sha256'] and row['sha256'] == pilot['source_sha256']
-            logits = np.load(ROOT / 'outputs/lseend-ami-dev-speaker-limit' / (uid + '.npy'), allow_pickle=False)
+            logits = np.load(args.pilot_output / (uid + '.npy'), allow_pickle=False)
             assert hashlib.sha256(logits.tobytes()).hexdigest() == pilot['five_speaker_logits_sha256']
         else:
             with torch.inference_mode():
