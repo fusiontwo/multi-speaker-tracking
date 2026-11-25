@@ -109,6 +109,27 @@ def score(plan, trials, fixed, pairs):
                 per_speaker={a:{s:metrics(c) for s,c in rows.items()} for a,rows in speakers.items()}, test_cost=costs)
 
 
+def decode_view(samples,channels,limit,model,vosk,libc):
+    clock=time.perf_counter
+    cpu=time.process_time()
+    ts=clock()
+    mono,lags=beamform(samples,channels,limit)
+    pcm=np.rint(np.clip(mono,-1,32767/32768)*32768).astype("<i2").tobytes()
+    mid=clock()
+    libc.srand(2026)
+    rec=vosk.KaldiRecognizer(model,16000)
+    # One endpoint-free utterance. Read all endpoint results if feeding in chunks.
+    parts=[]
+    for off in range(0,len(pcm),8000):
+        if rec.AcceptWaveform(pcm[off:off+8000]):
+            parts.append(json.loads(rec.Result())["text"])
+    parts.append(json.loads(rec.FinalResult())["text"])
+    del rec
+    end=clock()
+    return dict(text=" ".join(" ".join(parts).split()),lags=lags,pcm_sha256=sha256(pcm).hexdigest(),
+                    wall_s=end-ts,cpu_s=time.process_time()-cpu,frontend_wall_s=mid-ts,asr_wall_s=end-mid)
+
+
 def main():
     import importlib.metadata as metadata
     import vosk
@@ -116,7 +137,11 @@ def main():
     for key in ("manifest","model","output"):
         parser.add_argument(key,type=Path)
     parser.add_argument("--reverse",action="store_true")
+    parser.add_argument("--policy-only",choices=("full","fixed","oracle"))
+    parser.add_argument("--calibration",type=Path,help="Completed calibration directory for a deployable fixed subset")
     args = parser.parse_args()
+    if (args.policy_only=="fixed") != bool(args.calibration):
+        parser.error("Fixed-policy timing requires its own calibration directory")
     plan = json.loads(args.manifest.read_text())
     validate(plan)
     args.output.mkdir(parents=True,exist_ok=False)
@@ -131,8 +156,11 @@ def main():
     pairs = list(channels)
     channels["full"]=full
     model_files={str(p.relative_to(args.model)):sha256_file(p) for p in sorted(args.model.rglob("*")) if p.is_file()}
-    if not model_files or "am/final.mdl" not in model_files:
-        raise ValueError("Missing acoustic model")
+    pin_path=Path(__file__).resolve().parents[1]/"configs/public_array_backend.json"
+    pin=json.loads(pin_path.read_text())
+    if (model_files!=pin["model_files"] or metadata.version("vosk")!=pin["vosk_version"] or
+            sha256_file(Path(__file__).with_name("spatial.py"))!=pin["gcc_sha256"]):
+        raise ValueError("Spatial frontend, Vosk engine or pinned English model differs")
     libc=CDLL(None)
     libc.srand.argtypes=[c_uint]
     libc.srand(2026)
@@ -149,6 +177,46 @@ def main():
                  gcc_sha256=sha256_file(Path(__file__).with_name("spatial.py")), device="CPU", seed=2026,
                  model_load_wall_s=load_s, reverse=args.reverse)
     save("backend.json",backend)
+    if args.policy_only:
+        fixed=None
+        if args.calibration:
+            provenance=json.loads((args.calibration/"backend.json").read_text())
+            if any(provenance[k]!=backend[k] for k in ("manifest_sha256","model_files","gcc_sha256","native_library_sha256","versions")):
+                raise ValueError("Calibration used a different dataset, runtime or backend")
+            calibration=json.loads((args.calibration/"development_selection.json").read_text())
+            dev=[r for r in plan["rows"] if r["split"]=="dev"]
+            if (set(calibration["ids"])!={r["id"] for r in dev} or len(calibration["ids"])!=len(dev)
+                    or set(calibration["errors"])!=set(pairs) or calibration["words"]!=sum(len(tokens(r["reference"])) for r in dev)):
+                raise ValueError("Incomplete calibration")
+            fixed=min(pairs,key=calibration["errors"].__getitem__)
+            if fixed!=calibration["fixed"]:
+                raise ValueError("Selection does not minimize development errors")
+        trials={}
+        cpu=time.process_time()
+        warm=clock()
+        for r in plan["rows"]:
+            if r["split"]!="test":
+                continue
+            first=clock()
+            p=Path(r["path"])
+            if sha256_file(p)!=r["audio_sha256"]:
+                raise ValueError("Changed test input")
+            samples,rate=sf.read(p,dtype="float32",always_2d=True)
+            if rate!=16000 or samples.shape!=(r["frames"],len(full)) or not np.isfinite(samples).all():
+                raise ValueError("Unexpected sample clock or channels")
+            keys=pairs if args.policy_only=="oracle" else [fixed if args.policy_only=="fixed" else "full"]
+            views={k:decode_view(samples,channels[k],plan["max_lag_samples"],model,vosk,libc) for k in keys}
+            if args.policy_only=="oracle":
+                ref=tokens(r["reference"])
+                choice=min(keys,key=lambda k:Levenshtein.distance(ref,tokens(views[k]["text"])))
+            else:
+                choice=keys[0]
+            trials[r["id"]]=dict(choice=choice,views=views,wall_s=clock()-first)
+        save("timing.json",dict(policy=args.policy_only,calibration_sha256=sha256_file(args.calibration/"development_selection.json")
+                                if args.calibration else None, trials=trials, warm_wall_s=clock()-warm,
+                                warm_cpu_s=time.process_time()-cpu,load_wall_s=load_s,until_report_s=clock()-start,
+                                peak_RSS_KiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss))
+        return
     trials={}
     fixed=None
     with (args.output/"outputs.jsonl").open("x",buffering=1) as stream:
@@ -169,23 +237,7 @@ def main():
                 n=int(sha256(r["id"].encode()).hexdigest()[:8],16)%len(keys)
                 keys=keys[n:]+keys[:n]
                 for key in (reversed(keys) if args.reverse else keys):
-                    cpu=time.process_time()
-                    ts=clock()
-                    mono,lags=beamform(samples,channels[key],plan["max_lag_samples"])
-                    pcm=np.rint(np.clip(mono,-1,32767/32768)*32768).astype("<i2").tobytes()
-                    mid=clock()
-                    libc.srand(2026)
-                    rec=vosk.KaldiRecognizer(model,16000)
-                    # One endpoint-free utterance. Read all endpoint results if feeding in chunks.
-                    parts=[]
-                    for off in range(0,len(pcm),8000):
-                        if rec.AcceptWaveform(pcm[off:off+8000]):
-                            parts.append(json.loads(rec.Result())["text"])
-                    parts.append(json.loads(rec.FinalResult())["text"])
-                    del rec
-                    end=clock()
-                    views[key]=dict(text=" ".join(" ".join(parts).split()),lags=lags,pcm_sha256=sha256(pcm).hexdigest(),
-                                    wall_s=end-ts,cpu_s=time.process_time()-cpu,frontend_wall_s=mid-ts,asr_wall_s=end-mid)
+                    views[key]=decode_view(samples,channels[key],plan["max_lag_samples"],model,vosk,libc)
                 trial=dict(id=r["id"],split=split,read_wall_s=read_s,views=views)
                 trials[r["id"]]=trial
                 print(json.dumps(trial),file=stream)
