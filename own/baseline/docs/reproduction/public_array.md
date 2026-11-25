@@ -20,7 +20,7 @@
 | Best Fixed Subset | 113 / 37.793% | 5 / 2 | 15·29·69 | 12 | 21.26 / 21.21 | 0.221 |
 | Dynamic Oracle | 101 / 33.779% | 12 / 3 | 9·33·59 | 252 | 362.39 / 353.53 | 3.767 |
 
-Recovery는 Full에서 빠지거나 틀린 참조 위치 중 새로 맞힌 수다. Damage는 Full에서 맞힌 참조 위치 중 새로 틀린 수다. 각 비율의 분모는 패널에서 101, 198이며 화자별 기회가 0인 비율은 null이다. 삽입은 별도로 WER에 포함한다. 동점 단어 정렬에 민감한 값은 채점기 이름과 함께 사용한다. 고정한 RapidFuzz 3.14.6에서 Oracle Recovery는 12, 독립 Kaldi align-text에서 11이었다. 양쪽에서 Oracle Damage는 3, 오류는 101이었다. [화자별 분자·분모·오류 유형](../../results/public_array_eval/forward/score.json) · [독립 정렬](../../results/public_array_eval/native_verification.log)
+Recovery는 Full에서 빠지거나 틀린 참조 위치 중 새로 맞힌 수다. Damage는 Full에서 맞힌 참조 위치 중 새로 틀린 수다. 각 비율의 분모는 패널에서 101, 198이며 화자별 기회가 0인 비율은 null이다. 삽입은 별도로 WER에 포함한다. 동점 단어 정렬에 민감한 값은 채점기 이름과 함께 사용한다. 고정한 RapidFuzz 3.14.6에서 Oracle Recovery는 12, 독립 Kaldi align-text에서 11이었다. 양쪽에서 Oracle Damage는 3, 오류는 101이었다. [10화자 × 3정책의 WER·Recovery·Damage·실제 비용 CSV](../../results/public_array_eval/by_speaker.csv) · [독립 정렬](../../results/public_array_eval/native_verification.log)
 
 비용은 개별 CPU 정책 프로세스에서 WAV 해시 확인·입력·공간 처리·ASR·Oracle 선택을 포함해 벽시계와 프로세스 CPU로 실측했다. RTF는 모델 로드 이후의 벽시계 시간을 원 발화 길이로 나눈 값이다. 모델 로드, 프로세스 최대 RSS 및 개발 탐색 281.14초는 별도로 기록했다. 2채널이 이 패널에서 반드시 빨라지지는 않았다. [Full](../../results/public_array_eval/isolated_full/timing.json) · [Fixed](../../results/public_array_eval/isolated_fixed/timing.json) · [Oracle](../../results/public_array_eval/isolated_oracle/timing.json) · [개발 후보별 오류](../../results/public_array_eval/forward/development_selection.json)
 
@@ -47,10 +47,10 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 "$A" -m evaluation.public_array "$PLAN" "$MODEL" "$OUT/isolated_full" --policy-only full
 "$A" -m evaluation.public_array "$PLAN" "$MODEL" "$OUT/isolated_fixed" --policy-only fixed --calibration "$OUT/forward"
 "$A" -m evaluation.public_array "$PLAN" "$MODEL" "$OUT/isolated_oracle" --policy-only oracle
-"$A" -m scripts.verify_public_array "$OUT" "$PLAN" .runtime/audit16_kaldi_gpu/bin/align-text "$OUT/verified.json"
+"$A" -m scripts.verify_public_array "$OUT" "$PLAN" .runtime/audit16_kaldi_gpu/bin/align-text "$OUT/verified.json" --speaker-csv "$OUT/by_speaker.csv"
 ```
 
-전체 명단 재생성은 다음과 같다. 다른 공개 영어 배열도 같은 스키마에서 채널 수, 고정 부분집합 크기, 지연 한계, 발화 경계와 주석을 먼저 등록해 사용할 수 있다. 현재 실제 파형 검증을 끝낸 데이터셋은 LibriCSS다.
+전체 명단 재생성은 다음과 같다. 다른 공개 영어 배열도 같은 스키마에서 채널 수, 고정 부분집합 크기(1개부터), 지연 한계, 발화 경계와 주석을 먼저 등록해 사용할 수 있다. 현재 실제 파형 검증을 끝낸 데이터셋은 LibriCSS다.
 
 ```bash
 python -m scripts.prepare_public_array_panel results/manifests/sessions.jsonl /tmp/libricss-complete.json --entire-release

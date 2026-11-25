@@ -48,8 +48,8 @@ def align(reference, hypothesis):
 
 def validate(plan):
     rows = plan["rows"]
-    if not 2 <= plan["subset_size"] < plan["channels"] or plan["sample_rate"]!=16000 or plan["max_lag_samples"]<1:
-        raise ValueError("Require a fixed proper multichannel subset, lag bound and 16 kHz")
+    if not 1 <= plan["subset_size"] < plan["channels"] or plan["sample_rate"]!=16000 or plan["max_lag_samples"]<1:
+        raise ValueError("Require a nonempty proper channel subset, lag bound and 16 kHz")
     if {r["split"] for r in rows}!={"dev","test"} or len({r["id"] for r in rows})!=len(rows):
         raise ValueError("Expected disjoint unique dev and test trials")
     for field in ("session", "group", "audio_sha256", "source_id"):

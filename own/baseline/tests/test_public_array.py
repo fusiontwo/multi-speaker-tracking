@@ -22,6 +22,16 @@ def test_leakage_rejected_even_across_renamed_clips():
         validate(plan)
 
 
+def test_one_microphone_candidate_keeps_the_selected_waveform():
+    samples=np.random.default_rng(29).normal(size=(512,2)).astype("float32")
+    validate(dict(channels=2,subset_size=1,sample_rate=16000,max_lag_samples=12,rows=[
+        dict(id=x,session=x,group=x,split=x,audio_sha256=x,speaker="s",source_id=x,reference="a")
+        for x in ("dev","test")]))
+    out,lags=beamform(samples,(1,),12)
+    assert lags==[0]
+    np.testing.assert_array_equal(out,samples[:,1])
+
+
 def test_oracle_pays_for_losing_views_and_word_transitions_include_insertions():
     row=dict(id="t",frames=16000,speaker="s",split="test",reference="a b c")
     views={k:dict(text=v,wall_s=1,cpu_s=.9,frontend_wall_s=.2,asr_wall_s=.8) for k,v in

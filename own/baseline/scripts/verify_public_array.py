@@ -1,6 +1,7 @@
 """Verify paired candidate waveforms/words, native per-token alignments and standalone policy cost."""
 import argparse
 from collections import Counter, defaultdict
+import csv
 from itertools import combinations
 import json
 from pathlib import Path
@@ -120,7 +121,8 @@ def verify(directory,manifest,binary):
             v["RTF"]=v["wall_s"]/v["input_s"]
         duration=sum(c["input_s"] for c in by_spk.values())
         c=first[1]["metrics"][arm]
-        arms[arm]=dict(metrics=c,kaldi_recovered=sum(s["recovered"] for s in by_spk.values()),
+        arms[arm]=dict(metrics=c,per_speaker=first[1]["per_speaker"][arm],
+                 kaldi_recovered=sum(s["recovered"] for s in by_spk.values()),
                  kaldi_damaged=sum(s["damaged"] for s in by_spk.values()), native_by_speaker=by_spk,
                  actual_warm_wall_s=info["warm_wall_s"],actual_warm_cpu_s=info["warm_cpu_s"],input_s=duration,
                  warm_RTF=info["warm_wall_s"]/duration,model_load_wall_s=info["load_wall_s"],
@@ -134,8 +136,22 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for arg in ("directory","manifest","binary","output"):
         p.add_argument(arg,type=Path)
+    p.add_argument("--speaker-csv",type=Path)
     a=p.parse_args()
     result=verify(a.directory,a.manifest,a.binary)
     with a.output.open("x") as f:
         json.dump(result,f,indent=2,allow_nan=False)
+    if a.speaker_csv:
+        with a.speaker_csv.open("x",newline="") as f:
+            writer=None
+            for arm,data in result["arms"].items():
+                for speaker,counts in sorted(data["per_speaker"].items()):
+                    timed=data["native_by_speaker"][speaker]
+                    row=dict(arm=arm,speaker=speaker,**counts,kaldi_recovered=timed["recovered"],
+                        kaldi_damaged=timed["damaged"],actual_wall_s=timed["wall_s"],
+                        audio_s=timed["input_s"],RTF=timed["RTF"],candidates=timed["candidates"])
+                    if writer is None:
+                        writer=csv.DictWriter(f,fieldnames=list(row),lineterminator="\n")
+                        writer.writeheader()
+                    writer.writerow(row)
     print(result["compared_candidates"],result["fixed"])
