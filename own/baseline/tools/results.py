@@ -53,7 +53,7 @@ def confirm_ami(folder,chan,engine):
         assert len(rs)==16 and {v['uri'] for v in rs}==set(expected)
         for row in rs:
             assert row['input_sha256']==expected[row['uri']]['sha256']
-            assert hashlib.sha256((folder/(row['uri']+'.rttm')).read_bytes()).hexdigest()==row['output_sha256']
+            assert file_hash(folder/row.get('observation_file',row['uri']+'.rttm'))==row['output_sha256']
 
 
 def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=''):
@@ -80,16 +80,36 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=
             else:
                 for folder_name,env_name in [(folder.name,model),(second.name,model+'-independent')]:
                     assert (ROOT/'env'/env_name/'pyvenv.cfg').is_file()
-                    assert str(ROOT/'env'/env_name/'lib') in (ROOT/'logs'/(folder_name+'.log')).read_text()
+                    protocol=json.loads((OUT/folder_name/'protocol.json').read_text())
+                    assert Path(protocol['python']) == ROOT/'env'/env_name/'bin/python'
+                    assert protocol['source_commit'] == SOURCES['community']['commit']
             outcome='FULLY_REPRODUCED' if passed(rep) else 'INDEPENDENT_MISMATCH'
     if raw and protocol_note:outcome='PROTOCOL_UNVERIFIED'
     for k,t in expected.items():
         add(model,dataset,condition,k,t,raw.get(k),outcome,run if raw else '',repeat if rep else '',notes=protocol_note,independent_value=rep.get(k))
 
 
+def community_unit(channel, dataset, condition, target, legacy, validate):
+    first = 'community-benchmark-' + channel
+    second = 'community-benchmark-independent-' + channel
+    if community_score_file(OUT/first):
+        evaluate('community',dataset,condition,{'DER_percent':target},first,second,validate)
+        return
+    control = OUT/legacy/'score-hungarian-rttm.json'
+    value = None
+    if control.is_file():
+        validate(OUT/legacy)
+        record = json.loads(control.read_text())
+        assert record['scorer'] == 'DiarizationErrorRate'
+        value = record['DER_percent']
+    add('community',dataset,condition,'DER_percent',target,value,
+        'AWAITING_NATIVE_BENCHMARK' if value is not None else 'NOT_EVALUATED',
+        str(control.relative_to(OUT)) if value is not None else '',
+        notes='Prior raw inference scored on serialized RTTM. Acceptance requires official benchmark on in-memory Annotation.')
+
 for channel,reference in [('sdm',19.9),('ihm',17.0)]:
-    evaluate('community','AMI test',channel,{'DER_percent':reference},'community-'+channel,
-             'community-official-independent-'+channel,lambda d:confirm_ami(d,channel,'community'))
+    community_unit(channel,'AMI test',channel,reference,'community-'+channel,
+                   lambda d:confirm_ami(d,channel,'community'))
 for channel,dataset,ref,expected_n in [('aishell4','AISHELL-4 test',11.7,20),('alimeeting','AliMeeting test channel 1',20.3,20),
                                      ('voxconverse','VoxConverse v0.3 test',11.2,232),('msdwild','MSDWild few.val',22.8,490),
                                      ('ramc','RAMC test',20.8,43),('ava','AVA-AVD test',44.6,54)]:
@@ -113,10 +133,9 @@ for channel,dataset,ref,expected_n in [('aishell4','AISHELL-4 test',11.7,20),('a
         assert len(records)==len(hashes)==expected_n and {r['uri'] for r in records}==set(hashes)
         for r in records:
             assert r['input_sha256']==hashes[r['uri']]
-            assert file_hash(folder/(r['uri']+'.rttm'))==r['output_sha256']
+            assert file_hash(folder/r.get('observation_file',r['uri']+'.rttm'))==r['output_sha256']
     run='community-aishell4-preload' if channel=='aishell4' else 'community-'+channel
-    evaluate('community',dataset,'collar 0, overlap included',{'DER_percent':ref},
-             run,'community-independent-'+channel,validate_records)
+    community_unit(channel,dataset,'collar 0, overlap included',ref,run,validate_records)
 for dataset,ref,licensed in [('CALLHOME Part 2',26.7,True),('DIHARD 3 full',20.2,True),
                             ('Ego4D dev',46.8,True),('REPERE phase2',8.9,True)]:
     add('community',dataset,'collar 0, overlap included','DER_percent',ref,None,
@@ -472,7 +491,7 @@ for model in ['community','diarizen','dicow','nemotron','lseend','moss','spatex'
     complete=sum(all(r['status']=='FULLY_REPRODUCED' for r in group) for group in subsets.values())
     blocked=sum(any(r['status']=='BLOCKED' for r in group) for group in subsets.values())
     mismatched=sum(any(r['status'] in ('SCORE_MISMATCH','INDEPENDENT_MISMATCH') for r in group) for group in subsets.values())
-    pending=sum(any(r['status'] in ('NOT_EVALUATED','AWAITING_INDEPENDENT_RUN') for r in group) for group in subsets.values())
+    pending=sum(any(r['status'] in ('NOT_EVALUATED','AWAITING_INDEPENDENT_RUN','AWAITING_NATIVE_BENCHMARK') for r in group) for group in subsets.values())
     summary.append(dict(model=model,units=len(subsets),units_with_any_full_split_measurement=sum(
         any(r['observed'] is not None for r in group) for group in subsets.values()),
         fully_reproduced_units=complete,all_tracked_units_fully_reproduced=bool(subsets and complete==len(subsets)),

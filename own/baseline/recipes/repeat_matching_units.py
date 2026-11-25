@@ -12,16 +12,12 @@ import time
 
 base=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(base/'tools'))
-from diarization_score_files import community_score_file, diarizen_score_file
+from diarization_score_files import diarizen_score_file
 root=(base/'.artifacts').resolve()
 out=root/'outputs'
 logs=root/'logs'
 with (base/'evidence/results.csv').open() as f:catalog=list(csv.DictReader(f))
 jobs=[]
-for channel,dataset,primary in [('aishell4','AISHELL-4 test','community-aishell4-preload'),('msdwild','MSDWild few.val','community-msdwild'),
-                                ('voxconverse','VoxConverse v0.3 test','community-voxconverse'),('ava','AVA-AVD test','community-ava'),('ramc','RAMC test','community-ramc')]:
-    row=next(r for r in catalog if r['model']=='community' and r['dataset']==dataset)
-    jobs.append(('community',channel,primary,'community-independent-'+channel,{'DER_percent':float(row['published'])}))
 for model,overlap in [('diarizen','2'),('diarizen-v2','4')]:
     for channel,dataset in [('sdm','AMI SDM'),('alimeeting','AliMeeting test'),('aishell4','AISHELL-4 test'),('nsf','NOTSOFAR-1 SC'),
                             ('msdwild','MSDWild few.val'),('voxconverse','VoxConverse v0.3 test'),('ramc','RAMC test')]:
@@ -44,7 +40,7 @@ def measured(model, channel, p):
         if score is None:return None
         m=re.search(r'^\*+ OVERALL \*+\s+([\d.]+)',score.read_text(),re.M)
         return {'DER_percent':float(m[1])} if m else None
-    score=community_score_file(p) if model=='community' else p/'score.json'
+    score=p/'score.json'
     return json.loads(score.read_text()) if score and score.is_file() else None
 
 
@@ -58,10 +54,9 @@ def launch(model,channel,primary,repeat,metrics):
         py=root/'env/nemotron-independent/bin/python'
         command=[str(py),str(base/'recipes/nemotron.py'),channel,str(dest),'--latency',repeat.rsplit('-',1)[1],'--feature-budget','3000']
     else:
-        label='community-independent' if model=='community' else 'diarizen-independent'
-        py=root/'env'/label/'bin/python'
+        py=root/'env/diarizen-independent/bin/python'
         command=[str(py),str(base/'recipes/ami.py'),model,channel,str(dest)]
-        command+=['--preload'] if model=='community' else ['--diarizen-batch','4']
+        command+=['--diarizen-batch','4']
     print('Independent run',repeat,flush=True)
     with (root/'large-gpu.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)

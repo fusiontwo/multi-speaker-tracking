@@ -2,7 +2,9 @@
 
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 로그, RTTM, 설정 및 입력 해시](evidence/execution.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
-현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 8개입니다.
+현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 7개입니다.
+
+Community-1의 AMI SDM 성공 판정을 보류했습니다. 배포 당시 공식 `benchmark` 함수는 최적 화자 대응(`DiarizationErrorRate`)으로 RTTM 직렬화 전 예측을 채점합니다. 앞서 사용한 파이프라인 내부 함수는 탐욕적 대응을 사용합니다. MSDWild 원음 02944에서 공식 함수가 산출한 DER은 23.69818%였고, 같은 출력의 RTTM을 최적 대응으로 다시 읽으면 23.70110%였습니다. 두 방식으로 저장한 8개 구간은 화자 이름을 대응시키면 모두 같았습니다. AMI SDM 직렬화 출력은 두 대응 방식 모두 19.90953%입니다. 8개 공개 분할의 공식 원음 실행에는 저자의 동일한 `benchmark` 함수를 직접 호출합니다. [공식 채점 코드](https://github.com/pyannote/pyannote-audio/blob/a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a/src/pyannote/audio/__main__.py#L600-L668) · [원음 대조와 이전 6개 분할 값](evidence/inputs/community-benchmark-scorer.json)
 
 DiariZen의 2화자 중첩 체크포인트는 NOTSOFAR-1 단일 채널 160개에서 첫 실행과 독립 실행의 DER이 모두 17.88824%였습니다. 공개 17.9%와 −0.01176%p 차이입니다. 160개 입력과 두 실행의 녹음별 출력 해시가 모두 일치했습니다. [실행 명령·채점 파일·입출력 대조](evidence/inputs/diarizen-nsf-independent.json)
 
@@ -10,7 +12,7 @@ Nemotron 30.4초 조건은 추가로 두 데이터셋에서 독립 환경의 원
 
 DiariZen의 4화자 중첩 체크포인트로 AMI SDM 시험 16회를 모두 추론한 DER은 13.92123%입니다. 논문값 13.9%와 +0.02123%p 차이이며, 이 조건의 독립 재실행은 대기 중입니다.
 
-DiariZen의 MSDWild few.val 490개를 원음에서 추론한 DER은 15.58000%였습니다. 공개 15.6%와 −0.02000%p 차이로 독립 실행을 기다립니다. Community-1은 AVA-AVD 18개 녹음에서 만든 54개 구간의 DER이 45.32111%였습니다. 배포값 44.6%와의 차이 +0.72111%p는 허용 오차를 넘었습니다.
+DiariZen의 MSDWild few.val 490개를 원음에서 추론한 DER은 15.58000%였습니다. 공개 15.6%와 −0.02000%p 차이로 독립 실행을 기다립니다. Community-1의 AVA-AVD 54개 구간에서 저장 RTTM으로 계산한 DER은 탐욕적 대응 45.32111%, 최적 대응 45.26309%였습니다. 배포값은 44.6%입니다.
 
 DiCoW의 LibriSpeechMix 1화자 2,620개에서 추론한 화자 마스크는 저자 정렬기로 DER 12.21%, 평균 화자 수 절대 오차 0.00344를 기록했습니다. 논문 중간값은 12.2%와 0.00입니다. ASR의 전체 tcpWER는 별도로 집계합니다. [화자 마스크 중간 평가](evidence/inputs/dicow-diarization-intermediates.json)
 
@@ -36,7 +38,7 @@ SPATEX의 6초 저자 데모에서 채널별 PCM을 다시 결합하고 WAV 컨�
 
 | 모델 | 검증 결과와 차이의 근거 |
 |---|---|
-| pyannote Community-1 | AMI의 공식 테스트 회의 16개, only_words RTTM, 공식 UEM, collar 0, 겹침 포함. SDM 19.90953%와 혼합 헤드셋 17.04934%를 관측했습니다. 비교값은 모델 배포 카드의 19.9%와 17.0%입니다. 두 조건 모두 별도 설치 환경에서 원음 16개씩 다시 추론해 동일한 DER을 얻었습니다. SDM은 공식 greedy 채점기를 포함한 추가 독립 원음 실행에서도 19.90953%를 확인했습니다. 혼합 헤드셋 WAV 16개는 추가 배포처의 LFS SHA-256과도 일치합니다. |
+| pyannote Community-1 | AMI의 공식 테스트 회의 16개, only_words RTTM, 공식 UEM, collar 0, 겹침 포함. SDM 19.90953%와 혼합 헤드셋 17.04934%를 관측했습니다. 비교값은 모델 배포 카드의 19.9%와 17.0%입니다. 두 조건 모두 별도 설치 환경에서 원음 16개씩 다시 추론해 동일한 DER을 얻었습니다. SDM의 추가 독립 실행에서 파이프라인 내부의 탐욕적 대응으로 계산한 DER은 19.90953%였습니다. 공식 benchmark의 직렬화 전 DER은 별도로 검증합니다. 혼합 헤드셋 WAV 16개는 추가 배포처의 LFS SHA-256과도 일치합니다. |
 | DiariZen | WavLM-Large 80% 16초 모델과 WeSpeaker 임베딩을 사용했습니다. GPU batch 32에서 메모리 부족이 발생했습니다. batch 4로 바꿔 공식 예제와 첫 전체 회의 EN2002b의 RTTM이 저자 버전 CPU 출력과 바이트 단위로 일치하는지 확인했습니다. AMI 전체 bundled dscore의 OVERALL DER은 13.98722%로, 공개 14.0%와 −0.01278%p 차이입니다. AliMeeting 20회 전체 DER은 12.48545%로 공개 12.5%와 −0.01455%p 차이입니다. 두 분할의 독립 검증 상태는 CSV에 기록합니다. |
 | DiCoW v3.3 Turbo | AMI 원본 수동 주석 1.6.2와 NOTSOFAR-1 160개 원본 단일채널 녹음으로 공식 cutset을 생성했습니다. 저자 예제와 beam 5 원음 소규모 디코딩 및 5초 tcpWER 채점을 실행했습니다. 논문 경로는 TS-ASR의 beam 5, CTC 0.2와 5초 collar tcpWER를 사용합니다. decode-only의 불필요한 학습 데이터 로딩 수정 및 예제 타임스탬프 수정 diff를 보존했습니다. |
 | NVIDIA Nemotron 3 Diarization | AMI 혼합 헤드셋 30.4초에서 독립 환경 두 곳이 각각 DER 9.25659%, SCA 87.50%, 화자 수 MAE 0.125를 기록했습니다. 공개 DER은 9.25%입니다. 1.04초에서도 독립 두 실행의 DER 9.50422%, SCA 81.25%, MAE 0.1875가 세 기준을 통과했습니다. NOTSOFAR-1 단일채널 160개 회의·장치 쌍의 30.4초 조건은 DER 10.96973%로 공개 11.00%에 가깝지만 SCA는 78.75%로 공개 78.12%와 달랐습니다. 같은 지연 시간의 SDM에서 공개 11.14% 대비 11.42599%이며 SCA도 6.25%p 차이 납니다. 공개 기준 레이블, 회의별 원음 및 추론 설정은 확보했습니다. 저자의 회의별 예측과의 최초 수치 불일치 위치는 미확정입니다. NOTSOFAR-1 혼합 헤드셋 160조건의 DER은 6.84177%, 공개 6.77%입니다. 메모리에 맞춰 공식 특징 추출기의 배치 분할 한계를 36,000초에서 3,000초로 조정했습니다. 길이가 다른 원음 2개에 대한 직접 추출과 분할 추출의 특징값 및 패딩 차이는 0이었습니다. |
@@ -79,7 +81,7 @@ LS-EEND Table VII에서 정답 발화 활동을 제공하는 추가 조건도 �
 
 DiariZen의 NOTSOFAR-1 원음 160개와 주석 80개의 해시를 Microsoft 배포본과 대조했습니다. 가공 전 발화 주석으로 산출한 DER은 20.47974%였습니다. CHiME 공식 정규화 결과가 빈 발화를 제외하자 저자가 공개한 학습용 RTTM 526개 모두에서 발화 시각과 화자 분할이 정확히 일치했습니다. 이 변환을 적용한 시험 DER은 17.88824%로 공개값 17.9%와 −0.01176%p 차이입니다. 독립 환경의 160개 출력 RTTM이 첫 실행과 모두 바이트 단위로 일치했고 전체 DER도 17.88824%였습니다. [공식 원음 확인](evidence/inputs/nsf-microsoft-origin.json) · [526개 주석 비교](evidence/inputs/diarizen-nsf-reference.json) · [수정 전후 점수](evidence/inputs/diarizen-nsf-score.json)
 
-Community-1은 MSDWild의 공식 few.val 490개를 원음부터 추론해 DER 23.42712%를 얻었습니다. 배포값 22.8%와 +0.62712%p 차이입니다. 공개된 이전 버전의 녹음별 평가 보고서와 대조하면 정답 발화 초 수는 490개에서 반올림 오차 이내였습니다. 같은 버전의 공개 예측 RTTM을 공식 greedy scorer에 입력한 DER은 25.05026%로 당시 보고서의 25.33%와 달랐습니다. 평가 영역 차이로 일부 파일의 오경보 차이는 설명되지만 전체 차이의 원인은 아직 확인하지 못했습니다. [녹음별 대조](evidence/inputs/community-msd-vox-protocol.json) · [평가 영역 대조](evidence/inputs/community-msdwild-regions.json)
+Community-1은 MSDWild의 공식 few.val 490개를 원음부터 추론했습니다. 저장된 RTTM의 DER은 탐욕적 대응 23.42712%, 최적 대응 23.41686%이며 배포값은 22.8%입니다. 공개된 이전 버전의 녹음별 평가 보고서와 대조하면 정답 발화 초 수는 490개에서 반올림 오차 이내였습니다. 같은 버전의 공개 예측 RTTM을 파이프라인의 탐욕적 채점기에 입력한 DER은 25.05026%로 당시 보고서의 25.33%와 달랐습니다. 평가 영역 차이로 일부 파일의 오경보 차이는 설명되지만 전체 차이의 원인은 아직 확인하지 못했습니다. [녹음별 대조](evidence/inputs/community-msd-vox-protocol.json) · [평가 영역 대조](evidence/inputs/community-msdwild-regions.json)
 
 Nemotron의 전체 분할 실행 14건에서 공식 화자 수 함수를 각 녹음에 직접 적용했습니다. 14건 모두 기존 산출값과 SCA·화자 수 MAE가 일치했습니다. [녹음별 정답과 추정 화자 수](evidence/inputs/nemo-speaker-counting.json)
 

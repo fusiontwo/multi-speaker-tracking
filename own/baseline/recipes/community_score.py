@@ -5,11 +5,11 @@ from pathlib import Path
 import soundfile as sf
 from pyannote.core import Segment,Timeline
 from pyannote.database.util import load_rttm,load_uem
-from pyannote.metrics.diarization import GreedyDiarizationErrorRate
+from pyannote.metrics.diarization import DiarizationErrorRate, GreedyDiarizationErrorRate
 
 
 def score_recordings(folder,mode,root,metric,filename='score.json'):
-    assert type(metric) is GreedyDiarizationErrorRate and metric.collar==0 and not metric.skip_overlap
+    assert type(metric) in (DiarizationErrorRate, GreedyDiarizationErrorRate) and metric.collar==0 and not metric.skip_overlap
     rows=json.loads((folder/'recordings.json').read_text())
     sizes={'sdm':16,'ihm':16,'aishell4':20,'alimeeting':20,'voxconverse':232,'nsf':160,'msdwild':490,'ramc':43,'ava':54}
     assert len(rows)==len({row['uri'] for row in rows})==sizes[mode]
@@ -53,6 +53,10 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('mode')
     parser.add_argument('output',type=Path)
+    parser.add_argument('--benchmark-rttm', action='store_true')
     args=parser.parse_args()
     root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
-    score_recordings(args.output,args.mode,root,GreedyDiarizationErrorRate(collar=0,skip_overlap=False),'score-greedy.json')
+    if args.benchmark_rttm:
+        score_recordings(args.output,args.mode,root,DiarizationErrorRate(collar=0,skip_overlap=False),'score-hungarian-rttm.json')
+    else:
+        score_recordings(args.output,args.mode,root,GreedyDiarizationErrorRate(collar=0,skip_overlap=False),'score-greedy.json')

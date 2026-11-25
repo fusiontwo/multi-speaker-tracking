@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import time
 
 import numpy as np
 from omegaconf import OmegaConf
@@ -60,7 +61,11 @@ def main():
     parser.add_argument('--seed', type=int, required=True)
     parser.add_argument('--smoke', action='store_true', help='Use the first 8192 frames and two diffusion steps for runtime testing.')
     parser.add_argument('--release-guidance', action='store_true', help='Diagnose the released combined-gradient rule with the paper numeric settings.')
+    parser.add_argument('--cuda-memory-fraction', type=float, help='Optional limit on the CUDA caching allocator.')
     args = parser.parse_args()
+    if args.cuda_memory_fraction is not None:
+        assert args.device == 'cuda' and 0 < args.cuda_memory_fraction <= 1
+        torch.cuda.set_per_process_memory_fraction(args.cuda_memory_fraction)
     if args.output.exists():
         raise FileExistsError(args.output)
     audio, sr = sf.read(str(args.mixture), dtype='float32', always_2d=True)
@@ -71,7 +76,11 @@ def main():
         audio = audio[:8192]
     device = torch.device(args.device)
     sampler = build_sampler(args.speakers, len(args.channels), steps, device)
+    started = time.monotonic()
     result, likelihood = run(sampler, audio, args.speakers, device, args.seed)
+    if device.type == 'cuda':
+        torch.cuda.synchronize()
+    inference_seconds = time.monotonic() - started
     args.output.mkdir(parents=True)
     np.savez_compressed(args.output / 'reference_channel.npz', estimates=result)
     cfg_path = SRC / 'conf/conf_libritts_unet1d_attention_8k.yaml'
@@ -88,6 +97,9 @@ def main():
                source_commit='750ac2b7c75458f4ca5bad203dafda528f575e55', mixture=str(args.mixture),
                mixture_sha256=hashlib.sha256(args.mixture.read_bytes()).hexdigest(), analysis_pcm_sha256=hashlib.sha256(audio.tobytes()).hexdigest(),
                channels=args.channels, steps=steps, frames=len(audio), seed=args.seed, device=str(device),
+               inference_seconds=inference_seconds, cuda_memory_fraction=args.cuda_memory_fraction,
+               peak_cuda_allocated=torch.cuda.max_memory_allocated() if device.type == 'cuda' else None,
+               peak_cuda_reserved=torch.cuda.max_memory_reserved() if device.type == 'cuda' else None,
                torch_version=torch.__version__, criterion='mixture reconstruction SNR on channel 1',
                reconstruction_snr=likelihood, estimates_shape=list(result.shape), estimates_sha256=hashlib.sha256(result.tobytes()).hexdigest())
     (args.output / 'recordings.json').write_text(json.dumps(row, indent=2) + '\n')

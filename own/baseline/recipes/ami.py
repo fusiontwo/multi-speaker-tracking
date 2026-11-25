@@ -27,6 +27,10 @@ parser.add_argument('--resume', action='store_true', help='verify completed inpu
 args = parser.parse_args()
 base = Path(__file__).resolve().parents[1]
 root = (base / '.artifacts').resolve()
+if args.model == 'community' and args.mode != 'smoke' and not (args.preload or args.compare_first or args.inference_only):
+    # The release benchmark scores the unrounded output and performs optimal speaker assignment.
+    command = [sys.executable, str(base/'recipes/community_benchmark.py'), args.mode, str(args.output)]
+    os.execv(sys.executable, command)
 args.output.mkdir(parents=True, exist_ok=args.resume)
 run_lock = (args.output / '.run.lock').open('a')
 fcntl.flock(run_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

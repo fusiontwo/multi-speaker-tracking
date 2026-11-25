@@ -85,7 +85,7 @@ r=$(realpath .artifacts)
 export HF_HUB_CACHE="$r/hub" HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
 
-"$r/env/community/bin/python" recipes/ami.py community sdm "$r/outputs/new-community-sdm"
+"$r/env/community/bin/python" recipes/community_benchmark.py sdm "$r/outputs/new-community-sdm"
 "$r/env/diarizen/bin/python" recipes/ami.py diarizen sdm "$r/outputs/new-diarizen-sdm"
 "$r/env/nemotron/bin/python" recipes/nemotron.py ihm "$r/outputs/new-nemo-mhm" --latency 30.4
 "$r/env/nemotron/bin/python" recipes/nemo_score.py "$r/outputs/new-nemo-mhm"
@@ -148,12 +148,19 @@ python tools/archive_evidence.py
 
 SGLang 공개 Movies/GoogleTime과 논문 Movies/Podcast의 길이 통계, AISHELL-4 20건의 채널별 PCM 해시 대조가 [MOSS 입력 검증표](evidence/inputs/moss-benchmarks.json)에 있습니다. 실험 호스트는 원음 재다운로드가 가능한 GoogleTime 및 NOTSOFAR close-talk 입력 캐시를 `/dev/shm`에 두었습니다. 각 파일의 영구 다운로드 주소와 해시는 Git의 locks에 보존합니다. 완료한 중간 텐서와 단일채널 파형 중 일부는 zstd로 보존하며, 원본 바이트 SHA-256 일치는 압축 해제로 검증합니다.
 
+Community-1의 공식 benchmark에서 발표 당시 모델 배포본과 원음, RTTM, UEM을 읽어 전체 시험 분할을 실행할 수 있습니다. 다음 두 명령은 첫 실행이 사전 허용 오차를 충족한 분할만 독립 환경에서 반복합니다. 정상 종료한 분할의 CSV 해시를 다시 확인하고 다음 분할로 넘어갑니다.
+
+```bash
+python tools/run_community_benchmark.py sdm ihm ramc msdwild ava alimeeting voxconverse aishell4
+python tools/run_community_benchmark.py sdm ihm ramc msdwild ava alimeeting voxconverse aishell4 --independent
+```
+
 ## 원본 검증과 회의별 실행
 
 ```bash
 "$r/env/data/bin/python" tools/verify_alimeeting.py "$r/raw/alimeeting" "$r/data/alimeeting"
-"$r/env/community/bin/python" recipes/ami.py community alimeeting "$r/outputs/new-community-ali"
-"$r/env/community/bin/python" recipes/ami.py community aishell4 "$r/outputs/new-community-aishell"
+"$r/env/community/bin/python" recipes/community_benchmark.py alimeeting "$r/outputs/new-community-ali"
+"$r/env/community/bin/python" recipes/community_benchmark.py aishell4 "$r/outputs/new-community-aishell"
 "$r/env/dicow-paper/bin/python" recipes/dicow_dataset.py "$r/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz" "$r/outputs/new-dicow-sdm-sessions" --expected 16
 "$r/env/dicow-paper/bin/python" recipes/dicow_dataset.py "$r/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz" "$r/outputs/new-dicow-diar-sessions" --diarization "$r/data/manifests-diar/ami/new.jsonl.gz" --expected 16
 "$r/env/moss/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/new-moss-aishell" --channel-mean --score
@@ -169,7 +176,7 @@ python tools/fetch_dataset.py locks/ami-dev-ihm.json "$r/data/ami-dev/shards"
 python tools/verify_lseend_rosters.py
 python tools/fetch_dataset.py locks/voxconverse-audio.json "$r/data/voxconverse"
 "$r/env/data/bin/python" tools/prepare_voxconverse.py
-"$r/env/community/bin/python" recipes/ami.py community voxconverse "$r/outputs/new-community-vox"
+"$r/env/community/bin/python" recipes/community_benchmark.py voxconverse "$r/outputs/new-community-vox"
 "$r/env/community/bin/python" tools/verify_diarization_protocol.py
 "$r/env/data/bin/python" tools/prepare_ali_mhm.py
 "$r/env/data/bin/python" tools/prepare_moss_alimeeting.py
@@ -198,10 +205,10 @@ r=$(realpath .artifacts)
 "$r/env/diarizen-gpu/bin/python" recipes/ami.py diarizen-v2 sdm "$r/outputs/new-diarizen-v2-sdm" --diarizen-batch 4
 "$r/env/data/bin/python" tools/prepare_ava.py --fixed-windows
 "$r/env/community/bin/python" tools/verify_ava_windows.py
-"$r/env/community/bin/python" recipes/ami.py community ava "$r/outputs/new-community-ava"
+"$r/env/community/bin/python" recipes/community_benchmark.py ava "$r/outputs/new-community-ava"
 ```
 
-AVA-AVD 준비 명령은 자료 저자의 고정 커밋과 정답 아카이브를 사용하며, 파일을 내려받아 SHA-256을 확인합니다. 실제 pyannote 배포 평가창은 각 영상의 900·1,200·1,500초부터 300초입니다. Community-1의 채점은 배포 파이프라인의 `get_metric()`을 사용합니다. [정답 아카이브](locks/ava-avd.json) · [평가창과 채점기 대조](evidence/inputs/ava-windows.json)
+AVA-AVD 준비 명령은 자료 저자의 고정 커밋과 정답 아카이브를 사용하며, 파일을 내려받아 SHA-256을 확인합니다. 실제 pyannote 배포 평가창은 각 영상의 900·1,200·1,500초부터 300초입니다. Community-1의 채점은 배포 커밋의 `pyannote.audio.__main__.benchmark`가 직렬화 전 Annotation에 직접 적용하는 `DiarizationErrorRate`를 사용합니다. [정답 아카이브](locks/ava-avd.json) · [평가창과 채점기 대조](evidence/inputs/ava-windows.json)
 
 ```bash
 "$r/env/dicow-paper/bin/python" tools/verify_dicow_mixtures.py

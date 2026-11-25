@@ -44,6 +44,14 @@ for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-dia
             members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('*.json'):
     members.append((str(p.relative_to(root)),p,False))
+for folder in (root/'outputs').glob('community-*'):
+    if not (folder/'protocol.json').is_file():
+        continue
+    for pattern in ('protocol.json','*.Benchmark.test*.csv','*.Benchmark.test*.yml','*.Benchmark.test.txt',
+                    '*.Benchmark.test/json/*.json','protocol/*.yml','protocol/*.lst','protocol/*.uem',
+                    'protocol/truth/*.rttm'):
+        for p in folder.glob(pattern):
+            members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('spatex-gpu-regenerated/metrics/*.txt'):
     members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('spatex-doa/*/*/*'):

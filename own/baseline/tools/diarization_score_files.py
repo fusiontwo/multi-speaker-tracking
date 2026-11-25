@@ -1,4 +1,5 @@
 """Locate the protocol-verified scorer output used for both acceptance and repeats."""
+import hashlib
 import json
 
 
@@ -6,9 +7,15 @@ def community_score_file(folder):
     score = folder / 'score.json'
     if not score.is_file():
         return None
-    if json.loads(score.read_text()).get('scorer') != 'GreedyDiarizationErrorRate':
-        score = folder / 'score-greedy.json'
-    return score if score.is_file() else None
+    measured = json.loads(score.read_text())
+    if measured.get('scorer') != 'DiarizationErrorRate' or measured.get('in_memory') is not True:
+        return None
+    receipt = json.loads((folder / 'protocol.json').read_text())
+    assert not receipt['pilot'] and receipt['source_commit'] == measured['source_commit']
+    assert receipt['num_speakers'] == 'auto' and not receipt['optimize']
+    exported = folder / measured['official_csv']
+    assert hashlib.sha256(exported.read_bytes()).hexdigest() == measured['csv_sha256']
+    return score
 
 
 def diarizen_score_file(folder, channel, baseline):

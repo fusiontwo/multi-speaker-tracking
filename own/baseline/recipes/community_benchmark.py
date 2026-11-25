@@ -1,0 +1,151 @@
+"""Run the pinned upstream Community-1 benchmark and its in-memory DER on verified raw audio."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pandas as pd
+import soundfile as sf
+import torch
+import yaml
+from pyannote.audio.__main__ import benchmark, Device, NumSpeakers, Subset
+from pyannote.audio.core.task import Problem, Resolution, Specifications
+
+BASE = Path(__file__).resolve().parents[1]
+ROOT = (BASE / '.artifacts').resolve()
+COUNTS = dict(sdm=16, ihm=16, alimeeting=20, aishell4=20, msdwild=490, ava=54, ramc=43, voxconverse=232)
+
+
+def digest(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def inputs(mode):
+    data = ROOT / 'data'
+    if mode in ('sdm', 'ihm'):
+        protocol = ROOT / 'src/pyami'
+        rows = [r for r in read(data/'ami/manifest.json') if r['channel'] == mode]
+        assert {r['session'] for r in rows} == set((protocol/'lists/test.meetings.txt').read_text().split())
+        for r in rows:
+            uid = r['session']
+            yield uid, data/'ami'/r['file'], r['sha256'], protocol/'only_words/rttms/test'/(uid+'.rttm'), protocol/'uems/test'/(uid+'.uem')
+    elif mode == 'voxconverse':
+        folder = data / mode
+        for r in read(folder/'manifest.json'):
+            uid = r['uid']
+            ref = folder/'refs'/(uid+'.rttm')
+            assert digest(ref) == r['reference_sha256']
+            yield uid, folder/'audio'/(uid+'.flac'), r['lossless_sha256'], ref, None
+    elif mode == 'aishell4':
+        for r in read(BASE/'locks/aishell4.json')['files']:
+            audio = data/mode/r['rfilename']
+            if audio.suffix == '.flac':
+                yield audio.stem, audio, r['lfs']['sha256'], data/mode/'test/TextGrid'/(audio.stem+'.rttm'), None
+    elif mode == 'alimeeting':
+        ref = ROOT / 'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AliMeeting/rttm'
+        for r in read(data/mode/'manifest.json')['files']:
+            if r['channels'] == 8:
+                audio = data/mode/r['file']
+                with sf.SoundFile(audio) as source:
+                    assert source.channels == 1 and source.frames == r['frames'] and source.samplerate == 16000
+                    pcm = hashlib.sha256()
+                    for block in source.blocks(blocksize=65536, dtype='int16'):
+                        pcm.update(block.astype('<i2', copy=False).tobytes())
+                    assert pcm.hexdigest() == r['pcm_sha256']
+                yield audio.stem, audio, digest(audio), ref, None
+    else:
+        folder = data/'ava-avd/fixed-window' if mode == 'ava' else data/'diarization-benchmarks'/mode
+        for r in read(folder/'manifest.json'):
+            ref = Path(r['ref'])
+            assert digest(ref) == r['reference_sha256']
+            yield r['uid'], Path(r['file']), r['sha256'], ref, None
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('mode', choices=COUNTS)
+    p.add_argument('output', type=Path)
+    p.add_argument('--pilot', action='store_true', help='only the shortest recording of at least 15 seconds')
+    p.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')
+    args = p.parse_args()
+    dest = args.output.resolve()
+    dest.mkdir(parents=True, exist_ok=False)
+    folder = dest/'protocol'
+    (folder/'audio').mkdir(parents=True)
+    (folder/'truth').mkdir()
+    rows = list(inputs(args.mode))
+    assert len(rows) == len({r[0] for r in rows}) == COUNTS[args.mode]
+    if args.pilot:
+        rows = [min((r for r in rows if sf.info(r[1]).duration >= 15), key=lambda r: (sf.info(r[1]).duration,r[0]))]
+    records, regions = [], []
+    for uid, audio, sha, reference, uem in rows:
+        assert digest(audio) == sha and reference.is_file()
+        (folder/'audio'/(uid+audio.suffix)).symlink_to(audio)
+        # The AliMeeting release stores all recordings in a single RTTM.
+        if args.mode == 'alimeeting':
+            lines = [line for line in reference.read_bytes().splitlines(keepends=True) if line.split()[1].decode() == uid]
+            assert lines
+            (folder/'truth'/(uid+'.rttm')).write_bytes(b''.join(lines))
+        else:
+            (folder/'truth'/(uid+'.rttm')).symlink_to(reference)
+        if uem is None:
+            info = sf.info(audio)
+            regions.append(f'{uid} 1 0 {info.frames/info.samplerate:.12f}\n')
+        else:
+            regions.append(uem.read_text().rstrip()+'\n')
+        records.append(dict(uri=uid, source=str(audio), input_sha256=sha,
+                            reference_sha256=digest(folder/'truth'/(uid+'.rttm'))))
+    (folder/'test.lst').write_text(''.join(r['uri']+'\n' for r in records))
+    (folder/'test.uem').write_text(''.join(regions))
+    db = 'Eval'+args.mode
+    protocol = f'{db}.SpeakerDiarization.Benchmark'
+    registry = folder/'database.yml'
+    registry.write_text(yaml.safe_dump(dict(Databases={db:str(folder/'audio/{uri}.*')},
+        Protocols={db:{'SpeakerDiarization':{'Benchmark':{'test':dict(uri='test.lst',
+            annotation='truth/{uri}.rttm', annotated='test.uem')}}}}), sort_keys=False))
+    # Include the exact source used to score the unrounded Annotation.
+    import pyannote.audio.__main__ as release
+    module = Path(release.__file__)
+    revision = read(BASE/'locks/sources.json')['community']['commit']
+    original = subprocess.check_output(['git','-C',str(ROOT/'src/community'),'show',
+                                        revision+':src/pyannote/audio/__main__.py'])
+    assert module.read_bytes() == original
+    config = dict(python=sys.executable, source_commit=revision, benchmark_sha256=digest(module),
+                  mode=args.mode, pilot=args.pilot, records=len(records), device=args.device,
+                  metric='DiarizationErrorRate', num_speakers='auto', optimize=False,
+                  registry_sha256=digest(registry), uem_sha256=digest(folder/'test.uem'))
+    (dest/'command.json').write_text(json.dumps([sys.executable,*sys.argv],indent=2)+'\n')
+    (dest/'protocol.json').write_text(json.dumps(config,indent=2)+'\n')
+    if fraction := os.environ.get('COMMUNITY_GPU_FRACTION'):
+        torch.cuda.set_per_process_memory_fraction(float(fraction))
+    kwargs = dict(pipeline=str(ROOT/'models/community'),protocol=protocol,into=dest,subset=Subset.test,
+                  device=Device(args.device),registry=registry,num_speakers=NumSpeakers.AUTO,
+                  cache=None,optimize=False,progress=False,per_file=True)
+    with torch.serialization.safe_globals([Problem, Resolution, Specifications]):
+        benchmark(**kwargs)
+    name = protocol+'.test'
+    report = pd.read_csv(dest/(name+'.csv'), header=[0,1], index_col=0)
+    assert set(report.index) == {r['uri'] for r in records} | {'TOTAL'}
+    total = report.loc['TOTAL']
+    score = float(total[('diarization error rate','%')])
+    for r in records:
+        uid = r['uri']
+        r['output_sha256'] = digest(dest/name/'rttm'/(uid+'.rttm'))
+        r['observation_file'] = str(Path(name)/'rttm'/(uid+'.rttm'))
+    (dest/'recordings.json').write_text(json.dumps(records,indent=2)+'\n')
+    result = dict(DER_percent=score, scorer='DiarizationErrorRate', in_memory=True,
+                  source_commit=revision, official_csv=name+'.csv', csv_sha256=digest(dest/(name+'.csv')))
+    (dest/'score.json').write_text(json.dumps(result,indent=2)+'\n')
+    print(result,flush=True)
+
+
+if __name__ == '__main__':
+    main()
