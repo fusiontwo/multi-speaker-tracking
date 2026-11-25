@@ -1,5 +1,6 @@
 """Compare a signed PATSE room-training continuation to the frozen baseline on the original six development rooms."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import tempfile
@@ -12,6 +13,7 @@ from baselines.patse.supervised_inference import load_supervised
 from baselines.patse.train_dialogues import windows
 from baselines.patse.training import configure, objective
 from common.file_hash import sha256_file
+from evaluation.metrics import si_sdr
 from experiments import patse_target_validation as original
 
 
@@ -20,6 +22,8 @@ def main():
     for name in ("checkpoint", "receipt", "protocol", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--inspect", action="store_true", help="Verify training tensors, optimizer and split before GPU evaluation")
+    parser.add_argument("--repeat-signals", type=Path,
+                        help="Repeat a completed six-room loss evaluation in reverse order and score its saved input registration")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
@@ -80,11 +84,15 @@ def main():
     candidate.load_state_dict(state["state_dict"], strict=True)
     del state, earlier_weights
     measured = {}
+    prior = json.loads(args.repeat_signals.read_text()) if args.repeat_signals else None
+    if prior and (prior["weights_sha256"] != [selected["sha256"], proof["state_sha256"]]
+                  or prior["plan_sha256"] != selected["plan"] or set(prior["meetings"]) != set(dev)):
+        raise ValueError("Signal evaluation requires the original paired checkpoint and room registration")
     with tempfile.TemporaryDirectory(dir=args.checkpoint.parent) as scratch:
         tmp = Path(scratch)
         with patch.object(original,"SCRATCH",tmp), patch.object(original,"OUT",tmp):
             renderer = original.Renderer()
-            for sid in dev:
+            for sid in reversed(dev) if prior else dev:
                 scene, mixture, refs, masks = renderer.get(sid)
                 rendered = tmp/(sid+"_render.json")
                 archived = original.PLAN.parent/rendered.name
@@ -94,12 +102,32 @@ def main():
                 indices = np.linspace(0,len(items)-1,min(8,len(items)),dtype=int).tolist()
                 if not indices:
                     raise ValueError(f"No registered validation windows for {sid}")
+                if prior and (indices != prior["meetings"][sid]["indices"] or
+                              sha256_file(archived) != prior["meetings"][sid]["render_sha256"]):
+                    raise ValueError(f"Changed paired windows in {sid}")
+                losses = [[None]*len(indices) for _ in range(2)]
+                signals = [[None]*len(indices) for _ in range(2)]
                 with torch.inference_mode():
-                    losses = [[float(objective(model, items[i], 1e-8, "cuda")[0]) for i in indices]
-                              for model in (baseline,candidate)]
+                    for arm in ((1,0) if prior else (0,1)):
+                        model = (baseline,candidate)[arm]
+                        for pos in (reversed(range(len(indices))) if prior else range(len(indices))):
+                            batch = items[indices[pos]]
+                            loss, pred = objective(model,batch,1e-8,"cuda")
+                            losses[arm][pos] = float(loss)
+                            if prior:
+                                ref = batch["reference"][0].numpy().astype(np.float64)
+                                mix = batch["mixture"][0,0].numpy()
+                                out = pred.detach().cpu().numpy().flatten().astype("<f4")
+                                centered = ref-ref.mean()
+                                improvement = si_sdr(ref,out)-si_sdr(ref,mix) if np.dot(centered,centered)>1e-12 else None
+                                signals[arm][pos] = dict(SI_SDRi_dB=improvement,
+                                                       estimate_sha256=sha256(out.tobytes()).hexdigest())
                 if not np.isfinite(losses).all():
                     raise ValueError(f"Non-finite validation loss for {sid}")
                 measured[sid] = dict(indices=indices, loss=losses, render_sha256=sha256_file(archived))
+                if prior:
+                    measured[sid]["signals"] = signals
+                    measured[sid]["same_loss_in_reverse_order"] = losses == prior["meetings"][sid]["loss"]
                 print(sid, len(indices), flush=True)
     averages = [float(np.mean([v for m in measured.values() for v in m["loss"][index]])) for index in range(2)]
     result = dict(scope="Six registered development rooms, fixed geometry and original mixed-activity selector.",
@@ -107,6 +135,12 @@ def main():
                   checkpoint_paths=[str(earlier),str(args.checkpoint)], weights_sha256=[selected["sha256"],proof["state_sha256"]],
                   current_rooms=len(history), current_updates=proof["train_updates"], training_rosters=training_rosters,
                   loss=averages, meetings=measured)
+    if prior:
+        result["repeated_score_sha256"] = sha256_file(args.repeat_signals)
+        result["signal_summary"] = {}
+        for arm, label in enumerate(("77","95")):
+            valid = [s["SI_SDRi_dB"] for m in measured.values() for s in m["signals"][arm] if s["SI_SDRi_dB"] is not None]
+            result["signal_summary"][label] = dict(valid_windows=len(valid),mean_SI_SDRi_dB=float(np.mean(valid)) if valid else None)
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")

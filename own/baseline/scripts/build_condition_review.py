@@ -39,6 +39,8 @@ def main():
         raise ValueError("Missing or invalid condition review")
     output=[]
     assets={}
+    sources=BASE/"sources.json"
+    assets[str(sources)]=digest(sources)
     for i,r in enumerate(records):
         p=Path(r["evidence"])
         if digest(p)!=r["evidence_sha256"]:
@@ -73,8 +75,8 @@ def main():
             raise ValueError(f"Verified condition misses numeric gate: {i}")
         paper=papers[r["model"]]
         source=paper["url"]
-        if r["model"]=="diarizen":
-            source=paper["subtargets"]["v1_score_source" if "v1" in rule["implementation"] else "v2_score_source"]
+        if r["model"]=="diarizen" and "v1" in rule["implementation"]:
+            source=paper["subtargets"]["v1_score_source"]
         links=" | ".join(map(str,paths))
         weight_index=BASE/"weights_with_ls_domains.json"
         assets[str(weight_index)]=digest(weight_index)
@@ -86,8 +88,9 @@ def main():
                            measured_minus_published=(str(Decimal(r["measured"])-Decimal(r["published"]))
                                 if numeric in ("MATCH","MISS") else ""),
                            condition_verdict=verdict,research_use=rule["research_use"],
+                           evidence_grade=rule["evidence_grade"],research_decision=rule["research_decision"],
                            measurement_origin=r["measurement_origin"],primary_source=source,
-                           implementation_evidence=f"{p} | {weight_index}",protocol_evidence=links,
+                           implementation_evidence=f"{p} | {weight_index} | {sources}",protocol_evidence=links,
                            determinism_evidence=links if rule["output_determinism"]!="unverified" else "",
                            numeric_evidence=str(p),functional_evidence=links,research_use_evidence=links,evidence=links))
     supplement=Path("configs/condition_review_extra.tsv")
@@ -121,6 +124,7 @@ def main():
                            measured_minus_published=(str(Decimal(measured)-Decimal(r["published"]))
                                 if comparison in ("MATCH","MISS") else ""),
                            condition_verdict=r["verdict"],research_use=r["use"],measurement_origin=r["origin"],
+                           evidence_grade=r["evidence_grade"],research_decision=r["research_decision"],
                            primary_source=(papers["diarizen"]["subtargets"]["mc_paper"]["url"] if r["model"]=="diarizen"
                                            else papers[r["model"]]["url"]),implementation_evidence=links,protocol_evidence=links,
                            determinism_evidence=links if r["determinism"]!="unverified" else "",
@@ -128,6 +132,10 @@ def main():
                            research_use_evidence=links,evidence=links))
     if len({r["model"] for r in output})!=16 or any(not r["primary_source"] for r in output):
         raise ValueError("Missing model or publication")
+    grades={"PAPER_REPRODUCED","OFFICIAL_INFERENCE","PARTIAL","LOCAL_VALIDATED","FAILED","BLOCKED"}
+    roles={"PRIMARY_IN_SCOPE","CONDITIONAL_COMPARATOR","ABLATION_ONLY","DIAGNOSTIC_ONLY","EXCLUDE"}
+    if any(r["evidence_grade"] not in grades or r["research_decision"] not in roles for r in output):
+        raise ValueError("Every condition requires a separate evidence grade and research decision")
     args.output.mkdir(parents=True,exist_ok=True)
     with (args.output/"conditions.csv").open("x",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(output[0]),lineterminator="\n");w.writeheader();w.writerows(output)
