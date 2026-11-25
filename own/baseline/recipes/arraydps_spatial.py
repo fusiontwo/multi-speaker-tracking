@@ -11,7 +11,8 @@ import soundfile as sf
 import torch
 
 ROOT = (Path(__file__).resolve().parents[1] / '.artifacts').resolve()
-SRC = ROOT / 'src/arraydps-paper'
+RELEASE_GUIDANCE = '--release-guidance' in sys.argv
+SRC = ROOT / 'src' / ('arraydps-paper' if RELEASE_GUIDANCE else 'arraydps-equations')
 sys.path.insert(0, str(SRC))
 from src.models.unet_wav import UNet1d
 from src.sampler_spatial_v1_reverb_iva_8kHz import Sampler
@@ -31,7 +32,7 @@ def build_sampler(speakers, channels, steps, device):
     return Sampler(model, VE_Sde_Elucidating(d, d.sigma_data), cfg, xi=2.0, order=2, n_fft=512,
                    hop_length=64, win_length=512, lambda_reg=0.002, n_frames_past=13, n_frames_future=0,
                    fcp_epsilon=0.001, n_spks=speakers, n_ch=channels, use_warm_initialization=True,
-                   warm_initialization_rescale=True, warm_initialization_sigma=0.057, initialized_filter_step=100,
+                   warm_initialization_rescale=RELEASE_GUIDANCE, warm_initialization_sigma=0.057, initialized_filter_step=100,
                    ref_loss_weight=1.3, ref_loss_snr_threshold=float('inf'), ref_loss_max_step=200)
 
 
@@ -58,6 +59,7 @@ def main():
     parser.add_argument('--speakers', choices=(2, 3), type=int, default=2)
     parser.add_argument('--seed', type=int, required=True)
     parser.add_argument('--smoke', action='store_true', help='Use the first 8192 frames and two diffusion steps for runtime testing.')
+    parser.add_argument('--release-guidance', action='store_true', help='Diagnose the released combined-gradient rule with the paper numeric settings.')
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
@@ -72,7 +74,18 @@ def main():
     result, likelihood = run(sampler, audio, args.speakers, device, args.seed)
     args.output.mkdir(parents=True)
     np.savez_compressed(args.output / 'reference_channel.npz', estimates=result)
-    row = dict(source_commit='750ac2b7c75458f4ca5bad203dafda528f575e55', mixture=str(args.mixture),
+    cfg_path = SRC / 'conf/conf_libritts_unet1d_attention_8k.yaml'
+    row = dict(guidance='release combined gradient' if RELEASE_GUIDANCE else 'paper C.2 equations 57 and 58',
+               sde_sha256=hashlib.sha256((SRC/'src/sde.py').read_bytes()).hexdigest(),
+               iva_rescale=bool(sampler.warm_initialization_rescale),
+               sampler_sha256=hashlib.sha256((SRC/'src/sampler_spatial_v1_reverb_iva_8kHz.py').read_bytes()).hexdigest(),
+               yaml_sha256=hashlib.sha256(cfg_path.read_bytes()).hexdigest(),
+               recipe_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+               executable=sys.executable, sample_rate=sr, sigma_min=sampler.diff_params.sigma_min,
+               sigma_max=sampler.diff_params.sigma_max, rho=sampler.diff_params.ro, churn=sampler.diff_params.Schurn,
+               hop_length=sampler.spatialization.hop_length, ref_guidance=sampler.ref_loss_weight,
+               ref_guidance_steps=sampler.ref_loss_max_step, initialized_filter_steps=sampler.initialized_filter_step,
+               source_commit='750ac2b7c75458f4ca5bad203dafda528f575e55', mixture=str(args.mixture),
                mixture_sha256=hashlib.sha256(args.mixture.read_bytes()).hexdigest(), analysis_pcm_sha256=hashlib.sha256(audio.tobytes()).hexdigest(),
                channels=args.channels, steps=steps, frames=len(audio), seed=args.seed, device=str(device),
                torch_version=torch.__version__, criterion='mixture reconstruction SNR on channel 1',

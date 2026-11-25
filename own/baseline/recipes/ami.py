@@ -189,7 +189,8 @@ if args.model == 'community':
 else:
     if args.mode=='voxconverse':
         ref=args.output/'reference.txt'
-        ref.write_text(''.join((corpus/'refs'/(uid+'.rttm')).read_text()+'\n' for uid,_ in inputs))
+        from diarizen_vox_score import reference
+        ref.write_bytes(reference(corpus, rows))
     elif args.mode=='nsf':
         origin=json.loads((base/'evidence/inputs/diarizen-nsf-reference.json').read_text())
         assert origin['training_normalized_exact']==origin['training_speaker_partition_exact']==526

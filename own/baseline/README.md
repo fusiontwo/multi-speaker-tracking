@@ -255,3 +255,14 @@ r=$(realpath .artifacts)
 "$r/env/arraydps-gpu/bin/python" tools/prepare_arraydps_spatial_split.py --speakers 2
 "$r/env/arraydps-gpu/bin/python" tools/prepare_arraydps_spatial_split.py --speakers 3
 ```
+
+Spatialized WSJ0-2Mix의 Table 2 재현은 다음 명령으로 실행합니다. 실제 CUDA 프로세스는 기존 평가와 같은 GPU 잠금을 사용합니다. Table 4·5는 각각 2·3마이크, Table 7은 3화자 4마이크입니다.
+
+```bash
+r=$(realpath .artifacts)
+py="$r/env/arraydps-gpu/bin/python"
+"$py" recipes/arraydps_spatial_benchmark.py --table 2 --output "$r/outputs/arraydps-table2-primary" --python "$py"
+OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_spatial_score.py --speakers 2 --trials "$r/outputs/arraydps-table2-primary" --output "$r/outputs/arraydps-table2-scores"
+```
+
+채점기는 기준 마이크로 투영한 추정치 5개를 독립 저장하고 네 지표를 측정합니다. 공개 구현이 제공하는 SI-SDR의 화자 배정과 문헌에 대응하는 Vincent SDR·협대역 PESQ·확장 STOI를 사용합니다. 원 저자의 미공개 채점 버전 및 순열 규칙은 전체 혼합음 기준점으로 대조합니다. [Vincent SDR 구현](https://github.com/mir-evaluation/mir_eval/blob/main/mir_eval/separation.py) · [협대역 PESQ](https://github.com/ludlows/PESQ) · [확장 STOI](https://github.com/mpariente/pystoi)

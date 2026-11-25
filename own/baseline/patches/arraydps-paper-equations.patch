@@ -1,0 +1,94 @@
+diff --git a/src/sampler_spatial_v1_reverb_iva_8kHz.py b/src/sampler_spatial_v1_reverb_iva_8kHz.py
+index 2478017..130b424 100644
+--- a/src/sampler_spatial_v1_reverb_iva_8kHz.py
++++ b/src/sampler_spatial_v1_reverb_iva_8kHz.py
+@@ -11,7 +11,7 @@ import torch.nn as nn
+ import torch.nn.functional as F
+ 
+ # from src.FCP import FCP_torch_2, compute_inverse_power
+-from src.FCP import FCP_V1, FCP_V2
++from src.FCP import FCP_V1
+ from src.IVA import IVA
+ 
+ class Sampler():
+@@ -122,37 +122,21 @@ class Sampler():
+         _, all_channels_hat = self.spatialization(anchor_sources, y, G_conj)
+         den_rec = all_channels_hat.sum(1)
+ 
+-        loss_all_channels = (den_rec - y).square().sum(-1).mean(1) # bs
+-        loss_ref_channel = (anchor_mixture - y[:, 0, :]).square().sum(-1) # bs
+-        
+-        snr = self.spatialization.calc_snr(y[:, 0, :], anchor_mixture).mean()
+-        if snr < self.ref_loss_snr_threshold and step < self.ref_loss_max_step:
+-            loss = loss_all_channels + self.ref_loss_weight * loss_ref_channel
+-        else:
+-            loss = loss_all_channels
+-        
+-        rec_grads=torch.autograd.grad(outputs=loss, inputs=x)
+-
+-        rec_grads=rec_grads[0]
+-        
+-        normguide=torch.linalg.norm(rec_grads)/x.shape[-1]**0.5
+-        
+-        #normalize scaling
+-        s=self.xi/(normguide*t_i+1e-6)
+-        
+-        #optionally apply a treshold to the gradients
+-        if self.treshold_on_grads>0:
+-            #pply tresholding to the gradients. It is a dirty trick but helps avoiding bad artifacts 
+-            rec_grads=torch.clip(rec_grads, min=-self.treshold_on_grads, max=self.treshold_on_grads)
+-        
+-
+-        score=(x_hat.detach()-x)/t_i**2
+-
+-        #apply scaled guidance to the score
+-        score=score-s*rec_grads
+-        # score=-s*rec_grads
+-
+-        return score
++        # Appendix C.2, equations 57 and 58: normalize each gradient before combining the two directions.
++        loss_all = (den_rec - y).square().sum()
++        include_reference = step < self.ref_loss_max_step
++        gradient_all, = torch.autograd.grad(loss_all, x, retain_graph=include_reference)
++        def normalized(gradient):
++            norm = torch.linalg.vector_norm(gradient)
++            denominator = (t_i * norm).clamp_min(torch.finfo(gradient.dtype).tiny)
++            return (self.xi * x.shape[-1] ** 0.5 / denominator) * gradient
++        guidance = normalized(gradient_all)
++        if include_reference:
++            loss_reference = (anchor_mixture - y[:, 0, :]).square().sum()
++            gradient_reference, = torch.autograd.grad(loss_reference, x)
++            guidance = guidance + self.ref_loss_weight * normalized(gradient_reference)
++        prior = (x_hat.detach() - x.detach()) / t_i ** 2
++        return prior - guidance
+ 
+     def get_score(self,x, y, t_i, step, G_conj=None):
+         if y==None:
+@@ -253,10 +237,11 @@ class Sampler():
+                 #h=t[i+1]-t_hat
+                 t_prime=t[i+1]
+                 x_prime=x_hat+h*d
+-                if i >= self.initialized_filter_step:
+-                    score=self.get_score(x_prime, self.y, t_prime, i)
++                correction_step = i + 1
++                if correction_step >= self.initialized_filter_step:
++                    score = self.get_score(x_prime, self.y, t_prime, correction_step)
+                 else:
+-                    score=self.get_score(x_prime, self.y, t_prime, i, G_conj)
++                    score = self.get_score(x_prime, self.y, t_prime, correction_step, G_conj)
+ 
+                 d_prime=-t_prime*score
+ 
+diff --git a/src/sde.py b/src/sde.py
+index 46974a8..1005d63 100644
+--- a/src/sde.py
++++ b/src/sde.py
+@@ -35,7 +35,7 @@ class VE_Sde_Elucidating():
+         Args
+             t (Tensor): shape: (N_steps, ) Tensor of timesteps, from which we will compute gamma
+         """
+-        N=t.shape[0]
++        N=t.shape[0] - 1  # equation 56 counts intervals, excluding the terminal zero
+         gamma=torch.zeros(t.shape, device=t.device)
+         
+         #If desired, only apply stochasticity between a certain range of noises Stmin is 0 by default and Stmax is a huge number by default. (Unless these parameters are specified, this does nothing)

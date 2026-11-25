@@ -235,6 +235,13 @@ def diarizen_score(name,corpus,n):
         if corpus=='voxconverse':
             path=ROOT/'data/voxconverse'
             key='lossless_sha256'
+            manifest=json.loads((path/'manifest.json').read_text())
+            turns=[]
+            for record in manifest:
+                ref=path/'refs'/(record['uid']+'.rttm')
+                assert file_hash(ref)==record['reference_sha256']
+                turns.extend(line for line in ref.read_bytes().splitlines() if line.strip())
+            assert (f.parent/'reference.txt').read_bytes()==b'\n'.join(turns)+b'\n'
         raw={r['uid']:r[key] for r in json.loads((path/'manifest.json').read_text())}
         assert raw=={r['uri']:r['input_sha256'] for r in data}
     return float(m[1])
@@ -311,21 +318,60 @@ array_conditions = [
     (6, 'SMS-WSJ test_eval92', '1/2/3/4/5/6', [16.3,15.4,3.45,.873], [1.2,1.3,.12,.019], [17.6,16.9,3.59,.896], [17.4,16.6,3.56,.891]),
     (7, 'Spatialized WSJ0-3Mix test', '1/2/3/4', [12.8,11.8,3.11,.791], [1.2,1.3,.16,.028], [14.3,13.4,3.31,.816], [14.0,13.0,3.27,.807]),
 ]
+def arraydps_full_summary(table, speakers, channels, independent=False):
+    suffix = '-independent' if independent else ''
+    scores = OUT/f'arraydps-table{table}{suffix}-scores'
+    trials = OUT/f'arraydps-table{table}-{"independent" if independent else "primary"}'
+    summary_path = scores/'summary.json'
+    if not summary_path.is_file():
+        return None
+    result=json.loads(summary_path.read_text())
+    assert result['full'] and result['files']==3000 and result['mode']=='five trials' and result['speakers']==speakers
+    protocol=json.loads((trials/'protocol.json').read_text())
+    assert protocol['independent']==independent and protocol['table']==table and protocol['channels']==channels
+    assert protocol['checkpoint_sha256']==file_hash(ROOT/'models/arraydps/model_ckpt.pt')
+    ds=ROOT/f'data/arraydps/merl-{speakers}mix-test'
+    roster=json.loads((ds/'manifest.json').read_text())
+    assert len(roster)==len({r['id'] for r in roster})==3000
+    for i, source in enumerate(roster):
+        assert source['index']==i
+        row=json.loads((scores/f'{i:04d}.json').read_text())
+        assert row['index']==i and row['id']==source['id'] and len(row['trials'])==5
+        assert row['input_manifest_sha256']==file_hash(ds/f'{i:04d}/manifest.json')
+        for j, trial in enumerate(row['trials']):
+            path=trials/f'{i:04d}'/f'trial{j}'/'recordings.json'
+            assert file_hash(path)==trial['trial_receipt_sha256']
+            generation=json.loads(path.read_text())
+            assert generation['mixture_sha256']==source['files']['mix']['sha256'] and generation['steps']==400
+            assert generation['guidance']=='paper C.2 equations 57 and 58' and generation['channels']==list(range(1,channels+1))
+            assert generation['executable']==protocol['executable']
+    return result
+
+
 for table, dataset, channels, means, stds, maxima, ml in array_conditions:
     metrics = ('SDR_dB', 'SI_SDR_dB', 'PESQ', 'eSTOI')
+    result = repeat = None
     if dataset.startswith('SMS-WSJ'):
         status, path = 'BLOCKED', 'arraydps-prior.pt'
         note = 'Missing 333 WSJ0 si_et_20 originals or the complete 1,332 observations and reverberant reference images.'
     else:
-        status, path = 'NOT_EVALUATED', 'arraydps-merl-cpu-smoke'
-        note = 'MERL provides the fixed room geometries and exact 3,000 test IDs. No complete five-trial raw run and scorer verification yet.'
-    for policy, targets in [('A mean of five', means), ('A-Max oracle best per metric', maxima), ('A-ML highest mixture reconstruction SNR', ml)]:
+        speakers=3 if table==7 else 2
+        result=arraydps_full_summary(table,speakers,len(channels.split('/')))
+        repeat=arraydps_full_summary(table,speakers,len(channels.split('/')),independent=True)
+        status, path = 'NOT_EVALUATED', 'arraydps-equations-cpu-smoke'
+        note = 'MERL test roster and public waveform controls available. Awaiting complete five-trial raw inference and scorer verification.'
+        if result is not None:
+            status, path = 'PROTOCOL_UNVERIFIED', f'arraydps-table{table}-scores'
+            note = 'All 3000 raw test observations scored. Authors did not release their four-metric scorer or its permutation and standard-deviation conventions.'
+    for policy, key, targets in [('A mean of five','mean',means), ('A-Max oracle best per metric','oracle_max',maxima), ('A-ML highest mixture reconstruction SNR','maximum_likelihood',ml)]:
         condition = f'Table {table}, ArrayDPS-{policy}, mics {channels}'
-        for metric, target in zip(metrics, targets):
-            add('arraydps', dataset, condition, metric, target, None, status, path, notes=note)
-        if policy == 'A mean of five':
-            for metric, target in zip(metrics, stds):
-                add('arraydps', dataset, condition, metric + '_within_mix_std', target, None, status, path, notes=note)
+        comparisons=[(metric,key,metric,target) for metric,target in zip(metrics, targets)]
+        if key=='mean':
+            comparisons.extend((metric,'mean_within_mixture_std',metric+'_within_mix_std',target) for metric,target in zip(metrics,stds))
+        for metric,statistic,label,target in comparisons:
+            add('arraydps',dataset,condition,label,target,result[metric][statistic] if result else None,status,path,
+                f'arraydps-table{table}-independent-scores' if repeat else '',notes=note,
+                independent_value=repeat[metric][statistic] if repeat else None)
 
 
 def dixtral_summary_score(name,expected_environments):
