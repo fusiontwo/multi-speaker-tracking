@@ -47,11 +47,7 @@ dicow|dicow-release|dicow-release-compact)
     [[ $stage != dicow-release* ]] || masks=diarizen-v1-release
     if [[ $stage == dicow-release-compact ]]; then
         "${guard[@]}" "$d" -m scripts.check_dicow_ctc_storage checkpoints/dicow_v3_3_turbo
-        mapfile -t ids < <("$p" -c 'import json;print(*[r["session"] for r in sorted(json.load(open("docs/rebuild/ami_sdm.json")),key=lambda r:r["frames"])],sep="\n")')
-        [[ ${#ids[@]} == 16 ]]
-        for sid in "${ids[@]}"; do
-            "${gpu[@]}" env HF_HUB_OFFLINE=1 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 "$d" -m evaluation.rebuild.ami_target_asr checkpoints/dicow_v3_3_turbo docs/rebuild/ami_sdm.json "$out/$masks" "$out/$stage" --paper-joint --waveforms "$ami" --only "$sid" --compact-ctc
-        done
+        "${gpu[@]}" env HF_HUB_OFFLINE=1 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 "$d" -m evaluation.rebuild.ami_target_asr checkpoints/dicow_v3_3_turbo docs/rebuild/ami_sdm.json "$out/$masks" "$out/$stage" --paper-joint --waveforms "$ami" --compact-ctc
     else
         "${gpu[@]}" env HF_HUB_OFFLINE=1 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 "$d" -m evaluation.rebuild.ami_target_asr checkpoints/dicow_v3_3_turbo docs/rebuild/ami_sdm.json "$out/$masks" "$out/$stage" --paper-joint --waveforms "$ami"
     fi ;;

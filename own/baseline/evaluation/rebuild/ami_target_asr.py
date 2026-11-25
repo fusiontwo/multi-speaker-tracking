@@ -16,7 +16,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("weights", "receipt", "activity", "output"):
         p.add_argument(k, type=Path)
-    p.add_argument("--only", help="Independently repeat one named meeting")
+    selection = p.add_mutually_exclusive_group()
+    selection.add_argument("--only", help="Independently repeat one named meeting")
+    selection.add_argument("--session-order", nargs="+", help="All 16 registered IDs in the requested inference order")
     p.add_argument("--compact-ctc", action="store_true", help="Size released CTC scratch by the original scored candidate count")
     p.add_argument(
         "--paper-joint",
@@ -38,14 +40,19 @@ def main():
         raise ValueError(
             "The input receipt must describe all registered AMI test meetings"
         )
-    if a.only and a.only not in {r["session"] for r in meetings}:
+    roster = {r["session"]: r for r in meetings}
+    if a.only and a.only not in roster:
         p.error("Meeting must be in the registered cohort")
+    if a.session_order and (len(a.session_order) != len(roster) or set(a.session_order) != roster.keys()):
+        p.error("The explicit order must contain each of the 16 test meetings exactly once")
+    ordered = ([roster[sid] for sid in a.session_order] if a.session_order
+               else sorted(meetings, key=lambda r: r["frames"]))
     model = None
     weights = {p.name: digest(p) for p in sorted(a.weights.glob("*.safetensors"))}
     ctc_source = digest(Path(__file__).resolve().parents[2] / "baselines/dicow/ctc_storage.py") if a.compact_ctc else None
     if not weights:
         raise ValueError(f"Missing model tensors: {a.weights}")
-    for meeting in sorted(meetings, key=lambda r: r["frames"]):
+    for meeting in ordered:
         sid = meeting["session"]
         if a.only and sid != a.only:
             continue
@@ -65,11 +72,16 @@ def main():
                 or previous["session"] != sid
                 or previous["source_sha256"] != source_sha
                 or previous["mask_sha256"] != mask_sha
-                or previous.get("model_sha256", weights) != weights
+                or previous.get("model_sha256") != weights
+                or (a.paper_joint or "device" in previous) and previous.get("device") != a.device
+                or previous.get("audio_seconds") != meeting["frames"] / 16000
                 or previous.get("ctc_storage_sha256") != ctc_source
                 or (
                     a.paper_joint
-                    and previous.get("mask_precision") != "author_rttm_milliseconds"
+                    and (previous.get("mask_precision") != "author_rttm_milliseconds"
+                         or previous.get("num_beams") != (5 if previous["timed_streams"] else None)
+                         or previous.get("ctc_weight") != (.2 if previous["timed_streams"] else None)
+                         or previous.get("target_batch") != 2)
                 )
             ):
                 raise ValueError(
@@ -101,6 +113,7 @@ def main():
             segments = serialized_diarization(segments)
         est = model.decode(audio, segments)
         row = est | {
+            "device": a.device,
             "session": sid,
             "audio_seconds": len(audio) / rate,
             "source_sha256": source_sha,

@@ -102,6 +102,11 @@ def export(grades, output):
                "native RTTM precision and author's public dscore invocation; eight-domain macro incomplete",path)
     path = CONFIRM/"dicow-archived-score.json"
     paired("dicow","v3.3 turbo, AMI EMMA, 16","tcpWER %","18.6",100*read(path)["summary"]["tcpWER"]["estimate"],"independent scoring of stored decoding",path)
+    path = CONFIRM/"dicow_mask_correction.json"
+    corrected = read(path)
+    paired("dicow","AMI EMMA, all 16 scored, both changed release-mask cases freshly decoded",
+           "tcpWER %","18.6",corrected["totals"]["after"]["tcpWER_percent"],
+           "frozen transcript reuse on 14 unchanged decoder inputs; all changed masks freshly decoded",path)
     for name,title,target in [("nemo-ami","AMI SDM, 16, 30.4s","11.14"),("nemo-nsf","NOTSOFAR single channel, 160, 30.4s","11.00"),
                               ("nemo_latency/ali-far_0.32/score","AliMeeting far, 20, 0.32s","11.60"),
                               ("nemo_latency/ali-far_0.64/score","AliMeeting far, 20, 0.64s","11.03")]:

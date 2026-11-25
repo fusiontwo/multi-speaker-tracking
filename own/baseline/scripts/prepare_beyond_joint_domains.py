@@ -52,7 +52,7 @@ def aishell_rows(receipt, manifest):
 
 
 def prepare(repo, out, ramc=None, ramc_receipt=None, aishell=None, aishell_receipt=None,
-            sdm=None, sdm_receipt=None):
+            sdm=None, sdm_receipt=None, ali=None, ali_receipts=None):
     out.mkdir(parents=True,exist_ok=True)
     train = json.loads(Path("results/audit_16/confirm_20261125/dover_original_ami/audio_mirror.json").read_text())
     waves = {r["session"]:r for r in train["files"]}
@@ -145,6 +145,17 @@ def prepare(repo, out, ramc=None, ramc_receipt=None, aishell=None, aishell_recei
             rows.extend(sdm_rows)
         test_groups.update("ami-sdm:"+sid for sid in held)
         transport["ami_sdm_training_receipt_sha256"] = digest(sdm_receipt)
+    if ali is not None:
+        from scripts.acquire_alimeeting_train_dev import validated_partition
+        ali_held = None
+        for split, receipt in zip(("train", "dev"), ali_receipts, strict=True):
+            restored, held_ali = validated_partition(split, ali / split / "meetings.jsonl", receipt)
+            if ali_held is not None and ali_held != held_ali:
+                raise ValueError("Different AliMeeting test population between acquisition receipts")
+            ali_held = held_ali
+            rows.extend(restored)
+            transport[f"alimeeting_{split}_receipt_sha256"] = digest(receipt)
+        test_groups.update("alimeeting-far:" + sid for sid in ali_held)
     by_split={k:{r["leakage_group"] for r in rows if r["split"]==k} for k in ("train","dev")}
     paths={k:{str(Path(p).resolve()) for r in rows if r["split"]==k for wave in r["recordings"] for p in wave["audio_paths"]} for k in by_split}
     if (by_split["train"] & by_split["dev"] or paths["train"] & paths["dev"] or
@@ -158,6 +169,8 @@ def prepare(repo, out, ramc=None, ramc_receipt=None, aishell=None, aishell_recei
         domains += ", plus the original AISHELL-4 training split"
     if sdm is not None:
         domains += ", plus the pinned 134/18 AMI SDM snapshot"
+    if ali is not None:
+        domains += ", plus the organizer AliMeeting far-field Train and Eval audio and TextGrids"
     return dict(ami_reference_revision=REV,ami_files=records,vox_manifest_sha256=digest(vox_manifest),
                 combined_sha256=digest(manifest),counts={f"{k}/{s}":v for (k,s),v in hist.items()},
                 extra_training_audio_excluded=sorted(set(waves)-set(source(repo,"lists/train.meetings.txt").decode().split())),
@@ -176,6 +189,8 @@ if __name__=="__main__":
     p.add_argument("--aishell-receipt", type=Path, help="Full-archive CRC and per-recording identity receipt")
     p.add_argument("--ami-sdm", type=Path, help="Restored SDM training and validation split directory")
     p.add_argument("--ami-sdm-receipt", type=Path)
+    p.add_argument("--ali", type=Path, help="Verified AliMeeting train and dev partition directory")
+    p.add_argument("--ali-receipts", type=Path, nargs=2, metavar=("TRAIN", "DEV"))
     a=p.parse_args()
     if bool(a.aishell) != bool(a.aishell_receipt):
         p.error("Supply both --aishell and --aishell-receipt")
@@ -183,6 +198,9 @@ if __name__=="__main__":
         p.error("Supply both --ramc and --ramc-receipt")
     if bool(a.ami_sdm)!=bool(a.ami_sdm_receipt):
         p.error("Supply both --ami-sdm and --ami-sdm-receipt")
-    result=prepare(a.source,a.directory,a.ramc,a.ramc_receipt,a.aishell,a.aishell_receipt,a.ami_sdm,a.ami_sdm_receipt)
+    if bool(a.ali) != bool(a.ali_receipts):
+        p.error("Supply both --ali and --ali-receipts")
+    result=prepare(a.source,a.directory,a.ramc,a.ramc_receipt,a.aishell,a.aishell_receipt,a.ami_sdm,a.ami_sdm_receipt,
+                   a.ali,a.ali_receipts)
     (a.directory/"cohort.json").write_text(json.dumps(result,indent=2)+"\n")
     print(result["counts"],result["extra_training_audio_excluded"])

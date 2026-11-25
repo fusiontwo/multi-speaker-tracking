@@ -38,6 +38,14 @@ def verify(directory):
         check(row["evidence"], row["evidence_sha256"])
         if row["grade"] != grades[row["model"]]["grade"]:
             raise ValueError(f"Score grade disagrees with ledger: {row['model']}")
+    corrected = directory / "dicow_mask_correction.json"
+    if any(Path(p).resolve() == corrected.resolve() for p in grades["dicow"]["evidence_sha256"]):
+        result = json.loads(corrected.read_text())
+        for row in result["sessions"].values():
+            check(row["archived_path"], row["archived_sha256"])
+            check(row["scored_path"], row["scored_sha256"])
+            for recording in row["fresh_decodes"]:
+                check(recording["path"], recording["sha256"])
     ihm = directory/"community_ihm_verified.json"
     if any(Path(name).resolve() == ihm.resolve() for name in grades["pyannote_community1"]["evidence_sha256"]):
         trial = json.loads(ihm.read_text())

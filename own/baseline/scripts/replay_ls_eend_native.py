@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 import h5py
 import hyperpyyaml
@@ -18,6 +19,14 @@ from baselines.ls_eend.ami import AMI_SHA256
 from baselines.ls_eend.run import UPSTREAM
 from evaluation.io import digest
 from evaluation.rebuild.benchmark import registered_ids
+
+
+def write_ami_8khz(path, audio):
+    # Regenerate each run independently. Previous snapshots can share immutable WAV inodes.
+    with TemporaryDirectory(dir=path.parent) as work:
+        fresh = Path(work) / path.name
+        sf.write(fresh, resample_poly(audio, 1, 2), 8000, subtype="PCM_16")
+        fresh.replace(path)
 
 
 def native_score(data, hyp, config, scorer):
@@ -80,7 +89,8 @@ def main():
     for sid in ids:
         src=Path("data_external/ami_ihm")/(sid+".flac"); audio,sr=sf.read(src,dtype="float32")
         if (sr,audio.ndim)!=(16000,1): raise ValueError("Wrong original headset format")
-        wav=args.work/(sid+".wav"); sf.write(wav,resample_poly(audio,1,2),8000,subtype="PCM_16")
+        wav=args.work/(sid+".wav")
+        write_ami_8khz(wav, audio)
         scp.append(f"{sid} {wav.resolve()}\n"); durations.append(f"{sid} {sf.info(wav).duration:.9f}\n")
         stream=json.loads((args.output.parent/"ls"/(sid+".json")).read_text())
         if digest(wav)!=stream["wav_8k_sha256"]: raise ValueError("Batch/stream input mismatch")

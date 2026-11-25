@@ -7,12 +7,11 @@ from pathlib import Path
 import h5py
 import numpy as np
 from scipy.optimize import linear_sum_assignment
-from scipy.signal import resample_poly
 import soundfile as sf
 import torch
 
 from evaluation.io import digest
-from scripts.replay_ls_eend_native import native_components, native_score
+from scripts.replay_ls_eend_native import native_components, native_score, write_ami_8khz
 
 
 def components(gold, hyp):
@@ -67,7 +66,7 @@ def main():
         if sr != 16000 or audio.ndim != 1:
             raise ValueError(src)
         wav = a.work/f"{sid}.wav"
-        sf.write(wav, resample_poly(audio,1,2), 8000, subtype="PCM_16")
+        write_ami_8khz(wav, audio)
         scp.append(f"{sid} {wav.resolve()}\n")
         durations.append(f"{sid} {sf.info(wav).duration:.9f}\n")
         feat = release.extract_fbank(str(wav), data["context_recp"], data["feat"]["win_length"], data["feat"]["hop_length"], data["feat_type"], data["subsampling"])

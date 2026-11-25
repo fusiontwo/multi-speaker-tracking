@@ -1210,3 +1210,34 @@ bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_community
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.compare_beyond_environments "$B/beyond_64_nsf" "$B/beyond_64_nsf_reverse" "$D/nsf-orders.json" --notsofar-order-logs "$B/beyond_64_nsf.log" "$B/beyond_64_nsf_reverse.log"
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.replay_mca_device_inputs MTG_32000 mc_rockfall_0 .runtime/audit16_mca_complete/kd/test/MTG_32000/mc_rockfall_0/adapted "$D/mca-device-inputs.json"
 ```
+
+DiCoW의 공식 배치에서 실제 입력이 바뀐 두 회의는 새 전사를 사용해 AMI 전체의 5초 tcpWER를 다시 채점한다. 나머지 14회의 이전 전사를 사용하기 전에 원 WAV와 FLAC의 모든 표본, 이전·현재의 BF16 마스크, 가중치 해시와 빔 설정을 검사한다. 두 설치의 전체 재추론은 각각 완주한 뒤 별도로 채점한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_dicow_mask_correction "$B" /tmp/dicow-mask-correction.json
+bash scripts/replay_audit_16.sh dicow-release-compact results/audit_16
+bash scripts/replay_audit_16.sh dicow-release-compact-score results/audit_16
+bash scripts/repeat_dicow_release.sh "$B/dicow_release_alt" ../../motivation_exp/runs/20261105_adversarial/.venv/bin/python
+```
+
+Beyond DER의 AliMeeting 원거리 배열은 주최측 8채널 정수 PCM의 평균을 24비트 FLAC에 그대로 보존한다. 원본 압축은 바이트 범위로 읽으며 체크섬을 끝까지 검증한다. 주최측의 고정된 TextGrid 변환 코드를 사용한다. 학습의 Train, 검증의 Eval, 최종 시험의 Test를 각각 별도 경로에 둔다.
+
+```bash
+B=results/audit_16/confirm_20261125
+A=data_external/alimeeting_train_dev
+T=results/audit_16/web/alimeeting_test.json
+for part in dev train; do
+    bash scripts/run_rebuild_guarded.sh .venv/bin/python -u -m scripts.acquire_alimeeting_train_dev "$part" "$A/$part" "$T" "$B/ali_original_$part.json"
+done
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.prepare_beyond_ali_test "$A/test" "$B/ali_original_far_mean.json" "$B/ali_far_test_native_refs.json"
+W=.runtime/audit16_beyond_64_pretrain/latest.pt
+E=.runtime/audit16_beyond_cpu_clean/bin/python
+for part in test dev; do
+    out="$B/beyond_64_ali_dev"
+    if [[ $part == test ]]; then out="$B/beyond_64_ali_far"; fi
+    bash scripts/run_rebuild_guarded.sh env PYTHONHASHSEED=23 MALLOC_ARENA_MAX=2 "$E" -u -m scripts.audit_beyond_count "$W" "$out" --dataset alimeeting-far --split "$part" --manifest "$A/$part/meetings.jsonl" --memory-efficient-attention --isolate-recordings --resume
+    bash scripts/run_rebuild_guarded.sh "$E" -m scripts.verify_beyond_native "$A/$part/meetings.jsonl" "$out" --dataset alimeeting-far
+done
+bash scripts/replay_beyond_four_domains.sh "$B" "$B/beyond_ami_vox_ramc_aishell_sdm_ali" .runtime/audit16_beyond_joint_training/six_domain_alpha1 --with-ami-sdm-and-alimeeting
+```

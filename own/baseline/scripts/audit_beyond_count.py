@@ -14,7 +14,8 @@ from baselines.beyond_der.train import select_recording
 from evaluation.io import digest, iter_jsonl, read_jsonl, write_jsonl
 from evaluation.metrics import diarization
 
-TEST_COUNTS = {"notsofar": 129, "voxconverse": 232, "aishell4": 20, "ami-sdm": 16, "ami-mix": 16, "alimeeting-near": 20, "magicdata-ramc": 43}
+TEST_COUNTS = {"notsofar": 129, "voxconverse": 232, "aishell4": 20, "ami-sdm": 16, "ami-mix": 16,
+               "alimeeting-near": 20, "alimeeting-far": 20, "magicdata-ramc": 43}
 
 
 def isolated(command, rows, predictions, contract):
@@ -78,7 +79,7 @@ def main():
     parser.add_argument("--manifest", type=Path, default=Path("results/manifests/sessions.jsonl"))
     parser.add_argument("--dataset", choices=TEST_COUNTS, default="notsofar")
     parser.add_argument("--split", choices=("test","dev"), default="test",
-                        help="The registered VoxConverse and publisher RAMC development splits are available.")
+                        help="Development partitions are registered for VoxConverse, RAMC and AliMeeting far.")
     parser.add_argument("--rescore-to", type=Path, help="Independently score saved predictions in output and write a separate report")
     parser.add_argument("--memory-efficient-attention", action="store_true")
     parser.add_argument("--reverse", action="store_true", help="Process the same registered recordings in reverse order")
@@ -88,11 +89,24 @@ def main():
     if args.resume and (not args.isolate_recordings or args.rescore_to):
         parser.error("--resume requires isolated inference")
     manifest = args.manifest
-    dev_counts = {"voxconverse":41,"magicdata-ramc":19}
+    dev_counts = {"voxconverse":41,"magicdata-ramc":19,"alimeeting-far":8}
     if args.split == "dev" and args.dataset not in dev_counts:
         parser.error("No registered development set for this dataset")
     cohort = [s for s in iter_jsonl(manifest) if s["dataset"] == args.dataset and s["split"] == args.split]
     sessions = {s["session"]: s for s in cohort}
+    if args.dataset == "alimeeting-far":
+        receipts = Path("results/audit_16/confirm_20261125")
+        receipt = receipts / ("ali_original_dev.json" if args.split == "dev" else "ali_far_test_native_refs.json")
+        release = json.loads(receipt.read_text())
+        if (release["split"] != args.split or digest(manifest) != release["manifest_sha256"]
+                or sessions.keys() != release["recordings"].keys() or sessions.keys() != release["annotations"].keys()):
+            raise ValueError("Different original AliMeeting partition or labels")
+        for sid, row in sessions.items():
+            mic, = row["recordings"]
+            path, = mic["audio_paths"]
+            audio = release["recordings"][sid]
+            if path != audio["path"] or mic["channels"] != 1 or digest(path) != audio["mono_sha256"]:
+                raise ValueError(f"Changed AliMeeting eight-channel mean in {sid}")
     if args.split == "dev" and args.dataset == "voxconverse":
         release = json.loads(Path("results/audit_16/web/beyond_voxconverse.json").read_text())
         original = release["sources"]["dev"]

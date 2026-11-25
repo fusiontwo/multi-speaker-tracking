@@ -19,7 +19,7 @@ def pcm(path):
     return dict(sample_rate=rate,channels=channels,frames=frames,int32le_pcm_sha256=h.hexdigest())
 
 
-def check(manifest, ramc_test=None, aishell_test=None):
+def check(manifest, ramc_test=None, aishell_test=None, ali_test=None):
     rows=read_jsonl(manifest)
     vox=read_jsonl("data_external/beyond_voxconverse/manifest.jsonl")
     tests=[s for s in vox if s["split"]=="test"]
@@ -59,6 +59,19 @@ def check(manifest, ramc_test=None, aishell_test=None):
             if digest(path) != meta["original_sha256"]:
                 raise ValueError(f"Changed original AISHELL-4 test audio: {sid}")
             tests.append(dict(dataset="aishell4",session=sid,split="test",recordings=[dict(audio_paths=[path])]))
+    ali_rows = [r for r in rows if r["dataset"] == "alimeeting-far"]
+    if bool(ali_rows) != bool(ali_test):
+        raise ValueError("The AliMeeting training inputs and held-out test means must be provided together")
+    if ali_test:
+        recorded = json.loads(ali_test.read_text())["recordings"]
+        original = json.loads(Path("results/audit_16/web/alimeeting_test.json").read_text())
+        if original["references"].keys() != recorded.keys() or len(recorded) != 20:
+            raise ValueError("Different publisher AliMeeting test roster")
+        for sid, item in recorded.items():
+            if (item["original_sha256"] != original["audio"][item["member"]]["archive_member_sha256"]
+                    or digest(item["path"]) != item["mono_sha256"] or any(r["session"] == sid for r in ali_rows)):
+                raise ValueError(f"Changed or reused AliMeeting test audio {sid}")
+            tests.append(dict(dataset="alimeeting-far", session=sid, split="test", recordings=[dict(audio_paths=[item["path"]])]))
     by_digest=defaultdict(list)
     inventory={}
     for s in rows+tests:
@@ -69,6 +82,11 @@ def check(manifest, ramc_test=None, aishell_test=None):
         if identity in inventory:
             raise ValueError("Repeated corpus recording")
         inventory[identity]=dict(path=path,split=s["split"],**result)
+        if s["dataset"] == "alimeeting-far" and s["split"] == "test":
+            item = recorded[s["session"]]
+            if (result["sample_rate"], result["channels"], result["frames"], result["int32le_pcm_sha256"]) != (
+                    16000, 1, item["frames"], item["mono_int32le_sha256"]):
+                raise ValueError(f"Changed original eight-channel mean in {identity}")
         by_digest[result["sample_rate"],result["channels"],result["frames"],result["int32le_pcm_sha256"]].append(identity)
         if s["dataset"] == "aishell4" and s["split"] == "test":
             downmix = roster["meetings"][s["session"]]
@@ -82,6 +100,8 @@ def check(manifest, ramc_test=None, aishell_test=None):
         expected = (expected[0]+191, expected[1]+20)
     if sdm_rows:
         expected = (expected[0]+152, expected[1]+16)
+    if ali_test:
+        expected = (expected[0]+len(ali_rows), expected[1]+20)
     if (len(rows),len(tests))!=expected or duplicates:
         raise ValueError(f"Incorrect roster or shared complete decoded audio across partitions: {duplicates}")
     scope = "Full decoded waveform equality at native sample rate/channels. "
@@ -98,8 +118,9 @@ if __name__=="__main__":
     p.add_argument("output",type=Path)
     p.add_argument("--ramc-test",type=Path)
     p.add_argument("--aishell-test",type=Path,help="Independent 8-channel downmix receipt on all original test recordings")
+    p.add_argument("--ali-test",type=Path,help="Eight-channel means verified against the original AliMeeting test archive")
     a=p.parse_args()
-    report=check(a.manifest,a.ramc_test,a.aishell_test)
+    report=check(a.manifest,a.ramc_test,a.aishell_test,a.ali_test)
     with a.output.open("x") as f:
         json.dump(report,f,indent=2)
         f.write("\n")
