@@ -11,13 +11,15 @@ import torch
 
 parser = argparse.ArgumentParser()
 parser.add_argument('model', choices=['community', 'diarizen', 'diarizen-v2'])
-parser.add_argument('mode', choices=['smoke', 'sdm', 'ihm'])
+parser.add_argument('mode', choices=['smoke', 'sdm', 'ihm', 'aishell4', 'alimeeting'])
 parser.add_argument('output', type=Path)
 parser.add_argument('--diarizen-batch', type=int, help='memory-only segmentation and embedding minibatch override')
 args = parser.parse_args()
 base = Path(__file__).resolve().parents[1]
 root = (base / '.artifacts').resolve()
 args.output.mkdir(parents=True, exist_ok=False)
+if args.model == 'community' and args.mode in ('aishell4','alimeeting'):
+    parser.error('this corpus option uses the DiariZen reference protocol')
 if args.model != 'community' and args.mode == 'ihm':
     parser.error('DiariZen reports AMI-SDM')
 if args.model == 'community':
@@ -38,6 +40,23 @@ else:
 records = []
 if args.mode == 'smoke':
     inputs = [('EN2002a_30s', root / 'src/diarizen/example/EN2002a_30s.wav')]
+elif args.mode in ('aishell4','alimeeting'):
+    corpus = 'AISHELL4' if args.mode=='aishell4' else 'AliMeeting'
+    reference = root/'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test'/corpus
+    ids=[line.split()[0] for line in (reference/'wav.scp').read_text().splitlines()]
+    assert len(set(ids))==len(ids)==20
+    inputs=[]
+    for uri in ids:
+        if args.mode=='alimeeting':
+            if not (root/'data/alimeeting/manifest.json').is_file():raise RuntimeError('unverified archive')
+            path=root/'data/alimeeting/far'/(uri+'.flac')
+        else:
+            raw=root/'data/aishell4/test/wav'/(uri+'.flac')
+            path=args.output/(uri+'.flac')
+            subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(raw),'-af',
+                            'pan=mono|c0<c0+c1+c2+c3+c4+c5+c6+c7','-c:a','flac',
+                            '-sample_fmt','s32','-bits_per_raw_sample','24',str(path)],check=True)
+        inputs.append((uri,path))
 else:
     rows = json.loads((root / 'data/ami/manifest.json').read_text())
     rows = [r for r in rows if r['channel'] == args.mode]
@@ -80,7 +99,8 @@ if args.model == 'community':
     (args.output / 'score.json').write_text(json.dumps(score,indent=2)+'\n')
     print(score)
 else:
-    ref = root / 'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI/rttm'
+    corpus={'sdm':'AMI','aishell4':'AISHELL4','alimeeting':'AliMeeting'}[args.mode]
+    ref = root / 'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test' / corpus / 'rttm'
     score_py = root / 'src/diarizen/dscore/score.py'
     cmd = [sys.executable, str(score_py), '-r', str(ref), '-s',
            *map(str, sorted(args.output.glob('*.rttm'))), '--collar', '0', '--n_digits', '5']

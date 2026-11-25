@@ -6,16 +6,21 @@ import subprocess
 import sys
 
 parser = argparse.ArgumentParser()
-parser.add_argument('channel',choices=['smoke','pair','sdm','ihm'])
+parser.add_argument('channel',choices=['smoke','pair','sdm','ihm','ali-far','ali-near','nsf-sc'])
 parser.add_argument('output',type=Path)
-parser.add_argument('--latency', choices=['30.4','1.04','0.32'],default='30.4')
+parser.add_argument('--latency', choices=['30.4','1.04','0.64','0.32'],default='30.4')
 args = parser.parse_args()
 root = (Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 args.output = args.output.resolve()
 args.output.mkdir(parents=True,exist_ok=False)
-rows = json.loads((root/'data/ami/manifest.json').read_text())
-selected = [r for r in rows if r['channel']==('sdm' if args.channel in ('smoke','pair') else args.channel)]
-assert len(selected)==16 and len({r['session'] for r in selected})==16
+if args.channel.startswith(('ali-','nsf-')):
+    rows = json.loads((root/'data/nemotron-eval/manifest.json').read_text())
+    selected = [r for r in rows if r['condition']==args.channel]
+    assert len(selected)==(160 if args.channel=='nsf-sc' else 20)
+else:
+    rows = json.loads((root/'data/ami/manifest.json').read_text())
+    selected = [r for r in rows if r['channel']==('sdm' if args.channel in ('smoke','pair') else args.channel)]
+    assert len(selected)==16 and len({r['session'] for r in selected})==16
 if args.channel=='smoke':
     selected=selected[:1]
 elif args.channel=='pair':
@@ -25,14 +30,15 @@ with manifest.open('w') as f:
     for row in selected:
         uri=row['session']
         # NeMo matches the RTTM URI to the basename of the recording.
-        wav = args.output/(uri+'.wav')
-        wav.symlink_to(root/'data/ami'/row['file'])
-        ref=root/'src/forced/AMI/test'/(uri+'.rttm')
+        source = root/'data/ami'/row['file']
+        wav = args.output/(uri+source.suffix)
+        wav.symlink_to(source)
+        ref=Path(row['ref']) if 'ref' in row else root/'src/forced/AMI/test'/(uri+'.rttm')
         assert ref.is_file()
         f.write(json.dumps(dict(audio_filepath=str(wav),offset=0,
             duration=min(30,row['frames']/16000) if args.channel in ('smoke','pair') else row['frames']/16000,
             rttm_filepath=str(ref),text='-',label='infer'))+'\n')
-fifo,chunk,right,update={'30.4':(40,340,40,300),'1.04':(264,9,4,222),'0.32':(264,3,1,222)}[args.latency]
+fifo,chunk,right,update={'30.4':(40,340,40,300),'1.04':(264,9,4,222),'0.64':(264,6,2,222),'0.32':(264,3,1,222)}[args.latency]
 script=root/'src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py'
 cmd=[sys.executable,str(script),'model_path='+str(root/'models/nemotron/Nemotron-3-Diarization.nemo'),
      'dataset_manifest='+str(manifest),'batch_size=32','collar=0','ignore_overlap=false','precision=bf16',

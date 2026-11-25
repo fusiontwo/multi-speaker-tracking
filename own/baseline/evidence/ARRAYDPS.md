@@ -1,0 +1,13 @@
+# ArrayDPS의 SMS-WSJ 전체 평가 자료 확인
+
+논문 Table 1의 ArrayDPS-A는 2화자 SMS-WSJ에서 여섯 마이크 중 1·3·5번을 사용합니다. 공개된 체크포인트로 저자 데모 혼합음의 8,192샘플을 새로 추론했습니다. 데모 WAV는 단일 채널입니다. 전체 분리 실행 전 데이터 검사 결과 이 작업 공간에서 완전한 observation/early/tail 세트를 갖춘 혼합음은 0/1,332개였습니다. [저자 코드](https://github.com/ArrayDPS/ArrayDPS) · [원 논문](https://arxiv.org/abs/2505.05657v3)
+
+| 확인한 배포처 | 확인 결과 |
+|---|---|
+| SMS-WSJ 원저자 | 공개 Makefile은 Zenodo의 RIR과 사용자가 제공하는 WSJ 원음을 조합합니다. 저자 코드의 평가 인덱스는 WSJ0 `si_et_20.ndx`의 333발화입니다. [생성 규칙](https://github.com/fgnt/sms_wsj/blob/master/Makefile) · [WSJ 인덱스 선택 코드](https://github.com/fgnt/sms_wsj/blob/master/sms_wsj/database/wsj/create_json.py) |
+| Paderborn / Zenodo | 50.8 GB, 5개 분할 파일입니다. FGNT Makefile은 이를 RIR 디렉터리에 풉니다. [배포 레코드](https://zenodo.org/records/3517889) |
+| ArrayDPS 저자 데모 | Git 트리에서 `demo_results/mixture/smswsj` 아래 혼합음 8개를 확인했습니다. [데모 트리](https://github.com/ArrayDPS/ArrayDPSDemo/tree/main/demo_results/mixture/smswsj) |
+| Hugging Face | `SMS-WSJ` 및 `sms_wsj` 검색 결과는 0건이었습니다. `6PK/wsj02mix`의 2,331,677,019바이트 ZIP에서 중앙 디렉터리 29,576개 항목을 조회했습니다. `si_et_20` 또는 저자 예제 발화 `442c040o`와 일치하는 경로는 0개였습니다. `hyk5007/WSJ0-CHIME3`의 공개 트리에는 `.gitattributes`만 있었습니다. [확인한 ZIP 배포본](https://huggingface.co/datasets/6PK/wsj02mix/tree/c07686ed59d54f6603d65f1caf326a77fd99774d) |
+| LDC | 공식 WSJ0 배포에는 5천 단어와 2만 단어 평가 원음이 포함됩니다. 이용 계약 및 접근 권한이 필요한 자료입니다. 현재 제공된 경로 및 권한으로 원본을 확보할 수 없었습니다. [LDC93S6A](https://catalog.ldc.upenn.edu/products/LDC93S6A) · [NIST 1992 평가 디렉터리 설명](https://catalog.ldc.upenn.edu/docs/LDC93S6B/csrnov92.html) |
+
+현재 판정은 데이터 단계의 **BLOCKED**입니다. 완전한 SMS-WSJ test_eval92 또는 공식 생성에 사용할 수 있는 WSJ 원음이 있으면 [전체 분리 레시피](../recipes/arraydps_full.sh)로 진행할 수 있습니다. 검색 API와 ZIP 디렉터리 조사 결과는 [실행 증거 압축 파일](execution.tar.gz)의 docs 아래에 있습니다.

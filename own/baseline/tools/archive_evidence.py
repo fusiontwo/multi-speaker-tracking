@@ -1,0 +1,64 @@
+"""Snapshot locally generated records and input manifests, keeping large waveforms and tensors in place."""
+import gzip
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import tarfile
+
+base=Path(__file__).resolve().parents[1]
+root=(base/'.artifacts').resolve()
+dest=base/'evidence'
+dest.mkdir(exist_ok=True)
+def sha(path):
+    with path.open('rb') as f:
+        return hashlib.file_digest(f,'sha256').hexdigest()
+def redact(data):
+    data=re.sub(rb'(https?://[^\s"\x27?]+)\?[^\s"\x27]+',rb'\1?[parameters omitted]', data)
+    return re.sub(rb'(?i)(bearer\s+|hf_)[a-z0-9_.=-]{15,}',b'[credential omitted]',data)
+def archive(name,members):
+    checks=[]
+    # Stable member metadata keeps unchanged evidence byte-identical.
+    with (dest/name).open('wb') as raw,gzip.GzipFile(fileobj=raw,mode='wb',mtime=0,filename='') as gz,tarfile.open(fileobj=gz,mode='w|') as tar:
+        for key,p,filter_log in sorted(members):
+            data=p.read_bytes()
+            saved=redact(data) if filter_log else data
+            info=tarfile.TarInfo(key)
+            info.size=len(saved)
+            tar.addfile(info,io.BytesIO(saved))
+            checks.append(dict(member=key,raw_sha256=hashlib.sha256(data).hexdigest(),
+                               archived_sha256=hashlib.sha256(saved).hexdigest()))
+    return checks
+
+members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
+for pattern in ['*.log','score.json','recordings.json','*.rttm','command.json','audio.jsonl','dscore.txt','preprocessing.sha256','*_results.json','answer.json','predictions.jsonl']:
+    for p in (root/'outputs').rglob(pattern):
+        if p.is_file() and not p.is_symlink():
+            members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
+for p in (root/'outputs').glob('spatex-gpu-regenerated/metrics/*.txt'):
+    members.append((str(p.relative_to(root)),p,False))
+for p in (root/'outputs').glob('moss-aishell-*/*.json'):
+    members.append((str(p.relative_to(root)),p,False))
+inputs=[p for p in (root/'data').glob('*/manifest.json')]
+inputs.extend((root/'data/nemotron-eval').glob('*.json'))
+for p in set(inputs):
+    members.append((str(p.relative_to(root)),p,False))
+for name in ('arraydps-web-probe','wsj0-2mix-zip','sms-wsj-hub-search'):
+    p=root/'docs'/(name+'.json')
+    if p.is_file():members.append((str(p.relative_to(root)),p,False))
+checks=archive('execution.tar.gz',set(members))
+(dest/'execution-members.json').write_text(json.dumps(checks,indent=2)+'\n')
+paper=[dict(file=p.name,sha256=sha(p)) for p in sorted((root/'docs').glob('*.pdf'))]
+(dest/'paper-files.json').write_text(json.dumps(paper,indent=2)+'\n')
+# Do not traverse symlinks to input audio. Include every generated binary and keep its recovery path.
+files=[]
+for p in sorted((root/'outputs').rglob('*')):
+    if p.is_symlink() or not p.is_file():
+        continue
+    if p.suffix in ('.h5','.npz','.pt','.wav','.flac','.zst') or 'per_scene' in p.parts:
+        if 'spatex-regenerated/data' in str(p) and p.suffix=='.wav':
+            continue
+        files.append(dict(file=str(p.relative_to(root)),bytes=p.stat().st_size,sha256=sha(p)))
+(dest/'output-files.json').write_text(json.dumps(files,indent=2)+'\n')
+print(len(checks),'archived members;',len(files),'external generated files;',sha(dest/'execution.tar.gz'))

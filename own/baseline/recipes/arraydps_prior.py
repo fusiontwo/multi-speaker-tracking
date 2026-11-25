@@ -1,11 +1,15 @@
 """Exercise the author's released EMA diffusion prior on the mono author demo mixture."""
 from pathlib import Path
+import argparse
 import sys
 import torch
 import torchaudio
 from omegaconf import OmegaConf
 
 root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
+parser=argparse.ArgumentParser()
+parser.add_argument('output',type=Path)
+output=parser.parse_args().output
 src=root/'src/arraydps'
 sys.path.insert(0,str(src))
 from src.models.unet_wav import UNet1d
@@ -19,5 +23,6 @@ assert sr==8000 and x.shape[0]==1
 with torch.inference_mode():
     y=net(x[:,:8192],torch.zeros(1,1))
 assert torch.isfinite(y).all()
-torch.save(y,root/'outputs/arraydps-prior.pt')
+with output.open('xb') as f:
+    torch.save(y,f)
 print('input',tuple(x.shape),'prior output',tuple(y.shape))

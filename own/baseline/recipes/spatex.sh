@@ -7,7 +7,7 @@ case "$mode" in
     regenerated) count=500; sets=(1_4ch_fixed 3_var_match 4_var_unmatch);;
     *) exit 2;;
 esac
-run="$root/outputs/spatex-$mode"
+run=${2:-"$root/outputs/spatex-$mode"}
 mkdir "$run"
 src="$root/src/spatex"
 cd "$src"

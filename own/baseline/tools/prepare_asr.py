@@ -1,5 +1,7 @@
 """Use the authors' Lhotse fork to build the scored test cutsets from raw assets."""
 import argparse
+import hashlib
+import json
 from pathlib import Path
 import sys
 import zipfile
@@ -26,7 +28,11 @@ def build(rec,sup,mic,name):
 def make_ami():
     ids=set(ami.PARTITIONS['full-corpus-asr']['test'])
     rawdir=ROOT/'data/asr-ami'
-    with zipfile.ZipFile(ROOT/'docs/ami-anno.zip') as z:
+    archive = ROOT/'docs/ami-anno.zip'
+    lock = json.loads((BASE/'locks/ami-annotations.json').read_text())
+    if archive.stat().st_size != lock['bytes'] or hashlib.sha256(archive.read_bytes()).hexdigest() != lock['sha256']:
+        raise ValueError('Unexpected AMI manual annotation archive')
+    with zipfile.ZipFile(archive) as z:
         for entry in z.infolist():
             p=Path(entry.filename)
             if entry.filename=='corpusResources/meetings.xml' or (

@@ -10,11 +10,11 @@ index d4b9a1e..c3d2a10 100644
 +import tensorstore as ts
  from . import model_hparams
  from . import phasecoder_model
- 
+
 @@ -71,13 +71,24 @@ def load_model(
    # Get abstract state for restoring.
    graphdef, abstract_state = nnx.split(model)
- 
+
 -  checkpointer = ocp.StandardCheckpointer()
 -  restored_state = checkpointer.restore(
 -      str(checkpoint_path),
@@ -42,27 +42,39 @@ index d4b9a1e..c3d2a10 100644
 +  model = nnx.merge(graphdef, abstract_state)
    print("Model loaded successfully.")
    return model
- 
+
 diff --git a/phasecoder_jax/phasecoder_model.py b/phasecoder_jax/phasecoder_model.py
-index bf62c14..e8822c6 100644
+index bf62c14..a7991e0 100644
 --- a/phasecoder_jax/phasecoder_model.py
 +++ b/phasecoder_jax/phasecoder_model.py
 @@ -63,12 +63,16 @@ class SinusoidalPositionalEncoding(nnx.Module):
      pe_np = _generate_sinusoidal_encoding(self.embedding_dim, self.max_len)
- 
+
      # Store as a JAX array, which is not learnable.
 -    self.pe = nnx.Variable(pe_np, collection="buffers")
 +    self.pe = nnx.Variable(jnp.asarray(pe_np, dtype=jnp.float32), collection="buffers")
- 
+
    def __call__(self, x: jnp.ndarray) -> jnp.ndarray:
      seq_len = x.shape[1]
- 
+
 -    return x + self.pe.value[:, :seq_len, :]
 +    pe = self.pe.value
 +    if seq_len > pe.shape[1]:
 +      extended = _generate_sinusoidal_encoding(self.embedding_dim, seq_len)
 +      pe = jnp.concatenate((pe, jnp.asarray(extended[:, pe.shape[1]:], pe.dtype)), axis=1)
 +    return x + pe[:, :seq_len, :]
- 
+
  
  class SinusoidalPositionalEncodingFrames(nnx.Module):
+@@ -222,8 +226,9 @@ class PhasecoderModel(nnx.Module, pytree=False):
+
+     # Repeat the mic positional embedding num_frames times.
+     mic_positional_embedding = mic_positional_embedding[:, :num_mics, :]
+-    mic_positional_embedding = jnp.repeat(
+-        mic_positional_embedding, num_frames, axis=1
++    # Patches flatten (frame, microphone), so each frame needs the full array.
++    mic_positional_embedding = jnp.tile(
++        mic_positional_embedding, (1, num_frames, 1)
+     )
+
+     # We want each patch to have mag and phase components from one mic.

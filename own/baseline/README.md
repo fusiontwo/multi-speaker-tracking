@@ -2,6 +2,8 @@
 
 평가 단위는 모델, 체크포인트, 데이터셋과 split, 평가 조건의 조합입니다. 허용 오차와 독립 재실행 요건은 원본 오디오 평가 전에 커밋한 [판정 기준](PROTOCOL.md)에 있습니다. 모델별 소스와 모든 가중치 SHA-256은 [검증표](evidence/CATALOG.md), 초기화 전 자료 위치와 검증 결과는 [백업 기록](evidence/backup.json)에 있습니다.
 
+[10종 검증 결과](REPORT.md) · [조건별 성능 CSV](evidence/results.csv) · [로그 및 원본 출력 목록](evidence/execution-members.json)
+
 ## 소스와 환경 복구
 
 이 작업 공간의 `.artifacts`는 새로 구성한 실험 저장소를 가리킵니다. 원본 소스는 `src`, 체크포인트는 `models`, 원본 데이터와 정답은 `data`, 환경은 `env`, 실행별 출력과 로그는 각각 `outputs`, `logs` 아래에 있습니다. 새 장비에서는 Python 3.11 이상, Git, ffmpeg, uv를 준비하고 아래 명령을 빈 작업 공간에서 실행합니다. Community-1은 Hugging Face의 모델 이용 조건을 승인한 계정 토큰이 필요합니다.
@@ -58,7 +60,7 @@ export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
 bash recipes/moss_aishell.sh "$r/outputs/new-moss-aishell"
 bash recipes/spatex.sh regenerated
 PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder_example.py "$r/outputs/new-phase-example.npz"
-"$r/env/arraydps/bin/python" recipes/arraydps_prior.py
+"$r/env/arraydps/bin/python" recipes/arraydps_prior.py "$r/outputs/new-arraydps-prior.pt"
 bash recipes/arraydps_full.sh /path/to/SMS-WSJ "$r/outputs/new-arraydps"
 ```
 

@@ -1,4 +1,4 @@
-"""Check out immutable upstream trees and apply the two recorded compatibility fixes."""
+"""Check out immutable upstream trees and apply the recorded upstream fixes."""
 import argparse
 import json
 from pathlib import Path
@@ -42,7 +42,7 @@ if __name__ == '__main__':
     parser.add_argument('models',nargs='*')
     args=parser.parse_args()
     root=(BASE/'.artifacts').resolve()
-    for kind in ('src','logs','outputs','models','data','env'):
+    for kind in ('src','logs','outputs','models','data','env','docs'):
         (root/kind).mkdir(parents=True,exist_ok=True)
     for key in args.models or LOCK:
         checkout(key,root)
