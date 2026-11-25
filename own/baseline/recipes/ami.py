@@ -186,6 +186,7 @@ for uri, path in inputs:
         (args.output/'preload-parity.json').write_text(json.dumps(dict(uri=uri,direct=str(args.compare_first/hyp.name),
             sha256=hashlib.sha256(direct).hexdigest()),indent=2)+'\n')
     records.append(dict(uri=uri, seconds=time.monotonic()-start,
+                        device='cuda' if torch.cuda.is_available() else 'cpu', torch=str(torch.__version__),
                         input_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                         output_sha256=hashlib.sha256(hyp.read_bytes()).hexdigest()))
     temporary = record_path.with_suffix('.json.partial')
@@ -216,5 +217,8 @@ else:
     score_py = root / 'src/diarizen/dscore/score.py'
     cmd = [sys.executable, str(score_py), '-r', str(ref), '-s',
            *map(str, sorted(args.output.glob('*.rttm'))), '--collar', '0', '--n_digits', '15']
-    with (args.output / 'dscore.txt').open('w') as f:
+    score_path = args.output / 'dscore.txt'
+    pending = score_path.with_suffix('.txt.partial')
+    with pending.open('w') as f:
         subprocess.run(cmd,stdout=f,check=True)
+    pending.replace(score_path)
