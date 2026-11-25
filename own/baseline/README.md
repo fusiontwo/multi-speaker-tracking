@@ -1,41 +1,5 @@
 # 공식 음성 베이스라인 재현
 
-### PhaseCoder의 방위각과 원음 검증
-
-아래 명령은 배포 가중치로 독립 방위각 대조와 논문 Figure 4 궤적 대조를 실행합니다. 입력은 새로 확보한 WSJ0 개발 음원과 LOCATA 발행처 원음입니다. RSL 명령은 방위각 검증을 마친 배포 모델에 PCM16의 full-scale 변환을 적용합니다. 모드별 WebRTC 점수는 발화 마스크가 확인될 때까지 진단값으로 기록합니다.
-
-```bash
-r=$(realpath .artifacts)
-export PYTHONPATH="$r/src/phasecoder" JAX_PLATFORMS=cpu
-py="$r/env/phasecoder/bin/python"
-"$py" recipes/phasecoder_release_layout.py direction_control "$r/outputs/new-phase-directions"
-"$r/env/data/bin/python" tools/prepare_phase_trajectory.py
-"$r/env/community/bin/python" tools/phasecoder_figure4.py
-"$r/env/data/bin/python" tools/prepare_phase_trajectory.py --recording eval/recording4
-"$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4"
-"$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4-clock" --plot-clock
-"$py" recipes/phasecoder_release_layout.py rsl "$r/outputs/new-phase-rsl" --fractional-pcm
-"$r/env/community/bin/python" recipes/phasecoder_rsl_vad_diagnostic.py "$r/outputs/new-phase-rsl" --appendix-grid
-"$r/env/community/bin/python" recipes/phasecoder_rsl_spoken_directions.py --run "$r/outputs/new-phase-rsl" --appendix-grid --output "$r/outputs/new-phase-rsl/conditional.json"
-"$py" recipes/phasecoder_release_layout.py locata "$r/outputs/new-phase-locata" --fractional-pcm
-"$r/env/community/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/new-phase-locata" --appendix-grid
-"$py" recipes/phasecoder_release_layout.py rsl_dev "$r/outputs/new-phase-rsl-development" --fractional-pcm
-"$py" recipes/phasecoder_rsl_dev_summary.py "$r/outputs/new-phase-rsl-development" --appendix-grid
-```
-
-현재 장비에서는 새로 받은 NSF-QA 원음 160개와 LOCATA Figure 4 기록 5개를 영구 디스크에 원본 바이트 그대로 복구 가능한 zstd 파일로 보존했습니다. 재부팅 후 임시 파일시스템의 원음을 다시 열 때는 다음 명령을 사용합니다. 해시는 공식 LFS 또는 원본 ZIP 구성원과 대조합니다.
-
-```bash
-python3 tools/cache_official_audio.py nsf-audio
-python3 tools/cache_official_audio.py phase-locata-task3
-```
-
-두 번째 DiariZen AISHELL-4 실행의 SoX 출력을 복구하려면 아래 명령을 실행합니다. 첫 원음 실행의 FLAC과 보존한 1바이트 단위 PCM 차이로 독립 실행의 FLAC을 복원하고, 전처리 당시의 SHA-256을 대조합니다.
-
-```bash
-"$r/env/diarizen-independent/bin/python" tools/cache_sox_renders.py diarizen-independent-aishell4
-```
-
 평가 단위는 모델, 체크포인트, 데이터셋과 split, 평가 조건의 조합입니다. 허용 오차와 독립 재실행 요건은 원본 오디오 평가 전에 커밋한 [판정 기준](PROTOCOL.md)에 있습니다. 모델별 소스와 모든 가중치 SHA-256은 [검증표](evidence/CATALOG.md), 초기화 전 자료 위치와 검증 결과는 [백업 기록](evidence/backup.json)에 있습니다.
 
 [10종 검증 결과](REPORT.md) · [조건별 성능 CSV](evidence/results.csv) · [로그 및 원본 출력 목록](evidence/execution-members.json)
@@ -105,6 +69,44 @@ SPATEX는 검증한 LibriSpeech test-clean을 `data/libri-verified/LibriSpeech/t
 ## 백업
 
 초기화 전 Git HEAD는 `1422325c48361e3fbfa67538d5831c5edb525ceb`입니다. 백업 디렉터리의 `history.bundle`에는 저장소의 전체 참조가, `tree`에는 기존 작업 파일이, `store.tar.zst`에는 당시 외부 저장소 내용이 들어 있습니다. 복구 시 별도 빈 디렉터리에 Git bundle을 clone하고, 보존할 실험 파일은 그곳에 압축 해제할 수 있습니다.
+
+### 이 장비의 원음 복구
+
+현재 장비에서는 새로 받은 NSF-QA 원음 160개와 LOCATA Figure 4 기록 5개를 영구 디스크에 원본 바이트 그대로 복구 가능한 zstd 파일로 보존했습니다. 재부팅 후 임시 파일시스템의 원음을 다시 열 때는 다음 명령을 사용합니다. 해시는 공식 LFS 또는 원본 ZIP 구성원과 대조합니다.
+
+```bash
+python3 tools/cache_official_audio.py nsf-audio
+python3 tools/cache_official_audio.py phase-locata-task3
+```
+
+두 번째 DiariZen AISHELL-4 실행의 SoX 출력을 복구하려면 아래 명령을 실행합니다. 첫 원음 실행의 FLAC과 보존한 1바이트 단위 PCM 차이로 독립 실행의 FLAC을 복원하고, 전처리 당시의 SHA-256을 대조합니다.
+
+```bash
+"$r/env/diarizen-independent/bin/python" tools/cache_sox_renders.py diarizen-independent-aishell4
+```
+
+## PhaseCoder의 방위각과 원음 검증
+
+아래 명령은 배포 가중치로 독립 방위각 대조와 논문 Figure 4 궤적 대조를 실행합니다. 입력은 새로 확보한 WSJ0 개발 음원과 LOCATA 발행처 원음입니다. RSL 명령은 방위각 검증을 마친 배포 모델에 PCM16의 full-scale 변환을 적용합니다. 모드별 WebRTC 점수는 발화 마스크가 확인될 때까지 진단값으로 기록합니다.
+
+```bash
+r=$(realpath .artifacts)
+export PYTHONPATH="$r/src/phasecoder" JAX_PLATFORMS=cpu
+py="$r/env/phasecoder/bin/python"
+"$py" recipes/phasecoder_release_layout.py direction_control "$r/outputs/new-phase-directions"
+"$r/env/data/bin/python" tools/prepare_phase_trajectory.py
+"$r/env/community/bin/python" tools/phasecoder_figure4.py
+"$r/env/data/bin/python" tools/prepare_phase_trajectory.py --recording eval/recording4
+"$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4"
+"$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4-clock" --plot-clock
+"$py" recipes/phasecoder_release_layout.py rsl "$r/outputs/new-phase-rsl" --fractional-pcm
+"$r/env/community/bin/python" recipes/phasecoder_rsl_vad_diagnostic.py "$r/outputs/new-phase-rsl" --appendix-grid
+"$r/env/community/bin/python" recipes/phasecoder_rsl_spoken_directions.py --run "$r/outputs/new-phase-rsl" --appendix-grid --output "$r/outputs/new-phase-rsl/conditional.json"
+"$py" recipes/phasecoder_release_layout.py locata "$r/outputs/new-phase-locata" --fractional-pcm
+"$r/env/community/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/new-phase-locata" --appendix-grid
+"$py" recipes/phasecoder_release_layout.py rsl_dev "$r/outputs/new-phase-rsl-development" --fractional-pcm
+"$py" recipes/phasecoder_rsl_dev_summary.py "$r/outputs/new-phase-rsl-development" --appendix-grid
+```
 
 ## 논문 설정으로 실행하는 추가 명령
 
@@ -183,6 +185,7 @@ python tools/fetch_dataset.py locks/voxconverse-audio.json "$r/data/voxconverse"
 "$r/env/moss/bin/python" recipes/moss_release_eval.py alimeeting "$r/outputs/new-moss-ali"
 "$r/env/moss/bin/python" recipes/moss_release_eval.py alimeeting "$r/outputs/new-moss-ali" --score
 "$r/env/nemotron/bin/python" recipes/nemo_frontend_compare.py "$r/outputs/new-nemo-frontends.json"
+CUDA_VISIBLE_DEVICES="" "$r/env/nemotron/bin/python" recipes/nemo_frontend_compare.py "$r/outputs/new-nemo-full-sdm-frontends.json" --device cpu --full-sdm
 PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder_restore_check.py
 "$r/env/data/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/new-phase-locata"
 ```

@@ -144,6 +144,8 @@ Nemotron AliMeeting 근거리 30.4초 조건의 화자 수 정확도는 95%이�
 
 Nemotron AMI SDM에서 측정한 세 지연 조건 모두 화자 수를 틀린 회의는 ES2004a·ES2004b·EN2002c였습니다. 30.4초 조건은 16회 중 13회 정답이고, 공개 SCA 87.50%는 14회 정답에 해당합니다. ES2004a에서는 최적 화자 대응 뒤 남은 출력이 41개 구간·총 19.16초이며, 저장한 후행확률의 최댓값은 0.91406입니다. 같은 회의의 혼합 헤드셋에서는 화자 수가 세 조건 모두 정확했습니다. 저자의 회의별 결과가 없어 어느 회의가 공개값과 달랐는지는 확인할 수 없습니다. [6개 전체 실행의 후행확률·화자 대응·구간](evidence/inputs/nemo-ami-unmatched-tracks.json)
 
+화자 수가 달랐던 ES2004a와 ES2004b의 전체 SDM 원음으로 메모리 절약용 전처리를 검사했습니다. CPU에서 배포 체크포인트의 bfloat16 특징 추출기에 두 녹음을 함께 넣어 기본 36,000초와 실행값 3,000초를 비교했습니다. 유효 프레임 104,935개와 234,549개, 배치 패딩까지 모두 같은 특징 해시를 얻었습니다. 이 두 녹음에 대한 CPU 검산과 짧은 GPU 검산 모두 분할 전처리에서 차이를 발견하지 못했고, 원 논문 GPU의 중간값은 공개 자료에서 확인하지 못했습니다. [두 회의 전체 특징](evidence/inputs/nemo-frontend-full-sdm-cpu.json) · [GPU 발췌 검산](evidence/inputs/nemo-frontend-compare.json)
+
 Community-1의 AliMeeting 녹음 R8002_M8002_MS802를 CPU 환경 두 개에서 각각 추론했습니다. pyannote.audio 4.0.0과 PyTorch 2.8.0을 고정하고 pyannote.core, NumPy, SciPy, scikit-learn에 2025년 9월 당시 설치 가능한 버전을 적용한 환경을 비교했습니다. 입력 파형, 세그멘테이션, 화자 수, 임베딩, 프레임별 화자 배정이 모두 바이트 단위로 일치했습니다. 양쪽의 RTTM 1,014개 구간도 기존 전체 20개 녹음 실행에서 나온 해당 RTTM과 일치했습니다. [버전·단계별 대조](evidence/inputs/community-dependency-probe.json)
 
 LS-EEND 개발 녹음 IS1008a에서 같은 8 kHz PCM을 저자 Kaldi 로더의 파일 경로와 파이프로 각각 읽었습니다. 로더의 float64·float32 차이로 특징값은 최대 0.00005925, 화자 출력 로짓은 최대 0.002185만큼 달랐습니다. 9,438프레임 × 4화자의 이진 발화 판정은 모두 일치했습니다. [원음·특징·로짓 대조](evidence/inputs/lseend-kaldi-reader.json)
