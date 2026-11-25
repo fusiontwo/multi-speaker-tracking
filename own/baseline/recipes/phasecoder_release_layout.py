@@ -1,0 +1,36 @@
+"""Run the released microphone layout with the verified checkpoint loader and PE length fix."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+base=Path(__file__).resolve().parents[1]
+root=(base/'.artifacts').resolve()
+parser=argparse.ArgumentParser()
+parser.add_argument('corpus',choices=['locata','rsl'])
+parser.add_argument('output',type=Path)
+parser.add_argument('--pilot',action='store_true')
+args=parser.parse_args()
+repo=root/'src/phasecoder'
+model=repo/'phasecoder_jax/phasecoder_model.py'
+release=subprocess.check_output(['git','-C',str(repo),'show','HEAD:phasecoder_jax/phasecoder_model.py'],text=True)
+a=release.index('    mic_positional_embedding = jnp.repeat(')
+b=release.index('\n\n',a)
+modified=model.read_text()
+i=modified.index('    # Patches flatten (frame, microphone)')
+j=modified.index('\n\n',i)
+source=modified[:i]+release[a:b]+modified[j:]
+with tempfile.TemporaryDirectory() as folder:
+    temp=Path(folder)
+    shutil.copytree(repo/'phasecoder_jax',temp/'phasecoder_jax',ignore=shutil.ignore_patterns('__pycache__'))
+    (temp/'phasecoder_jax/phasecoder_model.py').write_text(source)
+    (temp/'checkpoints').symlink_to(repo/'checkpoints',target_is_directory=True)
+    subprocess.run([sys.executable,str(base/'recipes'/f'phasecoder_{args.corpus}.py'),str(args.output),*(['--pilot'] if args.pilot else [])],
+                   env=dict(os.environ,PYTHONPATH=str(temp)),check=True)
+(args.output/'layout.json').write_text(json.dumps(dict(layout='release jnp.repeat',model_sha256=hashlib.sha256(source.encode()).hexdigest(),
+                                    loader_sha256=hashlib.sha256((repo/'phasecoder_jax/checkpoint_utils.py').read_bytes()).hexdigest()),indent=2)+'\n')

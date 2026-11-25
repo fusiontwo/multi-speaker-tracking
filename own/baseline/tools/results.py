@@ -113,8 +113,9 @@ for channel,dataset,ref,expected_n in [('aishell4','AISHELL-4 test',11.7,20),('a
         for r in records:
             assert r['input_sha256']==hashes[r['uri']]
             assert file_hash(folder/(r['uri']+'.rttm'))==r['output_sha256']
+    run='community-aishell4-preload' if channel=='aishell4' else 'community-'+channel
     evaluate('community',dataset,'collar 0, overlap included',{'DER_percent':ref},
-             'community-'+channel,'community-independent-'+channel,validate_records)
+             run,'community-independent-'+channel,validate_records)
 for dataset,ref,licensed in [('CALLHOME Part 2',26.7,True),('DIHARD 3 full',20.2,True),
                             ('Ego4D dev',46.8,True),('REPERE phase2',8.9,True)]:
     add('community',dataset,'collar 0, overlap included','DER_percent',ref,None,
@@ -156,7 +157,9 @@ for line in (ROOT/'models/nemotron/README.md').read_text().splitlines():
     channel=nemo_datasets[section]
     primary='nemo-sdm-tiled' if (channel,latency)==('sdm','30.4') else f'nemo-{channel}-{latency}'
     if channel:
-        evaluate('nemotron',section,latency+' s',metrics,primary,f'nemo-independent-{channel}-{latency}',
+        repeat=f'nemo-independent-{channel}-{latency}'
+        if (channel,latency)==('nsf-mhm','30.4'):repeat+='-tiled'
+        evaluate('nemotron',section,latency+' s',metrics,primary,repeat,
                  lambda d:confirm_nemo(d,channel),'Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable.' if channel=='ali-near' else '')
     else:
         for k,t in metrics.items():
@@ -243,8 +246,8 @@ for condition,targets in [
         add('spatex','LibriSpeech test-clean, 500 generated mixtures',condition,metric,target,values.get(metric),
             'BLOCKED','spatex-gpu-regenerated' if metric in values else '',notes='Original benchmark WAVs/hashes unavailable for comparison.')
 for dataset,cond,metrics,why,path in [
-    ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'Documented board channels 1–4. Unverified angular convention and author speech-active frames.','phase-rsl'),
-    ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata')]:
+    ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'Documented board channels 1–4. Unverified angular convention and author speech-active frames.','phase-rsl-release-layout'),
+    ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata-release-layout')]:
     for metric,target in metrics.items():add('phasecoder',dataset,cond,metric,target,None,'BLOCKED',path,notes=why)
 for metric,target in [('SDR_dB',15.8),('SI_SDR_dB',15.0),('PESQ',3.38),('eSTOI',.865)]:
     add('arraydps','SMS-WSJ test_eval92','ArrayDPS-A, mics 1/3/5, 1332 mixtures',metric,target,None,

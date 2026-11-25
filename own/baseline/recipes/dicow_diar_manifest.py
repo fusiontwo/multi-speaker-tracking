@@ -13,10 +13,11 @@ parser.add_argument('output',type=Path)
 parser.add_argument('--prefix',default='sdm_')
 args=parser.parse_args()
 from lhotse import CutSet
+from lhotse.cut import MixedCut
 root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 src=root/'src/ts-asr/utils'
 cuts=CutSet.from_file(args.reference)
-expected={cut.recording_id for cut in cuts}
+expected={cut.id if isinstance(cut,MixedCut) else cut.recording_id for cut in cuts}
 obs=json.loads((args.diarization/'recordings.json').read_text())
 assert {args.prefix+r['uri'] for r in obs}==expected
 args.output.parent.mkdir(exist_ok=True,parents=True)

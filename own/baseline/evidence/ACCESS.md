@@ -1,0 +1,12 @@
+# 평가 원음의 배포 경로
+
+| 조건 | 필요한 원본과 확인한 경로 |
+|---|---|
+| DIHARD III eval | 조직위는 대회 평가 라이선스로 제공하던 배포를 종료했습니다. LDC의 평가 배포본은 LDC2022S14입니다. 현재 작업 환경에서 이 배포본의 전체 평가 녹음과 접근 권한을 확인하지 못했습니다. [조직위 안내](https://dihardchallenge.github.io/dihard3/faq.html) · [LDC2022S14](https://catalog.ldc.upenn.edu/LDC2022S14) |
+| DIHARD II eval | LDC2022S06에 11개 출처의 평가 음성이 수록되어 있습니다. LS-EEND의 공식 평가 체크포인트를 확보했습니다. 이 평가 음성은 별도로 필요합니다. [LDC2022S06](https://catalog.ldc.upenn.edu/LDC2022S06) |
+| CALLHOME Part 2 | 다국어 전화 녹음은 2000 NIST Speaker Recognition Evaluation의 LDC2001S97을 사용합니다. 공개된 분할과 모델만으로 원음 추론을 실행할 수 없습니다. [LDC2001S97](https://catalog.ldc.upenn.edu/LDC2001S97) |
+| REPERE phase 2 | ELRA는 녹음·영상·전사가 들어 있는 평가 패키지를 라이선스로 배포합니다. 현재 작업 환경에서 전체 phase 2 원음을 확인하지 못했습니다. [ELRA-E0044](https://catalogue.elra.info/en-us/repository/browse/ELRA-E0044/) |
+| Ego4D dev | 원음 취득에는 Ego4D 데이터 이용 신청으로 제공되는 다운로드 자격 증명이 필요합니다. 이 환경에서 Ego4D용 AWS 프로필과 평가 원음을 확인하지 못했습니다. [공식 취득 절차](https://ego4d-data.org/docs/start-here/) |
+| ArrayDPS SMS-WSJ | 공식 메타데이터의 평가 혼합음 1,332개는 WSJ0 `si_et_20` 발화 333개를 사용합니다. 원음, 관측 혼합음과 early/tail 대응 참조를 확인한 배포 경로별 결과를 별도 기록했습니다. [ArrayDPS 원음 조사](ARRAYDPS.md) |
+
+AVA-AVD는 저자가 지정한 S3에서 시험 영상 18개를 모두 열어, 원음으로부터 54개 평가 클립을 생성했습니다. [데이터셋 배포자](https://github.com/zcxu-eric/AVA-AVD/tree/8e89732abf101a324b4e02bafbba33095a248335/dataset) · [실행 입력 및 해시](execution.tar.gz)

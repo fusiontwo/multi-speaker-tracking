@@ -19,6 +19,8 @@ parser.add_argument('mode', choices=['smoke', 'sdm', 'ihm', 'aishell4', 'alimeet
 parser.add_argument('output', type=Path)
 parser.add_argument('--diarizen-batch', type=int, help='memory-only segmentation and embedding minibatch override')
 parser.add_argument('--smoke-file',type=Path)
+parser.add_argument('--preload',action='store_true',help='use the Community-1 model card waveform input')
+parser.add_argument('--compare-first',type=Path,help='require first preloaded recording RTTM to match the filename-based run')
 parser.add_argument('--inference-only',action='store_true',help='generate DiCoW masks without assigning a standalone diarization score')
 args = parser.parse_args()
 base = Path(__file__).resolve().parents[1]
@@ -123,13 +125,24 @@ for uri, path in inputs:
     start = time.monotonic()
     print('inference', uri, path, flush=True)
     if args.model == 'community':
-        annotation = pipeline(str(path)).speaker_diarization
+        if args.preload:
+            import torchaudio
+            waveform,rate=torchaudio.load(path)
+            annotation=pipeline({'uri':uri,'waveform':waveform,'sample_rate':rate}).speaker_diarization
+            del waveform
+        else:
+            annotation=pipeline(str(path)).speaker_diarization
     else:
         annotation = pipeline(str(path), sess_name=uri)
     annotation.uri = uri
     hyp = args.output / (uri + '.rttm')
     with hyp.open('w') as out:
         annotation.write_rttm(out)
+    if args.compare_first and not records:
+        direct=(args.compare_first/hyp.name).read_bytes()
+        if hyp.read_bytes()!=direct:raise RuntimeError(f'Preload equivalence failed at {uri}')
+        (args.output/'preload-parity.json').write_text(json.dumps(dict(uri=uri,direct=str(args.compare_first/hyp.name),
+            sha256=hashlib.sha256(direct).hexdigest()),indent=2)+'\n')
     records.append(dict(uri=uri, seconds=time.monotonic()-start,
                         input_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                         output_sha256=hashlib.sha256(hyp.read_bytes()).hexdigest()))
