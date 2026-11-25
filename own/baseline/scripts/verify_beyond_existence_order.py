@@ -1,21 +1,21 @@
 """Check the paper's ordered-existence assumption on the original, unsorted model outputs."""
 import argparse
 from collections import Counter
+import hashlib
 import json
 import math
 from pathlib import Path
 
-from common.file_hash import sha256_file
+from scripts.archive_beyond_predictions import open_predictions
 
 
 def verify(directory):
     report = json.loads((directory / "score.json").read_text())
-    pred = directory / "predictions.jsonl"
-    if sha256_file(pred) != report["predictions_sha256"]:
-        raise ValueError("Prediction bytes changed")
+    digest = hashlib.sha256()
     meetings = {}
-    with pred.open() as stream:
+    with open_predictions(directory) as stream:
         for line in stream:
+            digest.update(line)
             r = json.loads(line)
             key = r["session"]
             p = r["existence_probabilities"]
@@ -31,6 +31,8 @@ def verify(directory):
             meetings[key] = dict(first_stop=stop, reference=report["sessions"][key]["reference"],
                                  adjacent_ascents=sum(b > a for a,b in zip(p,p[1:])),
                                  above_threshold_after_stop=sum(x > threshold for x in p[stop+1:]))
+    if digest.hexdigest() != report["predictions_sha256"]:
+        raise ValueError("Prediction bytes changed")
     if meetings.keys() != report["sessions"].keys():
         raise ValueError("Incomplete original predictions")
     return dict(checkpoint_sha256=report["checkpoint_sha256"], predictions_sha256=report["predictions_sha256"],

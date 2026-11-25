@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import fcntl
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -13,6 +14,7 @@ import tempfile
 from baselines.beyond_der.train import select_recording
 from evaluation.io import digest, iter_jsonl, read_jsonl, write_jsonl
 from evaluation.metrics import diarization
+from scripts.archive_beyond_predictions import open_predictions
 
 TEST_COUNTS = {"notsofar": 129, "voxconverse": 232, "aishell4": 20, "ami-sdm": 16, "ami-mix": 16,
                "alimeeting-near": 20, "alimeeting-far": 20, "magicdata-ramc": 43}
@@ -161,22 +163,32 @@ def main():
     scores = {}
     weights = digest(args.checkpoint)
     expected_backend = "pytorch_full_context_flash_sdpa" if args.memory_efficient_attention else "pytorch_native"
-    for r in iter_jsonl(predictions):
-        sid = r["session"]
-        if r.get("attention_backend", "pytorch_native") != expected_backend:
-            raise ValueError(f"Saved attention backend differs from requested configuration: {sid}")
-        if sid in scores or r["checkpoint_sha256"] != weights or r["recording"] != select_recording(sessions[sid])["recording"]:
-            raise ValueError("Inconsistent prediction identity")
-        truth = sessions[sid]["utterances"]
-        metric = diarization(truth, r["segments"], sessions[sid]["uem"], 0., False)
-        scores[sid] = dict(estimated=r["estimated_count"], reference=len({u["speaker"] for u in truth}),
-                           existence_probabilities=r["existence_probabilities"], **metric)
+    source_hash = hashlib.sha256()
+    with open_predictions(args.output) as stream:
+        for line in stream:
+            source_hash.update(line)
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            sid = r["session"]
+            if r.get("attention_backend", "pytorch_native") != expected_backend:
+                raise ValueError(f"Saved attention backend differs from requested configuration: {sid}")
+            if sid in scores or r["checkpoint_sha256"] != weights or r["recording"] != select_recording(sessions[sid])["recording"]:
+                raise ValueError("Inconsistent prediction identity")
+            truth = sessions[sid]["utterances"]
+            metric = diarization(truth, r["segments"], sessions[sid]["uem"], 0., False)
+            scores[sid] = dict(estimated=r["estimated_count"], reference=len({u["speaker"] for u in truth}),
+                               existence_probabilities=r["existence_probabilities"], **metric)
+    previous = args.output / "score.json"
+    if args.rescore_to and (previous.exists() or not predictions.exists()):
+        if source_hash.hexdigest() != json.loads(previous.read_text())["predictions_sha256"]:
+            raise ValueError("Scored predictions differ from the original execution")
     if set(scores) != set(sessions):
         raise ValueError("Incomplete recording set")
     crowded = [r for r in scores.values() if 5 <= r["reference"] <= 8]
     report = dict(scope=f"All {len(sessions)} {args.dataset} {args.split} recordings, first-stop threshold 0.5",
                   checkpoint_sha256=weights, manifest_sha256=digest(manifest), inputs_sha256=digest(inputs),
-                  predictions_sha256=digest(predictions), **summarize(list(scores.values())),
+                  predictions_sha256=source_hash.hexdigest(), **summarize(list(scores.values())),
                   at_most_eight=summarize([r for r in scores.values() if r["reference"] <= 8]),
                   crowded=summarize(crowded), sessions=scores)
     if args.split != "test":

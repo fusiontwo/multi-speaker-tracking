@@ -1,19 +1,25 @@
 """Compare existence outputs from two pretraining budgets on the same recordings at the frozen thresholds."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
 
 from common.file_hash import sha256_file
+from scripts.archive_beyond_predictions import open_predictions
 
 
 def load(directory):
     score = json.loads((directory/"score.json").read_text())
-    path = directory/"predictions.jsonl"
-    if sha256_file(path) != score["predictions_sha256"]:
+    digest = hashlib.sha256()
+    rows = []
+    with open_predictions(directory) as stream:
+        for line in stream:
+            digest.update(line)
+            rows.append(json.loads(line))
+    if digest.hexdigest() != score["predictions_sha256"]:
         raise ValueError("Changed predicted output")
-    rows = [json.loads(line) for line in path.open()]
     if len(rows) != len(score["sessions"]) or {r["session"] for r in rows} != set(score["sessions"]):
         raise ValueError("Incomplete evaluation")
     return score,{r["session"]:r for r in rows}

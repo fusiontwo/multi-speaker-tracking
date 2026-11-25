@@ -348,6 +348,25 @@ def export(grades, output):
             row("beyond_der",f"Same 15 crowded VoxConverse development recordings, {domain_count}-domain epoch 1",
                 "", "", metric+" %",crowded[metric+"_percent"],False,
                 "estimated speaker count, reference speakers 5–8, zero collar, overlap scored",path)
+    path = CONFIRM/"beyond_joint_two_epoch2.json"
+    second = read(path)
+    if (second["training"], second["updates"], second["all_domains"]["recordings"]) != (291, 74, 59):
+        raise ValueError("Two-domain continuation differs from the registered training and validation split")
+    for corpus, entry in {"pooled": second["all_domains"], **second["by_corpus"]}.items():
+        row("beyond_der", f"Two-domain epoch 2, {corpus} development {entry['recordings']}",
+            "", "", "DER %", entry["DER_percent"], False,
+            "37 additional GPU optimizer updates, frozen training source from epoch 1, unchanged developer split", path)
+    for directory, split, count in (("far", "test", 20), ("dev", "development", 8)):
+        path = CONFIRM/f"beyond_64_ali_{directory}/score.json"
+        score = read(path)
+        native = read(path.parent/"nist_native.json")
+        if (score["recordings"] != count or native["recordings"] != count
+                or not native["all_match_printed_precision"] or native["source_sha256"] != score["predictions_sha256"]):
+            raise ValueError(f"Incomplete native AliMeeting {split} evaluation")
+        for metric, field in (("DER %", "DER"), ("exact count %", "exact")):
+            row("beyond_der", f"AliMeeting Far full {split}, 1024-update precursor, {count} recordings",
+                "", "", metric, 100*score[field], False,
+                "original 8-channel mean and organizer annotations, zero collar, overlap included, fixed threshold", path)
     path = CONFIRM/"beyond_ramc_three_dev_reference_comparison.json"
     repeat = read(path)
     if (repeat["recordings"] != 19 or any(r["estimated"] != r["training_run_count"] for r in repeat["sessions"].values())):

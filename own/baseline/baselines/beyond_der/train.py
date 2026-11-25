@@ -146,6 +146,10 @@ def main():
     outdir = Path(a.output); outdir.mkdir(parents=True, exist_ok=False)
     provenance = dict(batch_statistics=batch_statistics, manifest_sha256=digest(a.manifest), config_sha256=digest(a.config),
         datasets=a.datasets, seed=a.seed, initialization_sha256=initialization,
+        torch=str(torch.__version__), device=a.device,
+        source_sha256={name: digest(Path(__file__).with_name(name)) for name in
+                       ('train.py', 'data.py', 'model.py', 'losses.py', 'physical_batch.py')},
+        empty_training_crop='uniform redraw among labeled windows in the same shuffled recording, using cloned RNG state',
         initialization_scope='encoder_only' if a.initialize_encoder_only else 'all_parameters',
         train_groups=sorted(s['leakage_group'] for s in train), dev_groups=sorted(s['leakage_group'] for s in dev),
         record_selection='largest channel count, then lexical recording ID, one recording per session',

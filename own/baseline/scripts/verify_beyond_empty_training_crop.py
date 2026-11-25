@@ -5,7 +5,6 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
-import re
 import tarfile
 from urllib.request import Request, urlopen
 
@@ -13,8 +12,10 @@ import soundfile as sf
 import torch
 
 from baselines.beyond_der.data import chunk_shuffle, load_example, targets, training_crop
-from baselines.beyond_der.train import select_recording
+from baselines.beyond_der.train import loss_from_output, select_recording
+from baselines.beyond_der.model import EEND, ModelConfig
 from evaluation.io import digest, read_jsonl
+from scripts.check_aishell4_native_training_intervals import parse_grid
 
 
 def read_native_grid(part, sid, source):
@@ -30,22 +31,44 @@ def read_native_grid(part, sid, source):
                     break
             else:
                 raise ValueError(f'Missing original archive member {name}')
-    s = data.decode('utf-8-sig')
+    duration, spans, _ = parse_grid(data)
     tiers = {}
     markers = []
-    for tier in re.split(r'\s+item \[\d+\]:', s)[1:]:
-        speaker = re.search(r'name = "([^"]+)"', tier)[1]
-        intervals = re.findall(r'intervals \[\d+\]:\s*xmin = ([0-9.]+)\s*xmax = ([0-9.]+)\s*text = "(.*)"', tier)
-        if len(intervals) != int(re.search(r'intervals: size = (\d+)', tier)[1]):
-            raise ValueError('Unparsed original TextGrid intervals')
-        # The native RTTM omits intervals whose entire Praat label is the <%> event.
-        tiers[speaker] = [(float(a), float(b)) for a, b, text in intervals if text.strip() not in ('','<%>')]
-        markers.extend(dict(speaker=speaker,start=float(a),end=float(b),text='<%>')
-                       for a,b,text in intervals if text.strip()=='<%>')
-    return data, tiers, markers, float(re.search(r'xmax\s*=\s*([0-9.]+)',s)[1])
+    for speaker, start, end, text in spans:
+        if text=='<%>':
+            markers.append(dict(speaker=speaker,start=start,end=end,text=text))
+        else:
+            tiers.setdefault(speaker,[]).append((start,end))
+    return data, tiers, markers, duration
 
 
-def check(manifest, config, seed, expected, source):
+def probe_loss(checkpoint, features, old_labels, new_labels, settings, seed):
+    weights = torch.load(checkpoint, map_location='cpu', weights_only=True)
+    torch.manual_seed(seed)
+    model = EEND(ModelConfig(**weights['model_config'])).eval()
+    model.load_state_dict(weights['state_dict'], strict=True)
+    try:
+        loss_from_output(model, {}, old_labels[:,old_labels.any(0)], settings)
+    except ValueError as failure:
+        if 'No speech' not in str(failure):
+            raise
+        rejected = str(failure)
+    else:
+        raise ValueError('Original empty crop was unexpectedly accepted')
+    with torch.no_grad():
+        result = model(features[None], generator=torch.Generator().manual_seed(seed))
+    heads = {key:result[key].detach().requires_grad_() for key in ('activity_logits','existence_logits')}
+    loss = loss_from_output(model, heads, new_labels[:,new_labels.any(0)], settings)
+    loss.backward()
+    gradients = {k:float(v.grad.norm()) for k,v in heads.items()}
+    if not torch.isfinite(loss) or not all(0 < value < float('inf') for value in gradients.values()):
+        raise ValueError('Invalid loss or output gradients for the corrected crop')
+    return dict(checkpoint_sha256=digest(checkpoint),old_error=rejected,corrected_loss=float(loss.detach()),
+                gradient_norm=gradients,torch=str(torch.__version__),
+                scope='Full 600-second acoustic forward, evaluation mode, published local loss, gradients of both output heads. No optimizer step.')
+
+
+def check(manifest, config, seed, expected, source, checkpoint=None):
     cfg = json.loads(config.read_text())['training']
     rows = [r for r in read_jsonl(manifest) if r['split']=='train']
     if len(rows)!=expected:
@@ -100,6 +123,8 @@ def check(manifest, config, seed, expected, source):
                             original_rttm_sha256=digest(wave.with_suffix('.rttm')),textgrid_sha256=hashlib.sha256(grid).hexdigest(),
                             native_source=source['partitions'][part]['url'],native_tier_intervals=sum(map(len,tiers.values())),
                             textgrid_only_events=markers))
+        if checkpoint:
+            changed[-1]['loss_probe'] = probe_loss(checkpoint,xf[xo],y[offset:offset+length],yo,cfg,seed)
     return dict(manifest_sha256=digest(manifest),config_sha256=digest(config),seed=seed,recordings=len(rows),
                 before_counts=old,after_counts=new,changed=changed,unchanged=len(rows)-len(changed),
                 final_generator_sha256=hashlib.sha256(rng.get_state().numpy().tobytes()).hexdigest())
@@ -111,9 +136,10 @@ if __name__=='__main__':
         parser.add_argument(name,type=Path)
     parser.add_argument('--expected',required=True,type=int)
     parser.add_argument('--seed',type=int,default=2026)
+    parser.add_argument('--loss-checkpoint',type=Path)
     args=parser.parse_args()
     torch.set_num_threads(1)
-    result=check(args.manifest,args.config,args.seed,args.expected,json.loads(args.source_roster.read_text()))
+    result=check(args.manifest,args.config,args.seed,args.expected,json.loads(args.source_roster.read_text()),args.loss_checkpoint)
     with args.output.open('x') as f:
         json.dump(result,f,indent=2)
         f.write('\n')

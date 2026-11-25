@@ -1259,3 +1259,39 @@ BEYOND_DEV_OUTPUT="$B/beyond_joint_five_speech_crop" bash scripts/replay_beyond_
 ```
 
 이전 LibriCSS 실습의 7채널·단일채널 변환 WAV를 다시 만들 때에는 실습 프로젝트 디렉터리에서 기록된 원 전처리 명령을 실행한다. 복원 시험은 두 채널 구성과 두 구간 유형에서 실제 원 스크립트를 실행했다. [원 스크립트·복원 명령](../../results/audit_16/confirm_20261125/libricss_retired_projections.json) · [복원한 12개 파일의 SHA-256](../../results/audit_16/confirm_20261125/libricss_legacy_restore_test.json)
+
+### 원 학습 주석, 수정된 600초 창과 추가 평가
+
+다음 명령은 191개 원 학습 TextGrid를 내려받아 전체 RTTM을 대조하고, 중단을 일으켰던 창과 수정 후의 손실·두 헤드의 기울기를 다시 계산한다. 각 출력 경로는 새 파일이어야 한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+A=data_external/aishell4_training
+E=.runtime/audit16_beyond_cpu_clean/bin/python
+W=.runtime/audit16_beyond_64_pretrain/latest.pt
+D=$(mktemp -d)
+bash scripts/run_rebuild_guarded.sh "$E" -m scripts.check_aishell4_native_training_intervals "$A" "$A/train_native_pcm.jsonl" "$B/aishell4_training_roster.json" "$D/aishell4.json"
+for entry in '771 beyond_ami_vox_ramc_aishell' '905 beyond_ami_vox_ramc_aishell_sdm'; do
+    read -r count cohort <<< "$entry"
+    bash scripts/run_rebuild_guarded.sh "$E" -m scripts.verify_beyond_empty_training_crop "$B/$cohort/train_dev.jsonl" "$B/beyond_joint_four_one_epoch.json" "$B/aishell4_training_roster.json" "$D/loss-$count.json" --expected "$count" --loss-checkpoint "$W"
+done
+```
+
+Community-1의 VoxConverse 배포 조건은 정답 화자 수 없이 원 시험 232개를 사용한다. 재개할 때에도 각 실행 로그에 이어 쓴다. 독립 채점은 원 RTTM의 SHA-256, 파형 시간축, 각 회의의 네 오류 시간 항목과 실제 추론 로그의 실행 순서를 확인한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+for condition in 'cpu cpu' 'gpu cuda'; do
+    read -r run device <<< "$condition"
+    bash scripts/replay_community_vox.sh "$B/community_vox_$run" "$device" >> "$B/community_vox_$run.log" 2>&1
+    bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_community_vox_scores nist "$B/community_vox_$run"
+done
+.venv/bin/python -m scripts.verify_community_vox_scores compare "$B/community_vox_cpu" "$B/community_vox_gpu" "$B/community_vox_independent.json"
+```
+
+무압축 출력이 필요한 도구에는 다음과 같이 전체 원본을 복원한다. 압축을 푼 모든 바이트의 SHA-256과 회의 명단이 채점 당시 결과와 일치해야 파일을 생성한다.
+
+```bash
+D=results/audit_16/confirm_20261125/beyond_vox_clean_reverse
+.venv/bin/python -m scripts.archive_beyond_predictions "$D" --restore-to "$D/predictions.jsonl"
+```
