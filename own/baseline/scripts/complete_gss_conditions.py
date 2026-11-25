@@ -43,6 +43,7 @@ def complete(root, workers, arms):
                'runpy.run_module("evaluation.rebuild.libricss_gss_asr",run_name="__main__")')
     for arm in arms:
         (root/arm).mkdir(exist_ok=True)
+        (root/"provenance"/arm).mkdir(parents=True,exist_ok=True)
     def process(job):
         arm,sid=job
         gss,old,beam,init,framing=CONDITIONS[arm]
@@ -95,7 +96,24 @@ def complete(root, workers, arms):
                         (root/(arm+"_repeat.json")).write_text(json.dumps(comparison,indent=2))
                 verify(stage)
                 stage.replace(dest)
+        # Complete the original resumable decoder queue without changing any previous result.
+        # An admitted older worker for this session may independently finish the same decoding.
+        if not history.exists():
+            try:
+                os.link(dest,history)
+            except FileExistsError:
+                verify(history)
         item=dict(arm=arm,session=sid,origin=origin,sha256=sha256_file(dest),gss_sha256=sha)
+        provenance=root/"provenance"/arm/(sid+".json")
+        if provenance.exists():
+            earlier=read(provenance)
+            if any(item[k]!=earlier[k] for k in ("arm","session","sha256","gss_sha256")):
+                raise ValueError(f"Stored acoustic result changed for {arm}/{sid}")
+            item=earlier
+        else:
+            temp=provenance.with_suffix(".tmp")
+            temp.write_text(json.dumps(item,indent=2)+"\n")
+            temp.replace(provenance)
         print(json.dumps(item),flush=True)
         return item
     stopped=Event()

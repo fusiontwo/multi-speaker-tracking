@@ -133,6 +133,9 @@ def main(argv):
             admission_limit = (16 if "scripts.replay_patse_control_isolated" in argv else 13)*GIB
         if framing_replay:
             admission_limit = 20*GIB
+            if "--workers" in argv:
+                workers = int(argv[argv.index("--workers")+1])
+                admission_limit -= max(0,workers-1)*GIB
         if bounded_moss:
             admission_limit = 19*GIB
         if pressure >= 15 or charged >= admission_limit:
