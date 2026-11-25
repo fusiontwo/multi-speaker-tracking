@@ -95,6 +95,16 @@ def verify(directory):
             for recording in row["fresh_decodes"]:
                 check(recording["path"], recording["sha256"])
     ihm = directory/"community_ihm_verified.json"
+    aishell = directory/"community_aishell_acoustic_comparison.json"
+    if str(aishell) in grades["pyannote_community1"]["evidence_sha256"]:
+        comparison = json.loads(aishell.read_text())
+        for i, folder in enumerate(("community_aishell","community_aishell_reverse")):
+            check(str(directory/(folder+".log")), comparison["inference_logs_sha256"][i])
+            check(str(directory/(folder+"_score.json")), comparison["score_sha256"][i])
+            check(str(directory/(folder+"_nist.json")), comparison["runs"][i]["nist_sha256"])
+            for sid, row in comparison["meetings"].items():
+                for ext, key in (("rttm","rttm_sha256"),("json","output_sha256")):
+                    check(str(directory/folder/(sid+"."+ext)), row[key][i])
     if any(Path(name).resolve() == ihm.resolve() for name in grades["pyannote_community1"]["evidence_sha256"]):
         trial = json.loads(ihm.read_text())
         for sid, meeting in trial["meetings"].items():

@@ -1373,3 +1373,16 @@ R=data_external/spatiospectral_libriwasn/200/overlap_ratio_40.0_sil0.1_1.0_sessi
 bash scripts/run_rebuild_guarded.sh .venv-gpu/bin/python -m scripts.verify_libriwasn_device_timing "$T/timing.json" "$T/original.wav" "$R" "$T/verified.json"
 bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.runtime/spatiospectral:.venv/lib/python3.11/site-packages .venv-gpu/bin/python -m scripts.score_libriwasn_clock_diagnostic "$T/timing.json" "$T/original.wav" "$R" "$B/libriwasn_inference/200/compact" "$T/reference_clock.json"
 ```
+
+Community-1의 AISHELL-4 원음 역순 재실행은 두 번째 설치와 비어 있는 출력 디렉터리를 사용한다. 첫 번째 실행은 위의 공식 8채널 명령을 따른다. 비교 명령은 최초·역순 NIST 결과를 모두 필요로 한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+HOST=(../acoustic-spatial-linguistic*/)
+C="${HOST[0]}.venv-community/bin/python"
+mapfile -t waves < <(find data_external/aishell4/test/wav -maxdepth 1 -name '*.flac' | LC_ALL=C sort -r)
+bash scripts/run_rebuild_guarded.sh --gpu env HF_HUB_OFFLINE=1 "$C" -m baselines.pyannote_community1.run --write-rttm "${HOST[0]}models/community1" "$B/community_aishell_reverse" "${waves[@]}" > "$B/community_aishell_reverse.log" 2>&1
+bash scripts/run_rebuild_guarded.sh "$C" -m scripts.score_community_corpora aishell "$B/community_aishell_reverse" "$B/community_aishell_reverse_score.json"
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_community_aishell_rttm "$B/community_aishell_reverse" "$B/community_aishell_reverse_score.json" "$B/community_aishell_reverse_nist.json"
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_community_ali_repeat "$B" "$B/community_aishell_acoustic_comparison.json" --dataset aishell
+```

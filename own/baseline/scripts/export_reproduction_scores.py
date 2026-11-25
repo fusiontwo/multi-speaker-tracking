@@ -85,6 +85,12 @@ def export(grades, output):
         raise ValueError("Different AISHELL-4 per-recording scores")
     paired("pyannote_community1","AISHELL-4 test, 20, original RTTMs and independent NIST scorer","DER %","11.7",
            native["NIST_DER_percent"],"same fresh acoustic outputs, native md-eval, full duration, zero collar",path)
+    path = CONFIRM/"community_aishell_acoustic_comparison.json"
+    repeat = read(path)
+    if repeat["equal_meetings"] != 20 or set(repeat["meetings"]) != set(aishell["meetings"]):
+        raise ValueError("Incomplete acoustic repeat of the original AISHELL-4 test")
+    paired("pyannote_community1","AISHELL-4 test, 20, reverse acoustic inference and original RTTMs","DER %","11.7",
+           repeat["runs"][1]["NIST_DER_percent"],"separate installation, same GPU; publisher references, full-duration UEM; card UEM unresolved",path)
     path = BASE/"diarizen_v1_release_score.json"
     score = read(path)["summary"]
     paired("diarizen","v1, AMI SDM, 16, release batch 32","DER %","10.4",100*score["DER"],"original-wave inference and author's scorer",path)
