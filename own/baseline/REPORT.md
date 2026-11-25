@@ -2,7 +2,7 @@
 
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 로그, RTTM, 설정 및 입력 해시](evidence/execution.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
-현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 10개입니다.
+현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 11개입니다.
 
 전체 평가에 필수인 조건 중 하나라도 원음·정답·평가 자산이 없어 차단되면 모델별 표의 논문 전체 상태를 `BLOCKED`로 표시합니다. 같은 모델에서 이미 통과한 조건의 점수와 검증 상태는 조건별 표에 보존합니다. 공개된 자료로 관측값을 구했지만 논문의 정확한 평가 조건을 확인하지 못한 경우는 `PROTOCOL_UNVERIFIED`로 집계합니다.
 
@@ -14,7 +14,9 @@ DiariZen의 2화자 중첩 체크포인트는 NOTSOFAR-1 단일 채널 160개에
 
 Nemotron 30.4초 조건은 추가로 두 데이터셋에서 독립 환경의 원음 실행까지 통과했습니다. AliMeeting far 전체 20회의 두 실행은 모두 DER 10.47623%, 화자 수 정확도 100%, 화자 수 MAE 0이었습니다. 공개 DER은 10.47%입니다. NOTSOFAR-1 mixed headset의 전체 160개 회의·장치 조합은 두 실행이 모두 DER 6.84177%, 화자 수 정확도 93.75%, 화자 수 MAE 0.0625였습니다. 공개 DER 6.77%와 0.07177%p 차이입니다. 3–4명·5–7명 하위 집합의 DER도 각각 5.31146%, 7.95209%로 사전 허용 오차를 통과했습니다. Microsoft가 지정한 회의 80개의 헤드셋 379개를 전부 검증했습니다. 원음 길이와 시작점을 그대로 유지해 산술평균한 480,011,600개 샘플 모두 평가 입력과의 차이가 24비트 PCM 한 양자화 단위 이내였습니다(최대 0.572). 장치별 160개 강제 정렬 정답도 논문이 지정한 원본 파일과 일치했습니다. NVIDIA는 헤드셋 혼합 조건을 명시하며 혼합 WAV의 바이트 해시는 공개하지 않았습니다. [원음·혼합음·정답 검산](evidence/inputs/nemo-nsf-headset-pcm.json) · [배포 모델의 평가 조건](https://huggingface.co/nvidia/Nemotron-3-Diarization#evaluation-dataset)
 
-Nemotron의 통과 조건 4개에 대한 첫 실행·독립 실행, AMI 0.32초 조건의 첫 실행에서 원래 생성한 후행확률도 검산했습니다. 총 9개 실행의 440개 녹음 처리 결과에 NeMo의 공식 메모리 내 구간 변환기와 채점기를 적용한 DER·화자 혼동·오경보·누락은 RTTM에서 다시 계산한 값과 모두 일치했습니다. [AMI 0.32초](evidence/inputs/nemo-ihm-0.32-native-score.json) · [AliMeeting 원음 독립 실행](evidence/inputs/nemo-independent-ali-far-30.4-native-score.json) · [NOTSOFAR-1 원음 독립 실행](evidence/inputs/nemo-independent-nsf-mhm-30.4-tiled-native-score.json)
+Nemotron의 통과 조건 5개에 대한 첫 실행·독립 실행과 AMI 0.32초 조건의 첫 실행에서 생성한 후행확률도 검산했습니다. 총 11개 실행의 480개 녹음 처리 결과에 NeMo의 공식 메모리 내 구간 변환기와 채점기를 적용한 DER·화자 혼동·오경보·누락은 RTTM에서 다시 계산한 값과 모두 일치했습니다. [AMI 0.32초](evidence/inputs/nemo-ihm-0.32-native-score.json) · [AliMeeting 원음 독립 실행](evidence/inputs/nemo-independent-ali-far-30.4-native-score.json) · [NOTSOFAR-1 원음 독립 실행](evidence/inputs/nemo-independent-nsf-mhm-30.4-tiled-native-score.json)
+
+Nemotron AliMeeting far의 1.04초 지연 조건도 전체 회의 20개에서 독립 검증을 마쳤습니다. 두 환경 모두 DER 10.83777%(공개 10.80%), 화자 수 정확도 95%, 화자 수 MAE 0.05였습니다. 통과한 Nemotron 조건 5개를 회의별로 대조한 결과, 두 환경이 생성한 후행확률 192,285,504개 원소가 모두 같았고 RTTM 232쌍의 해시가 일치했습니다. [1.04초 원음 실행과 프레임 비교](evidence/inputs/nemo-ali-far-1.04-repeat-frames.json) · [NOTSOFAR-1 후행확률 비교](evidence/inputs/nemo-nsf-mhm-30.4-repeat-frames.json)
 
 DiariZen의 4화자 중첩 체크포인트로 AMI SDM 시험 회의 16개를 두 환경에서 원음부터 처리했습니다. 두 실행의 DER은 모두 13.92123%로 논문값 13.9%와 +0.02123%p 차이였습니다. 두 환경에서 생성한 회의별 RTTM 16개의 해시와 회의별 DER이 각각 일치했습니다. 같은 분할의 2화자 중첩 체크포인트도 두 실행의 DER이 13.98722%였고 RTTM 16개가 모두 일치했습니다. [4화자 중첩 체크포인트의 실행별 대조](evidence/inputs/diarizen-v2-ami-pair.json) · [2화자 중첩 체크포인트의 실행별 대조](evidence/inputs/diarizen-ami-pair.json)
 
@@ -54,7 +56,7 @@ SPATEX의 공식 epoch-85 체크포인트와 배포 설정도 구분해 확인�
 
 ArrayDPS Table 2의 첫 4채널 혼합음에서 400단계 추론을 독립된 난수 초기값 다섯 개로 수행했습니다. 회당 84.53–87.02초가 걸렸습니다. 혼합음 복원 SNR로 선택한 세 번째 출력의 SDR은 10.12805 dB, SI-SDR은 9.55078 dB, PESQ는 2.66380, eSTOI는 0.75169였습니다. 저자 데모가 선택한 동일 녹음의 공개 WAV 두 개를 채점한 값은 각각 14.30954 dB, 13.56887 dB, 3.45362, 0.83072였습니다. 원본 혼합음과 정답 PCM은 저자 WAV와 일치합니다. 공개된 다섯 출력에서 저자의 선택 번호를 복원할 수 있는지 별도로 검산했습니다. 이 한 녹음의 점수와 전체 3,000개 점수를 구분했습니다. [다섯 실행·데모 대조](evidence/inputs/arraydps-author-and-local-five.json) · [공식 데모](https://arraydps.github.io/ArrayDPSDemo/)
 
-같은 두 화자의 첫 혼합음을 Table 4의 2채널과 Table 5의 3채널에서도 원음부터 처리했습니다. 각 조건에서 난수 초기값 다섯 개로 400단계씩 추론했습니다. 복원 SNR로 선택한 출력의 SI-SDR은 2채널 6.86147 dB, 3채널 8.69332 dB였습니다. 각 값은 전체 3,000개 중 1개에 해당합니다. 3채널에서 저자가 공개한 다섯 WAV 쌍을 동일한 정답·채점기로 평가한 SI-SDR 범위는 12.64677–13.33774 dB, 신규 추론 다섯 출력은 8.26771–8.76423 dB였습니다. 저자 웹페이지에 이 3채널 조건의 선택 번호와 난수 시드는 표시되지 않았습니다. [저자와 신규 추론의 회차별 대조](evidence/inputs/arraydps-three-channel-trials.json) [입력·출력 해시, 난수 시드, 선택 규칙 및 다섯 번의 점수](evidence/inputs/arraydps-first-observations.json) Table 7의 첫 3화자·4채널 혼합음도 400단계씩 다섯 번 추론했습니다. 같은 선택 규칙의 출력에서 SI-SDR은 -0.23085 dB였습니다.
+같은 두 화자의 첫 혼합음을 Table 4의 2채널과 Table 5의 3채널에서도 원음부터 처리했습니다. 각 조건에서 난수 초기값 다섯 개로 400단계씩 추론했습니다. 복원 SNR로 선택한 출력의 SI-SDR은 2채널 6.86147 dB, 3채널 8.69332 dB였습니다. 각 값은 전체 3,000개 중 1개에 해당합니다. 3채널에서 저자가 공개한 다섯 WAV 쌍을 동일한 정답·채점기로 평가한 SI-SDR 범위는 12.64677–13.33774 dB, 신규 추론 다섯 출력은 8.26771–8.76423 dB였습니다. 저자 웹페이지에 이 3채널 조건의 선택 번호와 난수 시드는 표시되지 않았습니다. [저자와 신규 추론의 회차별 대조](evidence/inputs/arraydps-three-channel-trials.json) [입력·출력 해시, 난수 시드, 선택 규칙 및 다섯 번의 점수](evidence/inputs/arraydps-first-observations.json) Table 7의 첫 3화자·4채널 혼합음에서 공식 IVA 초기화의 SI-SDR은 CUDA에서 3.72066 dB, CPU에서 3.72062 dB였습니다. CUDA에서 이어진 400단계 추론 다섯 출력의 SI-SDR은 −0.23085~1.93290 dB였고 최대 복원 SNR로 선택한 출력은 −0.23085 dB였습니다. 이 녹음에서는 화자별 SI-SDR도 세 명 모두 초기화보다 낮았습니다. [공통 원음과 초기화·최종 출력의 화자별 점수](evidence/inputs/arraydps-iva-first-cuda.json)
 
 같은 4채널 원음·공식 체크포인트·난수 시드 200400000을 고정하고, 배포 README의 SMS-WSJ 추론 설정도 대조했습니다. 2단계 최소 시험 후 400단계를 실행한 결과, 논문 수식을 따른 경로의 첫 SI-SDR은 9.54231 dB, README 경로는 13.25112 dB였습니다. 두 경로의 복원 SNR은 19.36285 dB와 23.87783 dB였습니다. 두 실행에서 후방 확률 기울기 계산, IVA 정규화, 참조 채널 가중치와 확산 설정이 함께 달라집니다. 저자의 첫 공개 출력은 SI-SDR 13.45976 dB였으며 저자의 실제 난수 시드는 확인되지 않았습니다. [파형 해시·실행 설정·같은 채점기로 측정한 네 지표](evidence/inputs/arraydps-readme-comparison.json)
 

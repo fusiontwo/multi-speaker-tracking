@@ -20,7 +20,11 @@ from arraydps_spatial_score import audio, compare, digest
 
 parser=argparse.ArgumentParser()
 parser.add_argument('--device',choices=['cpu','cuda'],default='cpu')
+parser.add_argument('--cuda-memory-fraction',type=float)
 args=parser.parse_args()
+if args.cuda_memory_fraction is not None:
+    assert args.device=='cuda' and 0 < args.cuda_memory_fraction <= 1
+    torch.cuda.set_per_process_memory_fraction(args.cuda_memory_fraction)
 torch.set_num_threads(1)
 config=OmegaConf.load(source/'conf/conf_libritts_unet1d_attention_8k.yaml')
 first=json.loads((base/'evidence/inputs/arraydps-first-observations.json').read_text())

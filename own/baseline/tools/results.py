@@ -530,8 +530,16 @@ for model in ['community','diarizen','dicow','nemotron','lseend','moss','spatex'
         any(r['observed'] is not None for r in group) for group in subsets.values()),
         fully_reproduced_units=complete,all_tracked_units_fully_reproduced=bool(subsets and complete==len(subsets)),
         blocked_units=blocked,mismatched_units=mismatched,protocol_unverified_units=unverified,pending_units=pending,
-        paper_or_release_status='BLOCKED' if blocked else 'NOT_DEMONSTRATED'))
+        paper_or_release_status='BLOCKED' if blocked else 'ALL_TRACKED_UNITS_REPRODUCED' if complete==len(subsets) and subsets else 'NOT_DEMONSTRATED'))
 with (BASE/'evidence/model-status.csv').open('w',newline='') as f:
     w=csv.DictWriter(f,fieldnames=summary[0],lineterminator='\n')
     w.writeheader()
     w.writerows(summary)
+
+report=BASE/'REPORT.md'
+content=report.read_text()
+count=sum(item['fully_reproduced_units'] for item in summary)
+updated,n=re.subn(r'독립 원음 재실행까지 성공한 조건은 [0-9]+개',f'독립 원음 재실행까지 성공한 조건은 {count}개',content,count=1)
+assert n==1
+if updated!=content:
+    report.write_text(updated)

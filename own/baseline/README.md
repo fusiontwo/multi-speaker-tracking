@@ -282,6 +282,7 @@ CUDA_VISIBLE_DEVICES= "$r/env/diarizen-independent/bin/python" recipes/diarizen_
 "$r/env/lseend/bin/python" tools/compare_lseend_speaker_bounds.py
 "$r/env/community/bin/python" tools/verify_community_ami.py sdm
 CUDA_VISIBLE_DEVICES= "$r/env/nemotron/bin/python" tools/verify_nemo_native_scores.py nemo-ihm-0.32 "$r/outputs/new-nemo-native-score.json"
+CUDA_VISIBLE_DEVICES= "$r/env/nemotron/bin/python" tools/compare_nemo_repeat_tensors.py nemo-ali-far-1.04 nemo-independent-ali-far-1.04
 python tools/verify_moss_movie_errors.py
 "$r/env/community/bin/python" tools/verify_msd_speaker_assignments.py
 python tools/verify_msd_reference_releases.py
@@ -341,6 +342,8 @@ py="$r/env/arraydps-gpu/bin/python"
 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_spatial_score.py --speakers 2 --trials "$r/outputs/arraydps-table2-primary" --output "$r/outputs/arraydps-table2-scores"
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/verify_arraydps_author_trials.py --with-local-trials "$r/outputs/arraydps-table2-primary" --output "$r/outputs/arraydps-author-and-local-five.json"
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/verify_arraydps_author_trials.py --channels 3 --with-local-trials "$r/outputs/arraydps-table5-primary" --output "$r/outputs/arraydps-three-channel-trials.json"
+"$py" tools/verify_arraydps_first_observations.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/arraydps_iva_first_observations.py --device cuda
 ```
 
 동일한 원음과 시드에서 저자 README의 설정을 대조한 명령입니다. 두 설정은 별도 디렉터리에 저장합니다.
