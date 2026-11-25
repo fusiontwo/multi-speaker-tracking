@@ -1395,3 +1395,13 @@ bash scripts/run_rebuild_guarded.sh .venv-gpu/bin/python -m scripts.verify_alime
 bash scripts/run_rebuild_guarded.sh .venv-gpu/bin/python -m scripts.crosscheck_alimeeting_train_roster "$B/ali_publisher_train_roster_comparison.json" --publisher-receipt "$B/ali_original_train.json"
 bash scripts/replay_beyond_four_domains.sh "$B" "$B/beyond_ami_vox_ramc_aishell_sdm_ali" .runtime/audit16_beyond_joint_training/six_domain_alpha1 --with-ami-sdm-and-alimeeting
 ```
+
+6도메인 첫 epoch의 실제 훈련 명단으로 crop을 검산한다. 변경된 crop이 없는 seed에서는 손실이나 기울기를 계산하지 않는다.
+
+```bash
+B=results/audit_16/confirm_20261125
+M="$B/beyond_ami_vox_ramc_aishell_sdm_ali/train_dev.jsonl"
+bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages .venv-gpu/bin/python -m scripts.verify_beyond_empty_training_crop "$M" "$B/beyond_joint_four_one_epoch.json" "$B/aishell4_training_roster.json" "$B/beyond_six_native_training_crops.json" --expected 1114 --loss-checkpoint .runtime/audit16_beyond_64_pretrain/latest.pt
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_beyond_empty_training_crop "$M" "$B/beyond_joint_four_one_epoch.json" "$B/aishell4_training_roster.json" "$B/beyond_six_cpu_training_crops.json" --expected 1114
+cmp "$B/beyond_six_native_training_crops.json" "$B/beyond_six_cpu_training_crops.json"
+```
