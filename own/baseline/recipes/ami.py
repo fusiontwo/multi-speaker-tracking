@@ -33,7 +33,7 @@ if args.model == 'community' and args.mode != 'smoke' and not (args.preload or a
     os.execv(sys.executable, command)
 args.output.mkdir(parents=True, exist_ok=args.resume)
 run_lock = (args.output / '.run.lock').open('a')
-fcntl.flock(run_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+fcntl.flock(run_lock, fcntl.LOCK_EX if args.resume else fcntl.LOCK_EX | fcntl.LOCK_NB)
 command_path = args.output / 'command.json'
 command = [sys.executable, *[arg for arg in sys.argv if arg != '--resume']]
 if args.resume:
@@ -56,6 +56,9 @@ if args.model == 'community':
     pipeline.to(torch.device('cuda' if torch.cuda.is_available() else 'cpu'))
 else:
     from diarizen.pipelines.inference import DiariZenPipeline
+    if fraction := os.environ.get('DIARIZEN_CUDA_MEMORY_FRACTION'):
+        assert torch.cuda.is_available() and 0 < float(fraction) <= 1
+        torch.cuda.set_per_process_memory_fraction(float(fraction))
     options = None
     if args.diarizen_batch is not None:
         import toml
@@ -155,6 +158,10 @@ for uri, path in inputs:
         assert sha(path) == completed[uri]['input_sha256']
         assert sha(args.output / (uri + '.rttm')) == completed[uri]['output_sha256']
         continue
+    colocated = os.environ.get('DIARIZEN_WHILE_PROCESS')
+    if colocated and not Path(f'/proc/{int(colocated)}').is_dir():
+        print('Colocated process finished. Verified recordings have been saved.',flush=True)
+        sys.exit(0)
     start = time.monotonic()
     print('inference', uri, path, flush=True)
     if args.model == 'community':

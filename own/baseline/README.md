@@ -259,6 +259,7 @@ python3 tools/recover_spatex_demo_audio.py --reassembled "$r/outputs/new-spatex-
 
 ```bash
 "$r/env/data/bin/python" tools/verify_sox_dither.py
+CUDA_VISIBLE_DEVICES= "$r/env/diarizen-independent/bin/python" recipes/diarizen_sox_segment_probe.py
 "$r/env/community/bin/python" tools/verify_msd_speaker_assignments.py
 python tools/verify_msd_reference_releases.py
 ```
@@ -315,6 +316,15 @@ r=$(realpath .artifacts)
 py="$r/env/arraydps-gpu/bin/python"
 "$py" recipes/arraydps_spatial_benchmark.py --table 2 --output "$r/outputs/arraydps-table2-primary" --python "$py"
 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_spatial_score.py --speakers 2 --trials "$r/outputs/arraydps-table2-primary" --output "$r/outputs/arraydps-table2-scores"
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/verify_arraydps_author_trials.py --with-local-trials "$r/outputs/arraydps-table2-primary" --output "$r/outputs/arraydps-author-and-local-five.json"
+```
+
+동일한 원음과 시드에서 저자 README의 설정을 대조한 명령입니다. 두 설정은 별도 디렉터리에 저장합니다.
+
+```bash
+wav="$r/data/arraydps/merl-2mix-test/0000/mix.flac"
+"$py" recipes/arraydps_spatial.py "$wav" "$r/outputs/arraydps-readme-example" --device cuda --seed 200400000 --release-readme
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/compare_arraydps_runtime.py --output "$r/outputs/new-arraydps-readme-comparison.json"
 ```
 
 채점기는 기준 마이크로 투영한 추정치 5개를 독립 저장하고 네 지표를 측정합니다. 공개 구현이 제공하는 SI-SDR의 화자 배정과 문헌에 대응하는 Vincent SDR·협대역 PESQ·확장 STOI를 사용합니다. 원 저자의 미공개 채점 버전 및 순열 규칙은 전체 혼합음 기준점으로 대조합니다. [Vincent SDR 구현](https://github.com/mir-evaluation/mir_eval/blob/main/mir_eval/separation.py) · [협대역 PESQ](https://github.com/ludlows/PESQ) · [확장 STOI](https://github.com/mpariente/pystoi)

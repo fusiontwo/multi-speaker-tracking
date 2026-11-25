@@ -17,6 +17,8 @@ def sha(path):
 def redact(data):
     data=re.sub(rb'(https?://[^\s"\x27?]+)\?[^\s"\x27]+',rb'\1?[parameters omitted]', data)
     return re.sub(rb'(?i)(bearer\s+|hf_)[a-z0-9_.=-]{15,}',b'[credential omitted]',data)
+def temporary_trial(path):
+    return any(part.startswith('.trial') for part in path.parts)
 def archive(name,members):
     checks=[]
     # Stable member metadata keeps unchanged evidence byte-identical.
@@ -36,7 +38,7 @@ def archive(name,members):
 members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
 for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.json','recordings.json','*.rttm','command.json','audio.jsonl','dscore*.txt','preprocessing.sha256','preprocessing.jsonl','interrupted.json','single-active-diagnostic.json','all-frames-diagnostic.json','layout.json','preload-parity.json','*_results.json','answer.json','predictions.jsonl','rouge.json','*.sha256.json','all_session_wer.csv','ref.json','*wer_hyp.json','.hydra/*.yaml','meeting.jsonl.gz','diarization.jsonl.gz']:
     for p in (root/'outputs').rglob(pattern):
-        if p.is_file() and not p.is_symlink():
+        if p.is_file() and not p.is_symlink() and not temporary_trial(p):
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
 for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','*.decode.json','*.completed.json'):
     for p in (root/'outputs').rglob(pattern):
@@ -59,6 +61,9 @@ for p in (root/'outputs').glob('spatex-doa/*/*/*'):
         members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
+for pattern in ('arraydps-table*-scores/[0-9][0-9][0-9][0-9].json','arraydps-table*/protocol.json'):
+    for p in (root/'outputs').glob(pattern):
+        members.append((str(p.relative_to(root)),p,False))
 inputs=[p for p in (root/'data').glob('*/manifest.json')]
 inputs.extend((root/'data/phase-locata-task3').glob('*-recording*.json'))
 for p in (root/'staging/raw-inputs').glob('*.json'):
@@ -97,6 +102,8 @@ for receipt in sox_receipts:
     for row in json.loads(receipt.read_text()).values():
         cached_renders[root / row['output']] = row
 for p in sorted((root/'outputs').rglob('*')):
+    if temporary_trial(p):
+        continue
     if p.is_symlink() and p in cached_renders:
         row = cached_renders[p]
         assert sha(p) == row['sha256'] and sha(root / row['packed']) == row['packed_sha256']

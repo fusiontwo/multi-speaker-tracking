@@ -1,6 +1,33 @@
 """Locate the protocol-verified scorer output used for both acceptance and repeats."""
+import csv
 import hashlib
 import json
+import math
+
+
+def verify_community_report(folder, measured, receipt):
+    exported = folder / measured['official_csv']
+    assert hashlib.sha256(exported.read_bytes()).hexdigest() == measured['csv_sha256']
+    records = json.loads((folder / 'recordings.json').read_text())
+    uris = {r['uri'] for r in records}
+    assert len(uris) == len(records) == receipt['records']
+    with exported.open(newline='') as stream:
+        rows = csv.reader(stream)
+        fields, units = next(rows), next(rows)
+        headings = list(zip(fields, units))
+        der = headings.index(('diarization error rate', '%'))
+        duration = headings.index(('total', ''))
+        errors = [headings.index((name, '')) for name in ('false alarm', 'missed detection', 'confusion')]
+        assert next(rows)[0] == 'item'
+        rows = list(rows)
+    assert len(rows) == len(uris) + 1 and {row[0] for row in rows} == uris | {'TOTAL'}
+    total, = (row for row in rows if row[0] == 'TOTAL')
+    for index in [duration, *errors]:
+        value = math.fsum(float(row[index]) for row in rows if row[0] != 'TOTAL')
+        assert math.isclose(float(total[index]), value, rel_tol=1e-10, abs_tol=1e-8)
+    computed = 100 * sum(float(total[i]) for i in errors) / float(total[duration])
+    assert math.isclose(computed, float(total[der]), abs_tol=1e-8, rel_tol=1e-10)
+    assert math.isclose(float(total[der]), measured['DER_percent'], abs_tol=1e-10, rel_tol=0)
 
 
 def community_score_file(folder):
@@ -13,8 +40,7 @@ def community_score_file(folder):
     receipt = json.loads((folder / 'protocol.json').read_text())
     assert not receipt['pilot'] and receipt['source_commit'] == measured['source_commit']
     assert receipt['num_speakers'] == 'auto' and not receipt['optimize']
-    exported = folder / measured['official_csv']
-    assert hashlib.sha256(exported.read_bytes()).hexdigest() == measured['csv_sha256']
+    verify_community_report(folder, measured, receipt)
     return score
 
 

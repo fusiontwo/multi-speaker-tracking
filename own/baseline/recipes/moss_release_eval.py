@@ -1,6 +1,7 @@
 """Decode/scoring entry point for the SGLang and OpenMOSS benchmark distribution."""
 import argparse
 from dataclasses import asdict
+import fcntl
 import hashlib
 import json
 from pathlib import Path
@@ -19,6 +20,7 @@ parser.add_argument('--channel-mean',action='store_true',help='score original 8-
 parser.add_argument('--movies-untimed',action='store_true',help='score the same Movies decodes against the publisher\'s untimed reference distribution')
 parser.add_argument('--pilot-score',action='store_true',help='only validate the scorer on the first completed recording')
 parser.add_argument('--device',default='auto')
+parser.add_argument('--while-process',type=int,help='Yield between recordings when the compatible colocated process exits.')
 args=parser.parse_args()
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
@@ -106,16 +108,37 @@ if args.score:
     temp.replace(dest)
     print(m.metrics_percent)
 else:
-    decoder=ReleaseDecoder(args.device)
+    decoder=None
+    max_tokens=5120 if args.dataset=='movies' else 65536
+    prompt='movies' if args.dataset=='movies' else 'timestamps'
+    prompt_text=json.loads((base/'locks/moss-paper-prompts.json').read_text())['prompts'][prompt]
+    prompt_hash=hashlib.sha256(prompt_text.encode()).hexdigest()
+    revision=json.loads((base/'locks/hub.json').read_text())['moss']['revision']
     for row in rows[args.start:(args.start+args.count if args.count else None)]:
         p=folder/row['file_name']
         sha=hashlib.sha256(p.read_bytes()).hexdigest()
         expected_sha=row['sha256'] if args.dataset=='alimeeting' else files['validation/'+row['file_name']]['lfs']['sha256']
         assert sha==expected_sha
         dest=target(row)
-        if dest.exists():raise FileExistsError(dest)
-        result=decoder.transcribe(p,5120 if args.dataset=='movies' else 65536,'movies' if args.dataset=='movies' else 'timestamps')
-        assert result['input_sha256']==sha
-        result.update(file_name=row['file_name'])
-        with dest.open('x') as f:json.dump(result,f,ensure_ascii=False)
-        print(p.name,flush=True)
+        with dest.with_suffix('.decode.lock').open('a') as guard:
+            fcntl.flock(guard,fcntl.LOCK_EX)
+            if dest.exists():
+                old=json.loads(dest.read_text())
+                generation=old['generation']
+                assert old['file_name']==row['file_name'] and old['input_sha256']==sha
+                assert old['runtime']['python']==sys.executable and old['runtime']['checkpoint']==revision
+                assert generation['prompt']==prompt and generation['prompt_sha256']==prompt_hash
+                assert generation['max_new_tokens']==max_tokens and generation['do_sample'] is False
+                continue
+            if args.while_process and not Path(f'/proc/{args.while_process}').is_dir():
+                print('Colocated process finished. Verified recordings have been saved.',flush=True)
+                break
+            if decoder is None:
+                decoder=ReleaseDecoder(args.device)
+            result=decoder.transcribe(p,max_tokens,prompt)
+            assert result['input_sha256']==sha
+            result.update(file_name=row['file_name'])
+            temporary=dest.with_suffix('.json.pending')
+            temporary.write_text(json.dumps(result,ensure_ascii=False))
+            temporary.replace(dest)
+            print(p.name,flush=True)

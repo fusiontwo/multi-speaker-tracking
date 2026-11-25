@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -20,6 +21,9 @@ class ReleaseDecoder:
                           transformers=importlib.metadata.version('transformers'),torch=torch.__version__)
         snapshot=str(root/'models/moss')
         self.device=resolve_device(device)
+        if fraction := os.environ.get('MOSS_CUDA_MEMORY_FRACTION'):
+            assert self.device.type == 'cuda' and 0 < float(fraction) <= 1
+            torch.cuda.set_per_process_memory_fraction(float(fraction))
         self.dtype=torch.bfloat16 if self.device.type=='cuda' else torch.float32
         self.model=AutoModelForCausalLM.from_pretrained(snapshot,trust_remote_code=True,
             dtype='auto',attn_implementation='sdpa').to(dtype=self.dtype).to(self.device).eval()
@@ -28,10 +32,15 @@ class ReleaseDecoder:
     def transcribe(self,wav,max_new_tokens,prompt_name='timestamps'):
         prompt=self.prompts[prompt_name]
         messages=build_transcription_messages(str(wav.resolve()),prompt=prompt)
+        if self.device.type=='cuda':
+            torch.cuda.reset_peak_memory_stats(self.device)
         result=generate_transcription(self.model,self.processor,messages,max_new_tokens=max_new_tokens,
             do_sample=False,device=self.device,dtype=self.dtype)
         with wav.open('rb') as stream:audio_hash=hashlib.file_digest(stream,'sha256').hexdigest()
-        return dict(raw_text=result['text'],runtime=self.runtime,input_sha256=audio_hash,
+        runtime=dict(self.runtime,device=str(self.device),dtype=str(self.dtype))
+        if self.device.type=='cuda':
+            runtime['peak_cuda_allocated_bytes']=torch.cuda.max_memory_allocated(self.device)
+        return dict(raw_text=result['text'],runtime=runtime,input_sha256=audio_hash,
                     generation=dict(prompt=prompt_name,prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
                                     do_sample=False,max_new_tokens=max_new_tokens,prompt_tokens=result['prompt_len'],
                                     generated_tokens=result['generated_tokens']),segments=[

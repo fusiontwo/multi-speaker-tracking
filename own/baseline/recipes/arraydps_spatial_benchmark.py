@@ -33,6 +33,10 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--python', type=Path, required=True)
     parser.add_argument('--independent', action='store_true')
+    parser.add_argument('--first-trial-only', action='store_true', help='Generate only index 0, trial 0 before the full sweep.')
+    parser.add_argument('--first-observation-only', action='store_true', help='Execute all five trials of the first full recording.')
+    parser.add_argument('--gpu-lock', type=Path, default=ROOT/'large-gpu.lock')
+    parser.add_argument('--cuda-memory-fraction', type=float)
     args = parser.parse_args()
     speakers, channels = TABLES[args.table]
     data = ROOT / f'data/arraydps/merl-{speakers}mix-test'
@@ -62,6 +66,8 @@ def main():
                 complete = target / f'trial{trial}'
                 if complete.is_dir():
                     verified(complete, row, channels, seed)
+                    if args.first_trial_only:
+                        return
                     continue
                 # Write only when the filesystem can accommodate the measured signal, keeping completed outputs intact.
                 estimated_bytes = row['files']['mix']['frames']*speakers*4 + (1<<20)
@@ -74,13 +80,19 @@ def main():
                            str(recording/'mix.flac'), str(produced), '--speakers', str(speakers), '--channels',
                            *map(str,range(1,channels+1)), '--device', 'cuda', '--seed', str(seed)]
                     log = target / f'trial{trial}.log'
-                    with (ROOT/'large-gpu.lock').open('a') as gpu, log.open('a') as stream:
+                    if args.cuda_memory_fraction is not None:
+                        cmd.extend(['--cuda-memory-fraction', str(args.cuda_memory_fraction)])
+                    with args.gpu_lock.open('a') as gpu, log.open('a') as stream:
                         fcntl.flock(gpu, fcntl.LOCK_EX)
                         subprocess.run(cmd, stdout=stream, stderr=subprocess.STDOUT, check=True,
                                        env=dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1'))
                     verified(produced, row, channels, seed)
                     produced.rename(complete)
                 print(i,trial,'completed',flush=True)
+                if args.first_trial_only:
+                    return
+            if args.first_observation_only:
+                return
     (args.output/'completed.json').write_text(json.dumps(run)+'\n')
 
 
