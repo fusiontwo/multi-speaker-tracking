@@ -1,0 +1,93 @@
+"""Decode whole benchmark recordings in bounded groups, preserving every failed attempt."""
+import argparse
+import csv
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+base=Path(__file__).resolve().parents[1]
+root=(base/'.artifacts').resolve()
+parser=argparse.ArgumentParser()
+parser.add_argument('reference',type=Path)
+parser.add_argument('output',type=Path)
+parser.add_argument('--expected',type=int,required=True)
+parser.add_argument('--group-size',type=int,default=32)
+parser.add_argument('--diarization',type=Path)
+args=parser.parse_args()
+assert args.group_size>0
+
+def read(path):
+    with gzip.open(path,'rt') as f:
+        rows=[json.loads(line) for line in f]
+    assert len(rows)==len({r['id'] for r in rows})==args.expected
+    return {r['id']:r for r in rows}
+def write(path,rows):
+    with gzip.open(path,'wt') as f:
+        for r in rows:f.write(json.dumps(r)+'\n')
+def file_sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+def session(row):
+    return row['id'] if row['type']=='MixedCut' else row['recording']['id']
+
+refs=read(args.reference)
+hyps=read(args.diarization) if args.diarization else None
+if hyps:assert set(hyps)==set(refs)
+dest=args.output.resolve()
+dest.mkdir(parents=True,exist_ok=True)
+identity={'ref':file_sha(args.reference),'diar':file_sha(args.diarization) if hyps else None,'group_size':args.group_size}
+lock=dest/'cutsets.json'
+if lock.exists():assert json.loads(lock.read_text())==identity
+else:lock.write_text(json.dumps(identity,indent=2)+'\n')
+order=sorted(refs)
+all_scores=[]
+for start in range(0,len(order),args.group_size):
+    ids=order[start:start+args.group_size]
+    expected={session(refs[k]) for k in ids}
+    assert len(expected)==len(ids)
+    work=dest/f'group-{start:05d}'
+    work.mkdir(exist_ok=True)
+    attempts=sorted(work.glob('attempt-*'))
+    successes=[p for p in attempts if (p/'completed.json').exists()]
+    assert len(successes)<=1
+    if successes:
+        attempt=successes[0]
+        receipt=json.loads((attempt/'completed.json').read_text())
+    else:
+        attempt=work/f'attempt-{len(attempts)+1:03d}'
+        attempt.mkdir()
+        cut=attempt/'reference.jsonl.gz'
+        write(cut,[refs[k] for k in ids])
+        command=['flock',str(root/'large-gpu.lock'),'bash',str(base/'recipes/dicow_paper.sh'),str(cut),str(attempt/'decode')]
+        if hyps:
+            hyp=attempt/'diarization.jsonl.gz'
+            write(hyp,[hyps[k] for k in ids])
+            command.append(str(hyp))
+        (attempt/'command.json').write_text(json.dumps(command,indent=2)+'\n')
+        with (attempt/'decode.log').open('x') as log:
+            run=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT)
+        if run.returncode:
+            (attempt/'failed.json').write_text(json.dumps({'returncode':run.returncode})+'\n')
+            raise SystemExit(run.returncode)
+        reports=list((attempt/'decode').rglob('all_session_wer.csv'))
+        assert len(reports)==1
+        receipt=dict(report=str(reports[0].relative_to(attempt)),sha256=file_sha(reports[0]))
+    report=attempt/receipt['report']
+    assert file_sha(report)==receipt['sha256']
+    with report.open() as f:scores=list(csv.DictReader(f))
+    assert len(scores)==len(expected) and {r['session_id'] for r in scores}==expected
+    if not successes:(attempt/'completed.json').write_text(json.dumps(receipt,indent=2)+'\n')
+    all_scores.extend(scores)
+    print(len(all_scores),args.expected,flush=True)
+assert len({r['session_id'] for r in all_scores})==args.expected
+sys.path.insert(0,str(root/'src/ts-asr/src'))
+import pandas as pd
+from utils.wer_utils import aggregate_wer_metrics
+table=pd.DataFrame(all_scores)
+table.to_csv(dest/'all_session_wer.csv',index=False)
+columns=[k for k in table if k.startswith(('tcp_','cp_')) and not k.endswith(('assignment','_json'))]
+table[columns]=table[columns].apply(pd.to_numeric)
+score=aggregate_wer_metrics(table,['tcp_wer','cp_wer'])
+(dest/'score.json').write_text(json.dumps(dict(recordings=len(table),metrics=score,tcpWER_percent=100*score['tcp_wer']),indent=2,default=float)+'\n')

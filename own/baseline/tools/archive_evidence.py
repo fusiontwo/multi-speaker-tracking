@@ -20,7 +20,8 @@ def redact(data):
 def archive(name,members):
     checks=[]
     # Stable member metadata keeps unchanged evidence byte-identical.
-    with (dest/name).open('wb') as raw,gzip.GzipFile(fileobj=raw,mode='wb',mtime=0,filename='') as gz,tarfile.open(fileobj=gz,mode='w|') as tar:
+    partial=dest/(name+'.partial')
+    with partial.open('wb') as raw,gzip.GzipFile(fileobj=raw,mode='wb',mtime=0,filename='') as gz,tarfile.open(fileobj=gz,mode='w|') as tar:
         for key,p,filter_log in sorted(members):
             data=p.read_bytes()
             saved=redact(data) if filter_log else data
@@ -29,24 +30,31 @@ def archive(name,members):
             tar.addfile(info,io.BytesIO(saved))
             checks.append(dict(member=key,raw_sha256=hashlib.sha256(data).hexdigest(),
                                archived_sha256=hashlib.sha256(saved).hexdigest()))
+    partial.replace(dest/name)
     return checks
 
 members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
-for pattern in ['*.log','score.json','recordings.json','*.rttm','command.json','audio.jsonl','dscore.txt','preprocessing.sha256','*_results.json','answer.json','predictions.jsonl','rouge.json','*.sha256.json','all_session_wer.csv','ref.json','*wer_hyp.json','.hydra/*.yaml','meeting.jsonl.gz','diarization.jsonl.gz']:
+for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.json','recordings.json','*.rttm','command.json','audio.jsonl','dscore*.txt','preprocessing.sha256','preprocessing.jsonl','interrupted.json','single-active-diagnostic.json','*_results.json','answer.json','predictions.jsonl','rouge.json','*.sha256.json','all_session_wer.csv','ref.json','*wer_hyp.json','.hydra/*.yaml','meeting.jsonl.gz','diarization.jsonl.gz']:
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
+for p in (root/'outputs').glob('*.json'):
+    members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('spatex-gpu-regenerated/metrics/*.txt'):
     members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
 inputs=[p for p in (root/'data').glob('*/manifest.json')]
+inputs.extend((root/'data/ava-avd/fixed-window').glob('*.json'))
+inputs.extend((root/'data/diarization-benchmarks').glob('*/*.json'))
+inputs.extend((root/'data').glob('*/origin.json'))
 inputs.extend((root/'data/nemotron-eval').glob('*.json'))
 inputs.extend((root/'data/alimeeting').glob('annotations.json'))
 inputs.extend((root/'data/alimeeting').glob('moss-far-mean.jsonl'))
 inputs.extend((root/'data/manifests').rglob('*.jsonl.gz'))
 inputs.extend((root/'data/manifests-diar').rglob('*.jsonl.gz'))
 for p in set(inputs):
+    if not p.is_file():continue
     members.append((str(p.relative_to(root)),p,False))
 for name in ('arraydps-web-probe','wsj0-2mix-zip','sms-wsj-hub-search'):
     p=root/'docs'/(name+'.json')

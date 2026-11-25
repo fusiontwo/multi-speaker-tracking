@@ -14,6 +14,7 @@ for item in args.files:
     if not p.is_relative_to(root) or item.is_symlink():
         raise ValueError(f'Expected a new-run intermediate: {item}')
     wav=p.suffix=='.wav' and p.parent.name.startswith('moss-aishell') and p.with_suffix('.json').is_file()
+    wav=wav or (p.suffix=='.wav' and p.parent.name in ('ls-ami-main','ls-ami-dev') and (p.parent/'score.json').is_file() and p.with_suffix('.h5').is_file())
     tensor=p.name=='predictions.pt' and (p.parent/'score.json').is_file()
     if not (wav or tensor):raise ValueError(f'Completion evidence is missing for {p}')
     with p.open('rb') as f:expected=hashlib.file_digest(f,'sha256').hexdigest()

@@ -1,0 +1,18 @@
+diff --git a/src/models/dicow/decoding.py b/src/models/dicow/decoding.py
+index b1015ac..4dbf3ed 100644
+--- a/src/models/dicow/decoding.py
++++ b/src/models/dicow/decoding.py
+@@ -321,10 +321,9 @@ class CTCRescorerLogitsProcessor(LogitsProcessor):
+         # As the CTC scorer might run on subset of samples, we need to scatter the results back to the original batch
+         self.tmp_ctc_scores[to_be_decoded] = (self.tmp_ctc_scores[to_be_decoded]
+                                               .scatter(1, ids_to_score[to_be_decoded], ctc_scores_local))
+-        self.tmp_ctc_states[to_be_decoded] = (self.tmp_ctc_states[to_be_decoded].permute(0, 2, 3, 1)
+-                                              .scatter(3, ids_to_score[to_be_decoded].unsqueeze(1).unsqueeze(1)
+-                                                       .repeat(1, *ctc_states_local.shape[1:3], 1), ctc_states_local)
+-                                              .permute(0, 3, 1, 2))
++        # Only the top-k candidates have new CTC states. Assign those slots directly.
++        active_rows = torch.where(to_be_decoded)[0]
++        self.tmp_ctc_states[active_rows[:, None], ids_to_score[to_be_decoded]] = ctc_states_local.permute(0, 3, 1, 2)
+ 
+         # Set the CTC score for the timestamp tokens to the maximum to prefer them over the rest
+         self.tmp_ctc_scores[:, self.first_timestamp_token_id:] = self.tmp_ctc_scores.max(dim=1).values[:, None]

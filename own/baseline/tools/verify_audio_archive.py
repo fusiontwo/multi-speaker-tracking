@@ -53,47 +53,52 @@ class OrderedRanges(io.RawIOBase):
         self.pending=self.pending[n:]
         return n
 
-parser=argparse.ArgumentParser()
-parser.add_argument('corpus',choices=SOURCES)
-args=parser.parse_args()
-key=args.corpus
-url,size,want=SOURCES[key]
-out=ROOT/'data'/(key+'-origin')
-out.mkdir(exist_ok=True)
-ami={Path(r['file']).name:ROOT/'data/ami'/r['file'] for r in json.loads((ROOT/'data/ami/manifest.json').read_text()) if r['channel']=='sdm'}
-stream=OrderedRanges(url,size)
-rows=[]
-with io.BufferedReader(stream,1<<20) as buf:
-    with tarfile.open(fileobj=buf,mode='r|gz') as archive:
-        for m in archive:
-            path=Path(m.name)
-            if not m.isfile() or path.suffix.lower()!='.wav':continue
-            if key=='ami-sdm' and path.name not in ami:continue
-            if key=='rsl2019' and 'test_data' not in path.parts:continue
-            content=archive.extractfile(m).read()
-            row=dict(member=m.name,bytes=len(content),sha256=hashlib.sha256(content).hexdigest())
-            with sf.SoundFile(io.BytesIO(content)) as wav:
-                row.update(frames=wav.frames,channels=wav.channels,sample_rate=wav.samplerate)
-                if key=='ami-sdm':
-                    with sf.SoundFile(ami[path.name]) as local:
-                        assert (wav.frames,wav.channels,wav.samplerate)==(local.frames,local.channels,local.samplerate)
-                        h=hashlib.sha256()
-                        for x,y in zip(wav.blocks(blocksize=65536,dtype='int16'),local.blocks(blocksize=65536,dtype='int16')):
-                            assert (x==y).all(),m.name
-                            h.update(x.tobytes())
-                        row['verified_pcm_sha256']=h.hexdigest()
-                else:
-                    target=out/path.name
-                    if target.exists():
-                        assert hashlib.sha256(target.read_bytes()).hexdigest()==row['sha256']
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('corpus',choices=SOURCES)
+    args=parser.parse_args()
+    key=args.corpus
+    url,size,want=SOURCES[key]
+    out=ROOT/'data'/(key+'-origin')
+    out.mkdir(exist_ok=True)
+    ami={Path(r['file']).name:ROOT/'data/ami'/r['file'] for r in json.loads((ROOT/'data/ami/manifest.json').read_text()) if r['channel']=='sdm'}
+    stream=OrderedRanges(url,size)
+    rows=[]
+    with io.BufferedReader(stream,1<<20) as buf:
+        with tarfile.open(fileobj=buf,mode='r|gz') as archive:
+            for m in archive:
+                path=Path(m.name)
+                if not m.isfile() or path.suffix.lower()!='.wav':continue
+                if key=='ami-sdm' and path.name not in ami:continue
+                if key=='rsl2019' and 'test_data' not in path.parts:continue
+                content=archive.extractfile(m).read()
+                row=dict(member=m.name,bytes=len(content),sha256=hashlib.sha256(content).hexdigest())
+                with sf.SoundFile(io.BytesIO(content)) as wav:
+                    row.update(frames=wav.frames,channels=wav.channels,sample_rate=wav.samplerate)
+                    if key=='ami-sdm':
+                        with sf.SoundFile(ami[path.name]) as local:
+                            assert (wav.frames,wav.channels,wav.samplerate)==(local.frames,local.channels,local.samplerate)
+                            h=hashlib.sha256()
+                            for x,y in zip(wav.blocks(blocksize=65536,dtype='int16'),local.blocks(blocksize=65536,dtype='int16')):
+                                assert (x==y).all(),m.name
+                                h.update(x.tobytes())
+                            row['verified_pcm_sha256']=h.hexdigest()
                     else:
-                        target.write_bytes(content)
-            rows.append(row)
-            print(len(rows),path.name,flush=True)
-    while buf.read(1<<20):pass
-stream.pool.shutdown()
-assert stream.md5.hexdigest()==want
-assert len(rows)==len({r['member'] for r in rows})==(16 if key=='ami-sdm' else 80)
-(out/'manifest.json').write_text(json.dumps(dict(url=url,archive_bytes=size,archive_md5=want,
-    archive_sha256=stream.sha.hexdigest(),files=rows),indent=2)+'\n')
-print('verified',stream.md5.hexdigest(),stream.sha.hexdigest())
+                        target=out/path.name
+                        if target.exists():
+                            assert hashlib.sha256(target.read_bytes()).hexdigest()==row['sha256']
+                        else:
+                            target.write_bytes(content)
+                rows.append(row)
+                print(len(rows),path.name,flush=True)
+        while buf.read(1<<20):pass
+    stream.pool.shutdown()
+    assert stream.md5.hexdigest()==want
+    assert len(rows)==len({r['member'] for r in rows})==(16 if key=='ami-sdm' else 80)
+    (out/'manifest.json').write_text(json.dumps(dict(url=url,archive_bytes=size,archive_md5=want,
+        archive_sha256=stream.sha.hexdigest(),files=rows),indent=2)+'\n')
+    print('verified',stream.md5.hexdigest(),stream.sha.hexdigest())
+
+
+if __name__=="__main__":
+    main()

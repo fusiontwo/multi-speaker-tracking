@@ -61,8 +61,12 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=
     raw,rep={},{}
     for dest,table in ((folder,raw),(second,rep)):
         if dest and (dest/'score.json').is_file():
+            path=dest/'score.json'
+            if model=='community' and json.loads(path.read_text()).get('scorer')!='GreedyDiarizationErrorRate':
+                path=dest/'score-greedy.json'
+                if not path.is_file():continue
             validate(dest)
-            table.update(json.loads((dest/'score.json').read_text()))
+            table.update(json.loads(path.read_text()))
     # DER, SCA and MAE are also printed on the release evaluation card.
     passed=lambda table: all(abs(table[k]-v)<= (0.01 if k=='speaker_count_MAE' else 0.10) for k,v in expected.items())
     outcome='NOT_EVALUATED'
@@ -84,20 +88,35 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=
 
 for channel,reference in [('sdm',19.9),('ihm',17.0)]:
     evaluate('community','AMI test',channel,{'DER_percent':reference},'community-'+channel,
-             'community-independent-'+channel,lambda d:confirm_ami(d,channel,'community'))
+             'community-official-independent-'+channel,lambda d:confirm_ami(d,channel,'community'))
 for channel,dataset,ref,expected_n in [('aishell4','AISHELL-4 test',11.7,20),('alimeeting','AliMeeting test channel 1',20.3,20),
-                                     ('voxconverse','VoxConverse v0.3 test',11.2,232)]:
-    folder=OUT/('community-'+channel)
-    val=None
-    if (folder/'score.json').exists():
+                                     ('voxconverse','VoxConverse v0.3 test',11.2,232),('msdwild','MSDWild few.val',22.8,490),
+                                     ('ramc','RAMC test',20.8,43),('ava','AVA-AVD test',44.6,54)]:
+    def validate_records(folder):
         records=json.loads((folder/'recordings.json').read_text())
-        assert len(records)==len({i['uri'] for i in records})==expected_n
-        val=json.loads((folder/'score.json').read_text())['DER_percent']
-    add('community',dataset,'collar 0, overlap included','DER_percent',ref,val,
-        'NOT_EVALUATED' if val is None else ('SCORE_MISMATCH' if abs(val-ref)>.10 else 'AWAITING_INDEPENDENT_RUN'),folder.name)
-for dataset,ref,licensed in [('AVA-AVD',44.6,False),('CALLHOME Part 2',26.7,True),('DIHARD 3 full',20.2,True),
-                            ('Ego4D dev',46.8,True),('MSDWild',22.8,False),('RAMC',20.8,False),
-                            ('REPERE phase2',8.9,True)]:
+        if channel=='aishell4':
+            lock=json.loads((BASE/'locks/aishell4.json').read_text())
+            paths={Path(r['rfilename']).stem:ROOT/'data/aishell4'/r['rfilename'] for r in lock['files'] if r['rfilename'].endswith('.flac')}
+            hashes={Path(r['rfilename']).stem:r['lfs']['sha256'] for r in lock['files'] if r['rfilename'].endswith('.flac')}
+        elif channel=='alimeeting':
+            files=json.loads((ROOT/'data/alimeeting/manifest.json').read_text())['files']
+            paths={Path(r['file']).stem:ROOT/'data/alimeeting'/r['file'] for r in files if r['channels']==8}
+            hashes={uid:file_hash(path) for uid,path in paths.items()}
+        elif channel=='voxconverse':
+            files=json.loads((ROOT/'data/voxconverse/manifest.json').read_text())
+            hashes={r['uid']:r['lossless_sha256'] for r in files}
+        else:
+            corpus=ROOT/'data/ava-avd/fixed-window' if channel=='ava' else ROOT/'data/diarization-benchmarks'/channel
+            files=json.loads((corpus/'manifest.json').read_text())
+            hashes={r['uid']:r['sha256'] for r in files}
+        assert len(records)==len(hashes)==expected_n and {r['uri'] for r in records}==set(hashes)
+        for r in records:
+            assert r['input_sha256']==hashes[r['uri']]
+            assert file_hash(folder/(r['uri']+'.rttm'))==r['output_sha256']
+    evaluate('community',dataset,'collar 0, overlap included',{'DER_percent':ref},
+             'community-'+channel,'community-independent-'+channel,validate_records)
+for dataset,ref,licensed in [('CALLHOME Part 2',26.7,True),('DIHARD 3 full',20.2,True),
+                            ('Ego4D dev',46.8,True),('REPERE phase2',8.9,True)]:
     add('community',dataset,'collar 0, overlap included','DER_percent',ref,None,
         'BLOCKED' if licensed else 'NOT_EVALUATED','',notes='Complete licensed audio unavailable in this workspace.' if licensed else '')
 # The pinned evaluation card also lists full-set speaker counting metrics.
@@ -138,7 +157,7 @@ for line in (ROOT/'models/nemotron/README.md').read_text().splitlines():
     primary='nemo-sdm-tiled' if (channel,latency)==('sdm','30.4') else f'nemo-{channel}-{latency}'
     if channel:
         evaluate('nemotron',section,latency+' s',metrics,primary,f'nemo-independent-{channel}-{latency}',
-                 lambda d:confirm_nemo(d,channel),'Eight meetings have unequal headset lengths. Pad silent tail to the longest input; author mix bytes unavailable.' if channel=='ali-near' else '')
+                 lambda d:confirm_nemo(d,channel),'Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable.' if channel=='ali-near' else '')
     else:
         for k,t in metrics.items():
             add('nemotron',section,latency+' s',k,t,None,'BLOCKED','',notes='Complete licensed evaluation audio unavailable in this workspace.')
@@ -159,28 +178,42 @@ for corpus,ref,ckpt,settings in [('CALLHOME Part 2',12.11,'ch','8 kHz, 0.25 s co
     digest=json.loads((BASE/'locks/direct.json').read_text())[f'lseend/{ckpt}.ckpt']['sha256']
     add('lseend',corpus,settings,'DER_percent',ref,None,'BLOCKED','',checkpoint=digest,
         notes='Published checkpoint verified. Complete licensed evaluation recordings unavailable in this workspace.')
-for condition,target,path,second in [('AMI SDM',14.0,'diarizen-gpu-batch4-sdm','diarizen-independent-sdm-3'),
-                                     ('AliMeeting test',12.5,'diarizen-alimeeting','diarizen-independent-alimeeting'),
-                                     ('AISHELL-4 test',9.8,'diarizen-aishell4','diarizen-independent-aishell4')]:
-    def read_dscore(name):
-        file=OUT/name/'dscore.txt'
-        if not name or not file.exists():return None
-        data=re.findall(r'^\*+ OVERALL \*+\s+([\d.]+)',file.read_text(),re.M)
-        if not data:
-            return None
-        manifest=json.loads((file.parent/'recordings.json').read_text())
-        expected=16 if condition=='AMI SDM' else 20
-        assert len(manifest)==len({r['uri'] for r in manifest})==expected
-        for r in manifest:
-            assert hashlib.sha256((file.parent/(r['uri']+'.rttm')).read_bytes()).hexdigest()==r['output_sha256']
-        if condition=='AMI SDM':confirm_ami(file.parent,'sdm','diarizen')
-        return float(data[0])
-    score=read_dscore(path)
-    independent=read_dscore(second)
-    status='NOT_EVALUATED' if score is None else ('SCORE_MISMATCH' if abs(score-target)>.1 else
-            'AWAITING_INDEPENDENT_RUN' if independent is None else
-            'FULLY_REPRODUCED' if abs(independent-target)<=.1 else 'INDEPENDENT_MISMATCH')
-    add('diarizen',condition,'WavLM Large 80%, 16 s, VBx','DER_percent',target,score,status,path,second if independent is not None else '',independent_value=independent)
+diarizen_sets=[('AMI SDM','sdm',16,14.0,13.9),('AliMeeting test','alimeeting',20,12.5,10.8),
+               ('AISHELL-4 test','aishell4',20,9.8,10.1),('NOTSOFAR-1 SC','nsf',160,17.9,16.7),
+               ('MSDWild few.val','msdwild',490,15.6,15.8),('DIHARD3 full','dihard3',259,14.5,14.5),
+               ('RAMC test','ramc',43,11.,11.),('VoxConverse v0.3 test','voxconverse',232,9.2,9.1)]
+def diarizen_score(name,corpus,n):
+    f=OUT/name/'dscore.txt'
+    if not f.is_file():return None
+    m=re.search(r'^\*+ OVERALL \*+\s+([\d.]+)',f.read_text(),re.M)
+    if not m:return None
+    data=json.loads((f.parent/'recordings.json').read_text())
+    assert len(data)==len({r['uri'] for r in data})==n
+    for r in data:assert file_hash(f.parent/(r['uri']+'.rttm'))==r['output_sha256']
+    if corpus=='sdm':confirm_ami(f.parent,'sdm','diarizen')
+    if corpus=='aishell4':
+        pre=[json.loads(line) for line in (f.parent/'preprocessing.jsonl').read_text().splitlines()]
+        hashes={r['uri']:r['lossless_sha256'] for r in pre}
+        assert len(pre)==n and all(hashes[r['uri']]==r['input_sha256'] for r in data)
+    return float(m[1])
+for dataset,corpus,n,v1,v2 in diarizen_sets:
+    for model,target,overlap in [('diarizen',v1,'2'),('diarizen-v2',v2,'4')]:
+        name=model+'-'+('aishell4-sox' if corpus=='aishell4' else corpus)
+        second=model+'-independent-'+corpus
+        if (model,corpus)==('diarizen','sdm'):
+            name='diarizen-gpu-batch4-sdm'
+            second='diarizen-independent-sdm-3'
+        value=diarizen_score(name,corpus,n)
+        rep=diarizen_score(second,corpus,n)
+        status='BLOCKED' if corpus=='dihard3' else 'NOT_EVALUATED'
+        if value is not None:
+            status='SCORE_MISMATCH' if abs(value-target)>.1 else 'AWAITING_INDEPENDENT_RUN'
+            if status=='AWAITING_INDEPENDENT_RUN' and rep is not None:
+                assert str(ROOT/'env/diarizen-independent') in (ROOT/'logs'/(second+'.log')).read_text()
+                status='FULLY_REPRODUCED' if abs(rep-target)<=.1 else 'INDEPENDENT_MISMATCH'
+        add('diarizen',dataset,'WavLM Large 80%, 16 s, '+overlap+'-speaker overlap', 'DER_percent',target,value,status,
+            name if value is not None else '',second if rep is not None else '',independent_value=rep,checkpoint=HUB[model]['revision'],
+            notes='Full licensed evaluation audio unavailable.' if status=='BLOCKED' else '')
 for dataset,metric,target,filename in [('4ch fixed','reference_scale_invariant_signal_noise_ratio_i',12.9,'1_4ch_fixed'),
         ('2–8 matched','reference_scale_invariant_signal_noise_ratio_i',14.23,'3_var_match'),
         ('2–8 unmatched','reference_scale_invariant_signal_noise_ratio_i',13.82,'4_var_unmatch')]:
@@ -249,14 +282,20 @@ for dataset,target,k,n in [('Movies',(6.36,12.76,6.40),'movies',800),('Podcast',
         add('moss',dataset,'SGLang collaboration release '+k,metric,t,values.get(key),
             'PROTOCOL_UNVERIFIED' if values else 'NOT_EVALUATED',folder.name,
             notes='Direct comparison requires same original paper evaluation population and channel.')
-for corpus,ref,diar in [('AMI SDM',14.5,18.6),('AMI IHM-mix',11.0,15.2),('NOTSOFAR-1 Small-SDM',16.0,26.6)]:
+dicow_sets=[('AMI SDM','ami-sdm',16,14.5,18.6),('AMI IHM-mix','ami-ihm',16,11.0,15.2),
+            ('NOTSOFAR-1 Small-SDM','nsf',160,16.0,26.6),
+            ('LibriSpeechMix 1 speaker','lsmix-1',2620,1.7,1.8),('LibriSpeechMix 2 speakers','lsmix-2',2620,2.1,3.1),
+            ('LibriSpeechMix 3 speakers','lsmix-3',2620,3.3,21.7),('Libri2Mix both','libri2-both',3000,9.7,9.7),
+            ('Libri2Mix clean','libri2-clean',3000,3.8,3.5),('Libri3Mix both','libri3-both',3000,27.7,38.6),
+            ('Libri3Mix clean','libri3-clean',3000,16.0,31.6)]
+for corpus,suffix,n,ref,diar in dicow_sets:
     for condition,t in [('oracle',ref),('DiariZen',diar)]:
-        suffix={'AMI SDM':'ami-sdm','AMI IHM-mix':'ami-ihm','NOTSOFAR-1 Small-SDM':'nsf'}[corpus]
         folder=OUT/('dicow-'+suffix+'-'+('oracle' if condition=='oracle' else 'diar'))
+        if (folder.with_name(folder.name+'-ctc')/'score.json').exists():folder=folder.with_name(folder.name+'-ctc')
         val=None
         if (folder/'score.json').exists():
             report=json.loads((folder/'score.json').read_text())
-            assert report['recordings']==(160 if suffix=='nsf' else 16)
+            assert report['recordings']==n
             val=report['tcpWER_percent']
         add('dicow',corpus,condition+' tcpWER, 5 s collar','tcpWER_percent',t,val,
             'NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-t)>.1 else 'AWAITING_INDEPENDENT_RUN',folder.name,

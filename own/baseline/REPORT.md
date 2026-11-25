@@ -20,3 +20,9 @@
 `FULLY_REPRODUCED`는 CSV의 개별 조건에만 부여합니다. 열에 관측값이 비어 있으면 공개값을 실제 점수로 사용하지 않았습니다. `SCORE_MISMATCH`는 전체 실행과 공개값의 차이, `BLOCKED`는 특정 필수 자산 또는 프로토콜을 확인할 수 없는 상태, `NOT_EVALUATED`는 유효한 전체 점수를 아직 산출하지 않은 상태입니다.
 
 공개 버전 3.1의 평가 예측·회의별 점수로 AMI, AISHELL-4, AliMeeting 평가 영역과 주석을 별도 점검했습니다. 72개 회의에서 공개된 총 참조 발화 시간과의 차이는 최대 0.0041초였고, DER은 최대 0.0057%p 차이였습니다. Community-1 관측값은 별도로 새로 생성한 출력에서 계산했습니다. [프로토콜 대조 기록](evidence/inputs/pyannote-scorer-protocol.json)
+
+DiariZen의 AMI SDM을 별도 설치 환경에서 원음부터 재실행한 DER은 13.98722%입니다. Table 8의 2화자 중첩용 체크포인트와 4화자 중첩용 체크포인트를 구분해 각각 8개 데이터셋을 추적합니다. AISHELL-4의 30초 입력에서 기존 FFmpeg 평균과 저자 지정 SoX 출력이 480,000개 중 160,983개 샘플에서 달랐습니다. 변경 전 출력과 중단 시점, 실제 SoX 명령 및 원음·단일채널 해시를 보존했습니다. [전처리 대조](evidence/inputs/diarizen-aishell-preprocessing.json)
+
+DiCoW에서 재구성한 AMI 두 채널은 각 11,589개 구간, NOTSOFAR-1은 38,662개 구간에서 저자가 별도로 배포한 EMMA 정답과 화자·시각·정규화된 텍스트가 모두 일치했습니다. 원 코드의 전체 AMI 첫 회의에서 5-beam CTC 상태 갱신 중 1.45 GiB 임시 할당이 실패했습니다. 수정은 점수가 계산된 후보의 상태만 같은 인덱스에 기록합니다. CPU·GPU에서 활성 빔 전체·일부·없음의 세 경우에 갱신 전후 모든 텐서 원소가 같았습니다. 전체 tcpWER은 디코더 출력이 전 회의에 있을 때만 기록합니다. [정답 대조](evidence/inputs/dicow-reference-comparison.json) · [메모리 수정](patches/dicow-ctc-state-memory.patch)
+
+Community-1의 AliMeeting 채널 1 전체 DER은 21.14767%로 공개 20.3%와 0.84767%p 차이가 났습니다. AVA-AVD에서는 저자의 영상 18개와 54개 클립의 정답을 확보했습니다. 앞선 pyannote 배포의 공개 RTTM을 이용해 첫 발화부터 자르는 자료 저자 레시피와 5분 고정 평가창을 대조했습니다. 5분 평가창과 배포 코드의 greedy 화자 대응을 적용했을 때, 54개 클립의 공개값 대비 최대 DER 차이는 0.01298%p였습니다. AMI 두 채널의 첫 실행·독립 실행과 AliMeeting에서 greedy 채점 결과는 기존 관측값과 동일했습니다. 공식 채점기를 포함한 독립 원음 실행도 별도로 기록합니다. [54개 클립별 차이](evidence/inputs/ava-windows.json)

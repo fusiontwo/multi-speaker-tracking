@@ -6,7 +6,8 @@ import subprocess
 
 BASE = Path(__file__).resolve().parents[1]
 LOCK = json.loads((BASE / 'locks/sources.json').read_text())
-PATCH = {'phasecoder':'phasecoder-release.patch','dicow':'dicow-whisper-timestamps.patch','ts-asr':'dicow-decode-only.patch'}
+PATCH = {'phasecoder':['phasecoder-release.patch'],'dicow':['dicow-whisper-timestamps.patch'],
+         'ts-asr':['dicow-decode-only.patch','dicow-ctc-state-memory.patch']}
 
 
 def git(repo, *args, **kwargs):
@@ -27,8 +28,8 @@ def checkout(key, root):
         raise RuntimeError(f'{dest} is at {actual}, expected {entry["commit"]}')
     if (dest/'.gitmodules').is_file():
         git(dest,'submodule','update','--init','--recursive')
-    if key in PATCH:
-        patch=str(BASE/'patches'/PATCH[key])
+    for patch_name in PATCH.get(key, []):
+        patch=str(BASE/'patches'/patch_name)
         applied=subprocess.run(['git','-C',str(dest),'apply','--reverse','--check',patch],
                                stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode == 0
         if not applied:

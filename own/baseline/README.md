@@ -145,3 +145,24 @@ PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder
 ```
 
 RSL2019, VoxConverse, AMI 개발 분할도 이 호스트에서는 재취득 가능한 원음을 RAM에 캐시합니다. 재부팅 후에는 원음 취득 명령을 다시 실행해야 합니다. 코드·가중치·결과·해시는 영구 저장소에 보존합니다.
+
+## 추가 평가 자료와 공식 설정
+
+다음 명령은 고정된 저자 Git 메타데이터와 원음에서 합성 평가 분할을 만듭니다. WHAM! 원음은 ZIP 중앙 디렉터리의 CRC와 대조하며 두 채널의 모든 샘플을 무손실 저장본과 비교합니다. DiCoW의 oracle 실험은 화자별 정답 활동 구간을 입력합니다. 실제 화자 분할 조건에는 같은 녹음에서 추론한 DiariZen 마스크가 필요합니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/dicow-paper/bin/python" tools/prepare_dicow_mixtures.py librispeechmix
+"$r/env/data/bin/python" tools/prepare_wham_test.py
+"$r/env/dicow-paper/bin/python" tools/prepare_dicow_mixtures.py librimix
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_references.py
+"$r/env/dicow-paper/bin/python" recipes/dicow_ctc_parity.py
+"$r/env/dicow-paper/bin/python" recipes/dicow_batches.py "$r/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-2mix.jsonl.gz" "$r/outputs/new-lsmix2-oracle" --expected 2620
+"$r/env/dicow-paper/bin/python" recipes/dicow_batches.py "$r/data/manifests/librimix/librimix_cutset_libri3mix_test-clean_noisy.jsonl.gz" "$r/outputs/new-libri3both-oracle" --expected 3000
+"$r/env/diarizen-gpu/bin/python" recipes/ami.py diarizen-v2 sdm "$r/outputs/new-diarizen-v2-sdm" --diarizen-batch 4
+"$r/env/data/bin/python" tools/prepare_ava.py --fixed-windows
+"$r/env/community/bin/python" tools/verify_ava_windows.py
+"$r/env/community/bin/python" recipes/ami.py community ava "$r/outputs/new-community-ava"
+```
+
+AVA-AVD는 자료 저자의 고정 커밋과 [정답 아카이브](locks/ava-avd.json)를 사용합니다. 최초 설치 시 해당 아카이브를 `.artifacts/data/ava-avd/annotations.tar.gz`에 둡니다. 실제 pyannote 배포 평가창은 각 영상의 900·1,200·1,500초부터 300초입니다. Community-1의 채점은 배포 파이프라인의 `get_metric()`을 사용합니다. [평가창과 채점기 대조](evidence/inputs/ava-windows.json)

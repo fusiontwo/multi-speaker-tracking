@@ -3,27 +3,30 @@ import argparse
 from contextlib import nullcontext
 import hashlib
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 import torch
 
 parser = argparse.ArgumentParser()
 parser.add_argument('model', choices=['community', 'diarizen', 'diarizen-v2'])
-parser.add_argument('mode', choices=['smoke', 'sdm', 'ihm', 'aishell4', 'alimeeting','voxconverse'])
+parser.add_argument('mode', choices=['smoke', 'sdm', 'ihm', 'aishell4', 'alimeeting','voxconverse','nsf','msdwild','ramc','ava'])
 parser.add_argument('output', type=Path)
 parser.add_argument('--diarizen-batch', type=int, help='memory-only segmentation and embedding minibatch override')
+parser.add_argument('--smoke-file',type=Path)
+parser.add_argument('--inference-only',action='store_true',help='generate DiCoW masks without assigning a standalone diarization score')
 args = parser.parse_args()
 base = Path(__file__).resolve().parents[1]
 root = (base / '.artifacts').resolve()
 args.output.mkdir(parents=True, exist_ok=False)
 (args.output/'command.json').write_text(json.dumps([sys.executable,*sys.argv],indent=2)+'\n')
-if args.model != 'community' and args.mode == 'ihm':
+if args.model != 'community' and args.mode == 'ihm' and not args.inference_only:
     parser.error('DiariZen reports AMI-SDM')
-if args.mode=='voxconverse' and args.model!='community':
-    parser.error('VoxConverse is a Community-1 release benchmark')
 if args.model == 'community':
     from pyannote.audio import Pipeline
     from pyannote.audio.core.task import Problem, Resolution, Specifications
@@ -46,7 +49,8 @@ else:
                                     str(root / 'models/embedding/pytorch_model.bin'), config_parse=options)
 records = []
 if args.mode == 'smoke':
-    inputs = [('EN2002a_30s', root / 'src/diarizen/example/EN2002a_30s.wav')]
+    sample=args.smoke_file or root/'src/diarizen/example/EN2002a_30s.wav'
+    inputs=[(sample.stem,sample)]
 elif args.mode=='voxconverse':
     corpus=root/'data/voxconverse'
     rows=json.loads((corpus/'manifest.json').read_text())
@@ -55,6 +59,15 @@ elif args.mode=='voxconverse':
     for r in rows:
         path=corpus/'audio'/(r['uid']+'.flac')
         assert hashlib.sha256(path.read_bytes()).hexdigest()==r['lossless_sha256']
+        inputs.append((r['uid'],path))
+elif args.mode in ('nsf','msdwild','ramc','ava'):
+    corpus=root/'data/ava-avd/fixed-window' if args.mode=='ava' else root/'data/diarization-benchmarks'/args.mode
+    rows=json.loads((corpus/'manifest.json').read_text())
+    assert len(rows)==len({r['uid'] for r in rows})=={'nsf':160,'msdwild':490,'ramc':43,'ava':54}[args.mode]
+    inputs=[]
+    for r in rows:
+        path=Path(r['file'])
+        assert hashlib.sha256(path.read_bytes()).hexdigest()==r['sha256']
         inputs.append((r['uid'],path))
 elif args.mode in ('aishell4','alimeeting'):
     corpus = 'AISHELL4' if args.mode=='aishell4' else 'AliMeeting'
@@ -69,11 +82,32 @@ elif args.mode in ('aishell4','alimeeting'):
         elif args.model=='community':
             path=root/'data/aishell4/test/wav'/(uri+'.flac')
         else:
+            import numpy as np
+            import soundfile as sf
             raw=root/'data/aishell4/test/wav'/(uri+'.flac')
             path=args.output/(uri+'.flac')
-            subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(raw),'-af',
-                            'pan=mono|c0<c0+c1+c2+c3+c4+c5+c6+c7','-c:a','flac',
-                            '-sample_fmt','s32','-bits_per_raw_sample','24',str(path)],check=True)
+            sox=shutil.which('sox') or str(root/'tools/sox/usr/bin/sox')
+            env=dict(os.environ)
+            if sox==str(root/'tools/sox/usr/bin/sox'):
+                env['LD_LIBRARY_PATH']=str(root/'tools/sox/usr/lib/x86_64-linux-gnu')+':'+env.get('LD_LIBRARY_PATH','')
+            with tempfile.TemporaryDirectory() as tmp:
+                original=Path(tmp)/'original.wav'
+                mono=Path(tmp)/'mono.wav'
+                with sf.SoundFile(raw) as src,sf.SoundFile(original,'w',16000,8,subtype='PCM_16') as out:
+                    assert src.channels==8 and src.samplerate==16000 and src.subtype=='PCM_16'
+                    for block in src.blocks(blocksize=65536,dtype='int16'):out.write(block)
+                subprocess.run([sox,str(original),'-c','1',str(mono)],env=env,check=True)
+                with sf.SoundFile(mono) as src,sf.SoundFile(path,'w',16000,1,subtype='PCM_16') as out:
+                    for block in src.blocks(blocksize=65536,dtype='int16'):out.write(block)
+                with sf.SoundFile(mono) as src,sf.SoundFile(path) as restored:
+                    assert src.frames==restored.frames
+                    for a,b in zip(src.blocks(blocksize=65536,dtype='int16'),restored.blocks(blocksize=65536,dtype='int16')):
+                        assert np.array_equal(a,b)
+                with mono.open('rb') as stream:wave_hash=hashlib.file_digest(stream,'sha256').hexdigest()
+                with (args.output/'preprocessing.jsonl').open('a') as log:
+                    log.write(json.dumps(dict(uri=uri,sox=sox,command=['sox','original.wav','-c','1','mono.wav'],
+                                              source_sha256=hashlib.sha256(raw.read_bytes()).hexdigest(),mono_wav_sha256=wave_hash,
+                                              lossless_sha256=hashlib.sha256(path.read_bytes()).hexdigest()))+'\n')
         inputs.append((uri,path))
 else:
     rows = json.loads((root / 'data/ami/manifest.json').read_text())
@@ -100,35 +134,21 @@ for uri, path in inputs:
                         input_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                         output_sha256=hashlib.sha256(hyp.read_bytes()).hexdigest()))
     (args.output / 'recordings.json').write_text(json.dumps(records, indent=2)+'\n')
-if args.mode == 'smoke':
+if args.mode == 'smoke' or args.inference_only:
     sys.exit(0)
 if args.model == 'community':
-    from pyannote.database.util import load_rttm, load_uem
-    from pyannote.metrics.diarization import DiarizationErrorRate
-    metric = DiarizationErrorRate(collar=0.0,skip_overlap=False)
-    for uri, audio in inputs:
-        if args.mode in ('sdm','ihm'):
-            protocol = root / 'src/pyami'
-            ref = load_rttm(protocol / 'only_words/rttms/test' / (uri+'.rttm'))[uri]
-            uem = load_uem(protocol / 'uems/test' / (uri+'.uem'))[uri]
-        else:
-            import soundfile as sf
-            from pyannote.core import Segment,Timeline
-            if args.mode=='voxconverse':rttm=corpus/'refs'/(uri+'.rttm')
-            elif args.mode=='aishell4':rttm=root/'data/aishell4/test/TextGrid'/(uri+'.rttm')
-            else:rttm=reference/'rttm'
-            ref=load_rttm(rttm)[uri]
-            info=sf.info(audio)
-            uem=Timeline([Segment(0,info.frames/info.samplerate)],uri=uri)
-        hyp = load_rttm(args.output / (uri+'.rttm'))[uri]
-        metric(ref, hyp, uem=uem)
-    score = {'DER_percent':float(abs(metric))*100,
-             'components':{k:float(v) for k,v in metric.accumulated_.items()}}
-    (args.output / 'score.json').write_text(json.dumps(score,indent=2)+'\n')
-    print(score)
+    from community_score import score_recordings
+    score_recordings(args.output, args.mode, root, pipeline.get_metric())
+
 else:
-    corpus={'sdm':'AMI','aishell4':'AISHELL4','alimeeting':'AliMeeting'}[args.mode]
-    ref = root / 'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test' / corpus / 'rttm'
+    if args.mode=='voxconverse':
+        ref=args.output/'reference.txt'
+        ref.write_text(''.join((corpus/'refs'/(uid+'.rttm')).read_text()+'\n' for uid,_ in inputs))
+    elif args.mode in ('nsf','msdwild','ramc','ava'):
+        ref=corpus/'rttm'
+    else:
+        corpus={'sdm':'AMI','aishell4':'AISHELL4','alimeeting':'AliMeeting'}[args.mode]
+        ref = root / 'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test' / corpus / 'rttm'
     score_py = root / 'src/diarizen/dscore/score.py'
     cmd = [sys.executable, str(score_py), '-r', str(ref), '-s',
            *map(str, sorted(args.output.glob('*.rttm'))), '--collar', '0', '--n_digits', '5']

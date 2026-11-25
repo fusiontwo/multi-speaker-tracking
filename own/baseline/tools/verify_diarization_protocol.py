@@ -15,8 +15,8 @@ root=(base/'.artifacts').resolve()
 rev='0c6d72ac70c2dca2b11b236f5ca3d54d0c133109'
 records=[]
 stored=base/'evidence/inputs/pyannote-scorer-protocol.json'
-expected={r['dataset']:r['published_files'] for r in json.loads(stored.read_text())} if stored.exists() else {}
-for key in ['AMI','AMI-SDM','AISHELL','AliMeeting']:
+pinned={r['dataset']:r['published_files'] for r in json.loads(stored.read_text())} if stored.exists() else {}
+for key in ['AMI','AMI-SDM','AISHELL','AliMeeting','AVA']:
     files=[root/'docs'/('pyannote-v3-'+key+suffix) for suffix in ('.rttm','.eval')]
     for p in files:
         if not p.exists():
@@ -24,21 +24,26 @@ for key in ['AMI','AMI-SDM','AISHELL','AliMeeting']:
             res=requests.get(url,timeout=45)
             res.raise_for_status()
             p.write_bytes(res.content)
-        if key in expected:
-            assert hashlib.sha256(p.read_bytes()).hexdigest()==expected[key][p.name]
+        if key in pinned:
+            assert hashlib.sha256(p.read_bytes()).hexdigest()==pinned[key][p.name]
     hypo=load_rttm(files[0])
     table={}
     for line in files[1].read_text().splitlines():
         parts=line.split()
         if parts and parts[0] in hypo:
             table[parts[0]]=[float(s) for s in parts[1:]]
-    assert len(table)==len(hypo)==(16 if key.startswith('AMI') else 20)
+    assert len(table)==len(hypo)==(16 if key.startswith('AMI') else 54 if key=='AVA' else 20)
     participants=load_rttm(root/'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AliMeeting/rttm') if key=='AliMeeting' else {}
     result=[]
     for uid,expected in sorted(table.items()):
         if key.startswith('AMI'):
             truth=load_rttm(root/'src/pyami/only_words/rttms/test'/(uid+'.rttm'))[uid]
             uem=load_uem(root/'src/pyami/uems/test'/(uid+'.uem'))[uid]
+        elif key=='AVA':
+            archive=root/'data/ava-avd'
+            truth=load_rttm(archive/(uid+'.rttm'))[uid]
+            start,end=json.loads((archive/'bounds.json').read_text())[uid]
+            uem=Timeline([Segment(0,(int(end*16000)-int(start*16000))/16000)],uri=uid)
         else:
             if key=='AISHELL':
                 truth=load_rttm(root/'data/aishell4/test/TextGrid'/(uid+'.rttm'))[uid]

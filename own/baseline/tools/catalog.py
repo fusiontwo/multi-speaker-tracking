@@ -21,6 +21,9 @@ for (key,paper),name in zip(papers.items(),names):
     citation=f'[{paper}](https://arxiv.org/abs/{paper})' if paper else '[공식 성능표](https://huggingface.co/pyannote/speaker-diarization-community-1#benchmark)'
     if key in hub:
         item=hub[key];weight=f"[{item['id']} @ {item['revision'][:12]}](https://huggingface.co/{item['id']}/tree/{item['revision']})"
+        if key=='diarizen':
+            v2=hub['diarizen-v2']
+            weight+=f" · [{v2['id']} @ {v2['revision'][:12]}](https://huggingface.co/{v2['id']}/tree/{v2['revision']})"
     elif key in ['phasecoder','spatex']:
         weight=f"[저장소에 포함된 가중치]({url}/checkpoints)"
     else:
