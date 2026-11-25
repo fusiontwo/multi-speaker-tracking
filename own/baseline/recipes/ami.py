@@ -37,7 +37,9 @@ fcntl.flock(run_lock, fcntl.LOCK_EX if args.resume else fcntl.LOCK_EX | fcntl.LO
 command_path = args.output / 'command.json'
 command = [sys.executable, *[arg for arg in sys.argv if arg != '--resume']]
 if args.resume:
-    assert json.loads(command_path.read_text()) == command
+    previous = json.loads(command_path.read_text())
+    assert previous[0] == command[0] and previous[2:] == command[2:]
+    assert Path(previous[1]).resolve() == Path(command[1]).resolve()
 else:
     command_path.write_text(json.dumps(command, indent=2) + '\n')
 def sha(path):
@@ -48,13 +50,15 @@ def sha(path):
         return digest.hexdigest()
 if args.model != 'community' and args.mode == 'ihm' and not args.inference_only:
     parser.error('DiariZen reports AMI-SDM')
-if args.model == 'community':
-    from pyannote.audio import Pipeline
-    from pyannote.audio.core.task import Problem, Resolution, Specifications
-    with torch.serialization.safe_globals([Problem, Resolution, Specifications]):
-        pipeline = Pipeline.from_pretrained(root / 'models/community')
-    pipeline.to(torch.device('cuda' if torch.cuda.is_available() else 'cpu'))
-else:
+
+def load_pipeline():
+    if args.model == 'community':
+        from pyannote.audio import Pipeline
+        from pyannote.audio.core.task import Problem, Resolution, Specifications
+        with torch.serialization.safe_globals([Problem, Resolution, Specifications]):
+            pipeline = Pipeline.from_pretrained(root / 'models/community')
+        pipeline.to(torch.device('cuda' if torch.cuda.is_available() else 'cpu'))
+        return pipeline
     from diarizen.pipelines.inference import DiariZenPipeline
     if fraction := os.environ.get('DIARIZEN_CUDA_MEMORY_FRACTION'):
         assert torch.cuda.is_available() and 0 < float(fraction) <= 1
@@ -69,8 +73,11 @@ else:
         from pyannote.audio.core.task import Problem, Resolution, Specifications
         loader = torch.serialization.safe_globals([Problem, Resolution, Specifications, torch.torch_version.TorchVersion])
     with loader:
-        pipeline = DiariZenPipeline(root / 'models' / args.model,
-                                    str(root / 'models/embedding/pytorch_model.bin'), config_parse=options)
+        return DiariZenPipeline(root / 'models' / args.model,
+                               str(root / 'models/embedding/pytorch_model.bin'), config_parse=options)
+
+
+pipeline = None
 record_path = args.output / 'recordings.json'
 records = json.loads(record_path.read_text()) if args.resume and record_path.is_file() else []
 completed = {record['uri']: record for record in records}
@@ -153,6 +160,9 @@ else:
         if hashlib.sha256(path.read_bytes()).hexdigest() != row['sha256']:
             raise RuntimeError(f'Audio changed: {path}')
 assert set(completed) <= {uri for uri, _ in inputs}
+already_scored = (args.resume and args.model.startswith('diarizen') and len(inputs) == len(completed)
+                  and (args.output / 'dscore.txt').is_file()
+                  and '*** OVERALL ***' in (args.output / 'dscore.txt').read_text())
 for uri, path in inputs:
     if uri in completed:
         assert sha(path) == completed[uri]['input_sha256']
@@ -162,6 +172,8 @@ for uri, path in inputs:
     if colocated and not Path(f'/proc/{int(colocated)}').is_dir():
         print('Colocated process finished. Verified recordings have been saved.',flush=True)
         sys.exit(0)
+    if pipeline is None:
+        pipeline = load_pipeline()
     start = time.monotonic()
     print('inference', uri, path, flush=True)
     if args.model == 'community':
@@ -192,10 +204,12 @@ for uri, path in inputs:
     temporary = record_path.with_suffix('.json.partial')
     temporary.write_text(json.dumps(records, indent=2)+'\n')
     temporary.replace(record_path)
-if args.mode == 'smoke' or args.inference_only:
+if args.mode == 'smoke' or args.inference_only or already_scored:
     sys.exit(0)
 if args.model == 'community':
     from community_score import score_recordings
+    if pipeline is None:
+        pipeline = load_pipeline()
     score_recordings(args.output, args.mode, root, pipeline.get_metric())
 
 else:
