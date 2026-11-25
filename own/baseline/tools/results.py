@@ -147,10 +147,12 @@ for channel,dataset,ref,expected_n in [('aishell4','AISHELL-4 test',11.7,20),('a
     run='community-aishell4-preload' if channel=='aishell4' else 'community-'+channel
     condition = 'microphone 1, collar 0, overlap included' if channel=='aishell4' else 'collar 0, overlap included'
     community_unit(channel,dataset,condition,ref,run,validate_records)
-for dataset,ref,licensed in [('CALLHOME Part 2',26.7,True),('DIHARD 3 full',20.2,True),
-                            ('Ego4D dev',46.8,True),('REPERE phase2',8.9,True)]:
-    add('community',dataset,'collar 0, overlap included','DER_percent',ref,None,
-        'BLOCKED' if licensed else 'NOT_EVALUATED','',notes='Complete licensed audio unavailable in this workspace.' if licensed else '')
+for dataset, ref, evidence, note in [
+    ('CALLHOME Part 2',26.7,'evidence/inputs/callhome/origin.json','250 official test IDs and speaker counts verified. NIST excerpt audio unavailable.'),
+    ('DIHARD 3 full',20.2,'evidence/ACCESS.md','Full LDC2022S14 evaluation audio unavailable.'),
+    ('Ego4D dev',46.8,'evidence/inputs/community-repere-ego4d-protocols.json','All 50 official v1 validation IDs agree with the authors in order. Licensed clips and av_val.json unavailable.'),
+    ('REPERE phase2',8.9,'evidence/inputs/community-repere-ego4d-protocols.json','61 legacy scored programs, 62 in the original plugin. One exact duplicated 9.55 s speaker interval. Original broadcast audio and final Community-1 annotations unverified.')]:
+    add('community',dataset,'collar 0, overlap included','DER_percent',ref,None,'BLOCKED',evidence,notes=note)
 # The pinned evaluation card also lists full-set speaker counting metrics.
 nemo_datasets={'DIHARD III':None,'CALLHOME-Part2':None,'AliMeeting Test Near':'ali-near',
                'AliMeeting Test Far':'ali-far','AMI Test MHM':'ihm','AMI Test SDM':'sdm',

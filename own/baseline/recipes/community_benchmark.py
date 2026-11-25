@@ -1,5 +1,6 @@
 """Run the pinned upstream Community-1 benchmark and its in-memory DER on verified raw audio."""
 import argparse
+from contextlib import nullcontext
 import fcntl
 import hashlib
 import json
@@ -7,6 +8,9 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
+
+import numpy as np
 
 import pandas as pd
 import soundfile as sf
@@ -76,7 +80,10 @@ def main():
     p.add_argument('output', type=Path)
     p.add_argument('--pilot', action='store_true', help='only the shortest recording of at least 15 seconds')
     p.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')
+    p.add_argument('--microphone1-wav', action='store_true', help='decode AISHELL channel one into a seekable PCM file')
     args = p.parse_args()
+    if args.microphone1_wav and args.mode != 'aishell4':
+        p.error('--microphone1-wav requires aishell4')
     dest = args.output.resolve()
     with (dest.parent / ('.'+dest.name+'.lock')).open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -86,10 +93,29 @@ def main():
             if args.mode == 'aishell4':
                 assert saved['audio_channel'] == 0
             return
-        run(args,dest)
+        workspace = tempfile.TemporaryDirectory(prefix='community-mic1-', dir='/dev/shm') if args.microphone1_wav else nullcontext()
+        with workspace as tmp:
+            run(args, dest, Path(tmp) if tmp else None)
 
 
-def run(args,dest):
+def microphone1(source, target):
+    pcm = hashlib.sha256()
+    with sf.SoundFile(source) as original, sf.SoundFile(target, 'w', 16000, 1, subtype='PCM_16') as wav:
+        assert original.channels == 8 and original.subtype == 'PCM_16' and original.samplerate == 16000
+        for block in original.blocks(blocksize=65536, dtype='int16', always_2d=True):
+            first = np.ascontiguousarray(block[:, 0], dtype='<i2')
+            pcm.update(first.tobytes())
+            wav.write(first)
+    restored = hashlib.sha256()
+    with sf.SoundFile(target) as wav:
+        assert wav.channels == 1 and wav.subtype == 'PCM_16' and wav.samplerate == 16000
+        for block in wav.blocks(blocksize=65536, dtype='int16'):
+            restored.update(block.astype('<i2', copy=False).tobytes())
+    assert pcm.digest() == restored.digest()
+    return dict(pcm_sha256=pcm.hexdigest(), wav_sha256=digest(target), frames=sf.info(target).frames)
+
+
+def run(args,dest,scratch):
     dest.mkdir(parents=True, exist_ok=False)
     folder = dest/'protocol'
     (folder/'audio').mkdir(parents=True)
@@ -101,7 +127,12 @@ def run(args,dest):
     records, regions = [], []
     for uid, audio, sha, reference, uem in rows:
         assert digest(audio) == sha and reference.is_file()
-        (folder/'audio'/(uid+audio.suffix)).symlink_to(audio)
+        if args.microphone1_wav:
+            staged = scratch/(uid+'.wav')
+            selected = microphone1(audio, staged)
+            (folder/'audio'/staged.name).symlink_to(staged)
+        else:
+            (folder/'audio'/(uid+audio.suffix)).symlink_to(audio)
         # The AliMeeting release stores all recordings in a single RTTM.
         if args.mode == 'alimeeting':
             lines = [line for line in reference.read_bytes().splitlines(keepends=True) if line.split()[1].decode() == uid]
@@ -118,6 +149,8 @@ def run(args,dest):
                             reference_sha256=digest(folder/'truth'/(uid+'.rttm'))))
         if args.mode == 'aishell4':
             records[-1]['audio_channel'] = 0
+            if args.microphone1_wav:
+                records[-1]['seekable_microphone1'] = selected
     (folder/'test.lst').write_text(''.join(r['uri']+'\n' for r in records))
     (folder/'test.uem').write_text(''.join(regions))
     db = 'Eval'+args.mode
@@ -141,6 +174,7 @@ def run(args,dest):
                   registry_sha256=digest(registry), uem_sha256=digest(folder/'test.uem'))
     if args.mode == 'aishell4':
         config['audio_channel'] = test['channel']
+        config['seekable_microphone1'] = args.microphone1_wav
     (dest/'command.json').write_text(json.dumps([sys.executable,*sys.argv],indent=2)+'\n')
     (dest/'protocol.json').write_text(json.dumps(config,indent=2)+'\n')
     if fraction := os.environ.get('COMMUNITY_GPU_FRACTION'):

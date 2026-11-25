@@ -367,3 +367,5 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/compare_arraydps_runtime.py
 ```
 
 채점기는 기준 마이크로 투영한 추정치 5개를 독립 저장하고 네 지표를 측정합니다. 공개 구현이 제공하는 SI-SDR의 화자 배정과 문헌에 대응하는 Vincent SDR·협대역 PESQ·확장 STOI를 사용합니다. 원 저자의 미공개 채점 버전 및 순열 규칙은 전체 혼합음 기준점으로 대조합니다. [Vincent SDR 구현](https://github.com/mir-evaluation/mir_eval/blob/main/mir_eval/separation.py) · [협대역 PESQ](https://github.com/ludlows/PESQ) · [확장 STOI](https://github.com/mpariente/pystoi)
+
+REPERE와 Ego4D의 공개 주석·분할 검산은 `.artifacts/env/community/bin/python tools/verify_repere_ego_protocols.py`로 실행합니다. 보존한 DiariZen의 초기 AISHELL PCM24 대조 파일은 `python tools/restore_aishell_ffmpeg_control.py`로 공식 멀티채널 입력에서 다시 생성할 수 있습니다. 20개 모두 원래 FLAC 파일의 SHA-256과 바이트 단위로 대조했습니다. [배포 접근 조건](evidence/ACCESS.md)

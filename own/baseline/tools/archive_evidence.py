@@ -73,6 +73,9 @@ inputs=[p for p in (root/'data').glob('*/manifest.json')]
 inputs.extend((root/'data/phase-locata-task3').glob('*-recording*.json'))
 for p in (root/'staging/raw-inputs').glob('*.json'):
     members.append((str(p.relative_to(root)),p,False))
+control_receipt = root/'staging/aishell-ffmpeg-control.json'
+if control_receipt.is_file():
+    members.append((str(control_receipt.relative_to(root)),control_receipt,False))
 sox_receipts = list((root/'staging/sox-residuals').glob('*/manifest.json'))
 for p in sox_receipts:
     members.append((str(p.relative_to(root)),p,False))
@@ -110,8 +113,17 @@ cached_renders = {}
 for receipt in sox_receipts:
     for row in json.loads(receipt.read_text()).values():
         cached_renders[root / row['output']] = row
+controls = {}
+if control_receipt.is_file():
+    for uid, row in json.loads(control_receipt.read_text())['records'].items():
+        controls[root/'outputs/diarizen-aishell4'/(uid+'.flac')] = row
 for p in sorted((root/'outputs').rglob('*')):
     if temporary_trial(p):
+        continue
+    if p.is_symlink() and p in controls:
+        row = controls[p]
+        assert sha(p) == row['control_sha256'] and p.stat().st_size == row['bytes']
+        files.append(dict(file=str(p.relative_to(root)),bytes=row['bytes'],sha256=row['control_sha256']))
         continue
     if p.is_symlink() and p in cached_renders:
         row = cached_renders[p]

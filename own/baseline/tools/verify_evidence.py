@@ -44,9 +44,22 @@ if not args.archive_only:
             assert relative.parts[:2] == ("outputs", manifest.parent.name)
             live = Path("/dev/shm") / f"official-sox-{os.getuid()}" / manifest.parent.name / relative.name
             sox_cache[str(relative)] = row, live
+    ffmpeg_control = root / 'staging/aishell-ffmpeg-control.json'
+    controls = {}
+    if ffmpeg_control.is_file():
+        for uid,row in json.loads(ffmpeg_control.read_text())['records'].items():
+            relative = Path('outputs/diarizen-aishell4') / (uid + '.flac')
+            controls[str(relative)] = row
     for item in files:
         path = root/item["file"]
-        if not path.resolve().is_relative_to(root/"outputs"):
+        if item['file'] in controls and path.is_symlink():
+            row = controls[item['file']]
+            live = Path('/dev/shm') / f'speech-aishell-ffmpeg-control-{os.getuid()}' / path.name
+            assert path.resolve() == live and item['sha256'] == row['control_sha256']
+            assert digest(root/'data/aishell4'/row['source']) == row['source_sha256']
+            if not path.is_file():
+                raise FileNotFoundError('Restore the original control bytes with tools/restore_aishell_ffmpeg_control.py')
+        elif not path.resolve().is_relative_to(root/"outputs"):
             if item["file"] not in sox_cache:
                 raise ValueError(f"Unexpected output path {path}")
             row, live = sox_cache[item["file"]]
