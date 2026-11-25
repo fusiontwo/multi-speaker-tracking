@@ -1,0 +1,7 @@
+# Acceptance policy
+
+The unit is a model, a released checkpoint revision, a dataset and partition, and a published evaluation condition. The source of the target number must distinguish the paper, a release card and a later leaderboard. Compare absolute differences in the units reported. Fix tolerances before processing benchmark audio: 0.10 percentage points for DER, WER, CER and classification accuracy, 0.10 dB for separation, 0.10 degrees for angular errors, 0.01 for unit-interval metrics. Compare unrounded observations. Every reported primary metric in a unit must pass.
+
+FULLY_REPRODUCED requires all expected recordings, official input channel, references, preprocessing, checkpoint, decoding, postprocessing and scorer. Repeat a passing unit once from raw audio in a separately provisioned environment. Preserve source revisions, configuration, environment, per-recording inputs and outputs, hashes and complete execution logs. Paper-level success requires all paper claims in scope. An example, data preparation, rescoring or an unverified protocol cannot establish a benchmark score.
+
+Record the first divergence in order of dataset, preprocessing, checkpoint, inference, postprocessing and scoring. Save failing artifacts. Test code fixes on a minimal input before a new full run. Freeze all parameters selected by the authors. Distinguish an unavailable asset (BLOCKED), an observed mismatch, a smoke test and incomplete work.
