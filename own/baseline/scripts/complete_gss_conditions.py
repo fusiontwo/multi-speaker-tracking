@@ -147,6 +147,24 @@ def complete(root, workers, arms):
                 raise ValueError(f"Original full-corpus output does not identify its native predictions for {arm}")
     (root/"coverage.json").write_text(json.dumps(dict(registered=roster,observations=evidence,workers=workers,
                                       per_worker_torch_budget_MiB=allocation),indent=2))
+    if set(arms)==set(CONDITIONS) and all(item["origin"]!="separation pending" for item in evidence):
+        # Publish the paired four-system score only after checking every registered waveform.
+        with TemporaryDirectory(dir=root) as temp:
+            paired=Path(temp)/"all_conditions.json"
+            command=[sys.executable,"-m","scripts.compare_gss_asr_conditions",str(MANIFEST),str(paired),
+                     "--verify-waveforms","--condition","original",".runtime/repro16_gss_corpus",str(ORIGINAL)]
+            for arm,(source,*_) in CONDITIONS.items():
+                command.extend(["--condition",arm,str(source),str(root/arm)])
+            subprocess.run(command,check=True)
+            comparison=read(paired)
+            if not comparison["complete"] or set(comparison["per_session"])!=set(roster):
+                raise ValueError("Combined score is missing registered recordings")
+            final=root/"all_conditions.json"
+            if final.exists():
+                if read(final)!=comparison:
+                    raise ValueError("Previously published combined assessment changed")
+            else:
+                paired.replace(final)
 
 
 if __name__=="__main__":
