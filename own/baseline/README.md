@@ -145,6 +145,12 @@ cut="$r/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with
 "$r/env/dixtral/bin/python" recipes/dixtral_summary.py "${cut}_qa.jsonl.gz" "$r/outputs/new-dixtral-summary"
 "$r/env/dixtral/bin/python" recipes/dixtral_rouge.py "$r/outputs/new-dixtral-summary"
 
+python tools/audit_ramc_reference.py
+"$r/env/data/bin/python" tools/check_diarizen_test_splits.py
+"$r/env/diarizen-gpu/bin/python" tools/audit_ramc_reference.py --pilot --score "$r/outputs/diarizen-ramc"
+"$r/env/diarizen-gpu/bin/python" tools/audit_ramc_reference.py --score "$r/outputs/diarizen-ramc"
+python tools/verify_diarizen_ami_repeat.py diarizen
+python tools/verify_diarizen_ami_repeat.py diarizen-v2
 python tools/results.py
 python tools/archive_evidence.py
 ```
@@ -171,6 +177,13 @@ PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder
 ```
 
 DiCoW의 회의 단위 실행은 원본 회의 전체와 그 화자를 한 번에 디코딩합니다. 마지막 단계에서 공식 집계 함수가 전체 단어 수와 오류 수로 tcpWER를 계산합니다. 중간 회의의 점수는 전체 결과표에서 제외합니다.
+
+아래 두 명령은 분할별 원본 cutset과 정렬된 화자 마스크가 준비된 뒤 10개 분할의 공식 디코더를 실행합니다. 완료된 그룹은 입력 지문과 결과 CSV를 확인하고 이어서 진행합니다.
+
+```bash
+python tools/run_dicow_primary.py oracle
+python tools/run_dicow_primary.py aligned
+```
 
 ```bash
 python tools/fetch_dataset.py locks/ami-dev-ihm.json "$r/data/ami-dev/shards"
@@ -327,6 +340,7 @@ py="$r/env/arraydps-gpu/bin/python"
 "$py" recipes/arraydps_spatial_benchmark.py --table 2 --output "$r/outputs/arraydps-table2-primary" --python "$py"
 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_spatial_score.py --speakers 2 --trials "$r/outputs/arraydps-table2-primary" --output "$r/outputs/arraydps-table2-scores"
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/verify_arraydps_author_trials.py --with-local-trials "$r/outputs/arraydps-table2-primary" --output "$r/outputs/arraydps-author-and-local-five.json"
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/verify_arraydps_author_trials.py --channels 3 --with-local-trials "$r/outputs/arraydps-table5-primary" --output "$r/outputs/arraydps-three-channel-trials.json"
 ```
 
 동일한 원음과 시드에서 저자 README의 설정을 대조한 명령입니다. 두 설정은 별도 디렉터리에 저장합니다.

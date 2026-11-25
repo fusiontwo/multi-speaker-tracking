@@ -26,6 +26,7 @@ REPO = 'ArrayDPS/ArrayDPSDemo'
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--channels',type=int,choices=(3,4),default=4)
     parser.add_argument('--with-local-trials', type=Path, help='Read the five newly inferred trial receipts for index 0.')
     args = parser.parse_args()
     url = f'https://api.github.com/repos/{REPO}/git/trees/{REVISION}?recursive=1'
@@ -46,13 +47,13 @@ def main():
         assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==blobs[rel]
         return dest
     page = get('index.html').read_text()
-    prefix = 'demo_results/arraydps/4ch_spatialwsj/sample_0/'
+    prefix = f'demo_results/arraydps/{args.channels}ch_spatialwsj/sample_0/'
     linked = set()
     for row in re.findall(r'<tr\b[^>]*>(.*?)</tr>',page,re.I|re.S):
         if re.search(r'<b>\s*ArrayDPS-ML\s*</b>',row):
             linked.update(re.findall(re.escape(prefix)+r'trial_(\d)/s[12]\.wav',row))
-    assert len(linked)==1
-    selected = int(linked.pop())
+    assert len(linked) == (1 if args.channels==4 else 0)
+    selected = int(linked.pop()) if linked else None
     roles = [(i,s) for i in range(5) for s in (1,2)]
     relative = [prefix+f'trial_{i}/s{s}.wav' for i,s in roles]
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -64,8 +65,8 @@ def main():
     assert match['merl_index']==manifest['index']==0 and manifest['id']==match['merl_id']
     mix = audio(data,manifest['files']['mix'])
     mixture, rate = sf.read(data/manifest['files']['mix']['file'], dtype='float32', always_2d=True)
-    assert rate == 8000 and mixture.shape[1] >= 4
-    observation = torch.from_numpy(mixture[:,:4].T.copy())[None]
+    assert rate == 8000 and mixture.shape[1] >= args.channels
+    observation = torch.from_numpy(mixture[:,:args.channels].T.copy())[None]
     fcp = FCP_V1(n_fft=512, hop_length=64, win_length=512, lambda_reg=0.002,
                  n_frames_past=13, n_frames_future=0, fcp_epsilon=0.001)
     reference = np.stack([audio(data,manifest['files'][f's{s}']) for s in (1,2)])
@@ -94,9 +95,10 @@ def main():
                 estimates = archive['estimates']
             assert hashlib.sha256(estimates.tobytes()).hexdigest()==row['estimates_sha256']
             assert row['steps']==400 and row['mixture_sha256']==manifest['files']['mix']['sha256']
+            assert row['channels']==list(range(1,args.channels+1))
             local.append(dict(trial=i,receipt_sha256=digest(folder/'recordings.json'),seed=row['seed'],
                               reconstruction_snr_dB=row['reconstruction_snr'],**compare(reference,estimates.astype('float64'))))
-    result = dict(author_revision=REVISION,author_page_sha256=digest(directory/'index.html'),
+    result = dict(channels=list(range(1,args.channels+1)),author_revision=REVISION,author_page_sha256=digest(directory/'index.html'),
         merl_index=0,merl_id=manifest['id'],mixture_manifest_sha256=digest(data/'manifest.json'),
         published_ml_trial=selected,highest_reconstruction_snr_from_author_wavs=int(np.argmax([v['reconstruction_snr_dB'] for v in authors])),
         highest_reconstruction_snr_after_fcp=int(np.argmax([v['after_fcp']['reconstruction_snr_dB'] for v in authors])),

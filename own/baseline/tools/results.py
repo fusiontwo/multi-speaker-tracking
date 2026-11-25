@@ -3,6 +3,7 @@ import csv
 from functools import lru_cache
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 from diarization_score_files import community_score_file, diarizen_score_file
@@ -282,13 +283,29 @@ for dataset,corpus,n,v1,v2 in diarizen_sets:
         if value is not None:
             status='SCORE_MISMATCH' if abs(value-target)>.1 else 'AWAITING_INDEPENDENT_RUN'
             if status=='AWAITING_INDEPENDENT_RUN' and rep is not None:
-                assert str(ROOT/'env/diarizen-independent') in (ROOT/'logs'/(second+'.log')).read_text()
+                argv=json.loads((OUT/second/'command.json').read_text())
+                assert Path(argv[0])==ROOT/'env/diarizen-independent/bin/python' and argv[2:4]==[model,corpus]
+                assert Path(argv[4]).resolve()==(OUT/second).resolve()
+                logs=list((ROOT/'logs').glob(second+'*.log'))
+                if corpus=='voxconverse':
+                    logs.append(ROOT/'logs/diarizen-vox-side.log')
+                assert any(p.is_file() and (str(ROOT/'env/diarizen-independent')+'/lib/') in p.read_text(errors='replace') for p in logs)
                 status='FULLY_REPRODUCED' if abs(rep-target)<=.1 else 'INDEPENDENT_MISMATCH'
-        if corpus=='ramc' and value is not None:
-            status='PROTOCOL_UNVERIFIED'
+        note = 'Full licensed evaluation audio unavailable.' if status=='BLOCKED' else ''
+        if corpus=='ramc':
+            note=ramc_reference_note
+            if value is not None:
+                status='PROTOCOL_UNVERIFIED'
+                control=BASE/'evidence/inputs'/(name+'-label-control-full.json')
+                if control.is_file():
+                    reference_check=json.loads(control.read_text())
+                    assert reference_check['recordings']==n and not reference_check['pilot']
+                    assert math.isclose(reference_check['scores']['publisher']['DER_percent'],value,abs_tol=1e-9)
+                    note+=f" Same raw run scored on the two participant IDs: {reference_check['scores']['participants']['DER_percent']:.8f}% DER."
+
         add('diarizen',dataset,'WavLM Large 80%, 16 s, '+overlap+'-speaker overlap', 'DER_percent',target,value,status,
             name if value is not None else '',second if rep is not None else '',independent_value=rep,checkpoint=HUB[model]['revision'],
-            notes='Full licensed evaluation audio unavailable.' if status=='BLOCKED' else ramc_reference_note if corpus=='ramc' else '')
+            notes=note)
 spatex_rosters = json.loads((BASE/'evidence/inputs/spatex-scene-channels.json').read_text())['subsets']
 spatex_notes = {}
 for condition, subset in [('4ch fixed','1_4ch_fixed'),('2–8 matched','3_var_match'),('2–8 unmatched','4_var_unmatch')]:

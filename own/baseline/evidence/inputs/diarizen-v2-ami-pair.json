@@ -1,0 +1,264 @@
+{
+  "model": "diarizen-v2",
+  "revision": "027b3e221b9d81dce2be794084f1dbd3ba2da403",
+  "artifact_sha256": {
+    "diarizen-v2/plda/plda.npz": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255",
+    "diarizen-v2/plda/xvec_transform.npz": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f",
+    "diarizen-v2/pytorch_model.bin": "689a10f0cbde6345b4bf9b1670cf3196488634b34e5b07bea0fe40d508e1196b",
+    "embedding/pytorch_model.bin": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56"
+  },
+  "reference_sha256": "aa9e5b61cff4b52ed9f9a7ced7576727eeac35f55300dc6bc86776ca09471bea",
+  "runs": [
+    {
+      "name": "diarizen-v2-sdm",
+      "environment": "diarizen-gpu",
+      "command": [
+        "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+        "recipes/ami.py",
+        "diarizen-v2",
+        "sdm",
+        "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-sdm",
+        "--diarizen-batch",
+        "4"
+      ],
+      "score_sha256": "20105408420ca596e30bc373c51b3e3b04ed177eda839989990bcaf6d88e04ff",
+      "der_percent": 13.92123324912831,
+      "raw_inference_log_sha256": {
+        "diarizen-v2-sdm-resume.log": "8c6f8b3a0c1e71e875c061753e0852eb16b2813600f05294cc4d38959f62db88",
+        "diarizen-v2-sdm.log": "d46f63b60ddea8fcf3b850e9f438f8b700268aa219be17b1619613589003e719"
+      },
+      "recordings_sha256": "b68fb64cb5e3159a259c9f47d04c94d3c1435f0890f26f45eeece36616ccc4b4"
+    },
+    {
+      "name": "diarizen-v2-independent-sdm",
+      "environment": "diarizen-independent",
+      "command": [
+        "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+        "/home/yereum/proj/multi-speaker/own/baseline/recipes/ami.py",
+        "diarizen-v2",
+        "sdm",
+        "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-sdm",
+        "--diarizen-batch",
+        "4"
+      ],
+      "score_sha256": "e5ac4022d5b7637006fdfaf830051a8f0eae6cfd6ef30f4e5183d35ca2d2fcba",
+      "der_percent": 13.92123324912831,
+      "raw_inference_log_sha256": {
+        "diarizen-v2-independent-sdm-side.log": "01903ea5d4ce2e364dfec6df13ca2fd646e7aa71b17be8da753b493acdd28281"
+      },
+      "recordings_sha256": "2a5d0abc56394cb90369bdfd9712e75df9bccae61f03d53e2c2f27b6bc2532f3"
+    }
+  ],
+  "identical_outputs": 16,
+  "max_abs_DER_delta_pp": 0.0,
+  "meetings": {
+    "EN2002b": {
+      "input_sha256": "e3650cc84250caa0992ac0398f4a3127a8c14ed2c93edc10535245335cc41077",
+      "diarizen-v2-sdm": {
+        "der_percent": 13.98000452805335,
+        "rttm_sha256": "fee57ec82385283f6d29348d2f283c93f7daa85fd8678493005ba8c6331ef2d8"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 13.98000452805335,
+        "rttm_sha256": "fee57ec82385283f6d29348d2f283c93f7daa85fd8678493005ba8c6331ef2d8"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "TS3003a": {
+      "input_sha256": "46f81fb403e40a98c1b694c842404c0db24f3a6c67397b247faf0d3f42cf9163",
+      "diarizen-v2-sdm": {
+        "der_percent": 18.80114701880378,
+        "rttm_sha256": "d82f086f02a803dcf4f1f313ad7419a8b35a52ab5f5aebcba5f84336015d0f5b"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 18.80114701880378,
+        "rttm_sha256": "d82f086f02a803dcf4f1f313ad7419a8b35a52ab5f5aebcba5f84336015d0f5b"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "ES2004c": {
+      "input_sha256": "dc11abf7f87d1ca14a4d08f31d2356ec06541a19bae63700d6e64951d69c0cb7",
+      "diarizen-v2-sdm": {
+        "der_percent": 10.696378209555041,
+        "rttm_sha256": "7c9251527c32d70be1232e50cb85a330dfc9df967bb6e82dd3275415147b8ae8"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 10.696378209555041,
+        "rttm_sha256": "7c9251527c32d70be1232e50cb85a330dfc9df967bb6e82dd3275415147b8ae8"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "ES2004b": {
+      "input_sha256": "8a58a53413f7a47a29f8bd4d1b49e42cd4874eecc0c3f023c28a4702ecb50d88",
+      "diarizen-v2-sdm": {
+        "der_percent": 11.900897875103556,
+        "rttm_sha256": "afa49984c6ce659039074a3247436f88e9caeabdc561bcd824dbe1ddd4d13da9"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 11.900897875103556,
+        "rttm_sha256": "afa49984c6ce659039074a3247436f88e9caeabdc561bcd824dbe1ddd4d13da9"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "TS3003b": {
+      "input_sha256": "dea4276863ba77b49d304e28638ae354bcd815e4ebeecf98902ce30782f8ba5a",
+      "diarizen-v2-sdm": {
+        "der_percent": 8.90749794012634,
+        "rttm_sha256": "226a95a77219ea0d979e2105c272e95c069c3db0a25fc9683c750143ee2d7292"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 8.90749794012634,
+        "rttm_sha256": "226a95a77219ea0d979e2105c272e95c069c3db0a25fc9683c750143ee2d7292"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "IS1009a": {
+      "input_sha256": "23fd54fd6dbe23870f10317b256f7c648fe0fd587e56d2f940840309f1578b60",
+      "diarizen-v2-sdm": {
+        "der_percent": 17.130478517028312,
+        "rttm_sha256": "8bc51b93e6906817ee947c87760e04eb2bf981740c44e523ba49335a450bb468"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 17.130478517028312,
+        "rttm_sha256": "8bc51b93e6906817ee947c87760e04eb2bf981740c44e523ba49335a450bb468"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "IS1009d": {
+      "input_sha256": "7f568d1eafa0802a0eb6d8ad975eb182568dfda2b815ae338fd8b9967aa2b5d1",
+      "diarizen-v2-sdm": {
+        "der_percent": 12.97756815828828,
+        "rttm_sha256": "b3a096059bd8bf15e78744737008428f9834399e017d7616db3abe7f5d4e1bd0"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 12.97756815828828,
+        "rttm_sha256": "b3a096059bd8bf15e78744737008428f9834399e017d7616db3abe7f5d4e1bd0"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "IS1009b": {
+      "input_sha256": "d4f4556adb90eac335d3a50e5cfcd36b3186e8de0ba1b3f0b07a3d21088e7ba3",
+      "diarizen-v2-sdm": {
+        "der_percent": 11.058866246085417,
+        "rttm_sha256": "33ec9fffbb0e50952233d92858a9633c28a3f0bead7aac0863f5ceb6c5561049"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 11.058866246085417,
+        "rttm_sha256": "33ec9fffbb0e50952233d92858a9633c28a3f0bead7aac0863f5ceb6c5561049"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "EN2002d": {
+      "input_sha256": "7a131dcaaf871a32a0af9ac0c9a21acbf78ed4f2e343d29969a7f4551c966723",
+      "diarizen-v2-sdm": {
+        "der_percent": 18.4715739436225,
+        "rttm_sha256": "f29c1a3762b762365671e78d694d90eb740f90b1ea1cd248a8c116eb8581c539"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 18.4715739436225,
+        "rttm_sha256": "f29c1a3762b762365671e78d694d90eb740f90b1ea1cd248a8c116eb8581c539"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "TS3003c": {
+      "input_sha256": "b2957066c100051d7835ac50231ec55ad5f35fafb2e2a9340670a0acaefb4173",
+      "diarizen-v2-sdm": {
+        "der_percent": 12.596806123795698,
+        "rttm_sha256": "eb295d2903c84b52eb7469d5d6f3c978112a0b9954e46e041666d755d87e5cb1"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 12.596806123795698,
+        "rttm_sha256": "eb295d2903c84b52eb7469d5d6f3c978112a0b9954e46e041666d755d87e5cb1"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "ES2004d": {
+      "input_sha256": "f55f83cf1f563c460030bf2790849428a102c41f296c401cedfa1be96ab1f2f7",
+      "diarizen-v2-sdm": {
+        "der_percent": 14.445302650527964,
+        "rttm_sha256": "48600e80cb601fbd7c049ffe644db3f280f8f6db27cffa6e2f1fea289dd15728"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 14.445302650527964,
+        "rttm_sha256": "48600e80cb601fbd7c049ffe644db3f280f8f6db27cffa6e2f1fea289dd15728"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "TS3003d": {
+      "input_sha256": "16f5463568010ac6c8c71d2d5f9d703b71b200c7748c8b6a5f608118bf8b16d0",
+      "diarizen-v2-sdm": {
+        "der_percent": 18.2623627037105,
+        "rttm_sha256": "0da8d4f4eeacb091634f0b7e49180740fc6714a37c49e6642b2806c01de0dfd1"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 18.2623627037105,
+        "rttm_sha256": "0da8d4f4eeacb091634f0b7e49180740fc6714a37c49e6642b2806c01de0dfd1"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "ES2004a": {
+      "input_sha256": "6936edac5d0904fc5c4ab175546c5cc5366601fdc1b1e5183a6ea2c10f05d150",
+      "diarizen-v2-sdm": {
+        "der_percent": 17.420811539586108,
+        "rttm_sha256": "017430276429c185ec487b0569e814ce738c8a8c0c15edfc8c771e71c5a2d676"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 17.420811539586108,
+        "rttm_sha256": "017430276429c185ec487b0569e814ce738c8a8c0c15edfc8c771e71c5a2d676"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "EN2002c": {
+      "input_sha256": "5e8b41c7ab6f7dca07c52c354ece85e31a71491a47ef0493407cb89b12a41f60",
+      "diarizen-v2-sdm": {
+        "der_percent": 13.165412544412677,
+        "rttm_sha256": "e781829e4763df2d2726f1bc1c5d76d5b89d3948b87c6b6a08fcd77ffe221ce1"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 13.165412544412677,
+        "rttm_sha256": "e781829e4763df2d2726f1bc1c5d76d5b89d3948b87c6b6a08fcd77ffe221ce1"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "IS1009c": {
+      "input_sha256": "53211f01571e702be9c7871dd042951c3a787c85d5f501fa950967acd5374b9f",
+      "diarizen-v2-sdm": {
+        "der_percent": 8.547571712581652,
+        "rttm_sha256": "e7a91b550e4d9f29c1b6659671ec7cf46add91b3e2181e67ada7870b1919e5b0"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 8.547571712581652,
+        "rttm_sha256": "e7a91b550e4d9f29c1b6659671ec7cf46add91b3e2181e67ada7870b1919e5b0"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "EN2002a": {
+      "input_sha256": "6c0644431679e59adc70129f2ba6c2fb737fa731cf1ffe8a033cd7f0c441170e",
+      "diarizen-v2-sdm": {
+        "der_percent": 17.45555792685337,
+        "rttm_sha256": "0d4d1cc90ca32f11c73c7b368917401b44865b8e60a91426d85dc8a6d1a21a75"
+      },
+      "diarizen-v2-independent-sdm": {
+        "der_percent": 17.45555792685337,
+        "rttm_sha256": "0d4d1cc90ca32f11c73c7b368917401b44865b8e60a91426d85dc8a6d1a21a75"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    }
+  }
+}

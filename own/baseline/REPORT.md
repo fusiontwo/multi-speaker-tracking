@@ -2,7 +2,7 @@
 
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 로그, RTTM, 설정 및 입력 해시](evidence/execution.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
-현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 9개입니다.
+현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 10개입니다.
 
 전체 평가에 필수인 조건 중 하나라도 원음·정답·평가 자산이 없어 차단되면 모델별 표의 논문 전체 상태를 `BLOCKED`로 표시합니다. 같은 모델에서 이미 통과한 조건의 점수와 검증 상태는 조건별 표에 보존합니다. 공개된 자료로 관측값을 구했지만 논문의 정확한 평가 조건을 확인하지 못한 경우는 `PROTOCOL_UNVERIFIED`로 집계합니다.
 
@@ -16,13 +16,13 @@ Nemotron 30.4초 조건은 추가로 두 데이터셋에서 독립 환경의 원
 
 Nemotron의 통과 조건 4개에 대한 첫 실행·독립 실행, AMI 0.32초 조건의 첫 실행에서 원래 생성한 후행확률도 검산했습니다. 총 9개 실행의 440개 녹음 처리 결과에 NeMo의 공식 메모리 내 구간 변환기와 채점기를 적용한 DER·화자 혼동·오경보·누락은 RTTM에서 다시 계산한 값과 모두 일치했습니다. [AMI 0.32초](evidence/inputs/nemo-ihm-0.32-native-score.json) · [AliMeeting 원음 독립 실행](evidence/inputs/nemo-independent-ali-far-30.4-native-score.json) · [NOTSOFAR-1 원음 독립 실행](evidence/inputs/nemo-independent-nsf-mhm-30.4-tiled-native-score.json)
 
-DiariZen의 4화자 중첩 체크포인트로 AMI SDM 시험 16회를 모두 추론한 DER은 13.92123%입니다. 논문값 13.9%와 +0.02123%p 차이이며, 독립 환경에서 같은 16개 원음을 재처리하고 있습니다.
+DiariZen의 4화자 중첩 체크포인트로 AMI SDM 시험 회의 16개를 두 환경에서 원음부터 처리했습니다. 두 실행의 DER은 모두 13.92123%로 논문값 13.9%와 +0.02123%p 차이였습니다. 두 환경에서 생성한 회의별 RTTM 16개의 해시와 회의별 DER이 각각 일치했습니다. 같은 분할의 2화자 중첩 체크포인트도 두 실행의 DER이 13.98722%였고 RTTM 16개가 모두 일치했습니다. [4화자 중첩 체크포인트의 실행별 대조](evidence/inputs/diarizen-v2-ami-pair.json) · [2화자 중첩 체크포인트의 실행별 대조](evidence/inputs/diarizen-ami-pair.json)
 
 DiariZen의 MSDWild few.val 490개를 원음에서 추론한 DER은 15.58000%였습니다. 공개 15.6%와 −0.02000%p 차이로 독립 실행을 기다립니다. Community-1의 AVA-AVD 54개 구간에서 저장 RTTM으로 계산한 DER은 탐욕적 대응 45.32111%, 최적 대응 45.26309%였습니다. 배포값은 44.6%입니다.
 
 DiCoW의 LibriSpeechMix 1화자 2,620개에서 추론한 화자 마스크는 저자 정렬기로 DER 12.21%, 평균 화자 수 절대 오차 0.00344를 기록했습니다. 논문 중간값은 12.2%와 0.00입니다. ASR의 전체 tcpWER는 별도로 집계합니다. [화자 마스크 중간 평가](evidence/inputs/dicow-diarization-intermediates.json)
 
-DiCoW의 Libri3Mix both 시험 혼합음 3,000개에서도 원음부터 화자 마스크를 계산했습니다. 저자 정렬기의 DER은 27.64%로 논문의 27.6%와 +0.04%p 차이가 났고, 평균 화자 수 절대 오차는 0.98867로 공개 0.99와 일치하는 범위였습니다. Libri3Mix clean도 다른 혼합음 3,000개 전체를 처리했습니다. DER은 29.55%(공개 29.6%), 화자 수 오차는 0.937(공개 0.94)이었습니다. Libri2Mix clean 3,000개도 DER 12.90%(공개 12.9%)와 화자 수 오차 0.00133(공개 0.00)이었습니다. 이 조건에서 발화 누락이 12.88%p였고, 세분 값은 저자 채점기가 소수점 넷째 자리까지 출력한 비율에서 환산했습니다. 세 분할의 최종 ASR 오류율은 아직 산출하지 못했습니다. [전체 정렬 결과 해시와 중간 지표](evidence/inputs/dicow-diarization-intermediates.json)
+DiCoW의 Libri3Mix both 시험 혼합음 3,000개에서도 원음부터 화자 마스크를 계산했습니다. 저자 정렬기의 DER은 27.64%로 논문의 27.6%와 +0.04%p 차이가 났고, 평균 화자 수 절대 오차는 0.98867로 공개 0.99와 일치하는 범위였습니다. Libri3Mix clean도 다른 혼합음 3,000개 전체를 처리했습니다. DER은 29.55%(공개 29.6%), 화자 수 오차는 0.937(공개 0.94)이었습니다. Libri2Mix clean 3,000개도 DER 12.90%(공개 12.9%)와 화자 수 오차 0.00133(공개 0.00)이었습니다. 이 조건에서 발화 누락이 12.88%p였고, 세분 값은 저자 채점기가 소수점 넷째 자리까지 출력한 비율에서 환산했습니다. Libri2Mix both 3,000개에서 DER은 9.11%(공개 9.1%), 화자 수 오차는 0.00267(공개 0.00)이었습니다. 이 네 분할의 최종 ASR 오류율은 아직 산출하지 못했습니다. [전체 정렬 결과 해시와 중간 지표](evidence/inputs/dicow-diarization-intermediates.json)
 
 PhaseCoder의 입력과 방위각 변환을 독립 음원으로 점검했습니다. 마이크 네 개와 음원 방향 여덟 개를 물리적으로 정해 둔 발화 32구간에서 배포 모델의 방향 클래스에 부록 B 식 7·11의 부호 있는 10° 격자를 적용한 평균 각도 오차는 2.81°였습니다. 배포 노트북 격자로 같은 출력의 오차는 172.40°였습니다. 32개 중 3개는 전체 클래스의 최댓값이 무음이어서 이 비교는 방향 클래스 안에서 계산했습니다. 마이크 토큰 순서를 수정한 모델의 같은 조건 오차는 35.00°였습니다.
 
@@ -54,7 +54,7 @@ SPATEX의 공식 epoch-85 체크포인트와 배포 설정도 구분해 확인�
 
 ArrayDPS Table 2의 첫 4채널 혼합음에서 400단계 추론을 독립된 난수 초기값 다섯 개로 수행했습니다. 회당 84.53–87.02초가 걸렸습니다. 혼합음 복원 SNR로 선택한 세 번째 출력의 SDR은 10.12805 dB, SI-SDR은 9.55078 dB, PESQ는 2.66380, eSTOI는 0.75169였습니다. 저자 데모가 선택한 동일 녹음의 공개 WAV 두 개를 채점한 값은 각각 14.30954 dB, 13.56887 dB, 3.45362, 0.83072였습니다. 원본 혼합음과 정답 PCM은 저자 WAV와 일치합니다. 공개된 다섯 출력에서 저자의 선택 번호를 복원할 수 있는지 별도로 검산했습니다. 이 한 녹음의 점수와 전체 3,000개 점수를 구분했습니다. [다섯 실행·데모 대조](evidence/inputs/arraydps-author-and-local-five.json) · [공식 데모](https://arraydps.github.io/ArrayDPSDemo/)
 
-같은 두 화자의 첫 혼합음을 Table 4의 2채널과 Table 5의 3채널에서도 원음부터 처리했습니다. 각 조건에서 난수 초기값 다섯 개로 400단계씩 추론했습니다. 복원 SNR로 선택한 출력의 SI-SDR은 2채널 6.86147 dB, 3채널 8.69332 dB였습니다. 각 값은 전체 3,000개 중 1개에 해당합니다. [입력·출력 해시, 난수 시드, 선택 규칙 및 다섯 번의 점수](evidence/inputs/arraydps-first-observations.json)
+같은 두 화자의 첫 혼합음을 Table 4의 2채널과 Table 5의 3채널에서도 원음부터 처리했습니다. 각 조건에서 난수 초기값 다섯 개로 400단계씩 추론했습니다. 복원 SNR로 선택한 출력의 SI-SDR은 2채널 6.86147 dB, 3채널 8.69332 dB였습니다. 각 값은 전체 3,000개 중 1개에 해당합니다. 3채널에서 저자가 공개한 다섯 WAV 쌍을 동일한 정답·채점기로 평가한 SI-SDR 범위는 12.64677–13.33774 dB, 신규 추론 다섯 출력은 8.26771–8.76423 dB였습니다. 저자 웹페이지에 이 3채널 조건의 선택 번호와 난수 시드는 표시되지 않았습니다. [저자와 신규 추론의 회차별 대조](evidence/inputs/arraydps-three-channel-trials.json) [입력·출력 해시, 난수 시드, 선택 규칙 및 다섯 번의 점수](evidence/inputs/arraydps-first-observations.json) Table 7의 첫 3화자·4채널 혼합음도 400단계씩 다섯 번 추론했습니다. 같은 선택 규칙의 출력에서 SI-SDR은 -0.23085 dB였습니다.
 
 같은 4채널 원음·공식 체크포인트·난수 시드 200400000을 고정하고, 배포 README의 SMS-WSJ 추론 설정도 대조했습니다. 2단계 최소 시험 후 400단계를 실행한 결과, 논문 수식을 따른 경로의 첫 SI-SDR은 9.54231 dB, README 경로는 13.25112 dB였습니다. 두 경로의 복원 SNR은 19.36285 dB와 23.87783 dB였습니다. 두 실행에서 후방 확률 기울기 계산, IVA 정규화, 참조 채널 가중치와 확산 설정이 함께 달라집니다. 저자의 첫 공개 출력은 SI-SDR 13.45976 dB였으며 저자의 실제 난수 시드는 확인되지 않았습니다. [파형 해시·실행 설정·같은 채점기로 측정한 네 지표](evidence/inputs/arraydps-readme-comparison.json)
 
@@ -118,6 +118,8 @@ Dixtral의 저자 저장소와 NSF-QA 배포본, 저자의 NOTSOFAR 포크 두 �
 MOSS의 AISHELL-4에서는 20개 공식 TextGrid의 10,572개 발화에서 전사·시각·화자 배정이 배포된 평가 정답과 모두 일치했습니다. 협력 프로젝트의 채점기와 논문 부록 A.2에서 지정한 괄호·태그 제거를 적용한 점수를 함께 보존합니다. 부록 A.1의 LaTeX에서 직접 추출한 Movies 입력 지시는 기본 타임스탬프 지시와 달랐습니다. 같은 3.80초 원음에서 지시를 바꾸어 출력 형식이 달라지는 것을 확인했습니다. 기본 지시로 생성한 Movies 41건은 수정 전 진단으로 보존했습니다. [공식 지시문과 소스 해시](locks/moss-paper-prompts.json) · [같은 원음의 변경 전후 출력 해시](evidence/inputs/moss-paper-prompt-pilot.json) · [AISHELL 주석 검증](evidence/inputs/moss-aishell-reference.json) · [데이터셋 길이 산정 기준](evidence/inputs/moss-duration-basis.json)
 
 RAMC 시험 분할 43개 녹음과 대응하는 전사 43개를 OpenSLR 원 배포본에서 검증했습니다. 전체 압축 파일 SHA-256은 `65d2ff24cc3cd1312d70a008387abea81fd24aa82ac52b18cd1f8630107dc3e5`입니다. [RAMC 원본 확인 기록](.artifacts/data/ramc/origin.json)
+
+DiariZen Table I와 공개 시험 원음의 헤더·채점 정답을 비교했습니다. 일곱 데이터셋 모두 녹음 수와 총시간이 표의 정밀도에서 일치했습니다. RAMC에서는 공식 변환기가 대화마다 참가자 2명 외에 공통 ID `G00000000`을 세 번째 화자로 기록합니다. 원전사에서 이 ID의 2,358개 구간(합계 2,045.14초)은 미식별 표식 `[*]` 1,360개, `[+]` 628개, 웃음 279개, `[SONANT]` 86개, 음악 5개였습니다. 첫 대화에서 동일한 원음 추론 결과와 동일 채점 구간에 배포 정답을 적용한 DER은 28.53478%, 두 참가자의 구간만 남기면 29.44650%였습니다. 43개 전체를 원음부터 추론한 뒤 동일한 채점 범위에서 비교하면 배포 정답은 DER 11.51613%, 두 참가자의 정답은 11.03924%였습니다. 논문값은 11.0%입니다. 자동으로 채점 범위를 다시 계산하면 3개 대화의 경계도 바뀌므로, 이 대조에는 배포 정답으로 만든 공통 평가 범위를 고정했습니다. 논문 저자가 이 ID를 처리한 규칙이 확인될 때까지 RAMC는 `PROTOCOL_UNVERIFIED`입니다. [두 정답을 적용한 전체 대조](evidence/inputs/diarizen-ramc-label-control-full.json) AMI·AliMeeting은 원음으로 구한 녹음당 평균이 각각 33.984분·32.330분이며 표의 34.1분·32.4분은 표에 적힌 총시간을 녹음 수로 나눠 반올림한 값과 일치합니다. [일곱 평가 분할](evidence/inputs/diarizen-test-splits.json) · [RAMC 원전사 및 두 정답의 해시](evidence/inputs/ramc-placeholder.json) · [첫 대화의 채점 대조](evidence/inputs/diarizen-ramc-label-control-first.json) · [데이터 제공자의 변환 코드](https://github.com/MagicHub-io/MagicData-RAMC/blob/3f945d23f3707fd2a7972f6730ebc5053d5f15bb/sd/scripts/prepare_magicdata_180h.py#L65-L90)
 
 
 SPATEX의 공식 2초 세 설정은 입력 디렉터리 경로를 제외한 모든 값이 재생성 설정과 일치했습니다. 저자가 원본 장면 ID와 출력을 공개한 별도 6초 데모 세 개에서 최초 차이를 확인했습니다. 같은 ID로 재생성한 matched 장면은 마이크 7개, 공개 장면은 6개였습니다. unmatched 장면은 각각 6개와 8개였습니다. 고정 배열에서는 목표 방위가 180.358°와 321.185°로 달랐습니다. 저자가 배포한 원음 채널에 공식 가중치를 직접 적용한 출력의 최대 샘플 차이는 각각 0.00135, 0.00204, 0.00394였습니다. 2초 벤치마크의 원본 WAV와 장면별 설정은 여전히 필요합니다. [장면별 파형·좌표·해시 대조](evidence/inputs/spatex-published-scenes.json)
