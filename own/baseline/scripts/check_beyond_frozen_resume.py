@@ -40,11 +40,16 @@ def check(manifest, revision):
         raise ValueError("Missing full-length source recording for a diagnostic excerpt")
     with tempfile.TemporaryDirectory(prefix="beyond-native-resume-") as workspace:
         root = Path(workspace)
-        old = root / "data.py"
-        old.write_bytes(subprocess.check_output(["git", "-C", str(repo), "show", revision+":"+str(source.relative_to(repo))]))
+        mounts = []
+        for name in ("train_cached.py", "train.py", "model.py", "data.py", "losses.py"):
+            original = source.with_name(name)
+            old = root / name
+            old.write_bytes(subprocess.check_output(["git", "-C", str(repo), "show",
+                                                     revision+":"+str(original.relative_to(repo))]))
+            mounts.extend(["--ro-bind", str(old), str(original)])
         subset = root / "manifest.jsonl"
         subset.write_text("".join(json.dumps(row)+"\n" for row in rows.values()))
-        pinned = ["bwrap", "--die-with-parent", "--bind", "/", "/", "--dev-bind", "/dev", "/dev", "--ro-bind", str(old), str(source),
+        pinned = ["bwrap", "--die-with-parent", "--bind", "/", "/", "--dev-bind", "/dev", "/dev", *mounts,
                   "--setenv", "PYTHONPYCACHEPREFIX", str(root/"old-bytecode"), "--"]
         trainer = [sys.executable, "-m", "baselines.beyond_der.train_cached"]
         common = ["--manifest", str(subset), "--datasets", "voxconverse", "--config", "baselines/beyond_der/train_config.json",
@@ -63,7 +68,7 @@ def check(manifest, revision):
             raise ValueError(f"Resumed training differs: {checks}")
         return dict(source_manifest_sha256=sha256_file(manifest), diagnostic_manifest_sha256=sha256_file(subset),
                     inputs={split:dict(session=r["session"],uem=r["uem"],sha256=sha256_file(r["recordings"][0]["audio_paths"][0]))
-                            for split,r in rows.items()}, original_data_source_sha256=sha256_file(old),
+                            for split,r in rows.items()}, original_data_source_sha256=sha256_file(root/"data.py"),
                     training_config_sha256=sha256_file("baselines/beyond_der/train_config.json"),
                     torch=str(torch.__version__), seed=2026, device="cpu", exact=checks,
                     state_dict_entries=len(replay["state_dict"]), optimizer_parameter_states=len(replay["optimizer_state"]["state"]),

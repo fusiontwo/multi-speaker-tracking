@@ -121,7 +121,15 @@ if __name__=="__main__":
     p.add_argument("--ali-test",type=Path,help="Eight-channel means verified against the original AliMeeting test archive")
     a=p.parse_args()
     report=check(a.manifest,a.ramc_test,a.aishell_test,a.ali_test)
-    with a.output.open("x") as f:
+    import os
+    import tempfile
+    with tempfile.NamedTemporaryFile(mode="w", dir=a.output.parent) as f:
         json.dump(report,f,indent=2)
         f.write("\n")
+        f.flush()
+        try:
+            os.link(f.name,a.output)
+        except FileExistsError:
+            if json.loads(a.output.read_text())!=report:
+                raise ValueError(f"New split or waveform evidence differs from {a.output}")
     print(len(report["recordings"]),report["cross_split_duplicates"])

@@ -1,0 +1,18 @@
+{
+  "legacy_project": "practice/datasets/libri_css",
+  "recipe": "dataprep/python/dataprep.py",
+  "recipe_sha256": "f5f0e696fde0f8e87e1d97bd29ac7de42c469f38f791da9f090d49ae6d621a49",
+  "roster_sha256": "4169013f8888b898b16194944867fc5e86b744930e12b0925e019f316d904616",
+  "files": 11476,
+  "allocated_bytes": 18755551232,
+  "by_layout": {
+    "7ch": 16402198528,
+    "monaural": 2353352704
+  },
+  "source_directory": "exp/data-orig/for_release",
+  "recovery": [
+    "python dataprep/python/dataprep.py --srcpath exp/data-orig/for_release --tgtpath exp/data/7ch --mics 0 1 2 3 4 5 6",
+    "python dataprep/python/dataprep.py --srcpath exp/data-orig/for_release --tgtpath exp/data/monaural --mics 0"
+  ],
+  "verification": "Every removed file matched original bytes or the channel projection from the original source. Retained original data and independently checked frozen roster."
+}

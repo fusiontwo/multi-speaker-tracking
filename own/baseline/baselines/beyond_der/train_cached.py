@@ -16,7 +16,7 @@ import torch
 
 from evaluation.io import digest, read_jsonl
 from evaluation.metrics import diarization
-from .data import FeatureConfig, recording_seed, chunk_shuffle, load_example
+from .data import FeatureConfig, recording_seed, chunk_shuffle, load_example, training_crop
 from .model import EEND, ModelConfig, decode_segments
 from .train import record_loss, select_recording, validate_splits
 
@@ -171,6 +171,7 @@ def main():
             torch.cuda.reset_peak_memory_stats()
         order = torch.randperm(len(train), generator=generator).tolist()
         total_loss, begin = 0., time.perf_counter()
+        redrawn = []
         for base in range(0, len(order), settings['batch_size']):
             batch = order[base:base+settings['batch_size']]
             optimizer.zero_grad(set_to_none=True)
@@ -178,9 +179,10 @@ def main():
                 x, y, _, _, _ = train_cache[i]
                 x, y = chunk_shuffle(x, y, generator, settings['chunk_frames'], settings['shuffle_probability'])
                 crop = round(settings['crop_seconds']*1000/frontend.frame_shift)
-                if len(x) > crop:
-                    offset = int(torch.randint(len(x)-crop+1, (), generator=generator))
-                    x, y = x[offset:offset+crop], y[offset:offset+crop]
+                session = train[i]
+                x, y, drawn, start = training_crop(x, y, crop, generator, session['session'])
+                if start != drawn:
+                    redrawn.append(dict(session=session['session'], dataset=session['dataset'], drawn=drawn, start=start))
                 y = y[:, y.any(0)]
                 loss = record_loss(model, x.to(a.device), y.to(a.device), settings, generator)
                 if not torch.isfinite(loss):
@@ -214,7 +216,7 @@ def main():
         (outdir/'validation_index.json').write_text(json.dumps(index, indent=2))
         (outdir/f'validation_{epoch+1:03d}.json').write_text(json.dumps(rows, indent=2))
         row = dict(epoch=epoch+1, steps=steps, mean_loss=total_loss/len(train), validation_der=der,
-            seconds=time.perf_counter()-begin,
+            seconds=time.perf_counter()-begin, empty_crops_redrawn=redrawn,
             peak_gpu_allocated_bytes=torch.cuda.max_memory_allocated() if a.device.startswith('cuda') else None)
         with (outdir/'training.jsonl').open('a') as stream:
             stream.write(json.dumps(row)+'\n')

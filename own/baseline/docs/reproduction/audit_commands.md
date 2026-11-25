@@ -1241,3 +1241,21 @@ for part in test dev; do
 done
 bash scripts/replay_beyond_four_domains.sh "$B" "$B/beyond_ami_vox_ramc_aishell_sdm_ali" .runtime/audit16_beyond_joint_training/six_domain_alpha1 --with-ami-sdm-and-alimeeting
 ```
+
+### Beyond DER의 학습 중단과 VoxConverse 역순 독립 추론 검증
+
+아래 재생에서는 첫 실행의 전체 추론과 별도 PyTorch 설치의 역순 추론을 각각 gzip에서 읽는다. 두 번째 명령은 4도메인과 5도메인의 첫 epoch에 쓰인 모든 학습 구간을 재생하고, 문제가 있었던 회의는 원본 파형의 특징과 OpenSLR의 Praat 구간을 다시 대조한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+E=.runtime/audit16_beyond_cpu_clean/bin/python
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.compare_beyond_vox_replays "$B/beyond_64_vox" "$B/beyond_vox_clean_reverse" results/audit_16/web/beyond_voxconverse.json data_external/beyond_voxconverse/manifest.jsonl /tmp/beyond-vox-two-environments.json
+for entry in '771 beyond_ami_vox_ramc_aishell' '905 beyond_ami_vox_ramc_aishell_sdm'; do
+    read -r count domain <<< "$entry"
+    bash scripts/run_rebuild_guarded.sh "$E" -m scripts.verify_beyond_empty_training_crop "$B/$domain/train_dev.jsonl" "$B/beyond_joint_four_one_epoch.json" "$B/aishell4_training_roster.json" "/tmp/beyond-crop-$count.json" --expected "$count"
+done
+BEYOND_DEV_OUTPUT="$B/beyond_joint_four_speech_crop" bash scripts/replay_beyond_four_domains.sh "$B" "$B/beyond_ami_vox_ramc_aishell" .runtime/audit16_beyond_joint_training/four_domain_alpha1_speech_crop
+BEYOND_DEV_OUTPUT="$B/beyond_joint_five_speech_crop" bash scripts/replay_beyond_four_domains.sh "$B" "$B/beyond_ami_vox_ramc_aishell_sdm" .runtime/audit16_beyond_joint_training/five_domain_alpha1_speech_crop --with-ami-sdm
+```
+
+이전 LibriCSS 실습의 7채널·단일채널 변환 WAV를 다시 만들 때에는 실습 프로젝트 디렉터리에서 기록된 원 전처리 명령을 실행한다. 복원 시험은 두 채널 구성과 두 구간 유형에서 실제 원 스크립트를 실행했다. [원 스크립트·복원 명령](../../results/audit_16/confirm_20261125/libricss_retired_projections.json) · [복원한 12개 파일의 SHA-256](../../results/audit_16/confirm_20261125/libricss_legacy_restore_test.json)

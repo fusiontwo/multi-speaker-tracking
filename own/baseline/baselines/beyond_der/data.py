@@ -87,6 +87,24 @@ def chunk_shuffle(x, y, generator, chunk_frames=1000, probability=.5):
     return x[indices], y[indices]
 
 
+def training_crop(x, y, frames, generator, session):
+    """Keep the uniform training draw when it has a reference for the speaker loss."""
+    if frames < 1 or len(x) != len(y):
+        raise ValueError(f'Invalid training frame alignment for {session}')
+    drawn = int(torch.randint(len(y)-frames+1, (), generator=generator)) if len(y) > frames else 0
+    start = drawn
+    if not y[drawn:drawn+frames].any():
+        activity = y.any(dim=1).long()
+        if not activity.any():
+            raise ValueError(f'No labeled speech in the entire training recording: {session}')
+        prefix = torch.cat((activity.new_zeros(1), activity.cumsum(0)))
+        candidates = (prefix[frames:] > prefix[:-frames]).nonzero(as_tuple=True)[0]
+        # The next recording must see the exact RNG state of the original sampler.
+        fallback = torch.Generator().set_state(generator.get_state())
+        start = int(candidates[torch.randint(len(candidates), (), generator=fallback)])
+    return x[start:start+frames], y[start:start+frames], drawn, start
+
+
 def load_example(session, recording, config=FeatureConfig(), crop_seconds=None, generator=None):
     # UEM must cover the full training input; unannotated speech is not silence.
     import soundfile as sf

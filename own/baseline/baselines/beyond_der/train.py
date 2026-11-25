@@ -14,7 +14,7 @@ import time
 import torch
 from evaluation.io import read_jsonl, digest
 from evaluation.metrics import diarization
-from .data import FeatureConfig, recording_seed, load_example, chunk_shuffle
+from .data import FeatureConfig, recording_seed, load_example, chunk_shuffle, training_crop
 from .model import EEND, ModelConfig, decode_segments
 from .losses import components, hungarian_match, objective
 
@@ -159,6 +159,7 @@ def main():
     for epoch in range(cfg['epochs']):
         model.train(); order = torch.randperm(len(train), generator=generator).tolist(); total_loss = 0.
         start_time = time.perf_counter()
+        redrawn = []
         for base in range(0, len(order), cfg['batch_size']):
             batch = order[base:base+cfg['batch_size']]; optimizer.zero_grad(set_to_none=True)
             recordings = []
@@ -169,9 +170,9 @@ def main():
                 x, y, _, _, _ = load_example(s, select_recording(s), frontend)
                 x, y = chunk_shuffle(x, y, generator, cfg['chunk_frames'], cfg['shuffle_probability'])
                 crop_frames = round(cfg['crop_seconds']*1000/frontend.frame_shift)
-                if len(x) > crop_frames:
-                    offset = int(torch.randint(len(x)-crop_frames+1, (), generator=generator))
-                    x, y = x[offset:offset+crop_frames], y[offset:offset+crop_frames]
+                x, y, drawn, start = training_crop(x, y, crop_frames, generator, s['session'])
+                if start != drawn:
+                    redrawn.append(dict(session=s['session'], dataset=s['dataset'], drawn=drawn, start=start))
                 keep = y.any(0); y = y[:, keep]
                 x, y = x.to(a.device), y.to(a.device)
                 if batch_statistics == 'simultaneous':
@@ -198,7 +199,7 @@ def main():
         (outdir/f'validation_{epoch+1:03d}.json').write_text(json.dumps(rows, indent=2))
         with (outdir/'training.jsonl').open('a') as f:
             row = dict(epoch=epoch+1, steps=steps, mean_loss=total_loss/len(train), validation_der=der,
-                       seconds=time.perf_counter()-start_time)
+                       seconds=time.perf_counter()-start_time, empty_crops_redrawn=redrawn)
             f.write(json.dumps(row)+'\n'); print(json.dumps(row), flush=True)
 
 

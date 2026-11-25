@@ -1,0 +1,27 @@
+Running as unit: run-u2673.service; invocation ID: 4024a11b28654448a679e2a3a5b8d269
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/capped_torch.py", line 36, in <module>
+    main()
+  File "/home/yereum/proj/multi-speaker/own/baseline/scripts/capped_torch.py", line 24, in main
+    runpy.run_module(entry, run_name="__main__", alter_sys=True)
+  File "<frozen runpy>", line 226, in run_module
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/train.py", line 206, in <module>
+    main()
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/train.py", line 180, in main
+    loss = record_loss(model, x, y, cfg, generator)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/train.py", line 46, in record_loss
+    return loss_from_output(model, model(x[None], generator=generator), y, settings)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/baseline/baselines/beyond_der/train.py", line 51, in loss_from_output
+    raise ValueError('No speech or speaker count exceeds configured maximum; no silent truncation')
+ValueError: No speech or speaker count exceeds configured maximum; no silent truncation
+{"resource_monitor": true, "ram_min_available_GiB": 35.6, "disk_min_available_GiB": 102.46, "disk_reserve_GiB": 80, "stopped_for": null, "child_exit": 1, "elapsed_s": 832.6, "gpu_min_free_MiB": 12734, "gpu_reserve_MiB": 4096, "torch_budget_MiB": 10532, "gpu_peak_utilization_pct": 96, "gpu_mean_utilization_pct": 8.5}
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=1
+Service runtime: 2h 56min 12.460s
+CPU time consumed: 13min 50.728s
+Memory peak: 256.0K
+Memory swap peak: 0B

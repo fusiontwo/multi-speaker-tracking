@@ -355,6 +355,21 @@ def export(grades, output):
     for label,entry in repeat["summary"].items():
         row("beyond_der","Three-domain epoch 1, complete RAMC dev, "+label,"","","DER %",entry["DER_percent"],
             False,"separate CPU implementation environment, reversed acoustic inference, original NIST scorer",path)
+    path = CONFIRM/"beyond_vox_archived_environments.json"
+    repeat = read(path)
+    if repeat["recordings"] != 232 or repeat["changed_counts"] or repeat["changed_interval_sets"]:
+        raise ValueError("VoxConverse repeat disagrees on recording coverage, counts or segments")
+    row("beyond_der","VoxConverse full test, independent reverse run, 232 recordings","","","DER %",
+        repeat["DER_percent"][1],False,"second installation, original recordings, archived predictions and NIST component check",path)
+    path = CONFIRM/"beyond_joint_three_participants/score.json"
+    participant_arm = read(path)
+    for corpus, entry in participant_arm["by_corpus"].items():
+        row("beyond_der",f"Three-domain participant-only training, epoch 1, {corpus} development {entry['recordings']}",
+            "","","DER %",entry["DER_percent"],False,"fresh GPU optimization and complete development decoding",path)
+    path = CONFIRM/"beyond_ramc_participants_dev_dual_scores.json"
+    score = read(path)
+    row("beyond_der","Three-domain participant-only training, RAMC development, 19 recordings","","","DER %",
+        score["summary"]["participants"]["DER_percent"],False,"independent CPU acoustic replay, original NIST scorer, same participant references",path)
     path = CONFIRM/"beyond_ramc_1024/score.json"
     ramc = read(path)
     if (ramc["recordings"] != 43 or ramc["crowded"]["recordings"] != 0

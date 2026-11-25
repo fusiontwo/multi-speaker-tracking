@@ -242,3 +242,11 @@ Beyond DER의 NOTSOFAR 129개를 정방향 단일 프로세스와 원음을 역�
 
 
 AliMeeting의 공식 Eval 압축 3,673,718,355바이트를 끝까지 읽고 배포 서버의 CRC64와 gzip CRC를 모두 확인했다. 원래의 8채널 정수 표본 평균을 무손실로 보존한 개발 8회의(242,211,440표본), 주최측 변환기가 만든 6,457개 화자 구간을 검산했다. 개발과 시험 20회의 사이에 겹치는 회의 ID나 동일한 전체 평균 파형이 없었다. 시험용 평균 파형과 원 TextGrid도 20회의 전체에서 연결했다. 원 논문이 AliMeeting의 수음 방식과 주석 버전을 특정하지 않아 원거리 배열과 주최측 주석을 사용한 조건으로 기록한다. [개발 원음·원 주석](../../results/audit_16/confirm_20261125/ali_original_dev.json) · [시험 원음·원 주석](../../results/audit_16/confirm_20261125/ali_far_test_native_refs.json) · [원 논문의 다채널 처리와 데이터](https://arxiv.org/html/2609.27315v1)
+
+### Beyond DER의 독립 실패 재현과 학습 수정
+
+VoxConverse 공식 시험 232개를 같은 초기 모델로 두 환경에서 전부 다시 추론했다. 순서를 뒤집어도 모든 회의의 화자 수, 존재 확률, 발화 구간이 일치했다. 두 실행의 DER는 168.431454%였고, 참조 화자가 5명 이상 8명 이하인 85개에서는 166.196743%였다. 231개를 4명, 하나를 2명으로 추정했다. 이는 1,024회 업데이트한 로컬 초기 모델의 실패 재현이다. [회의별 대조](../../results/audit_16/confirm_20261125/beyond_vox_archived_environments.json) · [역순 추론 NIST 채점](../../results/audit_16/confirm_20261125/beyond_vox_clean_reverse/nist_native.json)
+
+RAMC의 미귀속 이벤트를 학습 정답에서 제외한 뒤 같은 초기 가중치, seed, 73회 업데이트로 3개 도메인을 다시 학습했다. 두 학습의 658개 녹음, 96,104,970개 입력 프레임이 일치했다. 참가자 두 명만 참조한 RAMC 개발 19개의 독립 NIST DER는 68.069728%에서 88.344635%로 올랐다. AMI Mix 개발 18개의 학습 시점 DER는 86.0475%에서 101.7928%, VoxConverse 개발 41개는 68.7902%에서 97.7033%로 올랐다. 두 모델 모두 개발 78개 전부를 4명으로 추정했다. [동일 입력·업데이트 검증](../../results/audit_16/confirm_20261125/beyond_ramc_training_label_replay.json) · [수정 후 같은 참조로 재채점](../../results/audit_16/confirm_20261125/beyond_ramc_participants_dev_dual_scores.json)
+
+AISHELL-4의 1,729.916초짜리 한 회의에서 공식 Praat와 RTTM의 마지막 발화 끝은 838.565초였다. 원본의 발화 348개와 별도 이벤트 표기 2개를 대조했다. 4도메인 학습 500번째와 5도메인 학습 460번째의 600초 구간에는 활성 참조가 없어서 화자별 손실을 계산할 수 없었다. 이제 그런 경우 같은 회의 안에서 활성 참조가 있는 시작점 중 하나를 균등 추출한다. 다른 모든 학습 구간 770개와 904개, 다음 회의가 받는 난수 상태가 원래와 같았다. 새 구간 둘에는 각각 5명의 참조가 있다. 이 보완은 로컬 학습 규칙이며 논문의 미공개 사전학습과 최종 평가를 충족하는 근거는 여전히 없다. [4도메인 원음·주석 검증](../../results/audit_16/confirm_20261125/beyond_four_crop_repair.json) · [5도메인 검증](../../results/audit_16/confirm_20261125/beyond_five_crop_repair.json)

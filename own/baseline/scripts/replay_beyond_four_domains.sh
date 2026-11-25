@@ -26,6 +26,7 @@ case "${4:-}" in
         ;;
     *) echo "Unknown transfer corpus option" >&2; exit 2 ;;
 esac
+logs=${BEYOND_DEV_OUTPUT:-$logs}
 mkdir -p "$logs"
 run() {
     local code=0

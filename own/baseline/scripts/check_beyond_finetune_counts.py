@@ -7,7 +7,7 @@ from pathlib import Path
 
 import torch
 
-from baselines.beyond_der.data import chunk_shuffle, targets
+from baselines.beyond_der.data import chunk_shuffle, targets, training_crop
 from evaluation.io import digest, iter_jsonl
 
 
@@ -44,9 +44,7 @@ def check(folder, manifest, dev_score):
         # Supply frame indices in place of features. The sampler acts only on the time axis.
         samples, labels = chunk_shuffle(torch.arange(len(y)), y, generator,
                                         settings["chunk_frames"], settings["shuffle_probability"])
-        offset = int(torch.randint(len(y)-crop+1, (), generator=generator)) if len(y) > crop else 0
-        frames = samples[offset:offset+crop]
-        labels = labels[offset:offset+crop]
+        frames, labels, _, _ = training_crop(samples, labels, crop, generator, r['session'])
         active = labels.any(0).tolist()
         rows.append(dict(dataset=r["dataset"], session=r["session"], whole=len(people),
                          crop=sum(active), frame_count=len(frames), original_frame_indices_sha256=fingerprint(frames),
