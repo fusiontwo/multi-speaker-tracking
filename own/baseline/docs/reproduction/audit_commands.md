@@ -1157,3 +1157,27 @@ cmp /tmp/beyond-ramc43-stream.json "$B/beyond_ramc_1024/score.json"
 bash scripts/run_rebuild_guarded.sh env PYTHONHASHSEED=23 MALLOC_ARENA_MAX=2 "$E" -m scripts.audit_beyond_count "$W" "$B/beyond_vox_clean_reverse" --dataset voxconverse --manifest "$M" --memory-efficient-attention --isolate-recordings --reverse --resume
 bash scripts/run_rebuild_guarded.sh "$E" -m scripts.verify_beyond_native "$M" "$B/beyond_vox_clean_reverse" --dataset voxconverse
 ```
+
+AliMeeting과 AISHELL-4의 원음별 출력, 참조 버전과 채점기를 검산한다. 아래의 새 출력 경로는 기존 측정과 독립적으로 만든다.
+
+```bash
+B=results/audit_16/confirm_20261125
+H=(../acoustic-spatial-linguistic*/)
+D=$(mktemp -d /tmp/community-check-XXXXXXXX)
+mapfile -t meetings < <(find .runtime/audit16_nemo_inputs/ali-far -maxdepth 1 -name '*.flac' | sort -r)
+bash scripts/run_rebuild_guarded.sh --gpu env HF_HUB_OFFLINE=1 "${H[0]}.venv-community/bin/python" -m baselines.pyannote_community1.run --device cuda --write-rttm "${H[0]}models/community1" "$D/ali" "${meetings[@]}"
+bash scripts/run_rebuild_guarded.sh "${H[0]}.venv-community/bin/python" -m scripts.score_community_corpora ali "$D/ali" "$D/ali-score.json"
+.venv/bin/python -m scripts.verify_community_ali_repeat "$B" "$D/ali-comparison.json"
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_community_aishell_rttm "$B/community_aishell" "$B/community_aishell_score.json" "$D/aishell-nist.json"
+```
+
+VoxConverse 시험 232개의 보존된 모델 출력을 복원해 공식 NIST scorer와 화자 수 첫 정지 규칙을 다시 실행한다.
+
+```bash
+B=results/audit_16/confirm_20261125/beyond_64_vox
+D=$(mktemp -d /tmp/vox232-XXXXXXXX)
+cp "$B/score.json" "$D/score.json"
+gzip -dc "$B/predictions.jsonl.gz" > "$D/predictions.jsonl"
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_beyond_native data_external/beyond_voxconverse/manifest.jsonl "$D" --dataset voxconverse
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_beyond_existence_order "$D/existence.json" "$D"
+```

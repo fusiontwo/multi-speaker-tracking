@@ -59,6 +59,26 @@ def export(grades, output):
     path = CONFIRM/"community_ali_nist.json"
     paired("pyannote_community1","AliMeeting test, channel 1, independent scorer","DER %","20.3",
            read(path)["NIST_DER_percent"],"md-eval, independent Praat TextGrid reader, 20 recordings, full UEM",path)
+    path = CONFIRM/"community_ali_repeat_comparison.json"
+    repeated = read(path)
+    if repeated["equal_meetings"] != 20 or repeated["orders"][0] != repeated["orders"][1][::-1]:
+        raise ValueError("Expected a second reversed full AliMeeting acoustic run")
+    paired("pyannote_community1","AliMeeting test, channel 1, reverse order in separate installation","DER %","20.3",
+           repeated["DER_percent"]["publisher_TextGrid"],"identical speaker labels and boundaries on every recording",path)
+    path = CONFIRM/"community_aishell_score.json"
+    aishell = read(path)
+    if len(aishell["meetings"]) != 20 or aishell["primary_reference"] != "publisher_RTTM":
+        raise ValueError("Incomplete original AISHELL-4 test")
+    for label, value in aishell["DER_percent"].items():
+        row("pyannote_community1","AISHELL-4 test, 20 original eight-channel recordings, "+label,
+            "DER %","11.7","DER %",value,label=="publisher_RTTM",
+            "official downmix, full recording UEM, native pyannote.metrics; card UEM unconfirmed",path)
+    path = CONFIRM/"community_aishell_nist.json"
+    native = read(path)
+    if set(native["sessions"]) != set(aishell["meetings"]) or native["score_sha256"] != sha256_file(CONFIRM/"community_aishell_score.json"):
+        raise ValueError("Different AISHELL-4 per-recording scores")
+    paired("pyannote_community1","AISHELL-4 test, 20, original RTTMs and independent NIST scorer","DER %","11.7",
+           native["NIST_DER_percent"],"same fresh acoustic outputs, native md-eval, full duration, zero collar",path)
     path = BASE/"diarizen_v1_release_score.json"
     score = read(path)["summary"]
     paired("diarizen","v1, AMI SDM, 16, release batch 32","DER %","10.4",100*score["DER"],"original-wave inference and author's scorer",path)
@@ -276,6 +296,19 @@ def export(grades, output):
     for metric,target,measured in [("DER %","16.67",100*score["DER"]),("exact count %","41.6",100*score["exact"])]:
         row("beyond_der","NOTSOFAR 129; 64-scene 1024-update precursor, paper pooled crowded hybrid",metric,target,
             metric,measured,False,"full reverse-order raw inference, unchanged 0.5 thresholds, native md-eval parity",path)
+    path = CONFIRM/"beyond_64_vox/score.json"
+    vox = read(path)
+    native = read(path.parent/"nist_native.json")
+    if (len(vox["sessions"]) != 232 or vox["crowded"]["recordings"] != 85 or vox["at_most_eight"]["recordings"] != 171
+            or not native["all_match_printed_precision"] or set(vox["sessions"]) != set(native["sessions"])
+            or native["source_sha256"] != vox["predictions_sha256"]):
+        raise ValueError("Incomplete native-scored VoxConverse precursor evaluation")
+    for size, subset in [(232,vox),(171,vox["at_most_eight"]),(85,vox["crowded"])]:
+        for metric, field in [("DER %","DER"),("exact count %","exact"),("count within one %","within_one")]:
+            target = {"exact":"38","within_one":"66"}.get(field, "") if size==85 else ""
+            row("beyond_der",f"VoxConverse official test, 1024-update pretraining only, {size} recordings",
+                metric if target else "",target,metric,100*subset[field],False,
+                "original waveforms, first-stop 0.5, NIST component parity; Table VI uses the final trained system",path)
     path = CONFIRM/"beyond_environment_comparison.json"
     repeat = read(path)
     row("beyond_der","NOTSOFAR 129, separate CPU installation, 1024-update local precursor",

@@ -11,8 +11,8 @@
     "pyannote_community1": {
       "grade": "OFFICIAL_INFERENCE",
       "paper_comparison_eligible": false,
-      "scope": "Official Community-1 release card across benchmark conditions, with AMI SDM independently verified over all 16 meetings and all 20 AliMeeting meetings scored.",
-      "unresolved_paper_condition": "AMI SDM reached the released precision in both original-wave runs and AliMeeting Test_Ali_far on the first microphone measured 21.146691% against the 20.3% card row. The card annotation/UEM identity for AliMeeting, independent IHM completion and full card coverage remain open.",
+      "scope": "Official Community-1 card across benchmark conditions. Two complete original-wave installations on AMI SDM and AliMeeting first-channel, plus full original eight-channel AISHELL-4 with two scorers.",
+      "unresolved_paper_condition": "AMI SDM reaches released precision. Both AliMeeting first-microphone runs measure 21.146691% versus 20.3% on the card. AISHELL-4 measures 11.210451% versus 11.7%. The card-specific reference and UEM for these two sets and remaining benchmark coverage are unresolved.",
       "evidence_sha256": {
         "results/reproduction/track_a/community1_score.json": "7c0b9fecf0f4e7a8f74d0352123303a2b361b0174cad535aa27bcda417ca7b1c",
         "results/reproduction/track_a/clean_community1_score.json": "d0f0df86baf8ef4fa8d8d31b37f7081757a9a30d3811637d7c7c5e3846a796e7",
@@ -33,7 +33,13 @@
         "results/audit_16/confirm_20261125/community_sdm_condition/native_separate_install.json": "ce52172d358d6995e199b50ef2466f449d93e09295747e3aaa7e28e283848607",
         "results/audit_16/confirm_20261125/community_sdm_condition/separate_scorer_environment.json": "4e1b994fc5f71b4f02d2d230ba83ad84d614c6d5ea6a99100349b514fb8a0ce9",
         "results/audit_16/confirm_20261125/ali_original_far_mean.json": "cebb3cb55d207d34f1958a526ad7d6d31dd236f6d2dfdbdf02c0314e66b23c40",
-        "results/audit_16/confirm_20261125/ali_mean_input_validation.json": "f92a8a9bcedf15ef365bc1415f96a9b0187bdbca74c7064c4880373e8a843f71"
+        "results/audit_16/confirm_20261125/ali_mean_input_validation.json": "f92a8a9bcedf15ef365bc1415f96a9b0187bdbca74c7064c4880373e8a843f71",
+        "results/audit_16/confirm_20261125/community_ali_repeat_comparison.json": "7b0ad308e5947e46090c760c01bc814877e89e1e7687b874b0229a2c5b82e511",
+        "results/audit_16/confirm_20261125/community_ali_repeat_score.json": "762ab8c98fdb8870f2ebd5a96f82748a29fdbf5a3396d38a3de4fec559ee5430",
+        "results/audit_16/confirm_20261125/community_ali_repeat_environment.txt": "cd5113cd08c423d502d853eb0d90acc48d4815f6ca0417bbdc247d567a4f1d04",
+        "results/audit_16/confirm_20261125/community_aishell_score.json": "5788c0a2e6b85d174ef0f768d0f31e0d1d5e7b9dc376f31b4c69da5adff4e6d9",
+        "results/audit_16/confirm_20261125/community_aishell_nist.json": "2df9c66b8d32bfa79a6834f0d03e85d6117f27869c48c30ea83b619098273ccd",
+        "results/audit_16/confirm_20261125/community_aishell_nist.log.gz": "2afdd2b3561698295fa4de5a747a11f4d34d0de27ed9332479ebd183c7bf9dbd"
       },
       "independent_protocol_checks_pass": true,
       "numeric_checks": [
@@ -501,7 +507,14 @@
         "results/audit_16/confirm_20261125/beyond_ramc_score_memory.json": "503345365d83333d258c635bff576f9b3a00f81c2b27b72822eceee140775732",
         "results/audit_16/confirm_20261125/beyond_three_domain_crop_counts.json": "46ed0809342314256ea42776e92a7946d88db752d320c787a00a73ba50c0a5a2",
         "results/audit_16/confirm_20261125/beyond_ramc_original_rescore.json": "35d6d970489c67a4ca8ad6659418b6391151e4bd213032b3c9fb0a6ab1aad8f0",
-        "results/audit_16/confirm_20261125/beyond_ramc_streaming_rescore.json": "35d6d970489c67a4ca8ad6659418b6391151e4bd213032b3c9fb0a6ab1aad8f0"
+        "results/audit_16/confirm_20261125/beyond_ramc_streaming_rescore.json": "35d6d970489c67a4ca8ad6659418b6391151e4bd213032b3c9fb0a6ab1aad8f0",
+        "results/audit_16/confirm_20261125/beyond_64_vox/inputs.jsonl": "a39a0ce67408f10730af9bbc0794b214501a329442db87de3c4170d15761fb00",
+        "results/audit_16/confirm_20261125/beyond_64_vox/score.json": "41ea77cde31444a2b7af386edb66a10dce9c480f655502f52c43a337934e7cc1",
+        "results/audit_16/confirm_20261125/beyond_64_vox/archive.json": "94b26cecec91bf809562da2b8f2cec7b2613d8b60f2d8b49dbaae64feb6a1a58",
+        "results/audit_16/confirm_20261125/beyond_64_vox/predictions.jsonl.gz": "f917367ae093d1851043786f1b43d5e5f06694d4b411fa8b0a7bd347f9c8007b",
+        "results/audit_16/confirm_20261125/beyond_64_vox/nist_native.json": "d14dc00e9a5ae3a445d15188c1c49dc4d0a3fa88f60c667c355879986beb77f8",
+        "results/audit_16/confirm_20261125/beyond_64_vox/nist_native.log.gz": "1212c4e9a022fe4d599242325c34f349531b51bf01b1516f7642d06fdfec7cb5",
+        "results/audit_16/confirm_20261125/beyond_64_vox/existence.json": "01041455ab917bf593bffd4904c76f1aad839bfd57d0f80307e639ca0707fcf3"
       }
     }
   },
