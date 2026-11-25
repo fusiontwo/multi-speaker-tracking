@@ -125,7 +125,7 @@ def main():
                                 if comparison in ("MATCH","MISS") else ""),
                            condition_verdict=r["verdict"],research_use=r["use"],measurement_origin=r["origin"],
                            evidence_grade=r["evidence_grade"],research_decision=r["research_decision"],
-                           primary_source=(papers["diarizen"]["subtargets"]["mc_paper"]["url"] if r["model"]=="diarizen"
+                           primary_source=(papers["diarizen"]["subtargets"]["mc_paper"]["url"] if r["model"]=="diarizen" and "ChAtt" in r["condition"]
                                            else papers[r["model"]]["url"]),implementation_evidence=links,protocol_evidence=links,
                            determinism_evidence=links if r["determinism"]!="unverified" else "",
                            numeric_evidence=str(proof) if measured else "",functional_evidence=links,

@@ -25,6 +25,8 @@ CSV에서 한 행은 모델·데이터·세부 조건·지표의 조합이다. �
 | MCA-DCF-DS | 160개 원격 장치의 최종 tcpWER 17.86% 미검증. 같은 회의의 두 장치에서 RTM 효과 부호가 반대다. | 해당 기기의 teacher·RTM·학생 구성요소 실험. 자동 장치 선택 기준이나 최종 시스템 비교에는 부적합. [plaza](../../results/audit_16/condition_review/mca_plaza.json) · [rockfall](../../results/audit_16/condition_review/mca_rockfall.json) |
 | Beyond DER | 목표 5–8명 pooled exact 41.6%, DER 16.67%. 직접 평가한 로컬 모델에서 추정 수가 한 값으로 붕괴했다. | 사전학습·count loss 오류 분석용 음성 대조군. 연구의 화자 수 추정 주 비교기로 채택하기 어렵다. [동일 개발 명단](../../results/audit_16/condition_review/beyond_matched_initial.json) |
 
+완료된 부분집합과 대응하는 논문 전체 조건도 각각 행으로 만들었다. DiariZen v2의 AMI 밖 6개 코퍼스 원음 965개와 참조를 다시 해시했다. 정렬 순서상 최초 AliMeeting 12/20과 MSDWild 24/490의 공개 형식 RTTM을 채점한 DER는 13.342698%와 15.090049%다. LibriWASN은 두 방의 120회의에서 600개 장치의 FLAC을 끝까지 복호화해 원 PCM 해시를 확인하고 120개 VAD의 ZIP CRC도 검산했다. 현재 가용한 200 compact 30/60과 distributed 14/60회의에서 DER는 6.673972%, 4.810809%였다. LS-EEND는 DIHARD III의 공개된 49.319초 발췌에서 후방확률 해시와 5,708프레임의 오류가 다시 일치했다. [DiariZen 원음](../../results/audit_16/condition_review/diarizen_source_check.json) · [AliMeeting 채점](../../results/audit_16/condition_review/diarizen_ali12/score.json) · [MSDWild 채점](../../results/audit_16/condition_review/diarizen_msd24/score.json) · [LibriWASN 원음과 주석](../../results/audit_16/condition_review/libriwasn_source_check.json) · [compact](../../results/audit_16/condition_review/wasn_200_compact_available/score.json) · [distributed](../../results/audit_16/condition_review/wasn_200_distributed_available/score.json) · [LS-EEND 재추론](../../results/audit_16/condition_review/ls_dihard_excerpt/score.json)
+
 ## SpatialNet과 Spatio-spectral의 차이가 생기는 지점
 
 **SpatialNet.** 저자 Small/Large 구조에는 7채널 발화에서 두 출력을 추정하는 원 구현이 있다. 로컬 Small은 원 학습량과 최종 epoch 평균을 충족한 체크포인트가 없다. 10,000 및 10,110회 업데이트의 가중치 해시는 각각 `c8171efb…`, `72bd53de…`다. LibriCSS의 발화 경계, 추정 두 출력, 개발에서 고정한 BLSTM/Kaldi LM weight 15와 WIP 0.5를 사용했다. 표 VII에 대응하는 최소 오류 스트림은 정답을 보고 고르는 평가 규칙이다. 정답 없이 선택하는 에너지 기준별 점수도 보존했다. [원 논문 표 VII](https://arxiv.org/pdf/2307.16516) · [저자 코드](https://github.com/Audio-WestlakeU/NBSS) · [전체 기존 실측과 해시](../../results/audit_16/confirm_20261125/spatialnet_table_vii/score.json)
@@ -39,7 +41,7 @@ CSV에서 한 행은 모델·데이터·세부 조건·지표의 조합이다. �
 
 분리 파형을 저자 Small 출력으로 교체하고 인식기를 그대로 두자 예시의 최소 오류가 크게 줄었다. 같은 예시에서 로컬 파형의 저자 출력에 대한 평균 절대 상관은 0.62686→0.64711이었지만 최소 오류는 한 단어 늘었다. 상관이나 일부 무중첩 결과만으로 OV40 WER를 예측할 수 없다. 원 체크포인트가 없으므로 학습 초기화·학습량·평균화 중 하나에 전체 격차를 귀속할 수 없다. [OV40 사전 등록](../../results/audit_16/condition_review/spatial_ov40_plan.json) · [OV40 원음 재실행](../../results/audit_16/condition_review/spatial_ov40/score.json) · [896발화의 두 스트림 재채점](../../results/audit_16/condition_review/spatialnet_paired_wer.json) · [저자 공개 원음·로컬 추론·90개 스트림 ASR](../../results/audit_16/condition_review/spatialnet_publisher_wer/score.json) · [파형 대조 재실행](../../results/audit_16/condition_review/spatialnet_author_cpu.json)
 
-**Spatio-spectral.** 추정 activity를 만드는 4개 채널(0부터 1·3·4·6)과 GSS에 사용하는 7개 채널을 구분했다. 공간 활동→화자 임베딩 결합→refinement의 로컬 DER는 16.0823→10.2363→7.5351%, 논문은 15.8→9.89→7.17%다. 분리에서는 4채널 지연만으로 7채널용 초기 마스크를 만들 수 없어 단독 발화에서 필요한 지연을 추정한 비교군이 포함된다. ESPnet 가중치, CTC 0.3, LM 0.5, beam 20 및 pause 처리·영어 전사·회의별 cpWER 조건을 기록했다. 공개 6.53%는 LibriCSS 전체 수치다. [원 논문 표 1](https://arxiv.org/html/2506.16228v1) · [단계별 DER](../../results/audit_16/confirm_20261125/spatial_der.json)
+**Spatio-spectral.** 추정 activity를 만드는 4개 채널(0부터 1·3·4·6)과 GSS에 사용하는 7개 채널을 구분했다. 공간 활동→화자 임베딩 결합→refinement의 로컬 DER는 16.0823→10.2363→7.5351%, 논문은 15.8→9.89→7.17%다. 분리에서는 4채널 지연만으로 7채널용 초기 마스크를 만들 수 없어 단독 발화에서 필요한 지연을 추정한 비교군이 포함된다. ESPnet 가중치, CTC 0.3, LM 0.5, beam 20 및 pause 처리·영어 전사·회의별 cpWER 조건을 기록했다. 논문 표 1·3의 6.53%와 표 2의 6.52%는 모두 LibriCSS 전체 수치다. 비교 기준은 사전 지정한 표 1이다. [원 논문 표 1](https://arxiv.org/html/2506.16228v1) · [단계별 DER](../../results/audit_16/confirm_20261125/spatial_der.json)
 
 - 전체 기존 60회의는 9,724/107,383단어 오류다. 단어와 구간을 그대로 두고 가능한 화자 재배정을 허용해도 최소 8,579오류다. 6.53%로 반올림되는 상한 7,017개까지 최소 **1,562오류**가 남는다. OV40 10회의만 보아도 2,596/21,332오류, 재배정 하한 2,351오류다. [회의·중첩률별 검산](../../results/audit_16/condition_review/gss_full_gap.json)
 - 동일한 0S 8회의·13,428단어에서 시간 초기화+구간 빔포머 703오류, 시간 초기화+switching 683, 추정 TF 초기화+switching 693이었다. 첫 두 조건은 60회의 전체의 4,414개 화자·시작·길이가 같다. TF 조건은 총 4,404개이며 세 조건이 공유하는 튜플은 3,159개다. TF 결과에는 분절 효과도 섞인다. [8회의 동일 비교](../../results/audit_16/condition_review/gss_paired_three.json) · [파형·구간 검산](../../results/audit_16/condition_review/gss_full_gap.json)
@@ -66,6 +68,11 @@ PY=.venv/bin/python
 GPU=.venv-gpu/bin/python
 guard=(bash scripts/run_rebuild_guarded.sh)
 "$PY" -m scripts.build_condition_review "$NEW/matrix"
+for domain in diarizen libriwasn; do
+    "${guard[@]}" "$PY" -m scripts.verify_condition_corpora "$domain" "$NEW/${domain}_sources.json"
+done
+"${guard[@]}" "$PY" -m scripts.score_diarizen_registered_prefix "$B/diarizen_table_viii/AliMeeting/roster.json" "$B/diarizen_table_viii/AliMeeting/gpu/predictions" "$NEW/ali12" --count 12
+"${guard[@]}" "$PY" -m scripts.score_diarizen_registered_prefix "$B/diarizen_table_viii/MSDWild/roster.json" "$B/diarizen_table_viii/MSDWild/gpu/predictions" "$NEW/msd24" --count 24
 "${guard[@]}" "$PY" -m scripts.compare_spatialnet_checkpoint_wer "$NEW/two-stream.json" --batches 8
 "${guard[@]}" env PYTHONPATH=.runtime/spatialnet_dependencies "$PY" -m scripts.spatialnet_publisher_wer "$NEW/publisher"
 "${guard[@]}" env PYTHONPATH=.runtime/spatialnet_dependencies "$PY" -m scripts.compare_spatialnet_overlap "$A/spatial_ov40_plan.json" --output "$NEW/overlap"
