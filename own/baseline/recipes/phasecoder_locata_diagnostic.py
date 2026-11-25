@@ -11,11 +11,13 @@ parser=argparse.ArgumentParser()
 parser.add_argument('run',type=Path)
 parser.add_argument('--pilot',action='store_true')
 parser.add_argument('--appendix-grid',action='store_true')
+parser.add_argument('--task3-recording',action='store_true')
+parser.add_argument('--data',type=Path)
 args=parser.parse_args()
 root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
-data=root/'data/locata'
+data=args.data or root/'data/locata'
 rows=json.loads((args.run/'recordings.json').read_text())
-assert len(rows)==(1 if args.pilot else 31)
+assert len(rows)==(1 if args.pilot or args.task3_recording else 31)
 bins=np.linspace(-180,180,37) if args.appendix_grid else np.linspace(0,360,37,endpoint=False)
 report=[]
 def time_of_day(row):
@@ -38,6 +40,19 @@ for row in rows:
     req=read_pose(d/'required_time.txt')
     t_req=time_of_day(req)
     t_array=time_of_day(t0)+cen
+    if args.task3_recording:
+        wanted=set(sample.tolist())
+        with (d/'audio_array_timestamps_benchmark2.txt').open() as stream:
+            fields=next(stream).split()
+            columns=[fields.index(key) for key in ('hour','minute','second')]
+            clocks=[]
+            for i,line in enumerate(stream):
+                if i in wanted:
+                    parts=line.split()
+                    h,m,s=(float(parts[col]) for col in columns)
+                    clocks.append(3600*h+60*m+s)
+        assert len(clocks)==len(cen) and np.all(np.diff(clocks)>0)
+        t_array=np.array(clocks)
     ix=np.clip(np.searchsorted(t_req,t_array),1,len(t_req)-1)
     ix-=np.abs(t_array-t_req[ix-1])<np.abs(t_req[ix]-t_array)
     arr=read_pose(d/'position_array_benchmark2.txt')
@@ -73,10 +88,11 @@ def summarize(items):
                 Acc10_all_valid_percent=100*sum(r['correct_within_10'] for r in items)/val if val else None,
                 external_vad_37_class_MAE_deg=sum(r['external_vad_error_sum'] for r in items)/val if val else None,
                 external_vad_37_class_Acc10_percent=100*sum(r['external_vad_correct'] for r in items)/val if val else None)
-doc=dict(protocol='One labeled speaker at window center, closest valid tracking time, Cartesian geometry. Missed source counts against Acc10.',angle_bins_degrees=bins.tolist(),per_recording=report,
-         summary={task:summarize([r for r in report if '/'+task+'/' in r['source']]) for task in ('task1','task2')})
+tasks=('task3',) if args.task3_recording else ('task1','task2')
+doc=dict(protocol='One labeled speaker at window center, closest tracking time with validity checked, Cartesian geometry. Missed source counts against Acc10.',angle_bins_degrees=bins.tolist(),per_recording=report,
+         summary={task:summarize([r for r in report if '/'+task+'/' in r['source']]) for task in tasks})
 doc['per_split']={split:summarize([r for r in report if r['source'].startswith(split+'/')]) for split in ('dev','eval')}
-if not args.pilot:
+if not args.pilot and not args.task3_recording:
     keys=('MAE_detected_deg','Acc10_all_valid_percent','external_vad_37_class_MAE_deg','external_vad_37_class_Acc10_percent')
     doc['equal_split_average']={k:float(np.mean([s[k] for s in doc['per_split'].values()])) for k in keys}
 (args.run/'single-active-diagnostic.json').write_text(json.dumps(doc,indent=2)+'\n')

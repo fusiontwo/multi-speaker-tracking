@@ -108,6 +108,10 @@ def community_unit(channel, dataset, condition, target, legacy, validate):
         record = json.loads(control.read_text())
         assert record['scorer'] == 'DiarizationErrorRate'
         value = record['DER_percent']
+    if channel == 'aishell4':
+        add('community',dataset,condition,'DER_percent',target,None,'NOT_EVALUATED','',
+            notes='Native microphone 1 benchmark. Archived eight-channel downmix is a different input condition.')
+        return
     add('community',dataset,condition,'DER_percent',target,value,
         'AWAITING_NATIVE_BENCHMARK' if value is not None else 'NOT_EVALUATED',
         str(control.relative_to(OUT)) if value is not None else '',
@@ -141,7 +145,8 @@ for channel,dataset,ref,expected_n in [('aishell4','AISHELL-4 test',11.7,20),('a
             assert r['input_sha256']==hashes[r['uri']]
             assert file_hash(folder/r.get('observation_file',r['uri']+'.rttm'))==r['output_sha256']
     run='community-aishell4-preload' if channel=='aishell4' else 'community-'+channel
-    community_unit(channel,dataset,'collar 0, overlap included',ref,run,validate_records)
+    condition = 'microphone 1, collar 0, overlap included' if channel=='aishell4' else 'collar 0, overlap included'
+    community_unit(channel,dataset,condition,ref,run,validate_records)
 for dataset,ref,licensed in [('CALLHOME Part 2',26.7,True),('DIHARD 3 full',20.2,True),
                             ('Ego4D dev',46.8,True),('REPERE phase2',8.9,True)]:
     add('community',dataset,'collar 0, overlap included','DER_percent',ref,None,
@@ -190,18 +195,30 @@ for line in (ROOT/'models/nemotron/README.md').read_text().splitlines():
     else:
         for k,t in metrics.items():
             add('nemotron',section,latency+' s',k,t,None,'BLOCKED','',notes='Complete licensed evaluation audio unavailable in this workspace.')
-ls=OUT/'ls-ami-main'
-assert len(list(ls.glob('*.h5')))==16
-add('lseend','AMI eval','mixed headsets, 8 kHz, no median filter','DER_percent',20.76,
-    json.loads((ls/'score.json').read_text())['DER_percent'],'SCORE_MISMATCH',ls.name,
-    notes='Author demo RTTM exact. Paper-era vs current logits exact on IS1009a. Cause of full-set difference unconfirmed.')
-dev=OUT/'ls-ami-dev'
-dev_score=None
-if (dev/'score.json').exists():
-    assert len(list(dev.glob('*.h5')))==18
-    dev_score=json.loads((dev/'score.json').read_text())['DER_percent']
-add('lseend','AMI dev','mixed headsets, 8 kHz, no median filter','DER_percent',20.97,dev_score,
-    'NOT_EVALUATED' if dev_score is None else 'SCORE_MISMATCH' if abs(dev_score-20.97)>.1 else 'AWAITING_INDEPENDENT_RUN',dev.name)
+for split,label,prior,count,target in [('test','eval','ls-ami-main',16,20.76),('dev','dev','ls-ami-dev',18,20.97)]:
+    native=OUT/('lseend-native-'+split)
+    folder=native if (native/'score.json').is_file() else OUT/prior
+    value=None
+    note='Release model.test, official scorer. Exact author 8 kHz input hashes unavailable.'
+    if (folder/'score.json').is_file():
+        assert len(list(folder.glob('*.h5')))==count
+        result=json.loads((folder/'score.json').read_text())
+        value=result['DER_percent']
+        if folder==native:
+            config=json.loads((folder/'configuration.json').read_text())
+            roster=json.loads((folder/'recordings.json').read_text())
+            assert config['split']==split and not config['pilot'] and not result['pilot']
+            assert config['checkpoint_sha256']==json.loads((BASE/'locks/direct.json').read_text())['lseend/ami.ckpt']['sha256']
+            assert config['source_commit']==SOURCES['lseend']['commit'] and config['lightning_version']=='1.8.2'
+            assert result['records']==len(roster)==count
+            expected={r['session']:r['sha256'] for r in json.loads((ROOT/('data/ami-dev' if split=='dev' else 'data/ami')/'manifest.json').read_text()) if r['channel']=='ihm'}
+            assert {r['uid']:r['raw_sha256'] for r in roster}==expected
+            for r in roster:
+                assert file_hash(folder/r['native_npy'])==r['native_npy_sha256']
+                assert file_hash(folder/(r['uid']+'.h5'))==r['h5_sha256']
+            note=f'Official Lightning test program on all {count} original recordings. Author 8 kHz input hashes unavailable. Wrapper control in {prior}.'
+    status='NOT_EVALUATED' if value is None else 'SCORE_MISMATCH' if abs(value-target)>.1 else 'AWAITING_INDEPENDENT_RUN'
+    add('lseend','AMI '+label,'mixed headsets, 8 kHz, no median filter','DER_percent',target,value,status,folder.name,notes=note)
 for split,run,count,target in [('test','ls-ami-main',16,16.66),('dev','ls-ami-dev',18,16.74)]:
     folder=OUT/(run+'-oracle-sad')
     value=None
@@ -356,10 +373,15 @@ for condition,targets in [
             notes=spatex_notes.get(condition,'The published builder does not generate the original 9–10-channel evaluation sets.'))
 for dataset,cond,metrics,why,path in [
     ('RSL2019 dev','6M, development recordings',{'MAE_deg':4.33,'Acc10_percent':95.54},
-     'Recording axes recovered from author diagram and measured microphone delays. Exact paper development roster and speech-active frames unverified.','phase-rsl-dev-author-axis'),
-    ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'All 80 raw recordings inferred in the recording authors’ axes. Four WebRTC diagnostics are available. Exact scorer and speech-active frames unverified.','phase-rsl-author-axis'),
-    ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata-release-layout')]:
+     'Confirmed recording geometry. Exact paper development roster and speech-active frames unverified. A published recording contains only two microphones.','phase-rsl-dev-fractional'),
+    ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'All 80 raw recordings inferred in the recording authors’ axes. Four WebRTC diagnostics are available. Exact scorer and speech-active frames unverified.','phase-rsl-fractional'),
+    ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata-fractional'),
+    ('LOCATA dev+eval','6M, NAO first 8, task 3',{'MAE_deg':9.85},'Section 4.1 moving-source benchmark. Task 3 speech activity, silence handling and averaging are unverified.','phase-locata-moving')]:
     for metric,target in metrics.items():add('phasecoder',dataset,cond,metric,target,None,'BLOCKED',path,notes=why)
+for dataset,mae,accuracy in [('RSL2019 dev',22.12,28.03),('RSL2019 test',27.77,45.73),('LOCATA dev+eval',12.87,40.00)]:
+    for metric,target in [('MAE_deg',mae),('Acc10_percent',accuracy)]:
+        add('phasecoder',dataset,'1.5M small, Table 1',metric,target,None,'BLOCKED','evidence/inputs/phase-checkpoint-availability.json',
+            checkpoint='PhaseCoder-1.5M (unavailable)',notes='The official repository releases only the 6,138,437-parameter checkpoint. The small checkpoint is required.')
 # Each row of values comes directly from the indicated table in arXiv:2505.05657v3.
 # Five trials are shared by the mean, the per-metric oracle maximum, and the mixture-SNR selection.
 array_conditions = [

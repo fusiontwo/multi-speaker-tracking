@@ -6,11 +6,21 @@ import math
 
 
 def verify_community_report(folder, measured, receipt):
+    protocol = folder/'protocol'
+    registry = (protocol/'database.yml').read_bytes()
+    assert hashlib.sha256(registry).hexdigest() == receipt['registry_sha256']
+    assert hashlib.sha256((protocol/'test.uem').read_bytes()).hexdigest() == receipt['uem_sha256']
     exported = folder / measured['official_csv']
     assert hashlib.sha256(exported.read_bytes()).hexdigest() == measured['csv_sha256']
     records = json.loads((folder / 'recordings.json').read_text())
     uris = {r['uri'] for r in records}
     assert len(uris) == len(records) == receipt['records']
+    assert set((protocol/'test.lst').read_text().splitlines()) == uris
+    if receipt['mode']=='aishell4':
+        import yaml
+        declaration = yaml.safe_load(registry)['Protocols']['Evalaishell4']['SpeakerDiarization']['Benchmark']['test']
+        assert declaration['channel'] == receipt['audio_channel'] == 0
+        assert all(r['audio_channel']==0 for r in records)
     with exported.open(newline='') as stream:
         rows = csv.reader(stream)
         fields, units = next(rows), next(rows)

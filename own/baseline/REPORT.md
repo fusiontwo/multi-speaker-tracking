@@ -10,6 +10,8 @@ Community-1 AMI SDM은 공식 배포 시점의 `benchmark` 함수로 전체 16�
 
 Community-1 AMI 혼합 헤드셋은 첫 실행과 독립 실행에서 각각 회의 16개 원음 전체를 처리했습니다. 두 환경의 공식 메모리 내 DER은 17.04854%로 배포값 17.0%와 +0.04854%p 차이입니다. 회의별 점수 차이는 모두 0이었고 독립적으로 생성한 RTTM 16개와 공식 CSV의 SHA-256도 일치했습니다. 직렬화한 RTTM의 재채점 값은 17.04934%였습니다. [첫 실행](evidence/inputs/community-benchmark-ihm.json) · [독립 실행과 회의별 비교](evidence/inputs/community-benchmark-independent-ihm.json)
 
+Community-1의 AISHELL-4 평가 입력을 추적했습니다. 저자가 1번 마이크로 명시한 프로토콜에서 이전 모델은 12.2%를 기록했고, Community-1 배포표가 같은 비교값과 새 목표 11.7%를 함께 싣고 있습니다. 이 연결에 근거해 공식 채점용 레지스트리에 1번 마이크를 지정했습니다. 시험 원음 20개에서 시작·중간·끝의 60개 구간을 확인했고 채점 파이프라인의 입력은 1번 마이크 PCM과 모두 일치했습니다. 앞서 8개 채널 평균으로 얻은 DER 11.21094%는 별도 진단으로 보관했습니다. [원음 해시·채널 대조](evidence/inputs/community-aishell-channel.json) · [저자가 명시한 평가 채널](https://github.com/FrenchKrab/IS2023-powerset-diarization/blob/6e87578f24891d5b61e0dcd0e5ab4a085a65e251/README.md)
+
 DiariZen의 2화자 중첩 체크포인트는 NOTSOFAR-1 단일 채널 160개에서 첫 실행과 독립 실행의 DER이 모두 17.88824%였습니다. 공개 17.9%와 −0.01176%p 차이입니다. 160개 입력과 두 실행의 녹음별 출력 해시가 모두 일치했습니다. [실행 명령·채점 파일·입출력 대조](evidence/inputs/diarizen-nsf-independent.json)
 
 Nemotron 30.4초 조건은 추가로 두 데이터셋에서 독립 환경의 원음 실행까지 통과했습니다. AliMeeting far 전체 20회의 두 실행은 모두 DER 10.47623%, 화자 수 정확도 100%, 화자 수 MAE 0이었습니다. 공개 DER은 10.47%입니다. NOTSOFAR-1 mixed headset의 전체 160개 회의·장치 조합은 두 실행이 모두 DER 6.84177%, 화자 수 정확도 93.75%, 화자 수 MAE 0.0625였습니다. 공개 DER 6.77%와 0.07177%p 차이입니다. 3–4명·5–7명 하위 집합의 DER도 각각 5.31146%, 7.95209%로 사전 허용 오차를 통과했습니다. Microsoft가 지정한 회의 80개의 헤드셋 379개를 전부 검증했습니다. 원음 길이와 시작점을 그대로 유지해 산술평균한 480,011,600개 샘플 모두 평가 입력과의 차이가 24비트 PCM 한 양자화 단위 이내였습니다(최대 0.572). 장치별 160개 강제 정렬 정답도 논문이 지정한 원본 파일과 일치했습니다. NVIDIA는 헤드셋 혼합 조건을 명시하며 혼합 WAV의 바이트 해시는 공개하지 않았습니다. [원음·혼합음·정답 검산](evidence/inputs/nemo-nsf-headset-pcm.json) · [배포 모델의 평가 조건](https://huggingface.co/nvidia/Nemotron-3-Diarization#evaluation-dataset)
@@ -158,8 +160,12 @@ Community-1의 AliMeeting 녹음 R8002_M8002_MS802를 CPU 환경 두 개에서 �
 
 LS-EEND 개발 녹음 IS1008a에서 같은 8 kHz PCM을 저자 Kaldi 로더의 파일 경로와 파이프로 각각 읽었습니다. 로더의 float64·float32 차이로 특징값은 최대 0.00005925, 화자 출력 로짓은 최대 0.002185만큼 달랐습니다. 9,438프레임 × 4화자의 이진 발화 판정은 모두 일치했습니다. [원음·특징·로짓 대조](evidence/inputs/lseend-kaldi-reader.json)
 
+LS-EEND의 공식 Lightning 평가 프로그램으로 IS1008a를 직접 실행했습니다. 공개 AMI 가중치에 남아 있는 이전 디코더 이름과 체크포인트 딕셔너리 형식 때문에 원 코드의 로딩이 실패했습니다. 저자 스트리밍 코드의 이름 대응을 적용했고 체크포인트 하나를 엄격히 로드했습니다. 공식 평가 프로그램이 파일로 저장한 37,752개 로짓을 기존 모델 호출 경로와 비교한 최대 차이는 0.00000644였고, 발화 판정 37,752개가 모두 같았습니다. [평가 진입점 수정](patches/lseend-real-checkpoint.patch) · [가중치·공식 추론 출력 해시](evidence/inputs/lseend-official-test-step.json)
+
 Dixtral QA의 가장 짧은 평가 녹음에서 저자 데이터셋의 질문 인덱스와 공식 collator를 거쳐 모델에 들어가는 네 텐서를 검사했습니다. 원음과 목표 화자, 질문이 같을 때 입력 토큰, attention mask, 오디오 특징, 화자 활동 마스크가 모두 요약 실행 경로와 일치했습니다. [공식 경로의 입력별 해시](evidence/inputs/dixtral-summary-input-parity.json)
 
 PhaseCoder RSL2019 개발 음원에서는 14,876개 녹음, 119,803개 구간을 추론한 다음 2채널 WAV를 만났습니다. `RSL_100_210_F001_30.wav`의 크기는 98,247샘플 × 2채널입니다. 재개 코드는 네 마이크의 원음이 없는 파일을 별도로 기록합니다. 이미 처리한 구간은 원음 해시를 대조한 뒤 건너뜁니다. [중단 시점과 처리된 녹음 목록](evidence/inputs/rsl-dev-stereo-interruption.json) · [재개 전후 파일 하나에서의 출력 대조](evidence/inputs/rsl-dev-coverage-pilot.json)
+
+PhaseCoder Table 1의 소형 모델에 필요한 1.5M 가중치는 저자 저장소와 공개 릴리스에서 확인하지 못했습니다. 배포 저장소에 있는 체크포인트는 6,138,437개 학습 파라미터의 중형 모델 하나입니다. 소형 모델의 RSL 개발·시험 및 LOCATA 점수는 별도 조건 세 개로 기록했습니다. 중형 모델은 논문 4.1절의 이동 화자 평가(공개 MAE 9.85°)도 추적합니다. Figure 4의 회의에서 250 ms 구간 99개의 원음 추론과 원본 마이크 시계·위치 추적값을 대조했습니다. 발화가 있는 유효 중심 72개에서 방향 37개 중 최댓값의 MAE는 13.83112°였고, 모델이 무음 대신 방향을 출력한 5개만 집계한 MAE는 5.28916°였습니다. [공개 체크포인트 확인](evidence/inputs/phase-checkpoint-availability.json) · [논문 4.1절 및 Table 1](https://arxiv.org/abs/2601.21124v2)
 
 DiariZen Table 8의 VoxConverse 232개 원음을 2화자 겹침 체크포인트로 추론한 DER은 9.187083435176307%입니다. 공개 9.2%와 −0.012916564823693%p 차이로 독립 재실행을 기다립니다. 최초 dscore가 정답 병합 과정에서 추가된 빈 줄 232개를 거부했습니다. 정답 원본 해시와 19,479개 구간의 토큰 순서를 검증한 후 가장 짧은 녹음에서 수정 사항을 확인하고 전체 232개의 새 추론 출력을 채점했습니다. [정답 수정 전후 검증](evidence/inputs/diarizen-vox-reference.json)

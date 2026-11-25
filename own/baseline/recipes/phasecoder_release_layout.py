@@ -12,7 +12,7 @@ import tempfile
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
 parser=argparse.ArgumentParser()
-parser.add_argument('corpus',choices=['locata','rsl','rsl_dev','gi_control','direction_control','task3_figure'])
+parser.add_argument('corpus',choices=['locata','rsl','rsl_dev','gi_control','direction_control','task3_figure','task3'])
 parser.add_argument('output',type=Path)
 parser.add_argument('--pilot',action='store_true')
 parser.add_argument('--odas-frame',action='store_true')

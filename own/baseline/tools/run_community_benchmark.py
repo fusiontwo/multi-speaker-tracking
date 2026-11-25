@@ -1,5 +1,6 @@
 """Run a whole verified split with the official benchmark, and repeat it only after it matches."""
 import argparse
+from contextlib import nullcontext
 import fcntl
 import json
 import os
@@ -16,6 +17,7 @@ targets = dict(sdm=19.9, ihm=17.0, alimeeting=20.3, aishell4=11.7, msdwild=22.8,
 p = argparse.ArgumentParser()
 p.add_argument('modes', nargs='+', choices=targets)
 p.add_argument('--independent', action='store_true')
+p.add_argument('--device', choices=('cuda','cpu'), default='cuda')
 p.add_argument('--gpu-lock', type=Path, default=root/'large-gpu.lock')
 args = p.parse_args()
 for mode in args.modes:
@@ -31,11 +33,12 @@ for mode in args.modes:
     dest = root/'outputs'/name
     if community_score_file(dest):
         continue
-    with args.gpu_lock.open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with (args.gpu_lock.open('a') if args.device=='cuda' else nullcontext()) as lock:
+        if lock is not None:
+            fcntl.flock(lock, fcntl.LOCK_EX)
         if community_score_file(dest):
             continue
-        cmd = [root/'env'/env/'bin/python',base/'recipes/community_benchmark.py',mode,dest]
+        cmd = [root/'env'/env/'bin/python',base/'recipes/community_benchmark.py',mode,dest,'--device',args.device]
         with (root/'logs'/(name+'.log')).open('a') as log:
             subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT,check=True,
                            env=dict(os.environ,HF_HUB_OFFLINE='1',PYANNOTE_METRICS_ENABLED='0',

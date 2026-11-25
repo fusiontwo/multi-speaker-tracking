@@ -46,6 +46,11 @@ for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-dia
             members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('*.json'):
     members.append((str(p.relative_to(root)),p,False))
+for folder in (root/'outputs').glob('lseend-native-*'):
+    for name in ('evaluation.yaml','wav.scp','utt2spk','segments','reco2dur'):
+        p=folder/name
+        if p.is_file():
+            members.append((str(p.relative_to(root)),p,False))
 for folder in (root/'outputs').glob('community-*'):
     if not (folder/'protocol.json').is_file():
         continue
@@ -91,6 +96,10 @@ for p in set(inputs):
 for name in ('arraydps-web-probe','wsj0-2mix-zip','sms-wsj-hub-search','arraydps-octave-debs'):
     p=root/'docs'/(name+'.json')
     if p.is_file():members.append((str(p.relative_to(root)),p,False))
+for name in ('pyannote-powerset-readme.md','pyannote-powerset-AISHELLMix.eval','pyannote-classic-aishell-readme.md'):
+    p=root/'docs'/name
+    if p.is_file():
+        members.append((str(p.relative_to(root)),p,False))
 checks=archive('execution.tar.gz',set(members))
 (dest/'execution-members.json').write_text(json.dumps(checks,indent=2)+'\n')
 paper=[dict(file=p.name,sha256=sha(p)) for p in sorted((root/'docs').glob('*.pdf'))]

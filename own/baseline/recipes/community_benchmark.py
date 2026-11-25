@@ -1,5 +1,6 @@
 """Run the pinned upstream Community-1 benchmark and its in-memory DER on verified raw audio."""
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -77,6 +78,18 @@ def main():
     p.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')
     args = p.parse_args()
     dest = args.output.resolve()
+    with (dest.parent / ('.'+dest.name+'.lock')).open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if (dest/'score.json').is_file():
+            saved = read(dest/'protocol.json')
+            assert saved['mode'] == args.mode and saved['pilot'] == args.pilot
+            if args.mode == 'aishell4':
+                assert saved['audio_channel'] == 0
+            return
+        run(args,dest)
+
+
+def run(args,dest):
     dest.mkdir(parents=True, exist_ok=False)
     folder = dest/'protocol'
     (folder/'audio').mkdir(parents=True)
@@ -103,14 +116,18 @@ def main():
             regions.append(uem.read_text().rstrip()+'\n')
         records.append(dict(uri=uid, source=str(audio), input_sha256=sha,
                             reference_sha256=digest(folder/'truth'/(uid+'.rttm'))))
+        if args.mode == 'aishell4':
+            records[-1]['audio_channel'] = 0
     (folder/'test.lst').write_text(''.join(r['uri']+'\n' for r in records))
     (folder/'test.uem').write_text(''.join(regions))
     db = 'Eval'+args.mode
     protocol = f'{db}.SpeakerDiarization.Benchmark'
     registry = folder/'database.yml'
+    test = dict(uri='test.lst', annotation='truth/{uri}.rttm', annotated='test.uem')
+    if args.mode == 'aishell4':
+        test['channel'] = 0  # AISHELL.SpeakerDiarization.Benchmark uses microphone 1.
     registry.write_text(yaml.safe_dump(dict(Databases={db:str(folder/'audio/{uri}.*')},
-        Protocols={db:{'SpeakerDiarization':{'Benchmark':{'test':dict(uri='test.lst',
-            annotation='truth/{uri}.rttm', annotated='test.uem')}}}}), sort_keys=False))
+        Protocols={db:{'SpeakerDiarization':{'Benchmark':{'test':test}}}}), sort_keys=False))
     # Include the exact source used to score the unrounded Annotation.
     import pyannote.audio.__main__ as release
     module = Path(release.__file__)
@@ -122,6 +139,8 @@ def main():
                   mode=args.mode, pilot=args.pilot, records=len(records), device=args.device,
                   metric='DiarizationErrorRate', num_speakers='auto', optimize=False,
                   registry_sha256=digest(registry), uem_sha256=digest(folder/'test.uem'))
+    if args.mode == 'aishell4':
+        config['audio_channel'] = test['channel']
     (dest/'command.json').write_text(json.dumps([sys.executable,*sys.argv],indent=2)+'\n')
     (dest/'protocol.json').write_text(json.dumps(config,indent=2)+'\n')
     if fraction := os.environ.get('COMMUNITY_GPU_FRACTION'):

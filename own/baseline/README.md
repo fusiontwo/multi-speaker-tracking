@@ -99,6 +99,8 @@ py="$r/env/phasecoder/bin/python"
 "$r/env/data/bin/python" tools/prepare_phase_trajectory.py --recording eval/recording4
 "$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4"
 "$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4-clock" --plot-clock
+"$py" recipes/phasecoder_release_layout.py task3 "$r/outputs/new-phase-task3" --pilot
+"$py" recipes/phasecoder_release_layout.py task3 "$r/outputs/new-phase-task3"
 "$py" recipes/phasecoder_release_layout.py rsl "$r/outputs/new-phase-rsl" --fractional-pcm
 "$r/env/community/bin/python" recipes/phasecoder_rsl_vad_diagnostic.py "$r/outputs/new-phase-rsl" --appendix-grid
 "$r/env/community/bin/python" recipes/phasecoder_rsl_spoken_directions.py --run "$r/outputs/new-phase-rsl" --appendix-grid --output "$r/outputs/new-phase-rsl/conditional.json"
@@ -109,6 +111,16 @@ py="$r/env/phasecoder/bin/python"
 ```
 
 ## 논문 설정으로 실행하는 추가 명령
+
+LS-EEND의 공식 Lightning 평가 진입점은 원저자가 지정한 PyTorch Lightning 1.8.2와 CPU용 PyTorch 1.13.0을 사용합니다. 개발·시험 분할마다 최소 600 MiB의 임시 공간을 사용하며 분할별 원음에서 새 8 kHz 입력을 만듭니다. `--test_from_folder`에는 공식 AMI 체크포인트 하나만 들어갑니다.
+
+```bash
+r=$(realpath .artifacts)
+uv pip install --python "$r/env/lseend/bin/python" --no-deps --target "$r/env/lseend-lightning-overlay" -r locks/lseend-lightning-overlay.txt
+export PYTHONPATH="$r/env/lseend-lightning-overlay" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+"$r/env/lseend/bin/python" recipes/lseend_official_test_step.py --split dev --full --output "$r/outputs/new-lseend-native-dev"
+"$r/env/lseend/bin/python" recipes/lseend_official_test_step.py --split test --full --output "$r/outputs/new-lseend-native-test"
+```
 
 아래의 `r` 및 오프라인 환경 변수는 앞의 실행 예와 같습니다. GPU 비교 실행에 사용한 Python과 패키지 버전은 환경별 freeze로 다시 구성할 수 있습니다. 각 명령의 출력 경로는 실행마다 새 경로로 지정합니다.
 

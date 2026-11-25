@@ -1,0 +1,42 @@
+--- a/LS-EEND/train_dia_fintun_real.py
++++ b/LS-EEND/train_dia_fintun_real.py
+@@ -38,6 +38,14 @@
+ 
+ import warnings
+ warnings.filterwarnings("ignore")
++
++
++def load_checkpoint_weights(path):
++    state = torch.load(path, map_location="cpu")
++    state = state.get("state_dict", state)
++    # Match the decoder rename also handled by the released streaming entry point.
++    return {name.replace("dec.attractor_decoder.layers.", "dec.layers."): value
++            for name, value in state.items()}
+ 
+ 
+ def train(configs, gpus, checkpoint_resume, test_folder=None):
+@@ -143,10 +151,8 @@
+     # Initialization
+     if configs["training"]["init_ckpt"]:
+         print("Load from checkpoint {} ... ".format(configs["training"]["init_ckpt"]))
+-        ckpt_package = torch.load(configs["training"]["init_ckpt"], map_location="cpu")
+-        # state_dict = ckpt_package["state_dict"]
+-        spk_dia_main.load_state_dict(ckpt_package)
+-    
++        spk_dia_main.load_state_dict(load_checkpoint_weights(configs["training"]["init_ckpt"]))
++
+     # Freezing parameters
+     # Freeze all
+     # for name, params in model.named_parameters():
+@@ -195,10 +201,7 @@
+     [print(test_folder + "/" + x) for x in ckpts]
+     test_state = defaultdict(float)
+     for c in ckpts:
+-        # state_dict = torch.load(test_folder + "/" + c, map_location=torch.device("cuda:{}".format(gpus[0])))["state_dict"]
+-        state_dict = torch.load(test_folder + "/" + c)["state_dict"]
+-        # if only model parameters are saved, load state dict directly
+-        state_dict = torch.load(test_folder + "/" + c)
++        state_dict = load_checkpoint_weights(os.path.join(test_folder, c))
+         for name, param in state_dict.items():
+             test_state[name] += param / len(ckpts)
+ 

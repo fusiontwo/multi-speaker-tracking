@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import zlib
 
 from remotezip import RemoteZip
@@ -14,6 +15,8 @@ DEST = ROOT/'data/phase-locata-task3'
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--recording', help='Recover raw audio, timestamps and VAD for a split/recording directory.')
+parser.add_argument('--destination',type=Path,default=DEST)
+parser.add_argument('--required-time',action='store_true',help='also recover the official tracking validity and time grid')
 args = parser.parse_args()
 
 
@@ -31,15 +34,16 @@ def acquire(split):
             need = rel.name.startswith(('position_source_','position_array_'))
             if args.recording:
                 need = need or rel.name.startswith(('VAD_benchmark2_','audio_array_'))
+                need = need or (args.required_time and rel.name=='required_time.txt')
             if not need:
                 continue
-            target = DEST / rel
+            target = args.destination / rel
             target.parent.mkdir(exist_ok=True,parents=True)
             if not target.is_file():
                 tmp = target.with_suffix('.partial')
-                with archive.open(e) as stream, tmp.open('wb') as output:
-                    while block:=stream.read(1<<20):
-                        output.write(block)
+                existing = DEST/rel
+                with (existing.open('rb') if existing.is_file() else archive.open(e)) as stream, tmp.open('wb') as output:
+                    shutil.copyfileobj(stream,output,length=1<<20)
                 tmp.replace(target)
             digest = hashlib.sha256()
             size = crc = 0
@@ -64,4 +68,4 @@ if args.recording:
 else:
     assert len({Path(r['file']).parent for r in rows})==8 and len(rows)==16
 name = args.recording.replace('/','-')+'.json' if args.recording else 'manifest.json'
-(DEST/name).write_text(json.dumps(rows,indent=2)+'\n')
+(args.destination/name).write_text(json.dumps(rows,indent=2)+'\n')
