@@ -15,3 +15,5 @@
 추가 대조에서 WSJ0-2mix 공개 ZIP에 440–447번 화자 전원이 포함되어 있음을 확인했습니다. 파일명 접두부는 이 화자들의 `c02`·`o03`이었고, ArrayDPS 저자 예시에 등장하는 서로 다른 `c04` 발화 16개의 일치 수는 0개였습니다. 별도의 WSJ+WHAMR 시험 ZIP 2,547개 항목에서도 이 16개 원발화 ID를 확인하지 못했습니다. [WSJ0 ZIP의 화자·발화별 대조](inputs/arraydps-source-coverage.json) · [WHAMR 시험 배포본 대조](inputs/arraydps-whamr.json)
 
 필요한 WSJ0 원음은 Sennheiser 녹음입니다. LDC의 해당 배포 번호는 LDC93S6B이고, 단일 채널 16비트 16 kHz SPHERE 형식입니다. SMS-WSJ 생성 코드는 평가용으로 `11-13.1/wsj0/doc/indices/test/nvp/si_et_20.ndx`를 선택합니다. 배포에 접근 가능한 경우 이 인덱스로 필요한 발화를 식별할 수 있습니다. [LDC93S6B 배포 및 이용 조건](https://catalog.ldc.upenn.edu/LDC93S6B) · [SMS-WSJ 인덱스 정의](https://github.com/fgnt/sms_wsj/blob/master/sms_wsj/database/wsj/create_json.py)
+
+SMS-WSJ 시험 녹음으로 실험한 두 논문의 음원 데모에서 혼합음 20개, 대응하는 direct sound 또는 clean speaker image 40개도 내려받아 WAV 헤더와 SHA-256을 검사했습니다. 60개 모두 단일 채널이며, 이 배포본에서는 ArrayDPS 입력에 필요한 마이크 1·3·5의 관측 파형을 구성할 수 없습니다. [시험 예제 10개의 분리 데모](https://zqwang7.github.io/demos/SMSWSJ_demo/taslp20_SMSWSJ_demo.html) · [UNSSOR 시험 예제 10개](https://zqwang7.github.io/demos/UNSSOR-demo/index.html) · [60개 파일 검증 결과](inputs/arraydps-other-demos.json)

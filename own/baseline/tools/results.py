@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from diarization_score_files import community_score_file, diarizen_score_file
 
 BASE=Path(__file__).resolve().parents[1]
 ROOT=(BASE/'.artifacts').resolve()
@@ -62,9 +63,9 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=
     for dest,table in ((folder,raw),(second,rep)):
         if dest and (dest/'score.json').is_file():
             path=dest/'score.json'
-            if model=='community' and json.loads(path.read_text()).get('scorer')!='GreedyDiarizationErrorRate':
-                path=dest/'score-greedy.json'
-                if not path.is_file():continue
+            if model=='community':
+                path=community_score_file(dest)
+                if path is None:continue
             validate(dest)
             table.update(json.loads(path.read_text()))
     # DER, SCA and MAE are also printed on the release evaluation card.
@@ -207,20 +208,8 @@ diarizen_sets=[('AMI SDM','sdm',16,14.0,13.9),('AliMeeting test','alimeeting',20
                ('MSDWild few.val','msdwild',490,15.6,15.8),('DIHARD3 full','dihard3',259,14.5,14.5),
                ('RAMC test','ramc',43,11.,11.),('VoxConverse v0.3 test','voxconverse',232,9.2,9.1)]
 def diarizen_score(name,corpus,n):
-    f=OUT/name/'dscore.txt'
-    if not f.is_file():return None
-    exact=f.with_name('dscore-precise.txt')
-    if exact.is_file():f=exact
-    if corpus=='nsf':
-        corrected=f.with_name('dscore-nsf-chime.txt')
-        reference=json.loads((BASE/'evidence/inputs/diarizen-nsf-reference.json').read_text())
-        assert reference['training_normalized_exact']==reference['training_speaker_partition_exact']==526
-        if corrected.is_file():
-            f=corrected
-        elif not (f.parent/'reference.sha256.json').is_file():
-            return None
-        else:
-            assert json.loads((f.parent/'reference.sha256.json').read_text())['sha256']==reference['test_rttm_sha256']
+    f=diarizen_score_file(OUT/name,corpus,BASE)
+    if f is None:return None
     m=re.search(r'^\*+ OVERALL \*+\s+([\d.]+)',f.read_text(),re.M)
     if not m:return None
     data=json.loads((f.parent/'recordings.json').read_text())

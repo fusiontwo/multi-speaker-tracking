@@ -218,3 +218,18 @@ python tools/verify_msd_reference_releases.py
 ```
 
 Dixtral의 독립 실행은 `bash recipes/frozen_environment.sh dixtral-gpu dixtral-independent`로 환경을 준비합니다. `python tools/repeat_dixtral.py`는 758개 요약의 첫 전체 점수가 사전에 정한 오차 이내일 때 같은 원음에서 독립 디코딩합니다.
+
+아래 명령으로 두 Community-1 CPU 환경의 중간 출력, LS-EEND의 두 Kaldi 읽기 방식, Dixtral의 QA 입력 텐서를 대조할 수 있습니다. Community-1에는 새 출력 경로 두 개를 지정합니다. 당시 버전으로 구성한 환경의 패키지 목록은 실행 증거 압축 파일의 `logs/community-september-2025.freeze`에 있습니다.
+
+```bash
+r=$(realpath .artifacts)
+wav="$r/data/alimeeting/far/R8002_M8002_MS802.flac"
+current="$r/outputs/new-community-ali-probe"
+historical="$r/outputs/new-community-historical-ali-probe"
+CUDA_VISIBLE_DEVICES= "$r/env/community/bin/python" recipes/community_dependency_probe.py "$wav" "$current"
+CUDA_VISIBLE_DEVICES= "$r/env/community-september-2025/bin/python" recipes/community_dependency_probe.py "$wav" "$historical"
+"$r/env/community/bin/python" tools/compare_community_dependencies.py --current "$current" --historical "$historical" --report "$r/outputs/new-community-stage-comparison.json"
+"$r/env/lseend/bin/python" recipes/lseend_kaldi_reader_probe.py
+"$r/env/dixtral-gpu/bin/python" recipes/dixtral_qa_input_parity.py
+python tools/verify_arraydps_public_audio.py
+```

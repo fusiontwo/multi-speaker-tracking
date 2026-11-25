@@ -1,4 +1,5 @@
 """Compare each recorded pipeline stage for the same AliMeeting audio in two environments."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -8,8 +9,12 @@ import numpy as np
 
 base = Path(__file__).resolve().parents[1]
 root = (base / '.artifacts').resolve()
-folders = [root / 'outputs' / name for name in
-           ('community-ali-cpu-probe', 'community-september-2025-ali-cpu-probe')]
+parser = argparse.ArgumentParser()
+parser.add_argument('--current', type=Path, default=root/'outputs/community-ali-cpu-probe')
+parser.add_argument('--historical', type=Path, default=root/'outputs/community-september-2025-ali-cpu-probe')
+parser.add_argument('--report', type=Path, default=base/'evidence/inputs/community-dependency-probe.json')
+args = parser.parse_args()
+folders = [args.current, args.historical]
 records = [json.loads((folder / 'recordings.json').read_text()) for folder in folders]
 a, b = records
 assert (a['audio'], a['raw_sha256']) == (b['audio'], b['raw_sha256'])
@@ -61,5 +66,5 @@ raw_primary = (primary / (a['audio'] + '.rttm')).read_bytes()
 assert hashlib.sha256(raw_primary).hexdigest() == entry['output_sha256']
 report['full_split_recording_rttm'] = dict(sha256=entry['output_sha256'], turns=len(raw_primary.splitlines()),
                                            matches_each_probe=[raw_primary == r for r in rttms])
-(base / 'evidence/inputs/community-dependency-probe.json').write_text(json.dumps(report, indent=2) + '\n')
+args.report.write_text(json.dumps(report, indent=2) + '\n')
 print([(r['stage'], r['unequal_values']) for r in rows], report['rttm_byte_identical'])

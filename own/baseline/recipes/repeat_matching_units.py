@@ -1,14 +1,18 @@
 """Repeat passing public diarization conditions once in a separately installed environment."""
 import argparse
 import csv
+import fcntl
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 
 base=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(base/'tools'))
+from diarization_score_files import community_score_file, diarizen_score_file
 root=(base/'.artifacts').resolve()
 out=root/'outputs'
 logs=root/'logs'
@@ -34,20 +38,22 @@ for channel,dataset in [('nsf-sc','NOTSOFAR1 SC'),('nsf-mhm','NOTSOFAR1 MHM'),('
         assert scores
         jobs.append(('nemotron',channel,'nemo-'+channel+'-'+latency,'nemo-independent-'+channel+'-'+latency,scores))
 env=dict(os.environ,OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',HF_HUB_OFFLINE='1',PYANNOTE_METRICS_ENABLED='0',TMPDIR='/dev/shm')
-def launch(model,channel,primary,repeat,metrics):
-    p=out/primary
+def measured(model, channel, p):
     if model.startswith('diarizen'):
-        score=p/'dscore.txt'
-        if not score.is_file():return False
+        score=diarizen_score_file(p,channel,base)
+        if score is None:return None
         m=re.search(r'^\*+ OVERALL \*+\s+([\d.]+)',score.read_text(),re.M)
-        if not m:return False
-        vals={'DER_percent':float(m[1])}
-    else:
-        if not (p/'score.json').is_file():return False
-        vals=json.loads((p/'score.json').read_text())
+        return {'DER_percent':float(m[1])} if m else None
+    score=community_score_file(p) if model=='community' else p/'score.json'
+    return json.loads(score.read_text()) if score and score.is_file() else None
+
+
+def launch(model,channel,primary,repeat,metrics):
+    vals=measured(model,channel,out/primary)
+    if vals is None:return False
     if any(abs(vals[k]-target)>(.01 if k=='speaker_count_MAE' else .1) for k,target in metrics.items()):return True
     dest=out/repeat
-    if dest.exists():return True
+    if measured(model,channel,dest) is not None:return True
     if model=='nemotron':
         py=root/'env/nemotron-independent/bin/python'
         command=[str(py),str(base/'recipes/nemotron.py'),channel,str(dest),'--latency',repeat.rsplit('-',1)[1],'--feature-budget','3000']
@@ -57,12 +63,29 @@ def launch(model,channel,primary,repeat,metrics):
         command=[str(py),str(base/'recipes/ami.py'),model,channel,str(dest)]
         command+=['--preload'] if model=='community' else ['--diarizen-batch','4']
     print('Independent run',repeat,flush=True)
-    with (logs/(repeat+'.log')).open('x') as f:
-        run=subprocess.run(['flock',str(root/'large-gpu.lock'),*command],env=env,stdout=f,stderr=subprocess.STDOUT)
-    if run.returncode==0 and model=='nemotron':
-        with (logs/(repeat+'-score.log')).open('x') as f:
-            subprocess.run([str(py),str(base/'recipes/nemo_score.py'),str(dest)],env=env,stdout=f,stderr=subprocess.STDOUT,check=True)
-    print(repeat,'exit',run.returncode,flush=True)
+    with (root/'large-gpu.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        if measured(model,channel,dest) is not None:return True
+        decode=True
+        if dest.exists():
+            if model=='nemotron':
+                rows=[json.loads(line) for line in (dest/'audio.jsonl').read_text().splitlines()]
+                expected={Path(row['audio_filepath']).stem for row in rows}
+                present={p.stem for p in (dest/'rttm').glob('*.rttm')}
+                count=160 if channel.startswith('nsf-') else 20 if channel.startswith('ali-') else 16
+                if len(rows)!=len(expected) or len(expected)!=count or present!=expected:
+                    raise RuntimeError(f'Incomplete NeMo decode in {dest}: {len(present)}/{len(expected)} RTTMs')
+                decode=False
+            else:
+                command+=['--resume']
+        if decode:
+            with (logs/(repeat+'.log')).open('a') as f:
+                subprocess.run(command,env=env,stdout=f,stderr=subprocess.STDOUT,check=True)
+        if model=='nemotron':
+            with (logs/(repeat+'-score.log')).open('a') as f:
+                subprocess.run([str(py),str(base/'recipes/nemo_score.py'),str(dest)],env=env,stdout=f,stderr=subprocess.STDOUT,check=True)
+    assert measured(model,channel,dest) is not None
+    print(repeat,'complete',flush=True)
     return True
 while jobs:
     jobs=[job for job in jobs if not launch(*job)]
