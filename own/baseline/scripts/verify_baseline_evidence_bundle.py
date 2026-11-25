@@ -11,6 +11,7 @@ from scripts.reproduction_assets import tree_checksum
 
 
 def verify(directory):
+    directory = directory.resolve().relative_to(Path.cwd())
     sources = json.loads((directory/"weights_with_ls_domains.json").read_text())
     grades = json.loads((directory/"grades.json").read_text())["Track_A"]
     with (directory/"measured_conditions.csv").open() as stream:
@@ -39,6 +40,28 @@ def verify(directory):
         if row["grade"] != grades[row["model"]]["grade"]:
             raise ValueError(f"Score grade disagrees with ledger: {row['model']}")
     spatial_evidence = grades["spatiospectral_diarization"]["evidence_sha256"]
+    wasn_scores = [directory/"libriwasn_200_compact_ov40/score.json",
+                   *(directory/"libriwasn_device_verification"/"200"/setup/"score.json" for setup in ("compact","distributed"))]
+    for path in wasn_scores:
+        if str(path.resolve().relative_to(Path.cwd())) not in spatial_evidence:
+            continue
+        result = json.loads(path.read_text())
+        base = directory/"libriwasn_inference"/result["room"]/result["setup"]
+        if set(result["verified_inputs"]) != set(result["prediction_receipts"]):
+            raise ValueError("Missing LibriWASN input evidence")
+        for sid, receipt in result["prediction_receipts"].items():
+            run = base/sid
+            check(str(run/"complete.json"), receipt)
+            check(str(run/"database.json"), result["verified_inputs"][sid]["database_sha256"])
+            for name, expected in json.loads((run/"complete.json").read_text())["outputs"].items():
+                check(str(run/name), expected)
+            check(str(run/f"diarization_targets_libriwasn{result['room']}.rttm"),
+                  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+        for condition in result["results"].values():
+            for metric in condition.values():
+                if metric is not None:
+                    for name, expected in metric["sha256"].items():
+                        check(str(path.parent/name), expected)
     for condition in ("0S", "0L"):
         condition_path = directory/"libricss_blind_no_overlap"/(condition+".json")
         if str(condition_path.resolve().relative_to(Path.cwd())) not in spatial_evidence:

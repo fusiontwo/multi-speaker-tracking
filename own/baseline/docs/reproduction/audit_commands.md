@@ -1314,3 +1314,33 @@ W=.runtime/audit16_beyond_64_pretrain/latest.pt
 bash scripts/run_rebuild_guarded.sh env PYTHONPATH=.venv/lib/python3.11/site-packages PYTHONHASHSEED=2026 MALLOC_ARENA_MAX=2 .venv-gpu/bin/python -u -m scripts.audit_beyond_count "$W" "$D" --dataset alimeeting-far --split test --manifest data_external/alimeeting_train_dev/test/meetings.jsonl --device cpu --memory-efficient-attention --isolate-recordings --reverse --resume
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_beyond_native data_external/alimeeting_train_dev/test/meetings.jsonl "$D" --dataset alimeeting-far
 ```
+
+AliMeeting 시험 20회의를 두 설치에서 처음부터 다시 실행하고, 등록한 음원과 가중치, 실제 처리 순서 및 회의별 NIST 결과를 대조한다. 새로운 출력 디렉터리를 사용한다.
+
+```bash
+set -euo pipefail
+B=results/audit_16/confirm_20261125
+T=$(mktemp -d)
+W=.runtime/audit16_beyond_64_pretrain/latest.pt
+M=data_external/alimeeting_train_dev/test/meetings.jsonl
+for direction in forward reverse; do
+    runner=(env PYTHONHASHSEED=23 MALLOC_ARENA_MAX=2 .runtime/audit16_beyond_cpu_clean/bin/python)
+    order=()
+    if [[ $direction == reverse ]]; then
+        runner=(env PYTHONPATH=.venv/lib/python3.11/site-packages PYTHONHASHSEED=2026 MALLOC_ARENA_MAX=2 .venv-gpu/bin/python)
+        order=(--reverse)
+    fi
+    bash scripts/run_rebuild_guarded.sh "${runner[@]}" -u -m scripts.audit_beyond_count "$W" "$T/$direction" --dataset alimeeting-far --split test --manifest "$M" --device cpu --memory-efficient-attention --isolate-recordings "${order[@]}" 2>&1 | tee "$T/$direction.log"
+    bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_beyond_native "$M" "$T/$direction" --dataset alimeeting-far
+    .venv/bin/python -m scripts.archive_beyond_predictions "$T/$direction"
+done
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.compare_beyond_environments "$T/forward" "$T/reverse" "$T/comparison.json" --alimeeting-test "$B/ali_far_test_native_refs.json" "$T/forward.log" "$T/reverse.log"
+```
+
+LibriWASN 표 1의 200 ms 방, compact 배열, OV40 열의 전체 10회의를 검산한다. 음원의 SHA-256·채널·무주석 추론 입력·원 발화 구간·세 추정 RTTM을 확인하며, 전체 방의 대표 수치 비교는 60회의를 모두 요구한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+T=$(mktemp -d)
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.score_libriwasn_diarization data_external/spatiospectral_libriwasn "$B/libriwasn_inference/200/compact" "$T/ov40" --condition OV40
+```

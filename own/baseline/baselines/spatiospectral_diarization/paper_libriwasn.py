@@ -13,6 +13,24 @@ from baselines.spatiospectral_diarization.paper_libricss import local_paths
 from common.file_hash import sha256_file
 
 
+def setup_devices(setup):
+    return {"compact": ["asnupb7"], "distributed": ["Pixel6a", "Pixel6b", "Pixel7", "Xiaomi"]}[setup]
+
+
+def organizer_intervals(source):
+    with source.open() as inp:
+        for spk, begin, end in csv.reader(inp):
+            s, e = int(begin), int(end)
+            if s < 0 or s >= e:
+                raise ValueError("Invalid organizer sample interval")
+            yield spk, s, e
+
+
+def organizer_reference(source, sid):
+    return "".join(f"SPEAKER {sid} 1 {s/16000:.7f} {(e-s)/16000:.7f} <NA> <NA> {spk} <NA> <NA>\n"
+                   for spk, s, e in organizer_intervals(source)).encode()
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("recording",type=Path)
@@ -24,7 +42,7 @@ def main():
     if room not in ("200","800") or sid not in roster:
         raise ValueError("Not a registered LibriWASN recording")
     tag = "libriwasn"+room
-    devices = ["asnupb7"] if args.setup=="compact" else ["Pixel6a","Pixel6b","Pixel7","Xiaomi"]
+    devices = setup_devices(args.setup)
     observations, inputs = {}, {}
     for d in devices:
         path = (args.recording/(d+".flac")).resolve()
@@ -71,12 +89,7 @@ def main():
     if sha256_file(source)!=v["original_sha256"]:
         raise ValueError("Changed official VAD")
     ref = out/"reference.rttm"
-    with source.open() as inp, ref.open("w") as dest:
-        for spk,begin,end in csv.reader(inp):
-            s,e=int(begin),int(end)
-            if s<0 or s>=e:
-                raise ValueError("Invalid organizer sample interval")
-            print(f"SPEAKER {sid} 1 {s/16000:.7f} {(e-s)/16000:.7f} <NA> <NA> {spk} <NA> <NA>",file=dest)
+    ref.write_bytes(organizer_reference(source, sid))
     files = [*predicted, ref]
     tmp = out/"complete.partial"
     tmp.write_text(json.dumps(dict(dataset=tag, meeting=sid, setup=args.setup, devices=devices, inputs=inputs,

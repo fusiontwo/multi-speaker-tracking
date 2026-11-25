@@ -62,11 +62,59 @@ def notsofar_orders(directories, scores, protocol, logs):
     return receipt["checkpoint_sha256"], set(roster), orders
 
 
-def compare(first, second, ramc_transport=None, notsofar_logs=None):
+def alimeeting_orders(directories, scores, protocol, logs):
+    release = json.loads(protocol.read_text())
+    roster = release["recordings"]
+    if (release["split"] != "test" or release["sessions"] != 20 or len(roster) != 20
+            or roster.keys() != release["annotations"].keys()):
+        raise ValueError("Incomplete original AliMeeting far test roster")
+    registrations = [json.loads((d/"recordings/inputs.json").read_text()) for d in directories]
+    first, second = registrations
+    if (first["torch"] == second["torch"] or Path(first["python"]).parent == Path(second["python"]).parent
+            or any(first[key] != second[key] for key in ("code", "device", "checkpoint", "manifest"))
+            or first["device"] != "cpu" or not first["code"]):
+        raise ValueError("Require two separately installed PyTorch versions with identical source and weights")
+    for sid, audio in roster.items():
+        reference = release["annotations"][sid]
+        if (not audio["matched_publisher_hf"] or sha256_file(audio["path"]) != audio["mono_sha256"]
+                or sha256_file(reference["path"]) != reference["grid_sha256"]
+                or sha256_file(reference["rttm"]) != reference["rttm_sha256"]):
+            raise ValueError(f"Changed original AliMeeting test waveform or annotation for {sid}")
+    orders = []
+    for index, (directory, score, registration, log) in enumerate(zip(directories, scores, registrations, logs, strict=True)):
+        inputs = directory/"inputs.jsonl"
+        if (sha256_file(inputs) != registration["inputs"] or registration["inputs"] != score["inputs_sha256"]
+                or score["manifest_sha256"] != registration["manifest"] or registration["manifest"] != release["manifest_sha256"]
+                or score["checkpoint_sha256"] != registration["checkpoint"] or not registration["memory_efficient_attention"]):
+            raise ValueError("AliMeeting recording registration differs from scoring inputs")
+        expected = sorted(roster, reverse=bool(index))
+        rows = [json.loads(line) for line in inputs.read_text().splitlines()]
+        if [r["session"] for r in rows] != expected:
+            raise ValueError("Require full opposite-order AliMeeting inputs")
+        for row in rows:
+            sid = row["session"]
+            audio = roster[sid]
+            waveform = dict(recording="mono", channels=1, audio_paths=[audio["path"]], duration=audio["frames"]/16000)
+            if row != dict(dataset="alimeeting-far", session=sid, split="test", recordings=[waveform]):
+                raise ValueError(f"Changed or annotated AliMeeting acoustic input for {sid}")
+        emitted = [json.loads(line) for line in log.read_text().splitlines() if line.startswith('{"')]
+        order = [r["session"] for r in emitted if r.get("dataset") == "alimeeting-far" and "estimated_count" in r]
+        if order != expected:
+            raise ValueError("Incomplete or repeated AliMeeting acoustic execution order")
+        orders.append(order)
+    return first["checkpoint"], set(roster), orders, registrations
+
+
+def compare(first, second, ramc_transport=None, notsofar_logs=None, alimeeting_test=None):
     directories = (first, second)
     scores, runs = zip(*(load(directory) for directory in directories), strict=True)
     orders = None
-    if notsofar_logs is not None:
+    registrations = None
+    logs = notsofar_logs
+    if alimeeting_test is not None:
+        protocol, *logs = alimeeting_test
+        checkpoint, roster, orders, registrations = alimeeting_orders(directories, scores, protocol, logs)
+    elif notsofar_logs is not None:
         protocol = second/"protocol.json"
         checkpoint, roster, orders = notsofar_orders(directories,scores,protocol,notsofar_logs)
     elif ramc_transport is None:
@@ -125,7 +173,10 @@ def compare(first, second, ramc_transport=None, notsofar_logs=None):
                 maximum_nist_component_difference_seconds=max(r["nist_max_abs_seconds"] for r in meetings.values()),
                 meetings=meetings)
     if orders is not None:
-        result.update(execution_orders=orders, inference_log_sha256=[sha256_file(p) for p in notsofar_logs])
+        result.update(execution_orders=orders, inference_log_sha256=[sha256_file(p) for p in logs])
+    if registrations is not None:
+        result.update(registrations=registrations, registrations_sha256=[
+            sha256_file(directory/"recordings/inputs.json") for directory in directories])
     return result
 
 
@@ -137,8 +188,10 @@ if __name__ == "__main__":
     source.add_argument("--ramc-transport", type=Path, help="Verify the RAMC test WAV hashes and opposite recording orders")
     source.add_argument("--notsofar-order-logs",type=Path,nargs=2,metavar=("FORWARD","REVERSE"),
                         help="Verify monolithic and batched NOTSOFAR inference against their acoustic execution logs")
+    source.add_argument("--alimeeting-test", type=Path, nargs=3, metavar=("RELEASE", "FORWARD_LOG", "REVERSE_LOG"),
+                        help="Verify both installations, native annotations, original waveforms and opposite test orders")
     args = parser.parse_args()
-    result = compare(args.first, args.second, args.ramc_transport, args.notsofar_order_logs)
+    result = compare(args.first, args.second, args.ramc_transport, args.notsofar_order_logs, args.alimeeting_test)
     with args.output.open("x") as file:
         json.dump(result, file, indent=2)
         file.write("\n")

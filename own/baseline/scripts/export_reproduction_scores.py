@@ -190,6 +190,16 @@ def export(grades, output):
         paired("spatiospectral_diarization", f"LibriCSS {condition}, ten complete blind acoustic replays",
                "DER %", target, 100*blind["summary"][condition]["refined"]["DER"]["estimate"],
                "four noncentral microphones, empty reference arrays, original meeting_info, pooled speaker time", path)
+    path = CONFIRM/"libriwasn_200_compact_ov40/score.json"
+    wasn = read(path)
+    condition = wasn["published_condition"]
+    if (condition["condition"] != "OV40" or condition["meetings"] != 10 or wasn["complete"]
+            or set(wasn["verified_inputs"]) != set(condition["per_recording_seconds"])
+            or len(wasn["verified_inputs"]) != 10):
+        raise ValueError("Incomplete LibriWASN Table 1 OV40 condition")
+    paired("spatiospectral_diarization","LibriWASN 200 compact OV40, all ten Table 1 recordings",
+           "DER %","6.89",wasn["results"]["all"]["full"]["DER_percent"],
+           "four-channel blind cACGMM inference, original sample-index annotations and zero-collar dscore",path)
     path = CONFIRM/"ls_paper_test.json"
     paired("ls_eend","AMI IHM, 16, real-data test function","DER %","20.76",100*read(path)["scores"]["paper_test"]["DER"],"fresh inference and native full-test scorer",path)
     path = CONFIRM/"ls_2025_test.json"
@@ -383,6 +393,13 @@ def export(grades, output):
     for label,entry in repeat["summary"].items():
         row("beyond_der","Three-domain epoch 1, complete RAMC dev, "+label,"","","DER %",entry["DER_percent"],
             False,"separate CPU implementation environment, reversed acoustic inference, original NIST scorer",path)
+    path = CONFIRM/"beyond_ali_independent_environments.json"
+    ali_repeat = read(path)
+    if ali_repeat["recordings"] != 20 or len({r["torch"] for r in ali_repeat["registrations"]}) != 2:
+        raise ValueError("Incomplete independent AliMeeting test")
+    row("beyond_der", "AliMeeting far test, all 20, separate reverse-order installation", "", "", "DER %",
+        ali_repeat["DER_percent"][1], False,
+        "same local pretraining checkpoint, blind 8-channel mean, direct NIST verification, no 5–8 speaker meetings", path)
     path = CONFIRM/"beyond_vox_archived_environments.json"
     repeat = read(path)
     if repeat["recordings"] != 232 or repeat["changed_counts"] or repeat["changed_interval_sets"]:
