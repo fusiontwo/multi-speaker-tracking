@@ -1058,3 +1058,12 @@ bash scripts/run_rebuild_guarded.sh .runtime/audit16_beyond_cpu_clean/bin/python
 bash scripts/run_rebuild_guarded.sh --gpu env PYTHONPATH=.venv/lib/python3.11/site-packages .venv-gpu/bin/python -u -m scripts.resume_beyond_cached --manifest "$B/beyond_ami_vox/train_dev.jsonl" --datasets ami-mix voxconverse --config baselines/beyond_der/train_config.json --output "$D" --initialize .runtime/audit16_beyond_64_pretrain/latest.pt --device cuda --threads 1 --seed 2026 --stop-after-epoch 2 --resume
 .venv/bin/python -m scripts.score_beyond_joint_dev "$D" /tmp/beyond-two-domain-epoch2.json --epoch 2 --count-groups
 ```
+
+PATSE에서 실제 ASR이 받은 파일, 전사 토큰, VAD 시작·끝 샘플을 검사한다. 아래 첫 호출은 고정된 72개 녹음의 입력 검산이다. 두 번째 호출은 원 전체 명단 456개가 완성된 뒤에만 고정 방향별 WER와 cpWER를 새 경로에 기록한다. 두 호출 모두 기존의 원 추론 디렉터리를 읽는다.
+
+```bash
+B=results/audit_16/confirm_20261125
+args=(--snapshot results/audit_16/web/libri_replay_doa.json --whisper .runtime/audit16_whisper/model.bin --wave-dir .runtime/audit16_patse_waves)
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_patse_extraction_inputs results/audit_16/patse_full /tmp/patse-72-inputs.json "${args[@]}" --roster "$B/patse_completed72_roster.txt"
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_patse_extraction_inputs results/audit_16/patse_full /tmp/patse-456-inputs.json "${args[@]}" --score-complete /tmp/patse-456-wer.json
+```
