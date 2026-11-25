@@ -1,0 +1,68 @@
+diff --git a/phasecoder_jax/checkpoint_utils.py b/phasecoder_jax/checkpoint_utils.py
+index d4b9a1e..c3d2a10 100644
+--- a/phasecoder_jax/checkpoint_utils.py
++++ b/phasecoder_jax/checkpoint_utils.py
+@@ -23,7 +23,7 @@ from flax import nnx
+ import jax
+ import jax.numpy as jnp
+ import numpy as np
+-import orbax.checkpoint as ocp
++import tensorstore as ts
+ from . import model_hparams
+ from . import phasecoder_model
+ 
+@@ -71,13 +71,24 @@ def load_model(
+   # Get abstract state for restoring.
+   graphdef, abstract_state = nnx.split(model)
+ 
+-  checkpointer = ocp.StandardCheckpointer()
+-  restored_state = checkpointer.restore(
+-      str(checkpoint_path),
+-      target=abstract_state,
+-  )
+-
+-  model = nnx.merge(graphdef, restored_state)
++  # The released OCDBT store contains Zarr arrays but no Orbax _METADATA.
++  store = ts.KvStore.open({
++      "driver": "ocdbt", "base": checkpoint_path.resolve().as_uri() + "/"
++  }).result()
++  suffix = "/.zarray"
++  present = {k.decode()[:-len(suffix)] for k in store.list().result()
++             if k.endswith(suffix.encode())}
++  flat_state = nnx.to_flat_state(abstract_state)
++  names = [".".join(map(str, path)) + ".value" for path, _ in flat_state]
++  if set(names) != present:
++    raise ValueError("Checkpoint and model parameter names differ")
++  for name, (_, variable) in zip(names, flat_state):
++    array = ts.open({"driver": "zarr", "kvstore": store.spec().to_json(),
++                     "path": name}, open=True).result().read().result()
++    if array.shape != variable.shape or array.dtype != variable.dtype:
++      raise ValueError(f"Checkpoint shape or dtype mismatch for {name}")
++    variable.set_value(jnp.asarray(array))
++  model = nnx.merge(graphdef, abstract_state)
+   print("Model loaded successfully.")
+   return model
+ 
+diff --git a/phasecoder_jax/phasecoder_model.py b/phasecoder_jax/phasecoder_model.py
+index bf62c14..e8822c6 100644
+--- a/phasecoder_jax/phasecoder_model.py
++++ b/phasecoder_jax/phasecoder_model.py
+@@ -63,12 +63,16 @@ class SinusoidalPositionalEncoding(nnx.Module):
+     pe_np = _generate_sinusoidal_encoding(self.embedding_dim, self.max_len)
+ 
+     # Store as a JAX array, which is not learnable.
+-    self.pe = nnx.Variable(pe_np, collection="buffers")
++    self.pe = nnx.Variable(jnp.asarray(pe_np, dtype=jnp.float32), collection="buffers")
+ 
+   def __call__(self, x: jnp.ndarray) -> jnp.ndarray:
+     seq_len = x.shape[1]
+ 
+-    return x + self.pe.value[:, :seq_len, :]
++    pe = self.pe.value
++    if seq_len > pe.shape[1]:
++      extended = _generate_sinusoidal_encoding(self.embedding_dim, seq_len)
++      pe = jnp.concatenate((pe, jnp.asarray(extended[:, pe.shape[1]:], pe.dtype)), axis=1)
++    return x + pe[:, :seq_len, :]
+ 
+ 
+ class SinusoidalPositionalEncodingFrames(nnx.Module):

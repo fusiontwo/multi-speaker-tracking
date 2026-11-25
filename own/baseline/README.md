@@ -1,0 +1,69 @@
+# 공식 음성 베이스라인 재현
+
+평가 단위는 모델, 체크포인트, 데이터셋과 split, 평가 조건의 조합입니다. 허용 오차와 독립 재실행 요건은 원본 오디오 평가 전에 커밋한 [판정 기준](PROTOCOL.md)에 있습니다. 모델별 소스와 모든 가중치 SHA-256은 [검증표](evidence/CATALOG.md), 초기화 전 자료 위치와 검증 결과는 [백업 기록](evidence/backup.json)에 있습니다.
+
+## 소스와 환경 복구
+
+이 작업 공간의 `.artifacts`는 새로 구성한 실험 저장소를 가리킵니다. 원본 소스는 `src`, 체크포인트는 `models`, 원본 데이터와 정답은 `data`, 환경은 `env`, 실행별 출력과 로그는 각각 `outputs`, `logs` 아래에 있습니다. 새 장비에서는 Python 3.11 이상, Git, ffmpeg, uv를 준비하고 아래 명령을 빈 작업 공간에서 실행합니다. Community-1은 Hugging Face의 모델 이용 조건을 승인한 계정 토큰이 필요합니다.
+
+```bash
+mkdir -p .artifacts
+python tools/bootstrap.py
+python tools/fetch_hub.py community diarizen diarizen-v2 embedding dicow nemotron moss dixtral
+python tools/fetch_direct.py lseend
+python tools/fetch_direct.py arraydps
+python tools/cache_hub_releases.py community diarizen diarizen-v2 embedding dicow nemotron moss dixtral
+python tools/verify_releases.py
+export UV=$(command -v uv)
+for model in community diarizen dicow nemotron lseend moss spatex dixtral phasecoder arraydps; do
+    bash recipes/environment.sh "$model"
+done
+```
+
+[설치 버전](evidence/environments)은 각 독립 환경에서 직접 추출했습니다. 원본 모델의 수정 사항과 공식 코드 대비 diff는 [패치](patches)에 있습니다. 가중치 다운로드에는 Python `requests`가 필요합니다.
+
+## 평가 데이터
+
+```bash
+r=$(realpath .artifacts)
+python tools/fetch_dataset.py locks/ami-audio.json "$r/data/ami-parquet"
+uv run --with soundfile --with pyarrow python tools/prepare_ami.py "$r/data/ami-parquet" "$r/data/ami"
+python tools/fetch_dataset.py locks/aishell4.json "$r/data/aishell4"
+python tools/fetch_dataset.py locks/nsf-audio.json "$r/data/nsf-audio"
+python tools/fetch_dataset.py locks/nsf-qa.json "$r/data/nsf-qa"
+curl -fL https://groups.inf.ed.ac.uk/ami/AMICorpusAnnotations/ami_public_manual_1.6.2.zip -o "$r/docs/ami-anno.zip"
+"$r/env/dixtral/bin/python" tools/prepare_asr.py ami
+"$r/env/dixtral/bin/python" tools/prepare_asr.py nsf
+```
+
+AMI의 IHM은 혼합 헤드셋, SDM은 첫 번째 배열의 첫 마이크입니다. AMI 음성 32개는 배포 Parquet의 LFS 해시, 각 WAV의 프레임 수와 SHA-256, 공식 회의 목록을 대조했습니다. 기보유 데이터에 대한 `fetch_dataset.py --local`은 원격 배포본과 파일별 해시가 일치할 때에만 원본을 연결합니다.
+
+## 실행 명령
+
+아래 명령은 이 디렉터리에서 실행합니다. 출력 디렉터리에는 실행마다 새 경로를 사용합니다. 경로와 실행 조건을 포함한 원본 로그는 `.artifacts/logs`에 있습니다.
+
+```bash
+r=$(realpath .artifacts)
+export HF_HUB_CACHE="$r/hub" HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+
+"$r/env/community/bin/python" recipes/ami.py community sdm "$r/outputs/new-community-sdm"
+"$r/env/diarizen/bin/python" recipes/ami.py diarizen sdm "$r/outputs/new-diarizen-sdm"
+"$r/env/nemotron/bin/python" recipes/nemotron.py ihm "$r/outputs/new-nemo-mhm" --latency 30.4
+"$r/env/nemotron/bin/python" recipes/nemo_score.py "$r/outputs/new-nemo-mhm"
+"$r/env/lseend/bin/python" recipes/lseend_ami.py "$r/outputs/new-lseend-ami"
+"$r/env/dicow/bin/python" "$r/src/dicow/inference.py" --dicow-model "$r/models/dicow" --input-folder "$r/src/diarizen/example" --output-folder "$r/outputs/new-dicow-example" --device cpu
+"$r/env/dixtral/bin/python" recipes/dixtral_example.py "$r/outputs/new-dixtral-example"
+"$r/env/moss/bin/python" recipes/moss.py "$r/src/diarizen/example/EN2002a_30s.wav" "$r/outputs/new-moss-example.json"
+bash recipes/moss_aishell.sh "$r/outputs/new-moss-aishell"
+bash recipes/spatex.sh regenerated
+PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder_example.py "$r/outputs/new-phase-example.npz"
+"$r/env/arraydps/bin/python" recipes/arraydps_prior.py
+bash recipes/arraydps_full.sh /path/to/SMS-WSJ "$r/outputs/new-arraydps"
+```
+
+SPATEX는 검증한 LibriSpeech test-clean을 `data/libri-verified/LibriSpeech/test-clean`에서 읽습니다. ArrayDPS의 denoiser 예제에는 저자 데모의 SMS-WSJ 혼합음이 필요합니다. 전체 분리 명령은 1,332개 혼합음과 대응하는 early·tail 정답을 먼저 검사합니다. [SPATEX 공식 데이터 설명](https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/docs/DATA_AND_METRICS.md) · [ArrayDPS 저자 음원](https://arraydps.github.io/ArrayDPSDemo/demo_results/mixture/smswsj/0_442c040o_443c040g.wav)
+
+## 백업
+
+초기화 전 Git HEAD는 `1422325c48361e3fbfa67538d5831c5edb525ceb`입니다. 백업 디렉터리의 `history.bundle`에는 저장소의 전체 참조가, `tree`에는 기존 작업 파일이, `store.tar.zst`에는 당시 외부 저장소 내용이 들어 있습니다. 복구 시 별도 빈 디렉터리에 Git bundle을 clone하고, 보존할 실험 파일은 그곳에 압축 해제할 수 있습니다.

@@ -1,0 +1,17 @@
+diff --git a/pipeline.py b/pipeline.py
+index 874f7e2..977ec3a 100644
+--- a/pipeline.py
++++ b/pipeline.py
+@@ -37,6 +37,12 @@ class DiCoWPipeline(AutomaticSpeechRecognitionPipeline):
+         self.diarization_pipeline = diarization_pipeline
+         self.type = "seq2seq_whisper"
+ 
++    def _sanitize_parameters(self, **kwargs):
++        # Transformers validates timestamps in the superclass constructor.
++        # The registered DiCoW config is a Whisper encoder-decoder.
++        self.type = "seq2seq_whisper"
++        return super()._sanitize_parameters(**kwargs)
++
+     def get_diarization_mask(self, per_speaker_samples, audio_length):
+         diarization_mask = torch.zeros(len(per_speaker_samples), audio_length)
+         for i, speaker_samples in enumerate(per_speaker_samples):

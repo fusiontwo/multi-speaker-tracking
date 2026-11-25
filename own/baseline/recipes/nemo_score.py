@@ -1,0 +1,34 @@
+"""Export full-precision results from the official scorer for completed raw runs."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from nemo.collections.asr.metrics.der import score_labels
+from nemo.collections.asr.parts.utils.speaker_utils import get_uem_object, labels_to_supervisions, rttm_to_labels
+
+parser=argparse.ArgumentParser()
+parser.add_argument('runs',type=Path,nargs='+')
+args=parser.parse_args()
+for run in args.runs:
+    rows=[json.loads(line) for line in (run/'audio.jsonl').read_text().splitlines()]
+    refs,hyps,uems=[],[],[]
+    mapping={}
+    counts=[]
+    for row in rows:
+        uid=Path(row['audio_filepath']).stem
+        mapping[uid]=row
+        start=row['offset']
+        end=start+row['duration']
+        ref=labels_to_supervisions(rttm_to_labels(row['rttm_filepath']),uid)
+        hyp=labels_to_supervisions(rttm_to_labels(str(run/'rttm'/(uid+'.rttm'))),uid,audio_end=end)
+        refs.append([uid,ref])
+        hyps.append([uid,hyp])
+        uems.append(get_uem_object([[start,end]],uid))
+        count=lambda segs: len({s.speaker for s in segs if s.start<end and s.end>start})
+        counts.append(abs(count(ref)-count(hyp)))
+    metric,_,(der,cer,fa,miss)=score_labels(mapping,refs,hyps,uems,collar=0.0,ignore_overlap=False)
+    report=dict(recordings=len(rows),DER_percent=100*der,confusion_percent=100*cer,false_alarm_percent=100*fa,
+                miss_percent=100*miss,SCA_percent=100*counts.count(0)/len(counts),speaker_count_MAE=sum(counts)/len(counts))
+    (run/'score.json').write_text(json.dumps(report,indent=2)+'\n')
+    print(run,report)

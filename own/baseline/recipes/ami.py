@@ -1,0 +1,88 @@
+"""Run the released DiariZen or Community-1 pipeline and its AMI scorer."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+import torch
+
+parser = argparse.ArgumentParser()
+parser.add_argument('model', choices=['community', 'diarizen', 'diarizen-v2'])
+parser.add_argument('mode', choices=['smoke', 'sdm', 'ihm'])
+parser.add_argument('output', type=Path)
+parser.add_argument('--diarizen-batch', type=int, help='memory-only segmentation and embedding minibatch override')
+args = parser.parse_args()
+base = Path(__file__).resolve().parents[1]
+root = (base / '.artifacts').resolve()
+args.output.mkdir(parents=True, exist_ok=False)
+if args.model != 'community' and args.mode == 'ihm':
+    parser.error('DiariZen reports AMI-SDM')
+if args.model == 'community':
+    from pyannote.audio import Pipeline
+    from pyannote.audio.core.task import Problem, Resolution, Specifications
+    with torch.serialization.safe_globals([Problem, Resolution, Specifications]):
+        pipeline = Pipeline.from_pretrained(root / 'models/community')
+    pipeline.to(torch.device('cuda' if torch.cuda.is_available() else 'cpu'))
+else:
+    from diarizen.pipelines.inference import DiariZenPipeline
+    options = None
+    if args.diarizen_batch is not None:
+        import toml
+        options = toml.load(root / 'models' / args.model / 'config.toml')
+        options['inference']['args']['batch_size'] = args.diarizen_batch
+    pipeline = DiariZenPipeline(root / 'models' / args.model,
+                                str(root / 'models/embedding/pytorch_model.bin'), config_parse=options)
+records = []
+if args.mode == 'smoke':
+    inputs = [('EN2002a_30s', root / 'src/diarizen/example/EN2002a_30s.wav')]
+else:
+    rows = json.loads((root / 'data/ami/manifest.json').read_text())
+    rows = [r for r in rows if r['channel'] == args.mode]
+    inputs = [(r['session'], root / 'data/ami' / r['file']) for r in rows]
+    roster = set((root / 'src/pyami/lists/test.meetings.txt').read_text().split())
+    if len(inputs) != 16 or {k for k,_ in inputs} != roster:
+        raise RuntimeError('AMI test set is incomplete')
+    for row, (_, path) in zip(rows, inputs):
+        if hashlib.sha256(path.read_bytes()).hexdigest() != row['sha256']:
+            raise RuntimeError(f'Audio changed: {path}')
+for uri, path in inputs:
+    start = time.monotonic()
+    print('inference', uri, path, flush=True)
+    if args.model == 'community':
+        annotation = pipeline(str(path)).speaker_diarization
+    else:
+        annotation = pipeline(str(path), sess_name=uri)
+    annotation.uri = uri
+    hyp = args.output / (uri + '.rttm')
+    with hyp.open('w') as out:
+        annotation.write_rttm(out)
+    records.append(dict(uri=uri, seconds=time.monotonic()-start,
+                        input_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                        output_sha256=hashlib.sha256(hyp.read_bytes()).hexdigest()))
+    (args.output / 'recordings.json').write_text(json.dumps(records, indent=2)+'\n')
+if args.mode == 'smoke':
+    sys.exit(0)
+if args.model == 'community':
+    from pyannote.database.util import load_rttm, load_uem
+    from pyannote.metrics.diarization import DiarizationErrorRate
+    metric = DiarizationErrorRate(collar=0.0,skip_overlap=False)
+    for uri, _ in inputs:
+        protocol = root / 'src/pyami'
+        ref = load_rttm(protocol / 'only_words/rttms/test' / (uri+'.rttm'))[uri]
+        uem = load_uem(protocol / 'uems/test' / (uri+'.uem'))[uri]
+        hyp = load_rttm(args.output / (uri+'.rttm'))[uri]
+        metric(ref, hyp, uem=uem)
+    score = {'DER_percent':float(abs(metric))*100,
+             'components':{k:float(v) for k,v in metric.accumulated_.items()}}
+    (args.output / 'score.json').write_text(json.dumps(score,indent=2)+'\n')
+    print(score)
+else:
+    ref = root / 'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI/rttm'
+    score_py = root / 'src/diarizen/dscore/score.py'
+    cmd = [sys.executable, str(score_py), '-r', str(ref), '-s',
+           *map(str, sorted(args.output.glob('*.rttm'))), '--collar', '0', '--n_digits', '5']
+    with (args.output / 'dscore.txt').open('w') as f:
+        subprocess.run(cmd,stdout=f,check=True)

@@ -1,0 +1,36 @@
+"""Render the verified source and checkpoint catalog for the ten requested systems."""
+import hashlib
+import json
+from pathlib import Path
+
+base=Path(__file__).resolve().parents[1]
+sources=json.loads((base/'locks/sources.json').read_text())
+hub=json.loads((base/'locks/hub.json').read_text())
+releases=json.loads((base/'evidence/releases.json').read_text())
+papers={'community':None,'diarizen':'2506.18623v3','dicow':'2601.19194v1','nemotron':'2611.12246v1',
+        'lseend':'2410.06670v2','moss':'2601.01554v7','spatex':'2611.03119v1','dixtral':'2606.18134v1',
+        'phasecoder':'2601.21124v2','arraydps':'2505.05657v3'}
+names=['pyannote Community-1','DiariZen','DiCoW v3.3 Turbo','NVIDIA Nemotron 3 Diarization','LS-EEND',
+       'MOSS-Transcribe-Diarize 0.9B','SPATEX','Dixtral (QA)','PhaseCoder v1','ArrayDPS']
+lines=['# 공식 구현과 가중치','',
+       'Git 링크는 실제 실행에 사용한 커밋입니다. 논문이 학습 당시의 커밋을 기재하지 않은 경우 실행 커밋과 학습 커밋의 동일성은 미확인입니다. 전체 40자리 커밋은 [소스 목록](../locks/sources.json)에 있습니다.','',
+       '| 모델 | 논문 또는 배포 근거 | 실행 코드 | 체크포인트 |','|---|---|---|---|']
+for (key,paper),name in zip(papers.items(),names):
+    e=sources[key];url=e['url'].removesuffix('.git')+'/tree/'+e['commit']
+    source=f"[{e['commit'][:12]}]({url})"
+    citation=f'[{paper}](https://arxiv.org/abs/{paper})' if paper else '[공식 성능표](https://huggingface.co/pyannote/speaker-diarization-community-1#benchmark)'
+    if key in hub:
+        item=hub[key];weight=f"[{item['id']} @ {item['revision'][:12]}](https://huggingface.co/{item['id']}/tree/{item['revision']})"
+    elif key in ['phasecoder','spatex']:
+        weight=f"[저장소에 포함된 가중치]({url}/checkpoints)"
+    else:
+        weight='[저자 배포 파일 및 검증값](../locks/direct.json)'
+    lines.append(f'| {name} | {citation} | {source} | {weight} |')
+lines+=['','Community-1 배포 카드는 구성 요소별 논문을 인용합니다. 2025년 9월 배포 성능표가 직접 비교 출처입니다. DiariZen은 WavLM-Large 80%, 16초 모델을 사용했고 화자 임베딩에는 검증한 WeSpeaker ResNet34-LM을 사용했습니다.','',
+        '## 체크포인트 SHA-256','','다중 파일 모델은 각 바이너리를 따로 검증했습니다. PhaseCoder는 OCDBT 디렉터리이므로 모든 조각의 해시는 [파일별 검증표](releases.json)에 보존했습니다. Google Drive와 Box 파일은 저자 URL에서 독립적으로 두 번 전송받아 SHA-256을 대조했습니다. 해당 배포처의 별도 SHA-256 공표값은 확인되지 않았습니다.','',
+        '| 모델 | 파일 | SHA-256 |','|---|---|---|']
+for x in releases:
+    n=x['file']
+    if n.endswith(('.bin','.safetensors','.nemo','.ckpt','.pt')) or (x['model']=='phasecoder' and n.endswith('manifest.ocdbt')):
+        lines.append('| '+x['model']+' | '+n+' | `'+x['sha256']+'` |')
+(base/'evidence/CATALOG.md').write_text('\n'.join(lines)+'\n')
