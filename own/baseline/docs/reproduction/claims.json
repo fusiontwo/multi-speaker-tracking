@@ -1,7 +1,7 @@
 {
   "pyannote_community1": {
     "grade": "OFFICIAL_INFERENCE",
-    "scope": "Official Community-1 card across benchmark conditions. Two complete original-wave installations on AMI SDM and AliMeeting first-channel, plus full original eight-channel AISHELL-4 with two scorers.",
+    "scope": "Official Community-1 card across benchmarks. The complete AMI SDM and IHM conditions have independent original-wave comparison evidence. AliMeeting first-channel has two full replays, and AISHELL-4 has full original eight-channel inference with two scorers.",
     "evidence": [
       "results/reproduction/track_a/community1_score.json",
       "results/reproduction/track_a/clean_community1_score.json",
@@ -28,9 +28,12 @@
       "results/audit_16/confirm_20261125/community_ali_repeat_environment.txt",
       "results/audit_16/confirm_20261125/community_aishell_score.json",
       "results/audit_16/confirm_20261125/community_aishell_nist.json",
-      "results/audit_16/confirm_20261125/community_aishell_nist.log.gz"
+      "results/audit_16/confirm_20261125/community_aishell_nist.log.gz",
+      "results/audit_16/confirm_20261125/community_ihm_cpu.json",
+      "results/audit_16/confirm_20261125/community_ihm_verified.json",
+      "results/audit_16/confirm_20261125/community_ihm_verified.log.gz"
     ],
-    "unresolved_paper_condition": "AMI SDM reaches released precision. Both AliMeeting first-microphone runs measure 21.146691% versus 20.3% on the card. AISHELL-4 measures 11.210451% versus 11.7%. The card-specific reference and UEM for these two sets and remaining benchmark coverage are unresolved."
+    "unresolved_paper_condition": "AMI SDM and IHM both reach release precision. Repeated AliMeeting first-microphone runs yield 21.146691% versus 20.3%. AISHELL-4 yields 11.210451% versus 11.7%. The card references and UEM for those two corpora and remaining benchmark coverage are unresolved."
   },
   "diarizen": {
     "grade": "OFFICIAL_INFERENCE",
@@ -226,7 +229,8 @@
       "results/audit_16/confirm_20261125/spatex_paper_aperture/unmatched_10mic_paired.json",
       "results/audit_16/confirm_20261125/spatex_paper_aperture/unmatched_9mic_inputs.json",
       "results/audit_16/confirm_20261125/spatex_paper_aperture/unmatched_10mic_inputs.json",
-      "results/audit_16/confirm_20261125/spatex_paper_aperture/geometry_trace.jsonl.gz"
+      "results/audit_16/confirm_20261125/spatex_paper_aperture/geometry_trace.jsonl.gz",
+      "results/audit_16/confirm_20261125/spatex_paper_aperture/paired_cpu_controls.json"
     ],
     "unresolved_paper_condition": "The five regenerated means miss published precision. Matched and unmatched 9/10-microphone inference used 1,000 samples each and yielded 14.842377 and 15.554923 dB versus 15.04 and 15.98 dB. The released generator draws random array box width where the paper defines a largest-pair distance. Original waveform identity and scores on the paper-defined corrected geometry remain unresolved."
   },
@@ -344,7 +348,8 @@
       "results/audit_16/confirm_20261125/mca_student_fusion/mc_plaza_0/fused_student.json",
       "results/audit_16/confirm_20261125/mca_student_fusion/mc_plaza_0/complete.json",
       "results/audit_16/confirm_20261125/mca_student_plaza_comparison.json",
-      "results/audit_16/confirm_20261125/mca_rtm_rockfall_comparison.json"
+      "results/audit_16/confirm_20261125/mca_rtm_rockfall_comparison.json",
+      "results/audit_16/confirm_20261125/mca_rockfall_training_inputs.json"
     ],
     "unresolved_paper_condition": "The public DCF-DS predecessor and a locally trained teacher do not establish the paper final MC system. Original near-field simulation, final models and equivalent full adaptation are missing."
   },
@@ -416,7 +421,13 @@
       "results/audit_16/confirm_20261125/beyond_64_vox/predictions.jsonl.gz",
       "results/audit_16/confirm_20261125/beyond_64_vox/nist_native.json",
       "results/audit_16/confirm_20261125/beyond_64_vox/nist_native.log.gz",
-      "results/audit_16/confirm_20261125/beyond_64_vox/existence.json"
+      "results/audit_16/confirm_20261125/beyond_64_vox/existence.json",
+      "results/audit_16/confirm_20261125/beyond_nsf_both_orders.json",
+      "results/audit_16/confirm_20261125/beyond_64_nsf/score.json",
+      "results/audit_16/confirm_20261125/beyond_64_nsf/nist_native.json",
+      "results/audit_16/confirm_20261125/beyond_64_nsf/nist_native.log.gz",
+      "results/audit_16/confirm_20261125/beyond_64_nsf/archive.json",
+      "results/audit_16/confirm_20261125/beyond_64_nsf/predictions.jsonl.gz"
     ],
     "unresolved_paper_condition": "The local initialization and hybrid repeatedly fail speaker counting. Original 80,000-hour pretraining, comparable fine-tuning and the complete pooled paper evaluation are missing."
   }

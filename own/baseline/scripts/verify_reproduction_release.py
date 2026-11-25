@@ -37,6 +37,26 @@ def full_paper_evidence(model, claim, scores_passed):
     return gates
 
 
+def community_ihm_condition(protocol):
+    directory = ROOT / "results/audit_16/confirm_20261125"
+    path = directory / "community_ihm_verified.json"
+    proof = read(path)
+    score_paths = [directory/f"community_ihm_{k}.json" for k in ("cpu","gpu")]
+    scores = [read(p) for p in score_paths]
+    target = proof["published_DER_percent"]
+    values = [100*s["DER"] for s in scores]
+    if (proof["frozen_acceptance_sha256"] != digest(protocol)
+            or proof["native_scores_sha256"] != [digest(p) for p in score_paths]
+            or proof["nist_log_sha256"] != digest(path.with_suffix(".log.gz"))
+            or len(proof["installation_paths"]) != 2 or len(set(proof["installation_paths"])) != 2
+            or len(proof["meetings"]) != 16 or values != proof["native_DER_percent"]
+            or len(proof["NIST_DER_percent"]) != 2 or target != "17.0"
+            or any(not displayed(v, target) for v in values+proof["NIST_DER_percent"])):
+        raise ValueError("Community-1 IHM original acoustic trial or native score changed")
+    return dict(scope=proof["benchmark"], model_revision=proof["revision"], metric="DER %",
+                published=target, measured=values, evidence_sha256=digest(path))
+
+
 def community_sdm_condition(target, protocol):
     directory = ROOT / "results/audit_16/confirm_20261125/community_sdm_condition"
     proof = read(directory / "verified.json")
@@ -169,7 +189,8 @@ def main():
             row["paper_comparison_eligible"] = True
         if model == "pyannote_community1":
             row["verified_comparison_conditions"] = [
-                community_sdm_condition(contract["fixed_examples"]["community1_ami_sdm_der_pct"], protocol_file)
+                community_sdm_condition(contract["fixed_examples"]["community1_ami_sdm_der_pct"], protocol_file),
+                community_ihm_condition(protocol_file),
             ]
         rows[model] = row
     result = dict(

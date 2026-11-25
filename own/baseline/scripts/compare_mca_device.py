@@ -16,7 +16,7 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def compare(before, after):
+def compare(before, after, paired_adaptation=False):
     upstream = Path("vendor/notsofar_challenge").resolve()
     sys.path.insert(0, str(upstream))
     from utils.scoring import df_to_seglst, get_txt_norm, normalize_segment
@@ -24,6 +24,19 @@ def compare(before, after):
     same = ("session","recording","inputs","model","window_samples","hop_samples","local_slots","seed","stft_frame","stft_step")
     if any(left[k] != right[k] for k in same):
         raise ValueError("Compared systems use different recordings, weights or analysis clocks")
+    adaptation_sha = None
+    if paired_adaptation:
+        adaptation_sha = left["adapted_receipt_sha256"]
+        student = read(after/"fused_student.json")
+        fusion = right["channel_fusion"]
+        if ("channel_fusion" in left or right["adapted_receipt_sha256"] != adaptation_sha
+                or student["adaptation_sha256"] != adaptation_sha
+                or fusion["checkpoint_sha256"] != student["student_sha256"]
+                or fusion["channels"] != list(range(7)) or len(student["channels"]) != 7):
+            raise ValueError("Single and seven-channel results must use one retained adapted student")
+        base = student["channels"][0]["native_posterior_sha256"]
+        if base != left["adapted_posterior_sha256"] or base != right["adapted_posterior_sha256"]:
+            raise ValueError("Different channel-zero input posterior")
     sid, mic = left["session"], left["recording"]
     tag = sid+"_"+mic
     session, = [r for r in read_jsonl("results/manifests/sessions.jsonl") if
@@ -65,17 +78,21 @@ def compare(before, after):
         results[name] = result
     if any(results["before"][k] != results["after"][k] for k in ("decoder_sha256","wave_writer_sha256")):
         raise ValueError("ASR configuration differs between conditions")
-    return dict(session=sid, recording=mic, original_challenge_devices=160, devices_in_this_comparison=1,
+    output = dict(session=sid, recording=mic, original_challenge_devices=160, devices_in_this_comparison=1,
                 reference_sha256=digest(reference), model_sha256=left["model"], inputs_sha256=left["inputs"],
                 conditions=results, separated_error_difference=results["after"]["separated"]["errors"]-results["before"]["separated"]["errors"])
+    if paired_adaptation:
+        output.update(adapted_receipt_sha256=adaptation_sha, student_sha256=student["student_sha256"])
+    return output
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("before","after","output"):
         parser.add_argument(key, type=Path)
+    parser.add_argument("--paired-adaptation",action="store_true")
     args = parser.parse_args()
-    result = compare(args.before,args.after)
+    result = compare(args.before,args.after,args.paired_adaptation)
     with args.output.open("x") as stream:
         json.dump(result,stream,indent=2)
         stream.write("\n")

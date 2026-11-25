@@ -80,14 +80,25 @@ def adapted_activity(directory, precursor_dir, session, device, channels):
     return {"probabilities": probabilities}, segments, speakers
 
 
-def fuse_adapted_channels(args, rec, cached, channel_zero, speakers, output):
+def retained_student(directory):
+    """Resolve only a device checkpoint certified by its five-epoch training run."""
+    receipt = precursor.read(directory / "complete.json")
+    expected = receipt["files"].get("model.pt")
+    if receipt.get("epochs") != 5 or not expected:
+        raise ValueError(f"The five-epoch adaptation at {directory} must retain model.pt for other microphones. "
+                         "Rebuild it with experiments.notsofar_device_kd --replay-device in a separate output directory.")
+    student = directory / "model.pt"
+    if not student.is_file() or digest(student) != expected:
+        raise ValueError(f"Missing or different adapted student checkpoint: {student}")
+    return student, expected
+
+
+def fuse_adapted_channels(args, rec, cached, channel_zero, speakers, output, student_asset):
     from baselines.mca_dcf_ds.channel_fusion import fuse
     from baselines.mca_dcf_ds.session_nsd import binary_segments
 
-    student = args.adapted_device / "model.pt"
+    student, student_sha256 = student_asset
     trained = precursor.read(args.adapted_device / "complete.json")
-    if trained["files"].get("model.pt") != digest(student):
-        raise ValueError("Adapted inference checkpoint differs from training receipt")
     prior = cached / "sc_prior.json"
     if precursor.read(cached / "complete.json")["files"]["sc_prior.json"] != digest(prior):
         raise ValueError("Changed device enrollment prior")
@@ -123,7 +134,7 @@ def fuse_adapted_channels(args, rec, cached, channel_zero, speakers, output):
     mean = fuse(probabilities)
     np.savez_compressed(output/"fused_student.npz", probabilities=np.stack([r["activity"] for r in probabilities]),
                         fused=mean, speakers=np.asarray(speakers), **timing)
-    save(output/"fused_student.json", dict(student_sha256=digest(student), adaptation_sha256=digest(args.adapted_device/"complete.json"),
+    save(output/"fused_student.json", dict(student_sha256=student_sha256, adaptation_sha256=digest(args.adapted_device/"complete.json"),
          inputs=[digest(p) for p in paths], channels=lineage, prior_sha256=digest(prior), arrays_sha256=digest(output/"fused_student.npz")))
     return {"probabilities":mean}, binary_segments(mean>.5,speakers,boundaries)
 
@@ -161,6 +172,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.fuse_adapted_channels and (not a.adapted_device or a.rtm_teacher):
         p.error("Seven-channel student fusion requires an adapted device and uses its own separation time masks")
+    student_asset = retained_student(a.adapted_device) if a.fuse_adapted_channels else None
     out = a.output
     summary = precursor.read(a.model_dir / "summary.json")
     path = a.model_dir / "selected.pt"
@@ -210,6 +222,7 @@ def main(argv=None):
         protocol.update(
             prior="Released SC NSD parent adapted for five epochs with the local teacher on estimated target-device mixtures",
             adapted_receipt_sha256=digest(a.adapted_device / "complete.json"),
+            adapted_posterior_sha256=digest(a.adapted_device / "posterior.npz"),
         )
     if a.rtm_teacher:
         from baselines.mca_dcf_ds.train_adaptation import checkpoint_contract
@@ -228,7 +241,7 @@ def main(argv=None):
                                role="local independently trained NSD, separator input only", frame_shift_ms=10)
     if a.fuse_adapted_channels:
         protocol["channel_fusion"] = dict(channels=list(range(7)), representation="adapted NSD probabilities",
-                                          reduction="aligned arithmetic mean", checkpoint_sha256=digest(a.adapted_device/"model.pt"))
+                                          reduction="aligned arithmetic mean", checkpoint_sha256=student_asset[1])
     pp = out / "protocol.json"
     if pp.exists() and precursor.read(pp) != protocol:
         raise ValueError("Invalid previous run")
@@ -244,7 +257,7 @@ def main(argv=None):
         )
         sc_s = precursor.read(cached / "sc_metadata.json")["seconds"]
         if a.fuse_adapted_channels:
-            arr, seg = fuse_adapted_channels(a, rec, cached, arr["probabilities"], speakers, out)
+            arr, seg = fuse_adapted_channels(a, rec, cached, arr["probabilities"], speakers, out, student_asset)
     if not a.adapted_device or a.rtm_teacher:
         with tempfile.TemporaryDirectory(dir=out) as temp:
             work = Path(temp)

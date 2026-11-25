@@ -50,6 +50,12 @@ def export(grades, output):
     path = CONFIRM/"community_ihm_gpu.json"
     paired("pyannote_community1","AMI IHM mix, 16","DER %","17.0",100*read(path)["DER"],
            "fresh GPU inference in reverse meeting order; pyannote.metrics 4.1 zero collar, overlap scored",path)
+    path = CONFIRM/"community_ihm_verified.json"
+    headset = read(path)
+    for label,value in zip(("CPU","GPU"),headset["native_DER_percent"],strict=True):
+        paired("pyannote_community1",f"Original AMI IHM test, all 16 meetings, {label} installation",
+               "DER %",headset["published_DER_percent"],value,"independent raw-wave inference with direct NIST and native scoring",
+               path,headset["benchmark"])
     path = CONFIRM/"community_ali_score.json"
     ali = read(path)["DER_percent"]
     row("pyannote_community1","AliMeeting test, channel 1, 20","DER %","20.3","DER %",ali["publisher_TextGrid"],True,

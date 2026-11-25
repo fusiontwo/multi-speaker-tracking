@@ -38,6 +38,13 @@ def verify(directory):
         check(row["evidence"], row["evidence_sha256"])
         if row["grade"] != grades[row["model"]]["grade"]:
             raise ValueError(f"Score grade disagrees with ledger: {row['model']}")
+    ihm = directory/"community_ihm_verified.json"
+    if any(Path(name).resolve() == ihm.resolve() for name in grades["pyannote_community1"]["evidence_sha256"]):
+        trial = json.loads(ihm.read_text())
+        for sid, meeting in trial["meetings"].items():
+            for device, run in zip(("cpu","gpu"),meeting["runs"],strict=True):
+                path = directory/f"community_ihm_{device}"/(sid+".json")
+                check(str(path.resolve().relative_to(Path.cwd())),run["output_sha256"])
     patse = directory/"patse_completed72_inputs_vad.json"
     if any(Path(name).resolve() == patse.resolve() for name in grades["patse"]["evidence_sha256"]):
         extractions = json.loads(patse.read_text())

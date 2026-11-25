@@ -36,10 +36,40 @@ def ramc_inputs(directories, scores, transport):
     return set(expected)
 
 
-def compare(first, second, ramc_transport=None):
+def notsofar_orders(directories, scores, protocol, logs):
+    receipt = json.loads(protocol.read_text())
+    roster = receipt["recordings"]
+    if len(roster) != 129:
+        raise ValueError("Incomplete NOTSOFAR test roster")
+    for directory, score in zip(directories, scores, strict=True):
+        path = directory/"inputs.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        if (sha256_file(path) != score["inputs_sha256"] or score["manifest_sha256"] != receipt["manifest_sha256"]
+                or len(rows) != 129 or {r["session"] for r in rows} != set(roster)):
+            raise ValueError("Different NOTSOFAR source population")
+        for row in rows:
+            if (set(row) != {"dataset","session","split","recordings"} or row["dataset"] != "notsofar"
+                    or row["split"] != "test" or len(row["recordings"]) != 1
+                    or [sha256_file(p) for p in row["recordings"][0]["audio_paths"]] != roster[row["session"]]):
+                raise ValueError(f"Different test waveform or annotated input: {row['session']}")
+    orders = []
+    for log in logs:
+        records = [json.loads(line) for line in log.read_text().splitlines() if line.startswith("{")]
+        order = [r["session"] for r in records if r.get("dataset") == "notsofar" and "estimated_count" in r]
+        orders.append(order)
+    if orders != [sorted(roster), sorted(roster,reverse=True)]:
+        raise ValueError("Original inference logs must contain all 129 opposite-order executions")
+    return receipt["checkpoint_sha256"], set(roster), orders
+
+
+def compare(first, second, ramc_transport=None, notsofar_logs=None):
     directories = (first, second)
     scores, runs = zip(*(load(directory) for directory in directories), strict=True)
-    if ramc_transport is None:
+    orders = None
+    if notsofar_logs is not None:
+        protocol = second/"protocol.json"
+        checkpoint, roster, orders = notsofar_orders(directories,scores,protocol,notsofar_logs)
+    elif ramc_transport is None:
         protocol = first/"protocol.json"
         receipt = json.loads(protocol.read_text())
         if receipt != json.loads((second/"protocol.json").read_text()) or len(receipt["recordings"]) != 129:
@@ -84,7 +114,7 @@ def compare(first, second, ramc_transport=None):
             intervals_only_in_first=(left-right).total(), intervals_only_in_second=(right-left).total(),
             nist_max_abs_seconds=max(abs(nist[0]["sessions"][sid][k]-nist[1]["sessions"][sid][k]) for k in terms),
         )
-    return dict(recordings=len(meetings), inputs_protocol_sha256=sha256_file(protocol),
+    result = dict(recordings=len(meetings), inputs_protocol_sha256=sha256_file(protocol),
                 checkpoint_sha256=checkpoint,
                 predictions_sha256=[s["predictions_sha256"] for s in scores],
                 DER_percent=[100*s["DER"] for s in scores],
@@ -94,16 +124,22 @@ def compare(first, second, ramc_transport=None):
                 maximum_slot_probability_difference=max(r["slot_probability_max_abs"] for r in meetings.values()),
                 maximum_nist_component_difference_seconds=max(r["nist_max_abs_seconds"] for r in meetings.values()),
                 meetings=meetings)
+    if orders is not None:
+        result.update(execution_orders=orders, inference_log_sha256=[sha256_file(p) for p in notsofar_logs])
+    return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("first", "second", "output"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--ramc-transport", type=Path, help="Verify the RAMC test WAV hashes and opposite recording orders")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--ramc-transport", type=Path, help="Verify the RAMC test WAV hashes and opposite recording orders")
+    source.add_argument("--notsofar-order-logs",type=Path,nargs=2,metavar=("FORWARD","REVERSE"),
+                        help="Verify monolithic and batched NOTSOFAR inference against their acoustic execution logs")
     args = parser.parse_args()
-    result = compare(args.first, args.second, args.ramc_transport)
+    result = compare(args.first, args.second, args.ramc_transport, args.notsofar_order_logs)
     with args.output.open("x") as file:
         json.dump(result, file, indent=2)
         file.write("\n")
-    print(json.dumps({k:v for k,v in result.items() if k != "meetings"}))
+    print(json.dumps({k:v for k,v in result.items() if k not in ("meetings","execution_orders")}))

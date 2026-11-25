@@ -1181,3 +1181,32 @@ gzip -dc "$B/predictions.jsonl.gz" > "$D/predictions.jsonl"
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_beyond_native data_external/beyond_voxconverse/manifest.jsonl "$D" --dataset voxconverse
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_beyond_existence_order "$D/existence.json" "$D"
 ```
+
+MCA-DCF-DS에서 마이크 수만 바꾸는 대조를 실행한다. 과거 실행의 `kept_inference_checkpoint`가 false인 장치는 같은 합성 목록으로 원 가중치를 별도 디렉터리에서 다시 학습한다. 첫 번째 명령은 재구성한 원 teacher를 사용한다. 두 번째 명령은 보존된 동일 학생의 채널 0 사후확률과 나머지 여섯 물리 마이크에서 새로 추론한 확률을 사용한다. 양쪽 분리 출력과 Whisper 단어를 모두 생성한 후 동일한 장치·체크포인트·ASR 조건을 확인한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+W=.runtime/audit16_mca_original_teacher_rockfall
+T=results/metrics/mca_reconstructed_teacher
+K=MTG_32000/mc_rockfall_0
+P=(env PYTHONPATH=.venv-gpu/lib/python3.11/site-packages:.venv/lib/python3.11/site-packages .venv-gpu/bin/python)
+bash scripts/run_rebuild_guarded.sh --gpu "${P[@]}" -m experiments.notsofar_device_kd --split test --first-pair --replay-device "$K" --output "$W" --teacher "$T"
+bash scripts/replay_mca_channel_pair.sh "$W/test/$K/adapted" "$B/mca_rockfall_original_teacher" MTG_32000 mc_rockfall_0
+```
+
+SPATEX의 9·10마이크에서 원 장면 번호 순서로 무작위 배열과 희소 배열을 하나씩 선택해, 체크포인트와 음원 선택을 고정하고 원 생성기와 교정 생성기가 만든 네 쌍을 CPU에서 추론한다.
+
+```bash
+D=$(mktemp -d /tmp/spatex-controls-XXXXXXXX)
+bash scripts/run_rebuild_guarded.sh env MPLBACKEND=Agg PYTHONPATH=.runtime/audit16_spatex/source:.runtime/spatex .venv-gpu/bin/python -m scripts.check_spatex_aperture_waveforms .runtime/audit16_spatex/source .runtime/audit16_spatex_extrapolation .runtime/audit16_spatex_paper_aperture "$D/scores.json"
+```
+
+Community-1의 IHM 독립 설치 두 곳에서 생성한 원 출력 32개와 CPU·GPU에 각각 대응하는 명령 로그를 검산한다. 고정된 pyannote 데이터베이스 설정이 가리키는 Mix-Headset PCM, only_words RTTM·UEM, 실제 회의별 구간과 원 NIST 오류항을 쓴다.
+
+```bash
+B=results/audit_16/confirm_20261125
+D=$(mktemp -d /tmp/ami-ihm-verification-XXXXXXXX)
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.verify_community_ihm_condition "$B" .runtime/repro16_sources/ami_diarization_history "$D/trial.json"
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.compare_beyond_environments "$B/beyond_64_nsf" "$B/beyond_64_nsf_reverse" "$D/nsf-orders.json" --notsofar-order-logs "$B/beyond_64_nsf.log" "$B/beyond_64_nsf_reverse.log"
+bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.replay_mca_device_inputs MTG_32000 mc_rockfall_0 .runtime/audit16_mca_complete/kd/test/MTG_32000/mc_rockfall_0/adapted "$D/mca-device-inputs.json"
+```
