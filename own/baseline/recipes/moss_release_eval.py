@@ -4,6 +4,7 @@ from dataclasses import asdict
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 
 from moss import ReleaseDecoder
@@ -42,7 +43,9 @@ if args.pilot_score and not args.score:
 if args.score:
     sys.path.insert(0,str(root/'src/sglang-eval'))
     from benchmarks.metrics.transcribe_diarize_metrics import DiarizationRow,compute_diarization_metrics
+    from benchmarks.metrics.transcribe_diarize_metrics import clean_no_speaker,cp_cer_stats,_char_stats
     scored=[]
+    evidence=[]
     if args.channel_mean:
         pairs=json.loads((base/'evidence/inputs/moss-benchmarks.json').read_text())['aishell']['pairs']
         names={r['published']:Path(r['raw']).stem for r in pairs}
@@ -52,6 +55,7 @@ if args.score:
     for row in rows:
         pred=target(row)
         audio=folder/row['file_name']
+        if args.pilot_score and not args.channel_mean and not pred.exists():continue
         if args.channel_mean:
             stem=names[Path(row['file_name']).name]
             pred=args.output/(stem+'.json')
@@ -63,12 +67,41 @@ if args.score:
                 actual=json.loads(audio.with_suffix('.wav.sha256.json').read_text())['original_sha256']
             assert actual==sha[audio.name]
         res=json.loads(pred.read_text())
+        if args.channel_mean:
+            assert res.get('input_sha256',actual)==actual
+        else:
+            with audio.open('rb') as stream:actual=hashlib.file_digest(stream,'sha256').hexdigest()
+            expected_sha=row['sha256'] if args.dataset=='alimeeting' else files['validation/'+row['file_name']]['lfs']['sha256']
+            assert actual==expected_sha==res['input_sha256'] and res['file_name']==row['file_name']
+        if args.dataset=='movies':
+            assert res['generation']['prompt']=='movies'
         scored.append(DiarizationRow(row['file_name'],str(audio),row['transcription'],res['raw_text']))
+        evidence.append(dict(sample=row['file_name'],audio_sha256=actual,prediction_sha256=hashlib.sha256(pred.read_bytes()).hexdigest(),
+                             prediction=pred.name,runtime=res.get('runtime'),generation=res.get('generation')))
         if args.pilot_score:break
     assert len(scored)==(1 if args.pilot_score else expected)
     m=compute_diarization_metrics(scored)
     dest=args.output/('score-pilot.json' if args.pilot_score else 'score.json')
-    dest.write_text(json.dumps(asdict(m),indent=2)+'\n')
+    def appendix(text):
+        for pattern in (r'\s*\(.*?\)',r'<.*?>',r'\[(?!S\d+\]).*?\]'):
+            text=re.sub(pattern,'',text)
+        return text
+    stats=[]
+    for row in scored:
+        ref,pred=map(appendix,(row.reference_text,row.prediction_text))
+        cer=_char_stats(clean_no_speaker(ref),clean_no_speaker(pred))
+        cp=cp_cer_stats(ref,pred)
+        stats.append(dict(sample=row.sample_id,cer_errors=cer.errors,cer_chars=cer.ref_chars,cp_errors=cp.errors,cp_chars=cp.ref_chars,cp_valid=cp.valid))
+    def percent(numerator,denominator):
+        den=sum(s[denominator] for s in stats)
+        return 100*sum(s[numerator] for s in stats)/den if den else None
+    cer,cp=percent('cer_errors','cer_chars'),percent('cp_errors','cp_chars')
+    payload=dict(asdict(m),metadata_sha256=hashlib.sha256(metadata.read_bytes()).hexdigest(),inputs=evidence,
+                 appendix=dict(cer_no_spk=cer,cp_cer=cp,delta_cer=cp-cer if cp is not None and cer is not None else None,
+                               samples=stats))
+    temp=dest.with_suffix('.json.pending')
+    temp.write_text(json.dumps(payload,indent=2)+'\n')
+    temp.replace(dest)
     print(m.metrics_percent)
 else:
     decoder=ReleaseDecoder(args.device)
@@ -79,7 +112,8 @@ else:
         assert sha==expected_sha
         dest=target(row)
         if dest.exists():raise FileExistsError(dest)
-        result=decoder.transcribe(p,5120 if args.dataset=='movies' else 65536)
-        result.update(input_sha256=sha,file_name=row['file_name'])
+        result=decoder.transcribe(p,5120 if args.dataset=='movies' else 65536,'movies' if args.dataset=='movies' else 'timestamps')
+        assert result['input_sha256']==sha
+        result.update(file_name=row['file_name'])
         with dest.open('x') as f:json.dump(result,f,ensure_ascii=False)
         print(p.name,flush=True)

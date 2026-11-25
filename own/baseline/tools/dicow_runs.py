@@ -1,0 +1,81 @@
+"""Validate a complete paper-decoder run from its reference cuts, hypotheses, runtime and error counts."""
+import csv
+import gzip
+import hashlib
+import json
+import math
+from pathlib import Path
+
+base = Path(__file__).resolve().parents[1]
+root = (base/'.artifacts').resolve()
+conditions = [
+    ('AMI SDM','ami-sdm',16,14.5,18.6,'ami/ami-sdm_cutset_test'),
+    ('AMI IHM-mix','ami-ihm',16,11.0,15.2,'ami/ami-ihm-mix_cutset_test'),
+    ('NOTSOFAR-1 Small-SDM','nsf',160,16.0,26.6,'notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset'),
+    ('LibriSpeechMix 1 speaker','lsmix-1',2620,1.7,1.8,'librispeechmix/librispeechmix_cutset_test-clean-1mix'),
+    ('LibriSpeechMix 2 speakers','lsmix-2',2620,2.1,3.1,'librispeechmix/librispeechmix_cutset_test-clean-2mix'),
+    ('LibriSpeechMix 3 speakers','lsmix-3',2620,3.3,21.7,'librispeechmix/librispeechmix_cutset_test-clean-3mix'),
+    ('Libri2Mix both','libri2-both',3000,9.7,9.7,'librimix/librimix_cutset_libri2mix_test-clean_noisy'),
+    ('Libri2Mix clean','libri2-clean',3000,3.8,3.5,'librimix/librimix_cutset_libri2mix_test-clean'),
+    ('Libri3Mix both','libri3-both',3000,27.7,38.6,'librimix/librimix_cutset_libri3mix_test-clean_noisy'),
+    ('Libri3Mix clean','libri3-clean',3000,16.0,31.6,'librimix/librimix_cutset_libri3mix_test-clean'),
+]
+
+def reference_path(stem):
+    return root/'data/manifests'/(stem+'.jsonl.gz')
+
+def primary_path(suffix,mask):
+    name='dicow-'+suffix+'-'+('diar' if mask else 'oracle')
+    primary=root/'outputs'/(name+'-ctc')
+    old=root/'outputs'/name
+    return old if not (primary/'score.json').is_file() and (old/'score.json').is_file() else primary
+
+def cuts(path):
+    with gzip.open(path,'rt') as stream:return [json.loads(line) for line in stream]
+
+def verify_run(folder,reference,count,environment,mask):
+    score=folder/'score.json'
+    if not score.is_file():return None
+    reference_cuts=cuts(reference)
+    roster={r['id']:r for r in reference_cuts}
+    assert len(reference_cuts)==len(roster)==count
+    expected={r['id'] if r['type']=='MixedCut' else r['recording']['id'] for r in reference_cuts}
+    assert len(expected)==count
+    weights=json.loads((base/'locks/hub.json').read_text())['dicow']['revision']
+    git=json.loads((base/'locks/sources.json').read_text())['ts-asr']['commit']
+    receipts=list(folder.glob('group-*/attempt-*/completed.json'))
+    if receipts:
+        parts=[(p.parent,p.parent/'reference.jsonl.gz') for p in receipts]
+        for receipt in receipts:
+            meta=json.loads(receipt.read_text())
+            assert hashlib.sha256((receipt.parent/meta['report']).read_bytes()).hexdigest()==meta['sha256']
+    else:
+        parts=[(p.parent,p) for p in folder.glob('*/meeting.jsonl.gz')]
+    observed=[]
+    scores={}
+    for part,ref in parts:
+        runtime=json.loads((part/'decode/runtime.json').read_text())
+        assert runtime['python']==str(root/'env'/environment/'bin/python')
+        assert runtime['weights']==weights and runtime['git']==git
+        subset=cuts(ref)
+        assert all(r==roster[r['id']] for r in subset)
+        observed.extend(r['id'] for r in subset)
+        if mask:assert {r['id'] for r in cuts(part/'diarization.jsonl.gz')}=={r['id'] for r in subset}
+        logs=list((part/'decode').rglob('all_session_wer.csv'))
+        assert len(logs)==1
+        with logs[0].open() as stream:
+            for row in csv.DictReader(stream):
+                uid=row['session_id']
+                assert uid not in scores
+                for name in ('ref.json','tcp_wer_hyp.json'):
+                    assert (logs[0].parent/'wer'/uid/name).is_file()
+                scores[uid]=(int(row['tcp_errors']),int(row['tcp_length']))
+    assert len(observed)==len(set(observed))==count and set(observed)==set(roster)
+    assert set(scores)==expected
+    with (folder/'all_session_wer.csv').open() as stream:
+        combined=list(csv.DictReader(stream))
+    assert len(combined)==count and scores=={r['session_id']:(int(r['tcp_errors']),int(r['tcp_length'])) for r in combined}
+    actual=100*sum(v[0] for v in scores.values())/sum(v[1] for v in scores.values())
+    summary=json.loads(score.read_text())
+    assert summary['recordings']==count and math.isclose(actual,summary['tcpWER_percent'],abs_tol=1e-9)
+    return actual

@@ -325,46 +325,48 @@ for metric,target in [('content_accuracy',73.0),('emotion_accuracy',47.6),('gend
     add('dixtral','NSF-QA eval','far-field, QA fine-tuned, '+('speaker summary' if metric=='ROUGE-L' else metric.removesuffix('_accuracy')+' QA'),metric,target,val,'BLOCKED' if metric!='ROUGE-L' else
         ('NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-target)>.1 else 'AWAITING_INDEPENDENT_RUN'),
         'dixtral-summary' if metric=='ROUGE-L' else 'dixtral-example-2',notes='Public eval question counts differ from Table 1. compute_qa_metrics exports answers without the published judge. Summary references cover 379 speakers.')
-for corpus,target in [('AISHELL-4',(14.84,15.83,.99)),('AliMeeting',(24.86,22.17,-2.69)),('Podcast',(5.97,7.37,1.40)),('Movies',(6.36,12.76,6.40))]:
-    for metric,t in zip(('CER_percent','cpCER_percent','delta_cp_pp'),target):
-        folder=OUT/('moss-aishell-2' if corpus=='AISHELL-4' else 'moss-ali-mean')
-        val=None
-        if corpus in ('AISHELL-4','AliMeeting') and (folder/'score.json').is_file():
-            report=json.loads((folder/'score.json').read_text())
-            assert report['metrics']['count']==20
-            key={'CER_percent':'cer_no_spk','cpCER_percent':'cp_cer','delta_cp_pp':'delta_cer'}[metric]
-            val=report['metrics_percent'][key]
-        add('moss',corpus,'0.9B, paper v7 Table 2',metric,t,val,
-            'BLOCKED' if corpus in ('Podcast','Movies') else 'NOT_EVALUATED' if val is None else 'PROTOCOL_UNVERIFIED',folder.name if val is not None else '',
-            notes='SGLang collaboration release located. Movies800 and GoogleTime duration statistics differ from paper Table 1. AISHELL collaboration mono is original channel 1. Paper specifies channel mean.')
-for dataset,target,k,n in [('Movies',(6.36,12.76,6.40),'movies',800),('Podcast',(5.97,7.37,1.4),'google',25),
-                            ('AISHELL-4',(14.84,15.83,.99),'aishell',20)]:
-    folder=OUT/('moss-'+k)
-    values={}
-    if (folder/'score.json').is_file():
-        assert len(list(folder.glob('val_*.json')))==n
-        values=json.loads((folder/'score.json').read_text())['metrics_percent']
-    for metric,key,t in zip(('CER_percent','cpCER_percent','delta_cp_pp'),('cer_no_spk','cp_cer','delta_cer'),target):
-        add('moss',dataset,'SGLang collaboration release '+k,metric,t,values.get(key),
-            'PROTOCOL_UNVERIFIED' if values else 'NOT_EVALUATED',folder.name,
-            notes='Direct comparison requires same original paper evaluation population and channel.')
-dicow_sets=[('AMI SDM','ami-sdm',16,14.5,18.6),('AMI IHM-mix','ami-ihm',16,11.0,15.2),
-            ('NOTSOFAR-1 Small-SDM','nsf',160,16.0,26.6),
-            ('LibriSpeechMix 1 speaker','lsmix-1',2620,1.7,1.8),('LibriSpeechMix 2 speakers','lsmix-2',2620,2.1,3.1),
-            ('LibriSpeechMix 3 speakers','lsmix-3',2620,3.3,21.7),('Libri2Mix both','libri2-both',3000,9.7,9.7),
-            ('Libri2Mix clean','libri2-clean',3000,3.8,3.5),('Libri3Mix both','libri3-both',3000,27.7,38.6),
-            ('Libri3Mix clean','libri3-clean',3000,16.0,31.6)]
-for corpus,suffix,n,ref,diar in dicow_sets:
+from moss_runs import read_run, targets as moss_targets, matches as moss_matches
+for corpus,dataset,name,mean,condition,note in [
+    ('AISHELL-4','aishell','moss-aishell-2',True,'Table 2, original 8-channel mean','All 10,572 annotated turns and per-speaker partitions match official TextGrids.'),
+    ('Podcast','google','moss-google',False,'Table 2, timestamped prompt','All 25 recordings match Table 1 annotated end-time and speaker statistics.'),
+    ('Movies','movies','moss-movies-paper',False,'Table 2, Movies prompt','Mean duration differs from Table 1. 16 of 800 distributed transcripts are empty.'),
+    ('AliMeeting','alimeeting','moss-ali-mean',False,'Table 2, far-array mean','Paper does not specify AliMeeting input channel or prompt.'),
+    ('AISHELL-4','aishell','moss-aishell',False,'SGLang original channel 1','Collaboration release audio equals channel 1 on all 20 recordings.')]:
+    folder=OUT/name
+    second=OUT/('moss-'+dataset+'-independent')
+    run=read_run(folder,dataset,'moss',mean)
+    repeat=read_run(second,dataset,'moss-independent',mean) if mean or dataset=='google' else None
+    status='NOT_EVALUATED'
+    if run:
+        status='SCORE_MISMATCH' if not moss_matches(run,dataset) else 'AWAITING_INDEPENDENT_RUN'
+        if repeat and status=='AWAITING_INDEPENDENT_RUN':
+            status='PROTOCOL_UNVERIFIED' if moss_matches(repeat,dataset) else 'INDEPENDENT_MISMATCH'
+        if dataset in ('movies','alimeeting') or (dataset=='aishell' and not mean) or not run['all_valid']:
+            status='PROTOCOL_UNVERIFIED'
+    note+=' Appendix A.2 transforms applied before collaborator scoring. The original Table 2 scoring executable is unconfirmed.'
+    for i,(metric,t) in enumerate(zip(('CER_percent','cpCER_percent','delta_cp_pp'),moss_targets[dataset],strict=True)):
+        add('moss',corpus,condition,metric,t,run['values'][i] if run else None,status,name if run else '',
+            second.name if repeat else '',notes=note,independent_value=repeat['values'][i] if repeat else None)
+from dicow_runs import conditions, primary_path, reference_path, verify_run
+for corpus,suffix,n,ref,diar,stem in conditions:
     for condition,t in [('oracle',ref),('DiariZen',diar)]:
-        folder=OUT/('dicow-'+suffix+'-'+('oracle' if condition=='oracle' else 'diar'))
-        if (folder.with_name(folder.name+'-ctc')/'score.json').exists():folder=folder.with_name(folder.name+'-ctc')
-        val=None
-        if (folder/'score.json').exists():
-            report=json.loads((folder/'score.json').read_text())
-            assert report['recordings']==n
-            val=report['tcpWER_percent']
-        add('dicow',corpus,condition+' tcpWER, 5 s collar','tcpWER_percent',t,val,
-            'NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-t)>.1 else 'AWAITING_INDEPENDENT_RUN',folder.name,
+        mask=condition=='DiariZen'
+        folder=primary_path(suffix,mask)
+        second=OUT/('dicow-independent-'+suffix+'-'+('diar' if mask else 'oracle'))
+        val=verify_run(folder,reference_path(stem),n,'dicow-paper',mask)
+        rep=verify_run(second,reference_path(stem),n,'dicow-independent',mask)
+        status='NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-t)>.1 else 'AWAITING_INDEPENDENT_RUN'
+        if rep is not None and status=='AWAITING_INDEPENDENT_RUN':
+            if mask:
+                provenance=json.loads((second/'mask-origin.json').read_text())
+                proof=Path(provenance['source_command'])
+                assert 'diarizen-independent/bin/python' in proof.read_text()
+                assert file_hash(proof)==provenance['source_command_sha256']
+                assert file_hash(Path(provenance['manifest']))==provenance['manifest_sha256']
+                assert json.loads((second/'cutsets.json').read_text())['diar']==provenance['manifest_sha256']
+            status='FULLY_REPRODUCED' if abs(rep-t)<=.1 else 'INDEPENDENT_MISMATCH'
+        add('dicow',corpus,condition+' tcpWER, 5 s collar','tcpWER_percent',t,val,status,folder.name,
+            second.name if rep is not None else '',independent_value=rep,
             notes='Training repository beam=5 CTC=0.2. Demo outputs are ineligible.')
 dest=BASE/'evidence/results.csv'
 with dest.open('w',newline='') as f:

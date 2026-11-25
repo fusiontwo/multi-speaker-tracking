@@ -1,6 +1,7 @@
 """Decode whole benchmark recordings in bounded groups, preserving every failed attempt."""
 import argparse
 import csv
+import fcntl
 import gzip
 import hashlib
 import json
@@ -38,6 +39,8 @@ hyps=read(args.diarization) if args.diarization else None
 if hyps:assert set(hyps)==set(refs)
 dest=args.output.resolve()
 dest.mkdir(parents=True,exist_ok=True)
+writer_lock=(dest/'.decode.lock').open('a')
+fcntl.flock(writer_lock,fcntl.LOCK_EX)
 identity={'ref':file_sha(args.reference),'diar':file_sha(args.diarization) if hyps else None,'group_size':args.group_size}
 lock=dest/'cutsets.json'
 if lock.exists():assert json.loads(lock.read_text())==identity

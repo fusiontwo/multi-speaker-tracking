@@ -22,7 +22,8 @@ for item in sorted((m for m in archive['files'] if m['channels']==8),key=lambda 
     audio=data/'far_mean'/(name+'.flac')
     info=sf.info(audio)
     assert info.channels==1 and info.samplerate==16000 and info.frames==item['frames']
-    grid=textgrid.TextGrid.fromFile(str(file))
+    grid=textgrid.TextGrid()
+    grid.read(str(file),round_digits=15)
     turns=sorted((iv.minTime,iv.maxTime,t.name,iv.mark.strip()) for t in grid.tiers for iv in t if iv.mark.strip())
     assert turns
     speakers={}

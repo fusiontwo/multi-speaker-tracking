@@ -16,6 +16,7 @@ parser.add_argument('reference',type=Path)
 parser.add_argument('output',type=Path)
 parser.add_argument('--expected',type=int,required=True)
 parser.add_argument('--worker',action='store_true')
+parser.add_argument('--worker-python',type=Path,default=root/'env/diarizen-gpu/bin/python')
 args=parser.parse_args()
 
 def digest(p):
@@ -53,7 +54,7 @@ records=[json.loads(line) for line in rows.read_text().splitlines()] if rows.exi
 done={r['uri']:r for r in records}
 assert len(records)==len(done)
 for uid,record in done.items():assert digest(args.output/(uid+'.rttm'))==record['output_sha256']
-cmd=[str(root/'env/diarizen-gpu/bin/python'),str(Path(__file__).resolve()),str(args.reference),str(args.output),'--expected',str(args.expected),'--worker']
+cmd=[str(args.worker_python),str(Path(__file__).resolve()),str(args.reference),str(args.output),'--expected',str(args.expected),'--worker']
 identity=args.output/'command.json'
 locked=dict(command=cmd,input_cutset_sha256=digest(args.reference))
 if identity.is_file():assert json.loads(identity.read_text())==locked

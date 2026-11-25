@@ -192,3 +192,13 @@ python tools/bootstrap.py chime-utils
 bash recipes/frozen_environment.sh dicow-paper dicow-independent
 "$r/env/dicow-independent/bin/python" recipes/dicow_ctc_parity.py --output "$r/outputs/new-ctc-independent.json"
 ```
+
+MOSS v7의 두 입력 지시는 논문 LaTeX에서 추출합니다. Movies 전체 실행은 부록 A.1의 전용 입력 지시를 사용합니다. 각 조건의 score.json에는 협력자 배포 채점 결과와 논문 부록 A.2를 먼저 적용한 문자 단위 결과, 녹음별 해시와 분모가 들어 있습니다.
+
+```bash
+python tools/verify_moss_paper.py
+"$r/env/moss/bin/python" recipes/moss_release_eval.py google "$r/outputs/new-moss-podcast"
+"$r/env/moss/bin/python" recipes/moss_release_eval.py google "$r/outputs/new-moss-podcast" --score
+MOSS_PYTHON="$r/env/moss-independent/bin/python" bash recipes/moss_aishell.sh "$r/outputs/new-moss-aishell-independent"
+"$r/env/moss-independent/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/new-moss-aishell-independent" --channel-mean --score
+```
