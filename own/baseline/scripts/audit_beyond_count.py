@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 from baselines.beyond_der.train import select_recording
-from evaluation.io import digest, read_jsonl, write_jsonl
+from evaluation.io import digest, iter_jsonl, read_jsonl, write_jsonl
 from evaluation.metrics import diarization
 
 TEST_COUNTS = {"notsofar": 129, "voxconverse": 232, "aishell4": 20, "ami-sdm": 16, "ami-mix": 16, "alimeeting-near": 20, "magicdata-ramc": 43}
@@ -91,7 +91,7 @@ def main():
     dev_counts = {"voxconverse":41,"magicdata-ramc":19}
     if args.split == "dev" and args.dataset not in dev_counts:
         parser.error("No registered development set for this dataset")
-    cohort = [s for s in read_jsonl(manifest) if s["dataset"] == args.dataset and s["split"] == args.split]
+    cohort = [s for s in iter_jsonl(manifest) if s["dataset"] == args.dataset and s["split"] == args.split]
     sessions = {s["session"]: s for s in cohort}
     if args.split == "dev" and args.dataset == "voxconverse":
         release = json.loads(Path("results/audit_16/web/beyond_voxconverse.json").read_text())
@@ -147,7 +147,7 @@ def main():
     scores = {}
     weights = digest(args.checkpoint)
     expected_backend = "pytorch_full_context_flash_sdpa" if args.memory_efficient_attention else "pytorch_native"
-    for r in read_jsonl(predictions):
+    for r in iter_jsonl(predictions):
         sid = r["session"]
         if r.get("attention_backend", "pytorch_native") != expected_backend:
             raise ValueError(f"Saved attention backend differs from requested configuration: {sid}")

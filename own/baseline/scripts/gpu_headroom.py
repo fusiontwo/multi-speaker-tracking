@@ -64,7 +64,7 @@ def capped_command(argv):
     else:
         prefixes = (
             "baselines.", "experiments.", "evaluation.rebuild.", "scripts.replay_patse_",
-            "scripts.replay_mca_", "scripts.mca_whisper_loader", "scripts.repeat_mca_teacher", "scripts.replay_dixtral", "scripts.continue_patse", "src.training.",
+            "scripts.replay_mca_", "scripts.mca_whisper_loader", "scripts.repeat_mca_teacher", "scripts.replay_dixtral", "scripts.continue_patse", "scripts.replay_spatex_extrapolation", "src.training.",
         )
         # The NeMo coordinator applies the cap to its native child interpreter.
         use_torch = (entry.startswith(prefixes) or entry in patse_training) and not entry.endswith(".evaluate_nemo")

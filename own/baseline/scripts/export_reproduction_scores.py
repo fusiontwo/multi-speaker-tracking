@@ -176,12 +176,17 @@ def export(grades, output):
     row("spatex","matched 9 microphones, regenerated 500; paper pools 9 and 10 microphones",
         "reference-mic SI-SNRi dB","15.04","reference-mic SI-SNRi dB",read(path)["reference_mic_si_snri_db"],
         False,"original epoch-85 checkpoint, all 500 native per-scene scores independently pooled",path)
-    path = CONFIRM/"spatex_extrapolation/matched_balanced.json"
-    matched = read(path)
-    if not matched["balanced_paper_cohort_count_met"] or matched["samples"] != 1000:
-        raise ValueError("Expected both complete matched extrapolation cohorts")
-    paired("spatex","matched 9 and 10 microphones, regenerated 500 each","reference-mic SI-SNRi dB","15.04",
-           matched["reference_mic_si_snri_db"],"official epoch-85 inference; all 1000 scene scores pooled",path)
+    for geometry, published in (("matched","15.04"), ("unmatched","15.98")):
+        path = CONFIRM/"spatex_extrapolation"/(geometry+"_balanced.json")
+        result = read(path)
+        if not result["balanced_paper_cohort_count_met"] or result["samples"] != 1000:
+            raise ValueError(f"Expected both complete {geometry} extrapolation cohorts")
+        paired("spatex",f"{geometry} 9 and 10 microphones, regenerated 500 each","reference-mic SI-SNRi dB",published,
+               result["reference_mic_si_snri_db"],"official epoch-85 inference; all 1000 scene scores pooled",path)
+    path = CONFIRM/"spatex_extrapolation/matched_9mic_cpu_gpu.json"
+    row("spatex","matched 9 microphones, separate CPU batch 2, all 500 recordings","reference-mic SI-SNRi dB",
+        "15.04","reference-mic SI-SNRi dB",read(path)["cohorts"]["9"]["repeat"]["ref_mic_mean_db"],
+        False,"paired to GPU batch 4 on the same scene hashes; paper score pools two microphone counts",path)
     path = BASE/"dixtral_qa_score.json"
     score = read(path)
     for tokenizer,result in score["rougeL"].items():

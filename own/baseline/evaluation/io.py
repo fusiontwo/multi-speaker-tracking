@@ -11,9 +11,15 @@ from common.file_hash import sha256_file
 digest = sha256_file
 
 
-def read_jsonl(path):
+def iter_jsonl(path):
     with open(path) as f:
-        return [json.loads(x) for x in f if x.strip()]
+        for line in f:
+            if line.strip():
+                yield json.loads(line)
+
+
+def read_jsonl(path):
+    return list(iter_jsonl(path))
 
 
 def write_jsonl(path, rows):

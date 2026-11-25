@@ -1118,3 +1118,42 @@ sessions=()
 for i in {0..9}; do sessions+=(--session "overlap_ratio_0.0_sil0.1_0.5_session${i}_actual0.0"); done
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.compare_gss_activity_waveforms .runtime/repro16_gss_corpus .runtime/audit16_gss_majority "$B/gss_activity_framing.json" /tmp/libricss-short-silence-waves.json "${sessions[@]}"
 ```
+
+SPATEX의 원 체크포인트로 생성한 matched와 unmatched 조건을 각각 평가한다. 각 조건에 9·10채널 500개씩이 있다. CPU 배치 2와 GPU 배치 4의 비교는 두 추론이 모두 완료된 matched 9채널 500개에 적용한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+S="$B/spatex_extrapolation"
+.venv/bin/python -m scripts.score_spatex_extrapolation "$S" "$S" /tmp/spatex-unmatched.json --geometry unmatched
+.venv/bin/python -m scripts.score_spatex_extrapolation "$S" "$S" /tmp/spatex-matched9-repeat.json --geometry matched --channels 9 --repeat "$B/spatex_cpu_extrapolation"
+```
+
+무작위 배열의 aperture를 논문 정의대로 명목 마이크 좌표의 최대 쌍간 거리로 고정한 독립 조건이다. 원래의 1 cm 위치 오차를 그 뒤에 그대로 적용한다. 잡음·화자·배열 선택과 음성 입력, 다른 기하 조건의 전체 WAV는 원 생성기와 대조한다. 성능과 무관하게 두 생성기의 결과를 각각 보존한다.
+
+```bash
+P=$(mktemp -d)
+A=$(mktemp -d .runtime/spatex-aperture-XXXXXX)
+R=.runtime/audit16_spatex/source
+speech=(../acoustic*/data/LibriSpeech)
+run=(env MPLBACKEND=Agg PYTHONPATH="$R:.runtime/spatex" .venv-gpu/bin/python -u -m)
+for n in 9 10; do
+  bash scripts/run_rebuild_guarded.sh "${run[@]}" scripts.build_spatex_paper_aperture "$R" "${speech[0]}" .runtime/audit16_spatex_extrapolation "$S" "$A" "$P" --channels "$n"
+  bash scripts/run_rebuild_guarded.sh --gpu "${run[@]}" scripts.replay_spatex_extrapolation score "$R" "${speech[0]}" "$A" "$P" --geometry unmatched --channels "$n"
+done
+.venv/bin/python -m scripts.score_spatex_extrapolation "$P" "$P" /tmp/spatex-aperture.json --geometry unmatched
+.venv/bin/python -m scripts.compare_spatex_aperture_scores "$S" "$P" "$A" /tmp/spatex-paired-apertures.json
+```
+
+Beyond DER의 실제 학습 crop 뒤 남은 화자와 종료 난수 상태를 검사하고, 대형 점수 파일을 녹음별로 채점한다. VoxConverse 독립 재추론은 순서를 뒤집고 녹음마다 별도 프로세스를 사용한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+E=.runtime/audit16_beyond_cpu_clean/bin/python
+W=.runtime/audit16_beyond_64_pretrain/latest.pt
+M=data_external/beyond_voxconverse/manifest.jsonl
+bash scripts/run_rebuild_guarded.sh "$E" -m scripts.check_beyond_finetune_counts .runtime/audit16_beyond_joint_ramc "$B/beyond_ami_vox_ramc/train_dev.jsonl" "$B/beyond_joint_three_dev/score.json" /tmp/beyond-crop-counts.json
+bash scripts/run_rebuild_guarded.sh /usr/bin/time -v "$E" -m scripts.audit_beyond_count "$W" "$B/beyond_ramc_1024" --dataset magicdata-ramc --manifest data_external/magicdata_ramc/test_transport/paper_test/test_manifest.jsonl --memory-efficient-attention --rescore-to /tmp/beyond-ramc43-stream.json
+cmp /tmp/beyond-ramc43-stream.json "$B/beyond_ramc_1024/score.json"
+bash scripts/run_rebuild_guarded.sh env PYTHONHASHSEED=23 MALLOC_ARENA_MAX=2 "$E" -m scripts.audit_beyond_count "$W" "$B/beyond_vox_clean_reverse" --dataset voxconverse --manifest "$M" --memory-efficient-attention --isolate-recordings --reverse --resume
+bash scripts/run_rebuild_guarded.sh "$E" -m scripts.verify_beyond_native "$M" "$B/beyond_vox_clean_reverse" --dataset voxconverse
+```
