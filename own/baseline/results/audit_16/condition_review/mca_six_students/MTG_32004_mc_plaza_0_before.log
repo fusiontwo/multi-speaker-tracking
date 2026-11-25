@@ -1,0 +1,66 @@
+command line (run on 2026 Nov 25 at 15:09:29) Version: 22  vendor/dscore/scorelib/md-eval-22.pl -af -r /tmp/tmp0yz1ues_/reference.rttm -s /tmp/tmp0yz1ues_/hyp.rttm -u /tmp/tmp0yz1ues_/score.uem -c 0
+
+Time-based metadata alignment
+
+Metadata evaluation parameters:
+    time-optimized metadata mapping
+        max gap between matching metadata events = 1 sec
+        max extent to match for SU's = 0.5 sec
+
+Speaker Diarization evaluation parameters:
+    The max time to extend no-score zones for NON-LEX exclusions is 0.5 sec
+    The no-score collar at SPEAKER boundaries is 0 sec
+
+Exclusion zones for evaluation and scoring are:
+                             -----MetaData-----        -----SpkrData-----
+     exclusion set name:     DEFAULT    DEFAULT        DEFAULT    DEFAULT
+     token type/subtype      no-eval   no-score        no-eval   no-score
+             (UEM)              X                         X
+         LEXEME/un-lex                    X                          
+        NON-LEX/breath                                              X
+        NON-LEX/cough                                               X
+        NON-LEX/laugh                                               X
+        NON-LEX/lipsmack                                            X
+        NON-LEX/other                                               X
+        NON-LEX/sneeze                                              X
+        NOSCORE/<na>            X         X               X         X
+ NO_RT_METADATA/<na>            X                                    
+             SU/unannotated               X                          
+
+*** Performance analysis for Speaker Diarization for f=input ***
+
+SCORED SPEAKER TIME =452.169000 secs
+MISSED SPEAKER TIME =112.049000 secs
+FALARM SPEAKER TIME =22.230000 secs
+SPEAKER ERROR TIME =12.620000 secs
+ OVERALL SPEAKER DIARIZATION ERROR = 32.49 percent of scored speaker time  `(f=input)
+---------------------------------------------
+ Speaker type confusion matrix -- speaker weighted
+  REF\SYS (count)      unknown               MISS              
+unknown                   4 / 100.0%          0 /   0.0%
+  FALSE ALARM             0 /   0.0%
+---------------------------------------------
+ Speaker type confusion matrix -- time weighted
+  REF\SYS (seconds)    unknown               MISS              
+unknown              340.12 /  75.2%     112.05 /  24.8%
+  FALSE ALARM         22.23 /   4.9%
+---------------------------------------------
+
+*** Performance analysis for Speaker Diarization for ALL ***
+
+SCORED SPEAKER TIME =452.169000 secs
+MISSED SPEAKER TIME =112.049000 secs
+FALARM SPEAKER TIME =22.230000 secs
+SPEAKER ERROR TIME =12.620000 secs
+ OVERALL SPEAKER DIARIZATION ERROR = 32.49 percent of scored speaker time  `(ALL)
+---------------------------------------------
+ Speaker type confusion matrix -- speaker weighted
+  REF\SYS (count)      unknown               MISS              
+unknown                   4 / 100.0%          0 /   0.0%
+  FALSE ALARM             0 /   0.0%
+---------------------------------------------
+ Speaker type confusion matrix -- time weighted
+  REF\SYS (seconds)    unknown               MISS              
+unknown              340.12 /  75.2%     112.05 /  24.8%
+  FALSE ALARM         22.23 /   4.9%
+---------------------------------------------

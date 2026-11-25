@@ -1,5 +1,7 @@
 # 16개 모델의 원 논문 재현 결과
 
+[모델·데이터·평가 조건별 판정과 추가 실험](condition_review.md) · [공개 다채널 채널 선택 평가](public_array.md)
+
 **모델 전체를 논문 수준으로 재현했다고 판정한 기준선은 현재 0/16개다.** 공식 가중치 추론 8개, 부분 재현 4개, 로컬 검증 3개, 반복 실패 1개다. 과거에 공개값과 일치했던 AMI 단일 조건이나 DOVER 결합 단계에도 같은 판정 기준을 적용했다. 모델별 판정과 근거 파일의 SHA-256은 기계 판독용 원장에 있다. [16개 모델의 실측 CSV](../../results/audit_16/confirm_20261125/measured_conditions.csv) · [현재 등급](../../results/audit_16/confirm_20261125/grades.json) · [논문·저자 저장소 대조](../../results/audit_16/confirm_20261125/sources.json) · [124개 가중치·부속 파일](../../results/audit_16/confirm_20261125/weights_with_ls_domains.json)
 
 **Community-1에서 직접 비교할 수 있는 조건은 AMI SDM과 IHM이다.** Community-1의 AMI SDM 원 시험 16회의에서 서로 다른 설치의 두 추론 출력은 회의마다 같았다. 카드의 모델·설정과 pyannote가 지정한 AMI Git 리비전의 32개 주석·UEM을 원본과 대조했다. 원 pyannote.metrics의 DER는 두 번 모두 19.908608%, 카드 표시는 19.9%, dscore는 19.9095%다. 이 수치는 같은 AMI SDM 입력, 전체 16회의, 0초 collar, 중첩 포함, 추정 화자 수로 비교할 때 사용할 수 있다. AMI Mix-Headset(IHM) 시험 16회의도 별도 설치의 CPU·GPU에서 각각 17.048544%로 카드 17.0%와 반올림이 일치했다. 14회의는 모든 구간이 같았고 나머지 두 회의는 한 구간씩 끝점이 16.875 ms 달랐다. 모델 전체 등급은 OFFICIAL_INFERENCE다. [IHM 원 마이크·주석·실행 순서와 NIST 검산](../../results/audit_16/confirm_20261125/community_ihm_verified.json) [조건별 검증과 배포 가중치 SHA-256](../../results/audit_16/confirm_20261125/community_sdm_condition/verified.json) · [회의별 원음·추론 출력 대조](../../results/audit_16/confirm_20261125/community_sdm_condition/waveform_and_segments.json)
