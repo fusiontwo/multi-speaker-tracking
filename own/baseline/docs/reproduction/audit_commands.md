@@ -1344,3 +1344,10 @@ B=results/audit_16/confirm_20261125
 T=$(mktemp -d)
 bash scripts/run_rebuild_guarded.sh .venv/bin/python -m scripts.score_libriwasn_diarization data_external/spatiospectral_libriwasn "$B/libriwasn_inference/200/compact" "$T/ov40" --condition OV40
 ```
+
+동일한 LibriWASN 열을 별도 PyTorch 설치에서 원음부터 다시 추론하는 명령이다. 10회의를 역순으로 읽으며 각각의 원음 추론은 공유 CPU 메모리 제한을 적용한다. 마지막 회의가 끝나면 두 세트의 DER와 세 단계 RTTM의 바이트 차이를 기록한다.
+
+```bash
+B=results/audit_16/confirm_20261125
+env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES= SLURM_STEP_NUM_TASKS=1 PYTHONHASHSEED=2026 PYTHONPATH=.runtime/spatiospectral:.venv/lib/python3.11/site-packages .venv-gpu/bin/python -u -m scripts.repeat_libriwasn_condition data_external/spatiospectral_libriwasn "$B/libriwasn_inference/200/compact" "$B/libriwasn_200_compact_ov40/score.json" "$B/libriwasn_ov40_alternate"
+```
