@@ -16,22 +16,24 @@ parser.add_argument('--start',type=int,default=0)
 parser.add_argument('--count',type=int)
 parser.add_argument('--score',action='store_true')
 parser.add_argument('--channel-mean',action='store_true',help='score original 8-channel AISHELL-4 mean waveforms from moss_aishell.sh')
+parser.add_argument('--movies-untimed',action='store_true',help='score the same Movies decodes against the publisher\'s untimed reference distribution')
 parser.add_argument('--pilot-score',action='store_true',help='only validate the scorer on the first completed recording')
 parser.add_argument('--device',default='auto')
 args=parser.parse_args()
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
+if args.movies_untimed and not (args.dataset=='movies' and args.score):parser.error('--movies-untimed requires movies --score')
 if args.dataset=='alimeeting':
     folder=root/'data/alimeeting/far_mean'
     metadata=folder.parent/'moss-far-mean.jsonl'
 else:
-    folder=root/'data'/('moss-'+args.dataset)/'validation'
+    folder=root/'data'/('moss-movies-original' if args.movies_untimed else 'moss-'+args.dataset)/'validation'
     metadata=folder/'metadata.jsonl'
 rows=[json.loads(s) for s in metadata.read_text().splitlines()]
 expected={'movies':800,'aishell':20,'google':25,'alimeeting':20}[args.dataset]
 assert len(rows)==len({r['file_name'] for r in rows})==expected
 if args.dataset!='alimeeting':
-    lock=json.loads((base/'locks'/('moss-'+args.dataset+'.json')).read_text())
+    lock=json.loads((base/'locks'/('moss-movies-original.json' if args.movies_untimed else 'moss-'+args.dataset+'.json')).read_text())
     files={m['rfilename']:m for m in lock['files']}
 args.output.mkdir(exist_ok=True,parents=True)
 def target(row):
@@ -81,7 +83,7 @@ if args.score:
         if args.pilot_score:break
     assert len(scored)==(1 if args.pilot_score else expected)
     m=compute_diarization_metrics(scored)
-    dest=args.output/('score-pilot.json' if args.pilot_score else 'score.json')
+    dest=args.output/('score'+('-untimed' if args.movies_untimed else '')+('-pilot' if args.pilot_score else '')+'.json')
     def appendix(text):
         for pattern in (r'\s*\(.*?\)',r'<.*?>',r'\[(?!S\d+\]).*?\]'):
             text=re.sub(pattern,'',text)

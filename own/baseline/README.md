@@ -202,3 +202,17 @@ python tools/verify_moss_paper.py
 MOSS_PYTHON="$r/env/moss-independent/bin/python" bash recipes/moss_aishell.sh "$r/outputs/new-moss-aishell-independent"
 "$r/env/moss-independent/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/new-moss-aishell-independent" --channel-mean --score
 ```
+
+```bash
+"$r/env/moss/bin/python" tools/verify_moss_movie_references.py
+"$r/env/moss/bin/python" recipes/moss_release_eval.py movies "$r/outputs/new-moss-movies" --score --movies-untimed
+"$r/env/spatex/bin/python" recipes/spatex_demo_verification.py "$r/outputs/new-spatex-author-scenes"
+"$r/env/phasecoder/bin/python" recipes/phasecoder_rsl_spoken_directions.py
+```
+
+```bash
+"$r/env/data/bin/python" tools/verify_sox_dither.py
+"$r/env/community/bin/python" tools/verify_msd_speaker_assignments.py
+```
+
+Dixtral의 독립 실행은 `bash recipes/frozen_environment.sh dixtral-gpu dixtral-independent`로 환경을 준비합니다. `python tools/repeat_dixtral.py`는 758개 요약의 첫 전체 점수가 사전에 정한 오차 이내일 때 같은 원음에서 독립 디코딩합니다.

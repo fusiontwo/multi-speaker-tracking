@@ -10,11 +10,14 @@ metrics=('cer_no_spk','cp_cer','delta_cer')
 targets={'aishell':(14.84,15.83,.99),'alimeeting':(24.86,22.17,-2.69),'google':(5.97,7.37,1.40),'movies':(6.36,12.76,6.40)}
 totals={'aishell':20,'alimeeting':20,'google':25,'movies':800}
 
-def read_run(folder,dataset,environment,mean=False):
-    score=folder/'score.json'
+def read_run(folder,dataset,environment,mean=False,untimed=False):
+    score=folder/('score-untimed.json' if untimed else 'score.json')
     if not score.is_file():return None
     report=json.loads(score.read_text())
     metadata=root/'data/alimeeting/moss-far-mean.jsonl' if dataset=='alimeeting' else root/'data'/('moss-'+dataset)/'validation/metadata.jsonl'
+    if untimed:
+        assert dataset=='movies'
+        metadata=root/'data/moss-movies-original/validation/metadata.jsonl'
     expected={r['file_name'] for line in metadata.read_text().splitlines() if (r:=json.loads(line))}
     assert len(expected)==report['metrics']['count']==totals[dataset]
     assert set(s['sample_id'] for s in report['samples'])==expected

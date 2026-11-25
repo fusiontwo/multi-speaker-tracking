@@ -315,26 +315,55 @@ for dataset,cond,metrics,why,path in [
 for metric,target in [('SDR_dB',15.8),('SI_SDR_dB',15.0),('PESQ',3.38),('eSTOI',.865)]:
     add('arraydps','SMS-WSJ test_eval92','ArrayDPS-A, mics 1/3/5, 1332 mixtures',metric,target,None,
         'BLOCKED','arraydps-prior.pt',notes='Missing complete WSJ0 si_et_20 source audio or SMS-WSJ observation/early/tail.')
+def dixtral_summary_score(name,expected_environments):
+    folder=OUT/name
+    if not (folder/'rouge.json').is_file():return None
+    summary=json.loads((folder/'rouge.json').read_text())
+    shards=json.loads((folder/'shards.json').read_text())
+    assert summary['recordings']==shards['recordings']==160 and summary['prompts']==shards['prompts']==758
+    assert summary['metric']=='ROUGE-L F1, max of 5, no stemming'
+    assert file_hash(ROOT/'data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset_qa.jsonl.gz')==shards['cutset_sha256']
+    seen=set()
+    for entry in shards['files']:
+        shard=Path(entry['folder'])
+        proof=shard/'command.json'
+        cmd=json.loads(proof.read_text()) if proof.exists() else json.loads((shard/'cpu-prefix.json').read_text())['command']
+        assert cmd[0] in {str(ROOT/'env'/e/'bin/python') for e in expected_environments}
+        assert file_hash(shard/'predictions.jsonl')==entry['sha256']
+        items=[json.loads(line) for line in (shard/'predictions.jsonl').read_text().splitlines()]
+        ids={(r['cut'],r['speaker']) for r in items}
+        assert len(ids)==len(items)==entry['count'] and seen.isdisjoint(ids)
+        seen.update(ids)
+    assert len(seen)==758 and seen=={(r['cut'],r['speaker']) for r in summary['items']}
+    assert all(len(r['scores'])==5 and max(r['scores'])==r['best'] for r in summary['items'])
+    assert abs(summary['rougeL_percent']-100*sum(r['best'] for r in summary['items'])/758)<1e-9
+    return summary['rougeL_percent']
+
 for metric,target in [('content_accuracy',73.0),('emotion_accuracy',47.6),('gender_accuracy',95.5),('ROUGE-L',41.4)]:
-    val=None
-    summary=OUT/'dixtral-summary-complete/rouge.json'
-    if metric=='ROUGE-L' and summary.exists():
-        doc=json.loads(summary.read_text())
-        assert doc['recordings']==160 and doc['prompts']==758
-        val=doc['rougeL_percent']
-    add('dixtral','NSF-QA eval','far-field, QA fine-tuned, '+('speaker summary' if metric=='ROUGE-L' else metric.removesuffix('_accuracy')+' QA'),metric,target,val,'BLOCKED' if metric!='ROUGE-L' else
-        ('NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-target)>.1 else 'AWAITING_INDEPENDENT_RUN'),
-        'dixtral-summary' if metric=='ROUGE-L' else 'dixtral-example-2',notes='Public eval question counts differ from Table 1. compute_qa_metrics exports answers without the published judge. Summary references cover 379 speakers.')
+    val=rep=None
+    if metric=='ROUGE-L':
+        val=dixtral_summary_score('dixtral-summary-complete',['dixtral','dixtral-gpu'])
+        rep=dixtral_summary_score('dixtral-independent-complete',['dixtral-independent'])
+        status='NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-target)>.1 else 'AWAITING_INDEPENDENT_RUN'
+        if status=='AWAITING_INDEPENDENT_RUN' and rep is not None:
+            status='PROTOCOL_UNVERIFIED' if abs(rep-target)<=.1 else 'INDEPENDENT_MISMATCH'
+        note='Table 4 specifies the maximum of five ROUGE-L references. Original tokenizer, stemming and aggregation implementation are unconfirmed.'
+    else:
+        status='BLOCKED'
+        note='The public question counts differ from Table 1 and the public evaluation function exports answers without the published Gemini judge.'
+    add('dixtral','NSF-QA eval','far-field, QA fine-tuned, '+('speaker summary' if metric=='ROUGE-L' else metric.removesuffix('_accuracy')+' QA'),
+        metric,target,val,status,'dixtral-summary-complete' if val is not None else '',
+        'dixtral-independent-complete' if rep is not None else '',notes=note,independent_value=rep)
 from moss_runs import read_run, targets as moss_targets, matches as moss_matches
 for corpus,dataset,name,mean,condition,note in [
     ('AISHELL-4','aishell','moss-aishell-2',True,'Table 2, original 8-channel mean','All 10,572 annotated turns and per-speaker partitions match official TextGrids.'),
     ('Podcast','google','moss-google',False,'Table 2, timestamped prompt','All 25 recordings match Table 1 annotated end-time and speaker statistics.'),
     ('Movies','movies','moss-movies-paper',False,'Table 2, Movies prompt','Mean duration differs from Table 1. 16 of 800 distributed transcripts are empty.'),
-    ('AliMeeting','alimeeting','moss-ali-mean',False,'Table 2, far-array mean','Paper does not specify AliMeeting input channel or prompt.'),
-    ('AISHELL-4','aishell','moss-aishell',False,'SGLang original channel 1','Collaboration release audio equals channel 1 on all 20 recordings.')]:
+    ('Movies','movies','moss-movies-paper',False,'Table 2, Movies prompt, untimed annotation','All 800 audio hashes match the timed release. The two releases differ on normalized text in 3 clips and speaker-attributed content in 5.'),
+    ('AliMeeting','alimeeting','moss-ali-mean',False,'Table 2, far-array mean','Paper does not specify AliMeeting input channel or prompt.')]:
     folder=OUT/name
     second=OUT/('moss-'+dataset+'-independent')
-    run=read_run(folder,dataset,'moss',mean)
+    run=read_run(folder,dataset,'moss',mean,untimed='untimed annotation' in condition)
     repeat=read_run(second,dataset,'moss-independent',mean) if mean or dataset=='google' else None
     status='NOT_EVALUATED'
     if run:
@@ -382,10 +411,14 @@ for model in ['community','diarizen','dicow','nemotron','lseend','moss','spatex'
             key=(row['checkpoint'],row['dataset'],row['condition'])
             subsets.setdefault(key,[]).append(row)
     complete=sum(all(r['status']=='FULLY_REPRODUCED' for r in group) for group in subsets.values())
+    blocked=sum(any(r['status']=='BLOCKED' for r in group) for group in subsets.values())
+    mismatched=sum(any(r['status'] in ('SCORE_MISMATCH','INDEPENDENT_MISMATCH') for r in group) for group in subsets.values())
+    pending=sum(any(r['status'] in ('NOT_EVALUATED','AWAITING_INDEPENDENT_RUN') for r in group) for group in subsets.values())
     summary.append(dict(model=model,units=len(subsets),units_with_any_full_split_measurement=sum(
         any(r['observed'] is not None for r in group) for group in subsets.values()),
         fully_reproduced_units=complete,all_tracked_units_fully_reproduced=bool(subsets and complete==len(subsets)),
-        paper_or_release_status='NOT_DEMONSTRATED'))
+        blocked_units=blocked,mismatched_units=mismatched,pending_units=pending,
+        paper_or_release_status='BLOCKED' if blocked==len(subsets) else 'NOT_DEMONSTRATED'))
 with (BASE/'evidence/model-status.csv').open('w',newline='') as f:
     w=csv.DictWriter(f,fieldnames=summary[0],lineterminator='\n')
     w.writeheader()
