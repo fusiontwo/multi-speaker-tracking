@@ -45,6 +45,14 @@ DiCoW의 CTC 메모리 수정 전후, 같은 30초 원음에서 정답과 가설
 
 Dixtral은 같은 원음·화자·질문을 CPU와 GPU에서 각각 디코딩해 224바이트의 요약 응답이 일치했습니다. 전체 요약에서는 두 장치가 서로 다른 질문을 맡으며, 합산 전 코드가 질문의 중복과 누락, 원음 해시, 질문별 참조 5개를 확인합니다. [장치 간 대조](evidence/inputs/dixtral-cpu-gpu-pilot.json)
 
-PhaseCoder는 RSL2019의 공식 18,450,132,997바이트 아카이브를 발행처 MD5와 대조했습니다. 80개 시험 녹음의 모든 250 ms 윈도 35,064개에서 배포 마이크 순서는 4,326개, 수정 순서는 4,340개에 방향을 출력했습니다. 평가 프레임 마스크와 파일명의 각도를 기기 좌표로 연결하는 저자의 규약을 확인하지 못해 이 수치로 논문 MAE·Acc@10을 판정할 수 없습니다. [RSL2019 공식 배포](https://zenodo.org/records/4925958) · [녹음별 입력·출력 해시](evidence/execution.tar.gz)
+PhaseCoder는 RSL2019의 공식 18,450,132,997바이트 아카이브를 발행처 MD5와 대조했습니다. 80개 시험 녹음의 250 ms 윈도 35,064개에 모델을 적용했습니다. 녹음 저자의 도면과 제조사 도면을 대조해 네 마이크의 실제 각도를 확인했습니다. 시험에 쓰지 않은 0° 보정 음원에서 여섯 마이크 쌍의 관측 시간차는 0·6·6·6·6·0샘플로 기하학적 예측과 0.34샘플 이내로 일치했습니다. 수정한 좌표로 원음 80개를 다시 추론했을 때 4,325개 윈도에서 방향이 검출됐습니다. WebRTC 네 모드의 발화 프레임 기준 Acc@10은 0.511–0.729%였습니다. 논문의 마스크와 채점 코드가 공개되지 않아 이 값은 진단용입니다. [배열 좌표의 근거](evidence/inputs/rsl-recording-geometry.json) · [보정 전후 진단](evidence/inputs/phase-rsl-summary.json) [RSL2019 공식 배포](https://zenodo.org/records/4925958) · [녹음별 입력·출력 해시](evidence/execution.tar.gz)
 
-LS-EEND Table VII에서 정답 발화 활동을 제공하는 추가 조건도 평가했습니다. 배포 함수가 첫 시험 회의의 8,388개 모델 프레임과 83,880개 정답 프레임을 직접 곱하면서 예외가 발생했습니다. 저자 파일에 적힌 10배 서브샘플링 한 줄을 활성화한 뒤, 파일 하나에서 출력 길이와 이진 판정을 확인했습니다. AMI 시험 전체의 새 추론에 적용한 DER은 17.59771%이고 논문값은 16.66%입니다. 이 값은 Table VII의 일반 조건과 구별합니다. [실제 수정 diff](patches/lseend-oracle-sad-frames.patch)
+LS-EEND Table VII에서 정답 발화 활동을 제공하는 추가 조건도 평가했습니다. 배포 함수가 첫 시험 회의의 8,388개 모델 프레임과 83,880개 정답 프레임을 직접 곱하면서 예외가 발생했습니다. 저자 파일에 적힌 10배 서브샘플링 한 줄을 활성화한 뒤, 파일 하나에서 출력 길이와 이진 판정을 확인했습니다. 시험 16개와 개발 18개의 새 추론에 적용한 DER은 각각 17.59771%와 17.92120%입니다. 논문값은 16.66%와 16.74%입니다. 이 값은 Table VII의 일반 조건과 구별합니다. [실제 수정 diff](patches/lseend-oracle-sad-frames.patch)
+
+DiariZen의 NOTSOFAR-1 원음 160개와 주석 80개의 해시를 Microsoft 배포본과 대조했습니다. 가공 전 발화 주석으로 산출한 DER은 20.47974%였습니다. CHiME 공식 정규화 결과가 빈 발화를 제외하자 저자가 공개한 학습용 RTTM 526개 모두에서 발화 시각과 화자 분할이 정확히 일치했습니다. 이 변환을 적용한 시험 DER은 17.88824%로 공개값 17.9%와 −0.01176%p 차이입니다. 독립 원음 실행은 별도 조건으로 추적합니다. [공식 원음 확인](evidence/inputs/nsf-microsoft-origin.json) · [526개 주석 비교](evidence/inputs/diarizen-nsf-reference.json) · [수정 전후 점수](evidence/inputs/diarizen-nsf-score.json)
+
+Community-1은 MSDWild의 공식 few.val 490개를 원음부터 추론해 DER 23.42712%를 얻었습니다. 배포값 22.8%와 +0.62712%p 차이입니다.
+
+Nemotron의 전체 분할 실행 14건에서 공식 화자 수 함수를 각 녹음에 직접 적용했습니다. 14건 모두 기존 산출값과 SCA·화자 수 MAE가 일치했습니다. [녹음별 정답과 추정 화자 수](evidence/inputs/nemo-speaker-counting.json)
+
+Dixtral의 저자 저장소와 NSF-QA 배포본, 저자의 NOTSOFAR 포크 두 브랜치를 확인했습니다. 논문의 Gemini 판정 프롬프트와 채점 구현은 해당 배포에 없습니다. [조사한 리비전과 파일 목록 대조](evidence/inputs/dixtral-judge-assets.json)

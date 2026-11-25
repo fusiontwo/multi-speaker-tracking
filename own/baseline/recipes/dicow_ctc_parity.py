@@ -1,9 +1,13 @@
 """Check the release's dense CTC-state scatter against the selected-slot write."""
+import argparse
 import json
 from pathlib import Path
 import torch
 
 root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
+parser=argparse.ArgumentParser()
+parser.add_argument('--output',type=Path,default=root/'outputs/dicow-ctc-parity.json')
+args=parser.parse_args()
 results=[]
 for dev in ['cpu','cuda'] if torch.cuda.is_available() else ['cpu']:
     torch.manual_seed(74)
@@ -18,4 +22,4 @@ for dev in ['cpu','cuda'] if torch.cuda.is_available() else ['cpu']:
         new[torch.where(mask)[0][:,None],indices[mask]]=updates.permute(0,3,1,2)
         assert torch.equal(old,new)
         results.append(dict(device=dev,active=active,compared=old.numel(),max_abs_diff=(new-old).abs().max().item()))
-(root/'outputs/dicow-ctc-parity.json').write_text(json.dumps(results,indent=2)+'\n')
+args.output.write_text(json.dumps(results,indent=2)+'\n')

@@ -6,6 +6,7 @@ ref=$(realpath "${1:?reference cutset}")
 out=${2:?new output directory}
 mkdir "$out"
 out=$(realpath "$out")
+python_bin=${DICOW_PYTHON:-$root/env/dicow-paper/bin/python}
 config=dicow_v3_beam_joint
 extra=()
 if [[ $# -gt 2 ]]; then
@@ -18,6 +19,21 @@ export PYTHONPATH="$src/src:$src" HF_HUB_OFFLINE=1 HF_HUB_CACHE="$root/hub" WAND
 export MANIFEST_DIR="$root/data/manifests" MANIFEST_DIR_DIAR="$root/data/manifests-diar" EXPERIMENT_PATH="$out" MUSAN_ROOT="$root/data"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
 cd "$out"
-"$root/env/dicow-paper/bin/python" "$src/src/main.py" "+decode=$config" \
+"$python_bin" - "$src" "$base" <<'PY'
+import importlib.metadata as metadata
+import json
+from pathlib import Path
+import subprocess
+import sys
+source, base = map(Path, sys.argv[1:])
+record = {
+    "python": sys.executable,
+    "git": subprocess.check_output(["git", "-C", str(source), "rev-parse", "HEAD"], text=True).strip(),
+    "weights": json.loads((base / "locks/hub.json").read_text())["dicow"]["revision"],
+    "runtime_packages": {k: metadata.version(k) for k in ("torch", "transformers", "lhotse")},
+}
+Path("runtime.json").write_text(json.dumps(record, indent=2) + "\n")
+PY
+"$python_bin" "$src/src/main.py" "+decode=$config" \
  "model.whisper_model=$root/models/dicow" "data.dev_cutsets=[$ref]" "data.eval_cutsets=[$ref]" \
  "training.save_visualizations=false" "training.do_train=false" "training.decode_only=true" "${extra[@]}"

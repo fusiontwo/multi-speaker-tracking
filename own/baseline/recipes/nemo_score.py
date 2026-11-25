@@ -1,10 +1,10 @@
 """Export full-precision results from the official scorer for completed raw runs."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
 from nemo.collections.asr.metrics.der import score_labels
+from nemo.collections.asr.parts.utils.diarization_utils import get_num_of_spk_from_labels
 from nemo.collections.asr.parts.utils.speaker_utils import get_uem_object, labels_to_supervisions, rttm_to_labels
 
 parser=argparse.ArgumentParser()
@@ -21,14 +21,16 @@ for run in args.runs:
         mapping[uid]=row
         start=row['offset']
         end=start+row['duration']
-        ref=labels_to_supervisions(rttm_to_labels(row['rttm_filepath']),uid)
-        hyp=labels_to_supervisions(rttm_to_labels(str(run/'rttm'/(uid+'.rttm'))),uid,audio_end=end)
+        gold=rttm_to_labels(row['rttm_filepath'])
+        predicted=rttm_to_labels(str(run/'rttm'/(uid+'.rttm')))
+        ref=labels_to_supervisions(gold,uid)
+        hyp=labels_to_supervisions(predicted,uid,audio_end=end)
         refs.append([uid,ref])
         hyps.append([uid,hyp])
         uems.append(get_uem_object([[start,end]],uid))
-        count=lambda segs: len({s.speaker for s in segs if s.start<end and s.end>start})
-        counts.append(abs(count(ref)-count(hyp)))
-        reference_counts.append(count(ref))
+        n_gold=get_num_of_spk_from_labels(gold)
+        counts.append(abs(n_gold-get_num_of_spk_from_labels(predicted)))
+        reference_counts.append(n_gold)
     metric,_,(der,cer,fa,miss)=score_labels(mapping,refs,hyps,uems,collar=0.0,ignore_overlap=False)
     report=dict(recordings=len(rows),DER_percent=100*der,confusion_percent=100*cer,false_alarm_percent=100*fa,
                 miss_percent=100*miss,SCA_percent=100*counts.count(0)/len(counts),speaker_count_MAE=sum(counts)/len(counts))

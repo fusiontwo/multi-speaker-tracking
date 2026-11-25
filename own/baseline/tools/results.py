@@ -209,6 +209,18 @@ diarizen_sets=[('AMI SDM','sdm',16,14.0,13.9),('AliMeeting test','alimeeting',20
 def diarizen_score(name,corpus,n):
     f=OUT/name/'dscore.txt'
     if not f.is_file():return None
+    exact=f.with_name('dscore-precise.txt')
+    if exact.is_file():f=exact
+    if corpus=='nsf':
+        corrected=f.with_name('dscore-nsf-chime.txt')
+        reference=json.loads((BASE/'evidence/inputs/diarizen-nsf-reference.json').read_text())
+        assert reference['training_normalized_exact']==reference['training_speaker_partition_exact']==526
+        if corrected.is_file():
+            f=corrected
+        elif not (f.parent/'reference.sha256.json').is_file():
+            return None
+        else:
+            assert json.loads((f.parent/'reference.sha256.json').read_text())['sha256']==reference['test_rttm_sha256']
     m=re.search(r'^\*+ OVERALL \*+\s+([\d.]+)',f.read_text(),re.M)
     if not m:return None
     data=json.loads((f.parent/'recordings.json').read_text())
@@ -296,8 +308,8 @@ for condition,targets in [
             'BLOCKED',source if metric in values else '',notes='Original benchmark WAVs/hashes unavailable for comparison.')
 for dataset,cond,metrics,why,path in [
     ('RSL2019 dev','6M, development recordings',{'MAE_deg':4.33,'Acc10_percent':95.54},
-     'Full author development roster, board convention and speech-active evaluation frames unverified.',''),
-    ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'Documented board channels 1–4. Unverified angular convention and author speech-active frames.','phase-rsl-release-layout'),
+     'Recording axes recovered from author diagram and measured microphone delays. Exact paper development roster and speech-active frames unverified.','phase-rsl-dev-author-axis'),
+    ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'All 80 raw recordings inferred in the recording authors’ axes. Four WebRTC diagnostics are available. Exact scorer and speech-active frames unverified.','phase-rsl-author-axis'),
     ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata-release-layout')]:
     for metric,target in metrics.items():add('phasecoder',dataset,cond,metric,target,None,'BLOCKED',path,notes=why)
 for metric,target in [('SDR_dB',15.8),('SI_SDR_dB',15.0),('PESQ',3.38),('eSTOI',.865)]:

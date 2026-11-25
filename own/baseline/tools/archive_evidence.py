@@ -38,7 +38,7 @@ for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.js
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
-for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json'):
+for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json'):
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,False))
@@ -56,10 +56,12 @@ inputs.extend((root/'data/ava-avd/fixed-window').glob('*.json'))
 inputs.extend((root/'data/diarization-benchmarks').glob('*/*.json'))
 inputs.extend((root/'data').glob('*/origin.json'))
 inputs.extend((root/'data/nemotron-eval').glob('*.json'))
+inputs.extend((root/'data/diarizen-nsf-reference').glob('*.rttm'))
 inputs.extend((root/'data/alimeeting').glob('annotations.json'))
 inputs.extend((root/'data/alimeeting').glob('moss-far-mean.jsonl'))
 inputs.extend((root/'data/manifests').rglob('*.jsonl.gz'))
 inputs.extend((root/'data/manifests-diar').rglob('*.jsonl.gz'))
+inputs.extend((root/'data/manifests-diar').rglob('*.receipt.json'))
 for p in set(inputs):
     if not p.is_file():continue
     members.append((str(p.relative_to(root)),p,False))
@@ -75,7 +77,8 @@ files=[]
 for p in sorted((root/'outputs').rglob('*')):
     if p.is_symlink() or not p.is_file():
         continue
-    if p.suffix in ('.h5','.npz','.npy','.pt','.wav','.flac','.zst') or 'per_scene' in p.parts:
+    completed_database = p.suffix=='.sqlite3' and any((p.parent/name).is_file() for name in ('recordings.json','geometry-interrupted.json'))
+    if completed_database or p.suffix in ('.h5','.npz','.npy','.pt','.wav','.flac','.zst') or 'per_scene' in p.parts:
         files.append(dict(file=str(p.relative_to(root)),bytes=p.stat().st_size,sha256=sha(p)))
 (dest/'output-files.json').write_text(json.dumps(files,indent=2)+'\n')
 print(len(checks),'archived members;',len(files),'external generated files;',sha(dest/'execution.tar.gz'))

@@ -15,10 +15,10 @@ for name,n,der,msce in [('lsmix-1',2620,12.2,0.),('lsmix-2',2620,13.2,.01),('lsm
     sets.append((name,n,der,msce,'dicow-align-'+name,name))
 rows=[]
 for name,n,der,msce,log,filename in sets:
-    f=root/'logs'/(log+'.log')
     p=root/'data/manifests-diar'/(filename+'.jsonl.gz')
     row=dict(dataset=name,expected_recordings=n,DER_paper=der,MSCE_paper=msce)
-    if f.is_file() and p.is_file():
+    for f in [root/'logs'/(log+'.log'),root/'logs'/(log+'-cpu.log')]:
+        if not f.is_file() or not p.is_file():continue
         txt=f.read_text()
         d=re.search(r'^DER: ([\d.]+),',txt,re.M)
         m=re.search(r'^MSCE: ([\d.]+)$',txt,re.M)
@@ -27,5 +27,6 @@ for name,n,der,msce,log,filename in sets:
             assert len(ids)==len(set(ids))==n
             row.update(DER_percent_as_printed=100*float(d[1]),MSCE_observed=float(m[1]),
                        cutset_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),log_sha256=hashlib.sha256(f.read_bytes()).hexdigest())
+            break
     rows.append(row)
 (base/'evidence/inputs/dicow-diarization-intermediates.json').write_text(json.dumps(rows,indent=2)+'\n')

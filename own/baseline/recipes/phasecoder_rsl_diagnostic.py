@@ -30,8 +30,10 @@ for row in rows:
     reported.append(dict(file=row['file'],distance_cm=dist,label_degrees=azimuth,take=take,frames=len(prob),
                          detected_frames=int(found.sum()),no_source_frames=int((~found).sum()),
                          nominal_label_detected_MAE_deg=float(delta.mean()) if len(delta) else None))
+geometry_path = args.run / 'array-geometry.json'
+geometry = json.loads(geometry_path.read_text())['frame'] if geometry_path.exists() else 'ODAS board axes'
 report=dict(recordings=len(rows),frames=sum(hist.values()),class_histogram=dict(sorted(hist.items())),
             detected_frames=sum(v for k,v in hist.items() if k!=37),no_source_frames=hist[37],
-            condition='All frame centers. Nominal filename angle; board-to-source convention and paper VAD are unverified.',items=reported)
+            input_geometry=geometry, condition='All frame centers and filename azimuth. Exact author VAD unverified.',items=reported)
 (args.run/'all-frames-diagnostic.json').write_text(json.dumps(report,indent=2)+'\n')
 print({k:v for k,v in report.items() if k!='items'})

@@ -1,0 +1,53 @@
+"""Read back archived evidence and verify the external model-output snapshot."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tarfile
+
+
+base = Path(__file__).resolve().parents[1]
+root = (base/".artifacts").resolve()
+evidence = base/"evidence"
+parser = argparse.ArgumentParser()
+parser.add_argument("--archive-only", action="store_true")
+args = parser.parse_args()
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+expected = json.loads((evidence/"execution-members.json").read_text())
+members = {entry["member"]: entry["archived_sha256"] for entry in expected}
+assert len(members) == len(expected)
+archive = evidence/"execution.tar.gz"
+with tarfile.open(archive, mode="r|gz") as tar:
+    for member in tar:
+        if not member.isfile() or member.name not in members:
+            raise ValueError(f"Unexpected archive member {member.name}")
+        with tar.extractfile(member) as source:
+            actual = hashlib.file_digest(source, "sha256").hexdigest()
+        if actual != members.pop(member.name):
+            raise ValueError(f"Checksum mismatch for {member.name}")
+assert not members, list(members)[:5]
+print(f"{len(expected)} archived members verified; {digest(archive)}", flush=True)
+if not args.archive_only:
+    files = json.loads((evidence/"output-files.json").read_text())
+    for item in files:
+        path = root/item["file"]
+        if not path.resolve().is_relative_to(root/"outputs"):
+            raise ValueError(f"Unexpected output path {path}")
+        if path.is_file():
+            assert path.stat().st_size == item["bytes"] and digest(path) == item["sha256"], path
+            continue
+        compressed = path.with_suffix(path.suffix+".zst")
+        receipt = json.loads(path.with_suffix(path.suffix+".sha256.json").read_text())
+        assert receipt["compressed_sha256"] == digest(compressed)
+        assert receipt["original_bytes"] == item["bytes"]
+        with subprocess.Popen(["zstd", "-dqc", "--", str(compressed)], stdout=subprocess.PIPE) as process:
+            actual = hashlib.file_digest(process.stdout, "sha256").hexdigest()
+            assert process.wait() == 0 and actual == receipt["original_sha256"] == item["sha256"], path
+    print(f"{len(files)} external outputs verified", flush=True)

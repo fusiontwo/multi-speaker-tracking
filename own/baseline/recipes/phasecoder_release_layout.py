@@ -15,6 +15,7 @@ parser=argparse.ArgumentParser()
 parser.add_argument('corpus',choices=['locata','rsl','rsl_dev'])
 parser.add_argument('output',type=Path)
 parser.add_argument('--pilot',action='store_true')
+parser.add_argument('--odas-frame',action='store_true')
 args=parser.parse_args()
 repo=root/'src/phasecoder'
 model=repo/'phasecoder_jax/phasecoder_model.py'
@@ -30,7 +31,8 @@ with tempfile.TemporaryDirectory() as folder:
     shutil.copytree(repo/'phasecoder_jax',temp/'phasecoder_jax',ignore=shutil.ignore_patterns('__pycache__'))
     (temp/'phasecoder_jax/phasecoder_model.py').write_text(source)
     (temp/'checkpoints').symlink_to(repo/'checkpoints',target_is_directory=True)
-    subprocess.run([sys.executable,str(base/'recipes'/f'phasecoder_{args.corpus}.py'),str(args.output),*(['--pilot'] if args.pilot else [])],
+    extra=(['--pilot'] if args.pilot else [])+(['--odas-frame'] if args.odas_frame else [])
+    subprocess.run([sys.executable,str(base/'recipes'/f'phasecoder_{args.corpus}.py'),str(args.output),*extra],
                    env=dict(os.environ,PYTHONPATH=str(temp)),check=True)
 (args.output/'layout.json').write_text(json.dumps(dict(layout='release jnp.repeat',model_sha256=hashlib.sha256(source.encode()).hexdigest(),
                                     loader_sha256=hashlib.sha256((repo/'phasecoder_jax/checkpoint_utils.py').read_bytes()).hexdigest()),indent=2)+'\n')

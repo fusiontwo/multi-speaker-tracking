@@ -38,8 +38,10 @@ for mode, (n, d, correct, err) in enumerate(totals):
     summary.append(dict(mode=mode, active=int(n), detected=int(d), within10=int(correct),
                         detected_nominal_MAE=err/d if d else None,
                         all_active_nominal_Acc10_percent=100*correct/n if n else None))
+geometry_path=args.run/"array-geometry.json"
+frame=json.loads(geometry_path.read_text())["frame"] if geometry_path.exists() else "ODAS board axes"
 report = dict(recordings=80, source_channel=1, webrtc_ms=10, sample="center of each 250 ms window",
-              ground_truth="Nominal filename angle. Paper board calibration and VAD settings unverified.",
+              input_geometry=frame, ground_truth="RSL filename angle. Exact paper VAD settings unverified.",
               wheel_sha256=json.loads((Path(__file__).resolve().parents[1]/"locks/rsl-vad-wheel.json").read_text())["sha256"],
               summary=summary, records=results)
 (args.run / "webrtc-diagnostic.json").write_text(json.dumps(report, indent=2) + "\n")

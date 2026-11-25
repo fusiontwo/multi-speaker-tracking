@@ -1,6 +1,7 @@
 """Run the released DiariZen or Community-1 pipeline and its AMI scorer."""
 import argparse
 from contextlib import nullcontext
+import fcntl
 import hashlib
 import json
 import os
@@ -22,11 +23,25 @@ parser.add_argument('--smoke-file',type=Path)
 parser.add_argument('--preload',action='store_true',help='use the Community-1 model card waveform input')
 parser.add_argument('--compare-first',type=Path,help='require first preloaded recording RTTM to match the filename-based run')
 parser.add_argument('--inference-only',action='store_true',help='generate DiCoW masks without assigning a standalone diarization score')
+parser.add_argument('--resume', action='store_true', help='verify completed inputs and RTTMs before continuing an interrupted run')
 args = parser.parse_args()
 base = Path(__file__).resolve().parents[1]
 root = (base / '.artifacts').resolve()
-args.output.mkdir(parents=True, exist_ok=False)
-(args.output/'command.json').write_text(json.dumps([sys.executable,*sys.argv],indent=2)+'\n')
+args.output.mkdir(parents=True, exist_ok=args.resume)
+run_lock = (args.output / '.run.lock').open('a')
+fcntl.flock(run_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+command_path = args.output / 'command.json'
+command = [sys.executable, *[arg for arg in sys.argv if arg != '--resume']]
+if args.resume:
+    assert json.loads(command_path.read_text()) == command
+else:
+    command_path.write_text(json.dumps(command, indent=2) + '\n')
+def sha(path):
+    with path.open('rb') as stream:
+        digest = hashlib.sha256()
+        for block in iter(lambda: stream.read(1048576), b''):
+            digest.update(block)
+        return digest.hexdigest()
 if args.model != 'community' and args.mode == 'ihm' and not args.inference_only:
     parser.error('DiariZen reports AMI-SDM')
 if args.model == 'community':
@@ -49,7 +64,12 @@ else:
     with loader:
         pipeline = DiariZenPipeline(root / 'models' / args.model,
                                     str(root / 'models/embedding/pytorch_model.bin'), config_parse=options)
-records = []
+record_path = args.output / 'recordings.json'
+records = json.loads(record_path.read_text()) if args.resume and record_path.is_file() else []
+completed = {record['uri']: record for record in records}
+assert len(records) == len(completed)
+prep_path = args.output / 'preprocessing.jsonl'
+preprocessed = {r['uri']: r for r in map(json.loads, prep_path.read_text().splitlines())} if args.resume and prep_path.is_file() else {}
 if args.mode == 'smoke':
     sample=args.smoke_file or root/'src/diarizen/example/EN2002a_30s.wav'
     inputs=[(sample.stem,sample)]
@@ -88,6 +108,10 @@ elif args.mode in ('aishell4','alimeeting'):
             import soundfile as sf
             raw=root/'data/aishell4/test/wav'/(uri+'.flac')
             path=args.output/(uri+'.flac')
+            if uri in preprocessed:
+                assert sha(raw) == preprocessed[uri]['source_sha256'] and sha(path) == preprocessed[uri]['lossless_sha256']
+                inputs.append((uri,path))
+                continue
             sox=shutil.which('sox') or str(root/'tools/sox/usr/bin/sox')
             env=dict(os.environ)
             if sox==str(root/'tools/sox/usr/bin/sox'):
@@ -105,7 +129,7 @@ elif args.mode in ('aishell4','alimeeting'):
                     assert src.frames==restored.frames
                     for a,b in zip(src.blocks(blocksize=65536,dtype='int16'),restored.blocks(blocksize=65536,dtype='int16')):
                         assert np.array_equal(a,b)
-                with mono.open('rb') as stream:wave_hash=hashlib.file_digest(stream,'sha256').hexdigest()
+                wave_hash=sha(mono)
                 with (args.output/'preprocessing.jsonl').open('a') as log:
                     log.write(json.dumps(dict(uri=uri,sox=sox,command=['sox','original.wav','-c','1','mono.wav'],
                                               source_sha256=hashlib.sha256(raw.read_bytes()).hexdigest(),mono_wav_sha256=wave_hash,
@@ -121,7 +145,12 @@ else:
     for row, (_, path) in zip(rows, inputs):
         if hashlib.sha256(path.read_bytes()).hexdigest() != row['sha256']:
             raise RuntimeError(f'Audio changed: {path}')
+assert set(completed) <= {uri for uri, _ in inputs}
 for uri, path in inputs:
+    if uri in completed:
+        assert sha(path) == completed[uri]['input_sha256']
+        assert sha(args.output / (uri + '.rttm')) == completed[uri]['output_sha256']
+        continue
     start = time.monotonic()
     print('inference', uri, path, flush=True)
     if args.model == 'community':
@@ -136,8 +165,10 @@ for uri, path in inputs:
         annotation = pipeline(str(path), sess_name=uri)
     annotation.uri = uri
     hyp = args.output / (uri + '.rttm')
-    with hyp.open('w') as out:
+    partial = hyp.with_suffix('.rttm.partial')
+    with partial.open('w') as out:
         annotation.write_rttm(out)
+    partial.replace(hyp)
     if args.compare_first and not records:
         direct=(args.compare_first/hyp.name).read_bytes()
         if hyp.read_bytes()!=direct:raise RuntimeError(f'Preload equivalence failed at {uri}')
@@ -146,7 +177,9 @@ for uri, path in inputs:
     records.append(dict(uri=uri, seconds=time.monotonic()-start,
                         input_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                         output_sha256=hashlib.sha256(hyp.read_bytes()).hexdigest()))
-    (args.output / 'recordings.json').write_text(json.dumps(records, indent=2)+'\n')
+    temporary = record_path.with_suffix('.json.partial')
+    temporary.write_text(json.dumps(records, indent=2)+'\n')
+    temporary.replace(record_path)
 if args.mode == 'smoke' or args.inference_only:
     sys.exit(0)
 if args.model == 'community':
@@ -157,7 +190,13 @@ else:
     if args.mode=='voxconverse':
         ref=args.output/'reference.txt'
         ref.write_text(''.join((corpus/'refs'/(uid+'.rttm')).read_text()+'\n' for uid,_ in inputs))
-    elif args.mode in ('nsf','msdwild','ramc','ava'):
+    elif args.mode=='nsf':
+        origin=json.loads((base/'evidence/inputs/diarizen-nsf-reference.json').read_text())
+        assert origin['training_normalized_exact']==origin['training_speaker_partition_exact']==526
+        ref=root/'data/diarizen-nsf-reference/rttm'
+        assert sha(ref)==origin['test_rttm_sha256']
+        (args.output/'reference.sha256.json').write_text(json.dumps({'reference':str(ref),'sha256':sha(ref)},indent=2)+'\n')
+    elif args.mode in ('msdwild','ramc','ava'):
         ref=corpus/'rttm'
     else:
         corpus={'sdm':'AMI','aishell4':'AISHELL4','alimeeting':'AliMeeting'}[args.mode]

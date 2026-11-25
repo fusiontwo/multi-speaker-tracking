@@ -8,20 +8,21 @@ import numpy as np
 from scipy.io import wavfile
 from phasecoder_jax import checkpoint_utils,phasecoder_model
 from phasecoder_frames import azimuth_probabilities
+from phasecoder_rsl_geometry import microphone_positions
 
 parser=argparse.ArgumentParser()
 parser.add_argument('output',type=Path)
 parser.add_argument('--pilot',action='store_true')
+parser.add_argument('--odas-frame',action='store_true')
 args=parser.parse_args()
 root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 raw=root/'data/rsl2019-origin'
 manifest=json.loads((raw/'manifest.json').read_text())
 assert manifest['archive_md5']=='dd52ddd1fd51211cbe4919e9ecf7b401' and len(manifest['files'])==80
-# ODAS stock ReSpeaker USB v2.0 geometry in board coordinates; firmware channels 1..4 (zero based).
-coord=np.array([[-.032,0,0],[0,-.032,0],[.032,0,0],[0,.032,0]])
+args.output.mkdir(exist_ok=False,parents=True)
+coord=microphone_positions(args.output,args.odas_frame)
 net=checkpoint_utils.load_model()
 geometry=phasecoder_model.arbitrary_mic_geometry_embeddings(coord)
-args.output.mkdir(exist_ok=False,parents=True)
 rows=[]
 for m in sorted(manifest['files'],key=lambda r:r['member'])[:1 if args.pilot else 80]:
     audio=raw/Path(m['member']).name

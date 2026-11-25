@@ -177,4 +177,18 @@ JAX_PLATFORMS=cpu "$r/env/phasecoder/bin/python" recipes/phasecoder_release_layo
 "$r/env/phasecoder/bin/python" recipes/phasecoder_rsl_vad_diagnostic.py "$r/outputs/new-phase-rsl-release"
 "$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py rsl_dev "$r/outputs/new-phase-rsl-dev"
 "$r/env/lseend/bin/python" recipes/lseend_oracle_sad.py "$r/outputs/new-lseend-ami" "$r/outputs/new-lseend-ami-sad" --expected 16
+python tools/verify_evidence.py
+```
+
+## NOTSOFAR-1 주석 재구성과 독립 실행
+
+아래 명령은 Microsoft 원본 파일 240개의 해시와 DiariZen 훈련 정답 526개를 확인한 뒤, 전체 단일채널 시험 녹음 160개를 독립 환경에서 추론합니다. 과거 실행에서 이미 생성한 RTTM이 있는 경우 동일 명령에 `--resume`을 붙이면 입력·출력 해시를 확인하고 미완료 회의부터 진행합니다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/bootstrap.py chime-utils
+"$r/env/dicow-paper/bin/python" tools/diarizen_nsf_reference.py
+"$r/env/diarizen-independent/bin/python" recipes/ami.py diarizen nsf "$r/outputs/new-diarizen-independent-nsf" --diarizen-batch 4
+bash recipes/frozen_environment.sh dicow-paper dicow-independent
+"$r/env/dicow-independent/bin/python" recipes/dicow_ctc_parity.py --output "$r/outputs/new-ctc-independent.json"
 ```

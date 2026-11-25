@@ -1,5 +1,6 @@
 """Render mixed cuts with TS-ASR's audio path and invoke the released DiariZen model."""
 import argparse
+import fcntl
 import hashlib
 import json
 from pathlib import Path
@@ -43,6 +44,8 @@ if args.worker:
 from lhotse import CutSet
 from lhotse.cut import MixedCut
 args.output.mkdir(parents=True,exist_ok=True)
+writer_lock=(args.output/'.mask.lock').open('a')
+fcntl.flock(writer_lock,fcntl.LOCK_EX)
 cuts=CutSet.from_file(args.reference)
 assert len(cuts)==args.expected
 rows=args.output/'recordings.jsonl'
@@ -55,6 +58,10 @@ identity=args.output/'command.json'
 locked=dict(command=cmd,input_cutset_sha256=digest(args.reference))
 if identity.is_file():assert json.loads(identity.read_text())==locked
 else:identity.write_text(json.dumps(locked,indent=2)+'\n')
+complete=args.output/'recordings.json'
+if complete.is_file():
+    assert len(records)==args.expected and json.loads(complete.read_text())==records
+    raise SystemExit(0)
 with subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1) as worker,tempfile.TemporaryDirectory() as tmp:
     for cut in cuts:
         uid=cut.id if isinstance(cut,MixedCut) else cut.recording_id

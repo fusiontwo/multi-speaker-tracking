@@ -4,6 +4,7 @@ import csv
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -67,7 +68,8 @@ for start in range(0,len(order),args.group_size):
             command.append(str(hyp))
         (attempt/'command.json').write_text(json.dumps(command,indent=2)+'\n')
         with (attempt/'decode.log').open('x') as log:
-            run=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT)
+            run=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,
+                               env=dict(os.environ,DICOW_PYTHON=sys.executable))
         if run.returncode:
             (attempt/'failed.json').write_text(json.dumps({'returncode':run.returncode})+'\n')
             raise SystemExit(run.returncode)

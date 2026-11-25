@@ -15,6 +15,8 @@ import numpy as np
 from scipy.io import wavfile
 from phasecoder_jax import checkpoint_utils, phasecoder_model
 from phasecoder_frames import azimuth_probabilities
+from phasecoder_rsl_geometry import microphone_positions
+from phasecoder_rsl_calibration import compare_delays
 from phasecoder_rsl_vad import masks
 
 base = Path(__file__).resolve().parents[1]
@@ -24,10 +26,11 @@ from verify_audio_archive import OrderedRanges, SOURCES
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path)
 parser.add_argument("--pilot", action="store_true")
+parser.add_argument("--odas-frame", action="store_true")
 args = parser.parse_args()
 args.output.mkdir(exist_ok=True, parents=True)
 url, size, expected_md5 = SOURCES["rsl2019"]
-coords = np.array([[-.032, 0, 0], [0, -.032, 0], [.032, 0, 0], [0, .032, 0]])
+coords = microphone_positions(args.output, args.odas_frame)
 geometry = phasecoder_model.arbitrary_mic_geometry_embeddings(coords)
 model = checkpoint_utils.load_model()
 stream = OrderedRanges(url, size)
@@ -42,18 +45,10 @@ with sqlite3.connect(database) as db:
                 for v, src in [("model", phasecoder_model), ("loader", checkpoint_utils)]}
     identity.update(archive_md5=expected_md5, pilot=args.pilot,
                     recipe_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-                    raw_channels={"4": [0, 1, 2, 3], "6": [1, 2, 3, 4]})
+                    raw_channels={"4": [0, 1, 2, 3], "6": [1, 2, 3, 4]}, coords=coords.tolist())
     config = args.output / "configuration.json"
     if config.exists():
-        prior = json.loads(config.read_text())
-        if prior != identity:
-            receipt = json.loads((args.output/"interrupted.json").read_text())
-            assert receipt["previous_config"] == prior
-            assert prior["recipe_sha256"] == "ea6e81ee6bb3f9c2c8775c13a54b1aba11b92c2dbe421dd3752aa39fa197f19b"
-            assert all(prior[key] == identity[key] for key in ("model","loader","pilot","archive_md5"))
-            saved = db.execute("SELECT member,raw_sha,frames,probability_sha FROM recordings ORDER BY member").fetchall()
-            assert hashlib.sha256(json.dumps(saved,separators=(",",":")).encode()).hexdigest() == receipt["model_receipts_sha256"]
-            config.write_text(json.dumps(identity, indent=2) + "\n")
+        assert json.loads(config.read_text()) == identity
     else:
         config.write_text(json.dumps(identity, indent=2) + "\n")
     with io.BufferedReader(stream, buffer_size=1 << 20) as buf:
@@ -62,6 +57,14 @@ with sqlite3.connect(database) as db:
                 if not member.isfile():
                     continue
                 name = Path(member.name)
+                calibration = re.fullmatch(r"RSL_(100|150)_(0|90|180|270)_NOISE\.wav", name.name)
+                if calibration:
+                    raw = tar.extractfile(member).read()
+                    sr, pcm = wavfile.read(io.BytesIO(raw))
+                    delays = compare_delays(pcm, sr, coords, int(calibration[1]), int(calibration[2]))
+                    delays.update(member=member.name, raw_sha256=hashlib.sha256(raw).hexdigest())
+                    target=args.output/("calibration-"+name.stem+".json")
+                    target.write_text(json.dumps(delays, indent=2)+"\n")
                 match = re.fullmatch(r"RSL_(100|150)_(\d+)_([FM]\d+)_(\d+)\.wav", name.name)
                 if not match:
                     counts[name.suffix + ":" + name.name.rsplit("_", 1)[-1].split(".")[0]
