@@ -11,6 +11,10 @@ parser=argparse.ArgumentParser()
 parser.add_argument('run',type=Path)
 parser.add_argument('--pilot',action='store_true')
 parser.add_argument('--appendix-grid',action='store_true')
+parser.add_argument('--microphone-centroid',action='store_true',
+                    help='Use the tracked centroid of active microphones 1–8 per paper Appendix B.')
+parser.add_argument('--recorded-clock',action='store_true',
+                    help='Read the dataset timestamps for each analyzed sample center.')
 parser.add_argument('--task3-recording',action='store_true')
 parser.add_argument('--data',type=Path)
 args=parser.parse_args()
@@ -40,7 +44,8 @@ for row in rows:
     req=read_pose(d/'required_time.txt')
     t_req=time_of_day(req)
     t_array=time_of_day(t0)+cen
-    if args.task3_recording:
+    nominal=t_array
+    if args.task3_recording or args.recorded_clock:
         wanted=set(sample.tolist())
         with (d/'audio_array_timestamps_benchmark2.txt').open() as stream:
             fields=next(stream).split()
@@ -56,15 +61,23 @@ for row in rows:
     ix=np.clip(np.searchsorted(t_req,t_array),1,len(t_req)-1)
     ix-=np.abs(t_array-t_req[ix-1])<np.abs(t_req[ix]-t_array)
     arr=read_pose(d/'position_array_benchmark2.txt')
-    assert np.allclose(time_of_day(arr),t_req)
+    np.testing.assert_allclose(time_of_day(arr),t_req,atol=1e-6,rtol=0)
     rotation=np.stack([arr[f'rotation_{i}{j}'] for i in (1,2,3) for j in (1,2,3)],axis=-1).reshape(-1,3,3)
+    origin=xyz(arr)
+    if args.microphone_centroid:
+        channels = (json.loads((args.run.parent/'configuration.json').read_bytes())['channels']
+                    if args.task3_recording else row['channels'])
+        assert channels == list(range(8))
+        microphones=np.stack([np.column_stack([arr[f'mic{i}_{axis}'] for axis in 'xyz'])
+                              for i in range(1,9)])
+        origin=microphones.mean(axis=0)
     truth=[]
     activity=[]
     for file in sorted(d.glob('position_source_*.txt')):
         speaker=file.stem.removeprefix('position_source_')
         traj=read_pose(file)
-        assert np.allclose(time_of_day(traj),t_req)
-        rel=xyz(traj)[ix]-xyz(arr)[ix]
+        np.testing.assert_allclose(time_of_day(traj),t_req,atol=1e-6,rtol=0)
+        rel=xyz(traj)[ix]-origin[ix]
         # LOCATA's R'*(source-array), then angle in the Cartesian axes used to encode the microphones.
         local=np.einsum('tji,tj->ti',rotation[ix],rel)
         truth.append(np.degrees(np.arctan2(local[:,1],local[:,0]))%360)
@@ -80,6 +93,8 @@ for row in rows:
     report.append(dict(source=row['source'],evaluated_centers=int(valid.sum()),detected=int(det.sum()),
                        no_source=int((valid&~det).sum()),sum_angular_error=float(err.sum()),correct_within_10=int((err<=10).sum()),
                        external_vad_error_sum=float(conditional.sum()),external_vad_correct=int((conditional<=10).sum())))
+    if args.recorded_clock:
+        report[-1]['max_abs_center_clock_difference_sec']=float(np.max(np.abs(t_array-nominal)))
 def summarize(items):
     val=sum(r['evaluated_centers'] for r in items)
     det=sum(r['detected'] for r in items)
@@ -95,5 +110,12 @@ doc['per_split']={split:summarize([r for r in report if r['source'].startswith(s
 if not args.pilot and not args.task3_recording:
     keys=('MAE_detected_deg','Acc10_all_valid_percent','external_vad_37_class_MAE_deg','external_vad_37_class_Acc10_percent')
     doc['equal_split_average']={k:float(np.mean([s[k] for s in doc['per_split'].values()])) for k in keys}
-(args.run/'single-active-diagnostic.json').write_text(json.dumps(doc,indent=2)+'\n')
+name='single-active-diagnostic.json'
+if args.microphone_centroid:
+    doc['reference_origin']='World-space centroid of tracked NAO microphones 1 through 8; paper Appendix B equations 6–7.'
+    name='single-active-centroid-diagnostic.json'
+if args.recorded_clock:
+    doc['frame_clock']='Timestamp of the original audio sample nearest the window center.'
+    name=name.replace('-diagnostic.json','-clock-diagnostic.json')
+(args.run/name).write_text(json.dumps(doc,indent=2)+'\n')
 print(doc['summary'])

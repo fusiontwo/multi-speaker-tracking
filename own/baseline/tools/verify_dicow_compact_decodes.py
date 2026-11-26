@@ -89,10 +89,43 @@ def recovery():
                 verification_python=sys.executable,raw_recordings=recordings)
 
 
+def feature_cache():
+    before,after=[root/'outputs'/name for name in ('dicow-compact-release-ami-pilot','dicow-feature-cache-ami-pilot')]
+    baseline=read(before/'runtime.json')
+    candidate=read(after/'runtime.json')
+    cache_digest=candidate.pop('feature_cache_sha256')
+    assert cache_digest==sha(base/'recipes/dicow_cached_eval.py') and candidate==baseline
+    probe=base/'evidence/inputs/dicow-feature-cache-inputs.json'
+    frontend=read(probe)
+    assert frontend['cache_code_sha256']==cache_digest and len(frontend['rows'])==4
+    references=cuts(root/'data/manifests/ami/pilot.jsonl.gz')
+    reference,=references
+    assert reference['duration']==30
+    hashes={}
+    reports=[]
+    for folder in (before,after):
+        files={f:sha(one(folder,f)) for f in ('tcp_wer_hyp.json','tc_orc_wer_hyp.json','ref.json')}
+        hashes[folder.name]=files
+        row,=csv_rows(one(folder,'all_session_wer.csv'))
+        reports.append({k:v for k,v in row.items() if not k.endswith('_json')})
+    assert hashes[before.name]==hashes[after.name] and reports[0]==reports[1]
+    assert int(reports[0]['tcp_errors'])==32 and int(reports[0]['tcp_length'])==111
+    return dict(source_commit=baseline['git'],checkpoint_revision=baseline['weights'],feature_cache_sha256=cache_digest,
+                input_probe_sha256=sha(probe),audio_sha256=sha(Path(reference['recording']['sources'][0]['source'])),
+                reports=reports,outputs=hashes,device_memory=[read(p/'cuda-memory.json') for p in (before,after)])
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--group',action='store_true')
+    parser.add_argument('--feature-cache',action='store_true')
     args=parser.parse_args()
+    if args.feature_cache:
+        cached=feature_cache()
+        filename=base/'evidence/inputs/dicow-feature-cache-decode.json'
+        filename.write_text(json.dumps(cached,indent=2)+'\n')
+        print(cached['outputs'])
+        sys.exit(0)
     data=pilot()
     if args.group:
         data['group']=recovery()

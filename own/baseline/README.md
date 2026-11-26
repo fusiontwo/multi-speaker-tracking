@@ -101,6 +101,22 @@ python tools/cache_lseend_audio.py ls-ami-main ls-ami-dev
 "$r/env/diarizen-independent/bin/python" tools/cache_sox_renders.py diarizen-independent-aishell4
 ```
 
+## 조건별 재검증
+
+20개 기존 통과 조건의 원음, 두 실행 환경, 실행 로그, 화자 구간 및 점수 해시를 확인할 수 있습니다. 전체 평가표는 측정값과 독립 실행값에 사전 허용 오차를 적용합니다. 표의 PID는 표를 생성할 때 관측한 추론 프로세스입니다.
+
+```bash
+python tools/audit_reference_passes.py
+python tools/results.py
+```
+
+아래 명령은 LS-EEND의 AMI 개발 회의 한 건에서 상위 EEND 합성음 변환의 영향을 측정합니다. 전체 평가에 채택한 설정은 각 실행의 구성 파일에 기록됩니다.
+
+```bash
+r=$(realpath .artifacts)
+PATH="$r/tools/sox/usr/bin:$PATH" LD_LIBRARY_PATH="$r/tools/sox/usr/lib/x86_64-linux-gnu" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' "$r/env/lseend/bin/python" recipes/lseend_ami_resampling_probe.py "$r/outputs/new-lseend-ami-sox-probe"
+```
+
 ## PhaseCoder의 방위각과 원음 검증
 
 아래 명령은 배포 가중치로 독립 방위각 대조와 논문 Figure 4 궤적 대조를 실행합니다. 입력은 새로 확보한 WSJ0 개발 음원과 LOCATA 발행처 원음입니다. RSL 명령은 방위각 검증을 마친 배포 모델에 PCM16의 full-scale 변환을 적용합니다. 모드별 WebRTC 점수는 발화 마스크가 확인될 때까지 진단값으로 기록합니다.
@@ -139,6 +155,18 @@ py="$r/env/phasecoder-independent/bin/python"
 "$py" tools/verify_phase_repeat.py rsl
 "$py" recipes/phasecoder_release_layout.py task3 "$r/outputs/phase-locata-moving-independent" --independent
 "$r/env/community-independent/bin/python" tools/verify_phase_task3.py --independent
+```
+
+LOCATA의 기준점 수정 전후를 비교하는 명령입니다. 두 환경의 원음 추론이 끝난 뒤 각 실행의 보존된 확률과 원본 마이크 추적 좌표로 채점합니다.
+
+```bash
+for role in '' '-independent'; do
+    "$r/env/community$role/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/phase-locata-fractional$role" --appendix-grid --microphone-centroid
+    "$r/env/community$role/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/phase-locata-fractional$role" --appendix-grid --microphone-centroid --recorded-clock
+done
+"$r/env/community/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/phase-locata-fractional-pilot" --pilot --appendix-grid --microphone-centroid --recorded-clock
+"$r/env/community/bin/python" tools/verify_phase_centroid.py
+python tools/verify_spatex_public_assets.py
 ```
 
 ## 논문 설정으로 실행하는 추가 명령
@@ -672,4 +700,29 @@ python tools/verify_dicow_native_pair.py
 DICOW_COMPACT_CTC=1 python tools/run_dicow_primary.py oracle --datasets ami-ihm lsmix-1 --wait-inputs
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --native
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py ihm oracle --native
+```
+
+## 추가 실행 검증
+
+DiCoW의 입력 특징 재사용을 검증하려면 다음 명령을 사용합니다. 파일럿 디코딩의 출력 디렉터리는 새 경로여야 합니다. 같은 디렉터리에 완료된 파일럿이 있으면 검증 명령으로 기존 두 실행을 대조할 수 있습니다.
+
+```bash
+r=$(realpath .artifacts)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/dicow-paper/bin/python" recipes/dicow_feature_cache_probe.py
+DICOW_COMPACT_CTC=1 DICOW_CACHE_CUT_FEATURES=1 DICOW_CUDA_MEMORY_FRACTION=.48 bash recipes/dicow_paper.sh "$r/data/manifests/ami/pilot.jsonl.gz" "$r/outputs/dicow-feature-cache-ami-pilot"
+python tools/verify_dicow_compact_decodes.py --feature-cache
+DICOW_COMPACT_CTC=1 python tools/run_dicow_primary.py oracle --datasets lsmix-2 --cache-cut-features
+```
+
+PhaseCoder의 이동 음원 기준 각도와 ArrayDPS의 첫 번째 5회 추론 묶음은 다음 명령으로 대조합니다. ArrayDPS에서 두 환경은 서로 다른 시드를 사용합니다. 녹음별 분리·채점 결과와 확률적 변동은 전체 분할과 별도로 보존합니다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/verify_phase_moving_centroid.py --pilot
+python tools/verify_phase_moving_centroid.py
+py="$r/env/arraydps-independent/bin/python"
+"$py" recipes/arraydps_spatial_benchmark.py --table 2 --python "$py" --output "$r/outputs/arraydps-table2-independent" --independent --through-index 0 --verify-restored-inputs
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_spatial_score.py --speakers 2 --count 1 --trials "$r/outputs/arraydps-table2-independent" --output "$r/outputs/arraydps-table2-independent-first-scores"
+"$py" tools/verify_arraydps_table2_draws.py
+python tools/audit_reference_passes.py
 ```

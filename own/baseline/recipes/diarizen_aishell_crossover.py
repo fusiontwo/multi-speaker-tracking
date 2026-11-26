@@ -16,6 +16,7 @@ from pyannote.audio.core.task import Problem, Resolution, Specifications
 
 parser = argparse.ArgumentParser()
 parser.add_argument('output', type=Path)
+parser.add_argument('--model', choices=('diarizen','diarizen-v2'), default='diarizen')
 parser.add_argument('--device', choices=('cpu', 'cuda'), required=True)
 parser.add_argument('--primary-only', action='store_true', help='cross the first render into the independent runtime')
 args = parser.parse_args()
@@ -60,13 +61,14 @@ class ObservedPipeline(DiariZenPipeline):
         return output
 
 
-cfg = toml.load(root/'models/diarizen/config.toml')
+checkpoint = root/'models'/args.model
+cfg = toml.load(checkpoint/'config.toml')
 cfg['inference']['args']['batch_size'] = 4
 torch.set_num_threads(2)
 with torch.serialization.safe_globals([Problem, Resolution, Specifications, torch.torch_version.TorchVersion]):
-    model = ObservedPipeline(root/'models/diarizen', str(root/'models/embedding/pytorch_model.bin'), config_parse=cfg)
+    model = ObservedPipeline(checkpoint, str(root/'models/embedding/pytorch_model.bin'), config_parse=cfg)
 reports = []
-inputs = [('primary', 'diarizen-aishell4-sox'), ('repeat', 'diarizen-independent-aishell4')]
+inputs = [('primary', args.model+'-aishell4-sox'), ('repeat', args.model+'-independent-aishell4')]
 if args.primary_only:
     inputs = inputs[:1]
 for role, name in inputs:
@@ -107,7 +109,12 @@ for left in paired_stages:
 report = dict(uid=uid, reference_speakers=7, device=args.device, python=sys.executable,
               reference_sha256=digest(ref), reports=reports, stages=stages)
 if args.primary_only:
-    other = root/'outputs/diarizen-independent-aishell4'/(uid+'.rttm')
-    report['independent_gpu_on_second_render_rttm_sha256'] = digest(other)
+    other = root/'outputs'/(args.model+'-independent-aishell4')/(uid+'.rttm')
+    report['independent_run_on_second_render_rttm_sha256'] = digest(other)
+    if args.model=='diarizen':
+        report['independent_gpu_on_second_render_rttm_sha256'] = digest(other)
+if args.model!='diarizen':
+    report['model']=args.model
+    report['checkpoint_revision']=json.loads((base/'locks/hub.json').read_bytes())[args.model]['revision']
 (args.output/'recordings.json').write_text(json.dumps(report, indent=2) + '\n')
 print(reports, flush=True)

@@ -12,6 +12,7 @@ parser.add_argument('mode', choices=('oracle', 'aligned-meetings', 'aligned'))
 parser.add_argument('--datasets',nargs='+',choices=[c[1] for c in conditions],
                     help='Run only these official splits, in the configured evaluation order.')
 parser.add_argument('--wait-inputs',action='store_true',help='Wait for a cutset or WHAM! audio being restored by another process.')
+parser.add_argument('--cache-cut-features',action='store_true',help='Reuse identical per-recording input features across adjacent evaluation speakers.')
 args = parser.parse_args()
 mask = args.mode != 'oracle'
 env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1', HF_HUB_OFFLINE='1')
@@ -44,7 +45,8 @@ for _, suffix, n, _, _, stem in conditions:
             raise FileNotFoundError(f'Create the full aligned cutset for {suffix} at {aligned}')
         cmd.extend(['--diarization', aligned])
     with (root / 'logs' / (dest.name + '.log')).open('a') as log:
-        subprocess.run(cmd, cwd=base, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+        run_env = dict(env,DICOW_CACHE_CUT_FEATURES='1') if args.cache_cut_features else env
+        subprocess.run(cmd, cwd=base, env=run_env, stdout=log, stderr=subprocess.STDOUT, check=True)
     assert verify_run(dest, ref, n, 'dicow-paper', mask) is not None
     audit_native_ami(suffix,mask)
     subprocess.run(['python',base/'tools/results.py','--model','dicow'],check=True)

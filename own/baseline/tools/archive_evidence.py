@@ -72,7 +72,7 @@ for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.js
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink() and not temporary_trial(p):
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
-for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','cuda-memory.json','*.decode.json','*.completed.json','pilot-command.json'):
+for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','cuda-memory.json','*.decode.json','*.completed.json','pilot-command.json','single-active-centroid*-diagnostic.json','resampling-control.json'):
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,False))

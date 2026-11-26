@@ -109,14 +109,20 @@ for name,env in [(primary,'diarizen-gpu'),(repeat,'diarizen-independent')]:
     values = {parts[0]:float(parts[1]) for line in text.splitlines() if (parts:=line.split()) and parts[0] in roster}
     assert set(values)==set(roster)
     overall = float(re.search(r'^\*+ OVERALL \*+\s+([\d.]+)',text,re.M)[1])
-    logs = [p for p in sorted((root/'logs').glob(name+'*.log')) if (str(root/'env'/env)+'/lib/') in p.read_text(errors='replace')]
+    candidates = set((root/'logs').glob(name+'*.log'))
+    if name=='diarizen-independent-voxconverse':
+        candidates.update(root/'logs'/f for f in ('diarizen-vox-side.log','diarizen-vox-ramc-side.log'))
+    logs = [p for p in sorted(candidates) if (str(root/'env'/env)+'/lib/') in p.read_text(errors='replace')]
     assert logs
     command = folder/'command.json'
     if command.exists():
         argv = json.loads(command.read_text())
         assert Path(argv[0]) == root/'env'/env/'bin/python' and argv[2:4] == [model,args.corpus]
     else:
-        argv = None
+        historical=json.loads((base/'evidence/inputs/diarizen-original-commands.json').read_bytes())[name]
+        argv=historical['argv']
+        assert historical['corroborating_log_sha256']==sha(root/'logs'/(name+'.log'))
+        assert Path(argv[0])==root/'env'/env/'bin/python' and argv[2:4]==[model,args.corpus]
     measures = dict(name=name,environment=env,command=argv,score_sha256=sha(score),der_percent=overall,
                     raw_inference_log_sha256={p.name:sha(p) for p in logs},recordings_sha256=sha(folder/'recordings.json'))
     measures['recordings_by_device']={}

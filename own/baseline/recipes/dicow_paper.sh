@@ -32,6 +32,7 @@ cd "$out"
 import importlib.metadata as metadata
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -45,11 +46,16 @@ record = {
     "weights": json.loads((base / "locks/hub.json").read_text())["dicow"]["revision"],
     "runtime_packages": {k: metadata.version(k) for k in ("torch", "transformers", "lhotse")},
 }
+if os.environ.get("DICOW_CACHE_CUT_FEATURES") == "1":
+    record["feature_cache_sha256"] = hashlib.sha256((base / "recipes/dicow_cached_eval.py").read_bytes()).hexdigest()
 Path("runtime.json").write_text(json.dumps(record, indent=2) + "\n")
 PY
 runner=("$python_bin")
 if [[ -n "${DICOW_CUDA_MEMORY_FRACTION:-}" ]]; then
     runner+=("$base/recipes/dicow_bounded_gpu.py")
+fi
+if [[ ${DICOW_CACHE_CUT_FEATURES:-0} == 1 ]]; then
+    runner+=("$base/recipes/dicow_cached_eval.py")
 fi
 "${runner[@]}" "$src/src/main.py" "+decode=$config" \
  "model.whisper_model=$root/models/dicow" "data.dev_cutsets=[$ref]" "data.eval_cutsets=[$ref]" \

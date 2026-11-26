@@ -12,6 +12,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from diarization_score_files import community_score_file, diarizen_score_file, verify_nemo_logged_score
 from diagnostic_results import export as export_diagnostics
+from master_evaluation import evaluate as master_units, representative_table
 
 BASE=Path(__file__).resolve().parents[1]
 ROOT=(BASE/'.artifacts').resolve()
@@ -863,24 +864,28 @@ for model in models:
             for r in group) for group in subsets.values()),
         fully_reproduced_units=complete,has_fully_reproduced_unit=bool(complete),all_tracked_units_fully_reproduced=bool(subsets and complete==len(subsets)),
         blocked_units=blocked,mismatched_units=mismatched,protocol_unverified_units=unverified,pending_units=pending,
-        paper_or_release_status='BLOCKED' if blocked else 'ALL_TRACKED_UNITS_REPRODUCED' if complete==len(subsets) and subsets else 'NOT_DEMONSTRATED'))
+        paper_or_release_status='BLOCKED' if blocked else 'ALL_TRACKED_UNITS_REPRODUCED' if complete==len(subsets) and subsets else 'NOT_DEMONSTRATED',
+        model_status='FULLY_REPRODUCED' if complete==len(subsets) and subsets else 'PARTIALLY_REPRODUCED' if complete
+                     else 'BLOCKED' if blocked==len(subsets) and subsets else 'NOT_REPRODUCED'))
 model_names = dict(community='Community-1', diarizen='DiariZen', dicow='DiCoW', nemotron='Nemotron',
                    lseend='LS-EEND', moss='MOSS', spatex='SPATEX', dixtral='Dixtral',
                    phasecoder='PhaseCoder', arraydps='ArrayDPS')
-priority = [m for m in summary if m['model'] != 'arraydps']
-successful = [m for m in priority if m['has_fully_reproduced_unit']]
+nine = [m for m in summary if m['model'] != 'arraydps']
+successful = [m for m in summary if m['has_fully_reproduced_unit']]
 details = ', '.join(f"{model_names[m['model']]} {m['fully_reproduced_units']}개" for m in successful)
-count = sum(m['fully_reproduced_units'] for m in successful)
-total_units = sum(m['units'] for m in priority)
+count = sum(m['fully_reproduced_units'] for m in summary)
+total_units = sum(m['units'] for m in summary)
 complete_models = sum(m['all_tracked_units_fully_reproduced'] for m in summary)
-measured = sum(m['units_with_any_full_split_measurement'] for m in priority)
-measured_twice = sum(m['units_with_all_metrics_measured_twice'] for m in priority)
-intro = (f"**우선 평가하는 {len(priority)}종에서 {len(successful)}종의 {count}개 조건을 독립 재현했습니다.** "
-         + (f"({details}) " if details else "") +
-         f"{total_units}개 조건 중 {measured}개에서 전체 분할의 지표를 한 가지 이상 측정했고, "
-         f"{measured_twice}개에서 두 환경의 모든 지표를 확보했습니다. 두 환경에서 측정한 수에는 점수 차이와 프로토콜 미확인 조건도 포함합니다. "
-         f"ArrayDPS는 마지막 순위입니다. 논문·배포표의 모든 추적 조건을 통과한 모델은 전체 {len(summary)}종 중 {complete_models}종입니다. "
-         f"[10종의 지표 {len(rows)}개](evidence/results.csv)")
+measured = sum(m['units_with_any_full_split_measurement'] for m in summary)
+measured_twice = sum(m['units_with_all_metrics_measured_twice'] for m in summary)
+nine_counts = [sum(m[key] for m in nine) for key in ('units', 'units_with_any_full_split_measurement',
+               'units_with_all_metrics_measured_twice', 'fully_reproduced_units')]
+intro = (f"**전체 {total_units}개 조건에서 {count}개({100*count/total_units:.2f}%)가 엄격 기준을 충족했습니다.** "
+         f"11월 26일 23시 07분의 20개 대비 {count-20:+d}개입니다. {details}. "
+         f"전체 분할에서 지표를 하나 이상 측정한 조건은 {measured}개, 두 환경에서 모든 지표를 측정한 조건은 {measured_twice}개입니다. "
+         f"ArrayDPS 제외 9종의 {nine_counts[0]}개 조건에서는 각각 {nine_counts[1]}개 측정, {nine_counts[2]}개 독립 측정, {nine_counts[3]}개 통과입니다. "
+         f"모든 추적 조건을 통과한 모델은 {len(summary)}종 중 {complete_models}종입니다. "
+         f"[전체 지표 {len(rows)}개](evidence/results.csv)")
 report = BASE/'REPORT.md'
 content = report.read_text()
 start = '<!-- reproduction-summary -->'
@@ -889,14 +894,16 @@ assert content.count(start) == content.count(end) == 1
 before, _, after_start = content.partition(start)
 _, _, after = after_start.partition(end)
 assert end not in before and start not in after
-counts = ['| 모델 | 대상 조건 | 전체 분할 지표 측정 | 두 환경의 모든 지표 측정 | 엄격 기준 통과 |',
-          '|---|---:|---:|---:|---:|']
-for m in summary:
-    counts.append(f"| {model_names[m['model']]} | {m['units']} | {m['units_with_any_full_split_measurement']} | "
-                  f"{m['units_with_all_metrics_measured_twice']} | {m['fully_reproduced_units']} |")
+counts = representative_table(rows,summary,BASE/'evidence')
+master = master_units(rows,ROOT)
+assert len(master)==total_units and sum(r['status']=='PASS' for r in master)==count
+assert sum(r['full_split_value_available'] for r in master)==measured
+assert sum(r['all_metrics_in_both_runs'] for r in master)==measured_twice
 updated = before + start + '\n' + intro + '\n\n' + '\n'.join(counts) + '\n\n' + (
-    '원본 평가 자료나 채점 규칙이 확인되지 않아 별도로 계산한 진단값은 아래 대표 측정값에 표시합니다. '
-    '[조건별 차단 사유와 상태](evidence/results.csv)\n') + end + after
+    '실측값과 차이의 슬래시 양쪽은 각각 첫 실행과 독립 실행입니다. Measured는 전체 분할에서 지표를 하나 이상 얻은 조건 수이며, '
+    'SPATEX 재생성 장면과 Dixtral 개별 문항 등 프로토콜 미확인 측정도 포함합니다. Independent는 두 환경에서 모든 지표를 얻은 조건 수입니다. '
+    '모델 상태는 통과한 조건의 범위를 나타내며, 일부 조건의 필수 자산 부족은 전체 표에 별도로 표시합니다. '
+    '[149개 조건의 Master Evaluation Table](evidence/master-evaluation.csv)\n') + end + after
 figure_start='<!-- spatex-figure2 -->'
 figure_end='<!-- /spatex-figure2 -->'
 if figure_start in updated:
@@ -922,6 +929,7 @@ if figure_start in updated:
     updated=prefix+figure_start+'\n'+'\n'.join(table)+'\n'+figure_end+suffix
 write_csv(BASE/'evidence/results.csv', rows)
 write_csv(BASE/'evidence/model-status.csv', summary)
+write_csv(BASE/'evidence/master-evaluation.csv',master)
 if updated!=content:
     report.write_text(updated)
 print(len(rows), 'metric rows')

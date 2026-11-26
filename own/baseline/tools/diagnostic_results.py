@@ -39,6 +39,17 @@ def export(evidence):
                 metric,'dB' if metric.endswith('_dB') else 'score',published,r['observed'][metric],
                 'Input baseline preceding separation',source,n_scored)
 
+    source = 'arraydps-table2-first-draws-pair.json'
+    if (evidence/'inputs'/source).is_file():
+        first, repeat = read(source)['runs']
+        for metric, stats in first['metrics'].items():
+            for field, label in [('mean','five-draw mean'),('sample_std','five-draw sample SD'),
+                                 ('oracle_max','five-draw oracle maximum'),('maximum_likelihood','reconstruction-SNR selection')]:
+                add('arraydps','Spatialized WSJ0-2Mix test','Table 2 first mixture, '+label,1,metric,
+                    'dB' if metric.endswith('_dB') else 'score',None,stats[field],
+                    'One original mixture, five draws per environment with distinct local seeds',
+                    source,5,repeat['metrics'][metric][field],source)
+
     source = 'phase-rsl-appendix-directions.json'
     r = read(source)
     assert r['recordings']==80 and r['all_windows']==35064
@@ -89,6 +100,17 @@ def export(evidence):
             '31 distributed recordings and 30 in the paper. Exact active frames and multi-source treatment unconfirmed.',
             source,sum(split['single_active_valid_centers'] for split in r['per_split'].values()),
             repeat['independent']['equal_split_average'][field] if repeat else None,repeat_name if repeat else None)
+    source = 'phase-locata-centroid-control.json'
+    if (evidence/'inputs'/source).exists():
+        control = read(source)
+        first, second = [run['scores']['single-active-centroid-clock'] for run in control['runs']]
+        count = sum(v['single_active_valid_centers'] for v in first['splits'].values())
+        for metric,unit,target,field in [('MAE','degrees',7.44,'external_vad_37_class_MAE_deg'),
+                                        ('Acc@10','percent',86.96,'external_vad_37_class_Acc10_percent')]:
+            add('phasecoder','LOCATA Tasks 1 + 2 dev + eval','Tracked centroid of microphones 1–8, exact sample clock',
+                len(control['recordings']),metric,unit,target,first['averages'][field],
+                'Corrected reference angle. Paper recording roster and speech mask unconfirmed.',
+                source,count,second['averages'][field],source)
     source = 'phase-locata-task3-full.json'
     r = read(source)
     p = r['pooled']
@@ -101,6 +123,18 @@ def export(evidence):
             add('phasecoder','LOCATA Task 3 dev + eval',f'{mask}, {average}',8,'MAE','degrees',r['published_MAE_deg'],
                 r[summary][field],'Author speech frame set and aggregation unconfirmed',source,p[items],
                 repeat[summary][field] if repeat else None,repeat_name if repeat else None)
+
+    source = 'phase-task3-centroid.json'
+    if (evidence/'inputs'/source).is_file():
+        corrected = read(source)
+        pooled = corrected['after']['pooled']
+        assert all(r['runs'][0]['after']==r['runs'][1]['after'] for r in corrected['recordings'])
+        for field, count, label in [('external_vad_MAE_deg','speech_centers','External speech mask'),
+                                    ('detected_MAE_deg','detected','Model detected direction')]:
+            add('phasecoder','LOCATA Task 3 dev + eval',label+', tracked centroid of eight microphones, pooled frames',
+                pooled['recordings'],'MAE','degrees',corrected['published_MAE_deg'],pooled[field],
+                'Corrected target origin. Author speech mask and averaging unconfirmed.',
+                source,pooled[count],pooled[field],source)
 
     for split in ('dev','test'):
         source = f'lseend-streaming-{split}.json'

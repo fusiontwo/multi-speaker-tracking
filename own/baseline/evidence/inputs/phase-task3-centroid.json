@@ -1,0 +1,916 @@
+{
+  "scope": "Task 3 diagnostic; author activity mask and averaging remain unknown.",
+  "paper": "https://arxiv.org/abs/2601.21124v2",
+  "published_MAE_deg": 9.85,
+  "scorer_sha256": "cbe91f1a2944b4a6aff9ed9a9c6a302a3ec079c21421caf1bad2dd5131398fb1",
+  "before": {
+    "pooled": {
+      "recordings": 8,
+      "speech_centers": 466,
+      "detected": 45,
+      "external_vad_MAE_deg": 12.58481947477451,
+      "detected_MAE_deg": 5.766897502099831,
+      "external_vad_Acc10_percent": 69.52789699570816
+    },
+    "dev": {
+      "recordings": 3,
+      "speech_centers": 180,
+      "detected": 20,
+      "external_vad_MAE_deg": 11.780533841386452,
+      "detected_MAE_deg": 6.765927893851639,
+      "external_vad_Acc10_percent": 71.11111111111111
+    },
+    "eval": {
+      "recordings": 5,
+      "speech_centers": 286,
+      "detected": 25,
+      "external_vad_MAE_deg": 13.09101323005371,
+      "detected_MAE_deg": 4.967673188698384,
+      "external_vad_Acc10_percent": 68.53146853146853
+    }
+  },
+  "after": {
+    "pooled": {
+      "recordings": 8,
+      "speech_centers": 466,
+      "detected": 45,
+      "external_vad_MAE_deg": 12.480093478601118,
+      "detected_MAE_deg": 5.548056553569511,
+      "external_vad_Acc10_percent": 69.74248927038627
+    },
+    "dev": {
+      "recordings": 3,
+      "speech_centers": 180,
+      "detected": 20,
+      "external_vad_MAE_deg": 11.657066352768396,
+      "detected_MAE_deg": 6.800286378123417,
+      "external_vad_Acc10_percent": 71.11111111111111
+    },
+    "eval": {
+      "recordings": 5,
+      "speech_centers": 286,
+      "detected": 25,
+      "external_vad_MAE_deg": 12.998082578775561,
+      "detected_MAE_deg": 4.546272693926386,
+      "external_vad_Acc10_percent": 68.88111888111888
+    }
+  },
+  "recordings": [
+    {
+      "source": "eval/task3/recording4/benchmark2/audio_array_benchmark2.wav",
+      "assets": [
+        {
+          "file": "eval/task3/recording4/benchmark2/VAD_benchmark2_talker4.txt",
+          "sha256": "1beb6934db44f49186b582c32e7f934decbbadc07ab15a99bc69f60254b6f698",
+          "bytes": 3576827,
+          "crc32": "7de8b2ad",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording4/benchmark2/audio_array_benchmark2.wav",
+          "sha256": "1dd269ebd63cca0a92fef2cf361b67edc73e4eb00b4b541cd7203bd8d4f87fe8",
+          "bytes": 114458472,
+          "crc32": "4a656077",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording4/benchmark2/audio_array_timestamps_benchmark2.txt",
+          "sha256": "cd0d2612ecdbc7410bad74169cea4bc1c9d22cb417ef0cb17c2e8229481af49f",
+          "bytes": 38009126,
+          "crc32": "30904015",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording4/benchmark2/position_array_benchmark2.txt",
+          "sha256": "702a17c05c414b81fdd60e3bcca3f91ab45bb1f927aca8f16690b100bfdf307b",
+          "bytes": 2796703,
+          "crc32": "684e883d",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording4/benchmark2/position_source_talker4.txt",
+          "sha256": "aed5778e44f97463725fe4e337e31d5f6a22154d11d08c3f737a98c8efb42e5c",
+          "bytes": 876260,
+          "crc32": "327d2f42",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording4/benchmark2/required_time.txt",
+          "sha256": "552ff0c4674bdda821e724da04fa376905125b55e26856b3abfe2ca1f8f1630b",
+          "bytes": 76725,
+          "crc32": "7cb7fb97",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        }
+      ],
+      "runs": [
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
+          "raw_run": "phase-locata-moving",
+          "inference_receipt": "792ac741809da155d55d0d59c76d9bc76681c4b3bc61ec13fb7df9c174c68abf",
+          "posterior_sha256": "4031df5996712405f9fef0b1ffb7c70ec0a31411612ba73500830b067ed66202",
+          "before_sha256": "e69fac7bd14dd02a4665e04a59b8d14d7965cb08afd93f4a2cb2741312a76229",
+          "after_sha256": "3a1b6c05a8b6338464e7a00a89a37f399ba79ca35bf4b35bd00e6bbdb761f765",
+          "before": {
+            "source": "eval/task3/recording4/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 72,
+            "detected": 5,
+            "no_source": 67,
+            "sum_angular_error": 26.445783443326633,
+            "correct_within_10": 4,
+            "external_vad_error_sum": 995.8405257668479,
+            "external_vad_correct": 53
+          },
+          "after": {
+            "source": "eval/task3/recording4/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 72,
+            "detected": 5,
+            "no_source": 67,
+            "sum_angular_error": 24.60080941870234,
+            "correct_within_10": 4,
+            "external_vad_error_sum": 994.6940290129932,
+            "external_vad_correct": 52,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        },
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+          "raw_run": "phase-locata-moving-independent",
+          "inference_receipt": "e4c4af796b694214c576c51115586208937c728ecaa772b613f44fd8f862289f",
+          "posterior_sha256": "4031df5996712405f9fef0b1ffb7c70ec0a31411612ba73500830b067ed66202",
+          "before_sha256": "e69fac7bd14dd02a4665e04a59b8d14d7965cb08afd93f4a2cb2741312a76229",
+          "after_sha256": "3a1b6c05a8b6338464e7a00a89a37f399ba79ca35bf4b35bd00e6bbdb761f765",
+          "before": {
+            "source": "eval/task3/recording4/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 72,
+            "detected": 5,
+            "no_source": 67,
+            "sum_angular_error": 26.445783443326633,
+            "correct_within_10": 4,
+            "external_vad_error_sum": 995.8405257668479,
+            "external_vad_correct": 53
+          },
+          "after": {
+            "source": "eval/task3/recording4/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 72,
+            "detected": 5,
+            "no_source": 67,
+            "sum_angular_error": 24.60080941870234,
+            "correct_within_10": 4,
+            "external_vad_error_sum": 994.6940290129932,
+            "external_vad_correct": 52,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "source": "dev/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+      "assets": [
+        {
+          "file": "dev/task3/recording1/benchmark2/VAD_benchmark2_talker5.txt",
+          "sha256": "e38d3e048568ba2d7d90be6be3dc9e8ab70fb9e52fbf846a73d640ad939f4fe0",
+          "bytes": 3354779,
+          "crc32": "d51fc73f",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+          "sha256": "3dd4d320be8e3ff5828dd163d8a6a8655bd5140abecb1bb077a9d12f954a55ed",
+          "bytes": 107352936,
+          "crc32": "09976842",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording1/benchmark2/audio_array_timestamps_benchmark2.txt",
+          "sha256": "46f8f52f5de4ab8fe50c609c524408284b6b3a84d6dd7841e1e03222f55b1425",
+          "bytes": 35432221,
+          "crc32": "915d7e4f",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording1/benchmark2/position_array_benchmark2.txt",
+          "sha256": "53963170cc22e5da5502b132053837a228d54c0f221bfdd166a9ef6cf292d70a",
+          "bytes": 2632120,
+          "crc32": "f2933159",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording1/benchmark2/position_source_talker5.txt",
+          "sha256": "cc40938659537728cac77895927d15fef37ab2d08dc8ee4f7cbdd9f87926f764",
+          "bytes": 822614,
+          "crc32": "0d8115b1",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording1/benchmark2/required_time.txt",
+          "sha256": "9c9a5c06c46b2ac2352cb9d01d3e7df0e9e86a67499a3c6065e4032a98d12a72",
+          "bytes": 72471,
+          "crc32": "5e6e580f",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        }
+      ],
+      "runs": [
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
+          "raw_run": "phase-locata-moving",
+          "inference_receipt": "9c8eecd6682f44e732d2bc394187924c1c6c358da89fecd7bcca471155b1c1ca",
+          "posterior_sha256": "a4bb33fbc5b82160ced29a5c49cafc9f2478fa499c411d5956612b45f22ec5b9",
+          "before_sha256": "9fc50c6ed13d573644901df7d65357c3fb40162907a3f5dc3d0624a5253177b4",
+          "after_sha256": "9190cc8b1e918e31ec18dad908133c2e573ccf2e42c0499e3db1608a690ff9f4",
+          "before": {
+            "source": "dev/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 52,
+            "detected": 6,
+            "no_source": 46,
+            "sum_angular_error": 35.192204464232475,
+            "correct_within_10": 5,
+            "external_vad_error_sum": 576.0584577301312,
+            "external_vad_correct": 37
+          },
+          "after": {
+            "source": "dev/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 52,
+            "detected": 6,
+            "no_source": 46,
+            "sum_angular_error": 34.9235993378453,
+            "correct_within_10": 4,
+            "external_vad_error_sum": 571.5849828007798,
+            "external_vad_correct": 36,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        },
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+          "raw_run": "phase-locata-moving-independent",
+          "inference_receipt": "e1eb79a3afff752df7542aaa26cab20d5ad3021305b4943e000fef7fc5d1f80e",
+          "posterior_sha256": "a4bb33fbc5b82160ced29a5c49cafc9f2478fa499c411d5956612b45f22ec5b9",
+          "before_sha256": "9fc50c6ed13d573644901df7d65357c3fb40162907a3f5dc3d0624a5253177b4",
+          "after_sha256": "9190cc8b1e918e31ec18dad908133c2e573ccf2e42c0499e3db1608a690ff9f4",
+          "before": {
+            "source": "dev/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 52,
+            "detected": 6,
+            "no_source": 46,
+            "sum_angular_error": 35.192204464232475,
+            "correct_within_10": 5,
+            "external_vad_error_sum": 576.0584577301312,
+            "external_vad_correct": 37
+          },
+          "after": {
+            "source": "dev/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 52,
+            "detected": 6,
+            "no_source": 46,
+            "sum_angular_error": 34.9235993378453,
+            "correct_within_10": 4,
+            "external_vad_error_sum": 571.5849828007798,
+            "external_vad_correct": 36,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "source": "dev/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+      "assets": [
+        {
+          "file": "dev/task3/recording2/benchmark2/VAD_benchmark2_talker2.txt",
+          "sha256": "412ce35428a23d3819f9650577aa90544ac206aacca45ecb09cfe204555ccd7f",
+          "bytes": 3810680,
+          "crc32": "8cadc286",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+          "sha256": "22fa7a6dfe136ee3f23ca2380958c0c3a298720a6cf998d893fb0ec32e536ef8",
+          "bytes": 121941768,
+          "crc32": "fe67b7b5",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording2/benchmark2/audio_array_timestamps_benchmark2.txt",
+          "sha256": "bed84a81c4205800605f36ba92c28dde8e257ff746ad3e28bd3bb3aa2ab1445a",
+          "bytes": 39210220,
+          "crc32": "dd33929c",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording2/benchmark2/position_array_benchmark2.txt",
+          "sha256": "e9849dfb589ac539403619791bf6268d7cdfa8c52e202d45da7eedc1f68d5000",
+          "bytes": 2982136,
+          "crc32": "d839f50b",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording2/benchmark2/position_source_talker2.txt",
+          "sha256": "1438c7e14b2974d73e38c1cc678117d1c44880ee4c56d5e48f4243046b1b331a",
+          "bytes": 927348,
+          "crc32": "40df4cda",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording2/benchmark2/required_time.txt",
+          "sha256": "01d9fda279f9c588122106feb48bfba39c0cc5e1dc41bb8caf64bb2259a38ad8",
+          "bytes": 77964,
+          "crc32": "dd9f8866",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        }
+      ],
+      "runs": [
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
+          "raw_run": "phase-locata-moving",
+          "inference_receipt": "e313d2017690cf08056ec148e2ddb36d2d49a8be129277e8ab331299ab5b391d",
+          "posterior_sha256": "7f3562d78ab6d7c407de1c9db8d6219804855b65d34577aa4f0fa62355428dcd",
+          "before_sha256": "96322ccec41ab940597c5cbc40d6712c15b5d441ca18d6bfc06a5f930812fd23",
+          "after_sha256": "5d4e5ebe5ebac38168581a5b65466b7159dd91e1d62a3246b4c99ce93db9c2a1",
+          "before": {
+            "source": "dev/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 74,
+            "detected": 4,
+            "no_source": 70,
+            "sum_angular_error": 50.969054540386054,
+            "correct_within_10": 1,
+            "external_vad_error_sum": 1170.049308403914,
+            "external_vad_correct": 46
+          },
+          "after": {
+            "source": "dev/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 74,
+            "detected": 4,
+            "no_source": 70,
+            "sum_angular_error": 52.76186205978465,
+            "correct_within_10": 1,
+            "external_vad_error_sum": 1166.0859819448945,
+            "external_vad_correct": 47,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        },
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+          "raw_run": "phase-locata-moving-independent",
+          "inference_receipt": "7dbb24a2dd87402d58f10c3426d8b901a3597d156eff3e2f762034e0ef6cd9e3",
+          "posterior_sha256": "7f3562d78ab6d7c407de1c9db8d6219804855b65d34577aa4f0fa62355428dcd",
+          "before_sha256": "96322ccec41ab940597c5cbc40d6712c15b5d441ca18d6bfc06a5f930812fd23",
+          "after_sha256": "5d4e5ebe5ebac38168581a5b65466b7159dd91e1d62a3246b4c99ce93db9c2a1",
+          "before": {
+            "source": "dev/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 74,
+            "detected": 4,
+            "no_source": 70,
+            "sum_angular_error": 50.969054540386054,
+            "correct_within_10": 1,
+            "external_vad_error_sum": 1170.049308403914,
+            "external_vad_correct": 46
+          },
+          "after": {
+            "source": "dev/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 74,
+            "detected": 4,
+            "no_source": 70,
+            "sum_angular_error": 52.76186205978465,
+            "correct_within_10": 1,
+            "external_vad_error_sum": 1166.0859819448945,
+            "external_vad_correct": 47,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "source": "dev/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+      "assets": [
+        {
+          "file": "dev/task3/recording3/benchmark2/VAD_benchmark2_talker1.txt",
+          "sha256": "13f2334b531b93ac83424e10913eb3ca6918e4e5daa19a9a849d386c9f4093bd",
+          "bytes": 3489992,
+          "crc32": "22a4e082",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+          "sha256": "b8e96954d5bb643936977356659be54d28bc7a5c952b9c47979fcd58e0e646d2",
+          "bytes": 111679752,
+          "crc32": "008dfebc",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording3/benchmark2/audio_array_timestamps_benchmark2.txt",
+          "sha256": "d65b13326e6d381379bd41e890cc388082e41b5f654dc1d292d16f6ed5521453",
+          "bytes": 36860299,
+          "crc32": "f833bffa",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording3/benchmark2/position_array_benchmark2.txt",
+          "sha256": "5e9cd558d7550d84bb46236d04b50d5a6160d6ec76d675c6d5462c1778175522",
+          "bytes": 2731653,
+          "crc32": "690c7384",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording3/benchmark2/position_source_talker1.txt",
+          "sha256": "3b84b76ec37ff2cfb65ad1a0c9d8de5be08b5dfae91dc9fed3a2562916cc1b28",
+          "bytes": 853619,
+          "crc32": "5dbf6404",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        },
+        {
+          "file": "dev/task3/recording3/benchmark2/required_time.txt",
+          "sha256": "7e005465182a2c8006190bfc2a580aabda8d2d6a920bafdcb21deb15b68b6f8f",
+          "bytes": 75342,
+          "crc32": "dccd4459",
+          "url": "https://zenodo.org/records/3630471/files/dev.zip"
+        }
+      ],
+      "runs": [
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
+          "raw_run": "phase-locata-moving",
+          "inference_receipt": "ecc64d3a6b4fb1542a59fcbd94a98ea50b2a0502e4ebe6e8f353c0fd4f7d7e0c",
+          "posterior_sha256": "b88d08133c76acd7496b90f903927d5f42e6f14726668faec51d534aed9286be",
+          "before_sha256": "bd0d2c1876ae30351ac5d28e998e4d1b28c602085982859df87e75a2ea068257",
+          "after_sha256": "122b9311f7c93d622f8fdbc350fa97036df0058baa631a2ee7c644952a9a6039",
+          "before": {
+            "source": "dev/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 54,
+            "detected": 10,
+            "no_source": 44,
+            "sum_angular_error": 49.15729887241426,
+            "correct_within_10": 9,
+            "external_vad_error_sum": 374.38832531551606,
+            "external_vad_correct": 45
+          },
+          "after": {
+            "source": "dev/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 54,
+            "detected": 10,
+            "no_source": 44,
+            "sum_angular_error": 48.32026616483839,
+            "correct_within_10": 9,
+            "external_vad_error_sum": 360.60097875263716,
+            "external_vad_correct": 45,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        },
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+          "raw_run": "phase-locata-moving-independent",
+          "inference_receipt": "64967c41741aa9d352cb83fa634d492b6fd1b18242c5c9d779ff536866f4e41f",
+          "posterior_sha256": "b88d08133c76acd7496b90f903927d5f42e6f14726668faec51d534aed9286be",
+          "before_sha256": "bd0d2c1876ae30351ac5d28e998e4d1b28c602085982859df87e75a2ea068257",
+          "after_sha256": "122b9311f7c93d622f8fdbc350fa97036df0058baa631a2ee7c644952a9a6039",
+          "before": {
+            "source": "dev/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 54,
+            "detected": 10,
+            "no_source": 44,
+            "sum_angular_error": 49.15729887241426,
+            "correct_within_10": 9,
+            "external_vad_error_sum": 374.38832531551606,
+            "external_vad_correct": 45
+          },
+          "after": {
+            "source": "dev/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 54,
+            "detected": 10,
+            "no_source": 44,
+            "sum_angular_error": 48.32026616483839,
+            "correct_within_10": 9,
+            "external_vad_error_sum": 360.60097875263716,
+            "external_vad_correct": 45,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "source": "eval/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+      "assets": [
+        {
+          "file": "eval/task3/recording1/benchmark2/VAD_benchmark2_talker2.txt",
+          "sha256": "524387848ceeafc2359e5fc98c84666dba176dd329dabf53cc224c6d84fedd5b",
+          "bytes": 3281192,
+          "crc32": "0177274e",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+          "sha256": "95c47773609dbe9d6c7d1ebbcafb893918ba30e5fb862e00ed1c07df3eabb41b",
+          "bytes": 104998152,
+          "crc32": "548504e5",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording1/benchmark2/audio_array_timestamps_benchmark2.txt",
+          "sha256": "1d6768037575cb91b885496cd1337885487342c5b94c4fee41419895978c490e",
+          "bytes": 34655013,
+          "crc32": "58d142f4",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording1/benchmark2/position_array_benchmark2.txt",
+          "sha256": "08e752199f0abca2266872940e525e7da516b4290ee14fff4c6edccc6156b287",
+          "bytes": 2562688,
+          "crc32": "7ae00544",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording1/benchmark2/position_source_talker2.txt",
+          "sha256": "9378a00d1be408a4815de9dfcffc2b2b4a35980fa9d8a22e52eded73da96bbbe",
+          "bytes": 803875,
+          "crc32": "27182ab5",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording1/benchmark2/required_time.txt",
+          "sha256": "f2843e580ffadc4002638bf5cd90972edd928c2cc8178a75599d4b149788e19e",
+          "bytes": 70709,
+          "crc32": "b929f507",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        }
+      ],
+      "runs": [
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
+          "raw_run": "phase-locata-moving",
+          "inference_receipt": "b21170b45c44781d74a1cc05e51003c5ef3087422e0436ab3db8fb63bf8c0429",
+          "posterior_sha256": "a744b47db8889e71cf45017e7048e58d415bfb6a346df8908ee0a700c16935d4",
+          "before_sha256": "5120895852db0973abbbe6311d9d5c6d7b2256ba1ffd22d28e880aa697d18e78",
+          "after_sha256": "728429f1c5776dc563e1d5d173847d6043c32d845e104bd0750385ce66b5c525",
+          "before": {
+            "source": "eval/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 62,
+            "detected": 4,
+            "no_source": 58,
+            "sum_angular_error": 23.5594838847272,
+            "correct_within_10": 3,
+            "external_vad_error_sum": 1087.895341489657,
+            "external_vad_correct": 40
+          },
+          "after": {
+            "source": "eval/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 62,
+            "detected": 4,
+            "no_source": 58,
+            "sum_angular_error": 21.730816599723937,
+            "correct_within_10": 3,
+            "external_vad_error_sum": 1082.8780184177058,
+            "external_vad_correct": 40,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        },
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+          "raw_run": "phase-locata-moving-independent",
+          "inference_receipt": "1846bab38af2d98dc0599c09a4c09ed97a0309aa407023cffd0858008fc78478",
+          "posterior_sha256": "a744b47db8889e71cf45017e7048e58d415bfb6a346df8908ee0a700c16935d4",
+          "before_sha256": "5120895852db0973abbbe6311d9d5c6d7b2256ba1ffd22d28e880aa697d18e78",
+          "after_sha256": "728429f1c5776dc563e1d5d173847d6043c32d845e104bd0750385ce66b5c525",
+          "before": {
+            "source": "eval/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 62,
+            "detected": 4,
+            "no_source": 58,
+            "sum_angular_error": 23.5594838847272,
+            "correct_within_10": 3,
+            "external_vad_error_sum": 1087.895341489657,
+            "external_vad_correct": 40
+          },
+          "after": {
+            "source": "eval/task3/recording1/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 62,
+            "detected": 4,
+            "no_source": 58,
+            "sum_angular_error": 21.730816599723937,
+            "correct_within_10": 3,
+            "external_vad_error_sum": 1082.8780184177058,
+            "external_vad_correct": 40,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "source": "eval/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+      "assets": [
+        {
+          "file": "eval/task3/recording2/benchmark2/VAD_benchmark2_talker1.txt",
+          "sha256": "a8f913e03668c41e4b6cc1ea4eaed4e121f8c78027f56117ed642e948590c3a9",
+          "bytes": 3219563,
+          "crc32": "b93985e0",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+          "sha256": "a1386acc635363fbcd8968ed5dbc77d9e5e4748c697d763849a94197004367f6",
+          "bytes": 103026024,
+          "crc32": "402b1175",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording2/benchmark2/audio_array_timestamps_benchmark2.txt",
+          "sha256": "28f985be86e9a17ebce6d302d235fa4afdde30d9f02e20b14725a81385046ac2",
+          "bytes": 34041375,
+          "crc32": "4ee17d46",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording2/benchmark2/position_array_benchmark2.txt",
+          "sha256": "bca453d8daacb017c1bd1513f94a00847f5761ed54ebc44bba5b275de069deb5",
+          "bytes": 2530831,
+          "crc32": "7ab9f383",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording2/benchmark2/position_source_talker1.txt",
+          "sha256": "b9170e95a593f7027464ae198c8656a5dd91338de43be7b987ed65f39175c2f7",
+          "bytes": 785832,
+          "crc32": "da5f95d1",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording2/benchmark2/required_time.txt",
+          "sha256": "ddcf78ec936980e858b3293c86537f944fd9150cee46f43ab900bcf2eb2cb1a0",
+          "bytes": 69209,
+          "crc32": "8effd3e1",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        }
+      ],
+      "runs": [
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
+          "raw_run": "phase-locata-moving",
+          "inference_receipt": "6e165774e1322db3c5067b3dc091657faac073892e298014fc404c5e4ae307b2",
+          "posterior_sha256": "596c8c1cc2b5231247a78af2401909e1f8a001169d6d790c3621937a9a184398",
+          "before_sha256": "548a1db21e35a0add09ab855e7feddb25c3f28b32f0f406898e8045a6be95249",
+          "after_sha256": "32179f694d9b6f236fc2a55a83f792da40ada9293964dab050636bd8d90037f6",
+          "before": {
+            "source": "eval/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 41,
+            "detected": 5,
+            "no_source": 36,
+            "sum_angular_error": 21.698711734622123,
+            "correct_within_10": 4,
+            "external_vad_error_sum": 314.98874500546515,
+            "external_vad_correct": 30
+          },
+          "after": {
+            "source": "eval/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 41,
+            "detected": 5,
+            "no_source": 36,
+            "sum_angular_error": 18.460398632801514,
+            "correct_within_10": 4,
+            "external_vad_error_sum": 310.70055153186155,
+            "external_vad_correct": 30,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        },
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+          "raw_run": "phase-locata-moving-independent",
+          "inference_receipt": "773717410d863749a32a166bef9afec865b5868df5d6af5863f43816b982d859",
+          "posterior_sha256": "596c8c1cc2b5231247a78af2401909e1f8a001169d6d790c3621937a9a184398",
+          "before_sha256": "548a1db21e35a0add09ab855e7feddb25c3f28b32f0f406898e8045a6be95249",
+          "after_sha256": "32179f694d9b6f236fc2a55a83f792da40ada9293964dab050636bd8d90037f6",
+          "before": {
+            "source": "eval/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 41,
+            "detected": 5,
+            "no_source": 36,
+            "sum_angular_error": 21.698711734622123,
+            "correct_within_10": 4,
+            "external_vad_error_sum": 314.98874500546515,
+            "external_vad_correct": 30
+          },
+          "after": {
+            "source": "eval/task3/recording2/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 41,
+            "detected": 5,
+            "no_source": 36,
+            "sum_angular_error": 18.460398632801514,
+            "correct_within_10": 4,
+            "external_vad_error_sum": 310.70055153186155,
+            "external_vad_correct": 30,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "source": "eval/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+      "assets": [
+        {
+          "file": "eval/task3/recording3/benchmark2/VAD_benchmark2_talker4.txt",
+          "sha256": "69d7a6309225cb4311024df716a4a2622ea665491b4f2e7a720ea7388479e007",
+          "bytes": 3207899,
+          "crc32": "923be5ae",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+          "sha256": "22fa8d63d66a5674125bbe413070b6b2abe52ce2f96e88a9446c297d49db6b68",
+          "bytes": 102652776,
+          "crc32": "2a5c4439",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording3/benchmark2/audio_array_timestamps_benchmark2.txt",
+          "sha256": "3135afd75bb55b1e22e12173f11d6b6af45a55ac25874da4cae3c505478f1997",
+          "bytes": 33781329,
+          "crc32": "8ec7893a",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording3/benchmark2/position_array_benchmark2.txt",
+          "sha256": "53e58bb085cf0bc623ee9d1767345320b67c27c197f62b64b4be834d501bce40",
+          "bytes": 2515768,
+          "crc32": "ccef1595",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording3/benchmark2/position_source_talker4.txt",
+          "sha256": "9c18ef15ad86f3938ae9ef7a1c1ab6e7b0d183facec0691e2df8fefb14a7b0e2",
+          "bytes": 784419,
+          "crc32": "4a2a808f",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording3/benchmark2/required_time.txt",
+          "sha256": "a2060325623460d3d70342ed983e9235ab8084b256407f3cd279eb66ec6f8497",
+          "bytes": 68664,
+          "crc32": "ca6a2876",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        }
+      ],
+      "runs": [
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
+          "raw_run": "phase-locata-moving",
+          "inference_receipt": "90fba0933cb85620a43fc409a10b11c91dbf2c211fc743b914b762d9d6a6ef92",
+          "posterior_sha256": "3ec212bda2f5a9786eefe31ee0e9dc3ecf45843d1ae9276494b2e5d8e52b10ab",
+          "before_sha256": "10d9ccdce4f83fb61239f8a94d902e301e803e5101ead82fad7341c7b7787869",
+          "after_sha256": "2f0d664f10184bdcb29c9ac6971e056751c3c89d443045cefc1879227ebe0886",
+          "before": {
+            "source": "eval/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 65,
+            "detected": 1,
+            "no_source": 64,
+            "sum_angular_error": 0.023336257471896715,
+            "correct_within_10": 1,
+            "external_vad_error_sum": 837.7941689960209,
+            "external_vad_correct": 41
+          },
+          "after": {
+            "source": "eval/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 65,
+            "detected": 1,
+            "no_source": 64,
+            "sum_angular_error": 0.16850264386343383,
+            "correct_within_10": 1,
+            "external_vad_error_sum": 825.4567231365876,
+            "external_vad_correct": 42,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        },
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+          "raw_run": "phase-locata-moving-independent",
+          "inference_receipt": "30a650226354cfdb9cd4c1e9009462f36534da8b753819ad60edecc867372184",
+          "posterior_sha256": "3ec212bda2f5a9786eefe31ee0e9dc3ecf45843d1ae9276494b2e5d8e52b10ab",
+          "before_sha256": "10d9ccdce4f83fb61239f8a94d902e301e803e5101ead82fad7341c7b7787869",
+          "after_sha256": "2f0d664f10184bdcb29c9ac6971e056751c3c89d443045cefc1879227ebe0886",
+          "before": {
+            "source": "eval/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 65,
+            "detected": 1,
+            "no_source": 64,
+            "sum_angular_error": 0.023336257471896715,
+            "correct_within_10": 1,
+            "external_vad_error_sum": 837.7941689960209,
+            "external_vad_correct": 41
+          },
+          "after": {
+            "source": "eval/task3/recording3/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 65,
+            "detected": 1,
+            "no_source": 64,
+            "sum_angular_error": 0.16850264386343383,
+            "correct_within_10": 1,
+            "external_vad_error_sum": 825.4567231365876,
+            "external_vad_correct": 42,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "source": "eval/task3/recording5/benchmark2/audio_array_benchmark2.wav",
+      "assets": [
+        {
+          "file": "eval/task3/recording5/benchmark2/VAD_benchmark2_talker5.txt",
+          "sha256": "49008e5452541e2fe7cb6107d9232c1039385d0a965dfaaa62f062aaaa59f3d6",
+          "bytes": 2924792,
+          "crc32": "fe2f4f37",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording5/benchmark2/audio_array_benchmark2.wav",
+          "sha256": "0f0bf958aec9da806029cd732f85ad2d22abf8f9c53fcd5623ab9731ccf03d94",
+          "bytes": 93593352,
+          "crc32": "2d30d99d",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording5/benchmark2/audio_array_timestamps_benchmark2.txt",
+          "sha256": "44a244a68f70c461f00c6d58151dd1c8c6a7cc1107a867f678b0818c71dcfe07",
+          "bytes": 30890816,
+          "crc32": "240e48d7",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording5/benchmark2/position_array_benchmark2.txt",
+          "sha256": "5e1348ea4b0bba6d442521724026f596420dd9fe442280c08cea57ac04858dc1",
+          "bytes": 2286980,
+          "crc32": "39cd2e4e",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording5/benchmark2/position_source_talker5.txt",
+          "sha256": "6c308406f0177bbf9e9bc8b97018d5ea27649a217602b421220a3ee1b166a116",
+          "bytes": 718149,
+          "crc32": "66a148de",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        },
+        {
+          "file": "eval/task3/recording5/benchmark2/required_time.txt",
+          "sha256": "5ccc2196e3b3221acdb31190b833e0d2ce8d0550217c621277bc98b9581bbe65",
+          "bytes": 63130,
+          "crc32": "0a8d66b4",
+          "url": "https://zenodo.org/records/3630471/files/eval.zip"
+        }
+      ],
+      "runs": [
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
+          "raw_run": "phase-locata-moving",
+          "inference_receipt": "0b2ec9665fe008f8a69ec0ea272d4c6431bcc4df5b29436b043064bbde0d133e",
+          "posterior_sha256": "b01ab63d08bf4b794d6e6a139d6813e8ce252c7900c57ecbbe77dc5440276dd9",
+          "before_sha256": "95544da72d715ba87b838423a3eec05152027c929ee00228ca51ec83a0e3887b",
+          "after_sha256": "1f9d276091802be20480977feb1c250b045c3d23096d3eba1fafdfd27dfce45c",
+          "before": {
+            "source": "eval/task3/recording5/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 46,
+            "detected": 10,
+            "no_source": 36,
+            "sum_angular_error": 52.464514397311746,
+            "correct_within_10": 9,
+            "external_vad_error_sum": 507.51100253736985,
+            "external_vad_correct": 32
+          },
+          "after": {
+            "source": "eval/task3/recording5/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 46,
+            "detected": 10,
+            "no_source": 36,
+            "sum_angular_error": 48.696290053068424,
+            "correct_within_10": 9,
+            "external_vad_error_sum": 503.7222954306622,
+            "external_vad_correct": 33,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        },
+        {
+          "environment": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+          "raw_run": "phase-locata-moving-independent",
+          "inference_receipt": "eeaa014f4da55d2b1d59ca71c70403ce254e274b402e84d4274e422fb2c3c1a8",
+          "posterior_sha256": "b01ab63d08bf4b794d6e6a139d6813e8ce252c7900c57ecbbe77dc5440276dd9",
+          "before_sha256": "95544da72d715ba87b838423a3eec05152027c929ee00228ca51ec83a0e3887b",
+          "after_sha256": "1f9d276091802be20480977feb1c250b045c3d23096d3eba1fafdfd27dfce45c",
+          "before": {
+            "source": "eval/task3/recording5/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 46,
+            "detected": 10,
+            "no_source": 36,
+            "sum_angular_error": 52.464514397311746,
+            "correct_within_10": 9,
+            "external_vad_error_sum": 507.51100253736985,
+            "external_vad_correct": 32
+          },
+          "after": {
+            "source": "eval/task3/recording5/benchmark2/audio_array_benchmark2.wav",
+            "evaluated_centers": 46,
+            "detected": 10,
+            "no_source": 36,
+            "sum_angular_error": 48.696290053068424,
+            "correct_within_10": 9,
+            "external_vad_error_sum": 503.7222954306622,
+            "external_vad_correct": 33,
+            "max_abs_center_clock_difference_sec": 0.0
+          }
+        }
+      ]
+    }
+  ]
+}

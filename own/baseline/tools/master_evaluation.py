@@ -1,0 +1,186 @@
+"""Fold metric rows into four-part evaluation units and attach raw evaluation progress."""
+from collections import defaultdict
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+
+FIELDS=('model','checkpoint','dataset','condition')
+NUMBERS=('published','observed','delta','independent_observed','independent_minus_published','absolute_tolerance')
+WORKERS={'ami.py','community_benchmark.py','e2e_diarize_speech.py','phasecoder_rsl_dev.py','spatex_figure2.py',
+         'arraydps_spatial.py','main.py','train.py','moss.py','dicow_bounded_gpu.py'}
+EXPECTED=dict(community=12,diarizen=16,dicow=20,nemotron=32,lseend=17,moss=5,spatex=12,dixtral=10,phasecoder=7,arraydps=18)
+
+
+def encoded(obj):
+    return json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
+
+
+def workers(root):
+    found={}
+    for proc in Path('/proc').glob('[0-9]*'):
+        try:
+            argv=[os.fsdecode(a) for a in (proc/'cmdline').read_bytes().split(b'\x00') if a]
+            if not argv or not argv[0].startswith(str(root/'env')+'/') or not Path(argv[0]).name.startswith('python'):
+                continue
+            script=next((a for a in argv[1:] if a.endswith('.py')),None)
+            if script is None or Path(script).name not in WORKERS:
+                continue
+            # Working directories identify Hydra decodes whose output path is absent from argv.
+            found[int(proc.name)]=(argv,os.readlink(proc/'cwd'))
+        except (FileNotFoundError,PermissionError,ProcessLookupError):
+            continue
+    return found
+
+
+def candidates(row,out):
+    model,ds,condition=row['model'],row['dataset'],row['condition']
+    named={str(row[k]).split('/')[0] for k in ('evidence','independent') if row[k] and not str(row[k]).startswith('evidence/')}
+    if model=='community':
+        corpus={'AliMeeting test channel 1':'alimeeting','VoxConverse v0.3 test':'voxconverse','MSDWild few.val':'msdwild'}.get(ds)
+        if corpus:
+            named.update('community-benchmark-'+prefix+corpus for prefix in ('','independent-'))
+    elif model=='diarizen' and row['evidence']:
+        key=row['evidence'].replace('diarizen-v2-','',1) if row['evidence'].startswith('diarizen-v2-') else row['evidence'].removeprefix('diarizen-')
+        prefix='diarizen-v2-' if row['evidence'].startswith('diarizen-v2-') else 'diarizen-'
+        named.add(prefix+'independent-'+key)
+    elif model=='dicow':
+        for name in list(named):
+            named.update((name+'-native',name.replace('dicow-','dicow-independent-',1).removesuffix('-ctc')+'-native'))
+    elif model=='moss':
+        named.update({'AISHELL-4':['moss-aishell-2','moss-aishell-independent'],
+                      'AliMeeting':['moss-ali-mean','moss-ali-mean-independent']}.get(ds,()))
+    elif model=='phasecoder' and '1.5M' not in condition:
+        named.add(row['evidence']+'-independent')
+    elif model=='dixtral':
+        if ds=='NSF-QA eval':
+            if 'summary' in condition:
+                named.update(('dixtral-native-qa','dixtral-native-qa-independent','dixtral-qa-native-batch-1428-cpu'))
+        else:
+            from dixtral_asr_runs import datasets
+            key=next(k for k,v in datasets.items() if v==ds)
+            named.update('dixtral-asr-'+key+'-'+role for role in ('primary','independent'))
+    elif model=='arraydps':
+        table=int(condition.split(',')[0].split()[-1])
+        named={'arraydps-table'+str(table)+'-'+role for role in ('primary','independent')}
+    elif model=='nemotron':
+        channel={'NOTSOFAR1 SC':'nsf-sc','AliMeeting Test Near':'ali-near'}.get(ds)
+        if channel:
+            named.update('nemo-'+prefix+channel+'-'+condition.split()[0] for prefix in ('','independent-'))
+    return [out/n for n in sorted(named) if n and (out/n).is_dir()]
+
+
+def progress(folder):
+    patterns=(('group-*/attempt-*/completed.json','completed groups'),
+              ('[0-9][0-9][0-9][0-9]/trial*/recordings.json','completed diffusion trials'),
+              ('*.SpeakerDiarization.Benchmark.test/rttm/*.rttm','output RTTMs'),
+              ('L_R*.txt','transcripts'),('R8*.txt','transcripts'))
+    for pattern,label in patterns:
+        count=sum(1 for _ in folder.glob(pattern))
+        if count:
+            return label,count
+    file=folder/'recordings.json'
+    if file.is_file():
+        data=json.loads(file.read_bytes())
+        if isinstance(data,list) and data:
+            return 'recording receipts',len(data)
+    return None
+
+
+def evaluate(rows,root):
+    by_unit=defaultdict(list)
+    for row in rows:
+        by_unit[tuple(row[k] for k in FIELDS)].append(row)
+    processes=workers(root)
+    checked=datetime.now(timezone.utc).isoformat(timespec='seconds')
+    table=[]
+    for key,group in by_unit.items():
+        assert len({r['metric'] for r in group})==len(group)
+        row=group[0]
+        legacy={r['status'] for r in group}
+        measured=any(r[k] not in ('',None) for r in group for k in ('observed','independent_observed'))
+        independent=all(r[k] not in ('',None) for r in group for k in ('observed','independent_observed'))
+        folders=candidates(row,root/'outputs')
+        activity={}
+        pids=set()
+        for folder in folders:
+            paths=[str(folder),str(folder)+'/']
+            for pid,(argv,cwd) in processes.items():
+                if cwd==paths[0] or cwd.startswith(paths[1]) or any(a==paths[0] or a.startswith(paths[1]) for a in argv):
+                    pids.add(pid)
+            evidence=progress(folder)
+            if evidence:
+                activity[folder.name]=dict([evidence])
+        if legacy=={'FULLY_REPRODUCED'}:
+            assert independent
+            status='PASS'
+        elif 'BLOCKED' in legacy:
+            status='BLOCKED'
+        elif 'PROTOCOL_UNVERIFIED' in legacy or 'AWAITING_NATIVE_BENCHMARK' in legacy:
+            status='PROTOCOL_UNVERIFIED'
+        elif legacy.intersection(('SCORE_MISMATCH','INDEPENDENT_MISMATCH')):
+            status='MISMATCH'
+        elif pids:
+            status='RUNNING'
+        elif measured or activity:
+            status='PARTIAL'
+        else:
+            status='NOT_STARTED'
+        scores={}
+        for r in group:
+            v={k:float(r[k]) if r[k] not in ('',None) else None for k in NUMBERS}
+            for k in ('first_within_tolerance','independent_within_tolerance'):
+                v[k]=None if r[k] in ('',None) else str(r[k])=='True'
+            if status=='PASS':
+                assert v['first_within_tolerance'] is True and v['independent_within_tolerance'] is True
+            scores[r['metric']]=v
+        table.append(dict(zip(FIELDS,key),status=status,full_split_value_available=measured,
+                          all_metrics_in_both_runs=independent,metrics=encoded(scores),
+                          metric_statuses=encoded(sorted(legacy)),observed_output_counts=encoded(activity),
+                          inference_pids_at_snapshot=encoded(sorted(pids)),snapshot_utc=checked,
+                          evidence=encoded(sorted({r[k] for k in ('evidence','independent') for r in group if r[k]})),
+                          notes=' '.join(dict.fromkeys(r['notes'] for r in group if r['notes']))))
+    assert {m:sum(r['model']==m for r in table) for m in EXPECTED}==EXPECTED
+    return table
+
+
+def representative_table(rows,summary,evidence):
+    """Select declared comparison conditions by identity, independent of measured values."""
+    choices={
+        'community':('AMI test','sdm',('DER_percent',),'AMI SDM DER (%)'),
+        'diarizen':('AMI SDM','WavLM Large 80%, 16 s, 2-speaker overlap',('DER_percent',),'AMI SDM 2-overlap DER (%)'),
+        'dicow':('AMI IHM-mix','oracle tcpWER, 5 s collar',('tcpWER_percent',),'AMI IHM oracle tcpWER (%), 회의별 배치'),
+        'nemotron':('AMI Test MHM','30.4 s',('DER_percent',),'AMI MHM 30.4 s DER (%)'),
+        'lseend':('AMI eval','mixed headsets, 8 kHz, no median filter',('DER_percent',),'AMI 시험 DER (%)'),
+        'moss':('Movies','Table 2, Movies prompt',('CER_percent','cpCER_percent'),'Movies CER · cpCER (%)'),
+        'spatex':('LibriSpeech test-clean, 500 generated mixtures','2–8 matched',('reference_scale_invariant_signal_noise_ratio_i',),'재생성 matched SI-SNRi (dB)'),
+        'dixtral':('NSF-QA eval','far-field, QA fine-tuned, speaker summary',('ROUGE-L',),'NSF-QA 요약 ROUGE-L'),
+    }
+    names=dict(community='pyannote Community-1',diarizen='DiariZen',dicow='DiCoW v3.3 Turbo',
+               nemotron='NVIDIA Nemotron 3 Diarization',lseend='LS-EEND',moss='MOSS-Transcribe-Diarize',
+               spatex='SPATEX',dixtral='Dixtral (QA)',phasecoder='PhaseCoder',arraydps='ArrayDPS')
+    lines=['| Model | Total | Measured | Independent | PASS | Published | Reproduced | Delta | Status |',
+           '|---|---:|---:|---:|---:|---|---|---|---|']
+    def fmt(values,signed=False):
+        return ' · '.join('—' if v in ('',None) else format(float(v),'+.5f' if signed else '.5f').rstrip('0').rstrip('.') for v in values)
+    for s in summary:
+        m=s['model']
+        if m in choices:
+            ds,cond,metrics,label=choices[m]
+            selected=[next(r for r in rows if (r['model'],r['dataset'],r['condition'],r['metric'])==(m,ds,cond,k)) for k in metrics]
+            target,left,right=([r[k] for r in selected] for k in ('published','observed','independent_observed'))
+        elif m=='phasecoder':
+            d=json.loads((evidence/'inputs/phase-locata-centroid-control.json').read_bytes())
+            label='LOCATA 31건 진단 MAE (°) · Acc@10 (%)'
+            target=[7.44,86.96]
+            left,right=([run['scores']['single-active-centroid-clock']['averages'][k] for k in
+                         ('external_vad_37_class_MAE_deg','external_vad_37_class_Acc10_percent')] for run in d['runs'])
+        else:
+            d=json.loads((evidence/'inputs/arraydps-2mix-unprocessed.json').read_bytes())
+            label='Table 2 분리 전 입력 SDR (dB)'
+            target,left,right=[d['published']['SDR_dB']],[d['observed']['SDR_dB']],[None]
+        deltas=lambda v:[None if obs in ('',None) else float(obs)-float(ref) for ref,obs in zip(target,v,strict=True)]
+        lines.append(f"| {names[m]} | {s['units']} | {s['units_with_any_full_split_measurement']} | "
+                     f"{s['units_with_all_metrics_measured_twice']} | {s['fully_reproduced_units']} | {label} {fmt(target)} | "
+                     f"{fmt(left)} / {fmt(right)} | {fmt(deltas(left),True)} / {fmt(deltas(right),True)} | {s['model_status']} |")
+    return lines

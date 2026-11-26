@@ -1,0 +1,42 @@
+{
+  "diarizen-gpu-batch4-sdm": {
+    "launcher_timestamp_utc": "2026-11-25T13:44:20.863Z",
+    "call_id": "call_8abb263ed3964490aa026aaf13dcadd8",
+    "launcher_payload_sha256": "f1034c464fd02eb645902ec7aba970225520295f49d7897ae25a30130b9ff9df",
+    "root_declaration": "r=$(realpath .artifacts)",
+    "environment": "export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1",
+    "loop": null,
+    "command_line": "\"$r/env/diarizen-gpu/bin/python\" recipes/ami.py diarizen sdm \"$r/outputs/diarizen-gpu-batch4-sdm\" --diarizen-batch 4 > \"$r/logs/diarizen-gpu-batch4-sdm.log\" 2>&1",
+    "argv": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+      "recipes/ami.py",
+      "diarizen",
+      "sdm",
+      "/home/yereum/speech-official-XyMSS1/outputs/diarizen-gpu-batch4-sdm",
+      "--diarizen-batch",
+      "4"
+    ],
+    "corroborating_log_sha256": "9d6029dc0ccf47b42e84431da1dbd26e42dbcc5c86599881bde7bcb364d5843a",
+    "logged_raw_recordings": 16
+  },
+  "diarizen-alimeeting": {
+    "launcher_timestamp_utc": "2026-11-25T14:03:09.202Z",
+    "call_id": "call_8c69a5472233427eb2e25da97afc3b86",
+    "launcher_payload_sha256": "a7bd3bc6509a2482e89033e5fce96d1b694bf1e0a19b1e3f33213c6a1eb4f78b",
+    "root_declaration": "r=$(realpath .artifacts)",
+    "environment": "export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1",
+    "loop": "for corpus in alimeeting aishell4;do",
+    "command_line": "\"$r/env/diarizen-gpu/bin/python\" recipes/ami.py diarizen \"$corpus\" \"$r/outputs/diarizen-$corpus\" --diarizen-batch 4 > \"$r/logs/diarizen-$corpus.log\" 2>&1",
+    "argv": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+      "recipes/ami.py",
+      "diarizen",
+      "alimeeting",
+      "/home/yereum/speech-official-XyMSS1/outputs/diarizen-alimeeting",
+      "--diarizen-batch",
+      "4"
+    ],
+    "corroborating_log_sha256": "c7afe4ca69d5c424aa054b5959ccdf39913e139e20aa8e02ad097211760fed3c",
+    "logged_raw_recordings": 20
+  }
+}
