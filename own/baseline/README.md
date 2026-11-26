@@ -296,6 +296,9 @@ r=$(realpath .artifacts)
 "$r/env/dicow-paper/bin/python" tools/prepare_dicow_mixtures.py librispeechmix
 "$r/env/data/bin/python" tools/prepare_wham_test.py
 "$r/env/dicow-paper/bin/python" tools/prepare_dicow_mixtures.py librimix
+# 기존 cutset이 참조하는 임시 잡음 연장 WAV 복구
+"$r/env/dicow-paper/bin/python" tools/restore_dicow_librimix_noise.py 2 --restore-only
+"$r/env/dicow-paper/bin/python" tools/restore_dicow_librimix_noise.py 3 --restore-only
 "$r/env/dicow-paper/bin/python" tools/verify_dicow_references.py
 "$r/env/dicow-paper/bin/python" recipes/dicow_ctc_parity.py
 "$r/env/dicow-paper/bin/python" recipes/dicow_batches.py "$r/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-2mix.jsonl.gz" "$r/outputs/new-lsmix2-oracle" --expected 2620
@@ -369,6 +372,9 @@ CUDA_VISIBLE_DEVICES= "$r/env/diarizen-independent/bin/python" recipes/diarizen_
 "$r/env/lseend/bin/python" tools/compare_lseend_speaker_bounds.py
 "$r/env/community/bin/python" tools/verify_community_ami.py sdm
 "$r/env/community-independent/bin/python" tools/verify_community_native_trace.py community-native-trace-pilot "$r/outputs/new-community-trace-check.json" --control community-native-pilot
+"$r/env/community-independent/bin/python" tools/verify_community_native_trace.py community-benchmark-msdwild evidence/inputs/community-msdwild-native-trace.json --compare-rttm
+"$r/env/community-independent/bin/python" tools/check_community_rttm_labels.py --recording 01226
+"$r/env/community-independent/bin/python" tools/check_community_rttm_labels.py
 CUDA_VISIBLE_DEVICES= "$r/env/nemotron/bin/python" tools/verify_nemo_native_scores.py nemo-ihm-0.32 "$r/outputs/new-nemo-native-score.json"
 CUDA_VISIBLE_DEVICES= "$r/env/nemotron/bin/python" tools/compare_nemo_repeat_tensors.py nemo-ali-far-1.04 nemo-independent-ali-far-1.04
 python tools/verify_nemo_public_runs.py
@@ -380,6 +386,30 @@ python tools/verify_msd_reference_releases.py
 Dixtral의 독립 실행은 `bash recipes/frozen_environment.sh dixtral-gpu dixtral-independent`로 환경을 준비합니다. `python tools/repeat_dixtral.py`는 758개 요약의 첫 전체 평가가 끝나면 별도 환경에서 같은 원음을 모두 CUDA로 다시 디코딩합니다. 첫 실행에는 CPU에서 처리한 96건이 포함됩니다.
 
 Dixtral은 `"$r/env/dixtral-gpu/bin/python" recipes/dixtral_qa_batch_probe.py`로 배포 설정의 질문 네 개 묶음과 개별 입력의 오디오 특징·화자 마스크·토큰을 대조합니다. SPATEX는 `python recipes/spatex_repeat.py 3_var_match`로 같은 500개 원음과 방향 좌표에서 별도의 CPU 환경을 검증합니다. 나머지 두 분할은 `4_var_unmatch`, `1_4ch_fixed`입니다.
+
+SPATEX Figure 2는 고정 4마이크의 2초 장면 500개에 방향 단서 오차 0°, ±5°, ±10°, ±15°를 각각 적용합니다. 아래 예는 +5° 장면 하나를 원음부터 실행하고 다른 설치에서 저장된 파형의 지표를 검산한 뒤, 두 환경에서 전체 추론을 수행합니다. `spatex_figure2.py`의 전체 실행은 완료된 오차 조건의 기록과 입력 해시를 확인해 이어갑니다. 결과표에서 5°·10°·15°는 양·음 두 조건을 모두 실행한 후의 평균입니다. [저자 공개 부호별 수치](https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/results/figure2_signed.csv)
+
+```bash
+r=$(realpath .artifacts)
+official="$r/src/spatex"
+pilot="$r/outputs/spatex-figure2-pilot"
+scenes="$r/outputs/spatex-regenerated/data/seg_2s/1_4ch_fixed"
+mkdir -p "$pilot"
+args=(--project_root "$official" --testset "$scenes" --num_samples 1 --output_root "$pilot"
+      --label_cache "$pilot/labels.csv" --device cpu --batch_size 1 --n_workers 0)
+if [[ ! -s "$pilot/labels.json" ]]; then
+    (cd "$official" && "$r/env/spatex/bin/python" -m src.training.eval_doa_preservation --build_label_cache "${args[@]}")
+fi
+if [[ ! -s "$pilot/waveforms/recordings.json" ]]; then
+    SPATEX_WAVEFORMS="$pilot/waveforms" "$r/env/spatex/bin/python" recipes/spatex_figure2.py spatex_variable \
+        --pretrain_path "$official/checkpoints/spatex_variable.pt" --offsets 5 "${args[@]}"
+fi
+python tools/spatex_figure2.py targets
+python tools/spatex_figure2.py pilot-check
+"$r/env/spatex-gpu/bin/python" tools/verify_spatex_figure2_wave.py
+python tools/spatex_figure2.py cuda
+python tools/spatex_figure2.py cpu
+```
 
 아래 명령으로 두 Community-1 CPU 환경의 중간 출력, LS-EEND의 두 Kaldi 읽기 방식, Dixtral의 QA 입력 텐서를 대조할 수 있습니다. Community-1에는 새 출력 경로 두 개를 지정합니다. 당시 버전으로 구성한 환경의 패키지 목록은 실행 증거 압축 파일의 `logs/community-september-2025.freeze`에 있습니다.
 

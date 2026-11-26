@@ -40,7 +40,7 @@ def registered_tolerance(model,metric):
     if metric.startswith('DER_') or metric in (
         'tcpWER_percent','cpWER_percent','CER_percent','cpCER_percent','delta_cp_pp','Acc10_percent','SCA_percent',
         'content_accuracy','emotion_accuracy','gender_accuracy','ROUGE-L','MAE_deg','DOA_drift_deg',
-        'reference_scale_invariant_signal_noise_ratio_i','reference_signal_noise_ratio_i'):
+        'reference_scale_invariant_signal_noise_ratio_i','reference_signal_noise_ratio_i','Figure2_reference_SI_SNRi_dB'):
         return .10
     if metric=='speaker_count_MAE' or metric=='stoi':
         return .01
@@ -509,7 +509,9 @@ for condition,targets in selected('spatex',[
     for metric,target in targets.items():
         source='spatex-doa' if metric in ('DOA_drift_deg','Pres_at_5_percent') else 'spatex-gpu-regenerated'
         second=spatex_repeat(stem).get(metric) if condition in ('2–8 matched','4ch fixed') else None
-        add('spatex','LibriSpeech test-clean, 500 generated mixtures',condition,metric,target,values.get(metric),
+        dataset = ('LibriSpeech test-clean, 1,000 mixtures (500 each with 9 and 10 microphones)'
+                   if condition.startswith('9–10') else 'LibriSpeech test-clean, 500 generated mixtures')
+        add('spatex',dataset,condition,metric,target,values.get(metric),
             'BLOCKED',source if metric in values else '',f'spatex-cpu-repeat/{stem}' if second is not None else '',
             independent_value=second,
             notes=spatex_notes.get(condition,'The published builder does not generate the original 9–10-channel evaluation sets.'))
@@ -519,6 +521,31 @@ for metric,target in selected('spatex',spatex_release['fixed4_targets'].items())
     add('spatex','LibriSpeech test-clean, 500 generated mixtures','4ch fixed, fixed-array training',metric,target,None,
         'BLOCKED','evidence/inputs/spatex-checkpoint-coverage.json',checkpoint='SPATEX fixed-4 (97.pt unavailable)',
         notes='Table 3 uses the separately trained fixed-4 model. The author released its per-scene metrics and training configuration, but only the variable-array epoch-85 weights.')
+if not args.model or 'spatex' in args.model:
+    from spatex_figure2 import measured_magnitudes
+    targets=json.loads((BASE/'evidence/inputs/spatex-figure2-targets.json').read_bytes())['magnitudes']
+    first_curve, repeat_curve = measured_magnitudes('cuda'), measured_magnitudes('cpu')
+    for training, curve in targets.items():
+        variable = training == 'variable-array'
+        variant = None if variable else 'SPATEX fixed-4 (97.pt unavailable)'
+        for degrees, paper in curve.items():
+            magnitude = int(degrees)
+            condition = '4ch fixed' if variable else '4ch fixed, fixed-array training'
+            if magnitude:
+                condition += f', absolute DOA cue error {magnitude} deg'
+            for key, target in paper.items():
+                metric = 'reference_scale_invariant_signal_noise_ratio_i' if key == 'SI_SNRi_dB' else 'DOA_drift_deg'
+                if not magnitude and key == 'SI_SNRi_dB':
+                    # Figure 2 provides separate unrounded signed results at the Table 3 operating point.
+                    metric = 'Figure2_reference_SI_SNRi_dB'
+                first = first_curve.get(magnitude,{}).get(key) if variable else None
+                second = repeat_curve.get(magnitude,{}).get(key) if variable else None
+                note = 'Figure 2 uses the mean of the signed offsets at each magnitude. Original fixed-array scene waveforms unavailable.'
+                if not variable:
+                    note += ' The separately trained epoch-97 weights are unavailable.'
+                add('spatex','LibriSpeech test-clean, 500 generated mixtures',condition,metric,target,first,'BLOCKED',
+                    'spatex-figure2-cuda' if first is not None else 'evidence/inputs/spatex-figure2-targets.json',
+                    'spatex-figure2-cpu' if second is not None else '',independent_value=second,checkpoint=variant,notes=note)
 for dataset,cond,metrics,why,path in selected('phasecoder',[
     ('RSL2019 dev','6M, development recordings',{'MAE_deg':4.33,'Acc10_percent':95.54},
      'Confirmed recording geometry. Exact paper development roster and speech-active frames unverified. A published recording contains only two microphones.','phase-rsl-dev-fractional'),

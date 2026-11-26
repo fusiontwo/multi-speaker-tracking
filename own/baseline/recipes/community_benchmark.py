@@ -91,12 +91,15 @@ def main():
     p.add_argument('--record-native-details', action=argparse.BooleanOptionalAction, default=None,
                    help='Preserve full-precision scoring intervals and errors for each new raw run (default enabled).')
     p.add_argument('--pilot', action='store_true', help='only the shortest recording of at least 15 seconds')
+    p.add_argument('--pilot-uri', help='select a specific recording for a pilot')
     p.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')
     p.add_argument('--microphone1-wav', action='store_true', help='decode AISHELL channel one into a seekable PCM file')
     p.add_argument('--run-lock-fd',type=int,help=argparse.SUPPRESS)
     args = p.parse_args()
     if args.microphone1_wav and args.mode != 'aishell4':
         p.error('--microphone1-wav requires aishell4')
+    if args.pilot_uri and not args.pilot:
+        p.error('--pilot-uri requires --pilot')
     dest = args.output.resolve()
     lock_path = dest.parent / ('.'+dest.name+'.lock')
     with (lock_path.open('a') if args.run_lock_fd is None else os.fdopen(args.run_lock_fd,'a')) as lock:
@@ -105,6 +108,7 @@ def main():
         if (dest/'score.json').is_file():
             saved = read(dest/'protocol.json')
             assert saved['mode'] == args.mode and saved['pilot'] == args.pilot
+            assert saved.get('pilot_uri') == args.pilot_uri
             if args.record_native_details:
                 assert saved.get('record_native_details')
             if args.mode == 'aishell4':
@@ -141,7 +145,11 @@ def run(args,dest,scratch):
     (folder/'truth').mkdir()
     rows = list(inputs(args.mode))
     assert len(rows) == len({r[0] for r in rows}) == COUNTS[args.mode]
-    if args.pilot:
+    if args.pilot_uri:
+        rows = [r for r in rows if r[0] == args.pilot_uri]
+        if len(rows) != 1:
+            raise ValueError(f'Unknown recording in {args.mode}: {args.pilot_uri}')
+    elif args.pilot:
         rows = [min((r for r in rows if sf.info(r[1]).duration >= 15), key=lambda r: (sf.info(r[1]).duration,r[0]))]
     records, regions = [], []
     for uid, audio, sha, reference, uem in rows:
@@ -193,6 +201,8 @@ def run(args,dest,scratch):
                   registry_sha256=digest(registry), uem_sha256=digest(folder/'test.uem'))
     if args.record_native_details:
         config['record_native_details'] = True
+    if args.pilot_uri:
+        config['pilot_uri'] = args.pilot_uri
     if args.mode == 'aishell4':
         config['audio_channel'] = test['channel']
         config['seekable_microphone1'] = args.microphone1_wav

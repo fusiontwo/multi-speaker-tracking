@@ -5,7 +5,7 @@ import os
 import subprocess
 import time
 
-from dicow_runs import base, conditions, reference_path, root, verify_run
+from dicow_runs import base, conditions, reference_path, restore_noise_inputs, root, verify_run
 
 parser = argparse.ArgumentParser()
 parser.add_argument('mode', choices=('oracle', 'aligned-meetings', 'aligned'))
@@ -34,6 +34,7 @@ for _, suffix, n, _, _, stem in conditions:
         records = json.loads((noise/'manifest.json').read_text())['files']
         while not all((noise/r['file']).is_file() for r in records):
             time.sleep(45)
+    restore_noise_inputs(suffix, ref, decoder)
     if mask:
         if suffix == 'ami-sdm':
             filename = 'ami/ami-sdm_cutset_test.jsonl.gz'

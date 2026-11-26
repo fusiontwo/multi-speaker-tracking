@@ -108,6 +108,15 @@ def export(evidence):
         for condition,field in [('Publisher RTTM','serialized_der'),('Two participant labels','participants_only_der')]:
             add('community','RAMC test',condition+', same serialized prediction and UEM',r['recordings'],'DER','percent',
                 r['published_der'],r[field],'Sensitivity to reference labels and RTTM precision',source)
+    source = 'community-msdwild-rttm-labels.json'
+    if (evidence/'inputs'/source).is_file():
+        r = read(source)
+        assert r['recordings'] == 490
+        for field, condition in [('collapsed_labels_full_precision', 'Text speaker IDs, unrounded times'),
+                                 ('serialized', 'Official RTTM'),
+                                 ('distinct_labels_serialized', 'RTTM preserving each distinct speaker')]:
+            add('community', 'MSDWild few.val', condition, r['recordings'], 'DER', 'percent',
+                22.8, r['DER_percent'][field], 'Export diagnostic on the native raw-audio run', source)
     source = 'dihard-catalog-run-scores.json'
     if (evidence/'inputs'/source).is_file():
         pilot = read(source)

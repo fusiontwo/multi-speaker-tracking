@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
-from dicow_runs import base, conditions, primary_path, reference_path, root, verify_run
+from dicow_runs import base, conditions, primary_path, reference_path, restore_noise_inputs, root, verify_run
 
 decoder=root/'env/dicow-independent/bin/python'
 segmenter=root/'env/diarizen-independent/bin/python'
@@ -58,6 +58,7 @@ while jobs:
         name='dicow-independent-'+suffix+'-'+('diar' if mask else 'oracle')
         dest=root/'outputs'/name
         if verify_run(dest,ref,n,'dicow-independent',mask) is not None:continue
+        restore_noise_inputs(suffix, ref, decoder)
         cmd=[decoder,base/'recipes/dicow_batches.py',ref,dest,'--expected',n,'--group-size',1 if n<=160 else 32]
         if suffix in ('ami-ihm','ami-sdm'):
             cmd.append('--whole-benchmark-lease')

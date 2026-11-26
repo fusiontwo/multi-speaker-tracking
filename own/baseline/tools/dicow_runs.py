@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import subprocess
 
 base = Path(__file__).resolve().parents[1]
 root = (base/'.artifacts').resolve()
@@ -32,6 +33,18 @@ def primary_path(suffix,mask):
 
 def cuts(path):
     with gzip.open(path,'rt') as stream:return [json.loads(line) for line in stream]
+
+def restore_noise_inputs(suffix, reference, python):
+    if suffix not in ('libri2-both', 'libri3-both'):
+        return
+    with gzip.open(reference, 'rt') as stream:
+        for line in stream:
+            noise = json.loads(line)['tracks'][-1]['cut']
+            assert noise['id'] == 'noise'
+            if not Path(noise['recording']['sources'][0]['source']).is_file():
+                speakers = '2' if suffix == 'libri2-both' else '3'
+                subprocess.run([python, base/'tools/restore_dicow_librimix_noise.py', speakers, '--restore-only'], check=True)
+                return
 
 def verify_run(folder,reference,count,environment,mask):
     score=folder/'score.json'

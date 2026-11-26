@@ -3,7 +3,7 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [추가·갱신된 실행 기록](evidence/execution-updates.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-10종 중 **4종에서 대표 벤치마크를 한 조건 이상 독립 재현**했습니다. 독립 재현 조건은 총 15개입니다. (Community-1 2개, DiariZen 5개, DiCoW 1개, Nemotron 7개) 추적하는 143개 조건 중 47개에서 한 가지 이상 지표의 전체 split 실측값이 있고, 24개에서는 모든 지표를 두 환경에서 측정했습니다. 이 측정 건수에는 논문과 점수 차이가 있거나 원 평가 조건이 미확인인 경우도 포함합니다. [전체 실측표](evidence/results.csv)에는 378개 지표가 있습니다. 현재 각 모델에서 추적하는 논문·배포표 전체를 통과한 모델은 0종입니다.
+10종 중 **4종에서 대표 벤치마크를 한 조건 이상 독립 재현**했습니다. 독립 재현 조건은 총 15개입니다. (Community-1 2개, DiariZen 5개, DiCoW 1개, Nemotron 7개) 추적하는 149개 조건 중 48개에서 한 가지 이상 지표의 전체 split 실측값이 있고, 24개에서는 모든 지표를 두 환경에서 측정했습니다. 이 측정 건수에는 논문과 점수 차이가 있거나 원 평가 조건이 미확인인 경우도 포함합니다. [전체 실측표](evidence/results.csv)에는 394개 지표가 있습니다. 현재 각 모델에서 추적하는 논문·배포표 전체를 통과한 모델은 0종입니다.
 <!-- /reproduction-summary -->
 
 ## 모델별 대표 측정값
@@ -28,6 +28,8 @@
 **pyannote Community-1.** AMI 시험 회의 16개를 공식 benchmark에서 독립 실행했습니다. SDM은 두 번 모두 DER 19.90861%(공개 19.9%, +0.00861%p), 혼합 헤드셋은 17.04854%(공개 17.0%, +0.04854%p)였습니다. RAMC 43건의 배포 RTTM에서는 20.63320%(공개 20.8%, −0.16680%p)였습니다. 점수에 영향을 주는 세 번째 화자 ID의 원 논문 처리 방식이 미확인입니다. [AMI 및 RAMC 조건별 실측](evidence/results.csv) · [RAMC 채점 검산](evidence/inputs/community-ramc-reference-control.json)
 
 AVA-AVD의 시험 영상 18개에서 만든 54개 클립 전체는 배포 benchmark의 반올림 전 DER **45.26254%**로 공개 44.6%보다 **0.66254%p** 높았습니다. 동일한 출력의 RTTM을 읽으면 45.26309%로 0.00056%p 높아집니다. 별도 환경에서 클립별 정답과 원음 해시, 전체 정밀도의 누락·오경보·화자 혼동 시간을 검산했습니다. 중단 전에 CPU로 처리한 49개와 이번 GPU 출력을 비교하면 48개의 RTTM과 JSON이 바이트 단위로 같았고, 공통 49개의 DER 차이는 +0.00022%p였습니다. 이 CPU 실행은 부분 대조이며, 전체 독립 원음 재실행은 대기 중입니다. [54개 클립별 공식 채점](evidence/inputs/community-ava-native-trace.json) · [49개 CPU·GPU 출력 대조](evidence/inputs/community-ava-interrupted-control.json) · [공식 배포값](https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/README.md)
+
+MSDWild few.val 원음 490개의 공식 전체 평가에서 DER은 **23.41619%**로 배포값 22.8%보다 **0.61619%p** 높았습니다. 각 파일의 크기와 CRC32를 원 배포 ZIP에 대조했고, 같은 원음을 직접 추론한 두 경로의 화자별 구간은 490건 모두 일치했습니다. 11건에서는 공식 RTTM에 정수 화자 ID와 같은 숫자의 문자열 ID가 하나로 기록됐습니다. 이 RTTM을 읽으면 DER은 23.30500%이고, 서로 다른 화자 ID를 보존해 내보내면 23.41686%입니다. 공식 benchmark는 파일 저장 전 화자 정보를 메모리에 보존해 채점하므로, 이 저장 결함으로는 배포값과의 차이를 설명할 수 없습니다. [490건의 공식 채점 성분](evidence/inputs/community-msdwild-native-trace.json) · [화자 ID와 시간 정밀도의 영향](evidence/inputs/community-msdwild-rttm-labels.json) · [공식 배포값](https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/README.md)
 
 **DiariZen.** AMI SDM에서 2화자·4화자 중첩 체크포인트의 두 독립 실행은 각각 DER 13.98722%(공개 14.0%), 13.92123%(공개 13.9%)였습니다. 2화자 중첩 모델은 AliMeeting 전체 20개에서 12.48545%(공개 12.5%), NOTSOFAR-1 SC 160개에서 17.88824%(공개 17.9%)를 두 환경에서 재현했습니다. VoxConverse 232건은 두 환경에서 DER 9.18708%(공개 9.2%, −0.01292%p)였습니다. 배포자의 전체 ZIP 체크섬을 확인하고, 232개 원본 WAV와 추론용 FLAC의 PCM 값 2,507,681,792개를 비교했습니다. 다른 값은 0개였습니다. 두 독립 실행이 생성한 232개 RTTM도 모두 바이트 단위로 같았습니다. [원본 WAV 대조](evidence/inputs/voxconverse-original-pcm.json) · [두 실행의 녹음별 증거](evidence/inputs/diarizen-voxconverse-pair.json) [AliMeeting 원음·출력 대조](evidence/inputs/diarizen-alimeeting-pair.json) · [전체 결과](evidence/results.csv)
 
@@ -55,6 +57,8 @@ SDM 30.4초의 독립 실행도 16개 회의에서 DER 11.42599%(논문 11.14%, 
 
 SDM 1.04초에서는 두 실행 모두 DER 12.86302%로 허용 오차에 들었지만, 화자 수를 맞힌 회의는 16개 중 13개(81.25%)로 공개값 14개(87.50%)와 달랐습니다. 화자 수 MAE도 0.25로 공개값 0.125보다 0.125 높아 이 조건의 판정은 `SCORE_MISMATCH`입니다. [화자별 출력 및 독립 실행](evidence/inputs/nemo-sdm-1.04-repeat-frames.json)
 
+AliMeeting 원거리 마이크 20개의 0.64초 조건은 첫 원음 추론에서 DER 11.00663%(배포값 11.03%, −0.02337%p), 화자 수 정확도 85%, MAE 0.15를 기록했습니다. 두 화자 수 지표는 배포값과 일치합니다. [프레임·원음·공식 채점 기록](evidence/inputs/nemo-ali-far-0.64-native-score.json)
+
 AliMeeting 근접 마이크 혼합음 20개·30.4초에서 두 환경 모두 DER 6.40788%(공개 6.40%, +0.00788%p)를 기록했습니다. 두 실행의 후행확률 33,475,200개와 RTTM 20개가 일치했습니다. 화자 수 정확도는 95%(공개 90%), MAE는 0.05(공개 0.10)였고, 논문에서 사용한 헤드셋 혼합 규칙을 확인하지 못했습니다. [20개 녹음·프레임 비교](evidence/inputs/nemo-ali-near-30.4-repeat-frames.json) · [공식 채점 결과](evidence/inputs/nemo-independent-ali-near-30.4-native-score.json)
 
 NOTSOFAR-1 단일 마이크 160개·30.4초에서는 두 실행 모두 DER 10.96973%(공개 11.0%, −0.03027%p)였습니다. 화자 수를 맞힌 녹음은 126개로 정확도 78.75%(공개 78.12%, +0.63%p)였고, MAE는 0.2125(공개 0.2188, −0.0063)였습니다. 두 실행의 후행확률 49,219,584개와 RTTM 160개가 일치했습니다. 이 조건은 화자 수 정확도에서 허용 오차를 벗어났습니다. 회의별로 두 단일 마이크를 짝지으면 정답 인원은 같았지만 80개 회의 중 30개에서 추정 인원이 달랐습니다. 동일한 헤드셋 혼합음으로 평가한 80쌍은 매 쌍에서 후행확률과 화자 구간이 일치했습니다. 배포표와 개별 회의를 대조할 저자 예측은 확보하지 못했습니다. [회의별 마이크 대조](evidence/inputs/nemo-nsf-paired-microphones-30.4.json) · [160개 독립 실행의 프레임별 대조](evidence/inputs/nemo-nsf-sc-30.4-repeat-frames.json)
@@ -79,6 +83,8 @@ DiCoW v3.3의 원거리 AMI·DiariZen 조건은 논문 Table 1에 18.6%, 체크�
 DiCoW의 10개 시험 조건에서 화자 마스크 정렬까지 완료했습니다. 조건별 원음 입력은 합계 20,052건이며, 마스크 DER의 논문값 대비 절대 차이는 최대 0.06%p였습니다. LibriSpeechMix 3화자 2,620건의 DER은 21.73%(논문 21.7%, +0.03%p), 평균 화자 수 오차는 0.66870명(논문 0.67명, −0.00130명)이었습니다. 공식 입력을 원발화와 지연으로 복원해 ASR 입력의 680,239,040개 샘플이 모두 일치함을 확인했습니다. 마스크용 16비트 WAV에서 달라진 1,349개 샘플은 모두 표현 범위를 넘은 값이었습니다. 이 지표는 전사 전 단계이며 최종 tcpWER은 조건별로 따로 집계합니다. [10개 조건별 중간값](evidence/inputs/dicow-diarization-intermediates.json) · [3화자 전체 파형 대조](evidence/inputs/dicow-lsmix-3-waveforms.json) · [클리핑 검산](evidence/inputs/dicow-lsmix-3-clipping.json)
 
 DiCoW의 LibriSpeechMix 세 분할과 LibriMix 네 분할에서 공식 ASR 코드가 채점에 넘기는 정답을 EMMA와 대조했습니다. 혼합음 19,860건의 45,720개 구간 모두 화자, 시작·종료 시각, 정규화 전 원문이 일치했습니다. EMMA의 정답 화자용과 추정 화자용 참조 파일도 이 일곱 분할에서 바이트 단위로 일치했습니다. [분할별 정답과 해시](evidence/inputs/dicow-mixture-emma-references.json)
+
+DiCoW Libri2Mix와 Libri3Mix의 잡음 포함 시험에서 짧은 WHAM! 잡음을 연장한 파일 537개와 489개를 저자의 Lhotse 코드로 복원했습니다. 두 분할의 혼합음 각 3,000개를 원음에서 생성해 화자 분할 당시 실제 WAV의 SHA-256과 대조했고, 6,000개 모두 일치했습니다. [2화자 입력 검산](evidence/inputs/dicow-libri2-both-waveforms.json) · [3화자 입력 검산](evidence/inputs/dicow-libri3-both-waveforms.json)
 
 **MOSS-Transcribe-Diarize.** Movies 800개를 논문 부록의 지시문으로 원음부터 전사했습니다. 시간 표식 정답에서 CER 8.18927%(논문 6.36%, +1.82927%p), cpCER 15.85579%(논문 12.76%, +3.09579%p)였습니다. 같은 원음으로 배포된 시간 표식 없는 정답의 값은 각각 8.17030%, 14.46482%입니다. 한 녹음에서 모델이 같은 발화를 반복해 공식 기본 상한인 5,120토큰에 도달했고, 이 녹음이 전체 CER 오류 5,154개 중 1,703개를 차지했습니다. 빈 정답 16건의 CER 오류 합계는 15개입니다. MeetEval로 두 배포 주석을 다시 채점했을 때 800건 각각의 CER·유효 cpCER 오류 수가 기존 계산과 일치했습니다. 저자의 녹음별 예측은 확인되지 않았습니다. [채점기별 오류 수](evidence/inputs/moss-movies-scorer-parity.json) · [녹음별 오류 기여도](evidence/inputs/moss-movies-error-counts.json) · [두 정답 배포본 대조](evidence/inputs/moss-movies-references.json) · [시간 길이 검산](evidence/inputs/moss-duration-basis.json)
 
@@ -108,6 +114,8 @@ AMI 16개 회의를 저자의 300초 분할 도구로 처리한 110개 입력에
 ## 공간 음성 처리
 
 **SPATEX.** 공개 epoch-85 가중치의 참조 채널 SI-SNRi는 재생성된 500장면씩에서 2–8채널 matched 14.41370 dB(논문 14.23, +0.18370), unmatched 13.47090 dB(논문 13.82, −0.34910), 고정 4채널 평가 13.21274 dB(논문 12.90, +0.31274)였습니다. 가변 채널 두 분할에서 저자 장면별 기록과 새 WAV의 마이크 수가 각각 427/500건 달랐습니다. 저자 6초 데모 세 개의 혼합음·정답 WAV 여섯 파일은 바이트 단위로 복원했고, 새 추론의 18채널 SI-SNRi는 저자 데모값과 최대 0.01429 dB 차이였습니다. 논문 2초 원본 장면과 별도 고정 배열 모델의 epoch-97 가중치는 미확보입니다. [6초 데모의 18채널 검산](evidence/inputs/spatex-author-metrics.json) · [2초 장면별 대조](evidence/inputs/spatex-scene-channels.json) · [가중치 공개 이력](evidence/inputs/spatex-checkpoint-coverage.json)
+
+Figure 2의 방향 단서 오차 실험은 저자가 공개한 부호별 표를 기준으로 합니다. 가변 배열 가중치에서 오차 0°·5°·10°·15°의 공개 SI-SNRi는 차례로 12.89836·12.07421·9.11932·4.69989 dB입니다. 재생성한 장면 하나의 +5° 원음 시험에서 SI-SNRi 7.63470 dB와 추출 전후 방위차 2.96320°를 측정했고 저장한 파형으로 두 값을 검산했습니다. 이 단일 장면은 500장면 평균과 직접 비교할 수 없습니다. [저자 부호별 점수와 절댓값별 평균](evidence/inputs/spatex-figure2-targets.json) · [장면 파형에서 재계산한 두 지표](evidence/inputs/spatex-figure2-pilot-wave.json)
 
 **PhaseCoder.** LOCATA 정적 원음 31개에서는 두 환경의 확률 29,298개가 일치했습니다. 한 화자만 발화한 326구간에서 두 분할에 같은 비중을 주면 MAE 7.92262°(논문 7.44°, +0.48262°), Acc@10 84.74206%(논문 86.96%, −2.21794%p)였습니다. 이동 원음 8개에서도 확률 28,234개가 일치했고, 발화·위치가 유효한 466구간의 MAE는 12.58482°(논문 9.85°, +2.73482°)였습니다. RSL2019 시험 원음 80개의 확률 1,332,432개도 두 실행에서 같았습니다. 논문에 사용한 발화 마스크와 다화자 처리 규칙은 미확인입니다. [정적 LOCATA](evidence/inputs/phase-locata-independent.json) · [이동 LOCATA](evidence/inputs/phase-locata-task3-independent.json) · [RSL2019 마스크별 오차](evidence/diagnostic-results.csv)
 

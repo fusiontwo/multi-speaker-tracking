@@ -72,6 +72,24 @@ for record in records:
     assert actual == observed["components"], (uri, actual, observed["components"])
     row = dict(uri=uri, segments=len(observed["segments"]), trace_sha256=sha(detail),
                native_components=actual, input_sha256=record["input_sha256"])
+    if export := observed.get("distinct_speaker_rttm"):
+        path = detail.with_name(uri + ".distinct-speakers.rttm")
+        assert path.name == export["file"] and sha(path) == export["sha256"]
+        labels = hypothesis.labels()
+        assert len(labels) > len(set(map(str, labels)))
+        mapping = {}
+        original_lines = hypothesis.to_rttm().splitlines()
+        fixed_lines = path.read_text().splitlines()
+        for segment, line, fixed in zip(observed["segments"], original_lines, fixed_lines, strict=True):
+            fields, corrected = line.split(), fixed.split()
+            label = segment[-1]
+            assert fields[:7] == corrected[:7] and fields[8:] == corrected[8:]
+            assert mapping.setdefault(label, corrected[7]) == corrected[7]
+        assert len(mapping) == len(set(mapping.values())) == len(labels)
+        restored = load_rttm(path)[uri]
+        assert len(restored.labels()) == len(labels)
+        row["distinct_speaker_rttm"] = dict(sha256=export["sha256"], speakers=len(labels),
+            components=DiarizationErrorRate()(reference, restored, uem=regions[uri], detailed=True))
     if args.compare_rttm:
         rttm = run / record["observation_file"]
         rounded = load_rttm(rttm).get(uri, Annotation(uri=uri)) if rttm.stat().st_size else Annotation(uri=uri)
