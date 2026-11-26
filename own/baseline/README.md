@@ -758,3 +758,38 @@ python tools/verify_dixtral_judge_history.py
 ```
 
 GI-DOAEnet와 Dixtral의 과거 커밋까지 검색하려면 해당 소스 체크아웃에서 `git rev-parse --is-shallow-repository`를 확인한 뒤 얕은 저장소에만 `git fetch --unshallow --filter=blob:none --tags origin`을 실행합니다.
+
+### LOCATA 발화 시각과 LS-EEND 연산 환경 검증
+
+LOCATA 조직위의 시각 변환 루프를 실행한 뒤 PhaseCoder의 두 원음 실행에서 각각 점수를 계산합니다. `r`은 이 디렉터리의 `.artifacts`가 가리키는 경로입니다.
+
+```bash
+r=$(realpath .artifacts)
+py="$r/env/arraydps-gpu/bin/python"
+"$py" tools/prepare_phase_locata_challenge_vad.py --pilot
+"$py" tools/prepare_phase_locata_challenge_vad.py
+for run in phase-locata-tracked phase-locata-tracked-independent; do
+    "$py" recipes/phasecoder_locata_diagnostic.py "$r/outputs/$run" --appendix-grid --microphone-centroid --recorded-clock --challenge-vad-dir "$r/outputs/phase-locata-challenge-clock"
+done
+"$py" tools/prepare_phase_locata_challenge_vad.py --compare
+```
+
+LS-EEND의 기존 AMI 개발 평가 환경으로 원음에서 특징을 추출하고, 같은 특징과 가중치를 CPU와 CUDA에서 비교합니다.
+
+```bash
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/lseend/bin/python" recipes/lseend_backend_probe.py prepare
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/lseend_backend_probe.py cpu
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/lseend_backend_probe.py cuda --cuda-fraction .27
+"$py" recipes/lseend_backend_probe.py summarize
+python tools/verify_lseend_ami_release.py
+```
+
+ArrayDPS에서 이미 채점한 첫 다섯 시험 혼합음은 저자의 공개 파형과 직접 대조할 수 있습니다. 배포 가상 음원을 기준 채널로 투영하고 네 가지 지표를 각각 집계합니다.
+
+```bash
+for idx in 1 2 3 4; do
+    name=$(printf 'arraydps-author-five-draws-%04d' "$idx")
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/verify_arraydps_author_trials.py --author-index "$idx" --output "evidence/inputs/$name.json"
+done
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/compare_arraydps_demo_prefix.py
+```

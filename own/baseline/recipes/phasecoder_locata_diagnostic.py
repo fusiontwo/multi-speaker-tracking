@@ -17,6 +17,8 @@ parser.add_argument('--recorded-clock',action='store_true',
                     help='Read the dataset timestamps for each analyzed sample center.')
 parser.add_argument('--task3-recording',action='store_true')
 parser.add_argument('--data',type=Path)
+parser.add_argument('--challenge-vad-dir', type=Path,
+                    help='Use LOCATA organizer VAD at the nearest tracking frame for a controlled comparison.')
 args=parser.parse_args()
 root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 data=args.data or root/'data/locata'
@@ -73,6 +75,16 @@ for row in rows:
         origin=microphones.mean(axis=0)
     truth=[]
     activity=[]
+    center_activity=[]
+    if args.challenge_vad_dir:
+        tag='-'.join(Path(row['source']).parts[:3])
+        path=args.challenge_vad_dir/(tag+'.npz')
+        receipt=json.loads(path.with_suffix('.json').read_bytes())
+        assert receipt['audio']==row['source'] and receipt['mapping_sha256']==hashlib.sha256(path.read_bytes()).hexdigest()
+        with np.load(path, allow_pickle=False) as archive:
+            challenge={k:archive[k] for k in archive.files}
+        tracker=challenge['valid_tracker_indices']
+        np.testing.assert_array_equal(tracker,np.flatnonzero(req['valid_flag']==1))
     for file in sorted(d.glob('position_source_*.txt')):
         speaker=file.stem.removeprefix('position_source_')
         traj=read_pose(file)
@@ -83,7 +95,13 @@ for row in rows:
         truth.append(np.degrees(np.arctan2(local[:,1],local[:,0]))%360)
         vad=np.loadtxt(d/f'VAD_benchmark2_{speaker}.txt',skiprows=1,dtype=np.int8)
         assert len(vad)==info.frames
-        activity.append(vad[sample])
+        center_activity.append(vad[sample])
+        if args.challenge_vad_dir:
+            projected=np.zeros(len(req),dtype=np.int8)
+            projected[tracker]=challenge[speaker]
+            activity.append(projected[ix])
+        else:
+            activity.append(vad[sample])
     truth,activity=np.stack(truth),np.stack(activity)
     valid=(req['valid_flag'][ix]==1)&(activity.sum(axis=0)==1)&(t_array>=t_req[0])&(t_array<=t_req[-1])
     tgt=truth[activity.argmax(axis=0),np.arange(len(pred))]
@@ -95,6 +113,13 @@ for row in rows:
                        external_vad_error_sum=float(conditional.sum()),external_vad_correct=int((conditional<=10).sum())))
     if args.recorded_clock:
         report[-1]['max_abs_center_clock_difference_sec']=float(np.max(np.abs(t_array-nominal)))
+    if args.challenge_vad_dir:
+        selected=(req['valid_flag'][ix]==1)&(t_array>=t_req[0])&(t_array<=t_req[-1])
+        direct=np.stack(center_activity)
+        report[-1].update(tracking_samples_sha256=receipt['mapping_sha256'],
+                          changed_source_activity_centers=int(np.any(activity[:,selected]!=direct[:,selected],axis=0).sum()),
+                          changed_single_active_selection=int(np.count_nonzero(
+                              (activity[:,selected].sum(axis=0)==1)!=(direct[:,selected].sum(axis=0)==1))))
 def summarize(items):
     val=sum(r['evaluated_centers'] for r in items)
     det=sum(r['detected'] for r in items)
@@ -117,5 +142,8 @@ if args.microphone_centroid:
 if args.recorded_clock:
     doc['frame_clock']='Timestamp of the original audio sample nearest the window center.'
     name=name.replace('-diagnostic.json','-clock-diagnostic.json')
+if args.challenge_vad_dir:
+    doc['protocol']='Diagnostic using LOCATA organizer VAD projected onto valid optical tracking timestamps, one active source at the nearest tracker frame.'
+    name=name.replace('-diagnostic.json','-challenge-vad-diagnostic.json')
 (args.run/name).write_text(json.dumps(doc,indent=2)+'\n')
 print(doc['summary'])

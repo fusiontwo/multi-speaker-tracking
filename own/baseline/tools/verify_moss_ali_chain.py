@@ -1,0 +1,82 @@
+"""Trace archived AliMeeting microphones and transcripts to MOSS reader inputs and observed decodes."""
+import hashlib
+import json
+from pathlib import Path
+
+
+base = Path(__file__).resolve().parents[1]
+root = (base / '.artifacts').resolve()
+inputs = base / 'evidence/inputs'
+data = root / 'data/alimeeting'
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def sha(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def main():
+    archive = read(data / 'manifest.json')
+    annotations = read(data / 'annotations.json')
+    means_path = inputs / 'moss-alimeeting-channel-mean.json'
+    reader_path = inputs / 'moss-alimeeting-reader.json'
+    means, reader = read(means_path), read(reader_path)
+    assert archive['archive_sha256'] == means['archive_sha256'] == annotations['archive_sha256']
+    assert means['channels_per_frame'] == 8 and means['different_samples'] == reader['changed_samples'] == 0
+    assert reader['source_commit'] == read(base / 'locks/sources.json')['moss']['commit']
+    metadata = data / 'moss-far-mean.jsonl'
+    assert sha(metadata) == means['metadata_sha256'] == reader['reference_metadata_sha256']
+    rows = {v['file_name']: v for v in map(json.loads, metadata.read_text().splitlines())}
+    waves = {Path(v['file']).name: v for v in archive['files'] if v['channels'] == 8}
+    labels = {Path(v['file']).stem: v for v in annotations['files'] if '/far/' in v['file']}
+    assert len(rows) == len(labels) == 20 and rows.keys() == waves.keys() == means['files'].keys() == reader['recordings'].keys()
+    checkpoint = read(base / 'locks/hub.json')['moss']['revision']
+    prompt = read(base / 'locks/moss-paper-prompts.json')['prompts']['timestamps']
+    prompt_sha = hashlib.sha256(prompt.encode()).hexdigest()
+    observations = {}
+    for name, row in rows.items():
+        wave, mean, decoded = waves[name], means['files'][name], reader['recordings'][name]
+        label = labels[Path(name).stem.rsplit('_', 1)[0]]
+        assert mean['member'] == wave['member'] and mean['original_wav_sha256'] == wave['original_wav_sha256']
+        assert sha(data / label['file']) == label['sha256'] == row['textgrid_sha256']
+        assert row['frames'] == wave['frames'] == mean['frames'] == decoded['frames']
+        assert row['sha256'] == mean['mean_flac_sha256'] == decoded['flac_sha256']
+        assert decoded['changed_samples'] == 0 and mean['exact_mean_i32le_sha256'] == decoded['mean_i32le_sha256']
+        record = dict(source=wave['member'], original_wav_sha256=wave['original_wav_sha256'], frames=row['frames'],
+                      released_textgrid=label['member'], textgrid_sha256=label['sha256'],
+                      reference_segments=row['segments'], mean_flac_sha256=row['sha256'],
+                      reader_float32le_sha256=decoded['reader_float32le_sha256'])
+        for role, folder in [('first', 'moss-ali-mean'), ('independent', 'moss-alimeeting-independent')]:
+            prediction = root / 'outputs' / folder / (Path(name).stem + '.json')
+            if not prediction.exists():
+                continue
+            value = read(prediction)
+            assert value['runtime']['checkpoint'] == checkpoint and value['file_name'] == name
+            assert value['input_sha256'] == row['sha256']
+            generation = value['generation']
+            assert generation['prompt_sha256'] == prompt_sha and generation['do_sample'] is False
+            assert generation['max_new_tokens'] == 65536
+            observed = generation['observed']
+            record[role] = dict(prediction_sha256=sha(prediction), python=value['runtime']['python'],
+                                generated_tokens=observed['generated_tokens'], segments=len(value['segments']),
+                                ended_at_eos=observed['last_token_id'] in observed['eos_token_ids'])
+        observations[name] = record
+    frames = sum(r['frames'] for r in observations.values())
+    assert frames == means['frames'] == reader['frames']
+    result = dict(archive_sha256=means['archive_sha256'], metadata_sha256=sha(metadata),
+                  channel_proof_sha256=sha(means_path), reader_proof_sha256=sha(reader_path),
+                  checkpoint_revision=checkpoint, prompt_sha256=prompt_sha, frames=frames,
+                  original_channel_values=frames * 8, different_reader_samples=0, recordings=observations)
+    dest = inputs / 'moss-alimeeting-source-to-input.json'
+    pending = dest.with_suffix('.pending')
+    pending.write_text(json.dumps(result, indent=2) + '\n')
+    pending.replace(dest)
+    print(len(rows), frames, sum('first' in r for r in observations.values()), flush=True)
+
+
+if __name__ == '__main__':
+    main()

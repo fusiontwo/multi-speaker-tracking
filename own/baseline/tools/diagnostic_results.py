@@ -125,6 +125,16 @@ def export(evidence):
             value=weights['equal_split_mean'][field]
             add('phasecoder','LOCATA Tasks 1 + 2 dev + eval','Equal weight per recording within each split',
                 report['recordings'],metric,unit,target,value,weights['scope'],source,report['evaluated_centers'],value,source)
+    source = 'phase-locata-challenge-vad-control.json'
+    if (evidence/'inputs'/source).is_file():
+        report = read(source)
+        score = report['scores']['organizer_tracker_vad']
+        centers = sum(row['single_active_valid_centers'] for row in score['per_split'].values())
+        for metric,unit,target,field in [('MAE','degrees',7.44,'external_vad_37_class_MAE_deg'),
+                                        ('Acc@10','percent',86.96,'external_vad_37_class_Acc10_percent')]:
+            value = score['equal_split_average'][field]
+            add('phasecoder','LOCATA Tasks 1 + 2 dev + eval','Organizer activity mask at 120 Hz tracker timestamps',
+                report['recorded_files'],metric,unit,target,value,report['scope'],source,centers,value,source)
     source = 'phase-task3-tracked-geometry.json'
     if (evidence/'inputs'/source).exists():
         report=read(source)
