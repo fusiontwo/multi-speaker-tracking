@@ -1,6 +1,7 @@
 """Measure complete MOSS release benchmarks in the separately installed environment."""
 import argparse
 import fcntl
+import json
 import os
 import subprocess
 import time
@@ -10,6 +11,7 @@ decoder=root/'env/moss-independent/bin/python'
 env=dict(os.environ,MOSS_PYTHON=str(decoder),HF_HUB_OFFLINE='1',HF_HUB_CACHE=str(root/'hub'),OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1')
 parser=argparse.ArgumentParser()
 parser.add_argument('--movies',action='store_true',help='Repeat Movies once and evaluate both distributed reference sets.')
+parser.add_argument('--wait-for-podcast-audio',action='store_true',help='Start each Podcast recording when its original WAV is restored.')
 args=parser.parse_args()
 lock=(root/('moss-movies-repeat.lock' if args.movies else 'moss-repeat.lock')).open('a')
 fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -27,7 +29,15 @@ while jobs:
                     run(['bash',base/'recipes/moss_aishell.sh',dest]+(['--resume'] if dest.is_dir() else []))
                 else:
                     batch=32 if dataset=='movies' else 1
+                    podcast_files=[]
+                    if args.wait_for_podcast_audio and dataset=='google':
+                        folder=root/'data/moss-google/validation'
+                        podcast_files=[folder/json.loads(line)['file_name'] for line in (folder/'metadata.jsonl').read_text().splitlines()]
+                        assert len(podcast_files)==totals['google']
                     for start in range(0,totals[dataset],batch):
+                        if podcast_files:
+                            while not podcast_files[start].is_file():
+                                time.sleep(30)
                         run(['flock',root/'large-gpu.lock',decoder,base/'recipes/moss_release_eval.py',dataset,dest,'--start',start,'--count',batch])
                 run([decoder,base/'recipes/moss_release_eval.py',dataset,dest,'--score']+(['--channel-mean'] if mean else []))
                 read_run(dest,dataset,'moss-independent',mean)

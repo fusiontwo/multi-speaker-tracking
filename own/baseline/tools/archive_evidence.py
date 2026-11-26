@@ -80,7 +80,7 @@ for folder in (root/'outputs').glob('community-*'):
         continue
     for pattern in ('protocol.json','*.Benchmark.test*.csv','*.Benchmark.test*.yml','*.Benchmark.test.txt',
                     '*.Benchmark.test/json/*.json','protocol/*.yml','protocol/*.lst','protocol/*.uem',
-                    'protocol/truth/*.rttm'):
+                    'protocol/truth/*.rttm','native-details/*.json'):
         for p in folder.glob(pattern):
             members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('spatex-gpu-regenerated/metrics/*.txt'):

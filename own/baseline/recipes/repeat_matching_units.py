@@ -30,10 +30,14 @@ for channel in ('nsf-sc','nsf-mhm','ali-far','ali-near','sdm','ihm'):
         jobs.append(('nemotron',channel,primary,repeat))
 parser = argparse.ArgumentParser()
 parser.add_argument('--only', nargs='+', choices=[job[3] for job in jobs], help='monitor only these independent runs')
+parser.add_argument('--models', nargs='+', choices=('diarizen','diarizen-v2','nemotron'))
+parser.add_argument('--wait-inputs', action='store_true', help='Defer a corpus while its original audio is being restored.')
 parser.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock',help='GPU lease used for the selected independent runs')
 args = parser.parse_args()
 if args.only:
     jobs = [job for job in jobs if job[3] in args.only]
+if args.models:
+    jobs = [job for job in jobs if job[0] in args.models]
 env=dict(os.environ,OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',HF_HUB_OFFLINE='1',PYANNOTE_METRICS_ENABLED='0',
          DIARIZEN_SKIP_BUSY='1',TMPDIR='/dev/shm')
 def measured(model, channel, p):
@@ -50,6 +54,19 @@ def launch(model,channel,primary,repeat):
     if measured(model,channel,out/primary) is None:return False
     dest=out/repeat
     if measured(model,channel,dest) is not None:return True
+    if args.wait_inputs and model.startswith('diarizen'):
+        if channel in ('ramc','msdwild'):
+            manifest=root/'data/diarization-benchmarks'/channel/'manifest.json'
+            if not manifest.is_file():return False
+            rows=json.loads(manifest.read_text())
+            assert len(rows)=={'ramc':43,'msdwild':490}[channel]
+            if not all(Path(r['file']).is_file() and Path(r['ref']).is_file() for r in rows):return False
+        if channel=='voxconverse':
+            corpus=root/'data/voxconverse'
+            if not (corpus/'manifest.json').is_file():return False
+            rows=json.loads((corpus/'manifest.json').read_text())
+            assert len(rows)==232
+            if not all((corpus/'audio'/(r['uid']+'.flac')).is_file() for r in rows):return False
     run_lock = dest/'.run.lock'
     if model.startswith('diarizen') and run_lock.is_file():
         with run_lock.open('a') as guard:

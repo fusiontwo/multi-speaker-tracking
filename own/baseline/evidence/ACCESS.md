@@ -1,5 +1,7 @@
 # 평가 원음의 배포 경로
 
+NOTSOFAR-1은 DiariZen·DiCoW·Nemotron·Dixtral이 함께 사용하는 원음입니다. Microsoft 배포 커밋에서 Small과 Full의 파일 식별자를 각각 조회하고, 이 작업에 사용한 Small 파일과 현 장비의 Full 파일을 직접 읽었습니다. 겹치는 80개 회의의 단일 마이크 WAV 160개, 헤드셋 WAV 379개, 정답 전사 80개, 회의 메타데이터 80개가 각각 두 배포본에서 바이트 단위로 일치했습니다. 장치 목록 80개에는 Full에서 416개 항목이 추가되었으며, Small의 장치 설명 699개가 모두 그대로 있었습니다. DiCoW 평가에 사용한 Small의 회의·장치 조합은 160개입니다. [파일별 SHA-256과 장치 목록 대조](inputs/nsf-small-full-release.json) · [Microsoft 공식 배포본](https://huggingface.co/datasets/microsoft/NOTSOFAR/tree/ba8fd0f034ce185fe4d24f47e53b4b8194795f07/benchmark-datasets/eval_set)
+
 | 조건 | 필요한 원본과 확인한 경로 |
 |---|---|
 | DIHARD III eval | 조직위는 대회 평가 라이선스로 제공하던 배포를 종료했습니다. LDC의 평가 배포본은 LDC2022S14입니다. 현재 작업 환경에서 이 배포본의 전체 평가 녹음과 접근 권한을 확인하지 못했습니다. [조직위 안내](https://dihardchallenge.github.io/dihard3/faq.html) · [LDC2022S14](https://catalog.ldc.upenn.edu/LDC2022S14) |

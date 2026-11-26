@@ -250,6 +250,13 @@ python tools/run_dicow_primary.py aligned
 
 전체 분할의 원음 추론과 오류 수 검증을 마치면 `python tools/repeat_dicow.py`가 별도로 설치한 환경에서 같은 분할을 한 번 더 실행합니다. 두 실행 모두 측정값을 남기며 공개값에 대한 허용 오차는 사전에 정한 기준을 사용합니다.
 
+AMI 각 회의에 대해 입력 WAV와 cutset을 확인하고 별도 MeetEval 설치본으로 삽입·삭제·치환 수를 검산할 수 있습니다. 전체 분할의 두 번째 명령은 16개 회의의 추론과 공식 채점 파일이 모두 있는지 먼저 확인합니다.
+
+```bash
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --session EN2002a
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle
+```
+
 ```bash
 python tools/fetch_dataset.py locks/ami-dev-ihm.json "$r/data/ami-dev/shards"
 "$r/env/data/bin/python" tools/prepare_ami.py "$r/data/ami-dev/shards" "$r/data/ami-dev" --split dev
@@ -353,8 +360,10 @@ python3 tools/recover_spatex_demo_audio.py --reassembled "$r/outputs/new-spatex-
 CUDA_VISIBLE_DEVICES= "$r/env/diarizen-independent/bin/python" recipes/diarizen_sox_segment_probe.py
 "$r/env/lseend/bin/python" tools/compare_lseend_speaker_bounds.py
 "$r/env/community/bin/python" tools/verify_community_ami.py sdm
+"$r/env/community-independent/bin/python" tools/verify_community_native_trace.py community-native-trace-pilot "$r/outputs/new-community-trace-check.json" --control community-native-pilot
 CUDA_VISIBLE_DEVICES= "$r/env/nemotron/bin/python" tools/verify_nemo_native_scores.py nemo-ihm-0.32 "$r/outputs/new-nemo-native-score.json"
 CUDA_VISIBLE_DEVICES= "$r/env/nemotron/bin/python" tools/compare_nemo_repeat_tensors.py nemo-ali-far-1.04 nemo-independent-ali-far-1.04
+python tools/verify_nemo_public_runs.py
 python tools/verify_moss_movie_errors.py
 "$r/env/community/bin/python" tools/verify_msd_speaker_assignments.py
 python tools/verify_msd_reference_releases.py

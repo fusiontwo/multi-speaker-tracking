@@ -26,8 +26,13 @@ def prepare_masks(suffix,n,ref,dest):
     masks=root/'outputs'/name
     manifest=root/'data/manifests-diar'/('independent-'+suffix+'.jsonl.gz')
     if suffix in ('ami-sdm','nsf') and not (masks/'dscore.txt').is_file():return None
-    if suffix=='ami-ihm' and not (masks/'recordings.json').is_file():
-        logged(name,['flock',root/'large-gpu.lock',segmenter,base/'recipes/ami.py','diarizen','ihm',masks,'--inference-only','--diarizen-batch','4'])
+    if suffix=='ami-ihm':
+        receipt=masks/'recordings.json'
+        if not receipt.is_file() or len(json.loads(receipt.read_text()))<n:
+            cmd=['flock',root/'large-gpu.lock',segmenter,base/'recipes/ami.py','diarizen','ihm',masks,'--inference-only','--diarizen-batch','4']
+            if (masks/'command.json').is_file():
+                cmd.append('--resume')
+            logged(name,cmd)
     if suffix not in known and not (masks/'recordings.json').is_file():
         logged(name,[decoder,base/'recipes/dicow_mixture_masks.py',ref,masks,'--expected',n,'--worker-python',segmenter],
                dict(env,CUDA_VISIBLE_DEVICES=''))
@@ -54,6 +59,8 @@ while jobs:
         dest=root/'outputs'/name
         if verify_run(dest,ref,n,'dicow-independent',mask) is not None:continue
         cmd=[decoder,base/'recipes/dicow_batches.py',ref,dest,'--expected',n,'--group-size',1 if n<=160 else 32]
+        if suffix in ('ami-ihm','ami-sdm'):
+            cmd.append('--whole-benchmark-lease')
         if mask:
             aligned=prepare_masks(suffix,n,ref,dest)
             if aligned is None:

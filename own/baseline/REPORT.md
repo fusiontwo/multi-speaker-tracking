@@ -62,11 +62,22 @@ SDM 1.04초에서는 두 실행 모두 DER 12.86302%로 허용 오차에 들었�
 
 ## 전사·화자 질의응답
 
-**DiCoW v3.3 Turbo.** 공식 ASR 디코더는 beam 5, CTC 가중치 0.2, tcpWER 시간 collar 5초를 사용합니다. AMI 원거리 회의 EN2002a에서 정답 화자 구간으로 7,864단어 중 1,698개 오류(21.59207%), DiariZen 구간으로 2,112개 오류(26.85656%)를 측정했습니다. 전체 16건의 tcpWER는 집계가 남았습니다. 그 앞단의 화자 마스크 DER은 AMI SDM 전체에서 10.40%(논문 10.4%), LibriSpeechMix 2화자 2,620개에서 13.19%(논문 13.2%)였습니다. [디코더 및 채점 명령](README.md) · [데이터셋별 화자 마스크](evidence/inputs/dicow-diarization-intermediates.json)
+DiCoW v3.3의 원거리 AMI·DiariZen 조건은 논문 Table 1에 18.6%, 체크포인트 카드에 18.7%로 표시됩니다. 결과표의 기준은 논문 18.6%입니다. 조회 시점의 EMMA 공개 단일 채널 정답 화자 표에는 별도 모델 SE-DiCoW 한 행이 있었고, 추정 화자 표는 비어 있었습니다. [논문 20개 지표와 배포 카드 대조](evidence/inputs/dicow-published-targets.json) · [논문](https://arxiv.org/abs/2601.19194v1) · [체크포인트 카드](https://huggingface.co/BUT-FIT/DiCoW_v3_3/blob/c34b64d9a9c5148c65fd355bb188d60343a6b44f/README.md)
+
+**DiCoW v3.3 Turbo.** 공식 ASR 디코더는 beam 5, CTC 가중치 0.2, tcpWER 시간 collar 5초를 사용합니다. AMI 16개 회의의 원거리·혼합 헤드셋 조건은 11,589개 정답 구간의 시간, 화자, 단어 및 단어 정렬이 모두 같습니다. EN2002a 한 회의의 정답 7,864단어에 대해 별도 환경에서 cpWER와 tcpWER의 삽입·삭제·치환 수도 검산했습니다. 정답 화자 구간을 사용한 헤드셋 tcpWER는 16.88708%(1,328개 오류), 원거리 마이크는 21.59207%(1,698개)였습니다. 원거리 마이크에 DiariZen 구간을 사용하면 26.85656%(2,112개)였습니다. 전체 16건의 tcpWER는 집계가 남았습니다. 그 앞단의 화자 마스크 DER은 AMI SDM 전체에서 10.40%(논문 10.4%), LibriSpeechMix 2화자 2,620개에서 13.19%(논문 13.2%)였습니다. [헤드셋 원음과 오류 수](evidence/inputs/dicow-ami-ihm-oracle-ctc-EN2002a-word-errors.json) · [원거리 정답 화자 조건](evidence/inputs/dicow-ami-sdm-oracle-ctc-EN2002a-word-errors.json) · [원거리 DiariZen 화자 조건](evidence/inputs/dicow-ami-sdm-diar-ctc-EN2002a-word-errors.json) · [데이터셋별 화자 마스크](evidence/inputs/dicow-diarization-intermediates.json)
 
 **MOSS-Transcribe-Diarize.** Movies 800개를 논문 부록의 지시문으로 원음부터 전사했습니다. 시간 표식 정답에서 CER 8.18927%(논문 6.36%, +1.82927%p), cpCER 15.85579%(논문 12.76%, +3.09579%p)였습니다. 같은 원음으로 배포된 시간 표식 없는 정답의 값은 각각 8.17030%, 14.46482%입니다. 한 녹음에서 모델이 같은 발화를 반복해 공식 기본 상한인 5,120토큰에 도달했고, 이 녹음이 전체 CER 오류 5,154개 중 1,703개를 차지했습니다. 빈 정답 16건의 CER 오류 합계는 15개입니다. MeetEval로 두 배포 주석을 다시 채점했을 때 800건 각각의 CER·유효 cpCER 오류 수가 기존 계산과 일치했습니다. 저자의 녹음별 예측은 확인되지 않았습니다. [채점기별 오류 수](evidence/inputs/moss-movies-scorer-parity.json) · [녹음별 오류 기여도](evidence/inputs/moss-movies-error-counts.json) · [두 정답 배포본 대조](evidence/inputs/moss-movies-references.json) · [시간 길이 검산](evidence/inputs/moss-duration-basis.json)
 
-Podcast 25편의 첫 실행은 CER 31.73456%(논문 5.97%, +25.76456%p), cpCER 32.58155%(7.37%, +25.21155%p)였습니다. 두 지표의 차이는 0.84698%p로 논문의 1.40%p보다 0.55302%p 작았습니다. 19편에서 전사의 마지막 완결 구간이 정답보다 1분 이상 일찍 끝났고, 요청한 65,536토큰을 소진한 녹음은 없었습니다. 정답 838,978자에서 CER 오류는 266,246개였습니다. 독립 문자 정렬 한 가지에서 삭제 225,747개 중 205,566개가 마지막 완결 전사 시점 이후에 시작하는 정답 구간에 속했습니다. 협력 프로젝트의 채점값과 부록 정규화 적용값의 CER 차이는 0.00139%p 미만이었습니다. 공개 저장소에서도 긴 전사의 조기 종료가 보고됐습니다. 이번 첫 실행의 마지막 토큰 ID와 논문 실험의 에피소드별 출력은 미확인입니다. [25편의 길이·오류·해시 검산](evidence/inputs/moss-podcast-extent.json) · [OpenMOSS 이슈와 개발자 답변](https://github.com/OpenMOSS/MOSS-Transcribe-Diarize/issues/26#issuecomment-5065836718)
+Podcast 25편의 첫 실행은 CER 31.73456%(논문 5.97%, +25.76456%p), cpCER 32.58155%(7.37%, +25.21155%p)였습니다. 두 지표의 차이는 0.84698%p로 논문의 1.40%p보다 0.55302%p 작았습니다. 마지막 완결 전사와 정답의 종료 시각을 에피소드별로 비교했습니다.
+
+| 마지막 완결 전사와 정답의 시간 차이 | 에피소드 | CER | cpCER | 문자 오류 / 정답 문자 |
+|---|---:|---:|---:|---:|
+| 60초 이내 | 6 | 14.26266% | 17.01101% | 20,151 / 141,285 |
+| 60초 초과 | 19 | 35.27268% | 35.73463% | 246,095 / 697,693 |
+
+요청한 65,536토큰을 소진한 녹음은 없었습니다. 독립 문자 정렬 한 가지에서 삭제 225,747개 중 205,566개가 마지막 완결 전사 시점 이후에 시작하는 정답 구간에 속했습니다. 공식 구간 파서가 끝 시각 없이 남겨 둔 마지막 글자는 19편에서 합계 386자였습니다. 실제 채점기는 이 글자까지 포함했습니다. 이 386자를 모두 제외해도 전체 CER이 달라질 수 있는 상한은 0.04601%p입니다. 협력 프로젝트의 채점값과 부록 정규화 적용값의 CER 차이는 0.00139%p 미만이었습니다. 공개 저장소에서도 긴 전사의 조기 종료가 보고됐습니다. 이번 첫 실행의 마지막 토큰 ID와 논문 실험의 에피소드별 출력은 미확인입니다. [25편의 길이·오류·해시 검산](evidence/inputs/moss-podcast-extent.json) · [OpenMOSS 이슈와 개발자 답변](https://github.com/OpenMOSS/MOSS-Transcribe-Diarize/issues/26#issuecomment-5065836718)
+
+25개 원음 WAV의 1,066,610,416샘플을 배포 전처리기의 30초 창으로 나누면 2,234개 창입니다. 각 녹음의 전체 길이와 시간 표식으로 복원한 입력 토큰 수가 첫 실행의 25개 기록과 모두 일치했습니다. 첫 녹음에서는 99개 창 전체를 실제 전처리기에 통과시켰고, 39,270개 입력 토큰과 창별 오디오 토큰 수까지 대조했습니다. [25편의 입력 길이](evidence/inputs/moss-podcast-inputs.json) · [첫 원음의 전체 전처리 검산](evidence/inputs/moss-podcast-inputs-pilot.json)
 
 **Dixtral.** NSF-QA 원음 160개에서 379명과 두 마이크 조건의 요약 758개를 생성했습니다. 각 요약의 참조 5개를 채점한 ROUGE-L은 38.27549점(논문 41.4점, −3.12451점)입니다. 참조별 3,790개 점수를 두 계산법으로 확인한 최대 차이는 1.12×10⁻¹⁶이었습니다. 같은 화자·같은 정답으로 두 마이크 녹음을 모두 GPU에서 처리한 330쌍에서 ROUGE-L의 평균 절대차는 6.25441점이었습니다. Table 4의 내용·감정·성별 질의 12,112개는 별도 평가이며 논문의 Gemini 판정 프롬프트가 공개 자료에서 확인되지 않았습니다. [요약 채점 검산](evidence/inputs/dixtral-summary-rouge.json) · [QA 대상 목록](evidence/inputs/dixtral-eval-roster.json)
 

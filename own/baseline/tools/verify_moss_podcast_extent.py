@@ -5,6 +5,7 @@ import importlib.metadata
 import json
 from pathlib import Path
 import re
+import statistics
 import sys
 
 from moss_runs import base, root, read_run, targets
@@ -90,6 +91,9 @@ for item in data['inputs']:
     ref_end = max(b for _,b,_ in turns)
     assert ref_end==bounds[uid]['end']
     pred_end = max(s['end'] for s in record['segments'] if s['end'] is not None)
+    words = normalized(record['raw_text'])
+    parsed_words = ''.join(normalized(s['text']) for s in record['segments'])
+    assert words.startswith(parsed_words)
     after = [words for start,_,words in turns if start>pred_end]
     assert len(normalized(expected))==stats[uid]['cer_chars'] and stats[uid]['cp_valid']
     alignment = align(expected,record['raw_text'],turns,pred_end)
@@ -105,6 +109,7 @@ for item in data['inputs']:
                      predicted_chars=len(normalized(record['raw_text'])),cer_errors=stats[uid]['cer_errors'],
                      cp_chars=stats[uid]['cp_chars'],cp_errors=stats[uid]['cp_errors'],prompt_tokens=g['prompt_tokens'],
                      generated_tokens=g['generated_tokens'],max_new_tokens=g['max_new_tokens'],observed=g.get('observed'),alignment=alignment,
+                     scored_suffix_chars_beyond_parser=len(words)-len(parsed_words),
                      ends_with_numeric_timestamp=bool(re.search(r'\[\d+(?:\.\d+)?\]\s*$',record['raw_text'])))
 
 assert len(rows)==(1 if args.pilot else 25)
@@ -127,6 +132,24 @@ report = dict(run=run,score_sha256=hashlib.sha256(score.read_bytes()).hexdigest(
               scorer_revision=lock['revision'],alignment_engine='edlib '+importlib.metadata.version('edlib'),recordings=len(rows),metrics=metrics,
               published=targets['google'],difference_pp=[v-p for v,p in zip(metrics,targets['google'],strict=True)],
               totals=total,rows=rows)
+groups = {}
+for label,early in [('gap_at_most_60s',False),('gap_over_60s',True)]:
+    part=[r for r in rows.values() if (r['reference_minus_prediction_end']>60)==early]
+    if not part:
+        continue
+    counts={k:sum(r[k] for r in part) for k in ('cer_chars','cp_chars','cer_errors','cp_errors')}
+    groups[label]=dict(recordings=len(part),**counts,cer_percent=100*counts['cer_errors']/counts['cer_chars'],
+                       cp_cer_percent=100*counts['cp_errors']/counts['cp_chars'],
+                       deletions=sum(r['alignment']['deletions'] for r in part))
+assert sum(v['cer_errors'] for v in groups.values())==total['cer_errors']
+report['coverage_groups']=groups
+suffix_chars = sum(r['scored_suffix_chars_beyond_parser'] for r in rows.values())
+report['parser_comparison'] = dict(scored_suffix_chars=suffix_chars,
+    max_cer_difference_pp=100*suffix_chars/total['cer_chars'],
+    files_with_suffix=sum(r['scored_suffix_chars_beyond_parser']>0 for r in rows.values()),
+    meaning='The published scorer received the raw decoded text. Parsed segment text is its normalized prefix for each recording.')
+report['unweighted_recording_average']=dict(cer_percent=statistics.mean(100*r['cer_errors']/r['cer_chars'] for r in rows.values()),
+                                           cp_cer_percent=statistics.mean(100*r['cp_errors']/r['cp_chars'] for r in rows.values()))
 if not args.pilot:
     name = 'moss-podcast'+('-independent' if args.independent else '')+'-extent.json'
     (base/'evidence/inputs'/name).write_text(json.dumps(report,indent=2)+'\n')

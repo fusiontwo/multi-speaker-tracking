@@ -234,3 +234,5 @@ LS-EEND의 AMI 시험 16개도 공식 Lightning 경로에서 끝까지 평가했
 Community-1의 AVA-AVD 입력 54건에 대해 저자의 발화 경계 클립과 배포 평가의 300초 고정창이 겹치는 255,467,929개 PCM 샘플을 직접 대조했습니다. 모든 샘플이 일치했습니다. 고정창 밖에 놓인 샘플 112개까지 포함하면 저자 경계의 FLAC 54건을 원래 SHA-256과 동일하게 복원할 수 있습니다. [클립별 시작 샘플·길이·해시](evidence/inputs/ava-clipping-pcm.json)
 
 SPATEX Table 3의 고정 배열 학습 모델은 별도 가중치 `97.pt`를 사용했습니다. 저자 저장소의 이전 커밋에는 장면 500개별 결과가 남아 있고, 합계는 논문의 SI-SNRi 13.22 dB, ΔIPD 0.627, ΔITD 4.75와 표기 정밀도까지 일치합니다. 공개 이력의 일곱 커밋에서 찾은 모델 파일은 가변 배열 학습용 epoch 85 하나였습니다. 고정 배열 가중치가 필요한 이 조건은 `BLOCKED`입니다. Table 1의 네 학습 변형도 공개 설정·저자 집계와 실제 배포된 가중치를 구분해 기록했습니다. [공식 파일 이력과 표별 근거](evidence/inputs/spatex-checkpoint-coverage.json)
+
+Community-1의 공식 benchmark는 원음 추론 직후의 시간 정밀도로 DER을 계산하고 전체 분할 끝에서 CSV를 씁니다. 재부팅으로 일부 회의의 정확한 채점 내역을 잃은 뒤, 새 실행에서는 공식 채점이 끝난 각 녹음의 원래 구간·트랙·화자와 시간 성분을 즉시 저장합니다. MSDWild 02944의 원음 20.15494초를 다시 넣은 시험에서 관측 코드를 넣기 전후의 RTTM과 공식 CSV가 각각 바이트 단위로 일치했습니다. 별도로 설치한 채점기가 보존된 원래 시간 구간으로 복원한 DER은 23.69818%였고 모든 성분이 일치했습니다. [원음과 채점 성분 해시](evidence/inputs/community-native-trace-pilot.json) · [관측 코드](recipes/community_native_trace.py)

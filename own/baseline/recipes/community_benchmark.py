@@ -18,6 +18,7 @@ import torch
 import yaml
 from pyannote.audio.__main__ import benchmark, Device, NumSpeakers, Subset
 from pyannote.audio.core.task import Problem, Resolution, Specifications
+from community_native_trace import trace_native_scores
 
 BASE = Path(__file__).resolve().parents[1]
 ROOT = (BASE / '.artifacts').resolve()
@@ -86,6 +87,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('mode', choices=COUNTS)
     p.add_argument('output', type=Path)
+    p.add_argument('--record-native-details', action=argparse.BooleanOptionalAction, default=None,
+                   help='Preserve full-precision scoring intervals and errors for each new raw run (default enabled).')
     p.add_argument('--pilot', action='store_true', help='only the shortest recording of at least 15 seconds')
     p.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')
     p.add_argument('--microphone1-wav', action='store_true', help='decode AISHELL channel one into a seekable PCM file')
@@ -101,9 +104,13 @@ def main():
         if (dest/'score.json').is_file():
             saved = read(dest/'protocol.json')
             assert saved['mode'] == args.mode and saved['pilot'] == args.pilot
+            if args.record_native_details:
+                assert saved.get('record_native_details')
             if args.mode == 'aishell4':
                 assert saved['audio_channel'] == 0
             return
+        if args.record_native_details is None:
+            args.record_native_details = True
         workspace = tempfile.TemporaryDirectory(prefix='community-mic1-', dir='/dev/shm') if args.microphone1_wav else nullcontext()
         with workspace as tmp:
             run(args, dest, Path(tmp) if tmp else None)
@@ -183,6 +190,8 @@ def run(args,dest,scratch):
                   mode=args.mode, pilot=args.pilot, records=len(records), device=args.device,
                   metric='DiarizationErrorRate', num_speakers='auto', optimize=False,
                   registry_sha256=digest(registry), uem_sha256=digest(folder/'test.uem'))
+    if args.record_native_details:
+        config['record_native_details'] = True
     if args.mode == 'aishell4':
         config['audio_channel'] = test['channel']
         config['seekable_microphone1'] = args.microphone1_wav
@@ -193,7 +202,8 @@ def run(args,dest,scratch):
     kwargs = dict(pipeline=str(ROOT/'models/community'),protocol=protocol,into=dest,subset=Subset.test,
                   device=Device(args.device),registry=registry,num_speakers=NumSpeakers.AUTO,
                   cache=None,optimize=False,progress=False,per_file=True)
-    with torch.serialization.safe_globals([Problem, Resolution, Specifications]):
+    trace = trace_native_scores(release, dest/'native-details') if args.record_native_details else nullcontext()
+    with torch.serialization.safe_globals([Problem, Resolution, Specifications]), trace:
         benchmark(**kwargs)
     name = protocol+'.test'
     report = pd.read_csv(dest/(name+'.csv'), header=[0,1], index_col=0)
@@ -202,6 +212,15 @@ def run(args,dest,scratch):
     score = float(total[('diarization error rate','%')])
     for r in records:
         uid = r['uri']
+        if args.record_native_details:
+            details = dest/'native-details'/(uid+'.json')
+            observed = read(details)
+            assert observed['uri'] == uid
+            for component in ('total','false alarm','missed detection','confusion','correct'):
+                # The official CSV orders the component's duration before its percentage.
+                seconds = report[component].iloc[:, 0].at[uid]
+                assert np.isclose(observed['components'][component], seconds, rtol=1e-12, atol=1e-10)
+            r['unrounded_annotation_and_score_sha256'] = digest(details)
         r['output_sha256'] = digest(dest/name/'rttm'/(uid+'.rttm'))
         r['observation_file'] = str(Path(name)/'rttm'/(uid+'.rttm'))
     (dest/'recordings.json').write_text(json.dumps(records,indent=2)+'\n')
