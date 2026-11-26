@@ -196,6 +196,14 @@ for channel,dataset,ref,expected_n in selected('community',[('aishell4','AISHELL
         elif channel=='voxconverse':
             files=json.loads((ROOT/'data/voxconverse/manifest.json').read_text())
             hashes={r['uid']:r['lossless_sha256'] for r in files}
+            wavs=json.loads((BASE/'evidence/inputs/voxconverse-original-pcm.json').read_text())['recordings']
+            assert hashes.keys()==wavs.keys()
+            for r in records:
+                uid=r['uri']
+                assert hashes[uid]==wavs[uid]['inference_flac_sha256']
+                if r['input_sha256']==wavs[uid]['original_wav_sha256']:
+                    hashes[uid]=wavs[uid]['original_wav_sha256']
+                    assert file_hash(ROOT/'data/voxconverse/published-wav'/(uid+'.wav')) == hashes[uid]
         else:
             corpus=ROOT/'data/ava-avd/fixed-window' if channel=='ava' else ROOT/'data/diarization-benchmarks'/channel
             files=json.loads((corpus/'manifest.json').read_text())

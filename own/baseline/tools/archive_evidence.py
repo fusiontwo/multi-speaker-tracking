@@ -60,9 +60,10 @@ def archive(name,members,baseline):
     return sorted(checks,key=lambda row:row['member'])
 
 members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
-handoff = root/'staging/diarizen-msdwild-device-handoff.py'
-if handoff.is_file():
-    members.append((str(handoff.relative_to(root)),handoff,False))
+for name in ('diarizen-msdwild-device-handoff.py','diarizen-alimeeting-ava-continuation.py'):
+    handoff = root/'staging'/name
+    if handoff.is_file():
+        members.append((str(handoff.relative_to(root)),handoff,False))
 for pattern in ('*/recordings-cpu-prefix.json','community-benchmark-aishell4/microphone1-*.json'):
     for p in (root/'outputs').glob(pattern):
         members.append((str(p.relative_to(root)),p,False))

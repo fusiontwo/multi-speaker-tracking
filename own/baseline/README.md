@@ -277,6 +277,10 @@ python tools/verify_lseend_rosters.py
 python tools/fetch_dataset.py locks/voxconverse-audio.json "$r/data/voxconverse"
 "$r/env/data/bin/python" tools/prepare_voxconverse.py
 "$r/env/data/bin/python" tools/verify_voxconverse_archive.py
+"$r/env/data/bin/python" tools/restore_voxconverse_wavs.py --pilot
+"$r/env/data/bin/python" tools/restore_voxconverse_wavs.py
+"$r/env/community/bin/python" recipes/community_benchmark.py voxconverse "$r/outputs/community-vox-publisher-wav-pilot" --pilot --device cpu
+"$r/env/community-independent/bin/python" tools/verify_community_vox_inputs.py
 "$r/env/community/bin/python" recipes/community_benchmark.py voxconverse "$r/outputs/new-community-vox"
 "$r/env/community/bin/python" tools/verify_diarization_protocol.py
 "$r/env/data/bin/python" tools/prepare_ali_mhm.py

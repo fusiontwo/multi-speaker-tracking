@@ -46,11 +46,23 @@ def inputs(mode):
             yield uid, data/'ami'/r['file'], r['sha256'], protocol/'only_words/rttms/test'/(uid+'.rttm'), protocol/'uems/test'/(uid+'.uem')
     elif mode == 'voxconverse':
         folder = data / mode
+        original = folder/'published-wav/verified.json'
+        wavs = {}
+        if original.is_file():
+            receipt = read(original)
+            publisher = BASE/'evidence/inputs/voxconverse-original-pcm.json'
+            assert receipt['original_member_checksums_sha256'] == digest(publisher)
+            expected = read(publisher)['recordings']
+            wavs = {uid:r['original_wav_sha256'] for uid,r in expected.items()}
+            assert len(wavs) == receipt['recordings'] == 232 and wavs == receipt['files']
         for r in read(folder/'manifest.json'):
             uid = r['uid']
             ref = folder/'refs'/(uid+'.rttm')
             assert digest(ref) == r['reference_sha256']
-            yield uid, folder/'audio'/(uid+'.flac'), r['lossless_sha256'], ref, None
+            if wavs:
+                yield uid, folder/'published-wav'/(uid+'.wav'), wavs[uid], ref, None
+            else:
+                yield uid, folder/'audio'/(uid+'.flac'), r['lossless_sha256'], ref, None
     elif mode == 'aishell4':
         for r in read(BASE/'locks/aishell4.json')['files']:
             audio = data/mode/r['rfilename']
