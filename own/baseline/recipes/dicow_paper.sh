@@ -54,6 +54,9 @@ runner=("$python_bin")
 if [[ -n "${DICOW_CUDA_MEMORY_FRACTION:-}" ]]; then
     runner+=("$base/recipes/dicow_bounded_gpu.py")
 fi
+if [[ -n "${DICOW_BATCH_CHECKPOINTS:-}" ]]; then
+    runner+=("$base/recipes/dicow_batch_checkpoints.py")
+fi
 if [[ ${DICOW_CACHE_CUT_FEATURES:-0} == 1 ]]; then
     runner+=("$base/recipes/dicow_cached_eval.py")
 fi

@@ -24,6 +24,7 @@ parser.add_argument('output',type=Path)
 parser.add_argument('--expected',type=int,required=True)
 parser.add_argument('--group-size',type=int,default=32)
 parser.add_argument('--diarization',type=Path)
+parser.add_argument('--checkpoint-speaker-batches',action='store_true',help='Save verified native prediction batches inside each environment and recording group.')
 parser.add_argument('--whole-benchmark-lease',action='store_true',help='Run the remaining groups consecutively on the same GPU lease.')
 parser.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock')
 parser.add_argument('--while-process',action='append',type=int,default=[],help='Return 75 at a group boundary if any named colocated job ends.')
@@ -139,9 +140,13 @@ for start,end in native_batches(inputs,args.group_size):
                 write(hyp,[hyps[k] for k in ids])
                 command.append(str(hyp))
             (attempt/'command.json').write_text(json.dumps(command,indent=2)+'\n')
+            environment=dict(os.environ,DICOW_PYTHON=sys.executable)
+            if args.checkpoint_speaker_batches:
+                pilot=json.loads((base/'evidence/inputs/dicow-batch-checkpoint-pilot.json').read_bytes())
+                assert pilot['wrapper_sha256']==file_sha(base/'recipes/dicow_batch_checkpoints.py')
+                environment['DICOW_BATCH_CHECKPOINTS']=str(work/'speaker-batches')
             with (attempt/'decode.log').open('x') as log:
-                run=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,
-                                   env=dict(os.environ,DICOW_PYTHON=sys.executable))
+                run=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,env=environment)
         if run.returncode:
             (attempt/'failed.json').write_text(json.dumps({'returncode':run.returncode})+'\n')
             raise SystemExit(run.returncode)

@@ -842,3 +842,21 @@ JAX_PLATFORMS=cpu "$py" recipes/phasecoder_release_layout.py rsl_dev_local "$out
 JAX_PLATFORMS=cpu "$py" recipes/phasecoder_release_layout.py rsl_dev_local "$out" --fractional-pcm --raw-directory "$raw"
 python tools/verify_phase_rsl_local_members.py "$raw"
 ```
+
+DiCoW의 중간 저장은 두 화자씩 생성한 정수 토큰·라벨과 입력 특징·마스크를 묶어 검증합니다. 독립 환경은 별도의 디렉터리에 자체 생성한 토큰을 저장합니다. 아래 명령은 AMI 복구 실험과 이미 양쪽 설치에서 원음 추론을 마친 LibriSpeechMix 앞부분을 대조합니다.
+
+```bash
+python tools/verify_dicow_batch_checkpoints.py
+python tools/verify_dicow_lsmix_independent.py --count 128
+```
+
+PhaseCoder의 RSL2019 재생 채널과 원시 마이크의 신호 레벨은 복원한 시험 WAV 80개에서, ArrayDPS의 가이던스 기울기는 동일한 원음과 첫 확산 입력에서 검증합니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/phasecoder-independent/bin/python" tools/verify_phase_rsl_playback.py
+py="$r/env/arraydps-independent/bin/python"
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_guidance_control.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_guidance_control.py --release-guidance
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_guidance_control.py --compare
+```

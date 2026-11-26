@@ -13,6 +13,7 @@ parser.add_argument('--datasets',nargs='+',choices=[c[1] for c in conditions],
                     help='Run only these official splits, in the configured evaluation order.')
 parser.add_argument('--wait-inputs',action='store_true',help='Wait for a cutset or WHAM! audio being restored by another process.')
 parser.add_argument('--cache-cut-features',action='store_true',help='Reuse identical per-recording input features across adjacent evaluation speakers.')
+parser.add_argument('--checkpoint-speaker-batches',action='store_true',help='Resume interrupted native speaker batches within this primary installation.')
 args = parser.parse_args()
 mask = args.mode != 'oracle'
 env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1', HF_HUB_OFFLINE='1')
@@ -29,6 +30,8 @@ for _, suffix, n, _, _, stem in conditions:
         continue
     cmd = [decoder, base / 'recipes/dicow_batches.py', ref, dest, '--expected', str(n),
            '--group-size', '1' if n <= 160 else '32']
+    if args.checkpoint_speaker_batches:
+        cmd.append('--checkpoint-speaker-batches')
     if args.wait_inputs and suffix.endswith('-both'):
         noise = root/'data/wham-test'
         while not (noise/'manifest.json').is_file():

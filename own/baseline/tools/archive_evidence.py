@@ -72,7 +72,7 @@ for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.js
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink() and not temporary_trial(p):
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
-for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','cuda-memory.json','*.decode.json','*.completed.json','pilot-command.json','single-active-centroid*-diagnostic.json','resampling-control.json'):
+for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','cuda-memory.json','decoder-placement.json','placement-implementation.py','*.decode.json','*.completed.json','pilot-command.json','single-active-centroid*-diagnostic.json','resampling-control.json'):
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,False))
@@ -106,9 +106,16 @@ for folder in [*(root/'outputs').glob('spatex-figure2-*'), *(root/'outputs').glo
                  'raw-origin.json','raw-resume-pilot.json','raw-resumption.json'):
         for p in folder.rglob(name):
             members.append((str(p.relative_to(root)),p,False))
-for name in ('reused-group.json','batch-order-superseded.json'):
+for name in ('reused-group.json','batch-order-superseded.json','batch-origins.jsonl'):
     for p in (root/'outputs').glob('dicow-*/**/'+name):
         members.append((str(p.relative_to(root)),p,False))
+for folder in (root/'outputs').glob('dicow-*/group-*/speaker-batches'):
+    for p in folder.glob('*.json'):
+        members.append((str(p.relative_to(root)),p,False))
+for p in (root/'outputs').glob('dicow-batch-checkpoint-ami-control*/steps/*.json'):
+    members.append((str(p.relative_to(root)),p,False))
+for p in (root/'outputs').glob('phase-rsl-dev-local-independent*/raw-members.json'):
+    members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
 for folder in (root/'outputs').glob('dixtral-*'):

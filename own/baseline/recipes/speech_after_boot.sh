@@ -101,17 +101,43 @@ case "$job" in
         python -u tools/run_nemo_latencies.py ali-near sdm ihm nsf-sc "${repeat[@]}"
         python tools/results.py --model nemotron
         ;;
+    nemo-nsf-mhm)
+        source_dir="$base/../data/notsofar/raw/benchmark-datasets/eval_set/240825.1_eval_full_with_GT"
+        if [[ -d $source_dir ]]; then python tools/restore_nsf_close.py "$source_dir"; fi
+        python tools/fetch_dataset.py locks/nsf-close.json "$root/data/nsf-close" --workers 3
+        "$data_python" tools/prepare_nsf_mhm.py
+        python tools/run_nemo_latencies.py nsf-mhm
+        python tools/run_nemo_latencies.py nsf-mhm --independent
+        python tools/results.py --model nemotron
+        ;;
     dicow-ami-primary|dicow-ami-independent)
         export DICOW_COMPACT_CTC=1
         if [[ $role == primary ]]; then
-            python -u tools/run_dicow_primary.py oracle --datasets ami-ihm --wait-inputs
+            python -u tools/run_dicow_primary.py oracle --datasets ami-ihm --wait-inputs --checkpoint-speaker-batches
         else
-            "$root/env/dicow-independent/bin/python" -u recipes/dicow_batches.py "$root/data/manifests/ami/ami-ihm-mix_cutset_test.jsonl.gz" "$out/dicow-independent-ami-ihm-oracle-native" --expected 16 --group-size 1
+            "$root/env/dicow-independent/bin/python" -u recipes/dicow_batches.py "$root/data/manifests/ami/ami-ihm-mix_cutset_test.jsonl.gz" "$out/dicow-independent-ami-ihm-oracle-native" --expected 16 --group-size 1 --checkpoint-speaker-batches
             python tools/results.py --model dicow
         fi
         ;;
     dicow-mixtures-primary)
-        DICOW_COMPACT_CTC=1 python -u tools/run_dicow_primary.py oracle --datasets lsmix-1 lsmix-2 lsmix-3 libri2-clean libri3-clean --cache-cut-features --wait-inputs
+        DICOW_COMPACT_CTC=1 python -u tools/run_dicow_primary.py oracle --datasets lsmix-1 lsmix-2 lsmix-3 libri2-clean libri3-clean --cache-cut-features --wait-inputs --checkpoint-speaker-batches
+        ;;
+    dicow-lsmix1-independent)
+        export DICOW_COMPACT_CTC=1 DICOW_CACHE_CUT_FEATURES=1
+        "$root/env/dicow-independent/bin/python" -u recipes/dicow_batches.py "$root/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-1mix.jsonl.gz" "$out/dicow-independent-lsmix-1-oracle-native" --expected 2620 --group-size 32 --checkpoint-speaker-batches
+        python tools/results.py --model dicow
+        ;;
+    dicow-wham-inputs)
+        "$data_python" -u tools/prepare_wham_test.py
+        for speakers in 2 3; do
+            "$root/env/dicow-paper/bin/python" tools/restore_dicow_librimix_noise.py "$speakers" --restore-only
+        done
+        ;;
+    dicow-noisy-primary)
+        DICOW_COMPACT_CTC=1 python -u tools/run_dicow_primary.py oracle --datasets libri2-both libri3-both --cache-cut-features --wait-inputs --checkpoint-speaker-batches
+        ;;
+    dixtral-asr-primary|dixtral-asr-independent)
+        python -u tools/run_dixtral_asr.py lsmix-1 ami-sdm nsf lsmix-2 lsmix-3 "${repeat[@]}"
         ;;
     spatex-fixed|spatex-matched)
         if [[ $job == spatex-fixed ]]; then

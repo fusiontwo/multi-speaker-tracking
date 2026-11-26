@@ -123,6 +123,10 @@ def restore_noise_inputs(suffix, reference, python):
                 return
 
 def verify_decoder_inputs(part,reference,subset,aligned):
+    if (part/'decode/batch-origins.jsonl').is_file():
+        from verify_dicow_batch_checkpoints import check_trace
+        batch_inputs=cuts(part/'diarization.jsonl.gz') if aligned else subset
+        check_trace(part/'decode',part.parent/'speaker-batches',len(speaker_pairs(batch_inputs)),part.parent)
     config_file,=(part/'decode').rglob('.hydra/config.yaml')
     config=yaml.safe_load(config_file.read_bytes())
     training=config['training']

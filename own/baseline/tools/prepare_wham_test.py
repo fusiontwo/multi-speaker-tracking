@@ -2,19 +2,21 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import fcntl
+import gzip
 import hashlib
 import io
 import json
 from pathlib import Path
 import struct
 import tempfile
-import time
 import zlib
 
 import numpy as np
 import requests
 import soundfile as sf
-from remotezip import RemoteZip
+from zipfile import ZipInfo
+
+from verify_audio_archive import fetch_range
 
 root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 out=root/'data/wham-test'
@@ -35,12 +37,32 @@ if manifest.is_file():
     expected=Path(__file__).resolve().parents[1]/'evidence/inputs/dicow-libri2-both-waveforms.json'
     if expected.is_file():
         assert hashlib.sha256(manifest.read_bytes()).hexdigest()==json.loads(expected.read_bytes())['raw_wham_manifest_sha256']
-with RemoteZip(url,initial_buffer_size=6<<20,support_suffix_range=False,timeout=60) as archive:
-    entries=sorted([i for i in archive.infolist() if i.filename.startswith('wham_noise/tt/') and i.filename.endswith('.wav')],key=lambda x:x.header_offset)
-assert len(entries)==len({e.filename for e in entries})==3000
+archive_lock=Path(__file__).resolve().parents[1]/'locks/wham-test-zip.json.gz'
+directory=json.loads(gzip.decompress(archive_lock.read_bytes()))
+assert directory['url']==url
+with requests.get(url,headers={'Range':'bytes=-8192','Accept-Encoding':'identity'},timeout=(15,45)) as end_of_zip:
+    size=directory['zip_bytes']
+    assert end_of_zip.status_code==206 and end_of_zip.headers['Content-Range']==f'bytes {size-8192}-{size-1}/{size}'
+    assert end_of_zip.headers['ETag']==directory['etag']
+    trailer=end_of_zip.content
+    assert len(trailer)==8192 and trailer[-22:-18]==b'PK\x05\x06' and trailer[-2:]==b'\0\0'
+entries=[]
+original_sha={}
+for entry in directory['entries']:
+    name=entry['name']
+    assert name.startswith('wham_noise/tt/') and name.endswith('.wav') and name not in original_sha
+    item=ZipInfo(name)
+    item.header_offset=entry['offset']
+    item.file_size=entry['size']
+    item.compress_size=entry['compressed']
+    item.compress_type=entry['method']
+    item.CRC=entry['crc32']
+    entries.append(item)
+    original_sha[name]=entry['original_sha256']
+assert len(entries)==len(original_sha)==3000 and entries==sorted(entries,key=lambda item:item.header_offset)
 groups=[]
 for entry in entries:
-    if not groups or entry.header_offset-groups[-1][0].header_offset>12_000_000:
+    if not groups or entry.header_offset-groups[-1][0].header_offset>2_000_000:
         groups.append([])
     groups[-1].append(entry)
 
@@ -58,16 +80,8 @@ def fetch(part):
         return [present[e.filename] for e in part]
     first=part[0].header_offset
     end=part[-1].header_offset+part[-1].compress_size+4095
-    for attempt in range(5):
-        try:
-            resp=requests.get(url,headers={'Range':f'bytes={first}-{end}'},timeout=(20,90))
-            assert resp.status_code==206 and resp.headers['Content-Range'].startswith(f'bytes {first}-{end}/')
-            blob=resp.content
-            assert len(blob)==end-first+1
-            break
-        except (requests.RequestException,AssertionError):
-            if attempt==4:raise
-            time.sleep(2**attempt)
+    blob=fetch_range(url,directory['zip_bytes'],first,end)
+    assert len(blob)==end-first+1
     rows=[]
     for e in part:
         if e.filename in present:
@@ -80,6 +94,7 @@ def fetch(part):
         pos=index+30+namelen+extlen
         data=zlib.decompress(blob[pos:pos+e.compress_size],-15)
         assert len(data)==e.file_size and zlib.crc32(data)==e.CRC
+        assert hashlib.sha256(data).hexdigest()==original_sha[e.filename]
         audio,rate=sf.read(io.BytesIO(data),dtype='float32',always_2d=True)
         assert rate==16000 and audio.shape[1]==2
         stem=Path(e.filename).stem
