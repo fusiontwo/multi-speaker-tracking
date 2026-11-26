@@ -10,6 +10,7 @@ from scipy.io import wavfile
 from scipy.signal import resample_poly
 from phasecoder_jax import checkpoint_utils, phasecoder_model
 from phasecoder_frames import LOCATA_NAO_EIGHT, azimuth_probabilities
+from phasecoder_locata_geometry import tracked_geometry
 
 
 def sha(p):
@@ -41,10 +42,19 @@ def main(args):
     grid=list(range(1+(len(wave)-4000)//2560))
     assert markers.keys()<=set(grid)
     if args.pilot:grid=[0,29]
+    geometry_receipt=None
+    if args.tracked_microphones:
+        assets=json.loads((args.raw_directory/'eval-recording4.json').read_bytes())
+        pose,=(r for r in assets if r['file'].endswith('/position_array_benchmark2.txt'))
+        assert Path(pose['file']).parent==Path(release['audio']['file']).parent
+        geom,geometry_receipt=tracked_geometry(args.raw_directory/pose['file'],pose['sha256'])
+    else:
+        geom=phasecoder_model.arbitrary_mic_geometry_embeddings(LOCATA_NAO_EIGHT)
     record_path=args.output/'recordings.json'
     path=args.output/'probabilities.npz'
     if record_path.is_file():
         prior=json.loads(record_path.read_bytes())
+        assert prior.get('tracked_geometry')==geometry_receipt
         assert prior['source_sha256']==release['audio']['sha256'] and prior['vad_sha256']==release['vad']['sha256']
         assert prior['model_sha256']==model_hash and prior['python']==sys.executable
         assert prior['markers_sha256']==sha(markers_file) and prior['ticks']==grid
@@ -56,7 +66,7 @@ def main(args):
         return
     probabilities={}
     sources={}
-    if not args.independent and not args.pilot and not args.paper_mic_order:
+    if not args.independent and not args.pilot and not args.paper_mic_order and not args.tracked_microphones:
         old=root/'outputs/phase-task3-clock'
         assert json.loads((old/'recordings.json').read_bytes())==release
         assert sha(old/'probabilities.npz')==release['posterior_sha256']
@@ -80,10 +90,11 @@ def main(args):
                     else:
                         probabilities[tick]=scores
                         sources[tick]=pilot.name
-    if args.paper_mic_order and not args.pilot and not args.independent:
-        pilot=root/'outputs/phase-figure4-order-pilot'
+    if (args.paper_mic_order or args.tracked_microphones) and not args.pilot and not args.independent:
+        pilot=root/'outputs'/('phase-figure4-tracked-pilot' if args.tracked_microphones else 'phase-figure4-order-pilot')
         r=json.loads((pilot/'recordings.json').read_bytes())
         assert r['python']==sys.executable and r['model_sha256']==model_hash and r['source_sha256']==sha(wav)
+        assert r.get('tracked_geometry')==geometry_receipt
         assert r['ticks']==[0,29] and sha(pilot/'probabilities.npz')==r['probabilities_sha256']
         with np.load(pilot/'probabilities.npz',allow_pickle=False) as stored:
             for tick,scores in zip(r['ticks'],stored['azimuth'],strict=True):
@@ -91,7 +102,6 @@ def main(args):
                 sources[tick]=pilot.name
     needed=[tick for tick in grid if tick not in probabilities]
     model=checkpoint_utils.load_model()
-    geom=phasecoder_model.arbitrary_mic_geometry_embeddings(LOCATA_NAO_EIGHT)
     windows=np.stack([wave[tick*2560:tick*2560+4000] for tick in needed])
     out=azimuth_probabilities(model,geom,windows.reshape(-1,8),16000)
     for tick,scores in zip(needed,out,strict=True):
@@ -117,6 +127,8 @@ def main(args):
                 plotted_within_10_deg=int(np.count_nonzero(errors<=10)),
                 masks={k:dict(plotted_active=int((v&included).sum()),plotted_inactive=int((~v&included).sum()),
                               unplotted_active=int((v&~included).sum()),unplotted_inactive=int((~v&~included).sum())) for k,v in masks.items()})
+    if geometry_receipt is not None:
+        report['tracked_geometry']=geometry_receipt
     record_path.write_text(json.dumps(report,indent=2)+'\n')
     print(len(grid),len(needed),report['plotted_exact_angles'],report['masks'],flush=True)
 
@@ -128,4 +140,8 @@ if __name__=='__main__':
     p.add_argument('--pilot',action='store_true')
     p.add_argument('--independent',action='store_true')
     p.add_argument('--paper-mic-order',action='store_true')
-    main(p.parse_args())
+    p.add_argument('--tracked-microphones',action='store_true')
+    args=p.parse_args()
+    if args.tracked_microphones and args.paper_mic_order:
+        p.error('Change one geometry factor at a time for the Figure 4 control.')
+    main(args)

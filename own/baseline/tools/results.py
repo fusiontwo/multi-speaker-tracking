@@ -494,6 +494,11 @@ for condition, subset in selected('spatex',[('4ch fixed','1_4ch_fixed'),('2–8 
     different = evidence['different_microphone_count']
     spatex_notes[condition] = (f'{different}/500 regenerated WAVs differ in microphone count from the archived author roster.'
                                if different else 'All 500 have four microphones. Paper evaluation WAV hashes unavailable.')
+    recovered=BASE/'evidence/inputs/spatex-recovered-table-comparison.json'
+    if recovered.is_file():
+        check=json.loads(recovered.read_bytes())['subsets'][subset].get('microphones')
+        if check:
+            spatex_notes[condition]+=f" Reconstructing the older scene seed gives {len(check['differences'])}/500 microphone-count differences. Separate raw runs are tracked in spatex-recovered-seed."
 for dataset,metric,target,filename in selected('spatex',[('4ch fixed','reference_scale_invariant_signal_noise_ratio_i',12.9,'1_4ch_fixed'),
         ('2–8 matched','reference_scale_invariant_signal_noise_ratio_i',14.23,'3_var_match'),
         ('2–8 unmatched','reference_scale_invariant_signal_noise_ratio_i',13.82,'4_var_unmatch')]):

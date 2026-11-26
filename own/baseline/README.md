@@ -155,6 +155,8 @@ raw=$(mktemp -d /dev/shm/phasecoder-figure4-XXXXXX)
 "$r/env/phasecoder-independent/bin/python" recipes/phasecoder_release_layout.py task3_markers "$r/outputs/phase-figure4-markers-independent" --independent --raw-directory "$raw"
 "$py" recipes/phasecoder_release_layout.py task3_markers "$r/outputs/phase-figure4-order-pilot" --pilot --paper-mic-order --raw-directory "$raw"
 "$py" recipes/phasecoder_release_layout.py task3_markers "$r/outputs/phase-figure4-order-control" --paper-mic-order --raw-directory "$raw"
+"$py" recipes/phasecoder_release_layout.py task3_markers "$r/outputs/phase-figure4-tracked-pilot" --pilot --tracked-microphones --raw-directory "$raw"
+"$py" recipes/phasecoder_release_layout.py task3_markers "$r/outputs/phase-figure4-tracked-control" --tracked-microphones --raw-directory "$raw"
 python tools/verify_phase_figure4_pair.py
 "$py" recipes/phasecoder_release_layout.py task3 "$r/outputs/new-phase-task3" --pilot
 "$py" recipes/phasecoder_release_layout.py task3 "$r/outputs/new-phase-task3"
@@ -1018,3 +1020,45 @@ bash recipes/speech_after_boot.sh nemo-audit
 ```
 
 `python tools/measure_model_throughput.py`는 열 모델의 실제 추론 로그와 결과 파일로 [조건별 처리량](evidence/model-throughput.csv)을 생성합니다. 공식 타이머가 없는 두 실행에는 원본 출력의 저장 시각 간격과 파일별 해시로 검증한 처리량을 표시합니다.
+
+### SPATEX 데모의 생성 규칙과 2초 평가
+
+저자 데모의 목표·간섭 음성과 좌표를 검증한 뒤 장면별 원음과 메타데이터 SHA-256을 기록합니다. 첫 번째 환경은 PyTorch CPU, 두 번째 환경은 CUDA를 사용합니다. 공간 지표의 CPU 검산은 먼저 동일한 두 장면의 공식 방향 평가기와 Table 1 추론 파형을 대조합니다. `--count 500` 공간 채점은 해당 CPU 환경에서 원음 500건의 추론을 마친 후 실행합니다.
+
+```bash
+r=$(realpath .artifacts)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+"$r/env/spatex/bin/python" recipes/spatex_scene_seed.py demos
+"$r/env/spatex/bin/python" recipes/spatex_scene_seed.py unmatched-geometry
+for subset in 1_4ch_fixed 3_var_match 4_var_unmatch; do
+    "$r/env/spatex/bin/python" recipes/spatex_scene_seed.py build --subset "$subset" --count 1
+done
+w="$r/outputs/spatex-recovered-seed"
+(cd "$r/src/spatex" && "$r/env/spatex/bin/python" -m src.training.run_testsets spatex_variable \
+    --testset_root "$w/data" --segment seg_2s --subsets 1_4ch_fixed 3_var_match 4_var_unmatch \
+    --num_samples 1 --n_workers 0 --eval_batch_size 2 --checkpoint 85.pt --paper_metrics \
+    --out_root "$w/cpu-pilot/metrics" --detailed --detailed_out_root "$w/cpu-pilot/per_scene")
+for subset in 1_4ch_fixed 3_var_match; do
+    "$r/env/spatex/bin/python" recipes/spatex_scene_seed.py build --subset "$subset" --count 500
+    "$r/env/spatex/bin/python" recipes/spatex_recovered_table.py "$subset" --count 500 --device cpu
+    "$r/env/spatex-gpu/bin/python" recipes/spatex_recovered_table.py "$subset" --count 500 --device cuda
+    python tools/spatex_figure2.py cpu-pilot --recovered-subset "$subset"
+    "$r/env/spatex/bin/python" recipes/spatex_score_table_waveforms.py "$subset" --count 2
+    "$r/env/spatex/bin/python" recipes/spatex_score_table_waveforms.py "$subset" --count 500
+done
+python tools/verify_spatex_recovered_tables.py
+```
+
+### LS-EEND의 AMI 개발 녹음 길이별 DER
+
+Figure 3 벡터 PDF에서 저자의 평활 곡선을 읽고, 18개 회의의 첫 100초를 공식 시험 경로로 다시 추론합니다. 전체 녹음의 출력에서 잘라 낸 구간은 별도로 채점합니다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/read_lseend_ami_curve.py
+for part in pilot remaining; do
+    PYTHONPATH="$r/env/lseend-lightning-overlay" "$r/env/lseend/bin/python" recipes/lseend_official_test_step.py \
+        --split dev --figure3-prefix "$part" --output "$r/outputs/lseend-native-figure3-100s-$part"
+done
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/lseend/bin/python" recipes/lseend_ami_figure3.py
+```

@@ -3,14 +3,14 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [추가·갱신된 실행 기록](evidence/execution-updates.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-**전체 149개 조건에서 20개(13.42%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +0개입니다. Community-1 3개, DiariZen 8개, DiCoW 1개, Nemotron 8개. 전체 분할에서 지표를 하나 이상 측정한 조건은 59개, 두 환경에서 모든 지표를 측정한 조건은 43개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 59개 측정, 43개 독립 측정, 20개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
+**전체 149개 조건에서 20개(13.42%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +0개입니다. Community-1 3개, DiariZen 8개, DiCoW 1개, Nemotron 8개. 전체 분할에서 지표를 하나 이상 측정한 조건은 59개, 두 환경에서 모든 지표를 측정한 조건은 44개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 59개 측정, 44개 독립 측정, 20개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
 
 | Model | Total | Measured | Independent | PASS | Published | Reproduced | Delta | Status |
 |---|---:|---:|---:|---:|---|---|---|---|
 | pyannote Community-1 | 12 | 8 | 5 | 3 | AMI SDM DER (%) 19.9 | 19.90861 / 19.90861 | +0.00861 / +0.00861 | PARTIALLY_REPRODUCED |
 | DiariZen | 16 | 14 | 10 | 8 | AMI SDM 2-overlap DER (%) 14 | 13.98722 / 13.98722 | -0.01278 / -0.01278 | PARTIALLY_REPRODUCED |
 | DiCoW v3.3 Turbo | 20 | 1 | 1 | 1 | AMI IHM oracle tcpWER (%) 11 | 10.98303 / 10.98303 | -0.01697 / -0.01697 | PARTIALLY_REPRODUCED |
-| NVIDIA Nemotron 3 Diarization | 32 | 24 | 19 | 8 | AMI MHM 30.4 s DER (%) 9.25 | 9.25659 / 9.25659 | +0.00659 / +0.00659 | PARTIALLY_REPRODUCED |
+| NVIDIA Nemotron 3 Diarization | 32 | 24 | 20 | 8 | AMI MHM 30.4 s DER (%) 9.25 | 9.25659 / 9.25659 | +0.00659 / +0.00659 | PARTIALLY_REPRODUCED |
 | LS-EEND | 17 | 4 | 4 | 0 | AMI 시험 DER (%) 20.76 | 21.21262 / 21.21262 | +0.45262 / +0.45262 | NOT_REPRODUCED |
 | MOSS-Transcribe-Diarize | 5 | 3 | 2 | 0 | Movies CER · cpCER (%) 6.36 · 12.76 | 8.18927 · 15.85579 / 8.18927 · 15.85579 | +1.82927 · +3.09579 / +1.82927 · +3.09579 | NOT_REPRODUCED |
 | SPATEX | 12 | 4 | 2 | 0 | 재생성 matched SI-SNRi (dB) 14.23 | 14.4137 / 14.41369 | +0.1837 / +0.18369 | BLOCKED |
@@ -20,6 +20,16 @@
 
 실측값과 차이의 슬래시 양쪽은 각각 첫 실행과 독립 실행입니다. Measured는 전체 분할에서 지표를 하나 이상 얻은 조건 수이며, SPATEX 재생성 장면과 Dixtral 개별 문항 등 프로토콜 미확인 측정도 포함합니다. Independent는 두 환경에서 모든 지표를 얻은 조건 수입니다. 모델 상태는 통과한 조건의 범위를 나타내며, 일부 조건의 필수 자산 부족은 전체 표에 별도로 표시합니다. [149개 조건의 Master Evaluation Table](evidence/master-evaluation.csv)
 <!-- /reproduction-summary -->
+
+LS-EEND에서 AMI 개발 세트 18개 회의의 첫 100초를 각각 잘라 원음부터 다시 추론한 DER은 **21.80018%**였습니다. 전체 회의를 추론한 뒤 첫 100초를 채점하면 **21.72785%**였습니다. 화자 판정 72,000개 중 바뀐 7개는 모두 99.2초 이후에 있었습니다. 논문 Figure 3의 100초 값은 평활된 **21.62%**입니다. 전체 추론의 200초 구간 DER은 18.77673%(그림 20.84%), 2,400초 구간은 21.31559%(그림 20.96%)였습니다. 저자는 평활 전 수치와 필터 설정을 공개하지 않아 그림으로 원인을 확정할 수 없습니다. 전체 회의에 대한 논문 Table VII와의 비교는 개발 +0.59797%p, 시험 +0.45262%p입니다. [18개 원음·구간별 오차 구성](evidence/inputs/lseend-ami-figure3-prefix-scores.json) · [두 판본의 Figure 3 원본과 좌표](evidence/inputs/lseend-ami-figure3-curve.json) · [원 논문](https://arxiv.org/abs/2410.06670)
+
+Nemotron의 AMI 단일 원거리 마이크 0.64초 조건에서 두 독립 환경의 후행확률 38,044,800개와 RTTM 16개가 모두 일치했습니다. 두 환경의 화자 수 정확도 87.5%와 MAE 0.125는 공개값과 같았습니다. DER은 12.69799%로 공개 13.06%보다 0.36201%p 낮아 사전 허용 오차 0.10%p를 벗어났습니다. NOTSOFAR 헤드셋 0.32초 조건에서는 네 원음 구간으로 특징 추출 배치 분할을 바꿔 GPU bfloat16 연산을 비교했습니다. 유효 특징 492,032개와 화자 확률 39,264개가 모두 같았습니다. 이 네 구간에서 배치 분할의 영향은 관측되지 않았습니다. [AMI 독립 실행](evidence/inputs/nemo-sdm-0.64-repeat-frames.json) · [NOTSOFAR GPU 통제](evidence/inputs/nemo-nsf-feature-budget-cuda.json)
+
+PhaseCoder Figure 4의 원래 LOCATA 녹음에서 마이크 좌표만 교체했습니다. 2,982개 시점에서 복원한 좌표는 공칭 좌표와 최대 0.4 mm 달랐습니다. 논문이 표시한 방향 67개 중 정확히 같은 예측은 28개에서 29개, 10° 이내는 57개에서 56개로 바뀌었습니다. 공개 모델이 발화 부재로 분류한 논문 표시점은 두 경우 모두 60개였습니다. 이 녹음에서는 좌표 반올림으로 발화 판정 차이를 설명할 수 없습니다. [원음·좌표·예측 대조](evidence/inputs/phase-figure4-tracked-coordinates.json)
+
+SPATEX의 현재 생성기는 논문 당시와 다른 난수 규칙을 사용합니다. LibriSpeech 원음과 공개 6초 데모에서 확인한 `42 + 장면 번호`를 적용하자 세 장면에서 목표 발화 3개와 간섭 발화 6개, 방위각·잔향 시간·입력 SIR이 모두 저자 기록과 일치했습니다. 고정·matched 데모의 마이크 좌표도 일치했고, 두 데모의 목표 음원과 혼합음 960,000개 PCM16 샘플에서 최대 차이는 1이었습니다. unmatched 데모는 좌표 차이가 최대 0.13967 m였습니다. 다른 입력과 난수 소비를 유지한 채 저자가 공개한 좌표만 넣자 혼합음의 최대 차이가 21,003에서 1 PCM16으로 줄었습니다. 이 통제 실험은 해당 6초 데모의 차이를 마이크 배치 생성 단계로 좁힙니다. [세 장면의 원음·좌표 비교](evidence/inputs/spatex-published-scene-seeds.json) · [unmatched 좌표 통제](evidence/inputs/spatex-published-unmatched-geometry.json) · [저자의 생성기 변경 기록](https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md)
+
+같은 규칙으로 **2초 고정 배열 500장면과 matched 배열 500장면**을 재생성했습니다. matched에서 저자와 마이크 수가 다른 장면이 427개에서 0개로 줄었습니다. 고정 배열도 500건 모두 마이크 수가 같았습니다. 공식 CPU 평가기로 첫 장면을 원음부터 추론한 SI-SNRi는 고정 18.61551 dB(저자 18.60466), matched 11.34060 dB(저자 11.32904), unmatched 16.67762 dB(저자 17.00807)입니다. 두 500장면 조건의 전체 평가를 시작했으며, 현재 확보한 저자의 2초 장면별 자료에는 원본 WAV 해시가 없습니다. [생성 규칙 전후의 7개 지표와 500건 대조](evidence/inputs/spatex-recovered-table-comparison.json)
 
 10종의 실측 처리량을 조건별로 기록했습니다. 예를 들어 같은 Dixtral 128문항을 공식 4문항 배치로 처리하는 데 모델 전체를 GPU에 올린 실행에서 240.00초, 모델을 나누어 GPU로 전송한 실행에서 2,106.50초가 걸렸습니다. ArrayDPS의 네 표에서는 첫 환경의 400단계 확산 86회를 확인했습니다. 표에는 녹음·장면·문항·추론 1회 등 처리 단위와 측정 구간이 표시돼 있습니다. [모델별 처리량과 원본 기록 해시](evidence/model-throughput.csv) · [ArrayDPS 네 조건의 실측 내역](evidence/inputs/arraydps-measured-time-20261127.json)
 

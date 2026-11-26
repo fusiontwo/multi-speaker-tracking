@@ -104,3 +104,28 @@ if (control/'layout.json').is_file():
     path.write_text(json.dumps(report,indent=2)+'\n')
     print(report['changed_microphone_identity'],report['changed_values'],candidate['plotted_exact_angles'],
           candidate['plotted_mean_absolute_difference_deg'])
+
+tracked=root/'outputs/phase-figure4-tracked-control'
+if (tracked/'recordings.json').is_file():
+    candidate=read(tracked/'recordings.json')
+    for k in ('model_sha256','source_sha256','vad_sha256','ticks','plotted_ticks','time_reference','markers_sha256','python'):
+        assert candidate[k]==traces[0][k]
+    assert read(tracked/'command.json')==dict(cmds[0],tracked_microphones=True)
+    assert sha(tracked/'probabilities.npz')==candidate['probabilities_sha256']
+    with np.load(tracked/'probabilities.npz',allow_pickle=False) as saved:
+        actual=saved['azimuth']
+    assert actual.shape==posts[0].shape and np.isfinite(actual).all()
+    plotted=candidate['plotted_ticks']
+    before,after=(10*p[:,:37].argmax(axis=1)-180 for p in (posts[0],actual))
+    errors=np.asarray([abs((after[t]-gold[t]+180)%360-180) for t in plotted])
+    assert np.count_nonzero(errors==0)==candidate['plotted_exact_angles'] and len(errors)==67
+    summary=dict(
+        source_audio_sha256=candidate['source_sha256'],source_vad_sha256=candidate['vad_sha256'],
+        tracked_coordinates=candidate['tracked_geometry'],original_sha256=sha(folders[0]/'recordings.json'),
+        tracked_sha256=sha(tracked/'recordings.json'),ticks=len(actual),plotted=len(plotted),
+        changed_probabilities=int(np.count_nonzero(actual!=posts[0])),
+        changed_plotted_directions=int(np.count_nonzero(after[plotted]!=before[plotted])),
+        compared={name:{key:r[key] for key in ('plotted_exact_angles','plotted_within_10_deg',
+                    'plotted_mean_absolute_difference_deg','masks')}
+                  for name,r in [('nominal',traces[0]),('measured',candidate)]})
+    (inputs/'phase-figure4-tracked-coordinates.json').write_text(json.dumps(summary,indent=2)+'\n')

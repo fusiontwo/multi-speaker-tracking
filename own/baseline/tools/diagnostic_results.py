@@ -20,6 +20,29 @@ def export(evidence):
                          independent_minus_published=None if independent is None or published is None else independent-float(published),
                          scope=scope,source='inputs/'+source,independent_source='inputs/'+repeat_source if repeat_source else None))
 
+    source='spatex-recovered-table-comparison.json'
+    if (evidence/'inputs'/source).is_file():
+        units=dict(reference_scale_invariant_signal_noise_ratio_i='dB',reference_signal_noise_ratio_i='dB',
+                   pesq_nb='PESQ',stoi='ratio',delta_IPD_mean='radians',delta_ITD_gccphat_mean='microseconds',delta_ILD_mean='dB')
+        for subset,record in read(source)['subsets'].items():
+            for metric,values in record['pilot_after'].items():
+                add('spatex','LibriSpeech test-clean',subset+' 2s scene 000000, earlier validation seed',
+                    1,metric,units[metric],values['published'],values['reproduced'],'Single raw-input CPU pilot.',source)
+            for device in ('cpu','cuda'):
+                if device+'_500' in record:
+                    for metric,values in record[device+'_500']['metrics'].items():
+                        add('spatex','LibriSpeech test-clean',subset+' 2s, earlier validation seed, '+device,
+                            500,metric,units[metric],values['published'],values['reproduced'],
+                            'Full reconstructed split paired by scene ID with author CSV. Original WAV hashes unavailable.',source)
+    source='lseend-ami-figure3-prefix-scores.json'
+    if (evidence/'inputs'/source).is_file():
+        result=read(source)
+        for row in result['prefixes']:
+            add('lseend','AMI development',f"First {row['seconds']} s of each full raw inference",18,'DER','percent',
+                row['smoothed_plot_DER'],row['full_inference_prefix_DER'],'Published Figure 3 values are smoothed.',source)
+        row=result['native_prefix']
+        add('lseend','AMI development','Fresh 100 s prefix inference',18,'DER','percent',result['prefixes'][0]['smoothed_plot_DER'],
+            row['DER'],'Each original meeting is truncated before the official Lightning test step.',source)
     source = 'dicow-ami-ihm-oracle-paired.json'
     if (evidence/'inputs'/source).is_file():
         comparison = read(source)

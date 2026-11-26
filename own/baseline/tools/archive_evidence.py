@@ -101,7 +101,13 @@ for pattern in ('spatex-cpu-repeat/*/metrics/*.txt','spatex-cpu-repeat/*/per_sce
 for p in (root/'outputs').glob('spatex-doa/*/*/*'):
     if p.is_file() and p.suffix in ('.csv','.json'):
         members.append((str(p.relative_to(root)),p,False))
-for folder in [*(root/'outputs').glob('spatex-figure2-*'), *(root/'outputs').glob('spatex-matched-doa-*')]:
+for pattern in ('*-inputs.json','data/seg_2s/*/meta/*.json','data/seg_2s/*/meta.json','table-*/*/*/batches/*.json','**/per_sample.csv',
+                '**/metrics/*.txt','table-*/*/*/recovery-check/comparison.json','spatial-cpu/*/*/labels.*','spatial-cpu/*/*/comparison.json',
+                'spatial-cpu/*/*/spatex_variable/*/summary.csv','spatial-cpu/*/*/spatex_variable/*/manifest.json'):
+    for p in (root/'outputs/spatex-recovered-seed').glob(pattern):
+        members.append((str(p.relative_to(root)),p,False))
+for folder in [*(root/'outputs').glob('spatex-figure2-*'), *(root/'outputs').glob('spatex-matched-doa-*'),
+               *(root/'outputs').glob('spatex-recovered-doa-*')]:
     for name in ('labels.csv','labels.json','per_sample.csv','summary.csv','manifest.json',
                  'raw-origin.json','raw-resume-pilot.json','raw-resumption.json'):
         for p in folder.rglob(name):
@@ -163,7 +169,8 @@ for p in set(inputs):
 for name in ('arraydps-web-probe','wsj0-2mix-zip','sms-wsj-hub-search','arraydps-octave-debs','moss-issue-26','moss-issue-26-comments'):
     p=root/'docs'/(name+'.json')
     if p.is_file():members.append((str(p.relative_to(root)),p,False))
-for name in ('pyannote-powerset-readme.md','pyannote-powerset-AISHELLMix.eval','pyannote-classic-aishell-readme.md'):
+for name in ('pyannote-powerset-readme.md','pyannote-powerset-AISHELLMix.eval','pyannote-classic-aishell-readme.md',
+             'lseend-v1-sources.tar.gz','lseend-v2-sources.tar.gz'):
     p=root/'docs'/name
     if p.is_file():
         members.append((str(p.relative_to(root)),p,False))

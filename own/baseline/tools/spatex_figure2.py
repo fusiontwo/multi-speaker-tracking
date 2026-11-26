@@ -184,9 +184,13 @@ def matched_comparison(folder, count):
                 independent=proof['values'],recordings=records)
 
 
-def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, hosts=(), magnitudes=None):
+def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, hosts=(), magnitudes=None,
+            recovered_subset=None):
     scene_dir = scenes.with_name('3_var_match') if matched else scenes
     folder = root/'outputs'/'spatex-matched-doa-independent' if matched else directory(device)
+    if recovered_subset:
+        scene_dir = root/'outputs/spatex-recovered-seed/data/seg_2s'/recovered_subset
+        folder = root/'outputs'/f'spatex-recovered-doa-{device}-{recovered_subset}'
     if count<500:
         folder = folder.with_name(folder.name+'-pilot')
     folder.mkdir(exist_ok=True)
@@ -201,6 +205,12 @@ def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, host
         inputs = {str(p.relative_to(scene_dir)):sha(p) for p in sorted(scene_dir.rglob('*')) if p.is_file()}
         for part in ('mixture','target','enrollment','meta'):
             assert sum(k.startswith(part+'/') for k in inputs)==500
+        if recovered_subset:
+            fingerprints = read(scene_dir.parents[2]/(recovered_subset+'-500-inputs.json'))['sha256']
+            assert len(fingerprints) == 500
+            for name, expected in fingerprints.items():
+                keys = [f'meta/{name}.json'] + [f'{part}/{name}.wav' for part in ('target','enrollment','mixture')]
+                assert [inputs[key] for key in keys] == expected
         identity = dict(python=str(python), source_commit=revision, checkpoint_sha256=checkpoint_hash, files=inputs)
         origin = folder/'command.json'
         if origin.exists():
@@ -213,7 +223,7 @@ def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, host
             with (root/'logs'/(folder.name+'-labels.log')).open('a') as log:
                 subprocess.run([python,'-m','src.training.eval_doa_preservation','--build_label_cache','--output_root',folder,*common],
                                cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-        for offset in ((0,) if matched or count<500 else offsets):
+        for offset in ((0,) if matched or recovered_subset=='3_var_match' or count<500 else offsets):
             if magnitudes is not None and abs(offset) not in magnitudes:
                 continue
             dest = folder/f'offset-{offset:+d}'
@@ -247,7 +257,7 @@ def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, host
             if matched:
                 write(evidence/(folder.name+'.json'),matched_comparison(folder,count))
             print(device,offset,read(receipt)['values'],flush=True)
-            if count==500:
+            if count==500 and not recovered_subset:
                 subprocess.run([sys.executable,base/'tools/results.py','--model','spatex'],check=True)
 
 
@@ -260,7 +270,8 @@ def process_start(pid):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action', choices=('targets','pilot-check','cpu','cuda','cuda-pilot','matched-pilot','matched-independent'))
+    p.add_argument('action', choices=('targets','pilot-check','cpu','cpu-pilot','cuda','cuda-pilot','matched-pilot','matched-independent'))
+    p.add_argument('--recovered-subset',choices=('1_4ch_fixed','3_var_match'))
     p.add_argument('--gpu-lock',type=Path)
     p.add_argument('--cuda-memory-fraction',type=float)
     p.add_argument('--while-process',type=int,action='append',default=[])
@@ -268,6 +279,10 @@ if __name__ == '__main__':
                    help='Evaluate both signs of each selected Figure 2 angle on all 500 scenes.')
     args=p.parse_args()
     action=args.action
+    if args.recovered_subset and action not in ('cpu','cpu-pilot','cuda','cuda-pilot'):
+        p.error('Reconstructed inputs require an explicit CPU or CUDA evaluation.')
+    if action=='cpu-pilot' and not args.recovered_subset:
+        p.error('Select reconstructed inputs for a CPU pilot.')
     if (args.gpu_lock or args.while_process or args.cuda_memory_fraction is not None) and action not in ('cuda','cuda-pilot'):
         p.error('GPU scheduling options require cuda or cuda-pilot.')
     if args.cuda_memory_fraction is not None and not 0<args.cuda_memory_fraction<=1:
@@ -286,5 +301,6 @@ if __name__ == '__main__':
     elif action.startswith('matched-'):
         measure('cpu',matched=True,count=1 if action=='matched-pilot' else 500)
     else:
-        measure('cuda' if action=='cuda-pilot' else action,count=2 if action=='cuda-pilot' else 500,
-                gpu_lock=args.gpu_lock,fraction=args.cuda_memory_fraction,hosts=hosts,magnitudes=args.magnitudes)
+        measure(action.split('-')[0],count=2 if action.endswith('-pilot') else 500,
+                gpu_lock=args.gpu_lock,fraction=args.cuda_memory_fraction,hosts=hosts,magnitudes=args.magnitudes,
+                recovered_subset=args.recovered_subset)

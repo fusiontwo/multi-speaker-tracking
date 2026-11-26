@@ -10,7 +10,7 @@ FIELDS=('model','checkpoint','dataset','condition')
 NUMBERS=('published','observed','delta','independent_observed','independent_minus_published','absolute_tolerance')
 WORKERS={'ami.py','community_benchmark.py','e2e_diarize_speech.py','phasecoder_rsl_dev.py','spatex_figure2.py',
          'arraydps_spatial.py','main.py','train.py','moss.py','dicow_bounded_gpu.py','dixtral_acoustic_cache.py',
-         'dixtral_decoder_offload.py','moss_release_eval.py'}
+         'dixtral_decoder_offload.py','moss_release_eval.py','spatex_recovered_table.py'}
 EXPECTED=dict(community=12,diarizen=16,dicow=20,nemotron=32,lseend=17,moss=5,spatex=12,dixtral=10,phasecoder=7,arraydps=18)
 
 
@@ -33,6 +33,13 @@ def workers(root):
             # Working directories identify Hydra decodes whose output path is absent from argv.
             output_paths=[a.partition('=')[2] for a in argv if a.startswith(
                 ('training.output_dir=','hydra.run.dir=','out_rttm_dir=','diarizer.out_dir='))]
+            if Path(script).name=='spatex_recovered_table.py':
+                if '--check-recovery' in argv:
+                    continue
+                subset=argv[argv.index(script)+1]
+                device=argv[argv.index('--device')+1]
+                count=argv[argv.index('--count')+1]
+                output_paths.append(str(root/'outputs/spatex-recovered-seed'/('table-'+device)/subset/count))
             found[int(proc.name)]=(argv+output_paths,os.readlink(proc/'cwd'))
         except (FileNotFoundError,PermissionError,ProcessLookupError):
             continue
@@ -80,10 +87,15 @@ def candidates(row,out):
         channel={'NOTSOFAR1 SC':'nsf-sc','AliMeeting Test Near':'ali-near'}.get(ds)
         if channel:
             named.update('nemo-'+prefix+channel+'-'+condition.split()[0] for prefix in ('','independent-'))
+    if model=='spatex' and condition in ('4ch fixed','2–8 matched'):
+        subset='1_4ch_fixed' if condition=='4ch fixed' else '3_var_match'
+        named.update(f'spatex-recovered-seed/table-{device}/{subset}/500' for device in ('cpu','cuda'))
     return [out/n for n in sorted(named) if n and (out/n).is_dir()]
 
 
 def progress(folder):
+    if folder.name=='500' and folder.parents[2].name=='spatex-recovered-seed':
+        return 'recovered-seed scenes with raw output',sum(1 for _ in (folder/'waveforms').glob('[0-9]'*6+'.npz'))
     if folder.parent.name in ('spatex-figure2-cpu','spatex-figure2-cuda') and folder.name.startswith('offset-'):
         count=sum(1 for _ in (folder/'waveforms').glob('[0-9]'*6+'.npz'))
         return ('regenerated scenes with saved model waveforms',count) if count else None

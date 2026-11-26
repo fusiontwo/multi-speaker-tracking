@@ -8,11 +8,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from decimal import Decimal
 
 import h5py
 import hyperpyyaml
 import numpy as np
 import pytorch_lightning as pl
+import soundfile as sf
 import torch
 import yaml
 
@@ -31,11 +33,40 @@ def save(path,value):
     temporary.replace(path)
 
 
+def trim_to_prefix(work, rows, seconds, original):
+    """Clip audio and its Kaldi labels at the same point after the verified full-file resample."""
+    sources = {}
+    for row in rows:
+        uid = row['session']
+        path = work/(uid+'.wav')
+        assert sha(path)==original[uid]['pcm_8k_wav_sha256']
+        samples, rate = sf.read(path, frames=seconds*8000, dtype='int16')
+        assert rate==8000 and samples.shape==(seconds*rate,)
+        sources[uid] = dict(full_resampled_sha256=original[uid]['pcm_8k_wav_sha256'],
+                            prefix_pcm_sha256=hashlib.sha256(samples.astype('<i2').tobytes()).hexdigest())
+        sf.write(path,samples,rate,subtype='PCM_16')
+    (work/'reco2dur').write_text(''.join(f'{uid} {seconds}\n' for uid in sources))
+    kept = {}
+    for line in (work/'segments').read_text().splitlines():
+        key,uid,start,end=line.split()
+        if Decimal(start)<seconds:
+            kept[key]=f'{key} {uid} {start} {min(Decimal(end),Decimal(seconds))}\n'
+    assert kept
+    (work/'segments').write_text(''.join(kept.values()))
+    speakers=[s for s in (work/'utt2spk').read_text().splitlines() if s.split()[0] in kept]
+    assert len(speakers)==len(kept)
+    (work/'utt2spk').write_text('\n'.join(speakers)+'\n')
+    return sources
+
+
 parser=argparse.ArgumentParser()
 parser.add_argument('--split',choices=('dev','test','dihard3-sample'),default='dev')
 parser.add_argument('--full',action='store_true')
 parser.add_argument('--output',type=Path)
+parser.add_argument('--figure3-prefix',choices=('pilot','remaining'),help='Decode the AMI development prefixes at the earliest published Figure 3 time.')
 args=parser.parse_args()
+if args.figure3_prefix and (args.split!='dev' or args.full or not args.output):
+    parser.error('--figure3-prefix requires --split dev, an explicit output directory and prefix-only evaluation')
 base=Path(__file__).resolve().parents[1]
 if args.split == 'dihard3-sample':
     if args.full:
@@ -53,6 +84,14 @@ checkpoint = ROOT/'models/lseend'/name
 expected = json.loads((base/'locks/direct.json').read_text())[f'lseend/{name}']['sha256']
 assert sha(checkpoint) == expected
 rows=roster if args.full else [min(roster,key=lambda r:r['frames'])]
+if args.figure3_prefix:
+    pilot_uid=rows[0]['session']
+    if args.figure3_prefix=='remaining':
+        rows=[r for r in roster if r['session']!=pilot_uid]
+    curve=json.loads((base/'evidence/inputs/lseend-ami-figure3-curve.json').read_bytes())
+    seconds=curve['vertices'][0]['seconds']
+    full_directory=ROOT/'outputs/lseend-native-dev'
+    original={r['uid']:r for r in json.loads((full_directory/'recordings.json').read_bytes())}
 out=(args.output or ROOT/'outputs'/('lseend-native-'+args.split+('' if args.full else '-pilot'))).resolve()
 out.mkdir(parents=True,exist_ok=False)
 official=SOURCE/'train/oln_tfm_enc_dec_spk_pit_on_the_fly.py'
@@ -66,6 +105,8 @@ scratch=os.getenv('LSEEND_WORK_DIR',os.getenv('XDG_RUNTIME_DIR'))
 with tempfile.TemporaryDirectory(dir=scratch) as name:
     work=Path(name)
     prepare(work,rows,dataset,args.split)
+    if args.figure3_prefix:
+        prefix_sources=trim_to_prefix(work,rows,seconds,original)
     empty=work/'empty-train'
     empty.mkdir()
     for name in ('wav.scp','utt2spk','segments','reco2dur'):
@@ -98,7 +139,16 @@ with tempfile.TemporaryDirectory(dir=scratch) as name:
         record=dict(uid=uid,raw_sha256=row['sha256'],pcm_8k_wav_sha256=sha(work/(uid+'.wav')),
                     native_npy=str(produced.relative_to(out)),native_npy_sha256=sha(produced),native_shape=list(native.shape))
         first_file=previous/(uid+'.npy')
-        if corpus == 'ami' and first_file.is_file():
+        if args.figure3_prefix:
+            record.update(prefix_seconds=seconds,**prefix_sources[uid])
+            full=full_directory/original[uid]['native_npy']
+            assert sha(full)==original[uid]['native_npy_sha256']
+            reference=np.load(full,allow_pickle=False)[:len(native)]
+            assert native.shape==reference.shape==(seconds*10,cfg['data']['max_speakers'])
+            changes=np.nonzero(np.any((native>0)!=(reference>0),axis=1))[0].tolist()
+            record.update(full_inference_logits_sha256=sha(full),changed_decision_frames=changes,
+                          changed_decisions=int(np.count_nonzero((native>0)!=(reference>0))))
+        elif corpus == 'ami' and first_file.is_file():
             first=np.load(first_file,allow_pickle=False)
             assert native.shape==first.shape
             record.update(wrapper_npy_sha256=sha(first_file),max_abs_logit_difference=float(np.abs(first-native).max()),
@@ -113,5 +163,7 @@ with tempfile.TemporaryDirectory(dir=scratch) as name:
     gen_ref(cfg,str(out),metric,threshold=.5,median=1)
     score=dict(DER_percent=100*float(abs(metric)),records=len(records),pilot=not args.full,
                components={k:float(v) for k,v in metric.accumulated_.items()})
+    if args.figure3_prefix:
+        score.update(prefix_seconds=seconds,scope='Original-audio prefix diagnostic on the published Figure 3 clock')
     save(out/'score.json',score)
     print(score,flush=True)

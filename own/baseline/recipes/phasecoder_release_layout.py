@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as folder:
     if args.fractional_pcm:
         extra.append('--fractional-pcm')
     if args.tracked_microphones:
-        if args.corpus not in ('locata','task3'):
+        if args.corpus not in ('locata','task3','task3_markers'):
             parser.error('--tracked-microphones requires LOCATA tasks 1–3')
         extra.append('--tracked-microphones')
     if args.plot_clock:
@@ -77,6 +77,8 @@ with tempfile.TemporaryDirectory() as folder:
                       model_sha256=hashlib.sha256(source.encode()).hexdigest(),
                       checkpoint_files={str(p.relative_to(repo)):hashlib.sha256(p.read_bytes()).hexdigest()
                                         for p in sorted((repo/'checkpoints/v1').rglob('*')) if p.is_file()})
+        if args.tracked_microphones:
+            identity['tracked_microphones']=True
         if run.exists():
             assert json.loads(run.read_bytes())==identity
         else:
