@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import tarfile
+from cache_lseend_audio import cached_outputs
 
 
 base = Path(__file__).resolve().parents[1]
@@ -37,6 +38,7 @@ assert not members, list(members)[:5]
 print(f"{len(expected)} archived members verified; {digest(archive)}", flush=True)
 if not args.archive_only:
     files = json.loads((evidence/"output-files.json").read_text())
+    lseend_cache = cached_outputs()
     sox_cache = {}
     for manifest in (root / "staging/sox-residuals").glob("*/manifest.json"):
         for row in json.loads(manifest.read_text()).values():
@@ -52,7 +54,14 @@ if not args.archive_only:
             controls[str(relative)] = row
     for item in files:
         path = root/item["file"]
-        if item['file'] in controls and path.is_symlink():
+        if item['file'] in lseend_cache and path.is_symlink():
+            row, live = lseend_cache[item['file']]
+            backing = root / row['flac']
+            assert path.resolve()==live and row['sha256']==item['sha256'] and row['bytes']==item['bytes']
+            assert backing.stat().st_size==row['flac_bytes'] and digest(backing)==row['flac_sha256']
+            if not path.is_file():
+                raise FileNotFoundError('Restore the input archives with tools/cache_lseend_audio.py ls-ami-main ls-ami-dev')
+        elif item['file'] in controls and path.is_symlink():
             row = controls[item['file']]
             live = Path('/dev/shm') / f'speech-aishell-ffmpeg-control-{os.getuid()}' / path.name
             assert path.resolve() == live and item['sha256'] == row['control_sha256']

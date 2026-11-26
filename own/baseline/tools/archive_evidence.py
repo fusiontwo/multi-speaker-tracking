@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import tarfile
+from cache_lseend_audio import cached_outputs
 
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
@@ -40,7 +41,7 @@ for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.js
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink() and not temporary_trial(p):
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
-for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','*.decode.json','*.completed.json'):
+for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','*.decode.json','*.completed.json','pilot-command.json'):
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,False))
@@ -72,6 +73,7 @@ for pattern in ('arraydps-table*-scores/[0-9][0-9][0-9][0-9].json','arraydps-tab
     for p in (root/'outputs').glob(pattern):
         members.append((str(p.relative_to(root)),p,False))
 inputs=[p for p in (root/'data').glob('*/manifest.json')]
+inputs.extend((root/'staging/lseend-audio').glob('*/*.wav.json'))
 inputs.extend((root/'data/phase-locata-task3').glob('*-recording*.json'))
 for p in (root/'staging/raw-inputs').glob('*.json'):
     members.append((str(p.relative_to(root)),p,False))
@@ -111,6 +113,7 @@ paper=[dict(file=p.name,sha256=sha(p)) for p in sorted((root/'docs').glob('*.pdf
 (dest/'paper-files.json').write_text(json.dumps(paper,indent=2)+'\n')
 # Do not traverse symlinks to input audio. Include every generated binary and keep its recovery path.
 files=[]
+lseend_cache=cached_outputs()
 cached_renders = {}
 for receipt in sox_receipts:
     for row in json.loads(receipt.read_text()).values():
@@ -121,6 +124,13 @@ if control_receipt.is_file():
         controls[root/'outputs/diarizen-aishell4'/(uid+'.flac')] = row
 for p in sorted((root/'outputs').rglob('*')):
     if temporary_trial(p):
+        continue
+    relative=str(p.relative_to(root))
+    if p.is_symlink() and relative in lseend_cache:
+        row,live=lseend_cache[relative]
+        assert p.resolve()==live and p.stat().st_size==row['bytes'] and sha(p)==row['sha256']
+        assert sha(root/row['flac'])==row['flac_sha256']
+        files.append(dict(file=relative,bytes=row['bytes'],sha256=row['sha256']))
         continue
     if p.is_symlink() and p in controls:
         row = controls[p]

@@ -4,6 +4,8 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
+import fcntl
+import tempfile
 
 parser=argparse.ArgumentParser()
 parser.add_argument('cutset',type=Path)
@@ -40,7 +42,18 @@ for shard in args.shards:
         observed[key]=r
     receipts.append(dict(folder=str(shard),count=len(records),sha256=hashlib.sha256(rows.read_bytes()).hexdigest()))
 assert len(expected)==758 and set(observed)==set(expected)
-args.output.mkdir(parents=True,exist_ok=False)
-(args.output/'predictions.jsonl').write_text(''.join(json.dumps(observed[key],ensure_ascii=False)+'\n' for key in expected))
-(args.output/'shards.json').write_text(json.dumps(dict(cutset_sha256=hashlib.sha256(args.cutset.read_bytes()).hexdigest(),
-    files=receipts,recordings=len(cuts),prompts=len(observed)),indent=2)+'\n')
+predictions=''.join(json.dumps(observed[key],ensure_ascii=False)+'\n' for key in expected)
+manifest=json.dumps(dict(cutset_sha256=hashlib.sha256(args.cutset.read_bytes()).hexdigest(),
+    files=receipts,recordings=len(cuts),prompts=len(observed)),indent=2)+'\n'
+args.output.parent.mkdir(parents=True,exist_ok=True)
+with (args.output.parent/('.'+args.output.name+'.merge.lock')).open('a') as lock:
+    fcntl.flock(lock,fcntl.LOCK_EX)
+    if args.output.exists():
+        assert (args.output/'predictions.jsonl').read_text()==predictions and (args.output/'shards.json').read_text()==manifest
+    else:
+        with tempfile.TemporaryDirectory(dir=args.output.parent) as temp:
+            folder=Path(temp)/'complete'
+            folder.mkdir()
+            (folder/'predictions.jsonl').write_text(predictions)
+            (folder/'shards.json').write_text(manifest)
+            folder.rename(args.output)

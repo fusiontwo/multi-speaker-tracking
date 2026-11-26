@@ -178,11 +178,15 @@ Community-1의 AliMeeting 녹음 R8002_M8002_MS802를 CPU 환경 두 개에서 �
 
 LS-EEND 개발 녹음 IS1008a에서 같은 8 kHz PCM을 저자 Kaldi 로더의 파일 경로와 파이프로 각각 읽었습니다. 로더의 float64·float32 차이로 특징값은 최대 0.00005925, 화자 출력 로짓은 최대 0.002185만큼 달랐습니다. 9,438프레임 × 4화자의 이진 발화 판정은 모두 일치했습니다. [원음·특징·로짓 대조](evidence/inputs/lseend-kaldi-reader.json)
 
+LS-EEND Table II의 AMI 겹침 비율을 공개 정답 두 종류로 각각 계산했습니다. 학습 136개·개발 18개·시험 16개에서 단어만 포함한 정답은 각각 13.38844%, 14.13095%, 14.58210%로 논문의 13.4%, 14.1%, 14.6%와 일치했습니다. 발성 소리까지 포함한 정답은 같은 회의에서 15.70426%, 16.48908%, 16.16385%였습니다. [정답 340개 해시와 분할별 겹침 시간](evidence/inputs/lseend-annotation-sets.json)
+
 LS-EEND의 공식 Lightning 평가 프로그램으로 IS1008a를 직접 실행했습니다. 공개 AMI 가중치에 남아 있는 이전 디코더 이름과 체크포인트 딕셔너리 형식 때문에 원 코드의 로딩이 실패했습니다. 저자 스트리밍 코드의 이름 대응을 적용했고 체크포인트 하나를 엄격히 로드했습니다. 공식 평가 프로그램이 파일로 저장한 37,752개 로짓을 기존 모델 호출 경로와 비교한 최대 차이는 0.00000644였고, 발화 판정 37,752개가 모두 같았습니다. [평가 진입점 수정](patches/lseend-real-checkpoint.patch) · [가중치·공식 추론 출력 해시](evidence/inputs/lseend-official-test-step.json)
 
 Dixtral QA의 가장 짧은 평가 녹음에서 저자 데이터셋의 질문 인덱스와 공식 collator를 거쳐 모델에 들어가는 네 텐서를 검사했습니다. 원음과 목표 화자, 질문이 같을 때 입력 토큰, attention mask, 오디오 특징, 화자 활동 마스크가 모두 요약 실행 경로와 일치했습니다. [공식 경로의 입력별 해시](evidence/inputs/dixtral-summary-input-parity.json)
 
 Dixtral의 공개 평가 주석 파일 81개와 마이크별 원음 160개를 저자 배포 해시로 검증했습니다. 질문 7,861개가 두 기기의 평가 입력에 각각 한 번씩 연결됐고, 379화자의 요약 참조 1,895개도 두 기기에서 모두 일치했습니다. Table 1과 공개 주석의 차이는 entity −5, topic 0, yes/no −5, detail −2, emotion +7입니다. 이 차이는 공개 파일 자체에서 확인됩니다. [80개 회의와 기기별 질문 대조](evidence/inputs/dixtral-eval-roster.json)
+
+Dixtral Table 4에서 실제로 평가한 세 질문 유형을 배포 주석과 두 기기에 적용하면 내용 8,924건, 감정 2,304건, 성별 884건입니다. 각 유형의 첫 질문을 원음에서 직접 디코딩한 뒤 화자·질문·참조·오디오 해시를 다시 대조했습니다. 전체 정확도 산출에는 논문의 Gemini 2.5 Flash 판정 프롬프트와 정확한 평가 문항 목록이 필요합니다. [3개 질문 실행 검증](evidence/inputs/dixtral-table4-qa-pilot.json) · [저자 저장소의 판정 자료 조사](evidence/inputs/dixtral-judge-assets.json)
 
 Community-1의 AliMeeting 입력 검사에서 마이크 1의 PCM을 원본 8채널 전체의 해시와 비교하던 오류를 수정했습니다. 첫 회의 R8002_M8002_MS802에서 저자 원본 WAV의 해시를 다시 검증하고 마이크 1을 추출했습니다. 그 PCM이 실제 추론용 FLAC와 일치하고, 수정된 입력 검사에서 같은 회의를 열 수 있음을 확인했습니다. [수정 전 예외와 수정 후 첫 입력 검산](evidence/inputs/community-alimeeting-channel1-pilot.json)
 

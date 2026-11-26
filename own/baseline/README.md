@@ -79,6 +79,12 @@ python3 tools/cache_official_audio.py nsf-audio
 python3 tools/cache_official_audio.py phase-locata-task3
 ```
 
+LS-EEND 개발 18개와 시험 16개의 8 kHz 입력은 영구 저장소에 FLAC 및 원래 WAV 헤더로 보존합니다. 아래 명령은 WAV와 zstd 파일을 복원해 최초 실행 때의 SHA-256 두 개를 확인합니다. 입력 34개를 변환할 때도 각 파일을 복원한 뒤 원래 바이트와 대조했습니다.
+
+```bash
+python tools/cache_lseend_audio.py ls-ami-main ls-ami-dev
+```
+
 두 번째 DiariZen AISHELL-4 실행의 SoX 출력을 복구하려면 아래 명령을 실행합니다. 첫 원음 실행의 FLAC과 보존한 1바이트 단위 PCM 차이로 독립 실행의 FLAC을 복원하고, 전처리 당시의 SHA-256을 대조합니다.
 
 ```bash
@@ -156,6 +162,7 @@ cut="$r/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with
 "$r/env/dixtral/bin/python" "$r/src/dixtral/utils/populate_cutset.py" --split eval --qa_dir "$r/data/nsf-qa/qa_annotations" --summary_dir "$r/data/nsf-qa/qa_annotations/summaries" --cutset_path "$cut.jsonl.gz" --output_cutset "${cut}_qa.jsonl.gz"
 "$r/env/dixtral/bin/python" recipes/dixtral_summary.py "${cut}_qa.jsonl.gz" "$r/outputs/new-dixtral-summary"
 "$r/env/dixtral/bin/python" recipes/dixtral_rouge.py "$r/outputs/new-dixtral-summary"
+"$r/env/dixtral-gpu/bin/python" recipes/dixtral_summary.py "${cut}_qa.jsonl.gz" "$r/outputs/new-dixtral-table4-qa" --device cuda --encoder-batch 1 --qa
 
 python tools/audit_ramc_reference.py
 "$r/env/data/bin/python" tools/check_diarizen_test_splits.py

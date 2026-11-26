@@ -19,6 +19,8 @@ Community-1 배포 카드는 구성 요소별 논문을 인용합니다. 2025년
 
 저자 저장소와 arXiv의 9개 논문 버전을 시각 기준으로 대조했습니다. [논문 제출 시각과 당시 공개 커밋](paper-versions.json) · [실제 추론 관련 소스의 Git blob 비교](inputs/paper-release-numerical-sources.json)
 
+Hugging Face의 모델·보조 모델 배포본 8개에서 논문 제출 시점 또는 Community-1 성능표 발표 월의 리비전과 실행 리비전을 비교했습니다. 체크포인트, PLDA, 대용량 토크나이저 파일 18개의 SHA-256이 모두 일치했습니다. MOSS 모델 코드의 차이는 FlashAttention 지원을 나타내는 클래스 속성 한 줄입니다. 원음 실행에서는 공식 예제의 SDPA 설정을 지정했습니다. [리비전·파일 해시·코드 차이](inputs/hub-publication-weights.json)
+
 ## 체크포인트 SHA-256
 
 다중 파일 모델은 각 바이너리를 따로 검증했습니다. PhaseCoder는 OCDBT 디렉터리이므로 모든 조각의 해시는 [파일별 검증표](releases.json)에 보존했습니다. Google Drive와 Box 파일은 저자 URL에서 독립적으로 두 번 전송받아 SHA-256을 대조했습니다. 해당 배포처의 별도 SHA-256 공표값은 확인되지 않았습니다.
@@ -26,8 +28,14 @@ Community-1 배포 카드는 구성 요소별 논문을 인용합니다. 2025년
 | 모델 | 파일 | SHA-256 |
 |---|---|---|
 | community | embedding/pytorch_model.bin | `6f10ff60898a1d185fa22e1d11e0bfa8a92efec811f11bca48cb8cafebefd929` |
+| community | plda/plda.npz | `9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255` |
+| community | plda/xvec_transform.npz | `325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f` |
 | community | segmentation/pytorch_model.bin | `7ad24338d844fb95985486eb1a464e32d229f6d7a03c9abe60f978bacf3f816e` |
+| diarizen | plda/plda.npz | `9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255` |
+| diarizen | plda/xvec_transform.npz | `325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f` |
 | diarizen | pytorch_model.bin | `0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675` |
+| diarizen-v2 | plda/plda.npz | `9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255` |
+| diarizen-v2 | plda/xvec_transform.npz | `325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f` |
 | diarizen-v2 | pytorch_model.bin | `689a10f0cbde6345b4bf9b1670cf3196488634b34e5b07bea0fe40d508e1196b` |
 | embedding | pytorch_model.bin | `366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56` |
 | dicow | model.safetensors | `73dee45746bb4a6e5e99d8553f582a70b21b6f1499dea68433d6a7178eb4183b` |
@@ -42,6 +50,18 @@ Community-1 배포 카드는 구성 요소별 논문을 인용합니다. 2025년
 | lseend | dih3.ckpt | `da62f7e16f422f1c6518bd781e2e54c318b16881fc168f60a20db7870372818c` |
 | lseend | simu_1-8spk.ckpt | `9cbaceeae89c0fcca6bf7e38d47f33a0bb5fd6690081bacb72a24345594c9448` |
 | spatex | checkpoints/spatex_variable.pt | `99d873350c1346f6ded2bb1fc45c055381412b8f2d1bf1f2e4f2f7324896d815` |
+| phasecoder | checkpoints/v1/_sharding | `74391f8b8ec1a636bcaded736277190bae7b5c22600a1e43bd4184ee9c4d76c6` |
+| phasecoder | checkpoints/v1/array_metadatas/process_0 | `45f663f37605b06739236c351c313925b4c2ae2018342c5c1f935f32159ac47d` |
+| phasecoder | checkpoints/v1/array_metadatas/process_1 | `45f663f37605b06739236c351c313925b4c2ae2018342c5c1f935f32159ac47d` |
+| phasecoder | checkpoints/v1/d/2080a340495ebabd04797c06bb74501a | `c7922dd747831122544e79d19e5a546bdf807a8c5ef316929dcb5fc911e0e94c` |
+| phasecoder | checkpoints/v1/descriptor/descriptor.pbtxt | `d81e2981b08a5c29a451cf6544a5918da51c4e6e4c7456db74314cea54fe287f` |
+| phasecoder | checkpoints/v1/descriptor/uuid-f34db68f-ce7f-4a04-8360-d12507c6437e | `d81e2981b08a5c29a451cf6544a5918da51c4e6e4c7456db74314cea54fe287f` |
 | phasecoder | checkpoints/v1/manifest.ocdbt | `4cd050cc773431ef2c1064a493c3747400510d30929a460fb9faf7924b32fe02` |
+| phasecoder | checkpoints/v1/ocdbt.process_0/d/2611d93ff7b7e2a962b053d5189b0d13 | `d70dd6d070a7408b2a6e4c04d1e98ad17498ba8468c39611879e9ef82591e6c0` |
+| phasecoder | checkpoints/v1/ocdbt.process_0/d/3a57cafc8739dbb9d61a447d6fd7e60d | `82a9824a56edf1186b57edbf45c772d882df5419f8dd3fd4f9b088ba42cd7f43` |
+| phasecoder | checkpoints/v1/ocdbt.process_0/d/8911998835175c298b49e81152957064 | `5f460e8e9f9338b5c907d410ebba06bde9183bc3ed410577ce15ace372d7c85f` |
+| phasecoder | checkpoints/v1/ocdbt.process_0/d/d0e2fea2f65090c944f2399ae99a22a5 | `df7dab14d9d32e412ab000bbe95ac0f00bb48b504cf4b6ebf1a647dfcc12955c` |
 | phasecoder | checkpoints/v1/ocdbt.process_0/manifest.ocdbt | `5c641dbf0e078e897605ca5a389cc31dd15d861e072d85285221e962e265ac24` |
+| phasecoder | checkpoints/v1/ocdbt.process_1/d/13c905070b9a19d54b6ef0566b7c802f | `140681b4fc9483450b56d848066bc1af3a1a79a1c4eedd76f68fc09250e06f2f` |
+| phasecoder | checkpoints/v1/ocdbt.process_1/d/ee82985202316694a74a90a739ce43f8 | `59e4b24f3be4059597fc9f7f2253474fe16794776c7a03628b8a0409692c721a` |
 | phasecoder | checkpoints/v1/ocdbt.process_1/manifest.ocdbt | `2d541f22d7446da2e88ffdbc495329711e6b36493592fa56c682effcbd23f2cb` |

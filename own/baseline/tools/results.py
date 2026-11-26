@@ -503,7 +503,7 @@ for metric,target in [('content_accuracy',73.0),('emotion_accuracy',47.6),('gend
         note='Table 4 specifies the maximum of five ROUGE-L references. Original tokenizer, stemming and aggregation implementation are unconfirmed.'
     else:
         status='BLOCKED'
-        note='All 7,861 public questions match both evaluation devices. Table 1 differences: entity -5, topic 0, yes/no -5, detail -2, emotion +7. The Gemini judging protocol is unavailable.'
+        note='The public Table 4 groups give 8,924 content, 2,304 emotion and 884 gender device-question inputs. Three original-audio questions passed inference and input verification. Table 1 differs from the released roster. Original Gemini judge prompt unavailable.'
     evidence = 'dixtral-summary-complete' if val is not None else ''
     if status=='BLOCKED':
         evidence = 'evidence/inputs/dixtral-eval-roster.json'
