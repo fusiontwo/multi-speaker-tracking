@@ -21,10 +21,30 @@ def redact(data):
 def temporary_trial(path):
     return any(part.startswith('.trial') for part in path.parts)
 def archive(name,members,baseline):
-    checks=[]
+    previous = json.loads((dest/'execution-members.json').read_text())
+    live = {key for key,_,_ in members}
+    retained = {row['member']:row for row in previous if row['member'] not in live}
+    payloads = {}
+    from_overlay = {key for key,row in retained.items() if row.get('archive')==name}
+    if from_overlay:
+        with tarfile.open(dest/name,mode='r|gz') as old:
+            for entry in old:
+                if entry.name in from_overlay:
+                    assert entry.isfile() and entry.name not in payloads
+                    data = old.extractfile(entry).read()
+                    assert hashlib.sha256(data).hexdigest()==retained[entry.name]['archived_sha256']
+                    payloads[entry.name]=data
+        assert payloads.keys()==from_overlay
+    for key in retained.keys()-from_overlay:
+        assert baseline[key]==retained[key]['archived_sha256']
+    checks=list(retained.values())
     # Stable member metadata keeps unchanged evidence byte-identical.
     partial=dest/(name+'.partial')
     with partial.open('wb') as raw,gzip.GzipFile(fileobj=raw,mode='wb',mtime=0,filename='') as gz,tarfile.open(fileobj=gz,mode='w|') as tar:
+        for key,data in sorted(payloads.items()):
+            info=tarfile.TarInfo(key)
+            info.size=len(data)
+            tar.addfile(info,io.BytesIO(data))
         for key,p,filter_log in sorted(members):
             data=p.read_bytes()
             saved=redact(data) if filter_log else data
@@ -37,14 +57,14 @@ def archive(name,members,baseline):
                 record['archive']=name
             checks.append(record)
     partial.replace(dest/name)
-    return checks
+    return sorted(checks,key=lambda row:row['member'])
 
 members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
 for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.json','recordings.json','*.rttm','command.json','audio.jsonl','dscore*.txt','preprocessing.sha256','preprocessing.jsonl','interrupted.json','single-active-diagnostic.json','all-frames-diagnostic.json','layout.json','preload-parity.json','*_results.json','answer.json','predictions.jsonl','rouge.json','*.sha256.json','all_session_wer.csv','ref.json','*wer_hyp.json','.hydra/*.yaml','meeting.jsonl.gz','diarization.jsonl.gz']:
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink() and not temporary_trial(p):
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
-for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','*.decode.json','*.completed.json','pilot-command.json'):
+for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','cuda-memory.json','*.decode.json','*.completed.json','pilot-command.json'):
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,False))
@@ -108,7 +128,7 @@ inputs.extend((root/'data/manifests-diar').rglob('*.receipt.json'))
 for p in set(inputs):
     if not p.is_file():continue
     members.append((str(p.relative_to(root)),p,False))
-for name in ('arraydps-web-probe','wsj0-2mix-zip','sms-wsj-hub-search','arraydps-octave-debs'):
+for name in ('arraydps-web-probe','wsj0-2mix-zip','sms-wsj-hub-search','arraydps-octave-debs','moss-issue-26','moss-issue-26-comments'):
     p=root/'docs'/(name+'.json')
     if p.is_file():members.append((str(p.relative_to(root)),p,False))
 for name in ('pyannote-powerset-readme.md','pyannote-powerset-AISHELLMix.eval','pyannote-classic-aishell-readme.md'):
@@ -125,7 +145,7 @@ with tarfile.open(original,mode='r|gz') as tar:
         with tar.extractfile(member) as stream:
             baseline[member.name]=hashlib.file_digest(stream,'sha256').hexdigest()
 assert len(baseline)==base_info['members']
-checks=archive('execution-updates.tar.gz',set(members),baseline)
+checks=archive('execution-updates.tar.gz',{m for m in members if m[1].is_file()},baseline)
 (dest/'execution-members.json').write_text(json.dumps(checks,indent=2)+'\n')
 paper=[dict(file=p.name,sha256=sha(p)) for p in sorted((root/'docs').glob('*.pdf'))]
 (dest/'paper-files.json').write_text(json.dumps(paper,indent=2)+'\n')

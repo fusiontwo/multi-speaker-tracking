@@ -8,7 +8,7 @@
 
 ## 모델별 대표 측정값
 
-차이는 실측값에서 공개값을 뺀 값입니다. DER·CER·cpCER은 %p, ROUGE-L은 점, SI-SNRi·SDR은 dB, MAE는 도 단위입니다. 빈 독립 실측 칸은 해당 조건의 전체 독립 재실행값이 없는 경우입니다.
+차이는 실측값에서 공개값을 뺀 값입니다. DER·CER·cpCER은 %p, ROUGE-L은 점, SI-SNRi·SDR은 dB, 각도 MAE는 도 단위입니다. 전체 CSV에는 독립 실행과 공개값의 차이(`independent_minus_published`), 첫 실행과의 차이(`independent_minus_first`), 두 실행이 지표별 허용 오차에 들었는지가 각각 기록됩니다. 허용 오차가 지정되지 않은 지표는 차이만 표시합니다. 빈 독립 실측 칸은 전체 독립 재실행값이 없는 경우입니다.
 
 | 모델 | 평가 범위와 지표 | 공개값 | 실측값 | 차이 | 독립 실측 | 판정 근거 |
 |---|---|---:|---:|---:|---:|---|
@@ -47,6 +47,10 @@ RAMC 시험 43건에서는 같은 예측과 평가 시간을 두고 정답 화�
 | 0.64초 (배포표) | 9.62 → 9.59215 | −0.02785 | 13.06 → 12.69799 | −0.36201 |
 | 0.32초 | 10.05 → 10.02688 | −0.02312 | 12.95 → 12.89462 | −0.05538 |
 
+SDM 30.4초의 독립 실행도 16개 회의에서 DER 11.42599%(논문 11.14%, +0.28599%p), 화자 수 정확도 81.25%(공개 87.50%, −6.25%p), 화자 수 MAE 0.1875(공개 0.125, +0.0625)를 기록했습니다. 첫 실행과 비교한 화자 후행확률 38,044,800개와 RTTM 16개가 모두 일치했습니다. [회의별 출력 대조](evidence/inputs/nemo-sdm-tiled-repeat-frames.json) · [독립 실행의 배포 채점기 검산](evidence/inputs/nemo-independent-sdm-30.4-native-score.json)
+
+SDM 1.04초에서는 두 실행 모두 DER 12.86302%로 허용 오차에 들었지만, 화자 수를 맞힌 회의는 16개 중 13개(81.25%)로 공개값 14개(87.50%)와 달랐습니다. 화자 수 MAE도 0.25로 공개값 0.125보다 0.125 높아 이 조건의 판정은 `SCORE_MISMATCH`입니다. [화자별 출력 및 독립 실행](evidence/inputs/nemo-sdm-1.04-repeat-frames.json)
+
 **LS-EEND.** AMI의 8 kHz 입력 해시와 공식 Lightning의 화자별 로짓은 시험 1,304,928개, 개발 1,392,044개 모두 두 환경에서 같았습니다. 프레임 단위 스트리밍 디코더는 시험 16건에서 DER 21.21458%(논문 대비 +0.45458%p), 개발 18건에서 21.56658%(+0.59658%p)였습니다. 시험에서는 Lightning과 공통인 화자 판정 1,304,928개 중 14개가 달랐고, DER 차이는 +0.00195%p였습니다. 논문에서 사용한 8 kHz 입력의 해시와 Kaldi 전처리 명령은 확인되지 않았습니다. [시험 원음·로짓 검산](evidence/inputs/lseend-native-independent-test.json) · [개발 원음·로짓 검산](evidence/inputs/lseend-native-independent-dev.json) · [시험 스트리밍 경로](evidence/inputs/lseend-streaming-test.json) · [개발 스트리밍 경로](evidence/inputs/lseend-streaming-dev.json)
 
 | AMI 조건 | 논문 DER | 첫 실행 | 독립 실행 | 차이 |
@@ -61,6 +65,8 @@ RAMC 시험 43건에서는 같은 예측과 평가 시간을 두고 정답 화�
 **DiCoW v3.3 Turbo.** 공식 ASR 디코더는 beam 5, CTC 가중치 0.2, tcpWER 시간 collar 5초를 사용합니다. AMI 원거리 회의 EN2002a에서 정답 화자 구간으로 7,864단어 중 1,698개 오류(21.59207%), DiariZen 구간으로 2,112개 오류(26.85656%)를 측정했습니다. 전체 16건의 tcpWER는 집계가 남았습니다. 그 앞단의 화자 마스크 DER은 AMI SDM 전체에서 10.40%(논문 10.4%), LibriSpeechMix 2화자 2,620개에서 13.19%(논문 13.2%)였습니다. [디코더 및 채점 명령](README.md) · [데이터셋별 화자 마스크](evidence/inputs/dicow-diarization-intermediates.json)
 
 **MOSS-Transcribe-Diarize.** Movies 800개를 논문 부록의 지시문으로 원음부터 전사했습니다. 시간 표식 정답에서 CER 8.18927%(논문 6.36%, +1.82927%p), cpCER 15.85579%(논문 12.76%, +3.09579%p)였습니다. 같은 원음으로 배포된 시간 표식 없는 정답의 값은 각각 8.17030%, 14.46482%입니다. 한 녹음에서 모델이 같은 발화를 반복해 공식 기본 상한인 5,120토큰에 도달했고, 이 녹음이 전체 CER 오류 5,154개 중 1,703개를 차지했습니다. 빈 정답 16건의 CER 오류 합계는 15개입니다. MeetEval로 두 배포 주석을 다시 채점했을 때 800건 각각의 CER·유효 cpCER 오류 수가 기존 계산과 일치했습니다. 저자의 녹음별 예측은 확인되지 않았습니다. [채점기별 오류 수](evidence/inputs/moss-movies-scorer-parity.json) · [녹음별 오류 기여도](evidence/inputs/moss-movies-error-counts.json) · [두 정답 배포본 대조](evidence/inputs/moss-movies-references.json) · [시간 길이 검산](evidence/inputs/moss-duration-basis.json)
+
+Podcast 25편의 첫 실행은 CER 31.73456%(논문 5.97%, +25.76456%p), cpCER 32.58155%(7.37%, +25.21155%p)였습니다. 두 지표의 차이는 0.84698%p로 논문의 1.40%p보다 0.55302%p 작았습니다. 19편에서 전사의 마지막 완결 구간이 정답보다 1분 이상 일찍 끝났고, 요청한 65,536토큰을 소진한 녹음은 없었습니다. 정답 838,978자에서 CER 오류는 266,246개였습니다. 독립 문자 정렬 한 가지에서 삭제 225,747개 중 205,566개가 마지막 완결 전사 시점 이후에 시작하는 정답 구간에 속했습니다. 협력 프로젝트의 채점값과 부록 정규화 적용값의 CER 차이는 0.00139%p 미만이었습니다. 공개 저장소에서도 긴 전사의 조기 종료가 보고됐습니다. 이번 첫 실행의 마지막 토큰 ID와 논문 실험의 에피소드별 출력은 미확인입니다. [25편의 길이·오류·해시 검산](evidence/inputs/moss-podcast-extent.json) · [OpenMOSS 이슈와 개발자 답변](https://github.com/OpenMOSS/MOSS-Transcribe-Diarize/issues/26#issuecomment-5065836718)
 
 **Dixtral.** NSF-QA 원음 160개에서 379명과 두 마이크 조건의 요약 758개를 생성했습니다. 각 요약의 참조 5개를 채점한 ROUGE-L은 38.27549점(논문 41.4점, −3.12451점)입니다. 참조별 3,790개 점수를 두 계산법으로 확인한 최대 차이는 1.12×10⁻¹⁶이었습니다. 같은 화자·같은 정답으로 두 마이크 녹음을 모두 GPU에서 처리한 330쌍에서 ROUGE-L의 평균 절대차는 6.25441점이었습니다. Table 4의 내용·감정·성별 질의 12,112개는 별도 평가이며 논문의 Gemini 판정 프롬프트가 공개 자료에서 확인되지 않았습니다. [요약 채점 검산](evidence/inputs/dixtral-summary-rouge.json) · [QA 대상 목록](evidence/inputs/dixtral-eval-roster.json)
 

@@ -1,7 +1,9 @@
 """Run raw paper-decoder evaluations with oracle turns or the aligned meeting predictions."""
 import argparse
+import json
 import os
 import subprocess
+import time
 
 from dicow_runs import base, conditions, reference_path, root, verify_run
 
@@ -9,6 +11,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('mode', choices=('oracle', 'aligned-meetings', 'aligned'))
 parser.add_argument('--datasets',nargs='+',choices=[c[1] for c in conditions],
                     help='Run only these official splits, in the configured evaluation order.')
+parser.add_argument('--wait-inputs',action='store_true',help='Wait for a cutset or WHAM! audio being restored by another process.')
 args = parser.parse_args()
 mask = args.mode != 'oracle'
 env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1', HF_HUB_OFFLINE='1')
@@ -24,6 +27,13 @@ for _, suffix, n, _, _, stem in conditions:
         continue
     cmd = [decoder, base / 'recipes/dicow_batches.py', ref, dest, '--expected', str(n),
            '--group-size', '1' if n <= 160 else '32']
+    if args.wait_inputs and suffix.endswith('-both'):
+        noise = root/'data/wham-test'
+        while not (noise/'manifest.json').is_file():
+            time.sleep(45)
+        records = json.loads((noise/'manifest.json').read_text())['files']
+        while not all((noise/r['file']).is_file() for r in records):
+            time.sleep(45)
     if mask:
         if suffix == 'ami-sdm':
             filename = 'ami/ami-sdm_cutset_test.jsonl.gz'
@@ -32,6 +42,8 @@ for _, suffix, n, _, _, stem in conditions:
         else:
             filename = f'{suffix}.jsonl.gz'
         aligned = root/'data/manifests-diar'/filename
+        while args.wait_inputs and not aligned.is_file():
+            time.sleep(45)
         if not aligned.is_file():
             raise FileNotFoundError(f'Create the full aligned cutset for {suffix} at {aligned}')
         cmd.extend(['--diarization', aligned])

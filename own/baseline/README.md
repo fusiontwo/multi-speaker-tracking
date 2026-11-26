@@ -456,3 +456,37 @@ python tools/verify_dixtral_summary_score.py "$r/outputs/dixtral-summary-complet
 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 "$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_speaker_masks.py
 python tools/verify_dixtral_questions.py --pilot
 ```
+
+MOSS Podcast의 문자 오류와 전사 종료 지점은 아래 명령으로 검산합니다. Edlib의 전역 문자 정렬에서 삽입·삭제·치환을 집계하고, 화자 순열별 문자 오류를 다시 계산해 배포 채점기의 녹음별 결과와 대조합니다. 첫 번째 명령은 Linux x86-64와 CPython 3.12용 진단 모듈을 별도 경로에 설치합니다. 추론 토큰을 기록하는 코드의 최소 검증은 Movies의 기존 96토큰과 새 원음 디코딩을 대조합니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/tools/bin/uv" pip install --no-deps --only-binary :all: --python "$r/env/moss/bin/python" --target "$r/env/edlib-alignment-overlay" --require-hashes -r locks/podcast-alignment-linux-cp312.txt
+"$r/env/moss/bin/python" tools/verify_moss_podcast_extent.py --pilot
+"$r/env/moss/bin/python" tools/verify_moss_podcast_extent.py
+"$r/env/moss/bin/python" tools/verify_moss_token_receipt.py
+```
+
+## 중단된 실행 복구
+
+이 장비의 메모리 디스크에는 내려받은 원음의 일부가 있습니다. 재부팅 후 아래 명령으로 이번 재구축에서 기록한 매니페스트와 SHA-256을 복구합니다. VoxConverse의 WAV는 배포처 ZIP에서 읽고 당시 추론 FLAC을 복원합니다. NOTSOFAR 헤드셋은 다른 공개 버전의 파일도 고정된 릴리스의 SHA-256과 일치할 때 사용할 수 있습니다. 공유 데이터는 읽기 전용으로 사용합니다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/restore_recorded_manifests.py
+"$r/env/data/bin/python" tools/prepare_voxconverse.py --references-only
+"$r/env/data/bin/python" tools/verify_voxconverse_archive.py --restore-inputs
+python tools/restore_nsf_close.py /home/yereum/proj/multi-speaker/own/data/notsofar/raw/benchmark-datasets/eval_set/240825.1_eval_full_with_GT
+python tools/fetch_dataset.py locks/nsf-close.json "$r/data/nsf-close"
+"$r/env/data/bin/python" tools/prepare_nsf_mhm.py
+```
+
+DiCoW는 각 회의 또는 혼합음 묶음의 완료 기록과 오류 수를 확인한 다음 미완료 묶음에서 실행을 잇습니다. RSL 개발 자료를 스트리밍하는 동안 기존에 검증한 시험 WAV 80개도 같은 배포본에서 복구할 수 있습니다.
+
+```bash
+python tools/run_dicow_primary.py oracle --wait-inputs
+python tools/run_dicow_primary.py aligned --wait-inputs
+JAX_PLATFORMS=cpu "$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py rsl_dev "$r/outputs/phase-rsl-dev-fractional" --fractional-pcm --restore-test-inputs
+```
+
+`python tools/results.py --model nemotron`은 해당 모델의 현재 원음 실행 기록을 전부 재검증해 결과표를 갱신합니다. 다른 모델의 행은 이번 재구축에서 마지막으로 검증한 측정값을 유지합니다. 전체 검증에는 인수 없이 `python tools/results.py`를 사용합니다.

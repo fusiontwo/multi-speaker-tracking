@@ -28,6 +28,7 @@ parser.add_argument("output", type=Path)
 parser.add_argument("--pilot", action="store_true")
 parser.add_argument("--odas-frame", action="store_true")
 parser.add_argument("--fractional-pcm", action="store_true")
+parser.add_argument("--restore-test-inputs", action="store_true", help="Recover previously verified test WAVs during the development archive transfer.")
 args = parser.parse_args()
 args.output.mkdir(exist_ok=True, parents=True)
 url, size, expected_md5 = SOURCES["rsl2019"]
@@ -35,6 +36,14 @@ coords = microphone_positions(args.output, args.odas_frame)
 geometry = phasecoder_model.arbitrary_mic_geometry_embeddings(coords)
 model = checkpoint_utils.load_model()
 stream = OrderedRanges(url, size)
+test_dir = (base/'.artifacts').resolve()/'data/rsl2019-origin'
+test_files = {}
+if args.restore_test_inputs:
+    test_manifest = json.loads((test_dir/'manifest.json').read_text())
+    assert not args.pilot and test_manifest['archive_md5']==expected_md5
+    test_files = {r['member']:r for r in test_manifest['files']}
+    assert len(test_files)==80 and all(Path(k).name.startswith('test_') for k in test_files)
+recovered = set()
 counts = Counter()
 seen = set()
 database = args.output / "probabilities.sqlite3"
@@ -57,7 +66,9 @@ with sqlite3.connect(database) as db:
         if previous != identity:
             compatible = {"7b1132999c46326ae16d504e14e11b62329cf7188a9b0a1055071c30f1fc3429",
                           "785fe5fe10e301e8ac23cf50aca49eb991600d50afa92913bada7cd34b3adc23"}
-            assert not args.fractional_pcm and previous['recipe_sha256'] in compatible
+            old_development_recipe = "6c549dfa43df34946049fd2fe924c68af298ea8e92c016e9c11d5bcedcf3270c"
+            assert previous['recipe_sha256']==old_development_recipe or (
+                not args.fractional_pcm and previous['recipe_sha256'] in compatible)
             assert previous==dict(identity,recipe_sha256=previous['recipe_sha256'])
             # Only manifest coverage handling and an opt-in frontend changed since these releases.
             resumed_config=args.output/('resume-'+identity['recipe_sha256'][:12]+'.json')
@@ -70,6 +81,18 @@ with sqlite3.connect(database) as db:
                 if not member.isfile():
                     continue
                 name = Path(member.name)
+                if member.name in test_files:
+                    info = test_files[member.name]
+                    raw = tar.extractfile(member).read()
+                    assert len(raw)==info['bytes'] and hashlib.sha256(raw).hexdigest()==info['sha256']
+                    target=test_dir/name.name
+                    if target.exists():
+                        assert hashlib.sha256(target.read_bytes()).hexdigest()==info['sha256']
+                    else:
+                        partial=target.with_suffix('.wav.pending')
+                        partial.write_bytes(raw)
+                        partial.replace(target)
+                    recovered.add(member.name)
                 calibration = re.fullmatch(r"RSL_(100|150)_(0|90|180|270)_NOISE\.wav", name.name)
                 if calibration:
                     raw = tar.extractfile(member).read()
@@ -130,6 +153,8 @@ with sqlite3.connect(database) as db:
     missing = [dict(member=m, raw_sha256=h, sample_rate=sr, samples=n, channels=c)
                for m,h,sr,n,c in db.execute("SELECT * FROM unavailable ORDER BY member")]
     assert len(seen) == inferred + len(missing)
+    if args.restore_test_inputs:
+        assert recovered==test_files.keys() and stream.sha.hexdigest()==test_manifest['archive_sha256']
     summary = dict(pilot=args.pilot, recordings=inferred, source_speech_members=len(seen),
                    missing_four_channel_inputs=missing, other_members=dict(counts),
                    frames=db.execute("SELECT SUM(frames) FROM recordings").fetchone()[0],

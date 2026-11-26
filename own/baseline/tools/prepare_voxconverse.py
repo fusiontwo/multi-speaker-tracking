@@ -1,5 +1,6 @@
 """Verify the official VoxConverse v0.3 RTTMs and the complete raw evaluation split."""
 from concurrent.futures import ThreadPoolExecutor
+import argparse
 import hashlib
 import io
 import json
@@ -17,6 +18,9 @@ out=root/'data/voxconverse'
 release=json.loads((base/'locks/voxconverse-refs.json').read_text())
 shards=json.loads((base/'locks/voxconverse-audio.json').read_text())
 refdir=out/'refs'
+parser=argparse.ArgumentParser()
+parser.add_argument('--references-only',action='store_true',help='Recover original RTTMs for a saved source-audio manifest.')
+args=parser.parse_args()
 refdir.mkdir(exist_ok=True)
 def get_ref(item):
     uid,blob=item
@@ -29,6 +33,11 @@ def get_ref(item):
     if not dest.exists():dest.write_bytes(data)
     return uid,hashlib.sha256(data).hexdigest()
 with ThreadPoolExecutor(max_workers=8) as pool: refs=dict(pool.map(get_ref,release['rttm'].items()))
+if args.references_only:
+    original=json.loads((out/'manifest.json').read_text())
+    assert refs=={r['uid']:r['reference_sha256'] for r in original} and len(refs)==232
+    print(len(refs),'original reference files verified')
+    raise SystemExit
 roster=[]
 audio_dir=out/'audio'
 audio_dir.mkdir(exist_ok=True)

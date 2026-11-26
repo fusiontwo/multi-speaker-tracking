@@ -1,0 +1,83 @@
+{
+  "runs": [
+    {
+      "run": "nemo-batch-pair",
+      "inputs": {
+        "EN2002b": "e3650cc84250caa0992ac0398f4a3127a8c14ed2c93edc10535245335cc41077",
+        "TS3003a": "46f81fb403e40a98c1b694c842404c0db24f3a6c67397b247faf0d3f42cf9163"
+      },
+      "rttm": {
+        "EN2002b": "044868fa53936c38c809d9d22872ae79f25d840036ed3f0b54e4f1b6f9f5919f",
+        "TS3003a": "cf060b47427b67b63cffe51a5b65010d330d4d8c1a4951e1678058ee6ed7bd95"
+      },
+      "predictions_sha256": "641237f8e4975ecd059825e8e0a9c21ad2a8cbc1889f5ddcf35ae5d9d166a070",
+      "command": [
+        "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+        "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+        "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+        "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-batch-pair/audio.jsonl",
+        "batch_size=32",
+        "collar=0",
+        "ignore_overlap=false",
+        "precision=bf16",
+        "compile_encoder=false",
+        "max_batch_dur=30",
+        "chunk_left_context=0",
+        "spkcache_len=264",
+        "chunk_len=340",
+        "chunk_right_context=40",
+        "fifo_len=40",
+        "spkcache_update_period=300",
+        "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-batch-pair/rttm",
+        "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-batch-pair/predictions.pt"
+      ]
+    },
+    {
+      "run": "nemo-batch-pair-capped",
+      "inputs": {
+        "EN2002b": "e3650cc84250caa0992ac0398f4a3127a8c14ed2c93edc10535245335cc41077",
+        "TS3003a": "46f81fb403e40a98c1b694c842404c0db24f3a6c67397b247faf0d3f42cf9163"
+      },
+      "rttm": {
+        "EN2002b": "044868fa53936c38c809d9d22872ae79f25d840036ed3f0b54e4f1b6f9f5919f",
+        "TS3003a": "cf060b47427b67b63cffe51a5b65010d330d4d8c1a4951e1678058ee6ed7bd95"
+      },
+      "predictions_sha256": "1aac8e7a60e17126bc513c2de21eefe902f86c660ca10ed14a62e2f2fc0c32b5",
+      "command": [
+        "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+        "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+        "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+        "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-batch-pair-capped/audio.jsonl",
+        "batch_size=32",
+        "collar=0",
+        "ignore_overlap=false",
+        "precision=bf16",
+        "compile_encoder=false",
+        "max_batch_dur=30",
+        "chunk_left_context=0",
+        "spkcache_len=264",
+        "chunk_len=340",
+        "chunk_right_context=40",
+        "fifo_len=40",
+        "spkcache_update_period=300",
+        "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-batch-pair-capped/rttm",
+        "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-batch-pair-capped/predictions.pt"
+      ]
+    }
+  ],
+  "allocator": {
+    "launcher": [
+      "recipes/nemotron.py",
+      "pair",
+      "/home/yereum/speech-official-XyMSS1/outputs/nemo-batch-pair-capped",
+      "--cuda-memory-fraction",
+      ".26"
+    ],
+    "python": "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+    "allocator_fraction": 0.26,
+    "peak_allocated_bytes": 607291904,
+    "peak_reserved_bytes": 618659840
+  },
+  "identical_elements": 48000,
+  "rttm_pairs": 2
+}

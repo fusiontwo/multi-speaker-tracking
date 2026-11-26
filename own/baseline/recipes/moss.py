@@ -6,11 +6,33 @@ import json
 import os
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 import torch
 from transformers import AutoModelForCausalLM, AutoProcessor
 from moss_transcribe_diarize.inference_utils import build_transcription_messages, generate_transcription, resolve_device
 from moss_transcribe_diarize import parse_transcript
+
+def observe_generation(inputs, output, model_config):
+    """Read the actual prompt, stopping token and budget after the release decoder returns."""
+    ids = inputs['input_ids'].detach().cpu()
+    prompt_length = int(inputs['attention_mask'][0].sum())
+    assert ids.shape == (1, prompt_length) and output.shape[0] == 1
+    returned = output[0].detach().cpu()
+    assert torch.equal(ids[0], returned[:prompt_length])
+    generated = returned[prompt_length:]
+    config = inputs['generation_config']
+    eos = config.eos_token_id
+    eos_ids = [eos] if isinstance(eos,int) else list(eos or ())
+    lengths = inputs['audio_feature_lengths'].detach().cpu().tolist()
+    def digest(tokens):
+        return hashlib.sha256(tokens.numpy().astype('<i8',copy=False).tobytes()).hexdigest()
+    return dict(prompt_tokens=prompt_length, generated_tokens=len(generated),
+                prompt_ids_i64le_sha256=digest(ids[0]), generated_ids_i64le_sha256=digest(generated),
+                last_token_id=int(generated[-1]) if len(generated) else None,
+                final_token_ids=generated[-8:].tolist(), eos_token_ids=eos_ids,
+                max_new_tokens=config.max_new_tokens, max_position_embeddings=model_config.text_config.max_position_embeddings,
+                audio_placeholder_tokens=int((ids == model_config.audio_token_id).sum()), audio_feature_lengths=lengths)
 
 class ReleaseDecoder:
     def __init__(self, device='auto'):
@@ -34,8 +56,17 @@ class ReleaseDecoder:
         messages=build_transcription_messages(str(wav.resolve()),prompt=prompt)
         if self.device.type=='cuda':
             torch.cuda.reset_peak_memory_stats(self.device)
-        result=generate_transcription(self.model,self.processor,messages,max_new_tokens=max_new_tokens,
-            do_sample=False,device=self.device,dtype=self.dtype)
+        observed = {}
+        generate = self.model.generate
+        def traced_generate(**inputs):
+            tokens = generate(**inputs)
+            observed.update(observe_generation(inputs,tokens,self.model.config))
+            return tokens
+        with patch.object(self.model,'generate',traced_generate):
+            result=generate_transcription(self.model,self.processor,messages,max_new_tokens=max_new_tokens,
+                do_sample=False,device=self.device,dtype=self.dtype)
+        assert (observed['prompt_tokens'],observed['generated_tokens'],observed['max_new_tokens']) == (
+            result['prompt_len'],result['generated_tokens'],max_new_tokens)
         with wav.open('rb') as stream:audio_hash=hashlib.file_digest(stream,'sha256').hexdigest()
         runtime=dict(self.runtime,device=str(self.device),dtype=str(self.dtype))
         if self.device.type=='cuda':
@@ -43,7 +74,7 @@ class ReleaseDecoder:
         return dict(raw_text=result['text'],runtime=runtime,input_sha256=audio_hash,
                     generation=dict(prompt=prompt_name,prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
                                     do_sample=False,max_new_tokens=max_new_tokens,prompt_tokens=result['prompt_len'],
-                                    generated_tokens=result['generated_tokens']),segments=[
+                                    generated_tokens=result['generated_tokens'],observed=observed),segments=[
             dict(start=s.start,end=s.end,speaker=s.speaker,text=s.text) for s in parse_transcript(result['text'])])
 
 if __name__=='__main__':

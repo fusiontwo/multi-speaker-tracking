@@ -18,6 +18,7 @@ parser.add_argument('--pilot',action='store_true')
 parser.add_argument('--odas-frame',action='store_true')
 parser.add_argument('--fractional-pcm',action='store_true')
 parser.add_argument('--plot-clock',action='store_true')
+parser.add_argument('--restore-test-inputs',action='store_true',help='Recover the tested RSL inputs while streaming the development archive.')
 parser.add_argument('--reuse-pilot',type=Path)
 parser.add_argument('--independent',action='store_true',help='Run every Task 3 waveform in the separate environment.')
 args=parser.parse_args()
@@ -41,6 +42,10 @@ with tempfile.TemporaryDirectory() as folder:
     if args.plot_clock:
         assert args.corpus == 'task3_figure'
         extra.append('--plot-clock')
+    if args.restore_test_inputs:
+        if args.corpus!='rsl_dev' or args.pilot:
+            parser.error('--restore-test-inputs requires the complete rsl_dev archive')
+        extra.append('--restore-test-inputs')
     if args.reuse_pilot:
         extra+=['--reuse-pilot',str(args.reuse_pilot)]
     if args.independent:

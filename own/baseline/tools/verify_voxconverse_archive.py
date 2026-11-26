@@ -1,4 +1,5 @@
 """Compare the 232 inference inputs to the publisher's checksummed VoxConverse test WAVs."""
+import argparse
 import hashlib
 import io
 import json
@@ -20,6 +21,11 @@ url = publication+'data/voxconverse_test_wav.zip'
 size = 4272764397
 expected_md5 = '834558bbd9b1ffd2d4893181556ceddd'
 roster = {r['uid']:r for r in json.loads((dataset/'manifest.json').read_text())}
+parser = argparse.ArgumentParser()
+parser.add_argument('--restore-inputs',action='store_true',help='Regenerate missing FLAC inputs from the publisher WAV and the archived inference hash.')
+args = parser.parse_args()
+if args.restore_inputs:
+    (dataset/'audio').mkdir(exist_ok=True)
 tail = fetch_range(url,size,size-65557,size-1)
 with tempfile.TemporaryFile() as directory:
     directory.seek(size-len(tail))
@@ -46,6 +52,17 @@ with io.BufferedReader(stream,1<<20) as source:
         offset = entry.header_offset+30+name_length+extra_length+entry.compress_size
         uid = Path(entry.filename).stem
         local = dataset/'audio'/(uid+'.flac')
+        if args.restore_inputs and not local.exists():
+            pcm,sr = sf.read(io.BytesIO(payload),dtype='int16')
+            with tempfile.NamedTemporaryFile(suffix='.flac',dir=local.parent,delete=False) as scratch:
+                temp = Path(scratch.name)
+            try:
+                sf.write(temp,pcm,sr,subtype='PCM_16')
+                with temp.open('rb') as f:
+                    assert hashlib.file_digest(f,'sha256').hexdigest()==roster[uid]['lossless_sha256']
+                temp.replace(local)
+            finally:
+                temp.unlink(missing_ok=True)
         with local.open('rb') as f:
             assert hashlib.file_digest(f,'sha256').hexdigest()==roster[uid]['lossless_sha256']
         hashes = [hashlib.sha256(),hashlib.sha256()]

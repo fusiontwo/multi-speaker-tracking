@@ -1,7 +1,9 @@
 """Invoke the release card's NeMo evaluation program on raw AMI audio."""
 import argparse
 import json
+import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 
@@ -10,7 +12,10 @@ parser.add_argument('channel',choices=['smoke','pair','sdm','ihm','ali-far','ali
 parser.add_argument('output',type=Path)
 parser.add_argument('--latency', choices=['30.4','1.04','0.64','0.32'],default='30.4')
 parser.add_argument('--feature-budget',type=float,help='duration bound for the official memory-safe frontend. The upstream default is 36000 s')
+parser.add_argument('--cuda-memory-fraction',type=float,help='Limit the CUDA allocator when sharing the GPU with another raw run.')
 args = parser.parse_args()
+if args.cuda_memory_fraction is not None and not 0 < args.cuda_memory_fraction <= 1:
+    parser.error('--cuda-memory-fraction must be positive and at most one')
 root = (Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 args.output = args.output.resolve()
 args.output.mkdir(parents=True,exist_ok=False)
@@ -49,4 +54,21 @@ cmd=[sys.executable,str(script),'model_path='+str(root/'models/nemotron/Nemotron
      f'fifo_len={fifo}',f'spkcache_update_period={update}','out_rttm_dir='+str(args.output/'rttm'),
      'out_preds_tensors='+str(args.output/'predictions.pt')]
 (args.output/'command.json').write_text(json.dumps(cmd,indent=2)+'\n')
-subprocess.run(cmd,cwd=args.output,check=True)
+if args.cuda_memory_fraction is None:
+    subprocess.run(cmd,cwd=args.output,check=True)
+else:
+    import torch
+
+    launcher = list(sys.argv)
+    torch.cuda.set_per_process_memory_fraction(args.cuda_memory_fraction)
+    torch.cuda.reset_peak_memory_stats()
+    os.chdir(args.output)
+    sys.path.insert(0,str(script.parent))
+    sys.argv = cmd[1:]
+    try:
+        runpy.run_path(str(script),run_name='__main__')
+    finally:
+        info = dict(launcher=launcher,python=sys.executable,allocator_fraction=args.cuda_memory_fraction,
+                    peak_allocated_bytes=torch.cuda.max_memory_allocated(),
+                    peak_reserved_bytes=torch.cuda.max_memory_reserved())
+        (args.output/'cuda-memory.json').write_text(json.dumps(info,indent=2)+'\n')

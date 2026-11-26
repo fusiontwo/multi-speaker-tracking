@@ -1,5 +1,7 @@
 """Assemble results from raw-run evidence and refuse incomplete split comparisons."""
+import argparse
 import csv
+import fcntl
 from functools import lru_cache
 import hashlib
 import json
@@ -18,13 +20,33 @@ HUB=json.loads((BASE/'locks/hub.json').read_text())
 SOURCES=json.loads((BASE/'locks/sources.json').read_text())
 AMI=json.loads((BASE/'evidence/inputs/ami-recordings.json').read_text())
 NEMO_PAPER=json.loads((BASE/'evidence/inputs/nemo-paper-table1.json').read_text())
+models=('community','diarizen','dicow','nemotron','lseend','moss','spatex','dixtral','phasecoder','arraydps')
+parser=argparse.ArgumentParser()
+parser.add_argument('--model',choices=models,action='append',help='Revalidate only this model and retain the other current-rebuild measurements.')
+args=parser.parse_args()
+publication_lock=(ROOT/'metrics-publish.lock').open('a')
+fcntl.flock(publication_lock,fcntl.LOCK_EX)
 rows=[]
+
+def selected(model,conditions):
+    return conditions if not args.model or model in args.model else ()
 
 @lru_cache(maxsize=None)
 def file_hash(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
+def registered_tolerance(model,metric):
+    if metric.startswith('DER_') or metric in (
+        'tcpWER_percent','CER_percent','cpCER_percent','delta_cp_pp','Acc10_percent','SCA_percent',
+        'content_accuracy','emotion_accuracy','gender_accuracy','ROUGE-L','MAE_deg','DOA_drift_deg',
+        'reference_scale_invariant_signal_noise_ratio_i','reference_signal_noise_ratio_i'):
+        return .10
+    if metric=='speaker_count_MAE' or metric=='stoi':
+        return .01
+    if model=='arraydps':
+        return .01 if metric.startswith(('PESQ','eSTOI')) else .10
+    return None
 
 def add(model,dataset,condition,metric,target,actual,status,evidence,independent='',notes='',independent_value=None,checkpoint=None):
     if model=='nemotron':
@@ -43,9 +65,16 @@ def add(model,dataset,condition,metric,target,actual,status,evidence,independent
         ckpt = json.loads((BASE/'locks/direct.json').read_text())[direct[model]]['sha256']
     else:
         ckpt = HUB[model]['revision'] if model in HUB else SOURCES[model]['commit']
+    tolerance=registered_tolerance(model,metric)
+    def within(value):
+        return None if tolerance is None or value is None else abs(value-target)<=tolerance
     rows.append(dict(model=model,checkpoint=checkpoint or ckpt,dataset=dataset,condition=condition,metric=metric,
         published=target,observed=actual,delta=None if actual is None else actual-target,status=status,
-        evidence=evidence,independent=independent,independent_observed=independent_value,notes=notes))
+        evidence=evidence,independent=independent,independent_observed=independent_value,
+        independent_minus_published=None if independent_value is None else independent_value-target,
+        independent_minus_first=None if independent_value is None or actual is None else independent_value-actual,
+        absolute_tolerance=tolerance,first_within_tolerance=within(actual),independent_within_tolerance=within(independent_value),
+        notes=notes))
 
 
 def confirm_ami(folder,chan,engine):
@@ -110,12 +139,27 @@ ramc_reference_note = ('The publisher RTTM contains G00000000 in all 43 two-part
                        'The model authors’ treatment of the placeholder is unverified.')
 
 
+@lru_cache(maxsize=1)
+def voxconverse_input_note():
+    proof = BASE/'evidence/inputs/voxconverse-original-pcm.json'
+    if not proof.is_file():
+        return 'Publisher WAV comparison for the lossless inference inputs is pending.'
+    origin = json.loads(proof.read_text())
+    corpus = ROOT/'data/voxconverse'
+    inputs = {r['uid']:r for r in json.loads((corpus/'manifest.json').read_text())}
+    assert origin['archive_md5']=='834558bbd9b1ffd2d4893181556ceddd'
+    assert origin['files']==len(inputs)==232 and inputs.keys()==origin['recordings'].keys()
+    for uid,record in origin['recordings'].items():
+        assert record['inference_flac_sha256']==inputs[uid]['lossless_sha256']
+        assert record['original_pcm_sha256']==record['inference_pcm_sha256'] and record['different_sample_values']==0
+    return ''
+
 def community_unit(channel, dataset, condition, target, legacy, validate):
     first = 'community-benchmark-' + channel
     second = 'community-benchmark-independent-' + channel
     if community_score_file(OUT/first):
-        evaluate('community',dataset,condition,{'DER_percent':target},first,second,validate,
-                 ramc_reference_note if channel=='ramc' else '')
+        note = ramc_reference_note if channel=='ramc' else voxconverse_input_note() if channel=='voxconverse' else ''
+        evaluate('community',dataset,condition,{'DER_percent':target},first,second,validate,note)
         return
     control = OUT/legacy/'score-hungarian-rttm.json'
     value = None
@@ -133,12 +177,12 @@ def community_unit(channel, dataset, condition, target, legacy, validate):
         str(control.relative_to(OUT)) if value is not None else '',
         notes='Prior raw inference scored on serialized RTTM. Acceptance requires official benchmark on in-memory Annotation.')
 
-for channel,reference in [('sdm',19.9),('ihm',17.0)]:
+for channel,reference in selected('community',[('sdm',19.9),('ihm',17.0)]):
     community_unit(channel,'AMI test',channel,reference,'community-'+channel,
                    lambda d:confirm_ami(d,channel,'community'))
-for channel,dataset,ref,expected_n in [('aishell4','AISHELL-4 test',11.7,20),('alimeeting','AliMeeting test channel 1',20.3,20),
+for channel,dataset,ref,expected_n in selected('community',[('aishell4','AISHELL-4 test',11.7,20),('alimeeting','AliMeeting test channel 1',20.3,20),
                                      ('voxconverse','VoxConverse v0.3 test',11.2,232),('msdwild','MSDWild few.val',22.8,490),
-                                     ('ramc','RAMC test',20.8,43),('ava','AVA-AVD test',44.6,54)]:
+                                     ('ramc','RAMC test',20.8,43),('ava','AVA-AVD test',44.6,54)]):
     def validate_records(folder):
         records=json.loads((folder/'recordings.json').read_text())
         if channel=='aishell4':
@@ -163,11 +207,11 @@ for channel,dataset,ref,expected_n in [('aishell4','AISHELL-4 test',11.7,20),('a
     run='community-aishell4-preload' if channel=='aishell4' else 'community-'+channel
     condition = 'microphone 1, collar 0, overlap included' if channel=='aishell4' else 'collar 0, overlap included'
     community_unit(channel,dataset,condition,ref,run,validate_records)
-for dataset, ref, evidence, note in [
+for dataset, ref, evidence, note in selected('community',[
     ('CALLHOME Part 2',26.7,'evidence/inputs/callhome/origin.json','250 official test IDs and speaker counts verified. NIST excerpt audio unavailable.'),
     ('DIHARD 3 full',20.2,'evidence/ACCESS.md','Full LDC2022S14 evaluation audio unavailable.'),
     ('Ego4D dev',46.8,'evidence/inputs/community-repere-ego4d-protocols.json','All 50 official v1 validation IDs agree with the authors in order. Licensed clips and av_val.json unavailable.'),
-    ('REPERE phase2',8.9,'evidence/inputs/community-repere-ego4d-protocols.json','61 legacy scored programs, 62 in the original plugin. One exact duplicated 9.55 s speaker interval. Original broadcast audio and final Community-1 annotations unverified.')]:
+    ('REPERE phase2',8.9,'evidence/inputs/community-repere-ego4d-protocols.json','61 legacy scored programs, 62 in the original plugin. One exact duplicated 9.55 s speaker interval. Original broadcast audio and final Community-1 annotations unverified.')]):
     add('community',dataset,'collar 0, overlap included','DER_percent',ref,None,'BLOCKED',evidence,notes=note)
 # The pinned evaluation card also lists full-set speaker counting metrics.
 nemo_datasets={'DIHARD III':None,'CALLHOME-Part2':None,'AliMeeting Test Near':'ali-near',
@@ -191,7 +235,7 @@ def confirm_nemo(folder,channel):
         assert file_hash(Path(r['rttm_filepath']).resolve())==verified['reference_sha256']
         assert r['duration']==verified['frames']/16000
 section=''
-for line in (ROOT/'models/nemotron/README.md').read_text().splitlines():
+for line in selected('nemotron',(ROOT/'models/nemotron/README.md').read_text().splitlines()):
     if line.startswith('#'):
         section=line[5:].strip() if line.startswith('#### ') else ''
     if section not in nemo_datasets or not line.startswith('| `Nemotron-3-Diarization`'):
@@ -240,7 +284,7 @@ def lseend_native_score(folder,split,count,environment):
     return result['DER_percent']
 
 
-for split,label,prior,count,target in [('test','eval','ls-ami-main',16,20.76),('dev','dev','ls-ami-dev',18,20.97)]:
+for split,label,prior,count,target in selected('lseend',[('test','eval','ls-ami-main',16,20.76),('dev','dev','ls-ami-dev',18,20.97)]):
     folder=OUT/('lseend-native-'+split)
     repeat=OUT/('lseend-native-independent-'+split)
     value=lseend_native_score(folder,split,count,'lseend')
@@ -277,7 +321,7 @@ def lseend_sad_score(folder,raw,count,split,environment=None):
     return record['DER_percent']
 
 
-for split,run,count,target in [('test','ls-ami-main',16,16.66),('dev','ls-ami-dev',18,16.74)]:
+for split,run,count,target in selected('lseend',[('test','ls-ami-main',16,16.66),('dev','ls-ami-dev',18,16.74)]):
     raw_primary=OUT/('lseend-native-'+split)
     folder=OUT/(raw_primary.name+'-oracle-sad')
     raw_repeat=OUT/('lseend-native-independent-'+split)
@@ -293,13 +337,13 @@ for split,run,count,target in [('test','ls-ami-main',16,16.66),('dev','ls-ami-de
     add('lseend','AMI '+split,'mixed headsets, 8 kHz, oracle SAD','DER_percent',target,value,
         status,folder.name,repeat.name if independent is not None else '',independent_value=independent,
         notes='Table VII. Interval-aligned oracle SAD on the freshly inferred complete-split posteriors.')
-for corpus,ref,ckpt,settings in [('CALLHOME Part 2',12.11,'ch','8 kHz, 0.25 s collar, median filter'),
-         ('DIHARD II eval',27.58,'dih2','8 kHz, no median filter'),('DIHARD III eval',19.61,'dih3','8 kHz, no median filter')]:
+for corpus,ref,ckpt,settings in selected('lseend',[('CALLHOME Part 2',12.11,'ch','8 kHz, 0.25 s collar, median filter'),
+         ('DIHARD II eval',27.58,'dih2','8 kHz, no median filter'),('DIHARD III eval',19.61,'dih3','8 kHz, no median filter')]):
     digest=json.loads((BASE/'locks/direct.json').read_text())[f'lseend/{ckpt}.ckpt']['sha256']
     add('lseend',corpus,settings,'DER_percent',ref,None,'BLOCKED','',checkpoint=digest,
         notes='Published checkpoint verified. Complete licensed evaluation recordings unavailable in this workspace.')
 simulated_ckpt=json.loads((BASE/'locks/direct.json').read_text())['lseend/simu_1-8spk.ckpt']['sha256']
-for speakers,target in enumerate([0.34,2.84,6.25,8.34,11.26,15.36,19.53,23.35],start=1):
+for speakers,target in selected('lseend',enumerate([0.34,2.84,6.25,8.34,11.26,15.36,19.53,23.35],start=1)):
     add('lseend',f'Sim{speakers}spk test','500 mixtures, 8 kHz, 0.25 s collar, median filter',
         'DER_percent',target,None,'BLOCKED','',checkpoint=simulated_ckpt,
         notes='Released simulation checkpoint verified. No 500-mixture roster, source offsets and gains, '
@@ -346,7 +390,7 @@ def diarizen_score(name,corpus,n):
         raw={r['uid']:r[key] for r in json.loads((path/'manifest.json').read_text())}
         assert raw=={r['uri']:r['input_sha256'] for r in data}
     return float(m[1])
-for dataset,corpus,n,v1,v2 in diarizen_sets:
+for dataset,corpus,n,v1,v2 in selected('diarizen',diarizen_sets):
     for model,target,overlap in [('diarizen',v1,'2'),('diarizen-v2',v2,'4')]:
         name=model+'-'+('aishell4-sox' if corpus=='aishell4' else corpus)
         second=model+'-independent-'+corpus
@@ -369,6 +413,10 @@ for dataset,corpus,n,v1,v2 in diarizen_sets:
                 if status=='AWAITING_INDEPENDENT_RUN':
                     status='FULLY_REPRODUCED' if abs(rep-target)<=.1 else 'INDEPENDENT_MISMATCH'
         note = 'Full licensed evaluation audio unavailable.' if status=='BLOCKED' else ''
+        if corpus=='voxconverse' and value is not None:
+            note = voxconverse_input_note()
+            if note and status=='FULLY_REPRODUCED':
+                status='PROTOCOL_UNVERIFIED'
         if corpus=='ramc':
             note=ramc_reference_note
             if value is not None:
@@ -412,15 +460,15 @@ def spatex_repeat(subset):
     return record['metrics']
 
 
-for condition, subset in [('4ch fixed','1_4ch_fixed'),('2–8 matched','3_var_match'),('2–8 unmatched','4_var_unmatch')]:
+for condition, subset in selected('spatex',[('4ch fixed','1_4ch_fixed'),('2–8 matched','3_var_match'),('2–8 unmatched','4_var_unmatch')]):
     evidence = spatex_rosters[subset]
     assert evidence['scenes'] == 500
     different = evidence['different_microphone_count']
     spatex_notes[condition] = (f'{different}/500 regenerated WAVs differ in microphone count from the archived author roster.'
                                if different else 'All 500 have four microphones. Paper evaluation WAV hashes unavailable.')
-for dataset,metric,target,filename in [('4ch fixed','reference_scale_invariant_signal_noise_ratio_i',12.9,'1_4ch_fixed'),
+for dataset,metric,target,filename in selected('spatex',[('4ch fixed','reference_scale_invariant_signal_noise_ratio_i',12.9,'1_4ch_fixed'),
         ('2–8 matched','reference_scale_invariant_signal_noise_ratio_i',14.23,'3_var_match'),
-        ('2–8 unmatched','reference_scale_invariant_signal_noise_ratio_i',13.82,'4_var_unmatch')]:
+        ('2–8 unmatched','reference_scale_invariant_signal_noise_ratio_i',13.82,'4_var_unmatch')]):
     path=OUT/'spatex-gpu-regenerated/metrics'/(filename+'.txt')
     value=None
     if path.exists():
@@ -430,14 +478,14 @@ for dataset,metric,target,filename in [('4ch fixed','reference_scale_invariant_s
     add('spatex','LibriSpeech test-clean, 500 generated mixtures',dataset,metric,target,value,
         'BLOCKED','spatex-gpu-regenerated' if value is not None else '',
         f'spatex-cpu-repeat/{filename}' if second is not None else '',notes=spatex_notes[dataset],independent_value=second)
-for condition,targets in [
+for condition,targets in selected('spatex',[
     ('2–8 matched',dict(reference_signal_noise_ratio_i=14.81,pesq_nb=3.41,stoi=.891,delta_IPD_mean=.615,
                         delta_ITD_gccphat_mean=6.,delta_ILD_mean=.165,DOA_drift_deg=2.871,Pres_at_5_percent=90.4)),
     ('4ch fixed',dict(delta_IPD_mean=.614,delta_ITD_gccphat_mean=5.)),
     ('9–10 matched',dict(reference_scale_invariant_signal_noise_ratio_i=15.04)),
     ('9–10 unmatched',dict(reference_scale_invariant_signal_noise_ratio_i=15.98,reference_signal_noise_ratio_i=16.26,
                           pesq_nb=3.65,stoi=.923,delta_IPD_mean=.604,delta_ITD_gccphat_mean=6.89,delta_ILD_mean=.203,
-                          DOA_drift_deg=1.235,Pres_at_5_percent=97.0))]:
+                          DOA_drift_deg=1.235,Pres_at_5_percent=97.0))]):
     values={}
     if condition in ('2–8 matched','4ch fixed'):
         stem='3_var_match' if condition=='2–8 matched' else '1_4ch_fixed'
@@ -464,18 +512,18 @@ for condition,targets in [
             notes=spatex_notes.get(condition,'The published builder does not generate the original 9–10-channel evaluation sets.'))
 spatex_release = json.loads((BASE/'evidence/inputs/spatex-checkpoint-coverage.json').read_text())
 assert spatex_release['released_checkpoint']['epoch'] == 85 and spatex_release['fixed4_unreleased_checkpoint']=='97.pt'
-for metric,target in spatex_release['fixed4_targets'].items():
+for metric,target in selected('spatex',spatex_release['fixed4_targets'].items()):
     add('spatex','LibriSpeech test-clean, 500 generated mixtures','4ch fixed, fixed-array training',metric,target,None,
         'BLOCKED','evidence/inputs/spatex-checkpoint-coverage.json',checkpoint='SPATEX fixed-4 (97.pt unavailable)',
         notes='Table 3 uses the separately trained fixed-4 model. The author released its per-scene metrics and training configuration, but only the variable-array epoch-85 weights.')
-for dataset,cond,metrics,why,path in [
+for dataset,cond,metrics,why,path in selected('phasecoder',[
     ('RSL2019 dev','6M, development recordings',{'MAE_deg':4.33,'Acc10_percent':95.54},
      'Confirmed recording geometry. Exact paper development roster and speech-active frames unverified. A published recording contains only two microphones.','phase-rsl-dev-fractional'),
     ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'All 80 raw recordings inferred in the recording authors’ axes. Four WebRTC diagnostics are available. Exact scorer and speech-active frames unverified.','phase-rsl-fractional'),
     ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata-fractional'),
-    ('LOCATA dev+eval','6M, NAO first 8, task 3',{'MAE_deg':9.85},'All 8 raw recordings processed, 743 windows. Across the two splits, external speech mask MAE 12.43577 deg; detected-only MAE 5.86680 deg. Published speech mask and silence rule unverified.','phase-locata-moving')]:
+    ('LOCATA dev+eval','6M, NAO first 8, task 3',{'MAE_deg':9.85},'All 8 raw recordings processed, 743 windows. Across the two splits, external speech mask MAE 12.43577 deg; detected-only MAE 5.86680 deg. Published speech mask and silence rule unverified.','phase-locata-moving')]):
     for metric,target in metrics.items():add('phasecoder',dataset,cond,metric,target,None,'BLOCKED',path,notes=why)
-for dataset,mae,accuracy in [('RSL2019 dev',22.12,28.03),('RSL2019 test',27.77,45.73),('LOCATA dev+eval',12.87,40.00)]:
+for dataset,mae,accuracy in selected('phasecoder',[('RSL2019 dev',22.12,28.03),('RSL2019 test',27.77,45.73),('LOCATA dev+eval',12.87,40.00)]):
     for metric,target in [('MAE_deg',mae),('Acc10_percent',accuracy)]:
         add('phasecoder',dataset,'1.5M small, Table 1',metric,target,None,'BLOCKED','evidence/inputs/phase-checkpoint-availability.json',
             checkpoint='PhaseCoder-1.5M (unavailable)',notes='The official repository releases only the 6,138,437-parameter checkpoint. The small checkpoint is required.')
@@ -519,7 +567,7 @@ def arraydps_full_summary(table, speakers, channels, independent=False):
     return result
 
 
-for table, dataset, channels, means, stds, maxima, ml in array_conditions:
+for table, dataset, channels, means, stds, maxima, ml in selected('arraydps',array_conditions):
     metrics = ('SDR_dB', 'SI_SDR_dB', 'PESQ', 'eSTOI')
     result = repeat = None
     if dataset.startswith('SMS-WSJ'):
@@ -569,7 +617,7 @@ def dixtral_summary_score(name,expected_environments):
     assert abs(summary['rougeL_percent']-100*sum(r['best'] for r in summary['items'])/758)<1e-9
     return summary['rougeL_percent']
 
-for metric,target in [('content_accuracy',73.0),('emotion_accuracy',47.6),('gender_accuracy',95.5),('ROUGE-L',41.4)]:
+for metric,target in selected('dixtral',[('content_accuracy',73.0),('emotion_accuracy',47.6),('gender_accuracy',95.5),('ROUGE-L',41.4)]):
     val=rep=None
     if metric=='ROUGE-L':
         val=dixtral_summary_score('dixtral-summary-complete',['dixtral','dixtral-gpu'])
@@ -588,12 +636,12 @@ for metric,target in [('content_accuracy',73.0),('emotion_accuracy',47.6),('gend
         metric,target,val,status,evidence,
         'dixtral-independent-complete' if rep is not None else '',notes=note,independent_value=rep)
 from moss_runs import read_run, targets as moss_targets, matches as moss_matches
-for corpus,dataset,name,mean,condition,note in [
+for corpus,dataset,name,mean,condition,note in selected('moss',[
     ('AISHELL-4','aishell','moss-aishell-2',True,'Table 2, original 8-channel mean','All 10,572 annotated turns and per-speaker partitions match official TextGrids.'),
     ('Podcast','google','moss-google',False,'Table 2, timestamped prompt','All 25 recordings match Table 1 annotated end-time and speaker statistics.'),
     ('Movies','movies','moss-movies-paper',False,'Table 2, Movies prompt','Mean duration differs from Table 1. 16 of 800 distributed transcripts are empty.'),
     ('Movies','movies','moss-movies-paper',False,'Table 2, Movies prompt, untimed annotation','All 800 audio hashes match the timed release. The two releases differ on normalized text in 3 clips and speaker-attributed content in 5.'),
-    ('AliMeeting','alimeeting','moss-ali-mean',False,'Table 2, far-array mean','Paper does not specify AliMeeting input channel or prompt.')]:
+    ('AliMeeting','alimeeting','moss-ali-mean',False,'Table 2, far-array mean','Paper does not specify AliMeeting input channel or prompt.')]):
     folder=OUT/name
     second=OUT/('moss-'+dataset+'-independent')
     run=read_run(folder,dataset,'moss',mean,untimed='untimed annotation' in condition)
@@ -606,11 +654,15 @@ for corpus,dataset,name,mean,condition,note in [
         if dataset in ('movies','alimeeting') or (dataset=='aishell' and not mean) or not run['all_valid']:
             status='PROTOCOL_UNVERIFIED'
     note+=' Appendix A.2 transforms applied before collaborator scoring. The original Table 2 scoring executable is unconfirmed.'
+    if dataset=='google' and run is not None and (BASE/'evidence/inputs/moss-podcast-extent.json').is_file():
+        coverage=json.loads((BASE/'evidence/inputs/moss-podcast-extent.json').read_text())
+        assert coverage['metrics']==run['values'] and coverage['recordings']==25
+        note+=f" Last complete predicted segment ended over 60 s before the last reference in {coverage['totals']['end_before_reference_by_over_60s']}/25. Edlib verified all CER and cpCER error counts."
     for i,(metric,t) in enumerate(zip(('CER_percent','cpCER_percent','delta_cp_pp'),moss_targets[dataset],strict=True)):
         add('moss',corpus,condition,metric,t,run['values'][i] if run else None,status,name if run else '',
             second.name if repeat else '',notes=note,independent_value=repeat['values'][i] if repeat else None)
 from dicow_runs import conditions, primary_path, reference_path, verify_run
-for corpus,suffix,n,ref,diar,stem in conditions:
+for corpus,suffix,n,ref,diar,stem in selected('dicow',conditions):
     for condition,t in [('oracle',ref),('DiariZen',diar)]:
         mask=condition=='DiariZen'
         folder=primary_path(suffix,mask)
@@ -645,8 +697,26 @@ def write_csv(path, records):
     temporary.replace(path)
 
 # A metric is one CSV row. A reproduction unit requires all metrics for its condition.
+if args.model:
+    def identifier(row):
+        return tuple(row[key] for key in ('model','checkpoint','dataset','condition','metric'))
+    current={identifier(row):row for row in rows}
+    assert len(current)==len(rows) and {r['model'] for r in rows}==set(args.model)
+    with (BASE/'evidence/results.csv').open() as stream:
+        previous=list(csv.DictReader(stream))
+    assert set(current)=={identifier(row) for row in previous if row['model'] in args.model}
+    merged=[]
+    for row in previous:
+        if row['model'] in args.model:
+            merged.append(current[identifier(row)])
+        else:
+            for field in ('observed','independent_observed'):
+                if row[field]=='':
+                    row[field]=None
+            merged.append(row)
+    rows=merged
 summary=[]
-for model in ['community','diarizen','dicow','nemotron','lseend','moss','spatex','dixtral','phasecoder','arraydps']:
+for model in models:
     subsets={}
     for row in rows:
         if row['model']==model:
@@ -691,4 +761,5 @@ write_csv(BASE/'evidence/model-status.csv', summary)
 if old != '\n' + intro + '\n':
     report.write_text(before + start + '\n' + intro + '\n' + end + after)
 print(len(rows), 'metric rows')
-print(export_diagnostics(BASE/'evidence'), 'diagnostic metric rows')
+if not args.model:
+    print(export_diagnostics(BASE/'evidence'), 'diagnostic metric rows')
