@@ -2,7 +2,7 @@
 
 평가 단위는 모델, 체크포인트, 데이터셋과 split, 평가 조건의 조합입니다. 허용 오차와 독립 재실행 요건은 원본 오디오 평가 전에 커밋한 [판정 기준](PROTOCOL.md)에 있습니다. 모델별 소스와 모든 가중치 SHA-256은 [검증표](evidence/CATALOG.md), 초기화 전 자료 위치와 검증 결과는 [백업 기록](evidence/backup.json)에 있습니다.
 
-[10종 검증 결과](REPORT.md) · [조건별 성능 CSV](evidence/results.csv) · [로그 및 원본 출력 목록](evidence/execution-members.json)
+[10종 검증 결과](REPORT.md) · [조건별 성능 CSV](evidence/results.csv) · [단계별 측정 및 수정 기록](RUN_NOTES.md) · [로그 및 원본 출력 목록](evidence/execution-members.json)
 
 ## 소스와 환경 복구
 
@@ -257,6 +257,7 @@ python tools/fetch_dataset.py locks/ami-dev-ihm.json "$r/data/ami-dev/shards"
 python tools/verify_lseend_rosters.py
 python tools/fetch_dataset.py locks/voxconverse-audio.json "$r/data/voxconverse"
 "$r/env/data/bin/python" tools/prepare_voxconverse.py
+"$r/env/data/bin/python" tools/verify_voxconverse_archive.py
 "$r/env/community/bin/python" recipes/community_benchmark.py voxconverse "$r/outputs/new-community-vox"
 "$r/env/community/bin/python" tools/verify_diarization_protocol.py
 "$r/env/data/bin/python" tools/prepare_ali_mhm.py
@@ -337,6 +338,8 @@ MOSS_PYTHON="$r/env/moss-independent/bin/python" bash recipes/moss_aishell.sh "$
 
 ```bash
 "$r/env/moss/bin/python" tools/verify_moss_movie_references.py
+"$r/env/dicow-paper/bin/python" tools/verify_moss_movies_scorer.py --pilot
+"$r/env/dicow-paper/bin/python" tools/verify_moss_movies_scorer.py
 "$r/env/moss/bin/python" recipes/moss_release_eval.py movies "$r/outputs/new-moss-movies" --score --movies-untimed
 "$r/env/spatex/bin/python" recipes/spatex_demo_verification.py "$r/outputs/new-spatex-author-scenes"
 python3 tools/recover_spatex_demo_audio.py --reassembled "$r/outputs/new-spatex-author-scenes"

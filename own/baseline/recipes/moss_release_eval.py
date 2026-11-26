@@ -7,8 +7,7 @@ import json
 from pathlib import Path
 import re
 import sys
-
-from moss import ReleaseDecoder
+from tempfile import NamedTemporaryFile
 
 parser=argparse.ArgumentParser()
 parser.add_argument('dataset',choices=['movies','aishell','google','alimeeting'])
@@ -103,11 +102,16 @@ if args.score:
     payload=dict(asdict(m),metadata_sha256=hashlib.sha256(metadata.read_bytes()).hexdigest(),inputs=evidence,
                  appendix=dict(cer_no_spk=cer,cp_cer=cp,delta_cer=cp-cer if cp is not None and cer is not None else None,
                                samples=stats))
-    temp=dest.with_suffix('.json.pending')
-    temp.write_text(json.dumps(payload,indent=2)+'\n')
-    temp.replace(dest)
+    with NamedTemporaryFile(mode='w',dir=dest.parent,prefix=dest.name+'.',suffix='.pending',delete=False) as stream:
+        temporary=Path(stream.name)
+        json.dump(payload,stream,indent=2)
+        stream.write('\n')
+    temporary.chmod(0o644)
+    temporary.replace(dest)
     print(m.metrics_percent)
 else:
+    from moss import ReleaseDecoder
+
     decoder=None
     max_tokens=5120 if args.dataset=='movies' else 65536
     prompt='movies' if args.dataset=='movies' else 'timestamps'

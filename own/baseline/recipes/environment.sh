@@ -34,7 +34,7 @@ case "$model" in
         install torch==2.8.0 torchaudio==2.8.0 --index-url https://pypi.org/simple
         case "$model" in
             community) install "$root/src/community[cli]" typer==0.15.1 shellingham==1.5.4 'torchcodec==0.7.0' 'torch==2.8.0' 'torchaudio==2.8.0'  ;;
-            moss) install "$root/src/moss" ;;
+            moss) install "$root/src/moss" 'rapidfuzz==2.13.7' ;;
             nemotron) install "$root/src/nemotron[asr]" 'torch==2.8.0' 'torchaudio==2.8.0' pyannote.metrics pyannote.database ;;
         esac ;;
     arraydps)
