@@ -60,6 +60,12 @@ def archive(name,members,baseline):
     return sorted(checks,key=lambda row:row['member'])
 
 members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
+handoff = root/'staging/diarizen-msdwild-device-handoff.py'
+if handoff.is_file():
+    members.append((str(handoff.relative_to(root)),handoff,False))
+for pattern in ('*/recordings-cpu-prefix.json','community-benchmark-aishell4/microphone1-*.json'):
+    for p in (root/'outputs').glob(pattern):
+        members.append((str(p.relative_to(root)),p,False))
 for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.json','recordings.json','*.rttm','command.json','audio.jsonl','dscore*.txt','preprocessing.sha256','preprocessing.jsonl','interrupted.json','single-active-diagnostic.json','all-frames-diagnostic.json','layout.json','preload-parity.json','*_results.json','answer.json','predictions.jsonl','rouge.json','*.sha256.json','all_session_wer.csv','ref.json','*wer_hyp.json','.hydra/*.yaml','meeting.jsonl.gz','diarization.jsonl.gz']:
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink() and not temporary_trial(p):

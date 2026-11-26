@@ -209,6 +209,7 @@ python tools/audit_ramc_reference.py
 "$r/env/diarizen-gpu/bin/python" tools/audit_ramc_reference.py --score "$r/outputs/diarizen-ramc"
 python tools/verify_diarizen_ami_repeat.py diarizen
 python tools/verify_diarizen_ami_repeat.py diarizen-v2
+"$r/env/data/bin/python" tools/verify_diarizen_ami_repeat.py diarizen --corpus msdwild
 "$r/env/data/bin/python" tools/verify_diarizen_ami_repeat.py diarizen-v2 --corpus msdwild
 "$r/env/data/bin/python" tools/verify_diarizen_ami_repeat.py diarizen --corpus nsf
 python tools/results.py
@@ -227,6 +228,7 @@ Community-1의 공식 benchmark에서 발표 당시 모델 배포본과 원음, 
 ```bash
 python tools/run_community_benchmark.py sdm ihm ramc msdwild ava alimeeting voxconverse aishell4
 python tools/run_community_benchmark.py sdm ihm ramc msdwild ava alimeeting voxconverse aishell4 --independent --prefer-microphone1-wav
+"$r/env/community/bin/python" recipes/community_benchmark.py aishell4 "$r/outputs/new-community-aishell-mic1" --device cuda --microphone1-wav
 ```
 
 ## 원본 검증과 회의별 실행

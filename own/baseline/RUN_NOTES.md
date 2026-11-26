@@ -2,6 +2,8 @@
 
 원음 확보, 전처리 비교, 저장된 예측의 채점 검산, 공식 추론 및 독립 재실행에서 남긴 기록입니다. 각 수치는 그 단락에 적힌 입력·실행기·채점 방식에 대응합니다. 이후 공식 진입점에서 새로 측정한 값과 현재 판정은 [재현 보고서](REPORT.md)와 [조건별 결과표](evidence/results.csv)에 있습니다.
 
+Community-1의 AISHELL-4 시험은 공식 프로토콜이 지정한 첫 번째 마이크를 사용합니다. 8채널 FLAC에서 이 채널을 선택한 기존 시험과 무압축 WAV 시험이 파일럿에서 같은 DER·CSV·RTTM·JSON을 냈습니다. 독립 전체 실행과 첫 실행의 공통 회의에서도 원 정밀도 화자 구간과 채점 성분이 일치했습니다. 첫 실행의 8개 녹음은 원래 경로로 처리하고, 뒤의 12개는 각 8채널 원음에서 별도로 추출했습니다. 이 12개에서 PCM 443,971,520샘플의 해시와 녹음당 세 구간의 공식 디코더 부동소수점 입력을 대조했습니다. 같은 프로세스의 저자 benchmark가 다음 녹음을 열 때 사용할 경로만 전환했으며 입력·열린 파일·RTTM·채점값을 기록합니다. [파일럿의 파형·출력 검증](evidence/inputs/community-aishell-microphone1-encodings.json) · [PCM 검증과 파일 전환 코드](tools/accelerate_community_aishell.py)
+
 DiariZen의 MSDWild 2화자 중첩 모델은 독립 환경에서 490개를 원음부터 재처리했습니다. CPU의 318번째 녹음이 저장되었을 때 입력·RTTM 해시를 확인하고, 같은 Python 설치와 배치 크기 4로 GPU에 남은 172개를 넘겼습니다. 두 전체 실행의 DER은 각각 15.58000259864665%였고, 각 녹음의 RTTM 파일 SHA-256이 전부 일치했습니다. [장치 전환 시점의 기록](evidence/inputs/diarizen-msdwild-device-handoff.json) · [490건별 검증표](evidence/inputs/diarizen-msdwild-pair.json)
 
 [DiCoW 중간 지표](evidence/inputs/dicow-diarization-intermediates.json) · [SPATEX 장면 대조](evidence/inputs/spatex-published-scenes.json) · [PhaseCoder 구간별 평가](evidence/inputs/phase-locata-task3-full.json) · [ArrayDPS 입력 검증](evidence/inputs/arraydps-2mix-unprocessed.json)

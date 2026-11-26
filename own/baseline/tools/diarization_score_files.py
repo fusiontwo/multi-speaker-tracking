@@ -3,6 +3,7 @@ import csv
 import hashlib
 import json
 import math
+from pathlib import Path
 import re
 
 
@@ -40,6 +41,23 @@ def verify_community_report(folder, measured, receipt):
         declaration = yaml.safe_load(registry)['Protocols']['Evalaishell4']['SpeakerDiarization']['Benchmark']['test']
         assert declaration['channel'] == receipt['audio_channel'] == 0
         assert all(r['audio_channel']==0 for r in records)
+        route_file = folder / 'microphone1-transport.json'
+        if route_file.is_file():
+            route = json.loads(route_file.read_bytes())
+            opened = json.loads((folder/'microphone1-open-files.json').read_bytes())
+            native = {r['uri']:r for r in records}
+            assert route['registry_sha256'] == receipt['registry_sha256']
+            assert route['initial_protocol_sha256'] == hashlib.sha256((folder/'protocol.json').read_bytes()).hexdigest()
+            rendered = set(route['routed'])
+            original = set(route['original_encoding'])
+            assert rendered == opened.keys() == route['verified_pcm'].keys()
+            assert original.isdisjoint(rendered) and original | rendered == native.keys()
+            for uid in rendered:
+                entry = route['verified_pcm'][uid]
+                assert entry['source_sha256'] == native[uid]['input_sha256']
+                assert (protocol/'audio'/(uid+'.flac')).resolve() == Path(entry['waveform']) == Path(opened[uid]['open_file'])
+                with Path(entry['waveform']).open('rb') as stream:
+                    assert hashlib.file_digest(stream, 'sha256').hexdigest() == entry['wav_sha256']
     with exported.open(newline='') as stream:
         rows = csv.reader(stream)
         fields, units = next(rows), next(rows)

@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 
@@ -117,6 +118,28 @@ if not rsl:
     assert len(task2)==15
     report['task2_source_counts']=dict(position_tracks=dict(sorted(geometry_counts.items())),
                                      tracks_with_speech=dict(sorted(speech_counts.items())),rows=task2)
+    records = {r['source']:r for r in first_report['per_recording']}
+    assert records.keys() == roster.keys() and records == {r['source']:r for r in second_report['per_recording']}
+    def split_average(omitted):
+        splits = []
+        for split in ('dev','eval'):
+            selected = [row for uid,row in records.items() if uid != omitted and uid.startswith(split+'/')]
+            n = sum(r['evaluated_centers'] for r in selected)
+            splits.append((math.fsum(r['external_vad_error_sum'] for r in selected)/n,
+                           100*sum(r['external_vad_correct'] for r in selected)/n))
+        return dict(MAE_deg=(splits[0][0]+splits[1][0])/2, Acc10_percent=(splits[0][1]+splits[1][1])/2)
+    baseline = split_average(None)
+    assert math.isclose(baseline['MAE_deg'],first_report['equal_split_average']['external_vad_37_class_MAE_deg'])
+    assert math.isclose(baseline['Acc10_percent'],first_report['equal_split_average']['external_vad_37_class_Acc10_percent'])
+    candidates = {uid:split_average(uid) for uid in sorted(records) if '/task2/' in uid}
+    assert len(candidates) == 15
+    published = dict(MAE_deg=7.44, Acc10_percent=86.96)
+    report['task2_omission_diagnostic'] = dict(
+        scope='All 15 possible omissions evaluated on fixed single-active-center decisions; no roster selected.',
+        full_31=baseline, published=published, leave_one_out=candidates,
+        ranges={k:[min(r[k] for r in candidates.values()),max(r[k] for r in candidates.values())] for k in published},
+        minimum_absolute_delta={k:min(abs(r[k]-v) for r in candidates.values()) for k,v in published.items()},
+        candidates_within_tolerance_for_both=sum(all(abs(row[k]-v)<=.1 for k,v in published.items()) for row in candidates.values()))
 target = evidence/f'phase-{args.corpus}-independent.json'
 target.write_text(json.dumps(report,indent=2)+'\n')
-print({k:v for k,v in report.items() if k not in ('command','rows','metrics')})
+print({k:v for k,v in report.items() if k not in ('command','rows','metrics','task2_omission_diagnostic')})
