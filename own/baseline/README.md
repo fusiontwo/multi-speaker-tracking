@@ -286,6 +286,8 @@ python tools/fetch_dataset.py locks/voxconverse-audio.json "$r/data/voxconverse"
 "$r/env/community/bin/python" tools/verify_diarization_protocol.py
 "$r/env/data/bin/python" tools/prepare_ali_mhm.py
 "$r/env/data/bin/python" tools/prepare_moss_alimeeting.py
+"$r/env/data/bin/python" tools/verify_ali_microphone1.py --with-moss-mean
+CUDA_VISIBLE_DEVICES="" "$r/env/moss-independent/bin/python" tools/verify_moss_ali_audio.py
 "$r/env/moss/bin/python" recipes/moss_release_eval.py alimeeting "$r/outputs/new-moss-ali"
 "$r/env/moss/bin/python" recipes/moss_release_eval.py alimeeting "$r/outputs/new-moss-ali" --score
 "$r/env/nemotron/bin/python" recipes/nemo_frontend_compare.py "$r/outputs/new-nemo-frontends.json"

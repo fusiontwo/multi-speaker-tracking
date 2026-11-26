@@ -889,7 +889,14 @@ assert content.count(start) == content.count(end) == 1
 before, _, after_start = content.partition(start)
 _, _, after = after_start.partition(end)
 assert end not in before and start not in after
-updated=before+start+'\n'+intro+'\n'+end+after
+counts = ['| 모델 | 대상 조건 | 전체 분할 지표 측정 | 두 환경의 모든 지표 측정 | 엄격 기준 통과 |',
+          '|---|---:|---:|---:|---:|']
+for m in summary:
+    counts.append(f"| {model_names[m['model']]} | {m['units']} | {m['units_with_any_full_split_measurement']} | "
+                  f"{m['units_with_all_metrics_measured_twice']} | {m['fully_reproduced_units']} |")
+updated = before + start + '\n' + intro + '\n\n' + '\n'.join(counts) + '\n\n' + (
+    '원본 평가 자료나 채점 규칙이 확인되지 않아 별도로 계산한 진단값은 아래 대표 측정값에 표시합니다. '
+    '[조건별 차단 사유와 상태](evidence/results.csv)\n') + end + after
 figure_start='<!-- spatex-figure2 -->'
 figure_end='<!-- /spatex-figure2 -->'
 if figure_start in updated:

@@ -39,6 +39,9 @@ elif args.corpus == 'alimeeting':
     dataset = root/'data/alimeeting'
     source = json.loads((dataset/'manifest.json').read_text())
     assert source['archive_sha256']==SHA256
+    official = json.loads((base/'evidence/inputs/alimeeting-microphone1.json').read_bytes())
+    assert official['archive_sha256']==SHA256 and official['channel']==0
+    assert set(official['files'])=={r['file'] for r in source['files'] if r['channels']==8}
     roster = {}
     for row in source['files']:
         if row['channels'] != 8:
@@ -46,6 +49,10 @@ elif args.corpus == 'alimeeting':
         path = dataset/row['file']
         selected = pcm_hash(path)
         assert selected['channels']==1 and selected['frames']==row['frames']
+        member = official['files'][row['file']]
+        assert member['member']==row['member'] and member['frames']==row['frames']
+        assert member['original_wav_sha256']==row['original_wav_sha256']
+        assert member['multichannel_pcm_sha256']==row['pcm_sha256'] and member['selected_pcm_sha256']==selected['pcm_sha256']
         if 'selected_pcm_sha256' in row:
             assert selected['pcm_sha256']==row['selected_pcm_sha256']
         roster[path.stem]=dict(sha256=sha(path), microphone1_pcm_sha256=selected['pcm_sha256'],

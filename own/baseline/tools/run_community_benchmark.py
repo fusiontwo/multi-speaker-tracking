@@ -17,13 +17,17 @@ modes = ('sdm','ihm','alimeeting','aishell4','msdwild','ava','ramc','voxconverse
 p = argparse.ArgumentParser()
 p.add_argument('modes', nargs='+', choices=modes)
 p.add_argument('--independent', action='store_true')
+p.add_argument('--concurrent-primary', action='store_true',
+               help='Start the independent raw-audio evaluation while the first environment is still running.')
 p.add_argument('--prefer-microphone1-wav', action='store_true',help='use verified seekable microphone-one PCM for a repeat when it fits in shared memory')
 p.add_argument('--device', choices=('cuda','cpu'), default='cuda')
 p.add_argument('--gpu-lock', type=Path, default=root/'large-gpu.lock')
 args = p.parse_args()
+if args.concurrent_primary and not args.independent:
+    p.error('--concurrent-primary requires --independent')
 for mode in args.modes:
     primary = root/'outputs'/('community-benchmark-'+mode)
-    if args.independent:
+    if args.independent and not args.concurrent_primary:
         while not community_score_file(primary):
             time.sleep(30)
     env = 'community-independent' if args.independent else 'community'
