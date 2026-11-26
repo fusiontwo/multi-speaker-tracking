@@ -64,6 +64,24 @@ def main():
                       pilot_before=score_row(authored['000000'], before['000000']),
                       pilot_after=score_row(authored['000000'], pilot['000000']))
         report['subsets'][subset] = result
+        prefix_file=evidence/'spatex-recovered-signals-16.json'
+        if prefix_file.is_file() and subset in read(prefix_file):
+            prefix=read(prefix_file)[subset]
+            assert prefix['count']==len(prefix['rows'])==16
+            for uid,r in prefix['rows'].items():
+                assert sha(work/'table-cpu'/subset/'500/waveforms'/(uid+'.npz'))==r['raw_wave_sha256']
+            compare={}
+            for metric in metrics:
+                earlier,now=[],[]
+                for uid,r in prefix['rows'].items():
+                    score=r['metrics'][metric]
+                    assert float(authored[uid][metric])==score['published']
+                    earlier.append(float(before[uid][metric])-score['published'])
+                    now.append(score['delta'])
+                compare[metric]=dict(before_mean_absolute=statistics.mean(map(abs,earlier)),
+                                     recovered_mean_absolute=statistics.mean(map(abs,now)),
+                                     recovered_mean_signed=statistics.mean(now),maximum_absolute=max(map(abs,now)))
+            result['first_16_against_authors']=dict(source_sha256=sha(prefix_file),metrics=compare)
         manifest = work / (subset+'-500-inputs.json')
         if manifest.is_file():
             fingerprints = read(manifest)['sha256']

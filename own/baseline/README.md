@@ -1062,3 +1062,18 @@ for part in pilot remaining; do
 done
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/lseend/bin/python" recipes/lseend_ami_figure3.py
 ```
+
+### SPATEX 장면별 지표와 MOSS 입력·인코더 비교
+
+SPATEX는 먼저 한 장면의 7개 지표가 공식 평가기의 CSV와 같은지 확인한 뒤, 각 분할의 첫 16개를 동일 번호의 저자 출력과 비교합니다. MOSS는 Movies 원음의 논리적 입력 토큰을 비교하고, 클립 145에서 두 Whisper 구현의 층별 계산을 대조합니다.
+
+```bash
+r=$(realpath .artifacts)
+for count in 1 16; do
+    OMP_NUM_THREADS=1 "$r/env/spatex/bin/python" tools/verify_spatex_recovered_prefix.py --count "$count"
+done
+python tools/verify_spatex_recovered_tables.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/moss/bin/python" tools/verify_moss_movie_prompt_tokens.py --pilot
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/moss/bin/python" tools/verify_moss_movie_prompt_tokens.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/moss/bin/python" recipes/moss_packed_encoder_control.py cpu
+```
