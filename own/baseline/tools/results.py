@@ -38,7 +38,7 @@ def file_hash(path):
 
 def registered_tolerance(model,metric):
     if metric.startswith('DER_') or metric in (
-        'tcpWER_percent','CER_percent','cpCER_percent','delta_cp_pp','Acc10_percent','SCA_percent',
+        'tcpWER_percent','cpWER_percent','CER_percent','cpCER_percent','delta_cp_pp','Acc10_percent','SCA_percent',
         'content_accuracy','emotion_accuracy','gender_accuracy','ROUGE-L','MAE_deg','DOA_drift_deg',
         'reference_scale_invariant_signal_noise_ratio_i','reference_signal_noise_ratio_i'):
         return .10
@@ -638,6 +638,30 @@ for metric,target in selected('dixtral',[('content_accuracy',73.0),('emotion_acc
     add('dixtral','NSF-QA eval','far-field, QA fine-tuned, '+('speaker summary' if metric=='ROUGE-L' else metric.removesuffix('_accuracy')+' QA'),
         metric,target,val,status,evidence,
         'dixtral-independent-complete' if rep is not None else '',notes=note,independent_value=rep)
+from dixtral_asr_runs import datasets as dixtral_asr_datasets, read_full as dixtral_asr_full
+if selected('dixtral', True):
+    table3=json.loads((BASE/'evidence/inputs/dixtral-asr-protocol.json').read_bytes())['table_3']
+    for key,dataset in dixtral_asr_datasets.items():
+        spec=table3[dataset]
+        target=spec['cpWER_percent']
+        first=dixtral_asr_full(key)
+        second=dixtral_asr_full(key,True)
+        value=first['cpWER_percent'] if first else None
+        repeat=second['cpWER_percent'] if second else None
+        if value is None:
+            state='BLOCKED' if 'cutset_sha256' not in spec else 'NOT_EVALUATED'
+        elif abs(value-target)>.1:
+            state='SCORE_MISMATCH'
+        elif repeat is None:
+            state='AWAITING_INDEPENDENT_RUN'
+        else:
+            state='FULLY_REPRODUCED' if abs(repeat-target)<=.1 else 'INDEPENDENT_MISMATCH'
+        note='Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER.'
+        if key=='mixer6':
+            note+=' Licensed CH4 evaluation audio and corresponding author manifest are unavailable.'
+        add('dixtral',dataset,'Table 3, oracle diarization, target-speaker ASR','cpWER_percent',target,value,state,
+            'dixtral-asr-'+key+'-primary' if first else 'evidence/inputs/dixtral-asr-protocol.json',
+            'dixtral-asr-'+key+'-independent' if second else '',notes=note,independent_value=repeat)
 from moss_runs import read_run, targets as moss_targets, matches as moss_matches
 for corpus,dataset,name,mean,condition,note in selected('moss',[
     ('AISHELL-4','aishell','moss-aishell-2',True,'Table 2, original 8-channel mean','All 10,572 annotated turns and per-speaker partitions match official TextGrids.'),
@@ -673,6 +697,19 @@ for corpus,suffix,n,ref,diar,stem in selected('dicow',conditions):
         val=verify_run(folder,reference_path(stem),n,'dicow-paper',mask)
         rep=verify_run(second,reference_path(stem),n,'dicow-independent',mask)
         status='NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-t)>.1 else 'AWAITING_INDEPENDENT_RUN'
+        if val is not None or rep is not None:
+            manifest_sha=file_hash(reference_path(stem))
+            if suffix.startswith(('lsmix-','libri')):
+                comparison=json.loads((BASE/'evidence/inputs/dicow-mixture-emma-references.json').read_bytes())[suffix]
+                assert comparison['cutset_sha256']==manifest_sha
+                counts=comparison['comparisons']
+                assert counts['sessions']==n and counts['turns']==counts['speaker_time_normalized']
+            else:
+                key={'ami-sdm':'ami-sdm','ami-ihm':'ami-ihm-mix','nsf':'notsofar1-small-sdm'}[suffix]
+                comparison=json.loads((BASE/'evidence/inputs/dicow-reference-comparison.json').read_bytes())[key]
+                assert comparison['cutset_sha256']==manifest_sha
+                counts=comparison['comparisons']['normalized']
+                assert counts['matched']==comparison['segments'] and not (counts['official_only'] or counts['reconstructed_only'])
         if rep is not None:
             if mask:
                 provenance=json.loads((second/'mask-origin.json').read_text())

@@ -1,0 +1,648 @@
+{
+  "paper_pdf_sha256": "439f2f35be4c6bc568eda9b96766c0e2eab476db74288e5814c1dc3eea606a07",
+  "dixtral_commit": "5f5a57f1b99cea3d5cb3bedd80f0efd470b0e453",
+  "checkpoint_revision": "83d1ee5649097e4b6c0bd711080aa0cabadd96db",
+  "weights": {
+    "model-00001-of-00002.safetensors": "ed7c357a583f613b70454ba6b7e62e3fa07fb0313158f04eb98f5626d15963ca",
+    "model-00002-of-00002.safetensors": "341e1387ef0549316eefb63b42ffd421c9d0ee828d0c540041399b6b0b86ff50"
+  },
+  "decode_configuration_sha256": {
+    "decode/qa_ft.yaml": "bbbf6e910e27efcb738eb91c8672e246417eb6da350713f21927bf4ae08caa02",
+    "decode/w_lora.yaml": "0250036d7bcf546c38e0d8bcc8b059cbd607400fa82ed9aaf4965442e8835089",
+    "base.yaml": "e39266258e1b723ac4d2e192ecc45104946c25da0abe843336b3157ca1a77a00"
+  },
+  "table_3": {
+    "NOTSOFAR-1 Small-SDM": {
+      "cpWER_percent": 24.3,
+      "manifest": "notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz",
+      "cuts": 160,
+      "raw_files": 160,
+      "cutset_sha256": "402ff9728eb38260dbd4f17e0c0d38045ede50744a0d58b518eff9cc9a4e1226",
+      "native_eval_batches": 379,
+      "groups": 113,
+      "target_speaker_inputs": 758,
+      "native_eval_batch_order_sha256": "89887ffbb21c6f8c546b3131f6c7e016b142fc36025234d029e30f3ceba8b181",
+      "audio_manifest_sha256": "b85fb1fcfcfc8536bb6e8e032abdd1bbd9470043f8d9d0adb90a1c87f193d9ae"
+    },
+    "AMI SDM": {
+      "cpWER_percent": 19.4,
+      "manifest": "ami/ami-sdm_cutset_test_300s.jsonl.gz",
+      "cuts": 110,
+      "raw_files": 16,
+      "cutset_sha256": "dbd66c452e8c58a3940bfa63285d549d6bfe6ee62ae23a7a5ac2c3f145dc97a1",
+      "native_eval_batches": 212,
+      "groups": 62,
+      "target_speaker_inputs": 423,
+      "native_eval_batch_order_sha256": "78a67314c7bff95e7b0b141c3c3a1d4b34b0493eb0be8d3563587028ab517670",
+      "audio_manifest_sha256": "3f71c0e59790d122aa2065ff42632fe53a357a3be64f52037bf8346519581c64"
+    },
+    "LibriSpeechMix 1 speaker": {
+      "cpWER_percent": 2.2,
+      "manifest": "librispeechmix/librispeechmix_cutset_test-clean-1mix.jsonl.gz",
+      "cuts": 2620,
+      "raw_files": 2620,
+      "cutset_sha256": "342156a9d9a18a8434ca6e2526df7e9535414a6c286933bf21b513e37863b570",
+      "native_eval_batches": 1310,
+      "groups": 82,
+      "target_speaker_inputs": 2620,
+      "native_eval_batch_order_sha256": "0463ea5520a69e79d6546460547a5373dd92e1b626f41852d089c4dcf5307f4d",
+      "audio_manifest_sha256": "e15eacd017cf66a2667e04c15e9c1818e2692786c4cd2fbffdffa62560480155"
+    },
+    "LibriSpeechMix 2 speakers": {
+      "cpWER_percent": 3.1,
+      "manifest": "librispeechmix/librispeechmix_cutset_test-clean-2mix.jsonl.gz",
+      "cuts": 2620,
+      "raw_files": 2620,
+      "cutset_sha256": "85ff90dd150fd91186197fa0fe50e1e289083f2aaa59351ccd1fda04c1a8860c",
+      "native_eval_batches": 2620,
+      "groups": 82,
+      "target_speaker_inputs": 5240,
+      "native_eval_batch_order_sha256": "5295ea6df36f53dce7beb5ba4282b09775c69b6c30585e37aedf0c5f757d1533",
+      "audio_manifest_sha256": "e15eacd017cf66a2667e04c15e9c1818e2692786c4cd2fbffdffa62560480155"
+    },
+    "LibriSpeechMix 3 speakers": {
+      "cpWER_percent": 5.6,
+      "manifest": "librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz",
+      "cuts": 2620,
+      "raw_files": 2620,
+      "cutset_sha256": "c7d475c689491cd41afd39c73ac18d76cba1ad4ba793111e8f0f71ad99681626",
+      "native_eval_batches": 3930,
+      "groups": 82,
+      "target_speaker_inputs": 7860,
+      "native_eval_batch_order_sha256": "fc35ded5ab8b151279bec6bcfba7f0796e926475faf2fd0c8cc5e8a3d78e1d13",
+      "audio_manifest_sha256": "e15eacd017cf66a2667e04c15e9c1818e2692786c4cd2fbffdffa62560480155"
+    },
+    "Mixer 6 CH4": {
+      "cpWER_percent": 26.1,
+      "manifest": "mixer6/mixer6_ch4_cutset_eval.jsonl.gz",
+      "author_manifest_available": false,
+      "licensed_source_verified": false
+    }
+  },
+  "ami_original_sha256": "a6f744adbf039d9ed5de0dd01ce0ea7b5d8b8f225ee6305e4bacfb65a813c5a2",
+  "ami_chunker_sha256": "3ca621332a14b1f165ea3ecc25272420c96c59bd60d658433d84700239461b7a",
+  "ami_meetings": {
+    "sdm_EN2002a-0": {
+      "chunks": 7,
+      "turns": 1270,
+      "windows_seconds": [
+        [
+          0.0,
+          320.57
+        ],
+        [
+          320.57,
+          626.235
+        ],
+        [
+          626.235,
+          932.515
+        ],
+        [
+          932.515,
+          1244.275
+        ],
+        [
+          1244.275,
+          1549.665
+        ],
+        [
+          1549.665,
+          1868.535
+        ],
+        [
+          1868.535,
+          2142.709375
+        ]
+      ]
+    },
+    "sdm_EN2002b-1": {
+      "chunks": 6,
+      "turns": 888,
+      "windows_seconds": [
+        [
+          0.0,
+          303.785
+        ],
+        [
+          303.785,
+          611.85
+        ],
+        [
+          611.85,
+          921.73
+        ],
+        [
+          921.73,
+          1229.425
+        ],
+        [
+          1229.425,
+          1538.33
+        ],
+        [
+          1538.33,
+          1786.848
+        ]
+      ]
+    },
+    "sdm_EN2002c-2": {
+      "chunks": 9,
+      "turns": 1321,
+      "windows_seconds": [
+        [
+          0.0,
+          348.5
+        ],
+        [
+          348.5,
+          654.77
+        ],
+        [
+          654.77,
+          1028.595
+        ],
+        [
+          1028.595,
+          1329.06
+        ],
+        [
+          1329.06,
+          1702.05
+        ],
+        [
+          1702.05,
+          2047.925
+        ],
+        [
+          2047.925,
+          2416.41
+        ],
+        [
+          2416.41,
+          2739.67
+        ],
+        [
+          2739.67,
+          2972.256
+        ]
+      ]
+    },
+    "sdm_EN2002d-3": {
+      "chunks": 7,
+      "turns": 1249,
+      "windows_seconds": [
+        [
+          0.0,
+          327.17
+        ],
+        [
+          327.17,
+          629.945
+        ],
+        [
+          629.945,
+          998.32
+        ],
+        [
+          998.32,
+          1308.585
+        ],
+        [
+          1308.585,
+          1618.845
+        ],
+        [
+          1618.845,
+          1980.215
+        ],
+        [
+          1980.215,
+          2209.8986875
+        ]
+      ]
+    },
+    "sdm_ES2004a-4": {
+      "chunks": 4,
+      "turns": 316,
+      "windows_seconds": [
+        [
+          0.0,
+          301.2
+        ],
+        [
+          301.2,
+          629.87
+        ],
+        [
+          629.87,
+          948.02
+        ],
+        [
+          948.02,
+          1049.3546875
+        ]
+      ]
+    },
+    "sdm_ES2004b-5": {
+      "chunks": 8,
+      "turns": 579,
+      "windows_seconds": [
+        [
+          0.0,
+          360.98
+        ],
+        [
+          360.98,
+          662.535
+        ],
+        [
+          662.535,
+          975.64
+        ],
+        [
+          975.64,
+          1299.71
+        ],
+        [
+          1299.71,
+          1603.735
+        ],
+        [
+          1603.735,
+          1917.735
+        ],
+        [
+          1917.735,
+          2226.365
+        ],
+        [
+          2226.365,
+          2345.493375
+        ]
+      ]
+    },
+    "sdm_ES2004c-6": {
+      "chunks": 8,
+      "turns": 601,
+      "windows_seconds": [
+        [
+          0.0,
+          307.12
+        ],
+        [
+          307.12,
+          608.3
+        ],
+        [
+          608.3,
+          917.92
+        ],
+        [
+          917.92,
+          1220.14
+        ],
+        [
+          1220.14,
+          1522.04
+        ],
+        [
+          1522.04,
+          1826.97
+        ],
+        [
+          1826.97,
+          2141.17
+        ],
+        [
+          2141.17,
+          2334.368
+        ]
+      ]
+    },
+    "sdm_ES2004d-7": {
+      "chunks": 8,
+      "turns": 823,
+      "windows_seconds": [
+        [
+          0.0,
+          319.12
+        ],
+        [
+          319.12,
+          631.965
+        ],
+        [
+          631.965,
+          945.405
+        ],
+        [
+          945.405,
+          1246.605
+        ],
+        [
+          1246.605,
+          1565.02
+        ],
+        [
+          1565.02,
+          1878.685
+        ],
+        [
+          1878.685,
+          2180.165
+        ],
+        [
+          2180.165,
+          2222.2906875
+        ]
+      ]
+    },
+    "sdm_IS1009a-8": {
+      "chunks": 3,
+      "turns": 272,
+      "windows_seconds": [
+        [
+          0.0,
+          303.335
+        ],
+        [
+          303.335,
+          637.925
+        ],
+        [
+          637.925,
+          838.9973125
+        ]
+      ]
+    },
+    "sdm_IS1009b-9": {
+      "chunks": 7,
+      "turns": 516,
+      "windows_seconds": [
+        [
+          0.0,
+          381.17
+        ],
+        [
+          381.17,
+          716.465
+        ],
+        [
+          716.465,
+          1062.915
+        ],
+        [
+          1062.915,
+          1398.435
+        ],
+        [
+          1398.435,
+          1704.935
+        ],
+        [
+          1704.935,
+          2010.285
+        ],
+        [
+          2010.285,
+          2052.4373125
+        ]
+      ]
+    },
+    "sdm_IS1009c-10": {
+      "chunks": 6,
+      "turns": 445,
+      "windows_seconds": [
+        [
+          0.0,
+          302.94
+        ],
+        [
+          302.94,
+          620.53
+        ],
+        [
+          620.53,
+          923.62
+        ],
+        [
+          923.62,
+          1230.955
+        ],
+        [
+          1230.955,
+          1532.24
+        ],
+        [
+          1532.24,
+          1820.842625
+        ]
+      ]
+    },
+    "sdm_IS1009d-11": {
+      "chunks": 7,
+      "turns": 644,
+      "windows_seconds": [
+        [
+          0.0,
+          302.185
+        ],
+        [
+          302.185,
+          610.77
+        ],
+        [
+          610.77,
+          914.88
+        ],
+        [
+          914.88,
+          1284.325
+        ],
+        [
+          1284.325,
+          1584.84
+        ],
+        [
+          1584.84,
+          1891.87
+        ],
+        [
+          1891.87,
+          1944.6613125
+        ]
+      ]
+    },
+    "sdm_TS3003a-12": {
+      "chunks": 5,
+      "turns": 406,
+      "windows_seconds": [
+        [
+          0.0,
+          330.17
+        ],
+        [
+          330.17,
+          638.745
+        ],
+        [
+          638.745,
+          940.72
+        ],
+        [
+          940.72,
+          1242.685
+        ],
+        [
+          1242.685,
+          1505.642625
+        ]
+      ]
+    },
+    "sdm_TS3003b-13": {
+      "chunks": 8,
+      "turns": 638,
+      "windows_seconds": [
+        [
+          0.0,
+          302.785
+        ],
+        [
+          302.785,
+          610.45
+        ],
+        [
+          610.45,
+          913.35
+        ],
+        [
+          913.35,
+          1213.46
+        ],
+        [
+          1213.46,
+          1513.885
+        ],
+        [
+          1513.885,
+          1815.125
+        ],
+        [
+          1815.125,
+          2124.45
+        ],
+        [
+          2124.45,
+          2210.304
+        ]
+      ]
+    },
+    "sdm_TS3003c-14": {
+      "chunks": 8,
+      "turns": 601,
+      "windows_seconds": [
+        [
+          0.0,
+          311.465
+        ],
+        [
+          311.465,
+          618.83
+        ],
+        [
+          618.83,
+          918.965
+        ],
+        [
+          918.965,
+          1219.865
+        ],
+        [
+          1219.865,
+          1522.235
+        ],
+        [
+          1522.235,
+          1833.255
+        ],
+        [
+          1833.255,
+          2135.485
+        ],
+        [
+          2135.485,
+          2570.0
+        ]
+      ]
+    },
+    "sdm_TS3003d-15": {
+      "chunks": 9,
+      "turns": 1020,
+      "windows_seconds": [
+        [
+          0.0,
+          313.24
+        ],
+        [
+          313.24,
+          629.685
+        ],
+        [
+          629.685,
+          932.26
+        ],
+        [
+          932.26,
+          1233.625
+        ],
+        [
+          1233.625,
+          1536.95
+        ],
+        [
+          1536.95,
+          1839.955
+        ],
+        [
+          1839.955,
+          2141.31
+        ],
+        [
+          2141.31,
+          2449.99
+        ],
+        [
+          2449.99,
+          2618.2
+        ]
+      ]
+    }
+  },
+  "chime8_published_eval_sessions": [
+    "20090831_100246_HRM_120242",
+    "20090901_154129_HRM_120376",
+    "20090902_091229_HRM_120242",
+    "20090911_140948_HRM_120465",
+    "20090918_151011_HRM_120242",
+    "20090922_181532_HRM_120376",
+    "20090929_132046_HRM_120633",
+    "20090930_100211_HRM_120649",
+    "20091013_101336_HRM_120649",
+    "20091013_110157_HRM_120633",
+    "20091014_182539_HRM_120659",
+    "20091015_100909_HRM_120649",
+    "20091019_121120_HRM_120699",
+    "20091026_160240_HRM_120721",
+    "20091026_180132_HRM_120832",
+    "20091104_132737_HRM_120772",
+    "20091105_165246_HRM_120780",
+    "20091119_150107_HRM_120580",
+    "20091123_151241_HRM_120780",
+    "20091202_172358_HRM_120282",
+    "20091203_181435_HRM_111138",
+    "20091214_160552_HRM_120811",
+    "20091215_182302_HRM_111138"
+  ],
+  "mixer_access": "https://catalog.ldc.upenn.edu/LDC2025S07"
+}

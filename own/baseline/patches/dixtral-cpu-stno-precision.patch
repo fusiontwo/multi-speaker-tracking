@@ -1,0 +1,7 @@
+--- a/src/models/dicow/FDDT.py
++++ b/src/models/dicow/FDDT.py
+@@ -41,2 +41,4 @@
+     def forward(self, hidden_states, stno_mask):
++        if hidden_states.device.type == "cpu":
++            stno_mask = stno_mask.to(hidden_states.dtype)
+         stno_mask = stno_mask.to(hidden_states.device)[..., None]

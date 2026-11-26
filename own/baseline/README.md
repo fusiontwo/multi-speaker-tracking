@@ -256,6 +256,12 @@ AMI 각 회의에 대해 입력 WAV와 cutset을 확인하고 별도 MeetEval �
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --session EN2002a
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py ihm oracle
+# 두 환경의 전체 추론이 끝난 뒤 회의별 전사와 공식 오류 수를 비교합니다.
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --repeat
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py ihm oracle --repeat
+python tools/compare_dicow_ami_runs.py ihm oracle
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_mixture_references.py --pilot
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_mixture_references.py
 ```
 
 ```bash
@@ -530,4 +536,17 @@ for latency in 30.4 1.04 0.64 0.32; do
     "$r/env/nemotron/bin/python" recipes/nemo_score.py "$r/outputs/$name"
     "$r/env/nemotron/bin/python" tools/verify_nemo_native_scores.py "$name" "$r/outputs/$name/canonical-score.json"
 done
+```
+
+
+## Dixtral QA 체크포인트의 전사 평가
+
+Dixtral 논문 Table 3의 마지막 행은 QA 미세조정 체크포인트로 정답 화자 구간을 주고 전사한 cpWER입니다. 아래 명령은 저자의 `configs/decode/qa_ft.yaml`과 ASR 평가 진입점을 사용합니다. AMI 원거리 시험회의는 공식 도구의 300초 설정으로 분할합니다. 각 실행은 녹음 원음, 화자 마스크, 전사, 공식 채점 결과를 거칩니다. 완료된 묶음은 원본 목록과 출력 해시를 확인하고 이어서 실행합니다. 전체 원음의 추론과 채점은 묶음 단위로 이어지며 원래의 2개 화자 입력 배치 순서를 유지합니다. Mixer 6에는 별도로 채널 4 평가 원음과 대응 주석이 필요합니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_asr_protocol.py
+python tools/run_dixtral_asr.py lsmix-1 nsf ami-sdm lsmix-2 lsmix-3
+python tools/run_dixtral_asr.py lsmix-1 nsf ami-sdm lsmix-2 lsmix-3 --independent
+python tools/results.py --model dixtral
 ```

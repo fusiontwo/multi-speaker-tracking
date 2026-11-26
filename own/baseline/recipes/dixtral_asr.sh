@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Evaluate the merged QA checkpoint with the author's Table 3 ASR configuration.
+set -euo pipefail
+base=$(cd "$(dirname "$0")/.." && pwd)
+r=$(realpath "$base/.artifacts")
+cutset=$(realpath "${1:?Lhotse evaluation cutset}")
+out=$(realpath -m "${2:?new native output directory}")
+py=${DIXTRAL_PYTHON:-"$r/env/dixtral-gpu/bin/python"}
+source_dir="$r/src/dixtral"
+export MANIFEST_DIR="$r/data/manifests" MUSAN_ROOT="$r/data" EXPERIMENT_PATH="$out"
+export HF_HUB_OFFLINE=1 WANDB_MODE=disabled HYDRA_FULL_ERROR=1
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1} OPENBLAS_NUM_THREADS=1
+mkdir -p "$out"
+cpu_options=()
+if [[ "${CUDA_VISIBLE_DEVICES-available}" == "" ]]; then
+    cpu_options+=(+training.use_cpu=true)
+    work=$(mktemp -d)
+    trap 'rm -rf -- "$work"' EXIT
+    cp -R "$source_dir/src" "$source_dir/configs" "$work/"
+    patch --silent -p1 -d "$work" < "$base/patches/dixtral-cpu-stno-precision.patch"
+    source_dir="$work"
+fi
+export PYTHONPATH="$source_dir:$source_dir/src"
+"$py" - "$base" "$cutset" "$out" "$source_dir" <<'PYTHON'
+from importlib.metadata import version
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import torch
+
+base, cutset, out, source = map(Path, sys.argv[1:])
+repo = (base/'.artifacts/src/dixtral').resolve()
+code = subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
+assert code == json.loads((base/'locks/sources.json').read_bytes())['dixtral']['commit']
+subprocess.run(['git','-C',str(repo),'diff','--quiet','HEAD','--','src','configs'],check=True)
+cpu_patch = source != repo
+assert torch.cuda.is_available() != cpu_patch
+state = dict(python=sys.executable, code=code, source_modified=cpu_patch,
+             device='cuda' if torch.cuda.is_available() else 'cpu',
+             inputs=hashlib.sha256(cutset.read_bytes()).hexdigest(),
+             checkpoint=json.loads((base/'locks/hub.json').read_bytes())['dixtral']['revision'],
+             wave_or_mask_transform_sha256=hashlib.sha256((source/'src/models/dicow/FDDT.py').read_bytes()).hexdigest(),
+             packages={k:version(k) for k in ['torch','transformers','lhotse','meeteval']})
+(out/'runtime.json').write_text(json.dumps(state,indent=2)+'\n')
+PYTHON
+"$py" "$source_dir/src/main.py" +decode=qa_ft \
+    "model.dixtral_base_model=$r/models/dixtral" model.dixtral_load_fddt_from=null \
+    +model.skip_reinit=true "data.dev_cutsets=[$cutset]" "data.eval_cutsets=[$cutset]" \
+    training.save_visualizations=false '+training.report_to=[]' "${cpu_options[@]}" "training.output_dir=$out/decode" "hydra.run.dir=$out/hydra"
