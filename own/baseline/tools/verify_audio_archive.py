@@ -1,6 +1,7 @@
 """Stream a pinned corpus archive, check its published MD5, and attest original evaluation audio."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from itertools import islice
 import hashlib
 import io
 import json
@@ -22,21 +23,37 @@ class OrderedRanges(io.RawIOBase):
         self.md5=hashlib.md5()
         self.pool=ThreadPoolExecutor(8)
         self.offsets=iter(range(0,size,8<<20))
-        self.jobs=[self.pool.submit(self.fetch,next(self.offsets)) for _ in range(8)]
+        self.jobs=[self.pool.submit(self.fetch,offset) for offset in islice(self.offsets,8)]
         self.pending=memoryview(b'')
     def fetch(self,offset):
         last=min(self.size,offset+(8<<20))-1
-        for attempt in range(5):
+        received=bytearray()
+        stalled=0
+        while offset+len(received)<=last:
+            first=offset+len(received)
+            end=min(last,first+(1<<20)-1) if stalled else last
+            prior=len(received)
             try:
-                res=requests.get(self.url,params={'part':offset,'bytes':last-offset+1},
-                                 headers={'Range':f'bytes={offset}-{last}'},timeout=(20,120))
-                res.raise_for_status()
-                if res.headers.get('Content-Range')!=f'bytes {offset}-{last}/{self.size}' or len(res.content)!=last-offset+1:
-                    raise ValueError('invalid Range response')
-                return res.content
-            except (ValueError,requests.RequestException):
-                if attempt==4:raise
-                time.sleep(1+attempt)
+                with requests.get(self.url,params={'part':first,'bytes':end-first+1},
+                                  headers={'Range':f'bytes={first}-{end}','Accept-Encoding':'identity'},
+                                  timeout=(20,120),stream=True) as res:
+                    res.raise_for_status()
+                    if res.status_code!=206 or res.headers.get('Content-Range')!=f'bytes {first}-{end}/{self.size}':
+                        raise ValueError('invalid Range response')
+                    for chunk in res.iter_content(64<<10):
+                        if len(received)+len(chunk)>end-offset+1:
+                            del received[prior:]
+                            raise ValueError('response exceeds requested Range')
+                        received.extend(chunk)
+                    if len(received)!=end-offset+1:
+                        raise IOError('incomplete Range response')
+                stalled=0
+            except (ValueError,OSError,requests.RequestException):
+                stalled=0 if len(received)>prior else stalled+1
+                if stalled>=8:
+                    raise
+                time.sleep(min(20,1+stalled*2))
+        return bytes(received)
     def readable(self):return True
     def readinto(self,dest):
         if not self.pending:

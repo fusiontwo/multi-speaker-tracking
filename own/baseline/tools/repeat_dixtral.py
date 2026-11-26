@@ -1,4 +1,4 @@
-"""Re-decode all 758 summaries in a dedicated installation when the full primary result matches."""
+"""Repeat all 758 summaries on CUDA in a dedicated installation after the full first run."""
 import fcntl
 import json
 import os
@@ -18,7 +18,6 @@ primary=out/'dixtral-summary-complete/rouge.json'
 while not primary.is_file():time.sleep(45)
 score=json.loads(primary.read_text())
 assert score['recordings']==160 and score['prompts']==758
-if abs(score['rougeL_percent']-41.4)>.1:raise SystemExit(0)
 dest=out/'dixtral-independent-complete'
 if (dest/'rouge.json').is_file():raise SystemExit(0)
 shards=[]

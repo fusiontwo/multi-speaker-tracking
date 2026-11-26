@@ -1,6 +1,6 @@
 # 공식 베이스라인 재현 결과
 
-[모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 로그, RTTM, 설정 및 입력 해시](evidence/execution.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
+[모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [추가·갱신된 실행 기록](evidence/execution-updates.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
 10종 중 **3종에서 대표 벤치마크를 한 조건 이상 독립 재현**했습니다. 독립 재현 조건은 총 13개입니다. (Community-1 2개, DiariZen 4개, Nemotron 7개) 모델별 수치는 아래에, 135개 조건의 357개 지표는 [전체 실측표](evidence/results.csv)에 있습니다. 현재 각 모델에서 추적하는 논문·배포표 전체를 통과한 모델은 0종입니다.
@@ -24,6 +24,8 @@
 | ArrayDPS | Spatialized WSJ0-2Mix 3,000개, 분리 전 혼합음 SDR | 0.2 | 0.15864 | −0.04136 | | 입력 기준값 검증. 전체 분리 출력 지표는 진행 중 |
 
 [DiCoW 중간 지표](evidence/inputs/dicow-diarization-intermediates.json) · [SPATEX 장면 대조](evidence/inputs/spatex-published-scenes.json) · [PhaseCoder 구간별 평가](evidence/inputs/phase-locata-task3-full.json) · [ArrayDPS 입력 검증](evidence/inputs/arraydps-2mix-unprocessed.json)
+
+Community-1의 RAMC 43개 원음에서 공식 채점기의 DER은 20.63320%로 공개 20.8%와 −0.16680%p 차이였습니다. 같은 예측을 RTTM에서 다시 읽으면 20.63426%였습니다. 같은 평가 시간 구간에서 정답의 실제 참가자 두 명만 남기면 20.84980%로 변했습니다. 배포 RTTM의 세 번째 ID는 음악·웃음 등을 포함한 2,358개 구간을 가리킵니다. 원저자가 그 ID를 포함했는지 확인되지 않아 이 조건은 `PROTOCOL_UNVERIFIED`입니다. [녹음별 결과·정답·평가 구간 해시](evidence/inputs/community-ramc-reference-control.json) · [공개 점수](https://huggingface.co/pyannote/speaker-diarization-community-1)
 
 Nemotron AMI 혼합 헤드셋 0.64초 조건의 두 독립 실행에서 16개 회의의 DER은 9.59215%였습니다. NVIDIA 배포표의 9.62%와 −0.02785%p 차이입니다. 화자 수 정확도 81.25%, MAE 0.1875도 배포표와 일치했습니다. 프레임 출력 38,044,800개와 16개 RTTM 파일이 두 실행에서 모두 같았습니다. 0.64초는 배포표에 추가된 지연 조건입니다. [독립 원음 추론 비교](evidence/inputs/nemo-ihm-0.64-repeat-frames.json)
 

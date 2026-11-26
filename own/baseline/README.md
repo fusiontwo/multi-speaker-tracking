@@ -128,6 +128,16 @@ export PYTHONPATH="$r/env/lseend-lightning-overlay" OMP_NUM_THREADS=1 OPENBLAS_N
 "$r/env/lseend/bin/python" recipes/lseend_official_test_step.py --split test --full --output "$r/outputs/new-lseend-native-test"
 ```
 
+독립 Lightning 실행은 별도로 설치한 환경과 패키지 경로를 사용합니다. 프레임별 스트리밍 경로는 같은 원음에서 개발·시험 분할을 처리하고 회의별 로짓과 공식 채점기 결과를 보존합니다.
+
+```bash
+"$r/tools/bin/uv" pip install --python "$r/env/lseend-independent/bin/python" --no-deps --target "$r/env/lseend-independent-lightning-overlay" -r locks/lseend-lightning-overlay.txt
+for split in test dev; do
+    PYTHONPATH="$r/env/lseend-independent-lightning-overlay" "$r/env/lseend-independent/bin/python" recipes/lseend_official_test_step.py --split "$split" --full --output "$r/outputs/new-lseend-native-independent-$split"
+    "$r/env/lseend-independent/bin/python" recipes/lseend_streaming_ami.py "$split"
+done
+```
+
 아래의 `r` 및 오프라인 환경 변수는 앞의 실행 예와 같습니다. GPU 비교 실행에 사용한 Python과 패키지 버전은 환경별 freeze로 다시 구성할 수 있습니다. 각 명령의 출력 경로는 실행마다 새 경로로 지정합니다.
 
 ```bash
@@ -172,7 +182,10 @@ python tools/verify_diarizen_ami_repeat.py diarizen
 python tools/verify_diarizen_ami_repeat.py diarizen-v2
 python tools/results.py
 python tools/archive_evidence.py
+python tools/verify_evidence.py
 ```
+
+실행 기록은 [원본 압축 파일](evidence/execution.tar.gz)과 [추가·변경 파일](evidence/execution-updates.tar.gz) 두 개에 보존합니다. 원본 SHA-256을 고정해 후속 커밋에도 같은 로그를 다시 저장하는 공간을 줄였습니다. [파일별 색인](evidence/execution-members.json)의 `archive` 값은 변경분의 위치를 가리키며 생략된 항목은 원본에 있습니다. 두 파일만 받은 경우 `python tools/verify_evidence.py --archive-only`는 저장소의 색인으로 압축 파일을 검증합니다.
 
 SGLang 공개 Movies/GoogleTime과 논문 Movies/Podcast의 길이 통계, AISHELL-4 20건의 채널별 PCM 해시 대조가 [MOSS 입력 검증표](evidence/inputs/moss-benchmarks.json)에 있습니다. 실험 호스트는 원음 재다운로드가 가능한 GoogleTime 및 NOTSOFAR close-talk 입력 캐시를 `/dev/shm`에 두었습니다. 각 파일의 영구 다운로드 주소와 해시는 Git의 locks에 보존합니다. 완료한 중간 텐서와 단일채널 파형 중 일부는 zstd로 보존하며, 원본 바이트 SHA-256 일치는 압축 해제로 검증합니다.
 
@@ -307,7 +320,9 @@ python tools/verify_moss_movie_errors.py
 python tools/verify_msd_reference_releases.py
 ```
 
-Dixtral의 독립 실행은 `bash recipes/frozen_environment.sh dixtral-gpu dixtral-independent`로 환경을 준비합니다. `python tools/repeat_dixtral.py`는 758개 요약의 첫 전체 점수가 사전에 정한 오차 이내일 때 같은 원음에서 독립 디코딩합니다.
+Dixtral의 독립 실행은 `bash recipes/frozen_environment.sh dixtral-gpu dixtral-independent`로 환경을 준비합니다. `python tools/repeat_dixtral.py`는 758개 요약의 첫 전체 평가가 끝나면 별도 환경에서 같은 원음을 모두 CUDA로 다시 디코딩합니다. 첫 실행에는 CPU에서 처리한 96건이 포함됩니다.
+
+Dixtral은 `"$r/env/dixtral-gpu/bin/python" recipes/dixtral_qa_batch_probe.py`로 배포 설정의 질문 네 개 묶음과 개별 입력의 오디오 특징·화자 마스크·토큰을 대조합니다. SPATEX는 `python recipes/spatex_repeat.py 3_var_match`로 같은 500개 원음과 방향 좌표에서 별도의 CPU 환경을 검증합니다. 나머지 두 분할은 `4_var_unmatch`, `1_4ch_fixed`입니다.
 
 아래 명령으로 두 Community-1 CPU 환경의 중간 출력, LS-EEND의 두 Kaldi 읽기 방식, Dixtral의 QA 입력 텐서를 대조할 수 있습니다. Community-1에는 새 출력 경로 두 개를 지정합니다. 당시 버전으로 구성한 환경의 패키지 목록은 실행 증거 압축 파일의 `logs/community-september-2025.freeze`에 있습니다.
 

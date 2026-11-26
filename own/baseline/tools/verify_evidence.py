@@ -23,19 +23,34 @@ def digest(path):
 
 
 expected = json.loads((evidence/"execution-members.json").read_text())
-members = {entry["member"]: entry["archived_sha256"] for entry in expected}
-assert len(members) == len(expected)
-archive = evidence/"execution.tar.gz"
-with tarfile.open(archive, mode="r|gz") as tar:
-    for member in tar:
-        if not member.isfile() or member.name not in members:
-            raise ValueError(f"Unexpected archive member {member.name}")
-        with tar.extractfile(member) as source:
-            actual = hashlib.file_digest(source, "sha256").hexdigest()
-        if actual != members.pop(member.name):
-            raise ValueError(f"Checksum mismatch for {member.name}")
-assert not members, list(members)[:5]
-print(f"{len(expected)} archived members verified; {digest(archive)}", flush=True)
+assert len({entry['member'] for entry in expected}) == len(expected)
+base_info = json.loads((evidence/'execution-base.json').read_text())
+base_archive = base_info['archive']
+updates = 'execution-updates.tar.gz'
+assert all(entry.get('archive',base_archive) in (base_archive,updates) for entry in expected)
+for name in (base_archive,updates):
+    archive = evidence/name
+    members = {entry['member']:entry['archived_sha256'] for entry in expected if entry.get('archive',base_archive)==name}
+    file_hash = digest(archive)
+    if name==base_archive:
+        assert file_hash==base_info['sha256']
+    count=0
+    with tarfile.open(archive, mode='r|gz') as tar:
+        for member in tar:
+            count+=1
+            if not member.isfile():
+                raise ValueError(f'Unexpected archive member {member.name}')
+            if name==base_archive and member.name not in members:
+                continue
+            with tar.extractfile(member) as source:
+                actual=hashlib.file_digest(source,'sha256').hexdigest()
+            if actual!=members.pop(member.name,None):
+                raise ValueError(f'Checksum mismatch for {member.name}')
+    assert not members, list(members)[:5]
+    if name==base_archive:
+        assert count==base_info['members']
+    print(f'{name} {file_hash}',flush=True)
+print(f'{len(expected)} archived members verified',flush=True)
 if not args.archive_only:
     files = json.loads((evidence/"output-files.json").read_text())
     lseend_cache = cached_outputs()

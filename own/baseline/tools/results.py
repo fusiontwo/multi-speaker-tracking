@@ -5,9 +5,11 @@ import hashlib
 import json
 import math
 import re
+import struct
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from diarization_score_files import community_score_file, diarizen_score_file, verify_nemo_logged_score
+from diagnostic_results import export as export_diagnostics
 
 BASE=Path(__file__).resolve().parents[1]
 ROOT=(BASE/'.artifacts').resolve()
@@ -210,30 +212,50 @@ for line in (ROOT/'models/nemotron/README.md').read_text().splitlines():
     else:
         for k,t in metrics.items():
             add('nemotron',section,latency+' s',k,t,None,'BLOCKED','',notes='Complete licensed evaluation audio unavailable in this workspace.')
+def lseend_native_score(folder,split,count,environment):
+    if not (folder/'score.json').is_file():
+        return None
+    result=json.loads((folder/'score.json').read_text())
+    config=json.loads((folder/'configuration.json').read_text())
+    roster=json.loads((folder/'recordings.json').read_text())
+    assert config['python']==str(ROOT/'env'/environment/'bin/python')
+    assert config['split']==split and not config['pilot'] and not result['pilot']
+    assert config['checkpoint_sha256']==json.loads((BASE/'locks/direct.json').read_text())['lseend/ami.ckpt']['sha256']
+    assert config['source_commit']==SOURCES['lseend']['commit'] and config['lightning_version']=='1.8.2'
+    assert file_hash(BASE/'patches/lseend-real-checkpoint.patch')==config['patch_sha256']
+    assert result['records']==len(roster)==len(list(folder.glob('*.h5')))==count
+    dataset=ROOT/('data/ami-dev' if split=='dev' else 'data/ami')
+    expected={r['session']:r for r in json.loads((dataset/'manifest.json').read_text()) if r['channel']=='ihm'}
+    assert {r['uid'] for r in roster}==set(expected)
+    for r in roster:
+        item=expected[r['uid']]
+        assert r['raw_sha256']==item['sha256']==file_hash((dataset/item['file']).resolve())
+        assert file_hash(folder/r['native_npy'])==r['native_npy_sha256']
+        assert file_hash(folder/(r['uid']+'.h5'))==r['h5_sha256']
+    totals=result['components']
+    ratio=sum(totals[k] for k in ('false alarm','confusion','missed detection'))/totals['total']
+    # The released scorer divides float32 frame counts, then converts the result to a Python float.
+    assert result['DER_percent']==100*struct.unpack('f',struct.pack('f',ratio))[0]
+    return result['DER_percent']
+
+
 for split,label,prior,count,target in [('test','eval','ls-ami-main',16,20.76),('dev','dev','ls-ami-dev',18,20.97)]:
-    native=OUT/('lseend-native-'+split)
-    folder=native if (native/'score.json').is_file() else OUT/prior
-    value=None
-    note='Release model.test, official scorer. Exact author 8 kHz input hashes unavailable.'
-    if (folder/'score.json').is_file():
-        assert len(list(folder.glob('*.h5')))==count
-        result=json.loads((folder/'score.json').read_text())
-        value=result['DER_percent']
-        if folder==native:
-            config=json.loads((folder/'configuration.json').read_text())
-            roster=json.loads((folder/'recordings.json').read_text())
-            assert config['split']==split and not config['pilot'] and not result['pilot']
-            assert config['checkpoint_sha256']==json.loads((BASE/'locks/direct.json').read_text())['lseend/ami.ckpt']['sha256']
-            assert config['source_commit']==SOURCES['lseend']['commit'] and config['lightning_version']=='1.8.2'
-            assert result['records']==len(roster)==count
-            expected={r['session']:r['sha256'] for r in json.loads((ROOT/('data/ami-dev' if split=='dev' else 'data/ami')/'manifest.json').read_text()) if r['channel']=='ihm'}
-            assert {r['uid']:r['raw_sha256'] for r in roster}==expected
-            for r in roster:
-                assert file_hash(folder/r['native_npy'])==r['native_npy_sha256']
-                assert file_hash(folder/(r['uid']+'.h5'))==r['h5_sha256']
-            note=f'Official Lightning test program on all {count} original recordings. Author 8 kHz input hashes unavailable. Wrapper control in {prior}.'
+    folder=OUT/('lseend-native-'+split)
+    repeat=OUT/('lseend-native-independent-'+split)
+    value=lseend_native_score(folder,split,count,'lseend')
+    independent=lseend_native_score(repeat,split,count,'lseend-independent')
+    note=f'Official Lightning test program on {count} raw recordings. Exact author 8 kHz input hashes unavailable. Wrapper control in {prior}.'
+    if value is None:
+        folder=OUT/prior
+        if (folder/'score.json').is_file():
+            assert len(list(folder.glob('*.h5')))==count
+            value=json.loads((folder/'score.json').read_text())['DER_percent']
+            note='Release model.test, official scorer. Exact author 8 kHz input hashes unavailable.'
     status='NOT_EVALUATED' if value is None else 'SCORE_MISMATCH' if abs(value-target)>.1 else 'AWAITING_INDEPENDENT_RUN'
-    add('lseend','AMI '+label,'mixed headsets, 8 kHz, no median filter','DER_percent',target,value,status,folder.name,notes=note)
+    if status=='AWAITING_INDEPENDENT_RUN' and independent is not None:
+        status='PROTOCOL_UNVERIFIED' if abs(independent-target)<=.1 else 'INDEPENDENT_MISMATCH'
+    add('lseend','AMI '+label,'mixed headsets, 8 kHz, no median filter','DER_percent',target,value,status,folder.name,
+        repeat.name if independent is not None else '',notes=note,independent_value=independent)
 for split,run,count,target in [('test','ls-ami-main',16,16.66),('dev','ls-ami-dev',18,16.74)]:
     folder=OUT/(run+'-oracle-sad')
     value=None
@@ -340,6 +362,33 @@ for dataset,corpus,n,v1,v2 in diarizen_sets:
             notes=note)
 spatex_rosters = json.loads((BASE/'evidence/inputs/spatex-scene-channels.json').read_text())['subsets']
 spatex_notes = {}
+
+@lru_cache(maxsize=None)
+def spatex_repeat(subset):
+    folder=OUT/'spatex-cpu-repeat'/subset
+    if not (folder/'completed.json').is_file():
+        return {}
+    record=json.loads((folder/'completed.json').read_text())
+    proof=folder/'command.json'
+    assert file_hash(proof)==record['command_sha256']
+    config=json.loads(proof.read_text())
+    assert config['command'][0]==str(ROOT/'env/spatex/bin/python') and '--use_cuda' not in config['command']
+    assert config['source_commit']==SOURCES['spatex']['commit'] and config['checkpoint_sha256']==file_hash(ROOT/'src/spatex/checkpoints/spatex_variable.pt')
+    data=OUT/'spatex-regenerated/data/seg_2s'/subset
+    assert len(list((data/'mixture').glob('*.wav')))==record['scenes']==500
+    assert all(file_hash(data/p)==digest for p,digest in config['inputs'].items())
+    table=folder/'metrics'/(subset+'.txt')
+    assert file_hash(table)==record['metrics_sha256']
+    detail=folder/'per_scene/seg_2s'/subset/'spatex_variable/per_sample.csv'
+    assert file_hash(detail)==record['per_scene_sha256']
+    primary=OUT/'spatex-gpu-regenerated'/detail.relative_to(folder)
+    with primary.open() as first, detail.open() as second:
+        keys1=[r['sample_key'] for r in csv.DictReader(first)]
+        keys2=[r['sample_key'] for r in csv.DictReader(second)]
+    assert len(set(keys2))==len(keys2)==500 and keys1==keys2
+    return record['metrics']
+
+
 for condition, subset in [('4ch fixed','1_4ch_fixed'),('2–8 matched','3_var_match'),('2–8 unmatched','4_var_unmatch')]:
     evidence = spatex_rosters[subset]
     assert evidence['scenes'] == 500
@@ -354,8 +403,10 @@ for dataset,metric,target,filename in [('4ch fixed','reference_scale_invariant_s
     if path.exists():
         lines=[x.split() for x in path.read_text().splitlines() if x and not x.startswith('#')]
         value=float(dict(zip(lines[0],lines[1]))[metric])
+    second=spatex_repeat(filename).get(metric)
     add('spatex','LibriSpeech test-clean, 500 generated mixtures',dataset,metric,target,value,
-        'BLOCKED','spatex-gpu-regenerated' if value is not None else '',notes=spatex_notes[dataset])
+        'BLOCKED','spatex-gpu-regenerated' if value is not None else '',
+        f'spatex-cpu-repeat/{filename}' if second is not None else '',notes=spatex_notes[dataset],independent_value=second)
 for condition,targets in [
     ('2–8 matched',dict(reference_signal_noise_ratio_i=14.81,pesq_nb=3.41,stoi=.891,delta_IPD_mean=.615,
                         delta_ITD_gccphat_mean=6.,delta_ILD_mean=.165,DOA_drift_deg=2.871,Pres_at_5_percent=90.4)),
@@ -383,8 +434,10 @@ for condition,targets in [
                       Pres_at_5_percent=100*float(spatial[0]['pres_at_5deg']))
     for metric,target in targets.items():
         source='spatex-doa' if metric in ('DOA_drift_deg','Pres_at_5_percent') else 'spatex-gpu-regenerated'
+        second=spatex_repeat(stem).get(metric) if condition in ('2–8 matched','4ch fixed') else None
         add('spatex','LibriSpeech test-clean, 500 generated mixtures',condition,metric,target,values.get(metric),
-            'BLOCKED',source if metric in values else '',
+            'BLOCKED',source if metric in values else '',f'spatex-cpu-repeat/{stem}' if second is not None else '',
+            independent_value=second,
             notes=spatex_notes.get(condition,'The published builder does not generate the original 9–10-channel evaluation sets.'))
 spatex_release = json.loads((BASE/'evidence/inputs/spatex-checkpoint-coverage.json').read_text())
 assert spatex_release['released_checkpoint']['epoch'] == 85 and spatex_release['fixed4_unreleased_checkpoint']=='97.pt'
@@ -610,3 +663,4 @@ write_csv(BASE/'evidence/model-status.csv', summary)
 if old != '\n' + intro + '\n':
     report.write_text(before + start + '\n' + intro + '\n' + end + after)
 print(len(rows), 'metric rows')
+print(export_diagnostics(BASE/'evidence'), 'diagnostic metric rows')

@@ -20,7 +20,7 @@ def redact(data):
     return re.sub(rb'(?i)(bearer\s+|hf_)[a-z0-9_.=-]{15,}',b'[credential omitted]',data)
 def temporary_trial(path):
     return any(part.startswith('.trial') for part in path.parts)
-def archive(name,members):
+def archive(name,members,baseline):
     checks=[]
     # Stable member metadata keeps unchanged evidence byte-identical.
     partial=dest/(name+'.partial')
@@ -28,11 +28,14 @@ def archive(name,members):
         for key,p,filter_log in sorted(members):
             data=p.read_bytes()
             saved=redact(data) if filter_log else data
-            info=tarfile.TarInfo(key)
-            info.size=len(saved)
-            tar.addfile(info,io.BytesIO(saved))
-            checks.append(dict(member=key,raw_sha256=hashlib.sha256(data).hexdigest(),
-                               archived_sha256=hashlib.sha256(saved).hexdigest()))
+            digest=hashlib.sha256(saved).hexdigest()
+            record=dict(member=key,raw_sha256=hashlib.sha256(data).hexdigest(),archived_sha256=digest)
+            if baseline.get(key)!=digest:
+                info=tarfile.TarInfo(key)
+                info.size=len(saved)
+                tar.addfile(info,io.BytesIO(saved))
+                record['archive']=name
+            checks.append(record)
     partial.replace(dest/name)
     return checks
 
@@ -62,6 +65,11 @@ for folder in (root/'outputs').glob('community-*'):
             members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('spatex-gpu-regenerated/metrics/*.txt'):
     members.append((str(p.relative_to(root)),p,False))
+for pattern in ('spatex-cpu-repeat/*/metrics/*.txt','spatex-cpu-repeat/*/per_scene/*/*/*/per_sample.csv',
+                'spatex-gpu-regenerated/per_scene/*/*/*/per_sample.csv','lseend-streaming-*/*/recording.json',
+                'lseend-streaming-*/pilot.json'):
+    for p in (root/'outputs').glob(pattern):
+        members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('spatex-doa/*/*/*'):
     if p.is_file() and p.suffix in ('.csv','.json'):
         members.append((str(p.relative_to(root)),p,False))
@@ -107,7 +115,17 @@ for name in ('pyannote-powerset-readme.md','pyannote-powerset-AISHELLMix.eval','
     p=root/'docs'/name
     if p.is_file():
         members.append((str(p.relative_to(root)),p,False))
-checks=archive('execution.tar.gz',set(members))
+base_info=json.loads((dest/'execution-base.json').read_text())
+original=dest/base_info['archive']
+assert sha(original)==base_info['sha256']
+baseline={}
+with tarfile.open(original,mode='r|gz') as tar:
+    for member in tar:
+        assert member.isfile() and member.name not in baseline
+        with tar.extractfile(member) as stream:
+            baseline[member.name]=hashlib.file_digest(stream,'sha256').hexdigest()
+assert len(baseline)==base_info['members']
+checks=archive('execution-updates.tar.gz',set(members),baseline)
 (dest/'execution-members.json').write_text(json.dumps(checks,indent=2)+'\n')
 paper=[dict(file=p.name,sha256=sha(p)) for p in sorted((root/'docs').glob('*.pdf'))]
 (dest/'paper-files.json').write_text(json.dumps(paper,indent=2)+'\n')
@@ -148,4 +166,5 @@ for p in sorted((root/'outputs').rglob('*')):
     if completed_database or p.suffix in ('.h5','.npz','.npy','.pt','.wav','.flac','.zst') or 'per_scene' in p.parts:
         files.append(dict(file=str(p.relative_to(root)),bytes=p.stat().st_size,sha256=sha(p)))
 (dest/'output-files.json').write_text(json.dumps(files,indent=2)+'\n')
-print(len(checks),'archived members;',len(files),'external generated files;',sha(dest/'execution.tar.gz'))
+print(len(checks),'archive members;',sum('archive' in row for row in checks),'updated members;',
+      len(files),'external generated files;',sha(dest/'execution-updates.tar.gz'))
