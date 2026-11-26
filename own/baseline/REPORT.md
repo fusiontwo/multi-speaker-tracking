@@ -14,7 +14,7 @@
 |---|---|---:|---:|---:|---:|---|
 | pyannote Community-1 | AMI SDM 16개, DER | 19.9 | 19.90861 | +0.00861 | 19.90861 | 전체 원음·공식 채점 통과 |
 | DiariZen | AMI SDM 16개, 2화자 겹침 체크포인트, DER | 14.0 | 13.98722 | −0.01278 | 13.98722 | 전체 원음·공식 채점 통과 |
-| DiCoW v3.3 Turbo | LibriSpeechMix 2화자 2,620개, 입력 화자 마스크 DER | 13.2 | 13.19 | −0.01 | | 구성요소 측정. 최종 전사 지표 tcpWER는 진행 중 |
+| DiCoW v3.3 Turbo | AMI IHM-mix 전체 16건, 정답 화자 구간 tcpWER | 11.0 | 10.98971 | −0.01029 | | EMMA 공개 정답과 채점기에서도 오류 수 일치. 독립 원음 재실행 대기 |
 | NVIDIA Nemotron 3 Diarization | AMI 혼합 헤드셋 16개, 30.4초, DER | 9.25 | 9.25659 | +0.00659 | 9.25659 | 전체 원음·화자 수 지표까지 통과 |
 | LS-EEND | AMI 시험 16개, DER | 20.76 | 21.21262 | +0.45262 | 21.21262 | 공식 Lightning 두 설치에서 전체 로짓 일치. 논문과의 차이가 허용 오차 초과 |
 | MOSS-Transcribe-Diarize | Movies 800개, CER / cpCER | 6.36 / 12.76 | 8.18927 / 15.85579 | +1.82927 / +3.09579 | | 전체 원음 추론. 공개 주석과 논문 평가 집합의 일치 여부 미확정 |
@@ -51,6 +51,8 @@ SDM 30.4초의 독립 실행도 16개 회의에서 DER 11.42599%(논문 11.14%, 
 
 SDM 1.04초에서는 두 실행 모두 DER 12.86302%로 허용 오차에 들었지만, 화자 수를 맞힌 회의는 16개 중 13개(81.25%)로 공개값 14개(87.50%)와 달랐습니다. 화자 수 MAE도 0.25로 공개값 0.125보다 0.125 높아 이 조건의 판정은 `SCORE_MISMATCH`입니다. [화자별 출력 및 독립 실행](evidence/inputs/nemo-sdm-1.04-repeat-frames.json)
 
+NOTSOFAR-1 단일 마이크 160개·30.4초에서는 두 실행 모두 DER 10.96973%(공개 11.0%, −0.03027%p)였습니다. 화자 수를 맞힌 녹음은 126개로 정확도 78.75%(공개 78.12%, +0.63%p)였고, MAE는 0.2125(공개 0.2188, −0.0063)였습니다. 두 실행의 후행확률 49,219,584개와 RTTM 160개가 일치했습니다. 이 조건은 화자 수 정확도에서 허용 오차를 벗어났습니다. [160개 독립 실행의 프레임별 대조](evidence/inputs/nemo-nsf-sc-30.4-repeat-frames.json)
+
 **LS-EEND.** AMI의 8 kHz 입력 해시와 공식 Lightning의 화자별 로짓은 시험 1,304,928개, 개발 1,392,044개 모두 두 환경에서 같았습니다. 프레임 단위 스트리밍 디코더는 시험 16건에서 DER 21.21458%(논문 대비 +0.45458%p), 개발 18건에서 21.56658%(+0.59658%p)였습니다. 시험에서는 Lightning과 공통인 화자 판정 1,304,928개 중 14개가 달랐고, DER 차이는 +0.00195%p였습니다. 논문에서 사용한 8 kHz 입력의 해시와 Kaldi 전처리 명령은 확인되지 않았습니다. [시험 원음·로짓 검산](evidence/inputs/lseend-native-independent-test.json) · [개발 원음·로짓 검산](evidence/inputs/lseend-native-independent-dev.json) · [시험 스트리밍 경로](evidence/inputs/lseend-streaming-test.json) · [개발 스트리밍 경로](evidence/inputs/lseend-streaming-dev.json)
 
 | AMI 조건 | 논문 DER | 첫 실행 | 독립 실행 | 차이 |
@@ -64,7 +66,7 @@ SDM 1.04초에서는 두 실행 모두 DER 12.86302%로 허용 오차에 들었�
 
 DiCoW v3.3의 원거리 AMI·DiariZen 조건은 논문 Table 1에 18.6%, 체크포인트 카드에 18.7%로 표시됩니다. 결과표의 기준은 논문 18.6%입니다. 조회 시점의 EMMA 공개 단일 채널 정답 화자 표에는 별도 모델 SE-DiCoW 한 행이 있었고, 추정 화자 표는 비어 있었습니다. [논문 20개 지표와 배포 카드 대조](evidence/inputs/dicow-published-targets.json) · [논문](https://arxiv.org/abs/2601.19194v1) · [체크포인트 카드](https://huggingface.co/BUT-FIT/DiCoW_v3_3/blob/c34b64d9a9c5148c65fd355bb188d60343a6b44f/README.md)
 
-**DiCoW v3.3 Turbo.** 공식 ASR 디코더는 beam 5, CTC 가중치 0.2, tcpWER 시간 collar 5초를 사용합니다. AMI 16개 회의의 원거리·혼합 헤드셋 조건은 11,589개 정답 구간의 시간, 화자, 단어 및 단어 정렬이 모두 같습니다. EN2002a 한 회의의 정답 7,864단어에 대해 별도 환경에서 cpWER와 tcpWER의 삽입·삭제·치환 수도 검산했습니다. 정답 화자 구간을 사용한 헤드셋 tcpWER는 16.88708%(1,328개 오류), 원거리 마이크는 21.59207%(1,698개)였습니다. 원거리 마이크에 DiariZen 구간을 사용하면 26.85656%(2,112개)였습니다. 전체 16건의 tcpWER는 집계가 남았습니다. 그 앞단의 화자 마스크 DER은 AMI SDM 전체에서 10.40%(논문 10.4%), LibriSpeechMix 2화자 2,620개에서 13.19%(논문 13.2%)였습니다. [헤드셋 원음과 오류 수](evidence/inputs/dicow-ami-ihm-oracle-ctc-EN2002a-word-errors.json) · [원거리 정답 화자 조건](evidence/inputs/dicow-ami-sdm-oracle-ctc-EN2002a-word-errors.json) · [원거리 DiariZen 화자 조건](evidence/inputs/dicow-ami-sdm-diar-ctc-EN2002a-word-errors.json) · [데이터셋별 화자 마스크](evidence/inputs/dicow-diarization-intermediates.json)
+**DiCoW v3.3 Turbo.** 공식 ASR 디코더는 beam 5, CTC 가중치 0.2, tcpWER 시간 collar 5초를 사용합니다. AMI 16개 회의의 원거리·혼합 헤드셋 조건은 11,589개 정답 구간의 시간, 화자, 단어 및 단어 정렬이 모두 같습니다. EN2002a 한 회의의 정답 7,864단어에 대해 별도 환경에서 cpWER와 tcpWER의 삽입·삭제·치환 수도 검산했습니다. 정답 화자 구간을 사용한 헤드셋 tcpWER는 16.88708%(1,328개 오류), 원거리 마이크는 21.59207%(1,698개)였습니다. 원거리 마이크에 DiariZen 구간을 사용하면 26.85656%(2,112개)였습니다. 혼합 헤드셋의 정답 화자 조건 16건 전체는 89,875단어에서 삽입 1,717개, 삭제 3,517개, 치환 4,643개로 tcpWER 10.98971%를 기록했습니다. 논문 11.0%와 −0.01029%p 차이이며, 별도 환경에서 EMMA 배포 정답과 채점 코드를 적용한 결과도 9,877개 오류로 같습니다. 같은 원음의 독립 디코딩은 대기 중입니다. [16건의 원음·가설·채점 내역](evidence/inputs/dicow-ami-ihm-oracle-ctc-all-word-errors.json) · [EMMA 배포 채점 대조](evidence/inputs/dicow-ami-ihm-oracle-ctc-all-emma-score.json) 그 앞단의 화자 마스크 DER은 AMI SDM 전체에서 10.40%(논문 10.4%), LibriSpeechMix 2화자 2,620개에서 13.19%(논문 13.2%)였습니다. [헤드셋 원음과 오류 수](evidence/inputs/dicow-ami-ihm-oracle-ctc-EN2002a-word-errors.json) · [원거리 정답 화자 조건](evidence/inputs/dicow-ami-sdm-oracle-ctc-EN2002a-word-errors.json) · [원거리 DiariZen 화자 조건](evidence/inputs/dicow-ami-sdm-diar-ctc-EN2002a-word-errors.json) · [데이터셋별 화자 마스크](evidence/inputs/dicow-diarization-intermediates.json)
 
 **MOSS-Transcribe-Diarize.** Movies 800개를 논문 부록의 지시문으로 원음부터 전사했습니다. 시간 표식 정답에서 CER 8.18927%(논문 6.36%, +1.82927%p), cpCER 15.85579%(논문 12.76%, +3.09579%p)였습니다. 같은 원음으로 배포된 시간 표식 없는 정답의 값은 각각 8.17030%, 14.46482%입니다. 한 녹음에서 모델이 같은 발화를 반복해 공식 기본 상한인 5,120토큰에 도달했고, 이 녹음이 전체 CER 오류 5,154개 중 1,703개를 차지했습니다. 빈 정답 16건의 CER 오류 합계는 15개입니다. MeetEval로 두 배포 주석을 다시 채점했을 때 800건 각각의 CER·유효 cpCER 오류 수가 기존 계산과 일치했습니다. 저자의 녹음별 예측은 확인되지 않았습니다. [채점기별 오류 수](evidence/inputs/moss-movies-scorer-parity.json) · [녹음별 오류 기여도](evidence/inputs/moss-movies-error-counts.json) · [두 정답 배포본 대조](evidence/inputs/moss-movies-references.json) · [시간 길이 검산](evidence/inputs/moss-duration-basis.json)
 

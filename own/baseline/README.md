@@ -255,6 +255,7 @@ AMI 각 회의에 대해 입력 WAV와 cutset을 확인하고 별도 MeetEval �
 ```bash
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --session EN2002a
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py ihm oracle
 ```
 
 ```bash
@@ -489,6 +490,8 @@ python tools/restore_nsf_close.py /home/yereum/proj/multi-speaker/own/data/notso
 python tools/fetch_dataset.py locks/nsf-close.json "$r/data/nsf-close"
 "$r/env/data/bin/python" tools/prepare_nsf_mhm.py
 ```
+
+ArrayDPS의 재생성 중에는 `recipes/arraydps_spatial_benchmark.py`에 `--verify-restored-inputs`를 추가할 수 있습니다. 이 옵션은 이번 재구축에서 만든 3,000개 원본 목록을 검증한 뒤, 복원되는 순서대로 각 혼합음·정답의 SHA-256과 원발화·공간 응답 식별자를 대조합니다. 완료된 추론은 출력 파형의 해시와 seed를 확인합니다.
 
 DiCoW는 각 회의 또는 혼합음 묶음의 완료 기록과 오류 수를 확인한 다음 미완료 묶음에서 실행을 잇습니다. RSL 개발 자료를 스트리밍하는 동안 기존에 검증한 시험 WAV 80개도 같은 배포본에서 복구할 수 있습니다.
 

@@ -38,7 +38,12 @@ def acquire(group):
     def lock(name):
         return json.loads((BASE / "locks" / (name + ".json")).read_text())
 
-    if group == "emma":
+    if group == "emma-scorer":
+        index = lock("dicow-emma-scorer")
+        for item in index["files"]:
+            url = f"https://huggingface.co/spaces/{index['repo']}/resolve/{index['commit']}/{item['path']}"
+            fetch(ROOT / "docs/emma-scorer" / item["path"], url, item["sha256"])
+    elif group == "emma":
         index = lock("dicow-emma-reference")
         base_url = f"https://huggingface.co/spaces/{index['repo']}/resolve/{index['commit']}/"
         for item in index["files"]:
@@ -65,5 +70,5 @@ def acquire(group):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=["emma", "generators", "ava", "rsl-vad"])
+    parser.add_argument("group", choices=["emma", "emma-scorer", "generators", "ava", "rsl-vad"])
     acquire(parser.parse_args().group)

@@ -8,12 +8,26 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 
 BASE = Path(__file__).resolve().parents[1]
 ROOT = (BASE / '.artifacts').resolve()
 TABLES = {2:(2,4), 4:(2,2), 5:(2,3), 7:(3,4)}
+
+
+def restored_roster(speakers):
+    member = f'data/arraydps/merl-{speakers}mix-test/manifest.json'
+    evidence = BASE/'evidence'
+    entry, = (r for r in json.loads((evidence/'execution-members.json').read_bytes()) if r['member']==member)
+    with tarfile.open(evidence/entry.get('archive','execution.tar.gz')) as archive:
+        raw = archive.extractfile(member).read()
+    assert hashlib.sha256(raw).hexdigest() == entry['archived_sha256'] == entry['raw_sha256']
+    roster = json.loads(raw)
+    assert len(roster) == len({row['id'] for row in roster}) == 3000
+    assert all(r['index']==i and r['speakers']==speakers for i,r in enumerate(roster))
+    return roster
 
 
 def verified(folder, row, channels, seed):
@@ -40,8 +54,11 @@ def main():
                         help='Stop after verifying all five trials at this inclusive test index.')
     parser.add_argument('--gpu-lock', type=Path, default=ROOT/'large-gpu.lock')
     parser.add_argument('--cuda-memory-fraction', type=float)
+    parser.add_argument('--verify-restored-inputs', action='store_true',
+                        help='Compare each restored raw observation to the verified full manifest of this clean rebuild before decoding it.')
     args = parser.parse_args()
     speakers, channels = TABLES[args.table]
+    expected = restored_roster(speakers) if args.verify_restored_inputs else None
     data = ROOT / f'data/arraydps/merl-{speakers}mix-test'
     args.output.mkdir(parents=True, exist_ok=True)
     run = dict(table=args.table, speakers=speakers, channels=channels, independent=args.independent,
@@ -62,6 +79,11 @@ def main():
                 time.sleep(30)
             row = json.loads((recording / 'manifest.json').read_text())
             assert row['index'] == i and row['speakers'] == speakers
+            if expected is not None:
+                assert row == expected[i], f'Original source, RIR, mixture or reference changed for {i}'
+                for audio in row['files'].values():
+                    with (recording/audio['file']).open('rb') as stream:
+                        assert hashlib.file_digest(stream, 'sha256').hexdigest() == audio['sha256']
             target = args.output / f'{i:04d}'
             target.mkdir(exist_ok=True)
             for trial in range(5):
