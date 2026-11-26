@@ -16,6 +16,10 @@ from src.training import eval_doa_preservation as upstream
 
 destination = Path(os.environ['SPATEX_WAVEFORMS'])
 destination.mkdir(exist_ok=True, parents=True)
+fraction = os.environ.get('SPATEX_CUDA_MEMORY_FRACTION')
+if fraction:
+    assert torch.cuda.is_available() and 0 < float(fraction) <= 1
+    torch.cuda.set_per_process_memory_fraction(float(fraction))
 estimate = upstream._source_estimate_row
 receipts = {}
 
@@ -41,6 +45,9 @@ with patch.object(upstream, '_source_estimate_row', preserve):
     upstream.main()
 assert receipts
 report = dict(python=sys.executable, torch=torch.__version__, outputs=receipts)
+if fraction:
+    report['cuda'] = dict(allocator_fraction=float(fraction),peak_allocated_bytes=torch.cuda.max_memory_allocated(),
+                          peak_reserved_bytes=torch.cuda.max_memory_reserved())
 pending = destination/'recordings.pending'
 pending.write_text(json.dumps(report, indent=2)+'\n')
 pending.replace(destination/'recordings.json')

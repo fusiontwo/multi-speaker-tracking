@@ -70,8 +70,13 @@ def audit_native_ami(suffix,mask,repeat=False):
                 assert saved['run']==name and saved['recordings']==16
                 continue
             subprocess.run([scorer,base/'tools'/script,channel,mode,'--native',*(['--repeat'] if repeat else [])],check=True)
-    if repeat:
-        subprocess.run([scorer,base/'tools/compare_dicow_ami_runs.py',channel,mode,'--native'],check=True)
+        if repeat:
+            paired=base/'evidence/inputs'/f'dicow-{suffix}-{mode}-native-paired.json'
+            if paired.is_file():
+                saved=json.loads(paired.read_bytes())
+                assert saved['runs']==[f'dicow-{suffix}-{mode}-ctc-native',name] and len(saved['rows'])==16
+            else:
+                subprocess.run([scorer,base/'tools/compare_dicow_ami_runs.py',channel,mode,'--native'],check=True)
 
 def cuts(path):
     with gzip.open(path,'rt') as stream:return [json.loads(line) for line in stream]

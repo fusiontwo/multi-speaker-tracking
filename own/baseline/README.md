@@ -450,7 +450,10 @@ fi
 python tools/spatex_figure2.py targets
 python tools/spatex_figure2.py pilot-check
 "$r/env/spatex-gpu/bin/python" tools/verify_spatex_figure2_wave.py
+python tools/spatex_figure2.py cuda-pilot --cuda-memory-fraction 0.30
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/spatex-gpu/bin/python" tools/verify_spatex_figure2_wave.py --cuda-pilot
 python tools/spatex_figure2.py cuda
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/spatex/bin/python" tools/verify_spatex_figure2_wave.py --cuda-zero-full
 python tools/spatex_figure2.py cpu
 ```
 

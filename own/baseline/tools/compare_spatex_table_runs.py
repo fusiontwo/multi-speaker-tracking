@@ -1,8 +1,11 @@
 """Pair two full raw SPATEX evaluations by scene and compare the published acoustic metrics."""
 import argparse
 import csv
+import hashlib
+import io
 import math
 import statistics
+import subprocess
 
 from spatex_figure2 import base, checkpoint, checkpoint_hash, evidence, read, root, sha, write
 
@@ -29,8 +32,12 @@ def compare(subset):
     part = 'per_scene/seg_2s/'+subset+'/spatex_variable/per_sample.csv'
     assert sha(repeat/part)==completion['per_scene_sha256']
     assert not (primary/part).samefile(repeat/part)
-    source = read(evidence/'spatex-scene-channels.json')['subsets'][subset]
+    probe = read(evidence/'spatex-scene-channels.json')
+    source = probe['subsets'][subset]
     assert source['raw_run_csv_sha256']==sha(primary/part)
+    original = subprocess.check_output(['git','-C',root/'src/spatex','show',probe['author_commit']+':'+source['author_file']])
+    assert hashlib.sha256(original).hexdigest()==source['author_csv_sha256']
+    author={r['sample_key']:r for r in csv.DictReader(io.StringIO(original.decode()))}
     ordered = []
     aggregates = []
     for folder in (primary,repeat):
@@ -44,6 +51,7 @@ def compare(subset):
         assert summary['num_samples']==500 and summary['per_sample_csv']==part.removeprefix('per_scene/')
         aggregates.append(summary['aggregate_metrics'])
     counts = []
+    same_mics=[]
     for a,b in zip(*ordered,strict=True):
         uid = a['sample_id']
         meta = read(data/'meta'/(uid+'.json'))
@@ -51,6 +59,8 @@ def compare(subset):
         assert a['geometry_type']==b['geometry_type']==meta['geometry_type']
         assert a['azim_deg']==b['azim_deg'] and math.isclose(float(b['azim_deg']),meta['azim_deg'])
         counts.append(len(meta['mic_xyz']))
+        same_mics.append(int(author[a['sample_key']]['n_valid_mics'])==counts[-1])
+    assert len(author)==len(counts)==500 and same_mics.count(False)==source['different_microphone_count']
     differences = {}
     for col in columns[subset]:
         first, second = [[float(r[col]) for r in rows] for rows in ordered]
@@ -66,10 +76,25 @@ def compare(subset):
             independent_minus_first=means[1]-means[0],same_value_scenes=delta.count(0),
             mean_abs_scene_difference=statistics.mean(delta),maximum_abs_scene_difference=delta[worst],
             largest_difference_scene=ordered[0][worst]['sample_key'])
+        published=[float(author[row['sample_key']][col]) for row in ordered[0]]
+        assert all(math.isfinite(x) for x in published)
+        compare_author = {}
+        for label,values in [('first',first),('independent',second)]:
+            deviations=[v-p for v,p in zip(values,published,strict=True)]
+            maximum=max(range(len(deviations)),key=lambda i:abs(deviations[i]))
+            compare_author[label]=dict(mean_signed=statistics.mean(deviations),
+                median_absolute=statistics.median(map(abs,deviations)),mean_absolute=statistics.mean(map(abs,deviations)),
+                maximum_absolute=abs(deviations[maximum]),largest_difference_scene=ordered[0][maximum]['sample_key'],
+                original_at_largest=published[maximum],observed_at_largest=values[maximum],
+                mean_absolute_by_mic_agreement={group:statistics.mean(abs(d) for d,match in zip(deviations,same_mics) if match==flag)
+                                                for group,flag in [('same_count',True),('different_count',False)] if flag in same_mics})
+        differences[col].update(author_mean=statistics.mean(published),against_published_scene=compare_author)
     result = dict(scope='500 regenerated two-second scenes',subset=subset,scenes=len(counts),
                   microphone_range=[min(counts),max(counts)],inputs_and_command_sha256=completion['command_sha256'],
                   source_commit=config['source_commit'],checkpoint_sha256=checkpoint_hash,
-                  primary_csv_sha256=sha(primary/part),independent_csv_sha256=sha(repeat/part),metrics=differences)
+                  primary_csv_sha256=sha(primary/part),independent_csv_sha256=sha(repeat/part),metrics=differences,
+                  author_commit=probe['author_commit'],author_csv_sha256=source['author_csv_sha256'],
+                  matching_microphone_counts=same_mics.count(True),different_microphone_counts=same_mics.count(False))
     write(evidence/f'spatex-{subset}-paired-acoustics.json',result)
     print(subset,differences[signal])
 

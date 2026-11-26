@@ -26,7 +26,10 @@ evidence = base/'evidence/inputs'
 
 def sha(path):
     with path.open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
+        digest=hashlib.sha256()
+        for block in iter(lambda:stream.read(1<<20),b''):
+            digest.update(block)
+        return digest.hexdigest()
 
 
 def read(path):
@@ -163,10 +166,10 @@ def matched_comparison(folder, count):
                 independent=proof['values'],recordings=records)
 
 
-def measure(device, matched=False, count=500):
+def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, hosts=()):
     scene_dir = scenes.with_name('3_var_match') if matched else scenes
     folder = root/'outputs'/'spatex-matched-doa-independent' if matched else directory(device)
-    if count==1:
+    if count<500:
         folder = folder.with_name(folder.name+'-pilot')
     folder.mkdir(exist_ok=True)
     python = root/'env'/('spatex-gpu' if matched or device=='cuda' else 'spatex')/'bin/python'
@@ -192,7 +195,7 @@ def measure(device, matched=False, count=500):
             with (root/'logs'/(folder.name+'-labels.log')).open('a') as log:
                 subprocess.run([python,'-m','src.training.eval_doa_preservation','--build_label_cache','--output_root',folder,*common],
                                cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-        for offset in ((0,) if matched else offsets):
+        for offset in ((0,) if matched or count<500 else offsets):
             dest = folder/f'offset-{offset:+d}'
             dest.mkdir(exist_ok=True)
             receipt = dest/'completed.json'
@@ -204,11 +207,17 @@ def measure(device, matched=False, count=500):
                 cmd = list(map(str,[python,base/'recipes/spatex_figure2.py','spatex_variable','--offsets',offset,
                                     '--pretrain_path',checkpoint,'--output_root',dest,*common]))
                 write(dest/'command.json',dict(command=cmd,source_commit=revision,input_manifest_sha256=sha(origin)))
-                with (root/'logs'/f'{folder.name}-{offset:+d}.log').open('a') as log, (root/'large-gpu.lock').open('a') as gpu:
+                lease=gpu_lock or root/'large-gpu.lock'
+                run_env=dict(env,SPATEX_WAVEFORMS=str(dest/'waveforms'))
+                with (root/'logs'/f'{folder.name}-{offset:+d}.log').open('a') as log, lease.open('a') as gpu:
                     if device=='cuda':
                         fcntl.flock(gpu,fcntl.LOCK_EX)
-                    subprocess.run(cmd,cwd=source,env=dict(env,SPATEX_WAVEFORMS=str(dest/'waveforms')),
-                                   stdout=log,stderr=subprocess.STDOUT,check=True)
+                        if hosts and any(process_start(pid)!=start for pid,start in hosts):
+                            print('Colocated process finished before the next offset.',flush=True)
+                            raise SystemExit(os.EX_TEMPFAIL)
+                        if fraction:
+                            run_env['SPATEX_CUDA_MEMORY_FRACTION']=str(fraction)
+                    subprocess.run(cmd,cwd=source,env=run_env,stdout=log,stderr=subprocess.STDOUT,check=True)
                 write(receipt,verify_offset(dest,count,offset,python,full_wave_readback=True,scene_dir=scene_dir))
             if matched:
                 write(evidence/(folder.name+'.json'),matched_comparison(folder,count))
@@ -217,10 +226,28 @@ def measure(device, matched=False, count=500):
                 subprocess.run([sys.executable,base/'tools/results.py','--model','spatex'],check=True)
 
 
+def process_start(pid):
+    try:
+        return (Path('/proc')/str(pid)/'stat').read_text().rsplit(')',1)[1].split()[19]
+    except FileNotFoundError:
+        return None
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action', choices=('targets','pilot-check','cpu','cuda','matched-pilot','matched-independent'))
-    action = p.parse_args().action
+    p.add_argument('action', choices=('targets','pilot-check','cpu','cuda','cuda-pilot','matched-pilot','matched-independent'))
+    p.add_argument('--gpu-lock',type=Path)
+    p.add_argument('--cuda-memory-fraction',type=float)
+    p.add_argument('--while-process',type=int,action='append',default=[])
+    args=p.parse_args()
+    action=args.action
+    if (args.gpu_lock or args.while_process or args.cuda_memory_fraction is not None) and action not in ('cuda','cuda-pilot'):
+        p.error('GPU scheduling options require cuda or cuda-pilot.')
+    if args.cuda_memory_fraction is not None and not 0<args.cuda_memory_fraction<=1:
+        p.error('GPU allocator fraction must be positive and at most one.')
+    hosts=[(pid,process_start(pid)) for pid in args.while_process]
+    if any(start is None for _,start in hosts):
+        raise SystemExit(os.EX_TEMPFAIL)
     if action == 'targets':
         write(evidence/'spatex-figure2-targets.json',published())
     elif action == 'pilot-check':
@@ -230,4 +257,5 @@ if __name__ == '__main__':
     elif action.startswith('matched-'):
         measure('cpu',matched=True,count=1 if action=='matched-pilot' else 500)
     else:
-        measure(action)
+        measure('cuda' if action=='cuda-pilot' else action,count=2 if action=='cuda-pilot' else 500,
+                gpu_lock=args.gpu_lock,fraction=args.cuda_memory_fraction,hosts=hosts)

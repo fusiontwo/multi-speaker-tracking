@@ -879,12 +879,36 @@ start = '<!-- reproduction-summary -->'
 end = '<!-- /reproduction-summary -->'
 assert content.count(start) == content.count(end) == 1
 before, _, after_start = content.partition(start)
-old, _, after = after_start.partition(end)
+_, _, after = after_start.partition(end)
 assert end not in before and start not in after
+updated=before+start+'\n'+intro+'\n'+end+after
+figure_start='<!-- spatex-figure2 -->'
+figure_end='<!-- /spatex-figure2 -->'
+if figure_start in updated:
+    assert updated.count(figure_start)==updated.count(figure_end)==1
+    table=['| 방향 단서 오차 | 지표 | 저자 공개값 | 첫 실행 | 차이 | 독립 실행 | 차이 |',
+           '|---:|---|---:|---:|---:|---:|---:|']
+    for angle in (0,5,10,15):
+        condition='4ch fixed'+(f', absolute DOA cue error {angle} deg' if angle else '')
+        signal='reference_scale_invariant_signal_noise_ratio_i' if angle else 'Figure2_reference_SI_SNRi_dB'
+        for key,label in [(signal,'SI-SNRi (dB)'),('DOA_drift_deg','출력과 정답의 방향 차이 (°)')]:
+            row,=(r for r in rows if r['model']=='spatex' and r['condition']==condition and r['metric']==key)
+            target=float(row['published'])
+            cells=[]
+            for field in ('observed','independent_observed'):
+                if row[field] is None:
+                    cells.extend(('대기','—'))
+                else:
+                    value=float(row[field])
+                    cells.extend((f'{value:.5f}',f'{value-target:+.5f}'))
+            table.append(f'| {angle}° | {label} | {target:.5f} | '+' | '.join(cells)+' |')
+    prefix,figure=updated.split(figure_start)
+    _,suffix=figure.split(figure_end)
+    updated=prefix+figure_start+'\n'+'\n'.join(table)+'\n'+figure_end+suffix
 write_csv(BASE/'evidence/results.csv', rows)
 write_csv(BASE/'evidence/model-status.csv', summary)
-if old != '\n' + intro + '\n':
-    report.write_text(before + start + '\n' + intro + '\n' + end + after)
+if updated!=content:
+    report.write_text(updated)
 print(len(rows), 'metric rows')
-if not args.model:
+if not args.model or 'phasecoder' in args.model:
     print(export_diagnostics(BASE/'evidence'), 'diagnostic metric rows')

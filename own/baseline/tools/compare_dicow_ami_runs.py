@@ -56,5 +56,7 @@ out=dict(runs=names,checkpoint_sha256=evidence[0]['weights_sha256'],source_commi
          emma_reference_sha256=emma[0]['official_reference_sha256'],totals=[x['totals']['tcp'] for x in evidence],rows=rows)
 tag='-native' if args.native else ''
 dest=inputs/f'dicow-ami-{args.channel}-{args.turns}{tag}-paired.json'
-dest.write_text(json.dumps(out,indent=2)+'\n')
+pending=dest.with_suffix('.pending')
+pending.write_text(json.dumps(out,indent=2)+'\n')
+pending.replace(dest)
 print(len(rows),out['identical_hypothesis_files'],out['matching_segment_multisets'],out['totals'])
