@@ -726,3 +726,35 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_spatial_score.py
 "$py" tools/verify_arraydps_table2_draws.py
 python tools/audit_reference_passes.py
 ```
+
+### LOCATA 마이크 실측 좌표와 원음 검산
+
+정적 녹음마다 공식 위치 파일의 회전행렬로 마이크 1–8의 좌표를 배열 좌표계로 변환합니다. 첫 환경은 같은 환경의 파일럿 한 건을 이어 쓰고, 두 번째 환경은 31건 모두를 원음부터 처리합니다.
+
+```bash
+r=$(realpath .artifacts)
+export JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+"$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py locata "$r/outputs/phase-locata-tracked-pilot" --pilot --fractional-pcm --tracked-microphones
+"$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py locata "$r/outputs/phase-locata-tracked" --fractional-pcm --tracked-microphones --reuse-pilot "$r/outputs/phase-locata-tracked-pilot"
+"$r/env/phasecoder-independent/bin/python" recipes/phasecoder_release_layout.py locata "$r/outputs/phase-locata-tracked-independent" --fractional-pcm --tracked-microphones
+for suffix in '' '-independent'; do
+    "$r/env/community$suffix/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/phase-locata-tracked$suffix" --appendix-grid --microphone-centroid --recorded-clock
+done
+python tools/verify_phase_tracked_geometry.py
+python tools/verify_phase_static_roster.py
+"$r/env/data/bin/python" tools/verify_ami_origin.py --split both --channel ihm
+"$r/env/data/bin/python" tools/verify_arraydps_mixture_split.py --speakers 2 --verify-restored
+```
+
+LOCATA 이동 화자 원음은 공식 ZIP의 멤버 해시를 확인한 후 모델에 입력합니다. 첫 명령으로 측정한 녹음은 같은 환경의 후속 전체 실행에서 해시를 확인해 이어 씁니다.
+
+```bash
+"$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py task3 "$r/outputs/phase-task3-tracked" --pilot --tracked-microphones
+"$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py task3 "$r/outputs/phase-task3-tracked" --tracked-microphones
+"$r/env/phasecoder-independent/bin/python" recipes/phasecoder_release_layout.py task3 "$r/outputs/phase-task3-tracked-independent" --independent --tracked-microphones
+python tools/verify_phase_tracked_geometry.py --moving
+python tools/verify_lseend_ami_errors.py
+python tools/verify_dixtral_judge_history.py
+```
+
+GI-DOAEnet와 Dixtral의 과거 커밋까지 검색하려면 해당 소스 체크아웃에서 `git rev-parse --is-shallow-repository`를 확인한 뒤 얕은 저장소에만 `git fetch --unshallow --filter=blob:none --tags origin`을 실행합니다.

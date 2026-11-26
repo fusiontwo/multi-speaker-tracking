@@ -57,6 +57,6 @@ fi
 if [[ ${DICOW_CACHE_CUT_FEATURES:-0} == 1 ]]; then
     runner+=("$base/recipes/dicow_cached_eval.py")
 fi
-"${runner[@]}" "$src/src/main.py" "+decode=$config" \
+python3 "$base/recipes/scheduled_gpu.py" "${runner[@]}" "$src/src/main.py" "+decode=$config" \
  "model.whisper_model=$root/models/dicow" "data.dev_cutsets=[$ref]" "data.eval_cutsets=[$ref]" \
  "training.save_visualizations=false" "training.do_train=false" "training.decode_only=true" "${extra[@]}"

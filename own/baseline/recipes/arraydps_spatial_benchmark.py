@@ -17,6 +17,16 @@ ROOT = (BASE / '.artifacts').resolve()
 TABLES = {2:(2,4), 4:(2,2), 5:(2,3), 7:(3,4)}
 
 
+def process_start(pid):
+    if pid is None:
+        return None
+    try:
+        fields = (Path('/proc') / str(pid) / 'stat').read_text().rsplit(')', 1)[1].split()
+        return None if fields[0] == 'Z' else fields[19]
+    except FileNotFoundError:
+        return None
+
+
 def restored_roster(speakers):
     member = f'data/arraydps/merl-{speakers}mix-test/manifest.json'
     evidence = BASE/'evidence'
@@ -58,6 +68,11 @@ def main():
                         help='Compare each restored raw observation to the verified full manifest of this clean rebuild before decoding it.')
     args = parser.parse_args()
     speakers, channels = TABLES[args.table]
+    host_start = process_start(args.while_process)
+
+    def host_ended():
+        return args.while_process is not None and (host_start is None or process_start(args.while_process) != host_start)
+
     expected = restored_roster(speakers) if args.verify_restored_inputs else None
     data = ROOT / f'data/arraydps/merl-{speakers}mix-test'
     args.output.mkdir(parents=True, exist_ok=True)
@@ -94,7 +109,7 @@ def main():
                     if args.first_trial_only:
                         return
                     continue
-                if args.while_process and not Path(f'/proc/{args.while_process}').is_dir():
+                if host_ended():
                     print('Colocated process finished. Verified trials have been saved.',flush=True)
                     return
                 # Write only when the filesystem can accommodate the measured signal, keeping completed outputs intact.
@@ -112,6 +127,9 @@ def main():
                         cmd.extend(['--cuda-memory-fraction', str(args.cuda_memory_fraction)])
                     with args.gpu_lock.open('a') as gpu, log.open('a') as stream:
                         fcntl.flock(gpu, fcntl.LOCK_EX)
+                        if host_ended():
+                            print('The colocated process exited while this trial waited. Verified trials have been saved.',flush=True)
+                            return
                         subprocess.run(cmd, stdout=stream, stderr=subprocess.STDOUT, check=True,
                                        env=dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1'))
                     verified(produced, row, channels, seed)

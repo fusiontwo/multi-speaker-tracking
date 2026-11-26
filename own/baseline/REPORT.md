@@ -3,20 +3,20 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [추가·갱신된 실행 기록](evidence/execution-updates.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-**전체 149개 조건에서 20개(13.42%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +0개입니다. Community-1 3개, DiariZen 8개, Nemotron 9개. 전체 분할에서 지표를 하나 이상 측정한 조건은 56개, 두 환경에서 모든 지표를 측정한 조건은 36개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 56개 측정, 36개 독립 측정, 20개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
+**전체 149개 조건에서 19개(12.75%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 -1개입니다. Community-1 3개, DiariZen 8개, Nemotron 8개. 전체 분할에서 지표를 하나 이상 측정한 조건은 57개, 두 환경에서 모든 지표를 측정한 조건은 37개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 57개 측정, 37개 독립 측정, 19개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
 
 | Model | Total | Measured | Independent | PASS | Published | Reproduced | Delta | Status |
 |---|---:|---:|---:|---:|---|---|---|---|
-| pyannote Community-1 | 12 | 7 | 4 | 3 | AMI SDM DER (%) 19.9 | 19.90861 / 19.90861 | +0.00861 / +0.00861 | PARTIALLY_REPRODUCED |
+| pyannote Community-1 | 12 | 8 | 5 | 3 | AMI SDM DER (%) 19.9 | 19.90861 / 19.90861 | +0.00861 / +0.00861 | PARTIALLY_REPRODUCED |
 | DiariZen | 16 | 14 | 10 | 8 | AMI SDM 2-overlap DER (%) 14 | 13.98722 / 13.98722 | -0.01278 / -0.01278 | PARTIALLY_REPRODUCED |
 | DiCoW v3.3 Turbo | 20 | 1 | 1 | 0 | AMI IHM oracle tcpWER (%), 회의별 배치 11 | 10.98971 / 10.98971 | -0.01029 / -0.01029 | NOT_REPRODUCED |
-| NVIDIA Nemotron 3 Diarization | 32 | 22 | 15 | 9 | AMI MHM 30.4 s DER (%) 9.25 | 9.25659 / 9.25659 | +0.00659 / +0.00659 | PARTIALLY_REPRODUCED |
+| NVIDIA Nemotron 3 Diarization | 32 | 22 | 15 | 8 | AMI MHM 30.4 s DER (%) 9.25 | 9.25659 / 9.25659 | +0.00659 / +0.00659 | PARTIALLY_REPRODUCED |
 | LS-EEND | 17 | 4 | 4 | 0 | AMI 시험 DER (%) 20.76 | 21.21262 / 21.21262 | +0.45262 / +0.45262 | NOT_REPRODUCED |
 | MOSS-Transcribe-Diarize | 5 | 3 | 2 | 0 | Movies CER · cpCER (%) 6.36 · 12.76 | 8.18927 · 15.85579 / 8.18927 · 15.85579 | +1.82927 · +3.09579 / +1.82927 · +3.09579 | NOT_REPRODUCED |
 | SPATEX | 12 | 4 | 0 | 0 | 재생성 matched SI-SNRi (dB) 14.23 | 14.4137 / 14.41369 | +0.1837 / +0.18369 | BLOCKED |
 | Dixtral (QA) | 10 | 1 | 0 | 0 | NSF-QA 요약 ROUGE-L 41.4 | 38.27549 / — | -3.12451 / — | NOT_REPRODUCED |
-| PhaseCoder | 7 | 0 | 0 | 0 | LOCATA 31건 진단 MAE (°) · Acc@10 (%) 7.44 · 86.96 | 8.13639 · 84.74206 / 8.13639 · 84.74206 | +0.69639 · -2.21794 / +0.69639 · -2.21794 | BLOCKED |
-| ArrayDPS | 18 | 0 | 0 | 0 | Table 2 분리 전 입력 SDR (dB) 0.2 | 0.15864 / — | -0.04136 / — | NOT_REPRODUCED |
+| PhaseCoder | 7 | 0 | 0 | 0 | LOCATA 실측 마이크 좌표, 31건 진단 MAE (°) · Acc@10 (%) 7.44 · 86.96 | 7.92927 · 84.92725 / 7.92927 · 84.92725 | +0.48927 · -2.03275 / +0.48927 · -2.03275 | BLOCKED |
+| ArrayDPS | 18 | 0 | 0 | 0 | Table 2, 4마이크 분리 SI-SDR (dB) 15.8 | — / — | — / — | NOT_REPRODUCED |
 
 실측값과 차이의 슬래시 양쪽은 각각 첫 실행과 독립 실행입니다. Measured는 전체 분할에서 지표를 하나 이상 얻은 조건 수이며, SPATEX 재생성 장면과 Dixtral 개별 문항 등 프로토콜 미확인 측정도 포함합니다. Independent는 두 환경에서 모든 지표를 얻은 조건 수입니다. 모델 상태는 통과한 조건의 범위를 나타내며, 일부 조건의 필수 자산 부족은 전체 표에 별도로 표시합니다. [149개 조건의 Master Evaluation Table](evidence/master-evaluation.csv)
 <!-- /reproduction-summary -->
@@ -26,6 +26,8 @@
 ## 모델별 대표 측정값
 
 차이는 실측값에서 공개값을 뺀 값입니다. DER·CER·cpCER은 %p, ROUGE-L은 점, SI-SNRi·SDR은 dB, 각도 MAE는 도 단위입니다. 전체 CSV에는 독립 실행과 공개값의 차이(`independent_minus_published`), 첫 실행과의 차이(`independent_minus_first`), 두 실행이 지표별 허용 오차에 들었는지가 각각 기록됩니다. 허용 오차가 지정되지 않은 지표는 차이만 표시합니다. 빈 독립 실측 칸은 전체 독립 재실행값이 없는 경우입니다.
+
+SPATEX의 14개 지표 행에는 최초 평가 시 기록된 지표별 수치 허용치가 없습니다. 위상차·도달시간차·레벨차, 협대역 PESQ, 5° 이내 보존율에 해당합니다. 전체 표에서 해당 값은 비워 두고 관측 차이만 기록했습니다. 이 행이 포함된 조건은 통과로 집계할 수 없습니다. [최초 기준](PROTOCOL.md) · [지표별 허용치와 관측값](evidence/results.csv)
 
 | 모델 | 평가 범위와 지표 | 공개값 | 실측값 | 차이 | 독립 실측 | 판정 근거 |
 |---|---|---:|---:|---:|---:|---|
@@ -37,20 +39,22 @@
 | MOSS-Transcribe-Diarize | Movies 800개, 시간 표식 정답 CER / cpCER | 6.36 / 12.76 | 8.18927 / 15.85579 | +1.82927 / +3.09579 | 8.18927 / 15.85579 | 두 환경의 원음 전사 800개가 같고 논문값과의 차이가 남음 |
 | SPATEX | 2–8채널 matched, 새로 생성한 500개 장면, SI-SNRi | 14.23 | 14.41370 | +0.18370 | 14.41369 | 같은 500개 원음에서 독립 측정. 저자 원본과는 장면별 마이크 수가 다름 |
 | Dixtral (QA) | NSF-QA 요약 758건, ROUGE-L | 41.4 | 38.27549 | −3.12451 | | 원음 160개 전체, 한 문항씩 생성한 진단값. 공식 네 문항 배치 평가 대기 |
-| PhaseCoder | LOCATA Task 1·2 원음 31개, 단일 화자 구간 MAE / Acc@10 | 7.44 / 86.96 | 8.13639 / 84.74206 | +0.69639° / −2.21794%p | 8.13639 / 84.74206 | 마이크 8개 중심 기준. 공식 목록에는 Task 2가 논문보다 한 녹음 더 있음 |
+| PhaseCoder | LOCATA Task 1·2 원음 31개, 단일 화자 구간 MAE / Acc@10 | 7.44 / 86.96 | 7.92927 / 84.92725 | +0.48927° / −2.03275%p | 7.92927 / 84.92725 | 녹음별 실측 마이크 좌표 적용. 공식 목록에는 Task 2가 논문보다 한 녹음 더 있음 |
 | ArrayDPS | Spatialized WSJ0-2Mix 3,000개, 분리 전 혼합음 SDR | 0.2 | 0.15864 | −0.04136 | | 입력 기준값 검증. Table 2의 원음 복원과 5회 분리 추론을 재개 |
 
 ## 화자 분할
+
+VoxConverse 공개 WAV 232개를 Community-1 공식 benchmark에서 처리한 첫 DER은 11.14285%입니다. 모델 카드 11.2%와의 차이는 −0.05715%p이며 독립 환경의 전체 결과는 대기 중입니다. [232개 WAV·PCM 해시](evidence/inputs/voxconverse-original-pcm.json) · [공식 평가 결과·설정·출력 해시](evidence/master-evaluation.csv)
 
 **pyannote Community-1.** AMI 시험 회의 16개를 공식 benchmark에서 독립 실행했습니다. SDM은 두 번 모두 DER 19.90861%(공개 19.9%, +0.00861%p), 혼합 헤드셋은 17.04854%(공개 17.0%, +0.04854%p)였습니다. RAMC 43건의 배포 RTTM에서는 20.63320%(공개 20.8%, −0.16680%p)였습니다. 점수에 영향을 주는 세 번째 화자 ID의 원 논문 처리 방식이 미확인입니다. [AMI 및 RAMC 조건별 실측](evidence/results.csv) · [RAMC 채점 검산](evidence/inputs/community-ramc-reference-control.json)
 
 AVA-AVD 시험 영상 18개에서 추출한 54개 클립을 두 독립 환경에서 원음부터 처리했습니다. 두 환경의 공식 DER은 모두 **45.26254%**였으며 공개 44.6%보다 **0.66254%p** 높았습니다. 화자 구간과 오류 성분, RTTM 파일은 54건 모두 일치했습니다. 같은 출력을 RTTM에서 읽으면 DER이 45.26309%로 0.00056%p 높아집니다. 저장 시각의 반올림으로는 공개값과의 차이를 설명할 수 없습니다. 별도로 CPU에서 처리한 49건 중 48건도 GPU와 RTTM이 같았습니다. [두 전체 원음 실행의 클립별 대조](evidence/inputs/community-ava-independent-trace.json) · [49개 CPU·GPU 출력 대조](evidence/inputs/community-ava-interrupted-control.json) · [공식 배포값](https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/README.md)
 
-MSDWild few.val 원음 490개의 공식 전체 평가에서 DER은 **23.41619%**로 배포값 22.8%보다 **0.61619%p** 높았습니다. 각 파일의 크기와 CRC32를 원 배포 ZIP에 대조했고, 같은 원음을 직접 추론한 두 경로의 화자별 구간은 490건 모두 일치했습니다. 11건에서는 공식 RTTM에 정수 화자 ID와 같은 숫자의 문자열 ID가 하나로 기록됐습니다. 이 RTTM을 읽으면 DER은 23.30500%이고, 서로 다른 화자 ID를 보존해 내보내면 23.41686%입니다. 공식 benchmark는 파일 저장 전 화자 정보를 메모리에 보존해 채점하므로, 이 저장 결함으로는 배포값과의 차이를 설명할 수 없습니다. [490건의 공식 채점 성분](evidence/inputs/community-msdwild-native-trace.json) · [화자 ID와 시간 정밀도의 영향](evidence/inputs/community-msdwild-rttm-labels.json) · [공식 배포값](https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/README.md)
+MSDWild few.val 원음 490개를 두 설치 환경에서 각각 추론하고 공식 benchmark로 채점했습니다. 두 환경에서 DER은 **23.41619%**로 배포값 22.8%보다 **0.61619%p** 높았습니다. 각 파일의 크기와 CRC32를 원 배포 ZIP에 대조했고, 같은 원음을 직접 추론한 두 경로의 화자별 구간은 490건 모두 일치했습니다. 11건에서는 공식 RTTM에 정수 화자 ID와 같은 숫자의 문자열 ID가 하나로 기록됐습니다. 이 RTTM을 읽으면 DER은 23.30500%이고, 서로 다른 화자 ID를 보존해 내보내면 23.41686%입니다. 공식 benchmark는 파일 저장 전 화자 정보를 메모리에 보존해 채점하므로, 이 저장 결함으로는 배포값과의 차이를 설명할 수 없습니다. [첫 환경의 녹음별 채점 성분](evidence/inputs/community-msdwild-native-trace.json) · [독립 환경의 녹음별 채점 성분](evidence/inputs/community-msdwild-independent-trace.json) · [화자 ID와 시간 정밀도의 영향](evidence/inputs/community-msdwild-rttm-labels.json) · [공식 배포값](https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/README.md)
 
 AISHELL-4 시험 회의 20개의 첫 번째 마이크를 사용했습니다. 두 독립 환경에서 **DER 11.69114%**를 기록해 공개값 11.7%와 **−0.00886%p** 차이로 재현했습니다. 각 회의의 반올림 전 화자 구간, 채점 성분 및 RTTM 바이트가 20건 모두 일치했습니다. 정답 화자 시간 43,565.36초에서 누락 1,931.08초, 오경보 1,646.91초, 화자 혼동 1,515.30초를 기록했습니다. 저장된 RTTM의 시간 반올림을 반영하면 DER은 11.69161%입니다. [두 원음 실행의 녹음별 대조](evidence/inputs/community-aishell4-pair.json) · [공식 채점 성분](evidence/inputs/community-aishell-independent-trace.json) · [채널 선택과 PCM 검증](evidence/inputs/community-aishell-primary-transport.json)
 
-VoxConverse에서는 배포 ZIP의 WAV 232개를 컨테이너 헤더까지 복원했습니다. 5,015,381,680바이트 전체의 파일별 SHA-256이 원본과 일치했습니다. Community-1의 공식 디코더로 녹음의 시작·중간·끝을 읽었을 때 원본 WAV와 무손실 FLAC 각각에서 비교한 11,136,000개 샘플이 모두 원래 PCM 값과 일치했습니다. 가장 짧은 녹음 `fuzfh`의 원음 파일럿 DER은 11.43253%였습니다. 232개 원음의 전체 점수는 별도로 집계합니다. [232개 배포 WAV 해시](evidence/inputs/voxconverse-publisher-wavs.json) · [구간별 디코딩과 파일럿 채점](evidence/inputs/community-vox-publisher-decoding.json)
+VoxConverse에서는 배포 ZIP의 WAV 232개를 컨테이너 헤더까지 복원했습니다. 5,015,381,680바이트 전체의 파일별 SHA-256이 원본과 일치했습니다. Community-1의 공식 디코더로 녹음의 시작·중간·끝을 읽었을 때 원본 WAV와 무손실 FLAC 각각에서 비교한 11,136,000개 샘플이 모두 원래 PCM 값과 일치했습니다. 가장 짧은 녹음 `fuzfh`의 원음 파일럿 DER은 11.43253%였습니다. 이 파일럿에 이어 232개 원음의 첫 전체 평가를 완료했습니다(DER 11.14285%). [232개 배포 WAV 해시](evidence/inputs/voxconverse-publisher-wavs.json) · [구간별 디코딩과 파일럿 채점](evidence/inputs/community-vox-publisher-decoding.json)
 
 **DiariZen.** AMI SDM에서 2화자·4화자 중첩 체크포인트의 두 독립 실행은 각각 DER 13.98722%(공개 14.0%), 13.92123%(공개 13.9%)였습니다. 2화자 중첩 모델은 AliMeeting 전체 20개에서 12.48545%(공개 12.5%), NOTSOFAR-1 SC 160개에서 17.88824%(공개 17.9%)를 두 환경에서 재현했습니다. VoxConverse 232건은 두 환경에서 DER 9.18708%(공개 9.2%, −0.01292%p)였습니다. 배포자의 전체 ZIP 체크섬을 확인하고, 232개 원본 WAV와 추론용 FLAC의 PCM 값 2,507,681,792개를 비교했습니다. 다른 값은 0개였습니다. 두 독립 실행이 생성한 232개 RTTM도 모두 바이트 단위로 같았습니다. [원본 WAV 대조](evidence/inputs/voxconverse-original-pcm.json) · [두 실행의 녹음별 증거](evidence/inputs/diarizen-voxconverse-pair.json) [AliMeeting 원음·출력 대조](evidence/inputs/diarizen-alimeeting-pair.json) · [전체 결과](evidence/results.csv)
 
@@ -73,7 +77,7 @@ RAMC 시험 43건에서는 같은 예측과 평가 시간을 두고 정답 화�
 | 2화자 중첩 | 11.0% | 11.51613% | +0.51613%p | 11.03924% | +0.03924%p |
 | 4화자 중첩 | 11.0% | 11.47436% | +0.47436%p | 10.99602% | −0.00398%p |
 
-**NVIDIA Nemotron 3 Diarization.** AMI 혼합 헤드셋, 네 지연 조건에서 두 독립 실행이 DER과 화자 수 지표를 충족했습니다. 아래 값은 AMI 시험 회의 16개 전체의 결과입니다. 혼합 헤드셋 0.64초에서 화자 수 정확도 81.25%, MAE 0.1875도 배포표와 일치했고 두 실행의 프레임 출력 38,044,800개와 RTTM 16개가 같았습니다. AliMeeting 원거리 마이크의 네 지연 조건과 NOTSOFAR-1 혼합 헤드셋 30.4초도 통과했습니다. [프레임 출력 검산](evidence/inputs/nemo-ihm-0.64-repeat-frames.json) · [화자 수와 모든 DER](evidence/results.csv)
+**NVIDIA Nemotron 3 Diarization.** AMI 혼합 헤드셋, 네 지연 조건에서 두 독립 실행이 DER과 화자 수 지표를 충족했습니다. 아래 값은 AMI 시험 회의 16개 전체의 결과입니다. 혼합 헤드셋 0.64초에서 화자 수 정확도 81.25%, MAE 0.1875도 배포표와 일치했고 두 실행의 프레임 출력 38,044,800개와 RTTM 16개가 같았습니다. AliMeeting 원거리 마이크의 네 지연 조건도 통과했습니다. NOTSOFAR-1 혼합 헤드셋 30.4초에서는 모든 수치가 일치 범위에 들었으나 입력 혼합 방식은 검증 중입니다. [프레임 출력 검산](evidence/inputs/nemo-ihm-0.64-repeat-frames.json) · [화자 수와 모든 DER](evidence/results.csv)
 
 | 지연 | 혼합 헤드셋 공개 → 관측 (%) | 차이 (%p) | 원거리 단일 마이크 공개 → 관측 (%) | 차이 (%p) |
 |---|---:|---:|---:|---:|
@@ -107,6 +111,8 @@ NOTSOFAR-1 혼합 헤드셋 0.64초에서 두 환경의 전체 160건 DER은 모
 
 NOTSOFAR-1 혼합 헤드셋 160건에서 0.32초 지연의 첫 전체 DER은 **8.69976%**(논문 8.65%, **+0.04976%p**)였습니다. 화자 수 정확도는 77.50%(공개 74.38%, +3.12%p), 화자 수 MAE는 0.2375(공개 0.2687, −0.0312)였습니다. 같은 회의의 두 장치 항목은 80쌍 모두 같은 구간과 화자 수를 냈습니다. 실측은 총 124건 적중·38명 절대오차였고, 배포값이 뜻하는 119건·43명과 달랐습니다. [공식 추론 중 DER 검산](evidence/inputs/nemo-nsf-mhm-0.32-native-score.json) · [80쌍의 화자 수 검산](evidence/inputs/nemo-nsf-headset-pair-counts.json)
 
+**기존 PASS 감사에서 판정 하나를 정정했습니다.** NOTSOFAR-1 헤드셋 30.4초는 두 환경 모두 DER 6.84177%(공개 6.77%), 화자 수 정확도 93.75%, MAE 0.0625명입니다. Microsoft 헤드셋 379개로 만든 혼합음은 80개이며 각각 두 장치 ID에 연결됩니다. NVIDIA의 160개 항목별 혼합음이나 생성 명령은 확인하지 못했습니다. 같은 입력 방식을 쓰는 세 지연에서 공개된 화자 수 적중 건수는 이 쌍의 대칭성과 양립하지 않습니다. 원인을 데이터 단계로 단정할 수는 없지만, 30.4초의 수치 일치만으로 공식 입력 동일성을 판정했던 것은 근거가 부족합니다. 이 조건을 포함한 네 지연을 `PROTOCOL_UNVERIFIED`로 기록했고 원음 실행과 측정값은 보존했습니다. [160개 항목과 판단 근거](evidence/inputs/nemo-nsf-mhm-protocol.json) · [기존 20건의 독립 실행 증거](evidence/inputs/reference-20-raw-executions.json)
+
 DIHARD III 전체 259건 중 LDC가 공개한 한 녹음의 원음과 화자 주석을 확인했습니다. DH_EVAL_0002에서 Community-1의 DER은 34.66619%, DiariZen 2·4화자 겹침 체크포인트는 각각 16.96150%, 16.91771%였습니다. LS-EEND의 원음 독립 실행 두 번은 로짓 4,930개가 모두 같았고, 자동 SAD 15.15417%, 정답 SAD 14.38332%였습니다. 일치하는 공식 UEM은 미확보여서 이 예제의 49.31919초 전체를 채점 영역으로 썼습니다. LS-EEND의 조건별 전체 목표에는 논문 Tables IV–VI의 화자 수별 결과와 정답 SAD 조건도 반영했습니다. [녹음·주석 검증](evidence/inputs/dihard-public-recording.json) · [예제 추론·채점 증거](evidence/inputs/dihard-catalog-run-scores.json) · [논문 조건별 목표](evidence/inputs/lseend-real-paper-targets.json)
 
 **LS-EEND.** AMI의 8 kHz 입력 해시와 공식 Lightning의 화자별 로짓은 시험 1,304,928개, 개발 1,392,044개 모두 두 환경에서 같았습니다. 프레임 단위 스트리밍 디코더는 시험 16건에서 DER 21.21458%(논문 대비 +0.45458%p), 개발 18건에서 21.56658%(+0.59658%p)였습니다. 시험에서는 Lightning과 공통인 화자 판정 1,304,928개 중 14개가 달랐고, DER 차이는 +0.00195%p였습니다. 논문에서 사용한 8 kHz 입력의 해시와 Kaldi 전처리 명령은 확인되지 않았습니다. [시험 원음·로짓 검산](evidence/inputs/lseend-native-independent-test.json) · [개발 원음·로짓 검산](evidence/inputs/lseend-native-independent-dev.json) · [시험 스트리밍 경로](evidence/inputs/lseend-streaming-test.json) · [개발 스트리밍 경로](evidence/inputs/lseend-streaming-dev.json)
@@ -120,7 +126,9 @@ LS-EEND의 상위 EEND 코드가 합성음에 사용한 SoX 명령을 AMI 개발
 | 시험, 정답 발화 활동 | 16.66% | 17.59739% | 17.59739% | +0.93739%p |
 | 개발, 정답 발화 활동 | 16.74% | 17.92184% | 17.92184% | +1.18184%p |
 
-개발 18개·시험 16개의 혼합 헤드셋 WAV 전체(2,157,634,666바이트)가 배포 미러의 LFS SHA-256과 일치했습니다. 시험 16개는 에든버러 AMI 서버에서 직접 다시 받아 비교했습니다. 원본 WAV 1,043,969,928바이트의 파일 해시와 16 kHz PCM 521,981,846샘플의 해시가 16개 모두 일치했습니다. 논문의 8 kHz 변환본은 미확인입니다. [시험 16건의 에든버러 원본 검증](evidence/inputs/ami-test-ihm-edinburgh.json) · [개발·시험 34건의 미러 검증](evidence/inputs/ami-ihm-34-mirror.json)
+에든버러 AMI 서버에서 개발 18개와 시험 16개의 혼합 헤드셋 WAV를 모두 직접 받아 비교했습니다. 34개 모두 파일 SHA-256과 디코딩한 16 kHz PCM의 SHA-256이 일치했습니다. 검증한 분량은 2,157,634,666바이트, 1,078,811,053샘플입니다. LS-EEND 저자가 만든 8 kHz 입력의 해시와 변환 명령은 미확인입니다. [개발·시험 34건의 에든버러 원본 검증](evidence/inputs/ami-both-ihm-edinburgh.json) · [배포 미러와의 대조](evidence/inputs/ami-ihm-34-mirror.json)
+
+같은 원음 34개를 두 환경의 8 kHz 입력·로짓·HDF5 확률·DER 성분까지 연결했습니다. 시험 DER 21.21262%는 미검출 11.37326%p, 오경보 3.76992%p, 화자 혼동 6.06944%p입니다. 개발 DER 21.56797%는 각각 9.70536%p, 5.05544%p, 6.80717%p입니다. 논문 Table VII는 전체 DER만 제공하므로 개별 성분에 논문 대비 차이를 배분할 근거는 없습니다. [조건별 원음 해시와 네 조건의 오류 성분](evidence/inputs/lseend-ami-source-to-score.json)
 
 ## 전사·화자 질의응답
 
@@ -165,6 +173,8 @@ Movies에서 SGLang CI는 시간 표식 지시문과 길이에 따른 생성 상
 
 25개 원음 WAV의 1,066,610,416샘플을 배포 전처리기의 30초 창으로 나누면 2,234개 창입니다. 각 녹음의 전체 길이와 시간 표식으로 복원한 입력 토큰 수가 첫 실행의 25개 기록과 모두 일치했습니다. 첫 녹음의 99개 창으로 검증한 후 나머지 24편도 별도 환경의 공식 CPU 전처리기에 통과시켰습니다. 25편의 입력 토큰열과 창별 오디오 토큰 수가 모두 계산값에 일치했고, 총 536,160,000개 특징값의 에피소드별 SHA-256을 보존했습니다. 원래 GPU 추론에서 기록된 값과 직접 대조한 항목은 입력 토큰 수입니다. [25편의 실제 전처리 출력](evidence/inputs/moss-podcast-frontends.json) [25편의 입력 길이](evidence/inputs/moss-podcast-inputs.json) · [첫 원음의 전체 전처리 검산](evidence/inputs/moss-podcast-inputs-pilot.json)
 
+Dixtral의 공식 Git 이력 54개 커밋에서 서로 다른 텍스트 파일 버전 317개를 검사했습니다. 공개 NSF-QA 데이터셋의 네 리비전에서도 파일 목록을 확인했습니다. 배포 측에서 Gemini 2.5 Flash 판정기에 넘긴 프롬프트와 응답 판독 코드는 확인되지 않았습니다. 이 자산은 Table 4의 내용·감정·성별 정확도에 필요합니다. ROUGE-L 요약은 별도의 네 문항 배치로 진행하고 있습니다. [공식 코드·데이터 배포 이력 검사](evidence/inputs/dixtral-judge-release-history.json)
+
 **Dixtral.** NSF-QA 원음 160개에서 379명과 두 마이크 조건의 요약 758개를 생성했습니다. 한 문항씩 생성한 요약을 참조 5개로 채점한 ROUGE-L은 38.27549점(논문 41.4점, −3.12451점)입니다. 참조별 3,790개 점수를 두 계산법으로 확인한 최대 차이는 1.12×10⁻¹⁶이었습니다. 같은 화자·같은 정답으로 두 마이크 녹음을 모두 GPU에서 처리한 330쌍에서 ROUGE-L의 평균 절대차는 6.25441점이었습니다. Table 4의 내용·감정·성별 질의 12,112개는 별도 평가이며 논문의 Gemini 판정 프롬프트가 공개 자료에서 확인되지 않았습니다. [요약 채점 검산](evidence/inputs/dixtral-summary-rouge.json) · [QA 대상 목록](evidence/inputs/dixtral-eval-roster.json)
 
 요약 758개 중 첫 실행에서 CPU가 맡은 96개를 점검했습니다. 같은 원음·화자·질문의 첫 64개를 별도 GPU 환경에서 다시 생성했을 때 문장이 동일한 경우는 24개였고 이 부분의 ROUGE-L은 36.50708점에서 36.66303점으로 바뀌었습니다. 나머지 GPU 출력 662개를 고정하면, 미검증 CPU 요약 32개가 모두 만점을 받아도 전체 점수의 상한은 40.86167점입니다. 첫 96개의 실행 장치·인코더 배치 차이만으로는 41.4점을 설명할 수 없습니다. 저자의 QA 평가 코드로 원음 한 건의 네 문항을 함께 처리했을 때, 같은 화자의 요약 세 건은 모두 같은 문장으로 생성됐고 참조 5개 중 최고 ROUGE-L은 25.64103점이었습니다. 앞서 한 문항씩 처리한 CPU 경로의 같은 화자는 29.62963점이었습니다. 나머지 한 문항의 생성 문장은 정답과 일치했습니다. 이어 동일 CPU 환경에서 같은 저자 평가기와 동일한 네 문항을 한 건씩 처리했습니다. 배치 크기에 따라 이 화자의 요약 최고 ROUGE-L은 25.64103점(4건)과 33.33333점(1건)으로 달랐고, 나머지 질문의 답변은 같았습니다. 이 대조는 한 화자에 대한 결과입니다. [같은 코드·원음에서 배치만 바꾼 결과](evidence/inputs/dixtral-cpu-native-batch-comparison.json) [네 문항 실제 출력의 해시와 점수](evidence/inputs/dixtral-native-qa-pilot-cpu.json) [64개 질문의 텍스트 해시와 참조별 점수](evidence/inputs/dixtral-summary-device-pairs-64.json) · [네 문항 배치의 원음·순서·범위](evidence/inputs/dixtral-native-qa-protocol.json)
@@ -180,6 +190,8 @@ SPATEX의 재생성 장면 중 두 분할은 CPU와 GPU에서 각각 500건씩 �
 **SPATEX.** 공개 epoch-85 가중치의 참조 채널 SI-SNRi는 재생성된 500장면씩에서 2–8채널 matched 14.41370 dB(논문 14.23, +0.18370), unmatched 13.47090 dB(논문 13.82, −0.34910), 고정 4채널 평가 13.21274 dB(논문 12.90, +0.31274)였습니다. 가변 채널 두 분할에서 저자 장면별 기록과 새 WAV의 마이크 수가 각각 427/500건 달랐습니다. 저자 6초 데모 세 개의 혼합음·정답 WAV 여섯 파일은 바이트 단위로 복원했고, 새 추론의 18채널 SI-SNRi는 저자 데모값과 최대 0.01429 dB 차이였습니다. 논문 2초 원본 장면과 별도 고정 배열 모델의 epoch-97 가중치는 미확보입니다. [6초 데모의 18채널 검산](evidence/inputs/spatex-author-metrics.json) · [2초 장면별 대조](evidence/inputs/spatex-scene-channels.json) · [가중치 공개 이력](evidence/inputs/spatex-checkpoint-coverage.json)
 
 SPATEX 논문 소스의 첨부 파일 7개에는 본문·도표·참고문헌·양식이 있고, 본문에서 연결한 배포처는 저자 GitHub입니다. 저자 계정의 공개 저장소 10개 파일 트리와 프로젝트의 이슈·Actions 산출물, Hugging Face 및 Zenodo 제목 검색에서 원본 2초 장면을 찾지 못했습니다. DataCite의 같은 제목 레코드는 논문 DOI 한 건입니다. 초기 공개 커밋에서 저자는 저장한 2초 평가음이 후속 난수 처리 변경보다 앞선다고 명시했습니다. [공개 경로별 조회 결과와 요청할 자산](evidence/inputs/spatex-public-asset-search.json) · [저자 당시 기록](https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md)
+
+SPATEX 공개 커밋 7개 모두에서 평가 세트 생성 스크립트와 데이터 로더의 Git 객체가 같았습니다. 마지막 세 커밋의 WAV 57개는 모두 6초 데모 경로에 있고, 일곱 커밋에 장면별 생성 메타데이터 또는 평가 세트 압축 파일은 없었습니다. 다른 공개 커밋으로 되돌아가서 원래 생성기를 실행하는 방법은 이 이력에서 확인되지 않았습니다. [커밋별 생성기·WAV·메타데이터 목록](evidence/inputs/spatex-generator-history.json)
 
 장면 ID로 저자의 공개 결과와 이번 출력을 짝지으면, SI-SNRi의 장면별 평균 절대차는 고정 4채널 5.07220 dB, 가변 matched 4.46931 dB였습니다. 이번 두 독립 실행 사이의 같은 통계량은 각각 0.00603 dB, 0.00471 dB였습니다. 고정 4채널의 장면 000358에서 저자의 −25.22330 dB와 이번 13.45435 dB가 가장 크게 갈렸습니다. 같은 장면 ID의 원본 파형을 확보하지 못해 이 녹음의 차이가 발생한 단계를 확정할 수 없습니다. [고정 4채널의 저자·첫 실행·독립 실행 대조](evidence/inputs/spatex-1_4ch_fixed-paired-acoustics.json) · [가변 matched에서 마이크 수별 대조](evidence/inputs/spatex-3_var_match-paired-acoustics.json)
 
@@ -206,11 +218,19 @@ Figure 2의 방향 단서 오차 실험은 저자가 공개한 부호별 표를 
 
 기존 LOCATA 진단 채점은 추적 장치의 기준점을 썼습니다. 논문 부록 식 (6)·(7)에 따라 매 추적 시점의 실제 마이크 8개 좌표로 중심을 계산했습니다. 같은 확률 출력과 발화 마스크에서 MAE는 7.92262°에서 8.13639°로 바뀌고 Acc@10은 동일했습니다. 원음 파일에 기록된 프레임 중심 시각도 31건 모두 확인했으며 명목 샘플 시각과의 최대 차이는 0초였습니다. 저자가 사용한 녹음 30건의 목록과 발화 마스크가 필요합니다. [두 환경의 수정 전후 채점](evidence/inputs/phase-locata-centroid-control.json) · [PhaseCoder 부록 B](https://arxiv.org/abs/2601.21124v2)
 
+ICML 최종 논문도 LOCATA Task 1·2에 각각 16건·14건을 명시합니다. 배포본에는 16건·15건이 있고 Task 2에서 실제 발화가 있는 정답 트랙은 2개인 녹음 5건, 3개인 녹음 6건, 4개인 녹음 4건입니다. 누락된 녹음 한 건만으로 차이가 설명되는지 확인하려고, 현재 프레임·채점 규칙을 고정하고 Task 2에서 하나씩 제외하는 15가지 경우를 모두 계산했습니다. MAE와 Acc@10 각각에서 허용치에 드는 경우가 0개였습니다. 실제 저자의 녹음과 프레임 선택은 미확인입니다. [15가지 제외 결과와 VAD 해시](evidence/inputs/phase-static-roster-control.json) · [ICML 출판사와 저자 페이지 조사](evidence/inputs/phase-paper-public-assets.json) · [ICML 최종 논문](https://proceedings.mlr.press/v306/dementyev26a.html)
+
 LOCATA의 Task 1 원음 16개를 모두 유지하고, Task 2 원음 15개에서 하나씩 제외하는 15가지 경우를 검산했습니다. 발화 마스크와 두 분할의 가중치를 고정하면, 논문값과의 절대 차이는 MAE에서 최소 **0.44421°**, Acc@10에서 최소 **1.55942%p**였습니다. 현재 채점 조건에서는 녹음 한 개의 포함 여부만으로 두 지표의 차이를 설명할 수 없습니다. [15가지 목록별 각도 오차와 정확도](evidence/inputs/phase-locata-independent.json)
+
+LOCATA 데이터셋이 제공하는 위치 추적 파일에서 녹음별 회전행렬과 마이크 좌표를 읽어 공식 모델의 위치 임베딩을 다시 계산했습니다. 기존 문서 표의 반올림 좌표와 최대 0.4 mm 차이가 있었습니다. 첫 원음 12프레임에서 확률이 달라진 것을 확인한 뒤, 두 환경에서 정적 원음 31개 전체를 처리했습니다. 각 환경에서 771프레임의 29,298개 확률값이 모두 같았습니다. 반올림 좌표로 얻었던 결과와 비교하면 37개 방향 중 최댓값이 바뀐 프레임은 20개입니다. 같은 326개 발화 구간에서 MAE는 8.13639°에서 **7.92927°**, Acc@10은 84.74206%에서 **84.92725%**가 됐습니다. 논문 대비 +0.48927°와 −2.03275%p이고 저자의 녹음 명단과 마스크는 미확인입니다. [녹음별 좌표·확률·두 환경 검증](evidence/inputs/phase-static-tracked-geometry.json) · [LOCATA 위치 추적 데이터 설명](https://www.lms.tf.fau.de/locata-datasets/)
+
+같은 마이크 좌표 수정을 LOCATA Task 3 첫 원음에서 확인한 뒤 이동 화자 녹음 8개에 적용했습니다. 743프레임의 확률 28,234개가 두 설치 환경에서 일치했습니다. 같은 발화 구간 466개에 대한 MAE는 12.48009°에서 12.25812°로 바뀌어 공개값 9.85°보다 2.40812° 높았습니다. 별도로 정적 녹음에서는 비교 논문 GI-DOAEnet 식 (26)·(27)처럼 먼저 각 녹음을 평균하면 MAE 8.54745°, Acc@10 81.31124%였습니다. PhaseCoder 저자가 적용한 집계 규칙은 미확인입니다. [이동 녹음별 원음·마이크 좌표·두 실행 점수](evidence/inputs/phase-task3-tracked-geometry.json) · [정적 녹음별 가중치 비교](evidence/inputs/phase-static-tracked-geometry.json)
 
 **ArrayDPS.** Spatialized WSJ0-2Mix와 3Mix의 원 목록 각 3,000개를 원발화부터 복원했습니다. 2Mix의 모델 입력 SDR, SI-SDR, PESQ, eSTOI 모두 논문 Mixture 행의 표기 정밀도에 맞았습니다. 4마이크·2화자 첫 혼합음에서 400단계 추론 5회 후 선택한 출력은 SDR 10.12805 dB, SI-SDR 9.55078 dB, PESQ 2.66380, eSTOI 0.75169였습니다. 같은 혼합음의 저자 공개 데모는 14.30954 dB, 13.56887 dB, 3.45362, 0.83072였습니다. 4개 표의 첫 실행은 60,000회입니다. 11월 26일 23시 19분에 기수행 추론 31회의 해시를 확인하고 Table 2의 분리 실행과 원음 복원을 재개했습니다. 무압축 float32 예측만 24.20 GB입니다. SMS-WSJ 조건에는 별도로 WSJ0 평가 발화 333개 또는 완성된 혼합음·정답 1,332세트가 필요합니다. [입력과 샘플별 출력 차이](evidence/ARRAYDPS.md) · [실측 기반 실행량](evidence/inputs/arraydps-run-cost.json)
 
 Table 2의 첫 혼합음에서 두 별도 설치 환경이 각각 다른 사전 지정 시드로 400단계 분리를 5회씩 실행했습니다. 재구성 SNR로 선택한 SI-SDR은 첫 환경 9.55078 dB, 독립 환경 8.68211 dB였고, 각 환경의 5회 평균과 표본 표준편차는 9.05491 ± 0.48408 dB와 8.90598 ± 0.38180 dB였습니다. 원음 3,000건 중 1건에서 확인한 변동입니다. 저자의 실행 시드는 미확인입니다. [두 환경의 시드·분리 출력 해시·네 지표](evidence/inputs/arraydps-table2-first-draws-pair.json)
+
+ArrayDPS 2화자 분할을 다시 복원한 후 혼합음 3,000개와 화자별 정답 6,000개의 파일 SHA-256 및 디코딩한 정수 PCM 해시를 최초 클린 생성 기록과 대조했습니다. 9,000개 파일의 PCM 값 833,918,826개가 동일했습니다. 대표표의 분리 SI-SDR은 3,000개 전체의 5회 추론이 끝나야 집계합니다. [복원된 전체 입력 검증](evidence/inputs/arraydps-2mix-restored-pcm.json)
 
 ## 검증 및 실행 기록
 

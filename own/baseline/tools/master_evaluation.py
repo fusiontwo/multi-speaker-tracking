@@ -49,7 +49,8 @@ def candidates(row,out):
             named.update((name+'-native',name.replace('dicow-','dicow-independent-',1).removesuffix('-ctc')+'-native'))
     elif model=='moss':
         named.update({'AISHELL-4':['moss-aishell-2','moss-aishell-independent'],
-                      'AliMeeting':['moss-ali-mean','moss-ali-mean-independent']}.get(ds,()))
+                      'AliMeeting':['moss-ali-mean','moss-alimeeting-independent'],
+                      'Podcast':['moss-google','moss-google-independent']}.get(ds,()))
     elif model=='phasecoder' and '1.5M' not in condition:
         named.add(row['evidence']+'-independent')
     elif model=='dixtral':
@@ -71,6 +72,16 @@ def candidates(row,out):
 
 
 def progress(folder):
+    if folder.name.startswith('moss-'):
+        # Native outputs use JSON. Early CLI runs use a text file and log per recording.
+        stems={p.stem for stem in ('val_*','R8*','L_R*') for ext in ('json','txt')
+               for p in folder.glob(stem+'.'+ext) if '.' not in p.stem}
+        if stems:
+            return 'transcripts',len(stems)
+    if folder.name.startswith('dixtral-native-qa'):
+        count=sum(len(json.loads(p.read_bytes())['batch_starts']) for p in folder.glob('group-*/completed.json'))
+        if count:
+            return 'completed four-question batches',count
     patterns=(('group-*/attempt-*/completed.json','completed groups'),
               ('[0-9][0-9][0-9][0-9]/trial*/recordings.json','completed diffusion trials'),
               ('*.SpeakerDiarization.Benchmark.test/rttm/*.rttm','output RTTMs'),
@@ -155,6 +166,8 @@ def representative_table(rows,summary,evidence):
         'moss':('Movies','Table 2, Movies prompt',('CER_percent','cpCER_percent'),'Movies CER · cpCER (%)'),
         'spatex':('LibriSpeech test-clean, 500 generated mixtures','2–8 matched',('reference_scale_invariant_signal_noise_ratio_i',),'재생성 matched SI-SNRi (dB)'),
         'dixtral':('NSF-QA eval','far-field, QA fine-tuned, speaker summary',('ROUGE-L',),'NSF-QA 요약 ROUGE-L'),
+        'arraydps':('Spatialized WSJ0-2Mix test','Table 2, ArrayDPS-A-ML highest mixture reconstruction SNR, mics 1/2/3/4',
+                    ('SI_SDR_dB',),'Table 2, 4마이크 분리 SI-SDR (dB)'),
     }
     names=dict(community='pyannote Community-1',diarizen='DiariZen',dicow='DiCoW v3.3 Turbo',
                nemotron='NVIDIA Nemotron 3 Diarization',lseend='LS-EEND',moss='MOSS-Transcribe-Diarize',
@@ -169,16 +182,13 @@ def representative_table(rows,summary,evidence):
             ds,cond,metrics,label=choices[m]
             selected=[next(r for r in rows if (r['model'],r['dataset'],r['condition'],r['metric'])==(m,ds,cond,k)) for k in metrics]
             target,left,right=([r[k] for r in selected] for k in ('published','observed','independent_observed'))
-        elif m=='phasecoder':
-            d=json.loads((evidence/'inputs/phase-locata-centroid-control.json').read_bytes())
-            label='LOCATA 31건 진단 MAE (°) · Acc@10 (%)'
-            target=[7.44,86.96]
-            left,right=([run['scores']['single-active-centroid-clock']['averages'][k] for k in
-                         ('external_vad_37_class_MAE_deg','external_vad_37_class_Acc10_percent')] for run in d['runs'])
         else:
-            d=json.loads((evidence/'inputs/arraydps-2mix-unprocessed.json').read_bytes())
-            label='Table 2 분리 전 입력 SDR (dB)'
-            target,left,right=[d['published']['SDR_dB']],[d['observed']['SDR_dB']],[None]
+            assert m=='phasecoder'
+            d=json.loads((evidence/'inputs/phase-static-tracked-geometry.json').read_bytes())
+            label='LOCATA 실측 마이크 좌표, 31건 진단 MAE (°) · Acc@10 (%)'
+            target=[7.44,86.96]
+            left,right=([run['averages'][k] for k in
+                         ('external_vad_37_class_MAE_deg','external_vad_37_class_Acc10_percent')] for run in d['runs'])
         deltas=lambda v:[None if obs in ('',None) else float(obs)-float(ref) for ref,obs in zip(target,v,strict=True)]
         lines.append(f"| {names[m]} | {s['units']} | {s['units_with_any_full_split_measurement']} | "
                      f"{s['units_with_all_metrics_measured_twice']} | {s['fully_reproduced_units']} | {label} {fmt(target)} | "

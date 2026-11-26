@@ -149,7 +149,12 @@ def pilot_report(folder):
     from rouge_score.rouge_scorer import RougeScorer
     scorer = RougeScorer(['rougeL'],use_stemmer=False)
     runtime = read(folder/'runtime.json')
-    expected = root/'env'/('dixtral-independent' if runtime['device']=='cpu' else 'dixtral-gpu')/'bin/python'
+    expected = Path(runtime['python'])
+    independent_python = root/'env/dixtral-independent/bin/python'
+    accepted = {independent_python}
+    if runtime['device']=='cuda':
+        accepted.add(root/'env/dixtral-gpu/bin/python')
+    assert expected in accepted
     receipt,rows = validate(folder,[pilot],expected)
     log = folder/'decode.log'
     receipt['evaluation'] = check_evaluation(log if log.exists() else root/'logs'/(folder.name+'.log'),4,4)
@@ -169,7 +174,8 @@ def pilot_report(folder):
                 detail[key+'_five_reference_F1'] = scores
                 detail[key+'_best_ROUGE_L'] = 100*max(scores)
         receipt['rows'].append(detail)
-    write(inputs/f"dixtral-native-qa-pilot-{runtime['device']}.json",receipt)
+    suffix = '-independent' if runtime['device']=='cuda' and expected==independent_python else ''
+    write(inputs/f"dixtral-native-qa-pilot-{runtime['device']}{suffix}.json",receipt)
     return receipt
 
 
@@ -261,8 +267,18 @@ def full_summary(independent):
     return name,s['first_occurrence_ROUGE_L'],s['nonidentical_repeated_prompts']
 
 
-def run(independent):
+def host_start(pid):
+    try:
+        return (Path('/proc')/str(pid)/'stat').read_text().rsplit(')',1)[1].split()[19]
+    except FileNotFoundError:
+        return None
+
+
+def run(independent, gpu_lock, host=None, pilot_only=False):
     groups, summary_batches = plan()
+    host_identity = host_start(host) if host is not None else None
+    if host is not None and host_identity is None:
+        raise SystemExit(os.EX_TEMPFAIL)
     name = 'dixtral-independent' if independent else 'dixtral-gpu'
     python = root/'env'/name/'bin/python'
     assert Path(sys.executable).parent.parent.resolve() == python.parent.parent.resolve()
@@ -285,12 +301,24 @@ def run(independent):
                 log = part/'decode.log'
                 if log.exists() or result.exists():
                     raise RuntimeError(f'Incomplete native run at {part}. Preserve and diagnose the first failure before repeating.')
-                with (root/'large-gpu.lock').open('a') as gpu:
+                with gpu_lock.open('a') as gpu:
                     fcntl.flock(gpu,fcntl.LOCK_EX)
+                    if host is not None and host_start(host)!=host_identity:
+                        raise SystemExit(os.EX_TEMPFAIL)
                     with log.open('x') as stream:
                         cmd = list(map(str,['bash',base/'recipes/dixtral_asr.sh',part/'reference.jsonl.gz',part,'qa']))
                         process = subprocess.run(cmd,env=env,cwd=base,stdout=stream,stderr=subprocess.STDOUT)
-                    write(execution,dict(command=cmd,returncode=process.returncode,log_sha256=sha(log)))
+                    record=dict(command=cmd,returncode=process.returncode,log_sha256=sha(log))
+                    if host is not None:
+                        record.update(colocated_pid=host,gpu_lock=str(gpu_lock),
+                                      allocator_fraction=env.get('DIXTRAL_CUDA_MEMORY_FRACTION'))
+                    write(execution,record)
+                    if process.returncode and host is not None:
+                        # Keep the bounded attempt intact. A later exclusive run starts with the same original batch.
+                        attempts=folder/'colocated-attempts'
+                        attempts.mkdir(exist_ok=True)
+                        suffix=len(list(attempts.glob(part.name+'-*')))+1
+                        part.rename(attempts/(part.name+f'-{suffix:03d}'))
                     process.check_returncode()
             recorded = read(execution)
             assert recorded['returncode']==0 and recorded['log_sha256']==sha(part/'decode.log')
@@ -301,7 +329,7 @@ def run(independent):
             else:
                 write(part/'completed.json',receipt)
             receipts[part.name]=sha(part/'completed.json')
-            if starts == [pilot] and not independent:
+            if starts == [pilot]:
                 pilot_report(part)
             ranked.extend(rows)
             done_batches += len(starts)
@@ -313,6 +341,9 @@ def run(independent):
                 print('summary',summary['first_occurrence_ROUGE_L'],summary['nonidentical_repeated_prompts'],flush=True)
                 subprocess.run([sys.executable,base/'tools/results.py','--model','dixtral'],check=True)
             print('native questions processed',len(ranked),flush=True)
+            if pilot_only:
+                assert starts==[pilot] and len(ranked)==4
+                return
     counts = Counter(q['qa_type'] for _,_,_,q,_ in ranked)
     assert len({i for i,*_ in ranked})==len(ranked)
     eligible = {'summary','entity','topic','yes_no','detail','emotion','gender'}
@@ -326,6 +357,9 @@ if __name__=='__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('action',choices=('plan','tokenizer-check','pilot-check','compare-cpu-batches','primary','independent'))
     p.add_argument('--folder',type=Path)
+    p.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock')
+    p.add_argument('--while-process',type=int,help='Yield at a batch-group boundary when this colocated process ends.')
+    p.add_argument('--pilot-only',action='store_true',help='Complete and retain the first canonical four-question batch.')
     args = p.parse_args()
     if args.action=='plan':
         verified=verify_plan()
@@ -338,4 +372,4 @@ if __name__=='__main__':
     elif args.action=='compare-cpu-batches':
         print(compare_cpu_batches())
     else:
-        run(args.action=='independent')
+        run(args.action=='independent',args.gpu_lock,args.while_process,args.pilot_only)

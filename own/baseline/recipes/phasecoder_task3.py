@@ -12,6 +12,7 @@ import tempfile
 import numpy as np
 from scipy.io import wavfile
 from phasecoder_frames import azimuth_probabilities, LOCATA_NAO_EIGHT
+from phasecoder_locata_geometry import tracked_geometry
 from phasecoder_jax import checkpoint_utils, phasecoder_model
 
 
@@ -28,6 +29,7 @@ parser=argparse.ArgumentParser()
 parser.add_argument('output',type=Path)
 parser.add_argument('--pilot',action='store_true')
 parser.add_argument('--independent',action='store_true')
+parser.add_argument('--tracked-microphones',action='store_true')
 args=parser.parse_args()
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
@@ -41,6 +43,8 @@ identity=dict(python=sys.executable,model_source_sha256=source_hash,scorer_sha25
 if args.independent:
     assert Path(sys.executable).parent.resolve()==(root/'env/phasecoder-independent/bin').resolve()
     identity.update(independent=True,scorer_python=str(score_python))
+if args.tracked_microphones:
+    identity.update(tracked_microphones=True,geometry_source_sha256=digest(base/'recipes/phasecoder_locata_geometry.py'))
 if (out/'configuration.json').is_file():
     assert read(out/'configuration.json')==identity
 else:
@@ -57,14 +61,14 @@ for split,recording in order:
     folder=out/(split+'-'+recording)
     folder.mkdir(exist_ok=True)
     receipt=folder/'recordings.json'
-    diagnostic=folder/'single-active-diagnostic.json'
+    diagnostic=folder/('single-active-centroid-clock-diagnostic.json' if args.tracked_microphones else 'single-active-diagnostic.json')
     probabilities=folder/'probabilities.npz'
     if not diagnostic.is_file():
         with tempfile.TemporaryDirectory(dir=os.environ.get('XDG_RUNTIME_DIR'),prefix='locata-task3-') as work:
             scratch=Path(work)
             subprocess.run([root/'env/data/bin/python',base/'tools/prepare_phase_trajectory.py',
                             '--recording',split+'/'+recording,'--destination',scratch,'--required-time',
-                            *(['--locked-members'] if args.independent else [])],check=True)
+                            *(['--locked-members'] if args.independent or args.tracked_microphones else [])],check=True)
             assets=read(scratch/(split+'-'+recording+'.json'))
             row,=(r for r in assets if r['file'].endswith('/audio_array_benchmark2.wav'))
             source=scratch/row['file']
@@ -77,7 +81,7 @@ for split,recording in order:
                 assert saved['assets']==assets and digest(probabilities)==saved['sha256']
             else:
                 raw_run=root/'outputs/phase-published-trajectory'
-                reuse=not args.independent and (split,recording)==control and (raw_run/'recordings.json').is_file()
+                reuse=not (args.independent or args.tracked_microphones) and (split,recording)==control and (raw_run/'recordings.json').is_file()
                 if reuse:
                     previous=read(raw_run/'recordings.json')
                     assert previous['audio']==row and previous['model_source_sha256']==source_hash
@@ -87,14 +91,20 @@ for split,recording in order:
                 else:
                     if model is None:
                         model=checkpoint_utils.load_model()
+                    if args.tracked_microphones:
+                        pose_row,=(r for r in assets if r['file'].endswith('/position_array_benchmark2.txt'))
+                        geometry,geometry_receipt=tracked_geometry(scratch/pose_row['file'],pose_row['sha256'])
                     values=azimuth_probabilities(model,geometry,pcm[:,:8],rate,fractional_pcm=True)
                     np.savez_compressed(probabilities,azimuth=values)
                 saved=dict(source=row['file'],input_sha256=row['sha256'],assets=assets,frames=frame_count,
                            output=probabilities.name,sha256=digest(probabilities),
                            previous_raw_run='phase-published-trajectory' if reuse else None)
+                if args.tracked_microphones:
+                    saved['tracked_geometry']=geometry_receipt
                 receipt.write_text(json.dumps([saved],indent=2)+'\n')
             subprocess.run([score_python,score_script,folder,'--data',scratch,
-                            '--task3-recording','--appendix-grid'],check=True)
+                            '--task3-recording','--appendix-grid',
+                            *(['--microphone-centroid','--recorded-clock'] if args.tracked_microphones else [])],check=True)
     row,=read(receipt)
     assert row['source'].startswith(f'{split}/task3/{recording}/') and digest(probabilities)==row['sha256']
     with np.load(probabilities) as arrays:

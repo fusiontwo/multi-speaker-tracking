@@ -1,4 +1,4 @@
-"""Apply a CUDA allocator limit before executing the unchanged official DiCoW evaluator."""
+"""Apply a CUDA allocator limit before executing the official evaluation entry point."""
 import json
 import os
 from pathlib import Path
@@ -7,7 +7,7 @@ import sys
 
 import torch
 
-fraction = float(os.environ['DICOW_CUDA_MEMORY_FRACTION'])
+fraction = float(os.environ.get('REPRO_CUDA_MEMORY_FRACTION') or os.environ['DICOW_CUDA_MEMORY_FRACTION'])
 assert 0 < fraction <= 1 and torch.cuda.is_available()
 torch.cuda.set_per_process_memory_fraction(fraction)
 script = Path(sys.argv.pop(1)).resolve()

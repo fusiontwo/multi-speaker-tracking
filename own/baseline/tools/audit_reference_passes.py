@@ -37,13 +37,13 @@ def rostersign(index):
     return hashlib.sha256(json.dumps(index,sort_keys=True).encode()).hexdigest()
 
 
-def units(rows):
+def units(rows, accepted_only=True):
     grouped = defaultdict(dict)
     for row in rows:
         group = grouped[tuple(row[k] for k in keys)]
         assert row['metric'] not in group
         group[row['metric']] = row
-    return {key:r for key,r in grouped.items() if all(m['status']=='FULLY_REPRODUCED' for m in r.values())}
+    return {key:r for key,r in grouped.items() if not accepted_only or all(m['status']=='FULLY_REPRODUCED' for m in r.values())}
 
 
 def main():
@@ -57,7 +57,7 @@ def main():
     raw = git('show',reference+':'+results_path)
     old = units(csv.DictReader(io.StringIO(raw)))
     with (evidence/'results.csv').open() as stream:
-        current = units(csv.DictReader(stream))
+        current = units(csv.DictReader(stream),accepted_only=False)
     assert len(old)==20 and old.keys()<=current.keys()
     dz_pairs = {}
     for path in inputs.glob('diarizen*pair.json'):

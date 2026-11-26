@@ -18,6 +18,7 @@ parser.add_argument('output',type=Path)
 parser.add_argument('--pilot',action='store_true')
 parser.add_argument('--odas-frame',action='store_true')
 parser.add_argument('--fractional-pcm',action='store_true')
+parser.add_argument('--tracked-microphones',action='store_true',help='Read LOCATA static microphone coordinates from the release pose files.')
 parser.add_argument('--plot-clock',action='store_true')
 parser.add_argument('--restore-test-inputs',action='store_true',help='Recover the tested RSL inputs while streaming the development archive.')
 parser.add_argument('--reuse-pilot',type=Path)
@@ -40,6 +41,10 @@ with tempfile.TemporaryDirectory() as folder:
     extra=(['--pilot'] if args.pilot else [])+(['--odas-frame'] if args.odas_frame else [])
     if args.fractional_pcm:
         extra.append('--fractional-pcm')
+    if args.tracked_microphones:
+        if args.corpus not in ('locata','task3'):
+            parser.error('--tracked-microphones requires LOCATA tasks 1–3')
+        extra.append('--tracked-microphones')
     if args.plot_clock:
         assert args.corpus == 'task3_figure'
         extra.append('--plot-clock')

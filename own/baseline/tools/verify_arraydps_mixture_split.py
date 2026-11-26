@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import sys
 
 import soundfile as sf
 
@@ -15,7 +16,9 @@ def sha(path):
 
 parser=argparse.ArgumentParser()
 parser.add_argument('--speakers',required=True,choices=(2,3),type=int)
-s=parser.parse_args().speakers
+parser.add_argument('--verify-restored', action='store_true', help='Verify a restored split against the archived clean generation.')
+args=parser.parse_args()
+s=args.speakers
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
 corpus=root/'data/arraydps'
@@ -23,6 +26,10 @@ ds=corpus/f'merl-{s}mix-test'
 out=root/f'outputs/arraydps-{s}mix-mixture'
 recordings=json.loads((ds/'manifest.json').read_text())
 assert len(recordings)==len({r['id'] for r in recordings})==3000
+if args.verify_restored:
+    sys.path.insert(0,str(base/'recipes'))
+    from arraydps_spatial_benchmark import restored_roster
+    assert recordings==restored_roster(s)
 originals={r['path']:r['sha256'] for r in json.loads((corpus/'merl-originals.json').read_text())}
 summary=json.loads((out/'summary.json').read_text())
 assert summary['files']==3000 and summary['speakers']==s and summary['mode']=='unprocessed mixture'
@@ -87,5 +94,14 @@ report=dict(speakers=s,mixtures=len(recordings),source_utterances=len(used),samp
             audio_receipts_sha256=receipts.hexdigest(),score_receipts_sha256=scored.hexdigest(),scorer=summary['scorer'])
 if any(missing.values()):
     report['incomplete_metrics']={k:summary[k] for k in missing if missing[k]}
-(base/'evidence/inputs'/f'arraydps-{s}mix-unprocessed.json').write_text(json.dumps(report,indent=2)+'\n')
+dest=base/'evidence/inputs'/f'arraydps-{s}mix-unprocessed.json'
+if args.verify_restored:
+    assert report==json.loads(dest.read_bytes())
+    report=dict(speakers=s, recordings=len(recordings), verified_audio_files=len(recordings)*(s+1),
+                decoded_int16_values=frames*(4+s), sample_frames=frames,
+                clean_generation_evidence_sha256=sha(dest), restored_roster_sha256=sha(ds/'manifest.json'),
+                original_receipts_sha256=receipts.hexdigest(), source_utterances=len(used),
+                scope='Restored MERL audio and references, file and decoded PCM hashes. Separation quality requires inference.')
+    dest=dest.with_name(f'arraydps-{s}mix-restored-pcm.json')
+dest.write_text(json.dumps(report,indent=2)+'\n')
 print(report,flush=True)

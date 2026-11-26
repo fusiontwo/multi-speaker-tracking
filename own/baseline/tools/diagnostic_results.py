@@ -111,6 +111,27 @@ def export(evidence):
                 len(control['recordings']),metric,unit,target,first['averages'][field],
                 'Corrected reference angle. Paper recording roster and speech mask unconfirmed.',
                 source,count,second['averages'][field],source)
+    source = 'phase-static-tracked-geometry.json'
+    if (evidence/'inputs'/source).exists():
+        report = read(source)
+        first, second = [run['averages'] for run in report['runs']]
+        for metric,unit,target,field in [('MAE','degrees',7.44,'external_vad_37_class_MAE_deg'),
+                                       ('Acc@10','percent',86.96,'external_vad_37_class_Acc10_percent')]:
+            add('phasecoder','LOCATA Tasks 1 + 2 dev + eval','Tracked microphone geometry in inference and scoring',
+                report['recordings'],metric,unit,target,first[field],report['scope'],source,
+                report['evaluated_centers'],second[field],source)
+        weights=report['utterance_weighting_control']
+        for metric,unit,target,field in [('MAE','degrees',7.44,'MAE_deg'),('Acc@10','percent',86.96,'Acc10_percent')]:
+            value=weights['equal_split_mean'][field]
+            add('phasecoder','LOCATA Tasks 1 + 2 dev + eval','Equal weight per recording within each split',
+                report['recordings'],metric,unit,target,value,weights['scope'],source,report['evaluated_centers'],value,source)
+    source = 'phase-task3-tracked-geometry.json'
+    if (evidence/'inputs'/source).exists():
+        report=read(source)
+        first,second=report['runs']
+        add('phasecoder','LOCATA Task 3 dev + eval','Tracked microphone geometry, pooled active frames',
+            len(report['recordings']),'MAE','degrees',9.85,first['pooled']['external_vad_MAE_deg'],report['scope'],
+            source,first['pooled']['speech_centers'],second['pooled']['external_vad_MAE_deg'],source)
     source = 'phase-locata-task3-full.json'
     r = read(source)
     p = r['pooled']

@@ -62,7 +62,7 @@ cmd=[sys.executable,str(script),'model_path='+str(root/'models/nemotron/Nemotron
      'out_preds_tensors='+str(args.output/'predictions.pt')]
 (args.output/'command.json').write_text(json.dumps(cmd,indent=2)+'\n')
 if args.cuda_memory_fraction is None:
-    subprocess.run(cmd,cwd=args.output,check=True)
+    subprocess.run([sys.executable,Path(__file__).with_name('scheduled_gpu.py').resolve(),*cmd],cwd=args.output,check=True)
 else:
     import torch
 

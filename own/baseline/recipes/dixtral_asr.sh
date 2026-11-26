@@ -57,7 +57,12 @@ if sys.argv[5] == 'qa-single-control':
     state['diagnostic_batch_size'] = 1
 (out/'runtime.json').write_text(json.dumps(state,indent=2)+'\n')
 PYTHON
-"$py" "$source_dir/src/main.py" "${decode_options[@]}" \
+runner=("$py")
+if [[ -n "${DIXTRAL_CUDA_MEMORY_FRACTION:-}" ]]; then
+    export REPRO_CUDA_MEMORY_FRACTION="$DIXTRAL_CUDA_MEMORY_FRACTION"
+    runner+=("$base/recipes/dicow_bounded_gpu.py")
+fi
+python3 "$base/recipes/scheduled_gpu.py" "${runner[@]}" "$source_dir/src/main.py" "${decode_options[@]}" \
     "model.dixtral_base_model=$r/models/dixtral" model.dixtral_load_fddt_from=null \
     +model.skip_reinit=true "data.dev_cutsets=[$cutset]" "data.eval_cutsets=[$cutset]" \
     training.save_visualizations=false '+training.report_to=[]' "${cpu_options[@]}" "training.output_dir=$out/decode" "hydra.run.dir=$out/hydra"

@@ -261,8 +261,12 @@ for line in selected('nemotron',(ROOT/'models/nemotron/README.md').read_text().s
     if channel:
         repeat=f'nemo-independent-{channel}-{latency}'
         if (channel,latency)==('nsf-mhm','30.4'):repeat+='-tiled'
+        note = {
+            'ali-near': 'Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable.',
+            'nsf-mhm': 'The 160 session IDs and references are verified. The input uses 80 unique locally averaged headset waveforms. The NVIDIA mixing recipe and session-to-waveform mapping are unverified; see evidence/inputs/nemo-nsf-mhm-protocol.json.',
+        }.get(channel,'')
         evaluate('nemotron',section,latency+' s',metrics,primary,repeat,
-                 lambda d:confirm_nemo(d,channel),'Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable.' if channel=='ali-near' else '')
+                 lambda d:confirm_nemo(d,channel),note)
     else:
         for k,t in metrics.items():
             add('nemotron',section,latency+' s',k,t,None,'BLOCKED','',notes='Complete licensed evaluation audio unavailable in this workspace.')
@@ -578,8 +582,8 @@ for dataset,cond,metrics,why,path in selected('phasecoder',[
     ('RSL2019 dev','6M, development recordings',{'MAE_deg':4.33,'Acc10_percent':95.54},
      'Confirmed recording geometry. Exact paper development roster and speech-active frames unverified. A published recording contains only two microphones.','phase-rsl-dev-fractional'),
     ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'All 80 raw recordings inferred in the recording authors’ axes. Four WebRTC diagnostics are available. Exact scorer and speech-active frames unverified.','phase-rsl-fractional'),
-    ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata-fractional'),
-    ('LOCATA dev+eval','6M, NAO first 8, task 3',{'MAE_deg':9.85},'All 8 raw recordings processed, 743 windows. Across the two splits, external speech mask MAE 12.43577 deg; detected-only MAE 5.86680 deg. Published speech mask and silence rule unverified.','phase-locata-moving')]):
+    ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Official per-recording microphone coordinates used in both raw runs. Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata-tracked'),
+    ('LOCATA dev+eval','6M, NAO first 8, task 3',{'MAE_deg':9.85},'8 raw recordings, 743 windows. With tracked input geometry and centroid, 466 valid centers have pooled MAE 12.25812 deg in both environments. Published speech mask and silence rule unverified.','phase-task3-tracked')]):
     for metric,target in metrics.items():add('phasecoder',dataset,cond,metric,target,None,'BLOCKED',path,notes=why)
 for dataset,mae,accuracy in selected('phasecoder',[('RSL2019 dev',22.12,28.03),('RSL2019 test',27.77,45.73),('LOCATA dev+eval',12.87,40.00)]):
     for metric,target in [('MAE_deg',mae),('Acc10_percent',accuracy)]:
