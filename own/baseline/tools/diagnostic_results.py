@@ -34,6 +34,24 @@ def export(evidence):
                         add('spatex','LibriSpeech test-clean',subset+' 2s, earlier validation seed, '+device,
                             500,metric,units[metric],values['published'],values['reproduced'],
                             'Full reconstructed split paired by scene ID with author CSV. Original WAV hashes unavailable.',source)
+    source='spatex-recovered-demo-decodes.json'
+    if (evidence/'inputs'/source).is_file():
+        for case,record in read(source)['demos'].items():
+            signals=record['measurements_on_author_mixture_and_target']
+            key='reference_scale_invariant_signal_noise_ratio_i'
+            for variant in ('author_input_control','reconstructed'):
+                add('spatex','Published six-second demonstration',case+', '+variant,1,'SI-SNRi','dB',
+                    signals['published'][key],signals[variant][key],
+                    'Reference channel of the published mixture and target.',source)
+    source='moss-alimeeting-first-4-pair.json'
+    if (evidence/'inputs'/source).is_file():
+        prefix=read(source)['ordered_prefix']
+        for key,label in [('cer_no_spk','CER'),('cp_cer','cpCER')]:
+            scores=prefix['scores']
+            add('moss','AliMeeting far test','First four meetings in release order',prefix['count'],
+                label,'percent',None,scores['first']['native'][key],
+                'Partial corpus, raw inference and scoring in both environments.',source,
+                independent=scores['independent']['native'][key],repeat_source=source)
     source='lseend-ami-figure3-prefix-scores.json'
     if (evidence/'inputs'/source).is_file():
         result=read(source)

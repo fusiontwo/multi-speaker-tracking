@@ -488,6 +488,51 @@ def matched_spatial_repeat():
     return proof['independent']
 
 
+@lru_cache(maxsize=1)
+def recovered_spatex_units():
+    from spatex_figure2 import measured_magnitudes
+    report=json.loads((BASE/'evidence/inputs/spatex-recovered-table-comparison.json').read_bytes())
+    units={}
+    for condition,subset in [('4ch fixed','1_4ch_fixed'),('2–8 matched','3_var_match')]:
+        data=report['subsets'][subset]
+        pair=[]
+        for device in ('cpu','cuda'):
+            values=data.get(device+'_500',{})
+            if 'zero_degree' not in values:
+                break
+            table=OUT/'spatex-recovered-seed'/('table-'+device)/subset/'500'
+            spatial=table.parents[2]/('spatial-'+device)/subset/'500'
+            assert file_hash(table/'completed.json')==values['receipt_sha256']
+            assert file_hash(table/'metrics'/(subset+'.txt'))==values['native_metrics_sha256']
+            assert file_hash(spatial/'comparison.json')==values['spatial_receipt_sha256']
+            pair.append(({**values['native_metrics'],**values['zero_degree']},str(table.relative_to(OUT))))
+        if len(pair)==2:
+            units[condition]=pair
+    curves={device:measured_magnitudes(device,recovered=True) for device in ('cpu','cuda')}
+    for magnitude in (curves['cpu'].keys() & curves['cuda'].keys()) - {0}:
+        pair=[]
+        for device in ('cpu','cuda'):
+            table=curves[device][magnitude]
+            name=f'spatex-recovered-doa-{device}-1_4ch_fixed'
+            pair.append((dict(reference_scale_invariant_signal_noise_ratio_i=table['SI_SNRi_dB'],
+                              DOA_drift_deg=table['DOA_drift_deg']),name))
+        units[f'4ch fixed, absolute DOA cue error {magnitude} deg']=pair
+    return units
+
+
+def spatex_row(model,dataset,condition,metric,target,actual,status,evidence,independent='',**kwargs):
+    corrected=recovered_spatex_units().get(condition)
+    if corrected:
+        first,second=corrected
+        previous=kwargs.get('independent_value')
+        kwargs['notes']=(f"Earlier generated population: {actual} / {previous} ({evidence}, {independent}). "
+                         "The historical validation seed matches the microphone roster. Original two-second WAVs remain unverified.")
+        actual,evidence=first[0][metric],first[1]
+        kwargs['independent_value'],independent=second[0][metric],second[1]
+        status='PROTOCOL_UNVERIFIED'
+    add(model,dataset,condition,metric,target,actual,status,evidence,independent,**kwargs)
+
+
 for condition, subset in selected('spatex',[('4ch fixed','1_4ch_fixed'),('2–8 matched','3_var_match'),('2–8 unmatched','4_var_unmatch')]):
     evidence = spatex_rosters[subset]
     assert evidence['scenes'] == 500
@@ -508,7 +553,7 @@ for dataset,metric,target,filename in selected('spatex',[('4ch fixed','reference
         lines=[x.split() for x in path.read_text().splitlines() if x and not x.startswith('#')]
         value=float(dict(zip(lines[0],lines[1]))[metric])
     second=spatex_repeat(filename).get(metric)
-    add('spatex','LibriSpeech test-clean, 500 generated mixtures',dataset,metric,target,value,
+    spatex_row('spatex','LibriSpeech test-clean, 500 generated mixtures',dataset,metric,target,value,
         'BLOCKED','spatex-gpu-regenerated' if value is not None else '',
         f'spatex-cpu-repeat/{filename}' if second is not None else '',notes=spatex_notes[dataset],independent_value=second)
 for condition,targets in selected('spatex',[
@@ -548,14 +593,14 @@ for condition,targets in selected('spatex',[
             second_source = f'spatex-cpu-repeat/{stem}'
         dataset = ('LibriSpeech test-clean, 1,000 mixtures (500 each with 9 and 10 microphones)'
                    if condition.startswith('9–10') else 'LibriSpeech test-clean, 500 generated mixtures')
-        add('spatex',dataset,condition,metric,target,values.get(metric),
+        spatex_row('spatex',dataset,condition,metric,target,values.get(metric),
             'BLOCKED',source if metric in values else '',second_source,
             independent_value=second,
             notes=spatex_notes.get(condition,'The published builder does not generate the original 9–10-channel evaluation sets.'))
 spatex_release = json.loads((BASE/'evidence/inputs/spatex-checkpoint-coverage.json').read_text())
 assert spatex_release['released_checkpoint']['epoch'] == 85 and spatex_release['fixed4_unreleased_checkpoint']=='97.pt'
 for metric,target in selected('spatex',spatex_release['fixed4_targets'].items()):
-    add('spatex','LibriSpeech test-clean, 500 generated mixtures','4ch fixed, fixed-array training',metric,target,None,
+    spatex_row('spatex','LibriSpeech test-clean, 500 generated mixtures','4ch fixed, fixed-array training',metric,target,None,
         'BLOCKED','evidence/inputs/spatex-checkpoint-coverage.json',checkpoint='SPATEX fixed-4 (97.pt unavailable)',
         notes='Table 3 uses the separately trained fixed-4 model. The author released its per-scene metrics and training configuration, but only the variable-array epoch-85 weights.')
 if not args.model or 'spatex' in args.model:
@@ -580,7 +625,7 @@ if not args.model or 'spatex' in args.model:
                 note = 'Figure 2 uses the mean of the signed offsets at each magnitude. Original fixed-array scene waveforms unavailable.'
                 if not variable:
                     note += ' The separately trained epoch-97 weights are unavailable.'
-                add('spatex','LibriSpeech test-clean, 500 generated mixtures',condition,metric,target,first,'BLOCKED',
+                spatex_row('spatex','LibriSpeech test-clean, 500 generated mixtures',condition,metric,target,first,'BLOCKED',
                     'spatex-figure2-cuda' if first is not None else 'evidence/inputs/spatex-figure2-targets.json',
                     'spatex-figure2-cpu' if second is not None else '',independent_value=second,checkpoint=variant,notes=note)
 for dataset,cond,metrics,why,path in selected('phasecoder',[

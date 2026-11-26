@@ -123,14 +123,18 @@ def verify_offset(folder, count, offset, python, full_wave_readback=False, scene
                 output_receipts_sha256=sha(wav/'recordings.json'), label_cache_sha256=sha(cache))
 
 
-def measured_magnitudes(device):
+def measured_magnitudes(device, recovered=False):
     folder = directory(device)
+    scene_dir = scenes
+    if recovered:
+        folder = root/'outputs'/f'spatex-recovered-doa-{device}-1_4ch_fixed'
+        scene_dir = root/'outputs/spatex-recovered-seed/data/seg_2s/1_4ch_fixed'
     python = root/'env'/('spatex-gpu' if device=='cuda' else 'spatex')/'bin/python'
     done = {}
     for offset in offsets:
         dest = folder/f'offset-{offset:+d}'
         if (dest/'completed.json').is_file():
-            raw = verify_offset(dest,500,offset,python)
+            raw = verify_offset(dest,500,offset,python,scene_dir=scene_dir)
             assert raw == read(dest/'completed.json')
             assert read(dest/'command.json')['input_manifest_sha256'] == sha(folder/'command.json')
             done[offset] = raw['values']
@@ -220,9 +224,14 @@ def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, host
         common = ['--project_root',source,'--testset',scene_dir,'--num_samples',str(count),'--label_cache',folder/'labels.csv',
                   '--device','cuda:0' if device=='cuda' else 'cpu','--n_workers','0','--batch_size',str(min(2,count))]
         if not (folder/'labels.json').is_file():
+            label_cmd = [python,'-m','src.training.eval_doa_preservation','--build_label_cache','--output_root',folder,*common]
+            if device == 'cuda':
+                lease = gpu_lock or root/'large-gpu.lock'
+                if lease.resolve() == root/'large-gpu.lock':
+                    label_cmd = [sys.executable,base/'recipes/scheduled_gpu.py',*label_cmd]
+                label_cmd = ['flock',lease,*label_cmd]
             with (root/'logs'/(folder.name+'-labels.log')).open('a') as log:
-                subprocess.run([python,'-m','src.training.eval_doa_preservation','--build_label_cache','--output_root',folder,*common],
-                               cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
+                subprocess.run(label_cmd,cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
         selected_offsets = offsets
         if matched or recovered_subset=='3_var_match' or (count<500 and not magnitudes):
             selected_offsets = (0,)
@@ -262,7 +271,7 @@ def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, host
             if matched:
                 write(evidence/(folder.name+'.json'),matched_comparison(folder,count))
             print(device,offset,read(receipt)['values'],flush=True)
-            if count==500 and not recovered_subset:
+            if count==500:
                 subprocess.run([sys.executable,base/'tools/results.py','--model','spatex'],check=True)
 
 

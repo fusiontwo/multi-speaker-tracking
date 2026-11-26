@@ -1102,3 +1102,45 @@ flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py python recipes/moss_na
 ```
 
 서빙 전사 비교는 하나의 원음·논문 지시문·96토큰 상한을 사용하며, 각 시도의 설정·로그·응답을 별도 디렉터리에 남깁니다. Dixtral Table 3 AMI SDM은 `python tools/run_dixtral_asr.py ami-sdm`과 `python tools/run_dixtral_asr.py ami-sdm --independent`로 각 환경에서 원음부터 진행합니다. 두 작업은 각각 원래의 화자 배치 순서를 지키며, 자신의 검증된 완료 그룹부터 이어서 처리합니다.
+
+### SPATEX 데모, MOSS AliMeeting 구간 채점 및 SMS-WSJ 시험실 검증
+
+세 SPATEX 데모의 원발화·마이크·가중치가 준비된 상태에서 실행합니다. unmatched의 두 명령은 같은 원발화와 시드를 사용합니다.
+
+```bash
+r=$(realpath .artifacts)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+for scene in fixed matched unmatched; do
+    "$r/env/spatex/bin/python" recipes/spatex_demo_reconstructed_decode.py "$scene"
+done
+"$r/env/spatex/bin/python" recipes/spatex_demo_reconstructed_decode.py unmatched --published-geometry
+python tools/spatex_figure2.py cpu-pilot --recovered-subset 1_4ch_fixed --magnitudes 0 5 10 15
+python tools/verify_spatex_recovered_demos.py
+"$r/env/moss/bin/python" recipes/moss_release_eval.py alimeeting "$r/outputs/moss-ali-mean" --score --score-prefix 4
+"$r/env/moss-independent/bin/python" recipes/moss_release_eval.py alimeeting "$r/outputs/moss-alimeeting-independent" --score --score-prefix 4
+python tools/verify_moss_ali_chain.py --prefix 4
+```
+
+SMS-WSJ는 공개 방 배치와 임펄스 응답을 원음 없이 검증할 수 있습니다. 데이터 생성 환경은 기존 클린 SPATEX 설치의 수치 라이브러리를 사용합니다. 두 번째 파일 검사는 별도 Python 3.13 아카이브 리더에서 진행합니다. 원본 아카이브 전체를 디스크에 펼치지 않고 시험 필터의 해시와 0번 시험실 WAV 네 개를 보존합니다.
+
+```bash
+bash recipes/arraydps_sms_room_env.sh
+python tools/verify_sms_wsj_room_release.py
+r=$(realpath .artifacts)
+OPENBLAS_NUM_THREADS=1 "$r/env/sms-wsj-rooms/bin/python" recipes/arraydps_sms_rooms.py --pilot
+OPENBLAS_NUM_THREADS=1 "$r/env/sms-wsj-rooms/bin/python" recipes/arraydps_sms_rooms.py
+python3.13 tools/stream_sms_wsj_test_rirs.py --pilot
+python3.13 tools/stream_sms_wsj_test_rirs.py --pilot
+python3.13 tools/stream_sms_wsj_test_rirs.py
+```
+
+
+Dixtral NSF-QA의 `tools/dixtral_qa_native.py primary`와 `independent`는 독점 GPU의 메모리 부족 로그가 있는 그룹의 원래 입력과 오류를 `resident-oom-attempts`에 보존합니다. 해당 그룹에서만 동일한 BF16 가중치를 블록별로 GPU에 전송합니다. 검산은 각 환경의 원래 새 추론 결과와 비교하며 완료한 문항은 유지합니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/dixtral-independent/bin/python" tools/verify_dixtral_staged_pair.py --with-native-control
+"$r/env/dixtral-gpu/bin/python" tools/dixtral_qa_native.py primary
+"$r/env/dixtral-independent/bin/python" tools/dixtral_qa_native.py independent
+"$r/env/dixtral-independent/bin/python" tools/verify_dixtral_staged_pair.py --capacity-group 604
+```

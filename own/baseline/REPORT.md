@@ -3,14 +3,14 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [추가·갱신된 실행 기록](evidence/execution-updates.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-**전체 149개 조건에서 20개(13.42%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +0개입니다. Community-1 3개, DiariZen 8개, DiCoW 1개, Nemotron 8개. 전체 분할에서 지표를 하나 이상 측정한 조건은 59개, 두 환경에서 모든 지표를 측정한 조건은 44개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 59개 측정, 44개 독립 측정, 20개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
+**전체 149개 조건에서 20개(13.42%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +0개입니다. Community-1 3개, DiariZen 8개, DiCoW 1개, Nemotron 8개. 전체 분할에서 지표를 하나 이상 측정한 조건은 59개, 두 환경에서 모든 지표를 측정한 조건은 45개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 59개 측정, 45개 독립 측정, 20개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
 
 | Model | Total | Measured | Independent | PASS | Published | Reproduced | Delta | Status |
 |---|---:|---:|---:|---:|---|---|---|---|
 | pyannote Community-1 | 12 | 8 | 5 | 3 | AMI SDM DER (%) 19.9 | 19.90861 / 19.90861 | +0.00861 / +0.00861 | PARTIALLY_REPRODUCED |
 | DiariZen | 16 | 14 | 10 | 8 | AMI SDM 2-overlap DER (%) 14 | 13.98722 / 13.98722 | -0.01278 / -0.01278 | PARTIALLY_REPRODUCED |
 | DiCoW v3.3 Turbo | 20 | 1 | 1 | 1 | AMI IHM oracle tcpWER (%) 11 | 10.98303 / 10.98303 | -0.01697 / -0.01697 | PARTIALLY_REPRODUCED |
-| NVIDIA Nemotron 3 Diarization | 32 | 24 | 20 | 8 | AMI MHM 30.4 s DER (%) 9.25 | 9.25659 / 9.25659 | +0.00659 / +0.00659 | PARTIALLY_REPRODUCED |
+| NVIDIA Nemotron 3 Diarization | 32 | 24 | 21 | 8 | AMI MHM 30.4 s DER (%) 9.25 | 9.25659 / 9.25659 | +0.00659 / +0.00659 | PARTIALLY_REPRODUCED |
 | LS-EEND | 17 | 4 | 4 | 0 | AMI 시험 DER (%) 20.76 | 21.21262 / 21.21262 | +0.45262 / +0.45262 | NOT_REPRODUCED |
 | MOSS-Transcribe-Diarize | 5 | 3 | 2 | 0 | Movies CER · cpCER (%) 6.36 · 12.76 | 8.18927 · 15.85579 / 8.18927 · 15.85579 | +1.82927 · +3.09579 / +1.82927 · +3.09579 | NOT_REPRODUCED |
 | SPATEX | 12 | 4 | 2 | 0 | 재생성 matched SI-SNRi (dB) 14.23 | 14.4137 / 14.41369 | +0.1837 / +0.18369 | BLOCKED |
@@ -20,6 +20,17 @@
 
 실측값과 차이의 슬래시 양쪽은 각각 첫 실행과 독립 실행입니다. Measured는 전체 분할에서 지표를 하나 이상 얻은 조건 수이며, SPATEX 재생성 장면과 Dixtral 개별 문항 등 프로토콜 미확인 측정도 포함합니다. Independent는 두 환경에서 모든 지표를 얻은 조건 수입니다. 모델 상태는 통과한 조건의 범위를 나타내며, 일부 조건의 필수 자산 부족은 전체 표에 별도로 표시합니다. [149개 조건의 Master Evaluation Table](evidence/master-evaluation.csv)
 <!-- /reproduction-summary -->
+
+SPATEX의 6초 unmatched 데모에서 발화·난수 시드·체크포인트를 고정하고 마이크 좌표만 바꾸었습니다. 논문 저자가 배포한 혼합음과 정답을 기준으로 계산한 SI-SNRi는 기본 좌표에서 2.21309 dB, 저자 좌표에서 14.41151 dB였습니다. 배포 혼합음을 직접 넣은 대조군은 14.41150 dB, 저자가 배포한 분리 출력은 14.40497 dB였습니다. 좌표를 바꾸자 재생성 혼합음과 저자 혼합음의 최대 PCM16 샘플 차이가 21,003에서 1로 줄었습니다. 이 원인을 확인한 범위는 해당 데모 한 장면입니다. 공식 2초 평가 장면의 좌표는 별도로 확인해야 합니다. [입력·출력 SHA-256과 네 번의 추론](evidence/inputs/spatex-recovered-demo-decodes.json)
+
+MOSS AliMeeting의 공식 원음 20개 중 처음 4개에서 독립 추론으로 생성한 토큰 125,598개와 종료 위치가 모두 일치했습니다. 두 환경의 공식 채점 결과는 정답 56,669자에서 CER 25.73541%, cpCER 19.19039%였습니다. 서로 다른 화자의 순열을 허용한 두 번째 지표에서 오류가 3,709자 줄었습니다. 나머지 회의까지 마친 뒤 논문의 전체 점수와 비교합니다. [원음에서 전사까지](evidence/inputs/moss-alimeeting-source-to-input.json) · [4개 회의의 두 채점기 결과](evidence/inputs/moss-alimeeting-first-4-pair.json)
+
+Dixtral NSF-QA는 공식 네 문항 단위로 196문항을 두 독립 환경에서 처리했습니다. 이 구간의 답변 파일에서 서로 다른 문항은 0개였습니다. 다음 그룹에서 양쪽 모두 문항 인덱스 608로 시작하는 배치의 디코더 attention 연산이 282 MiB를 추가로 요구해 GPU 메모리를 소진했습니다. 실패 로그와 입력을 따로 보존했고, 가중치 분할 전송으로 같은 배치를 처리하도록 실행 코드를 수정했습니다. 전체 19,512문항의 성능은 아직 측정 중입니다. [196문항의 실제 답변 비교](evidence/inputs/dixtral-native-qa-paired-196.json) · [오류 위치와 실행 기록](evidence/inputs/dixtral-resident-capacity-604.json) · [GPU 배치 방식에 따른 생성 토큰 비교](evidence/inputs/dixtral-native-staged-token-control.json)
+
+Nemotron NOTSOFAR-1 단일채널 0.64초 조건의 160개 녹음에서 두 실행의 프레임 확률 49,219,584개와 RTTM 160개가 일치했습니다. DER 13.31151%는 공개값 13.35%보다 0.03849%p 낮았지만, 화자 수 정답률 54.375%는 공개값 55%보다 0.625%p 낮아 조건 판정은 MISMATCH입니다. 화자 수 MAE는 0.46875로 공개값 0.4625보다 0.00625 높았습니다. [두 설치 환경의 프레임별 비교](evidence/inputs/nemo-nsf-sc-0.64-repeat-frames.json) · [공식 채점과 DER 구성 요소](evidence/inputs/nemo-independent-nsf-sc-0.64-native-score.json)
+
+ArrayDPS용 SMS-WSJ의 공식 생성기로 시험실 1,332개의 배치를 복원했습니다. 먼저 검증실 459번의 여섯 마이크에 대한 네 임펄스 응답을 재생성했습니다. 저자의 Zenodo WAV와 대조한 float64 계수 196,608개 중 195,043개가 정확히 같고, 최대 절대차는 1.11×10⁻¹⁶이었습니다. 시험실 0번의 네 응답도 생성했습니다. 음성 분리 점수를 구하려면 WSJ0 `si_et_20` 원음 333개 또는 그 원음에서 생성한 공식 혼합음과 정답이 필요합니다. [검증실 비교](evidence/inputs/arraydps-sms-room-pilot.json) · [시험실 목록과 필터](evidence/inputs/arraydps-sms-room-test.json) · [공식 음원 목록](https://catalog.ldc.upenn.edu/docs/LDC93S6B/csrnov92.html)
+
 
 LS-EEND에서 AMI 개발 세트 18개 회의의 첫 100초를 각각 잘라 원음부터 다시 추론한 DER은 **21.80018%**였습니다. 전체 회의를 추론한 뒤 첫 100초를 채점하면 **21.72785%**였습니다. 화자 판정 72,000개 중 바뀐 7개는 모두 99.2초 이후에 있었습니다. 논문 Figure 3의 100초 값은 평활된 **21.62%**입니다. 전체 추론의 200초 구간 DER은 18.77673%(그림 20.84%), 2,400초 구간은 21.31559%(그림 20.96%)였습니다. 저자는 평활 전 수치와 필터 설정을 공개하지 않아 그림으로 원인을 확정할 수 없습니다. 전체 회의에 대한 논문 Table VII와의 비교는 개발 +0.59797%p, 시험 +0.45262%p입니다. [18개 원음·구간별 오차 구성](evidence/inputs/lseend-ami-figure3-prefix-scores.json) · [두 판본의 Figure 3 원본과 좌표](evidence/inputs/lseend-ami-figure3-curve.json) · [원 논문](https://arxiv.org/abs/2410.06670)
 

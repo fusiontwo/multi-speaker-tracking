@@ -1,4 +1,4 @@
-"""Apply the author's zero-offset spatial scorer to raw CPU Table 1 outputs from the same run."""
+"""Apply the author's zero-offset spatial scorer to raw Table 1 outputs from the same environment."""
 import argparse
 import csv
 import hashlib
@@ -35,19 +35,19 @@ def rows(path):
         return list(csv.DictReader(stream))
 
 
-def run(subset, count):
+def run(subset, count, device):
     work = root/'outputs/spatex-recovered-seed'
-    table = work/'table-cpu'/subset/'500'
+    table = work/('table-'+device)/subset/'500'
     scenes = work/'data/seg_2s'/subset
     inputs = work/(subset+'-500-inputs.json')
     raw_config = read(table/'command.json')
-    assert raw_config['python'] == sys.executable and raw_config['device'] == 'cpu'
+    assert raw_config['python'] == sys.executable and raw_config['device'] == device
     assert raw_config['input_hash_manifest'] == sha(inputs)
     checkpoint = source/'checkpoints/spatex_variable.pt'
     assert raw_config['checkpoint_sha256'] == sha(checkpoint)
-    pilot = root/'outputs'/f'spatex-recovered-doa-cpu-{subset}-pilot/offset-+0'
+    pilot = root/'outputs'/f'spatex-recovered-doa-{device}-{subset}-pilot/offset-+0'
     pilot_receipt = read(pilot/'completed.json')
-    destination = work/'spatial-cpu'/subset/str(count)
+    destination = work/('spatial-'+device)/subset/str(count)
     destination.mkdir(parents=True, exist_ok=True)
     metadata = read(inputs)['sha256']
     raw_receipt = None
@@ -127,7 +127,7 @@ def run(subset, count):
                   input_manifest_sha256=sha(inputs), pilot_receipt=pilot_receipt,
                   identical_to_native_pilot_rows=len(native_rows), raw_files=traces,
                   csv_sha256=sha(scored/'per_sample.csv'), summary=rows(scored/'summary.csv')[0],
-                  scope='Spatial scoring of same-environment raw CPU table inference, offset zero.')
+                  scope=f'Spatial scoring of same-environment raw {device.upper()} table inference, offset zero.')
     pending = destination/'comparison.pending'
     pending.write_text(json.dumps(result, indent=2)+'\n')
     pending.replace(completed)
@@ -138,5 +138,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('subset', choices=('1_4ch_fixed','3_var_match'))
     parser.add_argument('--count', type=int, choices=(2,500), required=True)
+    parser.add_argument('--device', choices=('cpu','cuda'), default='cpu')
     options = parser.parse_args()
-    run(options.subset, options.count)
+    run(options.subset, options.count, options.device)

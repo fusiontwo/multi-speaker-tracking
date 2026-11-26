@@ -71,6 +71,8 @@ def candidates(row,out):
         offsets={degrees,-degrees}
         named.difference_update(('spatex-figure2-cpu','spatex-figure2-cuda'))
         named.update(f'spatex-figure2-{device}/offset-{offset:+d}' for device in ('cuda','cpu') for offset in offsets)
+        named.update(f'spatex-recovered-doa-{device}-1_4ch_fixed/offset-{offset:+d}'
+                     for device in ('cuda','cpu') for offset in offsets)
     elif model=='dixtral':
         if ds=='NSF-QA eval':
             named.update(('dixtral-native-qa','dixtral-native-qa-independent'))
@@ -96,7 +98,8 @@ def candidates(row,out):
 def progress(folder):
     if folder.name=='500' and folder.parents[2].name=='spatex-recovered-seed':
         return 'recovered-seed scenes with raw output',sum(1 for _ in (folder/'waveforms').glob('[0-9]'*6+'.npz'))
-    if folder.parent.name in ('spatex-figure2-cpu','spatex-figure2-cuda') and folder.name.startswith('offset-'):
+    if (folder.parent.name in ('spatex-figure2-cpu','spatex-figure2-cuda') or
+            folder.parent.name.startswith('spatex-recovered-doa-')) and folder.name.startswith('offset-'):
         count=sum(1 for _ in (folder/'waveforms').glob('[0-9]'*6+'.npz'))
         return ('regenerated scenes with saved model waveforms',count) if count else None
     if folder.name.startswith('nemo-') and (folder/'audio.jsonl').is_file():

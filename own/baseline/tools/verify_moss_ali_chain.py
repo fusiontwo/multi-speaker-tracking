@@ -1,4 +1,5 @@
 """Trace archived AliMeeting microphones and transcripts to MOSS reader inputs and observed decodes."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -19,7 +20,7 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def main():
+def main(prefix):
     archive = read(data / 'manifest.json')
     annotations = read(data / 'annotations.json')
     means_path = inputs / 'moss-alimeeting-channel-mean.json'
@@ -86,7 +87,29 @@ def main():
                   channel_proof_sha256=sha(means_path), reader_proof_sha256=sha(reader_path),
                   checkpoint_revision=checkpoint, prompt_sha256=prompt_sha, frames=frames,
                   original_channel_values=frames * 8, different_reader_samples=0, recordings=observations)
+    if prefix:
+        assert 0 < prefix < len(rows)
+        names=list(rows)[:prefix]
+        scores={}
+        for role, folder in [('first','moss-ali-mean'),('independent','moss-alimeeting-independent')]:
+            path=root/'outputs'/folder/f'score-first-{prefix}.json'
+            score=read(path)
+            assert score['coverage']==dict(scope='ordered prefix',completed=prefix,full=len(rows))
+            assert score['metadata_sha256']==sha(metadata) and [r['sample'] for r in score['inputs']]==names
+            for row in score['inputs']:
+                record=observations[row['sample']][role]
+                assert record['prediction_sha256']==row['prediction_sha256']
+                assert record['python']==row['runtime']['python']
+            scores[role]=dict(score_sha256=sha(path),appendix=score['appendix'],native=score['metrics_percent'])
+        for scoring in ('appendix','native'):
+            assert scores['first'][scoring]==scores['independent'][scoring]
+        assert all(all(observations[n]['paired'].values()) for n in names)
+        result['ordered_prefix']=dict(count=prefix,recordings=names,scores=scores,
+            generated_tokens_per_environment=sum(observations[n]['first']['generated_tokens'] for n in names),
+            paired_eos=sum(observations[n]['first']['ended_at_eos'] and observations[n]['independent']['ended_at_eos'] for n in names))
     dest = inputs / 'moss-alimeeting-source-to-input.json'
+    if prefix:
+        dest=inputs/f'moss-alimeeting-first-{prefix}-pair.json'
     pending = dest.with_suffix('.pending')
     pending.write_text(json.dumps(result, indent=2) + '\n')
     pending.replace(dest)
@@ -94,4 +117,6 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--prefix',type=int)
+    main(parser.parse_args().prefix)

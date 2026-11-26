@@ -1,7 +1,8 @@
 """Compare the same authentic four-question batch in both GPU environments, including recorded token tensors."""
 import argparse
+import re
 from pathlib import Path
-from dixtral_qa_native import audit_completed_groups, base, root, pilot, plan, read, sha, write, validate, check_evaluation
+from dixtral_qa_native import audit_completed_groups, base, root, pilot, plan, read, sha, write, validate, check_evaluation, resident_oom, certified_staging
 
 
 def compare_completed():
@@ -32,6 +33,37 @@ def compare_completed():
     dest=base/'evidence/inputs'/f'dixtral-native-qa-paired-{questions}.json'
     write(dest,result)
     print(dest, result['differing_questions'], [(g['primary']['seconds'],g['independent']['seconds']) for g in comparisons])
+
+
+def capacity_attempts(index):
+    group, = [g for g in plan()[0] if g[0]==index]
+    records = {}
+    for role, env in [('dixtral-native-qa','dixtral-gpu'),('dixtral-native-qa-independent','dixtral-independent')]:
+        folder = root/'outputs'/role
+        current = folder/f'group-{index:05d}'
+        archived = folder/'resident-oom-attempts'/current.name
+        python = root/'env'/env/'bin/python'
+        assert resident_oom(archived,group,python)
+        assert read(archived/'subset.json')==read(current/'subset.json')
+        log=(archived/'decode.log').read_text()
+        batches = re.findall(r'(\d+)/(\d+) \[',log)
+        finished,total = map(int,batches[-1])
+        assert total==len(group) and finished<len(group)
+        error, = re.findall(r'^torch.OutOfMemoryError: (.+)$',log,re.M)
+        records[role] = dict(environment=str(python),log_sha256=sha(archived/'decode.log'),error=error,
+            execution_sha256=sha(archived/'execution.json'),cutset_sha256=sha(archived/'reference.jsonl.gz'),
+            completed_batches_in_failed_attempt=finished,first_unfinished_batch=group[finished])
+        if (current/'completed.json').is_file():
+            result,_=validate(current,group,python)
+            assert result==read(current/'completed.json')
+            assert read(current/'execution.json')['resident_failure_sha256']==records[role]['execution_sha256']
+            records[role]['recovery']=dict(receipt=result,execution_sha256=sha(current/'execution.json'))
+    a,b = records.values()
+    assert a['cutset_sha256']==b['cutset_sha256'] and a['environment']!=b['environment']
+    check=dict(batch_starts=group,placement_control_sha256=certified_staging(),runs=records)
+    target=base/'evidence/inputs'/f'dixtral-resident-capacity-{index}.json'
+    write(target,check)
+    print(target,a['first_unfinished_batch'],b['first_unfinished_batch'],flush=True)
 
 
 def inspect(native_control):
@@ -69,8 +101,11 @@ if __name__=='__main__':
     modes=p.add_mutually_exclusive_group()
     modes.add_argument('--with-native-control',action='store_true')
     modes.add_argument('--completed-groups',action='store_true')
+    modes.add_argument('--capacity-group',type=int)
     args=p.parse_args()
-    if args.completed_groups:
+    if args.capacity_group is not None:
+        capacity_attempts(args.capacity_group)
+    elif args.completed_groups:
         compare_completed()
     else:
         inspect(args.with_native_control)

@@ -349,6 +349,91 @@ def preserve_rebooted_group(part,starts,python,boot):
     part.rename(archive/(part.name+'-'+old['boot_id']))
 
 
+def resident_oom(part, starts, python):
+    execution = part/'execution.json'
+    if not execution.is_file():
+        return False
+    result = read(execution)
+    if result['returncode'] == 0 or 'colocated_pid' in result:
+        return False
+    runtime = read(part/'runtime.json')
+    log = part/'decode.log'
+    assert sha(log) == result['log_sha256']
+    subset = read(part/'subset.json')
+    assert runtime['python'] == str(python) and subset.get('batch_starts',list(range(subset['start'],subset['end'],4))) == starts
+    assert runtime['inputs'] == sha(part/'reference.jsonl.gz')
+    assert not (part/'decode/test/qa_results.json').exists() and not (part/'completed.json').exists()
+    return (runtime['device'] == 'cuda' and 'decoder_placement' not in runtime
+            and re.search(r'^torch.OutOfMemoryError: CUDA out of memory', log.read_text(), re.M) is not None)
+
+
+def certified_staging():
+    check = inputs/'dixtral-native-staged-token-control.json'
+    proof = read(check)
+    assert proof['native_generation_tensor_comparison'] and proof['original_questions'] == 4
+    runs = proof['runs']
+    assert [r['placement'] for r in runs] == ['staged','staged','native-control']
+    for run in runs:
+        details = Path(run['folder'])/'decoder-placement.json'
+        assert sha(details) == run['receipt_sha256']
+        assert read(details)['implementation_sha256'] == sha(base/'recipes/dixtral_decoder_offload.py')
+        assert run['answers_sha256'] == proof['release_answers_sha256'] and run['tensors'] == runs[0]['tensors']
+    return sha(check)
+
+
+def decode_group(part, starts, python, env, gpu_lock, host, host_identity, boot):
+    archived = part.parent/'resident-oom-attempts'/part.name
+    while True:
+        preserve_rebooted_group(part,starts,python,boot)
+        prepare_batches(part,starts)
+        execution = part/'execution.json'
+        if execution.is_file():
+            record = read(execution)
+            assert record['log_sha256'] == sha(part/'decode.log')
+            if record['returncode'] == 0:
+                return
+            if host is not None or archived.exists() or not resident_oom(part,starts,python):
+                raise RuntimeError(f'Native QA group failed. See {part}/decode.log')
+            archived.parent.mkdir(exist_ok=True)
+            part.rename(archived)
+            continue
+        log = part/'decode.log'
+        if log.exists() or (part/'decode/test/qa_results.json').exists():
+            raise RuntimeError(f'Incomplete native run at {part}. Preserve and diagnose the first failure before repeating.')
+        launch_env = env
+        recovery = {}
+        if archived.exists():
+            assert resident_oom(archived,starts,python)
+            assert sha(part/'reference.jsonl.gz') == sha(archived/'reference.jsonl.gz')
+            if host is not None:
+                raise SystemExit(os.EX_TEMPFAIL)
+            recovery = dict(resident_failure_sha256=sha(archived/'execution.json'),
+                            four_question_token_control_sha256=certified_staging())
+            launch_env = dict(env,DIXTRAL_DECODER_PLACEMENT='staged',DIXTRAL_CUDA_MEMORY_FRACTION='0.96')
+        with gpu_lock.open('a') as gpu:
+            fcntl.flock(gpu,fcntl.LOCK_EX)
+            if host is not None and host_start(host)!=host_identity:
+                raise SystemExit(os.EX_TEMPFAIL)
+            write(part/'started.json',dict(boot_id=boot,pid=os.getpid(),environment=str(python),
+                                          batch_starts=starts,reference_sha256=sha(part/'reference.jsonl.gz'),**recovery))
+            cmd = list(map(str,['bash',base/'recipes/dixtral_asr.sh',part/'reference.jsonl.gz',part,'qa']))
+            with log.open('x') as stream:
+                process = subprocess.run(cmd,env=launch_env,cwd=base,stdout=stream,stderr=subprocess.STDOUT)
+            record=dict(command=cmd,returncode=process.returncode,log_sha256=sha(log),**recovery)
+            if host is not None:
+                record.update(colocated_pid=host,gpu_lock=str(gpu_lock),allocator_fraction=env.get('DIXTRAL_CUDA_MEMORY_FRACTION'))
+            write(execution,record)
+        if process.returncode and host is not None:
+            attempts=part.parent/'colocated-attempts'
+            attempts.mkdir(exist_ok=True)
+            suffix=len(list(attempts.glob(part.name+'-*')))+1
+            failed=attempts/(part.name+f'-{suffix:03d}')
+            part.rename(failed)
+            if env.get('DIXTRAL_DECODER_PLACEMENT')=='staged' and 'torch.OutOfMemoryError:' in (failed/'decode.log').read_text():
+                raise SystemExit(os.EX_TEMPFAIL)
+            process.check_returncode()
+
+
 def run(independent, gpu_lock, host=None, pilot_only=False):
     groups, summary_batches = plan()
     host_identity = host_start(host) if host is not None else None
@@ -370,39 +455,7 @@ def run(independent, gpu_lock, host=None, pilot_only=False):
         fcntl.flock(write_lock,fcntl.LOCK_EX)
         for starts in groups:
             part = folder/f'group-{starts[0]:05d}'
-            preserve_rebooted_group(part,starts,python,boot)
-            prepare_batches(part,starts)
-            result = part/'decode/test/qa_results.json'
-            execution = part/'execution.json'
-            if not execution.is_file():
-                log = part/'decode.log'
-                if log.exists() or result.exists():
-                    raise RuntimeError(f'Incomplete native run at {part}. Preserve and diagnose the first failure before repeating.')
-                with gpu_lock.open('a') as gpu:
-                    fcntl.flock(gpu,fcntl.LOCK_EX)
-                    if host is not None and host_start(host)!=host_identity:
-                        raise SystemExit(os.EX_TEMPFAIL)
-                    write(part/'started.json',dict(boot_id=boot,pid=os.getpid(),environment=str(python),
-                                                  batch_starts=starts,reference_sha256=sha(part/'reference.jsonl.gz')))
-                    with log.open('x') as stream:
-                        cmd = list(map(str,['bash',base/'recipes/dixtral_asr.sh',part/'reference.jsonl.gz',part,'qa']))
-                        process = subprocess.run(cmd,env=env,cwd=base,stdout=stream,stderr=subprocess.STDOUT)
-                    record=dict(command=cmd,returncode=process.returncode,log_sha256=sha(log))
-                    if host is not None:
-                        record.update(colocated_pid=host,gpu_lock=str(gpu_lock),
-                                      allocator_fraction=env.get('DIXTRAL_CUDA_MEMORY_FRACTION'))
-                    write(execution,record)
-                    if process.returncode and host is not None:
-                        # Keep the bounded attempt intact. A later exclusive run starts with the same original batch.
-                        attempts=folder/'colocated-attempts'
-                        attempts.mkdir(exist_ok=True)
-                        suffix=len(list(attempts.glob(part.name+'-*')))+1
-                        part.rename(attempts/(part.name+f'-{suffix:03d}'))
-                        if env.get('DIXTRAL_DECODER_PLACEMENT')=='staged' and 'torch.OutOfMemoryError:' in (attempts/(part.name+f'-{suffix:03d}')/'decode.log').read_text():
-                            raise SystemExit(os.EX_TEMPFAIL)
-                    process.check_returncode()
-            recorded = read(execution)
-            assert recorded['returncode']==0 and recorded['log_sha256']==sha(part/'decode.log')
+            decode_group(part,starts,python,env,gpu_lock,host,host_identity,boot)
             receipt,rows = validate(part,starts,python)
             assert receipt['device']=='cuda'
             if (part/'completed.json').exists():

@@ -19,6 +19,7 @@ parser.add_argument('--channel-mean',action='store_true',help='score original 8-
 parser.add_argument('--aishell-original',action='store_true',help='let the official reader average the eight original AISHELL-4 channels')
 parser.add_argument('--movies-untimed',action='store_true',help='score the same Movies decodes against the publisher\'s untimed reference distribution')
 parser.add_argument('--pilot-score',action='store_true',help='only validate the scorer on the first completed recording')
+parser.add_argument('--score-prefix',type=int,help='score an exact incomplete prefix in published order and save its own diagnostic')
 parser.add_argument('--device',default='auto')
 parser.add_argument('--while-process',type=int,help='Yield between recordings when the compatible colocated process exits.')
 args=parser.parse_args()
@@ -59,6 +60,8 @@ def source(row):
     return folder/row['file_name'],digest,None
 if args.pilot_score and not args.score:
     parser.error('--pilot-score requires --score')
+if args.score_prefix is not None and (not args.score or args.pilot_score or not 0 < args.score_prefix < expected):
+    parser.error('--score-prefix needs --score and a positive count smaller than the full split')
 if args.score:
     sys.path.insert(0,str(root/'src/sglang-eval'))
     from benchmarks.metrics.transcribe_diarize_metrics import DiarizationRow,compute_diarization_metrics
@@ -71,7 +74,7 @@ if args.score:
         assert set(names)=={Path(r['file_name']).name for r in rows} and len(set(names.values()))==20
         sha_lines=(args.output/'preprocessing.sha256').read_text().splitlines()
         sha={Path(line.split(maxsplit=1)[1]).name:line.split()[0] for line in sha_lines}
-    for row in rows:
+    for row in rows[:args.score_prefix]:
         pred=target(row)
         audio,expected_sha,waveform=source(row)
         if args.pilot_score and not args.channel_mean and not pred.exists():continue
@@ -99,9 +102,10 @@ if args.score:
                              prediction=pred.name,runtime=res.get('runtime'),generation=res.get('generation'),
                              **({'observed_waveform':res['observed_waveform']} if waveform else {})))
         if args.pilot_score:break
-    assert len(scored)==(1 if args.pilot_score else expected)
+    assert len(scored)==(1 if args.pilot_score else args.score_prefix or expected)
     m=compute_diarization_metrics(scored)
-    dest=args.output/('score'+('-untimed' if args.movies_untimed else '')+('-pilot' if args.pilot_score else '')+'.json')
+    suffix = f'-first-{args.score_prefix}' if args.score_prefix else '-pilot' if args.pilot_score else ''
+    dest=args.output/('score'+('-untimed' if args.movies_untimed else '')+suffix+'.json')
     def appendix(text):
         for pattern in (r'\s*\(.*?\)',r'<.*?>',r'\[(?!S\d+\]).*?\]'):
             text=re.sub(pattern,'',text)
@@ -119,6 +123,8 @@ if args.score:
     payload=dict(asdict(m),metadata_sha256=hashlib.sha256(metadata.read_bytes()).hexdigest(),inputs=evidence,
                  appendix=dict(cer_no_spk=cer,cp_cer=cp,delta_cer=cp-cer if cp is not None and cer is not None else None,
                                samples=stats))
+    if args.score_prefix:
+        payload['coverage']=dict(scope='ordered prefix',completed=len(scored),full=expected)
     with NamedTemporaryFile(mode='w',dir=dest.parent,prefix=dest.name+'.',suffix='.pending',delete=False) as stream:
         temporary=Path(stream.name)
         json.dump(payload,stream,indent=2)

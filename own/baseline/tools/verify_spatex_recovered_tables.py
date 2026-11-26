@@ -135,6 +135,28 @@ def main():
                         delta=statistics.mean(x['delta'] for x in observations),
                         mean_absolute_scene_delta=statistics.mean(abs(x['delta']) for x in observations),
                         maximum_absolute_scene_delta=max(abs(x['delta']) for x in observations))
+                aggregate = directory/'metrics'/(subset+'.txt')
+                lines = [l.split() for l in aggregate.read_text().splitlines() if l.strip() and not l.startswith('#')]
+                header, model = lines
+                assert model[0] == 'spatex_variable' and len(header) == len(model)
+                values = dict(zip(header[1:],model[1:]))
+                measurements['native_metrics_sha256'] = sha(aggregate)
+                measurements['native_metrics'] = {m:float(values[m]) for m in metrics}
+                calibration = work/('spatial-'+device)/subset/str(count)/'comparison.json'
+                if count == 500 and calibration.is_file():
+                    checked = read(calibration)
+                    assert checked['raw_command_sha256'] == receipt['command_sha256']
+                    assert checked['input_manifest_sha256'] == sha(work/(subset+'-500-inputs.json'))
+                    assert checked['scenes'] == 500 and checked['identical_to_native_pilot_rows'] == 2
+                    assert checked['raw_files'] == {uid:v['file_sha256'] for uid,v in receipt['waveforms'].items()}
+                    assert checked['csv_sha256'] == sha(calibration.parent/'spatex_variable'/subset/'per_sample.csv')
+                    with (calibration.parent/'spatex_variable'/subset/'summary.csv').open() as stream:
+                        summary, = csv.DictReader(stream)
+                    assert summary == checked['summary'] and float(summary['doa_offset_deg']) == 0
+                    assert int(summary['n_samples']) == 500 and int(summary['n_valid']) > 0
+                    measurements['spatial_receipt_sha256'] = sha(calibration)
+                    measurements['zero_degree'] = dict(Figure2_reference_SI_SNRi_dB=float(summary[metrics[0]]),
+                        DOA_drift_deg=float(summary['mean_doa_drift_deg']),Pres_at_5_percent=100*float(summary['pres_at_5deg']))
                 result[f'{device}_{count}'] = measurements
     destination = evidence/'spatex-recovered-table-comparison.json'
     with NamedTemporaryFile(mode='w', dir=evidence, delete=False) as temporary:
