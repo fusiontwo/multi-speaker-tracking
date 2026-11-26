@@ -463,6 +463,18 @@ def spatex_repeat(subset):
     return record['metrics']
 
 
+@lru_cache(maxsize=1)
+def matched_spatial_repeat():
+    from spatex_figure2 import matched_comparison
+    folder = OUT/'spatex-matched-doa-independent'
+    evidence = BASE/'evidence/inputs/spatex-matched-doa-independent.json'
+    if not evidence.is_file():
+        return {}
+    proof = matched_comparison(folder,500)
+    assert proof==json.loads(evidence.read_bytes())
+    return proof['independent']
+
+
 for condition, subset in selected('spatex',[('4ch fixed','1_4ch_fixed'),('2–8 matched','3_var_match'),('2–8 unmatched','4_var_unmatch')]):
     evidence = spatex_rosters[subset]
     assert evidence['scenes'] == 500
@@ -507,12 +519,19 @@ for condition,targets in selected('spatex',[
         values.update(DOA_drift_deg=float(spatial[0]['mean_doa_drift_deg']),
                       Pres_at_5_percent=100*float(spatial[0]['pres_at_5deg']))
     for metric,target in targets.items():
-        source='spatex-doa' if metric in ('DOA_drift_deg','Pres_at_5_percent') else 'spatex-gpu-regenerated'
+        spatial_metric = metric in ('DOA_drift_deg','Pres_at_5_percent')
+        source='spatex-doa' if spatial_metric else 'spatex-gpu-regenerated'
         second=spatex_repeat(stem).get(metric) if condition in ('2–8 matched','4ch fixed') else None
+        second_source = ''
+        if spatial_metric and condition=='2–8 matched':
+            second = matched_spatial_repeat().get(metric)
+            second_source = 'spatex-matched-doa-independent' if second is not None else ''
+        elif second is not None:
+            second_source = f'spatex-cpu-repeat/{stem}'
         dataset = ('LibriSpeech test-clean, 1,000 mixtures (500 each with 9 and 10 microphones)'
                    if condition.startswith('9–10') else 'LibriSpeech test-clean, 500 generated mixtures')
         add('spatex',dataset,condition,metric,target,values.get(metric),
-            'BLOCKED',source if metric in values else '',f'spatex-cpu-repeat/{stem}' if second is not None else '',
+            'BLOCKED',source if metric in values else '',second_source,
             independent_value=second,
             notes=spatex_notes.get(condition,'The published builder does not generate the original 9–10-channel evaluation sets.'))
 spatex_release = json.loads((BASE/'evidence/inputs/spatex-checkpoint-coverage.json').read_text())
@@ -726,12 +745,14 @@ for corpus,dataset,name,mean,condition,note in selected('moss',[
     for i,(metric,t) in enumerate(zip(('CER_percent','cpCER_percent','delta_cp_pp'),moss_targets[dataset],strict=True)):
         add('moss',corpus,condition,metric,t,run['values'][i] if run else None,status,name if run else '',
             second.name if repeat else '',notes=note,independent_value=repeat['values'][i] if repeat else None)
-from dicow_runs import conditions, primary_path, reference_path, verify_run
+from dicow_runs import aligned_path, batch_layout, conditions, native_path, primary_path, reference_path, verify_run
 for corpus,suffix,n,ref,diar,stem in selected('dicow',conditions):
     for condition,t in [('oracle',ref),('DiariZen',diar)]:
         mask=condition=='DiariZen'
         folder=primary_path(suffix,mask)
         second=OUT/('dicow-independent-'+suffix+'-'+('diar' if mask else 'oracle'))
+        if (native_path(second)/'score.json').is_file():
+            second=native_path(second)
         val=verify_run(folder,reference_path(stem),n,'dicow-paper',mask)
         rep=verify_run(second,reference_path(stem),n,'dicow-independent',mask)
         status='NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-t)>.1 else 'AWAITING_INDEPENDENT_RUN'
@@ -758,9 +779,16 @@ for corpus,suffix,n,ref,diar,stem in selected('dicow',conditions):
                 assert json.loads((second/'cutsets.json').read_text())['diar']==provenance['manifest_sha256']
             if status=='AWAITING_INDEPENDENT_RUN':
                 status='FULLY_REPRODUCED' if abs(rep-t)<=.1 else 'INDEPENDENT_MISMATCH'
+        note='Training repository beam=5 CTC=0.2.'
+        for measurement,location,repeat in [(val,folder,False),(rep,second,True)]:
+            if measurement is not None:
+                layout=batch_layout(location,aligned_path(suffix,repeat) if mask else reference_path(stem),mask)
+                if not layout['order_matches']:
+                    status='PROTOCOL_UNVERIFIED'
+                    note+=f" {location.name} retained {layout['matching_batches']}/{layout['expected_batches']} original ordered speaker pairs."
         add('dicow',corpus,condition+' tcpWER, 5 s collar','tcpWER_percent',t,val,status,folder.name,
             second.name if rep is not None else '',independent_value=rep,
-            notes='Training repository beam=5 CTC=0.2. Demo outputs are ineligible.')
+            notes=note)
 def write_csv(path, records):
     with NamedTemporaryFile(mode='w', newline='', dir=path.parent, delete=False, encoding='utf-8') as stream:
         temporary = Path(stream.name)

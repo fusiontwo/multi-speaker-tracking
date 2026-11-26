@@ -4,14 +4,17 @@ from collections import Counter
 import hashlib
 import json
 
-from dicow_runs import base, root
+from dicow_runs import base, root, scored_recordings
 
 p=argparse.ArgumentParser()
 p.add_argument('channel',choices=['ihm','sdm'])
 p.add_argument('turns',choices=['oracle','diar'])
+p.add_argument('--native',action='store_true')
 args=p.parse_args()
 inputs=base/'evidence/inputs'
 names=[f'dicow-ami-{args.channel}-{args.turns}-ctc', f'dicow-independent-ami-{args.channel}-{args.turns}']
+if args.native:
+    names=[name+'-native' for name in names]
 def read(path):
     return json.loads(path.read_bytes())
 evidence=[read(inputs/(name+'-all-word-errors.json')) for name in names]
@@ -23,9 +26,8 @@ for k in ('checkpoint_revision','weights_sha256','source_commit','manifest_sha25
     assert evidence[0][k]==evidence[1][k]
 files={}
 for name,doc in zip(names,evidence):
-    for receipt in (root/'outputs'/name).glob('group-*/attempt-*/completed.json'):
-        report=receipt.parent/read(receipt)['report']
-        hyp,=list(report.parent.glob('wer/*/tcp_wer_hyp.json'))
+    for _,report,_,native in scored_recordings(root/'outputs'/name):
+        hyp=report.parent/'wer'/native['session_id']/'tcp_wer_hyp.json'
         uid=hyp.parent.name.split('_',1)[1]
         assert uid in doc['rows'] and hashlib.sha256(hyp.read_bytes()).hexdigest()==doc['rows'][uid]['hypothesis_sha256']
         assert (name,uid) not in files
@@ -52,6 +54,7 @@ out=dict(runs=names,checkpoint_sha256=evidence[0]['weights_sha256'],source_commi
          identical_hypothesis_files=sum(r['same_bytes'] for r in rows.values()),
          matching_segment_multisets=sum(r['same_normalized_segments'] for r in rows.values()),
          emma_reference_sha256=emma[0]['official_reference_sha256'],totals=[x['totals']['tcp'] for x in evidence],rows=rows)
-dest=inputs/f'dicow-ami-{args.channel}-{args.turns}-paired.json'
+tag='-native' if args.native else ''
+dest=inputs/f'dicow-ami-{args.channel}-{args.turns}{tag}-paired.json'
 dest.write_text(json.dumps(out,indent=2)+'\n')
 print(len(rows),out['identical_hypothesis_files'],out['matching_segment_multisets'],out['totals'])

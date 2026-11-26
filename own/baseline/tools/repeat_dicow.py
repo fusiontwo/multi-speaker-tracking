@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
-from dicow_runs import aligned_path, base, conditions, primary_path, reference_path, restore_noise_inputs, root, verify_run
+from dicow_runs import aligned_path, audit_native_ami, base, batch_layout, conditions, native_path, primary_path, reference_path, restore_noise_inputs, root, verify_run
 
 decoder=root/'env/dicow-independent/bin/python'
 segmenter=root/'env/diarizen-independent/bin/python'
@@ -52,11 +52,11 @@ while jobs:
         source=primary_path(suffix,mask)
         ref=reference_path(stem)
         score=verify_run(source,ref,n,'dicow-paper',mask)
-        if score is None:
+        if score is None or not batch_layout(source,aligned_path(suffix) if mask else ref,mask)['order_matches']:
             pending.append((suffix,n,stem,mask))
             continue
         name='dicow-independent-'+suffix+'-'+('diar' if mask else 'oracle')
-        dest=root/'outputs'/name
+        dest=native_path(root/'outputs'/name)
         if verify_run(dest,ref,n,'dicow-independent',mask) is not None:continue
         restore_noise_inputs(suffix, ref, decoder)
         cmd=[decoder,base/'recipes/dicow_batches.py',ref,dest,'--expected',n,'--group-size',1 if n<=160 else 32]
@@ -69,6 +69,8 @@ while jobs:
                 continue
             cmd.extend(['--diarization',aligned])
         logged(name,cmd)
-        verify_run(dest,ref,n,'dicow-independent',mask)
+        assert verify_run(dest,ref,n,'dicow-independent',mask) is not None
+        audit_native_ami(suffix,mask,repeat=True)
+        subprocess.run(['python',base/'tools/results.py','--model','dicow'],check=True)
     jobs=pending
     if jobs:time.sleep(45)

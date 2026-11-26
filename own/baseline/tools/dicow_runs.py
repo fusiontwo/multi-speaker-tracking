@@ -1,4 +1,5 @@
 """Validate a complete paper-decoder run from its reference cuts, hypotheses, runtime and error counts."""
+from collections import Counter
 import csv
 import gzip
 import hashlib
@@ -8,6 +9,7 @@ from pathlib import Path
 import subprocess
 
 import yaml
+from native_speaker_batches import speaker_pairs
 
 base = Path(__file__).resolve().parents[1]
 root = (base/'.artifacts').resolve()
@@ -39,11 +41,57 @@ def aligned_path(suffix,independent=False):
 def primary_path(suffix,mask):
     name='dicow-'+suffix+'-'+('diar' if mask else 'oracle')
     primary=root/'outputs'/(name+'-ctc')
+    native=native_path(primary)
+    if (native/'score.json').is_file():
+        return native
     old=root/'outputs'/name
     return old if not (primary/'score.json').is_file() and (old/'score.json').is_file() else primary
 
+def native_path(path):
+    return path.with_name(path.name+'-native')
+
+def audit_native_ami(suffix,mask,repeat=False):
+    if suffix not in ('ami-sdm','ami-ihm'):
+        return
+    channel=suffix.removeprefix('ami-')
+    mode='diar' if mask else 'oracle'
+    scorer=root/'env'/('dicow-paper' if repeat else 'dicow-independent')/'bin/python'
+    for name in ('verify_dicow_ami_scores.py','verify_dicow_emma_score.py'):
+        subprocess.run([scorer,base/'tools'/name,channel,mode,'--native',*(['--repeat'] if repeat else [])],check=True)
+    if repeat:
+        subprocess.run([scorer,base/'tools/compare_dicow_ami_runs.py',channel,mode,'--native'],check=True)
+
 def cuts(path):
     with gzip.open(path,'rt') as stream:return [json.loads(line) for line in stream]
+
+def batch_layout(folder, inputs, mask=False):
+    full = speaker_pairs(cuts(inputs))
+    receipts = sorted(folder.glob('group-*/attempt-*/completed.json'))
+    name = 'diarization.jsonl.gz' if mask else 'reference.jsonl.gz'
+    parts = [r.parent/name for r in receipts]
+    if not parts:
+        parts = sorted(folder.glob('*/'+('diarization.jsonl.gz' if mask else 'meeting.jsonl.gz')))
+    actual = [pair for p in parts for pair in speaker_pairs(cuts(p))]
+    missing = Counter(full)-Counter(actual)
+    added = Counter(actual)-Counter(full)
+    return dict(expected_batches=len(full),observed_batches=len(actual),matching_batches=len(full)-sum(missing.values()),
+                missing_batches=sum(missing.values()),unexpected_batches=sum(added.values()),
+                order_matches=(full==actual),first_missing=next(iter(missing),None),first_unexpected=next(iter(added),None))
+
+def scored_recordings(folder):
+    for receipt in sorted(folder.glob('group-*/attempt-*/completed.json')):
+        meta=json.loads(receipt.read_bytes())
+        report=receipt.parent/meta['report']
+        assert hashlib.sha256(report.read_bytes()).hexdigest()==meta['sha256']
+        subset=cuts(receipt.parent/'reference.jsonl.gz')
+        with report.open() as stream:
+            rows=list(csv.DictReader(stream))
+        by_id={row['session_id']:row for row in rows}
+        assert len(rows)==len(by_id)==len(subset)
+        for cut in subset:
+            uid=cut['id'] if cut['type']=='MixedCut' else cut['recording']['id']
+            yield receipt.parent,report,cut,by_id.pop(uid)
+        assert not by_id
 
 def restore_noise_inputs(suffix, reference, python):
     if suffix not in ('libri2-both', 'libri3-both'):
@@ -140,4 +188,6 @@ def verify_run(folder,reference,count,environment,mask,aligned_manifest=None):
     actual=100*sum(v[0] for v in scores.values())/sum(v[1] for v in scores.values())
     summary=json.loads(score.read_text())
     assert summary['recordings']==count and math.isclose(actual,summary['tcpWER_percent'],abs_tol=1e-9)
+    if (folder/'cutsets.json').exists() and 'batch_order' in json.loads((folder/'cutsets.json').read_text()):
+        assert batch_layout(folder,aligned_manifest if mask else reference,mask)['order_matches']
     return actual

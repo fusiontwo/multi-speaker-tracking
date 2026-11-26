@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import yaml
+from native_speaker_batches import native_batches
 
 base = Path(__file__).resolve().parents[1]
 root = (base/'.artifacts').resolve()
@@ -21,24 +22,6 @@ def sha(path):
 def roster(path):
     with gzip.open(path, 'rt') as stream:
         return list(map(json.loads, stream))
-
-
-def native_batches(cuts, maximum_cuts):
-    """Keep the release cut order and every two-speaker evaluation batch intact."""
-    groups=[]
-    start=examples=0
-    for index,cut in enumerate(cuts,1):
-        tracks=[t['cut'] for t in cut['tracks']] if cut['type']=='MixedCut' else [cut]
-        speakers={s['speaker'] for track in tracks for s in track.get('supervisions',[])}
-        if not speakers:
-            raise ValueError(f"No target speakers in {cut['id']}")
-        examples+=len(speakers)
-        if index-start>=maximum_cuts and examples%2==0:
-            groups.append((start,index))
-            start=index
-    if start<len(cuts):
-        groups.append((start,len(cuts)))
-    return groups
 
 
 def native_group(folder, cuts, revision, env_name):

@@ -70,7 +70,10 @@ def verify(entry, split):
         assert hashlib.file_digest(stream,'sha256').hexdigest()==entry['sha256']
     local_pcm = digest_pcm(source,entry['frames'])
     uri,channel = entry['session'],entry['channel']
-    url = f'https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/{uri}/audio/{source.name}'
+    origin='https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus'
+    urls=[f'{origin}/{uri}/audio/{source.name}']
+    if channel=='ihm':
+        urls.insert(0,f'{origin}/HeadsetAudio/{source.name}')
     directory = root/'staging/ami-provider'/split/channel
     directory.mkdir(exist_ok=True,parents=True)
     receipt = directory/(uri+'.json')
@@ -78,16 +81,23 @@ def verify(entry, split):
         fcntl.flock(guard,fcntl.LOCK_EX)
         if receipt.exists():
             row = json.loads(receipt.read_bytes())
-            assert row['url']==url and row['frames']==entry['frames'] and row['local_wav_sha256']==entry['sha256']
+            assert row['url'] in urls and row['frames']==entry['frames'] and row['local_wav_sha256']==entry['sha256']
             assert row['official_pcm_sha256']==row['local_pcm_sha256']==local_pcm and row['match']
             return row
-        with TemporaryFile() as wave:
-            download(url,wave)
-            length = wave.tell()
-            wave.seek(0)
-            digest = hashlib.file_digest(wave,'sha256').hexdigest()
-            wave.seek(0)
-            remote = digest_pcm(wave,entry['frames'])
+        for index,url in enumerate(urls):
+            with TemporaryFile() as wave:
+                try:
+                    download(url,wave)
+                except OSError:
+                    if index+1==len(urls):
+                        raise
+                    continue
+                length = wave.tell()
+                wave.seek(0)
+                digest = hashlib.file_digest(wave,'sha256').hexdigest()
+                wave.seek(0)
+                remote = digest_pcm(wave,entry['frames'])
+                break
         row = dict(session=uri,split=split,channel=channel,url=url,frames=entry['frames'],official_bytes=length,
                    official_wav_sha256=digest,local_wav_sha256=entry['sha256'],official_pcm_sha256=remote,
                    local_pcm_sha256=local_pcm,match=remote==local_pcm)

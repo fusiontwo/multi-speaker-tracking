@@ -241,7 +241,7 @@ python tools/run_community_benchmark.py sdm ihm ramc msdwild ava alimeeting voxc
 PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder_rsl.py "$r/outputs/new-phase-rsl"
 ```
 
-DiCoW의 회의 단위 실행은 원본 회의 전체와 그 화자를 한 번에 디코딩합니다. 마지막 단계에서 공식 집계 함수가 전체 단어 수와 오류 수로 tcpWER를 계산합니다. 중간 회의의 점수는 전체 결과표에서 제외합니다.
+위의 회의별 DiCoW 명령은 녹음 하나의 오류를 추적하는 진단 실행입니다. 전체 재현에는 아래의 배치 실행기를 사용합니다. 원래 manifest의 순서대로 화자 입력을 두 개씩 묶으며, 필요한 경우 다음 회의의 첫 화자와 같은 배치에서 디코딩합니다. 마지막 단계에서 공식 집계 함수가 전체 단어 수와 오류 수로 tcpWER를 계산합니다.
 
 아래 두 명령은 분할별 원본 cutset과 정렬된 화자 마스크가 준비된 뒤 10개 분할의 공식 디코더를 실행합니다. 완료된 그룹은 입력 지문과 결과 CSV를 확인하고 이어서 진행합니다.
 
@@ -255,14 +255,14 @@ python tools/run_dicow_primary.py aligned
 AMI 각 회의에 대해 입력 WAV와 cutset을 확인하고 별도 MeetEval 설치본으로 삽입·삭제·치환 수를 검산할 수 있습니다. 전체 분할의 두 번째 명령은 16개 회의의 추론과 공식 채점 파일이 모두 있는지 먼저 확인합니다.
 
 ```bash
-"$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --session EN2002a
-"$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --native --session EN2002a
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --native
 python tools/verify_dicow_decoder_inputs.py
-"$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py ihm oracle
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py ihm oracle --native
 # 두 환경의 전체 추론이 끝난 뒤 회의별 전사와 공식 오류 수를 비교합니다.
-"$r/env/dicow-paper/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --repeat
-"$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py ihm oracle --repeat
-python tools/compare_dicow_ami_runs.py ihm oracle
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --native --repeat
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py ihm oracle --native --repeat
+python tools/compare_dicow_ami_runs.py ihm oracle --native
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_mixture_references.py --pilot
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_mixture_references.py
 ```
@@ -454,6 +454,20 @@ python tools/spatex_figure2.py cuda
 python tools/spatex_figure2.py cpu
 ```
 
+SPATEX의 2–8마이크 matched 조건에서는 500개 혼합음과 정답으로 방위차와 5° 이내 보존율을 독립 평가합니다. 처음 공간 지표를 계산한 Python 3.8 환경과 별도의 Python 3.12 설치에서 CPU로 수행하며, 예측한 다채널 파형과 장면별 점수를 저장합니다.
+
+```bash
+python tools/spatex_figure2.py matched-pilot
+python tools/spatex_figure2.py matched-independent
+```
+
+LS-EEND에 입력한 AMI 헤드셋 WAV 34개의 배포 경로와 미러의 파일 SHA-256은 아래 명령으로 검산합니다. 두 번째 명령은 에든버러 배포처에서 파일을 받아 디코딩한 PCM까지 확인합니다.
+
+```bash
+.artifacts/env/data/bin/python tools/verify_ami_headset_manifest.py
+.artifacts/env/data/bin/python tools/verify_ami_origin.py --split both --channel ihm
+```
+
 아래 명령으로 두 Community-1 CPU 환경의 중간 출력, LS-EEND의 두 Kaldi 읽기 방식, Dixtral의 QA 입력 텐서를 대조할 수 있습니다. Community-1에는 새 출력 경로 두 개를 지정합니다. 당시 버전으로 구성한 환경의 패키지 목록은 실행 증거 압축 파일의 `logs/community-september-2025.freeze`에 있습니다.
 
 ```bash
@@ -624,4 +638,18 @@ r=$(realpath .artifacts)
 python tools/run_dixtral_asr.py lsmix-1 nsf ami-sdm lsmix-2 lsmix-3
 python tools/run_dixtral_asr.py lsmix-1 nsf ami-sdm lsmix-2 lsmix-3 --independent
 python tools/results.py --model dixtral
+```
+
+DiCoW의 배치 순서와 수정된 AMI·LibriSpeechMix 실행은 아래 명령으로 검증합니다. `--native`를 지정한 AMI 검산은 공식 manifest 순서로 처리한 결과를 읽습니다. 기존에 실행한 그룹 중 화자 조합과 입력이 같은 그룹은 `reused-group.json`에 출처를 남깁니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_batch_order.py
+python tools/verify_dicow_native_pair.py --prepare
+DICOW_COMPACT_CTC=1 "$r/env/dicow-paper/bin/python" recipes/dicow_batches.py \
+    "$r/data/manifests/librispeechmix/native-order-first-pair.jsonl.gz" "$r/outputs/dicow-native-order-pilot" --expected 2 --group-size 2
+python tools/verify_dicow_native_pair.py
+DICOW_COMPACT_CTC=1 python tools/run_dicow_primary.py oracle --datasets ami-ihm lsmix-1 --wait-inputs
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --native
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py ihm oracle --native
 ```

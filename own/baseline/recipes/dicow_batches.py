@@ -8,11 +8,16 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
+sys.path.insert(0,str(base/'tools'))
+from dicow_runs import cuts, native_path, verify_decoder_inputs
+from native_speaker_batches import native_batches
 parser=argparse.ArgumentParser()
 parser.add_argument('reference',type=Path)
 parser.add_argument('output',type=Path)
@@ -49,10 +54,17 @@ refs=read(args.reference)
 hyps=read(args.diarization) if args.diarization else None
 if hyps:assert set(hyps)==set(refs)
 dest=args.output.resolve()
+legacy=None
+if (dest/'cutsets.json').exists() and 'batch_order' not in json.loads((dest/'cutsets.json').read_text()):
+    legacy=dest
+    dest=native_path(dest)
+elif dest.name.endswith('-native'):
+    legacy=dest.with_name(dest.name.removesuffix('-native'))
 dest.mkdir(parents=True,exist_ok=True)
 writer_lock=(dest/'.decode.lock').open('a')
 fcntl.flock(writer_lock,fcntl.LOCK_EX)
-identity={'ref':file_sha(args.reference),'diar':file_sha(args.diarization) if hyps else None,'group_size':args.group_size}
+identity={'ref':file_sha(args.reference),'diar':file_sha(args.diarization) if hyps else None,'group_size':args.group_size,
+          'batch_order':'manifest order, two target speakers per evaluation batch'}
 lock=dest/'cutsets.json'
 if lock.exists():assert json.loads(lock.read_text())==identity
 else:lock.write_text(json.dumps(identity,indent=2)+'\n')
@@ -62,11 +74,12 @@ if (dest/'score.json').is_file():
     environment = Path(sys.executable).parent.parent.name
     assert verify_run(dest,args.reference,args.expected,environment,hyps is not None,args.diarization) is not None
     sys.exit(0)
-order=sorted(refs)
+inputs=list((hyps or refs).values())
+order=[row['id'] for row in inputs]
 all_scores=[]
 lease=None
-for start in range(0,len(order),args.group_size):
-    ids=order[start:start+args.group_size]
+for start,end in native_batches(inputs,args.group_size):
+    ids=order[start:end]
     expected={session(refs[k]) for k in ids}
     assert len(expected)==len(ids)
     work=dest/f'group-{start:05d}'
@@ -74,9 +87,36 @@ for start in range(0,len(order),args.group_size):
     attempts=sorted(work.glob('attempt-*'))
     successes=[p for p in attempts if (p/'completed.json').exists()]
     assert len(successes)<=1
+    if not successes and legacy:
+        donors=sorted((legacy/work.name).glob('attempt-*/completed.json'))
+        assert len(donors)<=1
+        if donors:
+            donor=donors[0].parent
+            original=donor/'reference.jsonl.gz'
+            rows=[refs[k] for k in ids]
+            if cuts(original)==rows and ((donor/'diarization.jsonl.gz').exists()==bool(hyps)) and (
+                    not hyps or cuts(donor/'diarization.jsonl.gz')==[hyps[k] for k in ids]):
+                verify_decoder_inputs(donor,original,rows,hyps)
+                runtime=json.loads((donor/'decode/runtime.json').read_text())
+                assert runtime['python']==sys.executable
+                assert runtime['weights']==json.loads((base/'locks/hub.json').read_bytes())['dicow']['revision']
+                assert runtime['git']==json.loads((base/'locks/sources.json').read_bytes())['ts-asr']['commit']
+                rec=json.loads(donors[0].read_text())
+                assert file_sha(donor/rec['report'])==rec['sha256']
+                with TemporaryDirectory(dir=work) as scratch:
+                    staged=Path(scratch)/'attempt'
+                    shutil.copytree(donor,staged,copy_function=os.link,symlinks=True)
+                    (staged/'reused-group.json').write_text(json.dumps(dict(original=str(donor),
+                        receipt_sha256=file_sha(donors[0]),reason='Identical ordered speaker batches, inputs and runtime.'))+'\n')
+                    target=work/f'attempt-{len(attempts)+1:03d}'
+                    staged.rename(target)
+                successes=[target]
     if successes:
         attempt=successes[0]
         receipt=json.loads((attempt/'completed.json').read_text())
+        assert cuts(attempt/'reference.jsonl.gz')==[refs[k] for k in ids]
+        if hyps:
+            assert cuts(attempt/'diarization.jsonl.gz')==[hyps[k] for k in ids]
     else:
         with ExitStack() as group:
             if args.whole_benchmark_lease:

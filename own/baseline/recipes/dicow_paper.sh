@@ -4,6 +4,12 @@ base=$(cd "$(dirname "$0")/.." && pwd -P)
 root=$(realpath "$base/.artifacts")
 ref=$(realpath "${1:?reference cutset}")
 out=${2:?new output directory}
+attempt=$(dirname "$out")
+group=$(dirname "$attempt")
+if [[ $(basename "$group") == group-* && -f "$(dirname "$group")/batch-order-superseded.json" ]]; then
+    echo "This run was superseded by manifest-ordered speaker batches." >&2
+    exit 74
+fi
 mkdir "$out"
 out=$(realpath "$out")
 python_bin=${DICOW_PYTHON:-$root/env/dicow-paper/bin/python}

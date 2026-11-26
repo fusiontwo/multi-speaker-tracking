@@ -1,6 +1,5 @@
 """Apply the public EMMA server's evaluator locally to its own AMI reference and raw-run decoder hypotheses."""
 import argparse
-import csv
 import hashlib
 import json
 from pathlib import Path
@@ -9,7 +8,7 @@ import tempfile
 
 import meeteval
 
-from dicow_runs import base, cuts, reference_path, root
+from dicow_runs import base, cuts, reference_path, root, scored_recordings
 from fetch_reference_assets import acquire
 
 parser = argparse.ArgumentParser()
@@ -17,6 +16,7 @@ parser.add_argument("channel", choices=("ihm", "sdm"))
 parser.add_argument("turns", choices=("oracle", "diar"))
 parser.add_argument("--session")
 parser.add_argument("--repeat", action="store_true")
+parser.add_argument("--native", action="store_true")
 args = parser.parse_args()
 acquire("emma-scorer")
 source = root / "docs/emma-scorer"
@@ -39,6 +39,8 @@ reference_hash = hashlib.sha256(reference.read_bytes()).hexdigest()
 assert reference_hash == entries[expected_path]
 run = (f"dicow-independent-ami-{args.channel}-{args.turns}" if args.repeat
        else f"dicow-ami-{args.channel}-{args.turns}-ctc")
+if args.native:
+    run += '-native'
 folder = root / "outputs" / run
 if not args.session:
     assert json.loads((folder / "score.json").read_bytes())["recordings"] == 16
@@ -58,12 +60,7 @@ assert len(selected) == (1 if args.session else 16)
 seen = {}
 hypotheses = []
 native = dict(errors=0, length=0, insertions=0, deletions=0, substitutions=0)
-for receipt in sorted(folder.glob("group-*/attempt-*/completed.json")):
-    meta = json.loads(receipt.read_bytes())
-    report = receipt.parent / meta["report"]
-    assert hashlib.sha256(report.read_bytes()).hexdigest() == meta["sha256"]
-    with report.open() as stream:
-        row, = csv.DictReader(stream)
+for _,report,_,row in scored_recordings(folder):
     uid = row["session_id"]
     public_id = names[uid]
     if public_id not in selected:

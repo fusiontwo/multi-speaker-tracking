@@ -61,12 +61,12 @@ def directory(device):
     return root/'outputs'/('spatex-figure2-'+device)
 
 
-def verify_offset(folder, count, offset, python, full_wave_readback=False):
-    result = folder/'spatex_variable'/subset
+def verify_offset(folder, count, offset, python, full_wave_readback=False, scene_dir=scenes):
+    result = folder/'spatex_variable'/scene_dir.name
     manifest = read(result/'manifest.json')
     assert manifest['num_samples'] == count and manifest['offsets_deg'] == [offset]
     assert manifest['estimator'] == 'srp_phat' and manifest['signal_metric_scope'] == 'reference_channel_0'
-    assert not manifest['use_amp'] and Path(manifest['testset']) == scenes
+    assert not manifest['use_amp'] and Path(manifest['testset']) == scene_dir
     assert Path(manifest['checkpoint']) == checkpoint and manifest['checkpoint_epoch'] == 85 and sha(checkpoint) == checkpoint_hash
     cache = Path(manifest['label_cache'])
     assert read(cache.with_suffix('.json'))['num_samples'] == count
@@ -80,8 +80,11 @@ def verify_offset(folder, count, offset, python, full_wave_readback=False):
     ids = {r['sample_id'] for r in items}
     assert len(ids) == len(items) == count and ids == recorded['outputs'].keys()
     assert ids == {f'{i:06d}' for i in range(count)}
-    assert all(float(r['doa_offset_deg']) == offset and r['subset'] == subset and
-               int(r['n_valid_mics']) == 4 and Path(r['checkpoint']) == checkpoint for r in items)
+    for r in items:
+        meta = read(scene_dir/'meta'/(r['sample_id']+'.json'))
+        assert float(r['doa_offset_deg']) == offset and r['subset'] == scene_dir.name
+        assert int(r['n_valid_mics']) == meta['n_valid_mics'] == len(meta['mic_xyz'])
+        assert Path(r['checkpoint']) == checkpoint
     if full_wave_readback:
         for uid in ids:
             assert sha(wav/(uid+'.npz')) == recorded['outputs'][uid]['file_sha256']
@@ -90,6 +93,10 @@ def verify_offset(folder, count, offset, python, full_wave_readback=False):
                   DOA_drift_deg=statistics.mean(valid))
     assert int(summary['n_samples']) == count and int(summary['n_valid']) == len(valid)
     assert all(math.isclose(v, float(summary[metrics[k]]), abs_tol=1e-8) for k,v in values.items())
+    if scene_dir.name=='3_var_match':
+        share = sum(d<=5. for d in valid)/len(valid)
+        assert math.isclose(share,float(summary['pres_at_5deg']),abs_tol=1e-12)
+        values['Pres_at_5_percent'] = 100*share
     return dict(count=count, valid=len(valid), values=values, per_scene_sha256=sha(result/'per_sample.csv'),
                 summary_sha256=sha(result/'summary.csv'), manifest_sha256=sha(result/'manifest.json'),
                 output_receipts_sha256=sha(wav/'recordings.json'), label_cache_sha256=sha(cache))
@@ -114,10 +121,55 @@ def measured_magnitudes(device):
     return result
 
 
-def measure(device):
-    folder = directory(device)
+def matched_comparison(folder, count):
+    scene_dir = scenes.with_name('3_var_match')
+    primary = root/'outputs/spatex-doa/spatex_variable/3_var_match'
+    second = folder/'offset-+0'
+    independent = second/'spatex_variable/3_var_match'
+    python = root/'env/spatex-gpu/bin/python'
+    proof = verify_offset(second,count,0,python,scene_dir=scene_dir)
+    assert proof == read(second/'completed.json')
+    settings = [read(p/'manifest.json') for p in (primary,independent)]
+    for key in settings[0].keys() | settings[1].keys():
+        if key not in ('label_cache','num_samples'):
+            assert settings[0][key]==settings[1][key],key
+    assert settings[0]['num_samples']==500 and settings[1]['num_samples']==count
+    assert settings[0]['label_cache']!=settings[1]['label_cache']
+    first_log = root/'logs/spatex-doa.log'
+    assert str(root/'env/spatex/lib/python3.8/site-packages/torch/') in first_log.read_text()
+    tables = []
+    for path in (primary,independent):
+        with (path/'per_sample.csv').open() as stream:
+            rows = list(csv.DictReader(stream))
+        table = {r['sample_id']:r for r in rows}
+        assert len(table)==len(rows)
+        tables.append(table)
+    assert set(tables[0])=={f'{i:06d}' for i in range(500)}
+    assert set(tables[1])=={f'{i:06d}' for i in range(count)}
+    records = []
+    observed = read(second/'waveforms/recordings.json')['outputs']
+    for uid,b in sorted(tables[1].items()):
+        a = tables[0][uid]
+        for key in ('sample_key','true_azim_deg','n_valid_mics','geometry_type','array_rank_xy','doa_error_mode'):
+            assert a[key]==b[key],(uid,key)
+        record = dict(scene=uid,microphones=int(b['n_valid_mics']),waveform_sha256=observed[uid]['file_sha256'])
+        for key in ('label_est_azim_deg','output_est_azim_deg','doa_drift_deg',metrics['SI_SNRi_dB']):
+            record[key] = [float(r[key]) if r[key] and math.isfinite(float(r[key])) else None for r in (a,b)]
+        records.append(record)
+    return dict(count=count, scope='full regenerated matched split' if count==500 else 'one-scene pilot',
+                primary_csv_sha256=sha(primary/'per_sample.csv'),independent_csv_sha256=sha(independent/'per_sample.csv'),
+                primary_log_sha256=sha(first_log),independent_command_sha256=sha(second/'command.json'),
+                input_manifest_sha256=sha(folder/'command.json'),checkpoint_sha256=checkpoint_hash,
+                independent=proof['values'],recordings=records)
+
+
+def measure(device, matched=False, count=500):
+    scene_dir = scenes.with_name('3_var_match') if matched else scenes
+    folder = root/'outputs'/'spatex-matched-doa-independent' if matched else directory(device)
+    if count==1:
+        folder = folder.with_name(folder.name+'-pilot')
     folder.mkdir(exist_ok=True)
-    python = root/'env'/('spatex-gpu' if device=='cuda' else 'spatex')/'bin/python'
+    python = root/'env'/('spatex-gpu' if matched or device=='cuda' else 'spatex')/'bin/python'
     env = dict(os.environ, OMP_NUM_THREADS='1', MKL_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1')
     revision = read(base/'locks/sources.json')['spatex']['commit']
     assert subprocess.check_output(['git','-C',source,'rev-parse','HEAD'],text=True).strip()==revision
@@ -125,7 +177,7 @@ def measure(device):
     assert sha(checkpoint)==checkpoint_hash
     with (folder/'.run.lock').open('a') as guard:
         fcntl.flock(guard,fcntl.LOCK_EX)
-        inputs = {str(p.relative_to(scenes)):sha(p) for p in sorted(scenes.rglob('*')) if p.is_file()}
+        inputs = {str(p.relative_to(scene_dir)):sha(p) for p in sorted(scene_dir.rglob('*')) if p.is_file()}
         for part in ('mixture','target','enrollment','meta'):
             assert sum(k.startswith(part+'/') for k in inputs)==500
         identity = dict(python=str(python), source_commit=revision, checkpoint_sha256=checkpoint_hash, files=inputs)
@@ -134,35 +186,40 @@ def measure(device):
             assert read(origin)==identity
         else:
             write(origin,identity)
-        common = ['--project_root',source,'--testset',scenes,'--num_samples','500','--label_cache',folder/'labels.csv',
-                  '--device','cuda:0' if device=='cuda' else 'cpu','--n_workers','0','--batch_size','2']
+        common = ['--project_root',source,'--testset',scene_dir,'--num_samples',str(count),'--label_cache',folder/'labels.csv',
+                  '--device','cuda:0' if device=='cuda' else 'cpu','--n_workers','0','--batch_size',str(min(2,count))]
         if not (folder/'labels.json').is_file():
-            with (root/'logs'/f'spatex-figure2-{device}-labels.log').open('a') as log:
+            with (root/'logs'/(folder.name+'-labels.log')).open('a') as log:
                 subprocess.run([python,'-m','src.training.eval_doa_preservation','--build_label_cache','--output_root',folder,*common],
                                cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-        for offset in offsets:
+        for offset in ((0,) if matched else offsets):
             dest = folder/f'offset-{offset:+d}'
             dest.mkdir(exist_ok=True)
             receipt = dest/'completed.json'
             if receipt.is_file():
-                assert read(receipt) == verify_offset(dest,500,offset,python)
-                continue
-            cmd = list(map(str,[python,base/'recipes/spatex_figure2.py','spatex_variable','--offsets',offset,
-                                '--pretrain_path',checkpoint,'--output_root',dest,*common]))
-            write(dest/'command.json',dict(command=cmd,source_commit=revision,input_manifest_sha256=sha(origin)))
-            with (root/'logs'/f'spatex-figure2-{device}-{offset:+d}.log').open('a') as log, (root/'large-gpu.lock').open('a') as gpu:
-                if device=='cuda':
-                    fcntl.flock(gpu,fcntl.LOCK_EX)
-                subprocess.run(cmd,cwd=source,env=dict(env,SPATEX_WAVEFORMS=str(dest/'waveforms')),
-                               stdout=log,stderr=subprocess.STDOUT,check=True)
-            write(receipt,verify_offset(dest,500,offset,python,full_wave_readback=True))
+                assert read(receipt) == verify_offset(dest,count,offset,python,scene_dir=scene_dir)
+                if not matched:
+                    continue
+            else:
+                cmd = list(map(str,[python,base/'recipes/spatex_figure2.py','spatex_variable','--offsets',offset,
+                                    '--pretrain_path',checkpoint,'--output_root',dest,*common]))
+                write(dest/'command.json',dict(command=cmd,source_commit=revision,input_manifest_sha256=sha(origin)))
+                with (root/'logs'/f'{folder.name}-{offset:+d}.log').open('a') as log, (root/'large-gpu.lock').open('a') as gpu:
+                    if device=='cuda':
+                        fcntl.flock(gpu,fcntl.LOCK_EX)
+                    subprocess.run(cmd,cwd=source,env=dict(env,SPATEX_WAVEFORMS=str(dest/'waveforms')),
+                                   stdout=log,stderr=subprocess.STDOUT,check=True)
+                write(receipt,verify_offset(dest,count,offset,python,full_wave_readback=True,scene_dir=scene_dir))
+            if matched:
+                write(evidence/(folder.name+'.json'),matched_comparison(folder,count))
             print(device,offset,read(receipt)['values'],flush=True)
-            subprocess.run([sys.executable,base/'tools/results.py','--model','spatex'],check=True)
+            if count==500:
+                subprocess.run([sys.executable,base/'tools/results.py','--model','spatex'],check=True)
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action', choices=('targets','pilot-check','cpu','cuda'))
+    p.add_argument('action', choices=('targets','pilot-check','cpu','cuda','matched-pilot','matched-independent'))
     action = p.parse_args().action
     if action == 'targets':
         write(evidence/'spatex-figure2-targets.json',published())
@@ -170,5 +227,7 @@ if __name__ == '__main__':
         outcome = verify_offset(root/'outputs/spatex-figure2-pilot',1,5,root/'env/spatex/bin/python',True)
         write(evidence/'spatex-figure2-pilot.json',outcome)
         print(outcome)
+    elif action.startswith('matched-'):
+        measure('cpu',matched=True,count=1 if action=='matched-pilot' else 500)
     else:
         measure(action)

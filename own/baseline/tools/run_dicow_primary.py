@@ -5,7 +5,7 @@ import os
 import subprocess
 import time
 
-from dicow_runs import aligned_path, base, conditions, reference_path, restore_noise_inputs, root, verify_run
+from dicow_runs import aligned_path, audit_native_ami, base, conditions, native_path, reference_path, restore_noise_inputs, root, verify_run
 
 parser = argparse.ArgumentParser()
 parser.add_argument('mode', choices=('oracle', 'aligned-meetings', 'aligned'))
@@ -22,7 +22,7 @@ for _, suffix, n, _, _, stem in conditions:
     if args.mode == 'aligned-meetings' and suffix not in ('ami-ihm', 'nsf'):
         continue
     ref = reference_path(stem)
-    dest = root / 'outputs' / f"dicow-{suffix}-{'diar' if mask else 'oracle'}-ctc"
+    dest = native_path(root / 'outputs' / f"dicow-{suffix}-{'diar' if mask else 'oracle'}-ctc")
     if verify_run(dest, ref, n, 'dicow-paper', mask) is not None:
         continue
     cmd = [decoder, base / 'recipes/dicow_batches.py', ref, dest, '--expected', str(n),
@@ -44,4 +44,6 @@ for _, suffix, n, _, _, stem in conditions:
         cmd.extend(['--diarization', aligned])
     with (root / 'logs' / (dest.name + '.log')).open('a') as log:
         subprocess.run(cmd, cwd=base, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-    verify_run(dest, ref, n, 'dicow-paper', mask)
+    assert verify_run(dest, ref, n, 'dicow-paper', mask) is not None
+    audit_native_ami(suffix,mask)
+    subprocess.run(['python',base/'tools/results.py','--model','dicow'],check=True)
