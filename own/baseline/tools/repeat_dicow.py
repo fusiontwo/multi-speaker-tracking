@@ -57,7 +57,9 @@ while jobs:
             continue
         name='dicow-independent-'+suffix+'-'+('diar' if mask else 'oracle')
         dest=native_path(root/'outputs'/name)
-        if verify_run(dest,ref,n,'dicow-independent',mask) is not None:continue
+        if verify_run(dest,ref,n,'dicow-independent',mask) is not None:
+            audit_native_ami(suffix,mask,repeat=True)
+            continue
         restore_noise_inputs(suffix, ref, decoder)
         cmd=[decoder,base/'recipes/dicow_batches.py',ref,dest,'--expected',n,'--group-size',1 if n<=160 else 32]
         if suffix in ('ami-ihm','ami-sdm'):

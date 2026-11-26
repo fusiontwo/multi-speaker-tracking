@@ -53,6 +53,27 @@ def export(evidence):
                 'Author evaluation mask and silence convention unconfirmed',source,mode['active'],
                 repeat['independent'][mode['mode']][field] if repeat else None, repeat_name if repeat else None)
 
+    dev_name = 'phase-rsl-dev-appendix-directions.json'
+    dev_repeat = 'phase-rsl-dev-independent.json'
+    if (evidence/'inputs'/dev_name).is_file():
+        dev = read(dev_name)
+        paired = read(dev_repeat) if (evidence/'inputs'/dev_repeat).is_file() else None
+        assert not dev['pilot'] and dev['source_speech_members']==dev['recordings']+dev['unavailable']
+        if paired:
+            assert not paired['pilot'] and paired['primary']==dev
+        for key, data in [('all available positions',dev),('paper_10_degree_positions',dev['source_angle_groups']['paper_10_degree_positions'])]:
+            other = paired['repeat'] if paired else None
+            if other and key!='all available positions':
+                other=other['source_angle_groups'][key]
+            for mode in data['modes']:
+                index=mode['mode']
+                for metric,unit,target,field in [('MAE','degrees',4.33,'direction_given_speech_MAE_deg'),
+                                                 ('Acc@10','percent',95.54,'direction_given_speech_accuracy_percent')]:
+                    add('phasecoder','RSL2019 dev',f'{key}, WebRTC VAD mode {index}, conditional direction',
+                        data['recordings'],metric,unit,target,mode[field],
+                        'Four-channel recordings available in the source archive. Paper speech masks and exact roster unverified.',
+                        dev_name,mode['speech_frames'],other['modes'][index][field] if other else None,dev_repeat if other else None)
+
     source = 'phase-locata-appendix-directions.json'
     r = read(source)
     assert len(r['per_recording'])==31

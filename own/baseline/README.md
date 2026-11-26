@@ -199,9 +199,9 @@ PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder
 
 cut="$r/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset"
 "$r/env/dixtral/bin/python" "$r/src/dixtral/utils/populate_cutset.py" --split eval --qa_dir "$r/data/nsf-qa/qa_annotations" --summary_dir "$r/data/nsf-qa/qa_annotations/summaries" --cutset_path "$cut.jsonl.gz" --output_cutset "${cut}_qa.jsonl.gz"
-"$r/env/dixtral/bin/python" recipes/dixtral_summary.py "${cut}_qa.jsonl.gz" "$r/outputs/new-dixtral-summary"
-"$r/env/dixtral/bin/python" recipes/dixtral_rouge.py "$r/outputs/new-dixtral-summary"
-"$r/env/dixtral-gpu/bin/python" recipes/dixtral_summary.py "${cut}_qa.jsonl.gz" "$r/outputs/new-dixtral-table4-qa" --device cuda --encoder-batch 1 --qa
+python tools/dixtral_qa_native.py plan
+python tools/run_dixtral_qa.py
+python tools/repeat_dixtral.py
 
 python tools/audit_ramc_reference.py
 "$r/env/data/bin/python" tools/check_diarizen_test_splits.py
@@ -401,7 +401,7 @@ python tools/verify_moss_movie_errors.py
 python tools/verify_msd_reference_releases.py
 ```
 
-Dixtral의 독립 실행은 `bash recipes/frozen_environment.sh dixtral-gpu dixtral-independent`로 환경을 준비합니다. `python tools/repeat_dixtral.py`는 758개 요약의 첫 전체 평가가 끝나면 별도 환경에서 같은 원음을 모두 CUDA로 다시 디코딩합니다. 첫 실행에는 CPU에서 처리한 96건이 포함됩니다.
+Dixtral의 독립 환경은 `bash recipes/frozen_environment.sh dixtral-gpu dixtral-independent`로 준비합니다. `python tools/run_dixtral_qa.py`와 `python tools/repeat_dixtral.py`는 각각 공식 네 문항 배치로 첫 실행과 독립 실행을 수행합니다. 독립 실행은 첫 환경의 전체 요약 결과가 생성된 뒤 시작합니다.
 
 Dixtral의 공식 QA 평가 명령은 `+decode_qa=qa_ft`입니다. 아래 명령은 원 배포 순서의 1428–1431번 네 문항을 CPU로 시험한 후 GPU에서 전체 요약과 내용·감정·성별 질문을 수행합니다. 두 환경 모두 요약에 해당하는 1,516개 배치를 먼저 평가하여 160개 원음과 758개 요약의 다섯 참조를 모두 보존합니다. 공개된 정답으로 계산하는 요약 ROUGE-L과 별도로, 세 QA 정확도에는 원 논문의 판정 프롬프트와 질문 목록이 필요합니다. [공식 QA 설정](https://github.com/BUTSpeechFIT/Dixtral/blob/5f5a57f1b99cea3d5cb3bedd80f0efd470b0e453/configs/decode_qa/qa_ft.yaml)
 
@@ -598,6 +598,10 @@ DiCoW는 각 회의 또는 혼합음 묶음의 완료 기록과 오류 수를 �
 python tools/run_dicow_primary.py oracle --wait-inputs
 python tools/run_dicow_primary.py aligned --wait-inputs
 JAX_PLATFORMS=cpu "$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py rsl_dev "$r/outputs/phase-rsl-dev-fractional" --fractional-pcm --restore-test-inputs
+"$r/env/phasecoder/bin/python" recipes/phasecoder_rsl_dev_summary.py "$r/outputs/phase-rsl-dev-fractional" --appendix-grid
+JAX_PLATFORMS=cpu "$r/env/phasecoder-independent/bin/python" recipes/phasecoder_release_layout.py rsl_dev "$r/outputs/phase-rsl-dev-fractional-independent" --fractional-pcm
+"$r/env/phasecoder-independent/bin/python" recipes/phasecoder_rsl_dev_summary.py "$r/outputs/phase-rsl-dev-fractional-independent" --appendix-grid
+"$r/env/phasecoder-independent/bin/python" tools/verify_phase_dev_repeat.py
 ```
 
 `python tools/results.py --model nemotron`은 해당 모델의 현재 원음 실행 기록을 전부 재검증해 결과표를 갱신합니다. 다른 모델의 행은 이번 재구축에서 마지막으로 검증한 측정값을 유지합니다. 전체 검증에는 인수 없이 `python tools/results.py`를 사용합니다.
@@ -640,10 +644,11 @@ python tools/run_dixtral_asr.py lsmix-1 nsf ami-sdm lsmix-2 lsmix-3 --independen
 python tools/results.py --model dixtral
 ```
 
-DiCoW의 배치 순서와 수정된 AMI·LibriSpeechMix 실행은 아래 명령으로 검증합니다. `--native`를 지정한 AMI 검산은 공식 manifest 순서로 처리한 결과를 읽습니다. 기존에 실행한 그룹 중 화자 조합과 입력이 같은 그룹은 `reused-group.json`에 출처를 남깁니다.
+DiCoW의 배치 순서와 수정된 AMI·LibriSpeechMix 실행은 아래 명령으로 검증합니다. `--native`를 지정한 AMI 검산은 보존한 manifest의 순서를 따르는 공식 로더로 처리한 결과를 읽습니다. LibriSpeechMix는 저자 준비 명령을 다시 실행하면 화자 배치가 달라질 수 있어 두 환경 모두 같은 manifest를 읽습니다. 기존에 실행한 그룹 중 화자 조합과 입력이 같은 그룹은 `reused-group.json`에 출처를 남깁니다.
 
 ```bash
 r=$(realpath .artifacts)
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_cutset_generation.py
 "$r/env/dicow-paper/bin/python" tools/verify_dicow_batch_order.py
 python tools/verify_dicow_native_pair.py --prepare
 DICOW_COMPACT_CTC=1 "$r/env/dicow-paper/bin/python" recipes/dicow_batches.py \

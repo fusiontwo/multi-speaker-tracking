@@ -35,7 +35,7 @@ url, size, expected_md5 = SOURCES["rsl2019"]
 coords = microphone_positions(args.output, args.odas_frame)
 geometry = phasecoder_model.arbitrary_mic_geometry_embeddings(coords)
 model = checkpoint_utils.load_model()
-stream = OrderedRanges(url, size)
+stream = OrderedRanges(url, size, block_bytes=1<<20, workers=1) if args.pilot else OrderedRanges(url, size)
 test_dir = (base/'.artifacts').resolve()/'data/rsl2019-origin'
 test_files = {}
 if args.restore_test_inputs:
@@ -66,8 +66,9 @@ with sqlite3.connect(database) as db:
         if previous != identity:
             compatible = {"7b1132999c46326ae16d504e14e11b62329cf7188a9b0a1055071c30f1fc3429",
                           "785fe5fe10e301e8ac23cf50aca49eb991600d50afa92913bada7cd34b3adc23"}
-            old_development_recipe = "6c549dfa43df34946049fd2fe924c68af298ea8e92c016e9c11d5bcedcf3270c"
-            assert previous['recipe_sha256']==old_development_recipe or (
+            old_development_recipes = {"6c549dfa43df34946049fd2fe924c68af298ea8e92c016e9c11d5bcedcf3270c",
+                                       "772f3bc89e4b2af28ec79588990f589e764c50e60a4ba59e57c41042027b9c1d"}
+            assert previous['recipe_sha256'] in old_development_recipes or (
                 not args.fractional_pcm and previous['recipe_sha256'] in compatible)
             assert previous==dict(identity,recipe_sha256=previous['recipe_sha256'])
             # Only manifest coverage handling and an opt-in frontend changed since these releases.

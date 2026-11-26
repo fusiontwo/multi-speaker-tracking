@@ -1,6 +1,7 @@
 """Validate a complete paper-decoder run from its reference cuts, hypotheses, runtime and error counts."""
 from collections import Counter
 import csv
+import fcntl
 import gzip
 import hashlib
 import json
@@ -55,9 +56,20 @@ def audit_native_ami(suffix,mask,repeat=False):
         return
     channel=suffix.removeprefix('ami-')
     mode='diar' if mask else 'oracle'
+    if repeat:
+        audit_native_ami(suffix,mask)
+    name=f'dicow-independent-{suffix}-{mode}-native' if repeat else f'dicow-{suffix}-{mode}-ctc-native'
     scorer=root/'env'/('dicow-paper' if repeat else 'dicow-independent')/'bin/python'
-    for name in ('verify_dicow_ami_scores.py','verify_dicow_emma_score.py'):
-        subprocess.run([scorer,base/'tools'/name,channel,mode,'--native',*(['--repeat'] if repeat else [])],check=True)
+    folder=root/'outputs'/name
+    with (folder/'.audit.lock').open('a') as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX)
+        for script,tag in [('verify_dicow_ami_scores.py','word-errors'),('verify_dicow_emma_score.py','emma-score')]:
+            evidence=base/'evidence/inputs'/f'{name}-all-{tag}.json'
+            if evidence.exists():
+                saved=json.loads(evidence.read_bytes())
+                assert saved['run']==name and saved['recordings']==16
+                continue
+            subprocess.run([scorer,base/'tools'/script,channel,mode,'--native',*(['--repeat'] if repeat else [])],check=True)
     if repeat:
         subprocess.run([scorer,base/'tools/compare_dicow_ami_runs.py',channel,mode,'--native'],check=True)
 

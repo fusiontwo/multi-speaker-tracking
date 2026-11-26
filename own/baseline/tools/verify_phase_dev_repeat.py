@@ -1,0 +1,88 @@
+"""Compare two independent PhaseCoder RSL2019 development decodes directly from their per-recording databases."""
+import argparse
+import hashlib
+from itertools import zip_longest
+import json
+from pathlib import Path
+import sqlite3
+import zlib
+
+import numpy as np
+
+base = Path(__file__).resolve().parents[1]
+root = (base/'.artifacts').resolve()
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def compare(pilot):
+    tag = '-pilot' if pilot else ''
+    first = root/'outputs'/('phase-rsl-dev-fractional'+tag)
+    second = root/'outputs'/('phase-rsl-dev-fractional-independent'+tag)
+    config = read(second/'command.json')
+    assert config['python'] == str(root/'env/phasecoder-independent/bin/python')
+    assert config['source_commit'] == read(base/'locks/sources.json')['phasecoder']['commit']
+    assert config['checkpoint_files'] == {f:v['sha256'] for f,v in read(base/'locks/git-weights.json')['phasecoder'].items()}
+    assert config['fractional_pcm'] and config['pilot'] == pilot
+    geometry = read(first/'array-geometry.json')
+    assert geometry == read(second/'array-geometry.json')
+    layout = read(first/'layout.json')
+    assert layout == read(second/'layout.json') and config['model_sha256'] == layout['model_sha256']
+    coverage = read(first/'recordings.json')
+    assert coverage == read(second/'recordings.json') and coverage['archive_verified'] == (not pilot)
+    configs = [read(f/'configuration.json') for f in (first,second)]
+    assert all(c['fractional_pcm'] and c['pilot']==pilot for c in configs)
+    assert {k:v for k,v in configs[0].items() if k!='recipe_sha256'} == {k:v for k,v in configs[1].items() if k!='recipe_sha256'}
+    metrics = [read(f/'webrtc-diagnostic.json') for f in (first,second)]
+    databases = [f/'probabilities.sqlite3' for f in (first,second)]
+    assert not databases[0].samefile(databases[1])
+    for path, score in zip(databases,metrics):
+        with path.open('rb') as stream:
+            assert hashlib.file_digest(stream,'sha256').hexdigest() == score['database_sha256']
+        assert score['source_speech_members'] == coverage['source_speech_members']
+    assert metrics[0]['angle_bins_degrees'] == metrics[1]['angle_bins_degrees'] == list(range(-180,181,10))
+    manifest_digest = hashlib.sha256()
+    changed = masks_changed = count = frames = 0
+    maximum = 0.0
+    example = None
+    query = ('SELECT member,raw_sha,frames,azimuth,probability_sha,probabilities,webrtc_center_masks '
+             'FROM recordings ORDER BY member')
+    with sqlite3.connect(databases[0].as_uri()+'?mode=ro', uri=True) as a, sqlite3.connect(databases[1].as_uri()+'?mode=ro', uri=True) as b:
+        for x,y in zip_longest(a.execute(query), b.execute(query)):
+            assert x is not None and y is not None and x[:4]==y[:4]
+            arrays = []
+            for row in (x,y):
+                raw = zlib.decompress(row[5])
+                assert hashlib.sha256(raw).hexdigest()==row[4]
+                prob = np.frombuffer(raw,dtype='<f4').reshape(row[2],38)
+                assert np.isfinite(prob).all()
+                arrays.append(prob)
+            delta = float(np.abs(arrays[0]-arrays[1]).max())
+            changed += int(np.count_nonzero(arrays[0]!=arrays[1]))
+            masks_changed += int(x[6]!=y[6])
+            count += 1
+            frames += x[2]
+            if example is None or delta>maximum:
+                maximum=delta
+                example=dict(member=x[0],raw_sha256=x[1],frames=x[2],probability_sha256=[x[4],y[4]])
+            manifest_digest.update((json.dumps([*x[:5],y[4]],separators=(',',':'))+'\n').encode())
+    assert count==coverage['recordings'] and frames==coverage['frames'] and frames>0
+    assert coverage['source_speech_members']==count+len(coverage['missing_four_channel_inputs'])
+    report=dict(pilot=pilot,members=coverage['source_speech_members'],inferred=count,frames=frames,probabilities=38*frames,
+                changed_probabilities=changed,maximum_absolute_difference=maximum,recordings_with_different_speech_masks=masks_changed,
+                example=example,per_recording_hashes_sha256=manifest_digest.hexdigest(),independent=config,
+                missing_four_channel_inputs=coverage['missing_four_channel_inputs'],
+                primary=metrics[0],repeat=metrics[1],protocol='Author speech masks and exact development roster unverified.')
+    target=base/'evidence/inputs'/('phase-rsl-dev-independent'+tag+'.json')
+    pending=target.with_suffix('.pending')
+    pending.write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+    pending.replace(target)
+    print(f'{count} raw recordings, {frames*38} probabilities, {changed} different.')
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--pilot',action='store_true')
+    compare(parser.parse_args().pilot)

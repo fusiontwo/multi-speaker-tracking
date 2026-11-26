@@ -19,12 +19,15 @@ SOURCES={
 def fetch_range(url,size,offset,last):
     received=bytearray()
     stalled=0
+    endpoints=[url]
+    if url==SOURCES['rsl2019'][0]:
+        endpoints.append('https://zenodo.org/api/records/4925958/files/RSL2019.tar.gz/content')
     while offset+len(received)<=last:
         first=offset+len(received)
         end=min(last,first+(1<<20)-1) if stalled else last
         prior=len(received)
         try:
-            with requests.get(url,params={'part':first,'bytes':end-first+1},
+            with requests.get(endpoints[stalled%len(endpoints)],params={'part':first,'bytes':end-first+1},
                               headers={'Range':f'bytes={first}-{end}','Accept-Encoding':'identity'},
                               timeout=(20,120),stream=True) as res:
                 res.raise_for_status()
@@ -47,16 +50,17 @@ def fetch_range(url,size,offset,last):
 
 
 class OrderedRanges(io.RawIOBase):
-    def __init__(self,url,size):
+    def __init__(self,url,size,block_bytes=8<<20,workers=8):
         self.url,self.size=url,size
+        self.block_bytes=block_bytes
         self.sha=hashlib.sha256()
         self.md5=hashlib.md5()
-        self.pool=ThreadPoolExecutor(8)
-        self.offsets=iter(range(0,size,8<<20))
-        self.jobs=[self.pool.submit(self.fetch,offset) for offset in islice(self.offsets,8)]
+        self.pool=ThreadPoolExecutor(workers)
+        self.offsets=iter(range(0,size,block_bytes))
+        self.jobs=[self.pool.submit(self.fetch,offset) for offset in islice(self.offsets,workers)]
         self.pending=memoryview(b'')
     def fetch(self,offset):
-        return fetch_range(self.url,self.size,offset,min(self.size,offset+(8<<20))-1)
+        return fetch_range(self.url,self.size,offset,min(self.size,offset+self.block_bytes)-1)
     def readable(self):return True
     def readinto(self,dest):
         if not self.pending:

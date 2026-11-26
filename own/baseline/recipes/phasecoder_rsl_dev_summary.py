@@ -75,4 +75,11 @@ assert sum(group_frames) == total_frames
 with database.open('rb') as stream:
     report['database_sha256'] = hashlib.file_digest(stream, 'sha256').hexdigest()
 (args.run / 'webrtc-diagnostic.json').write_text(json.dumps(report, indent=2) + '\n')
+base = Path(__file__).resolve().parents[1]
+if args.appendix_grid and not args.pilot and args.run.resolve()==(base/'.artifacts/outputs/phase-rsl-dev-fractional').resolve():
+    assert coverage['archive_verified'] and json.loads((args.run/'configuration.json').read_text())['fractional_pcm']
+    target = base/'evidence/inputs/phase-rsl-dev-appendix-directions.json'
+    pending = target.with_suffix('.pending')
+    pending.write_text(json.dumps(report,indent=2)+'\n')
+    pending.replace(target)
 print(report['recordings'], total_frames, summary)

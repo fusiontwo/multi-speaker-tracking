@@ -24,6 +24,7 @@ for _, suffix, n, _, _, stem in conditions:
     ref = reference_path(stem)
     dest = native_path(root / 'outputs' / f"dicow-{suffix}-{'diar' if mask else 'oracle'}-ctc")
     if verify_run(dest, ref, n, 'dicow-paper', mask) is not None:
+        audit_native_ami(suffix,mask)
         continue
     cmd = [decoder, base / 'recipes/dicow_batches.py', ref, dest, '--expected', str(n),
            '--group-size', '1' if n <= 160 else '32']

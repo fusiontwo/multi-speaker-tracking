@@ -685,6 +685,8 @@ for metric,target in selected('dixtral',[('content_accuracy',73.0),('emotion_acc
         status='NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-target)>.1 else 'AWAITING_INDEPENDENT_RUN'
         if status=='AWAITING_INDEPENDENT_RUN' and rep is not None:
             status='PROTOCOL_UNVERIFIED' if abs(rep-target)<=.1 else 'INDEPENDENT_MISMATCH'
+        if native is None and val is not None:
+            status='PROTOCOL_UNVERIFIED'
         note=decoding_note+' Table 4 specifies the maximum of five ROUGE-L references. Original tokenizer, stemming and aggregation implementation are unconfirmed.'
     else:
         status='BLOCKED'
@@ -751,7 +753,7 @@ for corpus,suffix,n,ref,diar,stem in selected('dicow',conditions):
         mask=condition=='DiariZen'
         folder=primary_path(suffix,mask)
         second=OUT/('dicow-independent-'+suffix+'-'+('diar' if mask else 'oracle'))
-        if (native_path(second)/'score.json').is_file():
+        if folder.name.endswith('-native'):
             second=native_path(second)
         val=verify_run(folder,reference_path(stem),n,'dicow-paper',mask)
         rep=verify_run(second,reference_path(stem),n,'dicow-independent',mask)
@@ -780,12 +782,24 @@ for corpus,suffix,n,ref,diar,stem in selected('dicow',conditions):
             if status=='AWAITING_INDEPENDENT_RUN':
                 status='FULLY_REPRODUCED' if abs(rep-t)<=.1 else 'INDEPENDENT_MISMATCH'
         note='Training repository beam=5 CTC=0.2.'
+        if suffix.startswith('lsmix-'):
+            note+=' Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs\' evaluation order. The authors\' exact run order is unknown.'
         for measurement,location,repeat in [(val,folder,False),(rep,second,True)]:
             if measurement is not None:
                 layout=batch_layout(location,aligned_path(suffix,repeat) if mask else reference_path(stem),mask)
                 if not layout['order_matches']:
                     status='PROTOCOL_UNVERIFIED'
                     note+=f" {location.name} retained {layout['matching_batches']}/{layout['expected_batches']} original ordered speaker pairs."
+        if status=='FULLY_REPRODUCED' and suffix in ('ami-ihm','ami-sdm'):
+            tag='diar' if mask else 'oracle'
+            agreement=BASE/'evidence/inputs'/f'dicow-{suffix}-{tag}-native-paired.json'
+            if not agreement.is_file():
+                status='PROTOCOL_UNVERIFIED'
+                note+=' Awaiting comparison with the published EMMA scorer for both runs.'
+            else:
+                pair=json.loads(agreement.read_bytes())
+                assert pair['runs']==[folder.name,second.name] and len(pair['rows'])==n
+                assert all(abs(100*s['errors']/s['length']-v)<1e-9 for s,v in zip(pair['totals'],(val,rep),strict=True))
         add('dicow',corpus,condition+' tcpWER, 5 s collar','tcpWER_percent',t,val,status,folder.name,
             second.name if rep is not None else '',independent_value=rep,
             notes=note)

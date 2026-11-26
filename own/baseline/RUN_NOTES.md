@@ -268,3 +268,11 @@ SPATEX Figure 2에서 방향 단서를 ±5°, ±10°, ±15°로 바꿔도 참조
 DiCoW의 AMI IHM-mix 10.98971% 판정은 공식 평가 로더의 배치 순서를 검산한 뒤 수정했습니다. 두 환경은 같은 오류 9,877개를 냈지만, 회의별 프로세스로 나누면서 화자 배치 32개 중 27개가 달라졌습니다. 첫 불일치는 EN2002c의 마지막 화자와 EN2002d의 첫 화자를 다른 배치로 보낸 지점입니다. 로더의 실제 인덱스 접근으로 화자 순서를 확인하고, 평가 프로세스는 두 화자의 배치가 끝나는 지점에서만 나누도록 수정했습니다. 규칙이 같은 첫 두 회의의 원본 전사·체크포인트·실행 환경을 검산하고, 남은 구간은 원음부터 디코딩합니다. LibriSpeechMix 1화자는 ID 정렬로 1,310개 중 110개 배치가 달라졌습니다. 배포 순서 첫 배치의 전사 두 파일은 이전 전사와 바이트 단위로 일치했고, 71단어에서 오류가 없었습니다. [공식 순서 비교](evidence/inputs/dicow-native-batch-order.json) · [동일 원음의 배치 교차 시험](evidence/inputs/dicow-native-order-pilot.json)
 
 SPATEX의 2–8마이크 matched 및 고정 4마이크 장면 500개씩을 별도 CPU 환경에서 다시 처리했습니다. matched의 SI-SNRi는 첫 실행과 평균 0.00000613 dB 차이였지만 녹음 단위의 최대 절대 차이는 0.30280 dB였습니다. 저자 공간 평가기의 masked SRP-PHAT를 별도 설치에서 실행한 matched 첫 장면의 방위차는 1.11896°였고, 첫 실행의 1.11897°와 대조했습니다. unmatched 500건과 matched의 방위차·보존율은 각각 독립 실행 중입니다. [고정 4마이크의 3개 지표](evidence/inputs/spatex-1_4ch_fixed-paired-acoustics.json) · [matched의 7개 지표](evidence/inputs/spatex-3_var_match-paired-acoustics.json) · [다채널 공간 평가 예제](evidence/inputs/spatex-matched-doa-independent-pilot.json)
+
+LibriSpeechMix 배포 레시피는 작업자 4개에서 먼저 완료된 순서로 cutset을 작성합니다. 별도 디렉터리에서 두 번 준비한 7,860건은 무작위 무음 패딩 식별자를 제외한 모든 입력 필드가 이전에 고정한 목록과 같았습니다. 2화자 분할에서 2,620개 화자 쌍은 두 준비 실행에 모두 존재했지만, 같은 위치에 있던 쌍은 1,981개였습니다. 새 준비 명령은 저자와 같은 작업자 수를 사용하며, 명령 재호출 후 이미 저장된 입력 목록 12개의 SHA-256이 일치했습니다. [분할별 준비 비교](evidence/inputs/dicow-librispeechmix-preparation-order.json)
+
+Dixtral의 한 문항 단위 독립 요약과 QA 실행이 GPU를 기다리던 시점에 두 대기 작업을 종료했습니다. 독립 요약 64개, 내용·감정·성별 답변 131개와 전체 요약 758개의 기존 점수 파일 해시를 보존했습니다. 두 실행 명령 모두 논문 저자의 네 문항 단위 평가기로 연결합니다. [기존 실측의 파일별 SHA-256](evidence/inputs/dixtral-single-question-handoff.json) · [같은 CPU에서 배치 크기만 바꾼 원음 시험](evidence/inputs/dixtral-cpu-native-batch-comparison.json)
+
+PhaseCoder 독립 환경에서 Zenodo 배포 압축파일의 개발 발화 `RSL_100_155_F001_16.wav`를 읽고 공식 체크포인트로 10프레임을 추론했습니다. 원음과 확률 배열 380개의 SHA-256이 첫 실행과 일치했습니다. 소규모 시험은 1 MiB씩 한 요청을 미리 받도록 수정했습니다. 전체 개발 평가에서는 기존과 동일하게 8 MiB 블록을 사용하며 검증한 원본 배포 크기는 18,450,132,997바이트입니다. 공개본에 들어 있는 2채널 녹음은 4마이크 입력을 구성할 수 없어 별도 집계합니다. [첫 개발 발화의 원음·모델·확률 검증](evidence/inputs/phase-rsl-dev-independent-pilot.json)
+
+DiCoW의 변경된 원음 순서로 첫 224개를 실제 추론한 결과, 같은 원음의 기존 순서와 224개 전사 해시, 정답 5,277단어와 오류 67개가 일치했습니다. [224개 원음과 각 배치의 전사 해시](evidence/inputs/dicow-native-order-prefix-224.json)

@@ -1,6 +1,7 @@
 """Run the released microphone layout with the verified checkpoint loader and PE length fix."""
 import argparse
 import hashlib
+import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -52,6 +53,19 @@ with tempfile.TemporaryDirectory() as folder:
         if args.corpus!='task3' or args.reuse_pilot:
             parser.error('--independent requires task3 and fresh waveform inference')
         extra.append('--independent')
+    if args.corpus=='rsl_dev':
+        args.output.mkdir(exist_ok=True,parents=True)
+        run=args.output/'command.json'
+        identity=dict(python=sys.executable,corpus=args.corpus,pilot=args.pilot,fractional_pcm=args.fractional_pcm,
+                      source_commit=subprocess.check_output(['git','-C',repo,'rev-parse','HEAD'],text=True).strip(),
+                      packages={name:importlib.metadata.version(name) for name in ('jax','jaxlib','flax','tensorstore')},
+                      model_sha256=hashlib.sha256(source.encode()).hexdigest(),
+                      checkpoint_files={str(p.relative_to(repo)):hashlib.sha256(p.read_bytes()).hexdigest()
+                                        for p in sorted((repo/'checkpoints/v1').rglob('*')) if p.is_file()})
+        if run.exists():
+            assert json.loads(run.read_bytes())==identity
+        else:
+            run.write_text(json.dumps(identity,indent=2)+'\n')
     subprocess.run([sys.executable,str(base/'recipes'/f'phasecoder_{args.corpus}.py'),str(args.output),*extra],
                    env=dict(os.environ,PYTHONPATH=str(temp)),check=True)
 (args.output/'layout.json').write_text(json.dumps(dict(layout='release jnp.repeat',model_sha256=hashlib.sha256(source.encode()).hexdigest(),

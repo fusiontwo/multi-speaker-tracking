@@ -1,6 +1,7 @@
 """Obtain evaluation metadata by pinned Git blob and rebuild the authors' test cutsets."""
 import argparse
 import csv
+import fcntl
 import hashlib
 import json
 from pathlib import Path
@@ -31,15 +32,24 @@ def download():
 
 def prepare():
     sys.path.insert(0,str(root/'src/lhotse-butf'))
-    from lhotse import CutSet, fix_manifests
+    from lhotse import CutSet, fix_manifests, load_manifest
     from lhotse.recipes.librispeech import prepare_librispeech
     from lhotse.recipes.librispeechmix import prepare_librispeechmix
     libre=manifests/'librispeech'
-    part=prepare_librispeech(root/'data/libri-verified/LibriSpeech',output_dir=libre,dataset_parts=['test-clean'])['test-clean']
-    cuts=CutSet.from_manifests(*fix_manifests(part['recordings'],part['supervisions']))
-    assert len(cuts)==2620
-    cuts.to_file(libre/'librispeech_cutset_test-clean.jsonl.gz')
-    sets=prepare_librispeechmix(libre,references/'librispeechmix/list',manifests/'librispeechmix',num_jobs=1)
+    inputs={k:libre/f'librispeech_{k}_test-clean.jsonl.gz' for k in ('recordings','supervisions')}
+    if all(path.is_file() for path in inputs.values()):
+        part={key:load_manifest(path) for key,path in inputs.items()}
+    else:
+        part=prepare_librispeech(root/'data/libri-verified/LibriSpeech',output_dir=libre,dataset_parts=['test-clean'])['test-clean']
+    source=libre/'librispeech_cutset_test-clean.jsonl.gz'
+    if not source.exists():
+        cuts=CutSet.from_manifests(*fix_manifests(part['recordings'],part['supervisions']))
+        assert len(cuts)==2620
+        pending=source.with_name('pending-'+source.name)
+        cuts.to_file(pending)
+        pending.replace(source)
+    assert len(part['recordings'])==2620 and {cut.recording_id for cut in CutSet.from_file(source)}==set(part['recordings'].ids)
+    sets=prepare_librispeechmix(libre,references/'librispeechmix/list',manifests/'librispeechmix',num_jobs=4)
     for name,row in sorted(sets.items()):
         count=sum(1 for _ in (references/'librispeechmix/list'/(name+'.jsonl')).open())
         assert len(row['cutset'])==count
@@ -63,20 +73,41 @@ def prepare_librimix():
     for count in (2,3):
         md=references/'librimix/metadata'/f'Libri{count}Mix'
         name=f'libri{count}mix_test-clean'
+        paths=[output/('librimix_cutset_'+name+suffix+'.jsonl.gz') for suffix in ('','_noisy')]
+        with (md/(name+'.csv')).open() as stream:
+            expected={row['mixture_ID'] for row in csv.DictReader(stream)}
+        assert len(expected)==3000
+        order=None
+        for path in paths:
+            if path.is_file():
+                ids=[cut.id for cut in CutSet.from_file(path)]
+                assert len(ids)==3000 and set(ids)==expected and (order is None or ids==order)
+                order=ids
+        if all(path.is_file() for path in paths):
+            print(name,len(expected),'verified existing cutsets',flush=True)
+            continue
         extended=noise_dir/f'extended-{count}'
         extended.mkdir(exist_ok=True)
-        clean,noisy=_process_metadata_file(name+'.csv',md,count,manifests/'librispeech',{'test':noises},extended,3)
+        clean,noisy=_process_metadata_file(name+'.csv',md,count,manifests/'librispeech',{'test':noises},extended,4)
         assert len(clean)==len(noisy)==3000
-        for cuts,suffix in [(clean,''),(noisy,'_noisy')]:
-            cset=CutSet.from_cuts(cuts)
-            assert len({c.id for c in cset})==3000
-            cset.to_file(output/('librimix_cutset_'+name+suffix+'.jsonl.gz'))
+        if order is None:
+            order=[cut.id for cut in clean]
+        for path,generated in zip(paths,(clean,noisy)):
+            if path.is_file():
+                continue
+            by_id={cut.id:cut for cut in generated}
+            assert set(by_id)==set(order)==expected
+            pending=path.with_name('pending-'+path.name)
+            CutSet.from_cuts(by_id[uid] for uid in order).to_file(pending)
+            pending.replace(path)
         print(name,len(clean),len(noisy),flush=True)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('family',nargs='?',default='librispeechmix',choices=['librispeechmix','librimix'])
     args=parser.parse_args()
-    download()
-    if args.family=='librimix':prepare_librimix()
-    else:prepare()
+    with (root/'staging/dicow-prepare-mixtures.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        download()
+        if args.family=='librimix':prepare_librimix()
+        else:prepare()
