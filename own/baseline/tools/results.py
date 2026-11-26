@@ -6,7 +6,7 @@ import json
 import math
 import re
 from pathlib import Path
-from diarization_score_files import community_score_file, diarizen_score_file
+from diarization_score_files import community_score_file, diarizen_score_file, verify_nemo_logged_score
 
 BASE=Path(__file__).resolve().parents[1]
 ROOT=(BASE/'.artifacts').resolve()
@@ -14,6 +14,7 @@ OUT=ROOT/'outputs'
 HUB=json.loads((BASE/'locks/hub.json').read_text())
 SOURCES=json.loads((BASE/'locks/sources.json').read_text())
 AMI=json.loads((BASE/'evidence/inputs/ami-recordings.json').read_text())
+NEMO_PAPER=json.loads((BASE/'evidence/inputs/nemo-paper-table1.json').read_text())
 rows=[]
 
 @lru_cache(maxsize=None)
@@ -23,6 +24,17 @@ def file_hash(path):
 
 
 def add(model,dataset,condition,metric,target,actual,status,evidence,independent='',notes='',independent_value=None,checkpoint=None):
+    if model=='nemotron':
+        latency=condition.split()[0]
+        source='NVIDIA model card, per-dataset speaker counting or speaker-count subgroup.'
+        if metric=='DER_percent':
+            if latency in NEMO_PAPER['paper_targets']:
+                assert target==NEMO_PAPER['paper_targets'][latency][dataset]
+                source='Original paper Table 1 and NVIDIA model card.'
+            else:
+                assert latency=='0.64' and target==NEMO_PAPER['additional_release_card_DER'][dataset]
+                source='NVIDIA model card, additional 0.64 s latency.'
+        notes=' '.join(filter(None,(source,notes)))
     direct = {'lseend': 'lseend/ami.ckpt', 'arraydps': 'arraydps/model_ckpt.pt'}
     if model in direct:
         ckpt = json.loads((BASE/'locks/direct.json').read_text())[direct[model]]['sha256']
@@ -158,6 +170,7 @@ nemo_datasets={'DIHARD III':None,'CALLHOME-Part2':None,'AliMeeting Test Near':'a
                'AliMeeting Test Far':'ali-far','AMI Test MHM':'ihm','AMI Test SDM':'sdm',
                'NOTSOFAR1 MHM':'nsf-mhm','NOTSOFAR1 SC':'nsf-sc'}
 def confirm_nemo(folder,channel):
+    verify_nemo_logged_score(folder,(ROOT/'logs'/(folder.name+'.log')).read_text())
     if channel in ('sdm','ihm'):
         return confirm_ami(folder,channel,'nemo')
     rows=[json.loads(s) for s in (folder/'audio.jsonl').read_text().splitlines()]
@@ -173,7 +186,6 @@ def confirm_nemo(folder,channel):
         assert file_hash(p.resolve())==verified['sha256']
         assert file_hash(Path(r['rttm_filepath']).resolve())==verified['reference_sha256']
         assert r['duration']==verified['frames']/16000
-    assert 'No saved prediction tensors found' in (ROOT/'logs'/(folder.name+'.log')).read_text()
 section=''
 for line in (ROOT/'models/nemotron/README.md').read_text().splitlines():
     if line.startswith('#'):

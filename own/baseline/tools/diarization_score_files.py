@@ -3,6 +3,25 @@ import csv
 import hashlib
 import json
 import math
+import re
+
+
+def verify_nemo_logged_score(folder, log):
+    """Check the first corpus score printed by the original raw-audio entry point."""
+    score = json.loads((folder / 'score.json').read_text())
+    marker = f"Evaluating the model on the {score['recordings']} audio segments..."
+    prefix, marker_found, evaluation = log.partition(marker)
+    assert marker_found and 'No saved prediction tensors found' in prefix
+    pattern = (r'Cumulative Results for collar 0\.0 sec and ignore_overlap False:\s*'
+               r'\| FA: ([\d.]+) \| MISS: ([\d.]+) \| CER: ([\d.]+) \| DER: ([\d.]+) '
+               r'\| Spk\. Count Acc\. ([\d.]+) \| Spk\. Count MAE: ([\d.]+)')
+    match = re.search(pattern, evaluation)
+    assert match, f'Missing native score in {folder.name}'
+    keys = ('false_alarm_percent', 'miss_percent', 'confusion_percent', 'DER_percent',
+            'SCA_percent', 'speaker_count_MAE')
+    for key, printed in zip(keys, match.groups(), strict=True):
+        scale = 1 if key == 'speaker_count_MAE' else 100
+        assert abs(float(printed) - score[key] / scale) <= .000050001, (folder.name, key, printed, score[key])
 
 
 def verify_community_report(folder, measured, receipt):

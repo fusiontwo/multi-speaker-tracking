@@ -20,6 +20,8 @@ Community-1의 AISHELL-4 평가 입력을 추적했습니다. 저자가 1번 마
 
 DiariZen의 2화자 중첩 체크포인트는 NOTSOFAR-1 단일 채널 160개에서 첫 실행과 독립 실행의 DER이 모두 17.88824%였습니다. 공개 17.9%와 −0.01176%p 차이입니다. 160개 입력과 두 실행의 녹음별 출력 해시가 모두 일치했습니다. [실행 명령·채점 파일·입출력 대조](evidence/inputs/diarizen-nsf-independent.json)
 
+Nemotron 원 논문 Table 1의 발표값 24개(데이터 조건 8개 × 지연 3종)를 PDF에서 읽어 배포표와 대조했습니다. DER은 24개 모두 같았습니다. 0.64초 지연의 DER 8개와 데이터셋별 화자 수 지표의 출처는 NVIDIA 배포표이며, 결과 CSV에 각 지표의 출처를 기록했습니다. [논문과 배포표 대조](evidence/inputs/nemo-paper-table1.json) · [원 논문](https://arxiv.org/abs/2611.12246v1)
+
 Nemotron 30.4초 조건은 추가로 두 데이터셋에서 독립 환경의 원음 실행까지 통과했습니다. AliMeeting far 전체 20회의 두 실행은 모두 DER 10.47623%, 화자 수 정확도 100%, 화자 수 MAE 0이었습니다. 공개 DER은 10.47%입니다. NOTSOFAR-1 mixed headset의 전체 160개 회의·장치 조합은 두 실행이 모두 DER 6.84177%, 화자 수 정확도 93.75%, 화자 수 MAE 0.0625였습니다. 공개 DER 6.77%와 0.07177%p 차이입니다. 3–4명·5–7명 하위 집합의 DER도 각각 5.31146%, 7.95209%로 사전 허용 오차를 통과했습니다. Microsoft가 지정한 회의 80개의 헤드셋 379개를 전부 검증했습니다. 원음 길이와 시작점을 그대로 유지해 산술평균한 480,011,600개 샘플 모두 평가 입력과의 차이가 24비트 PCM 한 양자화 단위 이내였습니다(최대 0.572). 장치별 160개 강제 정렬 정답도 논문이 지정한 원본 파일과 일치했습니다. NVIDIA는 헤드셋 혼합 조건을 명시하며 혼합 WAV의 바이트 해시는 공개하지 않았습니다. [원음·혼합음·정답 검산](evidence/inputs/nemo-nsf-headset-pcm.json) · [배포 모델의 평가 조건](https://huggingface.co/nvidia/Nemotron-3-Diarization#evaluation-dataset)
 
 Nemotron AMI mixed headset의 0.32초 지연 조건은 시험 회의 16개에서 두 환경 모두 DER 10.02688%를 기록했습니다. 공개 10.05%와 −0.02312%p 차이이며, 화자 수 정확도 81.25%와 MAE 0.1875는 공개값과 같습니다. 통과 조건 6개의 첫 실행과 독립 실행에서 처리한 496개 결과에 NeMo 공식 메모리 내 구간 변환기와 채점기를 적용한 DER·화자 혼동·오경보·누락은 RTTM에서 다시 계산한 값과 모두 일치했습니다. [0.32초 공식 채점](evidence/inputs/nemo-independent-ihm-0.32-native-score.json) · [16개 입력의 독립 실행별 프레임 비교](evidence/inputs/nemo-ihm-0.32-repeat-frames.json)
@@ -29,6 +31,8 @@ Nemotron AliMeeting far의 1.04초 지연 조건도 전체 회의 20개에서 �
 DiariZen의 4화자 중첩 체크포인트로 AMI SDM 시험 회의 16개를 두 환경에서 원음부터 처리했습니다. 두 실행의 DER은 모두 13.92123%로 논문값 13.9%와 +0.02123%p 차이였습니다. 두 환경에서 생성한 회의별 RTTM 16개의 해시와 회의별 DER이 각각 일치했습니다. 같은 분할의 2화자 중첩 체크포인트도 두 실행의 DER이 13.98722%였고 RTTM 16개가 모두 일치했습니다. [4화자 중첩 체크포인트의 실행별 대조](evidence/inputs/diarizen-v2-ami-pair.json) · [2화자 중첩 체크포인트의 실행별 대조](evidence/inputs/diarizen-ami-pair.json)
 
 DiariZen의 MSDWild few.val 490개를 원음에서 추론한 DER은 15.58000%였습니다. 공개 15.6%와 −0.02000%p 차이로 독립 실행을 기다립니다. Community-1의 AVA-AVD 54개 구간에서 저장 RTTM으로 계산한 DER은 탐욕적 대응 45.32111%, 최적 대응 45.26309%였습니다. 배포값은 44.6%입니다.
+
+DiCoW의 LibriSpeechMix 2화자 시험 2,620개에서 저자 정렬기로 측정한 화자 마스크 DER은 13.19%(논문 13.2%), 평균 화자 수 절대 오차는 0.01336(논문 0.01)이었습니다. 원발화와 공식 지연으로 합성한 502,284,356개 샘플이 ASR 입력과 모두 일치했습니다. 이 중 50개 혼합음의 822개 샘플에서 16비트 WAV의 표현 범위를 넘었습니다. 상한 683개·하한 139개를 잘라내면 마스크 추론에 실제로 사용한 파형과 정확히 같았습니다. 1화자 시험 원음 2,620개에서도 311,239,690개 샘플을 대조했고 차이는 0이었습니다. 최종 음성 인식 지표는 tcpWER입니다. [2화자 입력 대조](evidence/inputs/dicow-lsmix-2-waveforms.json) · [50개 녹음의 포화 샘플](evidence/inputs/dicow-lsmix-2-clipping.json) · [1화자 입력 대조](evidence/inputs/dicow-lsmix-1-waveforms.json) · [정렬 지표](evidence/inputs/dicow-diarization-intermediates.json)
 
 DiCoW의 LibriSpeechMix 1화자 2,620개에서 추론한 화자 마스크는 저자 정렬기로 DER 12.21%, 평균 화자 수 절대 오차 0.00344를 기록했습니다. 논문 중간값은 12.2%와 0.00입니다. ASR의 전체 tcpWER는 별도로 집계합니다. [화자 마스크 중간 평가](evidence/inputs/dicow-diarization-intermediates.json)
 
@@ -161,6 +165,10 @@ MSDWild에서는 공개된 3.1 RTTM과 평가표 사이의 화자 배정 차이�
 MSDWild 저자가 배포한 정답 세 가지를 대조했습니다. `few.val.rttm`과 전체 `all.rttm`의 시험 부분에서 490개 녹음, 화자 구간 14,209개의 행과 순서가 일치했습니다. 녹음별 RTTM으로 분리한 바이트도 490개 모두 저자의 각 Git blob과 일치했습니다. [정답 파일별 해시](evidence/inputs/msdwild-reference-releases.json)
 
 Nemotron AliMeeting 근거리 30.4초 조건의 화자 수 정확도는 95%이고 배포값은 90%입니다. 화자 수가 달랐던 유일한 녹음 R8009_M8028은 정답 2명, 추론 3명입니다. 추가로 검출된 화자의 두 구간은 1,363.17–1,366.21초와 1,422.79–1,423.22초입니다. 짧은 헤드셋 채널에 적용한 무음 패딩은 1,922.94초부터 마지막 0.066초입니다. 저자의 녹음별 예측과 정확한 믹싱 출력은 공개 자료에서 확인하지 못했습니다. [20개 회의의 화자 수·발화 시각 대조](evidence/inputs/nemo-ali-near-count-timing.json)
+
+Nemotron AliMeeting near 20개에서 원본 헤드셋 60개의 PCM 해시를 검증하고 정수 샘플로 혼합음을 다시 계산했습니다. 전체 620,527,372개 샘플에서 실행 입력과 산술평균의 차이는 24비트 PCM 한 단위의 3분의 1 이하였습니다. 길이가 다른 8개 회의의 끝부분은 합계 5,335샘플(0.33344초)입니다. 그 구간의 강제 정렬 정답과 완료된 세 지연 조건의 예측에는 화자 발화가 없었습니다. NVIDIA의 원 혼합 WAV와 헤드셋 길이 처리 규칙은 확인되지 않아 세 조건의 프로토콜 판정은 유지했습니다. [음원·정답·예측별 검산](evidence/inputs/nemo-ali-headset-pcm.json) · [NVIDIA가 명시한 헤드셋 혼합 조건](https://huggingface.co/nvidia/Nemotron-3-Diarization#evaluation-dataset)
+
+Nemotron AMI SDM 1.04초에서 두 환경은 시험 회의 16개 전체에서 DER 12.86302%를 기록했습니다. 원 논문 Table 1의 12.80%와 +0.06302%p 차이로 DER 허용 오차에 들었습니다. 프레임별 출력 38,044,800개와 RTTM 16쌍이 정확히 같았고 두 실행에서 화자 수 정확도 81.25%, MAE 0.25가 나왔습니다. 배포표의 화자 수 정확도 87.50%, MAE 0.125와 차이가 있어 이 조건의 전체 판정은 `SCORE_MISMATCH`입니다. [프레임별 독립 추론 비교](evidence/inputs/nemo-sdm-1.04-repeat-frames.json) · [논문 DER 대조](evidence/inputs/nemo-paper-table1.json)
 
 Nemotron AMI SDM에서 측정한 세 지연 조건 모두 화자 수를 틀린 회의는 ES2004a·ES2004b·EN2002c였습니다. 30.4초 조건은 16회 중 13회 정답이고, 공개 SCA 87.50%는 14회 정답에 해당합니다. ES2004a에서는 최적 화자 대응 뒤 남은 출력이 41개 구간·총 19.16초이며, 저장한 후행확률의 최댓값은 0.91406입니다. 같은 회의의 혼합 헤드셋에서는 화자 수가 세 조건 모두 정확했습니다. 저자의 회의별 결과가 없어 어느 회의가 공개값과 달랐는지는 확인할 수 없습니다. [6개 전체 실행의 후행확률·화자 대응·구간](evidence/inputs/nemo-ami-unmatched-tracks.json)
 

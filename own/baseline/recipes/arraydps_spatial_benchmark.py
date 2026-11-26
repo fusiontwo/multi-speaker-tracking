@@ -36,6 +36,8 @@ def main():
     parser.add_argument('--first-trial-only', action='store_true', help='Generate only index 0, trial 0 before the full sweep.')
     parser.add_argument('--while-process', type=int, help='Yield between trials when the colocated process exits.')
     parser.add_argument('--first-observation-only', action='store_true', help='Execute all five trials of the first full recording.')
+    parser.add_argument('--through-index', type=int, choices=range(3000), metavar='0..2999',
+                        help='Stop after verifying all five trials at this inclusive test index.')
     parser.add_argument('--gpu-lock', type=Path, default=ROOT/'large-gpu.lock')
     parser.add_argument('--cuda-memory-fraction', type=float)
     args = parser.parse_args()
@@ -95,7 +97,7 @@ def main():
                 print(i,trial,'completed',flush=True)
                 if args.first_trial_only:
                     return
-            if args.first_observation_only:
+            if args.first_observation_only or (args.through_index == i and i < 2999):
                 return
     (args.output/'completed.json').write_text(json.dumps(run)+'\n')
 
