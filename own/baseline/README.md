@@ -66,13 +66,23 @@ bash recipes/arraydps_full.sh /path/to/SMS-WSJ "$r/outputs/new-arraydps"
 
 SPATEX는 검증한 LibriSpeech test-clean을 `data/libri-verified/LibriSpeech/test-clean`에서 읽습니다. ArrayDPS의 denoiser 예제에는 저자 데모의 SMS-WSJ 혼합음이 필요합니다. 전체 분리 명령은 1,332개 혼합음과 대응하는 early·tail 정답을 먼저 검사합니다. [SPATEX 공식 데이터 설명](https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/docs/DATA_AND_METRICS.md) · [ArrayDPS 저자 음원](https://arraydps.github.io/ArrayDPSDemo/demo_results/mixture/smswsj/0_442c040o_443c040g.wav)
 
+DiCoW와 SPATEX에서 사용하는 LibriSpeech 시험 원음은 OpenSLR 12의 같은 아카이브에서 가져옵니다. 추출 후 다음 명령으로 MD5와 SHA-256, 배포 파일 2,712개를 확인합니다. DiCoW 혼합음 입력 검사는 화자별 원음의 해시와 추론기의 실제 파형을 대조합니다. 3화자 전체 검사는 해당 분할의 화자 마스크 추론 기록이 완성된 뒤 실행합니다. [OpenSLR 배포 체크섬](https://www.openslr.org/resources/12/md5sum.txt)
+
+```bash
+python tools/verify_librispeech_archive.py /path/to/test-clean.tar.gz
+r=$(realpath .artifacts)
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_lsmix_inputs.py 2 --pilot
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_lsmix_inputs.py 3
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_lsmix_inputs.py 3 --check-clipping
+```
+
 ## 백업
 
 초기화 전 Git HEAD는 `1422325c48361e3fbfa67538d5831c5edb525ceb`입니다. 백업 디렉터리의 `history.bundle`에는 저장소의 전체 참조가, `tree`에는 기존 작업 파일이, `store.tar.zst`에는 당시 외부 저장소 내용이 들어 있습니다. 복구 시 별도 빈 디렉터리에 Git bundle을 clone하고, 보존할 실험 파일은 그곳에 압축 해제할 수 있습니다.
 
 ### 이 장비의 원음 복구
 
-현재 장비에서는 새로 받은 NSF-QA 원음 160개와 LOCATA Figure 4 기록 5개를 영구 디스크에 원본 바이트 그대로 복구 가능한 zstd 파일로 보존했습니다. 재부팅 후 임시 파일시스템의 원음을 다시 열 때는 다음 명령을 사용합니다. 해시는 공식 LFS 또는 원본 ZIP 구성원과 대조합니다.
+현재 장비에서는 새로 받은 NSF-QA 원음 160개를 FLAC 및 원래 WAV 헤더로, LOCATA Figure 4 기록 5개를 zstd로 영구 보존합니다. 다음 명령은 재부팅 후 원래 파일 바이트를 복구하고 공식 LFS 또는 원본 ZIP 구성원의 해시와 대조합니다.
 
 ```bash
 python3 tools/cache_official_audio.py nsf-audio --flac

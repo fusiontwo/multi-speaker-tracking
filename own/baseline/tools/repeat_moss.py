@@ -13,7 +13,7 @@ parser.add_argument('--movies',action='store_true',help='Repeat Movies once and 
 args=parser.parse_args()
 lock=(root/('moss-movies-repeat.lock' if args.movies else 'moss-repeat.lock')).open('a')
 fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
-jobs={'movies':'moss-movies-paper'} if args.movies else {'aishell':'moss-aishell-2','google':'moss-google'}
+jobs={'movies':'moss-movies-paper'} if args.movies else {'google':'moss-google','aishell':'moss-aishell-2','alimeeting':'moss-ali-mean'}
 while jobs:
     for dataset,primary in list(jobs.items()):
         mean=dataset=='aishell'
@@ -24,7 +24,7 @@ while jobs:
             with (root/'logs'/(dest.name+'.log')).open('a') as log:
                 def run(cmd):subprocess.run(list(map(str,cmd)),stdout=log,stderr=subprocess.STDOUT,env=env,check=True)
                 if mean:
-                    run(['bash',base/'recipes/moss_aishell.sh',dest])
+                    run(['bash',base/'recipes/moss_aishell.sh',dest]+(['--resume'] if dest.is_dir() else []))
                 else:
                     batch=32 if dataset=='movies' else 1
                     for start in range(0,totals[dataset],batch):

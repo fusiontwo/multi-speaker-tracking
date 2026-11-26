@@ -89,6 +89,19 @@ def export(evidence):
             add('lseend','AMI '+split,'Official frame-by-frame streaming decoder',r['recordings'],'DER','percent',
                 r['paper_DER'],r['DER_percent'],'Alternative release decoder compared with Table VII',source,r['frames'])
 
+    for model,overlap in [('diarizen',2),('diarizen-v2',4)]:
+        source = f'{model}-ramc-label-control-full.json'
+        repeat_name = f'{model}-independent-ramc-label-control-full.json'
+        if not (evidence/'inputs'/source).is_file():
+            continue
+        r = read(source)
+        repeat = read(repeat_name) if (evidence/'inputs'/repeat_name).is_file() else None
+        assert not r['pilot'] and r['recordings']==43
+        for field,label in [('publisher','Publisher RTTM'),('participants','Two participant labels')]:
+            add('diarizen','RAMC test',f'{overlap}-speaker overlap, {label}, unchanged evaluation region',43,
+                'DER','percent',11.0,r['scores'][field]['DER_percent'],'Effect of reference speaker IDs',source,
+                independent=repeat['scores'][field]['DER_percent'] if repeat else None,repeat_source=repeat_name if repeat else None)
+
     source = 'community-ramc-reference-control.json'
     if (evidence/'inputs'/source).is_file():
         r = read(source)

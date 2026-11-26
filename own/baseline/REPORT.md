@@ -27,6 +27,8 @@
 
 Community-1의 RAMC 43개 원음에서 공식 채점기의 DER은 20.63320%로 공개 20.8%와 −0.16680%p 차이였습니다. 같은 예측을 RTTM에서 다시 읽으면 20.63426%였습니다. 같은 평가 시간 구간에서 정답의 실제 참가자 두 명만 남기면 20.84980%로 변했습니다. 배포 RTTM의 세 번째 ID는 음악·웃음 등을 포함한 2,358개 구간을 가리킵니다. 원저자가 그 ID를 포함했는지 확인되지 않아 이 조건은 `PROTOCOL_UNVERIFIED`입니다. [녹음별 결과·정답·평가 구간 해시](evidence/inputs/community-ramc-reference-control.json) · [공개 점수](https://huggingface.co/pyannote/speaker-diarization-community-1)
 
+DiariZen의 RAMC 전체 43건에서 두 체크포인트 모두 논문 DER은 11.0%입니다. 배포자가 제공한 RTTM으로 채점하면 2화자 중첩 모델은 11.51613%(+0.51613%p), 4화자 중첩 모델은 11.47436%(+0.47436%p)였습니다. 같은 예측과 평가 시간에서 두 대화 참가자만 남기면 각각 11.03924%(+0.03924%p), 10.99602%(−0.00398%p)였습니다. 두 결과 모두 정답 화자 ID 선택에 민감하며, 논문에 사용한 정답 파일이 확인되지 않아 `PROTOCOL_UNVERIFIED`입니다. [2화자 중첩 체크포인트](evidence/inputs/diarizen-ramc-label-control-full.json) · [4화자 중첩 체크포인트](evidence/inputs/diarizen-v2-ramc-label-control-full.json)
+
 LS-EEND의 AMI 시험 16개와 개발 18개를 별도 Python 환경과 별도 Lightning 설치에서 원음부터 다시 실행했습니다. 8 kHz 변환 파일의 해시가 녹음별로 같았습니다. 시험 326,232프레임의 화자별 로짓 1,304,928개와 개발 348,011프레임의 로짓 1,392,044개에서 두 실행 간 최대 절대 차이는 0이었습니다. 두 환경 모두 시험 DER은 21.21262%(논문 20.76%, +0.45262%p), 개발 DER은 21.56797%(논문 20.97%, +0.59797%p)였습니다. [시험 검산](evidence/inputs/lseend-native-independent-test.json) · [개발 검산](evidence/inputs/lseend-native-independent-dev.json)
 
 LS-EEND 개발 원음 18개를 저자가 배포한 프레임 단위 스트리밍 경로에서도 처리했습니다. 두 디코더가 함께 출력한 348,011프레임의 화자 판정 1,392,044개 중 18개가 달랐고, 스트리밍 디코더는 끝에 총 15프레임을 더 출력했습니다. 스트리밍 DER은 21.56658%(논문 20.97%, +0.59658%p)로 Lightning보다 0.00139%p 낮았습니다. [녹음별 출력·해시·채점 성분](evidence/inputs/lseend-streaming-dev.json)
@@ -77,6 +79,8 @@ Nemotron AliMeeting far의 1.04초 지연 조건도 전체 회의 20개에서 �
 DiariZen의 4화자 중첩 체크포인트로 AMI SDM 시험 회의 16개를 두 환경에서 원음부터 처리했습니다. 두 실행의 DER은 모두 13.92123%로 논문값 13.9%와 +0.02123%p 차이였습니다. 두 환경에서 생성한 회의별 RTTM 16개의 해시와 회의별 DER이 각각 일치했습니다. 같은 분할의 2화자 중첩 체크포인트도 두 실행의 DER이 13.98722%였고 RTTM 16개가 모두 일치했습니다. [4화자 중첩 체크포인트의 실행별 대조](evidence/inputs/diarizen-v2-ami-pair.json) · [2화자 중첩 체크포인트의 실행별 대조](evidence/inputs/diarizen-ami-pair.json)
 
 DiariZen의 MSDWild few.val 490개를 원음에서 추론한 DER은 15.58000%였습니다. 공개 15.6%와 −0.02000%p 차이로 독립 실행을 기다립니다. Community-1의 AVA-AVD 54개 구간에서 저장 RTTM으로 계산한 DER은 탐욕적 대응 45.32111%, 최적 대응 45.26309%였습니다. 배포값은 44.6%입니다.
+
+DiCoW와 SPATEX의 LibriSpeech test-clean 원음 2,620개를 포함한 2,712개 파일을 배포 아카이브와 다시 바이트 단위로 대조했습니다. 아카이브 MD5는 OpenSLR 공개값과 일치하며, 파일 2,712개의 SHA-256도 모두 일치했습니다. DiCoW 입력 검산 스크립트에서 보고서 경로 변수를 마지막 원음 경로로 덮어쓸 수 있던 오류를 수정했습니다. 2화자 혼합음 한 건으로 수정본을 실행해 104,800개 샘플의 이전 검산 결과와 두 원음의 SHA-256을 확인했습니다. [전체 파일 해시](evidence/inputs/librispeech-test-clean.json) · [수정 후 혼합음 검산](evidence/inputs/dicow-lsmix-2-waveforms-pilot.json) · [발행처 체크섬](https://www.openslr.org/resources/12/md5sum.txt)
 
 DiCoW의 LibriSpeechMix 2화자 시험 2,620개에서 저자 정렬기로 측정한 화자 마스크 DER은 13.19%(논문 13.2%), 평균 화자 수 절대 오차는 0.01336(논문 0.01)이었습니다. 원발화와 공식 지연으로 합성한 502,284,356개 샘플이 ASR 입력과 모두 일치했습니다. 이 중 50개 혼합음의 822개 샘플에서 16비트 WAV의 표현 범위를 넘었습니다. 상한 683개·하한 139개를 잘라내면 마스크 추론에 실제로 사용한 파형과 정확히 같았습니다. 1화자 시험 원음 2,620개에서도 311,239,690개 샘플을 대조했고 차이는 0이었습니다. 최종 음성 인식 지표는 tcpWER입니다. [2화자 입력 대조](evidence/inputs/dicow-lsmix-2-waveforms.json) · [50개 녹음의 포화 샘플](evidence/inputs/dicow-lsmix-2-clipping.json) · [1화자 입력 대조](evidence/inputs/dicow-lsmix-1-waveforms.json) · [정렬 지표](evidence/inputs/dicow-diarization-intermediates.json)
 

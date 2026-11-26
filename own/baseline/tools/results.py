@@ -358,7 +358,7 @@ for dataset,corpus,n,v1,v2 in diarizen_sets:
         status='BLOCKED' if corpus=='dihard3' else 'NOT_EVALUATED'
         if value is not None:
             status='SCORE_MISMATCH' if abs(value-target)>.1 else 'AWAITING_INDEPENDENT_RUN'
-            if status=='AWAITING_INDEPENDENT_RUN' and rep is not None:
+            if rep is not None:
                 argv=json.loads((OUT/second/'command.json').read_text())
                 assert Path(argv[0])==ROOT/'env/diarizen-independent/bin/python' and argv[2:4]==[model,corpus]
                 assert Path(argv[4]).resolve()==(OUT/second).resolve()
@@ -366,7 +366,8 @@ for dataset,corpus,n,v1,v2 in diarizen_sets:
                 if corpus=='voxconverse':
                     logs.append(ROOT/'logs/diarizen-vox-side.log')
                 assert any(p.is_file() and (str(ROOT/'env/diarizen-independent')+'/lib/') in p.read_text(errors='replace') for p in logs)
-                status='FULLY_REPRODUCED' if abs(rep-target)<=.1 else 'INDEPENDENT_MISMATCH'
+                if status=='AWAITING_INDEPENDENT_RUN':
+                    status='FULLY_REPRODUCED' if abs(rep-target)<=.1 else 'INDEPENDENT_MISMATCH'
         note = 'Full licensed evaluation audio unavailable.' if status=='BLOCKED' else ''
         if corpus=='ramc':
             note=ramc_reference_note
@@ -596,7 +597,7 @@ for corpus,dataset,name,mean,condition,note in [
     folder=OUT/name
     second=OUT/('moss-'+dataset+'-independent')
     run=read_run(folder,dataset,'moss',mean,untimed='untimed annotation' in condition)
-    repeat=read_run(second,dataset,'moss-independent',mean,untimed='untimed annotation' in condition) if dataset in ('aishell','google','movies') else None
+    repeat=read_run(second,dataset,'moss-independent',mean,untimed='untimed annotation' in condition)
     status='NOT_EVALUATED'
     if run:
         status='SCORE_MISMATCH' if not moss_matches(run,dataset) else 'AWAITING_INDEPENDENT_RUN'

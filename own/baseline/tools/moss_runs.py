@@ -29,9 +29,15 @@ def read_run(folder,dataset,environment,mean=False,untimed=False):
     revision=json.loads((base/'locks/hub.json').read_text())['moss']['revision']
     for item in report['inputs']:
         result=folder/item['prediction']
-        assert hashlib.sha256(result.read_bytes()).hexdigest()==item['prediction_sha256']
+        raw=result.read_bytes()
+        assert hashlib.sha256(raw).hexdigest()==item['prediction_sha256']
+        record=json.loads(raw)
+        assert item['runtime']==record.get('runtime') and item['generation']==record.get('generation')
         if item['runtime']:
             assert item['runtime']['python']==str(root/'env'/environment/'bin/python') and item['runtime']['checkpoint']==revision
+            assert record['input_sha256']==item['audio_sha256']
+            if not mean:
+                assert record['file_name']==item['sample']
             g=item['generation']
             assert g['prompt']==prompt and g['prompt_sha256']==hashlib.sha256(prompt_text.encode()).hexdigest() and not g['do_sample']
         else:
