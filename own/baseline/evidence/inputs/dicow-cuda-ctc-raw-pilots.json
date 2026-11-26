@@ -1,0 +1,350 @@
+{
+  "scope": "30-second AMI and first two LibriSpeechMix raw recordings. Floating states and model output equivalence tested before full evaluations.",
+  "runs": [
+    {
+      "corpus": "ami",
+      "baseline": "/home/yereum/speech-official-XyMSS1/outputs/dicow-batch-checkpoint-ami-raw-v2",
+      "optimized": "/home/yereum/speech-official-XyMSS1/outputs/dicow-cuda-ctc-ami-raw",
+      "batches": [
+        {
+          "batch": 0,
+          "reference_origin": "/home/yereum/speech-official-XyMSS1/outputs/dicow-batch-checkpoint-ami-raw-v2",
+          "input_sha256": "c18e9066c515b2d7b5dae5a266f6d3d47f372cd50ea81e3dd4d061d0150a4152",
+          "saved_npz_sha256": [
+            "ab5fa510237882a9a7346f276c77d883756bbc01570db0b04232286a3ce87da8",
+            "ab5fa510237882a9a7346f276c77d883756bbc01570db0b04232286a3ce87da8"
+          ],
+          "arrays": {
+            "tokens": [
+              2,
+              448
+            ],
+            "labels": [
+              2,
+              448
+            ]
+          }
+        },
+        {
+          "batch": 1,
+          "reference_origin": "/home/yereum/speech-official-XyMSS1/outputs/dicow-batch-checkpoint-ami-raw-v2",
+          "input_sha256": "131595371dcb1bc52ccfd22dfcf791c72584d46dfbd74c072e2a5204e5ec06eb",
+          "saved_npz_sha256": [
+            "6b05185899b077f2ec57a31ec843015f6b0d55f494bd3cd30e682105cb275db3",
+            "6b05185899b077f2ec57a31ec843015f6b0d55f494bd3cd30e682105cb275db3"
+          ],
+          "arrays": {
+            "tokens": [
+              1,
+              448
+            ],
+            "labels": [
+              1,
+              448
+            ]
+          }
+        }
+      ],
+      "products": {
+        "sdm_EN2002a": {
+          "tc_orc_wer_hyp.json": "b8e3ee22bd1a6d43ef2108f6a43ff4050825028d00918d764e9ae76f6c90803d",
+          "tcp_wer_hyp.json": "b8e3ee22bd1a6d43ef2108f6a43ff4050825028d00918d764e9ae76f6c90803d",
+          "ref.json": "12461940b9748df112c64c1ae4c44177d8b14756a72f8b3b2d9011decf949729"
+        }
+      },
+      "reference_runtime": {
+        "python": "/home/yereum/speech-official-XyMSS1/env/dicow-paper/bin/python",
+        "git": "4f100c039dd14e4a329afb9e5159eba70bd634aa",
+        "source": "/home/yereum/speech-official-XyMSS1/src/ts-asr-compact-ctc",
+        "ctc_implementation_sha256": "0230c34cdfad477c5bda8422ae899959178474e9af2b81c43e302c9bc5c245c2",
+        "generation_implementation_sha256": "003cdb2e43174dd1a021e2bbad492616ae2176228d58bd3304ebabcbda60f088",
+        "weights": "c34b64d9a9c5148c65fd355bb188d60343a6b44f",
+        "runtime_packages": {
+          "torch": "2.8.0",
+          "transformers": "4.55.0",
+          "lhotse": "1.28.0"
+        },
+        "feature_cache_sha256": "d39a47974423711e0a6fc5663b782427e082bcbfce4bbd1a1bc8699b3b55c1be"
+      },
+      "optimized_runtime": {
+        "python": "/home/yereum/speech-official-XyMSS1/env/dicow-paper/bin/python",
+        "git": "4f100c039dd14e4a329afb9e5159eba70bd634aa",
+        "source": "/home/yereum/speech-official-XyMSS1/src/ts-asr-cuda-ctc",
+        "ctc_implementation_sha256": "03bd0db64d33573fc6afcf3b745070970e42c7593eac3f660844a31fc9a008ad",
+        "generation_implementation_sha256": "003cdb2e43174dd1a021e2bbad492616ae2176228d58bd3304ebabcbda60f088",
+        "weights": "c34b64d9a9c5148c65fd355bb188d60343a6b44f",
+        "runtime_packages": {
+          "torch": "2.8.0",
+          "transformers": "4.55.0",
+          "lhotse": "1.28.0"
+        },
+        "feature_cache_sha256": "d39a47974423711e0a6fc5663b782427e082bcbfce4bbd1a1bc8699b3b55c1be",
+        "cuda_recurrence_sha256": "7e9b9b9187aa015e7b861886742119d7099cc54ec12f19aca8c1e24cc2b63ce1",
+        "triton": "3.4.0"
+      },
+      "real_ctc_states": {
+        "calls": 145,
+        "checks": [
+          {
+            "call": 1,
+            "shape": [
+              10,
+              375,
+              2,
+              500
+            ],
+            "state_sha256": "78e3ab9ab6dcf4c18f7a56062b763d1070f490cdb0d233e32f5efd1baecaea88"
+          },
+          {
+            "call": 2,
+            "shape": [
+              10,
+              375,
+              2,
+              500
+            ],
+            "state_sha256": "8b9011a1b3001d732a2fbd139648cca8b6bd359ff5bce059c0378eee8acc0bba"
+          },
+          {
+            "call": 3,
+            "shape": [
+              10,
+              375,
+              2,
+              500
+            ],
+            "state_sha256": "5961a7803b0c478ca89eb1d49e93c5a1b7603bb64cfefaa88da5868882221473"
+          },
+          {
+            "call": 4,
+            "shape": [
+              10,
+              375,
+              2,
+              500
+            ],
+            "state_sha256": "d1d4fd232a9e539989cc1ca1bdb6523b1317f0bd37c79145f6fefdca1233a7df"
+          },
+          {
+            "call": 5,
+            "shape": [
+              10,
+              375,
+              2,
+              500
+            ],
+            "state_sha256": "128280d9a56b6541793c1fc585c4172f6c82f117ec7185373aa53aaf14aa44c4"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "": "0",
+          "cp_wer": "0.2882882882882883",
+          "cp_errors": "32",
+          "cp_length": "111",
+          "cp_insertions": "0",
+          "cp_deletions": "28",
+          "cp_substitutions": "4",
+          "cp_missed_speaker": "1",
+          "cp_falarm_speaker": "0",
+          "cp_scored_speaker": "3",
+          "cp_assignment": "(('FEO072', 'FEO072'), ('MEE071', 'MEE071'), ('MEE073', None))",
+          "tcp_wer": "0.2882882882882883",
+          "tcp_errors": "32",
+          "tcp_length": "111",
+          "tcp_insertions": "0",
+          "tcp_deletions": "28",
+          "tcp_substitutions": "4",
+          "tcp_missed_speaker": "1",
+          "tcp_falarm_speaker": "0",
+          "tcp_scored_speaker": "3",
+          "tcp_assignment": "(('FEO072', 'FEO072'), ('MEE071', 'MEE071'), ('MEE073', None))",
+          "tcp_wer_hyp_json": "tcp_wer_hyp.json",
+          "tcorc_wer_hyp_json": "tc_orc_wer_hyp.json",
+          "session_id": "sdm_EN2002a"
+        }
+      ],
+      "official_seconds": 14.5581,
+      "optimized_seconds": 6.5601
+    },
+    {
+      "corpus": "lsmix",
+      "baseline": "/home/yereum/speech-official-XyMSS1/outputs/dicow-native-order-pilot/group-00000/attempt-001/decode",
+      "optimized": "/home/yereum/speech-official-XyMSS1/outputs/dicow-cuda-ctc-lsmix-pair",
+      "batches": [
+        {
+          "batch": 0,
+          "reference_origin": "/home/yereum/speech-official-XyMSS1/outputs/dicow-independent-lsmix-1-oracle-native/group-00000/attempt-001/decode",
+          "input_sha256": "6562fcf62dc28e0742b0763f9dc809c8ff0cb857e88eb3b4e193de0ffad47995",
+          "saved_npz_sha256": [
+            "911f647461e379a5a3cc0fbb7f975684873dfc2ea93aaaaf3fde1e026d4541ce",
+            "911f647461e379a5a3cc0fbb7f975684873dfc2ea93aaaaf3fde1e026d4541ce"
+          ],
+          "arrays": {
+            "tokens": [
+              2,
+              448
+            ],
+            "labels": [
+              2,
+              448
+            ]
+          }
+        }
+      ],
+      "products": {
+        "121-127105-0007": {
+          "tc_orc_wer_hyp.json": "8d0a03a23ab3a41481359fe5a3c86ab74d64ae3cc3ad21895865c62b53568c5b",
+          "tcp_wer_hyp.json": "8d0a03a23ab3a41481359fe5a3c86ab74d64ae3cc3ad21895865c62b53568c5b",
+          "ref.json": "fdcf2e8632cde70dd0ac4c784312184c3d15066508fa51ff663973f79a17c17c"
+        },
+        "1188-133604-0034": {
+          "tc_orc_wer_hyp.json": "d1b0357a630364c43a06730881be17f73ddf86aec09803b8e6544004e66c0844",
+          "tcp_wer_hyp.json": "d1b0357a630364c43a06730881be17f73ddf86aec09803b8e6544004e66c0844",
+          "ref.json": "138d311549903f4a9a0b453a43818efc655776664724b0c2ed824ac387631af2"
+        }
+      },
+      "reference_runtime": {
+        "python": "/home/yereum/speech-official-XyMSS1/env/dicow-paper/bin/python",
+        "git": "4f100c039dd14e4a329afb9e5159eba70bd634aa",
+        "source": "/home/yereum/speech-official-XyMSS1/src/ts-asr-compact-ctc",
+        "ctc_implementation_sha256": "0230c34cdfad477c5bda8422ae899959178474e9af2b81c43e302c9bc5c245c2",
+        "generation_implementation_sha256": "003cdb2e43174dd1a021e2bbad492616ae2176228d58bd3304ebabcbda60f088",
+        "weights": "c34b64d9a9c5148c65fd355bb188d60343a6b44f",
+        "runtime_packages": {
+          "torch": "2.8.0",
+          "transformers": "4.55.0",
+          "lhotse": "1.28.0"
+        }
+      },
+      "optimized_runtime": {
+        "python": "/home/yereum/speech-official-XyMSS1/env/dicow-paper/bin/python",
+        "git": "4f100c039dd14e4a329afb9e5159eba70bd634aa",
+        "source": "/home/yereum/speech-official-XyMSS1/src/ts-asr-cuda-ctc",
+        "ctc_implementation_sha256": "03bd0db64d33573fc6afcf3b745070970e42c7593eac3f660844a31fc9a008ad",
+        "generation_implementation_sha256": "003cdb2e43174dd1a021e2bbad492616ae2176228d58bd3304ebabcbda60f088",
+        "weights": "c34b64d9a9c5148c65fd355bb188d60343a6b44f",
+        "runtime_packages": {
+          "torch": "2.8.0",
+          "transformers": "4.55.0",
+          "lhotse": "1.28.0"
+        },
+        "feature_cache_sha256": "d39a47974423711e0a6fc5663b782427e082bcbfce4bbd1a1bc8699b3b55c1be",
+        "cuda_recurrence_sha256": "7e9b9b9187aa015e7b861886742119d7099cc54ec12f19aca8c1e24cc2b63ce1",
+        "triton": "3.4.0"
+      },
+      "real_ctc_states": {
+        "calls": 64,
+        "checks": [
+          {
+            "call": 1,
+            "shape": [
+              10,
+              375,
+              2,
+              500
+            ],
+            "state_sha256": "dd9dc942158e4fc624048e28f584475765dd7a0d40015b25377c849a464615c1"
+          },
+          {
+            "call": 2,
+            "shape": [
+              10,
+              375,
+              2,
+              500
+            ],
+            "state_sha256": "ff680c0903eb58a1e92b1b1f93697b5bab5d6b69b20032e3038bc3826440d296"
+          },
+          {
+            "call": 3,
+            "shape": [
+              10,
+              375,
+              2,
+              500
+            ],
+            "state_sha256": "0c0e15b2de56ef70667203222b6ce6824faa4b810c76bae7dfe30116cd4e0208"
+          },
+          {
+            "call": 4,
+            "shape": [
+              10,
+              375,
+              2,
+              500
+            ],
+            "state_sha256": "71a6c4b324b29176eb5e4e14040992aaf296663cb9b2a3b1020e72b71834cffb"
+          },
+          {
+            "call": 5,
+            "shape": [
+              10,
+              375,
+              2,
+              500
+            ],
+            "state_sha256": "f17ab365cc8493a1664eb5d65600d1cf4e4e4f4b2d564b787d761f90cbe4175f"
+          }
+        ]
+      },
+      "scores": [
+        {
+          "": "0",
+          "cp_wer": "0.0",
+          "cp_errors": "0",
+          "cp_length": "15",
+          "cp_insertions": "0",
+          "cp_deletions": "0",
+          "cp_substitutions": "0",
+          "cp_missed_speaker": "0",
+          "cp_falarm_speaker": "0",
+          "cp_scored_speaker": "1",
+          "cp_assignment": "(('121', '121'),)",
+          "tcp_wer": "0.0",
+          "tcp_errors": "0",
+          "tcp_length": "15",
+          "tcp_insertions": "0",
+          "tcp_deletions": "0",
+          "tcp_substitutions": "0",
+          "tcp_missed_speaker": "0",
+          "tcp_falarm_speaker": "0",
+          "tcp_scored_speaker": "1",
+          "tcp_assignment": "(('121', '121'),)",
+          "tcp_wer_hyp_json": "tcp_wer_hyp.json",
+          "tcorc_wer_hyp_json": "tc_orc_wer_hyp.json",
+          "session_id": "121-127105-0007"
+        },
+        {
+          "": "1",
+          "cp_wer": "0.0",
+          "cp_errors": "0",
+          "cp_length": "56",
+          "cp_insertions": "0",
+          "cp_deletions": "0",
+          "cp_substitutions": "0",
+          "cp_missed_speaker": "0",
+          "cp_falarm_speaker": "0",
+          "cp_scored_speaker": "1",
+          "cp_assignment": "(('1188', '1188'),)",
+          "tcp_wer": "0.0",
+          "tcp_errors": "0",
+          "tcp_length": "56",
+          "tcp_insertions": "0",
+          "tcp_deletions": "0",
+          "tcp_substitutions": "0",
+          "tcp_missed_speaker": "0",
+          "tcp_falarm_speaker": "0",
+          "tcp_scored_speaker": "1",
+          "tcp_assignment": "(('1188', '1188'),)",
+          "tcp_wer_hyp_json": "tcp_wer_hyp.json",
+          "tcorc_wer_hyp_json": "tc_orc_wer_hyp.json",
+          "session_id": "1188-133604-0034"
+        }
+      ],
+      "official_seconds": 14.2516,
+      "optimized_seconds": 4.9762
+    }
+  ]
+}

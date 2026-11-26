@@ -15,9 +15,10 @@ def git(repo, *args, **kwargs):
     return subprocess.run(['git','-C',str(repo),*args],check=True,**kwargs)
 
 
-def checkout(key, root, *, compact_ctc=False):
+def checkout(key, root, *, compact_ctc=False, cuda_ctc=False):
     entry = LOCK[key]
-    dest = root/'src'/('ts-asr-compact-ctc' if compact_ctc else key)
+    checkout_name = 'ts-asr-compact-ctc' if compact_ctc else key
+    dest = root/'src'/('ts-asr-cuda-ctc' if cuda_ctc else checkout_name)
     if not dest.exists():
         dest.mkdir(parents=True)
         git(dest,'init','-q')
@@ -30,6 +31,8 @@ def checkout(key, root, *, compact_ctc=False):
     if (dest/'.gitmodules').is_file():
         git(dest,'submodule','update','--init','--recursive')
     patches = PATCH.get(key, []) + (['dicow-ctc-prefix-workspace.patch','dicow-release-previous-ctc.patch'] if compact_ctc else [])
+    if cuda_ctc:
+        patches.append('dicow-ctc-cuda-recurrence.patch')
     for patch_name in patches:
         patch=str(BASE/'patches'/patch_name)
         applied=subprocess.run(['git','-C',str(dest),'apply','--reverse','--check',patch],
@@ -44,11 +47,14 @@ if __name__ == '__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('models',nargs='*')
     parser.add_argument('--compact-ctc',action='store_true',help='Prepare a separate TS-ASR checkout for the DiCoW candidate-sized CTC workspace.')
+    parser.add_argument('--cuda-ctc',action='store_true',help='Prepare the isolated CUDA CTC recurrence checkout.')
     args=parser.parse_args()
+    if args.cuda_ctc:
+        args.compact_ctc=True
     if args.compact_ctc and args.models!=['ts-asr']:
         parser.error('--compact-ctc takes the single source ts-asr')
     root=(BASE/'.artifacts').resolve()
     for kind in ('src','logs','outputs','models','data','env','docs'):
         (root/kind).mkdir(parents=True,exist_ok=True)
     for key in args.models or LOCK:
-        checkout(key,root,compact_ctc=args.compact_ctc)
+        checkout(key,root,compact_ctc=args.compact_ctc,cuda_ctc=args.cuda_ctc)

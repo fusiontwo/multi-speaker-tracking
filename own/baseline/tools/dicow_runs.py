@@ -51,6 +51,36 @@ def primary_path(suffix,mask):
 def native_path(path):
     return path.with_name(path.name+'-native')
 
+def cuda_ctc_build():
+    proof=json.loads((base/'evidence/inputs/dicow-cuda-ctc-raw-pilots.json').read_bytes())['runs']
+    assert [r['corpus'] for r in proof]==['ami','lsmix']
+    source=root/'src/ts-asr-cuda-ctc'
+    files={'cuda_recurrence_sha256':base/'recipes/dicow_ctc_recurrence.py',
+           'ctc_implementation_sha256':source/'src/models/dicow/decoding.py',
+           'generation_implementation_sha256':source/'src/models/dicow/generation.py'}
+    identity={k:hashlib.sha256(p.read_bytes()).hexdigest() for k,p in files.items()}
+    for pilot in proof:
+        assert len(pilot['real_ctc_states']['checks'])==5 and pilot['real_ctc_states']['calls']>=5
+        assert all(pilot['optimized_runtime'][k]==digest for k,digest in identity.items())
+        assert Path(pilot['optimized_runtime']['source'])==source
+    return identity
+
+
+def group_cuda_ctc(group):
+    # Only new groups switch implementation. An interrupted group keeps the original
+    # runtime identity, including when its completed token batches are reused.
+    assert group.name.startswith('group-') and group.parent.parent==root/'outputs'
+    history=group/'speaker-batches/identity.json'
+    if history.exists():
+        source=Path(json.loads(history.read_bytes())['runtime']['source'])
+        if source in (root/'src/ts-asr',root/'src/ts-asr-compact-ctc'):
+            return False
+        assert source==root/'src/ts-asr-cuda-ctc'
+    elif not (root/'src/ts-asr-cuda-ctc/src/models/dicow/decoding.py').is_file():
+        return False
+    cuda_ctc_build()
+    return True
+
 def audit_native_ami(suffix,mask,repeat=False):
     if suffix not in ('ami-sdm','ami-ihm'):
         return
@@ -184,7 +214,15 @@ def verify_run(folder,reference,count,environment,mask,aligned_manifest=None):
         assert runtime['weights']==weights and runtime['git']==git
         if 'source' in runtime:
             source=Path(runtime['source'])
-            assert source in (root/'src/ts-asr',root/'src/ts-asr-compact-ctc')
+            assert source in (root/'src/ts-asr',root/'src/ts-asr-compact-ctc',root/'src/ts-asr-cuda-ctc')
+            if source==root/'src/ts-asr-cuda-ctc':
+                assert all(runtime[k]==digest for k,digest in cuda_ctc_build().items())
+                trace=part/'decode/ctc-recurrence.json'
+                if trace.is_file():
+                    assert json.loads(trace.read_bytes())['calls']>0
+                else:
+                    recovered=[json.loads(line) for line in (part/'decode/batch-origins.jsonl').read_text().splitlines()]
+                    assert recovered and all(r['mode']=='same-environment recovery' for r in recovered)
             assert runtime['ctc_implementation_sha256']==hashlib.sha256((source/'src/models/dicow/decoding.py').read_bytes()).hexdigest()
             if 'generation_implementation_sha256' in runtime:
                 assert runtime['generation_implementation_sha256']==hashlib.sha256((source/'src/models/dicow/generation.py').read_bytes()).hexdigest()
@@ -212,3 +250,10 @@ def verify_run(folder,reference,count,environment,mask,aligned_manifest=None):
     if (folder/'cutsets.json').exists() and 'batch_order' in json.loads((folder/'cutsets.json').read_text()):
         assert batch_layout(folder,aligned_manifest if mask else reference,mask)['order_matches']
     return actual
+
+
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--select-cuda-ctc',type=Path,required=True)
+    print(int(group_cuda_ctc(parser.parse_args().select_cuda_ctc.resolve())))

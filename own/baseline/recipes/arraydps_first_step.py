@@ -2,6 +2,7 @@
 import argparse
 from contextlib import ExitStack
 import hashlib
+import importlib.metadata
 import json
 from pathlib import Path
 import sys
@@ -15,19 +16,27 @@ from arraydps_spatial import ROOT, SRC, build_sampler, run
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output',type=Path)
 parser.add_argument('--release-readme',action='store_true')
+parser.add_argument('--trial',type=Path,help='Full original trial receipt to reproduce through its first guided score.')
+parser.add_argument('--device',choices=('cpu','cuda'),default='cpu')
+parser.add_argument('--cuda-memory-fraction',type=float)
 args=parser.parse_args()
 role='readme' if args.release_readme else 'paper'
-trial=(ROOT/'outputs/arraydps-author-demo-0001-readme-independent' if args.release_readme else
-       ROOT/'outputs/arraydps-table2-independent/0001/trial0')
+trial=args.trial or (ROOT/'outputs/arraydps-author-demo-0001-readme-independent' if args.release_readme else
+                     ROOT/'outputs/arraydps-table2-independent/0001/trial0')
 prior=json.loads((trial/'recordings.json').read_bytes())
 assert prior['release_readme']==args.release_readme and prior['channels']==[1,2,3,4]
-assert prior['seed']==1200400005 and prior['steps']==400 and prior['executable']==sys.executable
+assert prior['steps']==400 and prior['executable']==sys.executable
+if args.trial is None:
+    assert prior['seed']==1200400005
 wave=Path(prior['mixture'])
 assert hashlib.sha256(wave.read_bytes()).hexdigest()==prior['mixture_sha256']
 audio,rate=sf.read(wave,dtype='float32',always_2d=True)
 assert rate==8000 and audio.shape==(prior['frames'],4)
 assert hashlib.sha256(audio.tobytes()).hexdigest()==prior['analysis_pcm_sha256']
-device=torch.device('cpu')
+device=torch.device(args.device)
+if args.cuda_memory_fraction is not None:
+    assert device.type=='cuda' and 0<args.cuda_memory_fraction<=1
+    torch.cuda.set_per_process_memory_fraction(args.cuda_memory_fraction)
 sampler=build_sampler(2,4,400,device)
 captured={}
 noise=[]
@@ -74,6 +83,13 @@ denoise=sampler.diff_params.denoiser
 initialize=sampler.iva_initialize
 randn=torch.randn
 with ExitStack() as stack:
+    if args.trial:
+        def separator_input(module,inputs):
+            save('iva_stft',inputs[0])
+        def separator_output(module,inputs,result):
+            save('iva_separated_stft',result)
+        stack.enter_context(sampler.IVA.separator.register_forward_pre_hook(separator_input))
+        stack.enter_context(sampler.IVA.separator.register_forward_hook(separator_output))
     for obj,name,observer in [(sampler.diff_params,'create_schedule',record_schedule),
                               (sampler.diff_params,'get_gamma',record_gamma),
                               (sampler.diff_params,'denoiser',record_denoise),
@@ -99,4 +115,15 @@ else:
     with pending.open('wb') as f:
         np.savez_compressed(f,**captured)
     pending.replace(path)
+if args.trial:
+    import torchiva
+    receipt=dict(original=str(trial),original_receipt_sha256=hashlib.sha256((trial/'recordings.json').read_bytes()).hexdigest(),
+                 python=sys.executable,device=str(device),seed=prior['seed'],cpu_threads=torch.get_num_threads(),
+                 torch=str(torch.__version__),cuda=torch.version.cuda,cudnn=torch.backends.cudnn.version(),
+                 cudnn_benchmark=torch.backends.cudnn.benchmark,matmul_tf32=torch.backends.cuda.matmul.allow_tf32,
+                 cudnn_tf32=torch.backends.cudnn.allow_tf32,torchiva=importlib.metadata.version('torchiva'),
+                 torchiva_files={f:hashlib.sha256((Path(torchiva.__file__).parent/f).read_bytes()).hexdigest()
+                                 for f in ('t_iss.py','linalg.py','models/__init__.py')},
+                 tensor_archive_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    (args.output/'prefix-runtime.json').write_text(json.dumps(receipt,indent=2)+'\n')
 print(role,[(k,v.shape) for k,v in captured.items()],flush=True)

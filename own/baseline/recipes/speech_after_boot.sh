@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Keep one immutable script image while a benchmark runs across repository updates.
+if [[ ${1-} != --loaded-job-script ]]; then
+    exec bash -c "$(<"$0")" "$0" --loaded-job-script "$@"
+fi
+shift
 base=$(cd "$(dirname "$0")/.." && pwd -P)
 cd "$base"
 root=$(realpath .artifacts)
@@ -128,7 +133,9 @@ case "$job" in
         python tools/results.py --model dicow
         ;;
     dicow-wham-inputs)
+        python -u tools/cache_wham_test.py
         "$data_python" -u tools/prepare_wham_test.py
+        python -u tools/cache_wham_test.py
         for speakers in 2 3; do
             "$root/env/dicow-paper/bin/python" tools/restore_dicow_librimix_noise.py "$speakers" --restore-only
         done

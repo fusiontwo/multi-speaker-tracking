@@ -120,6 +120,16 @@ def validate(folder, starts, python):
     assert runtime['checkpoint'] == read(base/'locks/hub.json')['dixtral']['revision']
     assert runtime['inputs'] == origin['selected_cutset_sha256'] and runtime['device'] in ('cpu','cuda')
     assert runtime['source_modified'] == (runtime['device'] == 'cpu')
+    if 'decoder_placement' in runtime:
+        placement = read(folder/'decoder-placement.json')
+        proof = read(inputs/'dixtral-staged-qa-pilot.json')['placement_attempts'][-1]
+        mode=runtime['decoder_placement']
+        assert mode in ('staged','native-control') and runtime['device']=='cuda' and mode==placement['placement']
+        assert runtime['placement_implementation_sha256']==placement['implementation_sha256']==proof['implementation_sha256']
+        blocks=(30,32) if mode=='staged' else (0,0)
+        assert (placement['decoder_blocks'],placement['audio_blocks'])==blocks
+        assert placement['python']==str(python) and len(placement['batches'])==len(starts)
+        assert all(b[key]['shape'][0]==4 for b in placement['batches'] for key in ('tokens','labels'))
     config = yaml.safe_load((folder/'hydra/.hydra/config.yaml').read_text())
     train = config['training']
     assert train['train_for_qa'] and train['decode_only'] and train['save_eval_results'] and not train['use_lora']
@@ -213,6 +223,35 @@ def compare_cpu_batches():
                   control_evaluation=check_evaluation(control/'decode.log',4,1),rows=pairs)
     write(inputs/'dixtral-cpu-native-batch-comparison.json',report)
     return pairs
+
+
+def audit_completed_groups(role, groups):
+    """Read each complete raw group and count official examples without scoring a partial split."""
+    folder = root / 'outputs' / ('dixtral-native-qa-independent' if role == 'independent' else 'dixtral-native-qa')
+    python = root / 'env' / ('dixtral-independent' if role == 'independent' else 'dixtral-gpu') / 'bin/python'
+    counts = Counter()
+    recordings, speakers = set(), set()
+    details = []
+    for starts in groups:
+        part = folder / f'group-{starts[0]:05d}'
+        if not (part / 'completed.json').is_file():
+            break
+        receipt, rows = validate(part, starts, python)
+        assert read(part / 'completed.json') == receipt and receipt['device'] == 'cuda'
+        execution = read(part / 'execution.json')
+        assert execution['returncode'] == 0 and execution['log_sha256'] == sha(part / 'decode.log')
+        evaluation = check_evaluation(part / 'decode.log', len(rows), 4)
+        for _, cut, speaker, question, answer in rows:
+            counts[question['qa_type']] += 1
+            recordings.add(cut)
+            if question['qa_type'] == 'summary':
+                speakers.add((cut, speaker))
+        details.append(dict(group=part.name, completed_sha256=sha(part / 'completed.json'),
+                            predictions_sha256=receipt['predictions_sha256'], batch_starts=starts,
+                            seconds=evaluation['elapsed_seconds']))
+    return dict(environment=str(python), groups=details, questions=sum(counts.values()),
+                batches=sum(len(g['batch_starts']) for g in details), counts_by_type=dict(counts),
+                recordings=len(recordings), summary_speaker_device_pairs=len(speakers))
 
 
 def summarize(rows):
@@ -340,6 +379,8 @@ def run(independent, gpu_lock, host=None, pilot_only=False):
                         attempts.mkdir(exist_ok=True)
                         suffix=len(list(attempts.glob(part.name+'-*')))+1
                         part.rename(attempts/(part.name+f'-{suffix:03d}'))
+                        if env.get('DIXTRAL_DECODER_PLACEMENT')=='staged' and 'torch.OutOfMemoryError:' in (attempts/(part.name+f'-{suffix:03d}')/'decode.log').read_text():
+                            raise SystemExit(os.EX_TEMPFAIL)
                     process.check_returncode()
             recorded = read(execution)
             assert recorded['returncode']==0 and recorded['log_sha256']==sha(part/'decode.log')
@@ -376,7 +417,7 @@ def run(independent, gpu_lock, host=None, pilot_only=False):
 
 if __name__=='__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action',choices=('plan','tokenizer-check','pilot-check','compare-cpu-batches','primary','independent'))
+    p.add_argument('action',choices=('plan','tokenizer-check','pilot-check','compare-cpu-batches','audit-progress','primary','independent'))
     p.add_argument('--folder',type=Path)
     p.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock')
     p.add_argument('--while-process',type=int,help='Yield at a batch-group boundary when this colocated process ends.')
@@ -392,5 +433,13 @@ if __name__=='__main__':
         print(verify_tokenizer())
     elif args.action=='compare-cpu-batches':
         print(compare_cpu_batches())
+    elif args.action=='audit-progress':
+        groups, summary_count = plan()
+        progress = {role:audit_completed_groups(role, groups) for role in ('primary','independent')}
+        progress['released_questions'] = len(roster()[2])
+        progress['summary_containing_batches'] = summary_count
+        dest = inputs / f"dixtral-native-qa-progress-{progress['primary']['questions']}-{progress['independent']['questions']}.json"
+        write(dest, progress)
+        print(dest, [(r,progress[r]['counts_by_type']) for r in ('primary','independent')])
     else:
         run(args.action=='independent',args.gpu_lock,args.while_process,args.pilot_only)

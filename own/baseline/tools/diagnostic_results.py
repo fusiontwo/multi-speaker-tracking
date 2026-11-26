@@ -20,6 +20,16 @@ def export(evidence):
                          independent_minus_published=None if independent is None or published is None else independent-float(published),
                          scope=scope,source='inputs/'+source,independent_source='inputs/'+repeat_source if repeat_source else None))
 
+    source = 'dicow-ami-ihm-oracle-paired.json'
+    if (evidence/'inputs'/source).is_file():
+        comparison = read(source)
+        assert comparison['runs']==['dicow-ami-ihm-oracle-ctc','dicow-independent-ami-ihm-oracle']
+        a,b = comparison['totals']
+        assert len(comparison['rows'])==16 and a['length']==b['length']
+        add('dicow','AMI IHM-mix','Oracle turns, grouped by meeting before native-order restoration',
+            16,'tcpWER','percent',11.0,a['wer_percent'],'Both environments decoded raw audio in meeting groups.',
+            source,a['length'],b['wer_percent'],source)
+
     source = 'dicow-diarization-intermediates.json'
     for r in read(source):
         if 'DER_percent_as_printed' not in r:

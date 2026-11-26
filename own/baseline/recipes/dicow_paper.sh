@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# A long inference must finish against the shell program it started with.
+if [[ ${1-} != --loaded-benchmark-script ]]; then
+    exec bash -c "$(<"$0")" "$0" --loaded-benchmark-script "$@"
+fi
+shift
 base=$(cd "$(dirname "$0")/.." && pwd -P)
 root=$(realpath "$base/.artifacts")
 ref=$(realpath "${1:?reference cutset}")
@@ -24,7 +29,18 @@ src="$root/src/ts-asr"
 if [[ ${DICOW_COMPACT_CTC:-0} == 1 ]]; then
     src="$root/src/ts-asr-compact-ctc"
 fi
-export PYTHONPATH="$src/src:$src" HF_HUB_OFFLINE=1 HF_HUB_CACHE="$root/hub" WANDB_MODE=disabled
+if [[ -z ${DICOW_CUDA_CTC+x} && ${DICOW_COMPACT_CTC:-0} == 1 && -f "$base/evidence/inputs/dicow-cuda-ctc-raw-pilots.json" && $(basename "$group") == group-* ]]; then
+    DICOW_CUDA_CTC=$(python3 "$base/tools/dicow_runs.py" --select-cuda-ctc "$group")
+    export DICOW_CUDA_CTC
+fi
+if [[ ${DICOW_CUDA_CTC:-0} == 1 ]]; then
+    src="$root/src/ts-asr-cuda-ctc"
+fi
+export PYTHONPATH="$src/src:$src"
+if [[ ${DICOW_CUDA_CTC:-0} == 1 ]]; then
+    export PYTHONPATH="$PYTHONPATH:$base/recipes"
+fi
+export HF_HUB_OFFLINE=1 HF_HUB_CACHE="$root/hub" WANDB_MODE=disabled
 export MANIFEST_DIR="$root/data/manifests" MANIFEST_DIR_DIAR="$root/data/manifests-diar" EXPERIMENT_PATH="$out" MUSAN_ROOT="$root/data"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
 cd "$out"
@@ -48,6 +64,9 @@ record = {
 }
 if os.environ.get("DICOW_CACHE_CUT_FEATURES") == "1":
     record["feature_cache_sha256"] = hashlib.sha256((base / "recipes/dicow_cached_eval.py").read_bytes()).hexdigest()
+if os.environ.get("DICOW_CUDA_CTC") == "1":
+    record["cuda_recurrence_sha256"] = hashlib.sha256((base / "recipes/dicow_ctc_recurrence.py").read_bytes()).hexdigest()
+    record["triton"] = metadata.version("triton")
 Path("runtime.json").write_text(json.dumps(record, indent=2) + "\n")
 PY
 runner=("$python_bin")

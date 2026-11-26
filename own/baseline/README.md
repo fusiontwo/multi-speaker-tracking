@@ -860,3 +860,63 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_guidance_control
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_guidance_control.py --release-guidance
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_guidance_control.py --compare
 ```
+
+Dixtral의 네 문항 CUDA 파일럿에서 원음, 배포 가중치, Hydra 설정, 채점 전 답변을 검증합니다. 블록 단위 전송 경로는 `DIXTRAL_DECODER_PLACEMENT=staged`와 `DIXTRAL_CUDA_MEMORY_FRACTION`으로 선택합니다. 기본 실행은 단독 GPU 평가입니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/dixtral-independent/bin/python" tools/verify_dixtral_placement.py
+DIXTRAL_DECODER_PLACEMENT=staged DIXTRAL_CUDA_MEMORY_FRACTION=0.39 \
+    "$r/env/dixtral-gpu/bin/python" tools/dixtral_qa_native.py primary --gpu-lock "$r/arraydps-first-trial-side.lock" --while-process "$compatible_gpu_pid"
+```
+
+재시작 서비스는 실행 시 읽은 스크립트 전체를 메모리에 보존합니다. 실행 도중 파일이 길어지면서 완료된 SPATEX 채점 뒤에 변경된 명령의 일부를 다시 읽은 경우를 확인했고, 수정 후 같은 완료 기록의 검증 서비스가 정상 종료됐습니다. [이전 오류와 종료 코드](evidence/inputs/speech-launcher-snapshot-control.json)
+
+RSL2019 녹음 저자의 각도 격자와 PhaseCoder의 출력 각도를 비교하려면 저자 페이지를 아래 고정 커밋에서 받아 80개 시험 원음과 대조합니다.
+
+```bash
+r=$(realpath .artifacts)
+curl -fL https://raw.githubusercontent.com/bidishasharma/bidishasharma.github.io/ed2de1903f5afd2df5e1eac5e68661b575627438/RSL2019/index.html -o "$r/docs/rsl-corpus-authors.html"
+"$r/env/phasecoder-independent/bin/python" tools/verify_phase_rsl_roster.py
+```
+
+ArrayDPS Table 2의 원래 순서에서 처음 10개 혼합음의 환경별 5회 샘플과 공식 선택 기준을 대조합니다.
+
+```bash
+"$r/env/arraydps-independent/bin/python" tools/verify_arraydps_paired_prefix.py
+```
+
+WHAM! 시험 원음의 기준은 저자 S3 ZIP과 원래 WAV의 SHA-256입니다. 고정한 보조 배포본의 파일도 이 해시와 무손실 추론 입력 해시가 모두 맞을 때 복구에 사용합니다. 복구한 입력은 작업 디스크와 메모리 디스크에서 같은 SHA-256으로 검증합니다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/fetch_dataset.py locks/wham-subset-input-mirror.json "$shard_dir"
+"$r/env/data/bin/python" tools/restore_wham_authenticated_mirror.py "$shard_dir" --pilot
+"$r/env/data/bin/python" tools/restore_wham_authenticated_mirror.py "$shard_dir"
+python tools/cache_wham_test.py
+```
+
+DiCoW 공식 디코더의 CUDA 재귀 연산은 다음 명령으로 별도 체크아웃에 구성합니다. 원음 파일럿이 기록한 CTC 코드와 커널 SHA-256이 일치하면 새로운 공식 배치 그룹에서 이 경로를 사용합니다. 이미 토큰을 저장한 그룹은 해당 그룹의 실행 환경을 유지합니다. 원래 연산은 `DICOW_CUDA_CTC=0`으로 선택할 수 있습니다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/bootstrap.py --cuda-ctc ts-asr
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_ctc_recurrence.py
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_cuda_ctc_pilots.py
+"$r/env/dixtral-gpu/bin/python" tools/dixtral_qa_native.py audit-progress
+"$r/env/arraydps-independent/bin/python" tools/verify_arraydps_same_seed_pair.py
+```
+
+LS-EEND 저자의 4화자 예측과 STFT 경계 처리를 비교하려면 앞 절의 librosa 0.8.1 설치를 사용합니다. 저자가 배포한 컴파일 결과는 별도의 CPython 3.9에서 검사합니다.
+
+```bash
+PYTHONPATH="$r/staging/lseend-frontend-versions/0.8.1" CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/lseend/bin/python" recipes/lseend_released_padding_control.py
+UV_PYTHON_INSTALL_DIR="$r/staging/lseend-upstream-python" "$r/tools/bin/uv" python install --no-bin 3.9.25
+"$r/staging/lseend-upstream-python/cpython-3.9.25-linux-x86_64-gnu/bin/python3.9" tools/verify_lseend_release_bytecode.py
+```
+
+장비 재시작 뒤 AMI 개발 분할의 16 kHz WAV가 필요하면 무손실 혼합 헤드셋 FLAC 디렉터리로부터 다음 명령으로 복원합니다. 회의마다 에든버러 배포본의 WAV SHA-256과 PCM SHA-256을 모두 확인합니다.
+
+```bash
+"$r/env/data/bin/python" tools/restore_ami_dev_ihm.py "$ami_ihm_dev_flac_dir"
+```

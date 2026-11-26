@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Evaluate the merged checkpoint with the author's ASR or question-answering configuration.
 set -euo pipefail
+# A long inference must finish against the shell program it started with.
+if [[ ${1-} != --loaded-benchmark-script ]]; then
+    exec bash -c "$(<"$0")" "$0" --loaded-benchmark-script "$@"
+fi
+shift
 base=$(cd "$(dirname "$0")/.." && pwd)
 r=$(realpath "$base/.artifacts")
 cutset=$(realpath "${1:?Lhotse evaluation cutset}")
@@ -33,6 +38,7 @@ from importlib.metadata import version
 import hashlib
 import json
 from pathlib import Path
+import os
 import subprocess
 import sys
 
@@ -53,12 +59,18 @@ state = dict(python=sys.executable, code=code, source_modified=cpu_patch,
              packages={k:version(k) for k in ['torch','transformers','lhotse','meeteval']})
 if sys.argv[5] in ('qa','qa-single-control'):
     state['configuration'] = 'decode_qa/qa_ft'
+if os.environ.get('DIXTRAL_DECODER_PLACEMENT'):
+    state['decoder_placement'] = os.environ['DIXTRAL_DECODER_PLACEMENT']
+    state['placement_implementation_sha256'] = hashlib.sha256((base/'recipes/dixtral_decoder_offload.py').read_bytes()).hexdigest()
 if sys.argv[5] == 'qa-single-control':
     state['diagnostic_batch_size'] = 1
 (out/'runtime.json').write_text(json.dumps(state,indent=2)+'\n')
 PYTHON
 runner=("$py")
-if [[ -n "${DIXTRAL_CUDA_MEMORY_FRACTION:-}" ]]; then
+if [[ -n "${DIXTRAL_DECODER_PLACEMENT:-}" ]]; then
+    [[ "$mode" == qa && -n "${DIXTRAL_CUDA_MEMORY_FRACTION:-}" ]]
+    runner+=("$base/recipes/dixtral_decoder_offload.py")
+elif [[ -n "${DIXTRAL_CUDA_MEMORY_FRACTION:-}" ]]; then
     export REPRO_CUDA_MEMORY_FRACTION="$DIXTRAL_CUDA_MEMORY_FRACTION"
     runner+=("$base/recipes/dicow_bounded_gpu.py")
 fi

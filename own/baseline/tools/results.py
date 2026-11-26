@@ -766,11 +766,15 @@ for corpus,suffix,n,ref,diar,stem in selected('dicow',conditions):
         mask=condition=='DiariZen'
         folder=primary_path(suffix,mask)
         second=OUT/('dicow-independent-'+suffix+'-'+('diar' if mask else 'oracle'))
-        if folder.name.endswith('-native'):
+        if folder.name.endswith('-native') or (native_path(second)/'score.json').is_file():
             second=native_path(second)
+            folder=native_path(OUT/('dicow-'+suffix+'-'+('diar' if mask else 'oracle')+'-ctc'))
         val=verify_run(folder,reference_path(stem),n,'dicow-paper',mask)
         rep=verify_run(second,reference_path(stem),n,'dicow-independent',mask)
-        status='NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-t)>.1 else 'AWAITING_INDEPENDENT_RUN'
+        if val is None:
+            status='AWAITING_PRIMARY_RUN' if rep is not None else 'NOT_EVALUATED'
+        else:
+            status='SCORE_MISMATCH' if abs(val-t)>.1 else 'AWAITING_INDEPENDENT_RUN'
         if val is not None or rep is not None:
             manifest_sha=file_hash(reference_path(stem))
             if suffix.startswith(('lsmix-','libri')):

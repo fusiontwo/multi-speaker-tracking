@@ -164,7 +164,7 @@ def representative_table(rows,summary,evidence):
     choices={
         'community':('AMI test','sdm',('DER_percent',),'AMI SDM DER (%)'),
         'diarizen':('AMI SDM','WavLM Large 80%, 16 s, 2-speaker overlap',('DER_percent',),'AMI SDM 2-overlap DER (%)'),
-        'dicow':('AMI IHM-mix','oracle tcpWER, 5 s collar',('tcpWER_percent',),'AMI IHM oracle tcpWER (%), 회의별 배치'),
+        'dicow':('AMI IHM-mix','oracle tcpWER, 5 s collar',('tcpWER_percent',),'AMI IHM oracle tcpWER (%)'),
         'nemotron':('AMI Test MHM','30.4 s',('DER_percent',),'AMI MHM 30.4 s DER (%)'),
         'lseend':('AMI eval','mixed headsets, 8 kHz, no median filter',('DER_percent',),'AMI 시험 DER (%)'),
         'moss':('Movies','Table 2, Movies prompt',('CER_percent','cpCER_percent'),'Movies CER · cpCER (%)'),

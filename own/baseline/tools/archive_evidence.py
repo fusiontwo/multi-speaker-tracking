@@ -72,7 +72,7 @@ for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.js
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink() and not temporary_trial(p):
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
-for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','cuda-memory.json','decoder-placement.json','placement-implementation.py','*.decode.json','*.completed.json','pilot-command.json','single-active-centroid*-diagnostic.json','resampling-control.json'):
+for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','cuda-memory.json','ctc-recurrence.json','decoder-placement.json','placement-implementation.py','*.decode.json','*.completed.json','pilot-command.json','single-active-centroid*-diagnostic.json','resampling-control.json'):
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,False))
@@ -112,8 +112,10 @@ for name in ('reused-group.json','batch-order-superseded.json','batch-origins.js
 for folder in (root/'outputs').glob('dicow-*/group-*/speaker-batches'):
     for p in folder.glob('*.json'):
         members.append((str(p.relative_to(root)),p,False))
-for p in (root/'outputs').glob('dicow-batch-checkpoint-ami-control*/steps/*.json'):
-    members.append((str(p.relative_to(root)),p,False))
+for pattern in ('dicow-batch-checkpoint-ami-control*/steps/*.json','dicow-cuda-ctc-*-control/steps/*.json',
+                'arraydps-*-first-step-*/prefix-runtime.json'):
+    for p in (root/'outputs').glob(pattern):
+        members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('phase-rsl-dev-local-independent*/raw-members.json'):
     members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('moss-*/*.json'):
