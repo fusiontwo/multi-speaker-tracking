@@ -135,6 +135,14 @@ for name in ('pyannote-powerset-readme.md','pyannote-powerset-AISHELLMix.eval','
     p=root/'docs'/name
     if p.is_file():
         members.append((str(p.relative_to(root)),p,False))
+ci_cache = root/'docs/sglang-moss-ci'
+ci_lock = json.loads((base/'locks/moss-serving-comparison.json').read_text())
+ci_names = [Path(name).name for name in ci_lock['reports']]
+ci_names.extend(('actions-jobs-120041188734.json', 'actions-runs-39838669448.json'))
+for name in ci_names:
+    p = ci_cache/name
+    if p.is_file():
+        members.append((str(p.relative_to(root)),p,False))
 base_info=json.loads((dest/'execution-base.json').read_text())
 original=dest/base_info['archive']
 assert sha(original)==base_info['sha256']

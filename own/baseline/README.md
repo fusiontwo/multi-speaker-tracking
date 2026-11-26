@@ -348,6 +348,7 @@ MOSS_PYTHON="$r/env/moss-independent/bin/python" bash recipes/moss_aishell.sh "$
 "$r/env/moss/bin/python" tools/verify_moss_movie_references.py
 "$r/env/dicow-paper/bin/python" tools/verify_moss_movies_scorer.py --pilot
 "$r/env/dicow-paper/bin/python" tools/verify_moss_movies_scorer.py
+"$r/env/dicow-paper/bin/python" tools/verify_moss_serving_comparison.py
 "$r/env/moss/bin/python" recipes/moss_release_eval.py movies "$r/outputs/new-moss-movies" --score --movies-untimed
 "$r/env/spatex/bin/python" recipes/spatex_demo_verification.py "$r/outputs/new-spatex-author-scenes"
 python3 tools/recover_spatex_demo_audio.py --reassembled "$r/outputs/new-spatex-author-scenes"
@@ -474,6 +475,9 @@ r=$(realpath .artifacts)
 "$r/tools/bin/uv" pip install --no-deps --only-binary :all: --python "$r/env/moss/bin/python" --target "$r/env/edlib-alignment-overlay" --require-hashes -r locks/podcast-alignment-linux-cp312.txt
 "$r/env/moss/bin/python" tools/verify_moss_podcast_extent.py --pilot
 "$r/env/moss/bin/python" tools/verify_moss_podcast_extent.py
+"$r/env/moss-independent/bin/python" recipes/moss_release_eval.py google "$r/outputs/moss-google-independent" --score --pilot-score
+"$r/env/moss-independent/bin/python" tools/verify_moss_podcast_extent.py --independent --pilot
+"$r/env/moss-independent/bin/python" tools/verify_moss_podcast_extent.py --independent
 "$r/env/moss/bin/python" tools/verify_moss_token_receipt.py
 ```
 

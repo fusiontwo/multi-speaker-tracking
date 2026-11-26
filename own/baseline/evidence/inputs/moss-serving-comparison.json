@@ -1,0 +1,149 @@
+{
+  "diagnostic": "External scalar comparison; local raw-audio replication counts are unchanged.",
+  "job": "https://github.com/sgl-project/sglang-omni/actions/runs/39838669448/job/120041188734",
+  "workflow": "https://github.com/sgl-project/sglang-omni/actions/runs/39838669448",
+  "workflow_conclusion": "failure",
+  "job_name": "ASR CI / stage 1 - MOSS-TD multi-speaker",
+  "job_conclusion": "success",
+  "tested_head": "3ee3a11f6ae735a82476896c9ab7764020f998b7",
+  "report_revision": "c9841db65164857ae8e085996b3ef6effe866073",
+  "original_private_archive_sha256": "40041b7809927444c000b580a16c7757ced9e3e62ffac915530afab1150e4912",
+  "local_checkpoint_revision": "10304d926740cf5a5cee05a268086e3265197910",
+  "identical_scorer_files": {
+    "benchmarks/metrics/transcribe_diarize_metrics.py": "b7c08ddd82566d6fc754b99bb9a5024a314a9ade1eadbe14e26e56b340a1bc19",
+    "benchmarks/metrics/_format.py": "7350aed2dd3f1a4dc04e80ff51bde568834549e35c172b0b955af987d12604bf"
+  },
+  "default_prompt_sha256": "5696a90762c9a738598bdf62530952cb9058f0bd2da8dccc23d988b68990e22a",
+  "ci_default_temperature": 0.0,
+  "ci_unset_short_request_floor_tokens": 512,
+  "ci_unset_short_request_tokens_per_second": 10,
+  "limits": [
+    "The CI export omits per-recording predictions, audio hashes and resolved Hub revisions.",
+    "The paper's recording-level outputs are unavailable for this comparison."
+  ],
+  "cohorts": {
+    "google": {
+      "samples": 25,
+      "valid_text_samples": 25,
+      "repository": "zhaochenyang20/googletime",
+      "local_dataset_revision": "d40e47cd9b8eff129a97982c47ec5cd777856f26",
+      "local_score_sha256": "847880fc8f1c5e2a655e1ee747c1bc546000cef0f169155e78375b0a98873eb5",
+      "publication": "moss_transcribe_diarize_googletime_results.json",
+      "source_report_before_redaction_sha256": "8d8687202d65417cf62da5b96359bb50e2fa48229fb8dbff4f68afb072774b31",
+      "mean_audio_seconds_raw": 2666.5260399999997,
+      "mean_audio_seconds_ci": 2666.526,
+      "ci_finish_reasons_observed": 0,
+      "raw_instruction": "timestamps",
+      "ci_default_instruction": "timestamps",
+      "raw_requested_max_new_tokens": 65536,
+      "ci_requested_max_new_tokens": 65536,
+      "measurements": {
+        "cer_no_spk": {
+          "paper_percent": 5.97,
+          "raw_run_appendix_percent": 31.73456276565059,
+          "raw_run_common_scorer_percent": 31.735945982991552,
+          "ci_percent": 33.098409406492294,
+          "raw_minus_ci_common_scorer_pp": -1.3624634235007371,
+          "raw_appendix_minus_paper_pp": 25.76456276565059
+        },
+        "cp_cer": {
+          "paper_percent": 7.37,
+          "raw_run_appendix_percent": 32.581545642436396,
+          "raw_run_common_scorer_percent": 32.5829116979243,
+          "ci_percent": 33.91414728335687,
+          "raw_minus_ci_common_scorer_pp": -1.3312355854325664,
+          "raw_appendix_minus_paper_pp": 25.211545642436395
+        },
+        "delta_cer": {
+          "paper_percent": 1.4,
+          "raw_run_appendix_percent": 0.8469828767858054,
+          "raw_run_common_scorer_percent": 0.8469657149327514,
+          "ci_percent": 0.8157378768645807,
+          "raw_minus_ci_common_scorer_pp": 0.031227838068170755,
+          "raw_appendix_minus_paper_pp": -0.5530171232141945
+        }
+      },
+      "timestamp_scoring": {
+        "raw": {
+          "false_alarm": 78.19100000000063,
+          "missed_detection": 18978.204999999987,
+          "confusion": 726.1640000000012,
+          "total_seconds": 65967.10399999999,
+          "der_percent": 29.988522764315974
+        },
+        "ci": {
+          "false_alarm": 73.3670000000007,
+          "missed_detection": 19872.40099999999,
+          "confusion": 712.5150000000011,
+          "total_seconds": 65967.10399999999,
+          "der_percent": 31.316037460125575
+        }
+      }
+    },
+    "movies": {
+      "samples": 800,
+      "valid_text_samples": 784,
+      "repository": "zhaochenyang20/movies800time",
+      "local_dataset_revision": "382168daa4e9d764318a20c1365fd0af0d00d785",
+      "local_score_sha256": "4f2424bb28e90a4d40a47158115618c0bc6c6c490fc211b039e74eef9a318568",
+      "publication": "moss_transcribe_diarize_results.json",
+      "source_report_before_redaction_sha256": "d75d0f45b3055c0a9e62867dc53e07d7903d3a50f3995de7c860eeb5da96234e",
+      "mean_audio_seconds_raw": 11.5717790625,
+      "mean_audio_seconds_ci": 11.572,
+      "ci_finish_reasons_observed": 0,
+      "raw_instruction": "movies",
+      "ci_default_instruction": "timestamps",
+      "raw_requested_max_new_tokens": 5120,
+      "ci_requested_max_new_tokens": null,
+      "measurements": {
+        "cer_no_spk": {
+          "paper_percent": 6.36,
+          "raw_run_appendix_percent": 8.18927164103216,
+          "raw_run_common_scorer_percent": 8.16543790517351,
+          "ci_percent": 5.882166009914834,
+          "raw_minus_ci_common_scorer_pp": 2.283271895258676,
+          "raw_appendix_minus_paper_pp": 1.8292716410321601
+        },
+        "cp_cer": {
+          "paper_percent": 12.76,
+          "raw_run_appendix_percent": 15.855790008897928,
+          "raw_run_common_scorer_percent": 15.855790008897927,
+          "ci_percent": 13.267446294648533,
+          "raw_minus_ci_common_scorer_pp": 2.5883437142493944,
+          "raw_appendix_minus_paper_pp": 3.0957900088979287
+        },
+        "delta_cer": {
+          "paper_percent": 6.4,
+          "raw_run_appendix_percent": 7.666518367865768,
+          "raw_run_common_scorer_percent": 7.6903521037244165,
+          "ci_percent": 7.385280284733699,
+          "raw_minus_ci_common_scorer_pp": 0.3050718189907181,
+          "raw_appendix_minus_paper_pp": 1.2665183678657677
+        }
+      }
+    }
+  },
+  "paired_movies_diagnostic": {
+    "samples": 41,
+    "retained_receipt_sha256": "d3e2715df5e08d9d4f316602cda19c8248c1d9bf359ef2733068cc5c14e42137",
+    "retained_files_have_runtime_receipts": false,
+    "local_percent_and_counts": {
+      "default": {
+        "cer_no_spk": 6.767064345785253,
+        "cp_cer": 27.654997066301583,
+        "delta_cer": 20.887932720516332,
+        "cer_valid_samples": 40,
+        "cp_cer_valid_samples": 40,
+        "speaker_timestamp_der_valid_samples": 40
+      },
+      "paper": {
+        "cer_no_spk": 5.867396831605711,
+        "cp_cer": 26.85311949931547,
+        "delta_cer": 20.98572266770976,
+        "cer_valid_samples": 40,
+        "cp_cer_valid_samples": 40,
+        "speaker_timestamp_der_valid_samples": 0
+      }
+    }
+  }
+}

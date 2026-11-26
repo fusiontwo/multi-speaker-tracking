@@ -77,6 +77,15 @@ durations = json.loads((base/'evidence/inputs/moss-duration-basis.json').read_te
 assert durations['manifest_sha256']==data['metadata_sha256']
 bounds = {row['file']:row for row in durations['rows']}
 stats = {row['sample']:row for row in data['appendix']['samples']}
+if args.independent:
+    frontend = json.loads((base/'evidence/inputs/moss-podcast-frontends.json').read_bytes())['rows']
+    primary = root/'outputs/moss-google'
+    primary_inputs = {r['sample']:r for r in json.loads((primary/'score.json').read_bytes())['inputs']}
+    model_dir = root/'models/moss'
+    model_revision = json.loads((base/'locks/hub.json').read_bytes())['moss']['revision']
+    eos = json.loads((model_dir/'generation_config.json').read_bytes())['eos_token_id']
+    eos_ids = eos if isinstance(eos,list) else [eos]
+    context_limit = json.loads((model_dir/'config.json').read_bytes())['text_config']['max_position_embeddings']
 rows = {}
 for item in data['inputs']:
     uid = item['sample']
@@ -112,6 +121,31 @@ for item in data['inputs']:
                      scored_suffix_chars_beyond_parser=len(words)-len(parsed_words),
                      ends_with_numeric_timestamp=bool(re.search(r'\[\d+(?:\.\d+)?\]\s*$',record['raw_text'])))
 
+    if args.independent:
+        obs = g['observed']
+        assert record['runtime']['python'] == str(root/'env'/environment/'bin/python')
+        assert record['runtime']['checkpoint'] == model_revision
+        features = frontend[uid]
+        assert features['audio_sha256'] == record['input_sha256'] == primary_inputs[uid]['audio_sha256']
+        assert obs['prompt_ids_i64le_sha256'] == features['full_input_ids_sha256']
+        assert obs['audio_placeholder_tokens'] == sum(obs['audio_feature_lengths']) == features['audio_tokens']
+        assert len(obs['audio_feature_lengths']) == features['chunks']
+        assert obs['audio_feature_lengths'][-1] == features['last_chunk_audio_tokens']
+        assert obs['prompt_tokens'] == features['expanded_prompt_tokens'] == g['prompt_tokens']
+        assert obs['generated_tokens'] == g['generated_tokens'] and obs['max_new_tokens'] == g['max_new_tokens']
+        assert obs['eos_token_ids'] == eos_ids and obs['last_token_id'] == obs['final_token_ids'][-1]
+        assert obs['max_position_embeddings'] == context_limit
+        first_raw = (primary/primary_inputs[uid]['prediction']).read_bytes()
+        assert hashlib.sha256(first_raw).hexdigest() == primary_inputs[uid]['prediction_sha256']
+        first = json.loads(first_raw)
+        rows[uid]['independent_decode'] = dict(
+            primary_sha256=primary_inputs[uid]['prediction_sha256'],
+            text_matches_primary=record['raw_text']==first['raw_text'],
+            segments_match_primary=record['segments']==first['segments'],
+            last_token_is_eos=obs['last_token_id'] in eos_ids,
+            available_output_tokens_at_end=obs['max_new_tokens']-obs['generated_tokens'],
+            available_context_tokens_at_end=context_limit-obs['prompt_tokens']-obs['generated_tokens'])
+
 assert len(rows)==(1 if args.pilot else 25)
 if not args.pilot:
     assert rows.keys()==references.keys()
@@ -124,6 +158,11 @@ total['end_before_reference_by_over_60s'] = sum(r['reference_minus_prediction_en
 total['without_final_numeric_timestamp'] = sum(not r['ends_with_numeric_timestamp'] for r in rows.values())
 total['generated_16000_to_16999_tokens'] = sum(16000<=r['generated_tokens']<17000 for r in rows.values())
 total['reached_requested_token_budget'] = sum(r['generated_tokens']==r['max_new_tokens'] for r in rows.values())
+if args.independent:
+    total['final_token_is_eos'] = sum(r['independent_decode']['last_token_is_eos'] for r in rows.values())
+    total['raw_text_matches_primary'] = sum(r['independent_decode']['text_matches_primary'] for r in rows.values())
+    total['gap_over_60s_and_final_eos'] = sum(r['reference_minus_prediction_end']>60 and
+        r['independent_decode']['last_token_is_eos'] for r in rows.values())
 total['cer_percent'] = 100*total['cer_errors']/total['cer_chars']
 total['cp_cer_percent'] = 100*total['cp_errors']/total['cp_chars']
 metrics = [total['cer_percent'],total['cp_cer_percent'],total['cp_cer_percent']-total['cer_percent']]
@@ -150,7 +189,7 @@ report['parser_comparison'] = dict(scored_suffix_chars=suffix_chars,
     meaning='The published scorer received the raw decoded text. Parsed segment text is its normalized prefix for each recording.')
 report['unweighted_recording_average']=dict(cer_percent=statistics.mean(100*r['cer_errors']/r['cer_chars'] for r in rows.values()),
                                            cp_cer_percent=statistics.mean(100*r['cp_errors']/r['cp_chars'] for r in rows.values()))
-if not args.pilot:
-    name = 'moss-podcast'+('-independent' if args.independent else '')+'-extent.json'
+if not args.pilot or args.independent:
+    name = 'moss-podcast'+('-independent' if args.independent else '')+'-extent'+('-pilot' if args.pilot else '')+'.json'
     (base/'evidence/inputs'/name).write_text(json.dumps(report,indent=2)+'\n')
 print(len(rows),json.dumps(total))
