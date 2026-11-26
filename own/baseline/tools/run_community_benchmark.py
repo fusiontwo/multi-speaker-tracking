@@ -45,6 +45,8 @@ for mode in args.modes:
             fcntl.flock(gpu, fcntl.LOCK_EX)
         cmd = [root/'env'/env/'bin/python',base/'recipes/community_benchmark.py',mode,dest,'--device',args.device,
                '--run-lock-fd',str(writer.fileno())]
+        if mode in ('alimeeting','voxconverse'):
+            cmd.append('--resume-interrupted')
         if mode=='aishell4' and args.independent and args.prefer_microphone1_wav:
             proof = json.loads((base/'evidence/inputs/community-aishell-microphone1-encodings.json').read_text())
             assert all(proof['identical'][k] for k in ('DER_percent','csv_sha256','rttm_sha256','json_sha256'))

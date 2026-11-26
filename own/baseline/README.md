@@ -82,6 +82,15 @@ r=$(realpath .artifacts)
 
 ### 이 장비의 원음 복구
 
+AliMeeting 및 VoxConverse의 Community-1 실행은 같은 명령을 다시 호출하면 동일 환경의 완료 녹음과 해시가 맞는지 검사합니다. 별도 환경의 출력은 각자 보존합니다. VoxConverse 원본 WAV가 있으면 파일별 해시를 확인한 뒤 두 환경의 입력으로 다시 연결할 수 있습니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/data/bin/python" tools/restore_voxconverse_wavs.py --source-wavs /path/to/voxconverse/test
+python tools/run_community_benchmark.py alimeeting --device cpu
+python tools/run_community_benchmark.py voxconverse --independent --device cpu
+```
+
 현재 장비에서는 새로 받은 NSF-QA 원음 160개를 FLAC 및 원래 WAV 헤더로, LOCATA Figure 4 기록 5개를 zstd로 영구 보존합니다. 다음 명령은 재부팅 후 원래 파일 바이트를 복구하고 공식 LFS 또는 원본 ZIP 구성원의 해시와 대조합니다.
 
 ```bash

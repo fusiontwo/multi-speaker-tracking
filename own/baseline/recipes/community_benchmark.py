@@ -19,6 +19,7 @@ import yaml
 from pyannote.audio.__main__ import benchmark, Device, NumSpeakers, Subset
 from pyannote.audio.core.task import Problem, Resolution, Specifications
 from community_native_trace import trace_native_scores
+from community_recovery import archive_interrupted, resume_native
 
 BASE = Path(__file__).resolve().parents[1]
 ROOT = (BASE / '.artifacts').resolve()
@@ -107,11 +108,15 @@ def main():
     p.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')
     p.add_argument('--microphone1-wav', action='store_true', help='decode AISHELL channel one into a seekable PCM file')
     p.add_argument('--run-lock-fd',type=int,help=argparse.SUPPRESS)
+    p.add_argument('--resume-interrupted',action='store_true',
+                   help='Continue exact same-environment raw results after a stopped AliMeeting or VoxConverse run.')
     args = p.parse_args()
     if args.microphone1_wav and args.mode != 'aishell4':
         p.error('--microphone1-wav requires aishell4')
     if args.pilot_uri and not args.pilot:
         p.error('--pilot-uri requires --pilot')
+    if args.resume_interrupted and (args.mode not in ('alimeeting','voxconverse') or args.record_native_details is False):
+        p.error('Resumption requires AliMeeting or VoxConverse with native traces enabled')
     dest = args.output.resolve()
     lock_path = dest.parent / ('.'+dest.name+'.lock')
     with (lock_path.open('a') if args.run_lock_fd is None else os.fdopen(args.run_lock_fd,'a')) as lock:
@@ -128,6 +133,8 @@ def main():
             return
         if args.record_native_details is None:
             args.record_native_details = True
+        if args.resume_interrupted:
+            archive_interrupted(dest,args.mode,sys.executable,args.device,args.pilot,args.pilot_uri)
         workspace = tempfile.TemporaryDirectory(prefix='community-mic1-', dir='/dev/shm') if args.microphone1_wav else nullcontext()
         with workspace as tmp:
             run(args, dest, Path(tmp) if tmp else None)
@@ -226,7 +233,9 @@ def run(args,dest,scratch):
                   device=Device(args.device),registry=registry,num_speakers=NumSpeakers.AUTO,
                   cache=None,optimize=False,progress=False,per_file=True)
     trace = trace_native_scores(release, dest/'native-details') if args.record_native_details else nullcontext()
-    with torch.serialization.safe_globals([Problem, Resolution, Specifications]), trace:
+    resume = (resume_native(release,dest,config,records,BASE/'evidence/inputs/community-frame-recovery.json',
+                            ROOT/'models/community') if args.resume_interrupted else nullcontext())
+    with torch.serialization.safe_globals([Problem, Resolution, Specifications]), trace, resume:
         benchmark(**kwargs)
     name = protocol+'.test'
     report = pd.read_csv(dest/(name+'.csv'), header=[0,1], index_col=0)
@@ -249,6 +258,12 @@ def run(args,dest,scratch):
     (dest/'recordings.json').write_text(json.dumps(records,indent=2)+'\n')
     result = dict(DER_percent=score, scorer='DiarizationErrorRate', in_memory=True,
                   source_commit=revision, official_csv=name+'.csv', csv_sha256=digest(dest/(name+'.csv')))
+    if (receipt:=dest/'raw-resumption.json').exists():
+        resume=read(receipt)
+        recovered,current=set(resume['previous_raw']),set(resume['new_raw'])
+        assert recovered.isdisjoint(current) and recovered|current=={r['uri'] for r in records}
+        result.update(resumed_raw_recordings=len(recovered),new_raw_recordings=len(current),
+                      raw_resumption_sha256=digest(receipt))
     pending = dest/'score.json.pending'
     pending.write_text(json.dumps(result,indent=2)+'\n')
     pending.replace(dest/'score.json')

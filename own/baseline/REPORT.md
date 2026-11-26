@@ -21,6 +21,10 @@
 실측값과 차이의 슬래시 양쪽은 각각 첫 실행과 독립 실행입니다. Measured는 전체 분할에서 지표를 하나 이상 얻은 조건 수이며, SPATEX 재생성 장면과 Dixtral 개별 문항 등 프로토콜 미확인 측정도 포함합니다. Independent는 두 환경에서 모든 지표를 얻은 조건 수입니다. 모델 상태는 통과한 조건의 범위를 나타내며, 일부 조건의 필수 자산 부족은 전체 표에 별도로 표시합니다. [149개 조건의 Master Evaluation Table](evidence/master-evaluation.csv)
 <!-- /reproduction-summary -->
 
+11월 27일 장비 재시작으로 중단된 Community-1 실행에서 AliMeeting 첫 환경 17건, VoxConverse 독립 환경 15건의 원음·주석·출력 해시를 확인했습니다. 공식 JSON의 밀리초 표기를 체크포인트의 실제 프레임 중심으로 역변환했습니다. 별도로 보존한 녹음 평가 743건의 50,520개 발화에서 시작·종료 시각, 트랙, 자료형을 포함한 화자 ID와 RTTM 바이트가 원래 추론 기록과 모두 일치했습니다. 각 환경은 자신의 완료 녹음을 이어 쓰며 나머지 녹음을 직접 추론합니다. [프레임별 대조](evidence/inputs/community-frame-recovery.json) · [실행별 검증 코드](tools/diarization_score_files.py)
+
+ArrayDPS는 같은 원음·가중치·난수 시드로 논문 수식과 저자 README의 SMS-WSJ 명령을 비교했습니다. 두 경로의 IVA 출력과 처음 두 난수 배열은 바이트 단위로 일치했지만, README의 IVA 표준편차 재조정으로 첫 확산 상태부터 최대 절대 차이 0.405043이 발생했습니다. 잡음 스케줄도 두 번째 값에서 갈라졌습니다. 이 입력의 400단계 GPU 실행 SI-SDR은 각각 6.64984 dB와 14.91833 dB였습니다. 저자의 Table 2에서 어떤 설정으로 출력했는지는 확인되지 않았습니다. [첫 신경망 호출 전후의 텐서·해시](evidence/inputs/arraydps-first-step-0001.json) · [저자 저장소 5개 커밋과 배포 경로](evidence/inputs/arraydps-release-history.json)
+
 23시 07분에 통과했던 20개 조건의 원음 실행 기록을 다시 확인했습니다. Community-1 52건, DiariZen 1,444건, Nemotron 304건으로 환경마다 총 1,800건입니다. 같은 녹음을 다른 체크포인트나 지연 조건에서 처리한 경우 각각 한 건으로 셌습니다. 두 환경의 원음·실행 로그·채점 파일을 대조하고 각 RTTM이 별개 파일임을 확인했습니다. DiariZen의 초기 두 실행 명령은 당시 실행 기록에서 복구했고 VoxConverse 독립 실행의 앞부분은 별도 로그 두 개에서 확인했습니다. [20개 조건 감사 기록](evidence/inputs/reference-20-raw-executions.json) · [복구한 실제 명령](evidence/inputs/diarizen-original-commands.json)
 
 ## 모델별 대표 측정값

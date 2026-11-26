@@ -86,7 +86,7 @@ for folder in (root/'outputs').glob('lseend-native-*'):
 for folder in (root/'outputs').glob('community-*'):
     if not (folder/'protocol.json').is_file():
         continue
-    for pattern in ('protocol.json','*.Benchmark.test*.csv','*.Benchmark.test*.yml','*.Benchmark.test.txt',
+    for pattern in ('protocol.json','raw-resumption.json','*.Benchmark.test*.csv','*.Benchmark.test*.yml','*.Benchmark.test.txt',
                     '*.Benchmark.test/json/*.json','protocol/*.yml','protocol/*.lst','protocol/*.uem',
                     'protocol/truth/*.rttm','native-details/*.json'):
         for p in folder.glob(pattern):

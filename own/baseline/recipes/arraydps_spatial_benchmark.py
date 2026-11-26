@@ -130,6 +130,8 @@ def main():
                         if host_ended():
                             print('The colocated process exited while this trial waited. Verified trials have been saved.',flush=True)
                             return
+                        if args.gpu_lock.resolve()==ROOT/'large-gpu.lock':
+                            cmd=[str(args.python),str(BASE/'recipes/scheduled_gpu.py'),*cmd]
                         subprocess.run(cmd, stdout=stream, stderr=subprocess.STDOUT, check=True,
                                        env=dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1'))
                     verified(produced, row, channels, seed)

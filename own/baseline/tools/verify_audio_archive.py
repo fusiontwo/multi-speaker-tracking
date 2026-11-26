@@ -1,11 +1,14 @@
 """Stream a pinned corpus archive, check its published MD5, and attest original evaluation audio."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import fcntl
 from itertools import islice
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import shutil
 import tarfile
 import tempfile
 import time
@@ -27,7 +30,9 @@ def fetch_range(url,size,offset,last):
         end=min(last,first+(1<<20)-1) if stalled else last
         prior=len(received)
         try:
-            with requests.get(endpoints[stalled%len(endpoints)],params={'part':first,'bytes':end-first+1},
+            params = ({'download':1,'range':f'{first}-{end}'} if stalled>=2 and len(endpoints)>1
+                      else {'part':first,'bytes':end-first+1})
+            with requests.get(endpoints[stalled%len(endpoints)],params=params,
                               headers={'Range':f'bytes={first}-{end}','Accept-Encoding':'identity'},
                               timeout=(20,120),stream=True) as res:
                 res.raise_for_status()
@@ -60,7 +65,10 @@ class OrderedRanges(io.RawIOBase):
         self.jobs=[self.pool.submit(self.fetch,offset) for offset in islice(self.offsets,workers)]
         self.pending=memoryview(b'')
     def fetch(self,offset):
-        return fetch_range(self.url,self.size,offset,min(self.size,offset+self.block_bytes)-1)
+        last=min(self.size,offset+self.block_bytes)-1
+        if self.url==SOURCES['rsl2019'][0] and os.getenv('RSL2019_RANGE_CACHE')=='1':
+            return cached_rsl_range(self.url,self.size,offset,last)
+        return fetch_range(self.url,self.size,offset,last)
     def readable(self):return True
     def readinto(self,dest):
         if not self.pending:
@@ -75,6 +83,44 @@ class OrderedRanges(io.RawIOBase):
         dest[:n]=self.pending[:n]
         self.pending=self.pending[n:]
         return n
+
+
+def cached_rsl_range(url,size,offset,last):
+    """Share compressed input bytes between two independent raw-audio inference processes."""
+    assert (url,size)==SOURCES['rsl2019'][:2] and 0<=offset<=last<size
+    disk=ROOT/'staging/rsl2019-ranges'
+    memory=Path('/dev/shm')/('official-rsl-ranges-'+str(os.getuid()))
+    for folder in (disk,memory):
+        folder.mkdir(mode=0o700,exist_ok=True)
+        assert folder.is_dir() and not folder.is_symlink() and folder.stat().st_uid==os.getuid()
+    name=f'{offset:012}-{last:012}'
+    with (disk/(name+'.lock')).open('a') as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX)
+        for folder in (disk,memory):
+            matches=list(folder.glob(name+'.*.bin'))
+            if matches:
+                path,=matches
+                data=path.read_bytes()
+                if len(data)!=last-offset+1 or hashlib.sha256(data).hexdigest()!=path.suffixes[-2][1:]:
+                    raise ValueError(f'Corrupt RSL2019 archive block: {path}')
+                return data
+        data=fetch_range(url,size,offset,last)
+        assert len(data)==last-offset+1
+        # Retain the prefix across reboot. Share later blocks in memory only while other runs have headroom.
+        avail_kib=int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines()
+                           if line.startswith('MemAvailable:')))
+        folder=None
+        if last<3<<30 and shutil.disk_usage(disk).free>6<<30:
+            folder=disk
+        elif shutil.disk_usage(memory).free>5<<30 and avail_kib>14<<20:
+            folder=memory
+        if folder is not None:
+            target=folder/(name+'.'+hashlib.sha256(data).hexdigest()+'.bin')
+            pending=target.with_suffix('.pending')
+            with pending.open('wb') as sink:
+                sink.write(data)
+            pending.replace(target)
+        return data
 
 def main():
     import soundfile as sf

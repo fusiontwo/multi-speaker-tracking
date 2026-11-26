@@ -274,6 +274,23 @@ def host_start(pid):
         return None
 
 
+def preserve_rebooted_group(part,starts,python,boot):
+    marker=part/'started.json'
+    if not marker.is_file() or (part/'execution.json').exists():
+        return
+    old=read(marker)
+    assert old['environment']==str(python) and old['batch_starts']==starts
+    assert old['reference_sha256']==sha(part/'reference.jsonl.gz')
+    if old['boot_id']==boot:
+        raise RuntimeError(f'Unfinished four-question run in this boot: {part}')
+    archive=part.parent/'interrupted-attempts'
+    archive.mkdir(exist_ok=True)
+    files={str(p.relative_to(part)):sha(p) for p in sorted(part.rglob('*'))
+           if p.is_file() and p.name!='interrupted.json'}
+    write(part/'interrupted.json',dict(previous_boot=old['boot_id'],current_boot=boot,files=files))
+    part.rename(archive/(part.name+'-'+old['boot_id']))
+
+
 def run(independent, gpu_lock, host=None, pilot_only=False):
     groups, summary_batches = plan()
     host_identity = host_start(host) if host is not None else None
@@ -290,10 +307,12 @@ def run(independent, gpu_lock, host=None, pilot_only=False):
     ranked = []
     receipts = {}
     done_batches = 0
+    boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip()
     with (folder/'.decode.lock').open('a') as write_lock:
         fcntl.flock(write_lock,fcntl.LOCK_EX)
         for starts in groups:
             part = folder/f'group-{starts[0]:05d}'
+            preserve_rebooted_group(part,starts,python,boot)
             prepare_batches(part,starts)
             result = part/'decode/test/qa_results.json'
             execution = part/'execution.json'
@@ -305,6 +324,8 @@ def run(independent, gpu_lock, host=None, pilot_only=False):
                     fcntl.flock(gpu,fcntl.LOCK_EX)
                     if host is not None and host_start(host)!=host_identity:
                         raise SystemExit(os.EX_TEMPFAIL)
+                    write(part/'started.json',dict(boot_id=boot,pid=os.getpid(),environment=str(python),
+                                                  batch_starts=starts,reference_sha256=sha(part/'reference.jsonl.gz')))
                     with log.open('x') as stream:
                         cmd = list(map(str,['bash',base/'recipes/dixtral_asr.sh',part/'reference.jsonl.gz',part,'qa']))
                         process = subprocess.run(cmd,env=env,cwd=base,stdout=stream,stderr=subprocess.STDOUT)

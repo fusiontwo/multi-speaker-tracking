@@ -4,6 +4,7 @@ import concurrent.futures
 import json
 import os
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from urllib.parse import quote
 
 import requests
@@ -24,15 +25,19 @@ def acquire(item):
         digest = verify(src, entry)
         dest.symlink_to(src)
     else:
-        temp = dest.with_suffix(dest.suffix+'.partial')
         url = f"https://huggingface.co/datasets/{release['id']}/resolve/{release['sha']}/{quote(name)}"
         with requests.get(url, stream=True, timeout=(15,120)) as response:
             response.raise_for_status()
-            with temp.open('wb') as out:
-                for chunk in response.iter_content(1 << 20):
-                    out.write(chunk)
-        digest = verify(temp, entry)
-        temp.replace(dest)
+            with NamedTemporaryFile(dir=dest.parent, prefix=dest.name+'.', suffix='.partial', delete=False) as out:
+                temp = Path(out.name)
+                try:
+                    for chunk in response.iter_content(1 << 20):
+                        out.write(chunk)
+                    out.flush()
+                    digest = verify(temp, entry)
+                    temp.replace(dest)
+                finally:
+                    temp.unlink(missing_ok=True)
     print(digest, name, flush=True)
 
 
@@ -42,7 +47,13 @@ if __name__ == '__main__':
     parser.add_argument('output',type=Path)
     parser.add_argument('--local',type=Path)
     parser.add_argument('--workers',type=int,default=4)
+    parser.add_argument('--only',action='append',help='Restore a named member from the same pinned release.')
     args = parser.parse_args()
     release=json.loads(args.lock.read_text())
+    members=release['files']
+    if args.only:
+        members=[item for item in members if item['rfilename'] in args.only]
+        if {item['rfilename'] for item in members}!=set(args.only):
+            parser.error('Unknown member in --only')
     with concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
-        list(pool.map(acquire,release['files']))
+        list(pool.map(acquire,members))

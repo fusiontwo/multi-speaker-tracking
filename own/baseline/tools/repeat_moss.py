@@ -19,6 +19,8 @@ jobs={'movies':'moss-movies-paper'} if args.movies else {'google':'moss-google',
 while jobs:
     for dataset,primary in list(jobs.items()):
         mean=dataset=='aishell'
+        if dataset=='google' and args.wait_for_podcast_audio and not (root/'data/moss-google/validation/metadata.jsonl').is_file():
+            continue
         first=read_run(output/primary,dataset,'moss',mean)
         if first is None:continue
         dest=output/('moss-'+dataset+'-independent')
@@ -32,13 +34,17 @@ while jobs:
                     podcast_files=[]
                     if args.wait_for_podcast_audio and dataset=='google':
                         folder=root/'data/moss-google/validation'
-                        podcast_files=[folder/json.loads(line)['file_name'] for line in (folder/'metadata.jsonl').read_text().splitlines()]
+                        metadata = folder/'metadata.jsonl'
+                        while not metadata.is_file():
+                            time.sleep(30)
+                        podcast_files=[folder/json.loads(line)['file_name'] for line in metadata.read_text().splitlines()]
                         assert len(podcast_files)==totals['google']
                     for start in range(0,totals[dataset],batch):
                         if podcast_files:
                             while not podcast_files[start].is_file():
                                 time.sleep(30)
-                        run(['flock',root/'large-gpu.lock',decoder,base/'recipes/moss_release_eval.py',dataset,dest,'--start',start,'--count',batch])
+                        run(['flock',root/'large-gpu.lock',decoder,base/'recipes/scheduled_gpu.py',decoder,
+                             base/'recipes/moss_release_eval.py',dataset,dest,'--start',start,'--count',batch])
                 run([decoder,base/'recipes/moss_release_eval.py',dataset,dest,'--score']+(['--channel-mean'] if mean else []))
                 read_run(dest,dataset,'moss-independent',mean)
         if dataset=='movies' and read_run(dest,dataset,'moss-independent',untimed=True) is None:

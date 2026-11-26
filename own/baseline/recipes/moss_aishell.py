@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 base = Path(__file__).resolve().parents[1]
@@ -59,6 +60,7 @@ with (out / '.decode.lock').open('a') as lock:
                 else:
                     receipt.write_text(json.dumps(meta, indent=2) + '\n')
             with (out / (name + '.log')).open('a') as log:
-                subprocess.run(['flock', root / 'large-gpu.lock', python, base / 'recipes/moss.py', audio,
+                subprocess.run(['flock', root / 'large-gpu.lock', sys.executable, base/'recipes/scheduled_gpu.py',
+                                python, base / 'recipes/moss.py', audio,
                                 target, '--max-new-tokens', '65536'], check=True, stdout=log, stderr=subprocess.STDOUT)
             assert json.loads(target.read_text())['input_sha256'] == digest

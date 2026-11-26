@@ -23,11 +23,15 @@ def workers(root):
             argv=[os.fsdecode(a) for a in (proc/'cmdline').read_bytes().split(b'\x00') if a]
             if not argv or not argv[0].startswith(str(root/'env')+'/') or not Path(argv[0]).name.startswith('python'):
                 continue
+            if (proc/'comm').read_text().strip()=='pt_data_worker':
+                continue
             script=next((a for a in argv[1:] if a.endswith('.py')),None)
             if script is None or Path(script).name not in WORKERS:
                 continue
             # Working directories identify Hydra decodes whose output path is absent from argv.
-            found[int(proc.name)]=(argv,os.readlink(proc/'cwd'))
+            output_paths=[a.partition('=')[2] for a in argv if a.startswith(
+                ('training.output_dir=','hydra.run.dir=','out_rttm_dir=','diarizer.out_dir='))]
+            found[int(proc.name)]=(argv+output_paths,os.readlink(proc/'cwd'))
         except (FileNotFoundError,PermissionError,ProcessLookupError):
             continue
     return found

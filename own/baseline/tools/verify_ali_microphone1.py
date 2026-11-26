@@ -34,7 +34,11 @@ def publish(path, value):
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--with-moss-mean', action='store_true')
+parser.add_argument('--verified-members-only', action='store_true',
+                    help='Stop after matching all 20 far-field WAV bytes to the existing full-archive audit.')
 args = parser.parse_args()
+if args.verified_members_only and not args.with_moss_mean:
+    parser.error('--verified-members-only requires --with-moss-mean')
 base = Path(__file__).resolve().parents[1]
 root = (base/'.artifacts').resolve()
 folder = root/'data/alimeeting'
@@ -44,6 +48,12 @@ assert manifest['archive_sha256']==SHA256 and len(expected)==20
 ranges = Ranges()
 verified = {}
 means = {}
+prior_path = base/'evidence/inputs/alimeeting-microphone1.json'
+if args.verified_members_only:
+    prior = json.loads(prior_path.read_bytes())
+    assert prior['url']==URL and prior['archive_sha256']==SHA256 and prior['crc64_ecma']==CRC
+    assert set(prior['files'])=={r['file'] for r in expected.values()}
+    assert all(prior['files'][r['file']]['original_wav_sha256']==r['original_wav_sha256'] for r in expected.values())
 if args.with_moss_mean:
     metadata = folder/'moss-far-mean.jsonl'
     mean_inputs = {item['file_name']: item for line in metadata.read_text().splitlines() if (item := json.loads(line))}
@@ -94,14 +104,33 @@ with io.BufferedReader(ranges,1<<20) as stream:
                 assert mean_inputs[name]['frames']==frames
                 means[name] = dict(frames=frames,member=member.name,original_wav_sha256=reader.digest.hexdigest(),
                                    mean_flac_sha256=mean_inputs[name]['sha256'],exact_mean_i32le_sha256=mean_digest.hexdigest())
+                if args.verified_members_only:
+                    assert verified[row['file']]==prior['files'][row['file']]
+                    checkpoint = root/'staging/moss-alimeeting-mean-members'
+                    checkpoint.mkdir(exist_ok=True)
+                    item = checkpoint/(Path(name).stem+'.json')
+                    if item.exists():
+                        assert json.loads(item.read_bytes())==means[name]
+                    else:
+                        publish(item,means[name])
             print(len(verified), row['file'], selected.hexdigest(),flush=True)
-    while stream.read(1<<20):
-        pass
-assert ranges.crc==CRC and ranges.sha.hexdigest()==SHA256 and len(verified)==20
+            if args.verified_members_only and len(verified)==len(expected):
+                break
+    if not args.verified_members_only:
+        while stream.read(1<<20):
+            pass
+assert len(verified)==20
 report = dict(url=URL,archive_sha256=SHA256,crc64_ecma=CRC,channel=0,files=verified)
-publish(base/'evidence/inputs/alimeeting-microphone1.json', report)
+if args.verified_members_only:
+    assert report==prior
+else:
+    assert ranges.crc==CRC and ranges.sha.hexdigest()==SHA256
+    publish(prior_path, report)
 if args.with_moss_mean:
     assert len(means)==20
     report = dict(url=URL,archive_sha256=SHA256,crc64_ecma=CRC,metadata_sha256=hashlib.sha256(metadata.read_bytes()).hexdigest(),
                   frames=sum(r['frames'] for r in means.values()),channels_per_frame=8,different_samples=0,files=means)
+    if args.verified_members_only:
+        report['archive_verification']='Member WAV SHA-256 matched the previous full-archive SHA-256 and CRC64 audit'
+        report['full_archive_receipt_sha256']=hashlib.sha256(prior_path.read_bytes()).hexdigest()
     publish(base/'evidence/inputs/moss-alimeeting-channel-mean.json', report)

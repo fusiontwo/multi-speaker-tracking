@@ -25,6 +25,47 @@ def verify_nemo_logged_score(folder, log):
         assert abs(float(printed) - score[key] / scale) <= .000050001, (folder.name, key, printed, score[key])
 
 
+def verify_community_resumption(folder, measured, config, records):
+    def sha(path):
+        with path.open('rb') as stream:
+            return hashlib.file_digest(stream,'sha256').hexdigest()
+
+    path=folder/'raw-resumption.json'
+    assert sha(path)==measured['raw_resumption_sha256']
+    replay=json.loads(path.read_bytes())
+    proof=Path(__file__).resolve().parents[1]/'evidence/inputs/community-frame-recovery.json'
+    assert sha(proof)==replay['grid_check_sha256']
+    by_uri={r['uri']:r for r in records}
+    recovered=replay['previous_raw']
+    new=set(replay['new_raw'])
+    assert len(replay['new_raw'])==len(new)==measured['new_raw_recordings']
+    assert len(recovered)==measured['resumed_raw_recordings']
+    assert new.isdisjoint(recovered) and new|recovered.keys()==by_uri.keys()
+    attempts={}
+    for name in replay['prior_attempts']:
+        assert re.fullmatch(re.escape(folder.name)+r'-resume-\d+',name)
+        source=folder.parent/name
+        prior=json.loads((source/'protocol.json').read_bytes())
+        assert {k:v for k,v in prior.items() if k!='record_native_details'}=={
+            k:v for k,v in config.items() if k!='record_native_details'}
+        saved=json.loads((source/'interrupted.json').read_bytes())['files']
+        for filename in ('command.json','protocol.json'):
+            assert sha(source/filename)==saved[filename]
+        attempts[name]=(source,saved)
+    for uid,r in recovered.items():
+        source,index=attempts[r['attempt']]
+        native=by_uri[uid]
+        assert r['source_sha256']==native['input_sha256'] and r['reference_sha256']==native['reference_sha256']
+        rttm=Path(native['observation_file'])
+        assert rttm.parent.name=='rttm' and rttm.name==uid+'.rttm'
+        export=rttm.parent.parent/'json'/(uid+'.json')
+        assert sha(source/rttm)==index[str(rttm)]==r['rttm_sha256']==sha(folder/rttm)==native['output_sha256']
+        assert sha(source/export)==index[str(export)]==r['release_json_sha256']==sha(folder/export)
+        if r['native_trace_sha256']:
+            detail=Path('native-details')/(uid+'.json')
+            assert sha(source/detail)==index[str(detail)]==r['native_trace_sha256']
+
+
 def verify_community_report(folder, measured, receipt):
     protocol = folder/'protocol'
     registry = (protocol/'database.yml').read_bytes()
@@ -36,6 +77,8 @@ def verify_community_report(folder, measured, receipt):
     uris = {r['uri'] for r in records}
     assert len(uris) == len(records) == receipt['records']
     assert set((protocol/'test.lst').read_text().splitlines()) == uris
+    if (folder/'raw-resumption.json').is_file() or 'raw_resumption_sha256' in measured:
+        verify_community_resumption(folder,measured,receipt,records)
     if receipt['mode']=='aishell4':
         import yaml
         declaration = yaml.safe_load(registry)['Protocols']['Evalaishell4']['SpeakerDiarization']['Benchmark']['test']

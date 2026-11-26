@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import shutil
 import struct
+import tempfile
 
 import soundfile as sf
 
@@ -46,7 +47,29 @@ def restore(uid, row, target):
     pending.replace(target)
 
 
-def main(pilot):
+def from_publisher_copy(uid, row, target, source_dir):
+    original = source_dir/(uid+'.wav')
+    assert sha(original)==row['original_wav_sha256'], original
+    audio = dataset/'audio'
+    audio.mkdir(exist_ok=True)
+    flac = audio/(uid+'.flac')
+    if not flac.exists():
+        with tempfile.TemporaryDirectory(dir=audio) as scratch:
+            new = Path(scratch)/flac.name
+            with sf.SoundFile(original) as src, sf.SoundFile(new,'w',16000,1,subtype='PCM_16') as dst:
+                assert (src.frames,src.channels,src.samplerate,src.subtype)==(row['frames'],1,16000,'PCM_16')
+                for block in src.blocks(blocksize=65536,dtype='int16'):
+                    dst.write(block)
+            assert sha(new)==row['inference_flac_sha256']
+            new.replace(flac)
+    assert sha(flac)==row['inference_flac_sha256']
+    if target.exists():
+        assert sha(target)==row['original_wav_sha256']
+    else:
+        target.symlink_to(original.resolve(strict=True))
+
+
+def main(pilot, source_dir):
     origin = json.loads(proof.read_bytes())
     rows = origin['recordings']
     assert origin['archive_md5'] == '834558bbd9b1ffd2d4893181556ceddd'
@@ -57,10 +80,14 @@ def main(pilot):
         fcntl.flock(guard, fcntl.LOCK_EX)
         selected = sorted(rows, key=lambda uid: rows[uid]['frames'])[:2] if pilot else sorted(rows)
         required = sum(2 * rows[uid]['frames'] + 78 for uid in selected if not (folder / (uid + '.wav')).exists())
-        if shutil.disk_usage(folder).free < required:
+        if source_dir is None and shutil.disk_usage(folder).free < required:
             raise OSError(f'Insufficient space for {required} more bytes at {folder}')
         for uid in selected:
-            restore(uid, rows[uid], folder / (uid + '.wav'))
+            target = folder/(uid+'.wav')
+            if source_dir is None:
+                restore(uid, rows[uid], target)
+            else:
+                from_publisher_copy(uid, rows[uid], target, source_dir)
         result = dict(recordings=len(selected), archive_sha256=origin['archive_sha256'],
                       original_member_checksums_sha256=sha(proof), files={uid:rows[uid]['original_wav_sha256'] for uid in selected},
                       wav_bytes=sum((folder/(uid+'.wav')).stat().st_size for uid in selected))
@@ -79,4 +106,6 @@ def main(pilot):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pilot', action='store_true', help='Restore and verify the two shortest recordings.')
-    main(parser.parse_args().pilot)
+    parser.add_argument('--source-wavs', type=Path, help='Use existing raw WAVs after matching their full publisher member SHA-256.')
+    args=parser.parse_args()
+    main(args.pilot,args.source_wavs)
