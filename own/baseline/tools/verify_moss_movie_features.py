@@ -5,7 +5,6 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
-from urllib.request import urlopen
 
 import numpy as np
 import soundfile as sf
@@ -23,16 +22,11 @@ parser.add_argument('--cuda-fp32', action='store_true', help='control using CUDA
 args = parser.parse_args()
 if args.cuda_fp32 and args.device != 'cuda':
     parser.error('--cuda-fp32 requires --device cuda')
-commit = '91d06c70b00746c0b2b84db12a318240db360f1d'
-assert (root/'docs/sgl-pinned.txt').read_text().strip() == commit
-module = root/'docs/sgl-moss-fast_features.py'
-url = f'https://raw.githubusercontent.com/sgl-project/sglang-omni/{commit}/sglang_omni/models/moss_transcribe_diarize/fast_features.py'
-expected = 'fd59985cbfced004839c5d83013a3dc686b310bf27a7dc56f77beb9832ffcc9d'
-if not module.exists():
-    with urlopen(url, timeout=25) as stream:
-        code = stream.read()
-    assert hashlib.sha256(code).hexdigest() == expected
-    module.write_bytes(code)
+lock = json.loads((base/'locks/moss-scorer.json').read_text())
+commit = lock['revision']
+name = 'sglang_omni/models/moss_transcribe_diarize/fast_features.py'
+module = root/'src/sglang-eval'/name
+expected = lock['files'][name]
 assert hashlib.sha256(module.read_bytes()).hexdigest() == expected
 spec = importlib.util.spec_from_file_location('moss_fast_features', module)
 serving = importlib.util.module_from_spec(spec)
@@ -71,6 +65,10 @@ for index, row in enumerate(roster):
                   frames=len(signal), prompt_tokens=tokens, release_features_sha256=hashlib.sha256(features.tobytes()).hexdigest(),
                   serving_reference_sha256=hashlib.sha256(reference.tobytes()).hexdigest(),
                   different_values=int(np.count_nonzero(difference)), max_abs_difference=float(difference.max()))
+    if args.device == 'cuda' and not args.cuda_fp32 and path.stem == 'val_000145':
+        capture = json.loads((base/'evidence/inputs/moss-movies-prefix-current.json').read_text())
+        assert capture['audio_sha256'] == raw and capture['inputs']['input_features']['sha256'] == result['release_features_sha256']
+        result['matches_generation_input_capture'] = True
     if args.device == 'cuda':
         encoder_input = torch.from_numpy(features).to(torch.bfloat16)
         serving_input = torch.from_numpy(reference).to(torch.bfloat16)

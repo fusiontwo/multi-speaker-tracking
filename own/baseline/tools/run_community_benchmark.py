@@ -5,6 +5,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import time
 
@@ -17,6 +18,7 @@ targets = dict(sdm=19.9, ihm=17.0, alimeeting=20.3, aishell4=11.7, msdwild=22.8,
 p = argparse.ArgumentParser()
 p.add_argument('modes', nargs='+', choices=targets)
 p.add_argument('--independent', action='store_true')
+p.add_argument('--prefer-microphone1-wav', action='store_true',help='use verified seekable microphone-one PCM for a repeat when it fits in shared memory')
 p.add_argument('--device', choices=('cuda','cpu'), default='cuda')
 p.add_argument('--gpu-lock', type=Path, default=root/'large-gpu.lock')
 args = p.parse_args()
@@ -39,6 +41,14 @@ for mode in args.modes:
         if community_score_file(dest):
             continue
         cmd = [root/'env'/env/'bin/python',base/'recipes/community_benchmark.py',mode,dest,'--device',args.device]
+        if mode=='aishell4' and args.independent and args.prefer_microphone1_wav:
+            proof = json.loads((base/'evidence/inputs/community-aishell-microphone1-encodings.json').read_text())
+            assert all(proof['identical'][k] for k in ('DER_percent','csv_sha256','rttm_sha256','json_sha256'))
+            rows = json.loads((base/'evidence/inputs/diarizen-test-splits.json').read_text())['AISHELL4']['recordings']
+            assert len(rows)==20 and all(r['sample_rate']==16000 for r in rows)
+            bytes_needed = sum(2*r['frames']+4096 for r in rows)
+            if shutil.disk_usage('/dev/shm').free >= bytes_needed:
+                cmd.append('--microphone1-wav')
         with (root/'logs'/(name+'.log')).open('a') as log:
             subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT,check=True,
                            env=dict(os.environ,HF_HUB_OFFLINE='1',PYANNOTE_METRICS_ENABLED='0',

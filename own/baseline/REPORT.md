@@ -2,7 +2,7 @@
 
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 로그, RTTM, 설정 및 입력 해시](evidence/execution.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
-현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 11개입니다.
+현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 12개입니다.
 
 ArrayDPS의 Spatialized WSJ0-2Mix 시험 3,000개를 재생성한 후 분리 전 혼합음을 채점했습니다. 마이크 1의 SDR 0.15864 dB, SI-SDR −0.00041 dB, PESQ 1.81076, eSTOI 0.545309가 모두 Table 2·4·5의 입력 기준값과 논문 표기 정밀도까지 일치했습니다. 모델 분리 결과로 평가하려면 각 혼합음에서 400단계 추론을 다섯 번 수행해야 합니다. [3,000개 혼합음·6,000개 정답의 검증 결과](evidence/inputs/arraydps-2mix-unprocessed.json)
 
@@ -22,9 +22,9 @@ DiariZen의 2화자 중첩 체크포인트는 NOTSOFAR-1 단일 채널 160개에
 
 Nemotron 30.4초 조건은 추가로 두 데이터셋에서 독립 환경의 원음 실행까지 통과했습니다. AliMeeting far 전체 20회의 두 실행은 모두 DER 10.47623%, 화자 수 정확도 100%, 화자 수 MAE 0이었습니다. 공개 DER은 10.47%입니다. NOTSOFAR-1 mixed headset의 전체 160개 회의·장치 조합은 두 실행이 모두 DER 6.84177%, 화자 수 정확도 93.75%, 화자 수 MAE 0.0625였습니다. 공개 DER 6.77%와 0.07177%p 차이입니다. 3–4명·5–7명 하위 집합의 DER도 각각 5.31146%, 7.95209%로 사전 허용 오차를 통과했습니다. Microsoft가 지정한 회의 80개의 헤드셋 379개를 전부 검증했습니다. 원음 길이와 시작점을 그대로 유지해 산술평균한 480,011,600개 샘플 모두 평가 입력과의 차이가 24비트 PCM 한 양자화 단위 이내였습니다(최대 0.572). 장치별 160개 강제 정렬 정답도 논문이 지정한 원본 파일과 일치했습니다. NVIDIA는 헤드셋 혼합 조건을 명시하며 혼합 WAV의 바이트 해시는 공개하지 않았습니다. [원음·혼합음·정답 검산](evidence/inputs/nemo-nsf-headset-pcm.json) · [배포 모델의 평가 조건](https://huggingface.co/nvidia/Nemotron-3-Diarization#evaluation-dataset)
 
-Nemotron의 통과 조건 5개에 대한 첫 실행·독립 실행과 AMI 0.32초 조건의 첫 실행에서 생성한 후행확률도 검산했습니다. 총 11개 실행의 480개 녹음 처리 결과에 NeMo의 공식 메모리 내 구간 변환기와 채점기를 적용한 DER·화자 혼동·오경보·누락은 RTTM에서 다시 계산한 값과 모두 일치했습니다. [AMI 0.32초](evidence/inputs/nemo-ihm-0.32-native-score.json) · [AliMeeting 원음 독립 실행](evidence/inputs/nemo-independent-ali-far-30.4-native-score.json) · [NOTSOFAR-1 원음 독립 실행](evidence/inputs/nemo-independent-nsf-mhm-30.4-tiled-native-score.json)
+Nemotron AMI mixed headset의 0.32초 지연 조건은 시험 회의 16개에서 두 환경 모두 DER 10.02688%를 기록했습니다. 공개 10.05%와 −0.02312%p 차이이며, 화자 수 정확도 81.25%와 MAE 0.1875는 공개값과 같습니다. 통과 조건 6개의 첫 실행과 독립 실행에서 처리한 496개 결과에 NeMo 공식 메모리 내 구간 변환기와 채점기를 적용한 DER·화자 혼동·오경보·누락은 RTTM에서 다시 계산한 값과 모두 일치했습니다. [0.32초 공식 채점](evidence/inputs/nemo-independent-ihm-0.32-native-score.json) · [16개 입력의 독립 실행별 프레임 비교](evidence/inputs/nemo-ihm-0.32-repeat-frames.json)
 
-Nemotron AliMeeting far의 1.04초 지연 조건도 전체 회의 20개에서 독립 검증을 마쳤습니다. 두 환경 모두 DER 10.83777%(공개 10.80%), 화자 수 정확도 95%, 화자 수 MAE 0.05였습니다. 통과한 Nemotron 조건 5개를 회의별로 대조한 결과, 두 환경이 생성한 후행확률 192,285,504개 원소가 모두 같았고 RTTM 232쌍의 해시가 일치했습니다. [1.04초 원음 실행과 프레임 비교](evidence/inputs/nemo-ali-far-1.04-repeat-frames.json) · [NOTSOFAR-1 후행확률 비교](evidence/inputs/nemo-nsf-mhm-30.4-repeat-frames.json)
+Nemotron AliMeeting far의 1.04초 지연 조건도 전체 회의 20개에서 독립 검증을 마쳤습니다. 두 환경 모두 DER 10.83777%(공개 10.80%), 화자 수 정확도 95%, 화자 수 MAE 0.05였습니다. 통과한 Nemotron 조건 6개에서 두 환경이 생성한 후행확률 230,330,304개 원소가 모두 같았고 RTTM 248쌍의 해시가 일치했습니다. [1.04초 원음 실행과 프레임 비교](evidence/inputs/nemo-ali-far-1.04-repeat-frames.json) · [NOTSOFAR-1 후행확률 비교](evidence/inputs/nemo-nsf-mhm-30.4-repeat-frames.json)
 
 DiariZen의 4화자 중첩 체크포인트로 AMI SDM 시험 회의 16개를 두 환경에서 원음부터 처리했습니다. 두 실행의 DER은 모두 13.92123%로 논문값 13.9%와 +0.02123%p 차이였습니다. 두 환경에서 생성한 회의별 RTTM 16개의 해시와 회의별 DER이 각각 일치했습니다. 같은 분할의 2화자 중첩 체크포인트도 두 실행의 DER이 13.98722%였고 RTTM 16개가 모두 일치했습니다. [4화자 중첩 체크포인트의 실행별 대조](evidence/inputs/diarizen-v2-ami-pair.json) · [2화자 중첩 체크포인트의 실행별 대조](evidence/inputs/diarizen-ami-pair.json)
 
@@ -142,6 +142,8 @@ MOSS Movies 800개 전체에서 부록 A.1 프롬프트로 탐욕적 디코딩�
 
 MOSS Movies 원음 800개에서 배포 전처리기로 읽은 16 kHz 파형은 원본 PCM 148,118,772개와 모두 일치했습니다. CPU에서 계산한 Whisper log-mel 값 192,000,000개는 협력 프로젝트 SGLang Omni의 일반·단축 전처리 두 경로와 각각 일치했습니다. 실제 ASR 실행은 CUDA를 사용했으며 이 비교에서는 디코더를 실행하지 않았습니다. [음원별 파형·특징 해시](evidence/inputs/moss-movies-features-cpu.json) · [고정한 SGLang 전처리 소스](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/moss_transcribe_diarize/fast_features.py)
 
+동일 원음에 배포 함수의 CUDA bfloat16 자동 정밀도를 적용하면 SGLang CPU 경로와 특징값이 최대 0.001221 달랐습니다. 인코더 입력 형식인 bfloat16으로 변환한 뒤에도 192,000,000개 값 중 21,902,707개가 달랐습니다. 반복 출력이 발생한 val_000145에서 실제 생성 시 캡처한 입력 특징의 해시를 재현했습니다. 다른 입력과 가중치를 고정하고 8,462개 bfloat16 값이 다른 CPU 특징으로 교체한 뒤 재생성한 첫 96개 토큰은 모두 같았습니다. 반복이 시작된 이 구간에서는 전처리 차이가 출력 차이를 설명하지 못합니다. [800개 CUDA 입력 대조](evidence/inputs/moss-movies-features-cuda-autocast.json) · [96토큰 대조 실행](evidence/inputs/moss-movies-prefix-serving-features.json)
+
 같은 7.4초 원음에서 의존성 버전을 바꿔 반복이 시작되는 지점을 검사했습니다. v7 제출일 직전 배포된 Transformers 5.14.1과 전체 평가에서 사용한 5.24.1은 프롬프트·음향 특징 등 다섯 입력 텐서의 해시와 처음 96개 생성 토큰 ID가 모두 같았습니다. 두 출력에서 반복 문구가 같은 위치에 나타났습니다. 이 검사는 두 버전에서 반복이 시작되는 현상을 확인한 것으로, 저자 실행 환경이나 나머지 5,024토큰은 확인되지 않았습니다. [제출일 기준 휠과 해시](locks/moss-july-runtime.json) · [5.14.1 토큰 및 입력](evidence/inputs/moss-movies-prefix-july.json) · [5.24.1 토큰 및 입력](evidence/inputs/moss-movies-prefix-current.json) · [재실행 명령](recipes/moss_july_control.sh)
 
 PhaseCoder에서는 녹음 좌표를 0°, 90°, 180°, 270°에서 수집한 보정음 5개로 검사했습니다. 마이크 6쌍에서 측정 지연과 기하학적 예측의 최대 차이는 녹음별 0.33–1.33샘플이었습니다. RSL 시험 원음 80개의 38클래스 출력에서, 외부 VAD가 발화를 검출한 프레임의 방향 37개 중 최댓값을 선택하는 진단도 수행했습니다. WebRTC의 네 모드에서 각도 MAE는 90.67–90.83°, Acc@10은 4.94–6.11%였습니다. 논문에 명시되지 않은 무음 클래스 처리 하나로 점수 차이가 해소되지는 않았습니다. [녹음 좌표 검증](evidence/inputs/phase-rsl-angle-calibrations.json) · [발화 조건부 진단](evidence/inputs/phase-rsl-spoken-direction.json)
@@ -171,6 +173,10 @@ LS-EEND 개발 녹음 IS1008a에서 같은 8 kHz PCM을 저자 Kaldi 로더의 �
 LS-EEND의 공식 Lightning 평가 프로그램으로 IS1008a를 직접 실행했습니다. 공개 AMI 가중치에 남아 있는 이전 디코더 이름과 체크포인트 딕셔너리 형식 때문에 원 코드의 로딩이 실패했습니다. 저자 스트리밍 코드의 이름 대응을 적용했고 체크포인트 하나를 엄격히 로드했습니다. 공식 평가 프로그램이 파일로 저장한 37,752개 로짓을 기존 모델 호출 경로와 비교한 최대 차이는 0.00000644였고, 발화 판정 37,752개가 모두 같았습니다. [평가 진입점 수정](patches/lseend-real-checkpoint.patch) · [가중치·공식 추론 출력 해시](evidence/inputs/lseend-official-test-step.json)
 
 Dixtral QA의 가장 짧은 평가 녹음에서 저자 데이터셋의 질문 인덱스와 공식 collator를 거쳐 모델에 들어가는 네 텐서를 검사했습니다. 원음과 목표 화자, 질문이 같을 때 입력 토큰, attention mask, 오디오 특징, 화자 활동 마스크가 모두 요약 실행 경로와 일치했습니다. [공식 경로의 입력별 해시](evidence/inputs/dixtral-summary-input-parity.json)
+
+Dixtral의 공개 평가 주석 파일 81개와 마이크별 원음 160개를 저자 배포 해시로 검증했습니다. 질문 7,861개가 두 기기의 평가 입력에 각각 한 번씩 연결됐고, 379화자의 요약 참조 1,895개도 두 기기에서 모두 일치했습니다. Table 1과 공개 주석의 차이는 entity −5, topic 0, yes/no −5, detail −2, emotion +7입니다. 이 차이는 공개 파일 자체에서 확인됩니다. [80개 회의와 기기별 질문 대조](evidence/inputs/dixtral-eval-roster.json)
+
+Community-1의 AliMeeting 입력 검사에서 마이크 1의 PCM을 원본 8채널 전체의 해시와 비교하던 오류를 수정했습니다. 첫 회의 R8002_M8002_MS802에서 저자 원본 WAV의 해시를 다시 검증하고 마이크 1을 추출했습니다. 그 PCM이 실제 추론용 FLAC와 일치하고, 수정된 입력 검사에서 같은 회의를 열 수 있음을 확인했습니다. [수정 전 예외와 수정 후 첫 입력 검산](evidence/inputs/community-alimeeting-channel1-pilot.json)
 
 PhaseCoder RSL2019 개발 음원에서는 14,876개 녹음, 119,803개 구간을 추론한 다음 2채널 WAV를 만났습니다. `RSL_100_210_F001_30.wav`의 크기는 98,247샘플 × 2채널입니다. 재개 코드는 네 마이크의 원음이 없는 파일을 별도로 기록합니다. 이미 처리한 구간은 원음 해시를 대조한 뒤 건너뜁니다. [중단 시점과 처리된 녹음 목록](evidence/inputs/rsl-dev-stereo-interruption.json) · [재개 전후 파일 하나에서의 출력 대조](evidence/inputs/rsl-dev-coverage-pilot.json)
 

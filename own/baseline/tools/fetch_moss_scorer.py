@@ -1,4 +1,4 @@
-"""Install the two source files of the pinned SGLang collaboration scorer."""
+"""Install the pinned SGLang collaboration scorer and Whisper feature comparison source."""
 import hashlib
 import json
 from pathlib import Path

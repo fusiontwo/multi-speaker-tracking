@@ -491,9 +491,12 @@ for metric,target in [('content_accuracy',73.0),('emotion_accuracy',47.6),('gend
         note='Table 4 specifies the maximum of five ROUGE-L references. Original tokenizer, stemming and aggregation implementation are unconfirmed.'
     else:
         status='BLOCKED'
-        note='The public question counts differ from Table 1 and the public evaluation function exports answers without the published Gemini judge.'
+        note='All 7,861 public questions match both evaluation devices. Table 1 differences: entity -5, topic 0, yes/no -5, detail -2, emotion +7. The Gemini judging protocol is unavailable.'
+    evidence = 'dixtral-summary-complete' if val is not None else ''
+    if status=='BLOCKED':
+        evidence = 'evidence/inputs/dixtral-eval-roster.json'
     add('dixtral','NSF-QA eval','far-field, QA fine-tuned, '+('speaker summary' if metric=='ROUGE-L' else metric.removesuffix('_accuracy')+' QA'),
-        metric,target,val,status,'dixtral-summary-complete' if val is not None else '',
+        metric,target,val,status,evidence,
         'dixtral-independent-complete' if rep is not None else '',notes=note,independent_value=rep)
 from moss_runs import read_run, targets as moss_targets, matches as moss_matches
 for corpus,dataset,name,mean,condition,note in [

@@ -173,7 +173,7 @@ Community-1의 공식 benchmark에서 발표 당시 모델 배포본과 원음, 
 
 ```bash
 python tools/run_community_benchmark.py sdm ihm ramc msdwild ava alimeeting voxconverse aishell4
-python tools/run_community_benchmark.py sdm ihm ramc msdwild ava alimeeting voxconverse aishell4 --independent
+python tools/run_community_benchmark.py sdm ihm ramc msdwild ava alimeeting voxconverse aishell4 --independent --prefer-microphone1-wav
 ```
 
 ## 원본 검증과 회의별 실행
@@ -382,3 +382,5 @@ REPERE와 Ego4D의 공개 주석·분할 검산은 `.artifacts/env/community/bin
 AVA-AVD 저자 경계의 클립은 `.artifacts/env/data/bin/python tools/verify_ava_clip_pcm.py`로 같은 영상의 고정창과 비교하고 원래 바이트를 복원합니다. `python tools/cache_official_audio.py ava-avd`는 원본 주석 아카이브를 SHA-256으로 검증하고 무손실 압축에서 다시 엽니다. LS-EEND 양쪽 AMI 실행 경로의 파일별 출력 검증은 `.artifacts/env/lseend/bin/python tools/verify_lseend_native.py dev`와 같은 명령의 `test` 인자로 실행합니다.
 
 MOSS Movies 800개 전체의 원본 PCM과 Whisper 입력 특징은 `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/moss/bin/python tools/verify_moss_movie_features.py --device cpu`로 비교합니다. `--pilot`은 첫 클립과 생성 상한에 도달한 클립을 검사합니다. DiariZen의 AliMeeting 두 실행은 `.artifacts/env/data/bin/python tools/verify_diarizen_ami_repeat.py diarizen --corpus alimeeting`으로 대조합니다.
+
+같은 MOSS 명령에 `--device cuda`를 지정하면 배포 함수의 bfloat16 자동 정밀도를 적용합니다. 반복 출력 클립의 입력 특징만 교체하는 명령은 `.artifacts/env/moss/bin/python tools/probe_moss_generation.py .artifacts/outputs/new-movies-frontend-prefix.json --serving-cpu-features`입니다. Dixtral의 160개 녹음에 연결된 전체 질문과 참조 대조는 `python tools/verify_dixtral_eval_roster.py`로 실행합니다.

@@ -56,15 +56,23 @@ def inputs(mode):
                 yield audio.stem, audio, r['lfs']['sha256'], data/mode/'test/TextGrid'/(audio.stem+'.rttm'), None
     elif mode == 'alimeeting':
         ref = ROOT / 'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AliMeeting/rttm'
-        for r in read(data/mode/'manifest.json')['files']:
+        manifest = read(data/mode/'manifest.json')
+        for r in manifest['files']:
             if r['channels'] == 8:
                 audio = data/mode/r['file']
+                selected_sha = r.get('selected_pcm_sha256')
+                if selected_sha is None:
+                    proof = read(BASE/'evidence/inputs/alimeeting-microphone1.json')
+                    verified = proof['files'][r['file']]
+                    assert proof['archive_sha256']==manifest['archive_sha256'] and proof['channel']==0
+                    assert verified['original_wav_sha256']==r['original_wav_sha256'] and verified['multichannel_pcm_sha256']==r['pcm_sha256']
+                    selected_sha = verified['selected_pcm_sha256']
                 with sf.SoundFile(audio) as source:
-                    assert source.channels == 1 and source.frames == r['frames'] and source.samplerate == 16000
+                    assert source.channels == 1 and source.frames == r['frames'] and source.samplerate == 16000 and source.subtype=='PCM_16'
                     pcm = hashlib.sha256()
                     for block in source.blocks(blocksize=65536, dtype='int16'):
                         pcm.update(block.astype('<i2', copy=False).tobytes())
-                    assert pcm.hexdigest() == r['pcm_sha256']
+                    assert pcm.hexdigest() == selected_sha
                 yield audio.stem, audio, digest(audio), ref, None
     else:
         folder = data/'ava-avd/fixed-window' if mode == 'ava' else data/'diarization-benchmarks'/mode
