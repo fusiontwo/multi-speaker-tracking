@@ -1,4 +1,5 @@
 """Verify the first and independent AISHELL-4 full runs and preserve their per-meeting differences."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -8,6 +9,9 @@ import subprocess
 
 base = Path(__file__).resolve().parents[1]
 root = (base / '.artifacts').resolve()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--model', choices=('diarizen', 'diarizen-v2'), default='diarizen')
+model = parser.parse_args().model
 ref = root / 'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AISHELL4/rttm'
 refs = {}
 for line in ref.read_text().splitlines():
@@ -34,20 +38,23 @@ def read(name, score_name):
     return float(summary[1]), data
 
 
-first, primary = read('diarizen-aishell4-sox', 'dscore-precise.txt')
-second, repeat = read('diarizen-independent-aishell4', 'dscore.txt')
+first_name = model + '-aishell4-sox'
+second_name = model + '-independent-aishell4'
+first_score = 'dscore-precise.txt' if (root / 'outputs' / first_name / 'dscore-precise.txt').is_file() else 'dscore.txt'
+first, primary = read(first_name, first_score)
+second, repeat = read(second_name, 'dscore.txt')
 rows = []
 for uid in sorted(refs):
     a, b = primary[uid], repeat[uid]
     assert a['raw_sha256'] == b['raw_sha256']
     rows.append(dict(uid=uid, reference_speakers=len(refs[uid]), primary=a, independent=b, DER_delta_pp=b['DER']-a['DER']))
-report = dict(target_DER=9.8, tolerance_pp=0.10, primary_DER=first, independent_DER=second,
+report = dict(target_DER=9.8 if model == 'diarizen' else 10.1, tolerance_pp=0.10, primary_DER=first, independent_DER=second,
               reference_sha256=hashlib.sha256(ref.read_bytes()).hexdigest(), rows=rows)
 focus = max(rows, key=lambda r: abs(r['DER_delta_pp']))['uid']
-control = root / 'outputs/diarizen-sox-single-recording-score-control'
+control = root / 'outputs' / (model + '-sox-single-recording-score-control')
 control.mkdir(exist_ok=True)
 scorer = root / 'src/diarizen/dscore/score.py'
-hypotheses = [root/'outputs'/('diarizen-independent-aishell4' if uid == focus else 'diarizen-aishell4-sox')/(uid+'.rttm')
+hypotheses = [root/'outputs'/(second_name if uid == focus else first_name)/(uid+'.rttm')
              for uid in sorted(refs)]
 cmd = list(map(str, [root/'env/diarizen-independent/bin/python', scorer, '-r', ref, '-s', *hypotheses,
                      '--collar', '0', '--n_digits', '15']))
@@ -68,5 +75,5 @@ value = float(re.search(r'^\*+ OVERALL \*+\s+([\d.]+)', score_file.read_text(), 
 report['single_hypothesis_substitution'] = dict(uid=focus, unchanged_primary_hypotheses=19,
                                               DER=value, shift_pp=value-first, complete_run_shift_pp=second-first,
                                               scorer_output_sha256=hashlib.sha256(score_file.read_bytes()).hexdigest())
-(base / 'evidence/inputs/diarizen-aishell-independent.json').write_text(json.dumps(report, indent=2) + '\n')
+(base / 'evidence/inputs' / (model + '-aishell-independent.json')).write_text(json.dumps(report, indent=2) + '\n')
 print(first, second, max(rows, key=lambda r: abs(r['DER_delta_pp']))['uid'])

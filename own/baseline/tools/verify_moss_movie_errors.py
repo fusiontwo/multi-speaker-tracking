@@ -3,6 +3,9 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from decimal import Decimal, ROUND_CEILING
+
+from moss_runs import targets
 
 BASE = Path(__file__).resolve().parents[1]
 ROOT = (BASE/'.artifacts').resolve()
@@ -56,4 +59,24 @@ for uid,timed in reference_stats['timed'].items():
         tags = {tag:sorted(set(re.findall(r'\[S\d+\]',text[uid]))) for tag,text in texts.items()}
         changed.append(dict(sample=uid,speaker_tags=tags,timed=timed,untimed=untimed))
 report['changed_cp_eligibility'] = changed
+timed = report['references']['timed']
+outlier, = timed['capped']
+totals = timed['aggregate']
+assert totals['cp_chars'] == totals['cer_chars']
+bounds = {}
+for prefix, published in zip(('cer', 'cp'), targets['movies'][:2]):
+    denominator = totals[prefix+'_chars']
+    other_errors = sum(row[prefix+'_errors'] for uid, row in reference_stats['timed'].items() if uid != outlier['sample'])
+    assert outlier[prefix+'_errors'] == totals[prefix+'_errors'] - other_errors
+    upper = (Decimal(str(published)) + Decimal('.005')) * denominator / 100
+    highest_error_count_rounding_to_paper = int(upper.to_integral_value(rounding=ROUND_CEILING)) - 1
+    bounds[prefix] = dict(reference_characters=denominator, errors_other_799=other_errors,
+                          lowest_full_split_percent_with_other_799_fixed=100*other_errors/denominator,
+                          published_percent=published, max_errors_at_published_precision=highest_error_count_rounding_to_paper,
+                          min_error_reduction_needed_from_other_799=max(0,other_errors-highest_error_count_rounding_to_paper))
+report['timed_outlier_bound'] = dict(
+    scope='Algebraic bound with all 800 references retained and only the single capped prediction free to change.',
+    sample=outlier['sample'], bounds=bounds,
+    cp_minus_cer_error_count_capped=outlier['cp_errors']-outlier['cer_errors'],
+    cp_minus_cer_error_count_other_799=bounds['cp']['errors_other_799']-bounds['cer']['errors_other_799'])
 (BASE/'evidence/inputs/moss-movies-error-counts.json').write_text(json.dumps(report,indent=2)+'\n')

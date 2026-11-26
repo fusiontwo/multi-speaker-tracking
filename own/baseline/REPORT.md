@@ -3,7 +3,7 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [추가·갱신된 실행 기록](evidence/execution-updates.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-**우선 평가하는 9종에서 3종의 17개 조건을 독립 재현했습니다.** (Community-1 2개, DiariZen 6개, Nemotron 9개) 131개 조건 중 51개에서 전체 분할의 지표를 한 가지 이상 측정했고, 30개에서 두 환경의 모든 지표를 확보했습니다. 두 환경에서 측정한 수에는 점수 차이와 프로토콜 미확인 조건도 포함합니다. ArrayDPS는 마지막 순위입니다. 논문·배포표의 모든 추적 조건을 통과한 모델은 전체 10종 중 0종입니다. [10종의 지표 394개](evidence/results.csv)
+**우선 평가하는 9종에서 3종의 18개 조건을 독립 재현했습니다.** (Community-1 2개, DiariZen 7개, Nemotron 9개) 131개 조건 중 52개에서 전체 분할의 지표를 한 가지 이상 측정했고, 31개에서 두 환경의 모든 지표를 확보했습니다. 두 환경에서 측정한 수에는 점수 차이와 프로토콜 미확인 조건도 포함합니다. ArrayDPS는 마지막 순위입니다. 논문·배포표의 모든 추적 조건을 통과한 모델은 전체 10종 중 0종입니다. [10종의 지표 394개](evidence/results.csv)
 <!-- /reproduction-summary -->
 
 ## 모델별 대표 측정값
@@ -33,7 +33,9 @@ MSDWild few.val 원음 490개의 공식 전체 평가에서 DER은 **23.41619%**
 
 **DiariZen.** AMI SDM에서 2화자·4화자 중첩 체크포인트의 두 독립 실행은 각각 DER 13.98722%(공개 14.0%), 13.92123%(공개 13.9%)였습니다. 2화자 중첩 모델은 AliMeeting 전체 20개에서 12.48545%(공개 12.5%), NOTSOFAR-1 SC 160개에서 17.88824%(공개 17.9%)를 두 환경에서 재현했습니다. VoxConverse 232건은 두 환경에서 DER 9.18708%(공개 9.2%, −0.01292%p)였습니다. 배포자의 전체 ZIP 체크섬을 확인하고, 232개 원본 WAV와 추론용 FLAC의 PCM 값 2,507,681,792개를 비교했습니다. 다른 값은 0개였습니다. 두 독립 실행이 생성한 232개 RTTM도 모두 바이트 단위로 같았습니다. [원본 WAV 대조](evidence/inputs/voxconverse-original-pcm.json) · [두 실행의 녹음별 증거](evidence/inputs/diarizen-voxconverse-pair.json) [AliMeeting 원음·출력 대조](evidence/inputs/diarizen-alimeeting-pair.json) · [전체 결과](evidence/results.csv)
 
-MSDWild few.val의 490개 원음에서 두 체크포인트의 첫 실행 DER은 2화자 중첩 모델 15.58000%(논문 15.6%, −0.02000%p), 4화자 중첩 모델 15.74921%(논문 15.8%, −0.05079%p)였습니다. 4화자 중첩 모델은 독립 환경에서도 DER 15.74921%였고, 녹음별 RTTM 490개가 전부 바이트 단위로 일치했습니다. 2화자 중첩 모델은 독립 실행 중입니다. NOTSOFAR-1 단일 마이크의 2화자 중첩 모델에서는 두 환경이 낸 RTTM 160개가 모두 동일했습니다. [MSDWild 490개의 원음·두 실행의 출력·가중치 SHA-256](evidence/inputs/diarizen-v2-msdwild-pair.json) · [MSDWild 조건별 값](evidence/results.csv) · [NOTSOFAR-1의 녹음별 출력·채점 대조](evidence/inputs/diarizen-nsf-pair.json)
+MSDWild few.val의 490개 원음에서 두 체크포인트의 첫 실행 DER은 2화자 중첩 모델 15.58000%(논문 15.6%, −0.02000%p), 4화자 중첩 모델 15.74921%(논문 15.8%, −0.05079%p)였습니다. 4화자 중첩 모델은 독립 환경에서도 DER 15.74921%였고, 녹음별 RTTM 490개가 전부 바이트 단위로 일치했습니다. 2화자 중첩 모델도 독립 환경에서 DER 15.58000%였습니다. 이 환경은 CPU에서 318개와 GPU에서 172개 원음을 처리했고, 첫 실행과 다른 RTTM은 490개 중 0개였습니다. [2화자 중첩의 전체 원음·출력·독립 채점](evidence/inputs/diarizen-msdwild-pair.json) NOTSOFAR-1 단일 마이크의 2화자 중첩 모델에서는 두 환경이 낸 RTTM 160개가 모두 동일했습니다. [MSDWild 490개의 원음·두 실행의 출력·가중치 SHA-256](evidence/inputs/diarizen-v2-msdwild-pair.json) · [MSDWild 조건별 값](evidence/results.csv) · [NOTSOFAR-1의 녹음별 출력·채점 대조](evidence/inputs/diarizen-nsf-pair.json)
+
+VoxConverse v0.3 시험 232개에서 4화자 중첩 체크포인트의 첫 전체 DER은 **9.16202%**였습니다. 논문 9.1%와의 차이는 **+0.06202%p**이며, 독립 재실행값은 대기 중입니다. [체크포인트별 결과](evidence/results.csv)
 
 AISHELL-4 시험 20개에서 4화자 중첩 체크포인트는 DER 10.01137%(논문 10.1%, −0.08863%p)로 첫 실행이 허용 오차 0.1%p에 들었습니다. 별도 환경의 전체 재실행값은 대기 중입니다. [4화자 중첩 조건 실측](evidence/results.csv)
 
@@ -108,6 +110,8 @@ DiCoW의 LibriSpeechMix 세 분할과 LibriMix 네 분할에서 공식 ASR 코�
 DiCoW Libri2Mix와 Libri3Mix의 잡음 포함 시험에서 짧은 WHAM! 잡음을 연장한 파일 537개와 489개를 저자의 Lhotse 코드로 복원했습니다. 두 분할의 혼합음 각 3,000개를 원음에서 생성해 화자 분할 당시 실제 WAV의 SHA-256과 대조했고, 6,000개 모두 일치했습니다. [2화자 입력 검산](evidence/inputs/dicow-libri2-both-waveforms.json) · [3화자 입력 검산](evidence/inputs/dicow-libri3-both-waveforms.json)
 
 **MOSS-Transcribe-Diarize.** Movies 800개를 논문 부록의 지시문으로 원음부터 전사했습니다. 시간 표식 정답에서 CER 8.18927%(논문 6.36%, +1.82927%p), cpCER 15.85579%(논문 12.76%, +3.09579%p)였습니다. 같은 원음으로 배포된 시간 표식 없는 정답의 값은 각각 8.17030%, 14.46482%입니다. 한 녹음에서 모델이 같은 발화를 반복해 공식 기본 상한인 5,120토큰에 도달했고, 이 녹음이 전체 CER 오류 5,154개 중 1,703개를 차지했습니다. 별도 환경에서 800개 전체를 원음부터 다시 디코딩한 결과 전사 문장 800개가 첫 실행과 모두 일치했습니다. 두 공개 정답 각각의 CER·cpCER도 재실행에서 동일했고, 해당 녹음은 두 번째에도 종료 토큰 없이 5,120토큰 상한에 도달했습니다. [두 독립 실행의 800개 전사와 점수](evidence/inputs/moss-movies-paired-800.json) 빈 정답 16건의 CER 오류 합계는 15개입니다. MeetEval로 두 배포 주석을 다시 채점했을 때 800건 각각의 CER·유효 cpCER 오류 수가 기존 계산과 일치했습니다. 저자의 녹음별 예측은 확인되지 않았습니다. [채점기별 오류 수](evidence/inputs/moss-movies-scorer-parity.json) · [녹음별 오류 기여도](evidence/inputs/moss-movies-error-counts.json) · [두 정답 배포본 대조](evidence/inputs/moss-movies-references.json) · [시간 길이 검산](evidence/inputs/moss-duration-basis.json)
+
+Movies에서 출력 상한에 도달한 한 녹음은 CER와 cpCER에 각각 1,703개 오류를 기여했습니다. 그 한 녹음의 오류가 0개가 된다고 가정해도 다른 799건에 cpCER 오류 8,276개가 남습니다. 전체 정답 62,936자를 유지한 cpCER의 하한은 **13.14987%**입니다. 논문에 표기된 12.76%에 도달하려면 다른 녹음에서도 최소 243개의 문자 오류가 줄어야 합니다. [녹음별 오류 수와 하한 계산](evidence/inputs/moss-movies-error-counts.json)
 
 Podcast 25편의 첫 실행은 CER 31.73456%(논문 5.97%, +25.76456%p), cpCER 32.58155%(7.37%, +25.21155%p)였습니다. 두 지표의 차이는 0.84698%p로 논문의 1.40%p보다 0.55302%p 작았습니다. 마지막 완결 전사와 정답의 종료 시각을 에피소드별로 비교했습니다.
 

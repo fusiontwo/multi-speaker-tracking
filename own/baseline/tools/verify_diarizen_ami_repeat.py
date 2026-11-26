@@ -111,11 +111,16 @@ for name,env in [(primary,'diarizen-gpu'),(repeat,'diarizen-independent')]:
         argv = None
     measures = dict(name=name,environment=env,command=argv,score_sha256=sha(score),der_percent=overall,
                     raw_inference_log_sha256={p.name:sha(p) for p in logs},recordings_sha256=sha(folder/'recordings.json'))
+    measures['recordings_by_device']={}
+    for record in recorded:
+        device=record.get('device','unrecorded')
+        measures['recordings_by_device'][device]=measures['recordings_by_device'].get(device,0)+1
     measurements.append(measures)
     for uid,record in records.items():
         obs = folder/(uid+'.rttm')
         assert sha(obs) == record['output_sha256'] and record['input_sha256'] == roster[uid]['sha256']
-        sessions.setdefault(uid,{'input_sha256':record['input_sha256']})[name]=dict(der_percent=values[uid],rttm_sha256=sha(obs))
+        sessions.setdefault(uid,{'input_sha256':record['input_sha256']})[name]=dict(der_percent=values[uid],rttm_sha256=sha(obs),
+                                                                                   device=record.get('device','unrecorded'))
 for uid, data in sessions.items():
     a = root/'outputs'/primary/(uid+'.rttm')
     b = root/'outputs'/repeat/(uid+'.rttm')

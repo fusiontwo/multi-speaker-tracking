@@ -115,7 +115,7 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=
             table.update(json.loads(path.read_text()))
     # DER, SCA and MAE are also printed on the release evaluation card.
     passed=lambda table: all(abs(table[k]-v)<= (0.01 if k=='speaker_count_MAE' else 0.10) for k,v in expected.items())
-    outcome='NOT_EVALUATED'
+    outcome='AWAITING_PRIMARY_RUN' if rep else 'NOT_EVALUATED'
     if raw:
         outcome='SCORE_MISMATCH' if not passed(raw) else 'AWAITING_INDEPENDENT_RUN'
         if rep:
@@ -157,7 +157,7 @@ def voxconverse_input_note():
 def community_unit(channel, dataset, condition, target, legacy, validate):
     first = 'community-benchmark-' + channel
     second = 'community-benchmark-independent-' + channel
-    if community_score_file(OUT/first):
+    if community_score_file(OUT/first) or community_score_file(OUT/second):
         note = ramc_reference_note if channel=='ramc' else voxconverse_input_note() if channel=='voxconverse' else ''
         evaluate('community',dataset,condition,{'DER_percent':target},first,second,validate,note)
         return
@@ -847,10 +847,10 @@ for model in models:
     complete=sum(all(r['status']=='FULLY_REPRODUCED' for r in group) for group in subsets.values())
     blocked=sum(any(r['status']=='BLOCKED' for r in group) for group in subsets.values())
     mismatched=sum(any(r['status'] in ('SCORE_MISMATCH','INDEPENDENT_MISMATCH') for r in group) for group in subsets.values())
-    pending=sum(any(r['status'] in ('NOT_EVALUATED','AWAITING_INDEPENDENT_RUN','AWAITING_NATIVE_BENCHMARK') for r in group) for group in subsets.values())
+    pending=sum(any(r['status'] in ('NOT_EVALUATED','AWAITING_INDEPENDENT_RUN','AWAITING_PRIMARY_RUN','AWAITING_NATIVE_BENCHMARK') for r in group) for group in subsets.values())
     unverified=sum(any(r['status']=='PROTOCOL_UNVERIFIED' for r in group) for group in subsets.values())
     summary.append(dict(model=model,units=len(subsets),units_with_any_full_split_measurement=sum(
-        any(r['observed'] is not None for r in group) for group in subsets.values()),
+        any(r['observed'] is not None or r['independent_observed'] is not None for r in group) for group in subsets.values()),
         units_with_all_metrics_measured_twice=sum(all(r['observed'] is not None and r['independent_observed'] is not None
             for r in group) for group in subsets.values()),
         fully_reproduced_units=complete,has_fully_reproduced_unit=bool(complete),all_tracked_units_fully_reproduced=bool(subsets and complete==len(subsets)),
