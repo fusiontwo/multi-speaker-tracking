@@ -15,9 +15,9 @@ def export(evidence):
             independent=None, repeat_source=None):
         rows.append(dict(model=model,dataset=dataset,condition=condition,recordings=count,
                          scored_items=scored,metric=metric,units=units,published=published,observed=observed,
-                         observed_minus_published=None if observed is None else observed-float(published),
+                         observed_minus_published=None if observed is None or published is None else observed-float(published),
                          independent_observed=independent,
-                         independent_minus_published=None if independent is None else independent-float(published),
+                         independent_minus_published=None if independent is None or published is None else independent-float(published),
                          scope=scope,source='inputs/'+source,independent_source='inputs/'+repeat_source if repeat_source else None))
 
     source = 'dicow-diarization-intermediates.json'
@@ -108,6 +108,24 @@ def export(evidence):
         for condition,field in [('Publisher RTTM','serialized_der'),('Two participant labels','participants_only_der')]:
             add('community','RAMC test',condition+', same serialized prediction and UEM',r['recordings'],'DER','percent',
                 r['published_der'],r[field],'Sensitivity to reference labels and RTTM precision',source)
+    source = 'dihard-catalog-run-scores.json'
+    if (evidence/'inputs'/source).is_file():
+        pilot = read(source)
+        assert pilot['available_recordings']==1 and pilot['test_roster']==259
+        ds = 'DIHARD III, LDC public sample '+pilot['recording']
+        scope = 'One catalog recording; corpus score and official UEM unavailable'
+        for name, values in pilot['measurements'].items():
+            if name == 'lseend':
+                first, repeat = values
+                for metric, condition in [('DER_percent','Automatic SAD'),('oracle_SAD_DER_percent','Oracle SAD')]:
+                    add(name,ds,condition,1,'DER','percent',None,first[metric],scope,source,
+                        independent=repeat[metric],repeat_source=source)
+            elif name.startswith('nemotron-'):
+                add('nemotron',ds,name.split('-')[1]+' s, CPU default precision',1,'DER','percent',None,
+                    values['DER_percent'],scope,source)
+            else:
+                add('diarizen' if name=='diarizen-v2' else name,ds,name,1,'DER','percent',None,
+                    values['DER_percent'],scope,source)
     with NamedTemporaryFile(mode='w',dir=evidence,newline='',encoding='utf-8',delete=False) as stream:
         path=Path(stream.name)
         writer=csv.DictWriter(stream,fieldnames=rows[0],lineterminator='\n')

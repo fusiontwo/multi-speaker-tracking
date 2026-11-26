@@ -35,7 +35,9 @@ def prepare(folder, rows, dataset, split):
         assert info.channels == 1 and info.samplerate == 8000
         tables['wav.scp'].append(f'{uri} {wav}')
         tables['reco2dur'].append(f'{uri} {info.frames/8000:.8f}')
-        ref = ROOT / 'src/ami/only_words/rttms' / split / (uri+'.rttm')
+        ref = Path(row['ref']) if 'ref' in row else ROOT / 'src/ami/only_words/rttms' / split / (uri+'.rttm')
+        if 'reference_sha256' in row:
+            assert hashlib.sha256(ref.read_bytes()).hexdigest() == row['reference_sha256']
         for idx,line in enumerate(ref.read_text().splitlines()):
             fields = line.split()
             key = f'{uri}-{idx}'

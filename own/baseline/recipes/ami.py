@@ -16,7 +16,7 @@ import torch
 
 parser = argparse.ArgumentParser()
 parser.add_argument('model', choices=['community', 'diarizen', 'diarizen-v2'])
-parser.add_argument('mode', choices=['smoke', 'sdm', 'ihm', 'aishell4', 'alimeeting','voxconverse','nsf','msdwild','ramc','ava'])
+parser.add_argument('mode', choices=['smoke', 'sdm', 'ihm', 'aishell4', 'alimeeting','voxconverse','nsf','msdwild','ramc','ava','dihard3-sample'])
 parser.add_argument('output', type=Path)
 parser.add_argument('--diarizen-batch', type=int, help='memory-only segmentation and embedding minibatch override')
 parser.add_argument('--smoke-file',type=Path)
@@ -103,10 +103,10 @@ elif args.mode=='voxconverse':
         path=corpus/'audio'/(r['uid']+'.flac')
         assert hashlib.sha256(path.read_bytes()).hexdigest()==r['lossless_sha256']
         inputs.append((r['uid'],path))
-elif args.mode in ('nsf','msdwild','ramc','ava'):
+elif args.mode in ('nsf','msdwild','ramc','ava','dihard3-sample'):
     corpus=root/'data/ava-avd/fixed-window' if args.mode=='ava' else root/'data/diarization-benchmarks'/args.mode
     rows=json.loads((corpus/'manifest.json').read_text())
-    assert len(rows)==len({r['uid'] for r in rows})=={'nsf':160,'msdwild':490,'ramc':43,'ava':54}[args.mode]
+    assert len(rows)==len({r['uid'] for r in rows})=={'nsf':160,'msdwild':490,'ramc':43,'ava':54,'dihard3-sample':1}[args.mode]
     inputs=[]
     for r in rows:
         path=Path(r['file'])
@@ -230,7 +230,7 @@ else:
         ref=root/'data/diarizen-nsf-reference/rttm'
         assert sha(ref)==origin['test_rttm_sha256']
         (args.output/'reference.sha256.json').write_text(json.dumps({'reference':str(ref),'sha256':sha(ref)},indent=2)+'\n')
-    elif args.mode in ('msdwild','ramc','ava'):
+    elif args.mode in ('msdwild','ramc','ava','dihard3-sample'):
         ref=corpus/'rttm'
     else:
         corpus={'sdm':'AMI','aishell4':'AISHELL4','alimeeting':'AliMeeting'}[args.mode]

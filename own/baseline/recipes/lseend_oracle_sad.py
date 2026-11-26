@@ -30,12 +30,19 @@ for name in ("segments", "utt2spk", "reco2dur"):
 lines = []
 inputs = []
 native = {}
+corpus = "ami"
 if (raw_run/"configuration.json").is_file() and (raw_run/"recordings.json").is_file():
     config = json.loads((raw_run/"configuration.json").read_text())
     split = config["split"]
-    assert split in ("dev","test")
-    dataset = root/"data"/("ami-dev" if split=="dev" else "ami")
-    sources = {r["session"]:r for r in json.loads((dataset/"manifest.json").read_text()) if r["channel"]=="ihm"}
+    if split == "dihard3-sample":
+        corpus = "dihard3"
+        dataset = root/"data/diarization-benchmarks/dihard3-sample"
+        sources = {r["uid"]:r for r in json.loads((dataset/"manifest.json").read_text())}
+        assert set(sources) == {"DH_EVAL_0002"}
+    else:
+        assert split in ("dev","test")
+        dataset = root/"data"/("ami-dev" if split=="dev" else "ami")
+        sources = {r["session"]:r for r in json.loads((dataset/"manifest.json").read_text()) if r["channel"]=="ihm"}
     native = {r["uid"]:r for r in json.loads((raw_run/"recordings.json").read_text())}
     assert len(native)==args.expected
 for row in (raw_run/"wav.scp").read_text().splitlines():
@@ -64,7 +71,7 @@ for row in (raw_run/"wav.scp").read_text().splitlines():
     inputs.append(item)
 assert len(inputs) == len({x["uid"] for x in inputs}) == args.expected
 (args.output/"wav.scp").write_text("".join(lines))
-with (source/"conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml").open() as f:
+with (source/f"conf/spk_onl_conformer_retention_enc_dec_nonautoreg_{corpus}_infer.yaml").open() as f:
     cfg = hyperpyyaml.load_hyperpyyaml(f)
 cfg["data"]["val_data_dir"] = str(args.output.resolve())
 sad_post_proposs(cfg, str(raw_run), str(args.output), threshold=0.5, median=1)

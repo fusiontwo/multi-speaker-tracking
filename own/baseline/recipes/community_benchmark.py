@@ -23,6 +23,7 @@ from community_native_trace import trace_native_scores
 BASE = Path(__file__).resolve().parents[1]
 ROOT = (BASE / '.artifacts').resolve()
 COUNTS = dict(sdm=16, ihm=16, alimeeting=20, aishell4=20, msdwild=490, ava=54, ramc=43, voxconverse=232)
+COUNTS["dihard3-sample"] = 1
 
 
 def digest(path):

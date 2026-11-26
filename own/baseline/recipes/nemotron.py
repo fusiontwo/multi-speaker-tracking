@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 parser = argparse.ArgumentParser()
-parser.add_argument('channel',choices=['smoke','pair','sdm','ihm','ali-far','ali-near','nsf-sc','nsf-mhm'])
+parser.add_argument('channel',choices=['smoke','pair','sdm','ihm','ali-far','ali-near','nsf-sc','nsf-mhm','dihard3-sample'])
 parser.add_argument('output',type=Path)
 parser.add_argument('--latency', choices=['30.4','1.04','0.64','0.32'],default='30.4')
 parser.add_argument('--feature-budget',type=float,help='duration bound for the official memory-safe frontend. The upstream default is 36000 s')
@@ -19,7 +19,14 @@ if args.cuda_memory_fraction is not None and not 0 < args.cuda_memory_fraction <
 root = (Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 args.output = args.output.resolve()
 args.output.mkdir(parents=True,exist_ok=False)
-if args.channel.startswith(('ali-','nsf-')):
+if args.channel == 'dihard3-sample':
+    import hashlib
+    selected = json.loads((root/'data/diarization-benchmarks/dihard3-sample/manifest.json').read_text())
+    row, = selected
+    assert row['uid'] == 'DH_EVAL_0002'
+    for field, hash_field in [('file','sha256'),('ref','reference_sha256')]:
+        assert hashlib.sha256(Path(row[field]).read_bytes()).hexdigest() == row[hash_field]
+elif args.channel.startswith(('ali-','nsf-')):
     manifest_name = {'nsf-mhm':'mhm.json','ali-near':'ali-mhm.json'}.get(args.channel,'manifest.json')
     rows = json.loads((root/'data/nemotron-eval'/manifest_name).read_text())
     selected = [r for r in rows if r['condition']==args.channel]

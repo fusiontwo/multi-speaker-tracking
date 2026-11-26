@@ -506,3 +506,28 @@ JAX_PLATFORMS=cpu "$r/env/phasecoder/bin/python" recipes/phasecoder_release_layo
 ```
 
 `python tools/results.py --model nemotron`은 해당 모델의 현재 원음 실행 기록을 전부 재검증해 결과표를 갱신합니다. 다른 모델의 행은 이번 재구축에서 마지막으로 검증한 측정값을 유지합니다. 전체 검증에는 인수 없이 `python tools/results.py`를 사용합니다.
+
+## DIHARD III 공개 예제
+
+LDC2022S14가 공개한 FLAC·RTTM·SAD를 검증하고 DH_EVAL_0002 한 건을 실행합니다. Community-1과 DiariZen은 원래 16 kHz 신호를 사용합니다. LS-EEND는 DIHARD III용 가중치와 공식 8 kHz 평가 구성을 사용합니다. CPU의 NeMo는 배포 평가 프로그램의 기본 정밀도를 따릅니다. 아래 명령은 새 출력 경로에 기록합니다.
+
+```bash
+r=$(realpath .artifacts)
+export CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0
+"$r/env/data/bin/python" tools/prepare_dihard_catalog.py
+"$r/env/community/bin/python" recipes/community_benchmark.py dihard3-sample "$r/outputs/new-community-dihard3-sample" --device cpu
+for model in diarizen diarizen-v2; do
+    "$r/env/diarizen/bin/python" recipes/ami.py "$model" dihard3-sample "$r/outputs/new-$model-dihard3-sample"
+done
+for env in lseend lseend-independent; do
+    out="$r/outputs/new-$env-dihard3-sample"
+    PYTHONPATH="$r/env/$env-lightning-overlay" "$r/env/$env/bin/python" recipes/lseend_official_test_step.py --split dihard3-sample --output "$out"
+    PYTHONPATH="$r/env/$env-lightning-overlay" "$r/env/$env/bin/python" recipes/lseend_oracle_sad.py "$out" "$out-oracle-sad" --expected 1
+done
+for latency in 30.4 1.04 0.64 0.32; do
+    name="new-nemo-dihard3-sample-$latency"
+    "$r/env/nemotron/bin/python" recipes/nemotron.py dihard3-sample "$r/outputs/$name" --latency "$latency" >"$r/logs/$name.log" 2>&1
+    "$r/env/nemotron/bin/python" recipes/nemo_score.py "$r/outputs/$name"
+    "$r/env/nemotron/bin/python" tools/verify_nemo_native_scores.py "$name" "$r/outputs/$name/canonical-score.json"
+done
+```

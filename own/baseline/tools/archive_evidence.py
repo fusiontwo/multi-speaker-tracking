@@ -135,6 +135,8 @@ for name in ('pyannote-powerset-readme.md','pyannote-powerset-AISHELLMix.eval','
     p=root/'docs'/name
     if p.is_file():
         members.append((str(p.relative_to(root)),p,False))
+for p in (root/'outputs').glob('nemo-dihard3-sample-*/canonical-score.json'):
+    members.append((str(p.relative_to(root)),p,False))
 ci_cache = root/'docs/sglang-moss-ci'
 ci_lock = json.loads((base/'locks/moss-serving-comparison.json').read_text())
 ci_names = [Path(name).name for name in ci_lock['reports']]

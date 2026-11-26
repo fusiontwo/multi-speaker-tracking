@@ -337,11 +337,14 @@ for split,run,count,target in selected('lseend',[('test','ls-ami-main',16,16.66)
     add('lseend','AMI '+split,'mixed headsets, 8 kHz, oracle SAD','DER_percent',target,value,
         status,folder.name,repeat.name if independent is not None else '',independent_value=independent,
         notes='Table VII. Interval-aligned oracle SAD on the freshly inferred complete-split posteriors.')
-for corpus,ref,ckpt,settings in selected('lseend',[('CALLHOME Part 2',12.11,'ch','8 kHz, 0.25 s collar, median filter'),
-         ('DIHARD II eval',27.58,'dih2','8 kHz, no median filter'),('DIHARD III eval',19.61,'dih3','8 kHz, no median filter')]):
-    digest=json.loads((BASE/'locks/direct.json').read_text())[f'lseend/{ckpt}.ckpt']['sha256']
-    add('lseend',corpus,settings,'DER_percent',ref,None,'BLOCKED','',checkpoint=digest,
-        notes='Published checkpoint verified. Complete licensed evaluation recordings unavailable in this workspace.')
+for unit in selected('lseend', json.loads((BASE/'evidence/inputs/lseend-real-paper-targets.json').read_text())['units']):
+    digest=json.loads((BASE/'locks/direct.json').read_text())['lseend/'+unit['checkpoint']]['sha256']
+    reason = {'dih3.ckpt':'The public LDC sample provides one of 259 evaluation recordings.',
+              'dih2.ckpt':'The 194-recording single-channel test requires both LDC2022S06 and LDC2022S07.',
+              'ch.ckpt':'The 250 evaluation IDs and reference speaker counts are verified; NIST excerpt audio unavailable.'}[unit['checkpoint']]
+    for metric,target in unit['metrics'].items():
+        add('lseend',unit['dataset'],unit['condition'],metric,target,None,'BLOCKED','',checkpoint=digest,
+            notes='Paper Table '+unit['table']+'. '+reason)
 simulated_ckpt=json.loads((BASE/'locks/direct.json').read_text())['lseend/simu_1-8spk.ckpt']['sha256']
 for speakers,target in selected('lseend',enumerate([0.34,2.84,6.25,8.34,11.26,15.36,19.53,23.35],start=1)):
     add('lseend',f'Sim{speakers}spk test','500 mixtures, 8 kHz, 0.25 s collar, median filter',
@@ -704,7 +707,8 @@ if args.model:
     assert len(current)==len(rows) and {r['model'] for r in rows}==set(args.model)
     with (BASE/'evidence/results.csv').open() as stream:
         previous=list(csv.DictReader(stream))
-    assert set(current)=={identifier(row) for row in previous if row['model'] in args.model}
+    old_ids = {identifier(row) for row in previous if row['model'] in args.model}
+    assert old_ids <= current.keys(), 'A targeted update cannot remove existing metrics.'
     merged=[]
     for row in previous:
         if row['model'] in args.model:
@@ -714,6 +718,7 @@ if args.model:
                 if row[field]=='':
                     row[field]=None
             merged.append(row)
+    merged.extend(row for key,row in current.items() if key not in old_ids)
     rows=merged
 summary=[]
 for model in models:
