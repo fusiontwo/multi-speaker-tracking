@@ -17,7 +17,11 @@ URL_BASE = 'https://archive.ubuntu.com/ubuntu/'
 
 def main():
     runtime = ROOT / 'env/arraydps-merl-octave'
-    if not runtime.exists():
+    if runtime.is_symlink():
+        target=runtime.resolve()
+        assert target.parent==Path(os.environ['XDG_RUNTIME_DIR']).resolve() and target.name.startswith('official-arraydps-octave-')
+        target.mkdir(exist_ok=True)
+    elif not runtime.exists():
         runtime.symlink_to(tempfile.mkdtemp(prefix='official-arraydps-octave-', dir=os.environ['XDG_RUNTIME_DIR']))
     cmd = ['apt-get', '-qq', '--print-uris', '--yes', '--no-install-recommends', 'install', 'octave', 'octave-signal']
     lines = subprocess.check_output(cmd, text=True).splitlines()

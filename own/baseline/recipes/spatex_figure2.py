@@ -1,4 +1,5 @@
 """Run the author's direction-cue experiment and preserve its multichannel predictions."""
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -22,6 +23,8 @@ if fraction:
     torch.cuda.set_per_process_memory_fraction(float(fraction))
 estimate = upstream._source_estimate_row
 receipts = {}
+origin_file=os.getenv('SPATEX_RAW_RECEIPT')
+saved_waveforms=json.loads(Path(origin_file).read_bytes())['files'] if origin_file else {}
 
 
 def preserve(audio, mic_xyz, mic_mask, metadata, args, source_kind, activity_audio=None):
@@ -32,17 +35,32 @@ def preserve(audio, mic_xyz, mic_mask, metadata, args, source_kind, activity_aud
         samples = audio.detach().cpu().contiguous().numpy()
         assert samples.dtype == np.float32 and samples.shape[-1] == 16000 and np.isfinite(samples).all()
         target = destination/(uid+'.npz')
-        pending = target.with_suffix('.partial')
-        with pending.open('wb') as stream:
-            np.savez_compressed(stream, output=samples, mic_mask=mic_mask.numpy())
-        pending.replace(target)
+        if uid in saved_waveforms and target.exists():
+            assert hashlib.sha256(target.read_bytes()).hexdigest()==saved_waveforms[uid]
+            with np.load(target,allow_pickle=False) as existing:
+                assert np.array_equal(existing['output'],samples) and np.array_equal(existing['mic_mask'],mic_mask.numpy())
+        else:
+            pending = target.with_suffix('.partial')
+            with pending.open('wb') as stream:
+                np.savez_compressed(stream, output=samples, mic_mask=mic_mask.numpy())
+            pending.replace(target)
         receipts[uid] = dict(shape=list(samples.shape), pcm_float32_sha256=hashlib.sha256(samples.tobytes()).hexdigest(),
                              file_sha256=hashlib.sha256(target.read_bytes()).hexdigest())
     return result
 
 
-with patch.object(upstream, '_source_estimate_row', preserve):
-    upstream.main()
+from spatex_waveform_resume import VerifiedPilot, resume
+restore = nullcontext()
+if origin_file:
+    pilot_file = os.getenv('SPATEX_CHECK_RESUME_PILOT')
+    receipt = Path(pilot_file) if pilot_file else destination.parent/'raw-resumption.json'
+    restore = resume(upstream,Path(origin_file),receipt,bool(pilot_file))
+try:
+    with patch.object(upstream, '_source_estimate_row', preserve), restore:
+        upstream.main()
+except VerifiedPilot:
+    assert pilot_file and Path(pilot_file).is_file()
+    sys.exit(0)
 assert receipts
 report = dict(python=sys.executable, torch=torch.__version__, outputs=receipts)
 if fraction:

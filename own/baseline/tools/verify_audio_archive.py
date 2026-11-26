@@ -46,9 +46,16 @@ def fetch_range(url,size,offset,last):
                 if len(received)!=end-offset+1:
                     raise IOError('incomplete Range response')
             stalled=0
-        except (ValueError,OSError,requests.RequestException):
+        except (ValueError,OSError,requests.RequestException) as error:
             stalled=0 if len(received)>prior else stalled+1
             if stalled>=8:
+                retryable=(isinstance(error,(requests.ConnectionError,requests.Timeout,requests.exceptions.ChunkedEncodingError))
+                           or isinstance(error,requests.HTTPError) and error.response is not None
+                           and error.response.status_code in (408,425,429,500,502,503,504))
+                if url==SOURCES['rsl2019'][0] and os.getenv('RSL2019_RANGE_CACHE')=='1' and retryable:
+                    print(f'RSL2019 range {first}-{end}: {type(error).__name__}; keeping the verified prefix and retrying.',flush=True)
+                    time.sleep(min(300,30*stalled))
+                    continue
                 raise
             time.sleep(min(20,1+stalled*2))
     return bytes(received)

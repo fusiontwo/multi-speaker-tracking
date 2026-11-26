@@ -83,6 +83,24 @@ def verify_offset(folder, count, offset, python, full_wave_readback=False, scene
     ids = {r['sample_id'] for r in items}
     assert len(ids) == len(items) == count and ids == recorded['outputs'].keys()
     assert ids == {f'{i:06d}' for i in range(count)}
+    origin_path = folder/'raw-origin.json'
+    if origin_path.is_file():
+        origin = read(origin_path)
+        pilot = read(folder/'raw-resume-pilot.json')
+        handoff = read(folder/'raw-resumption.json')
+        assert handoff['origin_sha256'] == pilot['origin_sha256'] == sha(origin_path)
+        assert handoff['environment'] == pilot['environment'] == origin['python'] == str(python)
+        assert origin['source_commit'] == read(base/'locks/sources.json')['spatex']['commit']
+        assert origin['checkpoint_sha256'] == checkpoint_hash and Path(origin['testset']) == scene_dir
+        assert origin['command_sha256'] == sha(folder/'command.json')
+        assert origin['input_receipt_sha256'] == sha(folder.parent/'command.json')
+        assert origin['labels_sha256'] == sha(cache)
+        assert pilot['actual_batch'] == ['000000', '000001'] and pilot['identical_float32_samples'] > 0
+        saved, fresh = handoff['previous_raw'], handoff['new_raw']
+        assert len(saved) + len(fresh) == count and set(saved).isdisjoint(fresh) and set(saved) | set(fresh) == ids
+        assert set(saved) <= origin['files'].keys()
+        for uid in origin['files']:
+            assert origin['files'][uid] == recorded['outputs'][uid]['file_sha256']
     for r in items:
         meta = read(scene_dir/'meta'/(r['sample_id']+'.json'))
         assert float(r['doa_offset_deg']) == offset and r['subset'] == scene_dir.name
@@ -211,6 +229,11 @@ def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, host
                 write(dest/'command.json',dict(command=cmd,source_commit=revision,input_manifest_sha256=sha(origin)))
                 lease=gpu_lock or root/'large-gpu.lock'
                 run_env=dict(env,SPATEX_WAVEFORMS=str(dest/'waveforms'))
+                if (dest/'raw-origin.json').is_file():
+                    origin_file=dest/'raw-origin.json'
+                    pilot=read(dest/'raw-resume-pilot.json')
+                    assert pilot['origin_sha256']==sha(origin_file) and pilot['environment']==str(python)
+                    run_env['SPATEX_RAW_RECEIPT']=str(origin_file)
                 with (root/'logs'/f'{folder.name}-{offset:+d}.log').open('a') as log, lease.open('a') as gpu:
                     if device=='cuda':
                         fcntl.flock(gpu,fcntl.LOCK_EX)

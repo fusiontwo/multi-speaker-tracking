@@ -1,0 +1,8 @@
+[Unit]
+Description=Restore the pinned speech evaluation manifests
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/proj/multi-speaker/own/baseline
+ExecStart=/usr/bin/python3 tools/restore_recorded_manifests.py
+RemainAfterExit=yes

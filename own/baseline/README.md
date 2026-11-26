@@ -82,6 +82,13 @@ r=$(realpath .artifacts)
 
 ### 이 장비의 원음 복구
 
+이 장비의 사용자 systemd에는 긴 평가를 다시 시작하는 `official-speech@` 서비스가 등록되어 있습니다. 재시작하면 평가 목록을 복원하고 각 작업의 기존 실행 기록을 확인합니다. GPU 작업은 잠금을 얻은 뒤 시작합니다. 등록된 조건과 개별 실행 로그는 아래 명령으로 확인할 수 있습니다. [작업별 실행 명령](recipes/speech_after_boot.sh) · [서비스 정의](recipes/systemd/official-speech@.service)
+
+```bash
+systemctl --user list-unit-files 'official-speech@*.service'
+journalctl --user -u official-speech@rsl-independent.service -b
+```
+
 AliMeeting 및 VoxConverse의 Community-1 실행은 같은 명령을 다시 호출하면 동일 환경의 완료 녹음과 해시가 맞는지 검사합니다. 별도 환경의 출력은 각자 보존합니다. VoxConverse 원본 WAV가 있으면 파일별 해시를 확인한 뒤 두 환경의 입력으로 다시 연결할 수 있습니다.
 
 ```bash
@@ -793,6 +800,19 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/lseend_backend_probe.py c
 python tools/verify_lseend_ami_release.py
 ```
 
+LS-EEND의 librosa 경계 처리 비교는 위에서 준비한 IS1008a의 원본 WAV와 기준 특징을 사용합니다. 공개 wheel을 별도 디렉터리에 설치한 뒤 두 특징과 화자 활동 결정을 비교합니다.
+
+```bash
+overlay="$r/staging/lseend-frontend-versions"
+mkdir -p "$overlay"
+url=$(python -c 'import json; print(json.load(open("locks/lseend-librosa-probe.json"))["url"])')
+wheel="$overlay/librosa-0.8.1-py3-none-any.whl"
+curl -fL "$url" -o "$wheel"
+sha256sum -c <<< "fd381e2d7067d4d4cf7691f2ef3620ef62a8aa6445dcf407e3328254692f742a  $wheel"
+"$r/env/lseend/bin/python" -m pip install --no-deps --target "$overlay/0.8.1" "$wheel"
+PYTHONPATH="$overlay/0.8.1" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/lseend/bin/python" recipes/lseend_frontend_padding_probe.py
+```
+
 ArrayDPS에서 이미 채점한 첫 다섯 시험 혼합음은 저자의 공개 파형과 직접 대조할 수 있습니다. 배포 가상 음원을 기준 채널로 투영하고 네 가지 지표를 각각 집계합니다.
 
 ```bash
@@ -801,4 +821,24 @@ for idx in 1 2 3 4; do
     OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/verify_arraydps_author_trials.py --author-index "$idx" --output "evidence/inputs/$name.json"
 done
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/compare_arraydps_demo_prefix.py
+```
+
+
+MOSS Movies의 화자별 오류를 두 정답 배포본 사이에서 비교하고, 출력 상한에 도달한 원음 한 건의 지시문 효과를 검증합니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/moss/bin/python" tools/verify_moss_movies_speaker_errors.py --pilot
+"$r/env/moss/bin/python" tools/verify_moss_movies_speaker_errors.py
+flock "$r/large-gpu.lock" "$r/env/moss/bin/python" recipes/moss_movies_prompt_control.py
+```
+
+PhaseCoder의 RSL2019 개발 원음 일부가 이미 있다면 배포 파일에서 읽은 SHA-256과 대조하고 독립 환경에서 추론할 수 있습니다. `raw`는 `100cm`, `150cm` 녹음이 있는 `RSL2019` 경로입니다.
+
+```bash
+out="$r/outputs/phase-rsl-dev-local-independent"
+py="$r/env/phasecoder-independent/bin/python"
+JAX_PLATFORMS=cpu "$py" recipes/phasecoder_release_layout.py rsl_dev_local "$out-pilot" --pilot --fractional-pcm --raw-directory "$raw"
+JAX_PLATFORMS=cpu "$py" recipes/phasecoder_release_layout.py rsl_dev_local "$out" --fractional-pcm --raw-directory "$raw"
+python tools/verify_phase_rsl_local_members.py "$raw"
 ```

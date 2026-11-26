@@ -23,6 +23,8 @@
 
 11월 27일 장비 재시작으로 중단된 Community-1 실행에서 AliMeeting 첫 환경 17건, VoxConverse 독립 환경 15건의 원음·주석·출력 해시를 확인했습니다. 공식 JSON의 밀리초 표기를 체크포인트의 실제 프레임 중심으로 역변환했습니다. 별도로 보존한 녹음 평가 743건의 50,520개 발화에서 시작·종료 시각, 트랙, 자료형을 포함한 화자 ID와 RTTM 바이트가 원래 추론 기록과 모두 일치했습니다. 각 환경은 자신의 완료 녹음을 이어 쓰며 나머지 녹음을 직접 추론합니다. [프레임별 대조](evidence/inputs/community-frame-recovery.json) · [실행별 검증 코드](tools/diarization_score_files.py)
 
+PhaseCoder의 RSL2019 시험 WAV 80개(5,054,892,832바이트)를 복구해 Zenodo 원본과 파일별 SHA-256을 대조했습니다. 두 독립 추론 기록의 방향 확률을 검증하고, 같은 거리·방향 20곳에서 네 녹음 조건을 비교했습니다. 노트북 차폐 조건의 MAE는 WebRTC 발화 검출 모드 0–3에서 27.67–31.25°, Acc@10은 43.67–48.53%였습니다. 장애물이 없는 조건은 각각 5.44–14.72°, 81.50–94.35%였습니다. 녹음별 가중치와 프레임별 가중치를 비교한 전체 MAE 차이는 모든 모드에서 0.28° 미만이었습니다. 저자가 사용한 발화 검출 모드와 마스크를 확인해야 논문의 11.63°·82.31%와 직접 비교할 수 있습니다. [80개 WAV 해시](evidence/inputs/rsl-test-restored-wavs.json) · [같은 위치별 채점과 4개 모드 전체 결과](evidence/inputs/phase-rsl-test-recording-conditions.json)
+
 ArrayDPS는 같은 원음·가중치·난수 시드로 논문 수식과 저자 README의 SMS-WSJ 명령을 비교했습니다. 두 경로의 IVA 출력과 처음 두 난수 배열은 바이트 단위로 일치했지만, README의 IVA 표준편차 재조정으로 첫 확산 상태부터 최대 절대 차이 0.405043이 발생했습니다. 잡음 스케줄도 두 번째 값에서 갈라졌습니다. 이 입력의 400단계 GPU 실행 SI-SDR은 각각 6.64984 dB와 14.91833 dB였습니다. 저자의 Table 2에서 어떤 설정으로 출력했는지는 확인되지 않았습니다. [첫 신경망 호출 전후의 텐서·해시](evidence/inputs/arraydps-first-step-0001.json) · [저자 저장소 5개 커밋과 배포 경로](evidence/inputs/arraydps-release-history.json)
 
 23시 07분에 통과했던 20개 조건의 원음 실행 기록을 다시 확인했습니다. Community-1 52건, DiariZen 1,444건, Nemotron 304건으로 환경마다 총 1,800건입니다. 같은 녹음을 다른 체크포인트나 지연 조건에서 처리한 경우 각각 한 건으로 셌습니다. 두 환경의 원음·실행 로그·채점 파일을 대조하고 각 RTTM이 별개 파일임을 확인했습니다. DiariZen의 초기 두 실행 명령은 당시 실행 기록에서 복구했고 VoxConverse 독립 실행의 앞부분은 별도 로그 두 개에서 확인했습니다. [20개 조건 감사 기록](evidence/inputs/reference-20-raw-executions.json) · [복구한 실제 명령](evidence/inputs/diarizen-original-commands.json)
@@ -123,6 +125,8 @@ DIHARD III 전체 259건 중 LDC가 공개한 한 녹음의 원음과 화자 주
 
 LS-EEND의 상위 EEND 코드가 합성음에 사용한 SoX 명령을 AMI 개발 분할에서 가장 짧은 IS1008a에 적용했습니다. 기존 변환과 7,550,667개 중 2,540,193개 PCM 샘플이 달랐고 최대 차이는 16비트 정수 7이었습니다. 같은 체크포인트에서 화자 판정 3개가 바뀌었고 DER은 11.67633%에서 11.69290%로 0.01657%p 높아졌습니다. 저자가 AMI에 이 명령을 사용했다는 기록은 찾지 못해 전체 평가 설정은 유지합니다. [파형·특징·로짓·오류 성분](evidence/inputs/lseend-ami-sox-upstream-pilot.json) · [EEND 합성음 변환 코드](https://github.com/hitachi-speech/EEND/blob/b851eecd8d7a966487ed3e4ff934a1581a73cc9e/eend/bin/make_mixture.py#L39)
 
+AMI 개발 녹음 IS1008a의 8 kHz 입력과 체크포인트를 고정하고, 저자 코드가 생략한 STFT 경계 처리 기본값을 검증했습니다. librosa 0.8.1에서 0.9.2와 같은 `constant`를 명시하면 특징 3,256,110개가 모두 동일했습니다. 0.8.1 기본값 `reflect`를 적용하면 특징 3,246,845개와 화자 활동 판정 6개가 바뀌었고 DER은 11.67633%에서 11.70564%로 0.02931%p 높아졌습니다. 저자 요구사항은 librosa 버전을 지정하지 않아 공식 전체 분할의 설정은 유지했습니다. [같은 원음의 특징·로짓·오류 성분](evidence/inputs/lseend-ami-librosa-padding.json) · [공식 환경 명세](https://github.com/Audio-WestlakeU/FS-EEND/blob/adcdde1327bc731cc4e718aa009b8d78317388e5/LS-EEND/requirements.txt)
+
 | AMI 조건 | 논문 DER | 첫 실행 | 독립 실행 | 차이 |
 |---|---:|---:|---:|---:|
 | 시험 16건 | 20.76% | 21.21262% | 21.21262% | +0.45262%p |
@@ -159,6 +163,10 @@ LS-EEND의 가장 짧은 AMI 개발 녹음 IS1008a를 원음에서 다시 처리
 **MOSS-Transcribe-Diarize.** Movies 800개를 논문 부록의 지시문으로 원음부터 전사했습니다. 시간 표식 정답에서 CER 8.18927%(논문 6.36%, +1.82927%p), cpCER 15.85579%(논문 12.76%, +3.09579%p)였습니다. 같은 원음으로 배포된 시간 표식 없는 정답의 값은 각각 8.17030%, 14.46482%입니다. 한 녹음에서 모델이 같은 발화를 반복해 공식 기본 상한인 5,120토큰에 도달했고, 이 녹음이 전체 CER 오류 5,154개 중 1,703개를 차지했습니다. 별도 환경에서 800개 전체를 원음부터 다시 디코딩한 결과 전사 문장 800개가 첫 실행과 모두 일치했습니다. 두 공개 정답 각각의 CER·cpCER도 재실행에서 동일했고, 해당 녹음은 두 번째에도 종료 토큰 없이 5,120토큰 상한에 도달했습니다. [두 독립 실행의 800개 전사와 점수](evidence/inputs/moss-movies-paired-800.json) 빈 정답 16건의 CER 오류 합계는 15개입니다. MeetEval로 두 배포 주석을 다시 채점했을 때 800건 각각의 CER·유효 cpCER 오류 수가 기존 계산과 일치했습니다. 저자의 녹음별 예측은 확인되지 않았습니다. [채점기별 오류 수](evidence/inputs/moss-movies-scorer-parity.json) · [녹음별 오류 기여도](evidence/inputs/moss-movies-error-counts.json) · [두 정답 배포본 대조](evidence/inputs/moss-movies-references.json) · [시간 길이 검산](evidence/inputs/moss-duration-basis.json)
 
 Movies에서 출력 상한에 도달한 한 녹음은 CER와 cpCER에 각각 1,703개 오류를 기여했습니다. 그 한 녹음의 오류가 0개가 된다고 가정해도 다른 799건에 cpCER 오류 8,276개가 남습니다. 전체 정답 62,936자를 유지한 cpCER의 하한은 **13.14987%**입니다. 논문에 표기된 12.76%에 도달하려면 다른 녹음에서도 최소 243개의 문자 오류가 줄어야 합니다. [녹음별 오류 수와 하한 계산](evidence/inputs/moss-movies-error-counts.json)
+
+Movies에서 정규화 후 전사 문자가 모두 맞고 화자 채점이 가능한 239건(15,452자) 중 18건에서 화자별 문자 오류 472개가 발생했습니다. 두 공개 정답의 같은 문자를 사용한 11건에서는 화자 표식의 유무로 cpCER 채점 자격이 달라져 오류 962개와 정답 839자가 한쪽 집계에만 들어갔습니다. 정답 두 버전에서 문자와 화자별 문자열이 모두 같은 784건의 오류 수는 전부 같았습니다. [800건의 전사·화자 배정·정답 버전별 검산](evidence/inputs/moss-movies-speaker-errors.json)
+
+출력 상한에 도달한 Movies 녹음 `val_000145`의 원음, 체크포인트, GPU 오디오 특징, greedy 설정 및 5,120토큰 상한을 고정하고 지시문만 바꿨습니다. Movies 논문 지시문은 5,120토큰을 모두 사용했고 CER·cpCER 오류가 각각 1,703자였습니다. 같은 모델의 시간 표식 지시문은 88토큰에서 EOS로 종료했고 42자 정답에 대한 두 오류 수는 35·54자였습니다. 이 녹음의 반복 출력이 지시문에 따라 달라짐을 확인했습니다. 전체 Movies 공식 점수는 원래 논문 지시문으로 산출했습니다. [두 조건의 입력·종료·채점 기록](evidence/inputs/moss-movies-capped-prompt-control.json)
 
 AliMeeting의 원거리 8채널을 평균해 저장한 20개 FLAC을 독립 환경의 공식 MOSS 오디오 입력기로 읽었습니다. 입력기가 반환한 float32 파형은 620,727,557개 샘플 모두에서 파일에 저장된 24비트 PCM과 정확히 일치했습니다. 이 검사는 전사 전에 수행했으며 전체 CER와 cpCER은 전사 완료 후 집계합니다. [20개 회의별 파형 해시와 최대 오차](evidence/inputs/moss-alimeeting-reader.json)
 
@@ -233,6 +241,8 @@ LOCATA 데이터셋이 제공하는 위치 추적 파일에서 녹음별 회전�
 같은 마이크 좌표 수정을 LOCATA Task 3 첫 원음에서 확인한 뒤 이동 화자 녹음 8개에 적용했습니다. 743프레임의 확률 28,234개가 두 설치 환경에서 일치했습니다. 같은 발화 구간 466개에 대한 MAE는 12.48009°에서 12.25812°로 바뀌어 공개값 9.85°보다 2.40812° 높았습니다. 별도로 정적 녹음에서는 비교 논문 GI-DOAEnet 식 (26)·(27)처럼 먼저 각 녹음을 평균하면 MAE 8.54745°, Acc@10 81.31124%였습니다. PhaseCoder 저자가 적용한 집계 규칙은 미확인입니다. [이동 녹음별 원음·마이크 좌표·두 실행 점수](evidence/inputs/phase-task3-tracked-geometry.json) · [정적 녹음별 가중치 비교](evidence/inputs/phase-static-tracked-geometry.json)
 
 LOCATA 조직위의 MATLAB 코드로 48 kHz 발화 마스크를 120 Hz 위치 추적 시각으로 옮겼습니다. 두 환경에서 얻은 같은 31개 원음의 추론 결과를 이 마스크로 각각 채점했습니다. 창 중심의 실제 오디오 샘플에서 마스크를 읽었을 때와 비교해 평가 대상이 달라진 곳은 평가 분할 Task 2 녹음 10의 한 프레임이었습니다. 327개 구간의 MAE는 7.94368°, Acc@10은 84.76871%였습니다. 이 시간 정렬 차이로 논문값과의 격차를 설명할 수 없습니다. [녹음별 변경과 두 채점 결과](evidence/inputs/phase-locata-challenge-vad-control.json) · [LOCATA 조직위 평가 코드](https://github.com/cevers/sap_locata_eval/blob/2787cdabf21bc96453c0d4f3c66db9c9c9f40434/functions/read_ground_truth.m)
+
+RSL 개발 녹음 중 공개 압축 파일에서 읽은 WAV와 개별 SHA-256이 일치하는 원음을 사용해 독립 환경에서 115건을 추가 추론했습니다. 1,181프레임에서 새로 계산한 방향 확률 44,878개와 네 발화 검출 모드의 마스크가 첫 실행과 모두 일치했습니다. 전체 압축 파일은 스트리밍으로 검증 중입니다. [115개 녹음의 원음·모델·환경·출력 해시](evidence/inputs/phase-rsl-dev-local-independent.json)
 
 **ArrayDPS.** Spatialized WSJ0-2Mix와 3Mix의 원 목록 각 3,000개를 원발화부터 복원했습니다. 2Mix의 모델 입력 SDR, SI-SDR, PESQ, eSTOI 모두 논문 Mixture 행의 표기 정밀도에 맞았습니다. 4마이크·2화자 첫 혼합음에서 400단계 추론 5회 후 선택한 출력은 SDR 10.12805 dB, SI-SDR 9.55078 dB, PESQ 2.66380, eSTOI 0.75169였습니다. 같은 혼합음의 저자 공개 데모는 14.30954 dB, 13.56887 dB, 3.45362, 0.83072였습니다. 4개 표의 첫 실행은 60,000회입니다. 11월 26일 23시 19분에 기수행 추론 31회의 해시를 확인하고 Table 2의 분리 실행과 원음 복원을 재개했습니다. 무압축 float32 예측만 24.20 GB입니다. SMS-WSJ 조건에는 별도로 WSJ0 평가 발화 333개 또는 완성된 혼합음·정답 1,332세트가 필요합니다. [입력과 샘플별 출력 차이](evidence/ARRAYDPS.md) · [실측 기반 실행량](evidence/inputs/arraydps-run-cost.json)
 

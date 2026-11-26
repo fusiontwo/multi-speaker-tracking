@@ -102,7 +102,8 @@ for p in (root/'outputs').glob('spatex-doa/*/*/*'):
     if p.is_file() and p.suffix in ('.csv','.json'):
         members.append((str(p.relative_to(root)),p,False))
 for folder in [*(root/'outputs').glob('spatex-figure2-*'), *(root/'outputs').glob('spatex-matched-doa-*')]:
-    for name in ('labels.csv','labels.json','per_sample.csv','summary.csv','manifest.json'):
+    for name in ('labels.csv','labels.json','per_sample.csv','summary.csv','manifest.json',
+                 'raw-origin.json','raw-resume-pilot.json','raw-resumption.json'):
         for p in folder.rglob(name):
             members.append((str(p.relative_to(root)),p,False))
 for name in ('reused-group.json','batch-order-superseded.json'):

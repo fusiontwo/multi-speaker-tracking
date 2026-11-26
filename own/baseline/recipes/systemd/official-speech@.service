@@ -1,0 +1,15 @@
+[Unit]
+Description=Continue official speech evaluation %i
+Requires=official-speech-inputs.service
+After=official-speech-inputs.service
+
+[Service]
+Type=exec
+WorkingDirectory=%h/proj/multi-speaker/own/baseline
+Environment=PATH=%h/miniconda3/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/bash recipes/speech_after_boot.sh %i
+Restart=on-abnormal
+RestartSec=60
+
+[Install]
+WantedBy=default.target
