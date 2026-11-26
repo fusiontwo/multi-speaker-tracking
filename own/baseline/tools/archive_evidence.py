@@ -113,6 +113,8 @@ inputs.extend((root/'staging/lseend-audio').glob('*/*.wav.json'))
 inputs.extend((root/'data/phase-locata-task3').glob('*-recording*.json'))
 for p in (root/'staging/raw-inputs').glob('*.json'):
     members.append((str(p.relative_to(root)),p,False))
+for p in (root/'staging/ami-provider').glob('*/*/*.json'):
+    members.append((str(p.relative_to(root)),p,False))
 control_receipt = root/'staging/aishell-ffmpeg-control.json'
 if control_receipt.is_file():
     members.append((str(control_receipt.relative_to(root)),control_receipt,False))

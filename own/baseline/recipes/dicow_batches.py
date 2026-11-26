@@ -21,18 +21,16 @@ parser.add_argument('--group-size',type=int,default=32)
 parser.add_argument('--diarization',type=Path)
 parser.add_argument('--whole-benchmark-lease',action='store_true',help='Run the remaining groups consecutively on the same GPU lease.')
 parser.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock')
-parser.add_argument('--while-process',type=int,help='Return 75 at a group boundary if the colocated job ends.')
+parser.add_argument('--while-process',action='append',type=int,default=[],help='Return 75 at a group boundary if any named colocated job ends.')
 args=parser.parse_args()
 assert args.group_size>0
-host = Path('/proc')/str(args.while_process)/'stat' if args.while_process else None
-
-def process_start():
+def process_start(pid):
     try:
-        return host.read_text().rsplit(')',1)[1].split()[19]
+        return (Path('/proc')/str(pid)/'stat').read_text().rsplit(')',1)[1].split()[19]
     except FileNotFoundError:
         return None
 
-host_start = process_start() if host else None
+hosts = {pid:process_start(pid) for pid in args.while_process}
 
 def read(path):
     with gzip.open(path,'rt') as f:
@@ -88,7 +86,7 @@ for start in range(0,len(order),args.group_size):
             else:
                 gpu=group.enter_context(args.gpu_lock.open('a'))
                 fcntl.flock(gpu,fcntl.LOCK_EX)
-            if host and (host_start is None or process_start()!=host_start):
+            if any(start is None or process_start(pid)!=start for pid,start in hosts.items()):
                 print('Colocated process finished. Completed groups are preserved.',flush=True)
                 sys.exit(os.EX_TEMPFAIL)
             attempt=work/f'attempt-{len(attempts)+1:03d}'

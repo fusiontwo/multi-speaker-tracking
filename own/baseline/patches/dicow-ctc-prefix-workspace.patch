@@ -1,0 +1,38 @@
+--- a/src/models/dicow/decoding.py
++++ b/src/models/dicow/decoding.py
+@@ -25,13 +25,8 @@
+         self.x = x
+         self.device = x.device
+
+-        # Preallocate `r` and `xs` tensors
+-        # `num_labels` will be set dynamically in __call__ but preallocated with maximum capacity
+-        self.max_num_labels = x.shape[2]  # Set to a max value that can be dynamically resized
+-        self.r = torch.full((self.batch_size, self.input_length, 2, self.max_num_labels), self.logzero,
+-                            device=self.device)
+-        self.xs = torch.full((self.batch_size, self.input_length, self.max_num_labels), self.logzero,
+-                             device=self.device)
++        # The scorer receives the selected candidate IDs on its first call.
++        self.r = None
+
+     def initial_state(self):
+         """Obtain an initial CTC state."""
+@@ -43,16 +38,11 @@
+         return r, s
+
+     def _resize_tensors(self, number_of_current_samples, num_labels):
+-        if self.r.shape[0] != number_of_current_samples:
+-            self.r = self.r[:number_of_current_samples, ...]
+-            self.xs = self.xs[:number_of_current_samples, ...]
+-
+-        if self.r.shape[3] != num_labels:
+-            self.r = self.r[:, :, :, :num_labels].fill_(self.logzero)
+-            self.xs = self.xs[:, :, :num_labels].fill_(self.logzero)
++        shape = (number_of_current_samples, self.input_length, 2, num_labels)
++        if self.r is None or self.r.shape != shape:
++            self.r = torch.full(shape, self.logzero, device=self.device)
+         else:
+             self.r.fill_(self.logzero)
+-            self.xs.fill_(self.logzero)
+
+     def _initialize_r(self, decoded_len):
+         mask = (decoded_len == 0)

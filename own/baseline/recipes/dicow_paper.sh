@@ -15,12 +15,16 @@ if [[ $# -gt 2 ]]; then
     extra=("data.dev_diar_cutsets=[$hyp]" "data.eval_diar_cutsets=[$hyp]")
 fi
 src="$root/src/ts-asr"
+if [[ ${DICOW_COMPACT_CTC:-0} == 1 ]]; then
+    src="$root/src/ts-asr-compact-ctc"
+fi
 export PYTHONPATH="$src/src:$src" HF_HUB_OFFLINE=1 HF_HUB_CACHE="$root/hub" WANDB_MODE=disabled
 export MANIFEST_DIR="$root/data/manifests" MANIFEST_DIR_DIAR="$root/data/manifests-diar" EXPERIMENT_PATH="$out" MUSAN_ROOT="$root/data"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
 cd "$out"
 "$python_bin" - "$src" "$base" <<'PY'
 import importlib.metadata as metadata
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -29,6 +33,9 @@ source, base = map(Path, sys.argv[1:])
 record = {
     "python": sys.executable,
     "git": subprocess.check_output(["git", "-C", str(source), "rev-parse", "HEAD"], text=True).strip(),
+    "source": str(source),
+    "ctc_implementation_sha256": hashlib.sha256((source / "src/models/dicow/decoding.py").read_bytes()).hexdigest(),
+    "generation_implementation_sha256": hashlib.sha256((source / "src/models/dicow/generation.py").read_bytes()).hexdigest(),
     "weights": json.loads((base / "locks/hub.json").read_text())["dicow"]["revision"],
     "runtime_packages": {k: metadata.version(k) for k in ("torch", "transformers", "lhotse")},
 }

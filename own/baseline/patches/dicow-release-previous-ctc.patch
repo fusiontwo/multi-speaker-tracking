@@ -1,0 +1,11 @@
+--- a/src/models/dicow/generation.py
++++ b/src/models/dicow/generation.py
+@@ -248,6 +248,8 @@
+             negative_prompt_attention_mask,
+         )
+         if hasattr(generation_config, "ctc_weight") and generation_config.ctc_weight > 0:
++            # A new segment starts with a fresh prefix state. Release the previous scorer first.
++            self.ctc_rescorer = None
+             enc_logits = self.encoder_logits
+             if generation_config.num_beams <= 1:
+                 processors.append(LogSoftmaxProcessor())

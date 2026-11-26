@@ -304,7 +304,11 @@ r=$(realpath .artifacts)
 "$r/env/dicow-paper/bin/python" tools/restore_dicow_librimix_noise.py 3 --restore-only
 "$r/env/dicow-paper/bin/python" tools/verify_dicow_references.py
 "$r/env/dicow-paper/bin/python" recipes/dicow_ctc_parity.py
+python tools/bootstrap.py ts-asr --compact-ctc
+"$r/env/dicow-paper/bin/python" tools/verify_dicow_prefix_workspace.py
+export DICOW_COMPACT_CTC=1
 "$r/env/dicow-paper/bin/python" recipes/dicow_batches.py "$r/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-1mix.jsonl.gz" "$r/outputs/dicow-lsmix-1-oracle-ctc" --expected 2620 --group-size 32
+unset DICOW_COMPACT_CTC
 "$r/env/dicow-paper/bin/python" recipes/dicow_batches.py "$r/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-2mix.jsonl.gz" "$r/outputs/new-lsmix2-oracle" --expected 2620
 "$r/env/dicow-paper/bin/python" recipes/dicow_batches.py "$r/data/manifests/librimix/librimix_cutset_libri3mix_test-clean_noisy.jsonl.gz" "$r/outputs/new-libri3both-oracle" --expected 3000
 "$r/env/diarizen-gpu/bin/python" recipes/ami.py diarizen-v2 sdm "$r/outputs/new-diarizen-v2-sdm" --diarizen-batch 4
@@ -327,6 +331,14 @@ JAX_PLATFORMS=cpu "$r/env/phasecoder/bin/python" recipes/phasecoder_release_layo
 "$r/env/phasecoder/bin/python" recipes/phasecoder_rsl_dev_summary.py "$r/outputs/new-phase-rsl-dev"
 "$r/env/lseend/bin/python" recipes/lseend_oracle_sad.py "$r/outputs/new-lseend-ami" "$r/outputs/new-lseend-ami-sad" --expected 16
 python tools/verify_evidence.py
+```
+
+DiCoW의 CTC 메모리 수정은 고정된 TS-ASR 커밋의 별도 체크아웃에 적용합니다. 수정 검산에는 같은 30초 AMI 입력을 사용했습니다. LibriSpeechMix 최초 실패 묶음의 원음 해시와 32개 가설을 독립 설치에서 채점하는 명령은 다음과 같습니다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/verify_dicow_compact_decodes.py
+"$r/env/dicow-independent/bin/python" tools/verify_dicow_compact_decodes.py --group
 ```
 
 ## NOTSOFAR-1 주석 재구성과 독립 실행
@@ -453,6 +465,8 @@ CUDA_VISIBLE_DEVICES= "$r/env/community/bin/python" recipes/community_dependency
 CUDA_VISIBLE_DEVICES= "$r/env/community-september-2025/bin/python" recipes/community_dependency_probe.py "$wav" "$historical"
 "$r/env/community/bin/python" tools/compare_community_dependencies.py --current "$current" --historical "$historical" --report "$r/outputs/new-community-stage-comparison.json"
 "$r/env/lseend/bin/python" recipes/lseend_kaldi_reader_probe.py
+"$r/env/data/bin/python" tools/verify_ami_origin.py --split dev --channel ihm --session IS1008a
+"$r/env/data/bin/python" tools/verify_ami_origin.py --split both --channel ihm
 "$r/env/lseend/bin/python" recipes/lseend_speaker_limit.py --primary "$r/outputs/new-lseend-dev" --output "$r/outputs/new-ls-dev-limit-pilot"
 for split in dev test; do
     primary="$r/outputs/new-lseend-dev"

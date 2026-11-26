@@ -15,9 +15,9 @@ def git(repo, *args, **kwargs):
     return subprocess.run(['git','-C',str(repo),*args],check=True,**kwargs)
 
 
-def checkout(key, root):
+def checkout(key, root, *, compact_ctc=False):
     entry = LOCK[key]
-    dest = root/'src'/key
+    dest = root/'src'/('ts-asr-compact-ctc' if compact_ctc else key)
     if not dest.exists():
         dest.mkdir(parents=True)
         git(dest,'init','-q')
@@ -29,7 +29,8 @@ def checkout(key, root):
         raise RuntimeError(f'{dest} is at {actual}, expected {entry["commit"]}')
     if (dest/'.gitmodules').is_file():
         git(dest,'submodule','update','--init','--recursive')
-    for patch_name in PATCH.get(key, []):
+    patches = PATCH.get(key, []) + (['dicow-ctc-prefix-workspace.patch','dicow-release-previous-ctc.patch'] if compact_ctc else [])
+    for patch_name in patches:
         patch=str(BASE/'patches'/patch_name)
         applied=subprocess.run(['git','-C',str(dest),'apply','--reverse','--check',patch],
                                stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode == 0
@@ -42,9 +43,12 @@ def checkout(key, root):
 if __name__ == '__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('models',nargs='*')
+    parser.add_argument('--compact-ctc',action='store_true',help='Prepare a separate TS-ASR checkout for the DiCoW candidate-sized CTC workspace.')
     args=parser.parse_args()
+    if args.compact_ctc and args.models!=['ts-asr']:
+        parser.error('--compact-ctc takes the single source ts-asr')
     root=(BASE/'.artifacts').resolve()
     for kind in ('src','logs','outputs','models','data','env','docs'):
         (root/kind).mkdir(parents=True,exist_ok=True)
     for key in args.models or LOCK:
-        checkout(key,root)
+        checkout(key,root,compact_ctc=args.compact_ctc)

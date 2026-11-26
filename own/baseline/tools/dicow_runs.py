@@ -113,6 +113,12 @@ def verify_run(folder,reference,count,environment,mask,aligned_manifest=None):
         runtime=json.loads((part/'decode/runtime.json').read_text())
         assert runtime['python']==str(root/'env'/environment/'bin/python')
         assert runtime['weights']==weights and runtime['git']==git
+        if 'source' in runtime:
+            source=Path(runtime['source'])
+            assert source in (root/'src/ts-asr',root/'src/ts-asr-compact-ctc')
+            assert runtime['ctc_implementation_sha256']==hashlib.sha256((source/'src/models/dicow/decoding.py').read_bytes()).hexdigest()
+            if 'generation_implementation_sha256' in runtime:
+                assert runtime['generation_implementation_sha256']==hashlib.sha256((source/'src/models/dicow/generation.py').read_bytes()).hexdigest()
         subset=cuts(ref)
         assert all(r==roster[r['id']] for r in subset)
         observed.extend(r['id'] for r in subset)
