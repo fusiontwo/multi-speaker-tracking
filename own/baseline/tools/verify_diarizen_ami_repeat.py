@@ -12,7 +12,7 @@ base = Path(__file__).resolve().parents[1]
 root = (base/'.artifacts').resolve()
 parser = argparse.ArgumentParser()
 parser.add_argument('model',choices=['diarizen','diarizen-v2'])
-parser.add_argument('--corpus', choices=('sdm','alimeeting','voxconverse','msdwild','ramc'), default='sdm')
+parser.add_argument('--corpus', choices=('sdm','alimeeting','voxconverse','msdwild','ramc','nsf'), default='sdm')
 args = parser.parse_args()
 model = args.model
 
@@ -64,6 +64,19 @@ elif args.corpus == 'voxconverse':
     assert sha(ref)==sha(root/'outputs'/repeat/'reference.txt')
     verified = json.loads((base/'evidence/inputs/diarizen-vox-reference.json').read_text())
     assert sha(ref)==verified['scored_reference_sha256']
+elif args.corpus == 'nsf':
+    corpus = root/'data/diarization-benchmarks/nsf'
+    roster = {r['uid']:r for r in json.loads((corpus/'manifest.json').read_bytes())}
+    evidence = json.loads((base/'evidence/inputs/diarizen-nsf-challenge-eval.json').read_bytes())
+    official = {r['uid']:r for r in evidence['rows']}
+    assert len(roster)==evidence['recordings']==160 and roster.keys()==official.keys()
+    assert evidence['all_mapped_turns_identical'] and evidence['meetings']==80
+    refs = root/'data/diarizen-nsf-reference'
+    ref = refs/'rttm'
+    assert sha(ref)==evidence['scored_rttm_sha256']
+    for uid,row in roster.items():
+        assert sha(Path(row['file']))==row['sha256']==official[uid]['audio_sha256']
+        assert sha(refs/(uid+'.rttm'))==official[uid]['scored_rttm_sha256']
 else:
     corpus = root/'data/diarization-benchmarks'/args.corpus
     rows = json.loads((corpus/'manifest.json').read_text())

@@ -99,6 +99,10 @@ for folder in (root/'outputs').glob('spatex-figure2-*'):
             members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
+for folder in (root/'outputs').glob('dixtral-*'):
+    for pattern in ('subset.json','group-*/subset.json','group-*/execution.json','native-summary.json'):
+        for p in folder.glob(pattern):
+            members.append((str(p.relative_to(root)),p,False))
 for pattern in ('arraydps-table*-scores/[0-9][0-9][0-9][0-9].json','arraydps-table*/protocol.json',
                 'arraydps-[23]mix-mixture/[0-9][0-9][0-9][0-9].json','arraydps-[23]mix-mixture/summary.json',
                 'arraydps-table*-scores/summary.json'):

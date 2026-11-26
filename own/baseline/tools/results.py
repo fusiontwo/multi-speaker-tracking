@@ -649,22 +649,33 @@ def dixtral_summary_score(name,expected_environments):
 
 for metric,target in selected('dixtral',[('content_accuracy',73.0),('emotion_accuracy',47.6),('gender_accuracy',95.5),('ROUGE-L',41.4)]):
     val=rep=None
+    first_name,repeat_name='dixtral-summary-complete','dixtral-independent-complete'
     if metric=='ROUGE-L':
-        val=dixtral_summary_score('dixtral-summary-complete',['dixtral','dixtral-gpu'])
-        rep=dixtral_summary_score('dixtral-independent-complete',['dixtral-independent'])
+        from dixtral_qa_native import full_summary
+        native,second=full_summary(False),full_summary(True)
+        if native is None:
+            val=dixtral_summary_score(first_name,['dixtral','dixtral-gpu'])
+            rep=dixtral_summary_score(repeat_name,['dixtral-independent'])
+            decoding_note='One question per generation. Full native four-question batch score pending.'
+        else:
+            first_name,val,unequal=native
+            decoding_note=f'Official four-question batches, first native answer per prompt. {unequal}/758 prompts returned different text across their references.'
+            if second is not None:
+                repeat_name,rep,independent_unequal=second
+                decoding_note+=f' Independent run: {independent_unequal}/758 prompts differed.'
         status='NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-target)>.1 else 'AWAITING_INDEPENDENT_RUN'
         if status=='AWAITING_INDEPENDENT_RUN' and rep is not None:
             status='PROTOCOL_UNVERIFIED' if abs(rep-target)<=.1 else 'INDEPENDENT_MISMATCH'
-        note='Table 4 specifies the maximum of five ROUGE-L references. Original tokenizer, stemming and aggregation implementation are unconfirmed.'
+        note=decoding_note+' Table 4 specifies the maximum of five ROUGE-L references. Original tokenizer, stemming and aggregation implementation are unconfirmed.'
     else:
         status='BLOCKED'
         note='The public Table 4 groups give 8,924 content, 2,304 emotion and 884 gender device-question inputs. Three original-audio questions passed inference and input verification. Table 1 differs from the released roster. Original Gemini judge prompt unavailable.'
-    evidence = 'dixtral-summary-complete' if val is not None else ''
+    evidence = first_name if val is not None else ''
     if status=='BLOCKED':
         evidence = 'evidence/inputs/dixtral-eval-roster.json'
     add('dixtral','NSF-QA eval','far-field, QA fine-tuned, '+('speaker summary' if metric=='ROUGE-L' else metric.removesuffix('_accuracy')+' QA'),
         metric,target,val,status,evidence,
-        'dixtral-independent-complete' if rep is not None else '',notes=note,independent_value=rep)
+        repeat_name if rep is not None else '',notes=note,independent_value=rep)
 from dixtral_asr_runs import datasets as dixtral_asr_datasets, read_full as dixtral_asr_full
 if selected('dixtral', True):
     table3=json.loads((BASE/'evidence/inputs/dixtral-asr-protocol.json').read_bytes())['table_3']
@@ -806,20 +817,20 @@ for model in models:
 model_names = dict(community='Community-1', diarizen='DiariZen', dicow='DiCoW', nemotron='Nemotron',
                    lseend='LS-EEND', moss='MOSS', spatex='SPATEX', dixtral='Dixtral',
                    phasecoder='PhaseCoder', arraydps='ArrayDPS')
-successful = [m for m in summary if m['has_fully_reproduced_unit']]
+priority = [m for m in summary if m['model'] != 'arraydps']
+successful = [m for m in priority if m['has_fully_reproduced_unit']]
 details = ', '.join(f"{model_names[m['model']]} {m['fully_reproduced_units']}개" for m in successful)
 count = sum(m['fully_reproduced_units'] for m in successful)
-total_units = sum(m['units'] for m in summary)
+total_units = sum(m['units'] for m in priority)
 complete_models = sum(m['all_tracked_units_fully_reproduced'] for m in summary)
-measured = sum(m['units_with_any_full_split_measurement'] for m in summary)
-measured_twice = sum(m['units_with_all_metrics_measured_twice'] for m in summary)
-intro = (f"{len(summary)}종 중 **{len(successful)}종에서 대표 벤치마크를 한 조건 이상 독립 재현**했습니다. "
-         f"독립 재현 조건은 총 {count}개입니다." + (f" ({details})" if details else "") +
-         f" 추적하는 {total_units}개 조건 중 {measured}개에서 한 가지 이상 지표의 전체 split 실측값이 있고, "
-         f"{measured_twice}개에서는 모든 지표를 두 환경에서 측정했습니다. "
-         f"이 측정 건수에는 논문과 점수 차이가 있거나 원 평가 조건이 미확인인 경우도 포함합니다. "
-         f"[전체 실측표](evidence/results.csv)에는 {len(rows)}개 지표가 있습니다. "
-         f"현재 각 모델에서 추적하는 논문·배포표 전체를 통과한 모델은 {complete_models}종입니다.")
+measured = sum(m['units_with_any_full_split_measurement'] for m in priority)
+measured_twice = sum(m['units_with_all_metrics_measured_twice'] for m in priority)
+intro = (f"**우선 평가하는 {len(priority)}종에서 {len(successful)}종의 {count}개 조건을 독립 재현했습니다.** "
+         + (f"({details}) " if details else "") +
+         f"{total_units}개 조건 중 {measured}개에서 전체 분할의 지표를 한 가지 이상 측정했고, "
+         f"{measured_twice}개에서 두 환경의 모든 지표를 확보했습니다. 두 환경에서 측정한 수에는 점수 차이와 프로토콜 미확인 조건도 포함합니다. "
+         f"ArrayDPS는 마지막 순위입니다. 논문·배포표의 모든 추적 조건을 통과한 모델은 전체 {len(summary)}종 중 {complete_models}종입니다. "
+         f"[10종의 지표 {len(rows)}개](evidence/results.csv)")
 report = BASE/'REPORT.md'
 content = report.read_text()
 start = '<!-- reproduction-summary -->'

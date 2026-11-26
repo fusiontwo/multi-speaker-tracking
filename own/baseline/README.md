@@ -209,6 +209,8 @@ python tools/audit_ramc_reference.py
 "$r/env/diarizen-gpu/bin/python" tools/audit_ramc_reference.py --score "$r/outputs/diarizen-ramc"
 python tools/verify_diarizen_ami_repeat.py diarizen
 python tools/verify_diarizen_ami_repeat.py diarizen-v2
+"$r/env/data/bin/python" tools/verify_diarizen_ami_repeat.py diarizen-v2 --corpus msdwild
+"$r/env/data/bin/python" tools/verify_diarizen_ami_repeat.py diarizen --corpus nsf
 python tools/results.py
 python tools/archive_evidence.py
 python tools/verify_evidence.py
@@ -255,6 +257,7 @@ AMI 각 회의에 대해 입력 WAV와 cutset을 확인하고 별도 MeetEval �
 ```bash
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --session EN2002a
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_ami_scores.py ihm oracle
+python tools/verify_dicow_decoder_inputs.py
 "$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py ihm oracle
 # 두 환경의 전체 추론이 끝난 뒤 회의별 전사와 공식 오류 수를 비교합니다.
 "$r/env/dicow-paper/bin/python" tools/verify_dicow_ami_scores.py ihm oracle --repeat
@@ -301,6 +304,7 @@ r=$(realpath .artifacts)
 "$r/env/dicow-paper/bin/python" tools/restore_dicow_librimix_noise.py 3 --restore-only
 "$r/env/dicow-paper/bin/python" tools/verify_dicow_references.py
 "$r/env/dicow-paper/bin/python" recipes/dicow_ctc_parity.py
+"$r/env/dicow-paper/bin/python" recipes/dicow_batches.py "$r/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-1mix.jsonl.gz" "$r/outputs/dicow-lsmix-1-oracle-ctc" --expected 2620 --group-size 32
 "$r/env/dicow-paper/bin/python" recipes/dicow_batches.py "$r/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-2mix.jsonl.gz" "$r/outputs/new-lsmix2-oracle" --expected 2620
 "$r/env/dicow-paper/bin/python" recipes/dicow_batches.py "$r/data/manifests/librimix/librimix_cutset_libri3mix_test-clean_noisy.jsonl.gz" "$r/outputs/new-libri3both-oracle" --expected 3000
 "$r/env/diarizen-gpu/bin/python" recipes/ami.py diarizen-v2 sdm "$r/outputs/new-diarizen-v2-sdm" --diarizen-batch 4
@@ -351,7 +355,7 @@ MOSS_PYTHON="$r/env/moss-independent/bin/python" bash recipes/moss_aishell.sh "$
 
 기본 출력 경로로 실행 중인 AISHELL-4와 Podcast는 `python tools/repeat_moss.py`로 독립 재실행합니다. 각 분할의 첫 채점 기록과 원음 해시를 확인한 뒤 남아 있는 독립 실행을 진행합니다.
 
-`python tools/repeat_moss.py --movies`는 별도 환경에서 Movies의 800개 원음을 한 번씩 디코딩합니다. 두 공개 주석의 점수는 같은 독립 추론에 연결합니다.
+`python tools/repeat_moss.py --movies`는 별도 환경에서 Movies의 800개 원음을 한 번씩 디코딩하고 두 공개 주석으로 채점합니다. `python tools/compare_moss_movie_decodes.py --count 146`은 첫 실행에서 5,120토큰을 모두 쓴 녹음까지 두 실행의 텍스트와 생성 길이를 대조합니다. 전체 독립 채점이 끝나면 `python tools/compare_moss_movie_decodes.py`로 800개 녹음의 오디오·출력 해시와 두 주석의 지표를 검증합니다.
 
 ```bash
 "$r/env/moss/bin/python" tools/verify_moss_movie_references.py
@@ -377,6 +381,8 @@ CUDA_VISIBLE_DEVICES= "$r/env/diarizen-independent/bin/python" recipes/diarizen_
 "$r/env/community-independent/bin/python" tools/check_community_rttm_labels.py
 CUDA_VISIBLE_DEVICES= "$r/env/nemotron/bin/python" tools/verify_nemo_native_scores.py nemo-ihm-0.32 "$r/outputs/new-nemo-native-score.json"
 CUDA_VISIBLE_DEVICES= "$r/env/nemotron/bin/python" tools/compare_nemo_repeat_tensors.py nemo-ali-far-1.04 nemo-independent-ali-far-1.04
+python tools/verify_nemo_ali_far_latencies.py
+python tools/verify_nemo_nsf_headset_pairs.py
 python tools/verify_nemo_public_runs.py
 python tools/verify_moss_movie_errors.py
 "$r/env/community/bin/python" tools/verify_msd_speaker_assignments.py
@@ -384,6 +390,31 @@ python tools/verify_msd_reference_releases.py
 ```
 
 Dixtral의 독립 실행은 `bash recipes/frozen_environment.sh dixtral-gpu dixtral-independent`로 환경을 준비합니다. `python tools/repeat_dixtral.py`는 758개 요약의 첫 전체 평가가 끝나면 별도 환경에서 같은 원음을 모두 CUDA로 다시 디코딩합니다. 첫 실행에는 CPU에서 처리한 96건이 포함됩니다.
+
+Dixtral의 공식 QA 평가 명령은 `+decode_qa=qa_ft`입니다. 아래 명령은 원 배포 순서의 1428–1431번 네 문항을 CPU로 시험한 후 GPU에서 전체 요약과 내용·감정·성별 질문을 수행합니다. 두 환경 모두 요약에 해당하는 1,516개 배치를 먼저 평가하여 160개 원음과 758개 요약의 다섯 참조를 모두 보존합니다. 공개된 정답으로 계산하는 요약 ROUGE-L과 별도로, 세 QA 정확도에는 원 논문의 판정 프롬프트와 질문 목록이 필요합니다. [공식 QA 설정](https://github.com/BUTSpeechFIT/Dixtral/blob/5f5a57f1b99cea3d5cb3bedd80f0efd470b0e453/configs/decode_qa/qa_ft.yaml)
+
+```bash
+r=$(realpath .artifacts)
+pilot="$r/outputs/dixtral-qa-native-batch-1428-cpu"
+python tools/dixtral_qa_native.py plan
+"$r/env/dixtral-independent/bin/python" tools/dixtral_qa_native.py tokenizer-check
+python tools/dixtral_qa_native_batch.py "$pilot"
+if [[ ! -s "$pilot/decode/test/qa_results.json" ]]; then
+    OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 CUDA_VISIBLE_DEVICES= DIXTRAL_PYTHON="$r/env/dixtral-independent/bin/python" \
+        bash recipes/dixtral_asr.sh "$pilot/reference.jsonl.gz" "$pilot" qa > "$pilot/decode.log" 2>&1
+fi
+"$r/env/dixtral-independent/bin/python" tools/dixtral_qa_native.py pilot-check --folder "$pilot"
+control="$r/outputs/dixtral-qa-native-single-1428-cpu"
+if [[ ! -e "$control" ]]; then
+    mkdir "$control"
+    OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 CUDA_VISIBLE_DEVICES= DIXTRAL_PYTHON="$r/env/dixtral-independent/bin/python" \
+        bash recipes/dixtral_asr.sh "$pilot/reference.jsonl.gz" "$control" qa-single-control > "$control/decode.log" 2>&1
+fi
+"$r/env/dixtral-independent/bin/python" tools/dixtral_qa_native.py compare-cpu-batches
+"$r/env/dixtral-gpu/bin/python" tools/dixtral_qa_native.py primary
+"$r/env/dixtral-independent/bin/python" tools/dixtral_qa_native.py independent
+"$r/env/dixtral-independent/bin/python" tools/verify_dixtral_device_effect.py --count 64
+```
 
 Dixtral은 `"$r/env/dixtral-gpu/bin/python" recipes/dixtral_qa_batch_probe.py`로 배포 설정의 질문 네 개 묶음과 개별 입력의 오디오 특징·화자 마스크·토큰을 대조합니다. SPATEX는 `python recipes/spatex_repeat.py 3_var_match`로 같은 500개 원음과 방향 좌표에서 별도의 CPU 환경을 검증합니다. 나머지 두 분할은 `4_var_unmatch`, `1_4ch_fixed`입니다.
 

@@ -5,7 +5,7 @@ import os
 import subprocess
 import time
 
-from dicow_runs import base, conditions, reference_path, restore_noise_inputs, root, verify_run
+from dicow_runs import aligned_path, base, conditions, reference_path, restore_noise_inputs, root, verify_run
 
 parser = argparse.ArgumentParser()
 parser.add_argument('mode', choices=('oracle', 'aligned-meetings', 'aligned'))
@@ -36,13 +36,7 @@ for _, suffix, n, _, _, stem in conditions:
             time.sleep(45)
     restore_noise_inputs(suffix, ref, decoder)
     if mask:
-        if suffix == 'ami-sdm':
-            filename = 'ami/ami-sdm_cutset_test.jsonl.gz'
-        elif suffix in ('ami-ihm', 'nsf'):
-            filename = f'dicow-{suffix}.jsonl.gz'
-        else:
-            filename = f'{suffix}.jsonl.gz'
-        aligned = root/'data/manifests-diar'/filename
+        aligned = aligned_path(suffix)
         while args.wait_inputs and not aligned.is_file():
             time.sleep(45)
         if not aligned.is_file():

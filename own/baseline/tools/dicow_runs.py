@@ -7,6 +7,8 @@ import math
 from pathlib import Path
 import subprocess
 
+import yaml
+
 base = Path(__file__).resolve().parents[1]
 root = (base/'.artifacts').resolve()
 conditions = [
@@ -24,6 +26,15 @@ conditions = [
 
 def reference_path(stem):
     return root/'data/manifests'/(stem+'.jsonl.gz')
+
+def aligned_path(suffix,independent=False):
+    directory=root/'data/manifests-diar'
+    if independent:
+        return directory/f'independent-{suffix}.jsonl.gz'
+    if suffix=='ami-sdm':
+        return directory/'ami/ami-sdm_cutset_test.jsonl.gz'
+    name='dicow-'+suffix if suffix in ('ami-ihm','nsf') else suffix
+    return directory/(name+'.jsonl.gz')
 
 def primary_path(suffix,mask):
     name='dicow-'+suffix+'-'+('diar' if mask else 'oracle')
@@ -46,12 +57,44 @@ def restore_noise_inputs(suffix, reference, python):
                 subprocess.run([python, base/'tools/restore_dicow_librimix_noise.py', speakers, '--restore-only'], check=True)
                 return
 
-def verify_run(folder,reference,count,environment,mask):
+def verify_decoder_inputs(part,reference,subset,aligned):
+    config_file,=(part/'decode').rglob('.hydra/config.yaml')
+    config=yaml.safe_load(config_file.read_bytes())
+    training=config['training']
+    assert training['decode_only'] and not training['do_train']
+    assert training['generation_num_beams']==5 and training['per_device_eval_batch_size']==2
+    assert config['decoding']['decoding_ctc_weight']==0.2
+    assert Path(config['model']['whisper_model']).samefile(root/'models/dicow')
+    path,=config['data']['eval_cutsets']
+    assert Path(path).samefile(reference)
+    mask_paths=config['data'].get('eval_diar_cutsets')
+    if aligned is None:
+        assert not mask_paths
+        return
+    path,=mask_paths
+    mask=part/'diarization.jsonl.gz'
+    assert Path(path).samefile(mask)
+    assert cuts(mask)==[aligned[row['id']] for row in subset]
+
+def verify_run(folder,reference,count,environment,mask,aligned_manifest=None):
     score=folder/'score.json'
     if not score.is_file():return None
     reference_cuts=cuts(reference)
     roster={r['id']:r for r in reference_cuts}
     assert len(reference_cuts)==len(roster)==count
+    aligned=None
+    if mask:
+        if aligned_manifest is None:
+            suffix,=(c[1] for c in conditions if reference.resolve()==reference_path(c[-1]).resolve())
+            aligned_manifest=aligned_path(suffix,environment=='dicow-independent')
+        rows=cuts(aligned_manifest)
+        aligned={row['id']:row for row in rows}
+        assert len(rows)==len(aligned)==count and aligned.keys()==roster.keys()
+    cutsets=folder/'cutsets.json'
+    if cutsets.is_file():
+        manifest=json.loads(cutsets.read_bytes())
+        assert manifest['ref']==hashlib.sha256(reference.read_bytes()).hexdigest()
+        assert manifest['diar']==(hashlib.sha256(aligned_manifest.read_bytes()).hexdigest() if mask else None)
     expected={r['id'] if r['type']=='MixedCut' else r['recording']['id'] for r in reference_cuts}
     assert len(expected)==count
     weights=json.loads((base/'locks/hub.json').read_text())['dicow']['revision']
@@ -73,7 +116,7 @@ def verify_run(folder,reference,count,environment,mask):
         subset=cuts(ref)
         assert all(r==roster[r['id']] for r in subset)
         observed.extend(r['id'] for r in subset)
-        if mask:assert {r['id'] for r in cuts(part/'diarization.jsonl.gz')}=={r['id'] for r in subset}
+        verify_decoder_inputs(part,ref,subset,aligned)
         logs=list((part/'decode').rglob('all_session_wer.csv'))
         assert len(logs)==1
         with logs[0].open() as stream:

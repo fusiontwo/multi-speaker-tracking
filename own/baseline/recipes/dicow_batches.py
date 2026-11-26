@@ -1,5 +1,6 @@
 """Decode whole benchmark recordings in bounded groups, preserving every failed attempt."""
 import argparse
+from contextlib import ExitStack
 import csv
 import fcntl
 import gzip
@@ -19,8 +20,19 @@ parser.add_argument('--expected',type=int,required=True)
 parser.add_argument('--group-size',type=int,default=32)
 parser.add_argument('--diarization',type=Path)
 parser.add_argument('--whole-benchmark-lease',action='store_true',help='Run the remaining groups consecutively on the same GPU lease.')
+parser.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock')
+parser.add_argument('--while-process',type=int,help='Return 75 at a group boundary if the colocated job ends.')
 args=parser.parse_args()
 assert args.group_size>0
+host = Path('/proc')/str(args.while_process)/'stat' if args.while_process else None
+
+def process_start():
+    try:
+        return host.read_text().rsplit(')',1)[1].split()[19]
+    except FileNotFoundError:
+        return None
+
+host_start = process_start() if host else None
 
 def read(path):
     with gzip.open(path,'rt') as f:
@@ -46,6 +58,12 @@ identity={'ref':file_sha(args.reference),'diar':file_sha(args.diarization) if hy
 lock=dest/'cutsets.json'
 if lock.exists():assert json.loads(lock.read_text())==identity
 else:lock.write_text(json.dumps(identity,indent=2)+'\n')
+if (dest/'score.json').is_file():
+    sys.path.insert(0,str(base/'tools'))
+    from dicow_runs import verify_run
+    environment = Path(sys.executable).parent.parent.name
+    assert verify_run(dest,args.reference,args.expected,environment,hyps is not None,args.diarization) is not None
+    sys.exit(0)
 order=sorted(refs)
 all_scores=[]
 lease=None
@@ -62,25 +80,30 @@ for start in range(0,len(order),args.group_size):
         attempt=successes[0]
         receipt=json.loads((attempt/'completed.json').read_text())
     else:
-        attempt=work/f'attempt-{len(attempts)+1:03d}'
-        attempt.mkdir()
-        cut=attempt/'reference.jsonl.gz'
-        write(cut,[refs[k] for k in ids])
-        command=['bash',str(base/'recipes/dicow_paper.sh'),str(cut),str(attempt/'decode')]
-        if args.whole_benchmark_lease:
-            if lease is None:
-                lease=(root/'large-gpu.lock').open('a')
-                fcntl.flock(lease,fcntl.LOCK_EX)
-        else:
-            command=['flock',str(root/'large-gpu.lock'),*command]
-        if hyps:
-            hyp=attempt/'diarization.jsonl.gz'
-            write(hyp,[hyps[k] for k in ids])
-            command.append(str(hyp))
-        (attempt/'command.json').write_text(json.dumps(command,indent=2)+'\n')
-        with (attempt/'decode.log').open('x') as log:
-            run=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,
-                               env=dict(os.environ,DICOW_PYTHON=sys.executable))
+        with ExitStack() as group:
+            if args.whole_benchmark_lease:
+                if lease is None:
+                    lease=args.gpu_lock.open('a')
+                    fcntl.flock(lease,fcntl.LOCK_EX)
+            else:
+                gpu=group.enter_context(args.gpu_lock.open('a'))
+                fcntl.flock(gpu,fcntl.LOCK_EX)
+            if host and (host_start is None or process_start()!=host_start):
+                print('Colocated process finished. Completed groups are preserved.',flush=True)
+                sys.exit(os.EX_TEMPFAIL)
+            attempt=work/f'attempt-{len(attempts)+1:03d}'
+            attempt.mkdir()
+            cut=attempt/'reference.jsonl.gz'
+            write(cut,[refs[k] for k in ids])
+            command=['bash',str(base/'recipes/dicow_paper.sh'),str(cut),str(attempt/'decode')]
+            if hyps:
+                hyp=attempt/'diarization.jsonl.gz'
+                write(hyp,[hyps[k] for k in ids])
+                command.append(str(hyp))
+            (attempt/'command.json').write_text(json.dumps(command,indent=2)+'\n')
+            with (attempt/'decode.log').open('x') as log:
+                run=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,
+                                   env=dict(os.environ,DICOW_PYTHON=sys.executable))
         if run.returncode:
             (attempt/'failed.json').write_text(json.dumps({'returncode':run.returncode})+'\n')
             raise SystemExit(run.returncode)
@@ -103,4 +126,6 @@ table.to_csv(dest/'all_session_wer.csv',index=False)
 columns=[k for k in table if k.startswith(('tcp_','cp_')) and not k.endswith(('assignment','_json'))]
 table[columns]=table[columns].apply(pd.to_numeric)
 score=aggregate_wer_metrics(table,['tcp_wer','cp_wer'])
-(dest/'score.json').write_text(json.dumps(dict(recordings=len(table),metrics=score,tcpWER_percent=100*score['tcp_wer']),indent=2,default=float)+'\n')
+pending=dest/'score.json.pending'
+pending.write_text(json.dumps(dict(recordings=len(table),metrics=score,tcpWER_percent=100*score['tcp_wer']),indent=2,default=float)+'\n')
+pending.replace(dest/'score.json')

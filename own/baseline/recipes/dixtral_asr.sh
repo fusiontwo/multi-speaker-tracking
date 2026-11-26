@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# Evaluate the merged QA checkpoint with the author's Table 3 ASR configuration.
+# Evaluate the merged checkpoint with the author's ASR or question-answering configuration.
 set -euo pipefail
 base=$(cd "$(dirname "$0")/.." && pwd)
 r=$(realpath "$base/.artifacts")
 cutset=$(realpath "${1:?Lhotse evaluation cutset}")
 out=$(realpath -m "${2:?new native output directory}")
+mode=${3:-asr}
+case "$mode" in
+    asr) decode_options=(+decode=qa_ft) ;;
+    qa) decode_options=(+decode_qa=qa_ft training.use_lora=false) ;; # The release weights already contain the adapters.
+    qa-single-control) decode_options=(+decode_qa=qa_ft training.use_lora=false training.per_device_eval_batch_size=1) ;;
+    *) exit 2 ;;
+esac
 py=${DIXTRAL_PYTHON:-"$r/env/dixtral-gpu/bin/python"}
 source_dir="$r/src/dixtral"
 export MANIFEST_DIR="$r/data/manifests" MUSAN_ROOT="$r/data" EXPERIMENT_PATH="$out"
@@ -21,7 +28,7 @@ if [[ "${CUDA_VISIBLE_DEVICES-available}" == "" ]]; then
     source_dir="$work"
 fi
 export PYTHONPATH="$source_dir:$source_dir/src"
-"$py" - "$base" "$cutset" "$out" "$source_dir" <<'PYTHON'
+"$py" - "$base" "$cutset" "$out" "$source_dir" "$mode" <<'PYTHON'
 from importlib.metadata import version
 import hashlib
 import json
@@ -31,7 +38,7 @@ import sys
 
 import torch
 
-base, cutset, out, source = map(Path, sys.argv[1:])
+base, cutset, out, source = map(Path, sys.argv[1:5])
 repo = (base/'.artifacts/src/dixtral').resolve()
 code = subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
 assert code == json.loads((base/'locks/sources.json').read_bytes())['dixtral']['commit']
@@ -44,9 +51,13 @@ state = dict(python=sys.executable, code=code, source_modified=cpu_patch,
              checkpoint=json.loads((base/'locks/hub.json').read_bytes())['dixtral']['revision'],
              wave_or_mask_transform_sha256=hashlib.sha256((source/'src/models/dicow/FDDT.py').read_bytes()).hexdigest(),
              packages={k:version(k) for k in ['torch','transformers','lhotse','meeteval']})
+if sys.argv[5] in ('qa','qa-single-control'):
+    state['configuration'] = 'decode_qa/qa_ft'
+if sys.argv[5] == 'qa-single-control':
+    state['diagnostic_batch_size'] = 1
 (out/'runtime.json').write_text(json.dumps(state,indent=2)+'\n')
 PYTHON
-"$py" "$source_dir/src/main.py" +decode=qa_ft \
+"$py" "$source_dir/src/main.py" "${decode_options[@]}" \
     "model.dixtral_base_model=$r/models/dixtral" model.dixtral_load_fddt_from=null \
     +model.skip_reinit=true "data.dev_cutsets=[$cutset]" "data.eval_cutsets=[$cutset]" \
     training.save_visualizations=false '+training.report_to=[]' "${cpu_options[@]}" "training.output_dir=$out/decode" "hydra.run.dir=$out/hydra"

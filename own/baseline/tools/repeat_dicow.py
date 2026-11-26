@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
-from dicow_runs import base, conditions, primary_path, reference_path, restore_noise_inputs, root, verify_run
+from dicow_runs import aligned_path, base, conditions, primary_path, reference_path, restore_noise_inputs, root, verify_run
 
 decoder=root/'env/dicow-independent/bin/python'
 segmenter=root/'env/diarizen-independent/bin/python'
@@ -24,7 +24,7 @@ def prepare_masks(suffix,n,ref,dest):
            'ami-ihm':('diarizen-independent-dicow-ihm','ihm-mix_')}
     name,prefix=known.get(suffix,('dicow-independent-masks-'+suffix,''))
     masks=root/'outputs'/name
-    manifest=root/'data/manifests-diar'/('independent-'+suffix+'.jsonl.gz')
+    manifest=aligned_path(suffix,independent=True)
     if suffix in ('ami-sdm','nsf') and not (masks/'dscore.txt').is_file():return None
     if suffix=='ami-ihm':
         receipt=masks/'recordings.json'

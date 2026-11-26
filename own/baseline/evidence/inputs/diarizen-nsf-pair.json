@@ -1,0 +1,2135 @@
+{
+  "model": "diarizen",
+  "revision": "6285693ddd5b38e8229acb93f864f3d04a82bee1",
+  "artifact_sha256": {
+    "diarizen/plda/plda.npz": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255",
+    "diarizen/plda/xvec_transform.npz": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f",
+    "diarizen/pytorch_model.bin": "0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675",
+    "embedding/pytorch_model.bin": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56"
+  },
+  "reference_sha256": "070a2dc14bfa137c1fcb9ffcd3b1571f8f08b80623f0f2f6ea1e038952865a1c",
+  "runs": [
+    {
+      "name": "diarizen-nsf",
+      "environment": "diarizen-gpu",
+      "command": [
+        "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+        "recipes/ami.py",
+        "diarizen",
+        "nsf",
+        "/home/yereum/speech-official-XyMSS1/outputs/diarizen-nsf",
+        "--diarizen-batch",
+        "4"
+      ],
+      "score_sha256": "75ed887d331c481b6f2c5eff5b46aa87b28393ae4a3e15ed2cbd35271bd25250",
+      "der_percent": 17.88823739151747,
+      "raw_inference_log_sha256": {
+        "diarizen-nsf.log": "6f21ddf2908d123f1c38a37811b2a2528d482c4c1b30c5404877b9277bcc683c"
+      },
+      "recordings_sha256": "5202d1535951c097e6dd9c883dd3970e708ae92218c20b5f604988428e5e8d8d"
+    },
+    {
+      "name": "diarizen-independent-nsf",
+      "environment": "diarizen-independent",
+      "command": [
+        "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+        "recipes/ami.py",
+        "diarizen",
+        "nsf",
+        "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-nsf",
+        "--diarizen-batch",
+        "4"
+      ],
+      "score_sha256": "ff8a10cfcf43392a0f07d73634e277bf92ed068e148aedbf8793978c51e899b3",
+      "der_percent": 17.88823739151747,
+      "raw_inference_log_sha256": {
+        "diarizen-independent-nsf.log": "5b4771fdd600e373a123409dd6fa553ba9c01b7b83a802761f33e36cc6f02871"
+      },
+      "recordings_sha256": "da81c217e6849a67660f9194dfd838e43152df5a0a7145f0c0fec078b39b8cf4"
+    }
+  ],
+  "identical_outputs": 160,
+  "max_abs_DER_delta_pp": 0.0,
+  "meetings": {
+    "MTG_32000_sc_meetup_0": {
+      "input_sha256": "8b43d41c70b761cae7be761cfec5514d148548c37aa1b4f5ee9820f7f5d33b16",
+      "diarizen-nsf": {
+        "der_percent": 14.245966154129105,
+        "rttm_sha256": "5da00eb821842f1efb60641ea6e9b9e634934d9b25dc8111d667a5114f233f46"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.245966154129105,
+        "rttm_sha256": "5da00eb821842f1efb60641ea6e9b9e634934d9b25dc8111d667a5114f233f46"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32000_sc_rockfall_0": {
+      "input_sha256": "ab41e77defba73423ec14926acf55f0feb8295752ff030e91abb175d38ddbe63",
+      "diarizen-nsf": {
+        "der_percent": 12.809509100469466,
+        "rttm_sha256": "b0f38c5d4139ea8679289487841f177fb6841c67ed1831f7bebf441ec4653149"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 12.809509100469466,
+        "rttm_sha256": "b0f38c5d4139ea8679289487841f177fb6841c67ed1831f7bebf441ec4653149"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32003_sc_meetup_0": {
+      "input_sha256": "75bb363e5f207f6fb1dfdb622e2af787310e58522859c939c6020c8363f86e71",
+      "diarizen-nsf": {
+        "der_percent": 15.178161265107331,
+        "rttm_sha256": "12728dce90ad0ede3bd0a77215feaad4dd99dc9e2ab7b021b62a20ff8193acde"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.178161265107331,
+        "rttm_sha256": "12728dce90ad0ede3bd0a77215feaad4dd99dc9e2ab7b021b62a20ff8193acde"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32003_sc_plaza_0": {
+      "input_sha256": "63fba59d6f23007f77bd71fe792ff0afc1072e4d73cc65f52a688e19bffd8845",
+      "diarizen-nsf": {
+        "der_percent": 18.034273344958212,
+        "rttm_sha256": "cc5aed0880f2aab9ff9360d979d3f43ce795256e595b325684965280d7639c07"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 18.034273344958212,
+        "rttm_sha256": "cc5aed0880f2aab9ff9360d979d3f43ce795256e595b325684965280d7639c07"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32004_sc_meetup_0": {
+      "input_sha256": "96c8d27bccb7831f8f45e6877ed287665cfafd9a94f33ae2cbdb0f33224290f1",
+      "diarizen-nsf": {
+        "der_percent": 12.192221843644177,
+        "rttm_sha256": "9b62c2d5512a279edbd629f2c93cf4556e6cbea08cf6cdd07e0b1225ed40e6ed"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 12.192221843644177,
+        "rttm_sha256": "9b62c2d5512a279edbd629f2c93cf4556e6cbea08cf6cdd07e0b1225ed40e6ed"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32004_sc_plaza_0": {
+      "input_sha256": "596d31ae9dc24bd0e96a1e174fe0280046b6e622ec43ef53437d47f330380b36",
+      "diarizen-nsf": {
+        "der_percent": 14.411770841300855,
+        "rttm_sha256": "3addabf4fd18579916316d58c8a6d6cde66cbbdb91732a35c350a94cd28fce77"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.411770841300855,
+        "rttm_sha256": "3addabf4fd18579916316d58c8a6d6cde66cbbdb91732a35c350a94cd28fce77"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32005_sc_meetup_0": {
+      "input_sha256": "1c85ceea06a59f84f26a5c4bb0f6876bcba12321fe439db16f02d502143182c3",
+      "diarizen-nsf": {
+        "der_percent": 11.99660936609238,
+        "rttm_sha256": "8dbc95af4563ca956860ae54655b1a68448edd90e781ff216379464b23691eb8"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 11.99660936609238,
+        "rttm_sha256": "8dbc95af4563ca956860ae54655b1a68448edd90e781ff216379464b23691eb8"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32005_sc_rockfall_2": {
+      "input_sha256": "936ff1a84bdc8d9532306ff4cabdc57c4894447a0ebfe761945f6626fc6fcd7b",
+      "diarizen-nsf": {
+        "der_percent": 11.082974448541579,
+        "rttm_sha256": "d2bc07731465077c5da70d97368e08a2eb465d9698bfbcb7e2126c396d89e32b"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 11.082974448541579,
+        "rttm_sha256": "d2bc07731465077c5da70d97368e08a2eb465d9698bfbcb7e2126c396d89e32b"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32006_sc_meetup_0": {
+      "input_sha256": "02f49d286fbb3ada1cb5ec49e076a6d498d140124d11b420cfcee94b7ecc5ec6",
+      "diarizen-nsf": {
+        "der_percent": 14.854268415212701,
+        "rttm_sha256": "e990dcbbd25746b373c37b335b6ed08243e1082acedd10958cb099ddb87b1c56"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.854268415212701,
+        "rttm_sha256": "e990dcbbd25746b373c37b335b6ed08243e1082acedd10958cb099ddb87b1c56"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32006_sc_rockfall_2": {
+      "input_sha256": "b37c3d34462ca56006d67bd0aba434fc8e7df95534d971ac66ecb46a7b908805",
+      "diarizen-nsf": {
+        "der_percent": 13.451121381828985,
+        "rttm_sha256": "8d0e27ff2ae4abb1c33d243bb9eacaeba624136c56af3526fad8318c7a8b6827"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.451121381828985,
+        "rttm_sha256": "8d0e27ff2ae4abb1c33d243bb9eacaeba624136c56af3526fad8318c7a8b6827"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32007_sc_meetup_0": {
+      "input_sha256": "333438c6763a77e3bfbb5695602c9f8b67f4c28718a6a0f687edba76da13ac31",
+      "diarizen-nsf": {
+        "der_percent": 10.242193741336813,
+        "rttm_sha256": "db46bcbd17fd7d199a7acb84468502f0cb0ff53feb07379f80e05236b6b1b5fa"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 10.242193741336813,
+        "rttm_sha256": "db46bcbd17fd7d199a7acb84468502f0cb0ff53feb07379f80e05236b6b1b5fa"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32007_sc_plaza_0": {
+      "input_sha256": "b21f38a4b45d502655d2deac9f73d6721bbf59d394d29e25d0f30f8ffbf9e8d1",
+      "diarizen-nsf": {
+        "der_percent": 9.55938082524769,
+        "rttm_sha256": "4cc0513e407fa792ec36526ff2f0160849ae267061d4dc0a68ed0a2ba9d76bbf"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 9.55938082524769,
+        "rttm_sha256": "4cc0513e407fa792ec36526ff2f0160849ae267061d4dc0a68ed0a2ba9d76bbf"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32008_sc_meetup_0": {
+      "input_sha256": "f76dc86972ba2490b104658f5eb639bc6996f57627ba52f01a99b41b85480fa2",
+      "diarizen-nsf": {
+        "der_percent": 17.83273796943971,
+        "rttm_sha256": "179e9514f34058ec487ebab9063f2172eb67a74a159760219fcb91a3a02b4e8d"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 17.83273796943971,
+        "rttm_sha256": "179e9514f34058ec487ebab9063f2172eb67a74a159760219fcb91a3a02b4e8d"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32008_sc_rockfall_2": {
+      "input_sha256": "454deab87356f13cac3ef4e5742509a3e1babad487c7ca5cdaccee085a37b002",
+      "diarizen-nsf": {
+        "der_percent": 19.977938030608406,
+        "rttm_sha256": "63290052f7f0aafef10215817d6d542efbb785612fc030189e543becd3dbc338"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 19.977938030608406,
+        "rttm_sha256": "63290052f7f0aafef10215817d6d542efbb785612fc030189e543becd3dbc338"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32009_sc_meetup_0": {
+      "input_sha256": "ddf9db7ac5d03519ac4560985e644343ae43f56805b26b5296e1f0ded1485b0f",
+      "diarizen-nsf": {
+        "der_percent": 10.677480142913524,
+        "rttm_sha256": "bdc47f7fba30f20bd50de4c6a4fccd2dd02d61fbedb7de8f418d800d945bf096"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 10.677480142913524,
+        "rttm_sha256": "bdc47f7fba30f20bd50de4c6a4fccd2dd02d61fbedb7de8f418d800d945bf096"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32009_sc_plaza_0": {
+      "input_sha256": "bffce969dc99fb77fc44f1d25fa471482d8592ecabfcb508d09bcf3e48933c2e",
+      "diarizen-nsf": {
+        "der_percent": 10.252241844807623,
+        "rttm_sha256": "eb496a1ce0ad2646ad0fafe53fcea545a692c6e4fc755edce7370bc14bcf27ac"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 10.252241844807623,
+        "rttm_sha256": "eb496a1ce0ad2646ad0fafe53fcea545a692c6e4fc755edce7370bc14bcf27ac"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32020_sc_plaza_0": {
+      "input_sha256": "6042188f303f31672a64f228a74b75d35c3612e65ba8d3d48c5f2fb8cdfe402e",
+      "diarizen-nsf": {
+        "der_percent": 12.291750690286353,
+        "rttm_sha256": "2f6674ed9ac76bdf2fb95a89b5057f72df69e8b936d991cb2800107f24112440"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 12.291750690286353,
+        "rttm_sha256": "2f6674ed9ac76bdf2fb95a89b5057f72df69e8b936d991cb2800107f24112440"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32020_sc_studio_0": {
+      "input_sha256": "bf8bd62dfb9cdc60358be4333f8ccfc10382a9ad6a4ea64b1fc0c00971bf8d71",
+      "diarizen-nsf": {
+        "der_percent": 12.60986709750399,
+        "rttm_sha256": "b47422595ad19606e179308175f0339a0ad6e3c5167a4d800240b1d611233ae5"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 12.60986709750399,
+        "rttm_sha256": "b47422595ad19606e179308175f0339a0ad6e3c5167a4d800240b1d611233ae5"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32021_sc_meetup_0": {
+      "input_sha256": "751d2e0003f0f31a8756cd590b08f1b19ae662d54b4d33dfa906deac3f6b405c",
+      "diarizen-nsf": {
+        "der_percent": 12.753023613913012,
+        "rttm_sha256": "fb98fb082c1ad536e802edbb747ab545384e95f252f18deafd1940cea53fd3e8"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 12.753023613913012,
+        "rttm_sha256": "fb98fb082c1ad536e802edbb747ab545384e95f252f18deafd1940cea53fd3e8"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32021_sc_rockfall_1": {
+      "input_sha256": "bcc8d13c495845eba6e38ce5928715ad92b283949af9e4ae58193a13701d273b",
+      "diarizen-nsf": {
+        "der_percent": 13.178424894502433,
+        "rttm_sha256": "821218fb99a049d2c0478315520bd1465dffc670ca59d828940d89bffd7dcfbb"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.178424894502433,
+        "rttm_sha256": "821218fb99a049d2c0478315520bd1465dffc670ca59d828940d89bffd7dcfbb"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32022_sc_meetup_0": {
+      "input_sha256": "86fc64f7e6af43d6b7f2632437593fb7716705e92c4aa3f8aaa4119a7ef7110a",
+      "diarizen-nsf": {
+        "der_percent": 14.801132896083935,
+        "rttm_sha256": "e11ec2a7f3507aa3f039e78ba040e367f6492217632c477e1be19b113b86637c"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.801132896083935,
+        "rttm_sha256": "e11ec2a7f3507aa3f039e78ba040e367f6492217632c477e1be19b113b86637c"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32022_sc_plaza_0": {
+      "input_sha256": "5a78a71168e7c6d088d8313d99ae7d5371e15e39981a9f5512e34aa227f82690",
+      "diarizen-nsf": {
+        "der_percent": 18.356254468188986,
+        "rttm_sha256": "8399b57ebe143fc4ceadb1d8c139eea51f423864351f43a77aa54395b428e60e"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 18.356254468188986,
+        "rttm_sha256": "8399b57ebe143fc4ceadb1d8c139eea51f423864351f43a77aa54395b428e60e"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32023_sc_plaza_0": {
+      "input_sha256": "6f1cef3a4d3851eb29fa3defdf3d920add8f1567fc48caea3b960a15428f4086",
+      "diarizen-nsf": {
+        "der_percent": 13.541673717388997,
+        "rttm_sha256": "27e80651b31af8df75558ff82fbf67b792216ecea8ab08a03faff4b99a4c5163"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.541673717388997,
+        "rttm_sha256": "27e80651b31af8df75558ff82fbf67b792216ecea8ab08a03faff4b99a4c5163"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32023_sc_studio_0": {
+      "input_sha256": "cba937f9eaba94e8d5cd0f7794384fd6708f80f90ba8c348588bec024b6ffc91",
+      "diarizen-nsf": {
+        "der_percent": 13.594469526214024,
+        "rttm_sha256": "aaecb07674040ab196fe5a57571b6c0ca158aa933016fc376c8dd1382e5071ea"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.594469526214024,
+        "rttm_sha256": "aaecb07674040ab196fe5a57571b6c0ca158aa933016fc376c8dd1382e5071ea"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32024_sc_rockfall_1": {
+      "input_sha256": "5ae892c434d8de58f6507456b4d6bd2f005a66dca639ef38281a3671d157ba20",
+      "diarizen-nsf": {
+        "der_percent": 15.46875,
+        "rttm_sha256": "d84bda79bcb0b4b6f8f74f54994651a45469e930988ef2c63cd014b4ce0bd979"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.46875,
+        "rttm_sha256": "d84bda79bcb0b4b6f8f74f54994651a45469e930988ef2c63cd014b4ce0bd979"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32024_sc_studio_0": {
+      "input_sha256": "b147c441c412c4a5eb1195c7b9b319415a1e750634b3d44bd05e4530aaa7738a",
+      "diarizen-nsf": {
+        "der_percent": 13.189919036334913,
+        "rttm_sha256": "aabbb24792b63e0eadf61c03acfaaffdd31ef226e518a4656c5779c3f054bc89"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.189919036334913,
+        "rttm_sha256": "aabbb24792b63e0eadf61c03acfaaffdd31ef226e518a4656c5779c3f054bc89"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32025_sc_rockfall_2": {
+      "input_sha256": "650e88beb93c34a781ef103138e78c76c64d256212898ac9574b5f51c0f9bb33",
+      "diarizen-nsf": {
+        "der_percent": 22.300668702342165,
+        "rttm_sha256": "c6d7c729d05355e1de21ec10aecafae3b815c0dcb0c1493d5c74bd451aefaac5"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 22.300668702342165,
+        "rttm_sha256": "c6d7c729d05355e1de21ec10aecafae3b815c0dcb0c1493d5c74bd451aefaac5"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32025_sc_studio_0": {
+      "input_sha256": "f86456cd8252f049cc82984d92af8ede2c8f67cbabfdee7b7d8524f0ebb8dacf",
+      "diarizen-nsf": {
+        "der_percent": 17.625936097985363,
+        "rttm_sha256": "5d50a5b5e8565b42015397f7abc8cabb3917c54d5aabcffd3ccbb22716c2804b"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 17.625936097985363,
+        "rttm_sha256": "5d50a5b5e8565b42015397f7abc8cabb3917c54d5aabcffd3ccbb22716c2804b"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32026_sc_meetup_0": {
+      "input_sha256": "adb7e3c97454416abdc91daf284c371e7ec2e979d51c30dda43ba457c3f12a8a",
+      "diarizen-nsf": {
+        "der_percent": 14.541775359077821,
+        "rttm_sha256": "902a6e7536cc7ff2d2e06463ab36c3b56b0e1c58932c03ccf470875dd8a602f3"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.541775359077821,
+        "rttm_sha256": "902a6e7536cc7ff2d2e06463ab36c3b56b0e1c58932c03ccf470875dd8a602f3"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32026_sc_rockfall_2": {
+      "input_sha256": "5e721665e77bc3d02b12247ccc352f729e465fcc0b522bcbf4554cf53fb324da",
+      "diarizen-nsf": {
+        "der_percent": 16.56943782955257,
+        "rttm_sha256": "4fee5160d464b050b96e6c570c2c5f879411c287d4f6844fad319a65e520815d"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 16.56943782955257,
+        "rttm_sha256": "4fee5160d464b050b96e6c570c2c5f879411c287d4f6844fad319a65e520815d"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32027_sc_rockfall_1": {
+      "input_sha256": "17833fe865415a4f61d008adaf290c692ec3c2e7048203f34a830d707905f858",
+      "diarizen-nsf": {
+        "der_percent": 26.634811641936928,
+        "rttm_sha256": "c70957b112164a099f68185b0542b3dccdb3659827bae39d77075d1fa79fa452"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 26.634811641936928,
+        "rttm_sha256": "c70957b112164a099f68185b0542b3dccdb3659827bae39d77075d1fa79fa452"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32027_sc_studio_0": {
+      "input_sha256": "9ece1d366548f184dd6b65df2d20c8a345668736cf694e0fac779878e51d7bb1",
+      "diarizen-nsf": {
+        "der_percent": 25.978546113125716,
+        "rttm_sha256": "5b9952a91af6c9a0c2a27e1ac25f5000744132936c8946921e132bde562276ef"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 25.978546113125716,
+        "rttm_sha256": "5b9952a91af6c9a0c2a27e1ac25f5000744132936c8946921e132bde562276ef"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32029_sc_rockfall_1": {
+      "input_sha256": "acb083eb7b0a6e84531263f2820ca890d7c5e7bc616a430b7e1d5c11b5c32ac8",
+      "diarizen-nsf": {
+        "der_percent": 20.48827494863392,
+        "rttm_sha256": "b8030e5326ce9b00c9d05527e7ef1ef0d6dbe4229f91eef7bec82e1aa130513f"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 20.48827494863392,
+        "rttm_sha256": "b8030e5326ce9b00c9d05527e7ef1ef0d6dbe4229f91eef7bec82e1aa130513f"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32029_sc_studio_0": {
+      "input_sha256": "8ff6d103b0ceff22464fc35b07c6abe6524c68fd19a9831a3f128bf315a5969d",
+      "diarizen-nsf": {
+        "der_percent": 20.860997435940977,
+        "rttm_sha256": "eaaec3c10f2877623431403be070cbab259d41afcc1d55f37c7af89b3dce4a31"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 20.860997435940977,
+        "rttm_sha256": "eaaec3c10f2877623431403be070cbab259d41afcc1d55f37c7af89b3dce4a31"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32030_sc_meetup_0": {
+      "input_sha256": "0fb5e45b2a374d2d00e9571ef5da78789f26d7fc1a4d6fa3e7286e1469fa6a28",
+      "diarizen-nsf": {
+        "der_percent": 20.11032552912101,
+        "rttm_sha256": "433492e599ab411c9191283938363ab083cdceacff7304190db0eaf837850f67"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 20.11032552912101,
+        "rttm_sha256": "433492e599ab411c9191283938363ab083cdceacff7304190db0eaf837850f67"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32030_sc_plaza_0": {
+      "input_sha256": "27cf90b46ab790009e589507d60cf597ba43d13cfaccc7dd850ea6332249bd40",
+      "diarizen-nsf": {
+        "der_percent": 27.149407755280702,
+        "rttm_sha256": "d31c5d4b39e37b2ad17a481a71ceca54cfd48fcdcba03b855f701125ce996b26"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 27.149407755280702,
+        "rttm_sha256": "d31c5d4b39e37b2ad17a481a71ceca54cfd48fcdcba03b855f701125ce996b26"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32040_sc_rockfall_2": {
+      "input_sha256": "1412561980683231c3d69ff9acd4bd269b8fce9dfa094f22fad94cc5d7c0f7fe",
+      "diarizen-nsf": {
+        "der_percent": 15.94035430374321,
+        "rttm_sha256": "7157be56b0db1ca916746f4a476e5fd4ac03db47eb1de3500ba75e3bd102c21f"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.94035430374321,
+        "rttm_sha256": "7157be56b0db1ca916746f4a476e5fd4ac03db47eb1de3500ba75e3bd102c21f"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32040_sc_studio_0": {
+      "input_sha256": "a4fba5eb3944a2410e5b295f6b73e8f521e4c06671d8cb7160d0bd1e479f7d12",
+      "diarizen-nsf": {
+        "der_percent": 19.15661745535853,
+        "rttm_sha256": "fa8b8963682a8fc2a009d6fccd3384311f078905a9a6dda470beeb28cee64822"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 19.15661745535853,
+        "rttm_sha256": "fa8b8963682a8fc2a009d6fccd3384311f078905a9a6dda470beeb28cee64822"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32041_sc_rockfall_2": {
+      "input_sha256": "ed4183155023b4a1856af1e34c9b71f45745a9cc9a780f31ce3bd2ad5f7b6c29",
+      "diarizen-nsf": {
+        "der_percent": 21.069880716267456,
+        "rttm_sha256": "f390e944b4fe70c6a2251659637ecedc10aca72401065fd48289e7aaf6258725"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 21.069880716267456,
+        "rttm_sha256": "f390e944b4fe70c6a2251659637ecedc10aca72401065fd48289e7aaf6258725"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32041_sc_studio_0": {
+      "input_sha256": "cea96efe63c9baf038e28f250691acf8ffecd61db4ef97518a7d59189af1a0bc",
+      "diarizen-nsf": {
+        "der_percent": 26.953075704580172,
+        "rttm_sha256": "addfb4c39e41d6671f2eef859a242938d65d747d7b56da2d5e40c981d420001b"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 26.953075704580172,
+        "rttm_sha256": "addfb4c39e41d6671f2eef859a242938d65d747d7b56da2d5e40c981d420001b"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32042_sc_plaza_0": {
+      "input_sha256": "8a9012d022d7d4de6d3518956b8af9f742da8c0a949d8135282b771d46fc6079",
+      "diarizen-nsf": {
+        "der_percent": 24.343056417777373,
+        "rttm_sha256": "e7db817308468ca948cdcf6510b34e80f133c06b521d3606bc24cc27c3fa9681"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 24.343056417777373,
+        "rttm_sha256": "e7db817308468ca948cdcf6510b34e80f133c06b521d3606bc24cc27c3fa9681"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32042_sc_studio_0": {
+      "input_sha256": "44df5da2fb06f06584fee3103239f5e284ce756de326f00851cda9affed3f5ce",
+      "diarizen-nsf": {
+        "der_percent": 24.300558719736014,
+        "rttm_sha256": "8f46a30a682476f8369af9e87983761968fa35a8d8f19ad6c12729fe6f8f70d3"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 24.300558719736014,
+        "rttm_sha256": "8f46a30a682476f8369af9e87983761968fa35a8d8f19ad6c12729fe6f8f70d3"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32046_sc_meetup_0": {
+      "input_sha256": "ceef7cfcd543cdb55f2bdf388bba61850e58179d6de378058a372b30da6a2a00",
+      "diarizen-nsf": {
+        "der_percent": 4.976859614997653,
+        "rttm_sha256": "d7a1344d21dfe64e95e80e2d10dae86a39bb9591e8f6417f6aef50639fd67c47"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 4.976859614997653,
+        "rttm_sha256": "d7a1344d21dfe64e95e80e2d10dae86a39bb9591e8f6417f6aef50639fd67c47"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32046_sc_rockfall_2": {
+      "input_sha256": "07c73373ff1f415b725bc0a40ba879e3e31163e31682cf312c34b01191c1c61b",
+      "diarizen-nsf": {
+        "der_percent": 4.461307690900554,
+        "rttm_sha256": "ef0118023fa2a4623a6e75edc322ca54e0727c6c278d220e254be75f3b14fc11"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 4.461307690900554,
+        "rttm_sha256": "ef0118023fa2a4623a6e75edc322ca54e0727c6c278d220e254be75f3b14fc11"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32047_sc_rockfall_1": {
+      "input_sha256": "f959f2d5b9b1fb8fa7dd6b73c913be0b38b4d9eb166eda983785b81e6e5191de",
+      "diarizen-nsf": {
+        "der_percent": 15.88770795876101,
+        "rttm_sha256": "d0dc586aac0654a6dc0dfd53d55549561766d19c54238df2bf1147fa3b92d3b7"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.88770795876101,
+        "rttm_sha256": "d0dc586aac0654a6dc0dfd53d55549561766d19c54238df2bf1147fa3b92d3b7"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32047_sc_studio_0": {
+      "input_sha256": "ff7192ebccdfaf0e5c62e5e37cf6a95f6712bf49cab51de232d7879db9b99ba3",
+      "diarizen-nsf": {
+        "der_percent": 14.39086005598671,
+        "rttm_sha256": "ec33b8e31658c006294c2baa609ecd996118cbb63998aff9752cd64946889bc3"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.39086005598671,
+        "rttm_sha256": "ec33b8e31658c006294c2baa609ecd996118cbb63998aff9752cd64946889bc3"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32048_sc_meetup_0": {
+      "input_sha256": "d1e5c37991bffbfcd03e8f8bbdfcac2959ec28f7f42427aa965451210e01b0bc",
+      "diarizen-nsf": {
+        "der_percent": 24.089696520386426,
+        "rttm_sha256": "3c5e826ef8e95304be86c475c194f4c868858d835c30938b85ad7a6a3ba32145"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 24.089696520386426,
+        "rttm_sha256": "3c5e826ef8e95304be86c475c194f4c868858d835c30938b85ad7a6a3ba32145"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32048_sc_rockfall_1": {
+      "input_sha256": "9b237e73f5adeac6a9bb9a7972c409c2fcf90836e6098c465f98ae821c3adb7e",
+      "diarizen-nsf": {
+        "der_percent": 14.11545678127935,
+        "rttm_sha256": "05a0e50fff2b67f71e2fb4e8165c72b1f062c744b2e3eeaba5c6f62a774f4047"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.11545678127935,
+        "rttm_sha256": "05a0e50fff2b67f71e2fb4e8165c72b1f062c744b2e3eeaba5c6f62a774f4047"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32049_sc_rockfall_1": {
+      "input_sha256": "b4c6009f2b833abb0f454416410314d3ab114fe8a6fff3a43f6ed9a2f1eeab81",
+      "diarizen-nsf": {
+        "der_percent": 25.03537512962367,
+        "rttm_sha256": "f242e2a7d6bbad4f4d1187d84f632c29920c3600a2ee05a7593c7f0eabdbeed3"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 25.03537512962367,
+        "rttm_sha256": "f242e2a7d6bbad4f4d1187d84f632c29920c3600a2ee05a7593c7f0eabdbeed3"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32049_sc_studio_0": {
+      "input_sha256": "ea38937a36301cac135f9e5b8d0ae28607376337fe30f4816661c5d131139c2a",
+      "diarizen-nsf": {
+        "der_percent": 27.301937586522207,
+        "rttm_sha256": "b616df2c42117b180d6d65355c44d1b049db62d8a15eecfa26900a1c1c92a44b"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 27.301937586522207,
+        "rttm_sha256": "b616df2c42117b180d6d65355c44d1b049db62d8a15eecfa26900a1c1c92a44b"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32050_sc_rockfall_2": {
+      "input_sha256": "ea44e923457ef117fa299dd35d427cb5db1632154cbdcf381baa10b5e2f6ee29",
+      "diarizen-nsf": {
+        "der_percent": 19.172379413941577,
+        "rttm_sha256": "9c9c031037a1263d54dbd14ccb88212f261b857f47b97d349746b7f8350183e9"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 19.172379413941577,
+        "rttm_sha256": "9c9c031037a1263d54dbd14ccb88212f261b857f47b97d349746b7f8350183e9"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32050_sc_studio_0": {
+      "input_sha256": "32594d7763646d3affd62b7797fcb7bf5bd5785afc160b8f395fd0b03177b89f",
+      "diarizen-nsf": {
+        "der_percent": 27.749776912700085,
+        "rttm_sha256": "4a7410c00e2b3fbe40982bdded9a2142dd1ce02a5ee206753261b8d9bbb178e0"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 27.749776912700085,
+        "rttm_sha256": "4a7410c00e2b3fbe40982bdded9a2142dd1ce02a5ee206753261b8d9bbb178e0"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32052_sc_rockfall_1": {
+      "input_sha256": "d5e989df508e4c49482a9535c9ffe526514819857b2f0020732f3170d22b01e2",
+      "diarizen-nsf": {
+        "der_percent": 26.33042151831954,
+        "rttm_sha256": "fe2a354702b39c2951df6c71abfa88da2271e7eb4f6321e7acd2a9328cd3a9bd"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 26.33042151831954,
+        "rttm_sha256": "fe2a354702b39c2951df6c71abfa88da2271e7eb4f6321e7acd2a9328cd3a9bd"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32052_sc_studio_0": {
+      "input_sha256": "38f1eb0705c2dfc62fcfefaf22e4ca70017978d1a5f03890f8500e7d8fb50328",
+      "diarizen-nsf": {
+        "der_percent": 23.233398999010078,
+        "rttm_sha256": "f55d2e1b2e3f81b0d63f1282a0acf7fd6219a8a9ee0c070be6f16ef9d02f6ce2"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 23.233398999010078,
+        "rttm_sha256": "f55d2e1b2e3f81b0d63f1282a0acf7fd6219a8a9ee0c070be6f16ef9d02f6ce2"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32055_sc_rockfall_2": {
+      "input_sha256": "febe170c88d1f15619a0dae39af38a52d06e4fceabf552b0f12b571dd425926b",
+      "diarizen-nsf": {
+        "der_percent": 21.329975811167433,
+        "rttm_sha256": "68642ab7b3f0c8c2399226797247fdcfc8d40218eb14fe13f07be1e2d44b8c3e"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 21.329975811167433,
+        "rttm_sha256": "68642ab7b3f0c8c2399226797247fdcfc8d40218eb14fe13f07be1e2d44b8c3e"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32055_sc_studio_0": {
+      "input_sha256": "b51312d308f0ace498fcac8099cc6a81f525df8ca10accce855c88eaa751b9b7",
+      "diarizen-nsf": {
+        "der_percent": 30.553883267844384,
+        "rttm_sha256": "7408b66ed93e905509639def46957464c7d5cd4b3594a456951fe3b25f2be0a3"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 30.553883267844384,
+        "rttm_sha256": "7408b66ed93e905509639def46957464c7d5cd4b3594a456951fe3b25f2be0a3"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32063_sc_meetup_0": {
+      "input_sha256": "0257770de4316ac6a2961bc5006d7f49f8b8d0f06e3a3bfaac827946a128c78b",
+      "diarizen-nsf": {
+        "der_percent": 14.876594304633944,
+        "rttm_sha256": "5889a6b3ab0c1a9ec666371a1741c542267eb570bb96a250fa4f58ac83780c5b"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.876594304633944,
+        "rttm_sha256": "5889a6b3ab0c1a9ec666371a1741c542267eb570bb96a250fa4f58ac83780c5b"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32063_sc_rockfall_0": {
+      "input_sha256": "7593537807c0b23f4e1c59a01871408436afae0c243250ad6bcdb01f5f25feac",
+      "diarizen-nsf": {
+        "der_percent": 14.418824799125618,
+        "rttm_sha256": "166cf521a1df1dcc2b9c67faf6fcbf84dbe86ccff9d2f7fb3a672e18b8bf9f76"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.418824799125618,
+        "rttm_sha256": "166cf521a1df1dcc2b9c67faf6fcbf84dbe86ccff9d2f7fb3a672e18b8bf9f76"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32068_sc_meetup_0": {
+      "input_sha256": "aeb04cc533ff4a96046e9378f41e06b02acf60c5ef1132641b5baa6a58ffbd03",
+      "diarizen-nsf": {
+        "der_percent": 14.981392201640869,
+        "rttm_sha256": "266a788e85e1653f88663cab30b82ba10327aed70672b9d1c62244c99cdf6a47"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.981392201640869,
+        "rttm_sha256": "266a788e85e1653f88663cab30b82ba10327aed70672b9d1c62244c99cdf6a47"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32068_sc_plaza_0": {
+      "input_sha256": "114f276413c4b18f10fde0e98393f892cd2864b98edd88850826afd85c5dd802",
+      "diarizen-nsf": {
+        "der_percent": 15.337101882394954,
+        "rttm_sha256": "a883de0d429d4e5424acf1150fd4285ba410073c880a4349db1886938716217a"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.337101882394954,
+        "rttm_sha256": "a883de0d429d4e5424acf1150fd4285ba410073c880a4349db1886938716217a"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32069_sc_meetup_0": {
+      "input_sha256": "b57eb0865d5e41573e390d936c6eb21bc9155aa343f8a97579bf706d0534ef08",
+      "diarizen-nsf": {
+        "der_percent": 13.511561472538133,
+        "rttm_sha256": "e6823034af4120f75533426b4be095ed7d5fb666def35626b255ed353abb55b2"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.511561472538133,
+        "rttm_sha256": "e6823034af4120f75533426b4be095ed7d5fb666def35626b255ed353abb55b2"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32069_sc_plaza_0": {
+      "input_sha256": "9b2db48de5e36a34ab6b851a73278ceea6dd38307b8093f2d3c66f0c1756dc6a",
+      "diarizen-nsf": {
+        "der_percent": 13.533390826281464,
+        "rttm_sha256": "b6e5e9f25b16564e504ea58b68d7e3aa701d558e825d23e77c43174d0d154b51"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.533390826281464,
+        "rttm_sha256": "b6e5e9f25b16564e504ea58b68d7e3aa701d558e825d23e77c43174d0d154b51"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32070_sc_rockfall_1": {
+      "input_sha256": "b01254c3bd2344bbed6475dcc581d8e81f1b380d3afb597733aca6faeea70d2c",
+      "diarizen-nsf": {
+        "der_percent": 14.15022140229684,
+        "rttm_sha256": "67181c098bfaed3db9328edea968fb339d35ba5b838158b8dcfce8221d517ba3"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.15022140229684,
+        "rttm_sha256": "67181c098bfaed3db9328edea968fb339d35ba5b838158b8dcfce8221d517ba3"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32070_sc_studio_0": {
+      "input_sha256": "ee7602f0c0805503ab34123b46a9e42a18924e4047f9928676679208a3e4a461",
+      "diarizen-nsf": {
+        "der_percent": 17.86704191718903,
+        "rttm_sha256": "ffaf15e3cdf07f55cb0d0670fff95fa72aa51adae1eb33cca170e40cd23df007"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 17.86704191718903,
+        "rttm_sha256": "ffaf15e3cdf07f55cb0d0670fff95fa72aa51adae1eb33cca170e40cd23df007"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32071_sc_meetup_0": {
+      "input_sha256": "59d90c2e048d5f3adefb020666cabea5c3df6ce2a453c295bc9cd69c28e909d7",
+      "diarizen-nsf": {
+        "der_percent": 15.28737494335618,
+        "rttm_sha256": "97457d96fb2f152baab475cfbc0b84645d532d0bca11478d005b4fda0140c8c2"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.28737494335618,
+        "rttm_sha256": "97457d96fb2f152baab475cfbc0b84645d532d0bca11478d005b4fda0140c8c2"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32071_sc_plaza_0": {
+      "input_sha256": "95079a5560a1a708ba0cff111064c23be151dbf13de4aa4331b441903dcb81e7",
+      "diarizen-nsf": {
+        "der_percent": 20.031603143409242,
+        "rttm_sha256": "f1adf36b1bd9e35747814934ba745981c18d916f592b74f6fef2e24afdc94fa1"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 20.031603143409242,
+        "rttm_sha256": "f1adf36b1bd9e35747814934ba745981c18d916f592b74f6fef2e24afdc94fa1"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32072_sc_meetup_0": {
+      "input_sha256": "98991c2c1745aa2be35934aa1110960f16016be551806c939c0a7188276d3164",
+      "diarizen-nsf": {
+        "der_percent": 12.764933600511375,
+        "rttm_sha256": "68a40555d61d3d00e9f8eaab5d5e3cc9e5d2b87d5a851bac8560e4192efd3f88"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 12.764933600511375,
+        "rttm_sha256": "68a40555d61d3d00e9f8eaab5d5e3cc9e5d2b87d5a851bac8560e4192efd3f88"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32072_sc_rockfall_0": {
+      "input_sha256": "8a0627002b886b22937427d701afd8fc705543d54caef86e397186cb50e8e669",
+      "diarizen-nsf": {
+        "der_percent": 8.836267264226153,
+        "rttm_sha256": "d244d5e5ad4ad89f00b358abd98897ba880d4b992ff397e58eb1b4b8869c2a7c"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 8.836267264226153,
+        "rttm_sha256": "d244d5e5ad4ad89f00b358abd98897ba880d4b992ff397e58eb1b4b8869c2a7c"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32073_sc_plaza_0": {
+      "input_sha256": "c107200c126aab61f33efab5eab1570a455d12101ccec16bfd74863b76376bc1",
+      "diarizen-nsf": {
+        "der_percent": 15.21823840976769,
+        "rttm_sha256": "ddeb7f812af4195dccd4f6a0409748bda6d475754c3f0befd1a3f0cee939f5e9"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.21823840976769,
+        "rttm_sha256": "ddeb7f812af4195dccd4f6a0409748bda6d475754c3f0befd1a3f0cee939f5e9"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32073_sc_studio_0": {
+      "input_sha256": "aa48855e339b4e86149dad9ed8d3016c1766e5542ea1115d10925ca356351d96",
+      "diarizen-nsf": {
+        "der_percent": 13.806050926304547,
+        "rttm_sha256": "2a64a8c62ae2ee27e6e9d889afdd319a2bcbc8e8d58c122064746e9df7dbd657"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.806050926304547,
+        "rttm_sha256": "2a64a8c62ae2ee27e6e9d889afdd319a2bcbc8e8d58c122064746e9df7dbd657"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32074_sc_rockfall_0": {
+      "input_sha256": "a7fa9f258f0d559ba13cfd0105337b61164cb07456d487093065651f742ef8b2",
+      "diarizen-nsf": {
+        "der_percent": 13.558244238222656,
+        "rttm_sha256": "256a8f6dcf45ab2f1ae533d3bd69d2df4c9facc56e9998b236c707bb5553c5c3"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.558244238222656,
+        "rttm_sha256": "256a8f6dcf45ab2f1ae533d3bd69d2df4c9facc56e9998b236c707bb5553c5c3"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32074_sc_studio_0": {
+      "input_sha256": "fccecc7974af53bbe79c982e2638a30933d826df59ec13a974e9c91c9a829c85",
+      "diarizen-nsf": {
+        "der_percent": 19.97479045509267,
+        "rttm_sha256": "01d39cc994dc604739e0aefe33a961748e63443195035d3a342ff38563adc8f1"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 19.97479045509267,
+        "rttm_sha256": "01d39cc994dc604739e0aefe33a961748e63443195035d3a342ff38563adc8f1"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32075_sc_meetup_0": {
+      "input_sha256": "561750bdd029b3ada8d8f4ef8438e98710ca6e101f10c23be6a7593fdba1a35b",
+      "diarizen-nsf": {
+        "der_percent": 14.288148948225796,
+        "rttm_sha256": "4f17b322a9d1939c09fc4ba8b6346284da8cea8c4cc4661c46f4fc3e16e9842f"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.288148948225796,
+        "rttm_sha256": "4f17b322a9d1939c09fc4ba8b6346284da8cea8c4cc4661c46f4fc3e16e9842f"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32075_sc_rockfall_2": {
+      "input_sha256": "eb65f1fd8c7d8eb30009c3ad4445268ca930784625357066d7d6092e09dedbc1",
+      "diarizen-nsf": {
+        "der_percent": 13.318046603867128,
+        "rttm_sha256": "d774390dc27b14b531e967b0e56e72ab0c3431c0de69c58f19f9ddc70a9004a4"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.318046603867128,
+        "rttm_sha256": "d774390dc27b14b531e967b0e56e72ab0c3431c0de69c58f19f9ddc70a9004a4"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32080_sc_meetup_0": {
+      "input_sha256": "016bb14c7d85e44fdd77f38bb5673cf716814f722181d0128918429e5bcdb778",
+      "diarizen-nsf": {
+        "der_percent": 11.000515454755515,
+        "rttm_sha256": "797b4f95532b2443febecaf997377acee3df7447e6705ff5fb6b25a262dfdd5d"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 11.000515454755515,
+        "rttm_sha256": "797b4f95532b2443febecaf997377acee3df7447e6705ff5fb6b25a262dfdd5d"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32080_sc_plaza_0": {
+      "input_sha256": "b1e8b3a09497be8fdd3cd243615b4f509432661967c6a760f3abe6b51d70c571",
+      "diarizen-nsf": {
+        "der_percent": 8.653291927673827,
+        "rttm_sha256": "d474d07f20256136276dc10cff3fd7e7b69611c519f968bf10e420bdfdce4cd6"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 8.653291927673827,
+        "rttm_sha256": "d474d07f20256136276dc10cff3fd7e7b69611c519f968bf10e420bdfdce4cd6"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32081_sc_plaza_0": {
+      "input_sha256": "37015ce6562ff4d3903699303d818a9541699c1d7d2baf8a45b361261527773f",
+      "diarizen-nsf": {
+        "der_percent": 17.63234983946943,
+        "rttm_sha256": "dc1f136858259f26038fe350fa8a20092ba1b3b3b2ed9a5f5f67c2b95cc68444"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 17.63234983946943,
+        "rttm_sha256": "dc1f136858259f26038fe350fa8a20092ba1b3b3b2ed9a5f5f67c2b95cc68444"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32081_sc_studio_0": {
+      "input_sha256": "11ea1f6625f86dcebc1042d0661a8bbf5907b81a66491adfc663a1bf324ea8ea",
+      "diarizen-nsf": {
+        "der_percent": 15.404138642169155,
+        "rttm_sha256": "81392fd343b3500912a608891304a19b20268501afd17475b3a93db788389d83"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.404138642169155,
+        "rttm_sha256": "81392fd343b3500912a608891304a19b20268501afd17475b3a93db788389d83"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32082_sc_meetup_0": {
+      "input_sha256": "957d6720d027cf44141b7c3f5c7facc3d49d6c50ebc21588be5591402fdd2c19",
+      "diarizen-nsf": {
+        "der_percent": 12.351768286283974,
+        "rttm_sha256": "21975b69df8a0749a31052ec98ba5f313065b9da504b1480a2df8fe68491960e"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 12.351768286283974,
+        "rttm_sha256": "21975b69df8a0749a31052ec98ba5f313065b9da504b1480a2df8fe68491960e"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32082_sc_rockfall_1": {
+      "input_sha256": "784323a4d586199ba90896ca26350ba4ee2e18c2a7a3b49209f1320c9ad6ab9c",
+      "diarizen-nsf": {
+        "der_percent": 10.313778990450203,
+        "rttm_sha256": "c420efdda76d39cb9ba9fbb2cb80ca5f7a5ca64d4941b48c5b02372264b86220"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 10.313778990450203,
+        "rttm_sha256": "c420efdda76d39cb9ba9fbb2cb80ca5f7a5ca64d4941b48c5b02372264b86220"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32085_sc_rockfall_2": {
+      "input_sha256": "d438e379f41aa5601faa1c801fefe32e0cea7d99bf579acc8c70afb9d2aeaed7",
+      "diarizen-nsf": {
+        "der_percent": 24.99522291203789,
+        "rttm_sha256": "1e1e212a5a65b82a1deee7bccf9fdda5aa2b6bdc22ff2350d748c1f4c923dad7"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 24.99522291203789,
+        "rttm_sha256": "1e1e212a5a65b82a1deee7bccf9fdda5aa2b6bdc22ff2350d748c1f4c923dad7"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32085_sc_studio_0": {
+      "input_sha256": "b786b9e505f4f5581a93ae512fda8b89d9c3c96c2d7b23ebd2f96f87bc574a7f",
+      "diarizen-nsf": {
+        "der_percent": 40.640654329915066,
+        "rttm_sha256": "0459caf38e3fd14e9b600e3316f6807d9a5f051642e1d8ea1cb432d95562528b"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 40.640654329915066,
+        "rttm_sha256": "0459caf38e3fd14e9b600e3316f6807d9a5f051642e1d8ea1cb432d95562528b"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32087_sc_meetup_0": {
+      "input_sha256": "77dcc69d869e7af69f98730cf8268cd0b82051d8e0ed2a70f777197f6f4a9e63",
+      "diarizen-nsf": {
+        "der_percent": 19.891106903841496,
+        "rttm_sha256": "8200fd7d29a21bde863d1f6451a944adf1483e143ce99d3a11722a980bba0238"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 19.891106903841496,
+        "rttm_sha256": "8200fd7d29a21bde863d1f6451a944adf1483e143ce99d3a11722a980bba0238"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32087_sc_plaza_0": {
+      "input_sha256": "ba2b2511364af8e109b586b03ab2340954d7d61107df2b984e27b30ffc4b1240",
+      "diarizen-nsf": {
+        "der_percent": 17.74227994020238,
+        "rttm_sha256": "cdd35c6bfed96347e5e189d21628cdb58b8c93f5f93ce07f6319384025152c7f"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 17.74227994020238,
+        "rttm_sha256": "cdd35c6bfed96347e5e189d21628cdb58b8c93f5f93ce07f6319384025152c7f"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32088_sc_meetup_0": {
+      "input_sha256": "12b5cb19890d42dafea8b9110adf9aa56506a008366e6753e53d1e70cdcbfdd5",
+      "diarizen-nsf": {
+        "der_percent": 13.327405441898431,
+        "rttm_sha256": "9808fd1caf1c532c2d0aa8a2e3e795df04aa9cf964c9bc2e99910e23fcb8141f"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.327405441898431,
+        "rttm_sha256": "9808fd1caf1c532c2d0aa8a2e3e795df04aa9cf964c9bc2e99910e23fcb8141f"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32088_sc_rockfall_2": {
+      "input_sha256": "165b34a42a40e83b4af69e4bd91097cbe09970194a2a18b2d74898c0bcd8a2d4",
+      "diarizen-nsf": {
+        "der_percent": 14.380547106742036,
+        "rttm_sha256": "8023e7cb64246bfb915d8d89694b173a85c823cb4036f132b37185c553661636"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.380547106742036,
+        "rttm_sha256": "8023e7cb64246bfb915d8d89694b173a85c823cb4036f132b37185c553661636"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32089_sc_meetup_0": {
+      "input_sha256": "08457b9541634c312d1ba086ab3ceb0d075b86d444a3390e004fe1c5b5175a08",
+      "diarizen-nsf": {
+        "der_percent": 12.134298153170118,
+        "rttm_sha256": "3f2ce062237e27aa515d47ea47a9ca5577aee8eccfaaf58dc0bea32e8ba55e83"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 12.134298153170118,
+        "rttm_sha256": "3f2ce062237e27aa515d47ea47a9ca5577aee8eccfaaf58dc0bea32e8ba55e83"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32089_sc_rockfall_1": {
+      "input_sha256": "0d1cbd102e507d7ed216ae26b24402ec909bb74ffb4fedbcffda0c322f9e8ed3",
+      "diarizen-nsf": {
+        "der_percent": 12.189835798211416,
+        "rttm_sha256": "e23f155b939d7a1507b6adb07011c14398d13b1cc2c6c6669f004730743fc222"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 12.189835798211416,
+        "rttm_sha256": "e23f155b939d7a1507b6adb07011c14398d13b1cc2c6c6669f004730743fc222"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32090_sc_rockfall_2": {
+      "input_sha256": "209923da9c57311dd295c65e171198933abab20f48d2fd500f27e9ed1a809c0e",
+      "diarizen-nsf": {
+        "der_percent": 19.89828459470163,
+        "rttm_sha256": "3e63c994eb8a480f4d017974d1a85ce874c03e2eb037987c7b65b143574937e6"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 19.89828459470163,
+        "rttm_sha256": "3e63c994eb8a480f4d017974d1a85ce874c03e2eb037987c7b65b143574937e6"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32090_sc_studio_0": {
+      "input_sha256": "be73d04c226f5ef903a1bef27fd47080e724e9bf897a034462510bd8d9275a4c",
+      "diarizen-nsf": {
+        "der_percent": 20.597994872543097,
+        "rttm_sha256": "e4c04b94ab187a29845a53c71d5af2cc32228c6f6bff3e4e3f08d25c5c0e3dae"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 20.597994872543097,
+        "rttm_sha256": "e4c04b94ab187a29845a53c71d5af2cc32228c6f6bff3e4e3f08d25c5c0e3dae"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32091_sc_rockfall_0": {
+      "input_sha256": "88bfeeba47a7b997137313c39a5a04c6dc02dcade8a6234e1b41650b6cffda6f",
+      "diarizen-nsf": {
+        "der_percent": 11.543331138766796,
+        "rttm_sha256": "924722cbcb890f38ba67308af4c0811ab12d3e4760392e75a8e99602eb56aa32"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 11.543331138766796,
+        "rttm_sha256": "924722cbcb890f38ba67308af4c0811ab12d3e4760392e75a8e99602eb56aa32"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32091_sc_studio_0": {
+      "input_sha256": "358ec20df08decce4a169bcdb6233c4cbcd752706508464f3aa3ba9dd4e08365",
+      "diarizen-nsf": {
+        "der_percent": 13.687964623942811,
+        "rttm_sha256": "b10caf28ecfc08eb5dc576ab92c7c513b732ef0b7ff95c0e768a9beed992aedd"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.687964623942811,
+        "rttm_sha256": "b10caf28ecfc08eb5dc576ab92c7c513b732ef0b7ff95c0e768a9beed992aedd"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32092_sc_rockfall_2": {
+      "input_sha256": "0cbd459e40c79ad231795b244b978d11d9dc380ccf873096ddd07236ab707899",
+      "diarizen-nsf": {
+        "der_percent": 8.844760975295,
+        "rttm_sha256": "6ea0555fad72e80bf7293b59f9fa639c2a7ca19d8c86b21275ff8401cf318c08"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 8.844760975295,
+        "rttm_sha256": "6ea0555fad72e80bf7293b59f9fa639c2a7ca19d8c86b21275ff8401cf318c08"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32092_sc_studio_0": {
+      "input_sha256": "2fc66a315328e32c22025fa8640a3416ba8b0b71092d944134f833397d2cda71",
+      "diarizen-nsf": {
+        "der_percent": 13.153953902282304,
+        "rttm_sha256": "0c6a97e73cb5f58c7f06044efea7417c27242faa1e71813d002d7853e9279f11"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.153953902282304,
+        "rttm_sha256": "0c6a97e73cb5f58c7f06044efea7417c27242faa1e71813d002d7853e9279f11"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32101_sc_meetup_0": {
+      "input_sha256": "0eafea03fc85f35d2f32ac6460faa7e03110cf42ce28e6b2aed05eebcf726317",
+      "diarizen-nsf": {
+        "der_percent": 25.70480116724278,
+        "rttm_sha256": "1ec3b2a7f67fd39f8120be254e5bc3ecc0cd15f4a91be6b6865e927b38329f44"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 25.70480116724278,
+        "rttm_sha256": "1ec3b2a7f67fd39f8120be254e5bc3ecc0cd15f4a91be6b6865e927b38329f44"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32101_sc_rockfall_1": {
+      "input_sha256": "e56173a57b220f105d29c61ca19199ded26ddd8e97cb20140c5ea74f3c450a15",
+      "diarizen-nsf": {
+        "der_percent": 23.030685820415652,
+        "rttm_sha256": "0fd9e21ab315a3a7601bb94094717d07d8cdc0d7d82e0f4475e5bec93e148b92"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 23.030685820415652,
+        "rttm_sha256": "0fd9e21ab315a3a7601bb94094717d07d8cdc0d7d82e0f4475e5bec93e148b92"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32102_sc_meetup_0": {
+      "input_sha256": "913433449436e84c39e1b7f43a3d3de7e906ef11702e860dbb9f8eb8ce34fd9d",
+      "diarizen-nsf": {
+        "der_percent": 28.686490693486732,
+        "rttm_sha256": "d3bea1e9d5bf4f879699e5178523d4fb8031357ae2474f9a5f79cfab4bccf018"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 28.686490693486732,
+        "rttm_sha256": "d3bea1e9d5bf4f879699e5178523d4fb8031357ae2474f9a5f79cfab4bccf018"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32102_sc_rockfall_2": {
+      "input_sha256": "72028dbb14766456ce1a9b628dc1751ca4c2bd2bb94c2f726634a7ff727c8324",
+      "diarizen-nsf": {
+        "der_percent": 25.721646079661802,
+        "rttm_sha256": "0d82d5f050a413531f69cb5e8cd3e1b33106b6fae8cc6436cc7a278b1ae47815"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 25.721646079661802,
+        "rttm_sha256": "0d82d5f050a413531f69cb5e8cd3e1b33106b6fae8cc6436cc7a278b1ae47815"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32105_sc_meetup_0": {
+      "input_sha256": "8db03bbc71c97a84791494302648884ff963744ebb48c04c5ac75634fbb42bed",
+      "diarizen-nsf": {
+        "der_percent": 6.024245895379916,
+        "rttm_sha256": "0b4c2b36ca8037aa40d57b076bed96ddf009ab4774888d74ab7444ddd440c1a6"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 6.024245895379916,
+        "rttm_sha256": "0b4c2b36ca8037aa40d57b076bed96ddf009ab4774888d74ab7444ddd440c1a6"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32105_sc_rockfall_0": {
+      "input_sha256": "fcfd69b58078156077e6faa6107bdfc587b9941595d13005e0568802e1c46fd0",
+      "diarizen-nsf": {
+        "der_percent": 6.356433753340969,
+        "rttm_sha256": "7e6435451abf05c0eeae039d12cde48b4d4f2a789d6b3079ece7f1eaf4ed28d7"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 6.356433753340969,
+        "rttm_sha256": "7e6435451abf05c0eeae039d12cde48b4d4f2a789d6b3079ece7f1eaf4ed28d7"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32106_sc_meetup_0": {
+      "input_sha256": "f97697ce7b5f5587d8e9badc7b5459e77bf227541c65e7636bae9a7f73b42a75",
+      "diarizen-nsf": {
+        "der_percent": 24.94423808505132,
+        "rttm_sha256": "9f442e18b4e0e85cd1245643a4fba7f98bf0e51fb33ab918f8c62d9a28bafb76"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 24.94423808505132,
+        "rttm_sha256": "9f442e18b4e0e85cd1245643a4fba7f98bf0e51fb33ab918f8c62d9a28bafb76"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32106_sc_plaza_0": {
+      "input_sha256": "5c77dfb26b477b061a39a807644aa6aa4d39408dbcadb59c077f539460ea203b",
+      "diarizen-nsf": {
+        "der_percent": 24.60495432085653,
+        "rttm_sha256": "0754a75c8508767775b4b6ec4a30442569dcfc7ac8af785101853495931bb4d3"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 24.60495432085653,
+        "rttm_sha256": "0754a75c8508767775b4b6ec4a30442569dcfc7ac8af785101853495931bb4d3"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32107_sc_meetup_0": {
+      "input_sha256": "e36da1470ef67624ffdb1e0695d6abec3c5a11d66d25ed4f6ff77b90166c3fff",
+      "diarizen-nsf": {
+        "der_percent": 33.598056816981725,
+        "rttm_sha256": "b3806ddca42196655529d926cb07a0d473c7ba2f311e99ded3d4917aa70c870c"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 33.598056816981725,
+        "rttm_sha256": "b3806ddca42196655529d926cb07a0d473c7ba2f311e99ded3d4917aa70c870c"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32107_sc_plaza_0": {
+      "input_sha256": "f0ae4153da9b575c97ef249a0cd1c6eb52692da90c81ceb28718a80949d13cbe",
+      "diarizen-nsf": {
+        "der_percent": 33.04603877668926,
+        "rttm_sha256": "b5f60531230a68583bcc2a7aba97bc74dbfd28819d0ee51f2f22737675739fa7"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 33.04603877668926,
+        "rttm_sha256": "b5f60531230a68583bcc2a7aba97bc74dbfd28819d0ee51f2f22737675739fa7"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32108_sc_meetup_0": {
+      "input_sha256": "45ab450b84c4ca6fba2f07a1be7fc533881edcd2cb855f9b4a7d99420959edd5",
+      "diarizen-nsf": {
+        "der_percent": 25.138986621282474,
+        "rttm_sha256": "f34c61d0f4b95abef886d94808e08526f986c27130da5c057bdd5ba83304ebd1"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 25.138986621282474,
+        "rttm_sha256": "f34c61d0f4b95abef886d94808e08526f986c27130da5c057bdd5ba83304ebd1"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32108_sc_rockfall_1": {
+      "input_sha256": "c06ade576cf61b12bdc5f5801764523628a0094d95040c17b36bb740c8379f60",
+      "diarizen-nsf": {
+        "der_percent": 29.13608861819702,
+        "rttm_sha256": "db2e2649b9afe0c4ea863705268a74c5f28b15ee1636522f1f2d159bfda5fe72"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 29.13608861819702,
+        "rttm_sha256": "db2e2649b9afe0c4ea863705268a74c5f28b15ee1636522f1f2d159bfda5fe72"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32109_sc_plaza_0": {
+      "input_sha256": "78169b18d93c5e70f27a044a00621741df8b0bb7b93e5273dd160bfb17cef555",
+      "diarizen-nsf": {
+        "der_percent": 10.857386087238527,
+        "rttm_sha256": "9d568eb2c4c2343f5d4cd7cc172293cc20f3e4179da62d16547c2768b782b052"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 10.857386087238527,
+        "rttm_sha256": "9d568eb2c4c2343f5d4cd7cc172293cc20f3e4179da62d16547c2768b782b052"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32109_sc_studio_0": {
+      "input_sha256": "1c991d82d86ceb7253df640c4aad41ccbe4b5481d1c8a57ac93b200823d341fc",
+      "diarizen-nsf": {
+        "der_percent": 15.00304037619588,
+        "rttm_sha256": "83111e14645824b17f1c169ef42ed6da34ba6729bddb96bfbe2a98205579ead4"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.00304037619588,
+        "rttm_sha256": "83111e14645824b17f1c169ef42ed6da34ba6729bddb96bfbe2a98205579ead4"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32110_sc_rockfall_2": {
+      "input_sha256": "0bee18d10475d1c4c47974cc4a1bd90711fd08cd130fc9a4e89f9eb043a22848",
+      "diarizen-nsf": {
+        "der_percent": 34.751353461862614,
+        "rttm_sha256": "0c21c675d0de8d2b844b10ac89e8368dc7b1cc6cb2fd25e836dd403c57ec7d2a"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 34.751353461862614,
+        "rttm_sha256": "0c21c675d0de8d2b844b10ac89e8368dc7b1cc6cb2fd25e836dd403c57ec7d2a"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32110_sc_studio_0": {
+      "input_sha256": "8577cc89370f82d279f30918d07d47980261afa69a3c81b29794093357dc2720",
+      "diarizen-nsf": {
+        "der_percent": 43.50004999595271,
+        "rttm_sha256": "ac5ad1c3b2a93d0a33a77a0380cd6704f905ff54570a427030c1b72cac723375"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 43.50004999595271,
+        "rttm_sha256": "ac5ad1c3b2a93d0a33a77a0380cd6704f905ff54570a427030c1b72cac723375"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32178_sc_meetup_0": {
+      "input_sha256": "b0b9ad9b6bc6c835e05222a2568867be5feb9dcf1ad713760e87a109d3abfa76",
+      "diarizen-nsf": {
+        "der_percent": 17.260921257978204,
+        "rttm_sha256": "0f65674d7ac0147feb89039bb33df65271bb7679f9271c669c72605365aec769"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 17.260921257978204,
+        "rttm_sha256": "0f65674d7ac0147feb89039bb33df65271bb7679f9271c669c72605365aec769"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32178_sc_rockfall_2": {
+      "input_sha256": "f54f0cdce560ff4078ee694182ab597fa73f456928f91d256e342f22392cb5b8",
+      "diarizen-nsf": {
+        "der_percent": 12.12635791735512,
+        "rttm_sha256": "83dce736fdda9b6709c2e8ba9b398614c3b4b7098b05608240ca0281b21923f1"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 12.12635791735512,
+        "rttm_sha256": "83dce736fdda9b6709c2e8ba9b398614c3b4b7098b05608240ca0281b21923f1"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32179_sc_panacast_0": {
+      "input_sha256": "4f000be660076bed209450b3863b5c19e36dfd0534bddf39035dda14ffc33a0e",
+      "diarizen-nsf": {
+        "der_percent": 28.14046696201919,
+        "rttm_sha256": "14ca8487021670aaf0918a85eb8d85af8bf7dcf175d81926b0190acec5efd0dd"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 28.14046696201919,
+        "rttm_sha256": "14ca8487021670aaf0918a85eb8d85af8bf7dcf175d81926b0190acec5efd0dd"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32179_sc_rockfall_0": {
+      "input_sha256": "5883469c81100b3687a2dd9af4eff4da2b660fe61e0311b6b35557a9d5d63608",
+      "diarizen-nsf": {
+        "der_percent": 17.66351809730795,
+        "rttm_sha256": "14feaa1cda219f446b5fcdab04462612a52bd8266a061af6b98c57f71f24526a"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 17.66351809730795,
+        "rttm_sha256": "14feaa1cda219f446b5fcdab04462612a52bd8266a061af6b98c57f71f24526a"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32182_sc_panacast_0": {
+      "input_sha256": "84acd017f5ff6fa023cedd8eb957deed915c1c049b4282fc1caae748957b6ebe",
+      "diarizen-nsf": {
+        "der_percent": 16.060421088652436,
+        "rttm_sha256": "7bce20e4726fa48d5f84f680c90bf028f2a292e6cfe4266d6cde5887915fe45b"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 16.060421088652436,
+        "rttm_sha256": "7bce20e4726fa48d5f84f680c90bf028f2a292e6cfe4266d6cde5887915fe45b"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32182_sc_plaza_0": {
+      "input_sha256": "d18c962ba7836d8f84a5703f4ed461abad3d262fbf942cd76645e68feab34590",
+      "diarizen-nsf": {
+        "der_percent": 20.18968873844503,
+        "rttm_sha256": "cd18bd4fe6b0b19c4afcd1935516764fa10ae789ce890a8ff7b99e9c5090288f"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 20.18968873844503,
+        "rttm_sha256": "cd18bd4fe6b0b19c4afcd1935516764fa10ae789ce890a8ff7b99e9c5090288f"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32183_sc_panacast_0": {
+      "input_sha256": "ab1e307e4ca5bc4d80f2c47140771dcc71925207fe73c8cfa14b385aacef3917",
+      "diarizen-nsf": {
+        "der_percent": 40.19748343834978,
+        "rttm_sha256": "49e7b7b090c26d60cd826aedf29baed0c6db93bae649499ebc45d3e56fe30c98"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 40.19748343834978,
+        "rttm_sha256": "49e7b7b090c26d60cd826aedf29baed0c6db93bae649499ebc45d3e56fe30c98"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32183_sc_plaza_0": {
+      "input_sha256": "4926a5df39dd259665fdd8701f6536c6302c31aff711e94aeed10105ac22b7fc",
+      "diarizen-nsf": {
+        "der_percent": 21.26407287764928,
+        "rttm_sha256": "ab7d0f324f065732a40b18d3f81ab242f5704cd8ad89071b323a6470d9dfac43"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 21.26407287764928,
+        "rttm_sha256": "ab7d0f324f065732a40b18d3f81ab242f5704cd8ad89071b323a6470d9dfac43"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32185_sc_panacast_0": {
+      "input_sha256": "3482560d6050fcc8613b40303ebbf52c3e57aae9abaa8fb26cc34de8b84b6d4c",
+      "diarizen-nsf": {
+        "der_percent": 4.801783944499504,
+        "rttm_sha256": "2ebb908fa71e7956f301c11a24f6b31a947ea85b839c6c85a354e7ab35ce869c"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 4.801783944499504,
+        "rttm_sha256": "2ebb908fa71e7956f301c11a24f6b31a947ea85b839c6c85a354e7ab35ce869c"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32185_sc_rockfall_0": {
+      "input_sha256": "2e52549697aff9582d8a1c2bf2fd28a873a84bdaac2c6954ba5cd0369e17e138",
+      "diarizen-nsf": {
+        "der_percent": 4.939048562933597,
+        "rttm_sha256": "5c9d6989100fae9e4dd3ed1c00667c5371f26cef079ebc611628a610d02a7425"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 4.939048562933597,
+        "rttm_sha256": "5c9d6989100fae9e4dd3ed1c00667c5371f26cef079ebc611628a610d02a7425"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32190_sc_panacast_0": {
+      "input_sha256": "5c37bc961da53b4935583cc6f277a2aa0af98c563664c3c1163226dc0d3b0949",
+      "diarizen-nsf": {
+        "der_percent": 13.534253502134993,
+        "rttm_sha256": "92133f1e1e8c94632634d1739550d7d86bf17bf5d49a9e7de1a45278181ad27a"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.534253502134993,
+        "rttm_sha256": "92133f1e1e8c94632634d1739550d7d86bf17bf5d49a9e7de1a45278181ad27a"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32190_sc_rockfall_0": {
+      "input_sha256": "31d5d25cd8b3b92b63f3ff0cca84d1ba1f3d5290960e93365ab5d12516087a0e",
+      "diarizen-nsf": {
+        "der_percent": 17.96459472619672,
+        "rttm_sha256": "f41f51b9d79fab68381b700a966ecd1cff19be66a433532591b4ac4a4e6592d6"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 17.96459472619672,
+        "rttm_sha256": "f41f51b9d79fab68381b700a966ecd1cff19be66a433532591b4ac4a4e6592d6"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32191_sc_panacast_0": {
+      "input_sha256": "33b003c0604ee20331489e5ee0f8480f054f7eb3375e6d5196d041cf13754dab",
+      "diarizen-nsf": {
+        "der_percent": 25.480180332461927,
+        "rttm_sha256": "40971dc8c90cb3ac9595f1c7c256049c36ebb3bbec89ddc3b1c0aeefced9c9a0"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 25.480180332461927,
+        "rttm_sha256": "40971dc8c90cb3ac9595f1c7c256049c36ebb3bbec89ddc3b1c0aeefced9c9a0"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32191_sc_rockfall_0": {
+      "input_sha256": "781d9f9230e9438abed32173f4c1818a9f5ee79d3390f135cb7ad198f9ee53a5",
+      "diarizen-nsf": {
+        "der_percent": 14.24668128529716,
+        "rttm_sha256": "1068001fbb1398b0cc5476bce14222f4f71f7564bb0b63ac5e50d3c1710c8c19"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 14.24668128529716,
+        "rttm_sha256": "1068001fbb1398b0cc5476bce14222f4f71f7564bb0b63ac5e50d3c1710c8c19"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32250_sc_rockfall_0": {
+      "input_sha256": "3ec5ecaf055e52160c7cdcb5cf77cdacd0ca16326b65f21e0b409d0b4ee53a3a",
+      "diarizen-nsf": {
+        "der_percent": 11.110297545390866,
+        "rttm_sha256": "ff716552d410fda5548b60a8564ddbc0175a1b9841610c231e5d89e69907e6e4"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 11.110297545390866,
+        "rttm_sha256": "ff716552d410fda5548b60a8564ddbc0175a1b9841610c231e5d89e69907e6e4"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32250_sc_studio_0": {
+      "input_sha256": "ff379451e1505022c603a887d1ab0d25060a7102f7d8b63db9355c07098f48e7",
+      "diarizen-nsf": {
+        "der_percent": 11.284563322667484,
+        "rttm_sha256": "560ff475a80d1b44c067a2b1adcd372f9b78713a284689a5a20460967c3eafdf"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 11.284563322667484,
+        "rttm_sha256": "560ff475a80d1b44c067a2b1adcd372f9b78713a284689a5a20460967c3eafdf"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32252_sc_rockfall_0": {
+      "input_sha256": "380ead2c426b849ad03775916522211dda8c696ba197e944b5f2ecf28b4c895c",
+      "diarizen-nsf": {
+        "der_percent": 18.37464390659698,
+        "rttm_sha256": "6e4a2515e2a2906304c175b0ea494873ce702547bfab199d9aede36a80f36149"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 18.37464390659698,
+        "rttm_sha256": "6e4a2515e2a2906304c175b0ea494873ce702547bfab199d9aede36a80f36149"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32252_sc_studio_0": {
+      "input_sha256": "541cee9638be0726de0ef40f0b03f65e6f162f67e605e5313504b0780eaa27f3",
+      "diarizen-nsf": {
+        "der_percent": 17.852448352437136,
+        "rttm_sha256": "58b73af693e6dd7e5d07428352b5677348d9297602ef9f83b10f7cefe4e3e674"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 17.852448352437136,
+        "rttm_sha256": "58b73af693e6dd7e5d07428352b5677348d9297602ef9f83b10f7cefe4e3e674"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32255_sc_panacast_0": {
+      "input_sha256": "1ebaf06e3658c64b0cbc1c869ad2c134b523c55ed3f887e715b2ef062bac202b",
+      "diarizen-nsf": {
+        "der_percent": 8.604588228686387,
+        "rttm_sha256": "94362ddd714aa6f567c7b183e482390b087c5e8438b90e62ed330bc2decc9a97"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 8.604588228686387,
+        "rttm_sha256": "94362ddd714aa6f567c7b183e482390b087c5e8438b90e62ed330bc2decc9a97"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32255_sc_plaza_0": {
+      "input_sha256": "080a7afbc9a8dc65dd8b49455af6cdd1e377346189fcf610dd5420e0c7e71f28",
+      "diarizen-nsf": {
+        "der_percent": 8.841760744246844,
+        "rttm_sha256": "98da1f4ac9fc3556f08aef858bf72a29b74e6cdcc500a724877ef97888d6efae"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 8.841760744246844,
+        "rttm_sha256": "98da1f4ac9fc3556f08aef858bf72a29b74e6cdcc500a724877ef97888d6efae"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32256_sc_panacast_0": {
+      "input_sha256": "751d94a957a78e87ebfddd40d79722770cb5734e774e33ac08c5361575262e8b",
+      "diarizen-nsf": {
+        "der_percent": 2.085629768021174,
+        "rttm_sha256": "0c3145b614c1293609efbaac6598b5c94b5f3f0e32c1c9f0c01cf84ac5e09bf1"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 2.085629768021174,
+        "rttm_sha256": "0c3145b614c1293609efbaac6598b5c94b5f3f0e32c1c9f0c01cf84ac5e09bf1"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32256_sc_plaza_0": {
+      "input_sha256": "9f33a877d3dbb8c8467caf8bd0e1039da1521ef12e100fe4daf81e1d2c27d19b",
+      "diarizen-nsf": {
+        "der_percent": 2.124863770823603,
+        "rttm_sha256": "917696ee78e66dcb6d6af62c6099ef67b49b209a619ab3959dbb1347e6bf557a"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 2.124863770823603,
+        "rttm_sha256": "917696ee78e66dcb6d6af62c6099ef67b49b209a619ab3959dbb1347e6bf557a"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32257_sc_panacast_0": {
+      "input_sha256": "2282ff276a68451ef8572edb02598f34236bfd5172461609703c77570b448a82",
+      "diarizen-nsf": {
+        "der_percent": 34.2725351433357,
+        "rttm_sha256": "d53ee91c293483eaf90235c4e546becc434c4cd848ad5e60cdb409deb4fe873f"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 34.2725351433357,
+        "rttm_sha256": "d53ee91c293483eaf90235c4e546becc434c4cd848ad5e60cdb409deb4fe873f"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32257_sc_rockfall_2": {
+      "input_sha256": "7fabba46e61256d92ec0cd416fe32c60b23a7e0582faca3ce790e864297bfb13",
+      "diarizen-nsf": {
+        "der_percent": 31.555339243903084,
+        "rttm_sha256": "53c03349a88ef578ea7636dd9e06cd31e8cc74cd15bb5c56eedbc0b066ea056e"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 31.555339243903084,
+        "rttm_sha256": "53c03349a88ef578ea7636dd9e06cd31e8cc74cd15bb5c56eedbc0b066ea056e"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32260_sc_rockfall_0": {
+      "input_sha256": "d6061d57f31a9b2fe93d3795cf5666054997de0929bcd7762f2d70e0a2e25c8c",
+      "diarizen-nsf": {
+        "der_percent": 15.228940102049023,
+        "rttm_sha256": "da115041f6b4937ddf6ef91e5263a07f80d22702af0d1fa544c18d738d66a5d0"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.228940102049023,
+        "rttm_sha256": "da115041f6b4937ddf6ef91e5263a07f80d22702af0d1fa544c18d738d66a5d0"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32260_sc_studio_0": {
+      "input_sha256": "8d09f992f019fcba66ad0b4ff34280ab3137709ade3655e290223ec8a74f4f74",
+      "diarizen-nsf": {
+        "der_percent": 13.646152608862716,
+        "rttm_sha256": "16240bd51b0cb6dfd5a3999be28c12ac6e0fc0a2de2fffddbbcd7b3e50fcfaad"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 13.646152608862716,
+        "rttm_sha256": "16240bd51b0cb6dfd5a3999be28c12ac6e0fc0a2de2fffddbbcd7b3e50fcfaad"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32263_sc_panacast_0": {
+      "input_sha256": "1834642e0071a9de39fef3954bc99113f4a2a10f4d548e7ac0158ac90d8f7134",
+      "diarizen-nsf": {
+        "der_percent": 21.930574712643676,
+        "rttm_sha256": "a415a73d50b6b697dc2665588bc974ae08e06db85806a6f1f149b45323dc7ce2"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 21.930574712643676,
+        "rttm_sha256": "a415a73d50b6b697dc2665588bc974ae08e06db85806a6f1f149b45323dc7ce2"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32263_sc_plaza_0": {
+      "input_sha256": "55a8ae3f1f0d23b05c231de713de14f529a324e54f6156a9e3ccc2cc1db663d2",
+      "diarizen-nsf": {
+        "der_percent": 16.55908045977012,
+        "rttm_sha256": "574166af8b9ef066c3b0438704fa383f68064d21d81b06879cae0ef7687aac34"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 16.55908045977012,
+        "rttm_sha256": "574166af8b9ef066c3b0438704fa383f68064d21d81b06879cae0ef7687aac34"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32265_sc_panacast_0": {
+      "input_sha256": "b5342ff89a2afb1e5432367e78698a3512d3e9f42a800eb2b298e6439b6574e1",
+      "diarizen-nsf": {
+        "der_percent": 11.114616614358804,
+        "rttm_sha256": "f0dfefd5476b721e514f381cc99c42ec860c5a799f898dacb84611aaf1186892"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 11.114616614358804,
+        "rttm_sha256": "f0dfefd5476b721e514f381cc99c42ec860c5a799f898dacb84611aaf1186892"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32265_sc_plaza_0": {
+      "input_sha256": "c2c9d2af454d60ad43bfaf65ce9e4b1594cfd041a389e63e6fb6d90eb72f2405",
+      "diarizen-nsf": {
+        "der_percent": 12.804870870602194,
+        "rttm_sha256": "fc91b95d408758b617d2a91297aa1d85562a0b85d6cfcdfaf8064dcb694435af"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 12.804870870602194,
+        "rttm_sha256": "fc91b95d408758b617d2a91297aa1d85562a0b85d6cfcdfaf8064dcb694435af"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32312_sc_panacast_0": {
+      "input_sha256": "26cc18eb3a71d5a8746b6802b340f02aff5f256629ab6075394b295d0cb88905",
+      "diarizen-nsf": {
+        "der_percent": 9.83420292925815,
+        "rttm_sha256": "1f33d64a02d5dfcf611943782b06e149829538bfc06bd48ed8f66e7df4e5f909"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 9.83420292925815,
+        "rttm_sha256": "1f33d64a02d5dfcf611943782b06e149829538bfc06bd48ed8f66e7df4e5f909"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32312_sc_rockfall_1": {
+      "input_sha256": "84d3fc0a1cd48a203e73354f414acb5237e2a77801c673c7ee0bfec1059b13d6",
+      "diarizen-nsf": {
+        "der_percent": 10.403898614826389,
+        "rttm_sha256": "02441433cb0ebce989ca0c4c10621c60ae4765cbd8bb69f0cf4408fbded283ec"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 10.403898614826389,
+        "rttm_sha256": "02441433cb0ebce989ca0c4c10621c60ae4765cbd8bb69f0cf4408fbded283ec"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32313_sc_panacast_0": {
+      "input_sha256": "feff6eaaa6bd02b4a1e388be8aee651c05f31bf87433ecaf634c069ca66a9047",
+      "diarizen-nsf": {
+        "der_percent": 5.414990957920593,
+        "rttm_sha256": "23946a5a53bb8f68a2969e93204e1e4fe662a8ed8cd589b09c42dbc344f0f727"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 5.414990957920593,
+        "rttm_sha256": "23946a5a53bb8f68a2969e93204e1e4fe662a8ed8cd589b09c42dbc344f0f727"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32313_sc_rockfall_2": {
+      "input_sha256": "a98427b677e7787095b2af176d4984465c33b4732c5fe2d25e11f573c3f58423",
+      "diarizen-nsf": {
+        "der_percent": 5.05978568922238,
+        "rttm_sha256": "090d1994b1801ee8e18758237fb7f72034f01ace785f8cb4571a68bdcc95b495"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 5.05978568922238,
+        "rttm_sha256": "090d1994b1801ee8e18758237fb7f72034f01ace785f8cb4571a68bdcc95b495"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32314_sc_rockfall_2": {
+      "input_sha256": "61be6f136243748d345c437fcbdcfa42e3a79bd93f651cf7e60b2d813a3b786d",
+      "diarizen-nsf": {
+        "der_percent": 15.107789365491453,
+        "rttm_sha256": "37ad98befcea196261df1f69cb8fea807639cbda025a260161b44f8ee211151f"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.107789365491453,
+        "rttm_sha256": "37ad98befcea196261df1f69cb8fea807639cbda025a260161b44f8ee211151f"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32314_sc_studio_0": {
+      "input_sha256": "95079dcc37bfc03798575fd65d69d12e4b5eadc3c2a753ddb7315ff94d92a8f6",
+      "diarizen-nsf": {
+        "der_percent": 16.39412895737159,
+        "rttm_sha256": "002cfe66fd95b0d99ed09bbeb2e2769c3682b7c49ee471e99852b42616a6e9e8"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 16.39412895737159,
+        "rttm_sha256": "002cfe66fd95b0d99ed09bbeb2e2769c3682b7c49ee471e99852b42616a6e9e8"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32315_sc_panacast_0": {
+      "input_sha256": "2f2058bbcacaa2467520d9a1ae2c0d0eb0b5a5f84bb155b8f72ea9768a31afc0",
+      "diarizen-nsf": {
+        "der_percent": 15.698946079647921,
+        "rttm_sha256": "71cfe98c5f1102d0b5c29580e5cf6157868e7417a8e2d8e4412f5f3e281c9b80"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.698946079647921,
+        "rttm_sha256": "71cfe98c5f1102d0b5c29580e5cf6157868e7417a8e2d8e4412f5f3e281c9b80"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32315_sc_plaza_0": {
+      "input_sha256": "51b8f5af9bd31c10198b54dd392c24f6882520af207c41787809f4c9ba74aa65",
+      "diarizen-nsf": {
+        "der_percent": 15.23187902251783,
+        "rttm_sha256": "d3052d7136079e1c8978752e6a1a53390bc21645a445dd0e4c9579d02d26a18e"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 15.23187902251783,
+        "rttm_sha256": "d3052d7136079e1c8978752e6a1a53390bc21645a445dd0e4c9579d02d26a18e"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32320_sc_panacast_0": {
+      "input_sha256": "5d1bb95fc574c8f30aa3288ed75b8fe9343e0afaa5a6215c53f44692f45e2fe3",
+      "diarizen-nsf": {
+        "der_percent": 7.803544140907751,
+        "rttm_sha256": "d9bbbb9bcbb3d28326c47b3c8c8dc5fa47b48b3f6315582169a2caa6e6687452"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 7.803544140907751,
+        "rttm_sha256": "d9bbbb9bcbb3d28326c47b3c8c8dc5fa47b48b3f6315582169a2caa6e6687452"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32320_sc_rockfall_2": {
+      "input_sha256": "c35ccbf9e8b4a06b507a42b3e193123adff7a8f06aa1f7c9892e48314e3ab4aa",
+      "diarizen-nsf": {
+        "der_percent": 8.259027908098979,
+        "rttm_sha256": "45b63d86aec320f1ec3c1df886effe5066743e28c333fe932f56694d9a1ae929"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 8.259027908098979,
+        "rttm_sha256": "45b63d86aec320f1ec3c1df886effe5066743e28c333fe932f56694d9a1ae929"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32321_sc_panacast_0": {
+      "input_sha256": "bfda766bfc673b9e39d2a9fdf122d62829ccb08346bb7b67b9ea4e656f5d5687",
+      "diarizen-nsf": {
+        "der_percent": 8.537520316477048,
+        "rttm_sha256": "7becfceed7b2e61aaa8be387d5ad9a8f77a3f941706e0c98fe661aa58b863f6e"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 8.537520316477048,
+        "rttm_sha256": "7becfceed7b2e61aaa8be387d5ad9a8f77a3f941706e0c98fe661aa58b863f6e"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32321_sc_rockfall_1": {
+      "input_sha256": "d9ef107caa75a6ea19920e1bfbb5608cefdcc547df91d242c1655ce7850b435c",
+      "diarizen-nsf": {
+        "der_percent": 8.298578102159935,
+        "rttm_sha256": "34ea3625612747a5d76ac2be3de4b5d57430031cb0f70a72771ae185f9ae8785"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 8.298578102159935,
+        "rttm_sha256": "34ea3625612747a5d76ac2be3de4b5d57430031cb0f70a72771ae185f9ae8785"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32322_sc_meetup_0": {
+      "input_sha256": "c4a87768685a885d72e9cfb5a6709de38f22de77096b02e2ef6c70bbe2b2fcf7",
+      "diarizen-nsf": {
+        "der_percent": 10.746148859321458,
+        "rttm_sha256": "8a0e76150ab1db0ecade293821687dd8daed2344dff069042cbc4d6096276839"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 10.746148859321458,
+        "rttm_sha256": "8a0e76150ab1db0ecade293821687dd8daed2344dff069042cbc4d6096276839"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32322_sc_plaza_0": {
+      "input_sha256": "97f22e18b74faae86eb1699a7a86b878e17a38c6ffdd66ec652b0c4ad6d26a74",
+      "diarizen-nsf": {
+        "der_percent": 11.82045503658198,
+        "rttm_sha256": "e8e486900847e1a9cad47a152187841ff7d4a86c20443b531695e701233de3a1"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 11.82045503658198,
+        "rttm_sha256": "e8e486900847e1a9cad47a152187841ff7d4a86c20443b531695e701233de3a1"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32338_sc_panacast_0": {
+      "input_sha256": "eb57421902f755ee738597cb5684ab84439d55a7f67c85e7908297b5ea3e8daf",
+      "diarizen-nsf": {
+        "der_percent": 5.498973910923278,
+        "rttm_sha256": "5eaf99ab281e8581c7b9713dfe9cc32028983b5d68bcc6053314fa72f06f7c51"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 5.498973910923278,
+        "rttm_sha256": "5eaf99ab281e8581c7b9713dfe9cc32028983b5d68bcc6053314fa72f06f7c51"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32338_sc_rockfall_2": {
+      "input_sha256": "abc7fd47d0dafdc7db4d28de6d9db14af6defd24da2be8f076461671ce11c763",
+      "diarizen-nsf": {
+        "der_percent": 6.039956518205463,
+        "rttm_sha256": "92881c6c9c71140f660e04ae7e1d08b8dbb79ff2ec49d8e091b4da5cb37ad950"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 6.039956518205463,
+        "rttm_sha256": "92881c6c9c71140f660e04ae7e1d08b8dbb79ff2ec49d8e091b4da5cb37ad950"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32345_sc_panacast_0": {
+      "input_sha256": "53c798ea6a5bff83a9f57f876c706b6e82f71a0c5cb2c1a14f4dbc4a9e129625",
+      "diarizen-nsf": {
+        "der_percent": 10.64605290276315,
+        "rttm_sha256": "ccee7ef0a22d09c55cb35f5b6c4e12d312f9e6520e2fb570fff5ff5578ae853d"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 10.64605290276315,
+        "rttm_sha256": "ccee7ef0a22d09c55cb35f5b6c4e12d312f9e6520e2fb570fff5ff5578ae853d"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32345_sc_plaza_0": {
+      "input_sha256": "a6724cb08217ede6f9dc60cb54f869aeb60ef01c06db85103f70de414d9c67e7",
+      "diarizen-nsf": {
+        "der_percent": 10.376993593960423,
+        "rttm_sha256": "785e839dc305a27cc2a3e629a3879dae42b4297f0aecf63dbeef8bc9c1367e57"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 10.376993593960423,
+        "rttm_sha256": "785e839dc305a27cc2a3e629a3879dae42b4297f0aecf63dbeef8bc9c1367e57"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32346_sc_panacast_0": {
+      "input_sha256": "2491920070d14591c1c40017e559a9c61fe94af0fb03b63a296e0e4b08549c3d",
+      "diarizen-nsf": {
+        "der_percent": 24.010281628993056,
+        "rttm_sha256": "c4d62fe3acfeb5e2e63cf7778494147d7190d817e646cb99482ed4ff4fa0abaf"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 24.010281628993056,
+        "rttm_sha256": "c4d62fe3acfeb5e2e63cf7778494147d7190d817e646cb99482ed4ff4fa0abaf"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    },
+    "MTG_32346_sc_plaza_0": {
+      "input_sha256": "af46ae02c51a321abba1680cace51ac3fe0899adec5cc2c6fc03c64a89c14028",
+      "diarizen-nsf": {
+        "der_percent": 24.159190778182175,
+        "rttm_sha256": "6ae982cf54a80c15cfdcc4dad195fb08308608edae66f85aba9d94c653fb9bec"
+      },
+      "diarizen-independent-nsf": {
+        "der_percent": 24.159190778182175,
+        "rttm_sha256": "6ae982cf54a80c15cfdcc4dad195fb08308608edae66f85aba9d94c653fb9bec"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true
+    }
+  }
+}

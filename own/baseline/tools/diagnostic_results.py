@@ -117,6 +117,23 @@ def export(evidence):
                                  ('distinct_labels_serialized', 'RTTM preserving each distinct speaker')]:
             add('community', 'MSDWild few.val', condition, r['recordings'], 'DER', 'percent',
                 22.8, r['DER_percent'][field], 'Export diagnostic on the native raw-audio run', source)
+    source = 'dixtral-summary-device-pairs-64.json'
+    if (evidence/'inputs'/source).is_file():
+        r = read(source)
+        add('dixtral','NSF-QA eval','First 64 original CPU prompts, independently generated on CUDA',
+            r['paired_recordings'],'ROUGE-L','points',None,r['first_paired_ROUGE_L'],
+            'Paired original audio subsets with the same speaker, question and five references',source,
+            scored=r['paired_prompts'],independent=r['repeat_paired_ROUGE_L'],repeat_source=source)
+    source = 'dixtral-cpu-native-batch-comparison.json'
+    if (evidence/'inputs'/source).is_file():
+        r = read(source)
+        summaries = [row for row in r['rows'] if row['qa_type']=='summary']
+        assert len(r['raw_recordings'])==1 and len(summaries)==3
+        assert len({(row['cut'],row['speaker'],tuple(row['best_ROUGE_L'])) for row in summaries})==1
+        for batch,score in zip(r['batch_sizes'],summaries[0]['best_ROUGE_L'],strict=True):
+            add('dixtral','NSF-QA eval',f'Linda, source rows 1428–1431, official CPU batch size {batch}',
+                1,'ROUGE-L','points',None,score,'One distinct speaker summary compared with five references',
+                source,scored=1)
     source = 'dihard-catalog-run-scores.json'
     if (evidence/'inputs'/source).is_file():
         pilot = read(source)

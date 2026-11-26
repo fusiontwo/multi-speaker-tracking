@@ -14,7 +14,10 @@ parser.add_argument('--latencies', nargs='+', choices=('30.4', '1.04', '0.64', '
                     default=('30.4', '1.04', '0.64', '0.32'))
 parser.add_argument('--independent', action='store_true')
 parser.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock',help='GPU lease used for raw inference')
+parser.add_argument('--cuda-memory-fraction',type=float,help='Bound this raw run when a second lightweight GPU job is already active.')
 args = parser.parse_args()
+if args.cuda_memory_fraction is not None and not 0 < args.cuda_memory_fraction <= 1:
+    parser.error('--cuda-memory-fraction must be positive and at most one')
 environment = 'nemotron-independent' if args.independent else 'nemotron'
 python = root / 'env' / environment / 'bin/python'
 env = dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', HF_HUB_OFFLINE='1')
@@ -28,12 +31,15 @@ for latency in args.latencies:
         dest = root / 'outputs' / name
         if (dest / 'score.json').is_file():
             continue
-        with args.gpu_lock.open('a') as lock:
+        with args.gpu_lock.open('a') as lock, (dest.parent/('.'+name+'.raw.lock')).open('a') as writer:
             fcntl.flock(lock, fcntl.LOCK_EX)
+            fcntl.flock(writer, fcntl.LOCK_EX)
             if not dest.exists():
+                limits = (['--cuda-memory-fraction',str(args.cuda_memory_fraction)]
+                          if args.cuda_memory_fraction is not None else [])
                 with (root / 'logs' / (name + '.log')).open('a') as log:
                     subprocess.run([python, base / 'recipes/nemotron.py', channel, dest, '--latency',
-                                    latency, '--feature-budget', '3000'], stdout=log, stderr=subprocess.STDOUT,
+                                    latency, '--feature-budget', '3000',*limits], stdout=log, stderr=subprocess.STDOUT,
                                    check=True, cwd=base, env=env)
             manifest = dest / 'audio.jsonl'
             rows = [json.loads(line) for line in manifest.read_text().splitlines()]

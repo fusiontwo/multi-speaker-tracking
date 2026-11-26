@@ -54,7 +54,13 @@ def launch(model,channel,primary,repeat):
     if measured(model,channel,out/primary) is None:return False
     dest=out/repeat
     if measured(model,channel,dest) is not None:return True
-    if args.wait_inputs and model.startswith('diarizen'):
+    if model=='nemotron':
+        latency = repeat.removesuffix('-tiled').rsplit('-',1)[1]
+        subprocess.run([sys.executable,base/'tools/run_nemo_latencies.py',channel,'--latencies',latency,
+                        '--independent','--gpu-lock',args.gpu_lock],env=env,check=True)
+        assert measured(model,channel,dest) is not None
+        return True
+    if args.wait_inputs:
         if channel in ('ramc','msdwild'):
             manifest=root/'data/diarization-benchmarks'/channel/'manifest.json'
             if not manifest.is_file():return False
@@ -68,45 +74,25 @@ def launch(model,channel,primary,repeat):
             assert len(rows)==232
             if not all((corpus/'audio'/(r['uid']+'.flac')).is_file() for r in rows):return False
     run_lock = dest/'.run.lock'
-    if model.startswith('diarizen') and run_lock.is_file():
+    if run_lock.is_file():
         with run_lock.open('a') as guard:
             try:
                 fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:
                 return False
-    if model=='nemotron':
-        py=root/'env/nemotron-independent/bin/python'
-        latency = repeat.removesuffix('-tiled').rsplit('-',1)[1]
-        command=[str(py),str(base/'recipes/nemotron.py'),channel,str(dest),'--latency',latency,'--feature-budget','3000']
-    else:
-        py=root/'env/diarizen-independent/bin/python'
-        command=[str(py),str(base/'recipes/ami.py'),model,channel,str(dest)]
-        command+=['--diarizen-batch','4']
+    py=root/'env/diarizen-independent/bin/python'
+    command=[str(py),str(base/'recipes/ami.py'),model,channel,str(dest),'--diarizen-batch','4']
     print('Independent run',repeat,flush=True)
     with args.gpu_lock.open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         if measured(model,channel,dest) is not None:return True
-        decode=True
         if dest.exists():
-            if model=='nemotron':
-                rows=[json.loads(line) for line in (dest/'audio.jsonl').read_text().splitlines()]
-                expected={Path(row['audio_filepath']).stem for row in rows}
-                present={p.stem for p in (dest/'rttm').glob('*.rttm')}
-                count=160 if channel.startswith('nsf-') else 20 if channel.startswith('ali-') else 16
-                if len(rows)!=len(expected) or len(expected)!=count or present!=expected:
-                    raise RuntimeError(f'Incomplete NeMo decode in {dest}: {len(present)}/{len(expected)} RTTMs')
-                decode=False
-            else:
-                command+=['--resume']
-        if decode:
-            with (logs/(repeat+'.log')).open('a') as f:
-                finished = subprocess.run(command,env=env,stdout=f,stderr=subprocess.STDOUT)
-                if model.startswith('diarizen') and finished.returncode == os.EX_TEMPFAIL:
-                    return False
-                finished.check_returncode()
-        if model=='nemotron':
-            with (logs/(repeat+'-score.log')).open('a') as f:
-                subprocess.run([str(py),str(base/'recipes/nemo_score.py'),str(dest)],env=env,stdout=f,stderr=subprocess.STDOUT,check=True)
+            command+=['--resume']
+        with (logs/(repeat+'.log')).open('a') as f:
+            finished = subprocess.run(command,env=env,stdout=f,stderr=subprocess.STDOUT)
+            if finished.returncode == os.EX_TEMPFAIL:
+                return False
+            finished.check_returncode()
     assert measured(model,channel,dest) is not None
     print(repeat,'complete',flush=True)
     return True

@@ -31,24 +31,31 @@ if args.model == 'community' and args.mode != 'smoke' and not (args.preload or a
     # The release benchmark scores the unrounded output and performs optimal speaker assignment.
     command = [sys.executable, str(base/'recipes/community_benchmark.py'), args.mode, str(args.output)]
     os.execv(sys.executable, command)
-args.output.mkdir(parents=True, exist_ok=args.resume)
-run_lock = (args.output / '.run.lock').open('a')
-if args.resume and os.environ.get('DIARIZEN_SKIP_BUSY') == '1':
-    try:
-        fcntl.flock(run_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        print('Another process owns this run', args.output, flush=True)
-        sys.exit(os.EX_TEMPFAIL)
-else:
-    fcntl.flock(run_lock, fcntl.LOCK_EX if args.resume else fcntl.LOCK_EX | fcntl.LOCK_NB)
 command_path = args.output / 'command.json'
 command = [sys.executable, *[arg for arg in sys.argv if arg != '--resume']]
-if args.resume:
-    previous = json.loads(command_path.read_text())
-    assert previous[0] == command[0] and previous[2:] == command[2:]
-    assert Path(previous[1]).resolve() == Path(command[1]).resolve()
-else:
-    command_path.write_text(json.dumps(command, indent=2) + '\n')
+args.output.parent.mkdir(parents=True, exist_ok=True)
+with (args.output.parent/('.'+args.output.name+'.start.lock')).open('a') as start_lock:
+    fcntl.flock(start_lock, fcntl.LOCK_EX)
+    managed = args.model.startswith('diarizen') and args.output.parent.resolve()==root/'outputs'
+    if managed and command_path.is_file() and (args.output/'.run.lock').is_file():
+        # Another queue may have started this exact condition while we were waiting for the GPU.
+        args.resume = True
+    args.output.mkdir(exist_ok=args.resume)
+    run_lock = (args.output / '.run.lock').open('a')
+    skip_busy = os.environ.get('DIARIZEN_SKIP_BUSY') == '1'
+    try:
+        fcntl.flock(run_lock, fcntl.LOCK_EX if args.resume and not skip_busy else fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        if not skip_busy:
+            raise
+        print('Another process owns this run', args.output, flush=True)
+        sys.exit(os.EX_TEMPFAIL)
+    if args.resume:
+        previous = json.loads(command_path.read_text())
+        if previous[0] != command[0] or previous[2:] != command[2:] or Path(previous[1]).resolve() != Path(command[1]).resolve():
+            raise ValueError(f'The requested run differs from the command saved in {command_path}')
+    else:
+        command_path.write_text(json.dumps(command, indent=2) + '\n')
 def sha(path):
     with path.open('rb') as stream:
         digest = hashlib.sha256()

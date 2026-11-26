@@ -1,0 +1,341 @@
+"""Evaluate the published Table 4 questions in their original four-example inference batches."""
+import argparse
+import ast
+from collections import Counter, defaultdict
+import fcntl
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+import yaml
+
+from dixtral_qa_native_batch import base, inventory, load_cuts, prepare_batches, root, roster, sha
+
+inputs = base/'evidence/inputs'
+pilot = 1428
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def write(path, value):
+    pending = path.with_suffix('.pending')
+    pending.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n')
+    pending.replace(path)
+
+
+def plan():
+    proof, _, sequence = roster()
+    summary, qa = [], []
+    for start in range(0,len(sequence),4):
+        batch = sequence[start:start+4]
+        if any(q['qa_type'] == 'summary' for _,_,q in batch):
+            summary.append(start)
+        elif any(q['qa_category'] == 'content' or q['qa_type'] in ('gender','emotion') for _,_,q in batch):
+            qa.append(start)
+    assert pilot in summary and pilot == proof['first_index']
+    assert sum(q['qa_type']=='summary' for _,_,q in sequence)==3790
+    groups = [[pilot]]
+    for stage in ([i for i in summary if i != pilot], qa):
+        groups.extend(stage[i:i+16] for i in range(0,len(stage),16))
+    selected = [i for group in groups for i in group]
+    assert len(set(selected)) == len(selected) and set(selected) == set(summary+qa)
+    return groups, len(summary)
+
+
+def verify_plan():
+    groups, n = plan()
+    proof, cuts, sequence = roster()
+    released = read(inputs/'dixtral-eval-roster.json')
+    sha_by_cut = {r['cut']:r['audio_file_sha256'] for channels in released['meetings'].values() for r in channels.values()}
+    assert cuts.keys() == sha_by_cut.keys()
+    for cut, recording in cuts.items():
+        assert sha(Path(recording['recording']['sources'][0]['source'])) == sha_by_cut[cut]
+    signed_indices = [idx+j for group in groups for idx in group for j in range(4)]
+    by_category = Counter(sequence[i][2]['qa_type'] for i in signed_indices)
+    original = Counter(q['qa_type'] for _,_,q in sequence)
+    assert all(by_category[k] == original[k] for k in original if k!='tone')
+    assert {sequence[i][0] for i in signed_indices} == cuts.keys()
+    early = signed_indices[:4*n]
+    assert {i for i in early if sequence[i][2]['qa_type']=='summary'} == {i for i,r in enumerate(sequence) if r[2]['qa_type']=='summary'}
+    authors = root/'src/dixtral'
+    official = ['configs/base.yaml','configs/decode_qa/qa_ft.yaml','configs/train_qa/dixtral_ft.yaml',
+                'src/train.py','src/data/collators.py','src/data/local_datasets.py','src/utils/evaluation.py','src/utils/trainers.py']
+    src = read(base/'locks/sources.json')['dixtral']['commit']
+    for file in official:
+        released_bytes = subprocess.check_output(['git','-C',authors,'show',src+':'+file])
+        assert (authors/file).read_bytes()==released_bytes
+    result = dict(source_commit=src,official_code_sha256={f:sha(authors/f) for f in official},
+                  checkpoint_revision=read(base/'locks/hub.json')['dixtral']['revision'],
+                  cutset_sha256=proof['cutset_sha256'],raw_recording_sha256=sha_by_cut,
+                  original_questions=len(sequence),native_batch_size=4,summary_batches=n,
+                  summary_and_companion_questions=len(early),total_selected_questions=len(signed_indices),
+                  original_counts=original,selected_counts=by_category,groups=groups)
+    write(inputs/'dixtral-native-qa-protocol.json',result)
+    return result
+
+
+def verify_tokenizer():
+    from transformers import AutoProcessor
+    tokenizer = AutoProcessor.from_pretrained(root/'models/dixtral',trust_remote_code=True,local_files_only=True).tokenizer
+    proof, _, sequence = roster()
+    result = dict(cutset_sha256=proof['cutset_sha256'],questions=len(sequence),
+                  checkpoint=read(base/'locks/hub.json')['dixtral']['revision'])
+    for key in ('prompt','gt_answer'):
+        strings = list(dict.fromkeys(q[key] for _,_,q in sequence))
+        digest = hashlib.sha256()
+        for i in range(0,len(strings),128):
+            original = strings[i:i+128]
+            tokens = tokenizer(original,add_special_tokens=False,padding=False,truncation=True,
+                               max_length=2048,return_tensors=None)['input_ids']
+            for text, ids in zip(original,tokens,strict=True):
+                assert tokenizer.decode(ids,skip_special_tokens=True).strip() == text.strip()
+                digest.update(json.dumps(ids,separators=(',',':')).encode()+b'\n')
+        result[key] = dict(unique_strings=len(strings),token_ids_sha256=digest.hexdigest())
+    write(inputs/'dixtral-qa-tokenizer-roundtrip.json',result)
+    return result
+
+
+def check_evaluation(log, questions, batch_size):
+    text = log.read_text()
+    batches = re.findall(r'(?m)^\s*Num examples = (\d+)\s*\n\s*Batch size = (\d+)\s*$',text)
+    assert batches == [(str(questions),str(batch_size))]
+    metrics, = re.findall(r'(?m)^Metrics (\{.*\})$',text)
+    seconds = ast.literal_eval(metrics)['test_qa_eval_runtime']
+    assert math.isfinite(seconds) and seconds>0
+    return dict(examples=questions,batch_size=batch_size,elapsed_seconds=seconds,log_sha256=sha(log))
+
+
+def validate(folder, starts, python):
+    origin = prepare_batches(folder,starts)
+    runtime = read(folder/'runtime.json')
+    assert runtime['configuration'] == 'decode_qa/qa_ft' and runtime['python'] == str(python)
+    assert runtime['code'] == read(base/'locks/sources.json')['dixtral']['commit']
+    assert runtime['checkpoint'] == read(base/'locks/hub.json')['dixtral']['revision']
+    assert runtime['inputs'] == origin['selected_cutset_sha256'] and runtime['device'] in ('cpu','cuda')
+    assert runtime['source_modified'] == (runtime['device'] == 'cpu')
+    config = yaml.safe_load((folder/'hydra/.hydra/config.yaml').read_text())
+    train = config['training']
+    assert train['train_for_qa'] and train['decode_only'] and train['save_eval_results'] and not train['use_lora']
+    assert train['per_device_eval_batch_size'] == 4 and train['generation_num_beams'] == 1 and train['generation_max_length'] == 1000
+    assert config['model']['skip_reinit'] and config['model']['dixtral_base_model'] == str(root/'models/dixtral')
+    assert config['data']['eval_cutsets'] == [str(folder/'reference.jsonl.gz')]
+    path = folder/'decode/test/qa_results.json'
+    predictions = read(path)
+    expected = inventory(load_cuts(folder/'reference.jsonl.gz'))
+    assert len(predictions) == len(expected) == 4*len(starts)
+    log = folder/'decode.log'
+    if not log.is_file():
+        log = root/'logs'/(folder.name+'.log')
+    check_evaluation(log,len(expected),4)
+    scored = []
+    for idx, (row,(cut,speaker,q)) in enumerate(zip(predictions,expected,strict=True)):
+        assert q['prompt'].strip() in row['prompt'] and row['gt_answer'].strip() == q['gt_answer'].strip(), (cut,speaker,idx)
+        assert isinstance(row['answer'],str)
+        scored.append((starts[idx//4] + idx%4, cut, speaker, q, row['answer']))
+    receipt = dict(questions=len(scored),batch_starts=starts,environment=str(python),device=runtime['device'],
+                   run_sha256=sha(folder/'runtime.json'),config_sha256=sha(folder/'hydra/.hydra/config.yaml'),
+                   raw_input_manifest_sha256=sha(folder/'subset.json'),predictions_sha256=sha(path))
+    return receipt,scored
+
+
+def pilot_report(folder):
+    from rouge_score.rouge_scorer import RougeScorer
+    scorer = RougeScorer(['rougeL'],use_stemmer=False)
+    runtime = read(folder/'runtime.json')
+    expected = root/'env'/('dixtral-independent' if runtime['device']=='cpu' else 'dixtral-gpu')/'bin/python'
+    receipt,rows = validate(folder,[pilot],expected)
+    log = folder/'decode.log'
+    receipt['evaluation'] = check_evaluation(log if log.exists() else root/'logs'/(folder.name+'.log'),4,4)
+    singles = {(r['cut'],r['speaker']):r for r in map(json.loads,(root/'outputs/dixtral-summary-complete/predictions.jsonl').read_bytes().splitlines())}
+    receipt['rows'] = []
+    for index,cut,speaker,q,answer in rows:
+        detail = dict(index=index,cut=cut,speaker=speaker,qa_type=q['qa_type'],
+                      answer_sha256=hashlib.sha256(answer.encode()).hexdigest(),answer_characters=len(answer))
+        detail['exact_reference_text'] = answer == q['gt_answer']
+        if q['qa_type']=='summary':
+            single = singles[(cut,speaker)]
+            assert q['prompt'] == single['prompt'] and q['gt_answer'] in single['refs']
+            detail.update(single_prompt_device=single['device'],same_text_as_single_prompt=answer==single['generated'],
+                          single_text_sha256=hashlib.sha256(single['generated'].encode()).hexdigest())
+            for key, text in [('native',answer),('single',single['generated'])]:
+                scores = [scorer.score(ref,text)['rougeL'].fmeasure for ref in single['refs']]
+                detail[key+'_five_reference_F1'] = scores
+                detail[key+'_best_ROUGE_L'] = 100*max(scores)
+        receipt['rows'].append(detail)
+    write(inputs/f"dixtral-native-qa-pilot-{runtime['device']}.json",receipt)
+    return receipt
+
+
+def compare_cpu_batches():
+    from rouge_score.rouge_scorer import RougeScorer
+    scorer = RougeScorer(['rougeL'],use_stemmer=False)
+    native = root/'outputs/dixtral-qa-native-batch-1428-cpu'
+    control = root/'outputs/dixtral-qa-native-single-1428-cpu'
+    receipt, rows = validate(native,[pilot],root/'env/dixtral-independent/bin/python')
+    single = read(control/'runtime.json')
+    assert single.pop('diagnostic_batch_size') == 1 and single == read(native/'runtime.json')
+    config_path = Path('hydra/.hydra/config.yaml')
+    configs = [yaml.safe_load((f/config_path).read_bytes()) for f in (native,control)]
+    for f, cfg, size in zip((native,control),configs,(4,1),strict=True):
+        assert cfg['training'].pop('per_device_eval_batch_size') == size
+        assert cfg['training'].pop('output_dir') == str(f/'decode')
+    assert configs[0] == configs[1]
+    path = Path('decode/test/qa_results.json')
+    joined = zip(read(native/path),read(control/path),rows,strict=True)
+    pairs = []
+    for group, one, (idx,cut,speaker,q,answer) in joined:
+        assert all(group[k]==one[k] for k in ('prompt','gt_answer')) and answer == group['answer']
+        pair = dict(index=idx,cut=cut,speaker=speaker,qa_type=q['qa_type'],identical_text=answer==one['answer'],
+                    answer_sha256=[hashlib.sha256(r['answer'].encode()).hexdigest() for r in (group,one)])
+        if q['qa_type']=='summary':
+            refs = [q2['gt_answer'] for q2 in roster()[1][cut]['custom']['speakers'][speaker] if q2['qa_type']=='summary']
+            assert len(refs)==5
+            pair['reference_F1'] = [[scorer.score(ref,r['answer'])['rougeL'].fmeasure for ref in refs] for r in (group,one)]
+            pair['best_ROUGE_L'] = [100*max(scores) for scores in pair['reference_F1']]
+        pairs.append(pair)
+    assert len(pairs)==4
+    report = dict(batch_sizes=[4,1],raw_recordings=read(native/'subset.json')['raw_recordings'],
+                  native_batch=receipt,control_predictions_sha256=sha(control/path),
+                  control_config_sha256=sha(control/config_path),control_runtime_sha256=sha(control/'runtime.json'),
+                  control_evaluation=check_evaluation(control/'decode.log',4,1),rows=pairs)
+    write(inputs/'dixtral-cpu-native-batch-comparison.json',report)
+    return pairs
+
+
+def summarize(rows):
+    from rouge_score.rouge_scorer import RougeScorer
+    scorer = RougeScorer(['rougeL'],use_stemmer=False)
+    summaries = defaultdict(list)
+    for index,cut,speaker,q,answer in rows:
+        if q['qa_type']=='summary':
+            summaries[(cut,speaker)].append((index,q,answer))
+    assert len(summaries) == 758 and len({cut for cut,_ in summaries}) == 160
+    items = []
+    for (cut,speaker), values in summaries.items():
+        values.sort(key=lambda value:value[0])
+        assert len(values)==5 and len({q['prompt'] for _,q,_ in values})==1
+        answers = [answer for _,_,answer in values]
+        scores = [scorer.score(q['gt_answer'],answers[0])['rougeL'].fmeasure for _,q,_ in values]
+        items.append(dict(cut=cut,speaker=speaker,indices=[i for i,_,_ in values],distinct_answers=len(set(answers)),
+                          answer_hashes=[hashlib.sha256(s.encode()).hexdigest() for s in answers],scores=scores,best=max(scores)))
+    return dict(recordings=160,speakers_and_devices=758,native_summary_examples=3790,metric='ROUGE-L F1, max of 5, no stemming',
+                nonidentical_repeated_prompts=sum(r['distinct_answers']>1 for r in items),
+                first_occurrence_ROUGE_L=100*math.fsum(r['best'] for r in items)/len(items),items=items)
+
+
+def full_summary(independent):
+    name = 'dixtral-native-qa-independent' if independent else 'dixtral-native-qa'
+    folder = root/'outputs'/name
+    path = folder/'native-summary.json'
+    if not path.is_file():
+        return None
+    s = read(path)
+    protocol = read(inputs/'dixtral-native-qa-protocol.json')
+    assert s['recordings']==160 and s['speakers_and_devices']==len(s['items'])==758
+    assert s['native_summary_examples']==3790 and sum(len(r['indices']) for r in s['items']) == 3790
+    expected = {i for i,r in enumerate(roster()[2]) if r[2]['qa_type']=='summary'}
+    assert {i for r in s['items'] for i in r['indices']} == expected
+    assert all(len(r['scores'])==5 and r['best']==max(r['scores']) for r in s['items'])
+    assert math.isclose(s['first_occurrence_ROUGE_L'],100*math.fsum(r['best'] for r in s['items'])/758,abs_tol=1e-10)
+    assert sum(r['distinct_answers']>1 for r in s['items']) == s['nonidentical_repeated_prompts']
+    counted = set()
+    python = root/'env'/('dixtral-independent' if independent else 'dixtral-gpu')/'bin/python'
+    for part, digest in s['completed_group_sha256'].items():
+        assert Path(part).name==part
+        meta=folder/part/'completed.json'
+        assert sha(meta)==digest
+        record=read(meta)
+        assert record['device']=='cuda' and record['environment']==str(python)
+        assert sha(folder/part/'decode/test/qa_results.json')==record['predictions_sha256']
+        check_evaluation(folder/part/'decode.log',record['questions'],4)
+        assert counted.isdisjoint(record['batch_starts'])
+        counted.update(record['batch_starts'])
+    assert len(counted)==protocol['summary_batches'] and counted=={i-i%4 for i in expected}
+    return name,s['first_occurrence_ROUGE_L'],s['nonidentical_repeated_prompts']
+
+
+def run(independent):
+    groups, summary_batches = plan()
+    name = 'dixtral-independent' if independent else 'dixtral-gpu'
+    python = root/'env'/name/'bin/python'
+    assert Path(sys.executable).parent.parent.resolve() == python.parent.parent.resolve()
+    folder = root/'outputs'/('dixtral-native-qa-independent' if independent else 'dixtral-native-qa')
+    folder.mkdir(exist_ok=True)
+    weights = read(inputs/'dixtral-asr-protocol.json')['weights']
+    assert all(sha(root/'models/dixtral'/f)==digest for f,digest in weights.items())
+    env = dict(os.environ,DIXTRAL_PYTHON=str(python),HF_HUB_OFFLINE='1',OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1')
+    ranked = []
+    receipts = {}
+    done_batches = 0
+    with (folder/'.decode.lock').open('a') as write_lock:
+        fcntl.flock(write_lock,fcntl.LOCK_EX)
+        for starts in groups:
+            part = folder/f'group-{starts[0]:05d}'
+            prepare_batches(part,starts)
+            result = part/'decode/test/qa_results.json'
+            execution = part/'execution.json'
+            if not execution.is_file():
+                log = part/'decode.log'
+                if log.exists() or result.exists():
+                    raise RuntimeError(f'Incomplete native run at {part}. Preserve and diagnose the first failure before repeating.')
+                with (root/'large-gpu.lock').open('a') as gpu:
+                    fcntl.flock(gpu,fcntl.LOCK_EX)
+                    with log.open('x') as stream:
+                        cmd = list(map(str,['bash',base/'recipes/dixtral_asr.sh',part/'reference.jsonl.gz',part,'qa']))
+                        process = subprocess.run(cmd,env=env,cwd=base,stdout=stream,stderr=subprocess.STDOUT)
+                    write(execution,dict(command=cmd,returncode=process.returncode,log_sha256=sha(log)))
+                    process.check_returncode()
+            recorded = read(execution)
+            assert recorded['returncode']==0 and recorded['log_sha256']==sha(part/'decode.log')
+            receipt,rows = validate(part,starts,python)
+            assert receipt['device']=='cuda'
+            if (part/'completed.json').exists():
+                assert read(part/'completed.json') == receipt
+            else:
+                write(part/'completed.json',receipt)
+            receipts[part.name]=sha(part/'completed.json')
+            if starts == [pilot] and not independent:
+                pilot_report(part)
+            ranked.extend(rows)
+            done_batches += len(starts)
+            if done_batches == summary_batches:
+                summary = summarize(ranked)
+                summary['completed_group_sha256']=dict(receipts)
+                write(folder/'native-summary.json',summary)
+                assert full_summary(independent)[1]==summary['first_occurrence_ROUGE_L']
+                print('summary',summary['first_occurrence_ROUGE_L'],summary['nonidentical_repeated_prompts'],flush=True)
+                subprocess.run([sys.executable,base/'tools/results.py','--model','dixtral'],check=True)
+            print('native questions processed',len(ranked),flush=True)
+    counts = Counter(q['qa_type'] for _,_,_,q,_ in ranked)
+    assert len({i for i,*_ in ranked})==len(ranked)
+    eligible = {'summary','entity','topic','yes_no','detail','emotion','gender'}
+    expected = Counter(q['qa_type'] for _,_,q in roster()[2] if q['qa_type'] in eligible)
+    assert all(counts[k] == n for k,n in expected.items())
+    write(folder/'completed.json',dict(raw_recordings=len({cut for _,cut,*_ in ranked}),counts=counts,
+                                       native_summary_sha256=sha(folder/'native-summary.json'),groups=len(groups)))
+
+
+if __name__=='__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('action',choices=('plan','tokenizer-check','pilot-check','compare-cpu-batches','primary','independent'))
+    p.add_argument('--folder',type=Path)
+    args = p.parse_args()
+    if args.action=='plan':
+        verified=verify_plan()
+        print(len(verified['groups']),'groups;',verified['summary_batches'],'summary-containing batches;',
+              verified['total_selected_questions'],'questions;',verified['selected_counts'])
+    elif args.action=='pilot-check':
+        print(pilot_report(args.folder.resolve()))
+    elif args.action=='tokenizer-check':
+        print(verify_tokenizer())
+    elif args.action=='compare-cpu-batches':
+        print(compare_cpu_batches())
+    else:
+        run(args.action=='independent')
