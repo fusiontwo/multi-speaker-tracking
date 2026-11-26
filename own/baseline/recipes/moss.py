@@ -1,5 +1,6 @@
 """Run the publisher's greedy 0.9B transcription on an original audio recording."""
 import argparse
+from contextlib import nullcontext
 import hashlib
 import importlib.metadata
 import json
@@ -12,6 +13,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoProcessor
 from moss_transcribe_diarize.inference_utils import build_transcription_messages, generate_transcription, resolve_device
 from moss_transcribe_diarize import parse_transcript
+from moss_transcribe_diarize import inference_utils
 
 def observe_generation(inputs, output, model_config):
     """Read the actual prompt, stopping token and budget after the release decoder returns."""
@@ -51,18 +53,27 @@ class ReleaseDecoder:
             dtype='auto',attn_implementation='sdpa').to(dtype=self.dtype).to(self.device).eval()
         self.processor=AutoProcessor.from_pretrained(snapshot,trust_remote_code=True)
 
-    def transcribe(self,wav,max_new_tokens,prompt_name='timestamps'):
+    def transcribe(self,wav,max_new_tokens,prompt_name='timestamps',expected_waveform=None):
         prompt=self.prompts[prompt_name]
         messages=build_transcription_messages(str(wav.resolve()),prompt=prompt)
         if self.device.type=='cuda':
             torch.cuda.reset_peak_memory_stats(self.device)
         observed = {}
+        waveform = {}
+        load_audio = inference_utils.load_audio_item
+        def trace_audio(audio,sampling_rate):
+            samples=load_audio(audio,sampling_rate)
+            assert not waveform and Path(audio)==wav.resolve() and sampling_rate==16000 and samples.dtype.name=='float32'
+            waveform.update(frames=len(samples),f32le_sha256=hashlib.sha256(samples.astype('<f4',copy=False)).hexdigest())
+            assert samples.ndim==1 and waveform==expected_waveform
+            return samples
         generate = self.model.generate
         def traced_generate(**inputs):
             tokens = generate(**inputs)
             observed.update(observe_generation(inputs,tokens,self.model.config))
             return tokens
-        with patch.object(self.model,'generate',traced_generate):
+        reader=patch.object(inference_utils,'load_audio_item',trace_audio) if expected_waveform else nullcontext()
+        with reader,patch.object(self.model,'generate',traced_generate):
             result=generate_transcription(self.model,self.processor,messages,max_new_tokens=max_new_tokens,
                 do_sample=False,device=self.device,dtype=self.dtype)
         assert (observed['prompt_tokens'],observed['generated_tokens'],observed['max_new_tokens']) == (
@@ -71,7 +82,9 @@ class ReleaseDecoder:
         runtime=dict(self.runtime,device=str(self.device),dtype=str(self.dtype))
         if self.device.type=='cuda':
             runtime['peak_cuda_allocated_bytes']=torch.cuda.max_memory_allocated(self.device)
-        return dict(raw_text=result['text'],runtime=runtime,input_sha256=audio_hash,
+        if expected_waveform:
+            assert waveform==expected_waveform
+        return dict(raw_text=result['text'],runtime=runtime,input_sha256=audio_hash,**({'observed_waveform':waveform} if waveform else {}),
                     generation=dict(prompt=prompt_name,prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
                                     do_sample=False,max_new_tokens=max_new_tokens,prompt_tokens=result['prompt_len'],
                                     generated_tokens=result['generated_tokens'],observed=observed),segments=[

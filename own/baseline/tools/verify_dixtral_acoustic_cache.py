@@ -5,6 +5,17 @@ from pathlib import Path
 from dixtral_qa_native import base, root, read, sha, write, check_evaluation
 
 
+def certified_staged_cache():
+    """Require both native-answer checks before reusing an encoder output in the measured setup."""
+    proofs=[read(base/'evidence/inputs'/f'dixtral-acoustic-cache-{mode}.json') for mode in ('verify','reuse')]
+    for proof,mode in zip(proofs,('verify','reuse'),strict=True):
+        assert proof['mode']==mode and proof['audio_cache_sha256']==sha(base/'recipes/dixtral_acoustic_cache.py')
+        assert proof['checkpoint']==read(base/'locks/hub.json')['dixtral']['revision']
+        assert proof['evaluation']['examples']==16 and proof['evaluation']['batch_size']==4
+    for key in ('inputs','outputs_sha256','control_receipt_sha256','token_batches'):
+        assert proofs[0][key]==proofs[1][key]
+
+
 def verify(mode):
     baseline = root / 'outputs/dixtral-native-qa/group-00000'
     candidate = root / 'outputs' / f'dixtral-audio-cache-{mode}-first4'
@@ -45,5 +56,9 @@ def verify(mode):
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode',choices=['verify','reuse'])
-    verify(p.parse_args().mode)
+    p.add_argument('mode',choices=['verify','reuse','check-staged'])
+    mode=p.parse_args().mode
+    if mode=='check-staged':
+        certified_staged_cache()
+    else:
+        verify(mode)

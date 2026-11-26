@@ -33,6 +33,8 @@ def compare(mode):
             assert runtime['seed'] == original['record']['seed'] and sha(path) == runtime['tensor_archive_sha256']
             assert bool(runtime.get('deterministic_algorithms')) == (mode == 'deterministic')
             assert bool(runtime.get('guidance_detail')) == (mode != 'step')
+            if mode=='workspace':
+                assert runtime['cublas_workspace_config']==':4096:8'
             arrays.append(guard.enter_context(np.load(path, allow_pickle=False)))
             records.append(runtime)
         differing_runtime_fields = {'python', 'original', 'original_receipt_sha256', 'tensor_archive_sha256'}
@@ -62,5 +64,5 @@ def compare(mode):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['step', 'gradient', 'deterministic'])
+    parser.add_argument('mode', choices=['step', 'gradient', 'deterministic','workspace'])
     compare(parser.parse_args().mode)

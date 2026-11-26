@@ -1,7 +1,37 @@
 """Compare the same authentic four-question batch in both GPU environments, including recorded token tensors."""
 import argparse
 from pathlib import Path
-from dixtral_qa_native import base,root,pilot,read,sha,write,validate,check_evaluation
+from dixtral_qa_native import audit_completed_groups, base, root, pilot, plan, read, sha, write, validate, check_evaluation
+
+
+def compare_completed():
+    groups, _ = plan()
+    roles = ['primary', 'independent']
+    audits = [audit_completed_groups(role, groups) for role in roles]
+    count = min(len(a['groups']) for a in audits)
+    assert count > 0 and audits[0]['environment'] != audits[1]['environment']
+    comparisons = []
+    for a, b in zip(audits[0]['groups'][:count], audits[1]['groups'][:count], strict=True):
+        assert a['group'] == b['group'] and a['batch_starts'] == b['batch_starts']
+        dirs = [root/'outputs'/p/a['group'] for p in ('dixtral-native-qa','dixtral-native-qa-independent')]
+        manifests = [read(d/'subset.json') for d in dirs]
+        assert manifests[0] == manifests[1]
+        settings = [read(d/'runtime.json') for d in dirs]
+        for key in ('code','checkpoint','configuration','device','inputs','packages'):
+            assert settings[0][key] == settings[1][key], key
+        assert settings[0]['device'] == 'cuda'
+        predictions = [read(d/'decode/test/qa_results.json') for d in dirs]
+        different = [s+i for s in a['batch_starts'] for i in range(4)]
+        different = [index for index, x, y in zip(different, *predictions, strict=True) if x != y]
+        comparisons.append(dict(group=a['group'], primary=a, independent=b, subset_sha256=sha(dirs[0]/'subset.json'),
+                                placement=[v.get('decoder_placement','native') for v in settings],
+                                raw_recordings=manifests[0]['raw_recordings'], differing_question_indices=different))
+    questions = sum(4*len(g['primary']['batch_starts']) for g in comparisons)
+    result = dict(questions=questions, environments=[a['environment'] for a in audits], groups=comparisons,
+                  differing_questions=sum(len(g['differing_question_indices']) for g in comparisons))
+    dest=base/'evidence/inputs'/f'dixtral-native-qa-paired-{questions}.json'
+    write(dest,result)
+    print(dest, result['differing_questions'], [(g['primary']['seconds'],g['independent']['seconds']) for g in comparisons])
 
 
 def inspect(native_control):
@@ -36,5 +66,11 @@ def inspect(native_control):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--with-native-control',action='store_true')
-    inspect(p.parse_args().with_native_control)
+    modes=p.add_mutually_exclusive_group()
+    modes.add_argument('--with-native-control',action='store_true')
+    modes.add_argument('--completed-groups',action='store_true')
+    args=p.parse_args()
+    if args.completed_groups:
+        compare_completed()
+    else:
+        inspect(args.with_native_control)

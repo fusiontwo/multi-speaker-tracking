@@ -37,7 +37,46 @@ def exclusive(path):
         yield
 
 
-def run(speakers, action, follow):
+def link_verified_audio(target, cache, roster, follow):
+    """Replace completed tmpfs copies with atomic links to verified disk copies."""
+    completed=set()
+    released=0
+    with exclusive(target/'link-cache.lock'), tempfile.TemporaryDirectory(dir=target,prefix='.link-') as tmp:
+        while True:
+            before=len(completed)
+            for row in roster:
+                index=row['index']
+                if index in completed:
+                    continue
+                live=target/f'{index:04d}'
+                archived=cache/live.name
+                if not all((d/'manifest.json').is_file() for d in (live,archived)):
+                    continue
+                assert archived.resolve()==archived and live.resolve() in (live,archived)
+                verify(archived,row)
+                verify(live,row)
+                for spec in row['files'].values():
+                    original=live/spec['file']
+                    saved=archived/spec['file']
+                    assert saved.is_file() and not saved.is_symlink()
+                    if original.samefile(saved):
+                        continue
+                    assert not original.is_symlink()
+                    allocated=original.stat().st_blocks*512
+                    link=Path(tmp)/spec['file']
+                    link.symlink_to(saved)
+                    link.replace(original)
+                    assert original.samefile(saved) and sha(original)==spec['sha256']
+                    released+=allocated
+                completed.add(index)
+            if before!=len(completed) or not follow:
+                print(f'{len(completed)}/{len(roster)} verified disk-backed inputs, {released} tmpfs bytes replaced',flush=True)
+            if len(completed)==len(roster) or not follow:
+                return
+            time.sleep(20)
+
+
+def run(speakers, action, follow, limit=None):
     corpus = root/f'data/arraydps/merl-{speakers}mix-test'
     target = corpus.resolve()
     runtime = Path(os.environ['XDG_RUNTIME_DIR']).resolve()
@@ -46,6 +85,8 @@ def run(speakers, action, follow):
     cache = root/f'staging/merl-test-cache/{speakers}mix'
     cache.mkdir(parents=True,exist_ok=True)
     roster = restored_roster(speakers)
+    if action=='link':
+        return link_verified_audio(target,cache,roster[:limit],follow)
     with exclusive(cache/'cache.lock'):
         if action=='restore':
             with exclusive(target/'generation.lock'):
@@ -94,10 +135,13 @@ def run(speakers, action, follow):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('save','restore'))
+    parser.add_argument('action',choices=('save','restore','link'))
     parser.add_argument('--speakers',type=int,required=True,choices=(2,3))
     parser.add_argument('--follow',action='store_true')
+    parser.add_argument('--limit',type=int,help='Check the first N committed inputs when linking cached audio.')
     args=parser.parse_args()
-    if args.follow and args.action!='save':
-        parser.error('--follow requires save')
-    run(args.speakers,args.action,args.follow)
+    if args.follow and args.action=='restore':
+        parser.error('--follow requires save or link')
+    if args.limit is not None and (args.action!='link' or args.limit<1):
+        parser.error('--limit requires link and a positive count')
+    run(args.speakers,args.action,args.follow,args.limit)

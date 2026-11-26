@@ -226,7 +226,15 @@ for p in sorted((root/'outputs').rglob('*')):
         continue
     completed_database = p.suffix=='.sqlite3' and any((p.parent/name).is_file() for name in ('recordings.json','geometry-interrupted.json'))
     if completed_database or p.suffix in ('.h5','.npz','.npy','.pt','.wav','.flac','.zst') or 'per_scene' in p.parts:
-        files.append(dict(file=str(p.relative_to(root)),bytes=p.stat().st_size,sha256=sha(p)))
+        binary=dict(file=relative,bytes=p.stat().st_size,sha256=sha(p))
+        if p.suffix=='.zst' and p.with_suffix('.sha256.json').is_file():
+            source=p.with_suffix('')
+            receipt=json.loads(p.with_suffix('.sha256.json').read_bytes())
+            assert receipt['original']==source.name and receipt['compressed_sha256']==binary['sha256']
+            assert receipt['compressed_bytes']==binary['bytes']
+            if not source.exists():
+                files.append(dict(file=str(source.relative_to(root)),bytes=receipt['original_bytes'],sha256=receipt['original_sha256']))
+        files.append(binary)
 (dest/'output-files.json').write_text(json.dumps(files,indent=2)+'\n')
 print(len(checks),'archive members;',sum('archive' in row for row in checks),'updated members;',
       len(files),'external generated files;',sha(dest/'execution-updates.tar.gz'))

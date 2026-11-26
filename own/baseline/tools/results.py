@@ -736,13 +736,13 @@ if selected('dixtral', True):
             'dixtral-asr-'+key+'-independent' if second else '',notes=note,independent_value=repeat)
 from moss_runs import read_run, targets as moss_targets, matches as moss_matches
 for corpus,dataset,name,mean,condition,note in selected('moss',[
-    ('AISHELL-4','aishell','moss-aishell-2',True,'Table 2, original 8-channel mean','All 10,572 annotated turns and per-speaker partitions match official TextGrids.'),
+    ('AISHELL-4','aishell','moss-aishell-original',False,'Table 2, original 8-channel mean','The official reader ingests the eight-channel source FLAC directly. All 10,572 annotated turns and per-speaker partitions match official TextGrids.'),
     ('Podcast','google','moss-google',False,'Table 2, timestamped prompt','All 25 recordings match Table 1 annotated end-time and speaker statistics.'),
     ('Movies','movies','moss-movies-paper',False,'Table 2, Movies prompt','Mean duration differs from Table 1. 16 of 800 distributed transcripts are empty.'),
     ('Movies','movies','moss-movies-paper',False,'Table 2, Movies prompt, untimed annotation','All 800 audio hashes match the timed release. The two releases differ on normalized text in 3 clips and speaker-attributed content in 5.'),
     ('AliMeeting','alimeeting','moss-ali-mean',False,'Table 2, far-array mean','Paper does not specify AliMeeting input channel or prompt.')]):
     folder=OUT/name
-    second=OUT/('moss-'+dataset+'-independent')
+    second=OUT/(name+'-independent' if dataset=='aishell' else 'moss-'+dataset+'-independent')
     run=read_run(folder,dataset,'moss',mean,untimed='untimed annotation' in condition)
     repeat=read_run(second,dataset,'moss-independent',mean,untimed='untimed annotation' in condition)
     status='NOT_EVALUATED'
@@ -750,7 +750,7 @@ for corpus,dataset,name,mean,condition,note in selected('moss',[
         status='SCORE_MISMATCH' if not moss_matches(run,dataset) else 'AWAITING_INDEPENDENT_RUN'
         if repeat and status=='AWAITING_INDEPENDENT_RUN':
             status='PROTOCOL_UNVERIFIED' if moss_matches(repeat,dataset) else 'INDEPENDENT_MISMATCH'
-        if dataset in ('movies','alimeeting') or (dataset=='aishell' and not mean) or not run['all_valid']:
+        if dataset in ('movies','alimeeting') or not run['all_valid']:
             status='PROTOCOL_UNVERIFIED'
     note+=' Appendix A.2 transforms applied before collaborator scoring. The original Table 2 scoring executable is unconfirmed.'
     if dataset=='google' and run is not None and (BASE/'evidence/inputs/moss-podcast-extent.json').is_file():

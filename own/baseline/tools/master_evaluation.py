@@ -4,11 +4,13 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import sqlite3
 
 FIELDS=('model','checkpoint','dataset','condition')
 NUMBERS=('published','observed','delta','independent_observed','independent_minus_published','absolute_tolerance')
 WORKERS={'ami.py','community_benchmark.py','e2e_diarize_speech.py','phasecoder_rsl_dev.py','spatex_figure2.py',
-         'arraydps_spatial.py','main.py','train.py','moss.py','dicow_bounded_gpu.py'}
+         'arraydps_spatial.py','main.py','train.py','moss.py','dicow_bounded_gpu.py','dixtral_acoustic_cache.py',
+         'dixtral_decoder_offload.py','moss_release_eval.py'}
 EXPECTED=dict(community=12,diarizen=16,dicow=20,nemotron=32,lseend=17,moss=5,spatex=12,dixtral=10,phasecoder=7,arraydps=18)
 
 
@@ -26,7 +28,7 @@ def workers(root):
             if (proc/'comm').read_text().strip()=='pt_data_worker':
                 continue
             script=next((a for a in argv[1:] if a.endswith('.py')),None)
-            if script is None or Path(script).name not in WORKERS:
+            if script is None or Path(script).name not in WORKERS or '--score' in argv:
                 continue
             # Working directories identify Hydra decodes whose output path is absent from argv.
             output_paths=[a.partition('=')[2] for a in argv if a.startswith(
@@ -52,15 +54,21 @@ def candidates(row,out):
         for name in list(named):
             named.update((name+'-native',name.replace('dicow-','dicow-independent-',1).removesuffix('-ctc')+'-native'))
     elif model=='moss':
-        named.update({'AISHELL-4':['moss-aishell-2','moss-aishell-independent'],
+        named.update({'AISHELL-4':['moss-aishell-original','moss-aishell-original-independent'],
                       'AliMeeting':['moss-ali-mean','moss-alimeeting-independent'],
                       'Podcast':['moss-google','moss-google-independent']}.get(ds,()))
     elif model=='phasecoder' and '1.5M' not in condition:
         named.add(row['evidence']+'-independent')
+    elif model=='spatex' and condition.startswith('4ch fixed') and 'fixed-array training' not in condition:
+        degrees=int(condition.split()[-2]) if condition.endswith(' deg') else 0
+        offsets={degrees,-degrees}
+        named.difference_update(('spatex-figure2-cpu','spatex-figure2-cuda'))
+        named.update(f'spatex-figure2-{device}/offset-{offset:+d}' for device in ('cuda','cpu') for offset in offsets)
     elif model=='dixtral':
         if ds=='NSF-QA eval':
+            named.update(('dixtral-native-qa','dixtral-native-qa-independent'))
             if 'summary' in condition:
-                named.update(('dixtral-native-qa','dixtral-native-qa-independent','dixtral-qa-native-batch-1428-cpu'))
+                named.add('dixtral-qa-native-batch-1428-cpu')
         else:
             from dixtral_asr_runs import datasets
             key=next(k for k,v in datasets.items() if v==ds)
@@ -76,6 +84,18 @@ def candidates(row,out):
 
 
 def progress(folder):
+    if folder.parent.name in ('spatex-figure2-cpu','spatex-figure2-cuda') and folder.name.startswith('offset-'):
+        count=sum(1 for _ in (folder/'waveforms').glob('[0-9]'*6+'.npz'))
+        return ('regenerated scenes with saved model waveforms',count) if count else None
+    if folder.name.startswith('nemo-') and (folder/'audio.jsonl').is_file():
+        count=sum(1 for _ in (folder/'rttm').glob('*.rttm'))
+        return ('output RTTMs',count) if count else None
+    if folder.name in ('phase-rsl-dev-fractional','phase-rsl-dev-fractional-independent'):
+        database=folder/'probabilities.sqlite3'
+        if database.is_file():
+            with sqlite3.connect(database.as_uri()+'?mode=ro',uri=True) as db:
+                count=db.execute('SELECT count(*) FROM recordings').fetchone()[0]
+            return 'raw development recordings with saved probabilities',count
     if folder.name.startswith('moss-'):
         # Native outputs use JSON. Early CLI runs use a text file and log per recording.
         stems={p.stem for stem in ('val_*','R8*','L_R*') for ext in ('json','txt')
@@ -125,7 +145,7 @@ def evaluate(rows,root):
                     pids.add(pid)
             evidence=progress(folder)
             if evidence:
-                activity[folder.name]=dict([evidence])
+                activity[str(folder.relative_to(root/'outputs'))]=dict([evidence])
         if legacy=={'FULLY_REPRODUCED'}:
             assert independent
             status='PASS'

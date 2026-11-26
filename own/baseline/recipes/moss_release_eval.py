@@ -16,6 +16,7 @@ parser.add_argument('--start',type=int,default=0)
 parser.add_argument('--count',type=int)
 parser.add_argument('--score',action='store_true')
 parser.add_argument('--channel-mean',action='store_true',help='score original 8-channel AISHELL-4 mean waveforms from moss_aishell.sh')
+parser.add_argument('--aishell-original',action='store_true',help='let the official reader average the eight original AISHELL-4 channels')
 parser.add_argument('--movies-untimed',action='store_true',help='score the same Movies decodes against the publisher\'s untimed reference distribution')
 parser.add_argument('--pilot-score',action='store_true',help='only validate the scorer on the first completed recording')
 parser.add_argument('--device',default='auto')
@@ -41,6 +42,21 @@ def target(row):
     return args.output/(Path(row['file_name']).stem+'.json')
 if args.channel_mean and not (args.dataset=='aishell' and args.score):
     parser.error('--channel-mean requires aishell --score')
+if args.aishell_original and (args.dataset!='aishell' or args.channel_mean):
+    parser.error('--aishell-original requires AISHELL-4 and is incompatible with --channel-mean')
+if args.aishell_original:
+    audit=json.loads((base/'evidence/inputs/moss-aishell-eight-channel-reader.json').read_text())
+    originals={r['published_mono']:r for r in audit['rows']}
+    assert len(originals)==expected and originals.keys()=={Path(row['file_name']).name for row in rows}
+
+def source(row):
+    if args.aishell_original:
+        r=originals[Path(row['file_name']).name]
+        assert r['raw_reader_equals_arithmetic_mean'] and r['direct_flac_reader_f32le_sha256']==r['arithmetic_mean_f32le_sha256']
+        return (root/'data/aishell4/test/wav'/(r['recording']+'.flac'),r['raw_sha256'],
+                dict(frames=r['frames'],f32le_sha256=r['arithmetic_mean_f32le_sha256']))
+    digest=row['sha256'] if args.dataset=='alimeeting' else files['validation/'+row['file_name']]['lfs']['sha256']
+    return folder/row['file_name'],digest,None
 if args.pilot_score and not args.score:
     parser.error('--pilot-score requires --score')
 if args.score:
@@ -57,7 +73,7 @@ if args.score:
         sha={Path(line.split(maxsplit=1)[1]).name:line.split()[0] for line in sha_lines}
     for row in rows:
         pred=target(row)
-        audio=folder/row['file_name']
+        audio,expected_sha,waveform=source(row)
         if args.pilot_score and not args.channel_mean and not pred.exists():continue
         if args.channel_mean:
             stem=names[Path(row['file_name']).name]
@@ -74,13 +90,14 @@ if args.score:
             assert res.get('input_sha256',actual)==actual
         else:
             with audio.open('rb') as stream:actual=hashlib.file_digest(stream,'sha256').hexdigest()
-            expected_sha=row['sha256'] if args.dataset=='alimeeting' else files['validation/'+row['file_name']]['lfs']['sha256']
             assert actual==expected_sha==res['input_sha256'] and res['file_name']==row['file_name']
+            if waveform:assert res['observed_waveform']==waveform
         if args.dataset=='movies':
             assert res['generation']['prompt']=='movies'
         scored.append(DiarizationRow(row['file_name'],str(audio),row['transcription'],res['raw_text']))
         evidence.append(dict(sample=row['file_name'],audio_sha256=actual,prediction_sha256=hashlib.sha256(pred.read_bytes()).hexdigest(),
-                             prediction=pred.name,runtime=res.get('runtime'),generation=res.get('generation')))
+                             prediction=pred.name,runtime=res.get('runtime'),generation=res.get('generation'),
+                             **({'observed_waveform':res['observed_waveform']} if waveform else {})))
         if args.pilot_score:break
     assert len(scored)==(1 if args.pilot_score else expected)
     m=compute_diarization_metrics(scored)
@@ -119,9 +136,8 @@ else:
     prompt_hash=hashlib.sha256(prompt_text.encode()).hexdigest()
     revision=json.loads((base/'locks/hub.json').read_text())['moss']['revision']
     for row in rows[args.start:(args.start+args.count if args.count else None)]:
-        p=folder/row['file_name']
-        sha=hashlib.sha256(p.read_bytes()).hexdigest()
-        expected_sha=row['sha256'] if args.dataset=='alimeeting' else files['validation/'+row['file_name']]['lfs']['sha256']
+        p,expected_sha,waveform=source(row)
+        with p.open('rb') as stream:sha=hashlib.file_digest(stream,'sha256').hexdigest()
         assert sha==expected_sha
         dest=target(row)
         with dest.with_suffix('.decode.lock').open('a') as guard:
@@ -133,13 +149,14 @@ else:
                 assert old['runtime']['python']==sys.executable and old['runtime']['checkpoint']==revision
                 assert generation['prompt']==prompt and generation['prompt_sha256']==prompt_hash
                 assert generation['max_new_tokens']==max_tokens and generation['do_sample'] is False
+                if waveform:assert old['observed_waveform']==waveform
                 continue
             if args.while_process and not Path(f'/proc/{args.while_process}').is_dir():
                 print('Colocated process finished. Verified recordings have been saved.',flush=True)
                 break
             if decoder is None:
                 decoder=ReleaseDecoder(args.device)
-            result=decoder.transcribe(p,max_tokens,prompt)
+            result=decoder.transcribe(p,max_tokens,prompt,expected_waveform=waveform)
             assert result['input_sha256']==sha
             result.update(file_name=row['file_name'])
             temporary=dest.with_suffix('.json.pending')

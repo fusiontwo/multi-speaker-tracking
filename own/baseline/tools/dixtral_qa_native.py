@@ -137,6 +137,18 @@ def validate(folder, starts, python):
         assert (placement['decoder_blocks'],placement['audio_blocks'])==blocks
         assert placement['python']==str(python) and len(placement['batches'])==len(starts)
         assert all(b[key]['shape'][0]==4 for b in placement['batches'] for key in ('tokens','labels'))
+    if 'acoustic_cache' in runtime:
+        from verify_dixtral_acoustic_cache import certified_staged_cache
+        certified_staged_cache()
+        trace=read(folder/'qa-acoustic-cache.json')
+        assert runtime['device']=='cuda' and runtime['acoustic_cache']==trace['mode'] in ('reuse','verify')
+        assert trace['python']==str(python) and len(trace['calls'])==len(starts)
+        assert trace['implementation_sha256']==runtime['acoustic_cache_sha256']==sha(base/'recipes/dixtral_acoustic_cache.py')
+        previous=None
+        for call in trace['calls']:
+            assert call['cache_hit']==(previous==call['key'])
+            assert call['recomputed']==(trace['mode']=='verify' or not call['cache_hit'])
+            previous=call['key']
     config = yaml.safe_load((folder/'hydra/.hydra/config.yaml').read_text())
     train = config['training']
     assert train['train_for_qa'] and train['decode_only'] and train['save_eval_results'] and not train['use_lora']

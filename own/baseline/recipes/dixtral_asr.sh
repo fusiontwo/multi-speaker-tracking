@@ -18,6 +18,12 @@ case "$mode" in
     *) exit 2 ;;
 esac
 py=${DIXTRAL_PYTHON:-"$r/env/dixtral-gpu/bin/python"}
+if [[ ${DIXTRAL_DECODER_PLACEMENT:-} == staged && -z ${DIXTRAL_AUDIO_CACHE+x} && "$mode" == qa &&
+      "$py" == "$r/env/dixtral-gpu/bin/python" && "$out" == "$r"/outputs/dixtral-native-qa/group-* &&
+      -f "$base/evidence/inputs/dixtral-acoustic-cache-reuse.json" ]]; then
+    "$py" "$base/tools/verify_dixtral_acoustic_cache.py" check-staged
+    export DIXTRAL_AUDIO_CACHE=reuse
+fi
 source_dir="$r/src/dixtral"
 export MANIFEST_DIR="$r/data/manifests" MUSAN_ROOT="$r/data" EXPERIMENT_PATH="$out"
 export HF_HUB_OFFLINE=1 WANDB_MODE=disabled HYDRA_FULL_ERROR=1

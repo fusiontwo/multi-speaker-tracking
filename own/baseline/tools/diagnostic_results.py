@@ -74,6 +74,17 @@ def export(evidence):
                 'Author evaluation mask and silence convention unconfirmed',source,mode['active'],
                 repeat['independent'][mode['mode']][field] if repeat else None, repeat_name if repeat else None)
 
+    source = 'phase-rsl-activity-windows.json'
+    if (evidence/'inputs'/source).is_file():
+        r = read(source)
+        assert r['recordings']==80 and r['all_windows']==35064 and len(r['summary'])==4
+        for mode in r['summary']:
+            for field,metric,unit,target in [('MAE_deg','MAE','degrees',11.63),('Acc10_percent','Acc10','percent',82.31)]:
+                add('phasecoder','RSL2019 test',f"250 ms activity coverage, WebRTC mode {mode['mode']}",
+                    80,metric,unit,target,mode['coverage'][field],
+                    'GI-DOAEnet activity fraction applied to PhaseCoder windows; paper mask unverified',
+                    source,mode['coverage']['active'])
+
     dev_name = 'phase-rsl-dev-appendix-directions.json'
     dev_repeat = 'phase-rsl-dev-independent.json'
     if (evidence/'inputs'/dev_name).is_file():
@@ -204,15 +215,19 @@ def export(evidence):
         for condition,field in [('Publisher RTTM','serialized_der'),('Two participant labels','participants_only_der')]:
             add('community','RAMC test',condition+', same serialized prediction and UEM',r['recordings'],'DER','percent',
                 r['published_der'],r[field],'Sensitivity to reference labels and RTTM precision',source)
-    source = 'community-msdwild-rttm-labels.json'
-    if (evidence/'inputs'/source).is_file():
+    for corpus, dataset, count, published in [('msdwild','MSDWild few.val',490,22.8),
+                                               ('alimeeting','AliMeeting test channel 1',20,20.3)]:
+        source = f'community-{corpus}-rttm-labels.json'
+        if not (evidence/'inputs'/source).is_file():
+            continue
         r = read(source)
-        assert r['recordings'] == 490
-        for field, condition in [('collapsed_labels_full_precision', 'Text speaker IDs, unrounded times'),
+        assert r['recordings'] == count
+        for field, condition in [('native','Distinct native IDs, unrounded times'),
+                                 ('collapsed_labels_full_precision', 'Text speaker IDs, unrounded times'),
                                  ('serialized', 'Official RTTM'),
                                  ('distinct_labels_serialized', 'RTTM preserving each distinct speaker')]:
-            add('community', 'MSDWild few.val', condition, r['recordings'], 'DER', 'percent',
-                22.8, r['DER_percent'][field], 'Export diagnostic on the native raw-audio run', source)
+            add('community', dataset, condition, count, 'DER', 'percent', published,
+                r['DER_percent'][field], 'Export diagnostic on the native raw-audio run', source)
     source = 'dixtral-summary-device-pairs-64.json'
     if (evidence/'inputs'/source).is_file():
         r = read(source)

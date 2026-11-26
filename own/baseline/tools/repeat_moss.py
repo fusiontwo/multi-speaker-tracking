@@ -15,38 +15,34 @@ parser.add_argument('--wait-for-podcast-audio',action='store_true',help='Start e
 args=parser.parse_args()
 lock=(root/('moss-movies-repeat.lock' if args.movies else 'moss-repeat.lock')).open('a')
 fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
-jobs={'movies':'moss-movies-paper'} if args.movies else {'google':'moss-google','aishell':'moss-aishell-2','alimeeting':'moss-ali-mean'}
+jobs={'movies':'moss-movies-paper'} if args.movies else {'google':'moss-google','alimeeting':'moss-ali-mean'}
 while jobs:
     for dataset,primary in list(jobs.items()):
-        mean=dataset=='aishell'
         if dataset=='google' and args.wait_for_podcast_audio and not (root/'data/moss-google/validation/metadata.jsonl').is_file():
             continue
-        first=read_run(output/primary,dataset,'moss',mean)
+        first=read_run(output/primary,dataset,'moss')
         if first is None:continue
         dest=output/('moss-'+dataset+'-independent')
-        if read_run(dest,dataset,'moss-independent',mean) is None:
+        if read_run(dest,dataset,'moss-independent') is None:
             with (root/'logs'/(dest.name+'.log')).open('a') as log:
                 def run(cmd):subprocess.run(list(map(str,cmd)),stdout=log,stderr=subprocess.STDOUT,env=env,check=True)
-                if mean:
-                    run(['bash',base/'recipes/moss_aishell.sh',dest]+(['--resume'] if dest.is_dir() else []))
-                else:
-                    batch=32 if dataset=='movies' else 1
-                    podcast_files=[]
-                    if args.wait_for_podcast_audio and dataset=='google':
-                        folder=root/'data/moss-google/validation'
-                        metadata = folder/'metadata.jsonl'
-                        while not metadata.is_file():
+                batch=32 if dataset=='movies' else 1
+                podcast_files=[]
+                if args.wait_for_podcast_audio and dataset=='google':
+                    folder=root/'data/moss-google/validation'
+                    metadata = folder/'metadata.jsonl'
+                    while not metadata.is_file():
+                        time.sleep(30)
+                    podcast_files=[folder/json.loads(line)['file_name'] for line in metadata.read_text().splitlines()]
+                    assert len(podcast_files)==totals['google']
+                for start in range(0,totals[dataset],batch):
+                    if podcast_files:
+                        while not podcast_files[start].is_file():
                             time.sleep(30)
-                        podcast_files=[folder/json.loads(line)['file_name'] for line in metadata.read_text().splitlines()]
-                        assert len(podcast_files)==totals['google']
-                    for start in range(0,totals[dataset],batch):
-                        if podcast_files:
-                            while not podcast_files[start].is_file():
-                                time.sleep(30)
-                        run(['flock',root/'large-gpu.lock',decoder,base/'recipes/scheduled_gpu.py',decoder,
-                             base/'recipes/moss_release_eval.py',dataset,dest,'--start',start,'--count',batch])
-                run([decoder,base/'recipes/moss_release_eval.py',dataset,dest,'--score']+(['--channel-mean'] if mean else []))
-                read_run(dest,dataset,'moss-independent',mean)
+                    run(['flock',root/'large-gpu.lock',decoder,base/'recipes/scheduled_gpu.py',decoder,
+                         base/'recipes/moss_release_eval.py',dataset,dest,'--start',start,'--count',batch])
+                run([decoder,base/'recipes/moss_release_eval.py',dataset,dest,'--score'])
+                read_run(dest,dataset,'moss-independent')
         if dataset=='movies' and read_run(dest,dataset,'moss-independent',untimed=True) is None:
             with (root/'logs'/(dest.name+'.log')).open('a') as log:
                 subprocess.run([decoder,base/'recipes/moss_release_eval.py',dataset,dest,'--score','--movies-untimed'],

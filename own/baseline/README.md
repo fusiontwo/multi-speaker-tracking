@@ -57,7 +57,7 @@ export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
 "$r/env/dicow/bin/python" "$r/src/dicow/inference.py" --dicow-model "$r/models/dicow" --input-folder "$r/src/diarizen/example" --output-folder "$r/outputs/new-dicow-example" --device cpu
 "$r/env/dixtral/bin/python" recipes/dixtral_example.py "$r/outputs/new-dixtral-example"
 "$r/env/moss/bin/python" recipes/moss.py "$r/src/diarizen/example/EN2002a_30s.wav" "$r/outputs/new-moss-example.json"
-bash recipes/moss_aishell.sh "$r/outputs/new-moss-aishell"
+"$r/env/moss/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/new-moss-aishell" --aishell-original
 bash recipes/spatex.sh regenerated
 PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder_example.py "$r/outputs/new-phase-example.npz"
 "$r/env/arraydps/bin/python" recipes/arraydps_prior.py "$r/outputs/new-arraydps-prior.pt"
@@ -284,7 +284,7 @@ python tools/run_community_benchmark.py sdm ihm ramc msdwild ava alimeeting voxc
 "$r/env/community/bin/python" recipes/community_benchmark.py aishell4 "$r/outputs/new-community-aishell"
 "$r/env/dicow-paper/bin/python" recipes/dicow_dataset.py "$r/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz" "$r/outputs/new-dicow-sdm-sessions" --expected 16
 "$r/env/dicow-paper/bin/python" recipes/dicow_dataset.py "$r/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz" "$r/outputs/new-dicow-diar-sessions" --diarization "$r/data/manifests-diar/ami/new.jsonl.gz" --expected 16
-"$r/env/moss/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/new-moss-aishell" --channel-mean --score
+"$r/env/moss/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/new-moss-aishell" --aishell-original --score
 PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder_rsl.py "$r/outputs/new-phase-rsl"
 ```
 
@@ -414,11 +414,11 @@ MOSS v7의 두 입력 지시는 논문 LaTeX에서 추출합니다. Movies 전�
 python tools/verify_moss_paper.py
 "$r/env/moss/bin/python" recipes/moss_release_eval.py google "$r/outputs/new-moss-podcast"
 "$r/env/moss/bin/python" recipes/moss_release_eval.py google "$r/outputs/new-moss-podcast" --score
-MOSS_PYTHON="$r/env/moss-independent/bin/python" bash recipes/moss_aishell.sh "$r/outputs/new-moss-aishell-independent"
-"$r/env/moss-independent/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/new-moss-aishell-independent" --channel-mean --score
+"$r/env/moss-independent/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/new-moss-aishell-independent" --aishell-original
+"$r/env/moss-independent/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/new-moss-aishell-independent" --aishell-original --score
 ```
 
-기본 출력 경로로 실행 중인 AISHELL-4와 Podcast는 `python tools/repeat_moss.py`로 독립 재실행합니다. 각 분할의 첫 채점 기록과 원음 해시를 확인한 뒤 남아 있는 독립 실행을 진행합니다.
+AISHELL-4의 원본 FLAC 20개와 각 녹음의 8채널 평균은 `tools/verify_moss_aishell_audio.py`로 대조합니다. 두 실행 환경은 `moss-aishell-primary`와 `moss-aishell-independent` 작업에서 각자 원본 FLAC를 읽으며, 모델이 실제로 읽은 float32 파형의 SHA-256을 녹음마다 보존합니다. Podcast는 `python tools/repeat_moss.py`로 독립 실행합니다.
 
 `python tools/repeat_moss.py --movies`는 별도 환경에서 Movies의 800개 원음을 한 번씩 디코딩하고 두 공개 주석으로 채점합니다. `python tools/compare_moss_movie_decodes.py --count 146`은 첫 실행에서 5,120토큰을 모두 쓴 녹음까지 두 실행의 텍스트와 생성 길이를 대조합니다. 전체 독립 채점이 끝나면 `python tools/compare_moss_movie_decodes.py`로 800개 녹음의 오디오·출력 해시와 두 주석의 지표를 검증합니다.
 
@@ -945,4 +945,65 @@ DiCoW의 AMI·NOTSOFAR 나머지 조건과 7개 혼합 분할의 예측 화자 �
 bash recipes/speech_after_boot.sh dicow-meetings-primary
 bash recipes/speech_after_boot.sh dicow-aligned-mixtures-primary
 bash recipes/speech_after_boot.sh dicow-all-independent
+```
+
+SPATEX 공개 6초 혼합음의 간섭 발화 대조와 PhaseCoder RSL2019 개발 분할의 원음별 중간 검산은 다음 명령으로 실행합니다.
+
+```bash
+OPENBLAS_NUM_THREADS=1 "$r/env/spatex/bin/python" tools/verify_spatex_demo_interferers.py --pilot
+OPENBLAS_NUM_THREADS=1 "$r/env/spatex/bin/python" tools/verify_spatex_demo_interferers.py
+OPENBLAS_NUM_THREADS=1 "$r/env/spatex/bin/python" tools/verify_spatex_demo_interferers.py --verify-source-extent
+"$r/env/phasecoder-independent/bin/python" tools/verify_phase_dev_repeat.py --progress
+```
+
+Community-1의 AliMeeting 전체 DER에 RTTM 내보내기가 미치는 영향과 Dixtral 공식 네 문항 배치의 두 환경 출력을 검산합니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/community/bin/python" tools/check_community_rttm_labels.py --corpus alimeeting
+"$r/env/dixtral-independent/bin/python" tools/verify_dixtral_staged_pair.py --completed-groups
+"$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_acoustic_cache.py check-staged
+```
+
+ArrayDPS Table 2의 다섯 번째 혼합음에서 역전파의 비결정성을 검사한 실행은 아래와 같습니다. 입력·모델·시드·400단계 설정을 두 환경에 동일하게 적용합니다. 측정한 전체 벤치마크와 별도로 보존하는 대조 실험입니다. [원래 설정의 파형](evidence/inputs/arraydps-table2-0004-same-seed.json) · [결정적 연산을 사용한 파형](evidence/inputs/arraydps-table2-0004-full-deterministic.json)
+
+```bash
+r=$(realpath .artifacts)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+for role in primary independent; do
+    envname=arraydps-gpu
+    trial="$r/outputs/arraydps-table2-primary/0004/trial0"
+    if [[ $role == independent ]]; then
+        envname=arraydps-independent
+        trial="$r/outputs/arraydps-table2-0004-same-seed-independent"
+    fi
+    for mode in workspace deterministic; do
+        option=--cublas-control
+        if [[ $mode == deterministic ]]; then option=--deterministic-control; fi
+        CUBLAS_WORKSPACE_CONFIG=:4096:8 "$r/env/$envname/bin/python" recipes/arraydps_first_step.py \
+            "$r/outputs/arraydps-0004-first-$mode-$role" --trial "$trial" --device cuda \
+            --cuda-memory-fraction .28 --guidance-detail "$option"
+    done
+    CUBLAS_WORKSPACE_CONFIG=:4096:8 "$r/env/$envname/bin/python" recipes/arraydps_spatial.py \
+        "$r/data/arraydps/merl-2mix-test/0004/mix.flac" "$r/outputs/arraydps-0004-full-deterministic-$role" \
+        --speakers 2 --channels 1 2 3 4 --device cuda --seed 200400020 --cuda-memory-fraction .28 --deterministic-control
+done
+for mode in workspace deterministic; do "$r/env/arraydps-independent/bin/python" tools/verify_arraydps_guidance_prefix.py "$mode"; done
+"$r/env/arraydps-independent/bin/python" tools/verify_arraydps_same_seed_pair.py --deterministic-control
+```
+
+RSL2019 원음의 WebRTC 창 중앙 마스크와 250 ms 창의 발화 비율을 대조합니다. 각 명령은 원음과 두 독립 추론 출력을 SHA-256으로 확인합니다.
+
+```bash
+r=$(realpath .artifacts)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/phasecoder-independent/bin/python" tools/verify_phase_rsl_activity_windows.py --pilot
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/phasecoder-independent/bin/python" tools/verify_phase_rsl_activity_windows.py
+```
+
+ArrayDPS의 복구된 시험 입력에는 검증한 디스크 사본을 사용할 수 있습니다. 한 혼합음의 원음·정답 FLAC을 원래 SHA-256과 대조한 뒤, 동일한 내용의 임시 메모리 파일을 디스크 사본으로 연결합니다. NeMo의 검산 작업은 갓 완료된 원음 추론의 공식 점수와 후행확률을 읽어 두 환경의 녹음별 결과를 대조합니다.
+
+```bash
+python tools/cache_arraydps_test_inputs.py link --speakers 2 --limit 1
+bash recipes/speech_after_boot.sh array-verified-input-links
+bash recipes/speech_after_boot.sh nemo-audit
 ```

@@ -29,7 +29,7 @@ def correlate(source, target, offset, start, end):
     return float(x @ y / norm) if norm > 1e-12 else 0.0
 
 
-def validate_candidate(target, candidate):
+def validate_candidate(target, candidate, *, source_overlap=False):
     path = root / 'data/libri-verified' / candidate['file']
     assert sha(path) == candidate['sha256']
     source, sr = sf.read(path)
@@ -37,14 +37,20 @@ def validate_candidate(target, candidate):
     source = signal.sosfilt(band, signal.resample_poly(source, 1, 2))
     # Four milliseconds on either side allows for channel and filter group delays.
     center = 2 * candidate['lag_at_4khz']
+    start = max(0, -center+32) if source_overlap else 0
+    end = min(len(target), len(source)-center-32) if source_overlap else len(target)
+    assert end > start
     rows = []
     for y in target.T:
-        mid = len(y) // 2
+        mid = (start+end) // 2
         offsets = range(center - 32, center + 33)
-        lag = max(offsets, key=lambda offset: abs(correlate(source, y, offset, 0, mid)))
-        rows.append(dict(lag_at_8khz=lag, first_half=correlate(source, y, lag, 0, mid),
-                         held_out_second_half=correlate(source, y, lag, mid, len(y))))
-    return dict(file=candidate['file'], sha256=sha(path), microphones=rows)
+        lag = max(offsets, key=lambda offset: abs(correlate(source, y, offset, start, mid)))
+        rows.append(dict(lag_at_8khz=lag, first_half=correlate(source, y, lag, start, mid),
+                         held_out_second_half=correlate(source, y, lag, mid, end)))
+    result = dict(file=candidate['file'], sha256=sha(path), microphones=rows)
+    if source_overlap:
+        result['input_support_at_8khz'] = [start, mid, end]
+    return result
 
 
 def main():

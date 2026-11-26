@@ -76,19 +76,34 @@ case "$job" in
             wait "$writer"
         done
         ;;
-    array-primary|array-independent|array-score-primary|array-score-independent)
+    array-verified-input-links)
+        for speakers in 2 3; do
+            python -u tools/cache_arraydps_test_inputs.py link --speakers "$speakers" --follow
+        done
+        ;;
+    array-primary|array-independent|array-score-primary|array-score-independent|array-remaining-primary|array-remaining-independent|array-score-remaining-primary|array-score-remaining-independent)
         decoder="$root/env/arraydps-gpu/bin/python"
-        scores="$out/arraydps-table2-scores"
+        score_suffix=""
         if [[ $role == independent ]]; then
             decoder="$root/env/arraydps-independent/bin/python"
-            scores="$out/arraydps-table2-independent-scores"
+            score_suffix="-independent"
         fi
-        folder="$out/arraydps-table2-$role"
-        if [[ $job == array-score-* ]]; then
-            "$decoder" -u recipes/arraydps_spatial_score.py --speakers 2 --trials "$folder" --output "$scores" --wait
-        else
-            "$decoder" -u recipes/arraydps_spatial_benchmark.py --table 2 --python "$decoder" --output "$folder" --verify-restored-inputs "${repeat[@]}"
+        tables=(2)
+        if [[ $job == *-remaining-* ]]; then
+            until [[ -s "$out/arraydps-table2-$role/completed.json" ]]; do sleep 60; done
+            tables=(4 5 7)
         fi
+        for table in "${tables[@]}"; do
+            folder="$out/arraydps-table$table-$role"
+            if [[ $job == array-score-* ]]; then
+                speakers=2
+                if [[ $table == 7 ]]; then speakers=3; fi
+                "$decoder" -u recipes/arraydps_spatial_score.py --speakers "$speakers" --trials "$folder" --output "$out/arraydps-table$table$score_suffix-scores" --wait
+                python tools/results.py --model arraydps
+            else
+                "$decoder" -u recipes/arraydps_spatial_benchmark.py --table "$table" --python "$decoder" --output "$folder" --verify-restored-inputs "${repeat[@]}"
+            fi
+        done
         ;;
     dixtral-primary|dixtral-independent)
         python tools/cache_official_audio.py nsf-audio --flac
@@ -105,6 +120,9 @@ case "$job" in
         python tools/cache_official_audio.py nsf-audio --flac
         python -u tools/run_nemo_latencies.py ali-near sdm ihm nsf-sc "${repeat[@]}"
         python tools/results.py --model nemotron
+        ;;
+    nemo-audit)
+        python -u tools/verify_nemo_public_runs.py --wait --publish-results
         ;;
     nemo-nsf-mhm)
         source_dir="$base/../data/notsofar/raw/benchmark-datasets/eval_set/240825.1_eval_full_with_GT"
@@ -169,21 +187,25 @@ case "$job" in
             nice -n 5 taskset -c 10 python tools/spatex_figure2.py matched-independent
         fi
         ;;
-    moss-aishell-primary)
-        "$root/env/moss/bin/python" -u recipes/moss_aishell.py "$out/moss-aishell-2" --resume
-        "$root/env/moss/bin/python" recipes/moss_release_eval.py aishell "$out/moss-aishell-2" --score --channel-mean
-        ;;
-    moss-ali-primary|moss-ali-independent)
+    moss-aishell-primary|moss-aishell-independent|moss-ali-primary|moss-ali-independent)
         decoder="$root/env/moss/bin/python"
         folder="$out/moss-ali-mean"
+        dataset=alimeeting
+        options=()
         if [[ $role == independent ]]; then
             decoder="$root/env/moss-independent/bin/python"
             folder="$out/moss-alimeeting-independent"
         fi
+        if [[ $job == moss-aishell-* ]]; then
+            dataset=aishell
+            options=(--aishell-original)
+            folder="$out/moss-aishell-original"
+            if [[ $role == independent ]]; then folder="$folder-independent"; fi
+        fi
         for index in {0..19}; do
-            flock "$root/large-gpu.lock" python recipes/scheduled_gpu.py "$decoder" -u recipes/moss_release_eval.py alimeeting "$folder" --start "$index" --count 1
+            flock "$root/large-gpu.lock" python recipes/scheduled_gpu.py "$decoder" -u recipes/moss_release_eval.py "$dataset" "$folder" --start "$index" --count 1 "${options[@]}"
         done
-        "$decoder" recipes/moss_release_eval.py alimeeting "$folder" --score
+        "$decoder" recipes/moss_release_eval.py "$dataset" "$folder" --score "${options[@]}"
         python tools/results.py --model moss
         ;;
     moss-podcast-inputs)

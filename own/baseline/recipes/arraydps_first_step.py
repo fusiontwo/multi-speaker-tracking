@@ -4,6 +4,7 @@ from contextlib import ExitStack
 import hashlib
 import importlib.metadata
 import json
+import os
 from pathlib import Path
 import sys
 from unittest.mock import patch
@@ -20,7 +21,9 @@ parser.add_argument('--trial',type=Path,help='Full original trial receipt to rep
 parser.add_argument('--device',choices=('cpu','cuda'),default='cpu')
 parser.add_argument('--cuda-memory-fraction',type=float)
 parser.add_argument('--guidance-detail',action='store_true',help='Record the two loss gradients inside the first guided score.')
-parser.add_argument('--deterministic-control',action='store_true',help='Run a diagnostic under PyTorch deterministic algorithms.')
+controls=parser.add_mutually_exclusive_group()
+controls.add_argument('--deterministic-control',action='store_true',help='Run a diagnostic under PyTorch deterministic algorithms.')
+controls.add_argument('--cublas-control',action='store_true',help='Set only the cuBLAS workspace condition of the deterministic run.')
 args=parser.parse_args()
 role='readme' if args.release_readme else 'paper'
 trial=args.trial or (ROOT/'outputs/arraydps-author-demo-0001-readme-independent' if args.release_readme else
@@ -39,6 +42,9 @@ device=torch.device(args.device)
 if args.deterministic_control:
     assert args.guidance_detail
     torch.use_deterministic_algorithms(True)
+if args.cublas_control:
+    assert args.guidance_detail and args.device=='cuda' and not torch.are_deterministic_algorithms_enabled()
+    assert os.environ.get('CUBLAS_WORKSPACE_CONFIG')==':4096:8'
 if args.cuda_memory_fraction is not None:
     assert device.type=='cuda' and 0<args.cuda_memory_fraction<=1
     torch.cuda.set_per_process_memory_fraction(args.cuda_memory_fraction)
@@ -154,5 +160,7 @@ if args.trial:
                                  for f in ('t_iss.py','linalg.py','models/__init__.py')},
                  tensor_archive_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     receipt.update(guidance_detail=args.guidance_detail,deterministic_algorithms=torch.are_deterministic_algorithms_enabled())
+    if args.cublas_control:
+        receipt['cublas_workspace_config']=os.environ['CUBLAS_WORKSPACE_CONFIG']
     (args.output/'prefix-runtime.json').write_text(json.dumps(receipt,indent=2)+'\n')
 print(role,[(k,v.shape) for k,v in captured.items()],flush=True)

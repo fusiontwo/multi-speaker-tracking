@@ -27,12 +27,23 @@ def read_run(folder,dataset,environment,mean=False,untimed=False):
     prompt='movies' if dataset=='movies' else 'timestamps'
     prompt_text=json.loads((base/'locks/moss-paper-prompts.json').read_text())['prompts'][prompt]
     revision=json.loads((base/'locks/hub.json').read_text())['moss']['revision']
+    originals={}
+    if dataset=='aishell' and not mean:
+        proof=json.loads((base/'evidence/inputs/moss-aishell-eight-channel-reader.json').read_text())
+        originals={r['published_mono']:r for r in proof['rows']}
+        assert len(originals)==totals['aishell']
     for item in report['inputs']:
         result=folder/item['prediction']
         raw=result.read_bytes()
         assert hashlib.sha256(raw).hexdigest()==item['prediction_sha256']
         record=json.loads(raw)
         assert item['runtime']==record.get('runtime') and item['generation']==record.get('generation')
+        if originals:
+            r=originals[Path(item['sample']).name]
+            waveform=dict(frames=r['frames'],f32le_sha256=r['arithmetic_mean_f32le_sha256'])
+            assert item['observed_waveform']==record['observed_waveform']==waveform
+            assert item['audio_sha256']==r['raw_sha256'] and r['raw_reader_equals_arithmetic_mean']
+            assert record['runtime'] and record['generation']['max_new_tokens']==65536
         if item['runtime']:
             assert item['runtime']['python']==str(root/'env'/environment/'bin/python') and item['runtime']['checkpoint']==revision
             assert record['input_sha256']==item['audio_sha256']

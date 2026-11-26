@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shlex
@@ -82,7 +83,11 @@ def main():
     variant.add_argument('--release-guidance', action='store_true', help='Diagnose the released combined-gradient rule with the paper numeric settings.')
     variant.add_argument('--release-readme', action='store_true', help='Diagnose the published SMS-WSJ README configuration on the supplied observation.')
     parser.add_argument('--cuda-memory-fraction', type=float, help='Optional limit on the CUDA caching allocator.')
+    parser.add_argument('--deterministic-control', action='store_true',help='Diagnose fixed-seed CUDA variability with deterministic kernels.')
     args = parser.parse_args()
+    if args.deterministic_control:
+        assert args.device=='cuda' and os.environ.get('CUBLAS_WORKSPACE_CONFIG')==':4096:8'
+        torch.use_deterministic_algorithms(True)
     if args.cuda_memory_fraction is not None:
         assert args.device == 'cuda' and 0 < args.cuda_memory_fraction <= 1
         torch.cuda.set_per_process_memory_fraction(args.cuda_memory_fraction)
@@ -123,6 +128,9 @@ def main():
                peak_cuda_reserved=torch.cuda.max_memory_reserved() if device.type == 'cuda' else None,
                torch_version=torch.__version__, criterion='mixture reconstruction SNR on channel 1',
                reconstruction_snr=likelihood, estimates_shape=list(result.shape), estimates_sha256=hashlib.sha256(result.tobytes()).hexdigest())
+    if args.deterministic_control:
+        row.update(deterministic_algorithms=torch.are_deterministic_algorithms_enabled(),
+                   cublas_workspace_config=os.environ['CUBLAS_WORKSPACE_CONFIG'])
     (args.output / 'recordings.json').write_text(json.dumps(row, indent=2) + '\n')
     print(json.dumps(row), flush=True)
 
