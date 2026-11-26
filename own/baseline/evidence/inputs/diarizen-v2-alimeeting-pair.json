@@ -1,0 +1,443 @@
+{
+  "model": "diarizen-v2",
+  "revision": "027b3e221b9d81dce2be794084f1dbd3ba2da403",
+  "artifact_sha256": {
+    "diarizen-v2/plda/plda.npz": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255",
+    "diarizen-v2/plda/xvec_transform.npz": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f",
+    "diarizen-v2/pytorch_model.bin": "689a10f0cbde6345b4bf9b1670cf3196488634b34e5b07bea0fe40d508e1196b",
+    "embedding/pytorch_model.bin": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56"
+  },
+  "reference_sha256": "bf8c28f6b349821ed36fa6dad5364716f84a23835df655f89fd8b3d1fe7a7fe9",
+  "runs": [
+    {
+      "name": "diarizen-v2-alimeeting",
+      "environment": "diarizen-gpu",
+      "command": [
+        "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+        "recipes/ami.py",
+        "diarizen-v2",
+        "alimeeting",
+        "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-alimeeting",
+        "--diarizen-batch",
+        "4"
+      ],
+      "score_sha256": "1ef8e2074739da7613934c44f3b03091379505150dc871a046cada6e39ef3488",
+      "der_percent": 10.745007111829901,
+      "raw_inference_log_sha256": {
+        "diarizen-v2-alimeeting.log": "77776c30869992ece8f84accb417f72ffbe37d0a01af43c6a13d58cebd1412e1"
+      },
+      "recordings_sha256": "cd9dcb60bf8ec8cfb27a757cc4d34e56da58437d42cbc7c41bbdbfd7c2e857e5",
+      "recordings_by_device": {
+        "cuda": 20
+      }
+    },
+    {
+      "name": "diarizen-v2-independent-alimeeting",
+      "environment": "diarizen-independent",
+      "command": [
+        "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+        "recipes/ami.py",
+        "diarizen-v2",
+        "alimeeting",
+        "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-alimeeting",
+        "--diarizen-batch",
+        "4"
+      ],
+      "score_sha256": "042e0cc697d068fd61bb9bb4664770ab4728c275cf630278d7bdc77005adec32",
+      "der_percent": 10.744991501039902,
+      "raw_inference_log_sha256": {
+        "diarizen-v2-independent-alimeeting-cpu.log": "3b17b2deaf789a095235694f97c21ee16b68d8580dbe902488ec7a7045a5b78f",
+        "diarizen-v2-independent-alimeeting-gpu-ava.log": "011a3120c9785fe8820d7dc8c0574a21ff453d2805633c2be206a317e6883c77",
+        "diarizen-v2-independent-alimeeting-gpu-tail.log": "d0d8123e717c3f0c0b41c6e414c60ed501b7aaf9bfdbbd36d3296f13a9573129",
+        "diarizen-v2-independent-alimeeting.log": "9ef7ed6396d0e200fd976ca70bf14d29e3683cbcb0c899c5e11e3ca8a6332650"
+      },
+      "recordings_sha256": "1fcaf68846ddbce26852bc162e03c415f348fa2a59bd3d2cd1e9918089392882",
+      "recordings_by_device": {
+        "cpu": 10,
+        "cuda": 10
+      }
+    }
+  ],
+  "identical_outputs": 19,
+  "max_abs_DER_delta_pp": 0.0002947815247758001,
+  "meetings": {
+    "R8002_M8002_MS802": {
+      "input_sha256": "5da68a4177ea6d04c5aba85992dc81b25580e41bb61e57cbfb312ab5905a5627",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 11.27305470038373,
+        "rttm_sha256": "af8021d3a25c0294b34f1af83f8cf3dca0a0ef7a1c5372673288873b52b76d49",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 11.27305470038373,
+        "rttm_sha256": "af8021d3a25c0294b34f1af83f8cf3dca0a0ef7a1c5372673288873b52b76d49",
+        "device": "cpu"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "708a462ce122a988dfb9a0216caefd1eaf6962117771355b40ac7f52d396e7e2",
+      "original_eight_channel_pcm_sha256": "90b819acdc4c2d78acfbb8d12bb3dfc114111778c46ada9bddaa6853da0cba83",
+      "original_wav_sha256": "c6f2bb3d87aef622ec3c9b2239d72d0869459f22e5afc713905ced598f1ebb65"
+    },
+    "R8002_M8003_MS803": {
+      "input_sha256": "c6d8bed0112134df37333de90bdc4ae46ca27de798b357a458ffc840eb1fa9a7",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 15.99729523545322,
+        "rttm_sha256": "2e124d82eaebe41b4aaed356226a4f487d0d3f53714b013beae6c08130bd40a4",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 15.99729523545322,
+        "rttm_sha256": "2e124d82eaebe41b4aaed356226a4f487d0d3f53714b013beae6c08130bd40a4",
+        "device": "cpu"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "726c4fe4fb145c0a4e98d7fc9568af88d91f0621f1f681bbb352f0e5f6e31bed",
+      "original_eight_channel_pcm_sha256": "71d243574fb55b75cae241d493e8059b966de1af40074e50c90864c9355fbe36",
+      "original_wav_sha256": "a1ab345fe92c7e876ad1c933d5e4ea57ec06101ae6a8299d1ec3a6aa1fe145d5"
+    },
+    "R8004_M8005_MS803": {
+      "input_sha256": "fd9d5c49fb95df9cd128242c55afa724db90b53cb67728272d470a481c0ad3b4",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 9.07466449173278,
+        "rttm_sha256": "223f323d942b8a6f3036d8548f599151b858534276f3cb4cde8246b159b6bd04",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 9.07466449173278,
+        "rttm_sha256": "223f323d942b8a6f3036d8548f599151b858534276f3cb4cde8246b159b6bd04",
+        "device": "cpu"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "03cdb797154a75731482da0ac23d26fb18d0169cd8a15e5a83fef8be9e60e2f4",
+      "original_eight_channel_pcm_sha256": "ff0b7e012ee5684c9e050925b4a4cfc0fe0db25cb3834f4afebf4073a61a1370",
+      "original_wav_sha256": "76e4dae86f45138e25ec5a844eec574ec3b36aba09974ae109020c6fafec591f"
+    },
+    "R8004_M8006_MS805": {
+      "input_sha256": "f1c045aa42951bb02e8b0292edf94aece4904d706f051f33e22fd4455045ed7d",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 16.175431066099065,
+        "rttm_sha256": "0654d5971272de76df455ae6dd34355dfad605c28febc1ac81b186b7e816edaf",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 16.175431066099065,
+        "rttm_sha256": "0654d5971272de76df455ae6dd34355dfad605c28febc1ac81b186b7e816edaf",
+        "device": "cpu"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "0b2067fa957968ff6eae30c85b7878f3ed5f0455d01a0ffa77310c324dba300f",
+      "original_eight_channel_pcm_sha256": "42b4761a32817b7d4d893d049dd945944cb87a0058a111c7995c7b891b38c159",
+      "original_wav_sha256": "8c747b5a085bcac7c0e10deb6d881189b5d6e2e2f713e149b382cc363d5da59e"
+    },
+    "R8005_M8007_MS806": {
+      "input_sha256": "c0ec3f07f7a207da89c285d9f175ca3fdeaf9cbd5bd4b239466c2d1935114098",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 16.448802954424277,
+        "rttm_sha256": "115902101c7ed2139c39fdffe83c654801e35252b193946b1ecbc338647f1ece",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 16.448802954424277,
+        "rttm_sha256": "115902101c7ed2139c39fdffe83c654801e35252b193946b1ecbc338647f1ece",
+        "device": "cpu"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "0e1831cb4087ee4e6a150ef1bc0e79617f29408c6605f6e770821b50540457db",
+      "original_eight_channel_pcm_sha256": "4ee364b4105088ef93fd2863c5e70cdd06ba5c392ca674ee275fa6150083ef02",
+      "original_wav_sha256": "339f92983e7c0db778b70598d86ae0d3a212bf2c765792c3e7d82b83bfaf9516"
+    },
+    "R8005_M8008_MS806": {
+      "input_sha256": "85bf2474b9c1ed943e07a5da3ef819c27fa08ee5b3c5bcd0733f19bfa95f934e",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 6.629847683947279,
+        "rttm_sha256": "969489e77554876ff3bc4a7c883de05cfc817f18e532f657c4002fa8df7c17a5",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 6.629847683947279,
+        "rttm_sha256": "969489e77554876ff3bc4a7c883de05cfc817f18e532f657c4002fa8df7c17a5",
+        "device": "cpu"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "73e3d1c80b21bace14251a84dfcb4ca5ca749874f976f75b96dd627e6ca9434c",
+      "original_eight_channel_pcm_sha256": "4410e4d5f85dd14001dfcbad6b885698f672ae46f4d30a4ee14b16b195646aff",
+      "original_wav_sha256": "ec49f76c431a205d651eeedffd0a3bf05fb979559db622c732cef9263f17451e"
+    },
+    "R8005_M8009_MS802": {
+      "input_sha256": "2d32f8a41f80459d1558daad686ce240e941ae95022d5f4422a221b6a37efda9",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 22.235628678053683,
+        "rttm_sha256": "3f921cfde25f0bd68ccffb23438a1c5ac9ff49072ef62917b0aa1aea0df360ea",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 22.235628678053683,
+        "rttm_sha256": "3f921cfde25f0bd68ccffb23438a1c5ac9ff49072ef62917b0aa1aea0df360ea",
+        "device": "cpu"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "fa589bcbb109ea2176dffd18686dd4ecee783c76fabc247e4a6a0b880fa2fe8e",
+      "original_eight_channel_pcm_sha256": "9e6a811d7bbf238d87c803bd998983631961ad0e8b9179631154ecc6950ba2f2",
+      "original_wav_sha256": "6daf68eaf638aab99edea0cce7676b904b60d3d9f5c122f12e0465ff640b592c"
+    },
+    "R8006_M8012_MS803": {
+      "input_sha256": "b950b33ce1d71b16d23c2e9dd63e75325b58b784535276186a1b89be4412c41a",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 17.484924030589898,
+        "rttm_sha256": "686d796d187a308b0e2807a3f03b79ef62a642bb07a9661ad73c1601210507e8",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 17.484629249065122,
+        "rttm_sha256": "adbff3603bc03f5c39a8903fa56a04e54968f9a260a2875c57b9d9cecd69f8a7",
+        "device": "cpu"
+      },
+      "delta_pp": -0.0002947815247758001,
+      "identical_rttm": false,
+      "rttm_turns": {
+        "total": [
+          979,
+          979
+        ],
+        "unmatched_count": [
+          1,
+          1
+        ],
+        "first_unmatched_lines": [
+          [
+            "SPEAKER R8006_M8012_MS803 1 1630.713 0.640 <NA> <NA> 0 <NA> <NA>"
+          ],
+          [
+            "SPEAKER R8006_M8012_MS803 1 1630.733 0.620 <NA> <NA> 0 <NA> <NA>"
+          ]
+        ]
+      },
+      "microphone1_pcm_sha256": "f7e92582e79c939276367228926915162862d3f5790af0bbf3e961839ec312bb",
+      "original_eight_channel_pcm_sha256": "bddcac219b4ac7a45e53fd3d186ddee589cbcbbb3df5ef4f34cd19b13a584125",
+      "original_wav_sha256": "a712f2855ab7f228595c7e3528e90b41352dd3b5890bc103d46ac0b066b89ed9"
+    },
+    "R8008_M8014_MS807": {
+      "input_sha256": "9dd8f26b02b3f91e708065b699bcf36d20a837388356a907d34484407810ea44",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 7.025387398725715,
+        "rttm_sha256": "18bcbf84519e9ce9d09436fd047fb2c316983dd499a09783cff068643be1f2a1",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 7.025387398725715,
+        "rttm_sha256": "18bcbf84519e9ce9d09436fd047fb2c316983dd499a09783cff068643be1f2a1",
+        "device": "cpu"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "5506d7b1cb2ed20095e7fd06ddd067c84e7628a8c912a42e7a0cf0d375c593db",
+      "original_eight_channel_pcm_sha256": "ed6dc76c3a4c5f33890f13d4cb136b48fbc20686547b846c0f05b91c72be89e6",
+      "original_wav_sha256": "ee05cff80668316979976a1ce2b3c69922ed7a14959e51df2b7594a4e97b0323"
+    },
+    "R8008_M8015_MS808": {
+      "input_sha256": "ee6ae11103deea0ce9efe4789f8d48afb1663f1a6c7ac22bb8b4a6aaacbf14b4",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 12.123075015627178,
+        "rttm_sha256": "d4ad53198b3682babcc5085fcd4ca7b46ff1f7a4115b7450b4410d7ab523d596",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 12.123075015627178,
+        "rttm_sha256": "d4ad53198b3682babcc5085fcd4ca7b46ff1f7a4115b7450b4410d7ab523d596",
+        "device": "cpu"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "122e805dd820f7c1a15e2811ddcbf22a3ad20b0b7a37e0fc478715beaea4c592",
+      "original_eight_channel_pcm_sha256": "a0365a7f16f0b28abc021fae91e1d99f993e5efdc8d28a5cb2ac947c9ba3e154",
+      "original_wav_sha256": "702d2ab4f355f172b000f808a0b51d3f68716fc39efd01ef8e7f1152e4dd6b4c"
+    },
+    "R8008_M8016_MS808": {
+      "input_sha256": "8d3586510b2dbd16a0e784bf8cfe8d223c0553dbfae3813885e4d789c8d6b495",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 8.040248543355336,
+        "rttm_sha256": "f80edae7e82fca0edb50d8518192a738ef8fd7af1877d55fe18f48628a23de25",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 8.040248543355336,
+        "rttm_sha256": "f80edae7e82fca0edb50d8518192a738ef8fd7af1877d55fe18f48628a23de25",
+        "device": "cuda"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "9a5cf8d077330a8c1096305f3979ca8960d30d4494ea18a84906925e1f9bc5d7",
+      "original_eight_channel_pcm_sha256": "958242e201659f7bc350d46cd2f2b0a566675a7521f60c0d7362a21e984f17dd",
+      "original_wav_sha256": "982daa191414f983b5b0e6d49555ecbe7a291f3fb45b4a749966f9a2ce561d79"
+    },
+    "R8008_M8017_MS808": {
+      "input_sha256": "6705da352b907afddc376f7246b68986f27850ca6c4251711c8ee6f958313155",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 8.246038355090743,
+        "rttm_sha256": "d0ee73721b65462d6942b39b34f3cadd1efe6d784c76f99b1a416af0e25f25c6",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 8.246038355090743,
+        "rttm_sha256": "d0ee73721b65462d6942b39b34f3cadd1efe6d784c76f99b1a416af0e25f25c6",
+        "device": "cuda"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "dc9f905813712682df2df7baa82800164454eea2464b9e172024941c99b4d5ca",
+      "original_eight_channel_pcm_sha256": "b212fcaaedd34b7fc8a5d73411581b835d4328dad48d6b6c3853ca9824f31780",
+      "original_wav_sha256": "b04ed29cb8c56d87cd183522f8bbe04cc32570ca1d143d500629c28e06cad7a8"
+    },
+    "R8009_M8021_MS810": {
+      "input_sha256": "ae8bdf0a4d5a7fec744de5c1a38231d673494db914ac57bb78a735a89bea037b",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 6.458494850689232,
+        "rttm_sha256": "26f03f07ca54fa741001c45b252adb83443f8186e2e197b2eb225c87356556a0",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 6.458494850689232,
+        "rttm_sha256": "26f03f07ca54fa741001c45b252adb83443f8186e2e197b2eb225c87356556a0",
+        "device": "cuda"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "b75b63b26e8095b79d762ab80eafc346ba8afc58bb3fea83a484cae570ee1f1a",
+      "original_eight_channel_pcm_sha256": "a82a1fedac3a7ad8c07f331f504beb1e7a31429cf398d760697b99318944a589",
+      "original_wav_sha256": "d1d64dd8f1734294defbe1bd75c5d6e97f970df94f68f499183bd8f859611486"
+    },
+    "R8009_M8022_MS810": {
+      "input_sha256": "4b5eea8a67d6d295167fdfd932db4ac79f179a70e4972e05aea54c74be9866a9",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 5.116426507303073,
+        "rttm_sha256": "3d53a29f6bb633760044feafd2bb3c5306c870fd837004961794e598b6a315cd",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 5.116426507303073,
+        "rttm_sha256": "3d53a29f6bb633760044feafd2bb3c5306c870fd837004961794e598b6a315cd",
+        "device": "cuda"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "7f29a82e96cb0aada6a366ae8c083dd771b92fa8a5ee212524339f06ada8a6c0",
+      "original_eight_channel_pcm_sha256": "026a2e478e71ea05ff42fa417d2c210533ece75fd0a948b119109b744eb1be3a",
+      "original_wav_sha256": "adfc7cd6867be53fb8db1b2e26a2681d12a62579b9e5e0c4793600b746e39b95"
+    },
+    "R8009_M8023_MS811": {
+      "input_sha256": "84d33986b56f05cfdcedcb1c5f86635e7a366e036f3717f3a31bbfe35f0108e7",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 5.936209795913807,
+        "rttm_sha256": "c15373a60bc9f47763d62a0651807d90c388342441f80c34c52cbdcca722e5a9",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 5.936209795913807,
+        "rttm_sha256": "c15373a60bc9f47763d62a0651807d90c388342441f80c34c52cbdcca722e5a9",
+        "device": "cuda"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "fe41ec6fec60a1c9c8d36b59ed15d5990dfd5bd80d1cc26b5af75b3f016942d0",
+      "original_eight_channel_pcm_sha256": "e63d2d546cb07d0f6c3706cdc51ddf4c67d2ada890353116895c97afa174a25a",
+      "original_wav_sha256": "02eee5822465d587ee696abbffd0570f002f1f32384d77adb1702b1f4e73cb84"
+    },
+    "R8009_M8024_MS811": {
+      "input_sha256": "92c2f861bc01678dbd701c1647788f808129bc79c194f6b536fad5964d8d5526",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 3.379688473520249,
+        "rttm_sha256": "5c8bc8f2d75d7b8f2273f9b9f93fc8ec58a9ffc01adaf2912da319cba9bed165",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 3.379688473520249,
+        "rttm_sha256": "5c8bc8f2d75d7b8f2273f9b9f93fc8ec58a9ffc01adaf2912da319cba9bed165",
+        "device": "cuda"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "57de03c80a593bb8fc13b9f43b2bfc8f82090872ead6b073927cd1c7f6f62060",
+      "original_eight_channel_pcm_sha256": "3617068199ef40028e03dae530ceecc76c87fe43458a636e731cd2b602e46f6c",
+      "original_wav_sha256": "4eff3281b6cc31b7e88e77071ef1569f3fc185caf2577641401d65bb8b957b90"
+    },
+    "R8009_M8025_MS811": {
+      "input_sha256": "840534d675eb355957b3b6b1f4233a24e54762957105d49e31652c04f020d526",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 4.319299485308862,
+        "rttm_sha256": "d43ba1fdef13133ecc889e490dff2a064e7ee60835434f22d077c6eb630590c3",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 4.319299485308862,
+        "rttm_sha256": "d43ba1fdef13133ecc889e490dff2a064e7ee60835434f22d077c6eb630590c3",
+        "device": "cuda"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "7fdd9838db95ee64743aed6f9fe7563bdbec92e52163120a4bc1f2ee6ad547f3",
+      "original_eight_channel_pcm_sha256": "7b95065cd1307e38add2ef3b486d9a2bfa990d3692b2758871e6eb0a682234be",
+      "original_wav_sha256": "5519489a364a3d204cc03f2320022ec353b8282ce61b6d091cbfcd6908cd94aa"
+    },
+    "R8009_M8026_MS812": {
+      "input_sha256": "e5209ece3682fc57ebe458582275116d27b285143fbbcda2bd57fa43dfaaf420",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 7.320577238298282,
+        "rttm_sha256": "24f2760885430d5cf131c3945a9a0acea6fc3ab5e2a1efed3e861813b6fa9d50",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 7.320577238298282,
+        "rttm_sha256": "24f2760885430d5cf131c3945a9a0acea6fc3ab5e2a1efed3e861813b6fa9d50",
+        "device": "cuda"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "f5741af2871201120069705aa153a4d5af180f9bba44327f73320ff0a10d2d2d",
+      "original_eight_channel_pcm_sha256": "22e8a3e1c97cabd58a9b7e17c3fffc4bb56869d3177a63d8b4a982384cff5783",
+      "original_wav_sha256": "21deeff1779ab3b13ca93bdab2b10cfc739be3c32e2c573afcd237e95dbaf1ef"
+    },
+    "R8009_M8027_MS812": {
+      "input_sha256": "7a9d50ace3c3b1400b84fc9d3874d8ee29de96254999522d60113e5a89021157",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 6.198410105629969,
+        "rttm_sha256": "8d28b5661743b7a94c774bf7c7e76e44d2b8a1a640c5eb1b03ffc43c2876d494",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 6.198410105629969,
+        "rttm_sha256": "8d28b5661743b7a94c774bf7c7e76e44d2b8a1a640c5eb1b03ffc43c2876d494",
+        "device": "cuda"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "efbc74812036cb75ab945ad438d42960be95589a757a4258268d4df383f2d1fc",
+      "original_eight_channel_pcm_sha256": "bd8f133aea2c8b9f89027561d4377b4ae2d0e4766c6941c8b9b422dcef60517f",
+      "original_wav_sha256": "17583ca57b18dafa4157c2da5eb85b2189d59f40031d514100704a67beaca8b2"
+    },
+    "R8009_M8028_MS812": {
+      "input_sha256": "e2d133e9709622f248cdddd9867d96b0fab566873bf166b6052721e8694ff597",
+      "diarizen-v2-alimeeting": {
+        "der_percent": 4.602206720516611,
+        "rttm_sha256": "efd75a6d04a3ceccbeedace701a98e3724b96dee274a98b6c7a3229fb3ce77b5",
+        "device": "cuda"
+      },
+      "diarizen-v2-independent-alimeeting": {
+        "der_percent": 4.602206720516611,
+        "rttm_sha256": "efd75a6d04a3ceccbeedace701a98e3724b96dee274a98b6c7a3229fb3ce77b5",
+        "device": "cuda"
+      },
+      "delta_pp": 0.0,
+      "identical_rttm": true,
+      "microphone1_pcm_sha256": "9199ceb8453603d81e9ee9900cdefa4d01eb2ff08cd3c73b18c1f9d95eea6656",
+      "original_eight_channel_pcm_sha256": "e0415269356b2a019b64c408b82e5277ee9d6474af68f89600749d54c3b57017",
+      "original_wav_sha256": "3f27ae5e7d863834628dcb5915a435f93f1f68993e291edf49a341f6c7d55b56"
+    }
+  }
+}

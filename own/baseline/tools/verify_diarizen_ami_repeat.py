@@ -1,5 +1,6 @@
 """Verify the inputs, outputs and per-recording DER of two complete DiariZen executions."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -127,6 +128,12 @@ for uid, data in sessions.items():
     assert not a.samefile(b)
     data['delta_pp']=data[repeat]['der_percent']-data[primary]['der_percent']
     data['identical_rttm']=data[repeat]['rttm_sha256']==data[primary]['rttm_sha256']
+    if not data['identical_rttm']:
+        turns = [Counter(path.read_text().splitlines()) for path in (a,b)]
+        differences = [turns[0]-turns[1], turns[1]-turns[0]]
+        data['rttm_turns'] = dict(total=[sum(t.values()) for t in turns],
+                                  unmatched_count=[sum(t.values()) for t in differences],
+                                  first_unmatched_lines=[sorted(t.elements())[:4] for t in differences])
     if args.corpus == 'alimeeting':
         data.update({name:value for name,value in roster[uid].items() if name!='sha256'})
 release=json.loads((base/'locks/hub.json').read_text())

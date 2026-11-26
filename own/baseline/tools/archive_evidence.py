@@ -60,7 +60,8 @@ def archive(name,members,baseline):
     return sorted(checks,key=lambda row:row['member'])
 
 members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
-for name in ('diarizen-msdwild-device-handoff.py','diarizen-alimeeting-ava-continuation.py'):
+for name in ('diarizen-msdwild-device-handoff.py','diarizen-alimeeting-ava-continuation.py',
+             'diarizen-aishell4-nsf-continuation.py'):
     handoff = root/'staging'/name
     if handoff.is_file():
         members.append((str(handoff.relative_to(root)),handoff,False))
