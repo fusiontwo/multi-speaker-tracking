@@ -42,11 +42,50 @@ def snapshot(work):
                 packages=packages, shared_python_packages=overlays, shared_cuda_library_links=links)
 
 
-def serving_environment(work):
+cutlass_packages=('nvidia-cutlass-dsl','nvidia-cutlass-dsl-libs-base','nvidia-cutlass-dsl-libs-core',
+                  'nvidia-cutlass-dsl-libs-cu12','nvidia-cutlass-dsl-libs-cu13')
+cutlass_lock=base/'locks/moss-native-cutlass.json'
+
+
+def cutlass_files(work):
+    directory=work/'cutlass-runtime'
+    info=inventory(directory)
+    assert set(info)==set(cutlass_packages) and all(v['version']=='4.8.0' for v in info.values())
+    metadata=next(directory.glob('nvidia_cutlass_dsl-*.dist-info'))
+    pth=directory/'nvidia_cutlass_dsl_packages.pth'
+    lines=(metadata/'METADATA').read_text().splitlines()
+    assert 'Requires-Dist: nvidia-cutlass-dsl-libs-base==4.8.0' in lines
+    assert pth.read_text().strip()=="import sys, os, nvidia_cutlass_dsl; sys.path.insert(0, os.path.join(nvidia_cutlass_dsl.__path__[0], 'dsl_packages'))"
+    impl=directory/'nvidia_cutlass_dsl/dsl_packages/cutlass'
+    assert (impl/'__init__.py').is_file() and (impl/'cute/__init__.py').is_file()
+    return dict(packages=info,pth_sha256=digest(pth),cutlass_sha256=digest(impl/'__init__.py'),
+                cute_sha256=digest(impl/'cute/__init__.py'),base_runtime_lock_sha256=digest(lock))
+
+
+def install_cutlass(work):
+    serving_environment(work)
+    directory=work/'cutlass-runtime'
+    installed=inventory(directory)
+    expected=json.loads(cutlass_lock.read_bytes())['packages']
+    if any(name not in expected or item!=expected[name] for name,item in installed.items()):
+        raise ValueError(f'Existing CUTLASS distributions differ from their recorded versions in {directory}')
+    if installed!=expected:
+        subprocess.run([artifacts/'tools/bin/uv','pip','install','--no-cache','--no-deps','--reinstall','--python',
+                        work/'venv/bin/python','--target',directory,*[name+'==4.8.0' for name in cutlass_packages]],check=True)
+    assert cutlass_files(work)==json.loads(cutlass_lock.read_bytes())
+
+
+def serving_environment(work, with_cutlass=False):
     assert snapshot(work)==json.loads(lock.read_bytes())
+    paths=[checkout,*[work/g for g in groups]]
+    if with_cutlass:
+        assert cutlass_files(work)==json.loads(cutlass_lock.read_bytes())
+        # Python does not process a wheel's .pth when it is outside a site-packages directory.
+        package_dir=work/'cutlass-runtime'
+        paths[:0]=[package_dir/'nvidia_cutlass_dsl/dsl_packages',package_dir]
     return dict(os.environ, PYTHONNOUSERSITE='1', HF_HUB_OFFLINE='1', CUDA_HOME='/usr/local/cuda',
                 PATH='/usr/local/cuda/bin:'+os.environ['PATH'], OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
-                PYTHONPATH=os.pathsep.join(str(p) for p in [checkout,*[work/g for g in groups]]))
+                PYTHONPATH=os.pathsep.join(map(str,paths)))
 
 
 def rebuild(work):
@@ -77,7 +116,7 @@ def rebuild(work):
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action',choices=['record','verify','rebuild','run'])
+    p.add_argument('action',choices=['record','verify','rebuild','run','install-cutlass','run-cutlass'])
     p.add_argument('directory',type=Path)
     p.add_argument('command',nargs=argparse.REMAINDER)
     args=p.parse_args()
@@ -89,9 +128,11 @@ if __name__ == '__main__':
         lock.write_text(json.dumps(contents,indent=2,sort_keys=True)+'\n')
     elif args.action=='rebuild':
         rebuild(work)
+    elif args.action=='install-cutlass':
+        install_cutlass(work)
     elif args.action=='verify':
         assert snapshot(work)==json.loads(lock.read_bytes())
     else:
         assert args.command
         py=str(work/'venv/bin/python')
-        os.execve(py,[py,*args.command],serving_environment(work))
+        os.execve(py,[py,*args.command],serving_environment(work,with_cutlass=args.action=='run-cutlass'))

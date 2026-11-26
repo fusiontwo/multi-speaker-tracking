@@ -52,6 +52,14 @@ def export(evidence):
                 label,'percent',None,scores['first']['native'][key],
                 'Partial corpus, raw inference and scoring in both environments.',source,
                 independent=scores['independent']['native'][key],repeat_source=source)
+    source='lseend-simulation-two-examples.json'
+    if (evidence/'inputs'/source).is_file():
+        check=read(source)
+        assert not check['complete_split'] and len(check['runs'])==2
+        add('lseend','Sim4spk released examples','Native simulated-data test_step, 0.25 s collar, median 11',
+            len(check['records']),'DER','percent',None,check['der_percent'],
+            'Two released raw recordings bearing the test corpus ID. No published score on this pair.',source,
+            scored=check['independent_frames'],independent=check['der_percent'],repeat_source=source)
     source='lseend-ami-figure3-prefix-scores.json'
     if (evidence/'inputs'/source).is_file():
         result=read(source)

@@ -363,7 +363,9 @@ for speakers,target in selected('lseend',enumerate([0.34,2.84,6.25,8.34,11.26,15
     add('lseend',f'Sim{speakers}spk test','500 mixtures, 8 kHz, 0.25 s collar, median filter',
         'DER_percent',target,None,'BLOCKED','',checkpoint=simulated_ckpt,
         notes='Released simulation checkpoint verified. No 500-mixture roster, source offsets and gains, '
-              'or complete author evaluation waves; telephone sources require licensed Switchboard/SRE releases.')
+              'or complete author evaluation waves; telephone sources require licensed Switchboard/SRE releases.'
+              + (' Two published four-speaker WAV/RTTM examples yielded 1.02119% DER in both native test runs '
+                 '(evidence/inputs/lseend-simulation-two-examples.json).' if speakers==4 else ''))
 diarizen_sets=[('AMI SDM','sdm',16,14.0,13.9),('AliMeeting test','alimeeting',20,12.5,10.8),
                ('AISHELL-4 test','aishell4',20,9.8,10.1),('NOTSOFAR-1 SC','nsf',160,17.9,16.7),
                ('MSDWild few.val','msdwild',490,15.6,15.8),('DIHARD3 full','dihard3',259,14.5,14.5),

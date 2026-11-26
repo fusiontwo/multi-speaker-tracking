@@ -17,7 +17,7 @@ base = Path(__file__).resolve().parents[1]
 root = (base / '.artifacts').resolve()
 inputs = base / 'evidence/inputs'
 sys.path.insert(0,str(base/'tools'))
-from moss_serving_runtime import serving_environment
+from moss_serving_runtime import cutlass_lock, serving_environment
 
 
 def read(path):
@@ -29,7 +29,7 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def run(runtime, destination):
+def run(runtime, destination, cutlass=False):
     proof = read(inputs / 'moss-movies-prefix-current.json')
     source = read(inputs / 'moss-serving-ci-sources.json')
     checkout = root / 'src' / ('sglang-omni-' + source['revision'][:12])
@@ -42,7 +42,7 @@ def run(runtime, destination):
     checkpoint = root / 'models/moss/model-00000-of-00001.safetensors'
     weights = read(base / 'locks/hub.json')['moss']
     assert sha(checkpoint) == weights['files'][checkpoint.name]['sha256']
-    environment = serving_environment(runtime)
+    environment = serving_environment(runtime, with_cutlass=cutlass)
     env_python = runtime / 'venv/bin/python'
     destination.mkdir(parents=True, exist_ok=False)
     (destination / 'packages.json').write_bytes(subprocess.check_output(
@@ -63,6 +63,8 @@ def run(runtime, destination):
     provenance = dict(command=command, source_revision=source['revision'], python=str(env_python), packages_sha256=sha(destination/'packages.json'),
                       checkpoint_revision=weights['revision'],checkpoint_sha256=weights['files'][checkpoint.name]['sha256'],
                       source_audio=str(audio), audio_sha256=sha(audio),form=form, hf_control_sha256=sha(inputs/'moss-movies-prefix-current.json'))
+    if cutlass:
+        provenance['cutlass_lock_sha256']=sha(cutlass_lock)
     (destination/'command.json').write_text(json.dumps(provenance, ensure_ascii=False, indent=2)+'\n')
     started = time.monotonic()
     with (destination/'server.log').open('wb') as log, requests.Session() as client:
@@ -109,5 +111,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('runtime',type=Path)
     parser.add_argument('destination',type=Path)
+    parser.add_argument('--cutlass',action='store_true')
     args = parser.parse_args()
-    run(args.runtime.resolve(), args.destination.resolve())
+    run(args.runtime.resolve(), args.destination.resolve(), args.cutlass)

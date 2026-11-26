@@ -1144,3 +1144,37 @@ r=$(realpath .artifacts)
 "$r/env/dixtral-independent/bin/python" tools/dixtral_qa_native.py independent
 "$r/env/dixtral-independent/bin/python" tools/verify_dixtral_staged_pair.py --capacity-group 604
 ```
+
+PhaseCoder 발표판의 RSL2019 그림은 아래 명령으로 arXiv 원본 그림 및 공식 녹음 범주와 대조합니다. 개발 녹음의 두 모델 실행에서 공통으로 처리한 원음과 방향 확률을 검사할 수 있습니다. Nemotron 비교는 0.64초 조건의 장비별 원음·프레임 확률·RTTM을 사용합니다.
+
+```bash
+python tools/verify_phase_rsl_published_embeddings.py --acquire
+python tools/verify_phase_dev_repeat.py --progress
+.artifacts/env/nemotron/bin/python tools/verify_nemo_nsf_microphones.py 0.64
+```
+
+LS-EEND의 두 공개 4화자 예제는 각각의 독립 설치에서 원음과 RTTM을 읽어 공식 합성 평가 진입점으로 추론합니다. 가중치 이름을 복구하기 전 오류 기록과 수정 후 두 결과는 별도 디렉터리에 저장합니다.
+
+```bash
+r=$(realpath .artifacts)
+for e in lseend lseend-independent; do
+    PYTHONPATH="$r/env/$e-lightning-overlay" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+        "$r/env/$e/bin/python" recipes/lseend_sim_examples.py "$r/outputs/new-sim-two-$e" --restore-decoder-names
+done
+"$r/env/lseend/bin/python" tools/verify_lseend_sim_examples.py --runs "$r/outputs/new-sim-two-lseend" "$r/outputs/new-sim-two-lseend-independent" --output "$r/outputs/new-sim-two-verification.json"
+```
+
+공개 합성 예제의 특징과 RTTM 경계, SPATEX unmatched 500개 장면의 마이크 수, MOSS 서빙 환경의 CUDA 라이브러리 복구는 다음 명령으로 확인합니다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/verify_lseend_sim_recipe.py --acquire
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/lseend/bin/python" recipes/lseend_sim_published_boundaries.py
+for n in 1 500; do
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/spatex/bin/python" recipes/spatex_unmatched_geometry_roster.py --count "$n"
+done
+runtime="/dev/shm/moss-serving-pilot-$(id -u)"
+python tools/moss_serving_runtime.py install-cutlass "$runtime"
+python tools/verify_moss_native_startup.py "$runtime"
+flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py python recipes/moss_native_serving_probe.py "$runtime" "$r/outputs/new-moss-native-serving-prefix" --cutlass
+```
