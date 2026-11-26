@@ -75,7 +75,7 @@ SPATEX는 검증한 LibriSpeech test-clean을 `data/libri-verified/LibriSpeech/t
 현재 장비에서는 새로 받은 NSF-QA 원음 160개와 LOCATA Figure 4 기록 5개를 영구 디스크에 원본 바이트 그대로 복구 가능한 zstd 파일로 보존했습니다. 재부팅 후 임시 파일시스템의 원음을 다시 열 때는 다음 명령을 사용합니다. 해시는 공식 LFS 또는 원본 ZIP 구성원과 대조합니다.
 
 ```bash
-python3 tools/cache_official_audio.py nsf-audio
+python3 tools/cache_official_audio.py nsf-audio --flac
 python3 tools/cache_official_audio.py phase-locata-task3
 ```
 
@@ -116,6 +116,19 @@ py="$r/env/phasecoder/bin/python"
 "$py" recipes/phasecoder_rsl_dev_summary.py "$r/outputs/new-phase-rsl-development" --appendix-grid
 ```
 
+PhaseCoder의 독립 실행은 `phasecoder-independent` 환경에서 같은 배포 체크포인트와 마이크 순서를 사용합니다. LOCATA Tasks 1·2의 채점에는 SoundFile이 설치된 별도 환경을 사용합니다. 아래 명령은 첫 실행의 녹음별 출력과 독립 실행에서 새로 생성한 출력을 비교합니다.
+
+```bash
+py="$r/env/phasecoder-independent/bin/python"
+"$py" recipes/phasecoder_release_layout.py locata "$r/outputs/phase-locata-fractional-independent" --fractional-pcm
+"$r/env/community-independent/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/phase-locata-fractional-independent" --appendix-grid
+"$r/env/community-independent/bin/python" tools/verify_phase_repeat.py locata
+"$py" recipes/phasecoder_release_layout.py rsl "$r/outputs/phase-rsl-fractional-independent" --fractional-pcm
+"$py" recipes/phasecoder_rsl_vad_diagnostic.py "$r/outputs/phase-rsl-fractional-independent" --appendix-grid
+"$py" recipes/phasecoder_rsl_spoken_directions.py --run "$r/outputs/phase-rsl-fractional-independent" --appendix-grid --output "$r/outputs/phase-rsl-fractional-independent/conditional.json"
+"$py" tools/verify_phase_repeat.py rsl
+```
+
 ## 논문 설정으로 실행하는 추가 명령
 
 LS-EEND의 공식 Lightning 평가 진입점은 원저자가 지정한 PyTorch Lightning 1.8.2와 CPU용 PyTorch 1.13.0을 사용합니다. 개발·시험 분할마다 최소 600 MiB의 임시 공간을 사용하며 분할별 원음에서 새 8 kHz 입력을 만듭니다. `--test_from_folder`에는 공식 AMI 체크포인트 하나만 들어갑니다.
@@ -134,6 +147,9 @@ export PYTHONPATH="$r/env/lseend-lightning-overlay" OMP_NUM_THREADS=1 OPENBLAS_N
 "$r/tools/bin/uv" pip install --python "$r/env/lseend-independent/bin/python" --no-deps --target "$r/env/lseend-independent-lightning-overlay" -r locks/lseend-lightning-overlay.txt
 for split in test dev; do
     PYTHONPATH="$r/env/lseend-independent-lightning-overlay" "$r/env/lseend-independent/bin/python" recipes/lseend_official_test_step.py --split "$split" --full --output "$r/outputs/new-lseend-native-independent-$split"
+    n=16
+    if test "$split" = dev; then n=18; fi
+    "$r/env/lseend-independent/bin/python" recipes/lseend_oracle_sad.py "$r/outputs/new-lseend-native-independent-$split" "$r/outputs/new-lseend-native-independent-$split-oracle-sad" --expected "$n"
     "$r/env/lseend-independent/bin/python" recipes/lseend_streaming_ami.py "$split"
 done
 ```
@@ -189,6 +205,8 @@ python tools/verify_evidence.py
 
 SGLang 공개 Movies/GoogleTime과 논문 Movies/Podcast의 길이 통계, AISHELL-4 20건의 채널별 PCM 해시 대조가 [MOSS 입력 검증표](evidence/inputs/moss-benchmarks.json)에 있습니다. 실험 호스트는 원음 재다운로드가 가능한 GoogleTime 및 NOTSOFAR close-talk 입력 캐시를 `/dev/shm`에 두었습니다. 각 파일의 영구 다운로드 주소와 해시는 Git의 locks에 보존합니다. 완료한 중간 텐서와 단일채널 파형 중 일부는 zstd로 보존하며, 원본 바이트 SHA-256 일치는 압축 해제로 검증합니다.
 
+NOTSOFAR-1 평가의 원거리 마이크 WAV 160개는 합계 1,920,053,440바이트입니다. 이 재현용 캐시에서 FLAC와 원본 WAV 헤더를 사용해 압축 크기를 1,618,515,159바이트에서 1,063,115,269바이트로 줄였습니다. 160개 모두 복원한 WAV가 배포 SHA-256과 일치하고 이전 zstd 파일의 바이트도 재생성할 수 있음을 검사했습니다. `python tools/cache_official_audio.py nsf-audio`가 캐시의 원음 바이트를 다시 확인하고 필요한 로컬 WAV를 복원합니다. [공식 원음 해시](locks/nsf-audio.json)
+
 Community-1의 공식 benchmark에서 발표 당시 모델 배포본과 원음, RTTM, UEM을 읽어 전체 시험 분할을 실행할 수 있습니다. 다음 두 명령은 첫 실행이 사전 허용 오차를 충족한 분할만 독립 환경에서 반복합니다. 정상 종료한 분할의 CSV 해시를 다시 확인하고 다음 분할로 넘어갑니다.
 
 ```bash
@@ -216,6 +234,8 @@ DiCoW의 회의 단위 실행은 원본 회의 전체와 그 화자를 한 번�
 python tools/run_dicow_primary.py oracle
 python tools/run_dicow_primary.py aligned
 ```
+
+전체 분할의 원음 추론과 오류 수 검증을 마치면 `python tools/repeat_dicow.py`가 별도로 설치한 환경에서 같은 분할을 한 번 더 실행합니다. 두 실행 모두 측정값을 남기며 공개값에 대한 허용 오차는 사전에 정한 기준을 사용합니다.
 
 ```bash
 python tools/fetch_dataset.py locks/ami-dev-ihm.json "$r/data/ami-dev/shards"
@@ -297,6 +317,10 @@ python tools/verify_moss_paper.py
 MOSS_PYTHON="$r/env/moss-independent/bin/python" bash recipes/moss_aishell.sh "$r/outputs/new-moss-aishell-independent"
 "$r/env/moss-independent/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/new-moss-aishell-independent" --channel-mean --score
 ```
+
+기본 출력 경로로 실행 중인 AISHELL-4와 Podcast는 `python tools/repeat_moss.py`로 독립 재실행합니다. 각 분할의 첫 채점 기록과 원음 해시를 확인한 뒤 남아 있는 독립 실행을 진행합니다.
+
+`python tools/repeat_moss.py --movies`는 별도 환경에서 Movies의 800개 원음을 한 번씩 디코딩합니다. 두 공개 주석의 점수는 같은 독립 추론에 연결합니다.
 
 ```bash
 "$r/env/moss/bin/python" tools/verify_moss_movie_references.py

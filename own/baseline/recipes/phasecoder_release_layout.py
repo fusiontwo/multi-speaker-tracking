@@ -19,6 +19,7 @@ parser.add_argument('--odas-frame',action='store_true')
 parser.add_argument('--fractional-pcm',action='store_true')
 parser.add_argument('--plot-clock',action='store_true')
 parser.add_argument('--reuse-pilot',type=Path)
+parser.add_argument('--independent',action='store_true',help='Run every Task 3 waveform in the separate environment.')
 args=parser.parse_args()
 repo=root/'src/phasecoder'
 model=repo/'phasecoder_jax/phasecoder_model.py'
@@ -42,6 +43,10 @@ with tempfile.TemporaryDirectory() as folder:
         extra.append('--plot-clock')
     if args.reuse_pilot:
         extra+=['--reuse-pilot',str(args.reuse_pilot)]
+    if args.independent:
+        if args.corpus!='task3' or args.reuse_pilot:
+            parser.error('--independent requires task3 and fresh waveform inference')
+        extra.append('--independent')
     subprocess.run([sys.executable,str(base/'recipes'/f'phasecoder_{args.corpus}.py'),str(args.output),*extra],
                    env=dict(os.environ,PYTHONPATH=str(temp)),check=True)
 (args.output/'layout.json').write_text(json.dumps(dict(layout='release jnp.repeat',model_sha256=hashlib.sha256(source.encode()).hexdigest(),

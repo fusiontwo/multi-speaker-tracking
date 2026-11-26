@@ -1,30 +1,40 @@
-"""Repeat whole raw AISHELL/Podcast conditions that meet all three Appendix A.2 metrics."""
+"""Measure complete MOSS release benchmarks in the separately installed environment."""
+import argparse
 import fcntl
 import os
 import subprocess
 import time
-from moss_runs import base,root,output,read_run,matches
+from moss_runs import base,root,output,read_run,totals
 
 decoder=root/'env/moss-independent/bin/python'
 env=dict(os.environ,MOSS_PYTHON=str(decoder),HF_HUB_OFFLINE='1',HF_HUB_CACHE=str(root/'hub'),OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1')
-lock=(root/'moss-repeat.lock').open('a')
+parser=argparse.ArgumentParser()
+parser.add_argument('--movies',action='store_true',help='Repeat Movies once and evaluate both distributed reference sets.')
+args=parser.parse_args()
+lock=(root/('moss-movies-repeat.lock' if args.movies else 'moss-repeat.lock')).open('a')
 fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
-jobs={'aishell':'moss-aishell-2','google':'moss-google'}
+jobs={'movies':'moss-movies-paper'} if args.movies else {'aishell':'moss-aishell-2','google':'moss-google'}
 while jobs:
     for dataset,primary in list(jobs.items()):
         mean=dataset=='aishell'
         first=read_run(output/primary,dataset,'moss',mean)
         if first is None:continue
         dest=output/('moss-'+dataset+'-independent')
-        if matches(first,dataset) and not read_run(dest,dataset,'moss-independent',mean):
+        if read_run(dest,dataset,'moss-independent',mean) is None:
             with (root/'logs'/(dest.name+'.log')).open('a') as log:
                 def run(cmd):subprocess.run(list(map(str,cmd)),stdout=log,stderr=subprocess.STDOUT,env=env,check=True)
                 if mean:
                     run(['bash',base/'recipes/moss_aishell.sh',dest])
                 else:
-                    for start in range(25):
-                        run(['flock',root/'large-gpu.lock',decoder,base/'recipes/moss_release_eval.py',dataset,dest,'--start',start,'--count',1])
+                    batch=32 if dataset=='movies' else 1
+                    for start in range(0,totals[dataset],batch):
+                        run(['flock',root/'large-gpu.lock',decoder,base/'recipes/moss_release_eval.py',dataset,dest,'--start',start,'--count',batch])
                 run([decoder,base/'recipes/moss_release_eval.py',dataset,dest,'--score']+(['--channel-mean'] if mean else []))
                 read_run(dest,dataset,'moss-independent',mean)
+        if dataset=='movies' and read_run(dest,dataset,'moss-independent',untimed=True) is None:
+            with (root/'logs'/(dest.name+'.log')).open('a') as log:
+                subprocess.run([decoder,base/'recipes/moss_release_eval.py',dataset,dest,'--score','--movies-untimed'],
+                               stdout=log,stderr=subprocess.STDOUT,env=env,check=True)
+            read_run(dest,dataset,'moss-independent',untimed=True)
         del jobs[dataset]
     if jobs:time.sleep(45)

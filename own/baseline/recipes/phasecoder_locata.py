@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 from phasecoder_frames import azimuth_probabilities, reuse_pilot, LOCATA_NAO_EIGHT
 
 import numpy as np
@@ -21,6 +22,9 @@ manifest=json.loads((corpus/'manifest.json').read_text())
 records=sorted((e for e in manifest if e['file'].endswith('/audio_array_benchmark2.wav')),key=lambda e:e['file'])
 if args.pilot:records=records[:1]
 args.output.mkdir(parents=True,exist_ok=False)
+(args.output/'command.json').write_text(json.dumps(dict(python=sys.executable,argv=sys.argv,pilot=args.pilot,
+    fractional_pcm=args.fractional_pcm,reused_pilot=str(args.reuse_pilot) if args.reuse_pilot else None,
+    manifest_sha256=hashlib.sha256((corpus/'manifest.json').read_bytes()).hexdigest()),indent=2)+'\n')
 net=checkpoint_utils.load_model()
 geometry=phasecoder_model.arbitrary_mic_geometry_embeddings(LOCATA_NAO_EIGHT)
 results=[]

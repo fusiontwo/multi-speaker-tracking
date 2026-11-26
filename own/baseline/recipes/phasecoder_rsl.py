@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 from scipy.io import wavfile
@@ -22,6 +23,10 @@ raw=root/'data/rsl2019-origin'
 manifest=json.loads((raw/'manifest.json').read_text())
 assert manifest['archive_md5']=='dd52ddd1fd51211cbe4919e9ecf7b401' and len(manifest['files'])==80
 args.output.mkdir(exist_ok=False,parents=True)
+run = dict(python=sys.executable, argv=sys.argv, manifest_sha256=hashlib.sha256((raw/'manifest.json').read_bytes()).hexdigest(),
+           pilot=args.pilot, reused_pilot=str(args.reuse_pilot) if args.reuse_pilot else None,
+           fractional_pcm=args.fractional_pcm, odas_frame=args.odas_frame)
+(args.output/'command.json').write_text(json.dumps(run,indent=2)+'\n')
 coord=microphone_positions(args.output,args.odas_frame)
 net=checkpoint_utils.load_model()
 geometry=phasecoder_model.arbitrary_mic_geometry_embeddings(coord)

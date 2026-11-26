@@ -1,4 +1,4 @@
-"""Perform one separate raw evaluation when a verified DiCoW primary run meets its paper target."""
+"""Repeat each complete, verified DiCoW primary run once in its independent environment."""
 import fcntl
 import hashlib
 import json
@@ -13,7 +13,7 @@ segmenter=root/'env/diarizen-independent/bin/python'
 env=dict(os.environ,OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',HF_HUB_OFFLINE='1',PYANNOTE_METRICS_ENABLED='0',TMPDIR='/dev/shm')
 lock=(root/'dicow-repeat.lock').open('a')
 fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
-jobs=[(suffix,n,stem,mask,target) for _,suffix,n,oracle,diar,stem in conditions for mask,target in [(False,oracle),(True,diar)]]
+jobs=[(suffix,n,stem,mask) for _,suffix,n,_,_,stem in conditions for mask in (False,True)]
 
 def logged(log,command,environment=env):
     with (root/'logs'/(log+'.log')).open('a') as stream:
@@ -43,14 +43,13 @@ def prepare_masks(suffix,n,ref,dest):
 
 while jobs:
     pending=[]
-    for suffix,n,stem,mask,target in jobs:
+    for suffix,n,stem,mask in jobs:
         source=primary_path(suffix,mask)
         ref=reference_path(stem)
         score=verify_run(source,ref,n,'dicow-paper',mask)
         if score is None:
-            pending.append((suffix,n,stem,mask,target))
+            pending.append((suffix,n,stem,mask))
             continue
-        if abs(score-target)>.1:continue
         name='dicow-independent-'+suffix+'-'+('diar' if mask else 'oracle')
         dest=root/'outputs'/name
         if verify_run(dest,ref,n,'dicow-independent',mask) is not None:continue
@@ -58,7 +57,7 @@ while jobs:
         if mask:
             aligned=prepare_masks(suffix,n,ref,dest)
             if aligned is None:
-                pending.append((suffix,n,stem,mask,target))
+                pending.append((suffix,n,stem,mask))
                 continue
             cmd.extend(['--diarization',aligned])
         logged(name,cmd)

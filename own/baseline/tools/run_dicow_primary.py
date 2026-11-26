@@ -7,11 +7,15 @@ from dicow_runs import base, conditions, reference_path, root, verify_run
 
 parser = argparse.ArgumentParser()
 parser.add_argument('mode', choices=('oracle', 'aligned-meetings', 'aligned'))
+parser.add_argument('--datasets',nargs='+',choices=[c[1] for c in conditions],
+                    help='Run only these official splits, in the configured evaluation order.')
 args = parser.parse_args()
 mask = args.mode != 'oracle'
 env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1', HF_HUB_OFFLINE='1')
 decoder = root / 'env/dicow-paper/bin/python'
 for _, suffix, n, _, _, stem in conditions:
+    if args.datasets and suffix not in args.datasets:
+        continue
     if args.mode == 'aligned-meetings' and suffix not in ('ami-ihm', 'nsf'):
         continue
     ref = reference_path(stem)

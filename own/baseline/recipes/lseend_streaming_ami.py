@@ -31,6 +31,11 @@ def save(path, data):
     temp.replace(path)
 
 
+def environment_python(executable):
+    path = Path(executable)
+    return str(path.parent.resolve()/path.name)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('split', choices=['dev', 'test'])
@@ -56,16 +61,20 @@ def main():
     release = json.loads((base/'locks/sources.json').read_text())['lseend']['commit']
     module = SOURCE/'streaming_infer_dia.py'
     assert module.read_bytes() == subprocess.check_output(['git', '-C', SOURCE, 'show', release+':LS-EEND/streaming_infer_dia.py'])
-    identity = dict(python=sys.executable, model_commit=release, streaming_module_sha256=sha(module),
+    python = environment_python(sys.executable)
+    identity = dict(python=python, model_commit=release, streaming_module_sha256=sha(module),
                     config_sha256=sha(config_path), checkpoint_sha256=sha(weights), split=args.split,
                     max_speakers=config['max_speakers'], threshold=0.5, median=1,
-                    scorer_sha256=sha(SOURCE/'metrics.py'), command=[sys.executable, str(Path(__file__).resolve()), args.split])
+                    scorer_sha256=sha(SOURCE/'metrics.py'), command=[python, str(Path(__file__).resolve()), args.split])
     assert identity['checkpoint_sha256'] == json.loads((base/'locks/direct.json').read_text())['lseend/ami.ckpt']['sha256']
     device = torch.device('cpu')
     with (out/'.writer.lock').open('a') as guard:
         fcntl.flock(guard, fcntl.LOCK_EX)
         if (out/'command.json').is_file():
-            assert json.loads((out/'command.json').read_text()) == identity
+            previous = json.loads((out/'command.json').read_text())
+            previous['python'] = environment_python(previous['python'])
+            previous['command'][0] = environment_python(previous['command'][0])
+            assert previous == identity
         else:
             save(out/'command.json', identity)
         model = load_model(cfg).to(device)

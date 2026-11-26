@@ -27,6 +27,7 @@ def read(path):
 parser=argparse.ArgumentParser()
 parser.add_argument('output',type=Path)
 parser.add_argument('--pilot',action='store_true')
+parser.add_argument('--independent',action='store_true')
 args=parser.parse_args()
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
@@ -34,8 +35,12 @@ out=args.output.resolve()
 out.mkdir(parents=True,exist_ok=True)
 source_hash=digest(Path(phasecoder_model.__file__))
 score_script=base/'recipes/phasecoder_locata_diagnostic.py'
+score_python=root/'env'/('community-independent' if args.independent else 'community')/'bin/python'
 identity=dict(python=sys.executable,model_source_sha256=source_hash,scorer_sha256=digest(score_script),
               frontend_sha256=digest(base/'recipes/phasecoder_frames.py'),channels=list(range(8)),window_s=.25)
+if args.independent:
+    assert Path(sys.executable).parent.resolve()==(root/'env/phasecoder-independent/bin').resolve()
+    identity.update(independent=True,scorer_python=str(score_python))
 if (out/'configuration.json').is_file():
     assert read(out/'configuration.json')==identity
 else:
@@ -58,7 +63,8 @@ for split,recording in order:
         with tempfile.TemporaryDirectory(dir=os.environ.get('XDG_RUNTIME_DIR'),prefix='locata-task3-') as work:
             scratch=Path(work)
             subprocess.run([root/'env/data/bin/python',base/'tools/prepare_phase_trajectory.py',
-                            '--recording',split+'/'+recording,'--destination',scratch,'--required-time'],check=True)
+                            '--recording',split+'/'+recording,'--destination',scratch,'--required-time',
+                            *(['--locked-members'] if args.independent else [])],check=True)
             assets=read(scratch/(split+'-'+recording+'.json'))
             row,=(r for r in assets if r['file'].endswith('/audio_array_benchmark2.wav'))
             source=scratch/row['file']
@@ -71,7 +77,7 @@ for split,recording in order:
                 assert saved['assets']==assets and digest(probabilities)==saved['sha256']
             else:
                 raw_run=root/'outputs/phase-published-trajectory'
-                reuse=(split,recording)==control and (raw_run/'recordings.json').is_file()
+                reuse=not args.independent and (split,recording)==control and (raw_run/'recordings.json').is_file()
                 if reuse:
                     previous=read(raw_run/'recordings.json')
                     assert previous['audio']==row and previous['model_source_sha256']==source_hash
@@ -87,7 +93,7 @@ for split,recording in order:
                            output=probabilities.name,sha256=digest(probabilities),
                            previous_raw_run='phase-published-trajectory' if reuse else None)
                 receipt.write_text(json.dumps([saved],indent=2)+'\n')
-            subprocess.run([root/'env/community/bin/python',score_script,folder,'--data',scratch,
+            subprocess.run([score_python,score_script,folder,'--data',scratch,
                             '--task3-recording','--appendix-grid'],check=True)
     row,=read(receipt)
     assert row['source'].startswith(f'{split}/task3/{recording}/') and digest(probabilities)==row['sha256']

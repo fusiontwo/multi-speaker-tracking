@@ -256,21 +256,42 @@ for split,label,prior,count,target in [('test','eval','ls-ami-main',16,20.76),('
         status='PROTOCOL_UNVERIFIED' if abs(independent-target)<=.1 else 'INDEPENDENT_MISMATCH'
     add('lseend','AMI '+label,'mixed headsets, 8 kHz, no median filter','DER_percent',target,value,status,folder.name,
         repeat.name if independent is not None else '',notes=note,independent_value=independent)
+def lseend_sad_score(folder,raw,count,split,environment=None):
+    if not (folder/'score.json').is_file():
+        return None
+    record=json.loads((folder/'score.json').read_text())
+    expected=set((ROOT/'src/ami/lists'/(split+'.meetings.txt')).read_text().split())
+    assert record['recordings']==len(record['inputs'])==len(expected)==count
+    assert {r['uid'] for r in record['inputs']}==expected and Path(record['raw_run']).resolve()==raw
+    if environment:
+        assert lseend_native_score(raw,split,count,environment) is not None
+        assert record['python']==str(ROOT/'env'/environment/'bin/python')
+        native={r['uid']:r for r in json.loads((raw/'recordings.json').read_text())}
+    for row in record['inputs']:
+        uid=row['uid']
+        assert row['posterior_sha256']==file_hash(raw/(uid+'.h5'))
+        assert row['output_sha256']==file_hash(folder/(uid+'.h5'))
+        if environment:
+            assert row['raw_sha256']==native[uid]['raw_sha256'] and row['inference_wav_sha256']==native[uid]['pcm_8k_wav_sha256']
+    return record['DER_percent']
+
+
 for split,run,count,target in [('test','ls-ami-main',16,16.66),('dev','ls-ami-dev',18,16.74)]:
-    folder=OUT/(run+'-oracle-sad')
-    value=None
-    if (folder/'score.json').is_file():
-        record=json.loads((folder/'score.json').read_text())
-        assert record['recordings']==len({r['uid'] for r in record['inputs']})==count
-        assert Path(record['raw_run']).resolve()==(OUT/run).resolve()
-        for row in record['inputs']:
-            output=row['uid']+'.h5'
-            assert row['posterior_sha256']==file_hash(OUT/run/output)
-            assert row['output_sha256']==file_hash(folder/output)
-        value=record['DER_percent']
+    raw_primary=OUT/('lseend-native-'+split)
+    folder=OUT/(raw_primary.name+'-oracle-sad')
+    raw_repeat=OUT/('lseend-native-independent-'+split)
+    repeat=OUT/(raw_repeat.name+'-oracle-sad')
+    value=lseend_sad_score(folder,raw_primary,count,split,'lseend')
+    if value is None:
+        folder=OUT/(run+'-oracle-sad')
+        value=lseend_sad_score(folder,OUT/run,count,split)
+    independent=lseend_sad_score(repeat,raw_repeat,count,split,'lseend-independent')
+    status='NOT_EVALUATED' if value is None else 'SCORE_MISMATCH' if abs(value-target)>.1 else 'AWAITING_INDEPENDENT_RUN'
+    if status=='AWAITING_INDEPENDENT_RUN' and independent is not None:
+        status='PROTOCOL_UNVERIFIED' if abs(independent-target)<=.1 else 'INDEPENDENT_MISMATCH'
     add('lseend','AMI '+split,'mixed headsets, 8 kHz, oracle SAD','DER_percent',target,value,
-        'NOT_EVALUATED' if value is None else 'SCORE_MISMATCH' if abs(value-target)>.1 else 'AWAITING_INDEPENDENT_RUN',
-        folder.name,notes='Table VII. Interval-aligned oracle SAD on the freshly inferred complete-split posteriors.')
+        status,folder.name,repeat.name if independent is not None else '',independent_value=independent,
+        notes='Table VII. Interval-aligned oracle SAD on the freshly inferred complete-split posteriors.')
 for corpus,ref,ckpt,settings in [('CALLHOME Part 2',12.11,'ch','8 kHz, 0.25 s collar, median filter'),
          ('DIHARD II eval',27.58,'dih2','8 kHz, no median filter'),('DIHARD III eval',19.61,'dih3','8 kHz, no median filter')]:
     digest=json.loads((BASE/'locks/direct.json').read_text())[f'lseend/{ckpt}.ckpt']['sha256']
@@ -574,7 +595,7 @@ for corpus,dataset,name,mean,condition,note in [
     folder=OUT/name
     second=OUT/('moss-'+dataset+'-independent')
     run=read_run(folder,dataset,'moss',mean,untimed='untimed annotation' in condition)
-    repeat=read_run(second,dataset,'moss-independent',mean) if mean or dataset=='google' else None
+    repeat=read_run(second,dataset,'moss-independent',mean,untimed='untimed annotation' in condition) if dataset in ('aishell','google','movies') else None
     status='NOT_EVALUATED'
     if run:
         status='SCORE_MISMATCH' if not moss_matches(run,dataset) else 'AWAITING_INDEPENDENT_RUN'
@@ -595,7 +616,7 @@ for corpus,suffix,n,ref,diar,stem in conditions:
         val=verify_run(folder,reference_path(stem),n,'dicow-paper',mask)
         rep=verify_run(second,reference_path(stem),n,'dicow-independent',mask)
         status='NOT_EVALUATED' if val is None else 'SCORE_MISMATCH' if abs(val-t)>.1 else 'AWAITING_INDEPENDENT_RUN'
-        if rep is not None and status=='AWAITING_INDEPENDENT_RUN':
+        if rep is not None:
             if mask:
                 provenance=json.loads((second/'mask-origin.json').read_text())
                 proof=Path(provenance['source_command'])
@@ -603,7 +624,8 @@ for corpus,suffix,n,ref,diar,stem in conditions:
                 assert file_hash(proof)==provenance['source_command_sha256']
                 assert file_hash(Path(provenance['manifest']))==provenance['manifest_sha256']
                 assert json.loads((second/'cutsets.json').read_text())['diar']==provenance['manifest_sha256']
-            status='FULLY_REPRODUCED' if abs(rep-t)<=.1 else 'INDEPENDENT_MISMATCH'
+            if status=='AWAITING_INDEPENDENT_RUN':
+                status='FULLY_REPRODUCED' if abs(rep-t)<=.1 else 'INDEPENDENT_MISMATCH'
         add('dicow',corpus,condition+' tcpWER, 5 s collar','tcpWER_percent',t,val,status,folder.name,
             second.name if rep is not None else '',independent_value=rep,
             notes='Training repository beam=5 CTC=0.2. Demo outputs are ineligible.')
@@ -635,6 +657,8 @@ for model in ['community','diarizen','dicow','nemotron','lseend','moss','spatex'
     unverified=sum(any(r['status']=='PROTOCOL_UNVERIFIED' for r in group) for group in subsets.values())
     summary.append(dict(model=model,units=len(subsets),units_with_any_full_split_measurement=sum(
         any(r['observed'] is not None for r in group) for group in subsets.values()),
+        units_with_all_metrics_measured_twice=sum(all(r['observed'] is not None and r['independent_observed'] is not None
+            for r in group) for group in subsets.values()),
         fully_reproduced_units=complete,has_fully_reproduced_unit=bool(complete),all_tracked_units_fully_reproduced=bool(subsets and complete==len(subsets)),
         blocked_units=blocked,mismatched_units=mismatched,protocol_unverified_units=unverified,pending_units=pending,
         paper_or_release_status='BLOCKED' if blocked else 'ALL_TRACKED_UNITS_REPRODUCED' if complete==len(subsets) and subsets else 'NOT_DEMONSTRATED'))
@@ -646,9 +670,11 @@ details = ', '.join(f"{model_names[m['model']]} {m['fully_reproduced_units']}개
 count = sum(m['fully_reproduced_units'] for m in successful)
 total_units = sum(m['units'] for m in summary)
 complete_models = sum(m['all_tracked_units_fully_reproduced'] for m in summary)
+measured_twice = sum(m['units_with_all_metrics_measured_twice']>0 for m in summary)
 intro = (f"{len(summary)}종 중 **{len(successful)}종에서 대표 벤치마크를 한 조건 이상 독립 재현**했습니다. "
          f"독립 재현 조건은 총 {count}개입니다." + (f" ({details})" if details else "") +
-         f" 모델별 수치는 아래에, {total_units}개 조건의 {len(rows)}개 지표는 [전체 실측표](evidence/results.csv)에 있습니다. "
+         f" 주 결과표에서 한 조건 이상의 모든 지표에 독립 실측값이 있는 모델은 {measured_twice}종입니다. "
+         f"{total_units}개 조건의 {len(rows)}개 지표는 [전체 실측표](evidence/results.csv)에 있습니다. "
          f"현재 각 모델에서 추적하는 논문·배포표 전체를 통과한 모델은 {complete_models}종입니다.")
 report = BASE/'REPORT.md'
 content = report.read_text()

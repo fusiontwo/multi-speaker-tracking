@@ -3,7 +3,7 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [추가·갱신된 실행 기록](evidence/execution-updates.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-10종 중 **3종에서 대표 벤치마크를 한 조건 이상 독립 재현**했습니다. 독립 재현 조건은 총 13개입니다. (Community-1 2개, DiariZen 4개, Nemotron 7개) 모델별 수치는 아래에, 135개 조건의 357개 지표는 [전체 실측표](evidence/results.csv)에 있습니다. 현재 각 모델에서 추적하는 논문·배포표 전체를 통과한 모델은 0종입니다.
+10종 중 **3종에서 대표 벤치마크를 한 조건 이상 독립 재현**했습니다. 독립 재현 조건은 총 13개입니다. (Community-1 2개, DiariZen 4개, Nemotron 7개) 주 결과표에서 한 조건 이상의 모든 지표에 독립 실측값이 있는 모델은 4종입니다. 135개 조건의 357개 지표는 [전체 실측표](evidence/results.csv)에 있습니다. 현재 각 모델에서 추적하는 논문·배포표 전체를 통과한 모델은 0종입니다.
 <!-- /reproduction-summary -->
 
 ## 모델별 대표 측정값
@@ -16,16 +16,22 @@
 | DiariZen | AMI SDM 16개, 2화자 겹침 체크포인트, DER | 14.0 | 13.98722 | −0.01278 | 13.98722 | 전체 원음·공식 채점 통과 |
 | DiCoW v3.3 Turbo | LibriSpeechMix 2화자 2,620개, 입력 화자 마스크 DER | 13.2 | 13.19 | −0.01 | | 구성요소 측정. 최종 전사 지표 tcpWER는 진행 중 |
 | NVIDIA Nemotron 3 Diarization | AMI 혼합 헤드셋 16개, 30.4초, DER | 9.25 | 9.25659 | +0.00659 | 9.25659 | 전체 원음·화자 수 지표까지 통과 |
-| LS-EEND | AMI 시험 16개, DER | 20.76 | 21.21262 | +0.45262 | | 공식 Lightning 경로에서도 같은 이진 판정. 허용 오차 초과 |
+| LS-EEND | AMI 시험 16개, DER | 20.76 | 21.21262 | +0.45262 | 21.21262 | 공식 Lightning 두 설치에서 전체 로짓 일치. 논문과의 차이가 허용 오차 초과 |
 | MOSS-Transcribe-Diarize | Movies 800개, CER / cpCER | 6.36 / 12.76 | 8.18927 / 15.85579 | +1.82927 / +3.09579 | | 전체 원음 추론. 공개 주석과 논문 평가 집합의 일치 여부 미확정 |
 | SPATEX | 2–8채널 matched, 새로 생성한 500개 장면, SI-SNRi | 14.23 | 14.41370 | +0.18370 | | 동일 장면 확인 불가. 진단 비교 |
 | Dixtral (QA) | NSF-QA 요약 758건, ROUGE-L | 41.4 | 38.27549 | −3.12451 | | 원음 160개 전체. 별도 3종 QA 정확도는 저자 판정 자료가 필요 |
-| PhaseCoder | LOCATA Task 3 원음 8개, 외부 발화 마스크 적용 MAE | 9.85 | 12.58482 | +2.73482 | | 저자의 발화 마스크와 집계 방식 미확정. 진단 비교 |
+| PhaseCoder | LOCATA Task 1·2 원음 31개, 단일 화자 구간 MAE / Acc@10 | 7.44 / 86.96 | 7.92262 / 84.74206 | +0.48262° / −2.21794%p | 7.92262 / 84.74206 | 두 환경에서 일치. 공개 녹음 목록과 논문에 기재된 화자 수가 다름 |
 | ArrayDPS | Spatialized WSJ0-2Mix 3,000개, 분리 전 혼합음 SDR | 0.2 | 0.15864 | −0.04136 | | 입력 기준값 검증. 전체 분리 출력 지표는 진행 중 |
 
 [DiCoW 중간 지표](evidence/inputs/dicow-diarization-intermediates.json) · [SPATEX 장면 대조](evidence/inputs/spatex-published-scenes.json) · [PhaseCoder 구간별 평가](evidence/inputs/phase-locata-task3-full.json) · [ArrayDPS 입력 검증](evidence/inputs/arraydps-2mix-unprocessed.json)
 
 Community-1의 RAMC 43개 원음에서 공식 채점기의 DER은 20.63320%로 공개 20.8%와 −0.16680%p 차이였습니다. 같은 예측을 RTTM에서 다시 읽으면 20.63426%였습니다. 같은 평가 시간 구간에서 정답의 실제 참가자 두 명만 남기면 20.84980%로 변했습니다. 배포 RTTM의 세 번째 ID는 음악·웃음 등을 포함한 2,358개 구간을 가리킵니다. 원저자가 그 ID를 포함했는지 확인되지 않아 이 조건은 `PROTOCOL_UNVERIFIED`입니다. [녹음별 결과·정답·평가 구간 해시](evidence/inputs/community-ramc-reference-control.json) · [공개 점수](https://huggingface.co/pyannote/speaker-diarization-community-1)
+
+LS-EEND의 AMI 시험 16개와 개발 18개를 별도 Python 환경과 별도 Lightning 설치에서 원음부터 다시 실행했습니다. 8 kHz 변환 파일의 해시가 녹음별로 같았습니다. 시험 326,232프레임의 화자별 로짓 1,304,928개와 개발 348,011프레임의 로짓 1,392,044개에서 두 실행 간 최대 절대 차이는 0이었습니다. 두 환경 모두 시험 DER은 21.21262%(논문 20.76%, +0.45262%p), 개발 DER은 21.56797%(논문 20.97%, +0.59797%p)였습니다. [시험 검산](evidence/inputs/lseend-native-independent-test.json) · [개발 검산](evidence/inputs/lseend-native-independent-dev.json)
+
+같은 두 LS-EEND 실행에서 각각 추론한 후행확률에 논문 Table VII의 정답 발화 활동(oracle SAD)을 적용했습니다. 두 환경 모두 시험은 17.59739%(논문 16.66%, +0.93739%p), 개발은 17.92184%(논문 16.74%, +1.18184%p)였습니다. 두 환경의 최종 화자 판정은 전부 일치했습니다. Lightning과 모델 직접 호출을 비교하면, 모든 화자 확률이 0.5 이하인 발화 구간에 화자 한 명을 배정하는 단계에서 시험 3프레임·개발 2프레임의 화자 선택이 달랐습니다. [시험에서 달라진 프레임의 확률과 화자](evidence/inputs/lseend-oracle-comparison-test.json) · [개발 검산](evidence/inputs/lseend-oracle-comparison-dev.json)
+
+PhaseCoder의 LOCATA 정적 평가에서는 공식 원음 31개, 771개 구간의 38개 클래스 확률 29,298개가 독립 실행과 모두 일치했습니다. 마이크에서 한 화자만 발화하고 위치 추적이 유효한 구간은 개발 56개, 평가 270개였습니다. 두 분할에 같은 비중을 주면 MAE 7.92262°, Acc@10 84.74206%였습니다. 논문은 Task 2에 두 화자 녹음 14개를 명시합니다. 공개된 Task 2 원음과 화자별 위치·발화 주석에서는 2명 발화 5개, 3명 발화 6개, 4명 발화 4개를 확인했습니다. 저자가 선택한 녹음과 구간이 미확정이어서 정확한 논문 조건은 `BLOCKED`입니다. [원음별 출력과 화자 수·독립 점수](evidence/inputs/phase-locata-independent.json) · [논문 4.1절](https://arxiv.org/abs/2601.21124v2)
 
 Nemotron AMI 혼합 헤드셋 0.64초 조건의 두 독립 실행에서 16개 회의의 DER은 9.59215%였습니다. NVIDIA 배포표의 9.62%와 −0.02785%p 차이입니다. 화자 수 정확도 81.25%, MAE 0.1875도 배포표와 일치했습니다. 프레임 출력 38,044,800개와 16개 RTTM 파일이 두 실행에서 모두 같았습니다. 0.64초는 배포표에 추가된 지연 조건입니다. [독립 원음 추론 비교](evidence/inputs/nemo-ihm-0.64-repeat-frames.json)
 
@@ -82,7 +88,7 @@ PhaseCoder의 입력과 방위각 변환을 독립 음원으로 점검했습니�
 
 같은 그림의 예측점 55개 중 51개는 160 ms 간격 시각에서 가로 한 픽셀 안에 있었습니다. 해당 원음을 새로 추론하면서 250 ms 입력창의 시작·중앙·끝을 각각 이 시각에 맞춘 결과, 그림과의 평균 각도 차이는 8.65°·16.88°·16.69°였습니다. 그림 판독 정밀도 0.2° 이내의 점은 각각 20·19·21개였고, 전체 클래스 최댓값이 무음인 점은 45·45·47개였습니다. 공식 음성 활동 정답에서 해당 시각에 발화가 있는 점은 45개였습니다. 그림에 표시할 프레임을 고르는 저자 규칙은 확인되지 않았습니다. [51개 시각별 예측과 음성 활동](evidence/inputs/phase-figure4-clock.json)
 
-PhaseCoder의 배포 마이크 순서와 부록의 방위각 격자를 적용해 RSL2019 시험 녹음 80개의 35,064개 구간을 처리했습니다. 외부 발화 검출기 WebRTC의 0·1·2·3 모드에서 발화로 판정한 구간의 각도 MAE는 각각 19.68°·17.97°·15.29°·10.99°, Acc@10은 70.40%·72.60%·76.19%·83.21%였습니다. 논문의 11.63°와 82.31%를 함께 충족한 모드는 없습니다. [80개 녹음의 방위각과 채점 결과](evidence/inputs/phase-rsl-appendix-directions.json)
+PhaseCoder의 배포 마이크 순서와 부록의 방위각 격자를 적용해 RSL2019 시험 원음 80개를 두 환경에서 모두 추론했습니다. 35,064개 구간의 클래스 확률 1,332,432개와 마스크 320개의 해시가 두 실행에서 같았습니다. WebRTC 0·1·2·3 모드에서 각도 MAE는 각각 19.68°·17.97°·15.29°·10.99°, Acc@10은 70.40%·72.60%·76.19%·83.21%였습니다. 논문값은 11.63°와 82.31%입니다. 논문에서 실제 사용한 발화 마스크는 미확정입니다. [공개값과 모드별 실측 차이](evidence/diagnostic-results.csv) · [독립 추론 비교](evidence/inputs/phase-rsl-independent.json)
 
 LOCATA Task 1·2에서는 배포 원음에서 단일 화자가 활동한 250 ms 구간 중심 326개를 확인했습니다. 논문처럼 개발·평가 분할에 같은 가중치를 주고 발화 구간의 방향 클래스 37개를 비교한 진단값은 MAE 7.92262°, Acc@10 84.74206%입니다. 논문값 7.44°와 86.96%에 비해 +0.48262°, −2.21794%p 차이입니다. 공식 배포에는 Task 2가 15개, 논문에는 14개입니다. 정확한 평가 대상과 발화 마스크가 확인될 때까지 두 데이터셋의 판정은 `BLOCKED`입니다. [분할별 프레임 수와 계산 결과](evidence/inputs/phase-locata-appendix-directions.json)
 
@@ -226,7 +232,7 @@ Dixtral의 공개 평가 주석 파일 81개와 마이크별 원음 160개를 �
 
 Dixtral Table 4에서 실제로 평가한 세 질문 유형을 배포 주석과 두 기기에 적용하면 내용 8,924건, 감정 2,304건, 성별 884건입니다. 각 유형의 첫 질문을 원음에서 직접 디코딩한 뒤 화자·질문·참조·오디오 해시를 다시 대조했습니다. 전체 정확도 산출에는 논문의 Gemini 2.5 Flash 판정 프롬프트와 정확한 평가 문항 목록이 필요합니다. [3개 질문 실행 검증](evidence/inputs/dixtral-table4-qa-pilot.json) · [저자 저장소의 판정 자료 조사](evidence/inputs/dixtral-judge-assets.json)
 
-Community-1의 AliMeeting 입력 검사에서 마이크 1의 PCM을 원본 8채널 전체의 해시와 비교하던 오류를 수정했습니다. 첫 회의 R8002_M8002_MS802에서 저자 원본 WAV의 해시를 다시 검증하고 마이크 1을 추출했습니다. 그 PCM이 실제 추론용 FLAC와 일치하고, 수정된 입력 검사에서 같은 회의를 열 수 있음을 확인했습니다. [수정 전 예외와 수정 후 첫 입력 검산](evidence/inputs/community-alimeeting-channel1-pilot.json)
+Community-1의 AliMeeting 입력 검사에서 마이크 1의 PCM을 원본 8채널 전체의 해시와 비교하던 오류를 수정했습니다. 첫 회의에서 수정 사항을 검산한 뒤, 발행처의 9,555,497,666바이트 아카이브 전체를 SHA-256과 CRC64로 검증했습니다. 시험 원음 20개에서 추출한 마이크 1의 PCM 총 620,727,557샘플이 추론용 FLAC와 모두 일치했고, 공식 벤치마크의 입력 로더가 20개를 모두 열었습니다. [최소 샘플의 수정 전후 비교](evidence/inputs/community-alimeeting-channel1-pilot.json) · [20개 원음·채널별 해시](evidence/inputs/alimeeting-microphone1.json)
 
 PhaseCoder RSL2019 개발 음원에서는 14,876개 녹음, 119,803개 구간을 추론한 다음 2채널 WAV를 만났습니다. `RSL_100_210_F001_30.wav`의 크기는 98,247샘플 × 2채널입니다. 재개 코드는 네 마이크의 원음이 없는 파일을 별도로 기록합니다. 이미 처리한 구간은 원음 해시를 대조한 뒤 건너뜁니다. [중단 시점과 처리된 녹음 목록](evidence/inputs/rsl-dev-stereo-interruption.json) · [재개 전후 파일 하나에서의 출력 대조](evidence/inputs/rsl-dev-coverage-pilot.json)
 

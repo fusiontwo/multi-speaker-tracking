@@ -11,11 +11,14 @@ def export(evidence):
     def read(name):
         return json.loads((evidence/'inputs'/name).read_text())
 
-    def add(model, dataset, condition, count, metric, units, published, observed, scope, source, scored=None):
+    def add(model, dataset, condition, count, metric, units, published, observed, scope, source, scored=None,
+            independent=None, repeat_source=None):
         rows.append(dict(model=model,dataset=dataset,condition=condition,recordings=count,
                          scored_items=scored,metric=metric,units=units,published=published,observed=observed,
                          observed_minus_published=None if observed is None else observed-float(published),
-                         scope=scope,source='inputs/'+source))
+                         independent_observed=independent,
+                         independent_minus_published=None if independent is None else independent-float(published),
+                         scope=scope,source='inputs/'+source,independent_source='inputs/'+repeat_source if repeat_source else None))
 
     source = 'dicow-diarization-intermediates.json'
     for r in read(source):
@@ -39,20 +42,44 @@ def export(evidence):
     source = 'phase-rsl-appendix-directions.json'
     r = read(source)
     assert r['recordings']==80 and r['all_windows']==35064
+    repeat_name = 'phase-rsl-independent.json'
+    repeat = read(repeat_name)['metrics'] if (evidence/'inputs'/repeat_name).is_file() else None
+    if repeat:
+        assert r['modes']==repeat['primary']
     for mode in r['modes']:
         condition=f"WebRTC VAD mode {mode['mode']}, conditional direction, 250 ms"
         for metric,unit,target,field in [('MAE','degrees',11.63,'MAE_deg'),('Acc@10','percent',82.31,'accuracy_10_percent')]:
             add('phasecoder','RSL2019 test',condition,r['recordings'],metric,unit,target,mode[field],
-                'Author evaluation mask and silence convention unconfirmed',source,mode['active'])
+                'Author evaluation mask and silence convention unconfirmed',source,mode['active'],
+                repeat['independent'][mode['mode']][field] if repeat else None, repeat_name if repeat else None)
+
+    source = 'phase-locata-appendix-directions.json'
+    r = read(source)
+    assert len(r['per_recording'])==31
+    repeat_name = 'phase-locata-independent.json'
+    repeat = read(repeat_name)['metrics'] if (evidence/'inputs'/repeat_name).is_file() else None
+    values = r['equal_split_average']
+    if repeat:
+        assert values==repeat['primary']['equal_split_average']
+    for metric,units,published,field in [('MAE','degrees',7.44,'external_vad_37_class_MAE_deg'),
+                                         ('Acc@10','percent',86.96,'external_vad_37_class_Acc10_percent')]:
+        add('phasecoder','LOCATA Tasks 1 + 2 dev + eval','External speech mask, one active source, equal split means',
+            len(r['per_recording']),metric,units,published,values[field],
+            '31 distributed recordings and 30 in the paper. Exact active frames and multi-source treatment unconfirmed.',
+            source,sum(split['single_active_valid_centers'] for split in r['per_split'].values()),
+            repeat['independent']['equal_split_average'][field] if repeat else None,repeat_name if repeat else None)
     source = 'phase-locata-task3-full.json'
     r = read(source)
     p = r['pooled']
     assert p['recordings']==8 and len(r['per_recording'])==8
+    repeat_name = 'phase-locata-task3-independent.json'
+    repeat = read(repeat_name) if (evidence/'inputs'/repeat_name).is_file() else None
     for mask,field,items in [('External speech mask','external_vad_MAE_deg','speech_centers'),
                              ('Model detected direction','detected_MAE_deg','detected')]:
-        for average,observed in [('pooled frames',p[field]),('equal split means',r['equal_split_average'][field])]:
+        for average,summary in [('pooled frames','pooled'),('equal split means','equal_split_average')]:
             add('phasecoder','LOCATA Task 3 dev + eval',f'{mask}, {average}',8,'MAE','degrees',r['published_MAE_deg'],
-                observed,'Author speech frame set and aggregation unconfirmed',source,p[items])
+                r[summary][field],'Author speech frame set and aggregation unconfirmed',source,p[items],
+                repeat[summary][field] if repeat else None,repeat_name if repeat else None)
 
     source = 'community-ramc-reference-control.json'
     if (evidence/'inputs'/source).is_file():

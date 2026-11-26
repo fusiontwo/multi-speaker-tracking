@@ -16,6 +16,36 @@ SOURCES={
     'ami-sdm':('https://www.openslr.org/resources/16/Array1-01.tar.gz',7494038612,'af373de92fa407b1f55187d6f77dfafb'),
     'rsl2019':('https://zenodo.org/records/4925958/files/RSL2019.tar.gz',18450132997,'dd52ddd1fd51211cbe4919e9ecf7b401'),
 }
+def fetch_range(url,size,offset,last):
+    received=bytearray()
+    stalled=0
+    while offset+len(received)<=last:
+        first=offset+len(received)
+        end=min(last,first+(1<<20)-1) if stalled else last
+        prior=len(received)
+        try:
+            with requests.get(url,params={'part':first,'bytes':end-first+1},
+                              headers={'Range':f'bytes={first}-{end}','Accept-Encoding':'identity'},
+                              timeout=(20,120),stream=True) as res:
+                res.raise_for_status()
+                if res.status_code!=206 or res.headers.get('Content-Range')!=f'bytes {first}-{end}/{size}':
+                    raise ValueError('invalid Range response')
+                for chunk in res.iter_content(64<<10):
+                    if len(received)+len(chunk)>end-offset+1:
+                        del received[prior:]
+                        raise ValueError('response exceeds requested Range')
+                    received.extend(chunk)
+                if len(received)!=end-offset+1:
+                    raise IOError('incomplete Range response')
+            stalled=0
+        except (ValueError,OSError,requests.RequestException):
+            stalled=0 if len(received)>prior else stalled+1
+            if stalled>=8:
+                raise
+            time.sleep(min(20,1+stalled*2))
+    return bytes(received)
+
+
 class OrderedRanges(io.RawIOBase):
     def __init__(self,url,size):
         self.url,self.size=url,size
@@ -26,34 +56,7 @@ class OrderedRanges(io.RawIOBase):
         self.jobs=[self.pool.submit(self.fetch,offset) for offset in islice(self.offsets,8)]
         self.pending=memoryview(b'')
     def fetch(self,offset):
-        last=min(self.size,offset+(8<<20))-1
-        received=bytearray()
-        stalled=0
-        while offset+len(received)<=last:
-            first=offset+len(received)
-            end=min(last,first+(1<<20)-1) if stalled else last
-            prior=len(received)
-            try:
-                with requests.get(self.url,params={'part':first,'bytes':end-first+1},
-                                  headers={'Range':f'bytes={first}-{end}','Accept-Encoding':'identity'},
-                                  timeout=(20,120),stream=True) as res:
-                    res.raise_for_status()
-                    if res.status_code!=206 or res.headers.get('Content-Range')!=f'bytes {first}-{end}/{self.size}':
-                        raise ValueError('invalid Range response')
-                    for chunk in res.iter_content(64<<10):
-                        if len(received)+len(chunk)>end-offset+1:
-                            del received[prior:]
-                            raise ValueError('response exceeds requested Range')
-                        received.extend(chunk)
-                    if len(received)!=end-offset+1:
-                        raise IOError('incomplete Range response')
-                stalled=0
-            except (ValueError,OSError,requests.RequestException):
-                stalled=0 if len(received)>prior else stalled+1
-                if stalled>=8:
-                    raise
-                time.sleep(min(20,1+stalled*2))
-        return bytes(received)
+        return fetch_range(self.url,self.size,offset,min(self.size,offset+(8<<20))-1)
     def readable(self):return True
     def readinto(self,dest):
         if not self.pending:

@@ -29,10 +29,31 @@ for name in ("segments", "utt2spk", "reco2dur"):
     shutil.copyfile(raw_run/name, args.output/name)
 lines = []
 inputs = []
+native = {}
+if (raw_run/"configuration.json").is_file() and (raw_run/"recordings.json").is_file():
+    config = json.loads((raw_run/"configuration.json").read_text())
+    split = config["split"]
+    assert split in ("dev","test")
+    dataset = root/"data"/("ami-dev" if split=="dev" else "ami")
+    sources = {r["session"]:r for r in json.loads((dataset/"manifest.json").read_text()) if r["channel"]=="ihm"}
+    native = {r["uid"]:r for r in json.loads((raw_run/"recordings.json").read_text())}
+    assert len(native)==args.expected
 for row in (raw_run/"wav.scp").read_text().splitlines():
     uid, original = row.split(maxsplit=1)
     audio = Path(original)
-    if audio.is_file():
+    item = dict(uid=uid, posterior_sha256=hashlib.sha256((raw_run/(uid+".h5")).read_bytes()).hexdigest())
+    if native:
+        raw = dataset/sources[uid]["file"]
+        source_hash = hashlib.sha256(raw.read_bytes()).hexdigest()
+        assert source_hash==sources[uid]["sha256"]==native[uid]["raw_sha256"]
+        assert item["posterior_sha256"]==native[uid]["h5_sha256"]
+        # The Lightning run's temporary Kaldi WAV has expired. Rebuild the label
+        # reader's input from the original meeting with the same resampling filter.
+        command = ["ffmpeg","-nostdin","-v","error","-i",str(raw),"-af","aresample=8000:resampler=soxr",
+                   "-c:a","pcm_s16le","-f","wav","pipe:1"]
+        rx = shlex.join(command)+" |"
+        item.update(raw_sha256=source_hash, inference_wav_sha256=native[uid]["pcm_8k_wav_sha256"])
+    elif audio.is_file():
         rx = str(audio)
     else:
         zst = audio.with_suffix(".wav.zst")
@@ -40,7 +61,7 @@ for row in (raw_run/"wav.scp").read_text().splitlines():
         assert hashlib.sha256(zst.read_bytes()).hexdigest() == receipt["compressed_sha256"]
         rx = f"zstd -dqc -- {shlex.quote(str(zst))} |"
     lines.append(f"{uid} {rx}\n")
-    inputs.append(dict(uid=uid, posterior_sha256=hashlib.sha256((raw_run/(uid+".h5")).read_bytes()).hexdigest()))
+    inputs.append(item)
 assert len(inputs) == len({x["uid"] for x in inputs}) == args.expected
 (args.output/"wav.scp").write_text("".join(lines))
 with (source/"conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml").open() as f:
@@ -55,6 +76,9 @@ for item in inputs:
         decision = np.array(changed["T_hat"])
         assert decision.shape == original["T_hat"].shape and np.isin(decision, [0, 1]).all()
     item["output_sha256"] = hashlib.sha256(file.read_bytes()).hexdigest()
-(args.output/"score.json").write_text(json.dumps(dict(recordings=len(inputs), raw_run=str(raw_run),
-    DER_percent=100*float(abs(metric)), components={k:float(v) for k,v in metric.accumulated_.items()},
-    inputs=inputs), indent=2)+"\n")
+score = dict(recordings=len(inputs),raw_run=str(raw_run),python=sys.executable,
+             DER_percent=100*float(abs(metric)),components={k:float(v) for k,v in metric.accumulated_.items()},
+             inputs=inputs)
+pending = args.output/"score.pending"
+pending.write_text(json.dumps(score,indent=2)+"\n")
+pending.replace(args.output/"score.json")
