@@ -127,6 +127,8 @@ py="$r/env/phasecoder-independent/bin/python"
 "$py" recipes/phasecoder_rsl_vad_diagnostic.py "$r/outputs/phase-rsl-fractional-independent" --appendix-grid
 "$py" recipes/phasecoder_rsl_spoken_directions.py --run "$r/outputs/phase-rsl-fractional-independent" --appendix-grid --output "$r/outputs/phase-rsl-fractional-independent/conditional.json"
 "$py" tools/verify_phase_repeat.py rsl
+"$py" recipes/phasecoder_release_layout.py task3 "$r/outputs/phase-locata-moving-independent" --independent
+"$r/env/community-independent/bin/python" tools/verify_phase_task3.py --independent
 ```
 
 ## 논문 설정으로 실행하는 추가 명령
@@ -151,6 +153,7 @@ for split in test dev; do
     if test "$split" = dev; then n=18; fi
     "$r/env/lseend-independent/bin/python" recipes/lseend_oracle_sad.py "$r/outputs/new-lseend-native-independent-$split" "$r/outputs/new-lseend-native-independent-$split-oracle-sad" --expected "$n"
     "$r/env/lseend-independent/bin/python" recipes/lseend_streaming_ami.py "$split"
+    "$r/env/lseend-independent/bin/python" tools/verify_lseend_streaming.py "$split"
 done
 ```
 
@@ -207,7 +210,7 @@ SGLang 공개 Movies/GoogleTime과 논문 Movies/Podcast의 길이 통계, AISHE
 
 NOTSOFAR-1 평가의 원거리 마이크 WAV 160개는 합계 1,920,053,440바이트입니다. 이 재현용 캐시에서 FLAC와 원본 WAV 헤더를 사용해 압축 크기를 1,618,515,159바이트에서 1,063,115,269바이트로 줄였습니다. 160개 모두 복원한 WAV가 배포 SHA-256과 일치하고 이전 zstd 파일의 바이트도 재생성할 수 있음을 검사했습니다. `python tools/cache_official_audio.py nsf-audio`가 캐시의 원음 바이트를 다시 확인하고 필요한 로컬 WAV를 복원합니다. [공식 원음 해시](locks/nsf-audio.json)
 
-Community-1의 공식 benchmark에서 발표 당시 모델 배포본과 원음, RTTM, UEM을 읽어 전체 시험 분할을 실행할 수 있습니다. 다음 두 명령은 첫 실행이 사전 허용 오차를 충족한 분할만 독립 환경에서 반복합니다. 정상 종료한 분할의 CSV 해시를 다시 확인하고 다음 분할로 넘어갑니다.
+Community-1의 공식 benchmark에서 발표 당시 모델 배포본과 원음, RTTM, UEM을 읽어 전체 시험 분할을 실행할 수 있습니다. 다음 두 명령은 전체 분할을 채점한 뒤 독립 환경에서 각 분할을 다시 추론합니다. 두 실행의 실측값과 공개값의 차이는 각각 기록합니다. 정상 종료한 분할의 CSV 해시를 다시 확인하고 다음 분할로 넘어갑니다.
 
 ```bash
 python tools/run_community_benchmark.py sdm ihm ramc msdwild ava alimeeting voxconverse aishell4

@@ -89,7 +89,7 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=
     outcome='NOT_EVALUATED'
     if raw:
         outcome='SCORE_MISMATCH' if not passed(raw) else 'AWAITING_INDEPENDENT_RUN'
-        if rep and passed(raw):
+        if rep:
             if model=='nemotron':
                 cmds=[json.loads((p/'command.json').read_text()) for p in (folder,second)]
                 assert cmds[0][0]!=cmds[1][0]
@@ -99,7 +99,8 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=
                     protocol=json.loads((OUT/folder_name/'protocol.json').read_text())
                     assert Path(protocol['python']) == ROOT/'env'/env_name/'bin/python'
                     assert protocol['source_commit'] == SOURCES['community']['commit']
-            outcome='FULLY_REPRODUCED' if passed(rep) else 'INDEPENDENT_MISMATCH'
+            if passed(raw):
+                outcome='FULLY_REPRODUCED' if passed(rep) else 'INDEPENDENT_MISMATCH'
     if raw and protocol_note:outcome='PROTOCOL_UNVERIFIED'
     for k,t in expected.items():
         add(model,dataset,condition,k,t,raw.get(k),outcome,run if raw else '',repeat if rep else '',notes=protocol_note,independent_value=rep.get(k))

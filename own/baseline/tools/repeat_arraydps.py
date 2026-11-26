@@ -1,6 +1,5 @@
-"""Repeat the five raw-audio trials in an independent install when a complete table policy matches."""
+"""Independently repeat the five raw-audio trials after the first full table has been scored."""
 import argparse
-import csv
 import fcntl
 import hashlib
 import json
@@ -30,31 +29,6 @@ assert summary['inference_protocol_sha256']==hashlib.sha256((primary/'protocol.j
 assert summary['inference_protocol']==json.loads((primary/'completed.json').read_text())
 assert summary['inference_protocol']['table']==table and not summary['inference_protocol']['independent']
 speakers = summary['speakers']
-checks = {}
-with (BASE/'evidence/results.csv').open() as stream:
-    for row in csv.DictReader(stream):
-        condition = row['condition']
-        if row['model']!='arraydps' or not condition.startswith(f'Table {table},'):
-            continue
-        metric = row['metric']
-        base_metric = metric.removesuffix('_within_mix_std')
-        if metric!=base_metric:
-            key = 'mean_within_mixture_std'
-        elif 'A-Max' in condition:
-            key = 'oracle_max'
-        elif 'A-ML' in condition:
-            key = 'maximum_likelihood'
-        else:
-            key = 'mean'
-        target = float(row['published'])
-        value = summary[base_metric][key]
-        tol = .10 if base_metric.endswith('_dB') else .01
-        checks.setdefault(condition,[]).append(abs(target-value)<=tol)
-assert sorted(map(len,checks.values()))==[4,4,8]
-passing = [policy for policy,results in checks.items() if all(results)]
-print('First-run policies matching all numeric targets',passing,flush=True)
-if not passing:
-    raise SystemExit(0)
 repeat = OUT/f'arraydps-table{table}-independent'
 score = OUT/f'arraydps-table{table}-independent-scores'
 py = ROOT/'env/arraydps-independent/bin/python'

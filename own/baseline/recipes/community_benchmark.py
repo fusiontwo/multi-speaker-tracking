@@ -89,11 +89,14 @@ def main():
     p.add_argument('--pilot', action='store_true', help='only the shortest recording of at least 15 seconds')
     p.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')
     p.add_argument('--microphone1-wav', action='store_true', help='decode AISHELL channel one into a seekable PCM file')
+    p.add_argument('--run-lock-fd',type=int,help=argparse.SUPPRESS)
     args = p.parse_args()
     if args.microphone1_wav and args.mode != 'aishell4':
         p.error('--microphone1-wav requires aishell4')
     dest = args.output.resolve()
-    with (dest.parent / ('.'+dest.name+'.lock')).open('a') as lock:
+    lock_path = dest.parent / ('.'+dest.name+'.lock')
+    with (lock_path.open('a') if args.run_lock_fd is None else os.fdopen(args.run_lock_fd,'a')) as lock:
+        assert os.path.samestat(os.fstat(lock.fileno()), lock_path.stat())
         fcntl.flock(lock, fcntl.LOCK_EX)
         if (dest/'score.json').is_file():
             saved = read(dest/'protocol.json')

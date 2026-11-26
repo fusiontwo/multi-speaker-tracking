@@ -81,6 +81,14 @@ def export(evidence):
                 r[summary][field],'Author speech frame set and aggregation unconfirmed',source,p[items],
                 repeat[summary][field] if repeat else None,repeat_name if repeat else None)
 
+    for split in ('dev','test'):
+        source = f'lseend-streaming-{split}.json'
+        if (evidence/'inputs'/source).is_file():
+            r = read(source)
+            assert r['full_split'] and r['recordings']=={'dev':18,'test':16}[split]
+            add('lseend','AMI '+split,'Official frame-by-frame streaming decoder',r['recordings'],'DER','percent',
+                r['paper_DER'],r['DER_percent'],'Alternative release decoder compared with Table VII',source,r['frames'])
+
     source = 'community-ramc-reference-control.json'
     if (evidence/'inputs'/source).is_file():
         r = read(source)

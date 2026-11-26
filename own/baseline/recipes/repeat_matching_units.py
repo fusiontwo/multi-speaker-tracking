@@ -1,6 +1,5 @@
-"""Repeat passing public diarization conditions once in a separately installed environment."""
+"""Repeat complete public diarization conditions once in a separately installed environment."""
 import argparse
-import csv
 import fcntl
 import json
 import os
@@ -16,23 +15,19 @@ from diarization_score_files import diarizen_score_file
 root=(base/'.artifacts').resolve()
 out=root/'outputs'
 logs=root/'logs'
-with (base/'evidence/results.csv').open() as f:catalog=list(csv.DictReader(f))
 jobs=[]
-for model,overlap in [('diarizen','2'),('diarizen-v2','4')]:
-    for channel,dataset in [('sdm','AMI SDM'),('alimeeting','AliMeeting test'),('aishell4','AISHELL-4 test'),('nsf','NOTSOFAR-1 SC'),
-                            ('msdwild','MSDWild few.val'),('voxconverse','VoxConverse v0.3 test'),('ramc','RAMC test')]:
+for model in ('diarizen','diarizen-v2'):
+    for channel in ('sdm','alimeeting','aishell4','nsf','msdwild','voxconverse','ramc'):
         if model=='diarizen' and channel in ('sdm','alimeeting'):continue
-        row=next(r for r in catalog if r['model']=='diarizen' and r['dataset']==dataset and overlap+'-speaker' in r['condition'])
         folder=model+'-'+('aishell4-sox' if channel=='aishell4' else channel)
-        jobs.append((model,channel,folder,model+'-independent-'+channel,{'DER_percent':float(row['published'])}))
-for channel,dataset in [('nsf-sc','NOTSOFAR1 SC'),('nsf-mhm','NOTSOFAR1 MHM'),('ali-far','AliMeeting Test Far'),('sdm','AMI Test SDM'),('ihm','AMI Test MHM')]:
+        jobs.append((model,channel,folder,model+'-independent-'+channel))
+for channel in ('nsf-sc','nsf-mhm','ali-far','ali-near','sdm','ihm'):
     for latency in ('30.4','1.04','0.64','0.32'):
-        if (channel,latency) in [('nsf-mhm','30.4'),('ali-far','30.4')]:continue
-        if channel in ('sdm','ihm') and latency!='0.64':continue
-        if channel=='nsf-sc' and latency=='30.4':continue
-        scores={r['metric']:float(r['published']) for r in catalog if r['model']=='nemotron' and r['dataset']==dataset and r['condition']==latency+' s'}
-        assert scores
-        jobs.append(('nemotron',channel,'nemo-'+channel+'-'+latency,'nemo-independent-'+channel+'-'+latency,scores))
+        repeat = 'nemo-independent-'+channel+'-'+latency
+        if (channel,latency)==('nsf-mhm','30.4'):
+            repeat += '-tiled'
+        primary = 'nemo-sdm-tiled' if (channel,latency)==('sdm','30.4') else 'nemo-'+channel+'-'+latency
+        jobs.append(('nemotron',channel,primary,repeat))
 parser = argparse.ArgumentParser()
 parser.add_argument('--only', nargs='+', choices=[job[3] for job in jobs], help='monitor only these independent runs')
 parser.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock',help='GPU lease used for the selected independent runs')
@@ -51,10 +46,8 @@ def measured(model, channel, p):
     return json.loads(score.read_text()) if score and score.is_file() else None
 
 
-def launch(model,channel,primary,repeat,metrics):
-    vals=measured(model,channel,out/primary)
-    if vals is None:return False
-    if any(abs(vals[k]-target)>(.01 if k=='speaker_count_MAE' else .1) for k,target in metrics.items()):return True
+def launch(model,channel,primary,repeat):
+    if measured(model,channel,out/primary) is None:return False
     dest=out/repeat
     if measured(model,channel,dest) is not None:return True
     run_lock = dest/'.run.lock'
@@ -66,7 +59,8 @@ def launch(model,channel,primary,repeat,metrics):
                 return False
     if model=='nemotron':
         py=root/'env/nemotron-independent/bin/python'
-        command=[str(py),str(base/'recipes/nemotron.py'),channel,str(dest),'--latency',repeat.rsplit('-',1)[1],'--feature-budget','3000']
+        latency = repeat.removesuffix('-tiled').rsplit('-',1)[1]
+        command=[str(py),str(base/'recipes/nemotron.py'),channel,str(dest),'--latency',latency,'--feature-budget','3000']
     else:
         py=root/'env/diarizen-independent/bin/python'
         command=[str(py),str(base/'recipes/ami.py'),model,channel,str(dest)]
