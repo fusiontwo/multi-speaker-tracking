@@ -88,6 +88,15 @@ def write_table():
     assert clocks and len(set(clocks))==1
     add('spatex','Figure 2, zero offset, regenerated fixed scenes','RTX 5080',500,'scene',duration(clocks[0]),
         'Saved-waveform evaluation progress timer on regenerated scenes',src)
+    src=logs/'spatex-recovered-3_var_match-table-cuda-full.log'
+    receipt=out/'spatex-recovered-seed/table-cuda/3_var_match/500/completed.json'
+    if receipt.exists():
+        run=read(receipt)
+        assert len(run['waveforms'])==500 and sha(receipt.parent/run['csv'])==run['csv_sha256']
+        clocks=re.findall(r'250/250 \[([\d:]+)<',src.read_text())
+        assert clocks and len(set(clocks))==1
+        add('spatex','Matched 2–8 microphones, recovered seed, native table','RTX 5080',500,'scene',duration(clocks[0]),
+            '250 native two-scene forward and scoring batches, excludes initialization and queue time',src)
     src=inputs/'dixtral-native-qa-paired-132.json'
     pairs=read(src)
     assert pairs['questions']==132 and pairs['differing_questions']==0

@@ -1178,3 +1178,69 @@ python tools/moss_serving_runtime.py install-cutlass "$runtime"
 python tools/verify_moss_native_startup.py "$runtime"
 flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py python recipes/moss_native_serving_probe.py "$runtime" "$r/outputs/new-moss-native-serving-prefix" --cutlass
 ```
+
+SPATEX matched 장면의 배치 크기 통제는 동일한 입력 목록 앞 8개와 공식 기본 배치 크기 8을 사용합니다. 배치 2의 실행 기록과 파형이 보존된 환경에서 다음 명령으로 대조합니다. MOSS 명령은 완료된 회의별 원음 추론 및 채점 기록을 검증합니다.
+
+```bash
+r=$(realpath .artifacts)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+"$r/env/spatex/bin/python" recipes/spatex_recovered_table.py 3_var_match --count 8 --device cpu --default-batch
+python tools/verify_spatex_batch_control.py cpu
+flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/spatex-gpu/bin/python" recipes/spatex_recovered_table.py 3_var_match --count 8 --device cuda --default-batch
+python tools/verify_spatex_batch_control.py cuda
+python tools/verify_moss_aishell_prefix.py --prefix 3
+python tools/verify_moss_ali_chain.py --prefix 5
+```
+
+ArrayDPS 두 시행의 첫 확산 점수와 SMS-WSJ 저장소의 이어받기를 각각 검증합니다. 전송 시험은 저자가 배포한 네 검증 필터를 사용합니다.
+
+```bash
+r=$(realpath .artifacts)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/arraydps-gpu/bin/python" recipes/arraydps_trial_batch_probe.py --device cpu
+python3.13 tools/verify_sms_wsj_range_cache.py
+```
+
+ArrayDPS의 SMS-WSJ 공개 예시 5개를 재구성할 때는 앞의 FGNT 방 생성 절차로 시험실 0번을 먼저 준비합니다. 다음 순서로 저자 음원, 6채널 입력, 원래 torchaudio 0.11 디코더 및 IVA 출력을 검증합니다.
+
+```bash
+set -e
+r=$(realpath .artifacts)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+rooms="$r/outputs/arraydps-sms-rooms/test"
+fgnt="$r/env/sms-wsj-rooms/bin/python"
+uid0=0_442c040o_443c040g
+python tools/fetch_arraydps_sms_demos.py
+python tools/fetch_arraydps_sms_demos.py --iva
+"$fgnt" recipes/arraydps_sms_demo_render.py "$uid0" "$rooms/single"
+"$fgnt" recipes/arraydps_sms_demo_rooms.py
+for uid in 15_443c040a_444c0415 999_441c040c_447c040k 1015_446c0415_442c040c 1120_445c040c_441c040m; do
+    "$fgnt" recipes/arraydps_sms_demo_render.py "$uid" "$rooms/author-demo-rooms"
+done
+for uid in "$uid0" 15_443c040a_444c0415 999_441c040c_447c040k 1015_446c0415_442c040c 1120_445c040c_441c040m; do
+    "$r/env/arraydps/bin/python" recipes/arraydps_sms_demo_input.py "$uid"
+    "$r/env/arraydps-gpu/bin/python" recipes/arraydps_sms_demo_input.py "$uid"
+    "$r/env/arraydps/bin/python" tools/verify_arraydps_sms_iva.py "$uid"
+done
+python tools/verify_arraydps_sms_demo_chain.py
+```
+
+공개 예시 중 첫 혼합음에서 확산 모델을 실행하는 명령입니다. 두 단계 점검을 마친 뒤의 명령은 원래 README의 400단계 분리기를 사용합니다. 완료된 실행의 파형과 조건은 시도별 폴더에 보존합니다.
+
+```bash
+r=$(realpath .artifacts)
+uid=0_442c040o_443c040g
+py="$r/env/arraydps-gpu/bin/python"
+audio="$r/outputs/arraydps-sms-demo-renders/$uid/native-input-sox-011/observation/test_eval92/$uid.wav"
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" recipes/arraydps_spatial.py "$audio" "$r/outputs/arraydps-sms-demo-room0-release-smoke" --device cpu --seed 0 --channels 1 3 5 --smoke --release-readme
+"$py" recipes/arraydps_sms_demo_release.py --check-inputs
+flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$py" recipes/arraydps_sms_demo_release.py
+```
+
+PhaseCoder 시험 녹음에서 여섯 마이크 쌍의 실측 시간차를 계산하고 보존된 독립 추론 두 건의 각도·발화 창과 대조합니다.
+
+```bash
+r=$(realpath .artifacts)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+"$r/env/phasecoder/bin/python" tools/verify_phase_rsl_window_delays.py
+"$r/env/phasecoder/bin/python" tools/verify_phase_rsl_window_delays.py --full
+```

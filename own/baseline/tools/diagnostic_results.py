@@ -43,15 +43,27 @@ def export(evidence):
                 add('spatex','Published six-second demonstration',case+', '+variant,1,'SI-SNRi','dB',
                     signals['published'][key],signals[variant][key],
                     'Reference channel of the published mixture and target.',source)
-    source='moss-alimeeting-first-4-pair.json'
-    if (evidence/'inputs'/source).is_file():
+    for n in (4,5):
+        source=f'moss-alimeeting-first-{n}-pair.json'
+        if not (evidence/'inputs'/source).is_file():
+            continue
         prefix=read(source)['ordered_prefix']
+        assert prefix['count']==n
         for key,label in [('cer_no_spk','CER'),('cp_cer','cpCER')]:
             scores=prefix['scores']
-            add('moss','AliMeeting far test','First four meetings in release order',prefix['count'],
+            add('moss','AliMeeting far test',f'First {n} meetings in release order',prefix['count'],
                 label,'percent',None,scores['first']['native'][key],
                 'Partial corpus, raw inference and scoring in both environments.',source,
                 independent=scores['independent']['native'][key],repeat_source=source)
+    source='moss-aishell-original-first-3-pair.json'
+    if (evidence/'inputs'/source).is_file():
+        data=read(source)
+        assert data['count']==3 and data['total']==20
+        for key,label in [('cer_no_spk','CER'),('cp_cer','cpCER')]:
+            add('moss','AISHELL-4 test','First 3 original eight-channel recordings in release order',
+                data['count'],label,'percent',None,data['runs']['first']['native'][key],
+                'Partial corpus, raw inference and scoring in both environments.',source,
+                independent=data['runs']['independent']['native'][key],repeat_source=source)
     source='lseend-simulation-two-examples.json'
     if (evidence/'inputs'/source).is_file():
         check=read(source)

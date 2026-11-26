@@ -40,8 +40,12 @@ def save(path,data):
 def run(args):
     data=root/'outputs/spatex-recovered-seed/data'
     scenes=data/'seg_2s'/args.subset
-    inputs=data.parent/(args.subset+f'-{args.count}-inputs.json')
+    manifest_count=500 if args.default_batch else args.count
+    inputs=data.parent/(args.subset+f'-{manifest_count}-inputs.json')
     files=read(inputs)['sha256']
+    if args.default_batch:
+        assert len(files)==500 and args.count==8
+        files={f'{i:06}':files[f'{i:06}'] for i in range(args.count)}
     assert len(files)==args.count
     for uid,values in files.items():
         paths=[scenes/'meta'/(uid+'.json')]+[scenes/r/(uid+'.wav') for r in ('target','enrollment','mixture')]
@@ -57,12 +61,17 @@ def run(args):
         raise RuntimeError('The independent CUDA evaluation requires a visible GPU.')
     if args.device=='cuda' and args.fraction:
         torch.cuda.set_per_process_memory_fraction(args.fraction)
-    dest=data.parent/('table-'+args.device)/args.subset/str(args.count)
+    branch='table-default-batch-' if args.default_batch else 'table-'
+    dest=data.parent/(branch+args.device)/args.subset/str(args.count)
     waves=dest/'waveforms'
     waves.mkdir(parents=True,exist_ok=True)
     command=['spatex_variable','--testset_root',str(data),'--segment','seg_2s','--subsets',args.subset,
              '--num_samples',str(args.count),'--n_workers','0','--eval_batch_size','2','--checkpoint','85.pt',
              '--paper_metrics','--out_root',str(dest/'metrics'),'--detailed','--detailed_out_root',str(dest/'per_scene')]
+    if args.default_batch:
+        assert read(source/'configs/spatex_variable.json')['eval_batch_size']==8
+        i=command.index('--eval_batch_size')
+        del command[i:i+2]
     if args.device=='cuda':command+=['--use_cuda','--gpu_ids','0']
     cfg=dict(python=sys.executable,torch=torch.__version__,device=args.device,source_commit=rev,checkpoint_sha256=ck,
              input_hash_manifest=sha(inputs),configuration_sha256=sha(source/'configs/spatex_variable.json'),command=command)
@@ -173,8 +182,11 @@ def run(args):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('subset',choices=['1_4ch_fixed','3_var_match','4_var_unmatch'])
-    p.add_argument('--count',type=int,choices=[1,500],required=True)
+    p.add_argument('--count',type=int,choices=[1,8,500],required=True)
     p.add_argument('--device',choices=['cpu','cuda'],required=True)
     p.add_argument('--fraction',type=float)
     p.add_argument('--check-recovery',action='store_true',help='Verify completed batch restoration against the original table.')
-    run(p.parse_args())
+    p.add_argument('--default-batch',action='store_true',help='Use the released default on the first eight scenes as a numerical control.')
+    args=p.parse_args()
+    if (args.count==8)!=args.default_batch:p.error('--default-batch requires --count 8')
+    run(args)

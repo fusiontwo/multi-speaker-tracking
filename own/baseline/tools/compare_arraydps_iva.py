@@ -15,8 +15,6 @@ import torch
 BASE = Path(__file__).resolve().parents[1]
 ROOT = (BASE / '.artifacts').resolve()
 SRC = ROOT / 'src/arraydps-equations'
-sys.path.insert(0, str(SRC))
-from src.sampler_spatial_v1_reverb_iva_8kHz import Sampler
 
 REV = '11473a599130de39069f90e99d326e3cce560686'
 
@@ -38,6 +36,8 @@ def align(ref, estimates):
 
 
 def main():
+    sys.path.insert(0, str(SRC))
+    from src.sampler_spatial_v1_reverb_iva_8kHz import Sampler
     p = argparse.ArgumentParser()
     p.add_argument('--count', type=int, choices=range(1,6), default=5, help='Number of released examples per speaker count.')
     p.add_argument('--output', type=Path, required=True)

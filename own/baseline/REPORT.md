@@ -3,14 +3,14 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [추가·갱신된 실행 기록](evidence/execution-updates.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-**전체 149개 조건에서 20개(13.42%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +0개입니다. Community-1 3개, DiariZen 8개, DiCoW 1개, Nemotron 8개. 전체 분할에서 지표를 하나 이상 측정한 조건은 59개, 두 환경에서 모든 지표를 측정한 조건은 45개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 59개 측정, 45개 독립 측정, 20개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
+**전체 149개 조건에서 20개(13.42%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +0개입니다. Community-1 3개, DiariZen 8개, DiCoW 1개, Nemotron 8개. 전체 분할에서 지표를 하나 이상 측정한 조건은 59개, 두 환경에서 모든 지표를 측정한 조건은 46개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 59개 측정, 46개 독립 측정, 20개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
 
 | Model | Total | Measured | Independent | PASS | Published | Reproduced | Delta | Status |
 |---|---:|---:|---:|---:|---|---|---|---|
 | pyannote Community-1 | 12 | 8 | 5 | 3 | AMI SDM DER (%) 19.9 | 19.90861 / 19.90861 | +0.00861 / +0.00861 | PARTIALLY_REPRODUCED |
 | DiariZen | 16 | 14 | 10 | 8 | AMI SDM 2-overlap DER (%) 14 | 13.98722 / 13.98722 | -0.01278 / -0.01278 | PARTIALLY_REPRODUCED |
 | DiCoW v3.3 Turbo | 20 | 1 | 1 | 1 | AMI IHM oracle tcpWER (%) 11 | 10.98303 / 10.98303 | -0.01697 / -0.01697 | PARTIALLY_REPRODUCED |
-| NVIDIA Nemotron 3 Diarization | 32 | 24 | 21 | 8 | AMI MHM 30.4 s DER (%) 9.25 | 9.25659 / 9.25659 | +0.00659 / +0.00659 | PARTIALLY_REPRODUCED |
+| NVIDIA Nemotron 3 Diarization | 32 | 24 | 22 | 8 | AMI MHM 30.4 s DER (%) 9.25 | 9.25659 / 9.25659 | +0.00659 / +0.00659 | PARTIALLY_REPRODUCED |
 | LS-EEND | 17 | 4 | 4 | 0 | AMI 시험 DER (%) 20.76 | 21.21262 / 21.21262 | +0.45262 / +0.45262 | NOT_REPRODUCED |
 | MOSS-Transcribe-Diarize | 5 | 3 | 2 | 0 | Movies CER · cpCER (%) 6.36 · 12.76 | 8.18927 · 15.85579 / 8.18927 · 15.85579 | +1.82927 · +3.09579 / +1.82927 · +3.09579 | NOT_REPRODUCED |
 | SPATEX | 12 | 4 | 2 | 0 | 재생성 matched SI-SNRi (dB) 14.23 | 14.4137 / 14.41369 | +0.1837 / +0.18369 | BLOCKED |
@@ -20,6 +20,12 @@
 
 실측값과 차이의 슬래시 양쪽은 각각 첫 실행과 독립 실행입니다. Measured는 전체 분할에서 지표를 하나 이상 얻은 조건 수이며, SPATEX 재생성 장면과 Dixtral 개별 문항 등 프로토콜 미확인 측정도 포함합니다. Independent는 두 환경에서 모든 지표를 얻은 조건 수입니다. 모델 상태는 통과한 조건의 범위를 나타내며, 일부 조건의 필수 자산 부족은 전체 표에 별도로 표시합니다. [149개 조건의 Master Evaluation Table](evidence/master-evaluation.csv)
 <!-- /reproduction-summary -->
+
+SPATEX의 교정한 matched 500장면에서 GPU 첫 실행의 SI-SNRi는 **14.24216 dB**였습니다. 논문 14.23 dB와의 차이는 **+0.01216 dB**, 저자 CSV에서 반올림 전 500개 값을 평균한 14.23291 dB와의 차이는 +0.00925 dB입니다. 장면별 절대 차이는 평균 0.03458 dB, 최대 1.43745 dB였습니다. 위 표의 14.41370 / 14.41369 dB는 앞서 두 환경에서 마친 종전 생성 규칙의 값입니다. 교정한 장면의 독립 CPU 실행과 공간 지표를 검증한 뒤 표의 실행 쌍을 갱신합니다. [500개 같은 장면 번호의 7개 지표](evidence/inputs/spatex-recovered-table-comparison.json)
+
+ArrayDPS 저자가 공개한 SMS-WSJ 시험 예시 5개에서 두 화자의 무잔향 음원과 FGNT 방 응답으로 6채널 혼합음을 생성했습니다. 저자가 공개한 첫 마이크의 혼합음 298,789샘플에서 녹음별 상관계수의 최솟값은 0.99999990, 두 화자의 잔향 정답 10개에서는 0.99999954였습니다. 공식 3채널 IVA의 분리 파형 10개와 저자 파형의 최소 상관계수는 0.99999958이었습니다. 시험 전체는 1,332개이며 저자 예시의 나머지 마이크에 대한 원본 파형과 전체 분리 성능은 아직 검증하지 못했습니다. [입력·출력 및 해시](evidence/inputs/arraydps-sms-demo-chain.json) · [공개 음원과 코드](https://github.com/ArrayDPS/ArrayDPSDemo/tree/11473a599130de39069f90e99d326e3cce560686)
+
+PhaseCoder RSL2019 시험 WAV 80개, 250 ms 창 35,064개에서 마이크 여섯 쌍의 음향 도달 시간차를 측정해 정답 방향과 모델 방향 각각의 기하학적 예측과 비교했습니다. WebRTC 모드 0에서 오차가 10°를 넘은 4,304개 창 중 실측 지연이 모델 방향에 더 가까운 창은 2,416개, 정답 방향에 더 가까운 창은 1,865개였습니다. 나머지 23개는 동률입니다. 음향 측정만으로 특정 화자가 발화했는지 결정할 수 없어 저자의 발화 마스크를 대신하지 않습니다. [4개 녹음 대조](evidence/inputs/phase-rsl-target-delay-pilot.json) · [80개 원음·모드별 결과와 해시](evidence/inputs/phase-rsl-target-delay-full.json)
 
 SPATEX의 6초 unmatched 데모에서 발화·난수 시드·체크포인트를 고정하고 마이크 좌표만 바꾸었습니다. 논문 저자가 배포한 혼합음과 정답을 기준으로 계산한 SI-SNRi는 기본 좌표에서 2.21309 dB, 저자 좌표에서 14.41151 dB였습니다. 배포 혼합음을 직접 넣은 대조군은 14.41150 dB, 저자가 배포한 분리 출력은 14.40497 dB였습니다. 좌표를 바꾸자 재생성 혼합음과 저자 혼합음의 최대 PCM16 샘플 차이가 21,003에서 1로 줄었습니다. 이 원인을 확인한 범위는 해당 데모 한 장면입니다. 공식 2초 평가 장면의 좌표는 별도로 확인해야 합니다. [입력·출력 SHA-256과 네 번의 추론](evidence/inputs/spatex-recovered-demo-decodes.json)
 
@@ -364,6 +370,20 @@ MOSS Movies의 네이티브 서빙 진입점은 공개 모델을 초기화하면
 PhaseCoder 최종 논문 두 그림에서 같은 점 256개의 거리와 방위각을 짝지었습니다. 100 cm에서 129개, 150 cm에서 127개이며, 126개의 방위각은 모델의 10° 격자 중간에 있습니다. 서로 다른 거리·방위각 조합 119개는 공개 개발 녹음에서 모두 찾았습니다. 그림의 223개 점은 공개 시험 녹음 80개의 거리·방위각 범주 20개 밖에 있습니다. 그림에는 녹음 ID와 프레임별 발화 구간이 없어 표의 시험 목록을 특정할 수 없습니다. 개발 녹음에서는 두 환경이 원음부터 처리한 13,325건의 방향 확률 4,080,136개와 발화 마스크가 일치했습니다. [발표 논문](https://proceedings.mlr.press/v306/dementyev26a.html) · [점별 복원값](evidence/inputs/phase-rsl-published-embeddings.json) · [원음별 독립 대조](evidence/inputs/phase-rsl-dev-overlap-13325.json)
 
 Nemotron NOTSOFAR 0.64초 조건에서는 회의 80개마다 두 장비의 입력을 비교했습니다. 단일 채널에서는 80쌍 모두 원음과 화자 확률이 달랐고 41쌍에서 추정 화자 수가 같았습니다. 헤드셋 믹스에서는 80쌍 모두 같은 원음·확률·구간이었고, 160건 중 128건은 정답 화자 수와 일치했으며 32건은 한 명 많았습니다. 단일 채널의 정답 일치는 87/160(54.375%)으로 공개값 55.00%보다 0.625%p 낮습니다. 저자의 녹음별 추정값이 없어 어느 녹음에서 차이가 생겼는지는 확정할 수 없습니다. [마이크별 원음·확률·RTTM 비교](evidence/inputs/nemo-nsf-paired-microphones-0.64.json)
+
+### SPATEX matched 500장면과 공식 배치 크기 대조
+
+CPU에서 앞의 8개를 저자 프로그램 기본 배치 크기 8로 원음부터 다시 실행했습니다. 배치 크기 2에서 얻은 같은 장면과 비교하면 장면별 SI-SNRi 차이는 최대 **0.000032 dB**, 출력 파형의 최대 절대차는 **0.00000643**이었습니다. 이 통제의 범위는 해당 CPU 환경과 8개 장면입니다. 저자도 과거 결과표의 배치 크기와 정밀도를 특정하지 않았습니다. [배치별 입력·출력·체크포인트 해시](evidence/inputs/spatex-batch-control-cpu.json) · [저자 재현 문서](https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5/docs/REPRODUCIBILITY.md)
+
+### MOSS 회의 원음의 독립 추론
+
+AISHELL-4 시험 20개 중 배포 순서 앞의 3개를 공식 8채널 FLAC에서 각각 추론했습니다. 생성 토큰 37,048개가 두 환경에서 같았고, 양쪽 모두 CER **10.71549%**, cpCER **10.95062%**였습니다. AliMeeting 원거리 시험 20개 중 앞의 5개는 생성 토큰 158,384개와 다섯 종료 위치가 같았습니다. 두 환경에서 CER **27.81598%**, cpCER **21.10423%**를 기록했습니다. 각 부분집합의 논문값이 없어 전체 점수와의 차이는 계산하지 않았습니다. [AISHELL-4 입력과 채점](evidence/inputs/moss-aishell-original-first-3-pair.json) · [AliMeeting 입력과 채점](evidence/inputs/moss-alimeeting-first-5-pair.json)
+
+### ArrayDPS 분리 연산과 SMS-WSJ 필터
+
+원음의 첫 1.024초와 이미 지정된 두 난수 시드를 사용해 확산 400단계 중 첫 단계의 조건부 점수를 대조했습니다. 두 시행을 하나의 배치로 합치면 원래 코드가 두 시행을 함께 정규화해 32,768개 값 전부가 달라졌고, 최대 차이는 17.85582였습니다. 시행별 정규화를 적용해도 최대 차이가 0.00001145였고, 정규화 이전의 잡음 제거기 출력부터 수치 차이가 있었습니다. 전체 분리에는 공식 단일 시행 경로를 유지합니다. [원음 해시와 최초 차이](evidence/inputs/arraydps-trial-batch-first-score-cpu.json)
+
+SMS-WSJ의 공식 여섯 채널 필터 네 개를 담은 전송 시험에서 압축 구간 재요청을 수정했습니다. 두 파일에 걸친 입력에서 요청은 298회에서 23회로, 전송량은 1,194,222,823바이트에서 89,790,583바이트로 줄었습니다. 추출한 필터 해시는 같았고, 64번째 항목에서 중단한 뒤 재개해도 같았습니다. 실제 Zenodo 압축 파일에서도 처음 16개 항목을 읽고 재시작 인덱스를 기록했습니다. 여기까지의 항목은 검증 분할에 있습니다. [전송량·해시·재개 검증](evidence/inputs/arraydps-sms-range-cache-control.json) · [실제 수집 실행 기록](evidence/inputs/arraydps-sms-range-handoff.json) · [공식 필터 배포처](https://zenodo.org/records/3517889)
 
 ## 검증 및 실행 기록
 

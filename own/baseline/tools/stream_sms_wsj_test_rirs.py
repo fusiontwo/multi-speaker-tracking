@@ -1,6 +1,7 @@
 """Read the released SMS-WSJ test filters from its split archive and resume at a saved gzip index."""
 import argparse
 from bisect import bisect_right
+from collections import OrderedDict
 import fcntl
 import hashlib
 import io
@@ -28,10 +29,10 @@ def put(path, data):
 
 
 class ArchiveParts(io.RawIOBase):
-    """Seek in the five consecutive Zenodo files while keeping one compressed block in memory."""
+    """Retain compressed ranges across indexed_gzip back-seeks between neighboring tar headers."""
     mode='rb'
 
-    def __init__(self, files, prefix):
+    def __init__(self, files, prefix, cache_blocks=8):
         self.files=files
         self.prefix=prefix
         self.boundaries=[0]
@@ -40,6 +41,10 @@ class ArchiveParts(io.RawIOBase):
         self.position=0
         self.block_start=0
         self.block=prefix
+        if cache_blocks<1:
+            raise ValueError("At least one compressed block is required")
+        self.cache_blocks=cache_blocks
+        self.blocks=OrderedDict()
         self.remote_bytes=0
 
     def seekable(self):
@@ -72,9 +77,15 @@ class ArchiveParts(io.RawIOBase):
                 if index==0:
                     start=max(start,len(self.prefix))
                 end=min((local//(4<<20)+1)*(4<<20),file['size'])-1
-                self.block=fetch_range(file['links']['self'],file['size'],start,end)
-                self.remote_bytes+=len(self.block)
                 self.block_start=self.boundaries[index]+start
+                if self.block_start in self.blocks:
+                    self.block=self.blocks.pop(self.block_start)
+                else:
+                    self.block=fetch_range(file['links']['self'],file['size'],start,end)
+                    self.remote_bytes+=len(self.block)
+                self.blocks[self.block_start]=self.block
+                if len(self.blocks)>self.cache_blocks:
+                    self.blocks.popitem(last=False)
             data=self.block
             start=self.block_start
         offset=self.position-start
@@ -218,7 +229,7 @@ def scan(pilot):
                         else:
                             put(path,(json.dumps(item,indent=2)+'\n').encode())
                             count+=1
-                    if pointer['visited']%256==0 or (pilot and count==2) or count==wanted:
+                    if pointer['visited']%256==0 or (not pilot and pointer['visited'] in (16,64,128)) or (pilot and count==2) or count==wanted:
                         snapshot(stream,tar.offset,pointer['visited'],member.name)
                         print(pointer['visited'],member.name,count,remote.remote_bytes,flush=True)
                         if pilot and count==2 and not pointer['offset']:
