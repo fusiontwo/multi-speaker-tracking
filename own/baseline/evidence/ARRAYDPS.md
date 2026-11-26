@@ -34,6 +34,12 @@ Appendix C.3은 FCP hop 64, 최종 noise level 1e-6, churn 30, reference guidanc
 
 전체 생성기는 각 혼합음의 원발화 해시·목록 인덱스·RIR 인덱스·8채널 생성 WAV 해시를 기록합니다. 평가에 쓰는 첫 네 관측 채널과 첫 채널의 화자별 정답은 FLAC 저장 후 PCM을 전부 다시 읽어 대조합니다. [전체 생성기](../tools/prepare_arraydps_spatial_split.py)
 
+2화자 시험 목록 3,000개에서 마이크 1 혼합음을 그대로 채점했습니다. 원발화 1,770개를 사용했으며, 새로 생성한 관측음 3,000개와 화자별 정답 6,000개의 PCM 및 파일 해시를 검증했습니다. 138,986,471프레임에서 SDR 0.15864 dB, SI-SDR −0.00041 dB, PESQ 1.81076, eSTOI 0.545309로 Table 2·4·5의 Mixture 행 네 값이 모두 표기 정밀도까지 일치했습니다. [전체 입력·수치·해시](inputs/arraydps-2mix-unprocessed.json)
+
+3화자 입력의 인덱스 2123에서 좁은 대역 PESQ가 세 번째 정답에 대해 `NoUtterancesError`를 반환했습니다. 주변의 정상 입력과 오류 입력 한 개씩 검증한 뒤, 채점기가 예외 종류와 해당 화자를 기록하고 나머지 지표를 계속 계산하도록 수정했습니다. 해당 화자의 PESQ와 그 화자가 필요한 전체 평균은 결측으로 유지합니다. [수정 전 중단 로그 해시와 두 입력의 수정 후 결과](inputs/arraydps-pesq-interruption.json) · [PESQ 예외 문서](https://github.com/ludlows/PESQ)
+
+3화자 시험 3,000개와 정답 9,000개의 전체 검산에서 Table 7의 분리 전 기준값은 SDR −3.00293 dB, SI-SDR −3.26170 dB, eSTOI 0.371279였습니다. 세 값 모두 논문과 같은 자릿수로 반올림됩니다. PESQ는 인덱스 2123의 화자 3과 2237의 화자 1에서 산출되지 않았습니다. 측정 가능한 8,998개 정답의 평균은 1.49595입니다. Table 7의 전체 PESQ 1.50에 대한 판정은 보류합니다. [전체 재생성·채점 증거](inputs/arraydps-3mix-unprocessed.json)
+
 Appendix C.2 식 57·58은 전 채널 손실과 기준 채널 손실의 기울기를 각각 정규화한 뒤 합칩니다. 배포 소스에서는 두 손실을 더한 뒤 기울기를 한 번만 정규화하고 잘라냅니다. 이 차이를 발견한 시점에 원본 런타임의 첫 전체 길이 시험을 34/400 step에서 종료하고 로그를 보존했습니다. 새로운 diff는 두 기울기에 논문 정의를 적용하고 식 56의 실제 적분 구간 수와 Heun 보정의 다음 step 인덱스를 사용합니다. Algorithm 1의 초기 평균은 IVA 출력 자체입니다. 공식 코드의 import만 수정한 사본도 보존했습니다. 동일한 검산 입력·가중치·난수 시드로 CPU에서 변경 전후 두 step의 동작을 확인하고 전체 길이 시험을 다시 시작했습니다. 수식 복원 결과의 논문 점수 일치는 전체 시험과 독립 재실행에서 판단합니다. [수식 복원 diff](../patches/arraydps-paper-equations.patch) · [논문 Appendix C](https://arxiv.org/abs/2505.05657v3)
 
 체크포인트의 step 필드는 839999입니다. 공식 EMA 로더로 조립한 405,491,100개 파라미터의 434개 텐서 모두가 체크포인트의 EMA 배열과 값·shape·dtype까지 일치했습니다. 434개 모두 같은 파일의 일반 학습 상태와 수치가 달랐습니다. [텐서별 SHA-256과 검증 결과](inputs/arraydps-ema-tensors.json)

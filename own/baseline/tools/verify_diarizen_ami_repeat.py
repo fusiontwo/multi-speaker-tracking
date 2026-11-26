@@ -1,4 +1,4 @@
-"""Check both independent AMI SDM raw executions, their scored files and per-meeting DER."""
+"""Compare independent AMI SDM or AliMeeting raw executions and per-meeting DER."""
 import argparse
 import hashlib
 import json
@@ -12,11 +12,9 @@ base = Path(__file__).resolve().parents[1]
 root = (base/'.artifacts').resolve()
 parser = argparse.ArgumentParser()
 parser.add_argument('model',choices=['diarizen','diarizen-v2'])
-model = parser.parse_args().model
-primary, repeat = (('diarizen-gpu-batch4-sdm','diarizen-independent-sdm-3') if model=='diarizen'
-                   else ('diarizen-v2-sdm','diarizen-v2-independent-sdm'))
-roster = {r['session']:r for r in json.loads((base/'evidence/inputs/ami-recordings.json').read_text()) if r['channel']=='sdm'}
-assert len(roster)==16
+parser.add_argument('--corpus', choices=('sdm','alimeeting'), default='sdm')
+args = parser.parse_args()
+model = args.model
 
 
 def sha(path):
@@ -24,13 +22,38 @@ def sha(path):
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
 
-for r in roster.values():
-    assert sha(root/'data/ami'/r['file'])==r['sha256']
+if args.corpus == 'sdm':
+    primary, repeat = (('diarizen-gpu-batch4-sdm','diarizen-independent-sdm-3') if model=='diarizen'
+                       else ('diarizen-v2-sdm','diarizen-v2-independent-sdm'))
+    roster = {r['session']:r for r in json.loads((base/'evidence/inputs/ami-recordings.json').read_text()) if r['channel']=='sdm'}
+    assert len(roster)==16
+    for row in roster.values():
+        assert sha(root/'data/ami'/row['file'])==row['sha256']
+    dataset_name, report_name = 'AMI', 'ami'
+else:
+    from verify_alimeeting import SHA256, pcm_hash
+    primary, repeat = model+'-alimeeting', model+'-independent-alimeeting'
+    dataset = root/'data/alimeeting'
+    source = json.loads((dataset/'manifest.json').read_text())
+    assert source['archive_sha256']==SHA256
+    roster = {}
+    for row in source['files']:
+        if row['channels'] != 8:
+            continue
+        path = dataset/row['file']
+        selected = pcm_hash(path)
+        assert selected['channels']==1 and selected['frames']==row['frames']
+        if 'selected_pcm_sha256' in row:
+            assert selected['pcm_sha256']==row['selected_pcm_sha256']
+        roster[path.stem]=dict(sha256=sha(path), microphone1_pcm_sha256=selected['pcm_sha256'],
+                               original_eight_channel_pcm_sha256=row['pcm_sha256'], original_wav_sha256=row['original_wav_sha256'])
+    assert len(roster)==20
+    dataset_name, report_name = 'AliMeeting', 'alimeeting'
 measurements = []
 sessions = {}
 for name,env in [(primary,'diarizen-gpu'),(repeat,'diarizen-independent')]:
     folder = root/'outputs'/name
-    score = diarizen_score_file(folder,'sdm',base)
+    score = diarizen_score_file(folder,args.corpus,base)
     assert score and score.is_file()
     records = {r['uri']:r for r in json.loads((folder/'recordings.json').read_text())}
     assert len(records)==len(roster) and set(records)==set(roster)
@@ -43,7 +66,7 @@ for name,env in [(primary,'diarizen-gpu'),(repeat,'diarizen-independent')]:
     command = folder/'command.json'
     if command.exists():
         argv = json.loads(command.read_text())
-        assert Path(argv[0]) == root/'env'/env/'bin/python' and argv[2:4] == [model,'sdm']
+        assert Path(argv[0]) == root/'env'/env/'bin/python' and argv[2:4] == [model,args.corpus]
     else:
         argv = None
     measures = dict(name=name,environment=env,command=argv,score_sha256=sha(score),der_percent=overall,
@@ -59,6 +82,8 @@ for uid, data in sessions.items():
     assert not a.samefile(b)
     data['delta_pp']=data[repeat]['der_percent']-data[primary]['der_percent']
     data['identical_rttm']=data[repeat]['rttm_sha256']==data[primary]['rttm_sha256']
+    if args.corpus == 'alimeeting':
+        data.update({name:value for name,value in roster[uid].items() if name!='sha256'})
 release=json.loads((base/'locks/hub.json').read_text())
 assets={}
 for component in [model,'embedding']:
@@ -67,9 +92,9 @@ for component in [model,'embedding']:
             assert sha(root/'models'/component/file)==entry['sha256']
             assets[component+'/'+file]=entry['sha256']
 assert assets
-ref = root/'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI/rttm'
+ref = root/'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test'/dataset_name/'rttm'
 report = dict(model=model,revision=release[model]['revision'],artifact_sha256=assets,reference_sha256=sha(ref),
               runs=measurements,identical_outputs=sum(d['identical_rttm'] for d in sessions.values()),
               max_abs_DER_delta_pp=max(abs(d['delta_pp']) for d in sessions.values()),meetings=sessions)
-(base/'evidence/inputs'/(model+'-ami-pair.json')).write_text(json.dumps(report,indent=2)+'\n')
+(base/'evidence/inputs'/f'{model}-{report_name}-pair.json').write_text(json.dumps(report,indent=2)+'\n')
 print(measurements[0]['der_percent'],measurements[1]['der_percent'],report['identical_outputs'],report['max_abs_DER_delta_pp'])

@@ -14,7 +14,7 @@ DATA=ROOT/'data'
 STORE=ROOT/'staging/raw-inputs'
 LIVE=Path(os.environ['XDG_RUNTIME_DIR'])/'speech-official-audio-cache'
 parser=argparse.ArgumentParser()
-parser.add_argument('dataset',choices=('phase-locata-task3','nsf-audio'))
+parser.add_argument('dataset',choices=('phase-locata-task3','nsf-audio','ava-avd'))
 args=parser.parse_args()
 STORE.mkdir(exist_ok=True)
 LIVE.mkdir(exist_ok=True,mode=0o700)
@@ -29,6 +29,10 @@ with (STORE/(args.dataset+'.lock')).open('a') as lock:
     if args.dataset=='phase-locata-task3':
         expected={row['file']:row['sha256'] for row in json.loads((DATA/args.dataset/'eval-recording4.json').read_text())}
         files=[DATA/args.dataset/rel for rel in expected]
+    elif args.dataset=='ava-avd':
+        lock=json.loads((Path(__file__).resolve().parents[1]/'locks/ava-avd.json').read_text())
+        expected={'annotations.tar.gz':lock['annotation_sha256']}
+        files=[DATA/args.dataset/'annotations.tar.gz']
     else:
         hub=json.loads((Path(__file__).resolve().parents[1]/'locks/nsf-audio.json').read_text())
         expected={r['rfilename']:r['lfs']['sha256'] for r in hub['files'] if r['rfilename'].endswith('.wav')}

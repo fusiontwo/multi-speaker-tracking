@@ -373,12 +373,18 @@ for condition,targets in [
         add('spatex','LibriSpeech test-clean, 500 generated mixtures',condition,metric,target,values.get(metric),
             'BLOCKED',source if metric in values else '',
             notes=spatex_notes.get(condition,'The published builder does not generate the original 9–10-channel evaluation sets.'))
+spatex_release = json.loads((BASE/'evidence/inputs/spatex-checkpoint-coverage.json').read_text())
+assert spatex_release['released_checkpoint']['epoch'] == 85 and spatex_release['fixed4_unreleased_checkpoint']=='97.pt'
+for metric,target in spatex_release['fixed4_targets'].items():
+    add('spatex','LibriSpeech test-clean, 500 generated mixtures','4ch fixed, fixed-array training',metric,target,None,
+        'BLOCKED','evidence/inputs/spatex-checkpoint-coverage.json',checkpoint='SPATEX fixed-4 (97.pt unavailable)',
+        notes='Table 3 uses the separately trained fixed-4 model. The author released its per-scene metrics and training configuration, but only the variable-array epoch-85 weights.')
 for dataset,cond,metrics,why,path in [
     ('RSL2019 dev','6M, development recordings',{'MAE_deg':4.33,'Acc10_percent':95.54},
      'Confirmed recording geometry. Exact paper development roster and speech-active frames unverified. A published recording contains only two microphones.','phase-rsl-dev-fractional'),
     ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'All 80 raw recordings inferred in the recording authors’ axes. Four WebRTC diagnostics are available. Exact scorer and speech-active frames unverified.','phase-rsl-fractional'),
     ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata-fractional'),
-    ('LOCATA dev+eval','6M, NAO first 8, task 3',{'MAE_deg':9.85},'Section 4.1 moving-source benchmark. Task 3 speech activity, silence handling and averaging are unverified.','phase-locata-moving')]:
+    ('LOCATA dev+eval','6M, NAO first 8, task 3',{'MAE_deg':9.85},'All 8 raw recordings processed, 743 windows. Across the two splits, external speech mask MAE 12.43577 deg; detected-only MAE 5.86680 deg. Published speech mask and silence rule unverified.','phase-locata-moving')]:
     for metric,target in metrics.items():add('phasecoder',dataset,cond,metric,target,None,'BLOCKED',path,notes=why)
 for dataset,mae,accuracy in [('RSL2019 dev',22.12,28.03),('RSL2019 test',27.77,45.73),('LOCATA dev+eval',12.87,40.00)]:
     for metric,target in [('MAE_deg',mae),('Acc10_percent',accuracy)]:

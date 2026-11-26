@@ -345,6 +345,15 @@ r=$(realpath .artifacts)
 "$r/env/arraydps-gpu/bin/python" tools/prepare_arraydps_spatial_split.py --speakers 3
 ```
 
+입력 검증에서는 분리 전 혼합음의 네 지표를 집계하고 원발화 목록, 생성 PCM 및 화자별 점수를 대조합니다.
+
+```bash
+for speakers in 2 3; do
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/arraydps-gpu/bin/python" recipes/arraydps_spatial_score.py --speakers "$speakers" --output "$r/outputs/arraydps-${speakers}mix-mixture"
+    "$r/env/data/bin/python" tools/verify_arraydps_mixture_split.py --speakers "$speakers"
+done
+```
+
 Spatialized WSJ0-2Mix의 Table 2 재현은 다음 명령으로 실행합니다. 실제 CUDA 프로세스는 기존 평가와 같은 GPU 잠금을 사용합니다. Table 4·5는 각각 2·3마이크, Table 7은 3화자 4마이크입니다.
 
 ```bash
@@ -369,3 +378,7 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$py" tools/compare_arraydps_runtime.py
 채점기는 기준 마이크로 투영한 추정치 5개를 독립 저장하고 네 지표를 측정합니다. 공개 구현이 제공하는 SI-SDR의 화자 배정과 문헌에 대응하는 Vincent SDR·협대역 PESQ·확장 STOI를 사용합니다. 원 저자의 미공개 채점 버전 및 순열 규칙은 전체 혼합음 기준점으로 대조합니다. [Vincent SDR 구현](https://github.com/mir-evaluation/mir_eval/blob/main/mir_eval/separation.py) · [협대역 PESQ](https://github.com/ludlows/PESQ) · [확장 STOI](https://github.com/mpariente/pystoi)
 
 REPERE와 Ego4D의 공개 주석·분할 검산은 `.artifacts/env/community/bin/python tools/verify_repere_ego_protocols.py`로 실행합니다. 보존한 DiariZen의 초기 AISHELL PCM24 대조 파일은 `python tools/restore_aishell_ffmpeg_control.py`로 공식 멀티채널 입력에서 다시 생성할 수 있습니다. 20개 모두 원래 FLAC 파일의 SHA-256과 바이트 단위로 대조했습니다. [배포 접근 조건](evidence/ACCESS.md)
+
+AVA-AVD 저자 경계의 클립은 `.artifacts/env/data/bin/python tools/verify_ava_clip_pcm.py`로 같은 영상의 고정창과 비교하고 원래 바이트를 복원합니다. `python tools/cache_official_audio.py ava-avd`는 원본 주석 아카이브를 SHA-256으로 검증하고 무손실 압축에서 다시 엽니다. LS-EEND 양쪽 AMI 실행 경로의 파일별 출력 검증은 `.artifacts/env/lseend/bin/python tools/verify_lseend_native.py dev`와 같은 명령의 `test` 인자로 실행합니다.
+
+MOSS Movies 800개 전체의 원본 PCM과 Whisper 입력 특징은 `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/moss/bin/python tools/verify_moss_movie_features.py --device cpu`로 비교합니다. `--pilot`은 첫 클립과 생성 상한에 도달한 클립을 검사합니다. DiariZen의 AliMeeting 두 실행은 `.artifacts/env/data/bin/python tools/verify_diarizen_ami_repeat.py diarizen --corpus alimeeting`으로 대조합니다.

@@ -66,7 +66,9 @@ for p in (root/'outputs').glob('spatex-doa/*/*/*'):
         members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
-for pattern in ('arraydps-table*-scores/[0-9][0-9][0-9][0-9].json','arraydps-table*/protocol.json'):
+for pattern in ('arraydps-table*-scores/[0-9][0-9][0-9][0-9].json','arraydps-table*/protocol.json',
+                'arraydps-[23]mix-mixture/[0-9][0-9][0-9][0-9].json','arraydps-[23]mix-mixture/summary.json',
+                'arraydps-table*-scores/summary.json'):
     for p in (root/'outputs').glob(pattern):
         members.append((str(p.relative_to(root)),p,False))
 inputs=[p for p in (root/'data').glob('*/manifest.json')]

@@ -4,6 +4,12 @@
 
 현재 10종 중 논문 전체 또는 배포 성능표 전체를 입증한 모델은 0개입니다. 독립 원음 재실행까지 성공한 조건은 11개입니다.
 
+ArrayDPS의 Spatialized WSJ0-2Mix 시험 3,000개를 재생성한 후 분리 전 혼합음을 채점했습니다. 마이크 1의 SDR 0.15864 dB, SI-SDR −0.00041 dB, PESQ 1.81076, eSTOI 0.545309가 모두 Table 2·4·5의 입력 기준값과 논문 표기 정밀도까지 일치했습니다. 모델 분리 결과로 평가하려면 각 혼합음에서 400단계 추론을 다섯 번 수행해야 합니다. [3,000개 혼합음·6,000개 정답의 검증 결과](evidence/inputs/arraydps-2mix-unprocessed.json)
+
+Spatialized WSJ0-3Mix 시험 3,000개에서도 SDR −3.00293 dB, SI-SDR −3.26170 dB, eSTOI 0.371279가 논문의 입력 기준값과 일치했습니다. PESQ는 화자별 정답 9,000개 중 두 개에서 발화를 검출하지 못해 전체값을 공란으로 두었습니다. 독립적으로 측정 가능한 8,998개의 평균은 1.49595입니다. [지표별 결과와 오류 인덱스](evidence/inputs/arraydps-3mix-unprocessed.json)
+
+DiariZen의 AliMeeting 시험 20개 회의에서 2화자 중첩 체크포인트의 두 독립 원음 실행은 모두 DER 12.48545%(논문 12.5%)였습니다. 20쌍의 RTTM SHA-256과 회의별 DER이 일치했습니다. 4화자 중첩 체크포인트의 첫 실행은 10.74501%(논문 10.8%)였으며, 독립 실행을 기다립니다. [2화자 중첩 모델의 회의별 비교](evidence/inputs/diarizen-alimeeting-pair.json) · [조건별 결과](evidence/results.csv)
+
 전체 평가에 필수인 조건 중 하나라도 원음·정답·평가 자산이 없어 차단되면 모델별 표의 논문 전체 상태를 `BLOCKED`로 표시합니다. 같은 모델에서 이미 통과한 조건의 점수와 검증 상태는 조건별 표에 보존합니다. 공개된 자료로 관측값을 구했지만 논문의 정확한 평가 조건을 확인하지 못한 경우는 `PROTOCOL_UNVERIFIED`로 집계합니다.
 
 Community-1 AMI SDM은 공식 배포 시점의 `benchmark` 함수로 전체 16개 원음을 두 환경에서 각각 새로 처리했습니다. 두 실행 모두 DER 19.90861%로 배포값 19.9%와 +0.00861%p 차이입니다. 회의별 DER 차이는 최대 0이었고, 별도 생성한 RTTM 16개와 공식 점수 CSV의 SHA-256도 모두 일치했습니다. 이전 탐욕적 화자 대응 판정을 철회한 뒤, 공식 최적 대응 채점기를 적용한 이 두 실행으로 `FULLY_REPRODUCED`를 확정했습니다. 공식 함수는 메모리의 예측을 직접 채점합니다. 같은 RTTM 파일을 다시 읽은 값은 19.90953%입니다. [첫 실행](evidence/inputs/community-benchmark-sdm.json) · [독립 실행과 16회 비교](evidence/inputs/community-benchmark-independent-sdm.json) · [공식 채점 코드](https://github.com/pyannote/pyannote-audio/blob/a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a/src/pyannote/audio/__main__.py#L600-L668)
@@ -134,6 +140,8 @@ MOSS Movies 800개 전체에서 부록 A.1 프롬프트로 탐욕적 디코딩�
 
 녹음 val_000145는 체크포인트 기본값인 5,120토큰까지 같은 발화를 반복했습니다. 이 출력 하나가 시간표시 정답 전체 CER 오류 5,154개 중 1,703개를 차지했습니다. 출력 토큰 수를 기록한 799개 중 상한에 도달한 녹음은 이 한 개였고 초기 파일 1개의 출력 토큰 수는 미기록입니다. 두 정답의 전체 점수에는 800개 예측을 모두 제출했습니다. [출력 해시와 오류 기여도](evidence/inputs/moss-movies-error-counts.json) · [생성 토큰 상한](https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize/blob/10304d926740cf5a5cee05a268086e3265197910/generation_config.json)
 
+MOSS Movies 원음 800개에서 배포 전처리기로 읽은 16 kHz 파형은 원본 PCM 148,118,772개와 모두 일치했습니다. CPU에서 계산한 Whisper log-mel 값 192,000,000개는 협력 프로젝트 SGLang Omni의 일반·단축 전처리 두 경로와 각각 일치했습니다. 실제 ASR 실행은 CUDA를 사용했으며 이 비교에서는 디코더를 실행하지 않았습니다. [음원별 파형·특징 해시](evidence/inputs/moss-movies-features-cpu.json) · [고정한 SGLang 전처리 소스](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/moss_transcribe_diarize/fast_features.py)
+
 같은 7.4초 원음에서 의존성 버전을 바꿔 반복이 시작되는 지점을 검사했습니다. v7 제출일 직전 배포된 Transformers 5.14.1과 전체 평가에서 사용한 5.24.1은 프롬프트·음향 특징 등 다섯 입력 텐서의 해시와 처음 96개 생성 토큰 ID가 모두 같았습니다. 두 출력에서 반복 문구가 같은 위치에 나타났습니다. 이 검사는 두 버전에서 반복이 시작되는 현상을 확인한 것으로, 저자 실행 환경이나 나머지 5,024토큰은 확인되지 않았습니다. [제출일 기준 휠과 해시](locks/moss-july-runtime.json) · [5.14.1 토큰 및 입력](evidence/inputs/moss-movies-prefix-july.json) · [5.24.1 토큰 및 입력](evidence/inputs/moss-movies-prefix-current.json) · [재실행 명령](recipes/moss_july_control.sh)
 
 PhaseCoder에서는 녹음 좌표를 0°, 90°, 180°, 270°에서 수집한 보정음 5개로 검사했습니다. 마이크 6쌍에서 측정 지연과 기하학적 예측의 최대 차이는 녹음별 0.33–1.33샘플이었습니다. RSL 시험 원음 80개의 38클래스 출력에서, 외부 VAD가 발화를 검출한 프레임의 방향 37개 중 최댓값을 선택하는 진단도 수행했습니다. WebRTC의 네 모드에서 각도 MAE는 90.67–90.83°, Acc@10은 4.94–6.11%였습니다. 논문에 명시되지 않은 무음 클래스 처리 하나로 점수 차이가 해소되지는 않았습니다. [녹음 좌표 검증](evidence/inputs/phase-rsl-angle-calibrations.json) · [발화 조건부 진단](evidence/inputs/phase-rsl-spoken-direction.json)
@@ -173,3 +181,9 @@ DiariZen Table 8의 VoxConverse 232개 원음을 2화자 겹침 체크포인트�
 LS-EEND 공식 Lightning 평가 경로의 AMI 개발 18개 전체 DER은 21.56797%로 논문 20.97%보다 0.59797%p 높았습니다. 348,011프레임과 화자 4개에서 기존 검산 경로와 로짓 최대 차이는 0.000159584였고 이진 판정 1,392,044개가 모두 일치했습니다. 체크포인트 로딩 결함을 고친 뒤에도 점수 차이가 남습니다. [실행 기록과 해시](evidence/execution.tar.gz)
 
 PhaseCoder의 LOCATA 이동 화자 Task 3 원음 8건(개발 3건, 평가 5건)을 모두 처리했습니다. 250 ms 구간 743개 중 외부 음성 활동과 위치 추적값이 유효한 구간은 466개였습니다. 방향 클래스 37개 중 하나를 고르면 전체 MAE는 12.58482°이고, 모델이 스스로 음원을 검출한 45개 구간으로 한정하면 5.76690°입니다. 개발·평가를 같은 비중으로 평균하면 각각 12.43577°, 5.86680°입니다. 논문 9.85°의 발화 마스크와 무음 출력 처리 규칙을 확인할 수 없어 이 조건은 `BLOCKED`입니다. [48개 입력 해시와 녹음별 결과](evidence/inputs/phase-locata-task3-full.json)
+
+LS-EEND의 AMI 시험 16개도 공식 Lightning 경로에서 끝까지 평가했습니다. DER은 21.21262%로 공개 20.76%와 +0.45262%p 차이입니다. 326,232프레임에서 로짓의 부호와 공식 채점기에 전달한 화자 판정 1,304,928개가 모두 기존 검산 경로와 같았습니다. 두 경로 사이의 차이는 개발·시험 어느 쪽에서도 논문값과의 차이를 설명하지 못했습니다. [시험 파일별 검산](evidence/inputs/lseend-native-test.json) · [개발 파일별 검산](evidence/inputs/lseend-native-dev.json)
+
+Community-1의 AVA-AVD 입력 54건에 대해 저자의 발화 경계 클립과 배포 평가의 300초 고정창이 겹치는 255,467,929개 PCM 샘플을 직접 대조했습니다. 모든 샘플이 일치했습니다. 고정창 밖에 놓인 샘플 112개까지 포함하면 저자 경계의 FLAC 54건을 원래 SHA-256과 동일하게 복원할 수 있습니다. [클립별 시작 샘플·길이·해시](evidence/inputs/ava-clipping-pcm.json)
+
+SPATEX Table 3의 고정 배열 학습 모델은 별도 가중치 `97.pt`를 사용했습니다. 저자 저장소의 이전 커밋에는 장면 500개별 결과가 남아 있고, 합계는 논문의 SI-SNRi 13.22 dB, ΔIPD 0.627, ΔITD 4.75와 표기 정밀도까지 일치합니다. 공개 이력의 일곱 커밋에서 찾은 모델 파일은 가변 배열 학습용 epoch 85 하나였습니다. 고정 배열 가중치가 필요한 이 조건은 `BLOCKED`입니다. Table 1의 네 학습 변형도 공개 설정·저자 집계와 실제 배포된 가중치를 구분해 기록했습니다. [공식 파일 이력과 표별 근거](evidence/inputs/spatex-checkpoint-coverage.json)

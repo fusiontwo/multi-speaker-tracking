@@ -136,7 +136,7 @@ if __name__=='__main__':
                 link.parent.mkdir(exist_ok=True)
                 if not link.exists():link.symlink_to(dest.resolve())
                 verified.append(dict(member=member.name,file=str(link.relative_to(args.out)),
-                                     original_wav_sha256=src_hash.hexdigest(),**pcm))
+                                     original_wav_sha256=src_hash.hexdigest(),selected_pcm_sha256=selected['pcm_sha256'],**pcm))
                 print(len(verified),member.name,flush=True)
         while archive_stream.read(1<<20):pass
     assert ranges.crc==CRC and ranges.sha.hexdigest()==SHA256

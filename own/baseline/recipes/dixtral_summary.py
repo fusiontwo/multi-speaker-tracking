@@ -1,5 +1,6 @@
 """Decode one fresh summary per (raw recording, speaker, prompt) in NSF-QA eval."""
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -31,6 +32,41 @@ parser.add_argument('--resume',action='store_true')
 args = parser.parse_args()
 cuts = CutSet.from_file(args.cutset).to_eager()
 assert len(cuts) == 160
+args.output.parent.mkdir(parents=True,exist_ok=True)
+shard_lock=(args.output.parent/('.'+args.output.name+'.lock')).open('a')
+fcntl.flock(shard_lock,fcntl.LOCK_EX)
+exists=args.output.exists()
+if exists and not (args.output/'command.json').is_file() and not args.resume:
+    raise FileExistsError(args.output)
+args.output.mkdir(exist_ok=True,parents=True)
+command=[sys.executable,*[arg for arg in sys.argv if arg!='--resume']]
+receipt=args.output/'command.json'
+if receipt.is_file():
+    assert json.loads(receipt.read_text())==command
+else:receipt.write_text(json.dumps(command,indent=2)+'\n')
+expected = []
+for cut in cuts:
+    for speaker, questions in cut.custom['speakers'].items():
+        refs = [q for q in questions if q['qa_type']=='summary']
+        if refs:
+            assert len(refs)==5 and len({q['prompt'] for q in refs})==1
+            expected.append((cut, speaker, refs))
+assert len(expected)==758, len(expected)
+print('verified',len(expected),'recording/speaker pairs',flush=True)
+limit=1 if args.pilot else args.count
+planned=expected[args.start:args.start+limit if limit is not None else None]
+path=args.output/'predictions.jsonl'
+completed=[json.loads(line) for line in path.read_text().splitlines()] if path.is_file() else []
+assert len(completed)<=len(planned)
+for row,(cut,speaker,refs) in zip(completed,planned):
+    assert (row['cut'],row['speaker'],row['refs'])==(cut.id,speaker,[q['gt_answer'] for q in refs])
+    assert row['input_audio_sha256']==hashlib.sha256(Path(cut.recording.sources[0].source).read_bytes()).hexdigest()
+    assert row['prompt']==refs[0]['prompt'] and isinstance(row['generated'],str)
+if len(completed)==len(planned):
+    print('Verified completed shard',len(completed),flush=True)
+    raise SystemExit(0)
+if exists and not args.resume:
+    raise FileExistsError(f'Incomplete shard at {args.output}. Resume with --resume.')
 device = torch.device(args.device)
 class MergedQA(DixtralDemoProcessor):
     def __init__(self):
@@ -54,29 +90,6 @@ dataset = TS_QA_Dataset([cuts], audio_cache_size=1, feature_extractor=processor.
                         text_norm=get_text_norm('whisper_nsf'), global_lang_id='en')
 collator = DataCollatorQA(processor=processor.processor, max_length=1000, model_id='mistralai/Voxtral-Mini-3B-2507',
                           prep_for_generate=True, num_soft_prompts=0)
-args.output.mkdir(exist_ok=args.resume, parents=True)
-command=[sys.executable,*[arg for arg in sys.argv if arg!='--resume']]
-receipt=args.output/'command.json'
-if receipt.is_file():
-    assert json.loads(receipt.read_text())==command
-else:receipt.write_text(json.dumps(command,indent=2)+'\n')
-expected = []
-for cut in cuts:
-    for speaker, questions in cut.custom['speakers'].items():
-        refs = [q for q in questions if q['qa_type']=='summary']
-        if refs:
-            assert len(refs)==5 and len({q['prompt'] for q in refs})==1
-            expected.append((cut, speaker, refs))
-assert len(expected)==758, len(expected)
-print('verified',len(expected),'recording/speaker pairs',flush=True)
-limit=1 if args.pilot else args.count
-planned=expected[args.start:args.start+limit if limit is not None else None]
-path=args.output/'predictions.jsonl'
-completed=[json.loads(line) for line in path.read_text().splitlines()] if args.resume and path.is_file() else []
-assert len(completed)<=len(planned)
-for row,(cut,speaker,refs) in zip(completed,planned):
-    assert (row['cut'],row['speaker'],row['refs'])==(cut.id,speaker,[q['gt_answer'] for q in refs])
-    assert row['input_audio_sha256']==hashlib.sha256(Path(cut.recording.sources[0].source).read_bytes()).hexdigest()
 for cut,speaker,refs in planned[len(completed):]:
     sample = dataset.cut_to_sample(cut, speaker, refs[0])
     del sample['gt_answer']

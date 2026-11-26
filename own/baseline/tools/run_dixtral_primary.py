@@ -1,4 +1,6 @@
-"""Finish raw summary decoding from the verified CPU prefix and disjoint GPU shards."""
+"""Finish disjoint Dixtral raw-audio summary shards and score the complete split."""
+import argparse
+from contextlib import nullcontext
 import fcntl
 import hashlib
 import json
@@ -14,32 +16,51 @@ cutset = root / 'data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_s
 env = dict(os.environ, HF_HUB_OFFLINE='1', HF_HUB_CACHE=str(root / 'hub'),
            OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1')
 
-with (root / 'dixtral-primary.lock').open('a') as lock:
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    prefix = out / 'dixtral-summary'
-    rows = (prefix / 'predictions.jsonl').read_bytes()
-    receipt = json.loads((prefix / 'cpu-prefix.json').read_text())
-    assert receipt['expected_start'] == 0 and len(rows.splitlines()) == receipt['count'] == 96
-    assert hashlib.sha256(rows).hexdigest() == receipt['raw_sha256']
-    shards = [prefix]
-    for start in range(receipt['count'], 758, 32):
-        shard = out / f'dixtral-summary-shard-{start:03d}'
-        shards.append(shard)
-        count = min(32, 758 - start)
-        cmd = list(map(str, [python, 'recipes/dixtral_summary.py', cutset, shard, '--device', 'cuda',
-                             '--encoder-batch', 1, '--start', start, '--count', count]))
-        command_record = shard / 'command.json'
-        if command_record.is_file():
-            assert json.loads(command_record.read_text()) == cmd
-            rows_file = shard / 'predictions.jsonl'
-            if rows_file.is_file() and len(rows_file.read_text().splitlines()) == count:
-                continue
-            cmd.append('--resume')
-        with (root / 'logs' / (shard.name + '.log')).open('a') as log:
-            subprocess.run(['flock', root / 'large-gpu.lock', *cmd], cwd=base, env=env,
-                           stdout=log, stderr=subprocess.STDOUT, check=True)
-    dest = out / 'dixtral-summary-complete'
-    if not (dest / 'shards.json').is_file():
-        subprocess.run([python, 'recipes/dixtral_merge.py', cutset, dest, *shards], cwd=base, env=env, check=True)
-    if not (dest / 'rouge.json').is_file():
-        subprocess.run([python, 'recipes/dixtral_rouge.py', dest], cwd=base, env=env, check=True)
+parser=argparse.ArgumentParser()
+parser.add_argument('--tail-from',type=int,help='also process a disjoint tail while the main queue handles earlier prompts')
+parser.add_argument('--shards-per-lease',type=int,default=1)
+args=parser.parse_args()
+starts=list(range(96,758,32))
+if args.tail_from is not None and args.tail_from not in starts:
+    parser.error('--tail-from must be a shard start (96, 128, …, 736)')
+if args.shards_per_lease<1:
+    parser.error('--shards-per-lease must be positive')
+
+
+def decode(start):
+    shard=out/f'dixtral-summary-shard-{start:03d}'
+    count=min(32,758-start)
+    cmd=list(map(str,[python,'recipes/dixtral_summary.py',cutset,shard,'--device','cuda',
+                      '--encoder-batch',1,'--start',start,'--count',count]))
+    path=shard/'command.json'
+    if path.is_file():
+        assert json.loads(path.read_text())==cmd
+        rows=shard/'predictions.jsonl'
+        if rows.is_file() and len(rows.read_text().splitlines())==count:
+            return
+        cmd.append('--resume')
+    with (root/'logs'/(shard.name+'.log')).open('a') as log:
+        subprocess.run(cmd,cwd=base,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
+
+
+with (root/'dixtral-primary.lock').open('a') if args.tail_from is None else nullcontext() as guard:
+    if guard is not None:
+        fcntl.flock(guard,fcntl.LOCK_EX | fcntl.LOCK_NB)
+    prefix=out/'dixtral-summary'
+    rows=(prefix/'predictions.jsonl').read_bytes()
+    receipt=json.loads((prefix/'cpu-prefix.json').read_text())
+    assert receipt['expected_start']==0 and len(rows.splitlines())==receipt['count']==96
+    assert hashlib.sha256(rows).hexdigest()==receipt['raw_sha256']
+    planned=[start for start in starts if args.tail_from is None or start>=args.tail_from]
+    for index in range(0,len(planned),args.shards_per_lease):
+        with (root/'large-gpu.lock').open('a') as gpu:
+            fcntl.flock(gpu,fcntl.LOCK_EX)
+            for start in planned[index:index+args.shards_per_lease]:
+                decode(start)
+    if args.tail_from is None:
+        dest=out/'dixtral-summary-complete'
+        shards=[prefix,*[out/f'dixtral-summary-shard-{s:03d}' for s in starts]]
+        if not (dest/'shards.json').is_file():
+            subprocess.run([python,'recipes/dixtral_merge.py',cutset,dest,*shards],cwd=base,env=env,check=True)
+        if not (dest/'rouge.json').is_file():
+            subprocess.run([python,'recipes/dixtral_rouge.py',dest],cwd=base,env=env,check=True)

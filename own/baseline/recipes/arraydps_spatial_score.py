@@ -9,7 +9,7 @@ import time
 
 from mir_eval.separation import bss_eval_sources
 import numpy as np
-from pesq import pesq
+from pesq import NoUtterancesError, pesq
 from pystoi import stoi
 import soundfile as sf
 
@@ -42,12 +42,22 @@ def compare(reference, estimates):
     perm = max(permutations(indices), key=lambda p: np.mean(pairwise[indices, p]))
     aligned = estimates[list(perm)]
     sdr, _, _, _ = bss_eval_sources(reference, aligned, compute_permutation=False)
-    per_source = dict(SDR_dB=sdr.tolist(), SI_SDR_dB=pairwise[indices, perm].tolist(),
-                      PESQ=[float(pesq(8000, a, b, 'nb')) for a, b in zip(reference, aligned)],
+    pesq_scores = []
+    errors = []
+    for source_index, (clean, estimate) in enumerate(zip(reference, aligned)):
+        try:
+            pesq_scores.append(float(pesq(8000, clean, estimate, 'nb')))
+        except NoUtterancesError as error:
+            pesq_scores.append(None)
+            errors.append(dict(metric='PESQ', source=source_index + 1, exception=type(error).__name__, message=str(error)))
+    per_source = dict(SDR_dB=sdr.tolist(), SI_SDR_dB=pairwise[indices, perm].tolist(), PESQ=pesq_scores,
                       eSTOI=[float(stoi(a, b, 8000, extended=True)) for a, b in zip(reference, aligned)])
-    metrics = {k: float(np.mean(v)) for k, v in per_source.items()}
-    assert all(np.isfinite(v) for v in metrics.values())
-    return dict(metrics=metrics, per_source=per_source, estimate_order=[int(v) for v in perm])
+    metrics = {k: None if None in v else float(np.mean(v)) for k, v in per_source.items()}
+    assert all(np.isfinite(v) for values in per_source.values() for v in values if v is not None)
+    result = dict(metrics=metrics, per_source=per_source, estimate_order=[int(v) for v in perm])
+    if errors:
+        result['metric_errors'] = errors
+    return result
 
 
 def write_json(path, payload):
@@ -110,6 +120,17 @@ def main():
                    permutation='maximum mean zero-mean SI-SDR, then fixed for all four metrics',
                    references='MERL reverberant source images at microphone 1')
     for metric in METRICS:
+        missing = [dict(index=r['index'], trial=i, **error) for r in log for i, t in enumerate(r['trials'])
+                   for error in t.get('metric_errors', []) if error['metric'] == metric]
+        if missing:
+            valid = [v for r in log for t in r['trials'] for v in t['per_source'][metric] if v is not None]
+            metrics = dict(mean=None, missing=missing, scored_sources=len(valid),
+                           observed_sources_mean=float(np.mean(valid)) if valid else None)
+            if args.trials:
+                metrics.update(mean_within_mixture_std=None, mean_within_mixture_sample_std=None,
+                               oracle_max=None, maximum_likelihood=None)
+            summary[metric] = metrics
+            continue
         scores = np.array([[t['metrics'][metric] for t in r['trials']] for r in log])
         metrics = dict(mean=float(scores.mean()))
         if args.trials:
