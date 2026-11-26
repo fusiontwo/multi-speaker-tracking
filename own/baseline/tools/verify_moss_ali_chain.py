@@ -57,13 +57,28 @@ def main():
             value = read(prediction)
             assert value['runtime']['checkpoint'] == checkpoint and value['file_name'] == name
             assert value['input_sha256'] == row['sha256']
+            env_name = 'moss' if role == 'first' else 'moss-independent'
+            assert value['runtime']['python'] == str(root / 'env' / env_name / 'bin/python')
             generation = value['generation']
             assert generation['prompt_sha256'] == prompt_sha and generation['do_sample'] is False
             assert generation['max_new_tokens'] == 65536
             observed = generation['observed']
             record[role] = dict(prediction_sha256=sha(prediction), python=value['runtime']['python'],
+                                prompt_ids_sha256=observed['prompt_ids_i64le_sha256'],
+                                generated_ids_sha256=observed['generated_ids_i64le_sha256'],
+                                raw_text_sha256=hashlib.sha256(value['raw_text'].encode()).hexdigest(),
                                 generated_tokens=observed['generated_tokens'], segments=len(value['segments']),
                                 ended_at_eos=observed['last_token_id'] in observed['eos_token_ids'])
+            pilot = prediction.parent / 'score-pilot.json'
+            if pilot.exists():
+                score = read(pilot)
+                sample, = score['inputs']
+                if sample['sample'] == name:
+                    assert sample['prediction_sha256'] == sha(prediction) and sample['audio_sha256'] == row['sha256']
+                    record[role]['single_recording_score'] = dict(sha256=sha(pilot), **score['appendix'])
+        if 'first' in record and 'independent' in record:
+            record['paired'] = {k:record['first'][k] == record['independent'][k]
+                                for k in ('prompt_ids_sha256','generated_ids_sha256','raw_text_sha256')}
         observations[name] = record
     frames = sum(r['frames'] for r in observations.values())
     assert frames == means['frames'] == reader['frames']

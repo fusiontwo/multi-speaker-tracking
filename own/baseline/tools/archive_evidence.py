@@ -113,7 +113,7 @@ for folder in (root/'outputs').glob('dicow-*/group-*/speaker-batches'):
     for p in folder.glob('*.json'):
         members.append((str(p.relative_to(root)),p,False))
 for pattern in ('dicow-batch-checkpoint-ami-control*/steps/*.json','dicow-cuda-ctc-*-control/steps/*.json',
-                'arraydps-*-first-step-*/prefix-runtime.json'):
+                'arraydps-*-first-*-*/prefix-runtime.json'):
     for p in (root/'outputs').glob(pattern):
         members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('phase-rsl-dev-local-independent*/raw-members.json'):
@@ -121,7 +121,8 @@ for p in (root/'outputs').glob('phase-rsl-dev-local-independent*/raw-members.jso
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
 for folder in (root/'outputs').glob('dixtral-*'):
-    for pattern in ('subset.json','group-*/subset.json','group-*/execution.json','native-summary.json'):
+    for pattern in ('subset.json','group-*/subset.json','group-*/execution.json','native-summary.json',
+                    'qa-acoustic-cache.json','group-*/qa-acoustic-cache.json','full-roster-completed.json'):
         for p in folder.glob(pattern):
             members.append((str(p.relative_to(root)),p,False))
 for pattern in ('arraydps-table*-scores/[0-9][0-9][0-9][0-9].json','arraydps-table*/protocol.json',

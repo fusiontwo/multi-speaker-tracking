@@ -25,6 +25,17 @@ if [[ $# -gt 2 ]]; then
     config=dicow_v3_beam_joint_diar
     extra=("data.dev_diar_cutsets=[$hyp]" "data.eval_diar_cutsets=[$hyp]")
 fi
+# A resumed group retains the feature path recorded with its first raw batch.
+if [[ -f "$group/speaker-batches/identity.json" ]]; then
+    DICOW_CACHE_CUT_FEATURES=$(python3 - "$group/speaker-batches/identity.json" <<'RESTORE'
+import json
+import sys
+from pathlib import Path
+print(int("feature_cache_sha256" in json.loads(Path(sys.argv[1]).read_bytes())["runtime"]))
+RESTORE
+)
+    export DICOW_CACHE_CUT_FEATURES
+fi
 src="$root/src/ts-asr"
 if [[ ${DICOW_COMPACT_CTC:-0} == 1 ]]; then
     src="$root/src/ts-asr-compact-ctc"
@@ -35,6 +46,20 @@ if [[ -z ${DICOW_CUDA_CTC+x} && ${DICOW_COMPACT_CTC:-0} == 1 && -f "$base/eviden
 fi
 if [[ ${DICOW_CUDA_CTC:-0} == 1 ]]; then
     src="$root/src/ts-asr-cuda-ctc"
+fi
+# Supervisors that were already waiting on a GPU can still checkpoint their new
+# canonical groups. The pilot authenticated the wrapper and its recovered tokens.
+if [[ -z ${DICOW_BATCH_CHECKPOINTS+x} && $(basename "$group") == group-* && $(basename "$(dirname "$group")") == *-native && -f "$base/evidence/inputs/dicow-batch-checkpoint-pilot.json" ]]; then
+    python3 - "$base" <<'VERIFY'
+import hashlib
+import json
+from pathlib import Path
+import sys
+base = Path(sys.argv[1])
+proof = json.loads((base / "evidence/inputs/dicow-batch-checkpoint-pilot.json").read_bytes())
+assert hashlib.sha256((base / "recipes/dicow_batch_checkpoints.py").read_bytes()).hexdigest() == proof["wrapper_sha256"]
+VERIFY
+    export DICOW_BATCH_CHECKPOINTS="$group/speaker-batches"
 fi
 export PYTHONPATH="$src/src:$src"
 if [[ ${DICOW_CUDA_CTC:-0} == 1 ]]; then

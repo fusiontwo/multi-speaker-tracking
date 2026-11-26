@@ -32,20 +32,22 @@ def write(path, value):
 
 def plan():
     proof, _, sequence = roster()
-    summary, qa = [], []
+    summary, qa, remaining = [], [], []
     for start in range(0,len(sequence),4):
         batch = sequence[start:start+4]
         if any(q['qa_type'] == 'summary' for _,_,q in batch):
             summary.append(start)
         elif any(q['qa_category'] == 'content' or q['qa_type'] in ('gender','emotion') for _,_,q in batch):
             qa.append(start)
+        else:
+            remaining.append(start)
     assert pilot in summary and pilot == proof['first_index']
     assert sum(q['qa_type']=='summary' for _,_,q in sequence)==3790
     groups = [[pilot]]
-    for stage in ([i for i in summary if i != pilot], qa):
+    for stage in ([i for i in summary if i != pilot], qa, remaining):
         groups.extend(stage[i:i+16] for i in range(0,len(stage),16))
     selected = [i for group in groups for i in group]
-    assert len(set(selected)) == len(selected) and set(selected) == set(summary+qa)
+    assert sorted(selected) == list(range(0,len(sequence),4))
     return groups, len(summary)
 
 
@@ -60,7 +62,7 @@ def verify_plan():
     signed_indices = [idx+j for group in groups for idx in group for j in range(4)]
     by_category = Counter(sequence[i][2]['qa_type'] for i in signed_indices)
     original = Counter(q['qa_type'] for _,_,q in sequence)
-    assert all(by_category[k] == original[k] for k in original if k!='tone')
+    assert by_category == original and sorted(signed_indices) == list(range(len(sequence)))
     assert {sequence[i][0] for i in signed_indices} == cuts.keys()
     early = signed_indices[:4*n]
     assert {i for i in early if sequence[i][2]['qa_type']=='summary'} == {i for i,r in enumerate(sequence) if r[2]['qa_type']=='summary'}
@@ -77,7 +79,12 @@ def verify_plan():
                   original_questions=len(sequence),native_batch_size=4,summary_batches=n,
                   summary_and_companion_questions=len(early),total_selected_questions=len(signed_indices),
                   original_counts=original,selected_counts=by_category,groups=groups)
-    write(inputs/'dixtral-native-qa-protocol.json',result)
+    previous_path = inputs/'dixtral-native-qa-protocol.json'
+    previous = read(previous_path)
+    assert groups[:len(previous['groups'])] == previous['groups']
+    assert result['cutset_sha256'] == previous['cutset_sha256']
+    result['previous_protocol_sha256'] = sha(previous_path)
+    write(inputs/'dixtral-native-qa-full-protocol.json',result)
     return result
 
 
@@ -282,7 +289,7 @@ def full_summary(independent):
     if not path.is_file():
         return None
     s = read(path)
-    protocol = read(inputs/'dixtral-native-qa-protocol.json')
+    protocol = read(inputs/'dixtral-native-qa-full-protocol.json')
     assert s['recordings']==160 and s['speakers_and_devices']==len(s['items'])==758
     assert s['native_summary_examples']==3790 and sum(len(r['indices']) for r in s['items']) == 3790
     expected = {i for i,r in enumerate(roster()[2]) if r[2]['qa_type']=='summary'}
@@ -407,12 +414,13 @@ def run(independent, gpu_lock, host=None, pilot_only=False):
                 assert starts==[pilot] and len(ranked)==4
                 return
     counts = Counter(q['qa_type'] for _,_,_,q,_ in ranked)
-    assert len({i for i,*_ in ranked})==len(ranked)
-    eligible = {'summary','entity','topic','yes_no','detail','emotion','gender'}
-    expected = Counter(q['qa_type'] for _,_,q in roster()[2] if q['qa_type'] in eligible)
-    assert all(counts[k] == n for k,n in expected.items())
-    write(folder/'completed.json',dict(raw_recordings=len({cut for _,cut,*_ in ranked}),counts=counts,
-                                       native_summary_sha256=sha(folder/'native-summary.json'),groups=len(groups)))
+    sequence = roster()[2]
+    assert sorted(i for i,*_ in ranked) == list(range(len(sequence)))
+    assert counts == Counter(q['qa_type'] for _,_,q in sequence)
+    complete = dict(raw_recordings=len({cut for _,cut,*_ in ranked}), counts=counts,
+                    full_protocol_sha256=sha(inputs/'dixtral-native-qa-full-protocol.json'),
+                    native_summary_sha256=sha(folder/'native-summary.json'), groups=len(groups))
+    write(folder/'full-roster-completed.json',complete)
 
 
 if __name__=='__main__':

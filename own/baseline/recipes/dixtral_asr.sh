@@ -62,11 +62,18 @@ if sys.argv[5] in ('qa','qa-single-control'):
 if os.environ.get('DIXTRAL_DECODER_PLACEMENT'):
     state['decoder_placement'] = os.environ['DIXTRAL_DECODER_PLACEMENT']
     state['placement_implementation_sha256'] = hashlib.sha256((base/'recipes/dixtral_decoder_offload.py').read_bytes()).hexdigest()
+if os.environ.get('DIXTRAL_AUDIO_CACHE'):
+    state['acoustic_cache'] = os.environ['DIXTRAL_AUDIO_CACHE']
+    state['acoustic_cache_sha256'] = hashlib.sha256((base/'recipes/dixtral_acoustic_cache.py').read_bytes()).hexdigest()
 if sys.argv[5] == 'qa-single-control':
     state['diagnostic_batch_size'] = 1
 (out/'runtime.json').write_text(json.dumps(state,indent=2)+'\n')
 PYTHON
 runner=("$py")
+if [[ -n "${DIXTRAL_AUDIO_CACHE:-}" ]]; then
+    [[ "$mode" == qa && ( "$DIXTRAL_AUDIO_CACHE" == verify || "$DIXTRAL_AUDIO_CACHE" == reuse ) ]]
+    runner+=("$base/recipes/dixtral_acoustic_cache.py")
+fi
 if [[ -n "${DIXTRAL_DECODER_PLACEMENT:-}" ]]; then
     [[ "$mode" == qa && -n "${DIXTRAL_CUDA_MEMORY_FRACTION:-}" ]]
     runner+=("$base/recipes/dixtral_decoder_offload.py")

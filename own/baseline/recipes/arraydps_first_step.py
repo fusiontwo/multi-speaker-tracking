@@ -19,6 +19,8 @@ parser.add_argument('--release-readme',action='store_true')
 parser.add_argument('--trial',type=Path,help='Full original trial receipt to reproduce through its first guided score.')
 parser.add_argument('--device',choices=('cpu','cuda'),default='cpu')
 parser.add_argument('--cuda-memory-fraction',type=float)
+parser.add_argument('--guidance-detail',action='store_true',help='Record the two loss gradients inside the first guided score.')
+parser.add_argument('--deterministic-control',action='store_true',help='Run a diagnostic under PyTorch deterministic algorithms.')
 args=parser.parse_args()
 role='readme' if args.release_readme else 'paper'
 trial=args.trial or (ROOT/'outputs/arraydps-author-demo-0001-readme-independent' if args.release_readme else
@@ -34,6 +36,9 @@ audio,rate=sf.read(wave,dtype='float32',always_2d=True)
 assert rate==8000 and audio.shape==(prior['frames'],4)
 assert hashlib.sha256(audio.tobytes()).hexdigest()==prior['analysis_pcm_sha256']
 device=torch.device(args.device)
+if args.deterministic_control:
+    assert args.guidance_detail
+    torch.use_deterministic_algorithms(True)
 if args.cuda_memory_fraction is not None:
     assert device.type=='cuda' and 0<args.cuda_memory_fraction<=1
     torch.cuda.set_per_process_memory_fraction(args.cuda_memory_fraction)
@@ -63,7 +68,24 @@ def random_tensor(*args,**kwargs):
     return sample
 
 def record_denoise(x,model,sigma):
-    return save('first_denoised',denoise(x,model,sigma))
+    result=save('first_denoised',denoise(x,model,sigma))
+    if args.guidance_detail:
+        result.register_hook(lambda gradient: save('denoised_cotangent_'+str(len(gradient_calls)),gradient))
+    return result
+
+gradient_calls=[]
+autograd_grad=torch.autograd.grad
+def record_gradient(loss,x,*grad_args,**grad_kwargs):
+    index=len(gradient_calls)
+    save('loss_'+str(index),loss)
+    result=autograd_grad(loss,x,*grad_args,**grad_kwargs)
+    save('input_gradient_'+str(index),result[0])
+    gradient_calls.append(index)
+    return result
+
+def spatial_output(module,inputs,result):
+    if len(inputs)==3:
+        save('all_channels_hat',result[1])
 
 class FirstScoreComplete(Exception):
     pass
@@ -83,6 +105,10 @@ denoise=sampler.diff_params.denoiser
 initialize=sampler.iva_initialize
 randn=torch.randn
 with ExitStack() as stack:
+    if args.guidance_detail:
+        assert args.trial and not args.release_readme
+        stack.enter_context(sampler.spatialization.register_forward_hook(spatial_output))
+        stack.enter_context(patch.object(torch.autograd,'grad',record_gradient))
     if args.trial:
         def separator_input(module,inputs):
             save('iva_stft',inputs[0])
@@ -105,6 +131,8 @@ with ExitStack() as stack:
 for i,draw in enumerate(noise):
     captured['random_'+str(i)]=draw
 assert len(noise)>=2
+if args.guidance_detail:
+    assert gradient_calls==[0,1]
 args.output.mkdir(parents=True,exist_ok=True)
 path=args.output/(role+'.npz')
 if path.exists():
@@ -125,5 +153,6 @@ if args.trial:
                  torchiva_files={f:hashlib.sha256((Path(torchiva.__file__).parent/f).read_bytes()).hexdigest()
                                  for f in ('t_iss.py','linalg.py','models/__init__.py')},
                  tensor_archive_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    receipt.update(guidance_detail=args.guidance_detail,deterministic_algorithms=torch.are_deterministic_algorithms_enabled())
     (args.output/'prefix-runtime.json').write_text(json.dumps(receipt,indent=2)+'\n')
 print(role,[(k,v.shape) for k,v in captured.items()],flush=True)

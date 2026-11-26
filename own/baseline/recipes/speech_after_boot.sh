@@ -124,6 +124,22 @@ case "$job" in
             python tools/results.py --model dicow
         fi
         ;;
+    dicow-meetings-primary)
+        export DICOW_COMPACT_CTC=1
+        common=(--cache-cut-features --checkpoint-speaker-batches --wait-inputs)
+        python -u tools/run_dicow_primary.py aligned --datasets ami-sdm "${common[@]}"
+        python -u tools/run_dicow_primary.py oracle --datasets ami-sdm "${common[@]}"
+        python -u tools/run_dicow_primary.py aligned --datasets ami-ihm "${common[@]}"
+        python -u tools/run_dicow_primary.py oracle --datasets nsf "${common[@]}"
+        python -u tools/run_dicow_primary.py aligned --datasets nsf "${common[@]}"
+        ;;
+    dicow-aligned-mixtures-primary)
+        export DICOW_COMPACT_CTC=1
+        python -u tools/run_dicow_primary.py aligned --datasets lsmix-1 lsmix-2 lsmix-3 libri2-clean libri3-clean libri2-both libri3-both --wait-inputs --cache-cut-features --checkpoint-speaker-batches
+        ;;
+    dicow-all-independent)
+        DICOW_COMPACT_CTC=1 DICOW_CACHE_CUT_FEATURES=1 python -u tools/repeat_dicow.py
+        ;;
     dicow-mixtures-primary)
         DICOW_COMPACT_CTC=1 python -u tools/run_dicow_primary.py oracle --datasets lsmix-1 lsmix-2 lsmix-3 libri2-clean libri3-clean --cache-cut-features --wait-inputs --checkpoint-speaker-batches
         ;;

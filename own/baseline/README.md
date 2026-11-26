@@ -920,3 +920,29 @@ UV_PYTHON_INSTALL_DIR="$r/staging/lseend-upstream-python" "$r/tools/bin/uv" pyth
 ```bash
 "$r/env/data/bin/python" tools/restore_ami_dev_ihm.py "$ami_ihm_dev_flac_dir"
 ```
+
+공식 네 문항 배치에서 원음과 화자 마스크가 실제로 같은지는 다음 명령으로 확인할 수 있습니다. 첫 32문항에서 공식 입력 특징과 마스크를 직접 비교합니다. `DIXTRAL_AUDIO_CACHE=verify`는 같은 입력에서 오디오 인코더 출력을 다시 계산해 비교하는 진단 옵션입니다. 실험용 캐시는 현재 프로세스의 모델에만 적용됩니다. [입력별 SHA-256](evidence/inputs/dixtral-qa-acoustic-inputs.json)
+
+```bash
+r=$(realpath .artifacts)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 "$r/env/dixtral-independent/bin/python" tools/verify_dixtral_qa_acoustic_inputs.py
+```
+
+SPATEX 저자 데모의 목표 발화, 재생성 목록과 다른 발화가 선택되는 단계, ArrayDPS에서 같은 시드의 두 CUDA 실행이 갈라지는 단계를 다음과 같이 검산합니다. SPATEX 명령은 공식 생성기의 입력 디렉터리에 검증된 LibriSpeech 시험 분할을 사용합니다.
+
+```bash
+r=$(realpath .artifacts)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+"$r/env/spatex/bin/python" tools/verify_spatex_demo_utterances.py
+"$r/env/spatex/bin/python" tools/verify_spatex_demo_source_band.py
+"$r/env/spatex/bin/python" tools/verify_spatex_source_roster.py
+"$r/env/arraydps-independent/bin/python" tools/verify_arraydps_guidance_prefix.py step
+```
+
+DiCoW의 AMI·NOTSOFAR 나머지 조건과 7개 혼합 분할의 예측 화자 마스크 조건은 다음 실행 경로를 사용합니다. 독립 실행기는 공식 배치 순서와 첫 환경의 완료 증거를 검산한 조건부터 각 원음을 전사합니다.
+
+```bash
+bash recipes/speech_after_boot.sh dicow-meetings-primary
+bash recipes/speech_after_boot.sh dicow-aligned-mixtures-primary
+bash recipes/speech_after_boot.sh dicow-all-independent
+```

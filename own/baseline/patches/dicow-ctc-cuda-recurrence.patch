@@ -1,9 +1,9 @@
 --- a/src/models/dicow/decoding.py
 +++ b/src/models/dicow/decoding.py
 @@ -85,6 +85,13 @@
- 
+
          start = torch.clamp(decoded_len, 1)
- 
+
 +
 +        comparison = None
 +        if self.r.is_cuda:
@@ -11,15 +11,15 @@
 +            comparison = advance(self.r, log_phi, self.xs, x_current[:, :, self.blank], start)
 +            if comparison is None:
 +                return log_psi
- 
+
          for t in range(start.min(), self.input_length):
              should_decode = decoded_len <= t
 @@ -96,6 +103,8 @@
              if ~should_decode.any():
                  self.r[:, t] = torch.where(should_decode.unsqueeze(-1).unsqueeze(-1), self.r[:, t], self.logzero)
- 
+
 +        if comparison is not None:
 +            verify_original(self.r, comparison)
          return log_psi
- 
+
      def _update_log_psi_with_eos(self, log_psi, cs, r_sum):
