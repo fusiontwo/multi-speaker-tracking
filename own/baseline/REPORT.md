@@ -3,7 +3,7 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [추가·갱신된 실행 기록](evidence/execution-updates.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-**우선 평가하는 9종에서 3종의 18개 조건을 독립 재현했습니다.** (Community-1 2개, DiariZen 7개, Nemotron 9개) 131개 조건 중 53개에서 전체 분할의 지표를 한 가지 이상 측정했고, 31개에서 두 환경의 모든 지표를 확보했습니다. 두 환경에서 측정한 수에는 점수 차이와 프로토콜 미확인 조건도 포함합니다. ArrayDPS는 마지막 순위입니다. 논문·배포표의 모든 추적 조건을 통과한 모델은 전체 10종 중 0종입니다. [10종의 지표 394개](evidence/results.csv)
+**우선 평가하는 9종에서 3종의 18개 조건을 독립 재현했습니다.** (Community-1 2개, DiariZen 7개, Nemotron 9개) 131개 조건 중 55개에서 전체 분할의 지표를 한 가지 이상 측정했고, 31개에서 두 환경의 모든 지표를 확보했습니다. 두 환경에서 측정한 수에는 점수 차이와 프로토콜 미확인 조건도 포함합니다. ArrayDPS는 마지막 순위입니다. 논문·배포표의 모든 추적 조건을 통과한 모델은 전체 10종 중 0종입니다. [10종의 지표 394개](evidence/results.csv)
 <!-- /reproduction-summary -->
 
 ## 모델별 대표 측정값
@@ -30,6 +30,8 @@
 AVA-AVD의 시험 영상 18개에서 만든 54개 클립 전체는 배포 benchmark의 반올림 전 DER **45.26254%**로 공개 44.6%보다 **0.66254%p** 높았습니다. 동일한 출력의 RTTM을 읽으면 45.26309%로 0.00056%p 높아집니다. 별도 환경에서 클립별 정답과 원음 해시, 전체 정밀도의 누락·오경보·화자 혼동 시간을 검산했습니다. 중단 전에 CPU로 처리한 49개와 이번 GPU 출력을 비교하면 48개의 RTTM과 JSON이 바이트 단위로 같았고, 공통 49개의 DER 차이는 +0.00022%p였습니다. 이 CPU 실행은 부분 대조이며, 전체 독립 원음 재실행은 대기 중입니다. [54개 클립별 공식 채점](evidence/inputs/community-ava-native-trace.json) · [49개 CPU·GPU 출력 대조](evidence/inputs/community-ava-interrupted-control.json) · [공식 배포값](https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/README.md)
 
 MSDWild few.val 원음 490개의 공식 전체 평가에서 DER은 **23.41619%**로 배포값 22.8%보다 **0.61619%p** 높았습니다. 각 파일의 크기와 CRC32를 원 배포 ZIP에 대조했고, 같은 원음을 직접 추론한 두 경로의 화자별 구간은 490건 모두 일치했습니다. 11건에서는 공식 RTTM에 정수 화자 ID와 같은 숫자의 문자열 ID가 하나로 기록됐습니다. 이 RTTM을 읽으면 DER은 23.30500%이고, 서로 다른 화자 ID를 보존해 내보내면 23.41686%입니다. 공식 benchmark는 파일 저장 전 화자 정보를 메모리에 보존해 채점하므로, 이 저장 결함으로는 배포값과의 차이를 설명할 수 없습니다. [490건의 공식 채점 성분](evidence/inputs/community-msdwild-native-trace.json) · [화자 ID와 시간 정밀도의 영향](evidence/inputs/community-msdwild-rttm-labels.json) · [공식 배포값](https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/README.md)
+
+AISHELL-4의 첫 번째 마이크로 시험 회의 20개를 모두 처리한 독립 환경의 DER은 **11.69114%**(공개 11.7%, **−0.00886%p**)였습니다. 정답 화자 시간 43,565.36초에서 누락 1,931.08초, 오경보 1,646.91초, 화자 혼동 1,515.30초를 기록했습니다. 저장된 RTTM의 시간 반올림을 반영하면 DER은 11.69161%입니다. [20개 회의의 원음·전 정밀도 구간·공식 채점 대조](evidence/inputs/community-aishell-independent-trace.json) · [원본 채널 선택 검증](evidence/inputs/community-aishell-channel.json)
 
 **DiariZen.** AMI SDM에서 2화자·4화자 중첩 체크포인트의 두 독립 실행은 각각 DER 13.98722%(공개 14.0%), 13.92123%(공개 13.9%)였습니다. 2화자 중첩 모델은 AliMeeting 전체 20개에서 12.48545%(공개 12.5%), NOTSOFAR-1 SC 160개에서 17.88824%(공개 17.9%)를 두 환경에서 재현했습니다. VoxConverse 232건은 두 환경에서 DER 9.18708%(공개 9.2%, −0.01292%p)였습니다. 배포자의 전체 ZIP 체크섬을 확인하고, 232개 원본 WAV와 추론용 FLAC의 PCM 값 2,507,681,792개를 비교했습니다. 다른 값은 0개였습니다. 두 독립 실행이 생성한 232개 RTTM도 모두 바이트 단위로 같았습니다. [원본 WAV 대조](evidence/inputs/voxconverse-original-pcm.json) · [두 실행의 녹음별 증거](evidence/inputs/diarizen-voxconverse-pair.json) [AliMeeting 원음·출력 대조](evidence/inputs/diarizen-alimeeting-pair.json) · [전체 결과](evidence/results.csv)
 
@@ -152,13 +154,15 @@ Figure 2의 방향 단서 오차 실험은 저자가 공개한 부호별 표를 
 
 가변 배열 체크포인트로 Figure 2의 고정 4마이크 원음 500개를 평가한 결과입니다. 5°·10°·15°마다 두 부호의 전체 실행을 마친 뒤 평균을 표시합니다. 방향 오차 0°의 500개 GPU 출력 파형을 별도 CPU 환경에서 다시 채점한 결과, 장면별 SI-SNRi 최대 차이는 0.000001 dB 미만이었습니다. 이 검산과 별도로 CPU 원음 추론도 진행 중입니다. 저자의 원본 장면과 이번에 생성한 장면의 일치 여부는 미확인입니다. [500개 출력 파형과 채점 대조](evidence/inputs/spatex-figure2-cuda-zero-wave-scores.json)
 
+같은 500장면에서 방향 단서를 −5°와 +5°로 바꿔 원음부터 각각 추론했습니다. 두 부호의 평균 SI-SNRi는 **12.32703 dB**(공개 12.07421, +0.25282 dB), 출력과 정답의 방위차는 **2.57668°**(공개 2.32244°, +0.25424°)였습니다. 0°에서 5°로 바뀔 때 SI-SNRi는 이번 장면에서 0.88652 dB, 저자 장면에서 0.82415 dB 감소했습니다. 두 부호의 출력 파형 1,000개를 별도 환경에서 채점했을 때 장면별 SI-SNRi의 최대 차이는 0.000001 dB 미만이었습니다. [장면별 변화와 저자 곡선 대조](evidence/inputs/spatex-figure2-5-paired-changes.json) · [−5° 출력 검산](evidence/inputs/spatex-figure2-cuda--5-wave-scores.json) · [+5° 출력 검산](evidence/inputs/spatex-figure2-cuda-+5-wave-scores.json)
+
 <!-- spatex-figure2 -->
 | 방향 단서 오차 | 지표 | 저자 공개값 | 첫 실행 | 차이 | 독립 실행 | 차이 |
 |---:|---|---:|---:|---:|---:|---:|
 | 0° | SI-SNRi (dB) | 12.89836 | 13.21355 | +0.31519 | 대기 | — |
 | 0° | 출력과 정답의 방향 차이 (°) | 2.16607 | 2.39807 | +0.23200 | 대기 | — |
-| 5° | SI-SNRi (dB) | 12.07421 | 대기 | — | 대기 | — |
-| 5° | 출력과 정답의 방향 차이 (°) | 2.32244 | 대기 | — | 대기 | — |
+| 5° | SI-SNRi (dB) | 12.07421 | 12.32703 | +0.25282 | 대기 | — |
+| 5° | 출력과 정답의 방향 차이 (°) | 2.32244 | 2.57668 | +0.25424 | 대기 | — |
 | 10° | SI-SNRi (dB) | 9.11932 | 대기 | — | 대기 | — |
 | 10° | 출력과 정답의 방향 차이 (°) | 3.14672 | 대기 | — | 대기 | — |
 | 15° | SI-SNRi (dB) | 4.69989 | 대기 | — | 대기 | — |

@@ -19,6 +19,37 @@ from src.training.dataset import SavedTSETestset
 from src.training.eval_doa_preservation import _estimator_kwargs, estimate_doa_srp_phat, geometry_aware_error_deg
 
 
+def paired_changes(magnitude):
+    suffixes = {0:'zero', -magnitude:f'-{magnitude}', magnitude:f'+{magnitude}'}
+    reports = {offset:evidence/f'spatex-figure2-cuda-{suffix}-wave-scores.json' for offset,suffix in suffixes.items()}
+    if not all(path.is_file() for path in reports.values()):
+        return
+    audited = {offset:read(path) for offset,path in reports.items()}
+    assert len({r['original_input_manifest_sha256'] for r in audited.values()}) == 1
+    targets = read(evidence/'spatex-figure2-targets.json')['magnitudes']['variable-array']
+    rows = {a:{r['scene']:r for r in audit['per_scene']} for a,audit in audited.items()}
+    assert len(rows[0]) == 500 and rows[0].keys() == rows[-magnitude].keys() == rows[magnitude].keys()
+    metrics = {}
+    for key, field in [('SI_SNRi_dB','reference_scale_invariant_signal_noise_ratio_i'),('DOA_drift_deg','doa_drift_deg')]:
+        changes = []
+        for uid,zero in rows[0].items():
+            signed = [rows[offset][uid] for offset in (-magnitude,magnitude)]
+            assert all(r['raw_inputs_sha256'] == zero['raw_inputs_sha256'] and
+                       r['geometry_sha256'] == zero['geometry_sha256'] for r in signed)
+            changes.append(statistics.mean(r['values'][field] for r in signed) - zero['values'][field])
+        observed = statistics.mean(changes)
+        native = statistics.mean(audited[s]['metrics'][key]['native_mean'] for s in (-magnitude,magnitude))
+        native -= audited[0]['metrics'][key]['native_mean']
+        assert math.isclose(native, observed, abs_tol=1e-5)
+        published = targets[str(magnitude)][key] - targets['0'][key]
+        metrics[key] = dict(recomputed_change=observed,native_change=native,published_change=published,
+                            native_minus_published_change=native-published,median_scene_change=statistics.median(changes),
+                            scenes_increased=sum(v>0 for v in changes),scenes_decreased=sum(v<0 for v in changes))
+    write(evidence/f'spatex-figure2-{magnitude}-paired-changes.json',
+          dict(magnitude_deg=magnitude,scenes=500,metrics=metrics,
+               waveform_audits_sha256={str(k):sha(v) for k,v in reports.items()}))
+
+
 def recompute(folder, manifest, row, inputs, capture, csv_sha, check_pilot):
     uid = row['sample_id']
     wave = folder/'waveforms'/(uid+'.npz')
@@ -52,9 +83,10 @@ def recompute(folder, manifest, row, inputs, capture, csv_sha, check_pilot):
                   captured_waveform=capture, values=values, official_csv_sha256=csv_sha)
 
 
-def main(gpu,full):
+def main(gpu,full_offset):
+    full = full_offset is not None
     if full:
-        folder, count, angle = directory('cuda')/'offset-+0', 500, 0
+        folder, count, angle = directory('cuda')/f'offset-{full_offset:+d}', 500, full_offset
     elif gpu:
         folder, count, angle = directory('cuda-pilot')/'offset-+0', 2, 0
     else:
@@ -91,7 +123,10 @@ def main(gpu,full):
         result=dict(scope='Raw GPU inference outputs rescored in the CPU installation',recordings=count,
                     scorer_python=sys.executable,metrics=summary,waveform_receipt_sha256=sha(folder/'waveforms/recordings.json'),
                     original_input_manifest_sha256=sha(folder.parent/'command.json'),per_scene=records)
-        name='spatex-figure2-cuda-zero-wave-scores.json'
+        suffix = 'zero' if angle == 0 else f'{angle:+d}'
+        if angle:
+            result['offset_deg'] = angle
+        name=f'spatex-figure2-cuda-{suffix}-wave-scores.json'
     elif gpu:
         assert recorded['python']==str(root/'env/spatex-gpu/bin/python')
         csv_path=root/'outputs/spatex-gpu-regenerated/per_scene/seg_2s'/subset/'spatex_variable/per_sample.csv'
@@ -109,6 +144,8 @@ def main(gpu,full):
         result,=records
         name='spatex-figure2-pilot-wave.json'
     write(evidence/name,result)
+    if full and angle:
+        paired_changes(abs(angle))
     print(result['metrics'] if full else [r['values'] for r in records])
 
 
@@ -116,6 +153,7 @@ if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     options=parser.add_mutually_exclusive_group()
     options.add_argument('--cuda-pilot',action='store_true')
-    options.add_argument('--cuda-zero-full',action='store_true')
+    options.add_argument('--cuda-zero-full',dest='full_offset',action='store_const',const=0)
+    options.add_argument('--cuda-offset',dest='full_offset',type=int,choices=(-15,-10,-5,0,5,10,15))
     args=parser.parse_args()
-    main(args.cuda_pilot,args.cuda_zero_full)
+    main(args.cuda_pilot,args.full_offset)

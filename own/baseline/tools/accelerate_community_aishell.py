@@ -175,12 +175,60 @@ def verify():
     print('Verified all', len(seen), 'routed recordings in the completed native benchmark', flush=True)
 
 
+def compare_runs():
+    import numpy as np
+    import soundfile as sf
+    from diarization_score_files import community_score_file
+    assert proof.is_file()
+    scores = []
+    rosters = []
+    for folder, environment in ((run,'community'),(repeat,'community-independent')):
+        scores.append(read(community_score_file(folder)))
+        protocol = read(folder/'protocol.json')
+        assert Path(protocol['python']) == root/'env'/environment/'bin/python' and protocol['audio_channel'] == 0
+        rosters.append({r['uri']:r for r in read(folder/'recordings.json')})
+    assert set(order) == rosters[0].keys() == rosters[1].keys()
+    transport = read(proof)['transport']
+    comparison = {}
+    for uid in order:
+        a,b = (by_uri[uid] for by_uri in rosters)
+        assert a['input_sha256'] == b['input_sha256'] and a['reference_sha256'] == b['reference_sha256']
+        native = []
+        for folder, row in ((run,a),(repeat,b)):
+            detail = folder/'native-details'/(uid+'.json')
+            assert sha(detail) == row['unrounded_annotation_and_score_sha256']
+            assert sha(folder/row['observation_file']) == row['output_sha256']
+            native.append(read(detail))
+        assert not (run/a['observation_file']).samefile(repeat/b['observation_file'])
+        selected = b['seekable_microphone1']
+        if uid in transport['verified_pcm']:
+            staged = transport['verified_pcm'][uid]
+            assert all(staged[key] == selected[key] for key in ('frames','pcm_sha256','wav_sha256'))
+        else:
+            with sf.SoundFile(a['source']) as source:
+                h = hashlib.sha256()
+                assert source.channels == 8 and source.frames == selected['frames']
+                for block in source.blocks(blocksize=65536,dtype='int16',always_2d=True):
+                    h.update(np.ascontiguousarray(block[:,0],dtype='<i2').tobytes())
+            assert h.hexdigest() == selected['pcm_sha256']
+        comparison[uid] = dict(source_sha256=a['input_sha256'], microphone1_pcm_sha256=selected['pcm_sha256'],
+            rttm_sha256=[a['output_sha256'],b['output_sha256']], same_rttm=a['output_sha256']==b['output_sha256'],
+            same_segments=native[0]['segments']==native[1]['segments'], same_components=native[0]['components']==native[1]['components'],
+            der_percent=[100*r['components']['diarization error rate'] for r in native])
+    summary = dict(published_DER_percent=11.7,DER_percent=[s['DER_percent'] for s in scores],
+                   native_csv_sha256=[s['csv_sha256'] for s in scores],
+                   matched_counts={k:sum(row[k] for row in comparison.values()) for k in ('same_segments','same_components','same_rttm')},
+                   inputs_and_outputs=comparison)
+    save(proof.with_name('community-aishell4-pair.json'),summary)
+    print(summary['DER_percent'],summary['matched_counts'],flush=True)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('stage','observe','verify'))
+    parser.add_argument('action',choices=('stage','observe','verify','pair'))
     parser.add_argument('--pid',type=int)
     options=parser.parse_args()
-    if options.action != 'verify' and options.pid is None:
+    if options.action in ('stage','observe') and options.pid is None:
         parser.error('--pid must identify the original active raw benchmark')
     if options.action == 'stage':
         with (run/'.pcm-transport.lock').open('a') as lock:
@@ -188,5 +236,7 @@ if __name__ == '__main__':
             stage_next(options.pid)
     elif options.action == 'observe':
         observe(options.pid)
-    else:
+    elif options.action == 'verify':
         verify()
+    else:
+        compare_runs()

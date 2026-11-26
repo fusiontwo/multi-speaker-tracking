@@ -166,7 +166,7 @@ def matched_comparison(folder, count):
                 independent=proof['values'],recordings=records)
 
 
-def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, hosts=()):
+def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, hosts=(), magnitudes=None):
     scene_dir = scenes.with_name('3_var_match') if matched else scenes
     folder = root/'outputs'/'spatex-matched-doa-independent' if matched else directory(device)
     if count<500:
@@ -196,6 +196,8 @@ def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, host
                 subprocess.run([python,'-m','src.training.eval_doa_preservation','--build_label_cache','--output_root',folder,*common],
                                cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
         for offset in ((0,) if matched or count<500 else offsets):
+            if magnitudes is not None and abs(offset) not in magnitudes:
+                continue
             dest = folder/f'offset-{offset:+d}'
             dest.mkdir(exist_ok=True)
             receipt = dest/'completed.json'
@@ -239,12 +241,16 @@ if __name__ == '__main__':
     p.add_argument('--gpu-lock',type=Path)
     p.add_argument('--cuda-memory-fraction',type=float)
     p.add_argument('--while-process',type=int,action='append',default=[])
+    p.add_argument('--magnitudes',type=int,nargs='+',choices=(0,5,10,15),
+                   help='Evaluate both signs of each selected Figure 2 angle on all 500 scenes.')
     args=p.parse_args()
     action=args.action
     if (args.gpu_lock or args.while_process or args.cuda_memory_fraction is not None) and action not in ('cuda','cuda-pilot'):
         p.error('GPU scheduling options require cuda or cuda-pilot.')
     if args.cuda_memory_fraction is not None and not 0<args.cuda_memory_fraction<=1:
         p.error('GPU allocator fraction must be positive and at most one.')
+    if args.magnitudes and action not in ('cuda','cpu'):
+        p.error('Angle selection requires a full Figure 2 evaluation.')
     hosts=[(pid,process_start(pid)) for pid in args.while_process]
     if any(start is None for _,start in hosts):
         raise SystemExit(os.EX_TEMPFAIL)
@@ -258,4 +264,4 @@ if __name__ == '__main__':
         measure('cpu',matched=True,count=1 if action=='matched-pilot' else 500)
     else:
         measure('cuda' if action=='cuda-pilot' else action,count=2 if action=='cuda-pilot' else 500,
-                gpu_lock=args.gpu_lock,fraction=args.cuda_memory_fraction,hosts=hosts)
+                gpu_lock=args.gpu_lock,fraction=args.cuda_memory_fraction,hosts=hosts,magnitudes=args.magnitudes)
