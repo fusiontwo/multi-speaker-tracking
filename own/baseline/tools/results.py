@@ -6,6 +6,7 @@ import json
 import math
 import re
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from diarization_score_files import community_score_file, diarizen_score_file, verify_nemo_logged_score
 
 BASE=Path(__file__).resolve().parents[1]
@@ -553,10 +554,18 @@ for corpus,suffix,n,ref,diar,stem in conditions:
         add('dicow',corpus,condition+' tcpWER, 5 s collar','tcpWER_percent',t,val,status,folder.name,
             second.name if rep is not None else '',independent_value=rep,
             notes='Training repository beam=5 CTC=0.2. Demo outputs are ineligible.')
-dest=BASE/'evidence/results.csv'
-with dest.open('w',newline='') as f:
-    w=csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n');w.writeheader();w.writerows(rows)
-print(len(rows),'metric rows')
+def write_csv(path, records):
+    with NamedTemporaryFile(mode='w', newline='', dir=path.parent, delete=False, encoding='utf-8') as stream:
+        temporary = Path(stream.name)
+        try:
+            writer = csv.DictWriter(stream, fieldnames=records[0], lineterminator='\n')
+            writer.writeheader()
+            writer.writerows(records)
+        except BaseException:
+            temporary.unlink(missing_ok=True)
+            raise
+    temporary.chmod(0o644)
+    temporary.replace(path)
 
 # A metric is one CSV row. A reproduction unit requires all metrics for its condition.
 summary=[]
@@ -573,18 +582,31 @@ for model in ['community','diarizen','dicow','nemotron','lseend','moss','spatex'
     unverified=sum(any(r['status']=='PROTOCOL_UNVERIFIED' for r in group) for group in subsets.values())
     summary.append(dict(model=model,units=len(subsets),units_with_any_full_split_measurement=sum(
         any(r['observed'] is not None for r in group) for group in subsets.values()),
-        fully_reproduced_units=complete,all_tracked_units_fully_reproduced=bool(subsets and complete==len(subsets)),
+        fully_reproduced_units=complete,has_fully_reproduced_unit=bool(complete),all_tracked_units_fully_reproduced=bool(subsets and complete==len(subsets)),
         blocked_units=blocked,mismatched_units=mismatched,protocol_unverified_units=unverified,pending_units=pending,
         paper_or_release_status='BLOCKED' if blocked else 'ALL_TRACKED_UNITS_REPRODUCED' if complete==len(subsets) and subsets else 'NOT_DEMONSTRATED'))
-with (BASE/'evidence/model-status.csv').open('w',newline='') as f:
-    w=csv.DictWriter(f,fieldnames=summary[0],lineterminator='\n')
-    w.writeheader()
-    w.writerows(summary)
-
-report=BASE/'REPORT.md'
-content=report.read_text()
-count=sum(item['fully_reproduced_units'] for item in summary)
-updated,n=re.subn(r'독립 원음 재실행까지 성공한 조건은 [0-9]+개',f'독립 원음 재실행까지 성공한 조건은 {count}개',content,count=1)
-assert n==1
-if updated!=content:
-    report.write_text(updated)
+model_names = dict(community='Community-1', diarizen='DiariZen', dicow='DiCoW', nemotron='Nemotron',
+                   lseend='LS-EEND', moss='MOSS', spatex='SPATEX', dixtral='Dixtral',
+                   phasecoder='PhaseCoder', arraydps='ArrayDPS')
+successful = [m for m in summary if m['has_fully_reproduced_unit']]
+details = ', '.join(f"{model_names[m['model']]} {m['fully_reproduced_units']}개" for m in successful)
+count = sum(m['fully_reproduced_units'] for m in successful)
+total_units = sum(m['units'] for m in summary)
+complete_models = sum(m['all_tracked_units_fully_reproduced'] for m in summary)
+intro = (f"{len(summary)}종 중 **{len(successful)}종에서 대표 벤치마크를 한 조건 이상 독립 재현**했습니다. "
+         f"독립 재현 조건은 총 {count}개입니다." + (f" ({details})" if details else "") +
+         f" 모델별 수치는 아래에, {total_units}개 조건의 {len(rows)}개 지표는 [전체 실측표](evidence/results.csv)에 있습니다. "
+         f"현재 각 모델에서 추적하는 논문·배포표 전체를 통과한 모델은 {complete_models}종입니다.")
+report = BASE/'REPORT.md'
+content = report.read_text()
+start = '<!-- reproduction-summary -->'
+end = '<!-- /reproduction-summary -->'
+assert content.count(start) == content.count(end) == 1
+before, _, after_start = content.partition(start)
+old, _, after = after_start.partition(end)
+assert end not in before and start not in after
+write_csv(BASE/'evidence/results.csv', rows)
+write_csv(BASE/'evidence/model-status.csv', summary)
+if old != '\n' + intro + '\n':
+    report.write_text(before + start + '\n' + intro + '\n' + end + after)
+print(len(rows), 'metric rows')

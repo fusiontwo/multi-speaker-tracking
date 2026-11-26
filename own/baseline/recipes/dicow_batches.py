@@ -18,6 +18,7 @@ parser.add_argument('output',type=Path)
 parser.add_argument('--expected',type=int,required=True)
 parser.add_argument('--group-size',type=int,default=32)
 parser.add_argument('--diarization',type=Path)
+parser.add_argument('--whole-benchmark-lease',action='store_true',help='Run the remaining groups consecutively on the same GPU lease.')
 args=parser.parse_args()
 assert args.group_size>0
 
@@ -47,6 +48,7 @@ if lock.exists():assert json.loads(lock.read_text())==identity
 else:lock.write_text(json.dumps(identity,indent=2)+'\n')
 order=sorted(refs)
 all_scores=[]
+lease=None
 for start in range(0,len(order),args.group_size):
     ids=order[start:start+args.group_size]
     expected={session(refs[k]) for k in ids}
@@ -64,7 +66,13 @@ for start in range(0,len(order),args.group_size):
         attempt.mkdir()
         cut=attempt/'reference.jsonl.gz'
         write(cut,[refs[k] for k in ids])
-        command=['flock',str(root/'large-gpu.lock'),'bash',str(base/'recipes/dicow_paper.sh'),str(cut),str(attempt/'decode')]
+        command=['bash',str(base/'recipes/dicow_paper.sh'),str(cut),str(attempt/'decode')]
+        if args.whole_benchmark_lease:
+            if lease is None:
+                lease=(root/'large-gpu.lock').open('a')
+                fcntl.flock(lease,fcntl.LOCK_EX)
+        else:
+            command=['flock',str(root/'large-gpu.lock'),*command]
         if hyps:
             hyp=attempt/'diarization.jsonl.gz'
             write(hyp,[hyps[k] for k in ids])

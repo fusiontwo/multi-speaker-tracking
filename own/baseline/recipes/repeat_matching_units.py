@@ -35,6 +35,7 @@ for channel,dataset in [('nsf-sc','NOTSOFAR1 SC'),('nsf-mhm','NOTSOFAR1 MHM'),('
         jobs.append(('nemotron',channel,'nemo-'+channel+'-'+latency,'nemo-independent-'+channel+'-'+latency,scores))
 parser = argparse.ArgumentParser()
 parser.add_argument('--only', nargs='+', choices=[job[3] for job in jobs], help='monitor only these independent runs')
+parser.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock',help='GPU lease used for the selected independent runs')
 args = parser.parse_args()
 if args.only:
     jobs = [job for job in jobs if job[3] in args.only]
@@ -71,7 +72,7 @@ def launch(model,channel,primary,repeat,metrics):
         command=[str(py),str(base/'recipes/ami.py'),model,channel,str(dest)]
         command+=['--diarizen-batch','4']
     print('Independent run',repeat,flush=True)
-    with (root/'large-gpu.lock').open('a') as lock:
+    with args.gpu_lock.open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         if measured(model,channel,dest) is not None:return True
         decode=True

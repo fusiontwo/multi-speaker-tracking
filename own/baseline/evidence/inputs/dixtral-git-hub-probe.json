@@ -1,0 +1,58 @@
+{
+  "git_source_sha256": "546177adfc706961535e494929bbbc94df359410ca197f4fb43b2f5d7b31291e",
+  "packaged_source_sha256": "c39fc1572bf9ecfae9c2e0f4a2f499eb7d19f447d9815224636001df6b480869",
+  "weight_loading": {
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "mismatched_keys": [],
+    "error_msgs": []
+  },
+  "config_sha256": "0944aa96678c1bbc589fdc8ef95939f598327abb652b6a8295c37e4760224b32",
+  "changed_methods": [
+    [
+      "DixtralForConditionalGeneration",
+      "prepare_inputs_for_generation"
+    ]
+  ],
+  "source_diff": [
+    "--- paper repository",
+    "+++ packaged checkpoint",
+    "@@ -34,5 +34,5 @@",
+    " from transformers.generation.utils import  GenerationConfig, LogitsProcessorList",
+    "-from models.dicow.FDDT import FDDT",
+    "-from models.dicow.layers import CustomLinear, CustomDiagonalLinear",
+    "-from models.dixtral.decoding import CTCRescorerLogitsProcessorWithPruning",
+    "+from src.models.dicow.FDDT import FDDT",
+    "+from src.models.dicow.layers import CustomLinear, CustomDiagonalLinear",
+    "+from src.models.dixtral.decoding import CTCRescorerLogitsProcessorWithPruning",
+    " ",
+    "@@ -806,5 +806,6 @@",
+    "     def prepare_inputs_for_generation(self, *args, **kwargs):",
+    "-        # Overwritten -- we should not pass input_features when we are in cached decoding stage",
+    "+        # Overwritten -- we should not pass input_features/stno_mask when in cached decoding stage",
+    " ",
+    "         input_features = kwargs.pop(\"input_features\", None)",
+    "+        stno_mask = kwargs.pop(\"stno_mask\", None)",
+    "         cache_position = kwargs.get(\"cache_position\")",
+    "@@ -814,4 +815,5 @@",
+    "         if cache_position is not None and cache_position[0] == 0:",
+    "-            # input_features should only be passed when we are not in cached decoding stage",
+    "+            # Only pass audio inputs on the first (prefill) step",
+    "             model_inputs[\"input_features\"] = input_features",
+    "+            model_inputs[\"stno_mask\"] = stno_mask",
+    " "
+  ],
+  "cut": "sdm_MTG_32000_sc_meetup_0-0",
+  "speaker": "Linda",
+  "input_audio_sha256": "8b43d41c70b761cae7be761cfec5514d148548c37aa1b4f5ee9820f7f5d33b16",
+  "device": "cuda",
+  "identical_generated_text": true,
+  "generated_sha256": [
+    "335e695f534e1ffea96fc7eef1b05df3112e558aa961851e476d3346a5df8603",
+    "335e695f534e1ffea96fc7eef1b05df3112e558aa961851e476d3346a5df8603"
+  ],
+  "generated_utf8_bytes": [
+    224,
+    224
+  ]
+}

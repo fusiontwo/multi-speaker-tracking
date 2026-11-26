@@ -13,6 +13,7 @@ parser.add_argument('channels', nargs='+', choices=('sdm', 'ihm', 'ali-far', 'al
 parser.add_argument('--latencies', nargs='+', choices=('30.4', '1.04', '0.64', '0.32'),
                     default=('30.4', '1.04', '0.64', '0.32'))
 parser.add_argument('--independent', action='store_true')
+parser.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock',help='GPU lease used for raw inference')
 args = parser.parse_args()
 environment = 'nemotron-independent' if args.independent else 'nemotron'
 python = root / 'env' / environment / 'bin/python'
@@ -27,7 +28,7 @@ for latency in args.latencies:
         dest = root / 'outputs' / name
         if (dest / 'score.json').is_file():
             continue
-        with (root / 'large-gpu.lock').open('a') as lock:
+        with args.gpu_lock.open('a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             if not dest.exists():
                 with (root / 'logs' / (name + '.log')).open('a') as log:

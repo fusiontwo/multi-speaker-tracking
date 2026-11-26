@@ -391,3 +391,13 @@ AVA-AVD 저자 경계의 클립은 `.artifacts/env/data/bin/python tools/verify_
 MOSS Movies 800개 전체의 원본 PCM과 Whisper 입력 특징은 `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/moss/bin/python tools/verify_moss_movie_features.py --device cpu`로 비교합니다. `--pilot`은 첫 클립과 생성 상한에 도달한 클립을 검사합니다. DiariZen의 AliMeeting 두 실행은 `.artifacts/env/data/bin/python tools/verify_diarizen_ami_repeat.py diarizen --corpus alimeeting`으로 대조합니다.
 
 같은 MOSS 명령에 `--device cuda`를 지정하면 배포 함수의 bfloat16 자동 정밀도를 적용합니다. 반복 출력 클립의 입력 특징만 교체하는 명령은 `.artifacts/env/moss/bin/python tools/probe_moss_generation.py .artifacts/outputs/new-movies-frontend-prefix.json --serving-cpu-features`입니다. Dixtral의 160개 녹음에 연결된 전체 질문과 참조 대조는 `python tools/verify_dixtral_eval_roster.py`로 실행합니다.
+
+
+Dixtral 요약 전체 실행의 3,790개 참조 점수와 공식 화자 마스크의 원본 발화 경계는 다음 명령으로 검증합니다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/verify_dixtral_summary_score.py "$r/outputs/dixtral-summary-complete" evidence/inputs/dixtral-summary-rouge.json
+HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 "$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_speaker_masks.py
+python tools/verify_dixtral_questions.py --pilot
+```

@@ -14,7 +14,7 @@ base = Path(__file__).resolve().parents[1]
 root = (base / '.artifacts').resolve()
 counts = json.loads((base / 'evidence/inputs/nemo-speaker-counting.json').read_text())
 output = {}
-for latency in ('30.4', '1.04', '0.32'):
+for latency in ('30.4', '1.04', '0.64', '0.32'):
     for mode in ('sdm', 'ihm'):
         name = 'nemo-sdm-tiled' if (mode, latency) == ('sdm', '30.4') else f'nemo-{mode}-{latency}'
         folder = root / 'outputs' / name

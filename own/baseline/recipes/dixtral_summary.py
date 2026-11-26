@@ -27,6 +27,7 @@ parser.add_argument('output', type=Path)
 parser.add_argument('--device', default='cpu')
 parser.add_argument('--pilot', action='store_true')
 parser.add_argument('--qa',action='store_true',help='Use the released content, emotion and gender questions in Table 4.')
+parser.add_argument('--git-implementation',action='store_true',help='Check the paper repository model class against the packaged checkpoint implementation.')
 parser.add_argument('--encoder-batch',type=int,help='maximum number of independent 30 s audio windows per encoder call')
 parser.add_argument('--start',type=int,default=0)
 parser.add_argument('--count',type=int)
@@ -106,7 +107,25 @@ if exists and not args.resume:
 device = torch.device(args.device)
 class MergedQA(DixtralDemoProcessor):
     def __init__(self):
-        self._load_model()
+        if args.git_implementation:
+            from transformers import AutoProcessor
+            from models.dixtral.configuration_dixtral import DixtralConfig
+            from models.dixtral.modeling_dixtral import DixtralForConditionalGeneration
+            weights=root/'models/dixtral'
+            config=DixtralConfig.from_pretrained(weights)
+            self.model,info=DixtralForConditionalGeneration.from_pretrained(
+                weights,config=config,torch_dtype=torch.bfloat16,output_loading_info=True)
+            assert not any(info.values()),info
+            self.processor=AutoProcessor.from_pretrained(weights,trust_remote_code=True)
+            self.model.set_tokenizer(self.processor.tokenizer)
+            self.model.config.forced_decoder_ids=None
+            self.model.eval()
+            proof=dict(git_source_sha256=audio_hash(source/'src/models/dixtral/modeling_dixtral.py'),
+                       packaged_source_sha256=audio_hash(weights/'modeling_dixtral.py'),weight_loading=info,
+                       config_sha256=audio_hash(weights/'config.json'))
+            (args.output/'configuration.json').write_text(json.dumps(proof,indent=2)+'\n')
+        else:
+            self._load_model()
         self.model.to(device)
 processor = MergedQA()
 if args.encoder_batch:
