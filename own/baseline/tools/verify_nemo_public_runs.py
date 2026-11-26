@@ -14,6 +14,7 @@ evidence = base / "evidence/inputs"
 tools = base / "tools"
 parser = argparse.ArgumentParser()
 parser.add_argument("--wait", action="store_true", help="Process the remaining runs as their raw inference and scoring finish.")
+parser.add_argument("--publish-results", action="store_true", help="Update the comparison table after newly verified runs.")
 args = parser.parse_args()
 env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", CUDA_VISIBLE_DEVICES="", HF_HUB_OFFLINE="1")
 
@@ -49,6 +50,7 @@ latencies = ("30.4", "1.04", "0.64", "0.32")
 pairs = [names(channel, latency) for channel, latency in product(channels, latencies)]
 with (root / "nemo-audit.lock").open("a") as guard:
     fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    published = None
     while pairs:
         pending = []
         for first, repeat in pairs:
@@ -60,6 +62,12 @@ with (root / "nemo-audit.lock").open("a") as guard:
             if not (evidence / (first + "-repeat-frames.json")).is_file():
                 python = root / "env/nemotron-independent/bin/python"
                 subprocess.run([python, tools / "compare_nemo_repeat_tensors.py", first, repeat], env=env, check=True)
+        if args.publish_results:
+            proofs = {p for pattern in ("nemo-*-native-score.json", "nemo-*-repeat-frames.json")
+                      for p in evidence.glob(pattern)}
+            if proofs != published:
+                subprocess.run([sys.executable, tools / "results.py", "--model", "nemotron"], env=env, check=True)
+                published = proofs
         if not args.wait:
             break
         pairs = pending

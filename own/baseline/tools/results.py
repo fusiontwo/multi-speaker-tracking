@@ -742,11 +742,14 @@ details = ', '.join(f"{model_names[m['model']]} {m['fully_reproduced_units']}개
 count = sum(m['fully_reproduced_units'] for m in successful)
 total_units = sum(m['units'] for m in summary)
 complete_models = sum(m['all_tracked_units_fully_reproduced'] for m in summary)
-measured_twice = sum(m['units_with_all_metrics_measured_twice']>0 for m in summary)
+measured = sum(m['units_with_any_full_split_measurement'] for m in summary)
+measured_twice = sum(m['units_with_all_metrics_measured_twice'] for m in summary)
 intro = (f"{len(summary)}종 중 **{len(successful)}종에서 대표 벤치마크를 한 조건 이상 독립 재현**했습니다. "
          f"독립 재현 조건은 총 {count}개입니다." + (f" ({details})" if details else "") +
-         f" 주 결과표에서 한 조건 이상의 모든 지표에 독립 실측값이 있는 모델은 {measured_twice}종입니다. "
-         f"{total_units}개 조건의 {len(rows)}개 지표는 [전체 실측표](evidence/results.csv)에 있습니다. "
+         f" 추적하는 {total_units}개 조건 중 {measured}개에서 한 가지 이상 지표의 전체 split 실측값이 있고, "
+         f"{measured_twice}개에서는 모든 지표를 두 환경에서 측정했습니다. "
+         f"이 측정 건수에는 논문과 점수 차이가 있거나 원 평가 조건이 미확인인 경우도 포함합니다. "
+         f"[전체 실측표](evidence/results.csv)에는 {len(rows)}개 지표가 있습니다. "
          f"현재 각 모델에서 추적하는 논문·배포표 전체를 통과한 모델은 {complete_models}종입니다.")
 report = BASE/'REPORT.md'
 content = report.read_text()

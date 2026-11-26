@@ -17,6 +17,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("run")
 parser.add_argument("output", type=Path)
 parser.add_argument("--control", help="Compare with the original observer-free raw run on the same inputs.")
+parser.add_argument("--compare-rttm", action="store_true", help="Measure timestamp serialization differences on the same raw output.")
 args = parser.parse_args()
 run = root / "outputs" / args.run
 control = root / "outputs" / args.control if args.control else None
@@ -49,6 +50,7 @@ if control:
     assert set(controls) == {r["uri"] for r in records}
 regions = load_uem(run / "protocol/test.uem")
 metric = DiarizationErrorRate()
+serialized = DiarizationErrorRate()
 rows = []
 for record in records:
     uri = record["uri"]
@@ -68,11 +70,19 @@ for record in records:
     reference = load_rttm(ref).get(uri, Annotation(uri=uri))
     actual = metric(reference, hypothesis, uem=regions[uri], detailed=True)
     assert actual == observed["components"], (uri, actual, observed["components"])
-    rows.append(dict(uri=uri, segments=len(observed["segments"]), trace_sha256=sha(detail),
-                     native_components=actual, input_sha256=record["input_sha256"]))
+    row = dict(uri=uri, segments=len(observed["segments"]), trace_sha256=sha(detail),
+               native_components=actual, input_sha256=record["input_sha256"])
+    if args.compare_rttm:
+        rttm = run / record["observation_file"]
+        rounded = load_rttm(rttm).get(uri, Annotation(uri=uri)) if rttm.stat().st_size else Annotation(uri=uri)
+        row["rttm_components"] = serialized(reference, rounded, uem=regions[uri], detailed=True)
+    rows.append(row)
 der = 100 * abs(metric)
 assert math.isclose(der, published["DER_percent"], abs_tol=1e-10, rel_tol=0)
 result = dict(run=args.run, control=args.control, recordings=len(rows), DER_percent=der,
               official_csv_sha256=published["csv_sha256"], rows=rows)
+if args.compare_rttm:
+    result["serialized_rttm_DER_percent"] = 100 * abs(serialized)
+    result["serialized_minus_native_pp"] = result["serialized_rttm_DER_percent"] - der
 args.output.write_text(json.dumps(result, indent=2) + "\n")
 print(args.run, len(rows), der, flush=True)
