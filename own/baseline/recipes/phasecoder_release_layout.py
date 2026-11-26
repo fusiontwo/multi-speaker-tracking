@@ -13,13 +13,14 @@ import tempfile
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
 parser=argparse.ArgumentParser()
-parser.add_argument('corpus',choices=['locata','rsl','rsl_dev','rsl_dev_local','gi_control','direction_control','task3_figure','task3'])
+parser.add_argument('corpus',choices=['locata','rsl','rsl_dev','rsl_dev_local','gi_control','direction_control','task3_figure','task3_markers','task3'])
 parser.add_argument('output',type=Path)
 parser.add_argument('--pilot',action='store_true')
 parser.add_argument('--odas-frame',action='store_true')
 parser.add_argument('--fractional-pcm',action='store_true')
 parser.add_argument('--tracked-microphones',action='store_true',help='Read LOCATA static microphone coordinates from the release pose files.')
 parser.add_argument('--plot-clock',action='store_true')
+parser.add_argument('--paper-mic-order',action='store_true',help='Figure 4 diagnostic using the paper\'s microphone identity for each patch')
 parser.add_argument('--restore-test-inputs',action='store_true',help='Recover the tested RSL inputs while streaming the development archive.')
 parser.add_argument('--raw-directory',type=Path,help='Use publisher-matched RSL development WAVs from this directory.')
 parser.add_argument('--reuse-pilot',type=Path)
@@ -34,6 +35,9 @@ modified=model.read_text()
 i=modified.index('    # Patches flatten (frame, microphone)')
 j=modified.index('\n\n',i)
 source=modified[:i]+release[a:b]+modified[j:]
+if args.paper_mic_order:
+    if args.corpus!='task3_markers':parser.error('--paper-mic-order requires task3_markers')
+    source=modified
 with tempfile.TemporaryDirectory() as folder:
     temp=Path(folder)
     shutil.copytree(repo/'phasecoder_jax',temp/'phasecoder_jax',ignore=shutil.ignore_patterns('__pycache__'))
@@ -49,21 +53,22 @@ with tempfile.TemporaryDirectory() as folder:
     if args.plot_clock:
         assert args.corpus == 'task3_figure'
         extra.append('--plot-clock')
+    if args.paper_mic_order:extra.append('--paper-mic-order')
     if args.restore_test_inputs:
         if args.corpus!='rsl_dev' or args.pilot:
             parser.error('--restore-test-inputs requires the complete rsl_dev archive')
         extra.append('--restore-test-inputs')
     if args.raw_directory:
-        if args.corpus!='rsl_dev_local' or not args.fractional_pcm:
-            parser.error('--raw-directory requires rsl_dev_local and --fractional-pcm')
+        if args.corpus!='task3_markers' and (args.corpus!='rsl_dev_local' or not args.fractional_pcm):
+            parser.error('--raw-directory requires task3_markers or rsl_dev_local --fractional-pcm')
         extra.extend(['--raw-directory',str(args.raw_directory.resolve())])
     if args.reuse_pilot:
         extra+=['--reuse-pilot',str(args.reuse_pilot)]
     if args.independent:
-        if args.corpus!='task3' or args.reuse_pilot:
-            parser.error('--independent requires task3 and fresh waveform inference')
+        if args.corpus not in ('task3','task3_markers') or args.reuse_pilot:
+            parser.error('--independent requires Task 3 and fresh waveform inference')
         extra.append('--independent')
-    if args.corpus in ('rsl_dev','rsl_dev_local'):
+    if args.corpus in ('rsl_dev','rsl_dev_local','task3_markers'):
         args.output.mkdir(exist_ok=True,parents=True)
         run=args.output/'command.json'
         identity=dict(python=sys.executable,corpus=args.corpus,pilot=args.pilot,fractional_pcm=args.fractional_pcm,
@@ -78,5 +83,5 @@ with tempfile.TemporaryDirectory() as folder:
             run.write_text(json.dumps(identity,indent=2)+'\n')
     subprocess.run([sys.executable,str(base/'recipes'/f'phasecoder_{args.corpus}.py'),str(args.output),*extra],
                    env=dict(os.environ,PYTHONPATH=str(temp)),check=True)
-(args.output/'layout.json').write_text(json.dumps(dict(layout='release jnp.repeat',model_sha256=hashlib.sha256(source.encode()).hexdigest(),
+(args.output/'layout.json').write_text(json.dumps(dict(layout='paper frame-major jnp.tile' if args.paper_mic_order else 'release jnp.repeat',model_sha256=hashlib.sha256(source.encode()).hexdigest(),
                                     loader_sha256=hashlib.sha256((repo/'phasecoder_jax/checkpoint_utils.py').read_bytes()).hexdigest()),indent=2)+'\n')

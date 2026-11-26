@@ -1,5 +1,6 @@
 """Project serial ArrayDPS inference time from verified, completed primary trials and the full frame rosters."""
 from datetime import datetime, timezone
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -10,6 +11,10 @@ import sys
 base = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(base/'recipes'))
 from arraydps_spatial_benchmark import ROOT, TABLES, restored_roster, verified
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output',type=Path,default=base/'evidence/inputs/arraydps-measured-time.json')
+args=parser.parse_args()
 
 rosters = {k: restored_roster(k) for k in {m[0] for m in TABLES.values()}}
 rows = []
@@ -44,5 +49,5 @@ report = dict(utc=datetime.now(timezone.utc).isoformat(),serial_first_pass_infer
               tables=rows,limits=['Chronological early recordings, without random sampling of recording lengths or system load.',
                                   'Daily estimates exclude model startup, scoring, time waiting for the GPU and storage, and independent repeats.',
                                   'The estimate per audio frame assumes proportional scaling through zero.'])
-(base/'evidence/inputs/arraydps-measured-time.json').write_text(json.dumps(report,indent=2)+'\n')
+args.output.write_text(json.dumps(report,indent=2)+'\n')
 print(report['completed_trials'],scenarios)

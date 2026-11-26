@@ -74,6 +74,15 @@ def export(evidence):
                 'Author evaluation mask and silence convention unconfirmed',source,mode['active'],
                 repeat['independent'][mode['mode']][field] if repeat else None, repeat_name if repeat else None)
 
+    source = 'phase-figure4-raster-paired.json'
+    if (evidence/'inputs'/source).is_file():
+        graph=read(source)
+        assert graph['differing_probabilities']==0
+        for metric,key,unit in [('MAE_to_published_predictions','mean_difference_from_plotted_model_deg','degrees'),
+                                ('matching_published_directions','matching_directions','points')]:
+            add('phasecoder','LOCATA eval Task 3 recording 4','Figure 4, 160 ms graph clock, window starts at plotted time',
+                1,metric,unit,None,graph[key],'Digitized model outputs from the paper figure.',source,
+                scored=graph['plotted'],independent=graph[key],repeat_source=source)
     source = 'phase-rsl-activity-windows.json'
     if (evidence/'inputs'/source).is_file():
         r = read(source)

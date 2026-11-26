@@ -147,6 +147,15 @@ py="$r/env/phasecoder/bin/python"
 "$r/env/data/bin/python" tools/prepare_phase_trajectory.py --recording eval/recording4
 "$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4"
 "$py" recipes/phasecoder_release_layout.py task3_figure "$r/outputs/new-phase-figure4-clock" --plot-clock
+python tools/verify_phase_figure4_markers.py
+raw=$(mktemp -d /dev/shm/phasecoder-figure4-XXXXXX)
+"$r/env/data/bin/python" tools/prepare_phase_trajectory.py --recording eval/recording4 --destination "$raw" --required-time --locked-members
+"$py" recipes/phasecoder_release_layout.py task3_markers "$r/outputs/phase-figure4-markers-pilot" --pilot --raw-directory "$raw"
+"$py" recipes/phasecoder_release_layout.py task3_markers "$r/outputs/phase-figure4-markers-primary" --raw-directory "$raw"
+"$r/env/phasecoder-independent/bin/python" recipes/phasecoder_release_layout.py task3_markers "$r/outputs/phase-figure4-markers-independent" --independent --raw-directory "$raw"
+"$py" recipes/phasecoder_release_layout.py task3_markers "$r/outputs/phase-figure4-order-pilot" --pilot --paper-mic-order --raw-directory "$raw"
+"$py" recipes/phasecoder_release_layout.py task3_markers "$r/outputs/phase-figure4-order-control" --paper-mic-order --raw-directory "$raw"
+python tools/verify_phase_figure4_pair.py
 "$py" recipes/phasecoder_release_layout.py task3 "$r/outputs/new-phase-task3" --pilot
 "$py" recipes/phasecoder_release_layout.py task3 "$r/outputs/new-phase-task3"
 "$py" recipes/phasecoder_release_layout.py rsl "$r/outputs/new-phase-rsl" --fractional-pcm
@@ -1007,3 +1016,5 @@ python tools/cache_arraydps_test_inputs.py link --speakers 2 --limit 1
 bash recipes/speech_after_boot.sh array-verified-input-links
 bash recipes/speech_after_boot.sh nemo-audit
 ```
+
+`python tools/measure_model_throughput.py`는 열 모델의 실제 추론 로그와 결과 파일로 [조건별 처리량](evidence/model-throughput.csv)을 생성합니다. 공식 타이머가 없는 두 실행에는 원본 출력의 저장 시각 간격과 파일별 해시로 검증한 처리량을 표시합니다.
