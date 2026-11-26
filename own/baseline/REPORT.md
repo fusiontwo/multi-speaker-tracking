@@ -3,7 +3,7 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [추가·갱신된 실행 기록](evidence/execution-updates.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-10종 중 **3종에서 대표 벤치마크를 한 조건 이상 독립 재현**했습니다. 독립 재현 조건은 총 13개입니다. (Community-1 2개, DiariZen 4개, Nemotron 7개) 추적하는 135개 조건 중 46개에서 한 가지 이상 지표의 전체 split 실측값이 있고, 22개에서는 모든 지표를 두 환경에서 측정했습니다. 이 측정 건수에는 논문과 점수 차이가 있거나 원 평가 조건이 미확인인 경우도 포함합니다. [전체 실측표](evidence/results.csv)에는 357개 지표가 있습니다. 현재 각 모델에서 추적하는 논문·배포표 전체를 통과한 모델은 0종입니다.
+10종 중 **3종에서 대표 벤치마크를 한 조건 이상 독립 재현**했습니다. 독립 재현 조건은 총 13개입니다. (Community-1 2개, DiariZen 4개, Nemotron 7개) 추적하는 135개 조건 중 47개에서 한 가지 이상 지표의 전체 split 실측값이 있고, 22개에서는 모든 지표를 두 환경에서 측정했습니다. 이 측정 건수에는 논문과 점수 차이가 있거나 원 평가 조건이 미확인인 경우도 포함합니다. [전체 실측표](evidence/results.csv)에는 357개 지표가 있습니다. 현재 각 모델에서 추적하는 논문·배포표 전체를 통과한 모델은 0종입니다.
 <!-- /reproduction-summary -->
 
 ## 모델별 대표 측정값
@@ -30,6 +30,8 @@
 AVA-AVD의 시험 영상 18개에서 만든 54개 클립 전체는 배포 benchmark의 반올림 전 DER **45.26254%**로 공개 44.6%보다 **0.66254%p** 높았습니다. 동일한 출력의 RTTM을 읽으면 45.26309%로 0.00056%p 높아집니다. 별도 환경에서 클립별 정답과 원음 해시, 전체 정밀도의 누락·오경보·화자 혼동 시간을 검산했습니다. 중단 전에 CPU로 처리한 49개와 이번 GPU 출력을 비교하면 48개의 RTTM과 JSON이 바이트 단위로 같았고, 공통 49개의 DER 차이는 +0.00022%p였습니다. 이 CPU 실행은 부분 대조이며, 전체 독립 원음 재실행은 대기 중입니다. [54개 클립별 공식 채점](evidence/inputs/community-ava-native-trace.json) · [49개 CPU·GPU 출력 대조](evidence/inputs/community-ava-interrupted-control.json) · [공식 배포값](https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/README.md)
 
 **DiariZen.** AMI SDM에서 2화자·4화자 중첩 체크포인트의 두 독립 실행은 각각 DER 13.98722%(공개 14.0%), 13.92123%(공개 13.9%)였습니다. 2화자 중첩 모델은 AliMeeting 전체 20개에서 12.48545%(공개 12.5%), NOTSOFAR-1 SC 160개에서 17.88824%(공개 17.9%)를 두 환경에서 재현했습니다. VoxConverse 232건은 두 환경에서 DER 9.18708%(공개 9.2%, −0.01292%p)였습니다. 시험 음원 배포자의 원본 WAV 232개와 추론에 사용한 FLAC의 전 샘플 대조가 진행 중입니다. [AliMeeting 원음·출력 대조](evidence/inputs/diarizen-alimeeting-pair.json) · [전체 결과](evidence/results.csv)
+
+AISHELL-4 시험 20개에서 4화자 중첩 체크포인트는 DER 10.01137%(논문 10.1%, −0.08863%p)로 첫 실행이 허용 오차 0.1%p에 들었습니다. 별도 환경의 전체 재실행값은 대기 중입니다. [4화자 중첩 조건 실측](evidence/results.csv)
 
 AISHELL-4 시험 20개에서 2화자 중첩 모델의 DER은 첫 실행 9.82409%, 독립 실행 9.98412%로 논문 9.8%보다 각각 0.02409%p, 0.18412%p 높았습니다. 같은 8채널 원음에 공식 SoX 변환을 두 번 적용하면 디더 난수가 달라집니다. 한 회의에서 두 파형을 같은 모델에 교차 입력했을 때 겹치는 입력창의 1,105,017프레임 중 3,826개에서 화자 활동 판정이 바뀌었습니다. [SoX 파형 교차 검증](evidence/inputs/diarizen-sox-crossover-cpu.json) · [프레임별 차이](evidence/inputs/diarizen-sox-powerset.json)
 
@@ -83,7 +85,7 @@ Podcast 25편의 첫 실행은 CER 31.73456%(논문 5.97%, +25.76456%p), cpCER 3
 
 요청한 65,536토큰을 소진한 녹음은 없었습니다. 독립 문자 정렬 한 가지에서 삭제 225,747개 중 205,566개가 마지막 완결 전사 시점 이후에 시작하는 정답 구간에 속했습니다. 공식 구간 파서가 끝 시각 없이 남겨 둔 마지막 글자는 19편에서 합계 386자였습니다. 실제 채점기는 이 글자까지 포함했습니다. 이 386자를 모두 제외해도 전체 CER이 달라질 수 있는 상한은 0.04601%p입니다. 협력 프로젝트의 채점값과 부록 정규화 적용값의 CER 차이는 0.00139%p 미만이었습니다. 공개 저장소에서도 긴 전사의 조기 종료가 보고됐습니다. 이번 첫 실행의 마지막 토큰 ID와 논문 실험의 에피소드별 출력은 미확인입니다. [25편의 길이·오류·해시 검산](evidence/inputs/moss-podcast-extent.json) · [OpenMOSS 이슈와 개발자 답변](https://github.com/OpenMOSS/MOSS-Transcribe-Diarize/issues/26#issuecomment-5065836718)
 
-25개 원음 WAV의 1,066,610,416샘플을 배포 전처리기의 30초 창으로 나누면 2,234개 창입니다. 각 녹음의 전체 길이와 시간 표식으로 복원한 입력 토큰 수가 첫 실행의 25개 기록과 모두 일치했습니다. 첫 녹음에서는 99개 창 전체를 실제 전처리기에 통과시켰고, 39,270개 입력 토큰과 창별 오디오 토큰 수까지 대조했습니다. [25편의 입력 길이](evidence/inputs/moss-podcast-inputs.json) · [첫 원음의 전체 전처리 검산](evidence/inputs/moss-podcast-inputs-pilot.json)
+25개 원음 WAV의 1,066,610,416샘플을 배포 전처리기의 30초 창으로 나누면 2,234개 창입니다. 각 녹음의 전체 길이와 시간 표식으로 복원한 입력 토큰 수가 첫 실행의 25개 기록과 모두 일치했습니다. 첫 녹음의 99개 창으로 검증한 후 나머지 24편도 별도 환경의 공식 CPU 전처리기에 통과시켰습니다. 25편의 입력 토큰열과 창별 오디오 토큰 수가 모두 계산값에 일치했고, 총 536,160,000개 특징값의 에피소드별 SHA-256을 보존했습니다. 원래 GPU 추론에서 기록된 값과 직접 대조한 항목은 입력 토큰 수입니다. [25편의 실제 전처리 출력](evidence/inputs/moss-podcast-frontends.json) [25편의 입력 길이](evidence/inputs/moss-podcast-inputs.json) · [첫 원음의 전체 전처리 검산](evidence/inputs/moss-podcast-inputs-pilot.json)
 
 **Dixtral.** NSF-QA 원음 160개에서 379명과 두 마이크 조건의 요약 758개를 생성했습니다. 각 요약의 참조 5개를 채점한 ROUGE-L은 38.27549점(논문 41.4점, −3.12451점)입니다. 참조별 3,790개 점수를 두 계산법으로 확인한 최대 차이는 1.12×10⁻¹⁶이었습니다. 같은 화자·같은 정답으로 두 마이크 녹음을 모두 GPU에서 처리한 330쌍에서 ROUGE-L의 평균 절대차는 6.25441점이었습니다. Table 4의 내용·감정·성별 질의 12,112개는 별도 평가이며 논문의 Gemini 판정 프롬프트가 공개 자료에서 확인되지 않았습니다. [요약 채점 검산](evidence/inputs/dixtral-summary-rouge.json) · [QA 대상 목록](evidence/inputs/dixtral-eval-roster.json)
 

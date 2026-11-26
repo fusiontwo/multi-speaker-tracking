@@ -17,7 +17,9 @@ from moss_transcribe_diarize.inference_utils import build_transcription_messages
 base = Path(__file__).resolve().parents[1]
 root = (base / ".artifacts").resolve()
 parser = argparse.ArgumentParser()
-parser.add_argument("--pilot", action="store_true", help="Validate the full frontend for the first original episode only.")
+scope = parser.add_mutually_exclusive_group()
+scope.add_argument("--pilot", action="store_true", help="Validate the full frontend for the first original episode only.")
+scope.add_argument("--full-frontend", action="store_true", help="Run the release frontend on every remaining complete original WAV.")
 args = parser.parse_args()
 release = json.loads((base / "locks/moss-google.json").read_text())
 score = json.loads((root / "outputs/moss-google/score.json").read_bytes())
@@ -80,21 +82,29 @@ for uid in uids:
                chunks=len(lengths), audio_tokens=sum(lengths), last_chunk_audio_tokens=lengths[-1],
                expanded_prompt_tokens=len(ids), logged_prompt_tokens=generation["prompt_tokens"],
                full_input_ids_sha256=hashlib.sha256(serial.numpy().tobytes()).hexdigest())
-    if uid == first and args.pilot:
+    if args.pilot or (args.full_frontend and uid != first):
         actual = prepare_inputs(processor, messages, device=torch.device("cpu"))
         assert torch.equal(actual["input_ids"].cpu(), serial)
         assert actual["audio_feature_lengths"].cpu().tolist() == lengths
-        assert actual["input_features"].shape[0] == len(lengths)
-        row["cpu_full_frontend_shape"] = list(actual["input_features"].shape)
-        row["cpu_full_frontend_sha256"] = hashlib.sha256(actual["input_features"].contiguous().cpu().numpy().tobytes()).hexdigest()
+        features = actual["input_features"].contiguous().cpu()
+        assert list(features.shape) == [len(lengths), feature.feature_size, feature.nb_max_frames]
+        assert torch.isfinite(features).all() and features.dtype == torch.float32
+        row["cpu_full_frontend_shape"] = list(features.shape)
+        row["cpu_full_frontend_sha256"] = hashlib.sha256(memoryview(features.numpy()).cast("B")).hexdigest()
+        del actual, features
     elif uid == first:
         pilot = (base / "evidence/inputs/moss-podcast-inputs-pilot.json").read_bytes()
         previous = json.loads(pilot)
         assert previous["dataset_revision"] == release["sha"] and previous["processor_sha256"] == module_hash
         assert row.items() <= previous["rows"][first].items()
         row["cpu_frontend_pilot_sha256"] = hashlib.sha256(pilot).hexdigest()
+        if args.full_frontend:
+            for field in ("cpu_full_frontend_shape", "cpu_full_frontend_sha256"):
+                row[field] = previous["rows"][first][field]
     rows[uid] = row
-name = "moss-podcast-inputs" + ("-pilot" if args.pilot else "") + ".json"
+    if args.full_frontend:
+        print(uid, row["cpu_full_frontend_shape"], row["expanded_prompt_tokens"], flush=True)
+name = "moss-podcast-frontends.json" if args.full_frontend else "moss-podcast-inputs" + ("-pilot" if args.pilot else "") + ".json"
 result = dict(dataset_revision=release["sha"], processor_sha256=module_hash, recordings=len(rows),
               total_frames=sum(r["frames"] for r in rows.values()), chunks=sum(r["chunks"] for r in rows.values()), rows=rows)
 (base / "evidence/inputs" / name).write_text(json.dumps(result, indent=2) + "\n")
