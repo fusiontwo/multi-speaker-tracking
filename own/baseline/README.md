@@ -1077,3 +1077,28 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/moss/bin/python" tools/verify_m
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/moss/bin/python" tools/verify_moss_movie_prompt_tokens.py
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/moss/bin/python" recipes/moss_packed_encoder_control.py cpu
 ```
+
+### PhaseCoder Figure 4 창 길이와 MOSS 네이티브 서빙 검산
+
+PhaseCoder는 위에서 검증한 LOCATA Figure 4 원음과 공개 체크포인트를 사용합니다. MOSS 서빙의 구성요소 비교에는 CUDA 네이티브 라이브러리와 기존 클린 Python 환경 세 개를 공유하는 별도 진단 환경을 사용했습니다. 패키지별 버전과 메타데이터 해시, 공유 경로는 lock에 기록했습니다. 해당 설치를 별도의 논문 성능 독립 실행으로 세지 않습니다.
+
+```bash
+r=$(realpath .artifacts)
+raw=/dev/shm/phasecoder-figure4-raw-20261127
+for suffix in pilot full; do
+    if [[ $suffix == pilot ]]; then extra=(--pilot); dest=phase-figure4-notebook-window-pilot
+    else extra=(); dest=phase-figure4-notebook-window; fi
+    JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 "$r/env/phasecoder/bin/python" recipes/phasecoder_release_layout.py \
+        figure_window "$r/outputs/$dest" --raw-directory "$raw" "${extra[@]}"
+done
+python tools/prepare_moss_serving_sources.py
+runtime=/dev/shm/moss-serving-pilot-$(id -u)
+python tools/moss_serving_runtime.py rebuild "$runtime"
+python tools/moss_serving_runtime.py run "$runtime" recipes/moss_native_request_inputs.py --pilot
+python tools/moss_serving_runtime.py run "$runtime" recipes/moss_native_request_inputs.py
+"$r/env/moss/bin/python" tools/verify_moss_published_revisions.py --acquire
+flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py python recipes/moss_native_serving_probe.py \
+    "$runtime" "$r/outputs/moss-native-serving-prefix-first"
+```
+
+서빙 전사 비교는 하나의 원음·논문 지시문·96토큰 상한을 사용하며, 각 시도의 설정·로그·응답을 별도 디렉터리에 남깁니다. Dixtral Table 3 AMI SDM은 `python tools/run_dixtral_asr.py ami-sdm`과 `python tools/run_dixtral_asr.py ami-sdm --independent`로 각 환경에서 원음부터 진행합니다. 두 작업은 각각 원래의 화자 배치 순서를 지키며, 자신의 검증된 완료 그룹부터 이어서 처리합니다.

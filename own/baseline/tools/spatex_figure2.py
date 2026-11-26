@@ -223,7 +223,10 @@ def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, host
             with (root/'logs'/(folder.name+'-labels.log')).open('a') as log:
                 subprocess.run([python,'-m','src.training.eval_doa_preservation','--build_label_cache','--output_root',folder,*common],
                                cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-        for offset in ((0,) if matched or recovered_subset=='3_var_match' or count<500 else offsets):
+        selected_offsets = offsets
+        if matched or recovered_subset=='3_var_match' or (count<500 and not magnitudes):
+            selected_offsets = (0,)
+        for offset in selected_offsets:
             if magnitudes is not None and abs(offset) not in magnitudes:
                 continue
             dest = folder/f'offset-{offset:+d}'
@@ -250,6 +253,8 @@ def measure(device, matched=False, count=500, gpu_lock=None, fraction=None, host
                         if hosts and any(process_start(pid)!=start for pid,start in hosts):
                             print('Colocated process finished before the next offset.',flush=True)
                             raise SystemExit(os.EX_TEMPFAIL)
+                        if lease.resolve()==root/'large-gpu.lock':
+                            cmd=[sys.executable,str(base/'recipes/scheduled_gpu.py'),*cmd]
                         if fraction:
                             run_env['SPATEX_CUDA_MEMORY_FRACTION']=str(fraction)
                     subprocess.run(cmd,cwd=source,env=run_env,stdout=log,stderr=subprocess.STDOUT,check=True)
@@ -276,7 +281,7 @@ if __name__ == '__main__':
     p.add_argument('--cuda-memory-fraction',type=float)
     p.add_argument('--while-process',type=int,action='append',default=[])
     p.add_argument('--magnitudes',type=int,nargs='+',choices=(0,5,10,15),
-                   help='Evaluate both signs of each selected Figure 2 angle on all 500 scenes.')
+                   help='Evaluate both signs of each selected Figure 2 angle on the selected split.')
     args=p.parse_args()
     action=args.action
     if args.recovered_subset and action not in ('cpu','cpu-pilot','cuda','cuda-pilot'):
@@ -287,8 +292,8 @@ if __name__ == '__main__':
         p.error('GPU scheduling options require cuda or cuda-pilot.')
     if args.cuda_memory_fraction is not None and not 0<args.cuda_memory_fraction<=1:
         p.error('GPU allocator fraction must be positive and at most one.')
-    if args.magnitudes and action not in ('cuda','cpu'):
-        p.error('Angle selection requires a full Figure 2 evaluation.')
+    if args.magnitudes and action not in ('cuda','cpu') and not (args.recovered_subset=='1_4ch_fixed' and action in ('cpu-pilot','cuda-pilot')):
+        p.error('Select a fixed-array Figure 2 evaluation or a reconstructed fixed-array pilot.')
     hosts=[(pid,process_start(pid)) for pid in args.while_process]
     if any(start is None for _,start in hosts):
         raise SystemExit(os.EX_TEMPFAIL)

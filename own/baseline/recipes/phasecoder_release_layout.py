@@ -13,7 +13,7 @@ import tempfile
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
 parser=argparse.ArgumentParser()
-parser.add_argument('corpus',choices=['locata','rsl','rsl_dev','rsl_dev_local','gi_control','direction_control','task3_figure','task3_markers','task3'])
+parser.add_argument('corpus',choices=['locata','rsl','rsl_dev','rsl_dev_local','gi_control','direction_control','task3_figure','task3_markers','figure_window','task3'])
 parser.add_argument('output',type=Path)
 parser.add_argument('--pilot',action='store_true')
 parser.add_argument('--odas-frame',action='store_true')
@@ -59,8 +59,8 @@ with tempfile.TemporaryDirectory() as folder:
             parser.error('--restore-test-inputs requires the complete rsl_dev archive')
         extra.append('--restore-test-inputs')
     if args.raw_directory:
-        if args.corpus!='task3_markers' and (args.corpus!='rsl_dev_local' or not args.fractional_pcm):
-            parser.error('--raw-directory requires task3_markers or rsl_dev_local --fractional-pcm')
+        if args.corpus not in ('task3_markers','figure_window') and (args.corpus!='rsl_dev_local' or not args.fractional_pcm):
+            parser.error('--raw-directory requires a Figure 4 recording or rsl_dev_local --fractional-pcm')
         extra.extend(['--raw-directory',str(args.raw_directory.resolve())])
     if args.reuse_pilot:
         extra+=['--reuse-pilot',str(args.reuse_pilot)]

@@ -5,7 +5,6 @@ import gzip
 import json
 import os
 import subprocess
-import time
 from dixtral_asr_runs import base, root, datasets, native_batches, native_group, read_full, roster, sha
 
 p=argparse.ArgumentParser()
@@ -24,9 +23,6 @@ for key in args.datasets:
     if 'cutset_sha256' not in spec:
         raise FileNotFoundError(f'An original verified evaluation manifest is required for {key}')
     assert sha(manifest)==spec['cutset_sha256']
-    if args.independent:
-        while read_full(key) is None:
-            time.sleep(60)
     folder=root/'outputs'/('dixtral-asr-'+key+('-independent' if args.independent else '-primary'))
     folder.mkdir(exist_ok=True)
     cuts=roster(manifest)
