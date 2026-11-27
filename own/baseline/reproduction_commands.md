@@ -431,3 +431,7 @@ PhaseCoder RSL2019 개발 분할의 공개 스테레오 입력 한 건에 대한
 RSL2019의 MATLAB 파일 전체 감사는 `systemctl --user start official-speech@rsl-source-metadata.service`로 재개한다. 첫 스캔이 실행 중이면 완료를 기다린다. 배포 아카이브 전체의 MD5·SHA-256 검사가 끝나면 추출한 파일과 두 원음 디코더의 창 수를 대조한다.
 
 Dixtral의 LibriSpeechMix 단일 화자 원문·채점 검사는 `.artifacts/env/dixtral-independent/bin/python tools/verify_dixtral_lsmix_references.py --count 256`으로 실행했다. 이 명령은 전체 2,620개 FLAC·정답을 확인하고 양쪽 원음 추론이 끝난 첫 256개의 오류 수를 검산한다. [공식 정답·모델 출력 대조](evidence/inputs/dixtral-lsmix1-references-256.json)
+
+## 장면별 원본 CSV와 문항별 실행 검산
+
+`python tools/verify_spatex_source_exports.py`는 고정된 저자 소스에서 모든 과거 CSV를 읽고 원본 상세 파일의 SHA-256과 대조한다. `python tools/dixtral_qa_native.py audit-progress`는 환경별로 완료한 네 문항 배치를 검산하고, `python tools/verify_dixtral_staged_pair.py --completed-groups`는 양쪽의 공통 배치에서 실제 답변을 비교한다.

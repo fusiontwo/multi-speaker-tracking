@@ -311,7 +311,15 @@ def build(rows,units):
         if ds.lower().startswith('ali') and m!='community':
             data=['evidence/inputs/nemo-count-region-matrix.json'] if m=='nemotron' else (
                 ['evidence/inputs/moss-alimeeting-source-to-input.json'] if m=='moss' else ['evidence/inputs/diarizen-alimeeting-pair.json'])
-        if ds.startswith('AISHELL') and m=='moss': data+=['locks/moss-aishell.json']
+        if ds.startswith('AISHELL') and m=='moss':
+            data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-10-pair.json'])
+        if ds=='AliMeeting' and m=='moss':
+            data.append('evidence/inputs/moss-alimeeting-first-10-pair.json')
+        if ds=='NSF-QA eval' and m=='dixtral':
+            data.extend(['evidence/inputs/dixtral-native-qa-progress-836-900.json',
+                         'evidence/inputs/dixtral-native-qa-paired-836.json'])
+        if m=='spatex':
+            data.append('evidence/inputs/spatex-source-export-hashes.json')
         if ds.startswith('AISHELL') and m=='diarizen':
             variant='diarizen-v2' if '4-speaker' in c else 'diarizen'
             data.extend('evidence/inputs/'+name+'.json' for name in (

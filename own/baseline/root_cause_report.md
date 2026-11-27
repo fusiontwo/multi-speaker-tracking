@@ -79,6 +79,8 @@ AISHELL-4에서 두 설치가 같은 원본 20개를 저자의 SoX 명령으로 
 
 ## MOSS-Transcribe-Diarize
 
+공개 순서의 AliMeeting 10/20과 AISHELL-4 10/20을 두 환경의 원음 추론과 대조했다. 동일하게 생성한 토큰 수는 환경당 각각 262,123개와 133,781개다. 해당 10개 회의에서 양쪽의 원배포 scorer CER/cpCER는 각각 27.40898%/21.79148%와 12.25594%/13.58096%였다. 두 전체 분할의 공식 점수는 아직 없다. [AliMeeting 검산](evidence/inputs/moss-alimeeting-first-10-pair.json) · [AISHELL-4 검산](evidence/inputs/moss-aishell-original-first-10-pair.json)
+
 Podcast 배포본 25편 중 22편에서 예측의 마지막 세 단어가 정답에 정확히 한 번 등장했다. 그 가운데 17편은 해당 정답 발화 뒤에 60초 이상이 남아 있었다. 여섯 단어로 검사하면 각각 20편과 15편이다. 첫 녹음의 마지막 예측 시각은 2,063.77초였고 고유한 마지막 세 단어가 나온 정답 발화는 2,063.949초에 끝났다. 마지막 정답 시각은 2,957.94초였다. A와 B의 원문은 같았고 B는 65,536토큰 한도에서 16,347토큰째 EOS를 냈다. 동일한 checkpoint로 그 경계 직전·직후 원음에서 정답 네 발화씩을 잘라 실제 추론한 결과, 정답과 연속으로 일치한 가장 긴 구간은 21단어와 12단어였다. 첫 녹음에서는 후속 발화가 남은 상태에서 장시간 추론이 종료돼 전사가 누락됐다. 발화 단위 재추론은 원인 확인에만 사용했다. 25편 전체 A의 CER 31.7346%, cpCER 32.5816%는 그대로다. [25편 종결 단어와 두 원음 대조](evidence/inputs/moss-podcast-stop-control.json)
 
 같은 체크포인트를 사용하는 협력자 서빙 코드에서 원음 두 개에 요청 필드를 하나씩 바꿨다. 7.407초인 `val_000145`의 원래 시간 주석에는 정규화 후 42글자가 있다. 논문 프롬프트에서 5,120토큰을 명시하면 CER·cpCER 오류가 각각 1,703개였다. 이 필드를 생략해 서빙 기본값 512를 적용하면 167·167개, 같은 한도에서 CI의 timestamp 프롬프트로 바꾸면 35·54개였다. 대조 녹음 `val_000001`은 세 요청 모두 2·2개였다. 생성 한도와 프롬프트가 해당 녹음의 전사 및 화자 귀속 오류를 바꾸는 효과를 각각 확인했다. [원음 요청·응답 해시와 정답별 차이](evidence/inputs/moss-native-movies-ci-request-effects.json) · [공개 서빙 코드](https://github.com/sgl-project/sglang-omni/blob/3ee3a11f6ae735a82476896c9ab7764020f998b7/sglang_omni/models/moss_transcribe_diarize/request_builders.py)

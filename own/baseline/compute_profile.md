@@ -27,6 +27,8 @@ AMI SDM의 추정 화자 ID를 바로 넘기도록 교정한 환경 A는 16개 �
 
 ## ArrayDPS
 
+19:17 KST에 Table 2·4·5·7의 양쪽 설치에서 원음 manifest, 400단계, seed, 실행 환경과 출력 파형을 대조했다. 완료 시행은 206회, 기록된 순수 추론시간 합은 3.0020시간이다. Table 2의 A는 76회로 15개 혼합음의 다섯 시행을 마쳤고 평균 45.86초/시행이었다. B는 105회로 21개 혼합음의 다섯 시행을 마쳤고 평균 43.64초/시행이었다. 아래의 198회 집계는 이전 측정 시점의 기록이다. [시행별 기록](evidence/inputs/arraydps-both-environment-cost.json)
+
 RSL2019 두 디코더의 전체 원본 읽기가 끝난 다음, 별도 메타데이터 작업이 이미 지난 tar 위치를 공개 원본과 대조했다. 이 위치 앞에서 끝나는 전용 임시 다운로드 조각 290개의 SHA-256을 확인하고 2,432,696,320바이트를 회수했다. 회수 전후 파일시스템 여유는 786,997,248→3,219,656,704바이트였다. ArrayDPS 네 표의 잔여 출력 예측량 약 45.19 GB에는 여전히 미달한다. [배포 원본과 조각별 해시](evidence/inputs/phase-rsl-disk-prefix-plan.json) · [회수량 실측](evidence/inputs/phase-rsl-disk-prefix-released.json)
 
 시행 하나는 원음의 400 diffusion step이다. 공식 Table 2/4/5/7에서 혼합음별 지표는 다섯 시행이 필요하다. 아래 시간은 실제 완료한 시행의 inference_seconds와 파형 해시를 확인한 값이다.
