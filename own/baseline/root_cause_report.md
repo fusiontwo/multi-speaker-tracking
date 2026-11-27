@@ -227,6 +227,10 @@ ArrayDPS 재시작 검사가 파형 해시와 seed는 확인하면서 어느 설
 | moss | Movies | Table 2, Movies prompt | PROTOCOL_UNVERIFIED | moss-dca7381e275bdefa |
 | moss | Movies | Table 2, Movies prompt, untimed annotation | PROTOCOL_UNVERIFIED | moss-79e14296f17e27bd |
 
+## RSL2019 개발 분할의 스테레오 녹음 한 건
+
+공개 파일의 실제 길이(44,100 Hz에서 98,247샘플)는 겹치지 않는 250 ms 프레임 최대 8개다. 나머지 25,919개 녹음의 추론 및 네 WebRTC 발화 마스크를 각각 고정했다. 이 8개를 모두 추가 오답으로 처리해도 조건부 방향 추정 Acc@10의 하한은 모드별 97.6346%, 97.6478%, 98.3750%, 99.4674%다. 공개값 95.54%의 사전 허용 범위에 도달하려면 각각 오답 프레임이 최소 3,348개, 3,300개, 3,430개, 1,376개 더 필요하다. 공개 파일과 길이가 같은 한 건의 누락만으로는 이 진단 차이를 설명할 수 없다. 저자의 원래 4채널 녹음 길이와 실제 평가 마스크는 미확인이다. [공개 원음·양쪽 결과에서 계산한 범위](evidence/inputs/phase-rsl-stereo-coverage-bounds.json)
+
 ## 10:33 KST 이후 조건 상태
 
 <!-- condition comparison starts -->

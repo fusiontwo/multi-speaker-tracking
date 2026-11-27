@@ -194,6 +194,9 @@ case "$job" in
         "$root/env/dicow-independent/bin/python" -u recipes/dicow_batches.py "$root/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-1mix.jsonl.gz" "$out/dicow-independent-lsmix-1-oracle-native" --expected 2620 --group-size 32 --checkpoint-speaker-batches
         python tools/results.py --model dicow
         ;;
+    dicow-mixture-masks-independent)
+        nice -n 8 taskset -c 12,13 python -u tools/repeat_dicow.py --prepare-mixture-masks
+        ;;
     dicow-wham-inputs)
         python -u tools/cache_wham_test.py
         "$data_python" -u tools/prepare_wham_test.py

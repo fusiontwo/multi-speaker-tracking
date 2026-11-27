@@ -415,3 +415,9 @@ env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREA
 ```bash
 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .artifacts/env/moss/bin/python recipes/moss_podcast_stop_control.py
 ```
+
+## DiCoW 혼합음의 독립 화자 구간 및 RSL2019 프레임 진단
+
+DiCoW 혼합음 7개 분할에서 환경 B의 CPU 화자 구간 추론은 `systemctl --user start official-speech@dicow-mixture-masks-independent.service`로 재개한다. 원음, 고정 입력 목록과 모델을 읽고 B에만 RTTM을 저장한다. 단일 화자 분할의 첫 32개 원음과 A/B 출력을 `python tools/verify_dicow_lsmix_masks.py --count 32`로 검증했다. [양쪽 실행 명령 및 FLAC·RTTM SHA-256](evidence/inputs/dicow-lsmix1-mask-pair-32.json)
+
+PhaseCoder RSL2019 개발 분할의 공개 스테레오 입력 한 건에 대한 Acc@10 범위는 `python tools/verify_phase_rsl_missing_bounds.py`로 재계산한다. 계산에는 앞서 검증한 전체 원음 목록과 두 환경에서 보존한 독립 추론의 프레임 수가 필요하다. [프레임 수와 검증 결과](evidence/inputs/phase-rsl-stereo-coverage-bounds.json)
