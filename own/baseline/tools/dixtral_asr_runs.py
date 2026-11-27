@@ -91,3 +91,9 @@ def read_full(key, independent=False):
     assert (errors,length)==(result['cp_errors'],result['cp_length'])
     assert result['cpWER_percent']==100*errors/length
     return result
+
+
+def torch_versions(key, result, independent=False):
+    folder=root/'outputs'/('dixtral-asr-'+key+('-independent' if independent else '-primary'))
+    return {json.loads((folder/entry['attempt']/'runtime.json').read_bytes())['packages']['torch']
+            for entry in result['groups']}

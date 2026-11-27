@@ -380,6 +380,12 @@ def build(rows,units):
             masks={'AMI SDM':'ami-sdm','NOTSOFAR-1 Small-SDM':'nsf','NSF-QA eval':'nsf',
                    'LibriSpeechMix 1 speaker':'lsmix-1','LibriSpeechMix 2 speakers':'lsmix-2','LibriSpeechMix 3 speakers':'lsmix-3'}
             key_mask=masks[ds]
+            data.append('locks/dixtral-torch210-cuda.json')
+            if key_mask=='lsmix-1':
+                for device in ('cpu','cuda'):
+                    item=f'evidence/inputs/dixtral-torch-version-{device}-pilot.json'
+                    if (base/item).is_file():
+                        data.append(item)
             data.extend(['evidence/inputs/dixtral-mask-history-origins.json',
                          f'evidence/inputs/dixtral-{key_mask}-mask-history-full.json'])
             settings['speaker_activity_mask']='The release at paper submission and the pinned code mark frames using interval floor/ceil. The public tree at checkpoint upload averaged sample activity within frames.'
@@ -428,6 +434,9 @@ def build(rows,units):
             settings['terminal_word_control']='Two PCM-verified windows on either side of the independently observed EOS in validation file zero.'
             settings['length_lower_bounds']='Preserve the complete reference and each observed transcript length. Sum absolute length differences per recording, or per optimally matched speaker for cpCER.'
             cause+=' The 25 decoded output lengths alone imply a CER floor of 24.0565% and a speaker-length cpCER floor of 24.8561%. The paper-time long-recording decode settings remain unverified.'
+        if m=='moss' and ds in ('Movies','Podcast'):
+            data.append('evidence/inputs/moss-http-response-full.json')
+            settings['http_text_extraction']='The released HTTP response builder and evaluator preserved the scored text for all 800 Movies clips and 25 Podcast episodes in the primary decode.'
         if m=='moss' and ds=='Movies':
             settings['annotation_scope']='Same 800 raw inputs in both reference versions, one shared publication cell per metric. Keep condition IDs separate.'
             settings['reducer_audit']='evidence/inputs/moss-normalized-release-movies.json'

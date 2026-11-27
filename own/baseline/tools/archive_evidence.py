@@ -30,6 +30,9 @@ members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()
 attention_trace=root/'outputs/dixtral-native-summary-attention-control/attention-trace.json'
 if attention_trace.is_file():
     members.append((str(attention_trace.relative_to(root)),attention_trace,False))
+torch_input=root/'outputs/dixtral-torch210-control/first-natural-batch.jsonl.gz'
+if torch_input.is_file():
+    members.append((str(torch_input.relative_to(root)),torch_input,False))
 for p in (root/'outputs').glob('dixtral-asr-*/gpu-lease.jsonl'):
     members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('diarizen*-vbx-render-control/*-dscore.txt'):

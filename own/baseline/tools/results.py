@@ -774,7 +774,7 @@ for metric,target in selected('dixtral',[('content_accuracy',73.0),('emotion_acc
     add('dixtral','NSF-QA eval','far-field, QA fine-tuned, '+('speaker summary' if metric=='ROUGE-L' else metric.removesuffix('_accuracy')+' QA'),
         metric,target,val,status,evidence,
         repeat_name if rep is not None else '',notes=note,independent_value=rep)
-from dixtral_asr_runs import datasets as dixtral_asr_datasets, read_full as dixtral_asr_full
+from dixtral_asr_runs import datasets as dixtral_asr_datasets, read_full as dixtral_asr_full, torch_versions as dixtral_torch_versions
 if selected('dixtral', True):
     table3=json.loads((BASE/'evidence/inputs/dixtral-asr-protocol.json').read_bytes())['table_3']
     for key,dataset in dixtral_asr_datasets.items():
@@ -793,6 +793,16 @@ if selected('dixtral', True):
         else:
             state='FULLY_REPRODUCED' if abs(repeat-target)<=.1 else 'INDEPENDENT_MISMATCH'
         note='Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER.'
+        if first or second:
+            requirements=(ROOT/'src/dixtral/requirements.txt').read_text().splitlines()
+            expected,=[line.removeprefix('torch==') for line in requirements if line.startswith('torch==')]
+            versions=set()
+            for run,independent in ((first,False),(second,True)):
+                if run:
+                    versions.update(dixtral_torch_versions(key,run,independent))
+            if any(version.split('+')[0]!=expected for version in versions):
+                state='PROTOCOL_UNVERIFIED'
+                note+=f" Completed GPU groups used PyTorch {', '.join(sorted(versions))}. The pinned repository requires {expected}. Full-split equivalence has not been established."
         if key=='mixer6':
             note+=' Licensed CH4 evaluation audio and corresponding author manifest are unavailable.'
         add('dixtral',dataset,'Table 3, oracle diarization, target-speaker ASR','cpWER_percent',target,value,state,

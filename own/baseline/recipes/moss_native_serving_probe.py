@@ -69,7 +69,7 @@ def compare_ci_requests(client, endpoint, audio, form, destination):
     return dict(complete_requests=len(rows),requests_sha256=sha(destination/'requests.json'))
 
 
-def run(runtime, destination, cutlass=False, ninja=False, full_movie=False, ci_controls=False):
+def run(runtime, destination, cutlass=False, ninja=False, full_movie=False, ci_controls=False, podcast=False):
     proof = read(inputs / 'moss-movies-prefix-current.json')
     source = read(inputs / 'moss-serving-ci-sources.json')
     checkout = root / 'src' / ('sglang-omni-' + source['revision'][:12])
@@ -106,6 +106,24 @@ def run(runtime, destination, cutlass=False, ninja=False, full_movie=False, ci_c
         assert sha(parent/'response.json')==success['response_sha256'] and success['identical_text']
         assert read(parent/'response.json')['text']==expected
         movie_control.update(full_native_control_sha256=sha(parent/'completed.json'),request_controls='budget then prompt')
+    if podcast:
+        comparison=inputs/'moss-podcast-terminal-paired-episodes.json'
+        early,=[r for r in read(comparison)['rows'] if r['file']=='audio/val_000011.wav']
+        frontend=inputs/'moss-podcast-native-request-full.json'
+        aligned=read(frontend)['rows'][early['file']]
+        audio=root/'data/moss-google/validation'/early['file']
+        hf=root/'outputs/moss-google'/(audio.stem+'.json')
+        assert sha(audio)==aligned['audio_sha256']==early['input_sha256'] and sha(hf)==early['run_output_sha256'][0]
+        assert aligned['identical_features'] and aligned['identical_prompt_ids'] and early['model_argmax_is_eos']
+        ci=read(inputs/'moss-serving-comparison.json')['cohorts']['google']
+        max_tokens=ci['ci_requested_max_new_tokens']
+        context_length=read(frontend)['context']
+        assert max_tokens==aligned['requested_output_tokens']==65536 and context_length==131072
+        assert ci['ci_default_instruction']=='timestamps' and read(hf)['generation']['prompt']=='timestamps'
+        expected=read(hf)['raw_text']
+        movie_control=dict(hf_control_sha256=sha(comparison),full_raw_control_sha256=sha(hf),
+                           frontend_sha256=sha(frontend),hf_input_tokens=aligned['hf_ids'],
+                           diagnostic='Single complete GoogleTime WAV. Record any capacity restriction in server.log.')
     environment = serving_environment(runtime, with_cutlass=cutlass, with_ninja=ninja)
     if ninja:
         # Limit concurrent compiler memory on the shared evaluation machine.
@@ -124,12 +142,14 @@ def run(runtime, destination, cutlass=False, ninja=False, full_movie=False, ci_c
                '--asr.engine.cuda_graph_max_bs', '1', '--asr.engine.enable_torch_compile', 'false',
                '--asr.engine.disable_cuda_graph', 'true', '--asr.factory.context_length', str(context_length),
                '--asr.factory.encoder_cache_size_bytes', '0', '--asr.factory.encoder_max_batch_size', '1',
-               '--mem-fraction-static', '0.65', '--skip-server-warmup']
+               '--mem-fraction-static', '0.80' if podcast else '0.65', '--skip-server-warmup']
     form = dict(model=checkpoint.parent.name, prompt=prompt, temperature='0', max_new_tokens=str(max_tokens), response_format='json')
+    if podcast:
+        form=dict(model=checkpoint.parent.name, max_new_tokens=str(max_tokens), response_format='verbose_json')
     provenance = dict(command=command, source_revision=source['revision'], python=str(env_python), packages_sha256=sha(destination/'packages.json'),
                       checkpoint_revision=weights['revision'],checkpoint_sha256=weights['files'][checkpoint.name]['sha256'],
-                      source_audio=str(audio), audio_sha256=sha(audio),form=form, hf_control_sha256=sha(inputs/'moss-movies-prefix-current.json'),
-                      **movie_control)
+                      source_audio=str(audio), audio_sha256=sha(audio),form=form, hf_control_sha256=sha(inputs/'moss-movies-prefix-current.json'))
+    provenance.update(movie_control)
     if cutlass:
         provenance['cutlass_lock_sha256']=sha(cutlass_lock)
     if ninja:
@@ -161,7 +181,8 @@ def run(runtime, destination, cutlass=False, ninja=False, full_movie=False, ci_c
                 return
             with audio.open('rb') as file:
                 answer = client.post(endpoint+'/v1/audio/transcriptions', data=form,
-                                     files={'file':(audio.name,file,'audio/flac')}, timeout=(5,1800 if full_movie else 600))
+                                     files={'file':(audio.name,file,'audio/wav' if podcast else 'audio/flac')},
+                                     timeout=(5,1800 if full_movie or podcast else 600))
             (destination/'response.json').write_bytes(answer.content)
             answer.raise_for_status()
             content = answer.json()
@@ -170,6 +191,9 @@ def run(runtime, destination, cutlass=False, ninja=False, full_movie=False, ci_c
             result = dict(ready_seconds=ready-started,request_seconds=time.monotonic()-ready,response_sha256=sha(destination/'response.json'),
                           hf_characters=len(expected), serving_characters=len(text),common_prefix_characters=len(common),
                           identical_text=text==expected, usage=content.get('usage'))
+            if podcast:
+                result.update(segments=len(content['segments']),last_segment=content['segments'][-1] if content['segments'] else None,
+                              serving_terminal_characters=text[-80:],hf_terminal_characters=expected[-80:])
             (destination/'completed.json').write_text(json.dumps(result, indent=2)+'\n')
             print(result, flush=True)
         finally:
@@ -191,5 +215,6 @@ if __name__ == '__main__':
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--full-movie',action='store_true',help='Compare the full 5,120-token Movies request on the same original audio.')
     mode.add_argument('--ci-controls',action='store_true',help='Isolate the collaborator CI request on the capped clip and a normal control.')
+    mode.add_argument('--podcast-eos-control',action='store_true',help='Run the complete original Podcast episode 11 with its collaborator CI output budget.')
     args = parser.parse_args()
-    run(args.runtime.resolve(), args.destination.resolve(), args.cutlass, args.ninja, args.full_movie, args.ci_controls)
+    run(args.runtime.resolve(), args.destination.resolve(), args.cutlass, args.ninja, args.full_movie, args.ci_controls, args.podcast_eos_control)

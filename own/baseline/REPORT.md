@@ -1,5 +1,7 @@
 # 공식 베이스라인 재현 결과
 
+2026년 11월 27일 22:38 KST에 10:33 기준 커밋 `c4eab7192`와 149개 조건 ID를 대조했다. 전체 분할 측정은 59→62개, 두 환경 측정은 47→56개, 엄격한 PASS는 20→23개다. 기존 PASS 20개는 유지됐고 당시 두 환경에서 측정한 미통과 27개에서 PASS로 바뀐 조건은 0개다. 신규 3개는 DiCoW의 AMI SDM 정답·추정 화자 조건과 AMI IHM 추정 화자 조건이다. [완료 파일과 상태별 집계](evidence/inputs/progress-20261127-223810.json)
+
 [조건별 지표와 논문 대비 차이](master_evaluation.csv) · [원인 분석](root_cause_report.md) · [조건별 공식 소스와 환경](official_protocol_manifest.json) · [실행 및 재개](reproduction_commands.md) · [미확보 자산](missing_assets.md) · [실측 연산 비용](compute_profile.md)
 
 

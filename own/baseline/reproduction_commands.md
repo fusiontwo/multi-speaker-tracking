@@ -550,3 +550,16 @@ python tools/verify_dixtral_staged_pair.py --completed-groups
 ```
 
 AMI 검사는 배포 파일의 크기와 SHA-256을 다운로드 시 확인한다. MOSS의 입력 검사는 고정된 SGLang 설치에서 원음부터 실행하며 완료한 녹음별 파일을 검증 후 재사용한다. 종료 토큰 검산은 두 환경에서 실제 생성한 전사와 B의 원시 모델 출력을 연결한다. [AMI 배포 파일](locks/ami-manual-archives.json) · [MOSS 생성 증거](evidence/inputs/moss-podcast-terminal-paired-episodes.json)
+
+## Dixtral 버전별 첫 원음 배치와 MOSS HTTP 채점 텍스트
+
+다음 명령으로 저장된 근거를 검산할 수 있다. Dixtral CPU 비교는 두 버전에서 이미 완료한 배치를 검증 후 재사용한다.
+
+```sh
+python tools/verify_dixtral_mask_decode.py ami-sdm
+python tools/verify_dixtral_torch210.py cpu
+python tools/moss_serving_runtime.py run /dev/shm/moss-serving-pilot-1000 tools/verify_moss_http_transcripts.py --pilot
+python tools/moss_serving_runtime.py run /dev/shm/moss-serving-pilot-1000 tools/verify_moss_http_transcripts.py
+```
+
+고정 GPU 패키지의 다운로드 위치 및 SHA-256은 설치 명세에 기록했다. [패키지 명세](locks/dixtral-torch210-cuda.json)
