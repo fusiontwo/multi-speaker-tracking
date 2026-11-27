@@ -1,0 +1,37 @@
+--- a/src/FCP.py
++++ b/src/FCP.py
+@@ -188 +188,11 @@
+-    def forward(self, ref_channel, mixture, G_conj=None):
++    def prepare_mixture(self, mixture):
++        if mixture.requires_grad:
++            raise ValueError('Only a fixed observation can share its mixture spectrum')
++        bs, n_ch, _ = mixture.shape
++        padded = F.pad(mixture, (0, self.n_fft))
++        spectrum = self.STFT(padded.view(bs*n_ch, -1))
++        spectrum = spectrum.view(bs, n_ch, *spectrum.shape[-2:]).permute(0,3,1,2)
++        inverse, _ = compute_inverse_power(spectrum, None, 0, self.fcp_epsilon)
++        return mixture, mixture._version, spectrum, inverse
++
++    def forward(self, ref_channel, mixture, G_conj=None, *, prepared=None):
+@@ -195 +205,6 @@
+-        mixture = F.pad(mixture, (0, self.n_fft))
++        if prepared is not None:
++            original, version, mixture_spec, inverse_power = prepared
++            if mixture is not original or mixture._version != version or mixture.requires_grad:
++                raise ValueError('Prepared mixture is stale or belongs to a different observation')
++        else:
++            mixture = F.pad(mixture, (0, self.n_fft))
+@@ -201,3 +216,2 @@
+-        mixture_spec = self.STFT(
+-            mixture.view(bs*n_ch, -1)
+-        ) # bs*n_ch, n_freq, n_frame
++        if prepared is None:
++            mixture_spec = self.STFT(mixture.view(bs*n_ch, -1))
+@@ -209 +223,2 @@
+-        mixture_spec = mixture_spec.view(bs, n_ch, n_freq, n_frame).permute(0,3,1,2) # bs, n_frame, n_ch, n_freq
++        if prepared is None:
++            mixture_spec = mixture_spec.view(bs, n_ch, n_freq, n_frame).permute(0,3,1,2)
+@@ -216 +231,2 @@
+-            inverse_power, _ = compute_inverse_power(mixture_spec, None, 0, self.fcp_epsilon) # [n_batch, n_frames, 1, n_freqs], [n_batch, 1, 1, 1]
++            if prepared is None:
++                inverse_power, _ = compute_inverse_power(mixture_spec, None, 0, self.fcp_epsilon) # [n_batch, n_frames, 1, n_freqs], [n_batch, 1, 1, 1]

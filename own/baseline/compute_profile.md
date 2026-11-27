@@ -39,3 +39,7 @@
 | dicow-paper | 73 | 1–96% | 20–7818 | 1–1 |
 
 PID의 Python 실행 파일과 GPU UUID를 대조했다. 한 실행의 시작·종료를 포함하는 표본이므로 표의 범위에서 장시간 평균을 추정하지 않았다. [UTC별 원시 표본](evidence/inputs/gpu-telemetry-after-reboot.json)
+
+## 혼합음 STFT 중복 연산의 검증
+
+ArrayDPS의 FCP는 같은 고정 관측 혼합음의 복소 STFT와 inverse power를 여러 gradient 호출에서 다시 계산한다. 공식 FCP 파일의 Git blob과 작업 복사본을 대조하고, 후보 패치는 격리한 복사본에만 적용했다. MERL의 첫 2화자 원음 35,269프레임과 첫 3화자 원음 44,920프레임에서 실제 평가의 512/64 FFT·hop, 과거 13탭, 정규화 0.002를 사용했다. 초기 필터 계산, 고정 필터 사용, 필터 재추정 세 단계에서 STFT 호출이 각각의 원음당 6→4회, inverse power가 2→1회가 됐다. CPU에서 두 필터 모드의 복소 필터·채널별 출력·전체 채널 gradient·참조 채널 gradient 16개가 비트 단위로 일치했다. GPU와 400단계 종단 검증 전까지 이 변경은 연구용 후보 패치다. [전체 파형별 결과](evidence/inputs/arraydps-mixture-stft-cache-cpu.json) · [후보 패치](patches/arraydps-fcp-prepared-mixture.patch)

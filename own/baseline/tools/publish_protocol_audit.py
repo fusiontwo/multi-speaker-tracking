@@ -11,6 +11,7 @@ import subprocess
 from tempfile import NamedTemporaryFile
 
 from master_evaluation import EXPECTED, FIELDS
+from protocol_config_files import sources as protocol_configs
 
 base = Path(__file__).resolve().parents[1]
 ev = base/'evidence'
@@ -168,6 +169,7 @@ def build(rows,units):
     assert sum(r['status']=='PASS' for r in baseline.values())==20
     nemo={(r['dataset'],r['latency']):r for r in read(ev/'inputs/nemo-count-region-matrix.json')['matrix']}
     models={}
+    configurations={}
     exported=[]
     conditions={}
     for unit in units:
@@ -224,9 +226,28 @@ def build(rows,units):
             data=['evidence/inputs/nemo-count-region-matrix.json'] if m=='nemotron' else (
                 ['evidence/inputs/moss-alimeeting-source-to-input.json'] if m=='moss' else ['evidence/inputs/diarizen-alimeeting-pair.json'])
         if ds.startswith('AISHELL') and m=='moss': data+=['locks/moss-aishell.json']
+        if m=='lseend' and ds=='AMI eval': split='test'
         if m=='lseend' and ds=='AMI dev': data+=['locks/ami-dev-ihm.json']
         if m=='phasecoder' and ds.startswith('LOCATA') and 'task 3' not in c: data=['evidence/inputs/phase-static-tracked-geometry.json']
-        settings=dict(description=c,implementation=models[m]['local_entry_point'],method_sources=models[m]['method_evidence'])
+        config_files=protocol_configs(m,ck,ds,c,source['commit'])
+        for entry in config_files:
+            configurations[entry['url']]=entry
+        settings=dict(description=c,implementation=models[m]['local_entry_point'],method_sources=models[m]['method_evidence'],
+                      released_configurations=[entry['url'] for entry in config_files])
+        run_protocol={}
+        for ref in refs:
+            folder=base/ref
+            for name in ('protocol.json','command.json','runtime.json','configuration.json'):
+                path=folder/name
+                if not path.is_file(): continue
+                item=read(path)
+                if isinstance(item,dict):
+                    selected={k:v for k,v in item.items() if isinstance(v,(str,int,float,bool)) or v is None}
+                elif name=='command.json' and isinstance(item,list):
+                    selected=item
+                else: selected={}
+                run_protocol[str(path.relative_to(base))]={'sha256':file_hash(str(path.relative_to(base))),'settings':selected}
+        if run_protocol: settings['observed_launch_settings']=run_protocol
         if m=='nemotron':
             settings.update(sample_rate_hz=16000,precision='bf16',batch_size=32,collar_seconds=0,ignore_overlap=False,chunk_left_context=0,
                             counting_source='nemo/collections/asr/metrics/der.py::_count_speakers_in_manifest_region',
@@ -280,7 +301,7 @@ def build(rows,units):
     writer.writeheader()
     writer.writerows(exported)
     write(base/'master_evaluation.csv',file.getvalue())
-    manifest=dict(reference_snapshot_commit=reference_commit,unit_key=list(FIELDS),acceptance='PROTOCOL.md',models=models,conditions=conditions)
+    manifest=dict(reference_snapshot_commit=reference_commit,unit_key=list(FIELDS),acceptance='PROTOCOL.md',official_configuration_files=configurations,models=models,conditions=conditions)
     write(base/'official_protocol_manifest.json',json.dumps(manifest,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
     return conditions
 

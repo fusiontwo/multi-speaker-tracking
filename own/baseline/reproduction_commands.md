@@ -49,3 +49,10 @@ p="$r/outputs/phase-locata-tracked"
 "$r/env/data/bin/python" recipes/phasecoder_locata_diagnostic.py "$p" --appendix-grid --microphone-centroid --recorded-clock --challenge-vad-dir "$r/outputs/phase-locata-challenge-clock" --frame-export "$p/challenge-clock-window-angles.npz"
 "$r/env/community/bin/python" tools/verify_phase_organizer_angles.py "$p/challenge-clock-window-angles.npz" --acquire
 ```
+
+혼합음 FCP의 원본/캐시 동등성을 전체 길이 신호에서 시험하는 명령은 아래와 같다. 공식 전체 분리 추론은 기존 sampler를 그대로 사용한다.
+
+```bash
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/arraydps-gpu/bin/python" tools/verify_arraydps_mixture_stft_cache.py --device cpu
+flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/arraydps-gpu/bin/python" tools/verify_arraydps_mixture_stft_cache.py --device cuda
+```

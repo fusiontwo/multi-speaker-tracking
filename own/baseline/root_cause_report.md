@@ -111,3 +111,5 @@ Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 �
 엄격한 통과율은 13.42%다. ArrayDPS를 제외한 9종은 20/131(15.27%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
 
 11:12 KST 재부팅 뒤 공식 배포 해시로 MSDWild 490개 WAV, RAMC 43개 녹음과 정답, VoxConverse 232개 WAV를 복구했다. 백업에서는 원본 데이터 파일만 읽었다. 이전 구현·예측을 평가에 가져오지 않았다. RAMC 압축 파일은 고정 HF LFS SHA-256과 일치했고, 각 원본 멤버는 OpenSLR origin과 별도로 대조했다. 재부팅 당시 완료된 결과 파일이 없던 Nemotron 실행은 이전 시도와 로그를 보존할 수 있도록 재개 코드를 수정했다. [RAMC 원본 멤버 검산](evidence/inputs/ramc-postboot-publisher-files.json) · [복구 구현](tools/restore_ramc_test.py)
+
+스냅샷을 다시 열어 보관 파일 60,513개와 외부 출력 16,240개의 무결성을 확인했다. 19개 공식 구성 파일은 Git blob 또는 고정 HF snapshot과 바이트 단위로 대조해 manifest에 포함했다. [재부팅 후 검산 기록](evidence/inputs/kernel-reboot-input-recovery.json) · [구성 파일과 condition ID](official_protocol_manifest.json)
