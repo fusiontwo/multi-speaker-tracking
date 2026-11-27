@@ -228,3 +228,16 @@ ArrayDPS의 호스트 분기 대조는 Table 4 원음의 기존 400단계 시행
 "$r/env/arraydps-independent/bin/python" tools/verify_arraydps_schedule_dispatch.py
 flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/arraydps-independent/bin/python" tools/verify_arraydps_schedule_dispatch.py --full
 ```
+
+Table 2 고정 관측 캐시의 결정적 검증은 같은 seed와 실행 환경의 원본 파형을 대조군으로 읽고 후보의 400단계를 처음부터 실행한다. 완료한 대조가 있는 환경에서는 위에 연결한 SHA-256 기록을 사용한다.
+
+```bash
+CUBLAS_WORKSPACE_CONFIG=:4096:8 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/arraydps-independent/bin/python" tools/probe_arraydps_cached_inference.py --deterministic-control
+```
+
+AliMeeting 정답 대조는 공급자가 배포한 20개 TextGrid와 각 원음의 SHA-256을 검사하며, 입력 준비 환경의 TextGrid 파서와 고정된 연구자 변환기를 사용한다.
+
+```bash
+CUDA_VISIBLE_DEVICES= "$r/env/community/bin/python" tools/verify_alimeeting_textgrid_recipe.py
+CUDA_VISIBLE_DEVICES= "$r/env/community/bin/python" tools/verify_alimeeting_textgrid_recipe.py --full
+```

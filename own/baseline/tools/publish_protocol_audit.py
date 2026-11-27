@@ -260,6 +260,8 @@ def build(rows,units):
         data=list(data)
         if m in ('community','diarizen') and ds.startswith('RAMC'):
             data.append('evidence/inputs/ramc-plaquet-overlap-recipe-full.json')
+        if m=='community' and ds.startswith('AliMeeting'):
+            data.append('evidence/inputs/community-alimeeting-plaquet-textgrid-full.json')
         if m=='community' and ds.startswith('MSD'):
             data.append('evidence/inputs/community-msdwild-fork-uem-full.json')
         if m=='dicow' and ds=='AMI SDM' and c.startswith('DiariZen'):

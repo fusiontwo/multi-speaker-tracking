@@ -36,6 +36,8 @@ pyannote 조직의 데이터 준비 코드 `df76b39`에서 MSDWild OriginalFew�
 
 공식 채점 의존성 버전이 전체 DER 차이를 만드는지 MSDWild 01226에서 먼저 검사했다. 문자열과 정수가 섞인 원래 화자 ID 및 반올림 전 구간을 보존하자 두 버전 모두 DER 46.816487%가 나왔다. 이어 MSDWild 490개, AVA 54개, AliMeeting 20개, AISHELL-4 20개, VoxConverse 232개의 원래 annotation과 UEM을 고정하고 현재 `pyannote.metrics 4.2.0`과 2025년 9월 호환 스택의 `4.0.0`으로 평가했다. 816개 녹음의 정답 시간, 정분류, 누락, 오검출, 화자 혼동 및 DER이 모두 일치했다. 전체 DER은 순서대로 23.416193%, 45.262535%, 21.146653%, 11.691139%, 11.142851%였다. 이들 출력에서는 scorer 버전 변경이 설명하는 차이가 0%p다. 추론 환경 수 집계는 그대로 유지했다. [버전·파일·녹음별 비교 결과](evidence/inputs/community-der-version-comparison.json)
 
+AliMeeting에서는 배포 원본 TextGrid와 선행 powerset 연구 저자의 변환기를 써서 20개 회의의 16,358개 발화 구간을 다시 생성했다. 모든 화자의 시작·끝이 밀리초 단위로 기존 평가 RTTM과 일치했다. 원음에서 얻은 Community-1 출력을 고정하면 두 정답 모두 DER 21.146653%로 공개값 20.3%보다 0.846653%p 높았다. 이전 3.1의 공개 예측으로 검사한 greedy DER도 두 정답 모두 24.379844%였다. 따라서 이 데이터에서 두 변환 방식의 차이로 설명되는 전체 DER 차이는 0%p다. [연구자의 변환 스크립트](https://github.com/FrenchKrab/datasets-pyannote/blob/5f1b1b33216d05afb121d629c58e418fc96e77bf/alimeeting/setup.sh) · [20개 회의별 원음·정답·채점 기록](evidence/inputs/community-alimeeting-plaquet-textgrid-full.json)
+
 12:50 KST에 Community-1의 환경 B가 RAMC 43개 모든 원음에서 A와 동일한 DER 20.633203%를 냈다. 공개값 20.8%와의 차이는 −0.166797%p이고 사전 허용치는 0.1%p다. 환경 B의 반올림 전 예측과 평가 구간을 고정하고 미식별·비언어 표식에 쓰인 공통 ID `G00000000`을 정답에서 제외하면 20.848735%였다. 이 처리의 저자 근거는 아직 없다.
 
 같은 43개 전 구간을 같은 채점기로 고정한 진단에서 이 표식을 제외하면 두 시스템 모두 정답 화자 시간 분모가 2,045.140초 줄었다. Community-1은 총 오류 시간이 289.645초 줄어 DER이 +0.215532%p 변했다. DiariZen은 오류 시간이 528.486초 줄어 −0.477156%p 변했다. 이 계산에는 녹음별 원음·정답·예측 해시와 누락·오검출·혼동 기여도를 보존했다. DiariZen 논문과의 비교값은 아래의 원래 dscore 결과다. [최소 녹음 대조](evidence/inputs/ramc-shared-reference-components-first.json) · [43개 녹음별 성분](evidence/inputs/ramc-shared-reference-components-full.json)

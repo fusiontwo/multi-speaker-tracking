@@ -49,11 +49,13 @@ PID의 Python 실행 파일과 GPU UUID를 대조했다. 한 실행의 시작·�
 
 ## 혼합음 STFT 중복 연산의 검증
 
-ArrayDPS의 FCP는 같은 고정 관측 혼합음의 복소 STFT와 inverse power를 여러 gradient 호출에서 다시 계산한다. 공식 FCP 파일의 Git blob과 작업 복사본을 대조하고, 후보 패치는 격리한 복사본에만 적용했다. MERL의 첫 2화자 원음 35,269프레임과 첫 3화자 원음 44,920프레임에서 실제 평가의 512/64 FFT·hop, 과거 13탭, 정규화 0.002를 사용했다. 초기 필터 계산, 고정 필터 사용, 필터 재추정 세 단계에서 STFT 호출이 각각의 원음당 6→4회, inverse power가 2→1회가 됐다. CPU에서 두 필터 모드의 복소 필터·채널별 출력·전체 채널 gradient·참조 채널 gradient 16개가 비트 단위로 일치했다. GPU와 400단계 종단 검증 전까지 이 변경은 연구용 후보 패치다. [전체 파형별 결과](evidence/inputs/arraydps-mixture-stft-cache-cpu.json) · [후보 패치](patches/arraydps-fcp-prepared-mixture.patch)
+ArrayDPS의 FCP는 같은 고정 관측 혼합음의 복소 STFT와 inverse power를 여러 gradient 호출에서 다시 계산한다. 공식 FCP 파일의 Git blob과 작업 복사본을 대조하고, 후보 패치는 격리한 복사본에만 적용했다. MERL의 첫 2화자 원음 35,269프레임과 첫 3화자 원음 44,920프레임에서 실제 평가의 512/64 FFT·hop, 과거 13탭, 정규화 0.002를 사용했다. 초기 필터 계산, 고정 필터 사용, 필터 재추정 세 단계에서 STFT 호출이 각각의 원음당 6→4회, inverse power가 2→1회가 됐다. CPU에서 두 필터 모드의 복소 필터·채널별 출력·전체 채널 gradient·참조 채널 gradient 16개가 비트 단위로 일치했다. CPU 대조 뒤 CUDA 중간값과 400단계 종단 출력을 아래와 같이 검증했다. [전체 파형별 결과](evidence/inputs/arraydps-mixture-stft-cache-cpu.json) · [후보 패치](patches/arraydps-fcp-prepared-mixture.patch)
 
 기본 CUDA 설정에서 후보 패치가 공식 FCP의 비트 일치 검사를 통과하지 못했다. 2·3화자 CPU 대조에서는 입력 STFT·inverse power·초기 필터를 포함해 22개의 중간값과 출력이 원본 반복 및 후보 양쪽 모두 같았다. 정식 400단계 실행은 기존 FCP를 계속 사용한다. [CPU의 단계별 수치와 해시](evidence/inputs/arraydps-mixture-stft-cache-cpu-trace-default.json) · [CUDA 실패 원본 로그](.artifacts/logs/arraydps-fcp-static-observation-cuda.log)
 
 CUDA에서 FCP의 STFT, inverse power, 추정 필터와 재구성한 신호를 단계별로 비교했다. 기본 설정의 첫 차이는 gradient에서 나타났다. 수정하지 않은 함수끼리의 반복에서도 gradient가 달랐다. 2·3화자의 모든 gradient 중 최대 절대 차이는 원본 반복에서 각각을 합쳐 2.38×10⁻⁷, 캐시 후보와의 비교에서 4.77×10⁻⁷였다. 같은 입력에서 결정적 CUDA 알고리즘과 cuBLAS workspace를 고정하면 두 비교 모두 총 22개 중간값·출력이 비트 단위로 일치했다. 이 대조의 범위는 FCP 계산이며 전체 400단계의 실행 시간과 동등성은 별도로 검사한다. [기본 설정](evidence/inputs/arraydps-mixture-stft-cache-cuda-trace-default.json) · [결정적 진단 설정](evidence/inputs/arraydps-mixture-stft-cache-cuda-trace-deterministic.json)
+
+결정적 CUDA 설정을 고정한 Table 2의 다섯 번째 혼합음에서 공식 원본과 고정 관측 캐시 후보를 400단계 끝까지 대조했다. seed 200400020, 44,898프레임에서 두 화자의 89,796개 파형 값이 모두 일치했고 재구성 SNR도 양쪽 25.374262 dB였다. 같은 측정 범위에서 추론은 원본 45.237초, 후보 41.077초였다. 고정 혼합음 준비 횟수는 801번의 FCP 호출에서 패딩이 다른 두 입력에 한 번씩이었다. 이 기록은 결정적 설정의 한 원음에 해당한다. 공식 기본 CUDA와 전체 표의 처리량 추정에는 기존 원본 시행을 사용한다. [원본·후보 파형 해시 및 시간](evidence/inputs/arraydps-same-seed-cached-full-trial-deterministic.json)
 
 ## Dixtral NSF-QA 메모리 배치
 
