@@ -3,6 +3,7 @@ import csv
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import yaml
@@ -29,6 +30,11 @@ def native_group(folder, cuts, revision, env_name):
     assert runtime['python']==str(root/'env'/env_name/'bin/python') and runtime['checkpoint']==revision
     assert runtime['code']==json.loads((base/'locks/sources.json').read_bytes())['dixtral']['commit']
     assert runtime['device']=='cuda' and runtime['source_modified'] is False
+    if Path(env_name).parent.name.startswith('dixtral-torch210-'):
+        assert runtime['wheel_lock_sha256']==sha(base/'locks/dixtral-torch210-cuda.json')
+        install=runtime['installation']
+        assert install['python']==runtime['python'] and install['cuda']=='12.8'
+        assert install['torch']==install['torchaudio']==runtime['packages']['torch']==runtime['packages']['torchaudio']=='2.10.0+cu128'
     log=(folder/'decode.log').read_text(errors='replace')
     assert 'All model checkpoint weights were used when initializing DixtralForConditionalGeneration.' in log
     assert 'All the weights of DixtralForConditionalGeneration were initialized from the model checkpoint' in log
@@ -64,8 +70,16 @@ def native_group(folder, cuts, revision, env_name):
     return dict(native_csv_sha256=sha(score),recordings=len(rows),counts=total,transcript_sha256=hashes)
 
 
-def read_full(key, independent=False):
-    folder=root/'outputs'/('dixtral-asr-'+key+('-independent' if independent else '-primary'))
+def run_paths(key,independent=False,pinned=False):
+    role='independent' if independent else 'primary'
+    if pinned:
+        environment=Path('/dev/shm')/(f'dixtral-torch210-{os.getuid()}'+('-independent' if independent else ''))/'venv'
+        return root/'outputs'/f'dixtral-asr-torch210-{key}-{role}',environment
+    return root/'outputs'/f'dixtral-asr-{key}-{role}',root/'env'/('dixtral-independent' if independent else 'dixtral-gpu')
+
+
+def read_full(key, independent=False, pinned=False):
+    folder,environment=run_paths(key,independent,pinned)
     score=folder/'score.json'
     if not score.exists():
         return None
@@ -81,7 +95,7 @@ def read_full(key, independent=False):
     for entry in result['groups']:
         folder_name=folder/entry['attempt']
         group=cuts[entry['start']:entry['stop']]
-        fresh=native_group(folder_name,group,protocol['checkpoint_revision'], 'dixtral-independent' if independent else 'dixtral-gpu')
+        fresh=native_group(folder_name,group,protocol['checkpoint_revision'],environment)
         assert fresh==json.loads((folder_name/'completed.json').read_bytes())
         assert fresh['recordings']==len(group) and not seen.intersection(c['id'] for c in group)
         seen.update(c['id'] for c in group)
@@ -93,7 +107,7 @@ def read_full(key, independent=False):
     return result
 
 
-def torch_versions(key, result, independent=False):
-    folder=root/'outputs'/('dixtral-asr-'+key+('-independent' if independent else '-primary'))
+def torch_versions(key, result, independent=False, pinned=False):
+    folder,_=run_paths(key,independent,pinned)
     return {json.loads((folder/entry['attempt']/'runtime.json').read_bytes())['packages']['torch']
             for entry in result['groups']}

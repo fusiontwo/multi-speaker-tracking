@@ -106,6 +106,8 @@ def compare(mode):
             out=parent/f'attempt-{len(attempts)+1:03d}'
             out.mkdir()
             env=dict(os.environ,OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='1',DIXTRAL_PYTHON=str(python))
+            if mode=='cuda':
+                env.update(DIXTRAL_TRACE_ASR_TOKENS='1')
             if mode=='cpu':
                 env.update(CUDA_VISIBLE_DEVICES='',DIXTRAL_CPU_LOAD_BF16_CONTROL='1')
             with (out/'decode.log').open('x') as log:

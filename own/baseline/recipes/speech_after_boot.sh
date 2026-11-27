@@ -221,7 +221,10 @@ case "$job" in
         DICOW_COMPACT_CTC=1 python -u tools/run_dicow_primary.py oracle --datasets libri2-both libri3-both --cache-cut-features --wait-inputs --checkpoint-speaker-batches
         ;;
     dixtral-asr-primary|dixtral-asr-independent)
-        python -u tools/run_dixtral_asr.py lsmix-1 ami-sdm nsf lsmix-2 lsmix-3 "${repeat[@]}"
+        decoder="$root/env/dixtral-gpu/bin/python"
+        if [[ $role == independent ]]; then decoder="$root/env/dixtral-independent/bin/python"; fi
+        "$decoder" tools/dixtral_torch210_runtime.py build "${repeat[@]}"
+        python -u tools/run_dixtral_asr.py --pinned-runtime "${repeat[@]}" lsmix-1 ami-sdm nsf lsmix-2 lsmix-3
         ;;
     spatex-fixed|spatex-matched)
         if [[ $job == spatex-fixed ]]; then

@@ -33,6 +33,11 @@ if attention_trace.is_file():
 torch_input=root/'outputs/dixtral-torch210-control/first-natural-batch.jsonl.gz'
 if torch_input.is_file():
     members.append((str(torch_input.relative_to(root)),torch_input,False))
+for trace in (root/'outputs/dixtral-torch210-control').glob('*/attempt-*/asr-*'):
+    if trace.name in ('asr-token-keys.json','asr-raw-tokens.npz'):
+        members.append((str(trace.relative_to(root)),trace,False))
+for record in (root/'outputs/dixtral-asr-reference-control').glob('batch-*.json'):
+    members.append((str(record.relative_to(root)),record,False))
 for p in (root/'outputs').glob('dixtral-asr-*/gpu-lease.jsonl'):
     members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('diarizen*-vbx-render-control/*-dscore.txt'):

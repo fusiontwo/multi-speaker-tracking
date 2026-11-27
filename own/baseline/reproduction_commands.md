@@ -563,3 +563,18 @@ python tools/moss_serving_runtime.py run /dev/shm/moss-serving-pilot-1000 tools/
 ```
 
 고정 GPU 패키지의 다운로드 위치 및 SHA-256은 설치 명세에 기록했다. [패키지 명세](locks/dixtral-torch210-cuda.json)
+
+Dixtral 단일 화자 전체 분할과 CPU 진단을 검산하는 명령이다. `--pinned-runtime`은 환경별로 분리된 CUDA 2.10 설치와 출력 디렉터리를 선택한다. 기존 2.8.0 측정 전체는 원래 출력 디렉터리에 보관했다.
+
+```sh
+r=$(realpath .artifacts)
+"$r/env/dixtral/bin/python" tools/verify_dixtral_lsmix_references.py --count 2620
+HF_HUB_OFFLINE=1 "$r/env/dixtral/bin/python" tools/verify_dixtral_asr_postprocessing.py cpu
+HF_HUB_OFFLINE=1 "$r/env/dixtral/bin/python" tools/verify_dixtral_asr_reference_inputs.py
+"$r/env/dixtral-gpu/bin/python" tools/dixtral_torch210_runtime.py build
+"$r/env/dixtral-independent/bin/python" tools/dixtral_torch210_runtime.py build --independent
+python tools/verify_dixtral_cuda_installations.py
+python tools/verify_dixtral_torch210.py cuda
+python tools/run_dixtral_asr.py --pinned-runtime lsmix-1
+python tools/run_dixtral_asr.py --pinned-runtime --independent lsmix-1
+```

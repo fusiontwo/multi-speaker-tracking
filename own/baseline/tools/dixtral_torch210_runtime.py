@@ -84,7 +84,7 @@ def create_lock():
                 metadata_sha256=hashlib.sha256(metadata.content).hexdigest(),wheels=records)
 
 
-def build(work,lock):
+def build(work,lock,base_environment,wheel_cache=None):
     requirements=root/'src/dixtral/requirements.txt'
     assert sha(requirements)==lock['requirements_sha256'] and sys.version_info[:2]==(3,12)
     work.mkdir(exist_ok=True,parents=True,mode=0o700)
@@ -92,7 +92,7 @@ def build(work,lock):
     if not (env/'pyvenv.cfg').exists():
         subprocess.run(['/usr/bin/python3.12','-m','venv','--without-pip',str(env)],check=True)
     dest=env/'lib/python3.12/site-packages'
-    original=source/'lib/python3.12/site-packages'
+    original=base_environment/'lib/python3.12/site-packages'
     excluded=('torch','functorch','triton','nvidia','cuda','__pycache__')
     # Borrow immutable base packages. CUDA 12.8 libraries with different pinned releases get new installations.
     for item in original.iterdir():
@@ -125,11 +125,15 @@ def build(work,lock):
             continue
         with tempfile.TemporaryDirectory(dir=work/'tmp') as tmp:
             wheel=Path(tmp)/row['filename']
-            with requests.get(row['url'],headers={'Range':f"bytes=0-{row['size']-1}"},stream=True,timeout=(15,75)) as response:
-                response.raise_for_status()
-                with wheel.open('wb') as stream:
-                    for block in response.iter_content(chunk_size=4<<20):
-                        stream.write(block)
+            cached=wheel_cache/row['filename'] if wheel_cache else None
+            if cached is not None and cached.is_file():
+                wheel=cached
+            else:
+                with requests.get(row['url'],headers={'Range':f"bytes=0-{row['size']-1}"},stream=True,timeout=(15,75)) as response:
+                    response.raise_for_status()
+                    with wheel.open('wb') as stream:
+                        for block in response.iter_content(chunk_size=4<<20):
+                            stream.write(block)
             assert wheel.stat().st_size==row['size'] and sha(wheel)==row['sha256'],name
             subprocess.run([shutil.which('pip'),'--python',str(env/'bin/python'), 'install','--no-deps','--no-index',
                             '--no-compile','--no-cache-dir',str(wheel)],check=True,
@@ -160,7 +164,9 @@ print(json.dumps(dict(torch=torch.__version__,torchaudio=torchaudio.__version__,
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('lock','build'))
-    parser.add_argument('--work',type=Path,default=Path('/dev/shm')/f'dixtral-torch210-{os.getuid()}')
+    parser.add_argument('--work',type=Path)
+    parser.add_argument('--independent',action='store_true',help='Use the existing independent installation for unchanged dependencies.')
+    parser.add_argument('--wheel-cache',type=Path,help='Optional directory of downloaded release wheels. All files are verified against the package index hashes.')
     args=parser.parse_args()
     if args.action=='lock':
         manifest=create_lock()
@@ -169,7 +175,12 @@ if __name__=='__main__':
         else:
             lock_file.write_text(json.dumps(manifest,indent=2)+'\n')
     else:
+        if args.work is None:
+            suffix='-independent' if args.independent else ''
+            args.work=Path('/dev/shm')/f'dixtral-torch210-{os.getuid()}{suffix}'
+        base_environment=root/'env/dixtral-independent' if args.independent else source
+        assert sys.prefix==str(base_environment) or Path(sys.prefix).resolve()==base_environment.resolve()
         args.work.mkdir(exist_ok=True,mode=0o700)
         with (args.work/'.build.lock').open('a') as f:
             fcntl.flock(f,fcntl.LOCK_EX)
-            build(args.work.resolve(),json.loads(lock_file.read_bytes()))
+            build(args.work.resolve(),json.loads(lock_file.read_bytes()),base_environment,args.wheel_cache)

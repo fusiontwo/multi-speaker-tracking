@@ -83,6 +83,7 @@ def candidates(row,out):
             from dixtral_asr_runs import datasets
             key=next(k for k,v in datasets.items() if v==ds)
             named.update('dixtral-asr-'+key+'-'+role for role in ('primary','independent'))
+            named.update('dixtral-asr-torch210-'+key+'-'+role for role in ('primary','independent'))
     elif model=='arraydps':
         table=int(condition.split(',')[0].split()[-1])
         named={'arraydps-table'+str(table)+'-'+role for role in ('primary','independent')}

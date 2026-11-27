@@ -6,32 +6,36 @@ import json
 import os
 import subprocess
 import time
-from dixtral_asr_runs import base, root, datasets, native_batches, native_group, read_full, roster, sha
+from dixtral_asr_runs import base, root, datasets, native_batches, native_group, read_full, roster, run_paths, sha
 
 p=argparse.ArgumentParser()
 p.add_argument('datasets',nargs='+',choices=list(datasets))
 p.add_argument('--independent',action='store_true')
+p.add_argument('--pinned-runtime',action='store_true',help='Use the verified CUDA installation matching the official requirements.')
 args=p.parse_args()
 protocol=json.loads((base/'evidence/inputs/dixtral-asr-protocol.json').read_bytes())
 for f,expected in protocol['weights'].items():
     assert sha(root/'models/dixtral'/f)==expected
-environment='dixtral-independent' if args.independent else 'dixtral-gpu'
-python=root/'env'/environment/'bin/python'
-env=dict(os.environ,DIXTRAL_PYTHON=str(python),OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1')
 for key in args.datasets:
     spec=protocol['table_3'][datasets[key]]
     manifest=root/'data/manifests'/spec['manifest']
     if 'cutset_sha256' not in spec:
         raise FileNotFoundError(f'An original verified evaluation manifest is required for {key}')
     assert sha(manifest)==spec['cutset_sha256']
-    folder=root/'outputs'/('dixtral-asr-'+key+('-independent' if args.independent else '-primary'))
+    folder,environment=run_paths(key,args.independent,args.pinned_runtime)
+    python=environment/'bin/python'
+    env=dict(os.environ,DIXTRAL_PYTHON=str(python),OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1')
+    if args.pinned_runtime:
+        installation=json.loads((environment.parent/'runtime.json').read_bytes())
+        assert installation['torch']==installation['torchaudio']=='2.10.0+cu128'
+        assert installation['python']==str(python) and installation['cuda']=='12.8'
     folder.mkdir(exist_ok=True)
     cuts=roster(manifest)
     assert len(cuts)==spec['cuts']==len({c['id'] for c in cuts})
     group_size=32 if key.startswith('lsmix') else 1
     with (folder/'.decode.lock').open('a') as guard, (root/'large-gpu.lock').open('a') as gpu:
         fcntl.flock(guard,fcntl.LOCK_EX)
-        if read_full(key,args.independent) is not None:
+        if read_full(key,args.independent,args.pinned_runtime) is not None:
             continue
         groups=[]
         errors=length=0
@@ -92,5 +96,5 @@ for key in args.datasets:
         temp=folder/'score.pending'
         temp.write_text(json.dumps(summary,indent=2)+'\n')
         temp.replace(folder/'score.json')
-        assert read_full(key,args.independent)==summary
+        assert read_full(key,args.independent,args.pinned_runtime)==summary
         subprocess.run(['python',str(base/'tools/results.py'),'--model','dixtral'],check=True)

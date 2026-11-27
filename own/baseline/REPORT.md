@@ -1,6 +1,6 @@
 # 공식 베이스라인 재현 결과
 
-2026년 11월 27일 22:38 KST에 10:33 기준 커밋 `c4eab7192`와 149개 조건 ID를 대조했다. 전체 분할 측정은 59→62개, 두 환경 측정은 47→56개, 엄격한 PASS는 20→23개다. 기존 PASS 20개는 유지됐고 당시 두 환경에서 측정한 미통과 27개에서 PASS로 바뀐 조건은 0개다. 신규 3개는 DiCoW의 AMI SDM 정답·추정 화자 조건과 AMI IHM 추정 화자 조건이다. [완료 파일과 상태별 집계](evidence/inputs/progress-20261127-223810.json)
+2026년 11월 27일 23:06 KST 집계에서 전체 분할 측정은 63/149개, 두 환경 측정은 57/149개, 엄격한 PASS는 23/149개다. 10:33 기준 커밋 `c4eab7192` 대비 각각 +4, +10, +3이다. 기존 PASS 20개는 유지됐다. 신규 3개는 DiCoW의 AMI SDM 정답·추정 화자 조건과 IHM 추정 화자 조건이다. 오전에 두 환경에서 측정한 미통과 27개에서 PASS로 바뀐 조건은 없다. Dixtral 단일 화자 원음 2,620개에서 A/B 모두 cpWER 2.159425%를 얻었고, 저자 지정 PyTorch 2.10.0 조건의 두 환경 전체 재실행이 남았다. [모델별 상세 현황](evidence/progress-20261127-2306.md) · [완료 파일과 상태별 집계](evidence/inputs/progress-20261127-230607.json)
 
 [조건별 지표와 논문 대비 차이](master_evaluation.csv) · [원인 분석](root_cause_report.md) · [조건별 공식 소스와 환경](official_protocol_manifest.json) · [실행 및 재개](reproduction_commands.md) · [미확보 자산](missing_assets.md) · [실측 연산 비용](compute_profile.md)
 
@@ -8,7 +8,7 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [모든 스냅샷의 실행 기록 색인](evidence/execution-members.json) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-**전체 149개 조건에서 23개(15.44%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +3개입니다. Community-1 3개, DiariZen 8개, DiCoW 4개, Nemotron 8개. 전체 분할에서 지표를 하나 이상 측정한 조건은 62개, 두 환경에서 모든 지표를 측정한 조건은 56개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 62개 측정, 56개 독립 측정, 23개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
+**전체 149개 조건에서 23개(15.44%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +3개입니다. Community-1 3개, DiariZen 8개, DiCoW 4개, Nemotron 8개. 전체 분할에서 지표를 하나 이상 측정한 조건은 63개, 두 환경에서 모든 지표를 측정한 조건은 57개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 63개 측정, 57개 독립 측정, 23개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
 
 | Model | Total | Measured | Independent | PASS | Published | Reproduced | Delta | Status |
 |---|---:|---:|---:|---:|---|---|---|---|
@@ -19,7 +19,7 @@
 | LS-EEND | 17 | 4 | 4 | 0 | AMI 시험 DER (%) 20.76 | 21.21262 / 21.21262 | +0.45262 / +0.45262 | NOT_REPRODUCED |
 | MOSS-Transcribe-Diarize | 5 | 3 | 2 | 0 | Movies CER · cpCER (%) 6.36 · 12.76 | 8.18927 · 15.85579 / 8.18927 · 15.85579 | +1.82927 · +3.09579 / +1.82927 · +3.09579 | NOT_REPRODUCED |
 | SPATEX | 12 | 4 | 3 | 0 | 교정된 생성 규칙, 배치 8, matched SI-SNRi (dB) 14.23 | 14.23104 / 14.24194 | +0.00104 / +0.01194 | BLOCKED |
-| Dixtral (QA) | 10 | 1 | 0 | 0 | NSF-QA 요약 ROUGE-L 41.4 | 38.27549 / — | -3.12451 / — | NOT_REPRODUCED |
+| Dixtral (QA) | 10 | 2 | 1 | 0 | NSF-QA 요약 ROUGE-L 41.4 | 38.27549 / — | -3.12451 / — | NOT_REPRODUCED |
 | PhaseCoder | 7 | 0 | 0 | 0 | LOCATA 실측 마이크 좌표, 31건 진단 MAE (°) · Acc@10 (%) 7.44 · 86.96 | 7.92927 · 84.92725 / 7.92927 · 84.92725 | +0.48927 · -2.03275 / +0.48927 · -2.03275 | BLOCKED |
 | ArrayDPS | 18 | 0 | 0 | 0 | Table 2, 4마이크 분리 SI-SDR (dB) 15.8 | — / — | — / — | NOT_REPRODUCED |
 

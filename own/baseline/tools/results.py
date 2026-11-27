@@ -774,14 +774,15 @@ for metric,target in selected('dixtral',[('content_accuracy',73.0),('emotion_acc
     add('dixtral','NSF-QA eval','far-field, QA fine-tuned, '+('speaker summary' if metric=='ROUGE-L' else metric.removesuffix('_accuracy')+' QA'),
         metric,target,val,status,evidence,
         repeat_name if rep is not None else '',notes=note,independent_value=rep)
-from dixtral_asr_runs import datasets as dixtral_asr_datasets, read_full as dixtral_asr_full, torch_versions as dixtral_torch_versions
+from dixtral_asr_runs import datasets as dixtral_asr_datasets, read_full as dixtral_asr_full, run_paths as dixtral_paths, torch_versions as dixtral_torch_versions
 if selected('dixtral', True):
     table3=json.loads((BASE/'evidence/inputs/dixtral-asr-protocol.json').read_bytes())['table_3']
     for key,dataset in dixtral_asr_datasets.items():
         spec=table3[dataset]
         target=spec['cpWER_percent']
-        first=dixtral_asr_full(key)
-        second=dixtral_asr_full(key,True)
+        pinned=(dixtral_paths(key,pinned=True)[0]/'score.json').is_file()
+        first=dixtral_asr_full(key,pinned=pinned)
+        second=dixtral_asr_full(key,True,pinned)
         value=first['cpWER_percent'] if first else None
         repeat=second['cpWER_percent'] if second else None
         if value is None:
@@ -793,21 +794,23 @@ if selected('dixtral', True):
         else:
             state='FULLY_REPRODUCED' if abs(repeat-target)<=.1 else 'INDEPENDENT_MISMATCH'
         note='Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER.'
+        if pinned:
+            note+=' Uses the CUDA builds pinned by the authors. Earlier 2.8.0 runs are retained in separate output directories.'
         if first or second:
             requirements=(ROOT/'src/dixtral/requirements.txt').read_text().splitlines()
             expected,=[line.removeprefix('torch==') for line in requirements if line.startswith('torch==')]
             versions=set()
             for run,independent in ((first,False),(second,True)):
                 if run:
-                    versions.update(dixtral_torch_versions(key,run,independent))
+                    versions.update(dixtral_torch_versions(key,run,independent,pinned))
             if any(version.split('+')[0]!=expected for version in versions):
                 state='PROTOCOL_UNVERIFIED'
                 note+=f" Completed GPU groups used PyTorch {', '.join(sorted(versions))}. The pinned repository requires {expected}. Full-split equivalence has not been established."
         if key=='mixer6':
             note+=' Licensed CH4 evaluation audio and corresponding author manifest are unavailable.'
         add('dixtral',dataset,'Table 3, oracle diarization, target-speaker ASR','cpWER_percent',target,value,state,
-            'dixtral-asr-'+key+'-primary' if first else 'evidence/inputs/dixtral-asr-protocol.json',
-            'dixtral-asr-'+key+'-independent' if second else '',notes=note,independent_value=repeat)
+            dixtral_paths(key,pinned=pinned)[0].name if first else 'evidence/inputs/dixtral-asr-protocol.json',
+            dixtral_paths(key,True,pinned)[0].name if second else '',notes=note,independent_value=repeat)
 from moss_runs import read_run, targets as moss_targets
 for corpus,dataset,name,mean,condition,note in selected('moss',[
     ('AISHELL-4','aishell','moss-aishell-original',False,'Table 2, original 8-channel mean','The official reader ingests the eight-channel source FLAC directly. All 10,572 annotated turns and per-speaker partitions match official TextGrids.'),

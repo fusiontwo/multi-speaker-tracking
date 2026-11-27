@@ -333,8 +333,8 @@ def build(rows,units):
         if m=='moss' and (ds=='Podcast' or (ds=='Movies' and 'untimed' not in c)):
             data.append('evidence/inputs/moss-evaluation-label-history.json')
         if ds=='NSF-QA eval' and m=='dixtral':
-            data.extend(['evidence/inputs/dixtral-native-qa-progress-964-1028.json',
-                         'evidence/inputs/dixtral-native-qa-paired-1028.json'])
+            data.extend(['evidence/inputs/dixtral-native-qa-progress-1092-1156.json',
+                         'evidence/inputs/dixtral-native-qa-paired-1092.json'])
         if m=='spatex':
             data.append('evidence/inputs/spatex-source-export-hashes.json')
             names={'4ch fixed':'fixed','2–8 matched':'matched','2–8 unmatched':'unmatched'}
@@ -368,6 +368,8 @@ def build(rows,units):
             data.append('evidence/inputs/phase-rsl-source-class.json')
         if m=='dixtral' and ds=='LibriSpeechMix 1 speaker':
             data.append('evidence/inputs/dixtral-lsmix1-references-256.json')
+            data.extend(['evidence/inputs/dixtral-lsmix1-references-2620.json',
+                         'evidence/inputs/dixtral-asr-reference-inputs-full.json'])
             data.append('evidence/inputs/dixtral-asr-group-cost.json')
         if m=='phasecoder' and '1.5M' in c:
             data.append('evidence/inputs/phase-weights-all-trees.json')
@@ -386,6 +388,12 @@ def build(rows,units):
                     item=f'evidence/inputs/dixtral-torch-version-{device}-pilot.json'
                     if (base/item).is_file():
                         data.append(item)
+                    replay=f'evidence/inputs/dixtral-asr-postprocessing-{device}.json'
+                    if (base/replay).is_file():
+                        data.append(replay)
+                    normalized=f'evidence/inputs/dixtral-asr-normalization-{device}.json'
+                    if (base/normalized).is_file():
+                        data.append(normalized)
             data.extend(['evidence/inputs/dixtral-mask-history-origins.json',
                          f'evidence/inputs/dixtral-{key_mask}-mask-history-full.json'])
             settings['speaker_activity_mask']='The release at paper submission and the pinned code mark frames using interval floor/ceil. The public tree at checkpoint upload averaged sample activity within frames.'

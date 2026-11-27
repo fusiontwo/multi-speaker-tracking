@@ -96,3 +96,5 @@ PhaseCoder의 두 RSL2019 실행이 약 13.2GB 지점까지 읽은 시점에 임
 ## Dixtral 소형 원음 비교의 CPU 메모리와 소요 시간
 
 공식 CPU 로더는 먼저 FP32로 가중치를 읽고 BF16 평가를 준비한다. 2화자 원음 비교에서 18 GiB·스왑 0으로 격리한 초기 시도는 서비스 cgroup에서 메모리 부족으로 종료됐다. 공식 가중치 두 파일의 1,026개 텐서가 모두 BF16임을 확인한 뒤, 같은 평가 정밀도로 직접 읽는 진단 경로를 추가했다. CPU 연산 정밀도 패치는 기준 실행과 같고 공식 GPU 평가에는 적용되지 않는다. 2화자 예시에서 현재 마스크의 native 평가 시간은 67.1283초, 과거 마스크는 71.9824초였다. 3화자 예시는 각각 99.2169초와 103.2653초였다. 현재 마스크를 사용한 새 실행은 기존 CPU 결과와 두 예시 모두 전사 파일과 오류 성분이 일치했다. [2화자 실행 시간과 로그 해시](evidence/inputs/dixtral-lsmix-2-mask-decoding.json) · [3화자](evidence/inputs/dixtral-lsmix-3-mask-decoding.json) · [초기 자원 제한 결과](.artifacts/outputs/dixtral-mask-history-control/lsmix-2-cpu/service-result.txt)
+
+Dixtral 단일 화자 2,620개 전체에서 PyTorch 2.8.0 A와 B가 각각 완료한 82개 그룹의 공식 Trainer `test_reference_runtime` 합계는 795.32초와 785.49초였다. 원음 하나당 각각 0.304초와 0.300초이며 모델을 다시 여는 시간과 다른 모델의 GPU 대기는 제외한다. 두 환경의 실제 cpWER는 모두 2.159425%였다. [전체 분할의 두 원음 실행](evidence/inputs/dixtral-lsmix1-references-2620.json)

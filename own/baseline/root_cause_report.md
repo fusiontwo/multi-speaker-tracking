@@ -296,10 +296,10 @@ LibriSpeechMix 단일 화자 2,620개 전체의 FLAC과 LibriSpeech 배포본 �
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | spatex | 12 | 4 | 3 | 0 | 0 | 0 | 0 | BLOCKED |
-| dixtral | 10 | 1 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
+| dixtral | 10 | 2 | 1 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 62 | 56 | 20 | 23 | 3 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 63 | 57 | 20 | 23 | 3 | 0 | 전체 조건 통과 모델 0/10 |
 
 엄격한 통과율은 15.44%다. ArrayDPS를 제외한 9종은 23/131(17.56%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
 
@@ -357,3 +357,11 @@ Dixtral의 AMI SDM 원음 EN2002a에서 첫 320.57초에 대해 체크포인트�
 Dixtral 제출 저장소는 PyTorch와 torchaudio 2.10.0을 지정한다. 두 GPU 설치의 완료 그룹은 PyTorch 2.8.0을 사용했다. 같은 원음 2개로 구성한 LibriSpeechMix 첫 미니배치에서 CPU 2.8.0과 CPU 2.10.0의 전사 및 녹음별 오류는 두 기존 GPU 실행과 일치했다(71단어, 삭제 1개). CPU 설치에는 BF16 가중치 로딩 대조 코드가 들어가며 Python 버전도 다르다. 두 원음으로 전체 분할 또는 GPU 버전 동등성을 입증할 수 없다. 집계기는 완료된 GPU 그룹 각각의 실행 기록에서 PyTorch 버전을 읽어 배포 버전과의 차이를 표시한다. [두 원음과 네 실행의 해시](evidence/inputs/dixtral-torch-version-cpu-pilot.json) · [고정 CUDA wheel과 배포 해시](locks/dixtral-torch210-cuda.json)
 
 MOSS의 Movies 800개와 Podcast 25개의 저장된 원본 디코딩을 협력 연구팀의 SGLang-Omni 커밋 `3ee3a11f`의 HTTP 응답 생성기와 벤치마크 텍스트 추출기에 통과시켰다. 채점할 문자열은 825개 모두 입력과 바이트 단위로 같았다. Podcast 10개에서는 내부 파서의 구간열에 차이가 있었으나 채점 텍스트는 같았다. 따라서 이 응답 처리 단계가 해당 전사의 CER·cpCER 차이를 만들 수 없음을 확인했다. 독립 추론 횟수는 늘지 않았다. [전체 텍스트·음원·응답 해시](evidence/inputs/moss-http-response-full.json)
+
+## Dixtral Table 3 단일 화자 전체 분할과 정답 텍스트의 사용 범위
+
+PyTorch 2.8.0을 사용한 두 GPU 환경에서 LibriSpeechMix 단일 화자 시험의 원음 2,620개를 각각 추론했다. 각 설치의 82개 그룹에 대해 native CSV와 녹음별 정답·전사 파일의 해시를 검산했다. 환경마다 원배포 정답 53,116단어 중 오류가 1,147개로 cpWER는 2.159425%였다. 논문 2.2% 대비 −0.040575%p이고 사전 허용치는 ±0.1%p다. 독립 전사 2,620쌍이 모두 일치했으며 원배포 LibriSpeech 문장으로 녹음별 편집거리를 별도 계산한 결과도 모두 일치했다. 저자가 지정한 PyTorch 2.10.0 전체 추론 검증이 남아 이 측정의 상태는 `PROTOCOL_UNVERIFIED`다. [전체 원음·전사·오류 검산](evidence/inputs/dixtral-lsmix1-references-2620.json)
+
+가중치 업로드 시점의 Git `874450d`와 제출 시점 ASR 로더에 같은 두 원음을 넣고 정답 발화의 글자만 교체했다. 당시 Voxtral ASR collator는 원래 정답의 25·106개 토큰(종료 토큰 포함)을 실제 입력 ID에도 넣었다. 정답을 바꾸면 입력 shape이 2×489에서 2×387로 변했다. 제출 버전의 원음 배치는 두 경우 모두 2×383이었고 label 텐서만 달라졌다. 제출 버전으로 2,620개 전체의 원본 1,310개 배치를 검사하자 매 배치에서 글자 교체 뒤 label이 변했고 나머지 모델 입력은 전부 비트 단위로 일치했다. 이 대조는 과거 공개 코드의 동작을 확인하며 저자의 비공개 실험 실행에 대한 근거는 제공하지 않는다. [두 시기의 입력 대조](evidence/inputs/dixtral-asr-postprocessing-cpu.json) · [전체 입력 검사](evidence/inputs/dixtral-asr-reference-inputs-full.json)
+
+CPU 2.10.0 원음 추론 중 실제 scorer에 진입한 두 토큰 배열을 복사했다. 두 배열 모두 프롬프트의 네 토큰이 위치 379부터 있었고, 제출 버전으로 복원한 두 전사의 SHA-256이 원래 채점 파일과 일치했다. 같은 출력에 가중치 업로드 시점의 Voxtral 평가 함수와 정규화를 적용하면 정답 대소문자·전사 표기 차이로 70개 치환과 1개 삭제가 집계됐다. 같은 두 문자열에 릴리스의 `whisper_nsf` 정규화만 적용하면 70개 일치, 0개 치환, 1개 삭제가 되어 원래 cpWER 오류를 복원한다. 이 두 건의 후처리 대조는 전체 점수에 포함하지 않았다. [두 채점 단계별 오류 수](evidence/inputs/dixtral-asr-normalization-cpu.json)

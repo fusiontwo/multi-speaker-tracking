@@ -73,7 +73,16 @@ state = dict(python=sys.executable, code=code, source_modified=source != repo,
              inputs=hashlib.sha256(cutset.read_bytes()).hexdigest(),
              checkpoint=json.loads((base/'locks/hub.json').read_bytes())['dixtral']['revision'],
              wave_or_mask_transform_sha256=hashlib.sha256((source/'src/models/dicow/FDDT.py').read_bytes()).hexdigest(),
-             packages={k:version(k) for k in ['torch','transformers','lhotse','meeteval']})
+             packages={k:version(k) for k in ['torch','torchaudio','transformers','lhotse','meeteval']})
+if state['device']=='cuda' and state['packages']['torch']=='2.10.0+cu128':
+    work=Path(sys.prefix).parent
+    lock=base/'locks/dixtral-torch210-cuda.json'
+    wheels=json.loads(lock.read_bytes())['wheels']
+    assert all(json.loads((work/(key+'-installed.json')).read_bytes())==row for key,row in wheels.items())
+    install=json.loads((work/'runtime.json').read_bytes())
+    assert install['torch']==install['torchaudio']==state['packages']['torchaudio']=='2.10.0+cu128'
+    state['wheel_lock_sha256']=hashlib.sha256(lock.read_bytes()).hexdigest()
+    state['installation']=install
 if os.environ.get('DIXTRAL_CPU_LOAD_BF16_CONTROL')=='1':
     import struct
     assert state['device']=='cpu' and sys.argv[5] in ('asr','asr-mask-history-control')
@@ -118,6 +127,10 @@ if sys.argv[5] == 'qa-single-control':
 (out/'runtime.json').write_text(json.dumps(state,indent=2)+'\n')
 PYTHON
 runner=("$py")
+if [[ ${DIXTRAL_TRACE_ASR_TOKENS:-0} == 1 ]]; then
+    [[ "$mode" == asr ]]
+    runner+=("$base/recipes/dixtral_trace_asr_tokens.py")
+fi
 if [[ ${DIXTRAL_TRACE_SUMMARY_ATTENTION:-0} == 1 ]]; then
     [[ "$mode" == qa ]]
     runner+=("$base/recipes/dixtral_trace_summary_attention.py")
