@@ -14,6 +14,14 @@ AMI SDM 0.32초의 추가 트랙을 정답 활동 구간과 교차시켰다. ES2
 
 NOTSOFAR 단일 마이크는 160개의 서로 다른 파형을 사용한다. 헤드셋 혼합은 두 장치 ID가 같은 회의별 원음을 가리켜 160개 행에 서로 다른 WAV가 80개다. 네 latency에 같은 제약이 걸린다. AliMeeting Near는 실제 실행 manifest에서 20개 서로 다른 혼합을 읽었다. 두 코퍼스 모두 저자의 headset 혼합 설정 확인이 남았다. 이전 NOTSOFAR headset PASS 철회는 10:33 기준 집계에 이미 반영됐다. [헤드셋 입력](evidence/inputs/nemo-nsf-headset-pair-counts.json) · [AliMeeting PCM](evidence/inputs/nemo-ali-headset-pcm.json)
 
+공식 Hub 리비전 38개의 파일 트리를 읽고 성능표가 있는 21개 리비전에서 32조건·140개 지표와 당시 배포된 체크포인트를 대조했다. 최초 표가 실린 9월 18일 리비전과 현재 파일의 SHA-256은 `867c53f552998f772e5b5e5c082962ae85ee7ca5669c2bc17d7f615133d4e96d`다. 초기 두 배포본의 공통 텐서 359개는 현재와 바이트가 일치했고, 현재 배포본에는 별도로 `activity_head` 텐서 4개가 있었다. [최초 공식 점수표](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/f9b0717c21ca5e0e18dfe3c573da4a37f3e8f1fa/README.md) · [배포본별 텐서 검산](evidence/inputs/nemo-weight-publication-history.json)
+
+논문 발표일의 NeMo 소스 `079e487`과 현재 고정 소스 `9b3fd80`에서 AMI SDM 원음 4개의 첫 64초씩을 같은 CPU FP32 설정으로 추론했다. 녹음은 화자 수가 어긋난 EN2002c·ES2004a·ES2004b와 대조군 EN2002b다. Mel 한 호출, subsampling·첫/끝 encoder layer·encoder 출력 각각 267호출, 최종 화자 확률 204,800개 및 4개 RTTM이 모두 비트 단위로 같았다. 소스별 Python 모듈 400개와 422개를 해당 upstream Git blob으로 검산했다. 이 시험은 네 구간의 소스 차이를 점검한 것이며 AMI 16개 회의의 SCA 차이는 여전히 −6.25%p다. [단계별 검산](evidence/inputs/nemo-paper-source-control-cpu.json)
+
+## pyannote Community-1
+
+공식 채점 의존성 버전이 전체 DER 차이를 만드는지 MSDWild 01226에서 먼저 검사했다. 문자열과 정수가 섞인 원래 화자 ID 및 반올림 전 구간을 보존하자 두 버전 모두 DER 46.816487%가 나왔다. 이어 MSDWild 490개, AVA 54개, AliMeeting 20개, AISHELL-4 20개, VoxConverse 232개의 원래 annotation과 UEM을 고정하고 현재 `pyannote.metrics 4.2.0`과 2025년 9월 호환 스택의 `4.0.0`으로 평가했다. 816개 녹음의 정답 시간, 정분류, 누락, 오검출, 화자 혼동 및 DER이 모두 일치했다. 전체 DER은 순서대로 23.416193%, 45.262535%, 21.146653%, 11.691139%, 11.142851%였다. 이들 출력에서는 scorer 버전 변경이 설명하는 차이가 0%p다. 추론 환경 수 집계는 그대로 유지했다. [버전·파일·녹음별 비교 결과](evidence/inputs/community-der-version-comparison.json)
+
 ## MOSS-Transcribe-Diarize
 
 논문 Appendix A.2 정규화를 적용한 뒤 빈 정답을 집계하는 방식을 비교했다. 이전 구현은 빈 정답에 생성한 글자를 CER 분자에 포함했다. 공개 협력자 scorer는 해당 문항을 제외한다. 합성 8건으로 화자 순열, 화자 병합, 단어의 화자 경계 이동, 정규화와 삽입 오류를 검증했다. 두 환경의 Movies 전사 800건씩에 양쪽 reducer를 적용했다. 시간 표시 정답의 빈 문항 16건 중 두 문항에서 생성된 15글자가 CER 차이 전부를 설명한다. 기존값·새 진단값을 함께 보존했다. 공개 협력자 구현의 ΔCER는 cpCER 계산 가능 문항의 CER을 빼며, 논문의 Δcp 정의와 모집단이 달라질 수 있다. [코드](recipes/moss_text_scoring.py) · [합성 검증](evidence/inputs/moss-normalized-release-controls.json) · [원본별 결과 및 정답 버전 비교](evidence/inputs/moss-normalized-release-movies.json)

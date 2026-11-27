@@ -19,10 +19,10 @@ root = (base/'.artifacts').resolve()
 reference_commit = 'c4eab7192'
 # The latest committed ledger preceding the requested 10:33 KST reference.
 source_files = {
-    'community': ('recipes/community_benchmark.py','community-benchmark-scorer pyannote-scorer-protocol'),
+    'community': ('recipes/community_benchmark.py','community-benchmark-scorer pyannote-scorer-protocol community-der-version-comparison'),
     'diarizen': ('recipes/ami.py','diarizen-original-commands'),
     'dicow': ('recipes/dicow_batches.py','dicow-published-targets dicow-native-batch-order'),
-    'nemotron': ('recipes/nemotron.py','nemo-paper-table1 nemo-count-region-matrix nemo-ami-extra-track-attribution'),
+    'nemotron': ('recipes/nemotron.py','nemo-paper-table1 nemo-count-region-matrix nemo-ami-extra-track-attribution nemo-weight-publication-history nemo-paper-source-control-cpu'),
     'lseend': ('tools/verify_lseend_rosters.py','lseend-real-paper-targets lseend-paper-population lseend-ami-release-history lseend-ami-dither-front-end-stages'),
     'moss': ('recipes/moss_release_eval.py','moss-benchmarks moss-movies-publication-versions'),
     'spatex': ('recipes/spatex_recovered_table.py','spatex-public-asset-search spatex-checkpoint-coverage spatex-author-metrics spatex-figure2-targets'),

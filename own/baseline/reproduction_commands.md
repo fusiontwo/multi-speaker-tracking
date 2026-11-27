@@ -75,3 +75,33 @@ python tools/moss_serving_runtime.py install-cutlass "$w"
 python tools/moss_serving_runtime.py install-ninja "$w"
 python tools/moss_serving_runtime.py verify "$w"
 ```
+
+NeMo의 과거 배포 파일 검산은 공식 Hub 커밋별 Git tree와 README blob, LFS SHA-256, 내부 텐서 이름·shape·dtype·바이트를 읽는다. CPU 소스 비교는 각 공식 Git checkout에서 동일한 원본 WAV 4개로 수행했다. 아래 `publication`과 `current`는 최초 실행용이다. 완료 파일이 있는 경우 `compare`로 중간 텐서 해시와 출력의 차이를 검산할 수 있다.
+
+```bash
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/nemotron/bin/python" tools/verify_nemo_checkpoint_history.py
+rev=079e48770098a4cffcf542a4bc974cafc84502a3
+p="$r/src/nemotron-publication-$rev"
+if [ ! -d "$p/.git" ]; then
+  git init "$p"
+  git -C "$p" remote add origin https://github.com/NVIDIA-NeMo/Speech
+  git -C "$p" sparse-checkout init --cone
+  git -C "$p" sparse-checkout set nemo examples/speaker_tasks/diarization/neural_diarizer
+  git -C "$p" fetch --filter=blob:none --depth=1 origin "$rev"
+  git -C "$p" checkout --detach "$rev"
+fi
+for role in publication current compare; do
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/nemotron/bin/python" recipes/nemo_publication_control.py "$role"
+done
+```
+
+Community-1의 버전별 DER 진단은 원래 녹음에서 저장한 full-precision annotation과 UEM을 요구한다. 과거 버전 환경은 `evidence/inputs/community-dependency-probe.json`에 기록돼 있다.
+
+```bash
+for mode in pilot full; do
+  for env in community community-september-2025; do
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/$env/bin/python" tools/community_scorer_version_control.py "$mode"
+  done
+done
+"$r/env/community/bin/python" tools/community_scorer_version_control.py compare
+```
