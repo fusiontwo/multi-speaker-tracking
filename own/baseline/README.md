@@ -1350,3 +1350,33 @@ for room in 0 15 999 1015 1120; do
     done
 done
 ```
+
+RAMC 시험 음원 캐시를 복원하려면 원래 OpenSLR 파일의 해시와 비교한 뒤 FLAC의 바이트 및 무손실 PCM을 확인합니다. 배포자 변환기 검산은 전체 351개 전사와 공식 파일 목록을 사용합니다. 독립 추론은 복원된 43개 오디오를 읽습니다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/diarizen-gpu/bin/python" tools/restore_ramc_test.py
+python tools/verify_ramc_publisher_converter.py
+python recipes/repeat_matching_units.py --wait-inputs --only diarizen-independent-ramc diarizen-v2-independent-ramc
+python tools/run_community_benchmark.py ramc --independent
+```
+
+SPATEX의 방향 평가와 표 평가 사이의 파형 차이는 두 장면의 GPU 실행으로 점검합니다. 두 번째 실행은 방향 평가의 자동 혼합 정밀도 옵션 하나를 켭니다. 전체 방향 평가는 공개 기본 정밀도로 수행합니다.
+
+```bash
+for subset in 3_var_match 1_4ch_fixed; do
+    python tools/spatex_figure2.py cuda-pilot --recovered-subset "$subset" --magnitudes 0
+    python tools/verify_spatex_eval_precision.py "$subset"
+    python tools/verify_spatex_eval_precision.py "$subset" --control
+    python tools/spatex_figure2.py cuda --recovered-subset "$subset" --magnitudes 0
+done
+```
+
+LS-EEND의 SoX 자동 디더링 대조는 AMI 개발 녹음의 공식 모델에 적용합니다. Dixtral의 608번 네 문항 배치에서는 메모리 배치 방식을 바꾼 원음 추론으로 생성 토큰과 정답 텐서를 두 기존 독립 실행과 비교합니다. ArrayDPS의 두 원음 실행을 마친 방은 아래 명령으로 시행 중단 조건, 파형, 선택한 출력의 지표를 검산합니다.
+
+```bash
+r=$(realpath .artifacts)
+PATH="$r/tools/sox/usr/bin:$PATH" LD_LIBRARY_PATH="$r/tools/sox/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}" "$r/env/lseend/bin/python" recipes/lseend_ami_dither_control.py
+"$r/env/dixtral-independent/bin/python" tools/probe_dixtral_audio_blocks.py 608
+python tools/compare_arraydps_native_draws.py 0 --paired
+```

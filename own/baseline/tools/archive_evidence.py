@@ -23,7 +23,7 @@ def temporary_trial(path):
         return True
     # The full-split SoX control publishes its logits and receipts at the split root.
     # The per-meeting temporary directory holds disposable WAVs and scorer inputs.
-    return any(parent.parent.name in ('lseend-upstream-sox-dev','lseend-upstream-sox-test')
+    return any(parent.parent.name in ('lseend-upstream-sox-dev','lseend-upstream-sox-test','lseend-development-dither')
                for parent in path.parents if parent.name not in ('','outputs'))
 def archive(name,members,baseline):
     previous = json.loads((dest/'execution-members.json').read_text())
@@ -140,6 +140,10 @@ for p in (root/'outputs/moss-native-serving-prefill-build').glob('*'):
         members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('lseend-upstream-sox-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
+for name in ('prepare_magicdata_180h.py','test.tsv','dev.tsv','train.tsv','rttm_gt_test','wav.scp_test'):
+    p = root/'outputs/ramc-publisher-converter'/name
+    if p.is_file():
+        members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
 for folder in (root/'outputs').glob('dixtral-*'):

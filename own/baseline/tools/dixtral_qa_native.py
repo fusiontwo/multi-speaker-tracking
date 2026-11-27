@@ -127,6 +127,13 @@ def validate(folder, starts, python):
     assert runtime['checkpoint'] == read(base/'locks/hub.json')['dixtral']['revision']
     assert runtime['inputs'] == origin['selected_cutset_sha256'] and runtime['device'] in ('cpu','cuda')
     assert runtime['source_modified'] == (runtime['device'] == 'cpu')
+    if 'audio_block_placement_sha256' in runtime:
+        placement = read(folder/'audio-block-placement.json')
+        assert 'decoder_placement' not in runtime and runtime['device']=='cuda'
+        assert placement['environment']==str(python) and placement['encoder_blocks']==32 and placement['decoder_blocks_staged']==0
+        assert runtime['audio_block_placement_sha256']==placement['implementation_sha256']==sha(base/'recipes/dixtral_stage_audio_blocks.py')
+        assert len(placement['batches'])==len(starts)
+        assert all(b['audio_calls']>0 and all(b[key]['shape'][0]==4 for key in ('tokens','labels')) for b in placement['batches'])
     if 'decoder_placement' in runtime:
         placement = read(folder/'decoder-placement.json')
         proof = read(inputs/'dixtral-staged-qa-pilot.json')['placement_attempts'][-1]
@@ -349,7 +356,7 @@ def preserve_rebooted_group(part,starts,python,boot):
     part.rename(archive/(part.name+'-'+old['boot_id']))
 
 
-def resident_oom(part, starts, python):
+def resident_oom(part, starts, python, audio_only=False):
     execution = part/'execution.json'
     if not execution.is_file():
         return False
@@ -364,6 +371,7 @@ def resident_oom(part, starts, python):
     assert runtime['inputs'] == sha(part/'reference.jsonl.gz')
     assert not (part/'decode/test/qa_results.json').exists() and not (part/'completed.json').exists()
     return (runtime['device'] == 'cuda' and 'decoder_placement' not in runtime
+            and ('audio_block_placement_sha256' in runtime)==audio_only
             and re.search(r'^torch.OutOfMemoryError: CUDA out of memory', log.read_text(), re.M) is not None)
 
 
@@ -381,8 +389,31 @@ def certified_staging():
     return sha(check)
 
 
+def audio_staging_controls():
+    receipts = {}
+    implementation = sha(base/'recipes/dixtral_stage_audio_blocks.py')
+    for index in (1428,608):
+        path = inputs/f'dixtral-audio-blocks-{index}.json'
+        proof = read(path)
+        assert proof['native_batch']==index and proof['implementation_sha256']==implementation
+        assert all(proof['identical_'+k] for k in ('tokens','labels','answers'))
+        placement = root/'outputs'/f'dixtral-audio-blocks-{index}'/'audio-block-placement.json'
+        assert sha(placement)==proof['placement_sha256']
+        if index==608:
+            actual=read(placement)['batches'][0]
+            assert set(proof['canonical_comparisons'])=={'dixtral-native-qa','dixtral-native-qa-independent'}
+            for name,comparison in proof['canonical_comparisons'].items():
+                canonical=root/'outputs'/name/'group-00604'
+                assert sha(canonical/'completed.json')==comparison['completed_sha256']
+                assert sha(canonical/'decoder-placement.json')==comparison['placement_sha256']
+                assert comparison['tensors']=={k:actual[k] for k in ('tokens','labels')}
+        receipts[str(index)]=sha(path)
+    return receipts
+
+
 def decode_group(part, starts, python, env, gpu_lock, host, host_identity, boot):
     archived = part.parent/'resident-oom-attempts'/part.name
+    audio_attempt = part.parent/'audio-block-oom-attempts'/part.name
     while True:
         preserve_rebooted_group(part,starts,python,boot)
         prepare_batches(part,starts)
@@ -392,23 +423,32 @@ def decode_group(part, starts, python, env, gpu_lock, host, host_identity, boot)
             assert record['log_sha256'] == sha(part/'decode.log')
             if record['returncode'] == 0:
                 return
-            if host is not None or archived.exists() or not resident_oom(part,starts,python):
+            audio_only = 'audio_block_placement_sha256' in read(part/'runtime.json')
+            failed = audio_attempt if audio_only else archived
+            if host is not None or failed.exists() or not resident_oom(part,starts,python,audio_only):
                 raise RuntimeError(f'Native QA group failed. See {part}/decode.log')
-            archived.parent.mkdir(exist_ok=True)
-            part.rename(archived)
+            failed.parent.mkdir(exist_ok=True)
+            part.rename(failed)
             continue
         log = part/'decode.log'
         if log.exists() or (part/'decode/test/qa_results.json').exists():
             raise RuntimeError(f'Incomplete native run at {part}. Preserve and diagnose the first failure before repeating.')
         launch_env = env
         recovery = {}
-        if archived.exists():
-            assert resident_oom(archived,starts,python)
-            assert sha(part/'reference.jsonl.gz') == sha(archived/'reference.jsonl.gz')
-            if host is not None:
-                raise SystemExit(os.EX_TEMPFAIL)
-            recovery = dict(resident_failure_sha256=sha(archived/'execution.json'),
-                            four_question_token_control_sha256=certified_staging())
+        for prior,audio_only,key in [(archived,False,'resident_failure_sha256'),
+                                     (audio_attempt,True,'audio_block_oom_sha256')]:
+            if prior.exists():
+                assert resident_oom(prior,starts,python,audio_only)
+                assert sha(part/'reference.jsonl.gz') == sha(prior/'reference.jsonl.gz')
+                if host is not None:
+                    raise SystemExit(os.EX_TEMPFAIL)
+                recovery[key]=sha(prior/'execution.json')
+        if (host is None and gpu_lock.resolve()==root/'large-gpu.lock' and
+                python==root/'env/dixtral-independent/bin/python' and not audio_attempt.exists()):
+            recovery['audio_block_controls_sha256']=audio_staging_controls()
+            launch_env=dict(env,DIXTRAL_AUDIO_LAYER_STAGING='1')
+        elif recovery:
+            recovery['four_question_token_control_sha256']=certified_staging()
             launch_env = dict(env,DIXTRAL_DECODER_PLACEMENT='staged',DIXTRAL_CUDA_MEMORY_FRACTION='0.96')
         with gpu_lock.open('a') as gpu:
             fcntl.flock(gpu,fcntl.LOCK_EX)

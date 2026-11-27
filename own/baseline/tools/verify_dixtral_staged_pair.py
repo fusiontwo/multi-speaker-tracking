@@ -26,7 +26,8 @@ def compare_completed():
         different = [s+i for s in a['batch_starts'] for i in range(4)]
         different = [index for index, x, y in zip(different, *predictions, strict=True) if x != y]
         comparisons.append(dict(group=a['group'], primary=a, independent=b, subset_sha256=sha(dirs[0]/'subset.json'),
-                                placement=[v.get('decoder_placement','native') for v in settings],
+                                placement=['audio-blocks' if 'audio_block_placement_sha256' in v
+                                           else v.get('decoder_placement','native') for v in settings],
                                 raw_recordings=manifests[0]['raw_recordings'], differing_question_indices=different))
     questions = sum(4*len(g['primary']['batch_starts']) for g in comparisons)
     result = dict(questions=questions, environments=[a['environment'] for a in audits], groups=comparisons,
@@ -58,14 +59,19 @@ def capacity_attempts(index):
             result,_=validate(current,group,python)
             assert result==read(current/'completed.json')
             assert read(current/'execution.json')['resident_failure_sha256']==records[role]['execution_sha256']
-            placement=current/'decoder-placement.json'
+            audio_only='audio_block_placement_sha256' in read(current/'runtime.json')
+            placement=current/('audio-block-placement.json' if audio_only else 'decoder-placement.json')
             observed=read(placement)
-            assert observed['python']==str(python) and observed['placement']=='staged'
-            assert observed['implementation_sha256']==sha(base/'recipes/dixtral_decoder_offload.py')
+            if audio_only:
+                assert observed['environment']==str(python) and observed['decoder_blocks_staged']==0
+                assert observed['implementation_sha256']==sha(base/'recipes/dixtral_stage_audio_blocks.py')
+            else:
+                assert observed['python']==str(python) and observed['placement']=='staged'
+                assert observed['implementation_sha256']==sha(base/'recipes/dixtral_decoder_offload.py')
             assert len(observed['batches'])==len(group)
             assert all(b[k]['shape'][0]==4 for b in observed['batches'] for k in ('tokens','labels'))
             records[role]['recovery']=dict(receipt=result,execution_sha256=sha(current/'execution.json'),
-                placement_sha256=sha(placement),batches=observed['batches'],
+                placement_sha256=sha(placement),batches=[{k:v[k] for k in ('tokens','labels')} for v in observed['batches']],
                 allocated_bytes=observed['peak_allocated_bytes'],reserved_bytes=observed['peak_reserved_bytes'])
     a,b = records.values()
     assert a['cutset_sha256']==b['cutset_sha256'] and a['environment']!=b['environment']

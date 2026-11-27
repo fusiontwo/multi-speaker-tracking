@@ -1,0 +1,204 @@
+{
+  "recording": "TS3004a",
+  "selection": "Lowest maximum 8 kHz PCM difference on development, then shortest recording.",
+  "source_sha256": "ca3bc00d6c85451918290b0a3dd137e322ad8b063fd26f71fe3bdaa42ad66719",
+  "configuration_sha256": "295ab26e48b679bef4865a6dd67ce6c25361818dc622cdd529a3c17321e31ec4",
+  "checkpoint_sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e",
+  "prior_sha256": "b9e0a9944cd3e849cb4a4e38d2cfc5a482b1c9b0f85a2a11b69235101f523f96",
+  "manual_sha256": "57d866351442379fee67598fcaeead858be6fd333462d0990c6ec3f59ba382b4",
+  "sox_sha256": "85af8756dd6b9ac570704f48769e95770156d44c43b84b022bdb8caaa3d2b43d",
+  "commands": [
+    [
+      "sox",
+      "-V3",
+      "-R",
+      "-t",
+      "wav",
+      "-",
+      "-t",
+      "wav",
+      "-",
+      "rate",
+      "8000"
+    ],
+    [
+      "sox",
+      "-V3",
+      "-D",
+      "-R",
+      "-t",
+      "wav",
+      "-",
+      "-t",
+      "wav",
+      "-",
+      "rate",
+      "8000"
+    ]
+  ],
+  "chain_logs": [
+    "96fcf26a507441ef9a00707c4d297ef3605429671ff16fedb880dee2aa68e8e4",
+    "250115769d39ab45da6746c7fa6099398b40009f8f18f0b6c0711af3ebc81042"
+  ],
+  "python": "/home/yereum/speech-official-XyMSS1/env/lseend/bin/python",
+  "source_all_zero_25ms_tiles": 0,
+  "total_25ms_tiles": 53812,
+  "silence_by_path": {
+    "baseline": {
+      "samples": 0,
+      "nonzero_samples": 0,
+      "entire_zero_tiles": 0
+    },
+    "upstream": {
+      "samples": 0,
+      "nonzero_samples": 0,
+      "entire_zero_tiles": 0
+    },
+    "no_dither": {
+      "samples": 0,
+      "nonzero_samples": 0,
+      "entire_zero_tiles": 0
+    }
+  },
+  "comparisons": {
+    "baseline_vs_upstream": {
+      "pcm": {
+        "shape": [
+          10762581
+        ],
+        "sha256": [
+          "0dd08270d0ccdb5b27227ef597b45c0fdf6ab4bde4144c0a60e613b480e9f00f",
+          "6869d77ceb9162e90e95a7571e48790f94d1cbef6da975128a769056e53c8139"
+        ],
+        "changed": 3583848,
+        "max_abs": 1.0
+      },
+      "features": {
+        "shape": [
+          13453,
+          345
+        ],
+        "sha256": [
+          "e9e9f78af2629e0d66d999869d9193f2b73c873899dfb9f69dea80e7ff431c27",
+          "9ec371a1b612c4f2a0bd443ab01f7ab9ffe1bcefff9b580e2767cf76ce6dffd3"
+        ],
+        "changed": 4641084,
+        "max_abs": 1.0451797246932983
+      },
+      "logits": {
+        "shape": [
+          13453,
+          4
+        ],
+        "sha256": [
+          "94821ad488db7fc152fbca406d3d6bc12feeac83aa71e084c523d42c413e4f28",
+          "259ed84e7dc34aade857ee36f7b966eddab796fb640f9a32e0011a80845101c0"
+        ],
+        "changed": 53634,
+        "max_abs": 1.7082589864730835
+      },
+      "changed_decisions": 900
+    },
+    "upstream_vs_no_dither": {
+      "pcm": {
+        "shape": [
+          10762581
+        ],
+        "sha256": [
+          "6869d77ceb9162e90e95a7571e48790f94d1cbef6da975128a769056e53c8139",
+          "d56815e49f48f515ed49e74ab2b9fac94fb049adbbc07a34782c8e242c8b2c8b"
+        ],
+        "changed": 3583942,
+        "max_abs": 1.0
+      },
+      "features": {
+        "shape": [
+          13453,
+          345
+        ],
+        "sha256": [
+          "9ec371a1b612c4f2a0bd443ab01f7ab9ffe1bcefff9b580e2767cf76ce6dffd3",
+          "7fb74b804eda420fee5458b18c653b3ed209da2e6b80af5578f80a94b10ea8a9"
+        ],
+        "changed": 4641074,
+        "max_abs": 1.0451802015304565
+      },
+      "logits": {
+        "shape": [
+          13453,
+          4
+        ],
+        "sha256": [
+          "259ed84e7dc34aade857ee36f7b966eddab796fb640f9a32e0011a80845101c0",
+          "71fbef5a63287168dd5c042f6038d1748caa4098756ab6f3d8b42dc4e114eb85"
+        ],
+        "changed": 53652,
+        "max_abs": 1.7093167304992676
+      },
+      "changed_decisions": 892
+    },
+    "baseline_vs_no_dither": {
+      "pcm": {
+        "shape": [
+          10762581
+        ],
+        "sha256": [
+          "0dd08270d0ccdb5b27227ef597b45c0fdf6ab4bde4144c0a60e613b480e9f00f",
+          "d56815e49f48f515ed49e74ab2b9fac94fb049adbbc07a34782c8e242c8b2c8b"
+        ],
+        "changed": 7754,
+        "max_abs": 1.0
+      },
+      "features": {
+        "shape": [
+          13453,
+          345
+        ],
+        "sha256": [
+          "e9e9f78af2629e0d66d999869d9193f2b73c873899dfb9f69dea80e7ff431c27",
+          "7fb74b804eda420fee5458b18c653b3ed209da2e6b80af5578f80a94b10ea8a9"
+        ],
+        "changed": 4613305,
+        "max_abs": 0.1671736240386963
+      },
+      "logits": {
+        "shape": [
+          13453,
+          4
+        ],
+        "sha256": [
+          "94821ad488db7fc152fbca406d3d6bc12feeac83aa71e084c523d42c413e4f28",
+          "71fbef5a63287168dd5c042f6038d1748caa4098756ab6f3d8b42dc4e114eb85"
+        ],
+        "changed": 51203,
+        "max_abs": 0.07326103607192636
+      },
+      "changed_decisions": 14
+    }
+  },
+  "components": [
+    {
+      "missed detection": 17079.0,
+      "confusion": 10098.0,
+      "correct": 73343.0,
+      "false alarm": 5629.0,
+      "total": 100520.0
+    },
+    {
+      "missed detection": 17643.0,
+      "confusion": 7955.0,
+      "correct": 74922.0,
+      "false alarm": 4373.0,
+      "total": 100520.0
+    },
+    {
+      "false alarm": 5629.0,
+      "correct": 73323.0,
+      "confusion": 10078.0,
+      "total": 100520.0,
+      "missed detection": 17119.0
+    }
+  ],
+  "new_logits_file_sha256": "0a02b0e5c1bbde9ee22253e1374512eda1734aa028696f0e90cdc908c3ac8fc8",
+  "scope": "Single development recording. Author AMI dither is unknown."
+}
