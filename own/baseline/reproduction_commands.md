@@ -179,3 +179,31 @@ flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/moss/bin/pytho
 ```
 
 위 MOSS 요청의 원본 응답·명령·로그는 `.artifacts/outputs/moss-native-serving-full-movie/`에 있다. 응답 비교 명령만 실행하면 기존 파일을 검산할 수 있다. 새 서버 실행에는 별도의 빈 출력 경로가 필요하다.
+
+Nemotron의 실제 RTTM 생성 분기와 AMI에서 추가 화자가 나타난 구간을 검산했다. 전체 검산은 CPU에서 완료한 녹음별 posterior와 원래 RTTM을 읽는다. 실행별 검산 결과를 저장해 중단 시 이어서 처리한다.
+
+```bash
+"$r/env/nemotron/bin/python" tools/compare_nemo_first_extra_tracks.py
+"$r/env/nemotron/bin/python" tools/verify_nemo_timestamp_mode.py --pilot
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/nemotron/bin/python" tools/verify_nemo_timestamp_mode.py
+"$r/env/nemotron/bin/python" tools/verify_nemo_native_scores.py nemo-sdm-0.32 "$r/outputs/nemo-sdm-0.32/logged-bypass-score.json"
+"$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_staged_pair.py --completed-groups
+"$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_staged_pair.py --capacity-group 1216
+```
+
+Nemotron의 원음 네 구간에 대해 두 소스의 GPU 중간값을 비교하고 cache 전송 시각을 확인했다. MOSS에서는 동일 서빙 환경에서 원음 두 건의 요청을 대조하고 800건의 기존 생성 토큰 기록을 확인했다.
+
+```bash
+for role in publication current compare
+do
+  flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/nemotron/bin/python" recipes/nemo_publication_control.py "$role" --device cuda
+done
+"$r/env/nemotron/bin/python" tools/compare_nemo_first_extra_tracks.py --current
+flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/moss/bin/python" recipes/moss_native_serving_probe.py "/dev/shm/moss-serving-pilot-$(id -u)" "$r/outputs/moss-native-movies-ci-controls" --ci-controls --cutlass --ninja
+"$r/env/moss/bin/python" tools/verify_moss_full_movie_backend.py --ci-requests
+"$r/env/moss/bin/python" tools/verify_moss_full_movie_backend.py --budget-exposure
+"$r/env/lseend/bin/python" tools/verify_lseend_author_fork.py
+flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/arraydps-gpu/bin/python" tools/verify_arraydps_mixture_stft_cache.py --device cuda --trace-differences
+CUBLAS_WORKSPACE_CONFIG=:4096:8 flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/arraydps-gpu/bin/python" tools/verify_arraydps_mixture_stft_cache.py --device cuda --trace-differences --deterministic-control
+python tools/estimate_dicow_time.py --completed-prefix 768 --output evidence/inputs/dicow-cost-postboot-768.json
+```

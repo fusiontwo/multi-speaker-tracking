@@ -1,6 +1,8 @@
 """Apply the independently tested FCP cache in one isolated full-length, same-seed Table 2 trial."""
+import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -19,25 +21,37 @@ sys.path.insert(0,str(base/'recipes'))
 from arraydps_spatial import SRC, build_sampler, run
 from arraydps_spatial_benchmark import restored_roster, trial_seed, verified
 
-def main():
-    output=root/'outputs/arraydps-table2-0000-cache-check'
+def main(deterministic):
+    index = 4 if deterministic else 0
+    variant = 'deterministic-cache-check' if deterministic else 'cache-check'
+    output = root/f'outputs/arraydps-table2-{index:04d}-{variant}'
     if output.exists(): raise FileExistsError(output)
     proofs={}
     for dev in ('cpu','cuda'):
-        file=base/f'evidence/inputs/arraydps-mixture-stft-cache-{dev}.json'
+        trace = deterministic and dev=='cuda'
+        suffix = '-trace-deterministic' if trace else ''
+        file=base/f'evidence/inputs/arraydps-mixture-stft-cache-{dev}{suffix}.json'
         proof=json.loads(file.read_bytes())
-        assert proof['patch_sha256']==digest(patch) and all(len(it['exact_product_sha256'])==8 for it in proof['runs'])
+        assert proof['patch_sha256']==digest(patch)
+        if trace:
+            assert proof['deterministic_algorithms'] and proof['cublas_workspace_config']==os.environ['CUBLAS_WORKSPACE_CONFIG']==':4096:8'
+            for item in proof['runs']:
+                for key in ('upstream_cached', 'upstream_repeat'):
+                    assert len(item[key])==11 and all(v['different_values']==0 for v in item[key].values())
+            torch.use_deterministic_algorithms(True)
+        else:
+            assert all(len(it['exact_product_sha256'])==8 for it in proof['runs'])
         proofs[dev]=digest(file)
-    seed=trial_seed(2,4,0,0,False)
-    control=root/'outputs/arraydps-table2-primary/0000/trial0'
-    row=restored_roster(2)[0]
+    seed=trial_seed(2,4,index,0,False)
+    control=root/'outputs'/('arraydps-0004-full-deterministic-independent' if deterministic else 'arraydps-table2-primary/0000/trial0')
+    row=restored_roster(2)[index]
     verified(control,row,4,seed)
     prior=json.loads((control/'recordings.json').read_bytes())
     assert Path(sys.executable)==Path(prior['executable']) and prior['steps']==400
     checkpoint=root/'models/arraydps/model_ckpt.pt'
     checkpoint_hash=digest(checkpoint)
     assert checkpoint_hash==json.loads((base/'locks/direct.json').read_bytes())['arraydps/model_ckpt.pt']['sha256']
-    path=root/'data/arraydps/merl-2mix-test/0000/mix.flac'
+    path=root/f'data/arraydps/merl-2mix-test/{index:04d}/mix.flac'
     raw_hash=digest(path)
     assert raw_hash==prior['mixture_sha256']==row['files']['mix']['sha256']
     audio,rate=sf.read(path,dtype='float32',always_2d=True)
@@ -75,6 +89,7 @@ def main():
     output.mkdir(exist_ok=False)
     np.savez_compressed(output/'reference_channel.npz',estimates=result)
     record=dict(raw_sha256=raw_hash,checkpoint_sha256=checkpoint_hash,seed=seed,steps=400,frames=len(audio),
+                deterministic_algorithms=torch.are_deterministic_algorithms_enabled(),cublas_workspace_config=os.getenv('CUBLAS_WORKSPACE_CONFIG'),
                 conditioning_calls=calls,prepared_mixtures=prepared_count,original_receipt_sha256=digest(control/'recordings.json'),
                 prerequisites=proofs,patch_sha256=digest(patch),original_estimates_sha256=prior['estimates_sha256'],
                 candidate_estimates_sha256=candidate_hash,
@@ -84,6 +99,10 @@ def main():
                 identical=bool(candidate_hash==prior['estimates_sha256'] and likelihood==prior['reconstruction_snr']))
     report=json.dumps(record,indent=2)+'\n'
     (output/'comparison.json').write_text(report)
-    (base/'evidence/inputs/arraydps-same-seed-cached-full-trial.json').write_text(report)
+    suffix='-deterministic' if deterministic else ''
+    (base/f'evidence/inputs/arraydps-same-seed-cached-full-trial{suffix}.json').write_text(report)
     print(record['identical'],record['different_samples'],seconds)
-if __name__=='__main__':main()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--deterministic-control',action='store_true')
+    main(parser.parse_args().deterministic_control)

@@ -53,7 +53,7 @@ failures={
                   'MSD':'RTTM label serialization was isolated on 01226. The remaining corpus discrepancy is unresolved.'},
     'diarizen': {'AISHELL':'Independent official SoX renders differ by at most two PCM16 units. In L_R004S02C01, the first segment changes powerset decisions with each checkpoint; confusion accounts for most of its DER change. The authors’ actual mono inputs are unknown.'},
     'lseend': {'AMI':'The AMI 8 kHz author files and conversion recipe are unidentified. Controlled SoX dither changes dev speaker decisions.'},
-    'moss': {'Movies':'The 800 raw inputs are shared. The collaborator reducer excludes empty references. Both Transformers runs and SGLang-Omni emitted the same 5,973 characters and 1,703 character errors on the capped clip with the fixed paper prompt and release budget. Author request settings and references remain unverified.'},
+    'moss': {'Movies':'The 800 raw inputs are shared. The collaborator reducer excludes empty references. Both Transformers runs and SGLang-Omni emitted the same 5,973 characters and 1,703 character errors on the capped clip with the fixed paper prompt and release budget. A native budget-only control cut 1,703 to 167 errors there. All 799 other greedy histories ended below 512 tokens. Author request settings and references remain unverified.'},
     'nemotron': {'AMI Test SDM':'Official region counts and inference logs agree. Per-recording publication predictions are unavailable.',
                  'NOTSOFAR1 SC':'Official region counts agree with native logs. The source of the published difference is unresolved.',
                  'NOTSOFAR1 MHM':'The 160 local records use 80 distinct headset mixtures. Author per-device mixture identity remains unverified.',
@@ -273,6 +273,8 @@ def build(rows,units):
             data.extend('evidence/inputs/'+name+'.json' for name in (
                 variant+'-aishell-independent', variant+'-sox-dither', 'diarizen-aishell-error-components-full',
                 'diarizen-v2-sox-powerset-first-chunk' if variant=='diarizen-v2' else 'diarizen-sox-powerset'))
+        if m=='lseend' and ds.startswith('AMI'):
+            data.append('evidence/inputs/lseend-author-fork-recipe.json')
         if m=='lseend' and ds=='AMI eval': split='test'
         if m=='lseend' and ds=='AMI dev': data+=['locks/ami-dev-ihm.json']
         if m=='phasecoder' and ds.startswith('LOCATA') and 'task 3' not in c: data=['evidence/inputs/phase-static-tracked-geometry.json']
@@ -302,10 +304,16 @@ def build(rows,units):
             audit=nemo.get((ds,c))
             if audit:
                 settings['raw_runs']={k:{f:v[f] for f in ('raw_environment','manifest_sha256','command_sha256','streaming','feature_budget_seconds','distinct_audio_hashes','sessions')} for k,v in audit['runs'].items()}
+                settings['timestamp_branch_regression']='evidence/inputs/nemo-timestamp-mode-full.json'
+            if (ds,c)==('AMI Test SDM','0.32 s'):
+                settings['first_overcount_intervals']='evidence/inputs/nemo-ami-first-extra-tracks-publication.json'
+                settings['cache_state_at_first_overcount']='evidence/inputs/nemo-ami-first-extra-tracks-release.json'
         if m=='moss' and ds=='Movies':
             settings['annotation_scope']='Same 800 raw inputs in both reference versions, one shared publication cell per metric. Keep condition IDs separate.'
             settings['reducer_audit']='evidence/inputs/moss-normalized-release-movies.json'
             settings['matched_full_request']='evidence/inputs/moss-native-full-movie-comparison.json'
+            settings['collaborator_request_control']='evidence/inputs/moss-native-movies-ci-request-effects.json'
+            settings['token_budget_exposure']='evidence/inputs/moss-movies-budget-exposure.json'
         if m=='phasecoder' and ds.startswith('RSL'): settings['implementation']='recipes/phasecoder_rsl_dev.py' if 'dev' in ds else 'recipes/phasecoder_rsl.py'
         if m=='dicow':
             settings['speaker_order_source']='evidence/inputs/dicow-native-batch-order.json'

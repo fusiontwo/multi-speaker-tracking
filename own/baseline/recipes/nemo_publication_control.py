@@ -82,6 +82,7 @@ def record(revision, device):
                                 reference_sha256=sha(Path(row['rttm_filepath'])), seconds=row['duration']))
 
     stages = {}
+    cache_steps = []
     load_model = entry.load_diarization_model
 
     def observer(name):
@@ -100,6 +101,22 @@ def record(revision, device):
         for name,module in layers.items():
             stages[name] = []
             module.register_forward_hook(observer(name))
+        if revision==current and device=='cuda':
+            original_step=model.forward_streaming_step
+
+            def cache_shape(state):
+                return dict(fifo_frames=state.fifo.shape[1],cache_frames=state.spkcache.shape[1],
+                            compressed=bool(state.spkcache_compressed),has_speaker_permutation=state.spk_perm is not None)
+
+            def observe_step(*args, **kwargs):
+                before=cache_shape(kwargs['streaming_state'])
+                start=kwargs['total_preds'].shape[1]
+                result=original_step(*args, **kwargs)
+                state, accumulated=result[:2]
+                cache_steps.append(dict(start=start,end=accumulated.shape[1],before=before,after=cache_shape(state)))
+                return result
+
+            model.forward_streaming_step=observe_step
         return model
 
     entry.load_diarization_model = instrument
@@ -131,6 +148,10 @@ def record(revision, device):
     result = dict(revision=revision, device=device, checkpoint=release, records=records,
                   stages=stages, posteriors=posteriors, rttm={k:sha(directory/'rttm'/(k+'.rttm')) for k in ids},
                   config_sha256=sha(directory/'config.json'), imported_sources=dependencies)
+    if cache_steps:
+        assert cache_steps[0]['start']==0 and all(a['end']==b['start'] for a,b in zip(cache_steps,cache_steps[1:]))
+        assert cache_steps[-1]['end']>=max(value.shape[1] for value in predictions['predictions'])
+        result['streaming_cache_steps']=cache_steps
     (directory/'completed.json').write_text(json.dumps(result,indent=2)+'\n')
     print(revision,device,{k:len(v) for k,v in stages.items()},flush=True)
 

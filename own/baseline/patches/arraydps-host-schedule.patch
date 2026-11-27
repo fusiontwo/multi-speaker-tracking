@@ -1,0 +1,148 @@
+--- a/src/sampler_spatial_v1_reverb_iva_8kHz.py
++++ b/src/sampler_spatial_v1_reverb_iva_8kHz.py
+@@ -202,8 +202,75 @@
+         #parameter for langevin stochasticity, if Schurn is 0, gamma will be 0 to, so the sampler will be deterministic
+         gamma=self.diff_params.get_gamma(t).to(device)
++        zero_gamma = (gamma[:-1] == 0).tolist()
++        zero_next_time = (t[1:] == 0).tolist()
+ 
+ 
+         for i in tqdm(range(0, self.nb_steps, 1)):
+             #print("sampling step ",i," from ",self.nb_steps)
++
++            if zero_gamma[i]:
++                #deterministic sampling, do nothing
++                t_hat=t[i] 
++                x_hat=x
++            else:
++                #stochastic sampling
++                #move timestep
++                t_hat=t[i]+gamma[i]*t[i] 
++                #sample noise, Snoise is 1 by default
++                epsilon=torch.randn(shape).to(device)*self.diff_params.Snoise
++                #add extra noise
++                x_hat=x+((t_hat**2 - t[i]**2)**(1/2))*epsilon 
++
++
++            if i >= self.initialized_filter_step:
++                score=self.get_score(x_hat, self.y, t_hat, i)
++            else:
++                score=self.get_score(x_hat, self.y, t_hat, i, G_conj)    
++
++            #d=-t_hat*((denoised-x_hat)/t_hat**2)
++            d=-t_hat*score
++            
++            #apply second order correction
++            h=t[i+1]-t_hat
++
++
++            if not zero_next_time[i] and self.order==2:  #always except last step
++                #second order correction2
++                #h=t[i+1]-t_hat
++                t_prime=t[i+1]
++                x_prime=x_hat+h*d
++                correction_step = i + 1
++                if correction_step >= self.initialized_filter_step:
++                    score = self.get_score(x_prime, self.y, t_prime, correction_step)
++                else:
++                    score = self.get_score(x_prime, self.y, t_prime, correction_step, G_conj)
++
++                d_prime=-t_prime*score
++
++                x=(x_hat+h*((1/2)*d +(1/2)*d_prime))
++
++            elif zero_next_time[i] or self.order==1: #first condition  is to avoid dividing by 0
++                #first order Euler step
++                x=x_hat+h*d
++            
++        return x.detach().view(bs, n_spk, -1)
++
++    def predict(
++        self,
++        shape,  #observations (lowpssed signal) Tensor with shape ??
++        device, #lambda function
++    ):
++
++        #get the noise schedule
++        t = self.diff_params.create_schedule(self.nb_steps).to(device)
++        #sample from gaussian distribution with sigma_max variance
++        x = self.diff_params.sample_prior(shape,t[0]).to(device)
++
++        #parameter for langevin stochasticity, if Schurn is 0, gamma will be 0 to, so the sampler will be deterministic
++        gamma=self.diff_params.get_gamma(t).to(device)
++
++
++        for i in tqdm(range(0, self.nb_steps, 1)):
++            # print("sampling step ",i," from ",self.nb_steps)
+ 
+             if gamma[i]==0:
+@@ -220,69 +287,4 @@
+                 x_hat=x+((t_hat**2 - t[i]**2)**(1/2))*epsilon 
+ 
+-
+-            if i >= self.initialized_filter_step:
+-                score=self.get_score(x_hat, self.y, t_hat, i)
+-            else:
+-                score=self.get_score(x_hat, self.y, t_hat, i, G_conj)    
+-
+-            #d=-t_hat*((denoised-x_hat)/t_hat**2)
+-            d=-t_hat*score
+-            
+-            #apply second order correction
+-            h=t[i+1]-t_hat
+-
+-
+-            if t[i+1]!=0 and self.order==2:  #always except last step
+-                #second order correction2
+-                #h=t[i+1]-t_hat
+-                t_prime=t[i+1]
+-                x_prime=x_hat+h*d
+-                correction_step = i + 1
+-                if correction_step >= self.initialized_filter_step:
+-                    score = self.get_score(x_prime, self.y, t_prime, correction_step)
+-                else:
+-                    score = self.get_score(x_prime, self.y, t_prime, correction_step, G_conj)
+-
+-                d_prime=-t_prime*score
+-
+-                x=(x_hat+h*((1/2)*d +(1/2)*d_prime))
+-
+-            elif t[i+1]==0 or self.order==1: #first condition  is to avoid dividing by 0
+-                #first order Euler step
+-                x=x_hat+h*d
+-            
+-        return x.detach().view(bs, n_spk, -1)
+-
+-    def predict(
+-        self,
+-        shape,  #observations (lowpssed signal) Tensor with shape ??
+-        device, #lambda function
+-    ):
+-
+-        #get the noise schedule
+-        t = self.diff_params.create_schedule(self.nb_steps).to(device)
+-        #sample from gaussian distribution with sigma_max variance
+-        x = self.diff_params.sample_prior(shape,t[0]).to(device)
+-
+-        #parameter for langevin stochasticity, if Schurn is 0, gamma will be 0 to, so the sampler will be deterministic
+-        gamma=self.diff_params.get_gamma(t).to(device)
+-
+-
+-        for i in tqdm(range(0, self.nb_steps, 1)):
+-            # print("sampling step ",i," from ",self.nb_steps)
+-
+-            if gamma[i]==0:
+-                #deterministic sampling, do nothing
+-                t_hat=t[i] 
+-                x_hat=x
+-            else:
+-                #stochastic sampling
+-                #move timestep
+-                t_hat=t[i]+gamma[i]*t[i] 
+-                #sample noise, Snoise is 1 by default
+-                epsilon=torch.randn(shape).to(device)*self.diff_params.Snoise
+-                #add extra noise
+-                x_hat=x+((t_hat**2 - t[i]**2)**(1/2))*epsilon 
+-
+             score=self.get_score(x_hat, self.y, t_hat)    
+ 

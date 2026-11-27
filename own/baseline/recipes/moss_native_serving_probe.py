@@ -45,8 +45,12 @@ def compare_ci_requests(client, endpoint, audio, form, destination):
             second = read(root/'outputs/moss-movies-independent'/baseline.name)
             assert second['input_sha256']==sha(wave) and prior['raw_text']==second['raw_text']
             assert second['generation']['generated_tokens']<ci['ci_unset_short_request_floor_tokens']
-        for instruction in ('paper','ci_default'):
-            request = {k:v for k,v in form.items() if k!='max_new_tokens'}
+        # The capped clip already has a complete native explicit-budget response.
+        instructions = ('paper','ci_default') if wave==audio else ('paper_5120','paper','ci_default')
+        for instruction in instructions:
+            request = dict(form)
+            if instruction!='paper_5120':
+                del request['max_new_tokens']
             if instruction=='ci_default':
                 del request['prompt']
             started = time.monotonic()

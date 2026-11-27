@@ -12,6 +12,7 @@ from nemo.collections.asr.metrics.der import score_labels
 from nemo.collections.asr.parts.utils.diarization_utils import convert_pred_mat_to_segments
 from nemo.collections.asr.parts.utils.speaker_utils import audio_rttm_map
 from nemo.collections.asr.parts.utils.vad_utils import PostProcessingParams
+from nemo_postprocessing_mode import logged_bypass
 
 base = Path(__file__).resolve().parents[1]
 root = (base/'.artifacts').resolve()
@@ -42,7 +43,7 @@ logs = raw_log.decode()
 assert 'No saved prediction tensors found' in logs
 assert "'onset': 0.5, 'offset': 0.5, 'pad_onset': 0.0, 'pad_offset': 0.0, 'min_duration_on': 0.0, 'min_duration_off': 0.0" in logs
 hyps,refs,uems = convert_pred_mat_to_segments(ordered,PostProcessingParams(),predictions['predictions'],
-    unit_10ms_frame_count=metadata['output_subsampling_factor'],bypass_postprocessing=False)
+    unit_10ms_frame_count=metadata['output_subsampling_factor'],bypass_postprocessing=logged_bypass(logs))
 metric,_,(der,confusion,fa,miss) = score_labels(ordered,refs,hyps,uems,collar=0,ignore_overlap=False)
 native = dict(DER_percent=100*der,confusion_percent=100*confusion,false_alarm_percent=100*fa,miss_percent=100*miss)
 export = json.loads((folder/'score.json').read_text())

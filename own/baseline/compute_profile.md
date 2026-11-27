@@ -17,6 +17,8 @@
 
 고정 원음 대조에서 AMI는 14.5581→6.5601초, LibriSpeechMix는 14.2516→4.9762초였다. 실데이터 CTC 상태와 최종 출력·점수의 동등성을 확인했다. CUDA 재귀 구현의 최대 할당 메모리는 두 대조에서 각각 5.22 GiB, 5.21 GiB였다. [출력 동등성](evidence/inputs/dicow-cuda-ctc-raw-pilots.json)
 
+환경 A의 단일 화자 768요청까지 보존한 시점에 7개 분할 두 환경의 완료 요청은 2,528개, 남은 요청은 165,242개였다. 같은 환경의 CUDA CTC 10그룹에서 32요청당 중앙값은 22.28초였다. 이 단일 화자 속도만 적용한 외삽은 31.96시간이다. [분할·설치별 완료 기록](evidence/inputs/dicow-cost-postboot-768.json)
+
 ## ArrayDPS
 
 시행 하나는 원음의 400 diffusion step이다. 공식 Table 2/4/5/7에서 혼합음별 지표는 다섯 시행이 필요하다. 아래 시간은 실제 완료한 시행의 inference_seconds와 파형 해시를 확인한 값이다.
@@ -50,3 +52,9 @@ PID의 Python 실행 파일과 GPU UUID를 대조했다. 한 실행의 시작·�
 ArrayDPS의 FCP는 같은 고정 관측 혼합음의 복소 STFT와 inverse power를 여러 gradient 호출에서 다시 계산한다. 공식 FCP 파일의 Git blob과 작업 복사본을 대조하고, 후보 패치는 격리한 복사본에만 적용했다. MERL의 첫 2화자 원음 35,269프레임과 첫 3화자 원음 44,920프레임에서 실제 평가의 512/64 FFT·hop, 과거 13탭, 정규화 0.002를 사용했다. 초기 필터 계산, 고정 필터 사용, 필터 재추정 세 단계에서 STFT 호출이 각각의 원음당 6→4회, inverse power가 2→1회가 됐다. CPU에서 두 필터 모드의 복소 필터·채널별 출력·전체 채널 gradient·참조 채널 gradient 16개가 비트 단위로 일치했다. GPU와 400단계 종단 검증 전까지 이 변경은 연구용 후보 패치다. [전체 파형별 결과](evidence/inputs/arraydps-mixture-stft-cache-cpu.json) · [후보 패치](patches/arraydps-fcp-prepared-mixture.patch)
 
 기본 CUDA 설정에서 후보 패치가 공식 FCP의 비트 일치 검사를 통과하지 못했다. 2·3화자 CPU 대조에서는 입력 STFT·inverse power·초기 필터를 포함해 22개의 중간값과 출력이 원본 반복 및 후보 양쪽 모두 같았다. 정식 400단계 실행은 기존 FCP를 계속 사용한다. [CPU의 단계별 수치와 해시](evidence/inputs/arraydps-mixture-stft-cache-cpu-trace-default.json) · [CUDA 실패 원본 로그](.artifacts/logs/arraydps-fcp-static-observation-cuda.log)
+
+CUDA에서 FCP의 STFT, inverse power, 추정 필터와 재구성한 신호를 단계별로 비교했다. 기본 설정의 첫 차이는 gradient에서 나타났다. 수정하지 않은 함수끼리의 반복에서도 gradient가 달랐다. 2·3화자의 모든 gradient 중 최대 절대 차이는 원본 반복에서 각각을 합쳐 2.38×10⁻⁷, 캐시 후보와의 비교에서 4.77×10⁻⁷였다. 같은 입력에서 결정적 CUDA 알고리즘과 cuBLAS workspace를 고정하면 두 비교 모두 총 22개 중간값·출력이 비트 단위로 일치했다. 이 대조의 범위는 FCP 계산이며 전체 400단계의 실행 시간과 동등성은 별도로 검사한다. [기본 설정](evidence/inputs/arraydps-mixture-stft-cache-cuda-trace-default.json) · [결정적 진단 설정](evidence/inputs/arraydps-mixture-stft-cache-cuda-trace-deterministic.json)
+
+## Dixtral NSF-QA 메모리 배치
+
+같은 64문항을 공식 4문항 배치 16개로 처리했다. 전체 디코더까지 순차 이동한 A에서 1,101.95초, 디코더를 GPU에 두고 음향 인코더 블록만 이동한 B에서 149.01초가 걸렸다. 1시간 환산 처리량은 각각 209.1문항과 1,546.2문항이다. 토큰·label 및 답변이 모두 같았으며 19,512문항 전체에는 길이와 질문 유형이 다른 배치가 포함된다. [실측·출력 대조](evidence/inputs/dixtral-resident-capacity-1216.json)

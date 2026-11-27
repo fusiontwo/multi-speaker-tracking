@@ -12,6 +12,12 @@
 
 AMI SDM 0.32초의 추가 트랙을 정답 활동 구간과 교차시켰다. ES2004b의 추가 트랙 13.930초 중 10.222초는 정답에서 무음이었다. EN2002c의 추가 트랙 23.480초 중 12.069초는 한 명이 발화했고, 그중 11.223초가 참가자 B였다. ES2004a의 7.980초는 무음 3.640초, 한 명 발화 1.979초, 중첩 2.361초로 나뉘었다. AMI의 8개 입력·latency 조합에서 두 실행의 구간 분해 결과가 일치했다. 이 분석은 추가 트랙에 포함된 활동을 설명한다. 저자 측 회의별 출력의 차이는 여전히 미확인이다. [화자별 원본 해시와 시간 교집합](evidence/inputs/nemo-ami-extra-track-attribution.json)
 
+논문 발표일 소스와 공식 BF16 설정으로 세 오검출 회의의 첫 64초씩을 원음에서 다시 처리했다. 전체 실행의 추가 화자가 최초로 등장한 구간은 ES2004b 2.09–2.16초, EN2002c 20.64–20.88초, ES2004a 44.88–45.07초였다. GPU 구간 추론에서 세 시작·끝 시각이 모두 재현됐고 각 구간의 최고 확률은 0.597656, 0.777344, 0.625000이었다. CPU FP32에서도 세 구간의 모든 프레임이 0.5를 넘었다. ES2004a에서는 CPU가 같은 추가 화자를 44.02초에 먼저 검출했다. 세 추가 트랙은 출력 확률에서 이미 관측된다. 저자 측 회의별 출력이 없어 어느 한 회의가 공개 SCA와의 차이를 만들었는지는 확정할 수 없다. [입력·확률·RTTM 대조](evidence/inputs/nemo-ami-first-extra-tracks-publication.json)
+
+같은 AMI 원음 네 구간을 RTX 5080에서 논문 발표일과 현재 소스로 다시 추론했다. BF16의 다섯 관측 단계, 확률 204,800개와 RTTM 네 개가 모두 일치했다. 현재 소스의 첫 speaker cache 전송은 21.12–21.36초, 첫 압축은 38.88–39.12초였다. ES2004b와 EN2002c는 cache가 비어 있을 때 이미 추가 화자를 생성했다. ES2004a에서는 첫 압축 이후에 추가 화자가 나타났다. 세 구간 모두 그 시점에 화자 순열을 적용하지 않았다. 이 기록으로 cache 압축이 세 회의에 공통으로 과대 계수를 일으켰다는 가설을 배제했다. [두 소스의 GPU 추론](evidence/inputs/nemo-paper-source-control-cuda.json) · [공식 구현에서 읽은 구간별 cache 상태](evidence/inputs/nemo-ami-first-extra-tracks-release.json)
+
+후처리 검산 도구에 오류가 있었다. 실제 추론은 세션 로그에 `Binarization`을 기록했지만 검산 코드는 NeMo의 필터를 항상 켰다. 실제 실행 로그에서 분기를 읽도록 수정했다. 합성 대조에서는 20 ms 발화가 bypass 모드에서는 유지되고 최소 발화 길이 100 ms를 적용하면 사라졌다. 원음 추론 48회에 보존된 posterior에서 실제 분기로 다시 생성한 3,136개 RTTM은 기존 파일과 바이트 단위로 일치했다. 기존 분기와 수정 분기 사이 달라진 화자 스트림은 0개였다. 검산한 총 발화 구간은 1,395,416개다. AMI SDM 0.32초의 전체 DER 재채점은 12.894616%로 동일하다. [코드 수정](tools/verify_nemo_native_scores.py) · [합성·실제 단일 녹음 시험](evidence/inputs/nemo-timestamp-mode-pilot.json) · [두 환경 전체 검산](evidence/inputs/nemo-timestamp-mode-full.json) · [공식 평가 경로](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/diarization_evaluation.md)
+
 NOTSOFAR 단일 마이크는 160개의 서로 다른 파형을 사용한다. 헤드셋 혼합은 두 장치 ID가 같은 회의별 원음을 가리켜 160개 행에 서로 다른 WAV가 80개다. 네 latency에 같은 제약이 걸린다. AliMeeting Near는 실제 실행 manifest에서 20개 서로 다른 혼합을 읽었다. 두 코퍼스 모두 저자의 headset 혼합 설정 확인이 남았다. 이전 NOTSOFAR headset PASS 철회는 10:33 기준 집계에 이미 반영됐다. [헤드셋 입력](evidence/inputs/nemo-nsf-headset-pair-counts.json) · [AliMeeting PCM](evidence/inputs/nemo-ali-headset-pcm.json)
 
 공식 Hub 리비전 38개의 파일 트리를 읽고 성능표가 있는 21개 리비전에서 32조건·140개 지표와 당시 배포된 체크포인트를 대조했다. 최초 표가 실린 9월 18일 리비전과 현재 파일의 SHA-256은 `867c53f552998f772e5b5e5c082962ae85ee7ca5669c2bc17d7f615133d4e96d`다. 초기 두 배포본의 공통 텐서 359개는 현재와 바이트가 일치했고, 현재 배포본에는 별도로 `activity_head` 텐서 4개가 있었다. [최초 공식 점수표](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/f9b0717c21ca5e0e18dfe3c573da4a37f3e8f1fa/README.md) · [배포본별 텐서 검산](evidence/inputs/nemo-weight-publication-history.json)
@@ -47,6 +53,10 @@ AISHELL-4에서 두 설치가 같은 원본 20개를 저자의 SoX 명령으로 
 13:45 KST에 v2 독립 환경이 RAMC 원음 43개에서 측정을 마쳤다. 배포처 RTTM에서 두 환경 모두 DER 11.474359%이며 공개 11.0%보다 0.474359%p 높다. UEM을 고정하고 대화 참가자만 포함한 진단에서는 두 환경 모두 10.996017%였다. 저자가 미식별 표식을 어떻게 처리했는지 확인할 자료가 없어 기존 기준을 유지했다. [환경 A의 양쪽 reference 채점](evidence/inputs/diarizen-v2-ramc-label-control-full.json) · [환경 B의 양쪽 reference 채점](evidence/inputs/diarizen-v2-independent-ramc-label-control-full.json)
 
 ## MOSS-Transcribe-Diarize
+
+같은 체크포인트를 사용하는 협력자 서빙 코드에서 원음 두 개에 요청 필드를 하나씩 바꿨다. 7.407초인 `val_000145`의 원래 시간 주석에는 정규화 후 42글자가 있다. 논문 프롬프트에서 5,120토큰을 명시하면 CER·cpCER 오류가 각각 1,703개였다. 이 필드를 생략해 서빙 기본값 512를 적용하면 167·167개, 같은 한도에서 CI의 timestamp 프롬프트로 바꾸면 35·54개였다. 대조 녹음 `val_000001`은 세 요청 모두 2·2개였다. 생성 한도와 프롬프트가 해당 녹음의 전사 및 화자 귀속 오류를 바꾸는 효과를 각각 확인했다. [원음 요청·응답 해시와 정답별 차이](evidence/inputs/moss-native-movies-ci-request-effects.json) · [공개 서빙 코드](https://github.com/sgl-project/sglang-omni/blob/3ee3a11f6ae735a82476896c9ab7764020f998b7/sglang_omni/models/moss_transcribe_diarize/request_builders.py)
+
+800개 원음과 두 환경의 출력 해시를 검산했다. 환경 B의 생성 토큰 기록에서 799개는 최대 241토큰 안에 EOS로 종료했고 한도를 넘긴 입력은 위의 한 건뿐이었다. 나머지 799개의 출력을 고정하고 이 한 건의 실측 예산 대조만 대입했을 때 계산되는 CER은 5.7487%, cpCER은 13.4152%다. 공개값은 6.36%, 12.76%다. 이 계산은 단일 원인의 설명 범위를 보여 준다. 논문 서빙 설정을 검증한 전체 재실행 수치는 아직 없다. 기존 두 전체 실측 8.1893%, 15.8558%를 유지한다. [전체 토큰 이력·분자·분모](evidence/inputs/moss-movies-budget-exposure.json)
 
 논문 Appendix A.2 정규화를 적용한 뒤 빈 정답을 집계하는 방식을 비교했다. 이전 구현은 빈 정답에 생성한 글자를 CER 분자에 포함했다. 공개 협력자 scorer는 해당 문항을 제외한다. 합성 8건으로 화자 순열, 화자 병합, 단어의 화자 경계 이동, 정규화와 삽입 오류를 검증했다. 두 환경의 Movies 전사 800건씩에 양쪽 reducer를 적용했다. 시간 표시 정답의 빈 문항 16건 중 두 문항에서 생성된 15글자가 CER 차이 전부를 설명한다. 기존값·새 진단값을 함께 보존했다. 공개 협력자 구현의 ΔCER는 cpCER 계산 가능 문항의 CER을 빼며, 논문의 Δcp 정의와 모집단이 달라질 수 있다. [코드](recipes/moss_text_scoring.py) · [합성 검증](evidence/inputs/moss-normalized-release-controls.json) · [원본별 결과 및 정답 버전 비교](evidence/inputs/moss-normalized-release-movies.json)
 
@@ -85,6 +95,8 @@ Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 �
 두 환경은 공식 4문항 배치 97개에서 총 388문항을 각각 추론했다. 배치마다 입력 cut, 설정과 답변을 대조했고 다른 답변은 0개였다. 두 환경에서 같은 배치의 생성 토큰을 검산한 뒤, 기본 배치가 GPU 메모리를 초과하는 환경 A의 복구 경로에 음향 인코더만 CPU에 대기시키는 방식을 추가했다. 전체 19,512문항 공식 점수는 아직 없다. [두 환경의 배치별 로그와 해시](evidence/inputs/dixtral-native-qa-paired-388.json) · [메모리 배치별 생성 토큰 대조](evidence/inputs/dixtral-audio-blocks-608.json)
 
 Dixtral 환경 A가 그룹 01216의 두 번째 배치에서 GPU 메모리 356 MiB를 요청했을 때 가용량은 313.88 MiB였다. 환경 B는 음향 인코더 블록만 순서대로 올리는 방식으로 같은 그룹의 64문항을 149.01초에 완료했다. 앞서 검산한 두 설치의 원본 토큰·답변 대조를 근거로 전용 GPU에서는 두 환경 모두 이 배치 방식을 처음부터 사용하도록 고쳤다. 환경 A와 B의 완료 문항은 각각 388개와 452개였다. [실패 로그와 성공 배치](evidence/inputs/dixtral-resident-capacity-1216.json) · [완료 문항별 집계](evidence/inputs/dixtral-native-qa-progress-388-452.json)
+
+14:07 KST에 환경 A도 같은 64문항을 완료했다. 디코더까지 이동한 A는 1,101.95초, 음향 인코더 블록만 이동한 B는 149.01초였다. 답변 64개와 prompt·padding을 포함한 토큰 366,960개, label 367,816개가 전부 일치했다. 전체 확인 범위는 환경당 452/19,512문항이며 요약 문항은 283개다. 두 배치 방식의 실측 시간 차이는 약 7.39배다. 전체 요약 점수는 아직 산출할 수 없다. [원음 기반 452문항 대조](evidence/inputs/dixtral-native-qa-paired-452.json) · [같은 16배치의 토큰·label과 실행 시간](evidence/inputs/dixtral-resident-capacity-1216.json)
 
 ## Nemotron 독립 미통과 15개 조건
 
