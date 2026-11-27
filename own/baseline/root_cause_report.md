@@ -103,7 +103,7 @@ Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 �
 | Model | Total | Measured | Independent | Previous PASS | Current PASS | New PASS | Revoked PASS | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | community | 12 | 8 | 5 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
-| diarizen | 16 | 14 | 10 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
+| diarizen | 16 | 14 | 11 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | dicow | 20 | 1 | 1 | 1 | 1 | 0 | 0 | PARTIALLY_REPRODUCED |
 | nemotron | 32 | 24 | 23 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
@@ -112,9 +112,11 @@ Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 �
 | dixtral | 10 | 1 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 59 | 47 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 59 | 48 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
 
 엄격한 통과율은 13.42%다. ArrayDPS를 제외한 9종은 20/131(15.27%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
+
+12:03 KST에 DiariZen 2화자 중첩 체크포인트의 두 번째 환경이 RAMC 시험 녹음 43개 전부의 원음 추론과 평가를 마쳤다. 배포처 변환기가 만든 RTTM으로 두 환경 모두 DER 11.516135%를 얻었다. 논문 11.0%와의 차이는 +0.516135%p다. 평가 구간을 고정하고 대화 참가자 두 명만 정답에 포함하면 두 환경 모두 11.039245%가 된다. 차이 0.476890%p는 정답 표식 처리에서 발생했다. 저자의 표식 처리 근거가 없어 이 조건의 상태는 `PROTOCOL_UNVERIFIED`다. [환경 A](evidence/inputs/diarizen-ramc-label-control-full.json) · [환경 B](evidence/inputs/diarizen-independent-ramc-label-control-full.json) · [RAMC 원 논문](https://www.isca-archive.org/interspeech_2022/yang22h_interspeech.pdf)
 
 11:12 KST 재부팅 뒤 공식 배포 해시로 MSDWild 490개 WAV, RAMC 43개 녹음과 정답, VoxConverse 232개 WAV를 복구했다. 백업에서는 원본 데이터 파일만 읽었다. 이전 구현·예측을 평가에 가져오지 않았다. RAMC 압축 파일은 고정 HF LFS SHA-256과 일치했고, 각 원본 멤버는 OpenSLR origin과 별도로 대조했다. 재부팅 당시 완료된 결과 파일이 없던 Nemotron 실행은 이전 시도와 로그를 보존할 수 있도록 재개 코드를 수정했다. [RAMC 원본 멤버 검산](evidence/inputs/ramc-postboot-publisher-files.json) · [복구 구현](tools/restore_ramc_test.py)
 

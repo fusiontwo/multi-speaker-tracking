@@ -1972,7 +1972,8 @@
       "method_evidence": [
         "evidence/inputs/phase-paper-public-assets.json",
         "evidence/inputs/phase-checkpoint-availability.json",
-        "evidence/inputs/phase-rsl-test-recording-conditions.json"
+        "evidence/inputs/phase-rsl-test-recording-conditions.json",
+        "evidence/inputs/phase-icml-talk-evaluation.json"
       ],
       "published_cells_evidence": "evidence/inputs/published-cell-audit.json",
       "checkpoint_variants": {
@@ -9274,11 +9275,15 @@
       "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
       "dataset_evidence": [
         "locks/ramc-split.json",
-        "evidence/inputs/ramc-native-publisher-reference.json"
+        "evidence/inputs/ramc-native-publisher-reference.json",
+        "evidence/inputs/diarizen-ramc-protocol-history.json",
+        "evidence/inputs/diarizen-ramc-label-control-full.json",
+        "evidence/inputs/diarizen-independent-ramc-label-control-full.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
       "command_files": [
+        ".artifacts/outputs/diarizen-independent-ramc/command.json",
         ".artifacts/outputs/diarizen-ramc/command.json"
       ],
       "protocol_settings": {
@@ -9302,22 +9307,38 @@
               "--diarizen-batch",
               "4"
             ]
+          },
+          ".artifacts/outputs/diarizen-independent-ramc/command.json": {
+            "sha256": "2fdf30fa44f6c3355c1f04ef83fadaaca86b6e76d6ea7fd5cd3adc752d4d9e8d",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+              "/home/yereum/proj/multi-speaker/own/baseline/recipes/ami.py",
+              "diarizen",
+              "ramc",
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-ramc",
+              "--diarizen-batch",
+              "4"
+            ]
           }
         }
       },
       "dataset_evidence_sha256": {
         "locks/ramc-split.json": "38d8fbd06ebed60efeb8943e6bff8138c8147dcef0bc77a665187a057c28225a",
-        "evidence/inputs/ramc-native-publisher-reference.json": "7e6b5b0dd005db24727a001bfeb931c4015a65cb7a8d7457f223b7f21255753f"
+        "evidence/inputs/ramc-native-publisher-reference.json": "7e6b5b0dd005db24727a001bfeb931c4015a65cb7a8d7457f223b7f21255753f",
+        "evidence/inputs/diarizen-ramc-protocol-history.json": "1c86371780a4a1676eafabf82381a9e6883d570b95b2828c2c15b357950d2067",
+        "evidence/inputs/diarizen-ramc-label-control-full.json": "f6da903f3ac036a4e3b85c2266bc9ee9010b65bbd0dd897805db7ffa2afc5e6a",
+        "evidence/inputs/diarizen-independent-ramc-label-control-full.json": "19f86e02e0a9f6f85a7d7cf234eace05e38823eb8a62bf441912d8ee2ac89d65"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-ramc"
+        ".artifacts/outputs/diarizen-ramc",
+        ".artifacts/outputs/diarizen-independent-ramc"
       ],
       "protocol_notes": [
-        "The publisher RTTM contains G00000000 in all 43 two-participant conversations. The model authors’ treatment of the placeholder is unverified. Same raw run scored on the two participant IDs: 11.03924475% DER."
+        "The publisher RTTM contains G00000000 in all 43 two-participant conversations. The model authors’ treatment of the placeholder is unverified. Environment A two-participant reference control: 11.03924475% DER. Environment B two-participant reference control: 11.03924475% DER."
       ],
       "status": "PROTOCOL_UNVERIFIED",
       "previous_status": "PROTOCOL_UNVERIFIED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Table VIII",
@@ -9335,7 +9356,9 @@
       "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
       "dataset_evidence": [
         "locks/ramc-split.json",
-        "evidence/inputs/ramc-native-publisher-reference.json"
+        "evidence/inputs/ramc-native-publisher-reference.json",
+        "evidence/inputs/diarizen-ramc-protocol-history.json",
+        "evidence/inputs/diarizen-v2-ramc-label-control-full.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -9368,13 +9391,15 @@
       },
       "dataset_evidence_sha256": {
         "locks/ramc-split.json": "38d8fbd06ebed60efeb8943e6bff8138c8147dcef0bc77a665187a057c28225a",
-        "evidence/inputs/ramc-native-publisher-reference.json": "7e6b5b0dd005db24727a001bfeb931c4015a65cb7a8d7457f223b7f21255753f"
+        "evidence/inputs/ramc-native-publisher-reference.json": "7e6b5b0dd005db24727a001bfeb931c4015a65cb7a8d7457f223b7f21255753f",
+        "evidence/inputs/diarizen-ramc-protocol-history.json": "1c86371780a4a1676eafabf82381a9e6883d570b95b2828c2c15b357950d2067",
+        "evidence/inputs/diarizen-v2-ramc-label-control-full.json": "0297ae07561463954a35ef92ae52dbf101d8f54b7ca377357806a813d8819869"
       },
       "run_evidence": [
         ".artifacts/outputs/diarizen-v2-ramc"
       ],
       "protocol_notes": [
-        "The publisher RTTM contains G00000000 in all 43 two-participant conversations. The model authors’ treatment of the placeholder is unverified. Same raw run scored on the two participant IDs: 10.99601712% DER."
+        "The publisher RTTM contains G00000000 in all 43 two-participant conversations. The model authors’ treatment of the placeholder is unverified. Environment A two-participant reference control: 10.99601712% DER."
       ],
       "status": "PROTOCOL_UNVERIFIED",
       "previous_status": "PROTOCOL_UNVERIFIED",
@@ -10352,7 +10377,8 @@
         "method_sources": [
           "evidence/inputs/phase-paper-public-assets.json",
           "evidence/inputs/phase-checkpoint-availability.json",
-          "evidence/inputs/phase-rsl-test-recording-conditions.json"
+          "evidence/inputs/phase-rsl-test-recording-conditions.json",
+          "evidence/inputs/phase-icml-talk-evaluation.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -10425,7 +10451,8 @@
         "method_sources": [
           "evidence/inputs/phase-paper-public-assets.json",
           "evidence/inputs/phase-checkpoint-availability.json",
-          "evidence/inputs/phase-rsl-test-recording-conditions.json"
+          "evidence/inputs/phase-rsl-test-recording-conditions.json",
+          "evidence/inputs/phase-icml-talk-evaluation.json"
         ],
         "released_configurations": []
       },
@@ -10476,7 +10503,8 @@
         "method_sources": [
           "evidence/inputs/phase-paper-public-assets.json",
           "evidence/inputs/phase-checkpoint-availability.json",
-          "evidence/inputs/phase-rsl-test-recording-conditions.json"
+          "evidence/inputs/phase-rsl-test-recording-conditions.json",
+          "evidence/inputs/phase-icml-talk-evaluation.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -10539,7 +10567,8 @@
         "method_sources": [
           "evidence/inputs/phase-paper-public-assets.json",
           "evidence/inputs/phase-checkpoint-availability.json",
-          "evidence/inputs/phase-rsl-test-recording-conditions.json"
+          "evidence/inputs/phase-rsl-test-recording-conditions.json",
+          "evidence/inputs/phase-icml-talk-evaluation.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -10597,7 +10626,8 @@
         "method_sources": [
           "evidence/inputs/phase-paper-public-assets.json",
           "evidence/inputs/phase-checkpoint-availability.json",
-          "evidence/inputs/phase-rsl-test-recording-conditions.json"
+          "evidence/inputs/phase-rsl-test-recording-conditions.json",
+          "evidence/inputs/phase-icml-talk-evaluation.json"
         ],
         "released_configurations": []
       },
@@ -10646,7 +10676,8 @@
         "method_sources": [
           "evidence/inputs/phase-paper-public-assets.json",
           "evidence/inputs/phase-checkpoint-availability.json",
-          "evidence/inputs/phase-rsl-test-recording-conditions.json"
+          "evidence/inputs/phase-rsl-test-recording-conditions.json",
+          "evidence/inputs/phase-icml-talk-evaluation.json"
         ],
         "released_configurations": []
       },
@@ -10695,7 +10726,8 @@
         "method_sources": [
           "evidence/inputs/phase-paper-public-assets.json",
           "evidence/inputs/phase-checkpoint-availability.json",
-          "evidence/inputs/phase-rsl-test-recording-conditions.json"
+          "evidence/inputs/phase-rsl-test-recording-conditions.json",
+          "evidence/inputs/phase-icml-talk-evaluation.json"
         ],
         "released_configurations": []
       },

@@ -440,12 +440,15 @@ for dataset,corpus,n,v1,v2 in selected('diarizen',diarizen_sets):
             note=ramc_reference_note
             if value is not None:
                 status='PROTOCOL_UNVERIFIED'
-                control=BASE/'evidence/inputs'/(name+'-label-control-full.json')
-                if control.is_file():
+                for environment,run,measured in [('A',name,value),('B',second,rep)]:
+                    control=BASE/'evidence/inputs'/(run+'-label-control-full.json')
+                    if measured is None or not control.is_file():
+                        continue
                     reference_check=json.loads(control.read_text())
-                    assert reference_check['recordings']==n and not reference_check['pilot']
-                    assert math.isclose(reference_check['scores']['publisher']['DER_percent'],value,abs_tol=1e-9)
-                    note+=f" Same raw run scored on the two participant IDs: {reference_check['scores']['participants']['DER_percent']:.8f}% DER."
+                    assert reference_check['run']==run and reference_check['recordings']==n and not reference_check['pilot']
+                    assert math.isclose(reference_check['scores']['publisher']['DER_percent'],measured,abs_tol=1e-9)
+                    participant_der=reference_check['scores']['participants']['DER_percent']
+                    note+=f" Environment {environment} two-participant reference control: {participant_der:.8f}% DER."
 
         add('diarizen',dataset,'WavLM Large 80%, 16 s, '+overlap+'-speaker overlap', 'DER_percent',target,value,status,
             name if value is not None else '',second if rep is not None else '',independent_value=rep,checkpoint=HUB[model]['revision'],

@@ -15,3 +15,7 @@
 | Community-1·DiariZen·Nemotron·LS-EEND·Dixtral 라이선스 분할 | DIHARD II/III, CALLHOME Part 2, REPERE phase 2, Ego4D dev, Mixer 6 CH4의 조직위와 LDC/ELRA 배포를 확인했다. [배포 카탈로그와 필요한 패키지](evidence/ACCESS.md) | 해당 라이선스·자격 증명과 전체 원음·공식 annotation. 공개 예시만 있는 DIHARD의 전 분할 값을 등록하지 않았다. |
 
 Community-1·DiariZen의 RAMC는 원 데이터의 대화 참가자 두 명과 배포 변환기가 추가로 기록한 G00000000 처리 규칙에 대한 확인이 남았다. 양쪽 reference를 보존했다. [공식 변환기와 label 대조](evidence/inputs/ramc-native-publisher-reference.json)
+
+DiariZen 저장소의 main과 develop을 포함한 111개 커밋에서 파일 경로 전체와 실험 스크립트·설명서 77개 경로의 171개 버전을 확인했다. RAMC에 대한 언급은 README와 모델 라이선스에 있었다. 제1저자와 연구실의 데이터 준비·RTTM 도구 저장소 다섯 곳도 조사했다. 실제 시험 녹음 43개·20.644시간·참가자 86명은 논문 Table I의 반올림 통계와 일치한다. 저자가 `G00000000`의 잡음·웃음 구간을 평가 때 제외했는지를 식별할 43개 참조 RTTM 또는 변환 옵션이 남아 있다. [커밋·파일·공식 저장소별 조사 기록](evidence/inputs/diarizen-ramc-protocol-history.json)
+
+PhaseCoder의 ICML 저자 발표에서 9장의 정지 슬라이드와 영어 자막을 확인했다. 2분 40.68초의 평가표에서 두 모델 크기의 RSL dev·test, LOCATA 집계 12개가 논문 셀과 일치한다. 3분 44초부터 설명하는 argmax 표시는 STARSS23 시연에 사용됐다. 발표에는 LOCATA Task 2에서 선택한 14개 녹음 ID, 프레임별 활동 마스크, RSL 발화별 시험 목록이 없다. [저자 발표](https://slideslive.com/39076020) · [평가 슬라이드](https://slideslive-slides.b-cdn.net/39076020/slides/original/ru2l3RxMZOIHm6qB.png?class=1080) · [자료별 해시와 12개 셀 대조](evidence/inputs/phase-icml-talk-evaluation.json)

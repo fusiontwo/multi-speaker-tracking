@@ -27,7 +27,7 @@ source_files = {
     'moss': ('recipes/moss_release_eval.py','moss-benchmarks moss-movies-publication-versions'),
     'spatex': ('recipes/spatex_recovered_table.py','spatex-public-asset-search spatex-checkpoint-coverage spatex-author-metrics spatex-figure2-targets'),
     'dixtral': ('tools/dixtral_qa_native.py','dixtral-native-qa-full-protocol dixtral-asr-protocol dixtral-judge-assets'),
-    'phasecoder': ('recipes/phasecoder_locata_diagnostic.py','phase-paper-public-assets phase-checkpoint-availability phase-rsl-test-recording-conditions'),
+    'phasecoder': ('recipes/phasecoder_locata_diagnostic.py','phase-paper-public-assets phase-checkpoint-availability phase-rsl-test-recording-conditions phase-icml-talk-evaluation'),
     'arraydps': ('recipes/arraydps_spatial_benchmark.py','arraydps-merl-originals arraydps-run-cost'),
 }
 data_files = {
@@ -222,6 +222,12 @@ def build(rows,units):
         if ds.startswith('LibriSpeechMix'): split='test-clean'
         if m=='spatex': split='generated test scenes from LibriSpeech test-clean'
         data=list(data)
+        if m=='diarizen' and ds.startswith('RAMC'):
+            data.append('evidence/inputs/diarizen-ramc-protocol-history.json')
+            for run in refs:
+                control='evidence/inputs/'+Path(run).name+'-label-control-full.json'
+                if (base/control).is_file():
+                    data.append(control)
         if ds.lower().startswith('ali') and m!='community':
             data=['evidence/inputs/nemo-count-region-matrix.json'] if m=='nemotron' else (
                 ['evidence/inputs/moss-alimeeting-source-to-input.json'] if m=='moss' else ['evidence/inputs/diarizen-alimeeting-pair.json'])
