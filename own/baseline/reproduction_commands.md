@@ -16,7 +16,7 @@ python tools/verify_releases.py
 | pyannote Community-1 | `python tools/run_community_benchmark.py sdm ihm aishell4`, 별도 환경은 `--independent --prefer-microphone1-wav`. 다른 코퍼스는 README의 평가 manifest 키를 사용한다. | 원음, UEM 및 reference까지 감사한 split별 DER. |
 | DiariZen | `"$r/env/diarizen/bin/python" recipes/ami.py diarizen sdm "$r/outputs/new-diarizen-sdm"`, 독립 실행기는 `python recipes/repeat_matching_units.py --models diarizen diarizen-v2 --wait-inputs`. | 두 checkpoint의 powerset 설정과 공식 corpus별 화자 수를 구분한다. |
 | Nemotron | `python tools/run_nemo_latencies.py sdm --latencies 0.32`. 다른 환경은 같은 호출에 `--independent`를 추가한다. 각 run의 `command.json`에 공식 Hydra 인수가 있다. | GPU 추론 결과와 native 로그가 있는 폴더에 대해 scorer를 실행한다. |
-| DiCoW | `python tools/run_dicow_primary.py oracle --datasets ami-ihm --checkpoint-speaker-batches`, `python tools/run_dicow_primary.py aligned --checkpoint-speaker-batches`, `python tools/repeat_dicow.py`. | 독립 설치로 cut 순서·두 화자 batch를 지켜 복호화한다. AMI의 검산 명령은 아래에 있다. |
+| DiCoW | `python tools/run_dicow_primary.py oracle --datasets ami-ihm --checkpoint-speaker-batches`, `python tools/run_dicow_primary.py predicted --checkpoint-speaker-batches`, `python tools/repeat_dicow.py`. | 독립 설치로 cut 순서·두 화자 batch를 지켜 복호화한다. AMI의 검산 명령은 아래에 있다. |
 | LS-EEND | `PYTHONPATH="$r/env/lseend-lightning-overlay" "$r/env/lseend/bin/python" recipes/lseend_official_test_step.py --split dev --full --output "$r/outputs/new-lseend-native-dev"`. 독립 환경과 overlay를 함께 `lseend-independent`로 바꿔 별도 출력 경로를 사용한다. | SoX 변환은 별도 대조군. 저자 AMI 8 kHz 원본은 미확인. |
 | MOSS | `"$r/env/moss/bin/python" recipes/moss_release_eval.py movies "$r/outputs/new-moss-movies"`, 같은 경로에 `--score`를 추가해 평가한다. 독립 설치에서는 별도의 빈 출력 폴더에 원음 추론부터 수행한다. | 협력자 reducer·논문 정규화 진단을 구별한다. |
 | SPATEX | `"$r/env/spatex/bin/python" recipes/spatex_recovered_table.py 3_var_match --count 500 --device cpu --default-batch`. 별도 CUDA run은 `spatex-gpu/bin/python`과 `--device cuda`를 사용한다. | 복원 장면 진단. 원본 2초 scene manifest가 필요하다. |
@@ -308,11 +308,19 @@ ionice -c3 nice -n 15 python tools/pack_evidence_history.py archives
 git fsck --connectivity-only --no-dangling HEAD c4eab7192 1422325c48361e3fbfa67538d5831c5edb525ceb
 ```
 
-DiCoW의 정답 기반 화자 매핑을 제거한 AMI SDM 추정 화자 조건은 아래 명령으로 검증한다. 공식 어댑터는 A와 B가 개별 원음 추론으로 만든 RTTM을 각각 읽는다. `aligned`는 기존 실행기의 CLI 이름이다. 수정된 실행기는 직접 변환한 예측 ID를 `manifests-diar/predicted`에 보존하며 결과는 별도의 `diar-direct` 경로에 쓴다. 배치 순서, 샘플 수 및 허용 오차는 그대로 적용한다.
+DiCoW의 정답 기반 화자 매핑을 제거한 AMI SDM 추정 화자 조건은 아래 명령으로 검증한다. 공식 어댑터는 A와 B가 개별 원음 추론으로 만든 RTTM을 각각 읽는다. 수정된 실행기는 직접 변환한 예측 ID를 `manifests-diar/predicted`에 보존하며 결과는 별도의 `diar-direct` 경로에 쓴다. 배치 순서, 샘플 수 및 허용 오차는 그대로 적용한다.
 
 ```bash
 r=$(readlink -f .artifacts)
 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/dicow-paper/bin/python" tools/verify_dicow_predicted_ids.py
-DICOW_COMPACT_CTC=1 python tools/run_dicow_primary.py aligned --datasets ami-sdm --cache-cut-features --checkpoint-speaker-batches --wait-inputs
+DICOW_COMPACT_CTC=1 python tools/run_dicow_primary.py predicted --datasets ami-sdm --cache-cut-features --checkpoint-speaker-batches --wait-inputs
 DICOW_COMPACT_CTC=1 DICOW_CACHE_CUT_FEATURES=1 python tools/repeat_dicow.py
+```
+
+MOSS 장시간 회의의 마지막 발화 대조는 아래 명령으로 검증한다. 두 번째 명령은 AISHELL-4 원음 8채널의 주석된 발화와 주석 이후 구간을 각각 CPU에서 추론한다. 각 구간 출력이 이미 있으면 원음·프롬프트·가중치·파형 해시를 대조한다.
+
+```bash
+r=$(readlink -f .artifacts)
+python tools/verify_moss_meeting_endpoints.py
+CUDA_VISIBLE_DEVICES='' HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/moss/bin/python" recipes/moss_aishell_tail_control.py
 ```

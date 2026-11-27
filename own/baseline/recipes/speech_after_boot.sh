@@ -173,15 +173,15 @@ case "$job" in
     dicow-meetings-primary)
         export DICOW_COMPACT_CTC=1
         common=(--cache-cut-features --checkpoint-speaker-batches --wait-inputs)
-        python -u tools/run_dicow_primary.py aligned --datasets ami-sdm "${common[@]}"
+        python -u tools/run_dicow_primary.py predicted --datasets ami-sdm "${common[@]}"
         python -u tools/run_dicow_primary.py oracle --datasets ami-sdm "${common[@]}"
-        python -u tools/run_dicow_primary.py aligned --datasets ami-ihm "${common[@]}"
+        python -u tools/run_dicow_primary.py predicted --datasets ami-ihm "${common[@]}"
         python -u tools/run_dicow_primary.py oracle --datasets nsf "${common[@]}"
-        python -u tools/run_dicow_primary.py aligned --datasets nsf "${common[@]}"
+        python -u tools/run_dicow_primary.py predicted --datasets nsf "${common[@]}"
         ;;
     dicow-aligned-mixtures-primary)
         export DICOW_COMPACT_CTC=1
-        python -u tools/run_dicow_primary.py aligned --datasets lsmix-1 lsmix-2 lsmix-3 libri2-clean libri3-clean libri2-both libri3-both --wait-inputs --cache-cut-features --checkpoint-speaker-batches
+        python -u tools/run_dicow_primary.py predicted --datasets lsmix-1 lsmix-2 lsmix-3 libri2-clean libri3-clean libri2-both libri3-both --wait-inputs --cache-cut-features --checkpoint-speaker-batches
         ;;
     dicow-all-independent)
         DICOW_COMPACT_CTC=1 DICOW_CACHE_CUT_FEATURES=1 python -u tools/repeat_dicow.py

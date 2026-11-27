@@ -8,7 +8,8 @@ import time
 from dicow_runs import audit_native_ami, base, conditions, direct_run, native_path, predicted_path, reference_path, restore_noise_inputs, root, verify_run
 
 parser = argparse.ArgumentParser()
-parser.add_argument('mode', choices=('oracle', 'aligned-meetings', 'aligned'))
+parser.add_argument('mode', choices=('oracle', 'predicted', 'aligned-meetings', 'aligned'),
+                    help='Use predicted for the public EMMA direct-RTTM pathway. Older aligned modes are accepted for existing launchers.')
 parser.add_argument('--datasets',nargs='+',choices=[c[1] for c in conditions],
                     help='Run only these official splits, in the configured evaluation order.')
 parser.add_argument('--wait-inputs',action='store_true',help='Wait for a cutset or WHAM! audio being restored by another process.')

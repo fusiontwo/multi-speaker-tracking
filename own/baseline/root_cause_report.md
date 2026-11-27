@@ -80,6 +80,10 @@ AISHELL-4에서 두 설치가 같은 원본 20개를 저자의 SoX 명령으로 
 
 같은 8초 원음 `val_000145`에 논문 Appendix A.1의 Movies prompt, 공개 가중치, greedy 요청 및 5,120토큰 한도를 고정했다. 협력자가 검증한 SGLang-Omni 소스에서 전체 요청을 실행한 결과, 189.18초 뒤 받은 5,973글자가 Transformers의 두 독립 원음 실행과 마지막 글자까지 일치했다. 두 reference 모두 이 녹음의 정답은 42자이고 CER·cpCER 오류 수는 각각 1,703개였다. 공개 서버의 응답에는 원음 길이와 텍스트가 있어 종료 토큰 자체는 확인할 수 없다. 이 녹음에서 오직 backend만 교체하면 오류 수 변화는 0이다. 나머지 799개를 고정하면 이 녹음이 완전히 맞더라도 전체 cpCER 하한은 13.1499%로 논문의 12.76%를 초과한다. [전체 원음 요청과 오류 수](evidence/inputs/moss-native-full-movie-comparison.json) · [나머지 799개의 오류 수와 하한](evidence/inputs/moss-movies-error-counts.json)
 
+AliMeeting과 AISHELL-4에서 각 20건 중 처음 8건을 두 환경에서 원음부터 처리했다. 32회의 종료 토큰을 확인했고, 두 데이터셋 각각에서 가장 일찍 끝난 예측 시각은 마지막 정답 시각보다 0.03초, 0.64초 빨랐다. 두 설치에서 AliMeeting의 부분 CER/cpCER는 29.274225/23.156081%, AISHELL-4는 11.667929/12.092906%였다. [AliMeeting 8건](evidence/inputs/moss-alimeeting-first-8-pair.json) · [AISHELL-4 8건](evidence/inputs/moss-aishell-original-first-8-pair.json) · [녹음별 종료 시각](evidence/inputs/moss-long-meeting-endpoints.json)
+
+AISHELL-4의 `S_R004S02C01` 원음은 2,319.371초이고 TextGrid와 공개 평가 정답의 364개 구간은 모두 일치했다. 두 환경의 전사가 마지막 주석 종료(2,268.89초) 뒤에 2개 구간을 더 생성했다. 원본 8채널에서 해당 파형만 무손실 추출해 같은 가중치로 CPU에서 추론했을 때 전체 회의 전사에 있던 14글자가 연속해서 다시 나왔다. 마지막 주석 구간 대조는 24글자가 일치했다. 주석 뒤 두 구간만 가려 원인을 분리하면 이 회의의 8,662글자에서 CER 오류가 469→455, cpCER 오류가 656→643으로 변한다. 정식 평가는 전체 출력을 유지한다. 이 시험은 해당 어휘를 전체 회의 문맥 없이도 생성할 수 있음을 보여준다. 최종 정답의 수정이나 다른 녹음으로의 일반화에는 별도의 독립 전사가 필요하다. [원음 구간·양쪽 전사·공식 채점 대조](evidence/inputs/moss-aishell-tail-control.json)
+
 ## PhaseCoder와 SPATEX
 
 SPATEX matched 500장면에서 복원한 시드와 공식 테이블 실행기의 기본 배치 8을 사용한 두 원음 평가가 끝났다. CUDA와 CPU의 참조 채널 SI-SNRi는 각각 14.231036 dB와 14.241945 dB로 논문 14.23 dB보다 0.001036 dB와 0.011945 dB 높았다. 저자가 배포한 500행의 개별 점수와 비교한 평균 절대 차이는 각각 0.027818 dB와 0.034836 dB였다. 두 환경 모두 500개의 마이크 수가 저자 목록과 일치한다. 원래 2초 WAV의 동일성을 입증할 자료는 여전히 없다. 같은 조건의 방향 평가기는 기본 정밀도가 달라 테이블 추론 파형을 대신 읽히면 CUDA 두 장면에서 파형 검증이 실패한다. 아래 일곱 지표를 독립적으로 기록했고 기존 방향 지표와 결합해 PASS를 판정하지 않았다. [실행별 영수증·일곱 지표](evidence/inputs/spatex-recovered-table-comparison.json) · [두 평가기의 정밀도 대조](evidence/inputs/spatex-entry-precision-3_var_match.json)

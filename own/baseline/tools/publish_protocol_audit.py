@@ -360,6 +360,12 @@ def build(rows,units):
             settings['matched_full_request']='evidence/inputs/moss-native-full-movie-comparison.json'
             settings['collaborator_request_control']='evidence/inputs/moss-native-movies-ci-request-effects.json'
             settings['token_budget_exposure']='evidence/inputs/moss-movies-budget-exposure.json'
+        if m=='moss' and ds in ('AISHELL-4','AliMeeting'):
+            data.append('evidence/inputs/moss-long-meeting-endpoints.json')
+            prefix='moss-aishell-original' if ds=='AISHELL-4' else 'moss-alimeeting'
+            data.append('evidence/inputs/'+prefix+'-first-8-pair.json')
+            if ds=='AISHELL-4':
+                data.append('evidence/inputs/moss-aishell-tail-control.json')
         if m=='phasecoder' and ds.startswith('RSL'): settings['implementation']='recipes/phasecoder_rsl_dev.py' if 'dev' in ds else 'recipes/phasecoder_rsl.py'
         if m=='dicow':
             settings['speaker_order_source']='evidence/inputs/dicow-native-batch-order.json'
