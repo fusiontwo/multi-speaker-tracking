@@ -533,3 +533,20 @@ CUDA_VISIBLE_DEVICES='' "$py" tools/verify_dixtral_summary_attention.py --comple
 ```
 
 두 CPU 전사 명령은 완료된 출력과 native 채점 로그가 있으면 이를 검산하며, 없으면 해당 진단 입력만 원음부터 처리한다. 원음과 함께 공급한 과거 마스크는 가중치 업로드 시점의 저자 커밋에서 가져온다. AMI의 동일 GPU 대조가 재개 대상이면 `flock --exclusive "$(realpath .artifacts)/large-gpu.lock" python tools/verify_dixtral_mask_decode.py ami-sdm`을 사용한다. 실행 중인 서비스는 `systemctl --user status official-dixtral-ami-mask-history.service`에서 확인한다. [원음별 CPU 결과](evidence/inputs/dixtral-lsmix-2-mask-decoding.json) · [GPU attention 추적](evidence/inputs/dixtral-native-summary-attention-gpu.json)
+
+## AMI 원배포 정답 대조와 MOSS Podcast 입력·종료 검증
+
+```bash
+python tools/verify_lseend_ami_manuals.py --pilot
+python tools/verify_lseend_ami_manuals.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/lseend/bin/python tools/verify_lseend_segment_conversion.py --pilot
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/lseend/bin/python tools/verify_lseend_segment_conversion.py
+python tools/moss_serving_runtime.py run /dev/shm/moss-serving-pilot-1000 recipes/moss_podcast_request_inputs.py --pilot
+python tools/moss_serving_runtime.py run /dev/shm/moss-serving-pilot-1000 recipes/moss_podcast_request_inputs.py
+python tools/verify_moss_podcast_terminal_pair.py --control-only
+python tools/verify_moss_podcast_terminal_pair.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$PWD/.artifacts/env/moss/bin/python" tools/verify_moss_terminal_forward.py
+python tools/verify_dixtral_staged_pair.py --completed-groups
+```
+
+AMI 검사는 배포 파일의 크기와 SHA-256을 다운로드 시 확인한다. MOSS의 입력 검사는 고정된 SGLang 설치에서 원음부터 실행하며 완료한 녹음별 파일을 검증 후 재사용한다. 종료 토큰 검산은 두 환경에서 실제 생성한 전사와 B의 원시 모델 출력을 연결한다. [AMI 배포 파일](locks/ami-manual-archives.json) · [MOSS 생성 증거](evidence/inputs/moss-podcast-terminal-paired-episodes.json)

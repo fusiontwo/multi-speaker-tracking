@@ -334,7 +334,7 @@ def build(rows,units):
             data.append('evidence/inputs/moss-evaluation-label-history.json')
         if ds=='NSF-QA eval' and m=='dixtral':
             data.extend(['evidence/inputs/dixtral-native-qa-progress-964-1028.json',
-                         'evidence/inputs/dixtral-native-qa-paired-964.json'])
+                         'evidence/inputs/dixtral-native-qa-paired-1028.json'])
         if m=='spatex':
             data.append('evidence/inputs/spatex-source-export-hashes.json')
             names={'4ch fixed':'fixed','2–8 matched':'matched','2–8 unmatched':'unmatched'}
@@ -420,7 +420,11 @@ def build(rows,units):
                     settings['microphone_pairs']=pairs
         if m=='moss' and ds=='Podcast':
             data.extend(['evidence/inputs/moss-podcast-extent.json','evidence/inputs/moss-podcast-stop-control.json',
-                         'evidence/inputs/moss-podcast-error-bounds-full.json','evidence/inputs/moss-terminal-forward-pilot.json'])
+                         'evidence/inputs/moss-podcast-error-bounds-full.json','evidence/inputs/moss-terminal-forward-pilot.json',
+                         'evidence/inputs/moss-podcast-native-request-full.json','evidence/inputs/moss-podcast-terminal-paired-episodes.json',
+                         'evidence/inputs/moss-terminal-history-pilot.json'])
+            settings['frontend_comparison']='The 25 original recordings produce identical logical prompt IDs, chunk lengths and FP32 Mel tensors in the Transformers and collaborator SGLang frontends.'
+            cause+=' On val_000011 environment B emitted its highest probability raw token, EOS, leaving 49,182 output tokens and 975.52 seconds of reference speech. Both installations generated the same text.'
             settings['terminal_word_control']='Two PCM-verified windows on either side of the independently observed EOS in validation file zero.'
             settings['length_lower_bounds']='Preserve the complete reference and each observed transcript length. Sum absolute length differences per recording, or per optimally matched speaker for cpCER.'
             cause+=' The 25 decoded output lengths alone imply a CER floor of 24.0565% and a speaker-length cpCER floor of 24.8561%. The paper-time long-recording decode settings remain unverified.'
@@ -488,7 +492,10 @@ def build(rows,units):
         if m=='lseend' and ds.startswith('AMI'):
             settings['audio']='8 kHz mono; author resampling filter and original renders unresolved'
             data.extend(['evidence/inputs/lseend-oracle-effect.json',
-                         'evidence/inputs/lseend-official-compiled-evaluation.json'])
+                         'evidence/inputs/lseend-official-compiled-evaluation.json',
+                         'locks/ami-manual-archives.json','evidence/inputs/lseend-ami-manual-full.json',
+                         'evidence/inputs/lseend-ami-segment-conversion-full.json'])
+            settings['reference_control']='All 16,157 RTTM intervals equal the unions of original word intervals by speaker in AMI 1.6.1 and 1.6.2. The upstream CALLHOME timing conversion preserves all 26,672,500 AMI frame labels.'
         if m=='arraydps' and ds.startswith('Spatialized'):
             storage_report='evidence/inputs/arraydps-residual-storage-projection.json'
             storage=read(base/storage_report)

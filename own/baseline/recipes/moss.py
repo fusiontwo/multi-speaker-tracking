@@ -1,5 +1,6 @@
 """Run the publisher's greedy 0.9B transcription on an original audio recording."""
 import argparse
+from collections import deque
 from contextlib import nullcontext
 import hashlib
 import importlib.metadata
@@ -69,22 +70,24 @@ class ReleaseDecoder:
             return samples
         generate = self.model.generate
         def traced_generate(**inputs):
-            last = None
+            tail = deque(maxlen=8)
             calls = 0
             def observe_forward(module, args, output):
-                nonlocal last, calls
+                nonlocal calls
                 logits = output.logits
                 assert logits.ndim==3 and logits.shape[0]==1
                 last = logits[0,-1].detach()
                 if logits.shape[1]>1:
                     last = last.clone()  # Release storage for earlier prefill positions.
+                tail.append(last)
                 calls += 1
             hook = self.model.register_forward_hook(observe_forward) if trace_terminal_logits else nullcontext()
             with hook:
                 tokens = generate(**inputs)
             observed.update(observe_generation(inputs,tokens,self.model.config))
             if trace_terminal_logits:
-                assert last is not None and calls==observed['generated_tokens']
+                assert tail and calls==observed['generated_tokens']
+                last=tail[-1]
                 scores=last.float().cpu()
                 assert torch.isfinite(scores).all()
                 winner=int(scores.argmax())
@@ -96,6 +99,16 @@ class ReleaseDecoder:
                     emitted_probability=float(scores.softmax(0)[emitted]),
                     top_ids=indices.tolist(),top_logits=values.tolist(),
                     logits_f32le_sha256=hashlib.sha256(scores.numpy().astype('<f4',copy=False).tobytes()).hexdigest())
+                # The release strips and detokenizes the output. Re-encoding its text can lose original token boundaries.
+                generated=tokens[0,observed['prompt_tokens']:].detach().cpu().tolist()
+                observed['generated_ids']=generated
+                tail_scores=torch.stack(list(tail)).detach().float().cpu()
+                eos=observed['eos_token_ids']
+                observed['tail_forward']=[
+                    dict(step=calls-len(tail)+i+1, emitted_token_id=token,
+                         emitted_logit=float(row[token]), model_argmax_id=int(row.argmax()),
+                         eos_ids=eos, eos_logits=row[eos].tolist())
+                    for i,(row,token) in enumerate(zip(tail_scores,generated[-len(tail):],strict=True))]
             return tokens
         reader=patch.object(inference_utils,'load_audio_item',trace_audio) if expected_waveform else nullcontext()
         with reader,patch.object(self.model,'generate',traced_generate):

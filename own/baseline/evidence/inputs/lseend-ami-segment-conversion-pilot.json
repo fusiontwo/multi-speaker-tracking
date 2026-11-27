@@ -1,0 +1,51 @@
+{
+  "source_revision": "b851eecd8d7a966487ed3e4ff934a1581a73cc9e",
+  "source_url": "https://github.com/hitachi-speech/EEND/blob/b851eecd8d7a966487ed3e4ff934a1581a73cc9e/egs/callhome/v1/run_prepare_shared_eda.sh",
+  "source_file_sha256": "29df48286cd0c239ff62634c33ea09785cac24c02d487f14819a0829a0ee9b78",
+  "annotation_commit": "2509d8933721023fab4def2618aabd5c28eb82e9",
+  "ls_eend_commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+  "programs": [
+    "{printf \"%s_%s_%07d_%07d %s %.2f %.2f\\n\", \\\n                 $2, $8, $4*100, ($4+$5)*100, $2, $4, $4+$5}",
+    "{split($1,A,\"_\"); printf \"%s %s_%s\\n\", $1, A[1], A[2]}"
+  ],
+  "rows": {
+    "IS1008c": {
+      "split": "dev",
+      "source_rttm_sha256": "22bf2ae3f083cc9d157725a7cb2e94ec3eb2dc98ab2574ada408daafb6cb9959",
+      "converted_segments_sha256": "0d07459c8ecd1a818a26cab8aee5f90e33b9523303ac2115e1a793dda5088e6e",
+      "converted_utt2spk_sha256": "c18a398f5e3d12f2468bef387e52088b8ef8d6d6a7995cc37c3510dfb7ffa350",
+      "utterances": 253,
+      "changed_intervals": 1,
+      "label_elements": 618520,
+      "changed_labels": 0,
+      "label_sha256": [
+        "dad305a749bf6114bc5ca7dcbc2ec8a77236bcf959ff4ff5828bb6e5b92ef81b",
+        "dad305a749bf6114bc5ca7dcbc2ec8a77236bcf959ff4ff5828bb6e5b92ef81b"
+      ]
+    }
+  },
+  "native_examples": {
+    "IS1008c": {
+      "window_10ms": [
+        120871,
+        120931
+      ],
+      "lossless_8k_source_sha256": "97d0db70ce26de405633b0ec07ea0f8fc346078659daea7056f497897321d447",
+      "wave_input_sha256": "b899d36ee3b5d63d967d93a5c93939042815bc272d3962193b72d8e13ef60b6b",
+      "stft_sha256": "21646b6edfbc8142a0555d67ad1d2091c0d2d8f6d6305ed0e76129246e79e8b8",
+      "labels_sha256": [
+        "2f8aae02d834abafd6524b35c2bd7a3fb6140cbedb15bd346b07c84fb4670e44",
+        "2f8aae02d834abafd6524b35c2bd7a3fb6140cbedb15bd346b07c84fb4670e44"
+      ],
+      "changed_frame_labels": 0
+    }
+  },
+  "totals": {
+    "recordings": 1,
+    "utterances": 253,
+    "changed_intervals": 1,
+    "label_elements": 618520,
+    "changed_labels": 0
+  },
+  "scope": "This upstream recipe prepares CALLHOME. This is a controlled test of RTTM-to-Kaldi timing and speaker coding on frozen AMI files. The authors did not identify their AMI conversion."
+}
