@@ -66,3 +66,17 @@ Table 2 첫 혼합음 35,269샘플에서 400단계 CUDA 실행 5회의 복원 SN
 ArrayDPS 저자는 시험실 0, 15, 999, 1015, 1120의 첫 마이크 혼합음, 두 화자의 잔향 정답, 시간 정렬된 무잔향 입력, 3채널 IVA 분리 결과를 공개했습니다. Git 객체와 파일 해시로 WAV 35개를 검증했습니다. FGNT 코드의 방 좌표, 예시 ID로 정해지는 화자 가중치·잡음 및 초기·후기 잔향 처리를 적용했습니다. 두 환경에서 3채널 및 6채널 입력을 확인했습니다. 원래의 333개 WSJ 발화와 전체 1,332개 FLOAT 혼합음의 동일성은 이 5개 PCM16 공개 예시로 확인할 수 없습니다. [방별 대조](inputs/arraydps-sms-demo-chain.json) · [저자 음원](https://github.com/ArrayDPS/ArrayDPSDemo/tree/11473a599130de39069f90e99d326e3cce560686) · [FGNT 생성 함수](https://github.com/fgnt/sms_wsj/blob/f6b94bb987d620fc8bbe005a92bd042e09a68d9b/sms_wsj/database/utils.py)
 
 첫 방에서는 libsox를 쓰는 torchaudio 0.11과 현대 디코더가 같은 FLOAT WAV의 3채널 혼합음 213,756개 값 중 209,646개를 다르게 읽었습니다. 최대 절대차는 0.0000000302534였습니다. 원래 디코더가 읽은 값을 FLOAT 파일로 내보낸 뒤 현대 환경의 공식 데이터 로더로 다시 읽자 5개 방 모두 혼합음·초기 잔향·후기 잔향 텐서의 SHA-256이 원래 환경과 일치했습니다. 첫 녹음의 8,192샘플에서는 공개 체크포인트로 두 단계 추론에 7.36초가 걸렸습니다. 논문 분리에 쓰는 400단계 실행은 별도 기록입니다. [원래 디코더](inputs/arraydps-sms-native-input-0-sox011.json) · [현대 환경 대조](inputs/arraydps-sms-native-input-0-modern.json) · [체크포인트와 실행 기록](../.artifacts/outputs/arraydps-sms-demo-room0-release-smoke/recordings.json)
+
+### 공개 데모의 투영과 ML 선택
+
+다섯 방에서 5회씩, 회당 두 화자의 가상 음원과 대응하는 마이크 출력 WAV 100개를 저자 Git 객체로 확인했습니다. 공개된 가상 음원을 입력으로 사용해 공식 FCP의 FFT 길이 512, 과거 프레임 13, 정규화 0.002를 고정하고 두 문서에서 다르게 명시한 hop을 비교했습니다. 마이크 출력 50개에서 배포 명령의 128샘플 설정으로 측정한 상관계수는 0.99999932–0.99999982였습니다. 논문 부록의 64샘플에서는 0.981240–0.997426이었습니다. 파형 크기를 맞춘 상대 RMS 오차는 각각 0.090–0.201%와 7.17–19.28%였습니다. [공개 WAV 목록·SHA-256](inputs/arraydps-sms-author-trials.json) · [첫 방의 5회 투영](inputs/arraydps-sms-paired-projection-0.json) · [저자 명령](https://github.com/ArrayDPS/ArrayDPS/tree/750ac2b7c75458f4ca5bad203dafda528f575e55) · [원 논문 부록 C.2](https://arxiv.org/abs/2505.05657v3)
+
+| 시험실 | 저자 ML 시도 | 공개 마이크 WAV 복원 SNR 최대 | 재투영 후 첫 마이크 SNR 최대 | 전체 3마이크 잔차 제곱합 최소 |
+|---|---:|---:|---:|---:|
+| [0](inputs/arraydps-sms-likelihood-0.json) | 4 | 4 | 4 | 4 |
+| [15](inputs/arraydps-sms-likelihood-15.json) | 0 | 0 | 0 | 0 |
+| [999](inputs/arraydps-sms-likelihood-999.json) | 3 | 2 | 2 | 2 |
+| [1015](inputs/arraydps-sms-likelihood-1015.json) | 0 | 2 | 2 | 2 |
+| [1120](inputs/arraydps-sms-likelihood-1120.json) | 1 | 1 | 1 | 1 |
+
+ArrayDPS 저자가 인용한 UNSSOR 데모에서 같은 SMS-WSJ 시험실 5개와 추가 5개의 첫 마이크 혼합음 및 두 화자의 잔향 정답을 확보했습니다. 총 30개 WAV의 Git 객체와 SHA-256을 검증했습니다. 분리 전 혼합음을 공식 음원과 대조한 BSS Eval SDR은 화자 20명 모두 원저자 표의 0.1 dB 반올림 정밀도에서 일치했습니다. 최대 차이는 0.04859 dB였고, 복원한 다섯 방의 혼합음과 정답으로 검증한 화자 10명에서도 최대 차이는 0.04630 dB였습니다. [입력과 출처](inputs/arraydps-sms-unssor-reference.json) · [20개 화자별 채점](inputs/arraydps-sms-unssor-score-ten.json) · [UNSSOR 저자 데모](https://zqwang7.github.io/demos/UNSSOR-demo/index.html)

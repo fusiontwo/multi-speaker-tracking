@@ -120,6 +120,7 @@ for folder in (root/'outputs').glob('dicow-*/group-*/speaker-batches'):
         members.append((str(p.relative_to(root)),p,False))
 for pattern in ('dicow-batch-checkpoint-ami-control*/steps/*.json','dicow-cuda-ctc-*-control/steps/*.json',
                 'arraydps-*-first-*-*/prefix-runtime.json','arraydps-sms-demo-renders/*/iva/*.json',
+                'arraydps-sms-demo-renders/*/projected-author-trials/*.json',
                 'arraydps-sms-rooms/test/author-demo-rooms/generation.json','phase-rsl-target-delay-test/*.json',
                 'arraydps-sms-native-release-room*/attempt-*/**/config.json',
                 'arraydps-sms-native-release-room*/attempt-*/**/sdr_mix_snr.csv'):

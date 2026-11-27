@@ -20,7 +20,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def fetch(iva):
+def fetch(iva, trials=False):
     with urlopen(f'https://api.github.com/repos/{repo}/git/trees/{revision}?recursive=1',timeout=25) as response:
         tree=json.load(response)
     assert tree['sha']==revision and not tree['truncated']
@@ -42,7 +42,13 @@ def fetch(iva):
     pattern=(r'src="(demo_results/IVA/3ch_smswsj/[^" ?]+\.wav)"' if iva else
              r'src="(demo_results/(?:mixture|anechoic|clean)/smswsj/[^" ?]+\.wav)"')
     paths=re.findall(pattern,html.decode())
-    assert len(set(paths))==len(paths)==(10 if iva else 25)
+    if trials:
+        paths=re.findall(r'src="(demo_results/arraydps(?:_virtual)?/3ch_smswsj/[^" ?]+\.wav)"',html.decode())
+        # The ML row links again to one of the five displayed trials.
+        assert len(paths)==120 and len(set(paths))==100
+        paths=list(dict.fromkeys(paths))
+    else:
+        assert len(set(paths))==len(paths)==(10 if iva else 25)
     def one(name):
         path,data=verified_file(name)
         with wave.open(str(path),'rb') as wav:
@@ -57,16 +63,19 @@ def fetch(iva):
     assert len(ids)==5
     for uid in ids:
         selected=[d for n,d in files.items() if uid in n]
-        assert len(selected)==(2 if iva else 5)
+        assert len(selected)==(20 if trials else 2 if iva else 5)
     receipt=dict(repo=repo,revision=revision,index_sha256=sha(html),examples=ids,files=files,
                  scope='The paper authors publish mono 8 kHz PCM16 playback for these five examples. Multichannel benchmark inputs require separate verification.')
-    if iva:
+    if iva or trials:
         assert ids==json.loads((evidence/'arraydps-sms-author-ground-truth.json').read_bytes())['examples']
-    name='arraydps-sms-author-iva.json' if iva else 'arraydps-sms-author-ground-truth.json'
+    name='arraydps-sms-author-trials.json' if trials else 'arraydps-sms-author-iva.json' if iva else 'arraydps-sms-author-ground-truth.json'
     (evidence/name).write_text(json.dumps(receipt,indent=2)+'\n')
     print([(u,[d['frames'] for p,d in files.items() if u in p]) for u in ids],flush=True)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--iva',action='store_true')
-    fetch(parser.parse_args().iva)
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument('--iva',action='store_true')
+    group.add_argument('--trials',action='store_true',help='Download the five paired virtual and reverberant separation trials for each example.')
+    args=parser.parse_args()
+    fetch(args.iva,args.trials)

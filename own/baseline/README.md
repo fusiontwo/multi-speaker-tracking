@@ -1244,3 +1244,26 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 "$r/env/phasecoder/bin/python" tools/verify_phase_rsl_window_delays.py
 "$r/env/phasecoder/bin/python" tools/verify_phase_rsl_window_delays.py --full
 ```
+
+ArrayDPS의 공개 데모에서 저자 가상 음원과 마이크 출력을 짝지어 FCP 설정과 ML 시도 선택을 검증하고, 같은 SMS-WSJ에 공개된 분리 전 혼합음 SDR을 검산합니다.
+
+```bash
+r=$(realpath .artifacts)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python tools/fetch_arraydps_sms_demos.py --trials
+for uid in 0_442c040o_443c040g 15_443c040a_444c0415 999_441c040c_447c040k 1015_446c0415_442c040c 1120_445c040c_441c040m; do
+    "$r/env/arraydps/bin/python" tools/verify_arraydps_sms_projection.py "$uid"
+    "$r/env/arraydps/bin/python" tools/verify_arraydps_sms_likelihood.py "$uid"
+done
+python tools/fetch_sms_wsj_reference_demos.py
+"$r/env/arraydps-gpu/bin/python" tools/verify_arraydps_sms_reference_scorer.py --full
+```
+
+SPATEX에서 방 응답을 계산하는 스레드 수의 영향은 같은 원음과 난수 상태에서 다음과 같이 확인합니다.
+
+```bash
+r=$(realpath .artifacts)
+for scene in fixed matched; do
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/spatex/bin/python" recipes/spatex_demo_rir_threads.py "$scene"
+done
+```

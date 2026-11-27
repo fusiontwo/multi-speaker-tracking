@@ -1,5 +1,6 @@
 """Compare the same authentic four-question batch in both GPU environments, including recorded token tensors."""
 import argparse
+import math
 import re
 from pathlib import Path
 from dixtral_qa_native import audit_completed_groups, base, root, pilot, plan, read, sha, write, validate, check_evaluation, resident_oom, certified_staging
@@ -57,10 +58,23 @@ def capacity_attempts(index):
             result,_=validate(current,group,python)
             assert result==read(current/'completed.json')
             assert read(current/'execution.json')['resident_failure_sha256']==records[role]['execution_sha256']
-            records[role]['recovery']=dict(receipt=result,execution_sha256=sha(current/'execution.json'))
+            placement=current/'decoder-placement.json'
+            observed=read(placement)
+            assert observed['python']==str(python) and observed['placement']=='staged'
+            assert observed['implementation_sha256']==sha(base/'recipes/dixtral_decoder_offload.py')
+            assert len(observed['batches'])==len(group)
+            assert all(b[k]['shape'][0]==4 for b in observed['batches'] for k in ('tokens','labels'))
+            records[role]['recovery']=dict(receipt=result,execution_sha256=sha(current/'execution.json'),
+                placement_sha256=sha(placement),batches=observed['batches'],
+                allocated_bytes=observed['peak_allocated_bytes'],reserved_bytes=observed['peak_reserved_bytes'])
     a,b = records.values()
     assert a['cutset_sha256']==b['cutset_sha256'] and a['environment']!=b['environment']
     check=dict(batch_starts=group,placement_control_sha256=certified_staging(),runs=records)
+    if 'recovery' in a and 'recovery' in b:
+        left,right=a['recovery'],b['recovery']
+        check['paired_recovery']=dict(same_answers=left['receipt']['predictions_sha256']==right['receipt']['predictions_sha256'],
+            same_token_and_label_tensors=left['batches']==right['batches'],
+            tensor_elements_including_prompt_and_padding={k:sum(math.prod(v[k]['shape']) for v in left['batches']) for k in ('tokens','labels')})
     target=base/'evidence/inputs'/f'dixtral-resident-capacity-{index}.json'
     write(target,check)
     print(target,a['first_unfinished_batch'],b['first_unfinished_batch'],flush=True)
