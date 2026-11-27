@@ -20,6 +20,7 @@ parser.add_argument('--data',type=Path)
 parser.add_argument('--source-activity',action='store_true',help='Compare the clean playback VAD clock with the canonical array labels.')
 parser.add_argument('--challenge-vad-dir', type=Path,
                     help='Use LOCATA organizer VAD at the nearest tracking frame for a controlled comparison.')
+parser.add_argument('--frame-export',type=Path,help='Save window-level angles and eligibility for external scorer verification.')
 args=parser.parse_args()
 if args.source_activity and (args.challenge_vad_dir or args.task3_recording):
     parser.error('--source-activity uses the static source signal clock at the audio centers')
@@ -29,6 +30,7 @@ rows=json.loads((args.run/'recordings.json').read_text())
 assert len(rows)==(1 if args.pilot or args.task3_recording else 31)
 bins=np.linspace(-180,180,37) if args.appendix_grid else np.linspace(0,360,37,endpoint=False)
 report=[]
+frame_arrays={}
 def time_of_day(row):
     return row['hour']*3600+row['minute']*60+row['second']
 def read_pose(file):
@@ -112,6 +114,16 @@ for row in rows:
     det=valid&(pred<len(bins))
     err=np.abs((bins[pred[det]]-tgt[det]+180)%360-180)
     conditional=np.abs((bins[probs[valid,:-1].argmax(axis=1)]-tgt[valid]+180)%360-180)
+    if args.frame_export:
+        # A separate trace retains all windows, including tracker gaps, silence and overlap.
+        index=len(report)
+        frame_arrays[f'ref_{index}']=tgt
+        frame_arrays[f'pred_{index}']=np.where(pred<len(bins),bins[np.minimum(pred,len(bins)-1)],np.nan)
+        frame_arrays[f'activity_count_{index}']=activity.sum(axis=0)
+        frame_arrays[f'tracker_ok_{index}']=(req['valid_flag'][ix]==1)&(t_array>=t_req[0])&(t_array<=t_req[-1])
+        frame_arrays[f'err_{index}']=err
+        frame_arrays[f'external_pred_{index}']=bins[probs[:,:-1].argmax(axis=1)]
+        frame_arrays[f'external_err_{index}']=conditional
     report.append(dict(source=row['source'],evaluated_centers=int(valid.sum()),detected=int(det.sum()),
                        no_source=int((valid&~det).sum()),sum_angular_error=float(err.sum()),correct_within_10=int((err<=10).sum()),
                        external_vad_error_sum=float(conditional.sum()),external_vad_correct=int((conditional<=10).sum())))
@@ -152,5 +164,8 @@ if args.challenge_vad_dir:
 if args.source_activity:
     doc['activity_reference']='Manual playback source VAD sampled at each original audio center.'
     name=name.replace('-diagnostic.json','-source-vad-diagnostic.json')
-(args.run/name).write_text(json.dumps(doc,indent=2)+'\n')
+if args.frame_export:
+    np.savez_compressed(args.frame_export,**frame_arrays)
+else:
+    (args.run/name).write_text(json.dumps(doc,indent=2)+'\n')
 print(doc['summary'])

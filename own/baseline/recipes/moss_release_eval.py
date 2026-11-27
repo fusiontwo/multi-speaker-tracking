@@ -5,7 +5,6 @@ import fcntl
 import hashlib
 import json
 from pathlib import Path
-import re
 import sys
 from tempfile import NamedTemporaryFile
 
@@ -106,13 +105,10 @@ if args.score:
     m=compute_diarization_metrics(scored)
     suffix = f'-first-{args.score_prefix}' if args.score_prefix else '-pilot' if args.pilot_score else ''
     dest=args.output/('score'+('-untimed' if args.movies_untimed else '')+suffix+'.json')
-    def appendix(text):
-        for pattern in (r'\s*\(.*?\)',r'<.*?>',r'\[(?!S\d+\]).*?\]'):
-            text=re.sub(pattern,'',text)
-        return text
+    from moss_text_scoring import appendix_text, normalized_release_score
     stats=[]
     for row in scored:
-        ref,pred=map(appendix,(row.reference_text,row.prediction_text))
+        ref,pred=map(appendix_text,(row.reference_text,row.prediction_text))
         cer=_char_stats(clean_no_speaker(ref),clean_no_speaker(pred))
         cp=cp_cer_stats(ref,pred)
         stats.append(dict(sample=row.sample_id,cer_errors=cer.errors,cer_chars=cer.ref_chars,cp_errors=cp.errors,cp_chars=cp.ref_chars,cp_valid=cp.valid))
@@ -120,7 +116,7 @@ if args.score:
         den=sum(s[denominator] for s in stats)
         return 100*sum(s[numerator] for s in stats)/den if den else None
     cer,cp=percent('cer_errors','cer_chars'),percent('cp_errors','cp_chars')
-    payload=dict(asdict(m),metadata_sha256=hashlib.sha256(metadata.read_bytes()).hexdigest(),inputs=evidence,
+    payload=dict(asdict(m),appendix_release_reducer=normalized_release_score(scored),metadata_sha256=hashlib.sha256(metadata.read_bytes()).hexdigest(),inputs=evidence,
                  appendix=dict(cer_no_spk=cer,cp_cer=cp,delta_cer=cp-cer if cp is not None and cer is not None else None,
                                samples=stats))
     if args.score_prefix:

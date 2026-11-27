@@ -3,8 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from nemo.collections.asr.metrics.der import score_labels
-from nemo.collections.asr.parts.utils.diarization_utils import get_num_of_spk_from_labels
+from nemo.collections.asr.metrics.der import _count_speakers_in_manifest_region, score_labels
 from nemo.collections.asr.parts.utils.speaker_utils import get_uem_object, labels_to_supervisions, rttm_to_labels
 
 parser=argparse.ArgumentParser()
@@ -28,8 +27,8 @@ for run in args.runs:
         refs.append([uid,ref])
         hyps.append([uid,hyp])
         uems.append(get_uem_object([[start,end]],uid))
-        n_gold=get_num_of_spk_from_labels(gold)
-        counts.append(abs(n_gold-get_num_of_spk_from_labels(predicted)))
+        n_gold=_count_speakers_in_manifest_region(ref,row)
+        counts.append(abs(n_gold-_count_speakers_in_manifest_region(hyp,row)))
         reference_counts.append(n_gold)
     metric,_,(der,cer,fa,miss)=score_labels(mapping,refs,hyps,uems,collar=0.0,ignore_overlap=False)
     report=dict(recordings=len(rows),DER_percent=100*der,confusion_percent=100*cer,false_alarm_percent=100*fa,

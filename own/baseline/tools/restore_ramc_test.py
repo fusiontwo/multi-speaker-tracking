@@ -1,4 +1,5 @@
 """Restore the 43 verified RAMC recordings after loss of the volatile audio cache."""
+import argparse
 import fcntl
 import hashlib
 import io
@@ -20,7 +21,7 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def restore():
+def restore(archive=None):
     corpus = root / 'data/diarization-benchmarks/ramc'
     manifest = json.loads((corpus / 'manifest.json').read_bytes())
     origin = json.loads((corpus / 'origin.json').read_bytes())
@@ -49,10 +50,16 @@ def restore():
                 assert digest(transcripts / (row['uid']+'.txt')) == row['original_txt_sha256']
             assert json.loads(finished.read_bytes())['distribution_sha256'] == asset['sha256']
             return
-        remote = OrderedRanges(url, asset['size'], block_bytes=8<<20, workers=4)
+        if archive:
+            assert archive.stat().st_size==asset['size'] and digest(archive)==asset['sha256']
+            remote=None
+            source=archive.open('rb')
+        else:
+            remote=OrderedRanges(url,asset['size'],block_bytes=8<<20,workers=4)
+            source=io.BufferedReader(remote,1<<20)
         restored = {}
         try:
-            with io.BufferedReader(remote, 1<<20) as stream:
+            with source as stream:
                 with tarfile.open(fileobj=stream, mode='r|gz') as tar:
                     for member in tar:
                         name = Path(member.name).name
@@ -87,9 +94,11 @@ def restore():
                 while stream.read(1<<20):
                     pass
         finally:
-            remote.pool.shutdown()
-        assert set(restored) == set(expected) and remote.sha.hexdigest() == asset['sha256']
-        receipt = dict(distribution_sha256=remote.sha.hexdigest(), url=url, bytes=asset['size'],
+            if remote is not None:
+                remote.pool.shutdown()
+        distribution_sha256=remote.sha.hexdigest() if remote is not None else digest(archive)
+        assert set(restored) == set(expected) and distribution_sha256 == asset['sha256']
+        receipt = dict(distribution_sha256=distribution_sha256,verified_local_archive=str(archive) if archive else None, url=url, bytes=asset['size'],
                        original_archive_sha256=origin['archive_sha256'], origin_receipt_sha256=digest(corpus/'origin.json'),
                        manifest_sha256=digest(corpus/'manifest.json'), libsndfile=sf.__libsndfile_version__,
                        restored_sha256=restored, scope='Original test waveforms and transcripts only.')
@@ -99,4 +108,6 @@ def restore():
 
 
 if __name__ == '__main__':
-    restore()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--archive',type=Path,help='Optional local copy of the exact pinned publisher distribution.')
+    restore(parser.parse_args().archive)

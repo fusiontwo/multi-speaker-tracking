@@ -40,6 +40,10 @@ def restored_roster(speakers):
     return roster
 
 
+def trial_seed(speakers, channels, index, trial, independent):
+    return speakers*100_000_000 + channels*100_000 + index*5 + trial + int(independent)*1_000_000_000
+
+
 def verified(folder, row, channels, seed):
     with (folder / 'recordings.json').open() as f:
         receipt = json.load(f)
@@ -57,6 +61,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--python', type=Path, required=True)
     parser.add_argument('--independent', action='store_true')
+    parser.add_argument('--profile-first-new-trial', action='store_true', help='Instrument the first unfinished 400-step trial of this invocation.')
     parser.add_argument('--first-trial-only', action='store_true', help='Generate only index 0, trial 0 before the full sweep.')
     parser.add_argument('--while-process', type=int, help='Yield between trials when the colocated process exits.')
     parser.add_argument('--first-observation-only', action='store_true', help='Execute all five trials of the first full recording.')
@@ -102,7 +107,7 @@ def main():
             target = args.output / f'{i:04d}'
             target.mkdir(exist_ok=True)
             for trial in range(5):
-                seed = speakers*100_000_000 + channels*100_000 + i*5 + trial + int(args.independent)*1_000_000_000
+                seed = trial_seed(speakers,channels,i,trial,args.independent)
                 complete = target / f'trial{trial}'
                 if complete.is_dir():
                     verified(complete, row, channels, seed)
@@ -122,6 +127,8 @@ def main():
                     cmd = [str(args.python), '-u', str(BASE/'recipes/arraydps_spatial.py'),
                            str(recording/'mix.flac'), str(produced), '--speakers', str(speakers), '--channels',
                            *map(str,range(1,channels+1)), '--device', 'cuda', '--seed', str(seed)]
+                    if args.profile_first_new_trial:
+                        cmd.append('--profile-steps')
                     log = target / f'trial{trial}.log'
                     if args.cuda_memory_fraction is not None:
                         cmd.extend(['--cuda-memory-fraction', str(args.cuda_memory_fraction)])
@@ -136,6 +143,7 @@ def main():
                                        env=dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1'))
                     verified(produced, row, channels, seed)
                     produced.rename(complete)
+                    args.profile_first_new_trial=False
                 print(i,trial,'completed',flush=True)
                 if args.first_trial_only:
                     return

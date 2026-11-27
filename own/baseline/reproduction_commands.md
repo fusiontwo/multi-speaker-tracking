@@ -1,0 +1,51 @@
+# 재현 실행과 재개 명령
+
+작업 디렉터리는 `/home/yereum/proj/multi-speaker/own/baseline`이다. 아래 `r`은 이 재구축 전용 artifact 디렉터리다. 원본 설정·환경 lock·접근 권한·모델별 환경 생성 전체 명령은 [설치 및 실행 기록](README.md), 체크포인트 다운로드와 검산 결과는 [파일별 SHA-256](evidence/releases.json)에 있다. 각 조건의 run 폴더, 실제 command 파일, 원본 데이터 manifest와 SHA-256은 [149개 조건별 manifest](official_protocol_manifest.json)에 있다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/bootstrap.py
+python tools/fetch_hub.py community diarizen diarizen-v2 embedding dicow nemotron moss dixtral
+python tools/fetch_direct.py lseend
+python tools/fetch_direct.py arraydps
+python tools/verify_releases.py
+```
+
+| 모델 | 검증한 실행 경로 또는 재개 진입점 | 결과를 읽을 때 적용할 범위 |
+|---|---|---|
+| pyannote Community-1 | `python tools/run_community_benchmark.py sdm ihm aishell4`, 별도 환경은 `--independent --prefer-microphone1-wav`. 다른 코퍼스는 README의 평가 manifest 키를 사용한다. | 원음, UEM 및 reference까지 감사한 split별 DER. |
+| DiariZen | `"$r/env/diarizen/bin/python" recipes/ami.py diarizen sdm "$r/outputs/new-diarizen-sdm"`, 독립 실행기는 `python recipes/repeat_matching_units.py --models diarizen diarizen-v2 --wait-inputs`. | 두 checkpoint의 powerset 설정과 공식 corpus별 화자 수를 구분한다. |
+| Nemotron | `python tools/run_nemo_latencies.py sdm --latencies 0.32`. 다른 환경은 같은 호출에 `--independent`를 추가한다. 각 run의 `command.json`에 공식 Hydra 인수가 있다. | GPU 추론 결과와 native 로그가 있는 폴더에 대해 scorer를 실행한다. |
+| DiCoW | `python tools/run_dicow_primary.py oracle --datasets ami-ihm --checkpoint-speaker-batches`, `python tools/run_dicow_primary.py aligned --checkpoint-speaker-batches`, `python tools/repeat_dicow.py`. | 독립 설치로 cut 순서·두 화자 batch를 지켜 복호화한다. AMI의 검산 명령은 아래에 있다. |
+| LS-EEND | `PYTHONPATH="$r/env/lseend-lightning-overlay" "$r/env/lseend/bin/python" recipes/lseend_official_test_step.py --split dev --full --output "$r/outputs/new-lseend-native-dev"`. 독립 환경과 overlay를 함께 `lseend-independent`로 바꿔 별도 출력 경로를 사용한다. | SoX 변환은 별도 대조군. 저자 AMI 8 kHz 원본은 미확인. |
+| MOSS | `"$r/env/moss/bin/python" recipes/moss_release_eval.py movies "$r/outputs/new-moss-movies"`, 같은 경로에 `--score`를 추가해 평가한다. 독립 설치에서는 별도의 빈 출력 폴더에 원음 추론부터 수행한다. | 협력자 reducer·논문 정규화 진단을 구별한다. |
+| SPATEX | `"$r/env/spatex/bin/python" recipes/spatex_recovered_table.py 3_var_match --count 500 --device cpu --default-batch`. 별도 CUDA run은 `spatex-gpu/bin/python`과 `--device cuda`를 사용한다. | 복원 장면 진단. 원본 2초 scene manifest가 필요하다. |
+| Dixtral | `python tools/dixtral_qa_native.py plan`, `"$r/env/dixtral-gpu/bin/python" tools/dixtral_qa_native.py primary`, `"$r/env/dixtral-independent/bin/python" tools/dixtral_qa_native.py independent`. | 커밋한 4문항 batch 구성. 완료한 그룹을 확인하고 나머지를 처리한다. |
+| PhaseCoder | `PYTHONPATH="$r/src/phasecoder" "$r/env/phasecoder/bin/python" recipes/phasecoder_locata.py "$r/outputs/new-phase-locata"`. Tracked geometry 및 원 프레임 두 환경 실행은 [실행 기록](README.md)에 있다. | 공개 원음 창별 진단. 저자 frame roster 확인 전에는 공식 점수가 없다. |
+| ArrayDPS | 아래의 400-step 실행기는 공식 원음·seed·출력 파형 해시를 확인하고 미완료 시행에서 재개한다. | MERL spatialized와 SMS-WSJ는 서로 다른 시험이다. |
+
+```bash
+python tools/compare_dicow_ami_runs.py ihm oracle --native
+"$r/env/nemotron/bin/python" tools/audit_nemo_count_regions.py
+"$r/env/nemotron/bin/python" tools/test_nemo_count_export.py
+"$r/env/moss/bin/python" tools/verify_moss_corpus_reducer.py --full
+python tools/audit_published_cells.py
+python tools/publish_protocol_audit.py
+```
+
+ArrayDPS의 환경 B는 독립 시행용으로 사전 지정한 seed 범위를 사용한다. 첫 미완료 시행의 샘플러 경계만 계측할 수 있다. 같은 출력 폴더를 쓰는 워커는 실행 잠금을 사용한다.
+
+```bash
+py="$r/env/arraydps-independent/bin/python"
+"$py" recipes/arraydps_spatial_benchmark.py --table 4 --output "$r/outputs/arraydps-table4-independent" --python "$py" --independent --verify-restored-inputs --profile-first-new-trial
+"$r/env/arraydps-gpu/bin/python" tools/profile_arraydps_runs.py
+python tools/estimate_dicow_time.py --completed-prefix 672 --output evidence/inputs/dicow-cost-1033-followup.json
+```
+
+LOCATA 주최 측 각도 연산 대조는 실험 폴더의 원본 출력 해시를 다시 읽는다. `wrapToPi`는 Ubuntu Octave mapping 1.4.2-3ubuntu6 패키지다. 서명된 패키지 목록의 SHA-256과 주최 측 `angdiff.m`의 Git blob을 검산한 뒤 실행한다.
+
+```bash
+p="$r/outputs/phase-locata-tracked"
+"$r/env/data/bin/python" recipes/phasecoder_locata_diagnostic.py "$p" --appendix-grid --microphone-centroid --recorded-clock --challenge-vad-dir "$r/outputs/phase-locata-challenge-clock" --frame-export "$p/challenge-clock-window-angles.npz"
+"$r/env/community/bin/python" tools/verify_phase_organizer_angles.py "$p/challenge-clock-window-angles.npz" --acquire
+```

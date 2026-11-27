@@ -3,6 +3,7 @@ import argparse
 import gzip
 import hashlib
 import json
+from pathlib import Path
 from statistics import mean, median
 
 from dicow_runs import aligned_path, base, conditions, reference_path, root
@@ -17,6 +18,7 @@ def sha(path):
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--completed-prefix', type=int, default=448)
 parser.add_argument('--shared-from', type=int, default=384)
+parser.add_argument('--output',type=Path,default=base/'evidence/inputs/dicow-mixture-runtime-estimate.json')
 args = parser.parse_args()
 assert 0 < args.shared_from < args.completed_prefix and args.completed_prefix % 32 == args.shared_from % 32 == 0
 jobs = {}
@@ -45,20 +47,54 @@ for start in range(0, args.completed_prefix, 32):
     command = attempt / 'command.json'
     duration = (receipt.stat().st_mtime_ns - command.stat().st_mtime_ns) / 1e9
     assert duration > 0
+    runtime=json.loads((attempt/'decode/runtime.json').read_bytes())
+    origin=attempt/'decode/batch-origins.jsonl'
+    modes=([json.loads(line)['mode'] for line in origin.read_bytes().splitlines()] if origin.is_file() else [])
+    if modes and (len(modes)!=16 or any(m!='raw' for m in modes)):
+        continue
     measurements.append(dict(start=start, seconds=duration, command_sha256=sha(command),
+                             runtime_source=runtime['source'],batch_modes=modes,
                              score_sha256=score['sha256'], log_sha256=sha(attempt/'decode.log')))
+
 requests = sum(i['speakers'] for v in jobs.values() for i in v['inputs'].values())
-remaining = 2*requests - args.completed_prefix
+covered={}
+for dataset in jobs:
+    for role in ('primary','independent'):
+        for mode in ('oracle','diar'):
+            name=(f'dicow-{dataset}-{mode}-ctc-native' if role=='primary' else f'dicow-independent-{dataset}-{mode}-native')
+            seen=set()
+            groups=[]
+            for group in sorted((root/'outputs'/name).glob('group-*')):
+                receipts=list(group.glob('attempt-*/completed.json'))
+                if not receipts: continue
+                assert len(receipts)==1,(group,receipts)
+                receipt=receipts[0]
+                score=json.loads(receipt.read_bytes())
+                assert sha(receipt.parent/score['report'])==score['sha256']
+                cutset=receipt.parent/('diarization.jsonl.gz' if mode=='diar' else 'reference.jsonl.gz')
+                with gzip.open(cutset,'rt') as stream: cuts=[json.loads(line) for line in stream]
+                batch={(cut['id'],spk) for cut in cuts for spk in cut_speakers(cut)}
+                assert batch and not seen.intersection(batch)
+                seen.update(batch)
+                groups.append(dict(group=group.name,cuts=len(cuts),speaker_requests=len(batch),receipt_sha256=sha(receipt)))
+            if groups: covered[name]=groups
+completed_requests=sum(g['speaker_requests'] for groups in covered.values() for g in groups)
+remaining=2*requests-completed_requests
 rates = dict(earlier_groups_median=median(r['seconds'] for r in measurements if r['start'] < args.shared_from),
              shared_groups_mean=mean(r['seconds'] for r in measurements if r['start'] >= args.shared_from))
-report = dict(datasets=jobs, unique_mixtures=sum(d['mixtures'] for d in jobs.values()), first_pass_speaker_requests=requests,
-              measured_single_speaker_prefix=args.completed_prefix, shared_from=args.shared_from, groups=measurements,
+runtimes={}
+for source in sorted({r['runtime_source'] for r in measurements}):
+    durations=[r['seconds'] for r in measurements if r['runtime_source']==source]
+    runtimes[source]=dict(groups=len(durations),min_seconds=min(durations),median_seconds=median(durations),
+                          max_seconds=max(durations),estimated_remaining_hours=remaining*median(durations)/(32*3600))
+report = dict(measured_by_runtime=runtimes,datasets=jobs, unique_mixtures=sum(d['mixtures'] for d in jobs.values()), first_pass_speaker_requests=requests,
+              completed_groups=covered,completed_speaker_requests=completed_requests,measured_single_speaker_prefix=args.completed_prefix, shared_from=args.shared_from, groups=measurements,
               seconds_per_32_speaker_requests=rates, projected_remaining_speaker_requests=remaining,
               projected_days={k:remaining*v/(32*86400) for k,v in rates.items()},
               assumptions=['Uses the first pass speaker counts again for independent diarization.',
                            'Wall time from the on-device attempt command to the verified score includes loading and scoring.',
                            'One-speaker decoding time per request is extrapolated to other durations, speaker counts and batch shapes.',
                            'GPU queue waits, meeting datasets and the other models are outside this estimate.'])
-dest = base / 'evidence/inputs/dicow-mixture-runtime-estimate.json'
+dest = args.output
 dest.write_text(json.dumps(report, indent=2) + '\n')
 print(report['unique_mixtures'], requests, remaining, report['projected_days'])

@@ -1,5 +1,8 @@
 # 공식 베이스라인 재현 결과
 
+[조건별 지표와 논문 대비 차이](master_evaluation.csv) · [원인 분석](root_cause_report.md) · [조건별 공식 소스와 환경](official_protocol_manifest.json) · [실행 및 재개](reproduction_commands.md) · [미확보 자산](missing_assets.md) · [실측 연산 비용](compute_profile.md)
+
+
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [추가·갱신된 실행 기록](evidence/execution-updates.tar.gz) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->

@@ -12,6 +12,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from diarization_score_files import community_score_file, diarizen_score_file, verify_nemo_logged_score
 from diagnostic_results import export as export_diagnostics
+from publish_protocol_audit import build as publish_protocol
 from master_evaluation import evaluate as master_units, representative_table
 
 BASE=Path(__file__).resolve().parents[1]
@@ -998,6 +999,7 @@ if figure_start in updated:
 write_csv(BASE/'evidence/results.csv', rows)
 write_csv(BASE/'evidence/model-status.csv', summary)
 write_csv(BASE/'evidence/master-evaluation.csv',master)
+publish_protocol(rows,master)
 if updated!=content:
     report.write_text(updated)
 print(len(rows), 'metric rows')

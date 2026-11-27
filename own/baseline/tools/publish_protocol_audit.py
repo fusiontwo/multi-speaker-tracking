@@ -1,0 +1,291 @@
+"""Publish the condition-by-metric ledger from the registered targets and verified run exports."""
+from functools import lru_cache
+from collections import Counter, defaultdict
+import csv
+from decimal import Decimal
+import hashlib
+import io
+import json
+from pathlib import Path
+import subprocess
+from tempfile import NamedTemporaryFile
+
+from master_evaluation import EXPECTED, FIELDS
+
+base = Path(__file__).resolve().parents[1]
+ev = base/'evidence'
+root = (base/'.artifacts').resolve()
+reference_commit = 'c4eab7192'
+# The latest committed ledger preceding the requested 10:33 KST reference.
+source_files = {
+    'community': ('recipes/community_benchmark.py','community-benchmark-scorer pyannote-scorer-protocol'),
+    'diarizen': ('recipes/ami.py','diarizen-original-commands'),
+    'dicow': ('recipes/dicow_batches.py','dicow-published-targets dicow-native-batch-order'),
+    'nemotron': ('recipes/nemotron.py','nemo-paper-table1 nemo-count-region-matrix'),
+    'lseend': ('tools/verify_lseend_rosters.py','lseend-real-paper-targets lseend-paper-population lseend-ami-release-history'),
+    'moss': ('recipes/moss_release_eval.py','moss-benchmarks moss-movies-publication-versions'),
+    'spatex': ('recipes/spatex_recovered_table.py','spatex-public-asset-search spatex-checkpoint-coverage spatex-author-metrics spatex-figure2-targets'),
+    'dixtral': ('tools/dixtral_qa_native.py','dixtral-native-qa-full-protocol dixtral-asr-protocol dixtral-judge-assets'),
+    'phasecoder': ('recipes/phasecoder_locata_diagnostic.py','phase-paper-public-assets phase-checkpoint-availability phase-rsl-test-recording-conditions'),
+    'arraydps': ('recipes/arraydps_spatial_benchmark.py','arraydps-merl-originals arraydps-run-cost'),
+}
+data_files = {
+    'ami': ('locks/ami-audio.json','locks/ami-annotations.json'),
+    'aishell': ('locks/aishell4.json',), 'ali': ('evidence/inputs/community-alimeeting-channel1-pilot.json',),
+    'callhome': ('evidence/ACCESS.md',), 'dihard': ('locks/dihard-catalog.json',),
+    'notsofar': ('locks/nsf-audio.json','locks/nsf-forced.json'), 'msdwild': ('locks/msdwild-official.json','locks/msdwild-audio.json'),
+    'ramc': ('locks/ramc-split.json','evidence/inputs/ramc-native-publisher-reference.json'),
+    'vox': ('locks/voxconverse-audio.json','locks/voxconverse-refs.json'), 'ava': ('locks/ava-avd.json',),
+    'ego4d': ('evidence/inputs/community-repere-ego4d-protocols.json',),'repere':('evidence/inputs/community-repere-ego4d-protocols.json',),
+    'movies': ('locks/moss-movies.json','locks/moss-movies-original.json','evidence/inputs/moss-movies-references.json'),
+    'podcast': ('locks/moss-google.json',),'sim': ('evidence/inputs/lseend-paper-population.json',),
+    'librispeechmix':('locks/librispeechmix-test.json',),'libri2mix':('locks/librimix-test.json',),'libri3mix':('locks/librimix-test.json',),
+    'librispeech test-clean':('evidence/inputs/spatex-recovered-table-comparison.json',),
+    'locata': ('locks/locata-task3.json','evidence/inputs/phase-locata-official-clock-scores.json'),
+    'rsl':('evidence/inputs/phase-rsl-distribution.json',),'nsf-qa':('locks/nsf-qa.json',),
+    'mixer':('evidence/inputs/dixtral-asr-protocol.json',),'sms-wsj':('evidence/ARRAYDPS.md',),
+    'spatialized':('evidence/inputs/arraydps-merl-originals.json',),
+}
+failures={
+    'community': {'AVA':'The reference and evaluation windows were checked. The remaining full-score difference has no demonstrated upstream cause.',
+                  'MSD':'RTTM label serialization was isolated on 01226. The remaining corpus discrepancy is unresolved.'},
+    'diarizen': {'AISHELL':'PCM transformations were tested against the release. The residual difference has no proven author-side source.'},
+    'lseend': {'AMI':'The AMI 8 kHz author files and conversion recipe are unidentified. Controlled SoX dither changes dev speaker decisions.'},
+    'moss': {'Movies':'The two releases share the same 800 raw inputs. Native backend termination and the paper scoring implementation are under investigation.'},
+    'nemotron': {'AMI Test SDM':'Official region counts and inference logs agree. Per-recording publication predictions are unavailable.',
+                 'NOTSOFAR1 SC':'Official region counts agree with native logs. The source of the published difference is unresolved.',
+                 'NOTSOFAR1 MHM':'The 160 local records use 80 distinct headset mixtures. Author per-device mixture identity remains unverified.',
+                 'AliMeeting Test Near':'The 20 local headset mixes are distinct. The author mixing and alignment manifest is unavailable.'},
+}
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def write(path,content):
+    data=content.encode()
+    if path.exists() and path.read_bytes()==data:
+        return
+    with NamedTemporaryFile(dir=path.parent,delete=False) as stream:
+        stream.write(data)
+        tmp=Path(stream.name)
+    tmp.chmod(0o644)
+    tmp.replace(path)
+
+
+def packed(obj):
+    return json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(',',':'))
+
+
+def source_cell(r):
+    m,ds,c,k=(r[key] for key in ('model','dataset','condition','metric'))
+    if m=='community':
+        return 'Release card benchmark',ds+' '+(c if ds=='AMI test' else ''),'Community-1 DER'
+    if m=='diarizen':
+        return 'Table VIII',c,ds+' DER'
+    if m=='dicow':
+        return 'Table 1',('DiCoW v3.3, oracle' if c.startswith('oracle') else 'DiCoW v3.3, DiariZen'),ds+' tcpWER'
+    if m=='nemotron':
+        table='Table 1 and release card' if k=='DER_percent' and c!='0.64 s' else 'Release card dataset table'
+        return table,'Nemotron 3 Diarization '+c,ds+' '+k
+    if m=='lseend':
+        table=('III' if ds.startswith('Sim') else 'IV' if ds.startswith('CALLHOME') else 'VII' if ds.startswith('AMI')
+               else 'V' if ds.startswith('DIHARD II ') else 'VI')
+        return 'Table '+table,'LS-EEND / '+c,ds+' '+k
+    if m=='moss':
+        return 'Table 2',ds+' / '+k,'Ours'
+    if m=='phasecoder':
+        return ('Moving-source experiment in main text' if 'task 3' in c else 'Table 1',
+                'PhaseCoder-1.5M Small' if '1.5M' in c else 'PhaseCoder-6M Medium',ds+' '+k)
+    if m=='dixtral':
+        return ('Table 4','Dixtral QA+Summ ft',c.split(', ')[-1]) if ds.startswith('NSF-QA') else ('Table 3','QA+Summ ft',ds+' cpWER')
+    if m=='arraydps':
+        return c.split(',')[0],c.split(',')[1].strip(),k
+    assert m=='spatex'
+    if 'cue error' in c or 'Figure2' in k or (c.startswith('4ch fixed') and k=='DOA_drift_deg'):
+        return 'Figure 2','SPATEX fixed-4' if 'fixed-array training' in c else 'SPATEX variable-array',c+' '+k
+    if c.startswith('4ch fixed'):
+        return 'Table 3','SPATEX fixed-4' if 'fixed-array training' in c else 'SPATEX variable-array',k
+    if k=='reference_scale_invariant_signal_noise_ratio_i':
+        return 'Table 2','SPATEX',c+' SI-SNRi'
+    return 'Table 1','Shared (SPATEX)',c+' '+k
+
+
+def status_for(unit):
+    status=unit['status']
+    if status!='BLOCKED':
+        return status
+    ds=unit['dataset'].lower()
+    if ds.startswith(('dihard','callhome','repere','ego4d','mixer')):
+        return 'BLOCKED_ACCESS'
+    return 'BLOCKED_ASSET'
+
+
+def checkpoint(unit,releases,hub):
+    model,key=unit['model'],unit['checkpoint']
+    if 'unavailable' in key.lower() or 'unreleased' in key.lower():
+        return None,[],{}
+    name='diarizen-v2' if model=='diarizen' and key==hub['diarizen-v2']['revision'] else model
+    purposed=[r for r in releases if r['model']==name and (r['file'].endswith(('.ckpt','.bin','.npz','.nemo','.safetensors','.pt')) or name=='phasecoder')]
+    if name in ('arraydps','lseend'):
+        purposed=[r for r in purposed if r['sha256']==key]
+        revision=None
+    else:
+        revision=key
+        if name in hub:
+            assert key==hub[name]['revision']
+    if model=='diarizen':
+        purposed += [dict(r,file='embedding/'+r['file']) for r in releases if r['model']=='embedding' and r['file'].endswith('.bin')]
+    assert purposed,(model,key)
+    return revision,purposed,{r['file']:r['sha256'] for r in purposed}
+
+
+def evidence_path(value):
+    if not value: return None
+    if value.startswith('evidence/'): return value
+    candidate=base/'.artifacts/outputs'/value
+    return str(candidate.relative_to(base)) if candidate.exists() else None
+
+
+@lru_cache(None)
+def file_hash(path):
+    with (base/path).open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest()
+
+
+def build(rows,units):
+    sources=read(base/'locks/sources.json')
+    released=read(ev/'releases.json')
+    hub=read(base/'locks/hub.json')
+    papers={r['model']:r['paper_url'] for r in read(ev/'paper-versions.json')}
+    byunit=defaultdict(list)
+    for r in rows: byunit[tuple(r[k] for k in FIELDS)].append(r)
+    prefix=subprocess.check_output(['git','-C',base,'rev-parse','--show-prefix'],text=True).strip()
+    snap=subprocess.check_output(['git','-C',base,'show',reference_commit+':'+prefix+'evidence/master-evaluation.csv'],text=True)
+    baseline={tuple(r[k] for k in FIELDS):r for r in csv.DictReader(io.StringIO(snap))}
+    assert len(units)==len(byunit)==len(baseline)==149 and set(baseline)==set(byunit)
+    assert sum(r['status']=='PASS' for r in baseline.values())==20
+    nemo={(r['dataset'],r['latency']):r for r in read(ev/'inputs/nemo-count-region-matrix.json')['matrix']}
+    models={}
+    exported=[]
+    conditions={}
+    for unit in units:
+        key=tuple(unit[k] for k in FIELDS)
+        m,ck,ds,c=key
+        source=sources['ts-asr' if m=='dicow' else m]
+        condition_id=m+'-'+hashlib.sha256(packed(key).encode()).hexdigest()[:16]
+        assert condition_id not in conditions
+        rev,assets,digests=checkpoint(unit,released,hub)
+        if m not in models:
+            recipe,files=source_files[m]
+            model_sources=[f'evidence/inputs/{n}.json' for n in files.split()]
+            assert all((base/p).is_file() for p in [recipe,*model_sources])
+            models[m]=dict(repository=source['url'],commit=source['commit'],paper=papers.get(m),
+                           release_card=('https://huggingface.co/'+hub[m]['id']+'/blob/'+hub[m]['revision']+'/README.md') if m in hub else None,
+                           local_entry_point=recipe,method_evidence=model_sources,
+                           published_cells_evidence='evidence/inputs/published-cell-audit.json',
+                           checkpoint_variants={})
+        models[m]['checkpoint_variants'][ck]=dict(revision=rev,files=assets)
+        data=next((ps for name,ps in data_files.items() if ds.lower().startswith(name)),None)
+        assert data and all((base/p).is_file() for p in data),ds
+        status=status_for(unit)
+        metric_rows=byunit[key]
+        notes=list(dict.fromkeys(r['notes'] for r in metric_rows if r['notes']))
+        scope_note=next((v for prefix,v in failures.get(m,{}).items() if ds.startswith(prefix)),None)
+        if status=='PASS':
+            cause=''
+        elif scope_note:
+            cause=scope_note
+        else:
+            cause=' '.join(notes) or ('No demonstrated root cause. Full raw scoring or repetition outstanding.')
+        protocol='verified' if status=='PASS' else 'unverified'
+        dataset='verified' if status=='PASS' else 'unverified'
+        if m=='nemotron' and ds in ('AMI Test SDM','NOTSOFAR1 SC'):
+            dataset='verified_public_input'
+        if m in ('lseend','diarizen') and ds.startswith('AMI') and status!='PASS':
+            dataset='verified_source_roster'
+        refs=list(dict.fromkeys(p for r in metric_rows for k in ('evidence','independent') if (p:=evidence_path(r[k]))))
+        commands=set()
+        for p in refs:
+            folder=base/p
+            if (folder/'command.json').is_file():
+                commands.add(str((folder/'command.json').relative_to(base)))
+        lower=ds.lower()
+        split=next((name for token,name in [('few.val','few.val'),('dev+eval','dev+eval'),(' dev','dev'),('test_eval92','test_eval92'),(' eval','eval'),('test','test'),('part 2','Part 2'),('part2','Part 2'),('phase2','phase2')] if token in lower),ds)
+        if lower.startswith('notsofar') or 'dihard' in lower: split='eval'
+        if m=='moss': split={'Movies':'validation','Podcast':'validation','AliMeeting':'test','AISHELL-4':'AISHELL-4 test / collaborator validation'}[ds]
+        if m=='diarizen' and ds=='AMI SDM': split='test'
+        if m in ('dicow','dixtral') and ds.startswith(('AMI','Libri','Mixer')): split='test'
+        if ds.startswith('LibriSpeechMix'): split='test-clean'
+        if m=='spatex': split='generated test scenes from LibriSpeech test-clean'
+        data=list(data)
+        if ds.lower().startswith('ali') and m!='community':
+            data=['evidence/inputs/nemo-count-region-matrix.json'] if m=='nemotron' else (
+                ['evidence/inputs/moss-alimeeting-source-to-input.json'] if m=='moss' else ['evidence/inputs/diarizen-alimeeting-pair.json'])
+        if ds.startswith('AISHELL') and m=='moss': data+=['locks/moss-aishell.json']
+        if m=='lseend' and ds=='AMI dev': data+=['locks/ami-dev-ihm.json']
+        if m=='phasecoder' and ds.startswith('LOCATA') and 'task 3' not in c: data=['evidence/inputs/phase-static-tracked-geometry.json']
+        settings=dict(description=c,implementation=models[m]['local_entry_point'],method_sources=models[m]['method_evidence'])
+        if m=='nemotron':
+            settings.update(sample_rate_hz=16000,precision='bf16',batch_size=32,collar_seconds=0,ignore_overlap=False,chunk_left_context=0,
+                            counting_source='nemo/collections/asr/metrics/der.py::_count_speakers_in_manifest_region',
+                            streaming_source='models/nemotron/README.md in the pinned release',explicit_arguments='recipes/nemotron.py')
+            audit=nemo.get((ds,c))
+            if audit:
+                settings['raw_runs']={k:{f:v[f] for f in ('raw_environment','manifest_sha256','command_sha256','streaming','feature_budget_seconds','distinct_audio_hashes','sessions')} for k,v in audit['runs'].items()}
+        if m=='moss' and ds=='Movies':
+            settings['annotation_scope']='Same 800 raw inputs in both reference versions, one shared publication cell per metric. Keep condition IDs separate.'
+            settings['reducer_audit']='evidence/inputs/moss-normalized-release-movies.json'
+        if m=='phasecoder' and ds.startswith('RSL'): settings['implementation']='recipes/phasecoder_rsl_dev.py' if 'dev' in ds else 'recipes/phasecoder_rsl.py'
+        if m=='dicow':
+            settings['speaker_order_source']='evidence/inputs/dicow-native-batch-order.json'
+            settings['batching']='TS-ASR dataset-index enumeration and two-speaker evaluation minibatches'
+        if m=='spatex':
+            settings['paper_scene_identity']='No author manifest or seeded release at the paper duration'
+        if m=='lseend' and ds.startswith('AMI'):
+            settings['audio']='8 kHz mono; author resampling filter and original renders unresolved'
+        if m=='arraydps' and ds.startswith('Spatialized'):
+            settings.update(sample_rate_hz=8000,sampling_steps=400,trials_per_mixture=5,source='recipes/arraydps_spatial_benchmark.py')
+        if m=='dixtral' and ds.startswith('NSF'):
+            settings['batch_evidence']='evidence/inputs/dixtral-native-qa-full-protocol.json'
+        independent=str(unit['all_metrics_in_both_runs']).lower()=='true'
+        conditions[condition_id]=dict(model=m,checkpoint_key=ck,dataset=ds,split=split,condition=c,dataset_evidence=data,
+            dataset_verification=dataset,protocol_verification=protocol,command_files=sorted(commands),
+            protocol_settings=settings,dataset_evidence_sha256={p:file_hash(p) for p in data},
+            run_evidence=refs,protocol_notes=notes,status=status,previous_status=baseline[key]['status'],
+            independently_measured_all_metrics=independent,metrics={})
+        for r in metric_rows:
+            table,row,col=source_cell(r)
+            conditions[condition_id]['metrics'][r['metric']]=dict(table=table,row=row,column=col,published=float(r['published']))
+            delta=lambda field: '' if r[field] in ('',None) else str(abs(Decimal(str(r[field]))-Decimal(str(r['published']))))
+            if status=='PASS':
+                assert independent and r['absolute_tolerance'] not in ('',None)
+                assert all(float(delta(k))<=float(r['absolute_tolerance']) for k in ('observed','independent_observed'))
+            exported.append(dict(condition_id=condition_id,model=m,paper_table=table,paper_row=row,paper_column=col,
+                official_repository=source['url'],commit=source['commit'],checkpoint_key=ck,checkpoint_revision=rev,
+                checkpoint_sha256=packed(digests),dataset=ds,split=split,evaluation_condition=c,metric=r['metric'],
+                published_score=r['published'],environment_a_score=r['observed'],environment_b_score=r['independent_observed'],
+                signed_difference_a=r['delta'],signed_difference_b=r['independent_minus_published'],
+                absolute_difference_a=delta('observed'),absolute_difference_b=delta('independent_observed'),
+                allowed_tolerance=r['absolute_tolerance'],dataset_verified=dataset,protocol_verified=protocol,
+                all_metrics_measured_independently=independent,
+                independent_inference_verified='verified_official_condition' if status=='PASS' else
+                    ('two_runs_measured_see_protocol_scope' if independent else 'pending'),
+                status=status,previous_status_1033=baseline[key]['status'],root_cause=cause,evidence_path=packed(refs+data),
+                metric_notes=r['notes']))
+    assert Counter(v['model'] for v in conditions.values())==EXPECTED
+    file=io.StringIO(newline='')
+    writer=csv.DictWriter(file,fieldnames=exported[0],lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(exported)
+    write(base/'master_evaluation.csv',file.getvalue())
+    manifest=dict(reference_snapshot_commit=reference_commit,unit_key=list(FIELDS),acceptance='PROTOCOL.md',models=models,conditions=conditions)
+    write(base/'official_protocol_manifest.json',json.dumps(manifest,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
+    return conditions
+
+
+if __name__=='__main__':
+    with (ev/'results.csv').open() as metrics,(ev/'master-evaluation.csv').open() as conditions:
+        units=build(list(csv.DictReader(metrics)),list(csv.DictReader(conditions)))
+        print(len(units),Counter(r['status'] for r in units.values()))

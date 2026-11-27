@@ -58,14 +58,15 @@ def acquire(item):
     entry = dict(bytes=item['size'], blob=item['blobId'])
     if 'lfs' in item:
         entry['sha256'] = item['lfs']['sha256']
+    source_name=Path(name).relative_to(args.local_strip_prefix) if args.local_strip_prefix else Path(name)
     dest = args.output / name
     dest.parent.mkdir(parents=True, exist_ok=True)
     with dest.with_suffix(dest.suffix+'.transfer.lock').open('a') as guard:
         fcntl.flock(guard,fcntl.LOCK_EX)
         if dest.exists():
             digest = verify(dest, entry)
-        elif args.local and (args.local/name).is_file():
-            src = (args.local/name).resolve()
+        elif args.local and (args.local/source_name).is_file():
+            src = (args.local/source_name).resolve()
             digest = verify(src, entry)
             dest.symlink_to(src)
         else:
@@ -79,6 +80,7 @@ if __name__ == '__main__':
     parser.add_argument('lock',type=Path)
     parser.add_argument('output',type=Path)
     parser.add_argument('--local',type=Path)
+    parser.add_argument('--local-strip-prefix',help='Remove this directory prefix only when locating a raw input in the local source.')
     parser.add_argument('--workers',type=int,default=4)
     parser.add_argument('--only',action='append',help='Restore a named member from the same pinned release.')
     args = parser.parse_args()

@@ -4,6 +4,8 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import shutil
+from tempfile import mkdtemp
 import subprocess
 
 base = Path(__file__).resolve().parents[1]
@@ -34,6 +36,22 @@ for latency in args.latencies:
         with args.gpu_lock.open('a') as lock, (dest.parent/('.'+name+'.raw.lock')).open('a') as writer:
             fcntl.flock(lock, fcntl.LOCK_EX)
             fcntl.flock(writer, fcntl.LOCK_EX)
+            # Upstream saves its prediction tensor after completing the entire split.
+            # Retain an interrupted attempt with no durable predictions before replay.
+            if dest.is_dir() and not (dest/'predictions.pt').exists() and not any((dest/'rttm').glob('*.rttm')):
+                original_command=dest/'command.json'
+                manifest=dest/'audio.jsonl'
+                command=json.loads(original_command.read_bytes())
+                assert Path(command[0])==python and 'dataset_manifest='+str(manifest) in command
+                rows=[json.loads(line) for line in manifest.read_bytes().splitlines()]
+                assert rows and all(Path(r['audio_filepath']).is_file() and Path(r['rttm_filepath']).is_file() for r in rows)
+                archive_root=root/'outputs/interrupted-nemotron'
+                archive_root.mkdir(exist_ok=True)
+                previous=Path(mkdtemp(prefix=name+'-',dir=archive_root))
+                log=root/'logs'/(name+'.log')
+                if log.exists():shutil.copyfile(log,previous/'inference.log')
+                dest.rename(previous/'run')
+                print('Retained interrupted raw attempt',previous,flush=True)
             if not dest.exists():
                 limits = (['--cuda-memory-fraction',str(args.cuda_memory_fraction)]
                           if args.cuda_memory_fraction is not None else [])

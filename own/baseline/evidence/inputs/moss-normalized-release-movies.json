@@ -1,0 +1,276 @@
+{
+  "revision": "91d06c70b00746c0b2b84db12a318240db360f1d",
+  "scorer_sha256": {
+    "benchmarks/metrics/transcribe_diarize_metrics.py": "b7c08ddd82566d6fc754b99bb9a5024a314a9ade1eadbe14e26e56b340a1bc19",
+    "benchmarks/metrics/_format.py": "7350aed2dd3f1a4dc04e80ff51bde568834549e35c172b0b955af987d12604bf",
+    "sglang_omni/models/moss_transcribe_diarize/fast_features.py": "fd59985cbfced004839c5d83013a3dc686b310bf27a7dc56f77beb9832ffcc9d"
+  },
+  "controls": {
+    "cases": [
+      {
+        "name": "identity_swap",
+        "reference": "[S01] 你，好! [S2]A1",
+        "hypothesis": "[S8]你好[S3]a1",
+        "cer_errors": 0,
+        "cer_chars": 4,
+        "cp_errors": 0,
+        "cp_chars": 4
+      },
+      {
+        "name": "speaker_collapse",
+        "reference": "[S1]甲乙[S2]丙丁",
+        "hypothesis": "[S1]甲乙丙丁",
+        "cer_errors": 0,
+        "cer_chars": 4,
+        "cp_errors": 4,
+        "cp_chars": 4
+      },
+      {
+        "name": "boundary_swap",
+        "reference": "[S1]甲乙[S2]丙",
+        "hypothesis": "[S1]甲[S2]乙丙",
+        "cer_errors": 0,
+        "cer_chars": 3,
+        "cp_errors": 2,
+        "cp_chars": 3
+      },
+      {
+        "name": "lexical_substitution",
+        "reference": "[S1]甲乙",
+        "hypothesis": "[S1]甲丙",
+        "cer_errors": 1,
+        "cer_chars": 2,
+        "cp_errors": 1,
+        "cp_chars": 2
+      },
+      {
+        "name": "timestamp_event",
+        "reference": "[0.12][S1](笑)甲<ovl>乙</ovl>[event]",
+        "hypothesis": "[S2]甲乙",
+        "cer_errors": 0,
+        "cer_chars": 2,
+        "cp_errors": 0,
+        "cp_chars": 2
+      },
+      {
+        "name": "digits",
+        "reference": "[S1]12",
+        "hypothesis": "[S1]一二",
+        "cer_errors": 2,
+        "cer_chars": 2,
+        "cp_errors": 2,
+        "cp_chars": 2
+      },
+      {
+        "name": "unattributed_reference",
+        "reference": "甲乙",
+        "hypothesis": "丙丁",
+        "cer_errors": 2,
+        "cer_chars": 2,
+        "cp_errors": 0,
+        "cp_chars": 0
+      },
+      {
+        "name": "empty_reference",
+        "reference": "",
+        "hypothesis": "[S1]甲",
+        "cer_errors": 1,
+        "cer_chars": 0,
+        "cp_errors": 0,
+        "cp_chars": 0
+      }
+    ],
+    "aggregate": {
+      "cer_no_spk": 26.31578947368421,
+      "cp_cer": 52.94117647058824,
+      "delta_cer": 35.29411764705882,
+      "cer_no_spk_cp_valid": 17.647058823529413,
+      "cer_valid_samples": 7,
+      "cp_cer_valid_samples": 6,
+      "count": 8
+    }
+  },
+  "paired_raw_evidence_sha256": "07d2748a7d6e05b5ee2f28db07f011cc39ffce6c7ec216a4a130c3cce59e1773",
+  "runs": {
+    "moss-movies-paper": {
+      "timed": {
+        "metadata_sha256": "77991e74f4b1348d9a31d3ddae503a0a2a33e50b1813aad5460a2097ba5bc1da",
+        "before_sha256": "4f2424bb28e90a4d40a47158115618c0bc6c6c490fc211b039e74eef9a318568",
+        "before": {
+          "cer_no_spk": 8.18927164103216,
+          "cp_cer": 15.855790008897928,
+          "delta_cer": 7.666518367865768
+        },
+        "after": {
+          "cer_no_spk": 8.16543790517351,
+          "cp_cer": 15.855790008897927,
+          "delta_cer": 7.6903521037244165,
+          "cer_no_spk_cp_valid": 8.16543790517351,
+          "cer_valid_samples": 784,
+          "cp_cer_valid_samples": 784,
+          "count": 800
+        },
+        "empty_reference_errors": {
+          "audio/val_000000.flac": 0,
+          "audio/val_000051.flac": 14,
+          "audio/val_000087.flac": 0,
+          "audio/val_000103.flac": 0,
+          "audio/val_000131.flac": 1,
+          "audio/val_000133.flac": 0,
+          "audio/val_000155.flac": 0,
+          "audio/val_000203.flac": 0,
+          "audio/val_000213.flac": 0,
+          "audio/val_000222.flac": 0,
+          "audio/val_000235.flac": 0,
+          "audio/val_000237.flac": 0,
+          "audio/val_000313.flac": 0,
+          "audio/val_000318.flac": 0,
+          "audio/val_000340.flac": 0,
+          "audio/val_000371.flac": 0
+        },
+        "reference_characters": 62936,
+        "excluded_from_cp": []
+      },
+      "untimed": {
+        "metadata_sha256": "b6ef91f086c0ff8821a944cd76f98b46690210ca44b4fbf94a17f1e827eb26ff",
+        "before_sha256": "3d94d6d0bba9b0e11c5c896a197a2fe229c569fd45125987a93f3a49d38d995a",
+        "before": {
+          "cer_no_spk": 8.170303386678956,
+          "cp_cer": 14.464820962387599,
+          "delta_cer": 6.2945175757086425
+        },
+        "after": {
+          "cer_no_spk": 8.146464726729494,
+          "cp_cer": 14.464820962387599,
+          "delta_cer": 6.406384006005922,
+          "cer_no_spk_cp_valid": 8.058436956381676,
+          "cer_valid_samples": 784,
+          "cp_cer_valid_samples": 773,
+          "count": 800
+        },
+        "empty_reference_errors": {
+          "audio/val_000000.flac": 0,
+          "audio/val_000051.flac": 14,
+          "audio/val_000087.flac": 0,
+          "audio/val_000103.flac": 0,
+          "audio/val_000131.flac": 1,
+          "audio/val_000133.flac": 0,
+          "audio/val_000155.flac": 0,
+          "audio/val_000203.flac": 0,
+          "audio/val_000213.flac": 0,
+          "audio/val_000222.flac": 0,
+          "audio/val_000235.flac": 0,
+          "audio/val_000237.flac": 0,
+          "audio/val_000313.flac": 0,
+          "audio/val_000318.flac": 0,
+          "audio/val_000340.flac": 0,
+          "audio/val_000371.flac": 0
+        },
+        "reference_characters": 62923,
+        "excluded_from_cp": [
+          "audio/val_000003.flac",
+          "audio/val_000037.flac",
+          "audio/val_000128.flac",
+          "audio/val_000152.flac",
+          "audio/val_000228.flac",
+          "audio/val_000250.flac",
+          "audio/val_000322.flac",
+          "audio/val_000382.flac",
+          "audio/val_000384.flac",
+          "audio/val_000511.wav",
+          "audio/val_000783.wav"
+        ]
+      }
+    },
+    "moss-movies-independent": {
+      "timed": {
+        "metadata_sha256": "77991e74f4b1348d9a31d3ddae503a0a2a33e50b1813aad5460a2097ba5bc1da",
+        "before_sha256": "b502a2c0402c1bae608885fb964c1895973d20d44fa34358fa553413098235db",
+        "before": {
+          "cer_no_spk": 8.18927164103216,
+          "cp_cer": 15.855790008897928,
+          "delta_cer": 7.666518367865768
+        },
+        "after": {
+          "cer_no_spk": 8.16543790517351,
+          "cp_cer": 15.855790008897927,
+          "delta_cer": 7.6903521037244165,
+          "cer_no_spk_cp_valid": 8.16543790517351,
+          "cer_valid_samples": 784,
+          "cp_cer_valid_samples": 784,
+          "count": 800
+        },
+        "empty_reference_errors": {
+          "audio/val_000000.flac": 0,
+          "audio/val_000051.flac": 14,
+          "audio/val_000087.flac": 0,
+          "audio/val_000103.flac": 0,
+          "audio/val_000131.flac": 1,
+          "audio/val_000133.flac": 0,
+          "audio/val_000155.flac": 0,
+          "audio/val_000203.flac": 0,
+          "audio/val_000213.flac": 0,
+          "audio/val_000222.flac": 0,
+          "audio/val_000235.flac": 0,
+          "audio/val_000237.flac": 0,
+          "audio/val_000313.flac": 0,
+          "audio/val_000318.flac": 0,
+          "audio/val_000340.flac": 0,
+          "audio/val_000371.flac": 0
+        },
+        "reference_characters": 62936,
+        "excluded_from_cp": []
+      },
+      "untimed": {
+        "metadata_sha256": "b6ef91f086c0ff8821a944cd76f98b46690210ca44b4fbf94a17f1e827eb26ff",
+        "before_sha256": "f5ec95842667645c170dc22bd2ada90605249d8657b75441183d4921aa010317",
+        "before": {
+          "cer_no_spk": 8.170303386678956,
+          "cp_cer": 14.464820962387599,
+          "delta_cer": 6.2945175757086425
+        },
+        "after": {
+          "cer_no_spk": 8.146464726729494,
+          "cp_cer": 14.464820962387599,
+          "delta_cer": 6.406384006005922,
+          "cer_no_spk_cp_valid": 8.058436956381676,
+          "cer_valid_samples": 784,
+          "cp_cer_valid_samples": 773,
+          "count": 800
+        },
+        "empty_reference_errors": {
+          "audio/val_000000.flac": 0,
+          "audio/val_000051.flac": 14,
+          "audio/val_000087.flac": 0,
+          "audio/val_000103.flac": 0,
+          "audio/val_000131.flac": 1,
+          "audio/val_000133.flac": 0,
+          "audio/val_000155.flac": 0,
+          "audio/val_000203.flac": 0,
+          "audio/val_000213.flac": 0,
+          "audio/val_000222.flac": 0,
+          "audio/val_000235.flac": 0,
+          "audio/val_000237.flac": 0,
+          "audio/val_000313.flac": 0,
+          "audio/val_000318.flac": 0,
+          "audio/val_000340.flac": 0,
+          "audio/val_000371.flac": 0
+        },
+        "reference_characters": 62923,
+        "excluded_from_cp": [
+          "audio/val_000003.flac",
+          "audio/val_000037.flac",
+          "audio/val_000128.flac",
+          "audio/val_000152.flac",
+          "audio/val_000228.flac",
+          "audio/val_000250.flac",
+          "audio/val_000322.flac",
+          "audio/val_000382.flac",
+          "audio/val_000384.flac",
+          "audio/val_000511.wav",
+          "audio/val_000783.wav"
+        ]
+      }
+    }
+  }
+}

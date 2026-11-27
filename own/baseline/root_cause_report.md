@@ -1,0 +1,113 @@
+# 공식 성능 재현 및 불일치 감사
+
+비교 기준은 2026-11-27 10:33 KST의 20개 PASS다. 해당 시각 직전의 평가표가 들어 있는 커밋은 `c4eab7192`다. 원 논문 PDF의 SHA-256, 공식 모델 카드의 Git blob, 저자가 공개한 그림의 수치 자료로 394개 지표 셀을 다시 읽었다. 등록값과 다른 숫자는 없었다. 149개 조건에는 논문에 없는 공식 릴리스 표의 값도 포함된다. MOSS Movies의 두 정답 버전은 같은 800개 녹음과 같은 논문 셀을 사용한다. SPATEX의 14개 지표에는 사전 오차 한도가 없다. 조건 ID와 이력을 유지했다. [지표 원본 대조](evidence/inputs/published-cell-audit.json) · [전체 지표](master_evaluation.csv) · [사전 기준](PROTOCOL.md)
+
+10:33의 20개 PASS 각각에 대해 원음 및 두 환경의 독립 출력·실행 명령·점수와 SHA-256을 다시 대조했다. DiCoW는 16개 회의의 hypothesis와 단어 오류를 추가 검산했다. 기존 통과를 철회할 새 증거는 발견하지 않았다. [20개 조건별 원음 실행 감사](evidence/inputs/accepted-1033-raw-executions.json)
+
+## Nemotron 3
+
+부가 채점기가 manifest 구간에 걸치지 않는 화자까지 세었다. 공식 NeMo는 화자 구간과 평가 구간의 교집합 길이가 양수일 때만 센다. 경계에 닿는 발화 두 건과 구간 안에서 겹치는 두 화자를 넣은 회귀시험에서 기존 SCA 0%, MAE 2가 각각 100%, 0이 됐다. 동일한 RTTM 전체를 평가한 대조군의 결과와 DER은 유지됐다. 공식 함수에 같은 reference와 hypothesis annotation을 넘기도록 수정했다. [수정 코드](recipes/nemo_score.py) · [수정 전후 테스트](evidence/inputs/nemo-count-export-regression.json) · [NeMo 원본](https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/nemo/collections/asr/metrics/der.py)
+
+6개 입력 구성 × 4개 latency에서 확보한 47개 실행을 검산했다. 각 실행의 WAV, reference, 출력 RTTM, 공식 실행 로그 및 cache 설정을 대조했다. 2,976개 실행별 녹음 항목에서 수정으로 달라진 화자 수는 0개였다. AMI SDM 0.32초는 회의별 정답 여부를 단순 평균해 13/16을 얻는다. 오검출은 ES2004a(4→5), ES2004b(4→5), EN2002c(3→4)다. 같은 데이터의 0.64초에서 이 셋 중 ES2004a만 정답으로 바뀐다. NVIDIA는 0.32초에서 14/16에 해당하는 총점을 공개했다. 저자 측 회의별 결과가 없어 차이를 만든 회의를 하나로 확정할 수 없다. [24개 조건 및 전체 회의별 화자 수](evidence/inputs/nemo-count-region-matrix.json) · [추가 트랙 길이](evidence/inputs/nemo-ami-unmatched-tracks.json)
+
+NOTSOFAR 단일 마이크는 160개의 서로 다른 파형을 사용한다. 헤드셋 혼합은 두 장치 ID가 같은 회의별 원음을 가리켜 160개 행에 서로 다른 WAV가 80개다. 네 latency에 같은 제약이 걸린다. AliMeeting Near는 실제 실행 manifest에서 20개 서로 다른 혼합을 읽었다. 두 코퍼스 모두 저자의 headset 혼합 설정 확인이 남았다. 이전 NOTSOFAR headset PASS 철회는 10:33 기준 집계에 이미 반영됐다. [헤드셋 입력](evidence/inputs/nemo-nsf-headset-pair-counts.json) · [AliMeeting PCM](evidence/inputs/nemo-ali-headset-pcm.json)
+
+## MOSS-Transcribe-Diarize
+
+논문 Appendix A.2 정규화를 적용한 뒤 빈 정답을 집계하는 방식을 비교했다. 이전 구현은 빈 정답에 생성한 글자를 CER 분자에 포함했다. 공개 협력자 scorer는 해당 문항을 제외한다. 합성 8건으로 화자 순열, 화자 병합, 단어의 화자 경계 이동, 정규화와 삽입 오류를 검증했다. 두 환경의 Movies 전사 800건씩에 양쪽 reducer를 적용했다. 시간 표시 정답의 빈 문항 16건 중 두 문항에서 생성된 15글자가 CER 차이 전부를 설명한다. 기존값·새 진단값을 함께 보존했다. 공개 협력자 구현의 ΔCER는 cpCER 계산 가능 문항의 CER을 빼며, 논문의 Δcp 정의와 모집단이 달라질 수 있다. [코드](recipes/moss_text_scoring.py) · [합성 검증](evidence/inputs/moss-normalized-release-controls.json) · [원본별 결과 및 정답 버전 비교](evidence/inputs/moss-normalized-release-movies.json)
+
+| Movies 시간 표시 정답 | 논문 | 기존 | 공개 reducer + Appendix | 수정 후 논문 차이 |
+|---|---:|---:|---:|---:|
+| CER (%) | 6.36 | 8.18927 | 8.16544 | +1.80544%p |
+| cpCER (%) | 12.76 | 15.85579 | 15.85579 | +3.09579%p |
+| Δcp (%p) | 6.40 | 7.66652 | 7.69035 | +1.29035%p |
+
+어휘 오류와 화자 귀속 오류가 모두 남았다. 빈 정답 처리는 cpCER 격차를 설명하지 않는다. 생성 backend의 중단, 원 논문의 Movies 주석 및 corpus reducer 전체의 일치 여부는 미해결이다. 새 열은 저장된 전사에 대한 채점 실험이다.
+
+## PhaseCoder와 SPATEX
+
+LOCATA 주최 측 MATLAB `angdiff`를 Octave에서 호출해 9개 경계 대조와 실제 31개 녹음의 프레임을 검증했다. 분석 창 771개 중 무음 230개, 중첩 214개, 단일 화자 327개였다. 이 중 무음 출력 클래스까지 허용한 디코더가 방향을 반환한 창은 35개였다. 외부 활동 마스크를 쓴 327개와 합친 362개 각도 오차에서 최대 차이는 4.27×10⁻¹⁴° 미만이었고 10° 경계 판정은 모두 일치했다. 방위각 wrap 연산의 오류 가설을 이 자료에서 배제했다. 논문이 사용한 Task 2 녹음 14개 및 평가 프레임은 여전히 특정할 수 없다. [입력·함수 해시와 프레임 수](evidence/inputs/phase-organizer-window-errors.json) · [공식 평가 toolkit](https://github.com/cevers/sap_locata_eval/tree/2787cdabf21bc96453c0d4f3c66db9c9c9f40434)
+
+SPATEX matched 500개 생성 장면의 SI-SNRi는 14.2422 dB로 공개 14.23 dB와 +0.0122 dB 차이다. 공개 데모의 음원·위치 복원 검산과 Fig. 2 표의 대조를 보존했다. 논문 평가에 사용한 2초 장면의 원발화 offset, 생성 순서 및 대응 해시를 입증하지 못했다. 생성 장면의 점수는 공식 평가표에서 자산 차단 상태를 유지한다. [공개 자산 조사](evidence/inputs/spatex-public-asset-search.json) · [데모 역검증](evidence/inputs/spatex-recovered-demo-decodes.json)
+
+## LS-EEND와 나머지 모델
+
+LS-EEND의 공식 AMI 입력은 8 kHz다. SoX 조건에서 test와 dev의 DER 차이는 각각 +0.3701, +0.3166%p다. 개발 녹음의 대조에서 기본 dither가 바꾼 화자 결정 900개 중 889개가 dither를 끄면 원래 결정으로 돌아갔다. 저자 변환본과 필터는 확인되지 않았다. 오차가 작은 설정을 채택하지 않았다. [208개 커밋 조사](evidence/inputs/lseend-ami-release-history.json) · [개발 녹음 대조](evidence/inputs/lseend-ami-dither-decisions.json) · [공식 test step 채점](evidence/inputs/lseend-ami-upstream-sox-test.json)
+
+DiCoW AMI IHM은 공개 dataset의 녹음·화자 순서를 복원하고, 평가 로더와 동일하게 두 화자씩 배치하며 회의 경계에서도 다음 회의의 첫 화자를 이어 붙였다. 두 환경에서 89,875단어 중 오류 9,871개로 tcpWER 10.98303%였다. 이 PASS는 10:33 기준에 포함된다. [배치 구성](evidence/inputs/dicow-native-batch-order.json) · [16개 회의의 독립 결과](evidence/inputs/dicow-ami-ihm-oracle-native-paired.json)
+
+Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 확정했다. Summary가 속한 배치 1,516개는 동반 문항을 포함해 6,064개 입력이다. 개별 문항 기준 ROUGE-L 38.2755는 진단값이다. ArrayDPS는 MERL 2·3화자 각각 3,000개에 대한 400-step 분리와 5회 시행이 필요하다. 완료한 시험 파형과 비용은 별도 표에 기록했다. DiariZen·Community-1의 기간별 불일치·실행 근거는 아래 조건 ID로 조회할 수 있다. [Dixtral manifest](evidence/inputs/dixtral-native-qa-full-protocol.json) · [연산 비용](compute_profile.md) · [149개 조건별 근거](official_protocol_manifest.json)
+
+## Nemotron 독립 미통과 15개 조건
+
+차이는 환경 A 실측에서 공개값을 뺀 값이다. 화자 수 SCA와 MAE는 두 환경의 공식 로그에 대조했다. 전체 정밀도, 각 회의 ID와 두 환경의 점수는 지표 원장과 RTTM 감사 파일에 있다.
+
+| 입력 | Latency | DER 차이 (%p) | 공개 SCA → 실측 (%) | 공개 MAE → 실측 | 상태 |
+|---|---:|---:|---:|---:|---|
+| AliMeeting Test Near | 30.4 s | +0.0079 | 90.00 → 95.00 | 0.1000 → 0.0500 | PROTOCOL_UNVERIFIED |
+| AliMeeting Test Near | 1.04 s | +0.0075 | 85.00 → 85.00 | 0.1500 → 0.1500 | PROTOCOL_UNVERIFIED |
+| AliMeeting Test Near | 0.64 s | +0.0049 | 85.00 → 85.00 | 0.1500 → 0.1500 | PROTOCOL_UNVERIFIED |
+| AliMeeting Test Near | 0.32 s | -0.0035 | 80.00 → 80.00 | 0.2000 → 0.2000 | PROTOCOL_UNVERIFIED |
+| AMI Test SDM | 30.4 s | +0.2860 | 87.50 → 81.25 | 0.1250 → 0.1875 | MISMATCH |
+| AMI Test SDM | 1.04 s | +0.0630 | 87.50 → 81.25 | 0.1250 → 0.2500 | MISMATCH |
+| AMI Test SDM | 0.64 s | -0.3620 | 87.50 → 87.50 | 0.1250 → 0.1250 | MISMATCH |
+| AMI Test SDM | 0.32 s | -0.0554 | 87.50 → 81.25 | 0.1250 → 0.1875 | MISMATCH |
+| NOTSOFAR1 MHM | 30.4 s | +0.0718 | 93.75 → 93.75 | 0.0625 → 0.0625 | PROTOCOL_UNVERIFIED |
+| NOTSOFAR1 MHM | 1.04 s | -0.0767 | 79.37 → 78.75 | 0.2062 → 0.2125 | PROTOCOL_UNVERIFIED |
+| NOTSOFAR1 MHM | 0.64 s | +0.1073 | 79.37 → 80.00 | 0.2062 → 0.2000 | PROTOCOL_UNVERIFIED |
+| NOTSOFAR1 MHM | 0.32 s | +0.0498 | 74.38 → 77.50 | 0.2687 → 0.2375 | PROTOCOL_UNVERIFIED |
+| NOTSOFAR1 SC | 30.4 s | -0.0303 | 78.12 → 78.75 | 0.2188 → 0.2125 | MISMATCH |
+| NOTSOFAR1 SC | 1.04 s | +0.1269 | 60.62 → 58.75 | 0.4062 → 0.4250 | MISMATCH |
+| NOTSOFAR1 SC | 0.64 s | -0.0385 | 55.00 → 54.38 | 0.4625 → 0.4688 | MISMATCH |
+
+## 독립 미통과 조건의 추적 ID
+
+| 모델 | 데이터 | 조건 | 상태 | Condition ID |
+|---|---|---|---|---|
+| community | MSDWild few.val | collar 0, overlap included | MISMATCH | community-f71bf35e7f4007f1 |
+| community | AVA-AVD test | collar 0, overlap included | MISMATCH | community-27fdb75882f746ef |
+| nemotron | AliMeeting Test Near | 30.4 s | PROTOCOL_UNVERIFIED | nemotron-c20512e00ac555e4 |
+| nemotron | AliMeeting Test Near | 1.04 s | PROTOCOL_UNVERIFIED | nemotron-173c46a5062ec608 |
+| nemotron | AliMeeting Test Near | 0.64 s | PROTOCOL_UNVERIFIED | nemotron-b92ce2c82b19ad00 |
+| nemotron | AliMeeting Test Near | 0.32 s | PROTOCOL_UNVERIFIED | nemotron-980e9de5afcfed42 |
+| nemotron | AMI Test SDM | 30.4 s | MISMATCH | nemotron-0c2450f046c0805b |
+| nemotron | AMI Test SDM | 1.04 s | MISMATCH | nemotron-a04ce34f7f1bab65 |
+| nemotron | AMI Test SDM | 0.64 s | MISMATCH | nemotron-12d8d3e1c2ce1b05 |
+| nemotron | AMI Test SDM | 0.32 s | MISMATCH | nemotron-302d0ae782bd5f43 |
+| nemotron | NOTSOFAR1 MHM | 30.4 s | PROTOCOL_UNVERIFIED | nemotron-bd48ac285fbbaa18 |
+| nemotron | NOTSOFAR1 MHM | 1.04 s | PROTOCOL_UNVERIFIED | nemotron-c09a3916d672345b |
+| nemotron | NOTSOFAR1 MHM | 0.64 s | PROTOCOL_UNVERIFIED | nemotron-50177f91435ef301 |
+| nemotron | NOTSOFAR1 MHM | 0.32 s | PROTOCOL_UNVERIFIED | nemotron-2aa52bfe374f2a1e |
+| nemotron | NOTSOFAR1 SC | 30.4 s | MISMATCH | nemotron-d1267eb6cffa7388 |
+| nemotron | NOTSOFAR1 SC | 1.04 s | MISMATCH | nemotron-d0df10fa4fc7e939 |
+| nemotron | NOTSOFAR1 SC | 0.64 s | MISMATCH | nemotron-bb18921def635343 |
+| lseend | AMI eval | mixed headsets, 8 kHz, no median filter | MISMATCH | lseend-ebca33e78dc8f386 |
+| lseend | AMI dev | mixed headsets, 8 kHz, no median filter | MISMATCH | lseend-49fd1eb4f46c6c8c |
+| lseend | AMI test | mixed headsets, 8 kHz, oracle SAD | MISMATCH | lseend-2f8fb340db162cd2 |
+| lseend | AMI dev | mixed headsets, 8 kHz, oracle SAD | MISMATCH | lseend-352bdabdae57e8f5 |
+| diarizen | AISHELL-4 test | WavLM Large 80%, 16 s, 2-speaker overlap | MISMATCH | diarizen-c7cfeb8de7c67844 |
+| diarizen | AISHELL-4 test | WavLM Large 80%, 16 s, 4-speaker overlap | MISMATCH | diarizen-813b06cb41dc1837 |
+| spatex | LibriSpeech test-clean, 500 generated mixtures | 4ch fixed | BLOCKED_ASSET | spatex-17bb419231e73579 |
+| spatex | LibriSpeech test-clean, 500 generated mixtures | 2–8 matched | BLOCKED_ASSET | spatex-6d9b1c1a7c521169 |
+| moss | Movies | Table 2, Movies prompt | PROTOCOL_UNVERIFIED | moss-dca7381e275bdefa |
+| moss | Movies | Table 2, Movies prompt, untimed annotation | PROTOCOL_UNVERIFIED | moss-79e14296f17e27bd |
+
+## 10:33 KST 이후 조건 상태
+
+| Model | Total | Measured | Independent | Previous PASS | Current PASS | New PASS | Revoked PASS | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| community | 12 | 8 | 5 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
+| diarizen | 16 | 14 | 10 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
+| dicow | 20 | 1 | 1 | 1 | 1 | 0 | 0 | PARTIALLY_REPRODUCED |
+| nemotron | 32 | 24 | 23 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
+| lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
+| moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
+| spatex | 12 | 4 | 2 | 0 | 0 | 0 | 0 | BLOCKED |
+| dixtral | 10 | 1 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
+| phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
+| arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
+| 전체 | 149 | 59 | 47 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
+
+엄격한 통과율은 13.42%다. ArrayDPS를 제외한 9종은 20/131(15.27%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
+
+11:12 KST 재부팅 뒤 공식 배포 해시로 MSDWild 490개 WAV, RAMC 43개 녹음과 정답, VoxConverse 232개 WAV를 복구했다. 백업에서는 원본 데이터 파일만 읽었다. 이전 구현·예측을 평가에 가져오지 않았다. RAMC 압축 파일은 고정 HF LFS SHA-256과 일치했고, 각 원본 멤버는 OpenSLR origin과 별도로 대조했다. 재부팅 당시 완료된 결과 파일이 없던 Nemotron 실행은 이전 시도와 로그를 보존할 수 있도록 재개 코드를 수정했다. [RAMC 원본 멤버 검산](evidence/inputs/ramc-postboot-publisher-files.json) · [복구 구현](tools/restore_ramc_test.py)

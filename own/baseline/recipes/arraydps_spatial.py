@@ -1,5 +1,6 @@
 """Run the authors' two/three-speaker posterior sampler on a multichannel 8 kHz waveform."""
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -79,6 +80,7 @@ def main():
     parser.add_argument('--speakers', choices=(2, 3), type=int, default=2)
     parser.add_argument('--seed', type=int, required=True)
     parser.add_argument('--smoke', action='store_true', help='Use the first 8192 frames and two diffusion steps for runtime testing.')
+    parser.add_argument('--profile-steps',action='store_true',help='Record one CUDA-stream interval and host time per official sampling step.')
     variant = parser.add_mutually_exclusive_group()
     variant.add_argument('--release-guidance', action='store_true', help='Diagnose the released combined-gradient rule with the paper numeric settings.')
     variant.add_argument('--release-readme', action='store_true', help='Diagnose the published SMS-WSJ README configuration on the supplied observation.')
@@ -102,11 +104,21 @@ def main():
     device = torch.device(args.device)
     sampler = build_sampler(args.speakers, len(args.channels), steps, device)
     started = time.monotonic()
-    result, likelihood = run(sampler, audio, args.speakers, device, args.seed)
+    timing=nullcontext()
+    if args.profile_steps:
+        from arraydps_step_timing import measure_steps
+        assert device.type=='cuda'
+        timing=measure_steps(sampler)
+    with timing as profile:
+        result, likelihood = run(sampler, audio, args.speakers, device, args.seed)
     if device.type == 'cuda':
         torch.cuda.synchronize()
     inference_seconds = time.monotonic() - started
     args.output.mkdir(parents=True)
+    if profile is not None:
+        profile.update(seed=args.seed,mixture_sha256=hashlib.sha256(args.mixture.read_bytes()).hexdigest(),
+                       estimates_sha256=hashlib.sha256(result.tobytes()).hexdigest())
+        (args.output/'step-profile.json').write_text(json.dumps(profile,indent=2)+'\n')
     np.savez_compressed(args.output / 'reference_channel.npz', estimates=result)
     cfg_path = SRC / 'conf/conf_libritts_unet1d_attention_8k.yaml'
     row = dict(guidance='release combined gradient' if RELEASE_GUIDANCE else 'paper C.2 equations 57 and 58',

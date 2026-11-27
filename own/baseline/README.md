@@ -1,5 +1,8 @@
 # 공식 음성 베이스라인 재현
 
+[조건별 지표와 논문 대비 차이](master_evaluation.csv) · [원인 분석](root_cause_report.md) · [조건별 공식 소스와 환경](official_protocol_manifest.json) · [실행 및 재개](reproduction_commands.md) · [미확보 자산](missing_assets.md) · [실측 연산 비용](compute_profile.md)
+
+
 평가 단위는 모델, 체크포인트, 데이터셋과 split, 평가 조건의 조합입니다. 허용 오차와 독립 재실행 요건은 원본 오디오 평가 전에 커밋한 [판정 기준](PROTOCOL.md)에 있습니다. 모델별 소스와 모든 가중치 SHA-256은 [검증표](evidence/CATALOG.md), 초기화 전 자료 위치와 검증 결과는 [백업 기록](evidence/backup.json)에 있습니다.
 
 [10종 검증 결과](REPORT.md) · [조건별 성능 CSV](evidence/results.csv) · [단계별 측정 및 수정 기록](RUN_NOTES.md) · [로그 및 원본 출력 목록](evidence/execution-members.json)

@@ -1,0 +1,93 @@
+{
+  "revision": "91d06c70b00746c0b2b84db12a318240db360f1d",
+  "scorer_sha256": {
+    "benchmarks/metrics/transcribe_diarize_metrics.py": "b7c08ddd82566d6fc754b99bb9a5024a314a9ade1eadbe14e26e56b340a1bc19",
+    "benchmarks/metrics/_format.py": "7350aed2dd3f1a4dc04e80ff51bde568834549e35c172b0b955af987d12604bf",
+    "sglang_omni/models/moss_transcribe_diarize/fast_features.py": "fd59985cbfced004839c5d83013a3dc686b310bf27a7dc56f77beb9832ffcc9d"
+  },
+  "controls": {
+    "cases": [
+      {
+        "name": "identity_swap",
+        "reference": "[S01] 你，好! [S2]A1",
+        "hypothesis": "[S8]你好[S3]a1",
+        "cer_errors": 0,
+        "cer_chars": 4,
+        "cp_errors": 0,
+        "cp_chars": 4
+      },
+      {
+        "name": "speaker_collapse",
+        "reference": "[S1]甲乙[S2]丙丁",
+        "hypothesis": "[S1]甲乙丙丁",
+        "cer_errors": 0,
+        "cer_chars": 4,
+        "cp_errors": 4,
+        "cp_chars": 4
+      },
+      {
+        "name": "boundary_swap",
+        "reference": "[S1]甲乙[S2]丙",
+        "hypothesis": "[S1]甲[S2]乙丙",
+        "cer_errors": 0,
+        "cer_chars": 3,
+        "cp_errors": 2,
+        "cp_chars": 3
+      },
+      {
+        "name": "lexical_substitution",
+        "reference": "[S1]甲乙",
+        "hypothesis": "[S1]甲丙",
+        "cer_errors": 1,
+        "cer_chars": 2,
+        "cp_errors": 1,
+        "cp_chars": 2
+      },
+      {
+        "name": "timestamp_event",
+        "reference": "[0.12][S1](笑)甲<ovl>乙</ovl>[event]",
+        "hypothesis": "[S2]甲乙",
+        "cer_errors": 0,
+        "cer_chars": 2,
+        "cp_errors": 0,
+        "cp_chars": 2
+      },
+      {
+        "name": "digits",
+        "reference": "[S1]12",
+        "hypothesis": "[S1]一二",
+        "cer_errors": 2,
+        "cer_chars": 2,
+        "cp_errors": 2,
+        "cp_chars": 2
+      },
+      {
+        "name": "unattributed_reference",
+        "reference": "甲乙",
+        "hypothesis": "丙丁",
+        "cer_errors": 2,
+        "cer_chars": 2,
+        "cp_errors": 0,
+        "cp_chars": 0
+      },
+      {
+        "name": "empty_reference",
+        "reference": "",
+        "hypothesis": "[S1]甲",
+        "cer_errors": 1,
+        "cer_chars": 0,
+        "cp_errors": 0,
+        "cp_chars": 0
+      }
+    ],
+    "aggregate": {
+      "cer_no_spk": 26.31578947368421,
+      "cp_cer": 52.94117647058824,
+      "delta_cer": 35.29411764705882,
+      "cer_no_spk_cp_valid": 17.647058823529413,
+      "cer_valid_samples": 7,
+      "cp_cer_valid_samples": 6,
+      "count": 8
+    }
+  }
+}

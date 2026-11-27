@@ -25,11 +25,18 @@ refdir.mkdir(exist_ok=True)
 def get_ref(item):
     uid,blob=item
     dest=refdir/(uid+'.rttm')
+    stored=root/'staging/voxconverse-refs'/release['commit']/(uid+'.rttm')
+    clean_reference=root/'outputs/community-benchmark-voxconverse/protocol/truth'/(uid+'.rttm')
+    blob_id=lambda raw: hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
     if dest.exists():data=dest.read_bytes()
+    elif stored.exists():data=stored.read_bytes()
+    elif clean_reference.is_file() and blob_id(clean_reference.read_bytes())==blob:data=clean_reference.read_bytes()
     else:
         url=f"https://raw.githubusercontent.com/{release['repo']}/{release['commit']}/test/{quote(uid)}.rttm"
         res=requests.get(url,timeout=(8,30));res.raise_for_status();data=res.content
-    assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==blob
+    assert blob_id(data)==blob
+    stored.parent.mkdir(parents=True,exist_ok=True)
+    if not stored.exists():stored.write_bytes(data)
     if not dest.exists():dest.write_bytes(data)
     return uid,hashlib.sha256(data).hexdigest()
 with ThreadPoolExecutor(max_workers=8) as pool: refs=dict(pool.map(get_ref,release['rttm'].items()))

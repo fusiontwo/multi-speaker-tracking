@@ -18,6 +18,23 @@ repeat=()
 if [[ $role == independent ]]; then repeat=(--independent); fi
 
 case "$job" in
+    msdwild-reference-inputs)
+        originals="$HOME/baseline-backup-20261125-zHoBz4/relocated-original/data_external/msdwild_few_val/wav"
+        python tools/fetch_dataset.py locks/msdwild-audio.json "$root/data/msdwild" --local "$originals" --local-strip-prefix raw_wav --workers 3
+        ;;
+    ramc-inputs)
+        archive="$HOME/baseline-backup-20261125-zHoBz4/relocated-original/data_external/magicdata_ramc/test_transport/test.tar.gz"
+        options=()
+        if [[ -f $archive ]]; then options+=(--archive "$archive"); fi
+        "$data_python" tools/restore_ramc_test.py "${options[@]}"
+        ;;
+    ramc-independent)
+        python recipes/repeat_matching_units.py --wait-inputs --only diarizen-independent-ramc diarizen-v2-independent-ramc
+        ;;
+    ramc-community)
+        until python -c "import json,pathlib,sys; root=pathlib.Path('.artifacts'); rows=json.loads((root/'data/diarization-benchmarks/ramc/manifest.json').read_bytes()); sys.exit(not ((root/'outputs/ramc-restored-test/completed.json').is_file() and len(rows)==43 and all(pathlib.Path(r['file']).is_file() for r in rows)))"; do sleep 25; done
+        python tools/run_community_benchmark.py ramc --independent
+        ;;
     community-ali-primary|community-ali-independent)
         cores=2,3
         if [[ $role == independent ]]; then cores=6,7; fi
@@ -125,6 +142,7 @@ case "$job" in
         python -u tools/verify_nemo_public_runs.py --wait --publish-results
         ;;
     nemo-nsf-mhm)
+        python tools/cache_official_audio.py nsf-audio --flac
         source_dir="$base/../data/notsofar/raw/benchmark-datasets/eval_set/240825.1_eval_full_with_GT"
         if [[ -d $source_dir ]]; then python tools/restore_nsf_close.py "$source_dir"; fi
         python tools/fetch_dataset.py locks/nsf-close.json "$root/data/nsf-close" --workers 3
