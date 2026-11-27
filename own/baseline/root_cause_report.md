@@ -79,6 +79,12 @@ AISHELL-4에서 두 설치가 같은 원본 20개를 저자의 SoX 명령으로 
 
 ## MOSS-Transcribe-Diarize
 
+Movies의 시간 표시 정답을 배포한 두 revision에서 원음 800개가 모두 같은 SHA-256을 가졌다. 7월 5일판과 6일판의 정답은 67개가 달랐고, 논문 부록 A.2를 적용한 뒤에도 44개에서 내용이 달랐다. 두 환경의 원음 전사를 고정하고 원장과 같은 CER 집계를 쓰면 정답 교체로 CER는 8.46630→8.18927%, cpCER는 16.15543→15.85579%로 바뀐다. cpCER 집계 가능 문항은 796→784개였다. 공개 협력자 reducer의 빈 정답 제외 규칙까지 쓰면 현행 CER는 8.16544%다. 논문에서 사용한 정확한 주석 revision은 확인되지 않았다. [양쪽 배포 트리와 800개 원음·전사·채점 기록](evidence/inputs/moss-evaluation-label-history.json) · [Movies 정답 변경](https://huggingface.co/datasets/zhaochenyang20/movies800time/commit/382168daa4e9d764318a20c1365fd0af0d00d785)
+
+정규화 결과가 달라진 첫 녹음 `val_000035`의 구버전에는 닫히지 않은 화자 태그가 있었다. 논문의 대괄호 제거식이 이 태그부터 뒤쪽 시각 표식까지 삭제했다. 같은 전사에서 구버전의 CER·cpCER 오류는 각각 50/85자였다. 닫는 괄호 한 글자만 삽입한 대조에서는 CER 0/135자, cpCER 86/135자였다. 배포자가 문구와 화자 귀속도 바꾼 6일판에서는 각각 7/128자였다. 이 사례의 정답 오류가 어휘 점수와 화자별 점수에 미치는 영향을 분리했으며, 인위적으로 괄호를 삽입한 정답은 연구 점수에 사용하지 않았다. [최소 대조 세 조건과 고정된 전사 해시](evidence/inputs/moss-evaluation-label-history-pilot.json)
+
+Podcast도 두 배포 revision에서 원음 25편의 SHA-256이 같았다. 화자 표기 형식은 25편 모두 바뀌었고 정규화한 어휘와 순열을 허용한 화자별 문자열은 모두 같았다. 고정된 환경 A 전사의 CER와 cpCER는 두 revision 모두 31.73456%와 32.58155%였다. 이 주석 변경이 설명하는 차이는 두 지표 모두 0%p다. [25편의 분자·분모와 revision](evidence/inputs/moss-evaluation-label-history.json) · [Podcast 화자 표기 수정](https://huggingface.co/datasets/zhaochenyang20/googletime/commit/d40e47cd9b8eff129a97982c47ec5cd777856f26)
+
 공개 순서의 AliMeeting 10/20과 AISHELL-4 10/20을 두 환경의 원음 추론과 대조했다. 동일하게 생성한 토큰 수는 환경당 각각 262,123개와 133,781개다. 해당 10개 회의에서 양쪽의 원배포 scorer CER/cpCER는 각각 27.40898%/21.79148%와 12.25594%/13.58096%였다. 두 전체 분할의 공식 점수는 아직 없다. [AliMeeting 검산](evidence/inputs/moss-alimeeting-first-10-pair.json) · [AISHELL-4 검산](evidence/inputs/moss-aishell-original-first-10-pair.json)
 
 Podcast 배포본 25편 중 22편에서 예측의 마지막 세 단어가 정답에 정확히 한 번 등장했다. 그 가운데 17편은 해당 정답 발화 뒤에 60초 이상이 남아 있었다. 여섯 단어로 검사하면 각각 20편과 15편이다. 첫 녹음의 마지막 예측 시각은 2,063.77초였고 고유한 마지막 세 단어가 나온 정답 발화는 2,063.949초에 끝났다. 마지막 정답 시각은 2,957.94초였다. A와 B의 원문은 같았고 B는 65,536토큰 한도에서 16,347토큰째 EOS를 냈다. 동일한 checkpoint로 그 경계 직전·직후 원음에서 정답 네 발화씩을 잘라 실제 추론한 결과, 정답과 연속으로 일치한 가장 긴 구간은 21단어와 12단어였다. 첫 녹음에서는 후속 발화가 남은 상태에서 장시간 추론이 종료돼 전사가 누락됐다. 발화 단위 재추론은 원인 확인에만 사용했다. 25편 전체 A의 CER 31.7346%, cpCER 32.5816%는 그대로다. [25편 종결 단어와 두 원음 대조](evidence/inputs/moss-podcast-stop-control.json)
@@ -238,6 +244,8 @@ ArrayDPS 재시작 검사가 파형 해시와 seed는 확인하면서 어느 설
 공개 파일의 실제 길이(44,100 Hz에서 98,247샘플)는 겹치지 않는 250 ms 프레임 최대 8개다. 나머지 25,919개 녹음의 추론 및 네 WebRTC 발화 마스크를 각각 고정했다. 이 8개를 모두 추가 오답으로 처리해도 조건부 방향 추정 Acc@10의 하한은 모드별 97.6346%, 97.6478%, 98.3750%, 99.4674%다. 공개값 95.54%의 사전 허용 범위에 도달하려면 각각 오답 프레임이 최소 3,348개, 3,300개, 3,430개, 1,376개 더 필요하다. 공개 파일과 길이가 같은 한 건의 누락만으로는 이 진단 차이를 설명할 수 없다. 저자의 원래 4채널 녹음 길이와 실제 평가 마스크는 미확인이다. [공개 원음·양쪽 결과에서 계산한 범위](evidence/inputs/phase-rsl-stereo-coverage-bounds.json)
 
 ## DiCoW AMI SDM 추정 화자 독립 재현
+
+AMI IHM-mix 추정 화자 조건에서도 A와 B가 별도 설치에서 원음 16개를 각각 처리했다. 두 RTTM의 모든 14,283개 발화 구간에 대해 화자·시작·길이·채널을 공식 변환기의 출력과 비교했다. 압축을 푼 두 manifest가 바이트 단위로 같았고, 디코더에 입력되는 두 화자씩 37개 배치의 순서도 같았다. 이 검사는 전사 전 단계까지의 검증이다. [원음·RTTM·디코더 입력 해시](evidence/inputs/dicow-ihm-direct-diarization-pair.json)
 
 18:52 KST에 환경 B가 교정된 화자 구간으로 16개 회의를 모두 마쳤다. A와 B가 각각 원음에서 생성한 전사 16개가 바이트 단위로 일치했다. 양쪽 모두 89,875단어에서 삽입 3,660개, 삭제 7,198개, 치환 5,842개로 오류가 16,700개였다. 양쪽의 공식 EMMA 채점과 TS-ASR 채점이 일치한다. tcpWER 18.581363%는 공개 18.6%와 −0.018637%p 차이로 사전 허용 오차 ±0.1%p 안에 들었다. 교정 전 18.191933%였으며, 화자 재매핑을 제거하자 두 환경 모두 순증한 단어 오류가 350개였다. 정답 화자 조건 두 개의 기존 판정도 유지됐다. [두 원음 실행의 회의별 전사·오류·모델 해시](evidence/inputs/dicow-ami-sdm-diar-direct-native-paired.json) · [독립 환경 수정 전후](evidence/inputs/dicow-direct-sdm-independent-full.json) · [공식 EMMA 교차 채점](evidence/inputs/dicow-independent-ami-sdm-diar-direct-native-all-emma-score.json)
 

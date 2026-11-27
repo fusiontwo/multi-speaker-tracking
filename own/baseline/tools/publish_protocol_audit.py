@@ -315,6 +315,8 @@ def build(rows,units):
             data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-11-pair.json'])
         if ds=='AliMeeting' and m=='moss':
             data.append('evidence/inputs/moss-alimeeting-first-10-pair.json')
+        if m=='moss' and (ds=='Podcast' or (ds=='Movies' and 'untimed' not in c)):
+            data.append('evidence/inputs/moss-evaluation-label-history.json')
         if ds=='NSF-QA eval' and m=='dixtral':
             data.extend(['evidence/inputs/dixtral-native-qa-progress-836-900.json',
                          'evidence/inputs/dixtral-native-qa-paired-836.json'])
@@ -406,6 +408,8 @@ def build(rows,units):
                 data.append('evidence/inputs/dicow-direct-predicted-ids.json')
                 data.append('evidence/inputs/dicow-diar-scripts-at-submission.json')
                 data.append('evidence/inputs/dicow-direct-predicted-roster.json')
+                if ds=='AMI IHM-mix':
+                    data.append('evidence/inputs/dicow-ihm-direct-diarization-pair.json')
                 if ds=='AMI SDM':
                     data.append('evidence/inputs/dicow-direct-encoder-control.json')
                     for stage in ('primary-prefix-6','primary-full','independent-full'):

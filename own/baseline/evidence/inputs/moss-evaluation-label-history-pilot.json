@@ -1,0 +1,401 @@
+{
+  "scope": "Same original raw-audio inference and scorer per condition. Only the released reference revision changes. Movies compares transcripts from two installations. Podcast uses the completed primary run. The collaborator dataset does not identify which annotation the paper evaluated.",
+  "scorer": {
+    "url": "https://github.com/sgl-project/sglang-omni",
+    "revision": "91d06c70b00746c0b2b84db12a318240db360f1d",
+    "files": {
+      "benchmarks/metrics/transcribe_diarize_metrics.py": "b7c08ddd82566d6fc754b99bb9a5024a314a9ade1eadbe14e26e56b340a1bc19",
+      "benchmarks/metrics/_format.py": "7350aed2dd3f1a4dc04e80ff51bde568834549e35c172b0b955af987d12604bf",
+      "sglang_omni/models/moss_transcribe_diarize/fast_features.py": "fd59985cbfced004839c5d83013a3dc686b310bf27a7dc56f77beb9832ffcc9d"
+    }
+  },
+  "corpora": {
+    "movies": {
+      "source": {
+        "repo": "zhaochenyang20/movies800time",
+        "history_url": "https://huggingface.co/api/datasets/zhaochenyang20/movies800time/commits/382168daa4e9d764318a20c1365fd0af0d00d785",
+        "history_sha256": "b8c4aa66e17e3be1b18551269bdd9cc380b1bffeaec2e430787af45cc8f4b5a6",
+        "revisions": [
+          {
+            "revision": "382168daa4e9d764318a20c1365fd0af0d00d785",
+            "date": "2026-07-06T06:35:21.000Z",
+            "title": "Refresh movies800time labels from updated JSONL",
+            "tree_sha256": "781ccdf136901bc0e1b0bdc3c9dbd1c054de859e6dc5daaf49bf686b9e765691",
+            "audio_files": 800,
+            "url": "https://huggingface.co/datasets/zhaochenyang20/movies800time/resolve/382168daa4e9d764318a20c1365fd0af0d00d785/validation/metadata.jsonl",
+            "metadata_sha256": "77991e74f4b1348d9a31d3ddae503a0a2a33e50b1813aad5460a2097ba5bc1da",
+            "metadata_git_blob": "1bad0ad5f73549398161df4f6e21bb333ba8af8c"
+          },
+          {
+            "revision": "b07567deb0c0e77e83a877c06da3766259eff281",
+            "date": "2026-07-05T17:23:11.000Z",
+            "title": "Upload movies800time validation audiofolder dataset",
+            "tree_sha256": "18ba23e41c102e5632a79e4089b37cebdfbde3280fe970c8fdb5f7fffcf3cd05",
+            "audio_files": 800,
+            "url": "https://huggingface.co/datasets/zhaochenyang20/movies800time/resolve/b07567deb0c0e77e83a877c06da3766259eff281/validation/metadata.jsonl",
+            "metadata_sha256": "4e26164f6977d055b143c991fb84a4e8aa2a9dfcb17b967507b15ae14ce7eb44",
+            "metadata_git_blob": "a617f39bcdbe6e40d1f942312fd31a5937379587"
+          },
+          {
+            "revision": "1e0fff41588e8c56c22e445d4826ef69001901a4",
+            "date": "2026-07-05T17:22:45.000Z",
+            "title": "initial commit",
+            "tree_sha256": "afe030eee15fd4df01c97bac691633d7c12a576479defcdf9655b38777f13d37",
+            "audio_files": 0
+          }
+        ],
+        "audio_manifest_sha256": "3aedede5a7540e32f875df4c7f93387bfafbf571c5676a8c7062eb1593e2c718"
+      },
+      "available": 800,
+      "examined": 3,
+      "available_changed_metadata": 67,
+      "changed_text": 1,
+      "changed_speaker_streams": 1,
+      "run_score_sha256": {
+        "moss-movies-paper": "4f2424bb28e90a4d40a47158115618c0bc6c6c490fc211b039e74eef9a318568",
+        "moss-movies-independent": "b502a2c0402c1bae608885fb964c1895973d20d44fa34358fa553413098235db"
+      },
+      "aggregate": {
+        "before": {
+          "totals": {
+            "cer_errors": 52,
+            "cer_chars": 141,
+            "cp_errors": 52,
+            "cp_chars": 141,
+            "cp_valid": 2
+          },
+          "cer_percent": 36.87943262411348,
+          "cp_percent": 36.87943262411348,
+          "release_eligible_CER_percent": 36.87943262411348,
+          "delta_cp_pp": 0.0,
+          "eligible_audio_duration_s": {
+            "minimum": 13.632,
+            "maximum": 17.9626875,
+            "mean": 15.79734375
+          }
+        },
+        "after": {
+          "totals": {
+            "cer_errors": 9,
+            "cer_chars": 184,
+            "cp_errors": 9,
+            "cp_chars": 184,
+            "cp_valid": 2
+          },
+          "cer_percent": 4.891304347826087,
+          "cp_percent": 4.891304347826087,
+          "release_eligible_CER_percent": 4.891304347826087,
+          "delta_cp_pp": 0.0,
+          "eligible_audio_duration_s": {
+            "minimum": 13.632,
+            "maximum": 17.9626875,
+            "mean": 15.79734375
+          }
+        }
+      },
+      "changes": {
+        "text": {
+          "count": 1,
+          "delta_counts": {
+            "cer_errors": -43,
+            "cer_chars": 43,
+            "cp_errors": -43,
+            "cp_chars": 43
+          }
+        },
+        "speaker_streams": {
+          "count": 1,
+          "delta_counts": {
+            "cer_errors": -43,
+            "cer_chars": 43,
+            "cp_errors": -43,
+            "cp_chars": 43
+          }
+        },
+        "raw_annotation": {
+          "count": 2,
+          "delta_counts": {
+            "cer_errors": -43,
+            "cer_chars": 43,
+            "cp_errors": -43,
+            "cp_chars": 43
+          }
+        }
+      },
+      "first_edited_markup_control": {
+        "sample": "audio/val_000035.flac",
+        "selection": "First reference whose normalized content changed, before reading predictions",
+        "intervention": "Insert only the closing bracket after the malformed speaker label in the older reference",
+        "tag": "[S2",
+        "character_offset": 103,
+        "paper": "https://arxiv.org/src/2601.01554v7",
+        "tex_sha256": "d4a511ca600039b307ffbb082d247d2948754193ee563b41b33243a00f536e98",
+        "prediction_sha256": "4fe3b3d382f11386399812e2cf8536cbf1811eb632f6e10322e76593d43e5295",
+        "cases": {
+          "published_before": {
+            "reference_sha256": "5b793898a5f727ad884e058445f1dfff406d0952723e405cfa981c6f91031fb8",
+            "appendix_sha256": "19442d6c2c5444fa4d6018e2be18936c00001e54e2e07087f8cd7d31f1beb902",
+            "cer_errors": 50,
+            "cer_chars": 85,
+            "cp_errors": 50,
+            "cp_chars": 85,
+            "cp_valid": true
+          },
+          "one_bracket_inserted": {
+            "reference_sha256": "9b7430577ebb1f06117190269243e65f17d0ce68d32ac36c6572c030482aabfb",
+            "appendix_sha256": "a7b53d31255759b247c818145e836ea136f5390aaafc726f21c3f9343575319e",
+            "cer_errors": 0,
+            "cer_chars": 135,
+            "cp_errors": 86,
+            "cp_chars": 135,
+            "cp_valid": true
+          },
+          "published_after": {
+            "reference_sha256": "91de90fca9c11741a08777bfef4cfb96a3407f91606dce8d3f47485fd9a517f8",
+            "appendix_sha256": "a39d380c1a7687b0b8ebcee45588fd09892daf2bead14b524f5c4da04570ed62",
+            "cer_errors": 7,
+            "cer_chars": 128,
+            "cp_errors": 7,
+            "cp_chars": 128,
+            "cp_valid": true
+          }
+        }
+      },
+      "cp_eligibility": {
+        "False_to_False": 1,
+        "True_to_True": 2
+      },
+      "recordings": {
+        "audio/val_000014.flac": {
+          "audio_sha256": "2f699c35be51ac6710902e087284b42ceee6dd0c4aa9aeb3bc5e9f9cb781f3eb",
+          "duration_s": 17.9626875,
+          "receipt_sha256": {
+            "moss-movies-paper": "af6c0606cc218c8f6b8deb1394b04af2f592267a5baa7056d58c800ba55f391f",
+            "moss-movies-independent": "f45272cea0b2372d9a3f33139cd8a4abc0111d4164a8ebf7f966971c1c3df009"
+          },
+          "transcript_sha256": "dac5e5390c0c61236e0f5e155f212472068698d1b4dd49e9bd3912fbb48ffa7e",
+          "old_reference_sha256": "a5ecc829a9c528da36286ebca90e010bd2ec3091f18e4ff5010d7ad3c5228c24",
+          "current_reference_sha256": "c828f1d795ff2eb311ff8b0cf15964df6c79865ef76b84f3f1258b2c9f6137ff",
+          "changed_raw": true,
+          "changed_text": false,
+          "changed_speaker_streams": false,
+          "before": {
+            "cer_errors": 2,
+            "cer_chars": 56,
+            "cp_errors": 2,
+            "cp_chars": 56,
+            "cp_valid": true
+          },
+          "after": {
+            "cer_errors": 2,
+            "cer_chars": 56,
+            "cp_errors": 2,
+            "cp_chars": 56,
+            "cp_valid": true
+          }
+        },
+        "audio/val_000000.flac": {
+          "audio_sha256": "1f5b820b2584bbd457e7eaf1a0f10c4189f05a4da680b49b28e33bf2e4dbc7e5",
+          "duration_s": 12.416,
+          "receipt_sha256": {
+            "moss-movies-paper": "e7f09e3f4ec9dd40d6e0e0f7aa88e602214e27f95708941f47a7f970cb59ef66",
+            "moss-movies-independent": "3770b204d7198a342e6feb6b980e9d8f8c35559597943633fa336185f55b49c3"
+          },
+          "transcript_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "old_reference_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "current_reference_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "changed_raw": false,
+          "changed_text": false,
+          "changed_speaker_streams": false,
+          "before": {
+            "cer_errors": 0,
+            "cer_chars": 0,
+            "cp_errors": 0,
+            "cp_chars": 0,
+            "cp_valid": false
+          },
+          "after": {
+            "cer_errors": 0,
+            "cer_chars": 0,
+            "cp_errors": 0,
+            "cp_chars": 0,
+            "cp_valid": false
+          }
+        },
+        "audio/val_000035.flac": {
+          "audio_sha256": "f95c23785776dc9622e41b282c581a207118548896a89c65874247c9fe32ea63",
+          "duration_s": 13.632,
+          "receipt_sha256": {
+            "moss-movies-paper": "6b7467668e8c4b84343561474be3760ccbcceb9105efd714307f8a71a5354fd5",
+            "moss-movies-independent": "74928bbc074d65be5c32fe19016993be9fa1a5d1a135e88a7fd934fad5a1f3cc"
+          },
+          "transcript_sha256": "4fe3b3d382f11386399812e2cf8536cbf1811eb632f6e10322e76593d43e5295",
+          "old_reference_sha256": "5b793898a5f727ad884e058445f1dfff406d0952723e405cfa981c6f91031fb8",
+          "current_reference_sha256": "91de90fca9c11741a08777bfef4cfb96a3407f91606dce8d3f47485fd9a517f8",
+          "changed_raw": true,
+          "changed_text": true,
+          "changed_speaker_streams": true,
+          "before": {
+            "cer_errors": 50,
+            "cer_chars": 85,
+            "cp_errors": 50,
+            "cp_chars": 85,
+            "cp_valid": true
+          },
+          "after": {
+            "cer_errors": 7,
+            "cer_chars": 128,
+            "cp_errors": 7,
+            "cp_chars": 128,
+            "cp_valid": true
+          }
+        }
+      }
+    },
+    "google": {
+      "source": {
+        "repo": "zhaochenyang20/googletime",
+        "history_url": "https://huggingface.co/api/datasets/zhaochenyang20/googletime/commits/d40e47cd9b8eff129a97982c47ec5cd777856f26",
+        "history_sha256": "3f9041e05f9734ce8ed9d2f0f0a34016bd28d999a8e552384ee82c0030af5aa1",
+        "revisions": [
+          {
+            "revision": "d40e47cd9b8eff129a97982c47ec5cd777856f26",
+            "date": "2026-07-21T07:05:26.000Z",
+            "title": "Update metadata with completed speaker tags",
+            "tree_sha256": "9ccba4e14d632cd67d6742a987fe3a2d8c892161f53d3839f39f769e8bb9f8fc",
+            "audio_files": 25,
+            "url": "https://huggingface.co/datasets/zhaochenyang20/googletime/resolve/d40e47cd9b8eff129a97982c47ec5cd777856f26/validation/metadata.jsonl",
+            "metadata_sha256": "b4e7c115a705b42e22ba26e6ae45da5a1fb754136bc07462190b3362276db2d1",
+            "metadata_git_blob": "79175a89a8727d6e1d3a52de6686a360c8a71c04"
+          },
+          {
+            "revision": "de30ff46354cda86b9de5e71605e07dbcbc49b3a",
+            "date": "2026-07-21T06:15:46.000Z",
+            "title": "Add files using upload-large-folder tool",
+            "tree_sha256": "520c3720254ca9cf6f2d8c7556cfd3b9ddf63a6e2cbc7e8c7fc0e83b2acd2eb4",
+            "audio_files": 25,
+            "url": "https://huggingface.co/datasets/zhaochenyang20/googletime/resolve/de30ff46354cda86b9de5e71605e07dbcbc49b3a/validation/metadata.jsonl",
+            "metadata_sha256": "07afd6dd3da648bf1572c5bd53f24faa66d3f626adbc76e5b25c53a558099e0e",
+            "metadata_git_blob": "d9ecb9877b364fd79647eba1e871985655a948db"
+          },
+          {
+            "revision": "004140c13300293384a66a62d954f82289d77073",
+            "date": "2026-07-21T06:07:16.000Z",
+            "title": "initial commit",
+            "tree_sha256": "1beb04076123025d5172dbdd5d1a88493f99f170ac02ad912a2888c82140d552",
+            "audio_files": 0
+          }
+        ],
+        "audio_manifest_sha256": "35a92b1a562aadf9a93d70cd8d49bbd2fd9c89f50c6b9609a5366ff2cf025e64"
+      },
+      "available": 25,
+      "examined": 1,
+      "available_changed_metadata": 25,
+      "changed_text": 0,
+      "changed_speaker_streams": 0,
+      "run_score_sha256": {
+        "moss-google": "847880fc8f1c5e2a655e1ee747c1bc546000cef0f169155e78375b0a98873eb5"
+      },
+      "aggregate": {
+        "before": {
+          "totals": {
+            "cer_errors": 12426,
+            "cer_chars": 34248,
+            "cp_errors": 12549,
+            "cp_chars": 34248,
+            "cp_valid": 1
+          },
+          "cer_percent": 36.28241065171689,
+          "cp_percent": 36.64155571128241,
+          "release_eligible_CER_percent": 36.28241065171689,
+          "delta_cp_pp": 0.35914505956552034,
+          "eligible_audio_duration_s": {
+            "minimum": 2962.7946875,
+            "maximum": 2962.7946875,
+            "mean": 2962.7946875
+          }
+        },
+        "after": {
+          "totals": {
+            "cer_errors": 12426,
+            "cer_chars": 34248,
+            "cp_errors": 12549,
+            "cp_chars": 34248,
+            "cp_valid": 1
+          },
+          "cer_percent": 36.28241065171689,
+          "cp_percent": 36.64155571128241,
+          "release_eligible_CER_percent": 36.28241065171689,
+          "delta_cp_pp": 0.35914505956552034,
+          "eligible_audio_duration_s": {
+            "minimum": 2962.7946875,
+            "maximum": 2962.7946875,
+            "mean": 2962.7946875
+          }
+        }
+      },
+      "changes": {
+        "text": {
+          "count": 0,
+          "delta_counts": {
+            "cer_errors": 0,
+            "cer_chars": 0,
+            "cp_errors": 0,
+            "cp_chars": 0
+          }
+        },
+        "speaker_streams": {
+          "count": 0,
+          "delta_counts": {
+            "cer_errors": 0,
+            "cer_chars": 0,
+            "cp_errors": 0,
+            "cp_chars": 0
+          }
+        },
+        "raw_annotation": {
+          "count": 1,
+          "delta_counts": {
+            "cer_errors": 0,
+            "cer_chars": 0,
+            "cp_errors": 0,
+            "cp_chars": 0
+          }
+        }
+      },
+      "first_edited_markup_control": {},
+      "cp_eligibility": {
+        "True_to_True": 1
+      },
+      "recordings": {
+        "audio/val_000000.wav": {
+          "audio_sha256": "1066f9b0313a91929c099cc41ece2a90195d4651dd2f9fea078806a4d70883e6",
+          "duration_s": 2962.7946875,
+          "receipt_sha256": {
+            "moss-google": "e9a810ed6bc3f05be57ed3c466e4ec2eef98cf596030bbdaddbb266d6f5bb294"
+          },
+          "transcript_sha256": "7174ce835937a361025d0e6cf17c5e0fc78093f97c67ecc56ee6d58c18409cc5",
+          "old_reference_sha256": "92cb6d4032186add63214e595b1a1fe85d84f1e510d47e89796bc907656ab324",
+          "current_reference_sha256": "ee9a53bb3816d4bf82379b5d5ae17ce388c3291b91659c5ecadf548876a9b606",
+          "changed_raw": true,
+          "changed_text": false,
+          "changed_speaker_streams": false,
+          "before": {
+            "cer_errors": 12426,
+            "cer_chars": 34248,
+            "cp_errors": 12549,
+            "cp_chars": 34248,
+            "cp_valid": true
+          },
+          "after": {
+            "cer_errors": 12426,
+            "cer_chars": 34248,
+            "cp_errors": 12549,
+            "cp_chars": 34248,
+            "cp_valid": true
+          }
+        }
+      }
+    }
+  }
+}

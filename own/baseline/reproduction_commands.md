@@ -443,3 +443,13 @@ Dixtral의 LibriSpeechMix 단일 화자 원문·채점 검사는 `.artifacts/env
 ## 장면별 원본 CSV와 문항별 실행 검산
 
 `python tools/verify_spatex_source_exports.py`는 고정된 저자 소스에서 모든 과거 CSV를 읽고 원본 상세 파일의 SHA-256과 대조한다. `python tools/dixtral_qa_native.py audit-progress`는 환경별로 완료한 네 문항 배치를 검산하고, `python tools/verify_dixtral_staged_pair.py --completed-groups`는 양쪽의 공통 배치에서 실제 답변을 비교한다.
+
+## MOSS 정답 배포 이력 및 DiCoW IHM 원음 검산
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/env/moss/bin/python tools/verify_moss_label_revisions.py --acquire --pilot
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/env/moss/bin/python tools/verify_moss_label_revisions.py
+python tools/verify_dicow_ihm_diarization_pair.py
+```
+
+첫 명령은 잠긴 revision의 배포 트리와 metadata를 받아 최소 사례를 검산한다. 두 번째는 저장된 전사를 고정하고 두 배포본의 원음 825개와 정답 차이를 전수 대조한다. 세 번째는 완료된 독립 화자 분할에서 AMI IHM-mix 원음 16개, RTTM과 추정 화자 디코더 입력을 검산한다. [MOSS 녹음별 결과](evidence/inputs/moss-evaluation-label-history.json) · [DiCoW 입력 비교](evidence/inputs/dicow-ihm-direct-diarization-pair.json)
