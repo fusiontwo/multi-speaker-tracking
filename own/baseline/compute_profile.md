@@ -13,6 +13,8 @@
 
 일곱 혼합음 분할은 원본 혼합음 19,860개, 첫 환경 화자 요청 83,885개다. 두 환경 완료 그룹에서 화자 요청 2,048개를 검증했다. 동일한 두 번째 환경 화자 수를 가정하면 165,722개가 남는다. 측정 그룹의 명령 시작부터 완료까지 합계는 0.883시간이다. 발화 길이·beam 활성도·다화자 batch·GPU 경합이 달라 전체 완료일은 확정할 수 없다. [조건별 기록](evidence/inputs/dicow-cost-1033-followup.json)
 
+후속 집계에서는 첫 환경의 단일 화자 736개까지 확인했다. 일곱 분할과 두 환경에서 완성된 화자 요청은 총 2,368개이고 165,402개가 남았다. CUDA 단일 화자 A의 9개 그룹 중앙값은 32요청당 23.64초로, 이를 전 조건에 단순 외삽하면 33.94시간이다. 같은 원본 분할의 독립 환경 CUDA 288요청은 평균 0.673초/요청, Libri2Mix noisy 두 화자 A의 CUDA 448요청은 0.498초/요청이었다. 각 분할에서 실제로 끝낸 그룹의 로딩·추론·채점 시간 합은 1.354시간이다. 3화자 및 긴 회의의 처리량은 이 두 값으로 확정할 수 없다. [환경·데이터·mask별 실측](evidence/inputs/dicow-cost-postboot-736.json)
+
 고정 원음 대조에서 AMI는 14.5581→6.5601초, LibriSpeechMix는 14.2516→4.9762초였다. 실데이터 CTC 상태와 최종 출력·점수의 동등성을 확인했다. CUDA 재귀 구현의 최대 할당 메모리는 두 대조에서 각각 5.22 GiB, 5.21 GiB였다. [출력 동등성](evidence/inputs/dicow-cuda-ctc-raw-pilots.json)
 
 ## ArrayDPS
@@ -46,3 +48,5 @@ PID의 Python 실행 파일과 GPU UUID를 대조했다. 한 실행의 시작·�
 ## 혼합음 STFT 중복 연산의 검증
 
 ArrayDPS의 FCP는 같은 고정 관측 혼합음의 복소 STFT와 inverse power를 여러 gradient 호출에서 다시 계산한다. 공식 FCP 파일의 Git blob과 작업 복사본을 대조하고, 후보 패치는 격리한 복사본에만 적용했다. MERL의 첫 2화자 원음 35,269프레임과 첫 3화자 원음 44,920프레임에서 실제 평가의 512/64 FFT·hop, 과거 13탭, 정규화 0.002를 사용했다. 초기 필터 계산, 고정 필터 사용, 필터 재추정 세 단계에서 STFT 호출이 각각의 원음당 6→4회, inverse power가 2→1회가 됐다. CPU에서 두 필터 모드의 복소 필터·채널별 출력·전체 채널 gradient·참조 채널 gradient 16개가 비트 단위로 일치했다. GPU와 400단계 종단 검증 전까지 이 변경은 연구용 후보 패치다. [전체 파형별 결과](evidence/inputs/arraydps-mixture-stft-cache-cpu.json) · [후보 패치](patches/arraydps-fcp-prepared-mixture.patch)
+
+기본 CUDA 설정에서 후보 패치가 공식 FCP의 비트 일치 검사를 통과하지 못했다. 2·3화자 CPU 대조에서는 입력 STFT·inverse power·초기 필터를 포함해 22개의 중간값과 출력이 원본 반복 및 후보 양쪽 모두 같았다. 정식 400단계 실행은 기존 FCP를 계속 사용한다. [CPU의 단계별 수치와 해시](evidence/inputs/arraydps-mixture-stft-cache-cpu-trace-default.json) · [CUDA 실패 원본 로그](.artifacts/logs/arraydps-fcp-static-observation-cuda.log)

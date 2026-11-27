@@ -21,7 +21,10 @@ parser.add_argument('--source-activity',action='store_true',help='Compare the cl
 parser.add_argument('--challenge-vad-dir', type=Path,
                     help='Use LOCATA organizer VAD at the nearest tracking frame for a controlled comparison.')
 parser.add_argument('--frame-export',type=Path,help='Save window-level angles and eligibility for external scorer verification.')
+parser.add_argument('--all-source-angles',action='store_true',help='Include every labeled direction and source mask in a separate frame export.')
 args=parser.parse_args()
+if args.all_source_angles and not args.frame_export:
+    parser.error('--all-source-angles requires --frame-export')
 if args.source_activity and (args.challenge_vad_dir or args.task3_recording):
     parser.error('--source-activity uses the static source signal clock at the audio centers')
 root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
@@ -120,6 +123,9 @@ for row in rows:
         frame_arrays[f'ref_{index}']=tgt
         frame_arrays[f'pred_{index}']=np.where(pred<len(bins),bins[np.minimum(pred,len(bins)-1)],np.nan)
         frame_arrays[f'activity_count_{index}']=activity.sum(axis=0)
+        if args.all_source_angles:
+            frame_arrays[f'source_angles_{index}']=truth
+            frame_arrays[f'source_activity_{index}']=activity
         frame_arrays[f'tracker_ok_{index}']=(req['valid_flag'][ix]==1)&(t_array>=t_req[0])&(t_array<=t_req[-1])
         frame_arrays[f'err_{index}']=err
         frame_arrays[f'external_pred_{index}']=bins[probs[:,:-1].argmax(axis=1)]

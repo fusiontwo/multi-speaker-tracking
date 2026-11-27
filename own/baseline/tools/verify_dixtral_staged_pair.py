@@ -45,20 +45,23 @@ def capacity_attempts(index):
         current = folder/f'group-{index:05d}'
         archived = folder/'resident-oom-attempts'/current.name
         python = root/'env'/env/'bin/python'
-        assert resident_oom(archived,group,python)
-        assert read(archived/'subset.json')==read(current/'subset.json')
-        log=(archived/'decode.log').read_text()
-        batches = re.findall(r'(\d+)/(\d+) \[',log)
-        finished,total = map(int,batches[-1])
-        assert total==len(group) and finished<len(group)
-        error, = re.findall(r'^torch.OutOfMemoryError: (.+)$',log,re.M)
-        records[role] = dict(environment=str(python),log_sha256=sha(archived/'decode.log'),error=error,
-            execution_sha256=sha(archived/'execution.json'),cutset_sha256=sha(archived/'reference.jsonl.gz'),
-            completed_batches_in_failed_attempt=finished,first_unfinished_batch=group[finished])
+        records[role] = dict(environment=str(python),cutset_sha256=sha(current/'reference.jsonl.gz'))
+        if archived.exists():
+            assert resident_oom(archived,group,python)
+            assert read(archived/'subset.json')==read(current/'subset.json')
+            assert sha(archived/'reference.jsonl.gz')==records[role]['cutset_sha256']
+            log=(archived/'decode.log').read_text()
+            batches = re.findall(r'(\d+)/(\d+) \[',log)
+            finished,total = map(int,batches[-1])
+            assert total==len(group) and finished<len(group)
+            error, = re.findall(r'^torch.OutOfMemoryError: (.+)$',log,re.M)
+            records[role].update(log_sha256=sha(archived/'decode.log'),error=error,
+                execution_sha256=sha(archived/'execution.json'),completed_batches_in_failed_attempt=finished,
+                first_unfinished_batch=group[finished])
         if (current/'completed.json').is_file():
             result,_=validate(current,group,python)
             assert result==read(current/'completed.json')
-            assert read(current/'execution.json')['resident_failure_sha256']==records[role]['execution_sha256']
+            assert read(current/'execution.json').get('resident_failure_sha256')==records[role].get('execution_sha256')
             audio_only='audio_block_placement_sha256' in read(current/'runtime.json')
             placement=current/('audio-block-placement.json' if audio_only else 'decoder-placement.json')
             observed=read(placement)
@@ -70,20 +73,22 @@ def capacity_attempts(index):
                 assert observed['implementation_sha256']==sha(base/'recipes/dixtral_decoder_offload.py')
             assert len(observed['batches'])==len(group)
             assert all(b[k]['shape'][0]==4 for b in observed['batches'] for k in ('tokens','labels'))
-            records[role]['recovery']=dict(receipt=result,execution_sha256=sha(current/'execution.json'),
+            result_key='recovery' if archived.exists() else 'completed_without_resident_failure'
+            records[role][result_key]=dict(receipt=result,execution_sha256=sha(current/'execution.json'),
                 placement_sha256=sha(placement),batches=[{k:v[k] for k in ('tokens','labels')} for v in observed['batches']],
                 allocated_bytes=observed['peak_allocated_bytes'],reserved_bytes=observed['peak_reserved_bytes'])
     a,b = records.values()
     assert a['cutset_sha256']==b['cutset_sha256'] and a['environment']!=b['environment']
     check=dict(batch_starts=group,placement_control_sha256=certified_staging(),runs=records)
-    if 'recovery' in a and 'recovery' in b:
-        left,right=a['recovery'],b['recovery']
+    assert any('first_unfinished_batch' in record for record in records.values())
+    left,right=(r.get('recovery',r.get('completed_without_resident_failure')) for r in (a,b))
+    if left and right:
         check['paired_recovery']=dict(same_answers=left['receipt']['predictions_sha256']==right['receipt']['predictions_sha256'],
             same_token_and_label_tensors=left['batches']==right['batches'],
             tensor_elements_including_prompt_and_padding={k:sum(math.prod(v[k]['shape']) for v in left['batches']) for k in ('tokens','labels')})
     target=base/'evidence/inputs'/f'dixtral-resident-capacity-{index}.json'
     write(target,check)
-    print(target,a['first_unfinished_batch'],b['first_unfinished_batch'],flush=True)
+    print(target,[r.get('first_unfinished_batch') for r in (a,b)],flush=True)
 
 
 def inspect(native_control):

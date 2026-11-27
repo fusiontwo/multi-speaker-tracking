@@ -1,0 +1,176 @@
+{
+  "recording": "01226",
+  "audio_sha256": "f660529a11b3195952810c21609776b4fe24dea5cc34db6cdf547680aa897cd0",
+  "runtimes": [
+    {
+      "python": "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/community/bin/python",
+      "versions": {
+        "pyannote.audio": "4.0.0",
+        "pyannote.core": "6.1.0",
+        "pyannote.metrics": "4.2.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "torch": "2.8.0",
+        "torchaudio": "2.8.0"
+      }
+    },
+    {
+      "python": "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/community/bin/python",
+      "versions": {
+        "pyannote.audio": "4.0.0",
+        "pyannote.core": "6.1.0",
+        "pyannote.metrics": "4.2.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "torch": "2.8.0",
+        "torchaudio": "2.8.0"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "stage": "input",
+      "shape": [
+        1,
+        656846
+      ],
+      "dtype": "float32",
+      "raw_sha256": [
+        "1e7a80d943243ad290671e35c060fd41bc14fd2b797b4a6694b5ca7a5c505b52",
+        "1e7a80d943243ad290671e35c060fd41bc14fd2b797b4a6694b5ca7a5c505b52"
+      ],
+      "byte_identical": true,
+      "unequal_values": 0,
+      "differing_nan_positions": 0,
+      "max_finite_absolute_difference": 0.0
+    },
+    {
+      "stage": "segmentation",
+      "shape": [
+        33,
+        589,
+        3
+      ],
+      "dtype": "float32",
+      "raw_sha256": [
+        "a448cc5c88896aa058dc40127984d6b705998350c51788ee775ee027a38f7780",
+        "a448cc5c88896aa058dc40127984d6b705998350c51788ee775ee027a38f7780"
+      ],
+      "byte_identical": true,
+      "unequal_values": 0,
+      "differing_nan_positions": 0,
+      "max_finite_absolute_difference": 0.0
+    },
+    {
+      "stage": "speaker_counting",
+      "shape": [
+        2490,
+        1
+      ],
+      "dtype": "uint8",
+      "raw_sha256": [
+        "de4a2481c5bc9076f13207ba06c714b8e173b0aabad0daea4bf36dd9e52d1631",
+        "de4a2481c5bc9076f13207ba06c714b8e173b0aabad0daea4bf36dd9e52d1631"
+      ],
+      "byte_identical": true,
+      "unequal_values": 0,
+      "differing_nan_positions": 0,
+      "max_finite_absolute_difference": 0.0
+    },
+    {
+      "stage": "embeddings",
+      "shape": [
+        33,
+        3,
+        256
+      ],
+      "dtype": "float32",
+      "raw_sha256": [
+        "72c0d2baff821237ab844b71fced3a45853baedc7cafcc844138043192e17d40",
+        "72c0d2baff821237ab844b71fced3a45853baedc7cafcc844138043192e17d40"
+      ],
+      "byte_identical": true,
+      "unequal_values": 0,
+      "differing_nan_positions": 0,
+      "max_finite_absolute_difference": 0.0
+    },
+    {
+      "stage": "discrete_diarization",
+      "shape": [
+        2490,
+        3
+      ],
+      "dtype": "float32",
+      "raw_sha256": [
+        "7ebc1155d4bcc4f153521b0eae790d086cbc11dc721a385cae594baef11ca381",
+        "7ebc1155d4bcc4f153521b0eae790d086cbc11dc721a385cae594baef11ca381"
+      ],
+      "byte_identical": true,
+      "unequal_values": 0,
+      "differing_nan_positions": 0,
+      "max_finite_absolute_difference": 0.0
+    }
+  ],
+  "rttm_sha256": [
+    "6cd460f8fc449e6b75b99090be1d96211140184715abbf1b028092bc56719c9f",
+    "6cd460f8fc449e6b75b99090be1d96211140184715abbf1b028092bc56719c9f"
+  ],
+  "rttm_byte_identical": true,
+  "scope": "Source revision control on one complete raw recording using the same installed dependencies.",
+  "source_files": [
+    {
+      "core/pipeline.py": {
+        "path": "/home/yereum/speech-official-XyMSS1/env/community/lib/python3.12/site-packages/pyannote/audio/core/pipeline.py",
+        "sha256": "e0c7e7cf437b57f833dbe72df1e7524f57ad4c79ebd53d660af211a12d8f73a3",
+        "revision": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a"
+      },
+      "pipelines/speaker_diarization.py": {
+        "path": "/home/yereum/speech-official-XyMSS1/env/community/lib/python3.12/site-packages/pyannote/audio/pipelines/speaker_diarization.py",
+        "sha256": "9602de64056da50773cc6396e9a5448db9f19722b0378ddd234ba79f18bf9d9c",
+        "revision": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a"
+      },
+      "pipelines/clustering.py": {
+        "path": "/home/yereum/speech-official-XyMSS1/env/community/lib/python3.12/site-packages/pyannote/audio/pipelines/clustering.py",
+        "sha256": "6031fb7c21277a7e9901ef2cdaed7d5cd69f7ef45508dc4b45e82ce0da3c8fba",
+        "revision": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a"
+      },
+      "utils/vbx.py": {
+        "path": "/home/yereum/speech-official-XyMSS1/env/community/lib/python3.12/site-packages/pyannote/audio/utils/vbx.py",
+        "sha256": "812c8c4ba276ba0521689693f84690f6fc9af3d67dec232aac45c1fc2d41906f",
+        "revision": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a"
+      }
+    },
+    {
+      "core/pipeline.py": {
+        "path": "/home/yereum/speech-official-XyMSS1/src/community-benchmark-20250814/src/pyannote/audio/core/pipeline.py",
+        "sha256": "c596f9e1fcc3e365a1558cddf719f8843f5fd99b4409c708d5cac8835aa8e786",
+        "revision": "365704d3364f2d71e9b1aced6cca4ddbea6d3e6c"
+      },
+      "pipelines/speaker_diarization.py": {
+        "path": "/home/yereum/speech-official-XyMSS1/src/community-benchmark-20250814/src/pyannote/audio/pipelines/speaker_diarization.py",
+        "sha256": "6b82ebfb11a0990d88000b3f94ab59e243de746188a44882887abe9e03d0edf8",
+        "revision": "365704d3364f2d71e9b1aced6cca4ddbea6d3e6c"
+      },
+      "pipelines/clustering.py": {
+        "path": "/home/yereum/speech-official-XyMSS1/src/community-benchmark-20250814/src/pyannote/audio/pipelines/clustering.py",
+        "sha256": "2e428505f1e0757b82108aafad6cde91639e085f8e18ee59b9b000059638ce03",
+        "revision": "365704d3364f2d71e9b1aced6cca4ddbea6d3e6c"
+      },
+      "utils/vbx.py": {
+        "path": "/home/yereum/speech-official-XyMSS1/src/community-benchmark-20250814/src/pyannote/audio/utils/vbx.py",
+        "sha256": "812c8c4ba276ba0521689693f84690f6fc9af3d67dec232aac45c1fc2d41906f",
+        "revision": "365704d3364f2d71e9b1aced6cca4ddbea6d3e6c"
+      }
+    }
+  ],
+  "full_split_recording_rttm": {
+    "sha256": "6cd460f8fc449e6b75b99090be1d96211140184715abbf1b028092bc56719c9f",
+    "turns": 18,
+    "matches_each_probe": [
+      true,
+      true
+    ]
+  }
+}

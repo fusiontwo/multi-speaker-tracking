@@ -9,16 +9,25 @@ import numpy as np
 
 base = Path(__file__).resolve().parents[1]
 root = (base / '.artifacts').resolve()
-parser = argparse.ArgumentParser()
+parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--current', type=Path, default=root/'outputs/community-ali-cpu-probe')
 parser.add_argument('--historical', type=Path, default=root/'outputs/community-september-2025-ali-cpu-probe')
 parser.add_argument('--report', type=Path, default=base/'evidence/inputs/community-dependency-probe.json')
+parser.add_argument('--source-control',action='store_true',help='Compare dated Git sources in one fixed dependency environment.')
+parser.add_argument('--dataset',choices=('alimeeting','msdwild'),default='alimeeting')
 args = parser.parse_args()
 folders = [args.current, args.historical]
 records = [json.loads((folder / 'recordings.json').read_text()) for folder in folders]
 a, b = records
 assert (a['audio'], a['raw_sha256']) == (b['audio'], b['raw_sha256'])
-assert a['python'] != b['python'] and a['versions']['pyannote.audio'] == b['versions']['pyannote.audio'] == '4.0.0'
+if args.source_control:
+    assert a['python'] == b['python'] and a['versions'] == b['versions']
+    assert set(a['source_files']) == set(b['source_files'])
+    for name in a['source_files']:
+        assert a['source_files'][name]['revision'] != b['source_files'][name]['revision']
+else:
+    assert a['python'] != b['python']
+assert a['versions']['pyannote.audio'] == b['versions']['pyannote.audio'] == '4.0.0'
 assert a['versions']['torch'] == b['versions']['torch'] and list(a['stages']) == list(b['stages'])
 rows = []
 for name in a['stages']:
@@ -57,9 +66,12 @@ for folder, run in zip(folders, records):
 report = dict(recording=a['audio'], audio_sha256=a['raw_sha256'],
               runtimes=[dict(python=r['python'], versions=r['versions']) for r in records], stages=rows,
               rttm_sha256=[r['output_sha256'] for r in records], rttm_byte_identical=rttms[0] == rttms[1])
-primary = root / 'outputs/community-alimeeting'
+if args.source_control:
+    report['scope'] = 'Source revision control on one complete raw recording using the same installed dependencies.'
+    report['source_files'] = [r['source_files'] for r in records]
+primary = root / ('outputs/community-' + args.dataset)
 roster = json.loads((primary / 'recordings.json').read_text())
-assert len(roster) == len({r['uri'] for r in roster}) == 20
+assert len(roster) == len({r['uri'] for r in roster}) == {'alimeeting':20,'msdwild':490}[args.dataset]
 entry = next(r for r in roster if r['uri'] == a['audio'])
 assert entry['input_sha256'] == a['raw_sha256']
 raw_primary = (primary / (a['audio'] + '.rttm')).read_bytes()

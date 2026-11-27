@@ -89,29 +89,41 @@ def control(pilot):
     print(versions,{c:(d['recordings'],len(d['changed_recordings']),d['rescored_DER_percent']) for c,d in datasets.items()},flush=True)
 
 
-def compare():
+def compare(first_score_lock=False):
     reports = {}
-    for version_id in ('4.2.0','4.0.0'):
+    historical='4.0.0rc1' if first_score_lock else '4.0.0'
+    for version_id in ('4.2.0',historical):
         for scope in ('01226','full'):
             path = root/'outputs'/f'community-der-versions-{scope}-{version_id}.json'
             reports[scope,version_id] = read(path)
     comparisons = {}
     for corpus in corpora:
-        a,b=[reports['full',v]['datasets'][corpus] for v in ('4.2.0','4.0.0')]
+        a,b=[reports['full',v]['datasets'][corpus] for v in ('4.2.0',historical)]
         assert a['used_trace_and_reference_sha256']==b['used_trace_and_reference_sha256'] and a['uem_sha256']==b['uem_sha256']
         comparisons[corpus]=dict(recordings=a['recordings'],current_DER_percent=a['rescored_DER_percent'],
                                  release_era_DER_percent=b['rescored_DER_percent'],different_recordings=len(b['changed_recordings']),
                                  delta_pp=b['rescored_DER_percent']-a['rescored_DER_percent'])
     out = dict(comparison=comparisons,runs={f'{scope}-{v}':r for (scope,v),r in reports.items()})
-    (inputs/'community-der-version-comparison.json').write_text(json.dumps(out,indent=2)+'\n')
+    file=inputs/'community-der-version-comparison.json'
+    if first_score_lock:
+        env=inputs/'community-first-score-metrics-lock.json'
+        lock=read(env)
+        run_python=Path(reports['full',historical]['executable'])
+        expected_python=Path(lock['executable'])
+        assert run_python.name==expected_python.name and run_python.parent.samefile(expected_python.parent)
+        for package,v in reports['full',historical]['versions'].items():
+            assert lock['packages'][package.replace('.','-')]['version']==v
+        out['lock_receipt_sha256']=sha(env)
+        file=inputs/'community-first-score-metrics-comparison.json'
+    file.write_text(json.dumps(out,indent=2)+'\n')
     print(comparisons,flush=True)
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action',choices=('pilot','full','compare'))
+    p.add_argument('action',choices=('pilot','full','compare','compare-first-score'))
     args=p.parse_args()
-    if args.action=='compare':
-        compare()
+    if args.action in ('compare','compare-first-score'):
+        compare(args.action=='compare-first-score')
     else:
         control(args.action=='pilot')

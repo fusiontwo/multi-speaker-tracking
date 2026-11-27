@@ -134,3 +134,33 @@ python tools/profile_arraydps_runs.py
 ```
 
 Community-1의 12개 공개 수치와 당시 배포된 가중치·구성 이력은 `python tools/verify_community_checkpoint_history.py`로 검증했다. 고정 리비전까지의 모델 카드와 파일 트리는 .artifacts/docs/community-score-history에 보존했다.
+
+Dixtral의 1,216번째 위치에서 시작하는 그룹은 A의 메모리 부족과 B의 전체 그룹 완료를 각각 검산한다. DiCoW는 공식 혼합음 7개 분할의 완료 그룹과 실제 추론 시각을 대조한다.
+
+```bash
+python tools/verify_dixtral_staged_pair.py --capacity-group 1216
+python tools/estimate_dicow_time.py --completed-prefix 736 --output evidence/inputs/dicow-cost-postboot-736.json
+"$r/env/arraydps-gpu/bin/python" tools/verify_arraydps_mixture_stft_cache.py --device cpu --trace-differences
+```
+
+Community-1의 최초 점수 발표 당일 소스와 정식 배포 소스를 한 의존성 환경에 놓고 동일 WAV를 각각 추론했다. 각 출력 디렉터리는 새 경로여야 한다.
+
+```bash
+export CUDA_VISIBLE_DEVICES='' OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0
+audio="$r/data/msdwild/raw_wav/01226.wav"
+"$r/env/community/bin/python" recipes/community_dependency_probe.py "$audio" "$r/outputs/community-release-01226-cpu-history" --source-tree "$r/src/community"
+PYTHONPATH="$r/src/community-benchmark-20250814/src" "$r/env/community/bin/python" recipes/community_dependency_probe.py "$audio" "$r/outputs/community-first-score-01226-cpu-history" --source-tree "$r/src/community-benchmark-20250814"
+"$r/env/community/bin/python" tools/compare_community_dependencies.py --current "$r/outputs/community-release-01226-cpu-history" --historical "$r/outputs/community-first-score-01226-cpu-history" --source-control --dataset msdwild --report evidence/inputs/community-first-score-source-msdwild-01226.json
+```
+
+Community-1 첫 점수 발표 시기의 소스는 GitHub의 `pyannote/pyannote-audio`에서 `365704d3364f2d71e9b1aced6cca4ddbea6d3e6c`를 `$r/src/community-benchmark-20250814`에 checkout했다. 고정 의존성을 사용하는 채점 대조, SPATEX 학습 구성의 추론 영향 대조, PhaseCoder 다화자 창 검증은 다음 명령으로 실행했다.
+
+```bash
+"$r/env/community/bin/python" tools/restore_community_score_lock.py
+for scope in pilot full; do "$r/env/community-first-score-metrics/bin/python" tools/community_scorer_version_control.py "$scope"; done
+"$r/env/community/bin/python" tools/community_scorer_version_control.py compare-first-score
+"$r/env/spatex/bin/python" tools/verify_spatex_activity_objective.py
+p="$r/outputs/phase-locata-tracked"
+"$r/env/data/bin/python" recipes/phasecoder_locata_diagnostic.py "$p" --appendix-grid --microphone-centroid --recorded-clock --challenge-vad-dir "$r/outputs/phase-locata-challenge-clock" --all-source-angles --frame-export "$p/challenge-clock-all-source-angles.npz"
+"$r/env/community/bin/python" tools/verify_phase_overlap_targets.py --acquire
+```

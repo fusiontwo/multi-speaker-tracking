@@ -20,15 +20,15 @@ root = (base/'.artifacts').resolve()
 reference_commit = 'c4eab7192'
 # The latest committed ledger preceding the requested 10:33 KST reference.
 source_files = {
-    'community': ('recipes/community_benchmark.py','community-benchmark-scorer pyannote-scorer-protocol community-der-version-comparison community-checkpoint-publication-history'),
+    'community': ('recipes/community_benchmark.py','community-benchmark-scorer pyannote-scorer-protocol community-der-version-comparison community-checkpoint-publication-history community-first-score-metrics-comparison community-first-score-source-msdwild-01226'),
     'diarizen': ('recipes/ami.py','diarizen-original-commands'),
     'dicow': ('recipes/dicow_batches.py','dicow-published-targets dicow-native-batch-order'),
     'nemotron': ('recipes/nemotron.py','nemo-paper-table1 nemo-count-region-matrix nemo-ami-extra-track-attribution nemo-weight-publication-history nemo-paper-source-control-cpu nemo-first-score-card-dependencies nemo-release-source-control-cpu'),
     'lseend': ('tools/verify_lseend_rosters.py','lseend-real-paper-targets lseend-paper-population lseend-ami-release-history lseend-ami-dither-front-end-stages'),
     'moss': ('recipes/moss_release_eval.py','moss-benchmarks moss-movies-publication-versions'),
-    'spatex': ('recipes/spatex_recovered_table.py','spatex-public-asset-search spatex-checkpoint-coverage spatex-author-metrics spatex-figure2-targets'),
+    'spatex': ('recipes/spatex_recovered_table.py','spatex-public-asset-search spatex-checkpoint-coverage spatex-author-metrics spatex-figure2-targets spatex-activity-objective-control'),
     'dixtral': ('tools/dixtral_qa_native.py','dixtral-native-qa-full-protocol dixtral-asr-protocol dixtral-judge-assets'),
-    'phasecoder': ('recipes/phasecoder_locata_diagnostic.py','phase-paper-public-assets phase-checkpoint-availability phase-rsl-test-recording-conditions phase-icml-talk-evaluation'),
+    'phasecoder': ('recipes/phasecoder_locata_diagnostic.py','phase-paper-public-assets phase-checkpoint-availability phase-rsl-test-recording-conditions phase-icml-talk-evaluation phase-locata-overlap-targets'),
     'arraydps': ('recipes/arraydps_spatial_benchmark.py','arraydps-merl-originals arraydps-run-cost'),
 }
 data_files = {

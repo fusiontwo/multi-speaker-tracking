@@ -32,6 +32,10 @@ NOTSOFAR1 SC 0.32초의 환경 B가 서로 다른 160개 원음의 전체 추론
 
 같은 43개 전 구간을 같은 채점기로 고정한 진단에서 이 표식을 제외하면 두 시스템 모두 정답 화자 시간 분모가 2,045.140초 줄었다. Community-1은 총 오류 시간이 289.645초 줄어 DER이 +0.215532%p 변했다. DiariZen은 오류 시간이 528.486초 줄어 −0.477156%p 변했다. 이 계산에는 녹음별 원음·정답·예측 해시와 누락·오검출·혼동 기여도를 보존했다. DiariZen 논문과의 비교값은 아래의 원래 dscore 결과다. [최소 녹음 대조](evidence/inputs/ramc-shared-reference-components-first.json) · [43개 녹음별 성분](evidence/inputs/ramc-shared-reference-components-full.json)
 
+GitHub에도 2025년 8월 14일 평가표를 갱신한 커밋이 있다. MSDWild 01226의 원본 656,846샘플을 같은 CPU 환경에서 각각 당시 소스 `365704d33`과 배포 소스 `a1ed3bb04`로 추론했다. 입력, segmentation, 순간 화자 수, embedding, 최종 프레임, RTTM이 모두 비트 단위로 같았다. 두 실행의 RTTM은 전체 평가에 보존된 같은 원음의 자동 화자 이름 출력과도 일치한다. 당시 소스에는 화자 수를 강제할 때의 K-means 분기가 없었다. 이 자동 화자 수 사례에서 소스 변경이 만든 차이는 0이었다. [두 소스의 해시와 단계별 결과](evidence/inputs/community-first-score-source-msdwild-01226.json) · [공식 평가표 갱신 커밋](https://github.com/pyannote/pyannote-audio/commit/3dfb2e5473792018e1a4ab35b6a111dc55b0c2af)
+
+점수 발표일과 4.0.0 정식 배포 Git의 `uv.lock`은 SHA-256까지 일치했다. 여기서 `pyannote.metrics 4.0.0rc1`의 실행 의존성 15종을 복원하니 `metrics.types`의 미선언 import가 실패했다. 동일 lock의 `typing-extensions 4.12.2`를 추가해 총 16개 wheel을 검증했다. 01226을 먼저 통과한 뒤 5개 전체 분할 816개를 채점한 결과, 현재 채점기 대비 모든 녹음의 DER 구성요소 차이가 0이었다. [16개 wheel과 해시](evidence/inputs/community-first-score-metrics-lock.json) · [5개 분할 대조](evidence/inputs/community-first-score-metrics-comparison.json)
+
 ## MOSS-Transcribe-Diarize
 
 논문 Appendix A.2 정규화를 적용한 뒤 빈 정답을 집계하는 방식을 비교했다. 이전 구현은 빈 정답에 생성한 글자를 CER 분자에 포함했다. 공개 협력자 scorer는 해당 문항을 제외한다. 합성 8건으로 화자 순열, 화자 병합, 단어의 화자 경계 이동, 정규화와 삽입 오류를 검증했다. 두 환경의 Movies 전사 800건씩에 양쪽 reducer를 적용했다. 시간 표시 정답의 빈 문항 16건 중 두 문항에서 생성된 15글자가 CER 차이 전부를 설명한다. 기존값·새 진단값을 함께 보존했다. 공개 협력자 구현의 ΔCER는 cpCER 계산 가능 문항의 CER을 빼며, 논문의 Δcp 정의와 모집단이 달라질 수 있다. [코드](recipes/moss_text_scoring.py) · [합성 검증](evidence/inputs/moss-normalized-release-controls.json) · [원본별 결과 및 정답 버전 비교](evidence/inputs/moss-normalized-release-movies.json)
@@ -50,6 +54,12 @@ LOCATA 주최 측 MATLAB `angdiff`를 Octave에서 호출해 9개 경계 대조�
 
 SPATEX의 같은 복원 장면 500개에서 SI-SNRi는 CUDA 배치 2일 때 14.242165 dB, 공개 실행기의 기본 배치 8일 때 14.231036 dB였다. 배치 8의 논문 표 14.23 dB 대비 차이는 +0.001036 dB다. 저자가 공개한 장면별 CSV와 대조하면 평균 절대 차이는 0.027818 dB, 최대는 1.473587 dB다. 저자의 초기 릴리스는 논문의 2초 음원 생성 이후 생성 절차가 바뀌었다고 명시한다. 논문 WAV와 복원 WAV의 동일성은 미확인으로 남아 있다. [500개 장면과 7개 지표](evidence/inputs/spatex-recovered-table-comparison.json) · [초기 릴리스의 저자 설명](https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md) · [데모 원음 대조](evidence/inputs/spatex-recovered-demo-decodes.json)
 
+PhaseCoder가 인용한 GI-DOAEnet의 원 논문 Table IV는 LOCATA NAO 12채널과 1–2화자를 명시한다. Table V의 PM 행에서 PhaseCoder가 전재한 6개 수치를 확인했다. GI는 VAD로 활성 화자 수를 제공하고 각 추정 방향과 정답의 순열을 평가한다. PhaseCoder 릴리스의 예제는 8채널에서 한 방위각을 꺼낸다. 주최 측 시각에 맞춘 31개 녹음에서 중첩 창 214개가 543개 활성 방향을 담고 있었다. 한 출력 방향을 여러 화자에 중복 배정해도 177개 창에서 모든 방향을 ±10° 이내에 담을 수 없었고 최소 246개 방향이 남는다. 두 논문의 다화자 평가가 동일하다는 전제는 이 비교로 지지되지 않는다. 저자의 중첩 프레임 처리 확인이 필요하다. [원 논문의 4.4절·표 IV–V](https://israelcohen.com/wp-content/uploads/2025/06/DNN-Based_Geometry-Invariant_DOA_Estimation_With_Microphone_Positional_Encoding_and_Complexity_Gradual_Training-1.pdf) · [녹음별 방향 수와 합성 경계 검증](evidence/inputs/phase-locata-overlap-targets.json)
+
+GI 논문 식 (27)은 프레임 내 화자 평균 각도오차가 10° 이내인 프레임을 센다. 단일 연속 방향을 최적으로 선택해 모든 화자에 재사용해도 중첩 214창 중 157창은 이 기준을 충족할 수 없었다. 동일한 주최 측 마스크의 단일 활성 327창에서도 집계 법이 영향을 주었다. dev와 eval을 같은 비중으로 두고 각 분할 안에서 프레임을 합산하면 MAE 7.9437°·Acc@10 84.7687%, 각 녹음에 같은 비중을 주면 8.5588°·81.1801%였다. 두 수치는 같은 고정 출력을 사용한 진단이다. [각도 범위·집계별 분모와 결과](evidence/inputs/phase-locata-overlap-targets.json)
+
+SPATEX의 초기 저자 배포에 보존된 학습 구성 두 개는 활동 손실 계수에서 0.1과 0.0으로 다르다. 현재 배포의 가중치(epoch 85), 저자가 공개한 6초 고정 배열 원음과 정답을 고정해 평가 forward를 실행했다. 4채널 × 48,000샘플의 분리 출력은 전부 동일했다. 총 손실 차이 0.044100169는 가중 활동 BCE 0.044100168로 설명됐다. 이 시험은 공개 가중치를 쓸 때의 추론 효과만 측정한다. 과거 학습이 달랐을 경우의 결과나 500장면의 동일성은 확인할 수 없다. [두 구성·가중치·원음·분리파형 해시](evidence/inputs/spatex-activity-objective-control.json)
+
 ## LS-EEND와 나머지 모델
 
 LS-EEND의 공식 AMI 입력은 8 kHz다. SoX 조건에서 test와 dev의 DER 차이는 각각 +0.3701, +0.3166%p다. 개발 녹음의 대조에서 기본 dither가 바꾼 화자 결정 900개 중 889개가 dither를 끄면 원래 결정으로 돌아갔다. 저자 변환본과 필터는 확인되지 않았다. 오차가 작은 설정을 채택하지 않았다. [208개 커밋 조사](evidence/inputs/lseend-ami-release-history.json) · [개발 녹음 대조](evidence/inputs/lseend-ami-dither-decisions.json) · [공식 test step 채점](evidence/inputs/lseend-ami-upstream-sox-test.json)
@@ -61,6 +71,8 @@ DiCoW AMI IHM은 공개 dataset의 녹음·화자 순서를 복원하고, 평가
 Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 확정했다. Summary가 속한 배치 1,516개는 동반 문항을 포함해 6,064개 입력이다. 개별 문항 기준 ROUGE-L 38.2755는 진단값이다. ArrayDPS는 MERL 2·3화자 각각 3,000개에 대한 400-step 분리와 5회 시행이 필요하다. 완료한 시험 파형과 비용은 별도 표에 기록했다. DiariZen·Community-1의 기간별 불일치·실행 근거는 아래 조건 ID로 조회할 수 있다. [Dixtral manifest](evidence/inputs/dixtral-native-qa-full-protocol.json) · [연산 비용](compute_profile.md) · [149개 조건별 근거](official_protocol_manifest.json)
 
 두 환경은 공식 4문항 배치 97개에서 총 388문항을 각각 추론했다. 배치마다 입력 cut, 설정과 답변을 대조했고 다른 답변은 0개였다. 두 환경에서 같은 배치의 생성 토큰을 검산한 뒤, 기본 배치가 GPU 메모리를 초과하는 환경 A의 복구 경로에 음향 인코더만 CPU에 대기시키는 방식을 추가했다. 전체 19,512문항 공식 점수는 아직 없다. [두 환경의 배치별 로그와 해시](evidence/inputs/dixtral-native-qa-paired-388.json) · [메모리 배치별 생성 토큰 대조](evidence/inputs/dixtral-audio-blocks-608.json)
+
+Dixtral 환경 A가 그룹 01216의 두 번째 배치에서 GPU 메모리 356 MiB를 요청했을 때 가용량은 313.88 MiB였다. 환경 B는 음향 인코더 블록만 순서대로 올리는 방식으로 같은 그룹의 64문항을 149.01초에 완료했다. 앞서 검산한 두 설치의 원본 토큰·답변 대조를 근거로 전용 GPU에서는 두 환경 모두 이 배치 방식을 처음부터 사용하도록 고쳤다. 환경 A와 B의 완료 문항은 각각 388개와 452개였다. [실패 로그와 성공 배치](evidence/inputs/dixtral-resident-capacity-1216.json) · [완료 문항별 집계](evidence/inputs/dixtral-native-qa-progress-388-452.json)
 
 ## Nemotron 독립 미통과 15개 조건
 

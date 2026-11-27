@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 from statistics import mean, median
+from collections import defaultdict
 
 from dicow_runs import aligned_path, base, conditions, reference_path, root
 from native_speaker_batches import cut_speakers
@@ -58,6 +59,7 @@ for start in range(0, args.completed_prefix, 32):
 
 requests = sum(i['speakers'] for v in jobs.values() for i in v['inputs'].values())
 covered={}
+wall_times=defaultdict(list)
 for dataset in jobs:
     for role in ('primary','independent'):
         for mode in ('oracle','diar'):
@@ -76,7 +78,26 @@ for dataset in jobs:
                 batch={(cut['id'],spk) for cut in cuts for spk in cut_speakers(cut)}
                 assert batch and not seen.intersection(batch)
                 seen.update(batch)
-                groups.append(dict(group=group.name,cuts=len(cuts),speaker_requests=len(batch),receipt_sha256=sha(receipt)))
+                entry=dict(group=group.name,cuts=len(cuts),speaker_requests=len(batch),receipt_sha256=sha(receipt))
+                groups.append(entry)
+                attempt=receipt.parent
+                if (attempt/'reused-group.json').exists():
+                    continue
+                origins=attempt/'decode/batch-origins.jsonl'
+                if origins.is_file():
+                    rows=[json.loads(line) for line in origins.read_bytes().splitlines()]
+                    if len(rows)!=(len(batch)+1)//2 or any(row['mode']!='raw' for row in rows):
+                        continue
+                runtime_path=attempt/'decode/runtime.json'
+                runtime=json.loads(runtime_path.read_bytes())
+                source=Path(runtime['source']).name
+                command=attempt/'command.json'
+                seconds=(receipt.stat().st_mtime_ns-command.stat().st_mtime_ns)/1e9
+                assert seconds>0
+                entry['raw_group_timing']=dict(seconds=seconds,command_sha256=sha(command),
+                    runtime_sha256=sha(runtime_path),source=source,
+                    origins_sha256=sha(origins) if origins.is_file() else None)
+                wall_times[(dataset,role,mode,source)].append((seconds,len(batch)))
             if groups: covered[name]=groups
 completed_requests=sum(g['speaker_requests'] for groups in covered.values() for g in groups)
 remaining=2*requests-completed_requests
@@ -87,7 +108,18 @@ for source in sorted({r['runtime_source'] for r in measurements}):
     durations=[r['seconds'] for r in measurements if r['runtime_source']==source]
     runtimes[source]=dict(groups=len(durations),min_seconds=min(durations),median_seconds=median(durations),
                           max_seconds=max(durations),estimated_remaining_hours=remaining*median(durations)/(32*3600))
-report = dict(measured_by_runtime=runtimes,datasets=jobs, unique_mixtures=sum(d['mixtures'] for d in jobs.values()), first_pass_speaker_requests=requests,
+rate_by_split=[]
+for (dataset,role,mode,source),durations in sorted(wall_times.items()):
+    times,counts=zip(*durations)
+    seconds_per_request=sum(times)/sum(counts)
+    observed=covered[f'dicow-{dataset}-{mode}-ctc-native' if role=='primary' else f'dicow-independent-{dataset}-{mode}-native']
+    remaining_split=jobs[dataset]['inputs']['diarizen' if mode=='diar' else 'oracle']['speakers']-sum(g['speaker_requests'] for g in observed)
+    assert remaining_split>=0
+    rate_by_split.append(dict(dataset=dataset,environment=role,mask=mode,ctc=source,
+        raw_groups=len(times),timed_requests=sum(counts),elapsed_seconds=sum(times),
+        seconds_per_request=seconds_per_request,requests_per_hour=3600/seconds_per_request,
+        remaining_requests=remaining_split,projected_remaining_hours=remaining_split*seconds_per_request/3600))
+report = dict(measured_by_runtime=runtimes,measured_by_dataset=rate_by_split,datasets=jobs, unique_mixtures=sum(d['mixtures'] for d in jobs.values()), first_pass_speaker_requests=requests,
               completed_groups=covered,completed_speaker_requests=completed_requests,measured_single_speaker_prefix=args.completed_prefix, shared_from=args.shared_from, groups=measurements,
               seconds_per_32_speaker_requests=rates, projected_remaining_speaker_requests=remaining,
               projected_days={k:remaining*v/(32*86400) for k,v in rates.items()},
