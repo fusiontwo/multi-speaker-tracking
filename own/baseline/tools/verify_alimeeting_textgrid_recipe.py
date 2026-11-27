@@ -1,7 +1,6 @@
 """Evaluate AliMeeting TextGrid conversion against published per-meeting and current native evidence."""
 import argparse
 from collections import Counter
-import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -16,7 +15,8 @@ import soundfile as sf
 from ramc_reference_components import base, inputs, read, sha
 
 ROOT = (base/'.artifacts').resolve()
-REV = '5f1b1b33216d05afb121d629c58e418fc96e77bf'
+sys.path.insert(0,str(base/'recipes'))
+from alimeeting_tier_reference import converter, revision as REV
 
 
 def speaker_turns(annotation):
@@ -36,12 +36,7 @@ def evaluate(full):
         assert (repo/name).read_bytes() == subprocess.check_output(['git','-C',repo,'show',REV+':'+name])
     # Load only the pure Python release used by the data preparation environment.
     init, = (ROOT/'env/data/lib').glob('python*/site-packages/textgrid/__init__.py')
-    spec = importlib.util.spec_from_file_location('textgrid', init, submodule_search_locations=[str(init.parent)])
-    module = importlib.util.module_from_spec(spec)
-    sys.modules['textgrid'] = module
-    spec.loader.exec_module(module)
-    sys.path.insert(0,str(repo/'src'))
-    from datasets_pyannote.rttm import textgrid_to_annotation
+    textgrid_to_annotation = converter()
 
     run = ROOT/'outputs/community-benchmark-alimeeting'
     roster = {r['uri']:r for r in read(run/'recordings.json')}
@@ -103,7 +98,8 @@ def evaluate(full):
                 der_percent={k:100*abs(m) for k,m in metrics.items()},rows=rows,
                 scope='Conversion and scoring control on saved hypotheses. Release 3.1 provides per-recording targets. Community-1 has aggregate targets.')
     out=inputs/('community-alimeeting-plaquet-textgrid-'+('full' if full else 'pilot')+'.json')
-    out.write_text(json.dumps(result,indent=2)+'\n')
+    if not out.exists() or read(out)!=result:
+        out.write_text(json.dumps(result,indent=2)+'\n')
     print(result['records'],result['recordings_with_identical_speaker_timelines_ms'],result['der_percent'])
 
 

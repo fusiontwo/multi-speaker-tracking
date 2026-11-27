@@ -1,5 +1,24 @@
 # 재현 실행과 재개 명령
 
+Community-1 AliMeeting의 두 전체 원음 실행을 대조하고, 같은 구간에서 원본 TextGrid 이름이 RTTM에 미치는 영향을 검산한 명령이다. 마지막 추론 명령은 이름 충돌이 발생한 회의 하나를 별도 디렉터리에서 처리한다.
+
+```bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+.artifacts/env/community/bin/python tools/verify_community_native_trace.py community-benchmark-independent-alimeeting evidence/inputs/community-alimeeting-independent-full-native.json --compare-raw-run community-benchmark-alimeeting --compare-rttm
+.artifacts/env/community/bin/python tools/verify_community_ali_tier_effect.py --pilot
+.artifacts/env/community/bin/python tools/verify_community_ali_tier_effect.py
+OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 .artifacts/env/community/bin/python -u recipes/community_benchmark.py alimeeting .artifacts/outputs/community-ali-plaquet-tier-pilot --pilot --pilot-uri R8004_M8006_MS805 --device cpu --alimeeting-tier-names
+```
+
+LS-EEND 초기·후속 디코더의 AMI 개발 회의 출력과 PhaseCoder가 인용한 비교 모델의 마스크를 확인한 명령이다. 후자는 GI-DOAEnet 배포 예제에 대한 검사다.
+
+```bash
+PYTHONPATH=recipes OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/env/lseend/bin/python tools/verify_lseend_decoder_revisions.py
+PYTHONPATH=recipes OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/env/lseend/bin/python tools/verify_lseend_decoder_revisions.py --whole-meeting
+CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/arraydps-gpu/bin/python tools/verify_phase_comparator_activity.py --pilot
+CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/arraydps-gpu/bin/python tools/verify_phase_comparator_activity.py
+```
+
 작업 디렉터리는 `/home/yereum/proj/multi-speaker/own/baseline`이다. 아래 `r`은 이 재구축 전용 artifact 디렉터리다. 원본 설정·환경 lock·접근 권한·모델별 환경 생성 전체 명령은 [설치 및 실행 기록](README.md), 체크포인트 다운로드와 검산 결과는 [파일별 SHA-256](evidence/releases.json)에 있다. 각 조건의 run 폴더, 실제 command 파일, 원본 데이터 manifest와 SHA-256은 [149개 조건별 manifest](official_protocol_manifest.json)에 있다.
 
 ```bash

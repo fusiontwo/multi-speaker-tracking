@@ -36,6 +36,10 @@ NOTSOFAR1 SC 0.32초의 환경 B가 서로 다른 160개 원음의 전체 추론
 
 ## pyannote Community-1
 
+AliMeeting의 두 독립 설치가 20개 원음을 모두 처리했다. 녹음별 반올림 전 화자 구간·DER 성분·RTTM이 모두 일치했다. 누락 4,565.138초, 오검출 1,957.129초, 화자 혼동 2,960.057초를 정답 화자 시간 44,840.780초로 나누면 DER는 21.146653%다. 공개 20.3%까지 남는 차이는 +0.846653%p다. [두 환경의 녹음별 추론·채점 검산](evidence/inputs/community-alimeeting-independent-full-native.json)
+
+원배포 TextGrid 화자 이름을 사용해 숫자 RTTM이 공개값과 근접했던 원인을 확인했다. `R8004_M8006_MS805`의 원음 추론은 화자 5명을 출력한다. 숫자 정답의 문자열 `"3"`과 매칭되지 않은 다섯 번째 화자의 정수 ID `3`은 메모리에서 구분되지만 RTTM에서는 같은 ID가 된다. 선행 연구자의 Far 변환기로 원래 이름 `N_SPK8031`–`N_SPK8034`를 보존하고 같은 추론 구간에 공식 매핑을 적용하면 다섯 ID가 파일에도 보존된다. 영향 회의에서 RTTM DER는 33.528643→44.036468%, 메모리 내 DER는 두 조건 모두 44.034737%였다. 전체 20개에서 RTTM 재채점은 20.285081→21.147670%, 공식 메모리 내 채점은 21.146653→21.146653%였다. 최초 평가표를 게시한 시점의 공개 코드와 고정 릴리스 코드 모두 직렬화 전 객체를 채점한다. 원저자의 비공개 실행 파일·출력은 확보되지 않았다. [최소 사례](evidence/inputs/community-alimeeting-tier-effect-pilot.json) · [두 구현과 20개 회의의 차이](evidence/inputs/community-alimeeting-tier-effect.json)
+
 pyannote 조직의 데이터 준비 코드 `df76b39`에서 MSDWild OriginalFew의 UEM 생성기를 실행했다. 이 코드는 0초부터 마지막 정답 발화까지 평가하며 오디오 끝을 넘는 구간은 자른다. 첫 녹음에서 확인한 다음 전체 490개에 적용하니 기존 전체 WAV 구간보다 347개가 짧고 총 123.99235초가 제외됐다. 이전 3.1 릴리스의 공개 RTTM과 녹음별 평가표를 고정했을 때 FA가 0.02초 이상 달랐던 사례는 165개에서 0개로 줄었다. 화자 혼동은 같은 greedy scorer에서 여전히 98개가 0.02초를 넘었다. Community-1 환경 B의 반올림 전 예측을 고정하면 DER은 23.416193%에서 23.331004%로 바뀐다. Community-1 카드의 22.8%와는 +0.531004%p 차이가 남는다. 이 검산은 이전 릴리스의 FA 차이를 설명한다. Community-1 발표 당시 UEM의 동일성은 별개로 미확인이다. [조직 fork와 UEM 설정](https://github.com/pyannote/datasets-pyannote/blob/df76b39ea5e15ac60f781eafa9e66feb0a7061b8/msdwild/generate_uems.py) · [종전 전체 추론과 녹음별 평가표 대조](evidence/inputs/community-msdwild-fork-uem-full.json)
 
 공식 Hub의 현 고정 버전까지 17개 커밋의 파일 트리와 모델 카드를 대조했다. 현재 12개 DER 값 전체가 처음 등장한 커밋은 2025-08-14의 `669dc5739`로, 당시 열 이름은 v4.0이었다. 이 버전부터 현재까지 열두 카드 모두 12개 점수와 pipeline YAML·segmentation·embedding·PLDA 두 파일의 식별자가 일치한다. 그 이전 OSS 표에는 RAMC 22.2%와 다른 평가 구성이 있어 그 표의 값을 혼용하면 안 된다. 17개 트리에는 녹음별 RTTM·UEM·점수 파일이 없었다. [최초 동일 표](https://huggingface.co/pyannote/speaker-diarization-community-1/blob/669dc5739c4ed51d6474e4c8c16252f369084d44/README.md) · [17개 커밋별 가중치·점수](evidence/inputs/community-checkpoint-publication-history.json)
@@ -110,6 +114,8 @@ AliMeeting과 AISHELL-4에서 각 20건 중 처음 8건을 두 환경에서 원�
 AISHELL-4의 `S_R004S02C01` 원음은 2,319.371초이고 TextGrid와 공개 평가 정답의 364개 구간은 모두 일치했다. 두 환경의 전사가 마지막 주석 종료(2,268.89초) 뒤에 2개 구간을 더 생성했다. 원본 8채널에서 해당 파형만 무손실 추출해 같은 가중치로 CPU에서 추론했을 때 전체 회의 전사에 있던 14글자가 연속해서 다시 나왔다. 마지막 주석 구간 대조는 24글자가 일치했다. 주석 뒤 두 구간만 가려 원인을 분리하면 이 회의의 8,662글자에서 CER 오류가 469→455, cpCER 오류가 656→643으로 변한다. 정식 평가는 전체 출력을 유지한다. 이 시험은 해당 어휘를 전체 회의 문맥 없이도 생성할 수 있음을 보여준다. 최종 정답의 수정이나 다른 녹음으로의 일반화에는 별도의 독립 전사가 필요하다. [원음 구간·양쪽 전사·공식 채점 대조](evidence/inputs/moss-aishell-tail-control.json)
 
 ## PhaseCoder와 SPATEX
+
+PhaseCoder가 비교 대상으로 인용한 GI-DOAEnet의 공개 예제 18개에서 원배포 화자별 샘플 마스크를 읽고, 공식 STFT의 512샘플 창·128샘플 간격·활성 비율 0.6666을 검산했다. 두 화자가 있는 아홉 예제 모두에서 화자별 마스크 전환 위치의 10 ms 격자 오프셋이 서로 달랐다. 녹음 시작에 정렬한 10 ms 이진 마스크로 각 화자의 전환을 가장 가깝게 표현해도 27개 활성 트랙에서 최소 9,666샘플이 달랐다. 이를 원배포 프레임으로 바꾸면 화자별 활성 판정 13,419개 중 70개가 달랐다. 4채널·2화자 예제의 같은 250 ms 원음과 공개 PM 가중치를 사용한 대조에서는 예측 텐서가 일치하고 마스크에 따른 정답 스펙트럼 267개 값이 달랐다. 이는 비교 모델의 예제에서 정답 구성 단계를 고립시킨 결과다. PhaseCoder Table 1의 실제 발화 마스크는 계속 미확인이다. [공개 원음·가중치 최소 대조](evidence/inputs/phase-comparator-source-masks-pilot.json) · [18개 예제의 전환 위치·마스크](evidence/inputs/phase-comparator-source-masks.json) · [비교 모델의 소스](https://github.com/BaekMS/GI-DOAEnet/tree/af865978c783f309fc929f0f2499769a1c5499d5)
 
 RSL2019 원배포 아카이브 전체를 두 환경에서 읽고 각각 MD5·SHA-256을 대조했다. 2개 거리, 72개 방위각, 6명, 30문장의 모든 조합에 해당하는 원음 25,920개를 확인했다. 같은 25,919개에서 각각 원음 추론을 완료했고 250 ms 프레임 208,721개의 확률 7,931,398개와 네 종류의 진단용 발화 마스크가 두 환경에서 일치했다. 나머지 `RSL_100_210_F001_30.wav`는 두 번 모두 같은 44.1 kHz 스테레오 파일이었다. 공식 압축 안에는 별도 NOISE 144개와 TSP 144개가 있다. 논문에 명시된 학습 녹음 26,199개와의 차이는 배포 발화만 세면 −279개, 보정 신호까지 세면 +9개다. 이 학습 수치에서 Table 1의 평가 대상이나 프레임을 역산할 수 없다. [배포 파일 전수 대조](evidence/inputs/phase-rsl-complete-corpus-inventory.json) · [원음부터 독립 검산](evidence/inputs/phase-rsl-dev-independent.json) · [데이터 저자 설명](https://bidishasharma.github.io/RSL2019/) · [PhaseCoder 논문](https://proceedings.mlr.press/v306/dementyev26a.html)
 
@@ -259,13 +265,17 @@ RSL2019 배포 자료의 100 cm·135° 수집 스크립트와 여섯 원발화 �
 
 LibriSpeechMix 단일 화자 2,620개 전체의 FLAC과 LibriSpeech 배포본 원문을 검증했다. 공식 Dixtral 분할의 문장을 순서대로 이은 결과와 허가된 원배포 정답은 모든 녹음에서 일치했다. 공식 정규화 뒤에도 각각 53,116단어로 동일했다. 실제로 A와 B가 독립 추론을 마친 같은 256개에서, 화자 한 명의 단어 편집거리를 별도로 계산하면 양쪽 모두 5,964단어 중 오류 109개였다. 공식 cpWER의 녹음별 오류 수와 모두 같았고 두 환경 전사 256개의 SHA-256도 일치했다. 이 수치는 부분 채점 검산이며 전체 분할 점수는 아직 없다. [원음 두 개의 최소 대조](evidence/inputs/dixtral-lsmix1-references-2.json) · [전체 정답과 256개 독립 전사의 추적 기록](evidence/inputs/dixtral-lsmix1-references-256.json)
 
+## LS-EEND 초기 릴리스와 스트리밍 릴리스의 AMI 디코더
+
+저자의 초기 커밋 `abb1e530`은 PyTorch TransformerEncoder 안에 attractor 층을 보관하고 고정 커밋 `adcdde13`은 각 층을 직접 순회한다. 두 Git 트리에서 모델 코드를 별도로 가져와 같은 AMI 가중치를 각 버전의 전체 상태 키로 엄격하게 읽었다. PyTorch 1.13.0 CPU에서 AMI 개발 회의 IS1008a의 128프레임으로 먼저 확인하고 같은 회의 전체 9,438프레임으로 확대했다. 화자 활동 로짓 56,628개와 임베딩·attractor 값이 전부 비트 단위로 일치했다. 이 회의에서 디코더 개정에 따른 화자 판정 변화는 0개다. 저자가 실제 사용한 8 kHz 음원과 전처리 설정은 여전히 확인이 필요하다. [128프레임 대조](evidence/inputs/lseend-decoder-revisions-pilot.json) · [개발 회의 전체와 버전별 소스·가중치 해시](evidence/inputs/lseend-decoder-revisions-dev-meeting.json)
+
 ## 10:33 KST 이후 조건 상태
 
 <!-- condition comparison starts -->
 
 | Model | Total | Measured | Independent | Previous PASS | Current PASS | New PASS | Revoked PASS | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| community | 12 | 8 | 6 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
+| community | 12 | 8 | 7 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
 | diarizen | 16 | 14 | 12 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | dicow | 20 | 4 | 3 | 1 | 3 | 2 | 0 | PARTIALLY_REPRODUCED |
 | nemotron | 32 | 24 | 24 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
@@ -275,7 +285,7 @@ LibriSpeechMix 단일 화자 2,620개 전체의 FLAC과 LibriSpeech 배포본 �
 | dixtral | 10 | 1 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 62 | 54 | 20 | 22 | 2 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 62 | 55 | 20 | 22 | 2 | 0 | 전체 조건 통과 모델 0/10 |
 
 엄격한 통과율은 14.77%다. ArrayDPS를 제외한 9종은 22/131(16.79%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
 

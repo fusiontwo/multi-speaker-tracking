@@ -2595,12 +2595,15 @@
       "condition": "collar 0, overlap included",
       "dataset_evidence": [
         "evidence/inputs/community-alimeeting-channel1-pilot.json",
-        "evidence/inputs/community-alimeeting-plaquet-textgrid-full.json"
+        "evidence/inputs/community-alimeeting-plaquet-textgrid-full.json",
+        "evidence/inputs/community-alimeeting-independent-full-native.json",
+        "evidence/inputs/community-alimeeting-tier-effect.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/community-benchmark-alimeeting/command.json"
+        ".artifacts/outputs/community-benchmark-alimeeting/command.json",
+        ".artifacts/outputs/community-benchmark-independent-alimeeting/command.json"
       ],
       "protocol_settings": {
         "description": "collar 0, overlap included",
@@ -2648,20 +2651,55 @@
               "3",
               "--resume-interrupted"
             ]
+          },
+          ".artifacts/outputs/community-benchmark-independent-alimeeting/protocol.json": {
+            "sha256": "9f5a272b57095ac1ab382848e46a141c56e012e93c82837232ee514e925fe5b1",
+            "settings": {
+              "python": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+              "source_commit": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a",
+              "benchmark_sha256": "15fc1e7f03696a6680a5223cbdb1e0e8d62b8412bb1a4d97d78ff0174892bd76",
+              "mode": "alimeeting",
+              "pilot": false,
+              "records": 20,
+              "device": "cpu",
+              "metric": "DiarizationErrorRate",
+              "num_speakers": "auto",
+              "optimize": false,
+              "registry_sha256": "18a0305125b10994316e03d95a192eabc8657e88eeba222ff01c2fd068c19496",
+              "uem_sha256": "9667df162d953d6f4cf60df5b1cd8c22740e96cc20930cde4729c4b002af0d6b",
+              "record_native_details": true
+            }
+          },
+          ".artifacts/outputs/community-benchmark-independent-alimeeting/command.json": {
+            "sha256": "6c6dfe3493f7491ba82449a526e264e5cbf4461e80a91fca3aa176444f3f2cf3",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+              "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+              "alimeeting",
+              "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting",
+              "--device",
+              "cpu",
+              "--run-lock-fd",
+              "3",
+              "--resume-interrupted"
+            ]
           }
         }
       },
       "dataset_evidence_sha256": {
         "evidence/inputs/community-alimeeting-channel1-pilot.json": "1b38cf84f0f974563dee1ec44488a5c36bde757ccb1dc6edfa4ed9c557a636d4",
-        "evidence/inputs/community-alimeeting-plaquet-textgrid-full.json": "898c7523e4c0aa7de42544118aea110c7729c3ee209deaa703935e8ff8690e1a"
+        "evidence/inputs/community-alimeeting-plaquet-textgrid-full.json": "898c7523e4c0aa7de42544118aea110c7729c3ee209deaa703935e8ff8690e1a",
+        "evidence/inputs/community-alimeeting-independent-full-native.json": "65f128a90cc25da168a334e757e3a89e9887cd3aec33bec3b13abefab16c1cd8",
+        "evidence/inputs/community-alimeeting-tier-effect.json": "793514a5afe45e5792161f6ad6204847ddb34cde6227ccaa70d2ce9650eb78c6"
       },
       "run_evidence": [
-        ".artifacts/outputs/community-benchmark-alimeeting"
+        ".artifacts/outputs/community-benchmark-alimeeting",
+        ".artifacts/outputs/community-benchmark-independent-alimeeting"
       ],
       "protocol_notes": [],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Release card benchmark",
@@ -7853,6 +7891,7 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json",
         "evidence/inputs/lseend-author-fork-recipe.json",
+        "evidence/inputs/lseend-decoder-revisions-dev-meeting.json",
         "evidence/inputs/lseend-oracle-effect.json",
         "evidence/inputs/lseend-official-compiled-evaluation.json"
       ],
@@ -7936,6 +7975,7 @@
         "locks/ami-audio.json": "a5b7a34ad862497a1955910989acd0527dfda07a916a1189f7bb249917291c55",
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239",
         "evidence/inputs/lseend-author-fork-recipe.json": "83119cc74b5761d744beb73587ab9b195cc62d2d72dcac5fea6e557773163716",
+        "evidence/inputs/lseend-decoder-revisions-dev-meeting.json": "62f9256d42000e88405c38434911445feef80762e7b51862d4e3811c98b9a624",
         "evidence/inputs/lseend-oracle-effect.json": "7811a9e178e4e4c36e007fa50ee8f904db5a6305d39ccd730999eef28257df31",
         "evidence/inputs/lseend-official-compiled-evaluation.json": "d0b9d93dcccc61c91cd99740f02cf9135db51ba216941b7fc79e0af14bf260b9"
       },
@@ -7968,6 +8008,7 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json",
         "evidence/inputs/lseend-author-fork-recipe.json",
+        "evidence/inputs/lseend-decoder-revisions-dev-meeting.json",
         "locks/ami-dev-ihm.json",
         "evidence/inputs/lseend-oracle-effect.json",
         "evidence/inputs/lseend-official-compiled-evaluation.json"
@@ -8052,6 +8093,7 @@
         "locks/ami-audio.json": "a5b7a34ad862497a1955910989acd0527dfda07a916a1189f7bb249917291c55",
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239",
         "evidence/inputs/lseend-author-fork-recipe.json": "83119cc74b5761d744beb73587ab9b195cc62d2d72dcac5fea6e557773163716",
+        "evidence/inputs/lseend-decoder-revisions-dev-meeting.json": "62f9256d42000e88405c38434911445feef80762e7b51862d4e3811c98b9a624",
         "locks/ami-dev-ihm.json": "b987348f117ebd111407f48134954e7d9adabc6db65228707bbdf724726a3dab",
         "evidence/inputs/lseend-oracle-effect.json": "7811a9e178e4e4c36e007fa50ee8f904db5a6305d39ccd730999eef28257df31",
         "evidence/inputs/lseend-official-compiled-evaluation.json": "d0b9d93dcccc61c91cd99740f02cf9135db51ba216941b7fc79e0af14bf260b9"
@@ -8085,6 +8127,7 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json",
         "evidence/inputs/lseend-author-fork-recipe.json",
+        "evidence/inputs/lseend-decoder-revisions-dev-meeting.json",
         "evidence/inputs/lseend-oracle-effect.json",
         "evidence/inputs/lseend-official-compiled-evaluation.json"
       ],
@@ -8109,6 +8152,7 @@
         "locks/ami-audio.json": "a5b7a34ad862497a1955910989acd0527dfda07a916a1189f7bb249917291c55",
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239",
         "evidence/inputs/lseend-author-fork-recipe.json": "83119cc74b5761d744beb73587ab9b195cc62d2d72dcac5fea6e557773163716",
+        "evidence/inputs/lseend-decoder-revisions-dev-meeting.json": "62f9256d42000e88405c38434911445feef80762e7b51862d4e3811c98b9a624",
         "evidence/inputs/lseend-oracle-effect.json": "7811a9e178e4e4c36e007fa50ee8f904db5a6305d39ccd730999eef28257df31",
         "evidence/inputs/lseend-official-compiled-evaluation.json": "d0b9d93dcccc61c91cd99740f02cf9135db51ba216941b7fc79e0af14bf260b9"
       },
@@ -8141,6 +8185,7 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json",
         "evidence/inputs/lseend-author-fork-recipe.json",
+        "evidence/inputs/lseend-decoder-revisions-dev-meeting.json",
         "locks/ami-dev-ihm.json",
         "evidence/inputs/lseend-oracle-effect.json",
         "evidence/inputs/lseend-official-compiled-evaluation.json"
@@ -8166,6 +8211,7 @@
         "locks/ami-audio.json": "a5b7a34ad862497a1955910989acd0527dfda07a916a1189f7bb249917291c55",
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239",
         "evidence/inputs/lseend-author-fork-recipe.json": "83119cc74b5761d744beb73587ab9b195cc62d2d72dcac5fea6e557773163716",
+        "evidence/inputs/lseend-decoder-revisions-dev-meeting.json": "62f9256d42000e88405c38434911445feef80762e7b51862d4e3811c98b9a624",
         "locks/ami-dev-ihm.json": "b987348f117ebd111407f48134954e7d9adabc6db65228707bbdf724726a3dab",
         "evidence/inputs/lseend-oracle-effect.json": "7811a9e178e4e4c36e007fa50ee8f904db5a6305d39ccd730999eef28257df31",
         "evidence/inputs/lseend-official-compiled-evaluation.json": "d0b9d93dcccc61c91cd99740f02cf9135db51ba216941b7fc79e0af14bf260b9"
@@ -11062,7 +11108,8 @@
       "split": "dev+eval",
       "condition": "6M, NAO first 8, tasks 1+2",
       "dataset_evidence": [
-        "evidence/inputs/phase-static-tracked-geometry.json"
+        "evidence/inputs/phase-static-tracked-geometry.json",
+        "evidence/inputs/phase-comparator-source-masks.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -11095,7 +11142,8 @@
         }
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/phase-static-tracked-geometry.json": "71ac80e778a12bb178c19a9e9f6fd48d8d396ed8de84941b409db5763839d954"
+        "evidence/inputs/phase-static-tracked-geometry.json": "71ac80e778a12bb178c19a9e9f6fd48d8d396ed8de84941b409db5763839d954",
+        "evidence/inputs/phase-comparator-source-masks.json": "ffe9f38dfb7081ecd54eca3de88e8a6643127115612f43f8303bae696b0e09cb"
       },
       "run_evidence": [
         ".artifacts/outputs/phase-locata-tracked"
@@ -11300,6 +11348,7 @@
       "condition": "1.5M small, Table 1",
       "dataset_evidence": [
         "evidence/inputs/phase-static-tracked-geometry.json",
+        "evidence/inputs/phase-comparator-source-masks.json",
         "evidence/inputs/phase-weights-all-trees.json"
       ],
       "dataset_verification": "unverified",
@@ -11319,6 +11368,7 @@
       },
       "dataset_evidence_sha256": {
         "evidence/inputs/phase-static-tracked-geometry.json": "71ac80e778a12bb178c19a9e9f6fd48d8d396ed8de84941b409db5763839d954",
+        "evidence/inputs/phase-comparator-source-masks.json": "ffe9f38dfb7081ecd54eca3de88e8a6643127115612f43f8303bae696b0e09cb",
         "evidence/inputs/phase-weights-all-trees.json": "2f344eeb5846bfc4d758c86e9597414d25c1a4d640b33dbbbb9c3cafe447b625"
       },
       "run_evidence": [
@@ -12721,8 +12771,8 @@
       "condition": "far-field, QA fine-tuned, content QA",
       "dataset_evidence": [
         "locks/nsf-qa.json",
-        "evidence/inputs/dixtral-native-qa-progress-836-900.json",
-        "evidence/inputs/dixtral-native-qa-paired-836.json"
+        "evidence/inputs/dixtral-native-qa-progress-900-964.json",
+        "evidence/inputs/dixtral-native-qa-paired-900.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -12742,8 +12792,8 @@
       },
       "dataset_evidence_sha256": {
         "locks/nsf-qa.json": "3171efb9807ca57c751a1f9b541dbf76094d0ba7fa3779f3c0e7dd54ea68d45f",
-        "evidence/inputs/dixtral-native-qa-progress-836-900.json": "a2803eaf167f0610f2ff81cdb4ec8b5877f0488210f504a22b364db22aaa71a2",
-        "evidence/inputs/dixtral-native-qa-paired-836.json": "7f5a0ed9b1229ffd980be4a5df01b2d0d4765492b799d318b99a23009e2e5ef6"
+        "evidence/inputs/dixtral-native-qa-progress-900-964.json": "2a444e7247635edf681a109adae0678f10eed327d6e03be2200c3a3fa706839e",
+        "evidence/inputs/dixtral-native-qa-paired-900.json": "250130168b0cac6d32a54ec1f7e2bbbf1aeae6dcbbae5f799d0734dd3c5c5c6c"
       },
       "run_evidence": [
         "evidence/inputs/dixtral-eval-roster.json"
@@ -12771,8 +12821,8 @@
       "condition": "far-field, QA fine-tuned, emotion QA",
       "dataset_evidence": [
         "locks/nsf-qa.json",
-        "evidence/inputs/dixtral-native-qa-progress-836-900.json",
-        "evidence/inputs/dixtral-native-qa-paired-836.json"
+        "evidence/inputs/dixtral-native-qa-progress-900-964.json",
+        "evidence/inputs/dixtral-native-qa-paired-900.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -12792,8 +12842,8 @@
       },
       "dataset_evidence_sha256": {
         "locks/nsf-qa.json": "3171efb9807ca57c751a1f9b541dbf76094d0ba7fa3779f3c0e7dd54ea68d45f",
-        "evidence/inputs/dixtral-native-qa-progress-836-900.json": "a2803eaf167f0610f2ff81cdb4ec8b5877f0488210f504a22b364db22aaa71a2",
-        "evidence/inputs/dixtral-native-qa-paired-836.json": "7f5a0ed9b1229ffd980be4a5df01b2d0d4765492b799d318b99a23009e2e5ef6"
+        "evidence/inputs/dixtral-native-qa-progress-900-964.json": "2a444e7247635edf681a109adae0678f10eed327d6e03be2200c3a3fa706839e",
+        "evidence/inputs/dixtral-native-qa-paired-900.json": "250130168b0cac6d32a54ec1f7e2bbbf1aeae6dcbbae5f799d0734dd3c5c5c6c"
       },
       "run_evidence": [
         "evidence/inputs/dixtral-eval-roster.json"
@@ -12821,8 +12871,8 @@
       "condition": "far-field, QA fine-tuned, gender QA",
       "dataset_evidence": [
         "locks/nsf-qa.json",
-        "evidence/inputs/dixtral-native-qa-progress-836-900.json",
-        "evidence/inputs/dixtral-native-qa-paired-836.json"
+        "evidence/inputs/dixtral-native-qa-progress-900-964.json",
+        "evidence/inputs/dixtral-native-qa-paired-900.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -12842,8 +12892,8 @@
       },
       "dataset_evidence_sha256": {
         "locks/nsf-qa.json": "3171efb9807ca57c751a1f9b541dbf76094d0ba7fa3779f3c0e7dd54ea68d45f",
-        "evidence/inputs/dixtral-native-qa-progress-836-900.json": "a2803eaf167f0610f2ff81cdb4ec8b5877f0488210f504a22b364db22aaa71a2",
-        "evidence/inputs/dixtral-native-qa-paired-836.json": "7f5a0ed9b1229ffd980be4a5df01b2d0d4765492b799d318b99a23009e2e5ef6"
+        "evidence/inputs/dixtral-native-qa-progress-900-964.json": "2a444e7247635edf681a109adae0678f10eed327d6e03be2200c3a3fa706839e",
+        "evidence/inputs/dixtral-native-qa-paired-900.json": "250130168b0cac6d32a54ec1f7e2bbbf1aeae6dcbbae5f799d0734dd3c5c5c6c"
       },
       "run_evidence": [
         "evidence/inputs/dixtral-eval-roster.json"
@@ -12872,8 +12922,8 @@
       "dataset_evidence": [
         "locks/nsf-qa.json",
         "evidence/inputs/dixtral-native-summary-repetitions.json",
-        "evidence/inputs/dixtral-native-qa-progress-836-900.json",
-        "evidence/inputs/dixtral-native-qa-paired-836.json"
+        "evidence/inputs/dixtral-native-qa-progress-900-964.json",
+        "evidence/inputs/dixtral-native-qa-paired-900.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -12894,8 +12944,8 @@
       "dataset_evidence_sha256": {
         "locks/nsf-qa.json": "3171efb9807ca57c751a1f9b541dbf76094d0ba7fa3779f3c0e7dd54ea68d45f",
         "evidence/inputs/dixtral-native-summary-repetitions.json": "13eeeeac6884b950ad6fbab5ea0a8a413158342d4e61be784a6958ba2bb00a15",
-        "evidence/inputs/dixtral-native-qa-progress-836-900.json": "a2803eaf167f0610f2ff81cdb4ec8b5877f0488210f504a22b364db22aaa71a2",
-        "evidence/inputs/dixtral-native-qa-paired-836.json": "7f5a0ed9b1229ffd980be4a5df01b2d0d4765492b799d318b99a23009e2e5ef6"
+        "evidence/inputs/dixtral-native-qa-progress-900-964.json": "2a444e7247635edf681a109adae0678f10eed327d6e03be2200c3a3fa706839e",
+        "evidence/inputs/dixtral-native-qa-paired-900.json": "250130168b0cac6d32a54ec1f7e2bbbf1aeae6dcbbae5f799d0734dd3c5c5c6c"
       },
       "run_evidence": [
         ".artifacts/outputs/dixtral-summary-complete"
@@ -13470,7 +13520,7 @@
       "condition": "Table 2, far-array mean",
       "dataset_evidence": [
         "evidence/inputs/moss-alimeeting-source-to-input.json",
-        "evidence/inputs/moss-alimeeting-first-10-pair.json",
+        "evidence/inputs/moss-alimeeting-first-11-pair.json",
         "evidence/inputs/moss-long-meeting-endpoints.json",
         "evidence/inputs/moss-alimeeting-first-8-pair.json"
       ],
@@ -13492,7 +13542,7 @@
       },
       "dataset_evidence_sha256": {
         "evidence/inputs/moss-alimeeting-source-to-input.json": "9e8b0bfaa320e723be52ec4c048aa2624db8c77beb35b331f086cd519a494392",
-        "evidence/inputs/moss-alimeeting-first-10-pair.json": "c9ad2863b0c3df85583bf40959e9780a10a4ba2110e53b4455fb62175b60052c",
+        "evidence/inputs/moss-alimeeting-first-11-pair.json": "5b3c18f47d38a8500d8ee4f3808567d6d25d5c8259cc501101670315546bd952",
         "evidence/inputs/moss-long-meeting-endpoints.json": "5ac169f2f437f7e27b7acd4ebc69523cea040cddb1c59410b431fb59eb19feb9",
         "evidence/inputs/moss-alimeeting-first-8-pair.json": "c65766b2a7c23a2ee3366957022f83964d1edb5882ac5e2e21fe5a92b704082f"
       },
@@ -13806,7 +13856,7 @@
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2."
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": false,
       "metrics": {

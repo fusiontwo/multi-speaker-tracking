@@ -297,7 +297,10 @@ def build(rows,units):
         if m in ('community','diarizen') and ds.startswith('RAMC'):
             data.append('evidence/inputs/ramc-plaquet-overlap-recipe-full.json')
         if m=='community' and ds.startswith('AliMeeting'):
-            data.append('evidence/inputs/community-alimeeting-plaquet-textgrid-full.json')
+            data.extend(['evidence/inputs/community-alimeeting-plaquet-textgrid-full.json',
+                         'evidence/inputs/community-alimeeting-independent-full-native.json',
+                         'evidence/inputs/community-alimeeting-tier-effect.json'])
+            cause+=' Meeting R8004_M8006_MS805 loses a distinct speaker on numeric-label RTTM serialization. Original TextGrid speaker names remove this artifact. Both native runs still score 21.146653% DER.'
         if m=='community' and ds.startswith('MSD'):
             data.append('evidence/inputs/community-msdwild-fork-uem-full.json')
         if m=='dicow' and ds=='AMI SDM' and c.startswith('DiariZen'):
@@ -314,12 +317,12 @@ def build(rows,units):
         if ds.startswith('AISHELL') and m=='moss':
             data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-11-pair.json'])
         if ds=='AliMeeting' and m=='moss':
-            data.append('evidence/inputs/moss-alimeeting-first-10-pair.json')
+            data.append('evidence/inputs/moss-alimeeting-first-11-pair.json')
         if m=='moss' and (ds=='Podcast' or (ds=='Movies' and 'untimed' not in c)):
             data.append('evidence/inputs/moss-evaluation-label-history.json')
         if ds=='NSF-QA eval' and m=='dixtral':
-            data.extend(['evidence/inputs/dixtral-native-qa-progress-836-900.json',
-                         'evidence/inputs/dixtral-native-qa-paired-836.json'])
+            data.extend(['evidence/inputs/dixtral-native-qa-progress-900-964.json',
+                         'evidence/inputs/dixtral-native-qa-paired-900.json'])
         if m=='spatex':
             data.append('evidence/inputs/spatex-source-export-hashes.json')
         if ds.startswith('AISHELL') and m=='diarizen':
@@ -331,9 +334,11 @@ def build(rows,units):
             data.append('evidence/inputs/diarizen-native-minibatch-msdwild.json')
         if m=='lseend' and ds.startswith('AMI'):
             data.append('evidence/inputs/lseend-author-fork-recipe.json')
+            data.append('evidence/inputs/lseend-decoder-revisions-dev-meeting.json')
         if m=='lseend' and ds=='AMI eval': split='test'
         if m=='lseend' and ds=='AMI dev': data+=['locks/ami-dev-ihm.json']
-        if m=='phasecoder' and ds.startswith('LOCATA') and 'task 3' not in c: data=['evidence/inputs/phase-static-tracked-geometry.json']
+        if m=='phasecoder' and ds.startswith('LOCATA') and 'task 3' not in c:
+            data=['evidence/inputs/phase-static-tracked-geometry.json','evidence/inputs/phase-comparator-source-masks.json']
         if m=='phasecoder' and ds.startswith('RSL') and 'dev' in ds.lower():
             data.append('evidence/inputs/phase-rsl-distribution-history.json')
             data.append('evidence/inputs/phase-rsl-complete-corpus-inventory.json')

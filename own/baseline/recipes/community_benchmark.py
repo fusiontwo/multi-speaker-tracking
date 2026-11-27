@@ -107,12 +107,16 @@ def main():
     p.add_argument('--pilot-uri', help='select a specific recording for a pilot')
     p.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')
     p.add_argument('--microphone1-wav', action='store_true', help='decode AISHELL channel one into a seekable PCM file')
+    p.add_argument('--alimeeting-tier-names', action='store_true',
+                   help='use the published Far TextGrid conversion with original speaker names')
     p.add_argument('--run-lock-fd',type=int,help=argparse.SUPPRESS)
     p.add_argument('--resume-interrupted',action='store_true',
                    help='Continue exact same-environment raw results after a stopped AliMeeting or VoxConverse run.')
     args = p.parse_args()
     if args.microphone1_wav and args.mode != 'aishell4':
         p.error('--microphone1-wav requires aishell4')
+    if args.alimeeting_tier_names and args.mode != 'alimeeting':
+        p.error('--alimeeting-tier-names requires alimeeting')
     if args.pilot_uri and not args.pilot:
         p.error('--pilot-uri requires --pilot')
     if args.resume_interrupted and (args.mode not in ('alimeeting','voxconverse') or args.record_native_details is False):
@@ -122,6 +126,8 @@ def main():
     with (lock_path.open('a') if args.run_lock_fd is None else os.fdopen(args.run_lock_fd,'a')) as lock:
         assert os.path.samestat(os.fstat(lock.fileno()), lock_path.stat())
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if (dest/'protocol.json').is_file():
+            assert read(dest/'protocol.json').get('alimeeting_tier_names',False) == args.alimeeting_tier_names
         if (dest/'score.json').is_file():
             saved = read(dest/'protocol.json')
             assert saved['mode'] == args.mode and saved['pilot'] == args.pilot
@@ -180,7 +186,10 @@ def run(args,dest,scratch):
         else:
             (folder/'audio'/(uid+audio.suffix)).symlink_to(audio)
         # The AliMeeting release stores all recordings in a single RTTM.
-        if args.mode == 'alimeeting':
+        if args.alimeeting_tier_names:
+            from alimeeting_tier_reference import write_reference
+            write_reference(uid,folder/'truth'/(uid+'.rttm'))
+        elif args.mode == 'alimeeting':
             lines = [line for line in reference.read_bytes().splitlines(keepends=True) if line.split()[1].decode() == uid]
             assert lines
             (folder/'truth'/(uid+'.rttm')).write_bytes(b''.join(lines))
@@ -218,6 +227,8 @@ def run(args,dest,scratch):
                   mode=args.mode, pilot=args.pilot, records=len(records), device=args.device,
                   metric='DiarizationErrorRate', num_speakers='auto', optimize=False,
                   registry_sha256=digest(registry), uem_sha256=digest(folder/'test.uem'))
+    if args.alimeeting_tier_names:
+        config['alimeeting_tier_names'] = True
     if args.record_native_details:
         config['record_native_details'] = True
     if args.pilot_uri:

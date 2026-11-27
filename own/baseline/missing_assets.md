@@ -1,5 +1,9 @@
 # 공식 평가 자산과 접근 상태
 
+Community-1의 AliMeeting 원배포 TextGrid와 Far 변환기를 확보했다. 두 원음 실행은 모두 공식 메모리 내 DER 21.146653%를 기록했다. 공개 20.3%와의 차이를 회의별로 좁히려면 Community-1 배포 표에 실제 사용한 입력·UEM manifest와 회의별 원래 DER 구성요소 또는 화자 구간이 필요하다. 이전 버전 3.1에서 공개된 회의별 참조 점수는 확보했으나 Community-1에 해당하는 회의별 공개 파일의 위치는 확인되지 않았다. [원음 실행 비교](evidence/inputs/community-alimeeting-independent-full-native.json) · [원본 이름과 RTTM 직렬화 대조](evidence/inputs/community-alimeeting-tier-effect.json)
+
+PhaseCoder 비교 모델 GI-DOAEnet의 배포 예제 18개에는 화자별 샘플 마스크가 들어 있다. 이 마스크를 녹음 시작에 정렬한 10 ms 격자로 바꾸면 공식 STFT의 발화 판정 70개가 달라진다. 해당 배포 예제에서 검증한 마스크는 PhaseCoder Table 1 LOCATA 녹음 ID별 원본 마스크를 제공하지 않는다. [예제별 원본과 판정 대조](evidence/inputs/phase-comparator-source-masks.json)
+
 SPATEX 저자가 `results/SOURCES.json`에 기록한 fixed·matched·unmatched 상세 원본 CSV 세 개의 SHA-256을 공식 커밋 7개의 모든 CSV 버전 17개와 대조했다. 어느 것도 원본 해시와 일치하지 않았다. 세 공개 요약표에는 각각 500개 장면의 마이크 수와 SNR·SI-SNR **개선량**이 있다. 입력 또는 출력의 절대 SNR 값과 평가 WAV 해시는 빠져 있어, 이 표만으로 개별 원음의 SNR이나 동일성을 역산할 수 없다. 저자가 명시한 상세 파일 경로와 해시를 확보했으며 해당 파일의 다른 배포 위치는 미확인이다. [원본 파일명·해시와 공개 열 목록](evidence/inputs/spatex-source-export-hashes.json)
 
 RSL2019 배포 발화 25,920개의 이름과 해시를 두 번 대조했다. PhaseCoder 저자에게 확인할 사항은 Table 1 개발 분할의 녹음 ID, 250 ms 프레임별 발화 판정 규칙·마스크, 2채널인 `RSL_100_210_F001_30.wav`의 포함 여부 및 포함했다면 사용한 4채널 파일이다. 코퍼스의 100 cm·135° MATLAB 분할 명령과 30개 원음 추론의 창 수는 일치한다. 이 명령은 문장 길이와 채널 추출을 명시하며, 문장 안의 발화 프레임 판정은 제공하지 않는다. [전체 원본 목록 검산](evidence/inputs/phase-rsl-complete-corpus-inventory.json) · [배포 분할 스크립트 대조](evidence/inputs/phase-rsl-utterance-generation-pilot.json)
