@@ -168,7 +168,7 @@ ArrayDPS 재시작 검사가 파형 해시와 seed는 확인하면서 어느 설
 
 ## 독립 미통과 조건의 추적 ID
 
-10:33 기준에 포함된 27개 조건의 현재 상태다. LS-EEND의 AMI 네 조건은 저자의 8 kHz 음원 또는 변환 절차가 확인되지 않았다. MOSS Podcast는 25개 입력을 확인했으나 논문 Table 2 채점기의 동일성이 미확인이다. 기존 집계는 점수가 허용치를 벗어나면 이 다섯 조건을 모두 MISMATCH로 기록했다. 프로토콜 미확인 상태를 숫자와 독립적으로 기록하도록 수정했다. [환경별 허용 오차 판정과 측정값](master_evaluation.csv)
+10:33에 두 환경의 지표가 있었던 미통과 조건 27개에는 Community-1 두 조건, Nemotron 15개, LS-EEND 네 개, DiariZen 두 개, SPATEX 두 개, MOSS Movies의 두 정답 조건이 포함된다. Movies는 원음 800개가 같고 정답 버전이 다르다. LS-EEND의 AMI 네 조건은 저자의 8 kHz 음원 또는 변환 절차를 확인해야 한다. MOSS Podcast는 이 27개 집계 밖에서 독립 원음 추론을 진행 중이다. [10:33 기준과 현재 조건별 측정치](master_evaluation.csv)
 
 | 모델 | 데이터 | 조건 | 상태 | Condition ID |
 |---|---|---|---|---|

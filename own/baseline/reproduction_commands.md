@@ -351,3 +351,15 @@ python tools/verify_diarizen_msdwild_batch.py
 r=$(realpath .artifacts)
 CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 "$r/env/dicow-paper/bin/python" tools/verify_dicow_direct_encoder.py
 ```
+
+### MOSS 재부팅 후 녹음 단위 재개
+
+`--list-pending`은 모델을 로드하기 전에 기존 결과의 원음 해시, 실행 환경, checkpoint, prompt, 생성 설정 및 기록된 출력 SHA-256을 검산한다. AISHELL-4 원본의 채널 평균 증거도 대조한다. 출력은 원래 평가 순서의 미완료 index이다. 두 환경의 장시간 회의 서비스와 Podcast 재개기는 GPU 잠금을 요청할 때 이 목록을 사용한다. 새 전사는 전사 파일과 해시를 디스크에 동기화한 뒤 공개한다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/moss-independent/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/moss-aishell-original-independent" --aishell-original --list-pending
+python tools/verify_moss_resume_queue.py
+```
+
+실제 5개 출력 디렉터리에서 완료 녹음 41개를 검증했다. 이 중 30개는 이번 부팅 전에 끝난 녹음이다. 이전 시작 루프는 이 30개도 차례로 GPU 잠금에 대기시킨 뒤 완료 여부를 검사했다. 바뀐 시작 루프는 첫 검산 후 이들에 대한 잠금 요청을 건너뛴다. 임시 출력만 있는 경우, 전사 본문 변조, 다른 실행 환경, 원음 해시 변조를 시험했다. 기존 정상 실행은 계속 유지했다. [출력별 SHA-256 및 손상 대조](evidence/inputs/moss-reboot-gpu-queue.json)

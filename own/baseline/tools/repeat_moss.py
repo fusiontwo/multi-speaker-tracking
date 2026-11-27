@@ -35,7 +35,11 @@ while jobs:
                         time.sleep(30)
                     podcast_files=[folder/json.loads(line)['file_name'] for line in metadata.read_text().splitlines()]
                     assert len(podcast_files)==totals['google']
+                pending=set(map(int,subprocess.check_output([decoder,base/'recipes/moss_release_eval.py',
+                                                            dataset,dest,'--list-pending'],env=env,text=True).split()))
                 for start in range(0,totals[dataset],batch):
+                    if pending.isdisjoint(range(start,min(start+batch,totals[dataset]))):
+                        continue
                     if podcast_files:
                         while not podcast_files[start].is_file():
                             time.sleep(30)

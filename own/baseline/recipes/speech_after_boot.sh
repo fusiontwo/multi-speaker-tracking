@@ -230,7 +230,8 @@ case "$job" in
             folder="$out/moss-aishell-original"
             if [[ $role == independent ]]; then folder="$folder-independent"; fi
         fi
-        for index in {0..19}; do
+        pending_indices=$("$decoder" recipes/moss_release_eval.py "$dataset" "$folder" --list-pending "${options[@]}")
+        for index in $pending_indices; do
             flock "$root/large-gpu.lock" python recipes/scheduled_gpu.py "$decoder" -u recipes/moss_release_eval.py "$dataset" "$folder" --start "$index" --count 1 "${options[@]}"
         done
         "$decoder" recipes/moss_release_eval.py "$dataset" "$folder" --score "${options[@]}"

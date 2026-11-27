@@ -2,8 +2,10 @@
 import argparse
 from dataclasses import asdict
 import fcntl
+from functools import lru_cache
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
@@ -14,6 +16,7 @@ parser.add_argument('output',type=Path)
 parser.add_argument('--start',type=int,default=0)
 parser.add_argument('--count',type=int)
 parser.add_argument('--score',action='store_true')
+parser.add_argument('--list-pending',action='store_true',help='Print missing recording indices after validating existing outputs, without loading the model.')
 parser.add_argument('--channel-mean',action='store_true',help='score original 8-channel AISHELL-4 mean waveforms from moss_aishell.sh')
 parser.add_argument('--aishell-original',action='store_true',help='let the official reader average the eight original AISHELL-4 channels')
 parser.add_argument('--movies-untimed',action='store_true',help='score the same Movies decodes against the publisher\'s untimed reference distribution')
@@ -59,6 +62,8 @@ def source(row):
     return folder/row['file_name'],digest,None
 if args.pilot_score and not args.score:
     parser.error('--pilot-score requires --score')
+if args.list_pending and args.score:
+    parser.error('--list-pending and --score are separate operations')
 if args.score_prefix is not None and (not args.score or args.pilot_score or not 0 < args.score_prefix < expected):
     parser.error('--score-prefix needs --score and a positive count smaller than the full split')
 if args.score:
@@ -129,39 +134,82 @@ if args.score:
     temporary.replace(dest)
     print(m.metrics_percent)
 else:
-    from moss import ReleaseDecoder
-
     decoder=None
     max_tokens=5120 if args.dataset=='movies' else 65536
     prompt='movies' if args.dataset=='movies' else 'timestamps'
     prompt_text=json.loads((base/'locks/moss-paper-prompts.json').read_text())['prompts'][prompt]
     prompt_hash=hashlib.sha256(prompt_text.encode()).hexdigest()
     revision=json.loads((base/'locks/hub.json').read_text())['moss']['revision']
-    for row in rows[args.start:(args.start+args.count if args.count else None)]:
+    @lru_cache(maxsize=1)
+    def archived_predictions(folder):
+        if folder.parent!=root/'outputs':
+            return {}
+        prefix=f'outputs/{folder.name}/'
+        index=base/'evidence/execution-members.json'
+        return {r['member'][len(prefix):]:r['raw_sha256'] for r in json.loads(index.read_bytes())
+                if r['member'].startswith(prefix)}
+
+    def verify_record(row, dest, sha, waveform):
+        raw=dest.read_bytes()
+        receipt=dest.with_suffix('.prediction.sha256')
+        known=receipt.read_text().strip() if receipt.is_file() else archived_predictions(dest.parent.resolve()).get(dest.name)
+        if known is not None:
+            assert hashlib.sha256(raw).hexdigest()==known, f'Prediction checksum mismatch: {dest}'
+        old=json.loads(raw)
+        generation=old['generation']
+        assert isinstance(old['raw_text'],str) and isinstance(old['segments'],list)
+        assert old['file_name']==row['file_name'] and old['input_sha256']==sha
+        assert old['runtime']['python']==sys.executable and old['runtime']['checkpoint']==revision
+        assert generation['prompt']==prompt and generation['prompt_sha256']==prompt_hash
+        assert generation['max_new_tokens']==max_tokens and generation['do_sample'] is False
+        if waveform:assert old['observed_waveform']==waveform
+
+    pending=[]
+    for index,row in enumerate(rows[args.start:(args.start+args.count if args.count else None)],args.start):
+        dest=target(row)
+        if args.list_pending and not dest.exists():
+            pending.append(index)
+            continue
         p,expected_sha,waveform=source(row)
         with p.open('rb') as stream:sha=hashlib.file_digest(stream,'sha256').hexdigest()
         assert sha==expected_sha
-        dest=target(row)
+        if args.list_pending:
+            verify_record(row,dest,sha,waveform)
+            continue
         with dest.with_suffix('.decode.lock').open('a') as guard:
             fcntl.flock(guard,fcntl.LOCK_EX)
             if dest.exists():
-                old=json.loads(dest.read_text())
-                generation=old['generation']
-                assert old['file_name']==row['file_name'] and old['input_sha256']==sha
-                assert old['runtime']['python']==sys.executable and old['runtime']['checkpoint']==revision
-                assert generation['prompt']==prompt and generation['prompt_sha256']==prompt_hash
-                assert generation['max_new_tokens']==max_tokens and generation['do_sample'] is False
-                if waveform:assert old['observed_waveform']==waveform
+                verify_record(row,dest,sha,waveform)
                 continue
             if args.while_process and not Path(f'/proc/{args.while_process}').is_dir():
                 print('Colocated process finished. Verified recordings have been saved.',flush=True)
                 break
             if decoder is None:
+                from moss import ReleaseDecoder
                 decoder=ReleaseDecoder(args.device)
             result=decoder.transcribe(p,max_tokens,prompt,expected_waveform=waveform)
             assert result['input_sha256']==sha
             result.update(file_name=row['file_name'])
             temporary=dest.with_suffix('.json.pending')
-            temporary.write_text(json.dumps(result,ensure_ascii=False))
-            temporary.replace(dest)
+            payload=json.dumps(result,ensure_ascii=False).encode()
+            with temporary.open('wb') as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            checksum=dest.with_suffix('.prediction.sha256')
+            checksum_part=checksum.with_suffix('.sha256.pending')
+            with checksum_part.open('w') as stream:
+                stream.write(hashlib.sha256(payload).hexdigest()+'\n')
+                stream.flush()
+                os.fsync(stream.fileno())
+            directory=os.open(dest.parent,os.O_RDONLY|os.O_DIRECTORY)
+            try:
+                checksum_part.replace(checksum)
+                os.fsync(directory)
+                temporary.replace(dest)
+                os.fsync(directory)
+            finally:
+                os.close(directory)
             print(p.name,flush=True)
+    if args.list_pending:
+        print(*pending)

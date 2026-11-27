@@ -108,6 +108,8 @@ for name in ('prepare_magicdata_180h.py','test.tsv','dev.tsv','train.tsv','rttm_
         members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
+for p in (root/'outputs').glob('moss-*/*.prediction.sha256'):
+    members.append((str(p.relative_to(root)),p,False))
 for folder in (root/'outputs').glob('dixtral-*'):
     for pattern in ('subset.json','group-*/subset.json','group-*/execution.json','native-summary.json',
                     'qa-acoustic-cache.json','group-*/qa-acoustic-cache.json','full-roster-completed.json'):
