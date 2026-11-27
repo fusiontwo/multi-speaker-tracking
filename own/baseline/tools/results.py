@@ -310,9 +310,7 @@ for split,label,prior,count,target in selected('lseend',[('test','eval','ls-ami-
             assert len(list(folder.glob('*.h5')))==count
             value=json.loads((folder/'score.json').read_text())['DER_percent']
             note='Release model.test, official scorer. Exact author 8 kHz input hashes unavailable.'
-    status='NOT_EVALUATED' if value is None else 'SCORE_MISMATCH' if abs(value-target)>.1 else 'AWAITING_INDEPENDENT_RUN'
-    if status=='AWAITING_INDEPENDENT_RUN' and independent is not None:
-        status='PROTOCOL_UNVERIFIED' if abs(independent-target)<=.1 else 'INDEPENDENT_MISMATCH'
+    status='NOT_EVALUATED' if value is None else 'PROTOCOL_UNVERIFIED'
     add('lseend','AMI '+label,'mixed headsets, 8 kHz, no median filter','DER_percent',target,value,status,folder.name,
         repeat.name if independent is not None else '',notes=note,independent_value=independent)
 def lseend_sad_score(folder,raw,count,split,environment=None):
@@ -345,12 +343,10 @@ for split,run,count,target in selected('lseend',[('test','ls-ami-main',16,16.66)
         folder=OUT/(run+'-oracle-sad')
         value=lseend_sad_score(folder,OUT/run,count,split)
     independent=lseend_sad_score(repeat,raw_repeat,count,split,'lseend-independent')
-    status='NOT_EVALUATED' if value is None else 'SCORE_MISMATCH' if abs(value-target)>.1 else 'AWAITING_INDEPENDENT_RUN'
-    if status=='AWAITING_INDEPENDENT_RUN' and independent is not None:
-        status='PROTOCOL_UNVERIFIED' if abs(independent-target)<=.1 else 'INDEPENDENT_MISMATCH'
+    status='NOT_EVALUATED' if value is None else 'PROTOCOL_UNVERIFIED'
     add('lseend','AMI '+split,'mixed headsets, 8 kHz, oracle SAD','DER_percent',target,value,
         status,folder.name,repeat.name if independent is not None else '',independent_value=independent,
-        notes='Table VII. Interval-aligned oracle SAD on the freshly inferred complete-split posteriors.')
+        notes='Table VII. Interval-aligned oracle SAD on the freshly inferred complete-split posteriors. The author 8 kHz AMI input and resampling recipe are unidentified.')
 for unit in selected('lseend', json.loads((BASE/'evidence/inputs/lseend-real-paper-targets.json').read_text())['units']):
     digest=json.loads((BASE/'locks/direct.json').read_text())['lseend/'+unit['checkpoint']]['sha256']
     reason = {'dih3.ckpt':'The public LDC sample provides one of 259 evaluation recordings.',
@@ -798,7 +794,7 @@ if selected('dixtral', True):
         add('dixtral',dataset,'Table 3, oracle diarization, target-speaker ASR','cpWER_percent',target,value,state,
             'dixtral-asr-'+key+'-primary' if first else 'evidence/inputs/dixtral-asr-protocol.json',
             'dixtral-asr-'+key+'-independent' if second else '',notes=note,independent_value=repeat)
-from moss_runs import read_run, targets as moss_targets, matches as moss_matches
+from moss_runs import read_run, targets as moss_targets
 for corpus,dataset,name,mean,condition,note in selected('moss',[
     ('AISHELL-4','aishell','moss-aishell-original',False,'Table 2, original 8-channel mean','The official reader ingests the eight-channel source FLAC directly. All 10,572 annotated turns and per-speaker partitions match official TextGrids.'),
     ('Podcast','google','moss-google',False,'Table 2, timestamped prompt','All 25 recordings match Table 1 annotated end-time and speaker statistics.'),
@@ -809,13 +805,8 @@ for corpus,dataset,name,mean,condition,note in selected('moss',[
     second=OUT/(name+'-independent' if dataset=='aishell' else 'moss-'+dataset+'-independent')
     run=read_run(folder,dataset,'moss',mean,untimed='untimed annotation' in condition)
     repeat=read_run(second,dataset,'moss-independent',mean,untimed='untimed annotation' in condition)
-    status='NOT_EVALUATED'
-    if run:
-        status='SCORE_MISMATCH' if not moss_matches(run,dataset) else 'AWAITING_INDEPENDENT_RUN'
-        if repeat and status=='AWAITING_INDEPENDENT_RUN':
-            status='PROTOCOL_UNVERIFIED' if moss_matches(repeat,dataset) else 'INDEPENDENT_MISMATCH'
-        if dataset in ('movies','alimeeting') or not run['all_valid']:
-            status='PROTOCOL_UNVERIFIED'
+    # The collaborator's implementation is available. The exact Table 2 scorer is unidentified.
+    status='PROTOCOL_UNVERIFIED' if run or repeat else 'NOT_EVALUATED'
     note+=' Appendix A.2 transforms applied before collaborator scoring. The original Table 2 scoring executable is unconfirmed.'
     if dataset=='google' and run is not None and (BASE/'evidence/inputs/moss-podcast-extent.json').is_file():
         coverage=json.loads((BASE/'evidence/inputs/moss-podcast-extent.json').read_text())

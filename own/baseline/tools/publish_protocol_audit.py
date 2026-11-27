@@ -295,7 +295,8 @@ def build(rows,units):
                 published_score=r['published'],environment_a_score=r['observed'],environment_b_score=r['independent_observed'],
                 signed_difference_a=r['delta'],signed_difference_b=r['independent_minus_published'],
                 absolute_difference_a=delta('observed'),absolute_difference_b=delta('independent_observed'),
-                allowed_tolerance=r['absolute_tolerance'],dataset_verified=dataset,protocol_verified=protocol,
+                allowed_tolerance=r['absolute_tolerance'],within_tolerance_a=r['first_within_tolerance'],
+                within_tolerance_b=r['independent_within_tolerance'],dataset_verified=dataset,protocol_verified=protocol,
                 all_metrics_measured_independently=independent,
                 independent_inference_verified='verified_official_condition' if status=='PASS' else
                     ('two_runs_measured_see_protocol_scope' if independent else 'pending'),

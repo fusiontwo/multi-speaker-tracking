@@ -76,6 +76,8 @@ Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 �
 
 ## 독립 미통과 조건의 추적 ID
 
+10:33 기준에 포함된 27개 조건의 현재 상태다. LS-EEND의 AMI 네 조건은 저자의 8 kHz 음원 또는 변환 절차가 확인되지 않았다. MOSS Podcast는 25개 입력을 확인했으나 논문 Table 2 채점기의 동일성이 미확인이다. 기존 집계는 점수가 허용치를 벗어나면 이 다섯 조건을 모두 MISMATCH로 기록했다. 프로토콜 미확인 상태를 숫자와 독립적으로 기록하도록 수정했다. [환경별 허용 오차 판정과 측정값](master_evaluation.csv)
+
 | 모델 | 데이터 | 조건 | 상태 | Condition ID |
 |---|---|---|---|---|
 | community | MSDWild few.val | collar 0, overlap included | MISMATCH | community-f71bf35e7f4007f1 |
@@ -95,10 +97,10 @@ Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 �
 | nemotron | NOTSOFAR1 SC | 30.4 s | MISMATCH | nemotron-d1267eb6cffa7388 |
 | nemotron | NOTSOFAR1 SC | 1.04 s | MISMATCH | nemotron-d0df10fa4fc7e939 |
 | nemotron | NOTSOFAR1 SC | 0.64 s | MISMATCH | nemotron-bb18921def635343 |
-| lseend | AMI eval | mixed headsets, 8 kHz, no median filter | MISMATCH | lseend-ebca33e78dc8f386 |
-| lseend | AMI dev | mixed headsets, 8 kHz, no median filter | MISMATCH | lseend-49fd1eb4f46c6c8c |
-| lseend | AMI test | mixed headsets, 8 kHz, oracle SAD | MISMATCH | lseend-2f8fb340db162cd2 |
-| lseend | AMI dev | mixed headsets, 8 kHz, oracle SAD | MISMATCH | lseend-352bdabdae57e8f5 |
+| lseend | AMI eval | mixed headsets, 8 kHz, no median filter | PROTOCOL_UNVERIFIED | lseend-ebca33e78dc8f386 |
+| lseend | AMI dev | mixed headsets, 8 kHz, no median filter | PROTOCOL_UNVERIFIED | lseend-49fd1eb4f46c6c8c |
+| lseend | AMI test | mixed headsets, 8 kHz, oracle SAD | PROTOCOL_UNVERIFIED | lseend-2f8fb340db162cd2 |
+| lseend | AMI dev | mixed headsets, 8 kHz, oracle SAD | PROTOCOL_UNVERIFIED | lseend-352bdabdae57e8f5 |
 | diarizen | AISHELL-4 test | WavLM Large 80%, 16 s, 2-speaker overlap | MISMATCH | diarizen-c7cfeb8de7c67844 |
 | diarizen | AISHELL-4 test | WavLM Large 80%, 16 s, 4-speaker overlap | MISMATCH | diarizen-813b06cb41dc1837 |
 | spatex | LibriSpeech test-clean, 500 generated mixtures | 4ch fixed | BLOCKED_ASSET | spatex-17bb419231e73579 |
