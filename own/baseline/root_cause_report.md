@@ -30,6 +30,8 @@ NOTSOFAR1 SC 0.32초의 환경 B가 서로 다른 160개 원음의 전체 추론
 
 ## pyannote Community-1
 
+pyannote 조직의 데이터 준비 코드 `df76b39`에서 MSDWild OriginalFew의 UEM 생성기를 실행했다. 이 코드는 0초부터 마지막 정답 발화까지 평가하며 오디오 끝을 넘는 구간은 자른다. 첫 녹음에서 확인한 다음 전체 490개에 적용하니 기존 전체 WAV 구간보다 347개가 짧고 총 123.99235초가 제외됐다. 이전 3.1 릴리스의 공개 RTTM과 녹음별 평가표를 고정했을 때 FA가 0.02초 이상 달랐던 사례는 165개에서 0개로 줄었다. 화자 혼동은 같은 greedy scorer에서 여전히 98개가 0.02초를 넘었다. Community-1 환경 B의 반올림 전 예측을 고정하면 DER은 23.416193%에서 23.331004%로 바뀐다. Community-1 카드의 22.8%와는 +0.531004%p 차이가 남는다. 이 검산은 이전 릴리스의 FA 차이를 설명한다. Community-1 발표 당시 UEM의 동일성은 별개로 미확인이다. [조직 fork와 UEM 설정](https://github.com/pyannote/datasets-pyannote/blob/df76b39ea5e15ac60f781eafa9e66feb0a7061b8/msdwild/generate_uems.py) · [종전 전체 추론과 녹음별 평가표 대조](evidence/inputs/community-msdwild-fork-uem-full.json)
+
 공식 Hub의 현 고정 버전까지 17개 커밋의 파일 트리와 모델 카드를 대조했다. 현재 12개 DER 값 전체가 처음 등장한 커밋은 2025-08-14의 `669dc5739`로, 당시 열 이름은 v4.0이었다. 이 버전부터 현재까지 열두 카드 모두 12개 점수와 pipeline YAML·segmentation·embedding·PLDA 두 파일의 식별자가 일치한다. 그 이전 OSS 표에는 RAMC 22.2%와 다른 평가 구성이 있어 그 표의 값을 혼용하면 안 된다. 17개 트리에는 녹음별 RTTM·UEM·점수 파일이 없었다. [최초 동일 표](https://huggingface.co/pyannote/speaker-diarization-community-1/blob/669dc5739c4ed51d6474e4c8c16252f369084d44/README.md) · [17개 커밋별 가중치·점수](evidence/inputs/community-checkpoint-publication-history.json)
 
 공식 채점 의존성 버전이 전체 DER 차이를 만드는지 MSDWild 01226에서 먼저 검사했다. 문자열과 정수가 섞인 원래 화자 ID 및 반올림 전 구간을 보존하자 두 버전 모두 DER 46.816487%가 나왔다. 이어 MSDWild 490개, AVA 54개, AliMeeting 20개, AISHELL-4 20개, VoxConverse 232개의 원래 annotation과 UEM을 고정하고 현재 `pyannote.metrics 4.2.0`과 2025년 9월 호환 스택의 `4.0.0`으로 평가했다. 816개 녹음의 정답 시간, 정분류, 누락, 오검출, 화자 혼동 및 DER이 모두 일치했다. 전체 DER은 순서대로 23.416193%, 45.262535%, 21.146653%, 11.691139%, 11.142851%였다. 이들 출력에서는 scorer 버전 변경이 설명하는 차이가 0%p다. 추론 환경 수 집계는 그대로 유지했다. [버전·파일·녹음별 비교 결과](evidence/inputs/community-der-version-comparison.json)
@@ -43,6 +45,8 @@ GitHub에도 2025년 8월 14일 평가표를 갱신한 커밋이 있다. MSDWild
 점수 발표일과 4.0.0 정식 배포 Git의 `uv.lock`은 SHA-256까지 일치했다. 여기서 `pyannote.metrics 4.0.0rc1`의 실행 의존성 15종을 복원하니 `metrics.types`의 미선언 import가 실패했다. 동일 lock의 `typing-extensions 4.12.2`를 추가해 총 16개 wheel을 검증했다. 01226을 먼저 통과한 뒤 5개 전체 분할 816개를 채점한 결과, 현재 채점기 대비 모든 녹음의 DER 구성요소 차이가 0이었다. [16개 wheel과 해시](evidence/inputs/community-first-score-metrics-lock.json) · [5개 분할 대조](evidence/inputs/community-first-score-metrics-comparison.json)
 
 ## DiariZen
+
+RAMC의 `G00000000` 처리에 대해 powerset 논문 저자가 공개한 변환기를 원래 43개 전사에 실행했다. 변환기는 특수 표식 중 `[+]` 628개를 두 참가자의 동시 발화로 확장하고 다른 특수 표식을 제외한다. 동일한 전체 WAV UEM과 pyannote scorer에서 변환 전후 DER은 Community-1 20.633203→19.487529%, DiariZen 11.516037→11.196760%, DiariZen v2 11.474323→11.137069%였다. 같은 저장소의 YAML은 `rttm/`을 읽고 변환기는 `rttm_new/`에 쓴다. pyannote 조직 fork의 기본 버전에는 RAMC가 없다. 저자 두 팀이 실제로 채점한 RTTM을 확인할 근거가 추가로 필요하다. [변환기](https://github.com/FrenchKrab/datasets-pyannote/blob/5f1b1b33216d05afb121d629c58e418fc96e77bf/ramc/prepare_uri_rttm.py) · [43개 전사·표식·화자별 재채점](evidence/inputs/ramc-plaquet-overlap-recipe-full.json)
 
 Table VIII의 두 행에 대응하는 Hub 저장소의 리비전 31개와 5개를 검사했다. 모델 파일, TOML, PLDA 및 x-vector 변환 파일과 8개 DER을 함께 대조했다. 2025년 11월 19일 원래 모델 경로의 `6eed7743`에는 이미 4화자용 가중치가 올라갔지만 카드는 2화자 점수를 담고 있었다. 후속 `7030f2c7`에서 점수표가 바뀌었고 12월에는 기존 경로에 2화자 모델이 복원됐다. 현재 두 고정 리비전은 각각 논문의 행과 일치한다. 공식 모델 생성자의 기본값은 청크당 4명·프레임당 2명이고, v2 TOML은 둘 다 4명으로 지정한다. 아래 원음 시험에서도 분류기 차원이 각각 11과 16이었다. [공식 배포 이력과 파일별 해시](evidence/inputs/diarizen-checkpoint-publication-history.json) · [논문 Table VIII](https://arxiv.org/abs/2506.18623v3) · [공식 모델 생성자](https://github.com/BUTSpeechFIT/DiariZen/blob/844f5555b0a98acd0931511fc641a8c5b8ba92c7/diarizen/models/eend/model_wavlm_conformer.py)
 
@@ -89,6 +93,8 @@ LS-EEND의 공식 AMI 입력은 8 kHz다. SoX 조건에서 test와 dev의 DER �
 개발 녹음 TS3004a의 원음과 공식 feature 함수를 고정하고 SoX dither 유무만 바꾸었다. 3,094,190개 log-mel 값에서 하한을 넘나든 값은 하나였고, 가장 큰 차이(1.111389)는 하한보다 높은 3,281–3,969 Hz 대역에서 발생했다. 달라진 화자별 판정 892개 중 874개는 정답에 발화가 있는 프레임에서 발생했다. 이 결과로 이 녹음에서의 변환 민감도를 확인했다. 저자의 원음과 직접 대조하기 전에는 전체 DER 격차 중 dither의 기여도를 산출할 수 없다. [waveform·feature·모델 입력 검산](evidence/inputs/lseend-ami-dither-front-end-stages.json)
 
 DiCoW AMI IHM은 공개 dataset의 녹음·화자 순서를 복원하고, 평가 로더와 동일하게 두 화자씩 배치하며 회의 경계에서도 다음 회의의 첫 화자를 이어 붙였다. 두 환경에서 89,875단어 중 오류 9,871개로 tcpWER 10.98303%였다. 이 PASS는 10:33 기준에 포함된다. [배치 구성](evidence/inputs/dicow-native-batch-order.json) · [16개 회의의 독립 결과](evidence/inputs/dicow-ami-ihm-oracle-native-paired.json)
+
+DiCoW AMI SDM·DiariZen 조건에서 첫 환경의 전체 16회의 tcpWER은 18.191933%로 공개값 18.6%보다 0.408067%p 낮았다. 삽입 3,310, 삭제 7,201, 치환 5,839개이며 공식 EMMA와 native scorer 모두 89,875단어 중 16,350개 오류를 셌다. 두 환경이 각각 만든 앞단 DiariZen RTTM 16개와 정렬된 화자 구간 8,323개는 바이트 단위로 같았고, 첫 회의의 30초에서 4명의 STNO mask도 모두 일치했다. 앞단 DER 10.40%, 평균 화자 수 절대 오차 0.375가 표에 적힌 10.4%, 0.38로 반올림된다. 저자 측 녹음별 중간 출력이 없어 tcpWER 차이가 처음 발생한 단계를 확정할 수 없다. [환경별 원음·mask·프런트엔드 점수](evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json) · [16회의 단어 오류](evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-word-errors.json) · [공식 EMMA 검산](evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-emma-score.json)
 
 Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 확정했다. Summary가 속한 배치 1,516개는 동반 문항을 포함해 6,064개 입력이다. 개별 문항 기준 ROUGE-L 38.2755는 진단값이다. ArrayDPS는 MERL 2·3화자 각각 3,000개에 대한 400-step 분리와 5회 시행이 필요하다. 완료한 시험 파형과 비용은 별도 표에 기록했다. DiariZen·Community-1의 기간별 불일치·실행 근거는 아래 조건 ID로 조회할 수 있다. [Dixtral manifest](evidence/inputs/dixtral-native-qa-full-protocol.json) · [연산 비용](compute_profile.md) · [149개 조건별 근거](official_protocol_manifest.json)
 
@@ -162,7 +168,7 @@ Dixtral 환경 A가 그룹 01216의 두 번째 배치에서 GPU 메모리 356 Mi
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | community | 12 | 8 | 6 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
 | diarizen | 16 | 14 | 12 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
-| dicow | 20 | 1 | 1 | 1 | 1 | 0 | 0 | PARTIALLY_REPRODUCED |
+| dicow | 20 | 2 | 1 | 1 | 1 | 0 | 0 | PARTIALLY_REPRODUCED |
 | nemotron | 32 | 24 | 24 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
@@ -170,7 +176,7 @@ Dixtral 환경 A가 그룹 01216의 두 번째 배치에서 GPU 메모리 356 Mi
 | dixtral | 10 | 1 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 59 | 51 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 60 | 51 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
 
 엄격한 통과율은 13.42%다. ArrayDPS를 제외한 9종은 20/131(15.27%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
 

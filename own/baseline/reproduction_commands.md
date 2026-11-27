@@ -207,3 +207,24 @@ flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/arraydps-gpu/b
 CUBLAS_WORKSPACE_CONFIG=:4096:8 flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/arraydps-gpu/bin/python" tools/verify_arraydps_mixture_stft_cache.py --device cuda --trace-differences --deterministic-control
 python tools/estimate_dicow_time.py --completed-prefix 768 --output evidence/inputs/dicow-cost-postboot-768.json
 ```
+
+MSDWild 구간과 RAMC 표식의 대조에는 각 저장소의 고정 버전이 필요하다. 다음 명령은 원래 추론 결과와 발표된 이전 모델의 평가표를 검산한다.
+
+```bash
+git clone https://github.com/pyannote/datasets-pyannote.git "$r/src/pyannote-dataset-protocols"
+git -C "$r/src/pyannote-dataset-protocols" checkout --detach df76b39ea5e15ac60f781eafa9e66feb0a7061b8
+git clone https://github.com/FrenchKrab/datasets-pyannote.git "$r/src/plaquet-datasets-pyannote"
+git -C "$r/src/plaquet-datasets-pyannote" checkout --detach 5f1b1b33216d05afb121d629c58e418fc96e77bf
+"$r/env/community/bin/python" tools/verify_pyannote_msd_fork.py
+"$r/env/community/bin/python" tools/verify_pyannote_msd_fork.py --full
+"$r/env/community/bin/python" tools/verify_ramc_overlap_recipe.py
+"$r/env/community/bin/python" tools/verify_ramc_overlap_recipe.py --full
+CUDA_VISIBLE_DEVICES= "$r/env/dicow-independent/bin/python" tools/verify_dicow_sdm_mask_pair.py
+```
+
+ArrayDPS의 호스트 분기 대조는 Table 4 원음의 기존 400단계 시행·seed·패키지 버전을 확인하고 격리된 소스에서 한 시행을 수행한다. CUDA 대조 결과는 전용 출력 경로에 저장한다.
+
+```bash
+"$r/env/arraydps-independent/bin/python" tools/verify_arraydps_schedule_dispatch.py
+flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/arraydps-independent/bin/python" tools/verify_arraydps_schedule_dispatch.py --full
+```

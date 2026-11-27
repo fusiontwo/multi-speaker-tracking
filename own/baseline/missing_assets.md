@@ -27,3 +27,8 @@ Community-1 고정 릴리스까지 17개 Hub 커밋의 전체 파일 트리를 �
 PhaseCoder 저자에게 필요한 LOCATA 추가 정보는 두 명 이상이 겹친 프레임에서 단일 방위각을 어느 화자와 대조했는지, 또는 복수 추정·제외·가중 집계를 사용했는지다. 인용된 GI-DOAEnet PM 행은 12채널·외부 화자 수·순열 매칭으로 얻었다. 31개 공개 녹음에서 동시에 활성인 방향 수와 각도 차이를 주최 측 tracker와 VAD로 직접 확인했다. [원 논문](https://doi.org/10.1109/TASLPRO.2025.3577336) · [녹음별 결과](evidence/inputs/phase-locata-overlap-targets.json)
 
 LS-EEND 제1저자의 공개 GitHub 계정에서 EEND_PyTorch fork의 단일 branch와 7개 commit을 확인했다. 7개 모두 상위 개발자의 커밋이었다. 과거 트리 전체의 파일명과 텍스트 blob 24개에서 AMI용 map, resampling 명령 또는 설정을 찾지 못했다. 두 저장소의 `load_wav` 함수는 구문 트리가 동일했다. Edinburgh 원음 IS1008a의 첫 16,000샘플을 실제로 읽었을 때 두 함수 모두 16 kHz를 반환했고 출력 해시도 같았다. 외부에서 지정하는 `wav.scp`의 실제 변환 명령이 여전히 필요하다. [제1저자 공개 fork](https://github.com/DiLiangWU/EEND_PyTorch/tree/8b9651b5932604243f8e265f659c47bb932c8f4a) · [과거 트리와 원음 시험](evidence/inputs/lseend-author-fork-recipe.json)
+
+
+RAMC 시험 전사에는 `[+]` 표식이 628개 있다. 이전 powerset 논문 저자의 공개 변환기는 이 표식을 두 참가자의 중첩 발화로 처리한다. 같은 저장소의 `database.yml`과 생성기의 출력 디렉터리가 달라서 이 파일들이 실제 기준표에 사용됐는지 알 수 없다. 필요한 확인은 43회의 정답 RTTM 해시와 중첩·비언어 표식별 변환 규칙이다. [원본 변환기](https://github.com/FrenchKrab/datasets-pyannote/blob/5f1b1b33216d05afb121d629c58e418fc96e77bf/ramc/prepare_uri_rttm.py) · [실제 전체 변환 및 점수](evidence/inputs/ramc-plaquet-overlap-recipe-full.json)
+
+MSDWild에 대해서는 pyannote 조직 fork가 마지막 정답 발화까지 사용하는 UEM 생성을 공개했다. 이 구간은 이전 릴리스 3.1에서 490개 전체 녹음의 FA를 발표표 오차 0.016초 이내로 복원했다. Community-1의 해당 평가에 사용한 protocol 이름, UEM 및 기준 RTTM을 특정할 수 있는 파일이 더 필요하다. [조직의 OriginalFew 설정](https://github.com/pyannote/datasets-pyannote/blob/df76b39ea5e15ac60f781eafa9e66feb0a7061b8/msdwild/database.yml) · [FA·누락·혼동의 녹음별 대조](evidence/inputs/community-msdwild-fork-uem-full.json)

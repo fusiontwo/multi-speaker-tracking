@@ -258,6 +258,12 @@ def build(rows,units):
         if ds.startswith('LibriSpeechMix'): split='test-clean'
         if m=='spatex': split='generated test scenes from LibriSpeech test-clean'
         data=list(data)
+        if m in ('community','diarizen') and ds.startswith('RAMC'):
+            data.append('evidence/inputs/ramc-plaquet-overlap-recipe-full.json')
+        if m=='community' and ds.startswith('MSD'):
+            data.append('evidence/inputs/community-msdwild-fork-uem-full.json')
+        if m=='dicow' and ds=='AMI SDM' and c.startswith('DiariZen'):
+            data.append('evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json')
         if m=='diarizen' and ds.startswith('RAMC'):
             data.append('evidence/inputs/diarizen-ramc-protocol-history.json')
             for run in refs:
