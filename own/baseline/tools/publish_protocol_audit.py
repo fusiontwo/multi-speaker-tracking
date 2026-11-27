@@ -356,6 +356,9 @@ def build(rows,units):
             if (ds,c)==('AMI Test SDM','0.32 s'):
                 settings['first_overcount_intervals']='evidence/inputs/nemo-ami-first-extra-tracks-publication.json'
                 settings['cache_state_at_first_overcount']='evidence/inputs/nemo-ami-first-extra-tracks-release.json'
+        if m=='moss' and ds=='Podcast':
+            data.extend(['evidence/inputs/moss-podcast-extent.json','evidence/inputs/moss-podcast-stop-control.json'])
+            settings['terminal_word_control']='Two PCM-verified windows on either side of the independently observed EOS in validation file zero.'
         if m=='moss' and ds=='Movies':
             settings['annotation_scope']='Same 800 raw inputs in both reference versions, one shared publication cell per metric. Keep condition IDs separate.'
             settings['reducer_audit']='evidence/inputs/moss-normalized-release-movies.json'
@@ -371,6 +374,8 @@ def build(rows,units):
         if m=='phasecoder' and ds.startswith('RSL'): settings['implementation']='recipes/phasecoder_rsl_dev.py' if 'dev' in ds else 'recipes/phasecoder_rsl.py'
         if m=='dicow':
             settings['speaker_order_source']='evidence/inputs/dicow-native-batch-order.json'
+            if ds.startswith('Libri'):
+                settings['mixture_batch_membership']='evidence/inputs/dicow-mixture-pair-membership.json'
             settings['batching']='TS-ASR dataset-index enumeration and two-speaker evaluation minibatches'
             if c.startswith('DiariZen'):
                 settings['speaker_ids']='Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh'

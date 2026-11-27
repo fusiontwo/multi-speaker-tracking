@@ -373,3 +373,19 @@ r=$(realpath .artifacts)
 "$r/env/arraydps-gpu/bin/python" tools/trace_arraydps_pesq_vad.py
 "$r/env/arraydps-independent/bin/python" tools/trace_arraydps_pesq_vad.py
 ```
+
+### DiCoW 혼합음의 화자 배치
+
+DiCoW의 혼합음 순서에 영향을 받는 화자 쌍은 다음 명령으로 검산한다. 정답 화자 두 명이 항상 한 쌍을 이루는 세 분할에서 공식 dataset의 인덱싱도 전수 검사한다.
+
+```bash
+env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/dicow-paper/bin/python tools/verify_dicow_mixture_pair_membership.py
+```
+
+### MOSS Podcast 종료 위치 원음 대조
+
+25개 전체 전사에서 마지막 어구를 공개 정답과 대조하고 첫 녹음의 종료 지점 앞뒤 네 발화를 각각 같은 가중치로 추론한다. 완료된 구간은 파형 및 설치 기록을 검산한다.
+
+```bash
+env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .artifacts/env/moss/bin/python recipes/moss_podcast_stop_control.py
+```
