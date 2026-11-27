@@ -443,8 +443,10 @@ def decode_group(part, starts, python, env, gpu_lock, host, host_identity, boot)
                 if host is not None:
                     raise SystemExit(os.EX_TEMPFAIL)
                 recovery[key]=sha(prior/'execution.json')
-        if (host is None and gpu_lock.resolve()==root/'large-gpu.lock' and
-                python==root/'env/dixtral-independent/bin/python' and not audio_attempt.exists()):
+        # Independent decoding has already verified this placement against both environments'
+        # generated tokens. In primary decoding use it after a recorded resident-capacity failure.
+        audio_first = python == root/'env/dixtral-independent/bin/python' or 'resident_failure_sha256' in recovery
+        if host is None and gpu_lock.resolve()==root/'large-gpu.lock' and audio_first and not audio_attempt.exists():
             recovery['audio_block_controls_sha256']=audio_staging_controls()
             launch_env=dict(env,DIXTRAL_AUDIO_LAYER_STAGING='1')
         elif recovery:

@@ -1,5 +1,8 @@
 """Record or reconstruct the local native MOSS serving diagnostic installation."""
 import argparse
+import base64
+import csv
+import fcntl
 import hashlib
 import importlib.metadata as md
 import json
@@ -7,6 +10,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 base = Path(__file__).resolve().parents[1]
 artifacts = (base/'.artifacts').resolve()
@@ -28,6 +32,48 @@ def inventory(directory):
         packages[metadata.metadata['Name']] = dict(version=metadata.version, metadata_sha256=digest(p/'METADATA'),
                                                    wheel_sha256=digest(p/'WHEEL'))
     return packages
+
+
+def pending(directory, expected):
+    installed = inventory(directory)
+    for name, entry in installed.items():
+        if expected.get(name) != entry:
+            raise ValueError(f'Unexpected distribution or metadata for {name} in {directory}')
+    missing = set(expected) - installed.keys()
+    for info in directory.glob('*.dist-info'):
+        if info.is_symlink():
+            continue
+        name = md.PathDistribution(info).metadata['Name']
+        record = info/'RECORD'
+        if not record.is_file():
+            missing.add(name)
+            continue
+        with record.open(newline='') as stream:
+            for rel, signature, size in csv.reader(stream):
+                path = directory/rel
+                if not path.is_file() or (size and path.stat().st_size != int(size)):
+                    missing.add(name)
+                    break
+                if signature:
+                    algo, expected_hash = signature.split('=', 1)
+                    with path.open('rb') as data:
+                        actual_hash = hashlib.file_digest(data, algo).digest()
+                    if base64.urlsafe_b64encode(actual_hash).rstrip(b'=').decode('ascii') != expected_hash:
+                        missing.add(name)
+                        break
+    return [name+'=='+entry['version'] for name, entry in expected.items() if name in missing]
+
+
+def install(work, requirements, target=None):
+    if not requirements:
+        return
+    with tempfile.TemporaryDirectory(dir=work, prefix='wheel-stage-') as staging:
+        cmd = [artifacts/'tools/bin/uv', 'pip', 'install', '--python', work/'venv/bin/python',
+               '--no-cache', '--no-deps', '--reinstall', '--link-mode', 'hardlink']
+        if target is not None:
+            cmd.extend(['--target', target])
+        # Both uv's ephemeral wheel cache and build-isolation scratch belong to this filesystem.
+        subprocess.run([*cmd, *requirements], env=dict(os.environ, TMPDIR=staging), check=True)
 
 
 def snapshot(work):
@@ -65,13 +111,8 @@ def cutlass_files(work):
 def install_cutlass(work):
     serving_environment(work)
     directory=work/'cutlass-runtime'
-    installed=inventory(directory)
     expected=json.loads(cutlass_lock.read_bytes())['packages']
-    if any(name not in expected or item!=expected[name] for name,item in installed.items()):
-        raise ValueError(f'Existing CUTLASS distributions differ from their recorded versions in {directory}')
-    if installed!=expected:
-        subprocess.run([artifacts/'tools/bin/uv','pip','install','--no-cache','--no-deps','--reinstall','--python',
-                        work/'venv/bin/python','--target',directory,*[name+'==4.8.0' for name in cutlass_packages]],check=True)
+    install(work, pending(directory, expected), directory)
     assert cutlass_files(work)==json.loads(cutlass_lock.read_bytes())
 
 
@@ -90,10 +131,8 @@ def verify_ninja(work):
 
 
 def install_ninja(work):
-    if not (work/'native-build-tools').exists():
-        version=json.loads(ninja_lock.read_bytes())['packages']['ninja']['version']
-        subprocess.run([artifacts/'tools/bin/uv','pip','install','--python',work/'venv/bin/python','--no-deps',
-                        '--target',work/'native-build-tools','ninja=='+version],check=True)
+    dest = work/'native-build-tools'
+    install(work, pending(dest, json.loads(ninja_lock.read_bytes())['packages']), dest)
     verify_ninja(work)
 
 
@@ -115,26 +154,34 @@ def serving_environment(work, with_cutlass=False, with_ninja=False):
 
 def rebuild(work):
     expected = json.loads(lock.read_bytes())
-    if (work/'venv').exists():
-        if snapshot(work) != expected:
-            raise ValueError('Existing runtime differs from lock. Use a new destination to reconstruct.')
-        return
-    work.mkdir(parents=True, exist_ok=True)
-    uv = artifacts/'tools/bin/uv'
-    subprocess.run([uv,'venv','--python','/usr/bin/python3.12',work/'venv'],check=True)
     py = work/'venv/bin/python'
+    if not (work/'venv').exists():
+        subprocess.run([artifacts/'tools/bin/uv','venv','--python','/usr/bin/python3.12',work/'venv'],check=True)
+    if subprocess.check_output([py, '--version'],text=True).strip() != expected['python_version']:
+        raise ValueError(f'Interpreter version differs from runtime lock in {work}')
     site = work/'venv/lib/python3.12/site-packages'
     for name,target in expected['shared_cuda_library_links'].items():
         if not Path(target).exists():
             raise FileNotFoundError(target)
-        (site/name).symlink_to(target)
-    (site/'existing_runtime.pth').write_text(''.join(str(artifacts/p)+'\n' for p in expected['shared_python_packages']))
+        link = site/name
+        if link.is_symlink():
+            if link.resolve() != Path(target):
+                raise ValueError(f'CUDA library link changed: {link}')
+        else:
+            link.symlink_to(target)
+    pth = site/'existing_runtime.pth'
+    overlays = ''.join(str(artifacts/p)+'\n' for p in expected['shared_python_packages'])
+    if pth.exists() and pth.read_text() != overlays:
+        raise ValueError(f'Shared libraries differ from runtime lock in {pth}')
+    if not pth.exists():
+        pth.write_text(overlays)
     for group, entries in expected['packages'].items():
-        command = [uv,'pip','install','--python',py,'--no-cache','--no-deps']
-        if group!='venv':
-            command.extend(['--target',work/group])
-        command.extend(k+'=='+v['version'] for k,v in entries.items())
-        subprocess.run(command,check=True)
+        dest = site if group == 'venv' else work/group
+        requirements = pending(dest, entries)
+        print(f'{group}: {len(entries)-len(requirements)}/{len(entries)} locked distributions verified', flush=True)
+        install(work, requirements, None if group == 'venv' else dest)
+        if pending(dest, entries):
+            raise RuntimeError(f'Incomplete distribution files after installation in {dest}')
     if snapshot(work) != expected:
         raise RuntimeError('The installed package metadata differs from the recorded native runtime.')
 
@@ -151,12 +198,11 @@ if __name__ == '__main__':
         if lock.is_file() and contents!=json.loads(lock.read_bytes()):
             raise FileExistsError('Retain the existing runtime lock and record the new revision separately.')
         lock.write_text(json.dumps(contents,indent=2,sort_keys=True)+'\n')
-    elif args.action=='rebuild':
-        rebuild(work)
-    elif args.action=='install-cutlass':
-        install_cutlass(work)
-    elif args.action=='install-ninja':
-        install_ninja(work)
+    elif args.action in ('rebuild', 'install-cutlass', 'install-ninja'):
+        work.mkdir(parents=True, exist_ok=True)
+        with (work/'.install.lock').open('a') as guard:
+            fcntl.flock(guard, fcntl.LOCK_EX)
+            {'rebuild': rebuild, 'install-cutlass': install_cutlass, 'install-ninja': install_ninja}[args.action](work)
     elif args.action=='verify':
         assert snapshot(work)==json.loads(lock.read_bytes())
     else:

@@ -56,3 +56,22 @@ p="$r/outputs/phase-locata-tracked"
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/arraydps-gpu/bin/python" tools/verify_arraydps_mixture_stft_cache.py --device cpu
 flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/arraydps-gpu/bin/python" tools/verify_arraydps_mixture_stft_cache.py --device cuda
 ```
+
+AMI의 추가 화자 구간과 LS-EEND 개발 녹음의 전처리 차이는 다음 명령으로 검산했다. SPATEX 표 대조는 완료된 full-split 실행의 WAV와 설정 해시를 검사한다.
+
+```bash
+"$r/env/nemotron/bin/python" tools/trace_nemo_ami_count_errors.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/lseend/bin/python" recipes/lseend_ami_dither_frontend.py
+python tools/verify_spatex_recovered_tables.py
+```
+
+MOSS serving 환경 복원에서는 설치된 배포판의 METADATA·WHEEL과 각 RECORD의 파일 길이·해시를 확인한다. 설치 임시 파일은 지정한 런타임 디렉터리에 생성된다. 재부팅 후 보존된 86개 배포판의 검사 결과를 기록했다. [파일 검산](evidence/inputs/moss-serving-postboot-package-recovery.json)
+
+```bash
+w="/dev/shm/moss-serving-pilot-$(id -u)"
+python tools/test_moss_runtime_recovery.py
+python tools/moss_serving_runtime.py rebuild "$w"
+python tools/moss_serving_runtime.py install-cutlass "$w"
+python tools/moss_serving_runtime.py install-ninja "$w"
+python tools/moss_serving_runtime.py verify "$w"
+```

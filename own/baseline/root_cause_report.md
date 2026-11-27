@@ -10,6 +10,8 @@
 
 6개 입력 구성 × 4개 latency에서 확보한 47개 실행을 검산했다. 각 실행의 WAV, reference, 출력 RTTM, 공식 실행 로그 및 cache 설정을 대조했다. 2,976개 실행별 녹음 항목에서 수정으로 달라진 화자 수는 0개였다. AMI SDM 0.32초는 회의별 정답 여부를 단순 평균해 13/16을 얻는다. 오검출은 ES2004a(4→5), ES2004b(4→5), EN2002c(3→4)다. 같은 데이터의 0.64초에서 이 셋 중 ES2004a만 정답으로 바뀐다. NVIDIA는 0.32초에서 14/16에 해당하는 총점을 공개했다. 저자 측 회의별 결과가 없어 차이를 만든 회의를 하나로 확정할 수 없다. [24개 조건 및 전체 회의별 화자 수](evidence/inputs/nemo-count-region-matrix.json) · [추가 트랙 길이](evidence/inputs/nemo-ami-unmatched-tracks.json)
 
+AMI SDM 0.32초의 추가 트랙을 정답 활동 구간과 교차시켰다. ES2004b의 추가 트랙 13.930초 중 10.222초는 정답에서 무음이었다. EN2002c의 추가 트랙 23.480초 중 12.069초는 한 명이 발화했고, 그중 11.223초가 참가자 B였다. ES2004a의 7.980초는 무음 3.640초, 한 명 발화 1.979초, 중첩 2.361초로 나뉘었다. AMI의 8개 입력·latency 조합에서 두 실행의 구간 분해 결과가 일치했다. 이 분석은 추가 트랙에 포함된 활동을 설명한다. 저자 측 회의별 출력의 차이는 여전히 미확인이다. [화자별 원본 해시와 시간 교집합](evidence/inputs/nemo-ami-extra-track-attribution.json)
+
 NOTSOFAR 단일 마이크는 160개의 서로 다른 파형을 사용한다. 헤드셋 혼합은 두 장치 ID가 같은 회의별 원음을 가리켜 160개 행에 서로 다른 WAV가 80개다. 네 latency에 같은 제약이 걸린다. AliMeeting Near는 실제 실행 manifest에서 20개 서로 다른 혼합을 읽었다. 두 코퍼스 모두 저자의 headset 혼합 설정 확인이 남았다. 이전 NOTSOFAR headset PASS 철회는 10:33 기준 집계에 이미 반영됐다. [헤드셋 입력](evidence/inputs/nemo-nsf-headset-pair-counts.json) · [AliMeeting PCM](evidence/inputs/nemo-ali-headset-pcm.json)
 
 ## MOSS-Transcribe-Diarize
@@ -28,15 +30,19 @@ NOTSOFAR 단일 마이크는 160개의 서로 다른 파형을 사용한다. 헤
 
 LOCATA 주최 측 MATLAB `angdiff`를 Octave에서 호출해 9개 경계 대조와 실제 31개 녹음의 프레임을 검증했다. 분석 창 771개 중 무음 230개, 중첩 214개, 단일 화자 327개였다. 이 중 무음 출력 클래스까지 허용한 디코더가 방향을 반환한 창은 35개였다. 외부 활동 마스크를 쓴 327개와 합친 362개 각도 오차에서 최대 차이는 4.27×10⁻¹⁴° 미만이었고 10° 경계 판정은 모두 일치했다. 방위각 wrap 연산의 오류 가설을 이 자료에서 배제했다. 논문이 사용한 Task 2 녹음 14개 및 평가 프레임은 여전히 특정할 수 없다. [입력·함수 해시와 프레임 수](evidence/inputs/phase-organizer-window-errors.json) · [공식 평가 toolkit](https://github.com/cevers/sap_locata_eval/tree/2787cdabf21bc96453c0d4f3c66db9c9c9f40434)
 
-SPATEX matched 500개 생성 장면의 SI-SNRi는 14.2422 dB로 공개 14.23 dB와 +0.0122 dB 차이다. 공개 데모의 음원·위치 복원 검산과 Fig. 2 표의 대조를 보존했다. 논문 평가에 사용한 2초 장면의 원발화 offset, 생성 순서 및 대응 해시를 입증하지 못했다. 생성 장면의 점수는 공식 평가표에서 자산 차단 상태를 유지한다. [공개 자산 조사](evidence/inputs/spatex-public-asset-search.json) · [데모 역검증](evidence/inputs/spatex-recovered-demo-decodes.json)
+SPATEX의 같은 복원 장면 500개에서 SI-SNRi는 CUDA 배치 2일 때 14.242165 dB, 공개 실행기의 기본 배치 8일 때 14.231036 dB였다. 배치 8의 논문 표 14.23 dB 대비 차이는 +0.001036 dB다. 저자가 공개한 장면별 CSV와 대조하면 평균 절대 차이는 0.027818 dB, 최대는 1.473587 dB다. 저자의 초기 릴리스는 논문의 2초 음원 생성 이후 생성 절차가 바뀌었다고 명시한다. 논문 WAV와 복원 WAV의 동일성은 미확인으로 남아 있다. [500개 장면과 7개 지표](evidence/inputs/spatex-recovered-table-comparison.json) · [초기 릴리스의 저자 설명](https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md) · [데모 원음 대조](evidence/inputs/spatex-recovered-demo-decodes.json)
 
 ## LS-EEND와 나머지 모델
 
 LS-EEND의 공식 AMI 입력은 8 kHz다. SoX 조건에서 test와 dev의 DER 차이는 각각 +0.3701, +0.3166%p다. 개발 녹음의 대조에서 기본 dither가 바꾼 화자 결정 900개 중 889개가 dither를 끄면 원래 결정으로 돌아갔다. 저자 변환본과 필터는 확인되지 않았다. 오차가 작은 설정을 채택하지 않았다. [208개 커밋 조사](evidence/inputs/lseend-ami-release-history.json) · [개발 녹음 대조](evidence/inputs/lseend-ami-dither-decisions.json) · [공식 test step 채점](evidence/inputs/lseend-ami-upstream-sox-test.json)
 
+개발 녹음 TS3004a의 원음과 공식 feature 함수를 고정하고 SoX dither 유무만 바꾸었다. 3,094,190개 log-mel 값에서 하한을 넘나든 값은 하나였고, 가장 큰 차이(1.111389)는 하한보다 높은 3,281–3,969 Hz 대역에서 발생했다. 달라진 화자별 판정 892개 중 874개는 정답에 발화가 있는 프레임에서 발생했다. 이 결과로 이 녹음에서의 변환 민감도를 확인했다. 저자의 원음과 직접 대조하기 전에는 전체 DER 격차 중 dither의 기여도를 산출할 수 없다. [waveform·feature·모델 입력 검산](evidence/inputs/lseend-ami-dither-front-end-stages.json)
+
 DiCoW AMI IHM은 공개 dataset의 녹음·화자 순서를 복원하고, 평가 로더와 동일하게 두 화자씩 배치하며 회의 경계에서도 다음 회의의 첫 화자를 이어 붙였다. 두 환경에서 89,875단어 중 오류 9,871개로 tcpWER 10.98303%였다. 이 PASS는 10:33 기준에 포함된다. [배치 구성](evidence/inputs/dicow-native-batch-order.json) · [16개 회의의 독립 결과](evidence/inputs/dicow-ami-ihm-oracle-native-paired.json)
 
 Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 확정했다. Summary가 속한 배치 1,516개는 동반 문항을 포함해 6,064개 입력이다. 개별 문항 기준 ROUGE-L 38.2755는 진단값이다. ArrayDPS는 MERL 2·3화자 각각 3,000개에 대한 400-step 분리와 5회 시행이 필요하다. 완료한 시험 파형과 비용은 별도 표에 기록했다. DiariZen·Community-1의 기간별 불일치·실행 근거는 아래 조건 ID로 조회할 수 있다. [Dixtral manifest](evidence/inputs/dixtral-native-qa-full-protocol.json) · [연산 비용](compute_profile.md) · [149개 조건별 근거](official_protocol_manifest.json)
+
+두 환경은 공식 4문항 배치 97개에서 총 388문항을 각각 추론했다. 배치마다 입력 cut, 설정과 답변을 대조했고 다른 답변은 0개였다. 두 환경에서 같은 배치의 생성 토큰을 검산한 뒤, 기본 배치가 GPU 메모리를 초과하는 환경 A의 복구 경로에 음향 인코더만 CPU에 대기시키는 방식을 추가했다. 전체 19,512문항 공식 점수는 아직 없다. [두 환경의 배치별 로그와 해시](evidence/inputs/dixtral-native-qa-paired-388.json) · [메모리 배치별 생성 토큰 대조](evidence/inputs/dixtral-audio-blocks-608.json)
 
 ## Nemotron 독립 미통과 15개 조건
 

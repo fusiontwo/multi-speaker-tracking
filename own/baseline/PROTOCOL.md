@@ -41,3 +41,7 @@ Use the released `+decode_qa=qa_ft` evaluator with the merged Dixtral_QA checkpo
 ## DiCoW evaluation batch order
 
 Use the order returned by the released LhotseLongFormDataset on each complete source manifest. With estimated turns, the aligned cutset supplies the speaker order. The official single-device sampler uses two speaker examples per batch. Split subprocesses only after a complete batch or the last example. The run verifier compares the ordered list of (cut, speaker) batches with the batches actually decoded. A completed batch from this clean rebuild can be retained when its inputs, neighbours, masks, source revision, checkpoint, installation and report digest all agree. Store an explicit reuse receipt. Earlier scores with changed batches remain available as protocol-unverified measurements.
+
+## ArrayDPS fixed-observation spectrum reuse
+
+Use the already registered first Table 2 observation and primary trial-0 seed for the 400-step candidate check. Keep the existing prior, guidance, temporal padding, IVA, solver, dtype, seed and diffusion schedule. Check bitwise equality of the filter, spatial images and both guidance gradients for 2- and 3-speaker controls on CPU and CUDA. For the full trial, require byte-identical channel-one estimates and the same reconstruction SNR as the saved verified raw baseline for this seed. Report any difference and the measured time, including unfavourable results. These implementation checks do not change the paper-score criteria.

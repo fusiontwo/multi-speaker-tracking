@@ -20,7 +20,11 @@ patch=base/'patches/arraydps-fcp-prepared-mixture.patch'
 rev=json.loads((base/'locks/sources.json').read_bytes())['arraydps']['commit']
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open('rb') as stream:
+        checksum=hashlib.sha256()
+        for block in iter(lambda:stream.read(1<<20),b''):
+            checksum.update(block)
+        return checksum.hexdigest()
 
 def read_module(name,path):
     spec=importlib.util.spec_from_file_location(name,path)

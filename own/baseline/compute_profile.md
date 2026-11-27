@@ -36,7 +36,9 @@
 | 실행 환경 | 1초 간격 관측 건수 | 보드 사용률 범위 | 프로세스 VRAM 범위 (MiB) | 동시 compute context |
 |---|---:|---:|---:|---:|
 | dicow-independent | 14 | 1–78% | 3140–7668 | 1–1 |
-| dicow-paper | 73 | 1–96% | 20–7818 | 1–1 |
+| dicow-paper | 96 | 1–96% | 20–7830 | 1–1 |
+| arraydps-gpu | 39 | 1–92% | 2188–2800 | 1–1 |
+| arraydps-independent | 38 | 7–92% | 2188–2798 | 1–1 |
 
 PID의 Python 실행 파일과 GPU UUID를 대조했다. 한 실행의 시작·종료를 포함하는 표본이므로 표의 범위에서 장시간 평균을 추정하지 않았다. [UTC별 원시 표본](evidence/inputs/gpu-telemetry-after-reboot.json)
 

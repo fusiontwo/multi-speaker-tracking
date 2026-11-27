@@ -16,7 +16,7 @@
 | NVIDIA Nemotron 3 Diarization | 32 | 24 | 23 | 8 | AMI MHM 30.4 s DER (%) 9.25 | 9.25659 / 9.25659 | +0.00659 / +0.00659 | PARTIALLY_REPRODUCED |
 | LS-EEND | 17 | 4 | 4 | 0 | AMI 시험 DER (%) 20.76 | 21.21262 / 21.21262 | +0.45262 / +0.45262 | NOT_REPRODUCED |
 | MOSS-Transcribe-Diarize | 5 | 3 | 2 | 0 | Movies CER · cpCER (%) 6.36 · 12.76 | 8.18927 · 15.85579 / 8.18927 · 15.85579 | +1.82927 · +3.09579 / +1.82927 · +3.09579 | NOT_REPRODUCED |
-| SPATEX | 12 | 4 | 2 | 0 | 교정된 생성 규칙, 배치 2, matched SI-SNRi (dB) 14.23 | 14.24216 / — | +0.01216 / — | BLOCKED |
+| SPATEX | 12 | 4 | 2 | 0 | 교정된 생성 규칙, 배치 8, matched SI-SNRi (dB) 14.23 | 14.23104 / — | +0.00104 / — | BLOCKED |
 | Dixtral (QA) | 10 | 1 | 0 | 0 | NSF-QA 요약 ROUGE-L 41.4 | 38.27549 / — | -3.12451 / — | NOT_REPRODUCED |
 | PhaseCoder | 7 | 0 | 0 | 0 | LOCATA 실측 마이크 좌표, 31건 진단 MAE (°) · Acc@10 (%) 7.44 · 86.96 | 7.92927 · 84.92725 / 7.92927 · 84.92725 | +0.48927 · -2.03275 / +0.48927 · -2.03275 | BLOCKED |
 | ArrayDPS | 18 | 0 | 0 | 0 | Table 2, 4마이크 분리 SI-SDR (dB) 15.8 | — / — | — / — | NOT_REPRODUCED |
