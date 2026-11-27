@@ -1,4 +1,6 @@
 """Inspect native prefill masks for the same summary in its two original NSF-QA batches."""
+import argparse
+import math
 from pathlib import Path
 import sys
 from unittest.mock import patch
@@ -13,7 +15,7 @@ from transformers.models.llama.modeling_llama import LlamaAttention, LlamaRMSNor
 import yaml
 
 from dixtral_qa_native import read, write
-from dixtral_qa_native_batch import base, root, sha, source
+from dixtral_qa_native_batch import base, root, roster, sha, source
 from verify_dixtral_qa_acoustic_inputs import DataCollatorQA, TS_QA_Dataset, get_text_norm, tensor_receipt
 
 
@@ -137,5 +139,67 @@ def main():
     print([(k,v['row_lengths'],v['explicit_shape']) for k,v in contracts.items()])
 
 
+def completed_gpu():
+    from dixtral_rouge import f1
+    from rouge_score.rouge_scorer import RougeScorer
+
+    folder=root/'outputs/dixtral-native-summary-attention-control'
+    evidence=base/'evidence/inputs'
+    trace_file=folder/'attention-trace.json'
+    trace=read(trace_file)
+    subset=read(folder/'subset.json')
+    runtime=read(folder/'runtime.json')
+    assert trace['subset_sha256']==sha(folder/'subset.json')
+    assert trace['observation_sha256']==runtime['attention_observer_sha256']==sha(base/'recipes/dixtral_trace_summary_attention.py')
+    proof,_,sequence=roster()
+    assert (subset['start'],subset['end'],subset['batch_size'])==(0,8,4)
+    assert subset['full_cutset_sha256']==proof['cutset_sha256'] and subset['selected_cutset_sha256']==runtime['inputs']==sha(folder/'reference.jsonl.gz')
+    answers=read(folder/'decode/test/qa_results.json')
+    assert len(answers)==8 and answers[0]['prompt']==answers[4]['prompt']
+    for k in ('dixtral-native-qa','dixtral-native-qa-independent'):
+        original=root/'outputs'/k/'group-00000'
+        released=original/'decode/test/qa_results.json'
+        assert read(original/'completed.json')['predictions_sha256']==sha(released)==trace['archived_answer_checks'][k]['original_sha256']
+        assert read(released)[:8]==answers and all(trace['archived_answer_checks'][k]['matching_answers'])
+    uid,speaker,_=sequence[0]
+    audio=subset['raw_recordings'][uid]
+    assert sha(Path(audio['path']))==audio['sha256']
+    refs=[]
+    for i,(cut,who,qa) in enumerate(sequence[:5]):
+        assert (cut,who,qa['qa_type'])==(uid,speaker,'summary') and qa['gt_answer'].strip()==answers[i]['gt_answer'].strip()
+        refs.append(qa['gt_answer'])
+    official=RougeScorer(['rougeL'],use_stemmer=False)
+    scores=[]
+    for index in (0,4):
+        answer=answers[index]['answer']
+        manual=[f1(answer,r) for r in refs]
+        lib=[official.score(r,answer)['rougeL'].fmeasure for r in refs]
+        assert all(math.isclose(a,b,abs_tol=1e-12) for a,b in zip(manual,lib,strict=True))
+        scores.append(100*max(lib))
+    measured=next(r for r in read(evidence/'dixtral-summary-repeat-score-sensitivity.json')['prompts'] if r['cut']==uid and r['speaker']==speaker)
+    assert all(math.isclose(score,measured['best_of_five_by_occurrence'][idx],abs_tol=1e-10) for score,idx in zip(scores,(0,4)))
+    a,b=trace['batches']
+    first=trace['first_token_difference']
+    assert first is not None and a['target_tokens'][:first]==b['target_tokens'][:first] and a['target_tokens'][first]!=b['target_tokens'][first]
+    assert trace['first_logit_difference']==0 and a['steps'][0]['logits_sha256']!=b['steps'][0]['logits_sha256']
+    assert trace['same_target_prefill']==dict(layer_input=True,rotary=True,qkv=True,sdpa_output=False,projected_attention_output=False)
+    report=dict(trace_sha256=sha(trace_file),source_observer_sha256=trace['observation_sha256'],environment=runtime,
+                full_cutset_sha256=proof['cutset_sha256'],recording=uid,speaker=speaker,audio_sha256=audio['sha256'],
+                source_answers_sha256=sha(folder/'decode/test/qa_results.json'),independent_checks=trace['archived_answer_checks'],
+                same_target=trace['same_target_prefill'],mask_shapes=[r['causal_mask_shape'] for r in (a,b)],
+                key_value_heads=[r['kv_heads'] for r in (a,b)],first_logit_difference=0,
+                matching_greedy_prefix=first,emitted_tokens=[r['target_tokens'][first] for r in (a,b)],
+                logits_at_first_token_difference=[r['steps'][first] for r in (a,b)],
+                scores_with_same_five_references=scores,difference=scores[1]-scores[0],
+                scope='Two original four-question batches. The first observed divergence at layer 0 is the SDPA output. This control does not determine the publication-wide ROUGE-L.')
+    write(evidence/'dixtral-native-summary-attention-gpu.json',report)
+    print(uid,speaker,first,report['emitted_tokens'],scores,report['difference'])
+
+
 if __name__ == '__main__':
-    main()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--completed-gpu',action='store_true')
+    if parser.parse_args().completed_gpu:
+        completed_gpu()
+    else:
+        main()

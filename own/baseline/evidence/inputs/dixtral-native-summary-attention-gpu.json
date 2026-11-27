@@ -1,0 +1,111 @@
+{
+  "trace_sha256": "8062c6d369ad471eea36defb121486536371329955fcc7bd2815173c38f79e59",
+  "source_observer_sha256": "8b375cea618b31c593dc83b6b4398c3e05da7466b56beebf1927ed7168797db4",
+  "environment": {
+    "python": "/home/yereum/speech-official-XyMSS1/env/dixtral-gpu/bin/python",
+    "code": "5f5a57f1b99cea3d5cb3bedd80f0efd470b0e453",
+    "source_modified": false,
+    "device": "cuda",
+    "inputs": "669136fb8947fedd43fc3f7d6b98efc66ff4e20b24d686c4be70e5400473963e",
+    "checkpoint": "83d1ee5649097e4b6c0bd711080aa0cabadd96db",
+    "wave_or_mask_transform_sha256": "fe8b1dec493fdae366b5474de3d1ac0004adcac80036533dacd1ea5f35e0c945",
+    "packages": {
+      "torch": "2.8.0",
+      "transformers": "4.55.0",
+      "lhotse": "1.28.0",
+      "meeteval": "0.4.2"
+    },
+    "configuration": "decode_qa/qa_ft",
+    "audio_block_placement_sha256": "b93196904020a3bb3127afa8b789f73e29cf330f165d3b725787d5e0a9423bd7",
+    "attention_observer_sha256": "8b375cea618b31c593dc83b6b4398c3e05da7466b56beebf1927ed7168797db4"
+  },
+  "full_cutset_sha256": "9dd0c257dbcc35d1e45c423c111d758d2d8216ee365c31410185e07beae38fb4",
+  "recording": "sdm_MTG_32000_sc_meetup_0-0",
+  "speaker": "Linda",
+  "audio_sha256": "8b43d41c70b761cae7be761cfec5514d148548c37aa1b4f5ee9820f7f5d33b16",
+  "source_answers_sha256": "e11e0fd9f8596eda71f0f6ad3927a0132fe21e22d24dd3ccc551bc27ded65b76",
+  "independent_checks": {
+    "dixtral-native-qa": {
+      "original_sha256": "6ce7b2d4819b5afa3ba6d79269a4c5dd702f045fa878f478fc0d67f700cb1cf4",
+      "matching_answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "dixtral-native-qa-independent": {
+      "original_sha256": "6ce7b2d4819b5afa3ba6d79269a4c5dd702f045fa878f478fc0d67f700cb1cf4",
+      "matching_answers": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "same_target": {
+    "layer_input": true,
+    "rotary": true,
+    "qkv": true,
+    "sdpa_output": false,
+    "projected_attention_output": false
+  },
+  "mask_shapes": [
+    null,
+    [
+      4,
+      1,
+      4936,
+      4936
+    ]
+  ],
+  "key_value_heads": [
+    8,
+    32
+  ],
+  "first_logit_difference": 0,
+  "matching_greedy_prefix": 39,
+  "emitted_tokens": [
+    4625,
+    10656
+  ],
+  "logits_at_first_token_difference": [
+    {
+      "logits_sha256": "91100fccc53c293f5dc74c3dbf708bffd2d039f6bafa85e7a232d42bd4eb60a2",
+      "top_ids": [
+        10656,
+        4625
+      ],
+      "top_logits": [
+        15.5625,
+        15.5625
+      ]
+    },
+    {
+      "logits_sha256": "38cf1f242c4980927352b4576dcdd48b741ea1c318ad51ce573e4f7e31987fe2",
+      "top_ids": [
+        10656,
+        4625
+      ],
+      "top_logits": [
+        15.5,
+        15.4375
+      ]
+    }
+  ],
+  "scores_with_same_five_references": [
+    58.666666666666664,
+    61.9718309859155
+  ],
+  "difference": 3.3051643192488385,
+  "scope": "Two original four-question batches. The first observed divergence at layer 0 is the SDPA output. This control does not determine the publication-wide ROUGE-L."
+}

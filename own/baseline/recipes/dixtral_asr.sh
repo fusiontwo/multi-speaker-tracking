@@ -12,7 +12,7 @@ cutset=$(realpath "${1:?Lhotse evaluation cutset}")
 out=$(realpath -m "${2:?new native output directory}")
 mode=${3:-asr}
 case "$mode" in
-    asr) decode_options=(+decode=qa_ft) ;;
+    asr|asr-mask-history-control) decode_options=(+decode=qa_ft) ;;
     qa) decode_options=(+decode_qa=qa_ft training.use_lora=false) ;; # The release weights already contain the adapters.
     qa-single-control) decode_options=(+decode_qa=qa_ft training.use_lora=false training.per_device_eval_batch_size=1) ;;
     *) exit 2 ;;
@@ -32,10 +32,21 @@ mkdir -p "$out"
 cpu_options=()
 if [[ "${CUDA_VISIBLE_DEVICES-available}" == "" ]]; then
     cpu_options+=(+training.use_cpu=true)
+fi
+if [[ ${#cpu_options[@]} -gt 0 || "$mode" == asr-mask-history-control ]]; then
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT
     cp -R "$source_dir/src" "$source_dir/configs" "$work/"
-    patch --silent -p1 -d "$work" < "$base/patches/dixtral-cpu-stno-precision.patch"
+    if [[ ${#cpu_options[@]} -gt 0 ]]; then
+        patch --silent -p1 -d "$work" < "$base/patches/dixtral-cpu-stno-precision.patch"
+        if [[ ${DIXTRAL_CPU_LOAD_BF16_CONTROL:-0} == 1 ]]; then
+            [[ "$mode" == asr || "$mode" == asr-mask-history-control ]]
+            patch --silent -p1 -d "$work" < "$base/patches/dixtral-cpu-eval-load.patch"
+        fi
+    fi
+    if [[ "$mode" == asr-mask-history-control ]]; then
+        patch --silent -p1 -d "$work" < "$base/patches/dixtral-checkpoint-era-input-mask.patch"
+    fi
     source_dir="$work"
 fi
 export PYTHONPATH="$source_dir:$source_dir/src"
@@ -55,14 +66,39 @@ repo = (base/'.artifacts/src/dixtral').resolve()
 code = subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
 assert code == json.loads((base/'locks/sources.json').read_bytes())['dixtral']['commit']
 subprocess.run(['git','-C',str(repo),'diff','--quiet','HEAD','--','src','configs'],check=True)
-cpu_patch = source != repo
-assert torch.cuda.is_available() != cpu_patch
-state = dict(python=sys.executable, code=code, source_modified=cpu_patch,
+historical_mask = sys.argv[5]=='asr-mask-history-control'
+assert (source != repo) == (not torch.cuda.is_available() or historical_mask)
+state = dict(python=sys.executable, code=code, source_modified=source != repo,
              device='cuda' if torch.cuda.is_available() else 'cpu',
              inputs=hashlib.sha256(cutset.read_bytes()).hexdigest(),
              checkpoint=json.loads((base/'locks/hub.json').read_bytes())['dixtral']['revision'],
              wave_or_mask_transform_sha256=hashlib.sha256((source/'src/models/dicow/FDDT.py').read_bytes()).hexdigest(),
              packages={k:version(k) for k in ['torch','transformers','lhotse','meeteval']})
+if os.environ.get('DIXTRAL_CPU_LOAD_BF16_CONTROL')=='1':
+    import struct
+    assert state['device']=='cpu' and sys.argv[5] in ('asr','asr-mask-history-control')
+    counts=0
+    for shard in (base/'.artifacts/models/dixtral').glob('*.safetensors'):
+        with shard.open('rb') as stream:
+            header=json.loads(stream.read(struct.unpack('<Q',stream.read(8))[0]))
+        tensors=[v for k,v in header.items() if k!='__metadata__']
+        assert all(v['dtype']=='BF16' for v in tensors)
+        counts+=len(tensors)
+    assert counts==1026
+    state['cpu_load_control']=dict(checkpoint_bf16_tensors=counts,
+        container_sha256=hashlib.sha256((source/'src/models/container.py').read_bytes()).hexdigest())
+if historical_mask:
+    import ast
+    path='src/data/local_datasets.py'
+    previous='874450d02a3f35351755179f3da5e243694221a7'
+    old=subprocess.check_output(['git','-C',str(repo),'show',previous+':'+path])
+    def method(data):
+        node,=[n for n in ast.walk(ast.parse(data)) if isinstance(n,ast.FunctionDef) and n.name=='get_stno_mask']
+        return ast.dump(node,include_attributes=False)
+    effective=(source/path).read_bytes()
+    assert method(effective)==method(old) and method(effective)!=method((repo/path).read_bytes())
+    state['diagnostic_mask_source']=dict(commit=previous,patched_loader_sha256=hashlib.sha256(effective).hexdigest(),
+          patch_sha256=hashlib.sha256((base/'patches/dixtral-checkpoint-era-input-mask.patch').read_bytes()).hexdigest())
 if sys.argv[5] in ('qa','qa-single-control'):
     state['configuration'] = 'decode_qa/qa_ft'
 if os.environ.get('DIXTRAL_DECODER_PLACEMENT'):

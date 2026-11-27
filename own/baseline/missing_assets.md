@@ -56,3 +56,7 @@ ArrayDPS Table 7의 PESQ를 대조하려면 3화자 무처리 혼합에서 PESQ�
 ## SPATEX 2초 장면의 원본 식별
 
 저자 공개 6초 unmatched 000002는 8채널이고, 같은 번호의 2초 평가 결과표는 4채널이다. fixed·matched·unmatched 세 데모에서 각각 모든 2초 구간을 대조해도 복원한 혼합음 및 표적의 첫 마이크와 정확히 일치하는 구간은 없었다. 필요한 자료는 2초 장면별 혼합음 및 표적의 해시, 또는 동일한 원음을 재생성할 수 있는 원본 구간 오프셋·난수 및 방 시뮬레이터 설정이다. 이 증거는 두 자료의 규격 차이를 확정하지만 원저자가 2초 세트를 별도 배포했는지는 확정하지 않는다. [두 공식 자료와 파형 비교](evidence/inputs/spatex-demo-duration-unmatched.json)
+
+## Dixtral에서 추가로 필요한 저자 실행 정보
+
+NSF-QA 동일 요약의 회차 선택은 한 문항에서 3.3052점 차이를 만들었다. 저자에게 확인할 항목은 중복 프롬프트의 대표 답변을 산출한 규칙, 원본 제출 예측 또는 요약 집계 스크립트다. 또한 공개 체크포인트 업로드와 논문 제출 사이에 화자 마스크 계산이 바뀌었으므로 Table 3·4를 산출한 정확한 코드 커밋을 확인할 필요가 있다. 현재 공식 실행에는 제출 시점 공개 코드와 동일한 마스크를 사용한다. [실제 GPU 배치별 차이](evidence/inputs/dixtral-native-summary-attention-gpu.json) · [가중치와 코드 날짜 대조](evidence/inputs/dixtral-mask-history-origins.json)

@@ -90,3 +90,7 @@ DiCoW AMI SDM 16회에서 환경 A의 native Trainer가 기록한 평가시간 �
 기존 평가 Git 이력의 실행 목록과 증거 묶음 네 경로에서 중복 저장된 blob 208개를 15개 pack에 보관했다. 각 blob의 원래 내용과 새 pack만 있는 저장소의 내용을 SHA-256으로 비교하고, 표준 저장소에서 같은 내용이 읽히는 것도 다시 확인했다. 물리 저장량은 1,940,193,606바이트에서 1,584,262,450바이트로 줄어 355,931,156바이트를 확보했다. 기준 커밋 두 개와 현재 HEAD의 Git 연결성 검사도 통과했다. [208개 내용 해시 및 pack 기록](evidence/inputs/baseline-git-storage.json)
 
 PhaseCoder의 두 RSL2019 실행이 약 13.2GB 지점까지 읽은 시점에 임시 메모리 파일시스템에서 이미 소비한 8MiB 블록 320개의 해시를 재검산해 2.5GiB를 회수했다. 이후 새 입력 23개 블록(184MiB)이 같은 캐시에 기록됐다. 원본 배포처의 바이트 범위와 로컬 블록의 접두부 65,536바이트도 일치했다. 이 수치는 임시 메모리 캐시의 사용량 변화이며 디스크 여유 공간이나 추론 처리량 증가분은 별도다. [배포처 대조, 두 읽기 위치, 회수 목록](evidence/inputs/phase-rsl-range-cache-recycling.json)
+
+## Dixtral 소형 원음 비교의 CPU 메모리와 소요 시간
+
+공식 CPU 로더는 먼저 FP32로 가중치를 읽고 BF16 평가를 준비한다. 2화자 원음 비교에서 18 GiB·스왑 0으로 격리한 초기 시도는 서비스 cgroup에서 메모리 부족으로 종료됐다. 공식 가중치 두 파일의 1,026개 텐서가 모두 BF16임을 확인한 뒤, 같은 평가 정밀도로 직접 읽는 진단 경로를 추가했다. CPU 연산 정밀도 패치는 기준 실행과 같고 공식 GPU 평가에는 적용되지 않는다. 2화자 예시에서 현재 마스크의 native 평가 시간은 67.1283초, 과거 마스크는 71.9824초였다. 3화자 예시는 각각 99.2169초와 103.2653초였다. 현재 마스크를 사용한 새 실행은 기존 CPU 결과와 두 예시 모두 전사 파일과 오류 성분이 일치했다. [2화자 실행 시간과 로그 해시](evidence/inputs/dixtral-lsmix-2-mask-decoding.json) · [3화자](evidence/inputs/dixtral-lsmix-3-mask-decoding.json) · [초기 자원 제한 결과](.artifacts/outputs/dixtral-mask-history-control/lsmix-2-cpu/service-result.txt)

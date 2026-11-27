@@ -1,0 +1,37 @@
+--- a/src/data/local_datasets.py
++++ b/src/data/local_datasets.py
+@@ -127,23 +127,18 @@
+         self.to_index_mapping = np.cumsum(np.concatenate(self.to_index_mapping))
+ 
+     def get_stno_mask(self, cut: Cut, speaker_id: str):
+-        speakers = self.get_cut_spks(cut)
++        speakers = list(sorted(CutSet.from_cuts([cut]).speakers))
+         speakers_to_idx = {spk: idx for idx, spk in enumerate(speakers)}
+-
+-        # Build mask directly at model frame resolution to avoid a large sample-rate intermediate array.
+-        frame_step = self.model_features_subsample_factor * self.feature_extractor.hop_length
+-        n_samples = cut.num_samples
+-        n_samples_padded = n_samples + (-n_samples % self.feature_extractor.n_samples)
+-        n_frames = n_samples_padded // frame_step
+-        sr = cut.sampling_rate
+-
+-        spk_mask = np.zeros((len(speakers), n_frames), dtype=np.float32)
+-        for sup in cut.supervisions:
+-            if sup.speaker not in speakers_to_idx:
+-                continue
+-            start_frame = int(sup.start * sr / frame_step)
+-            end_frame = min(int(np.ceil(sup.end * sr / frame_step)), n_frames)
+-            spk_mask[speakers_to_idx[sup.speaker], start_frame:end_frame] = 1.0
++        spk_mask = cut.speakers_audio_mask(speaker_to_idx_map=speakers_to_idx)
++
++        # Pad to match features
++        pad_len = (self.feature_extractor.n_samples - spk_mask.shape[-1]) % self.feature_extractor.n_samples
++        spk_mask = np.pad(spk_mask, ((0, 0), (0, pad_len)), mode='constant')
++
++        # Downsample to meet model features sampling rate
++        spk_mask = spk_mask.astype(np.float32).reshape(spk_mask.shape[0], -1,
++                                                       self.model_features_subsample_factor * self.feature_extractor.hop_length).mean(
++            axis=-1)
+ 
+         if speaker_id == "-1":
+             speaker_index = -1

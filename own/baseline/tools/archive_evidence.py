@@ -93,6 +93,10 @@ for name in ('reused-group.json','batch-order-superseded.json','batch-origins.js
 for p in (root/'docs/rsl2019-archive-members').rglob('*'):
     if p.is_file() and not p.is_symlink() and p.suffix.lower() in ('.m','.mat','.txt'):
         members.append((str(p.relative_to(root)),p,False))
+for p in (root/'docs/dixtral-mask-source-history').glob('*.json'):
+    members.append((str(p.relative_to(root)),p,False))
+for p in (root/'outputs/dixtral-mask-history-control').glob('*/service-result.txt'):
+    members.append((str(p.relative_to(root)),p,False))
 for folder in (root/'outputs').glob('dicow-*/group-*/speaker-batches'):
     for p in folder.glob('*.json'):
         members.append((str(p.relative_to(root)),p,False))

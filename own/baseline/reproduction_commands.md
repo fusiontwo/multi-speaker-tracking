@@ -513,3 +513,23 @@ python tools/verify_moss_ali_chain.py --prefix 12
 ```
 
 PhaseCoder는 최초 검산에서 확보한 위치별 스크립트·길이표 목록을 고정한다. MOSS 명령은 양쪽 별도 원음 실행과 각 환경의 12개 녹음 채점 결과를 검산한다. [PhaseCoder 검산 범위](evidence/inputs/phase-rsl-utterance-generation-available.json) · [MOSS 입력·출력·점수](evidence/inputs/moss-alimeeting-first-12-pair.json)
+
+## Dixtral의 두 공식 마스크, 원음 구간, NSF-QA 배치 추적
+
+```bash
+export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+py=.artifacts/env/dixtral-gpu/bin/python
+CUDA_VISIBLE_DEVICES='' "$py" tools/verify_dixtral_ami_inputs.py --pilot
+CUDA_VISIBLE_DEVICES='' "$py" tools/verify_dixtral_ami_inputs.py
+CUDA_VISIBLE_DEVICES='' "$py" tools/verify_dixtral_mask_history.py ami-sdm --acquire --pilot
+for subset in ami-sdm nsf lsmix-1 lsmix-2 lsmix-3; do
+    CUDA_VISIBLE_DEVICES='' "$py" tools/verify_dixtral_mask_history.py "$subset"
+done
+CUDA_VISIBLE_DEVICES='' "$py" tools/verify_dixtral_mask_encoder.py ami-sdm
+CUDA_VISIBLE_DEVICES='' "$py" tools/verify_dixtral_mask_encoder.py lsmix-1
+python tools/verify_dixtral_mask_decode.py lsmix-2
+python tools/verify_dixtral_mask_decode.py lsmix-3
+CUDA_VISIBLE_DEVICES='' "$py" tools/verify_dixtral_summary_attention.py --completed-gpu
+```
+
+두 CPU 전사 명령은 완료된 출력과 native 채점 로그가 있으면 이를 검산하며, 없으면 해당 진단 입력만 원음부터 처리한다. 원음과 함께 공급한 과거 마스크는 가중치 업로드 시점의 저자 커밋에서 가져온다. AMI의 동일 GPU 대조가 재개 대상이면 `flock --exclusive "$(realpath .artifacts)/large-gpu.lock" python tools/verify_dixtral_mask_decode.py ami-sdm`을 사용한다. 실행 중인 서비스는 `systemctl --user status official-dixtral-ami-mask-history.service`에서 확인한다. [원음별 CPU 결과](evidence/inputs/dixtral-lsmix-2-mask-decoding.json) · [GPU attention 추적](evidence/inputs/dixtral-native-summary-attention-gpu.json)

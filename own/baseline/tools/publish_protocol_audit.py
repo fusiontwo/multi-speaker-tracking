@@ -302,7 +302,9 @@ def build(rows,units):
             data.append('evidence/inputs/dixtral-summary-repeat-score-sensitivity.json')
             data.append('evidence/inputs/dixtral-native-summary-attention-masks.json')
             data.append('evidence/inputs/dixtral-native-summary-text-suffix.json')
+            data.append('evidence/inputs/dixtral-native-summary-attention-gpu.json')
             cause+=' In a paired prefix, selecting a different occurrence changed five-reference ROUGE-L in 25 of 112 complete speaker/device prompts. The author repeat-selection rule is unconfirmed.'
+            cause+=' In two original GPU batches, identical target Q/K/V first diverged at the SDPA output. The greedy choices diverged at token 40 and changed this one five-reference score by 3.3052 points.'
         if m in ('community','diarizen') and ds.startswith('RAMC'):
             data.append('evidence/inputs/ramc-plaquet-overlap-recipe-full.json')
         if m=='community' and ds.startswith('AliMeeting'):
@@ -325,7 +327,7 @@ def build(rows,units):
             data=['evidence/inputs/nemo-count-region-matrix.json'] if m=='nemotron' else (
                 ['evidence/inputs/moss-alimeeting-source-to-input.json'] if m=='moss' else ['evidence/inputs/diarizen-alimeeting-pair.json'])
         if ds.startswith('AISHELL') and m=='moss':
-            data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-12-pair.json'])
+            data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-13-pair.json'])
         if ds=='AliMeeting' and m=='moss':
             data.append('evidence/inputs/moss-alimeeting-first-12-pair.json')
         if m=='moss' and (ds=='Podcast' or (ds=='Movies' and 'untimed' not in c)):
@@ -374,6 +376,19 @@ def build(rows,units):
             configurations[entry['url']]=entry
         settings=dict(description=c,implementation=models[m]['local_entry_point'],method_sources=models[m]['method_evidence'],
                       released_configurations=[entry['url'] for entry in config_files])
+        if m=='dixtral' and ds!='Mixer 6 CH4':
+            masks={'AMI SDM':'ami-sdm','NOTSOFAR-1 Small-SDM':'nsf','NSF-QA eval':'nsf',
+                   'LibriSpeechMix 1 speaker':'lsmix-1','LibriSpeechMix 2 speakers':'lsmix-2','LibriSpeechMix 3 speakers':'lsmix-3'}
+            key_mask=masks[ds]
+            data.extend(['evidence/inputs/dixtral-mask-history-origins.json',
+                         f'evidence/inputs/dixtral-{key_mask}-mask-history-full.json'])
+            settings['speaker_activity_mask']='The release at paper submission and the pinned code mark frames using interval floor/ceil. The public tree at checkpoint upload averaged sample activity within frames.'
+            for stage in ('mask-decoding','mask-encoder'):
+                item=f'evidence/inputs/dixtral-{key_mask}-{stage}.json'
+                if (base/item).is_file():
+                    data.append(item)
+            if ds=='AMI SDM':
+                data.append('evidence/inputs/dixtral-ami-inputs-full.json')
         run_protocol={}
         for ref in refs:
             folder=base/ref
