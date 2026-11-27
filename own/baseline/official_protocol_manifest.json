@@ -11011,6 +11011,8 @@
         "evidence/inputs/phase-rsl-stereo-coverage-bounds.json",
         "evidence/inputs/phase-rsl-duration-transfer.json",
         "evidence/inputs/phase-rsl-utterance-generation-available.json",
+        "evidence/inputs/phase-rsl-archive-metadata.json",
+        "evidence/inputs/phase-rsl-utterance-generation.json",
         "evidence/inputs/phase-rsl-source-class.json"
       ],
       "dataset_verification": "unverified",
@@ -11062,6 +11064,8 @@
         "evidence/inputs/phase-rsl-stereo-coverage-bounds.json": "32fcef78d7ed466e246621ad608a78ed094bd08f95f7813520248dd8c307fa9c",
         "evidence/inputs/phase-rsl-duration-transfer.json": "a4b5777d7b1cc27b87a8bed1c1d5e2c6ce113f8e85ff4bc2f4fd03d1a14c9989",
         "evidence/inputs/phase-rsl-utterance-generation-available.json": "863d5e6d692e7c555ca8507ae1cb46bacb9d8ba6cf3eac07ecb3bcf14461bfb3",
+        "evidence/inputs/phase-rsl-archive-metadata.json": "2f8f9afb9637831e60499f0c6a9c60512787b6aee0b5fc9b2a9789b812d8f774",
+        "evidence/inputs/phase-rsl-utterance-generation.json": "1ddeebf741a7bdf1a835267fd31ba92e07da9b8b6f45bc9c384a8350788a2ec9",
         "evidence/inputs/phase-rsl-source-class.json": "b7bb452e184a6efdf0e3461f20c15d584908f954a9111ee64dabe9468a20d982"
       },
       "run_evidence": [
@@ -13050,10 +13054,13 @@
       "dataset_evidence": [
         "locks/librispeechmix-test.json",
         "evidence/inputs/dixtral-lsmix1-references-256.json",
+        "evidence/inputs/dixtral-lsmix1-references-2620.json",
+        "evidence/inputs/dixtral-asr-reference-inputs-full.json",
         "evidence/inputs/dixtral-asr-group-cost.json",
         "locks/dixtral-torch210-cuda.json",
         "evidence/inputs/dixtral-torch-version-cpu-pilot.json",
         "evidence/inputs/dixtral-asr-postprocessing-cpu.json",
+        "evidence/inputs/dixtral-asr-normalization-cpu.json",
         "evidence/inputs/dixtral-mask-history-origins.json",
         "evidence/inputs/dixtral-lsmix-1-mask-history-full.json",
         "evidence/inputs/dixtral-lsmix-1-mask-encoder.json"
@@ -13077,10 +13084,13 @@
       "dataset_evidence_sha256": {
         "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0",
         "evidence/inputs/dixtral-lsmix1-references-256.json": "aa5ef6233b9db304726a62a9f023e6db2841fc364cc126ebffb5cb1c6d2a76d4",
+        "evidence/inputs/dixtral-lsmix1-references-2620.json": "8b1569c49389493396d8909f903e290831ca364dbcde409a4bff80fc74fa86cd",
+        "evidence/inputs/dixtral-asr-reference-inputs-full.json": "061ba81d84d7d3dbb9bd7bbd0b7a6ec5b782da69f79bea1ade90b3f3f52975f2",
         "evidence/inputs/dixtral-asr-group-cost.json": "145451e34db0da1c7eecc4d7a2ba000f6bc27bbd2861687a56a0e2e579d49a9e",
         "locks/dixtral-torch210-cuda.json": "ec7437fc5133d69cd34e1d29cc2d32761e02de9aa302b3e979205998def6948a",
         "evidence/inputs/dixtral-torch-version-cpu-pilot.json": "1b27e135dae69a9fbb6c44fd03be42c81b2461b4c13dcb8620bcabb1f54a3884",
         "evidence/inputs/dixtral-asr-postprocessing-cpu.json": "bf96a63f4824e44edc32052327d0abbc9e1a69720a7b66a2536e482360853856",
+        "evidence/inputs/dixtral-asr-normalization-cpu.json": "ceed2eaed23a211e0f3a15a6c829dfe305657be20aefef5b164c839adfa097af",
         "evidence/inputs/dixtral-mask-history-origins.json": "68a96ae933f9fee0387689bceed47102262eaceda92fc1fcac5158b412d1f74a",
         "evidence/inputs/dixtral-lsmix-1-mask-history-full.json": "08b2fadffaade8c2a12146edb4e79314f5319208e74e68e9af26961bebae12ae",
         "evidence/inputs/dixtral-lsmix-1-mask-encoder.json": "83702d7125abb580035046283c44dbe85307a70c2d56808b514bca3b4e31df9a"
@@ -13453,6 +13463,9 @@
         "evidence/inputs/moss-podcast-native-request-full.json",
         "evidence/inputs/moss-podcast-terminal-paired-episodes.json",
         "evidence/inputs/moss-terminal-history-pilot.json",
+        "evidence/inputs/moss-podcast-terminal-prefix-14.json",
+        "evidence/inputs/moss-podcast-server-memory-control.json",
+        "evidence/inputs/moss-podcast-encoder-partition-cpu.json",
         "evidence/inputs/moss-http-response-full.json"
       ],
       "dataset_verification": "unverified",
@@ -13471,6 +13484,8 @@
           "https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize/blob/10304d926740cf5a5cee05a268086e3265197910/processor_config.json"
         ],
         "frontend_comparison": "The 25 original recordings produce identical logical prompt IDs, chunk lengths and FP32 Mel tensors in the Transformers and collaborator SGLang frontends.",
+        "observed_generation_termination": "Among the first 14 independent decodes, four recorded the final forward logits. EOS ranked first in all four. Unique transcript endings place the untranscribed reference at 0, 975.52, 77.86 and 868.45 seconds in episodes 10 through 13.",
+        "native_serving_control": "The first complete SGLang request for episode 11 exhausted GPU memory in the Whisper encoder before language-model generation. The two-chunk acoustic partition check is local to the CPU Transformers encoder and adaptor.",
         "terminal_word_control": "Two PCM-verified windows on either side of the independently observed EOS in validation file zero.",
         "length_lower_bounds": "Preserve the complete reference and each observed transcript length. Sum absolute length differences per recording, or per optimally matched speaker for cpCER.",
         "http_text_extraction": "The released HTTP response builder and evaluator preserved the scored text for all 800 Movies clips and 25 Podcast episodes in the primary decode."
@@ -13485,6 +13500,9 @@
         "evidence/inputs/moss-podcast-native-request-full.json": "104139aa5905129cf72d65f30c10a123e640f78aacb48de015ef28a4badf7cbd",
         "evidence/inputs/moss-podcast-terminal-paired-episodes.json": "31a228f57148635649796157f6f52b51a49b10d39758e74477d880a3c63d56c8",
         "evidence/inputs/moss-terminal-history-pilot.json": "42b06bd969f3c8b6a426303dac5daa4b1013a4b06c9680085bb8b998d87bcede",
+        "evidence/inputs/moss-podcast-terminal-prefix-14.json": "b8e9fdefa294377aafcc6f03b5cb86b8804857855d024ca0787fdc41d8ed9b71",
+        "evidence/inputs/moss-podcast-server-memory-control.json": "820b4e24e01486228a875374cfa9bcbd7f9a4c9ee82017258634b85a1335482b",
+        "evidence/inputs/moss-podcast-encoder-partition-cpu.json": "da2adcfff0281591e05782ec7cb4df8c48f91020f7f9f6c1274cb6ad998456f1",
         "evidence/inputs/moss-http-response-full.json": "a3b1b0c82765360b53f8d2a2cd571dfffb86e4ec29bfd6fbf22dc7cf93cddb6e"
       },
       "run_evidence": [

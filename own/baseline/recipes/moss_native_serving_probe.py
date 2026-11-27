@@ -69,7 +69,8 @@ def compare_ci_requests(client, endpoint, audio, form, destination):
     return dict(complete_requests=len(rows),requests_sha256=sha(destination/'requests.json'))
 
 
-def run(runtime, destination, cutlass=False, ninja=False, full_movie=False, ci_controls=False, podcast=False):
+def run(runtime, destination, cutlass=False, ninja=False, full_movie=False, ci_controls=False, podcast=False,
+        reuse_movie_memory=False):
     proof = read(inputs / 'moss-movies-prefix-current.json')
     source = read(inputs / 'moss-serving-ci-sources.json')
     checkout = root / 'src' / ('sglang-omni-' + source['revision'][:12])
@@ -124,12 +125,30 @@ def run(runtime, destination, cutlass=False, ninja=False, full_movie=False, ci_c
         movie_control=dict(hf_control_sha256=sha(comparison),full_raw_control_sha256=sha(hf),
                            frontend_sha256=sha(frontend),hf_input_tokens=aligned['hf_ids'],
                            diagnostic='Single complete GoogleTime WAV. Record any capacity restriction in server.log.')
+    if reuse_movie_memory:
+        assert podcast
+        initial = root/'outputs/moss-native-serving-podcast11'
+        assert 'CUDA out of memory' in read(initial/'response.json')['detail']
+        assert 'MOSS-TD audio encode failed' in (initial/'server.log').read_text()
+        initial_cmd = read(initial/'command.json')
+        assert initial_cmd['audio_sha256'] == sha(audio)
+        movie_control['previous_oom_log_sha256'] = sha(initial/'server.log')
+        movie_control['memory_control_source'] = sha(root/'outputs/moss-native-serving-full-movie/command.json')
     environment = serving_environment(runtime, with_cutlass=cutlass, with_ninja=ninja)
     if ninja:
         # Limit concurrent compiler memory on the shared evaluation machine.
         environment['MAX_JOBS']='1'
     env_python = runtime / 'venv/bin/python'
     destination.mkdir(parents=True, exist_ok=False)
+    if reuse_movie_memory:
+        observer = base/'recipes/moss_serving_observer'
+        verified = read(inputs/'moss-podcast-server-memory-control.json')
+        assert verified['unchanged_movie_adapter_payload'] and verified['observer_sha256']==sha(observer/'sitecustomize.py')
+        observations = destination/'observations'
+        observations.mkdir()
+        environment['PYTHONPATH'] = str(observer)+os.pathsep+environment['PYTHONPATH']
+        environment['MOSS_SERVING_OBSERVATIONS'] = str(observations)
+        movie_control['observer_sha256'] = verified['observer_sha256']
     (destination / 'packages.json').write_bytes(subprocess.check_output(
         [env_python, '-c', 'import importlib.metadata as m,json; print(json.dumps(sorted(set((d.metadata["Name"],d.version,str(d._path)) for d in m.distributions() if d.metadata["Name"]))))'],
         env=environment))
@@ -142,10 +161,15 @@ def run(runtime, destination, cutlass=False, ninja=False, full_movie=False, ci_c
                '--asr.engine.cuda_graph_max_bs', '1', '--asr.engine.enable_torch_compile', 'false',
                '--asr.engine.disable_cuda_graph', 'true', '--asr.factory.context_length', str(context_length),
                '--asr.factory.encoder_cache_size_bytes', '0', '--asr.factory.encoder_max_batch_size', '1',
-               '--mem-fraction-static', '0.80' if podcast else '0.65', '--skip-server-warmup']
+               '--mem-fraction-static', '0.80' if podcast and not reuse_movie_memory else '0.65', '--skip-server-warmup']
     form = dict(model=checkpoint.parent.name, prompt=prompt, temperature='0', max_new_tokens=str(max_tokens), response_format='json')
     if podcast:
         form=dict(model=checkpoint.parent.name, max_new_tokens=str(max_tokens), response_format='verbose_json')
+    if reuse_movie_memory:
+        earlier = initial_cmd['command']
+        changed = {i for i, (before, after) in enumerate(zip(earlier, command, strict=True)) if before != after}
+        assert changed <= {command.index('--port')+1, command.index('--mem-fraction-static')+1}
+        assert initial_cmd['form'] == form
     provenance = dict(command=command, source_revision=source['revision'], python=str(env_python), packages_sha256=sha(destination/'packages.json'),
                       checkpoint_revision=weights['revision'],checkpoint_sha256=weights['files'][checkpoint.name]['sha256'],
                       source_audio=str(audio), audio_sha256=sha(audio),form=form, hf_control_sha256=sha(inputs/'moss-movies-prefix-current.json'))
@@ -212,9 +236,11 @@ if __name__ == '__main__':
     parser.add_argument('destination',type=Path)
     parser.add_argument('--cutlass',action='store_true')
     parser.add_argument('--ninja',action='store_true')
+    parser.add_argument('--reuse-movie-memory',action='store_true',help='For the failed Podcast 11 encoder, use the same memory reservation as the successful Movies server.')
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--full-movie',action='store_true',help='Compare the full 5,120-token Movies request on the same original audio.')
     mode.add_argument('--ci-controls',action='store_true',help='Isolate the collaborator CI request on the capped clip and a normal control.')
     mode.add_argument('--podcast-eos-control',action='store_true',help='Run the complete original Podcast episode 11 with its collaborator CI output budget.')
     args = parser.parse_args()
-    run(args.runtime.resolve(), args.destination.resolve(), args.cutlass, args.ninja, args.full_movie, args.ci_controls, args.podcast_eos_control)
+    run(args.runtime.resolve(), args.destination.resolve(), args.cutlass, args.ninja, args.full_movie, args.ci_controls,
+        args.podcast_eos_control, args.reuse_movie_memory)

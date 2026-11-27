@@ -130,6 +130,12 @@ for name in ('prepare_magicdata_180h.py','test.tsv','dev.tsv','train.tsv','rttm_
         members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
+for folder in (root/'outputs').glob('moss-native-serving-podcast11*'):
+    for path in folder.glob('observations/*.json'):
+        members.append((str(path.relative_to(root)),path,False))
+    log=folder/'server.log'
+    if log.is_file():
+        members.append((str(log.relative_to(root)),log,True))
 for p in (root/'outputs').glob('moss-*/*.prediction.sha256'):
     members.append((str(p.relative_to(root)),p,False))
 for folder in (root/'outputs').glob('dixtral-*'):

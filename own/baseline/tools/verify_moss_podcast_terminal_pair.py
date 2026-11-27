@@ -1,4 +1,4 @@
-"""Trace model logits, context budgets and omitted words on two preselected full original episodes."""
+"""Verify terminal model logits and reference coverage in independently decoded full episodes."""
 import argparse
 import hashlib
 import json
@@ -24,7 +24,7 @@ def verify(index):
     stem = Path(uid).stem
     bounds = read(inputs / 'moss-podcast-error-bounds-full.json')['recordings'][uid]
     frontend = read(inputs / 'moss-podcast-frontends.json')['rows'][uid]
-    adapter = read(inputs / 'moss-podcast-native-request-pilot.json')['rows'][uid]
+    adapter = read(inputs / 'moss-podcast-native-request-full.json')['rows'][uid]
     metadata = root / 'data/moss-google/validation/metadata.jsonl'
     dataset = read(base / 'locks/moss-google.json')
     official = {r['rfilename']:r for r in dataset['files']}
@@ -59,17 +59,18 @@ def verify(index):
     assert obs['eos_token_ids']==[eos]
     context = read(root/'models/moss/config.json')['text_config']['max_position_embeddings']
     assert context==obs['max_position_embeddings']
-    anchored = bounds['terminal_reference_control']
+    anchored = bounds.get('terminal_reference_control')
     ends = [float(x) for x in re.findall(r'\[([0-9.]+)\]',ref)][1::2]
-    assert ends[anchored['turn']]==anchored['reference_end_s']
-    assert abs(max(ends)-ends[anchored['turn']]-anchored['omitted_reference_seconds'])<1e-6
     groups = read(inputs/'moss-podcast-stop-control.json')['terminal_matches'][uid]
-    assert groups['terminal_3']['matches']==1 and groups['terminal_3']['words']==anchored['anchor_words']
+    if anchored:
+        assert ends[anchored['turn']]==anchored['reference_end_s']
+        assert abs(max(ends)-ends[anchored['turn']]-anchored['omitted_reference_seconds'])<1e-6
+        assert groups['terminal_3']['matches']==1 and groups['terminal_3']['words']==anchored['anchor_words']
     return dict(file=uid, input_sha256=sha(audio), reference_sha256=bounds['reference_sha256'],
                 run_output_sha256=[sha(afile),sha(bfile)], generated_text_and_segments_match=same,
                 model_revision=model, reference_end=max(ends), last_parsed_end_b=max(s['end'] for s in b['segments'] if s['end'] is not None),
                 unique_reference_anchor_primary=anchored,
-                matches_independent_reference_anchor=same, generation_observation=terminal,
+                matches_independent_reference_anchor=bool(anchored) and same, generation_observation=terminal,
                 model_argmax_is_eos=terminal['argmax_id']==eos, emitted_eos=obs['last_token_id']==eos,
                 remaining_generation_budget=obs['max_new_tokens']-obs['generated_tokens'],
                 remaining_model_context=context-obs['prompt_tokens']-obs['generated_tokens'],
@@ -80,14 +81,36 @@ def verify(index):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--control-only',action='store_true')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--control-only',action='store_true')
+    mode.add_argument('--observed-through',type=int,choices=range(25),metavar='0..24',
+                      help='Inspect every completed episode in the inclusive prefix and identify runs that predate the logit observer.')
     args=parser.parse_args()
-    rows=[verify(i) for i in ([10] if args.control_only else [10,11])]
-    result=dict(rows=rows, scope='Unmodified full-audio generation. The observer reads the unprocessed model forward logits. Episode 10 is the adjacent complete control and episode 11 is the next independently decoded, previously uniquely anchored early stop. Raw-logit observations apply to environment B only.')
-    out=inputs/('moss-podcast-terminal-'+('complete-control' if args.control_only else 'paired-episodes')+'.json')
+    if args.observed_through is None:
+        rows=[verify(i) for i in ([10] if args.control_only else [10,11])]
+        result=dict(rows=rows, scope='Unmodified full-audio generation. The observer reads the unprocessed model forward logits. Episode 10 is the adjacent complete control and episode 11 is the next independently decoded, previously uniquely anchored early stop. Raw-logit observations apply to environment B only.')
+        suffix='complete-control' if args.control_only else 'paired-episodes'
+    else:
+        rows=[]
+        without_logits=[]
+        for index in range(args.observed_through+1):
+            output=root/'outputs/moss-google-independent'/f'val_{index:06d}.json'
+            prediction=read(output)
+            assert prediction['file_name']==f'audio/{output.stem}.wav'
+            observation=prediction['generation'].get('observed',{})
+            if 'terminal_forward' in observation:
+                rows.append(verify(index))
+            else:
+                without_logits.append(dict(file=prediction['file_name'],prediction_sha256=sha(output)))
+        result=dict(rows=rows, without_terminal_logits=without_logits, through=args.observed_through,
+                    scope='Consecutive completed raw-audio runs in B, in release order. Terminal logits are available only for instrumented runs. Missing reference duration uses a unique final three-word match in A and applies to B only when its complete generated text and segments agree.')
+        suffix=f'prefix-{args.observed_through+1}'
+    out=inputs/f'moss-podcast-terminal-{suffix}.json'
     if out.exists():
         assert result==read(out)
     else:
         tmp=out.with_suffix('.pending');tmp.write_text(json.dumps(result,indent=2)+'\n');tmp.replace(out)
     for r in rows:
-        print(r['file'],r['model_argmax_is_eos'],r['generation_observation']['emitted_probability'],r['unique_reference_anchor_primary']['omitted_reference_seconds'])
+        anchor=r['unique_reference_anchor_primary']
+        print(r['file'],r['model_argmax_is_eos'],r['generation_observation']['emitted_probability'],
+              anchor['omitted_reference_seconds'] if anchor else None)

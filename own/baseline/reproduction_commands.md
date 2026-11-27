@@ -578,3 +578,15 @@ python tools/verify_dixtral_torch210.py cuda
 python tools/run_dixtral_asr.py --pinned-runtime lsmix-1
 python tools/run_dixtral_asr.py --pinned-runtime --independent lsmix-1
 ```
+
+### MOSS Podcast 종료 및 인코더 진단, RSL2019 메타데이터 검산
+
+다음 명령은 완료된 양쪽 원음 추론의 종료 기록, 고정 버전 서빙 코드의 요청 처리, 원음 11번의 두 음향 청크, 다운로드를 마친 RSL2019 메타데이터와 원음 프레임 수를 각각 검사한다. 대조의 적용 범위와 결과는 [원인 보고서](root_cause_report.md)에 있다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/verify_moss_podcast_terminal_pair.py --observed-through 13
+python tools/verify_moss_server_limits.py
+HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 PYTHONPATH="$r/src/moss" "$r/env/moss/bin/python" tools/verify_moss_encoder_chunks.py cpu
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/phasecoder/bin/python" tools/verify_phase_rsl_utterance_generation.py
+```
