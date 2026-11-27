@@ -262,9 +262,10 @@ def build(rows,units):
             data.append('evidence/inputs/nemo-ami-sdm-manual-event-overlap.json')
             if c.startswith('0.32'):
                 data.append('evidence/inputs/nemo-ami-sdm-headset-events.json')
+        direct_ids=m=='dicow' and any('-diar-direct-' in p for p in refs)
         if m=='dicow' and ds=='AMI SDM':
             data.append('evidence/inputs/dicow-ami-sdm-conditioning-full.json')
-            turns='diar' if c.startswith('DiariZen') else 'oracle'
+            turns='diar-direct' if direct_ids else ('diar' if c.startswith('DiariZen') else 'oracle')
             receipt=f'evidence/inputs/dicow-ami-sdm-{turns}-ctc-native-all-emma-score.json'
             if (base/receipt).is_file():
                 measured=read(base/receipt)
@@ -280,14 +281,14 @@ def build(rows,units):
                     dataset='verified_source_roster'
                 if turns=='oracle' and status=='PARTIAL':
                     cause='The complete primary run is within tolerance. Independent raw inference and scoring are outstanding.'
-                elif turns=='diar' and status=='MISMATCH':
-                    cause=('The 16 raw meetings produced identical hypotheses in both installations. '
-                           'Two MeetEval releases and the publication-date EMMA reference agree on all error counts. '
-                           'The source of the difference from the paper remains unresolved.')
+                elif turns=='diar':
+                    cause=('The diagnostic run assigned reference identities to the predicted RTTMs. '
+                           'The release consumes the original RTTM speaker labels. Six meetings lost target activity '
+                           'for unmapped speakers in the reference-aligned path.')
         if m=='dicow' and ds in ('AMI SDM','AMI IHM-mix'):
             data.append('evidence/inputs/dicow-emma-publication-history.json')
             channel='sdm' if ds=='AMI SDM' else 'ihm'
-            turns='diar' if c.startswith('DiariZen') else 'oracle'
+            turns='diar-direct' if direct_ids else ('diar' if c.startswith('DiariZen') else 'oracle')
             control=f'evidence/inputs/dicow-ami-{channel}-{turns}-ctc-native-all-emma-meeteval-043.json'
             if (base/control).is_file():
                 data.append(control)
@@ -363,6 +364,11 @@ def build(rows,units):
         if m=='dicow':
             settings['speaker_order_source']='evidence/inputs/dicow-native-batch-order.json'
             settings['batching']='TS-ASR dataset-index enumeration and two-speaker evaluation minibatches'
+            if c.startswith('DiariZen'):
+                settings['speaker_ids']='Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh'
+                data.append('evidence/inputs/dicow-direct-predicted-ids.json')
+                data.append('evidence/inputs/dicow-diar-scripts-at-submission.json')
+                data.append('evidence/inputs/dicow-direct-predicted-roster.json')
         if m=='spatex':
             settings['paper_scene_identity']='Original evaluation WAVs and a generator proven to match them are unavailable. Reconstructed source and seed checks are in the evidence.'
             settings['predecessor_room_comparison']='evidence/inputs/spatex-predecessor-rir.json'

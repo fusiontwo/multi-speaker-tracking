@@ -14,7 +14,7 @@ from fetch_reference_assets import acquire
 
 parser = argparse.ArgumentParser()
 parser.add_argument("channel", choices=("ihm", "sdm"))
-parser.add_argument("turns", choices=("oracle", "diar"))
+parser.add_argument("turns", choices=("oracle", "diar", "diar-direct"))
 parser.add_argument("--session")
 parser.add_argument("--repeat", action="store_true")
 parser.add_argument("--native", action="store_true")

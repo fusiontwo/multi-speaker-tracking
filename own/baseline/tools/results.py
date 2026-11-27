@@ -815,7 +815,7 @@ for corpus,dataset,name,mean,condition,note in selected('moss',[
     for i,(metric,t) in enumerate(zip(('CER_percent','cpCER_percent','delta_cp_pp'),moss_targets[dataset],strict=True)):
         add('moss',corpus,condition,metric,t,run['values'][i] if run else None,status,name if run else '',
             second.name if repeat else '',notes=note,independent_value=repeat['values'][i] if repeat else None)
-from dicow_runs import aligned_path, batch_layout, conditions, native_path, primary_path, reference_path, verify_run
+from dicow_runs import aligned_path, batch_layout, conditions, direct_run, native_path, predicted_path, primary_path, reference_path, verify_run
 for corpus,suffix,n,ref,diar,stem in selected('dicow',conditions):
     for condition,t in [('oracle',ref),('DiariZen',diar)]:
         mask=condition=='DiariZen'
@@ -824,6 +824,9 @@ for corpus,suffix,n,ref,diar,stem in selected('dicow',conditions):
         if folder.name.endswith('-native') or (native_path(second)/'score.json').is_file():
             second=native_path(second)
             folder=native_path(OUT/('dicow-'+suffix+'-'+('diar' if mask else 'oracle')+'-ctc'))
+        direct=mask and any((direct_run(suffix,rep)/'score.json').is_file() for rep in (False,True))
+        if direct:
+            folder,second=direct_run(suffix),direct_run(suffix,True)
         val=verify_run(folder,reference_path(stem),n,'dicow-paper',mask)
         rep=verify_run(second,reference_path(stem),n,'dicow-independent',mask)
         if val is None:
@@ -858,12 +861,13 @@ for corpus,suffix,n,ref,diar,stem in selected('dicow',conditions):
             note+=' Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs\' evaluation order. The authors\' exact run order is unknown.'
         for measurement,location,repeat in [(val,folder,False),(rep,second,True)]:
             if measurement is not None:
-                layout=batch_layout(location,aligned_path(suffix,repeat) if mask else reference_path(stem),mask)
+                mask_path=predicted_path if direct else aligned_path
+                layout=batch_layout(location,mask_path(suffix,repeat) if mask else reference_path(stem),mask)
                 if not layout['order_matches']:
                     status='PROTOCOL_UNVERIFIED'
                     note+=f" {location.name} retained {layout['matching_batches']}/{layout['expected_batches']} original ordered speaker pairs."
         if status=='FULLY_REPRODUCED' and suffix in ('ami-ihm','ami-sdm'):
-            tag='diar' if mask else 'oracle'
+            tag='diar-direct' if direct else ('diar' if mask else 'oracle')
             agreement=BASE/'evidence/inputs'/f'dicow-{suffix}-{tag}-native-paired.json'
             if not agreement.is_file():
                 status='PROTOCOL_UNVERIFIED'
@@ -872,6 +876,9 @@ for corpus,suffix,n,ref,diar,stem in selected('dicow',conditions):
                 pair=json.loads(agreement.read_bytes())
                 assert pair['runs']==[folder.name,second.name] and len(pair['rows'])==n
                 assert all(abs(100*s['errors']/s['length']-v)<1e-9 for s,v in zip(pair['totals'],(val,rep),strict=True))
+        if mask and not direct and (val is not None or rep is not None):
+            status='PROTOCOL_UNVERIFIED'
+            note+=' The retained run mapped predicted speaker IDs to reference speakers before decoding. The release reads direct RTTM labels.'
         add('dicow',corpus,condition+' tcpWER, 5 s collar','tcpWER_percent',t,val,status,folder.name,
             second.name if rep is not None else '',independent_value=rep,
             notes=note)

@@ -307,3 +307,12 @@ ionice -c3 nice -n 15 python tools/pack_evidence_history.py manifests
 ionice -c3 nice -n 15 python tools/pack_evidence_history.py archives
 git fsck --connectivity-only --no-dangling HEAD c4eab7192 1422325c48361e3fbfa67538d5831c5edb525ceb
 ```
+
+DiCoW의 정답 기반 화자 매핑을 제거한 AMI SDM 추정 화자 조건은 아래 명령으로 검증한다. 공식 어댑터는 A와 B가 개별 원음 추론으로 만든 RTTM을 각각 읽는다. `aligned`는 기존 실행기의 CLI 이름이다. 수정된 실행기는 직접 변환한 예측 ID를 `manifests-diar/predicted`에 보존하며 결과는 별도의 `diar-direct` 경로에 쓴다. 배치 순서, 샘플 수 및 허용 오차는 그대로 적용한다.
+
+```bash
+r=$(readlink -f .artifacts)
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/dicow-paper/bin/python" tools/verify_dicow_predicted_ids.py
+DICOW_COMPACT_CTC=1 python tools/run_dicow_primary.py aligned --datasets ami-sdm --cache-cut-features --checkpoint-speaker-batches --wait-inputs
+DICOW_COMPACT_CTC=1 DICOW_CACHE_CUT_FEATURES=1 python tools/repeat_dicow.py
+```

@@ -15,7 +15,7 @@ from dicow_runs import base, cuts, reference_path, root, scored_recordings, veri
 
 parser = argparse.ArgumentParser()
 parser.add_argument("channel", choices=("ihm", "sdm"))
-parser.add_argument("turns", choices=("oracle", "diar"))
+parser.add_argument("turns", choices=("oracle", "diar", "diar-direct"))
 parser.add_argument("--session", help="Audit just one complete raw decode.")
 parser.add_argument("--repeat", action="store_true")
 parser.add_argument("--native", action="store_true")
@@ -62,7 +62,7 @@ complete = None
 if args.session:
     assert args.session in expected
 else:
-    complete = verify_run(folder, reference, 16, environment, args.turns == "diar")
+    complete = verify_run(folder, reference, 16, environment, args.turns != "oracle")
     assert complete is not None, f"Missing complete raw run {run}"
 
 files = json.loads((base / "evidence/inputs/ami-recordings.json").read_text())
@@ -91,7 +91,7 @@ for attempt,report,cut,native in scored_recordings(folder):
     assert Path(config["model"]["whisper_model"]) == weights.parent
     reference_input, = config["data"]["eval_cutsets"]
     assert Path(reference_input).samefile(attempt / "reference.jsonl.gz")
-    if args.turns == "diar":
+    if args.turns != "oracle":
         mask_input, = config["data"]["eval_diar_cutsets"]
         assert Path(mask_input).samefile(attempt / "diarization.jsonl.gz")
     else:

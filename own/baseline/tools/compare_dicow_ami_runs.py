@@ -8,7 +8,7 @@ from dicow_runs import base, root, scored_recordings
 
 p=argparse.ArgumentParser()
 p.add_argument('channel',choices=['ihm','sdm'])
-p.add_argument('turns',choices=['oracle','diar'])
+p.add_argument('turns',choices=['oracle','diar','diar-direct'])
 p.add_argument('--native',action='store_true')
 args=p.parse_args()
 inputs=base/'evidence/inputs'

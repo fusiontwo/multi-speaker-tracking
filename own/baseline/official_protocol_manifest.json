@@ -13115,7 +13115,7 @@
       "protocol_notes": [
         "The official reader ingests the eight-channel source FLAC directly. All 10,572 annotated turns and per-speaker partitions match official TextGrids. Appendix A.2 transforms applied before collaborator scoring. The original Table 2 scoring executable is unconfirmed."
       ],
-      "status": "RUNNING",
+      "status": "PARTIAL",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": false,
       "metrics": {
@@ -13365,7 +13365,7 @@
       "protocol_notes": [
         "Paper does not specify AliMeeting input channel or prompt. Appendix A.2 transforms applied before collaborator scoring. The original Table 2 scoring executable is unconfirmed."
       ],
-      "status": "PARTIAL",
+      "status": "RUNNING",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": false,
       "metrics": {
@@ -13460,7 +13460,10 @@
         "evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-emma-score.json",
         "evidence/inputs/dicow-emma-publication-history.json",
         "evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-emma-meeteval-043.json",
-        "evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json"
+        "evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json",
+        "evidence/inputs/dicow-direct-predicted-ids.json",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json",
+        "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
       "dataset_verification": "verified_source_roster",
       "protocol_verification": "unverified",
@@ -13478,7 +13481,8 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
         "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
+        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
       },
       "dataset_evidence_sha256": {
         "locks/ami-audio.json": "a5b7a34ad862497a1955910989acd0527dfda07a916a1189f7bb249917291c55",
@@ -13487,16 +13491,19 @@
         "evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-emma-score.json": "23a06051fa4b10a39aaefb1451c90c31cf13c63bacfed3a05b9abfe7f38b3413",
         "evidence/inputs/dicow-emma-publication-history.json": "03527562023b1fb7c41ae1644ece0bed334da6e9200506bb2ed72ffa56265866",
         "evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-emma-meeteval-043.json": "f682410c7c80cb817aa8d86cf91bc462528e2997e374ad4fb2553090a158c305",
-        "evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json": "d4d80b162c8272f3c4c376f6ce230958641eab2a0abbc37389abfc4255c80445"
+        "evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json": "d4d80b162c8272f3c4c376f6ce230958641eab2a0abbc37389abfc4255c80445",
+        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
+        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [
         ".artifacts/outputs/dicow-ami-sdm-diar-ctc-native",
         ".artifacts/outputs/dicow-independent-ami-sdm-diar-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. The retained run mapped predicted speaker IDs to reference speakers before decoding. The release reads direct RTTM labels."
       ],
-      "status": "MISMATCH",
+      "status": "PROTOCOL_UNVERIFIED",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -13571,7 +13578,10 @@
       "dataset_evidence": [
         "locks/ami-audio.json",
         "locks/ami-annotations.json",
-        "evidence/inputs/dicow-emma-publication-history.json"
+        "evidence/inputs/dicow-emma-publication-history.json",
+        "evidence/inputs/dicow-direct-predicted-ids.json",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json",
+        "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -13589,12 +13599,16 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
         "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
+        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
       },
       "dataset_evidence_sha256": {
         "locks/ami-audio.json": "a5b7a34ad862497a1955910989acd0527dfda07a916a1189f7bb249917291c55",
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239",
-        "evidence/inputs/dicow-emma-publication-history.json": "03527562023b1fb7c41ae1644ece0bed334da6e9200506bb2ed72ffa56265866"
+        "evidence/inputs/dicow-emma-publication-history.json": "03527562023b1fb7c41ae1644ece0bed334da6e9200506bb2ed72ffa56265866",
+        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
+        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [
         ".artifacts/outputs/dicow-ami-ihm-diar-ctc"
@@ -13669,7 +13683,10 @@
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
         "locks/nsf-audio.json",
-        "locks/nsf-forced.json"
+        "locks/nsf-forced.json",
+        "evidence/inputs/dicow-direct-predicted-ids.json",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json",
+        "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -13687,11 +13704,15 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
         "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
+        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
       },
       "dataset_evidence_sha256": {
         "locks/nsf-audio.json": "36af7169b6895c63f27f64d253f26a23655d86310521c431d0bc1ae31cf7d458",
-        "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
+        "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3",
+        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
+        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [],
       "protocol_notes": [
@@ -13763,7 +13784,10 @@
       "split": "test-clean",
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
-        "locks/librispeechmix-test.json"
+        "locks/librispeechmix-test.json",
+        "evidence/inputs/dicow-direct-predicted-ids.json",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json",
+        "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -13781,10 +13805,14 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
         "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
+        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
       },
       "dataset_evidence_sha256": {
-        "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0"
+        "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0",
+        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
+        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [
         ".artifacts/outputs/dicow-lsmix-1-diar-ctc"
@@ -13856,7 +13884,10 @@
       "split": "test-clean",
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
-        "locks/librispeechmix-test.json"
+        "locks/librispeechmix-test.json",
+        "evidence/inputs/dicow-direct-predicted-ids.json",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json",
+        "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -13874,10 +13905,14 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
         "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
+        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
       },
       "dataset_evidence_sha256": {
-        "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0"
+        "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0",
+        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
+        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [],
       "protocol_notes": [
@@ -13947,7 +13982,10 @@
       "split": "test-clean",
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
-        "locks/librispeechmix-test.json"
+        "locks/librispeechmix-test.json",
+        "evidence/inputs/dicow-direct-predicted-ids.json",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json",
+        "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -13965,10 +14003,14 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
         "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
+        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
       },
       "dataset_evidence_sha256": {
-        "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0"
+        "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0",
+        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
+        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [],
       "protocol_notes": [
@@ -14038,7 +14080,10 @@
       "split": "test",
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
-        "locks/librimix-test.json"
+        "locks/librimix-test.json",
+        "evidence/inputs/dicow-direct-predicted-ids.json",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json",
+        "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -14056,10 +14101,14 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
         "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
+        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
       },
       "dataset_evidence_sha256": {
-        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5"
+        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5",
+        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
+        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [],
       "protocol_notes": [
@@ -14129,7 +14178,10 @@
       "split": "test",
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
-        "locks/librimix-test.json"
+        "locks/librimix-test.json",
+        "evidence/inputs/dicow-direct-predicted-ids.json",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json",
+        "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -14147,10 +14199,14 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
         "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
+        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
       },
       "dataset_evidence_sha256": {
-        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5"
+        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5",
+        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
+        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [],
       "protocol_notes": [
@@ -14220,7 +14276,10 @@
       "split": "test",
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
-        "locks/librimix-test.json"
+        "locks/librimix-test.json",
+        "evidence/inputs/dicow-direct-predicted-ids.json",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json",
+        "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -14238,10 +14297,14 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
         "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
+        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
       },
       "dataset_evidence_sha256": {
-        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5"
+        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5",
+        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
+        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [],
       "protocol_notes": [
@@ -14311,7 +14374,10 @@
       "split": "test",
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
-        "locks/librimix-test.json"
+        "locks/librimix-test.json",
+        "evidence/inputs/dicow-direct-predicted-ids.json",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json",
+        "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -14329,10 +14395,14 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
         "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
+        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
       },
       "dataset_evidence_sha256": {
-        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5"
+        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5",
+        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
+        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
+        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [],
       "protocol_notes": [

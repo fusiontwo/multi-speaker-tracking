@@ -39,6 +39,14 @@ def aligned_path(suffix,independent=False):
     name='dicow-'+suffix if suffix in ('ami-ihm','nsf') else suffix
     return directory/(name+'.jsonl.gz')
 
+def predicted_path(suffix,independent=False):
+    prefix='independent-' if independent else ''
+    return root/'data/manifests-diar/predicted'/(prefix+suffix+'.jsonl.gz')
+
+def direct_run(suffix,independent=False):
+    name=f'dicow-independent-{suffix}-diar-direct' if independent else f'dicow-{suffix}-diar-direct-ctc'
+    return native_path(root/'outputs'/name)
+
 def primary_path(suffix,mask):
     name='dicow-'+suffix+'-'+('diar' if mask else 'oracle')
     primary=root/'outputs'/(name+'-ctc')
@@ -81,13 +89,14 @@ def group_cuda_ctc(group):
     cuda_ctc_build()
     return True
 
-def audit_native_ami(suffix,mask,repeat=False):
+def audit_native_ami(suffix,mask,repeat=False,direct=False):
     if suffix not in ('ami-sdm','ami-ihm'):
         return
     channel=suffix.removeprefix('ami-')
-    mode='diar' if mask else 'oracle'
+    mode='diar-direct' if direct else ('diar' if mask else 'oracle')
+    assert not direct or mask
     if repeat:
-        audit_native_ami(suffix,mask)
+        audit_native_ami(suffix,mask,direct=direct)
     name=f'dicow-independent-{suffix}-{mode}-native' if repeat else f'dicow-{suffix}-{mode}-ctc-native'
     scorer=root/'env'/('dicow-paper' if repeat else 'dicow-independent')/'bin/python'
     folder=root/'outputs'/name
@@ -185,7 +194,12 @@ def verify_run(folder,reference,count,environment,mask,aligned_manifest=None):
     if mask:
         if aligned_manifest is None:
             suffix,=(c[1] for c in conditions if reference.resolve()==reference_path(c[-1]).resolve())
-            aligned_manifest=aligned_path(suffix,environment=='dicow-independent')
+            manifest_path=predicted_path if '-diar-direct-' in folder.name else aligned_path
+            aligned_manifest=manifest_path(suffix,environment=='dicow-independent')
+        if '-diar-direct-' in folder.name:
+            provenance=json.loads(aligned_manifest.with_name(aligned_manifest.name+'.receipt.json').read_bytes())
+            assert provenance['speaker_ids']=='predicted RTTM'
+            assert provenance['output_sha256']==hashlib.sha256(aligned_manifest.read_bytes()).hexdigest()
         rows=cuts(aligned_manifest)
         aligned={row['id']:row for row in rows}
         assert len(rows)==len(aligned)==count and aligned.keys()==roster.keys()
