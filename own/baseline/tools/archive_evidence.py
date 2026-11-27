@@ -19,7 +19,12 @@ def redact(data):
     data=re.sub(rb'(https?://[^\s"\x27?]+)\?[^\s"\x27]+',rb'\1?[parameters omitted]', data)
     return re.sub(rb'(?i)(bearer\s+|hf_)[a-z0-9_.=-]{15,}',b'[credential omitted]',data)
 def temporary_trial(path):
-    return any(part.startswith('.trial') for part in path.parts)
+    if any(part.startswith('.trial') for part in path.parts):
+        return True
+    # The full-split SoX control publishes its logits and receipts at the split root.
+    # The per-meeting temporary directory holds disposable WAVs and scorer inputs.
+    return any(parent.parent.name in ('lseend-upstream-sox-dev','lseend-upstream-sox-test')
+               for parent in path.parents if parent.name not in ('','outputs'))
 def archive(name,members,baseline):
     previous = json.loads((dest/'execution-members.json').read_text())
     live = {key for key,_,_ in members}
@@ -72,7 +77,7 @@ for pattern in ['*.log','score*.json','completed.json','failed.json','cutsets.js
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink() and not temporary_trial(p):
             members.append((str(p.relative_to(root)),p,p.suffix=='.log'))
-for pattern in ('cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','cuda-memory.json','ctc-recurrence.json','decoder-placement.json','placement-implementation.py','*.decode.json','*.completed.json','pilot-command.json','single-active-centroid*-diagnostic.json','resampling-control.json'):
+for pattern in ('audio-block-placement.json','cpu-prefix.json','shards.json','reference.jsonl.gz','webrtc-diagnostic.json','configuration.json','array-geometry.json','geometry-interrupted.json','calibration-*.json','runtime.json','cuda-memory.json','ctc-recurrence.json','decoder-placement.json','placement-implementation.py','*.decode.json','*.completed.json','pilot-command.json','single-active-centroid*-diagnostic.json','resampling-control.json'):
     for p in (root/'outputs').rglob(pattern):
         if p.is_file() and not p.is_symlink():
             members.append((str(p.relative_to(root)),p,False))
@@ -101,7 +106,8 @@ for pattern in ('spatex-cpu-repeat/*/metrics/*.txt','spatex-cpu-repeat/*/per_sce
 for p in (root/'outputs').glob('spatex-doa/*/*/*'):
     if p.is_file() and p.suffix in ('.csv','.json'):
         members.append((str(p.relative_to(root)),p,False))
-for pattern in ('*-inputs.json','data/seg_2s/*/meta/*.json','data/seg_2s/*/meta.json','table-*/*/*/batches/*.json','**/per_sample.csv',
+for pattern in ('*-inputs.json','data/seg_2s/*/meta/*.json','data/seg_2s/*/meta.json','table-*/*/*/batches/*.json',
+                'table-*/*/*/reused-pilot.json','**/per_sample.csv',
                 '**/metrics/*.txt','table-*/*/*/recovery-check/comparison.json','spatial-cpu/*/*/labels.*','spatial-cpu/*/*/comparison.json',
                 'spatial-cpu/*/*/spatex_variable/*/summary.csv','spatial-cpu/*/*/spatex_variable/*/manifest.json'):
     for p in (root/'outputs/spatex-recovered-seed').glob(pattern):
@@ -123,10 +129,16 @@ for pattern in ('dicow-batch-checkpoint-ami-control*/steps/*.json','dicow-cuda-c
                 'arraydps-sms-demo-renders/*/projected-author-trials/*.json',
                 'arraydps-sms-rooms/test/author-demo-rooms/generation.json','phase-rsl-target-delay-test/*.json',
                 'arraydps-sms-native-release-room*/attempt-*/**/config.json',
-                'arraydps-sms-native-release-room*/attempt-*/**/sdr_mix_snr.csv'):
+                'arraydps-sms-native-release-room*/attempt-*/**/sdr_mix_snr.csv',
+                'arraydps-sms-native-release-room*/attempt-*/trial-scores/*.json'):
     for p in (root/'outputs').glob(pattern):
         members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('phase-rsl-dev-local-independent*/raw-members.json'):
+    members.append((str(p.relative_to(root)),p,False))
+for p in (root/'outputs/moss-native-serving-prefill-build').glob('*'):
+    if p.is_file() and p.suffix not in ('.so','.pending'):
+        members.append((str(p.relative_to(root)),p,False))
+for p in (root/'outputs').glob('lseend-upstream-sox-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('moss-*/*.json'):
     members.append((str(p.relative_to(root)),p,False))
@@ -174,7 +186,7 @@ for name in ('arraydps-web-probe','wsj0-2mix-zip','sms-wsj-hub-search','arraydps
     p=root/'docs'/(name+'.json')
     if p.is_file():members.append((str(p.relative_to(root)),p,False))
 for name in ('pyannote-powerset-readme.md','pyannote-powerset-AISHELLMix.eval','pyannote-classic-aishell-readme.md',
-             'lseend-v1-sources.tar.gz','lseend-v2-sources.tar.gz'):
+             'rsr2015-authors-larcher2014.pdf','lseend-v1-sources.tar.gz','lseend-v2-sources.tar.gz'):
     p=root/'docs'/name
     if p.is_file():
         members.append((str(p.relative_to(root)),p,False))

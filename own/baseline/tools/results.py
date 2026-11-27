@@ -498,22 +498,29 @@ def recovered_spatex_units():
     for condition,subset in [('4ch fixed','1_4ch_fixed'),('2–8 matched','3_var_match')]:
         data=report['subsets'][subset]
         pair=[]
-        for device in ('cpu','cuda'):
-            values=data.get(device+'_500',{})
-            if 'zero_degree' not in values:
+        # The table release defaults to eight inputs. The direction evaluator defaults to two.
+        # Combine their metrics only on the same reconstructed input manifest in both environments.
+        branch='default-batch-' if all('default-batch-'+d+'_500' in data for d in ('cpu','cuda')) else ''
+        for device in ('cuda','cpu'):
+            values=data.get(branch+device+'_500',{})
+            direction=data.get(device+'_500',{})
+            if not values or 'zero_degree' not in direction:
                 break
-            table=OUT/'spatex-recovered-seed'/('table-'+device)/subset/'500'
+            table=OUT/'spatex-recovered-seed'/('table-'+branch+device)/subset/'500'
             spatial=table.parents[2]/('spatial-'+device)/subset/'500'
             assert file_hash(table/'completed.json')==values['receipt_sha256']
             assert file_hash(table/'metrics'/(subset+'.txt'))==values['native_metrics_sha256']
-            assert file_hash(spatial/'comparison.json')==values['spatial_receipt_sha256']
-            pair.append(({**values['native_metrics'],**values['zero_degree']},str(table.relative_to(OUT))))
+            assert file_hash(spatial/'comparison.json')==direction['spatial_receipt_sha256']
+            assert json.loads((table/'command.json').read_bytes())['input_hash_manifest']==json.loads(
+                (spatial/'comparison.json').read_bytes())['input_manifest_sha256']
+            pair.append(({**values['native_metrics'],**direction['zero_degree']},str(table.relative_to(OUT)),
+                         str(spatial.relative_to(OUT))))
         if len(pair)==2:
             units[condition]=pair
     curves={device:measured_magnitudes(device,recovered=True) for device in ('cpu','cuda')}
     for magnitude in (curves['cpu'].keys() & curves['cuda'].keys()) - {0}:
         pair=[]
-        for device in ('cpu','cuda'):
+        for device in ('cuda','cpu'):
             table=curves[device][magnitude]
             name=f'spatex-recovered-doa-{device}-1_4ch_fixed'
             pair.append((dict(reference_scale_invariant_signal_noise_ratio_i=table['SI_SNRi_dB'],
@@ -529,8 +536,9 @@ def spatex_row(model,dataset,condition,metric,target,actual,status,evidence,inde
         previous=kwargs.get('independent_value')
         kwargs['notes']=(f"Earlier generated population: {actual} / {previous} ({evidence}, {independent}). "
                          "The historical validation seed matches the microphone roster. Original two-second WAVs remain unverified.")
-        actual,evidence=first[0][metric],first[1]
-        kwargs['independent_value'],independent=second[0][metric],second[1]
+        path_index=2 if len(first)==3 and metric in ('Figure2_reference_SI_SNRi_dB','DOA_drift_deg','Pres_at_5_percent') else 1
+        actual,evidence=first[0][metric],first[path_index]
+        kwargs['independent_value'],independent=second[0][metric],second[path_index]
         status='PROTOCOL_UNVERIFIED'
     add(model,dataset,condition,metric,target,actual,status,evidence,independent,**kwargs)
 

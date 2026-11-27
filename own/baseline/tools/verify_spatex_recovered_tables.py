@@ -104,8 +104,8 @@ def main():
             result['spatial_pilot'] = dict(native_rows_matched=2,receipt_sha256=sha(spatial),
                                            raw_waveforms=checked['raw_files'],spatial_summary=checked['summary'])
         for device in ('cpu', 'cuda'):
-            for count in (1, 500):
-                directory = work / ('table-'+device) / subset / str(count)
+            for run, count in [(device,1),(device,500),('default-batch-'+device,8),('default-batch-'+device,500)]:
+                directory = work / ('table-'+run) / subset / str(count)
                 if not (directory/'completed.json').is_file():
                     continue
                 receipt = read(directory/'completed.json')
@@ -117,7 +117,19 @@ def main():
                 for uid, wave in receipt['waveforms'].items():
                     assert sha(directory/'waveforms'/(uid+'.npz')) == wave['file_sha256']
                 paired = {uid: score_row(authored[uid], r) for uid, r in actual.items()}
-                measurements = dict(receipt_sha256=sha(directory/'completed.json'), scenes=count, metrics={})
+                cfg=read(directory/'command.json')
+                default=run.startswith('default-batch-')
+                assert cfg['device']==device and ('--eval_batch_size' not in cfg['command'])==default
+                measurements = dict(receipt_sha256=sha(directory/'completed.json'), scenes=count, metrics={},
+                                    command_sha256=receipt['command_sha256'],eval_batch_size=8 if default else 2)
+                if default and count==500:
+                    pilot=read(directory/'reused-pilot.json')
+                    assert pilot['completed_sha256']==sha(directory.parent/'8/completed.json')
+                    assert pilot['full_command_sha256']==receipt['command_sha256']
+                    assert pilot['ids']==[f'{i:06}' for i in range(8)]
+                    assert all(receipt['waveforms'][uid]==read(directory.parent/'8/completed.json')['waveforms'][uid]
+                               for uid in pilot['ids'])
+                    measurements['reused_pilot_sha256']=sha(directory/'reused-pilot.json')
                 if device == 'cpu' and count == 1:
                     assert actual == pilot
                     measurements['identical_to_uninstrumented_csv'] = True
@@ -142,7 +154,7 @@ def main():
                 values = dict(zip(header[1:],model[1:]))
                 measurements['native_metrics_sha256'] = sha(aggregate)
                 measurements['native_metrics'] = {m:float(values[m]) for m in metrics}
-                calibration = work/('spatial-'+device)/subset/str(count)/'comparison.json'
+                calibration = work/('spatial-'+run)/subset/str(count)/'comparison.json'
                 if count == 500 and calibration.is_file():
                     checked = read(calibration)
                     assert checked['raw_command_sha256'] == receipt['command_sha256']
@@ -157,7 +169,7 @@ def main():
                     measurements['spatial_receipt_sha256'] = sha(calibration)
                     measurements['zero_degree'] = dict(Figure2_reference_SI_SNRi_dB=float(summary[metrics[0]]),
                         DOA_drift_deg=float(summary['mean_doa_drift_deg']),Pres_at_5_percent=100*float(summary['pres_at_5deg']))
-                result[f'{device}_{count}'] = measurements
+                result[f'{run}_{count}'] = measurements
     destination = evidence/'spatex-recovered-table-comparison.json'
     with NamedTemporaryFile(mode='w', dir=evidence, delete=False) as temporary:
         json.dump(report, temporary, indent=2, allow_nan=False)

@@ -28,10 +28,12 @@ def export(evidence):
             for metric,values in record['pilot_after'].items():
                 add('spatex','LibriSpeech test-clean',subset+' 2s scene 000000, earlier validation seed',
                     1,metric,units[metric],values['published'],values['reproduced'],'Single raw-input CPU pilot.',source)
-            for device in ('cpu','cuda'):
-                if device+'_500' in record:
-                    for metric,values in record[device+'_500']['metrics'].items():
-                        add('spatex','LibriSpeech test-clean',subset+' 2s, earlier validation seed, '+device,
+            for run in ('cpu','cuda','default-batch-cpu','default-batch-cuda'):
+                if run+'_500' in record:
+                    table=record[run+'_500']
+                    batch=table['eval_batch_size']
+                    for metric,values in table['metrics'].items():
+                        add('spatex','LibriSpeech test-clean',f'{subset} 2s, earlier validation seed, {run}, batch {batch}',
                             500,metric,units[metric],values['published'],values['reproduced'],
                             'Full reconstructed split paired by scene ID with author CSV. Original WAV hashes unavailable.',source)
     source='spatex-recovered-demo-decodes.json'
@@ -202,6 +204,39 @@ def export(evidence):
                 len(control['recordings']),metric,unit,target,first['averages'][field],
                 'Corrected reference angle. Paper recording roster and speech mask unconfirmed.',
                 source,count,second['averages'][field],source)
+    source='phase-locata-official-clock-scores.json'
+    if (evidence/'inputs'/source).is_file():
+        runs=list(read(source)['checked_runs'].values())
+        assert len(runs)==2
+        for clock, by_roster in runs[0]['scores'].items():
+            for roster, primary in by_roster.items():
+                second=runs[1]['scores'][clock][roster]
+                for metric,unit,target in [('MAE','degrees',7.44),('Acc10','percent',86.96)]:
+                    add('phasecoder','LOCATA static tasks',f'Tracked microphones, {clock} VAD, {roster}',
+                        31 if roster=='released_31' else 30,metric,unit,target,primary[metric],
+                        'Both raw runs, publisher source/array labels; paper roster and mask unverified.',source,
+                        scored=primary['evaluated_centers'],independent=second[metric],repeat_source=source)
+    for split in ('test','dev'):
+        source=f'lseend-ami-upstream-sox-{split}.json'
+        if (evidence/'inputs'/source).is_file():
+            study=read(source)
+            add('lseend','AMI '+split,'Upstream EEND simulation SoX conversion on AMI headset mix',
+                study['recordings'],'DER','percent',study['published'],study['DER_percent'][1],
+                'Full original audio under the upstream comparator; LS-EEND authors’ 8 kHz conversion unverified.',source)
+        source=f'lseend-upstream-oracle-{split}.json'
+        if (evidence/'inputs'/source).is_file():
+            study=read(source)
+            add('lseend','AMI '+split,'Upstream EEND SoX conversion with released oracle SAD',
+                study['recordings'],'DER','percent',study['published'],study['DER'][1],study['scope'],source)
+    for room in (0,15,999,1015,1120):
+        for suffix in ('','-independent'):
+            source=f'arraydps-sms-native-scores-{room}{suffix}.json'
+            if not (evidence/'inputs'/source).is_file():continue
+            study=read(source)
+            for key,units in [('SDR_dB','dB'),('SI_SDR_dB','dB'),('PESQ','PESQ'),('eSTOI','ratio')]:
+                add('arraydps','SMS-WSJ listening demonstration',f'Room {room}, maximum-likelihood draw, {study["observer"]}',
+                    1,key,units,study['author_summary']['maximum_likelihood'][key],study['local_summary']['maximum_likelihood'][key],
+                    'Reference column scores the authors’ released demo signals. '+study['local'][0]['source']+'.',source)
     source = 'phase-static-tracked-geometry.json'
     if (evidence/'inputs'/source).exists():
         report = read(source)

@@ -1192,6 +1192,21 @@ python tools/verify_moss_aishell_prefix.py --prefix 3
 python tools/verify_moss_ali_chain.py --prefix 5
 ```
 
+각 환경의 음향 평가를 배포 기본 배치 8로 500장면까지 확장하는 명령입니다. 전체 실행은 같은 환경·가중치·원음·명령으로 처리했던 첫 배치의 파형과 손실을 검산한 뒤 나머지 492장면을 추론합니다. 두 환경의 출력 경로와 첫 배치 기록은 독립적입니다.
+
+```bash
+r=$(realpath .artifacts)
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+for subset in 1_4ch_fixed 3_var_match; do
+    for n in 8 500; do
+        "$r/env/spatex/bin/python" recipes/spatex_recovered_table.py "$subset" --count "$n" --device cpu --default-batch
+        flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/spatex-gpu/bin/python" recipes/spatex_recovered_table.py "$subset" --count "$n" --device cuda --default-batch
+    done
+done
+python tools/verify_spatex_recovered_tables.py
+python tools/results.py --model spatex
+```
+
 ArrayDPS 두 시행의 첫 확산 점수와 SMS-WSJ 저장소의 이어받기를 각각 검증합니다. 전송 시험은 저자가 배포한 네 검증 필터를 사용합니다.
 
 ```bash
@@ -1265,5 +1280,73 @@ SPATEX에서 방 응답을 계산하는 스레드 수의 영향은 같은 원음
 r=$(realpath .artifacts)
 for scene in fixed matched; do
     OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/spatex/bin/python" recipes/spatex_demo_rir_threads.py "$scene"
+done
+```
+
+RSL2019 시험의 무장애 녹음과 소음·차폐 녹음을 같은 위치별로 정렬합니다. 시간차를 산출한 마이크와 구간을 제외하고 확인한 뒤, 무장애 녹음의 발화 판정을 같은 재생음의 프레임 중심으로 옮깁니다. 두 환경에서 각각 얻은 방향 예측을 함께 확인합니다.
+
+```bash
+r=$(realpath .artifacts)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+curl -fL https://www.isca-archive.org/interspeech_2014/larcher14_interspeech.pdf -o "$r/docs/rsr2015-authors-larcher2014.pdf"
+"$r/env/phasecoder/bin/python" tools/verify_phase_rsl_utterance_inventory.py
+for script in tools/verify_phase_rsl_repeated_playback.py tools/verify_phase_rsl_transferred_activity.py; do
+    "$r/env/phasecoder/bin/python" "$script"
+    "$r/env/phasecoder/bin/python" "$script" --full
+done
+```
+
+MOSS 네이티브 서버에서 FlashInfer가 요구하는 Ninja 실행 파일을 설치하고 공식 서버의 첫 Movies 음원을 검증합니다. 첫 요청에서 해당 GPU용 커널을 컴파일할 수 있으므로 단일 빌드 작업으로 실행합니다. 아래 출력 경로는 새 경로여야 합니다.
+
+```bash
+r=$(realpath .artifacts)
+runtime="/dev/shm/moss-serving-pilot-$(id -u)"
+python tools/moss_serving_runtime.py rebuild "$runtime"
+python tools/moss_serving_runtime.py install-cutlass "$runtime"
+python tools/moss_serving_runtime.py install-ninja "$runtime"
+flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py python recipes/moss_native_serving_probe.py "$runtime" "$r/outputs/new-moss-native-compiled-prefix" --cutlass --ninja
+```
+
+LS-EEND AMI에서는 상위 EEND 저장소가 공개한 SoX 변환 명령을 원본 16 kHz 음원에 적용해 비교합니다. 두 변환에서 전체 화자 점수, 누락·오경보·혼동 및 실제로 바뀐 화자 판정 수를 회의별로 기록합니다. LS-EEND 저자가 AMI에 사용한 변환 명령은 미확인입니다.
+
+```bash
+r=$(realpath .artifacts)
+export PATH="$r/tools/sox/usr/bin:$PATH" LD_LIBRARY_PATH="$r/tools/sox/usr/lib/x86_64-linux-gnu"
+export CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+for split in test dev; do
+    "$r/env/lseend/bin/python" recipes/lseend_ami_upstream_split.py "$split" --first
+    "$r/env/lseend/bin/python" recipes/lseend_ami_upstream_split.py "$split"
+    "$r/env/lseend/bin/python" recipes/lseend_upstream_oracle_control.py "$split" --first
+    "$r/env/lseend/bin/python" recipes/lseend_upstream_oracle_control.py "$split"
+done
+```
+
+LOCATA의 최종 배포에서 건조 원음과 마이크 녹음의 지연 및 수동 발화 마스크를 비교하고, 두 독립 추론의 동일한 시간 창을 두 마스크로 각각 채점합니다.
+
+```bash
+r=$(realpath .artifacts)
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+"$r/env/phasecoder/bin/python" tools/verify_phase_locata_source_clock.py
+"$r/env/phasecoder/bin/python" tools/verify_phase_locata_source_clock.py --full
+for run in phase-locata-tracked phase-locata-tracked-independent; do
+    "$r/env/data/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/$run" --appendix-grid --microphone-centroid --recorded-clock --source-activity
+done
+"$r/env/data/bin/python" recipes/phasecoder_locata_diagnostic.py "$r/outputs/phase-locata-tracked-pilot" --appendix-grid --microphone-centroid --recorded-clock --source-activity --pilot
+python tools/verify_phase_locata_clock_scores.py
+```
+
+ArrayDPS의 SMS-WSJ 공개 예시 다섯 방은 복원한 다채널 원음에서 각각 공식 분리기를 시작합니다. 두 환경에서 동일한 로컬 시드 0을 사용하며, 각 시행의 복원 SNR과 참조 채널 출력으로 네 가지 지표를 계산합니다.
+
+```bash
+r=$(realpath .artifacts)
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+for room in 0 15 999 1015 1120; do
+    for role in arraydps-gpu arraydps-independent; do
+        flags=()
+        if [[ $role == arraydps-independent ]]; then flags+=(--independent); fi
+        flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/$role/bin/python" recipes/arraydps_sms_demo_release.py --room "$room" "${flags[@]}"
+        CUDA_VISIBLE_DEVICES='' "$r/env/$role/bin/python" tools/verify_arraydps_sms_native_trials.py "$room" "${flags[@]}" --first
+        CUDA_VISIBLE_DEVICES='' "$r/env/$role/bin/python" tools/verify_arraydps_sms_native_trials.py "$room" "${flags[@]}"
+    done
 done
 ```

@@ -37,6 +37,49 @@ def save(path,data):
     tmp.replace(path)
 
 
+def resume_first_batch(dest,cfg):
+    pilot=dest.parent/'8'
+    completed=pilot/'completed.json'
+    first=dest/'batches/000000.json'
+    origin=dest/'reused-pilot.json'
+    if not completed.is_file() or (first.is_file() and not origin.is_file()):
+        return
+    pilot_cfg=read(pilot/'command.json')
+    command=cfg['command'].copy()
+    for flag,old,new in [('--num_samples','500','8'),('--out_root',str(dest/'metrics'),str(pilot/'metrics')),
+                         ('--detailed_out_root',str(dest/'per_scene'),str(pilot/'per_scene'))]:
+        idx=command.index(flag)+1
+        assert command[idx]==old
+        command[idx]=new
+    assert pilot_cfg==dict(cfg,command=command) and '--eval_batch_size' not in command
+    sample_ids=[f'{i:06}' for i in range(8)]
+    receipt=read(completed)
+    batch_file=pilot/'batches/000000.json'
+    batch=read(batch_file)
+    assert batch['ids']==sample_ids and receipt['scenes']==8
+    assert receipt['command_sha256']==batch['command_sha256']==sha(pilot/'command.json')
+    assert sha(pilot/receipt['csv'])==receipt['csv_sha256']
+    assert set(receipt['waveforms'])==set(batch['waveforms'])==set(sample_ids)
+    for uid in sample_ids:
+        src=pilot/'waveforms'/(uid+'.npz')
+        dst=dest/'waveforms'/src.name
+        record=receipt['waveforms'][uid]
+        assert sha(src)==record['file_sha256']==batch['waveforms'][uid]
+        with np.load(src,allow_pickle=False) as fp:
+            wave=fp['output']
+            assert wave.dtype==np.float32 and list(wave.shape)==record['shape']
+            assert hashlib.sha256(wave.tobytes()).hexdigest()==record['sha256']
+        if dst.exists():assert sha(dst)==record['file_sha256']
+        else:os.link(src,dst)
+    batch['command_sha256']=sha(dest/'command.json')
+    provenance=dict(pilot=str(pilot),completed_sha256=sha(completed),batch_sha256=sha(batch_file),
+                    full_command_sha256=batch['command_sha256'],ids=sample_ids)
+    if origin.exists():assert read(origin)==provenance
+    else:save(origin,provenance)
+    if first.exists():assert read(first)==batch
+    else:save(first,batch)
+
+
 def run(args):
     data=root/'outputs/spatex-recovered-seed/data'
     scenes=data/'seg_2s'/args.subset
@@ -44,7 +87,7 @@ def run(args):
     inputs=data.parent/(args.subset+f'-{manifest_count}-inputs.json')
     files=read(inputs)['sha256']
     if args.default_batch:
-        assert len(files)==500 and args.count==8
+        assert len(files)==500 and args.count in (8,500)
         files={f'{i:06}':files[f'{i:06}'] for i in range(args.count)}
     assert len(files)==args.count
     for uid,values in files.items():
@@ -98,6 +141,8 @@ def run(args):
         load_checkpoint=upstream.utils.load_checkpoint
         batches=dest/'batches'
         batches.mkdir(exist_ok=True)
+        if args.default_batch and args.count==500:
+            resume_first_batch(dest,cfg)
         state={}
         ids=[]
         def unpack_batch(*a,**kw):
@@ -186,7 +231,8 @@ if __name__=='__main__':
     p.add_argument('--device',choices=['cpu','cuda'],required=True)
     p.add_argument('--fraction',type=float)
     p.add_argument('--check-recovery',action='store_true',help='Verify completed batch restoration against the original table.')
-    p.add_argument('--default-batch',action='store_true',help='Use the released default on the first eight scenes as a numerical control.')
+    p.add_argument('--default-batch',action='store_true',help='Use the released evaluation batch size on the pilot or the full split.')
     args=p.parse_args()
-    if (args.count==8)!=args.default_batch:p.error('--default-batch requires --count 8')
+    if args.count==8 and not args.default_batch:p.error('--count 8 requires --default-batch')
+    if args.count==1 and args.default_batch:p.error('--default-batch requires --count 8 or 500')
     run(args)

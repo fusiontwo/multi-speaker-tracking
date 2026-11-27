@@ -60,16 +60,22 @@ def probe(index):
             evidence.update(identical_answers=True,identical_tokens=True,identical_labels=True)
         else:
             evidence['resident_failures_sha256']=sha(inputs/'dixtral-resident-capacity-604.json')
-            # A resident generation produced no answer at this index.
-            # Compare with a separately completed canonical group when it becomes available.
             for role in ('dixtral-native-qa','dixtral-native-qa-independent'):
                 full=root/'outputs'/role/'group-00604'
-                if (full/'completed.json').is_file():
-                    starts=read(full/'completed.json')['batch_starts']
-                    i=starts.index(index)
-                    answers=read(full/'decode/test/qa_results.json')[4*i:4*i+4]
-                    assert answers==read(folder/'decode/test/qa_results.json')
-                    evidence.setdefault('canonical_answer_comparison',{})[role]=sha(full/'completed.json')
+                receipt=read(full/'completed.json')
+                starts=receipt['batch_starts']
+                i=starts.index(index)
+                canonical=read(full/'decoder-placement.json')
+                assert canonical['python']==receipt['environment'] and len(canonical['batches'])==len(starts)
+                tensors=canonical['batches'][i]
+                assert all(actual[k]==tensors[k] for k in ('tokens','labels'))
+                predictions=full/'decode/test/qa_results.json'
+                assert sha(predictions)==receipt['predictions_sha256']
+                assert read(predictions)[4*i:4*i+4]==read(folder/'decode/test/qa_results.json')
+                evidence.setdefault('canonical_comparisons',{})[role]=dict(
+                    completed_sha256=sha(full/'completed.json'),placement_sha256=sha(full/'decoder-placement.json'),
+                    batch=index,tensors=tensors)
+            evidence.update(identical_answers=True,identical_tokens=True,identical_labels=True)
         write(inputs/f'dixtral-audio-blocks-{index}.json',evidence)
         print(index,native['elapsed_seconds'],placement['peak_allocated_bytes'],flush=True)
 

@@ -17,9 +17,12 @@ parser.add_argument('--recorded-clock',action='store_true',
                     help='Read the dataset timestamps for each analyzed sample center.')
 parser.add_argument('--task3-recording',action='store_true')
 parser.add_argument('--data',type=Path)
+parser.add_argument('--source-activity',action='store_true',help='Compare the clean playback VAD clock with the canonical array labels.')
 parser.add_argument('--challenge-vad-dir', type=Path,
                     help='Use LOCATA organizer VAD at the nearest tracking frame for a controlled comparison.')
 args=parser.parse_args()
+if args.source_activity and (args.challenge_vad_dir or args.task3_recording):
+    parser.error('--source-activity uses the static source signal clock at the audio centers')
 root=(Path(__file__).resolve().parents[1]/'.artifacts').resolve()
 data=args.data or root/'data/locata'
 rows=json.loads((args.run/'recordings.json').read_text())
@@ -93,7 +96,8 @@ for row in rows:
         # LOCATA's R'*(source-array), then angle in the Cartesian axes used to encode the microphones.
         local=np.einsum('tji,tj->ti',rotation[ix],rel)
         truth.append(np.degrees(np.arctan2(local[:,1],local[:,0]))%360)
-        vad=np.loadtxt(d/f'VAD_benchmark2_{speaker}.txt',skiprows=1,dtype=np.int8)
+        vad_reference='source' if args.source_activity else 'benchmark2'
+        vad=np.loadtxt(d/f'VAD_{vad_reference}_{speaker}.txt',skiprows=1,dtype=np.int8)
         assert len(vad)==info.frames
         center_activity.append(vad[sample])
         if args.challenge_vad_dir:
@@ -145,5 +149,8 @@ if args.recorded_clock:
 if args.challenge_vad_dir:
     doc['protocol']='Diagnostic using LOCATA organizer VAD projected onto valid optical tracking timestamps, one active source at the nearest tracker frame.'
     name=name.replace('-diagnostic.json','-challenge-vad-diagnostic.json')
+if args.source_activity:
+    doc['activity_reference']='Manual playback source VAD sampled at each original audio center.'
+    name=name.replace('-diagnostic.json','-source-vad-diagnostic.json')
 (args.run/name).write_text(json.dumps(doc,indent=2)+'\n')
 print(doc['summary'])

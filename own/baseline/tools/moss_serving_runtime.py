@@ -75,7 +75,29 @@ def install_cutlass(work):
     assert cutlass_files(work)==json.loads(cutlass_lock.read_bytes())
 
 
-def serving_environment(work, with_cutlass=False):
+ninja_lock = base/'locks/moss-native-ninja.json'
+
+
+def verify_ninja(work):
+    recorded=json.loads(ninja_lock.read_bytes())
+    folder=work/'native-build-tools'
+    executable=folder/'bin/ninja'
+    metadata,=(work/'venv/lib/python3.12/site-packages').glob('flashinfer_python-*.dist-info/METADATA')
+    assert digest(metadata)==recorded['required_by_sha256'] and 'Requires-Dist: ninja' in metadata.read_text().splitlines()
+    assert inventory(folder)==recorded['packages'] and digest(executable)==recorded['binary_sha256']
+    assert subprocess.check_output([executable,'--version'],text=True).strip()==recorded['version']
+    return executable
+
+
+def install_ninja(work):
+    if not (work/'native-build-tools').exists():
+        version=json.loads(ninja_lock.read_bytes())['packages']['ninja']['version']
+        subprocess.run([artifacts/'tools/bin/uv','pip','install','--python',work/'venv/bin/python','--no-deps',
+                        '--target',work/'native-build-tools','ninja=='+version],check=True)
+    verify_ninja(work)
+
+
+def serving_environment(work, with_cutlass=False, with_ninja=False):
     assert snapshot(work)==json.loads(lock.read_bytes())
     paths=[checkout,*[work/g for g in groups]]
     if with_cutlass:
@@ -83,8 +105,11 @@ def serving_environment(work, with_cutlass=False):
         # Python does not process a wheel's .pth when it is outside a site-packages directory.
         package_dir=work/'cutlass-runtime'
         paths[:0]=[package_dir/'nvidia_cutlass_dsl/dsl_packages',package_dir]
+    search_path='/usr/local/cuda/bin:'+os.environ['PATH']
+    if with_ninja:
+        search_path=str(verify_ninja(work).parent)+':'+search_path
     return dict(os.environ, PYTHONNOUSERSITE='1', HF_HUB_OFFLINE='1', CUDA_HOME='/usr/local/cuda',
-                PATH='/usr/local/cuda/bin:'+os.environ['PATH'], OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                PATH=search_path, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
                 PYTHONPATH=os.pathsep.join(map(str,paths)))
 
 
@@ -116,7 +141,7 @@ def rebuild(work):
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action',choices=['record','verify','rebuild','run','install-cutlass','run-cutlass'])
+    p.add_argument('action',choices=['record','verify','rebuild','run','install-cutlass','run-cutlass','install-ninja','run-native-build'])
     p.add_argument('directory',type=Path)
     p.add_argument('command',nargs=argparse.REMAINDER)
     args=p.parse_args()
@@ -130,9 +155,11 @@ if __name__ == '__main__':
         rebuild(work)
     elif args.action=='install-cutlass':
         install_cutlass(work)
+    elif args.action=='install-ninja':
+        install_ninja(work)
     elif args.action=='verify':
         assert snapshot(work)==json.loads(lock.read_bytes())
     else:
         assert args.command
         py=str(work/'venv/bin/python')
-        os.execve(py,[py,*args.command],serving_environment(work,with_cutlass=args.action=='run-cutlass'))
+        os.execve(py,[py,*args.command],serving_environment(work,with_cutlass=args.action in ('run-cutlass','run-native-build'),with_ninja=args.action=='run-native-build'))

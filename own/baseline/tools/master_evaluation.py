@@ -39,7 +39,8 @@ def workers(root):
                 subset=argv[argv.index(script)+1]
                 device=argv[argv.index('--device')+1]
                 count=argv[argv.index('--count')+1]
-                output_paths.append(str(root/'outputs/spatex-recovered-seed'/('table-'+device)/subset/count))
+                branch='table-default-batch-' if '--default-batch' in argv else 'table-'
+                output_paths.append(str(root/'outputs/spatex-recovered-seed'/(branch+device)/subset/count))
             found[int(proc.name)]=(argv+output_paths,os.readlink(proc/'cwd'))
         except (FileNotFoundError,PermissionError,ProcessLookupError):
             continue
@@ -91,7 +92,8 @@ def candidates(row,out):
             named.update('nemo-'+prefix+channel+'-'+condition.split()[0] for prefix in ('','independent-'))
     if model=='spatex' and condition in ('4ch fixed','2–8 matched'):
         subset='1_4ch_fixed' if condition=='4ch fixed' else '3_var_match'
-        named.update(f'spatex-recovered-seed/table-{device}/{subset}/500' for device in ('cpu','cuda'))
+        named.update(f'spatex-recovered-seed/table-{run}/{subset}/500'
+                     for run in ('cpu','cuda','default-batch-cpu','default-batch-cuda'))
     return [out/n for n in sorted(named) if n and (out/n).is_dir()]
 
 
@@ -228,6 +230,23 @@ def representative_table(rows,summary,evidence):
             target=[7.44,86.96]
             left,right=([run['averages'][k] for k in
                          ('external_vad_37_class_MAE_deg','external_vad_37_class_Acc10_percent')] for run in d['runs'])
+        if m=='spatex':
+            proof=evidence/'inputs/spatex-recovered-table-comparison.json'
+            if proof.is_file():
+                subset=json.loads(proof.read_bytes())['subsets']['3_var_match']
+                metric='reference_scale_invariant_signal_noise_ratio_i'
+                prefix='default-batch-' if 'default-batch-cuda_500' in subset else ''
+                if prefix+'cuda_500' in subset:
+                    # A corrected-seed primary value must only be paired with the same generator in the repeat.
+                    measured=subset[prefix+'cuda_500']
+                    label=f"교정된 생성 규칙, 배치 {measured['eval_batch_size']}, matched SI-SNRi (dB)"
+                    assert measured['scenes']==500
+                    left=[measured['metrics'][metric]['reproduced']]
+                    right=[None]
+                    if prefix+'cpu_500' in subset:
+                        repeat=subset[prefix+'cpu_500']
+                        assert repeat['scenes']==500 and repeat['eval_batch_size']==measured['eval_batch_size']
+                        right=[repeat['metrics'][metric]['reproduced']]
         deltas=lambda v:[None if obs in ('',None) else float(obs)-float(ref) for ref,obs in zip(target,v,strict=True)]
         lines.append(f"| {names[m]} | {s['units']} | {s['units_with_any_full_split_measurement']} | "
                      f"{s['units_with_all_metrics_measured_twice']} | {s['fully_reproduced_units']} | {label} {fmt(target)} | "
