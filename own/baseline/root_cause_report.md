@@ -112,6 +112,8 @@ SPATEX의 초기 저자 배포에 보존된 학습 구성 두 개는 활동 손�
 
 ## LS-EEND와 나머지 모델
 
+ArrayDPS Table 7의 무처리 혼합음 대조에서 PESQ가 값을 반환하지 않은 두 사례를 설치된 PESQ 0.0.4 바이너리 내부까지 추적했다. 인덱스 2123의 세 번째 정답은 자기 자신과 비교해도 검출된 발화가 80 ms로 최소 200 ms에 못 미쳤다. 인덱스 2237의 첫 번째 정답은 자기 비교에서 4.548638점이었지만, 혼합음과 비교하면 지연 추정이 −1.144초였다. 최소 길이를 충족하는 340 ms 구간이 정렬 경계 밖에 있었고 남은 두 구간은 72 ms와 196 ms였다. 두 환경에서 여섯 대조의 내부 구간·판정·점수가 일치했다. 예측 분리음은 정렬 결과가 달라질 수 있다. 해당 혼합음 기준의 전체 PESQ와 논문에서 사용한 오류 처리 정책은 미확정이다. [두 원음 쌍의 C 함수 추적](evidence/inputs/arraydps-pesq-vad-trace.json) · [독립 설치에서 재검산](evidence/inputs/arraydps-pesq-vad-trace-independent.json) · [배포 버전의 발화 검출 코드](https://github.com/ludlows/PESQ/blob/12e50a123643960795e4f6ee08b9dbcb53601b51/pesq/pesqmod.c)
+
 DiCoW의 EN2002c 265.933초부터 30초 동안은 입력 파형·로그멜·첫 화자 조건층(FDDT) 직전까지가 같았다. 수정 전후 차이는 이 층의 50프레임, 64,000개 값에서 처음 발생했다. 32개 인코더 층을 지나 1,500프레임 전체가 달라졌다. 기존 CTC 최빈값은 375프레임 모두 공백이었고 교정 후 한 프레임에서 토큰 19650이 나왔다. 첫 디코더 단계의 logit 51,866개도 달라졌다. EN2002a의 대조 구간은 같은 여섯 관찰 지점에서 비트 단위로 일치했다. 같은 대조 회의의 공식 GPU 전체 디코딩에서는 물리적 화자를 대응시킨 609개 시간표시 전사가 수정 전후 모두 같았고 단어 오류는 각각 2,112/7,864였다. 전체 16회 점수는 별도로 집계한다. [공식 소스·가중치·원음·단계별 해시 및 전체 회의 결과](evidence/inputs/dicow-direct-encoder-control.json)
 
 LS-EEND의 공식 AMI 입력은 8 kHz다. SoX 조건에서 test와 dev의 DER 차이는 각각 +0.3701, +0.3166%p다. 개발 녹음의 대조에서 기본 dither가 바꾼 화자 결정 900개 중 889개가 dither를 끄면 원래 결정으로 돌아갔다. 저자 변환본과 필터는 확인되지 않았다. 오차가 작은 설정을 채택하지 않았다. [208개 커밋 조사](evidence/inputs/lseend-ami-release-history.json) · [개발 녹음 대조](evidence/inputs/lseend-ami-dither-decisions.json) · [공식 test step 채점](evidence/inputs/lseend-ami-upstream-sox-test.json)

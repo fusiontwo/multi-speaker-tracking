@@ -109,6 +109,10 @@ def audit_native_ami(suffix,mask,repeat=False,direct=False):
                 assert saved['run']==name and saved['recordings']==16
                 continue
             subprocess.run([scorer,base/'tools'/script,channel,mode,'--native',*(['--repeat'] if repeat else [])],check=True)
+        if direct and suffix=='ami-sdm':
+            comparison=base/'evidence/inputs'/('dicow-direct-sdm-'+('independent' if repeat else 'primary')+'-full.json')
+            if not comparison.is_file():
+                subprocess.run([scorer,base/'tools/compare_dicow_direct_sdm.py',*(['--independent'] if repeat else [])],check=True)
         if repeat:
             paired=base/'evidence/inputs'/f'dicow-{suffix}-{mode}-native-paired.json'
             if paired.is_file():

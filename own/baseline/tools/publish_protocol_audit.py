@@ -379,6 +379,10 @@ def build(rows,units):
                 data.append('evidence/inputs/dicow-direct-predicted-roster.json')
                 if ds=='AMI SDM':
                     data.append('evidence/inputs/dicow-direct-encoder-control.json')
+                    for stage in ('primary-prefix-6','primary-full','independent-full'):
+                        receipt=f'evidence/inputs/dicow-direct-sdm-{stage}.json'
+                        if (base/receipt).is_file():
+                            data.append(receipt)
         if m=='spatex':
             settings['paper_scene_identity']='Original evaluation WAVs and a generator proven to match them are unavailable. Reconstructed source and seed checks are in the evidence.'
             settings['predecessor_room_comparison']='evidence/inputs/spatex-predecessor-rir.json'
@@ -415,6 +419,9 @@ def build(rows,units):
             storage_report='evidence/inputs/arraydps-residual-storage-projection.json'
             storage=read(base/storage_report)
             data.append(storage_report)
+            if '3Mix' in ds:
+                data.extend(['evidence/inputs/arraydps-pesq-vad-trace.json',
+                             'evidence/inputs/arraydps-pesq-vad-trace-independent.json'])
             settings.update(sample_rate_hz=8000,sampling_steps=400,trials_per_mixture=5,source='recipes/arraydps_spatial_benchmark.py',
                             resume_environment_audit='evidence/inputs/arraydps-resume-environment-audit.json',
                             output_storage_audit=storage_report)

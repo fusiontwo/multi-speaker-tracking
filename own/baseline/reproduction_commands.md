@@ -363,3 +363,13 @@ python tools/verify_moss_resume_queue.py
 ```
 
 실제 5개 출력 디렉터리에서 완료 녹음 41개를 검증했다. 이 중 30개는 이번 부팅 전에 끝난 녹음이다. 이전 시작 루프는 이 30개도 차례로 GPU 잠금에 대기시킨 뒤 완료 여부를 검사했다. 바뀐 시작 루프는 첫 검산 후 이들에 대한 잠금 요청을 건너뛴다. 임시 출력만 있는 경우, 전사 본문 변조, 다른 실행 환경, 원음 해시 변조를 시험했다. 기존 정상 실행은 계속 유지했다. [출력별 SHA-256 및 손상 대조](evidence/inputs/moss-reboot-gpu-queue.json)
+
+### ArrayDPS Table 7의 PESQ 발화 검출
+
+두 설치에서 실제 scorer가 두 원음 쌍에 대해 읽은 VAD 구간, 정렬 지연 및 반환값을 검사한다. 각 명령은 자신의 CPU 프로세스에만 GDB 관찰기를 붙인다.
+
+```bash
+r=$(realpath .artifacts)
+"$r/env/arraydps-gpu/bin/python" tools/trace_arraydps_pesq_vad.py
+"$r/env/arraydps-independent/bin/python" tools/trace_arraydps_pesq_vad.py
+```
