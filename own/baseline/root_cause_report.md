@@ -52,6 +52,8 @@ GitHub에도 2025년 8월 14일 평가표를 갱신한 커밋이 있다. MSDWild
 
 ## DiariZen
 
+MSDWild few.val에서 길이가 24–27초인 녹음 중 파일명 순 첫 녹음 `00066`(25.1937초)을 두 공식 체크포인트로 다시 추론했다. 릴리스 TOML의 배치 32를 그대로 쓴 CPU와 배치 4를 쓴 기존 환경 A·B 사이에 RTTM 차이는 0바이트였다. 이 대조로 배치 크기가 해당 녹음의 차이를 만들지 않았음을 확인했다. 전체 분할에 대한 기본 배치 동등성은 미검증이다. [두 체크포인트, 원음 및 6개 출력의 SHA-256](evidence/inputs/diarizen-native-minibatch-msdwild.json)
+
 RAMC의 `G00000000` 처리에 대해 powerset 논문 저자가 공개한 변환기를 원래 43개 전사에 실행했다. 변환기는 특수 표식 중 `[+]` 628개를 두 참가자의 동시 발화로 확장하고 다른 특수 표식을 제외한다. 동일한 전체 WAV UEM과 pyannote scorer에서 변환 전후 DER은 Community-1 20.633203→19.487529%, DiariZen 11.516037→11.196760%, DiariZen v2 11.474323→11.137069%였다. 같은 저장소의 YAML은 `rttm/`을 읽고 변환기는 `rttm_new/`에 쓴다. pyannote 조직 fork의 기본 버전에는 RAMC가 없다. 저자 두 팀이 실제로 채점한 RTTM을 확인할 근거가 추가로 필요하다. [변환기](https://github.com/FrenchKrab/datasets-pyannote/blob/5f1b1b33216d05afb121d629c58e418fc96e77bf/ramc/prepare_uri_rttm.py) · [43개 전사·표식·화자별 재채점](evidence/inputs/ramc-plaquet-overlap-recipe-full.json)
 
 Table VIII의 두 행에 대응하는 Hub 저장소의 리비전 31개와 5개를 검사했다. 모델 파일, TOML, PLDA 및 x-vector 변환 파일과 8개 DER을 함께 대조했다. 2025년 11월 19일 원래 모델 경로의 `6eed7743`에는 이미 4화자용 가중치가 올라갔지만 카드는 2화자 점수를 담고 있었다. 후속 `7030f2c7`에서 점수표가 바뀌었고 12월에는 기존 경로에 2화자 모델이 복원됐다. 현재 두 고정 리비전은 각각 논문의 행과 일치한다. 공식 모델 생성자의 기본값은 청크당 4명·프레임당 2명이고, v2 TOML은 둘 다 4명으로 지정한다. 아래 원음 시험에서도 분류기 차원이 각각 11과 16이었다. [공식 배포 이력과 파일별 해시](evidence/inputs/diarizen-checkpoint-publication-history.json) · [논문 Table VIII](https://arxiv.org/abs/2506.18623v3) · [공식 모델 생성자](https://github.com/BUTSpeechFIT/DiariZen/blob/844f5555b0a98acd0931511fc641a8c5b8ba92c7/diarizen/models/eend/model_wavlm_conformer.py)

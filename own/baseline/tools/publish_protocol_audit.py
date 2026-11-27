@@ -317,6 +317,8 @@ def build(rows,units):
             data.extend('evidence/inputs/'+name+'.json' for name in (
                 variant+'-aishell-independent', variant+'-sox-dither', 'diarizen-aishell-error-components-full',
                 'diarizen-v2-sox-powerset-first-chunk' if variant=='diarizen-v2' else 'diarizen-sox-powerset'))
+        if m=='diarizen' and ds.startswith('MSDWild'):
+            data.append('evidence/inputs/diarizen-native-minibatch-msdwild.json')
         if m=='lseend' and ds.startswith('AMI'):
             data.append('evidence/inputs/lseend-author-fork-recipe.json')
         if m=='lseend' and ds=='AMI eval': split='test'
