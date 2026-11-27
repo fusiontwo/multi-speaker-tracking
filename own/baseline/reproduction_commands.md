@@ -661,3 +661,15 @@ python tools/verify_dixtral_proceedings.py
 ```
 
 마지막 명령은 ISCA의 HTML과 PDF를 `.artifacts/docs/dixtral-isca/` 아래 원래 파일명으로 읽는다. [ISCA HTML](https://www.isca-archive.org/interspeech_2026/polok26b_interspeech.html) · [PDF와 SHA-256](evidence/inputs/dixtral-isca-proceedings.json)
+
+## MOSS 회의 정답 순서 및 Podcast 종료 확인
+
+원 배포 TextGrid 40개, 각 회의 코퍼스의 앞 17개에 대한 양 환경의 출력, Podcast B의 앞 16개 출력으로 실행했다. 외부 TextGrid 변환기는 별도 CPython 3.12.3 환경에 설치한 TextGrid 1.6.1과 setuptools 84.2.1을 사용한다. 아래 두 회의 검사는 고정한 M2MeT 커밋의 변환기 Git blob을 검산한다.
+
+```bash
+r=$(realpath .artifacts)
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+CUDA_VISIBLE_DEVICES='' "$r/env/moss/bin/python" tools/verify_moss_meeting_turn_order.py --pilot
+CUDA_VISIBLE_DEVICES='' "$r/env/moss/bin/python" tools/verify_moss_meeting_turn_order.py
+python tools/verify_moss_podcast_terminal_pair.py --observed-through 15
+```

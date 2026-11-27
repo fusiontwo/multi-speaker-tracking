@@ -332,6 +332,9 @@ def build(rows,units):
         if ds=='AliMeeting' and m=='moss':
             data.extend(['evidence/inputs/moss-alimeeting-first-12-pair.json',
                          'evidence/inputs/moss-alimeeting-first-17-pair.json'])
+        if m=='moss' and (ds=='AliMeeting' or ds.startswith('AISHELL')):
+            data.append('evidence/inputs/moss-meeting-challenge-turn-order-full.json')
+            settings['reference_order_control']='The corpus challenge TextGrid readers and the registered references preserve the same per-speaker text order in all 20 recordings. On 17 paired recordings the alternative reference order changes CER. The MOSS paper reference ordering is unconfirmed.'
         if m=='dixtral':
             data.append('evidence/inputs/dixtral-isca-proceedings.json')
         if m=='moss' and (ds=='Podcast' or (ds=='Movies' and 'untimed' not in c)):
@@ -472,11 +475,12 @@ def build(rows,units):
                          'evidence/inputs/moss-podcast11-native-serving-coverage.json',
                          'evidence/inputs/moss-podcast11-first-text-difference.json',
                          'evidence/inputs/moss-podcast-terminal-prefix-15.json',
+                         'evidence/inputs/moss-podcast-terminal-prefix-16.json',
                          'evidence/inputs/moss-podcast11-cuda-frontend-decode.json'])
             settings['frontend_first_difference_control']='On episode 11, replacing only Whisper input features inside Transformers with the native serving features left its first 100 tokens identical. Both variants first differ from the serving tokens at index 99.'
             settings['frontend_comparison']='The 25 original recordings produce identical logical prompt IDs, chunk lengths and FP32 Mel tensors in the CPU Transformers, SGLang and vLLM frontend controls. All recordings exceed both pinned vLLM default limits of 25 MiB per upload and 600 seconds per decode. The vLLM input comparison admitted each whole recording offline.'
             cause+=' On val_000011 environment B emitted its highest probability raw token, EOS, leaving 49,182 output tokens and 975.52 seconds of reference speech. Both installations generated the same text.'
-            settings['observed_generation_termination']='Among the first 15 independent decodes, five recorded the final forward logits. EOS ranked first in all five. Unique transcript endings place the untranscribed reference at 0, 975.52, 77.86, 868.45 and 886.06 seconds in files 10 through 14.'
+            settings['observed_generation_termination']='Among the first 16 independent decodes, six recorded the final forward logits. EOS ranked first in all six. Unique transcript endings place the untranscribed reference at 0, 975.52, 77.86, 868.45, 886.06 and 1489.545 seconds in files 10 through 15.'
             settings['native_serving_control']='The first whole-episode SGLang request exhausted GPU memory in Whisper. With the successful Movies memory reservation, episode 11 decoded 16,384 tokens and ended with EOS with 15,652 admitted output tokens unused. Its final six spoken words uniquely match the reference 919.00 seconds before the end. The Transformers output leaves 975.52 seconds. Both requests used the same whole audio and checkpoint.'
             settings['terminal_word_control']='Two PCM-verified windows on either side of the independently observed EOS in validation file zero.'
             settings['length_lower_bounds']='Preserve the complete reference and each observed transcript length. Sum absolute length differences per recording, or per optimally matched speaker for cpCER.'

@@ -295,11 +295,11 @@ LibriSpeechMix 단일 화자 2,620개 전체의 FLAC과 LibriSpeech 배포본 �
 | nemotron | 32 | 24 | 24 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| spatex | 12 | 4 | 3 | 0 | 0 | 0 | 0 | BLOCKED |
+| spatex | 12 | 5 | 3 | 0 | 0 | 0 | 0 | BLOCKED |
 | dixtral | 10 | 2 | 1 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 63 | 57 | 20 | 23 | 3 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 64 | 57 | 20 | 23 | 3 | 0 | 전체 조건 통과 모델 0/10 |
 
 엄격한 통과율은 15.44%다. ArrayDPS를 제외한 9종은 23/131(17.56%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
 
@@ -407,3 +407,9 @@ AliMeeting과 AISHELL-4의 고정 순서 첫 17개 녹음에서 실제 별도 �
 ## Dixtral 출판본 평가 대상
 
 ISCA 최종 논문의 Table 3 여섯 cpWER와 Table 4 원거리 네 지표를 조건별 등록값에 대조했다. 열 순서와 열 개의 목표값은 모두 일치했다. Table 1 평가 목록 중 entity, yes/no, detail, emotion 문항 수는 공개 주석이 논문보다 각각 5개 적음, 5개 적음, 2개 적음, 7개 많음으로 확인됐다. 6월 공개 커밋과 10월 논문 인용 추가 커밋 사이의 유일한 변경 파일은 루트 README였다. 이 검사는 논문 평가 때의 비공개 실행 명령까지 특정하지 않는다. [대조 결과와 출처](evidence/inputs/dixtral-isca-proceedings.json) · [ISCA 출판본](https://www.isca-archive.org/interspeech_2026/polok26b_interspeech.pdf)
+
+## 두 회의 코퍼스의 발화 순서와 MOSS Podcast 15번의 종료
+
+M2MeT 배포 커밋 `692a034fd510f1720f547c2c91e0fbadc9c24bf2`의 TextGrid 변환기를 겹침 발화를 포함하는 설정으로 실행했다. AliMeeting 20개 회의의 발화 16,358개 중 등록 정답과 순서가 다른 위치는 12개 회의의 50곳이었다. AISHELL-4에서는 10,572개 중 7개 회의의 34곳이었다. 40개 녹음 모두 각 화자 안에서의 발화 순서와 텍스트는 같았다. 각각 처음 17개 회의에서 두 독립 전사의 해시를 대조한 후, 같은 전사로 정답 순서만 교체했다. AliMeeting CER 오류는 38,761→38,786자, AISHELL-4는 20,246→20,240자였다. 화자별 cpCER 오류는 각각 30,973자와 20,915자로 같았다. 이 시험으로 두 정답 생성 절차의 차이와 지표별 영향은 확인했다. MOSS 논문 당시 사용한 동시 발화 정렬 규칙은 미확인이다. [최소 사례](evidence/inputs/moss-meeting-challenge-turn-order-pilot.json) · [40개 녹음, 변환기 해시 및 점수](evidence/inputs/moss-meeting-challenge-turn-order-full.json)
+
+Podcast 15번에서는 두 환경의 원음 전사와 구간이 같았다. B의 마지막 생성 단계에서 EOS가 1위였고 추가로 생성할 수 있는 토큰이 49,205개 남아 있었다. 마지막 세 단어가 일치하는 유일한 정답 위치부터 끝까지는 1,489.545초였다. 첫 16편 중 마지막 로짓을 저장한 6편 모두 EOS가 1위였다. 저자의 디코딩에서 같은 현상이 있었는지는 미확인이다. [원음과 마지막 생성 단계](evidence/inputs/moss-podcast-terminal-prefix-16.json)

@@ -27,6 +27,13 @@ def temporary_trial(path):
     return any(parent.parent.name in ('lseend-upstream-sox-dev','lseend-upstream-sox-test','lseend-development-dither')
                for parent in path.parents if parent.name not in ('','outputs'))
 members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
+for p in (root/'docs/m2met-ali-sot/asr/local').glob('*'):
+    if p.name in ('alimeeting_process_textgrid.py','aishell4_process_textgrid.py','alimeeting_data_prep_test.sh'):
+        members.append((str(p.relative_to(root)),p,False))
+group_size_control=root/'outputs/dixtral-pinned-lsmix1-group-size'
+for p in [group_size_control/'plan.json', *group_size_control.glob('attempt-*/elapsed.json')]:
+    if p.is_file():
+        members.append((str(p.relative_to(root)),p,False))
 attention_trace=root/'outputs/dixtral-native-summary-attention-control/attention-trace.json'
 if attention_trace.is_file():
     members.append((str(attention_trace.relative_to(root)),attention_trace,False))
