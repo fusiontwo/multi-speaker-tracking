@@ -327,9 +327,13 @@ def build(rows,units):
             data=['evidence/inputs/nemo-count-region-matrix.json'] if m=='nemotron' else (
                 ['evidence/inputs/moss-alimeeting-source-to-input.json'] if m=='moss' else ['evidence/inputs/diarizen-alimeeting-pair.json'])
         if ds.startswith('AISHELL') and m=='moss':
-            data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-13-pair.json'])
+            data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-13-pair.json',
+                         'evidence/inputs/moss-aishell-original-first-17-pair.json'])
         if ds=='AliMeeting' and m=='moss':
-            data.append('evidence/inputs/moss-alimeeting-first-12-pair.json')
+            data.extend(['evidence/inputs/moss-alimeeting-first-12-pair.json',
+                         'evidence/inputs/moss-alimeeting-first-17-pair.json'])
+        if m=='dixtral':
+            data.append('evidence/inputs/dixtral-isca-proceedings.json')
         if m=='moss' and (ds=='Podcast' or (ds=='Movies' and 'untimed' not in c)):
             data.append('evidence/inputs/moss-evaluation-label-history.json')
         if ds=='NSF-QA eval' and m=='dixtral':
@@ -452,6 +456,11 @@ def build(rows,units):
                 pairs = f'evidence/inputs/nemo-nsf-paired-microphones-{c.split()[0]}.json'
                 if (base/pairs).is_file():
                     settings['microphone_pairs']=pairs
+            if ds=='NOTSOFAR1 MHM':
+                data.extend(['evidence/inputs/nemo-nsf-chime-headset-full.json',
+                             'evidence/inputs/nemo-nsf-headset-native-batches-full.json'])
+                settings['headset_source_control']='The challenge IHM reader resolves both device IDs of each meeting to the same participant lapels. The forced-alignment speaker rosters agree for all 160 entries. The NVIDIA per-device mixed input and weighting remain unverified.'
+                settings['batch_order_control']='The recorded posterior metadata and official manifest sorter agree. Both device entries for every meeting were in the same batch with identical posteriors, at all four latencies in both raw runs.'
         if m=='moss' and ds=='Podcast':
             data.extend(['evidence/inputs/moss-podcast-extent.json','evidence/inputs/moss-podcast-stop-control.json',
                          'evidence/inputs/moss-podcast-error-bounds-full.json','evidence/inputs/moss-terminal-forward-pilot.json',
@@ -462,7 +471,9 @@ def build(rows,units):
                          'evidence/inputs/moss-vllm-podcast-frontend-full.json',
                          'evidence/inputs/moss-podcast11-native-serving-coverage.json',
                          'evidence/inputs/moss-podcast11-first-text-difference.json',
-                         'evidence/inputs/moss-podcast-terminal-prefix-15.json'])
+                         'evidence/inputs/moss-podcast-terminal-prefix-15.json',
+                         'evidence/inputs/moss-podcast11-cuda-frontend-decode.json'])
+            settings['frontend_first_difference_control']='On episode 11, replacing only Whisper input features inside Transformers with the native serving features left its first 100 tokens identical. Both variants first differ from the serving tokens at index 99.'
             settings['frontend_comparison']='The 25 original recordings produce identical logical prompt IDs, chunk lengths and FP32 Mel tensors in the CPU Transformers, SGLang and vLLM frontend controls. All recordings exceed both pinned vLLM default limits of 25 MiB per upload and 600 seconds per decode. The vLLM input comparison admitted each whole recording offline.'
             cause+=' On val_000011 environment B emitted its highest probability raw token, EOS, leaving 49,182 output tokens and 975.52 seconds of reference speech. Both installations generated the same text.'
             settings['observed_generation_termination']='Among the first 15 independent decodes, five recorded the final forward logits. EOS ranked first in all five. Unique transcript endings place the untranscribed reference at 0, 975.52, 77.86, 868.45 and 886.06 seconds in files 10 through 14.'

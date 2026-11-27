@@ -635,3 +635,29 @@ done
 RAPIDFUZZ_BUILD_EXTENSION=1 CMAKE_BUILD_PARALLEL_LEVEL=1 CMAKE_ARGS=-DCMAKE_POLICY_VERSION_MINIMUM=3.5 TMPDIR="$s/tmp" pip --python "$py" wheel --no-deps --no-cache-dir --wheel-dir "$s/rebuilt" "$src"
 pip --python "$py" install --no-cache-dir --no-deps --no-index --no-compile --target "$s/overlay" "$s"/rebuilt/*.whl
 ```
+
+## NOTSOFAR 장치·배치, MOSS 독립 출력, Dixtral 출판본 대조
+
+저장소 루트에서 실행했다. NeMo 배치 검사는 완료된 원음 추론의 텐서·로그 해시를 확인한다. MOSS의 네 채점 호출에는 해당 환경이 원음에서 생성한 첫 17개 예측이 필요하다.
+
+```bash
+r=$(realpath .artifacts)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+CUDA_VISIBLE_DEVICES='' "$r/env/dixtral-gpu/bin/python" tools/verify_nemo_chime_headset_sources.py
+CUDA_VISIBLE_DEVICES='' "$r/env/nemotron/bin/python" tools/verify_nemo_headset_batch_order.py
+for role in moss moss-independent; do
+    ali=moss-ali-mean
+    ais=moss-aishell-original
+    if [[ $role == moss-independent ]]; then
+        ali=moss-alimeeting-independent
+        ais=moss-aishell-original-independent
+    fi
+    CUDA_VISIBLE_DEVICES='' "$r/env/$role/bin/python" recipes/moss_release_eval.py alimeeting "$r/outputs/$ali" --score --score-prefix 17
+    CUDA_VISIBLE_DEVICES='' "$r/env/$role/bin/python" recipes/moss_release_eval.py aishell "$r/outputs/$ais" --aishell-original --score --score-prefix 17
+done
+python tools/verify_moss_ali_chain.py --prefix 17
+python tools/verify_moss_aishell_prefix.py --prefix 17
+python tools/verify_dixtral_proceedings.py
+```
+
+마지막 명령은 ISCA의 HTML과 PDF를 `.artifacts/docs/dixtral-isca/` 아래 원래 파일명으로 읽는다. [ISCA HTML](https://www.isca-archive.org/interspeech_2026/polok26b_interspeech.html) · [PDF와 SHA-256](evidence/inputs/dixtral-isca-proceedings.json)

@@ -391,3 +391,19 @@ OpenMOSS가 명시한 vLLM 커밋에서 서버 입력·모델 처리 코드 11�
 **MOSS Movies.** 원음 800개와 두 환경의 전사 해시를 확인한 뒤, 같은 정답·전사를 SGLang 협력자 채점기와 OpenMOSS가 별도 연구인 MOVA에 공개한 채점기에 입력했다. 네 합성 사례와 실제 세 녹음에서 먼저 확인했다. 전체에서 MOVA는 CER 5,162/62,948(8.200419%), cpCER 10,073/62,948(16.002097%)였다. cpCER의 문자 필터만 맞추면 11개 녹음이 바뀌고 10,065/62,936이 됐다. 빈 정답 처리까지 맞추면 두 녹음에서 삽입 15개가 빠졌다. 마지막으로 전사 순서를 유지하면서 같은 숫자의 화자 표기만 통일했다. 34번은 123→113개, 239번은 85→24개 오류로 바뀌고, 유효한 784개 모두 협력자 채점기와 일치했다. 최종 합계는 9,979/62,936(15.855790%)이다. 이로써 두 채점기 사이의 차이는 설명했다. 논문 cpCER 12.76%까지 남은 3.0958%p의 원인과 당시 사용한 채점기는 미확정이다. [두 채점기의 전체 결과](evidence/inputs/moss-mova-scorer-800.json) · [화자별 결과](evidence/inputs/moss-mova-speaker-ids.json) · [저자 그룹이 MOVA에 공개한 구현](https://github.com/OpenMOSS/MOVA/blob/b8cf0252c6e50dd5401b8f1f15f5298b02a2063f/evaluation/metrics/cpcer/speaker_metrics.py)
 
 **Dixtral LibriSpeechMix.** 저자 지정 CUDA PyTorch 2.10에서 A/B가 원음 512개를 각각 새로 디코딩했다. 두 환경의 전사 파일은 전부 일치했고 10,881단어 중 오류 179개였다. 같은 B에서 이전 2.8 실행과 비교하면 9개 녹음의 단어열이 달라졌다. 이들의 구간 시작·종료 시각은 같았고 오류 합계는 180→179개였다. 두 버전 결과를 이어 붙일 수 없다. 별도로 CPython 3.12에서 구버전 RapidFuzz의 Cython 바인딩 5개를 재생성해 과거 채점기의 editops 실패를 해결했다. 나머지 관련 소스 163개는 배포 해시와 같았고, 기존 2,620개 전사에서 대치 858·삭제 135·삽입 154개가 확인됐다. [저자 버전 A/B 비교](evidence/inputs/dixtral-torch210-lsmix1-references-512.json) · [실행 버전 간 비교](evidence/inputs/dixtral-torch28-vs-210-independent-lsmix1-references-512.json) · [바인딩과 채점 검증](evidence/inputs/dixtral-cp312-edit-alignment.json)
+
+## NOTSOFAR 헤드셋 입력과 배치 대조
+
+Microsoft 배포본의 80개 회의에서 근접 마이크 원음 379개의 SHA-256을 확인했다. 고정된 CHiME 코드의 장치 변환 함수와 IHM 판독기에 단일 채널 장치 세션 160개를 넣었다. 회의마다 두 세션은 같은 참가자별 원음에 연결됐고 강제 정렬 RTTM의 화자 집합과 참가자 명단은 전부 일치했다. 이 입력 구성은 참여자별 헤드셋을 제공한다. NVIDIA가 점수를 낸 혼합 파형과 회의별 가중치는 여전히 미확정이다. [원음 및 주최 측 코드 해시](evidence/inputs/nemo-nsf-chime-headset-full.json)
+
+NeMo가 보존한 입력 순서를 공식 길이 정렬 함수로 복구한 순서와 비교했다. 4개 지연 설정의 A/B 추론 8건 모두 32개씩 5배치였고, 회의 80쌍 모두 같은 배치 안에서 두 사후확률 텐서가 원소별로 같았다. 0.32초에서 현지 집계는 124/160이다. 공개 74.38%는 160개 세션을 동일 가중으로 채점했다면 119/160에 해당한다. 모든 쌍에서 정답 화자 수도 같으므로 현재 입력과 채점에서는 홀수 개 정답을 얻을 수 없다. 이 결과는 로컬 회의 쌍의 배치 위치 차이와 정답 화자 명단을 원인 후보에서 제외한다. 저자의 세션별 입력·집계 방식은 알아낼 수 없다. [실행 8건의 배치 위치와 텐서 대조](evidence/inputs/nemo-nsf-headset-native-batches-full.json) · [실제 0.32초 회의별 채점](evidence/inputs/nemo-nsf-paired-microphones-0.32.json)
+
+## MOSS 첫 100토큰과 두 회의 평가셋의 17개 녹음
+
+Podcast 11번의 원음 전체를 사용해 Transformers의 CUDA 입력과 SGLang의 음향 특징을 같은 디코더에서 비교했다. Whisper에 전달된 BF16 특징 22,800,000개 중 4,592,995개가 달랐다. 두 Transformers 실행의 첫 100토큰은 모두 같았고, 원래 SGLang 실행과는 양쪽 모두 100번째 토큰부터 달랐다. 이 원음에서 처음 관측된 생성 차이를 음향 특징 교체만으로 설명할 수 없다. 장시간 전사의 조기 종료 원인은 여전히 미확정이다. [생성 토큰과 특징 해시](evidence/inputs/moss-podcast11-cuda-frontend-decode.json)
+
+AliMeeting과 AISHELL-4의 고정 순서 첫 17개 녹음에서 실제 별도 원음 추론의 입력·프롬프트·전사·채점을 모두 대조했다. AliMeeting은 환경당 384,270토큰과 CER 20.8593%, cpCER 16.6682%였다. AISHELL-4는 227,621토큰과 CER 13.3970%, cpCER 13.8397%였다. 두 환경의 해당 결과가 일치했다. 두 평가셋 모두 공식 전체 분할은 20개다. [AliMeeting 17개](evidence/inputs/moss-alimeeting-first-17-pair.json) · [AISHELL-4 17개](evidence/inputs/moss-aishell-original-first-17-pair.json)
+
+## Dixtral 출판본 평가 대상
+
+ISCA 최종 논문의 Table 3 여섯 cpWER와 Table 4 원거리 네 지표를 조건별 등록값에 대조했다. 열 순서와 열 개의 목표값은 모두 일치했다. Table 1 평가 목록 중 entity, yes/no, detail, emotion 문항 수는 공개 주석이 논문보다 각각 5개 적음, 5개 적음, 2개 적음, 7개 많음으로 확인됐다. 6월 공개 커밋과 10월 논문 인용 추가 커밋 사이의 유일한 변경 파일은 루트 README였다. 이 검사는 논문 평가 때의 비공개 실행 명령까지 특정하지 않는다. [대조 결과와 출처](evidence/inputs/dixtral-isca-proceedings.json) · [ISCA 출판본](https://www.isca-archive.org/interspeech_2026/polok26b_interspeech.pdf)
