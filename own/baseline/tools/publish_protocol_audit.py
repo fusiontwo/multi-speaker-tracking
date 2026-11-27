@@ -329,6 +329,12 @@ def build(rows,units):
             data.append('evidence/inputs/phase-rsl-complete-corpus-inventory.json')
             if '6M' in c:
                 data.append('evidence/inputs/phase-rsl-dev-independent.json')
+                data.append('evidence/inputs/phase-rsl-stereo-coverage-bounds.json')
+                data.append('evidence/inputs/phase-rsl-duration-transfer.json')
+        if m=='phasecoder' and ds.startswith('RSL') and c.startswith('6M,'):
+            data.append('evidence/inputs/phase-rsl-source-class.json')
+        if m=='dixtral' and ds=='LibriSpeechMix 1 speaker':
+            data.append('evidence/inputs/dixtral-lsmix1-references-256.json')
         if m=='phasecoder' and '1.5M' in c:
             data.append('evidence/inputs/phase-weights-all-trees.json')
         config_files=protocol_configs(m,ck,ds,c,source['commit'])

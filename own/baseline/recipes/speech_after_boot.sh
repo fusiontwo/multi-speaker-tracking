@@ -75,6 +75,18 @@ case "$job" in
         originals="$HOME/baseline-backup-20261125-zHoBz4/relocated-original/data_external/rsl2019/RSL2019/test_data"
         "$data_python" tools/restore_rsl_test_audio.py "$originals"
         ;;
+    rsl-source-metadata)
+        decoder="$root/env/phasecoder/bin/python"
+        report=evidence/inputs/phase-rsl-archive-metadata.json
+        # The first scan was launched as a transient service. Let its live reader finish.
+        while [[ ! -s $report ]] && systemctl --user is-active --quiet official-phase-rsl-archive-metadata.service; do
+            sleep 30
+        done
+        if [[ ! -s $report ]]; then
+            RSL2019_RANGE_CACHE=1 nice -n 12 "$decoder" -u tools/verify_phase_rsl_archive_metadata.py
+        fi
+        nice -n 8 "$decoder" tools/verify_phase_rsl_utterance_generation.py
+        ;;
     rsl-primary|rsl-independent)
         folder="$out/phase-rsl-dev-fractional"
         decoder="$root/env/phasecoder/bin/python"

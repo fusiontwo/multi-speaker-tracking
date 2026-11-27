@@ -4,6 +4,8 @@
 
 ## DiCoW v3.3 Turbo
 
+엄격한 PASS를 확보한 AMI SDM 추정 화자 조건에서 독립 설치 B도 16개 회의와 69개 화자 요청을 처리했다. 공식 Trainer 평가시간은 A 1,321.38초(0.3670시간), B 1,297.11초(0.3603시간)였다. B의 그룹별 명령 생성부터 완료 기록까지의 시간 합은 1,347.17초였다. [그룹별 로그와 원음 추론 시간](evidence/inputs/dicow-ami-native-runtime.json)
+
 교정된 AMI IHM 추정 화자 환경 A는 9개 실행 그룹, 37개 신규 원음 배치, 74개 화자 요청을 처리했다. Trainer 실측 합계는 1,334.10초(0.3706시간), 명령 기록부터 점수 영수증까지 각 그룹 경과시간의 합은 1,393.53초다. [그룹별 원음 추론 근거](evidence/inputs/dicow-ami-native-runtime.json)
 
 AMI SDM의 추정 화자 ID를 바로 넘기도록 교정한 환경 A는 16개 회의·69개 화자 요청을 35개 배치로 전부 새로 디코딩했다. 8개 실행 그룹의 공식 Trainer 평가시간 합은 1,321.38초(0.3670시간)이고, 그룹별 명령 기록부터 점수 영수증까지의 합은 1,379.13초였다. 교정된 전체 tcpWER는 18.58136%다. [그룹별 원시 시간과 provenance](evidence/inputs/dicow-ami-native-runtime.json)
@@ -24,6 +26,8 @@ AMI SDM의 추정 화자 ID를 바로 넘기도록 교정한 환경 A는 16개 �
 환경 A의 단일 화자 768요청까지 보존한 시점에 7개 분할 두 환경의 완료 요청은 2,528개, 남은 요청은 165,242개였다. 같은 환경의 CUDA CTC 10그룹에서 32요청당 중앙값은 22.28초였다. 이 단일 화자 속도만 적용한 외삽은 31.96시간이다. [분할·설치별 완료 기록](evidence/inputs/dicow-cost-postboot-768.json)
 
 ## ArrayDPS
+
+RSL2019 두 디코더의 전체 원본 읽기가 끝난 다음, 별도 메타데이터 작업이 이미 지난 tar 위치를 공개 원본과 대조했다. 이 위치 앞에서 끝나는 전용 임시 다운로드 조각 290개의 SHA-256을 확인하고 2,432,696,320바이트를 회수했다. 회수 전후 파일시스템 여유는 786,997,248→3,219,656,704바이트였다. ArrayDPS 네 표의 잔여 출력 예측량 약 45.19 GB에는 여전히 미달한다. [배포 원본과 조각별 해시](evidence/inputs/phase-rsl-disk-prefix-plan.json) · [회수량 실측](evidence/inputs/phase-rsl-disk-prefix-released.json)
 
 시행 하나는 원음의 400 diffusion step이다. 공식 Table 2/4/5/7에서 혼합음별 지표는 다섯 시행이 필요하다. 아래 시간은 실제 완료한 시행의 inference_seconds와 파형 해시를 확인한 값이다.
 

@@ -84,8 +84,11 @@ for folder in [*(root/'outputs').glob('spatex-figure2-*'), *(root/'outputs').glo
                  'raw-origin.json','raw-resume-pilot.json','raw-resumption.json'):
         for p in folder.rglob(name):
             members.append((str(p.relative_to(root)),p,False))
-for name in ('reused-group.json','batch-order-superseded.json','batch-origins.jsonl'):
+for name in ('reused-group.json','batch-order-superseded.json','batch-origins.jsonl','mask-origin.json','recordings.jsonl'):
     for p in (root/'outputs').glob('dicow-*/**/'+name):
+        members.append((str(p.relative_to(root)),p,False))
+for p in (root/'docs/rsl2019-archive-members').rglob('*'):
+    if p.is_file() and not p.is_symlink() and p.suffix.lower() in ('.m','.mat','.txt'):
         members.append((str(p.relative_to(root)),p,False))
 for folder in (root/'outputs').glob('dicow-*/group-*/speaker-batches'):
     for p in folder.glob('*.json'):

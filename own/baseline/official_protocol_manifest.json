@@ -10883,7 +10883,10 @@
         "evidence/inputs/phase-rsl-distribution.json",
         "evidence/inputs/phase-rsl-distribution-history.json",
         "evidence/inputs/phase-rsl-complete-corpus-inventory.json",
-        "evidence/inputs/phase-rsl-dev-independent.json"
+        "evidence/inputs/phase-rsl-dev-independent.json",
+        "evidence/inputs/phase-rsl-stereo-coverage-bounds.json",
+        "evidence/inputs/phase-rsl-duration-transfer.json",
+        "evidence/inputs/phase-rsl-source-class.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -10930,7 +10933,10 @@
         "evidence/inputs/phase-rsl-distribution.json": "c81a357cc67902b42ee08668b56ae3c159dce5a96f09a573341349c2016cbf8d",
         "evidence/inputs/phase-rsl-distribution-history.json": "5710c8c95850a840add83d8f57de4c95374d19d4986993f48aadd19faf969f3e",
         "evidence/inputs/phase-rsl-complete-corpus-inventory.json": "34829d9c5324df97767a6633f42349ba41b9b9f2f26f4c3fa124a55bbe64d6dd",
-        "evidence/inputs/phase-rsl-dev-independent.json": "995f832bd66f10e16fbc6b8f4f84aa706a1b1f058b1efb83a34430bd3ba47e05"
+        "evidence/inputs/phase-rsl-dev-independent.json": "995f832bd66f10e16fbc6b8f4f84aa706a1b1f058b1efb83a34430bd3ba47e05",
+        "evidence/inputs/phase-rsl-stereo-coverage-bounds.json": "32fcef78d7ed466e246621ad608a78ed094bd08f95f7813520248dd8c307fa9c",
+        "evidence/inputs/phase-rsl-duration-transfer.json": "a4b5777d7b1cc27b87a8bed1c1d5e2c6ce113f8e85ff4bc2f4fd03d1a14c9989",
+        "evidence/inputs/phase-rsl-source-class.json": "b7bb452e184a6efdf0e3461f20c15d584908f954a9111ee64dabe9468a20d982"
       },
       "run_evidence": [
         ".artifacts/outputs/phase-rsl-dev-fractional"
@@ -10963,7 +10969,8 @@
       "split": "test",
       "condition": "6M, 80 recordings",
       "dataset_evidence": [
-        "evidence/inputs/phase-rsl-distribution.json"
+        "evidence/inputs/phase-rsl-distribution.json",
+        "evidence/inputs/phase-rsl-source-class.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -10981,7 +10988,8 @@
         "released_configurations": []
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/phase-rsl-distribution.json": "c81a357cc67902b42ee08668b56ae3c159dce5a96f09a573341349c2016cbf8d"
+        "evidence/inputs/phase-rsl-distribution.json": "c81a357cc67902b42ee08668b56ae3c159dce5a96f09a573341349c2016cbf8d",
+        "evidence/inputs/phase-rsl-source-class.json": "b7bb452e184a6efdf0e3461f20c15d584908f954a9111ee64dabe9468a20d982"
       },
       "run_evidence": [
         ".artifacts/outputs/phase-rsl-fractional"
@@ -12858,7 +12866,8 @@
       "split": "test-clean",
       "condition": "Table 3, oracle diarization, target-speaker ASR",
       "dataset_evidence": [
-        "locks/librispeechmix-test.json"
+        "locks/librispeechmix-test.json",
+        "evidence/inputs/dixtral-lsmix1-references-256.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -12876,7 +12885,8 @@
         ]
       },
       "dataset_evidence_sha256": {
-        "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0"
+        "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0",
+        "evidence/inputs/dixtral-lsmix1-references-256.json": "aa5ef6233b9db304726a62a9f023e6db2841fc364cc126ebffb5cb1c6d2a76d4"
       },
       "run_evidence": [
         "evidence/inputs/dixtral-asr-protocol.json"
@@ -13424,7 +13434,7 @@
       "protocol_notes": [
         "Paper does not specify AliMeeting input channel or prompt. Appendix A.2 transforms applied before collaborator scoring. The original Table 2 scoring executable is unconfirmed."
       ],
-      "status": "PARTIAL",
+      "status": "RUNNING",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": false,
       "metrics": {
@@ -13524,10 +13534,11 @@
         "evidence/inputs/dicow-direct-predicted-roster.json",
         "evidence/inputs/dicow-direct-encoder-control.json",
         "evidence/inputs/dicow-direct-sdm-primary-prefix-6.json",
-        "evidence/inputs/dicow-direct-sdm-primary-full.json"
+        "evidence/inputs/dicow-direct-sdm-primary-full.json",
+        "evidence/inputs/dicow-direct-sdm-independent-full.json"
       ],
-      "dataset_verification": "verified_source_roster",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
@@ -13557,17 +13568,19 @@
         "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870",
         "evidence/inputs/dicow-direct-encoder-control.json": "6f8f94d901c56e9fcaac59ff5b12757a724a3d50d298df03b859f2a0217162e9",
         "evidence/inputs/dicow-direct-sdm-primary-prefix-6.json": "8686c8b7f27ca7382003334d2b92d58731bb9d4e52e28c30b7e5ceea4fcb73e5",
-        "evidence/inputs/dicow-direct-sdm-primary-full.json": "12965808b18fd06fb85add77b69637b142ecf2bcdb50a70de4cbc559ea900a06"
+        "evidence/inputs/dicow-direct-sdm-primary-full.json": "12965808b18fd06fb85add77b69637b142ecf2bcdb50a70de4cbc559ea900a06",
+        "evidence/inputs/dicow-direct-sdm-independent-full.json": "f3714a0e20ec01b7a30824672b97c3e407ff881f552dda4811bd7e652b508aea"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-ami-sdm-diar-direct-ctc-native"
+        ".artifacts/outputs/dicow-ami-sdm-diar-direct-ctc-native",
+        ".artifacts/outputs/dicow-independent-ami-sdm-diar-direct-native"
       ],
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2."
       ],
-      "status": "PARTIAL",
+      "status": "PASS",
       "previous_status": "PARTIAL",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",

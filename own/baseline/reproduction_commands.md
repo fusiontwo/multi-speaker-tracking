@@ -418,6 +418,16 @@ env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .artifacts/env/mo
 
 ## DiCoW 혼합음의 독립 화자 구간 및 RSL2019 프레임 진단
 
+교정된 DiCoW AMI SDM의 환경 B는 `python tools/compare_dicow_direct_sdm.py --independent`로 수정 전후 오류 수를 검산했다. `python tools/profile_dicow_ami_runs.py`는 양쪽의 완료된 원음 추론 로그에서 Trainer 시간을 읽는다. [공식 전체 평가 영수증](evidence/inputs/dicow-ami-sdm-diar-direct-native-paired.json)
+
+PhaseCoder의 공개 무음 클래스로 채점 분모를 확인하려면 `.artifacts/env/phasecoder/bin/python tools/verify_phase_rsl_source_class.py --pilot`으로 첫 개발·시험 녹음을 대조한 뒤, 같은 명령에서 `--pilot`을 빼고 실행한다. 두 환경의 독립 출력 및 모델·원음 해시를 검사한다. [두 환경 전체 결과](evidence/inputs/phase-rsl-source-class.json)
+
 DiCoW 혼합음 7개 분할에서 환경 B의 CPU 화자 구간 추론은 `systemctl --user start official-speech@dicow-mixture-masks-independent.service`로 재개한다. 원음, 고정 입력 목록과 모델을 읽고 B에만 RTTM을 저장한다. 단일 화자 분할의 첫 32개 원음과 A/B 출력을 `python tools/verify_dicow_lsmix_masks.py --count 32`로 검증했다. [양쪽 실행 명령 및 FLAC·RTTM SHA-256](evidence/inputs/dicow-lsmix1-mask-pair-32.json)
 
 PhaseCoder RSL2019 개발 분할의 공개 스테레오 입력 한 건에 대한 Acc@10 범위는 `python tools/verify_phase_rsl_missing_bounds.py`로 재계산한다. 계산에는 앞서 검증한 전체 원음 목록과 두 환경에서 보존한 독립 추론의 프레임 수가 필요하다. [프레임 수와 검증 결과](evidence/inputs/phase-rsl-stereo-coverage-bounds.json)
+
+배포된 MATLAB 발화 길이 표를 144개 위치의 실측 창 수와 대조하려면 `.artifacts/env/phasecoder/bin/python tools/verify_phase_rsl_utterance_generation.py --compare-positions`를 실행한다. [원음 길이, 위치별 일치 건수, 파형 대조](evidence/inputs/phase-rsl-duration-transfer.json)
+
+RSL2019의 MATLAB 파일 전체 감사는 `systemctl --user start official-speech@rsl-source-metadata.service`로 재개한다. 첫 스캔이 실행 중이면 완료를 기다린다. 배포 아카이브 전체의 MD5·SHA-256 검사가 끝나면 추출한 파일과 두 원음 디코더의 창 수를 대조한다.
+
+Dixtral의 LibriSpeechMix 단일 화자 원문·채점 검사는 `.artifacts/env/dixtral-independent/bin/python tools/verify_dixtral_lsmix_references.py --count 256`으로 실행했다. 이 명령은 전체 2,620개 FLAC·정답을 확인하고 양쪽 원음 추론이 끝난 첫 256개의 오류 수를 검산한다. [공식 정답·모델 출력 대조](evidence/inputs/dixtral-lsmix1-references-256.json)
