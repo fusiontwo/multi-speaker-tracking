@@ -1,5 +1,7 @@
 # 공식 평가 자산과 접근 상태
 
+PhaseCoder 고정 커밋까지 도달 가능한 6개 Git 트리를 전수 확인했다. 후반 3개 트리에 들어 있는 15개 checkpoint 경로는 모두 `v1`에 속했고, 앞선 3개에는 가중치가 없었다. 실제 복원한 `v1` 모델은 6,138,437개 파라미터다. 서로 다른 공개 노트북 두 버전에는 LOCATA·RSL2019의 평가 목록이나 마스크가 없었다. 공식 저장소의 공개 branch·tag·PR head 조회에서 main만 확인했고, 해당 시점의 GitHub 이슈와 릴리스 및 Kaggle 모델명 조회 결과는 각각 0건이었다. 소형 1.5M 가중치의 다른 배포 위치는 확인되지 않았다. [트리·blob·공개 인덱스와 SHA-256](evidence/inputs/phase-weights-all-trees.json) · [공식 저장소의 고정 버전](https://github.com/google-deepmind/phasecoder/tree/7db2e47c4653041d5a526236f6f61e44debf3efa)
+
 2026-11-27 감사에서 사용한 출처와 확보 범위다. 조건 ID별 상태와 체크포인트 해시는 [공식 프로토콜 manifest](official_protocol_manifest.json)에 있다. 아래의 저자 확인 사항은 발송하지 않았다.
 
 | 해당 모델·평가 | 확인한 공식 경로 및 확보한 자산 | 엄격한 평가에 필요한 자산 또는 답변 |

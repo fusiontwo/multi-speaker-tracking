@@ -34,7 +34,7 @@ def measure(folder, mode):
         assert sha(table)==release['sha256']
         with table.open() as stream:
             scores=list(csv.DictReader(stream))
-        cutset=attempt/('diarization.jsonl.gz' if mode=='diar' else 'reference.jsonl.gz')
+        cutset=attempt/('reference.jsonl.gz' if mode=='oracle' else 'diarization.jsonl.gz')
         examples=cuts(cutset)
         ids={r['recording']['id'] for r in examples}
         assert ids=={r['session_id'] for r in scores} and not (ids & seen)
@@ -74,7 +74,7 @@ def measure(folder, mode):
 def main():
     result={}
     for channel in ('sdm','ihm'):
-        for mode in ('oracle','diar'):
+        for mode in ('oracle','diar','diar-direct'):
             for role in ('primary','independent'):
                 folder=root/'outputs'/(f'dicow-ami-{channel}-{mode}-ctc-native' if role=='primary' else f'dicow-independent-ami-{channel}-{mode}-native')
                 stats=measure(folder,mode)

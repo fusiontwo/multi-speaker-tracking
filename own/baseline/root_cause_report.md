@@ -6,6 +6,8 @@
 
 ## Nemotron 3
 
+NOTSOFAR 0.32초에서 같은 회의를 받는 마이크 두 개씩을 배포 manifest와 대조했다. 독립 실행을 마친 단일 마이크 80쌍은 모두 파형·posterior·RTTM이 달랐고, 그중 35쌍에서는 추정 화자 수도 달랐다. 헤드셋 혼합 80쌍은 파형부터 posterior, RTTM 구간 및 화자 수까지 80쌍 모두 같았다. 따라서 단일 마이크의 실측 91/160과 헤드셋의 124/160은 서로 다른 입력의 결과다. 헤드셋 실험은 아직 논문의 입력 구성과 일치한다고 판정할 수 없다. [원음·출력 해시와 80개 회의의 대응](evidence/inputs/nemo-nsf-paired-microphones-0.32.json)
+
 AMI SDM 0.32초에서 화자 수가 어긋난 세 회의에 대해 에든버러 배포처에서 회의별 Array1-01 녹음 한 개씩과 개인 헤드셋 녹음 11개의 첫 64초를 확보했다. 배열 세 파일의 PCM이 실추론 입력과 샘플 단위로 일치했고, 배포한 `meetings.xml`로 헤드셋과 참가자를 연결했다. 세 회의 모두 추가 트랙의 첫 구간에 B의 단어나 발성 주석이 겹쳤다. 그 구간의 AC RMS가 가장 큰 헤드셋은 EN2002c에서는 B(−43.09 dBFS), ES2004a와 ES2004b에서는 D(−46.06, −35.67 dBFS)였다. 두 ES 녹음에서 D와 B의 차이는 각각 15.08, 47.00 dB였다. 정답상 한 사람만 발화한 대조 구간에서도 다른 사람의 헤드셋이 더 큰 경우가 있어, 이 신호로 추가 슬롯의 화자 귀속을 확정할 수 없다. 공식 화자 수 정확도와 채점 기준을 유지했다. [회의별 원음·헤드셋·대조 구간](evidence/inputs/nemo-ami-sdm-headset-events.json) · [AMI 녹음과 주석](https://groups.inf.ed.ac.uk/ami/corpus/)
 
 부가 채점기가 manifest 구간에 걸치지 않는 화자까지 세었다. 공식 NeMo는 화자 구간과 평가 구간의 교집합 길이가 양수일 때만 센다. 경계에 닿는 발화 두 건과 구간 안에서 겹치는 두 화자를 넣은 회귀시험에서 기존 SCA 0%, MAE 2가 각각 100%, 0이 됐다. 동일한 RTTM 전체를 평가한 대조군의 결과와 DER은 유지됐다. 공식 함수에 같은 reference와 hypothesis annotation을 넘기도록 수정했다. [수정 코드](recipes/nemo_score.py) · [수정 전후 테스트](evidence/inputs/nemo-count-export-regression.json) · [NeMo 원본](https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/nemo/collections/asr/metrics/der.py)
@@ -51,6 +53,17 @@ GitHub에도 2025년 8월 14일 평가표를 갱신한 커밋이 있다. MSDWild
 점수 발표일과 4.0.0 정식 배포 Git의 `uv.lock`은 SHA-256까지 일치했다. 여기서 `pyannote.metrics 4.0.0rc1`의 실행 의존성 15종을 복원하니 `metrics.types`의 미선언 import가 실패했다. 동일 lock의 `typing-extensions 4.12.2`를 추가해 총 16개 wheel을 검증했다. 01226을 먼저 통과한 뒤 5개 전체 분할 816개를 채점한 결과, 현재 채점기 대비 모든 녹음의 DER 구성요소 차이가 0이었다. [16개 wheel과 해시](evidence/inputs/community-first-score-metrics-lock.json) · [5개 분할 대조](evidence/inputs/community-first-score-metrics-comparison.json)
 
 ## DiariZen
+
+AISHELL-4의 `L_R004S02C01`에서 2화자 중첩 모델과 v2 모두 같은 CPU로 독립 생성한 SoX 모노 파형 두 개를 처리했다. v2는 A 파형으로 A 원음 추론의 RTTM을, B 파형으로 B 원음 추론의 RTTM을 각각 바이트 단위로 복원했다. 두 파형의 segmentation과 화자 임베딩을 따로 보존하고 같은 공식 VBx와 dscore에 교차 입력한 결과다.
+
+| 체크포인트 | 발화 마스크 | A 파형에서 얻은 임베딩 · 화자 수 / DER | B 파형에서 얻은 임베딩 · 화자 수 / DER |
+|---|---|---|---|
+| 2화자 중첩 | A | 6 / 9.17654% | 5 / 12.03774% |
+| 2화자 중첩 | B | 6 / 9.17350% | 5 / 12.03769% |
+| v2 | A | 5 / 12.45340% | 6 / 9.56001% |
+| v2 | B | 5 / 12.42692% | 6 / 9.51896% |
+
+한 회의의 같은 마스크에서 임베딩만 교체해도 두 모델 모두 최종 화자 수가 바뀌었다. 원음 순서상 필터를 거친 마스크가 처음 달라지는 16초와 완전히 같은 마스크가 처음 나오는 16초도 조사했다. 같은 PCM에 마스크만 바꾸면 두 구간 모두 임베딩이 같았다. 마스크를 고정하고 PCM만 바꾸면 두 모델·두 구간 각각 유한한 임베딩 값 1,024개가 모두 달라졌다. 이 시험은 구간별 임베딩과 한 회의의 점수 차이를 설명한다. 논문 전체 분할을 만든 저자의 구체적인 모노 파형은 확인되지 않았다. [2화자 중첩 모델 교차 채점](evidence/inputs/diarizen-vbx-render-control.json) · [v2 교차 채점](evidence/inputs/diarizen-v2-vbx-render-control.json) · [2화자 중첩 임베딩](evidence/inputs/diarizen-embedding-render-control.json) · [v2 임베딩](evidence/inputs/diarizen-v2-embedding-render-control.json)
 
 MSDWild few.val에서 길이가 24–27초인 녹음 중 파일명 순 첫 녹음 `00066`(25.1937초)을 두 공식 체크포인트로 다시 추론했다. 릴리스 TOML의 배치 32를 그대로 쓴 CPU와 배치 4를 쓴 기존 환경 A·B 사이에 RTTM 차이는 0바이트였다. 이 대조로 배치 크기가 해당 녹음의 차이를 만들지 않았음을 확인했다. 전체 분할에 대한 기본 배치 동등성은 미검증이다. [두 체크포인트, 원음 및 6개 출력의 SHA-256](evidence/inputs/diarizen-native-minibatch-msdwild.json)
 

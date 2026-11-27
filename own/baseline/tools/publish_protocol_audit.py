@@ -316,7 +316,7 @@ def build(rows,units):
             variant='diarizen-v2' if '4-speaker' in c else 'diarizen'
             data.extend('evidence/inputs/'+name+'.json' for name in (
                 variant+'-aishell-independent', variant+'-sox-dither', 'diarizen-aishell-error-components-full',
-                'diarizen-v2-sox-powerset-first-chunk' if variant=='diarizen-v2' else 'diarizen-sox-powerset'))
+                variant+'-sox-powerset',variant+'-vbx-render-control',variant+'-embedding-render-control'))
         if m=='diarizen' and ds.startswith('MSDWild'):
             data.append('evidence/inputs/diarizen-native-minibatch-msdwild.json')
         if m=='lseend' and ds.startswith('AMI'):
@@ -326,6 +326,8 @@ def build(rows,units):
         if m=='phasecoder' and ds.startswith('LOCATA') and 'task 3' not in c: data=['evidence/inputs/phase-static-tracked-geometry.json']
         if m=='phasecoder' and ds.startswith('RSL') and 'dev' in ds.lower():
             data.append('evidence/inputs/phase-rsl-distribution-history.json')
+        if m=='phasecoder' and '1.5M' in c:
+            data.append('evidence/inputs/phase-weights-all-trees.json')
         config_files=protocol_configs(m,ck,ds,c,source['commit'])
         for entry in config_files:
             configurations[entry['url']]=entry
@@ -356,6 +358,10 @@ def build(rows,units):
             if (ds,c)==('AMI Test SDM','0.32 s'):
                 settings['first_overcount_intervals']='evidence/inputs/nemo-ami-first-extra-tracks-publication.json'
                 settings['cache_state_at_first_overcount']='evidence/inputs/nemo-ami-first-extra-tracks-release.json'
+            if 'NOTSOFAR' in ds:
+                pairs = f'evidence/inputs/nemo-nsf-paired-microphones-{c.split()[0]}.json'
+                if (base/pairs).is_file():
+                    settings['microphone_pairs']=pairs
         if m=='moss' and ds=='Podcast':
             data.extend(['evidence/inputs/moss-podcast-extent.json','evidence/inputs/moss-podcast-stop-control.json'])
             settings['terminal_word_control']='Two PCM-verified windows on either side of the independently observed EOS in validation file zero.'

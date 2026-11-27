@@ -5,6 +5,7 @@ import gzip
 import json
 import os
 import subprocess
+import time
 from dixtral_asr_runs import base, root, datasets, native_batches, native_group, read_full, roster, sha
 
 p=argparse.ArgumentParser()
@@ -28,12 +29,14 @@ for key in args.datasets:
     cuts=roster(manifest)
     assert len(cuts)==spec['cuts']==len({c['id'] for c in cuts})
     group_size=32 if key.startswith('lsmix') else 1
-    with (folder/'.decode.lock').open('a') as guard:
+    with (folder/'.decode.lock').open('a') as guard, (root/'large-gpu.lock').open('a') as gpu:
         fcntl.flock(guard,fcntl.LOCK_EX)
         if read_full(key,args.independent) is not None:
             continue
         groups=[]
         errors=length=0
+        lease_started=None
+        lease_groups=0
         for start,end in native_batches(cuts,group_size):
             part=folder/f'group-{start:05d}'
             part.mkdir(exist_ok=True)
@@ -50,9 +53,25 @@ for key in args.datasets:
                     for c in cuts[start:end]:
                         stream.write(json.dumps(c)+'\n')
                 cmd=['bash',str(base/'recipes/dixtral_asr.sh'),str(reference),str(attempt)]
-                with (root/'large-gpu.lock').open('a') as gpu, (attempt/'decode.log').open('x') as log:
+                if lease_started is None:
+                    queued=time.monotonic()
                     fcntl.flock(gpu,fcntl.LOCK_EX)
+                    lease_started=time.monotonic()
+                    lease_groups=0
+                    lease_wait=lease_started-queued
+                with (attempt/'decode.log').open('x') as log:
                     process=subprocess.run(cmd,env=env,stdout=log,stderr=subprocess.STDOUT)
+                lease_groups+=1
+                elapsed=time.monotonic()-lease_started
+                # The single-speaker split uses short, independent 32-recording groups.
+                # Return the device between bounded runs so other evaluations keep progressing.
+                release=key!='lsmix-1' or lease_groups>=16 or elapsed>=360 or end==len(cuts) or process.returncode!=0
+                if release:
+                    fcntl.flock(gpu,fcntl.LOCK_UN)
+                    lease_started=None
+                with (folder/'gpu-lease.jsonl').open('a') as stream:
+                    stream.write(json.dumps(dict(start=start,end=end,groups_on_lease=lease_groups,
+                        wait_seconds=lease_wait,elapsed_seconds=elapsed,released=release,returncode=process.returncode))+'\n')
                 if process.returncode:
                     (attempt/'failed.json').write_text(json.dumps(dict(returncode=process.returncode,command=cmd))+'\n')
                     process.check_returncode()

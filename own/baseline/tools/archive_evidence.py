@@ -27,6 +27,10 @@ def temporary_trial(path):
     return any(parent.parent.name in ('lseend-upstream-sox-dev','lseend-upstream-sox-test','lseend-development-dither')
                for parent in path.parents if parent.name not in ('','outputs'))
 members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
+for p in (root/'outputs').glob('dixtral-asr-*/gpu-lease.jsonl'):
+    members.append((str(p.relative_to(root)),p,False))
+for p in (root/'outputs').glob('diarizen*-vbx-render-control/*-dscore.txt'):
+    members.append((str(p.relative_to(root)),p,False))
 for name in ('diarizen-msdwild-device-handoff.py','diarizen-alimeeting-ava-continuation.py',
              'diarizen-aishell4-nsf-continuation.py'):
     handoff = root/'staging'/name

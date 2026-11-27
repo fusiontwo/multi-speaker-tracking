@@ -374,9 +374,24 @@ r=$(realpath .artifacts)
 "$r/env/arraydps-independent/bin/python" tools/trace_arraydps_pesq_vad.py
 ```
 
+### Dixtral ASR 실행 상태 복구
+
+Table 3 Dixtral ASR의 완료 원음 그룹, 채점, 실행시간은 `python tools/profile_dixtral_asr_groups.py`로 다시 검산한다. 다음 재부팅에서 두 실행을 복구하는 명령은 `systemctl --user start official-speech@dixtral-asr-primary official-speech@dixtral-asr-independent`이다. 이미 검증된 그룹을 먼저 읽고 다음 미완료 그룹에서 원음 추론을 이어간다.
+
+### DiariZen AISHELL-4의 임베딩 및 클러스터링
+
+같은 원음을 변환한 두 파형이 화자 임베딩, 클러스터 수 및 DER에 미친 영향을 재검산한다. 각 명령은 첫 마스크 변화 구간과 대조 구간, 또는 한 회의 전체의 저장된 중간값을 사용한다.
+
+```bash
+for model in diarizen diarizen-v2; do
+  env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .artifacts/env/diarizen-independent/bin/python recipes/diarizen_render_embeddings.py "$model"
+  env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .artifacts/env/diarizen-independent/bin/python recipes/diarizen_vbx_render_control.py "$model"
+done
+```
+
 ### DiCoW 혼합음의 화자 배치
 
-DiCoW의 혼합음 순서에 영향을 받는 화자 쌍은 다음 명령으로 검산한다. 정답 화자 두 명이 항상 한 쌍을 이루는 세 분할에서 공식 dataset의 인덱싱도 전수 검사한다.
+혼합음 순서에 영향을 받는 화자 쌍을 검산한다. 정답 화자 두 명이 항상 한 쌍을 이루는 세 분할에서 공식 dataset의 인덱싱도 전수 검사한다.
 
 ```bash
 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/dicow-paper/bin/python tools/verify_dicow_mixture_pair_membership.py
