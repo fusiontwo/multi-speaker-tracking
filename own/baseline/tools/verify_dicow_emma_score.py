@@ -1,6 +1,7 @@
 """Apply the public EMMA server's evaluator locally to its own AMI reference and raw-run decoder hypotheses."""
 import argparse
 import hashlib
+from importlib.metadata import version
 import json
 from pathlib import Path
 import sys
@@ -17,7 +18,13 @@ parser.add_argument("turns", choices=("oracle", "diar"))
 parser.add_argument("--session")
 parser.add_argument("--repeat", action="store_true")
 parser.add_argument("--native", action="store_true")
+parser.add_argument("--publication-version-control", action="store_true",
+                    help="Score with the 0.4.3 release available when the paper was submitted.")
 args = parser.parse_args()
+expected_version = "0.4.3" if args.publication_version_control else "0.4.2"
+assert version("meeteval") == expected_version
+if args.publication_version_control:
+    assert Path(meeteval.__file__).resolve().is_relative_to(root/'env/emma-meeteval-043')
 acquire("emma-scorer")
 source = root / "docs/emma-scorer"
 sys.path.insert(0, str(source))
@@ -86,6 +93,12 @@ report = dict(run=run, recordings=len(seen), paper_task=task, official_reference
               cutset_sha256=hashlib.sha256(cutset.read_bytes()).hexdigest(), native=native, emma=observed,
               count_differences={k:observed[k]-native[k] for k in native},
               emma_tcpwer_percent=float(results["tcp_wer"])*100, native_tcpwer_percent=100*native["errors"]/native["length"])
-out = base / "evidence/inputs" / (run + "-" + (args.session or "all") + "-emma-score.json")
+suffix = "-emma-score.json"
+if args.publication_version_control:
+    build = base / "evidence/inputs/meeteval-043-build.json"
+    report.update(meeteval_version=version("meeteval"), build_sha256=hashlib.sha256(build.read_bytes()).hexdigest(),
+                  canonical_meeteval_version="0.4.2", purpose="Score sensitivity to the unpinned EMMA package")
+    suffix = "-emma-meeteval-043.json"
+out = base / "evidence/inputs" / (run + "-" + (args.session or "all") + suffix)
 out.write_text(json.dumps(report, indent=2) + "\n")
 print(out.name, report["recordings"], report["native_tcpwer_percent"], report["emma_tcpwer_percent"], report["count_differences"])

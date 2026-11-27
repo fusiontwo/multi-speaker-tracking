@@ -273,3 +273,17 @@ Dixtral의 두 환경에서 완료한 동일 배치에 대해 다섯 참조와 �
 r=$(realpath .artifacts)
 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false "$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_summary_repetitions.py
 ```
+
+DiCoW AMI SDM 정답 구간의 독립 원음 실행과 EMMA 의존성 대조는 아래 명령으로 재개할 수 있다. 독립 평가 출력 디렉터리에는 사용한 배치 순서와 입력 해시가 기록된다. 이미 실행 중인 동일 조건은 출력 디렉터리 잠금에서 대기한다.
+
+```bash
+r=$(realpath .artifacts)
+DICOW_COMPACT_CTC=1 DICOW_CACHE_CUT_FEATURES=1 HF_HUB_OFFLINE=1 TMPDIR=/dev/shm "$r/env/dicow-independent/bin/python" recipes/dicow_batches.py "$r/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz" "$r/outputs/dicow-independent-ami-sdm-oracle-native" --expected 16 --group-size 1 --whole-benchmark-lease --checkpoint-speaker-batches
+PYTHONPATH=tools python -c "from dicow_runs import audit_native_ami; audit_native_ami('ami-sdm', False, repeat=True)"
+python tools/results.py --model dicow
+python tools/verify_dicow_emma_history.py
+python tools/prepare_emma_meeteval_control.py
+PYTHONPATH="$r/env/emma-meeteval-043" "$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py sdm diar --native --session EN2002a --publication-version-control
+PYTHONPATH="$r/env/emma-meeteval-043" "$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py sdm diar --native --publication-version-control
+python tools/profile_dicow_ami_runs.py
+```

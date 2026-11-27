@@ -98,9 +98,13 @@ LS-EEND의 공식 AMI 입력은 8 kHz다. SoX 조건에서 test와 dev의 DER �
 
 DiCoW AMI IHM은 공개 dataset의 녹음·화자 순서를 복원하고, 평가 로더와 동일하게 두 화자씩 배치하며 회의 경계에서도 다음 회의의 첫 화자를 이어 붙였다. 두 환경에서 89,875단어 중 오류 9,871개로 tcpWER 10.98303%였다. 이 PASS는 10:33 기준에 포함된다. [배치 구성](evidence/inputs/dicow-native-batch-order.json) · [16개 회의의 독립 결과](evidence/inputs/dicow-ami-ihm-oracle-native-paired.json)
 
-DiCoW AMI SDM·DiariZen 조건에서 첫 환경의 전체 16회의 tcpWER은 18.191933%로 공개값 18.6%보다 0.408067%p 낮았다. 삽입 3,310, 삭제 7,201, 치환 5,839개이며 공식 EMMA와 native scorer 모두 89,875단어 중 16,350개 오류를 셌다. 두 환경이 각각 만든 앞단 DiariZen RTTM 16개와 정렬된 화자 구간 8,323개는 바이트 단위로 같았고, 첫 회의의 30초에서 4명의 STNO mask도 모두 일치했다. 앞단 DER 10.40%, 평균 화자 수 절대 오차 0.375가 표에 적힌 10.4%, 0.38로 반올림된다. 저자 측 녹음별 중간 출력이 없어 tcpWER 차이가 처음 발생한 단계를 확정할 수 없다. [환경별 원음·mask·프런트엔드 점수](evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json) · [16회의 단어 오류](evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-word-errors.json) · [공식 EMMA 검산](evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-emma-score.json)
+DiCoW AMI SDM·DiariZen 조건에서 두 독립 환경의 전체 16회 tcpWER은 18.191933%로 공개값 18.6%보다 0.408067%p 낮았다. 삽입 3,310, 삭제 7,201, 치환 5,839개이며 공식 EMMA와 native scorer 모두 89,875단어 중 16,350개 오류를 셌다. 두 환경이 각각 만든 앞단 DiariZen RTTM 16개와 정렬된 화자 구간 8,323개는 바이트 단위로 같았고, 첫 회의의 30초에서 4명의 STNO mask도 모두 일치했다. 앞단 DER 10.40%, 평균 화자 수 절대 오차 0.375가 표에 적힌 10.4%, 0.38로 반올림된다. 저자 측 녹음별 중간 출력이 없어 tcpWER 차이가 처음 발생한 단계를 확정할 수 없다. [환경별 원음·mask·프런트엔드 점수](evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json) · [16회의 단어 오류](evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-word-errors.json) · [공식 EMMA 검산](evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-emma-score.json)
+
+환경 B의 디코더도 16회의 공식 원음에서 실행을 완료했다. 전사 파일 16개와 정규화된 구간 16세트가 환경 A와 모두 일치했다. 양쪽에서 각각 native와 EMMA로 검산한 결과는 모두 오류 16,350개였다. 논문 18.6% 대비 −0.408067%p로 사전 허용 오차 ±0.1%p를 넘어서 이 조건은 `MISMATCH`다. [환경별 원본·가중치·전사·점수 검산](evidence/inputs/dicow-ami-sdm-diar-native-paired.json)
 
 DiCoW AMI SDM 정답 화자 구간 조건의 환경 A는 원음 16회, 89,875단어에서 오류 12,969개로 tcpWER 14.430042%를 기록했다. 공개값 14.5%와의 차이는 −0.069958%p다. 같은 원음·정답에서 DiariZen 구간을 사용하면 오류가 3,381개 증가했다. 삽입 +1,215개, 삭제 +2,615개, 치환 −449개다. 공식 매핑 코드는 대응하지 않는 화자 라벨을 `-1`로 합친다. 실제 6회의 해당 구간에서 원본 로더를 호출하니 `-1`의 target 및 overlap 채널은 모두 0이었다. `-1` 화자 앞으로 출력된 단어는 EN2002c의 4개였고 나머지 5회에는 없었다. 화자별 배치 수도 32개에서 34개로 달라진다. 이는 로컬의 두 공식 평가 조건 간 관측이며, DiariZen 조건의 논문 대비 −0.408067%p 중 어느 부분이 저자 실행과 다른지는 미확인이다. [16개 원음·회의별 오류·실제 mask](evidence/inputs/dicow-ami-sdm-conditioning-full.json) · [정답 구간의 공식 EMMA 검산](evidence/inputs/dicow-ami-sdm-oracle-ctc-native-all-emma-score.json)
+
+EMMA의 공개 이력 49개를 논문 제출 시각과 대조했다. AMI 정답을 24회에서 16회로 바꾼 변경은 2025년 7월에 이미 적용됐다. 논문 제출 당시 커밋 `9c945478d`와 현재 고정 커밋 `8a0516cc6`에서 AMI의 두 마이크·두 화자 구간 조건의 정답, 채점 코드와 정규화 코드가 바이트 단위로 같았다. TS-ASR은 MeetEval 0.4.2를 고정했고, EMMA는 버전을 지정하지 않았다. 논문 제출 당시 PyPI 최신 0.4.3을 별도 설치해 EN2002a와 세 전체 조건을 재채점했다. SDM 정답 구간 12,969개, SDM DiariZen 구간 16,350개, IHM 정답 구간 9,871개의 오류 수와 삽입·삭제·치환이 0.4.2와 모두 일치했다. 따라서 이 버전 차이로 SDM DiariZen의 불일치를 설명할 수 없다. 이력 49개와 공개 순위표에서 DiCoW v3.3의 회의별 제출 전사는 확보하지 못했다. [발표 시점 코드·정답 이력](evidence/inputs/dicow-emma-publication-history.json) · [검산한 0.4.3 빌드](evidence/inputs/meeteval-043-build.json) · [전체 SDM DiariZen 재채점](evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-emma-meeteval-043.json)
 
 Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 확정했다. Summary가 속한 배치 1,516개는 동반 문항을 포함해 6,064개 입력이다. 개별 문항 기준 ROUGE-L 38.2755는 진단값이다. ArrayDPS는 MERL 2·3화자 각각 3,000개에 대한 400-step 분리와 5회 시행이 필요하다. 완료한 시험 파형과 비용은 별도 표에 기록했다. DiariZen·Community-1의 기간별 불일치·실행 근거는 아래 조건 ID로 조회할 수 있다. [Dixtral manifest](evidence/inputs/dixtral-native-qa-full-protocol.json) · [연산 비용](compute_profile.md) · [149개 조건별 근거](official_protocol_manifest.json)
 
@@ -180,7 +184,7 @@ ArrayDPS 재시작 검사가 파형 해시와 seed는 확인하면서 어느 설
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | community | 12 | 8 | 6 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
 | diarizen | 16 | 14 | 12 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
-| dicow | 20 | 3 | 1 | 1 | 1 | 0 | 0 | PARTIALLY_REPRODUCED |
+| dicow | 20 | 3 | 2 | 1 | 1 | 0 | 0 | PARTIALLY_REPRODUCED |
 | nemotron | 32 | 24 | 24 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
@@ -188,7 +192,7 @@ ArrayDPS 재시작 검사가 파형 해시와 seed는 확인하면서 어느 설
 | dixtral | 10 | 1 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 61 | 51 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 61 | 52 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
 
 엄격한 통과율은 13.42%다. ArrayDPS를 제외한 9종은 20/131(15.27%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
 

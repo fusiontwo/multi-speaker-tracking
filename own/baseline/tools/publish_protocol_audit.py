@@ -262,6 +262,33 @@ def build(rows,units):
             data.append('evidence/inputs/nemo-ami-sdm-manual-event-overlap.json')
         if m=='dicow' and ds=='AMI SDM':
             data.append('evidence/inputs/dicow-ami-sdm-conditioning-full.json')
+            turns='diar' if c.startswith('DiariZen') else 'oracle'
+            receipt=f'evidence/inputs/dicow-ami-sdm-{turns}-ctc-native-all-emma-score.json'
+            if (base/receipt).is_file():
+                measured=read(base/receipt)
+                history=read(ev/'inputs/dicow-emma-publication-history.json')
+                official=history['ami_roster_history'][history['as_of_commit']]
+                traced=read(ev/'inputs/dicow-ami-sdm-conditioning-full.json')['recordings']
+                assert measured['official_reference_sha256']==official['sha256']
+                assert set(measured['hypothesis_sha256'])==set(traced)==set(official['recordings'])
+                assert measured['recordings']==len(traced)==16
+                assert all(len(row['raw_audio_sha256'])==64 for row in traced.values())
+                data.append(receipt)
+                if status!='PASS':
+                    dataset='verified_source_roster'
+                if turns=='oracle' and status=='PARTIAL':
+                    cause='The complete primary run is within tolerance. Independent raw inference and scoring are outstanding.'
+                elif turns=='diar' and status=='MISMATCH':
+                    cause=('The 16 raw meetings produced identical hypotheses in both installations. '
+                           'Two MeetEval releases and the publication-date EMMA reference agree on all error counts. '
+                           'The source of the difference from the paper remains unresolved.')
+        if m=='dicow' and ds in ('AMI SDM','AMI IHM-mix'):
+            data.append('evidence/inputs/dicow-emma-publication-history.json')
+            channel='sdm' if ds=='AMI SDM' else 'ihm'
+            turns='diar' if c.startswith('DiariZen') else 'oracle'
+            control=f'evidence/inputs/dicow-ami-{channel}-{turns}-ctc-native-all-emma-meeteval-043.json'
+            if (base/control).is_file():
+                data.append(control)
         if m=='dixtral' and ds=='NSF-QA eval' and 'speaker summary' in c:
             data.append('evidence/inputs/dixtral-native-summary-repetitions.json')
         if m in ('community','diarizen') and ds.startswith('RAMC'):
@@ -338,8 +365,15 @@ def build(rows,units):
         if m=='lseend' and ds.startswith('AMI'):
             settings['audio']='8 kHz mono; author resampling filter and original renders unresolved'
         if m=='arraydps' and ds.startswith('Spatialized'):
+            storage_report='evidence/inputs/arraydps-residual-storage-projection.json'
+            storage=read(base/storage_report)
+            data.append(storage_report)
             settings.update(sample_rate_hz=8000,sampling_steps=400,trials_per_mixture=5,source='recipes/arraydps_spatial_benchmark.py',
-                            resume_environment_audit='evidence/inputs/arraydps-resume-environment-audit.json')
+                            resume_environment_audit='evidence/inputs/arraydps-resume-environment-audit.json',
+                            output_storage_audit=storage_report)
+            if status in ('PARTIAL','RUNNING') and storage['projected_remaining_npz_bytes']>storage['free_filesystem_bytes']:
+                cause+=' The four MERL tables together project %.2f GB of remaining waveform outputs across both installations, with %.2f GB available at the storage audit.'%(
+                    storage['projected_remaining_npz_bytes']/1e9,storage['free_filesystem_bytes']/1e9)
         if m=='dixtral' and ds.startswith('NSF'):
             settings['batch_evidence']='evidence/inputs/dixtral-native-qa-full-protocol.json'
         independent=str(unit['all_metrics_in_both_runs']).lower()=='true'
