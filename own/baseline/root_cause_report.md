@@ -8,7 +8,7 @@
 
 부가 채점기가 manifest 구간에 걸치지 않는 화자까지 세었다. 공식 NeMo는 화자 구간과 평가 구간의 교집합 길이가 양수일 때만 센다. 경계에 닿는 발화 두 건과 구간 안에서 겹치는 두 화자를 넣은 회귀시험에서 기존 SCA 0%, MAE 2가 각각 100%, 0이 됐다. 동일한 RTTM 전체를 평가한 대조군의 결과와 DER은 유지됐다. 공식 함수에 같은 reference와 hypothesis annotation을 넘기도록 수정했다. [수정 코드](recipes/nemo_score.py) · [수정 전후 테스트](evidence/inputs/nemo-count-export-regression.json) · [NeMo 원본](https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/nemo/collections/asr/metrics/der.py)
 
-6개 입력 구성 × 4개 latency에서 확보한 47개 실행을 검산했다. 각 실행의 WAV, reference, 출력 RTTM, 공식 실행 로그 및 cache 설정을 대조했다. 2,976개 실행별 녹음 항목에서 수정으로 달라진 화자 수는 0개였다. AMI SDM 0.32초는 회의별 정답 여부를 단순 평균해 13/16을 얻는다. 오검출은 ES2004a(4→5), ES2004b(4→5), EN2002c(3→4)다. 같은 데이터의 0.64초에서 이 셋 중 ES2004a만 정답으로 바뀐다. NVIDIA는 0.32초에서 14/16에 해당하는 총점을 공개했다. 저자 측 회의별 결과가 없어 차이를 만든 회의를 하나로 확정할 수 없다. [24개 조건 및 전체 회의별 화자 수](evidence/inputs/nemo-count-region-matrix.json) · [추가 트랙 길이](evidence/inputs/nemo-ami-unmatched-tracks.json)
+6개 입력 구성 × 4개 latency에서 확보한 48개 실행을 검산했다. 각 실행의 WAV, reference, 출력 RTTM, 공식 실행 로그 및 cache 설정을 대조했다. 3,136개 실행별 녹음 항목에서 수정으로 달라진 화자 수는 0개였다. AMI SDM 0.32초는 회의별 정답 여부를 단순 평균해 13/16을 얻는다. 오검출은 ES2004a(4→5), ES2004b(4→5), EN2002c(3→4)다. 같은 데이터의 0.64초에서 이 셋 중 ES2004a만 정답으로 바뀐다. NVIDIA는 0.32초에서 14/16에 해당하는 총점을 공개했다. 저자 측 회의별 결과가 없어 차이를 만든 회의를 하나로 확정할 수 없다. [24개 조건 및 전체 회의별 화자 수](evidence/inputs/nemo-count-region-matrix.json) · [추가 트랙 길이](evidence/inputs/nemo-ami-unmatched-tracks.json)
 
 AMI SDM 0.32초의 추가 트랙을 정답 활동 구간과 교차시켰다. ES2004b의 추가 트랙 13.930초 중 10.222초는 정답에서 무음이었다. EN2002c의 추가 트랙 23.480초 중 12.069초는 한 명이 발화했고, 그중 11.223초가 참가자 B였다. ES2004a의 7.980초는 무음 3.640초, 한 명 발화 1.979초, 중첩 2.361초로 나뉘었다. AMI의 8개 입력·latency 조합에서 두 실행의 구간 분해 결과가 일치했다. 이 분석은 추가 트랙에 포함된 활동을 설명한다. 저자 측 회의별 출력의 차이는 여전히 미확인이다. [화자별 원본 해시와 시간 교집합](evidence/inputs/nemo-ami-extra-track-attribution.json)
 
@@ -18,9 +18,19 @@ NOTSOFAR 단일 마이크는 160개의 서로 다른 파형을 사용한다. 헤
 
 논문 발표일의 NeMo 소스 `079e487`과 현재 고정 소스 `9b3fd80`에서 AMI SDM 원음 4개의 첫 64초씩을 같은 CPU FP32 설정으로 추론했다. 녹음은 화자 수가 어긋난 EN2002c·ES2004a·ES2004b와 대조군 EN2002b다. Mel 한 호출, subsampling·첫/끝 encoder layer·encoder 출력 각각 267호출, 최종 화자 확률 204,800개 및 4개 RTTM이 모두 비트 단위로 같았다. 소스별 Python 모듈 400개와 422개를 해당 upstream Git blob으로 검산했다. 이 시험은 네 구간의 소스 차이를 점검한 것이며 AMI 16개 회의의 SCA 차이는 여전히 −6.25%p다. [단계별 검산](evidence/inputs/nemo-paper-source-control-cpu.json)
 
+최초 성능표가 게시된 2026년 9월 18일 14:31:58 UTC 직전의 공개 NeMo commit `058046ec`도 별도로 시험했다. 당시 공식 lock을 사용해 Lightning 2.4.0, PyTorch Lightning 2.6.1 및 OneLogger 2.3.1 패키지를 격리 설치하고 wheel의 코드·메타데이터 파일 585개를 검산했다. 가져온 upstream 모듈은 당시 394개, 현재 422개였고, 추가·삭제·변경 파일은 130개였다. 동일 원음 4구간에서 5개 관측 단계, 확률 204,800개, RTTM 4개가 모두 일치했다. 저자가 실제로 실행한 commit과 GPU 환경은 공개 시각만으로 특정할 수 없다. [공개 당시 소스](https://github.com/NVIDIA-NeMo/Speech/tree/058046ecdbf9b6e5a1589b5e429328988520413f) · [의존성 검산](evidence/inputs/nemo-first-score-card-dependencies.json) · [원음 재실행 결과](evidence/inputs/nemo-release-source-control-cpu.json)
+
+NOTSOFAR1 SC 0.32초의 환경 B가 서로 다른 160개 원음의 전체 추론을 완료했다. 두 환경의 화자 확률 49,219,584개와 RTTM 160개가 모두 일치했다. DER은 14.557134%로 공개 14.53% 대비 +0.027134%p다. 화자 수는 91개가 정답, 한 명 과대가 64개, 두 명 과대가 3개, 한 명 과소가 2개였다. SCA 56.875%는 공개 55.0%보다 1.875%p 높고 MAE 0.45는 공개 0.4625보다 0.0125 낮아 양쪽 모두 허용 오차를 넘는다. 3–4화자 DER 10.369373%, 5–7화자 DER 17.595589%는 각각 +0.089373, −0.014411%p다. 세부 집계는 RTX 5080에서 얻은 이 두 실행을 설명한다. 저자가 어떤 세션에서 다른 화자 수를 냈는지는 공개되지 않았다. [프레임별 양쪽 해시](evidence/inputs/nemo-nsf-sc-0.32-repeat-frames.json) · [환경 B 원음 추론과 공식 채점](evidence/inputs/nemo-independent-nsf-sc-0.32-native-score.json)
+
 ## pyannote Community-1
 
+공식 Hub의 현 고정 버전까지 17개 커밋의 파일 트리와 모델 카드를 대조했다. 현재 12개 DER 값 전체가 처음 등장한 커밋은 2025-08-14의 `669dc5739`로, 당시 열 이름은 v4.0이었다. 이 버전부터 현재까지 열두 카드 모두 12개 점수와 pipeline YAML·segmentation·embedding·PLDA 두 파일의 식별자가 일치한다. 그 이전 OSS 표에는 RAMC 22.2%와 다른 평가 구성이 있어 그 표의 값을 혼용하면 안 된다. 17개 트리에는 녹음별 RTTM·UEM·점수 파일이 없었다. [최초 동일 표](https://huggingface.co/pyannote/speaker-diarization-community-1/blob/669dc5739c4ed51d6474e4c8c16252f369084d44/README.md) · [17개 커밋별 가중치·점수](evidence/inputs/community-checkpoint-publication-history.json)
+
 공식 채점 의존성 버전이 전체 DER 차이를 만드는지 MSDWild 01226에서 먼저 검사했다. 문자열과 정수가 섞인 원래 화자 ID 및 반올림 전 구간을 보존하자 두 버전 모두 DER 46.816487%가 나왔다. 이어 MSDWild 490개, AVA 54개, AliMeeting 20개, AISHELL-4 20개, VoxConverse 232개의 원래 annotation과 UEM을 고정하고 현재 `pyannote.metrics 4.2.0`과 2025년 9월 호환 스택의 `4.0.0`으로 평가했다. 816개 녹음의 정답 시간, 정분류, 누락, 오검출, 화자 혼동 및 DER이 모두 일치했다. 전체 DER은 순서대로 23.416193%, 45.262535%, 21.146653%, 11.691139%, 11.142851%였다. 이들 출력에서는 scorer 버전 변경이 설명하는 차이가 0%p다. 추론 환경 수 집계는 그대로 유지했다. [버전·파일·녹음별 비교 결과](evidence/inputs/community-der-version-comparison.json)
+
+12:50 KST에 Community-1의 환경 B가 RAMC 43개 모든 원음에서 A와 동일한 DER 20.633203%를 냈다. 공개값 20.8%와의 차이는 −0.166797%p이고 사전 허용치는 0.1%p다. 환경 B의 반올림 전 예측과 평가 구간을 고정하고 미식별·비언어 표식에 쓰인 공통 ID `G00000000`을 정답에서 제외하면 20.848735%였다. 이 처리의 저자 근거는 아직 없다.
+
+같은 43개 전 구간을 같은 채점기로 고정한 진단에서 이 표식을 제외하면 두 시스템 모두 정답 화자 시간 분모가 2,045.140초 줄었다. Community-1은 총 오류 시간이 289.645초 줄어 DER이 +0.215532%p 변했다. DiariZen은 오류 시간이 528.486초 줄어 −0.477156%p 변했다. 이 계산에는 녹음별 원음·정답·예측 해시와 누락·오검출·혼동 기여도를 보존했다. DiariZen 논문과의 비교값은 아래의 원래 dscore 결과다. [최소 녹음 대조](evidence/inputs/ramc-shared-reference-components-first.json) · [43개 녹음별 성분](evidence/inputs/ramc-shared-reference-components-full.json)
 
 ## MOSS-Transcribe-Diarize
 
@@ -110,21 +120,25 @@ Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 �
 
 ## 10:33 KST 이후 조건 상태
 
+<!-- condition comparison starts -->
+
 | Model | Total | Measured | Independent | Previous PASS | Current PASS | New PASS | Revoked PASS | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| community | 12 | 8 | 5 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
+| community | 12 | 8 | 6 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
 | diarizen | 16 | 14 | 11 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | dicow | 20 | 1 | 1 | 1 | 1 | 0 | 0 | PARTIALLY_REPRODUCED |
-| nemotron | 32 | 24 | 23 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
+| nemotron | 32 | 24 | 24 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | spatex | 12 | 4 | 2 | 0 | 0 | 0 | 0 | BLOCKED |
 | dixtral | 10 | 1 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 59 | 48 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 59 | 50 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
 
 엄격한 통과율은 13.42%다. ArrayDPS를 제외한 9종은 20/131(15.27%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
+
+<!-- condition comparison ends -->
 
 12:03 KST에 DiariZen 2화자 중첩 체크포인트의 두 번째 환경이 RAMC 시험 녹음 43개 전부의 원음 추론과 평가를 마쳤다. 배포처 변환기가 만든 RTTM으로 두 환경 모두 DER 11.516135%를 얻었다. 논문 11.0%와의 차이는 +0.516135%p다. 평가 구간을 고정하고 대화 참가자 두 명만 정답에 포함하면 두 환경 모두 11.039245%가 된다. 차이 0.476890%p는 정답 표식 처리에서 발생했다. 저자의 표식 처리 근거가 없어 이 조건의 상태는 `PROTOCOL_UNVERIFIED`다. [환경 A](evidence/inputs/diarizen-ramc-label-control-full.json) · [환경 B](evidence/inputs/diarizen-independent-ramc-label-control-full.json) · [RAMC 원 논문](https://www.isca-archive.org/interspeech_2022/yang22h_interspeech.pdf)
 

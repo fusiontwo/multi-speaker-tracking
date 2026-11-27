@@ -1673,7 +1673,8 @@
       "method_evidence": [
         "evidence/inputs/community-benchmark-scorer.json",
         "evidence/inputs/pyannote-scorer-protocol.json",
-        "evidence/inputs/community-der-version-comparison.json"
+        "evidence/inputs/community-der-version-comparison.json",
+        "evidence/inputs/community-checkpoint-publication-history.json"
       ],
       "published_cells_evidence": "evidence/inputs/published-cell-audit.json",
       "checkpoint_variants": {
@@ -1731,7 +1732,9 @@
         "evidence/inputs/nemo-count-region-matrix.json",
         "evidence/inputs/nemo-ami-extra-track-attribution.json",
         "evidence/inputs/nemo-weight-publication-history.json",
-        "evidence/inputs/nemo-paper-source-control-cpu.json"
+        "evidence/inputs/nemo-paper-source-control-cpu.json",
+        "evidence/inputs/nemo-first-score-card-dependencies.json",
+        "evidence/inputs/nemo-release-source-control-cpu.json"
       ],
       "published_cells_evidence": "evidence/inputs/published-cell-audit.json",
       "checkpoint_variants": {
@@ -2272,7 +2275,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -2375,7 +2379,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -2477,7 +2482,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -2590,7 +2596,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -2670,7 +2677,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -2751,7 +2759,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -2850,11 +2859,13 @@
       "condition": "collar 0, overlap included",
       "dataset_evidence": [
         "locks/ramc-split.json",
-        "evidence/inputs/ramc-native-publisher-reference.json"
+        "evidence/inputs/ramc-native-publisher-reference.json",
+        "evidence/inputs/ramc-shared-reference-components-full.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
       "command_files": [
+        ".artifacts/outputs/community-benchmark-independent-ramc/command.json",
         ".artifacts/outputs/community-benchmark-ramc/command.json"
       ],
       "protocol_settings": {
@@ -2863,7 +2874,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -2894,22 +2906,55 @@
               "ramc",
               "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ramc"
             ]
+          },
+          ".artifacts/outputs/community-benchmark-independent-ramc/protocol.json": {
+            "sha256": "2849d0bd72e92463930579778ff6694eeb971a16a420f1edb1f24b92d8fdbaba",
+            "settings": {
+              "python": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+              "source_commit": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a",
+              "benchmark_sha256": "15fc1e7f03696a6680a5223cbdb1e0e8d62b8412bb1a4d97d78ff0174892bd76",
+              "mode": "ramc",
+              "pilot": false,
+              "records": 43,
+              "device": "cuda",
+              "metric": "DiarizationErrorRate",
+              "num_speakers": "auto",
+              "optimize": false,
+              "registry_sha256": "b9e2b536b0f311bd32ab9098bca7c7c4c0fdf09a5b365b9dcc17dc9474b86b1f",
+              "uem_sha256": "e7770d83648998c3c9911da8779009e8068177cde373648ce997bfc39899899a",
+              "record_native_details": true
+            }
+          },
+          ".artifacts/outputs/community-benchmark-independent-ramc/command.json": {
+            "sha256": "a0bb2828859b3738d62b409d7b0e922b933acab37449f1e5e2d493834366fd77",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+              "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+              "ramc",
+              "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ramc",
+              "--device",
+              "cuda",
+              "--run-lock-fd",
+              "3"
+            ]
           }
         }
       },
       "dataset_evidence_sha256": {
         "locks/ramc-split.json": "38d8fbd06ebed60efeb8943e6bff8138c8147dcef0bc77a665187a057c28225a",
-        "evidence/inputs/ramc-native-publisher-reference.json": "7e6b5b0dd005db24727a001bfeb931c4015a65cb7a8d7457f223b7f21255753f"
+        "evidence/inputs/ramc-native-publisher-reference.json": "7e6b5b0dd005db24727a001bfeb931c4015a65cb7a8d7457f223b7f21255753f",
+        "evidence/inputs/ramc-shared-reference-components-full.json": "7a982c3913acb0013d8052e48eb6c346103a6badcfb721a18ba9254a7060281a"
       },
       "run_evidence": [
-        ".artifacts/outputs/community-benchmark-ramc"
+        ".artifacts/outputs/community-benchmark-ramc",
+        ".artifacts/outputs/community-benchmark-independent-ramc"
       ],
       "protocol_notes": [
         "The publisher RTTM contains G00000000 in all 43 two-participant conversations. The model authors’ treatment of the placeholder is unverified."
       ],
       "status": "PROTOCOL_UNVERIFIED",
       "previous_status": "PROTOCOL_UNVERIFIED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Release card benchmark",
@@ -2940,7 +2985,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -3048,7 +3094,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -3093,7 +3140,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -3138,7 +3186,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -3183,7 +3232,8 @@
         "method_sources": [
           "evidence/inputs/community-benchmark-scorer.json",
           "evidence/inputs/pyannote-scorer-protocol.json",
-          "evidence/inputs/community-der-version-comparison.json"
+          "evidence/inputs/community-der-version-comparison.json",
+          "evidence/inputs/community-checkpoint-publication-history.json"
         ],
         "released_configurations": [
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
@@ -3230,7 +3280,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "sample_rate_hz": 16000,
@@ -3307,7 +3359,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "sample_rate_hz": 16000,
@@ -3384,7 +3438,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "sample_rate_hz": 16000,
@@ -3461,7 +3517,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "sample_rate_hz": 16000,
@@ -3538,7 +3596,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "sample_rate_hz": 16000,
@@ -3633,7 +3693,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "sample_rate_hz": 16000,
@@ -3728,7 +3790,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "sample_rate_hz": 16000,
@@ -3823,7 +3887,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "sample_rate_hz": 16000,
@@ -3921,7 +3987,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -4015,7 +4083,7 @@
         }
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/nemo-count-region-matrix.json": "9678dc5769459513288f07b16015c99511a478f4c8b176c081ede0269a732fdb"
+        "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
         ".artifacts/outputs/nemo-ali-near-30.4",
@@ -4072,7 +4140,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -4166,7 +4236,7 @@
         }
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/nemo-count-region-matrix.json": "9678dc5769459513288f07b16015c99511a478f4c8b176c081ede0269a732fdb"
+        "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
         ".artifacts/outputs/nemo-ali-near-1.04",
@@ -4223,7 +4293,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -4317,7 +4389,7 @@
         }
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/nemo-count-region-matrix.json": "9678dc5769459513288f07b16015c99511a478f4c8b176c081ede0269a732fdb"
+        "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
         ".artifacts/outputs/nemo-ali-near-0.64",
@@ -4374,7 +4446,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -4468,7 +4542,7 @@
         }
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/nemo-count-region-matrix.json": "9678dc5769459513288f07b16015c99511a478f4c8b176c081ede0269a732fdb"
+        "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
         ".artifacts/outputs/nemo-ali-near-0.32",
@@ -4525,7 +4599,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -4619,7 +4695,7 @@
         }
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/nemo-count-region-matrix.json": "9678dc5769459513288f07b16015c99511a478f4c8b176c081ede0269a732fdb"
+        "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
         ".artifacts/outputs/nemo-ali-far-30.4",
@@ -4676,7 +4752,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -4770,7 +4848,7 @@
         }
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/nemo-count-region-matrix.json": "9678dc5769459513288f07b16015c99511a478f4c8b176c081ede0269a732fdb"
+        "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
         ".artifacts/outputs/nemo-ali-far-1.04",
@@ -4827,7 +4905,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -4921,7 +5001,7 @@
         }
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/nemo-count-region-matrix.json": "9678dc5769459513288f07b16015c99511a478f4c8b176c081ede0269a732fdb"
+        "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
         ".artifacts/outputs/nemo-ali-far-0.64",
@@ -4978,7 +5058,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -5072,7 +5154,7 @@
         }
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/nemo-count-region-matrix.json": "9678dc5769459513288f07b16015c99511a478f4c8b176c081ede0269a732fdb"
+        "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
         ".artifacts/outputs/nemo-ali-far-0.32",
@@ -5130,7 +5212,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -5283,7 +5367,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -5436,7 +5522,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -5589,7 +5677,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -5742,7 +5832,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -5895,7 +5987,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -6048,7 +6142,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -6201,7 +6297,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -6354,7 +6452,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -6519,7 +6619,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -6684,7 +6786,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -6849,7 +6953,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -7014,7 +7120,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -7179,7 +7287,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -7344,7 +7454,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -7498,6 +7610,7 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
+        ".artifacts/outputs/nemo-independent-nsf-sc-0.32/command.json",
         ".artifacts/outputs/nemo-nsf-sc-0.32/command.json"
       ],
       "protocol_settings": {
@@ -7508,7 +7621,9 @@
           "evidence/inputs/nemo-count-region-matrix.json",
           "evidence/inputs/nemo-ami-extra-track-attribution.json",
           "evidence/inputs/nemo-weight-publication-history.json",
-          "evidence/inputs/nemo-paper-source-control-cpu.json"
+          "evidence/inputs/nemo-paper-source-control-cpu.json",
+          "evidence/inputs/nemo-first-score-card-dependencies.json",
+          "evidence/inputs/nemo-release-source-control-cpu.json"
         ],
         "released_configurations": [],
         "observed_launch_settings": {
@@ -7533,6 +7648,29 @@
               "spkcache_update_period=222",
               "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-0.32/rttm",
               "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-0.32/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-independent-nsf-sc-0.32/command.json": {
+            "sha256": "249bb7a703c39fb4321014a53d5f5d8161e07c24fe99720042081b6900915083",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-0.32/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "max_batch_dur=3000.0",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=3",
+              "chunk_right_context=1",
+              "fifo_len=264",
+              "spkcache_update_period=222",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-0.32/predictions.pt"
             ]
           }
         },
@@ -7560,6 +7698,21 @@
             "feature_budget_seconds": 3000.0,
             "distinct_audio_hashes": 160,
             "sessions": 160
+          },
+          "nemo-independent-nsf-sc-0.32": {
+            "raw_environment": "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+            "manifest_sha256": "1da02e4c4cda10950a8ae7126ad5baa0d0c6c8bcb0235667f08177a2dbeac01a",
+            "command_sha256": "249bb7a703c39fb4321014a53d5f5d8161e07c24fe99720042081b6900915083",
+            "streaming": {
+              "spkcache_len": 264,
+              "fifo_len": 264,
+              "chunk_len": 3,
+              "chunk_right_context": 1,
+              "spkcache_update_period": 222
+            },
+            "feature_budget_seconds": 3000.0,
+            "distinct_audio_hashes": 160,
+            "sessions": 160
           }
         }
       },
@@ -7568,7 +7721,8 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-nsf-sc-0.32"
+        ".artifacts/outputs/nemo-nsf-sc-0.32",
+        ".artifacts/outputs/nemo-independent-nsf-sc-0.32"
       ],
       "protocol_notes": [
         "Original paper Table 1 and NVIDIA model card.",
@@ -7576,7 +7730,7 @@
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Table 1 and release card",
@@ -9355,6 +9509,7 @@
       "dataset_evidence": [
         "locks/ramc-split.json",
         "evidence/inputs/ramc-native-publisher-reference.json",
+        "evidence/inputs/ramc-shared-reference-components-full.json",
         "evidence/inputs/diarizen-ramc-protocol-history.json",
         "evidence/inputs/diarizen-ramc-label-control-full.json",
         "evidence/inputs/diarizen-independent-ramc-label-control-full.json"
@@ -9404,6 +9559,7 @@
       "dataset_evidence_sha256": {
         "locks/ramc-split.json": "38d8fbd06ebed60efeb8943e6bff8138c8147dcef0bc77a665187a057c28225a",
         "evidence/inputs/ramc-native-publisher-reference.json": "7e6b5b0dd005db24727a001bfeb931c4015a65cb7a8d7457f223b7f21255753f",
+        "evidence/inputs/ramc-shared-reference-components-full.json": "7a982c3913acb0013d8052e48eb6c346103a6badcfb721a18ba9254a7060281a",
         "evidence/inputs/diarizen-ramc-protocol-history.json": "1c86371780a4a1676eafabf82381a9e6883d570b95b2828c2c15b357950d2067",
         "evidence/inputs/diarizen-ramc-label-control-full.json": "f6da903f3ac036a4e3b85c2266bc9ee9010b65bbd0dd897805db7ffa2afc5e6a",
         "evidence/inputs/diarizen-independent-ramc-label-control-full.json": "19f86e02e0a9f6f85a7d7cf234eace05e38823eb8a62bf441912d8ee2ac89d65"
@@ -9436,6 +9592,7 @@
       "dataset_evidence": [
         "locks/ramc-split.json",
         "evidence/inputs/ramc-native-publisher-reference.json",
+        "evidence/inputs/ramc-shared-reference-components-full.json",
         "evidence/inputs/diarizen-ramc-protocol-history.json",
         "evidence/inputs/diarizen-v2-ramc-label-control-full.json"
       ],
@@ -9471,6 +9628,7 @@
       "dataset_evidence_sha256": {
         "locks/ramc-split.json": "38d8fbd06ebed60efeb8943e6bff8138c8147dcef0bc77a665187a057c28225a",
         "evidence/inputs/ramc-native-publisher-reference.json": "7e6b5b0dd005db24727a001bfeb931c4015a65cb7a8d7457f223b7f21255753f",
+        "evidence/inputs/ramc-shared-reference-components-full.json": "7a982c3913acb0013d8052e48eb6c346103a6badcfb721a18ba9254a7060281a",
         "evidence/inputs/diarizen-ramc-protocol-history.json": "1c86371780a4a1676eafabf82381a9e6883d570b95b2828c2c15b357950d2067",
         "evidence/inputs/diarizen-v2-ramc-label-control-full.json": "0297ae07561463954a35ef92ae52dbf101d8f54b7ca377357806a813d8819869"
       },

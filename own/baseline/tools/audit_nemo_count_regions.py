@@ -137,9 +137,16 @@ def main(pilot):
             continue
         names=[row[key] for key in ('evidence','independent') if row[key]]
         runs=[check_run(name,channels[row['dataset']],protocol[row['condition'].split()[0]],manifest) for name in names]
+        different_hypotheses={}
         if len(runs)==2:
             a,b=runs
-            assert a['rows']==b['rows'] and a['raw_environment']!=b['raw_environment']
+            assert a['rows'].keys()==b['rows'].keys() and a['raw_environment']!=b['raw_environment']
+            for uid,primary in a['rows'].items():
+                repeat=b['rows'][uid]
+                for field in ('audio_sha256','reference_sha256','reference','whole_rttm_reference'):
+                    assert primary[field]==repeat[field],(uid,field)
+                if primary!=repeat:
+                    different_hypotheses[uid]=repeat
             assert all(not (root/'outputs'/names[0]/'rttm'/(uid+'.rttm')).samefile(
                 root/'outputs'/names[1]/'rttm'/(uid+'.rttm')) for uid in a['rows'])
         records=runs[0]['rows']
@@ -151,7 +158,7 @@ def main(pilot):
                                   status=r['status']) for r in ledger if tuple(r[k] for k in ('model','condition','dataset'))==
                  tuple(row[k] for k in ('model','condition','dataset'))}
         matrix.append(dict(dataset=row['dataset'],latency=row['condition'],runs=dict(zip(names,runs,strict=True)),
-                           metrics=metrics,count_error_sessions=mismatches))
+                           metrics=metrics,count_error_sessions=mismatches,independent_recording_differences=different_hypotheses))
     assert len(matrix)==(1 if pilot else 24)
     report=dict(official_der_source_sha256=sha(official),control=control(),matrix=matrix,recordings=recordings)
     dest=evidence/('nemo-count-region-'+('pilot' if pilot else 'matrix')+'.json')

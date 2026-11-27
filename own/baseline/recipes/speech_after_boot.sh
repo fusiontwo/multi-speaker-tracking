@@ -17,6 +17,16 @@ role=${job##*-}
 repeat=()
 if [[ $role == independent ]]; then repeat=(--independent); fi
 
+restore_nemo_headset_inputs() (
+    flock -x 9
+    if python tools/verify_nemo_headset_cache.py; then return; fi
+    source_dir="$base/../data/notsofar/raw/benchmark-datasets/eval_set/240825.1_eval_full_with_GT"
+    if [[ -d $source_dir ]]; then python tools/restore_nsf_close.py "$source_dir"; fi
+    python tools/fetch_dataset.py locks/nsf-close.json "$root/data/nsf-close" --workers 3
+    "$data_python" tools/prepare_nsf_mhm.py
+    python tools/verify_nemo_headset_cache.py
+) 9>"$root/nemo-headset-inputs.lock"
+
 case "$job" in
     msdwild-reference-inputs)
         originals="$HOME/baseline-backup-20261125-zHoBz4/relocated-original/data_external/msdwild_few_val/wav"
@@ -136,17 +146,17 @@ case "$job" in
     nemo-primary|nemo-independent)
         python tools/cache_official_audio.py nsf-audio --flac
         python -u tools/run_nemo_latencies.py ali-near sdm ihm nsf-sc "${repeat[@]}"
+        restore_nemo_headset_inputs
         python tools/results.py --model nemotron
         ;;
     nemo-audit)
+        python tools/cache_official_audio.py nsf-audio --flac
+        restore_nemo_headset_inputs
         python -u tools/verify_nemo_public_runs.py --wait --publish-results
         ;;
     nemo-nsf-mhm)
         python tools/cache_official_audio.py nsf-audio --flac
-        source_dir="$base/../data/notsofar/raw/benchmark-datasets/eval_set/240825.1_eval_full_with_GT"
-        if [[ -d $source_dir ]]; then python tools/restore_nsf_close.py "$source_dir"; fi
-        python tools/fetch_dataset.py locks/nsf-close.json "$root/data/nsf-close" --workers 3
-        "$data_python" tools/prepare_nsf_mhm.py
+        restore_nemo_headset_inputs
         python tools/run_nemo_latencies.py nsf-mhm
         python tools/run_nemo_latencies.py nsf-mhm --independent
         python tools/results.py --model nemotron

@@ -105,3 +105,32 @@ for mode in pilot full; do
 done
 "$r/env/community/bin/python" tools/community_scorer_version_control.py compare
 ```
+
+RAMC 배포 표식의 영향은 두 시스템의 독립 환경이 만든 예측을 동일한 UEM과 채점기로 진단했다. 전체 분할의 공식 추론 결과는 각 실행의 native score에 있다.
+
+```bash
+"$r/env/community-independent/bin/python" tools/ramc_reference_components.py --pilot
+"$r/env/community-independent/bin/python" tools/ramc_reference_components.py
+```
+
+Nemotron의 첫 성능표 공개일 코드는 당시 upstream lock에서 필요한 다섯 패키지를 별도 디렉터리에 설치해 실행한다. 발표일·성능표 공개일 대조는 같은 현재 고정 버전의 출력을 비교 대상으로 사용한다.
+
+```bash
+python tools/nemo_scorecard_environment.py --install
+export PYTHONPATH="$r/env/nemotron-first-score-card-imports"
+for role in publication compare; do
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/nemotron/bin/python" recipes/nemo_publication_control.py "$role" --first-score-card
+done
+unset PYTHONPATH
+```
+
+재부팅 후 Nemotron 채점 서비스는 단일 마이크 원음 160개와 헤드셋 혼합 FLAC 80개를 복구·검산한 뒤 실행한다. 11:12 KST에는 복구 전의 MTG_32021 파일을 열면서 종료됐다. 수정 후 원음 160개와 헤드셋 세션 연결 160개를 검산하고 24쌍의 추론에 대해 채점을 마쳤다.
+
+```bash
+python tools/verify_nemo_headset_cache.py
+systemctl --user start official-speech@nemo-audit.service
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$r/env/nemotron/bin/python" tools/audit_nemo_count_regions.py
+python tools/profile_arraydps_runs.py
+```
+
+Community-1의 12개 공개 수치와 당시 배포된 가중치·구성 이력은 `python tools/verify_community_checkpoint_history.py`로 검증했다. 고정 리비전까지의 모델 카드와 파일 트리는 .artifacts/docs/community-score-history에 보존했다.

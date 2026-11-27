@@ -3,6 +3,7 @@ from functools import lru_cache
 from collections import Counter, defaultdict
 import csv
 from decimal import Decimal
+import fcntl
 import hashlib
 import io
 import json
@@ -19,10 +20,10 @@ root = (base/'.artifacts').resolve()
 reference_commit = 'c4eab7192'
 # The latest committed ledger preceding the requested 10:33 KST reference.
 source_files = {
-    'community': ('recipes/community_benchmark.py','community-benchmark-scorer pyannote-scorer-protocol community-der-version-comparison'),
+    'community': ('recipes/community_benchmark.py','community-benchmark-scorer pyannote-scorer-protocol community-der-version-comparison community-checkpoint-publication-history'),
     'diarizen': ('recipes/ami.py','diarizen-original-commands'),
     'dicow': ('recipes/dicow_batches.py','dicow-published-targets dicow-native-batch-order'),
-    'nemotron': ('recipes/nemotron.py','nemo-paper-table1 nemo-count-region-matrix nemo-ami-extra-track-attribution nemo-weight-publication-history nemo-paper-source-control-cpu'),
+    'nemotron': ('recipes/nemotron.py','nemo-paper-table1 nemo-count-region-matrix nemo-ami-extra-track-attribution nemo-weight-publication-history nemo-paper-source-control-cpu nemo-first-score-card-dependencies nemo-release-source-control-cpu'),
     'lseend': ('tools/verify_lseend_rosters.py','lseend-real-paper-targets lseend-paper-population lseend-ami-release-history lseend-ami-dither-front-end-stages'),
     'moss': ('recipes/moss_release_eval.py','moss-benchmarks moss-movies-publication-versions'),
     'spatex': ('recipes/spatex_recovered_table.py','spatex-public-asset-search spatex-checkpoint-coverage spatex-author-metrics spatex-figure2-targets'),
@@ -35,7 +36,7 @@ data_files = {
     'aishell': ('locks/aishell4.json',), 'ali': ('evidence/inputs/community-alimeeting-channel1-pilot.json',),
     'callhome': ('evidence/ACCESS.md',), 'dihard': ('locks/dihard-catalog.json',),
     'notsofar': ('locks/nsf-audio.json','locks/nsf-forced.json'), 'msdwild': ('locks/msdwild-official.json','locks/msdwild-audio.json'),
-    'ramc': ('locks/ramc-split.json','evidence/inputs/ramc-native-publisher-reference.json'),
+    'ramc': ('locks/ramc-split.json','evidence/inputs/ramc-native-publisher-reference.json','evidence/inputs/ramc-shared-reference-components-full.json'),
     'vox': ('locks/voxconverse-audio.json','locks/voxconverse-refs.json'), 'ava': ('locks/ava-avd.json',),
     'ego4d': ('evidence/inputs/community-repere-ego4d-protocols.json',),'repere':('evidence/inputs/community-repere-ego4d-protocols.json',),
     'movies': ('locks/moss-movies.json','locks/moss-movies-original.json','evidence/inputs/moss-movies-references.json'),
@@ -153,6 +154,39 @@ def evidence_path(value):
 def file_hash(path):
     with (base/path).open('rb') as stream:
         return hashlib.file_digest(stream,'sha256').hexdigest()
+
+
+def update_comparison(baseline, units):
+    path=base/'root_cause_report.md'
+    before, marked=path.read_text().split('<!-- condition comparison starts -->')
+    _, after=marked.split('<!-- condition comparison ends -->')
+    accepted_now={tuple(u[k] for k in FIELDS) for u in units if u['status']=='PASS'}
+    accepted_before={k for k,u in baseline.items() if u['status']=='PASS'}
+    previous_failures={k for k,u in baseline.items() if u['all_metrics_in_both_runs']=='True' and k not in accepted_before}
+    assert len(previous_failures)==27
+    table=['| Model | Total | Measured | Independent | Previous PASS | Current PASS | New PASS | Revoked PASS | Status |',
+           '|---|---:|---:|---:|---:|---:|---:|---:|---|']
+    totals=[0]*7
+    complete=0
+    with (ev/'model-status.csv').open() as f:
+        for row in csv.DictReader(f):
+            model=row['model']
+            considered={k for k in baseline if k[0]==model}
+            old=accepted_before&considered
+            new=accepted_now&considered
+            values=[len(considered),int(row['units_with_any_full_split_measurement']),int(row['units_with_all_metrics_measured_twice']),
+                    len(old),len(new),len(new-old),len(old-new)]
+            assert values[0]==int(row['units']) and values[4]==int(row['fully_reproduced_units'])
+            totals=[a+b for a,b in zip(totals,values,strict=True)]
+            complete+=int(values[0]==values[4])
+            table.append('| '+' | '.join([model,*map(str,values),row['model_status']])+' |')
+    assert totals[0]==149 and totals[3]==20 and totals[4]==len(accepted_now)
+    table.append('| '+' | '.join(['전체',*map(str,totals),f'전체 조건 통과 모델 {complete}/10'])+' |')
+    priority={k for k in baseline if k[0]!='arraydps'}
+    n=len(accepted_now&priority)
+    table+=['',f'엄격한 통과율은 {totals[4]/totals[0]:.2%}다. ArrayDPS를 제외한 9종은 {n}/{len(priority)}({n/len(priority):.2%})이다. '
+            f'기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 {len(previous_failures&accepted_now)}개다.']
+    write(path,before+'<!-- condition comparison starts -->\n\n'+'\n'.join(table)+'\n\n<!-- condition comparison ends -->'+after)
 
 
 def build(rows,units):
@@ -310,10 +344,13 @@ def build(rows,units):
     write(base/'master_evaluation.csv',file.getvalue())
     manifest=dict(reference_snapshot_commit=reference_commit,unit_key=list(FIELDS),acceptance='PROTOCOL.md',official_configuration_files=configurations,models=models,conditions=conditions)
     write(base/'official_protocol_manifest.json',json.dumps(manifest,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
+    update_comparison(baseline,units)
     return conditions
 
 
 if __name__=='__main__':
-    with (ev/'results.csv').open() as metrics,(ev/'master-evaluation.csv').open() as conditions:
-        units=build(list(csv.DictReader(metrics)),list(csv.DictReader(conditions)))
-        print(len(units),Counter(r['status'] for r in units.values()))
+    with (root/'metrics-publish.lock').open('a') as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX)
+        with (ev/'results.csv').open() as metrics,(ev/'master-evaluation.csv').open() as conditions:
+            units=build(list(csv.DictReader(metrics)),list(csv.DictReader(conditions)))
+            print(len(units),Counter(r['status'] for r in units.values()))
