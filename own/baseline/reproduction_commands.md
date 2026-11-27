@@ -342,3 +342,12 @@ python tools/verify_diarizen_msdwild_batch.py
 ### PhaseCoder RSL2019 재개 중 임시 캐시 회수
 
 `python tools/reclaim_rsl_read_ranges.py --follow`는 RSL2019 개발 분할의 두 기존 스트리밍 실행을 확인하고 둘 중 느린 실행도 통과한 구간 중에서 SHA-256을 다시 확인한 임시 압축 블록만 회수한다. 한 실행이 종료되면 함께 종료한다. 확인 기록은 `.artifacts/logs/rsl-consumed-range-cache.jsonl`에 추가한다.
+
+### DiCoW 추정 화자 ID의 첫 모델 출력 차이
+
+기본값으로 돌아간 재실행은 위의 수정된 AMI SDM 추정 화자 실행에서 첫 회의가 완료된 후 가능하다. 진단은 CPU FP32로 원음 30초 구간 2개의 공식 특징·화자 마스크·인코더·CTC 및 한 디코더 단계의 값을 대조한다. 첫 전체 회의의 전사와 단어 오류도 검산한다.
+
+```bash
+r=$(realpath .artifacts)
+CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 "$r/env/dicow-paper/bin/python" tools/verify_dicow_direct_encoder.py
+```

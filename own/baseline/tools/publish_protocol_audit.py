@@ -377,6 +377,8 @@ def build(rows,units):
                 data.append('evidence/inputs/dicow-direct-predicted-ids.json')
                 data.append('evidence/inputs/dicow-diar-scripts-at-submission.json')
                 data.append('evidence/inputs/dicow-direct-predicted-roster.json')
+                if ds=='AMI SDM':
+                    data.append('evidence/inputs/dicow-direct-encoder-control.json')
         if m=='spatex':
             settings['paper_scene_identity']='Original evaluation WAVs and a generator proven to match them are unavailable. Reconstructed source and seed checks are in the evidence.'
             settings['predecessor_room_comparison']='evidence/inputs/spatex-predecessor-rir.json'
