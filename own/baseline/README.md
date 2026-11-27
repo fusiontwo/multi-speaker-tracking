@@ -275,7 +275,7 @@ python tools/archive_evidence.py
 python tools/verify_evidence.py
 ```
 
-실행 기록은 [원본 압축 파일](evidence/execution.tar.gz)과 [추가·변경 파일](evidence/execution-updates.tar.gz) 두 개에 보존합니다. 원본 SHA-256을 고정해 후속 커밋에도 같은 로그를 다시 저장하는 공간을 줄였습니다. [파일별 색인](evidence/execution-members.json)의 `archive` 값은 변경분의 위치를 가리키며 생략된 항목은 원본에 있습니다. 두 파일만 받은 경우 `python tools/verify_evidence.py --archive-only`는 저장소의 색인으로 압축 파일을 검증합니다.
+실행 로그, 명령과 출력을 찾으려면 [파일별 색인](evidence/execution-members.json)의 `archive`를 사용합니다. 이 키가 생략된 기록은 [최초 압축 파일](evidence/execution.tar.gz)에 있습니다. [재부팅 후 고정한 누적 압축 파일](evidence/execution-updates.tar.gz)과 이후 변경분도 각각 보존합니다. 새 압축 파일의 이름에는 전체 SHA-256이 들어갑니다. `python tools/verify_evidence.py --archive-only`는 두 고정 파일과 후속 압축 파일들의 SHA-256 및 색인이 가리키는 각 멤버를 검증합니다.
 
 SGLang 공개 Movies/GoogleTime과 논문 Movies/Podcast의 길이 통계, AISHELL-4 20건의 채널별 PCM 해시 대조가 [MOSS 입력 검증표](evidence/inputs/moss-benchmarks.json)에 있습니다. 실험 호스트는 원음 재다운로드가 가능한 GoogleTime 및 NOTSOFAR close-talk 입력 캐시를 `/dev/shm`에 두었습니다. 각 파일의 영구 다운로드 주소와 해시는 Git의 locks에 보존합니다. 완료한 중간 텐서와 단일채널 파형 중 일부는 zstd로 보존하며, 원본 바이트 SHA-256 일치는 압축 해제로 검증합니다.
 

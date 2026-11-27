@@ -44,11 +44,23 @@ def trial_seed(speakers, channels, index, trial, independent):
     return speakers*100_000_000 + channels*100_000 + index*5 + trial + int(independent)*1_000_000_000
 
 
-def verified(folder, row, channels, seed):
+def verified(folder, row, channels, seed, run_protocol=None):
     with (folder / 'recordings.json').open() as f:
         receipt = json.load(f)
     assert receipt['seed'] == seed and receipt['channels'] == list(range(1,channels+1)) and receipt['steps'] == 400
     assert receipt['mixture_sha256'] == row['files']['mix']['sha256'] and receipt['frames'] == row['files']['mix']['frames']
+    if run_protocol is not None:
+        if receipt['executable'] != run_protocol['executable']:
+            raise ValueError(f"Wrong inference environment for {folder}")
+        if (row['speakers'], channels) != TABLES[run_protocol['table']] or channels != run_protocol['channels']:
+            raise ValueError(f"Wrong microphone or source configuration for {folder}")
+        paper_settings = dict(guidance='paper C.2 equations 57 and 58', sample_rate=8000,
+                              sigma_min=1e-6, sigma_max=0.8, rho=10, churn=30, hop_length=64,
+                              ref_guidance=1.3, ref_guidance_steps=200, initialized_filter_steps=100, iva_rescale=False)
+        if any(receipt[key] != value for key,value in paper_settings.items()):
+            raise ValueError(f"Wrong diffusion or guidance settings for {folder}")
+        if receipt.get('release_readme') or receipt.get('deterministic_algorithms') or receipt.get('reference_snr_gate') is not None:
+            raise ValueError(f"Diagnostic inference settings in {folder}")
     import numpy as np
     with np.load(folder / 'reference_channel.npz') as archive:
         estimates = archive['estimates']
@@ -110,7 +122,7 @@ def main():
                 seed = trial_seed(speakers,channels,i,trial,args.independent)
                 complete = target / f'trial{trial}'
                 if complete.is_dir():
-                    verified(complete, row, channels, seed)
+                    verified(complete, row, channels, seed, run)
                     if args.first_trial_only:
                         return
                     continue
@@ -141,7 +153,7 @@ def main():
                             cmd=[str(args.python),str(BASE/'recipes/scheduled_gpu.py'),*cmd]
                         subprocess.run(cmd, stdout=stream, stderr=subprocess.STDOUT, check=True,
                                        env=dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1'))
-                    verified(produced, row, channels, seed)
+                    verified(produced, row, channels, seed, run)
                     produced.rename(complete)
                     args.profile_first_new_trial=False
                 print(i,trial,'completed',flush=True)

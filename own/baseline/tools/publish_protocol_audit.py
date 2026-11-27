@@ -327,11 +327,13 @@ def build(rows,units):
             settings['speaker_order_source']='evidence/inputs/dicow-native-batch-order.json'
             settings['batching']='TS-ASR dataset-index enumeration and two-speaker evaluation minibatches'
         if m=='spatex':
-            settings['paper_scene_identity']='No author manifest or seeded release at the paper duration'
+            settings['paper_scene_identity']='Original evaluation WAVs and a generator proven to match them are unavailable. Reconstructed source and seed checks are in the evidence.'
+            settings['predecessor_room_comparison']='evidence/inputs/spatex-predecessor-rir.json'
         if m=='lseend' and ds.startswith('AMI'):
             settings['audio']='8 kHz mono; author resampling filter and original renders unresolved'
         if m=='arraydps' and ds.startswith('Spatialized'):
-            settings.update(sample_rate_hz=8000,sampling_steps=400,trials_per_mixture=5,source='recipes/arraydps_spatial_benchmark.py')
+            settings.update(sample_rate_hz=8000,sampling_steps=400,trials_per_mixture=5,source='recipes/arraydps_spatial_benchmark.py',
+                            resume_environment_audit='evidence/inputs/arraydps-resume-environment-audit.json')
         if m=='dixtral' and ds.startswith('NSF'):
             settings['batch_evidence']='evidence/inputs/dixtral-native-qa-full-protocol.json'
         independent=str(unit['all_metrics_in_both_runs']).lower()=='true'

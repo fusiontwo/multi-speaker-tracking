@@ -1,17 +1,18 @@
 """Snapshot locally generated records and input manifests, keeping large waveforms and tensors in place."""
-import gzip
+import fcntl
 import hashlib
-import io
 import json
 from pathlib import Path
 import re
-import tarfile
 from cache_lseend_audio import cached_outputs
+from evidence_layers import append_changes, write_json
 
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
 dest=base/'evidence'
 dest.mkdir(exist_ok=True)
+snapshot_lock=(root/'evidence-snapshot.lock').open('a')
+fcntl.flock(snapshot_lock,fcntl.LOCK_EX)
 def sha(path):
     with path.open('rb') as f:
         return hashlib.file_digest(f,'sha256').hexdigest()
@@ -25,45 +26,6 @@ def temporary_trial(path):
     # The per-meeting temporary directory holds disposable WAVs and scorer inputs.
     return any(parent.parent.name in ('lseend-upstream-sox-dev','lseend-upstream-sox-test','lseend-development-dither')
                for parent in path.parents if parent.name not in ('','outputs'))
-def archive(name,members,baseline):
-    previous = json.loads((dest/'execution-members.json').read_text())
-    live = {key for key,_,_ in members}
-    retained = {row['member']:row for row in previous if row['member'] not in live}
-    payloads = {}
-    from_overlay = {key for key,row in retained.items() if row.get('archive')==name}
-    if from_overlay:
-        with tarfile.open(dest/name,mode='r|gz') as old:
-            for entry in old:
-                if entry.name in from_overlay:
-                    assert entry.isfile() and entry.name not in payloads
-                    data = old.extractfile(entry).read()
-                    assert hashlib.sha256(data).hexdigest()==retained[entry.name]['archived_sha256']
-                    payloads[entry.name]=data
-        assert payloads.keys()==from_overlay
-    for key in retained.keys()-from_overlay:
-        assert baseline[key]==retained[key]['archived_sha256']
-    checks=list(retained.values())
-    # Stable member metadata keeps unchanged evidence byte-identical.
-    partial=dest/(name+'.partial')
-    with partial.open('wb') as raw,gzip.GzipFile(fileobj=raw,mode='wb',mtime=0,filename='') as gz,tarfile.open(fileobj=gz,mode='w|') as tar:
-        for key,data in sorted(payloads.items()):
-            info=tarfile.TarInfo(key)
-            info.size=len(data)
-            tar.addfile(info,io.BytesIO(data))
-        for key,p,filter_log in sorted(members):
-            data=p.read_bytes()
-            saved=redact(data) if filter_log else data
-            digest=hashlib.sha256(saved).hexdigest()
-            record=dict(member=key,raw_sha256=hashlib.sha256(data).hexdigest(),archived_sha256=digest)
-            if baseline.get(key)!=digest:
-                info=tarfile.TarInfo(key)
-                info.size=len(saved)
-                tar.addfile(info,io.BytesIO(saved))
-                record['archive']=name
-            checks.append(record)
-    partial.replace(dest/name)
-    return sorted(checks,key=lambda row:row['member'])
-
 members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
 for name in ('diarizen-msdwild-device-handoff.py','diarizen-alimeeting-ava-continuation.py',
              'diarizen-aishell4-nsf-continuation.py'):
@@ -204,20 +166,13 @@ for name in ci_names:
     p = ci_cache/name
     if p.is_file():
         members.append((str(p.relative_to(root)),p,False))
-base_info=json.loads((dest/'execution-base.json').read_text())
-original=dest/base_info['archive']
-assert sha(original)==base_info['sha256']
-baseline={}
-with tarfile.open(original,mode='r|gz') as tar:
-    for member in tar:
-        assert member.isfile() and member.name not in baseline
-        with tar.extractfile(member) as stream:
-            baseline[member.name]=hashlib.file_digest(stream,'sha256').hexdigest()
-assert len(baseline)==base_info['members']
-checks=archive('execution-updates.tar.gz',{m for m in members if m[1].is_file()},baseline)
-(dest/'execution-members.json').write_text(json.dumps(checks,indent=2)+'\n')
+for lockfile in ('execution-base.json','execution-overlay-base.json'):
+    lock=json.loads((dest/lockfile).read_bytes())
+    assert sha(dest/lock['archive'])==lock['sha256']
+previous=json.loads((dest/'execution-members.json').read_bytes())
+checks,changed=append_changes(dest,previous,{m for m in members if m[1].is_file()},redact)
 paper=[dict(file=p.name,sha256=sha(p)) for p in sorted((root/'docs').glob('*.pdf'))]
-(dest/'paper-files.json').write_text(json.dumps(paper,indent=2)+'\n')
+write_json(dest/'paper-files.json',paper)
 # Do not traverse symlinks to input audio. Include every generated binary and keep its recovery path.
 files=[]
 lseend_cache=cached_outputs()
@@ -262,6 +217,6 @@ for p in sorted((root/'outputs').rglob('*')):
             if not source.exists():
                 files.append(dict(file=str(source.relative_to(root)),bytes=receipt['original_bytes'],sha256=receipt['original_sha256']))
         files.append(binary)
-(dest/'output-files.json').write_text(json.dumps(files,indent=2)+'\n')
-print(len(checks),'archive members;',sum('archive' in row for row in checks),'updated members;',
-      len(files),'external generated files;',sha(dest/'execution-updates.tar.gz'))
+write_json(dest/'output-files.json',files)
+write_json(dest/'execution-members.json',checks)
+print(len(checks),'archive members;',changed,'new or changed members;',len(files),'external generated files;')

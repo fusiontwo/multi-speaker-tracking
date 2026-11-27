@@ -241,3 +241,20 @@ AliMeeting 정답 대조는 공급자가 배포한 20개 TextGrid와 각 원음�
 CUDA_VISIBLE_DEVICES= "$r/env/community/bin/python" tools/verify_alimeeting_textgrid_recipe.py
 CUDA_VISIBLE_DEVICES= "$r/env/community/bin/python" tools/verify_alimeeting_textgrid_recipe.py --full
 ```
+
+증거 파일에 대한 테스트와 전체 무결성 검증은 다음 명령으로 실행한다. 원래 파형·가중치 및 환경별 출력은 파일별 색인에 기록된 경로를 사용한다.
+
+```bash
+python tools/test_evidence_layers.py
+python tools/archive_evidence.py
+python tools/verify_evidence.py
+python tools/restore_recorded_manifests.py
+python tools/verify_spatex_upstream_rir.py
+```
+
+ArrayDPS의 재시작 증거 대조는 각 설치의 기존 파형과 원음 manifest, seed, 실행기 및 diffusion 설정을 점검한다.
+
+```bash
+CUDA_VISIBLE_DEVICES= "$r/env/arraydps-independent/bin/python" tools/verify_arraydps_resume_protocol.py
+CUDA_VISIBLE_DEVICES= "$r/env/arraydps-independent/bin/python" tools/profile_arraydps_storage.py
+```

@@ -44,7 +44,7 @@ for table,(speakers,channels) in TABLES.items():
             seed=trial_seed(speakers,channels,index,trial,role=='independent')
             data=json.loads(file.read_bytes())
             assert data['seed']==seed and data['device']=='cuda'
-            verified(file.parent,roster[index],channels,seed)
+            verified(file.parent,roster[index],channels,seed,json.loads((folder/'protocol.json').read_bytes()))
             receipts.append(dict(index=index,trial=trial,seed=seed,seconds=data['inference_seconds'],
                       peak_MiB=data['peak_cuda_allocated']/2**20,sha256=hashlib.sha256(file.read_bytes()).hexdigest()))
             profile=file.with_name('step-profile.json')

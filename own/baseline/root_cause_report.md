@@ -106,6 +106,10 @@ Dixtral 환경 A가 그룹 01216의 두 번째 배치에서 GPU 메모리 356 Mi
 
 14:07 KST에 환경 A도 같은 64문항을 완료했다. 디코더까지 이동한 A는 1,101.95초, 음향 인코더 블록만 이동한 B는 149.01초였다. 답변 64개와 prompt·padding을 포함한 토큰 366,960개, label 367,816개가 전부 일치했다. 전체 확인 범위는 환경당 452/19,512문항이며 요약 문항은 283개다. 두 배치 방식의 실측 시간 차이는 약 7.39배다. 전체 요약 점수는 아직 산출할 수 없다. [원음 기반 452문항 대조](evidence/inputs/dixtral-native-qa-paired-452.json) · [같은 16배치의 토큰·label과 실행 시간](evidence/inputs/dixtral-resident-capacity-1216.json)
 
+14:58 KST에 Dixtral 공식 네 문항 배치에서 A 580문항, B 644문항을 확인했다. 같은 배치의 580답변이 모두 일치했고 이 중 요약 문항은 363개다. 전체 19,512문항의 점수는 보류했다. [배치별 양쪽 출력 SHA-256](evidence/inputs/dixtral-native-qa-paired-580.json) · [종류별 완료 수](evidence/inputs/dixtral-native-qa-progress-580-644.json)
+
+ArrayDPS 재시작 검사가 파형 해시와 seed는 확인하면서 어느 설치에서 추론했는지는 검증하지 않았다. 기존 원음 시행에 다른 설치의 실행 경로만 대입한 대조에서 이전 검사가 이를 수용했다. 실행기·채널 수와 부록의 diffusion 설정까지 대조하도록 수정했다. 완료 파형 196건에는 다른 설치나 진단 설정이 섞인 사례가 없었다. 두 환경의 수치나 PASS 집계는 바뀌지 않았다. [재시작 검증 코드](recipes/arraydps_spatial_benchmark.py) · [대조 조건과 196개 기록](evidence/inputs/arraydps-resume-environment-audit.json)
+
 ## Nemotron 독립 미통과 15개 조건
 
 차이는 환경 A 실측에서 공개값을 뺀 값이다. 화자 수 SCA와 MAE는 두 환경의 공식 로그에 대조했다. 전체 정밀도, 각 회의 ID와 두 환경의 점수는 지표 원장과 RTTM 감사 파일에 있다.
@@ -189,3 +193,6 @@ Dixtral 환경 A가 그룹 01216의 두 번째 배치에서 GPU 메모리 356 Mi
 11:12 KST 재부팅 뒤 공식 배포 해시로 MSDWild 490개 WAV, RAMC 43개 녹음과 정답, VoxConverse 232개 WAV를 복구했다. 백업에서는 원본 데이터 파일만 읽었다. 이전 구현·예측을 평가에 가져오지 않았다. RAMC 압축 파일은 고정 HF LFS SHA-256과 일치했고, 각 원본 멤버는 OpenSLR origin과 별도로 대조했다. 재부팅 당시 완료된 결과 파일이 없던 Nemotron 실행은 이전 시도와 로그를 보존할 수 있도록 재개 코드를 수정했다. [RAMC 원본 멤버 검산](evidence/inputs/ramc-postboot-publisher-files.json) · [복구 구현](tools/restore_ramc_test.py)
 
 스냅샷을 다시 열어 보관 파일 60,513개와 외부 출력 16,240개의 무결성을 확인했다. 19개 공식 구성 파일은 Git blob 또는 고정 HF snapshot과 바이트 단위로 대조해 manifest에 포함했다. [재부팅 후 검산 기록](evidence/inputs/kernel-reboot-input-recovery.json) · [구성 파일과 condition ID](official_protocol_manifest.json)
+
+
+14:56 KST 증거 스냅샷부터 Git에는 바뀐 멤버만 압축해 추가한다. 이전 48MiB 누적 파일은 SHA-256을 고정했다. 첫 증분은 바뀌거나 새로 생긴 574개 멤버, 1,190,768바이트였다. 전체 보관 멤버 64,168개와 외부 출력 17,098개의 SHA-256 검산 및 기존 복원 도구의 데이터 manifest 다섯 개 대조를 마쳤다. 같은 공식 소스의 중복된 읽기 전용 Git pack 3개는 앞뒤 무결성 검증 후 하드링크로 보존해 72,896,512바이트를 회수했다. [파일 색인](evidence/execution-members.json) · [고정 압축 파일 해시](evidence/execution-overlay-base.json) · [원본 Git pack별 SHA-256](evidence/inputs/source-pack-storage-verification.json)
