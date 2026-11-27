@@ -326,6 +326,9 @@ def build(rows,units):
         if m=='phasecoder' and ds.startswith('LOCATA') and 'task 3' not in c: data=['evidence/inputs/phase-static-tracked-geometry.json']
         if m=='phasecoder' and ds.startswith('RSL') and 'dev' in ds.lower():
             data.append('evidence/inputs/phase-rsl-distribution-history.json')
+            data.append('evidence/inputs/phase-rsl-complete-corpus-inventory.json')
+            if '6M' in c:
+                data.append('evidence/inputs/phase-rsl-dev-independent.json')
         if m=='phasecoder' and '1.5M' in c:
             data.append('evidence/inputs/phase-weights-all-trees.json')
         config_files=protocol_configs(m,ck,ds,c,source['commit'])

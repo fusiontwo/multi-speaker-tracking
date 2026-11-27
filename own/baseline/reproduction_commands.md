@@ -341,6 +341,17 @@ python tools/verify_diarizen_msdwild_batch.py
 
 ### PhaseCoder RSL2019 재개 중 임시 캐시 회수
 
+RSL2019 개발 음원을 두 환경에서 끝까지 디코딩한 실행 단위는 `official-speech@rsl-primary`와 `official-speech@rsl-independent`다. 두 번째 환경도 자체 SQLite 파일에 원음별 출력과 마스크를 저장했다. 완성된 원본과 대조 기록은 아래 명령으로 검증했다.
+
+```bash
+r=$(realpath .artifacts)
+python tools/verify_phase_dev_repeat.py --pilot
+python tools/verify_phase_dev_repeat.py
+"$r/env/phasecoder/bin/python" tools/verify_phase_rsl_utterance_inventory.py --full
+"$r/env/phasecoder/bin/python" tools/verify_phase_rsl_archive_metadata.py --pilot
+"$r/env/phasecoder/bin/python" tools/verify_phase_rsl_utterance_generation.py --pilot
+```
+
 `python tools/reclaim_rsl_read_ranges.py --follow`는 RSL2019 개발 분할의 두 기존 스트리밍 실행을 확인하고 둘 중 느린 실행도 통과한 구간 중에서 SHA-256을 다시 확인한 임시 압축 블록만 회수한다. 한 실행이 종료되면 함께 종료한다. 확인 기록은 `.artifacts/logs/rsl-consumed-range-cache.jsonl`에 추가한다.
 
 ### DiCoW 추정 화자 ID의 첫 모델 출력 차이

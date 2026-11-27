@@ -1,6 +1,8 @@
 """Cross-reference the RSL source recording design and the exceptional stereo archive member."""
 from collections import Counter
+import argparse
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -67,5 +69,68 @@ def main():
     print(len(recordings),len(phrases),speakers,result['stereo_member']['rms_pcm16'])
 
 
+def full_inventory():
+    inputs = base/'evidence/inputs'
+    design = read(inputs/'phase-rsl-utterance-inventory.json')['source_design']
+    pair = read(inputs/'phase-rsl-dev-independent.json')
+    source = read(inputs/'rsl-source-description.json')
+    recording_ids = set()
+    for distance in design['distances_cm']:
+        for angle in range(0, 360, source['azimuth_step_degrees']):
+            prefix = f'RSL_{distance}_{angle}'
+            for speaker in ('F001','F002','F003','M001','M002','M003'):
+                for phrase in range(1, design['phrases']+1):
+                    recording_ids.add(f'RSL2019/{distance}cm/{prefix}/{prefix}_{speaker}_{phrase}.wav')
+    counts = []
+    for role in ('', '-independent'):
+        folder = root/'outputs'/('phase-rsl-dev-fractional'+role)
+        coverage = read(folder/'recordings.json')
+        assert coverage['archive_verified'] and not pair['pilot']
+        with sqlite3.connect((folder/'probabilities.sqlite3').as_uri()+'?mode=ro', uri=True) as db:
+            recorded = dict(db.execute('SELECT member,raw_sha FROM recordings'))
+            unavailable = dict(db.execute('SELECT member,raw_sha FROM unavailable'))
+        assert not recorded.keys() & unavailable.keys()
+        assert recorded.keys() | unavailable.keys() == recording_ids
+        assert unavailable == {r['member']:r['raw_sha256'] for r in pair['missing_four_channel_inputs']}
+        assert len(recorded) == pair['inferred'] and len(recording_ids) == pair['members']
+        sample = folder/'unavailable-2ch.wav'
+        assert len(unavailable) == 1 and sha(sample) == next(iter(unavailable.values()))
+        counts.append(coverage['other_members'])
+        if not role:
+            reference = {**recorded, **unavailable}
+        else:
+            assert {**recorded, **unavailable} == reference
+    assert counts[0] == counts[1]
+    paper = root/'docs/phase-author-assets/camera-ready.txt'
+    assert 'The train and test sets contain 26,199 and 80 record-' in paper.read_text()
+    archive = read(root/'data/rsl2019-origin/manifest.json')
+    assert archive['archive_bytes'] == source['source_archive']['size']
+    assert source['source_archive']['checksum'] == 'md5:'+archive['archive_md5']
+    assert counts[0]['.wav:other'] == len(archive['files']) == 80
+    non_speech_wavs = counts[0]['.wav:NOISE'] + counts[0]['.wav:TSP']
+    result = dict(archive_url=archive['url'], archive_sha256=archive['archive_sha256'],
+                  archive_md5=archive['archive_md5'], archive_bytes=archive['archive_bytes'],
+                  paper_url='https://proceedings.mlr.press/v306/dementyev26a.html', paper_text_sha256=sha(paper),
+                  source_description_sha256=sha(inputs/'rsl-source-description.json'),
+                  development_design=design, expected_speech_members=len(recording_ids), matched_speech_members=len(reference),
+                  ordered_raw_member_hashes_sha256=hashlib.sha256(
+                      json.dumps(sorted(reference.items()),separators=(',',':')).encode()).hexdigest(),
+                  input_unavailable=pair['missing_four_channel_inputs'], decoded_in_each_environment=pair['inferred'],
+                  other_archive_members=counts[0], paper_train_recordings=26199,
+                  speech_minus_paper_train=len(reference)-26199, speech_and_calibration_minus_paper_train=len(reference)+non_speech_wavs-26199,
+                  pair_receipt_sha256=sha(inputs/'phase-rsl-dev-independent.json'),
+                  scope='Every corpus-design speech ID and raw member hash matched in both complete archive reads. The training count in the PhaseCoder paper does not identify its Table 1 development roster or speech activity mask.')
+    target = inputs/'phase-rsl-complete-corpus-inventory.json'
+    pending = target.with_suffix('.pending')
+    pending.write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
+    pending.replace(target)
+    print(result['matched_speech_members'], pair['inferred'], result['speech_minus_paper_train'], result['speech_and_calibration_minus_paper_train'])
+
+
 if __name__=='__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--full', action='store_true')
+    if parser.parse_args().full:
+        full_inventory()
+    else:
+        main()

@@ -1,5 +1,7 @@
 # 공식 평가 자산과 접근 상태
 
+RSL2019 배포 발화 25,920개의 이름과 해시를 두 번 대조했다. PhaseCoder 저자에게 확인할 사항은 Table 1 개발 분할의 녹음 ID, 250 ms 프레임별 발화 판정 규칙·마스크, 2채널인 `RSL_100_210_F001_30.wav`의 포함 여부 및 포함했다면 사용한 4채널 파일이다. 코퍼스의 100 cm·135° MATLAB 분할 명령과 30개 원음 추론의 창 수는 일치한다. 이 명령은 문장 길이와 채널 추출을 명시하며, 문장 안의 발화 프레임 판정은 제공하지 않는다. [전체 원본 목록 검산](evidence/inputs/phase-rsl-complete-corpus-inventory.json) · [배포 분할 스크립트 대조](evidence/inputs/phase-rsl-utterance-generation-pilot.json)
+
 PhaseCoder 고정 커밋까지 도달 가능한 6개 Git 트리를 전수 확인했다. 후반 3개 트리에 들어 있는 15개 checkpoint 경로는 모두 `v1`에 속했고, 앞선 3개에는 가중치가 없었다. 실제 복원한 `v1` 모델은 6,138,437개 파라미터다. 서로 다른 공개 노트북 두 버전에는 LOCATA·RSL2019의 평가 목록이나 마스크가 없었다. 공식 저장소의 공개 branch·tag·PR head 조회에서 main만 확인했고, 해당 시점의 GitHub 이슈와 릴리스 및 Kaggle 모델명 조회 결과는 각각 0건이었다. 소형 1.5M 가중치의 다른 배포 위치는 확인되지 않았다. [트리·blob·공개 인덱스와 SHA-256](evidence/inputs/phase-weights-all-trees.json) · [공식 저장소의 고정 버전](https://github.com/google-deepmind/phasecoder/tree/7db2e47c4653041d5a526236f6f61e44debf3efa)
 
 2026-11-27 감사에서 사용한 출처와 확보 범위다. 조건 ID별 상태와 체크포인트 해시는 [공식 프로토콜 manifest](official_protocol_manifest.json)에 있다. 아래의 저자 확인 사항은 발송하지 않았다.

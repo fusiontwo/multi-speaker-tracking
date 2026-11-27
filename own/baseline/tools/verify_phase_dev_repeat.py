@@ -17,6 +17,28 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+def verified_commands(directories, pilot):
+    commit = read(base/'locks/sources.json')['phasecoder']['commit']
+    weights = {name: info['sha256'] for name, info in read(base/'locks/git-weights.json')['phasecoder'].items()}
+    for name, digest in weights.items():
+        assert hashlib.sha256((root/'src/phasecoder'/name).read_bytes()).hexdigest() == digest
+    commands = []
+    for directory, suffix in zip(directories, ('', '-independent'), strict=True):
+        path = directory/'command.json'
+        if pilot and not suffix and not path.exists():
+            commands.append(None)  # The original pilot predates command capture.
+            continue
+        run = read(path)
+        assert run['python'] == str(root/'env'/('phasecoder'+suffix)/'bin/python')
+        assert run['source_commit'] == commit and run['checkpoint_files'] == weights
+        assert run['corpus'] == 'rsl_dev' and run['pilot'] == pilot and run['fractional_pcm']
+        assert run['model_sha256'] == read(directory/'configuration.json')['model']
+        commands.append(run)
+    if commands[0] is not None:
+        assert {k:v for k,v in commands[0].items() if k!='python'} == {k:v for k,v in commands[1].items() if k!='python'}
+    return commands
+
+
 COLUMNS = 'member,raw_sha,frames,azimuth,probability_sha,probabilities,webrtc_center_masks'
 
 
@@ -52,11 +74,7 @@ def compare(pilot):
     tag = '-pilot' if pilot else ''
     first = root/'outputs'/('phase-rsl-dev-fractional'+tag)
     second = root/'outputs'/('phase-rsl-dev-fractional-independent'+tag)
-    config = read(second/'command.json')
-    assert config['python'] == str(root/'env/phasecoder-independent/bin/python')
-    assert config['source_commit'] == read(base/'locks/sources.json')['phasecoder']['commit']
-    assert config['checkpoint_files'] == {f:v['sha256'] for f,v in read(base/'locks/git-weights.json')['phasecoder'].items()}
-    assert config['fractional_pcm'] and config['pilot'] == pilot
+    primary_command, config = verified_commands((first, second), pilot)
     geometry = read(first/'array-geometry.json')
     assert geometry == read(second/'array-geometry.json')
     layout = read(first/'layout.json')
@@ -65,6 +83,7 @@ def compare(pilot):
     assert coverage == read(second/'recordings.json') and coverage['archive_verified'] == (not pilot)
     configs = [read(f/'configuration.json') for f in (first,second)]
     assert all(c['fractional_pcm'] and c['pilot']==pilot for c in configs)
+    assert all(c['model'] == layout['model_sha256'] and c['loader'] == layout['loader_sha256'] for c in configs)
     assert {k:v for k,v in configs[0].items() if k!='recipe_sha256'} == {k:v for k,v in configs[1].items() if k!='recipe_sha256'}
     metrics = [read(f/'webrtc-diagnostic.json') for f in (first,second)]
     databases = [f/'probabilities.sqlite3' for f in (first,second)]
@@ -80,7 +99,7 @@ def compare(pilot):
     count, frames, changed = stats['inferred'],stats['frames'],stats['changed_probabilities']
     assert count==coverage['recordings'] and frames==coverage['frames'] and frames>0
     assert coverage['source_speech_members']==count+len(coverage['missing_four_channel_inputs'])
-    report=dict(pilot=pilot, members=coverage['source_speech_members'], **stats, independent=config,
+    report=dict(pilot=pilot, members=coverage['source_speech_members'], **stats, independent=config, primary_command=primary_command,
                 missing_four_channel_inputs=coverage['missing_four_channel_inputs'],
                 primary=metrics[0],repeat=metrics[1],protocol='Author speech masks and exact development roster unverified.')
     target=base/'evidence/inputs'/('phase-rsl-dev-independent'+tag+'.json')
@@ -92,16 +111,7 @@ def compare(pilot):
 
 def compare_progress():
     directories = [root/'outputs'/('phase-rsl-dev-fractional'+suffix) for suffix in ('','-independent')]
-    commands = [read(d/'command.json') for d in directories]
-    weights = {file:info['sha256'] for file,info in read(base/'locks/git-weights.json')['phasecoder'].items()}
-    for run, suffix in zip(commands, ('','-independent'), strict=True):
-        assert run['python'] == str(root/'env'/('phasecoder'+suffix)/'bin/python')
-        assert run['source_commit'] == read(base/'locks/sources.json')['phasecoder']['commit']
-        assert weights == run['checkpoint_files']
-    for file,digest in weights.items():
-        assert hashlib.sha256((root/'src/phasecoder'/file).read_bytes()).hexdigest()==digest
-    assert {k:v for k,v in commands[0].items() if k!='python'} == {k:v for k,v in commands[1].items() if k!='python'}
-    assert commands[0]['corpus']=='rsl_dev' and commands[0]['fractional_pcm'] and not commands[0]['pilot']
+    commands = verified_commands(directories, False)
     assert read(directories[0]/'array-geometry.json') == read(directories[1]/'array-geometry.json')
     configs = [read(d/'configuration.json') for d in directories]
     assert {k:v for k,v in configs[0].items() if k!='recipe_sha256'} == {k:v for k,v in configs[1].items() if k!='recipe_sha256'}

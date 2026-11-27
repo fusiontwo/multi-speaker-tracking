@@ -103,6 +103,10 @@ AISHELL-4의 `S_R004S02C01` 원음은 2,319.371초이고 TextGrid와 공개 평�
 
 ## PhaseCoder와 SPATEX
 
+RSL2019 원배포 아카이브 전체를 두 환경에서 읽고 각각 MD5·SHA-256을 대조했다. 2개 거리, 72개 방위각, 6명, 30문장의 모든 조합에 해당하는 원음 25,920개를 확인했다. 같은 25,919개에서 각각 원음 추론을 완료했고 250 ms 프레임 208,721개의 확률 7,931,398개와 네 종류의 진단용 발화 마스크가 두 환경에서 일치했다. 나머지 `RSL_100_210_F001_30.wav`는 두 번 모두 같은 44.1 kHz 스테레오 파일이었다. 공식 압축 안에는 별도 NOISE 144개와 TSP 144개가 있다. 논문에 명시된 학습 녹음 26,199개와의 차이는 배포 발화만 세면 −279개, 보정 신호까지 세면 +9개다. 이 학습 수치에서 Table 1의 평가 대상이나 프레임을 역산할 수 없다. [배포 파일 전수 대조](evidence/inputs/phase-rsl-complete-corpus-inventory.json) · [원음부터 독립 검산](evidence/inputs/phase-rsl-dev-independent.json) · [데이터 저자 설명](https://bidishasharma.github.io/RSL2019/) · [PhaseCoder 논문](https://proceedings.mlr.press/v306/dementyev26a.html)
+
+같은 양쪽 원음 추론에서 발화를 외부 마스크로 정하고 37개 방위각 중 하나를 채점했을 때 WebRTC 모드 0–3의 MAE는 4.65369°, 4.65143°, 4.44953°, 3.86456°이고 Acc@10은 97.63943%, 97.65282%, 98.38162%, 99.49068%다. 논문 값은 4.33°와 95.54%다. 네 모드의 포함 프레임 수는 각각 160,131, 156,784, 119,626, 34,163개라서 공식 발화 마스크 없이는 지표 차이를 해석하는 데 한계가 있다. 모든 값을 진단표에 보존했다. [마스크·위치별 분모와 실측값](evidence/inputs/phase-rsl-dev-appendix-directions.json)
+
 SPATEX matched 500장면에서 복원한 시드와 공식 테이블 실행기의 기본 배치 8을 사용한 두 원음 평가가 끝났다. CUDA와 CPU의 참조 채널 SI-SNRi는 각각 14.231036 dB와 14.241945 dB로 논문 14.23 dB보다 0.001036 dB와 0.011945 dB 높았다. 저자가 배포한 500행의 개별 점수와 비교한 평균 절대 차이는 각각 0.027818 dB와 0.034836 dB였다. 두 환경 모두 500개의 마이크 수가 저자 목록과 일치한다. 원래 2초 WAV의 동일성을 입증할 자료는 여전히 없다. 같은 조건의 방향 평가기는 기본 정밀도가 달라 테이블 추론 파형을 대신 읽히면 CUDA 두 장면에서 파형 검증이 실패한다. 아래 일곱 지표를 독립적으로 기록했고 기존 방향 지표와 결합해 PASS를 판정하지 않았다. [실행별 영수증·일곱 지표](evidence/inputs/spatex-recovered-table-comparison.json) · [두 평가기의 정밀도 대조](evidence/inputs/spatex-entry-precision-3_var_match.json)
 
 | matched 500장면 | 논문 | CUDA | CPU |

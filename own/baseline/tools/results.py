@@ -640,7 +640,7 @@ if not args.model or 'spatex' in args.model:
                     'spatex-figure2-cpu' if second is not None else '',independent_value=second,checkpoint=variant,notes=note)
 for dataset,cond,metrics,why,path in selected('phasecoder',[
     ('RSL2019 dev','6M, development recordings',{'MAE_deg':4.33,'Acc10_percent':95.54},
-     'Confirmed recording geometry. Exact paper development roster and speech-active frames unverified. A published recording contains only two microphones.','phase-rsl-dev-fractional'),
+     'Both environments inferred all 25,919 usable recordings among 25,920 published speech WAVs. One member is stereo. Paper development roster and speech-active frames unverified.','phase-rsl-dev-fractional'),
     ('RSL2019 test','6M, 80 recordings',{'MAE_deg':11.63,'Acc10_percent':82.31},'All 80 raw recordings inferred in the recording authors’ axes. Four WebRTC diagnostics are available. Exact scorer and speech-active frames unverified.','phase-rsl-fractional'),
     ('LOCATA dev+eval','6M, NAO first 8, tasks 1+2',{'MAE_deg':7.44,'Acc10_percent':86.96},'Official per-recording microphone coordinates used in both raw runs. Released corpus has 16+15 recordings, paper uses 16+14. Population and multi-source frame rule unconfirmed.','phase-locata-tracked'),
     ('LOCATA dev+eval','6M, NAO first 8, task 3',{'MAE_deg':9.85},'8 raw recordings, 743 windows. With tracked input geometry and centroid, 466 valid centers have pooled MAE 12.25812 deg in both environments. Published speech mask and silence rule unverified.','phase-task3-tracked')]):
