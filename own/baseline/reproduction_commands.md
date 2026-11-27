@@ -501,3 +501,15 @@ python tools/verify_dicow_ihm_diarization_pair.py
 ```
 
 첫 명령은 잠긴 revision의 배포 트리와 metadata를 받아 최소 사례를 검산한다. 두 번째는 저장된 전사를 고정하고 두 배포본의 원음 825개와 정답 차이를 전수 대조한다. 세 번째는 완료된 독립 화자 분할에서 AMI IHM-mix 원음 16개, RTTM과 추정 화자 디코더 입력을 검산한다. [MOSS 녹음별 결과](evidence/inputs/moss-evaluation-label-history.json) · [DiCoW 입력 비교](evidence/inputs/dicow-ihm-direct-diarization-pair.json)
+
+## SPATEX 데모, PhaseCoder 원발화 길이, MOSS AliMeeting 12개 대조
+
+```bash
+for scene in fixed matched unmatched; do
+    PRA_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .artifacts/env/spatex/bin/python recipes/spatex_demo_duration.py "$scene"
+done
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/env/phasecoder/bin/python tools/verify_phase_rsl_utterance_generation.py --available-tables
+python tools/verify_moss_ali_chain.py --prefix 12
+```
+
+PhaseCoder는 최초 검산에서 확보한 위치별 스크립트·길이표 목록을 고정한다. MOSS 명령은 양쪽 별도 원음 실행과 각 환경의 12개 녹음 채점 결과를 검산한다. [PhaseCoder 검산 범위](evidence/inputs/phase-rsl-utterance-generation-available.json) · [MOSS 입력·출력·점수](evidence/inputs/moss-alimeeting-first-12-pair.json)

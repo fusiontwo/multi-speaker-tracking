@@ -327,14 +327,19 @@ def build(rows,units):
         if ds.startswith('AISHELL') and m=='moss':
             data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-12-pair.json'])
         if ds=='AliMeeting' and m=='moss':
-            data.append('evidence/inputs/moss-alimeeting-first-11-pair.json')
+            data.append('evidence/inputs/moss-alimeeting-first-12-pair.json')
         if m=='moss' and (ds=='Podcast' or (ds=='Movies' and 'untimed' not in c)):
             data.append('evidence/inputs/moss-evaluation-label-history.json')
         if ds=='NSF-QA eval' and m=='dixtral':
-            data.extend(['evidence/inputs/dixtral-native-qa-progress-900-964.json',
-                         'evidence/inputs/dixtral-native-qa-paired-900.json'])
+            data.extend(['evidence/inputs/dixtral-native-qa-progress-964-1028.json',
+                         'evidence/inputs/dixtral-native-qa-paired-964.json'])
         if m=='spatex':
             data.append('evidence/inputs/spatex-source-export-hashes.json')
+            names={'4ch fixed':'fixed','2–8 matched':'matched','2–8 unmatched':'unmatched'}
+            if c in names:
+                data.append(f'evidence/inputs/spatex-demo-duration-{names[c]}.json')
+            if c=='2–8 unmatched':
+                data.append('evidence/inputs/spatex-unmatched-geometry-roster-500.json')
         if ds.startswith('AISHELL') and m=='diarizen':
             variant='diarizen-v2' if '4-speaker' in c else 'diarizen'
             data.extend('evidence/inputs/'+name+'.json' for name in (
@@ -356,6 +361,7 @@ def build(rows,units):
                 data.append('evidence/inputs/phase-rsl-dev-independent.json')
                 data.append('evidence/inputs/phase-rsl-stereo-coverage-bounds.json')
                 data.append('evidence/inputs/phase-rsl-duration-transfer.json')
+                data.append('evidence/inputs/phase-rsl-utterance-generation-available.json')
         if m=='phasecoder' and ds.startswith('RSL') and c.startswith('6M,'):
             data.append('evidence/inputs/phase-rsl-source-class.json')
         if m=='dixtral' and ds=='LibriSpeechMix 1 speaker':

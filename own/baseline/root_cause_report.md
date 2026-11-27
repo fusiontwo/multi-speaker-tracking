@@ -313,3 +313,11 @@ LibriSpeechMix 단일 화자 2,620개 전체의 FLAC과 LibriSpeech 배포본 �
 
 
 14:56 KST 증거 스냅샷부터 Git에는 바뀐 멤버만 압축해 추가한다. 이전 48MiB 누적 파일은 SHA-256을 고정했다. 첫 증분은 바뀌거나 새로 생긴 574개 멤버, 1,190,768바이트였다. 전체 보관 멤버 64,168개와 외부 출력 17,098개의 SHA-256 검산 및 기존 복원 도구의 데이터 manifest 다섯 개 대조를 마쳤다. 같은 공식 소스의 중복된 읽기 전용 Git pack 3개는 앞뒤 무결성 검증 후 하드링크로 보존해 72,896,512바이트를 회수했다. [파일 색인](evidence/execution-members.json) · [고정 압축 파일 해시](evidence/execution-overlay-base.json) · [원본 Git pack별 SHA-256](evidence/inputs/source-pack-storage-verification.json)
+
+## SPATEX 공개 데모와 2초 평가 장면의 첫 입력 차이
+
+저자 배포 데모의 fixed 000000, matched 000009, unmatched 000002를 같은 원본 FLAC 네 개, 같은 순서와 복원한 장면별 난수 seed로 비교했다. 배포 데이터 로더가 실제로 고른 자르기 시작점과 난수 상태를 기록했다. matched의 표적 음성 시작은 2초 생성에서 8,383샘플, 6초에서 0샘플이었다. unmatched는 각각 7,378샘플과 0샘플이었다. 그 뒤의 배열 생성도 달라졌다. 저자 Git 커밋 `9f9f2b5f`의 2초 결과 CSV는 unmatched 000002에 마이크 4개를 기록하고, 저자 6초 데모는 8채널이다. 세 데모 각각의 첫 마이크에서 가능한 모든 연속 2초 구간 32,001개를 확인해도 복원한 혼합음이나 표적과 정확히 일치한 곳은 없었다. 교정한 unmatched 생성기의 마이크 수는 저자 표 500개와 모두 맞지만 원본 2초 파형은 미확보다. [고정 배열](evidence/inputs/spatex-demo-duration-fixed.json) · [matched](evidence/inputs/spatex-demo-duration-matched.json) · [unmatched](evidence/inputs/spatex-demo-duration-unmatched.json) · [500개 배열 수 검산](evidence/inputs/spatex-unmatched-geometry-roster-500.json)
+
+## PhaseCoder의 RSL2019 위치별 원발화 길이 검산
+
+100 cm 여섯 위치에서 배포본의 해당 위치 자르기 스크립트와 같은 디렉터리에서 확보한 원발화 길이표 23개를 대조했다. 동일 화자에 대해 서로 다른 위치에서 읽은 길이 벡터의 해시는 일치했다. 스크립트의 길이로 계산한 250 ms 창 개수는 비교 가능한 685개 녹음 모두 두 독립 디코더의 실제 창 개수와 같았고, 보존된 원본 네 개에서 샘플 길이까지 일치했다. 마지막 M003 발화는 원 녹음 끝까지 자르므로 길이표 대조에서 제외했다. 이 스크립트가 설명하는 범위는 발화 파일의 양 끝이다. 내부에서 어떤 창을 무음으로 제외했는지와 논문의 점수 집계 방식은 미확인이다. [위치별 파일·해시와 두 환경 실측](evidence/inputs/phase-rsl-utterance-generation-available.json) · [144개 위치로 같은 길이를 전용한 음성 대조](evidence/inputs/phase-rsl-duration-transfer.json)

@@ -52,3 +52,7 @@ LS-EEND의 IEEE 논문 DOI에 대해 Crossref 관계, DataCite 역방향 관련 
 RSL2019 녹음 저자의 배포 페이지에 남은 35개 개정본에서 다운로드 경로 세 곳을 복원했다. 현재 Zenodo 버전 목록은 한 건이며 18,450,132,997바이트 압축 파일의 공개 MD5가 원음 조사 기록과 일치한다. 과거 Dropbox 경로는 오류 HTML을 반환했고 NUS 저장소는 이 장비의 연결 요청을 종료했다. 공개 Hugging Face 후보의 유일한 개정본에는 README와 속성 파일만 있다. 두 설치가 읽은 `RSL_100_210_F001_30.wav`는 RIFF 크기, 채널당 16비트, 4바이트 블록과 실제 데이터가 모두 44.1 kHz 스테레오 98,247프레임에 맞았다. 같은 배포의 대조용 시험 녹음은 6채널로 읽혔다. 해당 개발 발화의 네 마이크 녹음 또는 논문에서 이 파일을 처리한 규칙이 필요하다. 과거 배포본의 내용은 확인할 수 없었다. [공식 배포 페이지](https://bidishasharma.github.io/RSL2019/) · [개정별 주소와 실파일 검증](evidence/inputs/phase-rsl-distribution-history.json)
 
 ArrayDPS Table 7의 PESQ를 대조하려면 3화자 무처리 혼합에서 PESQ가 정의되지 않은 발화를 처리한 코드와 집계 분모가 필요하다. 저자에게 확인할 파일은 인덱스 2123의 세 번째 정답과 2237의 첫 번째 정답이다. 이들에 대해 다른 PESQ 버전·입력 파형을 사용했는지, 실패한 경우 화자·혼합 단위 중 어디에서 집계했는지 확인해야 한다. [원발화 식별자와 자기 비교](evidence/inputs/arraydps-pesq-identity.json) · [검출 실패의 서로 다른 원인](evidence/inputs/arraydps-pesq-vad-trace.json)
+
+## SPATEX 2초 장면의 원본 식별
+
+저자 공개 6초 unmatched 000002는 8채널이고, 같은 번호의 2초 평가 결과표는 4채널이다. fixed·matched·unmatched 세 데모에서 각각 모든 2초 구간을 대조해도 복원한 혼합음 및 표적의 첫 마이크와 정확히 일치하는 구간은 없었다. 필요한 자료는 2초 장면별 혼합음 및 표적의 해시, 또는 동일한 원음을 재생성할 수 있는 원본 구간 오프셋·난수 및 방 시뮬레이터 설정이다. 이 증거는 두 자료의 규격 차이를 확정하지만 원저자가 2초 세트를 별도 배포했는지는 확정하지 않는다. [두 공식 자료와 파형 비교](evidence/inputs/spatex-demo-duration-unmatched.json)

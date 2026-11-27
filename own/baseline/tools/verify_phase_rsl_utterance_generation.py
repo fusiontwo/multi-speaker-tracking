@@ -119,11 +119,16 @@ def compare_positions():
     print(result['checked'], result['frame_count_matches'], result['all_match_positions'], result['F001_phrase30'])
 
 
-def compare(pilot):
+def compare(pilot, available=False):
     inputs = base/'evidence/inputs'
     corpus = root/'docs/rsl2019-archive-members'
+    suffix = '-pilot' if pilot else ('-available' if available else '')
+    target = inputs/f'phase-rsl-utterance-generation{suffix}.json'
+    snapshot = read(target) if available and target.exists() else None
     if pilot:
         scripts = [corpus/'RSL2019/100cm/RSL_100_135/utterance_generation.m']
+    elif available:
+        scripts = [corpus/p for p in snapshot['scripts']] if snapshot else sorted(corpus.rglob('utterance_generation.m'))
     else:
         inventory = read(inputs/'phase-rsl-archive-metadata.json')
         assert inventory['complete_archive_checked']
@@ -140,6 +145,7 @@ def compare(pilot):
     assert indices[0] == indices[1] and len(indices[0]) == 25919
     rows = []
     raw_controls = []
+    tables, missing, value_hashes = {}, [], defaultdict(set)
     for script in scripts:
         folder = script.parent
         script_hash = sha(script)
@@ -153,15 +159,27 @@ def compare(pilot):
             key = speaker[0].lower()+speaker[2:]
             assert f"load('{key}.mat')" in code and f'{key} = length0.*3;' in code
             table = folder/(key+'.mat')
+            relative = str(table.relative_to(corpus))
+            if (snapshot and relative not in snapshot['table_files']) or not table.is_file():
+                if pilot or (snapshot and relative in snapshot['table_files']):
+                    raise FileNotFoundError(table)
+                missing.append(relative)
+                continue
             table_hash = sha(table)
+            tables[relative] = table_hash
             lengths = loadmat(table)['length0']
-            assert lengths.shape == (30,1)
+            assert lengths.shape == (30,1) and np.all(lengths > 0) and np.array_equal(lengths,lengths.astype(np.int64))
+            value_hashes[speaker].add(hashlib.sha256(lengths.astype('<i8').tobytes()).hexdigest())
             for phrase, duration in enumerate(lengths[:,0],1):
                 if speaker=='M003' and phrase==30:
                     continue  # Final cut runs to the end of the long recording.
                 name = folder.relative_to(corpus)/f'{folder.name}_{speaker}_{phrase}.wav'
                 samples = 3*int(duration)+1
                 expected = ((samples+2)//3)//4000  # Polyphase conversion to 16 kHz, then 250 ms windows.
+                # One author WAV is stereo. Its four-channel inference is absent in both installations.
+                if str(name) not in indices[0]:
+                    assert str(name) == 'RSL2019/100cm/RSL_100_210/RSL_100_210_F001_30.wav'
+                    continue
                 digest, decoded_frames = indices[0][str(name)]
                 rows.append((str(name), script_hash, table_hash, samples, expected, decoded_frames, digest))
                 raw = retained/name
@@ -178,7 +196,12 @@ def compare(pilot):
                   probe_rows=len(rows), predicted_250ms_frame_counts_matching_both_decodes=expected_frames_match,
                   rows_sha256=identity, mismatches=[r for r in rows if r[4]!=r[5]], raw_controls=raw_controls,
                   scope='The recording-author code cuts utterances using 16 kHz source lengths at 48 kHz and extracts raw channels 2–5. These cuts describe utterance extent. They do not define which 250 ms evaluation frames contain speech.')
-    target = inputs/('phase-rsl-utterance-generation'+('-pilot' if pilot else '')+'.json')
+    if not pilot:
+        result.update(table_files=tables, tables_unavailable_for_this_check=missing,
+                      length_vector_hashes={k:sorted(v) for k,v in sorted(value_hashes.items())},
+                      metadata_scan_complete=not available)
+    if snapshot:
+        assert snapshot == json.loads(json.dumps(result))
     pending = target.with_suffix('.pending')
     pending.write_text(json.dumps(result, indent=2)+'\n')
     pending.replace(target)
@@ -190,9 +213,10 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--pilot', action='store_true')
+    mode.add_argument('--available-tables', action='store_true', help='Freeze the available original local script/table pairs and compare their own recordings.')
     mode.add_argument('--compare-positions', action='store_true')
     options = parser.parse_args()
     if options.compare_positions:
         compare_positions()
     else:
-        compare(options.pilot)
+        compare(options.pilot, options.available_tables)
