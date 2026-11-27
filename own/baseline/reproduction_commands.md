@@ -164,3 +164,18 @@ p="$r/outputs/phase-locata-tracked"
 "$r/env/data/bin/python" recipes/phasecoder_locata_diagnostic.py "$p" --appendix-grid --microphone-centroid --recorded-clock --challenge-vad-dir "$r/outputs/phase-locata-challenge-clock" --all-source-angles --frame-export "$p/challenge-clock-all-source-angles.npz"
 "$r/env/community/bin/python" tools/verify_phase_overlap_targets.py --acquire
 ```
+
+두 DiariZen 모델의 배포 이력, AISHELL-4의 dscore 오류 시간, RAMC v2 독립 실행 및 MOSS의 전체 길이 요청 대조에 사용한 명령이다. 두 입력 변환본을 교차시키는 AISHELL-4 시험은 이미 보존한 모노 파일을 사용한다. 원래 두 독립 점수는 각 설치가 8채널 원음에서 따로 생성했다.
+
+```bash
+python tools/verify_diarizen_release_history.py
+"$r/env/diarizen-independent/bin/python" tools/diarizen_aishell_error_components.py --pilot
+"$r/env/diarizen-independent/bin/python" tools/diarizen_aishell_error_components.py
+CUDA_VISIBLE_DEVICES= "$r/env/diarizen-independent/bin/python" recipes/diarizen_sox_segment_probe.py --model diarizen-v2 --first-chunk
+"$r/env/diarizen-independent/bin/python" tools/audit_ramc_reference.py --score "$r/outputs/diarizen-v2-independent-ramc" --pilot
+"$r/env/diarizen-independent/bin/python" tools/audit_ramc_reference.py --score "$r/outputs/diarizen-v2-independent-ramc"
+flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/moss/bin/python" recipes/moss_native_serving_probe.py "/dev/shm/moss-serving-pilot-$(id -u)" "$r/outputs/moss-native-serving-full-movie" --full-movie --cutlass --ninja
+"$r/env/moss/bin/python" tools/verify_moss_full_movie_backend.py
+```
+
+위 MOSS 요청의 원본 응답·명령·로그는 `.artifacts/outputs/moss-native-serving-full-movie/`에 있다. 응답 비교 명령만 실행하면 기존 파일을 검산할 수 있다. 새 서버 실행에는 별도의 빈 출력 경로가 필요하다.

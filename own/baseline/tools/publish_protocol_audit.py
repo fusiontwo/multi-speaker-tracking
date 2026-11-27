@@ -21,7 +21,7 @@ reference_commit = 'c4eab7192'
 # The latest committed ledger preceding the requested 10:33 KST reference.
 source_files = {
     'community': ('recipes/community_benchmark.py','community-benchmark-scorer pyannote-scorer-protocol community-der-version-comparison community-checkpoint-publication-history community-first-score-metrics-comparison community-first-score-source-msdwild-01226'),
-    'diarizen': ('recipes/ami.py','diarizen-original-commands'),
+    'diarizen': ('recipes/ami.py','diarizen-original-commands diarizen-checkpoint-publication-history'),
     'dicow': ('recipes/dicow_batches.py','dicow-published-targets dicow-native-batch-order'),
     'nemotron': ('recipes/nemotron.py','nemo-paper-table1 nemo-count-region-matrix nemo-ami-extra-track-attribution nemo-weight-publication-history nemo-paper-source-control-cpu nemo-first-score-card-dependencies nemo-release-source-control-cpu'),
     'lseend': ('tools/verify_lseend_rosters.py','lseend-real-paper-targets lseend-paper-population lseend-ami-release-history lseend-ami-dither-front-end-stages'),
@@ -51,9 +51,9 @@ data_files = {
 failures={
     'community': {'AVA':'The reference and evaluation windows were checked. The remaining full-score difference has no demonstrated upstream cause.',
                   'MSD':'RTTM label serialization was isolated on 01226. The remaining corpus discrepancy is unresolved.'},
-    'diarizen': {'AISHELL':'PCM transformations were tested against the release. The residual difference has no proven author-side source.'},
+    'diarizen': {'AISHELL':'Independent official SoX renders differ by at most two PCM16 units. In L_R004S02C01, the first segment changes powerset decisions with each checkpoint; confusion accounts for most of its DER change. The authors’ actual mono inputs are unknown.'},
     'lseend': {'AMI':'The AMI 8 kHz author files and conversion recipe are unidentified. Controlled SoX dither changes dev speaker decisions.'},
-    'moss': {'Movies':'The two releases share the same 800 raw inputs. Native backend termination and the paper scoring implementation are under investigation.'},
+    'moss': {'Movies':'The 800 raw inputs are shared. The collaborator reducer excludes empty references. Both Transformers runs and SGLang-Omni emitted the same 5,973 characters and 1,703 character errors on the capped clip with the fixed paper prompt and release budget. Author request settings and references remain unverified.'},
     'nemotron': {'AMI Test SDM':'Official region counts and inference logs agree. Per-recording publication predictions are unavailable.',
                  'NOTSOFAR1 SC':'Official region counts agree with native logs. The source of the published difference is unresolved.',
                  'NOTSOFAR1 MHM':'The 160 local records use 80 distinct headset mixtures. Author per-device mixture identity remains unverified.',
@@ -241,6 +241,8 @@ def build(rows,units):
             dataset='verified_public_input'
         if m in ('lseend','diarizen') and ds.startswith('AMI') and status!='PASS':
             dataset='verified_source_roster'
+        if m=='diarizen' and ds.startswith('AISHELL'):
+            dataset='verified_source_roster'
         refs=list(dict.fromkeys(p for r in metric_rows for k in ('evidence','independent') if (p:=evidence_path(r[k]))))
         commands=set()
         for p in refs:
@@ -266,6 +268,11 @@ def build(rows,units):
             data=['evidence/inputs/nemo-count-region-matrix.json'] if m=='nemotron' else (
                 ['evidence/inputs/moss-alimeeting-source-to-input.json'] if m=='moss' else ['evidence/inputs/diarizen-alimeeting-pair.json'])
         if ds.startswith('AISHELL') and m=='moss': data+=['locks/moss-aishell.json']
+        if ds.startswith('AISHELL') and m=='diarizen':
+            variant='diarizen-v2' if '4-speaker' in c else 'diarizen'
+            data.extend('evidence/inputs/'+name+'.json' for name in (
+                variant+'-aishell-independent', variant+'-sox-dither', 'diarizen-aishell-error-components-full',
+                'diarizen-v2-sox-powerset-first-chunk' if variant=='diarizen-v2' else 'diarizen-sox-powerset'))
         if m=='lseend' and ds=='AMI eval': split='test'
         if m=='lseend' and ds=='AMI dev': data+=['locks/ami-dev-ihm.json']
         if m=='phasecoder' and ds.startswith('LOCATA') and 'task 3' not in c: data=['evidence/inputs/phase-static-tracked-geometry.json']
@@ -298,6 +305,7 @@ def build(rows,units):
         if m=='moss' and ds=='Movies':
             settings['annotation_scope']='Same 800 raw inputs in both reference versions, one shared publication cell per metric. Keep condition IDs separate.'
             settings['reducer_audit']='evidence/inputs/moss-normalized-release-movies.json'
+            settings['matched_full_request']='evidence/inputs/moss-native-full-movie-comparison.json'
         if m=='phasecoder' and ds.startswith('RSL'): settings['implementation']='recipes/phasecoder_rsl_dev.py' if 'dev' in ds else 'recipes/phasecoder_rsl.py'
         if m=='dicow':
             settings['speaker_order_source']='evidence/inputs/dicow-native-batch-order.json'

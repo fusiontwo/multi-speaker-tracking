@@ -36,6 +36,16 @@ GitHub에도 2025년 8월 14일 평가표를 갱신한 커밋이 있다. MSDWild
 
 점수 발표일과 4.0.0 정식 배포 Git의 `uv.lock`은 SHA-256까지 일치했다. 여기서 `pyannote.metrics 4.0.0rc1`의 실행 의존성 15종을 복원하니 `metrics.types`의 미선언 import가 실패했다. 동일 lock의 `typing-extensions 4.12.2`를 추가해 총 16개 wheel을 검증했다. 01226을 먼저 통과한 뒤 5개 전체 분할 816개를 채점한 결과, 현재 채점기 대비 모든 녹음의 DER 구성요소 차이가 0이었다. [16개 wheel과 해시](evidence/inputs/community-first-score-metrics-lock.json) · [5개 분할 대조](evidence/inputs/community-first-score-metrics-comparison.json)
 
+## DiariZen
+
+Table VIII의 두 행에 대응하는 Hub 저장소의 리비전 31개와 5개를 검사했다. 모델 파일, TOML, PLDA 및 x-vector 변환 파일과 8개 DER을 함께 대조했다. 2025년 11월 19일 원래 모델 경로의 `6eed7743`에는 이미 4화자용 가중치가 올라갔지만 카드는 2화자 점수를 담고 있었다. 후속 `7030f2c7`에서 점수표가 바뀌었고 12월에는 기존 경로에 2화자 모델이 복원됐다. 현재 두 고정 리비전은 각각 논문의 행과 일치한다. 공식 모델 생성자의 기본값은 청크당 4명·프레임당 2명이고, v2 TOML은 둘 다 4명으로 지정한다. 아래 원음 시험에서도 분류기 차원이 각각 11과 16이었다. [공식 배포 이력과 파일별 해시](evidence/inputs/diarizen-checkpoint-publication-history.json) · [논문 Table VIII](https://arxiv.org/abs/2506.18623v3) · [공식 모델 생성자](https://github.com/BUTSpeechFIT/DiariZen/blob/844f5555b0a98acd0931511fc641a8c5b8ba92c7/diarizen/models/eend/model_wavlm_conformer.py)
+
+AISHELL-4에서 두 설치가 같은 원본 20개를 저자의 SoX 명령으로 모노 변환했다. dither 때문에 녹음 20개 모두 두 변환본이 달랐고 샘플별 진폭 차이는 최대 PCM16의 두 단위였다. `L_R004S02C01`에서 같은 CPU 모델에 두 입력을 넣으면 2화자 모델은 첫 16초 청크의 프레임 178에서, v2는 프레임 353에서 최초 powerset 결정이 바뀌었다. v2에서는 799프레임 중 하나가 바뀌었고 두 클래스의 logit 차이가 +0.038958에서 −0.007757로 역전됐다. [저자가 명시한 SoX 명령](https://github.com/BUTSpeechFIT/DiariZen/blob/6e2234d2a6f889a3de27197556320b8d1e1441f4/README.md) · [PCM 대조](evidence/inputs/diarizen-v2-sox-dither.json) · [기본 모델의 전체 회의 교차 추론](evidence/inputs/diarizen-sox-crossover-cpu.json) · [v2 첫 청크의 두 원본 분류기 출력](evidence/inputs/diarizen-v2-sox-powerset-first-chunk.json)
+
+공식 dscore에서 20개 회의별 오류 시간을 검산했다. 두 체크포인트 각각의 A·B 실측 DER 40개와 전체 DER 두 개를 복원했다. 기본 모델의 총 혼동 시간은 B에서 68.333초 늘었고 그중 62.911초가 위 회의에서 발생했다. 전체 DER은 9.824087%에서 9.984116%로 바뀌었다(공개 9.8%). v2에서는 같은 회의의 혼동 시간이 64.085초 줄었고 다른 회의가 일부 상쇄해 전체 혼동 시간이 41.052초 줄었다. v2 전체 DER은 10.011367%와 9.906003%였다(공개 10.1%). 두 경우 모두 독립 실행 B가 사전 오차 0.10%p를 넘었다. 이 대조로 두 실측의 차이가 생긴 곳을 확인했다. 논문 평가에 사용된 모노 파일이나 그 해시는 두 모델 저장소의 조사 대상 리비전에서 찾지 못했다. [공식 채점기의 회의별 분자·분모](evidence/inputs/diarizen-aishell-error-components-full.json) · [기본 체크포인트의 녹음별 대조](evidence/inputs/diarizen-aishell-independent.json) · [v2의 녹음별 대조](evidence/inputs/diarizen-v2-aishell-independent.json)
+
+13:45 KST에 v2 독립 환경이 RAMC 원음 43개에서 측정을 마쳤다. 배포처 RTTM에서 두 환경 모두 DER 11.474359%이며 공개 11.0%보다 0.474359%p 높다. UEM을 고정하고 대화 참가자만 포함한 진단에서는 두 환경 모두 10.996017%였다. 저자가 미식별 표식을 어떻게 처리했는지 확인할 자료가 없어 기존 기준을 유지했다. [환경 A의 양쪽 reference 채점](evidence/inputs/diarizen-v2-ramc-label-control-full.json) · [환경 B의 양쪽 reference 채점](evidence/inputs/diarizen-v2-independent-ramc-label-control-full.json)
+
 ## MOSS-Transcribe-Diarize
 
 논문 Appendix A.2 정규화를 적용한 뒤 빈 정답을 집계하는 방식을 비교했다. 이전 구현은 빈 정답에 생성한 글자를 CER 분자에 포함했다. 공개 협력자 scorer는 해당 문항을 제외한다. 합성 8건으로 화자 순열, 화자 병합, 단어의 화자 경계 이동, 정규화와 삽입 오류를 검증했다. 두 환경의 Movies 전사 800건씩에 양쪽 reducer를 적용했다. 시간 표시 정답의 빈 문항 16건 중 두 문항에서 생성된 15글자가 CER 차이 전부를 설명한다. 기존값·새 진단값을 함께 보존했다. 공개 협력자 구현의 ΔCER는 cpCER 계산 가능 문항의 CER을 빼며, 논문의 Δcp 정의와 모집단이 달라질 수 있다. [코드](recipes/moss_text_scoring.py) · [합성 검증](evidence/inputs/moss-normalized-release-controls.json) · [원본별 결과 및 정답 버전 비교](evidence/inputs/moss-normalized-release-movies.json)
@@ -47,6 +57,8 @@ GitHub에도 2025년 8월 14일 평가표를 갱신한 커밋이 있다. MSDWild
 | Δcp (%p) | 6.40 | 7.66652 | 7.69035 | +1.29035%p |
 
 어휘 오류와 화자 귀속 오류가 모두 남았다. 빈 정답 처리는 cpCER 격차를 설명하지 않는다. 생성 backend의 중단, 원 논문의 Movies 주석 및 corpus reducer 전체의 일치 여부는 미해결이다. 새 열은 저장된 전사에 대한 채점 실험이다.
+
+같은 8초 원음 `val_000145`에 논문 Appendix A.1의 Movies prompt, 공개 가중치, greedy 요청 및 5,120토큰 한도를 고정했다. 협력자가 검증한 SGLang-Omni 소스에서 전체 요청을 실행한 결과, 189.18초 뒤 받은 5,973글자가 Transformers의 두 독립 원음 실행과 마지막 글자까지 일치했다. 두 reference 모두 이 녹음의 정답은 42자이고 CER·cpCER 오류 수는 각각 1,703개였다. 공개 서버의 응답에는 원음 길이와 텍스트가 있어 종료 토큰 자체는 확인할 수 없다. 이 녹음에서 오직 backend만 교체하면 오류 수 변화는 0이다. 나머지 799개를 고정하면 이 녹음이 완전히 맞더라도 전체 cpCER 하한은 13.1499%로 논문의 12.76%를 초과한다. [전체 원음 요청과 오류 수](evidence/inputs/moss-native-full-movie-comparison.json) · [나머지 799개의 오류 수와 하한](evidence/inputs/moss-movies-error-counts.json)
 
 ## PhaseCoder와 SPATEX
 
@@ -137,7 +149,7 @@ Dixtral 환경 A가 그룹 01216의 두 번째 배치에서 GPU 메모리 356 Mi
 | Model | Total | Measured | Independent | Previous PASS | Current PASS | New PASS | Revoked PASS | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | community | 12 | 8 | 6 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
-| diarizen | 16 | 14 | 11 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
+| diarizen | 16 | 14 | 12 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | dicow | 20 | 1 | 1 | 1 | 1 | 0 | 0 | PARTIALLY_REPRODUCED |
 | nemotron | 32 | 24 | 24 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
@@ -146,7 +158,7 @@ Dixtral 환경 A가 그룹 01216의 두 번째 배치에서 GPU 메모리 356 Mi
 | dixtral | 10 | 1 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 59 | 50 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 59 | 51 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
 
 엄격한 통과율은 13.42%다. ArrayDPS를 제외한 9종은 20/131(15.27%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
 

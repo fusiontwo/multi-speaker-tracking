@@ -14,6 +14,8 @@
 | ArrayDPS SMS-WSJ Tables 1/6 | 공식 SMS-WSJ 메타데이터·설명, test_eval92 방 목록과 RIR, ArrayDPS 저자의 공개 예시, WSJ0 배포 및 공개 대체 경로 조사. [취득 조사](evidence/ARRAYDPS.md) · [원 예시 파형·채점 체인](evidence/inputs/arraydps-sms-demo-chain.json) | 원본 si_et_20 333발화 또는 1,332개 test_eval92 관측·early/tail 정답 쌍. 현재 전체 자산 접근 경로가 없고 공개 데모 다섯 방만 원음 대조가 가능하다. MERL spatialized WSJ0-2/3Mix 6,000건은 별도 벤치마크로 복원했다. |
 | Community-1·DiariZen·Nemotron·LS-EEND·Dixtral 라이선스 분할 | DIHARD II/III, CALLHOME Part 2, REPERE phase 2, Ego4D dev, Mixer 6 CH4의 조직위와 LDC/ELRA 배포를 확인했다. [배포 카탈로그와 필요한 패키지](evidence/ACCESS.md) | 해당 라이선스·자격 증명과 전체 원음·공식 annotation. 공개 예시만 있는 DIHARD의 전 분할 값을 등록하지 않았다. |
 
+DiariZen AISHELL-4에서는 저자의 모노 변환 명령을 최초로 기록한 Git 커밋과 두 Hub 저장소의 총 36개 리비전을 확인했다. 원본과 같은 모노 파일을 식별할 SHA-256, 또는 실제 SoX 빌드·dither 실행 조건이 필요하다. 두 가중치에서 같은 8채널 원본의 서로 다른 정상 변환본이 첫 청크의 화자 결정을 바꿨다. [최초 공식 변환 명령](https://github.com/BUTSpeechFIT/DiariZen/blob/6e2234d2a6f889a3de27197556320b8d1e1441f4/README.md) · [공식 배포 이력](evidence/inputs/diarizen-checkpoint-publication-history.json)
+
 Community-1·DiariZen의 RAMC는 원 데이터의 대화 참가자 두 명과 배포 변환기가 추가로 기록한 G00000000 처리 규칙에 대한 확인이 남았다. 양쪽 reference를 보존했다. [공식 변환기와 label 대조](evidence/inputs/ramc-native-publisher-reference.json)
 
 DiariZen 저장소의 main과 develop을 포함한 111개 커밋에서 파일 경로 전체와 실험 스크립트·설명서 77개 경로의 171개 버전을 확인했다. RAMC에 대한 언급은 README와 모델 라이선스에 있었다. 제1저자와 연구실의 데이터 준비·RTTM 도구 저장소 다섯 곳도 조사했다. 실제 시험 녹음 43개·20.644시간·참가자 86명은 논문 Table I의 반올림 통계와 일치한다. 저자가 `G00000000`의 잡음·웃음 구간을 평가 때 제외했는지를 식별할 43개 참조 RTTM 또는 변환 옵션이 남아 있다. [커밋·파일·공식 저장소별 조사 기록](evidence/inputs/diarizen-ramc-protocol-history.json)

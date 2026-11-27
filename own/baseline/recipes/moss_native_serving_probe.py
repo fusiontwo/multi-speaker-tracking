@@ -29,7 +29,43 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def run(runtime, destination, cutlass=False, ninja=False, full_movie=False):
+def compare_ci_requests(client, endpoint, audio, form, destination):
+    """Change the budget field and then the prompt following the published collaborator CI request."""
+    ci = read(inputs/'moss-serving-comparison.json')
+    cohort = ci['cohorts']['movies']
+    assert cohort['ci_requested_max_new_tokens'] is None and cohort['ci_default_instruction']=='timestamps'
+    assert cohort['raw_instruction']=='movies' and ci['ci_default_temperature']==float(form['temperature'])
+    normal = audio.with_name('val_000001.flac')
+    rows = []
+    for wave in (audio,normal):
+        baseline = root/'outputs/moss-movies-paper'/(wave.stem+'.json')
+        prior = read(baseline)
+        assert sha(wave)==prior['input_sha256'] and prior['generation']['max_new_tokens']==5120
+        if wave==normal:
+            second = read(root/'outputs/moss-movies-independent'/baseline.name)
+            assert second['input_sha256']==sha(wave) and prior['raw_text']==second['raw_text']
+            assert second['generation']['generated_tokens']<ci['ci_unset_short_request_floor_tokens']
+        for instruction in ('paper','ci_default'):
+            request = {k:v for k,v in form.items() if k!='max_new_tokens'}
+            if instruction=='ci_default':
+                del request['prompt']
+            started = time.monotonic()
+            with wave.open('rb') as stream:
+                reply = client.post(endpoint+'/v1/audio/transcriptions', data=request,
+                                    files={'file':(wave.name,stream,'audio/flac')}, timeout=(5,600))
+            path = destination/(wave.stem+'-'+instruction+'.json')
+            path.write_bytes(reply.content)
+            reply.raise_for_status()
+            decoded = reply.json()['text']
+            rows.append(dict(wave=wave.name, audio_sha256=sha(wave), instruction=instruction, form=request,
+                             request_seconds=time.monotonic()-started, response_file=path.name, response_sha256=sha(path),
+                             hf_control_sha256=sha(baseline), common_hf_characters=len(os.path.commonprefix([prior['raw_text'],decoded])),
+                             serving_characters=len(decoded), hf_characters=len(prior['raw_text'])))
+            (destination/'requests.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
+    return dict(complete_requests=len(rows),requests_sha256=sha(destination/'requests.json'))
+
+
+def run(runtime, destination, cutlass=False, ninja=False, full_movie=False, ci_controls=False):
     proof = read(inputs / 'moss-movies-prefix-current.json')
     source = read(inputs / 'moss-serving-ci-sources.json')
     checkout = root / 'src' / ('sglang-omni-' + source['revision'][:12])
@@ -46,7 +82,7 @@ def run(runtime, destination, cutlass=False, ninja=False, full_movie=False):
     max_tokens=proof['generated_tokens']
     context_length=4096
     movie_control={}
-    if full_movie:
+    if full_movie or ci_controls:
         prefix=root/'outputs/moss-native-serving-prefix-compiled'
         success=read(prefix/'completed.json')
         assert success['identical_text'] and sha(prefix/'response.json')==success['response_sha256']
@@ -60,6 +96,12 @@ def run(runtime, destination, cutlass=False, ninja=False, full_movie=False):
         context_length=8192
         assert max_tokens==5120 and max_tokens+proof['prompt_len']<context_length
         movie_control=dict(prefix_receipt_sha256=sha(prefix/'completed.json'),full_raw_control_sha256=sha(baseline))
+    if ci_controls:
+        parent = root/'outputs/moss-native-serving-full-movie'
+        success = read(parent/'completed.json')
+        assert sha(parent/'response.json')==success['response_sha256'] and success['identical_text']
+        assert read(parent/'response.json')['text']==expected
+        movie_control.update(full_native_control_sha256=sha(parent/'completed.json'),request_controls='budget then prompt')
     environment = serving_environment(runtime, with_cutlass=cutlass, with_ninja=ninja)
     if ninja:
         # Limit concurrent compiler memory on the shared evaluation machine.
@@ -108,6 +150,11 @@ def run(runtime, destination, cutlass=False, ninja=False, full_movie=False):
             else:
                 raise TimeoutError('Local one-request serving startup exceeded 900 seconds.')
             ready = time.monotonic()
+            if ci_controls:
+                result=compare_ci_requests(client,endpoint,audio,form,destination)
+                (destination/'completed.json').write_text(json.dumps(result,indent=2)+'\n')
+                print(result,flush=True)
+                return
             with audio.open('rb') as file:
                 answer = client.post(endpoint+'/v1/audio/transcriptions', data=form,
                                      files={'file':(audio.name,file,'audio/flac')}, timeout=(5,1800 if full_movie else 600))
@@ -137,6 +184,8 @@ if __name__ == '__main__':
     parser.add_argument('destination',type=Path)
     parser.add_argument('--cutlass',action='store_true')
     parser.add_argument('--ninja',action='store_true')
-    parser.add_argument('--full-movie',action='store_true',help='Compare the full 5,120-token Movies request on the same original audio.')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--full-movie',action='store_true',help='Compare the full 5,120-token Movies request on the same original audio.')
+    mode.add_argument('--ci-controls',action='store_true',help='Isolate the collaborator CI request on the capped clip and a normal control.')
     args = parser.parse_args()
-    run(args.runtime.resolve(), args.destination.resolve(), args.cutlass, args.ninja, args.full_movie)
+    run(args.runtime.resolve(), args.destination.resolve(), args.cutlass, args.ninja, args.full_movie, args.ci_controls)
