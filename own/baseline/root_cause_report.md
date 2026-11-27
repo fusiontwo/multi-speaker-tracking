@@ -133,6 +133,10 @@ SPATEX의 초기 저자 배포에 보존된 학습 구성 두 개는 활동 손�
 
 ## LS-EEND와 나머지 모델
 
+LS-EEND 논문 Table VII의 같은 행에서 일반 DER과 정답 발화 구간(oracle SAD) 적용 DER을 읽어 두 지표의 변화량을 검산했다. 개발 18회와 평가 16회의 원음 SHA-256, 각 환경의 posterior와 마스크 해시를 대조했다. 공식 함수의 두 동작을 나누어 동일한 화자 확률에 적용했다. 무음의 예측 제거만으로 dev/test DER은 1.8958/1.3938%p, 놓친 발화 프레임의 최상위 화자 복구만으로 1.7504/2.2214%p 개선됐다. 두 동작을 함께 적용한 개선 폭은 3.6461/3.6152%p로 논문의 4.23/4.10%p보다 0.5839/0.4848%p 작았다. 별도의 SoX 입력에서도 개선 폭은 3.6660/3.6110%p로 차이가 남았다. 두 환경의 전체 원시 추론에 대한 일반·oracle 채점 구성요소를 모두 재현했다. 저자의 중간 출력과 원래 8 kHz 변환본을 확보하지 못해 남은 차이가 발생한 첫 단계는 확정할 수 없다. [최소 샘플](evidence/inputs/lseend-oracle-effect-pilot.json) · [34회 원음·환경별 해시와 오류 분해](evidence/inputs/lseend-oracle-effect.json)
+
+진단 코드 검증 과정에서 같은 구간을 두 화자가 공유할 때 좌표를 Python 정수로 바꾸면 pyannote의 기본 track 하나가 덮어써지는 사례를 확인했다. 저자의 torch scalar 좌표를 쓰면 두 track이 유지된다. EN2002a에서 원래 진단이 누락한 100 ms 화자 프레임 5개를 바로잡자, 독립적으로 집계한 confusion·false alarm·miss와 정답 시간이 기존 공식 채점과 일치했다. 저자가 배포한 CPython 3.9 bytecode의 오프라인 데이터셋 초기화와 전체 레이블 생성 함수도 최초 배포와 고정 버전 소스 양쪽에 일치했다. 기존 A/B DER과 PASS 판정에는 변동이 없다. [동일 구간 대조 실험](tools/verify_lseend_sad_effect.py) · [배포 bytecode 대조](evidence/inputs/lseend-official-compiled-evaluation.json)
+
 DiCoW AMI IHM에서 환경 A가 교정된 추정 화자 입력으로 16개 회의 전체를 마쳤다. EMMA scorer와 공식 디코더 양쪽에서 tcpWER 15.255633%, 오류 13,711개, 정답 89,875단어로 공개 15.2%와 +0.055633%p 차이다. 이전 매핑으로 완료한 회의는 EN2002a·b 두 개다. 이 두 원음에서 `-1`에 매핑됐던 추정 화자에서 복원된 단어는 21개·19개다. 두 회의 총삽입은 505→545, 치환은 982→981, 삭제는 1,412개로 같았다. 교정 전 두 회의의 결과와 교정 후 전체 16회의 결과를 서로 다른 모집단으로 표시했다. [교정 전후 동일 두 회의](evidence/inputs/dicow-direct-ihm-primary-prefix-2.json) · [공식 전체 EMMA 채점](evidence/inputs/dicow-ami-ihm-diar-direct-ctc-native-all-emma-score.json)
 
 DiCoW의 원본 혼합음 19,860개에서 공개 EMMA 정답의 세션 순서와 동결한 입력 순서를 각각 공식 두 화자 배치에 적용했다. LibriSpeechMix 2인 2,620개와 Libri2Mix clean·noisy 각 3,000개의 정답 화자 조건에서는 항상 한 혼합음의 두 화자가 유일한 배치다. 세 조건 모두 네이티브 dataset의 실제 인덱싱 결과 8,620배치까지 일치했다. 이 세 조건에는 저자 파일의 원래 *세션 간* 순서를 모르더라도 배치 구성의 모호성이 없다. 추정 화자는 녹음마다 수가 바뀐다. Libri2Mix noisy·clean의 경우 두 순서 사이에 배치 구성이 다른 사례가 1,703개와 919개였다. 공개 정답의 행 순서만으로는 원래 디코딩 순서를 확정할 수 없다. [일곱 분할과 두 화자 조건의 배치 검산](evidence/inputs/dicow-mixture-pair-membership.json)

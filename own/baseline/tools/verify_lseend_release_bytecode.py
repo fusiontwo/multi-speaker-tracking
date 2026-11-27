@@ -50,6 +50,7 @@ def main():
     revision = json.loads((base / 'locks/sources.json').read_bytes())['lseend']['commit']
     files = {'datasets/feature': ['stft','transform','get_labeledSTFT','get_frame_labels','splice','subsample'],
              'datasets/kaldi_data': ['load_wav','KaldiData.load_wav','load_segments','KaldiData.__init__'],
+             'datasets/diarization_dataset': ['KaldiDiarizationDataset.__getfulllabel__','KaldiDiarizationDataset.__init__'],
              'datasets/diarization_dataset_on_the_fly': ['KaldiDiarizationDataset.__getitem__','KaldiDiarizationDataset.__init__'],
              'train/oln_tfm_enc_dec_spk_pit_on_the_fly': ['SpeakerDiarization.test_step']}
     results = []

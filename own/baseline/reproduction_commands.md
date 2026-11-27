@@ -65,6 +65,14 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/lseend/bin/python" recipes/lsee
 python tools/verify_spatex_recovered_tables.py
 ```
 
+LS-EEND의 AMI 개발·평가 분할에서 정답 발화 구간 적용 효과를 검산한 명령이다. 저장된 두 환경의 공식 추론과 새로 계산한 회의별 점수 구성요소를 대조한다. [전체 34개 회의 결과](evidence/inputs/lseend-oracle-effect.json)
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/env/lseend/bin/python tools/verify_lseend_sad_effect.py --pilot
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/env/lseend/bin/python tools/verify_lseend_sad_effect.py
+.artifacts/staging/lseend-upstream-python/cpython-3.9.25-linux-x86_64-gnu/bin/python3.9 tools/verify_lseend_release_bytecode.py
+```
+
 MOSS serving 환경 복원에서는 설치된 배포판의 METADATA·WHEEL과 각 RECORD의 파일 길이·해시를 확인한다. 설치 임시 파일은 지정한 런타임 디렉터리에 생성된다. 재부팅 후 보존된 86개 배포판의 검사 결과를 기록했다. [파일 검산](evidence/inputs/moss-serving-postboot-package-recovery.json)
 
 ```bash

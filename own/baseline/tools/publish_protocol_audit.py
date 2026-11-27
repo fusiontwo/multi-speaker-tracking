@@ -312,7 +312,7 @@ def build(rows,units):
             data=['evidence/inputs/nemo-count-region-matrix.json'] if m=='nemotron' else (
                 ['evidence/inputs/moss-alimeeting-source-to-input.json'] if m=='moss' else ['evidence/inputs/diarizen-alimeeting-pair.json'])
         if ds.startswith('AISHELL') and m=='moss':
-            data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-10-pair.json'])
+            data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-11-pair.json'])
         if ds=='AliMeeting' and m=='moss':
             data.append('evidence/inputs/moss-alimeeting-first-10-pair.json')
         if ds=='NSF-QA eval' and m=='dixtral':
@@ -343,6 +343,7 @@ def build(rows,units):
             data.append('evidence/inputs/phase-rsl-source-class.json')
         if m=='dixtral' and ds=='LibriSpeechMix 1 speaker':
             data.append('evidence/inputs/dixtral-lsmix1-references-256.json')
+            data.append('evidence/inputs/dixtral-asr-group-cost.json')
         if m=='phasecoder' and '1.5M' in c:
             data.append('evidence/inputs/phase-weights-all-trees.json')
         config_files=protocol_configs(m,ck,ds,c,source['commit'])
@@ -443,6 +444,8 @@ def build(rows,units):
                        'Identity of the original two-second WAVs remains unverified.')
         if m=='lseend' and ds.startswith('AMI'):
             settings['audio']='8 kHz mono; author resampling filter and original renders unresolved'
+            data.extend(['evidence/inputs/lseend-oracle-effect.json',
+                         'evidence/inputs/lseend-official-compiled-evaluation.json'])
         if m=='arraydps' and ds.startswith('Spatialized'):
             storage_report='evidence/inputs/arraydps-residual-storage-projection.json'
             storage=read(base/storage_report)

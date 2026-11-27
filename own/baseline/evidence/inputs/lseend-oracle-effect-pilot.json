@@ -1,0 +1,396 @@
+{
+  "source_commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+  "source_sha256": {
+    "sad_post_process.py": {
+      "released_sha256": "e64b88884e3a0560e08faff9eb9af69eb76d306dcd7f2076e9c47dda312bc075",
+      "installed_sha256": "05a34490f400a425d0e536b4bba20e856e1eb18d1c75dec0ad50e08ea18849a8"
+    },
+    "metrics.py": {
+      "released_sha256": "4979bcaa4b6bf47b13cfd3221ecc522f3a560493897eb4a70fdc95ae7dca291f",
+      "installed_sha256": "4979bcaa4b6bf47b13cfd3221ecc522f3a560493897eb4a70fdc95ae7dca291f"
+    },
+    "datasets/feature.py": {
+      "released_sha256": "0255994adbb2cd434cbf1e38dd5a69085fd69516e8281ab6227fc3cefbce4f46",
+      "installed_sha256": "0255994adbb2cd434cbf1e38dd5a69085fd69516e8281ab6227fc3cefbce4f46"
+    }
+  },
+  "table_VII_pdf_sha256": "9c3032333f7cbf520ea5b0e8c685e4a7845e2f9923692276970d05c583a8f998",
+  "sad_patch_sha256": "0afbb8e7a4f7ed8c4017eb6404e98c636b0f25898352feb507b4dda1ca58d6d0",
+  "coincident_track_control": {
+    "torch": 2,
+    "int": 1
+  },
+  "scope": "Paired interventions on saved raw-inference posteriors. Removal and fill independently use the same official oracle mask. No author per-meeting results available.",
+  "splits": {
+    "dev": {
+      "kaldi_sha256": {
+        "reco2dur": "e4711c1466a2f21675ca438772b0f02ff90ddf0a7c8f5cc47a1c7bba037daa5c",
+        "segments": "4904f1f42529c52119a5c3f9afb22aa7b2485443a1898b405fccf805e4818de6",
+        "utt2spk": "5f0bc721c556fed12a8f85597acea9d5d336cc0a489786da232204609d630522"
+      },
+      "audio_manifest_sha256": "2968a2baeb41cf61391e6b32dc18c80f86951eb3008cde6a4c3d7b12461ea450",
+      "recordings": {
+        "ES2011a": {
+          "audio_sha256": "130bc4218891a5b4cdbedcd716c94cd062f6ea13b2c19b77fe9d82e4023e1c78",
+          "native_posterior_sha256": "6a60ccdca68b9bb42c4a94818d9b38b1c7d9388cf65e5431365b1a6b36d86375",
+          "independent_posterior_sha256": "6a60ccdca68b9bb42c4a94818d9b38b1c7d9388cf65e5431365b1a6b36d86375",
+          "native_sad_sha256": "dc8e05cccdf4b8d9a3546f0e67d94abd55bbd2bdda9200a97b1ab3a25ab5f1ca",
+          "independent_sad_sha256": "dc8e05cccdf4b8d9a3546f0e67d94abd55bbd2bdda9200a97b1ab3a25ab5f1ca",
+          "sox_source_receipt_sha256": "a639861fd67b8108343c2e672ee149067ccdab117d7adcedbf068e8d85d60343",
+          "sox_sad_receipt_sha256": "8c6196dd2b2c8953033ea9b7e094624dee4d19e9989dce08c7c1ec73878cc831",
+          "samples_100ms": 11138,
+          "fine_label_sha256": "b92da1d3437e8eefa5f89740f1841002ff23f59f684cfa76fa4316067ad7e3ed",
+          "variants": {
+            "baseline": {
+              "removed_speaker_frames": 109,
+              "filled_speech_frames": 477,
+              "scores": {
+                "raw": {
+                  "total": 93828,
+                  "correct": 81398,
+                  "confusion": 3145,
+                  "false alarm": 3517,
+                  "missed detection": 9285
+                },
+                "suppress_only": {
+                  "total": 93828,
+                  "correct": 81310,
+                  "confusion": 3130,
+                  "false alarm": 2530,
+                  "missed detection": 9388
+                },
+                "fill_only": {
+                  "total": 93828,
+                  "correct": 84532,
+                  "confusion": 4641,
+                  "false alarm": 3657,
+                  "missed detection": 4655
+                },
+                "oracle": {
+                  "total": 93828,
+                  "correct": 84444,
+                  "confusion": 4626,
+                  "false alarm": 2670,
+                  "missed detection": 4758
+                }
+              }
+            },
+            "sox": {
+              "removed_speaker_frames": 104,
+              "filled_speech_frames": 504,
+              "scores": {
+                "raw": {
+                  "total": 93828,
+                  "correct": 81067,
+                  "confusion": 3151,
+                  "false alarm": 3342,
+                  "missed detection": 9610
+                },
+                "suppress_only": {
+                  "total": 93828,
+                  "correct": 80984,
+                  "confusion": 3136,
+                  "false alarm": 2400,
+                  "missed detection": 9708
+                },
+                "fill_only": {
+                  "total": 93828,
+                  "correct": 84243,
+                  "confusion": 4866,
+                  "false alarm": 3491,
+                  "missed detection": 4719
+                },
+                "oracle": {
+                  "total": 93828,
+                  "correct": 84160,
+                  "confusion": 4851,
+                  "false alarm": 2549,
+                  "missed detection": 4817
+                }
+              }
+            }
+          }
+        }
+      },
+      "aggregate": {
+        "baseline": {
+          "components": {
+            "raw": {
+              "total": 93828,
+              "correct": 81398,
+              "confusion": 3145,
+              "false alarm": 3517,
+              "missed detection": 9285
+            },
+            "suppress_only": {
+              "total": 93828,
+              "correct": 81310,
+              "confusion": 3130,
+              "false alarm": 2530,
+              "missed detection": 9388
+            },
+            "fill_only": {
+              "total": 93828,
+              "correct": 84532,
+              "confusion": 4641,
+              "false alarm": 3657,
+              "missed detection": 4655
+            },
+            "oracle": {
+              "total": 93828,
+              "correct": 84444,
+              "confusion": 4626,
+              "false alarm": 2670,
+              "missed detection": 4758
+            }
+          },
+          "DER_percent": {
+            "raw": 16.995992667434027,
+            "suppress_only": 16.03785650338918,
+            "fill_only": 13.805047533785224,
+            "oracle": 12.846911369740376
+          },
+          "improvement_pp": {
+            "suppress_only": 0.9581361640448485,
+            "fill_only": 3.1909451336488033,
+            "oracle": 4.149081297693652
+          },
+          "interaction_pp": 0.0
+        },
+        "sox": {
+          "components": {
+            "raw": {
+              "total": 93828,
+              "correct": 81067,
+              "confusion": 3151,
+              "false alarm": 3342,
+              "missed detection": 9610
+            },
+            "suppress_only": {
+              "total": 93828,
+              "correct": 80984,
+              "confusion": 3136,
+              "false alarm": 2400,
+              "missed detection": 9708
+            },
+            "fill_only": {
+              "total": 93828,
+              "correct": 84243,
+              "confusion": 4866,
+              "false alarm": 3491,
+              "missed detection": 4719
+            },
+            "oracle": {
+              "total": 93828,
+              "correct": 84160,
+              "confusion": 4851,
+              "false alarm": 2549,
+              "missed detection": 4817
+            }
+          },
+          "DER_percent": {
+            "raw": 17.162254337724345,
+            "suppress_only": 16.246749371189836,
+            "fill_only": 13.936138466129513,
+            "oracle": 13.020633499595004
+          },
+          "improvement_pp": {
+            "suppress_only": 0.9155049665345096,
+            "fill_only": 3.226115871594832,
+            "oracle": 4.141620838129342
+          },
+          "interaction_pp": 0.0
+        }
+      },
+      "paper_full_split_DER": {
+        "regular": 20.97,
+        "oracle": 16.74
+      }
+    },
+    "test": {
+      "kaldi_sha256": {
+        "reco2dur": "ec1efb20b970304ee62c27cafed540c329568e972a7d4a00072ed7ca9a94883d",
+        "segments": "4f61e1fb697ffd71042634ff319f559d68a799d89b25c66448136aa174c7520f",
+        "utt2spk": "bce14f188ff72ece6382fbd63b32556e9167003ce3791329c506918d263df3ea"
+      },
+      "audio_manifest_sha256": "64ff499369558d4855f207212a7abfb888f9e4780cff47e82b82e555d9b0a7bc",
+      "recordings": {
+        "EN2002a": {
+          "audio_sha256": "a15017d0d3c871866971ee178052a0ce3a7e44d6fbf89fc23dcab326511b65f5",
+          "native_posterior_sha256": "522c50fcbf7843ef03f0f054e7d91db7e83f952d41358cb09c58ad92058114a9",
+          "independent_posterior_sha256": "522c50fcbf7843ef03f0f054e7d91db7e83f952d41358cb09c58ad92058114a9",
+          "native_sad_sha256": "f4e9306dd76a922be665a48285a31417ab770d35eb33077dabf95d4333e31192",
+          "independent_sad_sha256": "f4e9306dd76a922be665a48285a31417ab770d35eb33077dabf95d4333e31192",
+          "sox_source_receipt_sha256": "08cd3c080574893c3e595eacc2d044f4e038a56dffa3ebed21f17bcb57ecea84",
+          "sox_sad_receipt_sha256": "1aaaacedeaad8a8f66d257277f1f198bb668cf4c2f2145073211fdcbc0a2876d",
+          "samples_100ms": 21427,
+          "fine_label_sha256": "a1d4ee4ded8b50f7e05b469bfeaa2ad27aa22d45bcc810763e181e690762caa4",
+          "variants": {
+            "baseline": {
+              "removed_speaker_frames": 174,
+              "filled_speech_frames": 916,
+              "scores": {
+                "raw": {
+                  "total": 253026,
+                  "correct": 197341,
+                  "confusion": 14634,
+                  "false alarm": 7205,
+                  "missed detection": 41051
+                },
+                "suppress_only": {
+                  "total": 253026,
+                  "correct": 197164,
+                  "confusion": 14554,
+                  "false alarm": 5722,
+                  "missed detection": 41308
+                },
+                "fill_only": {
+                  "total": 253026,
+                  "correct": 203240,
+                  "confusion": 17562,
+                  "false alarm": 7538,
+                  "missed detection": 32224
+                },
+                "oracle": {
+                  "total": 253026,
+                  "correct": 203063,
+                  "confusion": 17482,
+                  "false alarm": 6055,
+                  "missed detection": 32481
+                }
+              }
+            },
+            "sox": {
+              "removed_speaker_frames": 164,
+              "filled_speech_frames": 935,
+              "scores": {
+                "raw": {
+                  "total": 253026,
+                  "correct": 197228,
+                  "confusion": 14583,
+                  "false alarm": 7169,
+                  "missed detection": 41215
+                },
+                "suppress_only": {
+                  "total": 253026,
+                  "correct": 197050,
+                  "confusion": 14503,
+                  "false alarm": 5787,
+                  "missed detection": 41473
+                },
+                "fill_only": {
+                  "total": 253026,
+                  "correct": 203256,
+                  "confusion": 17563,
+                  "false alarm": 7511,
+                  "missed detection": 32207
+                },
+                "oracle": {
+                  "total": 253026,
+                  "correct": 203078,
+                  "confusion": 17483,
+                  "false alarm": 6129,
+                  "missed detection": 32465
+                }
+              }
+            }
+          }
+        }
+      },
+      "aggregate": {
+        "baseline": {
+          "components": {
+            "raw": {
+              "total": 253026,
+              "correct": 197341,
+              "confusion": 14634,
+              "false alarm": 7205,
+              "missed detection": 41051
+            },
+            "suppress_only": {
+              "total": 253026,
+              "correct": 197164,
+              "confusion": 14554,
+              "false alarm": 5722,
+              "missed detection": 41308
+            },
+            "fill_only": {
+              "total": 253026,
+              "correct": 203240,
+              "confusion": 17562,
+              "false alarm": 7538,
+              "missed detection": 32224
+            },
+            "oracle": {
+              "total": 253026,
+              "correct": 203063,
+              "confusion": 17482,
+              "false alarm": 6055,
+              "missed detection": 32481
+            }
+          },
+          "DER_percent": {
+            "raw": 24.85515322536024,
+            "suppress_only": 24.33900073510232,
+            "fill_only": 22.655379289084916,
+            "oracle": 22.139226798826996
+          },
+          "improvement_pp": {
+            "suppress_only": 0.5161524902579195,
+            "fill_only": 2.1997739362753244,
+            "oracle": 2.715926426533244
+          },
+          "interaction_pp": 0.0
+        },
+        "sox": {
+          "components": {
+            "raw": {
+              "total": 253026,
+              "correct": 197228,
+              "confusion": 14583,
+              "false alarm": 7169,
+              "missed detection": 41215
+            },
+            "suppress_only": {
+              "total": 253026,
+              "correct": 197050,
+              "confusion": 14503,
+              "false alarm": 5787,
+              "missed detection": 41473
+            },
+            "fill_only": {
+              "total": 253026,
+              "correct": 203256,
+              "confusion": 17563,
+              "false alarm": 7511,
+              "missed detection": 32207
+            },
+            "oracle": {
+              "total": 253026,
+              "correct": 203078,
+              "confusion": 17483,
+              "false alarm": 6129,
+              "missed detection": 32465
+            }
+          },
+          "DER_percent": {
+            "raw": 24.885584880605155,
+            "suppress_only": 24.409744453139204,
+            "fill_only": 22.63838498810399,
+            "oracle": 22.162544560638036
+          },
+          "improvement_pp": {
+            "suppress_only": 0.47584042746595046,
+            "fill_only": 2.2471998925011647,
+            "oracle": 2.7230403199671187
+          },
+          "interaction_pp": 3.552713678800501e-15
+        }
+      },
+      "paper_full_split_DER": {
+        "regular": 20.76,
+        "oracle": 16.66
+      }
+    }
+  }
+}
