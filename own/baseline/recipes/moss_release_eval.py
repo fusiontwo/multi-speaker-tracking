@@ -187,7 +187,8 @@ else:
             if decoder is None:
                 from moss import ReleaseDecoder
                 decoder=ReleaseDecoder(args.device)
-            result=decoder.transcribe(p,max_tokens,prompt,expected_waveform=waveform)
+            result=decoder.transcribe(p,max_tokens,prompt,expected_waveform=waveform,
+                                      trace_terminal_logits=args.dataset=='google')
             assert result['input_sha256']==sha
             result.update(file_name=row['file_name'])
             temporary=dest.with_suffix('.json.pending')

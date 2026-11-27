@@ -294,12 +294,15 @@ def build(rows,units):
                 data.append(control)
         if m=='dixtral' and ds=='NSF-QA eval' and 'speaker summary' in c:
             data.append('evidence/inputs/dixtral-native-summary-repetitions.json')
+            data.append('evidence/inputs/dixtral-summary-repeat-score-sensitivity.json')
+            cause+=' In a paired prefix, selecting a different occurrence changed five-reference ROUGE-L in 25 of 112 complete speaker/device prompts. The author repeat-selection rule is unconfirmed.'
         if m in ('community','diarizen') and ds.startswith('RAMC'):
             data.append('evidence/inputs/ramc-plaquet-overlap-recipe-full.json')
         if m=='community' and ds.startswith('AliMeeting'):
             data.extend(['evidence/inputs/community-alimeeting-plaquet-textgrid-full.json',
                          'evidence/inputs/community-alimeeting-independent-full-native.json',
-                         'evidence/inputs/community-alimeeting-tier-effect.json'])
+                         'evidence/inputs/community-alimeeting-tier-effect.json',
+                         'evidence/inputs/community-alimeeting-tier-raw-comparison.json'])
             cause+=' Meeting R8004_M8006_MS805 loses a distinct speaker on numeric-label RTTM serialization. Original TextGrid speaker names remove this artifact. Both native runs still score 21.146653% DER.'
         if m=='community' and ds.startswith('MSD'):
             data.append('evidence/inputs/community-msdwild-fork-uem-full.json')
@@ -315,7 +318,7 @@ def build(rows,units):
             data=['evidence/inputs/nemo-count-region-matrix.json'] if m=='nemotron' else (
                 ['evidence/inputs/moss-alimeeting-source-to-input.json'] if m=='moss' else ['evidence/inputs/diarizen-alimeeting-pair.json'])
         if ds.startswith('AISHELL') and m=='moss':
-            data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-11-pair.json'])
+            data.extend(['locks/moss-aishell.json', 'evidence/inputs/moss-aishell-original-first-12-pair.json'])
         if ds=='AliMeeting' and m=='moss':
             data.append('evidence/inputs/moss-alimeeting-first-11-pair.json')
         if m=='moss' and (ds=='Podcast' or (ds=='Movies' and 'untimed' not in c)):
@@ -388,8 +391,11 @@ def build(rows,units):
                 if (base/pairs).is_file():
                     settings['microphone_pairs']=pairs
         if m=='moss' and ds=='Podcast':
-            data.extend(['evidence/inputs/moss-podcast-extent.json','evidence/inputs/moss-podcast-stop-control.json'])
+            data.extend(['evidence/inputs/moss-podcast-extent.json','evidence/inputs/moss-podcast-stop-control.json',
+                         'evidence/inputs/moss-podcast-error-bounds-full.json','evidence/inputs/moss-terminal-forward-pilot.json'])
             settings['terminal_word_control']='Two PCM-verified windows on either side of the independently observed EOS in validation file zero.'
+            settings['length_lower_bounds']='Preserve the complete reference and each observed transcript length. Sum absolute length differences per recording, or per optimally matched speaker for cpCER.'
+            cause+=' The 25 decoded output lengths alone imply a CER floor of 24.0565% and a speaker-length cpCER floor of 24.8561%. The paper-time long-recording decode settings remain unverified.'
         if m=='moss' and ds=='Movies':
             settings['annotation_scope']='Same 800 raw inputs in both reference versions, one shared publication cell per metric. Keep condition IDs separate.'
             settings['reducer_audit']='evidence/inputs/moss-normalized-release-movies.json'

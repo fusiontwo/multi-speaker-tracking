@@ -8,6 +8,8 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 .artifacts/env/community/bin/python tools/verify_community_ali_tier_effect.py --pilot
 .artifacts/env/community/bin/python tools/verify_community_ali_tier_effect.py
 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 .artifacts/env/community/bin/python -u recipes/community_benchmark.py alimeeting .artifacts/outputs/community-ali-plaquet-tier-pilot --pilot --pilot-uri R8004_M8006_MS805 --device cpu --alimeeting-tier-names
+.artifacts/env/community/bin/python tools/verify_community_native_trace.py community-ali-plaquet-tier-pilot evidence/inputs/community-alimeeting-tier-raw-pilot.json --compare-rttm
+.artifacts/env/community/bin/python tools/verify_community_ali_tier_effect.py --verify-raw-pilot
 ```
 
 LS-EEND 초기·후속 디코더의 AMI 개발 회의 출력과 PhaseCoder가 인용한 비교 모델의 마스크를 확인한 명령이다. 후자는 GI-DOAEnet 배포 예제에 대한 검사다.
@@ -299,6 +301,7 @@ Dixtral의 두 환경에서 완료한 동일 배치에 대해 다섯 참조와 �
 ```bash
 r=$(realpath .artifacts)
 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false "$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_summary_repetitions.py
+"$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_repeat_scores.py
 ```
 
 DiCoW AMI SDM 정답 구간의 독립 원음 실행과 EMMA 의존성 대조는 아래 명령으로 재개할 수 있다. 독립 평가 출력 디렉터리에는 사용한 배치 순서와 입력 해시가 기록된다. 이미 실행 중인 동일 조건은 출력 디렉터리 잠금에서 대기한다.
@@ -441,6 +444,17 @@ env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREA
 
 ```bash
 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .artifacts/env/moss/bin/python recipes/moss_podcast_stop_control.py
+env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .artifacts/env/moss/bin/python tools/verify_moss_terminal_forward.py
+.artifacts/env/moss/bin/python tools/verify_moss_podcast_error_bounds.py --pilot
+.artifacts/env/moss/bin/python tools/verify_moss_podcast_error_bounds.py
+```
+
+AISHELL-4에서 양쪽이 각각 마친 첫 12개 원음의 전사·채점을 검산한 명령이다.
+
+```bash
+.artifacts/env/moss/bin/python recipes/moss_release_eval.py aishell .artifacts/outputs/moss-aishell-original --aishell-original --score --score-prefix 12
+.artifacts/env/moss-independent/bin/python recipes/moss_release_eval.py aishell .artifacts/outputs/moss-aishell-original-independent --aishell-original --score --score-prefix 12
+python tools/verify_moss_aishell_prefix.py --prefix 12
 ```
 
 ## DiCoW 혼합음의 독립 화자 구간 및 RSL2019 프레임 진단

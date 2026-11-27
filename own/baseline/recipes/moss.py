@@ -53,7 +53,7 @@ class ReleaseDecoder:
             dtype='auto',attn_implementation='sdpa').to(dtype=self.dtype).to(self.device).eval()
         self.processor=AutoProcessor.from_pretrained(snapshot,trust_remote_code=True)
 
-    def transcribe(self,wav,max_new_tokens,prompt_name='timestamps',expected_waveform=None):
+    def transcribe(self,wav,max_new_tokens,prompt_name='timestamps',expected_waveform=None,*,trace_terminal_logits=False):
         prompt=self.prompts[prompt_name]
         messages=build_transcription_messages(str(wav.resolve()),prompt=prompt)
         if self.device.type=='cuda':
@@ -69,8 +69,33 @@ class ReleaseDecoder:
             return samples
         generate = self.model.generate
         def traced_generate(**inputs):
-            tokens = generate(**inputs)
+            last = None
+            calls = 0
+            def observe_forward(module, args, output):
+                nonlocal last, calls
+                logits = output.logits
+                assert logits.ndim==3 and logits.shape[0]==1
+                last = logits[0,-1].detach()
+                if logits.shape[1]>1:
+                    last = last.clone()  # Release storage for earlier prefill positions.
+                calls += 1
+            hook = self.model.register_forward_hook(observe_forward) if trace_terminal_logits else nullcontext()
+            with hook:
+                tokens = generate(**inputs)
             observed.update(observe_generation(inputs,tokens,self.model.config))
+            if trace_terminal_logits:
+                assert last is not None and calls==observed['generated_tokens']
+                scores=last.float().cpu()
+                assert torch.isfinite(scores).all()
+                winner=int(scores.argmax())
+                emitted=observed['last_token_id']
+                values,indices=scores.topk(5)
+                observed['terminal_forward']=dict(
+                    calls=calls, source_dtype=str(last.dtype), vocabulary_size=len(scores), argmax_id=winner,
+                    emitted_token_id=emitted, emitted_rank=1+int((scores>scores[emitted]).sum()),
+                    emitted_probability=float(scores.softmax(0)[emitted]),
+                    top_ids=indices.tolist(),top_logits=values.tolist(),
+                    logits_f32le_sha256=hashlib.sha256(scores.numpy().astype('<f4',copy=False).tobytes()).hexdigest())
             return tokens
         reader=patch.object(inference_utils,'load_audio_item',trace_audio) if expected_waveform else nullcontext()
         with reader,patch.object(self.model,'generate',traced_generate):
