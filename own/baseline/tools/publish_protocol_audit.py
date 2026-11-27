@@ -365,7 +365,10 @@ def build(rows,units):
                 data.append('evidence/inputs/phase-rsl-duration-transfer.json')
                 data.append('evidence/inputs/phase-rsl-utterance-generation-available.json')
                 data.extend(['evidence/inputs/phase-rsl-archive-metadata.json',
-                             'evidence/inputs/phase-rsl-utterance-generation.json'])
+                             'evidence/inputs/phase-rsl-utterance-generation.json',
+                             'evidence/inputs/phase-rsl-utterance-order-pilot.json',
+                             'evidence/inputs/phase-rsl-utterance-order-full.json',
+                             'evidence/inputs/phase-rsl-utterance-order-waveforms.json'])
         if m=='phasecoder' and ds.startswith('RSL') and c.startswith('6M,'):
             data.append('evidence/inputs/phase-rsl-source-class.json')
         if m=='dixtral' and ds=='LibriSpeechMix 1 speaker':
@@ -386,6 +389,7 @@ def build(rows,units):
             key_mask=masks[ds]
             data.append('locks/dixtral-torch210-cuda.json')
             if key_mask=='lsmix-1':
+                data.append('evidence/inputs/dixtral-pinned-runtime-handoff.json')
                 for device in ('cpu','cuda'):
                     item=f'evidence/inputs/dixtral-torch-version-{device}-pilot.json'
                     if (base/item).is_file():
@@ -439,11 +443,14 @@ def build(rows,units):
                          'evidence/inputs/moss-podcast-error-bounds-full.json','evidence/inputs/moss-terminal-forward-pilot.json',
                          'evidence/inputs/moss-podcast-native-request-full.json','evidence/inputs/moss-podcast-terminal-paired-episodes.json',
                          'evidence/inputs/moss-terminal-history-pilot.json','evidence/inputs/moss-podcast-terminal-prefix-14.json',
-                         'evidence/inputs/moss-podcast-server-memory-control.json','evidence/inputs/moss-podcast-encoder-partition-cpu.json'])
-            settings['frontend_comparison']='The 25 original recordings produce identical logical prompt IDs, chunk lengths and FP32 Mel tensors in the Transformers and collaborator SGLang frontends.'
+                         'evidence/inputs/moss-podcast-server-memory-control.json','evidence/inputs/moss-podcast-encoder-partition-cpu.json',
+                         'locks/moss-vllm-sources.json','evidence/inputs/moss-vllm-podcast-frontend-pilot.json',
+                         'evidence/inputs/moss-vllm-podcast-frontend-full.json',
+                         'evidence/inputs/moss-podcast11-native-serving-coverage.json'])
+            settings['frontend_comparison']='The 25 original recordings produce identical logical prompt IDs, chunk lengths and FP32 Mel tensors in the Transformers, SGLang and vLLM frontend controls. All recordings exceed both pinned vLLM default limits of 25 MiB per upload and 600 seconds per decode. The vLLM input comparison admitted each whole recording offline.'
             cause+=' On val_000011 environment B emitted its highest probability raw token, EOS, leaving 49,182 output tokens and 975.52 seconds of reference speech. Both installations generated the same text.'
             settings['observed_generation_termination']='Among the first 14 independent decodes, four recorded the final forward logits. EOS ranked first in all four. Unique transcript endings place the untranscribed reference at 0, 975.52, 77.86 and 868.45 seconds in episodes 10 through 13.'
-            settings['native_serving_control']='The first complete SGLang request for episode 11 exhausted GPU memory in the Whisper encoder before language-model generation. The two-chunk acoustic partition check is local to the CPU Transformers encoder and adaptor.'
+            settings['native_serving_control']='The first whole-episode SGLang request exhausted GPU memory in Whisper. With the successful Movies memory reservation, episode 11 decoded 16,384 tokens and ended with EOS with 15,652 admitted output tokens unused. Its final six spoken words uniquely match the reference 919.00 seconds before the end. The Transformers output leaves 975.52 seconds. Both requests used the same whole audio and checkpoint.'
             settings['terminal_word_control']='Two PCM-verified windows on either side of the independently observed EOS in validation file zero.'
             settings['length_lower_bounds']='Preserve the complete reference and each observed transcript length. Sum absolute length differences per recording, or per optimally matched speaker for cpCER.'
             cause+=' The 25 decoded output lengths alone imply a CER floor of 24.0565% and a speaker-length cpCER floor of 24.8561%. The paper-time long-recording decode settings remain unverified.'

@@ -96,6 +96,10 @@ def main():
              'community-benchmark-independent-voxconverse','diarizen-v2-independent-nsf',
              'diarizen-v2-independent-voxconverse']
     names += [f'arraydps-table{table}-{env}' for table in [2,4,5,7] for env in ['primary','independent']]
+    for env in ('primary', 'independent'):
+        name = f'dixtral-asr-torch210-lsmix-1-{env}'
+        if (outputs/name).is_dir():
+            names.append(name)
     rows = {}
     question_sets = []
     for name in names:

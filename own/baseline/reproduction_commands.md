@@ -590,3 +590,20 @@ python tools/verify_moss_server_limits.py
 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 PYTHONPATH="$r/src/moss" "$r/env/moss/bin/python" tools/verify_moss_encoder_chunks.py cpu
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/phasecoder/bin/python" tools/verify_phase_rsl_utterance_generation.py
 ```
+
+### 11월 27일 RSL2019 발화 순서와 긴 원음 서버 대조
+
+```bash
+r=$(realpath .artifacts)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/phasecoder/bin/python" tools/verify_phase_rsl_utterance_order.py --pilot
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/phasecoder/bin/python" tools/verify_phase_rsl_utterance_order.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "$r/env/phasecoder/bin/python" tools/verify_phase_rsl_phrase_audio.py
+python tools/prepare_moss_vllm_sources.py
+export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+"$r/env/moss/bin/python" tools/verify_moss_vllm_frontend.py --pilot
+"$r/env/moss/bin/python" tools/verify_moss_vllm_frontend.py
+PYTHONPATH="$r/src/moss" "$r/env/moss/bin/python" tools/verify_moss_podcast_serving_result.py
+CUDA_VISIBLE_DEVICES="" "$r/env/dixtral/bin/python" tools/verify_dixtral_asr_postprocessing.py cuda
+```
+
+마지막 명령은 실제 CUDA 2.10 생성 토큰을 두 공식 소스 버전의 후처리기로 재검산한다. 두 Dixtral 전체 작업의 정상 진입점과 환경별 실제 명령을 보존했다. [전체 작업 인수 기록](evidence/inputs/dixtral-pinned-runtime-handoff.json) · [MOSS 실서버 원음·응답·완료 기록](evidence/inputs/moss-podcast11-native-serving-coverage.json)

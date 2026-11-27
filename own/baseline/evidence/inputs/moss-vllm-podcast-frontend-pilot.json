@@ -1,0 +1,47 @@
+{
+  "header": {
+    "source_lock_sha256": "2cd3d93406ebf2c6401ebff20d59f6a84460317ba8f31ba579013831436438a7",
+    "source_comparison_sha256": "104139aa5905129cf72d65f30c10a123e640f78aacb48de015ef28a4badf7cbd",
+    "limits": {
+      "VLLM_MAX_AUDIO_CLIP_FILESIZE_MB": 25,
+      "VLLM_MAX_AUDIO_DECODE_DURATION_S": 600
+    },
+    "sample_rate": 16000,
+    "max_clip_s": null
+  },
+  "rows": {
+    "audio/val_000010.wav": {
+      "audio_sha256": "4e16715b996216e2c6604a9f4993fb69a02e4f48a2725061e79f9beaa07b0eca",
+      "bytes": 56384248,
+      "seconds": 1762.0053125,
+      "default_upload_error": "Maximum file size exceeded (parameter=audio_filesize_mb, value=53.77220916748047)",
+      "default_duration_error": "Audio exceeds maximum allowed duration of 600s (file contains 1762.0s at 16000Hz). Set VLLM_MAX_AUDIO_DECODE_DURATION_S to increase this limit.",
+      "service_audio_inputs": 1,
+      "chunks": 59,
+      "audio_tokens": 22026,
+      "prompt_sha256": "0fb268b92586aa764e1d91bd003ec835a5ecd84b3b631489d9a7ae924806f6aa",
+      "ids_sha256": "a4a358ce2e383fce19a302da8efe5f2957ed51e7fd8f8ed18db39496676bb4c8",
+      "fp32_mel_sha256": "0ee6840feda77b71b26ebfdac485cb8e457566ae5f349d72655a937d18568d9f",
+      "ids_identical_to_hf_and_sgl": true,
+      "features_identical_to_hf_and_sgl": true,
+      "chunk_lengths_identical": true
+    },
+    "audio/val_000011.wav": {
+      "audio_sha256": "f8bd56f39d772a5db8fadeca198e54aba6a8aca41441faaeee09a674881150aa",
+      "bytes": 90479352,
+      "seconds": 2827.4773125,
+      "default_upload_error": "Maximum file size exceeded (parameter=audio_filesize_mb, value=86.28783416748047)",
+      "default_duration_error": "Audio exceeds maximum allowed duration of 600s (file contains 2827.5s at 16000Hz). Set VLLM_MAX_AUDIO_DECODE_DURATION_S to increase this limit.",
+      "service_audio_inputs": 1,
+      "chunks": 95,
+      "audio_tokens": 35344,
+      "prompt_sha256": "0fb268b92586aa764e1d91bd003ec835a5ecd84b3b631489d9a7ae924806f6aa",
+      "ids_sha256": "be72fda828bf331d20823a432629cbc84c7cafd86b14ea3fc9e038e0f3c837d8",
+      "fp32_mel_sha256": "ae8b7ba9392ac9341c563865a2887702f95ba99241c195bff07deb8f7d01f60a",
+      "ids_identical_to_hf_and_sgl": true,
+      "features_identical_to_hf_and_sgl": true,
+      "chunk_lengths_identical": true
+    }
+  },
+  "scope": "Pinned vLLM upload, duration, mono WAV decode and model prompt functions plus the real HF processor and pinned audio metadata on CPU. Input admission checks tested separately; the longer inputs are admitted offline at their original size and duration. Hashes before the vLLM model dtype cast. No language-model decode or benchmark score."
+}
