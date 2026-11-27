@@ -1,5 +1,11 @@
 # 재현 실행과 재개 명령
 
+Dixtral NSF-QA에서 같은 요약 질문이 들어간 두 공식 배치의 attention mask와 첫 계층의 CPU 수치 차이를 확인한 명령이다.
+
+```bash
+env CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false .artifacts/env/dixtral-gpu/bin/python tools/verify_dixtral_summary_attention.py
+```
+
 Community-1 AliMeeting의 두 전체 원음 실행을 대조하고, 같은 구간에서 원본 TextGrid 이름이 RTTM에 미치는 영향을 검산한 명령이다. 마지막 추론 명령은 이름 충돌이 발생한 회의 하나를 별도 디렉터리에서 처리한다.
 
 ```bash
@@ -478,6 +484,15 @@ Dixtral의 LibriSpeechMix 단일 화자 원문·채점 검사는 `.artifacts/env
 `python tools/verify_spatex_source_exports.py`는 고정된 저자 소스에서 모든 과거 CSV를 읽고 원본 상세 파일의 SHA-256과 대조한다. `python tools/dixtral_qa_native.py audit-progress`는 환경별로 완료한 네 문항 배치를 검산하고, `python tools/verify_dixtral_staged_pair.py --completed-groups`는 양쪽의 공통 배치에서 실제 답변을 비교한다.
 
 ## MOSS 정답 배포 이력 및 DiCoW IHM 원음 검산
+
+교정된 AMI IHM 추정 화자 조건에서 환경 B의 원음부터 생성한 출력을 검증한 명령이다. 두 채점 구현과 환경별 결과를 모두 대조한다.
+
+```bash
+.artifacts/env/dicow-paper/bin/python tools/verify_dicow_ami_scores.py ihm diar-direct --native --repeat
+.artifacts/env/dicow-paper/bin/python tools/verify_dicow_emma_score.py ihm diar-direct --native --repeat
+.artifacts/env/dicow-paper/bin/python tools/compare_dicow_ami_runs.py ihm diar-direct --native
+python tools/profile_dicow_ami_runs.py
+```
 
 ```bash
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/env/moss/bin/python tools/verify_moss_label_revisions.py --acquire --pilot

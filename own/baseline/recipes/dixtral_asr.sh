@@ -71,6 +71,9 @@ if os.environ.get('DIXTRAL_DECODER_PLACEMENT'):
 if os.environ.get('DIXTRAL_AUDIO_LAYER_STAGING'):
     assert not os.environ.get('DIXTRAL_DECODER_PLACEMENT') and sys.argv[5] == 'qa'
     state['audio_block_placement_sha256'] = hashlib.sha256((base/'recipes/dixtral_stage_audio_blocks.py').read_bytes()).hexdigest()
+if os.environ.get('DIXTRAL_TRACE_SUMMARY_ATTENTION') == '1':
+    assert sys.argv[5] == 'qa'
+    state['attention_observer_sha256'] = hashlib.sha256((base/'recipes/dixtral_trace_summary_attention.py').read_bytes()).hexdigest()
 if os.environ.get('DIXTRAL_AUDIO_CACHE'):
     state['acoustic_cache'] = os.environ['DIXTRAL_AUDIO_CACHE']
     state['acoustic_cache_sha256'] = hashlib.sha256((base/'recipes/dixtral_acoustic_cache.py').read_bytes()).hexdigest()
@@ -79,6 +82,10 @@ if sys.argv[5] == 'qa-single-control':
 (out/'runtime.json').write_text(json.dumps(state,indent=2)+'\n')
 PYTHON
 runner=("$py")
+if [[ ${DIXTRAL_TRACE_SUMMARY_ATTENTION:-0} == 1 ]]; then
+    [[ "$mode" == qa ]]
+    runner+=("$base/recipes/dixtral_trace_summary_attention.py")
+fi
 if [[ -n "${DIXTRAL_AUDIO_CACHE:-}" ]]; then
     [[ "$mode" == qa && ( "$DIXTRAL_AUDIO_CACHE" == verify || "$DIXTRAL_AUDIO_CACHE" == reuse ) ]]
     runner+=("$base/recipes/dixtral_acoustic_cache.py")

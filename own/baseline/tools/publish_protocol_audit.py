@@ -289,12 +289,19 @@ def build(rows,units):
             data.append('evidence/inputs/dicow-emma-publication-history.json')
             channel='sdm' if ds=='AMI SDM' else 'ihm'
             turns='diar-direct' if direct_ids else ('diar' if c.startswith('DiariZen') else 'oracle')
+            if status=='PASS':
+                pair=f'evidence/inputs/dicow-ami-{channel}-{turns}-native-paired.json'
+                record=read(base/pair)
+                assert len(record['rows'])==16 and record['runs']==[Path(path).name for path in refs]
+                data.append(pair)
             control=f'evidence/inputs/dicow-ami-{channel}-{turns}-ctc-native-all-emma-meeteval-043.json'
             if (base/control).is_file():
                 data.append(control)
         if m=='dixtral' and ds=='NSF-QA eval' and 'speaker summary' in c:
             data.append('evidence/inputs/dixtral-native-summary-repetitions.json')
             data.append('evidence/inputs/dixtral-summary-repeat-score-sensitivity.json')
+            data.append('evidence/inputs/dixtral-native-summary-attention-masks.json')
+            data.append('evidence/inputs/dixtral-native-summary-text-suffix.json')
             cause+=' In a paired prefix, selecting a different occurrence changed five-reference ROUGE-L in 25 of 112 complete speaker/device prompts. The author repeat-selection rule is unconfirmed.'
         if m in ('community','diarizen') and ds.startswith('RAMC'):
             data.append('evidence/inputs/ramc-plaquet-overlap-recipe-full.json')

@@ -27,6 +27,9 @@ def temporary_trial(path):
     return any(parent.parent.name in ('lseend-upstream-sox-dev','lseend-upstream-sox-test','lseend-development-dither')
                for parent in path.parents if parent.name not in ('','outputs'))
 members=[('logs/'+p.name,p,True) for p in (root/'logs').iterdir() if p.is_file()]
+attention_trace=root/'outputs/dixtral-native-summary-attention-control/attention-trace.json'
+if attention_trace.is_file():
+    members.append((str(attention_trace.relative_to(root)),attention_trace,False))
 for p in (root/'outputs').glob('dixtral-asr-*/gpu-lease.jsonl'):
     members.append((str(p.relative_to(root)),p,False))
 for p in (root/'outputs').glob('diarizen*-vbx-render-control/*-dscore.txt'):

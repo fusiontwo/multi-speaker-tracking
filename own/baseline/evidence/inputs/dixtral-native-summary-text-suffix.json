@@ -1,0 +1,96 @@
+{
+  "scope": "Single CPU BF16 layer, original question text suffix only, duplicated across four rows. Both calls use identical inputs. CUDA full-sequence effects require independent evidence.",
+  "offset": 4878,
+  "tokens": {
+    "shape": [
+      58
+    ],
+    "dtype": "torch.int64",
+    "sha256": "772fe2f9191e7c7e198546e2e335a7f939c4c23185bbb4cf3abafdaa2a273eca"
+  },
+  "weight_file": "model-00001-of-00002.safetensors",
+  "checkpoint_dtype": "torch.bfloat16",
+  "sdpa_implementation_sha256": "d16bbf0bc9fdd197cf02b2917959d2d2c17b8c95555432aa27b4cde83a140033",
+  "calls": [
+    {
+      "kv_heads": 8,
+      "enable_gqa": true,
+      "is_causal": true,
+      "target_qkv": [
+        {
+          "shape": [
+            32,
+            58,
+            256
+          ],
+          "dtype": "torch.uint8",
+          "sha256": "97d03ba22e436bab35ab0a340a90b00b6a8fbb4f090eb2a7a3f04b9f67f04fc1"
+        },
+        {
+          "shape": [
+            8,
+            58,
+            256
+          ],
+          "dtype": "torch.uint8",
+          "sha256": "ce3ccd04eebae1181a5de94dae14c50a774fb180136189d9910bdeb08e68942d"
+        },
+        {
+          "shape": [
+            8,
+            58,
+            256
+          ],
+          "dtype": "torch.uint8",
+          "sha256": "df4835224f93d39868c1f8e5b19e8f4378d1e7a92541efd23a971fb74ef5cd33"
+        }
+      ]
+    },
+    {
+      "kv_heads": 32,
+      "enable_gqa": false,
+      "is_causal": false,
+      "target_qkv": [
+        {
+          "shape": [
+            32,
+            58,
+            256
+          ],
+          "dtype": "torch.uint8",
+          "sha256": "97d03ba22e436bab35ab0a340a90b00b6a8fbb4f090eb2a7a3f04b9f67f04fc1"
+        },
+        {
+          "shape": [
+            8,
+            58,
+            256
+          ],
+          "dtype": "torch.uint8",
+          "sha256": "ce3ccd04eebae1181a5de94dae14c50a774fb180136189d9910bdeb08e68942d"
+        },
+        {
+          "shape": [
+            8,
+            58,
+            256
+          ],
+          "dtype": "torch.uint8",
+          "sha256": "df4835224f93d39868c1f8e5b19e8f4378d1e7a92541efd23a971fb74ef5cd33"
+        }
+      ]
+    }
+  ],
+  "target_attention": {
+    "elements": 237568,
+    "different": 67407,
+    "max_absolute": 0.0009765625
+  },
+  "target_projection": {
+    "elements": 178176,
+    "different": 82058,
+    "max_absolute": 0.00390625
+  },
+  "mask_audit_sha256": "5ed253650e34415e2c20c288dbb7363574dcf4a19cba77da1e06bdd5f8b6c526",
+  "checkpoint_revision": "83d1ee5649097e4b6c0bd711080aa0cabadd96db"
+}
