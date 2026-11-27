@@ -29,7 +29,7 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def run(runtime, destination, cutlass=False, ninja=False):
+def run(runtime, destination, cutlass=False, ninja=False, full_movie=False):
     proof = read(inputs / 'moss-movies-prefix-current.json')
     source = read(inputs / 'moss-serving-ci-sources.json')
     checkout = root / 'src' / ('sglang-omni-' + source['revision'][:12])
@@ -42,6 +42,24 @@ def run(runtime, destination, cutlass=False, ninja=False):
     checkpoint = root / 'models/moss/model-00000-of-00001.safetensors'
     weights = read(base / 'locks/hub.json')['moss']
     assert sha(checkpoint) == weights['files'][checkpoint.name]['sha256']
+    expected=proof['text']
+    max_tokens=proof['generated_tokens']
+    context_length=4096
+    movie_control={}
+    if full_movie:
+        prefix=root/'outputs/moss-native-serving-prefix-compiled'
+        success=read(prefix/'completed.json')
+        assert success['identical_text'] and sha(prefix/'response.json')==success['response_sha256']
+        assert read(prefix/'response.json')['text']==expected
+        baseline=root/'outputs/moss-movies-paper'/(audio.stem+'.json')
+        prediction=read(baseline)
+        assert sha(baseline)==proof['original_prediction_sha256'] and prediction['input_sha256']==proof['audio_sha256']
+        assert prediction['generation']['prompt_sha256']==proof['prompt_sha256'] and prediction['generation']['do_sample'] is False
+        expected=prediction['raw_text']
+        max_tokens=prediction['generation']['max_new_tokens']
+        context_length=8192
+        assert max_tokens==5120 and max_tokens+proof['prompt_len']<context_length
+        movie_control=dict(prefix_receipt_sha256=sha(prefix/'completed.json'),full_raw_control_sha256=sha(baseline))
     environment = serving_environment(runtime, with_cutlass=cutlass, with_ninja=ninja)
     if ninja:
         # Limit concurrent compiler memory on the shared evaluation machine.
@@ -58,14 +76,14 @@ def run(runtime, destination, cutlass=False, ninja=False):
     command = [str(runtime / 'venv/bin/sgl-omni'), 'serve', '--model-path', str(checkpoint.parent),
                '--host', '127.0.0.1', '--port', str(port), '--asr.engine.max_running_requests', '1',
                '--asr.engine.cuda_graph_max_bs', '1', '--asr.engine.enable_torch_compile', 'false',
-               '--asr.engine.disable_cuda_graph', 'true', '--asr.factory.context_length', '4096',
+               '--asr.engine.disable_cuda_graph', 'true', '--asr.factory.context_length', str(context_length),
                '--asr.factory.encoder_cache_size_bytes', '0', '--asr.factory.encoder_max_batch_size', '1',
                '--mem-fraction-static', '0.65', '--skip-server-warmup']
-    # This is a one-request diagnostic. The 4096 context holds the complete prompt plus the 96-token control.
-    form = dict(model=checkpoint.parent.name, prompt=prompt, temperature='0', max_new_tokens='96', response_format='json')
+    form = dict(model=checkpoint.parent.name, prompt=prompt, temperature='0', max_new_tokens=str(max_tokens), response_format='json')
     provenance = dict(command=command, source_revision=source['revision'], python=str(env_python), packages_sha256=sha(destination/'packages.json'),
                       checkpoint_revision=weights['revision'],checkpoint_sha256=weights['files'][checkpoint.name]['sha256'],
-                      source_audio=str(audio), audio_sha256=sha(audio),form=form, hf_control_sha256=sha(inputs/'moss-movies-prefix-current.json'))
+                      source_audio=str(audio), audio_sha256=sha(audio),form=form, hf_control_sha256=sha(inputs/'moss-movies-prefix-current.json'),
+                      **movie_control)
     if cutlass:
         provenance['cutlass_lock_sha256']=sha(cutlass_lock)
     if ninja:
@@ -92,15 +110,15 @@ def run(runtime, destination, cutlass=False, ninja=False):
             ready = time.monotonic()
             with audio.open('rb') as file:
                 answer = client.post(endpoint+'/v1/audio/transcriptions', data=form,
-                                     files={'file':(audio.name,file,'audio/flac')}, timeout=(5,600))
+                                     files={'file':(audio.name,file,'audio/flac')}, timeout=(5,1800 if full_movie else 600))
             (destination/'response.json').write_bytes(answer.content)
             answer.raise_for_status()
             content = answer.json()
             text = content['text']
-            common = os.path.commonprefix([proof['text'],text])
+            common = os.path.commonprefix([expected,text])
             result = dict(ready_seconds=ready-started,request_seconds=time.monotonic()-ready,response_sha256=sha(destination/'response.json'),
-                          hf_characters=len(proof['text']), serving_characters=len(text),common_prefix_characters=len(common),
-                          identical_text=text==proof['text'], usage=content.get('usage'))
+                          hf_characters=len(expected), serving_characters=len(text),common_prefix_characters=len(common),
+                          identical_text=text==expected, usage=content.get('usage'))
             (destination/'completed.json').write_text(json.dumps(result, indent=2)+'\n')
             print(result, flush=True)
         finally:
@@ -119,5 +137,6 @@ if __name__ == '__main__':
     parser.add_argument('destination',type=Path)
     parser.add_argument('--cutlass',action='store_true')
     parser.add_argument('--ninja',action='store_true')
+    parser.add_argument('--full-movie',action='store_true',help='Compare the full 5,120-token Movies request on the same original audio.')
     args = parser.parse_args()
-    run(args.runtime.resolve(), args.destination.resolve(), args.cutlass, args.ninja)
+    run(args.runtime.resolve(), args.destination.resolve(), args.cutlass, args.ninja, args.full_movie)

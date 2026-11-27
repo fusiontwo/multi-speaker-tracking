@@ -53,7 +53,7 @@ PhaseCoder RSL2019 시험 WAV 80개, 250 ms 창 35,064개에서 마이크 여섯
 
 SPATEX의 6초 unmatched 데모에서 발화·난수 시드·체크포인트를 고정하고 마이크 좌표만 바꾸었습니다. 논문 저자가 배포한 혼합음과 정답을 기준으로 계산한 SI-SNRi는 기본 좌표에서 2.21309 dB, 저자 좌표에서 14.41151 dB였습니다. 배포 혼합음을 직접 넣은 대조군은 14.41150 dB, 저자가 배포한 분리 출력은 14.40497 dB였습니다. 좌표를 바꾸자 재생성 혼합음과 저자 혼합음의 최대 PCM16 샘플 차이가 21,003에서 1로 줄었습니다. 이 원인을 확인한 범위는 해당 데모 한 장면입니다. 공식 2초 평가 장면의 좌표는 별도로 확인해야 합니다. [입력·출력 SHA-256과 네 번의 추론](evidence/inputs/spatex-recovered-demo-decodes.json)
 
-MOSS의 공식 SGLang-Omni 경로로 원본 Movies 첫 음원을 전송했습니다. CUTLASS를 설치하자 서버가 모델 초기화와 상태 점검을 완료했지만, 첫 요청에서 FlashInfer가 요구하는 Ninja 실행 파일이 없어 HTTP 500으로 종료됐습니다. 실패에 사용된 정확한 BF16 prefill 커널의 C++·CUDA 객체 10개를 빌드해 2,316,976바이트 공유 라이브러리와 소스 해시를 보존했습니다. 첫 전사 응답은 아직 검증 중입니다. [실패 응답·컴파일러·생성 소스 검증](evidence/inputs/moss-native-serving-prefill-build.json) · [추가 빌드 도구의 버전과 실행 파일 SHA-256](locks/moss-native-ninja.json)
+MOSS 공식 SGLang-Omni 서버에서 Movies 원음 `val_000145.flac` 전사에 성공했습니다. CUTLASS 누락과 Ninja 누락에 따른 실패를 각각 보존했고, BF16 prefill 커널을 빌드한 환경에서 같은 96토큰 요청이 HTTP 200으로 완료됐습니다. 서버는 캐시 없이 입력 233토큰을 처리했습니다. 반환된 전사 112자는 같은 조건의 Transformers 결과와 모두 일치합니다. API는 생성 토큰 ID를 반환하지 않습니다. [세 시도와 반환 텍스트의 검증](evidence/inputs/moss-native-movies-response.json) · [컴파일러·생성 소스와 커널](evidence/inputs/moss-native-serving-prefill-build.json)
 
 MOSS AliMeeting에서는 두 환경에서 각각 원음부터 처리한 회의가 5개로 늘었습니다. 158,384개 생성 토큰과 다섯 종료 위치가 일치했고, 공식 채점기는 양쪽 모두 CER 27.81598%, cpCER 21.10423%를 산출했습니다. 전체 20개 회의의 중간 측정입니다. [회의 목록과 두 환경의 채점 결과](evidence/inputs/moss-alimeeting-first-5-pair.json)
 
