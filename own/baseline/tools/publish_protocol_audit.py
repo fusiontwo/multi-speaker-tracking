@@ -258,6 +258,12 @@ def build(rows,units):
         if ds.startswith('LibriSpeechMix'): split='test-clean'
         if m=='spatex': split='generated test scenes from LibriSpeech test-clean'
         data=list(data)
+        if m=='nemotron' and ds=='AMI Test SDM':
+            data.append('evidence/inputs/nemo-ami-sdm-manual-event-overlap.json')
+        if m=='dicow' and ds=='AMI SDM':
+            data.append('evidence/inputs/dicow-ami-sdm-conditioning-full.json')
+        if m=='dixtral' and ds=='NSF-QA eval' and 'speaker summary' in c:
+            data.append('evidence/inputs/dixtral-native-summary-repetitions.json')
         if m in ('community','diarizen') and ds.startswith('RAMC'):
             data.append('evidence/inputs/ramc-plaquet-overlap-recipe-full.json')
         if m=='community' and ds.startswith('AliMeeting'):

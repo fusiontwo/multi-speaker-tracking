@@ -12,6 +12,8 @@
 
 AMI SDM 0.32초의 추가 트랙을 정답 활동 구간과 교차시켰다. ES2004b의 추가 트랙 13.930초 중 10.222초는 정답에서 무음이었다. EN2002c의 추가 트랙 23.480초 중 12.069초는 한 명이 발화했고, 그중 11.223초가 참가자 B였다. ES2004a의 7.980초는 무음 3.640초, 한 명 발화 1.979초, 중첩 2.361초로 나뉘었다. AMI의 8개 입력·latency 조합에서 두 실행의 구간 분해 결과가 일치했다. 이 분석은 추가 트랙에 포함된 활동을 설명한다. 저자 측 회의별 출력의 차이는 여전히 미확인이다. [화자별 원본 해시와 시간 교집합](evidence/inputs/nemo-ami-extra-track-attribution.json)
 
+AMI 원배포 1.6.2의 단어와 비언어 발성 XML을 사용해 SDM 네 지연의 추가 트랙을 대조했다. 0.32초에서 ES2004a의 첫 추가 구간 44.88–45.07초는 B의 웃음 주석에 전부 포함됐다. ES2004b의 첫 구간 2.09–2.16초는 B의 단어 “Help” 주석 안에 있고, EN2002c의 첫 구간 20.64–20.88초 중 0.22초는 B의 “Oops”와 겹쳤다. 두 단어의 수동 주석 자체는 각각 4.63초와 2.40초 길이여서 개별 프레임의 음성을 확정할 수 없다. ES2004b의 추가 트랙 13.93초 중 9.342초는 별도로 실행한 DiariZen의 미대응 트랙과 겹쳤다. 강제 정렬 정답에서 발화가 없는 10.222초 중 9.950초에는 수동 단어·발성 표식도 없었다. 이 비교로 세 오검출의 시점과 주석 종류를 특정했다. 저자 측 SCA 87.50%와의 차이를 만든 회의는 아직 미확인이다. [수동 XML·RTTM 및 교집합](evidence/inputs/nemo-ami-sdm-manual-event-overlap.json) · [AMI 원 주석](https://groups.inf.ed.ac.uk/ami/AMICorpusAnnotations/ami_public_manual_1.6.2.zip)
+
 논문 발표일 소스와 공식 BF16 설정으로 세 오검출 회의의 첫 64초씩을 원음에서 다시 처리했다. 전체 실행의 추가 화자가 최초로 등장한 구간은 ES2004b 2.09–2.16초, EN2002c 20.64–20.88초, ES2004a 44.88–45.07초였다. GPU 구간 추론에서 세 시작·끝 시각이 모두 재현됐고 각 구간의 최고 확률은 0.597656, 0.777344, 0.625000이었다. CPU FP32에서도 세 구간의 모든 프레임이 0.5를 넘었다. ES2004a에서는 CPU가 같은 추가 화자를 44.02초에 먼저 검출했다. 세 추가 트랙은 출력 확률에서 이미 관측된다. 저자 측 회의별 출력이 없어 어느 한 회의가 공개 SCA와의 차이를 만들었는지는 확정할 수 없다. [입력·확률·RTTM 대조](evidence/inputs/nemo-ami-first-extra-tracks-publication.json)
 
 같은 AMI 원음 네 구간을 RTX 5080에서 논문 발표일과 현재 소스로 다시 추론했다. BF16의 다섯 관측 단계, 확률 204,800개와 RTTM 네 개가 모두 일치했다. 현재 소스의 첫 speaker cache 전송은 21.12–21.36초, 첫 압축은 38.88–39.12초였다. ES2004b와 EN2002c는 cache가 비어 있을 때 이미 추가 화자를 생성했다. ES2004a에서는 첫 압축 이후에 추가 화자가 나타났다. 세 구간 모두 그 시점에 화자 순열을 적용하지 않았다. 이 기록으로 cache 압축이 세 회의에 공통으로 과대 계수를 일으켰다는 가설을 배제했다. [두 소스의 GPU 추론](evidence/inputs/nemo-paper-source-control-cuda.json) · [공식 구현에서 읽은 구간별 cache 상태](evidence/inputs/nemo-ami-first-extra-tracks-release.json)
@@ -98,6 +100,8 @@ DiCoW AMI IHM은 공개 dataset의 녹음·화자 순서를 복원하고, 평가
 
 DiCoW AMI SDM·DiariZen 조건에서 첫 환경의 전체 16회의 tcpWER은 18.191933%로 공개값 18.6%보다 0.408067%p 낮았다. 삽입 3,310, 삭제 7,201, 치환 5,839개이며 공식 EMMA와 native scorer 모두 89,875단어 중 16,350개 오류를 셌다. 두 환경이 각각 만든 앞단 DiariZen RTTM 16개와 정렬된 화자 구간 8,323개는 바이트 단위로 같았고, 첫 회의의 30초에서 4명의 STNO mask도 모두 일치했다. 앞단 DER 10.40%, 평균 화자 수 절대 오차 0.375가 표에 적힌 10.4%, 0.38로 반올림된다. 저자 측 녹음별 중간 출력이 없어 tcpWER 차이가 처음 발생한 단계를 확정할 수 없다. [환경별 원음·mask·프런트엔드 점수](evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json) · [16회의 단어 오류](evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-word-errors.json) · [공식 EMMA 검산](evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-emma-score.json)
 
+DiCoW AMI SDM 정답 화자 구간 조건의 환경 A는 원음 16회, 89,875단어에서 오류 12,969개로 tcpWER 14.430042%를 기록했다. 공개값 14.5%와의 차이는 −0.069958%p다. 같은 원음·정답에서 DiariZen 구간을 사용하면 오류가 3,381개 증가했다. 삽입 +1,215개, 삭제 +2,615개, 치환 −449개다. 공식 매핑 코드는 대응하지 않는 화자 라벨을 `-1`로 합친다. 실제 6회의 해당 구간에서 원본 로더를 호출하니 `-1`의 target 및 overlap 채널은 모두 0이었다. `-1` 화자 앞으로 출력된 단어는 EN2002c의 4개였고 나머지 5회에는 없었다. 화자별 배치 수도 32개에서 34개로 달라진다. 이는 로컬의 두 공식 평가 조건 간 관측이며, DiariZen 조건의 논문 대비 −0.408067%p 중 어느 부분이 저자 실행과 다른지는 미확인이다. [16개 원음·회의별 오류·실제 mask](evidence/inputs/dicow-ami-sdm-conditioning-full.json) · [정답 구간의 공식 EMMA 검산](evidence/inputs/dicow-ami-sdm-oracle-ctc-native-all-emma-score.json)
+
 Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 확정했다. Summary가 속한 배치 1,516개는 동반 문항을 포함해 6,064개 입력이다. 개별 문항 기준 ROUGE-L 38.2755는 진단값이다. ArrayDPS는 MERL 2·3화자 각각 3,000개에 대한 400-step 분리와 5회 시행이 필요하다. 완료한 시험 파형과 비용은 별도 표에 기록했다. DiariZen·Community-1의 기간별 불일치·실행 근거는 아래 조건 ID로 조회할 수 있다. [Dixtral manifest](evidence/inputs/dixtral-native-qa-full-protocol.json) · [연산 비용](compute_profile.md) · [149개 조건별 근거](official_protocol_manifest.json)
 
 두 환경은 공식 4문항 배치 97개에서 총 388문항을 각각 추론했다. 배치마다 입력 cut, 설정과 답변을 대조했고 다른 답변은 0개였다. 두 환경에서 같은 배치의 생성 토큰을 검산한 뒤, 기본 배치가 GPU 메모리를 초과하는 환경 A의 복구 경로에 음향 인코더만 CPU에 대기시키는 방식을 추가했다. 전체 19,512문항 공식 점수는 아직 없다. [두 환경의 배치별 로그와 해시](evidence/inputs/dixtral-native-qa-paired-388.json) · [메모리 배치별 생성 토큰 대조](evidence/inputs/dixtral-audio-blocks-608.json)
@@ -105,6 +109,8 @@ Dixtral은 원본 19,512개 장치·문항 입력과 공식 4문항 배치를 �
 Dixtral 환경 A가 그룹 01216의 두 번째 배치에서 GPU 메모리 356 MiB를 요청했을 때 가용량은 313.88 MiB였다. 환경 B는 음향 인코더 블록만 순서대로 올리는 방식으로 같은 그룹의 64문항을 149.01초에 완료했다. 앞서 검산한 두 설치의 원본 토큰·답변 대조를 근거로 전용 GPU에서는 두 환경 모두 이 배치 방식을 처음부터 사용하도록 고쳤다. 환경 A와 B의 완료 문항은 각각 388개와 452개였다. [실패 로그와 성공 배치](evidence/inputs/dixtral-resident-capacity-1216.json) · [완료 문항별 집계](evidence/inputs/dixtral-native-qa-progress-388-452.json)
 
 14:07 KST에 환경 A도 같은 64문항을 완료했다. 디코더까지 이동한 A는 1,101.95초, 음향 인코더 블록만 이동한 B는 149.01초였다. 답변 64개와 prompt·padding을 포함한 토큰 366,960개, label 367,816개가 전부 일치했다. 전체 확인 범위는 환경당 452/19,512문항이며 요약 문항은 283개다. 두 배치 방식의 실측 시간 차이는 약 7.39배다. 전체 요약 점수는 아직 산출할 수 없다. [원음 기반 452문항 대조](evidence/inputs/dixtral-native-qa-paired-452.json) · [같은 16배치의 토큰·label과 실행 시간](evidence/inputs/dixtral-resident-capacity-1216.json)
+
+Dixtral의 두 환경에서 같은 배치로 생성한 580문항 중 다섯 참조가 모두 있는 요약 프롬프트는 72개였다. 이 중 18개는 같은 화자·같은 프롬프트가 속한 배치에 따라 다른 답변을 냈다. 같은 배치 안의 반복 350쌍은 전부 일치했다. 원음에서 공식 collator로 다시 만든 첫 사례에서 0번과 4번 문항은 동일한 4,936개 입력 토큰, 음향 특징, 화자 mask를 받았다. 동반 3문항의 프롬프트가 달랐고 두 환경 모두 두 답변을 구분했다. 한 정답 문구만 바꾼 대조에서는 labels만 달라졌다. 채점 검증기를 수정해 원본 배치의 생성 텍스트와 정답 다섯 개에서 각 ROUGE-L을 다시 계산한다. 독립 구현의 360개 점수가 일치했고, 점수와 최댓값을 함께 바꿔 기존 검사를 통과하던 대조 건은 새 검사에서 거부됐다. 저자가 서로 다른 반복 답변 중 무엇을 평가했는지와 전체 분할 점수는 아직 확인되지 않았다. [배치 입력 해시와 문항별 검산](evidence/inputs/dixtral-native-summary-repetitions.json)
 
 14:58 KST에 Dixtral 공식 네 문항 배치에서 A 580문항, B 644문항을 확인했다. 같은 배치의 580답변이 모두 일치했고 이 중 요약 문항은 363개다. 전체 19,512문항의 점수는 보류했다. [배치별 양쪽 출력 SHA-256](evidence/inputs/dixtral-native-qa-paired-580.json) · [종류별 완료 수](evidence/inputs/dixtral-native-qa-progress-580-644.json)
 
@@ -174,7 +180,7 @@ ArrayDPS 재시작 검사가 파형 해시와 seed는 확인하면서 어느 설
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | community | 12 | 8 | 6 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
 | diarizen | 16 | 14 | 12 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
-| dicow | 20 | 2 | 1 | 1 | 1 | 0 | 0 | PARTIALLY_REPRODUCED |
+| dicow | 20 | 3 | 1 | 1 | 1 | 0 | 0 | PARTIALLY_REPRODUCED |
 | nemotron | 32 | 24 | 24 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
@@ -182,7 +188,7 @@ ArrayDPS 재시작 검사가 파형 해시와 seed는 확인하면서 어느 설
 | dixtral | 10 | 1 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 60 | 51 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 61 | 51 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
 
 엄격한 통과율은 13.42%다. ArrayDPS를 제외한 9종은 20/131(15.27%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
 

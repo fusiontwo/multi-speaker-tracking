@@ -15,6 +15,7 @@ import sys
 import yaml
 
 from dixtral_qa_native_batch import base, inventory, load_cuts, prepare_batches, root, roster, sha
+from dixtral_rouge import verify_item
 
 inputs = base/'evidence/inputs'
 pilot = 1428
@@ -301,6 +302,19 @@ def summarize(rows):
                 first_occurrence_ROUGE_L=100*math.fsum(r['best'] for r in items)/len(items),items=items)
 
 
+def summary_answers(folder, record, sequence):
+    path = folder / 'decode/test/qa_results.json'
+    assert sha(path) == record['predictions_sha256']
+    indices = [i+j for i in record['batch_starts'] for j in range(4)]
+    assert len(indices) == record['questions']
+    for i, generated in zip(indices, read(path), strict=True):
+        cut, speaker, question = sequence[i]
+        if question['qa_type'] == 'summary':
+            assert question['prompt'].strip() in generated['prompt']
+            assert question['gt_answer'].strip() == generated['gt_answer'].strip()
+            yield (cut, speaker), (i, question['gt_answer'], generated['answer'])
+
+
 def full_summary(independent):
     name = 'dixtral-native-qa-independent' if independent else 'dixtral-native-qa'
     folder = root/'outputs'/name
@@ -311,12 +325,14 @@ def full_summary(independent):
     protocol = read(inputs/'dixtral-native-qa-full-protocol.json')
     assert s['recordings']==160 and s['speakers_and_devices']==len(s['items'])==758
     assert s['native_summary_examples']==3790 and sum(len(r['indices']) for r in s['items']) == 3790
-    expected = {i for i,r in enumerate(roster()[2]) if r[2]['qa_type']=='summary'}
+    sequence = roster()[2]
+    expected = {i for i,r in enumerate(sequence) if r[2]['qa_type']=='summary'}
     assert {i for r in s['items'] for i in r['indices']} == expected
     assert all(len(r['scores'])==5 and r['best']==max(r['scores']) for r in s['items'])
     assert math.isclose(s['first_occurrence_ROUGE_L'],100*math.fsum(r['best'] for r in s['items'])/758,abs_tol=1e-10)
     assert sum(r['distinct_answers']>1 for r in s['items']) == s['nonidentical_repeated_prompts']
     counted = set()
+    actual = defaultdict(list)
     python = root/'env'/('dixtral-independent' if independent else 'dixtral-gpu')/'bin/python'
     for part, digest in s['completed_group_sha256'].items():
         assert Path(part).name==part
@@ -324,11 +340,15 @@ def full_summary(independent):
         assert sha(meta)==digest
         record=read(meta)
         assert record['device']=='cuda' and record['environment']==str(python)
-        assert sha(folder/part/'decode/test/qa_results.json')==record['predictions_sha256']
+        for key, row in summary_answers(folder/part, record, sequence):
+            actual[key].append(row)
         check_evaluation(folder/part/'decode.log',record['questions'],4)
         assert counted.isdisjoint(record['batch_starts'])
         counted.update(record['batch_starts'])
     assert len(counted)==protocol['summary_batches'] and counted=={i-i%4 for i in expected}
+    assert {(r['cut'],r['speaker']) for r in s['items']} == actual.keys() and len(actual) == 758
+    independent_scores = [verify_item(r, actual[r['cut'], r['speaker']]) for r in s['items']]
+    assert math.isclose(100*math.fsum(independent_scores)/len(actual), s['first_occurrence_ROUGE_L'], rel_tol=0, abs_tol=1e-10)
     return name,s['first_occurrence_ROUGE_L'],s['nonidentical_repeated_prompts']
 
 

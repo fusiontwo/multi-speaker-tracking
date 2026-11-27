@@ -258,3 +258,18 @@ ArrayDPS의 재시작 증거 대조는 각 설치의 기존 파형과 원음 man
 CUDA_VISIBLE_DEVICES= "$r/env/arraydps-independent/bin/python" tools/verify_arraydps_resume_protocol.py
 CUDA_VISIBLE_DEVICES= "$r/env/arraydps-independent/bin/python" tools/profile_arraydps_storage.py
 ```
+
+AMI SDM 두 화자 구간 조건의 16회의 단어 오류 차이와 디코더 입력을 검산한 명령이다. 아래 NeMo 명령은 두 환경의 RTTM 해시를 검사하고 네 지연에서 최초 추가 트랙과 원배포 AMI XML의 교집합을 구한다.
+
+```bash
+r=$(realpath .artifacts)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' "$r/env/dicow-paper/bin/python" tools/verify_dicow_sdm_conditioning.py
+python tools/verify_nemo_ami_manual_events.py
+```
+
+Dixtral의 두 환경에서 완료한 동일 배치에 대해 다섯 참조와 생성 원문을 대조하고, 첫 반복 사례를 원음에서 다시 전처리한 명령이다.
+
+```bash
+r=$(realpath .artifacts)
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false "$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_summary_repetitions.py
+```

@@ -1,13 +1,12 @@
 """Recompute per-reference ROUGE-L from decoded text and check all paper-comparison inputs."""
 import argparse
 from collections import Counter, defaultdict
-from functools import lru_cache
+from dixtral_rouge import f1
 import gzip
 import hashlib
 import json
 import math
 from pathlib import Path
-import re
 
 base=Path(__file__).resolve().parents[1]
 root=(base/'.artifacts').resolve()
@@ -32,22 +31,6 @@ with gzip.open(cutset,'rt') as stream:
             if refs:
                 assert len(refs)==5 and len({q['prompt'] for q in refs})==1
                 expected[(cut['id'],speaker)]=refs[0]['prompt'],[q['gt_answer'] for q in refs]
-
-@lru_cache(maxsize=2400)
-def tokens(text):
-    return re.findall('[a-z0-9]+',text.lower())
-
-def f1(prediction,reference):
-    a,b=tokens(prediction),tokens(reference)
-    if not a or not b:
-        return 0.
-    last=[0]*(len(b)+1)
-    for word in a:
-        row=[0]
-        for idx,other in enumerate(b):
-            row.append(last[idx]+1 if word==other else max(row[-1],last[idx+1]))
-        last=row
-    return 2*last[-1]/(len(a)+len(b))
 
 rows=args.folder/'predictions.jsonl'
 decoded=[json.loads(line) for line in rows.read_bytes().splitlines()]
