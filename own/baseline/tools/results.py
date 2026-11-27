@@ -747,8 +747,9 @@ for metric,target in selected('dixtral',[('content_accuracy',73.0),('emotion_acc
     val=rep=None
     first_name,repeat_name='dixtral-summary-complete','dixtral-independent-complete'
     if metric=='ROUGE-L':
-        from dixtral_qa_native import full_summary
-        native,second=full_summary(False),full_summary(True)
+        from dixtral_qa_native import full_summary, qa_paths
+        pinned=(qa_paths(False,True)[0]/'native-summary.json').is_file()
+        native,second=full_summary(False,pinned),full_summary(True,pinned)
         if native is None:
             val=dixtral_summary_score(first_name,['dixtral','dixtral-gpu'])
             rep=dixtral_summary_score(repeat_name,['dixtral-independent'])
@@ -756,6 +757,7 @@ for metric,target in selected('dixtral',[('content_accuracy',73.0),('emotion_acc
         else:
             first_name,val,unequal=native
             decoding_note=f'Official four-question batches, first native answer per prompt. {unequal}/758 prompts returned different text across their references.'
+            decoding_note+=' Both labels and answers are recorded with the evaluation runtime. '+('PyTorch 2.10.0 CUDA.' if pinned else 'PyTorch 2.8.0 CUDA, release requirements specify 2.10.0.')
             if second is not None:
                 repeat_name,rep,independent_unequal=second
                 decoding_note+=f' Independent run: {independent_unequal}/758 prompts differed.'

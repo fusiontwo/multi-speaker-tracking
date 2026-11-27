@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 import yaml
 
@@ -29,6 +30,13 @@ def write(path, value):
     pending = path.with_suffix('.pending')
     pending.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n')
     pending.replace(path)
+
+
+def qa_paths(independent, pinned=False):
+    from dixtral_asr_runs import run_paths
+    _, environment = run_paths('lsmix-1', independent=independent, pinned=pinned)
+    name = 'dixtral-native-qa' + ('-torch210' if pinned else '') + ('-independent' if independent else '')
+    return root/'outputs'/name, environment/'bin/python'
 
 
 def plan():
@@ -128,6 +136,11 @@ def validate(folder, starts, python):
     assert runtime['checkpoint'] == read(base/'locks/hub.json')['dixtral']['revision']
     assert runtime['inputs'] == origin['selected_cutset_sha256'] and runtime['device'] in ('cpu','cuda')
     assert runtime['source_modified'] == (runtime['device'] == 'cpu')
+    if python.parent.parent.parent.name.startswith('dixtral-torch210-'):
+        installed = runtime['installation']
+        assert installed['python']==str(python) and installed['cuda']=='12.8'
+        assert runtime['wheel_lock_sha256']==sha(base/'locks/dixtral-torch210-cuda.json')
+        assert installed['torch']==runtime['packages']['torch']==runtime['packages']['torchaudio']=='2.10.0+cu128'
     if 'audio_block_placement_sha256' in runtime:
         placement = read(folder/'audio-block-placement.json')
         assert 'decoder_placement' not in runtime and runtime['device']=='cuda'
@@ -252,10 +265,9 @@ def compare_cpu_batches():
     return pairs
 
 
-def audit_completed_groups(role, groups):
+def audit_completed_groups(role, groups, pinned=False):
     """Read each complete raw group and count official examples without scoring a partial split."""
-    folder = root / 'outputs' / ('dixtral-native-qa-independent' if role == 'independent' else 'dixtral-native-qa')
-    python = root / 'env' / ('dixtral-independent' if role == 'independent' else 'dixtral-gpu') / 'bin/python'
+    folder, python = qa_paths(role=='independent',pinned)
     counts = Counter()
     recordings, speakers = set(), set()
     details = []
@@ -315,9 +327,8 @@ def summary_answers(folder, record, sequence):
             yield (cut, speaker), (i, question['gt_answer'], generated['answer'])
 
 
-def full_summary(independent):
-    name = 'dixtral-native-qa-independent' if independent else 'dixtral-native-qa'
-    folder = root/'outputs'/name
+def full_summary(independent, pinned=False):
+    folder, python = qa_paths(independent,pinned)
     path = folder/'native-summary.json'
     if not path.is_file():
         return None
@@ -333,13 +344,15 @@ def full_summary(independent):
     assert sum(r['distinct_answers']>1 for r in s['items']) == s['nonidentical_repeated_prompts']
     counted = set()
     actual = defaultdict(list)
-    python = root/'env'/('dixtral-independent' if independent else 'dixtral-gpu')/'bin/python'
     for part, digest in s['completed_group_sha256'].items():
         assert Path(part).name==part
         meta=folder/part/'completed.json'
         assert sha(meta)==digest
         record=read(meta)
         assert record['device']=='cuda' and record['environment']==str(python)
+        if pinned:
+            checked, _ = validate(folder/part, record['batch_starts'], python)
+            assert checked==record
         for key, row in summary_answers(folder/part, record, sequence):
             actual[key].append(row)
         check_evaluation(folder/part/'decode.log',record['questions'],4)
@@ -349,7 +362,7 @@ def full_summary(independent):
     assert {(r['cut'],r['speaker']) for r in s['items']} == actual.keys() and len(actual) == 758
     independent_scores = [verify_item(r, actual[r['cut'], r['speaker']]) for r in s['items']]
     assert math.isclose(100*math.fsum(independent_scores)/len(actual), s['first_occurrence_ROUGE_L'], rel_tol=0, abs_tol=1e-10)
-    return name,s['first_occurrence_ROUGE_L'],s['nonidentical_repeated_prompts']
+    return folder.name,s['first_occurrence_ROUGE_L'],s['nonidentical_repeated_prompts']
 
 
 def host_start(pid):
@@ -431,7 +444,7 @@ def audio_staging_controls():
     return receipts
 
 
-def decode_group(part, starts, python, env, gpu_lock, host, host_identity, boot):
+def decode_group(part, starts, python, env, gpu_lock, host, host_identity, boot, pinned=False):
     archived = part.parent/'resident-oom-attempts'/part.name
     audio_attempt = part.parent/'audio-block-oom-attempts'/part.name
     while True:
@@ -465,7 +478,21 @@ def decode_group(part, starts, python, env, gpu_lock, host, host_identity, boot)
                 recovery[key]=sha(prior/'execution.json')
         # Both installations produced identical native tokens in the placement controls.
         # Keep the decoder on the GPU and reserve its generation memory before each new group.
-        if host is None and gpu_lock.resolve()==root/'large-gpu.lock' and not audio_attempt.exists():
+        check = inputs/'dixtral-torch210-qa-placement.json'
+        control = read(check) if pinned and check.is_file() else {}
+        pinned_audio_matches = (control.get('identical_native_and_staged_tensors') is True
+                                and control.get('identical_native_and_staged_answers') is True
+                                and control.get('implementation_sha256')==sha(base/'recipes/dixtral_stage_audio_blocks.py'))
+        if pinned and starts==[pilot] and not archived.exists():
+            launch_env=dict(env,DIXTRAL_DECODER_PLACEMENT='native-control',DIXTRAL_CUDA_MEMORY_FRACTION='0.96')
+        elif pinned and pinned_audio_matches and not audio_attempt.exists():
+            launch_env=dict(env,DIXTRAL_AUDIO_LAYER_STAGING='1')
+            recovery['pinned_audio_block_control_sha256']=sha(check)
+        elif pinned:
+            if recovery:
+                raise RuntimeError(f'Pinned QA memory failure at {part}. Inspect the preserved failed attempt before retrying.')
+            launch_env=env
+        elif host is None and gpu_lock.resolve()==root/'large-gpu.lock' and not audio_attempt.exists():
             recovery['audio_block_controls_sha256']=audio_staging_controls()
             launch_env=dict(env,DIXTRAL_AUDIO_LAYER_STAGING='1')
         elif recovery:
@@ -495,15 +522,16 @@ def decode_group(part, starts, python, env, gpu_lock, host, host_identity, boot)
             process.check_returncode()
 
 
-def run(independent, gpu_lock, host=None, pilot_only=False):
+def run(independent, gpu_lock, host=None, pilot_only=False, pinned=False):
     groups, summary_batches = plan()
     host_identity = host_start(host) if host is not None else None
     if host is not None and host_identity is None:
         raise SystemExit(os.EX_TEMPFAIL)
-    name = 'dixtral-independent' if independent else 'dixtral-gpu'
-    python = root/'env'/name/'bin/python'
+    folder, python = qa_paths(independent,pinned)
     assert Path(sys.executable).parent.parent.resolve() == python.parent.parent.resolve()
-    folder = root/'outputs'/('dixtral-native-qa-independent' if independent else 'dixtral-native-qa')
+    if pinned:
+        installed=read(python.parent.parent.parent/'runtime.json')
+        assert installed['python']==str(python) and installed['torch']==installed['torchaudio']=='2.10.0+cu128'
     folder.mkdir(exist_ok=True)
     weights = read(inputs/'dixtral-asr-protocol.json')['weights']
     assert all(sha(root/'models/dixtral'/f)==digest for f,digest in weights.items())
@@ -513,10 +541,25 @@ def run(independent, gpu_lock, host=None, pilot_only=False):
     done_batches = 0
     boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip()
     with (folder/'.decode.lock').open('a') as write_lock:
-        fcntl.flock(write_lock,fcntl.LOCK_EX)
+        if pilot_only:
+            # A full-split writer owns the folder until all 19,512 items finish.
+            # Its atomically published first group can be validated while it continues.
+            first=folder/f'group-{pilot:05d}'
+            while True:
+                if (first/'completed.json').is_file():
+                    receipt,_=validate(first,[pilot],python)
+                    assert receipt==read(first/'completed.json')
+                    return
+                try:
+                    fcntl.flock(write_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    time.sleep(2)
+        else:
+            fcntl.flock(write_lock,fcntl.LOCK_EX)
         for starts in groups:
             part = folder/f'group-{starts[0]:05d}'
-            decode_group(part,starts,python,env,gpu_lock,host,host_identity,boot)
+            decode_group(part,starts,python,env,gpu_lock,host,host_identity,boot,pinned)
             receipt,rows = validate(part,starts,python)
             assert receipt['device']=='cuda'
             if (part/'completed.json').exists():
@@ -524,7 +567,7 @@ def run(independent, gpu_lock, host=None, pilot_only=False):
             else:
                 write(part/'completed.json',receipt)
             receipts[part.name]=sha(part/'completed.json')
-            if starts == [pilot]:
+            if starts == [pilot] and not pinned:
                 pilot_report(part)
             ranked.extend(rows)
             done_batches += len(starts)
@@ -532,7 +575,7 @@ def run(independent, gpu_lock, host=None, pilot_only=False):
                 summary = summarize(ranked)
                 summary['completed_group_sha256']=dict(receipts)
                 write(folder/'native-summary.json',summary)
-                assert full_summary(independent)[1]==summary['first_occurrence_ROUGE_L']
+                assert full_summary(independent,pinned)[1]==summary['first_occurrence_ROUGE_L']
                 print('summary',summary['first_occurrence_ROUGE_L'],summary['nonidentical_repeated_prompts'],flush=True)
                 subprocess.run([sys.executable,base/'tools/results.py','--model','dixtral'],check=True)
             print('native questions processed',len(ranked),flush=True)
@@ -556,6 +599,7 @@ if __name__=='__main__':
     p.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock')
     p.add_argument('--while-process',type=int,help='Yield at a batch-group boundary when this colocated process ends.')
     p.add_argument('--pilot-only',action='store_true',help='Complete and retain the first canonical four-question batch.')
+    p.add_argument('--pinned-runtime',action='store_true',help='Use the corresponding isolated PyTorch 2.10 CUDA installation and its own raw inference directory.')
     args = p.parse_args()
     if args.action=='plan':
         verified=verify_plan()
@@ -569,11 +613,12 @@ if __name__=='__main__':
         print(compare_cpu_batches())
     elif args.action=='audit-progress':
         groups, summary_count = plan()
-        progress = {role:audit_completed_groups(role, groups) for role in ('primary','independent')}
+        progress = {role:audit_completed_groups(role, groups,args.pinned_runtime) for role in ('primary','independent')}
         progress['released_questions'] = len(roster()[2])
         progress['summary_containing_batches'] = summary_count
-        dest = inputs / f"dixtral-native-qa-progress-{progress['primary']['questions']}-{progress['independent']['questions']}.json"
+        version = '-torch210' if args.pinned_runtime else ''
+        dest = inputs / f"dixtral-native-qa{version}-progress-{progress['primary']['questions']}-{progress['independent']['questions']}.json"
         write(dest, progress)
         print(dest, [(r,progress[r]['counts_by_type']) for r in ('primary','independent')])
     else:
-        run(args.action=='independent',args.gpu_lock,args.while_process,args.pilot_only)
+        run(args.action=='independent',args.gpu_lock,args.while_process,args.pilot_only,args.pinned_runtime)

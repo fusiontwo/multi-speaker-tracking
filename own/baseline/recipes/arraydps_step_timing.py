@@ -1,5 +1,5 @@
 """Observe CUDA stream and host time at the released sampler's iteration boundaries."""
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import csv
 import os
 import subprocess
@@ -10,19 +10,33 @@ import torch
 
 
 @contextmanager
-def measure_steps(sampler):
+def host_operations(summaries, step):
+    """Collect host operator time for one iteration, without sampling hardware counters."""
+    with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU]) as observed:
+        yield
+    summaries[str(step)] = {
+        event.key:dict(calls=event.count,self_cpu_us=event.self_cpu_time_total,
+                       inclusive_cpu_us=event.cpu_time_total)
+        for event in observed.key_averages()
+    }
+
+
+@contextmanager
+def measure_steps(sampler, operator_steps=()):
     namespace=sampler.separate.__func__.__globals__
     progress=namespace['tqdm']
     steps=sampler.nb_steps
     events=[torch.cuda.Event(enable_timing=True) for _ in range(steps+1)]
     times=[]
     data={}
+    operators={}
     def observe(iterator,*args,**kwargs):
         assert isinstance(iterator,range) and iterator==range(steps)
         for index in progress(iterator,*args,**kwargs):
             events[index].record()
             times.append(time.perf_counter())
-            yield index
+            with host_operations(operators,index) if index in operator_steps else nullcontext():
+                yield index
         events[steps].record()
         times.append(time.perf_counter())
     with TemporaryFile(mode='w+t') as samples:
@@ -44,3 +58,6 @@ def measure_steps(sampler):
                 cuda_stream_ms=[a.elapsed_time(b) for a,b in zip(events[:-1],events[1:],strict=True)],
                 host_ms=[1000*(b-a) for a,b in zip(times[:-1],times[1:],strict=True)],
                 gpu_samples=telemetry,scope='Adjacent CUDA events on the current stream include stream idle time. GPU telemetry is board-wide.')
+    if operator_steps:
+        assert set(map(int,operators))==set(operator_steps)
+        data['host_operators']=operators

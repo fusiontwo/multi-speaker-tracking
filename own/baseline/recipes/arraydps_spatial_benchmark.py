@@ -74,6 +74,7 @@ def main():
     parser.add_argument('--python', type=Path, required=True)
     parser.add_argument('--independent', action='store_true')
     parser.add_argument('--profile-first-new-trial', action='store_true', help='Instrument the first unfinished 400-step trial of this invocation.')
+    parser.add_argument('--profile-first-operators', action='store_true', help='Include host operator measurements in the first unfinished trial.')
     parser.add_argument('--first-trial-only', action='store_true', help='Generate only index 0, trial 0 before the full sweep.')
     parser.add_argument('--while-process', type=int, help='Yield between trials when the colocated process exits.')
     parser.add_argument('--first-observation-only', action='store_true', help='Execute all five trials of the first full recording.')
@@ -141,6 +142,8 @@ def main():
                            *map(str,range(1,channels+1)), '--device', 'cuda', '--seed', str(seed)]
                     if args.profile_first_new_trial:
                         cmd.append('--profile-steps')
+                    if args.profile_first_operators:
+                        cmd.append('--profile-operators')
                     log = target / f'trial{trial}.log'
                     if args.cuda_memory_fraction is not None:
                         cmd.extend(['--cuda-memory-fraction', str(args.cuda_memory_fraction)])
@@ -156,6 +159,7 @@ def main():
                     verified(produced, row, channels, seed, run)
                     produced.rename(complete)
                     args.profile_first_new_trial=False
+                    args.profile_first_operators=False
                 print(i,trial,'completed',flush=True)
                 if args.first_trial_only:
                     return

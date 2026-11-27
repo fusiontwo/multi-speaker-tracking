@@ -96,19 +96,21 @@ def main():
              'community-benchmark-independent-voxconverse','diarizen-v2-independent-nsf',
              'diarizen-v2-independent-voxconverse']
     names += [f'arraydps-table{table}-{env}' for table in [2,4,5,7] for env in ['primary','independent']]
+    qa_names=['dixtral-native-qa-torch210','dixtral-native-qa-torch210-independent']
+    names.extend(n for n in qa_names if (outputs/n).is_dir())
     for env in ('primary', 'independent'):
         name = f'dixtral-asr-torch210-lsmix-1-{env}'
         if (outputs/name).is_dir():
             names.append(name)
     rows = {}
-    question_sets = []
+    question_sets = {}
     for name in names:
         folder = outputs/name
         assert folder.is_dir() or name in ('arraydps-table5-independent','arraydps-table7-independent')
         rows[name], records = collect(folder)
         if name.startswith('dixtral-native-qa'):
-            question_sets.append(records)
-    a, b = question_sets
+            question_sets[name]=records
+    a, b = [question_sets[n] for n in ('dixtral-native-qa','dixtral-native-qa-independent')]
     common = a.keys() & b.keys()
     master = base/'master_evaluation.csv'
     with master.open() as stream:
@@ -127,6 +129,11 @@ def main():
                     new_pass=[k for k,(old,s) in conditions.items() if old != 'PASS' and s == 'PASS'],
                     revoked_pass=[k for k,(old,s) in conditions.items() if old == 'PASS' and s != 'PASS'],
                     outputs=rows, common_qa_questions=len(common), unequal_qa_answers=sum(a[k]!=b[k] for k in common))
+    if all(n in question_sets for n in qa_names):
+        a,b=[question_sets[n] for n in qa_names]
+        paired=a.keys() & b.keys()
+        snapshot['torch210_common_qa_questions']=len(paired)
+        snapshot['torch210_unequal_qa_answers']=sum(a[k]!=b[k] for k in paired)
     target = base/'evidence/inputs'/f"progress-{now:%Y%m%d-%H%M%S}.json"
     with target.open('x') as stream:
         json.dump(snapshot,stream,indent=2)

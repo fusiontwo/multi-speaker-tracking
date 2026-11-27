@@ -147,8 +147,13 @@ case "$job" in
     dixtral-primary|dixtral-independent)
         python tools/cache_official_audio.py nsf-audio --flac
         decoder="$root/env/dixtral-gpu/bin/python"
-        if [[ $role == independent ]]; then decoder="$root/env/dixtral-independent/bin/python"; fi
-        "$decoder" -u tools/dixtral_qa_native.py "$role"
+        pinned="/dev/shm/dixtral-torch210-$(id -u)"
+        if [[ $role == independent ]]; then
+            decoder="$root/env/dixtral-independent/bin/python"
+            pinned+="-independent"
+        fi
+        "$decoder" tools/dixtral_torch210_runtime.py build "${repeat[@]}"
+        "$pinned/venv/bin/python" -u tools/dixtral_qa_native.py "$role" --pinned-runtime
         ;;
     diarizen-nsf-independent)
         python tools/cache_official_audio.py nsf-audio --flac

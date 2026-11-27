@@ -86,6 +86,8 @@ def main():
     variant.add_argument('--release-readme', action='store_true', help='Diagnose the published SMS-WSJ README configuration on the supplied observation.')
     parser.add_argument('--cuda-memory-fraction', type=float, help='Optional limit on the CUDA caching allocator.')
     parser.add_argument('--deterministic-control', action='store_true',help='Diagnose fixed-seed CUDA variability with deterministic kernels.')
+    parser.add_argument('--profile-operators',action='store_true',
+                        help='Observe host operator time at steps 0, 100, 200 and 399 of a full 400-step trial.')
     args = parser.parse_args()
     if args.deterministic_control:
         assert args.device=='cuda' and os.environ.get('CUBLAS_WORKSPACE_CONFIG')==':4096:8'
@@ -105,10 +107,12 @@ def main():
     sampler = build_sampler(args.speakers, len(args.channels), steps, device)
     started = time.monotonic()
     timing=nullcontext()
-    if args.profile_steps:
+    if args.profile_steps or args.profile_operators:
         from arraydps_step_timing import measure_steps
         assert device.type=='cuda'
-        timing=measure_steps(sampler)
+        if args.profile_operators and steps!=400:
+            parser.error('Operator measurements require the 400-step schedule.')
+        timing=measure_steps(sampler,(0,100,200,399) if args.profile_operators else ())
     with timing as profile:
         result, likelihood = run(sampler, audio, args.speakers, device, args.seed)
     if device.type == 'cuda':

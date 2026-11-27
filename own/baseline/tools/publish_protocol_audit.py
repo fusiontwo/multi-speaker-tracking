@@ -372,10 +372,24 @@ def build(rows,units):
         if m=='phasecoder' and ds.startswith('RSL') and c.startswith('6M,'):
             data.append('evidence/inputs/phase-rsl-source-class.json')
         if m=='dixtral' and ds=='LibriSpeechMix 1 speaker':
+            original=read(ev/'inputs/dixtral-lsmix1-references-2620.json')
+            expected=read(ev/'inputs/dixtral-asr-protocol.json')['table_3'][ds]
+            assert original['cutset_sha256']==expected['cutset_sha256']
+            assert original['official_release_sha256']==read(ev/'inputs/librispeech-test-clean.json')['archive_sha256']
+            assert original['roster_size']==original['independently_decoded_recordings']==expected['cuts']==2620
+            assert original['original_and_segment_reference_differences']==[]
+            assert original['normalized_reference_words']==original['original_normalized_words']==53116
+            if status!='PASS':
+                dataset='verified_source_roster'
             data.append('evidence/inputs/dixtral-lsmix1-references-256.json')
             data.extend(['evidence/inputs/dixtral-lsmix1-references-2620.json',
                          'evidence/inputs/dixtral-asr-reference-inputs-full.json'])
             data.append('evidence/inputs/dixtral-asr-group-cost.json')
+            data.extend(['evidence/inputs/dixtral-cp312-edit-alignment.json',
+                         'evidence/inputs/dixtral-torch28-vs-210-independent-lsmix1-references-32.json',
+                         'evidence/inputs/dixtral-torch210-lsmix1-references-32.json'])
+            data.extend(['evidence/inputs/dixtral-torch210-lsmix1-references-512.json',
+                         'evidence/inputs/dixtral-torch28-vs-210-independent-lsmix1-references-512.json'])
         if m=='phasecoder' and '1.5M' in c:
             data.append('evidence/inputs/phase-weights-all-trees.json')
         config_files=protocol_configs(m,ck,ds,c,source['commit'])
@@ -446,10 +460,12 @@ def build(rows,units):
                          'evidence/inputs/moss-podcast-server-memory-control.json','evidence/inputs/moss-podcast-encoder-partition-cpu.json',
                          'locks/moss-vllm-sources.json','evidence/inputs/moss-vllm-podcast-frontend-pilot.json',
                          'evidence/inputs/moss-vllm-podcast-frontend-full.json',
-                         'evidence/inputs/moss-podcast11-native-serving-coverage.json'])
-            settings['frontend_comparison']='The 25 original recordings produce identical logical prompt IDs, chunk lengths and FP32 Mel tensors in the Transformers, SGLang and vLLM frontend controls. All recordings exceed both pinned vLLM default limits of 25 MiB per upload and 600 seconds per decode. The vLLM input comparison admitted each whole recording offline.'
+                         'evidence/inputs/moss-podcast11-native-serving-coverage.json',
+                         'evidence/inputs/moss-podcast11-first-text-difference.json',
+                         'evidence/inputs/moss-podcast-terminal-prefix-15.json'])
+            settings['frontend_comparison']='The 25 original recordings produce identical logical prompt IDs, chunk lengths and FP32 Mel tensors in the CPU Transformers, SGLang and vLLM frontend controls. All recordings exceed both pinned vLLM default limits of 25 MiB per upload and 600 seconds per decode. The vLLM input comparison admitted each whole recording offline.'
             cause+=' On val_000011 environment B emitted its highest probability raw token, EOS, leaving 49,182 output tokens and 975.52 seconds of reference speech. Both installations generated the same text.'
-            settings['observed_generation_termination']='Among the first 14 independent decodes, four recorded the final forward logits. EOS ranked first in all four. Unique transcript endings place the untranscribed reference at 0, 975.52, 77.86 and 868.45 seconds in episodes 10 through 13.'
+            settings['observed_generation_termination']='Among the first 15 independent decodes, five recorded the final forward logits. EOS ranked first in all five. Unique transcript endings place the untranscribed reference at 0, 975.52, 77.86, 868.45 and 886.06 seconds in files 10 through 14.'
             settings['native_serving_control']='The first whole-episode SGLang request exhausted GPU memory in Whisper. With the successful Movies memory reservation, episode 11 decoded 16,384 tokens and ended with EOS with 15,652 admitted output tokens unused. Its final six spoken words uniquely match the reference 919.00 seconds before the end. The Transformers output leaves 975.52 seconds. Both requests used the same whole audio and checkpoint.'
             settings['terminal_word_control']='Two PCM-verified windows on either side of the independently observed EOS in validation file zero.'
             settings['length_lower_bounds']='Preserve the complete reference and each observed transcript length. Sum absolute length differences per recording, or per optimally matched speaker for cpCER.'
@@ -463,6 +479,10 @@ def build(rows,units):
             settings['matched_full_request']='evidence/inputs/moss-native-full-movie-comparison.json'
             settings['collaborator_request_control']='evidence/inputs/moss-native-movies-ci-request-effects.json'
             settings['token_budget_exposure']='evidence/inputs/moss-movies-budget-exposure.json'
+            if 'untimed' not in c:
+                data.extend(['locks/moss-mova-eval.json','evidence/inputs/moss-mova-scorer-3.json',
+                             'evidence/inputs/moss-mova-scorer-800.json','evidence/inputs/moss-mova-speaker-ids.json'])
+                settings['related_scorer_control']='On the two identical 800-clip transcripts the MOVA scorer measured CER 8.200419% and cpCER 16.002097%. Matching the collaborator character filtering, reference eligibility and numeric speaker IDs reproduced its counts in every eligible clip. The MOSS paper-time scorer remains unconfirmed.'
         if m=='moss' and ds in ('AISHELL-4','AliMeeting'):
             data.append('evidence/inputs/moss-long-meeting-endpoints.json')
             prefix='moss-aishell-original' if ds=='AISHELL-4' else 'moss-alimeeting'
@@ -529,6 +549,8 @@ def build(rows,units):
             storage_report='evidence/inputs/arraydps-residual-storage-projection.json'
             storage=read(base/storage_report)
             data.append(storage_report)
+            if source_cell(metric_rows[0])[0]=='Table 5':
+                data.append('evidence/inputs/arraydps-profiler-cpu-control.json')
             if '3Mix' in ds:
                 data.extend(['evidence/inputs/arraydps-pesq-vad-trace.json',
                              'evidence/inputs/arraydps-pesq-vad-trace-independent.json'])
@@ -540,6 +562,7 @@ def build(rows,units):
                     storage['projected_remaining_npz_bytes']/1e9,storage['free_filesystem_bytes']/1e9)
         if m=='dixtral' and ds.startswith('NSF'):
             settings['batch_evidence']='evidence/inputs/dixtral-native-qa-full-protocol.json'
+            data.append('evidence/inputs/dixtral-pinned-qa-handoff.json')
         independent=str(unit['all_metrics_in_both_runs']).lower()=='true'
         conditions[condition_id]=dict(model=m,checkpoint_key=ck,dataset=ds,split=split,condition=c,dataset_evidence=data,
             dataset_verification=dataset,protocol_verification=protocol,command_files=sorted(commands),

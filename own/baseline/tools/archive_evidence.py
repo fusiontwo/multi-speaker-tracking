@@ -38,9 +38,12 @@ for trace in (root/'outputs/dixtral-torch210-control').glob('*/attempt-*/asr-*')
         members.append((str(trace.relative_to(root)),trace,False))
 for record in (root/'outputs/dixtral-asr-reference-control').glob('batch-*.json'):
     members.append((str(record.relative_to(root)),record,False))
-handoff=root/'outputs/dixtral-pinned-handoff/handoff.py'
-if handoff.is_file():
-    members.append((str(handoff.relative_to(root)),handoff,False))
+for rel in ('outputs/dixtral-pinned-handoff/handoff.py','outputs/dixtral-qa-torch210-placement/switch_qa_supervisors.py',
+            'staging/dixtral-rapidfuzz-cp312/upstream-build.log','staging/dixtral-rapidfuzz-cp312/regenerated-build.log',
+            'staging/dixtral-rapidfuzz-cp312/exact-cp312-historical-replay.log','staging/mova-cpcer-versions.json'):
+    record=root/rel
+    if record.is_file():
+        members.append((rel,record,False))
 vllm_sources=json.loads((base/'locks/moss-vllm-sources.json').read_text())['files']
 for name, entry in vllm_sources.items():
     p=root/'docs/moss-vllm-pinned'/name

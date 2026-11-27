@@ -607,3 +607,31 @@ CUDA_VISIBLE_DEVICES="" "$r/env/dixtral/bin/python" tools/verify_dixtral_asr_pos
 ```
 
 마지막 명령은 실제 CUDA 2.10 생성 토큰을 두 공식 소스 버전의 후처리기로 재검산한다. 두 Dixtral 전체 작업의 정상 진입점과 환경별 실제 명령을 보존했다. [전체 작업 인수 기록](evidence/inputs/dixtral-pinned-runtime-handoff.json) · [MOSS 실서버 원음·응답·완료 기록](evidence/inputs/moss-podcast11-native-serving-coverage.json)
+
+### Movies 채점기 대조와 Dixtral 버전별 원음 검산
+
+다음은 설치된 진단 환경에서 실행한 명령이다. Movies는 동일 전사의 채점 차이를 재검산한다. Dixtral은 기존 2.8과 새 2.10 출력을 서로 다른 디렉터리에서 읽고 원음과 대조한다. 양쪽 2.10 전체 추론의 시작 명령은 앞의 LibriSpeechMix 절에 있다.
+
+```bash
+r=$(realpath .artifacts)
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+PYTHONPATH="$r/env/mova-cpcer-overlay" "$r/env/community/bin/python" tools/verify_moss_mova_scoring.py
+PYTHONPATH="$r/env/mova-cpcer-overlay" "$r/env/community/bin/python" tools/verify_moss_mova_scoring.py --full
+"$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_lsmix_references.py --count 512 --pinned-runtime
+"$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_lsmix_references.py --count 512 --cross-runtime independent
+s="$r/staging/dixtral-rapidfuzz-cp312"
+py="/dev/shm/dixtral-torch210-$(id -u)/venv/bin/python"
+PYTHONPATH="$s/overlay" RAPIDFUZZ_IMPLEMENTATION=cpp HF_HUB_OFFLINE=1 "$py" tools/verify_dixtral_asr_postprocessing.py cuda
+PYTHONPATH="$s/overlay" RAPIDFUZZ_IMPLEMENTATION=cpp "$py" tools/verify_dixtral_cp312_alignment.py
+```
+
+RapidFuzz 2.13.7의 PyPI 소스 SHA-256은 `8d3e252d4127c79b4d7c2ae47271636cbaca905c8bb46d80c7930ab906cf4b5c`이다. 별도로 풀어 둔 원본에서 아래 명령으로 3.12 전용 바인딩을 빌드했다. 실행 중인 모델 가상환경에는 설치하지 않았다. [원본·생성 소스·wheel 해시](evidence/inputs/dixtral-cp312-edit-alignment.json)
+
+```bash
+src="$s/regenerated/rapidfuzz-2.13.7"
+for module in "$src"/src/rapidfuzz/{,distance/}*.pyx; do
+    "$r/env/dixtral-gpu/bin/cython" --cplus -3 -I "$src/src" -I "$src/src/rapidfuzz" -I "$src/src/rapidfuzz/distance" -X legacy_implicit_noexcept=True "$module" -o "${module%.pyx}.cxx"
+done
+RAPIDFUZZ_BUILD_EXTENSION=1 CMAKE_BUILD_PARALLEL_LEVEL=1 CMAKE_ARGS=-DCMAKE_POLICY_VERSION_MINIMUM=3.5 TMPDIR="$s/tmp" pip --python "$py" wheel --no-deps --no-cache-dir --wheel-dir "$s/rebuilt" "$src"
+pip --python "$py" install --no-cache-dir --no-deps --no-index --no-compile --target "$s/overlay" "$s"/rebuilt/*.whl
+```
