@@ -131,6 +131,8 @@ SPATEX의 초기 저자 배포에 보존된 학습 구성 두 개는 활동 손�
 
 ## LS-EEND와 나머지 모델
 
+DiCoW AMI IHM에서 환경 A가 교정된 추정 화자 입력으로 16개 회의 전체를 마쳤다. EMMA scorer와 공식 디코더 양쪽에서 tcpWER 15.255633%, 오류 13,711개, 정답 89,875단어로 공개 15.2%와 +0.055633%p 차이다. 이전 매핑으로 완료한 회의는 EN2002a·b 두 개다. 이 두 원음에서 `-1`에 매핑됐던 추정 화자에서 복원된 단어는 21개·19개다. 두 회의 총삽입은 505→545, 치환은 982→981, 삭제는 1,412개로 같았다. 교정 전 두 회의의 결과와 교정 후 전체 16회의 결과를 서로 다른 모집단으로 표시했다. [교정 전후 동일 두 회의](evidence/inputs/dicow-direct-ihm-primary-prefix-2.json) · [공식 전체 EMMA 채점](evidence/inputs/dicow-ami-ihm-diar-direct-ctc-native-all-emma-score.json)
+
 DiCoW의 원본 혼합음 19,860개에서 공개 EMMA 정답의 세션 순서와 동결한 입력 순서를 각각 공식 두 화자 배치에 적용했다. LibriSpeechMix 2인 2,620개와 Libri2Mix clean·noisy 각 3,000개의 정답 화자 조건에서는 항상 한 혼합음의 두 화자가 유일한 배치다. 세 조건 모두 네이티브 dataset의 실제 인덱싱 결과 8,620배치까지 일치했다. 이 세 조건에는 저자 파일의 원래 *세션 간* 순서를 모르더라도 배치 구성의 모호성이 없다. 추정 화자는 녹음마다 수가 바뀐다. Libri2Mix noisy·clean의 경우 두 순서 사이에 배치 구성이 다른 사례가 1,703개와 919개였다. 공개 정답의 행 순서만으로는 원래 디코딩 순서를 확정할 수 없다. [일곱 분할과 두 화자 조건의 배치 검산](evidence/inputs/dicow-mixture-pair-membership.json)
 
 DiCoW AMI SDM에서 정답에 매핑한 화자 이름을 직접 예측한 이름으로 복원한 뒤 환경 A가 원음 16개 회의 전체를 완료했다. 공개값 18.6%에 대해 tcpWER이 18.191933%에서 18.581363%로 변했다. 정답은 두 실행 모두 89,875단어다. 삽입은 3,310→3,660개, 삭제는 7,201→7,198개, 치환은 5,839→5,842개였다. 순증한 350개 오류 중 349개가 이전에 매핑되지 않은 화자가 있던 여섯 회의에서 발생했다. 공개 EMMA scorer와 공식 코드의 오류 수가 16,700개로 일치했다. [16개 회의의 수정 전후 집계](evidence/inputs/dicow-direct-sdm-primary-full.json) · [EMMA 원본 채점](evidence/inputs/dicow-ami-sdm-diar-direct-ctc-native-all-emma-score.json)
@@ -233,7 +235,7 @@ ArrayDPS 재시작 검사가 파형 해시와 seed는 확인하면서 어느 설
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | community | 12 | 8 | 6 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
 | diarizen | 16 | 14 | 12 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
-| dicow | 20 | 3 | 2 | 1 | 2 | 1 | 0 | PARTIALLY_REPRODUCED |
+| dicow | 20 | 4 | 2 | 1 | 2 | 1 | 0 | PARTIALLY_REPRODUCED |
 | nemotron | 32 | 24 | 24 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
@@ -241,7 +243,7 @@ ArrayDPS 재시작 검사가 파형 해시와 seed는 확인하면서 어느 설
 | dixtral | 10 | 1 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 61 | 53 | 20 | 21 | 1 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 62 | 53 | 20 | 21 | 1 | 0 | 전체 조건 통과 모델 0/10 |
 
 엄격한 통과율은 14.09%다. ArrayDPS를 제외한 9종은 21/131(16.03%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
 

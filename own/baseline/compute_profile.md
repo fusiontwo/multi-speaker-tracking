@@ -4,6 +4,8 @@
 
 ## DiCoW v3.3 Turbo
 
+교정된 AMI IHM 추정 화자 환경 A는 9개 실행 그룹, 37개 신규 원음 배치, 74개 화자 요청을 처리했다. Trainer 실측 합계는 1,334.10초(0.3706시간), 명령 기록부터 점수 영수증까지 각 그룹 경과시간의 합은 1,393.53초다. [그룹별 원음 추론 근거](evidence/inputs/dicow-ami-native-runtime.json)
+
 AMI SDM의 추정 화자 ID를 바로 넘기도록 교정한 환경 A는 16개 회의·69개 화자 요청을 35개 배치로 전부 새로 디코딩했다. 8개 실행 그룹의 공식 Trainer 평가시간 합은 1,321.38초(0.3670시간)이고, 그룹별 명령 기록부터 점수 영수증까지의 합은 1,379.13초였다. 교정된 전체 tcpWER는 18.58136%다. [그룹별 원시 시간과 provenance](evidence/inputs/dicow-ami-native-runtime.json)
 
 공식 배치 순서의 LibriSpeechMix 단일 화자 연속 672개에서 32요청 단위 완료 파일, score 해시, 실행 시각을 읽었다. 이전 출력에서 복구한 그룹은 시간 표본에서 제외했다. 아래 처리량은 LibriSpeechMix 단일 화자에서 측정한 값이다.

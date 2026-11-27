@@ -1,11 +1,11 @@
-"""Measure the effect of restoring the EMMA speaker IDs on complete AMI SDM meetings."""
+"""Measure the effect of restoring the EMMA speaker IDs on paired AMI meeting outputs."""
 import argparse
 from collections import Counter
 import hashlib
 import json
 from pathlib import Path
 
-from dicow_runs import base, cuts, direct_run, predicted_path, reference_path, root, scored_recordings
+from dicow_runs import aligned_path, base, cuts, direct_run, predicted_path, reference_path, root, scored_recordings
 
 
 def sha(path):
@@ -36,15 +36,24 @@ def filtered_words(segments, labels):
     return sum(len(s["words"].split()) for s in segments if s["speaker"] in labels)
 
 
-def compare(independent, prefix):
-    current = direct_run("ami-sdm", independent)
-    previous = root / "outputs" / ("dicow-independent-ami-sdm-diar-native" if independent else "dicow-ami-sdm-diar-ctc-native")
+def compare(independent, prefix, channel="sdm"):
+    suffix = "ami-"+channel
+    current = direct_run(suffix, independent)
+    previous = root / "outputs" / (f"dicow-independent-{suffix}-diar-native" if independent else f"dicow-{suffix}-diar-ctc-native")
     old, new = collect(previous), collect(current)
-    canonical = reference_path("ami/ami-sdm_cutset_test")
+    canonical = reference_path("ami/ami-"+("sdm" if channel=="sdm" else "ihm-mix")+"_cutset_test")
     roster = cuts(canonical)
     proof = json.loads((base/"evidence/inputs/dicow-direct-predicted-ids.json").read_bytes())
-    estimated = {c["id"]:c for c in cuts(predicted_path("ami-sdm", independent))}
-    assert len(roster) == len(old) == len(estimated) == 16
+    direct_manifest = predicted_path(suffix, independent)
+    mapped_manifest = aligned_path(suffix, independent)
+    estimated = {c["id"]:c for c in cuts(direct_manifest)}
+    aligned = {c["id"]:c for c in cuts(mapped_manifest)}
+    assert len(roster) == len(estimated) == len(aligned) == 16
+    assert prefix <= len(old) <= 16
+    required = {cut["recording"]["id"] for cut in roster[:prefix]}
+    missing = required - (old.keys() & new.keys())
+    if missing:
+        raise ValueError(f"Paired decodes still missing for {', '.join(sorted(missing))}")
     if prefix == 16:
         assert len(new) == 16 and (current/"score.json").is_file()
     results = {}
@@ -57,7 +66,15 @@ def compare(independent, prefix):
         run_path = Path(new_run["attempt"])
         assert run_path.is_relative_to(current) and not (run_path/"reused-group.json").exists()
         assert new_run["counts"]["length"] == old_run["counts"]["length"]
-        mapping = proof["records"][uid.removeprefix("sdm_")]["new_to_old"]
+        mapping = {}
+        for newer, older in zip(estimated[ref["id"]]["supervisions"], aligned[ref["id"]]["supervisions"], strict=True):
+            assert all(newer[k]==older[k] for k in ("start","duration","recording_id","channel"))
+            assert mapping.setdefault(newer["speaker"],older["speaker"]) == older["speaker"]
+        if channel == "sdm":
+            assert mapping == proof["records"][uid.removeprefix("sdm_")]["new_to_old"]
+        else:
+            assert estimated[ref["id"]] in cuts(run_path/"diarization.jsonl.gz")
+            assert aligned[ref["id"]] in cuts(Path(old_run["attempt"])/"diarization.jsonl.gz")
         assert {s["speaker"] for s in estimated[ref["id"]]["supervisions"]} == mapping.keys()
         unmatched = {s for s,v in mapping.items() if v == "-1"}
         before, after = normalized(a,None), normalized(b,mapping)
@@ -70,9 +87,9 @@ def compare(independent, prefix):
     delta = {k:v-totals["old"][k] for k,v in totals["corrected"].items()}
     assert delta["length"] == 0 and delta["errors"] == delta["insertions"]+delta["deletions"]+delta["substitutions"]
     record = dict(coverage=prefix, full_split=16, independent=independent, scope="Within-environment protocol comparison",
-                  source_sha256=sha(canonical), full_direct_estimated_sha256=sha(predicted_path("ami-sdm",independent)),
+                  source_sha256=sha(canonical), full_direct_estimated_sha256=sha(direct_manifest),
                   rows=results, totals=totals, delta_counts=delta)
-    name = "dicow-direct-sdm-" + ("independent" if independent else "primary") + ("-full" if prefix==16 else f"-prefix-{prefix}")
+    name = f"dicow-direct-{channel}-" + ("independent" if independent else "primary") + ("-full" if prefix==16 else f"-prefix-{prefix}")
     dest = base/"evidence/inputs"/(name+".json")
     temp = dest.with_suffix(".pending")
     temp.write_text(json.dumps(record,indent=2)+"\n")
@@ -83,6 +100,7 @@ def compare(independent, prefix):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--independent",action="store_true")
+    parser.add_argument("--channel",choices=("sdm","ihm"),default="sdm")
     parser.add_argument("--prefix",type=int,choices=range(1,17),default=16)
     args = parser.parse_args()
-    compare(args.independent,args.prefix)
+    compare(args.independent,args.prefix,args.channel)
