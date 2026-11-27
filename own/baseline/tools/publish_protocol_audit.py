@@ -260,6 +260,8 @@ def build(rows,units):
         data=list(data)
         if m=='nemotron' and ds=='AMI Test SDM':
             data.append('evidence/inputs/nemo-ami-sdm-manual-event-overlap.json')
+            if c.startswith('0.32'):
+                data.append('evidence/inputs/nemo-ami-sdm-headset-events.json')
         if m=='dicow' and ds=='AMI SDM':
             data.append('evidence/inputs/dicow-ami-sdm-conditioning-full.json')
             turns='diar' if c.startswith('DiariZen') else 'oracle'
@@ -319,6 +321,8 @@ def build(rows,units):
         if m=='lseend' and ds=='AMI eval': split='test'
         if m=='lseend' and ds=='AMI dev': data+=['locks/ami-dev-ihm.json']
         if m=='phasecoder' and ds.startswith('LOCATA') and 'task 3' not in c: data=['evidence/inputs/phase-static-tracked-geometry.json']
+        if m=='phasecoder' and ds.startswith('RSL') and 'dev' in ds.lower():
+            data.append('evidence/inputs/phase-rsl-distribution-history.json')
         config_files=protocol_configs(m,ck,ds,c,source['commit'])
         for entry in config_files:
             configurations[entry['url']]=entry
@@ -362,6 +366,33 @@ def build(rows,units):
         if m=='spatex':
             settings['paper_scene_identity']='Original evaluation WAVs and a generator proven to match them are unavailable. Reconstructed source and seed checks are in the evidence.'
             settings['predecessor_room_comparison']='evidence/inputs/spatex-predecessor-rir.json'
+        paired_diagnostic={}
+        if m=='spatex' and c=='2–8 matched':
+            report='evidence/inputs/spatex-recovered-table-comparison.json'
+            matched=read(base/report)['subsets']['3_var_match']
+            raw=root/'outputs/spatex-recovered-seed'
+            manifest=matched['microphones']['inputs_sha256']
+            assert file_hash(raw/'3_var_match-500-inputs.json')==manifest
+            if all(f'default-batch-{device}_500' in matched for device in ('cuda','cpu')):
+                data.extend([report,'evidence/inputs/spatex-entry-precision-3_var_match.json'])
+                for device,role in [('cuda','a'),('cpu','b')]:
+                    measurement=matched[f'default-batch-{device}_500']
+                    folder=raw/f'table-default-batch-{device}/3_var_match/500'
+                    command=read(folder/'command.json')
+                    assert command['device']==device and command['input_hash_manifest']==manifest
+                    assert measurement['eval_batch_size']==8 and measurement['scenes']==500
+                    assert measurement['receipt_sha256']==file_hash(folder/'completed.json')
+                    assert measurement['command_sha256']==file_hash(folder/'command.json')
+                    for metric,values in measurement['metrics'].items():
+                        diagnostic=paired_diagnostic.setdefault(metric,dict(
+                            input_manifest_sha256=manifest,scenes=500,batch_size=8,
+                            status='BLOCKED_ASSET',evidence=report))
+                        diagnostic['environment_'+role]=values['reproduced']
+                        diagnostic['receipt_sha256_'+role]=measurement['receipt_sha256']
+                assert len(paired_diagnostic)==7 and all('environment_b' in v for v in paired_diagnostic.values())
+                cause=('The corrected seed gives the published microphone counts on 500 recovered scenes. '
+                       'Seven released table metrics were measured in both environments. '
+                       'Identity of the original two-second WAVs remains unverified.')
         if m=='lseend' and ds.startswith('AMI'):
             settings['audio']='8 kHz mono; author resampling filter and original renders unresolved'
         if m=='arraydps' and ds.startswith('Spatialized'):
@@ -385,6 +416,13 @@ def build(rows,units):
         for r in metric_rows:
             table,row,col=source_cell(r)
             conditions[condition_id]['metrics'][r['metric']]=dict(table=table,row=row,column=col,published=float(r['published']))
+            metric_note=r['notes']
+            if diagnostic:=paired_diagnostic.get(r['metric']):
+                diagnostic.update({f'signed_delta_{role}':diagnostic['environment_'+role]-float(r['published']) for role in ('a','b')})
+                conditions[condition_id]['metrics'][r['metric']]['historical_seed_diagnostic']=diagnostic
+                metric_note+=(' Same-condition diagnostic using the historical generation seed and default batch 8 on 500 scenes: '
+                              f"A={diagnostic['environment_a']:.8f}, B={diagnostic['environment_b']:.8f}. "
+                              'The nine-metric unit also includes direction measurements from a different evaluator.')
             delta=lambda field: '' if r[field] in ('',None) else str(abs(Decimal(str(r[field]))-Decimal(str(r['published']))))
             if status=='PASS':
                 assert independent and r['absolute_tolerance'] not in ('',None)
@@ -401,7 +439,7 @@ def build(rows,units):
                 independent_inference_verified='verified_official_condition' if status=='PASS' else
                     ('two_runs_measured_see_protocol_scope' if independent else 'pending'),
                 status=status,previous_status_1033=baseline[key]['status'],root_cause=cause,evidence_path=packed(refs+data),
-                metric_notes=r['notes']))
+                metric_notes=metric_note))
     assert Counter(v['model'] for v in conditions.values())==EXPECTED
     file=io.StringIO(newline='')
     writer=csv.DictWriter(file,fieldnames=exported[0],lineterminator='\n')

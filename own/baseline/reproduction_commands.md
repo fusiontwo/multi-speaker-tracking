@@ -287,3 +287,23 @@ PYTHONPATH="$r/env/emma-meeteval-043" "$r/env/dicow-independent/bin/python" tool
 PYTHONPATH="$r/env/emma-meeteval-043" "$r/env/dicow-independent/bin/python" tools/verify_dicow_emma_score.py sdm diar --native --publication-version-control
 python tools/profile_dicow_ami_runs.py
 ```
+
+PhaseCoder RSL2019의 배포 이력과 두 설치가 확보한 스테레오 녹음의 RIFF 헤더, 공식 압축 파일 해시 및 정상 대조 녹음은 아래 명령으로 확인했다.
+
+```bash
+python tools/verify_phase_rsl_distribution_history.py
+```
+
+Nemotron AMI SDM 0.32초 조건의 최초 추가 트랙과 원래 헤드셋을 비교한 명령이다. 원음 세 회의에서 각각의 배열 입력 64초와 참여자별 마이크의 같은 구간을 확인하며, 재실행 시 저장한 공식 바이트 범위와 SHA-256을 확인한다.
+
+```bash
+python tools/verify_nemo_ami_headset_events.py
+```
+
+기존 20개 PASS에 대한 원음·독립 실행 증거 검산 명령은 `python tools/audit_1033_passes.py`다. Git에 저장된 과거 실행 증거의 내용 검산과 저장 공간 회수에는 다음 명령을 사용했다.
+
+```bash
+ionice -c3 nice -n 15 python tools/pack_evidence_history.py manifests
+ionice -c3 nice -n 15 python tools/pack_evidence_history.py archives
+git fsck --connectivity-only --no-dangling HEAD c4eab7192 1422325c48361e3fbfa67538d5831c5edb525ceb
+```

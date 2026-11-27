@@ -6,6 +6,8 @@
 
 ## Nemotron 3
 
+AMI SDM 0.32초에서 화자 수가 어긋난 세 회의에 대해 에든버러 배포처에서 회의별 Array1-01 녹음 한 개씩과 개인 헤드셋 녹음 11개의 첫 64초를 확보했다. 배열 세 파일의 PCM이 실추론 입력과 샘플 단위로 일치했고, 배포한 `meetings.xml`로 헤드셋과 참가자를 연결했다. 세 회의 모두 추가 트랙의 첫 구간에 B의 단어나 발성 주석이 겹쳤다. 그 구간의 AC RMS가 가장 큰 헤드셋은 EN2002c에서는 B(−43.09 dBFS), ES2004a와 ES2004b에서는 D(−46.06, −35.67 dBFS)였다. 두 ES 녹음에서 D와 B의 차이는 각각 15.08, 47.00 dB였다. 정답상 한 사람만 발화한 대조 구간에서도 다른 사람의 헤드셋이 더 큰 경우가 있어, 이 신호로 추가 슬롯의 화자 귀속을 확정할 수 없다. 공식 화자 수 정확도와 채점 기준을 유지했다. [회의별 원음·헤드셋·대조 구간](evidence/inputs/nemo-ami-sdm-headset-events.json) · [AMI 녹음과 주석](https://groups.inf.ed.ac.uk/ami/corpus/)
+
 부가 채점기가 manifest 구간에 걸치지 않는 화자까지 세었다. 공식 NeMo는 화자 구간과 평가 구간의 교집합 길이가 양수일 때만 센다. 경계에 닿는 발화 두 건과 구간 안에서 겹치는 두 화자를 넣은 회귀시험에서 기존 SCA 0%, MAE 2가 각각 100%, 0이 됐다. 동일한 RTTM 전체를 평가한 대조군의 결과와 DER은 유지됐다. 공식 함수에 같은 reference와 hypothesis annotation을 넘기도록 수정했다. [수정 코드](recipes/nemo_score.py) · [수정 전후 테스트](evidence/inputs/nemo-count-export-regression.json) · [NeMo 원본](https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/nemo/collections/asr/metrics/der.py)
 
 6개 입력 구성 × 4개 latency에서 확보한 48개 실행을 검산했다. 각 실행의 WAV, reference, 출력 RTTM, 공식 실행 로그 및 cache 설정을 대조했다. 3,136개 실행별 녹음 항목에서 수정으로 달라진 화자 수는 0개였다. AMI SDM 0.32초는 회의별 정답 여부를 단순 평균해 13/16을 얻는다. 오검출은 ES2004a(4→5), ES2004b(4→5), EN2002c(3→4)다. 같은 데이터의 0.64초에서 이 셋 중 ES2004a만 정답으로 바뀐다. NVIDIA는 0.32초에서 14/16에 해당하는 총점을 공개했다. 저자 측 회의별 결과가 없어 차이를 만든 회의를 하나로 확정할 수 없다. [24개 조건 및 전체 회의별 화자 수](evidence/inputs/nemo-count-region-matrix.json) · [추가 트랙 길이](evidence/inputs/nemo-ami-unmatched-tracks.json)
@@ -80,6 +82,18 @@ AISHELL-4에서 두 설치가 같은 원본 20개를 저자의 SoX 명령으로 
 
 ## PhaseCoder와 SPATEX
 
+SPATEX matched 500장면에서 복원한 시드와 공식 테이블 실행기의 기본 배치 8을 사용한 두 원음 평가가 끝났다. CUDA와 CPU의 참조 채널 SI-SNRi는 각각 14.231036 dB와 14.241945 dB로 논문 14.23 dB보다 0.001036 dB와 0.011945 dB 높았다. 저자가 배포한 500행의 개별 점수와 비교한 평균 절대 차이는 각각 0.027818 dB와 0.034836 dB였다. 두 환경 모두 500개의 마이크 수가 저자 목록과 일치한다. 원래 2초 WAV의 동일성을 입증할 자료는 여전히 없다. 같은 조건의 방향 평가기는 기본 정밀도가 달라 테이블 추론 파형을 대신 읽히면 CUDA 두 장면에서 파형 검증이 실패한다. 아래 일곱 지표를 독립적으로 기록했고 기존 방향 지표와 결합해 PASS를 판정하지 않았다. [실행별 영수증·일곱 지표](evidence/inputs/spatex-recovered-table-comparison.json) · [두 평가기의 정밀도 대조](evidence/inputs/spatex-entry-precision-3_var_match.json)
+
+| matched 500장면 | 논문 | CUDA | CPU |
+|---|---:|---:|---:|
+| 참조 채널 SI-SNRi (dB) | 14.23 | 14.231036 | 14.241945 |
+| 참조 채널 SNRi (dB) | 14.81 | 14.814364 | 14.825026 |
+| PESQ-NB | 3.41 | 3.411646 | 3.411571 |
+| STOI | 0.891 | 0.891003 | 0.892912 |
+| ΔIPD | 0.615 | 0.614508 | 0.611200 |
+| ΔITD | 6.00 | 6.263691 | 6.370834 |
+| ΔILD | 0.165 | 0.165056 | 0.165085 |
+
 LOCATA 주최 측 MATLAB `angdiff`를 Octave에서 호출해 9개 경계 대조와 실제 31개 녹음의 프레임을 검증했다. 분석 창 771개 중 무음 230개, 중첩 214개, 단일 화자 327개였다. 이 중 무음 출력 클래스까지 허용한 디코더가 방향을 반환한 창은 35개였다. 외부 활동 마스크를 쓴 327개와 합친 362개 각도 오차에서 최대 차이는 4.27×10⁻¹⁴° 미만이었고 10° 경계 판정은 모두 일치했다. 방위각 wrap 연산의 오류 가설을 이 자료에서 배제했다. 논문이 사용한 Task 2 녹음 14개 및 평가 프레임은 여전히 특정할 수 없다. [입력·함수 해시와 프레임 수](evidence/inputs/phase-organizer-window-errors.json) · [공식 평가 toolkit](https://github.com/cevers/sap_locata_eval/tree/2787cdabf21bc96453c0d4f3c66db9c9c9f40434)
 
 SPATEX의 같은 복원 장면 500개에서 SI-SNRi는 CUDA 배치 2일 때 14.242165 dB, 공개 실행기의 기본 배치 8일 때 14.231036 dB였다. 배치 8의 논문 표 14.23 dB 대비 차이는 +0.001036 dB다. 저자가 공개한 장면별 CSV와 대조하면 평균 절대 차이는 0.027818 dB, 최대는 1.473587 dB다. 저자의 초기 릴리스는 논문의 2초 음원 생성 이후 생성 절차가 바뀌었다고 명시한다. 논문 WAV와 복원 WAV의 동일성은 미확인으로 남아 있다. [500개 장면과 7개 지표](evidence/inputs/spatex-recovered-table-comparison.json) · [초기 릴리스의 저자 설명](https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md) · [데모 원음 대조](evidence/inputs/spatex-recovered-demo-decodes.json)
@@ -102,7 +116,7 @@ DiCoW AMI SDM·DiariZen 조건에서 두 독립 환경의 전체 16회 tcpWER은
 
 환경 B의 디코더도 16회의 공식 원음에서 실행을 완료했다. 전사 파일 16개와 정규화된 구간 16세트가 환경 A와 모두 일치했다. 양쪽에서 각각 native와 EMMA로 검산한 결과는 모두 오류 16,350개였다. 논문 18.6% 대비 −0.408067%p로 사전 허용 오차 ±0.1%p를 넘어서 이 조건은 `MISMATCH`다. [환경별 원본·가중치·전사·점수 검산](evidence/inputs/dicow-ami-sdm-diar-native-paired.json)
 
-DiCoW AMI SDM 정답 화자 구간 조건의 환경 A는 원음 16회, 89,875단어에서 오류 12,969개로 tcpWER 14.430042%를 기록했다. 공개값 14.5%와의 차이는 −0.069958%p다. 같은 원음·정답에서 DiariZen 구간을 사용하면 오류가 3,381개 증가했다. 삽입 +1,215개, 삭제 +2,615개, 치환 −449개다. 공식 매핑 코드는 대응하지 않는 화자 라벨을 `-1`로 합친다. 실제 6회의 해당 구간에서 원본 로더를 호출하니 `-1`의 target 및 overlap 채널은 모두 0이었다. `-1` 화자 앞으로 출력된 단어는 EN2002c의 4개였고 나머지 5회에는 없었다. 화자별 배치 수도 32개에서 34개로 달라진다. 이는 로컬의 두 공식 평가 조건 간 관측이며, DiariZen 조건의 논문 대비 −0.408067%p 중 어느 부분이 저자 실행과 다른지는 미확인이다. [16개 원음·회의별 오류·실제 mask](evidence/inputs/dicow-ami-sdm-conditioning-full.json) · [정답 구간의 공식 EMMA 검산](evidence/inputs/dicow-ami-sdm-oracle-ctc-native-all-emma-score.json)
+DiCoW AMI SDM 정답 화자 구간 조건이 두 환경의 원음 16회에서 모두 tcpWER 14.430042%로 PASS했다. 공개값 14.5%와의 차이는 −0.069958%p로 사전 허용 오차 ±0.1%p 이내다. 독립 설치 B는 32배치를 모두 직접 추론했고 A와 전사 16개가 바이트 단위로 일치했다. 양쪽 모두 89,875단어에서 삽입 2,095개, 삭제 4,586개, 치환 6,288개로 총 오류 12,969개다. 같은 원음·정답에서 DiariZen 구간을 사용하면 오류가 3,381개 증가했다. 삽입 +1,215개, 삭제 +2,615개, 치환 −449개다. 공식 매핑 코드는 대응하지 않는 화자 라벨을 `-1`로 합친다. 실제 6회의 해당 구간에서 원본 로더를 호출하니 `-1`의 target 및 overlap 채널은 모두 0이었다. `-1` 화자 앞으로 출력된 단어는 EN2002c의 4개였고 나머지 5회에는 없었다. 화자별 배치 수도 32개에서 34개로 달라진다. 이는 로컬의 두 공식 평가 조건 간 관측이며, DiariZen 조건의 논문 대비 −0.408067%p 중 어느 부분이 저자 실행과 다른지는 미확인이다. [16개 원음·회의별 오류·실제 mask](evidence/inputs/dicow-ami-sdm-conditioning-full.json) · [정답 구간 양쪽 전사·공식 EMMA 검산](evidence/inputs/dicow-ami-sdm-oracle-native-paired.json)
 
 EMMA의 공개 이력 49개를 논문 제출 시각과 대조했다. AMI 정답을 24회에서 16회로 바꾼 변경은 2025년 7월에 이미 적용됐다. 논문 제출 당시 커밋 `9c945478d`와 현재 고정 커밋 `8a0516cc6`에서 AMI의 두 마이크·두 화자 구간 조건의 정답, 채점 코드와 정규화 코드가 바이트 단위로 같았다. TS-ASR은 MeetEval 0.4.2를 고정했고, EMMA는 버전을 지정하지 않았다. 논문 제출 당시 PyPI 최신 0.4.3을 별도 설치해 EN2002a와 세 전체 조건을 재채점했다. SDM 정답 구간 12,969개, SDM DiariZen 구간 16,350개, IHM 정답 구간 9,871개의 오류 수와 삽입·삭제·치환이 0.4.2와 모두 일치했다. 따라서 이 버전 차이로 SDM DiariZen의 불일치를 설명할 수 없다. 이력 49개와 공개 순위표에서 DiCoW v3.3의 회의별 제출 전사는 확보하지 못했다. [발표 시점 코드·정답 이력](evidence/inputs/dicow-emma-publication-history.json) · [검산한 0.4.3 빌드](evidence/inputs/meeteval-043-build.json) · [전체 SDM DiariZen 재채점](evidence/inputs/dicow-ami-sdm-diar-ctc-native-all-emma-meeteval-043.json)
 
@@ -184,17 +198,17 @@ ArrayDPS 재시작 검사가 파형 해시와 seed는 확인하면서 어느 설
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | community | 12 | 8 | 6 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
 | diarizen | 16 | 14 | 12 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
-| dicow | 20 | 3 | 2 | 1 | 1 | 0 | 0 | PARTIALLY_REPRODUCED |
+| dicow | 20 | 3 | 3 | 1 | 2 | 1 | 0 | PARTIALLY_REPRODUCED |
 | nemotron | 32 | 24 | 24 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| spatex | 12 | 4 | 2 | 0 | 0 | 0 | 0 | BLOCKED |
+| spatex | 12 | 4 | 3 | 0 | 0 | 0 | 0 | BLOCKED |
 | dixtral | 10 | 1 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 61 | 52 | 20 | 20 | 0 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 61 | 54 | 20 | 21 | 1 | 0 | 전체 조건 통과 모델 0/10 |
 
-엄격한 통과율은 13.42%다. ArrayDPS를 제외한 9종은 20/131(15.27%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
+엄격한 통과율은 14.09%다. ArrayDPS를 제외한 9종은 21/131(16.03%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
 
 <!-- condition comparison ends -->
 

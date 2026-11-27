@@ -6338,7 +6338,8 @@
       "dataset_evidence": [
         "locks/ami-audio.json",
         "locks/ami-annotations.json",
-        "evidence/inputs/nemo-ami-sdm-manual-event-overlap.json"
+        "evidence/inputs/nemo-ami-sdm-manual-event-overlap.json",
+        "evidence/inputs/nemo-ami-sdm-headset-events.json"
       ],
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
@@ -6455,7 +6456,8 @@
       "dataset_evidence_sha256": {
         "locks/ami-audio.json": "a5b7a34ad862497a1955910989acd0527dfda07a916a1189f7bb249917291c55",
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239",
-        "evidence/inputs/nemo-ami-sdm-manual-event-overlap.json": "568eb4fdcd3e2a9259be4616e363b28109c2e861bfe2c6cb6d23a64b1967a226"
+        "evidence/inputs/nemo-ami-sdm-manual-event-overlap.json": "568eb4fdcd3e2a9259be4616e363b28109c2e861bfe2c6cb6d23a64b1967a226",
+        "evidence/inputs/nemo-ami-sdm-headset-events.json": "495954e689d1e47dcdda4fdb8c769ec25305e60ede8c266dc208308c95ad9468"
       },
       "run_evidence": [
         ".artifacts/outputs/nemo-sdm-0.32",
@@ -9970,7 +9972,7 @@
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0"
       },
       "run_evidence": [
         ".artifacts/outputs/spatex-gpu-regenerated",
@@ -10025,7 +10027,9 @@
       "split": "generated test scenes from LibriSpeech test-clean",
       "condition": "2–8 matched",
       "dataset_evidence": [
-        "evidence/inputs/spatex-recovered-table-comparison.json"
+        "evidence/inputs/spatex-recovered-table-comparison.json",
+        "evidence/inputs/spatex-recovered-table-comparison.json",
+        "evidence/inputs/spatex-entry-precision-3_var_match.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -10068,7 +10072,8 @@
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0",
+        "evidence/inputs/spatex-entry-precision-3_var_match.json": "47a0040a630b5f00d7d0c6059d354551da073a10b9ded4528f9be6a362da3526"
       },
       "run_evidence": [
         ".artifacts/outputs/spatex-gpu-regenerated",
@@ -10087,43 +10092,134 @@
           "table": "Table 2",
           "row": "SPATEX",
           "column": "2–8 matched SI-SNRi",
-          "published": 14.23
+          "published": 14.23,
+          "historical_seed_diagnostic": {
+            "input_manifest_sha256": "269072ccb6a2930036a177c4ce2f1ea4991b8a276911d0cfbe67e39ff15b22c6",
+            "scenes": 500,
+            "batch_size": 8,
+            "status": "BLOCKED_ASSET",
+            "evidence": "evidence/inputs/spatex-recovered-table-comparison.json",
+            "environment_a": 14.231036419391632,
+            "receipt_sha256_a": "5f3fc4b2fe2425428521ce88c01f9c98231daa552215ae493a76b80000bf39a2",
+            "environment_b": 14.241944615364075,
+            "receipt_sha256_b": "5520dd38244fb57447ea14583c88c339a3b70f2f8dd2937c87a4f428c683560d",
+            "signed_delta_a": 0.0010364193916316822,
+            "signed_delta_b": 0.011944615364074096
+          }
         },
         "reference_signal_noise_ratio_i": {
           "table": "Table 1",
           "row": "Shared (SPATEX)",
           "column": "2–8 matched reference_signal_noise_ratio_i",
-          "published": 14.81
+          "published": 14.81,
+          "historical_seed_diagnostic": {
+            "input_manifest_sha256": "269072ccb6a2930036a177c4ce2f1ea4991b8a276911d0cfbe67e39ff15b22c6",
+            "scenes": 500,
+            "batch_size": 8,
+            "status": "BLOCKED_ASSET",
+            "evidence": "evidence/inputs/spatex-recovered-table-comparison.json",
+            "environment_a": 14.814363865733146,
+            "receipt_sha256_a": "5f3fc4b2fe2425428521ce88c01f9c98231daa552215ae493a76b80000bf39a2",
+            "environment_b": 14.825025543928147,
+            "receipt_sha256_b": "5520dd38244fb57447ea14583c88c339a3b70f2f8dd2937c87a4f428c683560d",
+            "signed_delta_a": 0.004363865733145289,
+            "signed_delta_b": 0.01502554392814659
+          }
         },
         "pesq_nb": {
           "table": "Table 1",
           "row": "Shared (SPATEX)",
           "column": "2–8 matched pesq_nb",
-          "published": 3.41
+          "published": 3.41,
+          "historical_seed_diagnostic": {
+            "input_manifest_sha256": "269072ccb6a2930036a177c4ce2f1ea4991b8a276911d0cfbe67e39ff15b22c6",
+            "scenes": 500,
+            "batch_size": 8,
+            "status": "BLOCKED_ASSET",
+            "evidence": "evidence/inputs/spatex-recovered-table-comparison.json",
+            "environment_a": 3.411645792722702,
+            "receipt_sha256_a": "5f3fc4b2fe2425428521ce88c01f9c98231daa552215ae493a76b80000bf39a2",
+            "environment_b": 3.41157102560997,
+            "receipt_sha256_b": "5520dd38244fb57447ea14583c88c339a3b70f2f8dd2937c87a4f428c683560d",
+            "signed_delta_a": 0.0016457927227020441,
+            "signed_delta_b": 0.0015710256099699116
+          }
         },
         "stoi": {
           "table": "Table 1",
           "row": "Shared (SPATEX)",
           "column": "2–8 matched stoi",
-          "published": 0.891
+          "published": 0.891,
+          "historical_seed_diagnostic": {
+            "input_manifest_sha256": "269072ccb6a2930036a177c4ce2f1ea4991b8a276911d0cfbe67e39ff15b22c6",
+            "scenes": 500,
+            "batch_size": 8,
+            "status": "BLOCKED_ASSET",
+            "evidence": "evidence/inputs/spatex-recovered-table-comparison.json",
+            "environment_a": 0.891003242615768,
+            "receipt_sha256_a": "5f3fc4b2fe2425428521ce88c01f9c98231daa552215ae493a76b80000bf39a2",
+            "environment_b": 0.892912190366188,
+            "receipt_sha256_b": "5520dd38244fb57447ea14583c88c339a3b70f2f8dd2937c87a4f428c683560d",
+            "signed_delta_a": 3.2426157680065515e-06,
+            "signed_delta_b": 0.0019121903661879491
+          }
         },
         "delta_IPD_mean": {
           "table": "Table 1",
           "row": "Shared (SPATEX)",
           "column": "2–8 matched delta_IPD_mean",
-          "published": 0.615
+          "published": 0.615,
+          "historical_seed_diagnostic": {
+            "input_manifest_sha256": "269072ccb6a2930036a177c4ce2f1ea4991b8a276911d0cfbe67e39ff15b22c6",
+            "scenes": 500,
+            "batch_size": 8,
+            "status": "BLOCKED_ASSET",
+            "evidence": "evidence/inputs/spatex-recovered-table-comparison.json",
+            "environment_a": 0.6145076882243157,
+            "receipt_sha256_a": "5f3fc4b2fe2425428521ce88c01f9c98231daa552215ae493a76b80000bf39a2",
+            "environment_b": 0.6112004616260529,
+            "receipt_sha256_b": "5520dd38244fb57447ea14583c88c339a3b70f2f8dd2937c87a4f428c683560d",
+            "signed_delta_a": -0.0004923117756843176,
+            "signed_delta_b": -0.0037995383739470867
+          }
         },
         "delta_ITD_gccphat_mean": {
           "table": "Table 1",
           "row": "Shared (SPATEX)",
           "column": "2–8 matched delta_ITD_gccphat_mean",
-          "published": 6.0
+          "published": 6.0,
+          "historical_seed_diagnostic": {
+            "input_manifest_sha256": "269072ccb6a2930036a177c4ce2f1ea4991b8a276911d0cfbe67e39ff15b22c6",
+            "scenes": 500,
+            "batch_size": 8,
+            "status": "BLOCKED_ASSET",
+            "evidence": "evidence/inputs/spatex-recovered-table-comparison.json",
+            "environment_a": 6.263691032409668,
+            "receipt_sha256_a": "5f3fc4b2fe2425428521ce88c01f9c98231daa552215ae493a76b80000bf39a2",
+            "environment_b": 6.3708335371017455,
+            "receipt_sha256_b": "5520dd38244fb57447ea14583c88c339a3b70f2f8dd2937c87a4f428c683560d",
+            "signed_delta_a": 0.2636910324096684,
+            "signed_delta_b": 0.3708335371017455
+          }
         },
         "delta_ILD_mean": {
           "table": "Table 1",
           "row": "Shared (SPATEX)",
           "column": "2–8 matched delta_ILD_mean",
-          "published": 0.165
+          "published": 0.165,
+          "historical_seed_diagnostic": {
+            "input_manifest_sha256": "269072ccb6a2930036a177c4ce2f1ea4991b8a276911d0cfbe67e39ff15b22c6",
+            "scenes": 500,
+            "batch_size": 8,
+            "status": "BLOCKED_ASSET",
+            "evidence": "evidence/inputs/spatex-recovered-table-comparison.json",
+            "environment_a": 0.16505602759309113,
+            "receipt_sha256_a": "5f3fc4b2fe2425428521ce88c01f9c98231daa552215ae493a76b80000bf39a2",
+            "environment_b": 0.16508476138301192,
+            "receipt_sha256_b": "5520dd38244fb57447ea14583c88c339a3b70f2f8dd2937c87a4f428c683560d",
+            "signed_delta_a": 5.6027593091118044e-05,
+            "signed_delta_b": 8.476138301191649e-05
+          }
         },
         "DOA_drift_deg": {
           "table": "Table 1",
@@ -10168,7 +10264,7 @@
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0"
       },
       "run_evidence": [
         ".artifacts/outputs/spatex-gpu-regenerated"
@@ -10217,7 +10313,7 @@
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0"
       },
       "run_evidence": [],
       "protocol_notes": [
@@ -10264,7 +10360,7 @@
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0"
       },
       "run_evidence": [],
       "protocol_notes": [
@@ -10359,7 +10455,7 @@
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0"
       },
       "run_evidence": [
         "evidence/inputs/spatex-checkpoint-coverage.json",
@@ -10417,6 +10513,7 @@
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
       "command_files": [
+        ".artifacts/outputs/spatex-figure2-cpu/command.json",
         ".artifacts/outputs/spatex-figure2-cuda/command.json"
       ],
       "protocol_settings": {
@@ -10440,23 +10537,32 @@
               "source_commit": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
               "checkpoint_sha256": "99d873350c1346f6ded2bb1fc45c055381412b8f2d1bf1f2e4f2f7324896d815"
             }
+          },
+          ".artifacts/outputs/spatex-figure2-cpu/command.json": {
+            "sha256": "ecc45dda713be750d315a637fe12c598cda239095bd3e775918a1b5fe3ce71f9",
+            "settings": {
+              "python": "/home/yereum/speech-official-XyMSS1/env/spatex/bin/python",
+              "source_commit": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+              "checkpoint_sha256": "99d873350c1346f6ded2bb1fc45c055381412b8f2d1bf1f2e4f2f7324896d815"
+            }
           }
         },
         "paper_scene_identity": "Original evaluation WAVs and a generator proven to match them are unavailable. Reconstructed source and seed checks are in the evidence.",
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0"
       },
       "run_evidence": [
-        ".artifacts/outputs/spatex-figure2-cuda"
+        ".artifacts/outputs/spatex-figure2-cuda",
+        ".artifacts/outputs/spatex-figure2-cpu"
       ],
       "protocol_notes": [
         "Figure 2 uses the mean of the signed offsets at each magnitude. Original fixed-array scene waveforms unavailable."
       ],
       "status": "BLOCKED_ASSET",
       "previous_status": "BLOCKED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "reference_scale_invariant_signal_noise_ratio_i": {
           "table": "Figure 2",
@@ -10501,7 +10607,7 @@
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0"
       },
       "run_evidence": [
         "evidence/inputs/spatex-figure2-targets.json"
@@ -10556,7 +10662,7 @@
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0"
       },
       "run_evidence": [
         "evidence/inputs/spatex-figure2-targets.json"
@@ -10611,7 +10717,7 @@
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0"
       },
       "run_evidence": [
         "evidence/inputs/spatex-figure2-targets.json"
@@ -10666,7 +10772,7 @@
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0"
       },
       "run_evidence": [
         "evidence/inputs/spatex-figure2-targets.json"
@@ -10721,7 +10827,7 @@
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/spatex-recovered-table-comparison.json": "5cd63325e6ae5f24050c033401ca6892d4f9693d835d9a6ea971badc226d6982"
+        "evidence/inputs/spatex-recovered-table-comparison.json": "ae30ec85da2d678f51e816c37fb89c35d7acd92c8ccd70acf4cf281557f954a0"
       },
       "run_evidence": [
         "evidence/inputs/spatex-figure2-targets.json"
@@ -10754,7 +10860,8 @@
       "split": "dev",
       "condition": "6M, development recordings",
       "dataset_evidence": [
-        "evidence/inputs/phase-rsl-distribution.json"
+        "evidence/inputs/phase-rsl-distribution.json",
+        "evidence/inputs/phase-rsl-distribution-history.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -10798,7 +10905,8 @@
         }
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/phase-rsl-distribution.json": "c81a357cc67902b42ee08668b56ae3c159dce5a96f09a573341349c2016cbf8d"
+        "evidence/inputs/phase-rsl-distribution.json": "c81a357cc67902b42ee08668b56ae3c159dce5a96f09a573341349c2016cbf8d",
+        "evidence/inputs/phase-rsl-distribution-history.json": "5710c8c95850a840add83d8f57de4c95374d19d4986993f48aadd19faf969f3e"
       },
       "run_evidence": [
         ".artifacts/outputs/phase-rsl-dev-fractional"
@@ -11009,7 +11117,8 @@
       "split": "dev",
       "condition": "1.5M small, Table 1",
       "dataset_evidence": [
-        "evidence/inputs/phase-rsl-distribution.json"
+        "evidence/inputs/phase-rsl-distribution.json",
+        "evidence/inputs/phase-rsl-distribution-history.json"
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
@@ -11027,7 +11136,8 @@
         "released_configurations": []
       },
       "dataset_evidence_sha256": {
-        "evidence/inputs/phase-rsl-distribution.json": "c81a357cc67902b42ee08668b56ae3c159dce5a96f09a573341349c2016cbf8d"
+        "evidence/inputs/phase-rsl-distribution.json": "c81a357cc67902b42ee08668b56ae3c159dce5a96f09a573341349c2016cbf8d",
+        "evidence/inputs/phase-rsl-distribution-history.json": "5710c8c95850a840add83d8f57de4c95374d19d4986993f48aadd19faf969f3e"
       },
       "run_evidence": [
         "evidence/inputs/phase-checkpoint-availability.json"
@@ -13293,8 +13403,8 @@
         "evidence/inputs/dicow-emma-publication-history.json",
         "evidence/inputs/dicow-ami-sdm-oracle-ctc-native-all-emma-meeteval-043.json"
       ],
-      "dataset_verification": "verified_source_roster",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -13319,14 +13429,15 @@
         "evidence/inputs/dicow-ami-sdm-oracle-ctc-native-all-emma-meeteval-043.json": "73e3032a115f8a812badc12095d4867f62321845be8374f8ced19706aa6d7252"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-ami-sdm-oracle-ctc-native"
+        ".artifacts/outputs/dicow-ami-sdm-oracle-ctc-native",
+        ".artifacts/outputs/dicow-independent-ami-sdm-oracle-native"
       ],
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2."
       ],
-      "status": "PARTIAL",
+      "status": "PASS",
       "previous_status": "PARTIAL",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",
