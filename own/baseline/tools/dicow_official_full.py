@@ -48,10 +48,25 @@ name = f'condition-{args.installation}-{args.run}'  # installation by the curren
 evidence = base/'evidence/inputs'/f'dicow-official-tree-{name}.json'
 tools = {t: sha(base/t) for t in ('tools/dicow_official_full.py', 'tools/dicow_official_tree_check.py', 'tools/dicow_runs.py')}
 done = json.loads(evidence.read_bytes()) if evidence.is_file() else None
+# DiariZen-segment conditions (user overnight directive: segments from the official segment driver): the decode reads the cut set
+# tools/dicow_official_diar.py made with utils/diarizen_diar.py in THIS installation; without a passed driver record nothing runs.
+extra, driver_sha = [], None
+if '-diar' in args.run:
+    label = 'dicow-official-diarizen-driver' + ('-b' if args.installation == 'b' else '')
+    driver_path = base/'evidence/inputs'/f'{label}-{args.run}.json'
+    driver = json.loads(driver_path.read_bytes()) if driver_path.is_file() else {}
+    ok = (driver.get('passed') is True and driver.get('installation') == args.installation and driver.get('diar_manifest')
+          and Path(driver['diar_manifest']).is_file() and sha(driver['diar_manifest']) == driver.get('diar_manifest_sha256'))
+    if not ok:
+        print(args.run, args.installation, 'no passed official segment-driver record', driver_path, flush=True)
+        groups = []  # nothing is decoded; every group counts as failed below
+    else:
+        extra, driver_sha = ['--diar-manifest', driver['diar_manifest']], driver['diar_manifest_sha256']
 if not (done and done.get('tool_sha256') == tools['tools/dicow_official_tree_check.py'] and done.get('returncode') == 0
-        and done.get('official_env') == env_name and done.get('per_session_sums_agree_with_main_py') is True) and set(groups) == set(expected):
+        and done.get('official_env') == env_name and done.get('per_session_sums_agree_with_main_py') is True
+        and done.get('diarization_manifest_sha256') == driver_sha) and groups and set(groups) == set(expected):
     print(time.strftime('%H:%M:%S'), 'decoding', args.run, 'in one official process with', env_name, flush=True)
-    code = subprocess.run([sys.executable, str(base/'tools/dicow_official_tree_check.py'), name, args.run, '--condition'], cwd=base,
+    code = subprocess.run([sys.executable, str(base/'tools/dicow_official_tree_check.py'), name, args.run, '--condition', *extra], cwd=base,
                           env=dict(os.environ, DICOW_OFFICIAL_ENV=env_name, DICOW_PRISTINE_TREE=str(tree))).returncode
     done = json.loads(evidence.read_bytes()) if evidence.is_file() else None
     done = done if done and done.get('started_unix', 0) >= started and code == 0 else None

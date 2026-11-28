@@ -7377,7 +7377,8 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-official-cu13-nsf-sc-1.04/command.json"
+        ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-1.04/command.json",
+        ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-1.04/command.json"
       ],
       "protocol_settings": {
         "description": "1.04 s",
@@ -7393,27 +7394,48 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-official-cu13-nsf-sc-1.04/command.json": {
-            "sha256": "e7dc7ab9471e9d37b240f1c0e62bf58899957955563a20bba6e84aa602c2ae0a",
+          ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-1.04/command.json": {
+            "sha256": "720f870631ad582f81da4820b7e6fc69059104f315d4c9755c92665543d15d8b",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-1.04/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-1.04/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
               "precision=bf16",
               "compile_encoder=false",
-              "max_batch_dur=3000.0",
               "chunk_left_context=0",
               "spkcache_len=264",
               "chunk_len=9",
               "chunk_right_context=4",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-1.04/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-1.04/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-1.04/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-1.04/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-1.04/command.json": {
+            "sha256": "01286f0859dcd6d6201d9c4f0dd658f58ba32c2a5b321bff13e4c5219059b560",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-1.04/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=9",
+              "chunk_right_context=4",
+              "fifo_len=264",
+              "spkcache_update_period=222",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-1.04/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-1.04/predictions.pt"
             ]
           }
         },
@@ -7466,15 +7488,19 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-official-cu13-nsf-sc-1.04"
+        ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-1.04",
+        ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-1.04"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8969%, SCA 58.75, MAE 0.4250.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8969%, SCA 58.75, MAE 0.4250."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8969%, SCA 58.75, MAE 0.4250. Card command (default max_batch_dur), whole condition: cu13 12.89479303586101 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-1.04.json), cu12 12.74807134074625 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-1.04.json). max_batch_dur=3000 measurement, history only (not the card's command): A 12.89479303586101, B None (nemo-official-cu13-nsf-sc-1.04, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8969%, SCA 58.75, MAE 0.4250. Card command (default max_batch_dur), whole condition: cu13 61.875 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-1.04.json), cu12 60.625 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-1.04.json). max_batch_dur=3000 measurement, history only (not the card's command): A 61.875, B None (nemo-official-cu13-nsf-sc-1.04, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8969%, SCA 58.75, MAE 0.4250. Card command (default max_batch_dur), whole condition: cu13 0.39375 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-1.04.json), cu12 0.4125 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-1.04.json). max_batch_dur=3000 measurement, history only (not the card's command): A 0.39375, B None (nemo-official-cu13-nsf-sc-1.04, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8969%, SCA 58.75, MAE 0.4250. Card command (default max_batch_dur), whole condition: cu13 8.934571504095967 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-1.04.json), cu12 8.96445081683403 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-1.04.json). max_batch_dur=3000 measurement, history only (not the card's command): A 8.934571504095967, B None (nemo-official-cu13-nsf-sc-1.04, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8969%, SCA 58.75, MAE 0.4250. Card command (default max_batch_dur), whole condition: cu13 15.768154362130247 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-1.04.json), cu12 15.493298798221957 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-1.04.json). max_batch_dur=3000 measurement, history only (not the card's command): A 15.768154362130247, B None (nemo-official-cu13-nsf-sc-1.04, no B folder)."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Table 1 and release card",
@@ -7521,7 +7547,8 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.64/command.json"
+        ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-0.64/command.json",
+        ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-0.64/command.json"
       ],
       "protocol_settings": {
         "description": "0.64 s",
@@ -7537,27 +7564,48 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.64/command.json": {
-            "sha256": "5c29263bdacef18a10c01d85b2c47db4420c698fbf39644c62c5b2e0a545e596",
+          ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-0.64/command.json": {
+            "sha256": "e5250bb52b7ad4b4dd0acacc5b4bdb8c45f6179f9a1eb3e9dce062d1aec71a4a",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.64/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-0.64/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
               "precision=bf16",
               "compile_encoder=false",
-              "max_batch_dur=3000.0",
               "chunk_left_context=0",
               "spkcache_len=264",
               "chunk_len=6",
               "chunk_right_context=2",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.64/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.64/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-0.64/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-0.64/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-0.64/command.json": {
+            "sha256": "179185ed7e1430062f1a814918ea61de757fb76a3526e34e046fe0acc3d2da31",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-0.64/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=6",
+              "chunk_right_context=2",
+              "fifo_len=264",
+              "spkcache_update_period=222",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-0.64/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-0.64/predictions.pt"
             ]
           }
         },
@@ -7610,15 +7658,19 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.64"
+        ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-0.64",
+        ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-0.64"
       ],
       "protocol_notes": [
-        "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 13.3115%, SCA 54.38, MAE 0.4688.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 13.3115%, SCA 54.38, MAE 0.4688."
+        "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 13.3115%, SCA 54.38, MAE 0.4688. Card command (default max_batch_dur), whole condition: cu13 13.3204402409075 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.64.json), cu12 13.293623306146914 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-0.64.json). max_batch_dur=3000 measurement, history only (not the card's command): A 13.3204402409075, B None (nemo-official-cu13-nsf-sc-0.64, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 13.3115%, SCA 54.38, MAE 0.4688. Card command (default max_batch_dur), whole condition: cu13 56.25 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.64.json), cu12 55.0 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-0.64.json). max_batch_dur=3000 measurement, history only (not the card's command): A 56.25, B None (nemo-official-cu13-nsf-sc-0.64, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 13.3115%, SCA 54.38, MAE 0.4688. Card command (default max_batch_dur), whole condition: cu13 0.45625 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.64.json), cu12 0.4625 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-0.64.json). max_batch_dur=3000 measurement, history only (not the card's command): A 0.45625, B None (nemo-official-cu13-nsf-sc-0.64, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 13.3115%, SCA 54.38, MAE 0.4688. Card command (default max_batch_dur), whole condition: cu13 9.426164828407495 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.64.json), cu12 9.492318675206509 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-0.64.json). max_batch_dur=3000 measurement, history only (not the card's command): A 9.426164828407495, B None (nemo-official-cu13-nsf-sc-0.64, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 13.3115%, SCA 54.38, MAE 0.4688. Card command (default max_batch_dur), whole condition: cu13 16.145953984107482 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.64.json), cu12 16.051681568368465 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-0.64.json). max_batch_dur=3000 measurement, history only (not the card's command): A 16.145953984107482, B None (nemo-official-cu13-nsf-sc-0.64, no B folder)."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Release card dataset table",
@@ -7665,7 +7717,8 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.32/command.json"
+        ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-0.32/command.json",
+        ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-0.32/command.json"
       ],
       "protocol_settings": {
         "description": "0.32 s",
@@ -7681,27 +7734,48 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.32/command.json": {
-            "sha256": "c807b58d76cc08a08658f137493f5462b88f397b44b4329b0932256ed718cab8",
+          ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-0.32/command.json": {
+            "sha256": "ee8f3a899cc036422b6d2e4f6cdc14ede96709d512ab1dd70ca662588ec1f949",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.32/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-0.32/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
               "precision=bf16",
               "compile_encoder=false",
-              "max_batch_dur=3000.0",
               "chunk_left_context=0",
               "spkcache_len=264",
               "chunk_len=3",
               "chunk_right_context=1",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.32/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.32/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-0.32/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-0.32/command.json": {
+            "sha256": "35c8320700beff7f314aa24e4bce5b23b9d5f17112e67198aba8363edd7f7819",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-0.32/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=3",
+              "chunk_right_context=1",
+              "fifo_len=264",
+              "spkcache_update_period=222",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-0.32/predictions.pt"
             ]
           }
         },
@@ -7754,15 +7828,19 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.32"
+        ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-0.32",
+        ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-0.32"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 14.5571%, SCA 56.88, MAE 0.4500.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 14.5571%, SCA 56.88, MAE 0.4500."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 14.5571%, SCA 56.88, MAE 0.4500. Card command (default max_batch_dur), whole condition: cu13 14.406268950021673 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.32.json), cu12 14.377219964636343 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-0.32.json). max_batch_dur=3000 measurement, history only (not the card's command): A 14.406268950021673, B None (nemo-official-cu13-nsf-sc-0.32, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 14.5571%, SCA 56.88, MAE 0.4500. Card command (default max_batch_dur), whole condition: cu13 53.125 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.32.json), cu12 55.625 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-0.32.json). max_batch_dur=3000 measurement, history only (not the card's command): A 53.125, B None (nemo-official-cu13-nsf-sc-0.32, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 14.5571%, SCA 56.88, MAE 0.4500. Card command (default max_batch_dur), whole condition: cu13 0.475 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.32.json), cu12 0.45625 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-0.32.json). max_batch_dur=3000 measurement, history only (not the card's command): A 0.475, B None (nemo-official-cu13-nsf-sc-0.32, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 14.5571%, SCA 56.88, MAE 0.4500. Card command (default max_batch_dur), whole condition: cu13 10.27693894373871 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.32.json), cu12 10.225078241863516 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-0.32.json). max_batch_dur=3000 measurement, history only (not the card's command): A 10.27693894373871, B None (nemo-official-cu13-nsf-sc-0.32, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 14.5571%, SCA 56.88, MAE 0.4500. Card command (default max_batch_dur), whole condition: cu13 17.402327894776786 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.32.json), cu12 17.38983008043634 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-0.32.json). max_batch_dur=3000 measurement, history only (not the card's command): A 17.402327894776786, B None (nemo-official-cu13-nsf-sc-0.32, no B folder)."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Table 1 and release card",
@@ -8838,10 +8916,11 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json"
       ],
-      "dataset_verification": "verified_source_roster",
-      "protocol_verification": "unverified",
+      "dataset_verification": "measured_not_independently_verified",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/diarizen-independent-sdm-3/command.json"
+        ".artifacts/outputs/diarizen-b32-sdm/command.json",
+        ".artifacts/outputs/diarizen-independent-b32-sdm/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 2-speaker overlap",
@@ -8854,16 +8933,24 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md/blob/6285693ddd5b38e8229acb93f864f3d04a82bee1/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-independent-sdm-3/command.json": {
-            "sha256": "7c196de88601de3221a3648f6b43675ae031abc68da489093506f38648e28f93",
+          ".artifacts/outputs/diarizen-b32-sdm/command.json": {
+            "sha256": "cabaec53594dc0cba83a06ac7c1f976985c0969696ef1625c8320ec174a92b30",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+              "recipes/ami.py",
+              "diarizen",
+              "sdm",
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-sdm"
+            ]
+          },
+          ".artifacts/outputs/diarizen-independent-b32-sdm/command.json": {
+            "sha256": "4e85550f543a753195e2891ad5271ccfd383b507e5494a407b65e86f05500d90",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
               "recipes/ami.py",
               "diarizen",
               "sdm",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-sdm-3",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-sdm"
             ]
           }
         }
@@ -8873,13 +8960,13 @@
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-gpu-batch4-sdm",
-        ".artifacts/outputs/diarizen-independent-sdm-3"
+        ".artifacts/outputs/diarizen-b32-sdm",
+        ".artifacts/outputs/diarizen-independent-b32-sdm"
       ],
       "protocol_notes": [
-        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+        "Official setting (config.toml batch 32, no override), whole condition: installation a 13.987287980526359 (diarizen-b32-sdm), installation b 13.987287980526359 (diarizen-independent-b32-sdm). Batch-4 measurement, history only (not the official setting): A 13.987222863480422, B 13.987222863480422 (diarizen-gpu-batch4-sdm, diarizen-independent-sdm-3)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -13108,7 +13195,7 @@
         "evidence/inputs/dixtral-lsmix-1-mask-history-full.json",
         "evidence/inputs/dixtral-lsmix-1-mask-encoder.json"
       ],
-      "dataset_verification": "measured_not_independently_verified",
+      "dataset_verification": "verified_independent_audit",
       "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
@@ -13300,7 +13387,7 @@
         "evidence/inputs/dixtral-lsmix-2-mask-history-full.json",
         "evidence/inputs/dixtral-lsmix-2-mask-decoding.json"
       ],
-      "dataset_verification": "measured_not_independently_verified",
+      "dataset_verification": "verified_independent_audit",
       "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
@@ -13357,8 +13444,8 @@
         "evidence/inputs/dixtral-lsmix-3-mask-history-full.json",
         "evidence/inputs/dixtral-lsmix-3-mask-decoding.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "Table 3, oracle diarization, target-speaker ASR",
@@ -13386,9 +13473,9 @@
         ".artifacts/outputs/dixtral-asr-torch210-lsmix-3-independent"
       ],
       "protocol_notes": [
-        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER. Uses the CUDA builds pinned by the authors. Earlier 2.8.0 runs are retained in separate output directories. PROVISIONAL (independent audit 2026-11-28): The official decode launches torchrun with 8 processes (scripts/submit_slurm.sh) at per-device eval batch 2; one process decodes here (audit/asr/FINDINGS.md M6). Resolved only by the rank-by-rank control AND a real 8-process torchrun of the official data path (sampler, per-rank batches, padding, gather): rank emulation alone is not enough."
+        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER. Uses the CUDA builds pinned by the authors. Earlier 2.8.0 runs are retained in separate output directories."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14228,7 +14315,7 @@
         ".artifacts/outputs/dicow-independent-lsmix-1-oracle-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 1.6962873710369757, B 1.6962873710369757 (dicow-lsmix-1-oracle-ctc-native, dicow-independent-lsmix-1-oracle-native)."
+        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 1.6962873710369757, B 1.6962873710369757 (dicow-lsmix-1-oracle-ctc-native, dicow-independent-lsmix-1-oracle-native). Official installation a (whole condition, one process): 1.6962873710369757; awaiting installation b."
       ],
       "status": "PROVISIONAL",
       "previous_status": "PARTIAL",

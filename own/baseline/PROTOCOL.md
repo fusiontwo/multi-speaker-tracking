@@ -332,3 +332,28 @@ batch completed with input 0, and the first occurrence kept (`src/utils/evaluati
   not form that pair, because the last meeting starts at an odd index, 59.) If the last input's hypothesis differs, the
   condition's score is recomputed with main.py's scorer using the 8-process hypothesis for that input, and both values are
   reported.
+
+## Registered 2026-11-29 01:42 KST: DiCoW DiariZen-segment conditions with the official segment driver
+
+Before any full run (a one-cut CPU smoke test only, in a scratch folder). For AMI SDM, AMI IHM-mix, LibriSpeechMix 1 and 2:
+`tools/dicow_official_diar.py RUN --installation a|b` runs the release's `utils/diarizen_diar.py`, model
+`BUT-FIT/diarizen-wavlm-large-s80-md`, with the hub config (batch 32), as `scripts/diarize.sh` does. Then it runs
+`utils/prepare_diar_cutset_from_rttm_dir.py`, and `tools/dicow_official_full.py` decodes that cut set in one official main.py
+process (`--diar-manifest`). Environment:
+- each installation's own DiariZen environment (a: diarizen-gpu, b: diarizen-independent);
+- `lhotse` 1.28.0 plus its missing dependencies at the DiCoW lock's versions, in a separate `--target` overlay
+  (`env/dicow-diarizen-driver-overlay-<a|b>`), as README §6 asks ("pip install lhotse" in the DiariZen environment), so the locked
+  DiariZen environments stay unchanged;
+- one compatibility shim, hardware-forced: torch 2.8 (the release's 2.1.1 has no RTX 5080 kernels) loads checkpoints with
+  `weights_only=True` and rejects the TorchVersion/pyannote task types stored in them. The overlay's `sitecustomize.py`
+  allowlists those four types, which only permits their deserialization; `recipes/ami.py:89-91` does the same for every scored
+  DiariZen run.
+A run counts only if every cut of the condition has an RTTM written by that run, the driver logs no failed cut, and the driver's
+speaker labels are used as written.
+
+Outcome, 2026-11-29 01:59 (Nemotron cu13 allocator smoke test, the one repeat registered at 23:36): stopped again by the swap-growth
+guard (+1.59 GiB over 1.0 GiB) before any comparison, host swap near full. As registered, the cu13 unified-memory route stays
+failed with host swap pressure as the cause, and the guard is not widened. The card-command runs that need unified memory (AMI
+SDM, AMI headset mix, AliMeeting far and near) are therefore BLOCKED (resource) in both stacks, because the cu12 runs are gated on
+the cu13 representative. Resource needed: swap headroom on the host (root: swapoff/swapon or a lower swappiness) or a GPU with
+more than 15.8 GiB usable.

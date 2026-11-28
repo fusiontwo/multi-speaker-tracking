@@ -46,6 +46,9 @@ parser.add_argument('--first', type=int, default=32)
 parser.add_argument('--whole', action='store_true', help='decode every recording of the group (no truncation): whole-condition evidence')
 parser.add_argument('--condition', action='store_true', help='decode the whole condition manifest in one official process')
 parser.add_argument('--reuse', help='compare a finished official attempt (e.g. attempt-001) of this NAME instead of decoding again')
+parser.add_argument('--diar-manifest', type=Path, help='with --condition: the diarization cut set produced by the official segment driver '
+                    '(utils/diarizen_diar.py + utils/prepare_diar_cutset_from_rttm_dir.py, tools/dicow_official_diar.py) instead of the '
+                    'scored run\'s; its cut ids must be the condition\'s, in order')
 args = parser.parse_args()
 pristine = Path(os.environ.get('DICOW_PRISTINE_TREE', root/'src/ts-asr-pristine-4f100c039dd1'))  # a second installation has its own copy
 OFFICIAL_ENV = os.environ.get('DICOW_OFFICIAL_ENV')
@@ -75,7 +78,11 @@ if args.condition:
     assert cut_list == [c for g in groups for c in load(completed[g][0]/'reference.jsonl.gz')], 'manifest != scored groups concatenated'
     assert len(cut_list) == spec[2], f'{len(cut_list)} cuts, the condition has {spec[2]}'
     diar = None
-    if recorded.get('diar'):
+    if args.diar_manifest is not None:  # the official driver's segments (user overnight directive: official segment driver)
+        assert recorded.get('diar'), '--diar-manifest given for an oracle condition'
+        diar = args.diar_manifest.resolve()
+        assert [c['id'] for c in load(diar)] == [c['id'] for c in cut_list], 'driver diarization cut ids != the condition manifest'
+    elif recorded.get('diar'):
         candidates = [p for p in (predicted_path(split), aligned_path(split)) if p.is_file() and sha(p) == recorded['diar']]
         assert candidates, 'no diarization manifest with the SHA-256 the scored run recorded'
         diar = candidates[0]

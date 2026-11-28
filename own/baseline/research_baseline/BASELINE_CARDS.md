@@ -4,8 +4,9 @@ An independent audit by four reviewers who took no part in the work (`audit/*/FI
 This card set is rewritten from the corrected master table; the remediation of every finding is tracked in `audit/REMEDIATION.md`,
 and the pre-audit cards are kept in `research_baseline/history/BASELINE_CARDS-20261128-1940-pre-audit.md`.
 
-**pyannote Community-1 is BASELINE READY** for the 6 conditions of its approved scope (computed 2026-11-29 00:58). The other
-models are not yet approved. Readiness is computed (`tools/status_levels.py` from `research_baseline/approved_scope.json`). It
+**pyannote Community-1 is BASELINE READY** for the 6 conditions of its approved scope (computed 2026-11-29 00:58).
+**Dixtral is BASELINE READY** for the 3 conditions of its approved scope (computed 2026-11-29 02:28). The other models are
+not yet approved. Readiness is computed (`tools/status_levels.py` from `research_baseline/approved_scope.json`). It
 requires three things: every condition of the model's approved scope is Strict PASS, none is PROVISIONAL, and an independent re-audit
 has passed (`audit/REAUDIT.json`, bound to the model's master rows, its scope entry and the verdict code).
 
@@ -116,14 +117,34 @@ shown output-equivalent on the whole condition, not on a sample.
   Outside the setting: LibriSpeechMix 3 speakers 3.293 / 21.705, Libri2Mix clean 3.758 / 3.452, Libri2Mix both 9.693 / 9.674.
 - Disclosed post-hoc decision: AMI SDM DiariZen uses the DiariZen RTTM labels directly, as the official `diarize.sh` does.
 
-## Dixtral — PROVISIONAL (3 conditions)
-- Version: `BUT-FIT/Dixtral_QA` @ 83d1ee56, Dixtral 5f5a57f (unmodified), the release's pinned runtime (torch 2.10.0+cu128).
-- Claim withdrawn: "one process instead of torchrun x8 is identical on 64 LibriSpeechMix-1 recordings". The cited test was a group-size
-  test, and the launcher change was never tested (audit/asr M6).
-- The official decode runs torchrun with 8 processes at per-device eval batch 2; here one process decodes, because there is one GPU.
-- Resolution, scheduled: a controlled experiment that reproduces the 8-process batch composition on the whole condition.
-- Inside the tolerance (A = B), PROVISIONAL: LibriSpeechMix 1 / 2 / 3 speakers 2.154 / 3.103 / 5.604 (paper 2.2 / 3.1 / 5.6), oracle
-  segments.
+## Dixtral — BASELINE READY (3 Strict PASS)
+- Version: `BUT-FIT/Dixtral_QA` @ 83d1ee56, Dixtral 5f5a57f (unmodified), the release's pinned runtime (torch 2.10.0+cu128). These
+  are Table 3's "QA+Summ ft" row (`docs/dixtral.pdf`), evaluated with the release's `+decode=qa_ft` (`configs/decode/qa_ft.yaml`).
+- Strict PASS (A = B, byte-identical files): LibriSpeechMix 1 / 2 / 3 speakers 2.154 / 3.103 / 5.604 (paper 2.2 / 3.1 / 5.6),
+  oracle segments, cpWER, all 2620 recordings per split.
+- Launcher (hardware-forced: the release's `torchrun --nproc-per-node=8` would need 8 copies of the 9.3 GB model). The single
+  process is shown equivalent on every split:
+  - a real 8-process `torchrun` of the official data path (CPU, gloo, only generate stubbed): every batch the 8 ranks feed the
+    model is byte-identical to a batch the control decodes; padding copies are discarded by the official first-occurrence rule
+    (`evidence/inputs/dixtral-torchrun-datapath-*.json`);
+  - the 8 rank shards decoded on the GPU by the official code: 2620/2620 hypothesis and reference files per split byte-identical
+    to the scored run (`evidence/inputs/dixtral-launcher-control-*.json`);
+  - not measured, code argument only: GPU rank placement and the NCCL gather (no DDP wrapper in evaluation, `synced_gpus=False`).
+- Independent re-audit (fresh context, 2026-11-29): VERIFIED 3/3, no Critical or Major finding (`audit/reaudit-dixtral/VERDICT.json`).
+  The binding is in `audit/REAUDIT.json`.
+- New inference from an empty folder (README command path): LibriSpeechMix-2 recordings 32-63, all files byte-identical
+  (`evidence/inputs/fresh-sample-check-20261129-0201.json`).
+- Disclosed (minor, from the re-audit):
+  - installation B shares 17,581 package files with A as hard links (contents verified);
+  - the official manifest preparation writes cuts in a non-repeatable order, so the authors' batch pairing is unknowable for
+    LibriSpeechMix 1 and 3 (effect small against the tolerance margin);
+  - the control's shards pair cuts differently from the literal ranks, with identical batches;
+  - the scored runs load the checkpoint through a different path than the README command, with no output effect (CPU rebuild).
+- Use as a research baseline: oracle speaker segments, offline, one far-field channel, beam 1, up to 4000 new tokens; about 9.6 GB
+  of GPU memory.
+- The master notes of these rows do not cite the launcher evidence above (re-audit minor; values unaffected).
+- Not in scope: NOTSOFAR-1 24.3 and AMI 19.4 (MISMATCH in A), Mixer 6 (licensed), the NSF-QA tasks (judge or unpublished
+  assets).
 
 ## Not in any approved scope
 

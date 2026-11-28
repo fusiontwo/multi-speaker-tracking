@@ -130,3 +130,17 @@ change `tools/results.py` + `tools/status_levels.py` give Strict PASS 6/149 and 
 - Reference provenance: `audit/reaudit-community/reference_registry.json`, written by the auditor. It covers 716 truth files and 342
   hashes, each recomputed against its official source (pinned git blob, HF AISHELL/AISHELL-4 @aada727, joonson/voxconverse
   @24bf60be, the exact per-meeting split of DiariZen's pinned RTTM, the exact AVA time shift).
+
+## Dixtral BASELINE READY (2026-11-29 02:40)
+
+- Computed: approved scope 3 conditions (LibriSpeechMix 1/2/3, Table 3 "QA+Summ ft" row), 3 PASS; independent re-audit VERIFIED and
+  bound (`audit/reaudit-dixtral/VERDICT.json`; the `dixtral` entry of `audit/REAUDIT.json` was written by that auditor at 02:28).
+- Launcher deviation resolved:
+  - a real 8-process `torchrun` data path: `evidence/inputs/dixtral-torchrun-datapath-*.json`;
+  - an 8-rank GPU control on all three whole splits: `evidence/inputs/dixtral-launcher-control-*.json`;
+  - B = A byte for byte.
+- New inference: `evidence/inputs/fresh-sample-check-20261129-0201.json`. Reuse: `evidence/inputs/reproduce-baselines-reuse-20261129-0229.log`.
+- Frozen: `research_baseline/BASELINES_FROZEN.json` (community, dixtral).
+- Acceptance test: 178/202, 0 approved-scope failures. The auditor's sandbox copy is
+  `audit/reaudit-dixtral/acceptance-test-20261129-0236-sandbox.json` (copied from its sandbox, which is not committed); the run in the package itself gives the same result.
+- Minor findings disclosed on the card.

@@ -248,7 +248,7 @@
     "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
     "tools/publish_protocol_audit.py": "12c35448e0f53344b6dd057a49ce730ef7ecfab943c68b7fb313e674dfca614a",
     "tools/ramc_two_participant_rescore.py": "3e5a88d358e34632b60d1a1eab4832f7b612a130957c02abcf4deeb8e2e95e40",
-    "tools/results.py": "b3a9c76ed449e71ea18d16d5284db2df03ed86864bd4549a72fe26a0e1b101cd",
+    "tools/results.py": "5752017af5abbee9feaaecc809b01ab8dacd6138846b2651e079359431caef6c",
     "tools/run_community_benchmark.py": "c45cbfd12f14eb15632619e3c2ccda3da98ff6a7c94de9d09ab65e0ac231b997",
     "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
    },
@@ -266,10 +266,155 @@
     "community-8e1bef951990a094",
     "community-c41aa5b7317d1f6c"
    ]
+  },
+  "dixtral": {
+   "card": "research_baseline/BASELINE_CARDS.md",
+   "checkpoints": {
+    "dixtral": {
+     "files": {
+      "README.md": {
+       "blob": "d41e11a29836cf828fc4f7620d68269aa0d2c622",
+       "bytes": 2022
+      },
+      "config.json": {
+       "blob": "936e0cd70d2646f43d7162991debad23f8dc94de",
+       "bytes": 2542
+      },
+      "configuration_dixtral.py": {
+       "blob": "8996551be1eaced2399bb420da24f25b338d6b33",
+       "bytes": 2768
+      },
+      "generation_config.json": {
+       "blob": "d7775fa344304ca64e328e971709c0698a22132d",
+       "bytes": 103
+      },
+      "model-00001-of-00002.safetensors": {
+       "blob": "c8f5c9c0e4c163807da87c0f74ea5eb9ff21ca9f",
+       "bytes": 4974251192,
+       "sha256": "ed7c357a583f613b70454ba6b7e62e3fa07fb0313158f04eb98f5626d15963ca"
+      },
+      "model-00002-of-00002.safetensors": {
+       "blob": "5dbd2d0c9de98afeb9996f7b9696c33066e3e87b",
+       "bytes": 4379088336,
+       "sha256": "341e1387ef0549316eefb63b42ffd421c9d0ee828d0c540041399b6b0b86ff50"
+      },
+      "model.safetensors.index.json": {
+       "blob": "9735fb70eceea208ffa9981ed9e47b3c9452ffdb",
+       "bytes": 90612
+      },
+      "modeling_dixtral.py": {
+       "blob": "a60a0aeb6fb7e1e12329e259088ef9917bab7be1",
+       "bytes": 38723
+      },
+      "preprocessor_config.json": {
+       "blob": "a9f84a0f08fad60979c019eeb13dbfe70403adcd",
+       "bytes": 357
+      },
+      "tekken.json": {
+       "blob": "dc72fbe4ba7df5ec37bec9671b68727fb5e1f15b",
+       "bytes": 14894206,
+       "sha256": "4aaf3836c2a5332f029ce85a7a62255c966f47b6797ef81dedd0ade9c862e4a8"
+      }
+     },
+     "id": "BUT-FIT/Dixtral_QA",
+     "revision": "83d1ee5649097e4b6c0bd711080aa0cabadd96db"
+    }
+   },
+   "commands": [
+    "/home/yereum/speech-official-XyMSS1/env/dixtral-gpu/bin/python tools/dixtral_torch210_runtime.py build",
+    "python3 -u tools/run_dixtral_asr.py --pinned-runtime lsmix-1 lsmix-2 lsmix-3",
+    "/home/yereum/speech-official-XyMSS1/env/dixtral-independent/bin/python tools/dixtral_torch210_runtime.py build --independent",
+    "python3 -u tools/night_dixtral_b.py lsmix-1 lsmix-2 lsmix-3"
+   ],
+   "conditions": {
+    "dixtral-654eecffc1a50f62": {
+     "condition": "Table 3, oracle diarization, target-speaker ASR",
+     "dataset": "LibriSpeechMix 2 speakers",
+     "metrics": {
+      "cpWER_percent": {
+       "a": "3.1026432713306726",
+       "b": "3.1026432713306726",
+       "published": "3.1",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "dixtral-d88eefd031f03b50": {
+     "condition": "Table 3, oracle diarization, target-speaker ASR",
+     "dataset": "LibriSpeechMix 1 speaker",
+     "metrics": {
+      "cpWER_percent": {
+       "a": "2.1537766398072145",
+       "b": "2.1537766398072145",
+       "published": "2.2",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "dixtral-dc142421de1c7f08": {
+     "condition": "Table 3, oracle diarization, target-speaker ASR",
+     "dataset": "LibriSpeechMix 3 speakers",
+     "metrics": {
+      "cpWER_percent": {
+       "a": "5.6040866531114295",
+       "b": "5.6040866531114295",
+       "published": "5.6",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    }
+   },
+   "environments": {
+    "dixtral-torch210-1000": {
+     "lock": "locks/environments/dixtral-torch210-1000.txt",
+     "sha256": "af82543c17c5675b54bf4d32716b542ac38f7c375bdc47d43cf2b32641a24e8d"
+    },
+    "dixtral-torch210-1000-independent": {
+     "lock": "locks/environments/dixtral-torch210-1000-independent.txt",
+     "sha256": "e45ff40d661ab9203686d29c5c8f52c7551ee92e6fcdf83a4b1e9d7cdfa6b780"
+    }
+   },
+   "not_passing": [],
+   "note": null,
+   "provisional_until_direct_check": [],
+   "readiness_basis": "approved scope 3 conditions: 3 PASS; independent re-audit: VERIFIED",
+   "ready": true,
+   "scripts": {
+    "recipes/dicow_batch_checkpoints.py": "12e9995b476e890cee572348fd9d62ac2c653d6a66d60562c7ed98f225246c33",
+    "recipes/dicow_cached_eval.py": "d39a47974423711e0a6fc5663b782427e082bcbfce4bbd1a1bc8699b3b55c1be",
+    "research_baseline/approved_scope.json": "241319fe964f5745d17e95b4ca0a036f5a2dd0285bf692ca6383444888fe7200",
+    "research_baseline/post_hoc_decisions.json": "f348780ba520483e86eccc87aafbf1df7b4b35cf3b0abb94b1251f08bab81c17",
+    "tools/acceptance_test.py": "bbd17ce959ee93b10ae111767dc3cdf8cd1a1b24e9d11b14e4e8e408b44d1e64",
+    "tools/diarization_score_files.py": "7b1c0c71505c37e96237841bcbde3394c4cf3344a05cd3d748a54d2e2f12146d",
+    "tools/dicow_official_checks.py": "26cf4dc7c4c16f3fa156cad118040fd8e60e75d8c348702db2d4c749c0d28497",
+    "tools/dixtral_asr_runs.py": "73b44360d4eb0186b99e38791c7d7cfe8c8dae707e6e5a4335941161b3c7c197",
+    "tools/dixtral_qa_native.py": "242fb05ba5650553679432b5b30dda3c9b99efbaf64365540111d12a2f1ea637",
+    "tools/dixtral_torch210_runtime.py": "f669ac13e2f651a4322329d29beb566b6eec3ad8f47063d65b8809cb41fe297b",
+    "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+    "tools/night_dixtral_b.py": "99c06eed3ee1fe2d65f5506dfaeb90d5ffb1f55e13a1bde61448fc0997b33e35",
+    "tools/publish_protocol_audit.py": "12c35448e0f53344b6dd057a49ce730ef7ecfab943c68b7fb313e674dfca614a",
+    "tools/results.py": "5752017af5abbee9feaaecc809b01ab8dacd6138846b2651e079359431caef6c",
+    "tools/run_dixtral_asr.py": "6df4bf85dda9ddcaebdae859c46bc5441d8102963a9c2eff4fedf64fbdb2890e",
+    "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+   },
+   "source": {
+    "commit": "5f5a57f1b99cea3d5cb3bedd80f0efd470b0e453",
+    "commit_date": "2026-10-27",
+    "key": "dixtral",
+    "url": "https://github.com/BUTSpeechFIT/Dixtral.git"
+   },
+   "strict_pass": [
+    "dixtral-654eecffc1a50f62",
+    "dixtral-d88eefd031f03b50",
+    "dixtral-dc142421de1c7f08"
+   ]
   }
  },
- "frozen_at": "2026-11-29 01:31:43 KST",
- "git_head": "58ce5e2a6566d97fb47bafa8f4105ddf803c7bc1",
+ "frozen_at": "2026-11-29 02:31:23 KST",
+ "git_head": "4aef5352dc752a3b2e96aac7facd9d7335cb0eda",
  "runner": {
   "command": "python3 tools/reproduce.py --baselines",
   "path": "tools/reproduce.py",
@@ -277,7 +422,8 @@
  },
  "verification": {
   "fresh_sample": {
-   "evidence/inputs/fresh-sample-check-20261129-0007.json": "7473a951c09592d39bff913fe6047d29453d3018344e336125cb614ba01c964c"
+   "evidence/inputs/fresh-sample-check-20261129-0007.json": "7473a951c09592d39bff913fe6047d29453d3018344e336125cb614ba01c964c",
+   "evidence/inputs/fresh-sample-check-20261129-0201.json": "5c8dc78fb27ad7441a2d9d149a280831c602281f38cf0ae0bb192df8e39ecf3a"
   },
   "fresh_sample_tool": {
    "path": "tools/fresh_sample_check.py",
@@ -287,7 +433,8 @@
    "evidence/inputs/restore-repeatable-mono-20261128.json": "619a5559a7e8e12eb09d2453df581ebd7e0d8785f3b47340f691bdaede659b3b"
   },
   "reuse": {
-   "evidence/inputs/reproduce-baselines-reuse-20261129-0130.log": "af3b299024770d0e9ad53e3fdd0c4b3bc239fceaf87cfb3af0501649509a701d"
+   "evidence/inputs/reproduce-baselines-reuse-20261129-0221.log": "26f8f76a10a8cfb6d09e3585f4a2958b103f759a1e29bb38c1ce745a316a4ad2",
+   "evidence/inputs/reproduce-baselines-reuse-20261129-0229.log": "d645bf03d30198c1463ca82ee383da63aba633215297f8a1068e3de4a1cb75e1"
   }
  }
 }

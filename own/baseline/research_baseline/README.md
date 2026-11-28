@@ -1,7 +1,8 @@
 # Research baseline package — status after the independent audit (2026-11-28 23:40 KST)
 
-**pyannote Community-1 is BASELINE READY (6 conditions, re-audited 2026-11-29; `audit/reaudit-community/`).** The package is not
-final for the other models. An independent audit (`audit/*/FINDINGS.md`) found false or
+**pyannote Community-1 is BASELINE READY (6 conditions, re-audited 2026-11-29; `audit/reaudit-community/`).**
+**Dixtral is BASELINE READY (LibriSpeechMix 1/2/3, re-audited 2026-11-29; `audit/reaudit-dixtral/`).** The package is not final
+for the other models. An independent audit (`audit/*/FINDINGS.md`) found false or
 premature PASS verdicts in all five models that were frozen at 19:34. The frozen manifest of that time is kept in
 `research_baseline/history/BASELINES_FROZEN-20261128-1934-pre-audit.json` and is superseded. Strict PASS, recounted from scratch,
 is 6 of 149 conditions, all pyannote Community-1. The remediation of every Critical and Major finding is in `audit/REMEDIATION.md`.

@@ -290,18 +290,18 @@ LibriSpeechMix 단일 화자 2,620개 전체의 FLAC과 LibriSpeech 배포본 �
 | Model | Total | Measured | Independent | Previous PASS | Current PASS | New PASS | Revoked PASS | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | community | 12 | 8 | 8 | 3 | 6 | 3 | 0 | PARTIALLY_REPRODUCED |
-| diarizen | 16 | 14 | 14 | 8 | 0 | 0 | 8 | NOT_REPRODUCED |
+| diarizen | 16 | 14 | 14 | 8 | 1 | 0 | 7 | PARTIALLY_REPRODUCED |
 | dicow | 20 | 16 | 15 | 1 | 0 | 0 | 1 | NOT_REPRODUCED |
-| nemotron | 32 | 24 | 18 | 8 | 0 | 0 | 8 | NOT_REPRODUCED |
+| nemotron | 32 | 24 | 21 | 8 | 0 | 0 | 8 | NOT_REPRODUCED |
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | spatex | 12 | 6 | 3 | 0 | 0 | 0 | 0 | BLOCKED |
-| dixtral | 10 | 6 | 3 | 0 | 2 | 2 | 0 | PARTIALLY_REPRODUCED |
+| dixtral | 10 | 6 | 3 | 0 | 3 | 3 | 0 | PARTIALLY_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 81 | 67 | 20 | 8 | 5 | 17 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 81 | 70 | 20 | 10 | 6 | 16 | 전체 조건 통과 모델 0/10 |
 
-엄격한 통과율은 5.37%다. ArrayDPS를 제외한 9종은 8/131(6.11%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 1개다.
+엄격한 통과율은 6.71%다. ArrayDPS를 제외한 9종은 10/131(7.63%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 1개다.
 
 <!-- condition comparison ends -->
 

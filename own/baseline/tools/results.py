@@ -1156,8 +1156,8 @@ AUDIT_PROVISIONAL = {
 def resolving_evidence(row, evidence_name):
     """(file, name, producing tool) of every record that must show a whole-condition pass; tool None (no producer) is never met."""
     tools = {'dicow-official-full': 'tools/dicow_official_full.py', 'dicow-official-full-b': 'tools/dicow_official_full.py',
-             'dixtral-launcher-control': 'tools/dixtral_launcher_control.py', 'dixtral-torchrun-data-path': 'tools/dixtral_torchrun_record.py'}
-    names = {'dicow': ['dicow-official-full', 'dicow-official-full-b'] + (['dicow-official-diarizen-driver'] if 'DiariZen' in row['condition'] else []),
+             'dixtral-launcher-control': 'tools/dixtral_launcher_control.py', 'dixtral-torchrun-data-path': 'tools/dixtral_torchrun_record.py', 'dicow-official-diarizen-driver': 'tools/dicow_official_diar.py', 'dicow-official-diarizen-driver-b': 'tools/dicow_official_diar.py'}
+    names = {'dicow': ['dicow-official-full', 'dicow-official-full-b'] + (['dicow-official-diarizen-driver', 'dicow-official-diarizen-driver-b'] if 'DiariZen' in row['condition'] else []),
              'diarizen': ['diarizen-batch32-full', 'diarizen-batch32-full-b'], 'nemotron': ['nemotron-card-command-cu13', 'nemotron-card-command-cu12'],
              'dixtral': ['dixtral-launcher-control', 'dixtral-torchrun-data-path']}
     return [(BASE/'evidence/inputs'/f"{n}-{row['evidence']}.json", n, tools.get(n)) for n in names.get(row['model'], [evidence_name])]

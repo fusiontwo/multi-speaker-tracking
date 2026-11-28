@@ -7,15 +7,15 @@ changes, data and scorer) is in `audit/EVIDENCE_BY_MODEL.md`.
 ## Status (generated)
 
 <!-- generated:start -->
-_Generated 2026-11-29 01:27 KST by `python3 tools/morning_report.py` from master_evaluation.csv, evidence/free-scope-20261128.csv, evidence/status-levels-by-model.csv, audit/REAUDIT.json, research_baseline/BASELINES_FROZEN.json and the GPU queue logs._
+_Generated 2026-11-29 02:40 KST by `python3 tools/morning_report.py` from master_evaluation.csv, evidence/free-scope-20261128.csv, evidence/status-levels-by-model.csv, audit/REAUDIT.json, research_baseline/BASELINES_FROZEN.json and the GPU queue logs._
 
-**Strict PASS: 8 / 149 conditions; 8 / 81 in the zero-cost official scope.** **BASELINE READY: 1 model(s)**: pyannote Community-1.
+**Strict PASS: 10 / 149 conditions; 10 / 81 in the zero-cost official scope.** **BASELINE READY: 2 model(s)**: pyannote Community-1, Dixtral.
 
 | model | READY | approval basis (computed) | re-audit | frozen | PASS | PROVISIONAL | MISMATCH | other non-pass |
 |---|---|---|---|---|---:|---:|---:|---|
-| pyannote Community-1 | **yes** | approved scope 6 conditions: 6 PASS; independent re-audit: VERIFIED | VERIFIED 2026-11-29 01:26 | ready | 6 | 0 | 1 | BLOCKED_ACCESS 4, PROTOCOL_UNVERIFIED 1 |
-| Dixtral | no | approved scope 3 conditions: 2 PASS, 1 PROVISIONAL; independent re-audit: pending | –  | – | 2 | 1 | 2 | BLOCKED_ACCESS 1, BLOCKED_ASSET 3, PROTOCOL_UNVERIFIED 1 |
-| DiariZen s80-md / v2 | no | approved scope 10 conditions: 10 PROVISIONAL; independent re-audit: pending | –  | – | 0 | 10 | 2 | BLOCKED_ACCESS 2, PROTOCOL_UNVERIFIED 2 |
+| pyannote Community-1 | **yes** | approved scope 6 conditions: 6 PASS; independent re-audit: VERIFIED | VERIFIED 2026-11-29 02:21 | ready | 6 | 0 | 1 | BLOCKED_ACCESS 4, PROTOCOL_UNVERIFIED 1 |
+| Dixtral | **yes** | approved scope 3 conditions: 3 PASS; independent re-audit: VERIFIED | VERIFIED 2026-11-29 02:28 | ready | 3 | 0 | 2 | BLOCKED_ACCESS 1, BLOCKED_ASSET 3, PROTOCOL_UNVERIFIED 1 |
+| DiariZen s80-md / v2 | no | approved scope 10 conditions: 1 PASS, 9 PROVISIONAL; independent re-audit: pending | –  | – | 1 | 9 | 2 | BLOCKED_ACCESS 2, PROTOCOL_UNVERIFIED 2 |
 | DiCoW v3.3 | no | approved scope 8 conditions: 8 PROVISIONAL; independent re-audit: pending | –  | – | 0 | 15 | 0 | NOT_STARTED 2, PARTIAL 3 |
 | Nemotron 3 | no | approved scope 8 conditions: 4 MISMATCH, 4 PROVISIONAL; independent re-audit: pending | –  | – | 0 | 11 | 9 | BLOCKED_ACCESS 8, PROTOCOL_UNVERIFIED 4 |
 | LS-EEND | no | approved scope 0 conditions: none; independent re-audit: pending; scope problems: no approved scope | –  | – | 0 | 0 | 4 | BLOCKED_ACCESS 5, BLOCKED_ASSET 8 |
@@ -108,26 +108,26 @@ _Generated 2026-11-29 01:27 KST by `python3 tools/morning_report.py` from master
 | nemotron | NOTSOFAR1 SC | 30.4 s | speaker_count_MA | 0.2188 | 0.194 | 0.206 | -0.025 | -0.013 | MISMATCH |
 | nemotron | NOTSOFAR1 SC | 30.4 s | DER_3_4_spk_perc | 7.94 | 7.868 | 7.907 | -0.072 | -0.033 | MISMATCH |
 | nemotron | NOTSOFAR1 SC | 30.4 s | DER_5_7_spk_perc | 13.21 | 13.263 | 13.169 | 0.053 | -0.041 | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 1.04 s | DER_percent | 12.77 | 12.895 | – | 0.125 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 1.04 s | SCA_percent | 60.62 | 61.875 | – | 1.255 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 1.04 s | speaker_count_MA | 0.4062 | 0.394 | – | -0.012 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 1.04 s | DER_3_4_spk_perc | 8.96 | 8.935 | – | -0.025 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 1.04 s | DER_5_7_spk_perc | 15.44 | 15.768 | – | 0.328 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 0.64 s | DER_percent | 13.35 | 13.320 | – | -0.030 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 0.64 s | SCA_percent | 55.0 | 56.250 | – | 1.250 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 0.64 s | speaker_count_MA | 0.4625 | 0.456 | – | -0.006 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 0.64 s | DER_3_4_spk_perc | 9.47 | 9.426 | – | -0.044 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 0.64 s | DER_5_7_spk_perc | 16.16 | 16.146 | – | -0.014 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 0.32 s | DER_percent | 14.53 | 14.406 | – | -0.124 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 0.32 s | SCA_percent | 55.0 | 53.125 | – | -1.875 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 0.32 s | speaker_count_MA | 0.4625 | 0.475 | – | 0.012 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 0.32 s | DER_3_4_spk_perc | 10.28 | 10.277 | – | -0.003 | – | MISMATCH |
-| nemotron | NOTSOFAR1 SC | 0.32 s | DER_5_7_spk_perc | 17.61 | 17.402 | – | -0.208 | – | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 1.04 s | DER_percent | 12.77 | 12.895 | 12.748 | 0.125 | -0.022 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 1.04 s | SCA_percent | 60.62 | 61.875 | 60.625 | 1.255 | 0.005 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 1.04 s | speaker_count_MA | 0.4062 | 0.394 | 0.412 | -0.012 | 0.006 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 1.04 s | DER_3_4_spk_perc | 8.96 | 8.935 | 8.964 | -0.025 | 0.004 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 1.04 s | DER_5_7_spk_perc | 15.44 | 15.768 | 15.493 | 0.328 | 0.053 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 0.64 s | DER_percent | 13.35 | 13.320 | 13.294 | -0.030 | -0.056 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 0.64 s | SCA_percent | 55.0 | 56.250 | 55.000 | 1.250 | 0.000 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 0.64 s | speaker_count_MA | 0.4625 | 0.456 | 0.463 | -0.006 | 0.000 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 0.64 s | DER_3_4_spk_perc | 9.47 | 9.426 | 9.492 | -0.044 | 0.022 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 0.64 s | DER_5_7_spk_perc | 16.16 | 16.146 | 16.052 | -0.014 | -0.108 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 0.32 s | DER_percent | 14.53 | 14.406 | 14.377 | -0.124 | -0.153 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 0.32 s | SCA_percent | 55.0 | 53.125 | 55.625 | -1.875 | 0.625 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 0.32 s | speaker_count_MA | 0.4625 | 0.475 | 0.456 | 0.012 | -0.006 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 0.32 s | DER_3_4_spk_perc | 10.28 | 10.277 | 10.225 | -0.003 | -0.055 | MISMATCH |
+| nemotron | NOTSOFAR1 SC | 0.32 s | DER_5_7_spk_perc | 17.61 | 17.402 | 17.390 | -0.208 | -0.220 | MISMATCH |
 | lseend | AMI eval | mixed headsets, 8 kHz, no medi | DER_percent | 20.76 | 21.213 | 21.213 | 0.453 | 0.453 | MISMATCH |
 | lseend | AMI dev | mixed headsets, 8 kHz, no medi | DER_percent | 20.97 | 21.568 | 21.568 | 0.598 | 0.598 | MISMATCH |
 | lseend | AMI test | mixed headsets, 8 kHz, oracle  | DER_percent | 16.66 | 17.597 | 17.597 | 0.937 | 0.937 | MISMATCH |
 | lseend | AMI dev | mixed headsets, 8 kHz, oracle  | DER_percent | 16.74 | 17.922 | 17.922 | 1.182 | 1.182 | MISMATCH |
-| diarizen | AMI SDM | WavLM Large 80%, 16 s, 2-speak | DER_percent | 14.0 | 13.987 | 13.987 | -0.013 | -0.013 | PROVISIONAL |
+| diarizen | AMI SDM | WavLM Large 80%, 16 s, 2-speak | DER_percent | 14.0 | 13.987 | 13.987 | -0.013 | -0.013 | PASS |
 | diarizen | AMI SDM | WavLM Large 80%, 16 s, 4-speak | DER_percent | 13.9 | 13.921 | 13.921 | 0.021 | 0.021 | PROVISIONAL |
 | diarizen | AliMeeting test | WavLM Large 80%, 16 s, 2-speak | DER_percent | 12.5 | 12.485 | 12.485 | -0.015 | -0.015 | PROVISIONAL |
 | diarizen | AliMeeting test | WavLM Large 80%, 16 s, 4-speak | DER_percent | 10.8 | 10.745 | 10.745 | -0.055 | -0.055 | PROVISIONAL |
@@ -174,7 +174,7 @@ _Generated 2026-11-29 01:27 KST by `python3 tools/morning_report.py` from master
 | dixtral | NOTSOFAR-1 Small-SDM | Table 3, oracle diarization, t | cpWER_percent | 24.3 | 25.677 | – | 1.377 | – | MISMATCH |
 | dixtral | AMI SDM | Table 3, oracle diarization, t | cpWER_percent | 19.4 | 19.685 | – | 0.285 | – | MISMATCH |
 | dixtral | LibriSpeechMix 2 speakers | Table 3, oracle diarization, t | cpWER_percent | 3.1 | 3.103 | 3.103 | 0.003 | 0.003 | PASS |
-| dixtral | LibriSpeechMix 3 speakers | Table 3, oracle diarization, t | cpWER_percent | 5.6 | 5.604 | 5.604 | 0.004 | 0.004 | PROVISIONAL |
+| dixtral | LibriSpeechMix 3 speakers | Table 3, oracle diarization, t | cpWER_percent | 5.6 | 5.604 | 5.604 | 0.004 | 0.004 | PASS |
 | dicow | AMI SDM | oracle tcpWER, 5 s collar | tcpWER_percent | 14.5 | 14.430 | 14.430 | -0.070 | -0.070 | PROVISIONAL |
 | dicow | AMI SDM | DiariZen tcpWER, 5 s collar | tcpWER_percent | 18.6 | 18.581 | 18.581 | -0.019 | -0.019 | PROVISIONAL |
 | dicow | AMI IHM-mix | oracle tcpWER, 5 s collar | tcpWER_percent | 11.0 | 10.983 | 10.983 | -0.017 | -0.017 | PROVISIONAL |
@@ -206,11 +206,18 @@ _Generated 2026-11-29 01:27 KST by `python3 tools/morning_report.py` from master
 | remediation-gpu-queue.log | nemotron allocator smoke cu12 | 11-28 23:30 | 11-28 23:30 | 0.01 | 0 |
 | remediation-gpu-queue.log | nemotron controls | 11-28 23:30 | 11-28 23:32 | 0.02 | 0 |
 | remediation-gpu-queue.log | nemotron feature equivalence | 11-28 23:32 | 11-28 23:58 | 0.45 | 0 |
-| remediation-gpu-followup.log | dixtral launcher control | 11-28 23:33 | running | 1.91 | – |
+| remediation-gpu-followup.log | dixtral launcher control | 11-28 23:33 | 11-29 01:59 | 2.44 | 0 |
 | remediation-gpu-queue.log | nemotron representatives and card equivalence | 11-28 23:58 | 11-29 00:06 | 0.12 | 0 |
 | remediation-gpu-queue.log | nemotron card runs | 11-29 00:06 | 11-29 01:05 | 0.99 | 0 |
-| remediation-gpu-queue.log | spatex table default-batch cuda 1_4ch_fixed | 11-29 01:05 | running | 0.36 | – |
-| remediation-gpu-rest.log | diarizen batch 32 | 11-29 01:06 | running | 0.36 | – |
+| remediation-gpu-queue.log | spatex table default-batch cuda 1_4ch_fixed | 11-29 01:05 | running | 1.57 | – |
+| remediation-gpu-rest.log | diarizen batch 32 | 11-29 01:06 | running | 1.57 | – |
+| remediation-gpu-followup.log | nemotron allocator smoke cu13 (repeat after the swap guard) | 11-29 01:59 | 11-29 01:59 | 0.00 | 1 |
+| remediation-gpu-followup.log | tables | 11-29 01:59 | 11-29 02:00 | 0.02 | 0 |
+| remediation-gpu-followup2.log | dixtral data-path records | 11-29 01:59 | 11-29 01:59 | 0.00 | 0 |
+| remediation-gpu-followup2.log | dixtral tables | 11-29 01:59 | 11-29 02:01 | 0.03 | 0 |
+| remediation-gpu-followup2.log | dixtral new-inference check | 11-29 02:01 | 11-29 02:01 | 0.01 | 0 |
+| remediation-gpu-followup2.log | dicow official a lsmix-1 oracle | 11-29 02:01 | 11-29 02:37 | 0.60 | 0 |
+| remediation-gpu-followup2.log | tables | 11-29 02:37 | 11-29 02:38 | 0.02 | 0 |
 <!-- generated:end -->
 
 ## BASELINE READY approvals and their evidence
@@ -225,24 +232,55 @@ _Generated 2026-11-29 01:27 KST by `python3 tools/morning_report.py` from master
 - Acceptance: `audit/reaudit-community/acceptance_test_run2.log` (exit 0, 0 approved-scope failures).
 - Not in scope: RAMC (reference unverified, author question), MSDWild (scorer mismatch), Ego4D (licence pending).
 
+### Dixtral: READY since 2026-11-29 02:40 (local commit, see below)
+- Scope: LibriSpeechMix 1 / 2 / 3 speakers, Table 3 "QA+Summ ft" row, oracle segments, cpWER 2.154 / 3.103 / 5.604, A = B
+  (paper 2.2 / 3.1 / 5.6).
+- Official command: `python3 tools/reproduce.py dixtral --setting`, i.e. `recipes/dixtral_asr.sh` = official `src/main.py
+  +decode=qa_ft`. Commit 5f5a57f, checkpoint Dixtral_QA @ 83d1ee56, pinned torch 2.10.0+cu128.
+- Launcher (1 process instead of `torchrun` x8; hardware-forced) shown equivalent on every split: a real 8-process data path
+  (CPU) and an 8-rank GPU control with 2620/2620 files identical.
+- Re-audit: `audit/reaudit-dixtral/VERDICT.json` (VERIFIED, minor findings only). New inference: `evidence/inputs/fresh-sample-check-20261129-0201.json`.
+- Acceptance: 178/202, 0 approved-scope failures (02:36 and 02:40).
+
 ## Models not yet READY: current stage
 
 (updated by the coordinating session; see the generated table for numbers)
 <!-- stage:start -->
-- **Dixtral**: LibriSpeechMix 1 and 2 Strict PASS. The launcher evidence covers each of them:
-  - a real 8-process `torchrun` data path: `evidence/inputs/dixtral-torchrun-datapath-*.json`;
-  - an 8-rank GPU control: `evidence/inputs/dixtral-launcher-control-*.json`.
-  The LibriSpeechMix 3 control is running. Next: the new-inference check, an independent re-audit, the freeze.
-- **DiariZen**: batch 32 (the checkpoints' own config) is running for both checkpoints and installations
-  (`recipes/remediation_diarizen_batch32.sh`), about 17.6 GPU-h.
-- **DiCoW**: the untouched official tree with pinned torch 2.7.0. The first whole condition (LibriSpeechMix-1 oracle, installation a)
-  is queued after the Dixtral new-inference check. The rest follow DiariZen.
-- **Nemotron**: the card's command.
-  - NOTSOFAR-1 SC is done in both stacks: MISMATCH on speaker counting (SCA, MAE), DER inside the tolerance.
-  - cu13 allocator retry, then AMI SDM / AliMeeting Far with unified memory, both stacks. The scope (AMI SDM + AliMeeting Far,
-    4 latencies) was registered before any of those results.
-- **LS-EEND**: MISMATCH with the official `metrics.py`. A CPU investigation of the first divergence is running
-  (`audit/lseend-divergence/`).
-- **SPATEX**: independent reproduction only. The authors' test sets are unpublished (author request drafted, not sent).
+- **Dixtral** (priority 1):
+  - All 3 approved conditions are Strict PASS (LibriSpeechMix 1/2/3: 2.154 / 3.103 / 5.604; paper 2.2 / 3.1 / 5.6; A = B).
+  - Launcher evidence complete on all 3 splits:
+    - the real 8-process `torchrun` data path (`evidence/inputs/dixtral-torchrun-datapath-*.json`);
+    - the 8-rank GPU control, 2620/2620 per split byte-identical (`evidence/inputs/dixtral-launcher-control-*.json`);
+    - B = A byte for byte.
+  - New inference from an empty folder: 64/64 files byte-identical (`evidence/inputs/fresh-sample-check-20261129-0201.json`).
+  - The checkpoint is Table 3's "QA+Summ ft" row = BUT-FIT/Dixtral_QA with `+decode=qa_ft` (`docs/dixtral.pdf`).
+  - Next: independent re-audit (running, `audit/reaudit-dixtral/`), then reuse, freeze and acceptance.
+- **DiariZen** (priority 2):
+  - Batch 32 (the checkpoints' own config.toml, no override), both checkpoints, both installations (`recipes/remediation_diarizen_batch32.sh`).
+  - s80-md AMI SDM: 13.987 / 13.987 (paper 14.0), Strict PASS; the other 9 conditions are running, about 15 GPU-h.
+  - Approval per checkpoint (your instruction) needs readiness keyed by checkpoint; to be added before s80-md's last run.
+- **DiCoW** (priority 3): the untouched official tree with pinned torch 2.7.0.
+  - The first whole condition (LibriSpeechMix-1 oracle, installation a) has been decoding since 02:01.
+  - The other oracle conditions follow DiariZen (`recipes/remediation_gpu_queue_rest.sh`).
+  - Then the 4 DiariZen-segment conditions with the official segment driver, installation a then b (`recipes/remediation_gpu_followup3.sh`).
+    The driver path was smoke-tested on CPU and registered in PROTOCOL.md (01:42).
+  - The release launches 8 processes; for AMI (63 speaker inputs) one batch differs, and an extra one-batch decode is registered.
+- **Nemotron** (priority 4):
+  - NOTSOFAR-1 SC with the card's command, both stacks: MISMATCH on speaker counting (SCA 80.6/79.4 against 78.12; MAE
+    0.194/0.206 against 0.219), DER inside the tolerance.
+  - **BLOCKED (resource) for AMI SDM and AliMeeting Far**: the card's command needs unified memory there. The cu13 allocator
+    smoke test was stopped twice by the pre-registered swap-growth guard (+1.43 and +1.59 GiB against 1.0 GiB) while host swap
+    was 7.5 of 8 GiB full and RAM about 45 GiB free.
+    - Per the rule registered before the retry, that route stays failed; the guard is not widened.
+    - **Needs you**: clear swap (`sudo swapoff -a && sudo swapon -a`, about 7.5 GiB returns to RAM) or lower swappiness. Then
+      `systemctl --user start strict-remediation-followup` re-runs the chain (about 2 GPU-h).
+  - The scope (AMI SDM + AliMeeting Far, 4 latencies) was registered before any of these results.
+- **LS-EEND**: MISMATCH with the official `metrics.py`, cause not confirmed.
+  - The CPU first-divergence check (`audit/lseend-divergence/REPORT.md`) finds no stage contradicting an official specification.
+    The first unverifiable stage is the 16->8 kHz conversion (no command or hash published anywhere). Changing only that moves the
+    score by -0.08/-0.28, the same order as the gap.
+  - No score-independent official evidence supports another setting.
+  - Five author questions were added to `research_baseline/AUTHOR_REQUESTS.md` (not sent).
+- **SPATEX**: independent reproduction only. The authors' test sets are unpublished; no GPU is spent on rebuilt scenes.
 - **PhaseCoder**: BLOCKED. Evaluation lists, conventions and the 1.5M checkpoint are unpublished.
 <!-- stage:end -->

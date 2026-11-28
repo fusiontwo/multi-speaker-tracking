@@ -136,6 +136,15 @@ These questions decide conditions that are now PROVISIONAL or INVALID, or that r
 > with the `preliminary_DER` of the Lightning test step (100 ms model frames)? With the released AMI checkpoint, `metrics.py`
 > gives 21.21 / 21.57 / 17.60 (eval / dev / test with oracle SAD), and the test step gives 20.74 / 21.05 / 16.65. Which 8 kHz
 > resampling was used?
+>
+> Added 2026-11-29 after a first-divergence check (audit/lseend-divergence/REPORT.md); no stage contradicts an official
+> specification, so these are the open points:
+> 1. the exact 16->8 kHz command and version (dither, int16 or float), or your ami/mhs/data/{dev,test} wav.scp, segments, utt2spk
+>    and reco2dur with WAV SHA-256;
+> 2. which AMI reference (e.g. BUT AMI-diarization-setup only_words, which commit);
+> 3. whether metrics.py ran with 10 ms labels, collar 0 and median 1 (its __main__ defaults are 50 / 11);
+> 4. max_speakers 4 (ami_infer.yaml) or 5 (paper Sec. III-E);
+> 5. for the oracle-SAD rows, whether sad_post_process.py:61 was active and its output scored by metrics.py with datatype "sad_post".
 
 ### Nemotron 3 Diarization — https://huggingface.co/nvidia/ (model card discussion)
 > For AliMeeting: which microphone feeds the far-field condition, and how is the near-field headset mix built (sum, mean, or
