@@ -1,0 +1,606 @@
+{
+ "auditor": "independent re-audit (fresh context), phase 1 (CPU only, read-only)",
+ "written": "2026-11-29T03:34:43+09:00",
+ "written_by": "audit/reaudit-diarizen/scripts/build_verdict_phase1.py",
+ "model": "DiariZen 844f5555; BUT-FIT/diarizen-wavlm-large-s80-md @6285693d and -s80-md-v2 @027b3e22; embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd",
+ "scope": "research_baseline/approved_scope.json entry diarizen: AMI SDM, AliMeeting test, NOTSOFAR-1 SC, MSDWild few.val, VoxConverse v0.3 test, both checkpoints (10 conditions)",
+ "official_setting": "config.toml batch 32 (no override), recipes/ami.py via recipes/remediation_diarizen_batch32.sh, A = env/diarizen-gpu -> outputs/<model>-b32-<corpus>, B = env/diarizen-independent -> outputs/<model>-independent-b32-<corpus>",
+ "batch32_runs_finished_at_phase1": [
+  "diarizen-b32-alimeeting",
+  "diarizen-b32-sdm",
+  "diarizen-independent-b32-sdm"
+ ],
+ "batch32_runs_pending": [
+  "diarizen-independent-b32-alimeeting",
+  "diarizen-b32-nsf",
+  "diarizen-independent-b32-nsf",
+  "diarizen-b32-msdwild",
+  "diarizen-independent-b32-msdwild",
+  "diarizen-b32-voxconverse",
+  "diarizen-independent-b32-voxconverse",
+  "diarizen-v2-b32-sdm",
+  "diarizen-v2-independent-b32-sdm",
+  "diarizen-v2-b32-alimeeting",
+  "diarizen-v2-independent-b32-alimeeting",
+  "diarizen-v2-b32-nsf",
+  "diarizen-v2-independent-b32-nsf",
+  "diarizen-v2-b32-msdwild",
+  "diarizen-v2-independent-b32-msdwild",
+  "diarizen-v2-b32-voxconverse",
+  "diarizen-v2-independent-b32-voxconverse"
+ ],
+ "phase1_summary": {
+  "critical": 0,
+  "major": 0,
+  "note": "No Critical or Major finding in phase 1. Judgment-dependent items for the user: NOTSOFAR-1 reference (F-NSF-POSTHOC), environment version (CF2), undocumented scorer for three corpora (CF7). No condition is VERIFIED yet: scores, A/B, coverage of all 20 folders, the new-inference check and the binding are phase 2."
+ },
+ "conditions": [
+  {
+   "condition_id": "diarizen-8878afb709642b6b",
+   "checkpoint": "s80-md (2-speaker overlap)",
+   "dataset": "AMI SDM",
+   "published": 14.0,
+   "master_status": "PASS",
+   "official_spec": {
+    "input": "Array1-01 (SDM): paper 'for AMI and AliMeeting, we consistently use the first channel from the first far-field microphone array' (audit/machinery/papers/diarizen.txt:274-275); README.md:67 'AMI-SDM'; the release's wav.scp names no channel (test/AMI/wav.scp). The pipeline also keeps channel 0 only (diarizen/pipelines/inference.py:128).",
+    "recordings": "16 meetings = DiariZen test/AMI/wav.scp = pyannote AMI-diarization-setup lists/test.meetings.txt; Table I 16 / 3-4 spk / 9.1 h (measured 16 / [3, 4] / 9.06 h)",
+    "reference": "DiariZen recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI/rttm @844f5555 (= pyannote only_words test turns)",
+    "uem": "none (dscore gen_uem)",
+    "collar": "0",
+    "scorer": "release dscore (nryant/dscore @e02f949, the DiariZen 844f5555 submodule; tree verified) score.py with --collar 0 (recipes/diar_ssl/run_stage.sh:40,88-91; README.md:61 'DER is evaluated without applying a collar'; paper arXiv 2506.18623v3 Sec. III-B 'DER without collar on all datasets except CHiME-6' (audit/machinery/papers/diarizen.txt:320) and Table VIII caption (:591)); overlap scored (no --ignore_overlaps; dscore score.py:44-49); no UEM file (run_stage.sh:88-91 passes none, so score.py:283 gen_uem = per-file union of reference and system extents; the release's all.uem files are not used). Runner: recipes/ami.py:259-266, the same command plus --n_digits 15 (print precision only, score.py:244,307).",
+    "status": "VERIFIED"
+   },
+   "verified": [
+    "published 14.0 = README.md:67 (DiariZen-Large-s80 / -s80-v2 columns), hub card diarizen/README.md:50, paper Table VIII row WavLM Large 80% 16s/16s (audit/machinery/papers/diarizen.txt:606); master published_score agrees",
+    "checkpoint BUT-FIT/diarizen-wavlm-large-s80-md @6285693d: every file (weights, config.toml, PLDA) equals locks/hub.json and the HF tree at the locked revision (= current hub head); embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd likewise",
+    "config.toml [inference.args] batch_size = 32 (blob-equal to HF); with no --diarizen-batch, recipes/ami.py:84-95 passes config_parse=None, so DiariZenPipeline (inference.py:34-56) uses 32 for segmentation and embedding",
+    "reference: sha256 aa9e5b61cff4b52e... registered in audit/reaudit-diarizen/reference_registry.json (identical...)",
+    "inputs: the 16 local Array1-01 WAVs are byte-identical (sha256) to the official Edinburgh AMI mirror files (16/16 streamed) and to data/ami/manifest.json",
+    "A diarizen-b32-sdm: finished; command.json diarizen-gpu/bin/python recipes/ami.py diarizen sdm with no --diarizen-batch; log .artifacts/logs/diarizen-b32-sdm.log: 'Loaded configuration' with batch_size ['32'], no 'Overriding', its own environment's site-packages; 16 recordings once each = roster, input sha256 = data/ami/manifest.json = file, output sha256 = recordings.json, URI fields correct, devices ['cuda'], torch 2.8.0+cu128; dscore re-run here 13.987287980526359 = stored 13.987287980526359; own exact DER 13.987287980526 (diff -3.4e-13); |13.987288 - 14.0| = 0.012712 <= 0.10",
+    "B diarizen-independent-b32-sdm: finished; command.json diarizen-independent/bin/python recipes/ami.py diarizen sdm with no --diarizen-batch; log .artifacts/logs/diarizen-independent-b32-sdm.log: 'Loaded configuration' with batch_size ['32'], no 'Overriding', its own environment's site-packages; 16 recordings once each = roster, input sha256 = data/ami/manifest.json = file, output sha256 = recordings.json, URI fields correct, devices ['cuda'], torch 2.8.0+cu128; dscore re-run here 13.987287980526359 = stored 13.987287980526359; own exact DER 13.987287980526 (diff -3.4e-13); |13.987288 - 14.0| = 0.012712 <= 0.10",
+    "A/B separation (finished pair): distinct folders, no shared output inode, A 01:10:44-01:25:12 and B 01:31:00-01:45:15, each log shows its own environment's site-packages; 16/16 RTTMs byte-identical (GPU, same kernels)"
+   ],
+   "pending_phase2": [
+    "the new-inference check and the binding (phase 2)"
+   ],
+   "findings": [],
+   "phase1_verdict": "VERIFIED_SO_FAR",
+   "evidence": [
+    "audit/reaudit-diarizen/out/checkpoint_check.json",
+    "audit/reaudit-diarizen/out/reference_check.json",
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/ami_edinburgh_check.json"
+   ]
+  },
+  {
+   "condition_id": "diarizen-50eaf369e536ddcf",
+   "checkpoint": "s80-md-v2 (4-speaker overlap)",
+   "dataset": "AMI SDM",
+   "published": 13.9,
+   "master_status": "PROVISIONAL",
+   "official_spec": {
+    "input": "Array1-01 (SDM): paper 'for AMI and AliMeeting, we consistently use the first channel from the first far-field microphone array' (audit/machinery/papers/diarizen.txt:274-275); README.md:67 'AMI-SDM'; the release's wav.scp names no channel (test/AMI/wav.scp). The pipeline also keeps channel 0 only (diarizen/pipelines/inference.py:128).",
+    "recordings": "16 meetings = DiariZen test/AMI/wav.scp = pyannote AMI-diarization-setup lists/test.meetings.txt; Table I 16 / 3-4 spk / 9.1 h (measured 16 / [3, 4] / 9.06 h)",
+    "reference": "DiariZen recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI/rttm @844f5555 (= pyannote only_words test turns)",
+    "uem": "none (dscore gen_uem)",
+    "collar": "0",
+    "scorer": "release dscore (nryant/dscore @e02f949, the DiariZen 844f5555 submodule; tree verified) score.py with --collar 0 (recipes/diar_ssl/run_stage.sh:40,88-91; README.md:61 'DER is evaluated without applying a collar'; paper arXiv 2506.18623v3 Sec. III-B 'DER without collar on all datasets except CHiME-6' (audit/machinery/papers/diarizen.txt:320) and Table VIII caption (:591)); overlap scored (no --ignore_overlaps; dscore score.py:44-49); no UEM file (run_stage.sh:88-91 passes none, so score.py:283 gen_uem = per-file union of reference and system extents; the release's all.uem files are not used). Runner: recipes/ami.py:259-266, the same command plus --n_digits 15 (print precision only, score.py:244,307).",
+    "status": "VERIFIED"
+   },
+   "verified": [
+    "published 13.9 = README.md:67 (DiariZen-Large-s80 / -s80-v2 columns), hub card diarizen-v2/README.md:49, paper Table VIII row w/ 4spk overlap powerset (audit/machinery/papers/diarizen.txt:607); master published_score agrees",
+    "checkpoint BUT-FIT/diarizen-wavlm-large-s80-md-v2 @027b3e22: every file (weights, config.toml, PLDA) equals locks/hub.json and the HF tree at the locked revision (= current hub head); embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd likewise",
+    "config.toml [inference.args] batch_size = 32 (blob-equal to HF); with no --diarizen-batch, recipes/ami.py:84-95 passes config_parse=None, so DiariZenPipeline (inference.py:34-56) uses 32 for segmentation and embedding",
+    "reference: sha256 aa9e5b61cff4b52e... registered in audit/reaudit-diarizen/reference_registry.json (identical...)",
+    "inputs: the 16 local Array1-01 WAVs are byte-identical (sha256) to the official Edinburgh AMI mirror files (16/16 streamed) and to data/ami/manifest.json"
+   ],
+   "pending_phase2": [
+    "A run diarizen-v2-b32-sdm: not finished (coverage, inputs, re-score, A/B separation)",
+    "B run diarizen-v2-independent-b32-sdm: not finished (coverage, inputs, re-score, A/B separation)",
+    "the new-inference check and the binding (phase 2)"
+   ],
+   "findings": [],
+   "phase1_verdict": "VERIFIED_SO_FAR",
+   "evidence": [
+    "audit/reaudit-diarizen/out/checkpoint_check.json",
+    "audit/reaudit-diarizen/out/reference_check.json",
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/ami_edinburgh_check.json"
+   ]
+  },
+  {
+   "condition_id": "diarizen-c974c47d6fab8530",
+   "checkpoint": "s80-md (2-speaker overlap)",
+   "dataset": "AliMeeting test",
+   "published": 12.5,
+   "master_status": "PROVISIONAL",
+   "official_spec": {
+    "input": "Test_Ali_far, first channel of the 8-channel far-field array: paper (audit/machinery/papers/diarizen.txt:274-275); README.md:69 'AliMeeting far' (no conversion is documented, unlike AISHELL-4 README.md:59); inference.py:128 keeps channel 0 of any multi-channel input.",
+    "recordings": "20 meetings = DiariZen test/AliMeeting/wav.scp; Table I 20 / 2-4 / 10.8 h (measured 20 / [2, 4] / 10.78 h)",
+    "reference": "DiariZen recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AliMeeting/rttm @844f5555",
+    "uem": "none (dscore gen_uem)",
+    "collar": "0",
+    "scorer": "release dscore (nryant/dscore @e02f949, the DiariZen 844f5555 submodule; tree verified) score.py with --collar 0 (recipes/diar_ssl/run_stage.sh:40,88-91; README.md:61 'DER is evaluated without applying a collar'; paper arXiv 2506.18623v3 Sec. III-B 'DER without collar on all datasets except CHiME-6' (audit/machinery/papers/diarizen.txt:320) and Table VIII caption (:591)); overlap scored (no --ignore_overlaps; dscore score.py:44-49); no UEM file (run_stage.sh:88-91 passes none, so score.py:283 gen_uem = per-file union of reference and system extents; the release's all.uem files are not used). Runner: recipes/ami.py:259-266, the same command plus --n_digits 15 (print precision only, score.py:244,307).",
+    "status": "VERIFIED"
+   },
+   "verified": [
+    "published 12.5 = README.md:69 (DiariZen-Large-s80 / -s80-v2 columns), hub card diarizen/README.md:52, paper Table VIII row WavLM Large 80% 16s/16s (audit/machinery/papers/diarizen.txt:606); master published_score agrees",
+    "checkpoint BUT-FIT/diarizen-wavlm-large-s80-md @6285693d: every file (weights, config.toml, PLDA) equals locks/hub.json and the HF tree at the locked revision (= current hub head); embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd likewise",
+    "config.toml [inference.args] batch_size = 32 (blob-equal to HF); with no --diarizen-batch, recipes/ami.py:84-95 passes config_parse=None, so DiariZenPipeline (inference.py:34-56) uses 32 for segmentation and embedding",
+    "reference: sha256 bf8c28f6b349821e... registered in audit/reaudit-diarizen/reference_registry.json (identical...)",
+    "inputs: data/alimeeting/far/*.flac are mono and equal channel 0 of the official Test_Ali.tar.gz far WAVs sample for sample (20/20, archive streamed from https://speech-lab-share-data.oss-cn-shanghai.aliyuncs.com/AliMeeting/openlr/Test_Ali.tar.gz; archive member sha256 = manifest original_wav_sha256 20/20). The pipeline would keep exactly this channel from the 8-channel file (inference.py:128), so the input is equivalent by construction.",
+    "A diarizen-b32-alimeeting: finished; command.json diarizen-gpu/bin/python recipes/ami.py diarizen alimeeting with no --diarizen-batch; log .artifacts/logs/diarizen-b32-alimeeting.log: 'Loaded configuration' with batch_size ['32'], no 'Overriding', its own environment's site-packages; 20 recordings once each = roster, input sha256 = file (the manifest records no hash of the mono FLAC; content checked against the archive above), output sha256 = recordings.json, URI fields correct, devices ['cuda'], torch 2.8.0+cu128; dscore re-run here 12.48544739855105 = stored 12.48544739855105; own exact DER 12.485447398551 (diff -1.4e-13); |12.485447 - 12.5| = 0.014553 <= 0.10"
+   ],
+   "pending_phase2": [
+    "B run diarizen-independent-b32-alimeeting: not finished (coverage, inputs, re-score, A/B separation)",
+    "the new-inference check and the binding (phase 2)"
+   ],
+   "findings": [
+    {
+     "severity": "Minor",
+     "id": "F-ALI-MANIFEST",
+     "text": "data/alimeeting/manifest.json describes far/*.flac as 8-channel files with the 8-channel PCM hash, but the scored files are mono channel-0 FLACs (symlinks into /home/yereum/baseline-backup-20261125-zHoBz4/snapshot/data_external/alimeeting_test/far, a snapshot no package record derives). recipes/ami.py:132-135 only checks that the manifest exists and never hashes the AliMeeting input, so recordings.json input_sha256 is self-recorded. Content verified independently here (channel 0 of the official archive, 20/20); the package's own channel-0 hashes (evidence/inputs/diarizen-alimeeting-pair.json microphone1_pcm_sha256) agree.",
+     "evidence": [
+      "audit/reaudit-diarizen/out/alimeeting_input_check.json",
+      "audit/reaudit-diarizen/out/alimeeting_archive_hashes.json"
+     ]
+    }
+   ],
+   "phase1_verdict": "VERIFIED_SO_FAR",
+   "evidence": [
+    "audit/reaudit-diarizen/out/checkpoint_check.json",
+    "audit/reaudit-diarizen/out/reference_check.json",
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/alimeeting_input_check.json"
+   ]
+  },
+  {
+   "condition_id": "diarizen-0f150b3490dce9dd",
+   "checkpoint": "s80-md-v2 (4-speaker overlap)",
+   "dataset": "AliMeeting test",
+   "published": 10.8,
+   "master_status": "PROVISIONAL",
+   "official_spec": {
+    "input": "Test_Ali_far, first channel of the 8-channel far-field array: paper (audit/machinery/papers/diarizen.txt:274-275); README.md:69 'AliMeeting far' (no conversion is documented, unlike AISHELL-4 README.md:59); inference.py:128 keeps channel 0 of any multi-channel input.",
+    "recordings": "20 meetings = DiariZen test/AliMeeting/wav.scp; Table I 20 / 2-4 / 10.8 h (measured 20 / [2, 4] / 10.78 h)",
+    "reference": "DiariZen recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AliMeeting/rttm @844f5555",
+    "uem": "none (dscore gen_uem)",
+    "collar": "0",
+    "scorer": "release dscore (nryant/dscore @e02f949, the DiariZen 844f5555 submodule; tree verified) score.py with --collar 0 (recipes/diar_ssl/run_stage.sh:40,88-91; README.md:61 'DER is evaluated without applying a collar'; paper arXiv 2506.18623v3 Sec. III-B 'DER without collar on all datasets except CHiME-6' (audit/machinery/papers/diarizen.txt:320) and Table VIII caption (:591)); overlap scored (no --ignore_overlaps; dscore score.py:44-49); no UEM file (run_stage.sh:88-91 passes none, so score.py:283 gen_uem = per-file union of reference and system extents; the release's all.uem files are not used). Runner: recipes/ami.py:259-266, the same command plus --n_digits 15 (print precision only, score.py:244,307).",
+    "status": "VERIFIED"
+   },
+   "verified": [
+    "published 10.8 = README.md:69 (DiariZen-Large-s80 / -s80-v2 columns), hub card diarizen-v2/README.md:51, paper Table VIII row w/ 4spk overlap powerset (audit/machinery/papers/diarizen.txt:607); master published_score agrees",
+    "checkpoint BUT-FIT/diarizen-wavlm-large-s80-md-v2 @027b3e22: every file (weights, config.toml, PLDA) equals locks/hub.json and the HF tree at the locked revision (= current hub head); embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd likewise",
+    "config.toml [inference.args] batch_size = 32 (blob-equal to HF); with no --diarizen-batch, recipes/ami.py:84-95 passes config_parse=None, so DiariZenPipeline (inference.py:34-56) uses 32 for segmentation and embedding",
+    "reference: sha256 bf8c28f6b349821e... registered in audit/reaudit-diarizen/reference_registry.json (identical...)",
+    "inputs: data/alimeeting/far/*.flac are mono and equal channel 0 of the official Test_Ali.tar.gz far WAVs sample for sample (20/20, archive streamed from https://speech-lab-share-data.oss-cn-shanghai.aliyuncs.com/AliMeeting/openlr/Test_Ali.tar.gz; archive member sha256 = manifest original_wav_sha256 20/20). The pipeline would keep exactly this channel from the 8-channel file (inference.py:128), so the input is equivalent by construction."
+   ],
+   "pending_phase2": [
+    "A run diarizen-v2-b32-alimeeting: not finished (coverage, inputs, re-score, A/B separation)",
+    "B run diarizen-v2-independent-b32-alimeeting: not finished (coverage, inputs, re-score, A/B separation)",
+    "the new-inference check and the binding (phase 2)"
+   ],
+   "findings": [
+    {
+     "severity": "Minor",
+     "id": "F-ALI-MANIFEST",
+     "text": "data/alimeeting/manifest.json describes far/*.flac as 8-channel files with the 8-channel PCM hash, but the scored files are mono channel-0 FLACs (symlinks into /home/yereum/baseline-backup-20261125-zHoBz4/snapshot/data_external/alimeeting_test/far, a snapshot no package record derives). recipes/ami.py:132-135 only checks that the manifest exists and never hashes the AliMeeting input, so recordings.json input_sha256 is self-recorded. Content verified independently here (channel 0 of the official archive, 20/20); the package's own channel-0 hashes (evidence/inputs/diarizen-alimeeting-pair.json microphone1_pcm_sha256) agree.",
+     "evidence": [
+      "audit/reaudit-diarizen/out/alimeeting_input_check.json",
+      "audit/reaudit-diarizen/out/alimeeting_archive_hashes.json"
+     ]
+    }
+   ],
+   "phase1_verdict": "VERIFIED_SO_FAR",
+   "evidence": [
+    "audit/reaudit-diarizen/out/checkpoint_check.json",
+    "audit/reaudit-diarizen/out/reference_check.json",
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/alimeeting_input_check.json"
+   ]
+  },
+  {
+   "condition_id": "diarizen-78a4ce8d8481d42e",
+   "checkpoint": "s80-md (2-speaker overlap)",
+   "dataset": "NOTSOFAR-1 SC",
+   "published": 17.9,
+   "master_status": "PROVISIONAL",
+   "official_spec": {
+    "input": "single-channel devices only: README.md:60 ('only single-channel recordings, e.g. sc_plaza_0, sc_rockfall_0'); paper 'we follow the official single-channel track condition' (audit/machinery/papers/diarizen.txt:238-239, footnote 3 = CHiME-8 task 2 data page); ch0.wav of each sc_<device> folder (the SC devices are single-channel).",
+    "recordings": "160 = both SC devices of the 80 meetings of microsoft/NOTSOFAR eval_set/240629.1_eval_small_with_GT (every meeting has exactly 2 SC devices); Table I 160 / 3-7 / 16.7 h (measured 160 / [3, 7] / 16.67 h). The release does not name the eval version; eval_small (= chime-utils 'eval', chime_utils/dgen/notsofar1.py:65-67) is inferred from the count: 240825.1_eval_full_with_GT has 129 meetings.",
+    "reference": "UNKNOWN in the release: DiariZen publishes no NOTSOFAR-1 test RTTM (recipes/diar_ssl/data/NSF has train_sc and dev_sc only). Scored reference = CHiME-8 normalization of the official annotations (post-hoc decision diarizen-nsf-challenge-reference).",
+    "uem": "none (dscore gen_uem)",
+    "collar": "0",
+    "scorer": "release dscore (nryant/dscore @e02f949, the DiariZen 844f5555 submodule; tree verified) score.py with --collar 0 (recipes/diar_ssl/run_stage.sh:40,88-91; README.md:61 'DER is evaluated without applying a collar'; paper arXiv 2506.18623v3 Sec. III-B 'DER without collar on all datasets except CHiME-6' (audit/machinery/papers/diarizen.txt:320) and Table VIII caption (:591)); overlap scored (no --ignore_overlaps; dscore score.py:44-49); no UEM file (run_stage.sh:88-91 passes none, so score.py:283 gen_uem = per-file union of reference and system extents; the release's all.uem files are not used). Runner: recipes/ami.py:259-266, the same command plus --n_digits 15 (print precision only, score.py:244,307). The release has no scoring command for this corpus (run_stage.sh:71 covers AMI, AliMeeting, AISHELL-4 only); applying the same dscore call without UEM rests on the paper's 'DER without collar on all datasets' (judgment, see CF7).",
+    "status": "UNKNOWN reference (reconstructed; judgment-dependent)"
+   },
+   "verified": [
+    "published 17.9 = README.md:70 (DiariZen-Large-s80 / -s80-v2 columns), hub card diarizen/README.md:53, paper Table VIII row WavLM Large 80% 16s/16s (audit/machinery/papers/diarizen.txt:606); master published_score agrees",
+    "checkpoint BUT-FIT/diarizen-wavlm-large-s80-md @6285693d: every file (weights, config.toml, PLDA) equals locks/hub.json and the HF tree at the locked revision (= current hub head); embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd likewise",
+    "config.toml [inference.args] batch_size = 32 (blob-equal to HF); with no --diarizen-batch, recipes/ami.py:84-95 passes config_parse=None, so DiariZenPipeline (inference.py:34-56) uses 32 for segmentation and embedding",
+    "reference: sha256 070a2dc14bfa137c... registered in audit/reaudit-diarizen/reference_registry.json (for each of the 160 single-channel recordings, in the order ...)",
+    "inputs: the 160 local sc_*/ch0.wav equal the LFS sha256 of microsoft/NOTSOFAR @ba8fd0f (paths-info, 160/160) and the manifest; the 80 local gt_transcription.json equal the files downloaded from the same revision (80/80)",
+    "reference re-derived byte for byte from the official JSON + chime-utils @152882404 CHiME-8 normalization (sha256 070a2dc14bfa137c..., 32270/38662 turns, 73491.556/78161.304 s); DiariZen's released NSF/train_sc/rttm equals the same normalization on 526/526 sessions (speaker partitions 526/526) and the raw annotations on 0/526"
+   ],
+   "pending_phase2": [
+    "A run diarizen-b32-nsf: not finished (coverage, inputs, re-score, A/B separation)",
+    "B run diarizen-independent-b32-nsf: not finished (coverage, inputs, re-score, A/B separation)",
+    "the new-inference check and the binding (phase 2)"
+   ],
+   "findings": [
+    {
+     "severity": "Minor",
+     "id": "F-NSF-POSTHOC",
+     "judgment_dependent": true,
+     "text": "Score-independence judgment of decision diarizen-nsf-challenge-reference: the reference was adopted after the raw-annotation score (20.480, outside) was known, so it is post hoc. Its score-independent support is real and was reproduced here from official files: DiariZen's own released NOTSOFAR training labels are exactly this CHiME-8 normalization (526/526, raw 0/526), its data lists use CHiME-8 session ids and chime8/notsofar1_v2 paths, and the paper follows the CHiME-8 single-channel track. That meets the rule (official artifact and code), but the test reference itself is inferred: chime-utils builds single-channel data only for train (chime_utils/dgen/notsofar1.py:306-362), so the authors' own SC eval conversion is not public, and DiariZen's dev_sc meetings (MTG_30500-30774) are absent from microsoft/NOTSOFAR @ba8fd0f, so the normalization could not be checked on a second released split. Keep both NOTSOFAR-1 conditions flagged judgment-dependent (user confirmation), as the card and the master row already do.",
+     "evidence": [
+      "audit/reaudit-diarizen/out/nsf_reference_check.json"
+     ]
+    },
+    {
+     "severity": "Minor",
+     "id": "F-NSF-ATTRIBUTION",
+     "text": "The decision record and the card call the converter 'the official microsoft/NOTSOFAR converter'. microsoft/NOTSOFAR @ba8fd0f is the Hugging Face dataset holding the annotations and audio; the converter (sha256 1db1b608...) is chimechallenge/chime-utils @152882404 chime_utils/dgen/notsofar1.py normalize_notsofar1_annotation, applied by tools/diarizen_nsf_reference.py:94-105 as 'drop entries whose chime8-normalized text is empty'. The decision text also lacks the reference's sha256, which is why tools/acceptance_test.py provenance() does not match it (it searches the digest in the decision JSON).",
+     "evidence": [
+      "research_baseline/post_hoc_decisions.json",
+      "research_baseline/BASELINE_CARDS.md",
+      "audit/reaudit-diarizen/out/nsf_reference_check.json"
+     ]
+    },
+    {
+     "severity": "Minor",
+     "id": "F-NSF-VOLATILE",
+     "text": "The 160 NOTSOFAR input WAVs are symlinks into /run/user/1000/speech-official-audio-cache (tmpfs, cleared on reboot or logout); the machine has rebooted on OOM before. The runner asserts every input sha256 (recipes/ami.py:117-125), so loss would stop the run, not change it. The NSF batch-32 runs have not started.",
+     "evidence": [
+      "audit/reaudit-diarizen/out/nsf_reference_check.json"
+     ]
+    }
+   ],
+   "phase1_verdict": "VERIFIED_SO_FAR (judgment-dependent reference)",
+   "evidence": [
+    "audit/reaudit-diarizen/out/checkpoint_check.json",
+    "audit/reaudit-diarizen/out/reference_check.json",
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/nsf_reference_check.json"
+   ]
+  },
+  {
+   "condition_id": "diarizen-f882feabec301b59",
+   "checkpoint": "s80-md-v2 (4-speaker overlap)",
+   "dataset": "NOTSOFAR-1 SC",
+   "published": 16.7,
+   "master_status": "PROVISIONAL",
+   "official_spec": {
+    "input": "single-channel devices only: README.md:60 ('only single-channel recordings, e.g. sc_plaza_0, sc_rockfall_0'); paper 'we follow the official single-channel track condition' (audit/machinery/papers/diarizen.txt:238-239, footnote 3 = CHiME-8 task 2 data page); ch0.wav of each sc_<device> folder (the SC devices are single-channel).",
+    "recordings": "160 = both SC devices of the 80 meetings of microsoft/NOTSOFAR eval_set/240629.1_eval_small_with_GT (every meeting has exactly 2 SC devices); Table I 160 / 3-7 / 16.7 h (measured 160 / [3, 7] / 16.67 h). The release does not name the eval version; eval_small (= chime-utils 'eval', chime_utils/dgen/notsofar1.py:65-67) is inferred from the count: 240825.1_eval_full_with_GT has 129 meetings.",
+    "reference": "UNKNOWN in the release: DiariZen publishes no NOTSOFAR-1 test RTTM (recipes/diar_ssl/data/NSF has train_sc and dev_sc only). Scored reference = CHiME-8 normalization of the official annotations (post-hoc decision diarizen-nsf-challenge-reference).",
+    "uem": "none (dscore gen_uem)",
+    "collar": "0",
+    "scorer": "release dscore (nryant/dscore @e02f949, the DiariZen 844f5555 submodule; tree verified) score.py with --collar 0 (recipes/diar_ssl/run_stage.sh:40,88-91; README.md:61 'DER is evaluated without applying a collar'; paper arXiv 2506.18623v3 Sec. III-B 'DER without collar on all datasets except CHiME-6' (audit/machinery/papers/diarizen.txt:320) and Table VIII caption (:591)); overlap scored (no --ignore_overlaps; dscore score.py:44-49); no UEM file (run_stage.sh:88-91 passes none, so score.py:283 gen_uem = per-file union of reference and system extents; the release's all.uem files are not used). Runner: recipes/ami.py:259-266, the same command plus --n_digits 15 (print precision only, score.py:244,307). The release has no scoring command for this corpus (run_stage.sh:71 covers AMI, AliMeeting, AISHELL-4 only); applying the same dscore call without UEM rests on the paper's 'DER without collar on all datasets' (judgment, see CF7).",
+    "status": "UNKNOWN reference (reconstructed; judgment-dependent)"
+   },
+   "verified": [
+    "published 16.7 = README.md:70 (DiariZen-Large-s80 / -s80-v2 columns), hub card diarizen-v2/README.md:52, paper Table VIII row w/ 4spk overlap powerset (audit/machinery/papers/diarizen.txt:607); master published_score agrees",
+    "checkpoint BUT-FIT/diarizen-wavlm-large-s80-md-v2 @027b3e22: every file (weights, config.toml, PLDA) equals locks/hub.json and the HF tree at the locked revision (= current hub head); embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd likewise",
+    "config.toml [inference.args] batch_size = 32 (blob-equal to HF); with no --diarizen-batch, recipes/ami.py:84-95 passes config_parse=None, so DiariZenPipeline (inference.py:34-56) uses 32 for segmentation and embedding",
+    "reference: sha256 070a2dc14bfa137c... registered in audit/reaudit-diarizen/reference_registry.json (for each of the 160 single-channel recordings, in the order ...)",
+    "inputs: the 160 local sc_*/ch0.wav equal the LFS sha256 of microsoft/NOTSOFAR @ba8fd0f (paths-info, 160/160) and the manifest; the 80 local gt_transcription.json equal the files downloaded from the same revision (80/80)",
+    "reference re-derived byte for byte from the official JSON + chime-utils @152882404 CHiME-8 normalization (sha256 070a2dc14bfa137c..., 32270/38662 turns, 73491.556/78161.304 s); DiariZen's released NSF/train_sc/rttm equals the same normalization on 526/526 sessions (speaker partitions 526/526) and the raw annotations on 0/526"
+   ],
+   "pending_phase2": [
+    "A run diarizen-v2-b32-nsf: not finished (coverage, inputs, re-score, A/B separation)",
+    "B run diarizen-v2-independent-b32-nsf: not finished (coverage, inputs, re-score, A/B separation)",
+    "the new-inference check and the binding (phase 2)"
+   ],
+   "findings": [
+    {
+     "severity": "Minor",
+     "id": "F-NSF-POSTHOC",
+     "judgment_dependent": true,
+     "text": "Score-independence judgment of decision diarizen-nsf-challenge-reference: the reference was adopted after the raw-annotation score (20.480, outside) was known, so it is post hoc. Its score-independent support is real and was reproduced here from official files: DiariZen's own released NOTSOFAR training labels are exactly this CHiME-8 normalization (526/526, raw 0/526), its data lists use CHiME-8 session ids and chime8/notsofar1_v2 paths, and the paper follows the CHiME-8 single-channel track. That meets the rule (official artifact and code), but the test reference itself is inferred: chime-utils builds single-channel data only for train (chime_utils/dgen/notsofar1.py:306-362), so the authors' own SC eval conversion is not public, and DiariZen's dev_sc meetings (MTG_30500-30774) are absent from microsoft/NOTSOFAR @ba8fd0f, so the normalization could not be checked on a second released split. Keep both NOTSOFAR-1 conditions flagged judgment-dependent (user confirmation), as the card and the master row already do.",
+     "evidence": [
+      "audit/reaudit-diarizen/out/nsf_reference_check.json"
+     ]
+    },
+    {
+     "severity": "Minor",
+     "id": "F-NSF-ATTRIBUTION",
+     "text": "The decision record and the card call the converter 'the official microsoft/NOTSOFAR converter'. microsoft/NOTSOFAR @ba8fd0f is the Hugging Face dataset holding the annotations and audio; the converter (sha256 1db1b608...) is chimechallenge/chime-utils @152882404 chime_utils/dgen/notsofar1.py normalize_notsofar1_annotation, applied by tools/diarizen_nsf_reference.py:94-105 as 'drop entries whose chime8-normalized text is empty'. The decision text also lacks the reference's sha256, which is why tools/acceptance_test.py provenance() does not match it (it searches the digest in the decision JSON).",
+     "evidence": [
+      "research_baseline/post_hoc_decisions.json",
+      "research_baseline/BASELINE_CARDS.md",
+      "audit/reaudit-diarizen/out/nsf_reference_check.json"
+     ]
+    },
+    {
+     "severity": "Minor",
+     "id": "F-NSF-VOLATILE",
+     "text": "The 160 NOTSOFAR input WAVs are symlinks into /run/user/1000/speech-official-audio-cache (tmpfs, cleared on reboot or logout); the machine has rebooted on OOM before. The runner asserts every input sha256 (recipes/ami.py:117-125), so loss would stop the run, not change it. The NSF batch-32 runs have not started.",
+     "evidence": [
+      "audit/reaudit-diarizen/out/nsf_reference_check.json"
+     ]
+    }
+   ],
+   "phase1_verdict": "VERIFIED_SO_FAR (judgment-dependent reference)",
+   "evidence": [
+    "audit/reaudit-diarizen/out/checkpoint_check.json",
+    "audit/reaudit-diarizen/out/reference_check.json",
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/nsf_reference_check.json"
+   ]
+  },
+  {
+   "condition_id": "diarizen-da4e60704457a230",
+   "checkpoint": "s80-md (2-speaker overlap)",
+   "dataset": "MSDWild few.val",
+   "published": 15.6,
+   "master_status": "PROVISIONAL",
+   "official_spec": {
+    "input": "the official few.val WAVs (single channel, 16 kHz)",
+    "recordings": "490 = the recordings of the official rttms/few.val.rttm; paper 'official partition few.train/many.val/few.val as train/dev/test' (audit/machinery/papers/diarizen.txt:239-241); README.md:71 names no split. Table I 490 / 2-4 / 9.9 h (measured 490 / [2, 4] / 9.85 h)",
+    "reference": "X-LANCE/MSDWILD @b9f97946 (master HEAD) rttms/few.val.rttm, regrouped by recording (same lines)",
+    "uem": "none (dscore gen_uem)",
+    "collar": "0",
+    "scorer": "release dscore (nryant/dscore @e02f949, the DiariZen 844f5555 submodule; tree verified) score.py with --collar 0 (recipes/diar_ssl/run_stage.sh:40,88-91; README.md:61 'DER is evaluated without applying a collar'; paper arXiv 2506.18623v3 Sec. III-B 'DER without collar on all datasets except CHiME-6' (audit/machinery/papers/diarizen.txt:320) and Table VIII caption (:591)); overlap scored (no --ignore_overlaps; dscore score.py:44-49); no UEM file (run_stage.sh:88-91 passes none, so score.py:283 gen_uem = per-file union of reference and system extents; the release's all.uem files are not used). Runner: recipes/ami.py:259-266, the same command plus --n_digits 15 (print precision only, score.py:244,307). The release has no scoring command for this corpus (run_stage.sh:71 covers AMI, AliMeeting, AISHELL-4 only); applying the same dscore call without UEM rests on the paper's 'DER without collar on all datasets' (judgment, see CF7).",
+    "status": "VERIFIED (split from the paper; scorer inferred)"
+   },
+   "verified": [
+    "published 15.6 = README.md:71 (DiariZen-Large-s80 / -s80-v2 columns), hub card diarizen/README.md:54, paper Table VIII row WavLM Large 80% 16s/16s (audit/machinery/papers/diarizen.txt:606); master published_score agrees",
+    "checkpoint BUT-FIT/diarizen-wavlm-large-s80-md @6285693d: every file (weights, config.toml, PLDA) equals locks/hub.json and the HF tree at the locked revision (= current hub head); embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd likewise",
+    "config.toml [inference.args] batch_size = 32 (blob-equal to HF); with no --diarizen-batch, recipes/ami.py:84-95 passes config_parse=None, so DiariZenPipeline (inference.py:34-56) uses 32 for segmentation and embedding",
+    "reference: sha256 2f7df1e3c4509718... registered in audit/reaudit-diarizen/reference_registry.json (the 14209 lines of the official few.val.rttm (sha256 6f0bb14...)",
+    "inputs: the 490 local WAVs match CRC-32 and size of wav/<uid>.wav in the central directory of the official archive (locks/msdwild-official.json URL; tail fetched by HTTP range, archive size 8119615094 = lock) (490/490); CRC-32 is an integrity check, not a cryptographic one"
+   ],
+   "pending_phase2": [
+    "A run diarizen-b32-msdwild: not finished (coverage, inputs, re-score, A/B separation)",
+    "B run diarizen-independent-b32-msdwild: not finished (coverage, inputs, re-score, A/B separation)",
+    "the new-inference check and the binding (phase 2)"
+   ],
+   "findings": [],
+   "phase1_verdict": "VERIFIED_SO_FAR",
+   "evidence": [
+    "audit/reaudit-diarizen/out/checkpoint_check.json",
+    "audit/reaudit-diarizen/out/reference_check.json",
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/msdwild_input_check.json"
+   ]
+  },
+  {
+   "condition_id": "diarizen-0e9bcda28c7eaad8",
+   "checkpoint": "s80-md-v2 (4-speaker overlap)",
+   "dataset": "MSDWild few.val",
+   "published": 15.8,
+   "master_status": "PROVISIONAL",
+   "official_spec": {
+    "input": "the official few.val WAVs (single channel, 16 kHz)",
+    "recordings": "490 = the recordings of the official rttms/few.val.rttm; paper 'official partition few.train/many.val/few.val as train/dev/test' (audit/machinery/papers/diarizen.txt:239-241); README.md:71 names no split. Table I 490 / 2-4 / 9.9 h (measured 490 / [2, 4] / 9.85 h)",
+    "reference": "X-LANCE/MSDWILD @b9f97946 (master HEAD) rttms/few.val.rttm, regrouped by recording (same lines)",
+    "uem": "none (dscore gen_uem)",
+    "collar": "0",
+    "scorer": "release dscore (nryant/dscore @e02f949, the DiariZen 844f5555 submodule; tree verified) score.py with --collar 0 (recipes/diar_ssl/run_stage.sh:40,88-91; README.md:61 'DER is evaluated without applying a collar'; paper arXiv 2506.18623v3 Sec. III-B 'DER without collar on all datasets except CHiME-6' (audit/machinery/papers/diarizen.txt:320) and Table VIII caption (:591)); overlap scored (no --ignore_overlaps; dscore score.py:44-49); no UEM file (run_stage.sh:88-91 passes none, so score.py:283 gen_uem = per-file union of reference and system extents; the release's all.uem files are not used). Runner: recipes/ami.py:259-266, the same command plus --n_digits 15 (print precision only, score.py:244,307). The release has no scoring command for this corpus (run_stage.sh:71 covers AMI, AliMeeting, AISHELL-4 only); applying the same dscore call without UEM rests on the paper's 'DER without collar on all datasets' (judgment, see CF7).",
+    "status": "VERIFIED (split from the paper; scorer inferred)"
+   },
+   "verified": [
+    "published 15.8 = README.md:71 (DiariZen-Large-s80 / -s80-v2 columns), hub card diarizen-v2/README.md:53, paper Table VIII row w/ 4spk overlap powerset (audit/machinery/papers/diarizen.txt:607); master published_score agrees",
+    "checkpoint BUT-FIT/diarizen-wavlm-large-s80-md-v2 @027b3e22: every file (weights, config.toml, PLDA) equals locks/hub.json and the HF tree at the locked revision (= current hub head); embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd likewise",
+    "config.toml [inference.args] batch_size = 32 (blob-equal to HF); with no --diarizen-batch, recipes/ami.py:84-95 passes config_parse=None, so DiariZenPipeline (inference.py:34-56) uses 32 for segmentation and embedding",
+    "reference: sha256 2f7df1e3c4509718... registered in audit/reaudit-diarizen/reference_registry.json (the 14209 lines of the official few.val.rttm (sha256 6f0bb14...)",
+    "inputs: the 490 local WAVs match CRC-32 and size of wav/<uid>.wav in the central directory of the official archive (locks/msdwild-official.json URL; tail fetched by HTTP range, archive size 8119615094 = lock) (490/490); CRC-32 is an integrity check, not a cryptographic one"
+   ],
+   "pending_phase2": [
+    "A run diarizen-v2-b32-msdwild: not finished (coverage, inputs, re-score, A/B separation)",
+    "B run diarizen-v2-independent-b32-msdwild: not finished (coverage, inputs, re-score, A/B separation)",
+    "the new-inference check and the binding (phase 2)"
+   ],
+   "findings": [],
+   "phase1_verdict": "VERIFIED_SO_FAR",
+   "evidence": [
+    "audit/reaudit-diarizen/out/checkpoint_check.json",
+    "audit/reaudit-diarizen/out/reference_check.json",
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/msdwild_input_check.json"
+   ]
+  },
+  {
+   "condition_id": "diarizen-bdc93d8fbbed3b9c",
+   "checkpoint": "s80-md (2-speaker overlap)",
+   "dataset": "VoxConverse v0.3 test",
+   "published": 9.2,
+   "master_status": "PROVISIONAL",
+   "official_spec": {
+    "input": "the publisher's test WAVs (voxconverse_test_wav.zip), single channel",
+    "recordings": "232 test files; paper 'we use the latest annotations from Version 0.3' with footnote 4 = github.com/joonson/voxconverse/tree/master (audit/machinery/papers/diarizen.txt:243-244); upstream README: master = v0.3. Table I 232 / 1-21 / 43.5 h (measured 232 / [1, 21] / 43.54 h)",
+    "reference": "joonson/voxconverse @24bf60be (master HEAD = v0.3) test/*.rttm (232), concatenated",
+    "uem": "none (dscore gen_uem)",
+    "collar": "0",
+    "scorer": "release dscore (nryant/dscore @e02f949, the DiariZen 844f5555 submodule; tree verified) score.py with --collar 0 (recipes/diar_ssl/run_stage.sh:40,88-91; README.md:61 'DER is evaluated without applying a collar'; paper arXiv 2506.18623v3 Sec. III-B 'DER without collar on all datasets except CHiME-6' (audit/machinery/papers/diarizen.txt:320) and Table VIII caption (:591)); overlap scored (no --ignore_overlaps; dscore score.py:44-49); no UEM file (run_stage.sh:88-91 passes none, so score.py:283 gen_uem = per-file union of reference and system extents; the release's all.uem files are not used). Runner: recipes/ami.py:259-266, the same command plus --n_digits 15 (print precision only, score.py:244,307). The release has no scoring command for this corpus (run_stage.sh:71 covers AMI, AliMeeting, AISHELL-4 only); applying the same dscore call without UEM rests on the paper's 'DER without collar on all datasets' (judgment, see CF7).",
+    "status": "VERIFIED (scorer inferred)"
+   },
+   "verified": [
+    "published 9.2 = README.md:74 (DiariZen-Large-s80 / -s80-v2 columns), hub card diarizen/README.md:57, paper Table VIII row WavLM Large 80% 16s/16s (audit/machinery/papers/diarizen.txt:606); master published_score agrees",
+    "checkpoint BUT-FIT/diarizen-wavlm-large-s80-md @6285693d: every file (weights, config.toml, PLDA) equals locks/hub.json and the HF tree at the locked revision (= current hub head); embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd likewise",
+    "config.toml [inference.args] batch_size = 32 (blob-equal to HF); with no --diarizen-batch, recipes/ami.py:84-95 passes config_parse=None, so DiariZenPipeline (inference.py:34-56) uses 32 for segmentation and embedding",
+    "reference: sha256 e0e817a71e14fc4f... registered in audit/reaudit-diarizen/reference_registry.json (concatenation of the 232 upstream test RTTMs (each blob-equa...)",
+    "inputs: the 232 local FLACs decode to the same int16 PCM as the WAV members of the publisher's voxconverse_test_wav.zip (mm.kaist.ac.kr, the publisher's current page; archive MD5 834558bbd9b1ffd2d4893181556ceddd = the MD5 listed there; the robots.ox.ac.uk URL of the upstream README now redirects to a host that answers 401) (232/232); FLAC sha256 = manifest lossless_sha256 232/232"
+   ],
+   "pending_phase2": [
+    "A run diarizen-b32-voxconverse: not finished (coverage, inputs, re-score, A/B separation)",
+    "B run diarizen-independent-b32-voxconverse: not finished (coverage, inputs, re-score, A/B separation)",
+    "the new-inference check and the binding (phase 2)"
+   ],
+   "findings": [
+    {
+     "severity": "Info",
+     "id": "F-VOX-REFTXT",
+     "text": "Each VoxConverse folder writes its own reference.txt at scoring time (recipes/ami.py:244-247). The registered sha256 e0e817a71e14fc4f... is the exact derivation; the earlier batch-4 folders hold the same bytes. The batch-32 folders' copies must be compared with it in phase 2.",
+     "evidence": [
+      "audit/reaudit-diarizen/out/reference_check.json"
+     ]
+    }
+   ],
+   "phase1_verdict": "VERIFIED_SO_FAR",
+   "evidence": [
+    "audit/reaudit-diarizen/out/checkpoint_check.json",
+    "audit/reaudit-diarizen/out/reference_check.json",
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/voxconverse_input_check.json"
+   ]
+  },
+  {
+   "condition_id": "diarizen-f739a234ab8de457",
+   "checkpoint": "s80-md-v2 (4-speaker overlap)",
+   "dataset": "VoxConverse v0.3 test",
+   "published": 9.1,
+   "master_status": "PROVISIONAL",
+   "official_spec": {
+    "input": "the publisher's test WAVs (voxconverse_test_wav.zip), single channel",
+    "recordings": "232 test files; paper 'we use the latest annotations from Version 0.3' with footnote 4 = github.com/joonson/voxconverse/tree/master (audit/machinery/papers/diarizen.txt:243-244); upstream README: master = v0.3. Table I 232 / 1-21 / 43.5 h (measured 232 / [1, 21] / 43.54 h)",
+    "reference": "joonson/voxconverse @24bf60be (master HEAD = v0.3) test/*.rttm (232), concatenated",
+    "uem": "none (dscore gen_uem)",
+    "collar": "0",
+    "scorer": "release dscore (nryant/dscore @e02f949, the DiariZen 844f5555 submodule; tree verified) score.py with --collar 0 (recipes/diar_ssl/run_stage.sh:40,88-91; README.md:61 'DER is evaluated without applying a collar'; paper arXiv 2506.18623v3 Sec. III-B 'DER without collar on all datasets except CHiME-6' (audit/machinery/papers/diarizen.txt:320) and Table VIII caption (:591)); overlap scored (no --ignore_overlaps; dscore score.py:44-49); no UEM file (run_stage.sh:88-91 passes none, so score.py:283 gen_uem = per-file union of reference and system extents; the release's all.uem files are not used). Runner: recipes/ami.py:259-266, the same command plus --n_digits 15 (print precision only, score.py:244,307). The release has no scoring command for this corpus (run_stage.sh:71 covers AMI, AliMeeting, AISHELL-4 only); applying the same dscore call without UEM rests on the paper's 'DER without collar on all datasets' (judgment, see CF7).",
+    "status": "VERIFIED (scorer inferred)"
+   },
+   "verified": [
+    "published 9.1 = README.md:74 (DiariZen-Large-s80 / -s80-v2 columns), hub card diarizen-v2/README.md:56, paper Table VIII row w/ 4spk overlap powerset (audit/machinery/papers/diarizen.txt:607); master published_score agrees",
+    "checkpoint BUT-FIT/diarizen-wavlm-large-s80-md-v2 @027b3e22: every file (weights, config.toml, PLDA) equals locks/hub.json and the HF tree at the locked revision (= current hub head); embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd likewise",
+    "config.toml [inference.args] batch_size = 32 (blob-equal to HF); with no --diarizen-batch, recipes/ami.py:84-95 passes config_parse=None, so DiariZenPipeline (inference.py:34-56) uses 32 for segmentation and embedding",
+    "reference: sha256 e0e817a71e14fc4f... registered in audit/reaudit-diarizen/reference_registry.json (concatenation of the 232 upstream test RTTMs (each blob-equa...)",
+    "inputs: the 232 local FLACs decode to the same int16 PCM as the WAV members of the publisher's voxconverse_test_wav.zip (mm.kaist.ac.kr, the publisher's current page; archive MD5 834558bbd9b1ffd2d4893181556ceddd = the MD5 listed there; the robots.ox.ac.uk URL of the upstream README now redirects to a host that answers 401) (232/232); FLAC sha256 = manifest lossless_sha256 232/232"
+   ],
+   "pending_phase2": [
+    "A run diarizen-v2-b32-voxconverse: not finished (coverage, inputs, re-score, A/B separation)",
+    "B run diarizen-v2-independent-b32-voxconverse: not finished (coverage, inputs, re-score, A/B separation)",
+    "the new-inference check and the binding (phase 2)"
+   ],
+   "findings": [
+    {
+     "severity": "Info",
+     "id": "F-VOX-REFTXT",
+     "text": "Each VoxConverse folder writes its own reference.txt at scoring time (recipes/ami.py:244-247). The registered sha256 e0e817a71e14fc4f... is the exact derivation; the earlier batch-4 folders hold the same bytes. The batch-32 folders' copies must be compared with it in phase 2.",
+     "evidence": [
+      "audit/reaudit-diarizen/out/reference_check.json"
+     ]
+    }
+   ],
+   "phase1_verdict": "VERIFIED_SO_FAR",
+   "evidence": [
+    "audit/reaudit-diarizen/out/checkpoint_check.json",
+    "audit/reaudit-diarizen/out/reference_check.json",
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/voxconverse_input_check.json"
+   ]
+  }
+ ],
+ "common_findings": [
+  {
+   "severity": "Minor",
+   "id": "CF1-AB-HARDLINKS",
+   "text": "Installations A (env/diarizen-gpu) and B (env/diarizen-independent) share 26518 of 26780 common site-packages files as the same inode (uv-cache hard links), including every installed diarizen and pyannote.audio file and 11338 torch files; the interpreter is /usr/bin/python3.12 for both. So A = B shows run-to-run repeatability through two venvs, not two independent installations; an in-place edit would hit both. Mitigation verified here: every RECORD-listed file of both environments matches its recorded sha256 (26829 and 27173 files, 0 mismatches), the installed diarizen and pyannote.audio files equal the pinned checkout (0 differing), and each environment equals its lock (121/121, 122/122; B adds cython).",
+   "evidence": [
+    "audit/reaudit-diarizen/out/env_check.json"
+   ]
+  },
+  {
+   "severity": "Minor",
+   "id": "CF2-ENV-VERSION",
+   "judgment_dependent": true,
+   "text": "The release installs python 3.10 with torch 2.1.1/torchaudio 2.1.1 cu121 (README.md:8-13, constraints.txt); both installations run python 3.12.3, torch 2.8.0+cu128. Hardware-forced for the GPU (no sm_120 kernels in 2.1.1), and the package shows the release environment byte-identical on CPU for sample inputs (PROTOCOL.md:107,125-126), but never on a whole condition. Because the measured values are compared directly with the published ones, this cannot create a PASS the official code would not produce on this stack; it is a deviation from the documented environment to be accepted by the user.",
+   "evidence": [
+    ".artifacts/src/diarizen/README.md",
+    "PROTOCOL.md",
+    "audit/reaudit-diarizen/out/env_check.json"
+   ]
+  },
+  {
+   "severity": "Info",
+   "id": "CF3-RUNNER",
+   "text": "recipes/ami.py builds DiariZenPipeline(<hub dir>, <embedding .bin>, config_parse=None) directly instead of from_pretrained, which only resolves the same two paths (inference.py:96-119); the local embedding path contains no 'pyannote'/'wespeaker' token and falls back to the same PyannoteAudioPretrainedSpeakerEmbedding class the hub path selects (speaker_verification.py:744-768); torch.serialization.safe_globals only allow-lists classes for unpickling under torch>=2.6; annotation.write_rttm writes the same lines as to_rttm (pyannote.core _iter_rttm); PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True changes only the allocator. Official trees: DiariZen 844f5555 (287 tracked files, 0 differ; only untracked example/resampled.wav), dscore e02f949 (25 files, 0 differ), chime-utils 152882404 (47 files, 0 differ); each commit equals GitHub (DiariZen = main HEAD). ami.py is unchanged since commit eec25f943 and older than every batch-32 run.",
+   "evidence": [
+    "audit/reaudit-diarizen/out/git_tree_diarizen.json",
+    "audit/reaudit-diarizen/out/git_tree_dscore.json",
+    "audit/reaudit-diarizen/out/git_tree_chime_utils.json",
+    "audit/reaudit-diarizen/out/gh/diarizen_commit.json",
+    "audit/reaudit-diarizen/out/gh/diarizen_main.json"
+   ]
+  },
+  {
+   "severity": "Minor",
+   "id": "CF4-PROVENANCE-TOOL",
+   "text": "tools/acceptance_test.py provenance() (lines 557-568) turns every audit-registry entry into post_hoc=False, so with reference_registry.json present the NOTSOFAR-1 reference would pass 'reference provenance' without its post-hoc flag. The registry entry carries post_hoc=true and the decision id; adding the reference sha256 (070a2dc1...) to decision diarizen-nsf-challenge-reference makes provenance() take the ADOPTED branch (checked before the registry) and report post_hoc=True.",
+   "evidence": [
+    "tools/acceptance_test.py",
+    "audit/reaudit-diarizen/reference_registry.json"
+   ]
+  },
+  {
+   "severity": "Minor",
+   "id": "CF5-SCOPE",
+   "text": "The approved scope keeps 10 of the 16 README/Table VIII cells. Withdrawn, with non-PASS verdicts I re-scored from the stored outputs: RAMC s80 11.5161 / v2 11.4744 against 11.0 (publisher RTTM, A = B); AISHELL-4 s80 B 9.9841 against 9.8, v2 A 10.0114 / B 9.9060 against 10.1 (clock-seeded SoX dither straddles the tolerance; the fixed-seed and two-participant alternatives were registered after the scores and are not adopted). These verdicts are right and the withdrawal does not hide them (master rows, card and status-levels keep 16 conditions). DIHARD3 (BLOCKED_ACCESS, LDC licence) is out of the scope but not listed under 'withdrawn' in approved_scope.json; list it. Report DiariZen as reproduced on 10 of 16 cells, never as 'all datasets'. The withdrawn verdicts rest on batch-4 runs (immaterial: margins 0.47-0.52 for RAMC; AISHELL-4 fails on A/B dither).",
+   "evidence": [
+    "research_baseline/approved_scope.json",
+    "master_evaluation.csv",
+    "audit/reaudit-diarizen/out/rescore_withdrawn.json"
+   ]
+  },
+  {
+   "severity": "Info",
+   "id": "CF6-PAPER",
+   "text": "docs/diarizen.pdf is byte-identical to arXiv 2506.18623v3 (sha256 61915d86...); its Table VIII rows equal README.md:65-74 and both hub cards for all 10 in-scope cells; its Table I test statistics match every in-scope test set (recordings, speaker range, hours).",
+   "evidence": [
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/paper/abs.html"
+   ]
+  },
+  {
+   "severity": "Minor",
+   "id": "CF7-SCORER-UNDOCUMENTED",
+   "judgment_dependent": true,
+   "text": "For NOTSOFAR-1, MSDWild and VoxConverse the release has no scoring command; the scored setting (same dscore, collar 0, overlap, no UEM) follows the paper's 'DER without collar on all datasets' and the AMI/AliMeeting recipe. It was not chosen after a result (the same command is used everywhere), so it is consistent, but it is not documented by the authors.",
+   "evidence": [
+    ".artifacts/src/diarizen/recipes/diar_ssl/run_stage.sh"
+   ]
+  }
+ ],
+ "checkpoint": {
+  "diarizen": {
+   "id": "BUT-FIT/diarizen-wavlm-large-s80-md",
+   "revision": "6285693ddd5b38e8229acb93f864f3d04a82bee1",
+   "head_equals_lock": true,
+   "all_files_equal": true
+  },
+  "diarizen-v2": {
+   "id": "BUT-FIT/diarizen-wavlm-large-s80-md-v2",
+   "revision": "027b3e221b9d81dce2be794084f1dbd3ba2da403",
+   "head_equals_lock": true,
+   "all_files_equal": true
+  },
+  "embedding": {
+   "id": "pyannote/wespeaker-voxceleb-resnet34-LM",
+   "revision": "837717ddb9ff5507820346191109dc79c958d614",
+   "head_equals_lock": true,
+   "all_files_equal": true
+  }
+ },
+ "environments": {
+  "diarizen-gpu": {
+   "python": "/usr/bin/python3.12",
+   "lock_equal": true,
+   "record_files": 26829,
+   "record_mismatches": 0,
+   "installed_code_equals_checkout": true
+  },
+  "diarizen-independent": {
+   "python": "/usr/bin/python3.12",
+   "lock_equal": true,
+   "record_files": 27173,
+   "record_mismatches": 0,
+   "installed_code_equals_checkout": true
+  }
+ },
+ "reference_registry": "audit/reaudit-diarizen/reference_registry.json",
+ "reference_provenance_note": "Registered (5 files): AMI and AliMeeting = DiariZen blobs (already accepted by acceptance_test BLOBS); MSDWild = exact regrouping of the official few.val.rttm; VoxConverse = exact concatenation of the 232 upstream v0.3 test RTTMs; NOTSOFAR-1 = exact CHiME-8 normalization of the official annotations (post hoc, inferred to be DiariZen's; see F-NSF-POSTHOC). Could not verify: that DiariZen's unreleased NOTSOFAR-1 test RTTM equals this file; the batch-32 VoxConverse reference.txt copies (not yet written).",
+ "scripts": "audit/reaudit-diarizen/scripts/",
+ "outputs": "audit/reaudit-diarizen/out/"
+}

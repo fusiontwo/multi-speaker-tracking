@@ -78,7 +78,7 @@ The four kinds of evidence are kept apart in every section:
    - Running next: `recipes/remediation_diarizen_batch32.sh`, the same command without the override, both installations.
 4. **Modifications**: none to the code. torch 2.8.0 because the release's torch 2.1.1 has no kernels for this GPU
    (hardware-forced).
-5. **Data / scorer**: `evidence_path` column. NOTSOFAR-1 reference rebuilt with the official `microsoft/NOTSOFAR` converter
+5. **Data / scorer**: `evidence_path` column. NOTSOFAR-1 reference rebuilt from the official annotations with the CHiME-8 normalization of `chime-utils`
    (disclosed: `post_hoc_decisions.json`, `diarizen-nsf-challenge-reference`).
 6. **Results**: table below. 10 inside the tolerance at batch 4 (PROVISIONAL). AISHELL-4 is a MISMATCH (clock-seeded SoX
    dither, all 8 draws in the master notes). RAMC is PROTOCOL_UNVERIFIED.

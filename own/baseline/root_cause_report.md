@@ -291,7 +291,7 @@ LibriSpeechMix 단일 화자 2,620개 전체의 FLAC과 LibriSpeech 배포본 �
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | community | 12 | 8 | 8 | 3 | 6 | 3 | 0 | PARTIALLY_REPRODUCED |
 | diarizen | 16 | 14 | 14 | 8 | 1 | 0 | 7 | PARTIALLY_REPRODUCED |
-| dicow | 20 | 16 | 15 | 1 | 0 | 0 | 1 | NOT_REPRODUCED |
+| dicow | 20 | 16 | 15 | 1 | 1 | 1 | 1 | PARTIALLY_REPRODUCED |
 | nemotron | 32 | 24 | 21 | 8 | 0 | 0 | 8 | NOT_REPRODUCED |
 | lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
@@ -299,9 +299,9 @@ LibriSpeechMix 단일 화자 2,620개 전체의 FLAC과 LibriSpeech 배포본 �
 | dixtral | 10 | 6 | 3 | 0 | 3 | 3 | 0 | PARTIALLY_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 81 | 70 | 20 | 10 | 6 | 16 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 81 | 70 | 20 | 11 | 7 | 16 | 전체 조건 통과 모델 0/10 |
 
-엄격한 통과율은 6.71%다. ArrayDPS를 제외한 9종은 10/131(7.63%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 1개다.
+엄격한 통과율은 7.38%다. ArrayDPS를 제외한 9종은 11/131(8.40%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 1개다.
 
 <!-- condition comparison ends -->
 

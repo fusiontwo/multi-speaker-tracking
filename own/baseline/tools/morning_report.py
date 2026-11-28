@@ -1,11 +1,11 @@
-"""Regenerate the numbers of MORNING_REPORT.md from the files of record (no judgement here, only counting and copying).
+"""Regenerate the numbers of OVERNIGHT_REPORT.md from the files of record (no judgement here, only counting and copying).
 
     python3 tools/morning_report.py
 
 Sources: master_evaluation.csv (status per condition), evidence/free-scope-20261128.csv (the fixed 81-condition zero-cost scope),
 evidence/status-levels-by-model.csv (computed readiness, tools/status_levels.py), audit/REAUDIT.json, research_baseline/
 BASELINES_FROZEN.json, and the GPU queue logs (step start/end lines). Writes the section between the two markers in
-MORNING_REPORT.md; the hand-written sections stay as they are.
+OVERNIGHT_REPORT.md; the hand-written sections stay as they are.
 """
 import csv
 import datetime as dt
@@ -80,7 +80,7 @@ for log, name, s, e, code in sorted(steps, key=lambda x: x[2]):
     hours = ((e or dt.datetime.now()) - s).total_seconds()/3600
     out.append(f"| {log} | {name} | {s:%m-%d %H:%M} | {e:%m-%d %H:%M} | {hours:.2f} | {code} |" if e else
                f"| {log} | {name} | {s:%m-%d %H:%M} | running | {hours:.2f} | – |")
-path = base/'MORNING_REPORT.md'
+path = base/'OVERNIGHT_REPORT.md'
 text = path.read_text()
 a, b = '<!-- generated:start -->', '<!-- generated:end -->'
 head, rest = text.split(a, 1)

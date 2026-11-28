@@ -69,7 +69,7 @@ shown output-equivalent on the whole condition, not on a sample.
   - s80-md: AMI SDM 13.987, AliMeeting 12.485, NOTSOFAR-1 17.888, MSDWild 15.580, VoxConverse 9.187;
   - v2: AMI SDM 13.921, AliMeeting 10.745, NOTSOFAR-1 16.729 / 16.731, MSDWild 15.749, VoxConverse 9.162.
 - NOTSOFAR-1 reference (disclosed; post-hoc decision `diarizen-nsf-challenge-reference`): the official NOTSOFAR challenge evaluation
-  reference. The official `microsoft/NOTSOFAR` converter produces it exactly, and it equals DiariZen's released training RTTMs on
+  reference: Microsoft's official annotations with the CHiME-8 normalization of `chime-utils` (corrected 2026-11-29 after the re-audit; earlier text named "the microsoft/NOTSOFAR converter") reproduce it exactly, and it equals DiariZen's released training RTTMs on
   526/526 sessions. DiariZen does not release its test RTTM. It was adopted after the first score against the raw annotations
   (20.480) was seen; the raw annotations give s80 20.480 and v2 19.314.
 - Withdrawn:

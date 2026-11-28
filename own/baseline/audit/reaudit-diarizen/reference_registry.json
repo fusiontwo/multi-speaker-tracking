@@ -1,0 +1,88 @@
+{
+ "auditor": "independent re-audit (fresh context)",
+ "written_by": "audit/reaudit-diarizen/scripts/build_reference_registry.py",
+ "scope": "reference files scored by the DiariZen batch-32 folders (s80-md and s80-md-v2; installations A and B): AMI SDM, AliMeeting, NOTSOFAR-1 SC, MSDWild few.val, VoxConverse v0.3 test",
+ "references": {
+  "aa9e5b61cff4b52ed9f9a7ced7576727eeac35f55300dc6bc86776ca09471bea": {
+   "source": "https://github.com/BUTSpeechFIT/DiariZen@844f5555b0a98acd0931511fc641a8c5b8ba92c7:recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI/rttm",
+   "derivation": "identical",
+   "files": [
+    ".artifacts/src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AMI/rttm"
+   ],
+   "git_blob": "5471f08e9aff84c67bd4bd2abec2b9077fe92847",
+   "used_by": [
+    ".artifacts/outputs/diarizen-b32-sdm",
+    ".artifacts/outputs/diarizen-independent-b32-sdm",
+    ".artifacts/outputs/diarizen-v2-b32-sdm",
+    ".artifacts/outputs/diarizen-v2-independent-b32-sdm"
+   ],
+   "checks": "blob 5471f08e9aff84c67bd4bd2abec2b9077fe92847 at the pinned commit; 16 recordings = the release wav.scp; 7493 SPEAKER lines, 30713.924 s of reference speech; the same 7,493 turns as pyannote/AMI-diarization-setup@67c2d539 only_words/rttms/test (16 files of lists/test.meetings.txt)"
+  },
+  "bf8c28f6b349821ed36fa6dad5364716f84a23835df655f89fd8b3d1fe7a7fe9": {
+   "source": "https://github.com/BUTSpeechFIT/DiariZen@844f5555b0a98acd0931511fc641a8c5b8ba92c7:recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AliMeeting/rttm",
+   "derivation": "identical",
+   "files": [
+    ".artifacts/src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AliMeeting/rttm"
+   ],
+   "git_blob": "7954ef75c002249d956bb52469ccdb4710771318",
+   "used_by": [
+    ".artifacts/outputs/diarizen-b32-alimeeting",
+    ".artifacts/outputs/diarizen-independent-b32-alimeeting",
+    ".artifacts/outputs/diarizen-v2-b32-alimeeting",
+    ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting"
+   ],
+   "checks": "blob 7954ef75c002249d956bb52469ccdb4710771318 at the pinned commit; 20 recordings = the release wav.scp; 16358 SPEAKER lines, 44840.78 s of reference speech"
+  },
+  "2f7df1e3c45097184875f81b8c471c6b1994422d177d07577cc4e52ac06cb6bd": {
+   "source": "https://github.com/X-LANCE/MSDWILD@b9f97946f7001e86f643d893811fbded918407bc:rttms/few.val.rttm",
+   "derivation": "the 14209 lines of the official few.val.rttm (sha256 6f0bb145a42dbd7ce43397ba2bedabf32f8cc71e504dc1815d7fbdf197337942, blob d51e74c991f4e905188fcdddcf8835b88ba90701, master HEAD) regrouped by recording id (field 2), recordings in sorted order, lines unchanged and in their original order within a recording, LF line ends (tools/prepare_diarization_sets.py:63-72); same line multiset as the official file",
+   "files": [
+    ".artifacts/data/diarization-benchmarks/msdwild/rttm"
+   ],
+   "used_by": [
+    ".artifacts/outputs/diarizen-b32-msdwild",
+    ".artifacts/outputs/diarizen-independent-b32-msdwild",
+    ".artifacts/outputs/diarizen-v2-b32-msdwild",
+    ".artifacts/outputs/diarizen-v2-independent-b32-msdwild"
+   ],
+   "checks": "re-derived byte-identically by this audit; 490 recordings = data/diarization-benchmarks/msdwild/manifest.json"
+  },
+  "e0e817a71e14fc4f04d43b7f0737b214480d90ccfdd61d37932994113e5d01f5": {
+   "source": "https://github.com/joonson/voxconverse@24bf60be297701cd7e4ef18550c6d390c1b87365:test/*.rttm (232 files, v0.3 = master HEAD)",
+   "derivation": "concatenation of the 232 upstream test RTTMs (each blob-equal to the upstream tree) in the order of .artifacts/data/voxconverse/manifest.json (sha256 5771d3de8f34c15c5068401fc72a986065bd705541ba778e8eee21f1137b9c1a), blank lines dropped, LF-joined with a final LF (recipes/diarizen_vox_score.py:11-25, called by recipes/ami.py:244-247); 19479 lines",
+   "files": [
+    ".artifacts/outputs/diarizen-independent-voxconverse/reference.txt",
+    ".artifacts/outputs/diarizen-v2-independent-voxconverse/reference.txt",
+    ".artifacts/outputs/diarizen-v2-voxconverse/reference.txt",
+    ".artifacts/outputs/diarizen-voxconverse/reference.txt"
+   ],
+   "used_by": [
+    ".artifacts/outputs/diarizen-b32-voxconverse",
+    ".artifacts/outputs/diarizen-independent-b32-voxconverse",
+    ".artifacts/outputs/diarizen-v2-b32-voxconverse",
+    ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse"
+   ],
+   "checks": "re-derived byte-identically by this audit; each batch-32 folder writes its own reference.txt when it is scored, which phase 2 must compare with this sha256 (the files listed are the earlier batch-4 folders, which hold the same bytes)"
+  },
+  "070a2dc14bfa137c1fcb9ffcd3b1571f8f08b80623f0f2f6ea1e038952865a1c": {
+   "source": "https://huggingface.co/datasets/microsoft/NOTSOFAR@ba8fd0f034ce185fe4d24f47e53b4b8194795f07:benchmark-datasets/eval_set/240629.1_eval_small_with_GT/MTG/<80 meetings>/gt_transcription.json, with the CHiME-8 text normalization of https://github.com/chimechallenge/chime-utils@152882404f572d40769ef02bf91c5a9a9cfc9c78 (chime_utils/dgen/notsofar1.py normalize_notsofar1_annotation, sha256 1db1b608...; text_norm get_txt_norm(\"chime8\"))",
+   "derivation": "for each of the 160 single-channel recordings, in the order of .artifacts/data/diarization-benchmarks/nsf/manifest.json (sha256 21698479852e18dc4e25ee210bc786fdbc14aac9c7a5ef180bff57fabf09235b): the entries of its meeting's gt_transcription.json whose chime8-normalized text is non-empty (the selection normalize_notsofar1_annotation makes; same turns as its output for 160/160 recordings), in file order, written as 'SPEAKER <uid> 1 <start_time> <end_time-start_time> <NA> <NA> <speaker_id> <NA> <NA>' with decimal arithmetic (tools/diarizen_nsf_reference.py:94-105); 32270 of 38662 turns, 73491.556 of 78161.304 s",
+   "files": [
+    ".artifacts/data/diarizen-nsf-reference/rttm"
+   ],
+   "used_by": [
+    ".artifacts/outputs/diarizen-b32-nsf",
+    ".artifacts/outputs/diarizen-independent-b32-nsf",
+    ".artifacts/outputs/diarizen-v2-b32-nsf",
+    ".artifacts/outputs/diarizen-v2-independent-b32-nsf"
+   ],
+   "post_hoc": true,
+   "post_hoc_decision": "diarizen-nsf-challenge-reference",
+   "limits": "POST-HOC and INFERRED: DiariZen releases no NOTSOFAR-1 test reference. This file is the exact CHiME-8 normalization of the official annotations (verified byte for byte); that DiariZen scored against this normalization is inferred from its released NSF/train_sc/rttm, which equals the same normalization on 526/526 sessions and the raw annotations on 0/526, and from its CHiME-8 session ids and chime8/notsofar1_v2 paths. chime-utils generates single-channel data only for train, so the authors' single-channel eval conversion itself is not public. The decision was adopted after the raw-annotation score (20.480) was known. tools/acceptance_test.py provenance() reports registry entries as post_hoc=False; this entry is not."
+  }
+ },
+ "rejected": [],
+ "not_registered": {
+  "note": "out of the approved scope, not audited here: AISHELL-4 (withdrawn), RAMC (withdrawn), DIHARD3 (licence-blocked)"
+ }
+}

@@ -14289,8 +14289,8 @@
       "dataset_evidence": [
         "locks/librispeechmix-test.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "measured_not_independently_verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -14311,13 +14311,12 @@
         "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-lsmix-1-oracle-ctc-native",
-        ".artifacts/outputs/dicow-independent-lsmix-1-oracle-native"
+        ".artifacts/outputs/dicow-lsmix-1-oracle-ctc-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 1.6962873710369757, B 1.6962873710369757 (dicow-lsmix-1-oracle-ctc-native, dicow-independent-lsmix-1-oracle-native). Official installation a (whole condition, one process): 1.6962873710369757; awaiting installation b."
+        "Official tree, whole condition in one process: installation a 1.6962873710369757, installation b 1.6962873710369757 (evidence/inputs/dicow-official-full[-b]-dicow-lsmix-1-oracle-ctc-native.json). Modified-tree measurement, history only (not the baseline path): A 1.6962873710369757, B 1.6962873710369757 (dicow-lsmix-1-oracle-ctc-native, dicow-independent-lsmix-1-oracle-native)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": true,
       "metrics": {

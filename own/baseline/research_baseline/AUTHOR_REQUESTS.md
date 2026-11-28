@@ -126,7 +126,7 @@ These questions decide conditions that are now PROVISIONAL or INVALID, or that r
 > 1. RAMC: the papers state two speakers per test conversation. Was the publisher RTTM scored with or without its placeholder
 >    speaker `G00000000`?
 > 2. NOTSOFAR-1: which test reference was scored: the raw annotations, or the CHiME/NOTSOFAR challenge normalization? Our
->    reconstruction with the official `microsoft/NOTSOFAR` converter matches your released training RTTMs on 526/526 sessions.
+>    reconstruction from the official annotations with the CHiME-8 normalization of chime-utils matches your released training RTTMs on 526/526 sessions.
 > 3. AISHELL-4: the mono conversion `sox in.wav -c 1 out.wav` applies clock-seeded dither, and one meeting (L_R004S02C01)
 >    changes its speaker count with the draw. Which conversion produced the Table VIII values?
 > 4. Inference batch size: were the released results computed with the checkpoint's `batch_size = 32`?

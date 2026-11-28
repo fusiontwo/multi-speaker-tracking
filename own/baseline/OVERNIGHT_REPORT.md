@@ -7,16 +7,16 @@ changes, data and scorer) is in `audit/EVIDENCE_BY_MODEL.md`.
 ## Status (generated)
 
 <!-- generated:start -->
-_Generated 2026-11-29 02:40 KST by `python3 tools/morning_report.py` from master_evaluation.csv, evidence/free-scope-20261128.csv, evidence/status-levels-by-model.csv, audit/REAUDIT.json, research_baseline/BASELINES_FROZEN.json and the GPU queue logs._
+_Generated 2026-11-29 03:36 KST by `python3 tools/morning_report.py` from master_evaluation.csv, evidence/free-scope-20261128.csv, evidence/status-levels-by-model.csv, audit/REAUDIT.json, research_baseline/BASELINES_FROZEN.json and the GPU queue logs._
 
-**Strict PASS: 10 / 149 conditions; 10 / 81 in the zero-cost official scope.** **BASELINE READY: 2 model(s)**: pyannote Community-1, Dixtral.
+**Strict PASS: 11 / 149 conditions; 11 / 81 in the zero-cost official scope.** **BASELINE READY: 2 model(s)**: pyannote Community-1, Dixtral.
 
 | model | READY | approval basis (computed) | re-audit | frozen | PASS | PROVISIONAL | MISMATCH | other non-pass |
 |---|---|---|---|---|---:|---:|---:|---|
 | pyannote Community-1 | **yes** | approved scope 6 conditions: 6 PASS; independent re-audit: VERIFIED | VERIFIED 2026-11-29 02:21 | ready | 6 | 0 | 1 | BLOCKED_ACCESS 4, PROTOCOL_UNVERIFIED 1 |
 | Dixtral | **yes** | approved scope 3 conditions: 3 PASS; independent re-audit: VERIFIED | VERIFIED 2026-11-29 02:28 | ready | 3 | 0 | 2 | BLOCKED_ACCESS 1, BLOCKED_ASSET 3, PROTOCOL_UNVERIFIED 1 |
 | DiariZen s80-md / v2 | no | approved scope 10 conditions: 1 PASS, 9 PROVISIONAL; independent re-audit: pending | –  | – | 1 | 9 | 2 | BLOCKED_ACCESS 2, PROTOCOL_UNVERIFIED 2 |
-| DiCoW v3.3 | no | approved scope 8 conditions: 8 PROVISIONAL; independent re-audit: pending | –  | – | 0 | 15 | 0 | NOT_STARTED 2, PARTIAL 3 |
+| DiCoW v3.3 | no | approved scope 8 conditions: 1 PASS, 7 PROVISIONAL; independent re-audit: pending | –  | – | 1 | 14 | 0 | NOT_STARTED 2, PARTIAL 3 |
 | Nemotron 3 | no | approved scope 8 conditions: 4 MISMATCH, 4 PROVISIONAL; independent re-audit: pending | –  | – | 0 | 11 | 9 | BLOCKED_ACCESS 8, PROTOCOL_UNVERIFIED 4 |
 | LS-EEND | no | approved scope 0 conditions: none; independent re-audit: pending; scope problems: no approved scope | –  | – | 0 | 0 | 4 | BLOCKED_ACCESS 5, BLOCKED_ASSET 8 |
 | SPATEX | no | approved scope 0 conditions: none; independent re-audit: pending; scope problems: no approved scope | –  | – | 0 | 0 | 0 | BLOCKED_ASSET 12 |
@@ -181,7 +181,7 @@ _Generated 2026-11-29 02:40 KST by `python3 tools/morning_report.py` from master
 | dicow | AMI IHM-mix | DiariZen tcpWER, 5 s collar | tcpWER_percent | 15.2 | 15.256 | 15.256 | 0.056 | 0.056 | PROVISIONAL |
 | dicow | NOTSOFAR-1 Small-SDM | oracle tcpWER, 5 s collar | tcpWER_percent | 16.0 | – | – | – | – | PARTIAL |
 | dicow | NOTSOFAR-1 Small-SDM | DiariZen tcpWER, 5 s collar | tcpWER_percent | 26.6 | – | – | – | – | NOT_STARTED |
-| dicow | LibriSpeechMix 1 speaker | oracle tcpWER, 5 s collar | tcpWER_percent | 1.7 | 1.696 | 1.696 | -0.004 | -0.004 | PROVISIONAL |
+| dicow | LibriSpeechMix 1 speaker | oracle tcpWER, 5 s collar | tcpWER_percent | 1.7 | 1.696 | 1.696 | -0.004 | -0.004 | PASS |
 | dicow | LibriSpeechMix 1 speaker | DiariZen tcpWER, 5 s collar | tcpWER_percent | 1.8 | 1.773 | 1.773 | -0.027 | -0.027 | PROVISIONAL |
 | dicow | LibriSpeechMix 2 speakers | oracle tcpWER, 5 s collar | tcpWER_percent | 2.1 | 2.144 | 2.144 | 0.044 | 0.044 | PROVISIONAL |
 | dicow | LibriSpeechMix 2 speakers | DiariZen tcpWER, 5 s collar | tcpWER_percent | 3.1 | 3.089 | 3.089 | -0.011 | -0.011 | PROVISIONAL |
@@ -209,8 +209,8 @@ _Generated 2026-11-29 02:40 KST by `python3 tools/morning_report.py` from master
 | remediation-gpu-followup.log | dixtral launcher control | 11-28 23:33 | 11-29 01:59 | 2.44 | 0 |
 | remediation-gpu-queue.log | nemotron representatives and card equivalence | 11-28 23:58 | 11-29 00:06 | 0.12 | 0 |
 | remediation-gpu-queue.log | nemotron card runs | 11-29 00:06 | 11-29 01:05 | 0.99 | 0 |
-| remediation-gpu-queue.log | spatex table default-batch cuda 1_4ch_fixed | 11-29 01:05 | running | 1.57 | – |
-| remediation-gpu-rest.log | diarizen batch 32 | 11-29 01:06 | running | 1.57 | – |
+| remediation-gpu-queue.log | spatex table default-batch cuda 1_4ch_fixed | 11-29 01:05 | running | 2.52 | – |
+| remediation-gpu-rest.log | diarizen batch 32 | 11-29 01:06 | running | 2.52 | – |
 | remediation-gpu-followup.log | nemotron allocator smoke cu13 (repeat after the swap guard) | 11-29 01:59 | 11-29 01:59 | 0.00 | 1 |
 | remediation-gpu-followup.log | tables | 11-29 01:59 | 11-29 02:00 | 0.02 | 0 |
 | remediation-gpu-followup2.log | dixtral data-path records | 11-29 01:59 | 11-29 01:59 | 0.00 | 0 |
@@ -244,43 +244,42 @@ _Generated 2026-11-29 02:40 KST by `python3 tools/morning_report.py` from master
 
 ## Models not yet READY: current stage
 
-(updated by the coordinating session; see the generated table for numbers)
 <!-- stage:start -->
-- **Dixtral** (priority 1):
-  - All 3 approved conditions are Strict PASS (LibriSpeechMix 1/2/3: 2.154 / 3.103 / 5.604; paper 2.2 / 3.1 / 5.6; A = B).
-  - Launcher evidence complete on all 3 splits:
-    - the real 8-process `torchrun` data path (`evidence/inputs/dixtral-torchrun-datapath-*.json`);
-    - the 8-rank GPU control, 2620/2620 per split byte-identical (`evidence/inputs/dixtral-launcher-control-*.json`);
-    - B = A byte for byte.
-  - New inference from an empty folder: 64/64 files byte-identical (`evidence/inputs/fresh-sample-check-20261129-0201.json`).
-  - The checkpoint is Table 3's "QA+Summ ft" row = BUT-FIT/Dixtral_QA with `+decode=qa_ft` (`docs/dixtral.pdf`).
-  - Next: independent re-audit (running, `audit/reaudit-dixtral/`), then reuse, freeze and acceptance.
-- **DiariZen** (priority 2):
-  - Batch 32 (the checkpoints' own config.toml, no override), both checkpoints, both installations (`recipes/remediation_diarizen_batch32.sh`).
-  - s80-md AMI SDM: 13.987 / 13.987 (paper 14.0), Strict PASS; the other 9 conditions are running, about 15 GPU-h.
-  - Approval per checkpoint (your instruction) needs readiness keyed by checkpoint; to be added before s80-md's last run.
-- **DiCoW** (priority 3): the untouched official tree with pinned torch 2.7.0.
-  - The first whole condition (LibriSpeechMix-1 oracle, installation a) has been decoding since 02:01.
-  - The other oracle conditions follow DiariZen (`recipes/remediation_gpu_queue_rest.sh`).
-  - Then the 4 DiariZen-segment conditions with the official segment driver, installation a then b (`recipes/remediation_gpu_followup3.sh`).
-    The driver path was smoke-tested on CPU and registered in PROTOCOL.md (01:42).
-  - The release launches 8 processes; for AMI (63 speaker inputs) one batch differs, and an extra one-batch decode is registered.
-- **Nemotron** (priority 4):
-  - NOTSOFAR-1 SC with the card's command, both stacks: MISMATCH on speaker counting (SCA 80.6/79.4 against 78.12; MAE
-    0.194/0.206 against 0.219), DER inside the tolerance.
-  - **BLOCKED (resource) for AMI SDM and AliMeeting Far**: the card's command needs unified memory there. The cu13 allocator
-    smoke test was stopped twice by the pre-registered swap-growth guard (+1.43 and +1.59 GiB against 1.0 GiB) while host swap
-    was 7.5 of 8 GiB full and RAM about 45 GiB free.
-    - Per the rule registered before the retry, that route stays failed; the guard is not widened.
-    - **Needs you**: clear swap (`sudo swapoff -a && sudo swapon -a`, about 7.5 GiB returns to RAM) or lower swappiness. Then
-      `systemctl --user start strict-remediation-followup` re-runs the chain (about 2 GPU-h).
-  - The scope (AMI SDM + AliMeeting Far, 4 latencies) was registered before any of these results.
-- **LS-EEND**: MISMATCH with the official `metrics.py`, cause not confirmed.
-  - The CPU first-divergence check (`audit/lseend-divergence/REPORT.md`) finds no stage contradicting an official specification.
-    The first unverifiable stage is the 16->8 kHz conversion (no command or hash published anywhere). Changing only that moves the
-    score by -0.08/-0.28, the same order as the gap.
-  - No score-independent official evidence supports another setting.
-  - Five author questions were added to `research_baseline/AUTHOR_REQUESTS.md` (not sent).
-- **SPATEX**: independent reproduction only. The authors' test sets are unpublished; no GPU is spent on rebuilt scenes.
-- **PhaseCoder**: BLOCKED. Evaluation lists, conventions and the 1.5M checkpoint are unpublished.
+| model | stage now (03:00) | next step | blocker / user action |
+|---|---|---|---|
+| DiariZen s80-md + v2 (approved together) | batch 32 (config.toml, no override) in A and B: s80-md AMI SDM 13.987 / 13.987 Strict PASS; 17 runs left (about 6 GPU-h measured) | when all 20 are done: re-run the new-inference check for community, dixtral and diarizen (regression), then audit phase 2, reuse, freeze, acceptance | none (independent audit phase 1 running: protocol, checkpoints, reference provenance) |
+| DiCoW v3.3 | official tree, LibriSpeechMix-1 oracle: installation a 1.6963 (paper 1.7), installation b decoding; the other oracle conditions follow DiariZen; then the official segment-driver conditions | about 34 GPU-h in total | none; READY needs all 8 approved conditions in A and B (after tonight) |
+| Nemotron 3 | NOTSOFAR-1 SC card command, both stacks: MISMATCH on speaker counting (DER inside) | the AMI SDM / AliMeeting Far card runs (unified memory) | **BLOCKED (resource)**: the swap-growth guard stopped the cu13 allocator smoke test twice. Cause measured: idle desktop apps already in swap, swappiness 60 (PROTOCOL.md 02:45). **User action (root)**: `sudo sysctl -w vm.swappiness=10`, then `systemctl --user start strict-remediation-followup` (about 2 GPU-h), then `sudo sysctl -w vm.swappiness=60` |
+| LS-EEND | MISMATCH with the official `metrics.py` (21.213 / 21.568 / 17.597 against 20.76 / 20.97 / 16.66) | – | first unverifiable stage: the 8 kHz conversion. No official source specifies it (README:38 points to the EEND CALLHOME recipe, which simulates at 8 kHz and does not resample); the closest SoX variant still misses (21.130 / 21.287). `audit/lseend-divergence/REPORT.md`; **user action**: send the drafted author questions (`research_baseline/AUTHOR_REQUESTS.md`, LS-EEND) |
+| SPATEX | independent reproduction only (4ch fixed 13.213, 2–8 matched 14.414 against 12.9 / 14.23) | – | **BLOCKED (asset)**: the authors' test sets `data/Testset/seg_2s/*` are unpublished; upstream HEAD is still the pinned 9d0cd2d5 (checked 02:50). **User action**: send the drafted request |
+| PhaseCoder | released 6M encoder: checkpoint and loader verified | – | **BLOCKED (asset)**: RSL2019/LOCATA evaluation lists, speech-frame rule, azimuth convention and the 1.5M checkpoint are unpublished; upstream HEAD is still the pinned 7db2e47 (checked 02:50). The Gemma-based Audio LLM is not released. **User action**: send the drafted request |
 <!-- stage:end -->
+
+## Official code, checkpoints and commands (recomputed on disk; details in `audit/EVIDENCE_BY_MODEL.md`)
+
+| model | code (commit, unmodified?) | checkpoint (revision, SHA-256 of weights) | official command used |
+|---|---|---|---|
+| Community-1 | pyannote-audio a1ed3bb (tag 4.0.0), unmodified | pyannote/speaker-diarization-community-1 @3533c8cf; segmentation 7ad24338…, embedding 6f10ff60… | `python3 tools/reproduce.py community` (release benchmark `pyannote.audio.__main__`) |
+| Dixtral | Dixtral 5f5a57f, unmodified | BUT-FIT/Dixtral_QA @83d1ee56; shards ed7c357a…, 341e1387… | `python3 tools/reproduce.py dixtral --setting` (`src/main.py +decode=qa_ft`) |
+| DiariZen | DiariZen 844f5555, unmodified | s80-md @6285693d 0252b5d9…; v2 @027b3e22 689a10f0… | `bash recipes/remediation_diarizen_batch32.sh` (official DiariZenPipeline + dscore) |
+| DiCoW | TS-ASR-Whisper 4f100c0, untouched tree (82/82 files equal to the commit) | BUT-FIT/DiCoW_v3_3 @c34b64d9 73dee457… | `python3 tools/dicow_official_full.py RUN --installation a|b` (one `src/main.py` process per condition) |
+| Nemotron | NeMo 9b3fd80, unmodified | nvidia/Nemotron-3-Diarization @52a43267 867c53f5… | `python3 tools/nemo_card_full_runs.py STACK:CHANNEL:LATENCY` (the card's `e2e_diarize_speech.py`) |
+| LS-EEND | FS-EEND adcdde13 + loader patch | ami.ckpt 5b1df8f0… | README steps 3–4 (test step, then `metrics.py`) |
+| SPATEX | SPATEX 9d0cd2d5, unmodified | spatex_variable.pt 99d87335… | released builder + evaluator |
+| PhaseCoder | phasecoder 7db2e47 (loader and two model lines edited; diagnostics use the release code) | checkpoints/v1 (git) | – |
+
+Local commits (branch `baseline-community-ready`, not pushed): 58ce5e2a6 (Community-1 READY), 4aef5352d (regression after shared
+verifier changes), 2220b21d0 (Dixtral READY).
+
+## GPU time
+
+- Used since 2026-11-28 23:28: see the generated step table above (wall time per step; steps share the GPU through the leases).
+- Remaining, estimated from measured runs: DiariZen batch 32 about 6 h; DiCoW oracle conditions about 17 h and segment-driver
+  conditions about 17 h; Nemotron about 2 h once unblocked. About 42 GPU-h in total, all chained in the queues
+  (`strict-remediation-rest`, `strict-remediation-followup3`).
+
+## Minimal user actions
+1. Nemotron: lower swappiness with root as above, then start the unit.
+2. Author requests (LS-EEND, SPATEX, PhaseCoder, RAMC reference for Community-1 / DiariZen): drafts in `research_baseline/AUTHOR_REQUESTS.md`, not sent.
+3. Ego4D licence keys (Community-1 Ego4D dev).
+4. The capture rig's night N02 ended with 0/4 usable pairs because slot S06 has no speaker (`uma16-data-gen/data/N02_2026-11-29/night.log`); not touched.

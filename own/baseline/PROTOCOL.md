@@ -357,3 +357,16 @@ failed with host swap pressure as the cause, and the guard is not widened. The c
 SDM, AMI headset mix, AliMeeting far and near) are therefore BLOCKED (resource) in both stacks, because the cu12 runs are gated on
 the cu13 representative. Resource needed: swap headroom on the host (root: swapoff/swapon or a lower swappiness) or a GPU with
 more than 15.8 GiB usable.
+
+Cause of the Nemotron guard stops, measured 2026-11-29 02:45 (no change to the guard or the batches):
+- About 6.1 of 8 GiB swap was already used by idle desktop applications swapped out over the previous 1.5 days (largest: the disk
+  usage analyser 0.98 GiB, Zoom 0.49 GiB, gnome-shell, Notion, VS Code; /proc/*/status VmSwap).
+- RAM: 50 GiB available, but about 1 GiB free and 49 GiB page cache; vm.swappiness 60.
+- The smoke test's oversubscription needs several GiB of host pages at once. Global reclaim then swaps out more idle anonymous
+  pages besides dropping cache, so swap grows by 1.4-1.6 GiB while MemAvailable stays above 40 GiB.
+- The repository's own large files hold almost none of the page cache (mincore), so releasing our cache (posix_fadvise) cannot
+  help. Pre-filling memory to force reclaim before the run would only move the swap growth outside the guard's window, and is
+  not done.
+- User-level options are exhausted. Fix, needs root: lower swappiness for the duration of the chain
+  (`sudo sysctl -w vm.swappiness=10`, then `sudo sysctl -w vm.swappiness=60`; no data risk; reverts on reboot anyway). Afterwards
+  `systemctl --user start strict-remediation-followup` re-runs the gated chain unchanged.
