@@ -216,7 +216,9 @@ if args.freeze:
     # by a passing retry with the same code must stay visible, and tools/acceptance_test.py fails on any listed failure
     # (verifier re-audit 2026-11-28 23:18). Files written by older tool versions are stale and are not listed.
     fresh_tool = sha(base/'tools/fresh_sample_check.py')
-    current = lambda f: json.loads(f.read_bytes()).get('tool_sha256') == fresh_tool
+    # ... and that concerns a frozen (READY) model: a check of a model not yet READY belongs to that model's later approval
+    current = lambda f: (json.loads(f.read_bytes()).get('tool_sha256') == fresh_tool
+                         and bool(set(json.loads(f.read_bytes()).get('models', {})) & set(out['baselines'])))
     reuse_tools = json.dumps(REUSE_TOOLS(), sort_keys=True)
     bound = lambda f: f.read_text(errors='replace').split('\n', 1)[0] == f'# tools {reuse_tools}'
     out['verification'] = dict(

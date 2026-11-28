@@ -451,11 +451,19 @@ for group in ('fresh_sample', 'reuse', 'restored_inputs'):
     ok, problems = rule_listed_files(v.get(group, {}), base)
     check(f'verification evidence: {group} files', ok, files=len(v.get(group, {})), problems=problems[:5])
 # the content of every listed fresh-sample file: current tool version, every frozen model present, exit 0, identical
+# (2026-11-29: models are approved one at a time, so each listed file is checked for the frozen models it contains, every one
+# of which must pass; a file containing none of them fails; and every frozen model must be covered by a passing file.)
 fresh_tool = sha(base/'tools/fresh_sample_check.py')
+covered = set()
 for f in v.get('fresh_sample', {}):
     if (base/f).is_file():
-        ok, problems = rule_fresh_sample(json.loads((base/f).read_bytes()), fresh_tool, list(frozen['baselines']))
-        check(f'verification evidence: fresh sample content {Path(f).name}', ok, problems=problems[:6])
+        evidence = json.loads((base/f).read_bytes())
+        present = [m for m in frozen['baselines'] if m in evidence.get('models', {})]
+        ok, problems = rule_fresh_sample(evidence, fresh_tool, present or list(frozen['baselines']))
+        covered |= set(present) if ok else set()
+        check(f'verification evidence: fresh sample content {Path(f).name}', ok, models=present, problems=problems[:6])
+uncovered = [m for m in frozen['baselines'] if m not in covered]
+check('verification evidence: every frozen model has a passing fresh sample', not uncovered, uncovered=uncovered)
 
 # 1b. source trees: HEAD at the pinned commit; every edited tracked file equals the commit's file plus a sequence of the
 #     documented patches in patches/ (the local changes the cards list); nothing else changed

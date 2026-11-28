@@ -1,0 +1,242 @@
+# tools {"recipes/dicow_batch_checkpoints.py": "12e9995b476e890cee572348fd9d62ac2c653d6a66d60562c7ed98f225246c33", "recipes/dicow_cached_eval.py": "d39a47974423711e0a6fc5663b782427e082bcbfce4bbd1a1bc8699b3b55c1be", "research_baseline/approved_scope.json": "241319fe964f5745d17e95b4ca0a036f5a2dd0285bf692ca6383444888fe7200", "research_baseline/post_hoc_decisions.json": "f348780ba520483e86eccc87aafbf1df7b4b35cf3b0abb94b1251f08bab81c17", "tools/acceptance_test.py": "bbd17ce959ee93b10ae111767dc3cdf8cd1a1b24e9d11b14e4e8e408b44d1e64", "tools/diarization_score_files.py": "7b1c0c71505c37e96237841bcbde3394c4cf3344a05cd3d748a54d2e2f12146d", "tools/dicow_official_checks.py": "26cf4dc7c4c16f3fa156cad118040fd8e60e75d8c348702db2d4c749c0d28497", "tools/dixtral_asr_runs.py": "73b44360d4eb0186b99e38791c7d7cfe8c8dae707e6e5a4335941161b3c7c197", "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4", "tools/publish_protocol_audit.py": "12c35448e0f53344b6dd057a49ce730ef7ecfab943c68b7fb313e674dfca614a", "tools/reproduce.py": "b717a257c7a19e7a0452fd3092593639ef96e02a6502c5debb207ab743002da4", "tools/results.py": "b3a9c76ed449e71ea18d16d5284db2df03ed86864bd4549a72fe26a0e1b101cd", "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"}
+# community
+$ env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 python3 tools/run_community_benchmark.py sdm ihm aishell4 voxconverse msdwild ramc
+$ if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting-channel1/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting-channel1 --alimeeting-channel 1 --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting-channel1 --alimeeting-channel 1 --device cuda; fi
+$ if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava-excerpts/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava-excerpts --ava-excerpts --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava-excerpts --ava-excerpts --device cuda; fi
+$ env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 python3 tools/run_community_benchmark.py sdm ihm aishell4 voxconverse msdwild ramc --independent
+$ if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting-channel1/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting-channel1 --alimeeting-channel 1 --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting-channel1 --alimeeting-channel 1 --device cuda; fi
+$ if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava-excerpts/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava-excerpts --ava-excerpts --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava-excerpts --ava-excerpts --device cuda; fi
+$ python3 tools/ramc_two_participant_rescore.py
+Loading speaker turns from reference RTTMs...
+Loading speaker turns from system RTTMs...
+WARNING: No universal evaluation map specified. Approximating from reference and speaker turn extents...
+Trimming reference speaker turns to UEM scoring regions...
+Trimming system speaker turns to UEM scoring regions...
+Checking for overlapping reference speaker turns...
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000168
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000169
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-423, SPEAKER: G00000464
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-716, SPEAKER: G00000131
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-100, SPEAKER: G00000185
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-105, SPEAKER: G00000290
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000583
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000584
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-123, SPEAKER: G00000639
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-126, SPEAKER: G00000364
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000230
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000231
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000282
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000283
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000671
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000672
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000045
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000046
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-17, SPEAKER: G00000092
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-26, SPEAKER: G00000243
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-27, SPEAKER: G00000537
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000284
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000285
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000326
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000327
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000489
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000490
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-53, SPEAKER: G00000528
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000533
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000534
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000621
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000622
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-68, SPEAKER: G00000680
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-73, SPEAKER: G00000129
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000391
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000392
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000429
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000430
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000661
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000662
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-81, SPEAKER: G00000141
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-82, SPEAKER: G00000322
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-88, SPEAKER: G00000155
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-91, SPEAKER: G00000341
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-94, SPEAKER: G00000094
+Checking for overlapping system speaker turns...
+Scoring...
+Loading speaker turns from reference RTTMs...
+Loading speaker turns from system RTTMs...
+WARNING: No universal evaluation map specified. Approximating from reference and speaker turn extents...
+Trimming reference speaker turns to UEM scoring regions...
+Trimming system speaker turns to UEM scoring regions...
+Checking for overlapping reference speaker turns...
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000168
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000169
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-423, SPEAKER: G00000464
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-716, SPEAKER: G00000131
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-100, SPEAKER: G00000185
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-105, SPEAKER: G00000290
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000583
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000584
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-123, SPEAKER: G00000639
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-126, SPEAKER: G00000364
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000230
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000231
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000282
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000283
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000671
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000672
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000045
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000046
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-17, SPEAKER: G00000092
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-26, SPEAKER: G00000243
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-27, SPEAKER: G00000537
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000284
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000285
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000326
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000327
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000489
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000490
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-53, SPEAKER: G00000528
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000533
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000534
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000621
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000622
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-68, SPEAKER: G00000680
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-73, SPEAKER: G00000129
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000391
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000392
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000429
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000430
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000661
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000662
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-81, SPEAKER: G00000141
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-82, SPEAKER: G00000322
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-88, SPEAKER: G00000155
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-91, SPEAKER: G00000341
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-94, SPEAKER: G00000094
+Checking for overlapping system speaker turns...
+Scoring...
+Loading speaker turns from reference RTTMs...
+Loading speaker turns from system RTTMs...
+WARNING: No universal evaluation map specified. Approximating from reference and speaker turn extents...
+Trimming reference speaker turns to UEM scoring regions...
+Trimming system speaker turns to UEM scoring regions...
+Checking for overlapping reference speaker turns...
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000168
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000169
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-423, SPEAKER: G00000464
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-716, SPEAKER: G00000131
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-100, SPEAKER: G00000185
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-105, SPEAKER: G00000290
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000583
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000584
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-123, SPEAKER: G00000639
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-126, SPEAKER: G00000364
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000230
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000231
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000282
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000283
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000671
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000672
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000045
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000046
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-17, SPEAKER: G00000092
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-26, SPEAKER: G00000243
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-27, SPEAKER: G00000537
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000284
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000285
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000326
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000327
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000489
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000490
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-53, SPEAKER: G00000528
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000533
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000534
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000621
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000622
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-68, SPEAKER: G00000680
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-73, SPEAKER: G00000129
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000391
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000392
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000429
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000430
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000661
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000662
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-81, SPEAKER: G00000141
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-82, SPEAKER: G00000322
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-88, SPEAKER: G00000155
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-91, SPEAKER: G00000341
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-94, SPEAKER: G00000094
+Checking for overlapping system speaker turns...
+Scoring...
+Loading speaker turns from reference RTTMs...
+Loading speaker turns from system RTTMs...
+WARNING: No universal evaluation map specified. Approximating from reference and speaker turn extents...
+Trimming reference speaker turns to UEM scoring regions...
+Trimming system speaker turns to UEM scoring regions...
+Checking for overlapping reference speaker turns...
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000168
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000169
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-423, SPEAKER: G00000464
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-716, SPEAKER: G00000131
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-100, SPEAKER: G00000185
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-105, SPEAKER: G00000290
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000583
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000584
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-123, SPEAKER: G00000639
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-126, SPEAKER: G00000364
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000230
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000231
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000282
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000283
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000671
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000672
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000045
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000046
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-17, SPEAKER: G00000092
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-26, SPEAKER: G00000243
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-27, SPEAKER: G00000537
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000284
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000285
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000326
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000327
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000489
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000490
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-53, SPEAKER: G00000528
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000533
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000534
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000621
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000622
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-68, SPEAKER: G00000680
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-73, SPEAKER: G00000129
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000391
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000392
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000429
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000430
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000661
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000662
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-81, SPEAKER: G00000141
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-82, SPEAKER: G00000322
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-88, SPEAKER: G00000155
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-91, SPEAKER: G00000341
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-94, SPEAKER: G00000094
+Checking for overlapping system speaker turns...
+Scoring...
+diarizen-ramc 11.03924475207116
+diarizen-independent-ramc 11.03924475207116
+diarizen-v2-ramc 10.996017115935377
+diarizen-v2-independent-ramc 10.996017115935377
+community-benchmark-ramc {'benchmark_rttm:publisher': 20.634261, 'benchmark_rttm:participants': 20.849797}
+community-benchmark-independent-ramc {'benchmark_rttm:publisher': 20.634261, 'benchmark_rttm:participants': 20.849797, 'in_memory:publisher': 20.633203, 'in_memory:participants': 20.848735}
+$ python3 tools/results.py --model community
+394 metric rows
+$ python3 tools/status_levels.py
+community    12 functional   8 numerical   6 strict   6 (50.0%) ready=True | approved scope 6 conditions: 6 PASS; independent re-audit: VERIFIED
+nemotron     32 functional  24 numerical  12 strict   0 (0.0%) ready=False | approved scope 8 conditions: 4 MISMATCH, 4 PROVISIONAL; independent re-audit: pending
+lseend       17 functional   4 numerical   0 strict   0 (0.0%) ready=False | approved scope 0 conditions: none; independent re-audit: pending; scope problems: no approved scope
+diarizen     16 functional  14 numerical  10 strict   0 (0.0%) ready=False | approved scope 10 conditions: 10 PROVISIONAL; independent re-audit: pending
+spatex       12 functional   4 numerical   0 strict   0 (0.0%) ready=False | approved scope 0 conditions: none; independent re-audit: pending; scope problems: no approved scope
+phasecoder    7 functional   0 numerical   0 strict   0 (0.0%) ready=False | approved scope 0 conditions: none; independent re-audit: pending; scope problems: no approved scope
+arraydps     18 functional   0 numerical   0 strict   0 (0.0%) ready=False | approved scope 0 conditions: none; independent re-audit: pending; scope problems: no approved scope
+dixtral      10 functional   6 numerical   3 strict   2 (20.0%) ready=False | approved scope 3 conditions: 2 PASS, 1 PROVISIONAL; independent re-audit: pending
+moss          5 functional   3 numerical   0 strict   0 (0.0%) ready=False | approved scope 0 conditions: none; independent re-audit: pending; scope problems: no approved scope
+dicow        20 functional  16 numerical  16 strict   0 (0.0%) ready=False | approved scope 8 conditions: 8 PROVISIONAL; independent re-audit: pending
+strict 8 / 149 | ready models 1
+EXIT 0
