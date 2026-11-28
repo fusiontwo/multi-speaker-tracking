@@ -159,6 +159,45 @@ The SPATEX scene builder seeds itself and is repeatable for a fixed `--n_workers
 LSB in 13 of 27 test WAVs, and the stored regenerated set reproduces only with `--n_workers 4`. Rebuilding our independent
 scenes therefore needs `--n_workers 4`.
 
+## SPATEX recovered-seed scenes against the authors' per-scene results
+
+Golden reference: the first release's per-scene CSVs (`src/spatex@9f9f2b5:results/per_scene/pact_full/<subset>.csv`), whose
+means are the paper's Table 1. `tools/spatex_golden_compare.py` compares every finished 500-scene run scene by scene
+(`evidence/inputs/spatex-golden-comparison.json`). Facts established 2026-11-28:
+- Precision path. The official evaluation runs the model under float16 autocast on CUDA only (`src/training/eval.py:145-147`,
+  `use_amp` defaults to True); on CPU it runs in float32. The released configuration sets `eval_batch_size` 8. The authors'
+  per-scene values match that default (CUDA, float16, batch 8): on 2-8 matched, the median |difference| is 0.0003 for dIPD
+  and 0.0002 for STOI. The CPU run (float32) and a CUDA run with batch 2 differ from it on nearly every scene, by a mean of
+  -0.0033 dIPD, +0.0019 STOI and +0.011 dB SI-SNRi. A CPU run is therefore a control of the numeric path, not a second
+  installation of the official one.
+- dITD on 2-8 matched (6.26 against 6.00). 486 of 500 scenes give exactly the authors' value. The rest of the difference comes
+  from 14 scenes. In 13 of them, a microphone pair of the model output has its two highest GCC-PHAT peaks within 1 % (median
+  0.15 %), against 8 of 60 agreeing scenes. The official argmax (`src/helpers/utils.py:443-478`, +-8 lags at 8 kHz) then moves
+  by whole 125-us lags. Scene 000216: one flipped pair accounts for all of its +83.33 us
+  (`tools/spatex_itd_margins.py`, `evidence/inputs/spatex-ditd-near-tie-analysis.json`).
+- Published demo scenes. Every regenerated PCM16 sample that differs from the authors' file differs by one step, and each lies
+  within 0.0092 LSB of the rounding boundary k + 0.5. The median over all samples is 0.25 LSB
+  (`tools/spatex_lsb_rounding.py`, `evidence/inputs/spatex-demo-lsb-rounding.json`). The scenes are equal up to PCM16
+  rounding, not byte-identical, so SPATEX stays an independent reproduction.
+- The dITD cause, confirmed (`tools/spatex_ditd_flip_check.py`, `evidence/inputs/spatex-ditd-flip-check-3_var_match.json`).
+  A replication of the official scorer reproduces our own per-scene dITD exactly on 500/500 scenes. For each of the 14
+  differing scenes, moving one near-tied pair to its second GCC-PHAT peak gives the authors' exact value (two pairs in scene
+  000383). The margins are 0.006-1.8 %.
+- 4_var_unmatch cannot be compared scene by scene. (Corrected 2026-11-28 after the independent audit,
+  audit/notready/FINDINGS.md S1. An earlier version of this line gave the wrong reason, 427 of 500 microphone-count
+  differences; that figure belongs to the earlier seed rule.) With the recovered seed rule the per-scene microphone counts match
+  500/500 (`evidence/inputs/spatex-unmatched-geometry-roster-500.json`), but the random microphone coordinates do not. On the
+  published unmatched demo, the recovered seed's coordinates are off by up to 0.140 m and 383,177 of 384,000 mixture samples
+  differ; the demo matches only after the authors' coordinates are substituted (`evidence/inputs/spatex-published-unmatched-geometry.json`).
+  Scenes built by the released generator are therefore not the authors' scenes. No 500-scene set is built, and the subset stays
+  blocked.
+- Limits of the comparison above. It aligns scenes by sample_id; IDs, order, microphone count, sample_key and scene_id are equal
+  on 500/500 scenes (re-checked by the independent audit). On 2-8 matched, the per-scene SI-SNRi agrees to a median 0.014 dB,
+  but the largest difference is 1.47 dB and 20 of 500 scenes differ by more than 0.1 dB, so "reproduces the per-scene results"
+  overstates it. The 4ch-fixed figures above came from an eval-batch-2 run until the default batch-8 run completes. The GPU
+  environment runs torch 2.8.0, not the release's pins (torch 2.4.1, numpy 1.23.5, scipy 1.10.1). In scene 000263 the dITD
+  near-tie is in the target, not in the model output.
+
 ## Nemotron max_batch_dur (memory-forced) equivalence
 
 The card's command (default `max_batch_dur` 36000) batches all 16 AMI meetings at once and needs 15.2 GiB. The desktop keeps
@@ -200,3 +239,96 @@ card's `max_batch_dur` builds a 6.80 GiB complex STFT for its first sub-batch (a
 second 6.80 GiB for the magnitude while the first is alive (`features.py:658-664`), on top of 7.88 GiB already allocated. The
 GPU exposes 15.44 GiB and the desktop holds about 0.75 GiB. Nemotron is therefore not a baseline: equivalence with the official
 full batch is undemonstrable here, and 8 of its 12 far-field conditions fail in the pinned stacks.
+
+## Nemotron: the card's command on a 16 GB GPU (scheduled 2026-11-28)
+
+The card's command fails here only in feature extraction. One batched `torch.stft` of the first sub-batch at the card's
+`max_batch_dur` holds the padded input, the windowed frames (frames x 512 float32) and the complex output at once. That is 7.4
+times the sub-batch audio, measured on CPU: a 2.76 GiB peak rise for a 0.37 GiB input.
+With the presorted manifest, the largest card sub-batch is 2.13 GiB of audio for AMI SDM and headset mix and 2.12 GiB for
+AliMeeting. Its STFT alone needs 15.7-15.8 GiB of the GPU's 15.44 GiB (`tools/nemo_card_stft_memory.py`,
+`evidence/inputs/nemotron-card-stft-memory.json`).
+NOTSOFAR-1 batches (at most 32 x 479 s) are never split by the card's value; their STFT needs 6.8 GiB, so the card's command
+runs there as it is.
+Freeing other tensors cannot make room, because the STFT alone is larger than the GPU. A host-memory feature path was written
+and abandoned for that reason. Its CPU check first compared the official featurizer with itself:
+`FilterbankFeatures.__init__` binds `self.forward = torch.no_grad()(self.forward)` to the instance (`features.py:429`), so
+patching the class has no effect. That check was never cited.
+Route instead: CUDA unified memory. `tools/nemo_managed_alloc.c` is a PyTorch pluggable allocator. It gives blocks of 256 MiB or
+more from `cudaMallocManaged`, which the driver pages to host memory when the GPU is full, and smaller blocks from the device's
+stream-ordered pool. It counts its own malloc and free calls, so its use is proven, not assumed. The official code runs
+unchanged; only where the bytes live changes. Same manifest, batch composition, order, padding, dtype and inference settings.
+Scheduled after the five baselines' final verification, under both GPU leases, every run guarded and measured by
+`tools/nemo_managed.run_monitored`:
+- guards: host MemAvailable >= 6 GiB, swap growth <= 1 GiB, a time limit;
+- measured: host RAM, swap, /proc/vmstat swap-ins/outs and page migrations, job RSS, GPU memory, and PCIe traffic, which
+  bounds unified-memory migration.
+1. `tools/nemo_compare_runs.py selftest` in both stacks. A run compared with itself must be identical. Six planted changes must
+   each be caught with the right recording or file named: one float32 step, a dropped recording, a swapped order, a dtype cast,
+   a cut frame and a removed RTTM line. Done on CPU 2026-11-28: all caught. The stored same-stack repeat compared identical
+   (16/16 tensors, 16 RTTMs), and the other stack compared different (0/16).
+2. `tools/nemo_managed.py smoke <stack>`, default allocator against unified memory.
+   - Bitwise equal: STFT (with unified-memory blocks), mel GEMM, bf16 GEMM + GELU.
+   - Activation: the shim's call counter > 0 with unified memory, and PyTorch's own allocation count > 0 without it.
+   - Oversubscription: an 18 GiB working set, more than the GPU, is summed exactly.
+3. Controls per stack: the stored command (3000) with the default allocator (`control-default`) and with unified memory
+   (`control-managed`). Each must reproduce the scored run exactly (`nemo_compare_runs.py compare`: recording IDs and order,
+   settings, manifest, per-recording shape, dtype, range and SHA-256, RTTM hashes). `control-managed` must also reproduce
+   `control-default` exactly.
+4. `tools/nemo_full_batch_features.py`, per official test batch and recording, in a default-allocator pass and a
+   unified-memory pass. Recorded: SHA-256 of the full feature row and of its valid frames, the length, shape and dtype, at 3000
+   and at the card's value. `allocator_equivalent` requires identical records across the passes. `card_equals_3000` is
+   reported.
+5. Representatives first:
+   - `cu13:nsf-sc:30.4` for the card's command with the default allocator (NOTSOFAR-1 fits);
+   - `cu13:sdm:30.4` for the card's command with unified memory.
+   Then the NOTSOFAR-1 card command with unified memory against the default allocator, which must be identical, in both stacks.
+6. The remaining card runs, far-field before headset. Each needs its stack's controls, the SDM feature equivalence (for
+   unified memory) and its kind's representative to have passed.
+A setting becomes Strict PASS on this route only if steps 1-6 hold and both stacks are inside the tolerance. A failed step
+stops the runs that depend on it, and its cause is recorded rather than retried in the same way.
+
+## Registered 2026-11-28 23:36 KST (hash in .artifacts/logs/protocol-registrations.log), before the runs they govern (user's directive "Official Implementation First")
+
+DiCoW v3.3:
+- The baseline path is the UNMODIFIED official tree (commit 4f100c0, `src/ts-asr-pristine-4f100c039dd1`, and its separately
+  copied twin `-b`) in the pinned torch 2.7.0 installations `env/dicow-official-torch270` (A) and `-b` (B). The modified trees
+  (`ts-asr`, `ts-asr-compact-ctc`, `ts-asr-cuda-ctc`) under torch 2.8.0 are history: their results are kept and labelled, and
+  can no longer make a condition PASS. No GPU time is spent proving them equal to the official tree. Their decode workers were
+  stopped at 23:27 (finished groups kept).
+- One official `src/main.py` process per whole condition on the condition's full cut list (the configured decode uses
+  `per_device_eval_batch_size` 2 over per-speaker instances in sequential order, so group-wise decoding could change batch
+  composition at group boundaries). The score is main.py's own MeetEval output; every session must be present exactly once.
+  Identity with the modified-tree outputs is reported as a diagnostic only.
+- Strict PASS: A and B each decoded the whole condition in their own process and both are inside the 0.10 tcpWER tolerance.
+- DiariZen-segment conditions: segments from the official driver `utils/diarizen_diar.py` (DiariZenPipeline.from_pretrained,
+  release config), then `utils/prepare_diar_cutset_from_rttm_dir.py`. The driver logs and skips a failing cut, so a run counts
+  only if every cut of the condition has an RTTM produced in that run; the speaker labels are used as the driver writes them.
+
+Nemotron cu13 allocator smoke test, stopped 23:30 by the swap-growth guard (+1.43 GiB over 1.0 GiB) during its
+oversubscription run, while host swap was already 7.5 of 8 GiB used and MemAvailable stayed above 40 GiB. No comparison had
+been made (the record holds no bitwise result), so this is a resource stop, not a failed test. It is repeated once, unchanged,
+after the main queue's Nemotron steps (`recipes/remediation_gpu_followup.sh`). If the guard stops it again, the cu13
+unified-memory route stays failed with host swap pressure recorded as the cause; the guard is not widened.
+
+Dixtral launcher control, stopped 23:30 after rank 0 of LibriSpeechMix-1 decoded: the interpreter check compared two spellings
+of the same venv (moved from /dev/shm to disk by `tools/relocate_shm.py` with a verified copy, symlink left). The check now
+compares resolved paths (`tools/dixtral_asr_runs.py`); the control is repeated in full, the rank-0 decode included. (Disclosure: that repeat started at 23:33, three minutes before this entry was written; the change only fixes how the interpreter path is spelled and cannot alter a decode or a score.) The control
+alone is not taken as proof of equivalence with an 8-process run: the per-rank sampler, batch composition, padding and output
+aggregation are measured with a real `torchrun --nproc-per-node=8` of the official data path on CPU
+(`evidence/inputs/dixtral-torchrun-datapath-<split>.json`), and both must agree.
+
+## Registered 2026-11-29 00:08 KST: DiCoW launcher (existing rule: a hardware-forced deviation must be equivalent on the whole condition)
+
+The DiCoW release also decodes with `torchrun --nproc-per-node=8` (`scripts/submit_slurm.sh:34` of commit 4f100c0) at
+per-device batch 2. Its pinned transformers 4.55.0 and accelerate 1.8.1 are the versions measured for Dixtral with a real 8-process
+run (`evidence/inputs/dixtral-torchrun-datapath-*.json`): sequential pairs of speaker inputs dealt round-robin, an incomplete last
+batch completed with input 0, and the first occurrence kept (`src/utils/evaluation.py:257-260`).
+- LibriSpeechMix 1 and 2 (2,620 and 5,240 speaker inputs, even): one process forms exactly the 8-process batches; no extra step.
+- AMI SDM and IHM-mix (63 speaker inputs, odd): under 8 GPUs, the last input is decoded together with input 0. The one-process
+  official run is used as it is, plus one official decode that forms that batch from unmodified cuts: the cut list [the
+  meeting with 3 speakers, the last meeting, the first meeting] pairs its items (0,1), (2,3), (4,5), (6,7), and (6,7) is
+  [last input, input 0]. (Corrected 2026-11-29 shortly after 00:10, before any run: the first wording, "the last meeting followed by the first", does
+  not form that pair, because the last meeting starts at an odd index, 59.) If the last input's hypothesis differs, the
+  condition's score is recomputed with main.py's scorer using the 8-process hypothesis for that input, and both values are
+  reported.

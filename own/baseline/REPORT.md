@@ -8,18 +8,18 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [모든 스냅샷의 실행 기록 색인](evidence/execution-members.json) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-**전체 149개 조건에서 49개(32.89%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +29개입니다. Community-1 7개, DiariZen 13개, DiCoW 12개, Nemotron 11개, LS-EEND 3개, Dixtral 3개. 전체 분할에서 지표를 하나 이상 측정한 조건은 78개, 두 환경에서 모든 지표를 측정한 조건은 63개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 78개 측정, 63개 독립 측정, 49개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
+**전체 149개 조건에서 8개(5.37%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 -12개입니다. Community-1 6개, Dixtral 2개. 전체 분할에서 지표를 하나 이상 측정한 조건은 81개, 두 환경에서 모든 지표를 측정한 조건은 67개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 81개 측정, 67개 독립 측정, 8개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
 
 | Model | Total | Measured | Independent | PASS | Published | Reproduced | Delta | Status |
 |---|---:|---:|---:|---:|---|---|---|---|
-| pyannote Community-1 | 12 | 8 | 8 | 7 | AMI SDM DER (%) 19.9 | 19.90861 / 19.90861 | +0.00861 / +0.00861 | PARTIALLY_REPRODUCED |
-| DiariZen | 16 | 14 | 14 | 13 | AMI SDM 2-overlap DER (%) 14 | 13.98722 / 13.98722 | -0.01278 / -0.01278 | PARTIALLY_REPRODUCED |
-| DiCoW v3.3 Turbo | 20 | 13 | 12 | 12 | AMI IHM oracle tcpWER (%) 11 | 10.98303 / 10.98303 | -0.01697 / -0.01697 | PARTIALLY_REPRODUCED |
-| NVIDIA Nemotron 3 Diarization | 32 | 24 | 17 | 11 | AMI MHM 30.4 s DER (%) 9.25 | 9.20002 / 9.24068 | -0.04998 / -0.00932 | PARTIALLY_REPRODUCED |
-| LS-EEND | 17 | 4 | 4 | 3 | AMI 시험 DER (%) 20.76 | 20.73583 / 20.73583 | -0.02417 / -0.02417 | PARTIALLY_REPRODUCED |
+| pyannote Community-1 | 12 | 8 | 8 | 6 | AMI SDM DER (%) 19.9 | 19.90861 / 19.90861 | +0.00861 / +0.00861 | PARTIALLY_REPRODUCED |
+| DiariZen | 16 | 14 | 14 | 0 | AMI SDM 2-overlap DER (%) 14 | 13.98722 / 13.98722 | -0.01278 / -0.01278 | NOT_REPRODUCED |
+| DiCoW v3.3 Turbo | 20 | 16 | 15 | 0 | AMI IHM oracle tcpWER (%) 11 | 10.98303 / 10.98303 | -0.01697 / -0.01697 | NOT_REPRODUCED |
+| NVIDIA Nemotron 3 Diarization | 32 | 24 | 18 | 0 | AMI MHM 30.4 s DER (%) 9.25 | 9.20002 / 9.24068 | -0.04998 / -0.00932 | NOT_REPRODUCED |
+| LS-EEND | 17 | 4 | 4 | 0 | AMI 시험 DER (%) 20.76 | 21.21262 / 21.21262 | +0.45262 / +0.45262 | NOT_REPRODUCED |
 | MOSS-Transcribe-Diarize | 5 | 3 | 2 | 0 | Movies CER · cpCER (%) 6.36 · 12.76 | 8.18927 · 15.85579 / 8.18927 · 15.85579 | +1.82927 · +3.09579 / +1.82927 · +3.09579 | NOT_REPRODUCED |
 | SPATEX | 12 | 6 | 3 | 0 | 교정된 생성 규칙, 배치 8, matched SI-SNRi (dB) 14.23 | 14.23104 / 14.24194 | +0.00104 / +0.01194 | BLOCKED |
-| Dixtral (QA) | 10 | 6 | 3 | 3 | NSF-QA 요약 ROUGE-L 41.4 | 38.27549 / — | -3.12451 / — | PARTIALLY_REPRODUCED |
+| Dixtral (QA) | 10 | 6 | 3 | 2 | NSF-QA 요약 ROUGE-L 41.4 | 38.27549 / — | -3.12451 / — | PARTIALLY_REPRODUCED |
 | PhaseCoder | 7 | 0 | 0 | 0 | LOCATA 실측 마이크 좌표, 31건 진단 MAE (°) · Acc@10 (%) 7.44 · 86.96 | 7.92927 · 84.92725 / 7.92927 · 84.92725 | +0.48927 · -2.03275 / +0.48927 · -2.03275 | BLOCKED |
 | ArrayDPS | 18 | 0 | 0 | 0 | Table 2, 4마이크 분리 SI-SDR (dB) 15.8 | — / — | — / — | NOT_REPRODUCED |
 

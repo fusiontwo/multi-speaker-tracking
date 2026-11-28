@@ -2268,7 +2268,7 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json"
       ],
-      "dataset_verification": "verified",
+      "dataset_verification": "verified_independent_audit",
       "protocol_verification": "verified",
       "command_files": [
         ".artifacts/outputs/community-benchmark-independent-sdm/command.json",
@@ -2374,7 +2374,7 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json"
       ],
-      "dataset_verification": "verified",
+      "dataset_verification": "verified_independent_audit",
       "protocol_verification": "verified",
       "command_files": [
         ".artifacts/outputs/community-benchmark-ihm/command.json",
@@ -2479,8 +2479,8 @@
       "dataset_evidence": [
         "locks/aishell4.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified_post_hoc_disclosed",
       "command_files": [
         ".artifacts/outputs/community-benchmark-aishell4/command.json",
         ".artifacts/outputs/community-benchmark-independent-aishell4/command.json"
@@ -2600,8 +2600,8 @@
         "evidence/inputs/community-alimeeting-tier-effect.json",
         "evidence/inputs/community-alimeeting-tier-raw-comparison.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified_post_hoc_disclosed",
       "command_files": [
         ".artifacts/outputs/community-benchmark-alimeeting-channel1/command.json",
         ".artifacts/outputs/community-benchmark-independent-alimeeting-channel1/command.json"
@@ -2723,7 +2723,7 @@
         "locks/voxconverse-audio.json",
         "locks/voxconverse-refs.json"
       ],
-      "dataset_verification": "verified",
+      "dataset_verification": "verified_independent_audit",
       "protocol_verification": "verified",
       "command_files": [
         ".artifacts/outputs/community-benchmark-independent-voxconverse/command.json",
@@ -2960,8 +2960,8 @@
         "evidence/inputs/ramc-shared-reference-components-full.json",
         "evidence/inputs/ramc-plaquet-overlap-recipe-full.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/community-benchmark-independent-ramc/command.json",
         ".artifacts/outputs/community-benchmark-ramc/command.json"
@@ -3051,9 +3051,9 @@
         ".artifacts/outputs/community-benchmark-independent-ramc"
       ],
       "protocol_notes": [
-        "Scored against the two participants of each conversation, the publisher RTTM without its placeholder G00000000: the published frame targets of pyannote’s RAMC.SpeakerDiarization.Benchmark protocol and the per-file reference time of five BUT result tables equal this reference (evidence/inputs/ramc-official-reference-definition.json). The reference was identified from these author-published artifacts, not from a statement in the release. With the placeholder kept, the same outputs score 20.63320%, 20.63320%."
+        "RAMC reference definition unverified (audit remediation 2026-11-28). Scored against the dataset publisher RTTM, the corpus's own annotation, which keeps the placeholder G00000000. Not counted: against the two participants only (publisher RTTM without G00000000) the same outputs score 20.84980%, 20.84980% (A, B). That definition was registered after both references' scores were known (PROTOCOL.md \"RAMC reference definition\"). Its support, frame targets in aplaquet/IS2024-powerset-calibration (2024) and five BUT DiaPer result tables, comes from neither evaluated release, so the link to this release is inferred. Author confirmation is requested (research_baseline/AUTHOR_REQUESTS.md)."
       ],
-      "status": "PASS",
+      "status": "PROTOCOL_UNVERIFIED",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -3074,8 +3074,8 @@
       "dataset_evidence": [
         "locks/ava-avd.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified_post_hoc_disclosed",
       "command_files": [
         ".artifacts/outputs/community-benchmark-ava-excerpts/command.json",
         ".artifacts/outputs/community-benchmark-independent-ava-excerpts/command.json"
@@ -4179,8 +4179,8 @@
         ".artifacts/outputs/nemo-official-cu13-ali-near-30.4"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.4079%, SCA 95.00, MAE 0.0500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.4079%, SCA 95.00, MAE 0.0500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.4079%, SCA 95.00, MAE 0.0500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies. Judgment-dependent input (audit/notready/FINDINGS.md N2): the headset mix is built here as the equal-weight mean of the near-field channels; the card does not publish how its mix was made.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.4079%, SCA 95.00, MAE 0.0500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies. Judgment-dependent input (audit/notready/FINDINGS.md N2): the headset mix is built here as the equal-weight mean of the near-field channels; the card does not publish how its mix was made."
       ],
       "status": "MISMATCH",
       "previous_status": "PROTOCOL_UNVERIFIED",
@@ -4215,8 +4215,8 @@
       "dataset_evidence": [
         "evidence/inputs/nemo-count-region-matrix.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/nemo-official-cu12-ali-near-1.04/command.json",
         ".artifacts/outputs/nemo-official-cu13-ali-near-1.04/command.json"
@@ -4333,10 +4333,10 @@
         ".artifacts/outputs/nemo-official-cu12-ali-near-1.04"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.5975%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.5975%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.5975%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\"). Judgment-dependent input (audit/notready/FINDINGS.md N2): the headset mix is built here as the equal-weight mean of the near-field channels; the card does not publish how its mix was made.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.5975%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\"). Judgment-dependent input (audit/notready/FINDINGS.md N2): the headset mix is built here as the equal-weight mean of the near-field channels; the card does not publish how its mix was made."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -4369,8 +4369,8 @@
       "dataset_evidence": [
         "evidence/inputs/nemo-count-region-matrix.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/nemo-official-cu12-ali-near-0.64/command.json",
         ".artifacts/outputs/nemo-official-cu13-ali-near-0.64/command.json"
@@ -4487,10 +4487,10 @@
         ".artifacts/outputs/nemo-official-cu12-ali-near-0.64"
       ],
       "protocol_notes": [
-        "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.7449%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.7449%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies."
+        "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.7449%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\"). Judgment-dependent input (audit/notready/FINDINGS.md N2): the headset mix is built here as the equal-weight mean of the near-field channels; the card does not publish how its mix was made.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.7449%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\"). Judgment-dependent input (audit/notready/FINDINGS.md N2): the headset mix is built here as the equal-weight mean of the near-field channels; the card does not publish how its mix was made."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -4523,8 +4523,8 @@
       "dataset_evidence": [
         "evidence/inputs/nemo-count-region-matrix.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/nemo-official-cu12-ali-near-0.32/command.json",
         ".artifacts/outputs/nemo-official-cu13-ali-near-0.32/command.json"
@@ -4641,10 +4641,10 @@
         ".artifacts/outputs/nemo-official-cu12-ali-near-0.32"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 7.1865%, SCA 80.00, MAE 0.2000. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 7.1865%, SCA 80.00, MAE 0.2000. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 7.1865%, SCA 80.00, MAE 0.2000. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\"). Judgment-dependent input (audit/notready/FINDINGS.md N2): the headset mix is built here as the equal-weight mean of the near-field channels; the card does not publish how its mix was made.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 7.1865%, SCA 80.00, MAE 0.2000. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\"). Judgment-dependent input (audit/notready/FINDINGS.md N2): the headset mix is built here as the equal-weight mean of the near-field channels; the card does not publish how its mix was made."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -4677,8 +4677,8 @@
       "dataset_evidence": [
         "evidence/inputs/nemo-count-region-matrix.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/nemo-official-cu12-ali-far-30.4/command.json",
         ".artifacts/outputs/nemo-official-cu13-ali-far-30.4/command.json"
@@ -4795,10 +4795,10 @@
         ".artifacts/outputs/nemo-official-cu12-ali-far-30.4"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.4762%, SCA 100.00, MAE 0.0000.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.4762%, SCA 100.00, MAE 0.0000."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.4762%, SCA 100.00, MAE 0.0000. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\").",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.4762%, SCA 100.00, MAE 0.0000. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\")."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -4831,8 +4831,8 @@
       "dataset_evidence": [
         "evidence/inputs/nemo-count-region-matrix.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/nemo-official-cu12-ali-far-1.04/command.json",
         ".artifacts/outputs/nemo-official-cu13-ali-far-1.04/command.json"
@@ -4949,10 +4949,10 @@
         ".artifacts/outputs/nemo-official-cu12-ali-far-1.04"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.8378%, SCA 95.00, MAE 0.0500.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.8378%, SCA 95.00, MAE 0.0500."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.8378%, SCA 95.00, MAE 0.0500. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\").",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.8378%, SCA 95.00, MAE 0.0500. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\")."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -5139,8 +5139,8 @@
       "dataset_evidence": [
         "evidence/inputs/nemo-count-region-matrix.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/nemo-official-cu12-ali-far-0.32/command.json",
         ".artifacts/outputs/nemo-official-cu13-ali-far-0.32/command.json"
@@ -5257,10 +5257,10 @@
         ".artifacts/outputs/nemo-official-cu12-ali-far-0.32"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.6217%, SCA 85.00, MAE 0.1500.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.6217%, SCA 85.00, MAE 0.1500."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.6217%, SCA 85.00, MAE 0.1500. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\").",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.6217%, SCA 85.00, MAE 0.1500. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\")."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -5294,8 +5294,8 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/nemo-official-cu12-ihm-30.4/command.json",
         ".artifacts/outputs/nemo-official-cu13-ihm-30.4/command.json"
@@ -5413,10 +5413,10 @@
         ".artifacts/outputs/nemo-official-cu12-ihm-30.4"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.2566%, SCA 87.50, MAE 0.1250.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.2566%, SCA 87.50, MAE 0.1250."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.2566%, SCA 87.50, MAE 0.1250. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\").",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.2566%, SCA 87.50, MAE 0.1250. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\")."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -5450,8 +5450,8 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/nemo-official-cu12-ihm-1.04/command.json",
         ".artifacts/outputs/nemo-official-cu13-ihm-1.04/command.json"
@@ -5569,10 +5569,10 @@
         ".artifacts/outputs/nemo-official-cu12-ihm-1.04"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5042%, SCA 81.25, MAE 0.1875.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5042%, SCA 81.25, MAE 0.1875."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5042%, SCA 81.25, MAE 0.1875. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\").",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5042%, SCA 81.25, MAE 0.1875. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\")."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -5606,8 +5606,8 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/nemo-official-cu12-ihm-0.64/command.json",
         ".artifacts/outputs/nemo-official-cu13-ihm-0.64/command.json"
@@ -5725,10 +5725,10 @@
         ".artifacts/outputs/nemo-official-cu12-ihm-0.64"
       ],
       "protocol_notes": [
-        "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5922%, SCA 81.25, MAE 0.1875.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5922%, SCA 81.25, MAE 0.1875."
+        "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5922%, SCA 81.25, MAE 0.1875. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\").",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5922%, SCA 81.25, MAE 0.1875. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\")."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -5762,8 +5762,8 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/nemo-official-cu12-ihm-0.32/command.json",
         ".artifacts/outputs/nemo-official-cu13-ihm-0.32/command.json"
@@ -5881,10 +5881,10 @@
         ".artifacts/outputs/nemo-official-cu12-ihm-0.32"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.0269%, SCA 81.25, MAE 0.1875.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.0269%, SCA 81.25, MAE 0.1875."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.0269%, SCA 81.25, MAE 0.1875. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\").",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.0269%, SCA 81.25, MAE 0.1875. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\")."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -5920,7 +5920,7 @@
         "evidence/inputs/nemo-ami-sdm-manual-event-overlap.json"
       ],
       "dataset_verification": "verified_public_input",
-      "protocol_verification": "verified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/nemo-official-cu12-sdm-30.4/command.json",
         ".artifacts/outputs/nemo-official-cu13-sdm-30.4/command.json"
@@ -6039,10 +6039,10 @@
         ".artifacts/outputs/nemo-official-cu12-sdm-30.4"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.4260%, SCA 81.25, MAE 0.1875.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.4260%, SCA 81.25, MAE 0.1875."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.4260%, SCA 81.25, MAE 0.1875. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\").",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.4260%, SCA 81.25, MAE 0.1875. PROVISIONAL (independent audit 2026-11-28): Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one 4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card's command on the whole condition in both stacks (PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\")."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -7207,7 +7207,8 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-official-cu13-nsf-sc-30.4/command.json"
+        ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-30.4/command.json",
+        ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-30.4/command.json"
       ],
       "protocol_settings": {
         "description": "30.4 s",
@@ -7223,27 +7224,48 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-official-cu13-nsf-sc-30.4/command.json": {
-            "sha256": "50975cdf6f2b30fcd0dff08d6cf0c133bea9f227a7bbc19d6ed70964628fbd83",
+          ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-30.4/command.json": {
+            "sha256": "7aecf21ec77e15cfdab196db90b5ddea109696bd798a011b2d88f33d061fa444",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-30.4/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-30.4/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
               "precision=bf16",
               "compile_encoder=false",
-              "max_batch_dur=3000.0",
               "chunk_left_context=0",
               "spkcache_len=264",
               "chunk_len=340",
               "chunk_right_context=40",
               "fifo_len=40",
               "spkcache_update_period=300",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-30.4/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-30.4/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-30.4/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-30.4/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-30.4/command.json": {
+            "sha256": "10bcb9b82ad909e0918e9f2317ee61b57ca22d615b1946f5abcaf6ae2471b996",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-30.4/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=340",
+              "chunk_right_context=40",
+              "fifo_len=40",
+              "spkcache_update_period=300",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-30.4/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-30.4/predictions.pt"
             ]
           }
         },
@@ -7296,15 +7318,19 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-official-cu13-nsf-sc-30.4"
+        ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-30.4",
+        ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-30.4"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.9697%, SCA 78.75, MAE 0.2125.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.9697%, SCA 78.75, MAE 0.2125."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.9697%, SCA 78.75, MAE 0.2125. Card command (default max_batch_dur), whole condition: cu13 10.994349605722029 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-30.4.json), cu12 10.95626515009874 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-30.4.json). max_batch_dur=3000 measurement, history only (not the card's command): A 10.994349605722029, B None (nemo-official-cu13-nsf-sc-30.4, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.9697%, SCA 78.75, MAE 0.2125. Card command (default max_batch_dur), whole condition: cu13 80.625 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-30.4.json), cu12 79.375 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-30.4.json). max_batch_dur=3000 measurement, history only (not the card's command): A 80.625, B None (nemo-official-cu13-nsf-sc-30.4, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.9697%, SCA 78.75, MAE 0.2125. Card command (default max_batch_dur), whole condition: cu13 0.19375 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-30.4.json), cu12 0.20625 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-30.4.json). max_batch_dur=3000 measurement, history only (not the card's command): A 0.19375, B None (nemo-official-cu13-nsf-sc-30.4, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.9697%, SCA 78.75, MAE 0.2125. Card command (default max_batch_dur), whole condition: cu13 7.867729769119249 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-30.4.json), cu12 7.907184440559334 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-30.4.json). max_batch_dur=3000 measurement, history only (not the card's command): A 7.867729769119249, B None (nemo-official-cu13-nsf-sc-30.4, no B folder).",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.9697%, SCA 78.75, MAE 0.2125. Card command (default max_batch_dur), whole condition: cu13 13.2628864661932 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-30.4.json), cu12 13.168543054552053 (PyTorch caching allocator, evidence/inputs/nemotron-card-card-default-cu12-nsf-sc-30.4.json). max_batch_dur=3000 measurement, history only (not the card's command): A 13.2628864661932, B None (nemo-official-cu13-nsf-sc-30.4, no B folder)."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Table 1 and release card",
@@ -7787,8 +7813,8 @@
         "evidence/inputs/lseend-ami-manual-full.json",
         "evidence/inputs/lseend-ami-segment-conversion-full.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "verified_source_roster",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/lseend-native-independent-test/command.json",
         ".artifacts/outputs/lseend-native-test/command.json"
@@ -7880,9 +7906,9 @@
         ".artifacts/outputs/lseend-native-independent-test"
       ],
       "protocol_notes": [
-        "DER printed by the unmodified official Lightning test program (test/preliminary_DER, labels subsampled to the 100 ms model frames, collar 0, no median filter) on 16 raw recordings in each installation. The released post-hoc metrics.py compares the same decisions with 10 ms labels and gives 21.21262%, which is why the earlier entry was 21.21%. The authors publish no 8 kHz resampling recipe: the registered ffmpeg soxr conversion is used, and the upstream EEND SoX conversion gives 20.65932% with the same official metric (evidence/inputs/lseend-frame-rescore-*.json). Caveat: the authors name metrics.py as their final scorer in FS-EEND issues #5 and #14 (CALLHOME and simulated data); nothing documents the scorer of AMI Table VII, and this entry rests on the four AMI figures matching the 100 ms count."
+        "Official scorer (audit remediation 2026-11-28, audit/diarization/FINDINGS.md C1): the released metrics.py, the \"4. Evaluation\" step of the LS-EEND README, which states that AMI is scored without collar and without median filtering. It scores the saved predictions against 10 ms labels; the first author states in FS-EEND issue #5 (2023-10-26) that \"the finally reported DER is computed from the saved preds via metrics.py\". Intermediate metric, not official and not scored: the Lightning test step's test/preliminary_DER on 100 ms model frames gives 20.73583% (A) and 20.73583% (B). An earlier entry counted that number because it matched the paper; it was adopted after the results were known and is withdrawn. Resampling: the registered ffmpeg soxr conversion (the upstream EEND SoX conversion gives 20.65932% with the 100 ms metric)."
       ],
-      "status": "PASS",
+      "status": "MISMATCH",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -7912,8 +7938,8 @@
         "evidence/inputs/lseend-ami-manual-full.json",
         "evidence/inputs/lseend-ami-segment-conversion-full.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "verified_source_roster",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/lseend-native-dev/command.json",
         ".artifacts/outputs/lseend-native-independent-dev/command.json"
@@ -8006,9 +8032,9 @@
         ".artifacts/outputs/lseend-native-independent-dev"
       ],
       "protocol_notes": [
-        "DER printed by the unmodified official Lightning test program (test/preliminary_DER, labels subsampled to the 100 ms model frames, collar 0, no median filter) on 18 raw recordings in each installation. The released post-hoc metrics.py compares the same decisions with 10 ms labels and gives 21.56797%, which is why the earlier entry was 21.57%. The authors publish no 8 kHz resampling recipe: the registered ffmpeg soxr conversion is used, and the upstream EEND SoX conversion gives 20.77505% with the same official metric (evidence/inputs/lseend-frame-rescore-*.json). Caveat: the authors name metrics.py as their final scorer in FS-EEND issues #5 and #14 (CALLHOME and simulated data); nothing documents the scorer of AMI Table VII, and this entry rests on the four AMI figures matching the 100 ms count."
+        "Official scorer (audit remediation 2026-11-28, audit/diarization/FINDINGS.md C1): the released metrics.py, the \"4. Evaluation\" step of the LS-EEND README, which states that AMI is scored without collar and without median filtering. It scores the saved predictions against 10 ms labels; the first author states in FS-EEND issue #5 (2023-10-26) that \"the finally reported DER is computed from the saved preds via metrics.py\". Intermediate metric, not official and not scored: the Lightning test step's test/preliminary_DER on 100 ms model frames gives 21.05095% (A) and 21.05095% (B). An earlier entry counted that number because it matched the paper; it was adopted after the results were known and is withdrawn. Resampling: the registered ffmpeg soxr conversion (the upstream EEND SoX conversion gives 20.77505% with the 100 ms metric)."
       ],
-      "status": "PASS",
+      "status": "MISMATCH",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -8037,8 +8063,8 @@
         "evidence/inputs/lseend-ami-manual-full.json",
         "evidence/inputs/lseend-ami-segment-conversion-full.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "verified_source_roster",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "mixed headsets, 8 kHz, oracle SAD",
@@ -8071,9 +8097,9 @@
         ".artifacts/outputs/lseend-native-independent-test-oracle-sad"
       ],
       "protocol_notes": [
-        "Table VII. The release's sad_func, which runs only on 100 ms labels, applied to the complete-split posteriors; errors counted by the release's report_diarization_error on the same frames as the official test metric: 51154/307164 = 16.65364% in both installations. NIST md-eval-22 and pyannote.metrics give identical counts. The published raw-minus-SAD difference 4.10 agrees with this count (4.08) and not with the released 10 ms metrics.py (3.62), which gives 17.59739%. No unmodified official program prints an oracle-SAD DER and the author 8 kHz resampling recipe is unpublished: judgment-dependent, like the two raw AMI entries."
+        "Table VII oracle SAD. Official scorer: the released metrics.py on the oracle-SAD decisions, 10 ms labels (audit remediation 2026-11-28, audit/diarization/FINDINGS.md C1). The decisions come from the release's sad_post_process.py with the local load-compatibility patch (label = label[::subsampling], sad_post_process.py:61), which changes the label resolution the SAD function sees; this condition is therefore not an unmodified official run either way. Withdrawn, not scored: a 100 ms count composed from official functions gives 16.65364% (A) and 16.65364% (B); it was adopted after the results were known."
       ],
-      "status": "PASS",
+      "status": "MISMATCH",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -8138,7 +8164,7 @@
         ".artifacts/outputs/lseend-native-independent-dev-oracle-sad"
       ],
       "protocol_notes": [
-        "Table VII. The release's sad_func, which runs only on 100 ms labels, applied to the complete-split posteriors; errors counted by the release's report_diarization_error on the same frames as the official test metric: 53165/315696 = 16.84057% in both installations. NIST md-eval-22 and pyannote.metrics give identical counts. The published raw-minus-SAD difference 4.23 agrees with this count (4.21) and not with the released 10 ms metrics.py (3.65), which gives 17.92184%. No unmodified official program prints an oracle-SAD DER and the author 8 kHz resampling recipe is unpublished: judgment-dependent, like the two raw AMI entries. The tolerance allows 53163.2 errors."
+        "Table VII oracle SAD. Official scorer: the released metrics.py on the oracle-SAD decisions, 10 ms labels (audit remediation 2026-11-28, audit/diarization/FINDINGS.md C1). The decisions come from the release's sad_post_process.py with the local load-compatibility patch (label = label[::subsampling], sad_post_process.py:61), which changes the label resolution the SAD function sees; this condition is therefore not an unmodified official run either way. Withdrawn, not scored: a 100 ms count composed from official functions gives 16.84057% (A) and 16.84057% (B); it was adopted after the results were known."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
@@ -8812,8 +8838,8 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "verified_source_roster",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-independent-sdm-3/command.json"
       ],
@@ -8850,8 +8876,10 @@
         ".artifacts/outputs/diarizen-gpu-batch4-sdm",
         ".artifacts/outputs/diarizen-independent-sdm-3"
       ],
-      "protocol_notes": [],
-      "status": "PASS",
+      "protocol_notes": [
+        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -8873,8 +8901,8 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "verified_source_roster",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-v2-independent-sdm/command.json",
         ".artifacts/outputs/diarizen-v2-sdm/command.json"
@@ -8924,8 +8952,10 @@
         ".artifacts/outputs/diarizen-v2-sdm",
         ".artifacts/outputs/diarizen-v2-independent-sdm"
       ],
-      "protocol_notes": [],
-      "status": "PASS",
+      "protocol_notes": [
+        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -8946,8 +8976,8 @@
       "dataset_evidence": [
         "evidence/inputs/diarizen-alimeeting-pair.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-alimeeting/command.json",
         ".artifacts/outputs/diarizen-independent-alimeeting/command.json"
@@ -8996,8 +9026,10 @@
         ".artifacts/outputs/diarizen-alimeeting",
         ".artifacts/outputs/diarizen-independent-alimeeting"
       ],
-      "protocol_notes": [],
-      "status": "PASS",
+      "protocol_notes": [
+        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9018,8 +9050,8 @@
       "dataset_evidence": [
         "evidence/inputs/diarizen-alimeeting-pair.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-v2-alimeeting/command.json",
         ".artifacts/outputs/diarizen-v2-independent-alimeeting/command.json"
@@ -9068,8 +9100,10 @@
         ".artifacts/outputs/diarizen-v2-alimeeting",
         ".artifacts/outputs/diarizen-v2-independent-alimeeting"
       ],
-      "protocol_notes": [],
-      "status": "PASS",
+      "protocol_notes": [
+        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9153,7 +9187,7 @@
         ".artifacts/outputs/diarizen-independent-aishell4"
       ],
       "protocol_notes": [
-        "The authors' SoX mono conversion seeds its dither from the clock. The first conversion gave 9.82409% and the independent conversion 9.98412%. Registered fixed-seed conversion (sox -R): 9.93941% in the first installation, outside the tolerance, so the independent run was not started."
+        "The authors' SoX mono conversion seeds its dither from the clock. The first conversion gave 9.82409% and the independent conversion 9.98412%. Registered fixed-seed conversion (sox -R): 9.93941% in the first installation, outside the tolerance, so the independent run was not started. README conversion repeated 8 times on L_R004S02C01 (other 19 meetings from the first run): corpus DER 9.97 (5 speakers), 9.83 (6 speakers), 9.97 (5 speakers), 9.82 (6 speakers), 9.82 (6 speakers), 9.82 (6 speakers), 9.83 (6 speakers), 9.97 (5 speakers); 5 of 8 inside 9.8 +- 0.10. No draw is selected."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
@@ -9183,10 +9217,10 @@
         "evidence/inputs/diarizen-v2-embedding-render-control.json"
       ],
       "dataset_verification": "verified_source_roster",
-      "protocol_verification": "verified",
+      "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/diarizen-v2-aishell4-soxr/command.json",
-        ".artifacts/outputs/diarizen-v2-independent-aishell4-soxr/command.json"
+        ".artifacts/outputs/diarizen-v2-aishell4-sox/command.json",
+        ".artifacts/outputs/diarizen-v2-independent-aishell4/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 4-speaker overlap",
@@ -9199,34 +9233,28 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2/blob/027b3e221b9d81dce2be794084f1dbd3ba2da403/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-v2-aishell4-soxr/command.json": {
-            "sha256": "cc7a7b8ce042bb6e58d30dc0d4fd640286c5fffdc59ed7307fb520dc6bce7248",
+          ".artifacts/outputs/diarizen-v2-aishell4-sox/command.json": {
+            "sha256": "b69753b1b2e1ee9f682beb10501332dd5980c387baa37333581fa24070dde8f8",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "aishell4",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-aishell4-soxr",
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-aishell4-sox",
               "--diarizen-batch",
-              "4",
-              "--sox-repeatable",
-              "--share-identical-mono",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr"
+              "4"
             ]
           },
-          ".artifacts/outputs/diarizen-v2-independent-aishell4-soxr/command.json": {
-            "sha256": "c059ac39358f1e026a81e47e0a7f887c6456c20e9cdee584bf523e46eacaab6b",
+          ".artifacts/outputs/diarizen-v2-independent-aishell4/command.json": {
+            "sha256": "8608ac477069f04a56872e6d9a173f9302dd8d40736b3ec7c389e4a7401685b8",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "aishell4",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-aishell4-soxr",
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-aishell4",
               "--diarizen-batch",
-              "4",
-              "--sox-repeatable",
-              "--share-identical-mono",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr"
+              "4"
             ]
           }
         }
@@ -9241,13 +9269,13 @@
         "evidence/inputs/diarizen-v2-embedding-render-control.json": "bae16409e48a0326f781109c39f4e72d2c65508116dee2466dacc346e0766043"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-v2-aishell4-soxr",
-        ".artifacts/outputs/diarizen-v2-independent-aishell4-soxr"
+        ".artifacts/outputs/diarizen-v2-aishell4-sox",
+        ".artifacts/outputs/diarizen-v2-independent-aishell4"
       ],
       "protocol_notes": [
-        "The authors' SoX mono conversion seeds its dither from the clock. The first conversion gave 10.01137% and the independent conversion 9.90600%. Registered fixed-seed conversion (sox -R): 10.05000% in the first installation and 10.05000% in the independent installation, each converting to byte-identical mono PCM. This pair is inside the tolerance and is the scored pair; the clock-seeded independent conversion above remains outside it, because one meeting (L_R004S02C01) changes its speaker count with the dither."
+        "The authors' SoX mono conversion seeds its dither from the clock. The first conversion gave 10.01137% and the independent conversion 9.90600%. Registered fixed-seed conversion (sox -R): 10.05000% in the first installation and 10.05000% in the independent installation, each converting to byte-identical mono PCM. Not scored (audit remediation 2026-11-28, audit/machinery/FINDINGS.md M3): the fixed seed is not the authors' command and was registered after both checkpoints' clock-seeded independent runs had failed; the scored pair is the clock-seeded conversion of the README command. README conversion repeated 8 times on L_R004S02C01 (other 19 meetings from the first run): corpus DER 10.02 (5 speakers), 9.86 (6 speakers), 10.01 (5 speakers), 9.87 (6 speakers), 9.87 (6 speakers), 9.87 (6 speakers), 9.87 (6 speakers), 10.01 (5 speakers); 3 of 8 inside 10.1 +- 0.10. No draw is selected."
       ],
-      "status": "PASS",
+      "status": "MISMATCH",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9269,8 +9297,8 @@
         "locks/nsf-audio.json",
         "locks/nsf-forced.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-independent-nsf/command.json",
         ".artifacts/outputs/diarizen-nsf/command.json"
@@ -9320,8 +9348,10 @@
         ".artifacts/outputs/diarizen-nsf",
         ".artifacts/outputs/diarizen-independent-nsf"
       ],
-      "protocol_notes": [],
-      "status": "PASS",
+      "protocol_notes": [
+        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9343,8 +9373,8 @@
         "locks/nsf-audio.json",
         "locks/nsf-forced.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-v2-independent-nsf/command.json",
         ".artifacts/outputs/diarizen-v2-nsf/command.json"
@@ -9394,8 +9424,10 @@
         ".artifacts/outputs/diarizen-v2-nsf",
         ".artifacts/outputs/diarizen-v2-independent-nsf"
       ],
-      "protocol_notes": [],
-      "status": "PASS",
+      "protocol_notes": [
+        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "RUNNING",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9418,8 +9450,8 @@
         "locks/msdwild-audio.json",
         "evidence/inputs/diarizen-native-minibatch-msdwild.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-independent-msdwild/command.json",
         ".artifacts/outputs/diarizen-msdwild/command.json"
@@ -9470,8 +9502,10 @@
         ".artifacts/outputs/diarizen-msdwild",
         ".artifacts/outputs/diarizen-independent-msdwild"
       ],
-      "protocol_notes": [],
-      "status": "PASS",
+      "protocol_notes": [
+        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9494,8 +9528,8 @@
         "locks/msdwild-audio.json",
         "evidence/inputs/diarizen-native-minibatch-msdwild.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-v2-independent-msdwild/command.json",
         ".artifacts/outputs/diarizen-v2-msdwild/command.json"
@@ -9546,8 +9580,10 @@
         ".artifacts/outputs/diarizen-v2-msdwild",
         ".artifacts/outputs/diarizen-v2-independent-msdwild"
       ],
-      "protocol_notes": [],
-      "status": "PASS",
+      "protocol_notes": [
+        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9658,8 +9694,8 @@
         "evidence/inputs/diarizen-ramc-label-control-full.json",
         "evidence/inputs/diarizen-independent-ramc-label-control-full.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-independent-ramc/command.json",
         ".artifacts/outputs/diarizen-ramc/command.json"
@@ -9715,9 +9751,9 @@
         ".artifacts/outputs/diarizen-independent-ramc"
       ],
       "protocol_notes": [
-        "Scored against the two participants of each conversation, the publisher RTTM without its placeholder G00000000: the published frame targets of pyannote’s RAMC.SpeakerDiarization.Benchmark protocol and the per-file reference time of five BUT result tables equal this reference (evidence/inputs/ramc-official-reference-definition.json). The reference was identified from these author-published artifacts, not from a statement in the release. With the placeholder kept, the same outputs score 11.51613%, 11.51613%."
+        "RAMC reference definition unverified (audit remediation 2026-11-28). Scored against the dataset publisher RTTM, the corpus's own annotation, which keeps the placeholder G00000000. Not counted: against the two participants only (publisher RTTM without G00000000) the same outputs score 11.03924%, 11.03924% (A, B). That definition was registered after both references' scores were known (PROTOCOL.md \"RAMC reference definition\"). Its support, frame targets in aplaquet/IS2024-powerset-calibration (2024) and five BUT DiaPer result tables, comes from neither evaluated release, so the link to this release is inferred. Author confirmation is requested (research_baseline/AUTHOR_REQUESTS.md). Environment A two-participant reference control: 11.03924475% DER. Environment B two-participant reference control: 11.03924475% DER."
       ],
-      "status": "PASS",
+      "status": "PROTOCOL_UNVERIFIED",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9744,8 +9780,8 @@
         "evidence/inputs/diarizen-v2-ramc-label-control-full.json",
         "evidence/inputs/diarizen-v2-independent-ramc-label-control-full.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-v2-independent-ramc/command.json",
         ".artifacts/outputs/diarizen-v2-ramc/command.json"
@@ -9801,9 +9837,9 @@
         ".artifacts/outputs/diarizen-v2-independent-ramc"
       ],
       "protocol_notes": [
-        "Scored against the two participants of each conversation, the publisher RTTM without its placeholder G00000000: the published frame targets of pyannote’s RAMC.SpeakerDiarization.Benchmark protocol and the per-file reference time of five BUT result tables equal this reference (evidence/inputs/ramc-official-reference-definition.json). The reference was identified from these author-published artifacts, not from a statement in the release. With the placeholder kept, the same outputs score 11.47436%, 11.47436%."
+        "RAMC reference definition unverified (audit remediation 2026-11-28). Scored against the dataset publisher RTTM, the corpus's own annotation, which keeps the placeholder G00000000. Not counted: against the two participants only (publisher RTTM without G00000000) the same outputs score 10.99602%, 10.99602% (A, B). That definition was registered after both references' scores were known (PROTOCOL.md \"RAMC reference definition\"). Its support, frame targets in aplaquet/IS2024-powerset-calibration (2024) and five BUT DiaPer result tables, comes from neither evaluated release, so the link to this release is inferred. Author confirmation is requested (research_baseline/AUTHOR_REQUESTS.md). Environment A two-participant reference control: 10.99601712% DER. Environment B two-participant reference control: 10.99601712% DER."
       ],
-      "status": "PASS",
+      "status": "PROTOCOL_UNVERIFIED",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9825,8 +9861,8 @@
         "locks/voxconverse-audio.json",
         "locks/voxconverse-refs.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-independent-voxconverse/command.json",
         ".artifacts/outputs/diarizen-voxconverse/command.json"
@@ -9876,8 +9912,10 @@
         ".artifacts/outputs/diarizen-voxconverse",
         ".artifacts/outputs/diarizen-independent-voxconverse"
       ],
-      "protocol_notes": [],
-      "status": "PASS",
+      "protocol_notes": [
+        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9899,8 +9937,8 @@
         "locks/voxconverse-audio.json",
         "locks/voxconverse-refs.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
         ".artifacts/outputs/diarizen-v2-independent-voxconverse/command.json",
         ".artifacts/outputs/diarizen-v2-voxconverse/command.json"
@@ -9950,8 +9988,10 @@
         ".artifacts/outputs/diarizen-v2-voxconverse",
         ".artifacts/outputs/diarizen-v2-independent-voxconverse"
       ],
-      "protocol_notes": [],
-      "status": "PASS",
+      "protocol_notes": [
+        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "RUNNING",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -13068,7 +13108,7 @@
         "evidence/inputs/dixtral-lsmix-1-mask-history-full.json",
         "evidence/inputs/dixtral-lsmix-1-mask-encoder.json"
       ],
-      "dataset_verification": "verified",
+      "dataset_verification": "measured_not_independently_verified",
       "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
@@ -13260,7 +13300,7 @@
         "evidence/inputs/dixtral-lsmix-2-mask-history-full.json",
         "evidence/inputs/dixtral-lsmix-2-mask-decoding.json"
       ],
-      "dataset_verification": "verified",
+      "dataset_verification": "measured_not_independently_verified",
       "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
@@ -13317,8 +13357,8 @@
         "evidence/inputs/dixtral-lsmix-3-mask-history-full.json",
         "evidence/inputs/dixtral-lsmix-3-mask-decoding.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "Table 3, oracle diarization, target-speaker ASR",
@@ -13346,9 +13386,9 @@
         ".artifacts/outputs/dixtral-asr-torch210-lsmix-3-independent"
       ],
       "protocol_notes": [
-        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER. Uses the CUDA builds pinned by the authors. Earlier 2.8.0 runs are retained in separate output directories."
+        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER. Uses the CUDA builds pinned by the authors. Earlier 2.8.0 runs are retained in separate output directories. PROVISIONAL (independent audit 2026-11-28): The official decode launches torchrun with 8 processes (scripts/submit_slurm.sh) at per-device eval batch 2; one process decodes here (audit/asr/FINDINGS.md M6). Resolved only by the rank-by-rank control AND a real 8-process torchrun of the official data path (sampler, per-rank batches, padding, gather): rank emulation alone is not enough."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -13815,11 +13855,10 @@
         "evidence/inputs/dicow-ami-sdm-conditioning-full.json",
         "evidence/inputs/dicow-ami-sdm-oracle-ctc-native-all-emma-score.json",
         "evidence/inputs/dicow-emma-publication-history.json",
-        "evidence/inputs/dicow-ami-sdm-oracle-native-paired.json",
         "evidence/inputs/dicow-ami-sdm-oracle-ctc-native-all-emma-meeteval-043.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "verified_source_roster",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -13841,7 +13880,6 @@
         "evidence/inputs/dicow-ami-sdm-conditioning-full.json": "346f6bc87a7001c1a8afb135229114cd14b358a5e986b85f3e1ce60a72a6244f",
         "evidence/inputs/dicow-ami-sdm-oracle-ctc-native-all-emma-score.json": "02e264641003f0d8e8234ddea675482bf4047d32992bd6d562fedcf068996b5c",
         "evidence/inputs/dicow-emma-publication-history.json": "03527562023b1fb7c41ae1644ece0bed334da6e9200506bb2ed72ffa56265866",
-        "evidence/inputs/dicow-ami-sdm-oracle-native-paired.json": "ce604cb7af5ba588eab010a1a7bb753b5495a5bf3d9508008671b841ddbb2339",
         "evidence/inputs/dicow-ami-sdm-oracle-ctc-native-all-emma-meeteval-043.json": "73e3032a115f8a812badc12095d4867f62321845be8374f8ced19706aa6d7252"
       },
       "run_evidence": [
@@ -13849,9 +13887,9 @@
         ".artifacts/outputs/dicow-independent-ami-sdm-oracle-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 14.430041724617524, B 14.430041724617524 (dicow-ami-sdm-oracle-ctc-native, dicow-independent-ami-sdm-oracle-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -13875,7 +13913,6 @@
         "evidence/inputs/dicow-ami-sdm-conditioning-full.json",
         "evidence/inputs/dicow-ami-sdm-diar-direct-ctc-native-all-emma-score.json",
         "evidence/inputs/dicow-emma-publication-history.json",
-        "evidence/inputs/dicow-ami-sdm-diar-direct-native-paired.json",
         "evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json",
         "evidence/inputs/dicow-direct-predicted-ids.json",
         "evidence/inputs/dicow-diar-scripts-at-submission.json",
@@ -13885,8 +13922,8 @@
         "evidence/inputs/dicow-direct-sdm-primary-full.json",
         "evidence/inputs/dicow-direct-sdm-independent-full.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "verified_source_roster",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
@@ -13910,7 +13947,6 @@
         "evidence/inputs/dicow-ami-sdm-conditioning-full.json": "346f6bc87a7001c1a8afb135229114cd14b358a5e986b85f3e1ce60a72a6244f",
         "evidence/inputs/dicow-ami-sdm-diar-direct-ctc-native-all-emma-score.json": "b665678c96a2732cecef4fdf5981a31c45eb5c980052cac22dcca971cfc31e72",
         "evidence/inputs/dicow-emma-publication-history.json": "03527562023b1fb7c41ae1644ece0bed334da6e9200506bb2ed72ffa56265866",
-        "evidence/inputs/dicow-ami-sdm-diar-direct-native-paired.json": "5019455290e5a58fff866ea043b7e676461e45de3499474df244e71aabf5a6f9",
         "evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json": "d4d80b162c8272f3c4c376f6ce230958641eab2a0abbc37389abfc4255c80445",
         "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
         "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
@@ -13925,9 +13961,9 @@
         ".artifacts/outputs/dicow-independent-ami-sdm-diar-direct-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 18.581363004172463, B 18.581363004172463 (dicow-ami-sdm-diar-direct-ctc-native, dicow-independent-ami-sdm-diar-direct-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -13949,11 +13985,10 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json",
         "evidence/inputs/dicow-emma-publication-history.json",
-        "evidence/inputs/dicow-ami-ihm-oracle-native-paired.json",
         "evidence/inputs/dicow-ami-ihm-oracle-ctc-native-all-emma-meeteval-043.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -13973,7 +14008,6 @@
         "locks/ami-audio.json": "a5b7a34ad862497a1955910989acd0527dfda07a916a1189f7bb249917291c55",
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239",
         "evidence/inputs/dicow-emma-publication-history.json": "03527562023b1fb7c41ae1644ece0bed334da6e9200506bb2ed72ffa56265866",
-        "evidence/inputs/dicow-ami-ihm-oracle-native-paired.json": "ede8f4834b42bb7110aa582ecd687e05e75c75bf61a01ee16453f40825a7acb3",
         "evidence/inputs/dicow-ami-ihm-oracle-ctc-native-all-emma-meeteval-043.json": "42142d735443e48913e94680a885232153bba2f7e061786a7afabfea6514b8b8"
       },
       "run_evidence": [
@@ -13981,9 +14015,9 @@
         ".artifacts/outputs/dicow-independent-ami-ihm-oracle-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 10.983031988873435, B 10.983031988873435 (dicow-ami-ihm-oracle-ctc-native, dicow-independent-ami-ihm-oracle-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14005,14 +14039,13 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json",
         "evidence/inputs/dicow-emma-publication-history.json",
-        "evidence/inputs/dicow-ami-ihm-diar-direct-native-paired.json",
         "evidence/inputs/dicow-direct-predicted-ids.json",
         "evidence/inputs/dicow-diar-scripts-at-submission.json",
         "evidence/inputs/dicow-direct-predicted-roster.json",
         "evidence/inputs/dicow-ihm-direct-diarization-pair.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
@@ -14034,7 +14067,6 @@
         "locks/ami-audio.json": "a5b7a34ad862497a1955910989acd0527dfda07a916a1189f7bb249917291c55",
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239",
         "evidence/inputs/dicow-emma-publication-history.json": "03527562023b1fb7c41ae1644ece0bed334da6e9200506bb2ed72ffa56265866",
-        "evidence/inputs/dicow-ami-ihm-diar-direct-native-paired.json": "ccb83afde04ae2455728a65953f28eb2054094d1c6a74f57bc64a538eb70828e",
         "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
         "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
         "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870",
@@ -14045,9 +14077,9 @@
         ".artifacts/outputs/dicow-independent-ami-ihm-diar-direct-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 15.255632823365787, B 15.255632823365787 (dicow-ami-ihm-diar-direct-ctc-native, dicow-independent-ami-ihm-diar-direct-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14092,7 +14124,7 @@
       },
       "run_evidence": [],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. Modified-tree measurement, history only (not the baseline path): A None, B None (dicow-nsf-oracle-ctc, no B folder)."
       ],
       "status": "PARTIAL",
       "previous_status": "NOT_STARTED",
@@ -14147,7 +14179,7 @@
       },
       "run_evidence": [],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. Modified-tree measurement, history only (not the baseline path): A None, B None (dicow-nsf-diar-ctc, no B folder)."
       ],
       "status": "NOT_STARTED",
       "previous_status": "NOT_STARTED",
@@ -14170,8 +14202,8 @@
       "dataset_evidence": [
         "locks/librispeechmix-test.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -14196,9 +14228,9 @@
         ".artifacts/outputs/dicow-independent-lsmix-1-oracle-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown."
+        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 1.6962873710369757, B 1.6962873710369757 (dicow-lsmix-1-oracle-ctc-native, dicow-independent-lsmix-1-oracle-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14222,8 +14254,8 @@
         "evidence/inputs/dicow-diar-scripts-at-submission.json",
         "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
@@ -14253,9 +14285,9 @@
         ".artifacts/outputs/dicow-independent-lsmix-1-diar-direct-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown."
+        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 1.7734769184426538, B 1.7734769184426538 (dicow-lsmix-1-diar-direct-ctc-native, dicow-independent-lsmix-1-diar-direct-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14276,8 +14308,8 @@
       "dataset_evidence": [
         "locks/librispeechmix-test.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -14302,9 +14334,9 @@
         ".artifacts/outputs/dicow-independent-lsmix-2-oracle-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown."
+        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 2.1443632803674975, B 2.1443632803674975 (dicow-lsmix-2-oracle-ctc-native, dicow-independent-lsmix-2-oracle-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14328,8 +14360,8 @@
         "evidence/inputs/dicow-diar-scripts-at-submission.json",
         "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
@@ -14359,9 +14391,9 @@
         ".artifacts/outputs/dicow-independent-lsmix-2-diar-direct-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown."
+        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 3.0885232321710974, B 3.0885232321710974 (dicow-lsmix-2-diar-direct-ctc-native, dicow-independent-lsmix-2-diar-direct-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14382,8 +14414,8 @@
       "dataset_evidence": [
         "locks/librispeechmix-test.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -14408,9 +14440,9 @@
         ".artifacts/outputs/dicow-independent-lsmix-3-oracle-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown."
+        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 3.2934206893089337, B 3.2934206893089337 (dicow-lsmix-3-oracle-ctc-native, dicow-independent-lsmix-3-oracle-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14460,13 +14492,16 @@
         "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
         "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
-      "run_evidence": [],
-      "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown."
+      "run_evidence": [
+        ".artifacts/outputs/dicow-lsmix-3-diar-direct-ctc-native",
+        ".artifacts/outputs/dicow-independent-lsmix-3-diar-direct-native"
       ],
-      "status": "NOT_STARTED",
+      "protocol_notes": [
+        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 21.705324196099102, B 21.705324196099102 (dicow-lsmix-3-diar-direct-ctc-native, dicow-independent-lsmix-3-diar-direct-native)."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "NOT_STARTED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",
@@ -14485,8 +14520,8 @@
       "dataset_evidence": [
         "locks/librimix-test.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -14511,9 +14546,9 @@
         ".artifacts/outputs/dicow-independent-libri2-both-oracle-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 9.69319697643397, B 9.69319697643397 (dicow-libri2-both-oracle-ctc-native, dicow-independent-libri2-both-oracle-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14564,14 +14599,15 @@
         "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-libri2-both-diar-direct-ctc-native"
+        ".artifacts/outputs/dicow-libri2-both-diar-direct-ctc-native",
+        ".artifacts/outputs/dicow-independent-libri2-both-diar-direct-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 9.673632725655848, B 9.673632725655848 (dicow-libri2-both-diar-direct-ctc-native, dicow-independent-libri2-both-diar-direct-native)."
       ],
-      "status": "PARTIAL",
+      "status": "PROVISIONAL",
       "previous_status": "NOT_STARTED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",
@@ -14590,8 +14626,8 @@
       "dataset_evidence": [
         "locks/librimix-test.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -14616,9 +14652,9 @@
         ".artifacts/outputs/dicow-independent-libri2-clean-oracle-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 3.75811471765229, B 3.75811471765229 (dicow-libri2-clean-oracle-ctc-native, dicow-independent-libri2-clean-oracle-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14642,8 +14678,8 @@
         "evidence/inputs/dicow-diar-scripts-at-submission.json",
         "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
@@ -14673,9 +14709,9 @@
         ".artifacts/outputs/dicow-independent-libri2-clean-diar-direct-native"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 3.452200978212539, B 3.452200978212539 (dicow-libri2-clean-diar-direct-ctc-native, dicow-independent-libri2-clean-diar-direct-native)."
       ],
-      "status": "PASS",
+      "status": "PROVISIONAL",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14719,9 +14755,9 @@
       },
       "run_evidence": [],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. Modified-tree measurement, history only (not the baseline path): A None, B None (dicow-libri3-both-oracle-ctc, no B folder)."
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": false,
       "metrics": {
@@ -14773,7 +14809,7 @@
       },
       "run_evidence": [],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+        "Training repository beam=5 CTC=0.2. Modified-tree measurement, history only (not the baseline path): A None, B None (dicow-libri3-both-diar-ctc, no B folder)."
       ],
       "status": "NOT_STARTED",
       "previous_status": "NOT_STARTED",
@@ -14817,13 +14853,16 @@
       "dataset_evidence_sha256": {
         "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5"
       },
-      "run_evidence": [],
-      "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+      "run_evidence": [
+        ".artifacts/outputs/dicow-libri3-clean-oracle-ctc-native",
+        ".artifacts/outputs/dicow-independent-libri3-clean-oracle-native"
       ],
-      "status": "NOT_STARTED",
+      "protocol_notes": [
+        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 16.031845239901212, B 16.031845239901212 (dicow-libri3-clean-oracle-ctc-native, dicow-independent-libri3-clean-oracle-native)."
+      ],
+      "status": "PROVISIONAL",
       "previous_status": "NOT_STARTED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",
@@ -14871,11 +14910,13 @@
         "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
         "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
-      "run_evidence": [],
-      "protocol_notes": [
-        "Training repository beam=5 CTC=0.2."
+      "run_evidence": [
+        ".artifacts/outputs/dicow-libri3-clean-diar-direct-ctc-native"
       ],
-      "status": "NOT_STARTED",
+      "protocol_notes": [
+        "Training repository beam=5 CTC=0.2. Modified-tree measurement, history only (not the baseline path): A 31.564288184857734, B None (dicow-libri3-clean-diar-direct-ctc-native, no B folder)."
+      ],
+      "status": "PARTIAL",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": false,
       "metrics": {

@@ -1,0 +1,37 @@
+ok    [approved] runner {}
+FAIL  [approved] community: scripts {"scripts": 15, "changed": ["tools/acceptance_test.py"]}
+ok    [approved] community: lock files {"locks": 2, "changed": []}
+ok    [approved] verification evidence: fresh_sample files {"files": 1, "problems": []}
+FAIL  [approved] verification evidence: reuse files {"files": 1, "problems": ["reuse log not bound to the current tools: evidence/inputs/reproduce-baselines-reuse-20261129-0105.log (changed since: ['tools/acceptance_test.py'])"]}
+ok    [approved] verification evidence: restored_inputs files {"files": 1, "problems": []}
+ok    [approved] verification evidence: fresh sample content fresh-sample-check-20261129-0007.json {"problems": []}
+ok    [approved] community: source tree src/community @ a1ed3bb0 {"head": "a1ed3bb0440d", "edited": [], "documented_patches": {}, "unexplained": []}
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/baseline/tools/acceptance_test.py", line 467, in <module>
+    commit = frozen['baselines'][model]['source']['commit']
+             ~~~~~~~~~~~~~~~~~~~^^^^^^^
+KeyError: 'diarizen'
+Command exited with non-zero status 1
+	Command being timed: "python3 -I tools/acceptance_test.py"
+	User time (seconds): 0.02
+	System time (seconds): 0.00
+	Percent of CPU this job got: 96%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.03
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 21940
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 3555
+	Voluntary context switches: 9
+	Involuntary context switches: 1
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

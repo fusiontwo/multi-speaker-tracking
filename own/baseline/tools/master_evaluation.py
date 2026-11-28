@@ -167,6 +167,8 @@ def evaluate(rows,root):
         if legacy=={'FULLY_REPRODUCED'}:
             assert independent
             status='PASS'
+        elif legacy<={'FULLY_REPRODUCED','PROVISIONAL'}:  # independent audit 2026-11-28: inside tolerance, equivalence not shown
+            status='PROVISIONAL'
         elif 'BLOCKED' in legacy:
             status='BLOCKED'
         elif 'PROTOCOL_UNVERIFIED' in legacy or 'AWAITING_NATIVE_BENCHMARK' in legacy:

@@ -1,0 +1,47 @@
+command line (run on 2026 Nov 28 at 23:05:33) Version: 22  /home/yereum/speech-official-XyMSS1/src/diarizen/dscore/scorelib/md-eval-22.pl -c 0 -r mdeval/community-benchmark-aishell4.ref.rttm -s mdeval/community-benchmark-aishell4.sys.rttm -u mdeval/community-benchmark-aishell4.uem
+
+Time-based metadata alignment
+
+Metadata evaluation parameters:
+    time-optimized metadata mapping
+        max gap between matching metadata events = 1 sec
+        max extent to match for SU's = 0.5 sec
+
+Speaker Diarization evaluation parameters:
+    The max time to extend no-score zones for NON-LEX exclusions is 0.5 sec
+    The no-score collar at SPEAKER boundaries is 0 sec
+
+Exclusion zones for evaluation and scoring are:
+                             -----MetaData-----        -----SpkrData-----
+     exclusion set name:     DEFAULT    DEFAULT        DEFAULT    DEFAULT
+     token type/subtype      no-eval   no-score        no-eval   no-score
+             (UEM)              X                         X
+         LEXEME/un-lex                    X                          
+        NON-LEX/breath                                              X
+        NON-LEX/cough                                               X
+        NON-LEX/laugh                                               X
+        NON-LEX/lipsmack                                            X
+        NON-LEX/other                                               X
+        NON-LEX/sneeze                                              X
+        NOSCORE/<na>            X         X               X         X
+ NO_RT_METADATA/<na>            X                                    
+             SU/unannotated               X                          
+
+*** Performance analysis for Speaker Diarization for ALL ***
+
+SCORED SPEAKER TIME =43565.359500 secs
+MISSED SPEAKER TIME =1931.173200 secs
+FALARM SPEAKER TIME =1647.161700 secs
+SPEAKER ERROR TIME =1515.155500 secs
+ OVERALL SPEAKER DIARIZATION ERROR = 11.69 percent of scored speaker time  `(ALL)
+---------------------------------------------
+ Speaker type confusion matrix -- speaker weighted
+  REF\SYS (count)      unknown               MISS              
+unknown                 110 /  94.8%          6 /   5.2%
+  FALSE ALARM             3 /   2.6%
+---------------------------------------------
+ Speaker type confusion matrix -- time weighted
+  REF\SYS (seconds)    unknown               MISS              
+unknown            41634.19 /  95.6%    1931.17 /   4.4%
+  FALSE ALARM       1647.16 /   3.8%
+---------------------------------------------

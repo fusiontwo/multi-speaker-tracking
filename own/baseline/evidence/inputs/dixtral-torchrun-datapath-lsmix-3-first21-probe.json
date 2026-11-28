@@ -1,0 +1,2069 @@
+{
+ "split": "lsmix-3",
+ "condition": "LibriSpeechMix 3 speakers",
+ "manifest": "/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz",
+ "manifest_sha256": "c7d475c689491cd41afd39c73ac18d76cba1ad4ba793111e8f0f71ad99681626",
+ "probe_first_cuts": 21,
+ "run_cutset": "/home/yereum/speech-official-XyMSS1/outputs/dixtral-torchrun-datapath/lsmix-3-first21-probe-20261128-234924/prefix.jsonl.gz",
+ "cuts": 21,
+ "target_speaker_items": 63,
+ "global_batches": 32,
+ "world_size": 8,
+ "per_device_eval_batch_size": 2,
+ "steps_per_rank": 4,
+ "started": "2026-11-28T23:49:23+0900",
+ "finished": "2026-11-28T23:49:46+0900",
+ "started_unix": 1795877363.9727623,
+ "finished_unix": 1795877386.9575324,
+ "tool": {
+  "check_py": "/home/yereum/proj/multi-speaker/own/baseline/tools/dixtral_torchrun_datapath/check.py",
+  "check_py_sha256": "dbb8e3d21438e083d92f9d5693d89f1fb036cc8fe2795fa5d4ed002bca6fc8d3",
+  "instrumented_main": "/home/yereum/proj/multi-speaker/own/baseline/tools/dixtral_torchrun_datapath/instrumented_main.py",
+  "instrumented_main_sha256": "cc8d32223490c40094b8353828baaaf274e0de5b159adad6fb290508a2914f01",
+  "control_tool": "/home/yereum/proj/multi-speaker/own/baseline/tools/dixtral_launcher_control.py",
+  "control_tool_sha256": "c4685bfc9a1922b3093aef5ff8e4baf413881454e987e81ab67c6e7a060c97b9",
+  "recipe_sha256": "828a101df3a82fc64ede2d1c6108bdfd602acf908a96702569a1b2465877d142",
+  "work": "/home/yereum/speech-official-XyMSS1/outputs/dixtral-torchrun-datapath/lsmix-3-first21-probe-20261128-234924"
+ },
+ "runtime": {
+  "python": "/dev/shm/dixtral-torch210-1000/venv/bin/python",
+  "torchrun": "/dev/shm/dixtral-torch210-1000/venv/bin/torchrun",
+  "packages": {
+   "transformers/trainer.py": {
+    "sha256": "e7eea50a3c7d8b1703625d2d18aa0bf050d71cb1f3b3be613ee61db866afee91",
+    "same_as_env_dixtral_gpu": true
+   },
+   "transformers/trainer_seq2seq.py": {
+    "sha256": "fc6b0eb841fda4663825ff20a6b1292e71ff8ad538f22cf597f244ef6dba5264",
+    "same_as_env_dixtral_gpu": true
+   },
+   "transformers/trainer_pt_utils.py": {
+    "sha256": "c40de04d01e6e1a201dcd691092aa4399a27ede1d654f31d65b11c2bcb9e6512",
+    "same_as_env_dixtral_gpu": true
+   },
+   "transformers/training_args.py": {
+    "sha256": "d9aa07fe3d38b1e9d5dac822f21a6012361865d5b55904eb5edc65d46a410e5d",
+    "same_as_env_dixtral_gpu": true
+   },
+   "transformers/tokenization_mistral_common.py": {
+    "sha256": "a2fcc8a99db9776a2c7b80e93d7ee8e58b5e5549cfaff77eff06a5ae4309bbd5",
+    "same_as_env_dixtral_gpu": true
+   },
+   "accelerate/data_loader.py": {
+    "sha256": "3d4bcd8ecc6b8185f1bcf3aa02b4696004c5adb782eeb5f306940eb8326e67f5",
+    "same_as_env_dixtral_gpu": true
+   },
+   "accelerate/accelerator.py": {
+    "sha256": "46aeb4b1fb64be3a6206504b7e1bd696f5ee1857d25f004b108a9e1c40ab0108",
+    "same_as_env_dixtral_gpu": true
+   },
+   "accelerate/utils/operations.py": {
+    "sha256": "f384a95f02ac6cd1c778f6e82fd814a8ae9b039be8d24c87fe02c07709f313fb",
+    "same_as_env_dixtral_gpu": true
+   },
+   "accelerate/state.py": {
+    "sha256": "36904a650027d45b2b5550b48ffb3f26872b55af9758f400c70a20e9cc0dbf0e",
+    "same_as_env_dixtral_gpu": true
+   }
+  },
+  "official_tree_before": {
+   "commit": "5f5a57f1b99cea3d5cb3bedd80f0efd470b0e453",
+   "porcelain": [],
+   "src_configs_clean": true
+  },
+  "official_tree_after": {
+   "commit": "5f5a57f1b99cea3d5cb3bedd80f0efd470b0e453",
+   "porcelain": [],
+   "src_configs_clean": true
+  },
+  "torchrun_argv": [
+   "nice",
+   "-n",
+   "10",
+   "/dev/shm/dixtral-torch210-1000/venv/bin/torchrun",
+   "--standalone",
+   "--nnodes=1",
+   "--nproc-per-node=8",
+   "--log-dir",
+   "/home/yereum/speech-official-XyMSS1/outputs/dixtral-torchrun-datapath/lsmix-3-first21-probe-20261128-234924/torchrun-8/torchrun-logs",
+   "--redirects",
+   "3",
+   "/home/yereum/proj/multi-speaker/own/baseline/tools/dixtral_torchrun_datapath/instrumented_main.py",
+   "+decode=qa_ft",
+   "model.dixtral_base_model=/home/yereum/speech-official-XyMSS1/models/dixtral",
+   "model.dixtral_load_fddt_from=null",
+   "+model.skip_reinit=true",
+   "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dixtral-torchrun-datapath/lsmix-3-first21-probe-20261128-234924/prefix.jsonl.gz]",
+   "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dixtral-torchrun-datapath/lsmix-3-first21-probe-20261128-234924/prefix.jsonl.gz]",
+   "training.save_visualizations=false",
+   "+training.report_to=[]",
+   "+training.use_cpu=true",
+   "training.output_dir=/home/yereum/speech-official-XyMSS1/outputs/dixtral-torchrun-datapath/lsmix-3-first21-probe-20261128-234924/torchrun-8/decode",
+   "hydra.run.dir=/home/yereum/speech-official-XyMSS1/outputs/dixtral-torchrun-datapath/lsmix-3-first21-probe-20261128-234924/torchrun-8/hydra"
+  ],
+  "real_rank_view": {
+   "rank": 0,
+   "world_size": 8,
+   "process_index": 0,
+   "distributed_type": "DistributedType.MULTI_CPU",
+   "num_processes": 8,
+   "backend": "gloo",
+   "trainer_eval_sampler": "NoneType",
+   "dataloader_class": "DataLoaderShard",
+   "batch_sampler_class": "BatchSamplerShard",
+   "inner_batch_sampler_class": "BatchSampler",
+   "inner_sampler_class": "SequentialSampler",
+   "shard": {
+    "num_processes": 8,
+    "process_index": 0,
+    "even_batches": true,
+    "split_batches": false,
+    "drop_last": false,
+    "batch_size": 2
+   },
+   "accelerator": {
+    "even_batches": true,
+    "split_batches": false,
+    "dispatch_batches": null,
+    "use_seedable_sampler": true,
+    "device_placement": true
+   },
+   "dataset_class": "LhotseLongFormDataset",
+   "dataset_length": 63,
+   "len_dataloader": 4,
+   "total_batch_size": 16,
+   "num_workers": 1,
+   "prefetch_factor": 1,
+   "eval_batch_size": 2,
+   "eval_accumulation_steps": 1,
+   "ddp_timeout": 1800,
+   "tokenizer_class": "MistralCommonTokenizer",
+   "tokenizer_padding_side": "left",
+   "tokenizer_pad_token_id": 11
+  },
+  "real_rank_views": [
+   {
+    "rank": 0,
+    "process_index": 0,
+    "backend": "gloo",
+    "batches": 4,
+    "len_dataloader": 4
+   },
+   {
+    "rank": 1,
+    "process_index": 1,
+    "backend": "gloo",
+    "batches": 4,
+    "len_dataloader": 4
+   },
+   {
+    "rank": 2,
+    "process_index": 2,
+    "backend": "gloo",
+    "batches": 4,
+    "len_dataloader": 4
+   },
+   {
+    "rank": 3,
+    "process_index": 3,
+    "backend": "gloo",
+    "batches": 4,
+    "len_dataloader": 4
+   },
+   {
+    "rank": 4,
+    "process_index": 4,
+    "backend": "gloo",
+    "batches": 4,
+    "len_dataloader": 4
+   },
+   {
+    "rank": 5,
+    "process_index": 5,
+    "backend": "gloo",
+    "batches": 4,
+    "len_dataloader": 4
+   },
+   {
+    "rank": 6,
+    "process_index": 6,
+    "backend": "gloo",
+    "batches": 4,
+    "len_dataloader": 4
+   },
+   {
+    "rank": 7,
+    "process_index": 7,
+    "backend": "gloo",
+    "batches": 4,
+    "len_dataloader": 4
+   }
+  ],
+  "control_view": {
+   "rank": 0,
+   "world_size": 1,
+   "process_index": 0,
+   "distributed_type": "DistributedType.NO",
+   "num_processes": 1,
+   "backend": null,
+   "trainer_eval_sampler": "SequentialSampler",
+   "dataloader_class": "DataLoaderShard",
+   "batch_sampler_class": "BatchSampler",
+   "inner_batch_sampler_class": "BatchSampler",
+   "inner_sampler_class": "SequentialSampler",
+   "shard": {
+    "num_processes": null,
+    "process_index": null,
+    "even_batches": null,
+    "split_batches": null,
+    "drop_last": false,
+    "batch_size": 2
+   },
+   "accelerator": {
+    "even_batches": true,
+    "split_batches": false,
+    "dispatch_batches": null,
+    "use_seedable_sampler": true,
+    "device_placement": true
+   },
+   "dataset_class": "LhotseLongFormDataset",
+   "dataset_length": 12,
+   "len_dataloader": 6,
+   "total_batch_size": 2,
+   "num_workers": 1,
+   "prefetch_factor": 1,
+   "eval_batch_size": 2,
+   "eval_accumulation_steps": 1,
+   "ddp_timeout": 1800,
+   "tokenizer_class": "MistralCommonTokenizer",
+   "tokenizer_padding_side": "left",
+   "tokenizer_pad_token_id": 11
+  },
+  "exit": {
+   "real": {
+    "torchrun-8": {
+     "returncode": 0,
+     "seconds": 7.1
+    }
+   },
+   "control": {
+    "control-shard-0": {
+     "returncode": 0,
+     "seconds": 4.1
+    },
+    "control-shard-1": {
+     "returncode": 0,
+     "seconds": 4.9
+    },
+    "control-shard-2": {
+     "returncode": 0,
+     "seconds": 4.9
+    },
+    "control-shard-3": {
+     "returncode": 0,
+     "seconds": 4.9
+    },
+    "control-shard-4": {
+     "returncode": 0,
+     "seconds": 4.9
+    },
+    "control-shard-5": {
+     "returncode": 0,
+     "seconds": 4.8
+    },
+    "control-shard-6": {
+     "returncode": 0,
+     "seconds": 4.8
+    },
+    "control-shard-7": {
+     "returncode": 0,
+     "seconds": 4.8
+    }
+   }
+  },
+  "memory": {
+   "note": "pss = proportional set size summed over every launched process (ranks, DataLoader workers, torchrun agent); rss_sum double-counts pages shared between processes",
+   "available_at_start": 51883126784,
+   "single_process_tree": {
+    "pss": 890853376,
+    "rss_sum": 1729601536,
+    "max_process_rss": 1013686272,
+    "min_available": 50924867584,
+    "processes": 2
+   },
+   "estimate_for_8": 9052192409,
+   "torchrun_8": {
+    "pss": 5651987456,
+    "rss_sum": 12835856384,
+    "max_process_rss": 1086566400,
+    "min_available": 45943271424,
+    "processes": 17
+   },
+   "control_shards": {
+    "pss": 2982079488,
+    "rss_sum": 4769906688,
+    "max_process_rss": 1032708096,
+    "min_available": 48622297088,
+    "processes": 5
+   },
+   "pss_limit": 12000000000,
+   "min_available_limit": 16106127360
+  }
+ },
+ "code_facts": [
+  "src/train.py:140-145,283 (official 5f5a57f): eval datasets are LhotseLongFormDataset built by build_datasets; do_eval calls trainer.evaluate(eval_dataset=dict) with metric_key_prefix \"test\".",
+  "src/data/local_datasets.py:120-127,359-374: one dataset item per (cut, speaker); len = cumulative speaker count; item idx -> cut searchsorted(to_index_mapping), speaker = sorted speakers[local index].",
+  "src/data/local_datasets.py:438-443: each item carries idx = \"<cut.id>,<speaker>\"; features = the cut audio; stno_mask from the cut and speaker only.",
+  "src/data/collators.py:41-45,160-165: input_ids/attention_mask/labels are right-padded to the longest row of the batch (pad_token_id 11 / 0 / -100); padding therefore depends on the batch partner.",
+  "src/data/collators.py:166-170: idxs = tokenizer(\"<cut>,<speaker>\", padding=\"longest\"); MistralCommonTokenizer padding_side defaults to \"left\" (transformers/tokenization_mistral_common.py:205), observed \"left\" at runtime.",
+  "configs/base.yaml training: per_device_eval_batch_size 2, eval_accumulation_steps 1, dataloader_num_workers 1, dataloader_prefetch_factor 1, remove_unused_columns false, no accelerator_config (defaults).",
+  "transformers/trainer.py:1108-1111: _get_eval_sampler returns SequentialSampler if world_size <= 1, else None (the DataLoader then builds its default SequentialSampler).",
+  "transformers/trainer.py:1019-1037: DataLoader(batch_size=eval_batch_size, sampler, drop_last=dataloader_drop_last (False), collate_fn) is passed to accelerator.prepare.",
+  "transformers/trainer_pt_utils.py:1261-1287 + trainer.py:5220-5229: AcceleratorConfig defaults split_batches=False, dispatch_batches=None, even_batches=True, use_seedable_sampler=True -> DataLoaderConfiguration.",
+  "accelerate/data_loader.py:1092-1096: dispatch_batches None -> False for a map-style dataset; 1197-1234: with num_processes != 1 the batch sampler is wrapped in BatchSamplerShard(num_processes, process_index, even_batches).",
+  "accelerate/data_loader.py:218-234: BatchSamplerShard without split: rank p yields global batch idx when idx % num_processes == p, released once the round is complete.",
+  "accelerate/data_loader.py:236-262: even_batches tail: the last partial round is completed with batches cut from initial_data (the items of the first num_processes batches), in order, starting at item 0.",
+  "transformers/trainer_seq2seq.py:189: Seq2SeqTrainer.evaluate sets gather_function = accelerator.gather (\"We don't want to drop samples in general\"), so gather_for_metrics remainder truncation (accelerate/accelerator.py:2815-2833) is NOT used inside the evaluation loop; trainer.py:4509 resets it only after the loop.",
+  "transformers/trainer.py:4469-4480,4499-4503: per step labels (idxs) and generated tokens are padded across processes (dim 1, -100), gathered from all ranks (every rank receives everything) and concatenated on CPU.",
+  "accelerate/utils/operations.py:331-349: gather = all_gather_into_tensor (NCCL) or all_gather + cat (gloo); both concatenate in rank order, so gathered row i = step i//16, rank (i%16)//2, slot i%2.",
+  "src/utils/evaluation.py:286,299-319: only the main process aggregates; rows whose (cut_id, spk_id) was already seen are skipped (\"In DDP setup sampler can return the same session multiple times\"): the FIRST occurrence wins.",
+  "src/utils/evaluation.py:234-257,322-330: rank 0 alone writes wer/<session>/{tcp_wer_hyp,tc_orc_wer_hyp,ref}.json and all_session_wer.csv under <output_dir>/<prefix>/<step>; no per-rank files.",
+  "transformers/trainer_seq2seq.py:305-306,327: generate(synced_gpus=False) without DeepSpeed ZeRO-3/FSDP: ranks decode independently, no collective inside generate.",
+  "transformers/trainer.py:4378-4384 + accelerate/accelerator.py:1623: evaluation uses prepare_model(evaluation_mode=True), which does not wrap the model in DDP."
+ ],
+ "control_shards_written_by_control": {},
+ "a_batch_composition": {
+  "control_rule": "rank p decodes cut pairs p, p+8, ... (tools/dixtral_launcher_control.py:43,49); its single-process decode then pairs the shard's target-speaker items in order",
+  "real_rule_observed": "global batch g (consecutive pair of target-speaker items) on rank g % 8 at step g // 8",
+  "round_robin_of_item_pairs_holds": true,
+  "extra_batches": [
+   {
+    "rank": 7,
+    "step": 3,
+    "global_index": 31,
+    "kind": "completed_incomplete_batch",
+    "items": [
+     "test-clean-3mix-0030,8455",
+     "test-clean-3mix-0120,121"
+    ],
+    "natural": [
+     "test-clean-3mix-0030,8455"
+    ],
+    "same_composition_as_natural_batch": [],
+    "identical_inputs_to_natural_batch": false,
+    "items_already_decoded_elsewhere": [
+     "test-clean-3mix-0120,121"
+    ]
+   }
+  ],
+  "n_extra_batches": 1,
+  "per_rank": [
+   {
+    "rank": 0,
+    "real_batches": [
+     [
+      "test-clean-3mix-0120,121",
+      "test-clean-3mix-0120,1320"
+     ],
+     [
+      "test-clean-3mix-0076,1221",
+      "test-clean-3mix-0076,2830"
+     ],
+     [
+      "test-clean-3mix-0160,5683",
+      "test-clean-3mix-0035,1089"
+     ],
+     [
+      "test-clean-3mix-0031,1089",
+      "test-clean-3mix-0031,237"
+     ]
+    ],
+    "control_shard_batches": [
+     [
+      "test-clean-3mix-0120,121",
+      "test-clean-3mix-0120,1320"
+     ],
+     [
+      "test-clean-3mix-0120,2830",
+      "test-clean-3mix-0077,1188"
+     ],
+     [
+      "test-clean-3mix-0077,237",
+      "test-clean-3mix-0077,61"
+     ],
+     [
+      "test-clean-3mix-0031,1089",
+      "test-clean-3mix-0031,237"
+     ],
+     [
+      "test-clean-3mix-0031,5639",
+      "test-clean-3mix-0116,121"
+     ],
+     [
+      "test-clean-3mix-0116,1221",
+      "test-clean-3mix-0116,7021"
+     ]
+    ],
+    "real_steps": 4,
+    "control_steps": 6,
+    "identical": false,
+    "identical_without_extra_batches": false,
+    "real_last_step": {
+     "end_of_dataloader": true,
+     "remainder": 15
+    }
+   },
+   {
+    "rank": 1,
+    "real_batches": [
+     [
+      "test-clean-3mix-0120,2830",
+      "test-clean-3mix-0077,1188"
+     ],
+     [
+      "test-clean-3mix-0161,121",
+      "test-clean-3mix-0161,5142"
+     ],
+     [
+      "test-clean-3mix-0035,4446",
+      "test-clean-3mix-0035,7176"
+     ],
+     [
+      "test-clean-3mix-0031,5639",
+      "test-clean-3mix-0116,121"
+     ]
+    ],
+    "control_shard_batches": [
+     [
+      "test-clean-3mix-0162,121",
+      "test-clean-3mix-0162,1580"
+     ],
+     [
+      "test-clean-3mix-0162,7021",
+      "test-clean-3mix-0034,1089"
+     ],
+     [
+      "test-clean-3mix-0034,5142",
+      "test-clean-3mix-0034,8463"
+     ],
+     [
+      "test-clean-3mix-0073,1188",
+      "test-clean-3mix-0073,7127"
+     ],
+     [
+      "test-clean-3mix-0073,8230",
+      "test-clean-3mix-0158,121"
+     ],
+     [
+      "test-clean-3mix-0158,4507",
+      "test-clean-3mix-0158,7176"
+     ]
+    ],
+    "real_steps": 4,
+    "control_steps": 6,
+    "identical": false,
+    "identical_without_extra_batches": false,
+    "real_last_step": {
+     "end_of_dataloader": true,
+     "remainder": 15
+    }
+   },
+   {
+    "rank": 2,
+    "real_batches": [
+     [
+      "test-clean-3mix-0077,237",
+      "test-clean-3mix-0077,61"
+     ],
+     [
+      "test-clean-3mix-0161,7021",
+      "test-clean-3mix-0033,1089"
+     ],
+     [
+      "test-clean-3mix-0032,1089",
+      "test-clean-3mix-0032,1320"
+     ],
+     [
+      "test-clean-3mix-0116,1221",
+      "test-clean-3mix-0116,7021"
+     ]
+    ],
+    "control_shard_batches": [
+     [
+      "test-clean-3mix-0119,121",
+      "test-clean-3mix-0119,4446"
+     ],
+     [
+      "test-clean-3mix-0119,7021",
+      "test-clean-3mix-0076,1188"
+     ],
+     [
+      "test-clean-3mix-0076,1221",
+      "test-clean-3mix-0076,2830"
+     ],
+     [
+      "test-clean-3mix-0030,1089",
+      "test-clean-3mix-0030,7127"
+     ],
+     [
+      "test-clean-3mix-0030,8455"
+     ]
+    ],
+    "real_steps": 4,
+    "control_steps": 5,
+    "identical": false,
+    "identical_without_extra_batches": false,
+    "real_last_step": {
+     "end_of_dataloader": true,
+     "remainder": 15
+    }
+   },
+   {
+    "rank": 3,
+    "real_batches": [
+     [
+      "test-clean-3mix-0162,121",
+      "test-clean-3mix-0162,1580"
+     ],
+     [
+      "test-clean-3mix-0033,4970",
+      "test-clean-3mix-0033,7021"
+     ],
+     [
+      "test-clean-3mix-0032,1580",
+      "test-clean-3mix-0117,121"
+     ],
+     [
+      "test-clean-3mix-0073,1188",
+      "test-clean-3mix-0073,7127"
+     ]
+    ],
+    "control_shard_batches": [
+     [
+      "test-clean-3mix-0161,121",
+      "test-clean-3mix-0161,5142"
+     ],
+     [
+      "test-clean-3mix-0161,7021",
+      "test-clean-3mix-0033,1089"
+     ],
+     [
+      "test-clean-3mix-0033,4970",
+      "test-clean-3mix-0033,7021"
+     ]
+    ],
+    "real_steps": 4,
+    "control_steps": 3,
+    "identical": false,
+    "identical_without_extra_batches": false,
+    "real_last_step": {
+     "end_of_dataloader": true,
+     "remainder": 15
+    }
+   },
+   {
+    "rank": 4,
+    "real_batches": [
+     [
+      "test-clean-3mix-0162,7021",
+      "test-clean-3mix-0034,1089"
+     ],
+     [
+      "test-clean-3mix-0118,121",
+      "test-clean-3mix-0118,61"
+     ],
+     [
+      "test-clean-3mix-0117,3729",
+      "test-clean-3mix-0117,5142"
+     ],
+     [
+      "test-clean-3mix-0073,8230",
+      "test-clean-3mix-0158,121"
+     ]
+    ],
+    "control_shard_batches": [
+     [
+      "test-clean-3mix-0118,121",
+      "test-clean-3mix-0118,61"
+     ],
+     [
+      "test-clean-3mix-0118,7127",
+      "test-clean-3mix-0075,1188"
+     ],
+     [
+      "test-clean-3mix-0075,672",
+      "test-clean-3mix-0075,7021"
+     ]
+    ],
+    "real_steps": 4,
+    "control_steps": 3,
+    "identical": false,
+    "identical_without_extra_batches": false,
+    "real_last_step": {
+     "end_of_dataloader": true,
+     "remainder": 15
+    }
+   },
+   {
+    "rank": 5,
+    "real_batches": [
+     [
+      "test-clean-3mix-0034,5142",
+      "test-clean-3mix-0034,8463"
+     ],
+     [
+      "test-clean-3mix-0118,7127",
+      "test-clean-3mix-0075,1188"
+     ],
+     [
+      "test-clean-3mix-0074,1188",
+      "test-clean-3mix-0074,260"
+     ],
+     [
+      "test-clean-3mix-0158,4507",
+      "test-clean-3mix-0158,7176"
+     ]
+    ],
+    "control_shard_batches": [
+     [
+      "test-clean-3mix-0160,121",
+      "test-clean-3mix-0160,3570"
+     ],
+     [
+      "test-clean-3mix-0160,5683",
+      "test-clean-3mix-0035,1089"
+     ],
+     [
+      "test-clean-3mix-0035,4446",
+      "test-clean-3mix-0035,7176"
+     ]
+    ],
+    "real_steps": 4,
+    "control_steps": 3,
+    "identical": false,
+    "identical_without_extra_batches": false,
+    "real_last_step": {
+     "end_of_dataloader": true,
+     "remainder": 15
+    }
+   },
+   {
+    "rank": 6,
+    "real_batches": [
+     [
+      "test-clean-3mix-0119,121",
+      "test-clean-3mix-0119,4446"
+     ],
+     [
+      "test-clean-3mix-0075,672",
+      "test-clean-3mix-0075,7021"
+     ],
+     [
+      "test-clean-3mix-0074,5639",
+      "test-clean-3mix-0159,121"
+     ],
+     [
+      "test-clean-3mix-0030,1089",
+      "test-clean-3mix-0030,7127"
+     ]
+    ],
+    "control_shard_batches": [
+     [
+      "test-clean-3mix-0032,1089",
+      "test-clean-3mix-0032,1320"
+     ],
+     [
+      "test-clean-3mix-0032,1580",
+      "test-clean-3mix-0117,121"
+     ],
+     [
+      "test-clean-3mix-0117,3729",
+      "test-clean-3mix-0117,5142"
+     ]
+    ],
+    "real_steps": 4,
+    "control_steps": 3,
+    "identical": false,
+    "identical_without_extra_batches": false,
+    "real_last_step": {
+     "end_of_dataloader": true,
+     "remainder": 15
+    }
+   },
+   {
+    "rank": 7,
+    "real_batches": [
+     [
+      "test-clean-3mix-0119,7021",
+      "test-clean-3mix-0076,1188"
+     ],
+     [
+      "test-clean-3mix-0160,121",
+      "test-clean-3mix-0160,3570"
+     ],
+     [
+      "test-clean-3mix-0159,1320",
+      "test-clean-3mix-0159,5105"
+     ],
+     [
+      "test-clean-3mix-0030,8455",
+      "test-clean-3mix-0120,121"
+     ]
+    ],
+    "control_shard_batches": [
+     [
+      "test-clean-3mix-0074,1188",
+      "test-clean-3mix-0074,260"
+     ],
+     [
+      "test-clean-3mix-0074,5639",
+      "test-clean-3mix-0159,121"
+     ],
+     [
+      "test-clean-3mix-0159,1320",
+      "test-clean-3mix-0159,5105"
+     ]
+    ],
+    "real_steps": 4,
+    "control_steps": 3,
+    "identical": false,
+    "identical_without_extra_batches": false,
+    "real_last_step": {
+     "end_of_dataloader": true,
+     "remainder": 15
+    }
+   }
+  ],
+  "per_rank_assignment_identical": {
+   "including_extra": false,
+   "excluding_extra": false
+  },
+  "every_real_batch_composition_in_control_exactly_once": false,
+  "control_batches_the_real_run_never_decodes": [
+   {
+    "items": [
+     "test-clean-3mix-0030,8455"
+    ],
+    "control": [
+     {
+      "shard": 2,
+      "step": 4
+     }
+    ]
+   }
+  ],
+  "mismatching_batches": [
+   {
+    "items": [
+     "test-clean-3mix-0030,8455",
+     "test-clean-3mix-0120,121"
+    ],
+    "real": [
+     {
+      "rank": 7,
+      "step": 3,
+      "kind": "completed_incomplete_batch"
+     }
+    ],
+    "control": []
+   }
+  ]
+ },
+ "b_input_hashes": {
+  "n_batch_compositions": 32,
+  "n_identical": 31,
+  "all_identical": false,
+  "extra_batches_identical_to_natural": false,
+  "batches": [
+   {
+    "items": [
+     "test-clean-3mix-0120,121",
+     "test-clean-3mix-0120,1320"
+    ],
+    "real": [
+     {
+      "rank": 0,
+      "step": 0,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 0,
+      "step": 0
+     }
+    ],
+    "model_inputs_sha256": "21e705e93b5c627a702c7d0e6344d4293dd8c8da01c05bf7962da2731e2e0cc1",
+    "control_model_inputs_sha256": "21e705e93b5c627a702c7d0e6344d4293dd8c8da01c05bf7962da2731e2e0cc1",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0076,1221",
+     "test-clean-3mix-0076,2830"
+    ],
+    "real": [
+     {
+      "rank": 0,
+      "step": 1,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 2,
+      "step": 2
+     }
+    ],
+    "model_inputs_sha256": "fc82148b3bc00d0ccdb44972981fc9cd7172153ff86962d248ce751a28abffd9",
+    "control_model_inputs_sha256": "fc82148b3bc00d0ccdb44972981fc9cd7172153ff86962d248ce751a28abffd9",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0160,5683",
+     "test-clean-3mix-0035,1089"
+    ],
+    "real": [
+     {
+      "rank": 0,
+      "step": 2,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 5,
+      "step": 1
+     }
+    ],
+    "model_inputs_sha256": "7cef06477b6eeacf24ac95bf797f7829cdc50d60038dbf4c0cc252d05b74e560",
+    "control_model_inputs_sha256": "7cef06477b6eeacf24ac95bf797f7829cdc50d60038dbf4c0cc252d05b74e560",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0031,1089",
+     "test-clean-3mix-0031,237"
+    ],
+    "real": [
+     {
+      "rank": 0,
+      "step": 3,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 0,
+      "step": 3
+     }
+    ],
+    "model_inputs_sha256": "b3cb171b69969a9a0e03abc23ec51ebb3151d84bb9b2e15bf993d00833c975b6",
+    "control_model_inputs_sha256": "b3cb171b69969a9a0e03abc23ec51ebb3151d84bb9b2e15bf993d00833c975b6",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0120,2830",
+     "test-clean-3mix-0077,1188"
+    ],
+    "real": [
+     {
+      "rank": 1,
+      "step": 0,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 0,
+      "step": 1
+     }
+    ],
+    "model_inputs_sha256": "892d43d54d4e12bea5610a70c8a238f22b2dd6a80eb6b483c51f46e1288b2c2a",
+    "control_model_inputs_sha256": "892d43d54d4e12bea5610a70c8a238f22b2dd6a80eb6b483c51f46e1288b2c2a",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0161,121",
+     "test-clean-3mix-0161,5142"
+    ],
+    "real": [
+     {
+      "rank": 1,
+      "step": 1,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 3,
+      "step": 0
+     }
+    ],
+    "model_inputs_sha256": "48c54073344ad884329575118434656a095f2794c1655217804960eecfec718b",
+    "control_model_inputs_sha256": "48c54073344ad884329575118434656a095f2794c1655217804960eecfec718b",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0035,4446",
+     "test-clean-3mix-0035,7176"
+    ],
+    "real": [
+     {
+      "rank": 1,
+      "step": 2,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 5,
+      "step": 2
+     }
+    ],
+    "model_inputs_sha256": "0c3830a4133836ddc42690d10e223b7dfba962efee63f78467206497f8ebe9a6",
+    "control_model_inputs_sha256": "0c3830a4133836ddc42690d10e223b7dfba962efee63f78467206497f8ebe9a6",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0031,5639",
+     "test-clean-3mix-0116,121"
+    ],
+    "real": [
+     {
+      "rank": 1,
+      "step": 3,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 0,
+      "step": 4
+     }
+    ],
+    "model_inputs_sha256": "7d415420d9edcf7d900ef8a883dfb62d82970e551d8a1cf1e6d59e5aa2010b5a",
+    "control_model_inputs_sha256": "7d415420d9edcf7d900ef8a883dfb62d82970e551d8a1cf1e6d59e5aa2010b5a",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0077,237",
+     "test-clean-3mix-0077,61"
+    ],
+    "real": [
+     {
+      "rank": 2,
+      "step": 0,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 0,
+      "step": 2
+     }
+    ],
+    "model_inputs_sha256": "9548c45292ae99c1476e200f0bdab44988d0923eb71c022a30dc7c2dee6d2c2a",
+    "control_model_inputs_sha256": "9548c45292ae99c1476e200f0bdab44988d0923eb71c022a30dc7c2dee6d2c2a",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0161,7021",
+     "test-clean-3mix-0033,1089"
+    ],
+    "real": [
+     {
+      "rank": 2,
+      "step": 1,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 3,
+      "step": 1
+     }
+    ],
+    "model_inputs_sha256": "5869dd27e05b154d6c5fae7cb0424698a687c3472ae2a7d9e0a421fd0895aa5b",
+    "control_model_inputs_sha256": "5869dd27e05b154d6c5fae7cb0424698a687c3472ae2a7d9e0a421fd0895aa5b",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0032,1089",
+     "test-clean-3mix-0032,1320"
+    ],
+    "real": [
+     {
+      "rank": 2,
+      "step": 2,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 6,
+      "step": 0
+     }
+    ],
+    "model_inputs_sha256": "6ac2f1c09bd9db24b91f0ff2e9124aeb82ed6147261371d6887c429c5a757607",
+    "control_model_inputs_sha256": "6ac2f1c09bd9db24b91f0ff2e9124aeb82ed6147261371d6887c429c5a757607",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0116,1221",
+     "test-clean-3mix-0116,7021"
+    ],
+    "real": [
+     {
+      "rank": 2,
+      "step": 3,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 0,
+      "step": 5
+     }
+    ],
+    "model_inputs_sha256": "ca1455f66a09c90bf12b6f71dfef231a7fa728fbaa56f53fd8b66324e3c2b97f",
+    "control_model_inputs_sha256": "ca1455f66a09c90bf12b6f71dfef231a7fa728fbaa56f53fd8b66324e3c2b97f",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0162,121",
+     "test-clean-3mix-0162,1580"
+    ],
+    "real": [
+     {
+      "rank": 3,
+      "step": 0,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 1,
+      "step": 0
+     }
+    ],
+    "model_inputs_sha256": "61b597a014f036e3c022edcd66e4124f04e0dc4b65af864f195381ab753235d0",
+    "control_model_inputs_sha256": "61b597a014f036e3c022edcd66e4124f04e0dc4b65af864f195381ab753235d0",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0033,4970",
+     "test-clean-3mix-0033,7021"
+    ],
+    "real": [
+     {
+      "rank": 3,
+      "step": 1,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 3,
+      "step": 2
+     }
+    ],
+    "model_inputs_sha256": "3b603f78ee3c04111f97969d081571a5d5bec10c7d4b644cb215146045e89584",
+    "control_model_inputs_sha256": "3b603f78ee3c04111f97969d081571a5d5bec10c7d4b644cb215146045e89584",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0032,1580",
+     "test-clean-3mix-0117,121"
+    ],
+    "real": [
+     {
+      "rank": 3,
+      "step": 2,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 6,
+      "step": 1
+     }
+    ],
+    "model_inputs_sha256": "4be7d118dca5de6d63f477f35695ffff7f2bca2d80a773ac3cdc917d8a49619b",
+    "control_model_inputs_sha256": "4be7d118dca5de6d63f477f35695ffff7f2bca2d80a773ac3cdc917d8a49619b",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0073,1188",
+     "test-clean-3mix-0073,7127"
+    ],
+    "real": [
+     {
+      "rank": 3,
+      "step": 3,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 1,
+      "step": 3
+     }
+    ],
+    "model_inputs_sha256": "270b702b527a2b7266f5880f138e07f0a13ad1a0b3a210ec3de0cb7e1566284b",
+    "control_model_inputs_sha256": "270b702b527a2b7266f5880f138e07f0a13ad1a0b3a210ec3de0cb7e1566284b",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0162,7021",
+     "test-clean-3mix-0034,1089"
+    ],
+    "real": [
+     {
+      "rank": 4,
+      "step": 0,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 1,
+      "step": 1
+     }
+    ],
+    "model_inputs_sha256": "644b4f3afd34714d494d5637c93e17deef8d800ef662ce8c937b567fbe30b564",
+    "control_model_inputs_sha256": "644b4f3afd34714d494d5637c93e17deef8d800ef662ce8c937b567fbe30b564",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0118,121",
+     "test-clean-3mix-0118,61"
+    ],
+    "real": [
+     {
+      "rank": 4,
+      "step": 1,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 4,
+      "step": 0
+     }
+    ],
+    "model_inputs_sha256": "8bd4cf9828143a9ccef9c73822a069f7c37cb689c9083186e6860d0dc53f80af",
+    "control_model_inputs_sha256": "8bd4cf9828143a9ccef9c73822a069f7c37cb689c9083186e6860d0dc53f80af",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0117,3729",
+     "test-clean-3mix-0117,5142"
+    ],
+    "real": [
+     {
+      "rank": 4,
+      "step": 2,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 6,
+      "step": 2
+     }
+    ],
+    "model_inputs_sha256": "4b108c7427b5891151f23e758eea5e4efa6301655a687522fa16f981372a82e7",
+    "control_model_inputs_sha256": "4b108c7427b5891151f23e758eea5e4efa6301655a687522fa16f981372a82e7",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0073,8230",
+     "test-clean-3mix-0158,121"
+    ],
+    "real": [
+     {
+      "rank": 4,
+      "step": 3,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 1,
+      "step": 4
+     }
+    ],
+    "model_inputs_sha256": "335170a330c83c8ee4eca2bde6197c4269522537acc4cb3dd28ef5ee2ae8033c",
+    "control_model_inputs_sha256": "335170a330c83c8ee4eca2bde6197c4269522537acc4cb3dd28ef5ee2ae8033c",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0034,5142",
+     "test-clean-3mix-0034,8463"
+    ],
+    "real": [
+     {
+      "rank": 5,
+      "step": 0,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 1,
+      "step": 2
+     }
+    ],
+    "model_inputs_sha256": "1e20ba567fceddcfdbfb07b1dbff0881bca4eee2f8781fcbc345153dfb7d9392",
+    "control_model_inputs_sha256": "1e20ba567fceddcfdbfb07b1dbff0881bca4eee2f8781fcbc345153dfb7d9392",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0118,7127",
+     "test-clean-3mix-0075,1188"
+    ],
+    "real": [
+     {
+      "rank": 5,
+      "step": 1,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 4,
+      "step": 1
+     }
+    ],
+    "model_inputs_sha256": "d3757c705a5c3caa7a8b5dd960bb84470e2fd004f136d943ee89127bb9bf8ae9",
+    "control_model_inputs_sha256": "d3757c705a5c3caa7a8b5dd960bb84470e2fd004f136d943ee89127bb9bf8ae9",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0074,1188",
+     "test-clean-3mix-0074,260"
+    ],
+    "real": [
+     {
+      "rank": 5,
+      "step": 2,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 7,
+      "step": 0
+     }
+    ],
+    "model_inputs_sha256": "2ded66e4ee88c9d4a001a4eab5817d84229d3917727b900e080b91b88b29ab17",
+    "control_model_inputs_sha256": "2ded66e4ee88c9d4a001a4eab5817d84229d3917727b900e080b91b88b29ab17",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0158,4507",
+     "test-clean-3mix-0158,7176"
+    ],
+    "real": [
+     {
+      "rank": 5,
+      "step": 3,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 1,
+      "step": 5
+     }
+    ],
+    "model_inputs_sha256": "e1b6c76963603281c438516b2c3d39fae8847824dd4d232bc838615ea4c583d8",
+    "control_model_inputs_sha256": "e1b6c76963603281c438516b2c3d39fae8847824dd4d232bc838615ea4c583d8",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0119,121",
+     "test-clean-3mix-0119,4446"
+    ],
+    "real": [
+     {
+      "rank": 6,
+      "step": 0,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 2,
+      "step": 0
+     }
+    ],
+    "model_inputs_sha256": "74539b1f59601d31be463cd816f3cd96bd81144d9102039c5546dcdee89e61a4",
+    "control_model_inputs_sha256": "74539b1f59601d31be463cd816f3cd96bd81144d9102039c5546dcdee89e61a4",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0075,672",
+     "test-clean-3mix-0075,7021"
+    ],
+    "real": [
+     {
+      "rank": 6,
+      "step": 1,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 4,
+      "step": 2
+     }
+    ],
+    "model_inputs_sha256": "95b689e2d22250fb3581247febebbfb4cb4303d7e7bd5d2da11141b2c63a950f",
+    "control_model_inputs_sha256": "95b689e2d22250fb3581247febebbfb4cb4303d7e7bd5d2da11141b2c63a950f",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0074,5639",
+     "test-clean-3mix-0159,121"
+    ],
+    "real": [
+     {
+      "rank": 6,
+      "step": 2,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 7,
+      "step": 1
+     }
+    ],
+    "model_inputs_sha256": "03a1bbb5531c5ff56de685e14e97bd5efb1f4a0d2f4a3ac5e021eada89f7283a",
+    "control_model_inputs_sha256": "03a1bbb5531c5ff56de685e14e97bd5efb1f4a0d2f4a3ac5e021eada89f7283a",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0030,1089",
+     "test-clean-3mix-0030,7127"
+    ],
+    "real": [
+     {
+      "rank": 6,
+      "step": 3,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 2,
+      "step": 3
+     }
+    ],
+    "model_inputs_sha256": "5ea4eaa303b2e3bede9c1f1a417bd7db6662a8b163c87fba2e25e1c1b8dace2c",
+    "control_model_inputs_sha256": "5ea4eaa303b2e3bede9c1f1a417bd7db6662a8b163c87fba2e25e1c1b8dace2c",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0119,7021",
+     "test-clean-3mix-0076,1188"
+    ],
+    "real": [
+     {
+      "rank": 7,
+      "step": 0,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 2,
+      "step": 1
+     }
+    ],
+    "model_inputs_sha256": "021e67939717a039b52fc1073818e6d72faa325db3e1d4962c7dc6b824916ff5",
+    "control_model_inputs_sha256": "021e67939717a039b52fc1073818e6d72faa325db3e1d4962c7dc6b824916ff5",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0160,121",
+     "test-clean-3mix-0160,3570"
+    ],
+    "real": [
+     {
+      "rank": 7,
+      "step": 1,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 5,
+      "step": 0
+     }
+    ],
+    "model_inputs_sha256": "7aa9c582109abdddc977598cc541707be8ff8cb84f50b206382533e9e7ed2ef3",
+    "control_model_inputs_sha256": "7aa9c582109abdddc977598cc541707be8ff8cb84f50b206382533e9e7ed2ef3",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0159,1320",
+     "test-clean-3mix-0159,5105"
+    ],
+    "real": [
+     {
+      "rank": 7,
+      "step": 2,
+      "kind": "natural"
+     }
+    ],
+    "control": [
+     {
+      "shard": 7,
+      "step": 2
+     }
+    ],
+    "model_inputs_sha256": "9db2fd671e8ac2f7981a88dc8f31c6cfef1b7440fb346da86144bedb23f39675",
+    "control_model_inputs_sha256": "9db2fd671e8ac2f7981a88dc8f31c6cfef1b7440fb346da86144bedb23f39675",
+    "identical": true
+   },
+   {
+    "items": [
+     "test-clean-3mix-0030,8455",
+     "test-clean-3mix-0120,121"
+    ],
+    "real": [
+     {
+      "rank": 7,
+      "step": 3,
+      "kind": "completed_incomplete_batch"
+     }
+    ],
+    "control": [],
+    "model_inputs_sha256": "6b7628eb323d54d4094cb1b9aee999a5388a6514680e8d33311c160c255fc4c9",
+    "control_model_inputs_sha256": null,
+    "identical": false
+   }
+  ]
+ },
+ "c_aggregation": {
+  "gather_function": "accelerator.gather (transformers/trainer_seq2seq.py:189): no remainder truncation in the loop",
+  "gathered_rows": 64,
+  "dataset_items": 63,
+  "extra_rows": 1,
+  "predictions_shape": [
+   64,
+   20
+  ],
+  "label_ids_shape": [
+   64,
+   20
+  ],
+  "row_order": "row i = step i//16, rank (i%16)//2, slot i%2",
+  "row_provenance_matches_rank_step_records": true,
+  "duplicate_items": {
+   "test-clean-3mix-0120,121": [
+    {
+     "row": 0,
+     "rank": 0,
+     "step": 0,
+     "slot": 0,
+     "batch_kind": "natural",
+     "hypothesis": "zqihunglupjrlsmiyg"
+    },
+    {
+     "row": 63,
+     "rank": 7,
+     "step": 3,
+     "slot": 1,
+     "batch_kind": "completed_incomplete_batch",
+     "hypothesis": "zqmrnmiourjijtlkyh"
+    }
+   ]
+  },
+  "duplicates_with_differing_hypotheses": [
+   "test-clean-3mix-0120,121"
+  ],
+  "kept_rows_in_dataset_order": true,
+  "kept_rows_from_extra_batches": [
+   [
+    "test-clean-3mix-0030,8455",
+    7,
+    3,
+    0,
+    "completed_incomplete_batch",
+    "zqmrnmiourjijtlkyg"
+   ]
+  ],
+  "sessions_real": 21,
+  "sessions_control": 21,
+  "n_sessions_with_differing_files": 1,
+  "sessions_with_differing_files": [
+   "test-clean-3mix-0030"
+  ],
+  "real_csv": {
+   "rows": 21,
+   "cp_errors": 1294,
+   "cp_length": 1294
+  },
+  "control_csv": {
+   "rows": 21,
+   "cp_errors": 1294,
+   "cp_length": 1294
+  },
+  "aggregating_ranks": [
+   0
+  ],
+  "files_outside_wer": [
+   "decode/test_prefix/0/all_session_wer.csv"
+  ],
+  "kept_rows": {
+   "columns": [
+    "item",
+    "rank",
+    "step",
+    "slot",
+    "batch_kind",
+    "dummy_hypothesis"
+   ],
+   "rows": [
+    [
+     "test-clean-3mix-0120,121",
+     0,
+     0,
+     0,
+     "natural",
+     "zqihunglupjrlsmiyg"
+    ],
+    [
+     "test-clean-3mix-0120,1320",
+     0,
+     0,
+     1,
+     "natural",
+     "zqihunglupjrlsmiyh"
+    ],
+    [
+     "test-clean-3mix-0120,2830",
+     1,
+     0,
+     0,
+     "natural",
+     "zqopitkjtlktkuhiyg"
+    ],
+    [
+     "test-clean-3mix-0077,1188",
+     1,
+     0,
+     1,
+     "natural",
+     "zqopitkjtlktkuhiyh"
+    ],
+    [
+     "test-clean-3mix-0077,237",
+     2,
+     0,
+     0,
+     "natural",
+     "zqplkosklipiquppyg"
+    ],
+    [
+     "test-clean-3mix-0077,61",
+     2,
+     0,
+     1,
+     "natural",
+     "zqplkosklipiquppyh"
+    ],
+    [
+     "test-clean-3mix-0162,121",
+     3,
+     0,
+     0,
+     "natural",
+     "zqmhrlpnqghkvgjmyg"
+    ],
+    [
+     "test-clean-3mix-0162,1580",
+     3,
+     0,
+     1,
+     "natural",
+     "zqmhrlpnqghkvgjmyh"
+    ],
+    [
+     "test-clean-3mix-0162,7021",
+     4,
+     0,
+     0,
+     "natural",
+     "zqmkkrkvjqvtjknhyg"
+    ],
+    [
+     "test-clean-3mix-0034,1089",
+     4,
+     0,
+     1,
+     "natural",
+     "zqmkkrkvjqvtjknhyh"
+    ],
+    [
+     "test-clean-3mix-0034,5142",
+     5,
+     0,
+     0,
+     "natural",
+     "zqhuigrqlmnvsuttyg"
+    ],
+    [
+     "test-clean-3mix-0034,8463",
+     5,
+     0,
+     1,
+     "natural",
+     "zqhuigrqlmnvsuttyh"
+    ],
+    [
+     "test-clean-3mix-0119,121",
+     6,
+     0,
+     0,
+     "natural",
+     "zqnkljprhvlpmghtyg"
+    ],
+    [
+     "test-clean-3mix-0119,4446",
+     6,
+     0,
+     1,
+     "natural",
+     "zqnkljprhvlpmghtyh"
+    ],
+    [
+     "test-clean-3mix-0119,7021",
+     7,
+     0,
+     0,
+     "natural",
+     "zqgihumnpjpnhnqgyg"
+    ],
+    [
+     "test-clean-3mix-0076,1188",
+     7,
+     0,
+     1,
+     "natural",
+     "zqgihumnpjpnhnqgyh"
+    ],
+    [
+     "test-clean-3mix-0076,1221",
+     0,
+     1,
+     0,
+     "natural",
+     "zqvsoihkorjrsggtyg"
+    ],
+    [
+     "test-clean-3mix-0076,2830",
+     0,
+     1,
+     1,
+     "natural",
+     "zqvsoihkorjrsggtyh"
+    ],
+    [
+     "test-clean-3mix-0161,121",
+     1,
+     1,
+     0,
+     "natural",
+     "zqkoslkgnjjkkqtoyg"
+    ],
+    [
+     "test-clean-3mix-0161,5142",
+     1,
+     1,
+     1,
+     "natural",
+     "zqkoslkgnjjkkqtoyh"
+    ],
+    [
+     "test-clean-3mix-0161,7021",
+     2,
+     1,
+     0,
+     "natural",
+     "zqlompttinuglrhlyg"
+    ],
+    [
+     "test-clean-3mix-0033,1089",
+     2,
+     1,
+     1,
+     "natural",
+     "zqlompttinuglrhlyh"
+    ],
+    [
+     "test-clean-3mix-0033,4970",
+     3,
+     1,
+     0,
+     "natural",
+     "zqjrmgjvnouujsgkyg"
+    ],
+    [
+     "test-clean-3mix-0033,7021",
+     3,
+     1,
+     1,
+     "natural",
+     "zqjrmgjvnouujsgkyh"
+    ],
+    [
+     "test-clean-3mix-0118,121",
+     4,
+     1,
+     0,
+     "natural",
+     "zqortksvpoiohkjqyg"
+    ],
+    [
+     "test-clean-3mix-0118,61",
+     4,
+     1,
+     1,
+     "natural",
+     "zqortksvpoiohkjqyh"
+    ],
+    [
+     "test-clean-3mix-0118,7127",
+     5,
+     1,
+     0,
+     "natural",
+     "zqtjnlnsnglqlsjsyg"
+    ],
+    [
+     "test-clean-3mix-0075,1188",
+     5,
+     1,
+     1,
+     "natural",
+     "zqtjnlnsnglqlsjsyh"
+    ],
+    [
+     "test-clean-3mix-0075,672",
+     6,
+     1,
+     0,
+     "natural",
+     "zqplrmopuitiiilgyg"
+    ],
+    [
+     "test-clean-3mix-0075,7021",
+     6,
+     1,
+     1,
+     "natural",
+     "zqplrmopuitiiilgyh"
+    ],
+    [
+     "test-clean-3mix-0160,121",
+     7,
+     1,
+     0,
+     "natural",
+     "zqnqqpsloihgpqrtyg"
+    ],
+    [
+     "test-clean-3mix-0160,3570",
+     7,
+     1,
+     1,
+     "natural",
+     "zqnqqpsloihgpqrtyh"
+    ],
+    [
+     "test-clean-3mix-0160,5683",
+     0,
+     2,
+     0,
+     "natural",
+     "zqnsuvgmknnrmuuqyg"
+    ],
+    [
+     "test-clean-3mix-0035,1089",
+     0,
+     2,
+     1,
+     "natural",
+     "zqnsuvgmknnrmuuqyh"
+    ],
+    [
+     "test-clean-3mix-0035,4446",
+     1,
+     2,
+     0,
+     "natural",
+     "zqgsjojgqkhjjojmyg"
+    ],
+    [
+     "test-clean-3mix-0035,7176",
+     1,
+     2,
+     1,
+     "natural",
+     "zqgsjojgqkhjjojmyh"
+    ],
+    [
+     "test-clean-3mix-0032,1089",
+     2,
+     2,
+     0,
+     "natural",
+     "zqmqsivhsgprtptryg"
+    ],
+    [
+     "test-clean-3mix-0032,1320",
+     2,
+     2,
+     1,
+     "natural",
+     "zqmqsivhsgprtptryh"
+    ],
+    [
+     "test-clean-3mix-0032,1580",
+     3,
+     2,
+     0,
+     "natural",
+     "zqkrunthhotsqltuyg"
+    ],
+    [
+     "test-clean-3mix-0117,121",
+     3,
+     2,
+     1,
+     "natural",
+     "zqkrunthhotsqltuyh"
+    ],
+    [
+     "test-clean-3mix-0117,3729",
+     4,
+     2,
+     0,
+     "natural",
+     "zqkrhgosnkinrlopyg"
+    ],
+    [
+     "test-clean-3mix-0117,5142",
+     4,
+     2,
+     1,
+     "natural",
+     "zqkrhgosnkinrlopyh"
+    ],
+    [
+     "test-clean-3mix-0074,1188",
+     5,
+     2,
+     0,
+     "natural",
+     "zqitutmmukuuoospyg"
+    ],
+    [
+     "test-clean-3mix-0074,260",
+     5,
+     2,
+     1,
+     "natural",
+     "zqitutmmukuuoospyh"
+    ],
+    [
+     "test-clean-3mix-0074,5639",
+     6,
+     2,
+     0,
+     "natural",
+     "zqgjqhrrrlljhslvyg"
+    ],
+    [
+     "test-clean-3mix-0159,121",
+     6,
+     2,
+     1,
+     "natural",
+     "zqgjqhrrrlljhslvyh"
+    ],
+    [
+     "test-clean-3mix-0159,1320",
+     7,
+     2,
+     0,
+     "natural",
+     "zqptrivtmnhuoqsiyg"
+    ],
+    [
+     "test-clean-3mix-0159,5105",
+     7,
+     2,
+     1,
+     "natural",
+     "zqptrivtmnhuoqsiyh"
+    ],
+    [
+     "test-clean-3mix-0031,1089",
+     0,
+     3,
+     0,
+     "natural",
+     "zqrjsrhnhrmppmpqyg"
+    ],
+    [
+     "test-clean-3mix-0031,237",
+     0,
+     3,
+     1,
+     "natural",
+     "zqrjsrhnhrmppmpqyh"
+    ],
+    [
+     "test-clean-3mix-0031,5639",
+     1,
+     3,
+     0,
+     "natural",
+     "zqntkhlkigtputsvyg"
+    ],
+    [
+     "test-clean-3mix-0116,121",
+     1,
+     3,
+     1,
+     "natural",
+     "zqntkhlkigtputsvyh"
+    ],
+    [
+     "test-clean-3mix-0116,1221",
+     2,
+     3,
+     0,
+     "natural",
+     "zqsqhkllvmmqgpspyg"
+    ],
+    [
+     "test-clean-3mix-0116,7021",
+     2,
+     3,
+     1,
+     "natural",
+     "zqsqhkllvmmqgpspyh"
+    ],
+    [
+     "test-clean-3mix-0073,1188",
+     3,
+     3,
+     0,
+     "natural",
+     "zqingrngirlinqiryg"
+    ],
+    [
+     "test-clean-3mix-0073,7127",
+     3,
+     3,
+     1,
+     "natural",
+     "zqingrngirlinqiryh"
+    ],
+    [
+     "test-clean-3mix-0073,8230",
+     4,
+     3,
+     0,
+     "natural",
+     "zqjjlhngqjjgsojsyg"
+    ],
+    [
+     "test-clean-3mix-0158,121",
+     4,
+     3,
+     1,
+     "natural",
+     "zqjjlhngqjjgsojsyh"
+    ],
+    [
+     "test-clean-3mix-0158,4507",
+     5,
+     3,
+     0,
+     "natural",
+     "zquhrmsnmpmjmgjiyg"
+    ],
+    [
+     "test-clean-3mix-0158,7176",
+     5,
+     3,
+     1,
+     "natural",
+     "zquhrmsnmpmjmgjiyh"
+    ],
+    [
+     "test-clean-3mix-0030,1089",
+     6,
+     3,
+     0,
+     "natural",
+     "zqluqkuqqjgjriujyg"
+    ],
+    [
+     "test-clean-3mix-0030,7127",
+     6,
+     3,
+     1,
+     "natural",
+     "zqluqkuqqjgjriujyh"
+    ],
+    [
+     "test-clean-3mix-0030,8455",
+     7,
+     3,
+     0,
+     "completed_incomplete_batch",
+     "zqmrnmiourjijtlkyg"
+    ]
+   ]
+  }
+ },
+ "passed": false,
+ "passed_definition": "every batch composition the real 8-process run decodes (extra batches included) is decoded exactly once by the control with byte-identical collated and model-input tensors, the control decodes no batch the real run does not, and every aggregated hypothesis comes from a natural batch (final per-session files identical)"
+}

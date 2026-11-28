@@ -1,0 +1,82 @@
+{
+ "spec": "cu12:nsf-sc:0.64",
+ "mode": "card-default",
+ "stack": "cu12",
+ "channel": "nsf-sc",
+ "latency": "0.64",
+ "source_run": "nemo-official-cu13-nsf-sc-0.64",
+ "tool_sha256": "4106c8b1a62ea7f4ce1bb7c2afa6488c89c92e974296c1cbd53cd7ebbf2ab544",
+ "allocator_source_sha256": "feb95f4135dc635384ae7d7e552990b6e5a30fa68160df5e68b9f30336f2af91",
+ "compare_tool_sha256": "c55aba4e3f12840ed67d8f9c55e94e983af76e426f3d1abfeca462a0a7eb327d",
+ "command": [
+  "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+  "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-0.64/audio.jsonl",
+  "batch_size=32",
+  "collar=0",
+  "ignore_overlap=false",
+  "precision=bf16",
+  "compile_encoder=false",
+  "chunk_left_context=0",
+  "spkcache_len=264",
+  "chunk_len=6",
+  "chunk_right_context=2",
+  "fifo_len=264",
+  "spkcache_update_period=222",
+  "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-0.64/rttm",
+  "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-0.64/predictions.pt"
+ ],
+ "allocator": "PyTorch caching allocator",
+ "reference_seconds": 289.8,
+ "monitor": {
+  "exit_code": 0,
+  "wall_s": 600.4,
+  "stopped_by_guard": null,
+  "host_min_available_gib": 46.35,
+  "swap_growth_max_gib": 0.0,
+  "job_rss_max_gib": 10.73,
+  "gpu_used_max_mib": 11156,
+  "pcie_rx_gib": 72.83,
+  "pcie_tx_gib": 28.83,
+  "dmon_seconds": 573,
+  "vmstat_delta": {
+   "pswpin": 11628,
+   "pswpout": 8181,
+   "pgmajfault": 7824,
+   "numa_pages_migrated": 0,
+   "pgmigrate_success": 1805053,
+   "pgmigrate_fail": 61649
+  },
+  "guards": {
+   "min_available_gib": 6.0,
+   "max_swap_growth_gib": 1.0,
+   "time_limit_s": 2348.7625086307526
+  }
+ },
+ "slowdown": 2.07,
+ "memory": {
+  "library": null,
+  "host_peak_rss_gib": 5.596305847167969,
+  "cuda_initialized": true,
+  "allocator": "PyTorch caching allocator",
+  "allocated_peak": 9.067561626434326,
+  "reserved_peak": 9.755859375,
+  "allocation_count": 4471514,
+  "allocator_active": true,
+  "total_gib": 15.4356689453125
+ },
+ "allocator_active": true,
+ "score": {
+  "recordings": 160,
+  "DER_percent": 13.293623306146914,
+  "confusion_percent": 3.6958732131766197,
+  "false_alarm_percent": 2.6740245674274186,
+  "miss_percent": 6.923725525542874,
+  "SCA_percent": 55.0,
+  "speaker_count_MAE": 0.4625,
+  "DER_3_4_spk_percent": 9.492318675206509,
+  "recordings_3_4_spk": 70,
+  "DER_5_7_spk_percent": 16.051681568368465,
+  "recordings_5_7_spk": 90
+ },
+ "passed": true
+}

@@ -1,0 +1,426 @@
+                                                                    Grounding Spoken LLMs in Multi-Speaker Audio
+                                                                             via Diarization Conditioning
+
+                                                       Alexander Polok ID 1,2 , Samuele Cornell ID 2 , Sathvik Udupa ID 1 , Jan Černocký ID 1 ,
+                                                                              Shinji Watanabe ID 2 , Lukáš Burget ID 1
+                                                                         1
+                                                                         Speech@FIT, Brno University of Technology, Czechia
+                                                                2
+                                                                    Language Technologies Institute, Carnegie Mellon University, USA
+                                                                                                  ipoloka@fit.vut.cz
+
+
+                                                                     Abstract                                 transcription model.
+arXiv:2606.18134v1 [eess.AS] 16 Jun 2026
+
+
+
+
+                                                                                                                   We argue that target-speaker (TS) extraction [24–26] offers
+                                           We propose diarization-conditioned spoken language models
+                                                                                                              a more LLM-compatible formulation. Rather than forcing the
+                                           (SLMs), a strategy for extending SLMs to far-field multi-talker
+                                                                                                              decoder to manage multiple interleaved speakers, we condition
+                                           audio. Rather than adapting the decoder via Serialized Output
+                                                                                                              the acoustic encoder to extract target-speaker representations.
+                                           Training, which risks catastrophic forgetting, we condition the
+                                                                                                              This ensures the LLM generates a single-speaker transcript,
+                                           acoustic encoder on diarization masks to extract target-speaker
+                                                                                                              more closely matching the distribution it was pretrained on.
+                                           representations, keeping the decoder frozen. We instantiate this
+                                                                                                              Target-speaker extraction requires no special speaker-change or
+                                           as Dixtral, integrating a Diarization Conditioned Whisper (Di-
+                                                                                                              serialization tokens, leaving the LLM’s vocabulary untouched,
+                                           CoW) encoder into the Voxtral SLM. On AMI, NOTSOFAR-1,
+                                                                                                              and, as we show, allowing the decoder to remain completely
+                                           LibriSpeechMix, and Mixer6, Dixtral outperforms Gemini 3.0
+                                                                                                              frozen. Furthermore, while executing inference separately for
+                                           Flash, VibeVoice, and Voxtral Mini Transcribe V2 on speaker-
+                                                                                                              S target speakers may intuitively seem computationally de-
+                                           attributed transcription by 29.0%, 19.8%, and 16.0% absolute
+                                                                                                              manding due to repeated acoustic encoding, it actually provides
+                                           cpWER respectively. On a novel long-form multi-speaker QA
+                                                                                                              superior scaling for spoken LLMs. Because the autoregres-
+                                           benchmark, zero-shot Dixtral matches Gemini on far-field con-
+                                                                                                              sive generation step dominates computation and scales quadrat-
+                                           tent understanding, and when fine-tuned surpasses both Gemini
+                                                                                                              ically with sequence length, generating a joint multi-speaker
+                                           and Voxtral operating on close-talk across all tasks.
+                                                                                                              transcript of length SN results in a decoding complexity of
+                                           Index Terms: speech recognition, multi-talker ASR, human-
+                                                                                                              O((SN )2 ). In contrast, extracting each speaker independently
+                                           computer interaction, computational paralinguistics
+                                                                                                              requires S separate decoding passes of length N , reducing the
+                                                                                                              complexity to O(S · N 2 ). As LLM backbones grow in size,
+                                                               1. Introduction                                this reduction in decoding overhead vastly outweighs the cost
+                                           Spoken Large Language Models (SLMs) are increasingly being         of running the smaller acoustic encoder multiple times.
+                                           more capable of multi-talker speech processing [1–4] with some          Current TS-ASR models generally rely on one of three
+                                           models now supporting long-form speaker attributed transcrip-      primary paradigms: (1) integrating auxiliary speaker embed-
+                                           tion. While not yet as performant as the modular pipelines [5–     dings [27–30], (2) directly attending to target-speaker enroll-
+                                           10] that dominate current challenges such as CHiME-6-8 [11–        ment speech [31–33], or (3) leveraging diarization masks to
+                                           13] and NOTSOFAR-1 [14,15], they promise architectural sim-        guide the model’s attention [34–36]. Building on the lat-
+                                           plicity and, crucially, zero-shot generalization to downstream     ter approach, we introduce Dixtral, a SLM for target-speaker
+                                           tasks such as summarization and question-answering that mod-       transcription, summarization, and question-answering in multi-
+                                           ular systems cannot address.                                       talker environments. Dixtral combines two complementary pre-
+                                                The majority of these Large Language Models (LLM)-            trained systems. The first is Voxtral [37], a SLM pairing a
+                                           based systems rely on Serialized Output Training (SOT) [16],       Whisper-based encoder [38] with a Ministral [39] decoder. The
+                                           which concatenates multiple speakers’ transcripts into a sin-      second is DiCoW [40], a complete target-speaker ASR (TS-
+                                           gle token stream ordered by speech onset. While SOT and its        ASR) system featuring a diarization-conditioned Whisper en-
+                                           variants [17–20] are effective for conventional encoder-decoder    coder that isolates target-speaker acoustic representations prior
+                                           ASR, extending them to LLM decoders introduces a funda-            to passing them to Whisper decoder.
+                                           mental architectural challenge: SOT relies on special speaker-          We evaluate Dixtral on a benchmark comprising four multi-
+                                           change tokens to manage overlapping speech. Accommodat-            talker datasets: NOTSOFAR-1 (NSF1) [15], AMI [41], Lib-
+                                           ing these tokens requires expanding the LLM’s vocabulary and       riSpeechMix [16], and Mixer6 [42]. Transcription performance
+                                           retraining at least some parameters. This structural hurdle is     across these datasets is measured using concatenated minimum-
+                                           further worsened by a distributional mismatch, as the inter-       permutation word error rate, or cpWER [43]. Additionally,
+                                           leaved, temporally-ordered sequences of SOT diverge signif-        we evaluate the model on NSF-QA, a purposely made syn-
+                                           icantly from the structured, single-speaker formats expected       thetic question-answering and summarization benchmark built
+                                           by instruction-tuned LLMs [21]. Consequently, overcoming           on NSF1 featuring both content and paralinguistic questions.
+                                           this mismatch requires decoder fine-tuning on large amounts             Dixtral outperforms Gemini 3.0 Flash [44, 45],
+                                           of multi-speaker data. This in turn causes catastrophic forget-    VibeVoice [1], and Voxtral Mini Transcribe V2 [46] on
+                                           ting of the model’s reasoning, summarization, and question-        speaker-attributed transcription, achieving a macro-average
+                                           answering capabilities [22, 23]—precisely the capabilities that    cpWER of 15.4% compared to 44.4%, 35.2%, and 31.4%
+                                           motivate using an LLM rather than a task-specific end-to-end       respectively. On a novel long-form multi-speaker QA and
+summarization benchmark, zero-shot Dixtral is able to match               target-speaker acoustic representations Henc :
+Gemini on far-field content understanding. When fine-tuned,
+Dixtral operating on far-field mixtures significantly surpasses                  Henc = Encoderθenc (X, STNOsk ) ∈ RTenc ×denc ,         (3)
+both Gemini and Voxtral operating on close-talk single-speaker
+audio across all tasks, including paralinguistic queries on               where Tenc is the encoded sequence length and denc is the en-
+emotion and gender that remain inaccessible to cascaded                   coder hidden dimension.
+ASR+LLM pipelines.
+                                                                          2.2. Dixtral: Target-Speaker Reasoning Framework
+                2. Dixtral: Architecture                                  Dixtral integrates the layer-wise target-speaker extraction of the
+The overall architecture is illustrated in Figure 1. Dixtral builds       DiCoW encoder with the LLM reasoning capabilities of Vox-
+upon Voxtral [37], a pretrained SLM comprising a Whisper [38]             tral. The full reasoning pipeline operates as follows:
+encoder, a modality adapter, and a Ministral 3 [39] LLM-based
+decoder. While Voxtral demonstrates strong single-speaker                 2.2.1. Conditioned Acoustic Processing
+speech understanding, it does not support speaker attribution.            The input audio and corresponding diarization mask are pro-
+Our approach is to replace the encoder with a diarization-                cessed by the DiCoW encoder to produce Henc , as defined
+conditioned variant while keeping the LLM decoder frozen, a               above. Crucially, this formulation allows for dynamic task
+strategy applicable to any SLM. In this work we instantiate it            switching. If the goal is to extract a specific speaker, the
+with Voxtral and DiCoW [40] specifically because they share               STNOsk probabilities are derived from diarization as defined
+the same Whisper architecture, allowing us to initialize from Di-         in Equation (1). If the goal is to reason globally over the entire
+CoW’s pretrained weights and leverage Voxtral’s existing cross-           multi-talker audio (or if the input is a single-speaker audio), we
+modal alignment.                                                          simply set the target probability ptT = 1 and all other probabil-
+                                                                          ities to 0 for all frames t, instructing the encoder to process the
+2.1. DiCoW: Diarization-Conditioned Whisper                               global acoustic context. Alternatively, supervision can depend
+DiCoW is a complete end-to-end model trained specifically for             on an external Voice Activity Detection (VAD) system.
+TS-ASR. It performs target-speaker extraction by conditioning
+its acoustic encoder directly on diarization outputs. Because             2.2.2. Modality Adapter
+the DiCoW encoder is optimized to deliver target-speaker en-              To align the conditioned acoustic representations with the se-
+codings to a standard Transformer decoder, these intermediate             mantic space of the LLM, Henc is passed through a modality
+representations are inherently suitable for integration with the          adapter. This Multi-Layer Perceptron (MLP) adapter consists
+Voxtral pipeline.                                                         of two linear projections and a GELU nonlinearity to map the
+     The conditioning relies on frame-by-frame speaker activity           encoder embedding space to match the LLM embedding space:
+probabilities, d(s, t), where s ∈ {1, . . . , S} indexes S speakers       EA = MLP(Henc ) ∈ RTenc/4 ×dllm , where dllm is the embedding
+and t indexes time. For a given target speaker sk , a Silence             dimension of the LLM.
+S, Target T , Non-target N , and Overlap O mask, denoted as
+STNOsk , is derived from the diarization output to capture four           2.2.3. Prompting and Generation
+frame-level speech probabilities:
+                                                                          A discrete textual prompt Q = (q1 , q2 , . . . , qK ) of length
+          S
+          Y                                      S
+                                                 Y                        K (e.g., a specific question about the audio, a summariza-
+  ptS =       (1 − d(s, t)),   ptT = d(sk , t)           (1 − d(s, t))    tion request, or a standard transcription instruction) is embed-
+          s=1                                     s=1                     ded into EQ ∈ RK×dllm . The projected audio embeddings
+                                                 s̸=sk
+                                                                          EA and the text prompt embeddings EQ are concatenated to
+ ptN = 1 − ptS − d(sk , t),          ptO = d(sk , t) − ptT .
+              
+                                                                    (1)   form the final prefix sequence U = [EA ; EQ ]. The LLM de-
+                                                                          coder then autoregressively generates the target text sequence
+     Instead of directly masking the input audio X, these                 Y = (y1 , y2 , . . . , yN ) by predicting each subsequent token
+ST N O probabilities are integrated through Frame-Level                   yt = LLM(U, Y<i ). Following this, the Cross-Entropy loss
+Diarization-Dependent Transformations (FDDT), that modulate               is computed only over the tokens Y that follow the prompt:
+the internal representations of each Transformer layer in the en-
+coder. Each layer is augmented with four learnable diagonal                                        N
+                                                                                                   X
+affine transformation matrices, (Wil , bli ), corresponding to the                     LCE = −           log p(yi |U, Y<i ; θenc ).      (4)
+four ST N O categories i ∈ {S, T , N , O}.                                                         i=1
+     The input to the encoder block at layer l and frame t, de-
+noted as zlt , is transformed as a probabilistic blend weighted by                        3. Experimental Setup
+the ST N O probabilities:
+                                                                          3.1. Model Initialization
+                           X
+                 ẑlt =             (Wil zlt + bli )pti .      (2)        To initialize Dixtral, we leverage the shared pretraining dynam-
+                     i∈{S,T ,N ,O}                                        ics of Voxtral and DiCoW. Because Voxtral learned its projec-
+                                                                          tor with a frozen Whisper encoder [37] and DiCoW learned
+     Crucially, the encoder does not simply ingest STNOsk at              its FDDT with a frozen decoder, combining them introduces
+the input layer. Instead, the trainable parameters of the acoustic        minimal architectural friction. This compatibility allows for
+encoder, denoted as θenc , interleave standard acoustic encoding          an initialization design where one can either replace the entire
+with the FDDT mechanism. At each of the L encoder layers,                 acoustic encoder with DiCoW’s pretrained weights, or selec-
+the intermediate representations zl are adapted into ẑl . After          tively inject only the pretrained FDDT parameters into Voxtral’s
+passing through all layers, the encoder yields the final high-level       encoder.
+Figure 1: Dixtral architecture with external DiariZen diarization conditioning. The DiCoW encoder conditions on STNO diarization
+masks via FDDT to extract target-speaker representations, which are projected into the frozen Mistral decoder. Only the encoder
+(orange) is trained; the diarization model, adapter and LLM (cyan) remain frozen.
+
+
+ Table 1: QA and summarization dataset statistics on NSF-1.         tation, enabling questions grounded in specific moments (e.g.
+                                                                    “Did this speaker sound enthusiastic when discussing the new
+                   Content QA              Emotion QA    Summ.      playground?”). Speaker gender labels are derived from session
+ Split   Entity   Topic    Y/N    Detail                            metadata. Paralinguistic questions cannot be answered by cas-
+                                                                    caded systems that discard the audio signal, making them a test
+ Train   1,111    1,139   1,557     775         1,196       390
+ Dev       579      593     807     402           579       201     for end-to-end audio understanding. QA predictions are scored
+ Eval    1,092    1,114   1,515     753         1,145       379     by Gemini 2.5 Flash as a binary LLM judge (correct / incorrect)
+                                                                    and we report accuracy. We acknowledge that using Gemini for
+    Importantly, during fine-tuning, we freeze both the LLM         both reference generation and judging introduces potential cir-
+and the modality adapter, updating only the acoustic encoder        cularity; if anything, this may favor Gemini-generated outputs
+layers and the FDDT modules to learn the STNO conditioning.         in Table 4, making Dixtral’s advantage over Gemini conserva-
+For our experiments, we build upon the Voxtral Mini 3B model        tive. No question references timestamps or segment boundaries,
+(which utilizes a Ministral 3B backbone and Whisper large-v3        so each system must locate and reason over relevant information
+acoustic encoder).                                                  across the entire meeting.
+                                                                         For summarization, each system is prompted to produce a
+3.2. Tasks and Metrics                                              concise summary (<50 words) of what the target speaker said
+                                                                    during the meeting. Five reference summaries per speaker are
+3.2.1. Multi-talker ASR                                             generated from ground-truth transcripts using Gemini 2.5 Flash,
+We evaluate transcription performance using Concatenated            and system outputs are evaluated with ROUGE-L [49], taking
+Minimum-Permutation Word Error Rate (cpWER) [43] across             the maximum across references to accommodate valid variation
+four datasets: AMI [41], LibriSpeechMix (LSMix) [16],               in phrasing. The full benchmark, generation scripts, and judge
+NOTSOFAR-1 (NSF-1) [15], and Mixer6 (MX6) [42]. Among               prompts are released as open source1 .
+these, MX6 is not included in training and serves to assess out-
+of-domain generalization. We employ DiariZen [47] as the di-        3.3. Training Details
+arization backbone for both DiCoW and Dixtral; it serves as         To demonstrate viability for standard academic compute, we
+a reliable baseline, and the models’ sensitivity to this specific   train on just eight 24GB A5000 GPUs. Following SE-
+system has already been studied [40].                               DiCoW [50], models are trained for 20k steps with a peak learn-
+                                                                    ing rate of 6e-5 (5k warmup steps, cosine decay to zero). To
+3.2.2. Audio Question Answering (QA) and Summarization              process 2-minute utterances within these memory limits, we
+To evaluate SLMs’ capabilities beyond transcription, we intro-      employ gradient checkpointing, bfloat16 precision, and 4 gra-
+duce a long-form audio, target-speaker QA and summarization         dient accumulation steps to achieve an effective global batch
+benchmark on NSF-1 (Table 1).                                       size of 32. Two settings exceed this budget: for AMI de-
+     The QA benchmark comprises two categories. Content QA          coding, we chunk each session into 5-minute segments split
+covers entity, topic, yes/no, and detail questions answerable       at diarization-derived pauses; for QA and summarization fine-
+from text alone (e.g., entity: “Which city did this speaker men-    tuning, the long-form audio does not fit on the A5000s and is in-
+tion as an example of good dog parks?”, topic: “What main           stead run on H100 GPUs. All training recipes, inference scripts,
+concern did this speaker raise about including water features       and code are open-sourced2 .
+in the park?”, yes/no: “Did this speaker support adding a dog
+park to the design?”, and detail: “What suggestion did this                                 4. Results
+speaker make regarding elderly people?”). Paralinguistic QA
+                                                                    4.1. Target-Speaker Transcription Performance
+includes emotion and speaker gender questions (e.g., “What
+was the perceived gender of this speaker?”) that require audio      Table 2 evaluates Dixtral against task-specific systems (Di-
+understanding. Emotion questions are generated by providing         CoW v3.3 [50], VibeVoice [1], Voxtral MTv2 [46]) and the
+Gemini with the target speaker’s transcript alongside utterance-
+level emotion labels (9 classes) from emotion2vec [48], ex-            1 https://hf.co/datasets/popcornell/NSF-QA
+
+tracted from close-talk recordings with ground-truth segmen-           2 https://github.com/BUTSpeechFIT/Dixtral
+Table 2: Concatenated Minimum-Permutation Word Error Rate             Table 4: QA and summarization results on NSF-QA. Content
+(cpWER, %) comparison across multi-talker datasets against            QA is answerable from text; Emotion and Gender require audio
+specialized MT-ASR baselines and general purpose spoken               understanding. Baselines are zero-shot; Dixtral (finetuned) is
+LMs. DiCoW v3.3 and Dixtral results are obtained using di-            trained on NSF-QA to demonstrate the method’s potential.
+arization from DiariZen.
+                                                                                                       QA (Accuracy ↑)       Summ.
+                     NSF-1 AMI  LSMix               MX-6 Avg.          System                       Content Emotion Gender ROUGE-L ↑
+                     Small SDM 1 2    3             CH4
+                                                                       Far-field
+ Specialized MT-ASR Models                                             Dixtral (zero-shot)           54.6   25.4    43.2      24.4
+ Voxtral MTv2     54.4 42.3 2.0 28.2 42.3 19.4 31.4                    Dixtral (+LoRA, zero-shot)    56.9   22.2    73.3      15.4
+ VibeVoice        35.8 33.7 2.1 50.8 72.8 16.0 35.2                    Dixtral (finetuned)           73.0   47.6    95.5      41.4
+                                                                       Gemini 3.0 Flash              55.1   29.3    74.1      23.7
+ DiCoW v3.3       26.6 18.6 1.8 3.1 21.7 11.9 14.0
+                                                                       Close-talk
+ General Purpose Spoken LMs                                            Voxtral Mv1                   68.3   25.5    49.7      24.1
+ Gemini 3.0 Flash 39.1 56.3 4.5 23.3 84.7 58.3 44.4                    Gemini 3.0 Flash              68.1   34.1    75.0      26.4
+ Dixtral          29.1 19.8 2.1 3.6 23.5 14.4 15.4
+
+
+Table 3: Ablation study (cpWER %, oracle diarization). Enc.           4.2. Question Answering and Summarization
+swap: full DiCoW encoder replaces Voxtral’s. FDDT swap:               Table 4 evaluates QA and summarization on NSF-QA. To iso-
+only FDDT parameters are injected. LoRA: low-rank adapta-             late the contribution of diarization conditioning we compare
+tion added to the decoder. QA+Summ ft: model further fine-            Dixtral on far-field mixtures against its “parent model” Vox-
+tuned for summarization and question answering.                       tral Mv1 on close-talk per-speaker audio (since it lacks any
+                                                                      multi-speaker capability). We additionally report Gemini 3.0
+                         NSF-1 AMI LSMix MX6                          Flash as a reference. This latter, for far-field audio, is prompted
+                         Small SDM 1 2 3 CH4                          with positional speaker descriptions (e.g. “Consider the speaker
+                                                                      who starts speaking third from the beginning”) as it lacks direct
+      Dixtral wo/ swap    26.3    19.8 1.9 2.3 3.6 12.6               diarization conditioning.
+      w/ enc. swap        26.4    21.0 1.9 2.4 4.6 20.4
+                                                                           Zero-shot after ASR-only training, Dixtral on far-field mix-
+      w/ FDDT swap        26.3    17.1 1.8 2.2 3.5 16.2
+                                                                      tures matches Voxtral on close-talk for Emotion QA (25.4% vs.
+      w/ LORA             21.3    16.4 2.0 2.6 4.8 14.5
+                                                                      25.5%) and summarization (ROUGE-L 24.4 vs. 24.1), confirm-
+      QA+Summ ft          24.3    19.4 2.2 3.1 5.6 26.1
+                                                                      ing that the frozen decoder’s capabilities are preserved. Con-
+                                                                      tent QA is lower (54.6% vs. 68.3%) due to the harder far-field
+                                                                      multi-speaker condition, though comparable to Gemini on far-
+general-purpose Gemini 3.0 Flash [44, 45]. On NOTSOFAR-               field (55.1%). Adding LoRA to the decoder for MT-ASR fine-
+1, Dixtral achieves 29.1% cpWER, substantially outperform-            tuning is a double-edged sword: it surfaces speaker-level at-
+ing VibeVoice (35.8%)3 , Gemini (39.1%), and Voxtral MTv2             tributes, pushing Gender QA to 73.3%—on par with Gemini
+(54.4%). On AMI, Dixtral reaches 19.8%, narrowing the gap             (74.1%) and far above Voxtral’s near-chance 49.7%—but de-
+to the dedicated DiCoW acoustic model (18.6%) while simul-            grades instruction following, occasionally producing verbatim
+taneously supporting zero-shot downstream tasks. This per-            transcriptions instead of summaries (15.4 ROUGE-L).
+formance extends out-of-domain to Mixer6 CH4 (14.4% cp-                    After explicit fine-tuning on NSF-QA, Dixtral on far-field
+WER), outperforming all other LLM-based systems (Gemini,              audio surpasses both Voxtral and Gemini on close-talk across all
+Voxtral MTv2 and Vibevoice).                                          categories, demonstrating the full potential of diarization con-
+     Table 3 isolates architectural choices using oracle diariza-     ditioning when task specific data is also available.
+tion. Under strict compute budgets, a full encoder swap (w/
+enc. swap) converges fastest (32.0% NSF-1 cpWER at 2k steps,
+compared to 37.7% for FDDT-only and 38.8% for random ini-
+                                                                                            5. Conclusion
+tialization). However, over longer training runs, random ini-         We proposed diarization-conditioned spoken LLMs, a general
+tialization (wo/ swap) or hot-swapping only FDDT parameters           strategy for grounding spoken LLMs in multi-talker audio by
+(w/ FDDT swap) proves superior. Preserving Voxtral’s original         conditioning the encoder while keeping the decoder frozen. In-
+encoder weights prevents downstream embedding shifts, main-           stantiated as Dixtral, this approach outperforms existing spoken
+taining stable cross-modal alignment. Applying Low-Rank               LLMs on speaker-attributed transcription across four datasets.
+Adaptation (w/ LORA) to the decoder yields the best overall           On QA and summarization, zero-shot Dixtral roughly matches
+ASR performance (21.3% NSF-1, 16.4% AMI) by absorbing                 Gemini on far-field for content QA (54.6% vs. 55.1%) and
+subtle language characteristic shifts without passing destruc-        Voxtral on close-talk per-speaker oracle signal for summariza-
+tively large gradients to the acoustic encoder. Finally, further      tion and emotion QA, showing that the frozen decoder retains
+fine-tuning for downstream reasoning (QA+Summ ft) degrades            its general-purpose capabilities. When fine-tuned, Dixtral sur-
+pure transcription, most visibly on Mixer-6 (14.5% → 26.1%),          passes both Voxtral and Gemini on close-talk across all tasks,
+as the encoder adapts to optimize for reasoning at the expense of     including emotion and gender queries that cascaded pipelines
+verbatim accuracy. Joint ASR and QA+summarization training            cannot address. These findings suggest that diarization condi-
+could mitigate this effect but is left for future work.               tioning can be a promising path for extending spoken LLMs
+                                                                      to far-field multi-speaker understanding. Future work includes
+   3 We used the official open-sourced checkpoint and code from the   end-to-end joint training with diarization, multilingual evalua-
+Authors: https://github.com/microsoft/VibeVoice                       tion, and scaling in tasks, model size, and training data.
+                 6. Acknowledgements                                      [15] A. Vinnikov et al., “NOTSOFAR-1 challenge: New datasets,
+                                                                               baseline, and tasks for distant meeting transcription,” in Proc. of
+The work was supported by Ministry of Education, Youth                         Interspeech, 2024, pp. 5003–5007.
+and Sports of the Czech Republic (MoE) through the OP
+                                                                          [16] N. Kanda, Y. Gaur, X. Wang, Z. Meng, and T. Yoshioka, “Seri-
+JAK project “Linguistics, Artificial Intelligence and Language                 alized output training for end-to-end overlapped speech recogni-
+and Speech Technologies: from Research to Applications”                        tion,” in Interspeech 2020, 2020, pp. 2797–2801.
+(ID:CZ.02.01.01/00/23 020/0008518), and Brno Ph.D. Talent
+                                                                          [17] N. Kanda, J. Wu, Y. Wu, X. Xiao, Z. Meng, X. Wang, Y. Gaur,
+Scholarship Programme. Computing on IT4I supercomputer                         Z. Chen, J. Li, and T. Yoshioka, “Streaming multi-talker ASR with
+was supported by MoE through the e-INFRA CZ (ID:90254).                        token-level serialized output training,” in Interspeech 2022, 2022,
+                                                                               pp. 3774–3778.
+         7. Generative AI Use Disclosure                                  [18] Y. Liang, F. Yu, Y. Li, P. Guo, S. Zhang, Q. Chen, and L. Xie,
+                                                                               “BA-SOT: Boundary-aware serialized output training for multi-
+Generative AI tools have been used to help revise and refine the               talker ASR,” in Proc. of Interspeech, 2023, pp. 3487–3491.
+manuscript.                                                               [19] Z. Fan, L. Dong, J. Zhang, L. Lu, and Z. Ma, “SA-SOT: Speaker-
+                                                                               aware serialized output training for multi-talker ASR,” in Proc. of
+                        8. References                                          ICASSP, 2024, pp. 9986–9990.
+
+ [1] Z. Peng et al., “VIBEVOICE-ASR technical report,” 2026.              [20] M. Kocour, M. Karafiat, A. Polok, D. Klement, L. Burget,
+     [Online]. Available: https://arxiv.org/abs/2601.18184                     and J. Černocký, “Adapting diarization-conditioned Whisper
+                                                                               for end-to-end multi-talker speech recognition,” 2025. [Online].
+ [2] M. Huo, Y. Shao, and Y. Zhang, “TagSpeech: End-to-end                     Available: https://arxiv.org/abs/2510.03723
+     multi-speaker ASR and diarization with fine-grained temporal
+                                                                          [21] H. Shi, Y. Fujita, T. Mizumoto, L. Liu, A. Kojima, and Y. Sudo,
+     grounding,” 2026. [Online]. Available: https://arxiv.org/abs/2601.
+                                                                               “Serialized output prompting for large language model-based
+     06896
+                                                                               multi-talker speech recognition,” 2025. [Online]. Available:
+ [3] L. Meng, S. Hu, J. Kang, Z. Li, Y. Wang, W. Wu, X. Wu,                    https://arxiv.org/abs/2509.04488
+     X. Liu, and H. Meng, “Large language model can transcribe
+                                                                          [22] Y. Luo, Z. Yang, F. Meng, Y. Li, J. Zhou, and Y. Zhang, “An
+     speech in multi-talker scenarios with versatile instructions,” in
+                                                                               empirical study of catastrophic forgetting in large language mod-
+     ICASSP 2025 - 2025 IEEE International Conference on Acous-
+                                                                               els during continual fine-tuning,” IEEE Transactions on Audio,
+     tics, Speech and Signal Processing (ICASSP), 2025, pp. 1–5.
+                                                                               Speech and Language Processing, vol. 33, pp. 3776–3786, 2025.
+ [4] D. Yu et al., “MOSS transcribe diarize: Accurate transcription       [23] H. Li, L. Ding, M. Fang, and D. Tao, “Revisiting catastrophic
+     with speaker diarization,” arXiv preprint arXiv:2601.01554, 2026.         forgetting in large language model tuning,” in Findings of
+ [5] R. Wang et al., “The USTC-NERCSLIP systems for CHiME-7                    the Association for Computational Linguistics: EMNLP 2024,
+     challenge,” in Proc. of CHiME, 2023, pp. 13–18.                           Y. Al-Onaizan, M. Bansal, and Y.-N. Chen, Eds. Miami,
+                                                                               Florida, USA: Association for Computational Linguistics, Nov.
+ [6] S. Niu et al., “The USTC-NERCSLIP systems for the CHiME-                  2024, pp. 4297–4308. [Online]. Available: https://aclanthology.
+     8 NOTSOFAR-1 challenge,” in 8th International Workshop on                 org/2024.findings-emnlp.249/
+     Speech Processing in Everyday Environments (CHiME 2024),
+     2024, pp. 31–36.                                                     [24] K. Zmolikova, M. Delcroix, T. Ochiai, K. Kinoshita, J. Černocký,
+                                                                               and D. Yu, “Neural target speech extraction: An overview,” IEEE
+ [7] L. Ye, H. Lu, G. Cheng, Y. Chen, Z. Shang, and X. Li, “The                Signal Processing Magazine, vol. 40, no. 3, pp. 8–29, 2023.
+     IACAS-Thinkit system for CHiME-7 challenge,” in Proc. of
+     CHiME, 2023, pp. 23–26.                                              [25] Q. Wang et al., “VoiceFilter-Lite: Streaming targeted voice sep-
+                                                                               aration for on-device speech recognition,” in Interspeech 2020,
+ [8] A. Mitrofanov et al., “STCON System for the CHiME-8 Chal-                 2020, pp. 2677–2681.
+     lenge,” in Proc. of CHiME, 2024, pp. 13–17.
+                                                                          [26] I. Medennikov et al., “Target-speaker voice activity detection: A
+ [9] N. Kamo et al., “NTT Multi-Speaker ASR System for the DASR                novel approach for multi-speaker diarization in a dinner party sce-
+     Task of CHiME-8 Challenge,” in Proc. of CHiME, 2024, pp. 69–              nario,” in Interspeech 2020, 2020, pp. 274–278.
+     74.
+                                                                          [27] Z. Huang, D. Raj, P. Garcı́a, and S. Khudanpur, “Adapting
+[10] A. Polok, D. Klement, J. Han, S. Sedláček, B. Yusuf, M. Ma-             self-supervised models to multi-talker speech recognition using
+     ciejewski, M. Wiesner, and L. Burget, “BUT/JHU system de-                 speaker embeddings,” in Proc. of ICASSP, 2023, pp. 1–5.
+     scription for CHiME-8 NOTSOFAR-1 challenge,” in 8th Interna-         [28] H. Ma, Z. Peng, M. Shao, J. Li, and J. Liu, “Extending Whisper
+     tional Workshop on Speech Processing in Everyday Environments             with prompt tuning to target-speaker ASR,” in 2024 IEEE Inter-
+     (CHiME 2024), 2024, pp. 18–22.                                            national Conference on Acoustics, Speech and Signal Processing
+[11] S. Watanabe et al., “CHiME-6 challenge: Tackling multispeaker             (ICASSP). IEEE, 2024, pp. 12 516–12 520.
+     speech recognition for unsegmented recordings,” in 6th Interna-      [29] T. Moriya, H. Sato, T. Ochiai, M. Delcroix, and T. Shinozaki,
+     tional Workshop on Speech Processing in Everyday Environments             “Streaming target-speaker ASR with neural transducer,” in Inter-
+     (CHiME 2020), 2020, pp. 1–7.                                              speech 2022, 2022, pp. 2673–2677.
+[12] S. Cornell et al., “Recent trends in distant conversational          [30] M. Delcroix, K. Zmolikova, K. Kinoshita, A. Ogawa, and
+     speech recognition: A review of CHiME-7 and 8 DASR                        T. Nakatani, “Single channel target speaker extraction and recog-
+     challenges,” Computer Speech & Language, vol. 97, p.                      nition with speaker beam,” in 2018 IEEE International Confer-
+     101901, 2026. [Online]. Available: https://www.sciencedirect.             ence on Acoustics, Speech and Signal Processing (ICASSP), 2018,
+     com/science/article/pii/S0885230825001263                                 pp. 5554–5558.
+[13] K. Žmolı́ková et al., “The CHiME-8 MMCSG Challenge: Multi-         [31] L. Meng, J. Kang, Y. Wang, Z. Jin, X. Wu, X. Liu, and H. Meng,
+     modal conversations in smart glasses,” in Proc. of CHiME, 2024,           “Empowering Whisper as a joint multi-talker and target-talker
+     pp. 7–12.                                                                 speech recognition system,” in Interspeech 2024, 2024, pp. 4653–
+                                                                               4657.
+[14] I. Abramovski, A. Vinnikov, S. Shaer, N. Kanda, X. Wang,
+     A. Ivry, and E. Krupka, “Summary of the NOTSOFAR-1 chal-             [32] P. Guo, X. Chang, H. Lv, S. Watanabe, and L. Xie, “SQ-Whisper:
+     lenge: Highlights and learnings,” Computer Speech & Language,             Speaker-querying based Whisper model for target-speaker ASR,”
+     vol. 93, p. 101796, 2025.                                                 arXiv preprint arXiv:2412.05589, 2024.
+[33] R. Masumura et al., “End-to-end joint target and non-target speak-    [50] A. Polok, D. Klement, S. Cornell, M. Wiesner, J. Černocký,
+     ers ASR,” in Interspeech 2023, 2023, pp. 2903–2907.                        S. Khudanpur, and L. Burget, “SE-DiCoW: Self-enrolled
+                                                                                diarization-conditioned Whisper,” in ICASSP 2026 - 2026 IEEE
+[34] J. Wang, W. Wang, K. Dhawan, T. Park, M. Kim, I. Medennikov,               International Conference on Acoustics, Speech and Signal Pro-
+     H. Huang, N. Koluguri, J. Balam, and B. Ginsburg, “META-CAT:               cessing (ICASSP), 2026.
+     Speaker-informed speech embeddings via meta information con-
+     catenation for multi-talker ASR,” in ICASSP 2025 - 2025 IEEE
+     International Conference on Acoustics, Speech and Signal Pro-
+     cessing (ICASSP), 2025, pp. 1–5.
+[35] W. Wang, T. Park, I. Medennikov, J. Wang, K. Dhawan, H. Huang,
+     N. Rao Koluguri, J. Balam, and B. Ginsburg, “Speaker targeting
+     via self-speaker adaptation for multi-talker ASR,” in Proc. of In-
+     terspeech, 2025, pp. 5498–5502.
+[36] A. Polok, D. Klement, M. Wiesner, S. Khudanpur, J. Černocký,
+     and L. Burget, “Target speaker ASR with Whisper,” in 2025 IEEE
+     International Conference on Acoustics, Speech and Signal Pro-
+     cessing (ICASSP), 2025, pp. 1–5.
+[37] A. H. Liu et al., “Voxtral,” 2025. [Online]. Available:
+     https://arxiv.org/abs/2507.13264
+[38] A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey, and
+     I. Sutskever, “Robust speech recognition via large-scale weak
+     supervision,” in International conference on machine learning.
+     PMLR, 2023, pp. 28 492–28 518.
+[39] A. H. L. K. Khandelwal et al., “Ministral 3,” 2026. [Online].
+     Available: https://arxiv.org/abs/2601.08584
+[40] A. Polok, D. Klement, M. Kocour, J. Han, F. Landini, B. Yusuf,
+     M. Wiesner, S. Khudanpur, J. Černocký, and L. Burget, “DiCoW:
+     Diarization-conditioned Whisper for target speaker automatic
+     speech recognition,” Computer Speech & Language, vol. 95, p.
+     101841, 2026. [Online]. Available: https://www.sciencedirect.
+     com/science/article/pii/S088523082500066X
+[41] I. Mccowan et al., “The AMI meeting corpus,” Int’l. Conf. on
+     Methods and Techniques in Behavioral Research, 01 2005.
+[42] L. Brandschain, D. Graff, C. Cieri, K. Walker, C. Caruso, and
+     A. Neely, “Mixer 6,” in Proceedings of the Seventh International
+     Conference on Language Resources and Evaluation (LREC’10),
+     N. C. C. Chair), K. Choukri, B. Maegaard, J. Mariani, J. Odijk,
+     S. Piperidis, M. Rosner, and D. Tapias, Eds. Valletta, Malta:
+     European Language Resources Association (ELRA), may 2010.
+[43] T. v. Neumann, C. B. Boeddeker, M. Delcroix, and R. Haeb-
+     Umbach, “MeetEval: A toolkit for computation of word error
+     rates for meeting transcription systems,” in Proceedings of the 7th
+     International Workshop on Speech Processing in Everyday Envi-
+     ronments (CHiME 2023), 2023, pp. 27–32.
+[44] Google DeepMind, “Gemini 3 flash model card,” 2025, accessed:
+     2026-02-25. [Online]. Available: https://storage.googleapis.com/
+     deepmind-media/Model-Cards/Gemini-3-Flash-Model-Card.pdf
+[45] G. Comanici et al., “Gemini 2.5: Pushing the frontier with
+     advanced reasoning, multimodality, long context, and next
+     generation agentic capabilities,” 2025. [Online]. Available:
+     https://arxiv.org/abs/2507.06261
+[46] A. H. Liu et al., “Voxtral realtime,” 2026. [Online]. Available:
+     https://arxiv.org/abs/2602.11298
+[47] J. Han, F. Landini, J. Rohdin, A. Silnova, M. Diez, J. Černocký,
+     and L. Burget, “Fine-tune before structured pruning: Towards
+     compact and accurate self-supervised models for speaker diariza-
+     tion,” in Interspeech 2025, 2025, pp. 1583–1587.
+[48] Z. Ma, Z. Zheng, J. Ye, J. Li, Z. Gao, S. Zhang, and X. Chen,
+     “emotion2vec: Self-supervised pre-training for speech emotion
+     representation,” in Findings of the Association for Computational
+     Linguistics: ACL 2024, L.-W. Ku, A. Martins, and V. Srikumar,
+     Eds. Bangkok, Thailand: Association for Computational
+     Linguistics, Aug. 2024, pp. 15 747–15 760. [Online]. Available:
+     https://aclanthology.org/2024.findings-acl.931/
+[49] C.-Y. Lin, “Rouge: A package for automatic evaluation of sum-
+     maries,” in Text summarization branches out, 2004, pp. 74–81.
+

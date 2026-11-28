@@ -1,19 +1,22 @@
-# Research baseline package (frozen 2026-11-28)
+# Research baseline package — status after the independent audit (2026-11-28 23:40 KST)
 
-Five official models, six checkpoints, each reproduced with the authors' code, checkpoint, data and protocol in two independent
-installations ("Strict PASS": every published metric of the condition inside the registered tolerance, 0.10 for DER/WER/CER %,
-0.01 for MAE). A model is listed only for the exact setting on its card in `BASELINE_CARDS.md`.
+**pyannote Community-1 is BASELINE READY (6 conditions, re-audited 2026-11-29; `audit/reaudit-community/`).** The package is not
+final for the other models. An independent audit (`audit/*/FINDINGS.md`) found false or
+premature PASS verdicts in all five models that were frozen at 19:34. The frozen manifest of that time is kept in
+`research_baseline/history/BASELINES_FROZEN-20261128-1934-pre-audit.json` and is superseded. Strict PASS, recounted from scratch,
+is 6 of 149 conditions, all pyannote Community-1. The remediation of every Critical and Major finding is in `audit/REMEDIATION.md`.
 
-| model (checkpoint) | setting | Strict PASS (A = B) | common table |
+| model (checkpoint) | status | Strict PASS | why not more |
 |---|---|---|---|
-| pyannote Community-1 | default pipeline, speakers estimated, one channel | 7 (AMI SDM/IHM, AISHELL-4, AliMeeting, VoxConverse, RAMC, AVA-AVD) | `DIARIZATION.md` |
-| DiariZen s80-md, s80-md-v2 | release pipeline, speakers estimated, first channel | 6 + 7 | `DIARIZATION.md` |
-| LS-EEND (AMI checkpoint) | online, 8 kHz headset mix, at most 4 speakers | 3 | `DIARIZATION.md` |
-| DiCoW v3.3 | oracle or DiariZen segments; AMI SDM/IHM-mix, LibriSpeechMix 1-2 speakers | 8 | `saasr/summary.csv` |
-| Dixtral (Dixtral_QA) | oracle segments; LibriSpeechMix 1-3 speakers | 3 | `saasr/summary.csv` |
+| pyannote Community-1 | candidate, awaiting re-audit | 6 (AMI SDM/IHM, AISHELL-4, AliMeeting, VoxConverse, AVA-AVD) | RAMC withdrawn: reference chosen after the scores |
+| DiariZen s80-md, s80-md-v2 | PROVISIONAL | 0 (10 inside the tolerance) | scored at batch 4, not the release's 32; v2 AISHELL-4 INVALID; RAMC withdrawn |
+| LS-EEND (AMI checkpoint) | INVALID as claimed | 0 | the released `metrics.py` fails all three AMI rows |
+| DiCoW v3.3 | PROVISIONAL | 0 (14 inside the tolerance) | modified trees under torch 2.8.0; official-tree equivalence only on samples |
+| Dixtral (Dixtral_QA) | PROVISIONAL | 0 (3 inside the tolerance) | single process instead of torchrun x8, equivalence untested |
 
-Judgment-dependent passes are named on the cards (scorer resolution, reference identification, the registered fixed-seed
-AISHELL-4 conversion, the publisher's VoxConverse audio).
+Readiness is computed, never written by hand (`tools/status_levels.py`, `research_baseline/approved_scope.json`). Decisions taken
+after a result was known are listed with their evidence in `research_baseline/post_hoc_decisions.json`, and only those with
+score-independent official evidence are adopted.
 
 ## What is frozen
 
@@ -43,8 +46,10 @@ Each change from the official code or environment is listed on the model's card,
 leaves the output unchanged. These changes are memory-forced batch sizes, CUDA-CTC and memory edits in DiCoW, and an
 environment newer than the release where the release cannot run on the RTX 5080.
 
-Fresh-sample result (2026-11-28 17:25-17:52, `evidence/inputs/fresh-sample-check-20261128-1725.json`, `-1747.json`): every
-inference path reproduced its stored scored output from nothing.
+Fresh-sample result (2026-11-28 17:25-17:52, `evidence/inputs/fresh-sample-check-20261128-1725.json`, `-1747.json`). Corrected after the audit:
+- the 17:25 file contains a failed Dixtral check (returncode 1, no rows), re-run at 17:47 with the right sample;
+- coverage is one sample per model, in installation A only, so "every inference path" overstated it. The corpus-specific input paths were not exercised: AliMeeting channel 1, AVA excerpts, the DiCoW DiariZen-segment path.
+The fresh outputs themselves were genuine new inference and matched the stored outputs.
 - pyannote AMI SDM EN2002a: RTTM byte-identical.
 - LS-EEND IS1009a: logits identical.
 - DiariZen s80 and v2, EN2002b: RTTMs byte-identical.
@@ -52,7 +57,9 @@ inference path reproduced its stored scored output from nothing.
 - Dixtral, LibriSpeechMix-2 recordings 32-63: 64/64 hypothesis and reference files byte-identical.
 
 Reuse result (2026-11-28 18:06-18:12, `evidence/inputs/reproduce-baselines-reuse-20261128-1812.log`): all 59 commands of the
-five models finished with exit 0. All 43 metric rows of the frozen conditions are unchanged.
+five models finished with exit 0. Corrected after the audit: the DiariZen and Community-1 runners return early without
+re-scoring, and DiCoW printed only "nothing left". Only LS-EEND and RAMC re-ran a scorer, so this run is not a re-scoring of the
+package. The "43 metric rows unchanged" claim is not shown by the cited log.
 Before this run the 20 lossless mono inputs of the registered `sox -R` AISHELL-4 runs were missing. `sox -R` is repeatable, so
 they were regenerated and accepted only where both recorded SHA-256 matched (20/20,
 `evidence/inputs/restore-repeatable-mono-20261128.json`).
@@ -70,19 +77,35 @@ The test checks:
 - a re-score of DiariZen (official dscore) and pyannote (benchmark CSV, and RTTMs within their 1 ms rounding bound);
 - the master-table rows of every frozen condition.
 
-Run 2026-11-28 18:28 (`evidence/inputs/acceptance-test-20261128-1828.json`): 98/100 checks passed. The two failures are the
-RTTM re-score of pyannote MSDWild, a condition that does not pass (23.305 against the benchmark's in-memory 23.416, both
-outside 22.8 ± 0.1). They are recorded on its card.
+Corrected after the audit (audit/machinery C1, M1, M6). The 18:28 run cited here before (98/100) is not the latest: the 19:38 run
+(`evidence/inputs/acceptance-test-20261128-1938.json`) passed 110 of 115 checks and exited 1. The test is being repaired:
+- it accepted failed fresh-sample evidence;
+- it re-scored RAMC against a different reference than the one the PASS used;
+- it allowed an RTTM bound wider than the tolerance.
+No acceptance result counts until the repaired test, its negative tests and the independent re-audit pass.
 
 Every condition of the zero-cost scope that does not pass is listed in `REMAINING_CONDITIONS.md`, with its measured values,
 cause and resume command.
 
 ## Not in the package
 
-Each item below keeps its measured results and the reason it is excluded.
-- **Nemotron 3 Diarization:** 11 Strict PASS in both pinned stacks, but only 4 of 12 far-field conditions pass. The card's
-  full-batch command does not fit this GPU, so equivalence with it is not shown.
-- **SPATEX and PhaseCoder:** their evaluation protocols are unpublished.
+Each item below keeps its measured results, the exact blocker and what would remove it.
+- **Nemotron 3 Diarization:** Strict PASS in both pinned stacks on 11 conditions, but only 4 of the 12 far-field ones.
+  - Blocker: on AMI and AliMeeting, the card's command needs 15.7-15.8 GiB for one batched STFT, more than this 15.44 GiB GPU
+    (`evidence/inputs/nemotron-card-stft-memory.json`). So its equivalence with the scored `max_batch_dur=3000` runs is shown
+    only on a 4-meeting subset.
+  - Scheduled: the card's command in both stacks. NOTSOFAR-1 runs as it is; AMI and AliMeeting use a unified-memory allocator,
+    gated by a smoke test and a bitwise end-to-end control (PROTOCOL.md "Nemotron: the card's command on a 16 GB GPU").
+  - Needed for approval: a far-field setting inside the tolerance in both stacks with the card's command.
+- **SPATEX:** independent reproduction only. Scenes rebuilt with the released builder and the seed rule recovered from the demo
+  audio reproduce the authors' first-release per-scene results within 0.003 on the means. The scenes are equal to the
+  authors' up to PCM16 rounding, not byte-identical.
+  - Needed: the authors' saved test sets `data/Testset/seg_2s/{1_4ch_fixed,3_var_match,4_var_unmatch}`, or their SHA-256 and
+    the generation environment (`AUTHOR_REQUESTS.md`, not sent).
+- **PhaseCoder:** the released spatial encoder (checkpoint and loader) is verified. Table 1 cannot be scored.
+  - Needed: the RSL2019 dev list, the speech-frame rule, the LOCATA lists, the coordinate and azimuth-decoding conventions
+    and the 4-channel `RSL_100_210_F001_30.wav`, or the evaluation script (`AUTHOR_REQUESTS.md`, not sent).
+  - The full system with Gemma 3n is not released.
 - **MOSS and ArrayDPS:** excluded by the user.
 
 Details are in `BASELINE_CARDS.md` and `../missing_assets.md`.

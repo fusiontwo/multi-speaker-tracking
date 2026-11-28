@@ -11,6 +11,18 @@ from pathlib import Path
 import subprocess
 from tempfile import NamedTemporaryFile
 
+def _audited_conditions():
+    """condition_id -> VERDICT.json path, for every condition an independent re-audit (audit/reaudit-*/VERDICT.json) rated VERIFIED."""
+    base=Path(__file__).resolve().parents[1]
+    found={}
+    for verdict in sorted((base/'audit').glob('reaudit-*/VERDICT.json')):
+        data=json.loads(verdict.read_text())
+        for c in data.get('conditions',[]):
+            if c.get('verdict')=='VERIFIED' and c.get('condition_id'):
+                found[c['condition_id']]=str(verdict.relative_to(base))
+    return found
+AUDITED=_audited_conditions()
+
 from master_evaluation import EXPECTED, FIELDS
 from protocol_config_files import sources as protocol_configs
 
@@ -201,6 +213,10 @@ def build(rows,units):
     baseline={tuple(r[k] for k in FIELDS):r for r in csv.DictReader(io.StringIO(snap))}
     assert len(units)==len(byunit)==len(baseline)==149 and set(baseline)==set(byunit)
     assert sum(r['status']=='PASS' for r in baseline.values())==20
+    # Independent audit 2026-11-28: the master table as committed just before the audit (eec25f943), to name withdrawn PASSes.
+    pre_audit_snapshot=subprocess.check_output(['git','-C',base,'show','eec25f943:'+prefix+'evidence/master-evaluation.csv'],text=True)
+    pre_audit={tuple(r[k] for k in FIELDS):r['status'] for r in csv.DictReader(io.StringIO(pre_audit_snapshot))}
+    post_hoc=read(base/'research_baseline/post_hoc_decisions.json')['decisions']
     nemo={(r['dataset'],r['latency']):r for r in read(ev/'inputs/nemo-count-region-matrix.json')['matrix']}
     models={}
     configurations={}
@@ -235,8 +251,20 @@ def build(rows,units):
             cause=scope_note
         else:
             cause=' '.join(notes) or ('No demonstrated root cause. Full raw scoring or repetition outstanding.')
-        protocol='verified' if status=='PASS' else 'unverified'
-        dataset='verified' if status=='PASS' else 'unverified'
+        # Not circular any more (audit/diarization/FINDINGS.md M5): a PASS whose protocol or input rests on a decision taken after a
+        # result was known says so, from research_baseline/post_hoc_decisions.json.
+        decisions=[d for d in post_hoc if d['model']==m and any(ds.startswith(prefix) for prefix in d['datasets'])]
+        adopted=[d for d in decisions if d['adopted']]
+        protocol=('verified_post_hoc_disclosed' if adopted else 'verified') if status=='PASS' else 'unverified'
+        # Re-audit 2026-11-29 (audit/reaudit-community/VERDICT.json PF1): "verified" columns are no longer read off the status. They
+        # say verified only where an independent re-audit's VERDICT.json lists this condition_id as VERIFIED; a PASS without one
+        # says what was measured, nothing more.
+        audited=AUDITED.get(condition_id)
+        dataset=('verified_independent_audit' if audited else 'measured_not_independently_verified' if status=='PASS' else 'unverified')
+        before=pre_audit.get(key)
+        audit_verdict=('PROVISIONAL' if status=='PROVISIONAL' else
+                       'PROVISIONAL' if before=='PASS' and status=='PROTOCOL_UNVERIFIED' else
+                       'INVALID' if before=='PASS' and status!='PASS' else '')
         if m=='nemotron' and ds in ('AMI Test SDM','NOTSOFAR1 SC'):
             dataset='verified_public_input'
         if m in ('lseend','diarizen') and ds.startswith('AMI') and status!='PASS':
@@ -608,9 +636,10 @@ def build(rows,units):
                 allowed_tolerance=r['absolute_tolerance'],within_tolerance_a=r['first_within_tolerance'],
                 within_tolerance_b=r['independent_within_tolerance'],dataset_verified=dataset,protocol_verified=protocol,
                 all_metrics_measured_independently=independent,
-                independent_inference_verified='verified_official_condition' if status=='PASS' else
-                    ('two_runs_measured_see_protocol_scope' if independent else 'pending'),
-                status=status,previous_status_1033=baseline[key]['status'],root_cause=cause,evidence_path=packed(refs+data),
+                independent_inference_verified=('verified_independent_audit' if audited else
+                    'two_runs_measured_see_protocol_scope' if independent else 'pending'),
+                status=status,previous_status_1033=baseline[key]['status'],status_before_audit=before,audit_verdict=audit_verdict,
+                post_hoc_decisions=packed([d['id'] for d in decisions]),root_cause=cause,evidence_path=packed(refs+data),
                 metric_notes=metric_note))
     assert Counter(v['model'] for v in conditions.values())==EXPECTED
     file=io.StringIO(newline='')

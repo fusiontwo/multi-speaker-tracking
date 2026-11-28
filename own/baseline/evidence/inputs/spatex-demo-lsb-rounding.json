@@ -1,0 +1,64 @@
+{
+ "title": "SPATEX published demo scenes: 1-LSB differences of the regenerated PCM16 against the authors (Lavf58) files",
+ "date": "2026-11-28",
+ "tool": "tools/spatex_lsb_rounding.py",
+ "signals": {
+  "fixed-mixture": {
+   "samples": 192000,
+   "differing": 531,
+   "max_abs_lsb": 1,
+   "writer_scale": 32767,
+   "own_pcm_mismatches_at_scale": {
+    "32767": 13,
+    "32768": 9610
+   },
+   "differing_distance_to_boundary_max": 0.009136654436588287,
+   "differing_distance_to_boundary_median": 0.0015405304729938507,
+   "all_samples_distance_median": 0.2501608273014426,
+   "all_samples_within_differing_max": 3561
+  },
+  "fixed-target": {
+   "samples": 192000,
+   "differing": 114,
+   "max_abs_lsb": 1,
+   "writer_scale": 32767,
+   "own_pcm_mismatches_at_scale": {
+    "32767": 6,
+    "32768": 4667
+   },
+   "differing_distance_to_boundary_max": 0.0017207041382789612,
+   "differing_distance_to_boundary_median": 0.00035759786260314286,
+   "all_samples_distance_median": 0.24990462965797633,
+   "all_samples_within_differing_max": 621
+  },
+  "matched-mixture": {
+   "samples": 288000,
+   "differing": 526,
+   "max_abs_lsb": 1,
+   "writer_scale": 32767,
+   "own_pcm_mismatches_at_scale": {
+    "32767": 30,
+    "32768": 19662
+   },
+   "differing_distance_to_boundary_max": 0.009188026189804077,
+   "differing_distance_to_boundary_median": 0.0011300885817036033,
+   "all_samples_distance_median": 0.2494911104440689,
+   "all_samples_within_differing_max": 5301
+  },
+  "matched-target": {
+   "samples": 288000,
+   "differing": 197,
+   "max_abs_lsb": 1,
+   "writer_scale": 32767,
+   "own_pcm_mismatches_at_scale": {
+    "32767": 8,
+    "32768": 7389
+   },
+   "differing_distance_to_boundary_max": 0.005379393696784973,
+   "differing_distance_to_boundary_median": 0.000499337911605835,
+   "all_samples_distance_median": 0.2925597751600435,
+   "all_samples_within_differing_max": 2590
+  }
+ },
+ "conclusion": "FACT: on all four published demo signals every differing sample differs by exactly one PCM16 step, and every one of them has a float value within 0.0092 LSB of the rounding boundary k + 0.5 (median 0.0004-0.0015), against a median 0.25 LSB over all samples. The differences are the rounding of float values that differ by ~1e-8 (room-impulse simulation on another machine), not different scene content. The scenes are therefore equal up to PCM16 rounding, not byte-identical."
+}

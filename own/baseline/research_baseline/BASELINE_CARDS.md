@@ -1,69 +1,167 @@
-# Baseline cards (status 2026-11-28 19:40 KST)
+# Baseline cards (status 2026-11-29 01:00 KST)
 
-A model is BASELINE READY only for the exact setting on its card: the representative official experiments of that setting
-are Strict PASS in two installations, every change from the official code or environment is shown output-equivalent, the
-related earlier PASSes are re-verified, its full-split results are in the common-protocol tables of this folder, and
-`python3 tools/reproduce.py MODEL` re-runs inference and the official scoring.  Environments: `locks/environments/`;
-sources: `locks/sources.json`; checkpoints: `locks/hub.json`, `locks/direct.json`; per-condition status:
-`master_evaluation.csv`; zero-cost scope: `evidence/free-scope-20261128.csv`.
+An independent audit by four reviewers who took no part in the work (`audit/*/FINDINGS.md`) found false or premature PASS verdicts.
+This card set is rewritten from the corrected master table; the remediation of every finding is tracked in `audit/REMEDIATION.md`,
+and the pre-audit cards are kept in `research_baseline/history/BASELINE_CARDS-20261128-1940-pre-audit.md`.
 
-## READY
+**pyannote Community-1 is BASELINE READY** for the 6 conditions of its approved scope (computed 2026-11-29 00:58). The other
+models are not yet approved. Readiness is computed (`tools/status_levels.py` from `research_baseline/approved_scope.json`). It
+requires three things: every condition of the model's approved scope is Strict PASS, none is PROVISIONAL, and an independent re-audit
+has passed (`audit/REAUDIT.json`, bound to the model's master rows, its scope entry and the verdict code).
 
-### pyannote Community-1 (speaker diarization)
-- Version: `pyannote/speaker-diarization-community-1` @ 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee, pyannote-audio a1ed3bb0440d (unmodified), environments `community` / `community-independent` (Python 3.12, torch 2.8.0+cu128; all pyproject requirements met).
-- Setting: default pipeline, number of speakers estimated (no oracle count), offline (whole recording, future context used), one channel per recording as the authors' benchmark reads it (AMI Array1-01 / headset mix, AISHELL-4 channel index 0, AliMeeting channel index 1, AVA-AVD 5-minute excerpts cut by container timestamps).
-- Metric: DER, collar 0, overlap scored, in-memory `DiarizationErrorRate` of the official benchmark.
-- Official experiments, Strict PASS (A = B): AMI SDM 19.909, AMI IHM 17.049, AISHELL-4 11.691, AliMeeting 20.321, VoxConverse 11.143, RAMC 20.850, AVA-AVD 44.611 (card 19.9 / 17.0 / 11.7 / 20.3 / 11.2 / 20.8 / 44.6).
-- Equivalence and inputs: official benchmark function unmodified (the CLI and our call give byte-identical CSV/RTTM/JSON); inputs equal the authors' published benchmark posteriors for AMI, AISHELL-4, RAMC, AliMeeting and AVA-AVD. Judgment-dependent: RAMC (reference identified from author-published artifacts) and VoxConverse (publisher audio; the authors' copy is 17–68 ms shorter and unpublished).
-- Not passing (outside the setting's evidence, kept in the scope): MSDWild 23.416 against 22.8 (audio, reference and UEM equal the authors'; cause not identified; re-scoring the RTTMs the benchmark wrote gives 23.305, a 0.111 gap beyond the 0.071 bound of their 1 ms rounding, so the in-memory and written outputs differ for this corpus only, `evidence/inputs/acceptance-test-20261128-1828.json`); Ego4D awaits the user's free licence request.
-- Compute: RTX 5080, 77–400 s per hour of audio (AISHELL-4 1,134 s/h).
-- Common protocol: `DIARIZATION.md` (same inputs and scorer for all systems; AliMeeting there uses channel index 0 for every system).
+**Strict PASS, recounted from scratch: 6 of 149 conditions (6 of the 81 in the zero-cost scope), all pyannote Community-1.**
+Per-condition status is in `master_evaluation.csv`:
+- `status`;
+- `audit_verdict`: INVALID = an earlier PASS rested on an error and is now a mismatch; PROVISIONAL = inside the tolerance, but the
+  equivalence or the official basis is not shown;
+- `post_hoc_decisions` and `protocol_verified`: decisions taken after a result was known, in `research_baseline/post_hoc_decisions.json`.
 
-### LS-EEND (online end-to-end diarization), AMI checkpoint
-- Version: FS-EEND repository adcdde1327bc with the two load-compatibility patches (`patches/lseend-real-checkpoint.patch`, oracle-SAD line 61), AMI checkpoint sha256 in `locks/direct.json` (`lseend/ami.ckpt`), environments `lseend` / `lseend-independent` (torch 1.13.0 CPU, pytorch-lightning 1.8.2).
-- Equivalence: the unmodified first release (abb1e53) produces bit-identical logits on all 34 AMI meetings in both installations and prints the same test metric (`evidence/inputs/lseend-unmodified-release-equivalence-full.json`).
-- Setting: online streaming inference, 8 kHz single channel (AMI headset mix), at most 4 speakers (release YAML), no oracle information.
-- Metric: DER of the official Lightning test program on 100 ms frames, collar 0, no median filter. Judgment-dependent: the paper does not name its AMI scorer; the released 10 ms `metrics.py` gives about 0.5 points more.
-- Official experiments, Strict PASS (A = B): AMI eval 20.736, AMI dev 21.051, AMI test oracle SAD 16.654 (paper 20.76 / 20.97 / 16.66). Not passing: AMI dev oracle SAD 16.841 against 16.74 (2 frames over; the authors' 8 kHz conversion is unpublished). Oracle SAD is not part of the baseline setting.
-- Compute: CPU, one thread, 88–94 s per hour of audio.
-- Common protocol: `DIARIZATION.md` (AMI headset mix is its intended input; the SDM row is out of domain).
+Strict PASS still means: official code, checkpoint, data and protocol, every published metric of the condition within the
+registered tolerance (0.10 for %, 0.01 for MAE) in two installations. Any deviation from the release must be hardware-forced and
+shown output-equivalent on the whole condition, not on a sample.
 
-### Dixtral (target-speaker multi-talker ASR), LibriSpeechMix setting only
-- Version: `BUT-FIT/Dixtral_QA` @ 83d1ee5649097e4b6c0bd711080aa0cabadd96db, Dixtral repository 5f5a57f (unmodified), the release's pinned runtime (torch 2.10.0+cu128, transformers 4.55.0, all 26 requirement pins met in both installations).
-- Equivalence: the README command with its own load path (Voxtral-Mini-3B-2507 + DiCoW_v3_3_large FDDT preload + Dixtral_QA reinit) gives byte-identical hypotheses and error counts to our direct load on LibriSpeechMix-2 (64/64 files) and on the NOTSOFAR group with the repetition loop (4/4) (`evidence/inputs/dixtral-readme-command-check.json`); one process instead of torchrun x8 is identical on 64 LibriSpeechMix-1 recordings.
-- Setting: oracle diarization (speaker activity from the reference), offline, single channel, greedy decoding, 4,000 new tokens; metric cpWER (official meeteval scorer inside the decode).
-- Official experiments, Strict PASS (A = B): LibriSpeechMix 1 / 2 / 3 speakers 2.154 / 3.103 / 5.604 (paper 2.2 / 3.1 / 5.6).
-- Not covered: meeting recordings and speaker segments estimated by a diarization system. AMI SDM 19.685 against 19.4 and NOTSOFAR-1 25.677 against 24.3 come from the official code and load path unchanged (the authors' AMI manifest and unmerged checkpoint are unpublished); no Dixtral run on estimated segments has been verified, so neither extends this baseline.
-- Compute and information: RTX 5080 with the pinned runtime, 48-54 min of GPU lease per 2,620-mixture LibriSpeechMix set (240 min for LibriSpeechMix 1; `gpu-lease.jsonl` of each run). Offline: the whole mixture and the reference speaker activity (oracle) are given.
-- Common protocol: `saasr/summary.csv` (DiCoW and Dixtral, same scorer, normalisation and references).
-
-### DiCoW v3.3 (target-speaker ASR), AMI and LibriSpeechMix 1-2 speakers, oracle or DiariZen segments
-- Version: TS-ASR-Whisper 4f100c0, checkpoint `BUT-FIT/DiCoW_v3_3` @ c34b64d9; scored path = the same commit with the local CUDA-CTC and memory edits (`ts-asr-cuda-ctc`, batch checkpoints, feature cache, `DICOW_CUDA_MEMORY_FRACTION=0.4`), environments `dicow-paper` / `dicow-independent` (Python 3.12, torch 2.8.0).
-- Equivalence: the official implementation (the release's pinned torch 2.7.0 environment with the untouched commit) gives byte-identical hypothesis and reference files and equal error counts to the scored path on every dataset type of the setting: LibriSpeechMix 1 oracle, 2 oracle, 2 DiariZen (32 recordings each), Libri2Mix-both oracle (32), AMI SDM oracle and DiariZen (session EN2002a, 4 speakers); AMI IHM-mix runs the same long-form path on another channel. DiariZen turns: the official `utils/diarizen_diar.py` and our driver agree on 92/92 recordings (`evidence/inputs/dicow-official-tree-torch270-*.json`).
-- Setting: release decode configuration `dicow_v3_beam_joint(_diar)` (beam 5, joint CTC, batch 2, bf16), offline long-form, single channel; speaker segments from the reference (oracle) or from DiariZen s80-md; metric tcpWER, 5 s collar (MeetEval, `whisper_nsf` normalisation).
-- Official experiments, Strict PASS (A = B): AMI SDM 14.430 / 18.581, AMI IHM-mix 10.983 / 15.256, LibriSpeechMix 1 speaker 1.696 / 1.773, 2 speakers 2.144 / 3.089 (oracle / DiariZen; paper 14.5 / 18.6, 11.0 / 15.2, 1.7 / 1.8, 2.1 / 3.1).
-- Provisional until their own direct official-implementation check (queued after tonight's decodes, `recipes/dicow_final_checks.sh`): AMI IHM-mix oracle and DiariZen and LibriSpeechMix 1 DiariZen. Their equivalence so far rests on the same code path checked on AMI SDM and on LibriSpeechMix 2 DiariZen. If a direct check differs, the condition loses its PASS and this card is corrected.
-- Additional Strict PASS outside the approved setting: LibriSpeechMix 3 oracle 3.293 / 3.293 (paper 3.3) and Libri2Mix clean oracle 3.758 / 3.758 (paper 3.8), each with its direct official check byte-identical (64/64 files). Libri2Mix clean DiariZen 3.452 / 3.452 (paper 3.5) also passes, but its direct check is still queued. NOTSOFAR-1 oracle: direct check byte-identical on one session (2/2).
-- Still decoding (2026-11-28 18:35): LibriSpeechMix 3 DiariZen, Libri2Mix clean DiariZen (first installation 3.452, paper 3.5) and both, Libri3Mix, NOTSOFAR-1; completion expected about 04:00 on 2026-11-29.
-- Compute: 77 batches/min for one decode, 104-112 for two memory-bounded decodes in parallel (RTX 5080); one AMI meeting about 2.5 min.
-- Common protocol: `saasr/summary.csv` (with Dixtral, same scorer, normalisation and references).
-
-### DiariZen WavLM-Large s80-md and s80-md-v2 (speaker diarization)
-- Version: DiariZen 844f5555 (unmodified), checkpoints `BUT-FIT/diarizen-wavlm-large-s80-md` @ 6285693d and `-v2` @ 027b3e22, embedding `pyannote/wespeaker-voxceleb-resnet34-LM`; environments `diarizen-gpu` / `diarizen-independent` (Python 3.12, torch 2.8.0+cu128).
-- Equivalence: the release environment (Python 3.10, torch 2.1.1) has no kernels for this GPU; on CPU it is byte-identical to ours on both inputs of the unstable AISHELL-4 meeting, and our GPU reproduces those CPU RTTMs. GPU run-to-run variation is one turn boundary, at most 0.009 % DER, speaker count unchanged. The hub batch 32 (README call, allocator `expandable_segments`) against the scored memory-forced batch 4 is byte-identical on 8/8 recordings on GPU (s80: AISHELL-4 inputs A and B, AMI EN2002b, IS1009b, ES2004a; v2: the same three AMI meetings) and 2/2 on CPU against the release environment (PROTOCOL.md "DiariZen batch, device and allocator controls").
-- Setting: release pipeline and `config.toml`, number of speakers estimated, offline, first channel of the input (the official inference keeps `waveform[0]`); AISHELL-4 mono by the README's `sox in.wav -c 1 out.wav`; metric DER, collar 0, overlap scored (bundled dscore).
-- Official experiments, Strict PASS (A = B), s80-md: AMI SDM 13.987, AliMeeting 12.485, NOTSOFAR-1 SC 17.888, MSDWild few.val 15.580, RAMC 11.039, VoxConverse 9.187 (paper 14.0 / 12.5 / 17.9 / 15.6 / 11.0 / 9.2).
-- Official experiments, Strict PASS, s80-md-v2: AMI SDM 13.921, AliMeeting 10.745 / 10.745, AISHELL-4 10.050, NOTSOFAR-1 SC 16.729 / 16.731, MSDWild 15.749, RAMC 10.996, VoxConverse 9.162 (paper 13.9 / 10.8 / 10.1 / 16.7 / 15.8 / 11.0 / 9.1). Judgment-dependent: AISHELL-4 is the registered `sox -R` pair; of 8 clock-seeded conversions 3 are inside the tolerance.
-- Not passing (s80-md): AISHELL-4 9.824 / 9.984 (clock-seeded pair), 9.939 (registered `sox -R`), paper 9.8. The README conversion's clock-seeded dither alone sets the speaker count of L_R004S02C01; of 8 further conversions, 5 are inside the tolerance (corpus 9.82-9.83, 6 speakers) and 3 outside (9.97, 5 speakers) (`evidence/inputs/diarizen-aishell4-dither-repetition.json`).
-- Compute and information: RTX 5080, batch 4, 288 s (s80-md) and 180 s (v2) of GPU time per hour of AMI SDM audio (`recordings.json` of the scored runs). Offline: the whole recording is used, and no oracle information (number of speakers or segmentation).
+## pyannote Community-1 — BASELINE READY (6 Strict PASS)
+- Version: `pyannote/speaker-diarization-community-1` @ 3533c8cf, pyannote-audio a1ed3bb (tag 4.0.0, unmodified); environments
+  `community` / `community-independent` (torch 2.8.0+cu128).
+- Setting: default pipeline, number of speakers estimated, offline, one channel per recording as the authors' benchmark reads it;
+  DER with collar 0 and overlap scored, the official benchmark's in-memory `DiarizationErrorRate`.
+- Strict PASS (A = B):
+  - no post-hoc decision: AMI SDM 19.909, AMI IHM 17.049, VoxConverse 11.143 (card 19.9 / 17.0 / 11.2). The VoxConverse input is
+    the publisher's audio, whose PCM equals the inference input on 232/232 files.
+  - input definition changed after a failing score, adopted because the authors' published benchmark posteriors identify it (disclosed in
+    `post_hoc_decisions.json`): AISHELL-4 11.691 (channel 0; the downmix gave 11.211), AliMeeting 20.321 (channel 1; channel 0
+    gave 21.147), AVA-AVD 44.611 (container-timestamp excerpts; sample-index windows gave 45.263).
+- Withdrawn from the approved scope: RAMC, PROTOCOL_UNVERIFIED. The publisher RTTM gives 20.633 / 20.633 against 20.8. The earlier
+  PASS counted a two-participant reference chosen after both scores were known, whose link to this release is inferred
+  (audit/machinery M1). An author question is prepared.
+- Not passing: MSDWild 23.416 against 22.8; Ego4D awaits the free licence.
+- Independent re-audit (fresh context, 2026-11-29 00:18): all 6 conditions VERIFIED, no Critical or Major finding on a condition
+  (`audit/reaudit-community/VERDICT.json`, `FINDINGS.md`). Its package-level Major PF1 (the master's `dataset_verified` and
+  `independent_inference_verified` columns were read off the PASS status) is fixed in `tools/publish_protocol_audit.py`: they now
+  say verified only for conditions an independent re-audit lists as VERIFIED.
+- Disclosed after the re-audit (minor, score-neutral, both shown by the auditor):
+  - AISHELL-4 run A switched mid-run to channel-0 WAVs decoded from the same FLAC (`outputs/community-benchmark-aishell4/microphone1-transport.json`).
+    The audio samples are identical on 20/20 recordings, and B ran with `--microphone1-wav` from the start.
+  - VoxConverse run B is stitched from interrupted CPU attempts (99 recordings) and a GPU run (133). The stitching is exact.
+  - The AliMeeting reference is DiariZen's recipe RTTM (blob-equal at DiariZen 844f5555), a third-party conversion that agrees with
+    the authors' 2023 per-file results.
+- Approval record:
+  - the re-auditor's binding entry `audit/REAUDIT.json` (written by the auditor, 2026-11-29 00:55);
+  - new inference from an empty folder on every corpus input path, all RTTMs byte-identical to the scored ones
+    (`evidence/inputs/fresh-sample-check-20261129-0007.json`): AMI SDM EN2002a, IHM IS1009a, AISHELL-4 L_R004S01C01, AliMeeting
+    channel 1 R8005_M8009_MS802, VoxConverse fuzfh, AVA-AVD 2qQs3Y9OJX0_c_01;
+  - the frozen manifest `research_baseline/BASELINES_FROZEN.json` (`python3 tools/reproduce.py --freeze`).
+- Use as a research baseline: offline (the whole recording is seen), one input channel per recording as listed above, number of
+  speakers estimated, no oracle information. Compute: GPU inference about 3.5 min per AliMeeting meeting next to another job
+  (about 55 min on CPU).
 - Common protocol: `DIARIZATION.md`.
 
-## NOT READY (blocking item)
-- Nemotron 3 Diarization (NeMo Speech 9b3fd80, checkpoint 52a43267; the release's two pinned stacks cu13 = torch 2.12.0+cu132 and cu12 = torch 2.11.0+cu129, both required inside the tolerance). Not ready for the far-field setting:
-  - Strict PASS in both stacks (11): AMI headset mix 30.4 / 1.04 / 0.64 / 0.32 s; AliMeeting near 1.04 / 0.64 / 0.32 s; AliMeeting far 30.4 / 1.04 / 0.32 s; AMI SDM 30.4 s.
-  - Confirmed failures (9): AliMeeting near 30.4 s (one session's speaker count; the headset-mix definition is unpublished); AliMeeting far 0.64 s (cu12 SCA 90.0 against 85.0); AMI SDM 1.04 s (cu12 12.697 against 12.8), 0.64 and 0.32 s (cu13 13.176 and 13.392 against 13.06 and 12.95); NOTSOFAR-1 SC at all four latencies (speaker-count accuracy and error outside in cu13). Far-field passes 4 of 12, headset mix 7 of 8.
-  - Cause of the stack differences: on identical input the two stacks are bitwise equal up to the bf16 GELU of the first Transformer feed-forward, which differs by one bf16 step in 1.26 % of its elements; a 40-frame bf16 GEMM differs as well; the difference reaches 0.75 in the output logits within the first chunk, and decisions first change mostly in chunks that read the compressed speaker cache (PROTOCOL.md "Nemotron: first differing operation between the two pinned stacks").
-  - Controls: a repeat in the same stack is bitwise identical (30.4 s and 1.04 s, 16/16 RTTMs). The card's command with its default `max_batch_dur` batches all 16 AMI meetings together and needs 15.2 GiB, more than this 16 GB GPU leaves next to the desktop, so `max_batch_dur=3000` is a memory-forced change. On four meetings in one batch, the card value and 3000 give bitwise-identical predictions (4/4), so the change is output-neutral; outputs do depend on which meetings share a batch (padding to the longest), and the scored runs keep the card's composition, all meetings of AMI and AliMeeting in one batch of 32 (`evidence/inputs/nemotron-batching-equivalence-subset4.json`); on those four meetings composition alone moves DER by 0.26 points (14.711 in the 16-meeting batch, 14.974 in a 4-meeting batch). Equivalence with the official full batch under the card's value cannot be run on any 16 GB GPU: `max_batch_dur` only splits feature extraction (`oom_safe_feature_extraction`), and with the card's 36000 s the first sub-batch holds about 12 AMI meetings. Its STFT output alone is 6.80 GiB (complex64), and the magnitude step `view_as_real(x).pow(2)` needs another 6.80 GiB while it is alive (`features.py:658-664`), on top of the 7.88 GiB already allocated. That exceeds the 15.44 GiB the card offers even with the desktop stopped, so no approval for a desktop shutdown was requested. The partial-batch equality is not used as a claim, and the model is not marked READY, not even for its passing conditions.
-  - Common protocol: `DIARIZATION.md` (official-stack rows).
-- SPATEX, PhaseCoder: official evaluation inputs or protocol unpublished; reported as unverified, not as baselines.
-- MOSS, ArrayDPS: excluded by the user.
+## DiariZen s80-md / s80-md-v2 — PROVISIONAL (10 conditions); 2 withdrawn as unverified, 1 INVALID
+- Version: DiariZen 844f5555 (unmodified), checkpoints @ 6285693d (s80-md) and @ 027b3e22 (v2), embedding
+  `pyannote/wespeaker-voxceleb-resnet34-LM`; environments `diarizen-gpu` / `diarizen-independent` (torch 2.8.0+cu128).
+- Why PROVISIONAL (audit/machinery M9):
+  - Every scored run uses inference batch 4. The checkpoints' `config.toml` sets `batch_size = 32`, which fits this GPU when it runs
+    alone, so the change is not hardware-forced. Its equivalence was shown on 8 recordings only.
+  - The release environment (torch 2.1.1) has no kernels for this GPU, so torch 2.8.0 is hardware-forced.
+- Resolution, scheduled: batch-32 runs of each whole condition in both installations.
+- Inside the tolerance (A = B), PROVISIONAL:
+  - s80-md: AMI SDM 13.987, AliMeeting 12.485, NOTSOFAR-1 17.888, MSDWild 15.580, VoxConverse 9.187;
+  - v2: AMI SDM 13.921, AliMeeting 10.745, NOTSOFAR-1 16.729 / 16.731, MSDWild 15.749, VoxConverse 9.162.
+- NOTSOFAR-1 reference (disclosed; post-hoc decision `diarizen-nsf-challenge-reference`): the official NOTSOFAR challenge evaluation
+  reference. The official `microsoft/NOTSOFAR` converter produces it exactly, and it equals DiariZen's released training RTTMs on
+  526/526 sessions. DiariZen does not release its test RTTM. It was adopted after the first score against the raw annotations
+  (20.480) was seen; the raw annotations give s80 20.480 and v2 19.314.
+- Withdrawn:
+  - v2 AISHELL-4, INVALID: the PASS rested on a fixed SoX seed registered after the clock-seeded independent run had failed.
+    - The README conversion gives A 10.011 / B 9.906 (paper 10.1).
+    - Of 8 further draws, 3 are inside the tolerance; the draws are listed in the master notes.
+  - RAMC (both checkpoints), PROTOCOL_UNVERIFIED: the publisher RTTM gives 11.516 / 11.474 against 11.0; reason as for Community-1.
+- Not passing: s80 AISHELL-4. The clock-seeded pair is 9.824 / 9.984 against 9.8; of 8 draws, 5 are inside.
+- Corrected statement: "our GPU reproduces those CPU RTTMs" was false for the scored AISHELL-4 run, whose RTTM differs by one turn
+  (audit/diarization M4).
+
+## LS-EEND (AMI checkpoint) — INVALID as claimed; 0 Strict PASS
+- Official scorer restored: the released `metrics.py` with 10 ms labels. This is the README's "4. Evaluation" step, which also sets
+  no collar and no median filter for AMI; the first author confirms it in FS-EEND issue #5 (2023-10-26).
+- AMI eval 21.213, dev 21.568, test with oracle SAD 17.597 (paper 20.76 / 20.97 / 16.66): MISMATCH in both installations.
+- Withdrawn: the earlier PASSes counted the test step's 100 ms `preliminary_DER` (20.736 / 21.050 / 16.654). That count was adopted
+  in commit eec25f943 after the results were known, because it matched the paper (audit/diarization C1). It is kept only as an
+  unscored intermediate diagnostic.
+- Oracle SAD also runs a locally patched `sad_post_process.py` (line 61 changes the label resolution).
+- Author question prepared: which scorer produced Table VII.
+
+## DiCoW v3.3 — PROVISIONAL (14 conditions inside the tolerance, 8 of them in the approved setting)
+- Approved setting: AMI SDM and IHM-mix, LibriSpeechMix 1-2 speakers; oracle or DiariZen segments; tcpWER with a 5 s collar.
+- Why PROVISIONAL (audit/asr M1-M4):
+  - The scored outputs come from locally modified trees, mixed per group: legacy `ts-asr`, compact-CTC and CUDA-CTC. They ran under
+    torch 2.8.0, while the release pins torch 2.7.0, which runs on this GPU, so the change is not hardware-forced.
+  - The direct official checks cover samples only (one AMI session or 32 recordings), and three approved conditions have none.
+  - The DiariZen-segment driver uses batch 4, while the official `utils/diarizen_diar.py` uses batch 32.
+  - Installation B shares 99.96 % of its package bytes with A as hard links (identical bytes, RECORD-verified), so A = B is a
+    determinism check, not an independent installation.
+- Resolution, scheduled after tonight's decodes:
+  - the untouched official tree in the pinned torch 2.7.0 environment decodes each approved condition in full, in two separately
+    built installations;
+  - the official DiariZen driver supplies the segments;
+  - PASS only if those official outputs are inside the tolerance.
+- Inside the tolerance (A = B), PROVISIONAL, oracle / DiariZen segments:
+
+  | condition | measured | paper |
+  |---|---|---|
+  | AMI SDM | 14.430 / 18.581 | 14.5 / 18.6 |
+  | AMI IHM-mix | 10.983 / 15.256 | 11.0 / 15.2 |
+  | LibriSpeechMix 1 speaker | 1.696 / 1.773 | 1.7 / 1.8 |
+  | LibriSpeechMix 2 speakers | 2.144 / 3.089 | 2.1 / 3.1 |
+
+  Outside the setting: LibriSpeechMix 3 speakers 3.293 / 21.705, Libri2Mix clean 3.758 / 3.452, Libri2Mix both 9.693 / 9.674.
+- Disclosed post-hoc decision: AMI SDM DiariZen uses the DiariZen RTTM labels directly, as the official `diarize.sh` does.
+
+## Dixtral — PROVISIONAL (3 conditions)
+- Version: `BUT-FIT/Dixtral_QA` @ 83d1ee56, Dixtral 5f5a57f (unmodified), the release's pinned runtime (torch 2.10.0+cu128).
+- Claim withdrawn: "one process instead of torchrun x8 is identical on 64 LibriSpeechMix-1 recordings". The cited test was a group-size
+  test, and the launcher change was never tested (audit/asr M6).
+- The official decode runs torchrun with 8 processes at per-device eval batch 2; here one process decodes, because there is one GPU.
+- Resolution, scheduled: a controlled experiment that reproduces the 8-process batch composition on the whole condition.
+- Inside the tolerance (A = B), PROVISIONAL: LibriSpeechMix 1 / 2 / 3 speakers 2.154 / 3.103 / 5.604 (paper 2.2 / 3.1 / 5.6), oracle
+  segments.
+
+## Not in any approved scope
+
+### Nemotron 3 Diarization — PROVISIONAL (11 conditions inside the tolerance in both pinned stacks)
+- Why PROVISIONAL (audit/notready N1):
+  - Every scored run passes `max_batch_dur=3000` instead of the card's 36000, and equivalence was shown on one 4-meeting batch only.
+    On that batch, composition alone moves DER by 0.26 points.
+  - The earlier sentence "so the change is output-neutral" is withdrawn.
+- Judgment (N2): the AliMeeting near-field headset mix is built here as the equal-weight mean; the card does not publish its mix.
+- Memory: under the card's value, one batched STFT of the first AMI or AliMeeting sub-batch needs 15.7-15.8 GiB, more than the GPU's
+  15.44 GiB.
+- Resolution, scheduled (PROTOCOL.md "Nemotron: the card's command on a 16 GB GPU"): the card's command in both stacks.
+  NOTSOFAR-1 runs as it is; AMI and AliMeeting run under a unified-memory allocator. The gates are an allocator smoke test,
+  default-vs-unified-memory controls and one representative run first.
+- Inside the tolerance, PROVISIONAL: AMI headset mix at 4 latencies; AliMeeting near at 1.04 / 0.64 / 0.32 s; AliMeeting far at
+  30.4 / 1.04 / 0.32 s; AMI SDM at 30.4 s. Confirmed failures (9) are unchanged.
+
+### SPATEX — BLOCKED (independent reproduction only)
+- The authors' saved test sets are unpublished.
+- 1_4ch_fixed and 3_var_match:
+  - the released builder with the per-scene seed 42 + index (recovered from the published demo metadata) rebuilds scenes that equal
+    the published demos up to PCM16 rounding;
+  - the per-scene comparison is ID-aligned (500/500 equal IDs, microphone counts and keys). SI-SNRi agrees to a median 0.014 dB,
+    but up to 1.47 dB on one scene, with 20 of 500 scenes beyond 0.1 dB;
+  - matched dITD 6.26 against 6.00 comes from 14 GCC-PHAT near-ties, each reproducing the authors' value when one pair (two in one
+    scene) moves to its second peak.
+- 4_var_unmatch: the microphone counts match 500/500, but the random microphone coordinates do not. The published unmatched demo is
+  off by up to 0.14 m and matches only with the authors' coordinates, so these are not the authors' scenes. (Corrected: an earlier
+  line blamed microphone counts.)
+- The GPU environment is torch 2.8.0, not the release's pins.
+
+### PhaseCoder — BLOCKED
+- Released: the 6M spatial encoder. The full system with Gemma 3n is not released.
+- Table 1 needs the RSL2019 dev list, the speech-frame rule, the LOCATA lists, the coordinate and decoding conventions, and, for 3 of
+  the 7 conditions, the unreleased 1.5M checkpoint. The README's loader cannot read `checkpoints/v1` as released.
+- The official checkout carries uncommitted edits (`jnp.repeat` → `jnp.tile`) that change outputs; scored diagnostics restore the
+  released code (`recipes/phasecoder_release_layout.py`).
+- Author requests are prepared, not sent (`AUTHOR_REQUESTS.md`).
+
+### MOSS, ArrayDPS
+- Excluded by the user.

@@ -1,0 +1,336 @@
+                                            NEMOTRON 3 DIARIZATION: ADVANCING THE ACCURACY–EFFICIENCY FRONTIER
+                                                             IN STREAMING SPEAKER DIARIZATION
+
+                                                      Ivan Medennikov1 , Taejin Park1 , Tatiana Timofeeva1 , He Huang1 , Alexander Polok1,2 ,
+                                                      Sofia Kostandian1 , Weiqing Wang1 , Dongji Gao1 , Jagadeesh Balam1 , Boris Ginsburg1
+                                                                  1                         2
+                                                                      NVIDIA, USA               Brno University of Technology, Czech Republic
+
+
+                                                                      ABSTRACT                                   local-to-global design underlies widely used systems such as Pyan-
+arXiv:2611.12246v1 [eess.AS] 9 Nov 2026
+
+
+
+
+                                                                                                                 note [8] and DiariZen [9, 10]. By contrast, Sortformer [11] follows
+                                          Streaming Sortformer introduced an arrival-order speaker cache to      a fixed-capacity EEND approach, combining permutation-invariant
+                                          maintain speaker identities across chunks in end-to-end streaming      loss (PIL) with arrival-time-sort (ATS) supervision to assign speak-
+                                          speaker diarization, with a single model supporting configurable       ers to output channels according to their order of first arrival. Be-
+                                          latency profiles spanning offline operation to ultra-low-latency       cause densely annotated real conversations are scarce, EEND relies
+                                          streaming. Nemotron 3 Diarization addresses the original model’s       heavily on simulated mixtures. Large-scale pre-training improves
+                                          four-speaker limitation by extending support to eight speakers while   performance [12], but its effectiveness depends on turn-taking statis-
+                                          improving both accuracy and computational efficiency. The pre-         tics, source diversity, acoustic augmentation, and how simulated and
+                                          vious FastConformer–Transformer stack is streamlined into a pure       real data are combined [13].
+                                          Transformer encoder. A learned upsampling layer then maps the en-           Most of this progress targets offline processing. Importantly,
+                                          coder’s coarse 80-ms representations to 10-ms resolution, enabling     streaming diarization must preserve identities across chunks de-
+                                          fine-grained predictions. Training leverages large-scale simulated     spite bounded right context, overlapping speech, and newly arriving
+                                          mixtures and adds activity and phantom-speaker losses to the stan-     speakers. Prior online systems address this problem through limited-
+                                          dard Sortformer objectives. Despite doubling speaker capacity over     context encoders, speaker-tracing buffers, or blockwise speaker
+                                          its predecessor, the new architecture reduces training memory by       detection and representation [14, 15, 16, 17]. Streaming Sort-
+                                          a factor of 2.8, makes training 2.2× faster, and delivers up to 6.4×   former [18] adds an arrival-order speaker cache (AOSC) to maintain
+                                          higher inference throughput. Nemotron 3 Diarization establishes a      channel ordering across chunks, allowing one model to serve multi-
+                                          new state of the art in DER on DIHARD III and CALLHOME. When           ple latency profiles. Its released model, however, is limited to four
+                                          used to condition DiCoW, it also achieves state-of-the-art tcpWER      speakers and produces predictions only every 80 ms. This leaves a
+                                          on the single-microphone conditions of AMI and NOTSOFAR-1.             gap for an open model that combines competitive accuracy in both
+                                          Training code is open source, and model weights are released under     offline and low-latency streaming settings with support for more
+                                          the permissive OpenMDW-1.1 license.                                    speakers, precise boundaries, and high computational efficiency.
+                                             Index Terms— speaker diarization, streaming diarization,                 These requirements are tightly coupled. Within the AOSC de-
+                                          EEND, Sortformer, multi-talker ASR                                     sign, supporting more speakers requires a larger cache to retain suf-
+                                                                                                                 ficient evidence for each identity, which directly increases infer-
+                                                                                                                 ence cost. Additional output channels also remain unused in typi-
+                                                                1. INTRODUCTION                                  cal recordings, increasing the risk of phantom-speaker activations.
+                                                                                                                 Meanwhile, running the encoder at a 10-ms frame step to improve
+                                          Speaker diarization remains a core capability for meeting transcrip-   boundary precision would greatly increase sequence length and at-
+                                          tion and multi-talker automatic speech recognition (ASR), even         tention cost. The model must also remain robust across latency pro-
+                                          as speech large language models (LLMs) increasingly generate           files that provide different amounts of future context. These trade-
+                                          speaker-attributed transcripts directly. Recent systems and bench-     offs motivate a design that supports more speakers and finer temporal
+                                          marks explore unified prediction of lexical content, timestamps, and   resolution without sacrificing streaming efficiency.
+                                          speaker labels [1, 2]. Yet these developments do not eliminate the          This work introduces Nemotron 3 Diarization1 , an open-weight
+                                          need for explicit diarization: DM-ASR [3] uses diarization as an       model addressing these constraints. Our contributions are threefold.
+                                          explicit structural prior for an LLM, while a recent comparative       First, we redesign the architecture to efficiently increase speaker ca-
+                                          study [4] found unified models competitive in two-speaker condi-       pacity and output temporal resolution. Second, we introduce an ac-
+                                          tions but less robust than modular pipelines as speaker count and      tivity loss that models overall speech activity and a phantom loss
+                                          overlap increase. Accurate diarization therefore remains valuable      that suppresses false activations in unused speaker channels. We
+                                          both as a standalone capability and as a component of systems built    pair these objectives with mixed-data and variable-context training
+                                          around speech LLMs.                                                    to support both offline and streaming operation. Third, we analyze
+                                              End-to-end neural diarization (EEND) replaces multi-stage di-      these choices through ablations of the backbone, initialization, tem-
+                                          arization pipelines with direct prediction of joint speaker activity   poral resolution, objectives, augmentations, and training data. We
+                                          and naturally represents overlapping speech [5]. Extensions based      evaluate diarization accuracy across latencies and benchmark train-
+                                          on encoder-decoder attractors accommodate an unknown num-              ing and inference efficiency. We also assess downstream speaker-
+                                          ber of speakers [6], while EEND with vector clustering combines        attributed ASR in offline and streaming settings.
+                                          overlap-aware local predictions with global embedding clustering to
+                                          handle long recordings and arbitrary speaker inventories [7]. This        1 https://hf.co/nvidia/Nemotron-3-Diarization
+               2. NEMOTRON 3 DIARIZATION                                 lapping speech. A separate auxiliary head predicts these classes from
+                                                                         the encoder representations. This auxiliary task regularizes training
+2.1. Training data                                                       by supervising overall speech activity without requiring speaker as-
+                                                                         signment.
+Nemotron 3 Diarization is trained on approximately 5,000 h each of
+                                                                              The phantom loss addresses speaker overcounting caused by
+human-annotated and pseudo-labeled real recordings, together with
+                                                                         high-confidence activity predictions (“phantom speakers”) in chan-
+around 82,600 h of simulated multi-talker mixtures.
+                                                                         nels empty under both the PIL and ATS alignments. Let pbts be the
+     The real multi-domain training data include the following pub-
+                                                                         speech posterior and sg denote stop-gradient. For each empty chan-
+lic corpora: AISHELL-4 [19], AliMeeting [20], AMI [21], CALL-
+                                                                         nel, Ibs contains valid frames satisfying sg(pbts ) > θ; otherwise,
+HOME Part 1 [22], DIHARD III Development [23], DiPCo [24],
+                                                                         Ibs = ∅. Each selected frame incurs the inactive-label negative
+DISPLACE-2024 [25], DISPLACE-M [26], Fisher English [27],
+                                                                         log-likelihood ℓbts = − log(1 − pbts ). These losses are pooled as
+ICSI [28], NOTSOFAR-1 [29] (NSF1), and VoxConverse-v0.3 [30].
+Additionally, a licensed David AI2 dataset of around 1,000 hours of                           B    S
+                                                                                                          
+                                                                                                                                 
+                                                                                                                                    
+3–4-speaker English conversations is used. We also include a 5,000-                       τ XX  1 X                         ℓbts 
+                                                                                 Lph =                log              exp            .
+hour multi-talker subset of YODAS-v2 [31] pseudo-labeled using                           BS       s=1
+                                                                                                            |Ibs | t∈I        τ
+                                                                                              b=1                     bs
+an ensemble of nine Sortformers combined via DOVER-Lap [32].
+     The simulated mixtures (1–8 speakers, 180–200 s per mixture)        We set θ = 0.25, τ = 0.5 and S = 8, and define the contribu-
+were created using the FastMSS3 toolkit following the Mind the Gap       tion as zero when Ibs = ∅. This normalized log-mean-exp pooling
+protocol from [13]. The simulated data comprise 6,694 h from Lib-        emphasizes the largest false activations without scaling directly with
+riSpeech [33], 6,743 h from AMI headsets, 6,745 h from AliMeet-          the number of selected frames.
+ing headsets, 6,755 h from Fisher English, 36,458 h from around
+22,000 h of licensed David AI English audio, and 19,216 h from
+around 2,000 h of licensed David AI multilingual audio in 21 lan-        2.4. Model training and augmentations
+guages. Notably, simulations use tight speaker-activity regions ob-      Training is performed using the NVIDIA NeMo Speech Frame-
+tained with the Montreal Forced Aligner [34].                            work4 [38] on 64 NVIDIA A100-SXM4-80GB GPUs in two stages.
+                                                                               First, offline Sortformer training [11] is performed on simulated
+2.2. Architecture                                                        mixtures only, with the encoder initialized from a self-supervised
+                                                                         NEST [39] Transformer pretrained on a 900,000-hour subset of
+Nemotron 3 Diarization builds on the Streaming Sortformer [18]           Granary-v2, an expanded version of the Granary corpus [40]. Train-
+paradigm with several important changes. First, the backbone is          ing uses random 60-second chunks drawn on the fly from full
+streamlined from a 17-layer FastConformer [35] followed by an 18-        recordings. The PIL, ATS, activity, and phantom loss weights are
+layer Transformer [36] to a single 31-layer Transformer with rotary      0.5, 0.5, 0.5, and 0, respectively. The offline stage operates at the
+positional embeddings (RoPE) [37]. This change is motivated by           native 80-ms output resolution without the upsampling layer.
+both higher computational efficiency and better scalability of a pure          Second, the model is fine-tuned for streaming with AOSC [18]
+Transformer. This also makes the model more compact, reducing the        enabled, using both real and simulated data. The 105-second training
+total number of parameters from 117M to 99M. Input features are          samples are constructed on the fly, with two chunks from different
+downsampled eightfold through feature stacking. The Transformer          parts of a source recording concatenated with probability 0.5; sam-
+encoder therefore retains the FastConformer’s 80-ms frame step.          pling favors examples containing more active speakers. The PIL,
+     Second, we introduce a learned one-dimensional subpixel con-        ATS, activity, and phantom loss weights are 0.75, 0.25, 0.5, and 0.1,
+volution on top of the encoder. This layer upsamples the encoder         respectively. The upsampling layer is introduced at this stage, ini-
+outputs by a factor of eight, enabling accurate detection of short       tialized to repeat each encoder state across eight output positions,
+turns and precise boundaries while preserving the efficient 80-ms        and jointly trained with the rest of the model using 10-ms targets.
+encoder frame step. Specifically, a width-3 convolution maps each              Additionally, to prevent the model from relying on future context
+H-dimensional encoder state to 8H channels, which are rearranged         during streaming inference, each batch receives a block-causal tail
+into eight consecutive H-dimensional states. The encoder therefore       with probability 0.5. This modifies the self-attention mask to con-
+remains at 80-ms resolution, while the output heads operate at an        tain a bidirectional prefix followed by a randomly sampled tail. The
+effective 10-ms resolution with almost no computational overhead.        tail is divided into blocks of one to eight frames: attention is bidirec-
+     Finally, AOSC capacity is increased from 188 to 264 frames to       tional within each block, while each block may attend to the prefix
+accommodate the twofold increase in supported speaker count. The         and earlier blocks but not to future blocks. Full-context batches and
+mean silence embedding used to separate speakers in AOSC is re-          this family of masks jointly expose one checkpoint to offline and
+placed with a learnable embedding for greater robustness.                multiple streaming contexts.
+                                                                               Finally, both training stages apply SpecAugment [41] regular-
+2.3. Training objectives                                                 ization with two frequency masks spanning up to 24 feature bins
+                                                                         each. The detailed training parameters used are given in the publicly
+Alongside the standard Sortformer PIL and ATS losses, which use          available offline5 and streaming6 configuration files in the NeMo
+the best target-speaker permutation and arrival-time-ordered tar-        Speech repository.
+gets, respectively, Nemotron 3 Diarization introduces two auxiliary
+losses: the activity loss and the phantom loss.                             4 https://github.com/NVIDIA-NeMo/Speech
+                                                                            5 https://github.com/NVIDIA-NeMo/Speech/blob/main/
+    The activity loss is a cross-entropy loss over three permutation-
+                                                                         examples/speaker_tasks/diarization/conf/neural_diarizer/
+free frame activity classes: silence, single-speaker speech, and over-   sortformer_offline_8spk.yaml
+                                                                            6 https://github.com/NVIDIA-NeMo/Speech/blob/main/
+   2 https://www.withdavid.ai/#datasets
+                                                                         examples/speaker_tasks/diarization/conf/neural_diarizer/
+   3 https://github.com/popcornell/FastMSS                               sortformer_streaming_8spk.yaml
+Table 1. DER (%) ↓ in offline and streaming conditions across evaluation sets. DH3, CH, Ali and NSF1 denote DIHARD III Eval, CALL-
+HOME Part 2, AliMeeting and NOTSOFAR-1, respectively. All overlap is scored; collar tolerance is 0.25 s for CH and 0 s for the other sets.
+Best offline results are bold.
+  System                       Latency DH3         CH       Ali-Near     Ali-Far AMI-MHM AMI-SDM NSF1-MHM NSF1-SC
+     DiariZen                        offline       14.5          14.68           16.78          10.8∗            15.56            13.9∗              14.20           16.7∗
+     Sortformer-v2.1                 30.4 s       19.09          10.32           11.57          13.69            15.81            21.42              21.77           30.49
+     Nemotron 3 Diarization          30.4 s       12.73           9.10            6.40          10.47             9.25            11.14               6.77           11.00
+     Sortformer-v2.1                 1.04 s       19.60          11.31           12.47          15.58            16.36            21.73              22.12           31.81
+     Nemotron 3 Diarization          1.04 s       13.18          10.29            6.59          10.80             9.48            12.80               7.70           12.77
+     Sortformer-v2.1                 0.32 s       19.85          12.67           13.68          16.85            17.77            23.89              23.37           32.95
+     Nemotron 3 Diarization          0.32 s       13.55          11.32            7.19          11.60            10.05            12.95               8.65           14.53
+     SOTA 09/2026                    offline    14.1 [42] 10.08 [43] 8.60∗ [12] 10.6∗ [42] 11.06∗ [12] 13.7∗ [42]                                     —           16.5∗ [42]
+ ∗
+   Reported using the original/default reference annotations rather than the force-aligned reference annotations used for the corresponding results in this work; these values are
+ therefore not directly comparable with ours.
+
+
+
+                                 3. RESULTS
+                                                                                            Table 2. Inference RTFx ↑ on an RTX PRO 5000 Blackwell GPU
+                                                                                            using bf16; “comp.” denotes dynamic torch.compile. The
+3.1. Diarization accuracy evaluation                                                        best result for each batch size and latency is bold.
+                                                                                                                                               Batch 1          Batch 32
+The evaluation contains the following datasets: DIHARD III eval-
+uation [23] (259 recordings, 1–9 speakers per recording), CALL-                                 Model                           Latency eager comp. eager comp.
+HOME Part 2 (250 recordings, 2–6 speakers), AliMeeting [20]                                     DiariZen               offline                 20    –    44     –
+near and far microphones (20 recordings, 2–4 speakers), AMI [21]                                Sortformer-v2.1        30.4 s                 874 1468 3204 2619
+Mix of Headset Microphones (MHM) and Single Distant Mi-                                         Nemotron 3 Diarization 30.4 s                1340 4385 12196 15113
+crophone (SDM) conditions (16 recordings, 3–4 speakers), and
+NOTSOFAR-1 [29] MHM and Single-Channel (SC) conditions                                          Sortformer-v2.1        1.04 s                   16      42       193      136
+(160 recordings, 3–7 speakers). All overlapped speech is scored.                                Nemotron 3 Diarization 1.04 s                   38     164       581      865
+DER uses no forgiveness collar except for CALLHOME, where the                                   Sortformer-v2.1        0.32 s                   8        21      101       76
+conventional 0.25-s collar is used. It is important to note that we use                         Nemotron 3 Diarization 0.32 s                12.5        54      199      292
+forced-alignment-based reference labels for AMI, AliMeeting7 and
+NOTSOFAR-18 instead of the original segment-level annotations
+that label substantial within-segment silences as speech, thereby
+overestimating reference speaker activity [44].                                             3.2. Training and inference efficiency
+     We consider two open-source baselines: the previous four-                              During training on 64 NVIDIA A100 GPUs in bf16-mixed pre-
+speaker Streaming Sortformer-v2.19 [18] and DiariZen10 [9, 10], the                         cision, the streamlined Transformer reduces memory consumption
+strongest offline system. Table 1 reports DER at the three input-                           by a factor of 2.8 and iteration time by a factor of 2.2 relative to an
+buffer latencies of 30.4, 1.04, and 0.32 s used in the original Stream-                     otherwise identical model with the legacy FastConformer encoder.
+ing Sortformer study [18]. Reducing the buffer from 30.4 to 0.32 s                               Table 2 compares inference speed on one NVIDIA RTX PRO
+increases DER by 0.79–3.53 percentage points across the evaluation                          5000 Blackwell GPU in bf16 precision. Here, Real-Time Factor
+sets, thus demonstrating graceful degradation. The same checkpoint                          Speedup (RTFx) defined as audio duration divided by wall-clock
+can operate with input buffers as short as 0.08 s, although accuracy                        processing time is calculated with batch sizes of 1 and 32 on a large
+degrades further; we omit this regime to retain direct comparability                        set of around 900 s long recordings. Compiled measurements ex-
+with the previous work. At all three reported latencies, Nemotron 3                         clude the one-time graph compilation overhead and are collected
+Diarization outperforms Sortformer-v2.1 across every evaluation                             after compilation and warm-up. It reveals massive inference speed
+set and the offline DiariZen baseline on every directly comparable                          improvements over Sortformer-v2.1 with legacy FastConformer [35]
+condition. This establishes a new state of the art (SOTA) on DI-                            encoder, despite the twofold increase in speaker capacity. Notably,
+HARD III and CALLHOME benchmarks. Although we believe our                                   even with the ultra-low input buffer latency of 0.32 s, the model is
+results on AMI, AliMeeting, and NOTSOFAR-1 are also SOTA, we                                fast enough to support multiple parallel sessions on a single GPU.
+do not claim this formally because the starred results use different
+ground-truth labels and are therefore not directly comparable with
+ours.                                                                                       3.3. Ablations
+                                                                                            To assess the contribution of each component, Table 3 reports DER
+     7 https://github.com/nttcslab-sp/diar-forced-alignment
+                                                                                            and its absolute change relative to Nemotron 3 Diarization at of-
+   8 https://github.com/popcornell/FastMSS/blob/master/
+                                                                                            fline (30.4 s) and ultra-low (0.32 s) input buffer latency. All record-
+resources/notsofar1-channels_mfa_rttms.tar.gz
+   9 https://hf.co/nvidia/diar_streaming_sortformer_                                        ings from the constituent evaluation sets are scored jointly as one
+4spk-v2.1                                                                                   compound evaluation set with a zero collar. Each ablation is repre-
+  10 https://hf.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2                                   sented by a single training run using the same optimization and eval-
+Table 3. Ablations on the compound evaluation set: globally pooled,       Table 4. Downstream tcpWER (%) ↓ for streaming and of-
+zero-collar DER (%) ↓ at input-buffer latencies of 30.4 s and 0.32 s.     fline Multi-Talker ASR. Hard and soft denote segment-level and
+∆ is the absolute DER change; positive values indicate degradation.       posterior-based diarization conditioning, respectively. Bold indi-
+                                      30.4 s           0.32 s             cates the best non-oracle result.
+                                                                                                                 AMI                NSF1
+     System                       DER       ∆      DER       ∆
+                                                                          Diarization                         MHM         SDM       MHM          SC
+     Nemotron 3 Diarization       10.42     –      12.06     –
+       FastConformer enc.         11.36   +0.94    13.33   +1.27          Streaming: Multitalker-Parakeet-v1 (1.12 s latency)
+       no NEST initialization     12.05   +1.63    14.28   +2.22          Ground truth (oracle)            12.66      17.79 16.86              26.34
+       downsampled (80 ms)        11.09   +0.67    12.67   +0.61          Sortformer-v2.1                  18.64      34.13 35.59              51.35
+       no upsampling (80 ms)      12.69   +2.27    14.09   +2.03          Nemotron 3 Diarization (hard) 13.84         21.18   18.68            31.65
+       no phantom loss            10.41   -0.01    12.15   +0.09          Offline: DiCoW-v3.3-large (greedy decoding)
+       no activity loss           11.42   +1.00    13.03   +0.97          Ground truth (oracle)           11.72     15.27             8.78     15.45
+       no SpecAugment             10.88   +0.46    12.47   +0.41          DiariZen                        15.17     19.32            18.57     25.63
+       no block-causal tail       10.50   +0.08    12.36   +0.30          Sortformer-v2.1                 18.17     30.11            30.14     42.56
+       no simulated data          13.40   +2.98    15.21   +3.15          Nemotron 3 Diarization (hard) 12.65       17.19            10.47     19.23
+       no David AI data           11.19   +0.77    12.83   +0.77          Nemotron 3 Diarization (soft)   12.35     17.06            10.30     18.95
+       no YODAS data              10.81   +0.39    12.38   +0.32
+                                                                          SOTA 09/2026                       15.2 [47] 18.5 [47]     N/A     23.63 [49]
+
+
+uation settings. We therefore report observed effect sizes rather than
+statistical significance and interpret small differences cautiously. We        Table 4 therefore evaluates whether the diarization improve-
+emphasize effects that are consistent across both latency profiles or     ments transfer across reference-annotation protocols and two dif-
+appear in the metric directly targeted by the component.                  ferent MT-ASR models: a state-of-the-art offline DiCoW-v3.3-
+     The pure Transformer backbone outperforms the legacy Fast-           large11 [46, 47], and a streaming Multitalker-Parakeet-v112 [48]
+Conformer. This may reflect better scaling with the available data        operating at default 1.12 s input buffer latency.
+or better compatibility with AOSC: cached speaker blocks do not                DiCoW conditioned on segment-level (hard) predictions from
+form a continuous temporal sequence, so local convolutions can mix        Nemotron 3 Diarization substantially outperforms both baselines,
+unrelated states across artificial block boundaries. The substantial      while posterior-based (soft) conditioning further reduces tcpWER in
+degradation without NEST initialization highlights the importance         all four conditions. To our knowledge, this is the first consistent soft-
+of broad self-supervised pretraining, suggesting that the diarization     over-hard gain with DiCoW. The resulting system also establishes
+data are insufficient to learn equally robust acoustic representations    new state-of-the-art tcpWER on both AMI and NOTSOFAR-1. In
+from scratch.                                                             particular, on the NOTSOFAR-1 single-channel condition, the re-
+     Removing high-resolution upsampling degrades DER consider-           sulting system surpasses USTC-NERCSLIP sys2 [49] — the winner
+ably more than downsampling the 10-ms predictions to 80 ms before         of the CHiME-8 NOTSOFAR-1 Challenge [29]13 .
+scoring. This indicates that learning with high-resolution outputs             With streaming Multitalker Parakeet, Nemotron 3 Diariza-
+provides benefits beyond finer evaluation granularity.                    tion also substantially reduces tcpWER relative to the Sortformer-
+     Removing the phantom loss leaves DER nearly unchanged but            v2.1 baseline. The consistent reductions in tcpWER across both
+increases speaker-count MAE from 0.157 to 0.222 offline and from          ASR back-ends show that the diarization improvements transfer
+0.270 to 0.491 at 0.32-s latency, confirming its role in reducing over-   to downstream transcription rather than merely reflecting better
+counting. Removing the activity loss or SpecAugment also degrades         agreement with the forced-aligned reference labels used for DER.
+DER at both latency profiles. The block-causal-tail augmentation
+has little effect at 30.4 s but provides a clearer benefit at 0.32 s.                              4. CONCLUSION
+     Finally, training without simulated data produces the largest
+degradation, underscoring the importance of simulated mixtures.           Nemotron 3 Diarization extends the Streaming Sortformer frame-
+David AI and pseudo-labeled YODAS data also contribute, as ex-            work from four to eight speakers while significantly improving both
+cluding either degrades DER at both latency profiles.                     accuracy and throughput. Notably, it establishes a new state of the
+                                                                          art on DIHARD III and CALLHOME in terms of DER, and on AMI
+                                                                          and NOTSOFAR-1 in terms of tcpWER. Given that the model is
+3.4. Downstream multi-talker ASR performance
+                                                                          released under the permissive OpenMDW-1.1 license and is easily
+As already highlighted in subsection 3.1, DER is a highly annotation-     fine-tunable on target-domain data, we hope it sees wide adoption
+style-dependent metric, which makes it hard to compare diariza-           by both researchers and enterprises. Future work will further extend
+tion systems trained on different labels directly. To overcome            the supported speaker count, scale the model using expanded syn-
+this limitation, we conduct a comparison of our Nemotron 3 Di-            thetic and pseudo-labeled corpora, and investigate direct integration
+arization with the baseline systems in a downstream multi-talker          into multimodal speech LLMs to enable seamless, end-to-end con-
+automatic speech recognition (MT-ASR) task. Unlike DER, time-             versational reasoning.
+constrained minimum-permutation Word Error Rate (tcpWER) op-                11 https://hf.co/BUT-FIT/DiCoW_v3_3_large
+erates on speaker-attributed ASR hypotheses rather than the diariza-        12 https://hf.co/nvidia/multitalker-parakeet-streaming-0.
+tion labels used to score frame-level errors. We calculate tcpWER         6b-v1
+using the meeteval package [45] with the default collar tolerance           13 The 22.2% quoted in the paper and leaderboard is a macro-average, not
+of 5 s and the chime8 text normalizer.                                    the compound (globally pooled) tcpWER used in our comparison.
+                        5. REFERENCES                                   [23] N. Ryant et al., “The third DIHARD diarization challenge,” in
+                                                                             Proc. Interspeech, 2021.
+ [1] B. Mu et al., “Summary on the multilingual conversational          [24] M. V. Segbroeck et al., “DiPCo: Dinner party corpus,” 2019.
+     speech language model challenge: Datasets, tasks, baselines,       [25] S. B. Kalluri et al., “The second DISPLACE challenge: DI-
+     and methods,” in Proc. ICASSP, 2026.                                    arization of SPeaker and LAnguage in conversational environ-
+ [2] Z. Peng et al., “VIBEVOICE-ASR technical report,” 2026.                 ments,” in Proc. Interspeech, 2024.
+ [3] L. Li et al., “DM-ASR: Diarization-aware multi-speaker ASR         [26] Dhanya E et al., “Benchmarking speech systems for frontline
+     with large language models,” 2026.                                      health conversations: The DISPLACE-M challenge,” 2026.
+ [4] N. Tawara et al., “Who spoke what when? evaluating spoken          [27] C. Cieri et al., “The fisher corpus: A resource for the next
+     language models for conversational ASR with semantic and                generations of speech-to-text,” in Proc. LREC, 2004.
+     overlap-aware metrics,” in Proc. Interspeech, 2026.                [28] A. Janin et al., “The ICSI meeting corpus,” in Proc. ICASSP,
+ [5] Y. Fujita et al., “End-to-end neural speaker diarization with           2003.
+     permutation-free objectives,” in Proc. Interspeech, 2019.          [29] A. Vinnikov et al., “NOTSOFAR-1 challenge: New datasets,
+ [6] S. Horiguchi et al., “End-to-end speaker diarization for an un-         baseline, and tasks for distant meeting transcription,” 2024.
+     known number of speakers with encoder-decoder based attrac-        [30] J. S. Chung et al., “Spot the conversation: Speaker diarisation
+     tors,” in Proc. Interspeech, 2020.                                      in the wild,” in Proc. Interspeech, 2020.
+ [7] K. Kinoshita et al., “Advances in integration of end-to-end        [31] X. Li et al., “YODAS: YouTube-oriented dataset for audio and
+     neural and clustering-based diarization for real conversational         speech,” in Proc. ASRU, 2023.
+     speech,” in Proc. Interspeech, 2021.                               [32] D. Raj et al., “DOVER-Lap: A method for combining overlap-
+ [8] H. Bredin, “pyannote.audio 2.1 speaker diarization pipeline:            aware diarization outputs,” in Proc. SLT, 2021.
+     Principle, benchmark, and recipe,” in Proc. Interspeech, 2023.     [33] V. Panayotov et al., “LibriSpeech: An ASR corpus based on
+                                                                             public domain audio books,” in Proc. ICASSP, 2015.
+ [9] J. Han et al., “Leveraging self-supervised learning for speaker
+     diarization,” in Proc. ICASSP, arXiv:2409.09408.                   [34] M. McAuliffe et al., “Montreal forced aligner: Trainable text-
+                                                                             speech alignment using kaldi,” in Proc. Interspeech, 2017.
+[10] J. Han et al., “Efficient and generalizable speaker diarization
+                                                                        [35] D. Rekesh et al., “Fast conformer with linearly scalable atten-
+     via structured pruning of self-supervised models,” 2025.
+                                                                             tion for efficient speech recognition,” 2023.
+[11] T. Park et al., “Sortformer: A novel approach for permutation-     [36] A. Vaswani et al., “Attention is all you need,” in Proc. NeurIPS,
+     resolved speaker supervision in speech-to-text systems,” in             2017.
+     Proc. ICML, 2025.
+                                                                        [37] J. Su et al., “RoFormer: Enhanced transformer with rotary
+[12] S. J. Broughton et al., “Pushing the limits of end-to-end di-           position embedding,” Neurocomputing, 2024.
+     arization,” in Proc. Interspeech, 2025.                            [38] O. Kuchaiev et al., “NeMo: A toolkit for building AI applica-
+[13] A. Polok et al., “Mind the gap: Impact of synthetic conver-             tions using neural modules,” 2019.
+     sational data on multi-talker ASR and speaker diarization,” in     [39] H. Huang et al., “NEST: Self-supervised fast conformer as
+     Proc. Interspeech, 2026.                                                all-purpose seasoning to speech processing tasks,” in Proc.
+[14] E. Han et al., “BW-EDA-EEND: Streaming end-to-end neural                ICASSP, arXiv:2408.13106.
+     speaker diarization for a variable number of speakers,” in Proc.   [40] N. R. Koluguri et al., “Granary: Speech recognition and trans-
+     ICASSP, 2021.                                                           lation dataset in 25 european languages,” in Proc. Interspeech,
+[15] Y. Xue et al., “Online streaming end-to-end neural diarization          2025.
+     handling overlapping speech and flexible numbers of speak-         [41] D. S. Park et al., “Specaugment: A simple data augmenta-
+     ers,” in Proc. Interspeech, 2021.                                       tion method for automatic speech recognition,” in Proc. Inter-
+[16] S. Horiguchi et al., “Online neural diarization of unlim-               speech, 2019.
+     ited numbers of speakers using global and local attractors,”       [42] P. Pálka et al., “SphereVBx: Spherical variational bayes clus-
+     IEEE/ACM Trans. Audio, Speech, Lang. Process., 2022.                    tering for simplified EEND-VC diarization,” 2026.
+[17] M. Cheng et al., “Sequence-to-sequence neural diariza-             [43] Z. Chen et al., “Attention-based encoder-decoder end-to-end
+     tion with automatic speaker detection and representation,”              neural diarization with embedding enhancer,” IEEE/ACM
+     IEEE/ACM Trans. Audio, Speech, Lang. Process., 2025.                    Trans. Audio, Speech, Lang. Process., 2024.
+[18] I. Medennikov et al., “Streaming sortformer: Speaker cache-        [44] S. Horiguchi et al., “Can we really repurpose multi-speaker asr
+     based online speaker diarization with arrival-time ordering,” in        corpus for speaker diarization?,” in Proc. ASRU, 2025.
+     Proc. Interspeech, arXiv:2507.18446.                               [45] T. von Neumann et al., “MeetEval: A toolkit for computation
+[19] Y. Fu et al., “AISHELL-4: An open source dataset for speech             of word error rates for meeting transcription systems,” 2023.
+     enhancement, separation, recognition and speaker diarization       [46] A. Polok et al., “DiCoW: Diarization-conditioned whisper
+     in conference scenario,” in Proc. Interspeech, 2021.                    for target speaker automatic speech recognition,” Computer
+[20] F. Yu et al., “Summary on the ICASSP 2022 multi-channel                 speech & language, 2026.
+     multi-party meeting transcription grand challenge,” in Proc.       [47] A. Polok et al.,       “SE-DiCoW: Self-enrolled diarization-
+     ICASSP, arXiv:2202.03647.                                               conditioned whisper,” in Proc. ICASSP, 2026.
+[21] J. Carletta et al.,     “The AMI meeting corpus: A pre-            [48] W. Wang et al., “Speaker Targeting via Self-Speaker Adapta-
+     announcement,” in Proc. ICML, 2005.                                     tion for Multi-talker ASR,” in Proc. Interspeech, 2025.
+                                                                        [49] S. Niu et al., “The USTC-NERCSLIP systems for the CHiME-
+[22] A. Canavan et al., “CALLHOME american english speech,”
+                                                                             8 NOTSOFAR-1 challenge,” in Proc. CHiME, 2024.
+     Linguistic Data Consortium, LDC97S42, 1997.
+

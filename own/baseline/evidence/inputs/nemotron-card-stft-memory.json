@@ -1,0 +1,171 @@
+{
+ "memory_model": {
+  "input_bytes": 400000000,
+  "peak_rise_bytes": 2968522752,
+  "held_at_once_bytes": 2965024608,
+  "parts": {
+   "padded_input": 400008192,
+   "windowed_frames": 1280008192,
+   "complex_output": 1285008224
+  },
+  "factor_of_input": 7.41256152,
+  "measured_factor": 7.42130688
+ },
+ "channels": {
+  "sdm": {
+   "recordings": 16,
+   "batch_size": 32,
+   "batches": [
+    {
+     "recordings": 16,
+     "longest_s": 2972.3,
+     "card_sub_batches": [
+      [
+       0,
+       12
+      ],
+      [
+       12,
+       16
+      ]
+     ]
+    }
+   ],
+   "largest_sub_batch_input_gib": 2.1259231567382812,
+   "stft_needs_gib": 15.758536186115112
+  },
+  "ihm": {
+   "recordings": 16,
+   "batch_size": 32,
+   "batches": [
+    {
+     "recordings": 16,
+     "longest_s": 2972.3,
+     "card_sub_batches": [
+      [
+       0,
+       12
+      ],
+      [
+       12,
+       16
+      ]
+     ]
+    }
+   ],
+   "largest_sub_batch_input_gib": 2.1259231567382812,
+   "stft_needs_gib": 15.758536186115112
+  },
+  "ali-far": {
+   "recordings": 20,
+   "batch_size": 32,
+   "batches": [
+    {
+     "recordings": 20,
+     "longest_s": 2093.0,
+     "card_sub_batches": [
+      [
+       0,
+       17
+      ],
+      [
+       17,
+       20
+      ]
+     ]
+    }
+   ],
+   "largest_sub_batch_input_gib": 2.120806735008955,
+   "stft_needs_gib": 15.720610395284217
+  },
+  "ali-near": {
+   "recordings": 20,
+   "batch_size": 32,
+   "batches": [
+    {
+     "recordings": 20,
+     "longest_s": 2092.2,
+     "card_sub_batches": [
+      [
+       0,
+       17
+      ],
+      [
+       17,
+       20
+      ]
+     ]
+    }
+   ],
+   "largest_sub_batch_input_gib": 2.1199862957000732,
+   "stft_needs_gib": 15.714528838433704
+  },
+  "nsf-sc": {
+   "recordings": 160,
+   "batch_size": 32,
+   "batches": [
+    {
+     "recordings": 32,
+     "longest_s": 479.4,
+     "card_sub_batches": [
+      [
+       0,
+       32
+      ]
+     ]
+    },
+    {
+     "recordings": 32,
+     "longest_s": 365.9,
+     "card_sub_batches": [
+      [
+       0,
+       32
+      ]
+     ]
+    },
+    {
+     "recordings": 32,
+     "longest_s": 360.2,
+     "card_sub_batches": [
+      [
+       0,
+       32
+      ]
+     ]
+    },
+    {
+     "recordings": 32,
+     "longest_s": 359.1,
+     "card_sub_batches": [
+      [
+       0,
+       32
+      ]
+     ]
+    },
+    {
+     "recordings": 32,
+     "longest_s": 358.1,
+     "card_sub_batches": [
+      [
+       0,
+       32
+      ]
+     ]
+    }
+   ],
+   "largest_sub_batch_input_gib": 0.9143402576446533,
+   "stft_needs_gib": 6.777603410003643
+  }
+ },
+ "gpu_total_gib": 15.44,
+ "conclusion": {
+  "sdm": "exceeds the GPU",
+  "ihm": "exceeds the GPU",
+  "ali-far": "exceeds the GPU",
+  "ali-near": "exceeds the GPU",
+  "nsf-sc": "fits"
+ },
+ "note": "The STFT alone; the official code also keeps the whole padded batch and the preemphasized copy on the GPU."
+}

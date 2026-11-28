@@ -116,8 +116,13 @@ MODELS = {
            for c, n, x in (('rsl_dev', 'phase-rsl-dev-fractional', ''), ('rsl', 'phase-rsl-fractional', ''), ('locata', 'phase-locata-tracked', ' --tracked-microphones'))],
         score=[], note='the evaluated recording lists and speech-frame rule are undocumented; scores stay unverified'),
 }
+# The code and registers that decide a verdict are part of every frozen model (audit/machinery/FINDINGS.md M7).
+VERDICT_CODE = {'tools/results.py', 'tools/status_levels.py', 'tools/master_evaluation.py', 'tools/publish_protocol_audit.py',
+                'tools/diarization_score_files.py', 'tools/acceptance_test.py', 'tools/dicow_official_checks.py', 'tools/dixtral_asr_runs.py',
+                'recipes/dicow_batch_checkpoints.py', 'recipes/dicow_cached_eval.py', 'research_baseline/approved_scope.json',
+                'research_baseline/post_hoc_decisions.json'}
 # BASELINE READY models (research_baseline/BASELINE_CARDS.md) and the part of their commands that is the card's setting.
-READY = {
+SETTINGS = {  # each model's card setting; which of them is READY is computed below, never written here
     'community': {},
     'lseend': {},
     'dixtral': dict(A=[MODELS['dixtral']['A'][0], 'python3 -u tools/run_dixtral_asr.py --pinned-runtime lsmix-1 lsmix-2 lsmix-3'],
@@ -125,6 +130,19 @@ READY = {
     'dicow': dict(A=[MODELS['dicow']['A'][0].replace(DICOW, 'ami-sdm:oracle ami-sdm:diar ami-ihm:oracle ami-ihm:diar lsmix-1:oracle lsmix-1:diar lsmix-2:oracle lsmix-2:diar')]),
     'diarizen': {},  # s80-md and s80-md-v2, every corpus of the release
 }
+# Readiness is computed (independent audit M8, re-audit 2026-11-29): tools/status_levels.py from the master table, the approved
+# scope and audit/REAUDIT.json. Only computed-READY models are reused, fresh-sampled and frozen.
+subprocess.run([sys.executable, str(base/'tools/status_levels.py')], check=True, stdout=subprocess.DEVNULL)
+import csv as _csv
+with (base/'evidence/status-levels-by-model.csv').open() as _stream:
+    _computed = {r['model'] for r in _csv.DictReader(_stream) if r['baseline_ready'] == 'True'}
+READY = {m: s for m, s in SETTINGS.items() if m in _computed}
+def REUSE_TOOLS():
+    """SHA-256 of the tools a reuse verification runs; recorded on the first line of its log."""
+    import hashlib
+    return {f: hashlib.sha256((base/f).read_bytes()).hexdigest() for f in sorted({'tools/reproduce.py', *VERDICT_CODE}) if (base/f).is_file()}
+
+
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument('model', choices=MODELS, nargs='?')
 parser.add_argument('--baselines', action='store_true')
@@ -154,11 +172,17 @@ if args.freeze:
     rows = list(csv.DictReader((base/'master_evaluation.csv').open()))
     out = dict(frozen_at=time.strftime('%Y-%m-%d %H:%M:%S %Z'), git_head=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=base, text=True).strip(),
                runner=dict(path='tools/reproduce.py', sha256=sha(__file__), command='python3 tools/reproduce.py --baselines'), baselines={})
+    sys.path.insert(0, str(base/'tools'))
+    import status_levels  # readiness is computed, never written by hand (audit remediation 2026-11-28)
+    by_condition = {}
+    for row in rows:
+        by_condition.setdefault(row['condition_id'], []).append(row)
     for model, setting in READY.items():
         spec = dict(MODELS[model], **setting)
         scope = SCOPE[model]
+        ready, basis = status_levels.readiness(model, by_condition)
         commands = spec['A'] + spec.get('B', []) + spec['score']
-        scripts = sorted({m for c in commands for m in re.findall(r'(?:tools|recipes)/[\w.-]+\.(?:py|sh)', c)} | set(HELPERS[model]) | {'tools/results.py', 'tools/status_levels.py'})
+        scripts = sorted({m for c in commands for m in re.findall(r'(?:tools|recipes)/[\w.-]+\.(?:py|sh)', c)} | set(HELPERS[model]) | VERDICT_CODE)
         envs = [Path(e).parent.name if e.startswith('/') else e for e in spec['envs']] + scope['reference_envs']
         checkpoints = {}
         for key in scope['checkpoints']:
@@ -187,11 +211,18 @@ if args.freeze:
             scripts={s: sha(base/s) for s in scripts if (base/s).is_file()}, commands=commands,
             conditions=by_id, strict_pass=sorted(k for k, c in by_id.items() if c['status'] == 'PASS'),
             not_passing=sorted(k for k, c in by_id.items() if c['status'] != 'PASS'),
-            card='research_baseline/BASELINE_CARDS.md', note=spec.get('note'))
+            card='research_baseline/BASELINE_CARDS.md', note=spec.get('note'), ready=ready, readiness_basis=basis)
+    # EVERY evidence file written by the current version of its tool is listed, not only the newest one: a failed check followed
+    # by a passing retry with the same code must stay visible, and tools/acceptance_test.py fails on any listed failure
+    # (verifier re-audit 2026-11-28 23:18). Files written by older tool versions are stale and are not listed.
+    fresh_tool = sha(base/'tools/fresh_sample_check.py')
+    current = lambda f: json.loads(f.read_bytes()).get('tool_sha256') == fresh_tool
+    reuse_tools = json.dumps(REUSE_TOOLS(), sort_keys=True)
+    bound = lambda f: f.read_text(errors='replace').split('\n', 1)[0] == f'# tools {reuse_tools}'
     out['verification'] = dict(
-        fresh_sample={str(f.relative_to(base)): sha(f) for f in sorted((base/'evidence/inputs').glob('fresh-sample-check-*.json'))},
-        fresh_sample_tool=dict(path='tools/fresh_sample_check.py', sha256=sha(base/'tools/fresh_sample_check.py')),
-        reuse={str(f.relative_to(base)): sha(f) for f in sorted((base/'evidence/inputs').glob('reproduce-baselines-reuse-*.log'))},
+        fresh_sample={str(f.relative_to(base)): sha(f) for f in sorted((base/'evidence/inputs').glob('fresh-sample-check-*.json')) if current(f)},
+        fresh_sample_tool=dict(path='tools/fresh_sample_check.py', sha256=fresh_tool),
+        reuse={str(f.relative_to(base)): sha(f) for f in sorted((base/'evidence/inputs').glob('reproduce-baselines-reuse-*.log')) if bound(f)},
         restored_inputs={str(f.relative_to(base)): sha(f) for f in sorted((base/'evidence/inputs').glob('restore-repeatable-mono-*.json'))})
     target = base/'research_baseline/BASELINES_FROZEN.json'
     target.write_text(json.dumps(out, indent=1, sort_keys=True)+'\n')
@@ -203,14 +234,32 @@ if args.baselines and args.fresh_sample:
     print('$', ' '.join(command), flush=True)
     raise SystemExit(0 if args.dry_run else subprocess.run(command, cwd=base).returncode)
 if args.baselines:
+    # The reuse verification writes its own evidence log: first line '# tools {...}' (SHA-256 of the tools it runs, so that a log
+    # of older code is recognisably stale), then every command's output, a 'failed (N): ...' line at the first failure, and
+    # 'EXIT <code>' as the last line (audit/machinery/FINDINGS.md M6, verifier re-audit 2026-11-28 23:18).
     assert args.model is None, '--baselines takes no model'
-    for model, setting in READY.items():
-        flags = ['--installation', args.installation] + (['--dry-run'] if args.dry_run else []) + (['--setting'] if setting else [])
-        print('#', model, flush=True)
-        subprocess.run([sys.executable, __file__, model, *flags], check=True)
-    raise SystemExit(0)
+    import time
+    log_path = base/'evidence/inputs'/f"reproduce-baselines-reuse-{time.strftime('%Y%m%d-%H%M')}.log"
+    code = 0
+    with (open(os.devnull, 'w') if args.dry_run else log_path.open('x')) as log:
+        log.write(f'# tools {json.dumps(REUSE_TOOLS(), sort_keys=True)}\n')
+        for model, setting in READY.items():
+            flags = ['--installation', args.installation] + (['--dry-run'] if args.dry_run else []) + (['--setting'] if setting else [])
+            print('#', model, flush=True)
+            log.write(f'# {model}\n')
+            log.flush()
+            done = subprocess.run([sys.executable, __file__, model, *flags], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            sys.stdout.write(done.stdout)
+            log.write(done.stdout)
+            if done.returncode:
+                code = done.returncode
+                log.write(f'failed ({code}): {model}\n')
+                break
+        log.write(f'EXIT {code}\n')
+    print('wrote', log_path if not args.dry_run else '(dry run, no log)', 'EXIT', code)
+    raise SystemExit(code)
 assert args.model, 'MODEL or --baselines'
-spec = dict(MODELS[args.model], **READY[args.model]) if args.setting else MODELS[args.model]
+spec = dict(MODELS[args.model], **SETTINGS[args.model]) if args.setting else MODELS[args.model]
 if args.show or args.dry_run:
     sources = json.loads((base/'locks/sources.json').read_bytes())
     hub = json.loads((base/'locks/hub.json').read_bytes())

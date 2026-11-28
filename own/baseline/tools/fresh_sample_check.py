@@ -5,12 +5,15 @@ reuse verification and fresh-sample verification").
 
 For each model the runner that produced the scored folders is started from nothing on a representative sample, in a new
 folder outputs/fresh-sample-<time>/<model>/..., and its outputs are compared with the stored scored outputs of the same sample:
-  community  recipes/community_benchmark.py sdm --pilot-uri EN2002a (GPU)            RTTM bytes
+  community  recipes/community_benchmark.py, one sample per corpus input path (AMI SDM EN2002a, IHM, AISHELL-4, AliMeeting channel 1,
+             VoxConverse, AVA-AVD excerpts; shortest recording of >= 15 s; GPU, installation A)  RTTM bytes
   lseend     recipes/lseend_official_test_step.py --split test (pilot, CPU)         logits (every HDF5 dataset)
   diarizen   recipes/ami.py {diarizen,diarizen-v2} smoke, AMI SDM EN2002b (GPU)       RTTM bytes
   dicow      tools/dicow_group_size_pilot.py, LibriSpeechMix-2 256-511 (production launcher, GPU)  speaker batches and tokens
   dixtral    tools/dixtral_readme_command_check.py, LibriSpeechMix-2 group-00032 (official README path, GPU)  hypothesis files
-Every GPU job takes the leases its runner takes in the single command.  Writes evidence/inputs/fresh-sample-check-<time>.json.
+Every GPU job takes the leases its runner takes in the single command.  Writes evidence/inputs/fresh-sample-check-<time>.json,
+with stored_sha256[model] = the SHA-256 of every stored file each comparison read, so that tools/acceptance_test.py can tell
+evidence about outputs that were replaced since (stale) from current evidence. A comparison of zero files is never identical.
 """
 import hashlib
 import json
@@ -45,13 +48,30 @@ def rttm_compare(fresh, stored):
                 speakers=[len({l.split()[7] for l in x if l.strip()}) for x in (la, lb)])
 
 
+# Community-1: one sample per corpus-specific input path, each run exactly as its scored run was started (same mode and input flags,
+# installation A), the shortest recording of at least 15 s (--pilot) plus the earlier AMI SDM EN2002a.
+COMMUNITY_PATHS = [('sdm', ['--pilot-uri', 'EN2002a'], 'community-benchmark-sdm'), ('ihm', [], 'community-benchmark-ihm'),
+                   ('aishell4', [], 'community-benchmark-aishell4'),
+                   ('alimeeting', ['--alimeeting-channel', '1'], 'community-benchmark-alimeeting-channel1'),
+                   ('voxconverse', [], 'community-benchmark-voxconverse'), ('ava', ['--ava-excerpts'], 'community-benchmark-ava-excerpts')]
+
+
 def community():
-    dest = top/'community-sdm-EN2002a'
-    code = run(['flock', r/'large-gpu.lock', E('community'), 'recipes/community_benchmark.py', 'sdm', dest, '--pilot', '--pilot-uri', 'EN2002a',
-                '--device', 'cuda'], dest.parent/'community.log')
-    fresh, = dest.glob('*/rttm/EN2002a.rttm') if code == 0 else [None]
-    stored, = (r/'outputs/community-benchmark-sdm').glob('*/rttm/EN2002a.rttm')
-    return dict(returncode=code, sample='AMI SDM EN2002a', **(rttm_compare(fresh, stored) if fresh else {}))
+    samples, stored_files = [], []
+    for mode, extra, scored in COMMUNITY_PATHS:
+        dest = top/f'community-{scored}'
+        code = run(['flock', r/'large-gpu.lock', E('community'), 'recipes/community_benchmark.py', mode, dest, '--pilot', *extra,
+                    '--device', 'cuda'], top/f'community-{scored}.log')
+        fresh = sorted(dest.glob('*/rttm/*.rttm')) if code == 0 else []
+        entry = dict(path=mode, flags=extra, scored_run=scored, returncode=code, fresh_rttm=len(fresh))
+        if len(fresh) == 1:
+            stored = sorted((r/'outputs'/scored).glob(f'*/rttm/{fresh[0].name}'))
+            entry.update(sample=fresh[0].stem, **(rttm_compare(fresh[0], stored[0]) if len(stored) == 1 else dict(byte_identical=False, stored=None)))
+            stored_files += [str(s) for s in stored[:1]]
+        samples.append(entry)
+    ok = bool(samples) and all(s['returncode'] == 0 and s.get('byte_identical') is True for s in samples)
+    return dict(returncode=max(s['returncode'] for s in samples), byte_identical=ok, samples=samples, stored_files=stored_files,
+                sample=', '.join(f"{s['path']} {s.get('sample')}" for s in samples))
 
 
 def lseend():
@@ -69,12 +89,14 @@ for f in sorted(fresh.glob('*.h5')):
     with h5py.File(f) as a, h5py.File(stored/f.name) as b:
         names = []
         a.visit(lambda n: names.append(n) if isinstance(a[n], h5py.Dataset) else None)
-        out[f.stem] = dict(datasets=len(names), identical=all(np.array_equal(a[n][()], b[n][()]) for n in names))
+        out[f.stem] = dict(datasets=len(names), stored=str(stored/f.name),
+                           identical=bool(names) and all(np.array_equal(a[n][()], b[n][()]) for n in names))
 print(json.dumps(out))
 '''
     result = json.loads(subprocess.check_output([E('lseend'), '-c', compare, str(dest), str(r/'outputs/lseend-native-test')], text=True))
     return dict(returncode=0, sample=f'AMI test {", ".join(result)} (the runner\'s pilot recording)', recordings=result,
-                identical=bool(result) and all(v['identical'] for v in result.values()))
+                stored_files=[v['stored'] for v in result.values()],
+                identical=bool(result) and all(v['identical'] is True and v['datasets'] > 0 for v in result.values()))
 
 
 def diarizen():
@@ -88,7 +110,8 @@ def diarizen():
         code = run(['flock', r/'large-gpu.lock', E('diarizen-gpu'), 'recipes/ami.py', model, 'smoke', dest, '--smoke-file', wav,
                     '--diarizen-batch', '4'], top/f'{model}.log', env=dict(ENV, PYTHONPATH=str(r/'src/diarizen')))
         out[model] = dict(returncode=code, **(rttm_compare(dest/'EN2002b.rttm', r/'outputs'/stored/'EN2002b.rttm') if code == 0 else {}))
-    return dict(sample='AMI SDM EN2002b, both checkpoints', input_sha256=sha(wav), **out)
+    return dict(sample='AMI SDM EN2002b, both checkpoints', input_sha256=sha(wav),
+                stored_files=[str(r/'outputs'/s/'EN2002b.rttm') for s in ('diarizen-gpu-batch4-sdm', 'diarizen-v2-sdm')], **out)
 
 
 def dicow():
@@ -96,7 +119,9 @@ def dicow():
     code = run(['env', f'DICOW_PILOT_NAME={name}', 'python3', 'tools/dicow_group_size_pilot.py'], top/'dicow.log')
     evidence = base/'evidence/inputs'/f'{name}.json'
     data = json.loads(evidence.read_bytes()) if evidence.is_file() else None
+    stored = r/'outputs/dicow-lsmix-2-oracle-ctc-native'
     return dict(returncode=code, sample='LibriSpeechMix 2 speakers, recordings 256-511, oracle turns', evidence=str(evidence.relative_to(base)),
+                stored_files=[str(stored/f'group-{g:05d}/speaker-batches/identity.json') for g in range(256, 512, 32)],
                 summary={k: v for k, v in (data or {}).items() if not isinstance(v, (list, dict))})
 
 
@@ -107,6 +132,7 @@ def dixtral():
     found = sorted((base/'evidence/inputs').glob(f'dixtral-readme-command-check*{tag}*.json'))
     rows = json.loads(found[-1].read_bytes()).get('rows', []) if found else []
     return dict(returncode=code, sample='LibriSpeechMix 2 speakers, group-00032 (recordings 32-63)', evidence=[str(f.relative_to(base)) for f in found],
+                stored_files=[str(p) for p in sorted((r/'outputs/dixtral-asr-torch210-lsmix-2-primary/group-00032').glob('attempt-*/completed.json'))],
                 rows=[{k: row.get(k) for k in ('group', 'recordings', 'byte_identical_hypothesis_and_reference_files', 'sessions_with_different_error_counts',
                                                'cp_errors')} for row in rows])
 
@@ -114,7 +140,8 @@ def dixtral():
 CHECKS = dict(community=community, lseend=lseend, diarizen=diarizen, dicow=dicow, dixtral=dixtral)
 models = sys.argv[1:] or list(CHECKS)
 top.mkdir(parents=True)
-result = dict(created=stamp, folder=str(top), models={})
+result = dict(created=stamp, folder=str(top), models={},
+              tool_sha256=__import__('hashlib').sha256(Path(__file__).read_bytes()).hexdigest())  # audit remediation: staleness check
 target = base/'evidence/inputs'/f'fresh-sample-check-{stamp}.json'
 for model in models:
     print('#', model, time.strftime('%H:%M:%S'), flush=True)
@@ -122,25 +149,30 @@ for model in models:
     target.write_text(json.dumps(result, indent=1, sort_keys=True)+'\n')
     print(json.dumps(result['models'][model])[:600], flush=True)
 def identical(model, res):
-    """True when the fresh outputs equal the stored ones (the criterion of each check)."""
+    """True when the fresh outputs equal the stored ones (the criterion of each check); never true for a comparison of nothing."""
+    count = lambda x: isinstance(x, int) and not isinstance(x, bool) and x > 0
     if model in ('community',):
         return res.get('returncode') == 0 and res.get('byte_identical') is True
     if model == 'lseend':
-        return res.get('returncode') == 0 and res.get('identical') is True
+        recordings = res.get('recordings')
+        return res.get('returncode') == 0 and res.get('identical') is True and isinstance(recordings, dict) and bool(recordings) and all(
+            isinstance(v, dict) and v.get('identical') is True and count(v.get('datasets')) for v in recordings.values())
     if model == 'diarizen':
         return all(res.get(m, {}).get('returncode') == 0 and res[m].get('byte_identical') is True for m in ('diarizen', 'diarizen-v2'))
     if model == 'dicow':
         s = res.get('summary', {})
-        return res.get('returncode') == 0 and s.get('recordings') and all(s.get(k) == s['recordings'] for k in
-                                                                         ('same_input_tensor_hashes', 'same_generation_settings', 'same_labels', 'same_tokens'))
+        return res.get('returncode') == 0 and count(s.get('recordings')) and all(s.get(k) == s['recordings'] for k in
+                                                                               ('same_input_tensor_hashes', 'same_generation_settings', 'same_labels', 'same_tokens'))
     if model == 'dixtral':
+        # every recording has a hypothesis and a reference file: [identical, compared] must be [2n, 2n] for n recordings
         return res.get('returncode') == 0 and bool(res.get('rows')) and all(
-            r['byte_identical_hypothesis_and_reference_files'][0] == r['byte_identical_hypothesis_and_reference_files'][1]
+            count(r.get('recordings')) and r['byte_identical_hypothesis_and_reference_files'] == [2*r['recordings'], 2*r['recordings']]
             and not r['sessions_with_different_error_counts'] for r in res['rows'])
     return False
 
 
 result['identical'] = {m: identical(m, res) for m, res in result['models'].items()}
+result['stored_sha256'] = {m: {f: sha(f) for f in res.get('stored_files', []) if Path(f).is_file()} for m, res in result['models'].items()}
 target.write_text(json.dumps(result, indent=1, sort_keys=True)+'\n')
 print('wrote', target, 'identical:', result['identical'])
 sys.exit(0 if all(result['identical'].values()) else 1)

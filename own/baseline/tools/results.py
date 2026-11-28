@@ -175,6 +175,16 @@ def ramc_two_participant():
     return scores
 
 
+def ramc_unverified_note(participants):
+    return ('RAMC reference definition unverified (audit remediation 2026-11-28). Scored against the dataset publisher RTTM, the '
+            "corpus's own annotation, which keeps the placeholder G00000000. Not counted: against the two participants only "
+            '(publisher RTTM without G00000000) the same outputs score '+', '.join(f'{v:.5f}%' for v in participants)+' (A, B). '
+            "That definition was registered after both references' scores were known (PROTOCOL.md \"RAMC reference definition\"). "
+            'Its support, frame targets in aplaquet/IS2024-powerset-calibration (2024) and five BUT DiaPer result tables, comes '
+            'from neither evaluated release, so the link to this release is inferred. Author confirmation is requested '
+            '(research_baseline/AUTHOR_REQUESTS.md).')
+
+
 def ramc_scored_note(publisher,scores):
     return ('Scored against the two participants of each conversation, the publisher RTTM without its placeholder G00000000: '
             'the published frame targets of pyannote’s RAMC.SpeakerDiarization.Benchmark protocol and the per-file reference time '
@@ -262,9 +272,11 @@ def community_unit(channel, dataset, condition, target, legacy, validate):
         note = ramc_reference_note if channel=='ramc' else voxconverse_input_note() if channel=='voxconverse' else ''
         scores = ramc_two_participant() if channel=='ramc' else {}
         if first in scores and second in scores:
-            publisher = [json.loads(community_score_file(OUT/run).read_text())['DER_percent'] for run in (first,second)]
+            # Audit remediation 2026-11-28 (audit/machinery/FINDINGS.md M1, audit/diarization/FINDINGS.md M2): the two-participant
+            # reference was chosen after the scores were known and its link to this release is inferred, so the publisher RTTM
+            # (the dataset's own annotation) is scored and the condition stays unverified until the authors confirm a definition.
             evaluate('community',dataset,condition,{'DER_percent':target},first,second,validate,
-                     information=ramc_scored_note(publisher,scores),rescored={run:{'DER_percent':scores[run]} for run in (first,second)})
+                     protocol_note=ramc_unverified_note([scores[first],scores[second]]))
             return
         evaluate('community',dataset,condition,{'DER_percent':target},first,second,validate,note)
         return
@@ -442,31 +454,33 @@ def lseend_frame_metric(folder,split,count,role):
     return 100*float(printed.group(1)),data['summary']
 
 
-lseend_frame_note=('DER printed by the unmodified official Lightning test program (test/preliminary_DER, labels subsampled to the 100 ms '
-    'model frames, collar 0, no median filter) on {count} raw recordings in each installation. The released post-hoc metrics.py '
-    'compares the same decisions with 10 ms labels and gives {legacy:.5f}%, which is why the earlier entry was {legacy:.2f}%. '
-    'The authors publish no 8 kHz resampling recipe: the registered ffmpeg soxr conversion is used, and the upstream EEND SoX '
-    'conversion gives {sox}% with the same official metric (evidence/inputs/lseend-frame-rescore-*.json). '
-    'Caveat: the authors name metrics.py as their final scorer in FS-EEND issues #5 and #14 (CALLHOME and simulated data); nothing '
-    'documents the scorer of AMI Table VII, and this entry rests on the four AMI figures matching the 100 ms count.')
+lseend_official_note=('Official scorer (audit remediation 2026-11-28, audit/diarization/FINDINGS.md C1): the released metrics.py, the '
+    '"4. Evaluation" step of the LS-EEND README, which states that AMI is scored without collar and without median filtering. It scores '
+    'the saved predictions against 10 ms labels; the first author states in FS-EEND issue #5 (2023-10-26) that "the finally reported '
+    'DER is computed from the saved preds via metrics.py". Intermediate metric, not official and not scored: the Lightning test step\'s '
+    'test/preliminary_DER on 100 ms model frames gives {frame}% (A) and {frame_b}% (B). An earlier entry counted that number '
+    'because it matched the paper; it was adopted after the results were known and is withdrawn. Resampling: the registered '
+    'ffmpeg soxr conversion (the upstream EEND SoX conversion gives {sox}% with the 100 ms metric).')
 for split,label,prior,count,target in selected('lseend',[('test','eval','ls-ami-main',16,20.76),('dev','dev','ls-ami-dev',18,20.97)]):
     folder=OUT/('lseend-native-'+split)
     repeat=OUT/('lseend-native-independent-'+split)
-    legacy=lseend_native_score(folder,split,count,'lseend')
-    legacy_repeat=lseend_native_score(repeat,split,count,'lseend-independent')
-    value,summary=lseend_frame_metric(folder,split,count,'primary') if legacy is not None else (None,None)
-    independent,_=lseend_frame_metric(repeat,split,count,'independent') if legacy_repeat is not None else (None,None)
-    if value is None:
+    legacy=lseend_native_score(folder,split,count,'lseend')            # official metrics.py, installation A
+    legacy_repeat=lseend_native_score(repeat,split,count,'lseend-independent')   # official metrics.py, installation B
+    frame,summary=lseend_frame_metric(folder,split,count,'primary') if legacy is not None else (None,None)
+    frame_b,_=lseend_frame_metric(repeat,split,count,'independent') if legacy_repeat is not None else (None,None)
+    if legacy is None:
         status,note='NOT_EVALUATED',''
     else:
-        assert abs(summary['A_raw_ref10ms']['DER']-legacy)<1e-4
+        if summary:  # the independent re-scorer reproduces the official metrics.py value
+            assert abs(summary['A_raw_ref10ms']['DER']-legacy)<1e-4
         inside=lambda v: v is not None and abs(v-target)<=0.10
-        status=('SCORE_MISMATCH' if not inside(value) else 'AWAITING_INDEPENDENT_RUN' if independent is None
-                else 'FULLY_REPRODUCED' if inside(independent) else 'INDEPENDENT_MISMATCH')
+        status=('SCORE_MISMATCH' if not inside(legacy) else 'AWAITING_INDEPENDENT_RUN' if legacy_repeat is None
+                else 'FULLY_REPRODUCED' if inside(legacy_repeat) else 'INDEPENDENT_MISMATCH')
         control=json.loads((BASE/'evidence/inputs'/f'lseend-frame-rescore-{split}-upstream-sox.json').read_text())
-        note=lseend_frame_note.format(count=count,legacy=legacy,sox=f"{100*control['lightning_preliminary_DER']:.5f}")
-    add('lseend','AMI '+label,'mixed headsets, 8 kHz, no median filter','DER_percent',target,value,status,folder.name,
-        repeat.name if independent is not None else '',notes=note,independent_value=independent)
+        note=lseend_official_note.format(frame='-' if frame is None else f'{frame:.5f}', frame_b='-' if frame_b is None else f'{frame_b:.5f}',
+                                         sox=f"{100*control['lightning_preliminary_DER']:.5f}")
+    add('lseend','AMI '+label,'mixed headsets, 8 kHz, no median filter','DER_percent',target,legacy,status,folder.name,
+        repeat.name if legacy_repeat is not None else '',notes=note,independent_value=legacy_repeat)
 def lseend_sad_score(folder,raw,count,split,environment=None):
     if not (folder/'score.json').is_file():
         return None
@@ -492,52 +506,30 @@ for split,run,count,target in selected('lseend',[('test','ls-ami-main',16,16.66)
     folder=OUT/(raw_primary.name+'-oracle-sad')
     raw_repeat=OUT/('lseend-native-independent-'+split)
     repeat=OUT/(raw_repeat.name+'-oracle-sad')
-    legacy=lseend_sad_score(folder,raw_primary,count,split,'lseend')
-    legacy_repeat=lseend_sad_score(repeat,raw_repeat,count,split,'lseend-independent')
-    value=independent=None
-    note=''
+    legacy=lseend_sad_score(folder,raw_primary,count,split,'lseend')                       # released metrics.py, A
+    legacy_repeat=lseend_sad_score(repeat,raw_repeat,count,split,'lseend-independent')     # released metrics.py, B
+    composed=composed_b=None
     if legacy is not None:
         _,summary=lseend_frame_metric(raw_primary,split,count,'primary')
         if summary:
-            # The stored decisions are the output of the official sad_func on 100 ms labels (checked by the re-scorer).
             assert abs(summary['A_sad_ref10ms']['DER']-legacy)<1e-4
-            value=summary['B_sad_ref100ms']['DER']
-            note=(f'Table VII. Official sad_func applied to the complete-split posteriors with 100 ms labels, as in the released '
-                  f'sad_post_process.py, then counted on the same 100 ms frames as the official test metric: {value:.5f}%. '
-                  f'The released metrics.py scores those decisions against 10 ms labels and gives {legacy:.5f}%. No unmodified '
-                  f'official program prints a 100 ms oracle-SAD DER, so this scoring is composed from official functions and the '
-                  f'unit is not counted as verified. The author 8 kHz resampling recipe is unpublished.')
+            composed=summary['B_sad_ref100ms']['DER']
     if legacy_repeat is not None:
         _,summary_repeat=lseend_frame_metric(raw_repeat,split,count,'independent')
         if summary_repeat:
-            independent=summary_repeat['B_sad_ref100ms']['DER']
-    status='NOT_EVALUATED' if value is None else 'PROTOCOL_UNVERIFIED'
-    proof=BASE/'evidence/inputs/lseend-oracle-sad-official-scorer.json'
-    if value is not None and independent is not None and proof.is_file():
-        # PROTOCOL.md "LS-EEND AMI oracle-SAD scoring"
-        audit=json.loads(proof.read_bytes())
-        scored=audit['rescore'][split]['scorers']['C_official_sad']
-        counts=audit['scorer_crosscheck']['full_split_controls'][split]['counts']
-        effect=audit['raw_to_oracle_sad_effect'][split]
-        assert audit['rescore'][split]['environment_a_equals_environment_b'] and audit['rescore'][split]['recordings']==count
-        assert abs(scored['DER_percent']-value)<1e-9 and abs(independent-value)<1e-9
-        assert all(counts[k][c]==counts['sad_hungarian'][c] for k in ('sad_md_eval','sad_pyannote_unique_tracks')
-                   for c in ('conf','fa','miss','total'))
-        assert abs(100*scored['errors']/scored['total']-value)<1e-9 and counts['sad_hungarian']['total']==scored['total']
-        assert abs(effect['C_official_pp']-effect['published_raw_minus_sad_pp'])<.03
-        assert effect['published_raw_minus_sad_pp']-effect['released_metrics_py_10ms_pp']>.4
-        inside=lambda v: abs(v-target)<=0.10
-        status='SCORE_MISMATCH' if not inside(value) else 'FULLY_REPRODUCED' if inside(independent) else 'INDEPENDENT_MISMATCH'
-        note=(f"Table VII. The release's sad_func, which runs only on 100 ms labels, applied to the complete-split posteriors; errors "
-              f"counted by the release's report_diarization_error on the same frames as the official test metric: {scored['errors']}/"
-              f"{scored['total']} = {value:.5f}% in both installations. NIST md-eval-22 and pyannote.metrics give identical counts. "
-              f"The published raw-minus-SAD difference {effect['published_raw_minus_sad_pp']:.2f} agrees with this count "
-              f"({effect['C_official_pp']:.2f}) and not with the released 10 ms metrics.py ({effect['released_metrics_py_10ms_pp']:.2f}), "
-              f"which gives {legacy:.5f}%. No unmodified official program prints an oracle-SAD DER and the author 8 kHz resampling "
-              f"recipe is unpublished: judgment-dependent, like the two raw AMI entries."
-              +('' if inside(value) else f" The tolerance allows {(target+.1)*scored['total']/100:.1f} errors."))
-    add('lseend','AMI '+split,'mixed headsets, 8 kHz, oracle SAD','DER_percent',target,value,
-        status,folder.name,repeat.name if independent is not None else '',independent_value=independent,notes=note)
+            composed_b=summary_repeat['B_sad_ref100ms']['DER']
+    inside=lambda v: v is not None and abs(v-target)<=0.10
+    status=('NOT_EVALUATED' if legacy is None else 'SCORE_MISMATCH' if not inside(legacy) else 'AWAITING_INDEPENDENT_RUN'
+            if legacy_repeat is None else 'FULLY_REPRODUCED' if inside(legacy_repeat) else 'INDEPENDENT_MISMATCH')
+    note='' if legacy is None else (
+        "Table VII oracle SAD. Official scorer: the released metrics.py on the oracle-SAD decisions, 10 ms labels (audit remediation "
+        "2026-11-28, audit/diarization/FINDINGS.md C1). The decisions come from the release's sad_post_process.py with the local "
+        "load-compatibility patch (label = label[::subsampling], sad_post_process.py:61), which changes the label resolution the SAD "
+        "function sees; this condition is therefore not an unmodified official run either way. Withdrawn, not scored: a 100 ms count "
+        "composed from official functions gives "+('-' if composed is None else f'{composed:.5f}')+'% (A) and '
+        +('-' if composed_b is None else f'{composed_b:.5f}')+'% (B); it was adopted after the results were known.')
+    add('lseend','AMI '+split,'mixed headsets, 8 kHz, oracle SAD','DER_percent',target,legacy,
+        status,folder.name,repeat.name if legacy_repeat is not None else '',independent_value=legacy_repeat,notes=note)
 for unit in selected('lseend', json.loads((BASE/'evidence/inputs/lseend-real-paper-targets.json').read_text())['units']):
     digest=json.loads((BASE/'locks/direct.json').read_text())['lseend/'+unit['checkpoint']]['sha256']
     reason = {'dih3.ckpt':'The public LDC sample provides one of 259 evaluation recordings.',
@@ -558,6 +550,15 @@ diarizen_sets=[('AMI SDM','sdm',16,14.0,13.9),('AliMeeting test','alimeeting',20
                ('AISHELL-4 test','aishell4',20,9.8,10.1),('NOTSOFAR-1 SC','nsf',160,17.9,16.7),
                ('MSDWild few.val','msdwild',490,15.6,15.8),('DIHARD3 full','dihard3',259,14.5,14.5),
                ('RAMC test','ramc',43,11.,11.),('VoxConverse v0.3 test','voxconverse',232,9.2,9.1)]
+def diarizen_dither_summary(draws,model,target):
+    """Every draw of the README conversion of the unstable AISHELL-4 meeting (evidence/inputs/diarizen-aishell4-dither-repetition.json)."""
+    rows=[r for r in draws['models'][model]['draws'] if isinstance(r['draw'],int)]   # 'repeat-of-00' repeats draw 0 (determinism check)
+    inside=sum(abs(r['corpus_DER_percent']-target)<=.1 for r in rows)
+    return (f"README conversion repeated {len(rows)} times on L_R004S02C01 (other 19 meetings from the first run): corpus DER "
+            +', '.join(f"{r['corpus_DER_percent']:.2f} ({r['speakers']} speakers)" for r in rows)
+            +f'; {inside} of {len(rows)} inside {target} +- 0.10. No draw is selected.')
+
+
 def diarizen_score(name,corpus,n):
     f=diarizen_score_file(OUT/name,corpus,BASE)
     if f is None:return None
@@ -643,17 +644,17 @@ for dataset,corpus,n,v1,v2 in selected('diarizen',diarizen_sets):
                     assert Path(argv[0])==ROOT/'env/diarizen-independent/bin/python' and argv[2:4]==[model,corpus] and '--sox-repeatable' in argv
                     assert mono(fixed_a)==mono(fixed_b) and len(mono(fixed_a))==n
                     note+=f' and {second_fixed:.5f}% in the independent installation, each converting to byte-identical mono PCM.'
-                    if abs(first_fixed-target)<=.1 and abs(second_fixed-target)<=.1:
-                        note+=(' This pair is inside the tolerance and is the scored pair; the clock-seeded independent conversion above '
-                               'remains outside it, because one meeting (L_R004S02C01) changes its speaker count with the dither.')
-                        value,rep,name,second,status=first_fixed,second_fixed,fixed_a,fixed_b,'FULLY_REPRODUCED'
+                    note+=(' Not scored (audit remediation 2026-11-28, audit/machinery/FINDINGS.md M3): the fixed seed is not the '
+                           "authors' command and was registered after both checkpoints' clock-seeded independent runs had failed; the "
+                           'scored pair is the clock-seeded conversion of the README command.')
+                repetition=BASE/'evidence/inputs/diarizen-aishell4-dither-repetition.json'
+                if repetition.is_file():
+                    draws=json.loads(repetition.read_bytes())
+                    note+=' '+diarizen_dither_summary(draws,model,target)
         scores=ramc_two_participant() if corpus=='ramc' else {}
-        if corpus=='ramc' and value is not None and rep is not None and name in scores and second in scores:
-            note=ramc_scored_note([value,rep],scores)
-            value,rep=scores[name],scores[second]
-            status=('SCORE_MISMATCH' if abs(value-target)>.1 else 'FULLY_REPRODUCED' if abs(rep-target)<=.1 else 'INDEPENDENT_MISMATCH')
-        elif corpus=='ramc':
-            note=ramc_reference_note
+        if corpus=='ramc':
+            # Audit remediation 2026-11-28: the publisher RTTM is scored; the two-participant re-score is only reported.
+            note=ramc_unverified_note([scores[name],scores[second]]) if name in scores and second in scores else ramc_reference_note
             if value is not None:
                 status='PROTOCOL_UNVERIFIED'
                 for environment,run,measured in [('A',name,value),('B',second,rep)]:
@@ -1133,6 +1134,182 @@ def write_csv(path, records):
             raise
     temporary.chmod(0o644)
     temporary.replace(path)
+
+# Independent audit 2026-11-28 (audit/*/FINDINGS.md): a PASS that rests on a deviation from the release whose equivalence was shown
+# on samples only is PROVISIONAL, never PASS, until the named evidence covers the whole condition (audit/REMEDIATION.md).
+AUDIT_PROVISIONAL = {
+    'dicow': ('Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). '
+              'The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 '
+              '§9); the condition is measured only by its whole-condition official decodes in installations a and b.', 'dicow-official-full'),
+    'diarizen': ('Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the '
+                 'change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). '
+                 'Resolved only by batch-32 runs of the whole condition in both installations.', 'diarizen-batch32-full'),
+    'dixtral': ('The official decode launches torchrun with 8 processes (scripts/submit_slurm.sh) at per-device eval batch 2; one process '
+                'decodes here (audit/asr/FINDINGS.md M6). Resolved only by the rank-by-rank control AND a real 8-process torchrun of the '
+                'official data path (sampler, per-rank batches, padding, gather): rank emulation alone is not enough.', 'dixtral-launcher-control'),
+    'nemotron': ("Every scored run passes max_batch_dur=3000 instead of the card's default 36000; equivalence was shown on one "
+                 '4-meeting batch only (audit/notready/FINDINGS.md N1). Resolved only by the card\'s command on the whole condition in '
+                 'both stacks (PROTOCOL.md "Nemotron: the card\'s command on a 16 GB GPU").', 'nemotron-card-command'),
+}
+
+
+def resolving_evidence(row, evidence_name):
+    """(file, name, producing tool) of every record that must show a whole-condition pass; tool None (no producer) is never met."""
+    tools = {'dicow-official-full': 'tools/dicow_official_full.py', 'dicow-official-full-b': 'tools/dicow_official_full.py',
+             'dixtral-launcher-control': 'tools/dixtral_launcher_control.py', 'dixtral-torchrun-data-path': 'tools/dixtral_torchrun_record.py'}
+    names = {'dicow': ['dicow-official-full', 'dicow-official-full-b'] + (['dicow-official-diarizen-driver'] if 'DiariZen' in row['condition'] else []),
+             'diarizen': ['diarizen-batch32-full', 'diarizen-batch32-full-b'], 'nemotron': ['nemotron-card-command-cu13', 'nemotron-card-command-cu12'],
+             'dixtral': ['dixtral-launcher-control', 'dixtral-torchrun-data-path']}
+    return [(BASE/'evidence/inputs'/f"{n}-{row['evidence']}.json", n, tools.get(n)) for n in names.get(row['model'], [evidence_name])]
+
+def audit_resolved(row, evidence_name):
+    """True only if every resolving record exists, was written by its producing tool at its current version, names this
+    condition's scored run (and installation), and passed on the whole condition: a positive recording count equal to the
+    condition's count and to the scored run's own count (score.json), with every record it binds (evidence_sha256) unchanged."""
+    digest = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    score = BASE/'.artifacts/outputs'/(row['evidence'] or '\0')/'score.json'
+    scored = json.loads(score.read_bytes()) if row['evidence'] and score.is_file() else {}
+    count = scored.get('recordings', scored.get('cuts'))
+    for path, name, tool in resolving_evidence(row, evidence_name):
+        if not (count and tool and path.is_file() and (BASE/tool).is_file()):
+            return False
+        record, side = json.loads(path.read_bytes()), ('b' if name.endswith('-b') else 'a')
+        if not (record.get('passed') is True and record.get('whole_condition') is True and record.get('tool_sha256') == digest(BASE/tool)
+                and record.get('run', record.get('scored_run')) == row['evidence'] and type(n := record.get('recordings')) is int and n > 0
+                and n == record.get('condition_recordings') == count and record.get('installation', side) == side and record.get('n_differing', 0) == 0
+                and (not name.startswith('dicow') or record.get('evidence_sha256'))
+                and all((BASE/f).is_file() and digest(BASE/f) == h for f, h in record.get('evidence_sha256', {}).items())):
+            return False
+    return True
+
+
+for row in rows:  # fail-closed: no modified or deviating path keeps a PASS without its resolving evidence
+    entry = AUDIT_PROVISIONAL.get(row['model'])
+    if entry and row['status'] == 'FULLY_REPRODUCED' and not audit_resolved(row, entry[1]):
+        row['status'] = 'PROVISIONAL'
+        row['notes'] = ' '.join(filter(None, (row['notes'], 'PROVISIONAL (independent audit 2026-11-28): ' + entry[0])))
+
+
+# Notes that do not change a status.
+for row in rows:
+    if row['model'] == 'nemotron' and row['dataset'].startswith('AliMeeting') and 'near' in (row['dataset'] + row['condition']).lower():
+        row['notes'] = ' '.join(filter(None, (row['notes'], 'Judgment-dependent input (audit/notready/FINDINGS.md N2): the headset mix is '
+                                              'built here as the equal-weight mean of the near-field channels; the card does not publish '
+                                              'how its mix was made.')))
+
+# DiCoW (user directive 2026-11-28 §9 DiCoW): the untouched official tree in the pinned torch 2.7.0 installations is the baseline
+# path itself. Where audit_resolved() accepts both official whole-condition records (installations a and b, one src/main.py
+# process each, tools/dicow_official_full.py), environment A and B values ARE those two official decodes, and the status follows
+# from them alone. The modified-tree values stay in the notes as history and can no longer make a condition PASS; until both
+# official records exist the condition stays PROVISIONAL (loop above), with the official installation-a value noted if present.
+for row in rows:
+    if row['model'] != 'dicow' or not row['evidence']:
+        continue
+    official = {}
+    for name in ('dicow-official-full', 'dicow-official-full-b'):
+        path = BASE/'evidence/inputs'/f"{name}-{row['evidence']}.json"
+        official[name] = json.loads(path.read_bytes()) if path.is_file() else None
+    history = (f"Modified-tree measurement, history only (not the baseline path): A {row['observed']}, B {row['independent_observed']} "
+               f"({row['evidence']}, {row['independent'] or 'no B folder'}).")
+    if audit_resolved(row, 'dicow-official-full'):
+        a, b, t, tol = official['dicow-official-full']['tcpWER_percent'], official['dicow-official-full-b']['tcpWER_percent'], row['published'], row['absolute_tolerance']
+        inside_a, inside_b = abs(a-t) <= tol, abs(b-t) <= tol
+        row.update(observed=a, delta=a-t, independent_observed=b, independent_minus_published=b-t, independent_minus_first=b-a,
+                   first_within_tolerance=inside_a, independent_within_tolerance=inside_b, independent='dicow-official-full-b-'+row['evidence'],
+                   status='FULLY_REPRODUCED' if inside_a and inside_b else 'INDEPENDENT_MISMATCH' if inside_a else 'SCORE_MISMATCH',
+                   notes=' '.join(filter(None, (f"Official tree, whole condition in one process: installation a {a}, installation b {b} "
+                                                f"(evidence/inputs/dicow-official-full[-b]-{row['evidence']}.json).", history))))
+    else:
+        first = official['dicow-official-full']
+        done_a = bool(first and first.get('passed') is True and first.get('whole_condition') is True)
+        row['notes'] = ' '.join(filter(None, (row['notes'], history, f"Official installation a (whole condition, one process): "
+                                              f"{first['tcpWER_percent']}; awaiting installation b." if done_a else '')))
+
+
+# DiariZen (user directive 2026-11-28 "Official Implementation First"): the official setting is the checkpoint's own config.toml
+# (inference batch 32), run without the --diarizen-batch override by recipes/remediation_diarizen_batch32.sh in both installations.
+# When both whole-condition runs exist, they ARE the A and B measurement (official dscore, every recording and input hash checked
+# by diarizen_score), and the status follows from them alone; the batch-4 values stay in the notes as history only.
+DIARIZEN_B32_ENV = {'a': 'diarizen-gpu', 'b': 'diarizen-independent'}
+def diarizen_b32(model, corpus, n):
+    found = []
+    for side, folder in (('a', f'{model}-b32-{corpus}'), ('b', f'{model}-independent-b32-{corpus}')):
+        command = OUT/folder/'command.json'
+        if not command.is_file():
+            return None
+        argv = json.loads(command.read_text())
+        if (Path(argv[0]) != ROOT/'env'/DIARIZEN_B32_ENV[side]/'bin/python' or not argv[1].endswith('recipes/ami.py')
+                or argv[2:4] != [model, corpus] or '--diarizen-batch' in argv or Path(argv[4]).resolve() != (OUT/folder).resolve()):
+            return None
+        value = diarizen_score(folder, corpus, n)
+        if value is None:
+            return None
+        found.append((folder, value))
+    return found
+for row in rows:
+    if row['model'] != 'diarizen':
+        continue
+    model = 'diarizen' if row['checkpoint'] == HUB['diarizen']['revision'] else 'diarizen-v2'
+    entry = [s for s in diarizen_sets if s[0] == row['dataset']]
+    if not entry or entry[0][1] not in ('sdm', 'alimeeting', 'nsf', 'msdwild', 'voxconverse'):
+        continue
+    _, corpus, n, *_ = entry[0]
+    official = diarizen_b32(model, corpus, n)
+    if not official:
+        continue
+    (fa, a), (fb, b) = official
+    t, tol = row['published'], row['absolute_tolerance']
+    inside_a, inside_b = abs(a-t) <= tol, abs(b-t) <= tol
+    history = (f"Batch-4 measurement, history only (not the official setting): A {row['observed']}, B {row['independent_observed']} "
+               f"({row['evidence']}, {row['independent'] or 'no B folder'}).")
+    kept = ' '.join(x for x in (row['notes'] or '').split('PROVISIONAL (independent audit 2026-11-28): ')[:1] if x).strip()
+    row.update(observed=a, delta=a-t, independent_observed=b, independent_minus_published=b-t, independent_minus_first=b-a,
+               first_within_tolerance=inside_a, independent_within_tolerance=inside_b, evidence=fa, independent=fb,
+               status='FULLY_REPRODUCED' if inside_a and inside_b else 'INDEPENDENT_MISMATCH' if inside_a else 'SCORE_MISMATCH',
+               notes=' '.join(filter(None, (kept, f"Official setting (config.toml batch 32, no override), whole condition: installation a "
+                                                  f"{a} ({fa}), installation b {b} ({fb}).", history))))
+
+
+# Nemotron (user directive 2026-11-28 "Official Implementation First"): the official evaluation is the model card's command
+# (default max_batch_dur), run by tools/nemo_card_full_runs.py in both pinned stacks (cu13 = A, cu12 = B), with PyTorch's allocator
+# where the card's batches fit and the unified-memory allocator where they do not (gated there by the smoke test, controls,
+# feature equivalence and the representative run). A record counts only if that tool, at its current version, marked it passed:
+# exit 0, no resource guard, a score written, the allocator proven active. When both stacks have one, they ARE the measurement;
+# the max_batch_dur=3000 values stay in the notes as history only.
+NEMO_CARD_TOOL = hashlib.sha256((BASE/'tools/nemo_card_full_runs.py').read_bytes()).hexdigest()
+NEMO_COUNT = {'sdm': 16, 'ihm': 16, 'ali-far': 20, 'ali-near': 20, 'nsf-sc': 160, 'nsf-mhm': 160}
+def nemo_card(stack, channel, latency):
+    for mode in ('card-default', 'card-managed'):
+        path = BASE/'evidence/inputs'/f'nemotron-card-{mode}-{stack}-{channel}-{latency}.json'
+        if not path.is_file():
+            continue
+        record = json.loads(path.read_bytes())
+        score = record.get('score') or {}
+        if (record.get('passed') is True and record.get('tool_sha256') == NEMO_CARD_TOOL and record.get('mode') == mode
+                and record.get('spec') == f'{stack}:{channel}:{latency}' and record.get('allocator_active') is True
+                and (record.get('monitor') or {}).get('exit_code') == 0 and not (record.get('monitor') or {}).get('stopped_by_guard')
+                and score.get('recordings') == NEMO_COUNT[channel]):
+            return path, record
+    return None
+for row in rows:
+    if row['model'] != 'nemotron' or not nemo_datasets.get(row['dataset']):
+        continue
+    channel, latency = nemo_datasets[row['dataset']], row['condition'].split()[0]
+    a, b = nemo_card('cu13', channel, latency), nemo_card('cu12', channel, latency)
+    if not (a and b) or row['metric'] not in a[1]['score'] or row['metric'] not in b[1]['score']:
+        continue
+    va, vb, t, tol = a[1]['score'][row['metric']], b[1]['score'][row['metric']], row['published'], row['absolute_tolerance']
+    inside_a, inside_b = abs(va-t) <= tol, abs(vb-t) <= tol
+    history = (f"max_batch_dur=3000 measurement, history only (not the card's command): A {row['observed']}, B {row['independent_observed']} "
+               f"({row['evidence']}, {row['independent'] or 'no B folder'}).")
+    kept = ' '.join(x for x in (row['notes'] or '').split('PROVISIONAL (independent audit 2026-11-28): ')[:1] if x).strip()
+    row.update(observed=va, delta=va-t, independent_observed=vb, independent_minus_published=vb-t, independent_minus_first=vb-va,
+               first_within_tolerance=inside_a, independent_within_tolerance=inside_b,
+               evidence=f"nemo-card-{a[1]['mode']}-cu13-{channel}-{latency}", independent=f"nemo-card-{b[1]['mode']}-cu12-{channel}-{latency}",
+               status='FULLY_REPRODUCED' if inside_a and inside_b else 'INDEPENDENT_MISMATCH' if inside_a else 'SCORE_MISMATCH',
+               notes=' '.join(filter(None, (kept, f"Card command (default max_batch_dur), whole condition: cu13 {va} ({a[1]['allocator']}, "
+                                                  f"{a[0].relative_to(BASE)}), cu12 {vb} ({b[1]['allocator']}, {b[0].relative_to(BASE)}).", history))))
+
 
 # A metric is one CSV row. A reproduction unit requires all metrics for its condition.
 if args.model:
