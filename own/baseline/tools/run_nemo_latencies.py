@@ -15,18 +15,26 @@ parser.add_argument('channels', nargs='+', choices=('sdm', 'ihm', 'ali-far', 'al
 parser.add_argument('--latencies', nargs='+', choices=('30.4', '1.04', '0.64', '0.32'),
                     default=('30.4', '1.04', '0.64', '0.32'))
 parser.add_argument('--independent', action='store_true')
+parser.add_argument('--stack', choices=('cu13', 'cu12'),
+                    help="official dependency stack of the release (pyproject extra): interpreter env/nemotron-official-<stack>, "
+                         'outputs nemo-official-<stack>-<channel>-<latency>')
 parser.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock',help='GPU lease used for raw inference')
 parser.add_argument('--cuda-memory-fraction',type=float,help='Bound this raw run when a second lightweight GPU job is already active.')
 args = parser.parse_args()
 if args.cuda_memory_fraction is not None and not 0 < args.cuda_memory_fraction <= 1:
     parser.error('--cuda-memory-fraction must be positive and at most one')
 environment = 'nemotron-independent' if args.independent else 'nemotron'
+if args.stack:
+    assert not args.independent
+    environment = 'nemotron-official-'+args.stack
 python = root / 'env' / environment / 'bin/python'
 env = dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', HF_HUB_OFFLINE='1')
 for latency in args.latencies:
     for channel in args.channels:
         name = f"nemo-{'independent-' if args.independent else ''}{channel}-{latency}"
-        if name == 'nemo-sdm-30.4':
+        if args.stack:
+            name = f'nemo-official-{args.stack}-{channel}-{latency}'
+        elif name == 'nemo-sdm-30.4':
             name = 'nemo-sdm-tiled'
         elif name == 'nemo-independent-nsf-mhm-30.4':
             name += '-tiled'

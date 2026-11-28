@@ -48,8 +48,10 @@ def archive_interrupted(dest, mode, executable, device, pilot, pilot_uri):
     previous = dest/'protocol.json'
     if previous.is_file():
         config = json.loads(previous.read_bytes())
-        assert (config['mode'],config['python'],config['device'],config['pilot'],config.get('pilot_uri')) == (
-            mode,executable,device,pilot,pilot_uri)
+        # A repeat may continue on another device. Each attempt keeps its own device in protocol.json.
+        assert (config['mode'],config['python'],config['pilot'],config.get('pilot_uri')) == (
+            mode,executable,pilot,pilot_uri)
+        assert config['device'] in ('cpu','cuda') and device in ('cpu','cuda')
         assert (dest/'command.json').is_file()
         assert hashlib.sha256((dest/'protocol/test.uem').read_bytes()).hexdigest()==config['uem_sha256']
         assert hashlib.sha256((dest/'protocol/database.yml').read_bytes()).hexdigest()==config['registry_sha256']
@@ -93,8 +95,10 @@ def resume_native(release, dest, config, records, proof, model_root):
     for older in previous:
         prior = json.loads((older/'protocol.json').read_bytes())
         for key in config.keys() | prior.keys():
-            if key!='record_native_details':
+            if key not in ('record_native_details','device'):
                 assert prior.get(key)==config.get(key), (older,key)
+        report.setdefault('attempt_devices',{})[older.name]=prior.get('device')
+        report['resumed_device']=config.get('device')
         assert (older/'protocol/test.lst').read_bytes()==(dest/'protocol/test.lst').read_bytes()
         saved = json.loads((older/'interrupted.json').read_bytes())['files']
         assert saved['protocol.json']==sha(older/'protocol.json') and saved['command.json']==sha(older/'command.json')

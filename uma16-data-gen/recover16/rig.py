@@ -10,6 +10,7 @@ import json
 import os
 import queue
 import re
+import struct
 import subprocess
 import sys
 import threading
@@ -82,6 +83,21 @@ def record(wav, chunk_s=300):
 def stop(p):
     p.send_signal(2)
     p.wait(timeout=15)
+
+
+def wav_header(frames):
+    """The 44-byte header arecord writes for a capture chunk of `frames` frames."""
+    n = frames * 4 * N_MIC
+    return (b"RIFF" + struct.pack("<I", 36 + n) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, N_MIC, FS_MIC, 4 * N_MIC * FS_MIC, 4 * N_MIC, 32)
+            + b"data" + struct.pack("<I", n))
+
+
+def samples(wv):
+    """The raw S32_LE samples of a WavPack capture chunk, streamed in 16 MB blocks."""
+    with subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(wv), "-f", "s32le", "-"], stdout=subprocess.PIPE) as p:
+        yield from iter(lambda: p.stdout.read(1 << 24), b"")
+    if p.returncode:
+        raise RuntimeError(f"ffmpeg could not decode {wv}")
 
 
 def play(spec):

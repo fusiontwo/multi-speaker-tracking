@@ -1,0 +1,494 @@
+{
+ "conditions": {
+  "dixtral-096dad640e311122": {
+   "D": {
+    "paper_says": [
+     "QA predictions are scored by Gemini 2.5 Flash as a binary LLM judge (correct / incorrect) and we report accuracy (template.tex:319)",
+     "The full benchmark, generation scripts, and judge prompts are released as open source, footnote https://hf.co/datasets/popcornell/NSF-QA (template.tex:323)"
+    ],
+    "undefined": [
+     "judge prompt text",
+     "Gemini model snapshot and sampling settings",
+     "aggregation unit (question, device copy, category)",
+     "mapping of the released roster to Table 1 (entity -5, yes/no -5, detail -2, emotion +7; gender has 442 questions and no Table 1 column)"
+    ]
+   },
+   "U": "judge prompts and scoring script: announced in the paper at popcornell/NSF-QA but absent from every revision of that repository and from every other official channel listed in places_checked",
+   "classes": [
+    "U",
+    "D"
+   ],
+   "condition": "far-field, QA fine-tuned, gender QA",
+   "dataset": "NSF-QA eval",
+   "exact_missing_files": "the Gemini judge prompt(s) and the accuracy script for Table 4 (no file name was ever published)",
+   "user_action": "ask the authors to upload the judge prompts and scripts the paper announces (discussion on https://huggingface.co/datasets/popcornell/NSF-QA or issue on https://github.com/BUTSpeechFIT/Dixtral; contact in README.md:321); a paid Gemini API key for Gemini 2.5 Flash is also needed; after that the official four-question-batch decode of 19,512 inputs remains (1,092 done)"
+  },
+  "dixtral-14786e75dc303cf8": {
+   "D": {
+    "paper_says": [
+     "for AMI decoding, we chunk each session into ~5-minute segments split at diarization-derived pauses (template.tex:345)"
+    ],
+    "undefined": [
+     "which diarization supplies the pauses",
+     "the boundary rule",
+     "whether _5min and _300s hold the same chunks"
+    ]
+   },
+   "P": [
+    "the authors per-recording reference lengths: 16 meetings, 89,875 words, identical to ours",
+    "the authors oracle decode profile (eval batch 4)"
+   ],
+   "R": "the cutset named by the pinned config (ami-sdm_cutset_test_300s.jsonl.gz) is regenerated deterministically by utils/chunk_longform_cutset.py --target-duration 300 (no seed; identical at e880156 and 5f5a57f) from the public AMI test cutset; done, sha256 dbd66c452e8c58a3940bfa63285d549d6bfe6ee62ae23a7a5ac2c3f145dc97a1",
+   "U": "ami-sdm_cutset_test_5min.jsonl.gz (and its DiariZen twin) and whatever script wrote that name: no generator in any branch of Dixtral, TS-ASR-Whisper, mt-asr-data-prep, DiCoW or the authors Lhotse fork",
+   "classes": [
+    "R",
+    "P",
+    "U",
+    "D"
+   ],
+   "condition": "Table 3, oracle diarization, target-speaker ASR",
+   "dataset": "AMI SDM",
+   "exact_missing_files": "ami/ami-sdm_cutset_test_5min.jsonl.gz",
+   "user_action": "approve the batch-4 control on the regenerated _300s cutset; ask the authors for the _5min manifest or confirmation that it equals the tool output"
+  },
+  "dixtral-478c1b361a8af26f": {
+   "D": {
+    "paper_says": [
+     "system outputs are evaluated with ROUGE-L [Lin 2004], taking the maximum across references (template.tex:322)"
+    ],
+    "undefined": [
+     "ROUGE package and version",
+     "stemming and tokenisation",
+     "F-measure or recall",
+     "which answer is scored when the same summary prompt occurs five times",
+     "averaging over the two devices"
+    ]
+   },
+   "U": "the summary scoring script (same search as for the judge prompts)",
+   "classes": [
+    "D",
+    "U"
+   ],
+   "condition": "far-field, QA fine-tuned, speaker summary",
+   "dataset": "NSF-QA eval",
+   "exact_missing_files": "the ROUGE-L scoring script of Table 4 (no file name published)",
+   "user_action": "same request to the authors; meanwhile finish the official four-question-batch decode (6,064 inputs) and report standard rouge-score ROUGE-L with and without stemming as diagnostics; choosing the variant by the published number would be tuning on the target"
+  },
+  "dixtral-6dd01eb03684eddb": {
+   "D": {
+    "paper_says": [
+     "column MX6 CH4; config mixer6/mixer6_ch4_cutset_eval.jsonl.gz, earlier mixer6/mixer6-mdm_eval_cuts_ch4.jsonl.gz; README example --channel 4"
+    ],
+    "undefined": [
+     "which physical microphone channel 4 is: select_channel.py selects Lhotse channel index 4 and chime-utils numbers the far-field files from 0 in sorted order (chime_utils/dprep/lhotse.py:277-281), so index 4 is the fifth far-field file, not necessarily CH04; the authors recordings manifest is unpublished"
+    ]
+   },
+   "L": {
+    "approval_step": "through the user organisation LDC account, request the CHiME-8 Mixer 6 release (LDC2025S07) under the LDC user agreement as described on the CHiME-8 task 1 data page, then unpack to a mixer6_root with data/pcm_flac, metadata/ and splits/",
+    "catalogue": "LDC2025S07 in the project record (evidence/ACCESS.md:12; a third-party list describes it as the LDC user agreement for CHiME-8 Mixer 6); the underlying corpus is Mixer 6 Speech, LDC2013S03 (missing_assets.md:81)",
+    "fee_class": "not verified (LDC catalogue page not consulted)",
+    "licensor": "Linguistic Data Consortium (LDC)",
+    "on_this_machine": false,
+    "public_subset_covering_condition": false,
+    "statement": "\"Mixer 6 Speech instead has to be obtained through LDC\" (chime-utils README.md:56-57; ESPnet egs2/chime8_task1/README.md:25,110)"
+   },
+   "R": "once the audio is present the manifest is regenerable without a seed: chime-utils dgen mixer6 <mixer6_root> <out>/mixer6 --part eval; chime-utils lhotse-prep mixer6 <out>/mixer6 <manifests> --dset-part eval --mic mdm; python .artifacts/src/dixtral/utils/select_channel.py --input-recset <recordings> --input-supset <supervisions> --channel 4 --output mixer6/mixer6_ch4_cutset_eval.jsonl.gz. mt-asr-data-prep has no Mixer 6 script on any branch",
+   "check_available": {
+    "partition": "CHiME-8 Mixer 6 eval",
+    "reference_words": 70618,
+    "scored_speakers": 46,
+    "sessions": 23,
+    "source": "voxtral_output/mixer6-sdm_cutset_eval_voxtral_results_norm_cpwer_per_recording.json on the dixtral branch"
+   },
+   "classes": [
+    "L",
+    "R",
+    "D"
+   ],
+   "condition": "Table 3, oracle diarization, target-speaker ASR",
+   "dataset": "Mixer 6 CH4",
+   "exact_missing_files": "LDC2025S07 audio (mixer6_root/data/pcm_flac) with the CHiME-8 eval annotations",
+   "user_action": "obtain the LDC licence, then run the three commands above and compare with 23 sessions / 70,618 reference words"
+  },
+  "dixtral-6f3f095b1a5505e5": {
+   "D": {
+    "paper_says": [
+     "QA predictions are scored by Gemini 2.5 Flash as a binary LLM judge (correct / incorrect) and we report accuracy (template.tex:319)",
+     "The full benchmark, generation scripts, and judge prompts are released as open source, footnote https://hf.co/datasets/popcornell/NSF-QA (template.tex:323)"
+    ],
+    "undefined": [
+     "judge prompt text",
+     "Gemini model snapshot and sampling settings",
+     "aggregation unit (question, device copy, category)",
+     "mapping of the released roster to Table 1 (entity -5, yes/no -5, detail -2, emotion +7; gender has 442 questions and no Table 1 column)"
+    ]
+   },
+   "U": "judge prompts and scoring script: announced in the paper at popcornell/NSF-QA but absent from every revision of that repository and from every other official channel listed in places_checked",
+   "classes": [
+    "U",
+    "D"
+   ],
+   "condition": "far-field, QA fine-tuned, content QA",
+   "dataset": "NSF-QA eval",
+   "exact_missing_files": "the Gemini judge prompt(s) and the accuracy script for Table 4 (no file name was ever published)",
+   "user_action": "ask the authors to upload the judge prompts and scripts the paper announces (discussion on https://huggingface.co/datasets/popcornell/NSF-QA or issue on https://github.com/BUTSpeechFIT/Dixtral; contact in README.md:321); a paid Gemini API key for Gemini 2.5 Flash is also needed; after that the official four-question-batch decode of 19,512 inputs remains (1,092 done)"
+  },
+  "dixtral-a0625af29217bf40": {
+   "D": {
+    "paper_says": [
+     "QA predictions are scored by Gemini 2.5 Flash as a binary LLM judge (correct / incorrect) and we report accuracy (template.tex:319)",
+     "The full benchmark, generation scripts, and judge prompts are released as open source, footnote https://hf.co/datasets/popcornell/NSF-QA (template.tex:323)"
+    ],
+    "undefined": [
+     "judge prompt text",
+     "Gemini model snapshot and sampling settings",
+     "aggregation unit (question, device copy, category)",
+     "mapping of the released roster to Table 1 (entity -5, yes/no -5, detail -2, emotion +7; gender has 442 questions and no Table 1 column)"
+    ]
+   },
+   "U": "judge prompts and scoring script: announced in the paper at popcornell/NSF-QA but absent from every revision of that repository and from every other official channel listed in places_checked",
+   "classes": [
+    "U",
+    "D"
+   ],
+   "condition": "far-field, QA fine-tuned, emotion QA",
+   "dataset": "NSF-QA eval",
+   "exact_missing_files": "the Gemini judge prompt(s) and the accuracy script for Table 4 (no file name was ever published)",
+   "user_action": "ask the authors to upload the judge prompts and scripts the paper announces (discussion on https://huggingface.co/datasets/popcornell/NSF-QA or issue on https://github.com/BUTSpeechFIT/Dixtral; contact in README.md:321); a paid Gemini API key for Gemini 2.5 Flash is also needed; after that the official four-question-batch decode of 19,512 inputs remains (1,092 done)"
+  },
+  "dixtral-d6b6e19622127b1c": {
+   "P": [
+    "the authors oracle decode profile (dec_gt.yaml above): 2000 new tokens and eval batch 4 instead of 4000 and 2",
+    "the authors per-recording reference lengths: 160 recordings, 235,726 words, 758 speakers; identical ids, order and lengths to ours, so the dataset and reference stage is verified"
+   ],
+   "U": "the unmerged LoRA checkpoints (checkpoint-18000 and QA_FT: adapter_model.safetensors, non_peft_params.safetensors) and the authors per-session Dixtral outputs",
+   "accounting_only": {
+    "cap_2000_on_stored_outputs": {
+     "cpWER_percent": 24.8301,
+     "errors": 58531,
+     "note": "only the loop stream changes; the effect of batch 4 is unknown; still outside 24.3 +/- 0.1"
+    }
+   },
+   "classes": [
+    "P",
+    "U"
+   ],
+   "condition": "Table 3, oracle diarization, target-speaker ASR",
+   "dataset": "NOTSOFAR-1 Small-SDM",
+   "exact_missing_files": "none for the control; for certainty the QA_FT adapter_model.safetensors and non_peft_params.safetensors",
+   "user_action": "approve a GPU control with the paper-era profile (commands in unblockable_now)"
+  }
+ },
+ "date": "2026-11-28",
+ "inputs_sha256": {
+  ".artifacts/data/manifests/ami/ami-sdm_cutset_test_300s.jsonl.gz": "dbd66c452e8c58a3940bfa63285d549d6bfe6ee62ae23a7a5ac2c3f145dc97a1",
+  ".artifacts/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz": "402ff9728eb38260dbd4f17e0c0d38045ede50744a0d58b518eff9cc9a4e1226",
+  ".artifacts/src/chime-utils/README.md": "2e0454d0b048bde2bd16fa01bfeaad1d264969d307304e92b312878804441877",
+  ".artifacts/src/chime-utils/chime_utils/dgen/mixer6.py": "be80e8b2b0d509fbb2178be8c32267b0a4052b33bbc6230e3c5e8d42cd490c3e",
+  ".artifacts/src/chime-utils/chime_utils/dprep/lhotse.py": "cf24bb1d303ec1ae38cd6ec02766382c10378e108dd551a80556819cbc6bd688",
+  ".artifacts/src/dixtral/utils/chunk_longform_cutset.py": "3ca621332a14b1f165ea3ecc25272420c96c59bd60d658433d84700239461b7a",
+  ".artifacts/src/dixtral/utils/select_channel.py": "db220ca90510badd8d688626e1f521494e2b126256ea227866d78d993d2f6054",
+  "TS-ASR-Whisper@dixtral tree listing": "cf79d7ac081c7c9cc528faabda04df71933d8b70bfe10893b846d29a48a8d00e",
+  "arXiv 2606.18134v1 e-print": "91a6f58800a32bb4b70cee7eb0475695b58fcd160c04a11534f63124af9a766e",
+  "arXiv API id_list=2606.18134": "cc801ea1d6d6259e04c5ca2ba88c27c1f7afb74c696b91e05ee359136d2d140a",
+  "arXiv template.tex": "251b85f9d18c83ac773328ab42acf7899d2965000bf4b6c40832b4e98eac7b4d",
+  "evidence/ACCESS.md": "40d073f521c117e0d2c226f9452f76c14396631e74dddd30f0027ae8dd96c4dd",
+  "evidence/audit-classification-20261128.csv": "daaa77e04a3b12194fb432e44415401ffb52383e6bd8c49f99021b3760717b74",
+  "evidence/inputs/dixtral-eval-roster.json": "49872f6dee7e6f4ea6512be0892a10fea94ccc53b4f782382526aa31cac1531f",
+  "evidence/inputs/dixtral-meeting-first-divergence.json": "ca98088ce9a0e079433612d827de0a1a80264e536715d61f6a86006fe1fb282f",
+  "github Community-Access/quill scripts/bench_datasets.json": "722559e25883d24e8ad873329607388b086ed6e61d25d87862c91670d6f5563a",
+  "github chime-utils-README.md": "2e0454d0b048bde2bd16fa01bfeaad1d264969d307304e92b312878804441877",
+  "github espnet-chime7_task1-README.md": "e45906ce02e79f16fb87a838d86bb4e497e37a9591f97608fa013bbcd8b9cbc2",
+  "github espnet-chime8_task1-README.md": "2ffda33935b82d64ec2b5bf0fa8c88eb0752c8f295511afc56c4e1b0872c13f4",
+  "hf BUT-FIT_Dixtral-commits.json": "e096307c6eb45442d446ed2f651c7a870f359848e89cf273f583593e11e60174",
+  "hf BUT-FIT_Dixtral-discussions.json": "d0b07e7dcf5dc0134fd4ce14704403bba2c179fbcb81422f178b5e7620425379",
+  "hf BUT-FIT_Dixtral-refs.json": "5a6e89e318d5bc8af53aa72abae53440d892a2082019976e446d3a947a2ffa8f",
+  "hf BUT-FIT_Dixtral-tree-304d8c493673262f96692738c145329181f41b6e.json": "e27e84f64bb8ff4430cc89a0ea4d4a3357cbef1610c3cb478d740b96a8d053fc",
+  "hf BUT-FIT_Dixtral-tree-88245e49c18ad3a54ce327773cfdfe25686e925f.json": "2fdb66ae326317ae39ceae70c37af277f5c6d1946e9d2b7c4cd3486f86af7e33",
+  "hf BUT-FIT_Dixtral-tree-cc34926ac4db88d0cf583f72e567b795e69ad55c.json": "db23c9c4a1f333104fa044ceec1df6667b7536d742753f76338953149a0d59c0",
+  "hf BUT-FIT_Dixtral-tree-f1007219232396a6b3f550084c59b0aaba541928.json": "d9d93ad896eb15e1220ef4e9f8ee3c0171eece4b2d6628be98ace39bba934465",
+  "hf BUT-FIT_Dixtral-tree-fd9ac44848cc1830fdd9833e17dc900520ab9eab.json": "c2abdf0613fd9ef590de81063b46f754b73de4ee61cd86a56ef54c48d3fc9ae8",
+  "hf BUT-FIT_Dixtral_QA-commits.json": "73fcb29c1b3c96d8bb981f19f7b77f871b562533b881533734690c78ee2765ac",
+  "hf BUT-FIT_Dixtral_QA-discussions.json": "d0b07e7dcf5dc0134fd4ce14704403bba2c179fbcb81422f178b5e7620425379",
+  "hf BUT-FIT_Dixtral_QA-refs.json": "ffbbc109bb2e727ea79f5477a4dbb72f52fe3da8087a23b24652e612be2644d7",
+  "hf BUT-FIT_Dixtral_QA-tree-41554075aa2b2e645d2c255a9ad3ee6997c6c3b5.json": "a288eb04f57b193e4d50bc5f96248b8432a2c32e4d74ac580f9cea31975c1d71",
+  "hf BUT-FIT_Dixtral_QA-tree-83d1ee5649097e4b6c0bd711080aa0cabadd96db.json": "264b6e5d5b6a25fda0e393eb8b5b4882c4bfc8a218764820573ed576130c20ed",
+  "hf BUT-FIT_Dixtral_QA-tree-8a174d6bd1623ec58553a9c6319e80e35c85f35e.json": "bdc0f3d751403a2f21041442cf66e0c9fa3519dd561c6b89980a22c0aba3bba1",
+  "hf BUT-FIT_Dixtral_QA-tree-8ec8aa736babe816f3a67e12dac887411d068c33.json": "e27e84f64bb8ff4430cc89a0ea4d4a3357cbef1610c3cb478d740b96a8d053fc",
+  "hf BUT-FIT_Dixtral_QA-tree-de1b791cbd10026e6345d1a48acdb39795b6c3ab.json": "d68887fbec1271fa890c59a18865e13c12fd4af44ceed9ecd1403fc2df2f011b",
+  "hf NSF-QA README-3118bfb7f5e731a4a0131dc4a5db0b5814d19399.md": "e19017cb7b754563e9cd09bcce60bdc6a697ad6b5ac9a3018ace97c02d1f0a2b",
+  "hf NSF-QA README-68b9fd68ec9221afeb88ba6d0eef7d7fd3e492f9.md": "866114b775bf8b0211feffc4efbc1d2070e8a1b618e0d644471501492121e00f",
+  "hf NSF-QA README-876db9bcc31476a57eb50562ddf22d72049625b3.md": "866114b775bf8b0211feffc4efbc1d2070e8a1b618e0d644471501492121e00f",
+  "hf NSF-QA README-caf6783fed9649f7ce53e3cfa04e4ff967af9f61.md": "e19017cb7b754563e9cd09bcce60bdc6a697ad6b5ac9a3018ace97c02d1f0a2b",
+  "hf NSF-QA discussions.json": "b18638bf6d25b8f42312d5ed0b158821539feed9dd5bad4ff942e4e5a77f9394",
+  "hf NSF-QA qa-3118bfb7f5e731a4a0131dc4a5db0b5814d19399.json": "8d79f8eed112decebb77d64a517373e559277d48e84e51412032499c09e6f1b8",
+  "hf NSF-QA qa-68b9fd68ec9221afeb88ba6d0eef7d7fd3e492f9.json": "cf221eca90a039c60d21f05146a58afafd66ae347ca93c7fd0cbe3343e3461f9",
+  "hf NSF-QA qa-876db9bcc31476a57eb50562ddf22d72049625b3.json": "e157ccace95d92ae842cffb7e63f73264f1f9f1f8d281d2425868acbcb12b6e7",
+  "hf NSF-QA qa-caf6783fed9649f7ce53e3cfa04e4ff967af9f61.json": "cf221eca90a039c60d21f05146a58afafd66ae347ca93c7fd0cbe3343e3461f9",
+  "hf NSF-QA refs.json": "16a0142f68ac54b6ccdbf38455a8e1c41b2b0afa55af74f91e4631abd7c72ba3",
+  "hf NSF-QA root-3118bfb7f5e731a4a0131dc4a5db0b5814d19399.json": "2ba0840c3026d393d365d033676a49d585742232907def1dcbce95130be1dbdb",
+  "hf NSF-QA root-68b9fd68ec9221afeb88ba6d0eef7d7fd3e492f9.json": "4983f88e61d12209b4bb4e63141d79a2d58a4eee649083c90302a37ee31414f6",
+  "hf NSF-QA root-876db9bcc31476a57eb50562ddf22d72049625b3.json": "0a2ac1d08f32732e49482f00609258b64c974025825492eb400db6349130a6a6",
+  "hf NSF-QA root-caf6783fed9649f7ce53e3cfa04e4ff967af9f61.json": "24d802c909145340db6e641ad22ddc94cfb360dac2d4907918428c27aa9f5823",
+  "hf api datasets/popcornell/NSF-QA": "da51399350f39332e35e7d15af049ab0f2267d5c3c85b8cec4d065645408ab6d",
+  "hf api datasets/popcornell/NSF-QA/commits/main": "c842a92858e412dbdbe8af31ef917a757eab209d1b5e0cb2a32cad923a28ee63",
+  "hf listing datasets_author_BUT-FIT_limit_500.json": "9cfe09101e61a7022784de9a85632bb53184aa16fed3eadceb06791623d195cb",
+  "hf listing datasets_author_Lakoc_limit_500.json": "27651988d6d51a59550cd541e7fb59b0a36cc1687b2b06e1161a2642fda33109",
+  "hf listing datasets_author_popcornell_limit_500.json": "8c27459afdf59be3607a72fc9596bc47fb32ab22a06ba8d8c78a754d71233247",
+  "hf listing datasets_search_Dixtral_limit_200.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "hf listing datasets_search_NOTSOFAR_limit_200.json": "865f4c3a70828054be24ad4ec8569729591fc8af29b007306ba6392e7fe8ac3b",
+  "hf listing datasets_search_NSF-QA_limit_100.json": "958338b920784d6ae90b214180060503a866f9c79240b8df962e8c828d0fb1dd",
+  "hf listing models_author_BUT-FIT_limit_500_full_false.json": "5805b7e4b650dd1f798a0e2c155faab61cf8adb0dc1520ff8bc58dd9244a7e21",
+  "hf listing models_author_Lakoc_limit_500.json": "abad1eed8e87c94289e04807c7ae7d9b10cc3e42cea55c752340b4ad99e46206",
+  "hf listing models_author_popcornell_limit_500.json": "517c4c79a24696aeaf957a88658025837da469c9f490b9094d773aacf6cc77ed",
+  "hf listing models_search_Dixtral_limit_200.json": "af9a61c61fa340713f240651e6a99da1e02aa964166c3a8336495ee7b7748c28",
+  "hf listing models_search_dixtral_limit_200.json": "af9a61c61fa340713f240651e6a99da1e02aa964166c3a8336495ee7b7748c28",
+  "hf listing spaces_author_BUT-FIT_limit_500.json": "31f76ed2e648fbb9f1349f134443c33a0f553ff1b35010664a9b44f07d60cacd",
+  "hf listing spaces_author_Lakoc_limit_200.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "hf listing spaces_author_popcornell_limit_200.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "hf listing spaces_search_Dixtral_limit_100.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "missing_assets.md": "c9d27a0ea9128537c32fb5324f7da5de49e08fbdaefa476677ccd20341b27ea5"
+ },
+ "new_public_source": {
+  "authors_reference_counts": {
+   "comparison": {
+    "ami-sdm_cutset_test": {
+     "examples": {},
+     "identical_id_sets": true,
+     "our_cuts": 16,
+     "our_reference_words": 89875,
+     "recordings": 16,
+     "recordings_with_different_length": 0,
+     "reference_words": 89875,
+     "scored_speakers": 63,
+     "summary": {
+      "deletions": 24419,
+      "errors": 38000,
+      "falarm_speaker": 170,
+      "insertions": 7651,
+      "length": 89875,
+      "missed_speaker": 0,
+      "num_recordings": 16,
+      "overall_cpWER": 0.4228094575799722,
+      "reference_cutset": "/mnt/scratch/tmp/ipoloka/mt_asr_data/manifests/ami/ami-sdm_cutset_test.jsonl.gz",
+      "substitutions": 5930,
+      "text_norm": true
+     }
+    },
+    "mixer6-sdm_cutset_eval": {
+     "recordings": 23,
+     "reference_words": 70618,
+     "scored_speakers": 46,
+     "sessions": [
+      "20090831_100246_HRM_120242-0",
+      "20090901_154129_HRM_120376-1",
+      "20090902_091229_HRM_120242-2",
+      "20090911_140948_HRM_120465-3",
+      "20090918_151011_HRM_120242-4",
+      "20090922_181532_HRM_120376-5",
+      "20090929_132046_HRM_120633-6",
+      "20090930_100211_HRM_120649-7",
+      "20091013_101336_HRM_120649-8",
+      "20091013_110157_HRM_120633-9",
+      "20091014_182539_HRM_120659-10",
+      "20091015_100909_HRM_120649-11",
+      "20091019_121120_HRM_120699-12",
+      "20091026_160240_HRM_120721-13",
+      "20091026_180132_HRM_120832-14",
+      "20091104_132737_HRM_120772-15",
+      "20091105_165246_HRM_120780-16",
+      "20091119_150107_HRM_120580-17",
+      "20091123_151241_HRM_120780-18",
+      "20091202_172358_HRM_120282-19",
+      "20091203_181435_HRM_111138-20",
+      "20091214_160552_HRM_120811-21",
+      "20091215_182302_HRM_111138-22"
+     ],
+     "summary": {
+      "deletions": 9506,
+      "errors": 13678,
+      "falarm_speaker": 69,
+      "insertions": 2152,
+      "length": 70618,
+      "missed_speaker": 0,
+      "num_recordings": 23,
+      "overall_cpWER": 0.19368999405250786,
+      "reference_cutset": "/mnt/scratch/tmp/ipoloka/mt_asr_data/manifests/mixer6/mixer6-sdm_cutset_eval.jsonl.gz",
+      "substitutions": 2020,
+      "text_norm": true
+     }
+    },
+    "notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset": {
+     "examples": {},
+     "identical_id_sets": true,
+     "our_cuts": 160,
+     "our_reference_words": 235726,
+     "recordings": 160,
+     "recordings_with_different_length": 0,
+     "reference_words": 235726,
+     "scored_speakers": 758,
+     "summary": {
+      "deletions": 82420,
+      "errors": 128214,
+      "falarm_speaker": 131,
+      "insertions": 20422,
+      "length": 235726,
+      "missed_speaker": 29,
+      "num_recordings": 160,
+      "overall_cpWER": 0.5439111510821887,
+      "reference_cutset": "/mnt/scratch/tmp/ipoloka/mt_asr_data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz",
+      "substitutions": 25372,
+      "text_norm": true
+     }
+    }
+   },
+   "files": {
+    "voxtral_output/ami-sdm_cutset_test_voxtral_results_norm_cpwer_per_recording.json": "43f29e58cb3e71981265e56b7d473f28efd7ac34f529b10d22ad994881e999c4",
+    "voxtral_output/ami-sdm_cutset_test_voxtral_results_norm_summary.json": "65d929acc9cfb42c967675f42e347d71299f1d0ac224cccbef08bf424336cf0e",
+    "voxtral_output/mixer6-sdm_cutset_eval_voxtral_results_norm_cpwer_per_recording.json": "5b204486549e022d7a61d9a4f62bdaff7b35a9e264d460053f715f2cee5807e4",
+    "voxtral_output/mixer6-sdm_cutset_eval_voxtral_results_norm_summary.json": "90afd3676541dd374cf7bf1f672612372c8c0d03f2914847d5ec5bf3445cbf4c",
+    "voxtral_output/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset_voxtral_results_norm_cpwer_per_recording.json": "56170638d99f0b2012ba94c4dad660968f0cfd2da6cfd48977ce69e72b5bdeae",
+    "voxtral_output/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset_voxtral_results_norm_summary.json": "c48cf01e2e80d01191fbcc3392a9d2226663c6d22c7e79a36870dc53857906ae",
+    "voxtral_output/statistics.json": "7b0164867f014540b8951795ffac50d9eae84c60a221f5638d5c8d6c5b13dc1d"
+   },
+   "note": "per-recording cpWER files of the Voxtral baseline; their totals equal Table 2 (54.4, 42.3, 19.4)"
+  },
+  "fetch": [
+   "git clone --filter=blob:none --single-branch --branch dixtral https://github.com/BUTSpeechFIT/TS-ASR-Whisper.git",
+   "gh api \"repos/BUTSpeechFIT/TS-ASR-Whisper/contents/configs/train_dixtral/dec_gt.yaml?ref=dixtral\" -H \"Accept: application/vnd.github.raw\""
+  ],
+  "files": 105,
+  "oracle_decode_config": {
+   "caveat": "the config names the LoRA checkpoint-18000; that the QA+Summ ft row of Table 3 used this profile is not stated anywhere",
+   "experiment": "dixtral_gt_diar_ami_5min",
+   "only_commit": "4d7c2ca 2026-03-02 \"decoding configs dixtral\"",
+   "path": "configs/train_dixtral/dec_gt.yaml",
+   "pinned_release_values": {
+    "generation_max_length": 4000,
+    "note": "configs/decode/w_lora.yaml:13 and configs/base.yaml:101 at 5f5a57f1b99c",
+    "per_device_eval_batch_size": 2,
+    "use_lora": false
+   },
+   "sha256": "73072cb5118c09e88f6a7197cc02cce8d8d52e43332a37bb376c258beaececf4",
+   "values": {
+    "decoding_ctc_weight": 0.0,
+    "eval_cutsets": [
+     "notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz",
+     "ami-sdm_cutset_test_5min.jsonl.gz",
+     "librispeechmix test-clean 1/2/3mix",
+     "mixer6/mixer6-mdm_eval_cuts_ch4.jsonl.gz"
+    ],
+    "eval_text_norm": "whisper_nsf",
+    "generation_max_length": 2000,
+    "generation_num_beams": 1,
+    "per_device_eval_batch_size": 4,
+    "reinit_from": "/mnt/scratch/tmp/ipoloka/tsasr/exp/dixtral_new_norm_enhanced_bsize_from_encoder/checkpoint-18000",
+    "use_lora": true
+   }
+  },
+  "post_processor": {
+   "note": "byte-identical to the pinned release file; last changed 2026-02-10, so the end-anchored 1-6 word loop truncation was already the paper-era post-processor",
+   "path": "src/data/postprocess.py",
+   "sha256": "2cbddc98404993ac36d39dc62a0958cfec22281fda426165c95e5851fbdbeb04"
+  },
+  "real_diarization_config": {
+   "path": "configs/train_dixtral/dec.yaml",
+   "sha256": "db06eba33192a0a0704a762930a94bdfc7568884bd5bb59dc7f71ac6ae5b58ef",
+   "values": {
+    "generation_max_length": 4000,
+    "per_device_eval_batch_size": 2,
+    "use_diar": true
+   }
+  },
+  "size_bytes": 22955987,
+  "url": "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/tree/dixtral (commit 7f0d3e8b2bc8f5d2b2715ebf44bf0304a324f560)",
+  "what": "pre-release Dixtral development branch of the authors TS-ASR-Whisper repository"
+ },
+ "places_checked": [
+  {
+   "place": "BUTSpeechFIT/Dixtral: releases, tags, branches, issues and pull requests",
+   "result": "0 releases, 0 tags, only main, 0 issues or pull requests, 1 fork (ishine/Dixtral, pushed 2026-06-16)"
+  },
+  {
+   "place": "BUTSpeechFIT/Dixtral full history, all refs (238 distinct paths ever present; deleted files listed with git log --all --diff-filter=D)",
+   "result": "no ROUGE, Gemini or judge string in any commit; \"5min\" occurs only as a cutset name in configs at e880156 and its removal at 627c642; utils/chunk_longform_cutset.py is unchanged since e880156 and names outputs _<N>s"
+  },
+  {
+   "place": "BUTSpeechFIT/TS-ASR-Whisper, all 8 branches (JSALT25_demo, cs, dixtral, main, more_data, se_dicow, sot_dicow, v1)",
+   "result": "branch dixtral holds the pre-release Dixtral code and decode configs (new finding); no _5min generator, no QA scorer, no Mixer 6 preparation on any branch"
+  },
+  {
+   "place": "BUTSpeechFIT/mt-asr-data-prep, all 8 branches",
+   "result": "upstream main equals the local clone (276833f); no Mixer 6 script and no chunker on any branch"
+  },
+  {
+   "place": "BUTSpeechFIT organisation repository list (60 repositories), popcornell and Lakoc account lists",
+   "result": "no NSF-QA generation or judging repository; ORCA is a different judge model; Pandemonium is a different system"
+  },
+  {
+   "place": "GitHub code search (\"NSF-QA\", \"cutset_test_5min\", \"mixer6_ch4_cutset_eval\", \"eval_qa_flat.json\", \"popcornell/NSF-QA\")",
+   "result": "only BUTSpeechFIT/Dixtral utils/download_nsf_qa.py; the index is incomplete for partial file names, so the clones above are the proof"
+  },
+  {
+   "place": "arXiv 2606.18134: version list and source archive of v1 (the only version; sha256 91a6f588...)",
+   "result": "template.tex, mybib.bib, class files and one figure; no appendix or supplementary file; a commented heading \"Table 5 (optional, appendix): LLM Judge Reliability\" has no content"
+  },
+  {
+   "place": "arXiv full-text search for \"NSF-QA\", \"NOTSOFAR-QA\"",
+   "result": "0 results; no separate benchmark paper"
+  },
+  {
+   "place": "ISCA archive page of the paper (local copy)",
+   "result": "links only to the PDF; no supplementary material"
+  },
+  {
+   "place": "Hugging Face popcornell/NSF-QA: all 4 revisions, refs, discussions, complete file list (27,683 files)",
+   "result": "audio, NOTSOFAR metadata, 3 QA JSON files and 188 summary JSON files; no prompt, script or scorer at any revision; the only discussion is the Parquet bot; the dataset card never mentions a judge prompt"
+  },
+  {
+   "place": "Hugging Face BUT-FIT organisation (45 models, 11 datasets, 1 space), search \"Dixtral\", accounts popcornell (4 models, 3 datasets) and Lakoc (205 models, 1 dataset)",
+   "result": "only BUT-FIT/Dixtral and BUT-FIT/Dixtral_QA; no adapter or unmerged checkpoint repository; BUT-FIT/Dixtral_TS-ASR named in the model card answers HTTP 401 (absent or private)"
+  },
+  {
+   "place": "Hugging Face BUT-FIT/Dixtral_QA and BUT-FIT/Dixtral: every revision (5 each), refs and discussions",
+   "result": "merged shards only at every revision; no adapter_model.safetensors or non_peft_params.safetensors; only branch main; 0 discussions"
+  },
+  {
+   "place": "/home/yereum searched by name and catalogue number (mixer6, MX6, HRM session names, LDC2013S03, LDC2025S07)",
+   "result": "only source files named mixer6.py and unrelated simulation configs; no Mixer 6 audio"
+  },
+  {
+   "place": "not consulted",
+   "result": "catalog.ldc.upenn.edu and chimechallenge.org are outside the permitted network list, so the LDC fee class is not verified here"
+  }
+ ],
+ "scope": "CPU only; no inference started; no status change",
+ "title": "Re-audit of the non-passing Dixtral conditions: unpublished, licensed, public, incomplete, undocumented or regenerable",
+ "unblockable_now": {
+  "class_P_control": {
+   "expectation": "accounting on stored outputs: the 2000-token cap alone gives NOTSOFAR 24.830; the batch-4 effect is unknown",
+   "full": {
+    "gpu_hours_each": 3,
+    "risk": "batch 4 on 16 GB is untested; the authors used 24 GB cards",
+    "samples": "NOTSOFAR 160 cuts and AMI 110 chunks in one call each or in groups that end on a multiple of 4 streams (tools/native_speaker_batches.py groups on multiples of 2)"
+   },
+   "smallest": {
+    "commands": [
+     "zcat .artifacts/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz | sed -n 61,64p | gzip > $OUT/reference.jsonl.gz",
+     "<environment of recipes/dixtral_asr.sh lines 28-30,128> /dev/shm/dixtral-torch210-1000/venv/bin/python .artifacts/src/dixtral/src/main.py +decode=qa_ft training.generation_max_length=2000 training.per_device_eval_batch_size=4 model.dixtral_base_model=.artifacts/models/dixtral model.dixtral_load_fddt_from=null +model.skip_reinit=true \"data.dev_cutsets=[$OUT/reference.jsonl.gz]\" \"data.eval_cutsets=[$OUT/reference.jsonl.gz]\" training.save_visualizations=false \"+training.report_to=[]\" training.output_dir=$OUT/decode hydra.run.dir=$OUT/hydra"
+    ],
+    "gpu_minutes": 5,
+    "samples": "NOTSOFAR cuts 60-63 (sdm_MTG_32069_sc_meetup_0-60 ... sdm_MTG_32070_sc_studio_0-63): 12 streams = 3 batches of 4 exactly as in a whole-cutset run; contains the loop stream"
+   },
+   "why": "the only published oracle decode profile of the paper period differs from the pinned release in two arguments"
+  },
+  "class_P_verification": {
+   "asset": "authors per-recording reference lengths",
+   "state": "fetched; NOTSOFAR and AMI references proven identical; Mixer 6 roster recorded for later"
+  },
+  "class_R": {
+   "asset": "ami-sdm_cutset_test_300s.jsonl.gz",
+   "state": "already regenerated and scored"
+  }
+ }
+}

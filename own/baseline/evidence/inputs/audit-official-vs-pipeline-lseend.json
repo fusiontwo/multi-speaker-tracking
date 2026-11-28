@@ -1,0 +1,858 @@
+{
+ "conditions": 17,
+ "inputs_sha256": {
+  "audit_questions": "56db5769e12c4fdbb39b43d565731b50b0736678d19e141f40da82be8dee59f1",
+  "first_release_blobs": {
+   "LS-EEND/metrics.py": "05e36121e5350ebd124dd8da91cf3ed5a097dc626c6300795ffa22e3e06916de",
+   "LS-EEND/sad_post_process.py": "e64b88884e3a0560e08faff9eb9af69eb76d306dcd7f2076e9c47dda312bc075",
+   "LS-EEND/train_dia_fintun_real.py": "d0d607d74fe7a0891bab2364ff5b35f69440767fbe96dd627877b72c3811800e"
+  },
+  "pinned_blobs": {
+   "LS-EEND/README.md": "1135885d0c3d95bee191622ea87c7eb8bb85f88ed3b39bb9c005f0c0a764032b",
+   "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml": "295ab26e48b679bef4865a6dd67ce6c25361818dc622cdd529a3c17321e31ec4",
+   "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_callhome_infer.yaml": "2206dfa3b88781a122b1f4d848cc76bdc579e0d6c0c7575c8408e240576e9153",
+   "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_dihard2_infer.yaml": "c798b057fc32f362a2195a7ac8a833f3b04a446ebdc369948fdc442acf30b03e",
+   "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_dihard3_infer.yaml": "bfc21b1d9f822e931d3bedf280d6547631d2d01bea69438d348696fb18b66540",
+   "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_infer.yaml": "eca2b3276a19c9fa3bfb38c647d8b709c008a0ca466d93443600e9af478f022f",
+   "LS-EEND/metrics.py": "4979bcaa4b6bf47b13cfd3221ecc522f3a560493897eb4a70fdc95ae7dca291f",
+   "LS-EEND/requirements.txt": "047fec489613d7869fd03eacd6bb75bc23ad5695b878ccbdae8ff8f412e79fb7",
+   "LS-EEND/sad_post_process.py": "e64b88884e3a0560e08faff9eb9af69eb76d306dcd7f2076e9c47dda312bc075",
+   "LS-EEND/streaming_infer_dia.py": "4101e3e840413aa46512caab31c41928fb9b3089f3c85542b8a5d2e5e868bacc",
+   "LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py": "8b78a2b5be20967e2d1b4b9ca80821b4ead0ae401b7e3ac8753035de9e4f092d",
+   "LS-EEND/train_dia_fintun_real.py": "d1ddd26e27b58b711fcbbf14d83023cea24ad22c49771aa6bcd622ec4b135212",
+   "LS-EEND/train_dia_simu.py": "d5a370654454d5dfcfe26a74b20719551f45fc53ebccb34f807dee14d6791d5e",
+   "LS-EEND/visualize/gen_h5_output.py": "3e54a4d08476c5e05a35c61a17337b522e6869194b155ad723d66062aa5dc409"
+  },
+  "project": {
+   "evidence/inputs/lseend-ami-backend-control.json": "8bcf208fc767140123bb82a91ae0aa47b7df3d19ea283ecf24f26a0fda7b6711",
+   "evidence/inputs/lseend-ami-upstream-sox-dev.json": "f9f658cc0aec77294b6a884f16ad798b1991c81acb8cbc6ceec427990bb50755",
+   "evidence/inputs/lseend-ami-upstream-sox-test.json": "9b471da58659445bc0fd0749409220ba1e4ac814f08e39f864ccdb363dd9c2e8",
+   "evidence/inputs/lseend-decoder-revisions-dev-meeting.json": "62f9256d42000e88405c38434911445feef80762e7b51862d4e3811c98b9a624",
+   "evidence/inputs/lseend-frame-rescore-dev-primary.json": "c65a97b8ed23eac8a6504bfc63d09a5e95f60a8721ced6e07a69312e778df2b2",
+   "evidence/inputs/lseend-frame-rescore-test-primary.json": "a8c47260feb6cff338df3c1d2b190eafbd89ac6a70bc7641d329f6940915c036",
+   "evidence/inputs/lseend-native-dev.json": "a583ec163f2cf6c330ff46d0d967c80d2eb06d9173d67d66f043306d35c0324b",
+   "evidence/inputs/lseend-native-independent-dev.json": "07e315f957512f7cdd7736b65d20d5efd2a964861422bbde10ded2a861cfa8e1",
+   "evidence/inputs/lseend-native-independent-test.json": "af33d7fee0b3c4d3c365d5551cf39073f219306f075f411cc113a5c75dc29380",
+   "evidence/inputs/lseend-native-test.json": "1ff6501d64119b7f76503ce3a3cbf7bfe40f26599fb4d630faa1ea54a8ca8586",
+   "evidence/inputs/lseend-official-test-step.json": "52e40d326abcc81b90489e831ec006ad75b8055763ec36fcb236f7a89ddaa9f8",
+   "evidence/inputs/lseend-oracle-sad-official-scorer.json": "f1145abc4517469e8ed6bcbc250b850b517e400113d28aa4e07842aff64d2ee7",
+   "locks/direct.json": "e46bf7104f5b95cc91f8c8f338eb32de651583e2920e7d72599efddf649e776d",
+   "locks/sources.json": "584538c32137bd839aa80b2adcbf9f3a4a4ce0679944f910a4f270622746c2f9",
+   "patches/lseend-oracle-sad-frames.patch": "0afbb8e7a4f7ed8c4017eb6404e98c636b0f25898352feb507b4dda1ca58d6d0",
+   "patches/lseend-overlap-tracks.patch": "79f1bf2bf69a38fbac2190290a2c9469cc93b32d87a994723680873cea3e0a70",
+   "patches/lseend-real-checkpoint.patch": "ebb0ab4396da482174d7259233cce06cd62dcf7d551e13445ddcff94c3a18404",
+   "recipes/lseend_ami.py": "383f1c4f29bed4cd2dc0076f6241b8b7bc6a231d9125c871af55c434ecf8625e",
+   "recipes/lseend_official_test_step.py": "45f2de54a2bd5ca54181c649e78203a02b38e3b91913492f8e5d9175da141217",
+   "recipes/lseend_oracle_sad.py": "33a490aaed5207221fa563969d753d857bd4620b451360990ea4eb1ec5975b45",
+   "reproduction_commands.md": "4ceb3442fadc75b80bbd5a93535524f4290741528ceef32d67751baa7512c761",
+   "tools/lseend_frame_rescore.py": "0a28409e2298928cfa4ebd3d6497e164e319e30d77d2606a70ef4ef6bbfc291b",
+   "tools/results.py": "656a8004fd703281f3d60b421fb609776f55b3f8c7bda2b071f0b00b8c953ac5"
+  },
+  "scratch_results": {
+   "checkpoints.json": "0496e0ad94c85761a6b82a178cd4e2a5885e682a08182d81f6ea023fc5781924",
+   "unmodified-tree.json": "e6910c1a491f59d4a4350ee8ea67ce7217d029787fb258ffac3885e7baeeb133"
+  },
+  "scripts": {
+   "build_audit.py": "3a7a1f75bc4f9e67964416537770114614dd0a05f2dd31734fdf6356b5193bda",
+   "build_evidence.py": "5a3bbac03573dcebed41ad8c55cc56df430308c80a7bd7efcebb0195d444811c",
+   "rescore_official.py": "4f6f482584f6c253cec17aafeb05f5dac0b59ed32ae26da5d4d7eaeb0f0001c5",
+   "scorer_crosscheck.py": "cf050acd5972d74c01cb98eba65ce3f648347c8ae118803c5c5b72bf771d724b",
+   "unmodified_tree_check.py": "a645819c67ac4e6f6adc2c42d8646fb20f71b19f7f65faa276c0e689ec942940"
+  },
+  "status_levels_csv": "e0f48cc2af5aacd6deb5aa5991723c90595a4346b4b4029aa3b7f53762525acf",
+  "unmodified_run_logs": {
+   "unmod/initial_init_ckpt_folder_ckpt/run.log": "a9a74255e56fb0edbc337e4e021a327f3c56206303714846b59bc9f3d7f34748",
+   "unmod/initial_init_ckpt_folder_empty/run.log": "b741976b5756c41db80e6dc46e5659280388e151ea55310f9300c12787ebbed9",
+   "unmod/initial_rss_probe/run.log": "fdfadc7032dfba3b39a644b1a7cacd8cd3af27fcc2b5f541876ff69790e5ce82",
+   "unmod/initial_rss_probe/time.log": "28b7d43bbead51a01ed191f48cbf65b3da96ec0be89cbb4da488a9f9a349fdb4",
+   "unmod/pinned_folder_ckpt_only/run.log": "4b2fbbba87a9e4bff1062ddcf689e813f10f87d402f062e03e8148d99e0294ca",
+   "unmod/pinned_init_ckpt_and_folder_ckpt/run.log": "e6a83a0fb747e220245f0611d0fc649ba24ba2c888b28d0da6fdc921d1d320f9",
+   "unmod/pinned_init_ckpt_none_folder_empty/run.log": "daada21846cfef28888524650faa1533572d5367807a57245eac22985e2860f3",
+   "unmod/scorer_probe/metrics_main.log": "ea434d5cb63dd857d6b303e92b8760c10240e4c244659f8170288dcf04d9cb5e"
+  },
+  "working_copy": {
+   "LS-EEND/metrics.py": "4979bcaa4b6bf47b13cfd3221ecc522f3a560493897eb4a70fdc95ae7dca291f",
+   "LS-EEND/sad_post_process.py": "05a34490f400a425d0e536b4bba20e856e1eb18d1c75dec0ad50e08ea18849a8",
+   "LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py": "8b78a2b5be20967e2d1b4b9ca80821b4ead0ae401b7e3ac8753035de9e4f092d",
+   "LS-EEND/train_dia_fintun_real.py": "da58a54d695795c8b9f8b60da56acc34f52cce56b9e185ecc6885e26d96c38f9"
+  }
+ },
+ "lseend": {
+  "can_we_fix_it": {
+   "by_us_now": [
+    "Extend the unmodified first-release run from 1 to all 34 AMI meetings (q6 remaining_check): CPU, about 12-18 min per split and installation, 0 GPU; removes the \"patched entry\" caveat from the three PASS rows",
+    "Correct two statements: tools/results.py:369 calls the Lightning program \"unmodified\" although the entry point carries lseend-real-checkpoint.patch; tools/results.py:429 says \"as in the released sad_post_process.py\" although line 61 is commented there"
+   ],
+   "not_by_us": {
+    "AMI dev oracle SAD": "authors' 8 kHz AMI dev audio or resampling command, or their Table VII scoring script state; re-scoring cannot move 53165 errors below 53163.2",
+    "CALLHOME Part 2": "LDC2001S97",
+    "DIHARD II": "LDC2022S06 and LDC2022S07",
+    "DIHARD III": "LDC2022S14 (dev LDC2022S12)",
+    "Sim1-8spk": "the authors' 8 x 500 test mixtures or their roster with offsets and gains, plus Switchboard-2, Switchboard Cellular and SRE 2004-2008"
+   }
+  },
+  "q1": {
+   "mark": "FACT",
+   "per_table": {
+    "III simulated Sim1-8spk": "train_dia_simu.py + conf/spk_onl_conformer_retention_enc_dec_nonautoreg_infer.yaml (max_speakers 8 :50, val_data_dir .../swb_sre_cv_ns4_beta9_500 :76, init_ckpt empty :24); metrics.py defaults (collar 50 frames, median 11)",
+    "IV CALLHOME Part 2": "train_dia_fintun_real.py + conf/..._callhome_infer.yaml (max_speakers 7 :48, val_data_dir .../callhome/data/callhome2_spkall :74); metrics.py defaults; the fixed paths in gen_h5_output.py, metrics.py:105 and test_step:256 belong to this run (ch_ver_88)",
+    "V DIHARD II": "train_dia_fintun_real.py + conf/..._dihard2_infer.yaml (max_speakers 10 :48, val_data_dir .../dihard2/data/dihard_2019_eval :74); collar 0 and no median need source edits; no oracle-SAD command",
+    "VI DIHARD III": "train_dia_fintun_real.py + conf/..._dihard3_infer.yaml (max_speakers 10 :48, val_data_dir .../dihard3/data/dihard3_eval :74); same",
+    "VII AMI": "train_dia_fintun_real.py + conf/..._ami_infer.yaml (max_speakers 4 :48, val_data_dir .../ami/mhs/data/test :76, init_ckpt = author path :22); collar 0 and no median need source edits; no dev configuration; no oracle-SAD command"
+   },
+   "statements": [
+    "Inference, README.md:22-23 (pinned): \"python train_dia_simu.py --configs conf/xxx_infer.yaml --gpus YOUR_DEVICE_ID, --test_from_folder YOUR_CKPT_SAVE_DIR\" (simulated) and \"python train_dia_fintun_real.py --configs conf/xxx_infer.yaml --gpus YOUR_DEVICE_ID, --test_from_folder YOUR_CKPT_SAVE_DIR\" (real data); README.md:20 tells the user to edit the prediction save path inside test_step.",
+    "Evaluation, README.md:27-32: \"cd visualize / python gen_h5_output.py\" then \"python metrics.py --configs conf/xxx_infer.yaml\"; README.md:35: collar 0.25 s and median filtering for simulated data and CALLHOME, neither for AMI, DIHARD2, DIHARD3.",
+    "metrics.py offers no way to select those settings: collar=50 is hard-coded (:107), median defaults to 11 (:15), and --preds_dir/--thredshold/--median are parsed (:95-97) but never passed to gen_ref (:108); the prediction directory is a fixed path on the authors' machine (:105); gen_h5_output.py:5-6 likewise.",
+    "The README never mentions SAD, oracle or sad_post_process.py: the release has NO evaluation command for the oracle-SAD rows of Tables V, VI and VII. sad_post_process.py has a __main__ with fixed directories of the AMI dev run (:90-91).",
+    "There is no AMI dev configuration: the only AMI inference YAML points val_data_dir at .../ami/mhs/data/test (:76)."
+   ]
+  },
+  "q2": {
+   "mark": "FACT",
+   "scored_runs": {
+    "lseend-native-dev": {
+     "command": [
+      ".artifacts/env/lseend/bin/python",
+      ".artifacts/src/lseend/LS-EEND/train_dia_fintun_real.py",
+      "--configs",
+      ".artifacts/outputs/lseend-native-dev/evaluation.yaml",
+      "--test_from_folder",
+      "/dev/shm/tmptogrrmek/checkpoint"
+     ],
+     "configuration": {
+      "checkpoint_sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e",
+      "lightning_version": "1.8.2",
+      "native_test_step_sha256": "8b78a2b5be20967e2d1b4b9ca80821b4ead0ae401b7e3ac8753035de9e4f092d",
+      "patch_sha256": "ebb0ab4396da482174d7259233cce06cd62dcf7d551e13445ddcff94c3a18404",
+      "patched_entry_sha256": "da58a54d695795c8b9f8b60da56acc34f52cce56b9e185ecc6885e26d96c38f9",
+      "pilot": false,
+      "python": ".artifacts/env/lseend/bin/python",
+      "scorer_sha256": "4979bcaa4b6bf47b13cfd3221ecc522f3a560493897eb4a70fdc95ae7dca291f",
+      "source_commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+      "split": "dev",
+      "torch_version": "1.13.0+cpu"
+     },
+     "log_device_line": "GPU available: False, used: False",
+     "log_sha256": "77fcac34aead40875da47ab6e74c247a2860b4705fb5030b41919e0105dbf891",
+     "metrics_py_gen_ref_collar0_median_off": {
+      "DER_percent": 21.567969024181366,
+      "components": {
+       "confusion": 214825.0,
+       "correct": 2634752.0,
+       "false alarm": 159543.0,
+       "missed detection": 306288.0,
+       "total": 3155865.0
+      },
+      "pilot": false,
+      "records": 18
+     },
+     "oracle_sad_metrics_py_gen_ref": 17.92183816432953,
+     "printed_test_preliminary_DER": 0.21050947747199836,
+     "sha256": {
+      "command.json": "8ed7c2bcc1b74285cffb1105deca4a86bc5a8a1ec637a26b80a3549fa765573b",
+      "configuration.json": "50f9020ae42f88206e62cc7bfc557bd51324aca3817e1aab818ba382af51ca76",
+      "evaluation.yaml": "e6ca3761260f82b5fe2b52a4ca13a07548a9c3555ba2ade81aa4776c26cbeade",
+      "recordings.json": "fc3ff65c818d955b78dda228af4048a6e6b217c474b90108ad99c020d4e261f1",
+      "score.json": "ff2fd49f5e53f418c01ee6aab6c5fea7c68d23f1b1c1a52d3e7e7b2f3970481e"
+     }
+    },
+    "lseend-native-independent-dev": {
+     "command": [
+      ".artifacts/env/lseend-independent/bin/python",
+      ".artifacts/src/lseend/LS-EEND/train_dia_fintun_real.py",
+      "--configs",
+      ".artifacts/outputs/lseend-native-independent-dev/evaluation.yaml",
+      "--test_from_folder",
+      "/dev/shm/tmprqscfb43/checkpoint"
+     ],
+     "configuration": {
+      "checkpoint_sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e",
+      "lightning_version": "1.8.2",
+      "native_test_step_sha256": "8b78a2b5be20967e2d1b4b9ca80821b4ead0ae401b7e3ac8753035de9e4f092d",
+      "patch_sha256": "ebb0ab4396da482174d7259233cce06cd62dcf7d551e13445ddcff94c3a18404",
+      "patched_entry_sha256": "da58a54d695795c8b9f8b60da56acc34f52cce56b9e185ecc6885e26d96c38f9",
+      "pilot": false,
+      "python": ".artifacts/env/lseend-independent/bin/python",
+      "scorer_sha256": "4979bcaa4b6bf47b13cfd3221ecc522f3a560493897eb4a70fdc95ae7dca291f",
+      "source_commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+      "split": "dev",
+      "torch_version": "1.13.0+cpu"
+     },
+     "log_device_line": "GPU available: False, used: False",
+     "log_sha256": "d03a9875ce6d143c16a3d2f2cbcd0a7d7850224d2821d8130b75c5ab3db932f3",
+     "metrics_py_gen_ref_collar0_median_off": {
+      "DER_percent": 21.567969024181366,
+      "components": {
+       "confusion": 214825.0,
+       "correct": 2634752.0,
+       "false alarm": 159543.0,
+       "missed detection": 306288.0,
+       "total": 3155865.0
+      },
+      "pilot": false,
+      "records": 18
+     },
+     "oracle_sad_metrics_py_gen_ref": 17.92183816432953,
+     "printed_test_preliminary_DER": 0.21050947747199836,
+     "sha256": {
+      "command.json": "0976ba85403840561a319a5fdb0638e4aa74ea2421e310edbb5a87f2ad74e7f8",
+      "configuration.json": "f894225eda1b288724a2f3a94f16dd3782a045a6c33990160c95857a95a89697",
+      "evaluation.yaml": "a126eccea7b3a8497858a998fe36e68164c4b95325bcfeab9f2f098a42adde76",
+      "recordings.json": "fc3ff65c818d955b78dda228af4048a6e6b217c474b90108ad99c020d4e261f1",
+      "score.json": "7ee8f8aaf28ed2db8883d7719de25942e36a8cd554e77118988c3cdeab4d2d26"
+     }
+    },
+    "lseend-native-independent-test": {
+     "command": [
+      ".artifacts/env/lseend-independent/bin/python",
+      ".artifacts/src/lseend/LS-EEND/train_dia_fintun_real.py",
+      "--configs",
+      ".artifacts/outputs/lseend-native-independent-test/evaluation.yaml",
+      "--test_from_folder",
+      "/dev/shm/tmpmsmtnxjr/checkpoint"
+     ],
+     "configuration": {
+      "checkpoint_sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e",
+      "lightning_version": "1.8.2",
+      "native_test_step_sha256": "8b78a2b5be20967e2d1b4b9ca80821b4ead0ae401b7e3ac8753035de9e4f092d",
+      "patch_sha256": "ebb0ab4396da482174d7259233cce06cd62dcf7d551e13445ddcff94c3a18404",
+      "patched_entry_sha256": "da58a54d695795c8b9f8b60da56acc34f52cce56b9e185ecc6885e26d96c38f9",
+      "pilot": false,
+      "python": ".artifacts/env/lseend-independent/bin/python",
+      "scorer_sha256": "4979bcaa4b6bf47b13cfd3221ecc522f3a560493897eb4a70fdc95ae7dca291f",
+      "source_commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+      "split": "test",
+      "torch_version": "1.13.0+cpu"
+     },
+     "log_device_line": "GPU available: False, used: False",
+     "log_sha256": "85ba1e788e2f63ed08effdee4e4cef52d173c4a7bac6850738491aa71d86158c",
+     "metrics_py_gen_ref_collar0_median_off": {
+      "DER_percent": 21.21262401342392,
+      "components": {
+       "confusion": 186416.0,
+       "correct": 2535655.0,
+       "false alarm": 115789.0,
+       "missed detection": 349317.0,
+       "total": 3071388.0
+      },
+      "pilot": false,
+      "records": 16
+     },
+     "oracle_sad_metrics_py_gen_ref": 17.597386240959167,
+     "printed_test_preliminary_DER": 0.20735828417392663,
+     "sha256": {
+      "command.json": "f46931b53b66e109dbe6310c2946112a2b4c9686f620a2fac2c76a2ca9b286c0",
+      "configuration.json": "6f9f12aee69bcb4d2dec399b5199ab69b869f78e6643eeee39d0fadffc67c52e",
+      "evaluation.yaml": "a669e5240af2012334398e874c092c5ccd6d622614b52ed339538ee0ce588590",
+      "recordings.json": "bfa10bb01c6dfbc111c29b2dd920ea96b02723ae1558091a75f6d6605ab2bd98",
+      "score.json": "a1b6956145a629308ecf906ff2f5059779a72c2120ed3894989111b1de8b9827"
+     }
+    },
+    "lseend-native-test": {
+     "command": [
+      ".artifacts/env/lseend/bin/python",
+      ".artifacts/src/lseend/LS-EEND/train_dia_fintun_real.py",
+      "--configs",
+      ".artifacts/outputs/lseend-native-test/evaluation.yaml",
+      "--test_from_folder",
+      "/dev/shm/tmp231157f4/checkpoint"
+     ],
+     "configuration": {
+      "checkpoint_sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e",
+      "lightning_version": "1.8.2",
+      "native_test_step_sha256": "8b78a2b5be20967e2d1b4b9ca80821b4ead0ae401b7e3ac8753035de9e4f092d",
+      "patch_sha256": "ebb0ab4396da482174d7259233cce06cd62dcf7d551e13445ddcff94c3a18404",
+      "patched_entry_sha256": "da58a54d695795c8b9f8b60da56acc34f52cce56b9e185ecc6885e26d96c38f9",
+      "pilot": false,
+      "python": ".artifacts/env/lseend/bin/python",
+      "scorer_sha256": "4979bcaa4b6bf47b13cfd3221ecc522f3a560493897eb4a70fdc95ae7dca291f",
+      "source_commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+      "split": "test",
+      "torch_version": "1.13.0+cpu"
+     },
+     "log_device_line": "GPU available: False, used: False",
+     "log_sha256": "bf72eab9bc0925f289201ad2606010f02ca98aaf398b4ec1d031549b5145d447",
+     "metrics_py_gen_ref_collar0_median_off": {
+      "DER_percent": 21.21262401342392,
+      "components": {
+       "confusion": 186416.0,
+       "correct": 2535655.0,
+       "false alarm": 115789.0,
+       "missed detection": 349317.0,
+       "total": 3071388.0
+      },
+      "pilot": false,
+      "records": 16
+     },
+     "oracle_sad_metrics_py_gen_ref": 17.597386240959167,
+     "printed_test_preliminary_DER": 0.20735828417392663,
+     "sha256": {
+      "command.json": "e0a9291440e36f6b34dc264b147d38f10d6003fc5d36d8fb1a32ca72723a5895",
+      "configuration.json": "14e739c6eba4d7be8f2433905cc5adc1ede1d4cef7d65795891b2b740e2dbfb7",
+      "evaluation.yaml": "b4074c8d0f0e3936b4cda527f346c0ad79c7f3cf7aaf3f0342885b6ba4d05c8c",
+      "recordings.json": "bfa10bb01c6dfbc111c29b2dd920ea96b02723ae1558091a75f6d6605ab2bd98",
+      "score.json": "54da2234842b93be23dec598c202cc0d3bc18fce8f75f4d15ba1d52d29d9aa56"
+     }
+    }
+   },
+   "statements": [
+    "Raw inference in both installations (stored command.json): <env>/bin/python .artifacts/src/lseend/LS-EEND/train_dia_fintun_real.py --configs <out>/evaluation.yaml --test_from_folder <tmp>/checkpoint, cwd=<out>, started by recipes/lseend_official_test_step.py:124-132 with PYTHONPATH=<env>-lightning-overlay (reproduction_commands.md:47).",
+    "Argument --gpus removed: gpus=None (entry :215), log line \"GPU available: False, used: False\", torch 1.13.0+cpu. Equivalence shown on one meeting only: evidence/inputs/lseend-ami-backend-control.json (IS1008a, CPU vs CUDA: 0 of 37,752 decisions change, max logit difference 0.00798).",
+    "Argument --configs: yaml dump of the official AMI inference YAML with 5 of 69 leaf values changed (data.train_data_dir = empty Kaldi dir, data.val_data_dir = prepared dir, training.init_ckpt = released ami.ckpt, training.n_workers 8 -> 0, log.log_dir); every model, feature and decoding value is unchanged (compared key by key).",
+    "Argument --test_from_folder: temporary folder holding a symlink to ami.ckpt (recipe :121-123).",
+    "Entry script is NOT the released file: patches/lseend-real-checkpoint.patch is applied (configuration.json patched_entry_sha256 da58a54d...); the test_step module is the pinned blob (recipe :100-101).",
+    "Versions match requirements.txt (pytorch-lightning==1.8.2, torch==1.13.0); Python 3.10.22.",
+    "Input: recipes/lseend_ami.py:25-48 builds the Kaldi directory: ffmpeg \"-af aresample=8000:resampler=soxr -c:a pcm_s16le\", BUT only_words RTTM -> segments/utt2spk. The authors publish no AMI preparation.",
+    "Scoring differs from README.md:27-32: the registered raw value is test/preliminary_DER parsed from .artifacts/logs/<run>.log (tools/results.py:364); the README path is replicated only as a function call, h5 written inline (recipe :158-159) and gen_ref(cfg, out, DiarizationErrorRate(collar=0, skip_overlap=False), threshold=.5, median=1) (recipe :163-164).",
+    "Oracle SAD: recipes/lseend_oracle_sad.py:77-79 calls the patched sad_post_proposs(cfg, raw_run, output, threshold=0.5, median=1) and gen_ref(collar 0, median 1); the registered value is the 100 ms count of tools/lseend_frame_rescore.py (tools/results.py:428), asserted equal to the official report_diarization_error count (tools/results.py:443-450).",
+    "Second installation: separate uv virtualenv on the same CPython 3.10.22, identical versions of all 65 shared distributions (3 extra build tools), same source tree, same patched entry, same checkpoint; logits are bit-identical between installations (evidence/inputs/lseend-native-independent-{dev,test}.json max_abs_logit_difference 0.0)."
+   ]
+  },
+  "q3": {
+   "a_git_status": [
+    " M LS-EEND/sad_post_process.py",
+    " M LS-EEND/train_dia_fintun_real.py"
+   ],
+   "a_hunks": {
+    "LS-EEND/sad_post_process.py": [
+     "@@ -58,7 +58,7 @@ def sad_post_proposs(configs, hyp_dir, oup_dir, threshold=0.5, median=11, subsam\n         # ref: (5000, C)\n         label, rec = test_set.__getfulllabel__(i)\n \n-        # label = label[::subsampling]\n+        label = label[::subsampling]\n         \n         # convert label to sad\n         sad, idx = label.max(dim=-1, keepdim=True)\n"
+    ],
+    "LS-EEND/train_dia_fintun_real.py": [
+     "@@ -40,6 +40,14 @@ import warnings\n warnings.filterwarnings(\"ignore\")\n \n \n+def load_checkpoint_weights(path):\n+    state = torch.load(path, map_location=\"cpu\")\n+    state = state.get(\"state_dict\", state)\n+    # Match the decoder rename also handled by the released streaming entry point.\n+    return {name.replace(\"dec.attractor_decoder.layers.\", \"dec.layers.\"): value\n+            for name, value in state.items()}\n+\n+\n def train(configs, gpus, checkpoint_resume, test_folder=None):\n     train_set = KaldiDiarizationDataset(\n             data_dir=configs[\"data\"][\"train_data_dir\"],",
+     "@@ -143,10 +151,8 @@ def train(configs, gpus, checkpoint_resume, test_folder=None):\n     # Initialization\n     if configs[\"training\"][\"init_ckpt\"]:\n         print(\"Load from checkpoint {} ... \".format(configs[\"training\"][\"init_ckpt\"]))\n-        ckpt_package = torch.load(configs[\"training\"][\"init_ckpt\"], map_location=\"cpu\")\n-        # state_dict = ckpt_package[\"state_dict\"]\n-        spk_dia_main.load_state_dict(ckpt_package)\n-    \n+        spk_dia_main.load_state_dict(load_checkpoint_weights(configs[\"training\"][\"init_ckpt\"]))\n+\n     # Freezing parameters\n     # Freeze all\n     # for name, params in model.named_parameters():",
+     "@@ -195,10 +201,7 @@ def train(configs, gpus, checkpoint_resume, test_folder=None):\n     [print(test_folder + \"/\" + x) for x in ckpts]\n     test_state = defaultdict(float)\n     for c in ckpts:\n-        # state_dict = torch.load(test_folder + \"/\" + c, map_location=torch.device(\"cuda:{}\".format(gpus[0])))[\"state_dict\"]\n-        state_dict = torch.load(test_folder + \"/\" + c)[\"state_dict\"]\n-        # if only model parameters are saved, load state dict directly\n-        state_dict = torch.load(test_folder + \"/\" + c)\n+        state_dict = load_checkpoint_weights(os.path.join(test_folder, c))\n         for name, param in state_dict.items():\n             test_state[name] += param / len(ckpts)\n \n"
+    ]
+   },
+   "a_untracked": "only __pycache__ directories",
+   "a_working_copy_equals_pinned_plus_patches": {
+    "LS-EEND/sad_post_process.py": true,
+    "LS-EEND/train_dia_fintun_real.py": true
+   },
+   "b_second_source_tree": "None on the scored path: command.json runs the script inside .artifacts/src/lseend/LS-EEND. .artifacts/src/lseend-paper is a git worktree at abb1e53 used by controls only. The *-lightning-overlay directories hold third-party packages only (pytorch_lightning 1.8.2, torchmetrics 0.10.3, tensorboard 2.11.0 and dependencies).",
+   "c_wrappers": [
+    {
+     "equivalence": "unmodified first-release entry (abb1e53) on IS1008a gives logits with the same sha256 as the scored run (this file, q6); evidence/inputs/lseend-decoder-revisions-dev-meeting.json (both model revisions, IS1008a, all outputs identical)",
+     "item": "patches/lseend-real-checkpoint.patch",
+     "replaces": "train_dia_fintun_real.py:146-148 and :198-201 (checkpoint loading)",
+     "why": "released checkpoints carry 56 keys dec.attractor_decoder.layers.* and CUDA storages; the pinned model (commit e3064b2) names them dec.layers.*; the released streaming_infer_dia.py:124-130 applies the same rename"
+    },
+    {
+     "equivalence": "not applicable (driver)",
+     "item": "recipes/lseend_official_test_step.py",
+     "replaces": "nothing official: prepares data, writes the YAML, starts the entry point, converts logits to h5, calls gen_ref",
+     "why": "the release has fixed author paths and no data preparation"
+    },
+    {
+     "equivalence": "not possible; control with the upstream EEND simulation command \"sox -R -t wav - -t wav - rate 8000\" changes 3,456 of 1,392,044 dev decisions and the official metric by -0.28 (dev) / -0.08 (test) (evidence/inputs/lseend-ami-upstream-sox-dev.json, lseend-frame-rescore-*-upstream-sox.json)",
+     "item": "recipes/lseend_ami.py:prepare",
+     "replaces": "unpublished author preparation of AMI (8 kHz conversion, Kaldi files)",
+     "why": "nothing released"
+    },
+    {
+     "equivalence": "decisions equal the pinned sad_func applied to T[::10] for 34 recordings in both installations (evidence/inputs/lseend-oracle-sad-official-scorer.json)",
+     "item": "patches/lseend-oracle-sad-frames.patch + recipes/lseend_oracle_sad.py",
+     "replaces": "sad_post_process.py:61 (comment removed) and its __main__",
+     "why": "the released function raises a size error on 100 ms posteriors (q6)"
+    },
+    {
+     "equivalence": "identical counts with the official report_diarization_error and NIST md-eval-22 on 34 recordings (same evidence file)",
+     "item": "tools/lseend_frame_rescore.py",
+     "replaces": "no released program (100 ms oracle-SAD count); for raw it re-computes the printed test/preliminary_DER",
+     "why": "the release prints no oracle-SAD DER"
+    },
+    {
+     "equivalence": "NOT on the scored path: metrics.py in the working copy equals the pinned blob; used only by recipes/lseend_overlap_scorer.py",
+     "item": "patches/lseend-overlap-tracks.patch",
+     "replaces": "metrics.py:54 and :69",
+     "why": "diagnostic of the coincident-segment overwrite"
+    }
+   ],
+   "d_own_implementations": [
+    "logits -> h5: recipe :158-159 \"1/(1+np.exp(-native))\" instead of visualize/gen_h5_output.py:13-18 (same expression; not compared separately)",
+    "100 ms counter counts() and label builder full_label() in tools/lseend_frame_rescore.py: official counterparts report_diarization_error and get_labeledSTFT; compared, identical counts",
+    "AMI data preparation and 8 kHz conversion: no official counterpart released"
+   ],
+   "mark": "FACT"
+  },
+  "q4": {
+   "checkpoints": {
+    "ami.ckpt": {
+     "all_tensors": true,
+     "bytes": 49977074,
+     "entries": 229,
+     "first_keys": [
+      "model.enc.encoder.input_projection.linear.weight",
+      "model.enc.encoder.input_projection.linear.bias"
+     ],
+     "has_state_dict_key": false,
+     "keys_with_model_prefix": 229,
+     "new_decoder_keys": 0,
+     "old_decoder_keys": 56,
+     "parameters": 12466076,
+     "saved_storage_locations": {
+      "cuda:0": 229
+     },
+     "sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e",
+     "type": "defaultdict"
+    },
+    "ch.ckpt": {
+     "all_tensors": true,
+     "bytes": 49974764,
+     "entries": 229,
+     "first_keys": [
+      "model.enc.encoder.input_projection.linear.weight",
+      "model.enc.encoder.input_projection.linear.bias"
+     ],
+     "has_state_dict_key": false,
+     "keys_with_model_prefix": 229,
+     "new_decoder_keys": 0,
+     "old_decoder_keys": 56,
+     "parameters": 12466076,
+     "saved_storage_locations": {
+      "cuda:1": 229
+     },
+     "sha256": "eab0b7183075044e665dcdbd88d82c3e49094cd87c5ac862715fe6ca880e6afd",
+     "type": "defaultdict"
+    },
+    "dih2.ckpt": {
+     "all_tensors": true,
+     "bytes": 49980603,
+     "entries": 229,
+     "first_keys": [
+      "model.enc.encoder.input_projection.linear.weight",
+      "model.enc.encoder.input_projection.linear.bias"
+     ],
+     "has_state_dict_key": false,
+     "keys_with_model_prefix": 229,
+     "new_decoder_keys": 0,
+     "old_decoder_keys": 56,
+     "parameters": 12466076,
+     "saved_storage_locations": {
+      "cuda:2": 229
+     },
+     "sha256": "2d6de53d69d99a3ee3737425bff4aa7490b7981f527994ca552fb6b2adf25b0f",
+     "type": "defaultdict"
+    },
+    "dih3.ckpt": {
+     "all_tensors": true,
+     "bytes": 49980603,
+     "entries": 229,
+     "first_keys": [
+      "model.enc.encoder.input_projection.linear.weight",
+      "model.enc.encoder.input_projection.linear.bias"
+     ],
+     "has_state_dict_key": false,
+     "keys_with_model_prefix": 229,
+     "new_decoder_keys": 0,
+     "old_decoder_keys": 56,
+     "parameters": 12466076,
+     "saved_storage_locations": {
+      "cuda:3": 229
+     },
+     "sha256": "da62f7e16f422f1c6518bd781e2e54c318b16881fc168f60a20db7870372818c",
+     "type": "defaultdict"
+    },
+    "simu_1-8spk.ckpt": {
+     "all_tensors": true,
+     "bytes": 49977074,
+     "entries": 229,
+     "first_keys": [
+      "model.enc.encoder.input_projection.linear.weight",
+      "model.enc.encoder.input_projection.linear.bias"
+     ],
+     "has_state_dict_key": false,
+     "keys_with_model_prefix": 229,
+     "new_decoder_keys": 0,
+     "old_decoder_keys": 56,
+     "parameters": 12466076,
+     "saved_storage_locations": {
+      "cuda:4": 229
+     },
+     "sha256": "9cbaceeae89c0fcca6bf7e38d47f33a0bb5fd6690081bacb72a24345594c9448",
+     "type": "defaultdict"
+    }
+   },
+   "mark": "FACT",
+   "readme_links": {
+    "ami.ckpt": "README.md:49 id 1Zbc-8fXr_9kydjYS5SAeIaYDr6O1Ik74",
+    "ch.ckpt": "README.md:49 id 1W8nYAB6YoEKMM5KZX-apVADvHaYc2Fre",
+    "dih2.ckpt": "README.md:49 id 1vu7VSTnrNsooz5DzaodmctjdwblfB3wv",
+    "dih3.ckpt": "README.md:49 id 115iaEG1OZwXa9tSyScXGtWeOk9JLfpER",
+    "simu_1-8spk.ckpt": "README.md:44 id 1uWY8JvjHJJ-SvGiNS-6s3q10g4CY2ePt"
+   },
+   "statements": [
+    "The Google Drive file ids of the five README links equal the ids in the locks/direct.json URLs; local bytes and sha256 equal the lock for all five.",
+    "Each file is a defaultdict of 229 tensors (12,466,076 values), keys model.*, 56 old decoder keys, storages saved on cuda:0..cuda:4: the output format of the averaging loop (entry :196-206).",
+    "Upstream today: NOT CHECKED. Google Drive is outside the permitted network sources of this audit and offers no checksum without a full download (5 x 50 MB). Files were downloaded 2026-11-25.",
+    "Paper checkpoint: README.md:41-49 lists each link under the published DER. Nothing else identifies the training run; the AMI YAML comment names version_92 (..._281_285_avg_model.ckpt, :22) and sad_post_process.py:90 names ami_ver_123. UNKNOWN beyond the README table."
+   ]
+  },
+  "q5": {
+   "hypothesis": "HYPOTHESIS: Table VII was scored on 100 ms labels. Deciding test: the authors' scoring script state. Support: published raw-minus-SAD 4.23/4.10 versus 4.21/4.08 (100 ms) and 3.65/3.62 (released metrics.py).",
+   "mark": "FACT",
+   "oracle_sad_100ms": {
+    "dev": {
+     "A10_sad": {
+      "DER_percent": 17.921837594447165,
+      "delta_pp": 1.1818375944471669,
+      "errors": 565589,
+      "total": 3155865
+     },
+     "C_official_sad": {
+      "DER_percent": 16.84056814150322,
+      "delta_pp": 0.10056814150322069,
+      "errors": 53165,
+      "total": 315696
+     },
+     "P100_sad": {
+      "DER_percent": 16.824748146740163,
+      "delta_pp": 0.08474814674016429,
+      "errors": 53109,
+      "total": 315660
+     }
+    },
+    "test": {
+     "A10_sad": {
+      "DER_percent": 17.597385937563082,
+      "delta_pp": 0.9373859375630822,
+      "errors": 540484,
+      "total": 3071388
+     },
+     "C_official_sad": {
+      "DER_percent": 16.65364430727559,
+      "delta_pp": -0.0063556927244086125,
+      "errors": 51154,
+      "total": 307164
+     },
+     "P100_sad": {
+      "DER_percent": 16.637362351117797,
+      "delta_pp": -0.022637648882202654,
+      "errors": 51097,
+      "total": 307122
+     }
+    }
+   },
+   "statements": [
+    "metrics.py run as released (python metrics.py --configs <yaml>, pinned tree copy) stops with FileNotFoundError on the fixed author path .../onl_allspk_version_10w_ver_204_ch_ver_88/preds_h5/IS1008a.h5 (executed here).",
+    "Its function gen_ref (file sha256 equals the pinned blob) with collar 0 and median off gives test 21.21262 (published 20.76, +0.4526) and dev 21.56797 (20.97, +0.5980); on the oracle-SAD decisions 17.59739 (16.66, +0.9374) and 17.92184 (16.74, +1.1818). Identical in both installations.",
+    "The official Lightning test program prints test/preliminary_DER 0.20735828 (test) and 0.21050948 (dev) in both installations: -0.0242 and +0.0809.",
+    "Same logits in both cases: the difference is the reference only (10 ms labels with hypothesis frame k placed at [10k,10k+10) versus labels T[::10])."
+   ]
+  },
+  "q6": {
+   "hypothesis": "HYPOTHESIS: on a CUDA machine line 199 passes (the released file is a defaultdict, [\"state_dict\"] returns 0.0) and the pinned tree fails at :207 with the same key mismatch as :148. Not executed (no GPU use allowed).",
+   "mark": "FACT",
+   "remaining_check": {
+    "command": "git -C .artifacts/src/lseend archive abb1e530 LS-EEND | tar -x -C <dir>; PYTHONPATH=.artifacts/env/lseend-lightning-overlay .artifacts/env/lseend/bin/python -B <dir>/LS-EEND/train_dia_fintun_real.py --configs <evaluation.yaml of the scored run with val_data_dir=<regenerated Kaldi dir>> --test_from_folder <empty dir>",
+    "cost": "CPU only, 0 GPU minutes; the scored runs took 12 min (A) and 16-18 min (B) per split; peak memory for 50-minute meetings not measured",
+    "what": "all 16 test and 18 dev meetings through the unmodified abb1e53 entry, compare sha256 of preds/<uid>.npy with recordings.json native_npy_sha256"
+   },
+   "statements": [
+    "Pinned tree unmodified, same arguments as the scored runs: RuntimeError at train_dia_fintun_real.py:148 (missing model.dec.layers.*, unexpected model.dec.attractor_decoder.layers.*).",
+    "Pinned tree unmodified, weights only through --test_from_folder: RuntimeError at :199 on this CPU-only torch (torch.load without map_location; storages saved on cuda:0).",
+    "Pinned tree unmodified, no checkpoint file in the folder: RuntimeError at :207 (strict load of the empty averaged state; that line was enabled by commit 6a25545).",
+    "First release abb1e53 unmodified (YAML values only, weights through init_ckpt, folder without checkpoint files): runs; IS1008a logits (9438 x 4) have the same sha256 as the scored run in both installations; printed test/preliminary_DER 0.11323641928079571 equals ours; repeated once with the same hash; 23 s, peak RSS 2.0 GB.",
+    "So the two patches are required at the pinned commit, and the patched pinned runner equals an unmodified official runner on the one meeting tested."
+   ],
+   "unmodified_runner_check": {
+    "checkpoint_sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e",
+    "pcm_8k_wav_sha256": "cc46907efb644f54e308ca8d21edd1943caa3787700215f9657b711086607096",
+    "python": "/home/yereum/speech-official-XyMSS1/env/lseend/bin/python",
+    "raw_sha256": "75ae8796ca2177fa0c77055de2fe2f95325b412dc7152a9b32c76c9884a3d382",
+    "recording": "IS1008a",
+    "scenarios": {
+     "initial_init_ckpt_folder_ckpt": {
+      "arguments": [
+       "--configs",
+       "<evaluation.yaml>",
+       "--test_from_folder",
+       "folder-with-released-ckpt"
+      ],
+      "checkpoint_files_in_test_folder": [
+       "ami.ckpt"
+      ],
+      "commit": "abb1e530f43ab34749455dfc98c0a4694f508095",
+      "entry_sha256": "d0d607d74fe7a0891bab2364ff5b35f69440767fbe96dd627877b72c3811800e",
+      "exception": "RuntimeError: Attempting to deserialize object on a CUDA device but torch.cuda.is_available() is False. If you are running on a CPU-only machine, please use torch.load with map_location=torch.device('cpu') to map your storages to the CPU.",
+      "exit_code": 1,
+      "failed_at": [
+       "File \"LS-EEND/train_dia_fintun_real.py\", line 199, in train"
+      ],
+      "init_ckpt_set": true,
+      "purpose": "first release abb1e53, scored-run arguments",
+      "traceback_tail": [
+       "    result = fn(storage, location)",
+       "  File \"/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages/torch/serialization.py\", line 182, in _cuda_deserialize",
+       "    device = validate_cuda_device(location)",
+       "  File \"/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages/torch/serialization.py\", line 166, in validate_cuda_device",
+       "    raise RuntimeError('Attempting to deserialize object on a CUDA '",
+       "RuntimeError: Attempting to deserialize object on a CUDA device but torch.cuda.is_available() is False. If you are running on a CPU-only machine, please use torch.load with map_location=torch.device('cpu') to map your storages to the CPU."
+      ],
+      "tree": "tree_initial"
+     },
+     "initial_init_ckpt_folder_empty": {
+      "arguments": [
+       "--configs",
+       "<evaluation.yaml>",
+       "--test_from_folder",
+       "folder-without-ckpt"
+      ],
+      "bit_identical_to_scored_run": true,
+      "checkpoint_files_in_test_folder": [],
+      "commit": "abb1e530f43ab34749455dfc98c0a4694f508095",
+      "differing_binary_decisions": 0,
+      "entry_sha256": "d0d607d74fe7a0891bab2364ff5b35f69440767fbe96dd627877b72c3811800e",
+      "exit_code": 0,
+      "init_ckpt_set": true,
+      "logits_sha256": "e823a55e0d2468fc8fc3053106696d7d6a24446df6e8db20d51bc5eecdfaacf7",
+      "logits_shape": [
+       9438,
+       4
+      ],
+      "max_abs_logit_difference": 0.0,
+      "preliminary_DER": 0.11323641928079571,
+      "purpose": "first release abb1e53, weights through init_ckpt only",
+      "scored_run_logits_sha256": "e823a55e0d2468fc8fc3053106696d7d6a24446df6e8db20d51bc5eecdfaacf7",
+      "tree": "tree_initial"
+     },
+     "pinned_folder_ckpt_only": {
+      "arguments": [
+       "--configs",
+       "<evaluation.yaml>",
+       "--test_from_folder",
+       "folder-with-released-ckpt"
+      ],
+      "checkpoint_files_in_test_folder": [
+       "ami.ckpt"
+      ],
+      "commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+      "entry_sha256": "d1ddd26e27b58b711fcbbf14d83023cea24ad22c49771aa6bcd622ec4b135212",
+      "exception": "RuntimeError: Attempting to deserialize object on a CUDA device but torch.cuda.is_available() is False. If you are running on a CPU-only machine, please use torch.load with map_location=torch.device('cpu') to map your storages to the CPU.",
+      "exit_code": 1,
+      "failed_at": [
+       "File \"LS-EEND/train_dia_fintun_real.py\", line 199, in train"
+      ],
+      "init_ckpt_set": false,
+      "purpose": "README usage: weights only through --test_from_folder",
+      "traceback_tail": [
+       "    result = fn(storage, location)",
+       "  File \"/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages/torch/serialization.py\", line 182, in _cuda_deserialize",
+       "    device = validate_cuda_device(location)",
+       "  File \"/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages/torch/serialization.py\", line 166, in validate_cuda_device",
+       "    raise RuntimeError('Attempting to deserialize object on a CUDA '",
+       "RuntimeError: Attempting to deserialize object on a CUDA device but torch.cuda.is_available() is False. If you are running on a CPU-only machine, please use torch.load with map_location=torch.device('cpu') to map your storages to the CPU."
+      ],
+      "tree": "tree_pinned"
+     },
+     "pinned_init_ckpt_and_folder_ckpt": {
+      "arguments": [
+       "--configs",
+       "<evaluation.yaml>",
+       "--test_from_folder",
+       "folder-with-released-ckpt"
+      ],
+      "checkpoint_files_in_test_folder": [
+       "ami.ckpt"
+      ],
+      "commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+      "entry_sha256": "d1ddd26e27b58b711fcbbf14d83023cea24ad22c49771aa6bcd622ec4b135212",
+      "exception": "\tUnexpected key(s) in state_dict: \"model.dec.attractor_decoder.layers.0.ret_pos1.angle\", \"model.dec.attractor_decoder.layers.0.ret_pos1.decay\", \"model.dec.attractor_decoder.layers.0.self_attn1.q_proj.weight\", \"model.dec.attractor_decoder.layers.0.self_attn1.q_proj.bias\", \"model.dec.attractor_decoder.layers.0.self_attn1.k_proj.weight\", \"model.dec.attractor_decoder.layers.0.self_attn1.k_proj.bias\", ",
+      "exit_code": 1,
+      "failed_at": [
+       "File \"LS-EEND/train_dia_fintun_real.py\", line 148, in train"
+      ],
+      "init_ckpt_set": true,
+      "purpose": "exactly the scored-run arguments, entry point unpatched",
+      "traceback_tail": [
+       "    spk_dia_main.load_state_dict(ckpt_package)",
+       "  File \"/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages/torch/nn/modules/module.py\", line 1667, in load_state_dict",
+       "    raise RuntimeError('Error(s) in loading state_dict for {}:\\n\\t{}'.format(",
+       "RuntimeError: Error(s) in loading state_dict for SpeakerDiarization:",
+       "\tMissing key(s) in state_dict: \"model.dec.layers.0.ret_pos1.angle\", \"model.dec.layers.0.ret_pos1.decay\", \"model.dec.layers.0.self_attn1.q_proj.weight\", \"model.dec.layers.0.self_attn1.q_proj.bias\", \"model.dec.layers.0.self_attn1.k_proj.weight\", \"model.dec.layers.0.self_attn1.k_proj.bias\", \"model.dec.",
+       "\tUnexpected key(s) in state_dict: \"model.dec.attractor_decoder.layers.0.ret_pos1.angle\", \"model.dec.attractor_decoder.layers.0.ret_pos1.decay\", \"model.dec.attractor_decoder.layers.0.self_attn1.q_proj.weight\", \"model.dec.attractor_decoder.layers.0.self_attn1.q_proj.bias\", \"model.dec.attractor_decoder"
+      ],
+      "tree": "tree_pinned"
+     },
+     "pinned_init_ckpt_none_folder_empty": {
+      "arguments": [
+       "--configs",
+       "<evaluation.yaml>",
+       "--test_from_folder",
+       "folder-without-ckpt"
+      ],
+      "checkpoint_files_in_test_folder": [],
+      "commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+      "entry_sha256": "d1ddd26e27b58b711fcbbf14d83023cea24ad22c49771aa6bcd622ec4b135212",
+      "exception": "\tMissing key(s) in state_dict: \"model.enc.encoder.input_projection.linear.weight\", \"model.enc.encoder.input_projection.linear.bias\", \"model.enc.encoder.layer_norm.weight\", \"model.enc.encoder.layer_norm.bias\", \"model.enc.encoder.layers.0.sequential.0.module.sequential.0.weight\", \"model.enc.encoder.layers.0.sequential.0.module.sequential.0.bias\", \"model.enc.encoder.layers.0.sequential.0.module.seque",
+      "exit_code": 1,
+      "failed_at": [
+       "File \"LS-EEND/train_dia_fintun_real.py\", line 207, in train"
+      ],
+      "init_ckpt_set": false,
+      "purpose": "no checkpoint file in the folder",
+      "traceback_tail": [
+       "  File \"<scratch>/tree_pinned/LS-EEND/train_dia_fintun_real.py\", line 207, in train",
+       "    spk_dia_main.load_state_dict(test_state)",
+       "  File \"/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages/torch/nn/modules/module.py\", line 1667, in load_state_dict",
+       "    raise RuntimeError('Error(s) in loading state_dict for {}:\\n\\t{}'.format(",
+       "RuntimeError: Error(s) in loading state_dict for SpeakerDiarization:",
+       "\tMissing key(s) in state_dict: \"model.enc.encoder.input_projection.linear.weight\", \"model.enc.encoder.input_projection.linear.bias\", \"model.enc.encoder.layer_norm.weight\", \"model.enc.encoder.layer_norm.bias\", \"model.enc.encoder.layers.0.sequential.0.module.sequential.0.weight\", \"model.enc.encoder.la"
+      ],
+      "tree": "tree_pinned"
+     }
+    },
+    "scored_run_preliminary_DER_for_this_recording": 0.11323641928079571
+   },
+   "unmodified_scripts": {
+    "metrics_py_main": "FileNotFoundError: fixed author prediction path (metrics.py:105)",
+    "sad_post_proposs": "RuntimeError: The size of tensor a (9438) must match the size of tensor b (94380) at non-singleton dimension 0 (sad_post_process.py:70 -> :25), IS1008a"
+   }
+  },
+  "q7": [
+   {
+    "also": "G as FACT for the released scripts only: sad_post_process.py raises and metrics.py gives 17.92184 (+1.1818) on these outputs",
+    "condition": "lseend-352bdabdae57e8f5",
+    "dataset": "AMI dev",
+    "primary": "F",
+    "primary_evidence": "No official command, scorer state or 8 kHz recipe for the oracle-SAD rows (q1); official functions give 53165/315696 = 16.840568, +0.1006, 2 frames beyond the tolerance (53163.2), both installations",
+    "primary_mark": "FACT",
+    "secondary": "C",
+    "secondary_mark": "HYPOTHESIS",
+    "secondary_test": "Authors' 8 kHz dev audio or resampling command. Support: dev raw is already +0.0809 before SAD; the SoX control moves dev oracle-SAD to 16.5441",
+    "setting": "mixed headsets, 8 kHz, oracle SAD"
+   },
+   {
+    "condition": "lseend-009bf6388d389bab",
+    "dataset": "CALLHOME Part 2",
+    "primary": "F",
+    "primary_evidence": "NIST SRE 2000 audio LDC2001S97 not accessible; ch.ckpt hash verified (q4); evidence/ACCESS.md; paper v2 tex:436-437",
+    "primary_mark": "FACT",
+    "secondary": null,
+    "setting": "8 kHz, 0.25 s collar, median filter"
+   },
+   {
+    "condition": "lseend-ea6f19f0f79005c3",
+    "dataset": "DIHARD II eval",
+    "primary": "F",
+    "primary_evidence": "DIHARD II evaluation audio LDC2022S06/LDC2022S07 not accessible; checkpoint hash verified; evidence/ACCESS.md; paper v2 tex:436-437",
+    "primary_mark": "FACT",
+    "secondary": null,
+    "secondary_mark": null,
+    "secondary_test": null,
+    "setting": "8 kHz, no median filter"
+   },
+   {
+    "condition": "lseend-9915d95ab5e9f1e2",
+    "dataset": "DIHARD II eval",
+    "primary": "F",
+    "primary_evidence": "DIHARD II evaluation audio LDC2022S06/LDC2022S07 not accessible; checkpoint hash verified; evidence/ACCESS.md; paper v2 tex:436-437",
+    "primary_mark": "FACT",
+    "secondary": "F",
+    "secondary_mark": "FACT",
+    "secondary_test": "no official oracle-SAD command or scorer state (q1)",
+    "setting": "8 kHz, no median filter, oracle SAD"
+   },
+   {
+    "condition": "lseend-c47552d29e65d09c",
+    "dataset": "DIHARD III eval",
+    "primary": "F",
+    "primary_evidence": "DIHARD III evaluation audio LDC2022S14 (one public sample of 259) not accessible; checkpoint hash verified; evidence/ACCESS.md; paper v2 tex:436-437",
+    "primary_mark": "FACT",
+    "secondary": null,
+    "secondary_mark": null,
+    "secondary_test": null,
+    "setting": "8 kHz, no median filter"
+   },
+   {
+    "condition": "lseend-7be168968c6ba8a3",
+    "dataset": "DIHARD III eval",
+    "primary": "F",
+    "primary_evidence": "DIHARD III evaluation audio LDC2022S14 (one public sample of 259) not accessible; checkpoint hash verified; evidence/ACCESS.md; paper v2 tex:436-437",
+    "primary_mark": "FACT",
+    "secondary": "F",
+    "secondary_mark": "FACT",
+    "secondary_test": "no official oracle-SAD command or scorer state (q1)",
+    "setting": "8 kHz, no median filter, oracle SAD"
+   },
+   {
+    "condition": "lseend-244665783b7e5c78",
+    "dataset": "Sim1spk test",
+    "primary": "F",
+    "primary_evidence": "The 500 test mixtures are not released and their sources (Switchboard-2, Switchboard Cellular, SRE 2004-2008) are licensed; simu_1-8spk.ckpt hash verified; evidence/inputs/lseend-paper-population.json; README.md:41-44",
+    "primary_mark": "FACT",
+    "secondary": null,
+    "setting": "500 mixtures, 8 kHz, 0.25 s collar, median filter"
+   },
+   {
+    "condition": "lseend-7dbd544e977cd044",
+    "dataset": "Sim2spk test",
+    "primary": "F",
+    "primary_evidence": "The 500 test mixtures are not released and their sources (Switchboard-2, Switchboard Cellular, SRE 2004-2008) are licensed; simu_1-8spk.ckpt hash verified; evidence/inputs/lseend-paper-population.json; README.md:41-44",
+    "primary_mark": "FACT",
+    "secondary": null,
+    "setting": "500 mixtures, 8 kHz, 0.25 s collar, median filter"
+   },
+   {
+    "condition": "lseend-0a450ab2aab63c2f",
+    "dataset": "Sim3spk test",
+    "primary": "F",
+    "primary_evidence": "The 500 test mixtures are not released and their sources (Switchboard-2, Switchboard Cellular, SRE 2004-2008) are licensed; simu_1-8spk.ckpt hash verified; evidence/inputs/lseend-paper-population.json; README.md:41-44",
+    "primary_mark": "FACT",
+    "secondary": null,
+    "setting": "500 mixtures, 8 kHz, 0.25 s collar, median filter"
+   },
+   {
+    "condition": "lseend-ebb09f06bb6df542",
+    "dataset": "Sim4spk test",
+    "primary": "F",
+    "primary_evidence": "The 500 test mixtures are not released and their sources (Switchboard-2, Switchboard Cellular, SRE 2004-2008) are licensed; simu_1-8spk.ckpt hash verified; evidence/inputs/lseend-paper-population.json; README.md:41-44",
+    "primary_mark": "FACT",
+    "secondary": null,
+    "setting": "500 mixtures, 8 kHz, 0.25 s collar, median filter"
+   },
+   {
+    "condition": "lseend-3508558bf8eb0931",
+    "dataset": "Sim5spk test",
+    "primary": "F",
+    "primary_evidence": "The 500 test mixtures are not released and their sources (Switchboard-2, Switchboard Cellular, SRE 2004-2008) are licensed; simu_1-8spk.ckpt hash verified; evidence/inputs/lseend-paper-population.json; README.md:41-44",
+    "primary_mark": "FACT",
+    "secondary": null,
+    "setting": "500 mixtures, 8 kHz, 0.25 s collar, median filter"
+   },
+   {
+    "condition": "lseend-d3a4fcb43f3acc8a",
+    "dataset": "Sim6spk test",
+    "primary": "F",
+    "primary_evidence": "The 500 test mixtures are not released and their sources (Switchboard-2, Switchboard Cellular, SRE 2004-2008) are licensed; simu_1-8spk.ckpt hash verified; evidence/inputs/lseend-paper-population.json; README.md:41-44",
+    "primary_mark": "FACT",
+    "secondary": null,
+    "setting": "500 mixtures, 8 kHz, 0.25 s collar, median filter"
+   },
+   {
+    "condition": "lseend-81e69982296a6142",
+    "dataset": "Sim7spk test",
+    "primary": "F",
+    "primary_evidence": "The 500 test mixtures are not released and their sources (Switchboard-2, Switchboard Cellular, SRE 2004-2008) are licensed; simu_1-8spk.ckpt hash verified; evidence/inputs/lseend-paper-population.json; README.md:41-44",
+    "primary_mark": "FACT",
+    "secondary": null,
+    "setting": "500 mixtures, 8 kHz, 0.25 s collar, median filter"
+   },
+   {
+    "condition": "lseend-a553a22e9706ae5b",
+    "dataset": "Sim8spk test",
+    "primary": "F",
+    "primary_evidence": "The 500 test mixtures are not released and their sources (Switchboard-2, Switchboard Cellular, SRE 2004-2008) are licensed; simu_1-8spk.ckpt hash verified; evidence/inputs/lseend-paper-population.json; README.md:41-44",
+    "primary_mark": "FACT",
+    "secondary": null,
+    "setting": "500 mixtures, 8 kHz, 0.25 s collar, median filter"
+   }
+  ]
+ },
+ "model": "lseend",
+ "strict_pass": [
+  "lseend-ebca33e78dc8f386",
+  "lseend-49fd1eb4f46c6c8c",
+  "lseend-2f8fb340db162cd2"
+ ]
+}

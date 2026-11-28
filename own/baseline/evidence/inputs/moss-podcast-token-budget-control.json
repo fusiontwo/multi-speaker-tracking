@@ -1,0 +1,92 @@
+{
+ "registered": "PROTOCOL.md, \"MOSS Podcast stop position control\", 2026-11-28 02:28 KST, before decoding",
+ "episode": "val_000000",
+ "episode_frames": 47404715,
+ "episode_seconds": 2962.7946875,
+ "full_episode": {
+  "output": "outputs/moss-google/val_000000.json",
+  "sha256": "e9a810ed6bc3f05be57ed3c466e4ec2eef98cf596030bbdaddbb266d6f5bb294",
+  "prompt": "timestamps",
+  "prompt_sha256": "5696a90762c9a738598bdf62530952cb9058f0bd2da8dccc23d988b68990e22a",
+  "do_sample": false,
+  "max_new_tokens": 65536,
+  "prompt_tokens": 39270,
+  "generated_tokens": 16347,
+  "last_token_id": null,
+  "eos_token_ids": null,
+  "segments": 477,
+  "last_complete_segment": {
+   "start": 2059.84,
+   "end": 2063.77,
+   "speaker": "S01",
+   "text": "And Project Astra, of course, this, we did a whole episode on this with with Greg Wayne."
+  },
+  "raw_text_tail": "of course, this, we did a whole episode on this with with Greg Wayne.[2063.77][2063.95][S01] This is the the the real time visual understanding, the the sort of",
+  "runtime": {
+   "python": "/home/yereum/speech-official-XyMSS1/env/moss/bin/python",
+   "checkpoint": "10304d926740cf5a5cee05a268086e3265197910",
+   "transformers": "5.24.1",
+   "torch": "2.8.0+cu128"
+  }
+ },
+ "first_600_seconds_removed": {
+  "input": {
+   "source": "/home/yereum/speech-official-XyMSS1/data/moss-google/validation/audio/val_000000.wav",
+   "source_sha256": "1066f9b0313a91929c099cc41ece2a90195d4651dd2f9fea078806a4d70883e6",
+   "source_format": {
+    "samplerate": 16000,
+    "channels": 1,
+    "subtype": "PCM_16",
+    "frames": 47404715
+   },
+   "removed_seconds": 600,
+   "output": "/home/yereum/speech-official-XyMSS1/outputs/moss-podcast-token-budget-control/val_000000_from600s.wav",
+   "output_sha256": "d7d56e0da8847b7fa24e605e8fd88b0eda0b7c2745b8763fb76e2c0d22fe57ef",
+   "output_frames": 37804715
+  },
+  "output": "/home/yereum/speech-official-XyMSS1/outputs/moss-podcast-token-budget-control/val_000000_from600s.json",
+  "sha256": "d21b24dcf2577e803af3aad743471d89d3d059b0e322fa61422813e11968055b",
+  "prompt": "timestamps",
+  "prompt_sha256": "5696a90762c9a738598bdf62530952cb9058f0bd2da8dccc23d988b68990e22a",
+  "do_sample": false,
+  "max_new_tokens": 65536,
+  "prompt_tokens": 31290,
+  "generated_tokens": 16441,
+  "last_token_id": 151645,
+  "eos_token_ids": [
+   151645
+  ],
+  "segments": 498,
+  "last_complete_segment": {
+   "start": 2004.17,
+   "end": 2006.99,
+   "speaker": "S01",
+   "text": "to even doing error handling for you."
+  },
+  "raw_text_tail": "o even doing error handling for you.[2006.99][2007.00][S01] So you don't have to think through all of the things that you would have to consider if building out",
+  "runtime": {
+   "python": "/home/yereum/speech-official-XyMSS1/env/moss/bin/python",
+   "checkpoint": "10304d926740cf5a5cee05a268086e3265197910",
+   "transformers": "5.24.1",
+   "torch": "2.8.0+cu128",
+   "device": "cuda:0",
+   "dtype": "torch.bfloat16",
+   "peak_cuda_allocated_bytes": 7479428096
+  }
+ },
+ "comparison": {
+  "full_episode_stop_seconds": 2063.77,
+  "control_stop_seconds_in_trimmed_file": 2006.99,
+  "control_stop_seconds_in_original_clock": 2606.99,
+  "content_keyed_prediction_seconds_in_trimmed_file": 1463.77,
+  "transcript_continues_past_earlier_stop_by_seconds": 543.22,
+  "generated_tokens": [
+   16347,
+   16441
+  ],
+  "full_episode_end_of_sequence": "The full-episode record predates the token observer; the independent run of the same episode logged EOS at token 16,347 of a 65,536 limit (evidence/inputs/moss-podcast-stop-control.json).",
+  "control_last_token_id": 151645,
+  "control_final_segment_complete": false,
+  "conclusion": "The end of sequence followed the number of generated tokens (16,347 and 16,441), not the audio position: after removing the first 600 s the transcript ran 543 s past the place where the full-episode run had stopped and again ended inside an unfinished segment. Decoder settings, prompt, weights revision and limit were identical."
+ }
+}

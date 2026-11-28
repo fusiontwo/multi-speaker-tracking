@@ -1,0 +1,100 @@
+{
+ "retrieved": "2026-11-28 02:39 KST, GitHub issue pages read through a web fetch; quotes are short excerpts, longer text is paraphrased",
+ "repository": "https://github.com/OpenMOSS/MOSS-Transcribe-Diarize",
+ "issues": [
+  {
+   "number": 26,
+   "url": "https://github.com/OpenMOSS/MOSS-Transcribe-Diarize/issues/26",
+   "state": "open",
+   "opened": "2026-07-23",
+   "reporter": "GLucky-98",
+   "title_gloss": "With 131K context and 65K maximum output, 40-minute audio is still cut short",
+   "reporter_observation": "SGLang Omni, 2,400 s inputs, HTTP 200; last complete timestamps 2,079.36 s and 2,133.63 s; the reporter guessed a 16K ceiling from repeated results",
+   "independent_reproductions": [
+    {
+     "date": "2026-07-31",
+     "handle": "hasadata",
+     "backend": "vLLM",
+     "observation": "1 h 04 min audio returned 33 minutes"
+    },
+    {
+     "date": "2026-07-31",
+     "handle": "don-acker",
+     "backend": "Transformers AutoModelForCausalLM, max_new_tokens=32768",
+     "observation": "30 min -> 12,518 output tokens, full coverage; 45 min -> 16,336 tokens, stops at 39.1 min; 60 min -> 16,339 tokens, stops at 39.1 min; 82 min -> 16,337 tokens, stops at 41.3 min",
+     "quote": "learned behaviour in the weights rather than a cap in the call chain"
+    },
+    {
+     "date": "2026-08-13",
+     "handle": "Lucklady",
+     "observation": "EOS is the argmax at step 16383 with probability about 0.59; suppressing EOS lets generation continue to about 90% coverage"
+    },
+    {
+     "date": "2026-08-24",
+     "handle": "helixzz",
+     "backend": "vLLM",
+     "observation": "2,841.192 s input stops at 1,811.78 s; three output budgets gave byte-identical responses"
+    },
+    {
+     "date": "2026-09-16",
+     "handle": "Hana19951208",
+     "backend": "SGLang",
+     "observation": "reproduced"
+    }
+   ],
+   "maintainer_side_replies": [
+    {
+     "date": "2026-07-24",
+     "handle": "zimoCCC",
+     "role": "Collaborator",
+     "gloss": "the same feedback has been received; asks for the truncated audio; says the problem is being fixed"
+    },
+    {
+     "date": "2026-09-18",
+     "handle": "Petriorlz",
+     "role": "no role label shown",
+     "gloss": "it will be solved in the next version"
+    }
+   ],
+   "not_stated_by_maintainers": "No cause is given, and no workaround such as splitting the audio is recommended by a maintainer."
+  },
+  {
+   "number": 57,
+   "url": "https://github.com/OpenMOSS/MOSS-Transcribe-Diarize/issues/57",
+   "state": "open",
+   "opened": "2026-09-14",
+   "reporter": "yfmtheastronut",
+   "title_gloss": "Audio longer than 40 minutes ends transcription early",
+   "replies": [
+    {
+     "date": "2026-09-15",
+     "handle": "Petriorlz",
+     "role": "no role label shown",
+     "gloss": "it will be solved in the next version"
+    },
+    {
+     "date": "2026-10-01",
+     "handle": "mixiuemo",
+     "backend": "mlx-audio",
+     "observation": "2 h and 1 h files stop after about 40 minutes; 30-minute files are fine"
+    }
+   ]
+  },
+  {
+   "number": 17,
+   "url": "https://github.com/OpenMOSS/MOSS-Transcribe-Diarize/issues/17",
+   "state": "open",
+   "opened": "2026-07-20",
+   "reporter": "LCF2764",
+   "title": "Built-in default prompt hallucinates Chinese and drops timestamps/speaker labels on English audio",
+   "relevance": "Language/format problem, reproduced by collaborator zimoCCC on 2026-07-21 with a fix promised for the next release. A later user reply (2026-10-23) reports EOS near 16K output tokens on a 47-minute chunk with vLLM finish_reason=stop."
+  }
+ ],
+ "other_related_issue_titles": {
+  "11": "long non-speech gap mid-audio causes early EOS (closed)",
+  "34": "Cut-off and repeat issue in long audio input (open)",
+  "63": "Short noise clips exhaust the token budget with speaker/timestamp loops (open)"
+ },
+ "local_observation": "evidence of the same stop in this reproduction: 18 of 25 Podcast episodes end with EOS after 16,330-16,479 generated tokens (outputs/moss-google, both installations give the same text)",
+ "interpretation": "The early end of long English recordings is a property of the released weights that upstream users reproduce on three decoders and that the maintainers say they are fixing. The paper's Podcast scores (CER 5.97, cpCER 7.37 on 25 episodes of 1,529-3,636 s) cannot be produced by the released revision 10304d9 with the official single-pass procedure."
+}

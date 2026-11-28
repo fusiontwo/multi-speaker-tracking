@@ -1,0 +1,45 @@
+model,item,official,ours,equal_or_equivalent,evidence
+community,commit / source,pyannote-audio a1ed3bb,"a1ed3bb, git diff empty; installed copies identical",yes,equal
+community,checkpoint,pyannote/speaker-diarization-community-1@3533c8cf,"same revision, LFS sha256 equal",yes,equal
+community,dependencies,"pyproject.toml ranges (its uv.lock pins torch 2.6.0 against torch>=2.8.0, so the lock is not a usable spec)","torch 2.8.0, Python 3.12, all 22 pyproject requirements met in A and B",yes,equal to the published ranges
+community,inference / evaluation,pyannote-audio benchmark (in-memory DiarizationErrorRate),same function in-process; protocol files ours,yes,"CLI and wrapper give byte-identical CSV/RTTM/JSON (MSDWild 02944); inputs equal the authors' benchmark audio by posterior (AMI, AISHELL-4, RAMC, AliMeeting channel 1)"
+community,VERDICT,,,EQUIVALENCE VERIFIED,
+diarizen,commit / checkpoint,"DiariZen 844f5555; s80-md@6285693d, -v2@027b3e22","same, git diff empty",yes,equal
+diarizen,python / torch / CUDA,"Python 3.10, torch 2.1.1 (cu121), README install","Python 3.12, torch 2.8.0+cu128",yes,"release torch 2.1.1 cannot run on sm_120 (evidence/inputs/diarizen-official-torch211-gpu-probe.json); our GPU reproduces the release-environment CPU RTTM byte for byte on 2/2 inputs; GPU run-to-run variation is one turn boundary, <= 0.009% DER, speaker count unchanged (evidence/inputs/diarizen-gpu-run-to-run-variation.json)"
+diarizen,torch 2.1.1 vs 2.8.0 (CPU),release environment,ours,yes,"release environment (Python 3.10, torch 2.1.1) against ours (Python 3.12, torch 2.8.0) on CPU, same input: RTTMs byte-identical for 2/2 inputs (evidence/inputs/diarizen-official-environment-check.json)"
+diarizen,batch size,32 (hub config.toml),4 (--diarizen-batch 4),yes,hub batch 32 against batch 4: GPU 8/8 recordings byte-identical to the stored runs; CPU 2/2 byte-identical to the release-environment batch-4 runs
+diarizen,dev-only requirements,"requirements.txt (jupyterlab, onnxruntime-gpu, tensorboard, ...)",not installed,yes,not imported by the inference path
+diarizen,VERDICT,,,EQUIVALENCE VERIFIED,
+dicow,commit / checkpoint,TS-ASR-Whisper 4f100c0; DiCoW_v3_3@c34b64d9,same commit with local CTC/memory edits (three trees); weights equal,yes,weights equal
+dicow,local code edits,untouched commit,ts-asr-cuda-ctc + wrappers,yes,"64/64 files byte-identical, 32 recordings (libri2-both-pilot)"
+dicow,"official implementation, dataset types of the passing conditions",release torch 2.7.0 + untouched commit,production path,yes,"64/64 files byte-identical, 32 recordings (torch270-libri2-both-oracle); 64/64 files byte-identical, 32 recordings (torch270-lsmix-1-oracle); 64/64 files byte-identical, 32 recordings (torch270-lsmix-2-oracle); 64/64 files byte-identical, 32 recordings (torch270-lsmix-2-diar); 2/2 files byte-identical, 1 recordings (torch270-ami-sdm-oracle); 2/2 files byte-identical, 1 recordings (torch270-ami-sdm-diar)"
+dicow,"official implementation, remaining dataset types",release torch 2.7.0 + untouched commit,production path,yes,"64/64 files byte-identical, 32 recordings (torch270-lsmix-3-oracle); 64/64 files byte-identical, 32 recordings (torch270-libri2-clean-oracle); 2/2 files byte-identical, 1 recordings (torch270-nsf-oracle)"
+dicow,DiariZen turn driver,utils/diarizen_diar.py (batch 32),recipes/dicow_mixture_masks.py (batch 4),yes,92/92 recordings identical turns (evidence/inputs/dicow-official-diarization-driver-check.json)
+dicow,python / torch,"Python 3.11, torch 2.7.0 (requirements.txt)","Python 3.12, torch 2.8.0",yes,"64/64 files byte-identical, 32 recordings (torch270-libri2-both-oracle)"
+dicow,inference config,"decode config of Table 1 not named; dicow_v3_beam_joint(_diar): beam 5, CTC 0.2, length penalty 0.1, batch 2, bf16",same values,yes,equal to the release config (which config Table 1 used is inferred)
+dicow,VERDICT,,,EQUIVALENCE VERIFIED,
+nemotron,commit / checkpoint,NeMo Speech 9b3fd80; Nemotron-3-Diarization@52a43267,same; nemo package byte-identical,yes,equal
+nemotron,dependencies,"uv.lock, extras asr+cu13 (torch 2.12.0+cu132, Python 3.13) / asr+cu12 (torch 2.11.0+cu129)",env/nemotron-official-cu13 and -cu12 built frozen from the lock,yes,uv sync --frozen --dry-run: no changes in either environment
+nemotron,inference / evaluation,"e2e_diarize_speech.py with the card arguments (bf16, batch 32); NeMo der.py",same,yes,equal
+nemotron,VERDICT,,,VERIFIED,
+lseend,commit / checkpoint,FS-EEND adcdde1; README Drive checkpoints,adcdde1 + checkpoint-key rename + oracle-SAD line 61; checkpoints equal the lock,yes,weights equal
+lseend,dependencies,"torch 1.13.0, pytorch-lightning 1.8.2",torch 1.13.0+cpu; pytorch-lightning 1.8.2 and torchmetrics 0.10.3 from the overlay,yes,equal (CPU build)
+lseend,code patches / device,released tree on GPU,patched entry point on CPU,yes,unmodified first release (abb1e53): logits bit-identical on all 34 AMI meetings to both installations; same printed test/preliminary_DER (evidence/inputs/lseend-unmodified-release-equivalence-full.json)
+lseend,VERDICT,,,EQUIVALENCE VERIFIED,
+dixtral,commit / checkpoint,Dixtral 5f5a57f; BUT-FIT/Dixtral_QA@83d1ee56,"same, git diff empty",yes,equal
+dixtral,dependencies,"requirements.txt exact pins (torch 2.10.0, transformers 4.55.0, ...)",all 26 pins met in A and B,yes,equal
+dixtral,model load path,Voxtral-Mini-3B-2507 + DiCoW_v3_3_large FDDT preload + Dixtral_QA reinit,Dixtral_QA snapshot loaded directly,yes,2 64/64 files identical; nsf 4/4 files identical
+dixtral,launch,torchrun --nproc-per-node=8,"one process, groups",yes,group size: identical transcripts on 64 LibriSpeechMix-1 recordings
+dixtral,VERDICT,,,EQUIVALENCE VERIFIED,
+moss,commit / checkpoint,MOSS-Transcribe-Diarize 79c675f; HF@10304d92,same; site-packages copy identical; weights equal HF,yes,equal
+moss,dependencies,"pyproject (transformers>=5.6,<6; torch>=2.8)",all 14 requirements met in A and B,yes,equal
+moss,inference,"README generate_transcription (greedy, sdpa, bf16, max_new_tokens 2048; raise for long audio)","same function, max_new_tokens 65,536 (5,120 Movies), observer patches",yes,observer: identical text on 800 Movies and 16 Podcast; budget documented by README for long audio
+moss,VERDICT,,,EQUIVALENCE VERIFIED,
+spatex,commit / checkpoint,SPATEX 9d0cd2d; 85.pt,same,yes,equal
+spatex,dependencies,"requirements.txt pins (Python 3.8, torch 2.4.1, numpy 1.23.5, ...)","B: torch 2.4.1+cpu and pins; A: Python 3.12, torch 2.8.0 (GPU)",NO,A differs in 10 pins; torch 2.4.1 has no kernels for this GPU
+spatex,batch size,"8 (run_testsets default, AMP)",2,NO,matched SI-SNRi 14.2310 -> 14.2422 dB with batch 2 (evidence/inputs/spatex-recovered-table-comparison.json)
+spatex,VERDICT,,,UNVERIFIED,
+phasecoder,commit / checkpoint,phasecoder 7db2e47; checkpoints/v1,same model code (release jnp.repeat) for every scored run; weights equal,yes,equal
+phasecoder,loader,checkpoint_utils.load_model (Orbax),tensorstore reader (the released folder lacks _METADATA),yes,"95/95 tensors equal (one float64 table read as float32, exact cast); posteriors bit-identical 16/16 (evidence/inputs/phasecoder-official-loader-equivalence.json)"
+phasecoder,dependencies,requirements.txt lower bounds,jax/flax/orbax 0.12.x,yes,bounds met
+phasecoder,VERDICT,,,EQUIVALENCE VERIFIED,

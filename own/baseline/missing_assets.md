@@ -66,3 +66,22 @@ LS-EEND AMI dev/test의 두 배포 버전과 OpenSLR 미러에서 단어·화자
 RSL2019의 배포 파일명과 위치별 길이표 대응을 10개 위치 1,790건에서 확인했다. 100 cm·35°의 51개 길이 차이는 이름 정렬로 설명된다. 논문의 4채널 평가 녹음 선정, 예외적인 2채널 녹음 처리, 프레임별 발화 마스크와 공식 정답 집계는 이 대응에서 결정되지 않는다. [원음 창 수](evidence/inputs/phase-rsl-utterance-order-full.json) · [다른 위치의 같은 발화 대조](evidence/inputs/phase-rsl-utterance-order-waveforms.json)
 
 NOTSOFAR 헤드셋에서는 공식 주최 측 코드에서 나온 160개 세션의 참가자별 원음과 강제 정렬 정답을 대조했다. 회의마다 두 장치가 같은 라펠을 공유하며, NeMo 실제 추론에서도 회의 쌍이 같은 배치에서 같은 출력을 냈다. NVIDIA 공개 점수의 원음 구성을 식별하려면 세션 ID별 혼합 파일이나 재생성 명령(채널 선택·정렬·합성 포함)과 세션별 집계 가중치가 필요하다. 확보된 자료는 379개 개별 라펠과 CHiME 판독기이며, NVIDIA가 사용한 혼합 파일의 공개 여부는 미확정이다. [원음 대조](evidence/inputs/nemo-nsf-chime-headset-full.json) · [8건의 실제 배치](evidence/inputs/nemo-nsf-headset-native-batches-full.json)
+
+## 2026-11-28 기준 모델별 상한과 필요한 조치
+
+공개 자산만으로 Strict PASS가 가능한 조건 수의 상한과, 그 이상을 얻기 위해 필요한 것이다(17:05 KST 갱신). 아래 요청은 발송하지 않았다. 근거 파일은 `evidence/inputs/` 아래의 `nemotron-speaker-count-first-divergence.json`, `lseend-oracle-sad-official-scorer.json`, `dixtral-meeting-first-divergence.json`, `moss-first-divergence-20261128.json`, `spatex-phasecoder-official-assets-20261128.json`, `ramc-official-reference-definition.json`이다.
+
+| 모델 | 현재 / 전체 | 공개 자산 상한 | 상한을 막는 것 | 필요한 자산·조치 |
+|---|---:|---:|---|---|
+| pyannote Community-1 | 7/12 | 8 | CALLHOME Part 2, DIHARD 3, REPERE(유료). Ego4D는 사용자 라이선스 승인 대기. MSDWild는 입력이 저자 posterior와 같고(평균 차 4.3e-7) 저자 UEM으로도 23.331이라 확정 실패 | LDC2001S97, LDC2022S12/S14, ELRA REPERE, Ego4D 라이선스 |
+| DiariZen | 13/16 | 13 | DIHARD3 2건(유료). s80 AISHELL-4는 공식 SoX 변환의 시계 시드 dither가 결과를 정한다(추가 변환 8회 중 5회만 허용 오차 안) | LDC2022S12/S14. 저자의 AISHELL-4 모노 파일 |
+| DiCoW | 8/20 | 20 | 없음(연산). 공식 구현 대조는 모든 데이터 유형에서 바이트 동일 | 남은 12건 디코딩: 두 작업자 합계 약 108 배치/분으로 약 12시간(2026-11-29 05:30경 완료 예상) |
+| Nemotron 3 | 11/32 | 11–12 | DIHARD III·CALLHOME 8건(유료). 공식 두 스택에서 확정 실패 9건(AMI SDM 3, NOTSOFAR SC 4, AliMeeting Far 0.64 s, AliMeeting Near 30.4 s). NOTSOFAR MHM 4건은 혼합 방법 미공개(기존 결과상 공개되어도 30.4 s 1건만 범위 안) | 저자의 NOTSOFAR MHM·AliMeeting Near 혼합 스크립트, LDC 라이선스 |
+| LS-EEND | 3/17 | 3–4 | CALLHOME·DIHARD II/III 5건, 모의 데이터 8건. AMI dev oracle SAD는 53,165 오류로 허용 한계 53,163.2를 2프레임 넘는다 | LDC2001S97, LDC2021S10/S11, LDC2022S06/S07, LDC2022S12/S14, Switchboard-2·Cellular, SRE 2004–2008, 저자의 500개 혼합 목록, 저자의 8 kHz AMI 파일 또는 변환 명령 |
+| Dixtral | 3/10 | 3 | Mixer 6 CH4, NSF-QA 4건. AMI SDM·NOTSOFAR는 공식 설정과 생성 인자가 모두 같은데 긴 입력의 탐욕 디코딩에서 스트림 하나의 붕괴(수백 단어)가 허용 오차 전체보다 크다 | LDC2013S03. 저자의 Table 3 AMI manifest(`ami-sdm_cutset_test_5min.jsonl.gz`), 병합 전 QA_FT 체크포인트, 세션별 출력, Gemini 채점 프롬프트와 요약 집계 스크립트 |
+| MOSS | 0/5 | 0 | 공개 가중치가 긴 Podcast에서 16,330–16,479 생성 토큰 부근에 EOS를 낸다(25개 중 19개, 문맥·출력 한도까지 46,284토큰 이상 남음). upstream issue #26·#57에서 관리자가 결함을 인정하고 다음 버전에서 고친다고 답했다. 저자 측 서빙 CI도 Podcast 32.75–32.99%, Movies 5.76–5.80%, AISHELL-4 13.79%로 Table 2와 다르다 | 수정 가중치. Table 2(arXiv v6)를 만든 체크포인트 식별자·진입점·생성 인자·채점기, Movies 평가 목록과 프롬프트, AliMeeting 분할·채널 |
+| SPATEX | 0/12 | 0 | 저자 문서가 밝힌 대로 평가는 저장된 WAV로 했고 재생성본과 대조되지 않았으며, 9–10마이크 생성기와 고정 배열 가중치가 미배포다. 시드 42+번호로 재생성하면 마이크 수 500/500, 장면별 SI-SNRi 480/500이 0.1 dB 안이지만 0/500이 정확히 같지 않고 18개 장면은 실행 간 편차 밖이다 | `data/Testset/seg_2s/{1_4ch_fixed,3_var_match,4_var_unmatch}`(또는 파일별 SHA-256과 meta), 9·10마이크 세트와 생성 설정, `97.pt` |
+| PhaseCoder | 0/7 | 0 | 논문 세 판 모두 발화 검출기·녹음 목록·다중 음원 규칙·평균 방식을 정의하지 않는다. LOCATA 공식 배포는 과제 2가 15개인데 논문은 14개다. 규칙 432가지(LOCATA)·252가지(RSL) 조합 중 두 지표가 모두 맞는 것이 없다 | LOCATA 과제 2의 14개 녹음 ID와 과제 3 목록, 프레임별 발화 검출기, RSL 개발 목록, 1.5M 체크포인트 |
+| ArrayDPS | 0/18 | 12 | SMS-WSJ 6건은 WSJ0 `si_et_20`, 나머지 12건은 연산 | LDC93S6B. 배치 실행을 적용해도 약 330–900 GPU시간(RTX 5080 한 장으로 2–5주). 최후순위로 중단 |
+
+무료 공식 평가 범위 81건 기준 현재 45건, 상한 57건(70%; Ego4D 승인 시 58건)이다. 나머지 24건은 확정 실패 14건, 프로토콜 미공개 5건(NOTSOFAR MHM 4, Dixtral NSF-QA ROUGE-L 1), 자산 미공개 4건(PhaseCoder), 라이선스 대기 1건(Ego4D)이며, 이 중 공식 근거로 고칠 수 있는 것은 없다. 판단이 개입된 PASS는 11건이다: LS-EEND AMI 3건(100 ms 프레임 채점), Nemotron AliMeeting Near 3건(카드의 입력 정의), DiariZen v2 AISHELL-4 1건(등록된 고정 시드 변환, 시계 시드 변환 8회 중 3회만 범위 안), RAMC 3건(기준 RTTM을 저자 공개 자료로 식별), pyannote VoxConverse 1건(배포처 음원; 저자 사본은 17–68 ms 짧고 미공개).

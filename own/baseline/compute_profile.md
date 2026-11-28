@@ -104,3 +104,9 @@ RSL2019 원본의 양쪽 읽기와 메타데이터 검사가 끝난 뒤 전용 �
 MOSS Podcast 11번 2,827.48초 원음의 SGLang 대조는 서버 준비 18.03초, 요청 146.61초가 걸렸다. 한 요청에서 16,384토큰이 생성됐고 마지막 토큰은 EOS였다. [원 요청 시간과 종료 원인](evidence/inputs/moss-podcast11-native-serving-coverage.json)
 
 11월 28일 Dixtral의 저자 지정 PyTorch 2.10 설치에서 LibriSpeechMix 단일 화자 원음 512개(32개씩 16그룹)를 처리하는 데 A 308.80초, B 304.89초가 걸렸다. GPU를 배정받기 전 대기는 각각 2,454.69초, 2,149.82초였다. 같은 구간의 A/B 전사가 모두 일치했다. ArrayDPS Table 5의 원음 35,269프레임에서 400단계 중 첫 단계의 CPU 연산 기록을 켰을 때와 껐을 때 predictor·corrector의 텐서와 RNG 상태 해시가 같았다. 00:34 기준 네 표의 완료 시행은 218회, 순수 추론 합계 3.1288시간이다. [Dixtral A 실행 시간](.artifacts/outputs/dixtral-asr-torch210-lsmix-1-primary/gpu-lease.jsonl) · [B 실행 시간](.artifacts/outputs/dixtral-asr-torch210-lsmix-1-independent/gpu-lease.jsonl) · [ArrayDPS 첫 단계 검산](evidence/inputs/arraydps-profiler-cpu-control.json) · [완료 시행](evidence/inputs/progress-20261128-003430.json)
+
+## ArrayDPS Table 5의 400단계 실행 계측
+
+환경 B에서 원음 0000(35,269프레임, 8 kHz, 3마이크, 2화자)에 공식 400단계 분리를 한 번 실행했다. 첫 시행의 seed는 1200300000이다. 추론에 48.0454초가 걸렸고 PyTorch 최대 할당은 2,367.05 MiB였다. 보드 전체 사용률을 1초 간격으로 48회 관측한 중앙값은 85%였다. 0·100·200·399단계에서 호스트 연산자를 기록했다. 각각 CUDA 커널 실행 요청은 7,813·7,921·5,469·2,740회, 스트림 동기화 호출은 5·7·7·6회였다. 나머지 396단계에서 GPU 스트림 경계 간 경과시간의 중앙값은 97.96 ms였다. 이 시간에는 스트림 대기도 포함된다. 파형과 seed가 일치하는 CPU 첫 단계에서는 계측 전후 predictor/corrector 출력과 난수 상태가 같았다. 단일 시행이므로 3,000개 분할의 점수와 최적화에 따른 속도 향상은 미측정이다. [분리 실행·계측 파일 해시](evidence/inputs/arraydps-both-environment-cost.json) · [계측 대조](evidence/inputs/arraydps-profiler-cpu-control.json)
+
+같은 시점에 Dixtral의 저자 지정 PyTorch 2.10 CUDA 환경 A/B에서 각각 완료한 LibriSpeechMix 1화자 1,024건을 배포 정답과 대조했다. 1,024쌍의 전사 파일이 모두 같았고, 두 환경 모두 21,545단어에서 355개 오류를 기록했다. 전체 분할은 2,620건이다. [원음·전사·채점 검증](evidence/inputs/dixtral-torch210-lsmix1-references-1024.json)

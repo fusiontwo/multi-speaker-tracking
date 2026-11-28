@@ -1,0 +1,621 @@
+{
+ "class_legend": {
+  "D": "documentation insufficient",
+  "L": "licence purchase or access approval",
+  "N": "public, download incomplete here",
+  "P": "public, not found before",
+  "R": "regenerable with public code",
+  "U": "truly unpublished"
+ },
+ "conditions": {
+  "community-27fdb75882f746ef": {
+   "classes": {
+    "R": "the authors' 5-minute excerpts are regenerable from the public AVA videos with ffmpeg: `ffmpeg -nostdin -v error -i <video> -ss <900|1200|1500> -t 300 -vn -ac 1 -ar 16000 <video id>_c_0<1|2|3>.wav` (-ss and -t as OUTPUT options, i.e. after -i). No seed. Generator used here: ffmpeg 6.1.1-3ubuntu5.",
+    "U": "the rule itself is stated nowhere by the authors (places_checked); it was identified by testing candidate rules against the authors' published posteriors"
+   },
+   "condition": "collar 0, overlap included",
+   "dataset": "AVA-AVD test",
+   "exact_files": "18 videos from https://s3.amazonaws.com/ava-dataset/trainval/ (the URL of the official AVA-AVD dataset/scripts/download.py), 9.51 GB by the project's recorded source_bytes: 1j20qq1JyX4.mp4 2qQs3Y9OJX0.mkv 4ZpjKfu6Cl8.mkv 5milLu-6bWI.mp4 7YpF6DntOYw.mkv BCiuXAuCKAU.mp4 HKjR70GCRPE.mp4 IKdBLciu_-A.mp4 IzvOYVMltkI.mp4 KHHgQ_Pe4cI.mkv PmElx9ZVByw.mp4 UrsCy6qIGoo.mkv a5mEmM6w_ks.mkv kMy-6RtoOVU.mkv qrkff49p4E4.mp4 yn9WN9lsHRE.mkv zC5Fh2tTS1U.mp4 zR725veL-DI.mkv",
+   "places_checked": [
+    "GitHub organisation pyannote, 48 public repositories listed 2026-11-28: no AVA-AVD setup repository",
+    "pyannote/datasets-pyannote (17 commits, branches master, podcastfillers, voxceleb) and FrenchKrab/datasets-pyannote (26 commits, branches arabicspeech, coraal, dev, develop, lhotse, master): no path containing 'ava' in any commit; forks: only pyannote/datasets-pyannote",
+    "FrenchKrab/IS2024-powerset-calibration@42b4b0ed data/calibration/database.yml (sha256 3def911c...): a meta-protocol that only names AVA-AVD.SpeakerDiarization.Benchmark; its Requirements files are not in the repository; no audio script in the tree",
+    "FrenchKrab/powerset_calibration and FrenchKrab/IS2023-powerset-diarization trees: code, README, RTTM and eval files only",
+    "GitHub code search 'AVA-AVD' for owners hbredin (0 results), FrenchKrab (3 files above), pyannote (README files only); repository search 'AVA-AVD'",
+    "pyannote/pyannote-audio complete history (4,898 commits, 142 refs, 1,607 paths ever present, 1,122 deleted): no path containing ava, msdwild, alimeeting, callhome, ego4d or repere",
+    "zcxu-eric/AVA-AVD@8e89732 dataset/scripts/download.py and preprocessing.py:85,106 and dataset/split/*: the corpus script cuts [first annotation, last annotation], a different rule",
+    "pyannote-audio issue #1875 (no maintainer answer); model card; https://www.pyannote.ai/blog/community-1 and https://www.pyannote.ai/benchmark (methodology paragraph only)"
+   ],
+   "proof": {
+    "not_verified": "45 excerpts of the other 15 videos were not regenerated (download stopped at the time box; a partial file BCiuXAuCKAU.mp4 of 944,656,384 of 1,000,644,166 bytes is in the scratchpad and must not be used). The authors' ffmpeg version is unknown.",
+    "project_fixed_window_same_nine": {
+     "1j20qq1JyX4_c_01": {
+      "argmax_agreement": 0.9136878031255613,
+      "chunks_compared": 38,
+      "chunks_matching": 0,
+      "frames": 4800000,
+      "mean_abs_diff": 0.023093324154615402,
+      "own_chunks": 237,
+      "published_chunks": 238,
+      "sha256": null
+     },
+     "1j20qq1JyX4_c_02": {
+      "argmax_agreement": 0.9253637506736123,
+      "chunks_compared": 38,
+      "chunks_matching": 0,
+      "frames": 4800000,
+      "mean_abs_diff": 0.022451283410191536,
+      "own_chunks": 237,
+      "published_chunks": 238,
+      "sha256": null
+     },
+     "1j20qq1JyX4_c_03": {
+      "argmax_agreement": 0.8824321896892402,
+      "chunks_compared": 38,
+      "chunks_matching": 0,
+      "frames": 4800000,
+      "mean_abs_diff": 0.03273097425699234,
+      "own_chunks": 237,
+      "published_chunks": 238,
+      "sha256": null
+     },
+     "2qQs3Y9OJX0_c_01": {
+      "argmax_agreement": 0.9565295491287947,
+      "chunks_compared": 38,
+      "chunks_matching": 0,
+      "frames": 4800000,
+      "mean_abs_diff": 0.0156134944409132,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": null
+     },
+     "2qQs3Y9OJX0_c_02": {
+      "argmax_agreement": 0.9755703251302317,
+      "chunks_compared": 38,
+      "chunks_matching": 0,
+      "frames": 4800000,
+      "mean_abs_diff": 0.00829746387898922,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": null
+     },
+     "2qQs3Y9OJX0_c_03": {
+      "argmax_agreement": 0.9629064127896533,
+      "chunks_compared": 38,
+      "chunks_matching": 0,
+      "frames": 4800000,
+      "mean_abs_diff": 0.013086077757179737,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": null
+     },
+     "5milLu-6bWI_c_01": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800000,
+      "mean_abs_diff": 6.479714897977829e-07,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": null
+     },
+     "5milLu-6bWI_c_02": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800000,
+      "mean_abs_diff": 5.529295208361873e-07,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": null
+     },
+     "5milLu-6bWI_c_03": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800000,
+      "mean_abs_diff": 4.7668837055425684e-07,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": null
+     }
+    },
+    "reading": "R2 reproduces the authors' posteriors on 9 of 9 excerpts (342 chunks, mean absolute difference 7.5e-7, same top class in 100 % of frames) and all 9 chunk counts, including 238 for the three 1j20qq1JyX4 excerpts (4,800,314-4,800,315 samples). Input seeking (-ss before -i), cutting at the native rate before resampling, and stream copy do not. The project's own excerpts (full decode, then slice by sample index: tools/prepare_ava.py:58-59,69) match only the 3 excerpts of 5milLu-6bWI.",
+    "rule_R2_nine_excerpts_three_videos": {
+     "1j20qq1JyX4_c_01": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800314,
+      "mean_abs_diff": 1.1235613328608451e-06,
+      "own_chunks": 238,
+      "published_chunks": 238,
+      "sha256": "4f2d4643f6c3343ebae5fc07ad2b7ba26d3d3f86b60f764aed3af49bbfe3ac4f"
+     },
+     "1j20qq1JyX4_c_02": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800314,
+      "mean_abs_diff": 6.94239020049281e-07,
+      "own_chunks": 238,
+      "published_chunks": 238,
+      "sha256": "a718370dc4ecd6d05c923bf8d770f6c0d48eb2dc6d9bd71bb0afa62ad6ac235d"
+     },
+     "1j20qq1JyX4_c_03": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800315,
+      "mean_abs_diff": 1.5749737940495834e-06,
+      "own_chunks": 238,
+      "published_chunks": 238,
+      "sha256": "e4ef12c2d71367ec6fdb09c9a23f379e11dd8dc82bec89901821bf6c22c264c3"
+     },
+     "2qQs3Y9OJX0_c_01": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800000,
+      "mean_abs_diff": 7.540685942331038e-07,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": "95c832e569edf2ed09e328b0aecf1307449599a453191d1931089ff14c251c8a"
+     },
+     "2qQs3Y9OJX0_c_02": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800000,
+      "mean_abs_diff": 4.876866910308308e-07,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": "f30dc9f99a92f0ba693834ff839ef2c4e81f2051530fefe8af4f41d594b05206"
+     },
+     "2qQs3Y9OJX0_c_03": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800000,
+      "mean_abs_diff": 4.103799824406451e-07,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": "e95906c4d241e7b589c67a194d5b210b78f9b2a7bc1fb6dd7553ae45186a981b"
+     },
+     "5milLu-6bWI_c_01": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800000,
+      "mean_abs_diff": 6.479714897977829e-07,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": "113348d91cc792a09d4dab9252080ee246402d56cd285a23e82491cb65a66a1b"
+     },
+     "5milLu-6bWI_c_02": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800000,
+      "mean_abs_diff": 5.529295208361873e-07,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": "f6a75daab4403940cab8ffedf879e4e36c95557e619c54e1477c1bd3d79fda36"
+     },
+     "5milLu-6bWI_c_03": {
+      "argmax_agreement": 1.0,
+      "chunks_compared": 38,
+      "chunks_matching": 38,
+      "frames": 4800000,
+      "mean_abs_diff": 4.7668837055425684e-07,
+      "own_chunks": 237,
+      "published_chunks": 237,
+      "sha256": "95a5df8c467e4b71a0441c0ad74f604439d473421d903808723b887906b7a179"
+     }
+    },
+    "rule_test_four_excerpts": {
+     "R0_project_fixed_window": {
+      "1j20qq1JyX4_c_01": {
+       "argmax_agreement": 0.9136878031255613,
+       "chunks_compared": 38,
+       "chunks_matching": 0,
+       "frames": 4800000,
+       "mean_abs_diff": 0.023093324154615402,
+       "own_chunks": 237,
+       "published_chunks": 238,
+       "sha256": null
+      },
+      "2qQs3Y9OJX0_c_01": {
+       "argmax_agreement": 0.9565295491287947,
+       "chunks_compared": 38,
+       "chunks_matching": 0,
+       "frames": 4800000,
+       "mean_abs_diff": 0.0156134944409132,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": null
+      },
+      "2qQs3Y9OJX0_c_03": {
+       "argmax_agreement": 0.9629064127896533,
+       "chunks_compared": 38,
+       "chunks_matching": 0,
+       "frames": 4800000,
+       "mean_abs_diff": 0.013086077757179737,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": null
+      },
+      "5milLu-6bWI_c_01": {
+       "argmax_agreement": 1.0,
+       "chunks_compared": 38,
+       "chunks_matching": 38,
+       "frames": 4800000,
+       "mean_abs_diff": 6.479714897977829e-07,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": null
+      }
+     },
+     "R1_inputseek": {
+      "1j20qq1JyX4_c_01": {
+       "argmax_agreement": 0.9462008262978264,
+       "chunks_compared": 38,
+       "chunks_matching": 0,
+       "frames": 4800314,
+       "mean_abs_diff": 0.014995502308011055,
+       "own_chunks": 238,
+       "published_chunks": 238,
+       "sha256": "0cd2851d924251d64a72cc639b48ecfba188c5cae8edc2fbbc1b1f6f3255092e"
+      },
+      "2qQs3Y9OJX0_c_01": {
+       "argmax_agreement": 0.9734147655828992,
+       "chunks_compared": 38,
+       "chunks_matching": 0,
+       "frames": 4800000,
+       "mean_abs_diff": 0.009799972176551819,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": "c8b9d1503cc2cde06a7a5e778b0697cca911500b208445e90892a25d33baecfe"
+      },
+      "2qQs3Y9OJX0_c_03": {
+       "argmax_agreement": 0.9699119813184839,
+       "chunks_compared": 38,
+       "chunks_matching": 0,
+       "frames": 4800000,
+       "mean_abs_diff": 0.011386871337890625,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": "eae8e81ae6f2584ee30a451d491f5b7bfc75a669595dd9cbf5cdb5bcc785b59e"
+      },
+      "5milLu-6bWI_c_01": {
+       "argmax_agreement": 1.0,
+       "chunks_compared": 38,
+       "chunks_matching": 38,
+       "frames": 4800000,
+       "mean_abs_diff": 6.459757742049987e-07,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": "5e23f3157f6bca78c5ac377488eeff4b222cdd2268f3cf297134783e14f77469"
+      }
+     },
+     "R2_outputseek": {
+      "1j20qq1JyX4_c_01": {
+       "argmax_agreement": 1.0,
+       "chunks_compared": 38,
+       "chunks_matching": 38,
+       "frames": 4800314,
+       "mean_abs_diff": 1.1235613328608451e-06,
+       "own_chunks": 238,
+       "published_chunks": 238,
+       "sha256": "4f2d4643f6c3343ebae5fc07ad2b7ba26d3d3f86b60f764aed3af49bbfe3ac4f"
+      },
+      "2qQs3Y9OJX0_c_01": {
+       "argmax_agreement": 1.0,
+       "chunks_compared": 38,
+       "chunks_matching": 38,
+       "frames": 4800000,
+       "mean_abs_diff": 7.540685942331038e-07,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": "95c832e569edf2ed09e328b0aecf1307449599a453191d1931089ff14c251c8a"
+      },
+      "2qQs3Y9OJX0_c_03": {
+       "argmax_agreement": 1.0,
+       "chunks_compared": 38,
+       "chunks_matching": 38,
+       "frames": 4800000,
+       "mean_abs_diff": 4.103799824406451e-07,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": "e95906c4d241e7b589c67a194d5b210b78f9b2a7bc1fb6dd7553ae45186a981b"
+      },
+      "5milLu-6bWI_c_01": {
+       "argmax_agreement": 1.0,
+       "chunks_compared": 38,
+       "chunks_matching": 38,
+       "frames": 4800000,
+       "mean_abs_diff": 6.479714897977829e-07,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": "113348d91cc792a09d4dab9252080ee246402d56cd285a23e82491cb65a66a1b"
+      }
+     },
+     "R3_inputseek_native_then_resample": {
+      "1j20qq1JyX4_c_01": {
+       "argmax_agreement": 0.9462906412789653,
+       "chunks_compared": 38,
+       "chunks_matching": 0,
+       "frames": 4800314,
+       "mean_abs_diff": 0.014981483109295368,
+       "own_chunks": 238,
+       "published_chunks": 238,
+       "sha256": "cf28477bc98f3e6fc5be14c3777b674f34b58f5b187a3045ba20fc84f01db0e6"
+      },
+      "2qQs3Y9OJX0_c_01": {
+       "argmax_agreement": 0.9736842105263158,
+       "chunks_compared": 38,
+       "chunks_matching": 0,
+       "frames": 4800000,
+       "mean_abs_diff": 0.00972648337483406,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": "a91ec1bb127db3df046dfb687631aa57b6de6c4dfb769f94cdbc211a162aafbd"
+      },
+      "2qQs3Y9OJX0_c_03": {
+       "argmax_agreement": 0.9698221663373451,
+       "chunks_compared": 38,
+       "chunks_matching": 0,
+       "frames": 4800000,
+       "mean_abs_diff": 0.011390683241188526,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": "ef384bf3031168dcef617321e0cd03aea446fcf115dd155b78e3c2f0e4806804"
+      },
+      "5milLu-6bWI_c_01": {
+       "argmax_agreement": 0.9997305550565835,
+       "chunks_compared": 38,
+       "chunks_matching": 28,
+       "frames": 4800000,
+       "mean_abs_diff": 5.1719503971980885e-05,
+       "own_chunks": 237,
+       "published_chunks": 237,
+       "sha256": "7fa5dc78556aef761a4ede7fa14e4f32fb3dc98bbaae3a6b7167387ec989eb11"
+      }
+     }
+    },
+    "source_videos_sha256": {
+     "1j20qq1JyX4.mp4": "d19b3090434387799c96244be52fb1d0809f48cfc87dcf64df53ce03b4c2becb",
+     "2qQs3Y9OJX0.mkv": "df89dd1ccdf6953435d17fd5b57ccdab524bae428e7b81e0aaf8e581a471c667",
+     "5milLu-6bWI.mp4": "f4c8c10a51f8715b18bb795670b114c806a03b38925b5c1c28a642b6d27dfe8f"
+    },
+    "why_they_differ": "container timing: 2qQs3Y9OJX0.mkv has Opus audio with stream start_time 0.033 s and millisecond timestamps; 1j20qq1JyX4.mp4 yields 314 samples more than 300 s when cut by timestamps; slicing a headerless full decode by sample index ignores both"
+   },
+   "user_action": "none (no licence). Regenerate the 54 WAVs with the command, check them against the published posteriors, then run the benchmark in both installations (4.5 h of audio; about 6-7 minutes of GPU each at the stored 42x realtime). Reference and UEM stay as they are (0 of 3,752,451 frames differ). The resulting DER is not known until that run."
+  },
+  "community-40b1464a050e13fb": {
+   "classes": {
+    "D": "which annotation version the 2025 table scored is not stated; the authors' 2024 test list has 61 programmes (the public plugin has 62; BFMTV_BFMStory_2012-11-08_175800 is absent)",
+    "L": "ELRA, catalogue id ELRA-E0044 'REPERE Evaluation Package' (ISLRN 360-758-359-485-0, the identifier linked from the card; 60 hours). Published prices: Non Commercial Use (ELRA END USER) member academic 300 EUR, member commercial 5,000 EUR, non-member academic 2,000 EUR, non-member commercial 7,500 EUR; Evaluation Use: member commercial 1,000 EUR, non-member commercial 6,500 EUR; Commercial Use (ELRA VAR): 20,000 EUR member, 25,000 EUR non-member"
+   },
+   "condition": "collar 0, overlap included",
+   "dataset": "REPERE phase2",
+   "exact_files": "the audio of the 61 programmes listed in the authors' REPERE.SpeakerDiarization.Benchmark test list (meta.yaml sha256 a35b1cd2...), inside the package's 'audio files compressed in WAV format with transcriptions in TRS format'; the catalogue text does not list the phases, so that the package holds all 61 programmes was not verified",
+   "on_this_machine": "read-only search of /home/yereum by name (callhome, LDC2001S97, LDC2022S12/14, dihard, DH_EVAL_*, ego4d, av_val*, repere, ELRA, sre00, sre2000, BFMTV_*, LCP_*), excluding .git, caches, site-packages and the ICSI corpus: 105 hits, all of them recipes, logs, score files or the single LDC sample; no ~/.aws profile",
+   "public_copy": "none found: Hugging Face search 'repere' returns nothing related; Zenodo none",
+   "reference_and_uem": "public: pyannote/pyannote-db-repere@1db35fa1 REPERE/data/speaker (evidence/ACCESS.md); a per-frame check against the authors' parquet (755 MB) is possible and was not run",
+   "user_action": "order ELRA-E0044 from https://catalogue.elra.info/en-us/repository/browse/ELRA-E0044/ under the Non Commercial Use end-user licence at the price class that applies to the organisation, sign the licence, receive the package; then GPU inference in both installations"
+  },
+  "community-884baeb5e0ca68ce": {
+   "classes": {
+    "L": "Ego4D consortium licence (no fee is mentioned on the page): 'Obtaining the dataset or any annotations requires you first review our license agreement and accept the terms'; 'you will be emailed a set of AWS access credentials when your license agreement is approved, which will take ~48hrs'; 'once approved your access credentials will expire in 14 days' (https://ego4d-data.org/docs/start-here/)"
+   },
+   "condition": "collar 0, overlap included",
+   "dataset": "Ego4D dev",
+   "exact_files": [
+    "~/ego4d_data/v1/clips/<clip uid>.mp4 for the 50 uids in data_preparation/clips_val.txt",
+    "~/ego4d_data/v1/annotations/av_val.json"
+   ],
+   "how_obtained_after_approval": [
+    "pip install ego4d",
+    "python3 -m ego4d.cli.cli --output_directory=\"~/ego4d_data\" --datasets clips annotations --video_uid_file data_preparation/clips_val.txt",
+    "python3 data_preparation/video2audio.py --video_dir ~/ego4d_data/v1/clips/ --output_dir ~/ego4d_data/v1/audio_clips/",
+    "python3 data_preparation/generate_voice_rttms.py --json-filename ~/ego4d_data/v1/annotations/av_val.json --rttm-output-dir ~/ego4d_data/v1/rttms --lab-output-dir ~/ego4d_data/v1/vad_ref"
+   ],
+   "how_obtained_source": "EGO4D/audio-visual@da19e63569758186bacfca4f53d92b211f6e373a diarization/audio-only/README.md:31-41 (sha256 4e4d3b2f...)",
+   "on_this_machine": "read-only search of /home/yereum by name (callhome, LDC2001S97, LDC2022S12/14, dihard, DH_EVAL_*, ego4d, av_val*, repere, ELRA, sre00, sre2000, BFMTV_*, LCP_*), excluding .git, caches, site-packages and the ICSI corpus: 105 hits, all of them recipes, logs, score files or the single LDC sample; no ~/.aws profile",
+   "partition": "the 50 clips of the v1 audio-visual validation set; ids and order equal the authors' Ego4D.SpeakerDiarization.Benchmark development score file (evidence/inputs/community-repere-ego4d-protocols.json)",
+   "public_copy": "none known: the Hugging Face search for 'ego4d' returns 37 third-party uploads that were not inspected one by one; the official route is the licence",
+   "user_action": "sign the Ego4D licence agreement (as an individual or for the institution) through the form linked from https://ego4d-data.org/docs/start-here/, wait about 48 hours for the AWS credentials, configure them, run the four commands within 14 days; then GPU inference in both installations"
+  },
+  "community-901e53f71a1ab960": {
+   "classes": {
+    "L": "Linguistic Data Consortium, LDC2001S97 '2000 NIST Speaker Recognition Evaluation' (ISBN 1-58563-192-2, ISLRN 919-164-226-906-5, DOI 10.35111/ex24-j205, Member Year 2001, web download); the catalogue page shows no amount without an account: 'View Fees - Login for the applicable fee'; licence named on the page: 'LDC User Agreement for Non-Members' (https://catalog.ldc.upenn.edu/license/ldc-non-members-agreement.pdf); 'Licensing Instructions: Subscription & Standard Members, and Non-Members'"
+   },
+   "condition": "collar 0, overlap included",
+   "dataset": "CALLHOME Part 2",
+   "exact_files": "the 250 SPHERE files <id>.sph of those ids inside LDC2001S97 (Kaldi egs/callhome_diarization/v1/local/make_callhome.sh:35 finds them with `find $src_dir -name \"$reco.sph\"`)",
+   "on_this_machine": "read-only search of /home/yereum by name (callhome, LDC2001S97, LDC2022S12/14, dihard, DH_EVAL_*, ego4d, av_val*, repere, ELRA, sre00, sre2000, BFMTV_*, LCP_*), excluding .git, caches, site-packages and the ICSI corpus: 105 hits, all of them recipes, logs, score files or the single LDC sample; no ~/.aws profile",
+   "partition": "Part 2 = the 250 recording ids of BUTSpeechFIT/CALLHOME_sublists file `part2` (iaab ... iatf); the authors' CALLHOME.SpeakerDiarization.Benchmark test list is identical (250 of 250). The card links https://github.com/BUTSpeechFIT/CALLHOME_sublists/issues/1.",
+   "public_copy": "none: Hugging Face search 'sre2000', 'nist sre', 'LDC2001S97' return 0 datasets; the search for 'callhome' returns 23 datasets that were not inspected one by one; the largest, talkbank/callhome, is TalkBank's CallHome, a different corpus (evidence/ACCESS.md); Zenodo searches returned no audio. LDC publishes one sample file (desc/addenda/LDC2001S97.sph).",
+   "reference_and_uem": {
+    "numbers": {
+     "files_chunks_equal": 0,
+     "files_labels_equal": 250,
+     "files_ref_exact": 249,
+     "files_uem_exact": 248,
+     "frames": 7033465,
+     "missing_local": [],
+     "port_check_bad_frames": 0,
+     "ref_mismatch_frames": 20,
+     "ref_only_local_frames": 20,
+     "ref_only_published_frames": 0,
+     "uem_mismatch_frames": 48
+    },
+    "status": "public and verified: OpenSLR SLR10 sre2000-key.tar.gz (already in evidence/inputs/callhome/) restricted to part 2 equals the authors' per-frame reference in 249 of 250 files (20 of 7,033,465 frames differ, all in iaab) with 641 speakers on both sides; UEM [0, last reference turn] equals theirs in 248 of 250 files"
+   },
+   "user_action": "sign in at catalog.ldc.upenn.edu with the organisation's account, request LDC2001S97 (accept the LDC User Agreement for Non-Members and pay the fee shown after login, or use membership access), download, extract the 250 part-2 .sph files; then GPU inference in both installations"
+  },
+  "community-f71bf35e7f4007f1": {
+   "classes": {
+    "D": "the card says only '| [MSDWild](https://github.com/X-LANCE/MSDWILD) | 25.4 | 22.8 | 17.3 |'. Undefined: the subset, the UEM rule, the library versions and device of the benchmark run, and whether the 2024 Benchmark protocol was still the one used in 2025",
+    "U": "the authors' per-recording Community-1 output for the 2025-09 table - the analogue of reproducible_research/MSDWILD.SpeakerDiarization.Benchmark.test.rttm and .eval that exist for 3.1 - is published nowhere"
+   },
+   "condition": "collar 0, overlap included",
+   "dataset": "MSDWild few.val",
+   "exact_missing_file": "MSDWILD.SpeakerDiarization.Benchmark.test.rttm and .eval (or .csv) written by `pyannote-audio benchmark` for pyannote/speaker-diarization-community-1, or the lock file and device of that run",
+   "places_checked": [
+    "Hugging Face pyannote/speaker-diarization-community-1 tree at main = 3533c8cf today: .gitattributes, README.md, config.yaml, diarization.gif, embedding/, plda/, segmentation/ - no reproducible_research; 17 earlier card revisions in evidence/inputs/community-checkpoint-publication-history.json; 5 discussions, none on benchmark outputs",
+    "Hugging Face accounts: pyannote (17 models, 0 datasets), pyannoteAI (2 models, 0 datasets), hbredin (5 models, 3 unrelated datasets), aplaquet (1 model: the 2024 parquet files, which contain posteriors of another model)",
+    "GitHub pyannote organisation: hf-speaker-diarization-3.1 has the 3.1 files only; no Community-1 counterpart; pyannote-audio releases 4.0.0-4.1.1 carry wheel and sdist only; complete history has no benchmark output",
+    "https://www.pyannote.ai/blog/community-1 and https://www.pyannote.ai/benchmark: no per-file data, no protocol files"
+   ],
+   "user_action": "ask the authors (issue on pyannote/pyannote-audio or a discussion on the model repository) for the per-file benchmark output; no purchase or approval obtains it",
+   "what_is_established": "file list (490 = few.val), reference, UEM rule and sampled audio equal the authors' 2024 protocol; with that UEM both installations give 23.331004 % against 22.8 (evidence/inputs/community-benchmark-protocol-first-divergence.json)"
+  },
+  "community-fbd85f8256fce160": {
+   "classes": {
+    "L": "Linguistic Data Consortium, LDC2022S14 'Third DIHARD Challenge Evaluation' (DOI 10.35111/twbt-4y23, released 2022-12-15, Member Year 2022, web download); the catalogue page shows no amount without an account: 'View Fees - Login for the applicable fee'; licence named on the page: 'LDC User Agreement for Non-Members' (https://catalog.ldc.upenn.edu/license/ldc-non-members-agreement.pdf); 'Licensing Instructions: Subscription & Standard Members, and Non-Members'"
+   },
+   "condition": "collar 0, overlap included",
+   "dataset": "DIHARD 3 full",
+   "exact_files": [
+    "data/flac/DH_EVAL_*.flac (259 files, 16 kHz mono)",
+    "data/rttm/*.rttm",
+    "data/uem_scoring/full/all.uem",
+    "docs/file.tbl (md5 and sizes)"
+   ],
+   "exact_files_source": ".artifacts/data/dihard-catalog/docs/LDC2022S14/README.txt:25-39 (LDC online documentation)",
+   "on_this_machine": "only the public LDC sample DH_EVAL_0002 (.artifacts/data/dihard-catalog/desc/addenda/LDC2022S14.flac/.rttm/.lab); read-only search of /home/yereum by name (callhome, LDC2001S97, LDC2022S12/14, dihard, DH_EVAL_*, ego4d, av_val*, repere, ELRA, sre00, sre2000, BFMTV_*, LCP_*), excluding .git, caches, site-packages and the ICSI corpus: 105 hits, all of them recipes, logs, score files or the single LDC sample; no ~/.aws profile",
+   "partition": "full = all 259 evaluation recordings, 33.01 h (core = 184 recordings, 22.73 h): 'full evaluation set - a larger evaluation set that uses all available selections for each domain; it is a proper superset of the core evaluation set' (arXiv:2012.01477v3 section 2, Table 1). The authors' protocol DIHARD.SpeakerDiarization.Benchmark test lists 259 files DH_EVAL_0001.. (meta.yaml of the published parquet).",
+   "public_copy": "none: Hugging Face dataset search 'dihard' and 'LDC2022S14' return 0; Zenodo holds only the evaluation plan (record 4161665); the organisers' FAQ refers data requests to LDC (https://dihardchallenge.github.io/dihard3/faq.html; evidence/ACCESS.md)",
+   "user_action": "sign in at catalog.ldc.upenn.edu with the organisation's account, request LDC2022S14 (accept the LDC User Agreement for Non-Members and pay the fee shown after login, or use an existing 2022 membership), download, place the 259 FLAC, RTTM and data/uem_scoring/full/all.uem; then GPU inference in both installations"
+  },
+  "diarizen-bd7371d26da99560": {
+   "classes": {
+    "L": "Linguistic Data Consortium, LDC2022S14 'Third DIHARD Challenge Evaluation' (DOI 10.35111/twbt-4y23, released 2022-12-15, Member Year 2022, web download); the catalogue page shows no amount without an account: 'View Fees - Login for the applicable fee'; licence named on the page: 'LDC User Agreement for Non-Members' (https://catalog.ldc.upenn.edu/license/ldc-non-members-agreement.pdf); 'Licensing Instructions: Subscription & Standard Members, and Non-Members'"
+   },
+   "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+   "dataset": "DIHARD3 full",
+   "exact_files": [
+    "data/flac/DH_EVAL_*.flac (259 files, 16 kHz mono)",
+    "data/rttm/*.rttm",
+    "data/uem_scoring/full/all.uem",
+    "docs/file.tbl (md5 and sizes)"
+   ],
+   "exact_files_source": ".artifacts/data/dihard-catalog/docs/LDC2022S14/README.txt:25-39 (LDC online documentation)",
+   "on_this_machine": "only the public LDC sample DH_EVAL_0002 (.artifacts/data/dihard-catalog/desc/addenda/LDC2022S14.flac/.rttm/.lab); read-only search of /home/yereum by name (callhome, LDC2001S97, LDC2022S12/14, dihard, DH_EVAL_*, ego4d, av_val*, repere, ELRA, sre00, sre2000, BFMTV_*, LCP_*), excluding .git, caches, site-packages and the ICSI corpus: 105 hits, all of them recipes, logs, score files or the single LDC sample; no ~/.aws profile",
+   "partition": "full = all 259 evaluation recordings, 33.01 h (core = 184 recordings, 22.73 h): 'full evaluation set - a larger evaluation set that uses all available selections for each domain; it is a proper superset of the core evaluation set' (arXiv:2012.01477v3 section 2, Table 1). The authors' protocol DIHARD.SpeakerDiarization.Benchmark test lists 259 files DH_EVAL_0001.. (meta.yaml of the published parquet).",
+   "public_copy": "none: Hugging Face dataset search 'dihard' and 'LDC2022S14' return 0; Zenodo holds only the evaluation plan (record 4161665); the organisers' FAQ refers data requests to LDC (https://dihardchallenge.github.io/dihard3/faq.html; evidence/ACCESS.md)",
+   "user_action": "sign in at catalog.ldc.upenn.edu with the organisation's account, request LDC2022S14 (accept the LDC User Agreement for Non-Members and pay the fee shown after login, or use an existing 2022 membership), download, place the 259 FLAC, RTTM and data/uem_scoring/full/all.uem; then GPU inference in both installations"
+  },
+  "diarizen-c7cfeb8de7c67844": {
+   "classes": {
+    "D": "README line 59: 'AISHELL-4 was converted to mono using `sox in.wav -c 1 out.wav`.' The command has no -R, so SoX seeds its dither from the clock; the seed is the undefined item",
+    "U": "the authors' mono AISHELL-4 files (or their checksums) are published nowhere"
+   },
+   "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+   "dataset": "AISHELL-4 test",
+   "exact_missing_file": "the 20 mono WAV files L_R003S01C02.wav ... S_R003S04C01.wav as the authors converted them, or their sha256",
+   "not_R": "the conversion is not deterministic as documented: 0 of 20 files were identical between two conversions here, and the three measured results are 9.824, 9.984 and 9.939 % (with -R) against 9.8 (evidence/audit-classification-20261128.csv row diarizen-c7cfeb8de7c67844)",
+   "places_checked": [
+    "BUTSpeechFIT/DiariZen: 0 releases, 0 tags, branches develop and main; README at 844f5555 line 59",
+    "local complete DiariZen history (.artifacts/src/diarizen-history.git, 111 commits): deleted paths are an example AMI WAV and old system outputs, no AISHELL-4 audio",
+    "GitHub issues of the repository mentioning sox, mono, AISHELL or dither: none",
+    "Hugging Face BUT-FIT: 6 diarizen model repositories (diarizen-wavlm-large-s80-md holds config, weights and PLDA only) and 11 datasets, none with AISHELL-4 audio"
+   ],
+   "user_action": "ask the authors (issue on BUTSpeechFIT/DiariZen) for the mono files or their checksums; nothing can be bought or regenerated"
+  },
+  "diarizen-ebc490051d68c2cd": {
+   "classes": {
+    "L": "Linguistic Data Consortium, LDC2022S14 'Third DIHARD Challenge Evaluation' (DOI 10.35111/twbt-4y23, released 2022-12-15, Member Year 2022, web download); the catalogue page shows no amount without an account: 'View Fees - Login for the applicable fee'; licence named on the page: 'LDC User Agreement for Non-Members' (https://catalog.ldc.upenn.edu/license/ldc-non-members-agreement.pdf); 'Licensing Instructions: Subscription & Standard Members, and Non-Members'"
+   },
+   "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+   "dataset": "DIHARD3 full",
+   "exact_files": [
+    "data/flac/DH_EVAL_*.flac (259 files, 16 kHz mono)",
+    "data/rttm/*.rttm",
+    "data/uem_scoring/full/all.uem",
+    "docs/file.tbl (md5 and sizes)"
+   ],
+   "exact_files_source": ".artifacts/data/dihard-catalog/docs/LDC2022S14/README.txt:25-39 (LDC online documentation)",
+   "on_this_machine": "only the public LDC sample DH_EVAL_0002 (.artifacts/data/dihard-catalog/desc/addenda/LDC2022S14.flac/.rttm/.lab); read-only search of /home/yereum by name (callhome, LDC2001S97, LDC2022S12/14, dihard, DH_EVAL_*, ego4d, av_val*, repere, ELRA, sre00, sre2000, BFMTV_*, LCP_*), excluding .git, caches, site-packages and the ICSI corpus: 105 hits, all of them recipes, logs, score files or the single LDC sample; no ~/.aws profile",
+   "partition": "full = all 259 evaluation recordings, 33.01 h (core = 184 recordings, 22.73 h): 'full evaluation set - a larger evaluation set that uses all available selections for each domain; it is a proper superset of the core evaluation set' (arXiv:2012.01477v3 section 2, Table 1). The authors' protocol DIHARD.SpeakerDiarization.Benchmark test lists 259 files DH_EVAL_0001.. (meta.yaml of the published parquet).",
+   "public_copy": "none: Hugging Face dataset search 'dihard' and 'LDC2022S14' return 0; Zenodo holds only the evaluation plan (record 4161665); the organisers' FAQ refers data requests to LDC (https://dihardchallenge.github.io/dihard3/faq.html; evidence/ACCESS.md)",
+   "user_action": "sign in at catalog.ldc.upenn.edu with the organisation's account, request LDC2022S14 (accept the LDC User Agreement for Non-Members and pay the fee shown after login, or use an existing 2022 membership), download, place the 259 FLAC, RTTM and data/uem_scoring/full/all.uem; then GPU inference in both installations"
+  }
+ },
+ "date": "2026-11-28",
+ "inputs_sha256": {
+  "authors_meta_yaml": {
+   "meta_callhome": "5c910758c20a0cf420bae561dd42acd58fb197c922b4eac274256d56c86b0f2b",
+   "meta_dh_eval": "2e627a0ad42afb342eb26998a5805d4e9566b5a5a5af9bd12925751165814436",
+   "meta_repere": "a35b1cd2d98345214bb1aa35d8e370c50862e04c70e1d4b21a88fb40e5ef00b8"
+  },
+  "callhome_parquet": "d27c331378af2f6e659821a5005b867890b7a92de4460c6d6ed6f1c09d202ede",
+  "dihard3_paper_pdf": "951eef88ccb14df5d75f80f974f74e351d6ffc22e297f556a151db36b7e15bb9",
+  "ego4d_recipe_readme": "4e4d3b2f032fa37f60725821f1a8f43dc42e6a7c62968dc941119a09cb989140",
+  "fetched_pages": {
+   "web_benchmark": "cf6c59f572752d79f91bddfda17d23a04cc0835394e9f4092db2076c01b795f8",
+   "web_blog_community1": "0a94dd85a01616e73d0a1feed2f20e2bf6f208e82d7769d03992a34c480f4a5b",
+   "web_dihard3_faq": "45e3fe7d6fbdb94e1f1514e03aef2947933b109a7794676523dc8569be721c36",
+   "web_ego4d_start": "40104271087d34a9c5e1581303d3df1223380655f94001b485c95a324880a147",
+   "web_elra_e0044": "425a032e3e30da7557139cb615f28492d7fc53f4516e9f8a7c6ca63e10cb09d7",
+   "web_islrn": "6cd1f426e966783905197f29dae1fcb781529a479c7845e15f4fc6696da1beee",
+   "web_ldc2001s97": "864a9b30a4bd30a0f52a5756730c18ffccee139dfb97b3f7e6c065a6d920c7b0",
+   "web_ldc2022s12": "fa1288c21c58f44387ed148eaa267e4dba6793004fa82461cbd1faca8cc986df",
+   "web_ldc2022s14": "db2c56a3db2d2e57df570b1f707c26c98e480e3f2ef75ccd62ece0717492797d"
+  },
+  "is2024_database_yml": "3def911c46080ae2f6698dee21677010246988ccd0119f24aba09b1c0ebf9212",
+  "local_search_list": "497aab6f60b9e2c94e8b9379f6b2950185734da465fe1da29c742fbfa92aaf32",
+  "project": {
+   "evidence/ACCESS.md": "40d073f521c117e0d2c226f9452f76c14396631e74dddd30f0027ae8dd96c4dd",
+   "evidence/audit-classification-20261128.csv": "c3316aafc9a8cc2a7bdd0940a0459ea3ef3470cab39aa9bc7710f9b7fa73eccb",
+   "evidence/inputs/callhome/part2.rttm": "44274d79183355ae7a9779bb1d40b8d0b343a0b9c28a551c3c95c4f5e04a9ab5",
+   "evidence/inputs/callhome/part2.txt": "8779d4c540ec2ab98a972a188e12740eebee838dfa81450ffd97e11571ebcca3",
+   "tools/prepare_ava.py": "56d3959a9460f4916941d4dda28e516cb4cf9f7e734d74fc546876fa99cfd5d4"
+  },
+  "pyannote_audio_all_paths": "8b04fa7762ae18ba9969572372ffce07274caa30e2e9ba1c4f5e85465b22a92e",
+  "scripts": {
+   "ali_channels.py": "940365387feb0aa6583e678ac703e4fe3140501a7163d7f3579746018ed9e310",
+   "ali_channels_all.py": "a0cf90b500e98a2374543f75c132e6b9de4b52beebac668ee41138a1c4fe10bb",
+   "ava_shift.py": "fc5acea069107e484096ce603dce21f95039358e922d571564b1a4420f6dfd97",
+   "ava_shift_all.py": "692d7e669448aa75e0fa4d841b034acfed5840ed6b9b2cc0beba5d66d5d96a37",
+   "ava_shift_rescore.py": "14eafe35f76be1909f6c5a6999438030dd415598c3f5dbb31f2530cf3ce048e6",
+   "build_audit.py": "6c72a59901711744ba17d4d7414fd40b8aca4b0cd6593961d722c3a625c2abf1",
+   "build_evidence.py": "65992736513a71af5ebe758ca833284bc9f72a5b2c9a41b06d9730392239be53",
+   "build_reaudit.py": "660e22b9966cb50fe70a687e87122887d5b696d8290c547e08d782802b82fccc",
+   "channel_path_check.py": "170d2b016fdb23d58b8681513ee620c693515683c5dbce2063a8a771b5a0f771",
+   "ckpt_inspect.py": "7802485fefe512c131e955a846cc012492fef136fd7b721b9a94a8dcf284b633",
+   "html_text.py": "adae504a61f707cd128daf6812474ed14cac001887be06c690ec4388e6e3977e",
+   "make_cfg.py": "9c07abc7b7293ffaaec62ddc30279b98fb54a50e2e9c00bcea2b926104755fe3",
+   "make_cfg_pass.py": "8ab71838c15055fa2ae7e71f11bfb119baf3f7f287d8fe939c88241aada3bbc1",
+   "make_conclusions.py": "b15a7c3437ebe52a318df07854ad8df08a3f38efb9e8bf2976f794b893729848",
+   "make_statements.py": "72efbb0014ee585adc14dd1fa48fc47010cac08ee5c3b1116ead7ea063223060",
+   "msdwild_rescore.py": "63b96e81f867dfb70abc4fe8e4dd1e63bc66e61b6c9f21b69ab7926d37ea32cb",
+   "optimize_rescore.py": "d9da385780871fdf5f641ba71d7be5577f7795c3e3f2e9a265c6b6907a314843",
+   "pq_dump_out.py": "cfa9dfb2eed163d0f9bc96be969f0c6c6500110eb48b48ac252dba75192b2cb6",
+   "pq_dump_small.py": "8678d6c328002ed042779f8fa768dd90b45f1b278549588596012f81498f75c1",
+   "pq_local_dump.py": "5720720d1fe9e12f8cc380cd6d5e684e472b739a73d308d77690f58b663e76e6",
+   "ref_compare.py": "3911da699f8140e03b8781b28a260fa7349752d3766003d548e006bb8d82f870",
+   "safe_ckpt.py": "a402cf2e2235d904feea8de1b96c0eede32b29c8ca353cad85e08129221cf819",
+   "vox_shift.py": "905e2b9cb8cf6387881fae23430b2adf5984c7ff299d2a72b5cef5ff309340e5",
+   "wave_check.py": "a1ed316eb19ef8125037b6c519bc8df105a95aeb6085250c98fdd4867045d07e"
+  },
+  "work": {
+   "cmp_callhome.json": "de291416b594408ea37c03106ca00017bb2abac1516817554fd51572de6bae7b",
+   "wave_ava_r2_nine.json": "97532dc9790b7f9a5dd4591e11375f2dfc66598e40549f3c09139a3315c7b0bc",
+   "wave_ava_rules.json": "f582032ca737462e2c76dbf1b45fa6ef65609c6dd3ac4c99386545030c6f1c13"
+  }
+ },
+ "network_note": "Besides GitHub, Hugging Face, arXiv and Zenodo, this re-audit read the licensors' public catalogue pages linked from the model card (catalog.ldc.upenn.edu, catalogue.elra.info, islrn.org, ego4d-data.org, dihardchallenge.github.io, pyannote.ai) and downloaded three AVA videos from the corpus's official host s3.amazonaws.com/ava-dataset. Only plain GET requests were sent.",
+ "purpose": "Re-audit of blocked and unexplained conditions of pyannote Community-1 and DiariZen: which asset is missing, of which class, and what unblocks it.",
+ "unblockable_now": {
+  "community-27fdb75882f746ef": {
+   "class": "R",
+   "commands": [
+    "for v in 1j20qq1JyX4.mp4 2qQs3Y9OJX0.mkv 4ZpjKfu6Cl8.mkv 5milLu-6bWI.mp4 7YpF6DntOYw.mkv BCiuXAuCKAU.mp4 HKjR70GCRPE.mp4 IKdBLciu_-A.mp4 IzvOYVMltkI.mp4 KHHgQ_Pe4cI.mkv PmElx9ZVByw.mp4 UrsCy6qIGoo.mkv a5mEmM6w_ks.mkv kMy-6RtoOVU.mkv qrkff49p4E4.mp4 yn9WN9lsHRE.mkv zC5Fh2tTS1U.mp4 zR725veL-DI.mkv; do curl --interface wlp9s0 -L -o VIDEOS/$v https://s3.amazonaws.com/ava-dataset/trainval/$v; for k in 1 2 3; do ffmpeg -nostdin -v error -i VIDEOS/$v -ss $((600+300*k)) -t 300 -vn -ac 1 -ar 16000 OUT/${v%.*}_c_0$k.wav; done; done",
+    ".artifacts/env/community/bin/python -I <scratchpad>/community/scripts/wave_check.py <scratchpad>/community/dl_ckpt/pretrained_epoch109.ckpt <scratchpad>/community/dl_out_ava_avd <config naming OUT/{uri}.wav> <result.json>"
+   ]
+  }
+ }
+}

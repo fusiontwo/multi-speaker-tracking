@@ -1,0 +1,109 @@
+{
+ "threads": 4,
+ "step": 0,
+ "seeds": [
+  200400000,
+  200400001,
+  200400002,
+  200400003,
+  200400004
+ ],
+ "first_differing_leaf": [
+  null,
+  [
+   75,
+   "downsamples.3.blocks.0.block1.activation",
+   "SiLU",
+   [
+    2,
+    1024,
+    8
+   ],
+   true
+  ],
+  null,
+  [
+   80,
+   "downsamples.3.blocks.0.block2.activation",
+   "SiLU",
+   [
+    2,
+    1024,
+    8
+   ],
+   true
+  ],
+  [
+   222,
+   "upsamples.1.blocks.0.block1.activation",
+   "SiLU",
+   [
+    2,
+    2048,
+    4
+   ],
+   true
+  ]
+ ],
+ "origins": {
+  "SiLU|trial1": 2,
+  "SiLU|trial3": 2,
+  "SiLU|trial4": 2
+ },
+ "leaf_calls": {
+  "LearnedPositionalEmbedding": 1,
+  "Linear": 55,
+  "GELU": 9,
+  "GroupNorm": 62,
+  "SiLU": 93,
+  "Conv1d": 97,
+  "Identity": 14,
+  "LayerNorm": 14,
+  "LayerNorm1d": 12,
+  "ConvTranspose1d": 6
+ },
+ "pieces": {
+  "FCP images, fixed filter": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "FCP filter, fixed filter": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "FCP images, re-estimated filter": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "FCP filter, re-estimated filter": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "reference-channel gradient (model forward+backward)": [
+   true,
+   false,
+   true,
+   false,
+   false
+  ],
+  "  max abs / max |gradient|": [
+   "0.00e+00/1.84e-01",
+   "2.98e-07/1.50e+00",
+   "0.00e+00/1.45e+00",
+   "2.98e-07/1.21e+00",
+   "4.77e-07/2.25e+00"
+  ]
+ }
+}

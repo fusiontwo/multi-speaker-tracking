@@ -673,3 +673,48 @@ CUDA_VISIBLE_DEVICES='' "$r/env/moss/bin/python" tools/verify_moss_meeting_turn_
 CUDA_VISIBLE_DEVICES='' "$r/env/moss/bin/python" tools/verify_moss_meeting_turn_order.py
 python tools/verify_moss_podcast_terminal_pair.py --observed-through 15
 ```
+
+ArrayDPS 400단계의 기존 실행과 Dixtral 저자 지정 환경의 원음 1,024쌍은 다음 명령으로 검증했다.
+
+```bash
+r=$(realpath .artifacts)
+export CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+"$r/env/arraydps-gpu/bin/python" tools/profile_arraydps_runs.py
+"$r/env/dixtral-gpu/bin/python" tools/verify_dixtral_lsmix_references.py --count 1024 --pinned-runtime
+```
+
+## 2026-11-28 야간 실행 명령
+
+`r=$(realpath .artifacts)` 기준이다. GPU 주 작업은 `$r/large-gpu.lock`으로 직렬화되고, 보조 GPU 작업은 한 번에 하나만 실행한다(RTX 5080 16 GB에서 Dixtral 9.6 GB와 보조 작업 두 개를 겹치면 메모리가 부족하다).
+
+```bash
+# 독립 환경 화자 분할 반복(GPU 재개): DiariZen v2 NOTSOFAR·VoxConverse, Community-1 VoxConverse, AISHELL-4 고정 시드 변환
+bash recipes/night_side_diar.sh diarizen-nsf        # → python tools/results.py --model diarizen
+bash recipes/night_side_diar.sh diarizen-vox
+bash recipes/night_side_diar.sh community-vox       # → python tools/results.py --model community
+for j in aishell-r-base-a aishell-r-base-b aishell-r-v2-a aishell-r-v2-b; do bash recipes/night_side_diar.sh $j; done
+
+# LS-EEND: 공식 test 출력값(100 ms)과 배포 metrics.py(10 ms) 재채점, 두 환경
+"$r/env/lseend/bin/python" -I -B tools/lseend_frame_rescore.py test --out evidence/inputs/lseend-frame-rescore-test-primary.json
+LSEEND_OVERLAY=lseend-independent-lightning-overlay "$r/env/lseend-independent/bin/python" -I -B tools/lseend_frame_rescore.py test \
+    --run 'lseend-native-independent-{split}' --out evidence/inputs/lseend-frame-rescore-test-independent.json   # dev도 동일
+python tools/results.py --model lseend
+
+# Dixtral Table 3, PyTorch 2.10 고정 런타임: 환경 A 순서, 환경 B는 A가 허용 오차 안일 때만 시작
+python -u tools/run_dixtral_asr.py --pinned-runtime ami-sdm lsmix-2 nsf lsmix-3
+python -u tools/night_dixtral_b.py ami-sdm lsmix-2 nsf lsmix-3
+python tools/results.py --model dixtral
+
+# MOSS Podcast 종료 위치 통제(앞 600초 제거, 나머지 설정 동일)
+flock "$r/large-gpu.lock" python recipes/scheduled_gpu.py "$r/env/moss/bin/python" -u recipes/moss.py \
+    "$r/outputs/moss-podcast-token-budget-control/val_000000_from600s.wav" \
+    "$r/outputs/moss-podcast-token-budget-control/val_000000_from600s.json" --max-new-tokens 65536
+
+# Community-1 AliMeeting 한 회의의 dither 민감도(CPU)
+"$r/env/community/bin/python" tools/community_ali_perturbation.py "$r/outputs/community-ali-dither-sensitivity" none 0 1 2 3 4 5 6 7
+
+# 네 단계 상태표, 공통 화자 분할 평가와 채점기 교차 검증(모델 추론 없음)
+python tools/status_levels.py
+"$r/env/community/bin/python" research_baseline/diarization_benchmark.py --workers 8
+"$r/env/community/bin/python" research_baseline/crosscheck_scorer.py
+```

@@ -1,0 +1,29 @@
+{
+  "answer": "No: the wheel is compiled for sm_50-sm_90; the RTX 5080 is compute capability 12.0 and every CUDA kernel fails with \"no kernel image is available for execution on the device\". GPU inference therefore needs a newer torch; equivalence with the release environment can only be shown on CPU (tools: diarizen official environment check, torch 2.1.1+cpu).",
+  "environment": {
+    "index": "https://download.pytorch.org/whl/cu121",
+    "python_torch_cuda": "2.1.1+cu121 12.1 3.10.22",
+    "venv": "scratch, CUDA wheel only"
+  },
+  "gpu": "NVIDIA GeForce RTX 5080, 580.178.04, 12.0",
+  "log_sha256": "58e45b101b9967c9fb0cb4cdd4520fe9aa66e73bd1ba27b66978e5d79e9267be",
+  "probe_log": [
+    "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/diarizen-gpu-probe/venv/lib/python3.10/site-packages/torch/nn/modules/transformer.py:20: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:84.)",
+    "  device: torch.device = torch.device(torch._C._get_default_device()),  # torch.device('cpu'),",
+    "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/diarizen-gpu-probe/venv/lib/python3.10/site-packages/torch/cuda/__init__.py:215: UserWarning: ",
+    "NVIDIA GeForce RTX 5080 with CUDA capability sm_120 is not compatible with the current PyTorch installation.",
+    "The current PyTorch install supports CUDA capabilities sm_50 sm_60 sm_70 sm_75 sm_80 sm_86 sm_90.",
+    "If you want to use the NVIDIA GeForce RTX 5080 GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/",
+    "",
+    "  warnings.warn(",
+    "python 3.10.22 torch 2.1.1+cu121 cuda build 12.1",
+    "cuda available True",
+    "compiled archs ['sm_50', 'sm_60', 'sm_70', 'sm_75', 'sm_80', 'sm_86', 'sm_90']",
+    "device NVIDIA GeForce RTX 5080 (12, 0)",
+    "kernel failed: RuntimeError CUDA error: no kernel image is available for execution on the device",
+    "CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.",
+    "For debugging consider passing CUDA_LAUNCH_BLOCKING=1.",
+    "Compile with `TORCH_USE_CUDA_DSA` to enable device-side"
+  ],
+  "question": "Can the DiariZen release environment (README.md:8-13: Python 3.10, torch==2.1.1 from the CUDA 12.1 index) run on this GPU?"
+}

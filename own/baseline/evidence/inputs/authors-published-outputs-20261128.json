@@ -1,0 +1,1159 @@
+{
+ "date": "2026-11-28",
+ "diarizen": {
+  "found_for_older_models": {
+   "cross_model_against_our_s80_md_outputs": {
+    "lines": [
+     "diarizen-gpu-batch4-sdm    vs wavlm_updated_conformer AMI        files=16 exact_rttm=0 spk_count_agree=7 DER(ours-theirs) mean=-3.50 min=-7.71 max=+1.07 | first EN2002a: ours 17.12 theirs 24.53 turns 802/765 spk 4/5",
+     "diarizen-alimeeting        vs wavlm_updated_conformer AliMeeting files=20 exact_rttm=0 spk_count_agree=11 DER(ours-theirs) mean=-4.13 min=-23.82 max=+0.71 | first R8002_M8002_MS802: ours 12.59 theirs 17.13 turns 949/874 spk 4/5",
+     "diarizen-aishell4-sox      vs wavlm_updated_conformer AISHELL4   files=20 exact_rttm=0 spk_count_agree=14 DER(ours-theirs) mean=-2.51 min=-5.78 max=-0.48 | first L_R003S01C02: ours 12.66 theirs 15.07 turns 551/474 spk 6/6",
+     "diarizen-v2-sdm            vs wavlm_updated_conformer AMI        files=16 exact_rttm=0 spk_count_agree=5 DER(ours-theirs) mean=-3.50 min=-8.92 max=+0.77 | first EN2002a: ours 17.46 theirs 24.53 turns 944/765 spk 4/5",
+     "diarizen-v2-alimeeting     vs wavlm_updated_conformer AliMeeting files=20 exact_rttm=0 spk_count_agree=9 DER(ours-theirs) mean=-5.39 min=-25.08 max=-0.12 | first R8002_M8002_MS802: ours 11.27 theirs 17.13 turns 988/874 spk 4/5",
+     "diarizen-v2-aishell4-sox   vs wavlm_updated_conformer AISHELL4   files=20 exact_rttm=0 spk_count_agree=14 DER(ours-theirs) mean=-2.32 min=-5.60 max=+1.75 | first L_R003S01C02: ours 12.35 theirs 15.07 turns 530/474 spk 6/6"
+    ],
+    "note": "different models (2024 wavlm_updated_conformer vs released s80-md v1/v2): not a reproduction test, only shows no shared output"
+   },
+   "scoring_check": {
+    "exact_cells": 5192,
+    "max_abs_DER_diff": 0.0,
+    "mismatched_cells": 0,
+    "overall_DER_author_vs_ours": {
+     "fbank_conformer/AISHELL4/collar0": [
+      "13.02",
+      "13.02"
+     ],
+     "fbank_conformer/AISHELL4/collar0.25": [
+      "7.15",
+      "7.15"
+     ],
+     "fbank_conformer/AMI/collar0": [
+      "21.74",
+      "21.74"
+     ],
+     "fbank_conformer/AMI/collar0.25": [
+      "14.43",
+      "14.43"
+     ],
+     "fbank_conformer/AliMeeting/collar0": [
+      "22.73",
+      "22.73"
+     ],
+     "fbank_conformer/AliMeeting/collar0.25": [
+      "13.46",
+      "13.46"
+     ],
+     "pyannote_baseline/AISHELL4/collar0": [
+      "14.42",
+      "14.42"
+     ],
+     "pyannote_baseline/AISHELL4/collar0.25": [
+      "8.08",
+      "8.08"
+     ],
+     "pyannote_baseline/AMI/collar0": [
+      "22.45",
+      "22.45"
+     ],
+     "pyannote_baseline/AMI/collar0.25": [
+      "14.59",
+      "14.59"
+     ],
+     "pyannote_baseline/AliMeeting/collar0": [
+      "25.11",
+      "25.11"
+     ],
+     "pyannote_baseline/AliMeeting/collar0.25": [
+      "15.44",
+      "15.44"
+     ],
+     "wavlm_frozen_conformer/AISHELL4/collar0": [
+      "12.54",
+      "12.54"
+     ],
+     "wavlm_frozen_conformer/AISHELL4/collar0.25": [
+      "6.57",
+      "6.57"
+     ],
+     "wavlm_frozen_conformer/AMI/collar0": [
+      "19.14",
+      "19.14"
+     ],
+     "wavlm_frozen_conformer/AMI/collar0.25": [
+      "12.49",
+      "12.49"
+     ],
+     "wavlm_frozen_conformer/AliMeeting/collar0": [
+      "20.27",
+      "20.27"
+     ],
+     "wavlm_frozen_conformer/AliMeeting/collar0.25": [
+      "11.75",
+      "11.75"
+     ],
+     "wavlm_updated_conformer/AISHELL4/collar0": [
+      "12.37",
+      "12.37"
+     ],
+     "wavlm_updated_conformer/AISHELL4/collar0.25": [
+      "6.39",
+      "6.39"
+     ],
+     "wavlm_updated_conformer/AMI/collar0": [
+      "17.50",
+      "17.50"
+     ],
+     "wavlm_updated_conformer/AMI/collar0.25": [
+      "11.29",
+      "11.29"
+     ],
+     "wavlm_updated_conformer/AliMeeting/collar0": [
+      "17.26",
+      "17.26"
+     ],
+     "wavlm_updated_conformer/AliMeeting/collar0.25": [
+      "8.87",
+      "8.87"
+     ]
+    },
+    "per_file_rows": 448,
+    "statement": "all 224 author RTTMs re-scored with our scorer (.artifacts/src/diarizen/dscore/score.py) and our references (test/{AMI,AISHELL4,AliMeeting}/rttm, unchanged since commit 0d1b9012), no UEM, collars 0 and 0.25 as in the authors' run_stage.sh: every cell equal",
+    "tables": 24
+   },
+   "what": "author system RTTMs (224) and per-file dscore tables (24) of the four ICASSP-2025 systems of arXiv 2409.09408 (pyannote_baseline, fbank_conformer, wavlm_frozen_conformer, wavlm_updated_conformer) on AMI, AliMeeting and AISHELL-4 test",
+   "where": "BUTSpeechFIT/DiariZen commit 8f8e3977 (2024-09-14), deleted in 1b791f2e (2024-09-17); not on main or develop"
+  },
+  "places_checked": {
+   "arxiv_sources": "2409.09408 v1-v3, 2505.24111 v1, 2506.18623 v1-v3: tex, bib, figures only",
+   "github_BUTSpeechFIT/AMI-diarization-setup@2509d893": "references only (lists, labs, rttms, uems)",
+   "github_BUTSpeechFIT/DiariZen": "111 commits on main 844f5555 and develop 822a2b8d, no tags, 0 releases; issues searched 'rttm' (#3, #11, #37) and 'DER' (#1, #6, #7): overall numbers only; PRs #10-#46: no outputs",
+   "github_other_BUTSpeechFIT_repos": "61 repos; HEAD trees of 15 relevant ones (DiCoW, TS-ASR-Whisper, SOT-DiCoW, Pandemonium, DiCoP, Dixtral, ...): scripts that run DiariZen, no DiariZen RTTMs (DiaPer and VBx RTTMs are their own systems)",
+   "hf_BUT-FIT/diarizen-wavlm-large-s80-md": {
+    "content": "weights, config, README, plda only; discussions #1-6 (bot safetensors PRs, #5 state-dict mismatch)",
+    "revisions": [
+     "6285693ddd5b38e8229acb93f864f3d04a82bee1",
+     "f64f2de8fcbe44639908d46b4824ecfd254a7129",
+     "6129a50a4b5eb6ab5a93e375afc2d613c9052c5e",
+     "a9b1b0e7974d96dcfd63af417e9da7ad8714040f",
+     "a67e6bacd66f50cea5c44bed193d5826ff452b1f",
+     "75f8b09dbe60a898a54a2044342ca6089e44259a",
+     "7030f2c7fe847c49b2390511bb4c3f8b90dbc022",
+     "6eed774357c96b052b01a0bdb7309f1e430beb2d",
+     "65a00e32d5d4c172afa97217f2626980b68ff829",
+     "0eeef3f7d56cf4725f06dc6247caa903976fed20",
+     "552f140c263acba532dd07379ab0a21f7f218c4b",
+     "a55d5835e401833daffccd62f7677a8f0cd6cb16",
+     "967688a4ada8eddb707d75d80e1b72aa5b342a38",
+     "a3d6bd38d3ba4f952c2a95970265f5d66e2d48cd",
+     "735fbffda66cee1d36c824a953390f02b02b7116",
+     "697d955b920962af5222389ac6158407a73d2807",
+     "5f93079b8ed44308e4acde08281a6d3f9a479261",
+     "6928a4bf5ca9f7e7da5c8cf3f5c33cea45269102",
+     "8393d51d9f2f3b07829e76bf0c150cff93b2e2a7",
+     "ec909636037371a77cbc839801866a96af8cd674",
+     "563ea649c3cec998dea3424101c390bd39490183",
+     "50167e9a5243663ff51777823ff7d53da7b87166",
+     "0765b3200e28af7aee5da0713b6075b736102e93",
+     "4d621ac18563daf7dd331013f7698af4f6a44a15",
+     "b2835949f7e07098b0871d138d4f8b17182d2762",
+     "fa68ee044400f20f7dba3f755c5d15f2a150c351",
+     "97ff5461351b61b1ba3e713b125d58d257e3e5dd",
+     "5b96a1b934dae60b25396f280c5d7d1b4a8789f8",
+     "d54f391d75c55f1e0167fe9ec51176774bec5e02",
+     "bb97a1a74e37ab398177e4858ac6b3f90a9e4435",
+     "605739487e1045ed6f8952a714fcb1ab7ba8286a"
+    ]
+   },
+   "hf_BUT-FIT/diarizen-wavlm-large-s80-md-v2": {
+    "content": "weights, config, README, plda only; discussions #1-2",
+    "revisions": [
+     "027b3e221b9d81dce2be794084f1dbd3ba2da403",
+     "498fda8a86697a00304ccc2188112ab63b1d96e0",
+     "f27b9ffbedcf422856d104ecee9b94be37ea578e",
+     "b7304fbbfb6a4041b2a4215733037e3a8c1620f4",
+     "fb32ed8ac35d18dedc1214c33673ce3cdfe631a1"
+    ]
+   },
+   "hf_other_BUT-FIT_diarizen_repos": "meeting-base, wavlm-base-s80-md, large-s80-md-origin, large-s80-mlc at every revision: weights only; BUT-FIT 11 HF datasets (no diarization), 1 space (EMMA_leaderboard)"
+  },
+  "verdict": "NOT FOUND for BUT-FIT/diarizen-wavlm-large-s80-md and -md-v2: no author per-recording output for either released checkpoint is public"
+ },
+ "dicow_dixtral_emma": {
+  "closest_public_author_outputs_not_comparable": {
+   "what": "per-recording cpWER and hypotheses of the Mistral API model 'voxtral-mini-2602' (field model in ami-sdm_cutset_test_voxtral_results.json), for AMI SDM (16 recordings, overall cpWER 0.42281), NOTSOFAR-1 eval-small, LibriSpeechMix 1/2/3mix, DiPCo, Mixer6 - a baseline, not Dixtral_QA and not DiCoW, so no per-recording comparison with our Dixtral or DiCoW hypotheses is possible",
+   "where": "github.com/BUTSpeechFIT/TS-ASR-Whisper branch dixtral, folder voxtral_output/ (commits 0c3c055c4596 'voxtral transcribe mini outputs', 0edcad32f8cf), tree sha b5cb7313ff1e719bdf277e8c86d9b2e7e0c61e4d"
+  },
+  "github_trees_searched": {
+   "BUTSpeechFIT/TS-ASR-Whisper branches": [
+    "JSALT25_demo",
+    "cs",
+    "dixtral",
+    "main",
+    "more_data",
+    "se_dicow",
+    "sot_dicow",
+    "v1"
+   ],
+   "other repos": [
+    "BUTSpeechFIT/Dixtral",
+    "BUTSpeechFIT/DiCoW",
+    "BUTSpeechFIT/SOT-DiCoW",
+    "BUTSpeechFIT/CHiME-8_NOTSOFAR-1"
+   ],
+   "query": "path matches hyp|.stm|seglst|result|wer|emma|.ctm|tcp",
+   "releases_TS-ASR-Whisper": "none"
+  },
+  "hf_datasets_author_BUT-FIT": [
+   "BUT-FIT/BUT-LCC",
+   "BUT-FIT/OARelatedWork",
+   "BUT-FIT/adult_content_classifier_dataset",
+   "BUT-FIT/ReCzechSum-QueryBased",
+   "BUT-FIT/CzechCitedSummarization",
+   "BUT-FIT/CzechSingleDocumentSummarization",
+   "BUT-FIT/CzechTopicwiseSummarization",
+   "BUT-FIT/FLiP-data",
+   "BUT-FIT/OARelatedWorkMetaEval",
+   "BUT-FIT/orca-audio-qa-annotations",
+   "BUT-FIT/YODAS-2-MT"
+  ],
+  "hf_model_repos": {
+   "BUT-FIT/DiCoW_v3_3": {
+    "files_at_any_revision": [
+     ".gitattributes",
+     "DiCoW_v3_3.png",
+     "FDDT.py",
+     "README.md",
+     "added_tokens.json",
+     "config.json",
+     "config.py",
+     "decoding.py",
+     "encoder.py",
+     "generation.py",
+     "generation_config.json",
+     "layers.py",
+     "merges.txt",
+     "model.safetensors",
+     "modeling_dicow.py",
+     "normalizer.json",
+     "preprocessor_config.json",
+     "special_tokens_map.json",
+     "tokenizer.json",
+     "tokenizer_config.json",
+     "utils.py",
+     "vocab.json"
+    ],
+    "revisions_checked": [
+     "c34b64d9a9c5148c65fd355bb188d60343a6b44f",
+     "0aba92c5abdd8f141c4ae59acf3dbd0885f942a2",
+     "a9854f9ceb84137c6b726e60971b9a73cff9b1c4",
+     "036f684d80115bf7030320fe15e81e887c8686b9",
+     "93c26633d87bd3e814dcf5287f13defb94cb9ccd",
+     "b7eebc0a2ad14b61cda2c219cd3e5ac350c12b0f",
+     "f4434da46d30af48139db548d2b8653c71d4aa41",
+     "9297bbbeee9866dde084e921387dbe3a8153a6fa",
+     "e33ca691831637ed712b79af285fdbd9ddad57d7",
+     "d88d4af6ab373f5857edeb0a10b6216df78c907d",
+     "7f1b6ba9040d6edefd49984c4f51d3c8fcad626e",
+     "4d390d82f5275c9907150324c04d7109dd2ac8e0"
+    ]
+   },
+   "BUT-FIT/Dixtral_QA": {
+    "files_at_any_revision": [
+     ".gitattributes",
+     "README.md",
+     "config.json",
+     "configuration_dixtral.py",
+     "generation_config.json",
+     "model-00001-of-00002.safetensors",
+     "model-00002-of-00002.safetensors",
+     "model.safetensors.index.json",
+     "modeling_dixtral.py",
+     "preprocessor_config.json",
+     "tekken.json"
+    ],
+    "revisions_checked": [
+     "83d1ee5649097e4b6c0bd711080aa0cabadd96db",
+     "de1b791cbd10026e6345d1a48acdb39795b6c3ab",
+     "8a174d6bd1623ec58553a9c6319e80e35c85f35e",
+     "41554075aa2b2e645d2c255a9ad3ee6997c6c3b5",
+     "8ec8aa736babe816f3a67e12dac887411d068c33"
+    ]
+   }
+  },
+  "hf_spaces_author_BUT-FIT": [
+   "BUT-FIT/EMMA_leaderboard"
+  ],
+  "leaderboard": "https://huggingface.co/spaces/BUT-FIT/EMMA_leaderboard (linked from TS-ASR-Whisper README line 223)",
+  "leaderboard_storage": "leaderboard_server.py: _save_hypothesis_file writes <task>_<submitted_by>_<model_id>_hyp.json into local_leaderboard_path ('submissions'); commit a6775987dd 'Leaderboard path fix to persistent storage' moved it to the Space's private persistent storage; app.py exposes only an upload gr.File, no download",
+  "live_leaderboard_default_table_2026-11-28": [
+   {
+    "headers": [
+     "Model ID",
+     "Submitted by",
+     "libri3mix_both",
+     "libri2mix_both",
+     "ami-sdm",
+     "libri2mix_clean",
+     "librispeechmix_test-clean-3mix",
+     "libri3mix_clean",
+     "librispeechmix_test-clean-2mix",
+     "notsofar1-small-sdm",
+     "librispeechmix_test-clean-1mix",
+     "ami-ihm-mix"
+    ],
+    "rows": [
+     [
+      "tion: underline;text-decoration-style: dotted;\">SE-DiCoW</a>",
+      "AlexP",
+      21.83,
+      8.43,
+      14.14,
+      3.15,
+      3.28,
+      11.68,
+      2.21,
+      15.4,
+      1.73,
+      10.99
+     ]
+    ]
+   }
+  ],
+  "space_files_at_any_revision_outside_references_and_txt_norm": [
+   "README.md",
+   "app.py",
+   "content.py",
+   "leaderboard_server.py",
+   "prepare_gt.sh",
+   "requirements.txt",
+   "tasks_metadata.json",
+   "utils.py"
+  ],
+  "space_reference_files_at_any_revision": [
+   "references/hidden/AMI-sdm_test.json",
+   "references/hidden/Libri2Mix_test-both.json",
+   "references/hidden/Libri2Mix_test-clean.json",
+   "references/hidden/NOTSOFAR-1_eval-small.json",
+   "references/multi_channel_gt_diar/aishell4.json",
+   "references/multi_channel_gt_diar/alimeeting.json",
+   "references/multi_channel_gt_diar/ami-mdm.json",
+   "references/multi_channel_gt_diar/chime6-mdm.json",
+   "references/multi_channel_gt_diar/notsofar1-small-mdm.json",
+   "references/multi_channel_real_diar/aishell4.json",
+   "references/multi_channel_real_diar/alimeeting.json",
+   "references/multi_channel_real_diar/ami-mdm.json",
+   "references/multi_channel_real_diar/chime6-mdm.json",
+   "references/multi_channel_real_diar/notsofar1-small-mdm.json",
+   "references/single_channel_GT/AMI-sdm_test.json",
+   "references/single_channel_GT/Libri2Mix_test-both.json",
+   "references/single_channel_GT/NOTSOFAR-1_eval-small.json",
+   "references/single_channel_gt/AMI-sdm_test.json",
+   "references/single_channel_gt/Libri2Mix_test-both.json",
+   "references/single_channel_gt/Libri2Mix_test-clean.json",
+   "references/single_channel_gt/NOTSOFAR-1_eval-small.json",
+   "references/single_channel_gt2/AMI-sdm_test.json",
+   "references/single_channel_gt2/Libri2Mix_test-both.json",
+   "references/single_channel_gt2/NOTSOFAR-1_eval-small.json",
+   "references/single_channel_gt_diar/ami-ihm-mix.json",
+   "references/single_channel_gt_diar/ami-sdm.json",
+   "references/single_channel_gt_diar/libri2mix_both.json",
+   "references/single_channel_gt_diar/libri2mix_clean.json",
+   "references/single_channel_gt_diar/libri3mix_both.json",
+   "references/single_channel_gt_diar/libri3mix_clean.json",
+   "references/single_channel_gt_diar/librispeechmix_test-clean-1mix.json",
+   "references/single_channel_gt_diar/librispeechmix_test-clean-2mix.json",
+   "references/single_channel_gt_diar/librispeechmix_test-clean-3mix.json",
+   "references/single_channel_gt_diar/notsofar1-small-sdm.json",
+   "references/single_channel_real_diar/ami-ihm-mix.json",
+   "references/single_channel_real_diar/ami-sdm.json",
+   "references/single_channel_real_diar/libri2mix_both.json",
+   "references/single_channel_real_diar/libri2mix_clean.json",
+   "references/single_channel_real_diar/libri3mix_both.json",
+   "references/single_channel_real_diar/libri3mix_clean.json",
+   "references/single_channel_real_diar/librispeechmix_test-clean-1mix.json",
+   "references/single_channel_real_diar/librispeechmix_test-clean-2mix.json",
+   "references/single_channel_real_diar/librispeechmix_test-clean-3mix.json",
+   "references/single_channel_real_diar/notsofar1-small-sdm.json"
+  ],
+  "space_revisions_checked": [
+   "8a0516cc6b07376dd40dfdf79f1903c3fe9d556a",
+   "05da2b0f3b5bd655123ebf5e8140f63d92fa9bcc",
+   "f750f0ac30cdb4c65a7985cee8b584a8c1225a27",
+   "cef76be185fb140ebcdcc3624d7e32ae93685738",
+   "bbea94af4e1e9c371ab7190e77cf18020dcf2ce7",
+   "af78fa420638e366f41a3bedc9de94fcb4017ffe",
+   "a915bbb5943e43e08e7c386c8aba590e70d78cf7",
+   "9c945478d55c9b68795a8836652b86302f452130",
+   "236b98b6a9f529471860c190182d8996e20b4407",
+   "dc9f70d555d0df6033d8ec02ff175e85dde0f73e",
+   "5ef16a9865828a650de7ec85e5610526da37a790",
+   "bf8f7469f435babd24a9f60b79a592d311ed5ed8",
+   "6f2d31803f47a3ac27d8368957f9d4f170811e43",
+   "6e7cdcbbf9808a9f8dca60e716030590ec012a7e",
+   "a842516325370858b7887fc65f927db5ee62e796",
+   "98082f4424de45482696330c6de239e38915b6f4",
+   "626f450142a99545c09a25cdb040e8a6efd86456",
+   "7f7f709a117653d2b4138f053141b14b73ea093c",
+   "a6775987dd24bb0ab4d9a1ea36bf3d2d28ac6cc9",
+   "7fc9a28768c1fd09c0008ac0f48f7f94d178980e",
+   "84a47e4b48fb6e808a625d6344f982a47d471339",
+   "7f9015ec49947c955e28ac98d1981a85fd163c84",
+   "4b86b2a7ecc929a2cc5c1da64e7e34a56c6e9bac",
+   "fe98ff04d89ae093677734a4b165317a237c2202",
+   "2c1d6a4afc837413b824ce179b1369111e412c14",
+   "d5a2a4f702f8149b56ba0bad04781757d6f31a55",
+   "b9a029f540ea3bd8d58968bd8e132f8e44caabcb",
+   "2f051b2c9bd40e84364fe65c0a6eae53153a7054",
+   "713210c480eaef30823de73973730e78c67ff86f",
+   "518e529b927a5db9344489c772ebce308c24a480",
+   "b19aff6386de68fbe4a7fc9910868af741737970",
+   "3c013815cb1f50f0b37508cf1c35aedace378494",
+   "d36cc05184e8610afd1cc79a7f649f6f5a5af3a0",
+   "7639fd574b06025c69ab3d40024c79b7c51ebc74",
+   "4e05675827a68d902029c0c484fef102600861b6",
+   "8ebb1b83146b32a6acc26d64474ae982940294e0",
+   "ab23637af170e5956130c9f4c14a20d6e02eb42d",
+   "5a810bf6d47d4f2062bfa7640c10b6968dea8500",
+   "3e5dbaef5ca8486884fcbe85b0c22db223f5189f",
+   "af06d4941f004804f23f7e5c5a9bd14cb35b6f39",
+   "9f2e90ddc1504f3602e7355c407ad3d3ad929484",
+   "98467fffee82caf8c172fd4bdc67f12b1a201e6a",
+   "3c888b097cd2e54fed34fbfe4dbde3f039318da2",
+   "3393b196dccd0a890bf58790e0f21ae37e0e35f3",
+   "c2f6fef2ed4c5678b5d60be776e3ab76546c9997",
+   "034cbdf88dba4ebde027aeab6233c337e630ab29",
+   "7da0d34997176ae8bfca8a3e9855eedef6665fb4",
+   "a8e916f975085d6124667b53b0a74e352a514c06",
+   "605b3ecaa7341a01f96cec41ca3301017d3533a4"
+  ],
+  "verdict": "NOT FOUND: no author-submitted per-recording hypothesis file for DiCoW v3.3 or Dixtral is public"
+ },
+ "inputs_sha256": {
+  ".artifacts/data/voxconverse/published-wav/verified.json": "54c35b9d640a702ea3789e20c1061821bd7a3439faac02d6eb4d7287f5d8f8f7",
+  ".artifacts/src/plaquet-datasets-pyannote/voxconverse/download.sh": "89f995a584cddc28e3400717a9ad29bb0d9b6cb381d933209171529721b99c54",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/dl_meta_aishell/meta.yaml": "3b0158447fd353b35bd35b7b3bc507292156794b1f2b4d9dde2a87b4e4952ec0",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/dl_meta_alimeeting/meta.yaml": "00b151570670b90571d1892f3835b44603929fb3a1738c6b52a6712c832e185b",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/dl_meta_ami/meta.yaml": "0303e88704e8409dce2c74562edf3e33f99f03d4823d00d362c55d570fe6d52e",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/dl_meta_ami_sdm/meta.yaml": "2916d4f337e318356fbf762f449ebee81accf5a255feddc1be5dc6a916715f69",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/dl_meta_ava_avd/meta.yaml": "f46b73e78cd6638c77174874ab36cf5e76eb8db04756a7fc790c5d931c6d4cff",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/dl_meta_msdwild/meta.yaml": "9948104532e76aaffb37c4e0c4bb4591e496e050638e2f3441c7ff2cd06a8010",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/dl_meta_ramc/meta.yaml": "6fb1239c9374396ce970cd6d7708ba0270763f874e078c70f9f1d261d4033702",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/dl_meta_voxconverse/meta.yaml": "1a22b01c3e25b625ed61d6684d36f507ef297eb202d8ed6846f4101bcce40078",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/dl_sel_voxconverse/out_sel.json": "d47551dbded8909b9ea53e0c7a88c1fe10e1ca6a55f0439f39a613aeb465439e",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/dl_sel_voxconverse/out_sel.npz": "d820d6873fbb8215cb1c4c599be2af7a1c7ff5cc291083c754cf9505d9f9a6e4",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/scripts/safe_ckpt.py": "a402cf2e2235d904feea8de1b96c0eede32b29c8ca353cad85e08129221cf819",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/scripts/wave_check.py": "a1ed316eb19ef8125037b6c519bc8df105a95aeb6085250c98fdd4867045d07e",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/community/work/wave_voxconverse.json": "7d5c3480f6e43431aab9951e163e7cda556db931adc8b5d9e0b339caee6c60e3",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-arxiv/eprint-2409.09408v1.list.txt": "882ed66c7bdddf5590f160c6c9a4a289e542e519ea3bbd2ce7501e37a6eff319",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-arxiv/eprint-2409.09408v2.list.txt": "88b683d798e56aafc8322bb5164bed6f7352f9906ef5c8b7424109378cb80a4d",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-arxiv/eprint-2409.09408v3.list.txt": "9cceefd9a2e35293219f608b9c6d715608b9a35091472299eebf7ea972075638",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-arxiv/eprint-2505.24111v1.list.txt": "b0255b74afdccc20c5b3c304b707cd229dfbb6b9e9400e4d9c251369864420e2",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-arxiv/eprint-2506.18623v1.list.txt": "d4ce6eb80474d5767c3c7223f9b970c9944d547edc47ab8c4075be51bc41ec00",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-arxiv/eprint-2506.18623v2.list.txt": "d95f6893525b77410cd7ca1d12afca94f8bef5e7c75c21329de21237d2b378ef",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-arxiv/eprint-2506.18623v3.list.txt": "b7f9aa3281fd8c57158ce2d51226204dbe01d6e70f0e56e9a7ca2d65482e92d6",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-arxiv/eprint-2609.10265v1.list.txt": "3fdc1842557726f2cb030fe7b67c45ff6f4fd2c601a93e77602dabc9a7c59b72",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-arxiv/eprint-2609.10265v2.list.txt": "6fd21806ea57a562f180400ad6b8b5aee2ea089fc2d82d5792bb9e6ad61421a8",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-arxiv/eprint-2611.12246v1.list.txt": "bc93a43fa3349dc448e03d38e26d2fa562c810cd596347b642b5a9ce3ec69799",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-gh/ami-setup-commits.txt": "4ea58d684cdccfe1d1d8b4d484737499b8ba1ea94f6de18125ee1ce479e95d95",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-hf-api/commits-BUT-FIT_diarizen-wavlm-large-s80-md-v2.json": "427a1995a355ad88b402edbac600cffdfa75eaec0f8fbc89644505a8bbb57aba",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-hf-api/commits-BUT-FIT_diarizen-wavlm-large-s80-md.json": "771e5956553c233913cf3661baff5b80caf5e11a797dcfc8538e662e65602a77",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-hf-api/commits-nvidia_Nemotron-3-Diarization.json": "bf2fa7fb366986850aaff5f4ce5324669c59406a0ca4242c281ba2ad51a97a14",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-hf-api/discussions-BUT-FIT_diarizen-wavlm-large-s80-md-v2.json": "bc3bc210f4f502e679b9c82bb8d3ee4db40836b5d6b47ca2fe74170b0d81dba2",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-hf-api/discussions-BUT-FIT_diarizen-wavlm-large-s80-md.json": "6f673499fbd52d6a8fb0a52c67e7285648986c2a24bcf03aac3a8ce880899714",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-hf-api/discussions-nvidia_Nemotron-3-Diarization.json": "8e74d4f7f84c14a0be3a7b0249f618cd0c88e770faa20d7927f8908954f15e9f",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-hf-api/model-BUT-FIT_diarizen-wavlm-large-s80-md-v2.json": "9ce14611e50ce21e6d61573742b1b25de21dcaeb84136e8b229ed273952bb02a",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-hf-api/model-BUT-FIT_diarizen-wavlm-large-s80-md.json": "8bdd4fd7e2f700f60e5ba83ecc91a9c7da1f5bcb9f258a9161f842e3a0e047e2",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-hf-api/model-nvidia_Nemotron-3-Diarization.json": "6bac1801ef4573e091036a33bc478b2b40e675317c28a73e3e08901bf0ea2ad0",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-nemo-speech-cpp/ami_en2002d_2132.rttm": "40751c9fc0bb934f741789ce3fafccd2c1f9d7c112585b8b40ac177a9de13b2d",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/dl-nemo-speech-cpp/test_files_diar_README.md": "e44c191f59cecdeba6dd82acce9fee820938d41487b7423809d02b4e140426ed",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/rescore/compare-summary.json": "f501041af3d285cce651813ef1d1a1656a2187e909cde22c9be05f5155bd889e",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/scripts/compare_tables.py": "f16c19b7290b0d026eb51934c25b0ed570415dd81e000190d922c556d9d46867",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/scripts/cross_model.py": "102e616a872a119ee662732d4d579fbfd21be462ed790c8e3eb518e3c254b222",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/diarizen-nemotron/scripts/pt_rttms_sha256.txt": "a5497f05c3a76148a9cb9ea1aef4de17b645050798c011a32cddbacf7ce89435",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/README.md": "a91a0147c2d03840abdbc92b61d1003ee7967d74022f38b9125b348a5c115dd8",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/app.py": "c04a336f09390b39a298f627ea48b1d2c410bfca930936172a0b0bf35155ac4c",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/commits.json": "dfa68a67bcfa125d4b0bb3d65ce567a66deb9bc8f6c679b9cbb1f935d0931118",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/leaderboard_server.py": "a46af2f5995bcf0a8eaff267a8e2bb7fdbbdb286f05457714062c7d0930bc594",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/live_config.json": "69ee66eefbbc621110c4352c294760c0f2b5bd153536cee1e23ec1f11ef222e5",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/space.json": "b0001c253b0e9b78c66508be66899b828c03e17f6c0f31dbd20826eac5a99f98",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/tasks_metadata.json": "ff97284c535caa0cb2a4414d39e62609f62e5f778402e592c2971545a62ac169",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/034cbdf88dba4ebde027aeab6233c337e630ab29.json": "0d780ee18d87217a86a0b226fec703529124d4eedae2aad34ab755c86609db1c",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/05da2b0f3b5bd655123ebf5e8140f63d92fa9bcc.json": "4f8994504ed32f25ae84398c03d2020fc43294f36bc2f2dc9c8acb5ab209eec1",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/236b98b6a9f529471860c190182d8996e20b4407.json": "d93a3476315cf0277a927b8730cd836e38c94083dc7a5c8f42b80f7dfa4caa9f",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/2c1d6a4afc837413b824ce179b1369111e412c14.json": "06ef261057d564cfa7f37e7315f5109ee9b529b5a0016d9c82c8aff61599e963",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/2f051b2c9bd40e84364fe65c0a6eae53153a7054.json": "bef5c43393f34d74d30482cb8467f9ad3b0feb41d03785e87f7633b26559a767",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/3393b196dccd0a890bf58790e0f21ae37e0e35f3.json": "d552ab7cd75458e1a2affa1c397026fe45db67eb5403f70df757e367449a7297",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/3c013815cb1f50f0b37508cf1c35aedace378494.json": "3b0f3401dc4b84721ea67fa7dfc27c4a5a5d304f70cb38f60f01a07b501e830b",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/3c888b097cd2e54fed34fbfe4dbde3f039318da2.json": "949e6ca929572f03bd0f52d9c2b1c947e13d2b1e2c88ca2c3ccd3d0bf29e1e07",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/3e5dbaef5ca8486884fcbe85b0c22db223f5189f.json": "1be11e457741caab49b8d30601d9a718614d4005045ad0089d475f871bfb1610",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/4b86b2a7ecc929a2cc5c1da64e7e34a56c6e9bac.json": "67474ccedd5ad00b25ca6ad413297d5ea4cb43c197c8c0aeadca42d6fd77829a",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/4e05675827a68d902029c0c484fef102600861b6.json": "bfb5d38dfc450f764f4630c2b92699931064448872f5f401591ae249400cc1cf",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/518e529b927a5db9344489c772ebce308c24a480.json": "8603d3b4b3216b2d097202f3f0adfd64b6eb3ae89033d55a3c03cdb27f9c3eda",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/5a810bf6d47d4f2062bfa7640c10b6968dea8500.json": "ef1c066945b2871b0e7892697db168f583019ee0c09a7ee9797c5f592a880277",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/5ef16a9865828a650de7ec85e5610526da37a790.json": "d60b37ed401e882076b94f9461749bf7c956906da1f6d285643fbdf7a2b51c04",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/605b3ecaa7341a01f96cec41ca3301017d3533a4.json": "88320391c53818bd49be2755bae5c8f6eff705ec908a9b78559389ae5608bf13",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/626f450142a99545c09a25cdb040e8a6efd86456.json": "2db22521dac6354ec11b61b29dd12830fb8ea024731c851a0909e9ebdd0f1c28",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/6e7cdcbbf9808a9f8dca60e716030590ec012a7e.json": "1d95186df4421893ab5581932a001f817c2de48fde95af2a206622d7da8feb3d",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/6f2d31803f47a3ac27d8368957f9d4f170811e43.json": "7e6b2335d0f496586c9525d857703ec1e842665684318815dcf5f82d7981507a",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/713210c480eaef30823de73973730e78c67ff86f.json": "539ae62d71bbc6c343caa1f7b4703551f5f25428f8837f993db6a0f3f2e76373",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/7639fd574b06025c69ab3d40024c79b7c51ebc74.json": "761d64d5b07a64ca345c8426529dc18a3e644edcc7c7732b51ad16b32e7999e5",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/7da0d34997176ae8bfca8a3e9855eedef6665fb4.json": "7167fa110f8344d76e48e236f4f97628fae1c68acceea4834826ad7dd8bac9e5",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/7f7f709a117653d2b4138f053141b14b73ea093c.json": "6b29124b1044398afe07d15ef5b6fcf5af4b8b1ee1473c4eee5a3932b8c34ab7",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/7f9015ec49947c955e28ac98d1981a85fd163c84.json": "3ede35ee76956e83aa56e58ef53ff0149bced0a1fae50567d891006d4926d035",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/7fc9a28768c1fd09c0008ac0f48f7f94d178980e.json": "0107c1f7ea89d2db240c932eeafea8f4a1cc72887b8cfc194958aa184932df1a",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/84a47e4b48fb6e808a625d6344f982a47d471339.json": "67474ccedd5ad00b25ca6ad413297d5ea4cb43c197c8c0aeadca42d6fd77829a",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/8a0516cc6b07376dd40dfdf79f1903c3fe9d556a.json": "06556614d389872a137ad89890a3b1fef1b8a57795e27c3481a0de7b3e0dbe80",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/8ebb1b83146b32a6acc26d64474ae982940294e0.json": "2ceb509e76db5220f8d4b79b2928c339e20254a0a659292d1764c971953750e2",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/98082f4424de45482696330c6de239e38915b6f4.json": "254c0897f4ff0e29b197c228d836d9b95221618696c7c98d4d97cbd19763768f",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/98467fffee82caf8c172fd4bdc67f12b1a201e6a.json": "465a71e8cd240f2f09ccbc977f5d215f9ebfc5b5df908e670136c23046fb2a75",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/9c945478d55c9b68795a8836652b86302f452130.json": "920cae1fbf7d59d4c092563dc04c7a6b04faafdebc14a8162db4b97bad3047c2",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/9f2e90ddc1504f3602e7355c407ad3d3ad929484.json": "f46b583f7c4cbb9ab4feb8084abef94407e7b3482501c7423f6caabd74b11c95",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/a6775987dd24bb0ab4d9a1ea36bf3d2d28ac6cc9.json": "78640e516bee47dde1c91435bce3c1f747e4e00cd9b6def226ff3a94d707eee3",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/a842516325370858b7887fc65f927db5ee62e796.json": "940d06eb42ece1f2015c108e685cf22ad4500074fc121a84a88129b1ff7db28d",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/a8e916f975085d6124667b53b0a74e352a514c06.json": "9594b4c9e117f20aeade52c0a004a7e7a488088c87fdfc2a687ed4c9df6ef414",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/a915bbb5943e43e08e7c386c8aba590e70d78cf7.json": "564a99a5ceaa8cdfac27840b7907bb39b218820ff398f557e25238fe3f4f09a9",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/ab23637af170e5956130c9f4c14a20d6e02eb42d.json": "30d33bf16a5beef1a4cbf823f1f720bfa02b1ce53bc91d4821e6905177233fa7",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/af06d4941f004804f23f7e5c5a9bd14cb35b6f39.json": "f398a51249f0efe5066c0775175e243564aa462b5237e593cd4d6cf5ea042bec",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/af78fa420638e366f41a3bedc9de94fcb4017ffe.json": "d56d6f6f49a59e586288ec76ea7fe9ec187d5247924d00336bf3079619455b45",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/b19aff6386de68fbe4a7fc9910868af741737970.json": "53f82bb567477ae1bb5fb0ccdfcaee7a2898c85559a8c05b716865b6f2f86341",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/b9a029f540ea3bd8d58968bd8e132f8e44caabcb.json": "06ef261057d564cfa7f37e7315f5109ee9b529b5a0016d9c82c8aff61599e963",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/bbea94af4e1e9c371ab7190e77cf18020dcf2ce7.json": "4a4dc64dbdcb6a939e199b3c8f1e9d22597da27ab251b93094dc2d460d067393",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/bf8f7469f435babd24a9f60b79a592d311ed5ed8.json": "81e8ae6bb3bbe3461010a862fca89b54edba9edd8190462d8b47fbfe2fd2c759",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/c2f6fef2ed4c5678b5d60be776e3ab76546c9997.json": "ba6bfa8ece88f09d6115c0b8e519757f7e98803687bcfcc2d161ff15461a1365",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/cef76be185fb140ebcdcc3624d7e32ae93685738.json": "1cdebdae58fee8e4660783cddb24f3aad4ccdc66c7f37dbfc3e94b0698de9b75",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/d36cc05184e8610afd1cc79a7f649f6f5a5af3a0.json": "f5328ce8987d2690b6b856192f95123484b291e568cdeb6283c84d872f97e5ee",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/d5a2a4f702f8149b56ba0bad04781757d6f31a55.json": "88952970c227f5d4f867363d8a887083a351b5c05f044c7741cc53167b105826",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/dc9f70d555d0df6033d8ec02ff175e85dde0f73e.json": "fc5b0ba29c11c17c35c0a9f577597594cb4edb02e3a810f2b9964a5c0c1c5eef",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/f750f0ac30cdb4c65a7985cee8b584a8c1225a27.json": "73c4cf007cdc6403d9629fd6d312723c29e3c3939f14dfd0a063d8fb2aea316d",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_emma_space/trees/fe98ff04d89ae093677734a4b165317a237c2202.json": "88952970c227f5d4f867363d8a887083a351b5c05f044c7741cc53167b105826",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/commits_BUT-FIT_DiCoW_v3_3.json": "00bacc94ecc830d1ac9ff0847a0fbfa3b31d4e5aa600c2f996b491b686fd0d5a",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/commits_BUT-FIT_Dixtral_QA.json": "73fcb29c1b3c96d8bb981f19f7b77f871b562533b881533734690c78ee2765ac",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_036f684d80115bf7030320fe15e81e887c8686b9.json": "a22bcee5f05eacd2034b0d5a55bf06e1a3459b7255887874f1bd244af2abce67",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_0aba92c5abdd8f141c4ae59acf3dbd0885f942a2.json": "a4af756a4fa006e8aefc9c1b263636352e6d6a2f325e14bb1c63c655ef89fd77",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_4d390d82f5275c9907150324c04d7109dd2ac8e0.json": "e27e84f64bb8ff4430cc89a0ea4d4a3357cbef1610c3cb478d740b96a8d053fc",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_7f1b6ba9040d6edefd49984c4f51d3c8fcad626e.json": "04bb9cc3551ba454b8a1a1fa142100b125e02b167fee1213d22a024398469301",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_9297bbbeee9866dde084e921387dbe3a8153a6fa.json": "5def96be9b02b34a1a4f6381404e3595d451a6d9bbc57279c6d0a60eed896c91",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_93c26633d87bd3e814dcf5287f13defb94cb9ccd.json": "58c9a69fcff3f18bb59629abc46e29601a2f955f2f2ae0b2c4f8a57dadb75494",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_a9854f9ceb84137c6b726e60971b9a73cff9b1c4.json": "a1633f1708ef0dc5d808e3080a0a2e407920c40fa46f449bcbcc80025394df73",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_b7eebc0a2ad14b61cda2c219cd3e5ac350c12b0f.json": "9205f7a3d4d7d20c039b02e85290fedb82ddcd678d71ddfee22919a0acea6ef7",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_c34b64d9a9c5148c65fd355bb188d60343a6b44f.json": "7d48b342b5a6a7f5467061c9288b14446d5a40b6379679e765e69b5da2878e18",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_d88d4af6ab373f5857edeb0a10b6216df78c907d.json": "e15b7a1c2806103a48c75e97e8dfddd08cb53c2a709c4366b7732771f19847db",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_e33ca691831637ed712b79af285fdbd9ddad57d7.json": "a6f0076908b337dd79aba58ef648612064dea54886bdfa84249f022a53afe956",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_DiCoW_v3_3_f4434da46d30af48139db548d2b8653c71d4aa41.json": "1548a1c4e9b57cec3c3802dcc9d48ff88ce464ae256f033760da7148d19f7815",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_Dixtral_QA_41554075aa2b2e645d2c255a9ad3ee6997c6c3b5.json": "a288eb04f57b193e4d50bc5f96248b8432a2c32e4d74ac580f9cea31975c1d71",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_Dixtral_QA_83d1ee5649097e4b6c0bd711080aa0cabadd96db.json": "264b6e5d5b6a25fda0e393eb8b5b4882c4bfc8a218764820573ed576130c20ed",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_Dixtral_QA_8a174d6bd1623ec58553a9c6319e80e35c85f35e.json": "bdc0f3d751403a2f21041442cf66e0c9fa3519dd561c6b89980a22c0aba3bba1",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_Dixtral_QA_8ec8aa736babe816f3a67e12dac887411d068c33.json": "e27e84f64bb8ff4430cc89a0ea4d4a3357cbef1610c3cb478d740b96a8d053fc",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_models/tree_BUT-FIT_Dixtral_QA_de1b791cbd10026e6345d1a48acdb39795b6c3ab.json": "d68887fbec1271fa890c59a18865e13c12fd4af44ceed9ecd1403fc2df2f011b",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_hf_vox_meta/tree_ggfox00000_dia-voxconverse-test.json": "5827a9577acc08798d363252b21041335e9ac2c9aa9fd1f5cfbf3a244c8115ae",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_ltuncay_manifest/manifest.jsonl": "b88e68235e89268d28069e1c95a89fddfbdf4fe56664d3f699314c185179d8a7",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_vox_pages/200acd1c.html": "9b637c59d2ceb2e1cac05fa00769711ef1780e1535bc57d237168b3798b65b81",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_vox_pages/fd79f454.html": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_vox_pages/kaist.html": "b77f90c2e735fc4cc10cf9ef67ad32bd1b21dacab0f60f479866f79915ecf600",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_vox_pages/kaist_data.html": "32f2fa940d4b4fe19aca1e53a24e5aac29c57b7c5ee78588325b87f1b649c864",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/dl_vox_pages/ox.html": "8838a5cce5bde2a96bb6e4f0b6e68ec6f9b940ca0ac3553b121cb4c3bc932e61",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/scripts/build_evidence.py": "b906383f72bbc01d8a1f0b7633765ae5be20bef92ce2562ef153f8d1db488550",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/scripts/parquet_wav_sha.py": "0ced0a27190b8e0258f3cd2ae533a4f26dc68fe6f424d3409fec9fd63b8ad4e6",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/scripts/pq_footer.py": "e1777c4cae2d263d923ad6d489e2be110d22f409cd47a6143fd00f16302f5fc7",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/scripts/pq_footer_lib.py": "11b233276029ac754ea922fe4626452a4592b257e5d3e4189c430bf2bed6c459",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/scripts/pq_paths.py": "926cb05966df93d3e28d9e9952d88f6f2cf69fd38fc88cfc5fb4d76c5460fac7",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/scripts/uem_end_diff.py": "d1bfca3fd9255a127cedbab1d76f94511d23b1d6cf19e838d723fc318a7e8817",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/scripts/uem_end_diff_overlap.py": "7082877a96e2e1cf5ae5bd7bc0f01a33ebbac847b6573da55f171d545bef975a",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/work/diarizen_cross_model.txt": "01f6990753178f32c307d129dbf0e0bf078be4a579b055aa5acc0933c7fb5927",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/work/diarizers_test06_sha.json": "11a9f7912295822d40429d599bdc1eb7f92ebf09a454826292c0ca958490175a",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/work/diarizers_test_footers.json": "83f66e3f05ffb4c37936bdc3bbf0b2262a27a65be4c0d8578a7db05b4426fe43",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/work/diarizers_test_paths.json": "43cf818c77ee72be8e7c9b7526d5d2b1339fcec00fd5051c311e6cf9cbe59b49",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/work/sub_findings.json": "8fc4fe56780e2006064b02e115f693767882399fc6f5e9a38011c21a3bcd071a",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/work/uem_end_diff_overlap_ramc.json": "00b259ccb75e2b432853550168ea817e59ea39bd56c60d33ab8511bb84ee62c4",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/work/uem_end_diff_overlap_voxconverse.json": "03d6fba866e7c1f696abd6c0a1aecdec81df4d8bc2c35aceb605713646c5b58e",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/work/wave_cfg_public_copies.json": "94f33417ac2b877941e00186ae397f55228980ce56277be75907e1190e6dd2a8",
+  "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/e73bd070-ac96-4405-9d8b-7a8e15bc06fd/scratchpad/published-outputs/work/wave_public_copies.json": "e53f5a3e0012cb54b7e2613bafa4b6487e6b3cfffd1fb148076c2e4e2f98a8f6",
+  "recipes/community_benchmark.py": "52a6a7ec0fcaff644eac68b7dae8bfe26f41b66a99a1d702bcf1d262f2d44df3"
+ },
+ "nemotron3": {
+  "places_checked": {
+   "NeMo-Speech.cpp@e790e463": "test_files/diar/ami_en2002d_2132.rttm is a reference cut from AMI-diarization-setup (its README), not a system output",
+   "arxiv_sources": "2611.12246v1 (main.tex, references.bib, sty, bst), 2609.10265 v1-v2 (tex, figures)",
+   "github_code_search": ".rttm files in NVIDIA-NeMo/Speech and NVIDIA/NeMo: 0 (same search on AMI-diarization-setup returns 336); 'Nemotron-3-Diarization' in NVIDIA-NeMo org: 23 hits, configs/docs only",
+   "hf_nvidia/Nemotron-3-Diarization": {
+    "content": "weights, .nemo, gguf, docs, demo media; diarization_evaluation.md describes the protocol only; discussions #1-9: no outputs",
+    "revisions": [
+     "52a432672732425e4c19765b9fec9b5810e6f4ba",
+     "6badda2876fa3461cf098dbd8faea0d30772480c",
+     "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+     "a435e9867d79e789e90053f9b6d6834053af564a",
+     "0f087031414a6616bda8228f447d915a70a25720",
+     "723e19c601d99b7e58fba6a14e32153e0afe48d9",
+     "ecafaca4af16315355cf664e6d913b775e919963",
+     "0b1d1eecc349c9625a9142b51f83699151f61eb8",
+     "98fcee8e866bb534eee85d1eb3817170700ae717",
+     "9d5be26a2d458b1c717ae9dba90bc754fd805f94",
+     "8a0a0437e482da027fb4e64e259ed21cbde60e95",
+     "3e8a99f31741cb43e9cf62541ba19a5ab47d6b45",
+     "ec53b553cc3606a3a970340e0efeefad7af77b04",
+     "8fddd0efb6427eeac2842425218df8e100fcb4d6",
+     "4f34df0bdeec42fbc1affcf9c09a3cb4572a6c2c",
+     "e07ca82299bce14f06199365281206f940840bd5",
+     "27730429fccffce3777493254e60ace1a6166621",
+     "2a6b18eb33d5ba2eb4021990187d64b71fc588fc",
+     "89c011d96dc2c9de5bd8e09b85a755cd188c9fdd",
+     "ff9887f7dc47a6ada4cad9656b882e8eaeb787a2",
+     "f9b0717c21ca5e0e18dfe3c573da4a37f3e8f1fa",
+     "4eb39e886b690a85cdd6d09ec295f58329f0a38d",
+     "e6901e90a2caff20a0bca70035a6393885b50142",
+     "243283ecd1ea09f4003c89e6329944a8114ca596",
+     "d478659b72f0b559a2617fabde8866f2ffa47520",
+     "73aa580cce9b8b16838133e5f8a0a07925998b6c",
+     "ed361a07ce9bdc3c3d9e2dd64d1d0f1341104cb2",
+     "0e224186f30112a1b555f2ee402e2be781146535",
+     "8a21a39e09d88d18cbf61406e03236938d9cc69e",
+     "9f01a752e165dff07e8df073470a6b3cfbc1ef6f",
+     "78c0cc2510b9256f0ca3153fb76854578b097015",
+     "68760c399633bd56b95ee8cc1956891c99357aca",
+     "5c7c10355591fa1762ae0d30491cd39b19376b3b",
+     "1e03fda397d39befe2c47ac74359614f2d8a2ef0",
+     "c39e97fa837fbdf3db623f7aa942e39174d9fcd0",
+     "81d3a1381adf0efc8316d6279e65ad2575123d0c",
+     "9fc6cfb9768b64b0aca3326c28de22fc13d0262b",
+     "f817d7735c26a672f8f6cb03f4d81266c1e37904"
+    ]
+   },
+   "hf_nvidia_datasets_search": "'diar', 'rttm', 'sortformer': 0 results; space nvidia/nemotron-diarization@7e62c797 (123 files): demo app and synthetic conversations; HF blog: no output links",
+   "local_copies": ".artifacts/src/nemotron (9b3fd802) and nemotron-publication-058046ec / -079e4877: shallow clones, no RTTMs",
+   "release_assets": "NeMo Speech 87 releases (images only); NeMo-Speech.cpp 4 releases (binaries only)"
+  },
+  "unknown": "full git history of NVIDIA-NeMo/Speech and NVIDIA/NeMo not scanned (code search covers default branches only; local copies shallow)",
+  "verdict": "NOT FOUND: no author per-recording RTTM or speaker-count log for nvidia/Nemotron-3-Diarization is public"
+ },
+ "pyannote_community1_voxconverse_audio_version": {
+  "authors_audio_length_vs_ours": {
+   "censoring": "for eguui, jjvkx and sexgc the authors' last chunk is missing, so the end is not observable (reported 0); their one-chunk-shorter count itself shows the authors' audio is shorter by at least 800, 256 and 736 samples",
+   "method": "the authors' test UEMs are whole-file (generate_uems_for_uris(audio_use='everything') from the audio file, plaquet datasets voxconverse/generate_uris_and_uems.py), so the last UEM-true frame in the published parquet gives the authors' audio end at 17.06 ms resolution; rule 'a frame is annotated if it starts before the end of the audio' validated on RAMC (audio proven identical, posterior difference 8.9e-8): 43/43 files equal",
+   "ramc_control": {
+    "authors_longer": 0,
+    "authors_shorter": 0,
+    "equal": 43,
+    "files": 43,
+    "histogram_ms_rounded": {
+     "0": 43
+    },
+    "max_s": 0.0,
+    "median_s": 0.0,
+    "min_s": 0.0
+   },
+   "statement": "the authors' audio ends 17-68 ms earlier than ours in 202 files (+3 censored files shorter by chunk count), equals ours within one frame in 27 files, is never longer, and starts at the same sample (time-shift search: 0 samples in 5 of 6 files, 4 samples for lbfnx)",
+   "voxconverse": {
+    "authors_longer": 0,
+    "authors_shorter": 202,
+    "equal": 30,
+    "files": 232,
+    "histogram_ms_rounded": {
+     "-17": 90,
+     "-34": 74,
+     "-51": 27,
+     "-68": 11,
+     "0": 30
+    },
+    "max_s": 0.0,
+    "median_s": -0.01706484641647421,
+    "min_s": -0.06825938566555578
+   }
+  },
+  "authors_download_recipe": "FrenchKrab/plaquet datasets repo voxconverse/download.sh downloads https://www.robots.ox.ac.uk/~vgg/data/voxconverse/data/voxconverse_test_wav.zip (database.yml: wavs/test/{uri}.wav); the posteriors use protocol VoxConverse.SpeakerDiarization.Benchmark (not defined there); inference 2024-02-02 (meta.yaml)",
+  "candidates": {
+   "dataset_pages": {
+    "result": "robots.ox.ac.uk/~vgg/data/voxconverse/ and mm.kaist.ac.kr/datasets/voxconverse/ list only voxconverse_dev_wav.zip and voxconverse_test_wav.zip; VoxSRC-2020 page (competition2020.html) distributed the track-4 blind test set through CodaLab; thor.robots.ox.ac.uk/~vgg/data/voxceleb/data_challenge/voxsrc2020wav.zip -> 401"
+   },
+   "github_joonson_voxconverse": {
+    "result": "no releases, no tags; history 2020-07-14 v0.0.1 .. 2022-07-25 (v0.0.2 2021-07-21, 0.3 2022-07-20/21) holds only RTTMs; README links only voxconverse_dev_wav.zip and voxconverse_test_wav.zip"
+   },
+   "hf_diarizers-community/voxconverse@3acfa1b45ca4b7419aee999d67d94c617f9c9d47": {
+    "built_from": "Oxford URL (huggingface/diarizers datasets/README.md lines 80-83; spd_datasets.py get_voxconverse_files reads voxconverse_test_wav/*.wav)",
+    "created": "2024-05-31",
+    "embedded_wav_bytes_sha256_identical_to_ours": 21,
+    "files_in_shard": 21,
+    "includes_shorter_files": [
+     "uevxo",
+     "jjvkx"
+    ],
+    "shard_downloaded": "data/test-00006-of-00011.parquet",
+    "shard_membership": {
+     "test-00000-of-00011.parquet": [
+      "uedkc.wav",
+      "heolf.wav",
+      "otmpf.wav",
+      "myjoe.wav",
+      "jrfaz.wav",
+      "kgjaa.wav",
+      "ralnu.wav",
+      "mxduo.wav",
+      "uqxlg.wav",
+      "sxqvt.wav",
+      "gmmwm.wav",
+      "mxdpo.wav",
+      "xmyyy.wav",
+      "zqidv.wav",
+      "byapz.wav",
+      "zzyyo.wav",
+      "ytmef.wav",
+      "svxzm.wav",
+      "vdlvr.wav",
+      "ylgug.wav",
+      "zzsba.wav",
+      "cqfmj.wav"
+     ],
+     "test-00001-of-00011.parquet": [
+      "wprog.wav",
+      "bvyvm.wav",
+      "zehzu.wav",
+      "xffsa.wav",
+      "upshw.wav",
+      "epygx.wav",
+      "ifwki.wav",
+      "eguui.wav",
+      "sebyw.wav",
+      "oubab.wav",
+      "swbnm.wav",
+      "qxana.wav",
+      "uhfrw.wav",
+      "xvxwv.wav",
+      "dohag.wav",
+      "ylzez.wav",
+      "ocfop.wav",
+      "nprxc.wav",
+      "rarij.wav",
+      "laoyl.wav",
+      "nitgx.wav"
+     ],
+     "test-00002-of-00011.parquet": [
+      "cwbvu.wav",
+      "jwggf.wav",
+      "jdrwl.wav",
+      "kmjvh.wav",
+      "hqhrb.wav",
+      "wcxfk.wav",
+      "rmvsh.wav",
+      "fvhrk.wav",
+      "ltgmz.wav",
+      "aggyz.wav",
+      "gcfwp.wav",
+      "gwloo.wav",
+      "guvqf.wav",
+      "mhwyr.wav",
+      "uicid.wav",
+      "ledhe.wav",
+      "gylzn.wav",
+      "rpkso.wav",
+      "vgevv.wav",
+      "usqam.wav",
+      "lbfnx.wav"
+     ],
+     "test-00003-of-00011.parquet": [
+      "lscfc.wav",
+      "zedtj.wav",
+      "lubpm.wav",
+      "xtdcl.wav",
+      "dlast.wav",
+      "nqyqm.wav",
+      "aorju.wav",
+      "duvox.wav",
+      "pzxit.wav",
+      "vuewy.wav",
+      "jbowg.wav",
+      "hhepf.wav",
+      "dxbbt.wav",
+      "zfzlc.wav",
+      "yzvon.wav",
+      "cpebh.wav",
+      "bmsyn.wav",
+      "mkhie.wav",
+      "kmunk.wav",
+      "bxcfq.wav",
+      "gukoa.wav"
+     ],
+     "test-00004-of-00011.parquet": [
+      "ibrnm.wav",
+      "wdvva.wav",
+      "utial.wav",
+      "bidnq.wav",
+      "neiye.wav",
+      "qwepo.wav",
+      "bjruf.wav",
+      "sbrmv.wav",
+      "jxydp.wav",
+      "fzwtp.wav",
+      "qajyo.wav",
+      "crorm.wav",
+      "auzru.wav",
+      "eauve.wav",
+      "xlyov.wav",
+      "ppexo.wav",
+      "xlsme.wav",
+      "vgaez.wav",
+      "hcyak.wav",
+      "kzmyi.wav",
+      "zsgto.wav"
+     ],
+     "test-00005-of-00011.parquet": [
+      "jeymh.wav",
+      "diysk.wav",
+      "isrps.wav",
+      "gfneh.wav",
+      "cvofp.wav",
+      "kajfh.wav",
+      "gtjow.wav",
+      "jgiyq.wav",
+      "thnuq.wav",
+      "tkhgs.wav",
+      "xkgos.wav",
+      "vtzqw.wav",
+      "leneg.wav",
+      "msbyq.wav",
+      "nqcpi.wav",
+      "fyqoe.wav",
+      "gcvrb.wav",
+      "mqtep.wav",
+      "ofbxh.wav",
+      "jjkrt.wav",
+      "mclsr.wav"
+     ],
+     "test-00006-of-00011.parquet": [
+      "uevxo.wav",
+      "iabca.wav",
+      "dgvwu.wav",
+      "olzkb.wav",
+      "xkmqx.wav",
+      "ouvtt.wav",
+      "jzkzt.wav",
+      "ezxso.wav",
+      "kvkje.wav",
+      "dzsef.wav",
+      "wemos.wav",
+      "tpnyf.wav",
+      "gkiki.wav",
+      "vylyk.wav",
+      "jjvkx.wav",
+      "qadia.wav",
+      "ytula.wav",
+      "jsbdo.wav",
+      "fqrnu.wav",
+      "eqsta.wav",
+      "crylr.wav"
+     ],
+     "test-00007-of-00011.parquet": [
+      "iacod.wav",
+      "ptses.wav",
+      "dzxut.wav",
+      "ikhje.wav",
+      "pxqme.wav",
+      "isxwc.wav",
+      "tkybe.wav",
+      "lpola.wav",
+      "vncid.wav",
+      "optsn.wav",
+      "ybhwz.wav",
+      "nlvdr.wav",
+      "lhuly.wav",
+      "tpslg.wav",
+      "fpfvy.wav",
+      "eddje.wav",
+      "mupzb.wav",
+      "jsymf.wav",
+      "xggbk.wav",
+      "fowhl.wav",
+      "sfdvy.wav"
+     ],
+     "test-00008-of-00011.parquet": [
+      "eucfa.wav",
+      "ooxlj.wav",
+      "pwnsw.wav",
+      "vzuru.wav",
+      "oqwpd.wav",
+      "sexgc.wav",
+      "iowob.wav",
+      "qoarn.wav",
+      "bvqnu.wav",
+      "ljpes.wav",
+      "kpjud.wav",
+      "ktvto.wav",
+      "lkikz.wav",
+      "poucc.wav",
+      "jxpom.wav",
+      "rsypp.wav",
+      "erslt.wav",
+      "zztbo.wav",
+      "gzhwb.wav",
+      "aiqwk.wav",
+      "gyomp.wav"
+     ],
+     "test-00009-of-00011.parquet": [
+      "ryken.wav",
+      "fijfi.wav",
+      "clfcg.wav",
+      "wwzsk.wav",
+      "cadba.wav",
+      "gtnjb.wav",
+      "dkabn.wav",
+      "qeejz.wav",
+      "tiido.wav",
+      "pgtkk.wav",
+      "aepyx.wav",
+      "luobn.wav",
+      "wwvcs.wav",
+      "dxokr.wav",
+      "tvtoe.wav",
+      "nkqzr.wav",
+      "euqef.wav",
+      "iiprr.wav",
+      "tnjoh.wav",
+      "xtzoq.wav",
+      "fuzfh.wav"
+     ],
+     "test-00010-of-00011.parquet": [
+      "zowse.wav",
+      "yukhy.wav",
+      "eoyaz.wav",
+      "eazeq.wav",
+      "jttar.wav",
+      "rxulz.wav",
+      "lilfy.wav",
+      "mbzht.wav",
+      "fxnwf.wav",
+      "wibky.wav",
+      "tbjqx.wav",
+      "cawnd.wav",
+      "pccww.wav",
+      "mjmgr.wav",
+      "bgvvt.wav",
+      "ygrip.wav",
+      "pkwrt.wav",
+      "qlrry.wav",
+      "xqxkt.wav",
+      "wlfsf.wav",
+      "bpzsc.wav"
+     ]
+    },
+    "shard_sha256": "f05e2e8bf948340784a6a36a1cba3e9cdd91cc35d2d3c21252175bad57e9c5ca"
+   },
+   "hf_ggfox00000/dia-voxconverse-test@7e3ea2807400b9ed79451e20513f7a50ac4fd846": {
+    "files": 232,
+    "lfs_sha256_identical_to_ours": 232
+   },
+   "hf_ltuncay/chime-voxconverse@6b70530b2e686429733da0a9b9167f8a0b564939": {
+    "manifest_sha256_identical_to_ours": 232,
+    "states": "audio 2021-07-21 from the exact author archive URLs, native WAV, no resampling",
+    "test_files": 232
+   },
+   "hf_other_copies_not_tested": {
+    "0x3/voxconverse": "created 2026-05-25, same 18-file layout and byte sizes as diarizers-community",
+    "AtwMaxime/voxconverse_swift": "created 2026-03-09, 30 s windows resampled to 16 kHz, 9.6 GB parquet: a derivative, cannot be the authors' 2024-02 source",
+    "YannisTevissen/voxconverse_tscpd": "CSV only, no audio",
+    "aminulpalash506/voxconverse-30-subset, mhdp-africa/...": "subsets created 2026"
+   },
+   "kaist_zip": {
+    "result": "this is our audio (232/232 per-file sha256 in verified.json)"
+   },
+   "oxford_vgg_zip": {
+    "result": "301 to https://thor.robots.ox.ac.uk/voxconverse/voxconverse_test_wav.zip -> 401 Unauthorized on 2026-11-28; not publicly downloadable now; tested indirectly through two third-party copies built from this URL (diarizers-community 2024-05, ltuncay 2026-10), both byte-identical to ours",
+    "url": "https://www.robots.ox.ac.uk/~vgg/data/voxconverse/data/voxconverse_test_wav.zip"
+   },
+   "resampling_of_a_different_source_rate": "no public copy at another sample rate exists (all public copies are the 16 kHz PCM_16 WAVs); only the YouTube originals would be, which are excluded"
+  },
+  "chunk_rule_ruled_out": {
+   "smallest_remainders_[remainder,uri,frames,published_chunks,local_chunks]": [
+    [
+     0,
+     "gyomp",
+     1280000,
+     61,
+     61
+    ],
+    [
+     256,
+     "byapz",
+     7520256,
+     374,
+     374
+    ],
+    [
+     256,
+     "jjvkx",
+     3040256,
+     149,
+     150
+    ],
+    [
+     256,
+     "tiido",
+     5600256,
+     278,
+     278
+    ],
+    [
+     384,
+     "uevxo",
+     3600384,
+     177,
+     178
+    ],
+    [
+     448,
+     "xkgos",
+     17000448,
+     848,
+     848
+    ],
+    [
+     480,
+     "usqam",
+     9620480,
+     479,
+     479
+    ],
+    [
+     736,
+     "sexgc",
+     13300736,
+     662,
+     663
+    ],
+    [
+     800,
+     "eguui",
+     1740800,
+     84,
+     85
+    ],
+    [
+     1024,
+     "aorju",
+     19201024,
+     958,
+     958
+    ],
+    [
+     1024,
+     "bgvvt",
+     19201024,
+     958,
+     958
+    ],
+    [
+     1024,
+     "cawnd",
+     19201024,
+     958,
+     958
+    ]
+   ],
+   "statement": "the 4 one-chunk-shorter files are not explained by a chunking rule: byapz and tiido have the same last-chunk remainder (256 samples) as jjvkx but the same chunk count as ours, and xkgos (448), usqam (480) have smaller remainders than sexgc (736) and eguui (800) but match; so the authors' files are shorter by file-specific amounts (jjvkx >= 256, uevxo >= 384, sexgc >= 736, eguui >= 800 samples) while byapz/tiido are not shorter by >= 256"
+  },
+  "consequence": "The VoxConverse PASS did not run on the authors' audio: the authors used a non-public audio version that differs from every public copy in sample values (mean posterior difference 8.4e-4 on all 232 files, 0/232 exact) and in per-file length; the PASS rests on the published DER being matched with the public audio, not on sample-identical inputs",
+  "our_audio": {
+   "archive_sha256": "472ebf1eaeb1dcb5c311b07a8b5c31bcedcccbf98f386d90a88cde2452da8c68",
+   "content_length": 4272764397,
+   "etag": "60f81e49-fead35ed",
+   "last_modified": "Wed, 21 Jul 2021 13:16:57 GMT",
+   "per_file_sha256_source": ".artifacts/data/voxconverse/published-wav/verified.json",
+   "url": "https://mm.kaist.ac.kr/datasets/voxconverse/data/voxconverse_test_wav.zip"
+  },
+  "posterior_comparison_3_files": {
+   "checkpoint_sha256": "cf1c35fd1e2579b19edcba43f1f3c2263c2fb73be8f8c290f6874daf2a91c073",
+   "chunks": 33,
+   "files": [
+    "uevxo",
+    "jjvkx",
+    "iabca"
+   ],
+   "hf_diarizers_copy": {
+    "argmax_agreement": 0.9985520736373978,
+    "files_chunk_count_equal": 1,
+    "max_abs": 0.050354182720184326,
+    "mean_abs_diff": 0.0005796802309340972
+   },
+   "our_kaist_wav": {
+    "argmax_agreement": 0.9985520736373978,
+    "files_chunk_count_equal": 1,
+    "max_abs": 0.050354182720184326,
+    "mean_abs_diff": 0.0005796802309340972
+   },
+   "per_file": {
+    "iabca": {
+     "argmax_agreement": 0.9959664908470369,
+     "expected_chunks_from_local_frames": 141,
+     "file_sha256": "5842d588ef45866438db448aaf3226b1ba45d27d4821e5fbef26a878cff46acf",
+     "frames": 2870272,
+     "max_abs_diff": 0.050354182720184326,
+     "mean_abs_diff": 0.0014080064138397574,
+     "published_chunks": 141
+    },
+    "jjvkx": {
+     "argmax_agreement": 0.9996897300651567,
+     "expected_chunks_from_local_frames": 150,
+     "file_sha256": "9058a728a55e7b6b22e4092a8922cad2b086e1e1032b276e722477105e83881d",
+     "frames": 3040256,
+     "max_abs_diff": 0.0303327739238739,
+     "mean_abs_diff": 0.00025860348250716925,
+     "published_chunks": 149
+    },
+    "uevxo": {
+     "argmax_agreement": 1.0,
+     "expected_chunks_from_local_frames": 178,
+     "file_sha256": "b61c651e09cf6024ef38b585143c4bb69bc4204c137a4521b12d6b780776c748",
+     "frames": 3600384,
+     "max_abs_diff": 0.007409036159515381,
+     "mean_abs_diff": 7.243078289320692e-05,
+     "published_chunks": 177
+    }
+   },
+   "result": "identical numbers for both (identical bytes); far from ~1e-6, so the 232-file verification was not run"
+  },
+  "same_inference_session": {
+   "control_files_sha256": {
+    "wave_aishell.json": "1d027a2024d006cac898b753b1a1553171d6b60934237ecf2a304ca070cf5f50",
+    "wave_ami.json": "bb475547dfb682b87801c4803d5ae82c41642b0df72d42cc6b6bc369cb38ba97",
+    "wave_ami_sdm.json": "f773ab651960bd66d814e4f8641c8c17cb6eca0a792c5a5e4699cc0a00bc37dd",
+    "wave_ava_final.json": "79d471cb0d4dfd7d8d056e515003f2cdb47b9e7bf8b47ec869ef1231d153e1b6",
+    "wave_msd.json": "89960cbbb4a53ba3d417b08e51170186c276c29107f2ed48a62a7838ae6981b6",
+    "wave_ramc.json": "7f35cb5b2f1b97986aeed5799013e4eaccffe6bfc4bb86164e5c8e91e48f0072"
+   },
+   "inference_windows": {
+    "dl_meta_aishell": [
+     "inference_end: '2024-02-02 14:18:20'",
+     "inference_start: '2024-02-02 14:15:02'"
+    ],
+    "dl_meta_alimeeting": [
+     "inference_end: '2024-02-02 14:20:45'",
+     "inference_start: '2024-02-02 14:18:36'"
+    ],
+    "dl_meta_ami": [
+     "inference_end: '2024-02-02 14:22:10'",
+     "inference_start: '2024-02-02 14:20:57'"
+    ],
+    "dl_meta_ami_sdm": [
+     "inference_end: '2024-02-02 14:23:33'",
+     "inference_start: '2024-02-02 14:22:20'"
+    ],
+    "dl_meta_ava_avd": [
+     "inference_end: '2024-02-02 14:24:13'",
+     "inference_start: '2024-02-02 14:23:43'"
+    ],
+    "dl_meta_msdwild": [
+     "inference_end: '2024-02-02 14:28:34'",
+     "inference_start: '2024-02-02 14:26:02'"
+    ],
+    "dl_meta_ramc": [
+     "inference_end: '2024-02-02 14:31:47'",
+     "inference_start: '2024-02-02 14:28:45'"
+    ],
+    "dl_meta_voxconverse": [
+     "inference_end: '2024-02-02 14:47:49'",
+     "inference_start: '2024-02-02 14:38:20'"
+    ]
+   },
+   "statement": "all authors' benchmark posteriors were written in one session on 2024-02-02 with identical meta.yaml settings apart from the dataset; datasets whose inputs we hold sample-identically matched in that session with mean posterior differences AISHELL-4 4.4e-7, AMI IHM 3.6e-7, AMI SDM 2.7e-7, AVA-AVD excerpts 1.2e-6, MSDWild 4.3e-7, RAMC 8.9e-8 (scratchpad community/work/wave_*.json), against 8.4e-4 for VoxConverse, so the VoxConverse discrepancy is in the input audio, not in numerics or settings"
+  },
+  "verdict": "NOT FOUND: every public VoxConverse v0.3 test audio copy that could be obtained is byte-identical to our KAIST WAVs, so none reproduces the authors' posteriors; the authors' audio is a different, non-public version (per-file different lengths and samples)"
+ },
+ "question": "Do the authors publish per-recording outputs from their own run, and do ours agree with them?",
+ "rule_incident": "while reading old DiariZen files, the partial clone .artifacts/src/diarizen-history.git fetched missing blobs from GitHub and git auto-gc ran (2026-11-28 14:37:42-43 KST), rewriting its object packs (now 2 packs, 973 objects) and packed-refs; refs main 844f555 and develop 822a2b8 and all 111 commits are unchanged (checked with for-each-ref and rev-list --all); nothing was deleted"
+}

@@ -1,0 +1,1158 @@
+{
+ "alimeeting_channel_fix": {
+  "commands": {
+   "A": "cd /home/yereum/proj/multi-speaker/own/baseline && flock .artifacts/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 .artifacts/env/community/bin/python recipes/community_benchmark.py alimeeting .artifacts/outputs/community-benchmark-alimeeting-channel1 --alimeeting-channel 1 --device cuda",
+   "B": "cd /home/yereum/proj/multi-speaker/own/baseline && flock .artifacts/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 .artifacts/env/community-independent/bin/python recipes/community_benchmark.py alimeeting .artifacts/outputs/community-benchmark-independent-alimeeting-channel1 --alimeeting-channel 1 --device cuda",
+   "note": "Both were already started by the lead with `--device cpu` (stored command.json of the two folders, 12:58 and 12:59); on CPU the channel-0 run took 11,039 s. Reading one 8-channel meeting as float32 takes about 1 GB of host memory."
+  },
+  "pilot_already_run_by_the_lead": {
+   "DER_percent": 33.00743142469679,
+   "argv": [
+    "recipes/community_benchmark.py",
+    "alimeeting",
+    "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting-channel1-pilot",
+    "--alimeeting-channel",
+    "1",
+    "--pilot",
+    "--pilot-uri",
+    "R8004_M8006_MS805",
+    "--device",
+    "cuda"
+   ],
+   "channel_0_same_meeting": "44.034737 %: missed 774.347, false alarm 121.846, confusion 724.721 (.artifacts/outputs/community-benchmark-alimeeting CSV)",
+   "components_s": "total 3680.990, missed 774.933, false alarm 110.484, confusion 329.583; 4 reference and 4 predicted speakers",
+   "folder": ".artifacts/outputs/community-benchmark-alimeeting-channel1-pilot",
+   "reading": {
+    "deciding_test": "the two full runs",
+    "statement": "with the other 19 meetings unchanged the corpus DER would be 21.147 - 405.9/44840.78*100 = 20.24 %; the other meetings also change with the channel, so the corpus value is unknown until the two full runs finish",
+    "type": "HYPOTHESIS"
+   },
+   "recordings_json_sha256": "c290df896431d589261e2d76eea044ba6a0333e6b8357f4f5891d4829dac9f4a",
+   "score_json_sha256": "06fc2e8879e008c167f062a6bf562d7aeac7149a85638fde809ababdfed29404"
+  },
+  "review": [
+   {
+    "source": "recipes/community_benchmark.py:39,76-81,116-118,129-130,150-151,184,194,218-219,232-233,256-257",
+    "statement": "`--alimeeting-channel N` makes inputs() yield .artifacts/data/alimeeting-far-8ch/<uri>.wav with the manifest's original_wav_sha256, which run() then enforces with `assert digest(audio) == sha`; the registry gets `channel: N`.",
+    "type": "FACT"
+   },
+   {
+    "source": ".artifacts/env/community/lib/python3.12/site-packages/pyannote/database/custom.py:213-225; .artifacts/src/community/src/pyannote/audio/core/io.py:65-66,230-232,311,359",
+    "statement": "pyannote.database 6.3.0 keeps a non-negative integer `channel` as a literal value of the protocol file; pyannote.audio selects `waveform[channel : channel + 1]`.",
+    "type": "FACT"
+   },
+   {
+    "source": "scratchpad community/work/channel_path_check.json sha256 5ffc8d7e26f3cf286f064c1aafaf0c0676a0c16866fddab3cf5f4a8a0ead21d9",
+    "statement": "Checked without running the pipeline: 20 of 20 downloaded WAVs hash to original_wav_sha256; inputs('alimeeting', 1) yields 20 rows; a registry written as the recipe writes it gives file['channel'] == 1 and the official Audio.crop returns exactly int16 channel index 1 / 32768 at 0 s, 1000 s and the last 5 s of R8004_M8006_MS805 (equal to no other channel).",
+    "type": "FACT"
+   },
+   {
+    "source": ".artifacts/outputs/community-benchmark-alimeeting-channel1/protocol.json",
+    "statement": "The UEM of the new runs is unchanged (uem_sha256 9667df162d95... in protocol.json of the channel-0 and channel-1 runs), so only the audio channel differs.",
+    "type": "FACT"
+   },
+   {
+    "source": "tools/run_community_benchmark.py:46-49; tools/results.py:201-212",
+    "statement": "No further change to the recipe is needed for a fresh run. tools/run_community_benchmark.py does not pass the option and tools/results.py:201-212 still reads the channel-0 folders, so the status of record does not change until those two files name the new folders.",
+    "type": "FACT"
+   }
+  ],
+  "state_of_the_recipe": {
+   "source": "git diff recipes/community_benchmark.py",
+   "statement": "recipes/community_benchmark.py already contains the option in the working tree (uncommitted, file time 2026-11-28 12:53, 22 insertions and 3 deletions against HEAD, sha256 6d9829326d569c78b0e8fe004c13384ba25d1f0b3507d5cbe04fb60d67b3ded7). This audit did not edit the file.",
+   "type": "FACT"
+  },
+  "working_tree_diff": "diff --git a/own/baseline/recipes/community_benchmark.py b/own/baseline/recipes/community_benchmark.py\nindex ff6ebcf40..3e523c643 100644\n--- a/own/baseline/recipes/community_benchmark.py\n+++ b/own/baseline/recipes/community_benchmark.py\n@@ -36,7 +36,7 @@ def read(path):\n     return json.loads(path.read_text())\n \n \n-def inputs(mode):\n+def inputs(mode, alimeeting_channel=None):\n     data = ROOT / 'data'\n     if mode in ('sdm', 'ihm'):\n         protocol = ROOT / 'src/pyami'\n@@ -73,7 +73,13 @@ def inputs(mode):\n         ref = ROOT / 'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AliMeeting/rttm'\n         manifest = read(data/mode/'manifest.json')\n         for r in manifest['files']:\n-            if r['channels'] == 8:\n+            if r['channels'] == 8 and alimeeting_channel is not None:\n+                # The original eight-channel recording; database.yml selects the channel, as for AISHELL-4.\n+                audio = data/'alimeeting-far-8ch'/(Path(r['file']).stem+'.wav')\n+                with sf.SoundFile(audio) as source:\n+                    assert source.channels == 8 and source.frames == r['frames'] and source.samplerate == 16000 and source.subtype=='PCM_16'\n+                yield audio.stem, audio, r['original_wav_sha256'], ref, None\n+            elif r['channels'] == 8:\n                 audio = data/mode/r['file']\n                 selected_sha = r.get('selected_pcm_sha256')\n                 if selected_sha is None:\n@@ -107,6 +113,9 @@ def main():\n     p.add_argument('--pilot-uri', help='select a specific recording for a pilot')\n     p.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')\n     p.add_argument('--microphone1-wav', action='store_true', help='decode AISHELL channel one into a seekable PCM file')\n+    p.add_argument('--alimeeting-channel', type=int, choices=range(8),\n+                   help='zero-based channel of the original eight-channel AliMeeting recordings, passed to the benchmark through '\n+                        'the database.yml channel key (evidence/inputs/community-benchmark-protocol-first-divergence.json: index 1)')\n     p.add_argument('--alimeeting-tier-names', action='store_true',\n                    help='use the published Far TextGrid conversion with original speaker names')\n     p.add_argument('--run-lock-fd',type=int,help=argparse.SUPPRESS)\n@@ -117,6 +126,8 @@ def main():\n         p.error('--microphone1-wav requires aishell4')\n     if args.alimeeting_tier_names and args.mode != 'alimeeting':\n         p.error('--alimeeting-tier-names requires alimeeting')\n+    if args.alimeeting_channel is not None and args.mode != 'alimeeting':\n+        p.error('--alimeeting-channel requires alimeeting')\n     if args.pilot_uri and not args.pilot:\n         p.error('--pilot-uri requires --pilot')\n     if args.resume_interrupted and (args.mode not in ('alimeeting','voxconverse') or args.record_native_details is False):\n@@ -136,6 +147,8 @@ def main():\n                 assert saved.get('record_native_details')\n             if args.mode == 'aishell4':\n                 assert saved['audio_channel'] == 0\n+            if args.mode == 'alimeeting':\n+                assert saved.get('audio_channel') == args.alimeeting_channel\n             return\n         if args.record_native_details is None:\n             args.record_native_details = True\n@@ -168,7 +181,7 @@ def run(args,dest,scratch):\n     folder = dest/'protocol'\n     (folder/'audio').mkdir(parents=True)\n     (folder/'truth').mkdir()\n-    rows = list(inputs(args.mode))\n+    rows = list(inputs(args.mode, args.alimeeting_channel))\n     assert len(rows) == len({r[0] for r in rows}) == COUNTS[args.mode]\n     if args.pilot_uri:\n         rows = [r for r in rows if r[0] == args.pilot_uri]\n@@ -202,6 +215,8 @@ def run(args,dest,scratch):\n             regions.append(uem.read_text().rstrip()+'\\n')\n         records.append(dict(uri=uid, source=str(audio), input_sha256=sha,\n                             reference_sha256=digest(folder/'truth'/(uid+'.rttm'))))\n+        if args.mode == 'alimeeting' and args.alimeeting_channel is not None:\n+            records[-1]['audio_channel'] = args.alimeeting_channel\n         if args.mode == 'aishell4':\n             records[-1]['audio_channel'] = 0\n             if args.microphone1_wav:\n@@ -214,6 +229,8 @@ def run(args,dest,scratch):\n     test = dict(uri='test.lst', annotation='truth/{uri}.rttm', annotated='test.uem')\n     if args.mode == 'aishell4':\n         test['channel'] = 0  # AISHELL.SpeakerDiarization.Benchmark uses microphone 1.\n+    if args.mode == 'alimeeting' and args.alimeeting_channel is not None:\n+        test['channel'] = args.alimeeting_channel  # AliMeeting.SpeakerDiarization.Benchmark reads channel index 1.\n     registry.write_text(yaml.safe_dump(dict(Databases={db:str(folder/'audio/{uri}.*')},\n         Protocols={db:{'SpeakerDiarization':{'Benchmark':{'test':test}}}}), sort_keys=False))\n     # Include the exact source used to score the unrounded Annotation.\n@@ -236,6 +253,8 @@ def run(args,dest,scratch):\n     if args.mode == 'aishell4':\n         config['audio_channel'] = test['channel']\n         config['seekable_microphone1'] = args.microphone1_wav\n+    if args.mode == 'alimeeting' and args.alimeeting_channel is not None:\n+        config['audio_channel'] = test['channel']\n     (dest/'command.json').write_text(json.dumps([sys.executable,*sys.argv],indent=2)+'\\n')\n     (dest/'protocol.json').write_text(json.dumps(config,indent=2)+'\\n')\n     if fraction := os.environ.get('COMMUNITY_GPU_FRACTION'):\n"
+ },
+ "benchmark_posterior_confirmation": {
+  "AISHELL-4 test (PASS)": {
+   "audio_channel_index_0": {
+    "argmax_agreement": 1.0,
+    "chunks": 320,
+    "files": 20,
+    "files_chunk_count_equal": 20,
+    "max_abs_diff": 0.00034177303314208984,
+    "mean_abs_diff": 4.3570231862556004e-07
+   },
+   "audio_channel_index_1": {
+    "argmax_agreement": 0.9612308020477816,
+    "chunks": 320,
+    "files": 20,
+    "files_chunk_count_equal": 20,
+    "max_abs_diff": 0.9819970726966858,
+    "mean_abs_diff": 0.01220084554913101
+   },
+   "parquet": {
+    "sha256": "e66678b5ca6f779ccb08c2d710b7574cc0c87123e56c0546e2c3e4be376bb6dc",
+    "size": 271958442
+   },
+   "reference_and_uem": {
+    "files_chunk_count_equal": 20,
+    "files_label_count_equal": 20,
+    "files_reference_identical": 20,
+    "files_uem_identical": 20,
+    "frames": 10723800,
+    "reference_frames_differing": 0,
+    "uem_frames_differing": 0
+   },
+   "verdict": "confirmed: same reference, UEM and channel index 0"
+  },
+  "AMI test ihm (PASS)": {
+   "audio": {
+    "argmax_agreement": 1.0,
+    "chunks": 304,
+    "files": 16,
+    "files_chunk_count_equal": 16,
+    "max_abs_diff": 0.00038677453994750977,
+    "mean_abs_diff": 3.589453134461964e-07
+   },
+   "parquet": {
+    "sha256": "6ff01c8f226767e7e81bdfee6eddf16e3ec10780238bc833f91afd94c85230a4",
+    "size": 196208377
+   },
+   "reference_and_uem": {
+    "files_chunk_count_equal": 16,
+    "files_label_count_equal": 16,
+    "files_reference_identical": 16,
+    "files_uem_identical": 16,
+    "frames": 7634994,
+    "reference_frames_differing": 0,
+    "uem_frames_differing": 0
+   },
+   "verdict": "confirmed: same reference, UEM and audio"
+  },
+  "AMI test sdm (PASS)": {
+   "audio": {
+    "argmax_agreement": 1.0,
+    "chunks": 304,
+    "files": 16,
+    "files_chunk_count_equal": 16,
+    "max_abs_diff": 0.00013984739780426025,
+    "mean_abs_diff": 2.6886037393801965e-07
+   },
+   "parquet": {
+    "sha256": "996c88c7ceada2c82641781b1c74c1bc54ab00e126a131d0c6ac305b03924c7e",
+    "size": 195790673
+   },
+   "reference_and_uem": {
+    "files_chunk_count_equal": 16,
+    "files_label_count_equal": 16,
+    "files_reference_identical": 16,
+    "files_uem_identical": 16,
+    "frames": 7634994,
+    "reference_frames_differing": 0,
+    "uem_frames_differing": 0
+   },
+   "verdict": "confirmed: same reference, UEM and audio (first 8, chunks 200-207 and last 3 chunks of 16 files)"
+  },
+  "MSDWild / AliMeeting / AVA-AVD (MISMATCH)": "see evidence/inputs/community-benchmark-protocol-first-divergence.json",
+  "RAMC test (PASS)": {
+   "audio": {
+    "argmax_agreement": 1.0,
+    "chunks": 817,
+    "files": 43,
+    "files_chunk_count_equal": 43,
+    "max_abs_diff": 9.649991989135742e-05,
+    "mean_abs_diff": 8.919415851500671e-08
+   },
+   "parquet": {
+    "sha256": "dfe13ef1a6b1127eff759af032adb95b8bb9b70470137ae2bfa414caa23da63e",
+    "size": 440774913
+   },
+   "publisher_reference_in_run_protocol": {
+    "files_chunk_count_equal": 43,
+    "files_label_count_equal": 0,
+    "files_reference_identical": 0,
+    "files_uem_identical": 43,
+    "frames": 17388671,
+    "reference_frames_differing": 486793,
+    "uem_frames_differing": 0
+   },
+   "two_participant_reference_scored_today": {
+    "files_chunk_count_equal": 43,
+    "files_label_count_equal": 43,
+    "files_reference_identical": 25,
+    "files_uem_identical": 43,
+    "frames": 17388671,
+    "reference_frames_differing": 83,
+    "uem_frames_differing": 0
+   },
+   "verdict": "confirmed: same audio and UEM; the two-participant reference differs from the authors' in 83 of 17,388,671 frames (active only in theirs), the publisher reference in 486,793"
+  },
+  "VoxConverse v0.3 test (PASS)": {
+   "audio": {
+    "argmax_agreement": 0.9975056045238231,
+    "chunks": 3905,
+    "files": 232,
+    "files_chunk_count_equal": 228,
+    "max_abs_diff": 0.908748984336853,
+    "mean_abs_diff": 0.0008396025191899075
+   },
+   "parquet": {
+    "sha256": "4b76da8be7645bdc5a2558900fff3a1b1a84eb343bd28df9bad1b9ea2fc85c15",
+    "size": 912677632
+   },
+   "reference_and_uem": {
+    "files_chunk_count_equal": 228,
+    "files_label_count_equal": 232,
+    "files_reference_identical": 165,
+    "files_uem_identical": 30,
+    "frames": 36574311,
+    "reference_frames_differing": 227,
+    "uem_frames_differing": 363
+   },
+   "time_shift_search_6_files": {
+    "aorju": {
+     "best_shift_samples": 0,
+     "mean_abs_diff_at_best": 0.00040002408786676824
+    },
+    "bgvvt": {
+     "best_shift_samples": 0,
+     "mean_abs_diff_at_best": 0.0004282072186470032
+    },
+    "bidnq": {
+     "best_shift_samples": 0,
+     "mean_abs_diff_at_best": 0.00015731743769720197
+    },
+    "bjruf": {
+     "best_shift_samples": 0,
+     "mean_abs_diff_at_best": 0.0007798218284733593
+    },
+    "lbfnx": {
+     "best_shift_samples": 4,
+     "mean_abs_diff_at_best": 0.001087156473658979
+    },
+    "sexgc": {
+     "best_shift_samples": 0,
+     "mean_abs_diff_at_best": 0.0005308804684318602
+    }
+   },
+   "verdict": "not confirmed sample for sample: no file reproduces the authors' posteriors exactly (0 of 232), agreement is close (mean difference 8.4e-4, 99.75 % of frames with the same top class), no time shift; 4 files (eguui, jjvkx, sexgc, uevxo) are one chunk shorter in the authors' set and their file ends lie up to 69 ms before ours; all 227 differing reference frames and 363 UEM frames are at file ends"
+  },
+  "method": "evidence/inputs/community-benchmark-protocol-first-divergence.json: per-frame reference/UEM and segmentation posteriors published in aplaquet/IS2024-powerset-calibration@f16484df for the protocols <Corpus>.SpeakerDiarization.Benchmark (written 2024-02-02); posteriors recomputed on local audio with the published checkpoint, CPU"
+ },
+ "community": {
+  "q1": [
+   {
+    "source": "pyproject.toml:35-36; src/pyannote/audio/__main__.py:469-552 (pinned a1ed3bb0440d)",
+    "statement": "The only evaluation program in the release is the CLI entry `pyannote-audio = \"pyannote.audio.__main__:app\"`, command `benchmark PIPELINE PROTOCOL INTO [--subset test] [--device auto] [--registry FILE] [--num-speakers auto] [--cache DIR] [--optimize] [--progress] [--per-file]`.",
+    "type": "FACT"
+   },
+   {
+    "source": "src/pyannote/audio/__main__.py:555,562,566,569,578-581,636",
+    "statement": "Inference inside that command: `Pipeline.from_pretrained(pipeline, cache_dir=cache)`, `.to(device)`, optional `registry.load_database(registry)`, `preprocessors = {\"audio\": FileFinder()}`, `prediction = pretrained_pipeline(file, **file.get(\"pipeline_kwargs\", {}))`.",
+    "type": "FACT"
+   },
+   {
+    "source": "src/pyannote/audio/__main__.py:606,653,664-668,723-727",
+    "statement": "Scoring inside the same command: `metric = DiarizationErrorRate()` (collar 0, overlap scored) applied in memory as `metric(file[\"annotation\"], speaker_diarization, uem=file.get(\"annotated\", None))`; report written with `metric.report().to_csv`.",
+    "type": "FACT"
+   },
+   {
+    "source": ".artifacts/models/community/README.md:76-93 (revision 3533c8cf8e36); .artifacts/src/community/README.md:83-97; CHANGELOG.md:99",
+    "statement": "Neither the model card nor the repository README gives a command line, a protocol definition (database.yml), a file list or a UEM for the benchmark table; the card says only \"fully automatic processing, no forgiveness collar, nor skipping overlapping speech\". The protocols named in the authors' artefacts (`<Corpus>.SpeakerDiarization.Benchmark`) are not published.",
+    "type": "FACT"
+   }
+  ],
+  "q2": {
+   "argument_comparison": [
+    {
+     "difference": "changed (offline copy)",
+     "equivalence": "FACT: every file equals upstream revision 3533c8cf8e36 today (q4)",
+     "official": "PIPELINE (help text: e.g. pyannote/speaker-diarization-community-1)",
+     "ours": "local snapshot .artifacts/models/community",
+     "where": "recipes/community_benchmark.py:262"
+    },
+    {
+     "difference": "replaced by our own registry",
+     "equivalence": "per corpus in q3.d and in benchmark_posterior_confirmation",
+     "official": "PROTOCOL (authors' private <Corpus>.SpeakerDiarization.Benchmark)",
+     "ours": "Eval<corpus>.SpeakerDiarization.Benchmark, registry written by the wrapper",
+     "where": "recipes/community_benchmark.py:225-235"
+    },
+    {
+     "difference": "none",
+     "official": "INTO",
+     "ours": "the scored output folder",
+     "where": "recipes/community_benchmark.py:262"
+    },
+    {
+     "difference": "none",
+     "official": "--subset test (default)",
+     "ours": "Subset.test",
+     "where": "recipes/community_benchmark.py:262"
+    },
+    {
+     "difference": "device chosen explicitly; AliMeeting scored on CPU",
+     "equivalence": "not shown for CPU versus CUDA on a full split; the authors' device is not published",
+     "official": "--device auto (default)",
+     "ours": "cuda for sdm, ihm, aishell4, voxconverse, msdwild, ramc, ava; cpu for alimeeting in both installations",
+     "where": "recipes/community_benchmark.py:263; stored protocol.json"
+    },
+    {
+     "difference": "added",
+     "official": "--registry (default none)",
+     "ours": "protocol/database.yml of the run",
+     "where": "recipes/community_benchmark.py:234-235,263"
+    },
+    {
+     "difference": "none",
+     "official": "--num-speakers auto (default)",
+     "ours": "NumSpeakers.AUTO",
+     "where": "recipes/community_benchmark.py:263"
+    },
+    {
+     "difference": "none",
+     "official": "--cache (default none)",
+     "ours": "None",
+     "where": "recipes/community_benchmark.py:264"
+    },
+    {
+     "difference": "none",
+     "equivalence": "FACT: the optimiser returns min_duration_off 0.0 on AliMeeting, MSDWild and AVA-AVD (evidence/inputs/community-benchmark-protocol-first-divergence.json)",
+     "official": "--optimize (default off)",
+     "ours": "False",
+     "where": "recipes/community_benchmark.py:264"
+    },
+    {
+     "difference": "none",
+     "official": "--progress (default off)",
+     "ours": "False",
+     "where": "recipes/community_benchmark.py:264"
+    },
+    {
+     "difference": "changed: one RTTM and one JSON per recording instead of one concatenated file; the metric is accumulated the same way",
+     "equivalence": "src/pyannote/audio/__main__.py:613-626,656-668",
+     "official": "--per-file (default off)",
+     "ours": "True",
+     "where": "recipes/community_benchmark.py:264"
+    },
+    {
+     "difference": "typer parsing bypassed; torch.serialization.safe_globals([Problem, Resolution, Specifications]) added; DiarizationErrorRate replaced by a recording subclass; Pipeline.from_pretrained wrapped only when resuming",
+     "equivalence": "q6",
+     "official": "process entry: typer CLI",
+     "ours": "the same function object called in-process as benchmark(**kwargs) after asserting that the installed module equals the pinned file byte for byte",
+     "where": "recipes/community_benchmark.py:236-242,268-269"
+    },
+    {
+     "difference": "added by the launcher",
+     "official": "environment variables: none stated",
+     "ours": "HF_HUB_OFFLINE=1, PYANNOTE_METRICS_ENABLED=0, OMP_NUM_THREADS=2, OPENBLAS_NUM_THREADS=1",
+     "where": "tools/run_community_benchmark.py:59-61"
+    }
+   ],
+   "runs": {
+    "aishell4/A": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "aishell4",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-aishell4",
+      "--device",
+      "cuda",
+      "--run-lock-fd",
+      "3"
+     ],
+     "audio_channel": 0,
+     "command_json_sha256": "288dea094388e897f2c4c1731197fb8c3d5a38eed3d3324cdcc7d1e2954babfa",
+     "csv_sha256": "f40291d0243c30a8753aadd202bd55f02541c13548b1dc269c440d4ee9b0f6b7",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-aishell4",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 11.691138876634456,
+     "protocol_json_sha256": "524ffe9cdc81c3f44661da3ab2c3e2f518b2b62e1f315bd3586ac230d6c78aa6",
+     "record_native_details": true,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "bd098a64ea264d723e91e22fb20abb8c447971a68ed6440984af0ab6865744ee"
+    },
+    "aishell4/B": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "aishell4",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-aishell4",
+      "--device",
+      "cuda",
+      "--microphone1-wav"
+     ],
+     "audio_channel": 0,
+     "command_json_sha256": "43d673c89d48c0de9daf2994a43b134857f0d12131d8051fb2041dae59c0d89b",
+     "csv_sha256": "f40291d0243c30a8753aadd202bd55f02541c13548b1dc269c440d4ee9b0f6b7",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-independent-aishell4",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 11.691138876634456,
+     "protocol_json_sha256": "a0ec94a5865143b039b2ca7d133431ba2b37d631e5f05aedbf41549b279eb984",
+     "record_native_details": true,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "bd098a64ea264d723e91e22fb20abb8c447971a68ed6440984af0ab6865744ee"
+    },
+    "alimeeting/A": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "alimeeting",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting",
+      "--device",
+      "cpu",
+      "--run-lock-fd",
+      "3",
+      "--resume-interrupted"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "537e9e865f39daa30a24caf35d9df0e19c6ff1db1e222f490f411ab44c7204ab",
+     "csv_sha256": "4bab724093befb9f2b8af2a35960aade72f712c9a05abe66fcba792cb777bdbc",
+     "device": "cpu",
+     "folder": ".artifacts/outputs/community-benchmark-alimeeting",
+     "new_raw_recordings": 3,
+     "official_csv_DER_percent": 21.146653015960233,
+     "protocol_json_sha256": "43a36ce648c9edc3fe4f63264d1ee825ef32d60cf69d246c55a3a565a979e623",
+     "record_native_details": true,
+     "resumed_raw_recordings": 17,
+     "score_json_sha256": "89389a50d6afd0288f12500f2b23dbdee74ce9480906e7226a262003a0cbbcd3"
+    },
+    "alimeeting/B": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "alimeeting",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting",
+      "--device",
+      "cpu",
+      "--run-lock-fd",
+      "3",
+      "--resume-interrupted"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "6c6dfe3493f7491ba82449a526e264e5cbf4461e80a91fca3aa176444f3f2cf3",
+     "csv_sha256": "4bab724093befb9f2b8af2a35960aade72f712c9a05abe66fcba792cb777bdbc",
+     "device": "cpu",
+     "folder": ".artifacts/outputs/community-benchmark-independent-alimeeting",
+     "new_raw_recordings": 10,
+     "official_csv_DER_percent": 21.146653015960233,
+     "protocol_json_sha256": "9f5a272b57095ac1ab382848e46a141c56e012e93c82837232ee514e925fe5b1",
+     "record_native_details": true,
+     "resumed_raw_recordings": 10,
+     "score_json_sha256": "319c7738925c982e882e77bab73afa238a8f8a2bf813c9ff9bd2ab198aac4d2c"
+    },
+    "ava/A": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "ava",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava",
+      "--device",
+      "cuda",
+      "--run-lock-fd",
+      "3"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "45fccdb8bbc343d849ece85d846e4ace6e2a74a1cac0c6c6975f8a8afa6e58a0",
+     "csv_sha256": "bf23102f458167fcec5f073ff72061a3849215847bab48062e0f623329b1e461",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-ava",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 45.262535074793206,
+     "protocol_json_sha256": "b3b7dd89ed90e7b3d97193018d3dbd35a488a6548900359edb3f4ded0ea36b00",
+     "record_native_details": true,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "7e309e71e23057140a48537fb5f12fb87ba4574d9b9ee40f77a8b6f3e8b03e2a"
+    },
+    "ava/B": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "ava",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava",
+      "--device",
+      "cuda",
+      "--run-lock-fd",
+      "3"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "7c3e65ddd8280cfbf6eb38e0e25237db9faaee1ddc7abee2109928ec0daaeafd",
+     "csv_sha256": "bf23102f458167fcec5f073ff72061a3849215847bab48062e0f623329b1e461",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-independent-ava",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 45.262535074793206,
+     "protocol_json_sha256": "859ec4c4451c09de41d7305a1531a1da8497200f7682a406e18db979805cf637",
+     "record_native_details": true,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "7e309e71e23057140a48537fb5f12fb87ba4574d9b9ee40f77a8b6f3e8b03e2a"
+    },
+    "ihm/A": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "ihm",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ihm"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "ba2b1f22baec4c3737bef2a065edcbbb88c1dd0eaa83c11a286990d178373bb0",
+     "csv_sha256": "5b4f1c4957beb0188f13c561dd0117c2729eacd98ff53d80b96bec04393155dc",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-ihm",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 17.048543579940638,
+     "protocol_json_sha256": "55308ec52c8b29caa605b59264b61b7c05a3e269baff879234b64e397c421438",
+     "record_native_details": false,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "8053c577ba84f3e8f4d38ada983d3ff678552800c605370df8892914509488d4"
+    },
+    "ihm/B": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "ihm",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ihm"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "59a7e3068b4d99076ef88265bff06f81d3a7467dfcfaaa0e52de9bbf7363f0f6",
+     "csv_sha256": "5b4f1c4957beb0188f13c561dd0117c2729eacd98ff53d80b96bec04393155dc",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-independent-ihm",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 17.048543579940638,
+     "protocol_json_sha256": "aec15cd6f7d55453a1609e8f6ed2b73a668f92f6b70105e02803001164177a94",
+     "record_native_details": false,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "8053c577ba84f3e8f4d38ada983d3ff678552800c605370df8892914509488d4"
+    },
+    "msdwild/A": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "msdwild",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-msdwild",
+      "--device",
+      "cuda",
+      "--run-lock-fd",
+      "3"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "5a2dd69ae3699840b7353a466adfbaa8394c19261ed27223691c65b5e5e0fe98",
+     "csv_sha256": "4edaa090f1535752680f424d6bf0ff229b56b0a0bb4ab6eb78664a91039c5f8e",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-msdwild",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 23.416192551066008,
+     "protocol_json_sha256": "4cf057aa2eca87d32f7140148304ad621cebbfbf4e8bbc882a9537c41de0390d",
+     "record_native_details": true,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "7ef569fb1d1b803b36b33f72f16fd9a3162467c20ffaaf9da25b2b9765d46fdb"
+    },
+    "msdwild/B": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "msdwild",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-msdwild",
+      "--device",
+      "cuda",
+      "--run-lock-fd",
+      "3"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "b35dc703ee8762bc5038293b4169c15fa5ec9585def255613618baa1e400c7e7",
+     "csv_sha256": "4edaa090f1535752680f424d6bf0ff229b56b0a0bb4ab6eb78664a91039c5f8e",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-independent-msdwild",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 23.416192551066008,
+     "protocol_json_sha256": "438531359ee0f9ea0efdab3137a767fe1e22d2da3a6df5672a8d977dd49278bb",
+     "record_native_details": true,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "7ef569fb1d1b803b36b33f72f16fd9a3162467c20ffaaf9da25b2b9765d46fdb"
+    },
+    "ramc/A": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "ramc",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ramc"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "04eaeff3afaddc4b8866b60cd7bee1723f4b112bdd38e2058d53b9b2009f8ffa",
+     "csv_sha256": "3984f2df05571be3d63b9a54e172f53a7b30d17b360c6d1ddc73e177238f1848",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-ramc",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 20.633203235086746,
+     "protocol_json_sha256": "83ad6997b6eb02eacd00751e03c05d623678f8c52c7279e451033c683cb06125",
+     "record_native_details": false,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "da73c954de2a079199c4796206df626bef5c5c53955dd658f3f8ab2625427df1"
+    },
+    "ramc/B": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "ramc",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ramc",
+      "--device",
+      "cuda",
+      "--run-lock-fd",
+      "3"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "a0bb2828859b3738d62b409d7b0e922b933acab37449f1e5e2d493834366fd77",
+     "csv_sha256": "3984f2df05571be3d63b9a54e172f53a7b30d17b360c6d1ddc73e177238f1848",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-independent-ramc",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 20.633203235086746,
+     "protocol_json_sha256": "2849d0bd72e92463930579778ff6694eeb971a16a420f1edb1f24b92d8fdbaba",
+     "record_native_details": true,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "da73c954de2a079199c4796206df626bef5c5c53955dd658f3f8ab2625427df1"
+    },
+    "sdm/A": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "sdm",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-sdm"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "05bd204f6f6742caabb6183673ac7bd9af64461df8dec172d7787539d1624334",
+     "csv_sha256": "5bea2a4694194df0267b6c1676b317d25831253e8a35fd40d91ac6617f64b581",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-sdm",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 19.90860816335241,
+     "protocol_json_sha256": "2fa50d5307c8e98927fc428a07b081e1c9fc6abd2cda23105691c77a583def0f",
+     "record_native_details": false,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "f31e653c54fc2e830bb75381842052f69cf9cd60bfce5448d3faebf76374b88c"
+    },
+    "sdm/B": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "sdm",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-sdm"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "7b59fca3d7d2fb400a85bfb3bb88db1aa7a19a9a8673cf496660b49026d83a72",
+     "csv_sha256": "5bea2a4694194df0267b6c1676b317d25831253e8a35fd40d91ac6617f64b581",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-independent-sdm",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 19.90860816335241,
+     "protocol_json_sha256": "fee34924b6f5e28e70f907af4c909b5a2200a127c44f224c7a3988c04486ee60",
+     "record_native_details": false,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "f31e653c54fc2e830bb75381842052f69cf9cd60bfce5448d3faebf76374b88c"
+    },
+    "voxconverse/A": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "voxconverse",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-voxconverse",
+      "--device",
+      "cuda",
+      "--run-lock-fd",
+      "3"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "49a869409d5ebb28f344618d342ddc2d1d4a18a97758ef6731cf62316b49c5e7",
+     "csv_sha256": "63822d6d6a251d1bbd0b938829365573b1c059e7b7e061459508cf6bc7b314cc",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-voxconverse",
+     "new_raw_recordings": null,
+     "official_csv_DER_percent": 11.142850594977679,
+     "protocol_json_sha256": "1ed7d1b0d556e847bb0b39db9768a487be5ff461b6c6d13eeffa4e70e08431fe",
+     "record_native_details": true,
+     "resumed_raw_recordings": 0,
+     "score_json_sha256": "6f723bf186793a19a4a395815fd6b1bbf6bc807679a684e96726adbaae0b031c"
+    },
+    "voxconverse/B": {
+     "argv": [
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+      "voxconverse",
+      "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-voxconverse",
+      "--device",
+      "cuda",
+      "--run-lock-fd",
+      "3",
+      "--resume-interrupted"
+     ],
+     "audio_channel": null,
+     "command_json_sha256": "8daca7dd5722c9f63d79a857b8c4559794210b892df213b1803650dd67343311",
+     "csv_sha256": "5f2904b24c164bf35e9f71cccd0e685340e679a65b5e9bbb8a9bad8ea9cca44a",
+     "device": "cuda",
+     "folder": ".artifacts/outputs/community-benchmark-independent-voxconverse",
+     "new_raw_recordings": 133,
+     "official_csv_DER_percent": 11.142862249739155,
+     "protocol_json_sha256": "1fca4fb51e178e594ac40729caf7fc48263ab4d18b1d3cad7125a36ad88591ea",
+     "record_native_details": true,
+     "resumed_raw_recordings": 99,
+     "score_json_sha256": "d2608190e645958b0122185b167bd02fcb81a8e7a06487a763cebc8655e6fec7"
+    }
+   },
+   "scored_folders": "tools/results.py:201-212 (community-benchmark-<corpus> and community-benchmark-independent-<corpus>)"
+  },
+  "q3": {
+   "a_pinned_tree": [
+    {
+     "source": "run 2026-11-28; locks/sources.json",
+     "statement": "`git -C .artifacts/src/community rev-parse HEAD` = a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a; `status --short` is empty; `git diff a1ed3bb0440d` is empty.",
+     "type": "FACT"
+    }
+   ],
+   "b_second_source_tree": [
+    {
+     "source": ".artifacts/env/community and .artifacts/env/community-independent, lib/python3.12/site-packages/pyannote/audio",
+     "statement": "Both installations import pyannote.audio from site-packages, not from the pinned checkout; `diff -rq -x __pycache__` between .artifacts/src/community/src/pyannote/audio and each site-packages copy reports 0 differing files.",
+     "type": "FACT"
+    },
+    {
+     "source": "importlib.metadata in both environments; recipes/environment.sh:34-36",
+     "statement": "Installed versions are the same in A and B: pyannote.audio 4.0.0, pyannote.core 6.1.0, pyannote.database 6.3.0, pyannote.metrics 4.2.0, pyannote.pipeline 4.1.0, torch 2.8.0, torchaudio 2.8.0, torchcodec 0.7.0, lightning 2.6.6, numpy 2.5.5, scipy 1.18.1, scikit-learn 1.9.1, typer 0.15.1, click 8.5.1. B is a second installation of the same versions, not a different stack.",
+     "type": "FACT"
+    },
+    {
+     "source": "pyproject.toml:14-29; uv.lock:3340-3341 and the pyannote-* entries",
+     "statement": "The release pins only lower bounds (torch>=2.8.0, torchaudio>=2.8.0, torchcodec>=0.6.0, pyannote-core>=6.0.1, pyannote-database>=6.0.0, pyannote-metrics>=4.0.0, pyannote-pipeline>=4.0.0, lightning>=2.4). Its committed uv.lock is older than those bounds (torch 2.6.0, pyannote-core 6.0.0rc1.post1, pyannote-metrics 4.0.0rc1), so the authors' benchmark environment is not recoverable from the release.",
+     "type": "FACT"
+    }
+   ],
+   "c_wrappers_on_the_scored_path": [
+    {
+     "evidence_of_equivalence": "q6",
+     "file": "recipes/community_benchmark.py",
+     "why": "builds the registry, hashes inputs, records the command",
+     "wraps": "pyannote.audio.__main__.benchmark (called unmodified, recipes/community_benchmark.py:268-269)"
+    },
+    {
+     "evidence_of_equivalence": "evidence/inputs/community-benchmark-scorer.json and community-native-trace-pilot.json: MSDWild 02944 with and without the trace give the same official CSV (sha256 0ec9556e...)",
+     "file": "recipes/community_native_trace.py:19-45",
+     "used_by": "all scored runs except sdm A/B, ihm A/B and ramc A",
+     "why": "keep full-precision outputs (the official RTTM has 3 decimals and merges int/str speaker labels)",
+     "wraps": "DiarizationErrorRate used by benchmark: subclass whose __call__ delegates to the parent and stores the unrounded hypothesis and components"
+    },
+    {
+     "evidence_of_equivalence": "evidence/inputs/community-frame-recovery.json: on 743 recordings of 4 complete runs every boundary, track and typed label rebuilt from JSON equals the raw trace",
+     "file": "recipes/community_recovery.py:75-159 (uncommitted change of 7 insertions, 3 deletions allows resuming on another device)",
+     "used_by": "alimeeting A (17 of 20 recordings rebuilt), alimeeting B (10 of 20), voxconverse B (99 of 232); every other scored run did not resume",
+     "why": "the machine rebooted during long runs",
+     "wraps": "Pipeline.from_pretrained: for recordings finished by an interrupted attempt the pipeline is not run; the Annotation is rebuilt from that attempt's release JSON on the segmentation frame grid and must reproduce its RTTM bytes and native trace"
+    },
+    {
+     "evidence_of_equivalence": "not applicable",
+     "file": "tools/run_community_benchmark.py:24-62",
+     "why": "one GPU job at a time",
+     "wraps": "launcher only: GPU lock, environment variables, log file"
+    }
+   ],
+   "d_own_implementations": [
+    {
+     "source": "recipes/community_benchmark.py:225-235",
+     "statement": "Registry and protocol are ours for every corpus: `test = dict(uri='test.lst', annotation='truth/{uri}.rttm', annotated='test.uem')`, written to protocol/database.yml.",
+     "type": "FACT"
+    },
+    {
+     "source": "recipes/community_benchmark.py:47,211-215",
+     "statement": "UEM: taken from pyannote/AMI-diarization-setup uems/test for sdm/ihm; for every other corpus it is the full audio file, `regions.append(f'{uid} 1 0 {info.frames/info.samplerate:.12f}')`.",
+     "type": "FACT"
+    },
+    {
+     "source": "recipes/community_benchmark.py:211-213; evidence/inputs/community-benchmark-protocol-first-divergence.json",
+     "statement": "MSDWild: that full-file UEM is not the authors'. Their published per-frame UEM equals [0, min(last reference end, WAV end)] in every frame and differs from ours in 13,072 frames of 314 files. The organisation's own generator is pyannote/datasets-pyannote df76b39 msdwild/generate_uems.py with WAV_USE='safeguard'; it was compared (re-score 23.331004 % in A and B against 23.416193 % as scored).",
+     "type": "FACT"
+    },
+    {
+     "source": "recipes/community_benchmark.py:230-231,88,92; evidence/inputs/community-benchmark-protocol-first-divergence.json",
+     "statement": "Channel key: only AISHELL-4 gets one, `test['channel'] = 0`. AliMeeting scored runs read a mono FLAC that the recipe asserts to be channel index 0 of the 8-channel original (`proof['channel']==0`, `source.channels == 1`). The authors' protocol reads channel index 1 in all 20 meetings.",
+     "type": "FACT"
+    },
+    {
+     "source": "tools/prepare_ava.py:44-46,58-59,69; .artifacts/src/ava-avd/dataset/scripts/preprocessing.py:85,106",
+     "statement": "AVA-AVD audio is cut by our own tool: full ffmpeg decode to 16 kHz mono, then `wave[int(low*16000):int(high*16000)]` with low = 900 + 300*(k-1). The official corpus script cuts [first annotation, last annotation]; pyannote's own cutting is unpublished and differs from ours in 39 of 54 files.",
+     "type": "FACT"
+    },
+    {
+     "source": "recipes/community_benchmark.py:42-47,61,71,73,99-103",
+     "statement": "References: AMI from pyannote/AMI-diarization-setup@67c2d539 only_words (with its uems/test); VoxConverse refs/<uri>.rttm; AISHELL-4 test/TextGrid/<uri>.rttm; AliMeeting from the DiariZen repository RTTM; MSDWild few.val and RAMC from data/diarization-benchmarks; all compared frame by frame with the authors' published reference (benchmark_posterior_confirmation).",
+     "type": "FACT"
+    },
+    {
+     "source": "tools/results.py:142-181; tools/ramc_two_participant_rescore.py; evidence/inputs/ramc-two-participant-rescore.json",
+     "statement": "RAMC status of record is not the in-memory score of the run (20.633203 %, publisher RTTM with the placeholder speaker G00000000) but a re-score against the two-participant reference: 20.849796 % in A and B.",
+     "type": "FACT"
+    },
+    {
+     "source": "recipes/community_benchmark.py:271-274",
+     "statement": "Scorer: no own implementation on the scored path; the number of record is the TOTAL row of the CSV written by the official command.",
+     "type": "FACT"
+    }
+   ]
+  },
+  "q4": {
+   "files": {
+    "README.md": {
+     "bytes": 9978,
+     "equal": true,
+     "git_blob": "8356d6634d7b1074581dd36e2225887ec809326e",
+     "sha256": null,
+     "upstream_git_blob_today": "8356d6634d7b1074581dd36e2225887ec809326e"
+    },
+    "config.yaml": {
+     "bytes": 444,
+     "equal": true,
+     "git_blob": "4022db43960736338378fdb6b5a85cfdae198910",
+     "sha256": null,
+     "upstream_git_blob_today": "4022db43960736338378fdb6b5a85cfdae198910"
+    },
+    "embedding/README.md": {
+     "bytes": 938,
+     "equal": true,
+     "git_blob": "d71f943e00016652680bef1e6c49fbc842e0d4c4",
+     "sha256": null,
+     "upstream_git_blob_today": "d71f943e00016652680bef1e6c49fbc842e0d4c4"
+    },
+    "embedding/pytorch_model.bin": {
+     "bytes": 26646242,
+     "equal": true,
+     "git_blob": "6347697826a1958253dd195fa296d8d97b8f6280",
+     "sha256": "6f10ff60898a1d185fa22e1d11e0bfa8a92efec811f11bca48cb8cafebefd929",
+     "upstream_git_blob_today": "6347697826a1958253dd195fa296d8d97b8f6280"
+    },
+    "plda/README.md": {
+     "bytes": 220,
+     "equal": true,
+     "git_blob": "5c01ad2e673203fe32a82d7a140eb817db9930b7",
+     "sha256": null,
+     "upstream_git_blob_today": "5c01ad2e673203fe32a82d7a140eb817db9930b7"
+    },
+    "plda/plda.npz": {
+     "bytes": 133852,
+     "equal": true,
+     "git_blob": "e61936ef2108eccdff801c440d5e3f6c6995aba4",
+     "sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255",
+     "upstream_git_blob_today": "e61936ef2108eccdff801c440d5e3f6c6995aba4"
+    },
+    "plda/xvec_transform.npz": {
+     "bytes": 134376,
+     "equal": true,
+     "git_blob": "b8079f30a35a68fe7d996bd7abc2170338ba6767",
+     "sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f",
+     "upstream_git_blob_today": "b8079f30a35a68fe7d996bd7abc2170338ba6767"
+    },
+    "segmentation/pytorch_model.bin": {
+     "bytes": 5906507,
+     "equal": true,
+     "git_blob": "e3b91de5a5374fc40b556f9cc51317d280b4ea79",
+     "sha256": "7ad24338d844fb95985486eb1a464e32d229f6d7a03c9abe60f978bacf3f816e",
+     "upstream_git_blob_today": "e3b91de5a5374fc40b556f9cc51317d280b4ea79"
+    }
+   },
+   "locked_revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
+   "official_identifier": "pyannote/speaker-diarization-community-1 (Hugging Face, gated)",
+   "statements": [
+    {
+     "source": "https://huggingface.co/api/models/pyannote/speaker-diarization-community-1 and /tree/main, fetched 2026-11-28",
+     "statement": "locks/hub.json revision equals upstream main today; size and git blob id of all 8 locked files equal the upstream tree.",
+     "type": "FACT"
+    },
+    {
+     "source": "locks/hub.json; .artifacts/models/community",
+     "statement": "For the 4 weight files the Git LFS pointer rebuilt from the locked sha256 and size hashes to the upstream blob id, and the local files hash to the locked sha256 (segmentation 7ad24338..., embedding 6f10ff60..., plda 9b77bcd8..., xvec_transform 325f1ce8...). The API hides lfs.oid for this gated repository without a token.",
+     "type": "FACT"
+    },
+    {
+     "source": "evidence/inputs/community-checkpoint-publication-history.json",
+     "statement": "The model card at this revision is the one carrying the benchmark table; the release does not state a separate checkpoint for the table. The twelve values first appear at card commit 669dc5739 (2025-08-14) and the weight identifiers are unchanged since.",
+     "type": "FACT"
+    }
+   ],
+   "upstream_last_modified": "2025-09-29T08:43:24.000Z",
+   "upstream_main_today": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee"
+  },
+  "q5": {
+   "conditions": [
+    {
+     "condition_id": "community-5cb795bbe83fe3d6",
+     "dataset": "AMI test",
+     "installation_a": "19.90860816335241",
+     "installation_b": "19.90860816335241",
+     "published": "19.9",
+     "status": "PASS"
+    },
+    {
+     "condition_id": "community-8e1bef951990a094",
+     "dataset": "AMI test",
+     "installation_a": "17.048543579940638",
+     "installation_b": "17.048543579940638",
+     "published": "17.0",
+     "status": "PASS"
+    },
+    {
+     "condition_id": "community-c41aa5b7317d1f6c",
+     "dataset": "AISHELL-4 test",
+     "installation_a": "11.691138876634456",
+     "installation_b": "11.691138876634456",
+     "published": "11.7",
+     "status": "PASS"
+    },
+    {
+     "condition_id": "community-0b2c8acfb33d9a64",
+     "dataset": "AliMeeting test channel 1",
+     "installation_a": "21.146653015960233",
+     "installation_b": "21.146653015960233",
+     "published": "20.3",
+     "status": "MISMATCH"
+    },
+    {
+     "condition_id": "community-1d8d94a1a012022e",
+     "dataset": "VoxConverse v0.3 test",
+     "installation_a": "11.142850594977679",
+     "installation_b": "11.142862249739155",
+     "published": "11.2",
+     "status": "PASS"
+    },
+    {
+     "condition_id": "community-f71bf35e7f4007f1",
+     "dataset": "MSDWild few.val",
+     "installation_a": "23.416192551066008",
+     "installation_b": "23.416192551066008",
+     "published": "22.8",
+     "status": "MISMATCH"
+    },
+    {
+     "condition_id": "community-6520c0a48e30b9ed",
+     "dataset": "RAMC test",
+     "installation_a": "20.849796526238816",
+     "installation_b": "20.849796526238816",
+     "published": "20.8",
+     "status": "PASS"
+    },
+    {
+     "condition_id": "community-27fdb75882f746ef",
+     "dataset": "AVA-AVD test",
+     "installation_a": "45.262535074793206",
+     "installation_b": "45.262535074793206",
+     "published": "44.6",
+     "status": "MISMATCH"
+    },
+    {
+     "condition_id": "community-901e53f71a1ab960",
+     "dataset": "CALLHOME Part 2",
+     "installation_a": "",
+     "installation_b": "",
+     "published": "26.7",
+     "status": "BLOCKED_ACCESS"
+    },
+    {
+     "condition_id": "community-fbd85f8256fce160",
+     "dataset": "DIHARD 3 full",
+     "installation_a": "",
+     "installation_b": "",
+     "published": "20.2",
+     "status": "BLOCKED_ACCESS"
+    },
+    {
+     "condition_id": "community-884baeb5e0ca68ce",
+     "dataset": "Ego4D dev",
+     "installation_a": "",
+     "installation_b": "",
+     "published": "46.8",
+     "status": "BLOCKED_ACCESS"
+    },
+    {
+     "condition_id": "community-40b1464a050e13fb",
+     "dataset": "REPERE phase2",
+     "installation_a": "",
+     "installation_b": "",
+     "published": "8.9",
+     "status": "BLOCKED_ACCESS"
+    }
+   ],
+   "differences": [
+    {
+     "source": "evidence/inputs/community-benchmark-protocol-first-divergence.json",
+     "statement": "AliMeeting +0.847: the hypothesis was computed from channel index 0, the authors' audio is channel index 1. Reference, UEM and file list equal the authors'.",
+     "type": "FACT"
+    },
+    {
+     "source": "same file, msdwild_rescore_with_authors_uem",
+     "statement": "MSDWild +0.616 as scored; +0.531 with the authors' UEM (false alarm 2,111.728 -> 2,081.118 s over 35,932.621 s). Reference, file list and sampled audio equal the authors'.",
+     "type": "FACT"
+    },
+    {
+     "source": "same file, ava_avd_time_shift_search",
+     "statement": "AVA-AVD +0.663: reference, UEM and file list equal the authors'; the audio excerpts differ in 39 of 54 files.",
+     "type": "FACT"
+    }
+   ],
+   "statement": {
+    "source": "recipes/community_benchmark.py:271-274",
+    "statement": "The authors' scoring program is the benchmark command itself; its CSV is the number of record for every measured condition except RAMC (see q3.d).",
+    "type": "FACT"
+   }
+  },
+  "q6": {
+   "compared": "yes, 1 recording, done for this audit on CPU",
+   "smallest_further_check": "none needs a GPU. To repeat: the command above in installation B (CPU, about 15 s, 2.6 GB).",
+   "statements": [
+    {
+     "source": "scratchpad community/cli_pilot/cli.log sha256 9c8088b4a97aba8cc379938e9f9ddac6d03ab1d8e8e4ad5744341132cbb7d023",
+     "statement": "The unmodified CLI does not start in installation A with default options: `BadParameter: <NumSpeakers.AUTO: 'auto'> is not one of 'oracle', 'auto'.` (typer 0.15.1 with click 8.5.1).",
+     "type": "FACT"
+    },
+    {
+     "source": "scratchpad community/cli_pilot/cli2.log sha256 a4e142175d005768d2f85dae5222521532ef60d18bed56d34be4f93bcea1b72e",
+     "statement": "With every enum option given explicitly it stops while loading the checkpoint: `UnpicklingError: Weights only load failed ... Unsupported global` at pyannote/audio/core/model.py:602 -> lightning/fabric/utilities/cloud_io.py:73 -> torch/serialization.py:1529 (lightning 2.6.6, torch 2.8.0).",
+     "type": "FACT"
+    },
+    {
+     "source": "scratchpad community/cli_pilot/into3; cli3.log sha256 f3481cde6f6bb2761ad9fa36e215cf720a03c099b019ed7511ee0565ae808746",
+     "statement": "The official typer app with only the three-class allow-list added (`with torch.serialization.safe_globals([Problem, Resolution, Specifications]): app()`), arguments `benchmark .artifacts/models/community Evalmsdwild.SpeakerDiarization.Benchmark <dir> --subset test --device cpu --num-speakers auto --registry <database.yml> --per-file`, on MSDWild 02944 (20.15 s): CSV sha256 0ec9556e2fb7..., RTTM and JSON byte-identical to the wrapper's pilot outputs (.artifacts/outputs/community-native-trace-pilot and community-native-pilot). Peak memory 2.6 GB, 13 s.",
+     "type": "FACT"
+    },
+    {
+     "source": "recipes/community_recovery.py:75-159",
+     "statement": "Not covered by that check: a resumed run. The rebuilt-from-JSON path is covered by evidence/inputs/community-frame-recovery.json (743 recordings).",
+     "type": "FACT"
+    }
+   ]
+  },
+  "q7": [
+   {
+    "condition": "0b2c8acfb33d9a64",
+    "dataset": "AliMeeting test channel 1",
+    "evidence": "evidence/inputs/community-benchmark-protocol-first-divergence.json; .artifacts/outputs/community-benchmark-alimeeting-channel1-pilot/score.json",
+    "primary": "C",
+    "primary_basis": "FACT: scored input is channel index 0, authors' input is channel index 1 in all 20 meetings",
+    "secondary": "A",
+    "secondary_basis": "FACT: the corrected full runs were started 2026-11-28 12:58 (A) and 12:59 (B) on CPU and have not finished; one-meeting pilot on channel 1: R8004_M8006_MS805 33.007 % against 44.035 % on channel 0"
+   },
+   {
+    "condition": "f71bf35e7f4007f1",
+    "dataset": "MSDWild few.val",
+    "evidence": "evidence/inputs/community-benchmark-protocol-first-divergence.json",
+    "other": {
+     "deciding_test": "none available without the authors' environment or their per-file Community-1 outputs",
+     "statement": "runtime or library versions differ from the authors' unpublished environment",
+     "type": "HYPOTHESIS"
+    },
+    "primary": "I",
+    "primary_basis": "FACT: +0.531 remains with the authors' file list, reference, UEM and (on sampled chunks) audio",
+    "secondary": "C",
+    "secondary_basis": "FACT: our UEM is the full WAV, the authors' ends at the last reference turn; worth 0.085 points"
+   },
+   {
+    "condition": "27fdb75882f746ef",
+    "dataset": "AVA-AVD test",
+    "evidence": "evidence/inputs/community-benchmark-protocol-first-divergence.json",
+    "primary": "C",
+    "primary_basis": "FACT: the authors' 5-minute audio excerpts differ from ours in 39 of 54 files (9 are longer than 300 s); effect on DER not measured",
+    "secondary": "F",
+    "secondary_basis": "FACT: pyannote's AVA-AVD preparation is unpublished (issue pyannote-audio#1875 has no maintainer answer)"
+   },
+   {
+    "condition": "901e53f71a1ab960",
+    "dataset": "CALLHOME Part 2",
+    "evidence": "master_evaluation.csv root_cause; evidence/inputs/callhome/origin.json; evidence/ACCESS.md",
+    "primary": "F",
+    "primary_basis": "FACT: NIST SRE 2000 excerpt audio (LDC2001S97) not available here",
+    "secondary": null
+   },
+   {
+    "condition": "fbd85f8256fce160",
+    "dataset": "DIHARD 3 full",
+    "evidence": "locks/dihard-catalog.json; evidence/ACCESS.md",
+    "primary": "F",
+    "primary_basis": "FACT: LDC2022S14 evaluation audio not available here",
+    "secondary": null
+   },
+   {
+    "condition": "884baeb5e0ca68ce",
+    "dataset": "Ego4D dev",
+    "evidence": "evidence/inputs/community-repere-ego4d-protocols.json",
+    "primary": "F",
+    "primary_basis": "FACT: licensed clips and av_val.json not available here",
+    "secondary": null
+   },
+   {
+    "condition": "40b1464a050e13fb",
+    "dataset": "REPERE phase2",
+    "evidence": "evidence/inputs/community-repere-ego4d-protocols.json",
+    "primary": "F",
+    "primary_basis": "FACT: original broadcast audio and the final annotation not available here",
+    "secondary": null
+   }
+  ]
+ },
+ "date": "2026-11-28",
+ "inputs_sha256": {
+  "evidence/inputs/community-benchmark-protocol-first-divergence.json": "d1f05fcc56476982acd75a412ff6f4a0484967d62c723c4f3cdefb13a29cf915",
+  "evidence/inputs/community-benchmark-scorer.json": "5858673964bd8ec49489e69387403fdca7e306568d21967c087f1b388db74fd6",
+  "evidence/inputs/community-frame-recovery.json": "39d87ba92b05d0654c68b43b1e07ed047925a22e2496a725784fd101f4d98e62",
+  "evidence/inputs/community-native-trace-pilot.json": "bcc3a16d0d9f70dd4377d6d5444cb4fe86eba63dd79ac3105e3fc2cdf49b76f5",
+  "evidence/status-levels.csv": "6dc26662dfff0271b5a9304ef7a553d5439d7a71b9016cd1bd38c9c8be6711ab",
+  "locks/hub.json": "05f8a8b8cd5aa105c6da4b6b27da3222c62ca9659f5f35fb61b87f648719ecd2",
+  "locks/sources.json": "584538c32137bd839aa80b2adcbf9f3a4a4ce0679944f910a4f270622746c2f9",
+  "master_evaluation.csv": "f9b5c190e7cc78c0181658ba187e76fe4f4870b8a914de8e92e6c8eaa386492b",
+  "model_card": "2db91f9265bd81f1653ff088b5bff22bf6aebebea03328513af65501643f8a31",
+  "pinned:CHANGELOG.md": "7668cf18496a177086b4e92a40cd0976df5cab16d3523785f3ed35fe80f8db4e",
+  "pinned:README.md": "fb790724a0d1768fd0f0654d0f687a778812b6c6a9642a1ff2956debaf492f89",
+  "pinned:pyproject.toml": "36b4483431438c59070df4bdb4cc9fc1ca654a2ac9454628c789aa863fa126ce",
+  "pinned:src/pyannote/audio/__main__.py": "15fc1e7f03696a6680a5223cbdb1e0e8d62b8412bb1a4d97d78ff0174892bd76",
+  "pinned:src/pyannote/audio/core/io.py": "b5f64e8e3f37d85e5ba0c89ac0d49206407b58186d3f606cfdca0e90c5677a53",
+  "pinned:uv.lock": "046e50ccc06881a2a95ba4cae5bef29e8e0f56bc03fedc15692e03bc22d076ca",
+  "pyannote.database custom.py (installation A)": "26880f4797bc2358c6bea0671911aedbdcbfd0459657ea948d220dc85b3a0861",
+  "recipes/community_benchmark.py": "6d9829326d569c78b0e8fe004c13384ba25d1f0b3507d5cbe04fb60d67b3ded7",
+  "recipes/community_native_trace.py": "7a85e7d28542ccc1446178520cfad8b24ee4419b31d4f16f1d3ff727bbf0efd7",
+  "recipes/community_recovery.py": "33de4556a0ae5f4aefbcd819e3bca9e75cc42ba92c45c683091593f61fc7e9bd",
+  "scratch work files": {
+   "channel_path_check.json": "5ffc8d7e26f3cf286f064c1aafaf0c0676a0c16866fddab3cf5f4a8a0ead21d9",
+   "cmp_aishell.json": "eea3334deba5c67882f80f09078f1ffe00b23ab1840f6ae9f33c3394309faf48",
+   "cmp_alimeeting.json": "cebbbbfb0a6f6f1e97084467cecbf2197e7ccc6c6c2b069d29982febac1759cd",
+   "cmp_ami.json": "5647f2f7302a3d3cfaf9aef598869ecf4ba1eb82e312e65473eae3b1d44f68d8",
+   "cmp_ami_sdm.json": "27213426130876a0e73a62e7faa5440ac7559139a308c6dfde0dbf3fb18ba514",
+   "cmp_ava_avd.json": "dd0be30f1dab1d39404e65ade0262155b6425d0046e77d775a08f5af1ad499a4",
+   "cmp_msdwild.json": "015a9dfc4443b9f782f09148e6a0d7a6ce59f6792191e1b00459fb904ca88ae5",
+   "cmp_ramc.json": "c059db5f057f407295741dad76a96ec632ff01571e011c17a0bb2a940c277ffa",
+   "cmp_voxconverse.json": "ace8f3ef3037ced5ff9741d83077c2b1f226c3dd2afd50de024a32039ddbe278",
+   "vox_shift.json": "9c853d311ddfe5a12c7044a02adacd4f6e88938c41496efd462252037c0fd029",
+   "wave_aishell.json": "1d027a2024d006cac898b753b1a1553171d6b60934237ecf2a304ca070cf5f50",
+   "wave_ali.json": "54570f7824e224b29cf6fc382b7b3dd4fdeb0c9331a96d11560188367858590b",
+   "wave_ami.json": "bb475547dfb682b87801c4803d5ae82c41642b0df72d42cc6b6bc369cb38ba97",
+   "wave_ami_sdm.json": "f773ab651960bd66d814e4f8641c8c17cb6eca0a792c5a5e4699cc0a00bc37dd",
+   "wave_ava.json": "5c6b31f1f339dfbc0a114bd80e45a8e426e728f66d3ff9220728a476026850f4",
+   "wave_cfg_aishell.json": "ab1a1b83ee55b473aeeb4f0f37acae49cecdb09c56e0606b0189156ad7538f7b",
+   "wave_cfg_ali.json": "87845e1879b3829dc617229e04aa8aefede1e5a3fc7d1aec56d67700418a3b52",
+   "wave_cfg_ami.json": "d7ae826b1bc312d1adf94701d0eb77fd09d37ee7e4793f9b15b4c86c1ce7e6ea",
+   "wave_cfg_ami_sdm.json": "498c2fb57afd18f2a9d54de739e3279fc0c59de7138c8be7612d9efb0b6ac0ee",
+   "wave_cfg_ava.json": "79d2c7e16d6eeb6cca7d4b1639371bed9dc540288bdf3ac5cb01fbb28b3823d8",
+   "wave_cfg_msd.json": "897c0756bca0d3336da704f15ff7fa569f89bf1a9b4ea25286f3278863d41d45",
+   "wave_cfg_ramc.json": "b07aa179d96423fe3cacdc32adc98fb888eba0ed4e68a4cb3199b972d54dc470",
+   "wave_cfg_voxconverse.json": "a836d636a2dade0e0a6fffd37ecf950d22f7338afe9ef60a5c77251dc55c5d21",
+   "wave_msd.json": "89960cbbb4a53ba3d417b08e51170186c276c29107f2ed48a62a7838ae6981b6",
+   "wave_ramc.json": "7f35cb5b2f1b97986aeed5799013e4eaccffe6bfc4bb86164e5c8e91e48f0072",
+   "wave_voxconverse.json": "7d5c3480f6e43431aab9951e163e7cda556db931adc8b5d9e0b339caee6c60e3"
+  },
+  "scripts": {
+   "ali_channels.py": "940365387feb0aa6583e678ac703e4fe3140501a7163d7f3579746018ed9e310",
+   "ali_channels_all.py": "a0cf90b500e98a2374543f75c132e6b9de4b52beebac668ee41138a1c4fe10bb",
+   "ava_shift.py": "fc5acea069107e484096ce603dce21f95039358e922d571564b1a4420f6dfd97",
+   "ava_shift_all.py": "692d7e669448aa75e0fa4d841b034acfed5840ed6b9b2cc0beba5d66d5d96a37",
+   "ava_shift_rescore.py": "14eafe35f76be1909f6c5a6999438030dd415598c3f5dbb31f2530cf3ce048e6",
+   "build_audit.py": "6c72a59901711744ba17d4d7414fd40b8aca4b0cd6593961d722c3a625c2abf1",
+   "build_evidence.py": "65992736513a71af5ebe758ca833284bc9f72a5b2c9a41b06d9730392239be53",
+   "channel_path_check.py": "170d2b016fdb23d58b8681513ee620c693515683c5dbce2063a8a771b5a0f771",
+   "ckpt_inspect.py": "7802485fefe512c131e955a846cc012492fef136fd7b721b9a94a8dcf284b633",
+   "make_cfg.py": "9c07abc7b7293ffaaec62ddc30279b98fb54a50e2e9c00bcea2b926104755fe3",
+   "make_cfg_pass.py": "8ab71838c15055fa2ae7e71f11bfb119baf3f7f287d8fe939c88241aada3bbc1",
+   "make_conclusions.py": "b15a7c3437ebe52a318df07854ad8df08a3f38efb9e8bf2976f794b893729848",
+   "make_statements.py": "72efbb0014ee585adc14dd1fa48fc47010cac08ee5c3b1116ead7ea063223060",
+   "msdwild_rescore.py": "63b96e81f867dfb70abc4fe8e4dd1e63bc66e61b6c9f21b69ab7926d37ea32cb",
+   "optimize_rescore.py": "d9da385780871fdf5f641ba71d7be5577f7795c3e3f2e9a265c6b6907a314843",
+   "pq_dump_out.py": "cfa9dfb2eed163d0f9bc96be969f0c6c6500110eb48b48ac252dba75192b2cb6",
+   "pq_dump_small.py": "8678d6c328002ed042779f8fa768dd90b45f1b278549588596012f81498f75c1",
+   "pq_local_dump.py": "5720720d1fe9e12f8cc380cd6d5e684e472b739a73d308d77690f58b663e76e6",
+   "ref_compare.py": "3911da699f8140e03b8781b28a260fa7349752d3766003d548e006bb8d82f870",
+   "safe_ckpt.py": "a402cf2e2235d904feea8de1b96c0eede32b29c8ca353cad85e08129221cf819",
+   "vox_shift.py": "905e2b9cb8cf6387881fae23430b2adf5984c7ff299d2a72b5cef5ff309340e5",
+   "wave_check.py": "a1ed316eb19ef8125037b6c519bc8df105a95aeb6085250c98fdd4867045d07e"
+  },
+  "tools/prepare_ava.py": "56d3959a9460f4916941d4dda28e516cb4cf9f7e734d74fc546876fa99cfd5d4",
+  "tools/results.py": "656a8004fd703281f3d60b421fb609776f55b3f8c7bda2b071f0b00b8c953ac5",
+  "tools/run_community_benchmark.py": "c45cbfd12f14eb15632619e3c2ccda3da98ff6a7c94de9d09ab65e0ac231b997"
+ },
+ "limits": [
+  "No GPU work and no full-split Community-1 inference were run for this audit.",
+  "The authors' artefact dates from 2024-02-02; nothing published shows whether the protocols changed before the 2025-09 table.",
+  "Posterior comparisons cover selected chunks only (listed per corpus)."
+ ],
+ "model": "community",
+ "pinned_commit": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a"
+}

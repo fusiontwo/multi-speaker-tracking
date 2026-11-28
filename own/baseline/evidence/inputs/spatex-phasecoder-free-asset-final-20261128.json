@@ -1,0 +1,1596 @@
+{
+ "date": "2026-11-28",
+ "question": "Using only free, publicly available official material, can the evaluation protocol of any in-scope SPATEX or PhaseCoder condition be confirmed?",
+ "answer": "No. None of the 10 in-scope conditions (6 SPATEX IN-INDEPENDENT, 4 PhaseCoder IN) can have its protocol confirmed from free official material; protocol_confirmed is false for each, with the missing item named per condition. Nothing found changes what can be scored.",
+ "scope": "Network and CPU only; no GPU, no inference, no account, no paid asset, no download over 2 GB. Builds on, and does not repeat, evidence/inputs/blocked-reaudit-spatex-phasecoder.json, spatex-phasecoder-official-assets-20261128.json, audit-official-vs-pipeline-spatex-phasecoder.json and evidence/free-scope-20261128.csv. No existing evidence, table or code changed.",
+ "fact_vs_inference": "Every entry is FACT (quoted text, API response or measured hash) unless a field or sentence is marked INFERENCE.",
+ "leads": {
+  "1_arxiv_eprint_sources": {
+   "verdict": "nothing new",
+   "sources": [
+    "AX1",
+    "AX2",
+    "AX3"
+   ]
+  },
+  "2_openreview": {
+   "verdict": "not readable: challenge on API v1/v2 from both networks and for a server-side fetch; Wayback holds only redirects to the challenge. PMLR lists no supplementary (extras: []). The forum remains the one unread official channel for PhaseCoder.",
+   "sources": [
+    "OR1",
+    "OR2",
+    "PM1",
+    "IC1"
+   ]
+  },
+  "3_github": {
+   "verdict": "no change for either repository (no new commit, branch, tag, issue, PR, force-push or deleted branch; forks identical); no author repository or gist with evaluation code",
+   "sources": [
+    "GH1",
+    "GH2",
+    "GH3",
+    "GH4",
+    "GH5",
+    "GH6"
+   ]
+  },
+  "4_hugging_face_zenodo_project_pages": {
+   "verdict": "nothing: 0 Hub repos cite either paper, 0 Zenodo records, DataCite only arXiv DOIs, SPATEX Pages = recorded docs/, no PhaseCoder project page",
+   "sources": [
+    "HF1",
+    "HF2",
+    "ZE1",
+    "PG1",
+    "PG2",
+    "IC2"
+   ]
+  },
+  "5_spatex_builder_seed": {
+   "verdict": "The builder seeds itself by default (base 42, per-scene composed seed) and is byte-deterministic for a fixed worker/thread setting, but neither paper nor repository states the seed rule or settings of the saved sets, the documentation says the saved sets predate later random-protocol changes, and the documented defaults reproduce the authors' microphone counts in only 73/500 scenes. Not confirmable.",
+   "sources": [
+    "SP1",
+    "SP2",
+    "SP3",
+    "SP4",
+    "SP5"
+   ],
+   "determinism_test": {
+    "question": "Lead 5: does the official builder regenerate identical files, and under which settings?",
+    "code": "https://github.com/Wenanzhi/SPATEX/tree/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05 (local clone .artifacts/src/spatex, git status clean in tracked files)",
+    "environment": ".artifacts/env/spatex: Python 3.8, torch 2.4.1+cpu, torchaudio 2.4.1+cpu, numpy 1.23.5, pyroomacoustics 0.9.0, scipy 1.10.1 (the versions listed in the repository requirements.txt); CUDA_VISIBLE_DEVICES empty, no GPU",
+    "command": "cd .artifacts/src/spatex && CUDA_VISIBLE_DEVICES= [thread variables] .artifacts/env/spatex/bin/python -m src.training.build_testsets --librispeech_root .artifacts/data/libri-verified/LibriSpeech --out_root <scratch>/<run> --segments 2 --num_samples 3 --subsets 1_4ch_fixed 3_var_match 4_var_unmatch [--n_workers N]",
+    "documented_command": "README.md@9d0cd2d lines 39-42: python -m src.training.build_testsets --librispeech_root /path/to/LibriSpeech --out_root data/Testset --segments 2 --num_samples 500 --subsets 1_4ch_fixed 3_var_match 4_var_unmatch  (no --n_workers, so the default 0 applies; no thread settings)",
+    "cost": "about 3 s and 0.37 GB peak RSS per run (9 scenes)",
+    "runs": {
+     "runA": "OMP_NUM_THREADS=4 MKL_NUM_THREADS=4, n_workers 0",
+     "runB": "repeat of runA",
+     "runE": "documented command exactly: no thread variables, n_workers 0 (default)",
+     "runD": "OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1, n_workers 0",
+     "runC": "OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1, n_workers 4 (the settings of recipes/spatex.sh)",
+     "runF": "no thread variables, n_workers 4",
+     "set_2026-11-25": ".artifacts/outputs/spatex-regenerated/data (recipes/spatex.sh, 500 scenes, n_workers 4), first 3 scenes of each subset"
+    },
+    "FACT_results": {
+     "runA_vs_runB_all_files_differing": 0,
+     "files_compared_A_B": 39,
+     "runE_vs_runA_wav_differing": 0,
+     "runD_vs_runA_wav_differing": 3,
+     "runA_vs_2026-11-25_wav_differing": 13,
+     "runC_vs_2026-11-25_wav_differing": 0,
+     "runF_vs_2026-11-25_wav_differing": 0,
+     "wav_files_per_comparison": 27,
+     "per_scene_meta_identical_in_all_runs_and_2026-11-25_set": true,
+     "per_scene_meta_digest": "cc64bf23e1a9a4575f6120eab180a3b72207e2f3d46df120d1a413fadcc791e5",
+     "subset_meta_json_equals_repository_data_protocol_except_input_dir_and_num_samples": true,
+     "sample_seeds_3_var_match_idx0_2": [
+      9039304369631583614,
+      9039304369654279091,
+      9039304369676974568
+     ],
+     "sample_seed_formula_check": "(42*6364136223846793005 + 0*1442695040888963407 + idx*22695477) mod (2^63-1) = 9039304369631583614 for idx 0",
+     "lsb_differences_runA_vs_2026-11-25": [
+      {
+       "file": "seg_2s/1_4ch_fixed/mixture/000000.wav",
+       "channels": 4,
+       "max_abs_lsb": 1,
+       "samples_differing": 209,
+       "fraction_of_samples": 0.003266
+      },
+      {
+       "file": "seg_2s/1_4ch_fixed/mixture/000002.wav",
+       "channels": 4,
+       "max_abs_lsb": 1,
+       "samples_differing": 73,
+       "fraction_of_samples": 0.001141
+      },
+      {
+       "file": "seg_2s/1_4ch_fixed/target/000002.wav",
+       "channels": 4,
+       "max_abs_lsb": 1,
+       "samples_differing": 67,
+       "fraction_of_samples": 0.001047
+      },
+      {
+       "file": "seg_2s/3_var_match/mixture/000000.wav",
+       "channels": 6,
+       "max_abs_lsb": 1,
+       "samples_differing": 291,
+       "fraction_of_samples": 0.003031
+      },
+      {
+       "file": "seg_2s/3_var_match/mixture/000001.wav",
+       "channels": 4,
+       "max_abs_lsb": 1,
+       "samples_differing": 241,
+       "fraction_of_samples": 0.003766
+      },
+      {
+       "file": "seg_2s/3_var_match/mixture/000002.wav",
+       "channels": 7,
+       "max_abs_lsb": 1,
+       "samples_differing": 201,
+       "fraction_of_samples": 0.001795
+      },
+      {
+       "file": "seg_2s/3_var_match/target/000001.wav",
+       "channels": 4,
+       "max_abs_lsb": 1,
+       "samples_differing": 73,
+       "fraction_of_samples": 0.001141
+      },
+      {
+       "file": "seg_2s/3_var_match/target/000002.wav",
+       "channels": 7,
+       "max_abs_lsb": 1,
+       "samples_differing": 103,
+       "fraction_of_samples": 0.00092
+      },
+      {
+       "file": "seg_2s/4_var_unmatch/mixture/000000.wav",
+       "channels": 6,
+       "max_abs_lsb": 1,
+       "samples_differing": 190,
+       "fraction_of_samples": 0.001979
+      },
+      {
+       "file": "seg_2s/4_var_unmatch/mixture/000001.wav",
+       "channels": 4,
+       "max_abs_lsb": 1,
+       "samples_differing": 80,
+       "fraction_of_samples": 0.00125
+      },
+      {
+       "file": "seg_2s/4_var_unmatch/mixture/000002.wav",
+       "channels": 7,
+       "max_abs_lsb": 1,
+       "samples_differing": 102,
+       "fraction_of_samples": 0.000911
+      },
+      {
+       "file": "seg_2s/4_var_unmatch/target/000001.wav",
+       "channels": 4,
+       "max_abs_lsb": 1,
+       "samples_differing": 67,
+       "fraction_of_samples": 0.001047
+      },
+      {
+       "file": "seg_2s/4_var_unmatch/target/000002.wav",
+       "channels": 7,
+       "max_abs_lsb": 1,
+       "samples_differing": 4,
+       "fraction_of_samples": 3.6e-05
+      }
+     ]
+    },
+    "documented_defaults_runE_sha256": {
+     "seg_2s/1_4ch_fixed/enrollment/000000.wav": "fb0eb9df7ebbd901dc93f0f6e35a01197ba192807ac9aac44d4b5b63685da44e",
+     "seg_2s/1_4ch_fixed/enrollment/000001.wav": "ed14a467419dd6055823c35fb91f35b4333ecfe80450197e7f5ff667ea6ab179",
+     "seg_2s/1_4ch_fixed/enrollment/000002.wav": "ad8658a63fdd1e233df99dfe1d595997c37aaf12cd043f9efaf9493ec97baf4a",
+     "seg_2s/1_4ch_fixed/mixture/000000.wav": "01ff7cacdc10b78e455ff80e627cb095c5889d1ec04a29d618b24c793447fb30",
+     "seg_2s/1_4ch_fixed/mixture/000001.wav": "e9e2c06cdb15b1f3828dc8a9bd2a48658169d8e4bde86da158476c8d1dffe825",
+     "seg_2s/1_4ch_fixed/mixture/000002.wav": "c0eda29b1a92d51928c7d8ca3d1cd50cf103043023c5366e45766fe305744c99",
+     "seg_2s/1_4ch_fixed/target/000000.wav": "ae19e089f9ca0dab9a60b832d16e48e8ca11ba5aa6d18dff6bbc5460bc405232",
+     "seg_2s/1_4ch_fixed/target/000001.wav": "4e35e0adbdf7509bc4a70a5dd0da1ebdb043023699f64cf17e94b516836d13c5",
+     "seg_2s/1_4ch_fixed/target/000002.wav": "261b68e9fa8f3b14e7190b2632f951d88c4cb38473698dcc157aef5ebde1fd4a",
+     "seg_2s/3_var_match/enrollment/000000.wav": "fb0eb9df7ebbd901dc93f0f6e35a01197ba192807ac9aac44d4b5b63685da44e",
+     "seg_2s/3_var_match/enrollment/000001.wav": "ed14a467419dd6055823c35fb91f35b4333ecfe80450197e7f5ff667ea6ab179",
+     "seg_2s/3_var_match/enrollment/000002.wav": "ad8658a63fdd1e233df99dfe1d595997c37aaf12cd043f9efaf9493ec97baf4a",
+     "seg_2s/3_var_match/mixture/000000.wav": "05411dadcadcc20e9625c415fda7ed050dd7f4bf7fa4cec283c76b71b7cfb8e0",
+     "seg_2s/3_var_match/mixture/000001.wav": "a6a57234323fc3ef509291d3c9d4bd69135be7705a52c734237b5f499fccbd8d",
+     "seg_2s/3_var_match/mixture/000002.wav": "efe8bb60e537d84b26f39c80ca2cec8c6dfc3a0f7b72729594aea7777439134c",
+     "seg_2s/3_var_match/target/000000.wav": "4da49f1ef8f7ca6460d83e14e2016ab5746f8ebf38c87791c2e090e4a2f29db6",
+     "seg_2s/3_var_match/target/000001.wav": "e147f4176a15f0de79555fa5cc1350c7c7ae247d64e41e482d580bb8c9c24e75",
+     "seg_2s/3_var_match/target/000002.wav": "7545f6ec51d3bf09f4ab760f1c3d3b44a716065b9e5688402e3f814258f5c543",
+     "seg_2s/4_var_unmatch/enrollment/000000.wav": "fb0eb9df7ebbd901dc93f0f6e35a01197ba192807ac9aac44d4b5b63685da44e",
+     "seg_2s/4_var_unmatch/enrollment/000001.wav": "ed14a467419dd6055823c35fb91f35b4333ecfe80450197e7f5ff667ea6ab179",
+     "seg_2s/4_var_unmatch/enrollment/000002.wav": "ad8658a63fdd1e233df99dfe1d595997c37aaf12cd043f9efaf9493ec97baf4a",
+     "seg_2s/4_var_unmatch/mixture/000000.wav": "0a60772a235a4f06802aecb6b9ed3271adaa2599689ca94ed2a8e394ac2a5bb7",
+     "seg_2s/4_var_unmatch/mixture/000001.wav": "d96ec8ed4f93a250155575545e3fdbc880306dd04432708cfb255d2ff85c53c3",
+     "seg_2s/4_var_unmatch/mixture/000002.wav": "ebcb69ab72aa3e4809b43caf795e566a6a038c5d4d8b89c98e211ef74031d75f",
+     "seg_2s/4_var_unmatch/target/000000.wav": "f4fd7cafa55294cbc5087b46ac45aea5045cee56518678c55258c1fed3a5843d",
+     "seg_2s/4_var_unmatch/target/000001.wav": "ec810be45e0e9d47e1bd212235c2a6138b4426687081ec2b232681e989ee6ee8",
+     "seg_2s/4_var_unmatch/target/000002.wav": "dc112c218395c598469c310b1faaaf37f80fc4ab3b75cb3453835a01c2bb5d8d",
+     "seg_2s/1_4ch_fixed/meta/000000.json": "a34c1c8d1da2ce47f49022054909da6ae64182ae563b2b8ff1fe234da4f901ba",
+     "seg_2s/1_4ch_fixed/meta/000001.json": "464352b22d9ecaed4715d49c4b4fa85815dbb496aa127b9e3178bca024be3f62",
+     "seg_2s/1_4ch_fixed/meta/000002.json": "8e553811831e7dfd1aeebe902693da6e02a36efd12c750dbe1608648deaaab97",
+     "seg_2s/3_var_match/meta/000000.json": "c757de32d1a3141b09700a41b16a346dfac522b42af58e1e14e386a9b03a6c4b",
+     "seg_2s/3_var_match/meta/000001.json": "e161c0332b463a02fef8ad122a0d0c50761283ad731b442cc7883181eb80bf8b",
+     "seg_2s/3_var_match/meta/000002.json": "6f1f29c0449ce1759d81428f93986edd745d9ffe9994ec180f45932d498958c3",
+     "seg_2s/4_var_unmatch/meta/000000.json": "f6a9c5aac4e9b21112e27ad91c5cc8858b4b5ebdc1452f85cd1b6ba6dab2f678",
+     "seg_2s/4_var_unmatch/meta/000001.json": "191c48e44deed4aa34a1576b8c0f57e168035c69c1eae3e6dd5d45c7416a04b4",
+     "seg_2s/4_var_unmatch/meta/000002.json": "b5cd01585c9f873e40b5d451e730fbdd71721af01af157cc72f4ba6a19fca8ae"
+    },
+    "reading": [
+     "FACT: identical settings give byte-identical files (runA = runB on 39/39 files; runE = runA on 27/27 WAVs).",
+     "FACT: all random draws are fixed (per-scene meta identical in every run), but the PCM16 bytes depend on the worker/thread setting: n_workers 0 versus 4 changes 13 of 27 WAVs by at most 1 LSB on 0.004-0.38 % of samples; n_workers 0 with 2 versus 4 threads changes 3 of 27.",
+     "INFERENCE: DataLoader workers run single-threaded, so n_workers > 0 makes the FFT/convolution reduction order independent of the thread variables; with n_workers 0 the main-process thread count decides rounding. Not traced to a specific operator.",
+     "Consequence (INFERENCE): even with the authors' seed rule, byte identity with their saved WAVs would also need their worker/thread configuration, which no official source states."
+    ]
+   }
+  },
+  "6_locata_vad": {
+   "verdict": "Not adoptable: no PhaseCoder source mentions VAD, LOCATA annotations or any detector; no rule was fitted to the published numbers.",
+   "sources": [
+    "AX2",
+    "PM2",
+    "GH7",
+    "LO1",
+    "GI1"
+   ]
+  }
+ },
+ "conditions": {
+  "spatex-17bb419231e73579": {
+   "model": "spatex",
+   "dataset": "LibriSpeech test-clean, 500 generated two-second scenes",
+   "condition": "4ch fixed",
+   "protocol_confirmed": false,
+   "confirmed_items_FACT": [
+    "Scoring code, metric definitions and the epoch-85 checkpoint are public (README run_testsets --paper_metrics; reference_* columns).",
+    "The builder seeds itself by default and is byte-deterministic for a fixed worker/thread setting (SP1, determinism test).",
+    "Subset configuration of the saved set = current builder configuration (SP4).",
+    "Fixed set always has 4 microphones, so the microphone-count roster cannot test scene identity; per-scene SI-SNRi was used instead (recorded)."
+   ],
+   "missing_item": "The authors' saved two-second scenes data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav, target/000000.wav ... 000499.wav, meta/000000.json ... 000499.json and meta.json (enrollment is not needed for DOA-only inference), or per-file SHA-256 of those files together with the generator revision, per-scene seed rule, and the --n_workers/thread setting that produced them. No official source publishes any of these.",
+   "why_not_confirmable_FACT": [
+    "The official documentation itself says the published scores used saved WAVs that new generation has not been shown to recreate, and that the saved sets predate later random-protocol changes (SP2, SP3).",
+    "With the documented defaults the regenerated scenes differ from the authors' scenes (SP5 for the variable sets; for the fixed set the recorded per-scene SI-SNRi mean absolute difference is 5.07 dB, evidence/inputs/blocked-reaudit-spatex-phasecoder.json).",
+    "No paper text, repository file (any of 7 commits), release, fork, Pages site, Hugging Face, Zenodo or DataCite record gives the seed rule or the files."
+   ],
+   "sources_checked": [
+    {
+     "id": "AX1",
+     "url": "https://export.arxiv.org/api/query?id_list=2601.21124,2611.03119",
+     "found": "PhaseCoder latest = 2601.21124v2 (updated 2026-08-05T21:32:01Z); SPATEX only 2611.03119v1 (2026-11-02, arxiv:comment \"Submitted to ICASSP 2027\"). No version newer than the ones already recorded.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX3",
+     "url": "https://arxiv.org/e-print/2611.03119v1",
+     "found": "Re-downloaded; sha256 958dffd3... equal to the recorded archive. main.tex: 0 full-line comments, no \\iffalse or comment environment; the only \\url is https://github.com/Wenanzhi/SPATEX; lines 351-393 give generation ranges only (\"We sample $T_{60}$ from 0.15--0.7~s, enforce at least $15^\\circ$ angular separation between sources, and sample each interferer's input SIR from $[-5,5]$~dB.\" / \"The Fixed 4-Mic Array condition uses a four-microphone linear array with 4-cm adjacent microphone spacing. The test set contains 500 mixtures.\"). No seed, scene list or file hash. Figure PDFs: plot and diagram labels only.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH2",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX (+ same endpoints)",
+     "found": "Head 9d0cd2d5eaff (2026-09-28), 7 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: 7 pushes 2026-09-15..2026-09-28, each \"before\" equal to the previous \"after\" (no force-push, no deleted branch). git ls-remote: only HEAD and refs/heads/main. Forks BaekMS/SPATEX and runngezhang-jx/SPATEX at 9d0cd2d5eaff.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH6",
+     "url": "https://api.github.com/users/Wenanzhi/repos ; https://api.github.com/search/code?q=3_var_match+4_var_unmatch ; https://api.github.com/search/code?q=%22_compose_sample_seed%22",
+     "found": "Same 10 repositories as recorded, heads unchanged (duplex_page 593676610e28, MESH-Benchmark 05af111ce9ec, DAMSEP c37eeaade1c4, dish-bench-demo 58d5805b9639, dish-listening-review c18bd9515a43, sure 2ff0fc47cf7b, sure-evaluation 19da8e64f332, sure-se-example ca0290eb25c3, wenwen.github.io 02c8ac20dfb2). Code search hits only Wenanzhi/SPATEX. search/repositories?q=spatex: no other copy of the project.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF1",
+     "url": "https://huggingface.co/api/arxiv/2601.21124/repos ; https://huggingface.co/api/arxiv/2611.03119/repos",
+     "found": "Both return {\"models\":[],\"datasets\":[],\"spaces\":[]}: nothing on the Hub cites either paper.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF2",
+     "url": "https://huggingface.co/api/{models,datasets,spaces}?search=phasecoder|spatex",
+     "found": "All six searches return []. (Third-party mirrors labhamlet/rsl2019 and labhamlet/LOCATA are not author material; already recorded.)",
+     "class": "FACT"
+    },
+    {
+     "id": "ZE1",
+     "url": "https://zenodo.org/api/records?q=PhaseCoder | SPATEX | \"2601.21124\" | \"2611.03119\" | \"google-deepmind/phasecoder\" | \"Wenanzhi/SPATEX\" (all_versions=true)",
+     "found": "hits.total = 0 for all six queries. DataCite (api.datacite.org/dois?query=PhaseCoder | SPATEX): only the arXiv DOIs 10.48550/arxiv.2601.21124 and 10.48550/arxiv.2611.03119 (plus one unrelated paper).",
+     "class": "FACT"
+    },
+    {
+     "id": "PG1",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX/pages ; https://wenanzhi.github.io/SPATEX/",
+     "found": "Pages source {\"branch\":\"main\",\"path\":\"/docs\"}, latest build commit 9d0cd2d5eaff (2026-09-28T14:05:10Z): the site is the recorded docs/ tree (three 6-second demo scenes), nothing else.",
+     "class": "FACT"
+    },
+    {
+     "id": "SP1",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/src/training/dataset.py#L20-L25 ; #L298-L299 ; #L417-L424",
+     "found": "The builder seeds itself by default: \"if random_seed is None: random_seed = 0 if dset == 'train' else 42\"; per scene \"sample_seed = _compose_sample_seed(self.random_seed, sample_epoch, int(idx))\" with \"int(base_seed) * 6364136223846793005 + int(epoch) * 1442695040888963407 + int(index) * 22695477) % _MAX_SAMPLE_SEED\"; both random.Random and torch.Generator are seeded with it. Unchanged since 9f9f2b5 (git blame).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP2",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/README.md#L36-L42 ; docs/DATA_AND_METRICS.md#L37-L38",
+     "found": "Documented build command has no seed or worker option (see determinism test). DATA_AND_METRICS.md: \"Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP3",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/README.md#L116-L118 ; https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md#L49-L50",
+     "found": "README@9f9f2b5: \"The generator creates deterministic local test sets. Published scores were computed on existing saved WAV files; new generation has not been verified to recreate those files byte for byte.\" REPRODUCIBILITY.md@9f9f2b5 (file present only in 9f9f2b5 and 31cdc3b): \"The saved two-second WAV sets were generated before later training random protocol changes. Regenerated files have not been compared byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP4",
+     "url": "https://github.com/Wenanzhi/SPATEX/tree/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/data_protocol",
+     "found": "data_protocol/{1_4ch_fixed,3_var_match,4_var_unmatch}/meta.json equal, key by key and in key order, the meta.json the current builder writes, except input_dir (\"data/LibriSpeech\" vs our path); they contain no seed, generator revision or per-scene data. The only seed values in any commit's docs/configs are training settings (\"random_seed\": 230, \"validation_seed\": 42 in configs/spatex_fixed4.json and spatex_coherence.json).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP6",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/docs/DATA_AND_METRICS.md#L84-L106",
+     "found": "\"For cue-error tests, use signed offsets `-15 -10 -5 0 5 10 15` on the same fixed four-microphone scenes. Average positive and negative offsets of equal magnitude when plotting absolute cue error.\" and \"For the fixed-array cue-error experiment, use `1_4ch_fixed`, a separate label cache and `--offsets -15 -10 -5 0 5 10 15`.\"",
+     "class": "FACT"
+    }
+   ],
+   "run_command_if_confirmed": null,
+   "command_once_missing_item_is_obtained": "Only after the saved set is obtained (official README.md@9d0cd2d lines 44-52): mkdir -p experiments/spatex_variable && cp configs/spatex_variable.json experiments/spatex_variable/config.json && cp checkpoints/spatex_variable.pt experiments/spatex_variable/85.pt && python -m src.training.run_testsets spatex_variable --testset_root <saved Testset> --segment seg_2s --subsets 1_4ch_fixed --checkpoint 85.pt --paper_metrics --out_root outputs/metrics --detailed --detailed_out_root outputs/per_scene [--use_cuda --gpu_ids 0]",
+   "user_action": "Ask the authors (https://github.com/Wenanzhi/SPATEX/issues, 0 so far) for the saved data/Testset/seg_2s folder, or for per-file SHA-256 of mixture/target plus meta/*.json and the generator revision, seed rule and --n_workers/thread setting used."
+  },
+  "spatex-6d9b1c1a7c521169": {
+   "model": "spatex",
+   "dataset": "LibriSpeech test-clean, 500 generated two-second scenes",
+   "condition": "2-8 matched",
+   "protocol_confirmed": false,
+   "confirmed_items_FACT": [
+    "Scoring code, metric definitions and the epoch-85 checkpoint are public (README run_testsets --paper_metrics; reference_* columns).",
+    "The builder seeds itself by default and is byte-deterministic for a fixed worker/thread setting (SP1, determinism test).",
+    "Subset configuration of the saved set = current builder configuration (SP4).",
+    "Documented defaults: microphone count equal to the author table in 73/500 scenes (re-verified today); a uniform draw over 7 counts gives about 71 by chance (INFERENCE: scenes unrelated)."
+   ],
+   "missing_item": "The authors' saved two-second scenes data/Testset/seg_2s/3_var_match/mixture/000000.wav ... 000499.wav, target/000000.wav ... 000499.wav, meta/000000.json ... 000499.json and meta.json (enrollment is not needed for DOA-only inference), or per-file SHA-256 of those files together with the generator revision, per-scene seed rule, and the --n_workers/thread setting that produced them. No official source publishes any of these.",
+   "why_not_confirmable_FACT": [
+    "The official documentation itself says the published scores used saved WAVs that new generation has not been shown to recreate, and that the saved sets predate later random-protocol changes (SP2, SP3).",
+    "With the documented defaults the regenerated scenes differ from the authors' scenes (SP5 for the variable sets; for the fixed set the recorded per-scene SI-SNRi mean absolute difference is 5.07 dB, evidence/inputs/blocked-reaudit-spatex-phasecoder.json).",
+    "No paper text, repository file (any of 7 commits), release, fork, Pages site, Hugging Face, Zenodo or DataCite record gives the seed rule or the files."
+   ],
+   "sources_checked": [
+    {
+     "id": "AX1",
+     "url": "https://export.arxiv.org/api/query?id_list=2601.21124,2611.03119",
+     "found": "PhaseCoder latest = 2601.21124v2 (updated 2026-08-05T21:32:01Z); SPATEX only 2611.03119v1 (2026-11-02, arxiv:comment \"Submitted to ICASSP 2027\"). No version newer than the ones already recorded.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX3",
+     "url": "https://arxiv.org/e-print/2611.03119v1",
+     "found": "Re-downloaded; sha256 958dffd3... equal to the recorded archive. main.tex: 0 full-line comments, no \\iffalse or comment environment; the only \\url is https://github.com/Wenanzhi/SPATEX; lines 351-393 give generation ranges only (\"We sample $T_{60}$ from 0.15--0.7~s, enforce at least $15^\\circ$ angular separation between sources, and sample each interferer's input SIR from $[-5,5]$~dB.\" / \"The Fixed 4-Mic Array condition uses a four-microphone linear array with 4-cm adjacent microphone spacing. The test set contains 500 mixtures.\"). No seed, scene list or file hash. Figure PDFs: plot and diagram labels only.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH2",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX (+ same endpoints)",
+     "found": "Head 9d0cd2d5eaff (2026-09-28), 7 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: 7 pushes 2026-09-15..2026-09-28, each \"before\" equal to the previous \"after\" (no force-push, no deleted branch). git ls-remote: only HEAD and refs/heads/main. Forks BaekMS/SPATEX and runngezhang-jx/SPATEX at 9d0cd2d5eaff.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH6",
+     "url": "https://api.github.com/users/Wenanzhi/repos ; https://api.github.com/search/code?q=3_var_match+4_var_unmatch ; https://api.github.com/search/code?q=%22_compose_sample_seed%22",
+     "found": "Same 10 repositories as recorded, heads unchanged (duplex_page 593676610e28, MESH-Benchmark 05af111ce9ec, DAMSEP c37eeaade1c4, dish-bench-demo 58d5805b9639, dish-listening-review c18bd9515a43, sure 2ff0fc47cf7b, sure-evaluation 19da8e64f332, sure-se-example ca0290eb25c3, wenwen.github.io 02c8ac20dfb2). Code search hits only Wenanzhi/SPATEX. search/repositories?q=spatex: no other copy of the project.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF1",
+     "url": "https://huggingface.co/api/arxiv/2601.21124/repos ; https://huggingface.co/api/arxiv/2611.03119/repos",
+     "found": "Both return {\"models\":[],\"datasets\":[],\"spaces\":[]}: nothing on the Hub cites either paper.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF2",
+     "url": "https://huggingface.co/api/{models,datasets,spaces}?search=phasecoder|spatex",
+     "found": "All six searches return []. (Third-party mirrors labhamlet/rsl2019 and labhamlet/LOCATA are not author material; already recorded.)",
+     "class": "FACT"
+    },
+    {
+     "id": "ZE1",
+     "url": "https://zenodo.org/api/records?q=PhaseCoder | SPATEX | \"2601.21124\" | \"2611.03119\" | \"google-deepmind/phasecoder\" | \"Wenanzhi/SPATEX\" (all_versions=true)",
+     "found": "hits.total = 0 for all six queries. DataCite (api.datacite.org/dois?query=PhaseCoder | SPATEX): only the arXiv DOIs 10.48550/arxiv.2601.21124 and 10.48550/arxiv.2611.03119 (plus one unrelated paper).",
+     "class": "FACT"
+    },
+    {
+     "id": "PG1",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX/pages ; https://wenanzhi.github.io/SPATEX/",
+     "found": "Pages source {\"branch\":\"main\",\"path\":\"/docs\"}, latest build commit 9d0cd2d5eaff (2026-09-28T14:05:10Z): the site is the recorded docs/ tree (three 6-second demo scenes), nothing else.",
+     "class": "FACT"
+    },
+    {
+     "id": "SP1",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/src/training/dataset.py#L20-L25 ; #L298-L299 ; #L417-L424",
+     "found": "The builder seeds itself by default: \"if random_seed is None: random_seed = 0 if dset == 'train' else 42\"; per scene \"sample_seed = _compose_sample_seed(self.random_seed, sample_epoch, int(idx))\" with \"int(base_seed) * 6364136223846793005 + int(epoch) * 1442695040888963407 + int(index) * 22695477) % _MAX_SAMPLE_SEED\"; both random.Random and torch.Generator are seeded with it. Unchanged since 9f9f2b5 (git blame).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP2",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/README.md#L36-L42 ; docs/DATA_AND_METRICS.md#L37-L38",
+     "found": "Documented build command has no seed or worker option (see determinism test). DATA_AND_METRICS.md: \"Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP3",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/README.md#L116-L118 ; https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md#L49-L50",
+     "found": "README@9f9f2b5: \"The generator creates deterministic local test sets. Published scores were computed on existing saved WAV files; new generation has not been verified to recreate those files byte for byte.\" REPRODUCIBILITY.md@9f9f2b5 (file present only in 9f9f2b5 and 31cdc3b): \"The saved two-second WAV sets were generated before later training random protocol changes. Regenerated files have not been compared byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP4",
+     "url": "https://github.com/Wenanzhi/SPATEX/tree/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/data_protocol",
+     "found": "data_protocol/{1_4ch_fixed,3_var_match,4_var_unmatch}/meta.json equal, key by key and in key order, the meta.json the current builder writes, except input_dir (\"data/LibriSpeech\" vs our path); they contain no seed, generator revision or per-scene data. The only seed values in any commit's docs/configs are training settings (\"random_seed\": 230, \"validation_seed\": 42 in configs/spatex_fixed4.json and spatex_coherence.json).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP5",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/results/per_scene/pact_full/3_var_match.csv (and 4_var_unmatch.csv)",
+     "found": "Re-verified today: n_valid_mics of the official builder's documented-default scenes (.artifacts/outputs/spatex-regenerated, identical meta to today's runs) equals the author table in 73/500 scenes for 3_var_match and 73/500 for 4_var_unmatch. Columns sample_id, scene_id, sample_key (\"3_var_match/000000\"), n_valid_mics and 7 metrics; no hashes, seeds or sources.",
+     "class": "FACT"
+    }
+   ],
+   "run_command_if_confirmed": null,
+   "command_once_missing_item_is_obtained": "Only after the saved set is obtained (official README.md@9d0cd2d lines 44-52): mkdir -p experiments/spatex_variable && cp configs/spatex_variable.json experiments/spatex_variable/config.json && cp checkpoints/spatex_variable.pt experiments/spatex_variable/85.pt && python -m src.training.run_testsets spatex_variable --testset_root <saved Testset> --segment seg_2s --subsets 3_var_match --checkpoint 85.pt --paper_metrics --out_root outputs/metrics --detailed --detailed_out_root outputs/per_scene [--use_cuda --gpu_ids 0]",
+   "user_action": "Ask the authors (https://github.com/Wenanzhi/SPATEX/issues, 0 so far) for the saved data/Testset/seg_2s folder, or for per-file SHA-256 of mixture/target plus meta/*.json and the generator revision, seed rule and --n_workers/thread setting used."
+  },
+  "spatex-7a259e3093466a82": {
+   "model": "spatex",
+   "dataset": "LibriSpeech test-clean, 500 generated two-second scenes",
+   "condition": "2-8 unmatched",
+   "protocol_confirmed": false,
+   "confirmed_items_FACT": [
+    "Scoring code, metric definitions and the epoch-85 checkpoint are public (README run_testsets --paper_metrics; reference_* columns).",
+    "The builder seeds itself by default and is byte-deterministic for a fixed worker/thread setting (SP1, determinism test).",
+    "Subset configuration of the saved set = current builder configuration (SP4).",
+    "Documented defaults: microphone count equal in 73/500 scenes (re-verified today); geometry also needs torch draws (1 cm jitter in all scenes)."
+   ],
+   "missing_item": "The authors' saved two-second scenes data/Testset/seg_2s/4_var_unmatch/mixture/000000.wav ... 000499.wav, target/000000.wav ... 000499.wav, meta/000000.json ... 000499.json and meta.json (enrollment is not needed for DOA-only inference), or per-file SHA-256 of those files together with the generator revision, per-scene seed rule and torch.Generator stream (per-scene mic_xyz), and the --n_workers/thread setting that produced them. No official source publishes any of these.",
+   "why_not_confirmable_FACT": [
+    "The official documentation itself says the published scores used saved WAVs that new generation has not been shown to recreate, and that the saved sets predate later random-protocol changes (SP2, SP3).",
+    "With the documented defaults the regenerated scenes differ from the authors' scenes (SP5 for the variable sets; for the fixed set the recorded per-scene SI-SNRi mean absolute difference is 5.07 dB, evidence/inputs/blocked-reaudit-spatex-phasecoder.json).",
+    "No paper text, repository file (any of 7 commits), release, fork, Pages site, Hugging Face, Zenodo or DataCite record gives the seed rule or the files."
+   ],
+   "sources_checked": [
+    {
+     "id": "AX1",
+     "url": "https://export.arxiv.org/api/query?id_list=2601.21124,2611.03119",
+     "found": "PhaseCoder latest = 2601.21124v2 (updated 2026-08-05T21:32:01Z); SPATEX only 2611.03119v1 (2026-11-02, arxiv:comment \"Submitted to ICASSP 2027\"). No version newer than the ones already recorded.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX3",
+     "url": "https://arxiv.org/e-print/2611.03119v1",
+     "found": "Re-downloaded; sha256 958dffd3... equal to the recorded archive. main.tex: 0 full-line comments, no \\iffalse or comment environment; the only \\url is https://github.com/Wenanzhi/SPATEX; lines 351-393 give generation ranges only (\"We sample $T_{60}$ from 0.15--0.7~s, enforce at least $15^\\circ$ angular separation between sources, and sample each interferer's input SIR from $[-5,5]$~dB.\" / \"The Fixed 4-Mic Array condition uses a four-microphone linear array with 4-cm adjacent microphone spacing. The test set contains 500 mixtures.\"). No seed, scene list or file hash. Figure PDFs: plot and diagram labels only.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH2",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX (+ same endpoints)",
+     "found": "Head 9d0cd2d5eaff (2026-09-28), 7 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: 7 pushes 2026-09-15..2026-09-28, each \"before\" equal to the previous \"after\" (no force-push, no deleted branch). git ls-remote: only HEAD and refs/heads/main. Forks BaekMS/SPATEX and runngezhang-jx/SPATEX at 9d0cd2d5eaff.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH6",
+     "url": "https://api.github.com/users/Wenanzhi/repos ; https://api.github.com/search/code?q=3_var_match+4_var_unmatch ; https://api.github.com/search/code?q=%22_compose_sample_seed%22",
+     "found": "Same 10 repositories as recorded, heads unchanged (duplex_page 593676610e28, MESH-Benchmark 05af111ce9ec, DAMSEP c37eeaade1c4, dish-bench-demo 58d5805b9639, dish-listening-review c18bd9515a43, sure 2ff0fc47cf7b, sure-evaluation 19da8e64f332, sure-se-example ca0290eb25c3, wenwen.github.io 02c8ac20dfb2). Code search hits only Wenanzhi/SPATEX. search/repositories?q=spatex: no other copy of the project.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF1",
+     "url": "https://huggingface.co/api/arxiv/2601.21124/repos ; https://huggingface.co/api/arxiv/2611.03119/repos",
+     "found": "Both return {\"models\":[],\"datasets\":[],\"spaces\":[]}: nothing on the Hub cites either paper.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF2",
+     "url": "https://huggingface.co/api/{models,datasets,spaces}?search=phasecoder|spatex",
+     "found": "All six searches return []. (Third-party mirrors labhamlet/rsl2019 and labhamlet/LOCATA are not author material; already recorded.)",
+     "class": "FACT"
+    },
+    {
+     "id": "ZE1",
+     "url": "https://zenodo.org/api/records?q=PhaseCoder | SPATEX | \"2601.21124\" | \"2611.03119\" | \"google-deepmind/phasecoder\" | \"Wenanzhi/SPATEX\" (all_versions=true)",
+     "found": "hits.total = 0 for all six queries. DataCite (api.datacite.org/dois?query=PhaseCoder | SPATEX): only the arXiv DOIs 10.48550/arxiv.2601.21124 and 10.48550/arxiv.2611.03119 (plus one unrelated paper).",
+     "class": "FACT"
+    },
+    {
+     "id": "PG1",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX/pages ; https://wenanzhi.github.io/SPATEX/",
+     "found": "Pages source {\"branch\":\"main\",\"path\":\"/docs\"}, latest build commit 9d0cd2d5eaff (2026-09-28T14:05:10Z): the site is the recorded docs/ tree (three 6-second demo scenes), nothing else.",
+     "class": "FACT"
+    },
+    {
+     "id": "SP1",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/src/training/dataset.py#L20-L25 ; #L298-L299 ; #L417-L424",
+     "found": "The builder seeds itself by default: \"if random_seed is None: random_seed = 0 if dset == 'train' else 42\"; per scene \"sample_seed = _compose_sample_seed(self.random_seed, sample_epoch, int(idx))\" with \"int(base_seed) * 6364136223846793005 + int(epoch) * 1442695040888963407 + int(index) * 22695477) % _MAX_SAMPLE_SEED\"; both random.Random and torch.Generator are seeded with it. Unchanged since 9f9f2b5 (git blame).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP2",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/README.md#L36-L42 ; docs/DATA_AND_METRICS.md#L37-L38",
+     "found": "Documented build command has no seed or worker option (see determinism test). DATA_AND_METRICS.md: \"Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP3",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/README.md#L116-L118 ; https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md#L49-L50",
+     "found": "README@9f9f2b5: \"The generator creates deterministic local test sets. Published scores were computed on existing saved WAV files; new generation has not been verified to recreate those files byte for byte.\" REPRODUCIBILITY.md@9f9f2b5 (file present only in 9f9f2b5 and 31cdc3b): \"The saved two-second WAV sets were generated before later training random protocol changes. Regenerated files have not been compared byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP4",
+     "url": "https://github.com/Wenanzhi/SPATEX/tree/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/data_protocol",
+     "found": "data_protocol/{1_4ch_fixed,3_var_match,4_var_unmatch}/meta.json equal, key by key and in key order, the meta.json the current builder writes, except input_dir (\"data/LibriSpeech\" vs our path); they contain no seed, generator revision or per-scene data. The only seed values in any commit's docs/configs are training settings (\"random_seed\": 230, \"validation_seed\": 42 in configs/spatex_fixed4.json and spatex_coherence.json).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP5",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/results/per_scene/pact_full/3_var_match.csv (and 4_var_unmatch.csv)",
+     "found": "Re-verified today: n_valid_mics of the official builder's documented-default scenes (.artifacts/outputs/spatex-regenerated, identical meta to today's runs) equals the author table in 73/500 scenes for 3_var_match and 73/500 for 4_var_unmatch. Columns sample_id, scene_id, sample_key (\"3_var_match/000000\"), n_valid_mics and 7 metrics; no hashes, seeds or sources.",
+     "class": "FACT"
+    }
+   ],
+   "run_command_if_confirmed": null,
+   "command_once_missing_item_is_obtained": "Only after the saved set is obtained (official README.md@9d0cd2d lines 44-52): mkdir -p experiments/spatex_variable && cp configs/spatex_variable.json experiments/spatex_variable/config.json && cp checkpoints/spatex_variable.pt experiments/spatex_variable/85.pt && python -m src.training.run_testsets spatex_variable --testset_root <saved Testset> --segment seg_2s --subsets 4_var_unmatch --checkpoint 85.pt --paper_metrics --out_root outputs/metrics --detailed --detailed_out_root outputs/per_scene [--use_cuda --gpu_ids 0]",
+   "user_action": "Ask the authors (https://github.com/Wenanzhi/SPATEX/issues, 0 so far) for the saved data/Testset/seg_2s folder, or for per-file SHA-256 of mixture/target plus meta/*.json and the generator revision, seed rule and --n_workers/thread setting used."
+  },
+  "spatex-18c7b341d8772d86": {
+   "model": "spatex",
+   "dataset": "LibriSpeech test-clean, 500 generated two-second scenes",
+   "condition": "4ch fixed, absolute DOA cue error 5 deg",
+   "protocol_confirmed": false,
+   "confirmed_items_FACT": [
+    "Scoring code, metric definitions and the epoch-85 checkpoint are public (README run_testsets --paper_metrics; reference_* columns).",
+    "The builder seeds itself by default and is byte-deterministic for a fixed worker/thread setting (SP1, determinism test).",
+    "Subset configuration of the saved set = current builder configuration (SP4).",
+    "The cue-error protocol is documented (signed offsets on the same fixed four-microphone scenes, mean of +/- offsets, SP6); only the scenes are missing."
+   ],
+   "missing_item": "The authors' saved two-second scenes data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav, target/000000.wav ... 000499.wav, meta/000000.json ... 000499.json and meta.json (enrollment is not needed for DOA-only inference), or per-file SHA-256 of those files together with the generator revision, per-scene seed rule, and the --n_workers/thread setting that produced them. No official source publishes any of these.",
+   "why_not_confirmable_FACT": [
+    "The official documentation itself says the published scores used saved WAVs that new generation has not been shown to recreate, and that the saved sets predate later random-protocol changes (SP2, SP3).",
+    "With the documented defaults the regenerated scenes differ from the authors' scenes (SP5 for the variable sets; for the fixed set the recorded per-scene SI-SNRi mean absolute difference is 5.07 dB, evidence/inputs/blocked-reaudit-spatex-phasecoder.json).",
+    "No paper text, repository file (any of 7 commits), release, fork, Pages site, Hugging Face, Zenodo or DataCite record gives the seed rule or the files."
+   ],
+   "sources_checked": [
+    {
+     "id": "AX1",
+     "url": "https://export.arxiv.org/api/query?id_list=2601.21124,2611.03119",
+     "found": "PhaseCoder latest = 2601.21124v2 (updated 2026-08-05T21:32:01Z); SPATEX only 2611.03119v1 (2026-11-02, arxiv:comment \"Submitted to ICASSP 2027\"). No version newer than the ones already recorded.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX3",
+     "url": "https://arxiv.org/e-print/2611.03119v1",
+     "found": "Re-downloaded; sha256 958dffd3... equal to the recorded archive. main.tex: 0 full-line comments, no \\iffalse or comment environment; the only \\url is https://github.com/Wenanzhi/SPATEX; lines 351-393 give generation ranges only (\"We sample $T_{60}$ from 0.15--0.7~s, enforce at least $15^\\circ$ angular separation between sources, and sample each interferer's input SIR from $[-5,5]$~dB.\" / \"The Fixed 4-Mic Array condition uses a four-microphone linear array with 4-cm adjacent microphone spacing. The test set contains 500 mixtures.\"). No seed, scene list or file hash. Figure PDFs: plot and diagram labels only.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH2",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX (+ same endpoints)",
+     "found": "Head 9d0cd2d5eaff (2026-09-28), 7 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: 7 pushes 2026-09-15..2026-09-28, each \"before\" equal to the previous \"after\" (no force-push, no deleted branch). git ls-remote: only HEAD and refs/heads/main. Forks BaekMS/SPATEX and runngezhang-jx/SPATEX at 9d0cd2d5eaff.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH6",
+     "url": "https://api.github.com/users/Wenanzhi/repos ; https://api.github.com/search/code?q=3_var_match+4_var_unmatch ; https://api.github.com/search/code?q=%22_compose_sample_seed%22",
+     "found": "Same 10 repositories as recorded, heads unchanged (duplex_page 593676610e28, MESH-Benchmark 05af111ce9ec, DAMSEP c37eeaade1c4, dish-bench-demo 58d5805b9639, dish-listening-review c18bd9515a43, sure 2ff0fc47cf7b, sure-evaluation 19da8e64f332, sure-se-example ca0290eb25c3, wenwen.github.io 02c8ac20dfb2). Code search hits only Wenanzhi/SPATEX. search/repositories?q=spatex: no other copy of the project.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF1",
+     "url": "https://huggingface.co/api/arxiv/2601.21124/repos ; https://huggingface.co/api/arxiv/2611.03119/repos",
+     "found": "Both return {\"models\":[],\"datasets\":[],\"spaces\":[]}: nothing on the Hub cites either paper.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF2",
+     "url": "https://huggingface.co/api/{models,datasets,spaces}?search=phasecoder|spatex",
+     "found": "All six searches return []. (Third-party mirrors labhamlet/rsl2019 and labhamlet/LOCATA are not author material; already recorded.)",
+     "class": "FACT"
+    },
+    {
+     "id": "ZE1",
+     "url": "https://zenodo.org/api/records?q=PhaseCoder | SPATEX | \"2601.21124\" | \"2611.03119\" | \"google-deepmind/phasecoder\" | \"Wenanzhi/SPATEX\" (all_versions=true)",
+     "found": "hits.total = 0 for all six queries. DataCite (api.datacite.org/dois?query=PhaseCoder | SPATEX): only the arXiv DOIs 10.48550/arxiv.2601.21124 and 10.48550/arxiv.2611.03119 (plus one unrelated paper).",
+     "class": "FACT"
+    },
+    {
+     "id": "PG1",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX/pages ; https://wenanzhi.github.io/SPATEX/",
+     "found": "Pages source {\"branch\":\"main\",\"path\":\"/docs\"}, latest build commit 9d0cd2d5eaff (2026-09-28T14:05:10Z): the site is the recorded docs/ tree (three 6-second demo scenes), nothing else.",
+     "class": "FACT"
+    },
+    {
+     "id": "SP1",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/src/training/dataset.py#L20-L25 ; #L298-L299 ; #L417-L424",
+     "found": "The builder seeds itself by default: \"if random_seed is None: random_seed = 0 if dset == 'train' else 42\"; per scene \"sample_seed = _compose_sample_seed(self.random_seed, sample_epoch, int(idx))\" with \"int(base_seed) * 6364136223846793005 + int(epoch) * 1442695040888963407 + int(index) * 22695477) % _MAX_SAMPLE_SEED\"; both random.Random and torch.Generator are seeded with it. Unchanged since 9f9f2b5 (git blame).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP2",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/README.md#L36-L42 ; docs/DATA_AND_METRICS.md#L37-L38",
+     "found": "Documented build command has no seed or worker option (see determinism test). DATA_AND_METRICS.md: \"Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP3",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/README.md#L116-L118 ; https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md#L49-L50",
+     "found": "README@9f9f2b5: \"The generator creates deterministic local test sets. Published scores were computed on existing saved WAV files; new generation has not been verified to recreate those files byte for byte.\" REPRODUCIBILITY.md@9f9f2b5 (file present only in 9f9f2b5 and 31cdc3b): \"The saved two-second WAV sets were generated before later training random protocol changes. Regenerated files have not been compared byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP4",
+     "url": "https://github.com/Wenanzhi/SPATEX/tree/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/data_protocol",
+     "found": "data_protocol/{1_4ch_fixed,3_var_match,4_var_unmatch}/meta.json equal, key by key and in key order, the meta.json the current builder writes, except input_dir (\"data/LibriSpeech\" vs our path); they contain no seed, generator revision or per-scene data. The only seed values in any commit's docs/configs are training settings (\"random_seed\": 230, \"validation_seed\": 42 in configs/spatex_fixed4.json and spatex_coherence.json).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP6",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/docs/DATA_AND_METRICS.md#L84-L106",
+     "found": "\"For cue-error tests, use signed offsets `-15 -10 -5 0 5 10 15` on the same fixed four-microphone scenes. Average positive and negative offsets of equal magnitude when plotting absolute cue error.\" and \"For the fixed-array cue-error experiment, use `1_4ch_fixed`, a separate label cache and `--offsets -15 -10 -5 0 5 10 15`.\"",
+     "class": "FACT"
+    }
+   ],
+   "run_command_if_confirmed": null,
+   "command_once_missing_item_is_obtained": "Only after the saved 1_4ch_fixed set is obtained (docs/DATA_AND_METRICS.md@9d0cd2d lines 98-106, with the substitutions the same document prescribes): python -m src.training.eval_doa_preservation spatex_variable --project_root . --testset <saved Testset>/seg_2s/1_4ch_fixed --output_root outputs/doa_fixed --label_cache outputs/labels_fixed.npz --build_label_cache --pretrain_path 85.pt --estimator srp_phat --device cpu --num_samples 500 --offsets -15 -10 -5 0 5 10 15; report the mean of the +5 and -5 offsets.",
+   "user_action": "Ask the authors (https://github.com/Wenanzhi/SPATEX/issues, 0 so far) for the saved data/Testset/seg_2s folder, or for per-file SHA-256 of mixture/target plus meta/*.json and the generator revision, seed rule and --n_workers/thread setting used."
+  },
+  "spatex-48b93757a3b2f5aa": {
+   "model": "spatex",
+   "dataset": "LibriSpeech test-clean, 500 generated two-second scenes",
+   "condition": "4ch fixed, absolute DOA cue error 10 deg",
+   "protocol_confirmed": false,
+   "confirmed_items_FACT": [
+    "Scoring code, metric definitions and the epoch-85 checkpoint are public (README run_testsets --paper_metrics; reference_* columns).",
+    "The builder seeds itself by default and is byte-deterministic for a fixed worker/thread setting (SP1, determinism test).",
+    "Subset configuration of the saved set = current builder configuration (SP4).",
+    "The cue-error protocol is documented (signed offsets on the same fixed four-microphone scenes, mean of +/- offsets, SP6); only the scenes are missing."
+   ],
+   "missing_item": "The authors' saved two-second scenes data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav, target/000000.wav ... 000499.wav, meta/000000.json ... 000499.json and meta.json (enrollment is not needed for DOA-only inference), or per-file SHA-256 of those files together with the generator revision, per-scene seed rule, and the --n_workers/thread setting that produced them. No official source publishes any of these.",
+   "why_not_confirmable_FACT": [
+    "The official documentation itself says the published scores used saved WAVs that new generation has not been shown to recreate, and that the saved sets predate later random-protocol changes (SP2, SP3).",
+    "With the documented defaults the regenerated scenes differ from the authors' scenes (SP5 for the variable sets; for the fixed set the recorded per-scene SI-SNRi mean absolute difference is 5.07 dB, evidence/inputs/blocked-reaudit-spatex-phasecoder.json).",
+    "No paper text, repository file (any of 7 commits), release, fork, Pages site, Hugging Face, Zenodo or DataCite record gives the seed rule or the files."
+   ],
+   "sources_checked": [
+    {
+     "id": "AX1",
+     "url": "https://export.arxiv.org/api/query?id_list=2601.21124,2611.03119",
+     "found": "PhaseCoder latest = 2601.21124v2 (updated 2026-08-05T21:32:01Z); SPATEX only 2611.03119v1 (2026-11-02, arxiv:comment \"Submitted to ICASSP 2027\"). No version newer than the ones already recorded.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX3",
+     "url": "https://arxiv.org/e-print/2611.03119v1",
+     "found": "Re-downloaded; sha256 958dffd3... equal to the recorded archive. main.tex: 0 full-line comments, no \\iffalse or comment environment; the only \\url is https://github.com/Wenanzhi/SPATEX; lines 351-393 give generation ranges only (\"We sample $T_{60}$ from 0.15--0.7~s, enforce at least $15^\\circ$ angular separation between sources, and sample each interferer's input SIR from $[-5,5]$~dB.\" / \"The Fixed 4-Mic Array condition uses a four-microphone linear array with 4-cm adjacent microphone spacing. The test set contains 500 mixtures.\"). No seed, scene list or file hash. Figure PDFs: plot and diagram labels only.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH2",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX (+ same endpoints)",
+     "found": "Head 9d0cd2d5eaff (2026-09-28), 7 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: 7 pushes 2026-09-15..2026-09-28, each \"before\" equal to the previous \"after\" (no force-push, no deleted branch). git ls-remote: only HEAD and refs/heads/main. Forks BaekMS/SPATEX and runngezhang-jx/SPATEX at 9d0cd2d5eaff.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH6",
+     "url": "https://api.github.com/users/Wenanzhi/repos ; https://api.github.com/search/code?q=3_var_match+4_var_unmatch ; https://api.github.com/search/code?q=%22_compose_sample_seed%22",
+     "found": "Same 10 repositories as recorded, heads unchanged (duplex_page 593676610e28, MESH-Benchmark 05af111ce9ec, DAMSEP c37eeaade1c4, dish-bench-demo 58d5805b9639, dish-listening-review c18bd9515a43, sure 2ff0fc47cf7b, sure-evaluation 19da8e64f332, sure-se-example ca0290eb25c3, wenwen.github.io 02c8ac20dfb2). Code search hits only Wenanzhi/SPATEX. search/repositories?q=spatex: no other copy of the project.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF1",
+     "url": "https://huggingface.co/api/arxiv/2601.21124/repos ; https://huggingface.co/api/arxiv/2611.03119/repos",
+     "found": "Both return {\"models\":[],\"datasets\":[],\"spaces\":[]}: nothing on the Hub cites either paper.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF2",
+     "url": "https://huggingface.co/api/{models,datasets,spaces}?search=phasecoder|spatex",
+     "found": "All six searches return []. (Third-party mirrors labhamlet/rsl2019 and labhamlet/LOCATA are not author material; already recorded.)",
+     "class": "FACT"
+    },
+    {
+     "id": "ZE1",
+     "url": "https://zenodo.org/api/records?q=PhaseCoder | SPATEX | \"2601.21124\" | \"2611.03119\" | \"google-deepmind/phasecoder\" | \"Wenanzhi/SPATEX\" (all_versions=true)",
+     "found": "hits.total = 0 for all six queries. DataCite (api.datacite.org/dois?query=PhaseCoder | SPATEX): only the arXiv DOIs 10.48550/arxiv.2601.21124 and 10.48550/arxiv.2611.03119 (plus one unrelated paper).",
+     "class": "FACT"
+    },
+    {
+     "id": "PG1",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX/pages ; https://wenanzhi.github.io/SPATEX/",
+     "found": "Pages source {\"branch\":\"main\",\"path\":\"/docs\"}, latest build commit 9d0cd2d5eaff (2026-09-28T14:05:10Z): the site is the recorded docs/ tree (three 6-second demo scenes), nothing else.",
+     "class": "FACT"
+    },
+    {
+     "id": "SP1",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/src/training/dataset.py#L20-L25 ; #L298-L299 ; #L417-L424",
+     "found": "The builder seeds itself by default: \"if random_seed is None: random_seed = 0 if dset == 'train' else 42\"; per scene \"sample_seed = _compose_sample_seed(self.random_seed, sample_epoch, int(idx))\" with \"int(base_seed) * 6364136223846793005 + int(epoch) * 1442695040888963407 + int(index) * 22695477) % _MAX_SAMPLE_SEED\"; both random.Random and torch.Generator are seeded with it. Unchanged since 9f9f2b5 (git blame).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP2",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/README.md#L36-L42 ; docs/DATA_AND_METRICS.md#L37-L38",
+     "found": "Documented build command has no seed or worker option (see determinism test). DATA_AND_METRICS.md: \"Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP3",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/README.md#L116-L118 ; https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md#L49-L50",
+     "found": "README@9f9f2b5: \"The generator creates deterministic local test sets. Published scores were computed on existing saved WAV files; new generation has not been verified to recreate those files byte for byte.\" REPRODUCIBILITY.md@9f9f2b5 (file present only in 9f9f2b5 and 31cdc3b): \"The saved two-second WAV sets were generated before later training random protocol changes. Regenerated files have not been compared byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP4",
+     "url": "https://github.com/Wenanzhi/SPATEX/tree/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/data_protocol",
+     "found": "data_protocol/{1_4ch_fixed,3_var_match,4_var_unmatch}/meta.json equal, key by key and in key order, the meta.json the current builder writes, except input_dir (\"data/LibriSpeech\" vs our path); they contain no seed, generator revision or per-scene data. The only seed values in any commit's docs/configs are training settings (\"random_seed\": 230, \"validation_seed\": 42 in configs/spatex_fixed4.json and spatex_coherence.json).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP6",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/docs/DATA_AND_METRICS.md#L84-L106",
+     "found": "\"For cue-error tests, use signed offsets `-15 -10 -5 0 5 10 15` on the same fixed four-microphone scenes. Average positive and negative offsets of equal magnitude when plotting absolute cue error.\" and \"For the fixed-array cue-error experiment, use `1_4ch_fixed`, a separate label cache and `--offsets -15 -10 -5 0 5 10 15`.\"",
+     "class": "FACT"
+    }
+   ],
+   "run_command_if_confirmed": null,
+   "command_once_missing_item_is_obtained": "Only after the saved 1_4ch_fixed set is obtained (docs/DATA_AND_METRICS.md@9d0cd2d lines 98-106, with the substitutions the same document prescribes): python -m src.training.eval_doa_preservation spatex_variable --project_root . --testset <saved Testset>/seg_2s/1_4ch_fixed --output_root outputs/doa_fixed --label_cache outputs/labels_fixed.npz --build_label_cache --pretrain_path 85.pt --estimator srp_phat --device cpu --num_samples 500 --offsets -15 -10 -5 0 5 10 15; report the mean of the +10 and -10 offsets.",
+   "user_action": "Ask the authors (https://github.com/Wenanzhi/SPATEX/issues, 0 so far) for the saved data/Testset/seg_2s folder, or for per-file SHA-256 of mixture/target plus meta/*.json and the generator revision, seed rule and --n_workers/thread setting used."
+  },
+  "spatex-1ae8bb6c607b5a19": {
+   "model": "spatex",
+   "dataset": "LibriSpeech test-clean, 500 generated two-second scenes",
+   "condition": "4ch fixed, absolute DOA cue error 15 deg",
+   "protocol_confirmed": false,
+   "confirmed_items_FACT": [
+    "Scoring code, metric definitions and the epoch-85 checkpoint are public (README run_testsets --paper_metrics; reference_* columns).",
+    "The builder seeds itself by default and is byte-deterministic for a fixed worker/thread setting (SP1, determinism test).",
+    "Subset configuration of the saved set = current builder configuration (SP4).",
+    "The cue-error protocol is documented (signed offsets on the same fixed four-microphone scenes, mean of +/- offsets, SP6); only the scenes are missing."
+   ],
+   "missing_item": "The authors' saved two-second scenes data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav, target/000000.wav ... 000499.wav, meta/000000.json ... 000499.json and meta.json (enrollment is not needed for DOA-only inference), or per-file SHA-256 of those files together with the generator revision, per-scene seed rule, and the --n_workers/thread setting that produced them. No official source publishes any of these.",
+   "why_not_confirmable_FACT": [
+    "The official documentation itself says the published scores used saved WAVs that new generation has not been shown to recreate, and that the saved sets predate later random-protocol changes (SP2, SP3).",
+    "With the documented defaults the regenerated scenes differ from the authors' scenes (SP5 for the variable sets; for the fixed set the recorded per-scene SI-SNRi mean absolute difference is 5.07 dB, evidence/inputs/blocked-reaudit-spatex-phasecoder.json).",
+    "No paper text, repository file (any of 7 commits), release, fork, Pages site, Hugging Face, Zenodo or DataCite record gives the seed rule or the files."
+   ],
+   "sources_checked": [
+    {
+     "id": "AX1",
+     "url": "https://export.arxiv.org/api/query?id_list=2601.21124,2611.03119",
+     "found": "PhaseCoder latest = 2601.21124v2 (updated 2026-08-05T21:32:01Z); SPATEX only 2611.03119v1 (2026-11-02, arxiv:comment \"Submitted to ICASSP 2027\"). No version newer than the ones already recorded.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX3",
+     "url": "https://arxiv.org/e-print/2611.03119v1",
+     "found": "Re-downloaded; sha256 958dffd3... equal to the recorded archive. main.tex: 0 full-line comments, no \\iffalse or comment environment; the only \\url is https://github.com/Wenanzhi/SPATEX; lines 351-393 give generation ranges only (\"We sample $T_{60}$ from 0.15--0.7~s, enforce at least $15^\\circ$ angular separation between sources, and sample each interferer's input SIR from $[-5,5]$~dB.\" / \"The Fixed 4-Mic Array condition uses a four-microphone linear array with 4-cm adjacent microphone spacing. The test set contains 500 mixtures.\"). No seed, scene list or file hash. Figure PDFs: plot and diagram labels only.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH2",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX (+ same endpoints)",
+     "found": "Head 9d0cd2d5eaff (2026-09-28), 7 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: 7 pushes 2026-09-15..2026-09-28, each \"before\" equal to the previous \"after\" (no force-push, no deleted branch). git ls-remote: only HEAD and refs/heads/main. Forks BaekMS/SPATEX and runngezhang-jx/SPATEX at 9d0cd2d5eaff.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH6",
+     "url": "https://api.github.com/users/Wenanzhi/repos ; https://api.github.com/search/code?q=3_var_match+4_var_unmatch ; https://api.github.com/search/code?q=%22_compose_sample_seed%22",
+     "found": "Same 10 repositories as recorded, heads unchanged (duplex_page 593676610e28, MESH-Benchmark 05af111ce9ec, DAMSEP c37eeaade1c4, dish-bench-demo 58d5805b9639, dish-listening-review c18bd9515a43, sure 2ff0fc47cf7b, sure-evaluation 19da8e64f332, sure-se-example ca0290eb25c3, wenwen.github.io 02c8ac20dfb2). Code search hits only Wenanzhi/SPATEX. search/repositories?q=spatex: no other copy of the project.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF1",
+     "url": "https://huggingface.co/api/arxiv/2601.21124/repos ; https://huggingface.co/api/arxiv/2611.03119/repos",
+     "found": "Both return {\"models\":[],\"datasets\":[],\"spaces\":[]}: nothing on the Hub cites either paper.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF2",
+     "url": "https://huggingface.co/api/{models,datasets,spaces}?search=phasecoder|spatex",
+     "found": "All six searches return []. (Third-party mirrors labhamlet/rsl2019 and labhamlet/LOCATA are not author material; already recorded.)",
+     "class": "FACT"
+    },
+    {
+     "id": "ZE1",
+     "url": "https://zenodo.org/api/records?q=PhaseCoder | SPATEX | \"2601.21124\" | \"2611.03119\" | \"google-deepmind/phasecoder\" | \"Wenanzhi/SPATEX\" (all_versions=true)",
+     "found": "hits.total = 0 for all six queries. DataCite (api.datacite.org/dois?query=PhaseCoder | SPATEX): only the arXiv DOIs 10.48550/arxiv.2601.21124 and 10.48550/arxiv.2611.03119 (plus one unrelated paper).",
+     "class": "FACT"
+    },
+    {
+     "id": "PG1",
+     "url": "https://api.github.com/repos/Wenanzhi/SPATEX/pages ; https://wenanzhi.github.io/SPATEX/",
+     "found": "Pages source {\"branch\":\"main\",\"path\":\"/docs\"}, latest build commit 9d0cd2d5eaff (2026-09-28T14:05:10Z): the site is the recorded docs/ tree (three 6-second demo scenes), nothing else.",
+     "class": "FACT"
+    },
+    {
+     "id": "SP1",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/src/training/dataset.py#L20-L25 ; #L298-L299 ; #L417-L424",
+     "found": "The builder seeds itself by default: \"if random_seed is None: random_seed = 0 if dset == 'train' else 42\"; per scene \"sample_seed = _compose_sample_seed(self.random_seed, sample_epoch, int(idx))\" with \"int(base_seed) * 6364136223846793005 + int(epoch) * 1442695040888963407 + int(index) * 22695477) % _MAX_SAMPLE_SEED\"; both random.Random and torch.Generator are seeded with it. Unchanged since 9f9f2b5 (git blame).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP2",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/README.md#L36-L42 ; docs/DATA_AND_METRICS.md#L37-L38",
+     "found": "Documented build command has no seed or worker option (see determinism test). DATA_AND_METRICS.md: \"Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP3",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/README.md#L116-L118 ; https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md#L49-L50",
+     "found": "README@9f9f2b5: \"The generator creates deterministic local test sets. Published scores were computed on existing saved WAV files; new generation has not been verified to recreate those files byte for byte.\" REPRODUCIBILITY.md@9f9f2b5 (file present only in 9f9f2b5 and 31cdc3b): \"The saved two-second WAV sets were generated before later training random protocol changes. Regenerated files have not been compared byte for byte.\"",
+     "class": "FACT"
+    },
+    {
+     "id": "SP4",
+     "url": "https://github.com/Wenanzhi/SPATEX/tree/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/data_protocol",
+     "found": "data_protocol/{1_4ch_fixed,3_var_match,4_var_unmatch}/meta.json equal, key by key and in key order, the meta.json the current builder writes, except input_dir (\"data/LibriSpeech\" vs our path); they contain no seed, generator revision or per-scene data. The only seed values in any commit's docs/configs are training settings (\"random_seed\": 230, \"validation_seed\": 42 in configs/spatex_fixed4.json and spatex_coherence.json).",
+     "class": "FACT"
+    },
+    {
+     "id": "SP6",
+     "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/docs/DATA_AND_METRICS.md#L84-L106",
+     "found": "\"For cue-error tests, use signed offsets `-15 -10 -5 0 5 10 15` on the same fixed four-microphone scenes. Average positive and negative offsets of equal magnitude when plotting absolute cue error.\" and \"For the fixed-array cue-error experiment, use `1_4ch_fixed`, a separate label cache and `--offsets -15 -10 -5 0 5 10 15`.\"",
+     "class": "FACT"
+    }
+   ],
+   "run_command_if_confirmed": null,
+   "command_once_missing_item_is_obtained": "Only after the saved 1_4ch_fixed set is obtained (docs/DATA_AND_METRICS.md@9d0cd2d lines 98-106, with the substitutions the same document prescribes): python -m src.training.eval_doa_preservation spatex_variable --project_root . --testset <saved Testset>/seg_2s/1_4ch_fixed --output_root outputs/doa_fixed --label_cache outputs/labels_fixed.npz --build_label_cache --pretrain_path 85.pt --estimator srp_phat --device cpu --num_samples 500 --offsets -15 -10 -5 0 5 10 15; report the mean of the +15 and -15 offsets.",
+   "user_action": "Ask the authors (https://github.com/Wenanzhi/SPATEX/issues, 0 so far) for the saved data/Testset/seg_2s folder, or for per-file SHA-256 of mixture/target plus meta/*.json and the generator revision, seed rule and --n_workers/thread setting used."
+  },
+  "phasecoder-41534eecf1a97d19": {
+   "model": "phasecoder",
+   "dataset": "RSL2019 dev",
+   "condition": "6M, development recordings",
+   "protocol_confirmed": false,
+   "confirmed_items_FACT": [
+    "Released 6M checkpoint checkpoints/v1 (6,138,437 parameters) and the corpora are public.",
+    "None for the roster: GI-DOAEnet's \"development ... set\" wording is the comparator's, not PhaseCoder's definition."
+   ],
+   "missing_item": "The list of RSL2019 files that form \"RSL dev\" (the paper defines only train = 26,199 and test = 80 recordings; \"RSL dev\" appears only as a table header; the corpus has 25,920 speech + 144 NOISE + 144 TSP files) and the rule behind \"250 ms non-overlapping audio frames where speech is detected\": detector (name/version/settings or threshold), its input (channel, sample rate, clock), and frame alignment - or the per-file frame masks themselves.",
+   "why_not_confirmable_FACT": [
+    "No official source defines the speech-frame rule: the terms VAD, voice activity, energy, threshold, WebRTC, Silero and oracle are absent from arXiv v1, v2 and the PMLR PDF; the repository and colab contain no evaluation code (AX2, PM2, GH7).",
+    "LOCATA/organiser VAD files exist (LO1) but no PhaseCoder source says they were used, so they cannot be adopted as the paper's rule; no rule, threshold or list was fitted.",
+    "The cited comparator's WebRTC VAD (GI1) is a different paper's protocol with its own frames; PhaseCoder only says it adopts \"the same metrics\".",
+    "No official evaluator exists, so even a recovered list would need the authors' script to be an official run."
+   ],
+   "sources_checked": [
+    {
+     "id": "AX1",
+     "url": "https://export.arxiv.org/api/query?id_list=2601.21124,2611.03119",
+     "found": "PhaseCoder latest = 2601.21124v2 (updated 2026-08-05T21:32:01Z); SPATEX only 2611.03119v1 (2026-11-02, arxiv:comment \"Submitted to ICASSP 2027\"). No version newer than the ones already recorded.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX2",
+     "url": "https://arxiv.org/e-print/2601.21124v1 ; https://arxiv.org/e-print/2601.21124v2",
+     "found": "Re-downloaded; sha256 equal to the recorded archives (dbca276a..., 6320b4ef...). Full source, not only comments, searched: the strings VAD, voice activity, speech activity, energy, threshold, WebRTC, Silero, oracle occur 0 times in v1 and v2; \"speech is detected\" occurs only in the metrics sentence and in LLM prompt templates. \"RSL dev\" occurs only as a table header (v2 line 327: \"\\multicolumn{2}{c}{\\textbf{RSL dev}}\"). The only hidden block, v1 line 493 \\iffalse ... \\fi, is the Impact Statement. Figure files carry plot labels only (pdftotext/pdfinfo); trajectory_graph.png (v2) has no recording label, only the PNG tEXt \"Software Matplotlib version3.10.6\". Bibliography URLs: COMSOL, Zylia, PyTorch profiler, fvcore, an OpenReview paper id eNmANCkefl (cited work), Android MicrophoneInfo - none an evaluation list.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX4",
+     "url": "https://arxiv.org/abs/2601.21124v2 (example_paper.tex lines 340, 343, 345, 349, 364)",
+     "found": "\"For a direct and fair comparison, we adopt the same metrics and the same two real-world datasets: RSL2019 and LOCATA.\" / \"The train and test sets contain 26,199 and 80 recordings, respectively.\" / \"We use the first 8 microphones ... We use task 1 (single source) and task 2 (two sources), containing 16 recordings for task 1 and 14 for task 2.\" / \"Both metrics are evaluated on 250~ms non-overlapping audio frames where speech is detected. For the LOCATA dataset, we report metrics averaged across the official development and test sets.\" / \"we evaluated the model on Task 3 of the LOCATA dataset, which features a static microphone array and a moving human speaker. PhaseCoder achieved an MAE of 9.85°\". Line 1078: \"a trajectory plot ... for a representative example from Task 3\" (recording not named).",
+     "class": "FACT"
+    },
+    {
+     "id": "PM1",
+     "url": "https://github.com/mlresearch/v306/blob/gh-pages/_posts/2026-09-29-dementyev26a.md",
+     "found": "PMLR record of the ICML 2026 paper: \"openreview: tU3raVqvYe\", \"extras: []\" (no supplementary or software entry), \"pdf: https://raw.githubusercontent.com/mlresearch/v306/main/assets/dementyev26a/dementyev26a.pdf\". assets/dementyev26a on main holds only dementyev26a.pdf (2,591,252 bytes, blob 30fcd497).",
+     "class": "FACT"
+    },
+    {
+     "id": "PM2",
+     "url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/dementyev26a/dementyev26a.pdf",
+     "found": "sha256 8b40fc3d... (equal to the recorded copy). pdftotext: VAD / voice activity / speech activity / energy / threshold / WebRTC / Silero / oracle each 0 occurrences; \"where speech is detected\" only in the metrics sentence (text line 425); \"annotat\" only in an LLM prompt.",
+     "class": "FACT"
+    },
+    {
+     "id": "IC1",
+     "url": "https://icml.cc/virtual/2026/poster/61119",
+     "found": "Material links on the page today: \"Poster\" (/media/PosterPDFs/ICML%202026/61119.png) and \"OpenReview\" (https://openreview.net/forum?id=tU3raVqvYe) only; no code, slides or supplementary link. (Poster and SlidesLive talk already inspected: evidence/inputs/phase-icml-poster.json, phase-icml-talk-evaluation.json.)",
+     "class": "FACT"
+    },
+    {
+     "id": "IC2",
+     "url": "https://research.google/conferences-and-events/google-at-icml-2026/",
+     "found": "Lists \"PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding For Multimodal LLMs\" with the single link https://arxiv.org/pdf/2601.21124; no project page or data link.",
+     "class": "FACT"
+    },
+    {
+     "id": "OR1",
+     "url": "https://api2.openreview.net/notes?id=tU3raVqvYe ; https://api.openreview.net/notes?forum=tU3raVqvYe",
+     "found": "HTTP 403 from both network paths (wired and Wi-Fi, different public IPs): {\"name\":\"ChallengeRequiredError\",\"message\":\"Challenge verification required (2026-11-28-3574671)\",\"status\":403,...}. A server-side fetch (WebFetch) of https://api2.openreview.net/notes?forum=tU3raVqvYe got \"302 Found\" to https://openreview.net/challenge?redirect=... . The challenge was not bypassed (no account, no circumvention). Forum notes, reviews, rebuttal and any supplementary_material attachment remain UNREAD.",
+     "class": "FACT"
+    },
+    {
+     "id": "OR2",
+     "url": "https://web.archive.org/cdx/search/cdx?url=openreview.net/forum?id=tU3raVqvYe",
+     "found": "3 captures (20261006090113, 20261006211810, 20261008232929), all statuscode 307; the raw capture header is \"location: /web/20261008232929id_/https://openreview.net/challenge?redirect=%2Fforum%3Fid%3DtU3raVqvYe\". No capture of openreview.net/pdf?id=tU3raVqvYe, of any attachment, or of api2 notes for this id.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH1",
+     "url": "https://api.github.com/repos/google-deepmind/phasecoder (+ /commits, /branches, /tags, /releases, /issues?state=all, /pulls?state=all, /forks, /actions/artifacts, /activity, /events)",
+     "found": "Checked 2026-11-28 06:43 UTC: head 7db2e47c4653 (2026-08-03), 6 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: a single \"branch_creation refs/heads/main 0000000000 -> 7db2e47c46\" on 2026-08-05 (no later push, force-push or branch deletion). git ls-remote: only HEAD and refs/heads/main. 5 forks, all at 7db2e47c4653.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH3",
+     "url": "https://api.github.com/users/adementyev/repos ; /users/getreuer/repos ; /users/wazeerzulfikar/repos ; the same /gists",
+     "found": "PhaseCoder authors' public accounts: adementyev 16 repos / 0 gists, getreuer 8 / 0, wazeerzulfikar 47 / 0. Only topical repo: adementyev/localization_tests (last push 2022-07-22): beamforming CSV captures (beam4_1K_5deg.csv, noise1_45dB.csv, speech1.csv ...), no LOCATA/RSL2019 list, VAD or evaluation script. Other co-authors were not searched (searching by personal name was avoided).",
+     "class": "FACT"
+    },
+    {
+     "id": "GH4",
+     "url": "https://api.github.com/orgs/google-deepmind/repos (426 repos) ; https://github.com/google-deepmind/speech-compass",
+     "found": "Only audio-localisation repos: phasecoder and speech-compass (Android app, dsp/tdoa.c, test/gcc_phat_test.c ...; 175 tree entries, none mentions LOCATA, RSL or a frame mask).",
+     "class": "FACT"
+    },
+    {
+     "id": "GH5",
+     "url": "https://api.github.com/search/repositories?q=phasecoder ; https://api.github.com/search/code?q=phasecoder_jax",
+     "found": "Repositories: google-deepmind/phasecoder, Daniellb12/PhaseCoder (\"Trying to Replicate PhaseCoder\", third party, not official), xjchen2008/PhasecodeRadar (unrelated). Code: the official README and colab plus one third-party copy of the README. No author evaluation script.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH7",
+     "url": "https://github.com/google-deepmind/phasecoder/blob/7db2e47c4653041d5a526236f6f61e44debf3efa/README.md ; .../colabs/localization_demo_colab.ipynb",
+     "found": "README: \"This repository releases the model weight checkpoints and hosts JAX / NNX utility functions for checkpoint loading and model inference.\" Colab decodes the 38th azimuth class as no source (\"Azimuth: 37 bins covering 0°-360° in ~10° steps, plus 1 \\\"no source\\\" bin (index 37)\"; print(f\"No source detected ...\")) on one synthetic 4,352-sample window; it defines no evaluation frames, lists or masks.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF1",
+     "url": "https://huggingface.co/api/arxiv/2601.21124/repos ; https://huggingface.co/api/arxiv/2611.03119/repos",
+     "found": "Both return {\"models\":[],\"datasets\":[],\"spaces\":[]}: nothing on the Hub cites either paper.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF2",
+     "url": "https://huggingface.co/api/{models,datasets,spaces}?search=phasecoder|spatex",
+     "found": "All six searches return []. (Third-party mirrors labhamlet/rsl2019 and labhamlet/LOCATA are not author material; already recorded.)",
+     "class": "FACT"
+    },
+    {
+     "id": "ZE1",
+     "url": "https://zenodo.org/api/records?q=PhaseCoder | SPATEX | \"2601.21124\" | \"2611.03119\" | \"google-deepmind/phasecoder\" | \"Wenanzhi/SPATEX\" (all_versions=true)",
+     "found": "hits.total = 0 for all six queries. DataCite (api.datacite.org/dois?query=PhaseCoder | SPATEX): only the arXiv DOIs 10.48550/arxiv.2601.21124 and 10.48550/arxiv.2611.03119 (plus one unrelated paper).",
+     "class": "FACT"
+    },
+    {
+     "id": "PG2",
+     "url": "https://adementyev.github.io/",
+     "found": "Unchanged (sha256 98ab5c11... equal to the recorded copy). Links: arXiv 2601.21124, github.com/google-deepmind/phasecoder, speech-compass, arXiv 2409.18239 (speech enhancement on hearables) and 2502.08848 (SpeechCompass) - neither of the latter evaluates RSL2019 or LOCATA.",
+     "class": "FACT"
+    },
+    {
+     "id": "GI1",
+     "url": "https://doi.org/10.1109/TASLPRO.2025.3577336 (local copy .artifacts/docs/gi-doa.pdf, sha256 a755c1d5...)",
+     "found": "Cited comparator whose numbers PhaseCoder Table 1 copies (\"using values reported in the original paper\"): \"Real Datasets: LOCATA, RSL Dev, and RSL Eval were used. LOCATA includes selected recordings from the LOCATA challenge dataset ... The VAD results for RSL Dev and RSL Eval were obtained using the WebRTC VAD tool.\" and \"the number of active speakers was obtained from the VAD results for each utterance.\" No WebRTC mode, no LOCATA recording list; frames are its own STFT frames with permutation scoring. PhaseCoder never states that it reused this VAD. Already used as a diagnostic in REPORT.md / root_cause_report.md (no variant inside tolerance).",
+     "class": "FACT"
+    }
+   ],
+   "open_official_channel_not_read": "OpenReview forum tU3raVqvYe (reviews, rebuttal, possible supplementary_material) - blocked by a challenge for automated clients (OR1, OR2).",
+   "run_command_if_confirmed": null,
+   "user_action": "Free (INFERENCE: public OpenReview forums normally open without an account once a browser passes the challenge): open https://openreview.net/forum?id=tU3raVqvYe in an ordinary browser and check for a \"Supplementary Material\" download and for review/rebuttal text naming the speech detector, recording lists or frame masks (the only official channel this client could not read). Otherwise open an issue at https://github.com/google-deepmind/phasecoder/issues (0 so far) asking for the Table 1 evaluation script, recording lists and per-frame speech masks."
+  },
+  "phasecoder-dc7ab2d6036ceff6": {
+   "model": "phasecoder",
+   "dataset": "RSL2019 test",
+   "condition": "6M, 80 recordings",
+   "protocol_confirmed": false,
+   "confirmed_items_FACT": [
+    "Released 6M checkpoint checkpoints/v1 (6,138,437 parameters) and the corpora are public.",
+    "Recording list: \"The train and test sets contain 26,199 and 80 recordings\" (AX4) = the 80 released test_data files (recorded inventory)."
+   ],
+   "missing_item": "The rule behind \"250 ms non-overlapping audio frames where speech is detected\": detector (name/version/settings or threshold), its input (channel, sample rate, clock), and frame alignment - or the per-file frame masks themselves. (the recording list itself is fixed: all 80 RSL2019 test_data files).",
+   "why_not_confirmable_FACT": [
+    "No official source defines the speech-frame rule: the terms VAD, voice activity, energy, threshold, WebRTC, Silero and oracle are absent from arXiv v1, v2 and the PMLR PDF; the repository and colab contain no evaluation code (AX2, PM2, GH7).",
+    "LOCATA/organiser VAD files exist (LO1) but no PhaseCoder source says they were used, so they cannot be adopted as the paper's rule; no rule, threshold or list was fitted.",
+    "The cited comparator's WebRTC VAD (GI1) is a different paper's protocol with its own frames; PhaseCoder only says it adopts \"the same metrics\".",
+    "No official evaluator exists, so even a recovered list would need the authors' script to be an official run."
+   ],
+   "sources_checked": [
+    {
+     "id": "AX1",
+     "url": "https://export.arxiv.org/api/query?id_list=2601.21124,2611.03119",
+     "found": "PhaseCoder latest = 2601.21124v2 (updated 2026-08-05T21:32:01Z); SPATEX only 2611.03119v1 (2026-11-02, arxiv:comment \"Submitted to ICASSP 2027\"). No version newer than the ones already recorded.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX2",
+     "url": "https://arxiv.org/e-print/2601.21124v1 ; https://arxiv.org/e-print/2601.21124v2",
+     "found": "Re-downloaded; sha256 equal to the recorded archives (dbca276a..., 6320b4ef...). Full source, not only comments, searched: the strings VAD, voice activity, speech activity, energy, threshold, WebRTC, Silero, oracle occur 0 times in v1 and v2; \"speech is detected\" occurs only in the metrics sentence and in LLM prompt templates. \"RSL dev\" occurs only as a table header (v2 line 327: \"\\multicolumn{2}{c}{\\textbf{RSL dev}}\"). The only hidden block, v1 line 493 \\iffalse ... \\fi, is the Impact Statement. Figure files carry plot labels only (pdftotext/pdfinfo); trajectory_graph.png (v2) has no recording label, only the PNG tEXt \"Software Matplotlib version3.10.6\". Bibliography URLs: COMSOL, Zylia, PyTorch profiler, fvcore, an OpenReview paper id eNmANCkefl (cited work), Android MicrophoneInfo - none an evaluation list.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX4",
+     "url": "https://arxiv.org/abs/2601.21124v2 (example_paper.tex lines 340, 343, 345, 349, 364)",
+     "found": "\"For a direct and fair comparison, we adopt the same metrics and the same two real-world datasets: RSL2019 and LOCATA.\" / \"The train and test sets contain 26,199 and 80 recordings, respectively.\" / \"We use the first 8 microphones ... We use task 1 (single source) and task 2 (two sources), containing 16 recordings for task 1 and 14 for task 2.\" / \"Both metrics are evaluated on 250~ms non-overlapping audio frames where speech is detected. For the LOCATA dataset, we report metrics averaged across the official development and test sets.\" / \"we evaluated the model on Task 3 of the LOCATA dataset, which features a static microphone array and a moving human speaker. PhaseCoder achieved an MAE of 9.85°\". Line 1078: \"a trajectory plot ... for a representative example from Task 3\" (recording not named).",
+     "class": "FACT"
+    },
+    {
+     "id": "PM1",
+     "url": "https://github.com/mlresearch/v306/blob/gh-pages/_posts/2026-09-29-dementyev26a.md",
+     "found": "PMLR record of the ICML 2026 paper: \"openreview: tU3raVqvYe\", \"extras: []\" (no supplementary or software entry), \"pdf: https://raw.githubusercontent.com/mlresearch/v306/main/assets/dementyev26a/dementyev26a.pdf\". assets/dementyev26a on main holds only dementyev26a.pdf (2,591,252 bytes, blob 30fcd497).",
+     "class": "FACT"
+    },
+    {
+     "id": "PM2",
+     "url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/dementyev26a/dementyev26a.pdf",
+     "found": "sha256 8b40fc3d... (equal to the recorded copy). pdftotext: VAD / voice activity / speech activity / energy / threshold / WebRTC / Silero / oracle each 0 occurrences; \"where speech is detected\" only in the metrics sentence (text line 425); \"annotat\" only in an LLM prompt.",
+     "class": "FACT"
+    },
+    {
+     "id": "IC1",
+     "url": "https://icml.cc/virtual/2026/poster/61119",
+     "found": "Material links on the page today: \"Poster\" (/media/PosterPDFs/ICML%202026/61119.png) and \"OpenReview\" (https://openreview.net/forum?id=tU3raVqvYe) only; no code, slides or supplementary link. (Poster and SlidesLive talk already inspected: evidence/inputs/phase-icml-poster.json, phase-icml-talk-evaluation.json.)",
+     "class": "FACT"
+    },
+    {
+     "id": "IC2",
+     "url": "https://research.google/conferences-and-events/google-at-icml-2026/",
+     "found": "Lists \"PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding For Multimodal LLMs\" with the single link https://arxiv.org/pdf/2601.21124; no project page or data link.",
+     "class": "FACT"
+    },
+    {
+     "id": "OR1",
+     "url": "https://api2.openreview.net/notes?id=tU3raVqvYe ; https://api.openreview.net/notes?forum=tU3raVqvYe",
+     "found": "HTTP 403 from both network paths (wired and Wi-Fi, different public IPs): {\"name\":\"ChallengeRequiredError\",\"message\":\"Challenge verification required (2026-11-28-3574671)\",\"status\":403,...}. A server-side fetch (WebFetch) of https://api2.openreview.net/notes?forum=tU3raVqvYe got \"302 Found\" to https://openreview.net/challenge?redirect=... . The challenge was not bypassed (no account, no circumvention). Forum notes, reviews, rebuttal and any supplementary_material attachment remain UNREAD.",
+     "class": "FACT"
+    },
+    {
+     "id": "OR2",
+     "url": "https://web.archive.org/cdx/search/cdx?url=openreview.net/forum?id=tU3raVqvYe",
+     "found": "3 captures (20261006090113, 20261006211810, 20261008232929), all statuscode 307; the raw capture header is \"location: /web/20261008232929id_/https://openreview.net/challenge?redirect=%2Fforum%3Fid%3DtU3raVqvYe\". No capture of openreview.net/pdf?id=tU3raVqvYe, of any attachment, or of api2 notes for this id.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH1",
+     "url": "https://api.github.com/repos/google-deepmind/phasecoder (+ /commits, /branches, /tags, /releases, /issues?state=all, /pulls?state=all, /forks, /actions/artifacts, /activity, /events)",
+     "found": "Checked 2026-11-28 06:43 UTC: head 7db2e47c4653 (2026-08-03), 6 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: a single \"branch_creation refs/heads/main 0000000000 -> 7db2e47c46\" on 2026-08-05 (no later push, force-push or branch deletion). git ls-remote: only HEAD and refs/heads/main. 5 forks, all at 7db2e47c4653.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH3",
+     "url": "https://api.github.com/users/adementyev/repos ; /users/getreuer/repos ; /users/wazeerzulfikar/repos ; the same /gists",
+     "found": "PhaseCoder authors' public accounts: adementyev 16 repos / 0 gists, getreuer 8 / 0, wazeerzulfikar 47 / 0. Only topical repo: adementyev/localization_tests (last push 2022-07-22): beamforming CSV captures (beam4_1K_5deg.csv, noise1_45dB.csv, speech1.csv ...), no LOCATA/RSL2019 list, VAD or evaluation script. Other co-authors were not searched (searching by personal name was avoided).",
+     "class": "FACT"
+    },
+    {
+     "id": "GH4",
+     "url": "https://api.github.com/orgs/google-deepmind/repos (426 repos) ; https://github.com/google-deepmind/speech-compass",
+     "found": "Only audio-localisation repos: phasecoder and speech-compass (Android app, dsp/tdoa.c, test/gcc_phat_test.c ...; 175 tree entries, none mentions LOCATA, RSL or a frame mask).",
+     "class": "FACT"
+    },
+    {
+     "id": "GH5",
+     "url": "https://api.github.com/search/repositories?q=phasecoder ; https://api.github.com/search/code?q=phasecoder_jax",
+     "found": "Repositories: google-deepmind/phasecoder, Daniellb12/PhaseCoder (\"Trying to Replicate PhaseCoder\", third party, not official), xjchen2008/PhasecodeRadar (unrelated). Code: the official README and colab plus one third-party copy of the README. No author evaluation script.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH7",
+     "url": "https://github.com/google-deepmind/phasecoder/blob/7db2e47c4653041d5a526236f6f61e44debf3efa/README.md ; .../colabs/localization_demo_colab.ipynb",
+     "found": "README: \"This repository releases the model weight checkpoints and hosts JAX / NNX utility functions for checkpoint loading and model inference.\" Colab decodes the 38th azimuth class as no source (\"Azimuth: 37 bins covering 0°-360° in ~10° steps, plus 1 \\\"no source\\\" bin (index 37)\"; print(f\"No source detected ...\")) on one synthetic 4,352-sample window; it defines no evaluation frames, lists or masks.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF1",
+     "url": "https://huggingface.co/api/arxiv/2601.21124/repos ; https://huggingface.co/api/arxiv/2611.03119/repos",
+     "found": "Both return {\"models\":[],\"datasets\":[],\"spaces\":[]}: nothing on the Hub cites either paper.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF2",
+     "url": "https://huggingface.co/api/{models,datasets,spaces}?search=phasecoder|spatex",
+     "found": "All six searches return []. (Third-party mirrors labhamlet/rsl2019 and labhamlet/LOCATA are not author material; already recorded.)",
+     "class": "FACT"
+    },
+    {
+     "id": "ZE1",
+     "url": "https://zenodo.org/api/records?q=PhaseCoder | SPATEX | \"2601.21124\" | \"2611.03119\" | \"google-deepmind/phasecoder\" | \"Wenanzhi/SPATEX\" (all_versions=true)",
+     "found": "hits.total = 0 for all six queries. DataCite (api.datacite.org/dois?query=PhaseCoder | SPATEX): only the arXiv DOIs 10.48550/arxiv.2601.21124 and 10.48550/arxiv.2611.03119 (plus one unrelated paper).",
+     "class": "FACT"
+    },
+    {
+     "id": "PG2",
+     "url": "https://adementyev.github.io/",
+     "found": "Unchanged (sha256 98ab5c11... equal to the recorded copy). Links: arXiv 2601.21124, github.com/google-deepmind/phasecoder, speech-compass, arXiv 2409.18239 (speech enhancement on hearables) and 2502.08848 (SpeechCompass) - neither of the latter evaluates RSL2019 or LOCATA.",
+     "class": "FACT"
+    },
+    {
+     "id": "GI1",
+     "url": "https://doi.org/10.1109/TASLPRO.2025.3577336 (local copy .artifacts/docs/gi-doa.pdf, sha256 a755c1d5...)",
+     "found": "Cited comparator whose numbers PhaseCoder Table 1 copies (\"using values reported in the original paper\"): \"Real Datasets: LOCATA, RSL Dev, and RSL Eval were used. LOCATA includes selected recordings from the LOCATA challenge dataset ... The VAD results for RSL Dev and RSL Eval were obtained using the WebRTC VAD tool.\" and \"the number of active speakers was obtained from the VAD results for each utterance.\" No WebRTC mode, no LOCATA recording list; frames are its own STFT frames with permutation scoring. PhaseCoder never states that it reused this VAD. Already used as a diagnostic in REPORT.md / root_cause_report.md (no variant inside tolerance).",
+     "class": "FACT"
+    }
+   ],
+   "open_official_channel_not_read": "OpenReview forum tU3raVqvYe (reviews, rebuttal, possible supplementary_material) - blocked by a challenge for automated clients (OR1, OR2).",
+   "run_command_if_confirmed": null,
+   "user_action": "Free (INFERENCE: public OpenReview forums normally open without an account once a browser passes the challenge): open https://openreview.net/forum?id=tU3raVqvYe in an ordinary browser and check for a \"Supplementary Material\" download and for review/rebuttal text naming the speech detector, recording lists or frame masks (the only official channel this client could not read). Otherwise open an issue at https://github.com/google-deepmind/phasecoder/issues (0 so far) asking for the Table 1 evaluation script, recording lists and per-frame speech masks."
+  },
+  "phasecoder-5ae45567aeca9d7a": {
+   "model": "phasecoder",
+   "dataset": "LOCATA dev+eval",
+   "condition": "6M, NAO first 8, tasks 1+2",
+   "protocol_confirmed": false,
+   "confirmed_items_FACT": [
+    "Released 6M checkpoint checkpoints/v1 (6,138,437 parameters) and the corpora are public.",
+    "\"We use the first 8 microphones\" and task 1 = 16 recordings = all released robot-head task-1 recordings (AX4; recorded archive directory)."
+   ],
+   "missing_item": "The 14 task-2 recording identifiers among the 15 released robot-head task-2 recordings (dev 1, 3; eval 1-13); the reference rule for frames with several active sources; whether \"averaged across the official development and test sets\" pools frames or averages two split scores; and the rule behind \"250 ms non-overlapping audio frames where speech is detected\": detector (name/version/settings or threshold), its input (channel, sample rate, clock), and frame alignment - or the per-file frame masks themselves.",
+   "why_not_confirmable_FACT": [
+    "No official source defines the speech-frame rule: the terms VAD, voice activity, energy, threshold, WebRTC, Silero and oracle are absent from arXiv v1, v2 and the PMLR PDF; the repository and colab contain no evaluation code (AX2, PM2, GH7).",
+    "LOCATA/organiser VAD files exist (LO1) but no PhaseCoder source says they were used, so they cannot be adopted as the paper's rule; no rule, threshold or list was fitted.",
+    "The cited comparator's WebRTC VAD (GI1) is a different paper's protocol with its own frames; PhaseCoder only says it adopts \"the same metrics\".",
+    "No official evaluator exists, so even a recovered list would need the authors' script to be an official run."
+   ],
+   "sources_checked": [
+    {
+     "id": "AX1",
+     "url": "https://export.arxiv.org/api/query?id_list=2601.21124,2611.03119",
+     "found": "PhaseCoder latest = 2601.21124v2 (updated 2026-08-05T21:32:01Z); SPATEX only 2611.03119v1 (2026-11-02, arxiv:comment \"Submitted to ICASSP 2027\"). No version newer than the ones already recorded.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX2",
+     "url": "https://arxiv.org/e-print/2601.21124v1 ; https://arxiv.org/e-print/2601.21124v2",
+     "found": "Re-downloaded; sha256 equal to the recorded archives (dbca276a..., 6320b4ef...). Full source, not only comments, searched: the strings VAD, voice activity, speech activity, energy, threshold, WebRTC, Silero, oracle occur 0 times in v1 and v2; \"speech is detected\" occurs only in the metrics sentence and in LLM prompt templates. \"RSL dev\" occurs only as a table header (v2 line 327: \"\\multicolumn{2}{c}{\\textbf{RSL dev}}\"). The only hidden block, v1 line 493 \\iffalse ... \\fi, is the Impact Statement. Figure files carry plot labels only (pdftotext/pdfinfo); trajectory_graph.png (v2) has no recording label, only the PNG tEXt \"Software Matplotlib version3.10.6\". Bibliography URLs: COMSOL, Zylia, PyTorch profiler, fvcore, an OpenReview paper id eNmANCkefl (cited work), Android MicrophoneInfo - none an evaluation list.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX4",
+     "url": "https://arxiv.org/abs/2601.21124v2 (example_paper.tex lines 340, 343, 345, 349, 364)",
+     "found": "\"For a direct and fair comparison, we adopt the same metrics and the same two real-world datasets: RSL2019 and LOCATA.\" / \"The train and test sets contain 26,199 and 80 recordings, respectively.\" / \"We use the first 8 microphones ... We use task 1 (single source) and task 2 (two sources), containing 16 recordings for task 1 and 14 for task 2.\" / \"Both metrics are evaluated on 250~ms non-overlapping audio frames where speech is detected. For the LOCATA dataset, we report metrics averaged across the official development and test sets.\" / \"we evaluated the model on Task 3 of the LOCATA dataset, which features a static microphone array and a moving human speaker. PhaseCoder achieved an MAE of 9.85°\". Line 1078: \"a trajectory plot ... for a representative example from Task 3\" (recording not named).",
+     "class": "FACT"
+    },
+    {
+     "id": "PM1",
+     "url": "https://github.com/mlresearch/v306/blob/gh-pages/_posts/2026-09-29-dementyev26a.md",
+     "found": "PMLR record of the ICML 2026 paper: \"openreview: tU3raVqvYe\", \"extras: []\" (no supplementary or software entry), \"pdf: https://raw.githubusercontent.com/mlresearch/v306/main/assets/dementyev26a/dementyev26a.pdf\". assets/dementyev26a on main holds only dementyev26a.pdf (2,591,252 bytes, blob 30fcd497).",
+     "class": "FACT"
+    },
+    {
+     "id": "PM2",
+     "url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/dementyev26a/dementyev26a.pdf",
+     "found": "sha256 8b40fc3d... (equal to the recorded copy). pdftotext: VAD / voice activity / speech activity / energy / threshold / WebRTC / Silero / oracle each 0 occurrences; \"where speech is detected\" only in the metrics sentence (text line 425); \"annotat\" only in an LLM prompt.",
+     "class": "FACT"
+    },
+    {
+     "id": "IC1",
+     "url": "https://icml.cc/virtual/2026/poster/61119",
+     "found": "Material links on the page today: \"Poster\" (/media/PosterPDFs/ICML%202026/61119.png) and \"OpenReview\" (https://openreview.net/forum?id=tU3raVqvYe) only; no code, slides or supplementary link. (Poster and SlidesLive talk already inspected: evidence/inputs/phase-icml-poster.json, phase-icml-talk-evaluation.json.)",
+     "class": "FACT"
+    },
+    {
+     "id": "IC2",
+     "url": "https://research.google/conferences-and-events/google-at-icml-2026/",
+     "found": "Lists \"PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding For Multimodal LLMs\" with the single link https://arxiv.org/pdf/2601.21124; no project page or data link.",
+     "class": "FACT"
+    },
+    {
+     "id": "OR1",
+     "url": "https://api2.openreview.net/notes?id=tU3raVqvYe ; https://api.openreview.net/notes?forum=tU3raVqvYe",
+     "found": "HTTP 403 from both network paths (wired and Wi-Fi, different public IPs): {\"name\":\"ChallengeRequiredError\",\"message\":\"Challenge verification required (2026-11-28-3574671)\",\"status\":403,...}. A server-side fetch (WebFetch) of https://api2.openreview.net/notes?forum=tU3raVqvYe got \"302 Found\" to https://openreview.net/challenge?redirect=... . The challenge was not bypassed (no account, no circumvention). Forum notes, reviews, rebuttal and any supplementary_material attachment remain UNREAD.",
+     "class": "FACT"
+    },
+    {
+     "id": "OR2",
+     "url": "https://web.archive.org/cdx/search/cdx?url=openreview.net/forum?id=tU3raVqvYe",
+     "found": "3 captures (20261006090113, 20261006211810, 20261008232929), all statuscode 307; the raw capture header is \"location: /web/20261008232929id_/https://openreview.net/challenge?redirect=%2Fforum%3Fid%3DtU3raVqvYe\". No capture of openreview.net/pdf?id=tU3raVqvYe, of any attachment, or of api2 notes for this id.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH1",
+     "url": "https://api.github.com/repos/google-deepmind/phasecoder (+ /commits, /branches, /tags, /releases, /issues?state=all, /pulls?state=all, /forks, /actions/artifacts, /activity, /events)",
+     "found": "Checked 2026-11-28 06:43 UTC: head 7db2e47c4653 (2026-08-03), 6 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: a single \"branch_creation refs/heads/main 0000000000 -> 7db2e47c46\" on 2026-08-05 (no later push, force-push or branch deletion). git ls-remote: only HEAD and refs/heads/main. 5 forks, all at 7db2e47c4653.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH3",
+     "url": "https://api.github.com/users/adementyev/repos ; /users/getreuer/repos ; /users/wazeerzulfikar/repos ; the same /gists",
+     "found": "PhaseCoder authors' public accounts: adementyev 16 repos / 0 gists, getreuer 8 / 0, wazeerzulfikar 47 / 0. Only topical repo: adementyev/localization_tests (last push 2022-07-22): beamforming CSV captures (beam4_1K_5deg.csv, noise1_45dB.csv, speech1.csv ...), no LOCATA/RSL2019 list, VAD or evaluation script. Other co-authors were not searched (searching by personal name was avoided).",
+     "class": "FACT"
+    },
+    {
+     "id": "GH4",
+     "url": "https://api.github.com/orgs/google-deepmind/repos (426 repos) ; https://github.com/google-deepmind/speech-compass",
+     "found": "Only audio-localisation repos: phasecoder and speech-compass (Android app, dsp/tdoa.c, test/gcc_phat_test.c ...; 175 tree entries, none mentions LOCATA, RSL or a frame mask).",
+     "class": "FACT"
+    },
+    {
+     "id": "GH5",
+     "url": "https://api.github.com/search/repositories?q=phasecoder ; https://api.github.com/search/code?q=phasecoder_jax",
+     "found": "Repositories: google-deepmind/phasecoder, Daniellb12/PhaseCoder (\"Trying to Replicate PhaseCoder\", third party, not official), xjchen2008/PhasecodeRadar (unrelated). Code: the official README and colab plus one third-party copy of the README. No author evaluation script.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH7",
+     "url": "https://github.com/google-deepmind/phasecoder/blob/7db2e47c4653041d5a526236f6f61e44debf3efa/README.md ; .../colabs/localization_demo_colab.ipynb",
+     "found": "README: \"This repository releases the model weight checkpoints and hosts JAX / NNX utility functions for checkpoint loading and model inference.\" Colab decodes the 38th azimuth class as no source (\"Azimuth: 37 bins covering 0°-360° in ~10° steps, plus 1 \\\"no source\\\" bin (index 37)\"; print(f\"No source detected ...\")) on one synthetic 4,352-sample window; it defines no evaluation frames, lists or masks.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF1",
+     "url": "https://huggingface.co/api/arxiv/2601.21124/repos ; https://huggingface.co/api/arxiv/2611.03119/repos",
+     "found": "Both return {\"models\":[],\"datasets\":[],\"spaces\":[]}: nothing on the Hub cites either paper.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF2",
+     "url": "https://huggingface.co/api/{models,datasets,spaces}?search=phasecoder|spatex",
+     "found": "All six searches return []. (Third-party mirrors labhamlet/rsl2019 and labhamlet/LOCATA are not author material; already recorded.)",
+     "class": "FACT"
+    },
+    {
+     "id": "ZE1",
+     "url": "https://zenodo.org/api/records?q=PhaseCoder | SPATEX | \"2601.21124\" | \"2611.03119\" | \"google-deepmind/phasecoder\" | \"Wenanzhi/SPATEX\" (all_versions=true)",
+     "found": "hits.total = 0 for all six queries. DataCite (api.datacite.org/dois?query=PhaseCoder | SPATEX): only the arXiv DOIs 10.48550/arxiv.2601.21124 and 10.48550/arxiv.2611.03119 (plus one unrelated paper).",
+     "class": "FACT"
+    },
+    {
+     "id": "PG2",
+     "url": "https://adementyev.github.io/",
+     "found": "Unchanged (sha256 98ab5c11... equal to the recorded copy). Links: arXiv 2601.21124, github.com/google-deepmind/phasecoder, speech-compass, arXiv 2409.18239 (speech enhancement on hearables) and 2502.08848 (SpeechCompass) - neither of the latter evaluates RSL2019 or LOCATA.",
+     "class": "FACT"
+    },
+    {
+     "id": "GI1",
+     "url": "https://doi.org/10.1109/TASLPRO.2025.3577336 (local copy .artifacts/docs/gi-doa.pdf, sha256 a755c1d5...)",
+     "found": "Cited comparator whose numbers PhaseCoder Table 1 copies (\"using values reported in the original paper\"): \"Real Datasets: LOCATA, RSL Dev, and RSL Eval were used. LOCATA includes selected recordings from the LOCATA challenge dataset ... The VAD results for RSL Dev and RSL Eval were obtained using the WebRTC VAD tool.\" and \"the number of active speakers was obtained from the VAD results for each utterance.\" No WebRTC mode, no LOCATA recording list; frames are its own STFT frames with permutation scoring. PhaseCoder never states that it reused this VAD. Already used as a diagnostic in REPORT.md / root_cause_report.md (no variant inside tolerance).",
+     "class": "FACT"
+    }
+   ],
+   "open_official_channel_not_read": "OpenReview forum tU3raVqvYe (reviews, rebuttal, possible supplementary_material) - blocked by a challenge for automated clients (OR1, OR2).",
+   "run_command_if_confirmed": null,
+   "user_action": "Free (INFERENCE: public OpenReview forums normally open without an account once a browser passes the challenge): open https://openreview.net/forum?id=tU3raVqvYe in an ordinary browser and check for a \"Supplementary Material\" download and for review/rebuttal text naming the speech detector, recording lists or frame masks (the only official channel this client could not read). Otherwise open an issue at https://github.com/google-deepmind/phasecoder/issues (0 so far) asking for the Table 1 evaluation script, recording lists and per-frame speech masks."
+  },
+  "phasecoder-43d14d5387a7d3bd": {
+   "model": "phasecoder",
+   "dataset": "LOCATA dev+eval",
+   "condition": "6M, NAO first 8, task 3",
+   "protocol_confirmed": false,
+   "confirmed_items_FACT": [
+    "Released 6M checkpoint checkpoints/v1 (6,138,437 parameters) and the corpora are public.",
+    "Only \"MAE of 9.85°\" and one unlabelled trajectory plot (\"a representative example from Task 3\") are published (AX4, AX2)."
+   ],
+   "missing_item": "Which task-3 recordings were evaluated (robot-head dev/task3/recording1-3, eval/task3/recording1-5), the time alignment of the moving-source reference, and the rule behind \"250 ms non-overlapping audio frames where speech is detected\": detector (name/version/settings or threshold), its input (channel, sample rate, clock), and frame alignment - or the per-file frame masks themselves.",
+   "why_not_confirmable_FACT": [
+    "No official source defines the speech-frame rule: the terms VAD, voice activity, energy, threshold, WebRTC, Silero and oracle are absent from arXiv v1, v2 and the PMLR PDF; the repository and colab contain no evaluation code (AX2, PM2, GH7).",
+    "LOCATA/organiser VAD files exist (LO1) but no PhaseCoder source says they were used, so they cannot be adopted as the paper's rule; no rule, threshold or list was fitted.",
+    "The cited comparator's WebRTC VAD (GI1) is a different paper's protocol with its own frames; PhaseCoder only says it adopts \"the same metrics\".",
+    "No official evaluator exists, so even a recovered list would need the authors' script to be an official run."
+   ],
+   "sources_checked": [
+    {
+     "id": "AX1",
+     "url": "https://export.arxiv.org/api/query?id_list=2601.21124,2611.03119",
+     "found": "PhaseCoder latest = 2601.21124v2 (updated 2026-08-05T21:32:01Z); SPATEX only 2611.03119v1 (2026-11-02, arxiv:comment \"Submitted to ICASSP 2027\"). No version newer than the ones already recorded.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX2",
+     "url": "https://arxiv.org/e-print/2601.21124v1 ; https://arxiv.org/e-print/2601.21124v2",
+     "found": "Re-downloaded; sha256 equal to the recorded archives (dbca276a..., 6320b4ef...). Full source, not only comments, searched: the strings VAD, voice activity, speech activity, energy, threshold, WebRTC, Silero, oracle occur 0 times in v1 and v2; \"speech is detected\" occurs only in the metrics sentence and in LLM prompt templates. \"RSL dev\" occurs only as a table header (v2 line 327: \"\\multicolumn{2}{c}{\\textbf{RSL dev}}\"). The only hidden block, v1 line 493 \\iffalse ... \\fi, is the Impact Statement. Figure files carry plot labels only (pdftotext/pdfinfo); trajectory_graph.png (v2) has no recording label, only the PNG tEXt \"Software Matplotlib version3.10.6\". Bibliography URLs: COMSOL, Zylia, PyTorch profiler, fvcore, an OpenReview paper id eNmANCkefl (cited work), Android MicrophoneInfo - none an evaluation list.",
+     "class": "FACT"
+    },
+    {
+     "id": "AX4",
+     "url": "https://arxiv.org/abs/2601.21124v2 (example_paper.tex lines 340, 343, 345, 349, 364)",
+     "found": "\"For a direct and fair comparison, we adopt the same metrics and the same two real-world datasets: RSL2019 and LOCATA.\" / \"The train and test sets contain 26,199 and 80 recordings, respectively.\" / \"We use the first 8 microphones ... We use task 1 (single source) and task 2 (two sources), containing 16 recordings for task 1 and 14 for task 2.\" / \"Both metrics are evaluated on 250~ms non-overlapping audio frames where speech is detected. For the LOCATA dataset, we report metrics averaged across the official development and test sets.\" / \"we evaluated the model on Task 3 of the LOCATA dataset, which features a static microphone array and a moving human speaker. PhaseCoder achieved an MAE of 9.85°\". Line 1078: \"a trajectory plot ... for a representative example from Task 3\" (recording not named).",
+     "class": "FACT"
+    },
+    {
+     "id": "PM1",
+     "url": "https://github.com/mlresearch/v306/blob/gh-pages/_posts/2026-09-29-dementyev26a.md",
+     "found": "PMLR record of the ICML 2026 paper: \"openreview: tU3raVqvYe\", \"extras: []\" (no supplementary or software entry), \"pdf: https://raw.githubusercontent.com/mlresearch/v306/main/assets/dementyev26a/dementyev26a.pdf\". assets/dementyev26a on main holds only dementyev26a.pdf (2,591,252 bytes, blob 30fcd497).",
+     "class": "FACT"
+    },
+    {
+     "id": "PM2",
+     "url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/dementyev26a/dementyev26a.pdf",
+     "found": "sha256 8b40fc3d... (equal to the recorded copy). pdftotext: VAD / voice activity / speech activity / energy / threshold / WebRTC / Silero / oracle each 0 occurrences; \"where speech is detected\" only in the metrics sentence (text line 425); \"annotat\" only in an LLM prompt.",
+     "class": "FACT"
+    },
+    {
+     "id": "IC1",
+     "url": "https://icml.cc/virtual/2026/poster/61119",
+     "found": "Material links on the page today: \"Poster\" (/media/PosterPDFs/ICML%202026/61119.png) and \"OpenReview\" (https://openreview.net/forum?id=tU3raVqvYe) only; no code, slides or supplementary link. (Poster and SlidesLive talk already inspected: evidence/inputs/phase-icml-poster.json, phase-icml-talk-evaluation.json.)",
+     "class": "FACT"
+    },
+    {
+     "id": "IC2",
+     "url": "https://research.google/conferences-and-events/google-at-icml-2026/",
+     "found": "Lists \"PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding For Multimodal LLMs\" with the single link https://arxiv.org/pdf/2601.21124; no project page or data link.",
+     "class": "FACT"
+    },
+    {
+     "id": "OR1",
+     "url": "https://api2.openreview.net/notes?id=tU3raVqvYe ; https://api.openreview.net/notes?forum=tU3raVqvYe",
+     "found": "HTTP 403 from both network paths (wired and Wi-Fi, different public IPs): {\"name\":\"ChallengeRequiredError\",\"message\":\"Challenge verification required (2026-11-28-3574671)\",\"status\":403,...}. A server-side fetch (WebFetch) of https://api2.openreview.net/notes?forum=tU3raVqvYe got \"302 Found\" to https://openreview.net/challenge?redirect=... . The challenge was not bypassed (no account, no circumvention). Forum notes, reviews, rebuttal and any supplementary_material attachment remain UNREAD.",
+     "class": "FACT"
+    },
+    {
+     "id": "OR2",
+     "url": "https://web.archive.org/cdx/search/cdx?url=openreview.net/forum?id=tU3raVqvYe",
+     "found": "3 captures (20261006090113, 20261006211810, 20261008232929), all statuscode 307; the raw capture header is \"location: /web/20261008232929id_/https://openreview.net/challenge?redirect=%2Fforum%3Fid%3DtU3raVqvYe\". No capture of openreview.net/pdf?id=tU3raVqvYe, of any attachment, or of api2 notes for this id.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH1",
+     "url": "https://api.github.com/repos/google-deepmind/phasecoder (+ /commits, /branches, /tags, /releases, /issues?state=all, /pulls?state=all, /forks, /actions/artifacts, /activity, /events)",
+     "found": "Checked 2026-11-28 06:43 UTC: head 7db2e47c4653 (2026-08-03), 6 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: a single \"branch_creation refs/heads/main 0000000000 -> 7db2e47c46\" on 2026-08-05 (no later push, force-push or branch deletion). git ls-remote: only HEAD and refs/heads/main. 5 forks, all at 7db2e47c4653.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH3",
+     "url": "https://api.github.com/users/adementyev/repos ; /users/getreuer/repos ; /users/wazeerzulfikar/repos ; the same /gists",
+     "found": "PhaseCoder authors' public accounts: adementyev 16 repos / 0 gists, getreuer 8 / 0, wazeerzulfikar 47 / 0. Only topical repo: adementyev/localization_tests (last push 2022-07-22): beamforming CSV captures (beam4_1K_5deg.csv, noise1_45dB.csv, speech1.csv ...), no LOCATA/RSL2019 list, VAD or evaluation script. Other co-authors were not searched (searching by personal name was avoided).",
+     "class": "FACT"
+    },
+    {
+     "id": "GH4",
+     "url": "https://api.github.com/orgs/google-deepmind/repos (426 repos) ; https://github.com/google-deepmind/speech-compass",
+     "found": "Only audio-localisation repos: phasecoder and speech-compass (Android app, dsp/tdoa.c, test/gcc_phat_test.c ...; 175 tree entries, none mentions LOCATA, RSL or a frame mask).",
+     "class": "FACT"
+    },
+    {
+     "id": "GH5",
+     "url": "https://api.github.com/search/repositories?q=phasecoder ; https://api.github.com/search/code?q=phasecoder_jax",
+     "found": "Repositories: google-deepmind/phasecoder, Daniellb12/PhaseCoder (\"Trying to Replicate PhaseCoder\", third party, not official), xjchen2008/PhasecodeRadar (unrelated). Code: the official README and colab plus one third-party copy of the README. No author evaluation script.",
+     "class": "FACT"
+    },
+    {
+     "id": "GH7",
+     "url": "https://github.com/google-deepmind/phasecoder/blob/7db2e47c4653041d5a526236f6f61e44debf3efa/README.md ; .../colabs/localization_demo_colab.ipynb",
+     "found": "README: \"This repository releases the model weight checkpoints and hosts JAX / NNX utility functions for checkpoint loading and model inference.\" Colab decodes the 38th azimuth class as no source (\"Azimuth: 37 bins covering 0°-360° in ~10° steps, plus 1 \\\"no source\\\" bin (index 37)\"; print(f\"No source detected ...\")) on one synthetic 4,352-sample window; it defines no evaluation frames, lists or masks.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF1",
+     "url": "https://huggingface.co/api/arxiv/2601.21124/repos ; https://huggingface.co/api/arxiv/2611.03119/repos",
+     "found": "Both return {\"models\":[],\"datasets\":[],\"spaces\":[]}: nothing on the Hub cites either paper.",
+     "class": "FACT"
+    },
+    {
+     "id": "HF2",
+     "url": "https://huggingface.co/api/{models,datasets,spaces}?search=phasecoder|spatex",
+     "found": "All six searches return []. (Third-party mirrors labhamlet/rsl2019 and labhamlet/LOCATA are not author material; already recorded.)",
+     "class": "FACT"
+    },
+    {
+     "id": "ZE1",
+     "url": "https://zenodo.org/api/records?q=PhaseCoder | SPATEX | \"2601.21124\" | \"2611.03119\" | \"google-deepmind/phasecoder\" | \"Wenanzhi/SPATEX\" (all_versions=true)",
+     "found": "hits.total = 0 for all six queries. DataCite (api.datacite.org/dois?query=PhaseCoder | SPATEX): only the arXiv DOIs 10.48550/arxiv.2601.21124 and 10.48550/arxiv.2611.03119 (plus one unrelated paper).",
+     "class": "FACT"
+    },
+    {
+     "id": "PG2",
+     "url": "https://adementyev.github.io/",
+     "found": "Unchanged (sha256 98ab5c11... equal to the recorded copy). Links: arXiv 2601.21124, github.com/google-deepmind/phasecoder, speech-compass, arXiv 2409.18239 (speech enhancement on hearables) and 2502.08848 (SpeechCompass) - neither of the latter evaluates RSL2019 or LOCATA.",
+     "class": "FACT"
+    },
+    {
+     "id": "GI1",
+     "url": "https://doi.org/10.1109/TASLPRO.2025.3577336 (local copy .artifacts/docs/gi-doa.pdf, sha256 a755c1d5...)",
+     "found": "Cited comparator whose numbers PhaseCoder Table 1 copies (\"using values reported in the original paper\"): \"Real Datasets: LOCATA, RSL Dev, and RSL Eval were used. LOCATA includes selected recordings from the LOCATA challenge dataset ... The VAD results for RSL Dev and RSL Eval were obtained using the WebRTC VAD tool.\" and \"the number of active speakers was obtained from the VAD results for each utterance.\" No WebRTC mode, no LOCATA recording list; frames are its own STFT frames with permutation scoring. PhaseCoder never states that it reused this VAD. Already used as a diagnostic in REPORT.md / root_cause_report.md (no variant inside tolerance).",
+     "class": "FACT"
+    }
+   ],
+   "open_official_channel_not_read": "OpenReview forum tU3raVqvYe (reviews, rebuttal, possible supplementary_material) - blocked by a challenge for automated clients (OR1, OR2).",
+   "run_command_if_confirmed": null,
+   "user_action": "Free (INFERENCE: public OpenReview forums normally open without an account once a browser passes the challenge): open https://openreview.net/forum?id=tU3raVqvYe in an ordinary browser and check for a \"Supplementary Material\" download and for review/rebuttal text naming the speech detector, recording lists or frame masks (the only official channel this client could not read). Otherwise open an issue at https://github.com/google-deepmind/phasecoder/issues (0 so far) asking for the Table 1 evaluation script, recording lists and per-frame speech masks."
+  }
+ },
+ "out_of_scope_rechecked": {
+  "phasecoder 1.5M (3 conditions)": "still unpublished: only checkpoints/v1 in every commit, 0 releases, 0 Hub/Zenodo records (GH1, HF1, HF2, ZE1).",
+  "spatex fixed-array 97.pt (4 conditions)": "still unpublished: no release, fork, Hub or Zenodo copy (GH2, HF1, HF2, ZE1).",
+  "spatex 9-10 microphones (2 conditions)": "still unpublished: builder _subset_configs has no 9-10 microphone subset; no other copy (GH2, GH6)."
+ },
+ "what_changes_for_scoring": [
+  "Nothing becomes scorable as Strict PASS. All 10 in-scope conditions stay BLOCKED_ASSET with the missing items above.",
+  "New FACT for SPATEX record-keeping: the stored regenerated set (.artifacts/outputs/spatex-regenerated) is reproduced byte for byte by the official builder only with --n_workers 4; the README default (--n_workers 0) changes 13 of 27 checked WAVs by 1 LSB. Any regenerated-scene diagnostic should register the worker setting.",
+  "One free official channel is still unread: the PhaseCoder OpenReview forum, which needs a person with a browser (INFERENCE: no account should be needed to view a public forum)."
+ ],
+ "sources": {
+  "AX1": {
+   "url": "https://export.arxiv.org/api/query?id_list=2601.21124,2611.03119",
+   "found": "PhaseCoder latest = 2601.21124v2 (updated 2026-08-05T21:32:01Z); SPATEX only 2611.03119v1 (2026-11-02, arxiv:comment \"Submitted to ICASSP 2027\"). No version newer than the ones already recorded.",
+   "class": "FACT"
+  },
+  "AX2": {
+   "url": "https://arxiv.org/e-print/2601.21124v1 ; https://arxiv.org/e-print/2601.21124v2",
+   "found": "Re-downloaded; sha256 equal to the recorded archives (dbca276a..., 6320b4ef...). Full source, not only comments, searched: the strings VAD, voice activity, speech activity, energy, threshold, WebRTC, Silero, oracle occur 0 times in v1 and v2; \"speech is detected\" occurs only in the metrics sentence and in LLM prompt templates. \"RSL dev\" occurs only as a table header (v2 line 327: \"\\multicolumn{2}{c}{\\textbf{RSL dev}}\"). The only hidden block, v1 line 493 \\iffalse ... \\fi, is the Impact Statement. Figure files carry plot labels only (pdftotext/pdfinfo); trajectory_graph.png (v2) has no recording label, only the PNG tEXt \"Software Matplotlib version3.10.6\". Bibliography URLs: COMSOL, Zylia, PyTorch profiler, fvcore, an OpenReview paper id eNmANCkefl (cited work), Android MicrophoneInfo - none an evaluation list.",
+   "class": "FACT"
+  },
+  "AX3": {
+   "url": "https://arxiv.org/e-print/2611.03119v1",
+   "found": "Re-downloaded; sha256 958dffd3... equal to the recorded archive. main.tex: 0 full-line comments, no \\iffalse or comment environment; the only \\url is https://github.com/Wenanzhi/SPATEX; lines 351-393 give generation ranges only (\"We sample $T_{60}$ from 0.15--0.7~s, enforce at least $15^\\circ$ angular separation between sources, and sample each interferer's input SIR from $[-5,5]$~dB.\" / \"The Fixed 4-Mic Array condition uses a four-microphone linear array with 4-cm adjacent microphone spacing. The test set contains 500 mixtures.\"). No seed, scene list or file hash. Figure PDFs: plot and diagram labels only.",
+   "class": "FACT"
+  },
+  "AX4": {
+   "url": "https://arxiv.org/abs/2601.21124v2 (example_paper.tex lines 340, 343, 345, 349, 364)",
+   "found": "\"For a direct and fair comparison, we adopt the same metrics and the same two real-world datasets: RSL2019 and LOCATA.\" / \"The train and test sets contain 26,199 and 80 recordings, respectively.\" / \"We use the first 8 microphones ... We use task 1 (single source) and task 2 (two sources), containing 16 recordings for task 1 and 14 for task 2.\" / \"Both metrics are evaluated on 250~ms non-overlapping audio frames where speech is detected. For the LOCATA dataset, we report metrics averaged across the official development and test sets.\" / \"we evaluated the model on Task 3 of the LOCATA dataset, which features a static microphone array and a moving human speaker. PhaseCoder achieved an MAE of 9.85°\". Line 1078: \"a trajectory plot ... for a representative example from Task 3\" (recording not named).",
+   "class": "FACT"
+  },
+  "PM1": {
+   "url": "https://github.com/mlresearch/v306/blob/gh-pages/_posts/2026-09-29-dementyev26a.md",
+   "found": "PMLR record of the ICML 2026 paper: \"openreview: tU3raVqvYe\", \"extras: []\" (no supplementary or software entry), \"pdf: https://raw.githubusercontent.com/mlresearch/v306/main/assets/dementyev26a/dementyev26a.pdf\". assets/dementyev26a on main holds only dementyev26a.pdf (2,591,252 bytes, blob 30fcd497).",
+   "class": "FACT"
+  },
+  "PM2": {
+   "url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/dementyev26a/dementyev26a.pdf",
+   "found": "sha256 8b40fc3d... (equal to the recorded copy). pdftotext: VAD / voice activity / speech activity / energy / threshold / WebRTC / Silero / oracle each 0 occurrences; \"where speech is detected\" only in the metrics sentence (text line 425); \"annotat\" only in an LLM prompt.",
+   "class": "FACT"
+  },
+  "IC1": {
+   "url": "https://icml.cc/virtual/2026/poster/61119",
+   "found": "Material links on the page today: \"Poster\" (/media/PosterPDFs/ICML%202026/61119.png) and \"OpenReview\" (https://openreview.net/forum?id=tU3raVqvYe) only; no code, slides or supplementary link. (Poster and SlidesLive talk already inspected: evidence/inputs/phase-icml-poster.json, phase-icml-talk-evaluation.json.)",
+   "class": "FACT"
+  },
+  "IC2": {
+   "url": "https://research.google/conferences-and-events/google-at-icml-2026/",
+   "found": "Lists \"PhaseCoder: Microphone Geometry-Agnostic Spatial Audio Understanding For Multimodal LLMs\" with the single link https://arxiv.org/pdf/2601.21124; no project page or data link.",
+   "class": "FACT"
+  },
+  "OR1": {
+   "url": "https://api2.openreview.net/notes?id=tU3raVqvYe ; https://api.openreview.net/notes?forum=tU3raVqvYe",
+   "found": "HTTP 403 from both network paths (wired and Wi-Fi, different public IPs): {\"name\":\"ChallengeRequiredError\",\"message\":\"Challenge verification required (2026-11-28-3574671)\",\"status\":403,...}. A server-side fetch (WebFetch) of https://api2.openreview.net/notes?forum=tU3raVqvYe got \"302 Found\" to https://openreview.net/challenge?redirect=... . The challenge was not bypassed (no account, no circumvention). Forum notes, reviews, rebuttal and any supplementary_material attachment remain UNREAD.",
+   "class": "FACT"
+  },
+  "OR2": {
+   "url": "https://web.archive.org/cdx/search/cdx?url=openreview.net/forum?id=tU3raVqvYe",
+   "found": "3 captures (20261006090113, 20261006211810, 20261008232929), all statuscode 307; the raw capture header is \"location: /web/20261008232929id_/https://openreview.net/challenge?redirect=%2Fforum%3Fid%3DtU3raVqvYe\". No capture of openreview.net/pdf?id=tU3raVqvYe, of any attachment, or of api2 notes for this id.",
+   "class": "FACT"
+  },
+  "GH1": {
+   "url": "https://api.github.com/repos/google-deepmind/phasecoder (+ /commits, /branches, /tags, /releases, /issues?state=all, /pulls?state=all, /forks, /actions/artifacts, /activity, /events)",
+   "found": "Checked 2026-11-28 06:43 UTC: head 7db2e47c4653 (2026-08-03), 6 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: a single \"branch_creation refs/heads/main 0000000000 -> 7db2e47c46\" on 2026-08-05 (no later push, force-push or branch deletion). git ls-remote: only HEAD and refs/heads/main. 5 forks, all at 7db2e47c4653.",
+   "class": "FACT"
+  },
+  "GH2": {
+   "url": "https://api.github.com/repos/Wenanzhi/SPATEX (+ same endpoints)",
+   "found": "Head 9d0cd2d5eaff (2026-09-28), 7 commits, branches [main], 0 tags, 0 releases, 0 issues, 0 pull requests, 0 Actions artifacts. Activity API: 7 pushes 2026-09-15..2026-09-28, each \"before\" equal to the previous \"after\" (no force-push, no deleted branch). git ls-remote: only HEAD and refs/heads/main. Forks BaekMS/SPATEX and runngezhang-jx/SPATEX at 9d0cd2d5eaff.",
+   "class": "FACT"
+  },
+  "GH3": {
+   "url": "https://api.github.com/users/adementyev/repos ; /users/getreuer/repos ; /users/wazeerzulfikar/repos ; the same /gists",
+   "found": "PhaseCoder authors' public accounts: adementyev 16 repos / 0 gists, getreuer 8 / 0, wazeerzulfikar 47 / 0. Only topical repo: adementyev/localization_tests (last push 2022-07-22): beamforming CSV captures (beam4_1K_5deg.csv, noise1_45dB.csv, speech1.csv ...), no LOCATA/RSL2019 list, VAD or evaluation script. Other co-authors were not searched (searching by personal name was avoided).",
+   "class": "FACT"
+  },
+  "GH4": {
+   "url": "https://api.github.com/orgs/google-deepmind/repos (426 repos) ; https://github.com/google-deepmind/speech-compass",
+   "found": "Only audio-localisation repos: phasecoder and speech-compass (Android app, dsp/tdoa.c, test/gcc_phat_test.c ...; 175 tree entries, none mentions LOCATA, RSL or a frame mask).",
+   "class": "FACT"
+  },
+  "GH5": {
+   "url": "https://api.github.com/search/repositories?q=phasecoder ; https://api.github.com/search/code?q=phasecoder_jax",
+   "found": "Repositories: google-deepmind/phasecoder, Daniellb12/PhaseCoder (\"Trying to Replicate PhaseCoder\", third party, not official), xjchen2008/PhasecodeRadar (unrelated). Code: the official README and colab plus one third-party copy of the README. No author evaluation script.",
+   "class": "FACT"
+  },
+  "GH6": {
+   "url": "https://api.github.com/users/Wenanzhi/repos ; https://api.github.com/search/code?q=3_var_match+4_var_unmatch ; https://api.github.com/search/code?q=%22_compose_sample_seed%22",
+   "found": "Same 10 repositories as recorded, heads unchanged (duplex_page 593676610e28, MESH-Benchmark 05af111ce9ec, DAMSEP c37eeaade1c4, dish-bench-demo 58d5805b9639, dish-listening-review c18bd9515a43, sure 2ff0fc47cf7b, sure-evaluation 19da8e64f332, sure-se-example ca0290eb25c3, wenwen.github.io 02c8ac20dfb2). Code search hits only Wenanzhi/SPATEX. search/repositories?q=spatex: no other copy of the project.",
+   "class": "FACT"
+  },
+  "GH7": {
+   "url": "https://github.com/google-deepmind/phasecoder/blob/7db2e47c4653041d5a526236f6f61e44debf3efa/README.md ; .../colabs/localization_demo_colab.ipynb",
+   "found": "README: \"This repository releases the model weight checkpoints and hosts JAX / NNX utility functions for checkpoint loading and model inference.\" Colab decodes the 38th azimuth class as no source (\"Azimuth: 37 bins covering 0°-360° in ~10° steps, plus 1 \\\"no source\\\" bin (index 37)\"; print(f\"No source detected ...\")) on one synthetic 4,352-sample window; it defines no evaluation frames, lists or masks.",
+   "class": "FACT"
+  },
+  "HF1": {
+   "url": "https://huggingface.co/api/arxiv/2601.21124/repos ; https://huggingface.co/api/arxiv/2611.03119/repos",
+   "found": "Both return {\"models\":[],\"datasets\":[],\"spaces\":[]}: nothing on the Hub cites either paper.",
+   "class": "FACT"
+  },
+  "HF2": {
+   "url": "https://huggingface.co/api/{models,datasets,spaces}?search=phasecoder|spatex",
+   "found": "All six searches return []. (Third-party mirrors labhamlet/rsl2019 and labhamlet/LOCATA are not author material; already recorded.)",
+   "class": "FACT"
+  },
+  "ZE1": {
+   "url": "https://zenodo.org/api/records?q=PhaseCoder | SPATEX | \"2601.21124\" | \"2611.03119\" | \"google-deepmind/phasecoder\" | \"Wenanzhi/SPATEX\" (all_versions=true)",
+   "found": "hits.total = 0 for all six queries. DataCite (api.datacite.org/dois?query=PhaseCoder | SPATEX): only the arXiv DOIs 10.48550/arxiv.2601.21124 and 10.48550/arxiv.2611.03119 (plus one unrelated paper).",
+   "class": "FACT"
+  },
+  "PG1": {
+   "url": "https://api.github.com/repos/Wenanzhi/SPATEX/pages ; https://wenanzhi.github.io/SPATEX/",
+   "found": "Pages source {\"branch\":\"main\",\"path\":\"/docs\"}, latest build commit 9d0cd2d5eaff (2026-09-28T14:05:10Z): the site is the recorded docs/ tree (three 6-second demo scenes), nothing else.",
+   "class": "FACT"
+  },
+  "PG2": {
+   "url": "https://adementyev.github.io/",
+   "found": "Unchanged (sha256 98ab5c11... equal to the recorded copy). Links: arXiv 2601.21124, github.com/google-deepmind/phasecoder, speech-compass, arXiv 2409.18239 (speech enhancement on hearables) and 2502.08848 (SpeechCompass) - neither of the latter evaluates RSL2019 or LOCATA.",
+   "class": "FACT"
+  },
+  "SP1": {
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/src/training/dataset.py#L20-L25 ; #L298-L299 ; #L417-L424",
+   "found": "The builder seeds itself by default: \"if random_seed is None: random_seed = 0 if dset == 'train' else 42\"; per scene \"sample_seed = _compose_sample_seed(self.random_seed, sample_epoch, int(idx))\" with \"int(base_seed) * 6364136223846793005 + int(epoch) * 1442695040888963407 + int(index) * 22695477) % _MAX_SAMPLE_SEED\"; both random.Random and torch.Generator are seeded with it. Unchanged since 9f9f2b5 (git blame).",
+   "class": "FACT"
+  },
+  "SP2": {
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/README.md#L36-L42 ; docs/DATA_AND_METRICS.md#L37-L38",
+   "found": "Documented build command has no seed or worker option (see determinism test). DATA_AND_METRICS.md: \"Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.\"",
+   "class": "FACT"
+  },
+  "SP3": {
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/README.md#L116-L118 ; https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md#L49-L50",
+   "found": "README@9f9f2b5: \"The generator creates deterministic local test sets. Published scores were computed on existing saved WAV files; new generation has not been verified to recreate those files byte for byte.\" REPRODUCIBILITY.md@9f9f2b5 (file present only in 9f9f2b5 and 31cdc3b): \"The saved two-second WAV sets were generated before later training random protocol changes. Regenerated files have not been compared byte for byte.\"",
+   "class": "FACT"
+  },
+  "SP4": {
+   "url": "https://github.com/Wenanzhi/SPATEX/tree/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/data_protocol",
+   "found": "data_protocol/{1_4ch_fixed,3_var_match,4_var_unmatch}/meta.json equal, key by key and in key order, the meta.json the current builder writes, except input_dir (\"data/LibriSpeech\" vs our path); they contain no seed, generator revision or per-scene data. The only seed values in any commit's docs/configs are training settings (\"random_seed\": 230, \"validation_seed\": 42 in configs/spatex_fixed4.json and spatex_coherence.json).",
+   "class": "FACT"
+  },
+  "SP5": {
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/results/per_scene/pact_full/3_var_match.csv (and 4_var_unmatch.csv)",
+   "found": "Re-verified today: n_valid_mics of the official builder's documented-default scenes (.artifacts/outputs/spatex-regenerated, identical meta to today's runs) equals the author table in 73/500 scenes for 3_var_match and 73/500 for 4_var_unmatch. Columns sample_id, scene_id, sample_key (\"3_var_match/000000\"), n_valid_mics and 7 metrics; no hashes, seeds or sources.",
+   "class": "FACT"
+  },
+  "SP6": {
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/docs/DATA_AND_METRICS.md#L84-L106",
+   "found": "\"For cue-error tests, use signed offsets `-15 -10 -5 0 5 10 15` on the same fixed four-microphone scenes. Average positive and negative offsets of equal magnitude when plotting absolute cue error.\" and \"For the fixed-array cue-error experiment, use `1_4ch_fixed`, a separate label cache and `--offsets -15 -10 -5 0 5 10 15`.\"",
+   "class": "FACT"
+  },
+  "GI1": {
+   "url": "https://doi.org/10.1109/TASLPRO.2025.3577336 (local copy .artifacts/docs/gi-doa.pdf, sha256 a755c1d5...)",
+   "found": "Cited comparator whose numbers PhaseCoder Table 1 copies (\"using values reported in the original paper\"): \"Real Datasets: LOCATA, RSL Dev, and RSL Eval were used. LOCATA includes selected recordings from the LOCATA challenge dataset ... The VAD results for RSL Dev and RSL Eval were obtained using the WebRTC VAD tool.\" and \"the number of active speakers was obtained from the VAD results for each utterance.\" No WebRTC mode, no LOCATA recording list; frames are its own STFT frames with permutation scoring. PhaseCoder never states that it reused this VAD. Already used as a diagnostic in REPORT.md / root_cause_report.md (no variant inside tolerance).",
+   "class": "FACT"
+  },
+  "LO1": {
+   "url": "https://zenodo.org/api/records/3630471",
+   "found": "LOCATA record files: dev.zip (6,207,354,195 B) and eval.zip (13,045,105,034 B) only; description: \"the emitted source signals were recorded to determine voice activity periods in the recorded signals for each source separately\". The organisers' VAD exists, but nothing in the PhaseCoder paper, PMLR PDF, repository or colab names it (AX2, PM2, GH7).",
+   "class": "FACT"
+  }
+ },
+ "inputs_sha256": {
+  "evidence/inputs/blocked-reaudit-spatex-phasecoder.json": "e29161d8b1417ac266261bf664bb24e61609167d164187598807f0a8425150f0",
+  "evidence/inputs/spatex-phasecoder-official-assets-20261128.json": "d1d73db91e591c0afdc07448b78e3ef46ec403a8ea629bc7973cdf2103a05527",
+  "evidence/inputs/audit-official-vs-pipeline-spatex-phasecoder.json": "72a761de92cf6c7c8b6e4a9a1a4ad7f0415eec354f40528f5f47335ef01938d1",
+  "evidence/free-scope-20261128.csv": "f5a1265120d0db4817d10f771f637ec1e70cace8cbb379a4e12ebd5c1a7dc06d",
+  "arxiv:2601.21124v1.src": "dbca276a8dd35f30b6c52d6c22a3b1bf9b15f1afc827e1be3d9c69a1fbbf8891",
+  "arxiv:2601.21124v2.src": "6320b4ef6cc3e34fa2fd4cbaaab5474700e7d86f6b3c80774ad574770c0867e7",
+  "arxiv:2611.03119v1.src": "958dffd35014ab9db5f3e91f856b84a6f54556e3cdccdb7e2b695aea1fd396fb",
+  "arxiv:api query 2601.21124,2611.03119": "3447a1dd49c2081f9871bd6ee3885cbac20c1ea4fb94581870e96b1990beb115",
+  "arxiv:api query 2409.18239,2502.08848": "e58dd8430ceff16af4334a411cb835f94b0ae71c7f5ce05cdff612c9716809da",
+  "pmlr:v306/dementyev26a.pdf": "8b40fc3dad005d053f78f32031bcbfe9c3d8e6b475c1ec9658b55e96db27084f",
+  "pmlr:v306/_posts/2026-09-29-dementyev26a.md": "108d3d1299626c6c91daafbf9c6468cd2b5545ccc5e1276dc5c9798ab919a094",
+  "icml:virtual/2026/poster/61119 (dynamic page)": "75ae8c2429cdd2a529d1be258b09fabe3f1921c7f0f9404236cbdc39fbb609f0",
+  "research.google:google-at-icml-2026": "b35cb315f1b28dd2b7560bc353dd716ae27d633fba00f616b9b913a7f9143d5b",
+  "adementyev.github.io": "98ab5c11b3e0f28989e0a67fd01834f69c4b2639e586891dc94f6a0827f147ae",
+  "openreview:api2 notes?id (wlp9s0) 403 body": "f61b17d0a646c6379341df270b3bc73c85bb9619ba85b05d6d7804077526e713",
+  "openreview:api notes?forum (wlp9s0) 403 body": "a20c1c3b196554ef92659e12bdd905b863bd6fbfcdc33d23e57d4050d106fe0b",
+  "openreview:api2 notes?id (eno1) 403 body": "b7cc9624888578a33be02e53dc9e11b684f078aa8a2838ce470d2d9a9d63e3cd",
+  "openreview:api notes?forum (eno1) 403 body": "5c341a474bc752370da6560894c0106fadd25824d2f8b6209b98c61c1a41b7e1",
+  "wayback:20261006090113 header": "9db9f16dd184301434b4698a7a3a32eb2f4be06d50e52216671baa86736f1ee9",
+  "wayback:20261008232929 header": "682948f058dd860898fdd30fb7264cc241cb2125058dfc3af2d647b324ccf0bc",
+  "hf:api/arxiv/2601.21124/repos": "272e119c8061e216b2d8858b8da46b5dd19efd237f0800b79b0d1ca26942ce80",
+  "hf:api/arxiv/2611.03119/repos": "272e119c8061e216b2d8858b8da46b5dd19efd237f0800b79b0d1ca26942ce80",
+  "zenodo:q=PhaseCoder": "638291e90841e608aa0a26cd2eb9258802f22aaa8bee373f57fd52573d0c574d",
+  "zenodo:q=SPATEX": "ff5081696ad89e1fc2f73a19c3a235cf583601d3e9af1c3f6a331650d5d90d54",
+  "zenodo:q=\"2601.21124\"": "106cb39ad2a5cc18a970de98a6c1dae9bba8f7b6817a6dca5ac6f4eb75d34e32",
+  "zenodo:q=\"2611.03119\"": "b8f99e362097b6f1c4b4bb074279ce15a03f60d9833317f5984e8e757164d1bf",
+  "zenodo:records/3630471": "661ac2334289ba688726dbde836bfa08b377d5db48823fd0d839f41c2882f291",
+  "datacite:PhaseCoder": "7e3b722ed0048d4a38efd442abb33b398968f0224fc07a26d3266a5af4493264",
+  "datacite:SPATEX": "b3426b784aebe660ce735751e58ab8db1faa5ead55138b7941a185333a39907c",
+  "github:google-deepmind/phasecoder repo": "e3514a2a04f3d8b6d60d417fc5976042f104998988858669fb15c98f08a95f10",
+  "github:google-deepmind/phasecoder activity": "e4f4d86f0fa9be46614478d488f0b527eaadf04cc716ddb6f0588188e2ef626d",
+  "github:Wenanzhi/SPATEX repo": "6974d233f0783f8416f5b6fff679b6475c06090c39ebc53d5bec274e4cac48cf",
+  "github:Wenanzhi/SPATEX activity": "a7f3b19d96d7fb5f968ca90ae863d4de109ba419ee8255cd204d21020c226adf",
+  "github:google-deepmind/speech-compass tree": "c4b72f0b80ce608214072c509cf79cd2bcc3adad287f5d5373bf4d64e350a345",
+  "author table results/per_scene/pact_full/3_var_match.csv@9f9f2b5": "4d45fddcbda9c7f074a0c4fdc728c9000616882a2b3e2da043b3312a30000950",
+  "author table results/per_scene/pact_full/4_var_unmatch.csv@9f9f2b5": "e0b3085003d8327af8d19615b1b9963d739e5386c6de72c8b944278c919b9aec",
+  "local:.artifacts/docs/gi-doa.pdf": "a755c1d55eb868ec69c505437a084fd8e50334fc5d5e753d0ced8f3a67fafb98",
+  "script:wavdiff.py": "7629399e17f799a6d9fa50bd4f6511cdd0f755b69e58d725cd7b24623fbe5765",
+  "script:build_final.py": "a4ee3a278cd8885819aa32a44dfc260da186f3eb5c3099367ac99b7f91294e1a"
+ }
+}

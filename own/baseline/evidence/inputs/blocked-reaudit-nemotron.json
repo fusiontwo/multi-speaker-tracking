@@ -1,0 +1,1022 @@
+{
+ "async_desync_updates": {
+  "code": "sortformer_modules.py:664-672 at 9b3fd8024303: with async_desync_updates the first FIFO pop of every batch row is drawn with torch.rand_like over pop_out_lengths - overflow_lengths + 1 frames",
+  "fit": "zero random range at 30.4 s, where the card's counts are even for both models (150/10 and 56/150); 217 to 220 frames at the three streaming latencies, where the card's counts are odd in 4 of 5 rows",
+  "introduced": "commit 71820fbc750b, 2026-08-15, pull request 16032 by the paper's first author, five weeks before the first full card; defaults async_streaming=false, async_pad_to_max=false, async_desync_updates=false",
+  "per_latency": {
+   "0.32": {
+    "chunk_len": 3,
+    "fifo_len": 264,
+    "random_first_pop_range_frames": 220,
+    "right_context": 1,
+    "spkcache_len": 264,
+    "update_period": 222
+   },
+   "0.64": {
+    "chunk_len": 6,
+    "fifo_len": 264,
+    "random_first_pop_range_frames": 217,
+    "right_context": 2,
+    "spkcache_len": 264,
+    "update_period": 222
+   },
+   "1.04": {
+    "chunk_len": 9,
+    "fifo_len": 264,
+    "random_first_pop_range_frames": 217,
+    "right_context": 4,
+    "spkcache_len": 264,
+    "update_period": 222
+   },
+   "30.4": {
+    "chunk_len": 340,
+    "fifo_len": 40,
+    "random_first_pop_range_frames": 1,
+    "right_context": 40,
+    "spkcache_len": 264,
+    "update_period": 300
+   }
+  },
+  "status": "HYPOTHESIS: fits the parity pattern; not tested (needs GPU inference); a per-session non-deterministic mix (for example dithered conversion) is not excluded"
+ },
+ "card_integer_arithmetic_notsofar_mhm": {
+  "Nemotron-3-Diarization": {
+   "0.32": {
+    "card_mae": 0.2687,
+    "card_sca_percent": 74.38,
+    "check_mae": 0.2687,
+    "check_sca": 74.375,
+    "correct_sessions_of_160": 119,
+    "error_sum": 43,
+    "parity": "odd"
+   },
+   "0.64": {
+    "card_mae": 0.2062,
+    "card_sca_percent": 79.37,
+    "check_mae": 0.2062,
+    "check_sca": 79.375,
+    "correct_sessions_of_160": 127,
+    "error_sum": 33,
+    "parity": "odd"
+   },
+   "1.04": {
+    "card_mae": 0.2062,
+    "card_sca_percent": 79.37,
+    "check_mae": 0.2062,
+    "check_sca": 79.375,
+    "correct_sessions_of_160": 127,
+    "error_sum": 33,
+    "parity": "odd"
+   },
+   "30.4": {
+    "card_mae": 0.0625,
+    "card_sca_percent": 93.75,
+    "check_mae": 0.0625,
+    "check_sca": 93.75,
+    "correct_sessions_of_160": 150,
+    "error_sum": 10,
+    "parity": "even/even"
+   }
+  },
+  "diar_streaming_sortformer_4spk-v2.1": {
+   "0.32": {
+    "card_mae": 0.9625,
+    "card_sca_percent": 32.5,
+    "check_mae": 0.9625,
+    "check_sca": 32.5,
+    "correct_sessions_of_160": 52,
+    "error_sum": 154,
+    "parity": "even/even"
+   },
+   "1.04": {
+    "card_mae": 0.9437,
+    "card_sca_percent": 34.38,
+    "check_mae": 0.9437,
+    "check_sca": 34.375,
+    "correct_sessions_of_160": 55,
+    "error_sum": 151,
+    "parity": "odd"
+   },
+   "30.4": {
+    "card_mae": 0.9375,
+    "card_sca_percent": 35.0,
+    "check_mae": 0.9375,
+    "check_sca": 35.0,
+    "correct_sessions_of_160": 56,
+    "error_sum": 150,
+    "parity": "even/even"
+   }
+  }
+ },
+ "conditions": {
+  "nemotron-251622f1f2294bc8": {
+   "already_on_machine": "only the LDC public sample DH_EVAL_0002 (49.3 s): .artifacts/data/dihard-catalog/desc/addenda/LDC2022S14.{flac,rttm,lab} and docs/LDC2022S14/README.txt; name and catalogue-number search of /home/yereum (backups, builds, own/data, other projects) found nothing else",
+   "classes": [
+    {
+     "approval_step": "Check whether the institution held LDC membership in the corpus member year (then the fee is $0.00); otherwise sign in at catalog.ldc.upenn.edu with an organisational account, add the corpus to the cart, have an authorised signatory accept the 'LDC User Agreement for Non-Members', pay the non-member fee (or the reduced-licence fee as a current member), then use the web download.",
+     "basis": "FACT",
+     "catalogue": "LDC2022S14 Third DIHARD Challenge Evaluation",
+     "class": "L",
+     "fee": {
+      "2022 Member": "$0.00",
+      "Non-Member": "$300.00",
+      "Reduced-License": "$150.00"
+     },
+     "licence": "LDC User Agreement for Non-Members",
+     "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+     "proof": [
+      "https://catalog.ldc.upenn.edu/LDC2022S14 (release 2022-12-15, member year 2022, web download)",
+      "DIHARD III FAQ: 'DIHARD III has concluded and we are no longer able to distribute the data under the evaluation license ... made available to LDC'"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "NVIDIA's DIHARD3 manifest script (decides uem_filepath, offset and duration fields)",
+     "proof": [
+      "scripts/dataset_processing/speaker_tasks/README.md at 9b3fd8024303 (blob 9b64c261aabc, unchanged since 2022-10-03): 'We also have scripts for CallHome and DIHARD3, however the data has to be downloaded separately. If you require the scripts please leave an issue.'",
+      "complete NeMo history (1597 branches, 98 tags, 41857 commits, 94224 blobs): no file that builds a DIHARD manifest; 'dihard3' occurs only in documentation and result tables, three YAML comments, one test and one tutorial"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "D",
+     "quote": "diarization_evaluation.md:53-56 'If a UEM file is required by the benchmark protocol, include uem_filepath in the manifest record. Otherwise, NeMo derives the evaluated region from the reference and hypothesis extents'; the card states only collar 0 and overlap included (README.md:530-531)",
+     "undefined_item": "whether the official DIHARD UEM (data/uem/<id>.uem) is passed as uem_filepath"
+    }
+   ],
+   "complete_public_copy": "none: Hugging Face dataset search 'dihard' and 'dihard3' return 0 repositories; Zenodo holds only the evaluation plan; the organisers refer to LDC",
+   "condition": "1.04 s",
+   "convertible_after": "4 GPU runs of the unmodified official script on 259 recordings (33 h), minutes each; both environments",
+   "dataset": "DIHARD III",
+   "exact_files": [
+    "data/flac/DH_EVAL_0001.flac ... DH_EVAL_0259.flac (16 kHz mono FLAC)",
+    "data/rttm/DH_EVAL_0001.rttm ... DH_EVAL_0259.rttm",
+    "data/uem/DH_EVAL_0001.uem ... (or data/uem_scoring/full/all.uem)",
+    "docs/recordings.tbl",
+    "docs/file.tbl (md5 of every file)"
+   ],
+   "partition": "full evaluation set, 259 recordings DH_EVAL_0001..DH_EVAL_0259, about 33 h (card README.md:479 'Total: 259'; paper main.tex:194 'DIHARD III evaluation (259 recordings, 1-9 speakers per recording)'; the public pyannote benchmark RTTM lists exactly 259 URIs)",
+   "status_before": "BLOCKED_ACCESS",
+   "user_action": "1) obtain LDC2022S14 (step above); 2) leave an issue at github.com/NVIDIA-NeMo/Speech asking for the DIHARD3 manifest script or a statement on UEM use, as the README invites"
+  },
+  "nemotron-2aa52bfe374f2a1e": {
+   "card_integers": {
+    "card_mae": 0.2687,
+    "card_sca_percent": 74.38,
+    "check_mae": 0.2687,
+    "check_sca": 74.375,
+    "correct_sessions_of_160": 119,
+    "error_sum": 43,
+    "parity": "odd"
+   },
+   "classes": [
+    {
+     "basis": "FACT",
+     "class": "D",
+     "quote": [
+      "README.md:485 'NOTSOFAR1 Eval MHM | English | 3-7 | ... Total: 160 | Meetings, mix of headset microphones'",
+      "arXiv 2611.12246v1 main.tex:194 'NOTSOFAR-1 MHM and Single-Channel (SC) conditions (160 recordings, 3-7 speakers)'"
+     ],
+     "undefined_items": [
+      "gain rule of the mix (sum, mean, 1/N, normalisation): the plain sum of MTG_32021 peaks at 1.0228 and would clip, the mean peaks at 0.2046; in streaming mode the model skips peak normalisation (sortformer_diar_models.py:879-880)",
+      "sample format and dither of the written mix",
+      "whether the two device-session records of a meeting use one file or two separately produced files",
+      "whether the card run set async_streaming / async_desync_updates (e2e_diarize_speech.py:118-124, all default false; the card command sets none)"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "the authors' MHM manifest, mixing script and mixed audio (or their checksums), and per-recording outputs of the card run",
+     "proof": [
+      "NVIDIA-NeMo/Speech complete history: NOTSOFAR and AliMeeting occur only in examples/speaker_tasks/diarization/README.md (v2.1 result table); the token MHM never occurs in code or documentation; no CT_<n> or close_talk reference; no path named notsofar, alimeeting, headset, mhm or ihm among 17,601 paths ever present (12,112 deleted)",
+      "Hugging Face nvidia/Nemotron-3-Diarization: 38 revisions; the dataset wording is identical from the first full card (f9b0717c21ca, 2026-09-18) to 52a432672732; diarization_evaluation.md identical in all 23 revisions that carry it; no manifest or script in any file tree; 9 discussions, none mentions the test inputs",
+      "arXiv 2611.12246v1 (only version) main.tex:194; 2605.15442v1 template.tex:272; 2507.18446v1; 2409.06656v1-v3: condition names only, no recipe",
+      "popcornell/FastMSS all 34 refs: no close-talk mixdown code; notsofar1_ihm manifests are per-speaker close-talk recordings; PR 8 (the reference RTTMs) has an empty description",
+      "chimechallenge/chime-utils all 39 refs: dgen/notsofar1.py:181-200 symlinks the meeting's close-talk files into every device session; dprep/lhotse.py:213-254 builds one recording per session and speaker; no mixdown",
+      "BUT lhotse fork notsofar1.py:149 excludes close_talk; mt-asr-data-prep implements only sdm and mdm for NOTSOFAR-1 and AliMeeting",
+      "nttcslab-sp/diar-forced-alignment (1 commit): AliMeeting/{Train,Eval,Test}_Ali_far only, no audio definition",
+      "microsoft/NOTSOFAR1-Challenge README and Hugging Face microsoft/NOTSOFAR (31,102 files): no mix file, no mix definition"
+     ]
+    }
+   ],
+   "condition": "0.32 s",
+   "dataset": "NOTSOFAR1 MHM",
+   "deciding_test_available_locally": "one factor, needs GPU and approval: rerun the unmodified official script on the existing 160-line MHM manifest with async_streaming=true async_desync_updates=true (script seed 42) at 1.04, 0.64 and 0.32 s and compare the integers with the card (127/33, 127/33, 119/43); this tests the run-configuration hypothesis, it is not a fix",
+   "desync_random_range_frames": 220,
+   "exact_files": [
+    "authors' manifest for 'NOTSOFAR1 Eval MHM' (160 lines) with the audio path per session id",
+    "authors' mixing command or script and sha256 of the mixed files",
+    "per-recording hypothesis RTTMs or speaker counts of the card run, and the exact command line"
+   ],
+   "local_vs_card": "DER 8.700 vs 8.65, SCA 77.50 vs 74.38 (124 vs 119), MAE 0.2375 vs 0.2687 (38 vs 43)",
+   "not_L": "the audio is public: Hugging Face microsoft/NOTSOFAR (not gated, CC BY 4.0), release 240629.1_eval_small_with_GT, and is already on this machine",
+   "not_R": "an equal-weight mean of close_talk/CT_*.wav regenerates deterministically from the public release (this is what the local run uses, verified to 24-bit rounding on MTG_32021), but nothing official says that this is the card's input",
+   "status_before": "PROTOCOL_UNVERIFIED",
+   "user_action": "ask the authors (new issue at github.com/NVIDIA-NeMo/Speech, or a discussion on the model page) for the three items above; issue 16517 on release-specific preparation settings has been open since 2026-11-04 without a maintainer answer"
+  },
+  "nemotron-50177f91435ef301": {
+   "card_integers": {
+    "card_mae": 0.2062,
+    "card_sca_percent": 79.37,
+    "check_mae": 0.2062,
+    "check_sca": 79.375,
+    "correct_sessions_of_160": 127,
+    "error_sum": 33,
+    "parity": "odd"
+   },
+   "classes": [
+    {
+     "basis": "FACT",
+     "class": "D",
+     "quote": [
+      "README.md:485 'NOTSOFAR1 Eval MHM | English | 3-7 | ... Total: 160 | Meetings, mix of headset microphones'",
+      "arXiv 2611.12246v1 main.tex:194 'NOTSOFAR-1 MHM and Single-Channel (SC) conditions (160 recordings, 3-7 speakers)'"
+     ],
+     "undefined_items": [
+      "gain rule of the mix (sum, mean, 1/N, normalisation): the plain sum of MTG_32021 peaks at 1.0228 and would clip, the mean peaks at 0.2046; in streaming mode the model skips peak normalisation (sortformer_diar_models.py:879-880)",
+      "sample format and dither of the written mix",
+      "whether the two device-session records of a meeting use one file or two separately produced files",
+      "whether the card run set async_streaming / async_desync_updates (e2e_diarize_speech.py:118-124, all default false; the card command sets none)"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "the authors' MHM manifest, mixing script and mixed audio (or their checksums), and per-recording outputs of the card run",
+     "proof": [
+      "NVIDIA-NeMo/Speech complete history: NOTSOFAR and AliMeeting occur only in examples/speaker_tasks/diarization/README.md (v2.1 result table); the token MHM never occurs in code or documentation; no CT_<n> or close_talk reference; no path named notsofar, alimeeting, headset, mhm or ihm among 17,601 paths ever present (12,112 deleted)",
+      "Hugging Face nvidia/Nemotron-3-Diarization: 38 revisions; the dataset wording is identical from the first full card (f9b0717c21ca, 2026-09-18) to 52a432672732; diarization_evaluation.md identical in all 23 revisions that carry it; no manifest or script in any file tree; 9 discussions, none mentions the test inputs",
+      "arXiv 2611.12246v1 (only version) main.tex:194; 2605.15442v1 template.tex:272; 2507.18446v1; 2409.06656v1-v3: condition names only, no recipe",
+      "popcornell/FastMSS all 34 refs: no close-talk mixdown code; notsofar1_ihm manifests are per-speaker close-talk recordings; PR 8 (the reference RTTMs) has an empty description",
+      "chimechallenge/chime-utils all 39 refs: dgen/notsofar1.py:181-200 symlinks the meeting's close-talk files into every device session; dprep/lhotse.py:213-254 builds one recording per session and speaker; no mixdown",
+      "BUT lhotse fork notsofar1.py:149 excludes close_talk; mt-asr-data-prep implements only sdm and mdm for NOTSOFAR-1 and AliMeeting",
+      "nttcslab-sp/diar-forced-alignment (1 commit): AliMeeting/{Train,Eval,Test}_Ali_far only, no audio definition",
+      "microsoft/NOTSOFAR1-Challenge README and Hugging Face microsoft/NOTSOFAR (31,102 files): no mix file, no mix definition"
+     ]
+    }
+   ],
+   "condition": "0.64 s",
+   "dataset": "NOTSOFAR1 MHM",
+   "deciding_test_available_locally": "one factor, needs GPU and approval: rerun the unmodified official script on the existing 160-line MHM manifest with async_streaming=true async_desync_updates=true (script seed 42) at 1.04, 0.64 and 0.32 s and compare the integers with the card (127/33, 127/33, 119/43); this tests the run-configuration hypothesis, it is not a fix",
+   "desync_random_range_frames": 217,
+   "exact_files": [
+    "authors' manifest for 'NOTSOFAR1 Eval MHM' (160 lines) with the audio path per session id",
+    "authors' mixing command or script and sha256 of the mixed files",
+    "per-recording hypothesis RTTMs or speaker counts of the card run, and the exact command line"
+   ],
+   "local_vs_card": "DER 8.097 vs 7.99 (outside), 5-7 spk 9.574 vs 9.39 (outside), SCA 80.00 vs 79.37 (128 vs 127), MAE 0.2000 vs 0.2062 (32 vs 33)",
+   "not_L": "the audio is public: Hugging Face microsoft/NOTSOFAR (not gated, CC BY 4.0), release 240629.1_eval_small_with_GT, and is already on this machine",
+   "not_R": "an equal-weight mean of close_talk/CT_*.wav regenerates deterministically from the public release (this is what the local run uses, verified to 24-bit rounding on MTG_32021), but nothing official says that this is the card's input",
+   "status_before": "PROTOCOL_UNVERIFIED",
+   "user_action": "ask the authors (new issue at github.com/NVIDIA-NeMo/Speech, or a discussion on the model page) for the three items above; issue 16517 on release-specific preparation settings has been open since 2026-11-04 without a maintainer answer"
+  },
+  "nemotron-5892ae996035d450": {
+   "already_on_machine": "no LDC2001S97 audio: no ia??.sph file anywhere under /home/yereum; the 932 .sph files found are the ICSI meeting corpus (931) and a lhotse test fixture; the backup holds only LDC's one-file catalogue sample (sample.sph, 691,617 bytes)",
+   "classes": [
+    {
+     "approval_step": "Check whether the institution held LDC membership in the corpus member year (then the fee is $0.00); otherwise sign in at catalog.ldc.upenn.edu with an organisational account, add the corpus to the cart, have an authorised signatory accept the 'LDC User Agreement for Non-Members', pay the non-member fee (or the reduced-licence fee as a current member), then use the web download.",
+     "basis": "FACT",
+     "catalogue": "LDC2001S97 2000 NIST Speaker Recognition Evaluation",
+     "class": "L",
+     "fee": {
+      "2001 Member": "$0.00",
+      "Non-Member": "$500.00",
+      "Reduced-License": "$250.00"
+     },
+     "licence": "LDC User Agreement for Non-Members",
+     "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+     "proof": [
+      "https://catalog.ldc.upenn.edu/LDC2001S97"
+     ],
+     "size": "10,328 single-channel SPHERE files, 8-bit mu-law, about 4.31 GB, 148.9 h, web download"
+    },
+    {
+     "basis": "FACT",
+     "class": "R",
+     "does_not_unblock": "the 250 audio files are not regenerable; they exist only in LDC2001S97",
+     "generator": "kaldi egs/callhome_diarization/v1/local/make_callhome.sh at e02e35f0254b, utils/shuffle_list.pl seed srand(0); published result BUTSpeechFIT/CALLHOME_sublists at db21379 part2/part2.txt",
+     "inputs": "https://www.openslr.org/resources/10/sre2000-key.tar.gz (340,276 bytes, public); local copies evidence/inputs/callhome/{part2.txt,part2.rttm,sre2000-key.tar.gz}",
+     "item": "Part 2 list and reference RTTM (already on this machine, public inputs)"
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "NVIDIA's CallHome manifest script (SPHERE to WAV conversion, sampling rate, UEM use)",
+     "proof": [
+      "scripts/dataset_processing/speaker_tasks/README.md at 9b3fd8024303 (blob 9b64c261aabc, unchanged since 2022-10-03): 'We also have scripts for CallHome and DIHARD3, however the data has to be downloaded separately. If you require the scripts please leave an issue.'"
+     ]
+    }
+   ],
+   "complete_public_copy": "none: Hugging Face 'talkbank/callhome' (cc-by-nc-sa-4.0, 660 full conversations in 5 languages, different ids) is the TalkBank CALLHOME corpus, not the 250 NIST excerpts, and no mapping is published; 'sre2000' and 'nist sre 2000' searches return 0",
+   "condition": "1.04 s",
+   "convertible_after": "4 GPU runs of the unmodified official script on 250 recordings, collar 0.25, minutes each; both environments",
+   "dataset": "CALLHOME-Part2",
+   "definition_proof": [
+    "arXiv 2507.18446v1 main.tex:367 footnote: 'We use two-fold splits from the Kaldi callhome_diarization recipe, where Part1 is used for training and fine-tuning, and Part2 is reserved for evaluation'; reference.bib:1236-1243 cites LDC2001S97",
+    "NeMo 9b3fd8024303 conf/post_processing/diar_streaming_sortformer_4spk-v2_callhome-part1.yaml:4 'CallHome Dataset from the NIST SRE 2000 Disc8, especially from the part1 (callhome1) specified in: Kaldi x-vector recipe v2'",
+    "kaldi e02e35f0254b egs/callhome_diarization/v2/run.sh:44 'local/make_callhome.sh /export/corpora/NIST/LDC2001S97/ data/'; v1/local/make_callhome.sh:24,28-29,40,53,61-67 (OpenSLR SLR10 key, 500 recordings, sph2pipe -f wav -p, fullref.rttm, shuffle_list.pl | head -n 250 = callhome1, rest = callhome2); utils/shuffle_list.pl:26 srand(0)",
+    "card README.md:440 names the training part '2000 NIST Speaker Recognition Evaluation | CALLHOME Part 1' (the Nemotron paper's bib key canavan1997callhome = LDC97S42 is a different corpus and contradicts the card and the earlier papers)"
+   ],
+   "exact_files": [
+    "the 250 SPHERE files <id>.sph of LDC2001S97 named in evidence/inputs/callhome/part2.txt (first ids iaab, iaad, iaae)",
+    "reference and list are present: evidence/inputs/callhome/part2.rttm (14,965 segments), part2.txt (250 ids)"
+   ],
+   "partition": "callhome2 of the Kaldi callhome_diarization recipe: 250 of the 500 CALLHOME recordings of NIST SRE 2000 (2/3/4/5/6 speakers: 148/74/20/5/3 = card README.md:480)",
+   "status_before": "BLOCKED_ACCESS",
+   "user_action": "1) obtain LDC2001S97 (step above); 2) leave an issue at github.com/NVIDIA-NeMo/Speech asking for the CallHome manifest script, as the README invites"
+  },
+  "nemotron-7fc4971429c8f655": {
+   "already_on_machine": "no LDC2001S97 audio: no ia??.sph file anywhere under /home/yereum; the 932 .sph files found are the ICSI meeting corpus (931) and a lhotse test fixture; the backup holds only LDC's one-file catalogue sample (sample.sph, 691,617 bytes)",
+   "classes": [
+    {
+     "approval_step": "Check whether the institution held LDC membership in the corpus member year (then the fee is $0.00); otherwise sign in at catalog.ldc.upenn.edu with an organisational account, add the corpus to the cart, have an authorised signatory accept the 'LDC User Agreement for Non-Members', pay the non-member fee (or the reduced-licence fee as a current member), then use the web download.",
+     "basis": "FACT",
+     "catalogue": "LDC2001S97 2000 NIST Speaker Recognition Evaluation",
+     "class": "L",
+     "fee": {
+      "2001 Member": "$0.00",
+      "Non-Member": "$500.00",
+      "Reduced-License": "$250.00"
+     },
+     "licence": "LDC User Agreement for Non-Members",
+     "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+     "proof": [
+      "https://catalog.ldc.upenn.edu/LDC2001S97"
+     ],
+     "size": "10,328 single-channel SPHERE files, 8-bit mu-law, about 4.31 GB, 148.9 h, web download"
+    },
+    {
+     "basis": "FACT",
+     "class": "R",
+     "does_not_unblock": "the 250 audio files are not regenerable; they exist only in LDC2001S97",
+     "generator": "kaldi egs/callhome_diarization/v1/local/make_callhome.sh at e02e35f0254b, utils/shuffle_list.pl seed srand(0); published result BUTSpeechFIT/CALLHOME_sublists at db21379 part2/part2.txt",
+     "inputs": "https://www.openslr.org/resources/10/sre2000-key.tar.gz (340,276 bytes, public); local copies evidence/inputs/callhome/{part2.txt,part2.rttm,sre2000-key.tar.gz}",
+     "item": "Part 2 list and reference RTTM (already on this machine, public inputs)"
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "NVIDIA's CallHome manifest script (SPHERE to WAV conversion, sampling rate, UEM use)",
+     "proof": [
+      "scripts/dataset_processing/speaker_tasks/README.md at 9b3fd8024303 (blob 9b64c261aabc, unchanged since 2022-10-03): 'We also have scripts for CallHome and DIHARD3, however the data has to be downloaded separately. If you require the scripts please leave an issue.'"
+     ]
+    }
+   ],
+   "complete_public_copy": "none: Hugging Face 'talkbank/callhome' (cc-by-nc-sa-4.0, 660 full conversations in 5 languages, different ids) is the TalkBank CALLHOME corpus, not the 250 NIST excerpts, and no mapping is published; 'sre2000' and 'nist sre 2000' searches return 0",
+   "condition": "30.4 s",
+   "convertible_after": "4 GPU runs of the unmodified official script on 250 recordings, collar 0.25, minutes each; both environments",
+   "dataset": "CALLHOME-Part2",
+   "definition_proof": [
+    "arXiv 2507.18446v1 main.tex:367 footnote: 'We use two-fold splits from the Kaldi callhome_diarization recipe, where Part1 is used for training and fine-tuning, and Part2 is reserved for evaluation'; reference.bib:1236-1243 cites LDC2001S97",
+    "NeMo 9b3fd8024303 conf/post_processing/diar_streaming_sortformer_4spk-v2_callhome-part1.yaml:4 'CallHome Dataset from the NIST SRE 2000 Disc8, especially from the part1 (callhome1) specified in: Kaldi x-vector recipe v2'",
+    "kaldi e02e35f0254b egs/callhome_diarization/v2/run.sh:44 'local/make_callhome.sh /export/corpora/NIST/LDC2001S97/ data/'; v1/local/make_callhome.sh:24,28-29,40,53,61-67 (OpenSLR SLR10 key, 500 recordings, sph2pipe -f wav -p, fullref.rttm, shuffle_list.pl | head -n 250 = callhome1, rest = callhome2); utils/shuffle_list.pl:26 srand(0)",
+    "card README.md:440 names the training part '2000 NIST Speaker Recognition Evaluation | CALLHOME Part 1' (the Nemotron paper's bib key canavan1997callhome = LDC97S42 is a different corpus and contradicts the card and the earlier papers)"
+   ],
+   "exact_files": [
+    "the 250 SPHERE files <id>.sph of LDC2001S97 named in evidence/inputs/callhome/part2.txt (first ids iaab, iaad, iaae)",
+    "reference and list are present: evidence/inputs/callhome/part2.rttm (14,965 segments), part2.txt (250 ids)"
+   ],
+   "partition": "callhome2 of the Kaldi callhome_diarization recipe: 250 of the 500 CALLHOME recordings of NIST SRE 2000 (2/3/4/5/6 speakers: 148/74/20/5/3 = card README.md:480)",
+   "status_before": "BLOCKED_ACCESS",
+   "user_action": "1) obtain LDC2001S97 (step above); 2) leave an issue at github.com/NVIDIA-NeMo/Speech asking for the CallHome manifest script, as the README invites"
+  },
+  "nemotron-95c14d80c54b7c77": {
+   "already_on_machine": "only the LDC public sample DH_EVAL_0002 (49.3 s): .artifacts/data/dihard-catalog/desc/addenda/LDC2022S14.{flac,rttm,lab} and docs/LDC2022S14/README.txt; name and catalogue-number search of /home/yereum (backups, builds, own/data, other projects) found nothing else",
+   "classes": [
+    {
+     "approval_step": "Check whether the institution held LDC membership in the corpus member year (then the fee is $0.00); otherwise sign in at catalog.ldc.upenn.edu with an organisational account, add the corpus to the cart, have an authorised signatory accept the 'LDC User Agreement for Non-Members', pay the non-member fee (or the reduced-licence fee as a current member), then use the web download.",
+     "basis": "FACT",
+     "catalogue": "LDC2022S14 Third DIHARD Challenge Evaluation",
+     "class": "L",
+     "fee": {
+      "2022 Member": "$0.00",
+      "Non-Member": "$300.00",
+      "Reduced-License": "$150.00"
+     },
+     "licence": "LDC User Agreement for Non-Members",
+     "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+     "proof": [
+      "https://catalog.ldc.upenn.edu/LDC2022S14 (release 2022-12-15, member year 2022, web download)",
+      "DIHARD III FAQ: 'DIHARD III has concluded and we are no longer able to distribute the data under the evaluation license ... made available to LDC'"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "NVIDIA's DIHARD3 manifest script (decides uem_filepath, offset and duration fields)",
+     "proof": [
+      "scripts/dataset_processing/speaker_tasks/README.md at 9b3fd8024303 (blob 9b64c261aabc, unchanged since 2022-10-03): 'We also have scripts for CallHome and DIHARD3, however the data has to be downloaded separately. If you require the scripts please leave an issue.'",
+      "complete NeMo history (1597 branches, 98 tags, 41857 commits, 94224 blobs): no file that builds a DIHARD manifest; 'dihard3' occurs only in documentation and result tables, three YAML comments, one test and one tutorial"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "D",
+     "quote": "diarization_evaluation.md:53-56 'If a UEM file is required by the benchmark protocol, include uem_filepath in the manifest record. Otherwise, NeMo derives the evaluated region from the reference and hypothesis extents'; the card states only collar 0 and overlap included (README.md:530-531)",
+     "undefined_item": "whether the official DIHARD UEM (data/uem/<id>.uem) is passed as uem_filepath"
+    }
+   ],
+   "complete_public_copy": "none: Hugging Face dataset search 'dihard' and 'dihard3' return 0 repositories; Zenodo holds only the evaluation plan; the organisers refer to LDC",
+   "condition": "0.32 s",
+   "convertible_after": "4 GPU runs of the unmodified official script on 259 recordings (33 h), minutes each; both environments",
+   "dataset": "DIHARD III",
+   "exact_files": [
+    "data/flac/DH_EVAL_0001.flac ... DH_EVAL_0259.flac (16 kHz mono FLAC)",
+    "data/rttm/DH_EVAL_0001.rttm ... DH_EVAL_0259.rttm",
+    "data/uem/DH_EVAL_0001.uem ... (or data/uem_scoring/full/all.uem)",
+    "docs/recordings.tbl",
+    "docs/file.tbl (md5 of every file)"
+   ],
+   "partition": "full evaluation set, 259 recordings DH_EVAL_0001..DH_EVAL_0259, about 33 h (card README.md:479 'Total: 259'; paper main.tex:194 'DIHARD III evaluation (259 recordings, 1-9 speakers per recording)'; the public pyannote benchmark RTTM lists exactly 259 URIs)",
+   "status_before": "BLOCKED_ACCESS",
+   "user_action": "1) obtain LDC2022S14 (step above); 2) leave an issue at github.com/NVIDIA-NeMo/Speech asking for the DIHARD3 manifest script or a statement on UEM use, as the README invites"
+  },
+  "nemotron-9f427fbd6fec2626": {
+   "already_on_machine": "only the LDC public sample DH_EVAL_0002 (49.3 s): .artifacts/data/dihard-catalog/desc/addenda/LDC2022S14.{flac,rttm,lab} and docs/LDC2022S14/README.txt; name and catalogue-number search of /home/yereum (backups, builds, own/data, other projects) found nothing else",
+   "classes": [
+    {
+     "approval_step": "Check whether the institution held LDC membership in the corpus member year (then the fee is $0.00); otherwise sign in at catalog.ldc.upenn.edu with an organisational account, add the corpus to the cart, have an authorised signatory accept the 'LDC User Agreement for Non-Members', pay the non-member fee (or the reduced-licence fee as a current member), then use the web download.",
+     "basis": "FACT",
+     "catalogue": "LDC2022S14 Third DIHARD Challenge Evaluation",
+     "class": "L",
+     "fee": {
+      "2022 Member": "$0.00",
+      "Non-Member": "$300.00",
+      "Reduced-License": "$150.00"
+     },
+     "licence": "LDC User Agreement for Non-Members",
+     "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+     "proof": [
+      "https://catalog.ldc.upenn.edu/LDC2022S14 (release 2022-12-15, member year 2022, web download)",
+      "DIHARD III FAQ: 'DIHARD III has concluded and we are no longer able to distribute the data under the evaluation license ... made available to LDC'"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "NVIDIA's DIHARD3 manifest script (decides uem_filepath, offset and duration fields)",
+     "proof": [
+      "scripts/dataset_processing/speaker_tasks/README.md at 9b3fd8024303 (blob 9b64c261aabc, unchanged since 2022-10-03): 'We also have scripts for CallHome and DIHARD3, however the data has to be downloaded separately. If you require the scripts please leave an issue.'",
+      "complete NeMo history (1597 branches, 98 tags, 41857 commits, 94224 blobs): no file that builds a DIHARD manifest; 'dihard3' occurs only in documentation and result tables, three YAML comments, one test and one tutorial"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "D",
+     "quote": "diarization_evaluation.md:53-56 'If a UEM file is required by the benchmark protocol, include uem_filepath in the manifest record. Otherwise, NeMo derives the evaluated region from the reference and hypothesis extents'; the card states only collar 0 and overlap included (README.md:530-531)",
+     "undefined_item": "whether the official DIHARD UEM (data/uem/<id>.uem) is passed as uem_filepath"
+    }
+   ],
+   "complete_public_copy": "none: Hugging Face dataset search 'dihard' and 'dihard3' return 0 repositories; Zenodo holds only the evaluation plan; the organisers refer to LDC",
+   "condition": "0.64 s",
+   "convertible_after": "4 GPU runs of the unmodified official script on 259 recordings (33 h), minutes each; both environments",
+   "dataset": "DIHARD III",
+   "exact_files": [
+    "data/flac/DH_EVAL_0001.flac ... DH_EVAL_0259.flac (16 kHz mono FLAC)",
+    "data/rttm/DH_EVAL_0001.rttm ... DH_EVAL_0259.rttm",
+    "data/uem/DH_EVAL_0001.uem ... (or data/uem_scoring/full/all.uem)",
+    "docs/recordings.tbl",
+    "docs/file.tbl (md5 of every file)"
+   ],
+   "partition": "full evaluation set, 259 recordings DH_EVAL_0001..DH_EVAL_0259, about 33 h (card README.md:479 'Total: 259'; paper main.tex:194 'DIHARD III evaluation (259 recordings, 1-9 speakers per recording)'; the public pyannote benchmark RTTM lists exactly 259 URIs)",
+   "status_before": "BLOCKED_ACCESS",
+   "user_action": "1) obtain LDC2022S14 (step above); 2) leave an issue at github.com/NVIDIA-NeMo/Speech asking for the DIHARD3 manifest script or a statement on UEM use, as the README invites"
+  },
+  "nemotron-bd48ac285fbbaa18": {
+   "card_integers": {
+    "card_mae": 0.0625,
+    "card_sca_percent": 93.75,
+    "check_mae": 0.0625,
+    "check_sca": 93.75,
+    "correct_sessions_of_160": 150,
+    "error_sum": 10,
+    "parity": "even/even"
+   },
+   "classes": [
+    {
+     "basis": "FACT",
+     "class": "D",
+     "quote": [
+      "README.md:485 'NOTSOFAR1 Eval MHM | English | 3-7 | ... Total: 160 | Meetings, mix of headset microphones'",
+      "arXiv 2611.12246v1 main.tex:194 'NOTSOFAR-1 MHM and Single-Channel (SC) conditions (160 recordings, 3-7 speakers)'"
+     ],
+     "undefined_items": [
+      "gain rule of the mix (sum, mean, 1/N, normalisation): the plain sum of MTG_32021 peaks at 1.0228 and would clip, the mean peaks at 0.2046; in streaming mode the model skips peak normalisation (sortformer_diar_models.py:879-880)",
+      "sample format and dither of the written mix",
+      "whether the two device-session records of a meeting use one file or two separately produced files",
+      "whether the card run set async_streaming / async_desync_updates (e2e_diarize_speech.py:118-124, all default false; the card command sets none)"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "the authors' MHM manifest, mixing script and mixed audio (or their checksums), and per-recording outputs of the card run",
+     "proof": [
+      "NVIDIA-NeMo/Speech complete history: NOTSOFAR and AliMeeting occur only in examples/speaker_tasks/diarization/README.md (v2.1 result table); the token MHM never occurs in code or documentation; no CT_<n> or close_talk reference; no path named notsofar, alimeeting, headset, mhm or ihm among 17,601 paths ever present (12,112 deleted)",
+      "Hugging Face nvidia/Nemotron-3-Diarization: 38 revisions; the dataset wording is identical from the first full card (f9b0717c21ca, 2026-09-18) to 52a432672732; diarization_evaluation.md identical in all 23 revisions that carry it; no manifest or script in any file tree; 9 discussions, none mentions the test inputs",
+      "arXiv 2611.12246v1 (only version) main.tex:194; 2605.15442v1 template.tex:272; 2507.18446v1; 2409.06656v1-v3: condition names only, no recipe",
+      "popcornell/FastMSS all 34 refs: no close-talk mixdown code; notsofar1_ihm manifests are per-speaker close-talk recordings; PR 8 (the reference RTTMs) has an empty description",
+      "chimechallenge/chime-utils all 39 refs: dgen/notsofar1.py:181-200 symlinks the meeting's close-talk files into every device session; dprep/lhotse.py:213-254 builds one recording per session and speaker; no mixdown",
+      "BUT lhotse fork notsofar1.py:149 excludes close_talk; mt-asr-data-prep implements only sdm and mdm for NOTSOFAR-1 and AliMeeting",
+      "nttcslab-sp/diar-forced-alignment (1 commit): AliMeeting/{Train,Eval,Test}_Ali_far only, no audio definition",
+      "microsoft/NOTSOFAR1-Challenge README and Hugging Face microsoft/NOTSOFAR (31,102 files): no mix file, no mix definition"
+     ]
+    }
+   ],
+   "condition": "30.4 s",
+   "dataset": "NOTSOFAR1 MHM",
+   "deciding_test_available_locally": "one factor, needs GPU and approval: rerun the unmodified official script on the existing 160-line MHM manifest with async_streaming=true async_desync_updates=true (script seed 42) at 1.04, 0.64 and 0.32 s and compare the integers with the card (127/33, 127/33, 119/43); this tests the run-configuration hypothesis, it is not a fix",
+   "desync_random_range_frames": 1,
+   "exact_files": [
+    "authors' manifest for 'NOTSOFAR1 Eval MHM' (160 lines) with the audio path per session id",
+    "authors' mixing command or script and sha256 of the mixed files",
+    "per-recording hypothesis RTTMs or speaker counts of the card run, and the exact command line"
+   ],
+   "local_vs_card": "DER 6.842 vs 6.77, 3-4 spk 5.311 vs 5.25, 5-7 spk 7.952 vs 7.86, SCA 93.75 = 93.75, MAE 0.0625 = 0.0625: every metric inside tolerance in A and B; only the input definition is unverified",
+   "not_L": "the audio is public: Hugging Face microsoft/NOTSOFAR (not gated, CC BY 4.0), release 240629.1_eval_small_with_GT, and is already on this machine",
+   "not_R": "an equal-weight mean of close_talk/CT_*.wav regenerates deterministically from the public release (this is what the local run uses, verified to 24-bit rounding on MTG_32021), but nothing official says that this is the card's input",
+   "status_before": "PROTOCOL_UNVERIFIED",
+   "user_action": "ask the authors (new issue at github.com/NVIDIA-NeMo/Speech, or a discussion on the model page) for the three items above; issue 16517 on release-specific preparation settings has been open since 2026-11-04 without a maintainer answer"
+  },
+  "nemotron-c09a3916d672345b": {
+   "card_integers": {
+    "card_mae": 0.2062,
+    "card_sca_percent": 79.37,
+    "check_mae": 0.2062,
+    "check_sca": 79.375,
+    "correct_sessions_of_160": 127,
+    "error_sum": 33,
+    "parity": "odd"
+   },
+   "classes": [
+    {
+     "basis": "FACT",
+     "class": "D",
+     "quote": [
+      "README.md:485 'NOTSOFAR1 Eval MHM | English | 3-7 | ... Total: 160 | Meetings, mix of headset microphones'",
+      "arXiv 2611.12246v1 main.tex:194 'NOTSOFAR-1 MHM and Single-Channel (SC) conditions (160 recordings, 3-7 speakers)'"
+     ],
+     "undefined_items": [
+      "gain rule of the mix (sum, mean, 1/N, normalisation): the plain sum of MTG_32021 peaks at 1.0228 and would clip, the mean peaks at 0.2046; in streaming mode the model skips peak normalisation (sortformer_diar_models.py:879-880)",
+      "sample format and dither of the written mix",
+      "whether the two device-session records of a meeting use one file or two separately produced files",
+      "whether the card run set async_streaming / async_desync_updates (e2e_diarize_speech.py:118-124, all default false; the card command sets none)"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "the authors' MHM manifest, mixing script and mixed audio (or their checksums), and per-recording outputs of the card run",
+     "proof": [
+      "NVIDIA-NeMo/Speech complete history: NOTSOFAR and AliMeeting occur only in examples/speaker_tasks/diarization/README.md (v2.1 result table); the token MHM never occurs in code or documentation; no CT_<n> or close_talk reference; no path named notsofar, alimeeting, headset, mhm or ihm among 17,601 paths ever present (12,112 deleted)",
+      "Hugging Face nvidia/Nemotron-3-Diarization: 38 revisions; the dataset wording is identical from the first full card (f9b0717c21ca, 2026-09-18) to 52a432672732; diarization_evaluation.md identical in all 23 revisions that carry it; no manifest or script in any file tree; 9 discussions, none mentions the test inputs",
+      "arXiv 2611.12246v1 (only version) main.tex:194; 2605.15442v1 template.tex:272; 2507.18446v1; 2409.06656v1-v3: condition names only, no recipe",
+      "popcornell/FastMSS all 34 refs: no close-talk mixdown code; notsofar1_ihm manifests are per-speaker close-talk recordings; PR 8 (the reference RTTMs) has an empty description",
+      "chimechallenge/chime-utils all 39 refs: dgen/notsofar1.py:181-200 symlinks the meeting's close-talk files into every device session; dprep/lhotse.py:213-254 builds one recording per session and speaker; no mixdown",
+      "BUT lhotse fork notsofar1.py:149 excludes close_talk; mt-asr-data-prep implements only sdm and mdm for NOTSOFAR-1 and AliMeeting",
+      "nttcslab-sp/diar-forced-alignment (1 commit): AliMeeting/{Train,Eval,Test}_Ali_far only, no audio definition",
+      "microsoft/NOTSOFAR1-Challenge README and Hugging Face microsoft/NOTSOFAR (31,102 files): no mix file, no mix definition"
+     ]
+    }
+   ],
+   "condition": "1.04 s",
+   "dataset": "NOTSOFAR1 MHM",
+   "deciding_test_available_locally": "one factor, needs GPU and approval: rerun the unmodified official script on the existing 160-line MHM manifest with async_streaming=true async_desync_updates=true (script seed 42) at 1.04, 0.64 and 0.32 s and compare the integers with the card (127/33, 127/33, 119/43); this tests the run-configuration hypothesis, it is not a fix",
+   "desync_random_range_frames": 217,
+   "exact_files": [
+    "authors' manifest for 'NOTSOFAR1 Eval MHM' (160 lines) with the audio path per session id",
+    "authors' mixing command or script and sha256 of the mixed files",
+    "per-recording hypothesis RTTMs or speaker counts of the card run, and the exact command line"
+   ],
+   "local_vs_card": "DER 7.623 vs 7.70, 5-7 spk 8.909 vs 9.02 (outside), SCA 78.75 vs 79.37 (126 vs 127 sessions), MAE 0.2125 vs 0.2062 (34 vs 33)",
+   "not_L": "the audio is public: Hugging Face microsoft/NOTSOFAR (not gated, CC BY 4.0), release 240629.1_eval_small_with_GT, and is already on this machine",
+   "not_R": "an equal-weight mean of close_talk/CT_*.wav regenerates deterministically from the public release (this is what the local run uses, verified to 24-bit rounding on MTG_32021), but nothing official says that this is the card's input",
+   "status_before": "PROTOCOL_UNVERIFIED",
+   "user_action": "ask the authors (new issue at github.com/NVIDIA-NeMo/Speech, or a discussion on the model page) for the three items above; issue 16517 on release-specific preparation settings has been open since 2026-11-04 without a maintainer answer"
+  },
+  "nemotron-c20512e00ac555e4": {
+   "classes": [
+    {
+     "basis": "FACT",
+     "class": "D",
+     "quote": [
+      "README.md:481 'AliMeeting Test Near | Mandarin | 2-4 | 20 | Meetings, mix of headset microphones'",
+      "arXiv 2611.12246v1 main.tex:194 'AliMeeting near and far microphones (20 recordings, 2-4 speakers)'"
+     ],
+     "undefined_items": [
+      "gain rule of the mix",
+      "length and alignment rule for the 8 meetings (R8009_M8021..M8028) whose headset files differ in length by 55 to 2,532 samples (zero-pad, truncate or offset)",
+      "sample format and dither"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "the authors' AliMeeting near manifest, mixing script and mixed audio (or checksums), and the per-recording speaker counts of the card run",
+     "proof": [
+      "NVIDIA-NeMo/Speech complete history: NOTSOFAR and AliMeeting occur only in examples/speaker_tasks/diarization/README.md (v2.1 result table); the token MHM never occurs in code or documentation; no CT_<n> or close_talk reference; no path named notsofar, alimeeting, headset, mhm or ihm among 17,601 paths ever present (12,112 deleted)",
+      "Hugging Face nvidia/Nemotron-3-Diarization: 38 revisions; the dataset wording is identical from the first full card (f9b0717c21ca, 2026-09-18) to 52a432672732; diarization_evaluation.md identical in all 23 revisions that carry it; no manifest or script in any file tree; 9 discussions, none mentions the test inputs",
+      "arXiv 2611.12246v1 (only version) main.tex:194; 2605.15442v1 template.tex:272; 2507.18446v1; 2409.06656v1-v3: condition names only, no recipe",
+      "popcornell/FastMSS all 34 refs: no close-talk mixdown code; notsofar1_ihm manifests are per-speaker close-talk recordings; PR 8 (the reference RTTMs) has an empty description",
+      "chimechallenge/chime-utils all 39 refs: dgen/notsofar1.py:181-200 symlinks the meeting's close-talk files into every device session; dprep/lhotse.py:213-254 builds one recording per session and speaker; no mixdown",
+      "BUT lhotse fork notsofar1.py:149 excludes close_talk; mt-asr-data-prep implements only sdm and mdm for NOTSOFAR-1 and AliMeeting",
+      "nttcslab-sp/diar-forced-alignment (1 commit): AliMeeting/{Train,Eval,Test}_Ali_far only, no audio definition",
+      "microsoft/NOTSOFAR1-Challenge README and Hugging Face microsoft/NOTSOFAR (31,102 files): no mix file, no mix definition"
+     ]
+    }
+   ],
+   "condition": "30.4 s",
+   "dataset": "AliMeeting Test Near",
+   "exact_files": [
+    "authors' manifest for 'AliMeeting Test Near' (20 lines) and the mixing command or script with sha256 of the 20 mixed files",
+    "the two recording ids the card run miscounts"
+   ],
+   "local_vs_card": "DER 6.408 vs 6.40 (inside tolerance); SCA 95.0 vs 90.0 (19 vs 18 of 20), MAE 0.05 vs 0.10; at 30.4 s the desynchronised update has zero random range, so this difference needs a different input or software stack",
+   "not_L": "AliMeeting is public (OpenSLR SLR119) and already on this machine",
+   "status_before": "MISMATCH",
+   "user_action": "same request to the authors as for NOTSOFAR1 MHM"
+  },
+  "nemotron-cbe174b353e648fd": {
+   "already_on_machine": "no LDC2001S97 audio: no ia??.sph file anywhere under /home/yereum; the 932 .sph files found are the ICSI meeting corpus (931) and a lhotse test fixture; the backup holds only LDC's one-file catalogue sample (sample.sph, 691,617 bytes)",
+   "classes": [
+    {
+     "approval_step": "Check whether the institution held LDC membership in the corpus member year (then the fee is $0.00); otherwise sign in at catalog.ldc.upenn.edu with an organisational account, add the corpus to the cart, have an authorised signatory accept the 'LDC User Agreement for Non-Members', pay the non-member fee (or the reduced-licence fee as a current member), then use the web download.",
+     "basis": "FACT",
+     "catalogue": "LDC2001S97 2000 NIST Speaker Recognition Evaluation",
+     "class": "L",
+     "fee": {
+      "2001 Member": "$0.00",
+      "Non-Member": "$500.00",
+      "Reduced-License": "$250.00"
+     },
+     "licence": "LDC User Agreement for Non-Members",
+     "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+     "proof": [
+      "https://catalog.ldc.upenn.edu/LDC2001S97"
+     ],
+     "size": "10,328 single-channel SPHERE files, 8-bit mu-law, about 4.31 GB, 148.9 h, web download"
+    },
+    {
+     "basis": "FACT",
+     "class": "R",
+     "does_not_unblock": "the 250 audio files are not regenerable; they exist only in LDC2001S97",
+     "generator": "kaldi egs/callhome_diarization/v1/local/make_callhome.sh at e02e35f0254b, utils/shuffle_list.pl seed srand(0); published result BUTSpeechFIT/CALLHOME_sublists at db21379 part2/part2.txt",
+     "inputs": "https://www.openslr.org/resources/10/sre2000-key.tar.gz (340,276 bytes, public); local copies evidence/inputs/callhome/{part2.txt,part2.rttm,sre2000-key.tar.gz}",
+     "item": "Part 2 list and reference RTTM (already on this machine, public inputs)"
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "NVIDIA's CallHome manifest script (SPHERE to WAV conversion, sampling rate, UEM use)",
+     "proof": [
+      "scripts/dataset_processing/speaker_tasks/README.md at 9b3fd8024303 (blob 9b64c261aabc, unchanged since 2022-10-03): 'We also have scripts for CallHome and DIHARD3, however the data has to be downloaded separately. If you require the scripts please leave an issue.'"
+     ]
+    }
+   ],
+   "complete_public_copy": "none: Hugging Face 'talkbank/callhome' (cc-by-nc-sa-4.0, 660 full conversations in 5 languages, different ids) is the TalkBank CALLHOME corpus, not the 250 NIST excerpts, and no mapping is published; 'sre2000' and 'nist sre 2000' searches return 0",
+   "condition": "0.32 s",
+   "convertible_after": "4 GPU runs of the unmodified official script on 250 recordings, collar 0.25, minutes each; both environments",
+   "dataset": "CALLHOME-Part2",
+   "definition_proof": [
+    "arXiv 2507.18446v1 main.tex:367 footnote: 'We use two-fold splits from the Kaldi callhome_diarization recipe, where Part1 is used for training and fine-tuning, and Part2 is reserved for evaluation'; reference.bib:1236-1243 cites LDC2001S97",
+    "NeMo 9b3fd8024303 conf/post_processing/diar_streaming_sortformer_4spk-v2_callhome-part1.yaml:4 'CallHome Dataset from the NIST SRE 2000 Disc8, especially from the part1 (callhome1) specified in: Kaldi x-vector recipe v2'",
+    "kaldi e02e35f0254b egs/callhome_diarization/v2/run.sh:44 'local/make_callhome.sh /export/corpora/NIST/LDC2001S97/ data/'; v1/local/make_callhome.sh:24,28-29,40,53,61-67 (OpenSLR SLR10 key, 500 recordings, sph2pipe -f wav -p, fullref.rttm, shuffle_list.pl | head -n 250 = callhome1, rest = callhome2); utils/shuffle_list.pl:26 srand(0)",
+    "card README.md:440 names the training part '2000 NIST Speaker Recognition Evaluation | CALLHOME Part 1' (the Nemotron paper's bib key canavan1997callhome = LDC97S42 is a different corpus and contradicts the card and the earlier papers)"
+   ],
+   "exact_files": [
+    "the 250 SPHERE files <id>.sph of LDC2001S97 named in evidence/inputs/callhome/part2.txt (first ids iaab, iaad, iaae)",
+    "reference and list are present: evidence/inputs/callhome/part2.rttm (14,965 segments), part2.txt (250 ids)"
+   ],
+   "partition": "callhome2 of the Kaldi callhome_diarization recipe: 250 of the 500 CALLHOME recordings of NIST SRE 2000 (2/3/4/5/6 speakers: 148/74/20/5/3 = card README.md:480)",
+   "status_before": "BLOCKED_ACCESS",
+   "user_action": "1) obtain LDC2001S97 (step above); 2) leave an issue at github.com/NVIDIA-NeMo/Speech asking for the CallHome manifest script, as the README invites"
+  },
+  "nemotron-d31386b979894984": {
+   "already_on_machine": "only the LDC public sample DH_EVAL_0002 (49.3 s): .artifacts/data/dihard-catalog/desc/addenda/LDC2022S14.{flac,rttm,lab} and docs/LDC2022S14/README.txt; name and catalogue-number search of /home/yereum (backups, builds, own/data, other projects) found nothing else",
+   "classes": [
+    {
+     "approval_step": "Check whether the institution held LDC membership in the corpus member year (then the fee is $0.00); otherwise sign in at catalog.ldc.upenn.edu with an organisational account, add the corpus to the cart, have an authorised signatory accept the 'LDC User Agreement for Non-Members', pay the non-member fee (or the reduced-licence fee as a current member), then use the web download.",
+     "basis": "FACT",
+     "catalogue": "LDC2022S14 Third DIHARD Challenge Evaluation",
+     "class": "L",
+     "fee": {
+      "2022 Member": "$0.00",
+      "Non-Member": "$300.00",
+      "Reduced-License": "$150.00"
+     },
+     "licence": "LDC User Agreement for Non-Members",
+     "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+     "proof": [
+      "https://catalog.ldc.upenn.edu/LDC2022S14 (release 2022-12-15, member year 2022, web download)",
+      "DIHARD III FAQ: 'DIHARD III has concluded and we are no longer able to distribute the data under the evaluation license ... made available to LDC'"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "NVIDIA's DIHARD3 manifest script (decides uem_filepath, offset and duration fields)",
+     "proof": [
+      "scripts/dataset_processing/speaker_tasks/README.md at 9b3fd8024303 (blob 9b64c261aabc, unchanged since 2022-10-03): 'We also have scripts for CallHome and DIHARD3, however the data has to be downloaded separately. If you require the scripts please leave an issue.'",
+      "complete NeMo history (1597 branches, 98 tags, 41857 commits, 94224 blobs): no file that builds a DIHARD manifest; 'dihard3' occurs only in documentation and result tables, three YAML comments, one test and one tutorial"
+     ]
+    },
+    {
+     "basis": "FACT",
+     "class": "D",
+     "quote": "diarization_evaluation.md:53-56 'If a UEM file is required by the benchmark protocol, include uem_filepath in the manifest record. Otherwise, NeMo derives the evaluated region from the reference and hypothesis extents'; the card states only collar 0 and overlap included (README.md:530-531)",
+     "undefined_item": "whether the official DIHARD UEM (data/uem/<id>.uem) is passed as uem_filepath"
+    }
+   ],
+   "complete_public_copy": "none: Hugging Face dataset search 'dihard' and 'dihard3' return 0 repositories; Zenodo holds only the evaluation plan; the organisers refer to LDC",
+   "condition": "30.4 s",
+   "convertible_after": "4 GPU runs of the unmodified official script on 259 recordings (33 h), minutes each; both environments",
+   "dataset": "DIHARD III",
+   "exact_files": [
+    "data/flac/DH_EVAL_0001.flac ... DH_EVAL_0259.flac (16 kHz mono FLAC)",
+    "data/rttm/DH_EVAL_0001.rttm ... DH_EVAL_0259.rttm",
+    "data/uem/DH_EVAL_0001.uem ... (or data/uem_scoring/full/all.uem)",
+    "docs/recordings.tbl",
+    "docs/file.tbl (md5 of every file)"
+   ],
+   "partition": "full evaluation set, 259 recordings DH_EVAL_0001..DH_EVAL_0259, about 33 h (card README.md:479 'Total: 259'; paper main.tex:194 'DIHARD III evaluation (259 recordings, 1-9 speakers per recording)'; the public pyannote benchmark RTTM lists exactly 259 URIs)",
+   "status_before": "BLOCKED_ACCESS",
+   "user_action": "1) obtain LDC2022S14 (step above); 2) leave an issue at github.com/NVIDIA-NeMo/Speech asking for the DIHARD3 manifest script or a statement on UEM use, as the README invites"
+  },
+  "nemotron-dd623964f83c57e1": {
+   "already_on_machine": "no LDC2001S97 audio: no ia??.sph file anywhere under /home/yereum; the 932 .sph files found are the ICSI meeting corpus (931) and a lhotse test fixture; the backup holds only LDC's one-file catalogue sample (sample.sph, 691,617 bytes)",
+   "classes": [
+    {
+     "approval_step": "Check whether the institution held LDC membership in the corpus member year (then the fee is $0.00); otherwise sign in at catalog.ldc.upenn.edu with an organisational account, add the corpus to the cart, have an authorised signatory accept the 'LDC User Agreement for Non-Members', pay the non-member fee (or the reduced-licence fee as a current member), then use the web download.",
+     "basis": "FACT",
+     "catalogue": "LDC2001S97 2000 NIST Speaker Recognition Evaluation",
+     "class": "L",
+     "fee": {
+      "2001 Member": "$0.00",
+      "Non-Member": "$500.00",
+      "Reduced-License": "$250.00"
+     },
+     "licence": "LDC User Agreement for Non-Members",
+     "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+     "proof": [
+      "https://catalog.ldc.upenn.edu/LDC2001S97"
+     ],
+     "size": "10,328 single-channel SPHERE files, 8-bit mu-law, about 4.31 GB, 148.9 h, web download"
+    },
+    {
+     "basis": "FACT",
+     "class": "R",
+     "does_not_unblock": "the 250 audio files are not regenerable; they exist only in LDC2001S97",
+     "generator": "kaldi egs/callhome_diarization/v1/local/make_callhome.sh at e02e35f0254b, utils/shuffle_list.pl seed srand(0); published result BUTSpeechFIT/CALLHOME_sublists at db21379 part2/part2.txt",
+     "inputs": "https://www.openslr.org/resources/10/sre2000-key.tar.gz (340,276 bytes, public); local copies evidence/inputs/callhome/{part2.txt,part2.rttm,sre2000-key.tar.gz}",
+     "item": "Part 2 list and reference RTTM (already on this machine, public inputs)"
+    },
+    {
+     "basis": "FACT",
+     "class": "U",
+     "item": "NVIDIA's CallHome manifest script (SPHERE to WAV conversion, sampling rate, UEM use)",
+     "proof": [
+      "scripts/dataset_processing/speaker_tasks/README.md at 9b3fd8024303 (blob 9b64c261aabc, unchanged since 2022-10-03): 'We also have scripts for CallHome and DIHARD3, however the data has to be downloaded separately. If you require the scripts please leave an issue.'"
+     ]
+    }
+   ],
+   "complete_public_copy": "none: Hugging Face 'talkbank/callhome' (cc-by-nc-sa-4.0, 660 full conversations in 5 languages, different ids) is the TalkBank CALLHOME corpus, not the 250 NIST excerpts, and no mapping is published; 'sre2000' and 'nist sre 2000' searches return 0",
+   "condition": "0.64 s",
+   "convertible_after": "4 GPU runs of the unmodified official script on 250 recordings, collar 0.25, minutes each; both environments",
+   "dataset": "CALLHOME-Part2",
+   "definition_proof": [
+    "arXiv 2507.18446v1 main.tex:367 footnote: 'We use two-fold splits from the Kaldi callhome_diarization recipe, where Part1 is used for training and fine-tuning, and Part2 is reserved for evaluation'; reference.bib:1236-1243 cites LDC2001S97",
+    "NeMo 9b3fd8024303 conf/post_processing/diar_streaming_sortformer_4spk-v2_callhome-part1.yaml:4 'CallHome Dataset from the NIST SRE 2000 Disc8, especially from the part1 (callhome1) specified in: Kaldi x-vector recipe v2'",
+    "kaldi e02e35f0254b egs/callhome_diarization/v2/run.sh:44 'local/make_callhome.sh /export/corpora/NIST/LDC2001S97/ data/'; v1/local/make_callhome.sh:24,28-29,40,53,61-67 (OpenSLR SLR10 key, 500 recordings, sph2pipe -f wav -p, fullref.rttm, shuffle_list.pl | head -n 250 = callhome1, rest = callhome2); utils/shuffle_list.pl:26 srand(0)",
+    "card README.md:440 names the training part '2000 NIST Speaker Recognition Evaluation | CALLHOME Part 1' (the Nemotron paper's bib key canavan1997callhome = LDC97S42 is a different corpus and contradicts the card and the earlier papers)"
+   ],
+   "exact_files": [
+    "the 250 SPHERE files <id>.sph of LDC2001S97 named in evidence/inputs/callhome/part2.txt (first ids iaab, iaad, iaae)",
+    "reference and list are present: evidence/inputs/callhome/part2.rttm (14,965 segments), part2.txt (250 ids)"
+   ],
+   "partition": "callhome2 of the Kaldi callhome_diarization recipe: 250 of the 500 CALLHOME recordings of NIST SRE 2000 (2/3/4/5/6 speakers: 148/74/20/5/3 = card README.md:480)",
+   "status_before": "BLOCKED_ACCESS",
+   "user_action": "1) obtain LDC2001S97 (step above); 2) leave an issue at github.com/NVIDIA-NeMo/Speech asking for the CallHome manifest script, as the README invites"
+  }
+ },
+ "created": "2026-11-28",
+ "inputs_sha256": {
+  "arxiv/2409.06656v1.source.tar.gz": "a9509d28f069b0a4a48b65963adfb7bea00812d8bfd967d7a44862ebfbc68756",
+  "arxiv/2409.06656v2.source.tar.gz": "c9f2f7f6780bcfe5029cb5a4788aa462a36b2fe49b9a69ba269d4152587bdae4",
+  "arxiv/2409.06656v3.source.tar.gz": "b45f9d9072b35dac4e5546d720e309ce9ed6e1217114a2be40ed30740fc7219c",
+  "arxiv/2507.18446v1.source.tar.gz": "03c01d46162b8cf372a160b0f869214d738d3ee330c0143484dcac58d56afd81",
+  "arxiv/2605.15442v1.source.tar.gz": "95b497fdcc49b208e59748b004171e8667ce1598afa73bf9f5119afb5b055c55",
+  "arxiv/2611.12246v1.source.tar.gz": "000556a93902891cb89da76a946b13056f3a23d65798b13551a236ed9507ecfe",
+  "callhome/origin.json": "b4d7245285d19cb6a3252d1d7dbd6341c418d719bbd3441a29fd2f3277b342df",
+  "callhome/part2.rttm": "44274d79183355ae7a9779bb1d40b8d0b343a0b9c28a551c3c95c4f5e04a9ab5",
+  "callhome/part2.txt(BUTSpeechFIT/CALLHOME_sublists@db21379)": "8779d4c540ec2ab98a972a188e12740eebee838dfa81450ffd97e11571ebcca3",
+  "callhome/sre2000-key.tar.gz(OpenSLR SLR10)": "03ba95bc068ae57f0bde4f8a0f20ce655bedf34a1a259d6120a326c285e2982e",
+  "chime-utils/object_scan.jsonl(all 39 refs)": "348aeec7e52cf1251107f4bf6ae09686e1b8ac13aaf9ceef23d1554281182764",
+  "chime-utils@152882404f57/chime_utils/dgen/notsofar1.py": "1db1b608279422feb92a86545d1d67f42571160fc7af2a8603f6aa6246613667",
+  "chime-utils@152882404f57/chime_utils/dprep/lhotse.py": "cf24bb1d303ec1ae38cd6ec02766382c10378e108dd551a80556819cbc6bd688",
+  "diar-forced-alignment/object_scan.jsonl": "2c6ca943d2d324995af9345a2f8ae482875f77a87e3daa9019373cf257d0ed40",
+  "dihard/faq(saved 2026-11-22)": "45e3fe7d6fbdb94e1f1514e03aef2947933b109a7794676523dc8569be721c36",
+  "fastmss/object_scan.jsonl(all 34 refs)": "e434e021a75711628ff5d6b5ebf94a9261f9a0aa3652e99c084eb9864fe861ce",
+  "fastmss@43cdb64fe9ff/resources/notsofar1-channels_mfa_rttms.tar.gz": "1a33dd7562144bbbc765ef81cd0ed044ca7f36223227eabaf44b83afe8214b0c",
+  "fastmss@43cdb64fe9ff/resources/notsofar1-sessions_mfa_rttms.tar.gz": "330a5599f5ca84c143bbc362b359b71d88b3ce7158be329da0833e2af6556aa7",
+  "github/NVIDIA-NeMo/Speech/issues/16517.json": "eb3d8fa937a5b14f6619d080d0252f3424e20a191ad4cc9d2dfa3fd8176b749b",
+  "github/NVIDIA-NeMo/Speech/pull/16032.json": "e5856e76c58e2cb1e8375d83bfd272318ad9a3847f0a59df9935a0ef12c1eaaf",
+  "github/NVIDIA-NeMo/Speech/pull/16276.json": "47f548250fb89f29d1c9681d5982188f0f7337e247d9d7845b94c8fd9d0a45c6",
+  "hf/first_full_card/README.md@f9b0717c21ca": "df07e4cf15586fe0cc840405fd0ea8ab2b17b2e6af4779ef96dd9720f209445b",
+  "hf/nvidia/Nemotron-3-Diarization/commits/main(38 revisions)": "bf2fa7fb366986850aaff5f4ce5324669c59406a0ca4242c281ba2ad51a97a14",
+  "hf/nvidia/Nemotron-3-Diarization/discussions(9)": "8e74d4f7f84c14a0be3a7b0249f618cd0c88e770faa20d7927f8908954f15e9f",
+  "hf/nvidia/diar_streaming_sortformer_4spk-v2.1/README.md@cd03eee90fbe": "0cfd901cb5e44b20b107f939532f772905a4f1da453182a4047963e6eb87d619",
+  "hf/talkbank/callhome(api)": "4c70b482cd6a3ffe2cf1d41bdfaf237aae9f8da9984b28dd73033828bccb4c4c",
+  "kaldi@e02e35f0254b/egs/callhome_diarization/v1/local/make_callhome.sh": "a76ef7296ac77545d5e6630b2733ce0af19e8ff68ff24cf2e55afe2949b54670",
+  "kaldi@e02e35f0254b/egs/callhome_diarization/v2/run.sh": "42820d50e8d9cdf60dcd0fd894fdf6f1525b87a994f54a6e3b86bd2120691320",
+  "kaldi@e02e35f0254b/egs/wsj/s5/utils/shuffle_list.pl": "998d57b17f75a238ce786d624694156068dbd05ec5df18cc7d8d98d5f8224266",
+  "ldc/catalog/LDC2001S97.html(fetched 2026-11-28)": "39d895947acb725ca849b438389a6f75c62d6afd13ecba26a859f5768cf74b9c",
+  "ldc/catalog/LDC2022S12.html(fetched 2026-11-28)": "f174a4c30079785ab0ea1ebf8e58e31ada418650f46940275cde91e5bca6f24e",
+  "ldc/catalog/LDC2022S14.html(fetched 2026-11-28)": "c446a1b61c1b3818e8e70bfdd49962436a438b63761d3e836f1a584583fb130b",
+  "ldc/docs/LDC2001S97/index.html": "4a222d4179663883e846a7c6dff9a0dac095d6e5635263f43d52c785476f1d8f",
+  "ldc/docs/LDC2022S14/README.txt": "22a6bc2ded0c33afe075d081e1c7f129a9bd009eb97118460cd98571172a776f",
+  "ldc/docs/LDC2022S14/index.html": "a07d8a952862c80bd2cfffd2abcd8109757b8b99bd3a6ab17d893298a8d3c5d2",
+  "ldc/sample/LDC2022S14.flac(DH_EVAL_0002)": "db7783542479fb328c9cf7e35c732c4c575da893dcca236a17acaff951a179b3",
+  "lhotse-butf@7d6fc89c0eff/lhotse/recipes/ali_meeting.py": "0bffa3739cd07b4579781895ba8be3c61aea6ce1bc5d6fe4623c6873a16d6677",
+  "lhotse-butf@7d6fc89c0eff/lhotse/recipes/notsofar1.py": "ccefeb70e967236a7e0df1fb415f29e2368ff07226a967941599cfb5d2de6a67",
+  "local/data/nemotron-eval/ali-mhm.json": "dbb4428aba992ebe39fcbea0d1c19376b2028df899f1d1f6148a1d556702d43c",
+  "local/data/nemotron-eval/mhm.json": "b5945b777c2fdf28e68566eab39ee302100b75cd1599a61894d971584f8b29ec",
+  "local/data/nemotron-eval/near-unaligned.json": "d1c10a441a96832d8e4bddc2d4778e529c408e73d54b4c6e362d6a01ba2cb349",
+  "local/evidence/audit-classification-20261128.csv": "bd979f8388a33877dd069f0e0f36986981cb41fc7a38639d086d4042b74cfb81",
+  "local/evidence/inputs/nemotron-speaker-count-first-divergence.json": "a5f3a02968b1c0f2ba44f3d172d8a66873f5dba5a0749a813348045ae274747d",
+  "local/home_name_search.txt": "628bb30a61f5010dd88a7d20af460820b0004341ae664c0833eef84e1112fbdc",
+  "local/home_name_search2.txt": "69e4212ff94d7dc4b8620a9fa7bc8071cfe64565eb1f098edcede4840c257a69",
+  "local/master_evaluation.csv": "b9ca3440c62a4c9e31b87b1aafa411ddd0d1ec79bbcdf5f19f1b9fc6ec1c273e",
+  "local/nsf_layout.json(80 meetings, WAV headers)": "16fe7acf0eb1f0808bd793a7c2bf3620ee22d2e06b20c9951e4b94fa93b56286",
+  "model_card/README.md@52a432672732": "111370508eeeb0f397b13cef6c0d5c6cfa55a0f7089c8df7dd54dd2e8e597e86",
+  "model_card/diarization_evaluation.md@52a432672732": "7bfbb965f50360f2fb261a81388448e0d2572aa4f77f1ec04995fed82ee68b71",
+  "mt-asr-data-prep@276833f/dataset_scripts/prepare_ali_meeting.sh": "1234e4f7f2e2ce8f8d3073ce8c86be5a5de0a5912c986471cc427f6c5367c669",
+  "mt-asr-data-prep@276833f/dataset_scripts/prepare_notsofar.sh": "fd7a64904a63e4ec1aa138790342b1e3a8e7c2d47979768d854e217a0363affb",
+  "nemo/all_paths.txt": "f2833dd8f99e83db2463b30d981bceef6f31847bbc636cec7857dd071bd38ea9",
+  "nemo/deleted_files.txt": "09c8ea6e067834756dd99102a7acff7a17f82a5606d23a355fcaed7fa144c9fd",
+  "nemo/ls-refs(1597 heads + 98 tags)": "ea7083b4ef437e31b2bef2e0046b3369a7732699c0547e5a12d66f41a101bdc3",
+  "nemo/object_scan.jsonl": "4753c311f64e1e5fd231475594f174cc67f9dc3b655b42ae0788c75c999292a6",
+  "nemo/pickaxe_mix.txt": "180941ca8f8e74a4dcb9cac86482765b0094d4201118dbb590c07e4a8d30e51a",
+  "nemo@9b3fd8024303/examples/speaker_tasks/diarization/README.md": "60cb7e20e7c7a9fea1bc7246b538c78c8fe61e0b24232a6b29865bfb85072632",
+  "nemo@9b3fd8024303/examples/speaker_tasks/diarization/conf/post_processing/diar_streaming_sortformer_4spk-v2_callhome-part1.yaml": "530d76d5c2494ba0ebdd6ecc9cffa82518319a482ab6d5dfe5fe2280b5a719ed",
+  "nemo@9b3fd8024303/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py": "c19271521b70fc086b0cd49cc3f3522ec76d4203e5aa5c00d4acbb031626a7e6",
+  "nemo@9b3fd8024303/nemo/collections/asr/modules/sortformer_modules.py": "bf257d99eaadc972af32b4667f10ae4bb119acc12f4f83ca9ae2040d05682441",
+  "nemo@9b3fd8024303/scripts/dataset_processing/speaker_tasks/README.md": "bfb7d642cd3c4ca7faf5fadee5091b7ffff3bd2d3bf4ffcb79632c8cb13d7c53",
+  "notsofar/github/README.md@6f58e08b008f": "24ce3df545fa562fc80c996e9880ffa9129fadf612e8cf5e3335cbcc956e69d2",
+  "notsofar/hf/api/datasets/microsoft/NOTSOFAR@ba8fd0f034ce(31102 files)": "938674cc35ed302c59008f7036222fbc83b855e65c81371dcf2e4275b83f6dd2",
+  "notsofar/hf/eval_small_with_GT_file_list(1899 files)": "5b194bc947565bb289f848d6d7864d58f738d1c512a5266739c98974031f7c38",
+  "pyannote/DIHARD.SpeakerDiarization.Benchmark.test.rttm(259 URIs, hypothesis)": "2b84e395bbe9cae3a52493cd43969fb38c8ea9ac456824ddeffec8c309219bc9",
+  "scratch/gitwire.py": "974e54d682d28f0debe41d90f81477798dd066f270edef4fcddf5ca30defb534",
+  "scratch/ldc_parse.py": "a5dc472f7ac3cbd1eb6274d66c88eaca01eb2a0ab07d3a17339cf17da4bd0a0c",
+  "scratch/nsf_layout.py": "cf000b7ffe49e43ea41366fbf8ee86adc5b2c4468ea4ad5580fd7afe1c490546",
+  "scratch/scan_objects.py": "b3c4659322979c54ff9246c84a62e4db2b3e865aacd13c3ee68f036bf85ec6bc",
+  "thirdparty/FluidInference/FluidAudio/Scripts/materialize_notsofar_card_audio.py": "ee29189e18b983e685dbe2f57ad981cd001c955299bffb6b6713e13777c2189a"
+ },
+ "notsofar_release_layout": {
+  "answer": "no",
+  "chime8_conversion": "chime-utils dgen/notsofar1.py:181-200 symlinks close_talk/*.wav into every device session as <session>_<speaker>.wav, so the per-session close-talk files are the same bytes",
+  "consequence": "any deterministic function of the close-talk channels gives bit-identical inputs for the two device records of a meeting; under the documented synchronous command the correct-session count and the error sum must then be even",
+  "local": {
+   "close_talk_channels_histogram": {
+    "3": 9,
+    "4": 26,
+    "5": 30,
+    "6": 7,
+    "7": 8
+   },
+   "format": "16 kHz, mono, 16-bit for all 539 files",
+   "meetings": 80,
+   "meetings_where_all_CT_and_SC_files_have_equal_frame_count": 80,
+   "sc_devices_per_meeting": 2,
+   "speaker_groups": "3-4 channels: 35 meetings = 70 sessions; 5-7 channels: 45 meetings = 90 sessions (card: 70 and 90)"
+  },
+  "local_mix": "mhm.json: 160 records, 80 distinct files, each used for both sessions of its meeting; MTG_32021.flac equals the mean of CT_21..CT_25 within 4.8e-8 (24-bit rounding)",
+  "question": "does the release hold per-device close-talk sets or alignments that would make a per-device mix differ between the two device records of a meeting?",
+  "reference": "FastMSS channels archive eval/: 160 RTTMs, 80 meetings x 2 device sessions, segments identical within every meeting; sessions archive eval/: 80 meeting-level RTTMs with the same timings and alias speaker names",
+  "remote": "240629.1_eval_small_with_GT: 80 meetings, each with exactly one close_talk folder (3/4/5/6/7 CT files in 9/26/30/7/8 meetings), two sc_* and two mc_* folders, devices.json, gt_meeting_metadata.json, gt_transcription.json; no file named mix, headset, mhm or ihm among 31,102 files"
+ },
+ "places_checked": [
+  {
+   "place": "NVIDIA-NeMo/Speech, all branches and tags, full object scan and git log --all -S (regex)",
+   "returned": "NVIDIA-NeMo/Speech complete history: NOTSOFAR and AliMeeting occur only in examples/speaker_tasks/diarization/README.md (v2.1 result table); the token MHM never occurs in code or documentation; no CT_<n> or close_talk reference; no path named notsofar, alimeeting, headset, mhm or ihm among 17,601 paths ever present (12,112 deleted); pickaxe: 165 commits, 69 files, none a NOTSOFAR or AliMeeting preparation"
+  },
+  {
+   "place": "NVIDIA-NeMo/Speech releases (87) and their assets",
+   "returned": "images and test_data archives only"
+  },
+  {
+   "place": "NVIDIA-NeMo/Speech issues, pull requests and commit messages (GitHub search: notsofar, MHM, headset mix, alimeeting near, multi_headset, close_talk)",
+   "returned": "0 hits except pull request 16276 (lists the evaluation sets, no recipe); issue 16517 asks for release-specific preparation settings and is unanswered"
+  },
+  {
+   "place": "Hugging Face nvidia/Nemotron-3-Diarization: every revision, file tree and discussion",
+   "returned": "Hugging Face nvidia/Nemotron-3-Diarization: 38 revisions; the dataset wording is identical from the first full card (f9b0717c21ca, 2026-09-18) to 52a432672732; diarization_evaluation.md identical in all 23 revisions that carry it; no manifest or script in any file tree; 9 discussions, none mentions the test inputs"
+  },
+  {
+   "place": "Hugging Face nvidia organisation: datasets (notsofar, alimeeting, diar, sortformer, headset, meeting, manifest, speaker, callhome, dihard, ami), models, spaces",
+   "returned": "0 dataset repositories; 4 diarization models; cards of v2.1 (39 revisions), v2 (45) and v1 (22) carry no mix definition"
+  },
+  {
+   "place": "arXiv source archives of 2611.12246 (v1), 2605.15442 (v1), 2507.18446 (v1), 2409.06656 (v1, v2, v3)",
+   "returned": "arXiv 2611.12246v1 (only version) main.tex:194; 2605.15442v1 template.tex:272; 2507.18446v1; 2409.06656v1-v3: condition names only, no recipe"
+  },
+  {
+   "place": "popcornell/FastMSS (all refs, deleted files, both resource archives, issues and pull requests)",
+   "returned": "popcornell/FastMSS all 34 refs: no close-talk mixdown code; notsofar1_ihm manifests are per-speaker close-talk recordings; PR 8 (the reference RTTMs) has an empty description"
+  },
+  {
+   "place": "chimechallenge/chime-utils (all refs)",
+   "returned": "chimechallenge/chime-utils all 39 refs: dgen/notsofar1.py:181-200 symlinks the meeting's close-talk files into every device session; dprep/lhotse.py:213-254 builds one recording per session and speaker; no mixdown"
+  },
+  {
+   "place": "BUT lhotse fork and BUTSpeechFIT/mt-asr-data-prep (pinned checkouts)",
+   "returned": "BUT lhotse fork notsofar1.py:149 excludes close_talk; mt-asr-data-prep implements only sdm and mdm for NOTSOFAR-1 and AliMeeting"
+  },
+  {
+   "place": "nttcslab-sp/diar-forced-alignment",
+   "returned": "nttcslab-sp/diar-forced-alignment (1 commit): AliMeeting/{Train,Eval,Test}_Ali_far only, no audio definition"
+  },
+  {
+   "place": "microsoft/NOTSOFAR1-Challenge README and Hugging Face microsoft/NOTSOFAR file list",
+   "returned": "microsoft/NOTSOFAR1-Challenge README and Hugging Face microsoft/NOTSOFAR (31,102 files): no mix file, no mix definition"
+  },
+  {
+   "place": "GitHub code search (all repositories) for notsofar1 and NVIDIA / NVIDIA-NeMo organisations for notsofar",
+   "returned": "only third-party reproductions; FluidInference/FluidAudio Scripts/materialize_notsofar_card_audio.py makes the same mean-of-CT assumption and states that NVIDIA's list is unpublished"
+  },
+  {
+   "place": "Zenodo (Nemotron 3 Diarization; DIHARD; CALLHOME) and links in the paper (GitHub and Hugging Face only, no project page, no OpenReview)",
+   "returned": "no deposit of evaluation inputs; only the DIHARD III evaluation plan"
+  },
+  {
+   "place": "LDC catalogue pages and documentation folders of LDC2022S14, LDC2022S12, LDC2001S97",
+   "returned": "licence class and fees as listed; documentation folders hold README and plans only"
+  },
+  {
+   "place": "Hugging Face dataset search: dihard, dihard3, callhome, sre2000, nist sre 2000",
+   "returned": "0, 0, 23 (TalkBank CALLHOME and derivatives), 0, 0"
+  },
+  {
+   "place": "/home/yereum by name and catalogue number (two find runs, including baseline-backup, baseline-build, own/data, other projects)",
+   "returned": "DIHARD: the one-file LDC sample only; CALLHOME: list, reference and one-file LDC sample only"
+  }
+ ],
+ "repositories": {
+  "NVIDIA-NeMo/Speech": {
+   "blobs": 94224,
+   "commits": 41857,
+   "fetch": "git protocol v2 over curl --interface wlp9s0 (scratch/gitwire.py), indexed with git index-pack",
+   "main_at_fetch": "a33e257920bdd878d0184f3ba9e2f468e9e2152a",
+   "not_scanned": [
+    "2 blobs over 64 MB (a Cosmos training tar and a Jasper checkpoint)",
+    "refs/pull/* heads were not fetched; pull requests and issues were searched by text through the GitHub API"
+   ],
+   "pack_MiB": 536.44,
+   "pack_checksum": "d8e92019a98720c42533441a354e4f9113c345c6",
+   "pinned": "9b3fd8024303b2605990f4d07b86a43c204e32bb",
+   "refs": {
+    "heads": 1597,
+    "tags": 98
+   }
+  },
+  "chimechallenge/chime-utils": {
+   "commits": 268,
+   "head": "152882404f572d40769ef02bf91c5a9a9cfc9c78",
+   "refs": 39
+  },
+  "huggingface microsoft/NOTSOFAR": {
+   "files": 31102,
+   "gated": false,
+   "revision": "ba8fd0f034ce185fe4d24f47e53b4b8194795f07"
+  },
+  "huggingface nvidia/Nemotron-3-Diarization": {
+   "commits": 38,
+   "discussions": 9,
+   "revision": "52a432672732425e4c19765b9fec9b5810e6f4ba"
+  },
+  "kaldi-asr/kaldi": {
+   "head": "e02e35f0254bb033fab73d1df99fc34123e31d56"
+  },
+  "microsoft/NOTSOFAR1-Challenge": {
+   "head": "6f58e08b008f7530ba4141f0aeb02447c70b6fd7"
+  },
+  "nttcslab-sp/diar-forced-alignment": {
+   "commits": 1,
+   "head": "9527b7c64846fb38316a610f32e9d3466bd6d8b7"
+  },
+  "popcornell/FastMSS": {
+   "commits": 134,
+   "head": "43cdb64fe9ffd2b1b844009ab8ad7eaf7cd1fd80",
+   "refs": 34
+  }
+ },
+ "scope": "CPU only, no inference; public sources (GitHub, Hugging Face, arXiv, Zenodo, LDC catalogue pages, OpenSLR) and read-only local data",
+ "title": "Nemotron 3 Diarization: re-audit of 13 non-passing conditions (classes U, L, P, N, D, R)",
+ "unblockable_now": [],
+ "unknown": [
+  "which mechanism produced the card's odd NOTSOFAR1 MHM counts (run configuration or input); no official per-recording output exists",
+  "which two AliMeeting Near recordings the card run miscounts",
+  "whether the card's DIHARD III run used the UEM files"
+ ]
+}

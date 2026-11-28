@@ -1,0 +1,132 @@
+{
+  "command": [
+    "/home/yereum/miniconda3/bin/python3",
+    "tools/ramc_two_participant_rescore.py"
+  ],
+  "reference": {
+    "definition": "evidence/inputs/ramc-official-reference-definition.json",
+    "definition_sha256": "e16cddb2080a8c6ac8f0475252008b7fbf179cb3fe6fa1ea96784af94df51c75",
+    "folder": "data/ramc-speaker-reference",
+    "recordings": 43,
+    "sha256": "f9be2797baf0a4ba41b41851844fa1ccefd5baa969d732c679a4f6b50e4b7d50"
+  },
+  "runs": {
+    "community-benchmark-independent-ramc": {
+      "official_benchmark_DER_percent": 20.633203235086746,
+      "python": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+      "recordings": 43,
+      "scorer": "pyannote.metrics DiarizationErrorRate(collar=0, skip_overlap=False), benchmark UEM",
+      "scores": {
+        "benchmark_rttm:participants": {
+          "DER_percent": 20.849796526238816,
+          "confusion": 3308.565999999949,
+          "correct": 54170.50499999994,
+          "false alarm": 5573.403999999997,
+          "missed detection": 3919.508999999989,
+          "total": 61398.57999999988
+        },
+        "benchmark_rttm:publisher": {
+          "DER_percent": 20.63426135794049,
+          "confusion": 5044.825999999937,
+          "correct": 54180.11299999994,
+          "false alarm": 3827.5360000000046,
+          "missed detection": 4218.780999999991,
+          "total": 63443.71999999986
+        },
+        "in_memory:participants": {
+          "DER_percent": 20.84873476511899,
+          "confusion": 3308.958937499959,
+          "correct": 54170.38831250033,
+          "false alarm": 5572.635406249722,
+          "missed detection": 3919.232749999709,
+          "total": 61398.57999999998
+        },
+        "in_memory:publisher": {
+          "DER_percent": 20.633203235086746,
+          "confusion": 5045.238343749966,
+          "correct": 54179.99631250033,
+          "false alarm": 3826.7479999997076,
+          "missed detection": 4218.485343749697,
+          "total": 63443.719999999965
+        }
+      },
+      "system_rttm_sha256": "ce45381a0afcc608f2c1c3f77febfff9295e3654b00fd7683e90e831b43f5e56",
+      "uem_sha256": "e7770d83648998c3c9911da8779009e8068177cde373648ce997bfc39899899a"
+    },
+    "community-benchmark-ramc": {
+      "official_benchmark_DER_percent": 20.633203235086746,
+      "python": "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
+      "recordings": 43,
+      "scorer": "pyannote.metrics DiarizationErrorRate(collar=0, skip_overlap=False), benchmark UEM",
+      "scores": {
+        "benchmark_rttm:participants": {
+          "DER_percent": 20.849796526238816,
+          "confusion": 3308.565999999949,
+          "correct": 54170.50499999994,
+          "false alarm": 5573.403999999997,
+          "missed detection": 3919.508999999989,
+          "total": 61398.57999999988
+        },
+        "benchmark_rttm:publisher": {
+          "DER_percent": 20.63426135794049,
+          "confusion": 5044.825999999937,
+          "correct": 54180.11299999994,
+          "false alarm": 3827.5360000000046,
+          "missed detection": 4218.780999999991,
+          "total": 63443.71999999986
+        }
+      },
+      "system_rttm_sha256": "ce45381a0afcc608f2c1c3f77febfff9295e3654b00fd7683e90e831b43f5e56",
+      "uem_sha256": "e7770d83648998c3c9911da8779009e8068177cde373648ce997bfc39899899a"
+    },
+    "diarizen-independent-ramc": {
+      "DER_percent": 11.03924475207116,
+      "JER_percent": 12.932884354857075,
+      "publisher_reference_DER_percent_two_digits": 11.516134957804287,
+      "python": "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+      "recordings": 43,
+      "score_file": "diarizen-independent-ramc/dscore-two-participants.txt",
+      "score_sha256": "d2dd324eba0aae0819e4ad1d983bfacf3db1d020f66a0d9ce46711d87fde353d",
+      "scorer": "dscore score.py --collar 0, no UEM (recipes/diar_ssl/run_stage.sh L87-90)",
+      "scorer_sha256": "e41843c25982a0ee9444a4a81a4e7e81be69252047bf59933f4ea1f72553f90a",
+      "system_rttm_sha256": "e9152a4a8e83fa9256d8f24a08fca31540662bf1ae9ebe6d1e0e870d3c2071af"
+    },
+    "diarizen-ramc": {
+      "DER_percent": 11.03924475207116,
+      "JER_percent": 12.932884354857077,
+      "publisher_reference_DER_percent_two_digits": 11.516134957804287,
+      "python": "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+      "recordings": 43,
+      "score_file": "diarizen-ramc/dscore-two-participants.txt",
+      "score_sha256": "437a4093be3f2b172223ed49832f8dad5e65b16fd986ba2a8c420da74fe89d2e",
+      "scorer": "dscore score.py --collar 0, no UEM (recipes/diar_ssl/run_stage.sh L87-90)",
+      "scorer_sha256": "e41843c25982a0ee9444a4a81a4e7e81be69252047bf59933f4ea1f72553f90a",
+      "system_rttm_sha256": "e9152a4a8e83fa9256d8f24a08fca31540662bf1ae9ebe6d1e0e870d3c2071af"
+    },
+    "diarizen-v2-independent-ramc": {
+      "DER_percent": 10.996017115935377,
+      "JER_percent": 12.86116376328809,
+      "publisher_reference_DER_percent_two_digits": 11.474358992546055,
+      "python": "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+      "recordings": 43,
+      "score_file": "diarizen-v2-independent-ramc/dscore-two-participants.txt",
+      "score_sha256": "04875db51275faccaf0178ea4a0f52094d900239d45e18ba13f6ca2c6702d214",
+      "scorer": "dscore score.py --collar 0, no UEM (recipes/diar_ssl/run_stage.sh L87-90)",
+      "scorer_sha256": "e41843c25982a0ee9444a4a81a4e7e81be69252047bf59933f4ea1f72553f90a",
+      "system_rttm_sha256": "f3a0b5c49ba3206f90978d96e47dbb59dde30c4a82c6184b76ac29cd954e397e"
+    },
+    "diarizen-v2-ramc": {
+      "DER_percent": 10.996017115935377,
+      "JER_percent": 12.861163763288092,
+      "publisher_reference_DER_percent_two_digits": 11.474358992546055,
+      "python": "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+      "recordings": 43,
+      "score_file": "diarizen-v2-ramc/dscore-two-participants.txt",
+      "score_sha256": "571999309798ed7966a4aeb3c86e9e0f362d3a2d75f54aca0f41902af30069f8",
+      "scorer": "dscore score.py --collar 0, no UEM (recipes/diar_ssl/run_stage.sh L87-90)",
+      "scorer_sha256": "e41843c25982a0ee9444a4a81a4e7e81be69252047bf59933f4ea1f72553f90a",
+      "system_rttm_sha256": "f3a0b5c49ba3206f90978d96e47dbb59dde30c4a82c6184b76ac29cd954e397e"
+    }
+  },
+  "tool_sha256": "3e5a88d358e34632b60d1a1eab4832f7b612a130957c02abcf4deeb8e2e95e40"
+}

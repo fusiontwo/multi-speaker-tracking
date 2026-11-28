@@ -1,0 +1,142 @@
+{
+  "but_result_tables": {
+    "commit": "3c4af3cbc8e9c1840a276cc07f2c564adcd6bb2e",
+    "repository": "https://github.com/BUTSpeechFIT/DiaPer",
+    "tables": {
+      "results/DiaPer/10attractors/RAMC/withFT/test/result_collar0.0": {
+        "files": 43,
+        "git_blob": "8bb0bcfd9ae4954b8896d1062d9971cefa9f96e8",
+        "max_abs_difference_s": {
+          "A": 260.45400000000154,
+          "B": 0.18399999999996908,
+          "C": 388.7780000000025
+        },
+        "max_abs_difference_to_scored_participant_rttm_s": 0.0939999999977772,
+        "total_s": 61398.61
+      },
+      "results/DiaPer/10attractors/RAMC/withoutFT/test/result_collar0.0": {
+        "files": 43,
+        "git_blob": "6fb0ae59f55e90d779bcaa0730c94122464bb508",
+        "max_abs_difference_s": {
+          "A": 260.45400000000154,
+          "B": 0.18399999999996908,
+          "C": 388.7780000000025
+        },
+        "max_abs_difference_to_scored_participant_rttm_s": 0.0939999999977772,
+        "total_s": 61398.61
+      },
+      "results/DiaPer/20attractors/RAMC/withFT/test/result_collar0.0": {
+        "files": 43,
+        "git_blob": "a330f133e9a6db320a4201c53ada024103448723",
+        "max_abs_difference_s": {
+          "A": 260.45400000000154,
+          "B": 0.18399999999996908,
+          "C": 388.7780000000025
+        },
+        "max_abs_difference_to_scored_participant_rttm_s": 0.0939999999977772,
+        "total_s": 61398.61
+      },
+      "results/DiaPer/20attractors/RAMC/withoutFT/test/result_collar0.0": {
+        "files": 43,
+        "git_blob": "e91a92a2b3433a92d5c26eb7737bcd6094ac86f4",
+        "max_abs_difference_s": {
+          "A": 260.45400000000154,
+          "B": 0.18399999999996908,
+          "C": 388.7780000000025
+        },
+        "max_abs_difference_to_scored_participant_rttm_s": 0.0939999999977772,
+        "total_s": 61398.61
+      },
+      "results/baseline_VBx/16kHz/RAMC/test/result_collar0.0": {
+        "files": 43,
+        "git_blob": "ea8c63cd65f4edb1ab833c9cb9626bbba2b44970",
+        "max_abs_difference_s": {
+          "A": 260.45400000000154,
+          "B": 0.18399999999996908,
+          "C": 388.7780000000025
+        },
+        "max_abs_difference_to_scored_participant_rttm_s": 0.0939999999977772,
+        "total_s": 61398.61
+      }
+    }
+  },
+  "candidates": {
+    "A": "publisher RTTM with G00000000",
+    "B": "two participants, every G00000000 row dropped",
+    "C": "two participants with [+] rows marked as overlap (FrenchKrab/datasets-pyannote ramc/prepare_uri_rttm.py)"
+  },
+  "command": [
+    "/home/yereum/miniconda3/envs/dv/bin/python",
+    "-I",
+    "tools/ramc_reference_definition.py"
+  ],
+  "conclusion": {
+    "but": "B: the scored reference time of every file equals B within rounding in five tables; A and C differ by minutes",
+    "limits": [
+      "The pyannote parquet is dated 2024-02-02; that the August 2025 Community-1 benchmark used the same protocol is inferred.",
+      "DiaPer is the same laboratory as DiariZen, not the DiariZen release itself; DiariZen papers state two speakers per RAMC recording."
+    ],
+    "pyannote": "B: the published benchmark targets have two labels in all 43 files and never differ from B outside the boundary guard"
+  },
+  "git_head": "e02fc1c839a9922ed4d912b7898004ac25d10957",
+  "pyannote_benchmark_protocol": {
+    "boundary_guard_s": 0.06,
+    "bytes": 440774913,
+    "files": 43,
+    "frames": 17388671,
+    "last_frame_minus_last_transcript_end_s": {
+      "max": 7.115467576791843,
+      "min": 0.1494675767917215
+    },
+    "lfs_sha256": "dfe13ef1a6b1127eff759af032adb95b8bb9b70470137ae2bfa414caa23da63e",
+    "member": "model_inference/pretrained_checkpoint_@RAMC.SpeakerDiarization.Benchmark.test@ramc.inf.parquet",
+    "meta_yaml": "activation_disabled: false\nbatch_size: 32\nclasses:\n- speaker#1\n- speaker#2\n- speaker#3\ndate:\n  inference_end: '2024-02-02 14:31:47'\n  inference_start: '2024-02-02 14:28:45'\nexperiment_name: pretrained_checkpoint_@RAMC.SpeakerDiarization.Benchmark.test@ramc\nfile_format: parquet\nformat_version: 4\nlast_inference_shape:\n- 672\n- 293\n- 7\nmodel:\n  duration: 5.0\n  fps: 58.6\n  frames:\n    duration: 0.017064846416382253\n    step: 0.017064846416382253\n  num_frames: 293\n  specifications:\n    classes:\n    - speaker#1\n    - speaker#2\n    - speaker#3\n    duration: 5.0\n    min_duration: 5.0\n    num_powerset_classes: 7\n    permutation_invariant: true\n    powerset: true\n    powerset_max_classes: 2\n    problem: MONO_LABEL_CLASSIFICATION\n    resolution: FRAME\n    warm_up:\n    - 0.0\n    - 0.0\nmodel_path: null\nprotocol: RAMC.SpeakerDiarization.Benchmark\nprotocol_files:\n- RAMC CTS-CN-F2F-2019-11-15-53\n- RAMC CTS-CN-F2F-2019-11-15-75\n- RAMC CTS-CN-F2F-2019-11-15-144\n- RAMC CTS-CN-F2F-2019-11-15-151\n- RAMC CTS-CN-F2F-2019-11-15-94\n- RAMC CTS-CN-F2F-2019-11-15-52\n- RAMC CTS-CN-F2F-2019-11-15-81\n- RAMC CTS-CN-F2F-2019-11-15-88\n- RAMC CTS-CN-F2F-2019-11-04-387\n- RAMC CTS-CN-F2F-2019-11-15-26\n- RAMC CTS-CN-F2F-2019-11-15-153\n- RAMC CTS-CN-F2F-2019-11-15-3\n- RAMC CTS-CN-F2F-2019-11-15-101\n- RAMC CTS-CN-F2F-2019-11-15-9\n- RAMC CTS-CN-F2F-2019-11-15-45\n- RAMC CTS-CN-F2F-2019-11-15-121\n- RAMC CTS-CN-F2F-2019-11-15-123\n- RAMC CTS-CN-F2F-2019-11-15-73\n- RAMC CTS-CN-F2F-2019-11-15-105\n- RAMC CTS-CN-F2F-2019-11-15-82\n- RAMC CTS-CN-F2F-2019-11-15-39\n- RAMC CTS-CN-F2F-2019-11-15-77\n- RAMC CTS-CN-F2F-2019-11-15-17\n- RAMC CTS-CN-F2F-2019-11-15-100\n- RAMC CTS-CN-F2F-2019-11-15-128\n- RAMC CTS-CN-F2F-2019-11-15-138\n- RAMC CTS-CN-F2F-2019-11-15-135\n- RAMC CTS-CN-F2F-2019-11-15-65\n- RAMC CTS-CN-F2F-2019-11-15-91\n- RAMC CTS-CN-F2F-2019-11-15-37\n- RAMC CTS-CN-F2F-2019-11-15-126\n- RAMC CTS-CN-F2F-2019-11-15-150\n- RAMC CTS-CN-F2F-2019-11-15-27\n- RAMC CTS-CN-F2F-2019-11-15-142\n- RAMC CTS-CN-F2F-2019-11-15-68\n- RAMC CTS-CN-F2F-2019-11-15-56\n- RAMC CTS-CN-F2F-2019-11-15-8\n- RAMC CTS-CN-F2F-2019-11-11-193\n- RAMC CTS-CN-F2F-2019-11-11-716\n- RAMC CTS-CN-F2F-2019-11-11-390\n- RAMC CTS-CN-F2F-2019-11-11-431\n- RAMC CTS-CN-F2F-2019-11-11-423\n- RAMC CTS-CN-F2F-2019-11-11-198\nstep_duration: 1.25\nsubset: test\n",
+    "missing_values": 0,
+    "reference_columns": [
+      "ref_0",
+      "ref_1"
+    ],
+    "regions": {
+      "all": {
+        "disagree_A": 411783,
+        "disagree_B": 0,
+        "disagree_C": 96507,
+        "frames": 16175012
+      },
+      "inside [+]": {
+        "disagree_A": 96507,
+        "disagree_B": 0,
+        "disagree_C": 96507,
+        "frames": 96507
+      },
+      "inside other placeholder rows": {
+        "disagree_A": 315276,
+        "disagree_B": 0,
+        "disagree_C": 0,
+        "frames": 315276
+      },
+      "no placeholder": {
+        "disagree_A": 0,
+        "disagree_B": 0,
+        "disagree_C": 0,
+        "frames": 15763229
+      }
+    },
+    "repository": "https://huggingface.co/aplaquet/IS2024-powerset-calibration",
+    "revision": "f16484dff77dfee6ded6897880dfc9c786b1b49c",
+    "scored_fraction_minimum": 0.9996679273129785,
+    "writer": "FrenchKrab/powerset_calibration@5be6d10 src/powerset_calibration/inference.py L179-216: reference = file[\"annotation\"], one ref_i per label"
+  },
+  "reference_seconds": {
+    "A": 63443.927,
+    "B": 61398.919,
+    "C": 62374.237
+  },
+  "scored_participant_rttm_sha256_of_sorted_file_hashes": "1ba671f61dd3398ba924f5a9b1b2f24e4accb95f8bca644d690e94765d21c6fc",
+  "tool_sha256": "bc43be866ef66098e6dba50b1b616bfadfcda0fa7630612be74b0a0b13d82757",
+  "transcripts": {
+    "files": 43,
+    "sha256_of_sorted_file_hashes": "62d595baf9f64b9a3b170e6abc10c61977fbf5c66bfea16f116c8a018e8bcb10",
+    "source": "OpenSLR-123 test"
+  }
+}

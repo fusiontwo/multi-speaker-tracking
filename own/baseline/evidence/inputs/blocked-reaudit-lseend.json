@@ -1,0 +1,2470 @@
+{
+ "conditions": {
+  "lseend-009bf6388d389bab": {
+   "L": {
+    "contents": "10,328 single-channel SPHERE files, 8-bit mu-law, about 4.31 GB (catalogue page)",
+    "corpora": [
+     {
+      "catalogue_number": "LDC2001S97",
+      "catalogue_page_sha256": "4f2ed441ebdc50dd53a0296a135abb0b24f2b30eb388f6a775f68911b4f93969",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2001",
+      "name": "2000 NIST Speaker Recognition Evaluation",
+      "non_member_fee": "$500.00",
+      "public_samples": [
+       "desc/addenda/LDC2001S97.sph"
+      ],
+      "reduced_licence_fee": "$250.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2001S97"
+     }
+    ],
+    "free_agreement": "none listed: licence is the LDC User Agreement for Non-Members; free only for 2001 members",
+    "on_this_machine": "no LDC2001S97 audio; only the public catalogue sample (one unnamed SPHERE file) in the backup snapshot and the public key archive",
+    "public_subset": "none that covers the condition: TalkBank CALLHOME (Hugging Face talkbank/callhome, gated) holds full conversations in five languages with other ids; no published mapping to the 250 NIST excerpts",
+    "user_action": "Order LDC2001S97 (non-member fee as listed) or use an organisation with 2001 membership; unpack so that <id>.sph files are findable under one root."
+   },
+   "classes": [
+    "L"
+   ],
+   "condition": "8 kHz, 0.25 s collar, median filter",
+   "dataset": "CALLHOME Part 2",
+   "exact_files_that_unblock": "250 SPHERE files <id>.sph for the ids in evidence/inputs/callhome/part2.txt (iaab, iaad, iaae, ...; BUTSpeechFIT/CALLHOME_sublists db213796), located by name under the corpus root (local/make_callhome.sh:35). Public and already local: sre2000-key.tar.gz (openslr 10; reco2num, segments, fullref.rttm).",
+   "previous_primary": "F",
+   "release_expects": "Kaldi directory callhome2_spkall (conf/..._callhome_infer.yaml:74) as written by hitachi-speech/EEND egs/callhome/v1/run_prepare_shared_eda.sh:60-83: wav.scp (\"<id> sph2pipe -f wav -p <path> |\"), segments from fullref.rttm, utt2spk, reco2dur; the loader reads wav.scp, segments, utt2spk, reco2dur (datasets/kaldi_data.py:184-190). Scoring is the released metrics.py default (collar 0.25 s, median 11).",
+   "status": "BLOCKED_ACCESS",
+   "tools_needed_after_licence": "sph2pipe (SPHERE with embedded shorten) and Kaldi utils: public, not installed on this machine",
+   "user_action": "Licence purchase only; no author asset is needed for this condition."
+  },
+  "lseend-0a450ab2aab63c2f": {
+   "D": {
+    "official_text": [
+     "paper v2 tex:392 \"We follow the recipe presented in [horiguchi2022online] to simulate speech mixtures using Switchboard-2 (Phase I & II & III), Switchboard Cellular (Part 1 & 2), and 2004-2008 NIST Speaker Recognition Evaluation (SRE) corpora.\"",
+     "paper v2 tex:394 \"for each of the 1~8 speakers cases, another 500 mixtures are generated for test\"; Table I (tex:407-428) gives beta 2,2,5,9,13,17,21,25",
+     "repository README.md:38 \"Prepare kaldi-style data by referring to [run_prepare_shared.sh of hitachi-speech/EEND]\"",
+     "issue #4 (author): simulated mixtures follow the EEND-EDA method; train/validation/test sets are split by speaker"
+    ],
+    "undefined_items": [
+     "which 500-mixture set is the test set: conf/..._nonautoreg_infer.yaml:76 names swb_sre_cv_ns4_beta9_500 under simu_full_src, while the released example RTTM (LS-EEND/test_samples/ground_truth_4spk_mix176_rttm:1) is recording ..._simu_overlap_split_10w_wav_swb_sre_ts_ns4_beta9_500_36_mix_0000176",
+     "how the ts speaker split is made: the public generator creates only swb_sre_tr and swb_sre_cv (run_prepare_shared_eda.sh:148 and :166)",
+     "random seed of the test lists: the generator default is 777 (eend/bin/random_mixture.py:70-77) and the recipe never passes another; the authors state none",
+     "5-8 speaker settings: the public script covers (1 2 3 4) speakers with beta (2 2 5 9) only (run_prepare_shared_eda.sh:46-47)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC98S75",
+      "catalogue_page_sha256": "69ca1a8093e50ca54a8c3ceef9c040ec5ba7b9ab03ca40b92a53ffedb0248a4d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1998",
+      "name": "Switchboard-2 Phase I",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC98S75"
+     },
+     {
+      "catalogue_number": "LDC99S79",
+      "catalogue_page_sha256": "a0b3bf6222de3808be2bf1689846d456638080b2a726b3cb90edf1e4a186c472",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1999",
+      "name": "Switchboard-2 Phase II",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC99S79"
+     },
+     {
+      "catalogue_number": "LDC2002S06",
+      "catalogue_page_sha256": "655babc7e1feb46ac5277f12f1b1cc8576b420d5a9c5898c29b299fa6bc430c4",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2002",
+      "name": "Switchboard-2 Phase III Audio",
+      "non_member_fee": "$5,000.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$2,500.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2002S06"
+     },
+     {
+      "catalogue_number": "LDC2001S13",
+      "catalogue_page_sha256": "a59243e8977eb3fa95e07a67f22e551d8300385f286f4e95f01694a6d070051d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2001",
+      "name": "Switchboard Cellular Part 1 Audio",
+      "non_member_fee": "$3,500.00",
+      "public_samples": [
+       "desc/addenda/LDC2001S13.sph"
+      ],
+      "reduced_licence_fee": "$1,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2001S13"
+     },
+     {
+      "catalogue_number": "LDC2004S07",
+      "catalogue_page_sha256": "2b09560ffbf13a841036afbba1526c541e3511153ef90d82c76879c141d98a36",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2004",
+      "name": "Switchboard Cellular Part 2 Audio",
+      "non_member_fee": "$6,000.00",
+      "public_samples": [
+       "desc/addenda/LDC2004S07.wav"
+      ],
+      "reduced_licence_fee": "$3,000.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2004S07"
+     },
+     {
+      "catalogue_number": "LDC2006S44",
+      "catalogue_page_sha256": "30e95b3b5d65832fa4c5116862911a05323eccd3916a9269cd5af059c55a3b58",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2006",
+      "name": "2004 NIST Speaker Recognition Evaluation",
+      "non_member_fee": "$750.00",
+      "public_samples": [
+       "desc/addenda/LDC2006S44.wav",
+       "desc/addenda/LDC2006S44_trans.txt"
+      ],
+      "reduced_licence_fee": "$375.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2006S44"
+     },
+     {
+      "catalogue_number": "LDC2011S01",
+      "catalogue_page_sha256": "249217942dc5ff8ee822da3a2d2f9b8648c951f1c25b11fc54203df1823475f5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Training Data",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S01"
+     },
+     {
+      "catalogue_number": "LDC2011S04",
+      "catalogue_page_sha256": "0db0825e01d0b9cd3277b589373c3260a70009d9242cc990d60fbdcd78ecbd3c",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Test Data",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S04"
+     },
+     {
+      "catalogue_number": "LDC2011S09",
+      "catalogue_page_sha256": "1870edeb048e54c1429ce331e9559e962f53ef062fb5cf55d824e298f7d3eba5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Training Set",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S09"
+     },
+     {
+      "catalogue_number": "LDC2011S10",
+      "catalogue_page_sha256": "55b929ac0b68e2932f25c774787e449d3f91e1bbfeb50da4c4d5a50682e6f225",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 1",
+      "non_member_fee": "$300.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S10"
+     },
+     {
+      "catalogue_number": "LDC2012S01",
+      "catalogue_page_sha256": "91e77858a6dea6a5a40a44f3b3c05875b58523f24c5c6612b0ba407a2318d87b",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2012",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 2",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2012S01"
+     },
+     {
+      "catalogue_number": "LDC2011S05",
+      "catalogue_page_sha256": "19a5ae727a2aa0d4428aecc20c159e1bc15d3576125bcb4b4747dbf5ae49cf64",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Training Set Part 1",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S05"
+     },
+     {
+      "catalogue_number": "LDC2011S08",
+      "catalogue_page_sha256": "ef145b0c1df0326d0adf9a6a0956d5ff9d6a32775b506fa9a1b3eca33da9162a",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Test Set",
+      "non_member_fee": "$600.00",
+      "public_samples": [
+       "desc/addenda/LDC2011S08.wav"
+      ],
+      "reduced_licence_fee": "$300.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S08"
+     }
+    ],
+    "non_member_list_total_usd": 33000.0,
+    "public_inputs_also_needed": [
+     "MUSAN https://www.openslr.org/resources/17/musan.tar.gz (noise/free-sound)",
+     "simulated RIRs http://www.openslr.org/resources/26/sim_rir_8k.zip",
+     "Kaldi SAD model http://kaldi-asr.org/models/4/0004_tdnn_stats_asr_sad_1a.tar.gz",
+     "http://www.openslr.org/resources/15/speaker_list.tgz",
+     "Kaldi tools (wav-reverberate, sph2pipe, utils)"
+    ],
+    "reduced_licence_total_usd": 16500.0,
+    "statement": "The public generator needs 13 LDC corpora as speech sources (generator header lines 14-28 and local/make_sre.sh); none is on this machine.",
+    "user_action": "LDC membership for the listed member years or per-corpus orders at catalog.ldc.upenn.edu (LDC User Agreement for Non-Members); the authors state their copies come from university purchases/membership (issue #19)."
+   },
+   "R": {
+    "applies": false,
+    "hypothesis": "HYPOTHESIS: if Table III used the unmodified recipe's swb_sre_cv_ns<N>_beta<b>_500 sets, they would be regenerable after the licences. Deciding test: regenerate and compare mixture 176 / 77 with the released examples.",
+    "released_examples": {
+     "FS-EEND/example/mix_0000077.wav": "d5cd5685a0f3a941f48106cc9ec0f48547f96ffa2b5b21f4fbd84beb24c39d21",
+     "LS-EEND/test_samples/mix_0000176.wav": "092de9bfe8771585adb4957362661460d6dc4c2d4a2c4d3440ceb3fd9342d5d6"
+    },
+    "statement": "The generator itself is deterministic (seed 777; \"sox -R\" in make_mixture.py:38-39; 500 cv mixtures, 100 jobs) but it does not define the authors' ts split, so public code plus the 13 corpora regenerates the cv-named sets, not provably the paper's test sets."
+   },
+   "U": {
+    "asset": "the authors' 500-mixture test lists (.work/mixture_swb_sre_ts_ns<N>_beta<b>_500.scp) or the 8 x 500 test wav/RTTM sets",
+    "places_checked": "see places_checked: nothing found"
+   },
+   "classes": [
+    "L",
+    "D",
+    "U"
+   ],
+   "condition": "500 mixtures, 8 kHz, 0.25 s collar, median filter",
+   "dataset": "Sim3spk test",
+   "exact_files_that_unblock": "Either the authors' Kaldi test directory for this speaker count (wav.scp, segments, utt2spk, reco2dur and its 500 wav files), or the 13 LDC corpora plus the authors' mixture list for this speaker count.",
+   "previous_primary": "F",
+   "status": "BLOCKED_ASSET",
+   "test_set_name_in_release": {
+    "beta": 5,
+    "example_naming": "swb_sre_ts_ns3_beta5_500",
+    "mixtures": 500,
+    "yaml_naming": "swb_sre_cv_ns3_beta5_500"
+   },
+   "user_action": "1) Ask the authors (issue at github.com/Audio-WestlakeU/FS-EEND) for the eight test mixture lists or the split script and seed. 2) Obtain the 13 LDC corpora. Neither alone is sufficient."
+  },
+  "lseend-244665783b7e5c78": {
+   "D": {
+    "official_text": [
+     "paper v2 tex:392 \"We follow the recipe presented in [horiguchi2022online] to simulate speech mixtures using Switchboard-2 (Phase I & II & III), Switchboard Cellular (Part 1 & 2), and 2004-2008 NIST Speaker Recognition Evaluation (SRE) corpora.\"",
+     "paper v2 tex:394 \"for each of the 1~8 speakers cases, another 500 mixtures are generated for test\"; Table I (tex:407-428) gives beta 2,2,5,9,13,17,21,25",
+     "repository README.md:38 \"Prepare kaldi-style data by referring to [run_prepare_shared.sh of hitachi-speech/EEND]\"",
+     "issue #4 (author): simulated mixtures follow the EEND-EDA method; train/validation/test sets are split by speaker"
+    ],
+    "undefined_items": [
+     "which 500-mixture set is the test set: conf/..._nonautoreg_infer.yaml:76 names swb_sre_cv_ns4_beta9_500 under simu_full_src, while the released example RTTM (LS-EEND/test_samples/ground_truth_4spk_mix176_rttm:1) is recording ..._simu_overlap_split_10w_wav_swb_sre_ts_ns4_beta9_500_36_mix_0000176",
+     "how the ts speaker split is made: the public generator creates only swb_sre_tr and swb_sre_cv (run_prepare_shared_eda.sh:148 and :166)",
+     "random seed of the test lists: the generator default is 777 (eend/bin/random_mixture.py:70-77) and the recipe never passes another; the authors state none",
+     "5-8 speaker settings: the public script covers (1 2 3 4) speakers with beta (2 2 5 9) only (run_prepare_shared_eda.sh:46-47)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC98S75",
+      "catalogue_page_sha256": "69ca1a8093e50ca54a8c3ceef9c040ec5ba7b9ab03ca40b92a53ffedb0248a4d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1998",
+      "name": "Switchboard-2 Phase I",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC98S75"
+     },
+     {
+      "catalogue_number": "LDC99S79",
+      "catalogue_page_sha256": "a0b3bf6222de3808be2bf1689846d456638080b2a726b3cb90edf1e4a186c472",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1999",
+      "name": "Switchboard-2 Phase II",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC99S79"
+     },
+     {
+      "catalogue_number": "LDC2002S06",
+      "catalogue_page_sha256": "655babc7e1feb46ac5277f12f1b1cc8576b420d5a9c5898c29b299fa6bc430c4",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2002",
+      "name": "Switchboard-2 Phase III Audio",
+      "non_member_fee": "$5,000.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$2,500.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2002S06"
+     },
+     {
+      "catalogue_number": "LDC2001S13",
+      "catalogue_page_sha256": "a59243e8977eb3fa95e07a67f22e551d8300385f286f4e95f01694a6d070051d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2001",
+      "name": "Switchboard Cellular Part 1 Audio",
+      "non_member_fee": "$3,500.00",
+      "public_samples": [
+       "desc/addenda/LDC2001S13.sph"
+      ],
+      "reduced_licence_fee": "$1,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2001S13"
+     },
+     {
+      "catalogue_number": "LDC2004S07",
+      "catalogue_page_sha256": "2b09560ffbf13a841036afbba1526c541e3511153ef90d82c76879c141d98a36",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2004",
+      "name": "Switchboard Cellular Part 2 Audio",
+      "non_member_fee": "$6,000.00",
+      "public_samples": [
+       "desc/addenda/LDC2004S07.wav"
+      ],
+      "reduced_licence_fee": "$3,000.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2004S07"
+     },
+     {
+      "catalogue_number": "LDC2006S44",
+      "catalogue_page_sha256": "30e95b3b5d65832fa4c5116862911a05323eccd3916a9269cd5af059c55a3b58",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2006",
+      "name": "2004 NIST Speaker Recognition Evaluation",
+      "non_member_fee": "$750.00",
+      "public_samples": [
+       "desc/addenda/LDC2006S44.wav",
+       "desc/addenda/LDC2006S44_trans.txt"
+      ],
+      "reduced_licence_fee": "$375.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2006S44"
+     },
+     {
+      "catalogue_number": "LDC2011S01",
+      "catalogue_page_sha256": "249217942dc5ff8ee822da3a2d2f9b8648c951f1c25b11fc54203df1823475f5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Training Data",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S01"
+     },
+     {
+      "catalogue_number": "LDC2011S04",
+      "catalogue_page_sha256": "0db0825e01d0b9cd3277b589373c3260a70009d9242cc990d60fbdcd78ecbd3c",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Test Data",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S04"
+     },
+     {
+      "catalogue_number": "LDC2011S09",
+      "catalogue_page_sha256": "1870edeb048e54c1429ce331e9559e962f53ef062fb5cf55d824e298f7d3eba5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Training Set",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S09"
+     },
+     {
+      "catalogue_number": "LDC2011S10",
+      "catalogue_page_sha256": "55b929ac0b68e2932f25c774787e449d3f91e1bbfeb50da4c4d5a50682e6f225",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 1",
+      "non_member_fee": "$300.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S10"
+     },
+     {
+      "catalogue_number": "LDC2012S01",
+      "catalogue_page_sha256": "91e77858a6dea6a5a40a44f3b3c05875b58523f24c5c6612b0ba407a2318d87b",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2012",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 2",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2012S01"
+     },
+     {
+      "catalogue_number": "LDC2011S05",
+      "catalogue_page_sha256": "19a5ae727a2aa0d4428aecc20c159e1bc15d3576125bcb4b4747dbf5ae49cf64",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Training Set Part 1",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S05"
+     },
+     {
+      "catalogue_number": "LDC2011S08",
+      "catalogue_page_sha256": "ef145b0c1df0326d0adf9a6a0956d5ff9d6a32775b506fa9a1b3eca33da9162a",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Test Set",
+      "non_member_fee": "$600.00",
+      "public_samples": [
+       "desc/addenda/LDC2011S08.wav"
+      ],
+      "reduced_licence_fee": "$300.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S08"
+     }
+    ],
+    "non_member_list_total_usd": 33000.0,
+    "public_inputs_also_needed": [
+     "MUSAN https://www.openslr.org/resources/17/musan.tar.gz (noise/free-sound)",
+     "simulated RIRs http://www.openslr.org/resources/26/sim_rir_8k.zip",
+     "Kaldi SAD model http://kaldi-asr.org/models/4/0004_tdnn_stats_asr_sad_1a.tar.gz",
+     "http://www.openslr.org/resources/15/speaker_list.tgz",
+     "Kaldi tools (wav-reverberate, sph2pipe, utils)"
+    ],
+    "reduced_licence_total_usd": 16500.0,
+    "statement": "The public generator needs 13 LDC corpora as speech sources (generator header lines 14-28 and local/make_sre.sh); none is on this machine.",
+    "user_action": "LDC membership for the listed member years or per-corpus orders at catalog.ldc.upenn.edu (LDC User Agreement for Non-Members); the authors state their copies come from university purchases/membership (issue #19)."
+   },
+   "R": {
+    "applies": false,
+    "hypothesis": "HYPOTHESIS: if Table III used the unmodified recipe's swb_sre_cv_ns<N>_beta<b>_500 sets, they would be regenerable after the licences. Deciding test: regenerate and compare mixture 176 / 77 with the released examples.",
+    "released_examples": {
+     "FS-EEND/example/mix_0000077.wav": "d5cd5685a0f3a941f48106cc9ec0f48547f96ffa2b5b21f4fbd84beb24c39d21",
+     "LS-EEND/test_samples/mix_0000176.wav": "092de9bfe8771585adb4957362661460d6dc4c2d4a2c4d3440ceb3fd9342d5d6"
+    },
+    "statement": "The generator itself is deterministic (seed 777; \"sox -R\" in make_mixture.py:38-39; 500 cv mixtures, 100 jobs) but it does not define the authors' ts split, so public code plus the 13 corpora regenerates the cv-named sets, not provably the paper's test sets."
+   },
+   "U": {
+    "asset": "the authors' 500-mixture test lists (.work/mixture_swb_sre_ts_ns<N>_beta<b>_500.scp) or the 8 x 500 test wav/RTTM sets",
+    "places_checked": "see places_checked: nothing found"
+   },
+   "classes": [
+    "L",
+    "D",
+    "U"
+   ],
+   "condition": "500 mixtures, 8 kHz, 0.25 s collar, median filter",
+   "dataset": "Sim1spk test",
+   "exact_files_that_unblock": "Either the authors' Kaldi test directory for this speaker count (wav.scp, segments, utt2spk, reco2dur and its 500 wav files), or the 13 LDC corpora plus the authors' mixture list for this speaker count.",
+   "previous_primary": "F",
+   "status": "BLOCKED_ASSET",
+   "test_set_name_in_release": {
+    "beta": 2,
+    "example_naming": "swb_sre_ts_ns1_beta2_500",
+    "mixtures": 500,
+    "yaml_naming": "swb_sre_cv_ns1_beta2_500"
+   },
+   "user_action": "1) Ask the authors (issue at github.com/Audio-WestlakeU/FS-EEND) for the eight test mixture lists or the split script and seed. 2) Obtain the 13 LDC corpora. Neither alone is sufficient."
+  },
+  "lseend-3508558bf8eb0931": {
+   "D": {
+    "official_text": [
+     "paper v2 tex:392 \"We follow the recipe presented in [horiguchi2022online] to simulate speech mixtures using Switchboard-2 (Phase I & II & III), Switchboard Cellular (Part 1 & 2), and 2004-2008 NIST Speaker Recognition Evaluation (SRE) corpora.\"",
+     "paper v2 tex:394 \"for each of the 1~8 speakers cases, another 500 mixtures are generated for test\"; Table I (tex:407-428) gives beta 2,2,5,9,13,17,21,25",
+     "repository README.md:38 \"Prepare kaldi-style data by referring to [run_prepare_shared.sh of hitachi-speech/EEND]\"",
+     "issue #4 (author): simulated mixtures follow the EEND-EDA method; train/validation/test sets are split by speaker"
+    ],
+    "undefined_items": [
+     "which 500-mixture set is the test set: conf/..._nonautoreg_infer.yaml:76 names swb_sre_cv_ns4_beta9_500 under simu_full_src, while the released example RTTM (LS-EEND/test_samples/ground_truth_4spk_mix176_rttm:1) is recording ..._simu_overlap_split_10w_wav_swb_sre_ts_ns4_beta9_500_36_mix_0000176",
+     "how the ts speaker split is made: the public generator creates only swb_sre_tr and swb_sre_cv (run_prepare_shared_eda.sh:148 and :166)",
+     "random seed of the test lists: the generator default is 777 (eend/bin/random_mixture.py:70-77) and the recipe never passes another; the authors state none",
+     "5-8 speaker settings: the public script covers (1 2 3 4) speakers with beta (2 2 5 9) only (run_prepare_shared_eda.sh:46-47)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC98S75",
+      "catalogue_page_sha256": "69ca1a8093e50ca54a8c3ceef9c040ec5ba7b9ab03ca40b92a53ffedb0248a4d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1998",
+      "name": "Switchboard-2 Phase I",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC98S75"
+     },
+     {
+      "catalogue_number": "LDC99S79",
+      "catalogue_page_sha256": "a0b3bf6222de3808be2bf1689846d456638080b2a726b3cb90edf1e4a186c472",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1999",
+      "name": "Switchboard-2 Phase II",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC99S79"
+     },
+     {
+      "catalogue_number": "LDC2002S06",
+      "catalogue_page_sha256": "655babc7e1feb46ac5277f12f1b1cc8576b420d5a9c5898c29b299fa6bc430c4",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2002",
+      "name": "Switchboard-2 Phase III Audio",
+      "non_member_fee": "$5,000.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$2,500.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2002S06"
+     },
+     {
+      "catalogue_number": "LDC2001S13",
+      "catalogue_page_sha256": "a59243e8977eb3fa95e07a67f22e551d8300385f286f4e95f01694a6d070051d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2001",
+      "name": "Switchboard Cellular Part 1 Audio",
+      "non_member_fee": "$3,500.00",
+      "public_samples": [
+       "desc/addenda/LDC2001S13.sph"
+      ],
+      "reduced_licence_fee": "$1,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2001S13"
+     },
+     {
+      "catalogue_number": "LDC2004S07",
+      "catalogue_page_sha256": "2b09560ffbf13a841036afbba1526c541e3511153ef90d82c76879c141d98a36",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2004",
+      "name": "Switchboard Cellular Part 2 Audio",
+      "non_member_fee": "$6,000.00",
+      "public_samples": [
+       "desc/addenda/LDC2004S07.wav"
+      ],
+      "reduced_licence_fee": "$3,000.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2004S07"
+     },
+     {
+      "catalogue_number": "LDC2006S44",
+      "catalogue_page_sha256": "30e95b3b5d65832fa4c5116862911a05323eccd3916a9269cd5af059c55a3b58",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2006",
+      "name": "2004 NIST Speaker Recognition Evaluation",
+      "non_member_fee": "$750.00",
+      "public_samples": [
+       "desc/addenda/LDC2006S44.wav",
+       "desc/addenda/LDC2006S44_trans.txt"
+      ],
+      "reduced_licence_fee": "$375.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2006S44"
+     },
+     {
+      "catalogue_number": "LDC2011S01",
+      "catalogue_page_sha256": "249217942dc5ff8ee822da3a2d2f9b8648c951f1c25b11fc54203df1823475f5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Training Data",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S01"
+     },
+     {
+      "catalogue_number": "LDC2011S04",
+      "catalogue_page_sha256": "0db0825e01d0b9cd3277b589373c3260a70009d9242cc990d60fbdcd78ecbd3c",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Test Data",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S04"
+     },
+     {
+      "catalogue_number": "LDC2011S09",
+      "catalogue_page_sha256": "1870edeb048e54c1429ce331e9559e962f53ef062fb5cf55d824e298f7d3eba5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Training Set",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S09"
+     },
+     {
+      "catalogue_number": "LDC2011S10",
+      "catalogue_page_sha256": "55b929ac0b68e2932f25c774787e449d3f91e1bbfeb50da4c4d5a50682e6f225",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 1",
+      "non_member_fee": "$300.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S10"
+     },
+     {
+      "catalogue_number": "LDC2012S01",
+      "catalogue_page_sha256": "91e77858a6dea6a5a40a44f3b3c05875b58523f24c5c6612b0ba407a2318d87b",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2012",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 2",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2012S01"
+     },
+     {
+      "catalogue_number": "LDC2011S05",
+      "catalogue_page_sha256": "19a5ae727a2aa0d4428aecc20c159e1bc15d3576125bcb4b4747dbf5ae49cf64",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Training Set Part 1",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S05"
+     },
+     {
+      "catalogue_number": "LDC2011S08",
+      "catalogue_page_sha256": "ef145b0c1df0326d0adf9a6a0956d5ff9d6a32775b506fa9a1b3eca33da9162a",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Test Set",
+      "non_member_fee": "$600.00",
+      "public_samples": [
+       "desc/addenda/LDC2011S08.wav"
+      ],
+      "reduced_licence_fee": "$300.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S08"
+     }
+    ],
+    "non_member_list_total_usd": 33000.0,
+    "public_inputs_also_needed": [
+     "MUSAN https://www.openslr.org/resources/17/musan.tar.gz (noise/free-sound)",
+     "simulated RIRs http://www.openslr.org/resources/26/sim_rir_8k.zip",
+     "Kaldi SAD model http://kaldi-asr.org/models/4/0004_tdnn_stats_asr_sad_1a.tar.gz",
+     "http://www.openslr.org/resources/15/speaker_list.tgz",
+     "Kaldi tools (wav-reverberate, sph2pipe, utils)"
+    ],
+    "reduced_licence_total_usd": 16500.0,
+    "statement": "The public generator needs 13 LDC corpora as speech sources (generator header lines 14-28 and local/make_sre.sh); none is on this machine.",
+    "user_action": "LDC membership for the listed member years or per-corpus orders at catalog.ldc.upenn.edu (LDC User Agreement for Non-Members); the authors state their copies come from university purchases/membership (issue #19)."
+   },
+   "R": {
+    "applies": false,
+    "hypothesis": "HYPOTHESIS: if Table III used the unmodified recipe's swb_sre_cv_ns<N>_beta<b>_500 sets, they would be regenerable after the licences. Deciding test: regenerate and compare mixture 176 / 77 with the released examples.",
+    "released_examples": {
+     "FS-EEND/example/mix_0000077.wav": "d5cd5685a0f3a941f48106cc9ec0f48547f96ffa2b5b21f4fbd84beb24c39d21",
+     "LS-EEND/test_samples/mix_0000176.wav": "092de9bfe8771585adb4957362661460d6dc4c2d4a2c4d3440ceb3fd9342d5d6"
+    },
+    "statement": "The generator itself is deterministic (seed 777; \"sox -R\" in make_mixture.py:38-39; 500 cv mixtures, 100 jobs) but it does not define the authors' ts split, so public code plus the 13 corpora regenerates the cv-named sets, not provably the paper's test sets."
+   },
+   "U": {
+    "asset": "the authors' 500-mixture test lists (.work/mixture_swb_sre_ts_ns<N>_beta<b>_500.scp) or the 8 x 500 test wav/RTTM sets",
+    "places_checked": "see places_checked: nothing found"
+   },
+   "classes": [
+    "L",
+    "D",
+    "U"
+   ],
+   "condition": "500 mixtures, 8 kHz, 0.25 s collar, median filter",
+   "dataset": "Sim5spk test",
+   "exact_files_that_unblock": "Either the authors' Kaldi test directory for this speaker count (wav.scp, segments, utt2spk, reco2dur and its 500 wav files), or the 13 LDC corpora plus the authors' mixture list for this speaker count.",
+   "previous_primary": "F",
+   "status": "BLOCKED_ASSET",
+   "test_set_name_in_release": {
+    "beta": 13,
+    "example_naming": "swb_sre_ts_ns5_beta13_500",
+    "mixtures": 500,
+    "yaml_naming": "swb_sre_cv_ns5_beta13_500"
+   },
+   "user_action": "1) Ask the authors (issue at github.com/Audio-WestlakeU/FS-EEND) for the eight test mixture lists or the split script and seed. 2) Obtain the 13 LDC corpora. Neither alone is sufficient."
+  },
+  "lseend-352bdabdae57e8f5": {
+   "D": {
+    "official_text": [
+     "LS-EEND/README.md:37 \"AMI, DIHARD2 and DIHARD3 data are down-sampled to 8 kHz to align with the sampling rate of the simulated dataset.\"",
+     "paper v2 tex:468 (v1 tex:390) \"In our experiments, the recordings in DIHARD II, DIHARD III and AMI are down-sampled to 8 kHz\"",
+     "cited EEND-EDA paper (arXiv 2106.10654 main.tex:1176) \"we downsampled them to 8 kHz to be aligned with those of the simulated datasets\"; :1171 \"We used the split and reference RTTMs provided in the VBx paper\"",
+     "paper v2 tex:517 oracle SAD: \"we apply the SAD post-processing method presented in [13]\""
+    ],
+    "undefined_items": [
+     "resampling tool, filter and dither of the 16 kHz to 8 kHz conversion: no official text names any; the upstream EEND repository has no AMI recipe (egs: callhome, mini_librispeech) and its only resampling command (eend/bin/make_mixture.py:38-39 \"sox -R -t wav - -t wav - rate\") belongs to the simulation",
+     "the scoring script and label resolution of the oracle-SAD rows (no command in the README; released sad_post_process.py does not run)"
+    ]
+   },
+   "U": {
+    "asset": "the authors' 8 kHz AMI Kaldi directories (/data1/liangdi/dataset_spkdia/ami/mhs/data/{train,test}, conf/..._ami_infer.yaml:75-76, and the dev directory) and their Table VII scoring script state",
+    "places_checked": "see places_checked: nothing found"
+   },
+   "classes": [
+    "D",
+    "U"
+   ],
+   "condition": "mixed headsets, 8 kHz, oracle SAD",
+   "dataset": "AMI dev",
+   "exact_files_that_unblock": "The authors' resampling command (or checksums of their 18 dev 8 kHz wav files) and their oracle-SAD scoring script for Table VII.",
+   "measured": "53165/315696 = 16.840568 against 16.74; tolerance allows 53163.2 errors; soxr conversion 16.84, SoX control 16.54 (evidence/inputs/lseend-oracle-sad-official-scorer.json)",
+   "not_applicable": "L, P, N, R: AMI audio and annotations are public and complete here, both installations are measured",
+   "previous_primary": "F",
+   "status": "MISMATCH",
+   "user_action": "Ask the authors in an issue at github.com/Audio-WestlakeU/FS-EEND: (a) the exact command used to down-sample AMI to 8 kHz, (b) whether Table VII was scored by metrics.py on 10 ms or on model-rate labels and how sad_post_process.py line 61 was set."
+  },
+  "lseend-7be168968c6ba8a3": {
+   "D": {
+    "official_text": [
+     "LS-EEND/README.md:37 \"AMI, DIHARD2 and DIHARD3 data are down-sampled to 8 kHz to align with the sampling rate of the simulated dataset.\"",
+     "paper v2 tex:468 \"the recordings in DIHARD II, DIHARD III and AMI are down-sampled to 8 kHz\"",
+     "LDC README (local copy) 3.1: all audio is 16 kHz, 16-bit mono FLAC"
+    ],
+    "undefined_items": [
+     "the 8 kHz conversion (tool, filter, dither)",
+     "the scoring command for collar 0 / no median (metrics.py hard-codes collar 50 and median 11)",
+     "no official command or scorer state for the oracle-SAD rows (sad_post_process.py:61 is commented out in the release; README never mentions it)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC2022S14",
+      "catalogue_page_sha256": "2677814e3c565cc565a97318f060ade5d6b2bbca000e5ac4a7de888c8c428093",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2022",
+      "name": "Third DIHARD Challenge Evaluation",
+      "non_member_fee": "$300.00",
+      "public_samples": [
+       "desc/addenda/LDC2022S14.flac",
+       "desc/addenda/LDC2022S14.lab",
+       "desc/addenda/LDC2022S14.rttm"
+      ],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2022S14"
+     }
+    ],
+    "free_agreement": "none today: organisers' FAQ (dihardchallenge.github.io/dihard3/faq.html): \"DIHARD III has concluded and we are no longer able to distribute the data under the evaluation license. Both the development and evaluation sets have been made available to LDC\"",
+    "on_this_machine": "only DH_EVAL_0002 (the public catalogue sample: flac, lab, rttm); 258 recordings missing",
+    "public_subset": "the catalogue sample is one of 259 recordings: does not cover the condition; Hugging Face dataset search \"dihard\": 0",
+    "user_action": "Order LDC2022S14 (or 2022 membership). The development set LDC2022S12 is not needed: dih3.ckpt is already adapted."
+   },
+   "classes": [
+    "L",
+    "D"
+   ],
+   "condition": "8 kHz, no median filter, oracle SAD",
+   "dataset": "DIHARD III eval",
+   "exact_files_that_unblock": "LDC2022S14: data/flac/DH_EVAL_0001.flac ... DH_EVAL_0259.flac, data/rttm/*.rttm, data/sad/*.lab, data/uem_scoring/full/all.uem (README 2; the publisher's docs/file.tbl with md5 sums is not public).",
+   "previous_primary": "F",
+   "release_expects": "Kaldi directory dihard3_eval (conf/..._dihard3_infer.yaml:74): wav.scp, segments, utt2spk, reco2dur at 8 kHz.",
+   "status": "BLOCKED_ACCESS",
+   "user_action": "Licence purchase; the 8 kHz conversion and oracle-SAD scoring remain undefined afterwards (class D), as for AMI."
+  },
+  "lseend-7dbd544e977cd044": {
+   "D": {
+    "official_text": [
+     "paper v2 tex:392 \"We follow the recipe presented in [horiguchi2022online] to simulate speech mixtures using Switchboard-2 (Phase I & II & III), Switchboard Cellular (Part 1 & 2), and 2004-2008 NIST Speaker Recognition Evaluation (SRE) corpora.\"",
+     "paper v2 tex:394 \"for each of the 1~8 speakers cases, another 500 mixtures are generated for test\"; Table I (tex:407-428) gives beta 2,2,5,9,13,17,21,25",
+     "repository README.md:38 \"Prepare kaldi-style data by referring to [run_prepare_shared.sh of hitachi-speech/EEND]\"",
+     "issue #4 (author): simulated mixtures follow the EEND-EDA method; train/validation/test sets are split by speaker"
+    ],
+    "undefined_items": [
+     "which 500-mixture set is the test set: conf/..._nonautoreg_infer.yaml:76 names swb_sre_cv_ns4_beta9_500 under simu_full_src, while the released example RTTM (LS-EEND/test_samples/ground_truth_4spk_mix176_rttm:1) is recording ..._simu_overlap_split_10w_wav_swb_sre_ts_ns4_beta9_500_36_mix_0000176",
+     "how the ts speaker split is made: the public generator creates only swb_sre_tr and swb_sre_cv (run_prepare_shared_eda.sh:148 and :166)",
+     "random seed of the test lists: the generator default is 777 (eend/bin/random_mixture.py:70-77) and the recipe never passes another; the authors state none",
+     "5-8 speaker settings: the public script covers (1 2 3 4) speakers with beta (2 2 5 9) only (run_prepare_shared_eda.sh:46-47)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC98S75",
+      "catalogue_page_sha256": "69ca1a8093e50ca54a8c3ceef9c040ec5ba7b9ab03ca40b92a53ffedb0248a4d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1998",
+      "name": "Switchboard-2 Phase I",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC98S75"
+     },
+     {
+      "catalogue_number": "LDC99S79",
+      "catalogue_page_sha256": "a0b3bf6222de3808be2bf1689846d456638080b2a726b3cb90edf1e4a186c472",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1999",
+      "name": "Switchboard-2 Phase II",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC99S79"
+     },
+     {
+      "catalogue_number": "LDC2002S06",
+      "catalogue_page_sha256": "655babc7e1feb46ac5277f12f1b1cc8576b420d5a9c5898c29b299fa6bc430c4",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2002",
+      "name": "Switchboard-2 Phase III Audio",
+      "non_member_fee": "$5,000.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$2,500.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2002S06"
+     },
+     {
+      "catalogue_number": "LDC2001S13",
+      "catalogue_page_sha256": "a59243e8977eb3fa95e07a67f22e551d8300385f286f4e95f01694a6d070051d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2001",
+      "name": "Switchboard Cellular Part 1 Audio",
+      "non_member_fee": "$3,500.00",
+      "public_samples": [
+       "desc/addenda/LDC2001S13.sph"
+      ],
+      "reduced_licence_fee": "$1,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2001S13"
+     },
+     {
+      "catalogue_number": "LDC2004S07",
+      "catalogue_page_sha256": "2b09560ffbf13a841036afbba1526c541e3511153ef90d82c76879c141d98a36",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2004",
+      "name": "Switchboard Cellular Part 2 Audio",
+      "non_member_fee": "$6,000.00",
+      "public_samples": [
+       "desc/addenda/LDC2004S07.wav"
+      ],
+      "reduced_licence_fee": "$3,000.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2004S07"
+     },
+     {
+      "catalogue_number": "LDC2006S44",
+      "catalogue_page_sha256": "30e95b3b5d65832fa4c5116862911a05323eccd3916a9269cd5af059c55a3b58",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2006",
+      "name": "2004 NIST Speaker Recognition Evaluation",
+      "non_member_fee": "$750.00",
+      "public_samples": [
+       "desc/addenda/LDC2006S44.wav",
+       "desc/addenda/LDC2006S44_trans.txt"
+      ],
+      "reduced_licence_fee": "$375.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2006S44"
+     },
+     {
+      "catalogue_number": "LDC2011S01",
+      "catalogue_page_sha256": "249217942dc5ff8ee822da3a2d2f9b8648c951f1c25b11fc54203df1823475f5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Training Data",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S01"
+     },
+     {
+      "catalogue_number": "LDC2011S04",
+      "catalogue_page_sha256": "0db0825e01d0b9cd3277b589373c3260a70009d9242cc990d60fbdcd78ecbd3c",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Test Data",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S04"
+     },
+     {
+      "catalogue_number": "LDC2011S09",
+      "catalogue_page_sha256": "1870edeb048e54c1429ce331e9559e962f53ef062fb5cf55d824e298f7d3eba5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Training Set",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S09"
+     },
+     {
+      "catalogue_number": "LDC2011S10",
+      "catalogue_page_sha256": "55b929ac0b68e2932f25c774787e449d3f91e1bbfeb50da4c4d5a50682e6f225",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 1",
+      "non_member_fee": "$300.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S10"
+     },
+     {
+      "catalogue_number": "LDC2012S01",
+      "catalogue_page_sha256": "91e77858a6dea6a5a40a44f3b3c05875b58523f24c5c6612b0ba407a2318d87b",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2012",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 2",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2012S01"
+     },
+     {
+      "catalogue_number": "LDC2011S05",
+      "catalogue_page_sha256": "19a5ae727a2aa0d4428aecc20c159e1bc15d3576125bcb4b4747dbf5ae49cf64",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Training Set Part 1",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S05"
+     },
+     {
+      "catalogue_number": "LDC2011S08",
+      "catalogue_page_sha256": "ef145b0c1df0326d0adf9a6a0956d5ff9d6a32775b506fa9a1b3eca33da9162a",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Test Set",
+      "non_member_fee": "$600.00",
+      "public_samples": [
+       "desc/addenda/LDC2011S08.wav"
+      ],
+      "reduced_licence_fee": "$300.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S08"
+     }
+    ],
+    "non_member_list_total_usd": 33000.0,
+    "public_inputs_also_needed": [
+     "MUSAN https://www.openslr.org/resources/17/musan.tar.gz (noise/free-sound)",
+     "simulated RIRs http://www.openslr.org/resources/26/sim_rir_8k.zip",
+     "Kaldi SAD model http://kaldi-asr.org/models/4/0004_tdnn_stats_asr_sad_1a.tar.gz",
+     "http://www.openslr.org/resources/15/speaker_list.tgz",
+     "Kaldi tools (wav-reverberate, sph2pipe, utils)"
+    ],
+    "reduced_licence_total_usd": 16500.0,
+    "statement": "The public generator needs 13 LDC corpora as speech sources (generator header lines 14-28 and local/make_sre.sh); none is on this machine.",
+    "user_action": "LDC membership for the listed member years or per-corpus orders at catalog.ldc.upenn.edu (LDC User Agreement for Non-Members); the authors state their copies come from university purchases/membership (issue #19)."
+   },
+   "R": {
+    "applies": false,
+    "hypothesis": "HYPOTHESIS: if Table III used the unmodified recipe's swb_sre_cv_ns<N>_beta<b>_500 sets, they would be regenerable after the licences. Deciding test: regenerate and compare mixture 176 / 77 with the released examples.",
+    "released_examples": {
+     "FS-EEND/example/mix_0000077.wav": "d5cd5685a0f3a941f48106cc9ec0f48547f96ffa2b5b21f4fbd84beb24c39d21",
+     "LS-EEND/test_samples/mix_0000176.wav": "092de9bfe8771585adb4957362661460d6dc4c2d4a2c4d3440ceb3fd9342d5d6"
+    },
+    "statement": "The generator itself is deterministic (seed 777; \"sox -R\" in make_mixture.py:38-39; 500 cv mixtures, 100 jobs) but it does not define the authors' ts split, so public code plus the 13 corpora regenerates the cv-named sets, not provably the paper's test sets."
+   },
+   "U": {
+    "asset": "the authors' 500-mixture test lists (.work/mixture_swb_sre_ts_ns<N>_beta<b>_500.scp) or the 8 x 500 test wav/RTTM sets",
+    "places_checked": "see places_checked: nothing found"
+   },
+   "classes": [
+    "L",
+    "D",
+    "U"
+   ],
+   "condition": "500 mixtures, 8 kHz, 0.25 s collar, median filter",
+   "dataset": "Sim2spk test",
+   "exact_files_that_unblock": "Either the authors' Kaldi test directory for this speaker count (wav.scp, segments, utt2spk, reco2dur and its 500 wav files), or the 13 LDC corpora plus the authors' mixture list for this speaker count.",
+   "previous_primary": "F",
+   "status": "BLOCKED_ASSET",
+   "test_set_name_in_release": {
+    "beta": 2,
+    "example_naming": "swb_sre_ts_ns2_beta2_500",
+    "mixtures": 500,
+    "yaml_naming": "swb_sre_cv_ns2_beta2_500"
+   },
+   "user_action": "1) Ask the authors (issue at github.com/Audio-WestlakeU/FS-EEND) for the eight test mixture lists or the split script and seed. 2) Obtain the 13 LDC corpora. Neither alone is sufficient."
+  },
+  "lseend-81e69982296a6142": {
+   "D": {
+    "official_text": [
+     "paper v2 tex:392 \"We follow the recipe presented in [horiguchi2022online] to simulate speech mixtures using Switchboard-2 (Phase I & II & III), Switchboard Cellular (Part 1 & 2), and 2004-2008 NIST Speaker Recognition Evaluation (SRE) corpora.\"",
+     "paper v2 tex:394 \"for each of the 1~8 speakers cases, another 500 mixtures are generated for test\"; Table I (tex:407-428) gives beta 2,2,5,9,13,17,21,25",
+     "repository README.md:38 \"Prepare kaldi-style data by referring to [run_prepare_shared.sh of hitachi-speech/EEND]\"",
+     "issue #4 (author): simulated mixtures follow the EEND-EDA method; train/validation/test sets are split by speaker"
+    ],
+    "undefined_items": [
+     "which 500-mixture set is the test set: conf/..._nonautoreg_infer.yaml:76 names swb_sre_cv_ns4_beta9_500 under simu_full_src, while the released example RTTM (LS-EEND/test_samples/ground_truth_4spk_mix176_rttm:1) is recording ..._simu_overlap_split_10w_wav_swb_sre_ts_ns4_beta9_500_36_mix_0000176",
+     "how the ts speaker split is made: the public generator creates only swb_sre_tr and swb_sre_cv (run_prepare_shared_eda.sh:148 and :166)",
+     "random seed of the test lists: the generator default is 777 (eend/bin/random_mixture.py:70-77) and the recipe never passes another; the authors state none",
+     "5-8 speaker settings: the public script covers (1 2 3 4) speakers with beta (2 2 5 9) only (run_prepare_shared_eda.sh:46-47)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC98S75",
+      "catalogue_page_sha256": "69ca1a8093e50ca54a8c3ceef9c040ec5ba7b9ab03ca40b92a53ffedb0248a4d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1998",
+      "name": "Switchboard-2 Phase I",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC98S75"
+     },
+     {
+      "catalogue_number": "LDC99S79",
+      "catalogue_page_sha256": "a0b3bf6222de3808be2bf1689846d456638080b2a726b3cb90edf1e4a186c472",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1999",
+      "name": "Switchboard-2 Phase II",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC99S79"
+     },
+     {
+      "catalogue_number": "LDC2002S06",
+      "catalogue_page_sha256": "655babc7e1feb46ac5277f12f1b1cc8576b420d5a9c5898c29b299fa6bc430c4",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2002",
+      "name": "Switchboard-2 Phase III Audio",
+      "non_member_fee": "$5,000.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$2,500.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2002S06"
+     },
+     {
+      "catalogue_number": "LDC2001S13",
+      "catalogue_page_sha256": "a59243e8977eb3fa95e07a67f22e551d8300385f286f4e95f01694a6d070051d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2001",
+      "name": "Switchboard Cellular Part 1 Audio",
+      "non_member_fee": "$3,500.00",
+      "public_samples": [
+       "desc/addenda/LDC2001S13.sph"
+      ],
+      "reduced_licence_fee": "$1,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2001S13"
+     },
+     {
+      "catalogue_number": "LDC2004S07",
+      "catalogue_page_sha256": "2b09560ffbf13a841036afbba1526c541e3511153ef90d82c76879c141d98a36",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2004",
+      "name": "Switchboard Cellular Part 2 Audio",
+      "non_member_fee": "$6,000.00",
+      "public_samples": [
+       "desc/addenda/LDC2004S07.wav"
+      ],
+      "reduced_licence_fee": "$3,000.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2004S07"
+     },
+     {
+      "catalogue_number": "LDC2006S44",
+      "catalogue_page_sha256": "30e95b3b5d65832fa4c5116862911a05323eccd3916a9269cd5af059c55a3b58",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2006",
+      "name": "2004 NIST Speaker Recognition Evaluation",
+      "non_member_fee": "$750.00",
+      "public_samples": [
+       "desc/addenda/LDC2006S44.wav",
+       "desc/addenda/LDC2006S44_trans.txt"
+      ],
+      "reduced_licence_fee": "$375.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2006S44"
+     },
+     {
+      "catalogue_number": "LDC2011S01",
+      "catalogue_page_sha256": "249217942dc5ff8ee822da3a2d2f9b8648c951f1c25b11fc54203df1823475f5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Training Data",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S01"
+     },
+     {
+      "catalogue_number": "LDC2011S04",
+      "catalogue_page_sha256": "0db0825e01d0b9cd3277b589373c3260a70009d9242cc990d60fbdcd78ecbd3c",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Test Data",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S04"
+     },
+     {
+      "catalogue_number": "LDC2011S09",
+      "catalogue_page_sha256": "1870edeb048e54c1429ce331e9559e962f53ef062fb5cf55d824e298f7d3eba5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Training Set",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S09"
+     },
+     {
+      "catalogue_number": "LDC2011S10",
+      "catalogue_page_sha256": "55b929ac0b68e2932f25c774787e449d3f91e1bbfeb50da4c4d5a50682e6f225",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 1",
+      "non_member_fee": "$300.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S10"
+     },
+     {
+      "catalogue_number": "LDC2012S01",
+      "catalogue_page_sha256": "91e77858a6dea6a5a40a44f3b3c05875b58523f24c5c6612b0ba407a2318d87b",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2012",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 2",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2012S01"
+     },
+     {
+      "catalogue_number": "LDC2011S05",
+      "catalogue_page_sha256": "19a5ae727a2aa0d4428aecc20c159e1bc15d3576125bcb4b4747dbf5ae49cf64",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Training Set Part 1",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S05"
+     },
+     {
+      "catalogue_number": "LDC2011S08",
+      "catalogue_page_sha256": "ef145b0c1df0326d0adf9a6a0956d5ff9d6a32775b506fa9a1b3eca33da9162a",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Test Set",
+      "non_member_fee": "$600.00",
+      "public_samples": [
+       "desc/addenda/LDC2011S08.wav"
+      ],
+      "reduced_licence_fee": "$300.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S08"
+     }
+    ],
+    "non_member_list_total_usd": 33000.0,
+    "public_inputs_also_needed": [
+     "MUSAN https://www.openslr.org/resources/17/musan.tar.gz (noise/free-sound)",
+     "simulated RIRs http://www.openslr.org/resources/26/sim_rir_8k.zip",
+     "Kaldi SAD model http://kaldi-asr.org/models/4/0004_tdnn_stats_asr_sad_1a.tar.gz",
+     "http://www.openslr.org/resources/15/speaker_list.tgz",
+     "Kaldi tools (wav-reverberate, sph2pipe, utils)"
+    ],
+    "reduced_licence_total_usd": 16500.0,
+    "statement": "The public generator needs 13 LDC corpora as speech sources (generator header lines 14-28 and local/make_sre.sh); none is on this machine.",
+    "user_action": "LDC membership for the listed member years or per-corpus orders at catalog.ldc.upenn.edu (LDC User Agreement for Non-Members); the authors state their copies come from university purchases/membership (issue #19)."
+   },
+   "R": {
+    "applies": false,
+    "hypothesis": "HYPOTHESIS: if Table III used the unmodified recipe's swb_sre_cv_ns<N>_beta<b>_500 sets, they would be regenerable after the licences. Deciding test: regenerate and compare mixture 176 / 77 with the released examples.",
+    "released_examples": {
+     "FS-EEND/example/mix_0000077.wav": "d5cd5685a0f3a941f48106cc9ec0f48547f96ffa2b5b21f4fbd84beb24c39d21",
+     "LS-EEND/test_samples/mix_0000176.wav": "092de9bfe8771585adb4957362661460d6dc4c2d4a2c4d3440ceb3fd9342d5d6"
+    },
+    "statement": "The generator itself is deterministic (seed 777; \"sox -R\" in make_mixture.py:38-39; 500 cv mixtures, 100 jobs) but it does not define the authors' ts split, so public code plus the 13 corpora regenerates the cv-named sets, not provably the paper's test sets."
+   },
+   "U": {
+    "asset": "the authors' 500-mixture test lists (.work/mixture_swb_sre_ts_ns<N>_beta<b>_500.scp) or the 8 x 500 test wav/RTTM sets",
+    "places_checked": "see places_checked: nothing found"
+   },
+   "classes": [
+    "L",
+    "D",
+    "U"
+   ],
+   "condition": "500 mixtures, 8 kHz, 0.25 s collar, median filter",
+   "dataset": "Sim7spk test",
+   "exact_files_that_unblock": "Either the authors' Kaldi test directory for this speaker count (wav.scp, segments, utt2spk, reco2dur and its 500 wav files), or the 13 LDC corpora plus the authors' mixture list for this speaker count.",
+   "previous_primary": "F",
+   "status": "BLOCKED_ASSET",
+   "test_set_name_in_release": {
+    "beta": 21,
+    "example_naming": "swb_sre_ts_ns7_beta21_500",
+    "mixtures": 500,
+    "yaml_naming": "swb_sre_cv_ns7_beta21_500"
+   },
+   "user_action": "1) Ask the authors (issue at github.com/Audio-WestlakeU/FS-EEND) for the eight test mixture lists or the split script and seed. 2) Obtain the 13 LDC corpora. Neither alone is sufficient."
+  },
+  "lseend-9915d95ab5e9f1e2": {
+   "D": {
+    "official_text": [
+     "LS-EEND/README.md:37 \"AMI, DIHARD2 and DIHARD3 data are down-sampled to 8 kHz to align with the sampling rate of the simulated dataset.\"",
+     "paper v2 tex:468 \"the recordings in DIHARD II, DIHARD III and AMI are down-sampled to 8 kHz\"",
+     "LDC README (local copy) 3.1: all audio is 16 kHz, 16-bit mono FLAC"
+    ],
+    "undefined_items": [
+     "the 8 kHz conversion (tool, filter, dither)",
+     "the scoring command for collar 0 / no median (metrics.py hard-codes collar 50 and median 11)",
+     "no official command or scorer state for the oracle-SAD rows (sad_post_process.py:61 is commented out in the release; README never mentions it)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC2022S06",
+      "catalogue_page_sha256": "7b6de7d1c859e64ef68e754d4b2e8e33b22fdafa3989622f6dfe8e49eca5f85d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2022",
+      "name": "Second DIHARD Challenge Evaluation - Eleven Sources",
+      "non_member_fee": "$300.00",
+      "public_samples": [
+       "desc/addenda/LDC2022S06.flac",
+       "desc/addenda/LDC2022S06.lab",
+       "desc/addenda/LDC2022S06.rttm"
+      ],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2022S06"
+     },
+     {
+      "catalogue_number": "LDC2022S07",
+      "catalogue_page_sha256": "93669d3202a59c0b0f259c79ab3202400a6d0ca5f7246336c101f85e8935bf94",
+      "licence": "Second DIHARD Challenge Evaluation - SEEDLingS Agreement (For-Profit) Second DIHARD Challenge Evaluation - SEEDLingS Agreement (Non-Member) Second DIHARD Challe",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2022",
+      "name": "Second DIHARD Challenge Evaluation - SEEDLingS",
+      "non_member_fee": "$50.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$50.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2022S07"
+     }
+    ],
+    "free_agreement": "none listed; LDC2022S07 additionally requires signing the SEEDLingS agreement (for-profit or not-for-profit version)",
+    "on_this_machine": "nothing (the public sample desc/addenda/LDC2022S06.flac/.lab/.rttm has not been downloaded)",
+    "public_subset": "one catalogue sample recording only: does not cover the 194-recording condition",
+    "user_action": "Order LDC2022S06 and LDC2022S07 (or 2022 membership); run tools/combine_eval_releases.py <11-domains-dir> <seedlings-dir> <combined-dir> (README 7) to rebuild LDC2019E32. The development releases LDC2021S10/LDC2021S11 are not needed: dih2.ckpt is already adapted."
+   },
+   "classes": [
+    "L",
+    "D"
+   ],
+   "condition": "8 kHz, no median filter, oracle SAD",
+   "dataset": "DIHARD II eval",
+   "exact_files_that_unblock": "LDC2022S06 + LDC2022S07: data/single_channel/flac/*.flac (194 recordings together, paper Table II), data/single_channel/rttm, sad, uem/all.uem.",
+   "previous_primary": "F",
+   "release_expects": "Kaldi directory dihard_2019_eval (conf/..._dihard2_infer.yaml:74): wav.scp, segments, utt2spk, reco2dur at 8 kHz.",
+   "status": "BLOCKED_ACCESS",
+   "user_action": "Licence purchase; the 8 kHz conversion and oracle-SAD scoring remain undefined afterwards (class D)."
+  },
+  "lseend-a553a22e9706ae5b": {
+   "D": {
+    "official_text": [
+     "paper v2 tex:392 \"We follow the recipe presented in [horiguchi2022online] to simulate speech mixtures using Switchboard-2 (Phase I & II & III), Switchboard Cellular (Part 1 & 2), and 2004-2008 NIST Speaker Recognition Evaluation (SRE) corpora.\"",
+     "paper v2 tex:394 \"for each of the 1~8 speakers cases, another 500 mixtures are generated for test\"; Table I (tex:407-428) gives beta 2,2,5,9,13,17,21,25",
+     "repository README.md:38 \"Prepare kaldi-style data by referring to [run_prepare_shared.sh of hitachi-speech/EEND]\"",
+     "issue #4 (author): simulated mixtures follow the EEND-EDA method; train/validation/test sets are split by speaker"
+    ],
+    "undefined_items": [
+     "which 500-mixture set is the test set: conf/..._nonautoreg_infer.yaml:76 names swb_sre_cv_ns4_beta9_500 under simu_full_src, while the released example RTTM (LS-EEND/test_samples/ground_truth_4spk_mix176_rttm:1) is recording ..._simu_overlap_split_10w_wav_swb_sre_ts_ns4_beta9_500_36_mix_0000176",
+     "how the ts speaker split is made: the public generator creates only swb_sre_tr and swb_sre_cv (run_prepare_shared_eda.sh:148 and :166)",
+     "random seed of the test lists: the generator default is 777 (eend/bin/random_mixture.py:70-77) and the recipe never passes another; the authors state none",
+     "5-8 speaker settings: the public script covers (1 2 3 4) speakers with beta (2 2 5 9) only (run_prepare_shared_eda.sh:46-47)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC98S75",
+      "catalogue_page_sha256": "69ca1a8093e50ca54a8c3ceef9c040ec5ba7b9ab03ca40b92a53ffedb0248a4d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1998",
+      "name": "Switchboard-2 Phase I",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC98S75"
+     },
+     {
+      "catalogue_number": "LDC99S79",
+      "catalogue_page_sha256": "a0b3bf6222de3808be2bf1689846d456638080b2a726b3cb90edf1e4a186c472",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1999",
+      "name": "Switchboard-2 Phase II",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC99S79"
+     },
+     {
+      "catalogue_number": "LDC2002S06",
+      "catalogue_page_sha256": "655babc7e1feb46ac5277f12f1b1cc8576b420d5a9c5898c29b299fa6bc430c4",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2002",
+      "name": "Switchboard-2 Phase III Audio",
+      "non_member_fee": "$5,000.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$2,500.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2002S06"
+     },
+     {
+      "catalogue_number": "LDC2001S13",
+      "catalogue_page_sha256": "a59243e8977eb3fa95e07a67f22e551d8300385f286f4e95f01694a6d070051d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2001",
+      "name": "Switchboard Cellular Part 1 Audio",
+      "non_member_fee": "$3,500.00",
+      "public_samples": [
+       "desc/addenda/LDC2001S13.sph"
+      ],
+      "reduced_licence_fee": "$1,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2001S13"
+     },
+     {
+      "catalogue_number": "LDC2004S07",
+      "catalogue_page_sha256": "2b09560ffbf13a841036afbba1526c541e3511153ef90d82c76879c141d98a36",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2004",
+      "name": "Switchboard Cellular Part 2 Audio",
+      "non_member_fee": "$6,000.00",
+      "public_samples": [
+       "desc/addenda/LDC2004S07.wav"
+      ],
+      "reduced_licence_fee": "$3,000.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2004S07"
+     },
+     {
+      "catalogue_number": "LDC2006S44",
+      "catalogue_page_sha256": "30e95b3b5d65832fa4c5116862911a05323eccd3916a9269cd5af059c55a3b58",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2006",
+      "name": "2004 NIST Speaker Recognition Evaluation",
+      "non_member_fee": "$750.00",
+      "public_samples": [
+       "desc/addenda/LDC2006S44.wav",
+       "desc/addenda/LDC2006S44_trans.txt"
+      ],
+      "reduced_licence_fee": "$375.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2006S44"
+     },
+     {
+      "catalogue_number": "LDC2011S01",
+      "catalogue_page_sha256": "249217942dc5ff8ee822da3a2d2f9b8648c951f1c25b11fc54203df1823475f5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Training Data",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S01"
+     },
+     {
+      "catalogue_number": "LDC2011S04",
+      "catalogue_page_sha256": "0db0825e01d0b9cd3277b589373c3260a70009d9242cc990d60fbdcd78ecbd3c",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Test Data",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S04"
+     },
+     {
+      "catalogue_number": "LDC2011S09",
+      "catalogue_page_sha256": "1870edeb048e54c1429ce331e9559e962f53ef062fb5cf55d824e298f7d3eba5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Training Set",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S09"
+     },
+     {
+      "catalogue_number": "LDC2011S10",
+      "catalogue_page_sha256": "55b929ac0b68e2932f25c774787e449d3f91e1bbfeb50da4c4d5a50682e6f225",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 1",
+      "non_member_fee": "$300.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S10"
+     },
+     {
+      "catalogue_number": "LDC2012S01",
+      "catalogue_page_sha256": "91e77858a6dea6a5a40a44f3b3c05875b58523f24c5c6612b0ba407a2318d87b",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2012",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 2",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2012S01"
+     },
+     {
+      "catalogue_number": "LDC2011S05",
+      "catalogue_page_sha256": "19a5ae727a2aa0d4428aecc20c159e1bc15d3576125bcb4b4747dbf5ae49cf64",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Training Set Part 1",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S05"
+     },
+     {
+      "catalogue_number": "LDC2011S08",
+      "catalogue_page_sha256": "ef145b0c1df0326d0adf9a6a0956d5ff9d6a32775b506fa9a1b3eca33da9162a",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Test Set",
+      "non_member_fee": "$600.00",
+      "public_samples": [
+       "desc/addenda/LDC2011S08.wav"
+      ],
+      "reduced_licence_fee": "$300.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S08"
+     }
+    ],
+    "non_member_list_total_usd": 33000.0,
+    "public_inputs_also_needed": [
+     "MUSAN https://www.openslr.org/resources/17/musan.tar.gz (noise/free-sound)",
+     "simulated RIRs http://www.openslr.org/resources/26/sim_rir_8k.zip",
+     "Kaldi SAD model http://kaldi-asr.org/models/4/0004_tdnn_stats_asr_sad_1a.tar.gz",
+     "http://www.openslr.org/resources/15/speaker_list.tgz",
+     "Kaldi tools (wav-reverberate, sph2pipe, utils)"
+    ],
+    "reduced_licence_total_usd": 16500.0,
+    "statement": "The public generator needs 13 LDC corpora as speech sources (generator header lines 14-28 and local/make_sre.sh); none is on this machine.",
+    "user_action": "LDC membership for the listed member years or per-corpus orders at catalog.ldc.upenn.edu (LDC User Agreement for Non-Members); the authors state their copies come from university purchases/membership (issue #19)."
+   },
+   "R": {
+    "applies": false,
+    "hypothesis": "HYPOTHESIS: if Table III used the unmodified recipe's swb_sre_cv_ns<N>_beta<b>_500 sets, they would be regenerable after the licences. Deciding test: regenerate and compare mixture 176 / 77 with the released examples.",
+    "released_examples": {
+     "FS-EEND/example/mix_0000077.wav": "d5cd5685a0f3a941f48106cc9ec0f48547f96ffa2b5b21f4fbd84beb24c39d21",
+     "LS-EEND/test_samples/mix_0000176.wav": "092de9bfe8771585adb4957362661460d6dc4c2d4a2c4d3440ceb3fd9342d5d6"
+    },
+    "statement": "The generator itself is deterministic (seed 777; \"sox -R\" in make_mixture.py:38-39; 500 cv mixtures, 100 jobs) but it does not define the authors' ts split, so public code plus the 13 corpora regenerates the cv-named sets, not provably the paper's test sets."
+   },
+   "U": {
+    "asset": "the authors' 500-mixture test lists (.work/mixture_swb_sre_ts_ns<N>_beta<b>_500.scp) or the 8 x 500 test wav/RTTM sets",
+    "places_checked": "see places_checked: nothing found"
+   },
+   "classes": [
+    "L",
+    "D",
+    "U"
+   ],
+   "condition": "500 mixtures, 8 kHz, 0.25 s collar, median filter",
+   "dataset": "Sim8spk test",
+   "exact_files_that_unblock": "Either the authors' Kaldi test directory for this speaker count (wav.scp, segments, utt2spk, reco2dur and its 500 wav files), or the 13 LDC corpora plus the authors' mixture list for this speaker count.",
+   "previous_primary": "F",
+   "status": "BLOCKED_ASSET",
+   "test_set_name_in_release": {
+    "beta": 25,
+    "example_naming": "swb_sre_ts_ns8_beta25_500",
+    "mixtures": 500,
+    "yaml_naming": "swb_sre_cv_ns8_beta25_500"
+   },
+   "user_action": "1) Ask the authors (issue at github.com/Audio-WestlakeU/FS-EEND) for the eight test mixture lists or the split script and seed. 2) Obtain the 13 LDC corpora. Neither alone is sufficient."
+  },
+  "lseend-c47552d29e65d09c": {
+   "D": {
+    "official_text": [
+     "LS-EEND/README.md:37 \"AMI, DIHARD2 and DIHARD3 data are down-sampled to 8 kHz to align with the sampling rate of the simulated dataset.\"",
+     "paper v2 tex:468 \"the recordings in DIHARD II, DIHARD III and AMI are down-sampled to 8 kHz\"",
+     "LDC README (local copy) 3.1: all audio is 16 kHz, 16-bit mono FLAC"
+    ],
+    "undefined_items": [
+     "the 8 kHz conversion (tool, filter, dither)",
+     "the scoring command for collar 0 / no median (metrics.py hard-codes collar 50 and median 11)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC2022S14",
+      "catalogue_page_sha256": "2677814e3c565cc565a97318f060ade5d6b2bbca000e5ac4a7de888c8c428093",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2022",
+      "name": "Third DIHARD Challenge Evaluation",
+      "non_member_fee": "$300.00",
+      "public_samples": [
+       "desc/addenda/LDC2022S14.flac",
+       "desc/addenda/LDC2022S14.lab",
+       "desc/addenda/LDC2022S14.rttm"
+      ],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2022S14"
+     }
+    ],
+    "free_agreement": "none today: organisers' FAQ (dihardchallenge.github.io/dihard3/faq.html): \"DIHARD III has concluded and we are no longer able to distribute the data under the evaluation license. Both the development and evaluation sets have been made available to LDC\"",
+    "on_this_machine": "only DH_EVAL_0002 (the public catalogue sample: flac, lab, rttm); 258 recordings missing",
+    "public_subset": "the catalogue sample is one of 259 recordings: does not cover the condition; Hugging Face dataset search \"dihard\": 0",
+    "user_action": "Order LDC2022S14 (or 2022 membership). The development set LDC2022S12 is not needed: dih3.ckpt is already adapted."
+   },
+   "classes": [
+    "L",
+    "D"
+   ],
+   "condition": "8 kHz, no median filter",
+   "dataset": "DIHARD III eval",
+   "exact_files_that_unblock": "LDC2022S14: data/flac/DH_EVAL_0001.flac ... DH_EVAL_0259.flac, data/rttm/*.rttm, data/sad/*.lab, data/uem_scoring/full/all.uem (README 2; the publisher's docs/file.tbl with md5 sums is not public).",
+   "previous_primary": "F",
+   "release_expects": "Kaldi directory dihard3_eval (conf/..._dihard3_infer.yaml:74): wav.scp, segments, utt2spk, reco2dur at 8 kHz.",
+   "status": "BLOCKED_ACCESS",
+   "user_action": "Licence purchase; the 8 kHz conversion remains undefined afterwards (class D), as for AMI."
+  },
+  "lseend-d3a4fcb43f3acc8a": {
+   "D": {
+    "official_text": [
+     "paper v2 tex:392 \"We follow the recipe presented in [horiguchi2022online] to simulate speech mixtures using Switchboard-2 (Phase I & II & III), Switchboard Cellular (Part 1 & 2), and 2004-2008 NIST Speaker Recognition Evaluation (SRE) corpora.\"",
+     "paper v2 tex:394 \"for each of the 1~8 speakers cases, another 500 mixtures are generated for test\"; Table I (tex:407-428) gives beta 2,2,5,9,13,17,21,25",
+     "repository README.md:38 \"Prepare kaldi-style data by referring to [run_prepare_shared.sh of hitachi-speech/EEND]\"",
+     "issue #4 (author): simulated mixtures follow the EEND-EDA method; train/validation/test sets are split by speaker"
+    ],
+    "undefined_items": [
+     "which 500-mixture set is the test set: conf/..._nonautoreg_infer.yaml:76 names swb_sre_cv_ns4_beta9_500 under simu_full_src, while the released example RTTM (LS-EEND/test_samples/ground_truth_4spk_mix176_rttm:1) is recording ..._simu_overlap_split_10w_wav_swb_sre_ts_ns4_beta9_500_36_mix_0000176",
+     "how the ts speaker split is made: the public generator creates only swb_sre_tr and swb_sre_cv (run_prepare_shared_eda.sh:148 and :166)",
+     "random seed of the test lists: the generator default is 777 (eend/bin/random_mixture.py:70-77) and the recipe never passes another; the authors state none",
+     "5-8 speaker settings: the public script covers (1 2 3 4) speakers with beta (2 2 5 9) only (run_prepare_shared_eda.sh:46-47)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC98S75",
+      "catalogue_page_sha256": "69ca1a8093e50ca54a8c3ceef9c040ec5ba7b9ab03ca40b92a53ffedb0248a4d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1998",
+      "name": "Switchboard-2 Phase I",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC98S75"
+     },
+     {
+      "catalogue_number": "LDC99S79",
+      "catalogue_page_sha256": "a0b3bf6222de3808be2bf1689846d456638080b2a726b3cb90edf1e4a186c472",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1999",
+      "name": "Switchboard-2 Phase II",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC99S79"
+     },
+     {
+      "catalogue_number": "LDC2002S06",
+      "catalogue_page_sha256": "655babc7e1feb46ac5277f12f1b1cc8576b420d5a9c5898c29b299fa6bc430c4",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2002",
+      "name": "Switchboard-2 Phase III Audio",
+      "non_member_fee": "$5,000.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$2,500.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2002S06"
+     },
+     {
+      "catalogue_number": "LDC2001S13",
+      "catalogue_page_sha256": "a59243e8977eb3fa95e07a67f22e551d8300385f286f4e95f01694a6d070051d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2001",
+      "name": "Switchboard Cellular Part 1 Audio",
+      "non_member_fee": "$3,500.00",
+      "public_samples": [
+       "desc/addenda/LDC2001S13.sph"
+      ],
+      "reduced_licence_fee": "$1,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2001S13"
+     },
+     {
+      "catalogue_number": "LDC2004S07",
+      "catalogue_page_sha256": "2b09560ffbf13a841036afbba1526c541e3511153ef90d82c76879c141d98a36",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2004",
+      "name": "Switchboard Cellular Part 2 Audio",
+      "non_member_fee": "$6,000.00",
+      "public_samples": [
+       "desc/addenda/LDC2004S07.wav"
+      ],
+      "reduced_licence_fee": "$3,000.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2004S07"
+     },
+     {
+      "catalogue_number": "LDC2006S44",
+      "catalogue_page_sha256": "30e95b3b5d65832fa4c5116862911a05323eccd3916a9269cd5af059c55a3b58",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2006",
+      "name": "2004 NIST Speaker Recognition Evaluation",
+      "non_member_fee": "$750.00",
+      "public_samples": [
+       "desc/addenda/LDC2006S44.wav",
+       "desc/addenda/LDC2006S44_trans.txt"
+      ],
+      "reduced_licence_fee": "$375.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2006S44"
+     },
+     {
+      "catalogue_number": "LDC2011S01",
+      "catalogue_page_sha256": "249217942dc5ff8ee822da3a2d2f9b8648c951f1c25b11fc54203df1823475f5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Training Data",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S01"
+     },
+     {
+      "catalogue_number": "LDC2011S04",
+      "catalogue_page_sha256": "0db0825e01d0b9cd3277b589373c3260a70009d9242cc990d60fbdcd78ecbd3c",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Test Data",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S04"
+     },
+     {
+      "catalogue_number": "LDC2011S09",
+      "catalogue_page_sha256": "1870edeb048e54c1429ce331e9559e962f53ef062fb5cf55d824e298f7d3eba5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Training Set",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S09"
+     },
+     {
+      "catalogue_number": "LDC2011S10",
+      "catalogue_page_sha256": "55b929ac0b68e2932f25c774787e449d3f91e1bbfeb50da4c4d5a50682e6f225",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 1",
+      "non_member_fee": "$300.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S10"
+     },
+     {
+      "catalogue_number": "LDC2012S01",
+      "catalogue_page_sha256": "91e77858a6dea6a5a40a44f3b3c05875b58523f24c5c6612b0ba407a2318d87b",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2012",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 2",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2012S01"
+     },
+     {
+      "catalogue_number": "LDC2011S05",
+      "catalogue_page_sha256": "19a5ae727a2aa0d4428aecc20c159e1bc15d3576125bcb4b4747dbf5ae49cf64",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Training Set Part 1",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S05"
+     },
+     {
+      "catalogue_number": "LDC2011S08",
+      "catalogue_page_sha256": "ef145b0c1df0326d0adf9a6a0956d5ff9d6a32775b506fa9a1b3eca33da9162a",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Test Set",
+      "non_member_fee": "$600.00",
+      "public_samples": [
+       "desc/addenda/LDC2011S08.wav"
+      ],
+      "reduced_licence_fee": "$300.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S08"
+     }
+    ],
+    "non_member_list_total_usd": 33000.0,
+    "public_inputs_also_needed": [
+     "MUSAN https://www.openslr.org/resources/17/musan.tar.gz (noise/free-sound)",
+     "simulated RIRs http://www.openslr.org/resources/26/sim_rir_8k.zip",
+     "Kaldi SAD model http://kaldi-asr.org/models/4/0004_tdnn_stats_asr_sad_1a.tar.gz",
+     "http://www.openslr.org/resources/15/speaker_list.tgz",
+     "Kaldi tools (wav-reverberate, sph2pipe, utils)"
+    ],
+    "reduced_licence_total_usd": 16500.0,
+    "statement": "The public generator needs 13 LDC corpora as speech sources (generator header lines 14-28 and local/make_sre.sh); none is on this machine.",
+    "user_action": "LDC membership for the listed member years or per-corpus orders at catalog.ldc.upenn.edu (LDC User Agreement for Non-Members); the authors state their copies come from university purchases/membership (issue #19)."
+   },
+   "R": {
+    "applies": false,
+    "hypothesis": "HYPOTHESIS: if Table III used the unmodified recipe's swb_sre_cv_ns<N>_beta<b>_500 sets, they would be regenerable after the licences. Deciding test: regenerate and compare mixture 176 / 77 with the released examples.",
+    "released_examples": {
+     "FS-EEND/example/mix_0000077.wav": "d5cd5685a0f3a941f48106cc9ec0f48547f96ffa2b5b21f4fbd84beb24c39d21",
+     "LS-EEND/test_samples/mix_0000176.wav": "092de9bfe8771585adb4957362661460d6dc4c2d4a2c4d3440ceb3fd9342d5d6"
+    },
+    "statement": "The generator itself is deterministic (seed 777; \"sox -R\" in make_mixture.py:38-39; 500 cv mixtures, 100 jobs) but it does not define the authors' ts split, so public code plus the 13 corpora regenerates the cv-named sets, not provably the paper's test sets."
+   },
+   "U": {
+    "asset": "the authors' 500-mixture test lists (.work/mixture_swb_sre_ts_ns<N>_beta<b>_500.scp) or the 8 x 500 test wav/RTTM sets",
+    "places_checked": "see places_checked: nothing found"
+   },
+   "classes": [
+    "L",
+    "D",
+    "U"
+   ],
+   "condition": "500 mixtures, 8 kHz, 0.25 s collar, median filter",
+   "dataset": "Sim6spk test",
+   "exact_files_that_unblock": "Either the authors' Kaldi test directory for this speaker count (wav.scp, segments, utt2spk, reco2dur and its 500 wav files), or the 13 LDC corpora plus the authors' mixture list for this speaker count.",
+   "previous_primary": "F",
+   "status": "BLOCKED_ASSET",
+   "test_set_name_in_release": {
+    "beta": 17,
+    "example_naming": "swb_sre_ts_ns6_beta17_500",
+    "mixtures": 500,
+    "yaml_naming": "swb_sre_cv_ns6_beta17_500"
+   },
+   "user_action": "1) Ask the authors (issue at github.com/Audio-WestlakeU/FS-EEND) for the eight test mixture lists or the split script and seed. 2) Obtain the 13 LDC corpora. Neither alone is sufficient."
+  },
+  "lseend-ea6f19f0f79005c3": {
+   "D": {
+    "official_text": [
+     "LS-EEND/README.md:37 \"AMI, DIHARD2 and DIHARD3 data are down-sampled to 8 kHz to align with the sampling rate of the simulated dataset.\"",
+     "paper v2 tex:468 \"the recordings in DIHARD II, DIHARD III and AMI are down-sampled to 8 kHz\"",
+     "LDC README (local copy) 3.1: all audio is 16 kHz, 16-bit mono FLAC"
+    ],
+    "undefined_items": [
+     "the 8 kHz conversion (tool, filter, dither)",
+     "the scoring command for collar 0 / no median (metrics.py hard-codes collar 50 and median 11)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC2022S06",
+      "catalogue_page_sha256": "7b6de7d1c859e64ef68e754d4b2e8e33b22fdafa3989622f6dfe8e49eca5f85d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2022",
+      "name": "Second DIHARD Challenge Evaluation - Eleven Sources",
+      "non_member_fee": "$300.00",
+      "public_samples": [
+       "desc/addenda/LDC2022S06.flac",
+       "desc/addenda/LDC2022S06.lab",
+       "desc/addenda/LDC2022S06.rttm"
+      ],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2022S06"
+     },
+     {
+      "catalogue_number": "LDC2022S07",
+      "catalogue_page_sha256": "93669d3202a59c0b0f259c79ab3202400a6d0ca5f7246336c101f85e8935bf94",
+      "licence": "Second DIHARD Challenge Evaluation - SEEDLingS Agreement (For-Profit) Second DIHARD Challenge Evaluation - SEEDLingS Agreement (Non-Member) Second DIHARD Challe",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2022",
+      "name": "Second DIHARD Challenge Evaluation - SEEDLingS",
+      "non_member_fee": "$50.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$50.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2022S07"
+     }
+    ],
+    "free_agreement": "none listed; LDC2022S07 additionally requires signing the SEEDLingS agreement (for-profit or not-for-profit version)",
+    "on_this_machine": "nothing (the public sample desc/addenda/LDC2022S06.flac/.lab/.rttm has not been downloaded)",
+    "public_subset": "one catalogue sample recording only: does not cover the 194-recording condition",
+    "user_action": "Order LDC2022S06 and LDC2022S07 (or 2022 membership); run tools/combine_eval_releases.py <11-domains-dir> <seedlings-dir> <combined-dir> (README 7) to rebuild LDC2019E32. The development releases LDC2021S10/LDC2021S11 are not needed: dih2.ckpt is already adapted."
+   },
+   "classes": [
+    "L",
+    "D"
+   ],
+   "condition": "8 kHz, no median filter",
+   "dataset": "DIHARD II eval",
+   "exact_files_that_unblock": "LDC2022S06 + LDC2022S07: data/single_channel/flac/*.flac (194 recordings together, paper Table II), data/single_channel/rttm, sad, uem/all.uem.",
+   "previous_primary": "F",
+   "release_expects": "Kaldi directory dihard_2019_eval (conf/..._dihard2_infer.yaml:74): wav.scp, segments, utt2spk, reco2dur at 8 kHz.",
+   "status": "BLOCKED_ACCESS",
+   "user_action": "Licence purchase; the 8 kHz conversion remains undefined afterwards (class D)."
+  },
+  "lseend-ebb09f06bb6df542": {
+   "D": {
+    "official_text": [
+     "paper v2 tex:392 \"We follow the recipe presented in [horiguchi2022online] to simulate speech mixtures using Switchboard-2 (Phase I & II & III), Switchboard Cellular (Part 1 & 2), and 2004-2008 NIST Speaker Recognition Evaluation (SRE) corpora.\"",
+     "paper v2 tex:394 \"for each of the 1~8 speakers cases, another 500 mixtures are generated for test\"; Table I (tex:407-428) gives beta 2,2,5,9,13,17,21,25",
+     "repository README.md:38 \"Prepare kaldi-style data by referring to [run_prepare_shared.sh of hitachi-speech/EEND]\"",
+     "issue #4 (author): simulated mixtures follow the EEND-EDA method; train/validation/test sets are split by speaker"
+    ],
+    "undefined_items": [
+     "which 500-mixture set is the test set: conf/..._nonautoreg_infer.yaml:76 names swb_sre_cv_ns4_beta9_500 under simu_full_src, while the released example RTTM (LS-EEND/test_samples/ground_truth_4spk_mix176_rttm:1) is recording ..._simu_overlap_split_10w_wav_swb_sre_ts_ns4_beta9_500_36_mix_0000176",
+     "how the ts speaker split is made: the public generator creates only swb_sre_tr and swb_sre_cv (run_prepare_shared_eda.sh:148 and :166)",
+     "random seed of the test lists: the generator default is 777 (eend/bin/random_mixture.py:70-77) and the recipe never passes another; the authors state none",
+     "5-8 speaker settings: the public script covers (1 2 3 4) speakers with beta (2 2 5 9) only (run_prepare_shared_eda.sh:46-47)"
+    ]
+   },
+   "L": {
+    "corpora": [
+     {
+      "catalogue_number": "LDC98S75",
+      "catalogue_page_sha256": "69ca1a8093e50ca54a8c3ceef9c040ec5ba7b9ab03ca40b92a53ffedb0248a4d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1998",
+      "name": "Switchboard-2 Phase I",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC98S75"
+     },
+     {
+      "catalogue_number": "LDC99S79",
+      "catalogue_page_sha256": "a0b3bf6222de3808be2bf1689846d456638080b2a726b3cb90edf1e4a186c472",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "1999",
+      "name": "Switchboard-2 Phase II",
+      "non_member_fee": "$7,500.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$3,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC99S79"
+     },
+     {
+      "catalogue_number": "LDC2002S06",
+      "catalogue_page_sha256": "655babc7e1feb46ac5277f12f1b1cc8576b420d5a9c5898c29b299fa6bc430c4",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2002",
+      "name": "Switchboard-2 Phase III Audio",
+      "non_member_fee": "$5,000.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$2,500.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2002S06"
+     },
+     {
+      "catalogue_number": "LDC2001S13",
+      "catalogue_page_sha256": "a59243e8977eb3fa95e07a67f22e551d8300385f286f4e95f01694a6d070051d",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2001",
+      "name": "Switchboard Cellular Part 1 Audio",
+      "non_member_fee": "$3,500.00",
+      "public_samples": [
+       "desc/addenda/LDC2001S13.sph"
+      ],
+      "reduced_licence_fee": "$1,750.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2001S13"
+     },
+     {
+      "catalogue_number": "LDC2004S07",
+      "catalogue_page_sha256": "2b09560ffbf13a841036afbba1526c541e3511153ef90d82c76879c141d98a36",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2004",
+      "name": "Switchboard Cellular Part 2 Audio",
+      "non_member_fee": "$6,000.00",
+      "public_samples": [
+       "desc/addenda/LDC2004S07.wav"
+      ],
+      "reduced_licence_fee": "$3,000.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2004S07"
+     },
+     {
+      "catalogue_number": "LDC2006S44",
+      "catalogue_page_sha256": "30e95b3b5d65832fa4c5116862911a05323eccd3916a9269cd5af059c55a3b58",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2006",
+      "name": "2004 NIST Speaker Recognition Evaluation",
+      "non_member_fee": "$750.00",
+      "public_samples": [
+       "desc/addenda/LDC2006S44.wav",
+       "desc/addenda/LDC2006S44_trans.txt"
+      ],
+      "reduced_licence_fee": "$375.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2006S44"
+     },
+     {
+      "catalogue_number": "LDC2011S01",
+      "catalogue_page_sha256": "249217942dc5ff8ee822da3a2d2f9b8648c951f1c25b11fc54203df1823475f5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Training Data",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S01"
+     },
+     {
+      "catalogue_number": "LDC2011S04",
+      "catalogue_page_sha256": "0db0825e01d0b9cd3277b589373c3260a70009d9242cc990d60fbdcd78ecbd3c",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2005 NIST Speaker Recognition Evaluation Test Data",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S04"
+     },
+     {
+      "catalogue_number": "LDC2011S09",
+      "catalogue_page_sha256": "1870edeb048e54c1429ce331e9559e962f53ef062fb5cf55d824e298f7d3eba5",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Training Set",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S09"
+     },
+     {
+      "catalogue_number": "LDC2011S10",
+      "catalogue_page_sha256": "55b929ac0b68e2932f25c774787e449d3f91e1bbfeb50da4c4d5a50682e6f225",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 1",
+      "non_member_fee": "$300.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$150.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S10"
+     },
+     {
+      "catalogue_number": "LDC2012S01",
+      "catalogue_page_sha256": "91e77858a6dea6a5a40a44f3b3c05875b58523f24c5c6612b0ba407a2318d87b",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2012",
+      "name": "2006 NIST Speaker Recognition Evaluation Test Set Part 2",
+      "non_member_fee": "$350.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$175.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2012S01"
+     },
+     {
+      "catalogue_number": "LDC2011S05",
+      "catalogue_page_sha256": "19a5ae727a2aa0d4428aecc20c159e1bc15d3576125bcb4b4747dbf5ae49cf64",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Training Set Part 1",
+      "non_member_fee": "$400.00",
+      "public_samples": [],
+      "reduced_licence_fee": "$200.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S05"
+     },
+     {
+      "catalogue_number": "LDC2011S08",
+      "catalogue_page_sha256": "ef145b0c1df0326d0adf9a6a0956d5ff9d6a32775b506fa9a1b3eca33da9162a",
+      "licence": "LDC User Agreement for Non-Members",
+      "licensor": "Linguistic Data Consortium (University of Pennsylvania)",
+      "member_fee": "$0.00",
+      "member_year": "2011",
+      "name": "2008 NIST Speaker Recognition Evaluation Test Set",
+      "non_member_fee": "$600.00",
+      "public_samples": [
+       "desc/addenda/LDC2011S08.wav"
+      ],
+      "reduced_licence_fee": "$300.00",
+      "url": "https://catalog.ldc.upenn.edu/LDC2011S08"
+     }
+    ],
+    "non_member_list_total_usd": 33000.0,
+    "public_inputs_also_needed": [
+     "MUSAN https://www.openslr.org/resources/17/musan.tar.gz (noise/free-sound)",
+     "simulated RIRs http://www.openslr.org/resources/26/sim_rir_8k.zip",
+     "Kaldi SAD model http://kaldi-asr.org/models/4/0004_tdnn_stats_asr_sad_1a.tar.gz",
+     "http://www.openslr.org/resources/15/speaker_list.tgz",
+     "Kaldi tools (wav-reverberate, sph2pipe, utils)"
+    ],
+    "reduced_licence_total_usd": 16500.0,
+    "statement": "The public generator needs 13 LDC corpora as speech sources (generator header lines 14-28 and local/make_sre.sh); none is on this machine.",
+    "user_action": "LDC membership for the listed member years or per-corpus orders at catalog.ldc.upenn.edu (LDC User Agreement for Non-Members); the authors state their copies come from university purchases/membership (issue #19)."
+   },
+   "R": {
+    "applies": false,
+    "hypothesis": "HYPOTHESIS: if Table III used the unmodified recipe's swb_sre_cv_ns<N>_beta<b>_500 sets, they would be regenerable after the licences. Deciding test: regenerate and compare mixture 176 / 77 with the released examples.",
+    "released_examples": {
+     "FS-EEND/example/mix_0000077.wav": "d5cd5685a0f3a941f48106cc9ec0f48547f96ffa2b5b21f4fbd84beb24c39d21",
+     "LS-EEND/test_samples/mix_0000176.wav": "092de9bfe8771585adb4957362661460d6dc4c2d4a2c4d3440ceb3fd9342d5d6"
+    },
+    "statement": "The generator itself is deterministic (seed 777; \"sox -R\" in make_mixture.py:38-39; 500 cv mixtures, 100 jobs) but it does not define the authors' ts split, so public code plus the 13 corpora regenerates the cv-named sets, not provably the paper's test sets."
+   },
+   "U": {
+    "asset": "the authors' 500-mixture test lists (.work/mixture_swb_sre_ts_ns<N>_beta<b>_500.scp) or the 8 x 500 test wav/RTTM sets",
+    "places_checked": "see places_checked: nothing found"
+   },
+   "classes": [
+    "L",
+    "D",
+    "U"
+   ],
+   "condition": "500 mixtures, 8 kHz, 0.25 s collar, median filter",
+   "dataset": "Sim4spk test",
+   "exact_files_that_unblock": "Either the authors' Kaldi test directory for this speaker count (wav.scp, segments, utt2spk, reco2dur and its 500 wav files), or the 13 LDC corpora plus the authors' mixture list for this speaker count.",
+   "previous_primary": "F",
+   "status": "BLOCKED_ASSET",
+   "test_set_name_in_release": {
+    "beta": 9,
+    "example_naming": "swb_sre_ts_ns4_beta9_500",
+    "mixtures": 500,
+    "yaml_naming": "swb_sre_cv_ns4_beta9_500"
+   },
+   "user_action": "1) Ask the authors (issue at github.com/Audio-WestlakeU/FS-EEND) for the eight test mixture lists or the split script and seed. 2) Obtain the 13 LDC corpora. Neither alone is sufficient."
+  }
+ },
+ "inputs_sha256": {
+  "audit_classification_csv": "daaa77e04a3b12194fb432e44415401ffb52383e6bd8c49f99021b3760717b74",
+  "earlier_captures": {
+   "catalog.txt": "13cbdac37628d85678f3d6d92ccbd443049ad9b84ca2ce32fec817094acd4a8c",
+   "dihard_faq.txt": "45e3fe7d6fbdb94e1f1514e03aef2947933b109a7794676523dc8569be721c36",
+   "documents.txt": "4a222d4179663883e846a7c6dff9a0dac095d6e5635263f43d52c785476f1d8f",
+   "kaldi.txt": "1753f4a86832d901b23facde98d3b34bb81e04860cbe70efbf123917d090c118",
+   "sample.sph": "daead728d71633daefa7dba5805859300183cc471606e43d1571951e176809c5"
+  },
+  "earlier_search": {
+   "hf_datasets_FS_EEND_.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "hf_datasets_LS_EEND_.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "hf_datasets_author_Audio-WestlakeU.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "hf_datasets_author_AudioWestlakeU.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "hf_datasets_author_DiLiangWU.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "hf_datasets_ls_eend_.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "hf_datasets_lseend_.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "hf_models_FS_EEND_.json": "ae8ee075d033ff1b26d1d111c38d8aaee7373499032be336a46d190daa9dea57",
+   "hf_models_LS_EEND_.json": "47d92dfbd903d5fcd1b4b1a40e3c128a5c6cc3d4d652da80484f48dbfcf652e0",
+   "hf_models_author_Audio-WestlakeU.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "hf_models_author_AudioWestlakeU.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "hf_models_author_DiLiangWU.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "hf_models_ls_eend_.json": "47d92dfbd903d5fcd1b4b1a40e3c128a5c6cc3d4d652da80484f48dbfcf652e0",
+   "hf_models_lseend_.json": "47d92dfbd903d5fcd1b4b1a40e3c128a5c6cc3d4d652da80484f48dbfcf652e0",
+   "zenodo.json": "a1b4ab1c5f88f3f6d9e4edb5df681e8f07228cb3a14817ee3bc570db428016bb"
+  },
+  "github_api": {
+   "author_repos.json": "2e39ce9296876c8a2412f13b4b4721b55e4b2ae6c0d3a3ccd947bb9577d19467",
+   "eend_issues_search.json": "df34d5b2561f5d46192c6aee657dbc8f618831063b2149962075e56f6181d603",
+   "forks.json": "a7c4c64a9c16ce90020d4d8a50193ec739461c1aed6a07a41f2ca4dc8402f0a8",
+   "issues_8_kHz_.json": "a56340665a66de522159e94fdb6435000a48c63bbf31ee00d3c38fc013946cfe",
+   "issues_8k_.json": "82ae50061c000210d2e98baf8d8488a7d877ac5df442e178433c16ba8bb4aeab",
+   "issues_AMI_.json": "00ceec9da19c9e786e6eac546fdc325c1ba6aefaea0f615f3107910da14936cc",
+   "issues________.json": "c9938edecb99d754b2d039ac9eec320a94c769b6a6417921e2dcbef9e2fe01a0",
+   "issues___________.json": "b94db56930b9519ccb749393914e7c6ac1149f3df4c5289747beb6d26ee3dbb7",
+   "issues_downsample_.json": "c9938edecb99d754b2d039ac9eec320a94c769b6a6417921e2dcbef9e2fe01a0",
+   "issues_ffmpeg_.json": "c9938edecb99d754b2d039ac9eec320a94c769b6a6417921e2dcbef9e2fe01a0",
+   "issues_resample_.json": "c9938edecb99d754b2d039ac9eec320a94c769b6a6417921e2dcbef9e2fe01a0",
+   "issues_seed_.json": "c9938edecb99d754b2d039ac9eec320a94c769b6a6417921e2dcbef9e2fe01a0",
+   "issues_sox_.json": "c9938edecb99d754b2d039ac9eec320a94c769b6a6417921e2dcbef9e2fe01a0",
+   "issues_test_set_.json": "ca978a43f5c2a9366f40877a10a6793026ce0a2be1f3ab4ae8c18cf90090c827",
+   "org_repos.json": "b7d0b93952078e03f5928dfed5ccdebcb7b18eff87d91ba86a03a2fded3b3af6",
+   "releases.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "tags.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "github_issues": {
+   "comments_12.json": "47e40b7544f771ee1ea756b210466d3418bd7c85813a87cc97de2b9b9200136e",
+   "comments_13.json": "d0e2f3faacc8be35e3566affd94b313e928b88371d85c6df09d0490e57040d86",
+   "comments_14.json": "e3cfcd3ebf95d15fefcb8aacec6d170ef3cf459128afb350f2761b428ddab868",
+   "comments_16.json": "85596935a636f17d6d2529a39657d889a09b3cbe914202a73fa0112f9b3f6349",
+   "comments_17.json": "6b89c38dbf3e26dcaa0d9de54770c1d2116b27a47092b23b7778647fd393cbd1",
+   "comments_18.json": "40453a0af46c6f4bbc17ba0de68c8156e01011f54566da0fedd45677aa221ed8",
+   "comments_19.json": "9b0045171e0408f6e288b82ffe9f75f72d84cf47be8fe9661029d4e219b8b73c",
+   "comments_22.json": "177f483367deb2d1057cab7951ffc7703f88938e809ee9fa0d20698407d1697e",
+   "comments_23.json": "5604a8878d3f9d92fce2542cc7ecb41cddb50aa6020e44b6b86d6698e42e905a",
+   "comments_24.json": "ee64001c43a0fa7ccdcc701fbb1985ab30a8883094b9cd14cfdd4b6aa83dfeea",
+   "comments_25.json": "7d746530d5a28147e2759285dd4bbf5818f8c3079c2146065619facc20f34767",
+   "comments_27.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "comments_29.json": "4a9f2d4b3548f67cf1b79a84f69f733e7adfb707b4a6c3922e0e13c384f9df8c",
+   "comments_30.json": "e3b9357b2865d18e157cf5ee54f5048e1b5a43b62b09e7855fb6bc20db69f054",
+   "comments_31.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "comments_4.json": "11d6be31d770df096437193ecb2d43d9b762c076cc7faba084998c7e2be29417",
+   "comments_5.json": "b68903450e3c0a3bce18aecec69949bd00bbf0d8583ff5871f62d24ac07fd382",
+   "comments_7.json": "2620956e799d6d10b0410dee86549ab8681913a081d526d8af7aeb5ff3d098c6",
+   "comments_8.json": "f8fbd4a6f10f03abf5caf73292d9f65de6da002700dbb0d55b4b4ae08911caa3",
+   "comments_9.json": "a78e97d1269c9f98c09931802daab231f7c6a4379c3339bf44f86edf7c6bdc2f",
+   "issue_12.json": "929eb4dcac73307f7f273ea2051e869844f6585289c2d2dc45131e62c6019342",
+   "issue_13.json": "d54b4e81512109a906b402b188a8fea4b700ee95df2028e5e82e6828827df521",
+   "issue_14.json": "324904f197aa45d778c2c7817d29c554a32fa6701e7b8a82b7bb5f00e056cbef",
+   "issue_16.json": "0a85cbf32564352df4d29e383a28687c4eb9d7e1b39c2e4811a85e3ec5efc6a0",
+   "issue_17.json": "347a7fdd969e4d17d16a90a2398096b02d7ada08aeb5ec95c26ac7b1c95607b7",
+   "issue_18.json": "94c29fc0bf4503f8a66e0e4f9e952a25ccad5205c9a2661138feeae359708609",
+   "issue_19.json": "fbdfd2196246682f8382527bcb919de9dae48422a601950559ebf5fd8bd9e8bc",
+   "issue_22.json": "db5905626b66dda7fd4fa37a45bca48890529d23b9f20d728db90ba451520665",
+   "issue_23.json": "c61a8335d8677119965588a9eab02293c4bb00fb1a3fcde2d1b72ed610d39783",
+   "issue_24.json": "a2f69ab6c61a26e5bc5979425c34fff083a0a9412771e1a6f351988a7fcd9f02",
+   "issue_25.json": "406a7204047039285f6f19ba3e79adc2b623f8b447d4d3f952821d8559db5420",
+   "issue_27.json": "b9120806d7e8391f3c091b4ce189f32784fc24d8db04c64ab2009344dbc2d5ea",
+   "issue_29.json": "36583cb6177550a8f44a9429fdc8cc5bf8aa341bb6043c263079f7e3c77d95d5",
+   "issue_30.json": "acfe0730e5f734fd5b915227a6bde5f458c47b944c23ba9fff5497613c23136b",
+   "issue_31.json": "306e0f877cf4fe2952c275b43e251e1f0dfeb290ff3e8eaef6ec704b0be8b659",
+   "issue_4.json": "81dcb13ae7dab2e8b28f3f868fef7d0eb273b8292a297b5774d86ca268e47aab",
+   "issue_5.json": "1f5f912b9200f1b1e2f72eeba9c6019a2f4a71bca0858a4582eb16712a16019a",
+   "issue_7.json": "7368a422c2e2b3b03fa56a854424f11d5b85476210df97cdd427a4db6413e11f",
+   "issue_8.json": "10767d1c6662277f296d0aa15f3d047a6115a626ed7367802eb1b90202cb999f",
+   "issue_9.json": "6ef2703fc7d4752eca1b0e4d3875538ba0a8390ad29834c3196a8803e1bc769a"
+  },
+  "huggingface_and_openreview": {
+   "ds_callhome_.json": "bc6be76839563e73f83bd49aeedba02fb382a091dc9086f023483a20d5488e14",
+   "ds_dihard_.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "ds_eend_.json": "ed05a5ff15a20a51e5eda0d61dadedde70a1fbe1fbdf55f514dccf76ea970318",
+   "ds_nist_sre_.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "ds_simulated_mixtures_diarization_.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "ds_sre2000_.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "ds_swb_sre_.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "ds_switchboard_.json": "1f50ee0b706479e44b1cfb44d0d3f274b30e26de6156c6608f47d134ba41f900",
+   "openreview.json": "9730301ab19aaee201ff5835a614a2468e1118d181dfc847be07e481ba64e0b5"
+  },
+  "instructions": "d8d911fd00ac9e19d7d3fadbdaed15db55e5ba87dc7d10d5364019752b6ff322",
+  "ldc_catalogue_pages": {
+   "LDC2001S13": "a59243e8977eb3fa95e07a67f22e551d8300385f286f4e95f01694a6d070051d",
+   "LDC2001S97": "4f2ed441ebdc50dd53a0296a135abb0b24f2b30eb388f6a775f68911b4f93969",
+   "LDC2002S06": "655babc7e1feb46ac5277f12f1b1cc8576b420d5a9c5898c29b299fa6bc430c4",
+   "LDC2004S07": "2b09560ffbf13a841036afbba1526c541e3511153ef90d82c76879c141d98a36",
+   "LDC2006S44": "30e95b3b5d65832fa4c5116862911a05323eccd3916a9269cd5af059c55a3b58",
+   "LDC2011S01": "249217942dc5ff8ee822da3a2d2f9b8648c951f1c25b11fc54203df1823475f5",
+   "LDC2011S04": "0db0825e01d0b9cd3277b589373c3260a70009d9242cc990d60fbdcd78ecbd3c",
+   "LDC2011S05": "19a5ae727a2aa0d4428aecc20c159e1bc15d3576125bcb4b4747dbf5ae49cf64",
+   "LDC2011S08": "ef145b0c1df0326d0adf9a6a0956d5ff9d6a32775b506fa9a1b3eca33da9162a",
+   "LDC2011S09": "1870edeb048e54c1429ce331e9559e962f53ef062fb5cf55d824e298f7d3eba5",
+   "LDC2011S10": "55b929ac0b68e2932f25c774787e449d3f91e1bbfeb50da4c4d5a50682e6f225",
+   "LDC2012S01": "91e77858a6dea6a5a40a44f3b3c05875b58523f24c5c6612b0ba407a2318d87b",
+   "LDC2021S10": "08f8a2378554400d188bdea6885ab8f8e5ca0af9d79ca440f1ae438b28455fd6",
+   "LDC2021S11": "18775cc361385b957929d144bff548cb2e66a8d04fd543979dc952c104d2223f",
+   "LDC2022S06": "7b6de7d1c859e64ef68e754d4b2e8e33b22fdafa3989622f6dfe8e49eca5f85d",
+   "LDC2022S07": "93669d3202a59c0b0f259c79ab3202400a6d0ca5f7246336c101f85e8935bf94",
+   "LDC2022S12": "5fe1f884b2a01c6ecab47447e0c23cc66142cf9f4ad98d61f548260a9a91855f",
+   "LDC2022S14": "2677814e3c565cc565a97318f060ade5d6b2bbca000e5ac4a7de888c8c428093",
+   "LDC98S75": "69ca1a8093e50ca54a8c3ceef9c040ec5ba7b9ab03ca40b92a53ffedb0248a4d",
+   "LDC99S79": "a0b3bf6222de3808be2bf1689846d456638080b2a726b3cb90edf1e4a186c472"
+  },
+  "ldc_docs": {
+   "LDC2001S97_index.html": "4a222d4179663883e846a7c6dff9a0dac095d6e5635263f43d52c785476f1d8f",
+   "LDC2022S06_index.html": "5cd70ad2fd390dd4b51f2e2e0589514ec2cad8b5a7153095b7d9ecdf8d0e37b5",
+   "LDC2022S07_index.html": "15ee59caede8ae55bb20264bd5bb45db7eb6fb69fe03fc489f0ae8b5825cb036",
+   "LDC2022S14_index.html": "a07d8a952862c80bd2cfffd2abcd8109757b8b99bd3a6ab17d893298a8d3c5d2"
+  },
+  "local_callhome": {
+   "candidate-distributions.json": "812e4bb414848a1c3c1685daae86a037767de6ffee0adce4ed298f145b48d5ed",
+   "origin.json": "b4d7245285d19cb6a3252d1d7dbd6341c418d719bbd3441a29fd2f3277b342df",
+   "part2.rttm": "44274d79183355ae7a9779bb1d40b8d0b343a0b9c28a551c3c95c4f5e04a9ab5",
+   "part2.txt": "8779d4c540ec2ab98a972a188e12740eebee838dfa81450ffd97e11571ebcca3",
+   "speakers.txt": "1348831bbb95ac2d172f0d1c092a02d7e15881a51847058edb07987e7d37d977",
+   "sre2000-key.tar.gz": "03ba95bc068ae57f0bde4f8a0f20ce655bedf34a1a259d6120a326c285e2982e"
+  },
+  "local_ldc_readmes": {
+   "LDC2022S06/README.txt": "34523e4d6bc2897040376016204007677b70542535dad8a799719ed340c1c4cb",
+   "LDC2022S07/README.txt": "201eb6a767acfa7bed0cc7a4924725e4d22a7010937c45237b3fa053cef99d08",
+   "LDC2022S14/README.txt": "22a6bc2ded0c33afe075d081e1c7f129a9bd009eb97118460cd98571172a776f"
+  },
+  "machine_search": "b8bba06b2c7c97a0a226ed64704cce24902f5ba91898e487aa343454747f2ec7",
+  "official_blobs": {
+   "FS-EEND/README.md": "428588231b79aa1f436d8b2aa50a6e83de55a9fa360a618a1fab6973d32bce5e",
+   "LS-EEND/README.md": "1135885d0c3d95bee191622ea87c7eb8bb85f88ed3b39bb9c005f0c0a764032b",
+   "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml": "295ab26e48b679bef4865a6dd67ce6c25361818dc622cdd529a3c17321e31ec4",
+   "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_callhome_infer.yaml": "2206dfa3b88781a122b1f4d848cc76bdc579e0d6c0c7575c8408e240576e9153",
+   "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_dihard2_infer.yaml": "c798b057fc32f362a2195a7ac8a833f3b04a446ebdc369948fdc442acf30b03e",
+   "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_dihard3_infer.yaml": "bfc21b1d9f822e931d3bedf280d6547631d2d01bea69438d348696fb18b66540",
+   "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_infer.yaml": "eca2b3276a19c9fa3bfb38c647d8b709c008a0ca466d93443600e9af478f022f",
+   "LS-EEND/datasets/kaldi_data.py": "55d76e63dea1fd29cb5fcfd39802544fd5661f6aeb5eb4d02f17ea9ce47f0b46",
+   "LS-EEND/test_samples/ground_truth_4spk_mix176_rttm": "7d6ab53e600e0f3581024e64580821d4e3ede047ef5202cbd36556450c158bc0",
+   "README.md": "faaa2fe1b9741748f5376bd8ebc66a4b65cc384b14239b2eb9abe2f1eedadc3a"
+  },
+  "paper": {
+   "arxiv_2106_10654_main_tex": "dd1a1bbd646da5566237f4c4767d624919ca6662163c66e31bf6c55f54ea990f",
+   "arxiv_2410_06670v1_tex": "efb7e5ebd13c764882e9e1ce48f58e7362fb4a2a0254d38770ba6605c9a20c27",
+   "arxiv_2410_06670v2_tex": "51b9a85aca850580f3994daa6d951a397fae55b12f069f90f7793dfaf4edd0d7"
+  },
+  "project_evidence": {
+   "evidence/ACCESS.md": "40d073f521c117e0d2c226f9452f76c14396631e74dddd30f0027ae8dd96c4dd",
+   "evidence/inputs/audit-official-vs-pipeline-lseend.json": "542eaf08ba1a8a5b138abf395ffbe35ee864859b87a2c32ad795215a6dfeccc4",
+   "evidence/inputs/lseend-oracle-sad-official-scorer.json": "f1145abc4517469e8ed6bcbc250b850b517e400113d28aa4e07842aff64d2ee7",
+   "evidence/inputs/lseend-simulation-source-recipe.json": "145c343d8b401b6c4c2409c5fcf01bc748cf5595328f4d7752708971b18f4fb5",
+   "locks/dihard-catalog.json": "dccab2bc778bd12478a70bae7402c4cbd06c4ba5077297b98f2fcf794e359747"
+  },
+  "scripts": {
+   "build_audit.py": "3a7a1f75bc4f9e67964416537770114614dd0a05f2dd31734fdf6356b5193bda",
+   "build_blocked_reaudit.py": "1b07729408e14ada6f57aef11ea3b9600309476a92f2483367936a9f7cc43c9d",
+   "build_evidence.py": "5a3bbac03573dcebed41ad8c55cc56df430308c80a7bd7efcebb0195d444811c",
+   "rescore_official.py": "4f6f482584f6c253cec17aafeb05f5dac0b59ed32ae26da5d4d7eaeb0f0001c5",
+   "scorer_crosscheck.py": "cf050acd5972d74c01cb98eba65ce3f648347c8ae118803c5c5b72bf771d724b",
+   "unmodified_tree_check.py": "a645819c67ac4e6f6adc2c42d8646fb20f71b19f7f65faa276c0e689ec942940"
+  },
+  "status_levels_csv": "6dc26662dfff0271b5a9304ef7a553d5439d7a71b9016cd1bd38c9c8be6711ab"
+ },
+ "machine_search": {
+  "audio_or_archive_hits": [
+   "~/speech-official-XyMSS1/src/hitachi-eend-data-recipe/egs/mini_librispeech/v1/musan_bgnoise.tar.gz",
+   "~/speech-official-XyMSS1/src/lseend-paper/FS-EEND/example/mix_0000077.wav",
+   "~/speech-official-XyMSS1/src/lseend-paper/FS-EEND/test_samples/mix_0000176.wav",
+   "~/speech-official-XyMSS1/src/lseend/FS-EEND/example/mix_0000077.wav",
+   "~/speech-official-XyMSS1/src/lseend/FS-EEND/test_samples/mix_0000176.wav",
+   "~/speech-official-XyMSS1/src/lseend/LS-EEND/test_samples/mix_0000176.wav",
+   "~/speech-official-XyMSS1/data/dihard-catalog/desc/addenda/LDC2022S14.flac",
+   "~/speech-official-XyMSS1/outputs/nemo-dihard3-sample-1.04/DH_EVAL_0002.flac",
+   "~/speech-official-XyMSS1/outputs/nemo-dihard3-sample-30.4/DH_EVAL_0002.flac",
+   "~/speech-official-XyMSS1/outputs/community-benchmark-dihard3-sample/protocol/audio/DH_EVAL_0002.flac",
+   "~/speech-official-XyMSS1/outputs/nemo-dihard3-sample-0.64/DH_EVAL_0002.flac",
+   "~/speech-official-XyMSS1/outputs/nemo-dihard3-sample-0.32/DH_EVAL_0002.flac",
+   "~/proj/multi-speaker/own/baseline/evidence/inputs/callhome/sre2000-key.tar.gz",
+   "~/baseline-backup-20261125-zHoBz4/relocated-original/vendor/eend_simulation/egs/mini_librispeech/v1/musan_bgnoise.tar.gz",
+   "~/baseline-backup-20261125-zHoBz4/relocated-original/vendor/ls_eend/FS-EEND/example/mix_0000077.wav",
+   "~/baseline-backup-20261125-zHoBz4/relocated-original/vendor/ls_eend/FS-EEND/test_samples/mix_0000176.wav",
+   "~/baseline-backup-20261125-zHoBz4/relocated-original/vendor/ls_eend/LS-EEND/test_samples/mix_0000176.wav",
+   "~/baseline-backup-20261125-zHoBz4/snapshot/vendor/eend_simulation/egs/mini_librispeech/v1/musan_bgnoise.tar.gz",
+   "~/baseline-backup-20261125-zHoBz4/snapshot/vendor/ls_eend/FS-EEND/example/mix_0000077.wav",
+   "~/baseline-backup-20261125-zHoBz4/snapshot/vendor/ls_eend/FS-EEND/test_samples/mix_0000176.wav",
+   "~/baseline-backup-20261125-zHoBz4/snapshot/vendor/ls_eend/LS-EEND/test_samples/mix_0000176.wav",
+   "~/baseline-build-20261125-id5jN1/upstream/lseend/FS-EEND/example/mix_0000077.wav",
+   "~/baseline-build-20261125-id5jN1/upstream/lseend/FS-EEND/test_samples/mix_0000176.wav",
+   "~/baseline-build-20261125-id5jN1/upstream/lseend/LS-EEND/test_samples/mix_0000176.wav"
+  ],
+  "name_hits": 243,
+  "note": "find reported exit status 1 (some directories unreadable); first run was capped at 400 lines by ICSI *.sph files, second run without the generic *.sph pattern is the one counted; ICSI is a different corpus",
+  "root": "/home/yereum"
+ },
+ "places_checked": [
+  "Official repository Audio-WestlakeU/FS-EEND: 0 releases, 0 tags, single branch main, 208 commits; `git log --all --diff-filter=D --name-only` lists 14 deleted paths (pyc files, make_rttm.py, model.pdf, visualize, two renamed scripts), none is a data list or audio",
+  "Repository tree at adcdde13: the only audio/label files are FS-EEND/example/mix_0000077.wav + rttm_0000077 and {FS,LS}-EEND/test_samples/mix_0000176.wav + RTTMs; README links five Google Drive checkpoints, no data",
+  "All 31 issues of the repository (GitHub search): 0 hits for resample, sox, ffmpeg, downsample, seed and the Chinese terms for (re/down)sampling; issue #4 (author, 2023-10-23/26): mixtures follow the EEND-EDA simulation, train/validation/test sets split by speaker; issue #7 (author, 2023-12-18) asks a user how AMI was prepared; issue #19: data are LDC purchases/membership; issue #27 (request for data) closed without release",
+  "arXiv 2410.06670 v1 and v2 source archives: TeX, bbl, bib and figures only, no ancillary files; cited EEND-EDA paper 2106.10654 source read",
+  "Hugging Face API: authors Audio-WestlakeU, AudioWestlakeU, DiLiangWU have 0 model and 0 dataset repositories (so no revisions to list); dataset search dihard, sre2000, \"nist sre\", swb_sre: 0 results; callhome: 23 results, none is LDC2001S97 (talkbank/callhome is the gated TalkBank release of full conversations)",
+  "GitHub organisation Audio-WestlakeU: 34 repositories, FS-EEND is the only diarization one; first author account DiLiangWU: 1 repository (fork EEND_PyTorch, last push 2022-01-18)",
+  "Official data generator hitachi-speech/EEND at b851eecd (local clone): egs/ holds callhome and mini_librispeech only, 0 files mention AMI; issue search (seed, test set, swb_sre_cv, beta): 2 unrelated issues",
+  "Zenodo API: 0 records; OpenReview API: one DBLP import record (CoRR 2024, pdf = arXiv v1), no supplementary material; Crossref record of the journal DOI: no related data DOI",
+  "LDC catalogue pages (linked in the paper footnotes and named in the generator) for 20 catalogue numbers and their public documentation folders: fees, member years, licences, samples; docs/<id>/file.tbl is not public (HTTP 404)",
+  "This machine: read-only name search of /home/yereum (catalogue numbers, callhome, dihard, DH_*, sre, swbd/switchboard, swb_sre, musan, sim_rir, mix_00*), including ~/baseline-backup-20261125-zHoBz4, ~/baseline-build-20261125-id5jN1 and proj/multi-speaker/own/data: 243 name hits, no corpus audio"
+ ],
+ "scope": "Re-audit of the 14 non-passing LS-EEND conditions under the six classes of BLOCKED_REAUDIT.md (U, L, P, N, D, R). No inference, no GPU.",
+ "simulation_generator": {
+  "commit": "b851eecd8d7a966487ed3e4ff934a1581a73cc9e",
+  "files": {
+   "eend/bin/make_mixture.py": "7a96b86fd78c01b14da8850bb4e6212e16967b37bb063974c479ae6eec7285c1",
+   "eend/bin/random_mixture.py": "34a7998e48732d56aef3c29cfd018c1dd78050dd1688d8b1342836b406fb8db9",
+   "egs/callhome/v1/local/make_callhome.sh": "bee431604dec212bf4611470c15e8f6c0aa45195e3db2444126004f7f484136f",
+   "egs/callhome/v1/local/make_sre.sh": "ad809dcd0ab67db4af727074cdfce4c3d31bc19af7d42fc972577a258a60abc3",
+   "egs/callhome/v1/run_prepare_shared.sh": "81facad1ffb7bdd9c52c96ef02a28ffa16cfde20bd7aef3cb30a7989178bed13",
+   "egs/callhome/v1/run_prepare_shared_eda.sh": "29df48286cd0c239ff62634c33ea09785cac24c02d487f14819a0829a0ee9b78"
+  },
+  "parameters": {
+   "beta": [
+    2,
+    2,
+    5,
+    9
+   ],
+   "cv_mixtures": 500,
+   "jobs": 100,
+   "noise_snrs": "5:10:15:20",
+   "rate": 8000,
+   "reverberation_probability": 0.5,
+   "seed_default": 777,
+   "speakers": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "splits": [
+    "swb_sre_tr",
+    "swb_sre_cv"
+   ],
+   "utterances_per_speaker": [
+    10,
+    20
+   ]
+  },
+  "repository": "https://github.com/hitachi-speech/EEND"
+ },
+ "unblockable_now": {
+  "class_P_N_R_that_unblocks_a_condition": [],
+  "statement": "No public asset unblocks any of the 14 conditions. Public pieces exist only as samples or metadata: DH_EVAL_0002 (local), the LDC2022S06 sample triple, sre2000-key.tar.gz (local), MUSAN, sim_rir_8k and the generator code."
+ }
+}

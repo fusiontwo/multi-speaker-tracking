@@ -26,7 +26,8 @@ parser.add_argument('--group-size',type=int,default=32)
 parser.add_argument('--diarization',type=Path)
 parser.add_argument('--checkpoint-speaker-batches',action='store_true',help='Save verified native prediction batches inside each environment and recording group.')
 parser.add_argument('--whole-benchmark-lease',action='store_true',help='Run the remaining groups consecutively on the same GPU lease.')
-parser.add_argument('--gpu-lock',type=Path,default=root/'large-gpu.lock')
+parser.add_argument('--gpu-lock',type=Path,default=Path(os.environ.get('DICOW_GPU_LOCK') or root/'large-gpu.lock'),
+                    help='GPU lease file. DICOW_GPU_LOCK names a second lease so that two memory-bounded decodes can share the GPU.')
 parser.add_argument('--while-process',action='append',type=int,default=[],help='Return 75 at a group boundary if any named colocated job ends.')
 args=parser.parse_args()
 assert args.group_size>0
@@ -62,6 +63,13 @@ if (dest/'cutsets.json').exists() and 'batch_order' not in json.loads((dest/'cut
 elif dest.name.endswith('-native'):
     legacy=dest.with_name(dest.name.removesuffix('-native'))
 dest.mkdir(parents=True,exist_ok=True)
+# evidence/inputs/dicow-group-size-pilot.json: recordings per process change neither the speaker batches nor the tokens.
+# A run that has already started keeps the grouping it recorded.
+override=os.environ.get('DICOW_GROUP_SIZE' if args.expected>160 else 'DICOW_SESSION_GROUP_SIZE')
+if override:
+    started=dest/'cutsets.json'
+    args.group_size=json.loads(started.read_bytes())['group_size'] if started.exists() else int(override)
+    assert args.group_size>0
 writer_lock=(dest/'.decode.lock').open('a')
 fcntl.flock(writer_lock,fcntl.LOCK_EX)
 identity={'ref':file_sha(args.reference),'diar':file_sha(args.diarization) if hyps else None,'group_size':args.group_size,

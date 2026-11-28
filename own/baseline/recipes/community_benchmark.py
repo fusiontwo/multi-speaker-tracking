@@ -36,7 +36,7 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def inputs(mode):
+def inputs(mode, alimeeting_channel=None, ava_excerpts=False):
     data = ROOT / 'data'
     if mode in ('sdm', 'ihm'):
         protocol = ROOT / 'src/pyami'
@@ -73,7 +73,13 @@ def inputs(mode):
         ref = ROOT / 'src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AliMeeting/rttm'
         manifest = read(data/mode/'manifest.json')
         for r in manifest['files']:
-            if r['channels'] == 8:
+            if r['channels'] == 8 and alimeeting_channel is not None:
+                # The original eight-channel recording; database.yml selects the channel, as for AISHELL-4.
+                audio = data/'alimeeting-far-8ch'/(Path(r['file']).stem+'.wav')
+                with sf.SoundFile(audio) as source:
+                    assert source.channels == 8 and source.frames == r['frames'] and source.samplerate == 16000 and source.subtype=='PCM_16'
+                yield audio.stem, audio, r['original_wav_sha256'], ref, None
+            elif r['channels'] == 8:
                 audio = data/mode/r['file']
                 selected_sha = r.get('selected_pcm_sha256')
                 if selected_sha is None:
@@ -91,10 +97,13 @@ def inputs(mode):
                 yield audio.stem, audio, digest(audio), ref, None
     else:
         folder = data/'ava-avd/fixed-window' if mode == 'ava' else data/'diarization-benchmarks'/mode
+        if mode == 'ava' and ava_excerpts:
+            folder = data/'ava-avd/benchmark-excerpts'
         for r in read(folder/'manifest.json'):
             ref = Path(r['ref'])
             assert digest(ref) == r['reference_sha256']
-            yield r['uid'], Path(r['file']), r['sha256'], ref, None
+            # The benchmark excerpts are scored on [0, 300] s; nine of them are a few milliseconds longer.
+            yield r['uid'], Path(r['file']), r['sha256'], ref, Path(r['uem']) if 'uem' in r else None
 
 
 def main():
@@ -107,6 +116,12 @@ def main():
     p.add_argument('--pilot-uri', help='select a specific recording for a pilot')
     p.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')
     p.add_argument('--microphone1-wav', action='store_true', help='decode AISHELL channel one into a seekable PCM file')
+    p.add_argument('--alimeeting-channel', type=int, choices=range(8),
+                   help='zero-based channel of the original eight-channel AliMeeting recordings, passed to the benchmark through '
+                        'the database.yml channel key (evidence/inputs/community-benchmark-protocol-first-divergence.json: index 1)')
+    p.add_argument('--ava-excerpts', action='store_true',
+                   help='AVA-AVD excerpts cut from the original videos by container timestamps (data/ava-avd/benchmark-excerpts, '
+                        'evidence/inputs/ava-avd-benchmark-excerpts.json) instead of the sample-index windows')
     p.add_argument('--alimeeting-tier-names', action='store_true',
                    help='use the published Far TextGrid conversion with original speaker names')
     p.add_argument('--run-lock-fd',type=int,help=argparse.SUPPRESS)
@@ -117,6 +132,10 @@ def main():
         p.error('--microphone1-wav requires aishell4')
     if args.alimeeting_tier_names and args.mode != 'alimeeting':
         p.error('--alimeeting-tier-names requires alimeeting')
+    if args.alimeeting_channel is not None and args.mode != 'alimeeting':
+        p.error('--alimeeting-channel requires alimeeting')
+    if args.ava_excerpts and args.mode != 'ava':
+        p.error('--ava-excerpts requires ava')
     if args.pilot_uri and not args.pilot:
         p.error('--pilot-uri requires --pilot')
     if args.resume_interrupted and (args.mode not in ('alimeeting','voxconverse') or args.record_native_details is False):
@@ -136,6 +155,10 @@ def main():
                 assert saved.get('record_native_details')
             if args.mode == 'aishell4':
                 assert saved['audio_channel'] == 0
+            if args.mode == 'alimeeting':
+                assert saved.get('audio_channel') == args.alimeeting_channel
+            if args.mode == 'ava':
+                assert saved.get('ava_excerpts', False) == args.ava_excerpts
             return
         if args.record_native_details is None:
             args.record_native_details = True
@@ -168,7 +191,7 @@ def run(args,dest,scratch):
     folder = dest/'protocol'
     (folder/'audio').mkdir(parents=True)
     (folder/'truth').mkdir()
-    rows = list(inputs(args.mode))
+    rows = list(inputs(args.mode, args.alimeeting_channel, args.ava_excerpts))
     assert len(rows) == len({r[0] for r in rows}) == COUNTS[args.mode]
     if args.pilot_uri:
         rows = [r for r in rows if r[0] == args.pilot_uri]
@@ -202,6 +225,8 @@ def run(args,dest,scratch):
             regions.append(uem.read_text().rstrip()+'\n')
         records.append(dict(uri=uid, source=str(audio), input_sha256=sha,
                             reference_sha256=digest(folder/'truth'/(uid+'.rttm'))))
+        if args.mode == 'alimeeting' and args.alimeeting_channel is not None:
+            records[-1]['audio_channel'] = args.alimeeting_channel
         if args.mode == 'aishell4':
             records[-1]['audio_channel'] = 0
             if args.microphone1_wav:
@@ -214,6 +239,8 @@ def run(args,dest,scratch):
     test = dict(uri='test.lst', annotation='truth/{uri}.rttm', annotated='test.uem')
     if args.mode == 'aishell4':
         test['channel'] = 0  # AISHELL.SpeakerDiarization.Benchmark uses microphone 1.
+    if args.mode == 'alimeeting' and args.alimeeting_channel is not None:
+        test['channel'] = args.alimeeting_channel  # AliMeeting.SpeakerDiarization.Benchmark reads channel index 1.
     registry.write_text(yaml.safe_dump(dict(Databases={db:str(folder/'audio/{uri}.*')},
         Protocols={db:{'SpeakerDiarization':{'Benchmark':{'test':test}}}}), sort_keys=False))
     # Include the exact source used to score the unrounded Annotation.
@@ -236,6 +263,10 @@ def run(args,dest,scratch):
     if args.mode == 'aishell4':
         config['audio_channel'] = test['channel']
         config['seekable_microphone1'] = args.microphone1_wav
+    if args.mode == 'alimeeting' and args.alimeeting_channel is not None:
+        config['audio_channel'] = test['channel']
+    if args.ava_excerpts:
+        config['ava_excerpts'] = True
     (dest/'command.json').write_text(json.dumps([sys.executable,*sys.argv],indent=2)+'\n')
     (dest/'protocol.json').write_text(json.dumps(config,indent=2)+'\n')
     if fraction := os.environ.get('COMMUNITY_GPU_FRACTION'):

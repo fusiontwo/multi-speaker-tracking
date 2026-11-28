@@ -3,6 +3,7 @@ import argparse
 import fcntl
 import gzip
 import json
+from pathlib import Path
 import os
 import subprocess
 import time
@@ -28,7 +29,8 @@ for key in args.datasets:
     if args.pinned_runtime:
         installation=json.loads((environment.parent/'runtime.json').read_bytes())
         assert installation['torch']==installation['torchaudio']=='2.10.0+cu128'
-        assert installation['python']==str(python) and installation['cuda']=='12.8'
+        # same interpreter: the runtime folder may be reached through the /dev/shm symlink (tools/relocate_shm.py)
+        assert Path(installation['python']).resolve()==Path(python).resolve() and installation['cuda']=='12.8'
     folder.mkdir(exist_ok=True)
     cuts=roster(manifest)
     assert len(cuts)==spec['cuts']==len({c['id'] for c in cuts})

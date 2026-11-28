@@ -24,6 +24,8 @@ parser.add_argument('--preload',action='store_true',help='use the Community-1 mo
 parser.add_argument('--compare-first',type=Path,help='require first preloaded recording RTTM to match the filename-based run')
 parser.add_argument('--inference-only',action='store_true',help='generate DiCoW masks without assigning a standalone diarization score')
 parser.add_argument('--resume', action='store_true', help='verify completed inputs and RTTMs before continuing an interrupted run')
+parser.add_argument('--sox-repeatable', action='store_true', help='AISHELL-4 only: add the documented SoX -R flag so the dither of the mono conversion has a fixed seed')
+parser.add_argument('--share-identical-mono', type=Path, help='AISHELL-4 only: hard-link the lossless mono file of this earlier run when the newly converted PCM has the same SHA-256')
 args = parser.parse_args()
 base = Path(__file__).resolve().parents[1]
 root = (base / '.artifacts').resolve()
@@ -50,11 +52,13 @@ with (args.output.parent/('.'+args.output.name+'.start.lock')).open('a') as star
             raise
         print('Another process owns this run', args.output, flush=True)
         sys.exit(os.EX_TEMPFAIL)
-    if args.resume:
+    # a run from before command.json was recorded (diarizen-gpu-batch4-sdm) may only be verified, never extended
+    legacy = args.resume and not command_path.is_file() and (args.output / 'recordings.json').is_file()
+    if args.resume and not legacy:
         previous = json.loads(command_path.read_text())
         if previous[0] != command[0] or previous[2:] != command[2:] or Path(previous[1]).resolve() != Path(command[1]).resolve():
             raise ValueError(f'The requested run differs from the command saved in {command_path}')
-    else:
+    elif not legacy:  # a legacy run gets no command.json: its original command was never recorded
         command_path.write_text(json.dumps(command, indent=2) + '\n')
 def sha(path):
     with path.open('rb') as stream:
@@ -150,7 +154,8 @@ elif args.mode in ('aishell4','alimeeting'):
                 with sf.SoundFile(raw) as src,sf.SoundFile(original,'w',16000,8,subtype='PCM_16') as out:
                     assert src.channels==8 and src.samplerate==16000 and src.subtype=='PCM_16'
                     for block in src.blocks(blocksize=65536,dtype='int16'):out.write(block)
-                subprocess.run([sox,str(original),'-c','1',str(mono)],env=env,check=True)
+                sox_flags=['-R'] if args.sox_repeatable else []
+                subprocess.run([sox,*sox_flags,str(original),'-c','1',str(mono)],env=env,check=True)
                 with sf.SoundFile(mono) as src,sf.SoundFile(path,'w',16000,1,subtype='PCM_16') as out:
                     for block in src.blocks(blocksize=65536,dtype='int16'):out.write(block)
                 with sf.SoundFile(mono) as src,sf.SoundFile(path) as restored:
@@ -158,8 +163,15 @@ elif args.mode in ('aishell4','alimeeting'):
                     for a,b in zip(src.blocks(blocksize=65536,dtype='int16'),restored.blocks(blocksize=65536,dtype='int16')):
                         assert np.array_equal(a,b)
                 wave_hash=sha(mono)
+                if args.share_identical_mono:
+                    earlier={r['uri']:r for r in map(json.loads,(args.share_identical_mono/'preprocessing.jsonl').read_text().splitlines())}.get(uri)
+                    twin=args.share_identical_mono/(uri+'.flac')
+                    if earlier and earlier['mono_wav_sha256']==wave_hash and sha(twin)==earlier['lossless_sha256']:
+                        # Same PCM from an independent conversion: keep one lossless copy on the nearly full disk.
+                        path.unlink()
+                        os.link(twin,path)
                 with (args.output/'preprocessing.jsonl').open('a') as log:
-                    log.write(json.dumps(dict(uri=uri,sox=sox,command=['sox','original.wav','-c','1','mono.wav'],
+                    log.write(json.dumps(dict(uri=uri,sox=sox,command=['sox',*sox_flags,'original.wav','-c','1','mono.wav'],
                                               source_sha256=hashlib.sha256(raw.read_bytes()).hexdigest(),mono_wav_sha256=wave_hash,
                                               lossless_sha256=hashlib.sha256(path.read_bytes()).hexdigest()))+'\n')
         inputs.append((uri,path))
@@ -182,6 +194,8 @@ for uri, path in inputs:
         assert sha(path) == completed[uri]['input_sha256']
         assert sha(args.output / (uri + '.rttm')) == completed[uri]['output_sha256']
         continue
+    if 'legacy' in globals() and legacy:
+        raise RuntimeError(f'{args.output} has no command.json: it can be verified but not extended ({uri} is missing)')
     colocated = os.environ.get('DIARIZEN_WHILE_PROCESS')
     if colocated and not Path(f'/proc/{int(colocated)}').is_dir():
         print('Colocated process finished. Verified recordings have been saved.',flush=True)

@@ -4,12 +4,16 @@
   python -m recover16 run [--date D]         nightly entry point (systemd timer 01:00, and at boot to resume)
   python -m recover16 check                  silent: list speakers, 3 s of UMA-16 idle levels
   python -m recover16 probe                  AUDIBLE: every speaker plays a short sweep + noise
+  python -m recover16 restore DIR            rebuild the original capture WAVs of every WavPack chunk under DIR
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import shutil
+import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -107,8 +111,51 @@ def episode(nd, label, prog, cond, ring, probe_id):
 def catch_up():
     """Finish every night whose end-of-night processing was interrupted (e.g. by a reboot after 08:00)."""
     for n in CFG["nights"]:
-        if (night_dir(n) / "episodes").exists() and not (night_dir(n) / "manifest.json").exists():
-            finish(night_dir(n), json.loads((DATA / "programs" / n["source"] / "program.json").read_text()))
+        nd = night_dir(n)
+        if (nd / "episodes").exists() and not (nd / "manifest.json").exists():
+            finish(nd, json.loads((DATA / "programs" / n["source"] / "program.json").read_text()))
+        elif any(nd.glob("episodes/*/uma16*.wav")):
+            archive(nd)
+
+
+def archive(nd):
+    """Replace every capture chunk of a finished night by a lossless WavPack copy (about half the size). A WAV is
+    deleted only once header + decoded samples reproduce its SHA-256 in manifest.json."""
+    files = {k: v["files"] for k, v in json.loads((nd / "manifest.json").read_text())["episodes"].items()}
+
+    def one(w):
+        tmp = w.with_suffix(".wv.part")
+        try:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(w), "-c:a", "wavpack", "-compression_level", "3",
+                            "-f", "wv", str(tmp)], check=True)
+            h = hashlib.sha256(rig.wav_header((w.stat().st_size - 44) // (4 * rig.N_MIC)))
+            for b in rig.samples(tmp):
+                h.update(b)
+            if h.hexdigest() != files.get(w.parent.name, {}).get(w.name):
+                raise RuntimeError("the copy does not reproduce the manifest SHA-256")
+            tmp.rename(w.with_suffix(".wv"))
+            w.unlink()
+            return True
+        except Exception as e:  # noqa: BLE001 - keep the WAV; retried at the next catch-up
+            tmp.unlink(missing_ok=True)
+            log(nd, f"{w.parent.name}/{w.name} not archived, WAV kept: {e!r}")
+            return False
+
+    wavs = sorted(nd.glob("episodes/*/uma16*.wav"))
+    with ThreadPoolExecutor(4) as ex:
+        log(nd, f"{sum(ex.map(one, wavs))}/{len(wavs)} capture chunks archived as lossless WavPack")
+
+
+def restore(d):
+    """Rebuild the original capture WAV (byte-identical: check it against manifest.json) of every .wv under d."""
+    for wv in sorted(Path(d).rglob("uma16*.wv")):
+        with open(wv.with_suffix(".wav"), "xb") as f:
+            f.seek(44)
+            for b in rig.samples(wv):
+                f.write(b)
+            n = f.tell() - 44
+            f.seek(0)
+            f.write(rig.wav_header(n // (4 * rig.N_MIC)))
 
 
 def finish(nd, prog, with_features=True):
@@ -130,6 +177,7 @@ def finish(nd, prog, with_features=True):
         qc.summary(nd)
         report()
         log(nd, "features, manifest.json, SUMMARY.md and data/REPORT.md written")
+        archive(nd)
 
 
 def report():
@@ -254,7 +302,8 @@ def check():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["build", "run", "check", "probe"])
+    ap.add_argument("cmd", choices=["build", "run", "check", "probe", "restore"])
+    ap.add_argument("dir", nargs="?", help="restore: a night or episode directory")
     ap.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
     a = ap.parse_args()
     if a.cmd == "probe":
@@ -262,7 +311,7 @@ def main():
         d.mkdir(parents=True)
         do_probe(d, CFG["s01_uma_az_deg"])
     else:
-        {"build": build, "run": lambda: run(a.date), "check": check}[a.cmd]()
+        {"build": build, "run": lambda: run(a.date), "check": check, "restore": lambda: restore(a.dir)}[a.cmd]()
 
 
 if __name__ == "__main__":

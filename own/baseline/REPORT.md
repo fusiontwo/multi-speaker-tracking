@@ -8,18 +8,18 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [모든 스냅샷의 실행 기록 색인](evidence/execution-members.json) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-**전체 149개 조건에서 23개(15.44%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +3개입니다. Community-1 3개, DiariZen 8개, DiCoW 4개, Nemotron 8개. 전체 분할에서 지표를 하나 이상 측정한 조건은 64개, 두 환경에서 모든 지표를 측정한 조건은 57개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 64개 측정, 57개 독립 측정, 23개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
+**전체 149개 조건에서 49개(32.89%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +29개입니다. Community-1 7개, DiariZen 13개, DiCoW 12개, Nemotron 11개, LS-EEND 3개, Dixtral 3개. 전체 분할에서 지표를 하나 이상 측정한 조건은 78개, 두 환경에서 모든 지표를 측정한 조건은 63개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 78개 측정, 63개 독립 측정, 49개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
 
 | Model | Total | Measured | Independent | PASS | Published | Reproduced | Delta | Status |
 |---|---:|---:|---:|---:|---|---|---|---|
-| pyannote Community-1 | 12 | 8 | 7 | 3 | AMI SDM DER (%) 19.9 | 19.90861 / 19.90861 | +0.00861 / +0.00861 | PARTIALLY_REPRODUCED |
-| DiariZen | 16 | 14 | 12 | 8 | AMI SDM 2-overlap DER (%) 14 | 13.98722 / 13.98722 | -0.01278 / -0.01278 | PARTIALLY_REPRODUCED |
-| DiCoW v3.3 Turbo | 20 | 4 | 4 | 4 | AMI IHM oracle tcpWER (%) 11 | 10.98303 / 10.98303 | -0.01697 / -0.01697 | PARTIALLY_REPRODUCED |
-| NVIDIA Nemotron 3 Diarization | 32 | 24 | 24 | 8 | AMI MHM 30.4 s DER (%) 9.25 | 9.25659 / 9.25659 | +0.00659 / +0.00659 | PARTIALLY_REPRODUCED |
-| LS-EEND | 17 | 4 | 4 | 0 | AMI 시험 DER (%) 20.76 | 21.21262 / 21.21262 | +0.45262 / +0.45262 | NOT_REPRODUCED |
+| pyannote Community-1 | 12 | 8 | 8 | 7 | AMI SDM DER (%) 19.9 | 19.90861 / 19.90861 | +0.00861 / +0.00861 | PARTIALLY_REPRODUCED |
+| DiariZen | 16 | 14 | 14 | 13 | AMI SDM 2-overlap DER (%) 14 | 13.98722 / 13.98722 | -0.01278 / -0.01278 | PARTIALLY_REPRODUCED |
+| DiCoW v3.3 Turbo | 20 | 13 | 12 | 12 | AMI IHM oracle tcpWER (%) 11 | 10.98303 / 10.98303 | -0.01697 / -0.01697 | PARTIALLY_REPRODUCED |
+| NVIDIA Nemotron 3 Diarization | 32 | 24 | 17 | 11 | AMI MHM 30.4 s DER (%) 9.25 | 9.20002 / 9.24068 | -0.04998 / -0.00932 | PARTIALLY_REPRODUCED |
+| LS-EEND | 17 | 4 | 4 | 3 | AMI 시험 DER (%) 20.76 | 20.73583 / 20.73583 | -0.02417 / -0.02417 | PARTIALLY_REPRODUCED |
 | MOSS-Transcribe-Diarize | 5 | 3 | 2 | 0 | Movies CER · cpCER (%) 6.36 · 12.76 | 8.18927 · 15.85579 / 8.18927 · 15.85579 | +1.82927 · +3.09579 / +1.82927 · +3.09579 | NOT_REPRODUCED |
-| SPATEX | 12 | 5 | 3 | 0 | 교정된 생성 규칙, 배치 8, matched SI-SNRi (dB) 14.23 | 14.23104 / 14.24194 | +0.00104 / +0.01194 | BLOCKED |
-| Dixtral (QA) | 10 | 2 | 1 | 0 | NSF-QA 요약 ROUGE-L 41.4 | 38.27549 / — | -3.12451 / — | NOT_REPRODUCED |
+| SPATEX | 12 | 6 | 3 | 0 | 교정된 생성 규칙, 배치 8, matched SI-SNRi (dB) 14.23 | 14.23104 / 14.24194 | +0.00104 / +0.01194 | BLOCKED |
+| Dixtral (QA) | 10 | 6 | 3 | 3 | NSF-QA 요약 ROUGE-L 41.4 | 38.27549 / — | -3.12451 / — | PARTIALLY_REPRODUCED |
 | PhaseCoder | 7 | 0 | 0 | 0 | LOCATA 실측 마이크 좌표, 31건 진단 MAE (°) · Acc@10 (%) 7.44 · 86.96 | 7.92927 · 84.92725 / 7.92927 · 84.92725 | +0.48927 · -2.03275 / +0.48927 · -2.03275 | BLOCKED |
 | ArrayDPS | 18 | 0 | 0 | 0 | Table 2, 4마이크 분리 SI-SDR (dB) 15.8 | — / — | — / — | NOT_REPRODUCED |
 
@@ -360,8 +360,8 @@ Figure 2의 방향 단서 오차 실험은 저자가 공개한 부호별 표를 
 | 5° | 출력과 정답의 방향 차이 (°) | 2.32244 | 2.57668 | +0.25424 | 2.57659 | +0.25415 |
 | 10° | SI-SNRi (dB) | 9.11932 | 대기 | — | 9.34199 | +0.22266 |
 | 10° | 출력과 정답의 방향 차이 (°) | 3.14672 | 대기 | — | 3.45207 | +0.30535 |
-| 15° | SI-SNRi (dB) | 4.69989 | 대기 | — | 대기 | — |
-| 15° | 출력과 정답의 방향 차이 (°) | 4.88679 | 대기 | — | 대기 | — |
+| 15° | SI-SNRi (dB) | 4.69989 | 대기 | — | 4.89654 | +0.19664 |
+| 15° | 출력과 정답의 방향 차이 (°) | 4.88679 | 대기 | — | 5.21765 | +0.33086 |
 <!-- /spatex-figure2 -->
 
 **PhaseCoder.** LOCATA 정적 원음 31개에서는 두 환경의 확률 29,298개가 일치했습니다. 한 화자만 발화한 326구간에서 두 분할에 같은 비중을 주면 논문 부록 B의 마이크 8개 중심에서 계산한 MAE 8.13639°(논문 7.44°, +0.69639°), Acc@10 84.74206%(논문 86.96%, −2.21794%p)였습니다. 이동 원음 8개에서도 확률 28,234개가 일치했고, 발화·위치가 유효한 466구간에서 마이크 중심으로 고친 MAE는 12.48009°(논문 9.85°, +2.63009°)였습니다. 추적 장치 기준점으로 계산한 수정 전 값은 12.58482°였습니다. [이동 음원 8건의 좌표 수정 전후 대조](evidence/inputs/phase-task3-centroid.json) RSL2019 시험 원음 80개의 확률 1,332,432개도 두 실행에서 같았습니다. RSL2019 개발 분할의 첫 원음을 별도 설치 환경에서 직접 가져와 추론한 결과 10프레임의 확률값 380개가 일치했습니다. 전체 개발 분할의 원음 추론은 계속 진행 중입니다. 논문에 사용한 발화 마스크와 다화자 처리 규칙은 미확인입니다. [개발 원음 한 건의 독립 대조](evidence/inputs/phase-rsl-dev-independent-pilot.json) · [정적 LOCATA](evidence/inputs/phase-locata-independent.json) · [이동 LOCATA](evidence/inputs/phase-locata-task3-independent.json) · [RSL2019 마스크별 오차](evidence/diagnostic-results.csv)

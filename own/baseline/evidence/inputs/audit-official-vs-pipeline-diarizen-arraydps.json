@@ -1,0 +1,1954 @@
+{
+ "arraydps": {
+  "q1_official_command": [
+   {
+    "evidence": ".artifacts/src/arraydps/README.md:10,25-64",
+    "statement": "One command is published, for SMS-WSJ test_eval92 with 2 speakers and 3 microphones: python separate.py --diffusion_model_type 'anechoic' --config_path 'conf/conf_libritts_unet1d_attention_8k.yaml' --architecture 'unet_1d_att' --checkpoint 'model_ckpt.pt' --root_dir <SMS-WSJ> --num_speakers 2 --reverb 1 --n_channels 3 --num_steps 400 --max_trials 5 --snr_stop 35 --max_trials2 5 --snr_stop2 14 --max_trials3 5 --snr_stop3 10 --sigma_max 0.8 --rho 10 --schurn 30 --xi 2.0 --n_fft 512 --hop_length 128 --lambda_reg 0.002 --n_frames_past 13 --n_frames_future 0 --fcp_epsilon 0.001 --ref_loss_weight 0.3 --ref_loss_snr_threshold 20 --ref_loss_max_step 200 --use_warm_initialization 1 --warm_initialization_rescale 1 --warm_initialization_sigma 0.057 --initialized_filter_step 100 --save_dir ./separation_outputs --n_samples 1332 --blind 1 --start_sample 0. Setup: Python 3.8, PyTorch 1.11.",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/arraydps/separate.py:36-58,156-163,191-197; grep -ri 'pesq|stoi|si_sdr|bss_eval' over the tree: no match",
+    "statement": "Evaluation is part of the same command and is limited to one number per trial: batch_SDR_torch on microphone 1 and the mixture reconstruction SNR, written to sdr_mix_snr.csv together with the virtual-source WAVs. The release contains no code for SI-SDR, PESQ, eSTOI or BSS-Eval SDR and none for the paper's mean-of-five / Max / ML aggregation.",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/arraydps/separate.py:406-411; src/dataset_sms_wsj.py:16-17,34-41",
+    "statement": "No command, loader or configuration exists for Spatialized WSJ0-2Mix / WSJ0-3Mix (Tables 2, 4, 5, 7): separate.py instantiates only SMSWSJDataset, which reads test_eval92 and exactly two sources. Table 6 (six microphones) corresponds to --n_channels 6 of the same loader but is not written anywhere in the release.",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/arraydps/src/sampler_spatial_v1_reverb_iva_8kHz.py:14; src/FCP.py (only class FCP_V1, line 133); patches/arraydps-sampler-import.patch",
+    "statement": "As released the command stops at import: the sampler imports FCP_V2, which src/FCP.py does not define.",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/arraydps/separate.py:313,316,381-384,179-187; conf/conf_libritts_unet1d_attention_8k.yaml:191",
+    "statement": "Inside the released command: --schurn is parsed but never copied into the SDE (the YAML value Schurn: 5 applies); sigma_min is the argparse default 0.0001 (not passed in the README); the trial loop can stop before five trials when the SDR computed against the ground truth reaches --snr_stop.",
+    "type": "FACT"
+   },
+   {
+    "evidence": "evidence/ARRAYDPS.md (sections on Appendix C.2 / C.3); patches/arraydps-paper-equations.patch",
+    "statement": "Project record (paper text not re-read in this audit): Appendix C.3 of the paper states hop 64, final noise level 1e-6, churn 30 and reference guidance 1.3, where the README command gives hop 128, 1e-4, effective churn 5 and 0.3; Appendix C.2 equations 57-58 normalise the two gradients separately, where the release adds the losses and normalises once.",
+    "type": "FACT"
+   }
+  ],
+  "q2_our_command": {
+   "progress": [
+    {
+     "complete_five_draw_mixtures": 16,
+     "completed_trials": 83,
+     "environment": "primary",
+     "median_seconds_per_trial": 43.400759814000594,
+     "table": 2
+    },
+    {
+     "complete_five_draw_mixtures": 22,
+     "completed_trials": 112,
+     "environment": "independent",
+     "median_seconds_per_trial": 43.58120787449991,
+     "table": 2
+    },
+    {
+     "complete_five_draw_mixtures": 2,
+     "completed_trials": 11,
+     "environment": "primary",
+     "median_seconds_per_trial": 49.54578560299706,
+     "table": 4
+    },
+    {
+     "complete_five_draw_mixtures": 0,
+     "completed_trials": 1,
+     "environment": "independent",
+     "median_seconds_per_trial": 39.07048885800032,
+     "table": 4
+    },
+    {
+     "complete_five_draw_mixtures": 1,
+     "completed_trials": 7,
+     "environment": "primary",
+     "median_seconds_per_trial": 145.42184172400448,
+     "table": 5
+    },
+    {
+     "complete_five_draw_mixtures": 0,
+     "completed_trials": 1,
+     "environment": "independent",
+     "median_seconds_per_trial": 48.04539772999851,
+     "table": 5
+    },
+    {
+     "complete_five_draw_mixtures": 1,
+     "completed_trials": 6,
+     "environment": "primary",
+     "median_seconds_per_trial": 155.546250293497,
+     "table": 7
+    },
+    {
+     "complete_five_draw_mixtures": 0,
+     "completed_trials": 0,
+     "environment": "independent",
+     "median_seconds_per_trial": null,
+     "table": 7
+    }
+   ],
+   "progress_total_trials": 221,
+   "scored_runs": {
+    "evidence": "master_evaluation.csv (18 conditions, empty scores); evidence/status-levels.csv",
+    "statement": "None. No condition has a full-split score in either installation.",
+    "type": "FACT"
+   },
+   "sms_wsj": {
+    "evidence": "recipes/arraydps_full.sh; evidence/ARRAYDPS.md",
+    "statement": "recipes/arraydps_full.sh runs the README command with identical arguments (only --checkpoint, --root_dir and --save_dir are local paths) from .artifacts/src/arraydps-paper (import fix only) in the original PyTorch 1.11 environment. It was never run on the split: the data check requires 1,332 observations and none is complete.",
+    "type": "FACT"
+   },
+   "spatialized_wsj0_benchmark": {
+    "command": "python recipes/arraydps_spatial_benchmark.py --table {2,4,5,7} --output <dir> --python <env python> [--independent]  ->  per trial: recipes/arraydps_spatial.py <mix.flac> <out> --device cuda --channels 1..n --speakers {2,3} --seed <speakers*1e8 + channels*1e5 + index*5 + trial (+1e9 independent)>",
+    "differences_from_readme_command": [
+     "guidance rule: per-gradient normalisation of Appendix C.2 instead of the released combined gradient with one normalisation and clipping (code changed)",
+     "Heun correction uses step index i+1; gamma uses N-1 intervals (code changed)",
+     "hop_length 128 -> 64",
+     "ref_loss_weight 0.3 -> 1.3",
+     "sigma_min 1e-4 -> 1e-6",
+     "effective Schurn 5 -> 30",
+     "ref_loss_snr_threshold 20 -> none (no SNR gate)",
+     "warm_initialization_rescale 1 -> False",
+     "exactly five trials with one registered seed each; no early stop on ground-truth SDR",
+     "dataset: Spatialized WSJ0-2Mix/3Mix regenerated by the project (first n microphones) instead of SMS-WSJ",
+     "runtime: PyTorch 2.8.0+cu128 (env arraydps-gpu / arraydps-independent) instead of PyTorch 1.11",
+     "unchanged: 400 steps, sigma_max 0.8, rho 10, xi 2.0, n_fft 512, lambda_reg 0.002, n_frames_past 13, n_frames_future 0, fcp_epsilon 0.001, ref_loss_max_step 200, initialized_filter_step 100, warm initialisation sigma 0.057, power-of-two padding, EMA weights"
+    ],
+    "equivalence_with_release": {
+     "evidence": "recipes/arraydps_spatial.py:85-86 keeps the release variants as diagnostics",
+     "statement": "Not shown and not expected: it is a different algorithm and configuration by design.",
+     "type": "FACT"
+    },
+    "evidence": "recipes/arraydps_spatial.py:19-22,29-57,60-71; recipes/arraydps_spatial_benchmark.py:18,44-45,57-63",
+    "source_tree": ".artifacts/src/arraydps-equations (default), .artifacts/src/arraydps-paper only with --release-guidance / --release-readme (diagnostics)"
+   }
+  },
+  "q3_code_differences": {
+   "a_pinned_tree": {
+    "diff_lines": 0,
+    "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "head": "750ac2b7c75458f4ca5bad203dafda528f575e55",
+    "modified": [],
+    "untracked": [
+     "?? src/__pycache__/",
+     "?? src/models/__pycache__/",
+     "?? src/nsgt/__pycache__/",
+     "?? src/utils/__pycache__/"
+    ]
+   },
+   "b_second_trees": {
+    "arraydps_equations": {
+     "change": "git diff equals patches/arraydps-paper-equations.patch: (1) Sampler.get_score_rec_guidance: the released `loss = loss_all_channels (+ ref_loss_weight * loss_ref_channel if snr < threshold and step < max_step)`, one autograd.grad, one norm, optional clipping, is replaced by two gradients each scaled by xi*sqrt(T)/(t*norm) and summed with weight ref_loss_weight, no SNR gate, no clipping; (2) second-order correction calls get_score with step i+1 instead of i; (3) sde.py get_gamma uses N = len(t) - 1; plus the same import fix.",
+     "purpose": "implement Appendix C.2 equations 56-58 as printed; this is the tree the benchmark imports",
+     "tree": {
+      "diff_lines": 94,
+      "diff_sha256": "40760bbe7ae2ce6f3192ceb20924ebb8899047ee83942a04451fad024f16276e",
+      "head": "750ac2b7c75458f4ca5bad203dafda528f575e55",
+      "modified": [
+       " M src/sampler_spatial_v1_reverb_iva_8kHz.py",
+       " M src/sde.py"
+      ],
+      "untracked": [
+       "?? __pycache__/",
+       "?? src/__pycache__/",
+       "?? src/models/__pycache__/",
+       "?? src/nsgt/__pycache__/",
+       "?? src/utils/__pycache__/"
+      ]
+     }
+    },
+    "arraydps_paper": {
+     "change": "one line: `from src.FCP import FCP_V1, FCP_V2` -> `from src.FCP import FCP_V1` (git diff equals patches/arraydps-sampler-import.patch)",
+     "purpose": "make the released sampler importable; arithmetic unchanged",
+     "tree": {
+      "diff_lines": 13,
+      "diff_sha256": "d9fb7ce2dc9d935208b71f0398a4665a3cfb228964aa1ee21cfc76dd051e0e90",
+      "head": "750ac2b7c75458f4ca5bad203dafda528f575e55",
+      "modified": [
+       " M src/sampler_spatial_v1_reverb_iva_8kHz.py"
+      ],
+      "untracked": [
+       "?? __pycache__/",
+       "?? src/__pycache__/",
+       "?? src/models/__pycache__/",
+       "?? src/nsgt/__pycache__/",
+       "?? src/utils/__pycache__/"
+      ]
+     }
+    },
+    "why_two": {
+     "evidence": "recipes/arraydps_official_source.sh",
+     "statement": "The pinned tree stays untouched; arraydps-paper is the smallest change that runs the release, arraydps-equations is the paper-equation variant. Both are git worktrees of commit 750ac2b created by recipes/arraydps_official_source.sh, which also asserts that each diff equals its patch file.",
+     "type": "FACT"
+    }
+   },
+   "c_bitwise_evidence": {
+    "comparisons": {
+     "cpu/cmp-eq-1t-seq-vs-joint.json": {
+      "bitwise_identical": true,
+      "candidate_modes": [
+       [
+        "joint",
+        1
+       ]
+      ],
+      "final_max_abs": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "first_differing_state": [
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        1
+       ]
+      ],
+      "trials": 5
+     },
+     "cpu/cmp-eq-4t-2mix-seq-vs-joint.json": {
+      "bitwise_identical": true,
+      "candidate_modes": [
+       [
+        "joint",
+        4
+       ]
+      ],
+      "final_max_abs": [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "first_differing_state": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        4
+       ]
+      ],
+      "trials": 4
+     },
+     "cpu/cmp-eq-4t-joint-vs-joint-again.json": {
+      "bitwise_identical": true,
+      "candidate_modes": [
+       [
+        "joint",
+        4
+       ]
+      ],
+      "final_max_abs": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "first_differing_state": [
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "reference_modes": [
+       [
+        "joint",
+        4
+       ]
+      ],
+      "trials": 5
+     },
+     "cpu/cmp-eq-4t-seq-vs-joint.json": {
+      "bitwise_identical": false,
+      "candidate_modes": [
+       [
+        "joint",
+        4
+       ]
+      ],
+      "final_max_abs": [
+       0.0,
+       3.072619438171387e-05,
+       0.0,
+       1.800060272216797e-05,
+       1.7404556274414062e-05
+      ],
+      "first_differing_state": [
+       null,
+       1,
+       null,
+       1,
+       1
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        4
+       ]
+      ],
+      "trials": 5
+     },
+     "cpu/cmp-eq-4t-seq-vs-repeat.json": {
+      "bitwise_identical": true,
+      "candidate_modes": [
+       [
+        "sequential",
+        4
+       ]
+      ],
+      "final_max_abs": [
+       0.0,
+       0.0
+      ],
+      "first_differing_state": [
+       null,
+       null
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        4
+       ]
+      ],
+      "trials": 2
+     },
+     "cpu/cmp-eq-4t-seq-vs-seq-again.json": {
+      "bitwise_identical": true,
+      "candidate_modes": [
+       [
+        "sequential",
+        4
+       ]
+      ],
+      "final_max_abs": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "first_differing_state": [
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        4
+       ]
+      ],
+      "trials": 5
+     },
+     "cpu/cmp-eq-4t-seq-vs-split.json": {
+      "bitwise_identical": true,
+      "candidate_modes": [
+       [
+        "split",
+        4
+       ]
+      ],
+      "final_max_abs": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "first_differing_state": [
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        4
+       ]
+      ],
+      "trials": 5
+     },
+     "cpu/cmp-eq-seq-4t-vs-1t.json": {
+      "bitwise_identical": false,
+      "candidate_modes": [
+       [
+        "sequential",
+        1
+       ]
+      ],
+      "final_max_abs": [
+       0.0010304749011993408,
+       0.05666365474462509,
+       0.011110007762908936,
+       0.0007181763648986816,
+       0.006574422121047974
+      ],
+      "first_differing_state": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        4
+       ]
+      ],
+      "trials": 5
+     },
+     "cpu/cmp-full-4t-seq-vs-joint.json": {
+      "bitwise_identical": true,
+      "candidate_modes": [
+       [
+        "joint",
+        4
+       ]
+      ],
+      "final_max_abs": [
+       0.0,
+       0.0
+      ],
+      "first_differing_state": [
+       null,
+       null
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        4
+       ]
+      ],
+      "trials": 2
+     },
+     "cpu/cmp-rel-1t-seq-vs-joint.json": {
+      "bitwise_identical": true,
+      "candidate_modes": [
+       [
+        "joint",
+        1
+       ]
+      ],
+      "final_max_abs": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "first_differing_state": [
+       null,
+       null,
+       null
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        1
+       ]
+      ],
+      "trials": 3
+     },
+     "cpu/cmp-rel-gate-1t-seq-vs-joint.json": {
+      "bitwise_identical": true,
+      "candidate_modes": [
+       [
+        "joint",
+        1
+       ]
+      ],
+      "final_max_abs": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "first_differing_state": [
+       null,
+       null,
+       null
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        1
+       ]
+      ],
+      "trials": 3
+     },
+     "cpu/cmp-tiny-4t-passive-vs-default-wait.json": {
+      "bitwise_identical": true,
+      "candidate_modes": [
+       [
+        "sequential",
+        4
+       ]
+      ],
+      "final_max_abs": [
+       0.0
+      ],
+      "first_differing_state": [
+       null
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        4
+       ]
+      ],
+      "trials": 1
+     },
+     "gpu/cmp-gpu-det-seq-vs-joint.json": {
+      "bitwise_identical": false,
+      "candidate_modes": [
+       [
+        "joint",
+        1
+       ]
+      ],
+      "final_max_abs": [
+       0.22210825979709625,
+       0.18745309486985207,
+       0.43767690658569336,
+       0.25993824750185013,
+       0.2613941254094243
+      ],
+      "first_differing_state": [
+       50,
+       50,
+       50,
+       50,
+       50
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        1
+       ]
+      ],
+      "trials": 5
+     },
+     "gpu/cmp-gpu-det-seq-vs-split.json": {
+      "bitwise_identical": true,
+      "candidate_modes": [
+       [
+        "split",
+        1
+       ]
+      ],
+      "final_max_abs": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "first_differing_state": [
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "reference_modes": [
+       [
+        "sequential",
+        1
+       ]
+      ],
+      "trials": 5
+     }
+    },
+    "gpu_runs": {
+     "gpu-default-seq": {
+      "churn": 30,
+      "deterministic": false,
+      "hop_length": 64,
+      "mode": "sequential",
+      "peak_cuda_allocated": 2487920640,
+      "reconstruction_snr_dB": [
+       25.909215927124023,
+       24.715087890625,
+       23.27227020263672,
+       24.89550018310547,
+       25.860363006591797
+      ],
+      "ref_loss_weight": 1.3,
+      "sampler_sha256": "5c54b3ccb38ada40c9b60bb3a61b9bb59802807fdc56a0a64e59005e8e400a75",
+      "sampling_seconds": 189.96685130900005,
+      "sigma_min": 1e-06,
+      "steps": 400,
+      "trial0_channel_one_sha256": "fcc21750228ef3ac1d59794e36e4a69fdd00dd199b3140dbfe67410a55a4fbe5",
+      "variant": "equations"
+     },
+     "gpu-det-joint": {
+      "churn": 30,
+      "deterministic": true,
+      "hop_length": 64,
+      "mode": "joint",
+      "peak_cuda_allocated": 5935412224,
+      "reconstruction_snr_dB": [
+       25.802705764770508,
+       25.317367553710938,
+       25.61332893371582,
+       25.144176483154297,
+       22.904998779296875
+      ],
+      "ref_loss_weight": 1.3,
+      "sampler_sha256": "5c54b3ccb38ada40c9b60bb3a61b9bb59802807fdc56a0a64e59005e8e400a75",
+      "sampling_seconds": 108.6141021020012,
+      "sigma_min": 1e-06,
+      "steps": 400,
+      "trial0_channel_one_sha256": "881ca48a3b8ca6506c83d1edc4293f67198d5127f6cc75a0988e84ab7597cf16",
+      "variant": "equations"
+     },
+     "gpu-det-seq": {
+      "churn": 30,
+      "deterministic": true,
+      "hop_length": 64,
+      "mode": "sequential",
+      "peak_cuda_allocated": 2540585984,
+      "reconstruction_snr_dB": [
+       25.3742618560791,
+       24.952281951904297,
+       26.30010986328125,
+       24.87880516052246,
+       25.525001525878906
+      ],
+      "ref_loss_weight": 1.3,
+      "sampler_sha256": "5c54b3ccb38ada40c9b60bb3a61b9bb59802807fdc56a0a64e59005e8e400a75",
+      "sampling_seconds": 210.05713231000118,
+      "sigma_min": 1e-06,
+      "steps": 400,
+      "trial0_channel_one_sha256": "24fdf3a7eadbf8d527603d973680e5f1c2441f1690b4b4d6728b1f1c7d5805ad",
+      "variant": "equations"
+     },
+     "gpu-det-split": {
+      "churn": 30,
+      "deterministic": true,
+      "hop_length": 64,
+      "mode": "split",
+      "peak_cuda_allocated": 2582595072,
+      "reconstruction_snr_dB": [
+       25.3742618560791,
+       24.952281951904297,
+       26.30010986328125,
+       24.87880516052246,
+       25.525001525878906
+      ],
+      "ref_loss_weight": 1.3,
+      "sampler_sha256": "5c54b3ccb38ada40c9b60bb3a61b9bb59802807fdc56a0a64e59005e8e400a75",
+      "sampling_seconds": 200.1893326349964,
+      "sigma_min": 1e-06,
+      "steps": 400,
+      "trial0_channel_one_sha256": "24fdf3a7eadbf8d527603d973680e5f1c2441f1690b4b4d6728b1f1c7d5805ad",
+      "variant": "equations"
+     }
+    },
+    "summary": [
+     {
+      "evidence": "evidence/inputs/arraydps-batched-cpu/cmp-eq-1t-seq-vs-joint.json, cmp-rel-1t-seq-vs-joint.json, cmp-rel-gate-1t-seq-vs-joint.json",
+      "statement": "CPU, 1 thread, 16 steps, 16,000 frames, Table 2 mixture 0000: one batch of five equals five sequential official trials bitwise (equations sampler, 5 trials; release sampler with README settings, 3 trials, also with the gate forced to split the trials).",
+      "type": "FACT"
+     },
+     {
+      "evidence": "cmp-eq-4t-seq-vs-joint.json; cmp-eq-seq-4t-vs-1t.json; audit-4t-step0.json (first differing kernel: SiLU)",
+      "statement": "CPU, 4 threads: batch versus sequential differs in 3 of 5 trials by at most 3.1e-5; the official code itself differs between 4 threads and 1 thread by up to 5.7e-2 in the final sample.",
+      "type": "FACT"
+     },
+     {
+      "evidence": "evidence/inputs/arraydps-batched-gpu/cmp-gpu-det-seq-vs-split.json, cmp-gpu-det-seq-vs-joint.json; .artifacts/outputs/arraydps-0004-full-deterministic-primary/recordings.json",
+      "statement": "GPU, deterministic kernels, full 400 steps, Table 2 mixture 0004 (44,898 frames), 5 trials: the batched driver with per-trial kernels ('split') equals the sequential official trials bitwise, and trial 0 equals the stored deterministic baseline (estimates sha256 24fdf3a7...). One joint batch of five is NOT equal: every trial differs from the state at step 50, final channel-one relative L2 difference 0.16, 0.35, 0.44, 0.28, 0.25.",
+      "type": "FACT"
+     },
+     {
+      "evidence": "evidence/inputs/arraydps-batched-gpu/gpu-*.json; recipes/arraydps_batched/run_gpu_verify.sh blocks 3-4",
+      "statement": "Measured time for the five trials: sequential 210.1 s, split 200.2 s, joint 108.6 s (deterministic kernels); sequential with default kernels 190.0 s. The bitwise-equal mode gives no speed-up; the 1.9x faster mode is not bitwise equal. No JSON exists for the default-kernel joint run or the fifteen-trial batch.",
+      "type": "FACT"
+     }
+    ]
+   },
+   "c_wrappers": [
+    {
+     "evidence": "recipes/arraydps_spatial.py:29-71",
+     "statement": "recipes/arraydps_spatial.py replaces separate.py's run_inference (loader, trial loop, output writing) and builds the Sampler itself; it calls the tree's own Sampler.separate, spatialization and load_ema_weights.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "recipes/arraydps_batched/batched_sampler.py:1-33; release_guidance.diff",
+     "statement": "recipes/arraydps_batched/batched_sampler.py runs several trials along the batch dimension of the unmodified sampler file (SHA-256 checked) by redirecting the per-trial random draws, the gradient norm and the once-per-observation IVA / initial filter. recipes/arraydps_batched/release_guidance.diff documents the only re-typed official code: the release's get_score_rec_guidance (lines 109-155) with the SNR gate, loss sum, gradient norm and scale made per trial, needed because the released lines assume one trial per call. It is used for the release variant only and for no scored run.",
+     "type": "FACT"
+    }
+   ],
+   "d_own_implementations": [
+    {
+     "evidence": "evidence/ARRAYDPS.md; evidence/inputs/arraydps-2mix-unprocessed.json; evidence/inputs/arraydps-3mix-unprocessed.json",
+     "statement": "Scorer recipes/arraydps_spatial_score.py (SDR, SI-SDR, PESQ, eSTOI) is the project's; the release's only counterpart is sdr.py (scale-projected SDR). The two were not compared on separated output. The project scorer reproduces the paper's unprocessed 'Mixture' rows of Tables 2/4/5 on all 3,000 mixtures to print precision, and three of four values of Table 7 (PESQ undefined for 2 of 9,000 references).",
+     "type": "FACT"
+    },
+    {
+     "evidence": "evidence/ARRAYDPS.md; tools/prepare_arraydps_spatial_split.py",
+     "statement": "Spatialized WSJ0-2Mix/3Mix test data are regenerated by the project from MERL's lists and room parameters with Octave instead of MATLAB, from a public copy of the WSJ0 utterances; checked against MERL's verification WAV (max 1 PCM unit) and 15 author demo files (identical).",
+     "type": "FACT"
+    }
+   ]
+  },
+  "q4_checkpoint": {
+   "paper_table": {
+    "deciding_test": "The release names it only as 'the speech diffusion model' and states no step or hash; the file's step field is 839999 (evidence/inputs/arraydps-ema-tensors.json). Only the authors can confirm.",
+    "statement": "This is the checkpoint behind the paper's tables.",
+    "type": "HYPOTHESIS"
+   },
+   "statement": {
+    "evidence": ".artifacts/src/arraydps/README.md:18-19; locks/direct.json; .artifacts/models/arraydps/model_ckpt.pt",
+    "statement": "README URL https://uofi.box.com/shared/static/eent06t4b4hdkjf0vgjzsqw8defa3xbn.pt; locks/direct.json records 3244189881 bytes, sha256 34e10fb3f9e3ac08a15e996a260c8def03063f9f822b8536fe3eebee5af54d24; the local file re-hashed here equals the lock.",
+    "type": "FACT"
+   },
+   "upstream_today": "NOT CHECKED: the file is hosted on Box (and a Google Drive folder named by the authors in issue ArrayDPS/ArrayDPS#2, 2025-05-20), outside the network sources this audit may contact, and the release publishes no checksum. Repository head today equals the pinned commit 750ac2b7c75458f4ca5bad203dafda528f575e55 (git ls-remote)."
+  },
+  "q5_official_evaluator": {
+   "evidence": ".artifacts/src/arraydps/separate.py:161; evidence/ARRAYDPS.md",
+   "statement": "Not applicable yet: the authors' evaluator (sdr.py through separate.py) has never been run on a full split, and it does not compute three of the four published metrics nor the paper's SDR definition.",
+   "type": "FACT"
+  },
+  "q6_equivalence": {
+   "compared": {
+    "evidence": "patches/arraydps-sampler-import.patch; recipes/arraydps_spatial.py:85-86; evidence/ARRAYDPS.md",
+    "statement": "No. The unmodified official runner cannot start (ImportError). With the one-line import fix it was run only as short diagnostics (--release-readme / --release-guidance, SMS-WSJ demo rooms, two-step smoke); the benchmark sampler is a different algorithm, so no equality is expected.",
+    "type": "FACT"
+   },
+   "smallest_check": {
+    "command": "recipes/arraydps_spatial.py <mix.flac> <new dir> --device cuda --channels 1 2 3 4 --seed <registered seed> --release-readme   (five seeds per mixture; compare with the stored benchmark trials of the same mixture)",
+    "gpu_minutes": "about 60 (80 trials at about 45 s); cannot decide a table: sampling is stochastic and 16 of 3,000 mixtures are not representative",
+    "not_run_here": true,
+    "note": "ArrayDPS GPU work is stopped; this is listed because the audit asks for it, not proposed.",
+    "purpose": "Distribution of the five-trial metrics of the release variant (arraydps-paper, README settings) against the benchmark variant on the same mixtures.",
+    "samples": "the 16 Table 2 mixtures with five complete benchmark trials in the first installation"
+   }
+  },
+  "q7_classification": [
+   {
+    "condition": "Table 1, ArrayDPS-A mean of five, mics 1/3/5",
+    "condition_id": "arraydps-01059114708466b4",
+    "dataset": "SMS-WSJ test_eval92",
+    "primary": {
+     "evidence": "SMS-WSJ test_eval92 needs the 333 WSJ0 si_et_20 originals (LDC93S6A / LDC93S6B, licensed); 0 of 1,332 complete observation/early/tail sets are present (evidence/ARRAYDPS.md; master_evaluation.csv root_cause).",
+     "mark": "FACT",
+     "type": "F"
+    },
+    "secondary": {
+     "evidence": "No full-split inference in either installation; recipes/arraydps_full.sh (the README command verbatim on the import-fixed tree) was never run on the split.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "status": "BLOCKED_ASSET"
+   },
+   {
+    "condition": "Table 1, ArrayDPS-A-Max oracle best per metric, mics 1/3/5",
+    "condition_id": "arraydps-c97c57a763dcbda9",
+    "dataset": "SMS-WSJ test_eval92",
+    "primary": {
+     "evidence": "SMS-WSJ test_eval92 needs the 333 WSJ0 si_et_20 originals (LDC93S6A / LDC93S6B, licensed); 0 of 1,332 complete observation/early/tail sets are present (evidence/ARRAYDPS.md; master_evaluation.csv root_cause).",
+     "mark": "FACT",
+     "type": "F"
+    },
+    "secondary": {
+     "evidence": "No full-split inference in either installation; recipes/arraydps_full.sh (the README command verbatim on the import-fixed tree) was never run on the split.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "status": "BLOCKED_ASSET"
+   },
+   {
+    "condition": "Table 1, ArrayDPS-A-ML highest mixture reconstruction SNR, mics 1/3/5",
+    "condition_id": "arraydps-0d63922c2293b675",
+    "dataset": "SMS-WSJ test_eval92",
+    "primary": {
+     "evidence": "SMS-WSJ test_eval92 needs the 333 WSJ0 si_et_20 originals (LDC93S6A / LDC93S6B, licensed); 0 of 1,332 complete observation/early/tail sets are present (evidence/ARRAYDPS.md; master_evaluation.csv root_cause).",
+     "mark": "FACT",
+     "type": "F"
+    },
+    "secondary": {
+     "evidence": "No full-split inference in either installation; recipes/arraydps_full.sh (the README command verbatim on the import-fixed tree) was never run on the split.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "status": "BLOCKED_ASSET"
+   },
+   {
+    "condition": "Table 2, ArrayDPS-A mean of five, mics 1/2/3/4",
+    "condition_id": "arraydps-fe712ad7c30a5ba9",
+    "dataset": "Spatialized WSJ0-2Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   },
+   {
+    "condition": "Table 2, ArrayDPS-A-Max oracle best per metric, mics 1/2/3/4",
+    "condition_id": "arraydps-d709572c1e1e0217",
+    "dataset": "Spatialized WSJ0-2Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   },
+   {
+    "condition": "Table 2, ArrayDPS-A-ML highest mixture reconstruction SNR, mics 1/2/3/4",
+    "condition_id": "arraydps-6876150fc6f332de",
+    "dataset": "Spatialized WSJ0-2Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   },
+   {
+    "condition": "Table 4, ArrayDPS-A mean of five, mics 1/2",
+    "condition_id": "arraydps-87e944a1713d156d",
+    "dataset": "Spatialized WSJ0-2Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   },
+   {
+    "condition": "Table 4, ArrayDPS-A-Max oracle best per metric, mics 1/2",
+    "condition_id": "arraydps-ceb1b9695731e58c",
+    "dataset": "Spatialized WSJ0-2Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   },
+   {
+    "condition": "Table 4, ArrayDPS-A-ML highest mixture reconstruction SNR, mics 1/2",
+    "condition_id": "arraydps-b5cd6fc14c30e47a",
+    "dataset": "Spatialized WSJ0-2Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   },
+   {
+    "condition": "Table 5, ArrayDPS-A mean of five, mics 1/2/3",
+    "condition_id": "arraydps-5bf2c2e45481260b",
+    "dataset": "Spatialized WSJ0-2Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   },
+   {
+    "condition": "Table 5, ArrayDPS-A-Max oracle best per metric, mics 1/2/3",
+    "condition_id": "arraydps-32d9c8309b7f32e4",
+    "dataset": "Spatialized WSJ0-2Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   },
+   {
+    "condition": "Table 5, ArrayDPS-A-ML highest mixture reconstruction SNR, mics 1/2/3",
+    "condition_id": "arraydps-02301dfc9b63702f",
+    "dataset": "Spatialized WSJ0-2Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   },
+   {
+    "condition": "Table 6, ArrayDPS-A mean of five, mics 1/2/3/4/5/6",
+    "condition_id": "arraydps-8e939ee747c0c51e",
+    "dataset": "SMS-WSJ test_eval92",
+    "primary": {
+     "evidence": "SMS-WSJ test_eval92 needs the 333 WSJ0 si_et_20 originals (LDC93S6A / LDC93S6B, licensed); 0 of 1,332 complete observation/early/tail sets are present (evidence/ARRAYDPS.md; master_evaluation.csv root_cause).",
+     "mark": "FACT",
+     "type": "F"
+    },
+    "secondary": {
+     "evidence": "No full-split inference in either installation; recipes/arraydps_full.sh (the README command verbatim on the import-fixed tree) was never run on the split.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "status": "BLOCKED_ASSET"
+   },
+   {
+    "condition": "Table 6, ArrayDPS-A-Max oracle best per metric, mics 1/2/3/4/5/6",
+    "condition_id": "arraydps-a23618b6a1417b3d",
+    "dataset": "SMS-WSJ test_eval92",
+    "primary": {
+     "evidence": "SMS-WSJ test_eval92 needs the 333 WSJ0 si_et_20 originals (LDC93S6A / LDC93S6B, licensed); 0 of 1,332 complete observation/early/tail sets are present (evidence/ARRAYDPS.md; master_evaluation.csv root_cause).",
+     "mark": "FACT",
+     "type": "F"
+    },
+    "secondary": {
+     "evidence": "No full-split inference in either installation; recipes/arraydps_full.sh (the README command verbatim on the import-fixed tree) was never run on the split.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "status": "BLOCKED_ASSET"
+   },
+   {
+    "condition": "Table 6, ArrayDPS-A-ML highest mixture reconstruction SNR, mics 1/2/3/4/5/6",
+    "condition_id": "arraydps-d367b7ce580dd6f3",
+    "dataset": "SMS-WSJ test_eval92",
+    "primary": {
+     "evidence": "SMS-WSJ test_eval92 needs the 333 WSJ0 si_et_20 originals (LDC93S6A / LDC93S6B, licensed); 0 of 1,332 complete observation/early/tail sets are present (evidence/ARRAYDPS.md; master_evaluation.csv root_cause).",
+     "mark": "FACT",
+     "type": "F"
+    },
+    "secondary": {
+     "evidence": "No full-split inference in either installation; recipes/arraydps_full.sh (the README command verbatim on the import-fixed tree) was never run on the split.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "status": "BLOCKED_ASSET"
+   },
+   {
+    "condition": "Table 7, ArrayDPS-A mean of five, mics 1/2/3/4",
+    "condition_id": "arraydps-6f5e824f9ce60a1c",
+    "dataset": "Spatialized WSJ0-3Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   },
+   {
+    "condition": "Table 7, ArrayDPS-A-Max oracle best per metric, mics 1/2/3/4",
+    "condition_id": "arraydps-eb26095e7fb298e5",
+    "dataset": "Spatialized WSJ0-3Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   },
+   {
+    "condition": "Table 7, ArrayDPS-A-ML highest mixture reconstruction SNR, mics 1/2/3/4",
+    "condition_id": "arraydps-53375f9187c624fb",
+    "dataset": "Spatialized WSJ0-3Mix test",
+    "primary": {
+     "evidence": "221 of 120,000 trials (4 tables x 3,000 mixtures x 5 x 2 installations) are complete; per table and installation see arraydps.q2.progress (evidence/inputs/arraydps-both-environment-cost.json). GPU work is stopped.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "The benchmark runs a modified sampler (.artifacts/src/arraydps-equations = release + patches/arraydps-paper-equations.patch) with the paper-appendix settings, not the released code with its README settings (recipes/arraydps_spatial.py:21,34-35,53-57; arraydps_spatial_benchmark.py:57-63). The release has no command or loader for this corpus to compare with.",
+     "mark": "FACT",
+     "type": "B"
+    },
+    "status": "PARTIAL"
+   }
+  ]
+ },
+ "audit": "official implementation versus the pipeline we ran: DiariZen and ArrayDPS",
+ "can_we_fix_it": {
+  "arraydps": [
+   "Tables 2/4/5/7 (12 conditions): not fixable now. About 1,167 GPU-hours per installation unbatched (compute_profile.md:55); the only bitwise-verified batching mode gives no speed-up. Even when finished, the benchmark sampler is a modified copy, so a Strict PASS on 'official code' would need the release variant, for which no official command for these corpora exists.",
+   "Tables 1/6 (6 conditions): needs WSJ0 (LDC93S6A or LDC93S6B) to build SMS-WSJ test_eval92; then recipes/arraydps_full.sh, 1,332 mixtures x 5 trials per table and installation."
+  ],
+  "diarizen": [
+   "AISHELL-4 / 2-speaker checkpoint: not convertible by us. The registered single fixed-seed conversion is outside the tolerance (9.939) and choosing another seed or keeping only the first conversion would be result selection. Needs the authors' 20 mono WAV files or their checksums. Optional GPU check (q6, about 3 to 30 minutes) only rules batch size in or out; it does not convert the condition.",
+   "DIHARD3 x2: needs LDC2022S14 (Third DIHARD Challenge Evaluation). Then four runs of 259 recordings; about 1.2 GPU-hours each by the AISHELL-4 throughput (12.7 h of audio in 1,684 s), an estimate."
+  ]
+ },
+ "commits": {
+  "arraydps": "750ac2b7c75458f4ca5bad203dafda528f575e55",
+  "diarizen": "844f5555b0a98acd0931511fc641a8c5b8ba92c7",
+  "diarizen_dscore": "e02f949ac6592279300a2c33d03daf9e0c12fd27",
+  "project_head": "e02fc1c839a9922ed4d912b7898004ac25d10957"
+ },
+ "date": "2026-11-28",
+ "diarizen": {
+  "judgment_dependent_passes": [
+   {
+    "evidence": "master_evaluation.csv diarizen-813b06cb41dc1837; PROTOCOL.md:49-51",
+    "statement": "AISHELL-4, 4-speaker-overlap checkpoint: PASS rests on the registered sox -R pair (10.050 in both installations, published 10.1). With the README command as written the two conversions gave 10.011 (inside) and 9.906 (outside).",
+    "type": "FACT"
+   },
+   {
+    "evidence": "PROTOCOL.md:77-79; evidence/inputs/diarizen-nsf-score.json",
+    "statement": "RAMC x2 and NOTSOFAR-1 x2: PASS depends on the reference definition chosen by the project (see q3 d).",
+    "type": "FACT"
+   }
+  ],
+  "own_checks": {
+   "flac_versus_wav_decode": {
+    "backends": [
+     "ffmpeg",
+     "soundfile"
+    ],
+    "channels": 1,
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "equals_int16_over_32768": true,
+    "flac": ".artifacts/outputs/diarizen-aishell4-sox/L_R004S02C01.flac",
+    "flac_sha256": "756969456bc64fcf240bc8cb86688e5e183b8afa30b3df2df6cd6d3ba129920a",
+    "frames": 35626720,
+    "max_abs_diff": 0.0,
+    "python": ".artifacts/env/diarizen-independent/bin/python",
+    "sample_rate": 16000,
+    "subtype": "PCM_16",
+    "tensors_bitwise_equal": true,
+    "torch": "2.8.0+cu128",
+    "torchaudio": "2.8.0+cu128"
+   },
+   "script": "scratchpad flac_wav_check.py (sha256 in inputs)"
+  },
+  "q1_official_command": [
+   {
+    "evidence": ".artifacts/src/diarizen/README.md:30-37 and :47-53; model card .artifacts/models/diarizen/README.md:26-45",
+    "statement": "Inference of the released checkpoints is documented only as a Python call: DiariZenPipeline.from_pretrained('BUT-FIT/diarizen-wavlm-large-s80-md') then diar_pipeline('./example/EN2002a_30s.wav'); with RTTM output from_pretrained(..., rttm_out_dir='.') and diar_pipeline(wav, sess_name='EN2002a').",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/diarizen/diarizen/pipelines/inference.py:34-62,72-83,95-119; .artifacts/models/diarizen/config.toml; .artifacts/models/diarizen-v2/config.toml",
+    "statement": "from_pretrained only downloads the hub snapshot and pyannote/wespeaker-voxceleb-resnet34-LM/pytorch_model.bin and calls the constructor; all inference and clustering settings are read from the hub config.toml: seg_duration 16, segmentation_step 0.1, batch_size 32, apply_median_filtering true, VBxClustering, min_speakers 1, max_speakers 20, ahc_criterion distance, ahc_threshold 0.6, Fa 0.07, Fb 0.8, lda_dim 128, max_iters 20; embedding_exclude_overlap=True; embedding and segmentation batch size both = batch_size. v2 TOML differs only by model args max_speakers_per_chunk = 4 and max_speakers_per_frame = 4.",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/diarizen/diarizen/pipelines/inference.py:195-368",
+    "statement": "A command-line entry exists with the same defaults as the TOML (python -m diarizen.pipelines.inference --in_wav_scp --diarizen_hub --embedding_model [--rttm_out_dir]).",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/diarizen/README.md:59-63, :8-13; constraints.txt; the SoX sentence entered the README in commit 6e2234d (2025-06-03, .artifacts/src/diarizen-history.git)",
+    "statement": "Benchmark notes: 'AISHELL-4 was converted to mono using `sox in.wav -c 1 out.wav`.'; NOTSOFAR-1 single-channel recordings only; 'Diarization Error Rate (DER) is evaluated **without** applying a collar.'; no domain adaptation; same clustering hyperparameters across datasets. Installation pins Python 3.10 and torch==2.1.1 / torchaudio==2.1.1 (cu121).",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/diarizen/recipes/diar_ssl/run_stage.sh:24-40,60-92; recipes/diar_ssl/infer_avg.py:269-304; upstream issue BUTSpeechFIT/DiariZen#1 (author: run_stage.sh averages the checkpoints of a downloaded training directory)",
+    "statement": "The only scoring command of the release is in the training recipe: python ${dscore_dir}/score.py -r ${REF_DIR}/${dtype}/${dset}/rttm -s $OUT_DIR/*.rttm --collar ${collar} with collar=0. That script's inference stage calls infer_avg.py on a training experiment directory (checkpoint averaging over 5 epochs, seg_duration=8, AgglomerativeClustering 0.70 / min_cluster_size 30, datasets AMI AliMeeting AISHELL4): it is the recipe of the ICASSP 2025 models, not of the benchmark table of the released Large-s80 checkpoints (16 s, VBx).",
+    "type": "FACT"
+   },
+   {
+    "evidence": "find .artifacts/src/diarizen/recipes/diar_ssl/data -maxdepth 4",
+    "statement": "The release has no evaluation command and no reference files for five of the eight benchmark corpora: reference RTTM/UEM/wav.scp are bundled for the AMI, AliMeeting and AISHELL4 test sets and for NOTSOFAR train_sc/dev_sc only.",
+    "type": "FACT"
+   }
+  ],
+  "q2_our_command": {
+   "aishell4_identical_mono_files_of_20": {
+    "-R A(v1) vs -R A(v2)": 20,
+    "-R A(v2) vs -R B(v2)": 20,
+    "clock A(v1) vs clock A(v2)": 0,
+    "clock A(v1) vs clock B(v1)": 0,
+    "clock B(v1) vs clock B(v2)": 0
+   },
+   "aishell4_runs": {
+    "diarizen-aishell4-sox": {
+     "L_R004S02C01": {
+      "DER_percent": 9.176541340288805,
+      "hypothesis_speakers": 6
+     },
+     "command": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+      "recipes/ami.py",
+      "diarizen",
+      "aishell4",
+      "/home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-sox",
+      "--diarizen-batch",
+      "4"
+     ],
+     "devices": [
+      "None"
+     ],
+     "meetings_with_other_speaker_count_than_first_run": {},
+     "mono_wav_sha256": "490735e0988b83889d1af41094d915ba95100d48c4ee630fd653b7c86dfd1dd6",
+     "overall_DER_percent": 9.824086592336306,
+     "recordings": 20,
+     "score_file": "dscore-precise.txt",
+     "sox_binary": [
+      "/home/yereum/speech-official-XyMSS1/tools/sox/usr/bin/sox"
+     ],
+     "sox_command": [
+      "sox original.wav -c 1 mono.wav"
+     ],
+     "torch": [
+      "None"
+     ]
+    },
+    "diarizen-aishell4-soxr": {
+     "L_R004S02C01": {
+      "DER_percent": 12.15175589815877,
+      "hypothesis_speakers": 5
+     },
+     "command": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+      "recipes/ami.py",
+      "diarizen",
+      "aishell4",
+      "/home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr",
+      "--diarizen-batch",
+      "4",
+      "--sox-repeatable"
+     ],
+     "devices": [
+      "cuda"
+     ],
+     "meetings_with_other_speaker_count_than_first_run": {
+      "L_R004S02C01": 5,
+      "M_R003S05C01": 6
+     },
+     "mono_wav_sha256": "565fe12d9f9acdcc6a64e4daa54e6aa0a24d5648c2a126067ea0c87944db1cb8",
+     "overall_DER_percent": 9.93941247794314,
+     "recordings": 20,
+     "score_file": "dscore.txt",
+     "sox_binary": [
+      "/home/yereum/speech-official-XyMSS1/tools/sox/usr/bin/sox"
+     ],
+     "sox_command": [
+      "sox -R original.wav -c 1 mono.wav"
+     ],
+     "torch": [
+      "2.8.0+cu128"
+     ]
+    },
+    "diarizen-independent-aishell4": {
+     "L_R004S02C01": {
+      "DER_percent": 12.037690888813602,
+      "hypothesis_speakers": 5
+     },
+     "command": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+      "/home/yereum/proj/multi-speaker/own/baseline/recipes/ami.py",
+      "diarizen",
+      "aishell4",
+      "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-aishell4",
+      "--diarizen-batch",
+      "4"
+     ],
+     "devices": [
+      "None"
+     ],
+     "meetings_with_other_speaker_count_than_first_run": {
+      "L_R004S02C01": 5
+     },
+     "mono_wav_sha256": "91a4defebd4c5fe63af1eada7d6f4f1f428322f83963cc4a7c387ee1d47dc542",
+     "overall_DER_percent": 9.984115547530198,
+     "recordings": 20,
+     "score_file": "dscore.txt",
+     "sox_binary": [
+      "/home/yereum/speech-official-XyMSS1/tools/sox/usr/bin/sox"
+     ],
+     "sox_command": [
+      "sox original.wav -c 1 mono.wav"
+     ],
+     "torch": [
+      "None"
+     ]
+    },
+    "diarizen-v2-aishell4-sox": {
+     "L_R004S02C01": {
+      "DER_percent": 12.4534045570672,
+      "hypothesis_speakers": 5
+     },
+     "command": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+      "recipes/ami.py",
+      "diarizen-v2",
+      "aishell4",
+      "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-aishell4-sox",
+      "--diarizen-batch",
+      "4"
+     ],
+     "devices": [
+      "cuda"
+     ],
+     "meetings_with_other_speaker_count_than_first_run": {
+      "L_R004S02C01": 5
+     },
+     "mono_wav_sha256": "6b5d4b7a8329278821061e8101b94c68f47d49367fffc71cfe0806cb538403ea",
+     "overall_DER_percent": 10.011366630566787,
+     "recordings": 20,
+     "score_file": "dscore.txt",
+     "sox_binary": [
+      "/home/yereum/speech-official-XyMSS1/tools/sox/usr/bin/sox"
+     ],
+     "sox_command": [
+      "sox original.wav -c 1 mono.wav"
+     ],
+     "torch": [
+      "2.8.0+cu128"
+     ]
+    },
+    "diarizen-v2-aishell4-soxr": {
+     "L_R004S02C01": {
+      "DER_percent": 12.601938515558423,
+      "hypothesis_speakers": 5
+     },
+     "command": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+      "recipes/ami.py",
+      "diarizen-v2",
+      "aishell4",
+      "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-aishell4-soxr",
+      "--diarizen-batch",
+      "4",
+      "--sox-repeatable",
+      "--share-identical-mono",
+      "/home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr"
+     ],
+     "devices": [
+      "cuda"
+     ],
+     "meetings_with_other_speaker_count_than_first_run": {
+      "L_R003S01C02": 7,
+      "L_R004S02C01": 5
+     },
+     "mono_wav_sha256": "565fe12d9f9acdcc6a64e4daa54e6aa0a24d5648c2a126067ea0c87944db1cb8",
+     "overall_DER_percent": 10.049998346158581,
+     "recordings": 20,
+     "score_file": "dscore.txt",
+     "sox_binary": [
+      "/home/yereum/speech-official-XyMSS1/tools/sox/usr/bin/sox"
+     ],
+     "sox_command": [
+      "sox -R original.wav -c 1 mono.wav"
+     ],
+     "torch": [
+      "2.8.0+cu128"
+     ]
+    },
+    "diarizen-v2-independent-aishell4": {
+     "L_R004S02C01": {
+      "DER_percent": 9.518963137726583,
+      "hypothesis_speakers": 6
+     },
+     "command": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+      "recipes/ami.py",
+      "diarizen-v2",
+      "aishell4",
+      "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-aishell4",
+      "--diarizen-batch",
+      "4"
+     ],
+     "devices": [
+      "cpu",
+      "cuda"
+     ],
+     "meetings_with_other_speaker_count_than_first_run": {
+      "L_R003S01C02": 7
+     },
+     "mono_wav_sha256": "24d4511cade62ce53687e35a88ffe2fb6c4a27684fe66aa484b163f7319bc3ca",
+     "overall_DER_percent": 9.906002815409652,
+     "recordings": 20,
+     "score_file": "dscore.txt",
+     "sox_binary": [
+      "/home/yereum/speech-official-XyMSS1/tools/sox/usr/bin/sox"
+     ],
+     "sox_command": [
+      "sox original.wav -c 1 mono.wav"
+     ],
+     "torch": [
+      "2.8.0+cu128"
+     ]
+    },
+    "diarizen-v2-independent-aishell4-soxr": {
+     "L_R004S02C01": {
+      "DER_percent": 12.601938515558423,
+      "hypothesis_speakers": 5
+     },
+     "command": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+      "recipes/ami.py",
+      "diarizen-v2",
+      "aishell4",
+      "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-aishell4-soxr",
+      "--diarizen-batch",
+      "4",
+      "--sox-repeatable",
+      "--share-identical-mono",
+      "/home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr"
+     ],
+     "devices": [
+      "cuda"
+     ],
+     "meetings_with_other_speaker_count_than_first_run": {
+      "L_R003S01C02": 7,
+      "L_R004S02C01": 5
+     },
+     "mono_wav_sha256": "565fe12d9f9acdcc6a64e4daa54e6aa0a24d5648c2a126067ea0c87944db1cb8",
+     "overall_DER_percent": 10.049998346158581,
+     "recordings": 20,
+     "score_file": "dscore.txt",
+     "sox_binary": [
+      "/home/yereum/speech-official-XyMSS1/tools/sox/usr/bin/sox"
+     ],
+     "sox_command": [
+      "sox -R original.wav -c 1 mono.wav"
+     ],
+     "torch": [
+      "2.8.0+cu128"
+     ]
+    }
+   },
+   "argument_comparison": [
+    {
+     "evidence": "recipes/ami.py:78,92-93; inference.py:102-119; locks/hub.json",
+     "statement": "Pipeline class unchanged: DiariZenPipeline is constructed directly on the local snapshot directory instead of through from_pretrained. Local files equal the locked hub revision.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "recipes/ami.py:21,82-86; inference.py:37-40",
+     "statement": "CHANGED batch_size 32 -> 4 (segmentation and embedding minibatch): the hub TOML is reloaded and only inference.args.batch_size is replaced, passed as config_parse. Every other inference and clustering value is the TOML's.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "evidence/inputs/diarizen-native-minibatch-msdwild.json; .artifacts/outputs/diarizen-{gpu-example,example-2,gpu-batch4-smoke}/EN2002a_30s.rttm sha256 7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b; README.md:42-44 (the three smoke folders have no command.json; batch setting known from the folder name only)",
+     "statement": "Equivalence of batch 4 with the release batch 32 was shown on two short recordings only: MSDWild 00066 (25.19 s) gives byte-identical RTTM at batch 32 (CPU) and batch 4 (GPU and CPU) for both checkpoints; the 30 s README example gives the same RTTM SHA-256 in diarizen-gpu-example, diarizen-example-2 and diarizen-gpu-batch4-smoke and its first three turns equal the README's printed output at 0.1 s. No meeting-length recording was compared.",
+     "type": "FACT"
+    },
+    {
+     "evidence": ".artifacts/src/diarizen/pyannote-audio/pyannote/audio/pipelines/speaker_verification.py:744-762; recipes/ami.py:93",
+     "statement": "Embedding model: local pyannote/wespeaker-voxceleb-resnet34-LM pytorch_model.bin. The local path contains none of 'pyannote', 'speechbrain', 'nvidia', 'wespeaker', so the bundled pyannote-audio takes its fallback branch, the same PyannoteAudioPretrainedSpeakerEmbedding class the hub path selects.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "recipes/ami.py:212-218; inference.py:185-191; pyannote/core/annotation.py:364-414",
+     "statement": "Call unchanged: pipeline(str(path), sess_name=uri). rttm_out_dir is not used; the RTTM is written with annotation.write_rttm, which iterates the same _iter_rttm lines as the official result.to_rttm().",
+     "type": "FACT"
+    },
+    {
+     "evidence": "recipes/ami.py:157-162; this file diarizen.own_checks.flac_versus_wav_decode",
+     "statement": "Input container: lossless FLAC instead of WAV. Sample equality with the SoX WAV is asserted at run time; torchaudio.load of the stored FLAC and of a PCM16 WAV with the same samples returns bitwise-equal float32 tensors (checked here on L_R004S02C01, 35,626,720 frames).",
+     "type": "FACT"
+    },
+    {
+     "evidence": "recipes/ami.py:145-156; preprocessing.jsonl of the seven AISHELL-4 runs; PROTOCOL.md:49-51",
+     "statement": "AISHELL-4 mono conversion: the README command with SoX 14.4.2, `sox original.wav -c 1 mono.wav`, after writing the 8-channel FLAC as PCM16 WAV. ADDED in the *-soxr runs only: SoX's -R flag (`sox -R original.wav -c 1 mono.wav`), registered before use.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "recipes/ami.py:255-262; dscore/score.py:198,230-246; run_stage.sh:88-91",
+     "statement": "Scoring: python .artifacts/src/diarizen/dscore/score.py -r <reference rttm> -s <sorted *.rttm> --collar 0 --n_digits 15. ADDED --n_digits 15 (print precision only). No UEM, as in the release command.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "ls .artifacts/env/diarizen-{gpu,independent}/lib/python3.12/site-packages/*.dist-info; README.md:8-13; recipes/ami.py:87-93; recordings.json torch fields",
+     "statement": "CHANGED runtime: Python 3.12.3, torch 2.8.0+cu128, torchaudio 2.8.0 in BOTH installations, against the README's Python 3.10, torch 2.1.1+cu121. numpy 1.26.4 and accelerate 1.6.0 equal the release pins. torch.load of the pickled checkpoints is enabled with TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 and safe_globals.",
+     "type": "FACT"
+    },
+    {
+     "deciding_test": "No file read in this audit states the reason for DiariZen (evidence/ARRAYDPS.md states it for ArrayDPS's PyTorch 1.11 build only).",
+     "statement": "The torch 2.8 runtime was chosen because the RTX 5080 is not supported by the cu121 builds the README pins.",
+     "type": "HYPOTHESIS"
+    },
+    {
+     "evidence": "direct_url.json of both environments; .artifacts/outputs/diarizen-independent-msdwild/recordings.json",
+     "statement": "The two installations are not independent in software: same package versions, both installed (non-editable) from the same .artifacts/src/diarizen directory. Some second-installation runs ran partly or wholly on CPU (diarizen-independent-msdwild: 318 CPU + 172 CUDA recordings) and still give the same DER to 15 digits.",
+     "type": "FACT"
+    }
+   ],
+   "command": "<env>/bin/python recipes/ami.py {diarizen|diarizen-v2} <corpus> <output> --diarizen-batch 4 [--sox-repeatable] [--share-identical-mono <run>] ; environment TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1",
+   "command_evidence": "command.json of every scored folder (tools/results.py:523-573 selects them); evidence/inputs/diarizen-original-commands.json for the two folders without command.json (diarizen-gpu-batch4-sdm, diarizen-alimeeting)"
+  },
+  "q3_code_differences": {
+   "a_pinned_tree": {
+    "diff_lines": 0,
+    "dscore_diff_lines": 0,
+    "dscore_head": "e02f949ac6592279300a2c33d03daf9e0c12fd27",
+    "dscore_recorded_by_superproject": "e02f949ac6592279300a2c33d03daf9e0c12fd27",
+    "head": "844f5555b0a98acd0931511fc641a8c5b8ba92c7",
+    "status_short": [
+     "?? example/resampled.wav"
+    ],
+    "upstream_main_today": "844f5555b0a98acd0931511fc641a8c5b8ba92c7 (git ls-remote https://github.com/BUTSpeechFIT/DiariZen.git, 2026-11-28)"
+   },
+   "b_runtime_copies": {
+    "evidence": {
+     "diarizen-gpu": {
+      "diarizen_diff": [],
+      "diarizen_direct_url": {
+       "dir_info": {},
+       "url": "file:///home/yereum/speech-official-XyMSS1/src/diarizen"
+      },
+      "pyannote_audio_diff": [
+       "Only in .artifacts/src/diarizen/pyannote-audio/pyannote/audio/models/embedding/wespeaker: LICENSE.WeSpeaker"
+      ],
+      "pyannote_audio_direct_url": {
+       "dir_info": {},
+       "url": "file:///home/yereum/speech-official-XyMSS1/src/diarizen/pyannote-audio"
+      },
+      "versions": {
+       "accelerate": "1.6.0",
+       "numpy": "1.26.4",
+       "pyannote_audio": "3.1.1 (bundled copy)",
+       "pyannote_core": "5.0.0",
+       "pyannote_metrics": "3.2.1",
+       "python": "3.12.3",
+       "scipy": "1.17.1",
+       "torch": "2.8.0",
+       "torchaudio": "2.8.0"
+      }
+     },
+     "diarizen-independent": {
+      "diarizen_diff": [],
+      "diarizen_direct_url": {
+       "dir_info": {},
+       "url": "file:///home/yereum/speech-official-XyMSS1/src/diarizen"
+      },
+      "pyannote_audio_diff": [
+       "Only in .artifacts/src/diarizen/pyannote-audio/pyannote/audio/models/embedding/wespeaker: LICENSE.WeSpeaker"
+      ],
+      "pyannote_audio_direct_url": {
+       "dir_info": {},
+       "url": "file:///home/yereum/speech-official-XyMSS1/src/diarizen/pyannote-audio"
+      },
+      "versions": {
+       "accelerate": "1.6.0",
+       "numpy": "1.26.4",
+       "pyannote_audio": "3.1.1 (bundled copy)",
+       "pyannote_core": "5.0.0",
+       "pyannote_metrics": "3.2.1",
+       "python": "3.12.3",
+       "scipy": "1.17.1",
+       "torch": "2.8.0",
+       "torchaudio": "2.8.0"
+      }
+     }
+    },
+    "statement": "Both environments import non-editable copies of diarizen and of the bundled pyannote-audio; diff -rq against the pinned tree shows no code difference (only LICENSE.WeSpeaker is absent from the installed copy).",
+    "type": "FACT"
+   },
+   "c_wrappers": [
+    {
+     "evidence": "recipes/ami.py:70-93,190-230,239-262",
+     "statement": "recipes/ami.py is the only project code on the inference path. It wraps, and does not replace, the official constructor and __call__; no official function is monkeypatched. It adds input hashing, resume, the AISHELL-4 SoX step, RTTM writing and the dscore call.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "tools/results.py:485-595; tools/diarization_score_files.py:140-161",
+     "statement": "tools/results.py reads dscore.txt (or dscore-precise.txt, dscore-nsf-chime.txt) and applies the tolerance; for RAMC it re-scores the stored RTTMs against the two-participant reference.",
+     "type": "FACT"
+    }
+   ],
+   "d_own_implementations": [
+    {
+     "evidence": "evidence/inputs/diarizen-nsf-score.json; evidence/inputs/diarizen-nsf-reference.json (training_normalized_exact 526); PROTOCOL.md:77-79; master_evaluation.csv metric_notes of diarizen-0a6d9b456d2f4c17 and diarizen-3414ef8e6ea5db27",
+     "statement": "References for NOTSOFAR-1 eval, MSDWild few.val, RAMC test and VoxConverse are prepared by the project because the release bundles none. NOTSOFAR-1: the same stored hypotheses score 20.480% against the first reference and 17.888% against the CHiME-8 reference; the derivation used for the latter reproduces the release's 526 bundled training RTTMs exactly. RAMC: PASS only with the two-participant reference (11.039 / 10.996 against 11.516 / 11.474 with the publisher RTTM), identified from third-party author artifacts. Both PASS decisions depend on that reference choice.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "git -C .artifacts/src/diarizen ls-tree HEAD dscore; git -C .artifacts/src/diarizen/dscore diff (empty)",
+     "statement": "Scorer: the official dscore submodule, unmodified, at the commit the DiariZen repository records.",
+     "type": "FACT"
+    }
+   ]
+  },
+  "q4_checkpoint": {
+   "history_note": {
+    "evidence": "evidence/inputs/diarizen-checkpoint-publication-history.json; root_cause_report.md:78",
+    "statement": "The earlier project audit of 31 + 5 hub revisions found that the original repository path temporarily held the 4-speaker weights (revision 6eed7743, 2025-11-19) and that the current pinned revisions match the two table rows. Not re-verified in this audit beyond the head revisions.",
+    "type": "FACT"
+   },
+   "statement": {
+    "evidence": "https://huggingface.co/api/models/BUT-FIT/diarizen-wavlm-large-s80-md?blobs=true ; .../diarizen-wavlm-large-s80-md-v2?blobs=true ; .../pyannote/wespeaker-voxceleb-resnet34-LM?blobs=true ; README.md:65",
+    "statement": "locks/hub.json revisions and file hashes equal Hugging Face today for both DiariZen repositories and the embedding repository (API fetched 2026-11-28: repository sha = locked revision; every blob id and LFS sha256 equal); the three local weight files re-hashed here equal the lock. The README benchmark table links exactly these two repositories as columns DiariZen-Large-s80 and DiariZen-Large-s80-v2.",
+    "type": "FACT"
+   },
+   "upstream": {
+    "diarizen": {
+     "files": {
+      "README.md": {
+       "bytes_equal": true,
+       "lock_blob": "c192b378c7c1e0c090236eacd386d870bf8e8428",
+       "lock_sha256": null,
+       "upstream_blob": "c192b378c7c1e0c090236eacd386d870bf8e8428",
+       "upstream_lfs_sha256": null
+      },
+      "config.json": {
+       "bytes_equal": true,
+       "lock_blob": "0c57fb33f9cc7ef33c5202c4ea4834c656a80049",
+       "lock_sha256": null,
+       "upstream_blob": "0c57fb33f9cc7ef33c5202c4ea4834c656a80049",
+       "upstream_lfs_sha256": null
+      },
+      "config.toml": {
+       "bytes_equal": true,
+       "lock_blob": "85b95648ceeb04b5ac1e960c2b3cb728266a9637",
+       "lock_sha256": null,
+       "upstream_blob": "85b95648ceeb04b5ac1e960c2b3cb728266a9637",
+       "upstream_lfs_sha256": null
+      },
+      "plda/LICENSE": {
+       "bytes_equal": true,
+       "lock_blob": "cbcc373b4d34954bbf8e271b4c8509713a790269",
+       "lock_sha256": null,
+       "upstream_blob": "cbcc373b4d34954bbf8e271b4c8509713a790269",
+       "upstream_lfs_sha256": null
+      },
+      "plda/README.md": {
+       "bytes_equal": true,
+       "lock_blob": "69ab0787dad4d9afc6eef6bad2365b2374cfd912",
+       "lock_sha256": null,
+       "upstream_blob": "69ab0787dad4d9afc6eef6bad2365b2374cfd912",
+       "upstream_lfs_sha256": null
+      },
+      "plda/plda.npz": {
+       "bytes_equal": true,
+       "lock_blob": "e61936ef2108eccdff801c440d5e3f6c6995aba4",
+       "lock_sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255",
+       "upstream_blob": "e61936ef2108eccdff801c440d5e3f6c6995aba4",
+       "upstream_lfs_sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255"
+      },
+      "plda/xvec_transform.npz": {
+       "bytes_equal": true,
+       "lock_blob": "b8079f30a35a68fe7d996bd7abc2170338ba6767",
+       "lock_sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f",
+       "upstream_blob": "b8079f30a35a68fe7d996bd7abc2170338ba6767",
+       "upstream_lfs_sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f"
+      },
+      "pytorch_model.bin": {
+       "bytes_equal": true,
+       "lock_blob": "54bbc7b0418101deac7a0dc5891d1d20ebaae1aa",
+       "lock_sha256": "0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675",
+       "upstream_blob": "54bbc7b0418101deac7a0dc5891d1d20ebaae1aa",
+       "upstream_lfs_sha256": "0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675"
+      }
+     },
+     "head_equals_lock": true,
+     "local_weight_sha256_recomputed": "0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675",
+     "locked_revision": "6285693ddd5b38e8229acb93f864f3d04a82bee1",
+     "repository": "BUT-FIT/diarizen-wavlm-large-s80-md",
+     "upstream_head_revision_today": "6285693ddd5b38e8229acb93f864f3d04a82bee1",
+     "upstream_last_modified": "2026-08-31T13:10:14.000Z"
+    },
+    "diarizen-v2": {
+     "files": {
+      "README.md": {
+       "bytes_equal": true,
+       "lock_blob": "bb3c28c1773bcd89803f85b72291f9dcf3e806db",
+       "lock_sha256": null,
+       "upstream_blob": "bb3c28c1773bcd89803f85b72291f9dcf3e806db",
+       "upstream_lfs_sha256": null
+      },
+      "config.json": {
+       "bytes_equal": true,
+       "lock_blob": "0c57fb33f9cc7ef33c5202c4ea4834c656a80049",
+       "lock_sha256": null,
+       "upstream_blob": "0c57fb33f9cc7ef33c5202c4ea4834c656a80049",
+       "upstream_lfs_sha256": null
+      },
+      "config.toml": {
+       "bytes_equal": true,
+       "lock_blob": "9e79d12b0c3a6959536b1843b817525d1fc66109",
+       "lock_sha256": null,
+       "upstream_blob": "9e79d12b0c3a6959536b1843b817525d1fc66109",
+       "upstream_lfs_sha256": null
+      },
+      "plda/LICENSE": {
+       "bytes_equal": true,
+       "lock_blob": "cbcc373b4d34954bbf8e271b4c8509713a790269",
+       "lock_sha256": null,
+       "upstream_blob": "cbcc373b4d34954bbf8e271b4c8509713a790269",
+       "upstream_lfs_sha256": null
+      },
+      "plda/README.md": {
+       "bytes_equal": true,
+       "lock_blob": "0c8a40a91f207c391e81ab9dd63a56080ff42463",
+       "lock_sha256": null,
+       "upstream_blob": "0c8a40a91f207c391e81ab9dd63a56080ff42463",
+       "upstream_lfs_sha256": null
+      },
+      "plda/plda.npz": {
+       "bytes_equal": true,
+       "lock_blob": "e61936ef2108eccdff801c440d5e3f6c6995aba4",
+       "lock_sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255",
+       "upstream_blob": "e61936ef2108eccdff801c440d5e3f6c6995aba4",
+       "upstream_lfs_sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255"
+      },
+      "plda/xvec_transform.npz": {
+       "bytes_equal": true,
+       "lock_blob": "b8079f30a35a68fe7d996bd7abc2170338ba6767",
+       "lock_sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f",
+       "upstream_blob": "b8079f30a35a68fe7d996bd7abc2170338ba6767",
+       "upstream_lfs_sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f"
+      },
+      "pytorch_model.bin": {
+       "bytes_equal": true,
+       "lock_blob": "1435eff3ff42280f897f0c94d2620ff8232dd081",
+       "lock_sha256": "689a10f0cbde6345b4bf9b1670cf3196488634b34e5b07bea0fe40d508e1196b",
+       "upstream_blob": "1435eff3ff42280f897f0c94d2620ff8232dd081",
+       "upstream_lfs_sha256": "689a10f0cbde6345b4bf9b1670cf3196488634b34e5b07bea0fe40d508e1196b"
+      }
+     },
+     "head_equals_lock": true,
+     "local_weight_sha256_recomputed": "689a10f0cbde6345b4bf9b1670cf3196488634b34e5b07bea0fe40d508e1196b",
+     "locked_revision": "027b3e221b9d81dce2be794084f1dbd3ba2da403",
+     "repository": "BUT-FIT/diarizen-wavlm-large-s80-md-v2",
+     "upstream_head_revision_today": "027b3e221b9d81dce2be794084f1dbd3ba2da403",
+     "upstream_last_modified": "2026-08-31T12:55:56.000Z"
+    },
+    "embedding": {
+     "files": {
+      "README.md": {
+       "bytes_equal": true,
+       "lock_blob": "6b8a7afcd16051587687a13e556a8b0ee587f5ad",
+       "lock_sha256": null,
+       "upstream_blob": "6b8a7afcd16051587687a13e556a8b0ee587f5ad",
+       "upstream_lfs_sha256": null
+      },
+      "config.yaml": {
+       "bytes_equal": true,
+       "lock_blob": "f6508f3ba9be494115516d34cab74943714b9460",
+       "lock_sha256": null,
+       "upstream_blob": "f6508f3ba9be494115516d34cab74943714b9460",
+       "upstream_lfs_sha256": null
+      },
+      "pytorch_model.bin": {
+       "bytes_equal": true,
+       "lock_blob": "8ac248f7e8333ec1d22c55c5e2af4ac8d15596e3",
+       "lock_sha256": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56",
+       "upstream_blob": "8ac248f7e8333ec1d22c55c5e2af4ac8d15596e3",
+       "upstream_lfs_sha256": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56"
+      }
+     },
+     "head_equals_lock": true,
+     "local_weight_sha256_recomputed": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56",
+     "locked_revision": "837717ddb9ff5507820346191109dc79c958d614",
+     "repository": "pyannote/wespeaker-voxceleb-resnet34-LM",
+     "upstream_head_revision_today": "837717ddb9ff5507820346191109dc79c958d614",
+     "upstream_last_modified": "2024-05-10T19:36:24.000Z"
+    }
+   }
+  },
+  "q5_official_evaluator": {
+   "cause": {
+    "evidence": "aishell4_runs in q2 (per-run L_R004S02C01 entries, parsed from the stored dscore tables and RTTMs)",
+    "statement": "The hypothesis of one meeting decides the split score. L_R004S02C01 (reference: 7 speakers) has 6 hypothesis speakers and 9.18% DER in the first conversion, 5 speakers and 12.04% / 12.15% in the second and in the fixed-seed conversion. No other meeting changes its speaker count between the first two conversions. The reference and the scorer are the same files in all runs.",
+    "type": "FACT"
+   },
+   "rescored_with_release_command": {
+    "diarizen-aishell4-sox": 9.82,
+    "diarizen-aishell4-soxr": 9.94,
+    "diarizen-independent-aishell4": 9.98
+   },
+   "statement": {
+    "evidence": "scratchpad rescore/*.official-default.txt (hashes in inputs); stored dscore.txt / dscore-precise.txt",
+    "statement": "The authors' scorer (dscore score.py --collar 0, no UEM, bundled reference) run unmodified gives the published number within 0.10 for 13 conditions. For AISHELL-4 with the 2-speaker-overlap checkpoint it gives 9.82 / 9.98 / 9.94 on the three stored hypothesis sets (published 9.8); re-run here with the release's exact command line (default two digits).",
+    "type": "FACT"
+   }
+  },
+  "q6_equivalence": {
+   "compared": {
+    "evidence": "evidence/inputs/diarizen-native-minibatch-msdwild.json; README.md:42-44",
+    "statement": "Partly. Our wrapper with the release TOML untouched (no batch override) was compared with the batch-4 wrapper on one 25 s recording per checkpoint (RTTM identical) and on the 30 s README example (RTTM identical, README turns reproduced). The official from_pretrained call or the inference.py command line was never executed as such, and no meeting-length recording was run at the release batch size.",
+    "type": "FACT"
+   },
+   "run_stage": {
+    "evidence": "run_stage.sh:27-33,60-83; infer_avg.py:272-290",
+    "statement": "recipes/diar_ssl/run_stage.sh stage 2 was never run and cannot run on the released hub checkpoints unmodified: it needs a training directory with epoch checkpoints and a training log, and it sets 8 s segments with agglomerative clustering.",
+    "type": "FACT"
+   },
+   "smallest_check": {
+    "command": [
+     "printf 'L_R004S02C01 %s\\n' .artifacts/outputs/diarizen-aishell4-sox/L_R004S02C01.flac > <new>/wav.scp",
+     "TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 .artifacts/env/diarizen-gpu/bin/python -m diarizen.pipelines.inference --in_wav_scp <new>/wav.scp --diarizen_hub .artifacts/models/diarizen --embedding_model .artifacts/models/embedding/pytorch_model.bin --rttm_out_dir <new>/rttm",
+     "cmp <new>/rttm/L_R004S02C01.rttm .artifacts/outputs/diarizen-aishell4-sox/L_R004S02C01.rttm   # repeat with the mono file of diarizen-independent-aishell4"
+    ],
+    "gpu_minutes": "about 1.5-2.5 per run of this meeting (84.7 s and 146.9 s at batch 4), about 30-50 for 20 meetings (1,684 s and 2,893 s at batch 4); batch 32 memory on the shared card was not measured",
+    "not_run_here": true,
+    "purpose": "Decide whether batch 4 (and our wrapper) changes the decisive AISHELL-4 meeting relative to the official command line at the release batch 32, on byte-identical input.",
+    "samples": "L_R004S02C01 from the two stored clock-seeded conversions (6- and 5-speaker outcome); optionally all 20 meetings of diarizen-aishell4-sox. The sox -R mono files are no longer stored (0 FLAC in the three *-soxr folders) but can be regenerated byte-identically and checked against preprocessing.jsonl"
+   }
+  },
+  "q7_classification": [
+   {
+    "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+    "condition_id": "diarizen-c7cfeb8de7c67844",
+    "dataset": "AISHELL-4 test",
+    "open_hypotheses": [
+     {
+      "deciding_test": "Only the authors' mono files or their hashes can decide which draw the paper used.",
+      "statement": "G: the published 9.8 is one draw of a non-repeatable official procedure (6-speaker outcome for L_R004S02C01); the unmodified official conversion run twice by us gave one value inside and one outside the tolerance.",
+      "type": "HYPOTHESIS"
+     },
+     {
+      "deciding_test": "q6 smallest_check (official command line at batch 32 on the stored mono files); a torch 2.1.1 CPU run of the same meeting for the runtime.",
+      "statement": "D: batch 4 instead of 32, or torch 2.8.0 instead of 2.1.1, contributes on meeting-length input.",
+      "type": "HYPOTHESIS"
+     }
+    ],
+    "primary": {
+     "evidence": "The README conversion `sox in.wav -c 1 out.wav` applies clock-seeded dither: 0 of 20 mono files are identical between any two clock-seeded conversions, 20 of 20 with -R (preprocessing.jsonl); difference at most 2 PCM16 units (evidence/inputs/diarizen-sox-dither.json). Controlled check with one thing changed: same checkpoint, same CPU process, only the PCM of L_R004S02C01 swapped -> 6 speakers / 9.18% versus 5 speakers / 12.04% (evidence/inputs/diarizen-sox-crossover-cpu.json, diarizen-vbx-render-control.json). That single meeting accounts for the split moving between 9.82 and 9.94-9.98.",
+     "mark": "FACT",
+     "type": "C"
+    },
+    "secondary": {
+     "evidence": "The authors' converted mono files, their hashes or the SoX seed are not published in the repository or on either model card (README.md:59 gives only the command; root_cause_report.md:82).",
+     "mark": "FACT",
+     "type": "F"
+    },
+    "status": "MISMATCH (A 9.824 inside, B 9.984 outside, registered sox -R 9.939 outside; published 9.8)"
+   },
+   {
+    "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+    "condition_id": "diarizen-bd7371d26da99560",
+    "dataset": "DIHARD3 full",
+    "primary": {
+     "evidence": "No DIHARD III evaluation audio: LDC2022S14 is licensed (locks/dihard-catalog.json, missing_assets.md:77); only one public sample was decoded (.artifacts/outputs/diarizen-dihard3-sample).",
+     "mark": "FACT",
+     "type": "F"
+    },
+    "secondary": {
+     "evidence": "No inference in either installation (master_evaluation.csv: empty scores).",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "status": "BLOCKED_ACCESS"
+   },
+   {
+    "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+    "condition_id": "diarizen-ebc490051d68c2cd",
+    "dataset": "DIHARD3 full",
+    "primary": {
+     "evidence": "Same as above (LDC2022S14).",
+     "mark": "FACT",
+     "type": "F"
+    },
+    "secondary": {
+     "evidence": "No inference in either installation.",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "status": "BLOCKED_ACCESS"
+   }
+  ],
+  "storage_risk": {
+   "evidence": "readlink .artifacts/outputs/diarizen-independent-aishell4/*.flac; df /dev/shm (2026-11-28)",
+   "statement": "Three of the four clock-seeded AISHELL-4 mono sets (60 FLAC files of diarizen-independent-aishell4, diarizen-v2-aishell4-sox, diarizen-v2-independent-aishell4) are symbolic links into /dev/shm/official-sox-1000 (tmpfs, lost at reboot). They cannot be regenerated because the dither seed is the clock; only their SHA-256 values are on disk (preprocessing.jsonl). The first conversion (diarizen-aishell4-sox) is on disk as regular files.",
+   "type": "FACT"
+  }
+ },
+ "inputs_sha256": {
+  ".artifacts/env/diarizen-gpu/lib/python3.12/site-packages/pyannote/core/annotation.py": "72fd9f4fec80d867c3aa0692518bbc7a2af2c36a967c5f4004081067a622c2b4",
+  ".artifacts/models/arraydps/model_ckpt.pt": "34e10fb3f9e3ac08a15e996a260c8def03063f9f822b8536fe3eebee5af54d24",
+  ".artifacts/models/diarizen-v2/config.toml": "6eb3dab9c3892efc4a271ef5f88b5453e6e96789961084a15e88ca352de98503",
+  ".artifacts/models/diarizen-v2/pytorch_model.bin": "689a10f0cbde6345b4bf9b1670cf3196488634b34e5b07bea0fe40d508e1196b",
+  ".artifacts/models/diarizen/README.md": "1aec340051798bfa0362ef46a796a4590f734b142848c82a75431fbb6408ed46",
+  ".artifacts/models/diarizen/config.toml": "0c116c34a7d3d4080d848ecb66fe476a099a244abaac2ac914de2805d3754e18",
+  ".artifacts/models/diarizen/pytorch_model.bin": "0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675",
+  ".artifacts/models/embedding/pytorch_model.bin": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56",
+  ".artifacts/outputs/arraydps-0004-full-deterministic-primary/recordings.json": "324dff1a40a375bb5b7c534c566eafa2208c5dfdd3c06fe0343b0e5aa6beff7e",
+  ".artifacts/outputs/diarizen-aishell4-sox/command.json": "b9e40baeb611b6d9da1ba3fb2c1bc555f709482657ca51bea465b42c189ed379",
+  ".artifacts/outputs/diarizen-aishell4-sox/dscore-precise.txt": "6bc54daf2a3f2cb5b5f3d42c591be2f29cc2aab619424fa6991e6230aac7683c",
+  ".artifacts/outputs/diarizen-aishell4-sox/dscore.txt": "6d78b50c43bc1b92e750b6abaa82a7ba755fa3fa5043612b521078c18158de4a",
+  ".artifacts/outputs/diarizen-aishell4-sox/preprocessing.jsonl": "8d1858706e8b43c054152695fd5bd7c2d3d17703076ea02db75c9576f3ee314d",
+  ".artifacts/outputs/diarizen-aishell4-sox/recordings.json": "d8531829e00d0b89b91e0e4ac14ef1a0c7705d3a9bb9af03224e35c6a09aa4b2",
+  ".artifacts/outputs/diarizen-aishell4-soxr/command.json": "1497da2fd45a1c7e4f965921dda8691ae50c121aee21228241bcd4eb1edbae2b",
+  ".artifacts/outputs/diarizen-aishell4-soxr/dscore.txt": "ea664f990d86561501e0e04507760a4b9750be4727cf1440205592f939d0ed8e",
+  ".artifacts/outputs/diarizen-aishell4-soxr/preprocessing.jsonl": "3a8cf3cbedb6880fce63ca05962acfd97a96bb44c5545f7ceaf23bf75f9f3c2c",
+  ".artifacts/outputs/diarizen-aishell4-soxr/recordings.json": "f0102202f09d3711c26cc22d8a898e81dceada63c8efd00ec82903ecab628da2",
+  ".artifacts/outputs/diarizen-example-2/EN2002a_30s.rttm": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b",
+  ".artifacts/outputs/diarizen-gpu-batch4-smoke/EN2002a_30s.rttm": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b",
+  ".artifacts/outputs/diarizen-gpu-example/EN2002a_30s.rttm": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b",
+  ".artifacts/outputs/diarizen-independent-aishell4/command.json": "24febe6512759b5b9d210285292bdd618238ddf44af42e57391ae11fab95a05e",
+  ".artifacts/outputs/diarizen-independent-aishell4/dscore.txt": "74253df8f3571c5aa7b3f189deee8e76e45a6d33b716b54fb5425ff2201faaee",
+  ".artifacts/outputs/diarizen-independent-aishell4/preprocessing.jsonl": "5bd9a67f76cd71755967e730d405a1bfe224e279bcf59a0b148e8518513d103b",
+  ".artifacts/outputs/diarizen-independent-aishell4/recordings.json": "5a40471e69c7befc01401f2b244a4c21884b533a7ed23451542973f18b1d7ad0",
+  ".artifacts/outputs/diarizen-v2-aishell4-sox/command.json": "b69753b1b2e1ee9f682beb10501332dd5980c387baa37333581fa24070dde8f8",
+  ".artifacts/outputs/diarizen-v2-aishell4-sox/dscore.txt": "902749c59e422fd429268c7831fb9965d6e8077d48b1682e3cf01c71a601387f",
+  ".artifacts/outputs/diarizen-v2-aishell4-sox/preprocessing.jsonl": "97ad80ade2cb9abf00a8b0f1e96f9086f312589f6089bfdf466bb94c40a1d6cc",
+  ".artifacts/outputs/diarizen-v2-aishell4-sox/recordings.json": "91e5398bd11a55f44911bacbbc7ccfa8e2df483d2d7e27d960fb431d75394160",
+  ".artifacts/outputs/diarizen-v2-aishell4-soxr/command.json": "cc7a7b8ce042bb6e58d30dc0d4fd640286c5fffdc59ed7307fb520dc6bce7248",
+  ".artifacts/outputs/diarizen-v2-aishell4-soxr/dscore.txt": "cc7308e5e707bbcca8d1b649a11b2b2485e4b64e58df47aca3437b24afbc12e8",
+  ".artifacts/outputs/diarizen-v2-aishell4-soxr/preprocessing.jsonl": "3a8cf3cbedb6880fce63ca05962acfd97a96bb44c5545f7ceaf23bf75f9f3c2c",
+  ".artifacts/outputs/diarizen-v2-aishell4-soxr/recordings.json": "cfcd198e1668b251ff0ad63f10dffd67aa2780a43749723ede3ddaab18652fa9",
+  ".artifacts/outputs/diarizen-v2-independent-aishell4-soxr/command.json": "c059ac39358f1e026a81e47e0a7f887c6456c20e9cdee584bf523e46eacaab6b",
+  ".artifacts/outputs/diarizen-v2-independent-aishell4-soxr/dscore.txt": "1de0341dbb86f681c555130430675c836013fd110f3b8a4ccdda09ea2c1628b3",
+  ".artifacts/outputs/diarizen-v2-independent-aishell4-soxr/preprocessing.jsonl": "3a8cf3cbedb6880fce63ca05962acfd97a96bb44c5545f7ceaf23bf75f9f3c2c",
+  ".artifacts/outputs/diarizen-v2-independent-aishell4-soxr/recordings.json": "2fdcccc34e9465143013c68be46bafd7d7f7ab278586d806f2eacabd23741258",
+  ".artifacts/outputs/diarizen-v2-independent-aishell4/command.json": "8608ac477069f04a56872e6d9a173f9302dd8d40736b3ec7c389e4a7401685b8",
+  ".artifacts/outputs/diarizen-v2-independent-aishell4/dscore.txt": "4531e5140902f245b021fb15ec01c1a19d8afe565b31e26f0b01825d82ac3962",
+  ".artifacts/outputs/diarizen-v2-independent-aishell4/preprocessing.jsonl": "657a9dbb36217993ca98002262cf12069e03dc35fa429dfa88b0898a3efd13d5",
+  ".artifacts/outputs/diarizen-v2-independent-aishell4/recordings.json": "14c1bfff5298d032af903db7a5c19704fb57e08b8048dc1330ca131cdf59d5e6",
+  ".artifacts/src/arraydps-equations/src/sampler_spatial_v1_reverb_iva_8kHz.py": "5c54b3ccb38ada40c9b60bb3a61b9bb59802807fdc56a0a64e59005e8e400a75",
+  ".artifacts/src/arraydps-equations/src/sde.py": "bee292b7c8ef13d62629a856fb8fb3445bef4f115bbdab51870d16ab9d6165a0",
+  ".artifacts/src/arraydps-paper/src/sampler_spatial_v1_reverb_iva_8kHz.py": "f7241573c687b1819e60208b674d4835fd809220a534e772079efff374386048",
+  ".artifacts/src/arraydps/README.md": "e4137cef5d18159114ab699d87b78ec76ef9426815b3d0cd45bbd186a214aad0",
+  ".artifacts/src/arraydps/conf/conf_libritts_unet1d_attention_8k.yaml": "023b380344ea79700ace732f7080b5cafdb541d5a20a304ab51ee61ae34ebb3d",
+  ".artifacts/src/arraydps/sdr.py": "b4a7a91af4a301c76aa8bfc7a18bc17f8bfc6f7006ab4bf73469cb883323b7ff",
+  ".artifacts/src/arraydps/separate.py": "d6dd09e1128189ca3cb77367c8e5d4a0a09c21a56364b8b72dcfd9502b074117",
+  ".artifacts/src/arraydps/src/FCP.py": "d93a4ac29cd934e5562665ee2bb525dc27452df85ca7b7a0ab2c53b191f3ff14",
+  ".artifacts/src/arraydps/src/dataset_sms_wsj.py": "cd30c63d3195379826588c20d4411be66312223aaeb24feca5ed7a865884235f",
+  ".artifacts/src/arraydps/src/sampler_spatial_v1_reverb_iva_8kHz.py": "e1ec8f304b342c91b2a8db5363253307df837a4f60ddc4b535dd9da1b0b8e62e",
+  ".artifacts/src/arraydps/src/sde.py": "4a29bdad6415e1b013927feb52ad8b691ce901d5cac65d9ee93608fdb76774db",
+  ".artifacts/src/diarizen/README.md": "d49d5390d340ceb89a294deb81b3f656ec0f788c498996849116822572c32d7a",
+  ".artifacts/src/diarizen/constraints.txt": "c8b474e2b3f3f4d8c169ef0335d5af4e4a0afa9c44135a9f2572f9c8e2680cfd",
+  ".artifacts/src/diarizen/diarizen/pipelines/inference.py": "1c0ce47830818fe135d78f57947e1f8b7919c93380df802e7392e866ddf02397",
+  ".artifacts/src/diarizen/diarizen/pipelines/utils.py": "24aa2080dfcf58d6b15f320c1f69b7f0ea042652bd991402b6a7cf70ddfc85fc",
+  ".artifacts/src/diarizen/dscore/score.py": "e41843c25982a0ee9444a4a81a4e7e81be69252047bf59933f4ea1f72553f90a",
+  ".artifacts/src/diarizen/pyannote-audio/pyannote/audio/pipelines/speaker_verification.py": "cad36bb37f2915c209754069e59e689bb441477a31ff656f1bced50fafc5efe3",
+  ".artifacts/src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AISHELL4/rttm": "7bd2503927dac1e73f43fefbefa0e1796bff5a732bd564692e39cc0a3f9769d8",
+  ".artifacts/src/diarizen/recipes/diar_ssl/infer_avg.py": "f3ddcfb0bc434782b4b2b54ad0f680cfb23ad2200e9da58b989a4c6eb4b189e3",
+  ".artifacts/src/diarizen/recipes/diar_ssl/run_stage.sh": "b054953f29a4214f32587c78bc52953e6ca83cf81e636e9a468dd22245b5d996",
+  ".artifacts/src/diarizen/requirements.txt": "648a8fc2fc81de31b3f323475fad53103af6603e467272cc877f60cc1083ef1e",
+  "PROTOCOL.md": "8834b2433079e88c6268d98616c8f4e92f058131a367a6256b8bdf0571ef0d7a",
+  "compute_profile.md": "5817d7b6d94fe1fda06ae174f8821ad1da009f6dd2ac92eeab918d594329402a",
+  "evidence/ARRAYDPS.md": "795edd53567fe68769c175c1191e113be27cd4c0f7d74b40223b321553b2c8c6",
+  "evidence/inputs/arraydps-2mix-unprocessed.json": "df8f9cc4497b5550d7a1908dd9d7052620b075329ee0009b467a412fd14110de",
+  "evidence/inputs/arraydps-3mix-unprocessed.json": "ac3a15af19676b5982f89fb696654760ccd338c11026a655249708b2784e60b7",
+  "evidence/inputs/arraydps-batched-cpu/audit-4t-step0.json": "657c853e0eb81edccee0fbbb8cea04ca520fc828530ff33fae95dcb7d1c6b14c",
+  "evidence/inputs/arraydps-batched-cpu/cmp-eq-1t-seq-vs-joint.json": "bce3fd641c46df1dd291a38891a72d4c3897c482057916242740d96de4d12dc5",
+  "evidence/inputs/arraydps-batched-cpu/cmp-eq-4t-2mix-seq-vs-joint.json": "f160ebf80f3b8d992041046a0dcb5872f46a1ec2763f17084e2fae54bc306674",
+  "evidence/inputs/arraydps-batched-cpu/cmp-eq-4t-joint-vs-joint-again.json": "eed1fef5f3bb4609ad80c41cdc766502dda4e2a47c1e6871cb368c5cc00d2aa1",
+  "evidence/inputs/arraydps-batched-cpu/cmp-eq-4t-seq-vs-joint.json": "b5d22bd6db36357352196ecb70d904801ed5f54e0b6e64ec916acf12d7796355",
+  "evidence/inputs/arraydps-batched-cpu/cmp-eq-4t-seq-vs-repeat.json": "07e8bf6f4e0189dd74d4a399c6d3bea29c6d18733d2e4700308144c0505954a1",
+  "evidence/inputs/arraydps-batched-cpu/cmp-eq-4t-seq-vs-seq-again.json": "130569614393ae297ca7880d8ba3ba3279c479cfe338842b34656fc69814fb8a",
+  "evidence/inputs/arraydps-batched-cpu/cmp-eq-4t-seq-vs-split.json": "375dd6b11a06adb825f65f486e754c909b764fd3de051bb8c4a45a469d81d462",
+  "evidence/inputs/arraydps-batched-cpu/cmp-eq-seq-4t-vs-1t.json": "957581b685e27c001f39b0302afc97826f9288ce104673b5a9d54c3146b3c403",
+  "evidence/inputs/arraydps-batched-cpu/cmp-full-4t-seq-vs-joint.json": "6be36fb38e0400c60bbaa306383fe95a4a8b17fd0f822cb436c9215d34a5b58e",
+  "evidence/inputs/arraydps-batched-cpu/cmp-rel-1t-seq-vs-joint.json": "1c19b644d983162b0a35bb1782f060b0026d43a0c120a3f2009e52cd3ebb4316",
+  "evidence/inputs/arraydps-batched-cpu/cmp-rel-gate-1t-seq-vs-joint.json": "8595881da04e9182d79733655ee910190672bb3934d4c67ab172025f32984ca5",
+  "evidence/inputs/arraydps-batched-cpu/cmp-tiny-4t-passive-vs-default-wait.json": "fd2c1722ba7d5e35bd81fc84d5d81f890036ca017e322078f13caeb559340347",
+  "evidence/inputs/arraydps-batched-gpu/cmp-gpu-det-seq-vs-joint.json": "fe0054a90103fdae1e12bd5a8fbfbac53190f3292a8187e8db2cd99c64142c28",
+  "evidence/inputs/arraydps-batched-gpu/cmp-gpu-det-seq-vs-split.json": "6354328e7c433af13f28516dc388a282b173d2fc68ba72ffbf92d1a1e4ff42a1",
+  "evidence/inputs/arraydps-batched-gpu/gpu-default-seq.json": "0831df53e846229801a50e610a7601fd89bad9808826a31dda71790d934e7f9e",
+  "evidence/inputs/arraydps-batched-gpu/gpu-det-joint.json": "d7a355410f775378e54d51d3192a05719904d493c259b172e1f0d68fab98596d",
+  "evidence/inputs/arraydps-batched-gpu/gpu-det-seq.json": "05870673a151a706e1ab3cfba8383291b4ed5df8345231120423074dbd1953c5",
+  "evidence/inputs/arraydps-batched-gpu/gpu-det-split.json": "d24106a3546aba8116de4a45e03daf0eb43c5341931234cb338352fc12d4657d",
+  "evidence/inputs/arraydps-both-environment-cost.json": "9660d82620d189fad03af65fbdf3643395c83211d57ed1689ff10072d0943e72",
+  "evidence/inputs/arraydps-ema-tensors.json": "4694205fca49f298d3e55269e07c72d800ab2f6c85cfbdbf17ee84c2c3c856ef",
+  "evidence/inputs/diarizen-aishell-error-components-full.json": "aa58baef0d1efcb3b5e8130dbad3ce2f1520dabe799235cd8364be639dcce4e8",
+  "evidence/inputs/diarizen-checkpoint-publication-history.json": "9d48cb2c3a9ab2f97024ac0655840dfffacd4a04b495856035b67db7a5de3267",
+  "evidence/inputs/diarizen-native-minibatch-msdwild.json": "daec8838c674705466a08535a43b8d22b610b9155d4a3339614d9653071499f9",
+  "evidence/inputs/diarizen-nsf-reference.json": "6ad777d6b7aa96640a9c41b517524496609b3251667bc7190c65e13951866553",
+  "evidence/inputs/diarizen-nsf-score.json": "739323b9ee9bb01cb9f01c50d5a8a24cb1cfcf692b78fcf337ecd1d2606f49c6",
+  "evidence/inputs/diarizen-original-commands.json": "872b995320abb1e5e4114e677f9bb5a31bef1f01d23c05d4d846c4350a7bcbf5",
+  "evidence/inputs/diarizen-sox-crossover-cpu.json": "9ae0db133d7bcdba90290bee642fe360b04ab215289cee5c105eabca1aba704c",
+  "evidence/inputs/diarizen-sox-dither.json": "3d81afea211255ee684a57c68bbaf1b4cf0355b6172dd00cf874918223c57762",
+  "evidence/inputs/diarizen-v2-sox-dither.json": "f64593a37bf31bf3ef295e872a8ac6a92425df5662d99ce50f03a3fdcca91e03",
+  "evidence/inputs/diarizen-v2-vbx-render-control.json": "f963f082b3cc9fe4cd498ad808a35f8923a28663a0bd491e22739b78d577cbe2",
+  "evidence/inputs/diarizen-vbx-render-control.json": "0a2680b5c71ac4fa69a2007138fcc81d2be622921497bda414252f6e5b785205",
+  "evidence/status-levels.csv": "6dc26662dfff0271b5a9304ef7a553d5439d7a71b9016cd1bd38c9c8be6711ab",
+  "locks/dihard-catalog.json": "dccab2bc778bd12478a70bae7402c4cbd06c4ba5077297b98f2fcf794e359747",
+  "locks/direct.json": "e46bf7104f5b95cc91f8c8f338eb32de651583e2920e7d72599efddf649e776d",
+  "locks/hub.json": "05f8a8b8cd5aa105c6da4b6b27da3222c62ca9659f5f35fb61b87f648719ecd2",
+  "master_evaluation.csv": "f9b5c190e7cc78c0181658ba187e76fe4f4870b8a914de8e92e6c8eaa386492b",
+  "missing_assets.md": "c9d27a0ea9128537c32fb5324f7da5de49e08fbdaefa476677ccd20341b27ea5",
+  "patches/arraydps-paper-equations.patch": "40760bbe7ae2ce6f3192ceb20924ebb8899047ee83942a04451fad024f16276e",
+  "patches/arraydps-sampler-import.patch": "d9fb7ce2dc9d935208b71f0398a4665a3cfb228964aa1ee21cfc76dd051e0e90",
+  "recipes/ami.py": "5dbd85e172b5416d32e7a5c79d8965acef3c4cf8d01b942ece7934bc6d7a5b6a",
+  "recipes/arraydps_batched/batched_sampler.py": "3181f3bf59411a1bf6be0e70f70b81de99e18ee25dbd4f66a5eef6d83f0cccd1",
+  "recipes/arraydps_batched/commands_cpu.sh": "3a3df1cf9fa4e5e0254d2790132296f942b445d6076186be6e9dccea4f6a488f",
+  "recipes/arraydps_batched/commands_gpu.sh": "9c045feb475db35223ad9ca4b85b37a11c368983fd5c3f4be0cc7b403160b29a",
+  "recipes/arraydps_batched/compare.py": "a94c1e2cbeb2f76002e09426e425be375793e144073876431509cd9e72c2cf6a",
+  "recipes/arraydps_batched/equiv_driver.py": "681eed6b4daa5edb32048ea9c0f9f3318a89852ea566dc2a231988aff4747dc9",
+  "recipes/arraydps_batched/release_guidance.diff": "acae0168a1bd4db967ce277c82248760127edc0a0d66a9492ad167e3855c7b9e",
+  "recipes/arraydps_batched/run_gpu_verify.sh": "2b35d81b943a281828a11e86dafe712b0131bae5908fa2c29dc56e8b9b08655d",
+  "recipes/arraydps_full.sh": "091137a1da63677f9a1aca3486e27ef4857ced27fb71735d34ff4deb0b8f0129",
+  "recipes/arraydps_official_source.sh": "f92f2d20c21ce2292cb28ae3c683ad065bd0173abded414e96565b8c3eb874ff",
+  "recipes/arraydps_spatial.py": "0b19f847632c73f17eca036fb0d6aaa73165d669f335bee6c1ecf36b6284dad8",
+  "recipes/arraydps_spatial_benchmark.py": "097b5774cd6dfa00179481578609983517d74e0787d3ad6aa67329a5220e3483",
+  "recipes/arraydps_spatial_score.py": "2a03337ef41a7e4421364ae412dcb6dc170709ac88cde55ee7aa6af45fb4b5fc",
+  "root_cause_report.md": "8ef8df07b3655852a941de250f2dcec193306ee49188894f615e7671ef66679d",
+  "scratchpad/flac_wav_check.py": "d143c13410eed36bd73dcfb70b1d6d223d5cb40dc1d8871f5f61ba645bbe855b",
+  "scratchpad/hf-api/BUT-FIT_diarizen-wavlm-large-s80-md-v2.json": "6863164c3ed77e6e08e5325ba8f158907d114acf438c7adea271cb50c9043fd0",
+  "scratchpad/hf-api/BUT-FIT_diarizen-wavlm-large-s80-md.json": "07aa3088c40c568019e97a4f0ee7dc119f8630e91187d522c710a6e8ddab4572",
+  "scratchpad/hf-api/pyannote_wespeaker-voxceleb-resnet34-LM.json": "baf903ab0977054a92b570e1e7ea44f8b766a0ae2c3eb2c266337d45c6ba3681",
+  "scratchpad/rescore/diarizen-aishell4-sox.official-default.txt": "384a2cffd31eb06ade1e778fa72bbbafc947a69e1db3d4bc2f715f2f38f3f06e",
+  "scratchpad/rescore/diarizen-aishell4-soxr.official-default.txt": "d5b8af9443e766cbfa87ee8d02bb155d1a906a3a699005e67245e7212aeb5c1e",
+  "scratchpad/rescore/diarizen-independent-aishell4.official-default.txt": "d66795dfb994386d8a92bbf8cd2b01ef1f96ea640e9cabe7d39a18f0fcb3dcf3",
+  "tools/diarization_score_files.py": "7b1c0c71505c37e96237841bcbde3394c4cf3344a05cd3d748a54d2e2f12146d",
+  "tools/results.py": "656a8004fd703281f3d60b421fb609776f55b3f8c7bda2b071f0b00b8c953ac5"
+ },
+ "limits": "CPU only; no GPU work; no project file edited; network: GitHub and Hugging Face API only."
+}

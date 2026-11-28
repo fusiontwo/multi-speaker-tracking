@@ -162,6 +162,7 @@ for folder in (root/'outputs').glob('dixtral-*'):
         for p in folder.glob(pattern):
             members.append((str(p.relative_to(root)),p,False))
 for pattern in ('arraydps-table*-scores/[0-9][0-9][0-9][0-9].json','arraydps-table*/protocol.json',
+                'arraydps-table*/[0-9][0-9][0-9][0-9]/trial[0-4]/step-profile.json',
                 'arraydps-[23]mix-mixture/[0-9][0-9][0-9][0-9].json','arraydps-[23]mix-mixture/summary.json',
                 'arraydps-table*-scores/summary.json'):
     for p in (root/'outputs').glob(pattern):

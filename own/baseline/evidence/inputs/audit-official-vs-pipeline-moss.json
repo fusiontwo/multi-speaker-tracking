@@ -1,0 +1,908 @@
+{
+ "audit": "Official implementation versus the pipeline we ran, MOSS-Transcribe-Diarize, five Table 2 conditions",
+ "date": "2026-11-28 KST",
+ "inputs_sha256": {
+  ".artifacts/logs/boot-moss-alimeeting-independent-20261127T012645.json": "e0b0758827af5f06a293f7c240cc98f1383ad2e684b87891164bc1b9e5310609",
+  ".artifacts/logs/boot-moss-alimeeting-primary-20261127T012645.json": "6d1b7d39b4b07a97cac3f5b8aa61d4235df2421ac04b6699f75ae2609ef5c145",
+  ".artifacts/logs/boot-moss-rest-independent-20261127T014543.json": "89a0a11bbeb9206ec7ff93769365c533c7647b5dc0eaa80a4dc8d0ad18cac50a",
+  ".artifacts/models/moss/config.json": "2b2b7a6e61334152bdd7ecf8a4da3073b4940a097e193d1d2b22093e77535234",
+  ".artifacts/models/moss/configuration_moss_transcribe_diarize.py": "b4d12b0f4609af69b61c2fe3aa5fbaf476af22278369e4540745bc47d1d37892",
+  ".artifacts/models/moss/generation_config.json": "e53a4b3ce4f944230cf1ca8fed0c42f4ff0d8c1443eaf98b5315d987334dd9e4",
+  ".artifacts/models/moss/modeling_moss_transcribe_diarize.py": "a01da90fe1f7cb88942b8c56f443e7b4ecd307ed4b4c356ac08d7503dd7422c1",
+  ".artifacts/models/moss/processing_moss_transcribe_diarize.py": "6f228d22d9379e2f6a6830b18ce7336b22da8267547e96e65545d871d7f48766",
+  ".artifacts/models/moss/processor_config.json": "a978c2dd54a65b576c3dae4b654fe9bcbac1184c6db2df0afb2c90fcdc872ae7",
+  ".artifacts/models/moss/tokenizer.json": "bcf03774334462d6e34b5005cb11120a62275f146ee2953e68731ecdbce84fbb",
+  ".artifacts/models/moss/tokenizer_config.json": "61d04c96104177240688396655ae3f7cf38ce2ea036db867a1d2b6883e27c3d5",
+  ".artifacts/outputs/moss-aishell-original-independent/score-first-17.json": "ed1cb5bd62ad1200e13515ef20e50e2766849db932f6fccd7f743ecd1050acb3",
+  ".artifacts/outputs/moss-aishell-original/score-first-17.json": "0c966ae090f060c83e56a5024f397ad44810d8ceffacffe941209e42b7e7f8df",
+  ".artifacts/outputs/moss-ali-mean/score-first-17.json": "6f15ccb9d593cc6475b410f638912f7341d1e18bff99d19ea9c03ffe67b92670",
+  ".artifacts/outputs/moss-alimeeting-independent/score-first-17.json": "697b088cf547835587d7b7f1cf7758eb048a8e5015f2796ad1ce7c1f8a2e6b07",
+  ".artifacts/outputs/moss-google/score.json": "847880fc8f1c5e2a655e1ee747c1bc546000cef0f169155e78375b0a98873eb5",
+  ".artifacts/outputs/moss-movies-independent/score-untimed.json": "f5ec95842667645c170dc22bd2ada90605249d8657b75441183d4921aa010317",
+  ".artifacts/outputs/moss-movies-independent/score.json": "b502a2c0402c1bae608885fb964c1895973d20d44fa34358fa553413098235db",
+  ".artifacts/outputs/moss-movies-paper/score-untimed.json": "3d94d6d0bba9b0e11c5c896a197a2fe229c569fd45125987a93f3a49d38d995a",
+  ".artifacts/outputs/moss-movies-paper/score.json": "4f2424bb28e90a4d40a47158115618c0bc6c6c490fc211b039e74eef9a318568",
+  ".artifacts/src/moss/FINETUNING.md": "81faaf68246334143ede4d5c22337c7ddc754f85e74f2f08f61dc5620a8f599a",
+  ".artifacts/src/moss/README.md": "692d71b41c3a1dda2a3a8a0e31f560ee37f1659d91537cba4e45c53084a97f8c",
+  ".artifacts/src/moss/moss_transcribe_diarize/app/cli.py": "a1e9074b8b5d5b6e95bcb56b62133f9432932e7b0438a20d2ecc121c577543b3",
+  ".artifacts/src/moss/moss_transcribe_diarize/app/model_runner.py": "083b0413dff3d3e6bc1dbb87d7bf429d9a726c983670fff61bb26c846c2643fb",
+  ".artifacts/src/moss/moss_transcribe_diarize/app/vllm_runner.py": "0304d991567289147052c00a4a81d3ee2c281023859e5472dbfa1df252ace28a",
+  ".artifacts/src/moss/moss_transcribe_diarize/configuration_moss_transcribe_diarize.py": "b4d12b0f4609af69b61c2fe3aa5fbaf476af22278369e4540745bc47d1d37892",
+  ".artifacts/src/moss/moss_transcribe_diarize/inference_utils.py": "1d97700b83ed95438be2e3a59529b3726d7bf7f7cdd488ad2097180bad15b86b",
+  ".artifacts/src/moss/moss_transcribe_diarize/modeling_moss_transcribe_diarize.py": "e5fed522f246a315036a20d545e9f804ea01d81f5b0d246ba833ea635a1f4056",
+  ".artifacts/src/moss/moss_transcribe_diarize/processing_moss_transcribe_diarize.py": "86383310dd3ebf8e372c9bb09eb5d9b72ed226d01478097c1fd566a2a9d2e667",
+  ".artifacts/src/moss/pyproject.toml": "181e406a953d1b6b1a18971dada4427732597fa592252fe8e63080169192d72b",
+  ".artifacts/src/mova-eval-b8cf0252c6e5/evaluation/metrics/cpcer/eval_cpcer.py": "2a9967cb6b1830d17435551bf88c7c6a502b97a1e78fd1d58688ed058752bc5c",
+  ".artifacts/src/mova-eval-b8cf0252c6e5/evaluation/metrics/cpcer/speaker_metrics.py": "99b0bfc89f96bcd5dd596ea7134fd875e74097b9294f2da314fe7ae96f10e98e",
+  ".artifacts/src/sglang-eval/benchmarks/metrics/transcribe_diarize_metrics.py": "b7c08ddd82566d6fc754b99bb9a5024a314a9ade1eadbe14e26e56b340a1bc19",
+  ".artifacts/src/sglang-omni-3ee3a11f6ae7/docs/cookbook/moss_transcribe_diarize.md": "0a722be614b4bfecb97fd6c322097791e80db9be72718a24744f4d18cda8384b",
+  "evidence/inputs/moss-aishell-eight-channel-reader.json": "946707c4e57dc862c8ce13d85fc7f8096217c1783d4aaa898166bd9ab84ed168",
+  "evidence/inputs/moss-aishell-reference.json": "22621931029cba51a4e54094a62ac28093670bca80525d01250a395fe8d85e3a",
+  "evidence/inputs/moss-alimeeting-channel-mean.json": "ba6f12d6a234219f8d172500faa0399ac41954db72bf6cfd4bb30c3fa48bff2d",
+  "evidence/inputs/moss-alimeeting-source-to-input.json": "9e8b0bfaa320e723be52ec4c048aa2624db8c77beb35b331f086cd519a494392",
+  "evidence/inputs/moss-first-divergence-20261128.json": "00d7add4f2623240033bd322cdde643ad64857b4e89f548a82fc2c3c8a4c1d2c",
+  "evidence/inputs/moss-meeting-challenge-turn-order-full.json": "f9ea292705e19bd6eae039b8fb40b8d6256d933f90d0c46406893b42cfbcef52",
+  "evidence/inputs/moss-mova-scorer-800.json": "485d24339ae25cbfc8df24565970b501a255f2c362d69621c3222c0584ce8de1",
+  "evidence/inputs/moss-movies-budget-exposure.json": "caf1874c9c18e7115def9e0231f168bfa4c993544b5656d7bca7195420698def",
+  "evidence/inputs/moss-movies-capped-prompt-control.json": "75943b3b6462982fb6b395bec373ada3981e24e4f71b9d798bd4f53ff4b104fa",
+  "evidence/inputs/moss-movies-paired-800.json": "07d2748a7d6e05b5ee2f28db07f011cc39ffce6c7ec216a4a130c3cce59e1773",
+  "evidence/inputs/moss-movies-prefix-current.json": "92e98e01d77cdc70673f4936094507677f065900c58c51429e7c4c42c4a5e025",
+  "evidence/inputs/moss-movies-prefix-july.json": "910f089b20cb2a7783f767e9e00eaded485c0bff3f76e2c8eb83cc8050a1a563",
+  "evidence/inputs/moss-movies-scorer-parity.json": "162c74b480554123361bd6a8920323427756f6004138c5acbc5ceb9182ca68cd",
+  "evidence/inputs/moss-movies-serving-tokens.json": "1a6ad3e352147ca952926e880af4f62e81b7267422200b9b87d16c82f6c0d09e",
+  "evidence/inputs/moss-native-full-movie-comparison.json": "0d462df5d1649af2934ba778da11e648ca054c7dead68c89ef56ac1660c1e5ac",
+  "evidence/inputs/moss-normalized-release-movies.json": "924d7cba7de2a3c70ee2fa0318065b2d645103478f1d75d163e591c6f91fdea1",
+  "evidence/inputs/moss-podcast-error-bounds-full.json": "72f790bbd401da97bda6959aaa3552b2868a3ddffd0a667f686dbd7fbf1cf20b",
+  "evidence/inputs/moss-serving-comparison.json": "dc6800040eddf3878f8110580bb1a7a9e5cb83ee55e18726dddd744eace8edea",
+  "evidence/inputs/moss-terminal-forward-pilot.json": "a60faecfa762dd750cf5158e5b8a7c42c80b7e0e574b5a53c2dea5b78d239d48",
+  "evidence/inputs/moss-token-receipt-pilot.json": "f8ae9f1c12052926e70dc8dc833059203e169ca6a493eacee8bbc8a562c21630",
+  "evidence/status-levels.csv": "e0f48cc2af5aacd6deb5aa5991723c90595a4346b4b4029aa3b7f53762525acf",
+  "locks/hub.json": "05f8a8b8cd5aa105c6da4b6b27da3222c62ca9659f5f35fb61b87f648719ecd2",
+  "locks/moss-aishell.json": "c1cbbe32a3cd093ca6cc8bbdbd6b0e4c9edf25629d6e5d038a45c2be123eb7dc",
+  "locks/moss-google.json": "a793226d6c68a8bb13a66e70a3382d181b6c45ebc5654819a968e815b64d503a",
+  "locks/moss-mova-eval.json": "6025e3df8a295011f09e4851bd9df2c247d9311c7b76f98c724eddb7b9a7b552",
+  "locks/moss-movies-original.json": "50d4a27b5c02002f9ccb42b0797e60c4d7c1b9a4829975431eb1bbc2e91b7371",
+  "locks/moss-movies.json": "7229cea6381b2a8c83b4a18270298e5a235e04916686db5c8b14f74e43708f32",
+  "locks/moss-paper-prompts.json": "df654bb8e4f1c43d3526b5019c9cc5d419a5ff679a35fb29a03a22d0d4699b23",
+  "recipes/moss.py": "ece3a5961422407e3ad1b59ab92cb8594ed67fbf29cc44d39bf54f1704a793a9",
+  "recipes/moss_release_eval.py": "868ebc0b2e777e38d41940fd01b62fcd97d6a4f0191fceea7ac202a7c9ad0e6a",
+  "recipes/moss_text_scoring.py": "67fa9d9bce9deae7592f3c0749cd0030621d8aa1fa7e87c7825f0da560bac50f",
+  "recipes/scheduled_gpu.py": "c3a31d146a1a87f2a4875ef1f80a5e983ef0572ed7b7f59ac3ce59e1da4fe2b9",
+  "recipes/speech_after_boot.sh": "d5e43505f6e4960398fb28a3328224969e82ad6e014f91226b081ea495c72b08",
+  "reproduction_commands.md": "4ceb3442fadc75b80bbd5a93535524f4290741528ceef32d67751baa7512c761",
+  "scratchpad/moss/cli_input_equivalence.json": "16080c0fdecd04c53524738d5931d660e83f2f41b822e9ff59a6dcfafa4a83fd",
+  "scratchpad/moss/gh/commits_main.json": "a7168b3dd542454d38c006ef846aebe3ee05984c00b4d0f081f3b2d98213bab7",
+  "scratchpad/moss/gh/issues_all.json": "5f2ceb4d1ecae41a4a8fa2688f43b4eb8c6ec132d5081093c94d5c591502bd4d",
+  "scratchpad/moss/hf/commits_main.json": "314ffe48c1a494175f99d49454d50f1c68d9ed4e3c90e9ff3b679c6dbf7cde56",
+  "scratchpad/moss/hf/model_info.json": "d1c90db976fad9ead241c0157f4139a29f53e816c8a5e3dea1494b9597fa2482",
+  "scratchpad/moss/hf/tree_10304d926740.json": "bddb1d66d47c17d44dcbd9762cf512fe922e4b18b15487acff3fd4f23b964dd1",
+  "scratchpad/moss/movies_collab_budget.json": "d303aa5ebb43e9ac8c1dd8a8c8f69b28db2af90a340a01f613fd04ab9bce0bd0",
+  "scratchpad/moss/scored_run_settings.json": "413062d4e98c52a327d965a5c0224872db41fed45c9d518827d17c352839c381",
+  "scratchpad/moss/sglang/pr1127.json": "4255a0b51599861e3cd7b98f22f7cb339586b9fa302d337bb772ae41afe451c8",
+  "scratchpad/moss/sglang/pr993.json": "17d8384761a888c8ae415a11fb982082d26ced96d5aeac4b5479ca2f21ba616b",
+  "scratchpad/moss/sglang/src/benchmark_asr_transcribe_diarize.py": "cbd6a8530aa9d5483febdcff5c8d548ee9642df79dcd331cbf34bdd46f8e3ab1",
+  "scratchpad/moss/sglang/src/transcribe_diarize_metrics.py": "b7c08ddd82566d6fc754b99bb9a5024a314a9ade1eadbe14e26e56b340a1bc19",
+  "tools/moss_runs.py": "f5bf169cfd240fe7d6a3710030a12df4a07e62f27e2589d92d245a16691bfb0b",
+  "tools/prepare_moss_alimeeting.py": "ea9a76869ba0dbb9222bcef5d38f674e53211c05493f616efd8904aa82ce7592",
+  "tools/repeat_moss.py": "e7ca2daeb3a96b4ee8a6cedc81aeb5cc16804d58ec5e89d03b14cca2f33103fe",
+  "tools/results.py": "656a8004fd703281f3d60b421fb609776f55b3f8c7bda2b071f0b00b8c953ac5",
+  "tools/verify_moss_paper.py": "736b008ccf5d3c5d27f1e3693664bd77a6626eb1cd7c51cb7df87bd6473ef9fe"
+ },
+ "limits": "CPU only; no inference with the model; stored outputs re-read; one CPU input-construction check run for this audit",
+ "moss": {
+  "can_we_fix_it": {
+   "by_us_now": [
+    "CPU, minutes: register the unmodified collaborator reducer's delta for Movies untimed (6.4064, inside 0.10). CER and cpCER stay outside; needs the lead's decision on which aggregation is of record.",
+    "CPU, minutes: re-score Movies at the repository default budget 2048 from stored prefixes (6.519/12.815/6.406 untimed). Not a pass (CER +0.159) and the budget is not stated by the authors.",
+    "GPU: decode the 2 pending AISHELL-4 and 2 pending AliMeeting recordings in each installation and the 9 pending Podcast recordings of the second installation, 17 long decodes. All five conditions become measured twice; the expected outcome is a mismatch, not a pass.",
+    "GPU, about 15 minutes: the three `mtd-subtitle` runs of q6 to close the comparison with the unmodified official runner."
+   ],
+   "not_by_us": [
+    "Podcast: weights that do not end long decodes early, or the checkpoint and decoding arguments of Table 2.",
+    "All five: the Table 2 scorer and aggregation.",
+    "Movies: the evaluation list, reference revision, prompt used with the released model and output budget.",
+    "AliMeeting: split, channel, prompt and reference construction. AISHELL-4: reference ordering used by the authors."
+   ]
+  },
+  "movies_collaborator_reducer_both_installations_identical": true,
+  "movies_collaborator_reducer_by_budget": {
+   "timed/1024": {
+    "cer_no_spk": 5.9965679420363545,
+    "cer_no_spk_cp_valid": 5.9965679420363545,
+    "cer_valid_samples": 784,
+    "cp_cer": 13.686920045760772,
+    "cp_cer_valid_samples": 784,
+    "delta_cer": 7.690352103724418,
+    "n_above_50_pct_cer": 25
+   },
+   "timed/2048": {
+    "cer_no_spk": 6.5383882038896655,
+    "cer_no_spk_cp_valid": 6.5383882038896655,
+    "cer_valid_samples": 784,
+    "cp_cer": 14.228740307614085,
+    "cp_cer_valid_samples": 784,
+    "delta_cer": 7.69035210372442,
+    "n_above_50_pct_cer": 25
+   },
+   "timed/512": {
+    "cer_no_spk": 5.724863353247744,
+    "cer_no_spk_cp_valid": 5.724863353247744,
+    "cer_valid_samples": 784,
+    "cp_cer": 13.415215456972163,
+    "cp_cer_valid_samples": 784,
+    "delta_cer": 7.690352103724418,
+    "n_above_50_pct_cer": 25
+   },
+   "timed/5120": {
+    "cer_no_spk": 8.16543790517351,
+    "cer_no_spk_cp_valid": 8.16543790517351,
+    "cer_valid_samples": 784,
+    "cp_cer": 15.855790008897927,
+    "cp_cer_valid_samples": 784,
+    "delta_cer": 7.6903521037244165,
+    "n_above_50_pct_cer": 25
+   },
+   "untimed/1024": {
+    "cer_no_spk": 5.977146671328449,
+    "cer_no_spk_cp_valid": 5.859802847754655,
+    "cer_valid_samples": 784,
+    "cp_cer": 12.265123924323976,
+    "cp_cer_valid_samples": 773,
+    "delta_cer": 6.4053210765693205,
+    "n_above_50_pct_cer": 25
+   },
+   "untimed/2048": {
+    "cer_no_spk": 6.519078874179553,
+    "cer_no_spk_cp_valid": 6.409058694671735,
+    "cer_valid_samples": 784,
+    "cp_cer": 12.814645308924485,
+    "cp_cer_valid_samples": 773,
+    "delta_cer": 6.40558661425275,
+    "n_above_50_pct_cer": 25
+   },
+   "untimed/512": {
+    "cer_no_spk": 5.705385947904581,
+    "cer_no_spk_cp_valid": 5.5843695638167645,
+    "cer_valid_samples": 784,
+    "cp_cer": 11.989557482192929,
+    "cp_cer_valid_samples": 773,
+    "delta_cer": 6.405187918376165,
+    "n_above_50_pct_cer": 25
+   },
+   "untimed/5120": {
+    "cer_no_spk": 8.146464726729494,
+    "cer_no_spk_cp_valid": 8.058436956381676,
+    "cer_valid_samples": 784,
+    "cp_cer": 14.464820962387599,
+    "cp_cer_valid_samples": 773,
+    "delta_cer": 6.406384006005922,
+    "n_above_50_pct_cer": 25
+   }
+  },
+  "q1": [
+   {
+    "evidence": ".artifacts/src/moss/README.md:195-235 at 79c675f",
+    "statement": "Official Transformers inference is the README Python snippet: AutoModelForCausalLM.from_pretrained(model_id, trust_remote_code=True, dtype='auto', attn_implementation='sdpa').to(dtype).to(device).eval(); AutoProcessor.from_pretrained(model_id, trust_remote_code=True); messages = build_transcription_messages(audio_path); generate_transcription(model, processor, messages, max_new_tokens=2048, do_sample=False, device=device, dtype=dtype).",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/moss/README.md:446-451; pyproject.toml:29; moss_transcribe_diarize/app/cli.py:36-42; app/model_runner.py:133",
+    "statement": "Official batch CLI: `mtd-subtitle /path/to/input.mp4 --model OpenMOSS-Team/MOSS-Transcribe-Diarize --out-dir runs/example --render`. Defaults: --prompt DEFAULT_PROMPT, --device auto, --dtype bf16, --max-new-tokens 2048, --max-len 131072, --decoding greedy.",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/moss/README.md:261, 299-306, 316, 360",
+    "statement": "Official serving commands: `sgl-omni serve --model-path OpenMOSS-Team/MOSS-Transcribe-Diarize ...` with `curl ... -F max_new_tokens=65536` 'For longer multi-speaker audio'; `vllm serve OpenMOSS-Team/MOSS-Transcribe-Diarize --trust-remote-code` with `-F temperature=\"0\"`.",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/moss/README.md:91; file list of the pinned tree (tests/ holds app unit tests only)",
+    "statement": "The release has no evaluation or scoring command for Table 2. The README names the three metrics only; the repository holds no evaluation script, list or scorer.",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/src/moss/README.md:319; .artifacts/src/sglang-omni-3ee3a11f6ae7/docs/cookbook/moss_transcribe_diarize.md:219-259; sglang-omni benchmarks/eval/benchmark_asr_transcribe_diarize.py:82-93 at a6e2fc6",
+    "statement": "The README defers benchmarking to the collaborator cookbook, whose commands are `python -m benchmarks.eval.benchmark_asr_transcribe_diarize --dataset movies800times|aishell4_long|googletime` (65536 tokens for the two long presets) on dataset copies described as private; there is no AliMeeting preset.",
+    "type": "FACT"
+   }
+  ],
+  "q2": {
+   "argument_comparison": [
+    {
+     "argument": "model source",
+     "evidence": "q4: 17/17 files equal Hugging Face revision 10304d9 today",
+     "official": "hub id OpenMOSS-Team/MOSS-Transcribe-Diarize (README.md:206)",
+     "ours": "local snapshot .artifacts/models/moss with HF_HUB_OFFLINE=1 (recipes/moss.py:47,53)",
+     "status": "equivalent",
+     "type": "FACT"
+    },
+    {
+     "argument": "trust_remote_code, dtype='auto' then bfloat16 on CUDA, attn_implementation='sdpa', .eval()",
+     "evidence": "source text",
+     "official": "README.md:212-217",
+     "ours": "recipes/moss.py:52-54",
+     "status": "same",
+     "type": "FACT"
+    },
+    {
+     "argument": "AutoProcessor arguments",
+     "evidence": "CPU check of this audit: tensors identical in 5/5 cases (q6.input_construction_check)",
+     "official": "README.md:218 (trust_remote_code only); the CLI adds fix_mistral_regex=True (app/model_runner.py:199-201)",
+     "ours": "recipes/moss.py:55 (trust_remote_code only)",
+     "status": "same as README; one extra keyword in the CLI",
+     "type": "FACT"
+    },
+    {
+     "argument": "prompt",
+     "evidence": "tools/verify_moss_paper.py:25 asserts the default equals the paper prompt; the Movies prompt is not in the repository",
+     "official": "DEFAULT_PROMPT via build_transcription_messages(audio_path) (README.md:220; inference_utils.py:13-16,147)",
+     "ours": "'timestamps' = DEFAULT_PROMPT for AISHELL-4, Podcast, AliMeeting; Appendix A.1 Movies prompt for Movies (recipes/moss_release_eval.py:139-140; locks/moss-paper-prompts.json)",
+     "status": "changed for Movies only",
+     "type": "FACT"
+    },
+    {
+     "argument": "max_new_tokens",
+     "evidence": "2048 would cut every long decode (stored decodes emit 9,589-39,968 tokens); the effect of 5120 versus 2048 on Movies is measured in q5",
+     "official": "2048 in README.md:225, cli.py:39, model_runner.py:133, vllm_runner.py:57; 5120 in generation_config.json and README.md:316; 'for example 65536' for long audio (README.md:299-306)",
+     "ours": "65536 for AISHELL-4, Podcast, AliMeeting; 5120 for Movies (recipes/moss_release_eval.py:138)",
+     "status": "changed",
+     "type": "FACT"
+    },
+    {
+     "argument": "do_sample",
+     "evidence": "source text; stored generation blocks",
+     "official": "False (README.md:226); CLI --decoding greedy",
+     "ours": "False (recipes/moss.py:116)",
+     "status": "same",
+     "type": "FACT"
+    },
+    {
+     "argument": "max_length",
+     "evidence": "source text",
+     "official": "131072 default (inference_utils.py:174; cli.py:40)",
+     "ours": "default",
+     "status": "same",
+     "type": "FACT"
+    },
+    {
+     "argument": "progress callbacks and streamer",
+     "evidence": "source text",
+     "official": "the CLI passes input_callback and token_callback, which adds a ProgressStreamer to generate (app/model_runner.py:173-174; inference_utils.py:211,220-221); the README snippet passes none",
+     "ours": "none",
+     "status": "same as README",
+     "type": "FACT"
+    },
+    {
+     "argument": "observation patches",
+     "evidence": "first-installation Movies (800) and Podcast (25) records were written before the generate observer existed; the second installation, with it, gives identical text in 800/800 and 16/16 (evidence/inputs/moss-movies-paired-800.json; moss-first-divergence-20261128.json podcast_token_trace)",
+     "official": "none",
+     "ours": "patch of inference_utils.load_audio_item (only with --aishell-original) and of model.generate; both call the original (recipes/moss.py:64-70, 71-112, 113-114)",
+     "status": "added",
+     "type": "FACT"
+    },
+    {
+     "argument": "runtime",
+     "evidence": "package metadata of both environments; one clip decoded with transformers 5.14.1 gives the same first 96 tokens (evidence/inputs/moss-movies-prefix-july.json, moss-movies-prefix-current.json)",
+     "official": "'tested with Python 3.12 and Transformers 5.x' (README.md:175); transformers>=5.6.0,<6, torch>=2.8 (pyproject.toml:14,34)",
+     "ours": "Python 3.12.3, transformers 5.24.1, torch 2.8.0+cu128, flash_attn absent in both environments",
+     "status": "inside the stated range",
+     "type": "FACT"
+    }
+   ],
+   "commands": [
+    {
+     "evidence": "recipes/speech_after_boot.sh:241-261; .artifacts/logs/boot-moss-alimeeting-primary-20261127T012645.json; .artifacts/logs/boot-moss-alimeeting-independent-20261127T012645.json",
+     "statement": "AISHELL-4 and AliMeeting, both installations: `flock \"$root/large-gpu.lock\" python recipes/scheduled_gpu.py \"$decoder\" -u recipes/moss_release_eval.py \"$dataset\" \"$folder\" --start \"$index\" --count 1 [--aishell-original]`, then the same script with `--score`.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "tools/repeat_moss.py:10-11, 38-53",
+     "statement": "Second installation, Podcast and Movies: `flock large-gpu.lock <env/moss-independent python> recipes/scheduled_gpu.py <python> recipes/moss_release_eval.py <dataset> <dest> --start S --count B` (B=32 for Movies, 1 otherwise), then `--score` and `--score --movies-untimed`.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "reproduction_commands.md:48; tools/results.py:961-970 names the scored folders",
+     "statement": "First installation, Podcast and Movies: `\"$r/env/moss/bin/python\" recipes/moss_release_eval.py movies|google <folder>` and `--score`.",
+     "type": "FACT"
+    },
+    {
+     "evidence": ".artifacts/logs/boot-moss-alimeeting-primary-20261127T012645.json; recipes/scheduled_gpu.py:30-46",
+     "statement": "Environment variables of the launches: HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1. scheduled_gpu.py only takes locks and then execs the command.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "scored_run_settings below (read from .artifacts/outputs/<folder>/*.json)",
+     "statement": "Every scored record stores its own settings; the eight scored folders agree on do_sample False, checkpoint 10304d9, transformers 5.24.1, torch 2.8.0+cu128, cuda:0, bfloat16; prompt 'timestamps' with max_new_tokens 65536 for AISHELL-4, AliMeeting and Podcast, prompt 'movies' with 5120 for Movies. Six first-installation records predate device logging.",
+     "type": "FACT"
+    }
+   ],
+   "scored_run_settings": {
+    "moss-aishell-original": {
+     "generation": [
+      {
+       "do_sample": false,
+       "max_new_tokens": 65536,
+       "prompt": "timestamps",
+       "prompt_sha256_prefix": "5696a90762c9",
+       "records": 18
+      }
+     ],
+     "observer_block": 18,
+     "records": 18,
+     "runtime": [
+      {
+       "checkpoint_prefix": "10304d926740",
+       "device": "cuda:0",
+       "dtype": "torch.bfloat16",
+       "python": ".artifacts/env/moss/bin/python",
+       "records": 18,
+       "torch": "2.8.0+cu128",
+       "transformers": "5.24.1"
+      }
+     ]
+    },
+    "moss-aishell-original-independent": {
+     "generation": [
+      {
+       "do_sample": false,
+       "max_new_tokens": 65536,
+       "prompt": "timestamps",
+       "prompt_sha256_prefix": "5696a90762c9",
+       "records": 18
+      }
+     ],
+     "observer_block": 18,
+     "records": 18,
+     "runtime": [
+      {
+       "checkpoint_prefix": "10304d926740",
+       "device": "cuda:0",
+       "dtype": "torch.bfloat16",
+       "python": ".artifacts/env/moss-independent/bin/python",
+       "records": 18,
+       "torch": "2.8.0+cu128",
+       "transformers": "5.24.1"
+      }
+     ]
+    },
+    "moss-ali-mean": {
+     "generation": [
+      {
+       "do_sample": false,
+       "max_new_tokens": 65536,
+       "prompt": "timestamps",
+       "prompt_sha256_prefix": "5696a90762c9",
+       "records": 18
+      }
+     ],
+     "observer_block": 18,
+     "records": 18,
+     "runtime": [
+      {
+       "checkpoint_prefix": "10304d926740",
+       "device": "cuda:0",
+       "dtype": "torch.bfloat16",
+       "python": ".artifacts/env/moss/bin/python",
+       "records": 18,
+       "torch": "2.8.0+cu128",
+       "transformers": "5.24.1"
+      }
+     ]
+    },
+    "moss-alimeeting-independent": {
+     "generation": [
+      {
+       "do_sample": false,
+       "max_new_tokens": 65536,
+       "prompt": "timestamps",
+       "prompt_sha256_prefix": "5696a90762c9",
+       "records": 18
+      }
+     ],
+     "observer_block": 18,
+     "records": 18,
+     "runtime": [
+      {
+       "checkpoint_prefix": "10304d926740",
+       "device": "cuda:0",
+       "dtype": "torch.bfloat16",
+       "python": ".artifacts/env/moss-independent/bin/python",
+       "records": 18,
+       "torch": "2.8.0+cu128",
+       "transformers": "5.24.1"
+      }
+     ]
+    },
+    "moss-google": {
+     "generation": [
+      {
+       "do_sample": false,
+       "max_new_tokens": 65536,
+       "prompt": "timestamps",
+       "prompt_sha256_prefix": "5696a90762c9",
+       "records": 25
+      }
+     ],
+     "observer_block": 0,
+     "records": 25,
+     "runtime": [
+      {
+       "checkpoint_prefix": "10304d926740",
+       "device": "cuda:0",
+       "dtype": "torch.bfloat16",
+       "python": ".artifacts/env/moss/bin/python",
+       "records": 20,
+       "torch": "2.8.0+cu128",
+       "transformers": "5.24.1"
+      },
+      {
+       "checkpoint_prefix": "10304d926740",
+       "device": null,
+       "dtype": null,
+       "python": ".artifacts/env/moss/bin/python",
+       "records": 5,
+       "torch": "2.8.0+cu128",
+       "transformers": "5.24.1"
+      }
+     ]
+    },
+    "moss-google-independent": {
+     "generation": [
+      {
+       "do_sample": false,
+       "max_new_tokens": 65536,
+       "prompt": "timestamps",
+       "prompt_sha256_prefix": "5696a90762c9",
+       "records": 16
+      }
+     ],
+     "observer_block": 16,
+     "records": 16,
+     "runtime": [
+      {
+       "checkpoint_prefix": "10304d926740",
+       "device": "cuda:0",
+       "dtype": "torch.bfloat16",
+       "python": ".artifacts/env/moss-independent/bin/python",
+       "records": 16,
+       "torch": "2.8.0+cu128",
+       "transformers": "5.24.1"
+      }
+     ]
+    },
+    "moss-movies-independent": {
+     "generation": [
+      {
+       "do_sample": false,
+       "max_new_tokens": 5120,
+       "prompt": "movies",
+       "prompt_sha256_prefix": "ff35a28c01a6",
+       "records": 800
+      }
+     ],
+     "observer_block": 800,
+     "records": 800,
+     "runtime": [
+      {
+       "checkpoint_prefix": "10304d926740",
+       "device": "cuda:0",
+       "dtype": "torch.bfloat16",
+       "python": ".artifacts/env/moss-independent/bin/python",
+       "records": 800,
+       "torch": "2.8.0+cu128",
+       "transformers": "5.24.1"
+      }
+     ]
+    },
+    "moss-movies-paper": {
+     "generation": [
+      {
+       "do_sample": false,
+       "max_new_tokens": 5120,
+       "prompt": "movies",
+       "prompt_sha256_prefix": "ff35a28c01a6",
+       "records": 800
+      }
+     ],
+     "observer_block": 0,
+     "records": 800,
+     "runtime": [
+      {
+       "checkpoint_prefix": "10304d926740",
+       "device": "cuda:0",
+       "dtype": "torch.bfloat16",
+       "python": ".artifacts/env/moss/bin/python",
+       "records": 799,
+       "torch": "2.8.0+cu128",
+       "transformers": "5.24.1"
+      },
+      {
+       "checkpoint_prefix": "10304d926740",
+       "device": null,
+       "dtype": null,
+       "python": ".artifacts/env/moss/bin/python",
+       "records": 1,
+       "torch": "2.8.0+cu128",
+       "transformers": "5.24.1"
+      }
+     ]
+    }
+   }
+  },
+  "q3": {
+   "a": [
+    {
+     "evidence": "git -C .artifacts/src/moss status --short; git diff; diff -rq",
+     "statement": "HEAD is 79c675f0670cc2f824bcbcdd98263704f40f1f7e. `git status --short` prints only `?? build/`; `git diff 79c675f0670c` is empty; build/lib is identical to the tracked package.",
+     "type": "FACT"
+    }
+   ],
+   "b": [
+    {
+     "evidence": ".artifacts/env/moss and .artifacts/env/moss-independent, lib/python3.12/site-packages/moss_transcribe_diarize",
+     "statement": "Both environments import a site-packages copy installed from the pinned tree (direct_url file://.../src/moss); `diff -rq` against the pinned package shows no difference.",
+     "type": "FACT"
+    },
+    {
+     "evidence": ".artifacts/models/moss/*.py versus .artifacts/src/moss/moss_transcribe_diarize/*.py",
+     "statement": "Model and processor classes are loaded by trust_remote_code from the Hugging Face snapshot, not from the GitHub package. Against the GitHub files the snapshot differs in two files; this is also what the unmodified README path loads.",
+     "type": "FACT"
+    },
+    {
+     "direction": "minus = GitHub 79c675f, plus = Hugging Face 10304d9",
+     "file": "modeling_moss_transcribe_diarize.py",
+     "hunks": [
+      "@@ -51,6 +51,7 @@\n     _supports_sdpa = True\n     _supports_attention_backend = True\n+    _supports_flash_attn = True",
+      "@@ -258,12 +259,6 @@\n-    def tie_weights(self, *args, **kwargs):\n-        result = super().tie_weights(*args, **kwargs)\n-        if self.model is not None and self.lm_head is not None:\n-            self.lm_head.weight = self.model.language_model.embed_tokens.weight\n-        return result\n-"
+     ],
+     "type": "FACT"
+    },
+    {
+     "direction": "minus = GitHub 79c675f, plus = Hugging Face 10304d9",
+     "file": "processing_moss_transcribe_diarize.py",
+     "hunks": [
+      "@@ -195,8 +195,7 @@\n-    def expand_audio_token(self, text: str, num_audio_tokens: int, max_length: int) -> list[int]:\n-        \"\"\"Replace the audio placeholder with audio and time-marker token IDs.\"\"\"\n+    def _expand_audio_token(self, text: str, num_audio_tokens: int, max_length: int) -> list[int]:",
+      "@@ -245,7 +244,7 @@\n-            self.expand_audio_token(prompt, int(num_audio_tokens.item()), max_length)\n+            self._expand_audio_token(prompt, int(num_audio_tokens.item()), max_length)"
+     ],
+     "type": "FACT"
+    },
+    {
+     "evidence": "sha256 b4d12b0f4609af69... for both",
+     "statement": "configuration_moss_transcribe_diarize.py is identical in both trees.",
+     "type": "FACT"
+    }
+   ],
+   "c": [
+    {
+     "evidence": "recipes/moss_release_eval.py",
+     "statement": "recipes/moss_release_eval.py: roster, input hashes, resume and receipts; calls ReleaseDecoder.transcribe(path, max_tokens, prompt) (lines 137-193) and holds the scoring branch (lines 69-135).",
+     "type": "FACT"
+    },
+    {
+     "evidence": "recipes/moss.py:57-129",
+     "statement": "recipes/moss.py ReleaseDecoder.transcribe wraps the official generate_transcription and parse_transcript; it replaces nothing. Its two patches call the original functions and record hashes, token ids and, for Podcast only, the last logits through a forward hook.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "recipes/scheduled_gpu.py:30-46",
+     "statement": "recipes/scheduled_gpu.py takes file locks and execs the command unchanged.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "tools/moss_runs.py:13-58",
+     "statement": "tools/moss_runs.py read_run verifies the records and returns the 'appendix' block of the score file as the registered values and the collaborator block beside it.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "evidence/inputs/moss-movies-paired-800.json; scratchpad cli_input_equivalence.json",
+     "statement": "Equality with the unpatched path is shown for the observer (800 Movies clips and 16 Podcast recordings, identical text with and without it) and for the input construction (q6). No GPU decode of the unmodified README snippet or CLI was compared.",
+     "type": "FACT"
+    }
+   ],
+   "d": [
+    {
+     "evidence": "recipes/moss_text_scoring.py:6-9; .artifacts/src/sglang-eval/benchmarks/metrics/transcribe_diarize_metrics.py:493-499; .artifacts/src/mova-eval-b8cf0252c6e5/evaluation/metrics/cpcer/speaker_metrics.py:87-101,176-208; evidence/inputs/moss-first-divergence-20261128.json",
+     "statement": "Appendix A.2 normalisation is ours: three regular expressions copied from the paper. No official code for it is published. Collaborator counterpart: _preclean; MOVA counterpart: remove_punct and split_by_speaker. Applying or skipping our step before the collaborator reducer gives the same 5,154/62,936 and 9,979/62,936 on Movies.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "recipes/moss_release_eval.py:114-126; transcribe_diarize_metrics.py:298-304; .artifacts/outputs/moss-movies-paper/score.json and score-untimed.json; .artifacts/outputs/moss-google/score.json",
+     "statement": "The registered values use our own aggregation: CER pooled over all rows including the 16 clips with empty references, and delta = cpCER - CER taken on different sample sets. The collaborator reducer pools CER over rows with a non-empty reference and defines delta on the cp-valid rows. Both ran on the same hypotheses and differ: Movies timed CER 8.1893 vs 8.1654, delta 7.6665 vs 7.6904; Movies untimed CER 8.1703 vs 8.1465, delta 6.2945 vs 6.4064; cpCER equal; Podcast 31.7346 vs 31.7359.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "recipes/moss_release_eval.py:70-72; scratchpad sglang/src/transcribe_diarize_metrics.py",
+     "statement": "The character-error and speaker-assignment code is not ours: the collaborator file is imported unmodified; its sha256 b7c08ddd... equals the file at sglang-omni a6e2fc6.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "evidence/inputs/moss-mova-scorer-800.json; evidence/inputs/moss-movies-scorer-parity.json; locks/moss-mova-eval.json",
+     "statement": "The MOVA scorer of the same organisation ran on the same 800 hypotheses and the same normalised strings and does not agree exactly: CER 5,162/62,948 (8.2004) and cpCER 10,073/62,948 (16.0021) against 5,154/62,936 and 9,979/62,936. The difference is traced to 11, 2 and 2 clips (character filter, empty references, speaker label spelling). A meeteval/kaldialign cross-check equals the collaborator totals.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "locks/moss-movies.json; locks/moss-movies-original.json; locks/moss-google.json; locks/moss-aishell.json; evidence/inputs/moss-aishell-reference.json",
+     "statement": "References for Movies, Podcast and AISHELL-4 are the publisher's files, not ours; the AISHELL-4 file equals the official TextGrids in 10,572 of 10,572 turns.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "tools/prepare_moss_alimeeting.py; evidence/inputs/moss-alimeeting-source-to-input.json; evidence/inputs/moss-meeting-challenge-turn-order-full.json",
+     "statement": "AliMeeting references and the eight-channel mean input are ours (Test_Ali far array). The authors publish no counterpart. Against the M2MeT converter the utterance order differs at 50 places in 12 meetings; on the first 17 meetings CER errors are 38,761 vs 38,786 and cpCER errors are equal.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "evidence/inputs/moss-aishell-eight-channel-reader.json; recipes/moss_release_eval.py:50-60",
+     "statement": "AISHELL-4 input is the official reader applied to the original eight-channel FLAC (arithmetic mean, as the paper states). It differs from the collaborators' distributed mono file in 724,197,865 of 732,977,488 samples.",
+     "type": "FACT"
+    }
+   ]
+  },
+  "q4": [
+   {
+    "evidence": "locks/hub.json",
+    "statement": "Recorded identifier: OpenMOSS-Team/MOSS-Transcribe-Diarize revision 10304d926740cf5a5cee05a268086e3265197910, weight sha256 9a0ceb4ab7330357db3ff583dba8d83625d5b733b00e1d55d6970e11b07026c4.",
+    "type": "FACT"
+   },
+   {
+    "evidence": "https://huggingface.co/api/models/OpenMOSS-Team/MOSS-Transcribe-Diarize and /tree/10304d926740 (scratchpad hf/model_info.json, hf/tree_10304d926740.json); sha256 and git blob ids of .artifacts/models/moss/*",
+    "statement": "Hugging Face today: sha 10304d926740cf5a5cee05a268086e3265197910 (lastModified 2026-10-31T07:25:28Z); lfs.oid of model-00000-of-00001.safetensors is 9a0ceb4a.... The local weight file re-hashed in this audit gives the same value, and all 17 local snapshot files equal the hub blobs.",
+    "type": "FACT"
+   },
+   {
+    "evidence": "evidence/inputs/moss-first-divergence-20261128.json table2_provenance",
+    "statement": "The release does not say which checkpoint produced Table 2: no revision, hash or command appears in the paper, README or issues.",
+    "type": "FACT"
+   },
+   {
+    "evidence": "Hugging Face commit 6ed90e43711363f5bb5a9569e459b36bd32a5309",
+    "statement": "Table 2 (arXiv v6, 2026-07-08 08:55Z) was measured with this file, uploaded as 'iter 399' at 05:25Z the same day. Test: the authors name the checkpoint.",
+    "type": "HYPOTHESIS"
+   }
+  ],
+  "q5": [
+   {
+    "evidence": "q1",
+    "statement": "The authors published no scoring program for Table 2, so none can be run unmodified.",
+    "type": "FACT"
+   },
+   {
+    "evidence": ".artifacts/outputs/moss-google/score.json; moss-movies-paper and moss-movies-independent score.json, score-untimed.json; moss-aishell-original*/score-first-17.json; moss-ali-mean and moss-alimeeting-independent score-first-17.json",
+    "statement": "Unmodified collaborator reducer on our stored outputs: Podcast 31.736/32.583 (paper 5.97/7.37); Movies timed 8.165/15.856/7.690 and untimed 8.147/14.465/6.406 (paper 6.36/12.76/6.40); AISHELL-4 first 17 of 20: 13.397/13.840 (paper 14.84/15.83); AliMeeting first 17 of 20: 20.859/16.668 (paper 24.86/22.17). Both installations give the same values where both exist.",
+    "type": "FACT"
+   },
+   {
+    "evidence": "evidence/inputs/moss-mova-scorer-800.json",
+    "statement": "MOVA scorer on the Movies outputs: 8.200/16.002.",
+    "type": "FACT"
+   },
+   {
+    "evidence": "evidence/inputs/moss-first-divergence-20261128.json; evidence/inputs/moss-podcast-error-bounds-full.json",
+    "statement": "Podcast: the hypothesis input causes the gap. 19 of 25 decodes end more than 60 s before the last reference; the decoded lengths alone bound CER from below at 24.06%.",
+    "type": "FACT"
+   },
+   {
+    "evidence": "movies_collaborator_reducer_by_budget below; scratchpad movies_collab_budget.json",
+    "statement": "Movies: one hypothesis, val_000145, holds 1,703 of 5,154 errors; its length is set by max_new_tokens. With the stored greedy prefix cut to the repository default 2048 tokens the unmodified collaborator reducer gives 6.519/12.815/6.406 on the untimed references (paper 6.36/12.76/6.40: +0.159, +0.055, +0.006) and 6.538/14.229/7.690 on the timed references. Delta is 6.405-6.406 on untimed and 7.690 on timed references at every budget.",
+    "type": "FACT"
+   },
+   {
+    "evidence": "movies_collaborator_reducer_by_budget",
+    "statement": "Table 2 Movies used the untimed reference release, a reducer with the collaborator's delta definition and a budget near 2048. Test: the authors state reference revision, scorer and budget. Under this hypothesis CER is still 0.159 above the paper, cause not identified.",
+    "type": "HYPOTHESIS"
+   }
+  ],
+  "q6": {
+   "answer": {
+    "evidence": "search of evidence/inputs/moss-*.json, tools/*moss*.py and recipes/moss* for mtd-subtitle, app.cli and ModelRunner: no hit",
+    "statement": "No. No stored result compares a GPU decode of the unmodified README snippet or of `mtd-subtitle` with our runner on the same recording.",
+    "type": "FACT"
+   },
+   "input_construction_check": [
+    {
+     "case": "movies val_000001 default prompt",
+     "encoder_chunks": 1,
+     "identical": {
+      "attention_mask": true,
+      "audio_chunk_mapping": true,
+      "audio_feature_lengths": true,
+      "input_features": true,
+      "input_ids": true
+     },
+     "input_features_f32le_sha256_cpu": "0b51c040d2a18931c54b1f3bf6aed60e022f7a31a7fd389f3f59356b92da6186",
+     "input_ids_i64le_sha256": "21b73a4cf31754ea8c3b4a8228a816c1a6d483a32ccce721d09995fc057fafd3",
+     "prompt_tokens": 134
+    },
+    {
+     "case": "movies val_000001 Movies prompt",
+     "encoder_chunks": 1,
+     "equals_scored_record_prompt_ids": true,
+     "identical": {
+      "attention_mask": true,
+      "audio_chunk_mapping": true,
+      "audio_feature_lengths": true,
+      "input_features": true,
+      "input_ids": true
+     },
+     "input_features_f32le_sha256_cpu": "0b51c040d2a18931c54b1f3bf6aed60e022f7a31a7fd389f3f59356b92da6186",
+     "input_ids_i64le_sha256": "da8d91fd5a2fdb14c9033752aa79d6fb26a9f05e8e884c8ee51d248658d848c1",
+     "prompt_tokens": 187,
+     "scored_record": ".artifacts/outputs/moss-movies-independent/val_000001.json",
+     "scored_record_prompt_ids_sha256": "da8d91fd5a2fdb14c9033752aa79d6fb26a9f05e8e884c8ee51d248658d848c1",
+     "scored_record_prompt_tokens": 187
+    },
+    {
+     "case": "movies val_000145 Movies prompt",
+     "encoder_chunks": 1,
+     "equals_scored_record_prompt_ids": true,
+     "identical": {
+      "attention_mask": true,
+      "audio_chunk_mapping": true,
+      "audio_feature_lengths": true,
+      "input_features": true,
+      "input_ids": true
+     },
+     "input_features_f32le_sha256_cpu": "6b94ff0fc9dc27182104fbe8930572bb8c12aa076535bec0860486a55d7cc91d",
+     "input_ids_i64le_sha256": "f62aca72c7c9939b3cf483a7185b6a834b16ff9bd77024ad54590ca53d63a038",
+     "prompt_tokens": 233,
+     "scored_record": ".artifacts/outputs/moss-movies-independent/val_000145.json",
+     "scored_record_prompt_ids_sha256": "f62aca72c7c9939b3cf483a7185b6a834b16ff9bd77024ad54590ca53d63a038",
+     "scored_record_prompt_tokens": 233
+    },
+    {
+     "case": "podcast val_000008 default prompt",
+     "encoder_chunks": 52,
+     "equals_scored_record_prompt_ids": true,
+     "identical": {
+      "attention_mask": true,
+      "audio_chunk_mapping": true,
+      "audio_feature_lengths": true,
+      "input_features": true,
+      "input_ids": true
+     },
+     "input_features_f32le_sha256_cpu": "889cf9097582d42767cc7cc1b1338b142b6ebf3f4fbcddf6f4d7039005517212",
+     "input_ids_i64le_sha256": "03a1c53a418aea3e028ac89dd9738ce8295314271ec7d25dfbdbabfd66279ae3",
+     "prompt_tokens": 20362,
+     "scored_record": ".artifacts/outputs/moss-google-independent/val_000008.json",
+     "scored_record_prompt_ids_sha256": "03a1c53a418aea3e028ac89dd9738ce8295314271ec7d25dfbdbabfd66279ae3",
+     "scored_record_prompt_tokens": 20362
+    },
+    {
+     "case": "alimeeting R8008_M8017_MS808 default prompt",
+     "encoder_chunks": 61,
+     "equals_scored_record_prompt_ids": true,
+     "identical": {
+      "attention_mask": true,
+      "audio_chunk_mapping": true,
+      "audio_feature_lengths": true,
+      "input_features": true,
+      "input_ids": true
+     },
+     "input_features_f32le_sha256_cpu": "af95f628f5957049267d8447add53dae4994bad478b9919bd07cbd2dd496e712",
+     "input_ids_i64le_sha256": "d99e6a346bb58f1e970e53f5b121d53b7f8a8dade74d27a37525853ec64bb2b6",
+     "prompt_tokens": 24074,
+     "scored_record": ".artifacts/outputs/moss-alimeeting-independent/R8008_M8017_MS808.json",
+     "scored_record_prompt_ids_sha256": "d99e6a346bb58f1e970e53f5b121d53b7f8a8dade74d27a37525853ec64bb2b6",
+     "scored_record_prompt_tokens": 24074
+    }
+   ],
+   "partial": [
+    {
+     "evidence": "scratchpad cli_input_equivalence.json; script scripts/cli_input_equivalence.py; peak 2.2 GB, 12 s",
+     "statement": "Input construction, checked on CPU for this audit: a processor built as the CLI builds it (fix_mistral_regex=True) and messages built as the CLI builds them give input_ids, attention_mask, input_features, audio_feature_lengths and audio_chunk_mapping identical to ours in 5/5 cases (two Movies clips with either prompt, Podcast val_000008, AliMeeting R8008_M8017_MS808); the input_ids hash equals the prompt hash stored in the scored second-installation record in 4/4.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "evidence/inputs/moss-movies-paired-800.json; evidence/inputs/moss-token-receipt-pilot.json; moss-first-divergence-20261128.json",
+     "statement": "Observer on and off: identical text for 800/800 Movies clips and 16/16 Podcast recordings; 96/96 tokens equal on one clip.",
+     "type": "FACT"
+    },
+    {
+     "evidence": "evidence/inputs/moss-native-full-movie-comparison.json; evidence/inputs/moss-movies-serving-tokens.json",
+     "statement": "Independent official serving path (SGLang-Omni 3ee3a11f) against our runner: identical 5,973 characters on val_000145; identical logical prompt ids for 800/800 Movies clips (229,367 ids).",
+     "type": "FACT"
+    }
+   ],
+   "smallest_check": {
+    "commands": [
+     "r=$(realpath .artifacts)",
+     "HF_HUB_OFFLINE=1 flock \"$r/large-gpu.lock\" \"$r/env/moss/bin/mtd-subtitle\" \"$r/data/moss-movies/validation/audio/val_000001.flac\" --model \"$r/models/moss\" --out-dir \"$r/outputs/moss-readme-cli/val_000001-default\"",
+     "HF_HUB_OFFLINE=1 flock \"$r/large-gpu.lock\" \"$r/env/moss/bin/mtd-subtitle\" \"$r/data/moss-movies/validation/audio/val_000145.flac\" --model \"$r/models/moss\" --out-dir \"$r/outputs/moss-readme-cli/val_000145-movies\" --max-new-tokens 5120 --prompt \"$(python3 -c 'import json;print(json.load(open(\"locks/moss-paper-prompts.json\"))[\"prompts\"][\"movies\"])')\"",
+     "HF_HUB_OFFLINE=1 flock \"$r/large-gpu.lock\" \"$r/env/moss/bin/mtd-subtitle\" \"$r/data/moss-google/validation/audio/val_000008.wav\" --model \"$r/models/moss\" --out-dir \"$r/outputs/moss-readme-cli/val_000008\" --max-new-tokens 65536"
+    ],
+    "compare": "raw_transcript.txt of each run (cli.py:74) with: .artifacts/outputs/moss-independent-movies-pilot.json (default prompt, same clip), the raw_text of .artifacts/outputs/moss-movies-paper/val_000145.json, and the raw_text of .artifacts/outputs/moss-google/val_000008.json (12,105 tokens, complete).",
+    "gpu_minutes": {
+     "evidence": "file times of .artifacts/outputs/moss-google-independent/val_000007..12.json",
+     "statement": "About 1 minute for each Movies run including model load and 5-15 minutes for the Podcast recording. Not measured: decode time is not logged; consecutive second-installation Podcast records were written 46-77 minutes apart under the shared queue.",
+     "type": "HYPOTHESIS"
+    },
+    "samples": [
+     "Movies val_000001, all CLI defaults",
+     "Movies val_000145, paper prompt and our budget",
+     "Podcast val_000008, default prompt, budget raised as the README instructs"
+    ]
+   }
+  },
+  "q7": [
+   {
+    "condition": "Table 2, original 8-channel mean",
+    "condition_id": "moss-530cbce62d1961eb",
+    "dataset": "AISHELL-4",
+    "level": "NOT_MEASURED",
+    "primary": {
+     "evidence": "18 of 20 recordings stored in each installation (.artifacts/outputs/moss-aishell-original, moss-aishell-original-independent)",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "first 17: 13.397/13.840 against 14.84/15.83; collaborator CI on 20: 13.79-13.80/14.04-14.05. Test: decode the 2 pending recordings per installation and score.",
+     "mark": "HYPOTHESIS",
+     "type": "G"
+    }
+   },
+   {
+    "condition": "Table 2, timestamped prompt",
+    "condition_id": "moss-fd2f3014dff820cf",
+    "dataset": "Podcast",
+    "level": "FUNCTIONAL",
+    "primary": {
+     "evidence": "official code, released weights, whole-recording greedy decode: 31.73/32.58 on 25/25; 19 decodes end early with EOS; collaborator CI 32.75-32.99 in 5 runs; maintainers promise a fix (issues 26, 57; Hugging Face discussion 26)",
+     "mark": "FACT",
+     "type": "G"
+    },
+    "secondary": {
+     "evidence": "checkpoint and decoding arguments of Table 2 are unpublished; the second installation holds 16 of 25 recordings (identical text on those 16)",
+     "mark": "FACT",
+     "type": "F"
+    }
+   },
+   {
+    "condition": "Table 2, Movies prompt (timed references)",
+    "condition_id": "moss-dca7381e275bdefa",
+    "dataset": "Movies",
+    "level": "FUNCTIONAL",
+    "primary": {
+     "evidence": "the timed reference release is not the one behind Table 2: delta is 7.690 at every output budget against 6.40, while the untimed release gives 6.406. Test: the authors name the reference revision.",
+     "mark": "HYPOTHESIS",
+     "type": "C"
+    },
+    "secondary": {
+     "evidence": "our max_new_tokens is 5120, the repository default 2048; through val_000145 this moves pooled CER from 8.165 to 6.538",
+     "mark": "FACT",
+     "type": "D"
+    }
+   },
+   {
+    "condition": "Table 2, Movies prompt, untimed annotation",
+    "condition_id": "moss-79e14296f17e27bd",
+    "dataset": "Movies",
+    "level": "FUNCTIONAL",
+    "primary": {
+     "evidence": "Table 2 used a budget near the repository default: at 2048 the unmodified collaborator reducer gives 6.519/12.815/6.406 against 6.36/12.76/6.40; CER remains 0.159 high, cause not identified. Test: the authors state the budget.",
+     "mark": "HYPOTHESIS",
+     "type": "D"
+    },
+    "secondary": {
+     "evidence": "the registered delta 6.2945 comes from our pooling (recipes/moss_release_eval.py:120-125); the unmodified collaborator reducer gives 6.4064 on the same hypotheses",
+     "mark": "FACT",
+     "type": "E"
+    }
+   },
+   {
+    "condition": "Table 2, far-array mean",
+    "condition_id": "moss-6d55f8a5cb79d0c6",
+    "dataset": "AliMeeting",
+    "level": "NOT_MEASURED",
+    "primary": {
+     "evidence": "18 of 20 recordings stored in each installation (.artifacts/outputs/moss-ali-mean, moss-alimeeting-independent)",
+     "mark": "FACT",
+     "type": "A"
+    },
+    "secondary": {
+     "evidence": "the paper gives no AliMeeting split, channel, prompt or reference; input and references are our construction; first 17: 20.859/16.668 against 24.86/22.17",
+     "mark": "FACT",
+     "type": "F"
+    }
+   }
+  ]
+ }
+}

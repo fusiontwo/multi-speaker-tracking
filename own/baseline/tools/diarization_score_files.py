@@ -46,8 +46,11 @@ def verify_community_resumption(folder, measured, config, records):
         assert re.fullmatch(re.escape(folder.name)+r'-resume-\d+',name)
         source=folder.parent/name
         prior=json.loads((source/'protocol.json').read_bytes())
-        assert {k:v for k,v in prior.items() if k!='record_native_details'}=={
-            k:v for k,v in config.items() if k!='record_native_details'}
+        same=lambda table:{k:v for k,v in table.items() if k not in ('record_native_details','device')}
+        assert same(prior)==same(config)
+        if prior.get('device')!=config.get('device'):
+            # A repeat that continued on another device must name the device of every attempt.
+            assert replay['attempt_devices'][name]==prior.get('device') and replay['resumed_device']==config.get('device')
         saved=json.loads((source/'interrupted.json').read_bytes())['files']
         for filename in ('command.json','protocol.json'):
             assert sha(source/filename)==saved[filename]

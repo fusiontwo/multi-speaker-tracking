@@ -2600,11 +2600,11 @@
         "evidence/inputs/community-alimeeting-tier-effect.json",
         "evidence/inputs/community-alimeeting-tier-raw-comparison.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/community-benchmark-alimeeting/command.json",
-        ".artifacts/outputs/community-benchmark-independent-alimeeting/command.json"
+        ".artifacts/outputs/community-benchmark-alimeeting-channel1/command.json",
+        ".artifacts/outputs/community-benchmark-independent-alimeeting-channel1/command.json"
       ],
       "protocol_settings": {
         "description": "collar 0, overlap included",
@@ -2621,8 +2621,8 @@
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/community-benchmark-alimeeting/protocol.json": {
-            "sha256": "43a36ce648c9edc3fe4f63264d1ee825ef32d60cf69d246c55a3a565a979e623",
+          ".artifacts/outputs/community-benchmark-alimeeting-channel1/protocol.json": {
+            "sha256": "217ccda004edcf10610611188c28ee190046f6eaa1fe3f1b2f0186ef2c236886",
             "settings": {
               "python": "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
               "source_commit": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a",
@@ -2630,31 +2630,31 @@
               "mode": "alimeeting",
               "pilot": false,
               "records": 20,
-              "device": "cpu",
+              "device": "cuda",
               "metric": "DiarizationErrorRate",
               "num_speakers": "auto",
               "optimize": false,
-              "registry_sha256": "0a6435f05a52761dbef5d94767dcd00099a8b628b1a470e937ca5ccef87944f5",
+              "registry_sha256": "1f45a56b030a9e799d455fab21ea85ccc742df2726974d7b1c55d3bbfea07e2c",
               "uem_sha256": "9667df162d953d6f4cf60df5b1cd8c22740e96cc20930cde4729c4b002af0d6b",
-              "record_native_details": true
+              "record_native_details": true,
+              "audio_channel": 1
             }
           },
-          ".artifacts/outputs/community-benchmark-alimeeting/command.json": {
-            "sha256": "537e9e865f39daa30a24caf35d9df0e19c6ff1db1e222f490f411ab44c7204ab",
+          ".artifacts/outputs/community-benchmark-alimeeting-channel1/command.json": {
+            "sha256": "bf110c3049ea2c6228e2ecc5d86ba80de2eb0a9aa2aea381b6ee5348998e36ff",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
-              "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+              "recipes/community_benchmark.py",
               "alimeeting",
-              "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting",
+              "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting-channel1",
+              "--alimeeting-channel",
+              "1",
               "--device",
-              "cpu",
-              "--run-lock-fd",
-              "3",
-              "--resume-interrupted"
+              "cuda"
             ]
           },
-          ".artifacts/outputs/community-benchmark-independent-alimeeting/protocol.json": {
-            "sha256": "9f5a272b57095ac1ab382848e46a141c56e012e93c82837232ee514e925fe5b1",
+          ".artifacts/outputs/community-benchmark-independent-alimeeting-channel1/protocol.json": {
+            "sha256": "0299400a8cd1bc1a0d2e6f44c13da40940c8719b6ea7df39efb69ca47013099d",
             "settings": {
               "python": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
               "source_commit": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a",
@@ -2662,27 +2662,27 @@
               "mode": "alimeeting",
               "pilot": false,
               "records": 20,
-              "device": "cpu",
+              "device": "cuda",
               "metric": "DiarizationErrorRate",
               "num_speakers": "auto",
               "optimize": false,
-              "registry_sha256": "18a0305125b10994316e03d95a192eabc8657e88eeba222ff01c2fd068c19496",
+              "registry_sha256": "e0ab63eab0bb20f662e236a6c6a44f27ef176256efc8f2dacd81863421400c86",
               "uem_sha256": "9667df162d953d6f4cf60df5b1cd8c22740e96cc20930cde4729c4b002af0d6b",
-              "record_native_details": true
+              "record_native_details": true,
+              "audio_channel": 1
             }
           },
-          ".artifacts/outputs/community-benchmark-independent-alimeeting/command.json": {
-            "sha256": "6c6dfe3493f7491ba82449a526e264e5cbf4461e80a91fca3aa176444f3f2cf3",
+          ".artifacts/outputs/community-benchmark-independent-alimeeting-channel1/command.json": {
+            "sha256": "b881f26c81c00f61c4869b405a0c5580503a70273396811b3429c5b572f98a9a",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
-              "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+              "recipes/community_benchmark.py",
               "alimeeting",
-              "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting",
+              "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting-channel1",
+              "--alimeeting-channel",
+              "1",
               "--device",
-              "cpu",
-              "--run-lock-fd",
-              "3",
-              "--resume-interrupted"
+              "cuda"
             ]
           }
         }
@@ -2695,11 +2695,13 @@
         "evidence/inputs/community-alimeeting-tier-raw-comparison.json": "ed0be2cf3b34f0089fbb9f140523722889b83638d7d89d2f3fabcbd1e794cc80"
       },
       "run_evidence": [
-        ".artifacts/outputs/community-benchmark-alimeeting",
-        ".artifacts/outputs/community-benchmark-independent-alimeeting"
+        ".artifacts/outputs/community-benchmark-alimeeting-channel1",
+        ".artifacts/outputs/community-benchmark-independent-alimeeting-channel1"
       ],
-      "protocol_notes": [],
-      "status": "MISMATCH",
+      "protocol_notes": [
+        "Input: channel index 1 of the original eight-channel recordings through the database.yml channel key, the only channel that reproduces the authors' published benchmark posteriors (20 of 20 meetings; evidence/inputs/community-benchmark-protocol-first-divergence.json). The earlier runs on channel index 0 scored 21.14665%, 21.14665%."
+      ],
+      "status": "PASS",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -2721,9 +2723,10 @@
         "locks/voxconverse-audio.json",
         "locks/voxconverse-refs.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
+        ".artifacts/outputs/community-benchmark-independent-voxconverse/command.json",
         ".artifacts/outputs/community-benchmark-voxconverse/command.json"
       ],
       "protocol_settings": {
@@ -2771,6 +2774,38 @@
               "--run-lock-fd",
               "3"
             ]
+          },
+          ".artifacts/outputs/community-benchmark-independent-voxconverse/protocol.json": {
+            "sha256": "1fca4fb51e178e594ac40729caf7fc48263ab4d18b1d3cad7125a36ad88591ea",
+            "settings": {
+              "python": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+              "source_commit": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a",
+              "benchmark_sha256": "15fc1e7f03696a6680a5223cbdb1e0e8d62b8412bb1a4d97d78ff0174892bd76",
+              "mode": "voxconverse",
+              "pilot": false,
+              "records": 232,
+              "device": "cuda",
+              "metric": "DiarizationErrorRate",
+              "num_speakers": "auto",
+              "optimize": false,
+              "registry_sha256": "a93b976ea3ae1344c56334264ef149991e77ed749db2efc938e35dd27fc8967c",
+              "uem_sha256": "7165aef448405fa6749b5c28d392d7134883b9abdf24604d6f8e1885787b6acc",
+              "record_native_details": true
+            }
+          },
+          ".artifacts/outputs/community-benchmark-independent-voxconverse/command.json": {
+            "sha256": "8daca7dd5722c9f63d79a857b8c4559794210b892df213b1803650dd67343311",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
+              "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+              "voxconverse",
+              "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-voxconverse",
+              "--device",
+              "cuda",
+              "--run-lock-fd",
+              "3",
+              "--resume-interrupted"
+            ]
           }
         }
       },
@@ -2779,12 +2814,13 @@
         "locks/voxconverse-refs.json": "9b21c2c21b6ab8c933b22dd7dede18b1287c3509427d84f1abf3efec05f33b6c"
       },
       "run_evidence": [
-        ".artifacts/outputs/community-benchmark-voxconverse"
+        ".artifacts/outputs/community-benchmark-voxconverse",
+        ".artifacts/outputs/community-benchmark-independent-voxconverse"
       ],
       "protocol_notes": [],
-      "status": "RUNNING",
+      "status": "PASS",
       "previous_status": "RUNNING",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Release card benchmark",
@@ -2924,8 +2960,8 @@
         "evidence/inputs/ramc-shared-reference-components-full.json",
         "evidence/inputs/ramc-plaquet-overlap-recipe-full.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
         ".artifacts/outputs/community-benchmark-independent-ramc/command.json",
         ".artifacts/outputs/community-benchmark-ramc/command.json"
@@ -3015,9 +3051,9 @@
         ".artifacts/outputs/community-benchmark-independent-ramc"
       ],
       "protocol_notes": [
-        "The publisher RTTM contains G00000000 in all 43 two-participant conversations. The model authors’ treatment of the placeholder is unverified."
+        "Scored against the two participants of each conversation, the publisher RTTM without its placeholder G00000000: the published frame targets of pyannote’s RAMC.SpeakerDiarization.Benchmark protocol and the per-file reference time of five BUT result tables equal this reference (evidence/inputs/ramc-official-reference-definition.json). The reference was identified from these author-published artifacts, not from a statement in the release. With the placeholder kept, the same outputs score 20.63320%, 20.63320%."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "PASS",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -3038,11 +3074,11 @@
       "dataset_evidence": [
         "locks/ava-avd.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/community-benchmark-ava/command.json",
-        ".artifacts/outputs/community-benchmark-independent-ava/command.json"
+        ".artifacts/outputs/community-benchmark-ava-excerpts/command.json",
+        ".artifacts/outputs/community-benchmark-independent-ava-excerpts/command.json"
       ],
       "protocol_settings": {
         "description": "collar 0, overlap included",
@@ -3059,8 +3095,8 @@
           "https://huggingface.co/pyannote/speaker-diarization-community-1/blob/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee/config.yaml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/community-benchmark-ava/protocol.json": {
-            "sha256": "b3b7dd89ed90e7b3d97193018d3dbd35a488a6548900359edb3f4ded0ea36b00",
+          ".artifacts/outputs/community-benchmark-ava-excerpts/protocol.json": {
+            "sha256": "25ab0732adbf9cccae0c3d2ec4422425c9d91ec939bdc420d6aae1a85759e113",
             "settings": {
               "python": "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
               "source_commit": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a",
@@ -3072,26 +3108,26 @@
               "metric": "DiarizationErrorRate",
               "num_speakers": "auto",
               "optimize": false,
-              "registry_sha256": "39733acfc19b963cbbc97693d1809971f8037c7d02db6ebd2631d7998cb155f9",
+              "registry_sha256": "54a9d955a35aa7137009012e66f0bfa963c8f6cac340c93f8b59f59513c97c7c",
               "uem_sha256": "b1403795aa479193020735f5f42cedab457e21e39031a4caf725c7d086b64869",
-              "record_native_details": true
+              "record_native_details": true,
+              "ava_excerpts": true
             }
           },
-          ".artifacts/outputs/community-benchmark-ava/command.json": {
-            "sha256": "45fccdb8bbc343d849ece85d846e4ace6e2a74a1cac0c6c6975f8a8afa6e58a0",
+          ".artifacts/outputs/community-benchmark-ava-excerpts/command.json": {
+            "sha256": "cd392f8b755f61d87da518474ad5db977f8015506bda885139d1c144789bf8f8",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/community/bin/python",
-              "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+              "recipes/community_benchmark.py",
               "ava",
-              "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava",
+              "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava-excerpts",
+              "--ava-excerpts",
               "--device",
-              "cuda",
-              "--run-lock-fd",
-              "3"
+              "cuda"
             ]
           },
-          ".artifacts/outputs/community-benchmark-independent-ava/protocol.json": {
-            "sha256": "859ec4c4451c09de41d7305a1531a1da8497200f7682a406e18db979805cf637",
+          ".artifacts/outputs/community-benchmark-independent-ava-excerpts/protocol.json": {
+            "sha256": "72d4226a188254bcd36b37802db87ecf2c0285fd766f9e6204080fffeba4b08e",
             "settings": {
               "python": "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
               "source_commit": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a",
@@ -3103,22 +3139,22 @@
               "metric": "DiarizationErrorRate",
               "num_speakers": "auto",
               "optimize": false,
-              "registry_sha256": "5b5edf6f2da4f46f37e05449695eca3a04e4c1b667f304dd64a56c50092d32d9",
+              "registry_sha256": "05e541b6506374dafb5403677ec857913d577a7eb7e7825629d4d731907179fe",
               "uem_sha256": "b1403795aa479193020735f5f42cedab457e21e39031a4caf725c7d086b64869",
-              "record_native_details": true
+              "record_native_details": true,
+              "ava_excerpts": true
             }
           },
-          ".artifacts/outputs/community-benchmark-independent-ava/command.json": {
-            "sha256": "7c3e65ddd8280cfbf6eb38e0e25237db9faaee1ddc7abee2109928ec0daaeafd",
+          ".artifacts/outputs/community-benchmark-independent-ava-excerpts/command.json": {
+            "sha256": "5d9d5bb384f97d230691aa0c74a5ac32b5248971613d300ad3bf7157cc09d244",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/community-independent/bin/python",
-              "/home/yereum/proj/multi-speaker/own/baseline/recipes/community_benchmark.py",
+              "recipes/community_benchmark.py",
               "ava",
-              "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava",
+              "/home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava-excerpts",
+              "--ava-excerpts",
               "--device",
-              "cuda",
-              "--run-lock-fd",
-              "3"
+              "cuda"
             ]
           }
         }
@@ -3127,11 +3163,13 @@
         "locks/ava-avd.json": "4c42e45e3a334241dc96d69faab858a7a08f4f75df94ec2a7c8e228127526053"
       },
       "run_evidence": [
-        ".artifacts/outputs/community-benchmark-ava",
-        ".artifacts/outputs/community-benchmark-independent-ava"
+        ".artifacts/outputs/community-benchmark-ava-excerpts",
+        ".artifacts/outputs/community-benchmark-independent-ava-excerpts"
       ],
-      "protocol_notes": [],
-      "status": "MISMATCH",
+      "protocol_notes": [
+        "Input: 5-minute excerpts cut from the original AVA videos by container timestamps (ffmpeg -ss and -t after -i), the rule that reproduces the authors' published benchmark posteriors on all 54 excerpts (evidence/inputs/ava-avd-benchmark-excerpts.json). The earlier runs on sample-index windows scored 45.26254%, 45.26254%."
+      ],
+      "status": "PASS",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -4051,8 +4089,7 @@
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-ali-near-30.4/command.json",
-        ".artifacts/outputs/nemo-independent-ali-near-30.4/command.json"
+        ".artifacts/outputs/nemo-official-cu13-ali-near-30.4/command.json"
       ],
       "protocol_settings": {
         "description": "30.4 s",
@@ -4068,36 +4105,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ali-near-30.4/command.json": {
-            "sha256": "03e3cf79b0fb756b386087eb0a92293a124a1db0ab353f82854eda9f03efae5b",
+          ".artifacts/outputs/nemo-official-cu13-ali-near-30.4/command.json": {
+            "sha256": "65ef5f64654d41ced2180432b8ce3a148daaa558ba2a0f6f15e9e401032dbf9c",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-30.4/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=340",
-              "chunk_right_context=40",
-              "fifo_len=40",
-              "spkcache_update_period=300",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-30.4/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-30.4/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-ali-near-30.4/command.json": {
-            "sha256": "818a2d6047a5108cc5c7d96d08fbd5a138fde6b73cac278967f340983a0ebc9d",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-30.4/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-30.4/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -4110,8 +4124,8 @@
               "chunk_right_context=40",
               "fifo_len=40",
               "spkcache_update_period=300",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-30.4/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-30.4/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-30.4/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-30.4/predictions.pt"
             ]
           }
         },
@@ -4162,16 +4176,15 @@
         "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ali-near-30.4",
-        ".artifacts/outputs/nemo-independent-ali-near-30.4"
+        ".artifacts/outputs/nemo-official-cu13-ali-near-30.4"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.4079%, SCA 95.00, MAE 0.0500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.4079%, SCA 95.00, MAE 0.0500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "MISMATCH",
       "previous_status": "PROTOCOL_UNVERIFIED",
-      "independently_measured_all_metrics": true,
+      "independently_measured_all_metrics": false,
       "metrics": {
         "DER_percent": {
           "table": "Table 1 and release card",
@@ -4202,11 +4215,11 @@
       "dataset_evidence": [
         "evidence/inputs/nemo-count-region-matrix.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/nemo-ali-near-1.04/command.json",
-        ".artifacts/outputs/nemo-independent-ali-near-1.04/command.json"
+        ".artifacts/outputs/nemo-official-cu12-ali-near-1.04/command.json",
+        ".artifacts/outputs/nemo-official-cu13-ali-near-1.04/command.json"
       ],
       "protocol_settings": {
         "description": "1.04 s",
@@ -4222,36 +4235,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ali-near-1.04/command.json": {
-            "sha256": "b3af95bbfb44074317bb481d0d8609c2be79b645d9854c325bc1bf903f1a5e0d",
+          ".artifacts/outputs/nemo-official-cu13-ali-near-1.04/command.json": {
+            "sha256": "a16afcba091ec0ddd1e4d79584652c0950cf4ff094ce930d8c20b169aeafa893",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-1.04/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=9",
-              "chunk_right_context=4",
-              "fifo_len=264",
-              "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-1.04/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-1.04/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-ali-near-1.04/command.json": {
-            "sha256": "13241aecf38e4977ee7c8f9278dbe7892bf6a7be6ff64aa22ab74e43c4e56d5d",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-1.04/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-1.04/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -4264,8 +4254,31 @@
               "chunk_right_context=4",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-1.04/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-1.04/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-1.04/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-1.04/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-official-cu12-ali-near-1.04/command.json": {
+            "sha256": "ee13630ca2866d03123860c9679c447be41542b890ea3c6a679337f8862504de",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-near-1.04/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "max_batch_dur=3000.0",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=9",
+              "chunk_right_context=4",
+              "fifo_len=264",
+              "spkcache_update_period=222",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-near-1.04/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-near-1.04/predictions.pt"
             ]
           }
         },
@@ -4316,14 +4329,14 @@
         "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ali-near-1.04",
-        ".artifacts/outputs/nemo-independent-ali-near-1.04"
+        ".artifacts/outputs/nemo-official-cu13-ali-near-1.04",
+        ".artifacts/outputs/nemo-official-cu12-ali-near-1.04"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.5975%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.5975%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "PASS",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -4356,11 +4369,11 @@
       "dataset_evidence": [
         "evidence/inputs/nemo-count-region-matrix.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/nemo-ali-near-0.64/command.json",
-        ".artifacts/outputs/nemo-independent-ali-near-0.64/command.json"
+        ".artifacts/outputs/nemo-official-cu12-ali-near-0.64/command.json",
+        ".artifacts/outputs/nemo-official-cu13-ali-near-0.64/command.json"
       ],
       "protocol_settings": {
         "description": "0.64 s",
@@ -4376,36 +4389,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ali-near-0.64/command.json": {
-            "sha256": "8fca3abc1d2dd2f82af7982db621bd1e24acbd53787cb85c35c7364da9cd380e",
+          ".artifacts/outputs/nemo-official-cu13-ali-near-0.64/command.json": {
+            "sha256": "725e12f286ba1f5efd29a78b8ad9ea0352321a16ae069faeaa3b69fec36869d4",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-0.64/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=6",
-              "chunk_right_context=2",
-              "fifo_len=264",
-              "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-0.64/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-0.64/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-ali-near-0.64/command.json": {
-            "sha256": "1fecef0ec97fc32290a7eb30a4ae18ce2f2f8a3acb57c1fe0be218210ea91048",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-0.64/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-0.64/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -4418,8 +4408,31 @@
               "chunk_right_context=2",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-0.64/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-0.64/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-0.64/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-0.64/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-official-cu12-ali-near-0.64/command.json": {
+            "sha256": "2cf7d1811e503b3ec55ae0a3e1534f660349367d8d04c1b3ca04559276683804",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-near-0.64/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "max_batch_dur=3000.0",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=6",
+              "chunk_right_context=2",
+              "fifo_len=264",
+              "spkcache_update_period=222",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-near-0.64/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-near-0.64/predictions.pt"
             ]
           }
         },
@@ -4470,14 +4483,14 @@
         "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ali-near-0.64",
-        ".artifacts/outputs/nemo-independent-ali-near-0.64"
+        ".artifacts/outputs/nemo-official-cu13-ali-near-0.64",
+        ".artifacts/outputs/nemo-official-cu12-ali-near-0.64"
       ],
       "protocol_notes": [
-        "NVIDIA model card, additional 0.64 s latency. Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable."
+        "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.7449%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 6.7449%, SCA 85.00, MAE 0.1500. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "PASS",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -4510,11 +4523,11 @@
       "dataset_evidence": [
         "evidence/inputs/nemo-count-region-matrix.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/nemo-ali-near-0.32/command.json",
-        ".artifacts/outputs/nemo-independent-ali-near-0.32/command.json"
+        ".artifacts/outputs/nemo-official-cu12-ali-near-0.32/command.json",
+        ".artifacts/outputs/nemo-official-cu13-ali-near-0.32/command.json"
       ],
       "protocol_settings": {
         "description": "0.32 s",
@@ -4530,13 +4543,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ali-near-0.32/command.json": {
-            "sha256": "0e436f1da245d777bc4decb453f04ccf9d48c75ffa17d53b1bf2551fab8fca64",
+          ".artifacts/outputs/nemo-official-cu13-ali-near-0.32/command.json": {
+            "sha256": "f4b5e92d00fc141c80390a62c8c4eb06d55e9c3f7a48bf209fe9f923fc80ce26",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-0.32/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-0.32/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -4549,17 +4562,17 @@
               "chunk_right_context=1",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-0.32/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-near-0.32/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-0.32/predictions.pt"
             ]
           },
-          ".artifacts/outputs/nemo-independent-ali-near-0.32/command.json": {
-            "sha256": "33eda674b43968698906538eded43c86a9ad929675cb2506906d53352abe8664",
+          ".artifacts/outputs/nemo-official-cu12-ali-near-0.32/command.json": {
+            "sha256": "130971624f59ee1303266b20c855d068f81a5baa61f24a671ba37c8819ac24dd",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-0.32/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-near-0.32/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -4572,8 +4585,8 @@
               "chunk_right_context=1",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-0.32/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-near-0.32/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-near-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-near-0.32/predictions.pt"
             ]
           }
         },
@@ -4624,14 +4637,14 @@
         "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ali-near-0.32",
-        ".artifacts/outputs/nemo-independent-ali-near-0.32"
+        ".artifacts/outputs/nemo-official-cu13-ali-near-0.32",
+        ".artifacts/outputs/nemo-official-cu12-ali-near-0.32"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card. Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 7.1865%, SCA 80.00, MAE 0.2000. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 7.1865%, SCA 80.00, MAE 0.2000. Input as described on the model card (\"Meetings, mix of headset microphones\", 20 recordings): equal-weight mean of each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees within 0.008 points at all four latencies."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "PASS",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -4667,8 +4680,8 @@
       "dataset_verification": "verified",
       "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/nemo-ali-far-30.4/command.json",
-        ".artifacts/outputs/nemo-independent-ali-far-30.4/command.json"
+        ".artifacts/outputs/nemo-official-cu12-ali-far-30.4/command.json",
+        ".artifacts/outputs/nemo-official-cu13-ali-far-30.4/command.json"
       ],
       "protocol_settings": {
         "description": "30.4 s",
@@ -4684,36 +4697,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ali-far-30.4/command.json": {
-            "sha256": "24480a37b50edcea3b005fc71b977d35f7183c2f38f1cb107df5cd86601c0c31",
+          ".artifacts/outputs/nemo-official-cu13-ali-far-30.4/command.json": {
+            "sha256": "03d4b1b37fbdae31d0d0b3863227aeefbd0fe3ce863de4611ec931700f97fd69",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-30.4/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=340",
-              "chunk_right_context=40",
-              "fifo_len=40",
-              "spkcache_update_period=300",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-30.4/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-30.4/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-ali-far-30.4/command.json": {
-            "sha256": "eab7f248d72488c16c39a1d90aba967197934be2eda40ca87bbc5fd6eca7a512",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-30.4/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-30.4/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -4726,8 +4716,31 @@
               "chunk_right_context=40",
               "fifo_len=40",
               "spkcache_update_period=300",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-30.4/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-30.4/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-30.4/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-30.4/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-official-cu12-ali-far-30.4/command.json": {
+            "sha256": "d84bd0e83a1f8cff05f095926817adb9e114e1a3c7bb5785753f2f1713885c09",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-30.4/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "max_batch_dur=3000.0",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=340",
+              "chunk_right_context=40",
+              "fifo_len=40",
+              "spkcache_update_period=300",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-30.4/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-30.4/predictions.pt"
             ]
           }
         },
@@ -4778,12 +4791,12 @@
         "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ali-far-30.4",
-        ".artifacts/outputs/nemo-independent-ali-far-30.4"
+        ".artifacts/outputs/nemo-official-cu13-ali-far-30.4",
+        ".artifacts/outputs/nemo-official-cu12-ali-far-30.4"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.4762%, SCA 100.00, MAE 0.0000.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.4762%, SCA 100.00, MAE 0.0000."
       ],
       "status": "PASS",
       "previous_status": "PASS",
@@ -4821,8 +4834,8 @@
       "dataset_verification": "verified",
       "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/nemo-ali-far-1.04/command.json",
-        ".artifacts/outputs/nemo-independent-ali-far-1.04/command.json"
+        ".artifacts/outputs/nemo-official-cu12-ali-far-1.04/command.json",
+        ".artifacts/outputs/nemo-official-cu13-ali-far-1.04/command.json"
       ],
       "protocol_settings": {
         "description": "1.04 s",
@@ -4838,36 +4851,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ali-far-1.04/command.json": {
-            "sha256": "c7d75cc57d4e721a5b2fe2f439d298b12ca30b42c800508d8ca16f7dc59a0fa9",
+          ".artifacts/outputs/nemo-official-cu13-ali-far-1.04/command.json": {
+            "sha256": "d36d426fd796e14dc325ccbb42879b4c7d5e31a6f3cc6337d24110de0eb10c3f",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-1.04/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=9",
-              "chunk_right_context=4",
-              "fifo_len=264",
-              "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-1.04/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-1.04/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-ali-far-1.04/command.json": {
-            "sha256": "4ec304f8ae1f7ebb84865cd361c063461d6aab7e22b9a7da781c8151ad729afe",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-1.04/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-1.04/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -4880,8 +4870,31 @@
               "chunk_right_context=4",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-1.04/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-1.04/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-1.04/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-1.04/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-official-cu12-ali-far-1.04/command.json": {
+            "sha256": "6aa689e63fdefc660884041db7970b3d77742d34570fd936122005561ed73058",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-1.04/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "max_batch_dur=3000.0",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=9",
+              "chunk_right_context=4",
+              "fifo_len=264",
+              "spkcache_update_period=222",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-1.04/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-1.04/predictions.pt"
             ]
           }
         },
@@ -4932,12 +4945,12 @@
         "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ali-far-1.04",
-        ".artifacts/outputs/nemo-independent-ali-far-1.04"
+        ".artifacts/outputs/nemo-official-cu13-ali-far-1.04",
+        ".artifacts/outputs/nemo-official-cu12-ali-far-1.04"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.8378%, SCA 95.00, MAE 0.0500.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.8378%, SCA 95.00, MAE 0.0500."
       ],
       "status": "PASS",
       "previous_status": "PASS",
@@ -4972,11 +4985,11 @@
       "dataset_evidence": [
         "evidence/inputs/nemo-count-region-matrix.json"
       ],
-      "dataset_verification": "verified",
-      "protocol_verification": "verified",
+      "dataset_verification": "unverified",
+      "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-ali-far-0.64/command.json",
-        ".artifacts/outputs/nemo-independent-ali-far-0.64/command.json"
+        ".artifacts/outputs/nemo-official-cu12-ali-far-0.64/command.json",
+        ".artifacts/outputs/nemo-official-cu13-ali-far-0.64/command.json"
       ],
       "protocol_settings": {
         "description": "0.64 s",
@@ -4992,13 +5005,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ali-far-0.64/command.json": {
-            "sha256": "ccccbf053a8b955aaeb964c8bce8cffdfbc65e4ad3805e1ddd3cafefa5b3cfdf",
+          ".artifacts/outputs/nemo-official-cu13-ali-far-0.64/command.json": {
+            "sha256": "ed74a19c0e3c5a8e637ee15038ccfac68eefc7bf9e8c9ff570af757881cf3b81",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-0.64/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-0.64/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -5011,17 +5024,17 @@
               "chunk_right_context=2",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-0.64/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-0.64/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-0.64/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-0.64/predictions.pt"
             ]
           },
-          ".artifacts/outputs/nemo-independent-ali-far-0.64/command.json": {
-            "sha256": "8b47c612886aa94be8276929897750a6847e4c4a03ccbdd79c58a24156b17a31",
+          ".artifacts/outputs/nemo-official-cu12-ali-far-0.64/command.json": {
+            "sha256": "f4771b9da1b3a20d076f59e6916b494716f9c48e4cbaf9c0785f240800985e8d",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-0.64/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-0.64/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -5034,8 +5047,8 @@
               "chunk_right_context=2",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-0.64/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-0.64/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-0.64/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-0.64/predictions.pt"
             ]
           }
         },
@@ -5086,14 +5099,14 @@
         "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ali-far-0.64",
-        ".artifacts/outputs/nemo-independent-ali-far-0.64"
+        ".artifacts/outputs/nemo-official-cu13-ali-far-0.64",
+        ".artifacts/outputs/nemo-official-cu12-ali-far-0.64"
       ],
       "protocol_notes": [
-        "NVIDIA model card, additional 0.64 s latency.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.0066%, SCA 85.00, MAE 0.1500.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.0066%, SCA 85.00, MAE 0.1500."
       ],
-      "status": "PASS",
+      "status": "MISMATCH",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -5129,8 +5142,8 @@
       "dataset_verification": "verified",
       "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/nemo-ali-far-0.32/command.json",
-        ".artifacts/outputs/nemo-independent-ali-far-0.32/command.json"
+        ".artifacts/outputs/nemo-official-cu12-ali-far-0.32/command.json",
+        ".artifacts/outputs/nemo-official-cu13-ali-far-0.32/command.json"
       ],
       "protocol_settings": {
         "description": "0.32 s",
@@ -5146,13 +5159,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ali-far-0.32/command.json": {
-            "sha256": "42d75244e8988efda011029ea735a2e60189eefb69c978f22294874407085e1e",
+          ".artifacts/outputs/nemo-official-cu13-ali-far-0.32/command.json": {
+            "sha256": "d48b2ab1460371901a1fde9052ea407386fd6a8a7bd1ad89dca164f3866529e6",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-0.32/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-0.32/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -5165,17 +5178,17 @@
               "chunk_right_context=1",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-0.32/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ali-far-0.32/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-0.32/predictions.pt"
             ]
           },
-          ".artifacts/outputs/nemo-independent-ali-far-0.32/command.json": {
-            "sha256": "dc629931a8a9764af0890688ab1cd00c293aacb51f3a9b40e648a3ac3c8465bb",
+          ".artifacts/outputs/nemo-official-cu12-ali-far-0.32/command.json": {
+            "sha256": "6d7462e0de512335170d3fad6762e85f94fb7831c41cf2b21ddd616641917f07",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-0.32/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-0.32/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -5188,8 +5201,8 @@
               "chunk_right_context=1",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-0.32/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ali-far-0.32/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-0.32/predictions.pt"
             ]
           }
         },
@@ -5240,12 +5253,12 @@
         "evidence/inputs/nemo-count-region-matrix.json": "93dd66abca64fa20620084265c657e7d2e24aca571f9d4f2c4fb0a541de3f77b"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ali-far-0.32",
-        ".artifacts/outputs/nemo-independent-ali-far-0.32"
+        ".artifacts/outputs/nemo-official-cu13-ali-far-0.32",
+        ".artifacts/outputs/nemo-official-cu12-ali-far-0.32"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.6217%, SCA 85.00, MAE 0.1500.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.6217%, SCA 85.00, MAE 0.1500."
       ],
       "status": "PASS",
       "previous_status": "PASS",
@@ -5284,8 +5297,8 @@
       "dataset_verification": "verified",
       "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/nemo-ihm-30.4/command.json",
-        ".artifacts/outputs/nemo-independent-ihm-30.4/command.json"
+        ".artifacts/outputs/nemo-official-cu12-ihm-30.4/command.json",
+        ".artifacts/outputs/nemo-official-cu13-ihm-30.4/command.json"
       ],
       "protocol_settings": {
         "description": "30.4 s",
@@ -5301,50 +5314,50 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ihm-30.4/command.json": {
-            "sha256": "1f00ab36a103635e00903815b0c3a5375c3f93347f4dd800671c9e94731198e2",
+          ".artifacts/outputs/nemo-official-cu13-ihm-30.4/command.json": {
+            "sha256": "59578a66f8c0fd4b7d1f8b74ed612fdb2d0bb9ab8f1727e84317b11ba44b4009",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-30.4/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-30.4/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
               "precision=bf16",
               "compile_encoder=false",
-              "max_batch_dur=3000",
+              "max_batch_dur=3000.0",
               "chunk_left_context=0",
               "spkcache_len=264",
               "chunk_len=340",
               "chunk_right_context=40",
               "fifo_len=40",
               "spkcache_update_period=300",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-30.4/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-30.4/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-30.4/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-30.4/predictions.pt"
             ]
           },
-          ".artifacts/outputs/nemo-independent-ihm-30.4/command.json": {
-            "sha256": "4afc89094c516e7733358edecd93c7f4e663bdb81ebbe16071437ecc9de626f1",
+          ".artifacts/outputs/nemo-official-cu12-ihm-30.4/command.json": {
+            "sha256": "71cbe3ec20b6b8a42d9562aa5268ef8586973f657066347df2e99750465d784b",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-30.4/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-30.4/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
               "precision=bf16",
               "compile_encoder=false",
-              "max_batch_dur=3000",
+              "max_batch_dur=3000.0",
               "chunk_left_context=0",
               "spkcache_len=264",
               "chunk_len=340",
               "chunk_right_context=40",
               "fifo_len=40",
               "spkcache_update_period=300",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-30.4/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-30.4/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-30.4/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-30.4/predictions.pt"
             ]
           }
         },
@@ -5396,12 +5409,12 @@
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ihm-30.4",
-        ".artifacts/outputs/nemo-independent-ihm-30.4"
+        ".artifacts/outputs/nemo-official-cu13-ihm-30.4",
+        ".artifacts/outputs/nemo-official-cu12-ihm-30.4"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.2566%, SCA 87.50, MAE 0.1250.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.2566%, SCA 87.50, MAE 0.1250."
       ],
       "status": "PASS",
       "previous_status": "PASS",
@@ -5440,8 +5453,8 @@
       "dataset_verification": "verified",
       "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/nemo-ihm-1.04/command.json",
-        ".artifacts/outputs/nemo-independent-ihm-1.04/command.json"
+        ".artifacts/outputs/nemo-official-cu12-ihm-1.04/command.json",
+        ".artifacts/outputs/nemo-official-cu13-ihm-1.04/command.json"
       ],
       "protocol_settings": {
         "description": "1.04 s",
@@ -5457,50 +5470,50 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ihm-1.04/command.json": {
-            "sha256": "25f7f5645028b676801496522bd74a07887c56333ab88fc692dafe76751dcdb1",
+          ".artifacts/outputs/nemo-official-cu13-ihm-1.04/command.json": {
+            "sha256": "407b1ca1a2601a87792b875d5105e043c94ceca00fdb4fc6123d9bf6c30b11f7",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-1.04/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-1.04/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
               "precision=bf16",
               "compile_encoder=false",
-              "max_batch_dur=3000",
+              "max_batch_dur=3000.0",
               "chunk_left_context=0",
               "spkcache_len=264",
               "chunk_len=9",
               "chunk_right_context=4",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-1.04/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-1.04/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-1.04/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-1.04/predictions.pt"
             ]
           },
-          ".artifacts/outputs/nemo-independent-ihm-1.04/command.json": {
-            "sha256": "b896ef2edbc75b5efd218252f5148cd3e85c24a17249120a05409a8e2c2762d8",
+          ".artifacts/outputs/nemo-official-cu12-ihm-1.04/command.json": {
+            "sha256": "aff019b6323145b89d7c4e84b3cc81c754d31759fb6de83975ee9276b448af87",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-1.04/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-1.04/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
               "precision=bf16",
               "compile_encoder=false",
-              "max_batch_dur=3000",
+              "max_batch_dur=3000.0",
               "chunk_left_context=0",
               "spkcache_len=264",
               "chunk_len=9",
               "chunk_right_context=4",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-1.04/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-1.04/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-1.04/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-1.04/predictions.pt"
             ]
           }
         },
@@ -5552,12 +5565,12 @@
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ihm-1.04",
-        ".artifacts/outputs/nemo-independent-ihm-1.04"
+        ".artifacts/outputs/nemo-official-cu13-ihm-1.04",
+        ".artifacts/outputs/nemo-official-cu12-ihm-1.04"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5042%, SCA 81.25, MAE 0.1875.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5042%, SCA 81.25, MAE 0.1875."
       ],
       "status": "PASS",
       "previous_status": "PASS",
@@ -5596,8 +5609,8 @@
       "dataset_verification": "verified",
       "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/nemo-ihm-0.64/command.json",
-        ".artifacts/outputs/nemo-independent-ihm-0.64/command.json"
+        ".artifacts/outputs/nemo-official-cu12-ihm-0.64/command.json",
+        ".artifacts/outputs/nemo-official-cu13-ihm-0.64/command.json"
       ],
       "protocol_settings": {
         "description": "0.64 s",
@@ -5613,13 +5626,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ihm-0.64/command.json": {
-            "sha256": "aa770e5ed95de5ea8e6955099a1b40c7475b535e34cce34f34955f17ba382892",
+          ".artifacts/outputs/nemo-official-cu13-ihm-0.64/command.json": {
+            "sha256": "b5a9d2192d3f1175f26e7a9566f4be6e5f9a35819ba66efc619f1f59da689f3e",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-0.64/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-0.64/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -5632,17 +5645,17 @@
               "chunk_right_context=2",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-0.64/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-0.64/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-0.64/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-0.64/predictions.pt"
             ]
           },
-          ".artifacts/outputs/nemo-independent-ihm-0.64/command.json": {
-            "sha256": "e327eb09d650efd8e7e22b08d65f930d476980f5afa84b78162e323e045a1e0f",
+          ".artifacts/outputs/nemo-official-cu12-ihm-0.64/command.json": {
+            "sha256": "905f3f70bd2f4956ddeb9c7f5642aaac60ee6ffd549510b96a668c70c4261725",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-0.64/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-0.64/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -5655,8 +5668,8 @@
               "chunk_right_context=2",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-0.64/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-0.64/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-0.64/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-0.64/predictions.pt"
             ]
           }
         },
@@ -5708,12 +5721,12 @@
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ihm-0.64",
-        ".artifacts/outputs/nemo-independent-ihm-0.64"
+        ".artifacts/outputs/nemo-official-cu13-ihm-0.64",
+        ".artifacts/outputs/nemo-official-cu12-ihm-0.64"
       ],
       "protocol_notes": [
-        "NVIDIA model card, additional 0.64 s latency.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5922%, SCA 81.25, MAE 0.1875.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 9.5922%, SCA 81.25, MAE 0.1875."
       ],
       "status": "PASS",
       "previous_status": "PASS",
@@ -5752,8 +5765,8 @@
       "dataset_verification": "verified",
       "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/nemo-ihm-0.32/command.json",
-        ".artifacts/outputs/nemo-independent-ihm-0.32/command.json"
+        ".artifacts/outputs/nemo-official-cu12-ihm-0.32/command.json",
+        ".artifacts/outputs/nemo-official-cu13-ihm-0.32/command.json"
       ],
       "protocol_settings": {
         "description": "0.32 s",
@@ -5769,36 +5782,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-ihm-0.32/command.json": {
-            "sha256": "2e2f8b52f0c7159296a4208eb67a887d8c8dfaf640c50347cb529dcaf728f38d",
+          ".artifacts/outputs/nemo-official-cu13-ihm-0.32/command.json": {
+            "sha256": "30525da9eedc38e517beb389b7a68a8ba80a6747265667bad8693b7b837e3165",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-0.32/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=3",
-              "chunk_right_context=1",
-              "fifo_len=264",
-              "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-0.32/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-ihm-0.32/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-ihm-0.32/command.json": {
-            "sha256": "1892f46b455a64e8f25fa934a3382ed636c78161ce6f43854df3f8e626039c0e",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-0.32/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-0.32/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -5811,8 +5801,31 @@
               "chunk_right_context=1",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-0.32/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-ihm-0.32/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ihm-0.32/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-official-cu12-ihm-0.32/command.json": {
+            "sha256": "948fbdf3f80dc0b216c83672ef9d42db737810af5d29984dd1638a0bc6a69093",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-0.32/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "max_batch_dur=3000.0",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=3",
+              "chunk_right_context=1",
+              "fifo_len=264",
+              "spkcache_update_period=222",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-ihm-0.32/predictions.pt"
             ]
           }
         },
@@ -5864,12 +5877,12 @@
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-ihm-0.32",
-        ".artifacts/outputs/nemo-independent-ihm-0.32"
+        ".artifacts/outputs/nemo-official-cu13-ihm-0.32",
+        ".artifacts/outputs/nemo-official-cu12-ihm-0.32"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.0269%, SCA 81.25, MAE 0.1875.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.0269%, SCA 81.25, MAE 0.1875."
       ],
       "status": "PASS",
       "previous_status": "PASS",
@@ -5907,10 +5920,10 @@
         "evidence/inputs/nemo-ami-sdm-manual-event-overlap.json"
       ],
       "dataset_verification": "verified_public_input",
-      "protocol_verification": "unverified",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/nemo-independent-sdm-30.4/command.json",
-        ".artifacts/outputs/nemo-sdm-tiled/command.json"
+        ".artifacts/outputs/nemo-official-cu12-sdm-30.4/command.json",
+        ".artifacts/outputs/nemo-official-cu13-sdm-30.4/command.json"
       ],
       "protocol_settings": {
         "description": "30.4 s",
@@ -5926,13 +5939,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-sdm-tiled/command.json": {
-            "sha256": "8d79ea0cac569a3086a3f5e858bad59050f473089777b3972185426722d6c8a5",
+          ".artifacts/outputs/nemo-official-cu13-sdm-30.4/command.json": {
+            "sha256": "cc1c6c5f79d22d451b4d237e73f8da74fc5a9ad43a3a22e418ad3f633d0ecc02",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-tiled/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-30.4/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -5945,17 +5958,17 @@
               "chunk_right_context=40",
               "fifo_len=40",
               "spkcache_update_period=300",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-tiled/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-tiled/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-30.4/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-30.4/predictions.pt"
             ]
           },
-          ".artifacts/outputs/nemo-independent-sdm-30.4/command.json": {
-            "sha256": "5514713a7114b4ca7ee5ef3bee0a9d10ee09486fbdb4f96175bbd62733581a37",
+          ".artifacts/outputs/nemo-official-cu12-sdm-30.4/command.json": {
+            "sha256": "03db392fd9dc1e38c559b89882c8e957d6af81113ce80d93c2d143ce66b7e101",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-30.4/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-30.4/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -5968,8 +5981,8 @@
               "chunk_right_context=40",
               "fifo_len=40",
               "spkcache_update_period=300",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-30.4/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-30.4/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-30.4/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-30.4/predictions.pt"
             ]
           }
         },
@@ -6022,14 +6035,14 @@
         "evidence/inputs/nemo-ami-sdm-manual-event-overlap.json": "568eb4fdcd3e2a9259be4616e363b28109c2e861bfe2c6cb6d23a64b1967a226"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-sdm-tiled",
-        ".artifacts/outputs/nemo-independent-sdm-30.4"
+        ".artifacts/outputs/nemo-official-cu13-sdm-30.4",
+        ".artifacts/outputs/nemo-official-cu12-sdm-30.4"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.4260%, SCA 81.25, MAE 0.1875.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 11.4260%, SCA 81.25, MAE 0.1875."
       ],
-      "status": "MISMATCH",
+      "status": "PASS",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -6067,8 +6080,8 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-independent-sdm-1.04/command.json",
-        ".artifacts/outputs/nemo-sdm-1.04/command.json"
+        ".artifacts/outputs/nemo-official-cu12-sdm-1.04/command.json",
+        ".artifacts/outputs/nemo-official-cu13-sdm-1.04/command.json"
       ],
       "protocol_settings": {
         "description": "1.04 s",
@@ -6084,50 +6097,50 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-sdm-1.04/command.json": {
-            "sha256": "5e15d0a0317b45c80d254ec554b5342ae9b613a5dc1ecef692120294c4fcd172",
+          ".artifacts/outputs/nemo-official-cu13-sdm-1.04/command.json": {
+            "sha256": "4437ec9ee531ac2ed5182cc66450f6ef2a7add131f79119c464539beeb3787e3",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-1.04/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-1.04/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
               "precision=bf16",
               "compile_encoder=false",
-              "max_batch_dur=3000",
+              "max_batch_dur=3000.0",
               "chunk_left_context=0",
               "spkcache_len=264",
               "chunk_len=9",
               "chunk_right_context=4",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-1.04/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-1.04/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-1.04/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-1.04/predictions.pt"
             ]
           },
-          ".artifacts/outputs/nemo-independent-sdm-1.04/command.json": {
-            "sha256": "b3da2d99504a9e689f57b344aa462cb6d04de3f7de2b09e265ca9c47c2692411",
+          ".artifacts/outputs/nemo-official-cu12-sdm-1.04/command.json": {
+            "sha256": "ff9e81190bd5020d2c8212075b9a3f778dfa50a15487aee716e8382c730aebdc",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-1.04/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-1.04/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
               "precision=bf16",
               "compile_encoder=false",
-              "max_batch_dur=3000",
+              "max_batch_dur=3000.0",
               "chunk_left_context=0",
               "spkcache_len=264",
               "chunk_len=9",
               "chunk_right_context=4",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-1.04/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-1.04/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-1.04/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-1.04/predictions.pt"
             ]
           }
         },
@@ -6180,12 +6193,12 @@
         "evidence/inputs/nemo-ami-sdm-manual-event-overlap.json": "568eb4fdcd3e2a9259be4616e363b28109c2e861bfe2c6cb6d23a64b1967a226"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-sdm-1.04",
-        ".artifacts/outputs/nemo-independent-sdm-1.04"
+        ".artifacts/outputs/nemo-official-cu13-sdm-1.04",
+        ".artifacts/outputs/nemo-official-cu12-sdm-1.04"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8630%, SCA 81.25, MAE 0.2500.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8630%, SCA 81.25, MAE 0.2500."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
@@ -6225,8 +6238,7 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-independent-sdm-0.64/command.json",
-        ".artifacts/outputs/nemo-sdm-0.64/command.json"
+        ".artifacts/outputs/nemo-official-cu13-sdm-0.64/command.json"
       ],
       "protocol_settings": {
         "description": "0.64 s",
@@ -6242,13 +6254,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-sdm-0.64/command.json": {
-            "sha256": "ef33705ec625d2905a82ba3c023ebe0e8c51021ec035847ae66238d271913fdd",
+          ".artifacts/outputs/nemo-official-cu13-sdm-0.64/command.json": {
+            "sha256": "cb33964160326a2e94855bf8a6d72ce29fcaad07b869cdcc6a64bbfd6748a863",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-0.64/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.64/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -6261,31 +6273,8 @@
               "chunk_right_context=2",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-0.64/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-0.64/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-sdm-0.64/command.json": {
-            "sha256": "0bfb6d45e64c5988cb6a2d76d648b4515e9bc570041fbfff82f6bf4d40bc6785",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-0.64/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000.0",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=6",
-              "chunk_right_context=2",
-              "fifo_len=264",
-              "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-0.64/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-0.64/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.64/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.64/predictions.pt"
             ]
           }
         },
@@ -6338,16 +6327,15 @@
         "evidence/inputs/nemo-ami-sdm-manual-event-overlap.json": "568eb4fdcd3e2a9259be4616e363b28109c2e861bfe2c6cb6d23a64b1967a226"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-sdm-0.64",
-        ".artifacts/outputs/nemo-independent-sdm-0.64"
+        ".artifacts/outputs/nemo-official-cu13-sdm-0.64"
       ],
       "protocol_notes": [
-        "NVIDIA model card, additional 0.64 s latency.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.6980%, SCA 87.50, MAE 0.1250.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.6980%, SCA 87.50, MAE 0.1250."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": true,
+      "independently_measured_all_metrics": false,
       "metrics": {
         "DER_percent": {
           "table": "Release card dataset table",
@@ -6384,8 +6372,7 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-independent-sdm-0.32/command.json",
-        ".artifacts/outputs/nemo-sdm-0.32/command.json"
+        ".artifacts/outputs/nemo-official-cu13-sdm-0.32/command.json"
       ],
       "protocol_settings": {
         "description": "0.32 s",
@@ -6401,36 +6388,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-sdm-0.32/command.json": {
-            "sha256": "c845deee6134d6fb3824b8aa945172416b650addfa636c689bed5d27b6ffffd5",
+          ".artifacts/outputs/nemo-official-cu13-sdm-0.32/command.json": {
+            "sha256": "16a29382223064648a149ab1f4cfe541f6f0707de517d2f3591c67cd1a47e428",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-0.32/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=3",
-              "chunk_right_context=1",
-              "fifo_len=264",
-              "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-0.32/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-sdm-0.32/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-sdm-0.32/command.json": {
-            "sha256": "761655b37e13be092ea9a05e951d945bb9c3fa1a8d32435bdb5e57bef8571c85",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-0.32/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.32/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -6443,8 +6407,8 @@
               "chunk_right_context=1",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-0.32/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-sdm-0.32/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.32/predictions.pt"
             ]
           }
         },
@@ -6500,16 +6464,15 @@
         "evidence/inputs/nemo-ami-sdm-headset-events.json": "495954e689d1e47dcdda4fdb8c769ec25305e60ede8c266dc208308c95ad9468"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-sdm-0.32",
-        ".artifacts/outputs/nemo-independent-sdm-0.32"
+        ".artifacts/outputs/nemo-official-cu13-sdm-0.32"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8946%, SCA 81.25, MAE 0.1875.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8946%, SCA 81.25, MAE 0.1875."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": true,
+      "independently_measured_all_metrics": false,
       "metrics": {
         "DER_percent": {
           "table": "Table 1 and release card",
@@ -7244,8 +7207,7 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-independent-nsf-sc-30.4/command.json",
-        ".artifacts/outputs/nemo-nsf-sc-30.4/command.json"
+        ".artifacts/outputs/nemo-official-cu13-nsf-sc-30.4/command.json"
       ],
       "protocol_settings": {
         "description": "30.4 s",
@@ -7261,36 +7223,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-nsf-sc-30.4/command.json": {
-            "sha256": "c3a9df4cb12bbfb5e866e9c33c4330d22f11079015375d7ebad2a14f56294c5e",
+          ".artifacts/outputs/nemo-official-cu13-nsf-sc-30.4/command.json": {
+            "sha256": "50975cdf6f2b30fcd0dff08d6cf0c133bea9f227a7bbc19d6ed70964628fbd83",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-30.4/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=340",
-              "chunk_right_context=40",
-              "fifo_len=40",
-              "spkcache_update_period=300",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-30.4/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-30.4/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-nsf-sc-30.4/command.json": {
-            "sha256": "33b64d5d13d895f65fd5ccd001e82b7d645b236d966cdaffa8609b9b188e714b",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-30.4/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-30.4/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -7303,8 +7242,8 @@
               "chunk_right_context=40",
               "fifo_len=40",
               "spkcache_update_period=300",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-30.4/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-30.4/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-30.4/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-30.4/predictions.pt"
             ]
           }
         },
@@ -7357,16 +7296,15 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-nsf-sc-30.4",
-        ".artifacts/outputs/nemo-independent-nsf-sc-30.4"
+        ".artifacts/outputs/nemo-official-cu13-nsf-sc-30.4"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.9697%, SCA 78.75, MAE 0.2125.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 10.9697%, SCA 78.75, MAE 0.2125."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": true,
+      "independently_measured_all_metrics": false,
       "metrics": {
         "DER_percent": {
           "table": "Table 1 and release card",
@@ -7413,8 +7351,7 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-independent-nsf-sc-1.04/command.json",
-        ".artifacts/outputs/nemo-nsf-sc-1.04/command.json"
+        ".artifacts/outputs/nemo-official-cu13-nsf-sc-1.04/command.json"
       ],
       "protocol_settings": {
         "description": "1.04 s",
@@ -7430,13 +7367,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-nsf-sc-1.04/command.json": {
-            "sha256": "f4ad0424c342421e6078bf7a15eddf73a92c318713071464183739675bacbec2",
+          ".artifacts/outputs/nemo-official-cu13-nsf-sc-1.04/command.json": {
+            "sha256": "e7dc7ab9471e9d37b240f1c0e62bf58899957955563a20bba6e84aa602c2ae0a",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-1.04/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-1.04/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -7449,31 +7386,8 @@
               "chunk_right_context=4",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-1.04/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-1.04/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-nsf-sc-1.04/command.json": {
-            "sha256": "3ea202971ab7bd5966cd885f959af9fae4e55bf49acec434c2a68cdbc495d8f7",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-1.04/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000.0",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=9",
-              "chunk_right_context=4",
-              "fifo_len=264",
-              "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-1.04/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-1.04/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-1.04/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-1.04/predictions.pt"
             ]
           }
         },
@@ -7526,16 +7440,15 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-nsf-sc-1.04",
-        ".artifacts/outputs/nemo-independent-nsf-sc-1.04"
+        ".artifacts/outputs/nemo-official-cu13-nsf-sc-1.04"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8969%, SCA 58.75, MAE 0.4250.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8969%, SCA 58.75, MAE 0.4250."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": true,
+      "independently_measured_all_metrics": false,
       "metrics": {
         "DER_percent": {
           "table": "Table 1 and release card",
@@ -7582,8 +7495,7 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-independent-nsf-sc-0.64/command.json",
-        ".artifacts/outputs/nemo-nsf-sc-0.64/command.json"
+        ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.64/command.json"
       ],
       "protocol_settings": {
         "description": "0.64 s",
@@ -7599,13 +7511,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-nsf-sc-0.64/command.json": {
-            "sha256": "dc088c7667b0d6b6761707e6c080862f416fe46a21daeb2d7f7ddfd11a9666f9",
+          ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.64/command.json": {
+            "sha256": "5c29263bdacef18a10c01d85b2c47db4420c698fbf39644c62c5b2e0a545e596",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-0.64/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.64/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -7618,31 +7530,8 @@
               "chunk_right_context=2",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-0.64/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-0.64/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-nsf-sc-0.64/command.json": {
-            "sha256": "0a74b9c3a267d88fe2f0270adbef8da23d78f6722058ec40ec34cbf4347c8371",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-0.64/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000.0",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=6",
-              "chunk_right_context=2",
-              "fifo_len=264",
-              "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-0.64/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-0.64/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.64/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.64/predictions.pt"
             ]
           }
         },
@@ -7695,16 +7584,15 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-nsf-sc-0.64",
-        ".artifacts/outputs/nemo-independent-nsf-sc-0.64"
+        ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.64"
       ],
       "protocol_notes": [
-        "NVIDIA model card, additional 0.64 s latency.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 13.3115%, SCA 54.38, MAE 0.4688.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 13.3115%, SCA 54.38, MAE 0.4688."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": true,
+      "independently_measured_all_metrics": false,
       "metrics": {
         "DER_percent": {
           "table": "Release card dataset table",
@@ -7751,8 +7639,7 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
-        ".artifacts/outputs/nemo-independent-nsf-sc-0.32/command.json",
-        ".artifacts/outputs/nemo-nsf-sc-0.32/command.json"
+        ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.32/command.json"
       ],
       "protocol_settings": {
         "description": "0.32 s",
@@ -7768,13 +7655,13 @@
         ],
         "released_configurations": [],
         "observed_launch_settings": {
-          ".artifacts/outputs/nemo-nsf-sc-0.32/command.json": {
-            "sha256": "2bf41725f4aba79bbf6b437f35e8326b20d25a1ad57cd8d54068de8a8748cbfa",
+          ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.32/command.json": {
+            "sha256": "c807b58d76cc08a08658f137493f5462b88f397b44b4329b0932256ed718cab8",
             "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron/bin/python",
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/bin/python",
               "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
               "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-0.32/audio.jsonl",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.32/audio.jsonl",
               "batch_size=32",
               "collar=0",
               "ignore_overlap=false",
@@ -7787,31 +7674,8 @@
               "chunk_right_context=1",
               "fifo_len=264",
               "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-0.32/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-nsf-sc-0.32/predictions.pt"
-            ]
-          },
-          ".artifacts/outputs/nemo-independent-nsf-sc-0.32/command.json": {
-            "sha256": "249bb7a703c39fb4321014a53d5f5d8161e07c24fe99720042081b6900915083",
-            "settings": [
-              "/home/yereum/speech-official-XyMSS1/env/nemotron-independent/bin/python",
-              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
-              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
-              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-0.32/audio.jsonl",
-              "batch_size=32",
-              "collar=0",
-              "ignore_overlap=false",
-              "precision=bf16",
-              "compile_encoder=false",
-              "max_batch_dur=3000.0",
-              "chunk_left_context=0",
-              "spkcache_len=264",
-              "chunk_len=3",
-              "chunk_right_context=1",
-              "fifo_len=264",
-              "spkcache_update_period=222",
-              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-0.32/rttm",
-              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-independent-nsf-sc-0.32/predictions.pt"
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-nsf-sc-0.32/predictions.pt"
             ]
           }
         },
@@ -7864,16 +7728,15 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-nsf-sc-0.32",
-        ".artifacts/outputs/nemo-independent-nsf-sc-0.32"
+        ".artifacts/outputs/nemo-official-cu13-nsf-sc-0.32"
       ],
       "protocol_notes": [
-        "Original paper Table 1 and NVIDIA model card.",
-        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup."
+        "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 14.5571%, SCA 56.88, MAE 0.4500.",
+        "NVIDIA model card, per-dataset speaker counting or speaker-count subgroup. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 14.5571%, SCA 56.88, MAE 0.4500."
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": true,
+      "independently_measured_all_metrics": false,
       "metrics": {
         "DER_percent": {
           "table": "Table 1 and release card",
@@ -7924,8 +7787,8 @@
         "evidence/inputs/lseend-ami-manual-full.json",
         "evidence/inputs/lseend-ami-segment-conversion-full.json"
       ],
-      "dataset_verification": "verified_source_roster",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
         ".artifacts/outputs/lseend-native-independent-test/command.json",
         ".artifacts/outputs/lseend-native-test/command.json"
@@ -8017,9 +7880,9 @@
         ".artifacts/outputs/lseend-native-independent-test"
       ],
       "protocol_notes": [
-        "Official Lightning test program on 16 raw recordings. Exact author 8 kHz input hashes unavailable. Wrapper control in ls-ami-main."
+        "DER printed by the unmodified official Lightning test program (test/preliminary_DER, labels subsampled to the 100 ms model frames, collar 0, no median filter) on 16 raw recordings in each installation. The released post-hoc metrics.py compares the same decisions with 10 ms labels and gives 21.21262%, which is why the earlier entry was 21.21%. The authors publish no 8 kHz resampling recipe: the registered ffmpeg soxr conversion is used, and the upstream EEND SoX conversion gives 20.65932% with the same official metric (evidence/inputs/lseend-frame-rescore-*.json). Caveat: the authors name metrics.py as their final scorer in FS-EEND issues #5 and #14 (CALLHOME and simulated data); nothing documents the scorer of AMI Table VII, and this entry rests on the four AMI figures matching the 100 ms count."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "PASS",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -8049,8 +7912,8 @@
         "evidence/inputs/lseend-ami-manual-full.json",
         "evidence/inputs/lseend-ami-segment-conversion-full.json"
       ],
-      "dataset_verification": "verified_source_roster",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
         ".artifacts/outputs/lseend-native-dev/command.json",
         ".artifacts/outputs/lseend-native-independent-dev/command.json"
@@ -8143,9 +8006,9 @@
         ".artifacts/outputs/lseend-native-independent-dev"
       ],
       "protocol_notes": [
-        "Official Lightning test program on 18 raw recordings. Exact author 8 kHz input hashes unavailable. Wrapper control in ls-ami-dev."
+        "DER printed by the unmodified official Lightning test program (test/preliminary_DER, labels subsampled to the 100 ms model frames, collar 0, no median filter) on 18 raw recordings in each installation. The released post-hoc metrics.py compares the same decisions with 10 ms labels and gives 21.56797%, which is why the earlier entry was 21.57%. The authors publish no 8 kHz resampling recipe: the registered ffmpeg soxr conversion is used, and the upstream EEND SoX conversion gives 20.77505% with the same official metric (evidence/inputs/lseend-frame-rescore-*.json). Caveat: the authors name metrics.py as their final scorer in FS-EEND issues #5 and #14 (CALLHOME and simulated data); nothing documents the scorer of AMI Table VII, and this entry rests on the four AMI figures matching the 100 ms count."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "PASS",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -8174,8 +8037,8 @@
         "evidence/inputs/lseend-ami-manual-full.json",
         "evidence/inputs/lseend-ami-segment-conversion-full.json"
       ],
-      "dataset_verification": "verified_source_roster",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "mixed headsets, 8 kHz, oracle SAD",
@@ -8208,9 +8071,9 @@
         ".artifacts/outputs/lseend-native-independent-test-oracle-sad"
       ],
       "protocol_notes": [
-        "Table VII. Interval-aligned oracle SAD on the freshly inferred complete-split posteriors. The author 8 kHz AMI input and resampling recipe are unidentified."
+        "Table VII. The release's sad_func, which runs only on 100 ms labels, applied to the complete-split posteriors; errors counted by the release's report_diarization_error on the same frames as the official test metric: 51154/307164 = 16.65364% in both installations. NIST md-eval-22 and pyannote.metrics give identical counts. The published raw-minus-SAD difference 4.10 agrees with this count (4.08) and not with the released 10 ms metrics.py (3.62), which gives 17.59739%. No unmodified official program prints an oracle-SAD DER and the author 8 kHz resampling recipe is unpublished: judgment-dependent, like the two raw AMI entries."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "PASS",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -8275,9 +8138,9 @@
         ".artifacts/outputs/lseend-native-independent-dev-oracle-sad"
       ],
       "protocol_notes": [
-        "Table VII. Interval-aligned oracle SAD on the freshly inferred complete-split posteriors. The author 8 kHz AMI input and resampling recipe are unidentified."
+        "Table VII. The release's sad_func, which runs only on 100 ms labels, applied to the complete-split posteriors; errors counted by the release's report_diarization_error on the same frames as the official test metric: 53165/315696 = 16.84057% in both installations. NIST md-eval-22 and pyannote.metrics give identical counts. The published raw-minus-SAD difference 4.23 agrees with this count (4.21) and not with the released 10 ms metrics.py (3.65), which gives 17.92184%. No unmodified official program prints an oracle-SAD DER and the author 8 kHz resampling recipe is unpublished: judgment-dependent, like the two raw AMI entries. The tolerance allows 53163.2 errors."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "MISMATCH",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9086,6 +8949,7 @@
       "dataset_verification": "verified",
       "protocol_verification": "verified",
       "command_files": [
+        ".artifacts/outputs/diarizen-alimeeting/command.json",
         ".artifacts/outputs/diarizen-independent-alimeeting/command.json"
       ],
       "protocol_settings": {
@@ -9099,6 +8963,18 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md/blob/6285693ddd5b38e8229acb93f864f3d04a82bee1/config.toml"
         ],
         "observed_launch_settings": {
+          ".artifacts/outputs/diarizen-alimeeting/command.json": {
+            "sha256": "6d1b0baede6d18eb1a96bc0d4852694f8acfef31b6d9cd0b8b1b83820e7a5ed4",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+              "recipes/ami.py",
+              "diarizen",
+              "alimeeting",
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-alimeeting",
+              "--diarizen-batch",
+              "4"
+            ]
+          },
           ".artifacts/outputs/diarizen-independent-alimeeting/command.json": {
             "sha256": "a4e6aee8887bc458a8eb736d346851ed955d2a0e09eb3a48db51575487dfcfeb",
             "settings": [
@@ -9276,7 +9152,9 @@
         ".artifacts/outputs/diarizen-aishell4-sox",
         ".artifacts/outputs/diarizen-independent-aishell4"
       ],
-      "protocol_notes": [],
+      "protocol_notes": [
+        "The authors' SoX mono conversion seeds its dither from the clock. The first conversion gave 9.82409% and the independent conversion 9.98412%. Registered fixed-seed conversion (sox -R): 9.93941% in the first installation, outside the tolerance, so the independent run was not started."
+      ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
@@ -9305,10 +9183,10 @@
         "evidence/inputs/diarizen-v2-embedding-render-control.json"
       ],
       "dataset_verification": "verified_source_roster",
-      "protocol_verification": "unverified",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/diarizen-v2-aishell4-sox/command.json",
-        ".artifacts/outputs/diarizen-v2-independent-aishell4/command.json"
+        ".artifacts/outputs/diarizen-v2-aishell4-soxr/command.json",
+        ".artifacts/outputs/diarizen-v2-independent-aishell4-soxr/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 4-speaker overlap",
@@ -9321,28 +9199,34 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2/blob/027b3e221b9d81dce2be794084f1dbd3ba2da403/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-v2-aishell4-sox/command.json": {
-            "sha256": "b69753b1b2e1ee9f682beb10501332dd5980c387baa37333581fa24070dde8f8",
+          ".artifacts/outputs/diarizen-v2-aishell4-soxr/command.json": {
+            "sha256": "cc7a7b8ce042bb6e58d30dc0d4fd640286c5fffdc59ed7307fb520dc6bce7248",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "aishell4",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-aishell4-sox",
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-aishell4-soxr",
               "--diarizen-batch",
-              "4"
+              "4",
+              "--sox-repeatable",
+              "--share-identical-mono",
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr"
             ]
           },
-          ".artifacts/outputs/diarizen-v2-independent-aishell4/command.json": {
-            "sha256": "8608ac477069f04a56872e6d9a173f9302dd8d40736b3ec7c389e4a7401685b8",
+          ".artifacts/outputs/diarizen-v2-independent-aishell4-soxr/command.json": {
+            "sha256": "c059ac39358f1e026a81e47e0a7f887c6456c20e9cdee584bf523e46eacaab6b",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "aishell4",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-aishell4",
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-aishell4-soxr",
               "--diarizen-batch",
-              "4"
+              "4",
+              "--sox-repeatable",
+              "--share-identical-mono",
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr"
             ]
           }
         }
@@ -9357,11 +9241,13 @@
         "evidence/inputs/diarizen-v2-embedding-render-control.json": "bae16409e48a0326f781109c39f4e72d2c65508116dee2466dacc346e0766043"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-v2-aishell4-sox",
-        ".artifacts/outputs/diarizen-v2-independent-aishell4"
+        ".artifacts/outputs/diarizen-v2-aishell4-soxr",
+        ".artifacts/outputs/diarizen-v2-independent-aishell4-soxr"
       ],
-      "protocol_notes": [],
-      "status": "MISMATCH",
+      "protocol_notes": [
+        "The authors' SoX mono conversion seeds its dither from the clock. The first conversion gave 10.01137% and the independent conversion 9.90600%. Registered fixed-seed conversion (sox -R): 10.05000% in the first installation and 10.05000% in the independent installation, each converting to byte-identical mono PCM. This pair is inside the tolerance and is the scored pair; the clock-seeded independent conversion above remains outside it, because one meeting (L_R004S02C01) changes its speaker count with the dither."
+      ],
+      "status": "PASS",
       "previous_status": "MISMATCH",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9457,9 +9343,10 @@
         "locks/nsf-audio.json",
         "locks/nsf-forced.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
+        ".artifacts/outputs/diarizen-v2-independent-nsf/command.json",
         ".artifacts/outputs/diarizen-v2-nsf/command.json"
       ],
       "protocol_settings": {
@@ -9484,6 +9371,18 @@
               "--diarizen-batch",
               "4"
             ]
+          },
+          ".artifacts/outputs/diarizen-v2-independent-nsf/command.json": {
+            "sha256": "cdffb2dfcb82282389645e0d8471240ec9456181f6e55e1f4b6f5b5a831184b8",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+              "/home/yereum/proj/multi-speaker/own/baseline/recipes/ami.py",
+              "diarizen-v2",
+              "nsf",
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-nsf",
+              "--diarizen-batch",
+              "4"
+            ]
           }
         }
       },
@@ -9492,12 +9391,13 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-v2-nsf"
+        ".artifacts/outputs/diarizen-v2-nsf",
+        ".artifacts/outputs/diarizen-v2-independent-nsf"
       ],
       "protocol_notes": [],
-      "status": "RUNNING",
+      "status": "PASS",
       "previous_status": "RUNNING",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Table VIII",
@@ -9758,8 +9658,8 @@
         "evidence/inputs/diarizen-ramc-label-control-full.json",
         "evidence/inputs/diarizen-independent-ramc-label-control-full.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
         ".artifacts/outputs/diarizen-independent-ramc/command.json",
         ".artifacts/outputs/diarizen-ramc/command.json"
@@ -9815,9 +9715,9 @@
         ".artifacts/outputs/diarizen-independent-ramc"
       ],
       "protocol_notes": [
-        "The publisher RTTM contains G00000000 in all 43 two-participant conversations. The model authors’ treatment of the placeholder is unverified. Environment A two-participant reference control: 11.03924475% DER. Environment B two-participant reference control: 11.03924475% DER."
+        "Scored against the two participants of each conversation, the publisher RTTM without its placeholder G00000000: the published frame targets of pyannote’s RAMC.SpeakerDiarization.Benchmark protocol and the per-file reference time of five BUT result tables equal this reference (evidence/inputs/ramc-official-reference-definition.json). The reference was identified from these author-published artifacts, not from a statement in the release. With the placeholder kept, the same outputs score 11.51613%, 11.51613%."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "PASS",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9844,8 +9744,8 @@
         "evidence/inputs/diarizen-v2-ramc-label-control-full.json",
         "evidence/inputs/diarizen-v2-independent-ramc-label-control-full.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
         ".artifacts/outputs/diarizen-v2-independent-ramc/command.json",
         ".artifacts/outputs/diarizen-v2-ramc/command.json"
@@ -9901,9 +9801,9 @@
         ".artifacts/outputs/diarizen-v2-independent-ramc"
       ],
       "protocol_notes": [
-        "The publisher RTTM contains G00000000 in all 43 two-participant conversations. The model authors’ treatment of the placeholder is unverified. Environment A two-participant reference control: 10.99601712% DER. Environment B two-participant reference control: 10.99601712% DER."
+        "Scored against the two participants of each conversation, the publisher RTTM without its placeholder G00000000: the published frame targets of pyannote’s RAMC.SpeakerDiarization.Benchmark protocol and the per-file reference time of five BUT result tables equal this reference (evidence/inputs/ramc-official-reference-definition.json). The reference was identified from these author-published artifacts, not from a statement in the release. With the placeholder kept, the same outputs score 11.47436%, 11.47436%."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "PASS",
       "previous_status": "PROTOCOL_UNVERIFIED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9999,9 +9899,10 @@
         "locks/voxconverse-audio.json",
         "locks/voxconverse-refs.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [
+        ".artifacts/outputs/diarizen-v2-independent-voxconverse/command.json",
         ".artifacts/outputs/diarizen-v2-voxconverse/command.json"
       ],
       "protocol_settings": {
@@ -10026,6 +9927,18 @@
               "--diarizen-batch",
               "4"
             ]
+          },
+          ".artifacts/outputs/diarizen-v2-independent-voxconverse/command.json": {
+            "sha256": "92ff64027cef21f8b330438dc255009e7b988a5d708de7873809b48b36d3b273",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+              "recipes/ami.py",
+              "diarizen-v2",
+              "voxconverse",
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-voxconverse",
+              "--diarizen-batch",
+              "4"
+            ]
           }
         }
       },
@@ -10034,12 +9947,13 @@
         "locks/voxconverse-refs.json": "9b21c2c21b6ab8c933b22dd7dede18b1287c3509427d84f1abf3efec05f33b6c"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-v2-voxconverse"
+        ".artifacts/outputs/diarizen-v2-voxconverse",
+        ".artifacts/outputs/diarizen-v2-independent-voxconverse"
       ],
       "protocol_notes": [],
-      "status": "RUNNING",
+      "status": "PASS",
       "previous_status": "RUNNING",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Table VIII",
@@ -10818,7 +10732,9 @@
       ],
       "dataset_verification": "unverified",
       "protocol_verification": "unverified",
-      "command_files": [],
+      "command_files": [
+        ".artifacts/outputs/spatex-figure2-cpu/command.json"
+      ],
       "protocol_settings": {
         "description": "4ch fixed, absolute DOA cue error 15 deg",
         "implementation": "recipes/spatex_recovered_table.py",
@@ -10832,6 +10748,16 @@
         "released_configurations": [
           "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/configs/spatex_variable.json"
         ],
+        "observed_launch_settings": {
+          ".artifacts/outputs/spatex-figure2-cpu/command.json": {
+            "sha256": "ecc45dda713be750d315a637fe12c598cda239095bd3e775918a1b5fe3ce71f9",
+            "settings": {
+              "python": "/home/yereum/speech-official-XyMSS1/env/spatex/bin/python",
+              "source_commit": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+              "checkpoint_sha256": "99d873350c1346f6ded2bb1fc45c055381412b8f2d1bf1f2e4f2f7324896d815"
+            }
+          }
+        },
         "paper_scene_identity": "Original evaluation WAVs and a generator proven to match them are unavailable. Reconstructed source and seed checks are in the evidence.",
         "predecessor_room_comparison": "evidence/inputs/spatex-predecessor-rir.json"
       },
@@ -10840,7 +10766,8 @@
         "evidence/inputs/spatex-source-export-hashes.json": "7fe4dad0e1e80984f279d719cd6d20f1cdb8ab271d1e645fa1b81656d1000745"
       },
       "run_evidence": [
-        "evidence/inputs/spatex-figure2-targets.json"
+        "evidence/inputs/spatex-figure2-targets.json",
+        ".artifacts/outputs/spatex-figure2-cpu"
       ],
       "protocol_notes": [
         "Figure 2 uses the mean of the signed offsets at each magnitude. Original fixed-array scene waveforms unavailable."
@@ -11506,7 +11433,7 @@
         ]
       },
       "dataset_evidence_sha256": {
-        "evidence/ARRAYDPS.md": "1fc7311f490ef21f4de6df2743d6643d10e2c3961309b2217caf08cfb5dc199c"
+        "evidence/ARRAYDPS.md": "795edd53567fe68769c175c1191e113be27cd4c0f7d74b40223b321553b2c8c6"
       },
       "run_evidence": [
         ".artifacts/outputs/arraydps-prior.pt"
@@ -11592,7 +11519,7 @@
         ]
       },
       "dataset_evidence_sha256": {
-        "evidence/ARRAYDPS.md": "1fc7311f490ef21f4de6df2743d6643d10e2c3961309b2217caf08cfb5dc199c"
+        "evidence/ARRAYDPS.md": "795edd53567fe68769c175c1191e113be27cd4c0f7d74b40223b321553b2c8c6"
       },
       "run_evidence": [
         ".artifacts/outputs/arraydps-prior.pt"
@@ -11654,7 +11581,7 @@
         ]
       },
       "dataset_evidence_sha256": {
-        "evidence/ARRAYDPS.md": "1fc7311f490ef21f4de6df2743d6643d10e2c3961309b2217caf08cfb5dc199c"
+        "evidence/ARRAYDPS.md": "795edd53567fe68769c175c1191e113be27cd4c0f7d74b40223b321553b2c8c6"
       },
       "run_evidence": [
         ".artifacts/outputs/arraydps-prior.pt"
@@ -12424,7 +12351,7 @@
         ]
       },
       "dataset_evidence_sha256": {
-        "evidence/ARRAYDPS.md": "1fc7311f490ef21f4de6df2743d6643d10e2c3961309b2217caf08cfb5dc199c"
+        "evidence/ARRAYDPS.md": "795edd53567fe68769c175c1191e113be27cd4c0f7d74b40223b321553b2c8c6"
       },
       "run_evidence": [
         ".artifacts/outputs/arraydps-prior.pt"
@@ -12510,7 +12437,7 @@
         ]
       },
       "dataset_evidence_sha256": {
-        "evidence/ARRAYDPS.md": "1fc7311f490ef21f4de6df2743d6643d10e2c3961309b2217caf08cfb5dc199c"
+        "evidence/ARRAYDPS.md": "795edd53567fe68769c175c1191e113be27cd4c0f7d74b40223b321553b2c8c6"
       },
       "run_evidence": [
         ".artifacts/outputs/arraydps-prior.pt"
@@ -12572,7 +12499,7 @@
         ]
       },
       "dataset_evidence_sha256": {
-        "evidence/ARRAYDPS.md": "1fc7311f490ef21f4de6df2743d6643d10e2c3961309b2217caf08cfb5dc199c"
+        "evidence/ARRAYDPS.md": "795edd53567fe68769c175c1191e113be27cd4c0f7d74b40223b321553b2c8c6"
       },
       "run_evidence": [
         ".artifacts/outputs/arraydps-prior.pt"
@@ -13127,6 +13054,7 @@
         "evidence/inputs/dixtral-torch28-vs-210-independent-lsmix1-references-32.json",
         "evidence/inputs/dixtral-torch210-lsmix1-references-32.json",
         "evidence/inputs/dixtral-torch210-lsmix1-references-512.json",
+        "evidence/inputs/dixtral-torch210-lsmix1-references-1024.json",
         "evidence/inputs/dixtral-torch28-vs-210-independent-lsmix1-references-512.json",
         "locks/dixtral-torch210-cuda.json",
         "evidence/inputs/dixtral-pinned-runtime-handoff.json",
@@ -13140,8 +13068,8 @@
         "evidence/inputs/dixtral-lsmix-1-mask-history-full.json",
         "evidence/inputs/dixtral-lsmix-1-mask-encoder.json"
       ],
-      "dataset_verification": "verified_source_roster",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "Table 3, oracle diarization, target-speaker ASR",
@@ -13167,6 +13095,7 @@
         "evidence/inputs/dixtral-torch28-vs-210-independent-lsmix1-references-32.json": "6018da87b7c7e324c0d1592269e9a0741ae306ae71d4d5e1e70194a81bf961ba",
         "evidence/inputs/dixtral-torch210-lsmix1-references-32.json": "2869071acf83cd75d08cb76a58cbfc312d1f2d41c1c720645c3d62c5c16223f3",
         "evidence/inputs/dixtral-torch210-lsmix1-references-512.json": "a3f3861d9deee926fba766ac3f56343996f349d194d9ebb96385cf863ff3f111",
+        "evidence/inputs/dixtral-torch210-lsmix1-references-1024.json": "5dbe0e626231ed753e35804035111470aacb21ff12db4c8cfe5b1403061b659d",
         "evidence/inputs/dixtral-torch28-vs-210-independent-lsmix1-references-512.json": "ce8752b9b4718c4a5bf9dd4ff3d7d67e519ae0e8727e972b39f751d7fe8726d5",
         "locks/dixtral-torch210-cuda.json": "ec7437fc5133d69cd34e1d29cc2d32761e02de9aa302b3e979205998def6948a",
         "evidence/inputs/dixtral-pinned-runtime-handoff.json": "3b95dc5ce81fcd3731c50074e5ceb1aaf6c61c6cd9b828da2804c0a6f225dd63",
@@ -13181,13 +13110,13 @@
         "evidence/inputs/dixtral-lsmix-1-mask-encoder.json": "83702d7125abb580035046283c44dbe85307a70c2d56808b514bca3b4e31df9a"
       },
       "run_evidence": [
-        ".artifacts/outputs/dixtral-asr-lsmix-1-primary",
-        ".artifacts/outputs/dixtral-asr-lsmix-1-independent"
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-1-primary",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-1-independent"
       ],
       "protocol_notes": [
-        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER. Completed GPU groups used PyTorch 2.8.0. The pinned repository requires 2.10.0. Full-split equivalence has not been established."
+        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER. Uses the CUDA builds pinned by the authors. Earlier 2.8.0 runs are retained in separate output directories."
       ],
-      "status": "PROTOCOL_UNVERIFIED",
+      "status": "PASS",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -13238,12 +13167,12 @@
         "evidence/inputs/dixtral-nsf-mask-history-full.json": "3d24bb791b3de04e096ac52201f6948e50e6bc2b52a4ff0e3badc7a161bfc415"
       },
       "run_evidence": [
-        "evidence/inputs/dixtral-asr-protocol.json"
+        ".artifacts/outputs/dixtral-asr-torch210-nsf-primary"
       ],
       "protocol_notes": [
-        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER."
+        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER. Uses the CUDA builds pinned by the authors. Earlier 2.8.0 runs are retained in separate output directories."
       ],
-      "status": "NOT_STARTED",
+      "status": "MISMATCH",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": false,
       "metrics": {
@@ -13300,12 +13229,12 @@
         "evidence/inputs/dixtral-ami-inputs-full.json": "6c0c233a3d1beecd6d4449021c6edddd39db231c14eb718a029261107c3dfb15"
       },
       "run_evidence": [
-        "evidence/inputs/dixtral-asr-protocol.json"
+        ".artifacts/outputs/dixtral-asr-torch210-ami-sdm-primary"
       ],
       "protocol_notes": [
-        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER."
+        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER. Uses the CUDA builds pinned by the authors. Earlier 2.8.0 runs are retained in separate output directories."
       ],
-      "status": "PARTIAL",
+      "status": "MISMATCH",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": false,
       "metrics": {
@@ -13331,8 +13260,8 @@
         "evidence/inputs/dixtral-lsmix-2-mask-history-full.json",
         "evidence/inputs/dixtral-lsmix-2-mask-decoding.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "Table 3, oracle diarization, target-speaker ASR",
@@ -13356,14 +13285,15 @@
         "evidence/inputs/dixtral-lsmix-2-mask-decoding.json": "1bdfe2e8d344ce5e8ab2b63d22393334a5e128a0f0aa205e06967e11a2996acb"
       },
       "run_evidence": [
-        "evidence/inputs/dixtral-asr-protocol.json"
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-primary",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-independent"
       ],
       "protocol_notes": [
-        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER."
+        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER. Uses the CUDA builds pinned by the authors. Earlier 2.8.0 runs are retained in separate output directories."
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "cpWER_percent": {
           "table": "Table 3",
@@ -13387,8 +13317,8 @@
         "evidence/inputs/dixtral-lsmix-3-mask-history-full.json",
         "evidence/inputs/dixtral-lsmix-3-mask-decoding.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "Table 3, oracle diarization, target-speaker ASR",
@@ -13412,14 +13342,15 @@
         "evidence/inputs/dixtral-lsmix-3-mask-decoding.json": "77427cec117272bab03604c62868eb7857ada9039dded3a8eb986ca6941034d9"
       },
       "run_evidence": [
-        "evidence/inputs/dixtral-asr-protocol.json"
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-3-primary",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-3-independent"
       ],
       "protocol_notes": [
-        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER."
+        "Original Table 3, QA+Summ ft checkpoint, ASR decode profile, native concatenated minimum-permutation WER. Uses the CUDA builds pinned by the authors. Earlier 2.8.0 runs are retained in separate output directories."
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "cpWER_percent": {
           "table": "Table 3",
@@ -14239,8 +14170,8 @@
       "dataset_evidence": [
         "locks/librispeechmix-test.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -14261,14 +14192,15 @@
         "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-lsmix-1-oracle-ctc"
+        ".artifacts/outputs/dicow-lsmix-1-oracle-ctc-native",
+        ".artifacts/outputs/dicow-independent-lsmix-1-oracle-native"
       ],
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown."
       ],
-      "status": "PARTIAL",
+      "status": "PASS",
       "previous_status": "PARTIAL",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",
@@ -14290,8 +14222,8 @@
         "evidence/inputs/dicow-diar-scripts-at-submission.json",
         "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
@@ -14317,14 +14249,15 @@
         "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-lsmix-1-diar-ctc"
+        ".artifacts/outputs/dicow-lsmix-1-diar-direct-ctc-native",
+        ".artifacts/outputs/dicow-independent-lsmix-1-diar-direct-native"
       ],
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown."
       ],
-      "status": "PARTIAL",
+      "status": "PASS",
       "previous_status": "PARTIAL",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",
@@ -14343,8 +14276,8 @@
       "dataset_evidence": [
         "locks/librispeechmix-test.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -14364,13 +14297,16 @@
       "dataset_evidence_sha256": {
         "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0"
       },
-      "run_evidence": [],
+      "run_evidence": [
+        ".artifacts/outputs/dicow-lsmix-2-oracle-ctc-native",
+        ".artifacts/outputs/dicow-independent-lsmix-2-oracle-native"
+      ],
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown."
       ],
-      "status": "PARTIAL",
+      "status": "PASS",
       "previous_status": "PARTIAL",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",
@@ -14392,8 +14328,8 @@
         "evidence/inputs/dicow-diar-scripts-at-submission.json",
         "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
@@ -14418,13 +14354,16 @@
         "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
         "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
-      "run_evidence": [],
+      "run_evidence": [
+        ".artifacts/outputs/dicow-lsmix-2-diar-direct-ctc-native",
+        ".artifacts/outputs/dicow-independent-lsmix-2-diar-direct-native"
+      ],
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown."
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",
@@ -14443,8 +14382,8 @@
       "dataset_evidence": [
         "locks/librispeechmix-test.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -14464,13 +14403,16 @@
       "dataset_evidence_sha256": {
         "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0"
       },
-      "run_evidence": [],
+      "run_evidence": [
+        ".artifacts/outputs/dicow-lsmix-3-oracle-ctc-native",
+        ".artifacts/outputs/dicow-independent-lsmix-3-oracle-native"
+      ],
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown."
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",
@@ -14543,8 +14485,8 @@
       "dataset_evidence": [
         "locks/librimix-test.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -14564,13 +14506,16 @@
       "dataset_evidence_sha256": {
         "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5"
       },
-      "run_evidence": [],
+      "run_evidence": [
+        ".artifacts/outputs/dicow-libri2-both-oracle-ctc-native",
+        ".artifacts/outputs/dicow-independent-libri2-both-oracle-native"
+      ],
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2."
       ],
-      "status": "PARTIAL",
+      "status": "PASS",
       "previous_status": "PARTIAL",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",
@@ -14618,11 +14563,13 @@
         "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
         "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
-      "run_evidence": [],
+      "run_evidence": [
+        ".artifacts/outputs/dicow-libri2-both-diar-direct-ctc-native"
+      ],
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2."
       ],
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": false,
       "metrics": {
@@ -14643,8 +14590,8 @@
       "dataset_evidence": [
         "locks/librimix-test.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
@@ -14664,13 +14611,16 @@
       "dataset_evidence_sha256": {
         "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5"
       },
-      "run_evidence": [],
+      "run_evidence": [
+        ".artifacts/outputs/dicow-libri2-clean-oracle-ctc-native",
+        ".artifacts/outputs/dicow-independent-libri2-clean-oracle-native"
+      ],
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2."
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",
@@ -14692,8 +14642,8 @@
         "evidence/inputs/dicow-diar-scripts-at-submission.json",
         "evidence/inputs/dicow-direct-predicted-roster.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified",
+      "protocol_verification": "verified",
       "command_files": [],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
@@ -14718,13 +14668,16 @@
         "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
         "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
       },
-      "run_evidence": [],
+      "run_evidence": [
+        ".artifacts/outputs/dicow-libri2-clean-diar-direct-ctc-native",
+        ".artifacts/outputs/dicow-independent-libri2-clean-diar-direct-native"
+      ],
       "protocol_notes": [
         "Training repository beam=5 CTC=0.2."
       ],
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",

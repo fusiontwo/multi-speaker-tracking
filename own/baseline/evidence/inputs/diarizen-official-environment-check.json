@@ -1,0 +1,466 @@
+{
+ "check": "DiariZen AISHELL-4 L_R004S02C01: release environment (Python 3.10, torch 2.1.1 CPU) versus our environment, two SoX conversions",
+ "checkpoint": {
+  "statement": "The hub cache snapshot used by from_pretrained holds the locked revision 6285693d of BUT-FIT/diarizen-wavlm-large-s80-md and 837717dd of pyannote/wespeaker-voxceleb-resnet34-LM; weight, PLDA and transform SHA-256 equal locks/hub.json.",
+  "type": "FACT"
+ },
+ "commits": {
+  "diarizen": "844f5555b0a98acd0931511fc641a8c5b8ba92c7",
+  "dscore": "e02f949ac6592279300a2c33d03daf9e0c12fd27"
+ },
+ "complete": true,
+ "conclusion": {
+  "statement": "For L_R004S02C01 the speaker count changes with the input PCM only: conversion A gives 6 speakers and conversion B gives 5 in the release environment on CPU (Python 3.10, torch 2.1.1, 4 threads, batch 4), in our environment on GPU (torch 2.8.0, batch 4) and in our environment on CPU (torch 2.8.0, batch 4, 2 threads). The environment and CPU versus GPU do not change it. The two inputs differ only by the SoX dither (at most 2 PCM16 units). Batch size was not varied for this meeting in this check.",
+  "type": "FACT"
+ },
+ "date": "2026-11-28",
+ "environment": {
+  "build_log_sha256": "d2fb48b108eb0aac97219e52170b9c44bd0d832ce9f394a552b5a28db8c283b1",
+  "build_script_sha256": "b49cf5ed0f4b841c38b74826038ba71f4341faf8bffaa73a349959460147078c",
+  "cpu_build_constraints_sha256": "6f0dee4159e03833b46a28248f30e11f6bd539728efd4db4def3b73a20d99ef6",
+  "deviations_from_readme": [
+   "uv instead of conda/pip, same Python minor version (3.10.22)",
+   "CPU wheels of torch 2.1.1 / torchvision 0.16.1 / torchaudio 2.1.1 instead of the cu121 wheels; an extra constraint file keeps the +cpu builds in the later steps",
+   "installed from a `git archive` of commit 844f5555 placed in <env>/source (the pinned tree under .artifacts/src is not written to); diff -r against the pinned tree: no difference",
+   "dscore submodule not initialised in the copy; scoring uses the pinned submodule of .artifacts/src/diarizen"
+  ],
+  "directory": ".artifacts/env/diarizen-official-torch211",
+  "editable_sources": [
+   "-e file:///home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/source",
+   "-e file:///home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/source/pyannote-audio"
+  ],
+  "freeze_lines": 248,
+  "freeze_sha256": "f95c0b03e7dc27212e2b2b85dd2e7c89460c85342a526c9feb9a867bb8f1368f",
+  "install_steps": [
+   "uv venv --python 3.10 <env>   (README: conda create --name diarizen python=3.10)",
+   "uv pip install torch==2.1.1 torchvision==0.16.1 torchaudio==2.1.1 --index-url https://download.pytorch.org/whl/cpu   (README: .../whl/cu121)",
+   "uv pip install -r requirements.txt && uv pip install -e .",
+   "cd pyannote-audio && uv pip install -e .[dev,testing] -c ../constraints.txt"
+  ],
+  "python": "3.10.22",
+  "torch": "2.1.1+cpu",
+  "versions": {
+   "accelerate": "accelerate==1.6.0",
+   "asteroid-filterbanks": "asteroid-filterbanks==0.4.0",
+   "einops": "einops==0.8.2",
+   "huggingface-hub": "huggingface-hub==2.5.0",
+   "lightning": "lightning==2.6.6",
+   "numpy": "numpy==1.26.4",
+   "pyannote-core": "pyannote-core==5.0.0",
+   "pyannote-database": "pyannote-database==5.1.3",
+   "pyannote-metrics": "pyannote-metrics==3.2.1",
+   "pyannote-pipeline": "pyannote-pipeline==3.0.1",
+   "pytorch-lightning": "pytorch-lightning==2.6.6",
+   "scikit-learn": "scikit-learn==1.7.2",
+   "scipy": "scipy==1.15.3",
+   "soundfile": "soundfile==0.14.0",
+   "speechbrain": "speechbrain==1.1.1",
+   "toml": "toml==0.10.2",
+   "torch": "torch==2.1.1+cpu",
+   "torchaudio": "torchaudio==2.1.1+cpu",
+   "torchmetrics": "torchmetrics==1.9.0",
+   "torchvision": "torchvision==0.16.1+cpu"
+  }
+ },
+ "factors": {
+  "batch_size": {
+   "observation": "all three configurations of this meeting ran at batch 4 or 4. The hub batch 32 was OOM-killed at 7 GiB on CPU and batch 16 was stopped for lack of machine memory. Only the 30 s README example ran at batch 32 in the release environment (byte-identical to our batch-4 and batch-32 outputs). The GPU run at batch 32 in our environment is the lead's.",
+   "type": "NOT TESTED HERE"
+  },
+  "cpu_versus_gpu": {
+   "changes_speaker_count": false,
+   "observation": "our environment, batch 4, same input: stored GPU RTTM against the CPU crossover RTTM (project evidence diarizen-sox-crossover-cpu.json, re-scored here)",
+   "type": "FACT"
+  },
+  "environment": {
+   "bytes_identical": {
+    "A": true,
+    "B": true
+   },
+   "changes_speaker_count": false,
+   "observation": "same WAV, CPU, batch 4 against batch 4: release environment (Python 3.10, torch 2.1.1, 4 threads) A 6 / B 5; our environment (Python 3.12, torch 2.8.0, 2 threads) A 6 / B 5",
+   "type": "FACT"
+  },
+  "input_pcm_dither": {
+   "changes_speaker_count": true,
+   "observation": "release environment, same process settings, only the WAV swapped: A 6 speakers, B 5; our environment GPU: A 6, B 5; our environment CPU: A 6, B 5",
+   "type": "FACT"
+  }
+ },
+ "inputs": {
+  "files": {
+   "A": {
+    "flac": "/home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-sox/L_R004S02C01.flac",
+    "flac_resolved": "/home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-sox/L_R004S02C01.flac",
+    "flac_sha256": "756969456bc64fcf240bc8cb86688e5e183b8afa30b3df2df6cd6d3ba129920a",
+    "frames": 35626720,
+    "pcm16_sha256": "6d6ed3444acd8488a1cf93145810f10ca0e899afd1f1f0f36541f1a168d0d9c8",
+    "sample_rate": 16000,
+    "wav": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/check/inputs/L_R004S02C01.A.wav",
+    "wav_bytes": 71253484,
+    "wav_samples_equal_flac": true,
+    "wav_sha256": "3a071f45cd21662ca55fed744de2ced36441f669378dff21f7f3a7743bb3dcea"
+   },
+   "A_minus_B": {
+    "differing_samples": 16035832,
+    "histogram": {
+     "-1": 7721766,
+     "-2": 297172,
+     "0": 19590888,
+     "1": 7719964,
+     "2": 296930
+    },
+    "max_abs": 2
+   },
+   "B": {
+    "flac": "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-aishell4/L_R004S02C01.flac",
+    "flac_resolved": "/dev/shm/official-sox-1000/diarizen-independent-aishell4/L_R004S02C01.flac",
+    "flac_sha256": "f0bc04a4ec19af1f4e8e450e900d4c7346bcc5a926ee54b486396525528a71a6",
+    "frames": 35626720,
+    "pcm16_sha256": "923f7065e270d411f7b6a57738936cace13f118b4fc108b96c18c4e4f65573f8",
+    "sample_rate": 16000,
+    "wav": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/check/inputs/L_R004S02C01.B.wav",
+    "wav_bytes": 71253484,
+    "wav_samples_equal_flac": true,
+    "wav_sha256": "02c756aa281f15a28fc1b849760217ba3800ff38f7918ef6b094ff6a59ca57d2"
+   }
+  },
+  "recorded_at_conversion": {
+   "A": {
+    "lossless_sha256": "756969456bc64fcf240bc8cb86688e5e183b8afa30b3df2df6cd6d3ba129920a",
+    "mono_wav_sha256": "3a071f45cd21662ca55fed744de2ced36441f669378dff21f7f3a7743bb3dcea",
+    "run": "diarizen-aishell4-sox",
+    "sox_command": "sox original.wav -c 1 mono.wav"
+   },
+   "B": {
+    "lossless_sha256": "f0bc04a4ec19af1f4e8e450e900d4c7346bcc5a926ee54b486396525528a71a6",
+    "mono_wav_sha256": "02c756aa281f15a28fc1b849760217ba3800ff38f7918ef6b094ff6a59ca57d2",
+    "run": "diarizen-independent-aishell4",
+    "sox_command": "sox original.wav -c 1 mono.wav"
+   }
+  },
+  "statement": "Both WAV inputs are byte-identical to the SoX output files of the two conversions (SHA-256 of the decoded WAV equals mono_wav_sha256 recorded when SoX ran).",
+  "type": "FACT"
+ },
+ "inputs_sha256": {
+  ".artifacts/env/diarizen-official-torch211/check/A-b4/L_R004S02C01.rttm": "9679f4632e60daa1be8af188936444c77eb532e86f5b6e04e0539ffe81e2d98f",
+  ".artifacts/env/diarizen-official-torch211/check/B-b4/L_R004S02C01.rttm": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+  ".artifacts/env/diarizen-official-torch211/check/chain.log": "5fa8e83905a450c2343e27f97fb4005fa5873f3ca0b41080a51a2ce48e55b022",
+  ".artifacts/env/diarizen-official-torch211/check/inputs/L_R004S02C01.A.wav": "3a071f45cd21662ca55fed744de2ced36441f669378dff21f7f3a7743bb3dcea",
+  ".artifacts/env/diarizen-official-torch211/check/inputs/L_R004S02C01.B.wav": "02c756aa281f15a28fc1b849760217ba3800ff38f7918ef6b094ff6a59ca57d2",
+  ".artifacts/env/diarizen-official-torch211/check/official_env_chain_b4.sh": "e0649aefbba9d55847a752643b03fc78170c69eb330458202da78249bfd1e183",
+  ".artifacts/env/diarizen-official-torch211/check/official_env_readme_call.py": "b9da18c7023615405175735a3d9cd3a90ffb2a5885bceebbbb0731e1cc0cab57",
+  ".artifacts/env/diarizen-official-torch211/freeze.txt": "f95c0b03e7dc27212e2b2b85dd2e7c89460c85342a526c9feb9a867bb8f1368f",
+  ".artifacts/hub/models--BUT-FIT--diarizen-wavlm-large-s80-md/snapshots/6285693ddd5b38e8229acb93f864f3d04a82bee1/config.toml": "0c116c34a7d3d4080d848ecb66fe476a099a244abaac2ac914de2805d3754e18",
+  ".artifacts/hub/models--BUT-FIT--diarizen-wavlm-large-s80-md/snapshots/6285693ddd5b38e8229acb93f864f3d04a82bee1/pytorch_model.bin": "0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675",
+  ".artifacts/hub/models--pyannote--wespeaker-voxceleb-resnet34-LM/snapshots/837717ddb9ff5507820346191109dc79c958d614/pytorch_model.bin": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56",
+  ".artifacts/outputs/diarizen-aishell4-sox/L_R004S02C01.rttm": "4207a4f96856e2239b75d0108a359fae9df45981e6160d97ee00f572375129be",
+  ".artifacts/outputs/diarizen-aishell4-sox/preprocessing.jsonl": "8d1858706e8b43c054152695fd5bd7c2d3d17703076ea02db75c9576f3ee314d",
+  ".artifacts/outputs/diarizen-independent-aishell4/L_R004S02C01.rttm": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+  ".artifacts/outputs/diarizen-independent-aishell4/preprocessing.jsonl": "5bd9a67f76cd71755967e730d405a1bfe224e279bcf59a0b148e8518513d103b",
+  ".artifacts/outputs/diarizen-sox-crossover-cpu/primary/L_R004S02C01.rttm": "9679f4632e60daa1be8af188936444c77eb532e86f5b6e04e0539ffe81e2d98f",
+  ".artifacts/outputs/diarizen-sox-crossover-cpu/repeat/L_R004S02C01.rttm": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+  ".artifacts/src/diarizen/dscore/score.py": "e41843c25982a0ee9444a4a81a4e7e81be69252047bf59933f4ea1f72553f90a",
+  ".artifacts/src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AISHELL4/rttm": "7bd2503927dac1e73f43fefbefa0e1796bff5a732bd564692e39cc0a3f9769d8",
+  "evidence/inputs/diarizen-sox-crossover-cpu.json": "9ae0db133d7bcdba90290bee642fe360b04ab215289cee5c105eabca1aba704c",
+  "locks/hub.json": "05f8a8b8cd5aa105c6da4b6b27da3222c62ca9659f5f35fb61b87f648719ecd2"
+ },
+ "memory": {
+  "attempts": {
+   "A-b16": {
+    "result": null,
+    "run_json_present": false,
+    "runtime": null
+   },
+   "A-b32": {
+    "result": "oom-kill",
+    "run_json_present": false,
+    "runtime": "7.771s"
+   },
+   "A-b4": {
+    "result": "success",
+    "run_json_present": true,
+    "runtime": "58min 48.492s"
+   },
+   "B-b4": {
+    "result": "success",
+    "run_json_present": true,
+    "runtime": "37min 12.582s"
+   }
+  },
+  "batch_16": {
+   "statement": "The automatic retry at batch 16 reached 6.5 GiB; 45 s after its start the machine had 1 GiB available because another job (env nemotron-official-cu13, about 5 GiB) had started at the same moment. Both units were stopped by hand at 13:25; nothing was killed by the kernel. The runs were restarted at batch 4 with a 4 GiB limit and a guard that stops the unit below 4 GiB available.",
+   "type": "FACT"
+  },
+  "batch_32": {
+   "statement": "The unmodified README call at the hub batch size 32 does not fit in 7 GiB on CPU for this meeting: the unit was OOM-killed by its cgroup limit 7.8 s after start, in the first segmentation batch.",
+   "type": "FACT",
+   "unit": "diarizen-official-check-A-b32"
+  },
+  "chain_log": [
+   "2026-11-28 13:24:02 chain started (pid 1799894)",
+   "2026-11-28 13:24:02 A batch 32: starting unit diarizen-official-check-A-b32 (MemAvailable 12 GiB)",
+   "2026-11-28 13:24:10 A batch 32: systemd-run exit 1; Finished with result: oom-kill;Main processes terminated with: code=killed/status=KILL;Service runtime: 7.771s;",
+   "2026-11-28 13:24:10 A: batch 32 did not fit in 7 GiB; lowering the batch",
+   "2026-11-28 13:24:10 A batch 16: starting unit diarizen-official-check-A-b16 (MemAvailable 12 GiB)",
+   "2026-11-28 13:26:28 chain 2 started (pid 1801719), batch 4",
+   "2026-11-28 13:26:28 A-b4: starting unit diarizen-official-check-A-b4 (MemAvailable 11451 MiB, MemoryMax 4G, batch 4, 4 threads)",
+   "2026-11-28 14:25:18 A-b4: systemd-run exit 0; Finished with result: success;Main processes terminated with: code=exited/status=0;Service runtime: 58min 48.492s;",
+   "2026-11-28 14:25:18 B-b4: starting unit diarizen-official-check-B-b4 (MemAvailable 38786 MiB, MemoryMax 4G, batch 4, 4 threads)",
+   "2026-11-28 15:02:31 B-b4: systemd-run exit 0; Finished with result: success;Main processes terminated with: code=exited/status=0;Service runtime: 37min 12.582s;",
+   "2026-11-28 15:02:31 chain 2 finished"
+  ]
+ },
+ "pairs": {
+  "official_env_cpu_A vs official_env_cpu_B": {
+   "DER_percent_of_second_scored_against_first": 3.769542789118645,
+   "bytes_identical": false,
+   "identical_up_to_speaker_names": false
+  },
+  "official_env_cpu_A vs our_env_cpu_crossover_batch4_A": {
+   "DER_percent_of_second_scored_against_first": null,
+   "bytes_identical": true,
+   "identical_up_to_speaker_names": true
+  },
+  "official_env_cpu_A vs our_env_gpu_batch4_A": {
+   "DER_percent_of_second_scored_against_first": 0.008024337551254,
+   "bytes_identical": false,
+   "identical_up_to_speaker_names": false
+  },
+  "official_env_cpu_B vs our_env_cpu_crossover_batch4_B": {
+   "DER_percent_of_second_scored_against_first": null,
+   "bytes_identical": true,
+   "identical_up_to_speaker_names": true
+  },
+  "official_env_cpu_B vs our_env_gpu_batch4_B": {
+   "DER_percent_of_second_scored_against_first": null,
+   "bytes_identical": true,
+   "identical_up_to_speaker_names": true
+  },
+  "our_env_gpu_batch4_A vs our_env_cpu_crossover_batch4_A": {
+   "DER_percent_of_second_scored_against_first": 0.008024337551254,
+   "bytes_identical": false,
+   "identical_up_to_speaker_names": false
+  },
+  "our_env_gpu_batch4_B vs our_env_cpu_crossover_batch4_B": {
+   "DER_percent_of_second_scored_against_first": null,
+   "bytes_identical": true,
+   "identical_up_to_speaker_names": true
+  }
+ },
+ "readme_example": {
+  "identical": true,
+  "official_rttm_sha256": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b",
+  "run": {
+   "apply_median_filtering": true,
+   "call": "from_pretrained",
+   "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/diarizen-official-check-smoke.service",
+   "cgroup_memory_max": 7516192768,
+   "cgroup_memory_peak": 4452069376,
+   "device": "cpu",
+   "embedding_batch_size": 32,
+   "executable": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/bin/python",
+   "inference_seconds": 34.877814452003804,
+   "load_seconds": 0.9732392020086991,
+   "max_speakers": 20,
+   "min_speakers": 1,
+   "omp": "4",
+   "peak_rss_kib": 4454780,
+   "python": "3.10.22",
+   "repo": "BUT-FIT/diarizen-wavlm-large-s80-md",
+   "rttm": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/check/smoke/EN2002a_30s.rttm",
+   "rttm_sha256": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b",
+   "segmentation_batch_size": 32,
+   "segmentation_step": 0.1,
+   "sess_name": "EN2002a_30s",
+   "speakers": 4,
+   "torch": "2.1.1+cpu",
+   "torch_threads": 4,
+   "wav": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/source/example/EN2002a_30s.wav",
+   "wav_sha256": "55aa90540de2a01e6824ee2862d08763026d1752a3d7f6f8870015c74424e900"
+  },
+  "statement": "The unmodified README call (from_pretrained, hub TOML, batch 32, CPU, 4 threads) on example/EN2002a_30s.wav in the release environment writes an RTTM byte-identical to the three RTTMs our driver stored for the same file.",
+  "stored_rttm_sha256": {
+   "diarizen-example-2": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b",
+   "diarizen-gpu-batch4-smoke": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b",
+   "diarizen-gpu-example": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b"
+  },
+  "type": "FACT"
+ },
+ "reference": {
+  "lines": 535,
+  "path": ".artifacts/env/diarizen-official-torch211/check/compare/reference.L_R004S02C01.rttm",
+  "sha256": "e5f4e9fc9051b8e13e3bec00795ceeae140d35b2325ef2b0b8750a06b4fa863e",
+  "source": ".artifacts/src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AISHELL4/rttm, lines of this meeting unchanged",
+  "speakers": 7
+ },
+ "runs": {
+  "A": {
+   "apply_median_filtering": true,
+   "call": "constructor with config_parse (batch override)",
+   "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/diarizen-official-check-A-b4.service",
+   "cgroup_memory_max": 4294967296,
+   "cgroup_memory_peak": 3197501440,
+   "device": "cpu",
+   "embedding_batch_size": 4,
+   "executable": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/bin/python",
+   "inference_seconds": 3520.9419811940024,
+   "load_seconds": 0.7646403100079624,
+   "max_speakers": 20,
+   "min_speakers": 1,
+   "omp": "4",
+   "peak_rss_kib": 3084108,
+   "python": "3.10.22",
+   "repo": "BUT-FIT/diarizen-wavlm-large-s80-md",
+   "rttm": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/check/A-b4/L_R004S02C01.rttm",
+   "rttm_sha256": "9679f4632e60daa1be8af188936444c77eb532e86f5b6e04e0539ffe81e2d98f",
+   "segmentation_batch_size": 4,
+   "segmentation_step": 0.1,
+   "sess_name": "L_R004S02C01",
+   "speakers": 6,
+   "torch": "2.1.1+cpu",
+   "torch_threads": 4,
+   "wav": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/check/inputs/L_R004S02C01.A.wav",
+   "wav_sha256": "3a071f45cd21662ca55fed744de2ced36441f669378dff21f7f3a7743bb3dcea"
+  },
+  "B": {
+   "apply_median_filtering": true,
+   "call": "constructor with config_parse (batch override)",
+   "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/diarizen-official-check-B-b4.service",
+   "cgroup_memory_max": 4294967296,
+   "cgroup_memory_peak": 3502059520,
+   "device": "cpu",
+   "embedding_batch_size": 4,
+   "executable": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/bin/python",
+   "inference_seconds": 2228.3087745739904,
+   "load_seconds": 0.5374030600069091,
+   "max_speakers": 20,
+   "min_speakers": 1,
+   "omp": "4",
+   "peak_rss_kib": 3130300,
+   "python": "3.10.22",
+   "repo": "BUT-FIT/diarizen-wavlm-large-s80-md",
+   "rttm": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/check/B-b4/L_R004S02C01.rttm",
+   "rttm_sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+   "segmentation_batch_size": 4,
+   "segmentation_step": 0.1,
+   "sess_name": "L_R004S02C01",
+   "speakers": 5,
+   "torch": "2.1.1+cpu",
+   "torch_threads": 4,
+   "wav": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/check/inputs/L_R004S02C01.B.wav",
+   "wav_sha256": "02c756aa281f15a28fc1b849760217ba3800ff38f7918ef6b094ff6a59ca57d2"
+  }
+ },
+ "scorer": {
+  "checks": {
+   "stored_gpu_A_DER_reproduced": true,
+   "stored_gpu_B_DER_reproduced": true
+  },
+  "command": "<env diarizen-independent python> .artifacts/src/diarizen/dscore/score.py -r <reference> -s <rttm> --collar 0 --n_digits 15",
+  "score_py_sha256": "e41843c25982a0ee9444a4a81a4e7e81be69252047bf59933f4ea1f72553f90a"
+ },
+ "speakers_by_configuration": {
+  "official_env_cpu_A": 6,
+  "official_env_cpu_B": 5,
+  "our_env_cpu_crossover_batch4_A": 6,
+  "our_env_cpu_crossover_batch4_B": 5,
+  "our_env_gpu_batch4_A": 6,
+  "our_env_gpu_batch4_B": 5
+ },
+ "systems": {
+  "official_env_cpu_A": {
+   "DER_percent_dscore_collar0": 9.176541340288805,
+   "lines": 402,
+   "path": ".artifacts/env/diarizen-official-torch211/check/A-b4/L_R004S02C01.rttm",
+   "sha256": "9679f4632e60daa1be8af188936444c77eb532e86f5b6e04e0539ffe81e2d98f",
+   "speakers": 6,
+   "speech_seconds_per_speaker_sorted": [
+    739.56,
+    613.32,
+    466.26,
+    307.34,
+    71.84,
+    69.78
+   ],
+   "total_speech_seconds": 2268.1
+  },
+  "official_env_cpu_B": {
+   "DER_percent_dscore_collar0": 12.037690888813602,
+   "lines": 405,
+   "path": ".artifacts/env/diarizen-official-torch211/check/B-b4/L_R004S02C01.rttm",
+   "sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+   "speakers": 5,
+   "speech_seconds_per_speaker_sorted": [
+    789.12,
+    615.74,
+    473.28,
+    308.06,
+    81.78
+   ],
+   "total_speech_seconds": 2267.98
+  },
+  "our_env_cpu_crossover_batch4_A": {
+   "DER_percent_dscore_collar0": 9.176541340288805,
+   "lines": 402,
+   "path": ".artifacts/outputs/diarizen-sox-crossover-cpu/primary/L_R004S02C01.rttm",
+   "sha256": "9679f4632e60daa1be8af188936444c77eb532e86f5b6e04e0539ffe81e2d98f",
+   "speakers": 6,
+   "speech_seconds_per_speaker_sorted": [
+    739.56,
+    613.32,
+    466.26,
+    307.34,
+    71.84,
+    69.78
+   ],
+   "total_speech_seconds": 2268.1
+  },
+  "our_env_cpu_crossover_batch4_B": {
+   "DER_percent_dscore_collar0": 12.037690888813602,
+   "lines": 405,
+   "path": ".artifacts/outputs/diarizen-sox-crossover-cpu/repeat/L_R004S02C01.rttm",
+   "sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+   "speakers": 5,
+   "speech_seconds_per_speaker_sorted": [
+    789.12,
+    615.74,
+    473.28,
+    308.06,
+    81.78
+   ],
+   "total_speech_seconds": 2267.98
+  },
+  "our_env_gpu_batch4_A": {
+   "DER_percent_dscore_collar0": 9.176541340288805,
+   "lines": 401,
+   "path": ".artifacts/outputs/diarizen-aishell4-sox/L_R004S02C01.rttm",
+   "sha256": "4207a4f96856e2239b75d0108a359fae9df45981e6160d97ee00f572375129be",
+   "speakers": 6,
+   "speech_seconds_per_speaker_sorted": [
+    739.56,
+    613.32,
+    466.08,
+    307.34,
+    72.02,
+    69.78
+   ],
+   "total_speech_seconds": 2268.1
+  },
+  "our_env_gpu_batch4_B": {
+   "DER_percent_dscore_collar0": 12.037690888813602,
+   "lines": 405,
+   "path": ".artifacts/outputs/diarizen-independent-aishell4/L_R004S02C01.rttm",
+   "sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+   "speakers": 5,
+   "speech_seconds_per_speaker_sorted": [
+    789.12,
+    615.74,
+    473.28,
+    308.06,
+    81.78
+   ],
+   "total_speech_seconds": 2267.98
+  }
+ }
+}

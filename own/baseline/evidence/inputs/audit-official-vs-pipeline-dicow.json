@@ -1,0 +1,3282 @@
+{
+ "audit": "official implementation versus the pipeline actually run",
+ "can_we_fix_it": {
+  "fixable_now": [
+   {
+    "action": "Let the running queue finish the 12 conditions in A and repeat them in B",
+    "cost": "GPU: roughly 32-36 hours in total at 0.5-0.8 s per request (compute_profile.md:25-36); no change needed. Do not read partial LibriMix scores as estimates: the manifest order runs from long, weakly overlapped mixtures to short, strongly overlapped ones."
+   },
+   {
+    "action": "Extend the pinned-tree control of q6 from Libri2Mix both to LibriSpeechMix, one AMI meeting, one NOTSOFAR session and one DiariZen-conditioned group (commands in q6)",
+    "cost": "GPU about 5-8 minutes for the mixture groups; unknown for a complete meeting; the queue pauses meanwhile"
+   },
+   {
+    "action": "Decode one group per dataset type in an environment with the pinned torch 2.7.0 / torchaudio 2.7.0",
+    "cost": "new environment (CPU, disk about 6 GB) plus GPU about 5 minutes with the cuda tree"
+   },
+   {
+    "action": "Verify the CUDA recurrence on LibriMix data: DICOW_CHECK_CTC_STATES=1000000 on one Libri2Mix-both and one Libri3Mix group",
+    "cost": "GPU about 15 minutes; every kernel call is compared with the original loop"
+   }
+  ],
+  "not_fixable": [
+   "the authors' manifest order (official preparation is order-nondeterministic; their manifests are not published)",
+   "the authors' DiariZen cutsets under MANIFEST_DIR_DIAR (not published; the configured file names are not produced by the released script)",
+   "the decode configuration of Table 1 (not stated in paper or README)",
+   "flash attention on this GPU: the official check src/models/containers.py:8-16 enables it for SM 8.x and 9.0 only",
+   "the authors' per-recording outputs for any dataset (not published), so a first diverging recording cannot be located"
+  ]
+ },
+ "generated_utc": "2026-11-28T04:13:42+00:00",
+ "inputs_sha256": {
+  ".artifacts/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz": "bfaabe0ddaf91b9e1ef2a58b7044b4a5f5d7974d613791b20a1eeceac08b0f59",
+  ".artifacts/docs/dicow.pdf": "66a087340d88c7515134590907fa38d08dcd25a0e10b3f46e784b79fd3ef5041",
+  ".artifacts/docs/dicow.txt": "4333d34de7729fca278340095fe204fa2a6fcb222a7a7f27a43bf69ebf4bc3f2",
+  ".artifacts/models/dicow/README.md": "89273d11872afea90761526312bb3cf35d71ca2f05bc73bd34a8c789276a4e21",
+  ".artifacts/models/dicow/model.safetensors": "73dee45746bb4a6e5e99d8553f582a70b21b6f1499dea68433d6a7178eb4183b",
+  ".artifacts/outputs/dicow-ami-sdm-oracle-ctc-native/score.json": "8b80bc3ec17ce51ecac5a6ba6c583f2e7849b7cf29e28a5af1a35b75d5f4535c",
+  ".artifacts/outputs/dicow-ami-sdm-oracle/sdm_EN2002a-0/decode.log": "1560a9f01ed17fad5dccd86a606ba2f71129df9bece41729a9f1b6bc1afbd77b",
+  ".artifacts/outputs/dicow-libri2-both-oracle-ctc-native/cutsets.json": "f1cd4abaca207bd3308249fc0d37689cd4398898d35757a2fedec22a5062c595",
+  ".artifacts/outputs/dicow-libri2-both-oracle-ctc-native/group-00000/attempt-001/command.json": "b53cb8110039411a8377655f2eb5b78b09ea7d4d7d0a657672d58f29a277960e",
+  ".artifacts/outputs/dicow-libri2-both-oracle-ctc-native/group-00000/attempt-001/decode/ctc-recurrence.json": "6669357d851bac4aa8d5f34ce1f6d9ff699e6640b6a5b6a0bbbecf56393db32b",
+  ".artifacts/outputs/dicow-libri2-both-oracle-ctc-native/group-00000/attempt-001/decode/outputs/2026-11-27/05-49-08/.hydra/config.yaml": "3aa060529b0818078dbe33c5729d2128b973fd91fd7b5fe66d54204fe65489d8",
+  ".artifacts/outputs/dicow-libri2-both-oracle-ctc-native/group-00000/attempt-001/decode/outputs/2026-11-27/05-49-08/.hydra/overrides.yaml": "19ee29767a1c1a1ab88b06b59840d0d84e37aa7835c1e80b67fad64cb8db4904",
+  ".artifacts/outputs/dicow-libri2-both-oracle-ctc-native/group-00000/attempt-001/decode/runtime.json": "18ac3e1c07fa172d4d0aa4816e90b4ddf09a1d6445f274d2e78ba6f72d0629a1",
+  ".artifacts/outputs/dicow-lsmix-2-oracle-ctc-native/score.json": "3a2b13e9c129f87ef341289e4551669131f9b82bc00e671bf119daa2955a3c94",
+  ".artifacts/outputs/dicow-official-tree-libri2-both-pilot/attempt-001/decode.log": "15b8fe745bdc29b279b555e95853dd8689461e01027cd7d4053c36dc1ad26cab",
+  ".artifacts/outputs/dicow-official-tree-libri2-both-pilot/attempt-002/command.txt": "ba4a34cffcc9c0856b59b60a4f5c53de2f6c1dcd44a28f96978d7a7197e10020",
+  ".artifacts/outputs/dicow-official-tree-libri2-both-pilot/attempt-002/decode.log": "c65979690c25fd9cf4df75feeade9f70411b5c99699d809580f12e55e5de3cce",
+  ".artifacts/outputs/dicow-paper-ctc-fixed-pilot/exp/DiCoW_v3_3_beam_joint/test_pilot/0/wer/sdm_EN2002a/tcp_wer_hyp.json": "b8e3ee22bd1a6d43ef2108f6a43ff4050825028d00918d764e9ae76f6c90803d",
+  ".artifacts/outputs/dicow-paper-pilot-3/exp/DiCoW_v3_3_beam_joint/test_pilot/0/wer/sdm_EN2002a/tcp_wer_hyp.json": "b8e3ee22bd1a6d43ef2108f6a43ff4050825028d00918d764e9ae76f6c90803d",
+  ".artifacts/src/lhotse-butf/lhotse/recipes/librimix.py": "1e6ca75046412b33ffe98024b597f79de70a42821e4e9ee83bea2659e1c986be",
+  ".artifacts/src/mt-asr-data-prep/dataset_scripts/prepare_librimix.sh": "12e949132873c2a8fb3e3ab76bda6fb5b2de2b35fc98ede203e9cde308aa5e58",
+  ".artifacts/src/ts-asr-compact-ctc/src/models/dicow/decoding.py": "0230c34cdfad477c5bda8422ae899959178474e9af2b81c43e302c9bc5c245c2",
+  ".artifacts/src/ts-asr-compact-ctc/src/models/dicow/generation.py": "003cdb2e43174dd1a021e2bbad492616ae2176228d58bd3304ebabcbda60f088",
+  ".artifacts/src/ts-asr-cuda-ctc/src/models/dicow/decoding.py": "03bd0db64d33573fc6afcf3b745070970e42c7593eac3f660844a31fc9a008ad",
+  ".artifacts/src/ts-asr-cuda-ctc/src/models/dicow/generation.py": "003cdb2e43174dd1a021e2bbad492616ae2176228d58bd3304ebabcbda60f088",
+  ".artifacts/src/ts-asr-cuda-ctc/src/train.py": "d03cf6bcb1fb47f510c4b0e87ba33ba9bb952949f2a563946ebd33ebd68ef2cc",
+  ".artifacts/src/ts-asr/src/models/dicow/decoding.py": "20cc7f723c4724d3eaeb8f7813006501a8349bc20efce2c0fb7e4765161ddc31",
+  ".artifacts/src/ts-asr/src/train.py": "d03cf6bcb1fb47f510c4b0e87ba33ba9bb952949f2a563946ebd33ebd68ef2cc",
+  "compute_profile.md": "5817d7b6d94fe1fda06ae174f8821ad1da009f6dd2ac92eeab918d594329402a",
+  "evidence/inputs/dicow-batch-checkpoint-pilot.json": "ef8f9695018cefe7f9a43b9a0f1a92709684b22e9bed00a0edd4293724c7caa0",
+  "evidence/inputs/dicow-compact-ctc-pilots.json": "a6930ed2b173a58e7a8cd656e9111e7e305fb0004bd3b83c8d3d016f5407f394",
+  "evidence/inputs/dicow-ctc-pilot.json": "618e27c0a096e6a82d2b26f3b4150cb18dc3a68b97e665d87b1f61fa49d39c51",
+  "evidence/inputs/dicow-ctc-prefix-states.json": "0cb330ec573bf7accf2bd1f04aca562b9a38b100e87819b5271956acdf09ca60",
+  "evidence/inputs/dicow-ctc-recurrence-control.json": "7ffbdc45d627d019348127be7a1efc0cd96a888600cfe292fec335f297b07063",
+  "evidence/inputs/dicow-cuda-ctc-raw-pilots.json": "4979d7267dc7ecd0439fcdb94dff80a648026d0fcf38d312a9d5fb8aa0cf346f",
+  "evidence/inputs/dicow-feature-cache-decode.json": "8e3a78124bd912843fc6311af77d3e4acd51ee82ec0048b37d7cef18f8533792",
+  "evidence/inputs/dicow-feature-cache-inputs.json": "4df62b1d636e0495e1d48cdd0b9a322f02366266bd241ea058d8999e17344025",
+  "evidence/inputs/dicow-group-size-pilot.json": "c95fc12155699d6facab7f31a47f6a41d3b2fb9ecf911a08fc1392ba5a1ba025",
+  "evidence/inputs/dicow-independent-ami-order-effect.json": "ff5e38c7fd4f752c8d0bcaf3c57f793e9f5d080b378810138192cb96f4db321b",
+  "evidence/inputs/dicow-independent-environment.json": "f7072b9cd2359c7f16e386b63a766a41d6a0d1c84e9b2de5a4a832a3d08c91dc",
+  "evidence/inputs/dicow-libri2-both-waveforms.json": "7fa7beadae8f299ff1bb6ef6f4cd1e65645ef3b9a88f5ea4330f55561a3fc8e0",
+  "evidence/inputs/dicow-librispeechmix-preparation-order.json": "9d1986988654ecc8c8302c47f44e5bce8955e0521e6a99646226468aad14aac7",
+  "evidence/inputs/dicow-mixture-emma-references.json": "25fbf96b9034f14cd269cdc3e0abb327b1a8041b75137d0c743c880f7ba7dc78",
+  "evidence/inputs/dicow-mixture-pair-membership.json": "af66924ff1483b8331ce88c6c29b6e320679acb2f45b5ca7fda92083899745d4",
+  "evidence/inputs/dicow-native-order-pilot.json": "66d943be51e807cc2efe544989a0db2b2f86440480c5bf1c7a92ecce4ea0e880",
+  "evidence/inputs/dicow-native-order-prefix-224.json": "0dbc02c6df3f91944e9bdc9e78de861dc8e080fe6d85f4f9b23583a04a7cfa60",
+  "evidence/inputs/dicow-official-tree-libri2-both-pilot.json": "53d7a45c1bf37eb7723df74f81fa079f00bcfcecc358a53dccde317021f5f072",
+  "evidence/inputs/dicow-published-targets.json": "656d37adc46d407d7d346329afbd072aea1e513ad0e0352b207a8bfe6a391fb4",
+  "evidence/inputs/dicow-reference-comparison.json": "d5d0e31ccbd39dbf326e064d581312c9e140cb40efe9bf84bf3f07f1e0e7540f",
+  "evidence/inputs/dicow-upstream-generation.diff": "fc4ad85491b5929bd6fdce661980843d9ebc2ecc057f8eda9fd7d8ef3cca5e28",
+  "evidence/status-levels.csv": "6dc26662dfff0271b5a9304ef7a553d5439d7a71b9016cd1bd38c9c8be6711ab",
+  "locks/hub.json": "05f8a8b8cd5aa105c6da4b6b27da3222c62ca9659f5f35fb61b87f648719ecd2",
+  "locks/sources.json": "584538c32137bd839aa80b2adcbf9f3a4a4ce0679944f910a4f270622746c2f9",
+  "master_evaluation.csv": "f9b5c190e7cc78c0181658ba187e76fe4f4870b8a914de8e92e6c8eaa386492b",
+  "patches/dicow-ctc-cuda-recurrence.patch": "f86a366677c5827a90a74b5fb231e6b1237da26c5f6d0ffe87803a0ea98fc101",
+  "patches/dicow-ctc-prefix-workspace.patch": "032c9745af56ae99d26e8368e4c068575d0e2b653779f932b35f4464375a0011",
+  "patches/dicow-ctc-state-memory.patch": "504dddf6059356c337754dd797ebb35fdffc40669e091815e102a07b74f34003",
+  "patches/dicow-decode-only.patch": "57bb3db171417a19d9ab4ea9099d9e2021a5c378962bc3369946380f3f00695d",
+  "patches/dicow-release-previous-ctc.patch": "9d7065672469c8885e54dc4131f59bf6186a9ebc83598289d810ac773f58db42",
+  "recipes/dicow_batch_checkpoints.py": "12e9995b476e890cee572348fd9d62ac2c653d6a66d60562c7ed98f225246c33",
+  "recipes/dicow_batches.py": "3103aa4fa7a3ed450b20c11d75e22d5c4aadc4421e66c462132edf029bf310b8",
+  "recipes/dicow_bounded_gpu.py": "2a580021cb910617d3be1d6622257173be9283ecb4d93cfe2bed4ec85c230610",
+  "recipes/dicow_cached_eval.py": "d39a47974423711e0a6fc5663b782427e082bcbfce4bbd1a1bc8699b3b55c1be",
+  "recipes/dicow_ctc_recurrence.py": "7e9b9b9187aa015e7b861886742119d7099cc54ec12f19aca8c1e24cc2b63ce1",
+  "recipes/dicow_diar_manifest.py": "a42a9af19d42b9455cdf85e572d9c573b95979f826dd5b3d5aa700ff25cb9154",
+  "recipes/dicow_mixture_masks.py": "fcbaf52854e4721e1ded0f0264581e67904fb38c9d1f80f854f8110302abe82d",
+  "recipes/dicow_paper.sh": "eb32a61215e2a45d5259c1c41f8ea136f916e4b4dbfa6b3c281e4b42736dd55b",
+  "recipes/scheduled_gpu.py": "c3a31d146a1a87f2a4875ef1f80a5e983ef0572ed7b7f59ac3ce59e1da4fe2b9",
+  "scratchpad/audit-dicow/answers.py": "d7d051fab829f6d656c0f846fc53a248e99f000646b4d4c07587b32bc262681b",
+  "scratchpad/audit-dicow/cross-impl-final.json": "1b0398c3e1fa1d426c7e0f812294e8a482d38d44f1b536568bf65c1fa801f28a",
+  "scratchpad/audit-dicow/cross_impl.py": "7dee22afb34eb57074f48e0ac82c4d68ff4a69fcfb46a0b10935fc5b64982f03",
+  "scratchpad/audit-dicow/dl-hfapi/model-info.json": "61baefe05121b9cf94228eb151eb5283ae3888f6f26bb73c0857d3f28cd51e87",
+  "scratchpad/audit-dicow/gitdiff-ts-asr-compact-ctc.patch": "cf5f42d60fd7a12ae53e86c7c6b83e6fb77f3550aa8968439adf608b1d6e293e",
+  "scratchpad/audit-dicow/gitdiff-ts-asr-cuda-ctc.patch": "483b5eb1f7129a44d6e24128c5cc5fe7dfd4c3148de1df1331e09005a0e447ca",
+  "scratchpad/audit-dicow/gitdiff-ts-asr.patch": "725881c779f1f3a62e4f56dcc6dbddbf70e6e781f91dd6b64e6b76d3716d7e01",
+  "scratchpad/audit-dicow/legacy-vs-native.json": "a146633507f41d0039243c17c2f37440bec98998c043a074dfac8e82440e97a3",
+  "scratchpad/audit-dicow/libri2mix-summary.json": "3b13686e7b03a71477b7e0cc7f5f819fa230ef882ba3838f0a2a602073292664",
+  "scratchpad/audit-dicow/libri2mix/all-mixtures.json": "b5e687d7a4149509e3e7abb7591614116d995c8d83dc8f8fec8535402313a11f",
+  "scratchpad/audit-dicow/libri2mix/five-mixtures.json": "f2dde4135870469d769c46292ff77eb160bce549b62ab6a2958cbd01fe61daac",
+  "scratchpad/audit-dicow/libri2mix/libri2mix-both-check-addendum.json": "c4889182600577546dab41fd3402d9842b31d599d39346885ddf6fc6b75097e1",
+  "scratchpad/audit-dicow/libri2mix/libri2mix-both-check.json": "3d5800bfd62de5384970c7e11eb4fc2d3f7033fc65ba61ab3ee0acc940798e65",
+  "scratchpad/audit-dicow/libri2mix/order-trend.json": "cf4bbc9325f2132498993ad5e7f4db112007ab9ef6fa949e16329881f595a1b6",
+  "scratchpad/audit-dicow/libri2mix/six-mixtures.json": "98789267e2c8808252a7496dfb0c9e5a12576adbce9d85fa2ce1469c03215cad",
+  "scratchpad/audit-dicow/libri2mix/subset-profile.json": "f308f6466ff4238bbdf8a4a67e92403c964fec738638f7195c3fb36e46ee9f76",
+  "scratchpad/audit-dicow/official-score/dicow-ami-sdm-oracle-ctc-native/score.log": "e4151be4d9718ae410591fa615777055f90e711fd8dc7889f71f74a4c32ec7f2",
+  "scratchpad/audit-dicow/official-score/dicow-ami-sdm-oracle-ctc-native/wer/all_session_wer.csv": "1e794f1bc1257dca5561c88ffe6f3911d5f7060d4aac41fa435355d24a310fdc",
+  "scratchpad/audit-dicow/official-score/dicow-lsmix-2-oracle-ctc-native/score.log": "1e9152ee3b0829cf3f3f23b514e8a006bf190d8b488bd63d79de80497d0a387f",
+  "scratchpad/audit-dicow/official-score/dicow-lsmix-2-oracle-ctc-native/wer/all_session_wer.csv": "ad97861c3876f47e743b4fee75233b281dbb1f914d4a6bd3425d1277118aa8f7",
+  "scratchpad/audit-dicow/progress-final.json": "c038c0b1a892b3d77d3375c46c54980afa81fd97009cb416ddaaab9800a54a62",
+  "scratchpad/audit-dicow/progress.py": "0c855ea330faf684933892cf68be8b2534ac92c235d35dd4417c2f4dc0f39afd",
+  "scratchpad/audit-dicow/runtime-survey.json": "25f0ebbd11c1c7919834aed79e769e7874af79c470db4cd199a604b15bee192b",
+  "scratchpad/audit-dicow/stage_for_official_score.py": "9cd3eb012465765e2ade5d8856f73c684c498e545b06bbc0feab264a5dbb773b",
+  "scratchpad/audit-dicow/survey_runtime.py": "28a702b05cef9f766cd26994a0bc139cbbdc104e6f7e5a4b4e366c0b50381869",
+  "scratchpad/audit-dicow/token-arrays-cross-impl.json": "3ef991f8d0cc949479bab47dfb9a9caaf7a01fcaee91fe611741687063df91f9",
+  "tools/dicow_official_tree_check.py": "6bf0a2620074287637d5a2a363a6f95c68c9e590c154ba63fe1ffb37d3d735a5",
+  "tools/dicow_runs.py": "4f041ab482e0de2b3517fb70412a7cb892fce796ba59c654461a09731762a586",
+  "tools/native_speaker_batches.py": "69f88ad538b61f1bdf1ae5dcb51ca90c07195e19b933638ecc01d6e19fb53d3a",
+  "tools/prepare_dicow_mixtures.py": "d0914295fd63c841e5e69111c27af3239da1d4df8ba41da718dc0e4741b51bd0",
+  "tools/repeat_dicow.py": "a7402b6c3a3137cdb0dcf19ad0a06a35d48e114c356cea87680e7b39036f89b6",
+  "tools/run_dicow_primary.py": "a19ff95385a7fc731a4af3e1f25e219e289943644d46141f7652ac40e3d22e8f"
+ },
+ "libri2mix_both": {
+  "condition": "dicow-3f46530a5d95df49 (Libri2Mix both, oracle); the same manifest order applies to Libri2Mix clean",
+  "statements": [
+   {
+    "evidence": ".artifacts/src/lhotse-butf/lhotse/recipes/librimix.py:20-23,332-349; TS-ASR-Whisper configs/decode/dicow_v3_greedy.yaml:15; EMMA_leaderboard@8a0516cc prepare_gt.sh:41-55; arXiv 2501.00114 Table 1; scratch libri2mix/libri2mix-both-check.json and -addendum.json",
+    "kind": "FACT",
+    "statement": "Variant: every official source selects 16 kHz, max mode, test split, mix_both, 3000 mixtures. The lhotse fork recipe supports only 16 kHz and max; the decode configuration evaluates librimix_cutset_libri2mix_test-clean_noisy; the leaderboard preparation and the v1 branch run the LibriMix generator with --freqs 16k --modes max. The paper names no sample rate or mode. The earlier DiCoW paper lists Libri2Mix test as 3000 files and 7.01 h; our set totals 7.012 h."
+   },
+   {
+    "evidence": "tools/prepare_dicow_mixtures.py:58-103; scratch libri2mix/libri2mix-both-check.json inputs",
+    "kind": "FACT",
+    "statement": "Our manifest (sha256 bfaabe0d..., 3000 cuts) was built by tools/prepare_dicow_mixtures.py, which calls the recipe function _process_metadata_file with the upstream metadata CSV (git blob ea28bb09) and lossless copies of the 3000 WHAM tt noise files."
+   },
+   {
+    "evidence": "scratch libri2mix/all-mixtures.json, five-mixtures.json, six-mixtures.json, scripts/compare_all.py, compare_five.py",
+    "kind": "FACT",
+    "statement": "Waveforms: for all 3000 mixtures the samples our manifest yields through lhotse load_audio were compared in memory with the output of the official LibriMix functions (read_sources, transform_sources, mix; 16k, max, mix_both). All lengths are equal; the 2463 mixtures without noise extension are bit-identical in float32; the 537 with extended noise differ by at most one PCM16 step (about -95 dBFS), and 6 of them in the final sample only (at most 0.0092). No clipping (largest peak 0.90003). Speech and noise levels are equal on both sides for the five tabulated mixtures (SNR 12.12, 1.91, 6.43, 2.26, 4.38 dB)."
+   },
+   {
+    "evidence": "recomputed independently in this audit from the manifest and the stored all_session_wer.csv files; scratch libri2mix/order-trend.json, subset-profile.json",
+    "kind": "FACT",
+    "statement": "The 672 decoded recordings are exactly the first 672 manifest positions and are not a random subset. Manifest order follows the metadata CSV order (mean displacement 3.7 positions), in which mixtures get shorter and more overlapped: mean duration by decile 9.96, 9.38, 9.12, 9.16, 8.54, 8.39, 8.16, 7.69, 7.46, 6.29 s; short/long ratio 0.591 to 0.739. Prefix against the remaining 2328: 9.59 s against 8.08 s, ratio 0.604 against 0.653. Inside the prefix the stored tcpWER is 12.94 / 9.70 / 6.33 % for the short / middle / long duration third of the full set and 6.58 / 8.01 / 11.64 % for the low / middle / high overlap third; the prefix holds 178 / 186 / 308 recordings of the three duration thirds."
+   },
+   {
+    "evidence": "scratch libri2mix/libri2mix-both-check.json decoded_prefix.HYPOTHESIS_projection",
+    "kind": "HYPOTHESIS",
+    "statement": "Re-weighting the prefix error rates to the composition of the full set (overlap third x duration half) gives 8.86 % (bootstrap 95 % 8.09-9.66). The last decile is more extreme than anything decoded so far, so this may still be low. Whether the complete run lands within 0.10 of 9.7 is unknown; the test is the complete run."
+   },
+   {
+    "evidence": "evidence/inputs/dicow-published-targets.json; .artifacts/docs/dicow.txt:229-243",
+    "kind": "FACT",
+    "statement": "The authors' own leaderboard entry for SE-DiCoW with reference diarization shows libri2mix_both 8.43 against 7.7 in the paper (libri3mix_both 21.83 against 19.9). There is no leaderboard entry for DiCoW v3.3."
+   }
+  ],
+  "unknown": [
+   "which official route produced the paper numbers (PCM16 wav files from the LibriMix script or the lhotse recipe); the two agree within one PCM16 step",
+   "the authors' cut order",
+   "the final score of the complete run"
+  ]
+ },
+ "measurements": {
+  "cross_installation_hypothesis_identity": {
+   "ami-ihm diar": {
+    "a": "dicow-ami-ihm-diar-direct-ctc-native",
+    "a_errors": 13711,
+    "a_words": 89875,
+    "b": "dicow-independent-ami-ihm-diar-direct-native",
+    "b_errors": 13711,
+    "b_words": 89875,
+    "common": 16,
+    "differing_examples": [],
+    "recordings_a": 16,
+    "recordings_b": 16,
+    "table": [
+     {
+      "hyp_identical": true,
+      "impl_a": "cuda",
+      "impl_b": "cuda",
+      "recordings": 16,
+      "ref_identical": true,
+      "reference_words": 89875
+     }
+    ]
+   },
+   "ami-ihm oracle": {
+    "a": "dicow-ami-ihm-oracle-ctc-native",
+    "a_errors": 9871,
+    "a_words": 89875,
+    "b": "dicow-independent-ami-ihm-oracle-native",
+    "b_errors": 9871,
+    "b_words": 89875,
+    "common": 16,
+    "differing_examples": [],
+    "recordings_a": 16,
+    "recordings_b": 16,
+    "table": [
+     {
+      "hyp_identical": true,
+      "impl_a": "cuda",
+      "impl_b": "compact",
+      "recordings": 14,
+      "ref_identical": true,
+      "reference_words": 75760
+     },
+     {
+      "hyp_identical": true,
+      "impl_a": "unrecorded(legacy)",
+      "impl_b": "unrecorded(legacy)",
+      "recordings": 2,
+      "ref_identical": true,
+      "reference_words": 14115
+     }
+    ]
+   },
+   "ami-sdm diar": {
+    "a": "dicow-ami-sdm-diar-direct-ctc-native",
+    "a_errors": 16700,
+    "a_words": 89875,
+    "b": "dicow-independent-ami-sdm-diar-direct-native",
+    "b_errors": 16700,
+    "b_words": 89875,
+    "common": 16,
+    "differing_examples": [],
+    "recordings_a": 16,
+    "recordings_b": 16,
+    "table": [
+     {
+      "hyp_identical": true,
+      "impl_a": "cuda",
+      "impl_b": "cuda",
+      "recordings": 16,
+      "ref_identical": true,
+      "reference_words": 89875
+     }
+    ]
+   },
+   "ami-sdm oracle": {
+    "a": "dicow-ami-sdm-oracle-ctc-native",
+    "a_errors": 12969,
+    "a_words": 89875,
+    "b": "dicow-independent-ami-sdm-oracle-native",
+    "b_errors": 12969,
+    "b_words": 89875,
+    "common": 16,
+    "differing_examples": [],
+    "recordings_a": 16,
+    "recordings_b": 16,
+    "table": [
+     {
+      "hyp_identical": true,
+      "impl_a": "cuda",
+      "impl_b": "cuda",
+      "recordings": 14,
+      "ref_identical": true,
+      "reference_words": 75760
+     },
+     {
+      "hyp_identical": true,
+      "impl_a": "unrecorded(legacy)",
+      "impl_b": "cuda",
+      "recordings": 2,
+      "ref_identical": true,
+      "reference_words": 14115
+     }
+    ]
+   },
+   "lsmix-1 diar": {
+    "a": "dicow-lsmix-1-diar-direct-ctc-native",
+    "a_errors": 942,
+    "a_words": 53116,
+    "b": "dicow-independent-lsmix-1-diar-direct-native",
+    "b_errors": 942,
+    "b_words": 53116,
+    "common": 2620,
+    "differing_examples": [],
+    "recordings_a": 2620,
+    "recordings_b": 2620,
+    "table": [
+     {
+      "hyp_identical": true,
+      "impl_a": "cuda",
+      "impl_b": "cuda",
+      "recordings": 2620,
+      "ref_identical": true,
+      "reference_words": 53116
+     }
+    ]
+   },
+   "lsmix-1 oracle": {
+    "a": "dicow-lsmix-1-oracle-ctc-native",
+    "a_errors": 901,
+    "a_words": 53116,
+    "b": "dicow-independent-lsmix-1-oracle-native",
+    "b_errors": 901,
+    "b_words": 53116,
+    "common": 2620,
+    "differing_examples": [],
+    "recordings_a": 2620,
+    "recordings_b": 2620,
+    "table": [
+     {
+      "hyp_identical": true,
+      "impl_a": "compact",
+      "impl_b": "compact",
+      "recordings": 352,
+      "ref_identical": true,
+      "reference_words": 8322
+     },
+     {
+      "hyp_identical": true,
+      "impl_a": "compact",
+      "impl_b": "cuda",
+      "recordings": 96,
+      "ref_identical": true,
+      "reference_words": 1330
+     },
+     {
+      "hyp_identical": true,
+      "impl_a": "cuda",
+      "impl_b": "cuda",
+      "recordings": 2172,
+      "ref_identical": true,
+      "reference_words": 43464
+     }
+    ]
+   },
+   "lsmix-2 diar": {
+    "a": "dicow-lsmix-2-diar-direct-ctc-native",
+    "a_errors": 3281,
+    "a_words": 106232,
+    "b": "dicow-independent-lsmix-2-diar-direct-native",
+    "b_errors": 3281,
+    "b_words": 106232,
+    "common": 2620,
+    "differing_examples": [],
+    "recordings_a": 2620,
+    "recordings_b": 2620,
+    "table": [
+     {
+      "hyp_identical": true,
+      "impl_a": "cuda",
+      "impl_b": "cuda",
+      "recordings": 2620,
+      "ref_identical": true,
+      "reference_words": 106232
+     }
+    ]
+   },
+   "lsmix-2 oracle": {
+    "a": "dicow-lsmix-2-oracle-ctc-native",
+    "a_errors": 2278,
+    "a_words": 106232,
+    "b": "dicow-independent-lsmix-2-oracle-native",
+    "b_errors": 2278,
+    "b_words": 106232,
+    "common": 2620,
+    "differing_examples": [],
+    "recordings_a": 2620,
+    "recordings_b": 2620,
+    "table": [
+     {
+      "hyp_identical": true,
+      "impl_a": "compact",
+      "impl_b": "cuda",
+      "recordings": 128,
+      "ref_identical": true,
+      "reference_words": 5164
+     },
+     {
+      "hyp_identical": true,
+      "impl_a": "cuda",
+      "impl_b": "cuda",
+      "recordings": 2492,
+      "ref_identical": true,
+      "reference_words": 101068
+     }
+    ]
+   }
+  },
+  "legacy_versus_native_order": {
+   "dicow-ami-ihm-oracle-ctc vs dicow-ami-ihm-oracle-ctc-native": {
+    "common": 16,
+    "differing": [
+     [
+      "ihm-mix_EN2002c",
+      1473,
+      1471,
+      11056,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-cuda-ctc"
+     ],
+     [
+      "ihm-mix_EN2002d",
+      1493,
+      1488,
+      8092,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-cuda-ctc"
+     ],
+     [
+      "ihm-mix_ES2004b",
+      621,
+      621,
+      6841,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-cuda-ctc"
+     ],
+     [
+      "ihm-mix_ES2004d",
+      660,
+      659,
+      6366,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-cuda-ctc"
+     ],
+     [
+      "ihm-mix_IS1009b",
+      405,
+      407,
+      5996,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-cuda-ctc"
+     ],
+     [
+      "ihm-mix_IS1009d",
+      343,
+      343,
+      4574,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-cuda-ctc"
+     ],
+     [
+      "ihm-mix_TS3003d",
+      470,
+      470,
+      5267,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-cuda-ctc"
+     ]
+    ],
+    "identical": 9,
+    "identical_words": 41683,
+    "implementation_pairs": [
+     [
+      "legacy(ts-asr worktree by date)",
+      "legacy(ts-asr worktree by date)"
+     ],
+     [
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-cuda-ctc"
+     ]
+    ]
+   },
+   "dicow-ami-sdm-diar-ctc vs dicow-ami-sdm-diar-ctc-native": {
+    "common": 3,
+    "differing": [],
+    "identical": 3,
+    "identical_words": 25171,
+    "implementation_pairs": [
+     [
+      "legacy(ts-asr worktree by date)",
+      "legacy(ts-asr worktree by date)"
+     ]
+    ]
+   },
+   "dicow-ami-sdm-oracle-ctc vs dicow-ami-sdm-oracle-ctc-native": {
+    "common": 2,
+    "differing": [],
+    "identical": 2,
+    "identical_words": 14115,
+    "implementation_pairs": [
+     [
+      "legacy(ts-asr worktree by date)",
+      "legacy(ts-asr worktree by date)"
+     ]
+    ]
+   },
+   "dicow-independent-ami-ihm-oracle vs dicow-independent-ami-ihm-oracle-native": {
+    "common": 16,
+    "differing": [
+     [
+      "ihm-mix_EN2002c",
+      1473,
+      1471,
+      11056,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-compact-ctc"
+     ],
+     [
+      "ihm-mix_EN2002d",
+      1493,
+      1488,
+      8092,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-compact-ctc"
+     ],
+     [
+      "ihm-mix_ES2004b",
+      621,
+      621,
+      6841,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-compact-ctc"
+     ],
+     [
+      "ihm-mix_ES2004d",
+      660,
+      659,
+      6366,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-compact-ctc"
+     ],
+     [
+      "ihm-mix_IS1009b",
+      405,
+      407,
+      5996,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-compact-ctc"
+     ],
+     [
+      "ihm-mix_IS1009d",
+      343,
+      343,
+      4574,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-compact-ctc"
+     ],
+     [
+      "ihm-mix_TS3003d",
+      470,
+      470,
+      5267,
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-compact-ctc"
+     ]
+    ],
+    "identical": 9,
+    "identical_words": 41683,
+    "implementation_pairs": [
+     [
+      "legacy(ts-asr worktree by date)",
+      "legacy(ts-asr worktree by date)"
+     ],
+     [
+      "legacy(ts-asr worktree by date)",
+      "ts-asr-compact-ctc"
+     ]
+    ]
+   }
+  },
+  "libri2mix_both_dataset_check": {
+   "answer": "Our Libri2Mix-both audio equals what the official LibriMix script generates for 16 kHz, max mode, mix_both, test (3000 mixtures). No official statement says the paper used another variant. The decoded first 672 recordings are a biased prefix (longer, less overlapped), so 8.30 % on them is not an estimate of the full-set score.",
+   "created_kst": "2026-11-28",
+   "decoded_prefix": {
+    "FACT_partial_score": {
+     "all_3000_reference_words_from_manifest": 111243,
+     "deletions": 293,
+     "insertions": 245,
+     "recordings": 672,
+     "reference_words_from_manifest": 27423,
+     "substitutions": 1762,
+     "tcpWER_percent": 8.304748149485468,
+     "tcp_errors": 2300,
+     "tcp_length": 27695
+    },
+    "FACT_prefix_is_not_a_random_subset": {
+     "extended_noise": {
+      "all_mean": 0.179,
+      "decoded_mean": 0.23065476190476192,
+      "random_subset_mean_sd": 0.013097147532048818,
+      "remaining_mean": 0.1640893470790378,
+      "z_of_decoded_prefix": 3.923319980133106
+     },
+     "overlap_ratio": {
+      "all_mean": 0.6422023209153275,
+      "decoded_mean": 0.6036513296936198,
+      "random_subset_mean_sd": 0.007140279092150628,
+      "remaining_mean": 0.6533304420927276,
+      "z_of_decoded_prefix": -5.397926029399584
+     },
+     "reference_words": {
+      "all_mean": 37.081,
+      "decoded_mean": 40.808035714285715,
+      "random_subset_mean_sd": 0.4188772145848074,
+      "remaining_mean": 36.00515463917526,
+      "z_of_decoded_prefix": 8.910269286099474
+     },
+     "same_sex": {
+      "all_mean": 0.49533333333333335,
+      "decoded_mean": 0.49107142857142855,
+      "random_subset_mean_sd": 0.017218892040265193,
+      "remaining_mean": 0.4965635738831615,
+      "z_of_decoded_prefix": -0.2592451175161365
+     },
+     "samples": {
+      "all_mean": 134638.19066666666,
+      "decoded_mean": 153465.13095238095,
+      "random_subset_mean_sd": 1706.6678072057953,
+      "remaining_mean": 129203.60996563574,
+      "z_of_decoded_prefix": 11.003200220757158
+     },
+     "snr_speech_sum_vs_noise_db": {
+      "all_mean": 5.636682734226355,
+      "decoded_mean": 5.629699353922094,
+      "random_subset_mean_sd": 0.10727476815606855,
+      "remaining_mean": 5.63869855534511,
+      "z_of_decoded_prefix": -0.04427287992989542
+     }
+    },
+    "FACT_stored_errors_by_third": {
+     "overlap_ratio": {
+      "rows": [
+       {
+        "extended_noise_share": 0.3870967741935484,
+        "mean_duration_seconds": 11.951164650537633,
+        "mean_overlap_ratio": 0.3920254067724646,
+        "mean_reference_words": 44.806451612903224,
+        "mean_snr_db": 5.002228699606393,
+        "recordings": 279,
+        "same_sex_share": 0.4874551971326165,
+        "share_of_all_3000": 0.3333333333333333,
+        "share_of_decoded": 0.41517857142857145,
+        "tcpWER_percent": 6.579468886246532,
+        "tcp_errors": 830,
+        "tcp_length": 12615,
+        "third": "low"
+       },
+       {
+        "extended_noise_share": 0.14009661835748793,
+        "mean_duration_seconds": 8.351546799516907,
+        "mean_overlap_ratio": 0.6490750089086689,
+        "mean_reference_words": 37.71497584541063,
+        "mean_snr_db": 5.783888425136796,
+        "recordings": 207,
+        "same_sex_share": 0.45893719806763283,
+        "share_of_all_3000": 0.3333333333333333,
+        "share_of_decoded": 0.3080357142857143,
+        "tcpWER_percent": 8.012698412698413,
+        "tcp_errors": 631,
+        "tcp_length": 7875,
+        "third": "middle"
+       },
+       {
+        "extended_noise_share": 0.0967741935483871,
+        "mean_duration_seconds": 7.432206317204301,
+        "mean_overlap_ratio": 0.8705380549489272,
+        "mean_reference_words": 38.25268817204301,
+        "mean_snr_db": 6.399307820656703,
+        "recordings": 186,
+        "same_sex_share": 0.532258064516129,
+        "share_of_all_3000": 0.3333333333333333,
+        "share_of_decoded": 0.2767857142857143,
+        "tcpWER_percent": 11.644691186675919,
+        "tcp_errors": 839,
+        "tcp_length": 7205,
+        "third": "high"
+       }
+      ],
+      "thresholds": [
+       0.5397546270184455,
+       0.7538956181964238
+      ]
+     },
+     "samples": {
+      "rows": [
+       {
+        "extended_noise_share": 0.0,
+        "mean_duration_seconds": 5.318730579096045,
+        "mean_overlap_ratio": 0.7692558802551172,
+        "mean_reference_words": 26.141242937853107,
+        "mean_snr_db": 6.167877490693616,
+        "recordings": 177,
+        "same_sex_share": 0.4745762711864407,
+        "share_of_all_3000": 0.332,
+        "share_of_decoded": 0.26339285714285715,
+        "tcpWER_percent": 12.99723463092959,
+        "tcp_errors": 611,
+        "tcp_length": 4701,
+        "third": "low"
+       },
+       {
+        "extended_noise_share": 0.058823529411764705,
+        "mean_duration_seconds": 8.048449532085561,
+        "mean_overlap_ratio": 0.636437815981455,
+        "mean_reference_words": 36.903743315508024,
+        "mean_snr_db": 5.652651671879172,
+        "recordings": 187,
+        "same_sex_share": 0.5294117647058824,
+        "share_of_all_3000": 0.3343333333333333,
+        "share_of_decoded": 0.27827380952380953,
+        "tcpWER_percent": 9.673726388093876,
+        "tcp_errors": 676,
+        "tcp_length": 6988,
+        "third": "middle"
+       },
+       {
+        "extended_noise_share": 0.4675324675324675,
+        "mean_duration_seconds": 12.983961444805194,
+        "mean_overlap_ratio": 0.48857639987150897,
+        "mean_reference_words": 51.607142857142854,
+        "mean_snr_db": 5.306486322537246,
+        "recordings": 308,
+        "same_sex_share": 0.4772727272727273,
+        "share_of_all_3000": 0.33366666666666667,
+        "share_of_decoded": 0.4583333333333333,
+        "tcpWER_percent": 6.328876671248282,
+        "tcp_errors": 1013,
+        "tcp_length": 16006,
+        "third": "high"
+       }
+      ],
+      "thresholds": [
+       106000.0,
+       152000.0
+      ]
+     },
+     "snr_speech_sum_vs_noise_db": {
+      "rows": [
+       {
+        "extended_noise_share": 0.23790322580645162,
+        "mean_duration_seconds": 10.050424143145161,
+        "mean_overlap_ratio": 0.5613180842304812,
+        "mean_reference_words": 41.568548387096776,
+        "mean_snr_db": 2.1970878152037723,
+        "recordings": 248,
+        "same_sex_share": 0.4798387096774194,
+        "share_of_all_3000": 0.3333333333333333,
+        "share_of_decoded": 0.36904761904761907,
+        "tcpWER_percent": 10.50964583933199,
+        "tcp_errors": 1095,
+        "tcp_length": 10419,
+        "third": "low"
+       },
+       {
+        "extended_noise_share": 0.2647058823529412,
+        "mean_duration_seconds": 9.582573529411764,
+        "mean_overlap_ratio": 0.6208559936198177,
+        "mean_reference_words": 41.220588235294116,
+        "mean_snr_db": 5.744779605125261,
+        "recordings": 204,
+        "same_sex_share": 0.47058823529411764,
+        "share_of_all_3000": 0.3333333333333333,
+        "share_of_decoded": 0.30357142857142855,
+        "tcpWER_percent": 7.862523540489642,
+        "tcp_errors": 668,
+        "tcp_length": 8496,
+        "third": "middle"
+       },
+       {
+        "extended_noise_share": 0.19090909090909092,
+        "mean_duration_seconds": 9.082660511363637,
+        "mean_overlap_ratio": 0.6354190271205019,
+        "mean_reference_words": 39.56818181818182,
+        "mean_snr_db": 9.392477946452535,
+        "recordings": 220,
+        "same_sex_share": 0.5227272727272727,
+        "share_of_all_3000": 0.3333333333333333,
+        "share_of_decoded": 0.3273809523809524,
+        "tcpWER_percent": 6.11617312072893,
+        "tcp_errors": 537,
+        "tcp_length": 8780,
+        "third": "high"
+       }
+      ],
+      "thresholds": [
+       4.241742855398146,
+       7.117462862374636
+      ]
+     }
+    },
+    "HYPOTHESIS_projection": {
+     "bootstrap_95_percent": [
+      8.0931684642384,
+      9.658304195381813
+     ],
+     "bootstrap_draws": 2000,
+     "cells": {
+      "overlap0_duration0": {
+       "all_recordings": 200,
+       "all_words": 5847,
+       "decoded_recordings": 35,
+       "decoded_words": 1058,
+       "errors": 86,
+       "length": 1072,
+       "tcpWER_percent": 8.022388059701493
+      },
+      "overlap0_duration1": {
+       "all_recordings": 800,
+       "all_words": 34820,
+       "decoded_recordings": 244,
+       "decoded_words": 11443,
+       "errors": 744,
+       "length": 11543,
+       "tcpWER_percent": 6.445464783851685
+      },
+      "overlap1_duration0": {
+       "all_recordings": 566,
+       "all_words": 16141,
+       "decoded_recordings": 109,
+       "decoded_words": 3075,
+       "errors": 280,
+       "length": 3114,
+       "tcpWER_percent": 8.99165061014772
+      },
+      "overlap1_duration1": {
+       "all_recordings": 434,
+       "all_words": 20047,
+       "decoded_recordings": 98,
+       "decoded_words": 4732,
+       "errors": 351,
+       "length": 4761,
+       "tcpWER_percent": 7.3724007561436675
+      },
+      "overlap2_duration0": {
+       "all_recordings": 733,
+       "all_words": 20620,
+       "decoded_recordings": 115,
+       "decoded_words": 3290,
+       "errors": 472,
+       "length": 3350,
+       "tcpWER_percent": 14.08955223880597
+      },
+      "overlap2_duration1": {
+       "all_recordings": 267,
+       "all_words": 13768,
+       "decoded_recordings": 71,
+       "decoded_words": 3825,
+       "errors": 367,
+       "length": 3855,
+       "tcpWER_percent": 9.520103761348897
+      }
+     },
+     "duration_only_percent": 8.958546029999795,
+     "method": "prefix error rate per overlap-ratio third x duration half (thresholds from all 3000), weighted by the manifest reference words of all 3000 mixtures in each cell",
+     "overlap_ratio_only_percent": 8.611494043518508,
+     "projected_full_set_tcpWER_percent": 8.86227531589428,
+     "same_weights_on_prefix_reproduces_percent": 8.297694994927115
+    },
+    "blocks_of_96": [
+     {
+      "extended_noise_share": 0.125,
+      "manifest_positions": [
+       0,
+       96
+      ],
+      "mean_duration_seconds": 10.214168619791666,
+      "mean_overlap_ratio": 0.568390198052519,
+      "mean_reference_words": 41.96875,
+      "mean_snr_db": 5.133243607402311,
+      "recordings": 96,
+      "same_sex_share": 0.3958333333333333,
+      "tcpWER_percent": 8.218842001962708,
+      "tcp_errors": 335,
+      "tcp_length": 4076
+     },
+     {
+      "extended_noise_share": 0.20833333333333334,
+      "manifest_positions": [
+       96,
+       192
+      ],
+      "mean_duration_seconds": 9.884375,
+      "mean_overlap_ratio": 0.5896367861097551,
+      "mean_reference_words": 41.958333333333336,
+      "mean_snr_db": 5.6371101611257926,
+      "recordings": 96,
+      "same_sex_share": 0.4270833333333333,
+      "tcpWER_percent": 7.902511078286558,
+      "tcp_errors": 321,
+      "tcp_length": 4062
+     },
+     {
+      "extended_noise_share": 0.2708333333333333,
+      "manifest_positions": [
+       192,
+       288
+      ],
+      "mean_duration_seconds": 10.09885546875,
+      "mean_overlap_ratio": 0.5976147157686319,
+      "mean_reference_words": 42.8125,
+      "mean_snr_db": 5.499147411621716,
+      "recordings": 96,
+      "same_sex_share": 0.5,
+      "tcpWER_percent": 10.166225006022644,
+      "tcp_errors": 422,
+      "tcp_length": 4151
+     },
+     {
+      "extended_noise_share": 0.1875,
+      "manifest_positions": [
+       288,
+       384
+      ],
+      "mean_duration_seconds": 8.379947916666666,
+      "mean_overlap_ratio": 0.6530996585123247,
+      "mean_reference_words": 36.8125,
+      "mean_snr_db": 6.181317662092668,
+      "recordings": 96,
+      "same_sex_share": 0.5520833333333334,
+      "tcpWER_percent": 8.204551840404608,
+      "tcp_errors": 292,
+      "tcp_length": 3559
+     },
+     {
+      "extended_noise_share": 0.25,
+      "manifest_positions": [
+       384,
+       480
+      ],
+      "mean_duration_seconds": 9.931719401041667,
+      "mean_overlap_ratio": 0.5892069539799863,
+      "mean_reference_words": 41.822916666666664,
+      "mean_snr_db": 5.1287417965242215,
+      "recordings": 96,
+      "same_sex_share": 0.5208333333333334,
+      "tcpWER_percent": 8.559447459299458,
+      "tcp_errors": 347,
+      "tcp_length": 4054
+     },
+     {
+      "extended_noise_share": 0.2604166666666667,
+      "manifest_positions": [
+       480,
+       576
+      ],
+      "mean_duration_seconds": 9.424375651041666,
+      "mean_overlap_ratio": 0.628606246818864,
+      "mean_reference_words": 41.5,
+      "mean_snr_db": 6.045784149628517,
+      "recordings": 96,
+      "same_sex_share": 0.46875,
+      "tcpWER_percent": 8.194685870374968,
+      "tcp_errors": 330,
+      "tcp_length": 4027
+     },
+     {
+      "extended_noise_share": 0.3125,
+      "manifest_positions": [
+       576,
+       672
+      ],
+      "mean_duration_seconds": 9.207552734375,
+      "mean_overlap_ratio": 0.599004748613258,
+      "mean_reference_words": 38.78125,
+      "mean_snr_db": 5.78255068905943,
+      "recordings": 96,
+      "same_sex_share": 0.5729166666666666,
+      "tcpWER_percent": 6.718003186404673,
+      "tcp_errors": 253,
+      "tcp_length": 3766
+     }
+    ],
+    "feature_definitions": {
+     "overlap_ratio": "shorter utterance / longer utterance (both start at 0)",
+     "samples": "mixture length at 16 kHz",
+     "snr_speech_sum_vs_noise_db": "power of the two scaled talkers over power of the scaled noise, whole mixture",
+     "z_of_decoded_prefix": "prefix mean against 4000 random subsets of 672 of the 3000"
+    },
+    "share_of_errors_in_10_worst": 0.09304347826086956,
+    "ten_worst_recordings": [
+     {
+      "mixture_ID": "5683-32879-0000_3729-6852-0002",
+      "tcp_errors": 32,
+      "tcp_length": 51
+     },
+     {
+      "mixture_ID": "8555-284447-0013_3575-170457-0004",
+      "tcp_errors": 24,
+      "tcp_length": 40
+     },
+     {
+      "mixture_ID": "2830-3980-0066_260-123286-0009",
+      "tcp_errors": 21,
+      "tcp_length": 38
+     },
+     {
+      "mixture_ID": "4970-29093-0022_6829-68771-0024",
+      "tcp_errors": 21,
+      "tcp_length": 41
+     },
+     {
+      "mixture_ID": "8455-210777-0041_5683-32879-0019",
+      "tcp_errors": 21,
+      "tcp_length": 42
+     },
+     {
+      "mixture_ID": "4992-41797-0017_8555-284447-0002",
+      "tcp_errors": 21,
+      "tcp_length": 52
+     },
+     {
+      "mixture_ID": "3575-170457-0009_8555-284447-0023",
+      "tcp_errors": 20,
+      "tcp_length": 45
+     },
+     {
+      "mixture_ID": "1089-134691-0006_4446-2275-0012",
+      "tcp_errors": 20,
+      "tcp_length": 36
+     },
+     {
+      "mixture_ID": "61-70968-0025_6930-76324-0006",
+      "tcp_errors": 17,
+      "tcp_length": 29
+     },
+     {
+      "mixture_ID": "1995-1837-0009_6829-68769-0017",
+      "tcp_errors": 17,
+      "tcp_length": 22
+     }
+    ]
+   },
+   "inputs": {
+    "emma_leaderboard": {
+     "commit": "8a0516cc6b07376dd40dfdf79f1903c3fe9d556a",
+     "libri2mix_both_json_sha256": "1f7eb999b908385aa8867914206aeda7c6325c103245136ad8f9d4cb650d687f",
+     "lock_sha256": "fc165362c0cbed81686efd5ea6f9c03ffc9108db9c56725b72e7be6ef9a2cbc6",
+     "prepare_gt_sh_sha256": "2e160e9b0ddc83411be8d49a0a95d90c338c11cf879e205f7f162bbacfaebff3",
+     "space": "BUT-FIT/EMMA_leaderboard"
+    },
+    "intermediate": {
+     "all-mixtures.json": "b5e687d7a4149509e3e7abb7591614116d995c8d83dc8f8fec8535402313a11f",
+     "five-mixtures.json": "f2dde4135870469d769c46292ff77eb160bce549b62ab6a2958cbd01fe61daac",
+     "order-trend.json": "cf4bbc9325f2132498993ad5e7f4db112007ab9ef6fa949e16329881f595a1b6",
+     "six-mixtures.json": "98789267e2c8808252a7496dfb0c9e5a12576adbce9d85fa2ce1469c03215cad",
+     "subset-profile.json": "f308f6466ff4238bbdf8a4a67e92403c964fec738638f7195c3fb36e46ee9f76"
+    },
+    "interpreter": ".artifacts/env/dicow-paper/bin/python -I, CUDA_VISIBLE_DEVICES empty, OMP_NUM_THREADS=2",
+    "lhotse_fork": {
+     "branch": "merged",
+     "is_branch_head_2026_11_28": true,
+     "last_upstream_commit_touching_librimix_recipe": "803b31e7f9f2 (2025-09-30)",
+     "librimix_py_sha256": "1e6ca75046412b33ffe98024b597f79de70a42821e4e9ee83bea2659e1c986be",
+     "local_commit": "7d6fc89c0eff347c050d653d9b9ed5acd4027290",
+     "recipe_first_added": "de7e178d5f4a (2025-09-26)",
+     "url": "https://github.com/Lakoc/lhotse",
+     "wham_py_sha256": "3af924d15482cc56e926c9f81d73e659e7511e9158d71448a507d1b28b211c48",
+     "working_tree_clean": true
+    },
+    "librimix_info_csv": {
+     "git_blob": "b3040dd8fd667c62bc46cd625dc117e9fe469248",
+     "sha256": "74fba1f80fb4ff4679968c26f235f27db7b4dc9101c7f908981ce242307cc8b5"
+    },
+    "librimix_metadata_csv": {
+     "git_blob": "ea28bb09d4f64e48bccb3649eec25091bd3d49ce",
+     "path": ".artifacts/data/dicow-mixture-metadata/librimix/metadata/Libri2Mix/libri2mix_test-clean.csv",
+     "sha256": "e3d4dc64a03fbbb00ba807a821df2994dbc0c3a9c6fe6a176cfa14949bd8624e",
+     "upstream": "https://github.com/JorisCos/LibriMix/blob/b898ca375c03e4039cdb3dbe3dd485aad58ec7d1/metadata/Libri2Mix/libri2mix_test-clean.csv",
+     "upstream_master_blob_2026_11_28": "ea28bb09d4f64e48bccb3649eec25091bd3d49ce"
+    },
+    "librimix_repository": {
+     "commit": "b898ca375c03e4039cdb3dbe3dd485aad58ec7d1",
+     "create_librimix_from_metadata_git_blob": "e20f19f7d34f436922fbe3b1ad8f9274b98ccbcf",
+     "create_librimix_metadata_py_sha256": "109de27989576ce9ae92d74e17af0f7aa3a41a6dc73cbf8828700c89d793eddb",
+     "files": {
+      "README.md": "8c2b2a7566efd6c51b1c831d3315d5e8ff20d92a6ade6f0594548138660f92b7",
+      "augment_train_noise.py": "e4bc520f665ab1cab1a72d0b9b0dd7bf957335f90440b85f1e4569e649260b55",
+      "create_librimix_from_metadata.py": "e3b12a5f6f6b7278443c3f27fc2f6b8f125e2a5dc2a5da92b5102080ec8c8c94",
+      "generate_librimix.sh": "ad544b8b9b468eaedfd67fb6be3645f46527efcf855b1e3ae5ddae5d8f8d470f"
+     },
+     "is_master_head_2026_11_28": true,
+     "url": "https://github.com/JorisCos/LibriMix"
+    },
+    "mt_asr_data_prep": {
+     "is_head_2026_11_28": true,
+     "local_commit": "276833f793b77a1e2f25f2509adfcf31a64f57c4",
+     "prepare_librimix_sh_sha256": "12e949132873c2a8fb3e3ab76bda6fb5b2de2b35fc98ede203e9cde308aa5e58",
+     "requirements_txt_sha256": "7de7b131132cf59870096de3d50c018284b091b38133426364d4f7679ae2626e",
+     "url": "https://github.com/BUTSpeechFIT/mt-asr-data-prep"
+    },
+    "our_manifest": {
+     "cuts": 3000,
+     "path": ".artifacts/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz",
+     "sha256": "bfaabe0ddaf91b9e1ef2a58b7044b4a5f5d7974d613791b20a1eeceac08b0f59"
+    },
+    "paper": {
+     "arxiv": "2601.19194v1",
+     "arxiv_api_response_sha256": "37cb730a023c8c33061589d67dc4708c82b96eebc1aae636f8afc0bc5808a8de",
+     "only_version_2026_11_28": true,
+     "pdf_sha256": "66a087340d88c7515134590907fa38d08dcd25a0e10b3f46e784b79fd3ef5041",
+     "text_sha256": "4333d34de7729fca278340095fe204fa2a6fcb222a7a7f27a43bf69ebf4bc3f2"
+    },
+    "project_files": {
+     "evidence/inputs/dicow-libri2-both-waveforms.json": "7fa7beadae8f299ff1bb6ef6f4cd1e65645ef3b9a88f5ea4330f55561a3fc8e0",
+     "evidence/inputs/dicow-mixture-audio-pilots.json": "59d4b03036325f56c3c0cf11a29bdf86ca3048fb4d24f2bf3ca6c781c642abd7",
+     "evidence/inputs/dicow-published-targets.json": "656d37adc46d407d7d346329afbd072aea1e513ad0e0352b207a8bfe6a391fb4",
+     "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5",
+     "tools/prepare_dicow_mixtures.py": "d0914295fd63c841e5e69111c27af3239da1d4df8ba41da718dc0e4741b51bd0"
+    },
+    "runtime": {
+     "lhotse": "1.28.0",
+     "libsndfile": "1.2.0",
+     "numpy": "1.26.4",
+     "pandas": "2.2.2",
+     "soundfile": "0.12.1"
+    },
+    "scripts": {
+     "compare_all.py": "b062d7f9d63a2f6730458a2a238f23fd1763bbe047ca33072cb2174925703668",
+     "compare_five.py": "6ebab7c3cdf570560446b1a809bcd20657caeb934f10f6a291573be3f0cd42a1",
+     "inspect_six.py": "5aa9361770629f16a9c063a4b9c81124f859e8592e6be0d5ee3561da08f6f98b",
+     "order_trend.py": "4021ed631b9e7b1910b8f4f90ad0534d48d50c5f8109de3c5c0289c4b0ead13d",
+     "order_trend_v2.py": "8c45cac667af56105322127adeb7c733a294e24f8f6c625f8f85e829bff117cf",
+     "subset_profile.py": "b7b7626e338091038ba04041eadebfefdec9cbb66c580baa5a8e35f952644994"
+    },
+    "stored_partial_scores": {
+     "completed_groups": 21,
+     "folder": ".artifacts/outputs/dicow-libri2-both-oracle-ctc-native",
+     "receipts": [
+      {
+       "attempt": "attempt-001",
+       "group": "group-00000",
+       "report_sha256": "56eed2c952560d44420349d169ab4ead747e3c525d6101bc827529aa6267f03f"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00032",
+       "report_sha256": "6c106952ee4a847b87b0a19353d016148648fd7008affd1986b9dc9d8591e349"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00064",
+       "report_sha256": "6d928379a3fd420e5ac6ef6f345226c753083cdbbfeeda62d136617ac73d0e5f"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00096",
+       "report_sha256": "2e96ef5a2fd1fe130a74bfdf34253202e78b672d5f13e8b9126a5a1001105c14"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00128",
+       "report_sha256": "ad02214f4c82ada68add3e60fb67803948d8342e1719e8005969f04c2548388c"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00160",
+       "report_sha256": "c883db4e3c850d1b2af93db22b92ac32772685584355983e33fc2af0c4516ce3"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00192",
+       "report_sha256": "73f5cadf1bdc5d79f1dc59d81b30228a3a4186c30334b9f41bdf8b63a50cf416"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00224",
+       "report_sha256": "375b9431976424f93275c24a801d9ea9ae168294d3b56ff3811669f32c29fa10"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00256",
+       "report_sha256": "02892b63c0cffe6602988d9ce67fea004b55090b138188a32fbc00099cce7703"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00288",
+       "report_sha256": "1c3cc28cc5eadc55687e6b084d99a76c4a58251ce8457173870eb3696e27450c"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00320",
+       "report_sha256": "a06831a63ba6bf088b7e64d6acb873f730bbd134e5ef787122cdae22de96e88d"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00352",
+       "report_sha256": "27488f776776d9968f16cd3898677a827458e425590bc2712f200c29f66ce2cd"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00384",
+       "report_sha256": "b17431189d0fdb15c3c203603bab746acf5fd47a44ada51f72f7efdcc46070c9"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00416",
+       "report_sha256": "739f40e8d6edaff786737cabdfdba66795c52a24027e28a98d140edce11d420f"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00448",
+       "report_sha256": "93f1e1f7e017f9b72f8fc19285a7b68e522d3365b4ddb6877da080220afdefae"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00480",
+       "report_sha256": "e9b3019bbf12bee5983261815c3e212f55926eedafda0ca25b433e237c49e944"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00512",
+       "report_sha256": "6ed0cef55b995f19c33c3865b345f11c5d27d6ac9330856bbff980a698890edf"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00544",
+       "report_sha256": "dab25539d32a119adf619c148960d8aecc1081c4527db0e38b54b5b5fcba6f7c"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00576",
+       "report_sha256": "e8b267a4bdadbdf47f669afa824ba82e0b50fef85eadaf6ef013ff85471e1da2"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00608",
+       "report_sha256": "02851c50be75bff43cfc0abbe7f13044733985e2497061190761cb1ce5c7f3bc"
+      },
+      {
+       "attempt": "attempt-001",
+       "group": "group-00640",
+       "report_sha256": "51e068a37e9cd42759d4f0c4338c5e8a836d80c8e071e611b6aeff7aeb8a459a"
+      }
+     ]
+    },
+    "ts_asr": {
+     "commit": "4f100c039dd14e4a329afb9e5159eba70bd634aa",
+     "local_datasets_py_sha256": "bea6727cbeff705a0c84b5910949ed6ebcc41b77a5e4151cf1fe45a456fcb4a2",
+     "local_datasets_py_unmodified": true,
+     "requirements_txt_sha256": "34fcc083850106cbc3f93c714f7d3fa885405145d24d9ea5c0988af9cf51ad2e"
+    },
+    "ts_asr_v1_branch": {
+     "commit": "0ea6679d4440",
+     "lsmix_to_lhotse_py_sha256": "148966c4aecbe3a683884c058c09c1fb413ea144b057485d65c9ab5dcbf8293a",
+     "prepare_sh_sha256": "7683c9579405ab29f19a9b0a3ee7c3348e744f1d9e20c1a54dc60a464c574aee"
+    },
+    "wham": {
+     "manifest_sha256": "92649d3c504bb3075430c08cff5b6885f6db579890def5735b5edb25fddb7d87",
+     "note": "3000 tt files held as lossless FLAC copies; each original WAV SHA-256 equals locks/wham-test-zip.json.gz (3000 of 3000). The FLAC-to-S3 chain is the project lock, not re-fetched here.",
+     "official_zip_lock_sha256": "97e3d1ea1434792c94be22a46d132cee2a36c44f61885b32da8fa1f557b260c3"
+    }
+   },
+   "official_preparation": {
+    "FACT_decode_loading": "src/data/local_datasets.py:196-203 (pinned, unmodified): cut.load_audio().squeeze(); build_datasets (625-667) passes no noise augmentation to evaluation sets. Decode environment has lhotse 1.28.0 as ts-asr requirements.txt pins.",
+    "FACT_our_producer": "tools/prepare_dicow_mixtures.py:58-103 calls the recipe function _process_metadata_file directly with a tt RecordingSet built from the 3000 lossless copies (ids = file stems) and keeps the order in which the recipe returned the cuts.",
+    "FACT_quantisation": "The official LibriMix script writes PCM_16 wav (create_librimix_from_metadata.py:371-376, soundfile default); the lhotse recipe mixes in float and says so (librimix.py:25-37). The recipe writes an extended noise, already scaled, as a PCM_16 wav before mixing (363-372).",
+    "FACT_recipe_variant": "lhotse-butf lhotse/recipes/librimix.py:20-23 supports only 16 kHz and max mode; noisy cut = clean mix + WHAM noise (lines 332-349), gains from the metadata via perturb_volume (318-323), noise = noise_path stem in the tt set (426-427), channel 0 (346), Hanning extension when shorter (288-304, 337-340), plain mix without SNR (349).",
+    "FACT_script": "mt-asr-data-prep dataset_scripts/prepare_librimix.sh:46-54 runs lhotse prepare librimix for n_src 2 and 3 with --num-jobs 4; cuts are collected with as_completed (librimix.py:433-443), so the official cut order is not deterministic.",
+    "FACT_wham": "lhotse/recipes/wham.py:23-25,84-87: wham_noise.zip from the WHAM S3 bucket; every tt wav as a Recording (16 kHz, 2 channels)."
+   },
+   "order": {
+    "FACT": {
+     "manifest_equals_csv_row_order": false,
+     "max_abs_displacement": 175,
+     "mean_abs_displacement": 3.6966666666666668,
+     "positions_equal": 24
+    },
+    "HYPOTHESIS_mechanism": "create_librimix_metadata.py:229-268 (set_noise_pairs) removes a dev/test pair when no unused noise at least as long as the mixture is left, which would thin out long pairs further down the list. Not re-run.",
+    "by_csv_decile": [
+     {
+      "csv_rows": [
+       0,
+       300
+      ],
+      "extended_noise_share": 0.2,
+      "mean_duration_seconds": 10.0230175,
+      "mean_overlap_ratio": 0.5884145083004891,
+      "mean_reference_words": 42.13666666666666,
+      "mean_snr_db": 5.510086868568056,
+      "recordings": 300,
+      "same_sex_share": 0.45,
+      "tcpWER_percent": 8.681344511478493,
+      "tcp_errors": 1108,
+      "tcp_length": 12763
+     },
+     {
+      "csv_rows": [
+       300,
+       600
+      ],
+      "extended_noise_share": 0.24666666666666667,
+      "mean_duration_seconds": 9.3346675,
+      "mean_overlap_ratio": 0.6209771260835676,
+      "mean_reference_words": 40.32,
+      "mean_snr_db": 5.6853600321716655,
+      "recordings": 300,
+      "same_sex_share": 0.5033333333333333,
+      "tcpWER_percent": 8.065176451322362,
+      "tcp_errors": 985,
+      "tcp_length": 12213
+     },
+     {
+      "csv_rows": [
+       600,
+       900
+      ],
+      "extended_noise_share": 0.28,
+      "mean_duration_seconds": 9.109216041666667,
+      "mean_overlap_ratio": 0.6071432880590026,
+      "mean_reference_words": 39.13,
+      "mean_snr_db": 5.707117170295806,
+      "recordings": 300,
+      "same_sex_share": 0.5166666666666667
+     },
+     {
+      "csv_rows": [
+       900,
+       1200
+      ],
+      "extended_noise_share": 0.22333333333333333,
+      "mean_duration_seconds": 9.177516458333333,
+      "mean_overlap_ratio": 0.6160285628847358,
+      "mean_reference_words": 39.71333333333333,
+      "mean_snr_db": 5.783929112895985,
+      "recordings": 300,
+      "same_sex_share": 0.5066666666666667
+     },
+     {
+      "csv_rows": [
+       1200,
+       1500
+      ],
+      "extended_noise_share": 0.17333333333333334,
+      "mean_duration_seconds": 8.526234375,
+      "mean_overlap_ratio": 0.6442908298846411,
+      "mean_reference_words": 37.54,
+      "mean_snr_db": 5.519954176009984,
+      "recordings": 300,
+      "same_sex_share": 0.5333333333333333
+     },
+     {
+      "csv_rows": [
+       1500,
+       1800
+      ],
+      "extended_noise_share": 0.15666666666666668,
+      "mean_duration_seconds": 8.382967500000001,
+      "mean_overlap_ratio": 0.6270968443095153,
+      "mean_reference_words": 36.53,
+      "mean_snr_db": 5.640750231621497,
+      "recordings": 300,
+      "same_sex_share": 0.5266666666666666
+     },
+     {
+      "csv_rows": [
+       1800,
+       2100
+      ],
+      "extended_noise_share": 0.16666666666666666,
+      "mean_duration_seconds": 8.167800208333333,
+      "mean_overlap_ratio": 0.6465461296175774,
+      "mean_reference_words": 36.50333333333333,
+      "mean_snr_db": 5.537633973400444,
+      "recordings": 300,
+      "same_sex_share": 0.51
+     },
+     {
+      "csv_rows": [
+       2100,
+       2400
+      ],
+      "extended_noise_share": 0.16,
+      "mean_duration_seconds": 7.679266875000001,
+      "mean_overlap_ratio": 0.6632841462283103,
+      "mean_reference_words": 34.583333333333336,
+      "mean_snr_db": 5.581168918138285,
+      "recordings": 300,
+      "same_sex_share": 0.47
+     },
+     {
+      "csv_rows": [
+       2400,
+       2700
+      ],
+      "extended_noise_share": 0.12333333333333334,
+      "mean_duration_seconds": 7.470416041666667,
+      "mean_overlap_ratio": 0.6700647503460234,
+      "mean_reference_words": 34.06333333333333,
+      "mean_snr_db": 5.56082217728291,
+      "recordings": 300,
+      "same_sex_share": 0.4666666666666667
+     },
+     {
+      "csv_rows": [
+       2700,
+       3000
+      ],
+      "extended_noise_share": 0.06,
+      "mean_duration_seconds": 6.2777666666666665,
+      "mean_overlap_ratio": 0.7381770234394115,
+      "mean_reference_words": 30.29,
+      "mean_snr_db": 5.840004681878908,
+      "recordings": 300,
+      "same_sex_share": 0.47
+     }
+    ],
+    "by_manifest_decile": [
+     {
+      "extended_noise_share": 0.19333333333333333,
+      "manifest_positions": [
+       0,
+       300
+      ],
+      "mean_duration_seconds": 9.956817708333334,
+      "mean_overlap_ratio": 0.5911333940244642,
+      "mean_reference_words": 41.87,
+      "mean_snr_db": 5.502385603607018,
+      "recordings": 300,
+      "same_sex_share": 0.45,
+      "tcpWER_percent": 8.712449735866908,
+      "tcp_errors": 1105,
+      "tcp_length": 12683
+     },
+     {
+      "extended_noise_share": 0.25,
+      "manifest_positions": [
+       300,
+       600
+      ],
+      "mean_duration_seconds": 9.383417291666667,
+      "mean_overlap_ratio": 0.6198003952387345,
+      "mean_reference_words": 40.556666666666665,
+      "mean_snr_db": 5.6993795271135825,
+      "recordings": 300,
+      "same_sex_share": 0.5066666666666667,
+      "tcpWER_percent": 8.025394758261436,
+      "tcp_errors": 986,
+      "tcp_length": 12286
+     },
+     {
+      "extended_noise_share": 0.2833333333333333,
+      "manifest_positions": [
+       600,
+       900
+      ],
+      "mean_duration_seconds": 9.124882708333333,
+      "mean_overlap_ratio": 0.6059385157005963,
+      "mean_reference_words": 39.156666666666666,
+      "mean_snr_db": 5.712694633120011,
+      "recordings": 300,
+      "same_sex_share": 0.5166666666666667
+     },
+     {
+      "extended_noise_share": 0.21666666666666667,
+      "manifest_positions": [
+       900,
+       1200
+      ],
+      "mean_duration_seconds": 9.155066458333334,
+      "mean_overlap_ratio": 0.6183037932659784,
+      "mean_reference_words": 39.67,
+      "mean_snr_db": 5.792188675536598,
+      "recordings": 300,
+      "same_sex_share": 0.5033333333333333
+     },
+     {
+      "extended_noise_share": 0.17666666666666667,
+      "manifest_positions": [
+       1200,
+       1500
+      ],
+      "mean_duration_seconds": 8.538134375,
+      "mean_overlap_ratio": 0.643008531573346,
+      "mean_reference_words": 37.61,
+      "mean_snr_db": 5.51839277177833,
+      "recordings": 300,
+      "same_sex_share": 0.5333333333333333
+     },
+     {
+      "extended_noise_share": 0.15333333333333332,
+      "manifest_positions": [
+       1500,
+       1800
+      ],
+      "mean_duration_seconds": 8.387784166666666,
+      "mean_overlap_ratio": 0.6259979679105069,
+      "mean_reference_words": 36.44,
+      "mean_snr_db": 5.621887586208109,
+      "recordings": 300,
+      "same_sex_share": 0.5266666666666666
+     },
+     {
+      "extended_noise_share": 0.16666666666666666,
+      "manifest_positions": [
+       1800,
+       2100
+      ],
+      "mean_duration_seconds": 8.164716875,
+      "mean_overlap_ratio": 0.6460241555277954,
+      "mean_reference_words": 36.51,
+      "mean_snr_db": 5.559040983761784,
+      "recordings": 300,
+      "same_sex_share": 0.51
+     },
+     {
+      "extended_noise_share": 0.16,
+      "manifest_positions": [
+       2100,
+       2400
+      ],
+      "mean_duration_seconds": 7.690233541666666,
+      "mean_overlap_ratio": 0.6648398501413195,
+      "mean_reference_words": 34.64333333333333,
+      "mean_snr_db": 5.581378498268024,
+      "recordings": 300,
+      "same_sex_share": 0.47
+     },
+     {
+      "extended_noise_share": 0.12333333333333334,
+      "manifest_positions": [
+       2400,
+       2700
+      ],
+      "mean_duration_seconds": 7.455916041666667,
+      "mean_overlap_ratio": 0.6674857437605362,
+      "mean_reference_words": 33.916666666666664,
+      "mean_snr_db": 5.525835040137893,
+      "recordings": 300,
+      "same_sex_share": 0.4666666666666667
+     },
+     {
+      "extended_noise_share": 0.06666666666666667,
+      "manifest_positions": [
+       2700,
+       3000
+      ],
+      "mean_duration_seconds": 6.2919,
+      "mean_overlap_ratio": 0.7394908620099968,
+      "mean_reference_words": 30.436666666666667,
+      "mean_snr_db": 5.853644022732195,
+      "recordings": 300,
+      "same_sex_share": 0.47
+     }
+    ]
+   },
+   "paper_and_official_statements": {
+    "FACT_configs": "configs/decode/dicow_v3_greedy.yaml:15 (inherited by dicow_v3_beam_joint) evaluates librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz, the name the lhotse recipe writes for the noisy part (librimix.py:238-243).",
+    "FACT_emma": "EMMA_leaderboard prepare_gt.sh:41-55 generates LibriMix with the original script, --freqs 16k --modes max --types mix_clean mix_both mix_single, and uses wav16k/max/test/mix_both; libri2mix_both.json has 3000 sessions, 6000 segments.",
+    "FACT_leaderboard_vs_paper_for_se_dicow": "evidence/inputs/dicow-published-targets.json: the authors leaderboard entry for SE-DiCoW with ground-truth diarization shows libri2mix_both 8.43 and libri2mix_clean 3.15 against 7.7 and 2.8 in the paper. The leaderboard has no DiCoW v3.3 entry.",
+    "FACT_table_1": "arXiv 2601.19194v1 Table 1 (.artifacts/docs/dicow.txt:229-243): row \"+ augmentations [DiCoW v3.3]\" oracle Libri2Mix Both 9.7, Clean 3.8; row \"DiCoW v3.3\" DiariZen Both 9.7, Clean 3.5. Registered targets match; columns are not swapped. SE-DiCoW row: oracle Both 7.7, Clean 2.8; DiariZen Both 8.7, Clean 3.4.",
+    "FACT_v1": "TS-ASR-Whisper v1 branch scripts/data/prepare.sh:50-59,71-76 used the same generator at 16k max and the test folders mix_clean and mix_both.",
+    "FACT_wording": "The paper gives no sample rate or min/max mode. It says Libri2Mix/3Mix recordings are \"mixed without temporal offsets\" and that results \"follow the evaluation protocol of the EMMA MT-ASR Benchmark\" (dicow.txt:191-201, 209-212).",
+    "UNKNOWN": "Which of the two official routes (PCM16 wavs from the LibriMix script, or the on-the-fly lhotse recipe added 2025-09-26) produced the papers numbers is not stated anywhere I found; the two give the same samples to within one PCM16 step. The authors cut order is unknown."
+   },
+   "scope": "DiCoW condition dicow-3f46530a5d95df49 (Libri2Mix both, oracle tcpWER): dataset step against official material. Nothing tuned, rescored or decoded.",
+   "waveform_comparison": {
+    "FACT_summary": "All 3000 lengths equal the official 16 kHz max-mode mix_both lengths. 2463 mixtures without noise extension are bit-identical in float32. 537 mixtures with extended noise differ by at most one PCM16 step (RMS about -95 dBFS), except the final sample of 6 mixtures (at most 0.0092), where int(duration*16000) in the recipe (librimix.py:367-369) is one sample short and lhotse fills it by reflection (lhotse/audio/recording.py:941-946). No clipping: largest peak 0.90003.",
+    "all_3000": {
+     "bit_identical_float32": 2463,
+     "equal_length": 3000,
+     "extended_noise": {
+      "bit_identical": 0,
+      "max_abs_difference": 0.009240216459147632,
+      "mixtures": 537,
+      "one_pcm16_step": 3.0517578125e-05
+     },
+     "mixtures": 3000,
+     "not_extended": {
+      "bit_identical": 2463,
+      "max_abs_difference": 0.0,
+      "mixtures": 2463
+     },
+     "peak_ours_max": 0.9000256061553955,
+     "total_samples": 403914572
+    },
+    "five_mixtures": [
+     {
+      "clipping": {
+       "official_float_peak_at_or_above_1": false,
+       "official_pcm16_saturated_samples": 0,
+       "ours_float_peak_at_or_above_1": false,
+       "ours_pcm16_saturated_samples": 0
+      },
+      "correlation": 0.9999999999999999,
+      "csv_row": 0,
+      "extended_noise": false,
+      "float_max_abs_difference": 0.0,
+      "gains": {
+       "noise": 1.7990499862874465,
+       "source_1": 0.7875413348848695,
+       "source_2": 1.4352834120507272
+      },
+      "in_decoded_partial": true,
+      "manifest_position": 13,
+      "mixture_ID": "4077-13754-0001_5142-33396-0065",
+      "noise_dbfs_official": -36.91391339909913,
+      "noise_dbfs_ours": -36.91391339909913,
+      "noise_file_native": {
+       "channels": 2,
+       "format": "FLAC",
+       "frames": 199618,
+       "lossless_copy_sha256": "632222125bb201f3c31f1b28462d6b72780d9d4ec00abe50fb8f732bef2cacf3",
+       "recorded_original_wav_sha256": "92ef35278ae7e5fb94ffb5ec3c488fc426b01b8ae9ca2824dfde3703f2bab4cf",
+       "samplerate": 16000,
+       "subtype": "PCM_16"
+      },
+      "noise_member": "wham_noise/tt/445c0204_1.7413_442c020t_-1.7413.wav",
+      "our_noise_source": {
+       "channels": [
+        0,
+        1
+       ],
+       "path_tail": "wham-test/445c0204_1.7413_442c020t_-1.7413.flac",
+       "sha256": "632222125bb201f3c31f1b28462d6b72780d9d4ec00abe50fb8f732bef2cacf3",
+       "subtype": "PCM_16",
+       "transforms": [
+        {
+         "kwargs": {
+          "factor": 1.7990499862874463
+         },
+         "name": "Volume"
+        }
+       ]
+      },
+      "ours_float_vs_official_pcm16_wav_max_abs": 3.0514784157276154e-05,
+      "pcm16_max_abs_difference": 0,
+      "pcm16_unequal_samples": 0,
+      "peak_official": 0.8081163763999939,
+      "peak_ours": 0.8081163763999939,
+      "samples_official_16k_max": 83120,
+      "samples_official_16k_min": 60320,
+      "samples_official_8k_max": 41560,
+      "samples_official_8k_min": 30160,
+      "samples_ours": 83120,
+      "selection": "CSV row 0",
+      "snr_db_official": 12.11917445010836,
+      "snr_db_official_min_mode": 10.846868634583668,
+      "snr_db_ours": 12.119174447134924,
+      "speech_dbfs_official": -24.79473894899077,
+      "speech_dbfs_ours": -24.794738951964206
+     },
+     {
+      "clipping": {
+       "official_float_peak_at_or_above_1": false,
+       "official_pcm16_saturated_samples": 0,
+       "ours_float_peak_at_or_above_1": false,
+       "ours_pcm16_saturated_samples": 0
+      },
+      "correlation": 0.9999999999999998,
+      "csv_row": 1,
+      "extended_noise": false,
+      "float_max_abs_difference": 0.0,
+      "gains": {
+       "noise": 1.4409061659915268,
+       "source_1": 0.6015250670106238,
+       "source_2": 0.3442805985487599
+      },
+      "in_decoded_partial": true,
+      "manifest_position": 40,
+      "mixture_ID": "6930-76324-0027_5683-32879-0011",
+      "noise_dbfs_official": -31.8186571605752,
+      "noise_dbfs_ours": -31.8186571605752,
+      "noise_file_native": {
+       "channels": 2,
+       "format": "FLAC",
+       "frames": 207822,
+       "lossless_copy_sha256": "ba526f7b572b9caf303fd891c3250cb21a5f459e9fe9763b946cb7aadbe35bbf",
+       "recorded_original_wav_sha256": "86667ca9158e6427b5ac6258a7ccd45b376248cc14c31d33e34cf0c021c5eaa1",
+       "samplerate": 16000,
+       "subtype": "PCM_16"
+      },
+      "noise_member": "wham_noise/tt/22hc010b_1.8764_421a0109_-1.8764.wav",
+      "our_noise_source": {
+       "channels": [
+        0,
+        1
+       ],
+       "path_tail": "wham-test/22hc010b_1.8764_421a0109_-1.8764.flac",
+       "sha256": "ba526f7b572b9caf303fd891c3250cb21a5f459e9fe9763b946cb7aadbe35bbf",
+       "subtype": "PCM_16",
+       "transforms": [
+        {
+         "kwargs": {
+          "factor": 1.4409061659915268
+         },
+         "name": "Volume"
+        }
+       ]
+      },
+      "ours_float_vs_official_pcm16_wav_max_abs": 3.0516646802425385e-05,
+      "pcm16_max_abs_difference": 0,
+      "pcm16_unequal_samples": 0,
+      "peak_official": 0.38813450932502747,
+      "peak_ours": 0.38813450932502747,
+      "samples_official_16k_max": 147360,
+      "samples_official_16k_min": 132320,
+      "samples_official_8k_max": 73680,
+      "samples_official_8k_min": 66160,
+      "samples_ours": 147360,
+      "selection": "CSV row 1",
+      "snr_db_official": 1.911498455413387,
+      "snr_db_official_min_mode": 2.2749711796073377,
+      "snr_db_ours": 1.9114984565338489,
+      "speech_dbfs_official": -29.907158705161812,
+      "speech_dbfs_ours": -29.90715870404135
+     },
+     {
+      "clipping": {
+       "official_float_peak_at_or_above_1": false,
+       "official_pcm16_saturated_samples": 0,
+       "ours_float_peak_at_or_above_1": false,
+       "ours_pcm16_saturated_samples": 0
+      },
+      "correlation": 0.9999999758608391,
+      "csv_row": 66,
+      "extended_noise": true,
+      "float_max_abs_difference": 3.0517578125e-05,
+      "gains": {
+       "noise": 1.0357650501130786,
+       "source_1": 0.3948566065124466,
+       "source_2": 0.5676461414034524
+      },
+      "in_decoded_partial": true,
+      "manifest_position": 64,
+      "mixture_ID": "7176-92135-0022_1995-1837-0017",
+      "noise_dbfs_official": -35.271302428677,
+      "noise_dbfs_ours": -35.27130548924983,
+      "noise_file_native": {
+       "channels": 2,
+       "format": "FLAC",
+       "frames": 97862,
+       "lossless_copy_sha256": "3ad7f7b9f3b220e3321a7ea191f9f113352dbad3be7bf885b9d8a3e7c0df39ba",
+       "recorded_original_wav_sha256": "081e9423e8052e43eca72353a04571273a4ec25f06d40caa171b641b0901f333",
+       "samplerate": 16000,
+       "subtype": "PCM_16"
+      },
+      "noise_member": "wham_noise/tt/440o0305_1.3028_445c020i_-1.3028.wav",
+      "our_noise_source": {
+       "channels": [
+        0
+       ],
+       "path_tail": "extended-2/440o0305_1.3028_445c020i_-1.3028_vp1.0357650501130786_7176-92135-0022_1995-1837-0017.wav",
+       "sha256": "1120f5629bf36fda814939f82c4e672507808b4b5fd28b0e037907a83259c654",
+       "subtype": "PCM_16",
+       "transforms": null
+      },
+      "ours_float_vs_official_pcm16_wav_max_abs": 3.0435621738433838e-05,
+      "pcm16_max_abs_difference": 1,
+      "pcm16_unequal_samples": 65802,
+      "peak_official": 0.2662382125854492,
+      "peak_ours": 0.26620975136756897,
+      "samples_official_16k_max": 131680,
+      "samples_official_16k_min": 49600,
+      "samples_official_8k_max": 65840,
+      "samples_official_8k_min": 24800,
+      "samples_ours": 131680,
+      "selection": "first extended-noise cut in manifest order",
+      "snr_db_official": 6.427090167290263,
+      "snr_db_official_min_mode": 8.272003809698347,
+      "snr_db_ours": 6.427093227596728,
+      "speech_dbfs_official": -28.844212261386733,
+      "speech_dbfs_ours": -28.844212261653105
+     },
+     {
+      "clipping": {
+       "official_float_peak_at_or_above_1": false,
+       "official_pcm16_saturated_samples": 0,
+       "ours_float_peak_at_or_above_1": false,
+       "ours_pcm16_saturated_samples": 0
+      },
+      "correlation": 0.9999999871698616,
+      "csv_row": 58,
+      "extended_noise": true,
+      "float_max_abs_difference": 3.0517578125e-05,
+      "gains": {
+       "noise": 3.8422329630289114,
+       "source_1": 1.2629755670641265,
+       "source_2": 0.2805599268060796
+      },
+      "in_decoded_partial": true,
+      "manifest_position": 66,
+      "mixture_ID": "4992-41797-0017_8555-284447-0002",
+      "noise_dbfs_official": -29.46287789763656,
+      "noise_dbfs_ours": -29.462871561577945,
+      "noise_file_native": {
+       "channels": 2,
+       "format": "FLAC",
+       "frames": 117203,
+       "lossless_copy_sha256": "27e0b4db589dd873b67d7afc15c2e1cb933e7a388db7d174b8dcea69e578b42e",
+       "recorded_original_wav_sha256": "285c5835f7344b9b1145d8cb25cb08245d45a8ef28774b131b99325cc22b1f54",
+       "samplerate": 16000,
+       "subtype": "PCM_16"
+      },
+      "noise_member": "wham_noise/tt/445c020r_0.35358_051o020g_-0.35358.wav",
+      "our_noise_source": {
+       "channels": [
+        0
+       ],
+       "path_tail": "extended-2/445c020r_0.35358_051o020g_-0.35358_vp3.8422329630289105_4992-41797-0017_8555-284447-0002.wav",
+       "sha256": "7f326bc1ffa525bf790b78e5f7b0053644a9abf8960d96de104cc2f993231a8c",
+       "subtype": "PCM_16",
+       "transforms": null
+      },
+      "ours_float_vs_official_pcm16_wav_max_abs": 3.0437717214226723e-05,
+      "pcm16_max_abs_difference": 1,
+      "pcm16_unequal_samples": 69551,
+      "peak_official": 0.3677544891834259,
+      "peak_ours": 0.3677692413330078,
+      "samples_official_16k_max": 139040,
+      "samples_official_16k_min": 128400,
+      "samples_official_8k_max": 69520,
+      "samples_official_8k_min": 64200,
+      "samples_ours": 139040,
+      "selection": "second extended-noise cut in manifest order",
+      "snr_db_official": 2.2581788448126368,
+      "snr_db_official_min_mode": 2.553353988572379,
+      "snr_db_ours": 2.258172507896365,
+      "speech_dbfs_official": -27.204699052823923,
+      "speech_dbfs_ours": -27.20469905368158
+     },
+     {
+      "clipping": {
+       "official_float_peak_at_or_above_1": false,
+       "official_pcm16_saturated_samples": 0,
+       "ours_float_peak_at_or_above_1": false,
+       "ours_pcm16_saturated_samples": 0
+      },
+      "correlation": 1.0,
+      "csv_row": 2999,
+      "extended_noise": false,
+      "float_max_abs_difference": 0.0,
+      "gains": {
+       "noise": 3.6466038364643927,
+       "source_1": 0.4882141069878216,
+       "source_2": 0.9203889383223472
+      },
+      "in_decoded_partial": false,
+      "manifest_position": 2997,
+      "mixture_ID": "1320-122617-0026_6930-81414-0015",
+      "noise_dbfs_official": -29.995670301545925,
+      "noise_dbfs_ours": -29.995670301545925,
+      "noise_file_native": {
+       "channels": 2,
+       "format": "FLAC",
+       "frames": 229547,
+       "lossless_copy_sha256": "74ce8da8fabcfb643a0bac2dddf4951ef4e12ed9c8cb101b76c2fcc6afc060dd",
+       "recorded_original_wav_sha256": "d6bdf4b0df9e530032650259156f999bf40d656e48b5184be754794b0301e9d0",
+       "samplerate": 16000,
+       "subtype": "PCM_16"
+      },
+      "noise_member": "wham_noise/tt/441o0303_1.368_443c0211_-1.368.wav",
+      "our_noise_source": {
+       "channels": [
+        0,
+        1
+       ],
+       "path_tail": "wham-test/441o0303_1.368_443c0211_-1.368.flac",
+       "sha256": "74ce8da8fabcfb643a0bac2dddf4951ef4e12ed9c8cb101b76c2fcc6afc060dd",
+       "subtype": "PCM_16",
+       "transforms": [
+        {
+         "kwargs": {
+          "factor": 3.6466038364643927
+         },
+         "name": "Volume"
+        }
+       ]
+      },
+      "ours_float_vs_official_pcm16_wav_max_abs": 3.0516646802425385e-05,
+      "pcm16_max_abs_difference": 0,
+      "pcm16_unequal_samples": 0,
+      "peak_official": 0.4374549090862274,
+      "peak_ours": 0.4374549090862274,
+      "samples_official_16k_max": 83600,
+      "samples_official_16k_min": 59680,
+      "samples_official_8k_max": 41800,
+      "samples_official_8k_min": 29840,
+      "samples_ours": 83600,
+      "selection": "CSV last row (2999)",
+      "snr_db_official": 4.375515986943366,
+      "snr_db_official_min_mode": 4.916007543831579,
+      "snr_db_ours": 4.375515986155278,
+      "speech_dbfs_official": -25.62015431460256,
+      "speech_dbfs_ours": -25.620154315390646
+     }
+    ],
+    "six_mixtures_with_one_deviating_last_sample": [
+     {
+      "duration_times_rate_repr": "261279.99999999997",
+      "extended_wav_frames": 261279,
+      "first_index": 261279,
+      "index_of_max": 261279,
+      "int_duration_times_rate": 261279,
+      "last_index": 261279,
+      "manifest_duration": 16.33,
+      "max_abs_difference": 0.005018963944166899,
+      "max_abs_difference_excluding_last_sample": 3.0517578125e-05,
+      "mixture_ID": "1089-134691-0013_4992-23283-0007",
+      "noise_track_duration": 16.33,
+      "noise_track_num_samples": 261279,
+      "official_noise_at_max": -0.002640947793541561,
+      "raw_noise_frames": 247705,
+      "samples": 261280,
+      "samples_above_1p5_lsb": 1
+     },
+     {
+      "duration_times_rate_repr": "259519.99999999997",
+      "extended_wav_frames": 259519,
+      "first_index": 259519,
+      "index_of_max": 259519,
+      "int_duration_times_rate": 259519,
+      "last_index": 259519,
+      "manifest_duration": 16.22,
+      "max_abs_difference": 0.0033723535016179085,
+      "max_abs_difference_excluding_last_sample": 3.0510127544403076e-05,
+      "mixture_ID": "1221-135766-0012_6930-76324-0003",
+      "noise_track_duration": 16.22,
+      "noise_track_num_samples": 259519,
+      "official_noise_at_max": -0.01725785133722468,
+      "raw_noise_frames": 220446,
+      "samples": 259520,
+      "samples_above_1p5_lsb": 1
+     },
+     {
+      "duration_times_rate_repr": "128479.99999999999",
+      "extended_wav_frames": 128479,
+      "first_index": 128479,
+      "index_of_max": 128479,
+      "int_duration_times_rate": 128479,
+      "last_index": 128479,
+      "manifest_duration": 8.03,
+      "max_abs_difference": 0.0008202195167541504,
+      "max_abs_difference_excluding_last_sample": 3.0517578125e-05,
+      "mixture_ID": "1284-1181-0014_2094-142345-0001",
+      "noise_track_duration": 8.03,
+      "noise_track_num_samples": 128479,
+      "official_noise_at_max": 0.018649994985768463,
+      "raw_noise_frames": 119368,
+      "samples": 128480,
+      "samples_above_1p5_lsb": 1
+     },
+     {
+      "duration_times_rate_repr": "258079.99999999997",
+      "extended_wav_frames": 258079,
+      "first_index": 258079,
+      "index_of_max": 258079,
+      "int_duration_times_rate": 258079,
+      "last_index": 258079,
+      "manifest_duration": 16.13,
+      "max_abs_difference": 0.001219288446009159,
+      "max_abs_difference_excluding_last_sample": 3.0514784157276154e-05,
+      "mixture_ID": "2094-142345-0012_4446-2275-0026",
+      "noise_track_duration": 16.13,
+      "noise_track_num_samples": 258079,
+      "official_noise_at_max": 0.013276560965221972,
+      "raw_noise_frames": 243775,
+      "samples": 258080,
+      "samples_above_1p5_lsb": 1
+     },
+     {
+      "duration_times_rate_repr": "259519.99999999997",
+      "extended_wav_frames": 259519,
+      "first_index": 259519,
+      "index_of_max": 259519,
+      "int_duration_times_rate": 259519,
+      "last_index": 259519,
+      "manifest_duration": 16.22,
+      "max_abs_difference": 0.003498988226056099,
+      "max_abs_difference_excluding_last_sample": 3.0517578125e-05,
+      "mixture_ID": "6829-68769-0026_1284-1180-0030",
+      "noise_track_duration": 16.22,
+      "noise_track_num_samples": 259519,
+      "official_noise_at_max": -0.028798060377677716,
+      "raw_noise_frames": 198215,
+      "samples": 259520,
+      "samples_above_1p5_lsb": 1
+     },
+     {
+      "duration_times_rate_repr": "258000.99999999997",
+      "extended_wav_frames": 258000,
+      "first_index": 258000,
+      "index_of_max": 258000,
+      "int_duration_times_rate": 258000,
+      "last_index": 258000,
+      "manifest_duration": 16.1250625,
+      "max_abs_difference": 0.009240216459147632,
+      "max_abs_difference_excluding_last_sample": 3.0510127544403076e-05,
+      "mixture_ID": "7176-92135-0043_2830-3979-0001",
+      "noise_track_duration": 16.1250625,
+      "noise_track_num_samples": 258000,
+      "official_noise_at_max": 0.003380841482254501,
+      "raw_noise_frames": 145893,
+      "samples": 258001,
+      "samples_above_1p5_lsb": 1
+     }
+    ],
+    "what_our_manifest_is_not": "Not min mode (lengths differ, see samples_official_16k_min) and not 8 kHz (half the samples)."
+   }
+  },
+  "progress_at_audit": {
+   "conditions": {
+    "ami-ihm DiariZen": {
+     "A": {
+      "complete": true,
+      "errors": 13711,
+      "folder": "dicow-ami-ihm-diar-direct-ctc-native",
+      "recordings": 16,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 15.2556,
+      "words": 89875
+     },
+     "B": {
+      "complete": true,
+      "errors": 13711,
+      "folder": "dicow-independent-ami-ihm-diar-direct-native",
+      "recordings": 16,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 15.2556,
+      "words": 89875
+     },
+     "expected_recordings": 16,
+     "published": 15.2
+    },
+    "ami-ihm oracle": {
+     "A": {
+      "complete": true,
+      "errors": 9871,
+      "folder": "dicow-ami-ihm-oracle-ctc-native",
+      "recordings": 16,
+      "source_trees": [
+       "ts-asr (unrecorded, by date)",
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 10.983,
+      "words": 89875
+     },
+     "B": {
+      "complete": true,
+      "errors": 9871,
+      "folder": "dicow-independent-ami-ihm-oracle-native",
+      "recordings": 16,
+      "source_trees": [
+       "ts-asr (unrecorded, by date)",
+       "ts-asr-compact-ctc"
+      ],
+      "tcpWER_percent": 10.983,
+      "words": 89875
+     },
+     "expected_recordings": 16,
+     "published": 11.0
+    },
+    "ami-sdm DiariZen": {
+     "A": {
+      "complete": true,
+      "errors": 16700,
+      "folder": "dicow-ami-sdm-diar-direct-ctc-native",
+      "recordings": 16,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 18.5814,
+      "words": 89875
+     },
+     "B": {
+      "complete": true,
+      "errors": 16700,
+      "folder": "dicow-independent-ami-sdm-diar-direct-native",
+      "recordings": 16,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 18.5814,
+      "words": 89875
+     },
+     "expected_recordings": 16,
+     "published": 18.6
+    },
+    "ami-sdm oracle": {
+     "A": {
+      "complete": true,
+      "errors": 12969,
+      "folder": "dicow-ami-sdm-oracle-ctc-native",
+      "recordings": 16,
+      "source_trees": [
+       "ts-asr (unrecorded, by date)",
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 14.43,
+      "words": 89875
+     },
+     "B": {
+      "complete": true,
+      "errors": 12969,
+      "folder": "dicow-independent-ami-sdm-oracle-native",
+      "recordings": 16,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 14.43,
+      "words": 89875
+     },
+     "expected_recordings": 16,
+     "published": 14.5
+    },
+    "libri2-both DiariZen": {
+     "A": null,
+     "B": null,
+     "expected_recordings": 3000,
+     "published": 9.7
+    },
+    "libri2-both oracle": {
+     "A": {
+      "bootstrap_95_percent": [
+       7.613,
+       9.048
+      ],
+      "complete": false,
+      "errors": 2300,
+      "folder": "dicow-libri2-both-oracle-ctc-native",
+      "rate_needed_on_remaining_recordings_for_tolerance_percent": [
+       9.974,
+       10.232
+      ],
+      "recordings": 672,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 8.3047,
+      "words": 27695
+     },
+     "B": null,
+     "expected_recordings": 3000,
+     "published": 9.7
+    },
+    "libri2-clean DiariZen": {
+     "A": null,
+     "B": null,
+     "expected_recordings": 3000,
+     "published": 3.5
+    },
+    "libri2-clean oracle": {
+     "A": {
+      "bootstrap_95_percent": [
+       2.892,
+       4.124
+      ],
+      "complete": false,
+      "errors": 733,
+      "folder": "dicow-libri2-clean-oracle-ctc-native",
+      "rate_needed_on_remaining_recordings_for_tolerance_percent": [
+       3.747,
+       3.988
+      ],
+      "recordings": 512,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 3.4725,
+      "words": 21109
+     },
+     "B": null,
+     "expected_recordings": 3000,
+     "published": 3.8
+    },
+    "libri3-both DiariZen": {
+     "A": null,
+     "B": null,
+     "expected_recordings": 3000,
+     "published": 38.6
+    },
+    "libri3-both oracle": {
+     "A": null,
+     "B": null,
+     "expected_recordings": 3000,
+     "published": 27.7
+    },
+    "libri3-clean DiariZen": {
+     "A": null,
+     "B": null,
+     "expected_recordings": 3000,
+     "published": 31.6
+    },
+    "libri3-clean oracle": {
+     "A": null,
+     "B": null,
+     "expected_recordings": 3000,
+     "published": 16.0
+    },
+    "lsmix-1 DiariZen": {
+     "A": {
+      "complete": true,
+      "errors": 942,
+      "folder": "dicow-lsmix-1-diar-direct-ctc-native",
+      "recordings": 2620,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 1.7735,
+      "words": 53116
+     },
+     "B": {
+      "complete": true,
+      "errors": 942,
+      "folder": "dicow-independent-lsmix-1-diar-direct-native",
+      "recordings": 2620,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 1.7735,
+      "words": 53116
+     },
+     "expected_recordings": 2620,
+     "published": 1.8
+    },
+    "lsmix-1 oracle": {
+     "A": {
+      "complete": true,
+      "errors": 901,
+      "folder": "dicow-lsmix-1-oracle-ctc-native",
+      "recordings": 2620,
+      "source_trees": [
+       "ts-asr-compact-ctc",
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 1.6963,
+      "words": 53116
+     },
+     "B": {
+      "complete": true,
+      "errors": 901,
+      "folder": "dicow-independent-lsmix-1-oracle-native",
+      "recordings": 2620,
+      "source_trees": [
+       "ts-asr-compact-ctc",
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 1.6963,
+      "words": 53116
+     },
+     "expected_recordings": 2620,
+     "published": 1.7
+    },
+    "lsmix-2 DiariZen": {
+     "A": {
+      "complete": true,
+      "errors": 3281,
+      "folder": "dicow-lsmix-2-diar-direct-ctc-native",
+      "recordings": 2620,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 3.0885,
+      "words": 106232
+     },
+     "B": {
+      "complete": true,
+      "errors": 3281,
+      "folder": "dicow-independent-lsmix-2-diar-direct-native",
+      "recordings": 2620,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 3.0885,
+      "words": 106232
+     },
+     "expected_recordings": 2620,
+     "published": 3.1
+    },
+    "lsmix-2 oracle": {
+     "A": {
+      "complete": true,
+      "errors": 2278,
+      "folder": "dicow-lsmix-2-oracle-ctc-native",
+      "recordings": 2620,
+      "source_trees": [
+       "ts-asr-compact-ctc",
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 2.1444,
+      "words": 106232
+     },
+     "B": {
+      "complete": true,
+      "errors": 2278,
+      "folder": "dicow-independent-lsmix-2-oracle-native",
+      "recordings": 2620,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 2.1444,
+      "words": 106232
+     },
+     "expected_recordings": 2620,
+     "published": 2.1
+    },
+    "lsmix-3 DiariZen": {
+     "A": null,
+     "B": null,
+     "expected_recordings": 2620,
+     "published": 21.7
+    },
+    "lsmix-3 oracle": {
+     "A": {
+      "bootstrap_95_percent": [
+       3.072,
+       3.481
+      ],
+      "complete": false,
+      "errors": 3226,
+      "folder": "dicow-lsmix-3-oracle-ctc-native",
+      "rate_needed_on_remaining_recordings_for_tolerance_percent": [
+       3.083,
+       3.596
+      ],
+      "recordings": 1600,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 3.2749,
+      "words": 98508
+     },
+     "B": null,
+     "expected_recordings": 2620,
+     "published": 3.3
+    },
+    "nsf DiariZen": {
+     "A": null,
+     "B": null,
+     "expected_recordings": 160,
+     "published": 26.6
+    },
+    "nsf oracle": {
+     "A": {
+      "complete": false,
+      "errors": 2165,
+      "folder": "dicow-nsf-oracle-ctc-native",
+      "recordings": 12,
+      "source_trees": [
+       "ts-asr-cuda-ctc"
+      ],
+      "tcpWER_percent": 12.1917,
+      "words": 17758
+     },
+     "B": null,
+     "expected_recordings": 160,
+     "published": 16.0
+    }
+   },
+   "read_utc": "2026-11-28T04:07:57+00:00"
+  },
+  "runtime_survey": {
+   "dicow-ami-ihm-diar-ctc": {
+    "NO_SOURCE_FIELD | NO_CTC_SHA | dicow-paper | 2.8.0 | nocache": [
+     1,
+     1
+    ]
+   },
+   "dicow-ami-ihm-diar-ctc-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     1,
+     1
+    ]
+   },
+   "dicow-ami-ihm-diar-direct-ctc-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     9,
+     9
+    ]
+   },
+   "dicow-ami-ihm-oracle-ctc": {
+    "NO_SOURCE_FIELD | NO_CTC_SHA | dicow-paper | 2.8.0 | nocache": [
+     16,
+     16
+    ]
+   },
+   "dicow-ami-ihm-oracle-ctc-native": {
+    "NO_SOURCE_FIELD | NO_CTC_SHA | dicow-paper | 2.8.0 | nocache": [
+     2,
+     2
+    ],
+    "ts-asr-compact-ctc | compact | dicow-paper | 2.8.0 | nocache": [
+     1,
+     0
+    ],
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | nocache": [
+     1,
+     1
+    ]
+   },
+   "dicow-ami-sdm-diar-ctc": {
+    "NO_SOURCE_FIELD | NO_CTC_SHA | dicow-paper | 2.8.0 | nocache": [
+     3,
+     3
+    ]
+   },
+   "dicow-ami-sdm-diar-ctc-native": {
+    "NO_SOURCE_FIELD | NO_CTC_SHA | dicow-paper | 2.8.0 | nocache": [
+     3,
+     3
+    ],
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     11,
+     11
+    ]
+   },
+   "dicow-ami-sdm-diar-direct-ctc-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     8,
+     8
+    ]
+   },
+   "dicow-ami-sdm-oracle-ctc": {
+    "NO_SOURCE_FIELD | NO_CTC_SHA | dicow-paper | 2.8.0 | nocache": [
+     2,
+     2
+    ]
+   },
+   "dicow-ami-sdm-oracle-ctc-native": {
+    "NO_SOURCE_FIELD | NO_CTC_SHA | dicow-paper | 2.8.0 | nocache": [
+     2,
+     2
+    ],
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     1,
+     1
+    ]
+   },
+   "dicow-batch-checkpoint-ami-raw": {
+    "ts-asr-compact-ctc | compact | dicow-paper | 2.8.0 | featcache": [
+     1,
+     0
+    ]
+   },
+   "dicow-batch-checkpoint-ami-raw-v2": {
+    "ts-asr-compact-ctc | compact | dicow-paper | 2.8.0 | featcache": [
+     1,
+     0
+    ]
+   },
+   "dicow-batch-checkpoint-ami-resumed-v2": {
+    "ts-asr-compact-ctc | compact | dicow-paper | 2.8.0 | featcache": [
+     1,
+     0
+    ]
+   },
+   "dicow-compact-ctc-ami-pilot": {
+    "ts-asr-compact-ctc | compact | dicow-paper | 2.8.0 | nocache": [
+     1,
+     0
+    ]
+   },
+   "dicow-compact-release-ami-pilot": {
+    "ts-asr-compact-ctc | compact | dicow-paper | 2.8.0 | nocache": [
+     1,
+     0
+    ]
+   },
+   "dicow-cuda-ctc-ami-raw": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     1,
+     0
+    ]
+   },
+   "dicow-cuda-ctc-lsmix-pair": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     1,
+     0
+    ]
+   },
+   "dicow-feature-cache-ami-pilot": {
+    "ts-asr-compact-ctc | compact | dicow-paper | 2.8.0 | featcache": [
+     1,
+     0
+    ]
+   },
+   "dicow-group-size-pilot": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     1,
+     1
+    ]
+   },
+   "dicow-independent-ami-ihm-diar-direct-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-independent | 2.8.0 | featcache": [
+     9,
+     9
+    ]
+   },
+   "dicow-independent-ami-ihm-oracle": {
+    "NO_SOURCE_FIELD | NO_CTC_SHA | dicow-independent | 2.8.0 | nocache": [
+     16,
+     16
+    ]
+   },
+   "dicow-independent-ami-ihm-oracle-native": {
+    "NO_SOURCE_FIELD | NO_CTC_SHA | dicow-independent | 2.8.0 | nocache": [
+     2,
+     2
+    ],
+    "ts-asr-compact-ctc | compact | dicow-independent | 2.8.0 | nocache": [
+     2,
+     1
+    ]
+   },
+   "dicow-independent-ami-sdm-diar-direct-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-independent | 2.8.0 | featcache": [
+     8,
+     8
+    ]
+   },
+   "dicow-independent-ami-sdm-diar-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-independent | 2.8.0 | featcache": [
+     14,
+     14
+    ]
+   },
+   "dicow-independent-ami-sdm-oracle-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-independent | 2.8.0 | featcache": [
+     3,
+     3
+    ]
+   },
+   "dicow-independent-lsmix-1-diar-direct-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-independent | 2.8.0 | featcache": [
+     82,
+     82
+    ]
+   },
+   "dicow-independent-lsmix-1-oracle-native": {
+    "ts-asr-compact-ctc | compact | dicow-independent | 2.8.0 | featcache": [
+     11,
+     11
+    ],
+    "ts-asr-cuda-ctc | cuda | dicow-independent | 2.8.0 | featcache": [
+     71,
+     71
+    ]
+   },
+   "dicow-independent-lsmix-2-diar-direct-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-independent | 2.8.0 | featcache": [
+     37,
+     34
+    ]
+   },
+   "dicow-independent-lsmix-2-oracle-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-independent | 2.8.0 | featcache": [
+     82,
+     82
+    ]
+   },
+   "dicow-independent-pilot-raw": {
+    "NO_SOURCE_FIELD | NO_CTC_SHA | dicow-independent | 2.8.0 | nocache": [
+     1,
+     0
+    ]
+   },
+   "dicow-libri2-both-oracle-ctc-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     21,
+     21
+    ]
+   },
+   "dicow-lsmix-1-diar-ctc-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     13,
+     13
+    ]
+   },
+   "dicow-lsmix-1-diar-direct-ctc-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     82,
+     82
+    ]
+   },
+   "dicow-lsmix-1-oracle-ctc": {
+    "NO_SOURCE_FIELD | NO_CTC_SHA | dicow-paper | 2.8.0 | nocache": [
+     1,
+     0
+    ],
+    "ts-asr-compact-ctc | compact | dicow-paper | 2.8.0 | nocache": [
+     10,
+     8
+    ]
+   },
+   "dicow-lsmix-1-oracle-ctc-native": {
+    "ts-asr-compact-ctc | compact | dicow-paper | 2.8.0 | nocache": [
+     14,
+     14
+    ],
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     68,
+     68
+    ]
+   },
+   "dicow-lsmix-2-diar-direct-ctc-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     40,
+     38
+    ]
+   },
+   "dicow-lsmix-2-oracle-ctc-native": {
+    "ts-asr-compact-ctc | compact | dicow-paper | 2.8.0 | featcache": [
+     4,
+     4
+    ],
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     78,
+     78
+    ]
+   },
+   "dicow-lsmix-3-oracle-ctc-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     45,
+     40
+    ]
+   },
+   "dicow-native-order-pilot": {
+    "ts-asr-compact-ctc | compact | dicow-paper | 2.8.0 | nocache": [
+     1,
+     1
+    ]
+   },
+   "dicow-nsf-oracle-ctc-native": {
+    "ts-asr-cuda-ctc | cuda | dicow-paper | 2.8.0 | featcache": [
+     12,
+     12
+    ]
+   }
+  },
+  "stored_token_arrays": {
+   "ami-ihm oracle": {
+    "no-token-arrays vs legacy vs legacy": [
+     2,
+     0,
+     0
+    ],
+    "no-token-arrays vs ts-asr-cuda-ctc vs ts-asr-compact-ctc": [
+     1,
+     0,
+     0
+    ]
+   },
+   "ami-sdm oracle": {
+    "no-token-arrays vs legacy vs ts-asr-cuda-ctc": [
+     2,
+     0,
+     0
+    ],
+    "ts-asr-cuda-ctc vs ts-asr-cuda-ctc": [
+     1,
+     28,
+     28
+    ]
+   },
+   "lsmix-1 oracle": {
+    "no-token-arrays vs ts-asr-compact-ctc vs ts-asr-compact-ctc": [
+     11,
+     0,
+     0
+    ],
+    "no-token-arrays vs ts-asr-compact-ctc vs ts-asr-cuda-ctc": [
+     3,
+     0,
+     0
+    ],
+    "ts-asr-cuda-ctc vs ts-asr-cuda-ctc": [
+     68,
+     1086,
+     1086
+    ]
+   },
+   "lsmix-2 oracle": {
+    "no-token-arrays vs ts-asr-compact-ctc vs ts-asr-cuda-ctc": [
+     4,
+     0,
+     0
+    ],
+    "ts-asr-cuda-ctc vs ts-asr-cuda-ctc": [
+     78,
+     2492,
+     2492
+    ]
+   }
+  }
+ },
+ "method": "CPU only. No inference was run. Stored outputs, logs, configurations and source trees were read; the unmodified official utils/score.py was run on copies of stored hypotheses; five Libri2Mix mixtures were rendered on CPU.",
+ "model": "dicow",
+ "pinned_commit_file_sha256": {
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:README.md": "f15a0dec27fe473b84b45cc33a660bb4b28378f84e9720b7bb3a16229beeabf7",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:configs/base.yaml": "e3619644dc00e8c8aeee016004442b18a669c96b57ac26148a7831e4f6727b7a",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:configs/decode/dicow_v3_beam_joint.yaml": "e0f6dee4155505f93dc2454a99b3cecb196171aae2f9edf78746d5de2905bf95",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:configs/decode/dicow_v3_beam_joint_diar.yaml": "acdbfd2353d56413a68410a093f4fe4c6e58bb892137c19f77bfba5ed5ccf979",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:configs/decode/dicow_v3_greedy.yaml": "8c63240084d9e0ac10a9846e266205e787f3ed4041fd02db9f0abe08e4c33188",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:requirements.txt": "34fcc083850106cbc3f93c714f7d3fa885405145d24d9ea5c0988af9cf51ad2e",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:scripts/create_emma_submission_dicow.sh": "3e399df1af115df1b321618f0e306f2389f00ca8791c0f3f3bf3af3ae3320d8a",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:scripts/diarize.sh": "2156d7b6b0752ed850bb94dba14b1f46afe7b3c29c255013729dd757a2f75c1d",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:scripts/submit_slurm.sh": "db2024abac72e7f794e73c477efbe3de9f41c850bec75575c461f205e500a9a0",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/data/local_datasets.py": "bea6727cbeff705a0c84b5910949ed6ebcc41b77a5e4151cf1fe45a456fcb4a2",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/models/containers.py": "e5fb6b7330fc276e469b8e10877445e41d623d314cfe67743ac0f155659bacc0",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/models/dicow/decoding.py": "b713399e01804690b84eea5e4cd58d5c475d8da4217835478a364bff15243f46",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/models/dicow/generation.py": "48f09007d47b0d992ae90347d66d5e6d2a27d0dcc73dd8774ffd2fd3d322fd0a",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/train.py": "0db38d7a88e30a42a4d99921e8a360551fca557edcf7abd9445fd5f93f8bb360",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/txt_norm/__init__.py": "b4da679e3e98fb6242a473b1ee8e8eeb480cbdea8d941fd7329f01f19041d838",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/txt_norm/english.py": "74e687468dd5c78149eab5a2a9f5f2ce54a6b73b8fa4da78e205f516d05afa8f",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/utils/evaluation.py": "e4658376a26e69354228509238fb53698f615e14ed051f8b05dd3cc6980d56cd",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/utils/general.py": "73937b39d64891eb66f63a25ef9dbe672d306e3d991499f33d5a62abac8e7151",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/utils/trainers.py": "45bd00b24d8728e7a7f29796f82dca9f2429d6949af30fcdcdb179f68230fbe7",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/utils/wer.py": "7a017f1778785912214df61776a35093510ea7d10472ec10db73d29712606456",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:src/utils/wer_utils.py": "fccb72c1329d101f7e56bbcbf5badde54f112a16ac2ac4b7bbb94c4eabdc5010",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:utils/diarizen_diar.py": "17743ba964136d94457d24ce2289a59fa527263665fb113c964c40facf64c98c",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:utils/prepare_diar_cutset_from_rttm_dir.py": "29a047eff7a4429a4fa996691e774e2a60643aa571bfa5ee739e2c95fee00b8b",
+  "TS-ASR-Whisper@4f100c039dd14e4a329afb9e5159eba70bd634aa:utils/score.py": "0ca280cc3065c6d8cd946ca483930f9df2e2e050a9334e04cd5f4748e2db5988"
+ },
+ "q1": {
+  "diarization_command": [
+   {
+    "evidence": "TS-ASR-Whisper@4f100c0:scripts/diarize.sh:27,35-46,69-70,88-110; utils/diarizen_diar.py:43-58,90",
+    "kind": "FACT",
+    "statement": "DiariZen turns: scripts/diarize.sh uses BUT-FIT/diarizen-wavlm-large-s80-md through utils/diarizen_diar.py, converts RTTM with utils/prepare_diar_cutset_from_rttm_dir.py, and for the seven mixture sets additionally writes <name>_aligned.jsonl.gz."
+   },
+   {
+    "evidence": "TS-ASR-Whisper@4f100c0:configs/decode/dicow_v3_beam_joint_diar.yaml:15-18 against scripts/diarize.sh:69-70",
+    "kind": "FACT",
+    "statement": "The diarization cutsets named by the _diar configuration (for example librimix_cutset_libri2mix_test-clean_aligned_noisy_external_enrollment.jsonl.gz) are not the names diarize.sh writes (<name>.jsonl.gz, <name>_aligned.jsonl.gz) and are not published."
+   }
+  ],
+  "inference_command": [
+   {
+    "evidence": "TS-ASR-Whisper@4f100c0:README.md:143-155",
+    "kind": "FACT",
+    "statement": "The README gives one decode example and it is the greedy configuration: \"sbatch ./scripts/training/submit_slurm.sh +decode=dicow_v3_greedy\" (\"To run locally, simply omit the sbatch prefix\")."
+   },
+   {
+    "evidence": "TS-ASR-Whisper@4f100c0:scripts/submit_slurm.sh:7,20,34",
+    "kind": "FACT",
+    "statement": "The launcher named in the README does not exist at the pin under scripts/training/; the file is scripts/submit_slurm.sh. It requests 8 GPUs and runs \"torchrun --standalone --nnodes=1 --nproc-per-node=8 ${SRC_ROOT}/src/main.py $@\" with OMP_NUM_THREADS=16."
+   },
+   {
+    "evidence": ".artifacts/docs/dicow.txt:198-201 (arXiv 2601.19194v1); grep for beam|greedy returns nothing",
+    "kind": "FACT",
+    "statement": "Neither the README nor the paper names the decode configuration of Table 1. The paper text contains no \"beam\", \"greedy\" or CTC weight; it says the results \"follow the evaluation protocol of the EMMA MT-ASR Benchmark\"."
+   },
+   {
+    "evidence": "TS-ASR-Whisper@4f100c0:configs/decode/dicow_v3_beam_joint.yaml:8-13; dicow_v3_greedy.yaml:8-35; base.yaml:30,49-51,74; dicow_v3_beam_joint_diar.yaml:7-21",
+    "kind": "FACT",
+    "statement": "The release has three DiCoW v3 decode configurations. dicow_v3_beam_joint sets generation_num_beams 5, per_device_eval_batch_size 2, decoding_ctc_weight 0.2, length_penalty 0.1 and inherits dicow_v3_greedy (whisper_model BUT-FIT/DiCoW_v3_3, ten eval cutsets, decode_only, eval_metrics_list [tcp_wer, cp_wer], dataloader_num_workers 2, save_visualizations true) and base.yaml (bf16 true, bf16_full_eval true, use_flash_attention true, generation_max_length 445, eval_text_norm whisper_nsf). dicow_v3_beam_joint_diar adds use_diar true and eval_diar_cutsets under MANIFEST_DIR_DIAR."
+   },
+   {
+    "evidence": "TS-ASR-Whisper@4f100c0:scripts/create_emma_submission_dicow.sh:89-97,106",
+    "kind": "FACT",
+    "statement": "The leaderboard submission script writes the same decode values (beams 5, eval batch 2, CTC weight 0.2, length penalty 0.1, use_diar true) and runs a single process: python \"$SRC_ROOT/src/main.py\" \"+decode=${CONFIG_NAME}\"."
+   },
+   {
+    "evidence": "master_evaluation.csv rows dicow-5221ea8d47ec0ec2 .. dicow-a4dbe262a81497be; scratch progress-final.json",
+    "kind": "HYPOTHESIS",
+    "statement": "Table 1 was produced with +decode=dicow_v3_beam_joint (oracle) and +decode=dicow_v3_beam_joint_diar (DiariZen). Support: eight conditions decoded with these configurations land within 0.07 of the table. The release offers no statement that decides it."
+   }
+  ],
+  "scoring_command": [
+   {
+    "evidence": "TS-ASR-Whisper@4f100c0:src/train.py:261-262; src/utils/evaluation.py:191-214,239-288 (collar=5 at 282); src/utils/wer.py:30-31; src/utils/wer_utils.py:167-173; configs/base.yaml:30; src/txt_norm/__init__.py:17-18",
+    "kind": "FACT",
+    "statement": "There is no separate scoring step in the release flow: decoding scores in-process. train.py calls do_eval, compute_longform_metrics writes ref.json and tcp_wer_hyp.json per session, calls meeteval.wer.tcpwer with collar 5, and aggregates as sum of errors over sum of reference words. Text normaliser: whisper_nsf (CHiME-8/NOTSOFAR English normaliser)."
+   },
+   {
+    "evidence": "TS-ASR-Whisper@4f100c0:utils/score.py:17-66",
+    "kind": "FACT",
+    "statement": "A standalone official scorer exists: python utils/score.py --predictions_dir <.../wer> --metrics_list tcp_wer --collar 5."
+   }
+  ]
+ },
+ "q2": {
+  "arguments": [
+   {
+    "argument": "+decode",
+    "change": "none",
+    "equivalence": "not needed",
+    "official": "dicow_v3_beam_joint / dicow_v3_beam_joint_diar (hypothesis for Table 1, see q1)",
+    "ours": "same"
+   },
+   {
+    "argument": "generation_num_beams / decoding_ctc_weight / length_penalty / per_device_eval_batch_size / bf16 / bf16_full_eval / generation_max_length / eval_text_norm / condition_on_prev",
+    "change": "none",
+    "equivalence": "not needed",
+    "official": "5 / 0.2 / 0.1 / 2 / true / true / 445 / whisper_nsf / false",
+    "ours": "5 / 0.2 / 0.1 / 2 / true / true / 445 / whisper_nsf / false (stored config.yaml lines 47-53,67,77-78,37)"
+   },
+   {
+    "argument": "model.whisper_model",
+    "change": "changed",
+    "equivalence": "model.safetensors sha256 73dee457... equals the hub LFS oid today (q4)",
+    "official": "\"BUT-FIT/DiCoW_v3_3\" (hub id, no revision pinned)",
+    "ours": "local snapshot .artifacts/models/dicow of revision c34b64d9a9c5 with HF_HUB_OFFLINE=1",
+    "why": "offline, pinned weights"
+   },
+   {
+    "argument": "data.eval_cutsets",
+    "change": "changed",
+    "equivalence": "evidence/inputs/dicow-group-size-pilot.json: 256 LibriSpeechMix-2 recordings decoded as one group against the stored 32-recording groups: 256/256 speaker batches with identical input tensor hashes, generation settings, labels and tokens. tools/dicow_runs.py:268-269 asserts that the pairs of all groups equal the pairs of the whole manifest.",
+    "official": "ten complete manifests in one run",
+    "ours": "one file per group: at most 32 recordings (one meeting for AMI/NOTSOFAR) cut from one manifest in manifest order, closed only where the number of target speakers is even",
+    "why": "16 GB GPU, resumable groups"
+   },
+   {
+    "argument": "data.dev_cutsets",
+    "change": "changed",
+    "equivalence": "src/train.py:261-262 evaluates eval_datasets only",
+    "official": "NOTSOFAR dev manifest (base.yaml:26)",
+    "ours": "the group file",
+    "why": "the dev set is loaded but never evaluated in decode-only mode"
+   },
+   {
+    "argument": "data.eval_diar_cutsets (DiariZen conditions)",
+    "change": "changed",
+    "equivalence": "cannot be compared with the authors' cutsets",
+    "official": "author files under MANIFEST_DIR_DIAR, not published",
+    "ours": "our DiariZen RTTMs converted by the official utils/prepare_diar_cutset_from_rttm_dir.py, predicted speaker ids, one file per group",
+    "why": "the author files are not available"
+   },
+   {
+    "argument": "training.save_visualizations",
+    "change": "changed",
+    "equivalence": "src/utils/wer.py:154-155: the flag gates save_wer_visualization only",
+    "official": "true (dicow_v3_greedy.yaml:30)",
+    "ours": "false",
+    "why": "skips the HTML alignment pages"
+   },
+   {
+    "argument": "training.do_train",
+    "change": "added",
+    "equivalence": "src/train.py:258: decode_only alone skips training",
+    "official": "not set (base.yaml:90 true)",
+    "ours": "false",
+    "why": "explicit"
+   },
+   {
+    "argument": "training.decode_only",
+    "change": "none",
+    "equivalence": "not needed",
+    "official": "true (dicow_v3_greedy.yaml:24)",
+    "ours": "true"
+   },
+   {
+    "argument": "launcher / processes",
+    "change": "changed",
+    "equivalence": "not compared with a multi-process run. With batch size 2 per process the 8-process run forms the same consecutive pairs; only a final unpaired sample is completed from the start of the dataset (accelerate even_batches; src/utils/evaluation.py:262-264 skips such duplicates).",
+    "official": "torchrun, 8 processes on 8 GPUs (scripts/submit_slurm.sh:7,34); the leaderboard script uses one python process",
+    "ours": "one python process on one RTX 5080 (16 GB), sometimes two memory-bounded decodes on the same GPU",
+    "why": "one GPU"
+   },
+   {
+    "argument": "source tree",
+    "change": "changed",
+    "equivalence": "see q3 and q6",
+    "official": "pinned commit, unmodified",
+    "ours": "ts-asr-cuda-ctc (three files modified); some scored groups ts-asr-compact-ctc or the patched ts-asr tree",
+    "why": "memory and speed of the CTC prefix scorer"
+   },
+   {
+    "argument": "packages",
+    "change": "changed",
+    "equivalence": "never compared: no DiCoW decode exists on torch 2.7.0",
+    "official": "torch==2.7.0, torchaudio==2.7.0, Python 3.11, optional flash-attn==2.7.2.post1 (requirements.txt:19-20; README.md:60,80)",
+    "ours": "torch 2.8.0, torchaudio 2.8.0, Python 3.12.3, flash-attn not installed, triton 3.4.0 added; all other pinned packages equal",
+    "why": "not documented in the project"
+   },
+   {
+    "argument": "attention kernel",
+    "change": "changed (hardware)",
+    "equivalence": "not comparable on this GPU",
+    "official": "flash_attention_2 when the GPU is SM 8.x or 9.0 and use_flash_attention is true (src/train.py:42; src/models/containers.py:8-16,26)",
+    "ours": "transformers default (SDPA): flash-attn is not installed in either environment and the runs completed, so flash_attention_2 was not requested",
+    "why": "RTX 5080"
+   },
+   {
+    "argument": "environment variables",
+    "change": "changed",
+    "equivalence": "not compared; no model arithmetic depends on them on GPU",
+    "official": "OMP_NUM_THREADS=16, HF_HUB_OFFLINE=0, wandb online",
+    "ours": "OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, TOKENIZERS_PARALLELISM=false, HF_HUB_OFFLINE=1, WANDB_MODE=disabled",
+    "why": "host limits"
+   }
+  ],
+  "batching": [
+   {
+    "evidence": "TS-ASR-Whisper@4f100c0:src/data/local_datasets.py:113-118,153-160,492-501; configs/decode/dicow_v3_beam_joint.yaml:9; transformers 4.55.0 trainer.py:1068-1087, training_args.py:2166-2176",
+    "kind": "FACT",
+    "statement": "\"Two target speakers per batch in manifest order\" is what the released configuration produces in one process: the evaluation dataset enumerates cuts in manifest order and the sorted speakers of each cut, the Trainer uses a sequential sampler (group_by_length false) and eval batch size = per_device_eval_batch_size x max(1, n_gpu) = 2."
+   },
+   {
+    "evidence": ".artifacts/src/lhotse-butf/lhotse/recipes/librimix.py:433-443; evidence/inputs/dicow-librispeechmix-preparation-order.json",
+    "kind": "FACT",
+    "statement": "The manifest order itself is not reproducible from the release: the official preparation appends results in thread-completion order. Two runs of the official LibriSpeechMix preparation gave 1196 of 2620 identical cut positions and 602 of 1310 identical pairs (1 speaker)."
+   },
+   {
+    "evidence": "evidence/inputs/dicow-independent-ami-order-effect.json; scratch legacy-vs-native.json",
+    "kind": "FACT",
+    "statement": "Pair membership changes tokens slightly: the same 16 AMI IHM meetings decoded with other pairs differ in 7 hypothesis files, 9877 against 9871 errors of 89875 words (0.007 points)."
+   },
+   {
+    "evidence": "TS-ASR-Whisper@4f100c0:scripts/submit_slurm.sh:34 against scripts/create_emma_submission_dicow.sh:106",
+    "kind": "HYPOTHESIS",
+    "statement": "The authors used 8 processes with 2 samples each. If they ran \"python src/main.py\" on a multi-GPU node instead, the batch would be 2 x n_gpu samples. Not decidable from the release."
+   }
+  ],
+  "both_installations": {
+   "evidence": ".artifacts/outputs/dicow-lsmix-2-diar-direct-ctc-native/group-00000 and dicow-independent-lsmix-2-diar-direct-native/group-00000 (.hydra/config.yaml diff empty); importlib.metadata in both environments",
+   "kind": "FACT",
+   "statement": "Installation A (env/dicow-paper) and B (env/dicow-independent) store the same overrides; the resolved config.yaml of the same group is identical after path normalisation, and both run torch 2.8.0, transformers 4.55.0, lhotse 1.28.0, meeteval 0.4.2, accelerate 1.8.1, Python 3.12.3."
+  },
+  "stored_command": {
+   "evidence": "recipes/dicow_paper.sh:20-27,39-49,64-70,97-109; .artifacts/outputs/dicow-libri2-both-oracle-ctc-native/group-00000/attempt-001/{command.json,decode/runtime.json,decode/outputs/2026-11-27/05-49-08/.hydra/{overrides.yaml,config.yaml}}",
+   "kind": "FACT",
+   "statement": "Every scored group stores command.json = [\"bash\", recipes/dicow_paper.sh, <group reference.jsonl.gz>, <attempt>/decode (, <group diarization.jsonl.gz>)]. dicow_paper.sh ends in: python3 recipes/scheduled_gpu.py <env python> [recipes/dicow_bounded_gpu.py] recipes/dicow_batch_checkpoints.py recipes/dicow_cached_eval.py <source tree>/src/main.py +decode=<config> model.whisper_model=<root>/models/dicow data.dev_cutsets=[ref] data.eval_cutsets=[ref] training.save_visualizations=false training.do_train=false training.decode_only=true (data.dev_diar_cutsets=[hyp] data.eval_diar_cutsets=[hyp])."
+  }
+ },
+ "q3": {
+  "a_git_state": {
+   "head": "all three trees are at 4f100c039dd14e4a329afb9e5159eba70bd634aa, which is upstream main today",
+   "kind": "FACT",
+   "saved_diffs": "scratch gitdiff-ts-asr.patch, gitdiff-ts-asr-compact-ctc.patch, gitdiff-ts-asr-cuda-ctc.patch",
+   "ts_asr": {
+    "diffstat": "2 files, 7 insertions, 6 deletions",
+    "hunks": [
+     "decoding.py @@ -321,10 +321,9 CTCRescorerLogitsProcessor.__call__: the permute/scatter/repeat write of the new CTC states into tmp_ctc_states is replaced by an indexed assignment tmp_ctc_states[active_rows[:, None], ids_to_score[to_be_decoded]] = ctc_states_local.permute(0, 3, 1, 2) (patches/dicow-ctc-state-memory.patch)",
+     "train.py @@ -206,9 +206,11 ModelTrainer.train: the training cutsets and training dataset are built only when decode_only is false (patches/dicow-decode-only.patch)"
+    ],
+    "status": [
+     " M src/models/dicow/decoding.py",
+     " M src/train.py"
+    ]
+   },
+   "ts_asr_compact_ctc": {
+    "diffstat": "3 files, 14 insertions, 21 deletions",
+    "hunks": [
+     "the two ts-asr hunks",
+     "decoding.py @@ -25,13 +25,8 CTCPrefixScore.__init__: the preallocated r and xs work tensors (batch x frames x 2 x vocabulary) are dropped",
+     "decoding.py @@ -43,16 +38,11 CTCPrefixScore._resize_tensors: r is allocated at (samples, frames, 2, candidates) and filled with logzero; xs is no longer pre-filled (it is assigned by gather in __call__ before use)",
+     "generation.py @@ -248,6 +248,8 _get_logits_processor: self.ctc_rescorer = None before the new scorer is built (it is reassigned 6 lines later)"
+    ],
+    "status": [
+     " M src/models/dicow/decoding.py",
+     " M src/models/dicow/generation.py",
+     " M src/train.py"
+    ]
+   },
+   "ts_asr_cuda_ctc": {
+    "diffstat": "3 files, 23 insertions, 21 deletions",
+    "hunks": [
+     "the compact hunks",
+     "decoding.py @@ -96,6 +86,13 and @@ -106,6 +103,8 CTCPrefixScore._compute_log_psi: on CUDA the per-frame Python loop over r[:, t, 0] and r[:, t, 1] is replaced by dicow_ctc_recurrence.advance (Triton kernel, recipes/dicow_ctc_recurrence.py:14-47); the original loop runs afterwards only for the first DICOW_CHECK_CTC_STATES calls and is compared with torch.equal"
+    ],
+    "status": [
+     " M src/models/dicow/decoding.py",
+     " M src/models/dicow/generation.py",
+     " M src/train.py"
+    ]
+   }
+  },
+  "b_trees_used_by_scored_runs": {
+   "evidence": "scratch runtime-survey.json (every runtime.json under .artifacts/outputs/dicow*); recipes/dicow_paper.sh:39-49",
+   "kind": "FACT",
+   "statement": "No scored group was decoded with the pinned decoding.py (sha256 b713399e...); an untouched export of the commit (src/ts-asr-pristine-4f100c039dd1, 82 files equal to the commit blobs, created 2026-11-28 12:48) has decoded one control only. Completed groups of the scored folders: cuda tree for most; compact tree for 14 (A) and 11 (B) LibriSpeechMix-1 oracle groups, 4 LibriSpeechMix-2 oracle groups (A) and the 14-meeting AMI IHM oracle group of B; the patched ts-asr tree (runtime.json without source field, decoded 2026-11-26 09:16-16:58, after the scatter change of 00:48 and before the compact tree of 19:48) for AMI EN2002a and EN2002b in the SDM oracle run of A and the IHM oracle runs of A and B. All 12 non-passing conditions have cuda-tree groups only."
+  },
+  "c_wrappers": [
+   {
+    "evidence_of_equivalence": "argument table in q2",
+    "replaces": "scripts/submit_slurm.sh",
+    "why": "single GPU, offline, records runtime.json",
+    "wrapper": "recipes/dicow_paper.sh"
+   },
+   {
+    "evidence_of_equivalence": "evidence/inputs/dicow-group-size-pilot.json (256 recordings, tokens identical); official utils/score.py on all sessions of two conditions gives the stored totals (q5)",
+    "replaces": "one run over the whole manifest",
+    "why": "bounded groups with resumption; aggregates the per-session rows with the official aggregate_wer_metrics (dicow_batches.py:172-181)",
+    "wrapper": "recipes/dicow_batches.py + tools/native_speaker_batches.py"
+   },
+   {
+    "evidence_of_equivalence": "no arithmetic",
+    "replaces": "nothing (lock handling, then execvp)",
+    "why": "GPU lease",
+    "wrapper": "recipes/scheduled_gpu.py"
+   },
+   {
+    "evidence_of_equivalence": "no arithmetic; evidence/inputs/dicow-compact-ctc-pilots.json runs carry the limit",
+    "replaces": "nothing (torch.cuda.set_per_process_memory_fraction, then runpy)",
+    "why": "two decodes on one GPU",
+    "wrapper": "recipes/dicow_bounded_gpu.py"
+   },
+   {
+    "evidence_of_equivalence": "evidence/inputs/dicow-batch-checkpoint-pilot.json: one 30 s AMI cut, 2 batches, raw against resumed run, token archives and hypothesis files identical",
+    "replaces": "wraps CustomTrainer.prediction_step: stores tokens and labels per batch and returns stored tokens when a group is resumed",
+    "why": "resume after reboot",
+    "wrapper": "recipes/dicow_batch_checkpoints.py"
+   },
+   {
+    "evidence_of_equivalence": "evidence/inputs/dicow-feature-cache-inputs.json: 7 recordings (1 AMI cut, 2 each of LibriSpeechMix 1/2/3), 15 samples, hashes of features, STNO mask, attention mask, labels equal; evidence/inputs/dicow-feature-cache-decode.json: the 30 s AMI cut decoded with and without the cache, hypothesis files identical",
+    "replaces": "LhotseLongFormDataset.get_features: reuses the features of a cut for its next speaker",
+    "why": "speed",
+    "wrapper": "recipes/dicow_cached_eval.py"
+   },
+   {
+    "evidence_of_equivalence": "evidence/inputs/dicow-ctc-recurrence-control.json: 4 synthetic cases bitwise equal; evidence/inputs/dicow-cuda-ctc-raw-pilots.json: first 5 kernel calls of 2 pilots bitwise equal to the original loop, token archives of 3 batches identical to the compact tree. In the scored runs no call was checked: at 12:58 KST 694 completed groups, 1,565,125 kernel calls, 0 checks (ctc-recurrence.json \"checks\": []).",
+    "replaces": "the frame loop of CTCPrefixScore._compute_log_psi (decoding.py:99-107 at the pin)",
+    "why": "speed (5.96 s to 0.78 s per request on LibriSpeechMix-1)",
+    "wrapper": "recipes/dicow_ctc_recurrence.py"
+   }
+  ],
+  "conditions_without_comparison_against_the_pinned_tree": {
+   "consequence": "The eight Strict PASS rows were decoded by modified source trees. Direct comparisons with unmodified pinned code cover 111 reference words of AMI (decoding.py only) and 1328 words of Libri2Mix both (whole tree); for the PASS datasets themselves the rest is a chain through the patched trees.",
+   "kind": "FACT",
+   "long_meetings": "AMI and NOTSOFAR: the pinned decoding.py was compared on one 30-second AMI excerpt only (111 words). The one attempt on a complete meeting with the pinned file ran out of GPU memory in pinned line 325 while two other processes held 5.2 GiB. Four of the eight PASS rows are AMI.",
+   "noisy_librimix": "Libri2Mix both: compared with the untouched pinned tree on 32 recordings (1328 words), hypothesis files byte-identical. This is the only comparison of the production path with a fully unmodified tree.",
+   "notsofar": "12 sessions decoded once by the cuda tree; no comparison.",
+   "other_librimix": "Libri2Mix clean, Libri3Mix both and clean: no comparison of any kind yet.",
+   "short_mixtures": "LibriSpeechMix 1/2/3: no decode with the pinned decoding.py exists. Compact against cuda only (2 + 96 + 128 recordings). Four of the eight PASS rows are LibriSpeechMix."
+  },
+  "d_own_implementations": [
+   {
+    "compared": "not with the official driver on the same mixtures",
+    "difference": "direct constructor on the local snapshot, inference batch_size forced to 4, one worker process; same cut.save_audio rendering",
+    "official": "utils/diarizen_diar.py + DiariZenPipeline.from_pretrained(\"BUT-FIT/diarizen-wavlm-large-s80-md\")",
+    "ours": "recipes/dicow_mixture_masks.py (DiariZen on the mixtures)"
+   },
+   {
+    "compared": "the official script is the implementation",
+    "difference": "calls the official script unchanged; no alignment step for scored runs",
+    "official": "utils/prepare_diar_cutset_from_rttm_dir.py",
+    "ours": "recipes/dicow_diar_manifest.py"
+   },
+   {
+    "compared": "q5",
+    "difference": "imports the official function",
+    "official": "src/utils/wer_utils.py aggregate_wer_metrics",
+    "ours": "recipes/dicow_batches.py aggregation"
+   },
+   {
+    "compared": "q5",
+    "difference": "official code runs inside the decode; git diff of src/utils, src/txt_norm, src/data, utils, configs, scripts, requirements.txt is empty in all three trees",
+    "official": "scorer (meeteval 0.4.2), text normaliser, reference construction",
+    "ours": "none"
+   },
+   {
+    "compared": "all 3000 Libri2Mix-both mixtures against the official LibriMix generator in memory: equal lengths, 2463 bit-identical, 537 within one PCM16 step (libri2mix_both); references equal the official leaderboard references for all ten sets (evidence/inputs/dicow-mixture-emma-references.json, dicow-reference-comparison.json)",
+    "difference": "calls the recipe function _process_metadata_file directly; WHAM tt noise read from lossless copies",
+    "official": "mt-asr-data-prep@276833f dataset_scripts/prepare_librimix.sh -> lhotse prepare librimix (fork@7d6fc89)",
+    "ours": "tools/prepare_dicow_mixtures.py (driver for the LibriMix manifests)"
+   }
+  ],
+  "pilots_per_difference": [
+   {
+    "compared_with": "the unmodified pinned tree",
+    "difference": "all differences together: untouched commit export, no wrapper, no feature cache, no allocator limit, against the production path (cuda tree + wrappers)",
+    "evidence": "evidence/inputs/dicow-official-tree-libri2-both-pilot.json (written 12:52 by tools/dicow_official_tree_check.py); re-verified in this audit: tree blobs and all 96 files compared; .artifacts/outputs/dicow-official-tree-libri2-both-pilot/attempt-002",
+    "level": "ref.json, tcp_wer_hyp.json and tc_orc_wer_hyp.json byte-identical for 32 of 32 recordings; 121 errors both",
+    "scope": "the first 32 Libri2Mix-both recordings (group-00000): 64 target speakers, 32 batches, 1328 reference words; same environment A, torch 2.8.0, same GPU, one process"
+   },
+   {
+    "compared_with": "nothing: every run on this machine has it",
+    "difference": "decode-only change in train.py",
+    "scope": "only affects which datasets are built before decoding"
+   },
+   {
+    "compared_with": "pinned decoding.py",
+    "difference": "scatter change (pinned decoding.py -> ts-asr tree)",
+    "evidence": "evidence/inputs/dicow-ctc-pilot.json; .artifacts/outputs/dicow-paper-pilot-3 (2026-11-25 23:37) against dicow-paper-ctc-fixed-pilot (2026-11-26 01:17). That the earlier run used the pinned file follows from its modification time (2026-11-26 00:48:30) and from the traceback of the run started 23:40, which fails in pinned line 325 (.artifacts/outputs/dicow-ami-sdm-oracle/sdm_EN2002a-0/decode.log:470-478); no hash was recorded",
+    "level": "hypothesis JSON byte-identical (words and segment times); tcpWER 32/111 both",
+    "scope": "ONE 30-second AMI SDM cut (sdm_EN2002a-0), 3 target speakers, 2 batches, 111 reference words"
+   },
+   {
+    "compared_with": "ts-asr tree with the scatter change",
+    "difference": "work-tensor allocation and scorer release (ts-asr tree -> compact tree)",
+    "evidence": "evidence/inputs/dicow-compact-ctc-pilots.json; evidence/inputs/dicow-ctc-prefix-states.json",
+    "level": "hypothesis JSON byte-identical; unit states bitwise",
+    "scope": "the same 30-second AMI cut; CPU and CUDA unit comparison of scores and states for 3 candidate sets"
+   },
+   {
+    "compared_with": "compact tree",
+    "difference": "CUDA recurrence (compact tree -> cuda tree)",
+    "evidence": "evidence/inputs/dicow-cuda-ctc-raw-pilots.json; scratch cross-impl-final.json",
+    "level": "pilot: token archives identical and first 5 CTC states bitwise; cross-installation: hypothesis JSON byte-identical for all 238 recordings",
+    "scope": "the 30-second AMI cut (2 batches) and the first 2 LibriSpeechMix-1 recordings (1 batch); plus, found in this audit from stored outputs of the two installations: 14 complete AMI IHM meetings (75,760 words), 96 LibriSpeechMix-1 and 128 LibriSpeechMix-2 recordings decoded by the compact tree in one installation and the cuda tree in the other"
+   },
+   {
+    "compared_with": "ts-asr tree with the scatter change (by date)",
+    "difference": "patched ts-asr tree against cuda tree",
+    "evidence": "scratch cross-impl-final.json",
+    "level": "hypothesis JSON byte-identical",
+    "scope": "2 complete AMI SDM meetings (EN2002a, EN2002b; 14,115 words): installation A legacy groups against installation B cuda groups"
+   }
+  ]
+ },
+ "q4": [
+  {
+   "evidence": "locks/hub.json; scratch dl-hfapi/model-info.json (https://huggingface.co/api/models/BUT-FIT/DiCoW_v3_3?blobs=true); sha256sum .artifacts/models/dicow/model.safetensors",
+   "kind": "FACT",
+   "statement": "locks/hub.json: BUT-FIT/DiCoW_v3_3 revision c34b64d9a9c5148c65fd355bb188d60343a6b44f, model.safetensors sha256 73dee45746bb4a6e5e99d8553f582a70b21b6f1499dea68433d6a7178eb4183b. Hugging Face API on 2026-11-28: sha c34b64d9..., model.safetensors lfs.sha256 73dee457..., lastModified 2026-01-30. The local file hashes to the same value."
+  },
+  {
+   "evidence": "gh api repos/BUTSpeechFIT/TS-ASR-Whisper/commits and /branches; git rev-parse HEAD:src/models/dicow/<file>; git hash-object .artifacts/models/dicow/<file>",
+   "kind": "FACT",
+   "statement": "locks/sources.json: TS-ASR-Whisper 4f100c039dd1 (2026-02-05) equals upstream main today. The model code blobs on the hub (decoding.py b1015ac0, modeling_dicow.py, encoder.py, FDDT.py, layers.py, config.py, utils.py) equal the pinned repository blobs; generation.py differs (hub c8edc0c9, repository 252adcac after pull request 11). The runs load the repository classes, not the hub code."
+  },
+  {
+   "evidence": "TS-ASR-Whisper@4f100c0:configs/decode/dicow_v3_greedy.yaml:8; .artifacts/models/dicow/README.md:94-101; .artifacts/docs/dicow.txt:229-243",
+   "kind": "FACT",
+   "statement": "The release names this checkpoint for the DiCoW v3.3 row: configs/decode/dicow_v3_greedy.yaml:8 and the model card, whose DiariZen numbers (Libri2Mix both 9.7, LibriSpeechMix-2 3.1, NOTSOFAR 26.6) are the Table 1 values."
+  },
+  {
+   "evidence": "hub lastModified 2026-01-30 against arXiv v1 2026-01-27",
+   "kind": "HYPOTHESIS",
+   "statement": "The hub file is bit-identical to the weights evaluated for the table. The hub revision is dated three days after arXiv v1 and the release does not state it."
+  }
+ ],
+ "q5": [
+  {
+   "evidence": "scratch official-score/<run>/score.log and wer/all_session_wer.csv; .artifacts/outputs/<run>/score.json",
+   "kind": "FACT",
+   "statement": "The unmodified official standalone scorer (utils/score.py --metrics_list tcp_wer cp_wer --collar 5, pinned tree, meeteval 0.4.2, CPU) on copies of all stored ref.json/tcp_wer_hyp.json of two scored conditions returns the stored totals: AMI SDM oracle 12969/89875 = 14.4300 % (published 14.5); LibriSpeechMix-2 oracle 2278/106232 = 2.1444 % (published 2.1)."
+  },
+  {
+   "evidence": "TS-ASR-Whisper@4f100c0:src/utils/evaluation.py:191-214; evidence/inputs/dicow-mixture-emma-references.json; evidence/inputs/dicow-reference-comparison.json",
+   "kind": "FACT",
+   "statement": "Scorer, normaliser and reference construction are the official files, unmodified, executed inside each decode (git diff empty for src/utils, src/txt_norm, src/data, utils in all three trees). References are written by the official save_session_outputs from the supervisions of the evaluation cutset and equal the official leaderboard references: 0 different sessions of 2620/2620/2620/3000/3000/3000/3000 for the seven mixture sets, 11,589 segments for both AMI sets and 38,662 for NOTSOFAR."
+  },
+  {
+   "evidence": "scratch progress-final.json; libri2mix_both in this file",
+   "kind": "FACT",
+   "statement": "Where the paper number is not obtained, the run is incomplete (12 conditions at 13:07 KST). The largest measured gap is Libri2Mix both oracle: 2300/27695 = 8.3047 % on the first 672 of 3000 recordings against 9.7. The remaining 2328 recordings would have to average 9.97-10.23 % for the final score to fall inside the tolerance. The decoded 672 are the first manifest positions and are longer and less overlapped than the rest (9.59 s against 8.08 s; the prefix scores 6.33 % on the long third and 12.94 % on the short third), so the partial value is biased low and its bootstrap interval does not describe the full set. The audio equals the official generator output."
+  }
+ ],
+ "q6": {
+  "compared": {
+   "answer": "Yes, on two samples. (1) The untouched commit export without any wrapper against the production path on the first 32 Libri2Mix-both recordings (64 target speakers, 1328 words): reference and hypothesis files byte-identical, 121 errors both. (2) The pinned decoding.py (with the decode-only change in train.py) on one 30-second AMI SDM cut: 3 target speakers, 111 words, hypothesis JSON byte-identical. No LibriSpeechMix, Libri3Mix, clean LibriMix or NOTSOFAR input, no DiariZen-conditioned input and no complete meeting has been decoded with unmodified pinned code.",
+   "evidence": "evidence/inputs/dicow-official-tree-libri2-both-pilot.json; evidence/inputs/dicow-ctc-pilot.json; scratch runtime-survey.json",
+   "kind": "FACT"
+  },
+  "smallest_check": {
+   "commands": [
+    "python3 tools/dicow_official_tree_check.py lsmix-3-oracle dicow-lsmix-3-oracle-ctc-native group-00000 --first 32",
+    "python3 tools/dicow_official_tree_check.py lsmix-1-oracle dicow-lsmix-1-oracle-ctc-native group-00000 --first 32",
+    "python3 tools/dicow_official_tree_check.py lsmix-2-diar dicow-lsmix-2-diar-direct-ctc-native group-00000 --first 32",
+    "python3 tools/dicow_official_tree_check.py ami-sdm-oracle dicow-ami-sdm-oracle-ctc-native group-00000 --first 1",
+    "python3 tools/dicow_official_tree_check.py nsf-oracle dicow-nsf-oracle-ctc-native group-00000 --first 1"
+   ],
+   "gpu_minutes": "measured: the Libri2Mix-both control took 97 s wall for 32 recordings (command 12:50:28, log closed 12:52:05) and needs about 12.9 GiB, so the queue waits meanwhile. Three mixture groups: about 5-8 minutes. A complete meeting with the pinned scatter has never finished on this GPU; its duration is unknown.",
+   "kind": "proposal (GPU, not run by this audit)",
+   "samples": "32 LibriSpeechMix-3 and 32 LibriSpeechMix-1 recordings, 32 DiariZen-conditioned LibriSpeechMix-2 recordings, one complete AMI SDM meeting, one NOTSOFAR session",
+   "what_it_does": "tools/dicow_official_tree_check.py (added during this audit by the lead session) decodes the first N recordings of a stored group with src/ts-asr-pristine-4f100c039dd1 under both GPU leases and compares every ref.json and tcp_wer_hyp.json with the stored group"
+  }
+ },
+ "q7": {
+  "applies_to_all": [
+   {
+    "kind": "FACT",
+    "statement": "Verified for all 12: reference text, speakers and times equal the official leaderboard references; decode configuration equals the one of the eight passing conditions (same launcher, same resolved config)."
+   },
+   {
+    "kind": "HYPOTHESIS",
+    "statement": "Secondary type D for any condition that finishes outside the tolerance: torch 2.8.0 instead of the pinned 2.7.0, SDPA instead of flash attention, one RTX 5080 process instead of eight, and a manifest order the authors did not publish. Test: the pinned-tree control of q6 and a torch 2.7.0 environment on the same groups."
+   }
+  ],
+  "changed_during_audit": {
+   "evidence": "scratch cross-impl-final.json, progress-final.json",
+   "kind": "FACT",
+   "statement": "dicow-a4dbe262a81497be (LibriSpeechMix 2, DiariZen) was type H at the start of the audit and became PASS at 13:01: installation B finished, 3281/106232 = 3.0885 % in both (published 3.1), hypothesis files identical for all 2620 recordings."
+  },
+  "status_file_read": "evidence/status-levels.csv as rewritten 2026-11-28 13:01:06 KST: 8 PASS, 12 not passing",
+  "table": [
+   {
+    "condition": "dicow-a2a6e52b97f9fa67",
+    "condition_name": "oracle",
+    "dataset": "NOTSOFAR-1 Small-SDM",
+    "evidence": "A 12 of 160 sessions decoded, B none (progress.json). Reference equals the official leaderboard reference (38,662 segments).",
+    "primary": "A",
+    "secondary": "none",
+    "status": "FACT"
+   },
+   {
+    "condition": "dicow-c345fc3ce0ad1d38",
+    "condition_name": "DiariZen",
+    "dataset": "NOTSOFAR-1 Small-SDM",
+    "evidence": "no output folder in A or B.",
+    "primary": "A",
+    "secondary": "none",
+    "status": "FACT"
+   },
+   {
+    "condition": "dicow-73e1dcef865b2018",
+    "condition_name": "oracle",
+    "dataset": "LibriSpeechMix 3",
+    "evidence": "A 1600 of 2620 at 3.2749 % (bootstrap 95 % 3.07-3.48; published 3.3), B none. Manifest order shows no duration or overlap trend.",
+    "primary": "A",
+    "secondary": "none",
+    "status": "FACT"
+   },
+   {
+    "condition": "dicow-901d053e6d5ee81f",
+    "condition_name": "DiariZen",
+    "dataset": "LibriSpeechMix 3",
+    "evidence": "no output folder.",
+    "primary": "A",
+    "secondary": "none",
+    "status": "FACT"
+   },
+   {
+    "condition": "dicow-3f46530a5d95df49",
+    "condition_name": "oracle",
+    "dataset": "Libri2Mix both",
+    "evidence": "A 672 of 3000 at 8.3047 % (published 9.7), B none. Audio verified equal to the official generator (C excluded for the waveform); the decoded prefix is biased easy. I applies only if the complete run stays outside the tolerance; the test is the complete run.",
+    "primary": "A",
+    "secondary": "I",
+    "status": "FACT (A) / HYPOTHESIS (I)"
+   },
+   {
+    "condition": "dicow-f9f0974e6bce72f6",
+    "condition_name": "DiariZen",
+    "dataset": "Libri2Mix both",
+    "evidence": "no output folder; DiariZen masks being computed.",
+    "primary": "A",
+    "secondary": "none",
+    "status": "FACT"
+   },
+   {
+    "condition": "dicow-a7a95d72f78d4f5a",
+    "condition_name": "oracle",
+    "dataset": "Libri2Mix clean",
+    "evidence": "A 512 of 3000 at 3.4725 % (published 3.8), B none. Same cut order as Libri2Mix both (tools/prepare_dicow_mixtures.py:80-86 asserts identical id order), so the same easy-prefix bias applies.",
+    "primary": "A",
+    "secondary": "none",
+    "status": "FACT"
+   },
+   {
+    "condition": "dicow-04317dcc4363597c",
+    "condition_name": "DiariZen",
+    "dataset": "Libri2Mix clean",
+    "evidence": "no output folder.",
+    "primary": "A",
+    "secondary": "none",
+    "status": "FACT"
+   },
+   {
+    "condition": "dicow-4e412db5c1554a88",
+    "condition_name": "oracle",
+    "dataset": "Libri3Mix both",
+    "evidence": "no output folder.",
+    "primary": "A",
+    "secondary": "none",
+    "status": "FACT"
+   },
+   {
+    "condition": "dicow-c89526e8f05b76e2",
+    "condition_name": "DiariZen",
+    "dataset": "Libri3Mix both",
+    "evidence": "no output folder.",
+    "primary": "A",
+    "secondary": "none",
+    "status": "FACT"
+   },
+   {
+    "condition": "dicow-19881c06dc2cd0e7",
+    "condition_name": "oracle",
+    "dataset": "Libri3Mix clean",
+    "evidence": "no output folder.",
+    "primary": "A",
+    "secondary": "none",
+    "status": "FACT"
+   },
+   {
+    "condition": "dicow-a2ed0fe0cdecc738",
+    "condition_name": "DiariZen",
+    "dataset": "Libri3Mix clean",
+    "evidence": "no output folder.",
+    "primary": "A",
+    "secondary": "none",
+    "status": "FACT"
+   }
+  ]
+ },
+ "supersedes": {
+  "first_version_sha256": "6dd2dfce871bf16a026063314b24add8867a4778dc40fdb6523fa5806ace63c1",
+  "reason": "written 13:10 KST before evidence/inputs/dicow-official-tree-libri2-both-pilot.json (12:52) was found; its q3 and q6 said no unmodified tree had been run",
+  "second_reason": "one q7 secondary type (F for NOTSOFAR DiariZen) withdrawn as inconsistent with the other DiariZen rows; a snapshot time added",
+  "second_version_sha256": "99804461263fd24f8aefac5eb671290798887b32a6a6296d789cebb826360918"
+ }
+}

@@ -289,19 +289,19 @@ LibriSpeechMix 단일 화자 2,620개 전체의 FLAC과 LibriSpeech 배포본 �
 
 | Model | Total | Measured | Independent | Previous PASS | Current PASS | New PASS | Revoked PASS | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| community | 12 | 8 | 7 | 3 | 3 | 0 | 0 | PARTIALLY_REPRODUCED |
-| diarizen | 16 | 14 | 12 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
-| dicow | 20 | 4 | 4 | 1 | 4 | 3 | 0 | PARTIALLY_REPRODUCED |
-| nemotron | 32 | 24 | 24 | 8 | 8 | 0 | 0 | PARTIALLY_REPRODUCED |
-| lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
+| community | 12 | 8 | 8 | 3 | 7 | 4 | 0 | PARTIALLY_REPRODUCED |
+| diarizen | 16 | 14 | 14 | 8 | 13 | 5 | 0 | PARTIALLY_REPRODUCED |
+| dicow | 20 | 13 | 12 | 1 | 12 | 11 | 0 | PARTIALLY_REPRODUCED |
+| nemotron | 32 | 24 | 17 | 8 | 11 | 4 | 1 | PARTIALLY_REPRODUCED |
+| lseend | 17 | 4 | 4 | 0 | 3 | 3 | 0 | PARTIALLY_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| spatex | 12 | 5 | 3 | 0 | 0 | 0 | 0 | BLOCKED |
-| dixtral | 10 | 2 | 1 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
+| spatex | 12 | 6 | 3 | 0 | 0 | 0 | 0 | BLOCKED |
+| dixtral | 10 | 6 | 3 | 0 | 3 | 3 | 0 | PARTIALLY_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 64 | 57 | 20 | 23 | 3 | 0 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 78 | 63 | 20 | 49 | 30 | 1 | 전체 조건 통과 모델 0/10 |
 
-엄격한 통과율은 15.44%다. ArrayDPS를 제외한 9종은 23/131(17.56%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 0개다.
+엄격한 통과율은 32.89%다. ArrayDPS를 제외한 9종은 49/131(37.40%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 9개다.
 
 <!-- condition comparison ends -->
 
@@ -413,3 +413,62 @@ ISCA 최종 논문의 Table 3 여섯 cpWER와 Table 4 원거리 네 지표를 �
 M2MeT 배포 커밋 `692a034fd510f1720f547c2c91e0fbadc9c24bf2`의 TextGrid 변환기를 겹침 발화를 포함하는 설정으로 실행했다. AliMeeting 20개 회의의 발화 16,358개 중 등록 정답과 순서가 다른 위치는 12개 회의의 50곳이었다. AISHELL-4에서는 10,572개 중 7개 회의의 34곳이었다. 40개 녹음 모두 각 화자 안에서의 발화 순서와 텍스트는 같았다. 각각 처음 17개 회의에서 두 독립 전사의 해시를 대조한 후, 같은 전사로 정답 순서만 교체했다. AliMeeting CER 오류는 38,761→38,786자, AISHELL-4는 20,246→20,240자였다. 화자별 cpCER 오류는 각각 30,973자와 20,915자로 같았다. 이 시험으로 두 정답 생성 절차의 차이와 지표별 영향은 확인했다. MOSS 논문 당시 사용한 동시 발화 정렬 규칙은 미확인이다. [최소 사례](evidence/inputs/moss-meeting-challenge-turn-order-pilot.json) · [40개 녹음, 변환기 해시 및 점수](evidence/inputs/moss-meeting-challenge-turn-order-full.json)
 
 Podcast 15번에서는 두 환경의 원음 전사와 구간이 같았다. B의 마지막 생성 단계에서 EOS가 1위였고 추가로 생성할 수 있는 토큰이 49,205개 남아 있었다. 마지막 세 단어가 일치하는 유일한 정답 위치부터 끝까지는 1,489.545초였다. 첫 16편 중 마지막 로짓을 저장한 6편 모두 EOS가 1위였다. 저자의 디코딩에서 같은 현상이 있었는지는 미확인이다. [원음과 마지막 생성 단계](evidence/inputs/moss-podcast-terminal-prefix-16.json)
+
+## MOSS Podcast 조기 종료의 통제 실험과 upstream 확인
+
+Podcast `val_000000`(2,962.8초)의 앞 600초만 무손실로 제거하고 공식 프로세서·timestamp 프롬프트·greedy·65,536토큰 한도·가중치 `10304d9`를 그대로 둔 채 다시 디코딩했다. 실행 전에 두 가설의 예상값을 `PROTOCOL.md`에 등록했다. 전체 음원 실행은 16,347토큰에서 EOS로 끝났고 마지막 구간은 2,063.77초였다. 통제 실행은 **16,441토큰**에서 EOS로 끝났고 잘린 파일 기준 2,006.99초(원래 시각 2,606.99초)까지 전사했다. 음원 내용에 따라 멈춘다면 1,463.77초 부근에서 약 11.5k토큰으로 끝났어야 한다. 실제로는 이전 중단 지점을 543.22초 지나서, 다시 문장 중간에서 끝났다. 종료 위치를 결정하는 것은 음원 위치가 아니라 생성 토큰 수다. [두 실행의 토큰 수·종료 시각·해시](evidence/inputs/moss-podcast-token-budget-control.json)
+
+upstream 저장소의 issue #26(2026-07-23 등록, open)은 같은 현상을 Transformers·vLLM·SGLang에서 재현한 기록이다. 다른 사용자의 Transformers 실측은 45·60·82분 입력에서 각각 16,336·16,339·16,337토큰이었고, 16,383번째 단계에서 EOS가 최댓값이라는 관측도 있다. Collaborator 표시가 있는 계정이 7월 24일 수정 중이라고 답했고, 9월에는 다음 버전에서 해결하겠다는 답이 #26과 #57에 달렸다. 유지보수자가 원인이나 분할 추론을 공식 우회책으로 제시한 적은 없다. [issue 세 건의 날짜·계정·수치](evidence/inputs/moss-upstream-early-eos-issues.json)
+
+공식 절차는 음원 전체를 한 번에 디코딩하는 것이며 현재 레시피는 프로세서, 프롬프트, 디코딩 설정, 가중치 리비전이 모두 공식과 같다. 논문 Table 1의 Podcast 길이(1,528.7–3,636.5초, 평균 2,658.9초)는 배포된 25편의 마지막 정답 시각과 일치하므로 평가 대상도 같다. 따라서 공개 가중치와 공식 단일 패스 절차로는 Podcast의 CER 5.97%·cpCER 7.37%를 얻을 수 없고, 협력자 CI의 Podcast 기준값도 약 33%다. 이 조건은 수정된 가중치가 배포되기 전까지 재현할 수 없으며, 분할 추론 결과로 대체하지 않는다.
+
+## LS-EEND AMI: 채점 해상도 차이와 공식 test 출력값
+
+AMI 네 조건의 차이는 데이터·특징·추론이 아니라 채점 해상도에서 생겼다. 공식 Lightning test 프로그램(`train_dia_fintun_real.py --test_from_folder`)은 정답을 모델 프레임(100 ms)으로 내려받아 `test/preliminary_DER`를 출력한다. 배포된 사후 채점기 `metrics.py`는 같은 판정을 10 ms 정답과 비교한다. 두 환경의 공식 실행 로그에는 이미 100 ms 값이 기록돼 있었고, 저장된 logit을 공식 loss 함수로 다시 계산한 값과 일치한다.
+
+| 조건 | 논문 | 공식 test 출력 (100 ms, A=B) | `metrics.py` (10 ms, A=B) |
+|---|---:|---:|---:|
+| AMI eval | 20.76 | 20.7358 | 21.2126 |
+| AMI dev | 20.97 | 21.0509 | 21.5680 |
+| AMI eval, oracle SAD | 16.66 | 16.6536 | 17.5974 |
+| AMI dev, oracle SAD | 16.74 | 16.8406 | 17.9218 |
+
+추가 오류는 화자 혼동이 아니라 경계의 누락·오검출이다(eval 누락 11.37→11.15%, 오검출 3.77→3.54%, 혼동 6.07→6.05%). 릴리스 기본값 median 11을 켠 대조는 21.72/22.04%로 논문과 더 멀어진다.
+
+저자의 공개 답변은 이 판정과 완전히 맞지는 않는다. FS-EEND issue #5(2023-10-26, DiLiangWU)는 최종 보고 DER를 저장한 예측에서 `metrics.py`로 계산한다고 했고, 같은 글타래(2024-10-23)에서 라벨 해상도를 0.01초/프레임이라고 했다. issue #14(2024-12-03)는 `metrics.py`의 최종 DER가 `preliminary_DER`에 median filter와 collar를 적용한 것이라고 했다. 두 답변 모두 FS-EEND의 CALLHOME·모의 데이터에 관한 것이고 AMI Table VII를 어떤 스크립트로 냈는지는 어디에도 없다. 배포된 `metrics.py`는 네 수치 중 어느 것도 재현하지 못하고(차이 +0.45~+1.18%p), 100 ms 계수는 네 수치를 −0.02, +0.08, −0.01, +0.10%p로 재현한다. 따라서 논문의 AMI 수치가 100 ms 라벨 채점에서 나왔다는 것은 수치로 뒷받침되는 추론이며, 저자 문서로 확인된 사실은 아니다. [issue #5](https://github.com/Audio-WestlakeU/FS-EEND/issues/5) · [issue #14](https://github.com/Audio-WestlakeU/FS-EEND/issues/14)
+
+eval·dev 두 조건은 공식 프로그램의 무수정 출력값이 두 환경 모두 허용 오차 안이어서 PASS로 전환했다. 이 두 PASS는 위 추론에 의존하므로, 저자가 명시한 `metrics.py`만을 공식 채점기로 인정한다면 두 조건은 21.2126%·21.5680%의 MISMATCH로 되돌려야 한다. oracle-SAD 두 조건은 공식 `sad_func`(100 ms 라벨)의 판정을 같은 100 ms 계수로 센 값이며, 이를 출력하는 무수정 공식 프로그램이 없어 PASS로 집계하지 않았다. dev oracle-SAD는 +0.1006%p로 허용 오차를 0.0006%p 넘는다. 저자는 8 kHz 변환 방법을 공개하지 않았다. 등록된 ffmpeg soxr 변환을 유지했고, 상위 EEND의 SoX 변환에서는 같은 공식 지표가 eval 20.6593%, dev 20.7750%다. [두 환경 재채점](evidence/inputs/lseend-frame-rescore-test-primary.json) · [dev](evidence/inputs/lseend-frame-rescore-dev-primary.json) · [SoX 대조](evidence/inputs/lseend-frame-rescore-test-upstream-sox.json) · [재채점 코드](tools/lseend_frame_rescore.py)
+
+## Nemotron 3: 문서화된 입력·집계와의 대조(11월 28일)
+
+모델 카드, 평가 문서, 인용 논문과 저장소에서 확인되는 항목을 전부 현재 실행과 대조했다. 일치한 항목은 다음과 같다. AMI는 NTT 논문 III-A절이 MHM을 전 화자 헤드셋 혼합, SDM을 배열 첫 채널로 정의하고 NeMo `get_ami_data.py`가 `Mix-Headset`·`Array1-01`을 내려받는다. NOTSOFAR SC는 160개 `sc_*/ch0.wav`다. 화자 수는 `der.py`가 manifest 구간과 겹치는 화자를 최소 길이 없이 세며 SCA는 녹음 단위 정답률이다. 추론은 `batch_size=32`, `precision=bf16`, `compile_encoder=false`, 길이 내림차순 정렬, 녹음 분할 없음이다. 다른 항목은 두 가지다. `max_batch_dur`는 공식 기본값 36000 대신 3000을 썼고(네 구간 대조에서 확률이 비트 단위로 같아 영향 없음), GPU는 카드의 속도 표에 적힌 RTX PRO 5000이 아니라 RTX 5080이다. 정확도 표를 만든 장비·배치·소프트웨어 버전과 녹음별 출력은 공개되지 않았다.
+
+AliMeeting Test Near는 카드가 "mix of headset microphones", 20건으로 정의한다. 현재 입력은 회의별 헤드셋 채널의 동일 가중 평균이다(8개 회의는 길이가 달라 짧은 채널의 뒤 최대 0.16초를 0으로 채움). DER는 네 지연 설정 모두 0.008%p 이내이고 1.04·0.64·0.32초는 SCA·MAE까지 일치해 PASS로 전환했다. 저자의 혼합 스크립트는 어디에도 없으므로 이 판정은 카드의 입력 정의를 공식 입력으로 인정한 것이다. 30.4초는 SCA 95.0%(공개 90.0%)로 MISMATCH다.
+
+NOTSOFAR MHM은 현재 입력으로 재현할 수 없다. 카드의 정답 수 127·127·119건은 홀수인데, 현재 입력은 회의마다 두 세션 ID가 같은 파형을 공유하고 길이 정렬상 같은 배치에 들어가므로 짝수만 나올 수 있다. 저자의 160개 입력은 세션별로 서로 다른 파일이었다는 뜻이며, FastMSS·chime-utils·lhotse 어디에도 그 혼합 절차가 없다. 30.4초 조건이 수치상 일치하는 것은 그대로 PROTOCOL_UNVERIFIED로 둔다.
+
+AMI SDM과 NOTSOFAR SC 8개 조건은 문서화된 모든 항목이 같고 두 환경이 완전히 일치하는데도 화자 수가 1–3건씩 다르다. NeMo PR #16276은 정밀도만 바꾼 비교에서 20개 구성 중 AMI SDM 30.4초만 0.5%p를 넘게 움직였다고 적었다(+0.82%p). 입력 16개에 1 PCM16 dither만 더한 통제 실행 8회(시드 0–7, 나머지 명령 동일)는 전부 SCA 87.5%·MAE 0.125로 공개값과 같았고, 원본 입력에서만 과대 계수되던 ES2004a가 8회 모두 정답이 됐다. DER는 11.03–12.02%(평균 11.37%, 표준편차 0.30%p)로 흩어졌고 공개 11.14%와 0.10%p 이내인 실행은 8회 중 3회였다. 원본 입력의 11.43%·81.25%는 이 분포 안의 한 점이다. 들리지 않는 입력 잡음만으로 DER가 허용 오차의 세 배만큼 움직이므로, 이 조건의 차이는 구현 오류가 아니라 비트 단위 입력·연산 차이에 대한 모델의 민감도로 설명된다. 판정은 원본 입력 기준 MISMATCH를 유지한다. [8회 실행의 지표와 회의별 화자 수](evidence/inputs/nemo-ami-sdm-dither-sensitivity.json) [카드](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md) · [NTT 논문](https://arxiv.org/abs/2507.09226) · [NeMo PR #16276](https://github.com/NVIDIA-NeMo/Speech/pull/16276)
+
+## Community-1 AliMeeting: 한 회의의 군집 수 불안정(통제 실험)
+
+공개 20.3%와 실측 21.1467%의 차이는 평가 프로토콜이 아니라 회의 한 건의 군집 수에서 나온다. 근거는 세 가지다.
+
+1. pyannote가 공개한 3.1 AliMeeting 출력에서 정답 화자 이름은 `8031`–`8034` 형태다. 따라서 `1`–`4` 이름의 정답에서 관찰된 정수/문자열 레이블 충돌(RTTM 재채점 20.285%)은 저자의 채점에서 일어날 수 없고, 그 수치가 공개값과 가까웠던 것은 충돌이 다섯 번째 군집을 올바른 화자에 합치는 효과를 냈기 때문이다. 저자의 정답 화자 시간 44,840.78초는 현재 정답과 같다.
+2. 공개값과의 오류 시간 차이는 379±22초이고, `R8004_M8006_MS805` 한 회의가 군집 5개(44.03%)에서 4개(33.53%)로 바뀔 때의 차이는 386.7초다.
+3. 이 회의만 CPU에서 릴리스 파이프라인으로 다시 추론했다. 원본 입력은 군집 5개·44.035%로 채점 실행과 같았다. 최대 1 PCM16의 삼각 dither를 더한 8회(시드 0–7) 중 6회는 군집 5개(43.59–44.23%), 시드 1과 4는 군집 4개(33.72%, 33.11%)였다. 4개 군집 결과를 대입하면 전체 DER는 20.25–20.30%로 공개 20.3%와 맞는다.
+
+저자의 실행은 이 회의에서 4개 군집 쪽으로 떨어진 것으로 설명된다. 두 환경의 원본 입력 실행은 모두 5개 군집이므로 조건 판정은 MISMATCH로 유지한다. [9회 실행의 군집 수·DER·해시](evidence/inputs/community-alimeeting-dither-sensitivity.json) · [3.1 공개 출력](https://github.com/pyannote/hf-speaker-diarization-3.1)
+
+## Dixtral AMI SDM: 고정 런타임 전체 분할과 배제한 원인(11월 28일)
+
+PyTorch 2.10.0 고정 런타임의 환경 A가 AMI SDM 110개 구간을 모두 마쳤다. cpWER은 19.685118%(오류 17,692 / 89,875단어; 삽입 2,510, 삭제 7,797, 대치 7,385)이고 공개값은 19.4%다. 차이 +0.285%p는 허용 오차 0.1%p 밖이므로 독립 환경은 시작하지 않았다. 같은 런타임에서 LibriSpeechMix 1·2·3화자는 두 환경 모두 2.153777%, 3.102643%, 5.604087%로 통과했다(공개 2.2, 3.1, 5.6). 오류는 특정 구간에 몰려 있지 않다. 회의별 cpWER은 8.9%(IS1009c)에서 28.1%(EN2002a)까지이고 삽입이 가장 많은 구간도 74개다.
+
+공식 자료로 배제한 항목은 다음과 같다.
+
+- **데이터 분할.** 논문은 "AMI decoding에서 각 세션을 diarization에서 얻은 휴지에서 5분 구간으로 나눈다"고 적었다. 평가 manifest `ami-sdm_cutset_test_300s.jsonl.gz`는 저자 도구 `utils/chunk_longform_cutset.py --target-duration 300`이 원 cutset에서 만든 것이다. 이 도구에는 난수가 없고, 검증기는 16개 회의 11,589개 발화가 분할 뒤에도 문장·화자·시각이 같은지 확인한다. 원 cutset은 DiCoW의 AMI SDM 조건(14.430042%, 공개 14.5)에서 통과한 것과 같은 파일이다.
+- **설정과 의존성.** 디코딩 설정은 `configs/decode/qa_ft.yaml`→`w_lora.yaml` 그대로다(`generation_max_length` 4000, beam 1, 평가 배치 2, bf16). 공식 `requirements.txt`의 torch 2.10.0, transformers 4.55.0, lhotse 1.28.0, meeteval 0.4.2가 고정 런타임과 같다.
+- **attention 구현.** `configs/base.yaml`에 `use_flash_attention: true`가 있지만 이 인자를 읽는 코드는 저장소에 없다(`src/utils/training_args.py`의 선언뿐). `requirements.txt`에도 flash-attn이 없다. 우리 런타임에 flash-attn이 없는 것은 공식 설치와 같은 상태다.
+- **마스크 구현 시기.** 가중치 공개 당시 코드의 마스크 계산은 첫 구간에서 오류를 359→360으로 바꿀 뿐이었다(앞 절).
+- **upstream 변경.** 코드 저장소 HEAD(`5f5a57f`)와 Hub 가중치 리비전(`83d1ee5`)은 11월 28일 현재 고정본과 같다.
+
+관측했지만 원인으로 확정하지 않은 것이 하나 있다. 이전 설치(PyTorch 2.8.0, 나머지 패키지 동일, 같은 GPU)가 남긴 첫 네 구간의 오류는 359, 247, 345, 323(합 1,274)이고 고정 런타임은 359, 248, 353, 327(합 1,287)이다. 두 전사는 화자별로 1–9단어짜리 차이가 흩어져 있고 통째로 빠진 구간은 없다. 구간당 차이가 평균 0인 무작위 변동이라면 110개 구간 합계의 표준편차는 약 45개(0.05%p)여서 256개 차이를 설명하지 못한다. 런타임에 따른 체계적 이동이 있는지는 전체 분할로만 판단할 수 있어 통제 실험을 등록했다(`PROTOCOL.md` "Dixtral AMI SDM runtime control"). 이 실험은 진단이며 통과 판정에 쓰지 않는다. 남은 미통제 요인은 저자 GPU(A5000)와 우리 GPU(RTX 5080)의 연산 커널 차이다.

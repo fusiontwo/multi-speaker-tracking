@@ -62,6 +62,7 @@ def trim_to_prefix(work, rows, seconds, original):
 parser=argparse.ArgumentParser()
 parser.add_argument('--split',choices=('dev','test','dihard3-sample'),default='dev')
 parser.add_argument('--full',action='store_true')
+parser.add_argument('--channel',choices=('ihm','sdm'),default='ihm',help='AMI input: ihm is the headset mix of the paper; sdm (Array1-01) is used only by the common research benchmark')
 parser.add_argument('--output',type=Path)
 parser.add_argument('--figure3-prefix',choices=('pilot','remaining'),help='Decode the AMI development prefixes at the earliest published Figure 3 time.')
 args=parser.parse_args()
@@ -77,7 +78,7 @@ if args.split == 'dihard3-sample':
     corpus, name = 'dihard3', 'dih3.ckpt'
 else:
     dataset=ROOT/('data/ami-dev' if args.split=='dev' else 'data/ami')
-    roster=[r for r in json.loads((dataset/'manifest.json').read_text()) if r['channel']=='ihm']
+    roster=[r for r in json.loads((dataset/'manifest.json').read_text()) if r['channel']==args.channel]
     assert len(roster)==len({r['session'] for r in roster})==(18 if args.split=='dev' else 16)
     corpus, name = 'ami', 'ami.ckpt'
 checkpoint = ROOT/'models/lseend'/name
@@ -148,7 +149,7 @@ with tempfile.TemporaryDirectory(dir=scratch) as name:
             changes=np.nonzero(np.any((native>0)!=(reference>0),axis=1))[0].tolist()
             record.update(full_inference_logits_sha256=sha(full),changed_decision_frames=changes,
                           changed_decisions=int(np.count_nonzero((native>0)!=(reference>0))))
-        elif corpus == 'ami' and first_file.is_file():
+        elif corpus == 'ami' and args.channel == 'ihm' and first_file.is_file():
             first=np.load(first_file,allow_pickle=False)
             assert native.shape==first.shape
             record.update(wrapper_npy_sha256=sha(first_file),max_abs_logit_difference=float(np.abs(first-native).max()),

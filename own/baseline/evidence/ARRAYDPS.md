@@ -80,3 +80,9 @@ ArrayDPS 저자는 시험실 0, 15, 999, 1015, 1120의 첫 마이크 혼합음, 
 | [1120](inputs/arraydps-sms-likelihood-1120.json) | 1 | 1 | 1 | 1 |
 
 ArrayDPS 저자가 인용한 UNSSOR 데모에서 같은 SMS-WSJ 시험실 5개와 추가 5개의 첫 마이크 혼합음 및 두 화자의 잔향 정답을 확보했습니다. 총 30개 WAV의 Git 객체와 SHA-256을 검증했습니다. 분리 전 혼합음을 공식 음원과 대조한 BSS Eval SDR은 화자 20명 모두 원저자 표의 0.1 dB 반올림 정밀도에서 일치했습니다. 최대 차이는 0.04859 dB였고, 복원한 다섯 방의 혼합음과 정답으로 검증한 화자 10명에서도 최대 차이는 0.04630 dB였습니다. [입력과 출처](inputs/arraydps-sms-unssor-reference.json) · [20개 화자별 채점](inputs/arraydps-sms-unssor-score-ten.json) · [UNSSOR 저자 데모](https://zqwang7.github.io/demos/UNSSOR-demo/index.html)
+
+## 다섯 시행의 배치 실행 동등성(CPU 검증, 2026-11-28)
+
+벤치마크 래퍼는 혼합음마다 정확히 다섯 번, 시행마다 시드 하나로 공식 `separate`를 호출한다. 다섯 시행을 배치 차원으로 묶는 얇은 래퍼(`recipes/arraydps_batched/batched_sampler.py`)는 공식 소스 줄을 바꾸지 않고 시행별 `torch.Generator`, 시행별 gradient norm, 혼합음당 한 번의 IVA·초기 필터를 쓴다. Table 2 첫 혼합음의 앞 16,000프레임, 축소 일정(16단계)에서 CPU 1스레드 배치 실행은 다섯 시행 모두 순차 공식 실행과 비트 단위로 같았다. 4스레드에서는 다섯 중 셋이 최대 4.3×10⁻⁵만큼 달랐고, 원인은 `nn.SiLU`의 OpenMP 청크 경계 반올림이었다. 공식 코드 자체는 4스레드와 1스레드 사이에 최종 샘플이 최대 5.7×10⁻²까지 달라진다. CPU 다섯 시행 시간은 순차 268.3초, 배치 122.5초(4스레드)였다. [대조 기록](inputs/arraydps-batched-cpu) · [명령](../recipes/arraydps_batched/commands_cpu.sh)
+
+GPU 동등성과 속도는 아직 측정하지 않았다(`recipes/arraydps_batched/commands_gpu.sh`). 기존 프로파일에서 추정한 GPU 속도 향상은 다섯 시행 배치 2.6–3.9배, 열다섯 시행 3.6–7배다. 이 범위를 적용해도 네 표·두 환경은 약 330–900 GPU시간이며 RTX 5080 한 장으로는 2–5주가 걸린다. 기본 CUDA 설정에서는 공식 코드가 같은 시드도 순차 실행에서 재현하지 못하므로(최대 절대차 0.525) 배치 실행의 GPU 검증은 비트 일치가 아니라 결정적 설정에서의 일치와 분포 동등성으로 등록해야 한다.

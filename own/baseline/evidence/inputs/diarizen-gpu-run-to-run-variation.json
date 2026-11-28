@@ -1,0 +1,97 @@
+{
+ "title": "DiariZen on GPU: run-to-run variation on identical input (L_R004S02C01), measured",
+ "date": "2026-11-28",
+ "scorer": "pyannote.metrics DiarizationErrorRate(collar=0, skip_overlap=False), meeting-level, reference = bundled AISHELL4/rttm",
+ "tool": "tools/diarizen_rttm_pairs.py (env/diarizen-gpu)",
+ "pairs": [
+  {
+   "a": "diarizen-aishell4-dither-repetition/diarizen-draw-00.rttm",
+   "b": "diarizen-aishell4-dither-repetition/diarizen-repeat-of-00.rttm",
+   "sha": [
+    "23923c97",
+    "9016dd1f"
+   ],
+   "lines": [
+    413,
+    414
+   ],
+   "lines_only_in_a": 1,
+   "lines_only_in_b": 2,
+   "speakers": [
+    5,
+    5
+   ],
+   "der_a_vs_b_percent": 0.008818186628073732,
+   "der_vs_reference_percent": [
+    12.110481859423633,
+    12.108667713338342
+   ],
+   "role": "s80, driver batch 4, same dither draw-00 input decoded twice on GPU (tools/diarizen_dither_repetition.py)"
+  },
+  {
+   "a": "diarizen-aishell4-dither-repetition/diarizen-v2-draw-00.rttm",
+   "b": "diarizen-aishell4-dither-repetition/diarizen-v2-repeat-of-00.rttm",
+   "sha": [
+    "74b0bad3",
+    "74b0bad3"
+   ],
+   "lines": [
+    422,
+    422
+   ],
+   "lines_only_in_a": 0,
+   "lines_only_in_b": 0,
+   "speakers": [
+    5,
+    5
+   ],
+   "der_a_vs_b_percent": 0.0,
+   "der_vs_reference_percent": [
+    12.543477711696013,
+    12.543477711696013
+   ],
+   "role": "v2, driver batch 4, same draw-00 input decoded twice on GPU"
+  },
+  {
+   "a": "diarizen-aishell4-sox/L_R004S02C01.rttm",
+   "b": "/home/yereum/speech-official-XyMSS1/env/diarizen-official-torch211/check/A-b4/L_R004S02C01.rttm",
+   "sha": [
+    "4207a4f9",
+    "9679f463"
+   ],
+   "lines": [
+    401,
+    402
+   ],
+   "lines_only_in_a": 1,
+   "lines_only_in_b": 2,
+   "speakers": [
+    6,
+    6
+   ],
+   "der_a_vs_b_percent": 0.008024337551265102,
+   "der_vs_reference_percent": [
+    9.175393049489424,
+    9.175393049489424
+   ],
+   "role": "s80, input A: stored scored GPU run (driver batch 4) against the release-environment CPU run (torch 2.1.1, batch 4)"
+  }
+ ],
+ "rttm_variants_input_A": {
+  "4207a4f9": [
+   "stored scored GPU run, driver batch 4/4",
+   "README call GPU, hub batch 32/32"
+  ],
+  "9679f463": [
+   "release environment CPU batch 4/4",
+   "our CPU batch 4/4",
+   "README call GPU, segmentation batch 4, 8 or 16 (embedding 32)"
+  ]
+ },
+ "rttm_variants_input_B": {
+  "b85b8bd4": [
+   "every configuration: release CPU, our CPU, stored GPU, README call GPU at segmentation batch 4/8/16/32"
+  ]
+ },
+ "conclusion": "FACT: on GPU the pipeline is not bitwise repeatable (same input and configuration gave two RTTMs that differ in one turn); the effect is at most one turn boundary: 0.009% DER between the two outputs and 0.002 DER points on the meeting against the reference; speaker counts never change. Batch size (4/8/16/32) and device only select between the same two variants of input A and never change input B."
+}

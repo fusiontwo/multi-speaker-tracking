@@ -51,10 +51,17 @@ def prepare_masks(suffix,n,ref,dest):
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--prepare-mixture-masks',action='store_true',
                     help='Run the independent CPU diarizer on the verified mixture rosters while GPU decoding proceeds.')
-if parser.parse_args().prepare_mixture_masks:
+parser.add_argument('--only',nargs='+',metavar='SPLIT:oracle|diar',
+                    help='Limit the work to these conditions, for example lsmix-2:diar. With --prepare-mixture-masks only the split name is used.')
+args=parser.parse_args()
+wanted={tuple(item.split(':')) for item in args.only or []}
+assert all(len(item)==2 and item[1] in ('oracle','diar') and item[0] in {c[1] for c in conditions} for item in wanted)
+if args.prepare_mixture_masks:
     locked=json.loads((base/'evidence/inputs/dicow-direct-predicted-roster.json').read_bytes())
     for _,suffix,n,_,_,stem in conditions:
         if not suffix.startswith(('lsmix-','libri2-','libri3-')):
+            continue
+        if wanted and suffix not in {item[0] for item in wanted}:
             continue
         ref=reference_path(stem)
         identity=json.loads(predicted_path(suffix).with_name(predicted_path(suffix).name+'.receipt.json').read_bytes())
@@ -64,8 +71,11 @@ if parser.parse_args().prepare_mixture_masks:
         infer_mixture_masks(ref,root/'outputs'/('dicow-independent-masks-'+suffix),n)
     raise SystemExit(0)
 
-lock=(root/'dicow-repeat.lock').open('a')
+lock=(root/os.environ.get('DICOW_REPEAT_LOCK','dicow-repeat.lock')).open('a')  # one name per worker of tools/night_dicow_worker.py
 fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+if wanted:
+    jobs=[job for job in jobs if (job[0],'diar' if job[3] else 'oracle') in wanted]
+    assert len(jobs)==len(wanted)
 while jobs:
     pending=[]
     for suffix,n,stem,mask in jobs:

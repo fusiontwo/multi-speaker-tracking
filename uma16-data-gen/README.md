@@ -4,7 +4,8 @@ This project automates the plan in `dataset_gen_plan.pptx`. Each night, one natu
 played through a 30 cm ring of USB speakers (S01–S10) around a UMA-16, and the UMA-16 records it. The night
 runs as matched A/B pairs: A is the original, and B changes exactly one thing.
 
-**The schedule is the deck's, shifted one day:** 14 nights from 2026-11-25 to 12-08, 01:00–09:00 KST.
+**The schedule is the deck's:** night 01 on 2026-11-25, then nights 02–14 from 11-29 to 12-11 (no capture on
+11-26, 11-27 and 11-28), 01:00–09:00 KST. On a date without a night, the 01:00 timer does nothing.
 
 ## Commands (`.venv/bin/python -m recover16 …`)
 
@@ -14,6 +15,7 @@ runs as matched A/B pairs: A is the original, and B changes exactly one thing.
 | `run` | Nightly entry point, started by the systemd timer at 01:00 (and at boot, to resume an interrupted night). |
 | `check` | Makes no sound. Lists the speakers by USB port and prints 3 s of UMA-16 idle levels. |
 | `probe` | **Audible.** Every speaker plays a short sweep and noise burst; each one's direction is mapped to its S slot. |
+| `restore DIR` | Rebuilds the original capture WAVs of every `.wv` under DIR (a night or episode), byte for byte. |
 
 Install the schedule once:
 
@@ -42,8 +44,9 @@ systemctl --user enable --now recover16.timer && systemctl --user enable recover
    capture overruns and dead mics are recorded.
 4. **End of the night only.** The spatial features are extracted: `X[T, 10 slots, 4 mic subsets, 10 features]`
    at 100 ms (deck slides 9–12). `manifest.json` (with SHA-256 hashes), `SUMMARY.md` and `data/REPORT.md` are
-   written. If a reboot interrupts this step, it is completed at the next start (daytime boot, or the end of the
-   next night).
+   written. Then every 5-minute WAV is replaced by a lossless WavPack copy (`.wv`, about half the size). A WAV
+   is deleted only once the copy reproduces its SHA-256 in `manifest.json`. If a reboot interrupts this step, it is
+   completed at the next start (daytime boot, or the end of the next night).
 
 ## Calendar and B intervention (`nights.json`)
 
@@ -54,19 +57,19 @@ in `recover16/design.py`; the frozen result is in `data/NXX_date/plan.json`.
 | night | date | source | target / key / standby slots | B (A is always the original at 0 dB) |
 |---|---|---|---|---|
 | 01 | 11-25 | ICSI Bmr031 (N=9) | S01 S06 / S03 / – | none: B = A, which measures repeatability |
-| 02 | 11-26 | Bmr031 | S08 / S02 S07 / – | least-speech participant at −9 dB for the whole content |
-| 03 | 11-27 | Bmr019 (RANK02, N=9) | S03 / S01 S02 / – | only the target's 0.3–1 s utterances at −6 dB |
-| 04 | 11-28 | Bmr019 | **S10** / S02 S05 / – | 3 s from every return after ≥ 120 s of silence at −9 dB |
-| 05 | 11-29 | Bmr011 (N=8) | S01 S06 / S03 S09 / – | the new leader of the first lasting leader change, −6 dB while leading |
-| 06 | 11-30 | Bmr031 | S01 / S06 / S02 | the key interferer alone moves from S06 (180°) to S02 (36°); S02 is silent in A, S06 in B |
-| 07 | 12-01 | WOLF wolf_1 (10 players) | S03 S07 / S01 S06 / – | least-speech player, −6 dB only while overlapping |
-| 08 | 12-02 | Buw001 (N=8), MISP fallback | S04 / S01 S05 / S09 S10 | least-speech participant at −9 dB |
-| 09 | 12-03 | Bmr028 (N=8, most overlap) | S02 S07 / S01 S03 / – | least-speech participant, −6 dB only in real overlaps |
-| 10 | 12-04 | Bmr019 (N=9) | S03 / S01 S07 / S10 | from the middle of its longest silence, the target plays from S10 |
-| 11 | 12-05 | WOLF wolf_2 | S04 S08 / S01 S05 / – | the two least-speech players, alternately −6 dB over their overlaps |
-| 12 | 12-06 | Bmr007 (N=8), MISP fallback | S06 / S01 S03 / S09 S10 | intermittent participant at −9 dB |
-| 13 | 12-07 | WOLF wolf_3 | S02 S09 / S04 S07 / – | least-speech player at −6 dB; **the UMA-16 is rotated 45°** |
-| 14 | 12-08 | Bro024 (holdout, N=8) | S05 / S01 S07 / – | least-speech participant never heard on an earlier night, −6 dB |
+| 02 | 11-29 | Bmr031 | S08 / S02 S07 / – | least-speech participant at −9 dB for the whole content |
+| 03 | 11-30 | Bmr019 (RANK02, N=9) | S03 / S01 S02 / – | only the target's 0.3–1 s utterances at −6 dB |
+| 04 | 12-01 | Bmr019 | **S10** / S02 S05 / – | 3 s from every return after ≥ 120 s of silence at −9 dB |
+| 05 | 12-02 | Bmr011 (N=8) | S01 S06 / S03 S09 / – | the new leader of the first lasting leader change, −6 dB while leading |
+| 06 | 12-03 | Bmr031 | S01 / S06 / S02 | the key interferer alone moves from S06 (180°) to S02 (36°); S02 is silent in A, S06 in B |
+| 07 | 12-04 | WOLF wolf_1 (10 players) | S03 S07 / S01 S06 / – | least-speech player, −6 dB only while overlapping |
+| 08 | 12-05 | Buw001 (N=8), MISP fallback | S04 / S01 S05 / S09 S10 | least-speech participant at −9 dB |
+| 09 | 12-06 | Bmr028 (N=8, most overlap) | S02 S07 / S01 S03 / – | least-speech participant, −6 dB only in real overlaps |
+| 10 | 12-07 | Bmr019 (N=9) | S03 / S01 S07 / S10 | from the middle of its longest silence, the target plays from S10 |
+| 11 | 12-08 | WOLF wolf_2 | S04 S08 / S01 S05 / – | the two least-speech players, alternately −6 dB over their overlaps |
+| 12 | 12-09 | Bmr007 (N=8), MISP fallback | S06 / S01 S03 / S09 S10 | intermittent participant at −9 dB |
+| 13 | 12-10 | WOLF wolf_3 | S02 S09 / S04 S07 / – | least-speech player at −6 dB; **the UMA-16 is rotated 45°** |
+| 14 | 12-11 | Bro024 (holdout, N=8) | S05 / S01 S07 / – | least-speech participant never heard on an earlier night, −6 dB |
 
 Nights 06, 07, 10, 11 and 13 need all 10 speakers; night 04 needs S10 (S09 stays free). Unique source material: 7 ICSI × 45 min + 3 WOLF × 30 min
 = 6.75 h. The 84 h are repetitions of it (slide 30).
@@ -105,16 +108,19 @@ Nights 06, 07, 10, 11 and 13 need all 10 speakers; night 04 needs S10 (S09 stays
   after the chunks are sealed), not live in 30 s flushes as slide 11 draws it. This keeps playback safe from CPU
   and memory stalls. Each 5-minute H5 file is written atomically (in 30 s HDF5 chunks), and an interrupted
   extraction resumes where it stopped.
+- **Capture chunks are kept as lossless WavPack, not WAV** (slides 10–11), because 14 nights of WAV do not fit
+  on the disk. Every sample is unchanged: `restore` rebuilds each WAV byte for byte, so its SHA-256 matches the
+  manifest.
 - **The deck disagrees on night 13's rotation**: slides 7 and 14 say 90°, slides 11 and 27 say 45°. 45° is used,
   as the night's own slide specifies (it also breaks the 4×4 array's 90° symmetry). For 90°, set
   `uma_rotation_deg` to 90.
 
 **Manual steps:**
 
-- Replace or reconnect the broken 10th speaker before 11-28 (night 04 needs the S10 position).
-- On 12-06 before leaving, rotate the UMA-16 **45° counter-clockwise seen from above**. If you turned it the
+- Replace or reconnect the broken 10th speaker before 12-01 (night 04 needs the S10 position).
+- On 12-09 before leaving, rotate the UMA-16 **45° counter-clockwise seen from above**. If you turned it the
   other way, set `uma_rotation_deg` to −45 in `nights.json`.
-- On 12-07 before leaving, rotate it back.
+- On 12-10 before leaving, rotate it back.
 
 The probe checks the rotation: if most speakers land in different slots than on the previous night, the night
 aborts.
@@ -133,9 +139,12 @@ data/sources.json             admission and ranking of every ICSI meeting (slide
 data/REPORT.md                all nights (slide 30): repeated vs unique hours, unique speakers, pairs, QC pass rate
 data/programs/<source>/       <pid>.flac (exact played signal = ground truth), program.json (window, segments,
                               ICSI words, gains, crosstalk, sync markers)
-data/NXX_<date>/              plan.json, night.log, probe-*/, episodes/<A1|B1|...>/{uma16-NN.wav, episode.json, qc.json,
+data/NXX_<date>/              plan.json, night.log, probe-*/, episodes/<A1|B1|...>/{uma16-NN.wv, episode.json, qc.json,
                               features/*.h5}, manifest.json (WAV + H5 SHA-256), SUMMARY.md
 ```
+
+Each episode holds one file per 5 minutes of capture (a 45-min episode: 9 full chunks and a short last one), each
+with all 16 mics. `restore` (or `ffmpeg -i uma16-01.wv uma16-01.wav`, same samples) turns them back into WAV.
 
 To align audio: `qc.json` → `content_start_frame` is the capture frame where content time 0 arrives.
 `program.json` holds the speech segments, in content seconds.
@@ -147,5 +156,7 @@ To align audio: `qc.json` → `content_start_frame` is the capture frame where c
   MemoryMax=…`. A capped job is only killed inside its own cgroup.
 - After a reboot, the audio devices only open once someone logs in on the seat. For unattended resume, run
   `sudo usermod -aG audio $USER`.
-- Each night produces about 22 GB of WAV (the deck's 14 nights: about 310 GB), but the disk has about 130 GB
-  free, enough for about 5 nights. A night stops cleanly when less than 10 GB is left.
+- Each night captures about 21 GB of WAV (the deck's 14 nights: about 310 GB); kept as WavPack, it is about
+  11 GB (14 nights: about 150 GB). A night needs about 31 GB free when it starts (the WAVs before they are
+  archived, plus a 10 GB reserve): it stops cleanly when less than 10 GB is left. Other jobs on this PC share
+  the disk (on 11-25 they left 8 GB free), so check `df -h /` before each night.

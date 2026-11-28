@@ -1,0 +1,219 @@
+{
+ "title": "Nemotron 3: max_batch_dur 36000 (card default) against 3000 (scored, memory-forced), AMI SDM 30.4 s, cu13",
+ "date": "2026-11-28",
+ "sessions": [
+  "EN2002b",
+  "TS3003a",
+  "ES2004a",
+  "IS1009a"
+ ],
+ "runs": {
+  "card": "outputs/nemo-official-cu13-sdm-30.4-literal-subset4 (max_batch_dur removed: script default 36000)",
+  "ours": "outputs/nemo-official-cu13-sdm-30.4-repeat-subset4 (stored command, max_batch_dur=3000)",
+  "stored": "outputs/nemo-official-cu13-sdm-30.4 (all 16 meetings, max_batch_dur=3000)"
+ },
+ "per_session": {
+  "EN2002b": {
+   "shapes": [
+    [
+     1,
+     297225,
+     8
+    ],
+    [
+     1,
+     178684,
+     8
+    ],
+    [
+     1,
+     178684,
+     8
+    ]
+   ],
+   "literal_vs_repeat": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "decisions_changed": 0,
+    "frames": 178684
+   },
+   "repeat_vs_full": {
+    "bitwise": false,
+    "max_abs": 0.015625,
+    "decisions_changed": 1,
+    "frames": 178684
+   },
+   "literal_vs_full": {
+    "bitwise": false,
+    "max_abs": 0.015625,
+    "decisions_changed": 1,
+    "frames": 178684
+   },
+   "padding_max": {
+    "full": 0.0,
+    "literal": 0.0,
+    "repeat": 0.0
+   }
+  },
+  "TS3003a": {
+   "shapes": [
+    [
+     1,
+     297225,
+     8
+    ],
+    [
+     1,
+     178684,
+     8
+    ],
+    [
+     1,
+     178684,
+     8
+    ]
+   ],
+   "literal_vs_repeat": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "decisions_changed": 0,
+    "frames": 150564
+   },
+   "repeat_vs_full": {
+    "bitwise": false,
+    "max_abs": 0.0078125,
+    "decisions_changed": 3,
+    "frames": 150564
+   },
+   "literal_vs_full": {
+    "bitwise": false,
+    "max_abs": 0.0078125,
+    "decisions_changed": 3,
+    "frames": 150564
+   },
+   "padding_max": {
+    "full": 0.0,
+    "literal": 0.0,
+    "repeat": 0.0
+   }
+  },
+  "ES2004a": {
+   "shapes": [
+    [
+     1,
+     297225,
+     8
+    ],
+    [
+     1,
+     178684,
+     8
+    ],
+    [
+     1,
+     178684,
+     8
+    ]
+   ],
+   "literal_vs_repeat": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "decisions_changed": 0,
+    "frames": 104935
+   },
+   "repeat_vs_full": {
+    "bitwise": false,
+    "max_abs": 0.7421875,
+    "decisions_changed": 4448,
+    "frames": 104935
+   },
+   "literal_vs_full": {
+    "bitwise": false,
+    "max_abs": 0.7421875,
+    "decisions_changed": 4448,
+    "frames": 104935
+   },
+   "padding_max": {
+    "full": 0.0,
+    "literal": 0.0,
+    "repeat": 0.0
+   }
+  },
+  "IS1009a": {
+   "shapes": [
+    [
+     1,
+     297225,
+     8
+    ],
+    [
+     1,
+     178684,
+     8
+    ],
+    [
+     1,
+     178684,
+     8
+    ]
+   ],
+   "literal_vs_repeat": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "decisions_changed": 0,
+    "frames": 83900
+   },
+   "repeat_vs_full": {
+    "bitwise": false,
+    "max_abs": 0.01171875,
+    "decisions_changed": 1,
+    "frames": 83900
+   },
+   "literal_vs_full": {
+    "bitwise": false,
+    "max_abs": 0.01171875,
+    "decisions_changed": 1,
+    "frames": 83900
+   },
+   "padding_max": {
+    "full": 0.0,
+    "literal": 0.0,
+    "repeat": 0.0
+   }
+  }
+ },
+ "tool": "tools/nemo_batching_compare.py",
+ "tool_sha256": "927e8d20558b76b60a0f416de635bd9ce07fe40578ede9e946e68c67f4901d08",
+ "conclusion": "FACT: with the same meetings in the batch, the card value and 3000 give bitwise-identical predictions for 4/4 meetings, so the memory-forced max_batch_dur=3000 does not change the output. FACT: the output depends on which meetings share the batch: the same meetings inside the full 16-meeting batch differ (1-3 decision frames on three meetings, 4,448 on ES2004a), because every meeting is padded to the longest of its batch. The scored full runs batch all 16 meetings together (predictions padded to EN2002c, 297,225 frames), as the card command does with batch_size=32; the card command itself does not fit this GPU for 16 meetings (15.2 GiB needed; the desktop keeps about 0.75 GiB).",
+ "metric_level": {
+  "scorer": "recipes/nemo_score.py (official NeMo DER, collar 0), env nemotron-official-cu13",
+  "meetings": [
+   "IS1009a",
+   "ES2004a",
+   "TS3003a",
+   "EN2002b"
+  ],
+  "in_16_meeting_batch": {
+   "DER_percent": 14.7106,
+   "confusion_percent": 1.4178,
+   "false_alarm_percent": 5.3387,
+   "miss_percent": 7.9541,
+   "SCA_percent": 100.0
+  },
+  "in_4_meeting_batch_card_value": {
+   "DER_percent": 14.9737,
+   "confusion_percent": 1.9202,
+   "false_alarm_percent": 5.3397,
+   "miss_percent": 7.7138,
+   "SCA_percent": 100.0
+  },
+  "in_4_meeting_batch_3000": {
+   "DER_percent": 14.9737,
+   "confusion_percent": 1.9202,
+   "false_alarm_percent": 5.3397,
+   "miss_percent": 7.7138,
+   "SCA_percent": 100.0
+  },
+  "statement": "batch composition alone moves these four meetings by +0.26 DER points (confusion 1.42 -> 1.92); max_batch_dur does not move them at all. Equivalence with the official full 16-meeting batch under the card value cannot be run on this GPU, so Nemotron is not marked READY."
+ }
+}

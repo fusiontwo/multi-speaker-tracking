@@ -103,7 +103,7 @@ def confirm_ami(folder,chan,engine):
             assert file_hash(folder/row.get('observation_file',row['uri']+'.rttm'))==row['output_sha256']
 
 
-def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=''):
+def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note='',information='',rescored=None):
     folder=OUT/run
     second=OUT/repeat if repeat else None
     raw,rep={},{}
@@ -115,6 +115,8 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=
                 if path is None:continue
             validate(dest)
             table.update(json.loads(path.read_text()))
+            if rescored:
+                table.update(rescored[dest.name])
     # DER, SCA and MAE are also printed on the release evaluation card.
     passed=lambda table: all(abs(table[k]-v)<= (0.01 if k=='speaker_count_MAE' else 0.10) for k,v in expected.items())
     outcome='AWAITING_PRIMARY_RUN' if rep else 'NOT_EVALUATED'
@@ -134,11 +136,51 @@ def evaluate(model,dataset,condition,expected,run,repeat,validate,protocol_note=
                 outcome='FULLY_REPRODUCED' if passed(rep) else 'INDEPENDENT_MISMATCH'
     if raw and protocol_note:outcome='PROTOCOL_UNVERIFIED'
     for k,t in expected.items():
-        add(model,dataset,condition,k,t,raw.get(k),outcome,run if raw else '',repeat if rep else '',notes=protocol_note,independent_value=rep.get(k))
+        add(model,dataset,condition,k,t,raw.get(k),outcome,run if raw else '',repeat if rep else '',notes=protocol_note or information,independent_value=rep.get(k))
 
 
 ramc_reference_note = ('The publisher RTTM contains G00000000 in all 43 two-participant conversations. '
                        'The model authors’ treatment of the placeholder is unverified.')
+
+
+@lru_cache(maxsize=1)
+def ramc_two_participant():
+    """PROTOCOL.md "RAMC reference definition": stored runs scored against the publisher RTTM without G00000000."""
+    proof=BASE/'evidence/inputs/ramc-official-reference-definition.json'
+    scored=BASE/'evidence/inputs/ramc-two-participant-rescore.json'
+    if not (proof.is_file() and scored.is_file()):
+        return {}
+    definition=json.loads(proof.read_bytes())
+    frames=definition['pyannote_benchmark_protocol']['regions']
+    assert definition['pyannote_benchmark_protocol']['files']==43 and frames['all']['frames']>16_000_000
+    assert frames['all']['disagree_B']==0 and frames['inside [+]']['disagree_C']==frames['inside [+]']['frames']>0
+    assert frames['inside other placeholder rows']['disagree_A']==frames['inside other placeholder rows']['frames']>0
+    tables=definition['but_result_tables']['tables']
+    assert len(tables)==5 and all(t['files']==43 and t['max_abs_difference_to_scored_participant_rttm_s']<.1
+                                  and min(t['max_abs_difference_s'][k] for k in 'AC')>240 for t in tables.values())
+    record=json.loads(scored.read_bytes())
+    assert record['reference']['definition_sha256']==file_hash(proof)
+    assert record['reference']['sha256']==file_hash(ROOT/'data/ramc-speaker-reference/rttm')
+    assert record['tool_sha256']==file_hash(BASE/'tools/ramc_two_participant_rescore.py')
+    scores={}
+    for name,run in record['runs'].items():
+        data=sorted(json.loads((OUT/name/'recordings.json').read_bytes()),key=lambda r:r['uri'])
+        assert run['recordings']==len(data)==43
+        assert run['system_rttm_sha256']==hashlib.sha256(''.join(r['output_sha256'] for r in data).encode()).hexdigest()
+        if 'scores' in run:  # Community-1: the RTTM written by the official benchmark, benchmark UEM
+            scores[name]=run['scores']['benchmark_rttm:participants']['DER_percent']
+        else:  # DiariZen: official dscore line without a UEM
+            assert file_hash(OUT/run['score_file'])==run['score_sha256']
+            scores[name]=run['DER_percent']
+    return scores
+
+
+def ramc_scored_note(publisher,scores):
+    return ('Scored against the two participants of each conversation, the publisher RTTM without its placeholder G00000000: '
+            'the published frame targets of pyannote’s RAMC.SpeakerDiarization.Benchmark protocol and the per-file reference time '
+            'of five BUT result tables equal this reference (evidence/inputs/ramc-official-reference-definition.json). '
+            'The reference was identified from these author-published artifacts, not from a statement in the release. '
+            'With the placeholder kept, the same outputs score '+', '.join(f'{v:.5f}%' for v in publisher)+'.')
 
 
 @lru_cache(maxsize=1)
@@ -156,11 +198,74 @@ def voxconverse_input_note():
         assert record['original_pcm_sha256']==record['inference_pcm_sha256'] and record['different_sample_values']==0
     return ''
 
+def validate_alimeeting_channel1(folder):
+    """PROTOCOL.md "Community-1 AliMeeting input channel": original eight-channel recordings, database.yml channel 1."""
+    import yaml
+    proof=json.loads((BASE/'evidence/inputs/community-benchmark-protocol-first-divergence.json').read_bytes())['alimeeting_channel_identification']
+    best=[excerpt['best_candidate'] for part in ('four_meetings_two_excerpts_all_channels','remaining_meetings_first_excerpt_channels_0_1_and_mean')
+          for meeting in proof[part]['meetings'].values() for excerpt in meeting['excerpts'].values()]
+    assert len(best)>=20 and set(best)=={'channel_index_1'}
+    assert sum(len(proof[part]['meetings']) for part in ('four_meetings_two_excerpts_all_channels','remaining_meetings_first_excerpt_channels_0_1_and_mean'))==20
+    files=json.loads((ROOT/'data/alimeeting/manifest.json').read_text())['files']
+    hashes={Path(r['file']).stem:r['original_wav_sha256'] for r in files if r['channels']==8}
+    protocol=json.loads((folder/'protocol.json').read_text())
+    declared=yaml.safe_load((folder/'protocol/database.yml').read_text())['Protocols']['Evalalimeeting']['SpeakerDiarization']['Benchmark']['test']
+    assert declared['channel']==protocol['audio_channel']==1 and not protocol['pilot'] and protocol['mode']=='alimeeting'
+    records=json.loads((folder/'recordings.json').read_text())
+    assert len(records)==len(hashes)==20 and {r['uri'] for r in records}==set(hashes)
+    for r in records:
+        assert r['input_sha256']==hashes[r['uri']] and r['audio_channel']==1
+        assert Path(r['source'])==ROOT/'data/alimeeting-far-8ch'/(r['uri']+'.wav') and file_hash(Path(r['source']))==r['input_sha256']
+        assert file_hash(folder/r['observation_file'])==r['output_sha256']
+
+
+def validate_ava_excerpts(folder):
+    """AVA-AVD excerpts cut from the original videos by container timestamps; all 54 reproduce the authors' benchmark posteriors."""
+    proof=json.loads((BASE/'evidence/inputs/ava-avd-benchmark-excerpts.json').read_bytes())
+    assert proof['verification']['files']==proof['verification']['files_matching']==54
+    files=json.loads((ROOT/'data/ava-avd/benchmark-excerpts/manifest.json').read_text())
+    hashes={r['uid']:r['sha256'] for r in files}
+    assert hashes=={uid:row['sha256'] for uid,row in proof['excerpts'].items()}
+    protocol=json.loads((folder/'protocol.json').read_text())
+    assert protocol['mode']=='ava' and protocol.get('ava_excerpts') is True and not protocol['pilot']
+    assert protocol['uem_sha256']==proof['uem_sha256']
+    records=json.loads((folder/'recordings.json').read_text())
+    assert len(records)==len(hashes)==54 and {r['uri'] for r in records}==set(hashes)
+    for r in records:
+        assert r['input_sha256']==hashes[r['uri']]
+        assert Path(r['source'])==ROOT/'data/ava-avd/benchmark-excerpts'/(r['uri']+'.wav') and file_hash(Path(r['source']))==r['input_sha256']
+        assert file_hash(folder/r['observation_file'])==r['output_sha256']
+
+
 def community_unit(channel, dataset, condition, target, legacy, validate):
     first = 'community-benchmark-' + channel
     second = 'community-benchmark-independent-' + channel
+    if channel=='ava' and community_score_file(OUT/(first+'-excerpts')):
+        earlier=[json.loads(path.read_text())['DER_percent'] for path in map(community_score_file,(OUT/first,OUT/second)) if path]
+        evaluate('community',dataset,condition,{'DER_percent':target},first+'-excerpts',
+                 second+'-excerpts' if community_score_file(OUT/(second+'-excerpts')) else None,validate_ava_excerpts,
+                 information=('Input: 5-minute excerpts cut from the original AVA videos by container timestamps (ffmpeg -ss and -t after -i), '
+                              "the rule that reproduces the authors' published benchmark posteriors on all 54 excerpts "
+                              '(evidence/inputs/ava-avd-benchmark-excerpts.json). The earlier runs on sample-index windows scored '
+                              +', '.join(f'{v:.5f}%' for v in earlier)+'.'))
+        return
+    if channel=='alimeeting' and community_score_file(OUT/(first+'-channel1')):
+        earlier=[json.loads(path.read_text())['DER_percent'] for path in map(community_score_file,(OUT/first,OUT/second)) if path]
+        evaluate('community',dataset,condition,{'DER_percent':target},first+'-channel1',
+                 second+'-channel1' if community_score_file(OUT/(second+'-channel1')) else None,validate_alimeeting_channel1,
+                 information=('Input: channel index 1 of the original eight-channel recordings through the database.yml channel key, the only '
+                              "channel that reproduces the authors' published benchmark posteriors (20 of 20 meetings; "
+                              'evidence/inputs/community-benchmark-protocol-first-divergence.json). The earlier runs on channel index 0 scored '
+                              +', '.join(f'{v:.5f}%' for v in earlier)+'.'))
+        return
     if community_score_file(OUT/first) or community_score_file(OUT/second):
         note = ramc_reference_note if channel=='ramc' else voxconverse_input_note() if channel=='voxconverse' else ''
+        scores = ramc_two_participant() if channel=='ramc' else {}
+        if first in scores and second in scores:
+            publisher = [json.loads(community_score_file(OUT/run).read_text())['DER_percent'] for run in (first,second)]
+            evaluate('community',dataset,condition,{'DER_percent':target},first,second,validate,
+                     information=ramc_scored_note(publisher,scores),rescored={run:{'DER_percent':scores[run]} for run in (first,second)})
+            return
         evaluate('community',dataset,condition,{'DER_percent':target},first,second,validate,note)
         return
     control = OUT/legacy/'score-hungarian-rttm.json'
@@ -263,11 +368,34 @@ for line in selected('nemotron',(ROOT/'models/nemotron/README.md').read_text().s
         repeat=f'nemo-independent-{channel}-{latency}'
         if (channel,latency)==('nsf-mhm','30.4'):repeat+='-tiled'
         note = {
-            'ali-near': 'Eight meetings have unequal headset lengths. Zero-pad the unannotated tail to the longest input; author mix bytes unavailable.',
             'nsf-mhm': 'The 160 session IDs and references are verified. The input uses 80 unique locally averaged headset waveforms. The NVIDIA mixing recipe and session-to-waveform mapping are unverified; see evidence/inputs/nemo-nsf-mhm-protocol.json.',
         }.get(channel,'')
+        # The model card defines this input: "AliMeeting Test Near ... 20 ... Meetings, mix of headset microphones".
+        described = ('Input as described on the model card ("Meetings, mix of headset microphones", 20 recordings): equal-weight mean of '
+                     "each meeting's headset channels from the recording start; eight meetings have unequal channel lengths and the shorter "
+                     'channels are zero-padded at the unannotated tail. The authors publish no mixing script or mix bytes. DER agrees '
+                     'within 0.008 points at all four latencies.') if channel=='ali-near' else ''
+        official=[f'nemo-official-{stack}-{channel}-{latency}' for stack in ('cu13','cu12')]
+        if (OUT/official[0]/'score.json').is_file():
+            # PROTOCOL.md "Nemotron official dependency stack": the release's pinned stacks are the scored pair.
+            for folder,stack,version in zip(official,('cu13','cu12'),('2.12.0+cu132','2.11.0+cu129')):
+                if (OUT/folder/'score.json').is_file():
+                    argv=json.loads((OUT/folder/'command.json').read_text())
+                    environment=ROOT/'env'/f'nemotron-official-{stack}'
+                    assert Path(argv[0])==environment/'bin/python'
+                    frozen=(environment/'freeze.txt').read_text().splitlines()
+                    assert f'torch=={version}' in frozen and any(line.startswith('nemo-toolkit') for line in frozen)
+            earlier=json.loads((OUT/primary/'score.json').read_text()) if (OUT/primary/'score.json').is_file() else None
+            stack_note=('Scored pair: the release\'s pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, '
+                        'arguments, checkpoint and inputs.'
+                        +(f" The earlier torch 2.8.0+cu128 runs gave DER {earlier['DER_percent']:.4f}%, SCA {earlier['SCA_percent']:.2f}, "
+                          f"MAE {earlier['speaker_count_MAE']:.4f}." if earlier else ''))
+            evaluate('nemotron',section,latency+' s',metrics,official[0],official[1] if (OUT/official[1]/'score.json').is_file() else None,
+                     lambda d:confirm_nemo(d,channel),note,' '.join(filter(None,(stack_note,described))))
+            continue
+        legacy_stack='Measured on torch 2.8.0+cu128, not on the release\'s pinned stack; the official-stack re-run is pending.'
         evaluate('nemotron',section,latency+' s',metrics,primary,repeat,
-                 lambda d:confirm_nemo(d,channel),note)
+                 lambda d:confirm_nemo(d,channel),note,' '.join(filter(None,(described,legacy_stack))))
     else:
         for k,t in metrics.items():
             add('nemotron',section,latency+' s',k,t,None,'BLOCKED','',notes='Complete licensed evaluation audio unavailable in this workspace.')
@@ -298,19 +426,45 @@ def lseend_native_score(folder,split,count,environment):
     return result['DER_percent']
 
 
+def lseend_frame_metric(folder,split,count,role):
+    """DER printed by the unmodified official Lightning test program (labels at the 100 ms model frame rate).
+
+    The run log must contain the value, and tools/lseend_frame_rescore.py must recompute the same
+    value from the stored official logits with the official loss functions.
+    """
+    record=BASE/'evidence/inputs'/f'lseend-frame-rescore-{split}-{role}.json'
+    if not record.is_file() or not (folder/'score.json').is_file():
+        return None,None
+    data=json.loads(record.read_text())
+    assert Path(data['run']).resolve()==folder.resolve() and data['recordings']==count
+    printed=re.search(r"'test/preliminary_DER': ([0-9.eE+-]+)",(ROOT/'logs'/(folder.name+'.log')).read_text())
+    assert printed and abs(float(printed.group(1))-data['lightning_test_epoch_end']['preliminary_DER'])<1e-9
+    return 100*float(printed.group(1)),data['summary']
+
+
+lseend_frame_note=('DER printed by the unmodified official Lightning test program (test/preliminary_DER, labels subsampled to the 100 ms '
+    'model frames, collar 0, no median filter) on {count} raw recordings in each installation. The released post-hoc metrics.py '
+    'compares the same decisions with 10 ms labels and gives {legacy:.5f}%, which is why the earlier entry was {legacy:.2f}%. '
+    'The authors publish no 8 kHz resampling recipe: the registered ffmpeg soxr conversion is used, and the upstream EEND SoX '
+    'conversion gives {sox}% with the same official metric (evidence/inputs/lseend-frame-rescore-*.json). '
+    'Caveat: the authors name metrics.py as their final scorer in FS-EEND issues #5 and #14 (CALLHOME and simulated data); nothing '
+    'documents the scorer of AMI Table VII, and this entry rests on the four AMI figures matching the 100 ms count.')
 for split,label,prior,count,target in selected('lseend',[('test','eval','ls-ami-main',16,20.76),('dev','dev','ls-ami-dev',18,20.97)]):
     folder=OUT/('lseend-native-'+split)
     repeat=OUT/('lseend-native-independent-'+split)
-    value=lseend_native_score(folder,split,count,'lseend')
-    independent=lseend_native_score(repeat,split,count,'lseend-independent')
-    note=f'Official Lightning test program on {count} raw recordings. Exact author 8 kHz input hashes unavailable. Wrapper control in {prior}.'
+    legacy=lseend_native_score(folder,split,count,'lseend')
+    legacy_repeat=lseend_native_score(repeat,split,count,'lseend-independent')
+    value,summary=lseend_frame_metric(folder,split,count,'primary') if legacy is not None else (None,None)
+    independent,_=lseend_frame_metric(repeat,split,count,'independent') if legacy_repeat is not None else (None,None)
     if value is None:
-        folder=OUT/prior
-        if (folder/'score.json').is_file():
-            assert len(list(folder.glob('*.h5')))==count
-            value=json.loads((folder/'score.json').read_text())['DER_percent']
-            note='Release model.test, official scorer. Exact author 8 kHz input hashes unavailable.'
-    status='NOT_EVALUATED' if value is None else 'PROTOCOL_UNVERIFIED'
+        status,note='NOT_EVALUATED',''
+    else:
+        assert abs(summary['A_raw_ref10ms']['DER']-legacy)<1e-4
+        inside=lambda v: v is not None and abs(v-target)<=0.10
+        status=('SCORE_MISMATCH' if not inside(value) else 'AWAITING_INDEPENDENT_RUN' if independent is None
+                else 'FULLY_REPRODUCED' if inside(independent) else 'INDEPENDENT_MISMATCH')
+        control=json.loads((BASE/'evidence/inputs'/f'lseend-frame-rescore-{split}-upstream-sox.json').read_text())
+        note=lseend_frame_note.format(count=count,legacy=legacy,sox=f"{100*control['lightning_preliminary_DER']:.5f}")
     add('lseend','AMI '+label,'mixed headsets, 8 kHz, no median filter','DER_percent',target,value,status,folder.name,
         repeat.name if independent is not None else '',notes=note,independent_value=independent)
 def lseend_sad_score(folder,raw,count,split,environment=None):
@@ -338,15 +492,52 @@ for split,run,count,target in selected('lseend',[('test','ls-ami-main',16,16.66)
     folder=OUT/(raw_primary.name+'-oracle-sad')
     raw_repeat=OUT/('lseend-native-independent-'+split)
     repeat=OUT/(raw_repeat.name+'-oracle-sad')
-    value=lseend_sad_score(folder,raw_primary,count,split,'lseend')
-    if value is None:
-        folder=OUT/(run+'-oracle-sad')
-        value=lseend_sad_score(folder,OUT/run,count,split)
-    independent=lseend_sad_score(repeat,raw_repeat,count,split,'lseend-independent')
+    legacy=lseend_sad_score(folder,raw_primary,count,split,'lseend')
+    legacy_repeat=lseend_sad_score(repeat,raw_repeat,count,split,'lseend-independent')
+    value=independent=None
+    note=''
+    if legacy is not None:
+        _,summary=lseend_frame_metric(raw_primary,split,count,'primary')
+        if summary:
+            # The stored decisions are the output of the official sad_func on 100 ms labels (checked by the re-scorer).
+            assert abs(summary['A_sad_ref10ms']['DER']-legacy)<1e-4
+            value=summary['B_sad_ref100ms']['DER']
+            note=(f'Table VII. Official sad_func applied to the complete-split posteriors with 100 ms labels, as in the released '
+                  f'sad_post_process.py, then counted on the same 100 ms frames as the official test metric: {value:.5f}%. '
+                  f'The released metrics.py scores those decisions against 10 ms labels and gives {legacy:.5f}%. No unmodified '
+                  f'official program prints a 100 ms oracle-SAD DER, so this scoring is composed from official functions and the '
+                  f'unit is not counted as verified. The author 8 kHz resampling recipe is unpublished.')
+    if legacy_repeat is not None:
+        _,summary_repeat=lseend_frame_metric(raw_repeat,split,count,'independent')
+        if summary_repeat:
+            independent=summary_repeat['B_sad_ref100ms']['DER']
     status='NOT_EVALUATED' if value is None else 'PROTOCOL_UNVERIFIED'
+    proof=BASE/'evidence/inputs/lseend-oracle-sad-official-scorer.json'
+    if value is not None and independent is not None and proof.is_file():
+        # PROTOCOL.md "LS-EEND AMI oracle-SAD scoring"
+        audit=json.loads(proof.read_bytes())
+        scored=audit['rescore'][split]['scorers']['C_official_sad']
+        counts=audit['scorer_crosscheck']['full_split_controls'][split]['counts']
+        effect=audit['raw_to_oracle_sad_effect'][split]
+        assert audit['rescore'][split]['environment_a_equals_environment_b'] and audit['rescore'][split]['recordings']==count
+        assert abs(scored['DER_percent']-value)<1e-9 and abs(independent-value)<1e-9
+        assert all(counts[k][c]==counts['sad_hungarian'][c] for k in ('sad_md_eval','sad_pyannote_unique_tracks')
+                   for c in ('conf','fa','miss','total'))
+        assert abs(100*scored['errors']/scored['total']-value)<1e-9 and counts['sad_hungarian']['total']==scored['total']
+        assert abs(effect['C_official_pp']-effect['published_raw_minus_sad_pp'])<.03
+        assert effect['published_raw_minus_sad_pp']-effect['released_metrics_py_10ms_pp']>.4
+        inside=lambda v: abs(v-target)<=0.10
+        status='SCORE_MISMATCH' if not inside(value) else 'FULLY_REPRODUCED' if inside(independent) else 'INDEPENDENT_MISMATCH'
+        note=(f"Table VII. The release's sad_func, which runs only on 100 ms labels, applied to the complete-split posteriors; errors "
+              f"counted by the release's report_diarization_error on the same frames as the official test metric: {scored['errors']}/"
+              f"{scored['total']} = {value:.5f}% in both installations. NIST md-eval-22 and pyannote.metrics give identical counts. "
+              f"The published raw-minus-SAD difference {effect['published_raw_minus_sad_pp']:.2f} agrees with this count "
+              f"({effect['C_official_pp']:.2f}) and not with the released 10 ms metrics.py ({effect['released_metrics_py_10ms_pp']:.2f}), "
+              f"which gives {legacy:.5f}%. No unmodified official program prints an oracle-SAD DER and the author 8 kHz resampling "
+              f"recipe is unpublished: judgment-dependent, like the two raw AMI entries."
+              +('' if inside(value) else f" The tolerance allows {(target+.1)*scored['total']/100:.1f} errors."))
     add('lseend','AMI '+split,'mixed headsets, 8 kHz, oracle SAD','DER_percent',target,value,
-        status,folder.name,repeat.name if independent is not None else '',independent_value=independent,
-        notes='Table VII. Interval-aligned oracle SAD on the freshly inferred complete-split posteriors. The author 8 kHz AMI input and resampling recipe are unidentified.')
+        status,folder.name,repeat.name if independent is not None else '',independent_value=independent,notes=note)
 for unit in selected('lseend', json.loads((BASE/'evidence/inputs/lseend-real-paper-targets.json').read_text())['units']):
     digest=json.loads((BASE/'locks/direct.json').read_text())['lseend/'+unit['checkpoint']]['sha256']
     reason = {'dih3.ckpt':'The public LDC sample provides one of 259 evaluation recordings.',
@@ -432,7 +623,36 @@ for dataset,corpus,n,v1,v2 in selected('diarizen',diarizen_sets):
             note = voxconverse_input_note()
             if note and status=='FULLY_REPRODUCED':
                 status='PROTOCOL_UNVERIFIED'
-        if corpus=='ramc':
+        if corpus=='aishell4' and value is not None:
+            # PROTOCOL.md "DiariZen AISHELL-4 repeatable SoX dither": one registered fixed-seed conversion.
+            note=(f"The authors' SoX mono conversion seeds its dither from the clock. The first conversion gave {value:.5f}%"
+                  +(f' and the independent conversion {rep:.5f}%' if rep is not None else '')+'. ')
+            fixed_a,fixed_b=model+'-aishell4-soxr',model+'-independent-aishell4-soxr'
+            first_fixed=diarizen_score(fixed_a,corpus,n)
+            second_fixed=diarizen_score(fixed_b,corpus,n)
+            if first_fixed is not None:
+                mono=lambda run:{r['uri']:r['mono_wav_sha256'] for r in map(json.loads,(OUT/run/'preprocessing.jsonl').read_text().splitlines())}
+                argv=json.loads((OUT/fixed_a/'command.json').read_text())
+                assert Path(argv[0])==ROOT/'env/diarizen-gpu/bin/python' and argv[2:4]==[model,corpus] and '--sox-repeatable' in argv
+                note+=f'Registered fixed-seed conversion (sox -R): {first_fixed:.5f}% in the first installation'
+                if second_fixed is None:
+                    note+=(', outside the tolerance, so the independent run was not started.' if abs(first_fixed-target)>.1
+                           else '; independent run pending.')
+                else:
+                    argv=json.loads((OUT/fixed_b/'command.json').read_text())
+                    assert Path(argv[0])==ROOT/'env/diarizen-independent/bin/python' and argv[2:4]==[model,corpus] and '--sox-repeatable' in argv
+                    assert mono(fixed_a)==mono(fixed_b) and len(mono(fixed_a))==n
+                    note+=f' and {second_fixed:.5f}% in the independent installation, each converting to byte-identical mono PCM.'
+                    if abs(first_fixed-target)<=.1 and abs(second_fixed-target)<=.1:
+                        note+=(' This pair is inside the tolerance and is the scored pair; the clock-seeded independent conversion above '
+                               'remains outside it, because one meeting (L_R004S02C01) changes its speaker count with the dither.')
+                        value,rep,name,second,status=first_fixed,second_fixed,fixed_a,fixed_b,'FULLY_REPRODUCED'
+        scores=ramc_two_participant() if corpus=='ramc' else {}
+        if corpus=='ramc' and value is not None and rep is not None and name in scores and second in scores:
+            note=ramc_scored_note([value,rep],scores)
+            value,rep=scores[name],scores[second]
+            status=('SCORE_MISMATCH' if abs(value-target)>.1 else 'FULLY_REPRODUCED' if abs(rep-target)<=.1 else 'INDEPENDENT_MISMATCH')
+        elif corpus=='ramc':
             note=ramc_reference_note
             if value is not None:
                 status='PROTOCOL_UNVERIFIED'

@@ -396,6 +396,7 @@ def build(rows,units):
                          'evidence/inputs/dixtral-torch28-vs-210-independent-lsmix1-references-32.json',
                          'evidence/inputs/dixtral-torch210-lsmix1-references-32.json'])
             data.extend(['evidence/inputs/dixtral-torch210-lsmix1-references-512.json',
+                         'evidence/inputs/dixtral-torch210-lsmix1-references-1024.json',
                          'evidence/inputs/dixtral-torch28-vs-210-independent-lsmix1-references-512.json'])
         if m=='phasecoder' and '1.5M' in c:
             data.append('evidence/inputs/phase-weights-all-trees.json')

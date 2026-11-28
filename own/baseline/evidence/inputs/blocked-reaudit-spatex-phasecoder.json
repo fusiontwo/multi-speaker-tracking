@@ -1,0 +1,952 @@
+{
+ "class_L": "none applies: LibriSpeech test-clean (CC BY 4.0), RSL2019 (Zenodo 4925958) and LOCATA (Zenodo 3630471) are openly downloadable; inference on them is complete and stored. Raw audio kept locally: LibriSpeech test-clean, the 80 RSL2019 test files and 1 development file, LOCATA robot-head tasks 1-2 (task 3 audio and the RSL2019 development archive were streamed and not kept).",
+ "classes_legend": "U unpublished, L licence, P public but not found before, N public but incomplete here, D documentation insufficient, R regenerable deterministically",
+ "conditions": {
+  "phasecoder-41534eecf1a97d19": {
+   "classes": [
+    {
+     "cls": "D",
+     "proof": [
+      "'The train and test sets contain 26,199 and 80 recordings, respectively.' and '10 degree resolution' - the corpus has 25,920 speech files at 5 degree steps plus 144 NOISE and 144 TSP; the evaluated 'RSL dev' list is not defined",
+      "arXiv v1/v2/PMLR: 'Both metrics are evaluated on 250 ms non-overlapping audio frames where speech is detected.' - the detector, its threshold and its input are not defined"
+     ]
+    },
+    {
+     "cls": "U",
+     "proof": [
+      "README.md: 'This repository releases the model weight checkpoints and hosts JAX / NNX utility functions for checkpoint loading and model inference' - no evaluation script, list or mask in any of the 6 commits",
+      "every channel in places_checked.phasecoder returned nothing (OpenReview not readable)"
+     ]
+    }
+   ],
+   "condition": "6M",
+   "dataset": "RSL2019 dev",
+   "exact_files": [
+    "list of the evaluated RSL2019 file names (no published name)",
+    "per-file 250 ms speech-frame mask or the detector code",
+    "the 4-channel version of RSL_100_210_F001_30.wav (the released file is stereo)"
+   ],
+   "user_action": "Open an issue at https://github.com/google-deepmind/phasecoder/issues (currently 0) or write to the corresponding author asking for the evaluation script, recording lists and frame masks of Table 1."
+  },
+  "phasecoder-43d14d5387a7d3bd": {
+   "classes": [
+    {
+     "cls": "D",
+     "proof": [
+      "'we evaluated the model on Task 3 of the LOCATA dataset ... MAE of 9.85' - which of the 8 robot-head task-3 recordings and which frames is not defined",
+      "arXiv v1/v2/PMLR: 'Both metrics are evaluated on 250 ms non-overlapping audio frames where speech is detected.' - the detector, its threshold and its input are not defined"
+     ]
+    },
+    {
+     "cls": "U",
+     "proof": [
+      "README.md: 'This repository releases the model weight checkpoints and hosts JAX / NNX utility functions for checkpoint loading and model inference' - no evaluation script, list or mask in any of the 6 commits",
+      "every channel in places_checked.phasecoder returned nothing (OpenReview not readable)"
+     ]
+    }
+   ],
+   "condition": "6M, task 3",
+   "dataset": "LOCATA dev+eval",
+   "exact_files": [
+    "task-3 recording identifiers among dev/task3/recording{1,2,3} and eval/task3/recording{1..5}",
+    "frame mask rule relative to VAD_benchmark2_talker<N>.txt"
+   ],
+   "user_action": "Open an issue at https://github.com/google-deepmind/phasecoder/issues (currently 0) or write to the corresponding author asking for the evaluation script, recording lists and frame masks of Table 1."
+  },
+  "phasecoder-5ae45567aeca9d7a": {
+   "classes": [
+    {
+     "cls": "D",
+     "proof": [
+      "'We use task 1 (single source) and task 2 (two sources), containing 16 recordings for task 1 and 14 for task 2.' - the release has 15 robot-head task-2 recordings (dev 1, 3; eval 1-13) with 2, 3 or 4 sources; the 14 are not named, nor is the reference for frames with several active sources",
+      "arXiv v1/v2/PMLR: 'Both metrics are evaluated on 250 ms non-overlapping audio frames where speech is detected.' - the detector, its threshold and its input are not defined",
+      "'For the LOCATA dataset, we report metrics averaged across the official development and test sets.' - pooled frames or mean of two scores is not defined"
+     ]
+    },
+    {
+     "cls": "U",
+     "proof": [
+      "README.md: 'This repository releases the model weight checkpoints and hosts JAX / NNX utility functions for checkpoint loading and model inference' - no evaluation script, list or mask in any of the 6 commits",
+      "every channel in places_checked.phasecoder returned nothing (OpenReview not readable)"
+     ]
+    }
+   ],
+   "condition": "6M, tasks 1+2",
+   "dataset": "LOCATA dev+eval",
+   "exact_files": [
+    "the 14 task-2 recording identifiers among dev/task2/recording{1,3} and eval/task2/recording{1..13}",
+    "frame mask rule relative to VAD_benchmark2_<source>.txt",
+    "reference rule for frames with several active sources"
+   ],
+   "user_action": "Open an issue at https://github.com/google-deepmind/phasecoder/issues (currently 0) or write to the corresponding author asking for the evaluation script, recording lists and frame masks of Table 1."
+  },
+  "phasecoder-66dee0996bed961e": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "README.md:30: 'Pretrained model weights are included in the repository under `checkpoints/v1/`.' - one checkpoint, 6,138,437 parameters",
+      "checkpoints/ in the 3 commits that have it contains only v1; no release, tag, branch, Hugging Face or Zenodo record",
+      "training code is not released, so not class R"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "the same undefined evaluation items as the 6M row of this dataset"
+     ]
+    }
+   ],
+   "condition": "1.5M small",
+   "dataset": "RSL2019 test",
+   "exact_files": [
+    "the PhaseCoder-1.5M Small checkpoint (no file name published; the 6M one is checkpoints/v1, 15 files)"
+   ],
+   "user_action": "Ask the authors to release the 1.5M checkpoint (same issue tracker)."
+  },
+  "phasecoder-93edd60c57a3e67a": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "README.md:30: 'Pretrained model weights are included in the repository under `checkpoints/v1/`.' - one checkpoint, 6,138,437 parameters",
+      "checkpoints/ in the 3 commits that have it contains only v1; no release, tag, branch, Hugging Face or Zenodo record",
+      "training code is not released, so not class R"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "the same undefined evaluation items as the 6M row of this dataset"
+     ]
+    }
+   ],
+   "condition": "1.5M small",
+   "dataset": "RSL2019 dev",
+   "exact_files": [
+    "the PhaseCoder-1.5M Small checkpoint (no file name published; the 6M one is checkpoints/v1, 15 files)"
+   ],
+   "user_action": "Ask the authors to release the 1.5M checkpoint (same issue tracker)."
+  },
+  "phasecoder-c683d08799e3d716": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "README.md:30: 'Pretrained model weights are included in the repository under `checkpoints/v1/`.' - one checkpoint, 6,138,437 parameters",
+      "checkpoints/ in the 3 commits that have it contains only v1; no release, tag, branch, Hugging Face or Zenodo record",
+      "training code is not released, so not class R"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "the same undefined evaluation items as the 6M row of this dataset"
+     ]
+    }
+   ],
+   "condition": "1.5M small",
+   "dataset": "LOCATA dev+eval",
+   "exact_files": [
+    "the PhaseCoder-1.5M Small checkpoint (no file name published; the 6M one is checkpoints/v1, 15 files)"
+   ],
+   "user_action": "Ask the authors to release the 1.5M checkpoint (same issue tracker)."
+  },
+  "phasecoder-dc7ab2d6036ceff6": {
+   "classes": [
+    {
+     "cls": "D",
+     "proof": [
+      "arXiv v1/v2/PMLR: 'Both metrics are evaluated on 250 ms non-overlapping audio frames where speech is detected.' - the detector, its threshold and its input are not defined"
+     ]
+    },
+    {
+     "cls": "U",
+     "proof": [
+      "README.md: 'This repository releases the model weight checkpoints and hosts JAX / NNX utility functions for checkpoint loading and model inference' - no evaluation script, list or mask in any of the 6 commits",
+      "every channel in places_checked.phasecoder returned nothing (OpenReview not readable)"
+     ]
+    }
+   ],
+   "condition": "6M, 80 recordings",
+   "dataset": "RSL2019 test",
+   "exact_files": [
+    "per-file 250 ms speech-frame mask or the detector code for RSL2019/test_data/*.wav (all 80 files are here)"
+   ],
+   "user_action": "Open an issue at https://github.com/google-deepmind/phasecoder/issues (currently 0) or write to the corresponding author asking for the evaluation script, recording lists and frame masks of Table 1."
+  },
+  "spatex-17bb419231e73579": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'Pretrained weights and original test audio are not bundled. Their release locations must be added only when actual approved artifacts exist.'",
+      "docs/DATA_AND_METRICS.md@9d0cd2d: 'Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.'",
+      "every channel in places_checked.spatex returned nothing"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'The saved two-second WAV sets were generated before later training random protocol changes.'",
+      "undefined: generator revision, per-scene seed rule and torch random source of the saved sets; the paper (main.tex lines 351-393) gives ranges only"
+     ]
+    },
+    {
+     "cls": "R (not claimable)",
+     "proof": [
+      "published builder at 9d0cd2d (seed (42*6364136223846793005 + idx*22695477) mod (2^63-1)): microphone count equal to the author table in 73/500 scenes of the 2-8 matched set and 73/500 of the unmatched set; per-scene SI-SNRi mean absolute difference 4.47 / 5.07 / 6.25 dB (matched / fixed / unmatched)",
+      "seed 42+idx: microphone count 500/500 (matched and unmatched); 3 other variants also give 500/500 (resampled length floor, length minus 1, crop offset drawn at 16 kHz), so the roster cannot identify the crop rule; refuted variants: seed idx 77/500, crop draw for short utterances 439/500, no enrollment draw 223/500",
+      "per-scene SI-SNRi against the author table (seed 42+idx, 500 scenes, one run): exactly equal 0, within 1e-3 dB 13, within 0.1 dB 476; ITD equal 500/500. Criterion not met."
+     ]
+    }
+   ],
+   "condition": "4ch fixed",
+   "dataset": "LibriSpeech test-clean, 500 scenes",
+   "exact_files": [
+    "data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/target/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/meta/000000.json ... 000499.json",
+    "data/Testset/seg_2s/1_4ch_fixed/meta.json"
+   ],
+   "user_action": "Ask the authors (new issue at https://github.com/Wenanzhi/SPATEX/issues, currently 0 issues) for the saved seg_2s folder, or for per-file SHA-256 plus meta/*.json and the generator revision."
+  },
+  "spatex-18c7b341d8772d86": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'Pretrained weights and original test audio are not bundled. Their release locations must be added only when actual approved artifacts exist.'",
+      "docs/DATA_AND_METRICS.md@9d0cd2d: 'Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.'",
+      "every channel in places_checked.spatex returned nothing"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'The saved two-second WAV sets were generated before later training random protocol changes.'",
+      "undefined: generator revision, per-scene seed rule and torch random source of the saved sets; the paper (main.tex lines 351-393) gives ranges only"
+     ]
+    },
+    {
+     "cls": "R (not claimable)",
+     "proof": [
+      "published builder at 9d0cd2d (seed (42*6364136223846793005 + idx*22695477) mod (2^63-1)): microphone count equal to the author table in 73/500 scenes of the 2-8 matched set and 73/500 of the unmatched set; per-scene SI-SNRi mean absolute difference 4.47 / 5.07 / 6.25 dB (matched / fixed / unmatched)",
+      "seed 42+idx: microphone count 500/500 (matched and unmatched); 3 other variants also give 500/500 (resampled length floor, length minus 1, crop offset drawn at 16 kHz), so the roster cannot identify the crop rule; refuted variants: seed idx 77/500, crop draw for short utterances 439/500, no enrollment draw 223/500",
+      "per-scene SI-SNRi against the author table (seed 42+idx, 500 scenes, one run): exactly equal 0, within 1e-3 dB 13, within 0.1 dB 476; ITD equal 500/500. Criterion not met."
+     ]
+    }
+   ],
+   "condition": "4ch fixed, cue error 5 deg",
+   "dataset": "LibriSpeech test-clean, 500 scenes",
+   "exact_files": [
+    "data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/target/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/meta/000000.json ... 000499.json",
+    "data/Testset/seg_2s/1_4ch_fixed/meta.json"
+   ],
+   "user_action": "Ask the authors (new issue at https://github.com/Wenanzhi/SPATEX/issues, currently 0 issues) for the saved seg_2s folder, or for per-file SHA-256 plus meta/*.json and the generator revision."
+  },
+  "spatex-1ae8bb6c607b5a19": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'Pretrained weights and original test audio are not bundled. Their release locations must be added only when actual approved artifacts exist.'",
+      "docs/DATA_AND_METRICS.md@9d0cd2d: 'Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.'",
+      "every channel in places_checked.spatex returned nothing"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'The saved two-second WAV sets were generated before later training random protocol changes.'",
+      "undefined: generator revision, per-scene seed rule and torch random source of the saved sets; the paper (main.tex lines 351-393) gives ranges only"
+     ]
+    },
+    {
+     "cls": "R (not claimable)",
+     "proof": [
+      "published builder at 9d0cd2d (seed (42*6364136223846793005 + idx*22695477) mod (2^63-1)): microphone count equal to the author table in 73/500 scenes of the 2-8 matched set and 73/500 of the unmatched set; per-scene SI-SNRi mean absolute difference 4.47 / 5.07 / 6.25 dB (matched / fixed / unmatched)",
+      "seed 42+idx: microphone count 500/500 (matched and unmatched); 3 other variants also give 500/500 (resampled length floor, length minus 1, crop offset drawn at 16 kHz), so the roster cannot identify the crop rule; refuted variants: seed idx 77/500, crop draw for short utterances 439/500, no enrollment draw 223/500",
+      "per-scene SI-SNRi against the author table (seed 42+idx, 500 scenes, one run): exactly equal 0, within 1e-3 dB 13, within 0.1 dB 476; ITD equal 500/500. Criterion not met."
+     ]
+    }
+   ],
+   "condition": "4ch fixed, cue error 15 deg",
+   "dataset": "LibriSpeech test-clean, 500 scenes",
+   "exact_files": [
+    "data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/target/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/meta/000000.json ... 000499.json",
+    "data/Testset/seg_2s/1_4ch_fixed/meta.json"
+   ],
+   "user_action": "Ask the authors (new issue at https://github.com/Wenanzhi/SPATEX/issues, currently 0 issues) for the saved seg_2s folder, or for per-file SHA-256 plus meta/*.json and the generator revision."
+  },
+  "spatex-1d27f9568767bd95": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/DATA_AND_METRICS.md@9d0cd2d:121-123: 'Only the main variable-array epoch-85 checkpoint is distributed.'",
+      "docs/experiment_index.json@9f9f2b5: pact_fixed4 = tac_deftan2_mimo_tse/mctatt_logit_mean_fixed4_3090, epoch 97; results/table3_pact.csv: 1_4ch_fixed,pact_fixed4,97.pt",
+      "checkpoints/ holds only spatex_variable.pt in all commits; retraining from configs/spatex_fixed4.json is possible but docs/REPRODUCIBILITY.md says it is 'not a claim of bitwise recreation', so not class R"
+     ]
+    },
+    {
+     "cls": "U",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'Pretrained weights and original test audio are not bundled. Their release locations must be added only when actual approved artifacts exist.'",
+      "docs/DATA_AND_METRICS.md@9d0cd2d: 'Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.'",
+      "every channel in places_checked.spatex returned nothing"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'The saved two-second WAV sets were generated before later training random protocol changes.'",
+      "undefined: generator revision, per-scene seed rule and torch random source of the saved sets; the paper (main.tex lines 351-393) gives ranges only"
+     ]
+    }
+   ],
+   "condition": "4ch fixed, fixed-array training",
+   "dataset": "LibriSpeech test-clean, 500 scenes",
+   "exact_files": [
+    "tac_deftan2_mimo_tse/mctatt_logit_mean_fixed4_3090/97.pt",
+    "data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/target/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/meta/000000.json ... 000499.json",
+    "data/Testset/seg_2s/1_4ch_fixed/meta.json"
+   ],
+   "user_action": "Ask the authors for 97.pt (config configs/spatex_fixed4.json is public) and the saved 1_4ch_fixed set."
+  },
+  "spatex-3bac5049447a6a79": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/DATA_AND_METRICS.md@9d0cd2d:121-123: 'Only the main variable-array epoch-85 checkpoint is distributed.'",
+      "docs/experiment_index.json@9f9f2b5: pact_fixed4 = tac_deftan2_mimo_tse/mctatt_logit_mean_fixed4_3090, epoch 97; results/table3_pact.csv: 1_4ch_fixed,pact_fixed4,97.pt",
+      "checkpoints/ holds only spatex_variable.pt in all commits; retraining from configs/spatex_fixed4.json is possible but docs/REPRODUCIBILITY.md says it is 'not a claim of bitwise recreation', so not class R"
+     ]
+    },
+    {
+     "cls": "U",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'Pretrained weights and original test audio are not bundled. Their release locations must be added only when actual approved artifacts exist.'",
+      "docs/DATA_AND_METRICS.md@9d0cd2d: 'Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.'",
+      "every channel in places_checked.spatex returned nothing"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'The saved two-second WAV sets were generated before later training random protocol changes.'",
+      "undefined: generator revision, per-scene seed rule and torch random source of the saved sets; the paper (main.tex lines 351-393) gives ranges only"
+     ]
+    }
+   ],
+   "condition": "fixed-array, cue error 15 deg",
+   "dataset": "LibriSpeech test-clean, 500 scenes",
+   "exact_files": [
+    "tac_deftan2_mimo_tse/mctatt_logit_mean_fixed4_3090/97.pt",
+    "data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/target/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/meta/000000.json ... 000499.json",
+    "data/Testset/seg_2s/1_4ch_fixed/meta.json"
+   ],
+   "user_action": "Ask the authors for 97.pt (config configs/spatex_fixed4.json is public) and the saved 1_4ch_fixed set."
+  },
+  "spatex-48b93757a3b2f5aa": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'Pretrained weights and original test audio are not bundled. Their release locations must be added only when actual approved artifacts exist.'",
+      "docs/DATA_AND_METRICS.md@9d0cd2d: 'Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.'",
+      "every channel in places_checked.spatex returned nothing"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'The saved two-second WAV sets were generated before later training random protocol changes.'",
+      "undefined: generator revision, per-scene seed rule and torch random source of the saved sets; the paper (main.tex lines 351-393) gives ranges only"
+     ]
+    },
+    {
+     "cls": "R (not claimable)",
+     "proof": [
+      "published builder at 9d0cd2d (seed (42*6364136223846793005 + idx*22695477) mod (2^63-1)): microphone count equal to the author table in 73/500 scenes of the 2-8 matched set and 73/500 of the unmatched set; per-scene SI-SNRi mean absolute difference 4.47 / 5.07 / 6.25 dB (matched / fixed / unmatched)",
+      "seed 42+idx: microphone count 500/500 (matched and unmatched); 3 other variants also give 500/500 (resampled length floor, length minus 1, crop offset drawn at 16 kHz), so the roster cannot identify the crop rule; refuted variants: seed idx 77/500, crop draw for short utterances 439/500, no enrollment draw 223/500",
+      "per-scene SI-SNRi against the author table (seed 42+idx, 500 scenes, one run): exactly equal 0, within 1e-3 dB 13, within 0.1 dB 476; ITD equal 500/500. Criterion not met."
+     ]
+    }
+   ],
+   "condition": "4ch fixed, cue error 10 deg",
+   "dataset": "LibriSpeech test-clean, 500 scenes",
+   "exact_files": [
+    "data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/target/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/meta/000000.json ... 000499.json",
+    "data/Testset/seg_2s/1_4ch_fixed/meta.json"
+   ],
+   "user_action": "Ask the authors (new issue at https://github.com/Wenanzhi/SPATEX/issues, currently 0 issues) for the saved seg_2s folder, or for per-file SHA-256 plus meta/*.json and the generator revision."
+  },
+  "spatex-67e21df4a4aa6a37": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/DATA_AND_METRICS.md@9d0cd2d:108-110: 'The bundled test-set generator covers the three conditions listed above with 2-8 microphones; it does not generate the separate 9-10 microphone subsets in the paper.'",
+      "build_testsets.py::_subset_configs (all 7 commits): 7 subsets, none above 8 microphones; results/SOURCES.json@9f9f2b5 names only seg_2s/1_4ch_fixed, 3_var_match, 4_var_unmatch"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "main.tex:384-386: 'Each geometry condition contains 500 mixtures with 2--8 microphones and 1,000 mixtures with 9--10 microphones, equally divided between nine and ten microphones.'",
+      "undefined: subset configuration (names, spacing/aperture ranges at 9-10 microphones, seeds, order of the 500+500 scenes)"
+     ]
+    }
+   ],
+   "condition": "9-10 unmatched",
+   "dataset": "LibriSpeech test-clean, 1,000 scenes",
+   "exact_files": [
+    "the two saved 9-microphone and 10-microphone subsets (mixture/target/meta, 500 scenes each; folder names not published)",
+    "their entries for build_testsets.py::_subset_configs"
+   ],
+   "user_action": "Ask the authors for the 9-10 microphone subsets or their builder configuration and seeds (same issue tracker)."
+  },
+  "spatex-6d9b1c1a7c521169": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'Pretrained weights and original test audio are not bundled. Their release locations must be added only when actual approved artifacts exist.'",
+      "docs/DATA_AND_METRICS.md@9d0cd2d: 'Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.'",
+      "every channel in places_checked.spatex returned nothing"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'The saved two-second WAV sets were generated before later training random protocol changes.'",
+      "undefined: generator revision, per-scene seed rule and torch random source of the saved sets; the paper (main.tex lines 351-393) gives ranges only"
+     ]
+    },
+    {
+     "cls": "R (not claimable)",
+     "proof": [
+      "published builder at 9d0cd2d (seed (42*6364136223846793005 + idx*22695477) mod (2^63-1)): microphone count equal to the author table in 73/500 scenes of the 2-8 matched set and 73/500 of the unmatched set; per-scene SI-SNRi mean absolute difference 4.47 / 5.07 / 6.25 dB (matched / fixed / unmatched)",
+      "seed 42+idx: microphone count 500/500 (matched and unmatched); 3 other variants also give 500/500 (resampled length floor, length minus 1, crop offset drawn at 16 kHz), so the roster cannot identify the crop rule; refuted variants: seed idx 77/500, crop draw for short utterances 439/500, no enrollment draw 223/500",
+      "per-scene SI-SNRi against the author table (seed 42+idx, 500 scenes): exactly equal 0, within 1e-3 dB 22, within 0.1 dB 480; ITD equal 486/500. Author-to-ours median distance 0.014-0.018 dB versus 0.002-0.007 dB among our own three runs on identical WAVs; the outlier rule flags 19-24 scenes for the author table and 0-4 for our own runs. Criterion 'all 500 to numerical precision' not met."
+     ]
+    }
+   ],
+   "condition": "2-8 matched",
+   "dataset": "LibriSpeech test-clean, 500 scenes",
+   "exact_files": [
+    "data/Testset/seg_2s/3_var_match/mixture/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/3_var_match/target/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/3_var_match/meta/000000.json ... 000499.json",
+    "data/Testset/seg_2s/3_var_match/meta.json"
+   ],
+   "user_action": "Ask the authors (new issue at https://github.com/Wenanzhi/SPATEX/issues, currently 0 issues) for the saved seg_2s folder, or for per-file SHA-256 plus meta/*.json and the generator revision."
+  },
+  "spatex-74e9e8946e2c56db": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/DATA_AND_METRICS.md@9d0cd2d:108-110: 'The bundled test-set generator covers the three conditions listed above with 2-8 microphones; it does not generate the separate 9-10 microphone subsets in the paper.'",
+      "build_testsets.py::_subset_configs (all 7 commits): 7 subsets, none above 8 microphones; results/SOURCES.json@9f9f2b5 names only seg_2s/1_4ch_fixed, 3_var_match, 4_var_unmatch"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "main.tex:384-386: 'Each geometry condition contains 500 mixtures with 2--8 microphones and 1,000 mixtures with 9--10 microphones, equally divided between nine and ten microphones.'",
+      "undefined: subset configuration (names, spacing/aperture ranges at 9-10 microphones, seeds, order of the 500+500 scenes)"
+     ]
+    }
+   ],
+   "condition": "9-10 matched",
+   "dataset": "LibriSpeech test-clean, 1,000 scenes",
+   "exact_files": [
+    "the two saved 9-microphone and 10-microphone subsets (mixture/target/meta, 500 scenes each; folder names not published)",
+    "their entries for build_testsets.py::_subset_configs"
+   ],
+   "user_action": "Ask the authors for the 9-10 microphone subsets or their builder configuration and seeds (same issue tracker)."
+  },
+  "spatex-7a259e3093466a82": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'Pretrained weights and original test audio are not bundled. Their release locations must be added only when actual approved artifacts exist.'",
+      "docs/DATA_AND_METRICS.md@9d0cd2d: 'Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.'",
+      "every channel in places_checked.spatex returned nothing"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'The saved two-second WAV sets were generated before later training random protocol changes.'",
+      "undefined: generator revision, per-scene seed rule and torch random source of the saved sets; the paper (main.tex lines 351-393) gives ranges only"
+     ]
+    },
+    {
+     "cls": "R (not claimable)",
+     "proof": [
+      "published builder at 9d0cd2d (seed (42*6364136223846793005 + idx*22695477) mod (2^63-1)): microphone count equal to the author table in 73/500 scenes of the 2-8 matched set and 73/500 of the unmatched set; per-scene SI-SNRi mean absolute difference 4.47 / 5.07 / 6.25 dB (matched / fixed / unmatched)",
+      "seed 42+idx: microphone count 500/500 (matched and unmatched); 3 other variants also give 500/500 (resampled length floor, length minus 1, crop offset drawn at 16 kHz), so the roster cannot identify the crop rule; refuted variants: seed idx 77/500, crop draw for short utterances 439/500, no enrollment draw 223/500",
+      "unmatched needs torch draws (1 cm jitter in all 500 scenes, random geometry in 253): torch.Generator(seed 42+idx) does not reproduce the published coordinates of demo scene 000002 (max error 0.14 m, evidence/inputs/spatex-published-unmatched-geometry.json); only 1 scene regenerated; per-scene comparison not possible."
+     ]
+    }
+   ],
+   "condition": "2-8 unmatched",
+   "dataset": "LibriSpeech test-clean, 500 scenes",
+   "exact_files": [
+    "data/Testset/seg_2s/4_var_unmatch/mixture/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/4_var_unmatch/target/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/4_var_unmatch/meta/000000.json ... 000499.json",
+    "data/Testset/seg_2s/4_var_unmatch/meta.json"
+   ],
+   "user_action": "Ask the authors (new issue at https://github.com/Wenanzhi/SPATEX/issues, currently 0 issues) for the saved seg_2s folder, or for per-file SHA-256 plus meta/*.json and the generator revision. For this set the per-scene mic_xyz is indispensable."
+  },
+  "spatex-b8b4f563b8ed2b92": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/DATA_AND_METRICS.md@9d0cd2d:121-123: 'Only the main variable-array epoch-85 checkpoint is distributed.'",
+      "docs/experiment_index.json@9f9f2b5: pact_fixed4 = tac_deftan2_mimo_tse/mctatt_logit_mean_fixed4_3090, epoch 97; results/table3_pact.csv: 1_4ch_fixed,pact_fixed4,97.pt",
+      "checkpoints/ holds only spatex_variable.pt in all commits; retraining from configs/spatex_fixed4.json is possible but docs/REPRODUCIBILITY.md says it is 'not a claim of bitwise recreation', so not class R"
+     ]
+    },
+    {
+     "cls": "U",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'Pretrained weights and original test audio are not bundled. Their release locations must be added only when actual approved artifacts exist.'",
+      "docs/DATA_AND_METRICS.md@9d0cd2d: 'Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.'",
+      "every channel in places_checked.spatex returned nothing"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'The saved two-second WAV sets were generated before later training random protocol changes.'",
+      "undefined: generator revision, per-scene seed rule and torch random source of the saved sets; the paper (main.tex lines 351-393) gives ranges only"
+     ]
+    }
+   ],
+   "condition": "fixed-array, cue error 5 deg",
+   "dataset": "LibriSpeech test-clean, 500 scenes",
+   "exact_files": [
+    "tac_deftan2_mimo_tse/mctatt_logit_mean_fixed4_3090/97.pt",
+    "data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/target/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/meta/000000.json ... 000499.json",
+    "data/Testset/seg_2s/1_4ch_fixed/meta.json"
+   ],
+   "user_action": "Ask the authors for 97.pt (config configs/spatex_fixed4.json is public) and the saved 1_4ch_fixed set."
+  },
+  "spatex-cf26221084c3e53e": {
+   "classes": [
+    {
+     "cls": "U",
+     "proof": [
+      "docs/DATA_AND_METRICS.md@9d0cd2d:121-123: 'Only the main variable-array epoch-85 checkpoint is distributed.'",
+      "docs/experiment_index.json@9f9f2b5: pact_fixed4 = tac_deftan2_mimo_tse/mctatt_logit_mean_fixed4_3090, epoch 97; results/table3_pact.csv: 1_4ch_fixed,pact_fixed4,97.pt",
+      "checkpoints/ holds only spatex_variable.pt in all commits; retraining from configs/spatex_fixed4.json is possible but docs/REPRODUCIBILITY.md says it is 'not a claim of bitwise recreation', so not class R"
+     ]
+    },
+    {
+     "cls": "U",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'Pretrained weights and original test audio are not bundled. Their release locations must be added only when actual approved artifacts exist.'",
+      "docs/DATA_AND_METRICS.md@9d0cd2d: 'Published scores used saved WAVs; newly generated files have not been verified to match those original WAVs byte for byte.'",
+      "every channel in places_checked.spatex returned nothing"
+     ]
+    },
+    {
+     "cls": "D",
+     "proof": [
+      "docs/REPRODUCIBILITY.md@9f9f2b5: 'The saved two-second WAV sets were generated before later training random protocol changes.'",
+      "undefined: generator revision, per-scene seed rule and torch random source of the saved sets; the paper (main.tex lines 351-393) gives ranges only"
+     ]
+    }
+   ],
+   "condition": "fixed-array, cue error 10 deg",
+   "dataset": "LibriSpeech test-clean, 500 scenes",
+   "exact_files": [
+    "tac_deftan2_mimo_tse/mctatt_logit_mean_fixed4_3090/97.pt",
+    "data/Testset/seg_2s/1_4ch_fixed/mixture/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/target/000000.wav ... 000499.wav",
+    "data/Testset/seg_2s/1_4ch_fixed/meta/000000.json ... 000499.json",
+    "data/Testset/seg_2s/1_4ch_fixed/meta.json"
+   ],
+   "user_action": "Ask the authors for 97.pt (config configs/spatex_fixed4.json is public) and the saved 1_4ch_fixed set."
+  }
+ },
+ "date": "2026-11-28",
+ "incident": "Two runs of my own microphone-count test script allocated a dummy 4 GB tensor and reached 2.9 GB and 2.1 GB resident memory; both were stopped by me below the 3 GB limit and the corrected script ran in 3 s at 0.25 GB.",
+ "inputs_sha256": {
+  "arxiv:2601.21124v1.src": "dbca276a8dd35f30b6c52d6c22a3b1bf9b15f1afc827e1be3d9c69a1fbbf8891",
+  "arxiv:2601.21124v2.src": "6320b4ef6cc3e34fa2fd4cbaaab5474700e7d86f6b3c80774ad574770c0867e7",
+  "arxiv:2611.03119v1.src": "958dffd35014ab9db5f3e91f856b84a6f54556e3cdccdb7e2b695aea1fd396fb",
+  "author table results/per_scene/pact_full/1_4ch_fixed.csv@9f9f2b5": "506bc6b3a7ea58752ec2d759e92987c815bb96ea77d0eb422ade963a795629bc",
+  "author table results/per_scene/pact_full/3_var_match.csv@9f9f2b5": "4d45fddcbda9c7f074a0c4fdc728c9000616882a2b3e2da043b3312a30000950",
+  "author table results/per_scene/pact_full/4_var_unmatch.csv@9f9f2b5": "e0b3085003d8327af8d19615b1b9963d739e5386c6de72c8b944278c919b9aec",
+  "evidence/audit-classification-20261128.csv": "c3316aafc9a8cc2a7bdd0940a0459ea3ef3470cab39aa9bc7710f9b7fa73eccb",
+  "evidence/inputs/spatex-phasecoder-official-assets-20261128.json": "d1d73db91e591c0afdc07448b78e3ef46ec403a8ea629bc7973cdf2103a05527",
+  "pmlr:v306/dementyev26a.pdf": "8b40fc3dad005d053f78f32031bcbfe9c3d8e6b475c1ec9658b55e96db27084f",
+  "scratch:per_scene_compare.json": "3520b928c017f031473dee89f2f4a30b13da06a8fb2bc59fd4369078c6542be2",
+  "scratch:reaudit/demo_crop_trace.json": "54a197f9eac9ee77560f36131c176e62584c4d996ec8ab24bbf0defb4ef2c8cd",
+  "scratch:reaudit/outlier_null_3_var_match.json": "419210e1b30c6dbc1ad1db59662a3a052313578251424065d1a68aeed6e58a86",
+  "scratch:reaudit/outliers_3_var_match.json": "d117c85e3ae480187ed31840c9b33abc2a13cea6b656a2e28ba15d5050dff8fa",
+  "scratch:reaudit/trace_3_var_match.json": "5ec7a70c6a9fedff245c6d3333c7fe420c79554f5f25961e37ef3c519c277fee",
+  "scratch:reaudit/variant_miccount.json": "5c11c7bd5d4104e3d47c12e080ee3d27c2666123b6e63644275fe6c06e9a1a50",
+  "script:spatex_demo_crop_trace.py": "f7f96f84befaccea2899a9aa7d8436a6d56360ca9ad8a6a4e13fa36e2a0ae28c",
+  "script:spatex_outlier_features.py": "3d6ccca0dfe63125e268113fa9c513ffa2bcda8fb29588924e8b7a8cbcda81c2",
+  "script:spatex_outlier_null.py": "ec1ea4d053e60a089104d208fb6594a79b149eb53b16f4de3a075bced2f561be",
+  "script:spatex_scene_trace.py": "416dbe0d5b6f872c8236331bfce18711e2781f10ed69a7847f7219ae37c8a2f4",
+  "script:spatex_variant_mc3.py": "b7a92eec0747b2f6e6b4d544fef529eb95a23a0102580ce8dd7dc71e827a11a0"
+ },
+ "places_checked": {
+  "phasecoder": {
+   "arxiv_sources": "2601.21124 v1 and v2 source archives (sha256 in inputs): example_paper.tex has 46 / 74 comment lines, none mentions LOCATA, RSL, VAD, recordings, frames or masks; archives hold only tex, bib, style and figure files",
+   "cited_gi_doaenet": "github.com/BaekMS/GI-DOAEnet@af865978c7: inference.py, model/, two pretrained files, 18 sample pickles carrying their own per-sample 'vad'; no LOCATA or RSL2019 list, no evaluation code, 0 issues",
+   "full_git_history": "6 commits; `git log --all --diff-filter=D --name-only` lists no deleted file; checkpoints/ exists in 3 commits and holds only v1 (15 files); no _METADATA in any commit",
+   "hugging_face": "api/models and api/datasets for author google-deepmind / google with search phase(coder): 0; search=phasecoder: 0",
+   "locata_release": "Zenodo 3630471 dev.zip / eval.zip central directories: robot head task 1 = 3+13, task 2 = 2+13, task 3 = 3+5; VAD_<array>_<source>.txt and VAD_source_<source>.txt in both",
+   "openreview": "forum tU3raVqvYe: api2.openreview.net and the attachment URL return HTTP 403 ChallengeRequiredError to this client; content not read",
+   "pmlr": "mlresearch/v306 tree: assets/dementyev26a contains only dementyev26a.pdf (no supplementary file)",
+   "releases_tags_branches": "gh api repos/google-deepmind/phasecoder: 0 releases, 0 tags, 1 branch (main = 7db2e47c4653), 0 issues, 0 pull requests; 5 forks at the same commit",
+   "this_machine": "find /home/yereum (depth 8) for *phasecoder*small*, *phasecoder*1.5*: nothing",
+   "zenodo": "zenodo.org/api/records?q=PhaseCoder: 0"
+  },
+  "spatex": {
+   "author_other_repositories": "users/Wenanzhi/repos: 10 repositories; duplex_page@593676610e28, MESH-Benchmark@05af111ce9ec, DAMSEP@c37eeaade1c4, dish-bench-demo@58d5805b9639 searched by path today (0 SPATEX paths); the other 5 on 2026-11-26 (evidence/inputs/spatex-public-asset-search.json)",
+   "demo_page": "docs/demo in the repository: three 6-second scenes only",
+   "full_git_history": "7 commits; src/training/dataset.py and build_testsets.py have one blob each in all 7 (fcc76a68a0f5, 58bae38a0434); `git log --all --diff-filter=D --name-only` lists only docs, configs, tests and result tables (no audio, no weights)",
+   "hugging_face": "api/models?search=SPATEX, api/datasets?search=SPATEX, api/models?author=Wenanzhi, api/datasets?author=Wenanzhi: 0 repositories, hence no revisions",
+   "paper_and_arxiv_source": "arXiv 2611.03119 v1 only; source archive sha256 958dffd3...: main.tex has 0 comment lines and one link (https://github.com/Wenanzhi/SPATEX); no supplementary material",
+   "releases_tags_branches": "gh api repos/Wenanzhi/SPATEX: 0 releases, 0 tags, 1 branch (main = 9d0cd2d5eaff), 0 issues, 0 pull requests, 0 Actions artifacts; 2 forks identical (checked 2026-11-28)",
+   "this_machine": "find /home/yereum (depth 8) for 97.pt, *fixed4*.pt, seg_2s, *9ch*, *10ch*: only our own regenerated folders",
+   "zenodo_datacite": "zenodo.org/api/records?q=title:\"SPATEX\": 0; DataCite: only the arXiv DOI (2026-11-26)"
+  }
+ },
+ "spatex_regeneration_tests": {
+  "microphone_count_variants": {
+   "3_var_match": {
+    "pinned compose seed, official loader": 73,
+    "seed 42+idx, crop draw even for short utterances": 439,
+    "seed 42+idx, crop offset drawn at 16 kHz": 500,
+    "seed 42+idx, no enrollment crop draw": 223,
+    "seed 42+idx, official loader": 500,
+    "seed 42+idx, resampled length floor": 500,
+    "seed 42+idx, resampled length minus 1": 500,
+    "seed idx (no base), official loader": 77
+   },
+   "4_var_unmatch": {
+    "pinned compose seed, official loader": 73,
+    "seed 42+idx, crop draw even for short utterances": 439,
+    "seed 42+idx, crop offset drawn at 16 kHz": 500,
+    "seed 42+idx, no enrollment crop draw": 223,
+    "seed 42+idx, official loader": 500,
+    "seed 42+idx, resampled length floor": 500,
+    "seed 42+idx, resampled length minus 1": 500,
+    "seed idx (no base), official loader": 77
+   }
+  },
+  "outlier_feature_tables": {
+   "2 microphones": {
+    "others": 50,
+    "others_total": 482,
+    "outliers": 8,
+    "outliers_total": 18
+   },
+   "<=3 microphones": {
+    "others": 123,
+    "others_total": 482,
+    "outliers": 8,
+    "outliers_total": 18
+   },
+   "any source shorter than 2 s": {
+    "others": 22,
+    "others_total": 482,
+    "outliers": 1,
+    "outliers_total": 18
+   },
+   "author SI-SNRi < 5 dB": {
+    "others": 9,
+    "others_total": 482,
+    "outliers": 9,
+    "outliers_total": 18
+   },
+   "azimuth rejection": {
+    "others": 113,
+    "others_total": 482,
+    "outliers": 6,
+    "outliers_total": 18
+   },
+   "enrollment shorter than 3 s": {
+    "others": 65,
+    "others_total": 482,
+    "outliers": 1,
+    "outliers_total": 18
+   },
+   "interferer shorter than 2 s": {
+    "others": 16,
+    "others_total": 482,
+    "outliers": 0,
+    "outliers_total": 18
+   },
+   "max_order capped": {
+    "others": 245,
+    "others_total": 482,
+    "outliers": 13,
+    "outliers_total": 18
+   },
+   "rt60 > 0.5": {
+    "others": 171,
+    "others_total": 482,
+    "outliers": 11,
+    "outliers_total": 18
+   },
+   "source clipped to wall": {
+    "others": 57,
+    "others_total": 482,
+    "outliers": 4,
+    "outliers_total": 18
+   },
+   "target shorter than 2 s": {
+    "others": 6,
+    "others_total": 482,
+    "outliers": 1,
+    "outliers_total": 18
+   }
+  },
+  "outlier_rule_null_rate": {
+   "author_vs_all_three": 18,
+   "cpu_b8": {
+    "author_flagged_with_same_two_runs": 19,
+    "own_flagged_scenes": [],
+    "own_run_as_reference_flagged": 0
+   },
+   "cuda_b2": {
+    "author_flagged_with_same_two_runs": 19,
+    "own_flagged_scenes": [],
+    "own_run_as_reference_flagged": 0
+   },
+   "cuda_b8": {
+    "author_flagged_with_same_two_runs": 24,
+    "own_flagged_scenes": [
+     [
+      "000003",
+      0.193
+     ],
+     [
+      "000203",
+      0.329
+     ],
+     [
+      "000391",
+      0.289
+     ],
+     [
+      "000492",
+      0.204
+     ]
+    ],
+    "own_run_as_reference_flagged": 4
+   },
+   "pairwise_abs_diff": {
+    "author vs cpu_b8": {
+     "max": 1.442946434020996,
+     "median": 0.017518997192382812,
+     "over_0_1": 27,
+     "p95": 0.11337757110595703
+    },
+    "author vs cuda_b2": {
+     "max": 1.4374544620513916,
+     "median": 0.01800060272216797,
+     "over_0_1": 25,
+     "p95": 0.10529136657714844
+    },
+    "author vs cuda_b8": {
+     "max": 1.4735870361328125,
+     "median": 0.013699531555175781,
+     "over_0_1": 20,
+     "p95": 0.07409238815307617
+    },
+    "cpu_b8 vs cuda_b2": {
+     "max": 0.07252979278564453,
+     "median": 0.0019559860229492188,
+     "over_0_1": 0,
+     "p95": 0.009587287902832031
+    },
+    "cpu_b8 vs cuda_b8": {
+     "max": 0.32933712005615234,
+     "median": 0.0071125030517578125,
+     "over_0_1": 4,
+     "p95": 0.03441810607910156
+    },
+    "cuda_b2 vs cuda_b8": {
+     "max": 0.33544254302978516,
+     "median": 0.00592041015625,
+     "over_0_1": 4,
+     "p95": 0.032329559326171875
+    }
+   }
+  },
+  "outlier_scenes_3_var_match": [
+   "000009",
+   "000090",
+   "000112",
+   "000188",
+   "000229",
+   "000262",
+   "000264",
+   "000292",
+   "000293",
+   "000345",
+   "000366",
+   "000377",
+   "000393",
+   "000399",
+   "000420",
+   "000437",
+   "000471",
+   "000494"
+  ],
+  "reading": [
+   "The 18 outlier scenes are not marked by any generator special case: short source 1/18 versus 22/482, azimuth re-draw 6/18 versus 113/482, image-order cap 13/18 versus 245/482, wall clipping 4/18 versus 57/482; pyroomacoustics inverse_sabine never fails (0/500).",
+   "They are marked by difficulty: author SI-SNRi below 5 dB in 9/18 versus 9/482, two microphones in 8/18 versus 50/482.",
+   "No documented variant keeps 500/500 microphone counts and is known to change the waveforms of only those scenes, so no per-scene model run on a variant was made; none of the tested variants can be called regenerable.",
+   "The 6-second demo scenes contain sources cropped at offsets 26868, 97080, 1186 and 119 under the current resample-then-crop code and match the author audio to +-1 LSB (evidence/inputs/spatex-published-scene-seeds.json), which supports the current crop rule for the 6-second sets only."
+  ],
+  "six_second_demo_crops": [
+   {
+    "demo": "fixed",
+    "index": 0,
+    "loads": [
+     {
+      "crop_start": 26868,
+      "file": "1995-1836-0004.flac",
+      "odd_start": false,
+      "resampled_len": 271280,
+      "role": "target",
+      "segment": 48000
+     },
+     {
+      "crop_start": 22174,
+      "file": "1995-1836-0001.flac",
+      "odd_start": false,
+      "resampled_len": 48000,
+      "role": "enrollment",
+      "segment": 24000
+     },
+     {
+      "crop_start": 97080,
+      "file": "1188-133604-0008.flac",
+      "odd_start": false,
+      "resampled_len": 166040,
+      "role": "interferer1",
+      "segment": 48000
+     },
+     {
+      "crop_start": null,
+      "file": "4446-2275-0032.flac",
+      "odd_start": null,
+      "resampled_len": 25960,
+      "role": "interferer2",
+      "segment": 48000
+     }
+    ],
+    "subset": "1_4ch_fixed"
+   },
+   {
+    "demo": "matched",
+    "index": 9,
+    "loads": [
+     {
+      "crop_start": null,
+      "file": "3575-170457-0010.flac",
+      "odd_start": null,
+      "resampled_len": 38320,
+      "role": "target",
+      "segment": 48000
+     },
+     {
+      "crop_start": 33533,
+      "file": "3575-170457-0015.flac",
+      "odd_start": true,
+      "resampled_len": 115400,
+      "role": "enrollment",
+      "segment": 24000
+     },
+     {
+      "crop_start": null,
+      "file": "7729-102255-0014.flac",
+      "odd_start": null,
+      "resampled_len": 42360,
+      "role": "interferer1",
+      "segment": 48000
+     },
+     {
+      "crop_start": null,
+      "file": "8455-210777-0070.flac",
+      "odd_start": null,
+      "resampled_len": 47560,
+      "role": "interferer2",
+      "segment": 48000
+     }
+    ],
+    "subset": "3_var_match"
+   },
+   {
+    "demo": "unmatched",
+    "index": 2,
+    "loads": [
+     {
+      "crop_start": null,
+      "file": "61-70970-0026.flac",
+      "odd_start": null,
+      "resampled_len": 43800,
+      "role": "target",
+      "segment": 48000
+     },
+     {
+      "crop_start": 14756,
+      "file": "61-70968-0014.flac",
+      "odd_start": false,
+      "resampled_len": 59880,
+      "role": "enrollment",
+      "segment": 24000
+     },
+     {
+      "crop_start": 1186,
+      "file": "8224-274381-0011.flac",
+      "odd_start": false,
+      "resampled_len": 51840,
+      "role": "interferer1",
+      "segment": 48000
+     },
+     {
+      "crop_start": 119,
+      "file": "8230-279154-0024.flac",
+      "odd_start": true,
+      "resampled_len": 50720,
+      "role": "interferer2",
+      "segment": 48000
+     }
+    ],
+    "subset": "4_var_unmatch"
+   }
+  ]
+ },
+ "unblockable_now": []
+}
