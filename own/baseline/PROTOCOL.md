@@ -684,3 +684,26 @@ on the new queue). The card states the allocator setting for the AMI driver runs
 - evidence/verdict-code-fix-20261129/test_dicow_official_pair-v3.py 10e3a34c50a607c41e8bf7fbf0115322950d806aba91ece7144e82c7ced4f68a.
 Both patches apply to HEAD e28aa27f9 (git apply --check). Sandbox results in evidence/verdict-code-fix-20261129/README.md
 ("Amendment v3"). The independent re-audit, phase 2, reviews these files as applied.
+
+## Registered 2026-11-30 02:53 KST: amendment v4 for the re-audit's phase-2a findings (before any code change)
+Independent re-audit phase 2a (`audit/reaudit-dicow/VERDICT_PHASE2A.json`, BLOCKING_FINDINGS): AMI IHM-mix oracle verified (6 of 8);
+the official references and scoring match the official sources (AMI ref.json = EMMA reference, EMMA's evaluator gives the official
+counts, LibriSpeechMix references = the official lists, audio digests match); the AMI driver allocator setting accepted. Two Major
+and five minor findings; v4 resolves them on top of v3 (stricter only; no measurement, tolerance or GPU work changes):
+- P2A-M1: for an odd item count the launcher gate opens the launcher's own attempt: its folder, mini cut list(s) by SHA-256, the
+  batch it claims recomputed from the cut set ([last cut's last speaker, first cut's first speaker]), main.py's Metrics line in its
+  log, the target speaker's hypothesis compared with the whole decode's (must agree with the record's "identical"), and when they
+  differ the re-score folder: its hypothesis = the whole decode's with only that speaker replaced, its ref.json byte-equal, the
+  8-process value recomputed from the session's re-scored counts. Acceptance re-scores that session with meeteval.
+- P2A-M2: the official protocol manifest names, for DiCoW, the official decode (tools/dicow_official_full.py, the exported tree's
+  src/main.py) as the implementation and the launcher-rule basis as the batching/speaker-order source; a DiCoW PASS row cites no
+  modified-tree record (native batch order, mixture membership, predicted-ids/roster/script records of the batch-4 path stay on
+  rows that are not PASS).
+- P2A-m1: main.py's own Metrics line is re-read from the whole decode's log and compared with the records. P2A-m3: installation
+  b's environment, tree and attempt must be other files than a's (real paths, inodes). P2A-m4: the test picks its "other run"
+  relative to the one tested. P2A-m5: a post-hoc decision may name the condition it belongs to; the AMI SDM DiariZen-label
+  decision is attached to the DiariZen condition only.
+- P2A-m2 (statement): the 02:02 block said no PASS check reads the modified-tree folders. That holds for the DiCoW PASS checks,
+  but the table build still asserts on some modified-tree history records (it fails closed, never a false PASS) and acceptance
+  still checks the modified trees and their environments as part of the package (the roster precondition). Stated as such on the
+  card.
