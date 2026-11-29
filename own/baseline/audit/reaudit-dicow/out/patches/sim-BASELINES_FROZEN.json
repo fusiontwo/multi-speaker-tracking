@@ -1,0 +1,1237 @@
+{
+ "baselines": {
+  "community": {
+   "card": "research_baseline/BASELINE_CARDS.md",
+   "checkpoints": {
+    "community": {
+     "files": {
+      "README.md": {
+       "blob": "8356d6634d7b1074581dd36e2225887ec809326e",
+       "bytes": 9978
+      },
+      "config.yaml": {
+       "blob": "4022db43960736338378fdb6b5a85cfdae198910",
+       "bytes": 444
+      },
+      "embedding/README.md": {
+       "blob": "d71f943e00016652680bef1e6c49fbc842e0d4c4",
+       "bytes": 938
+      },
+      "embedding/pytorch_model.bin": {
+       "blob": "6347697826a1958253dd195fa296d8d97b8f6280",
+       "bytes": 26646242,
+       "sha256": "6f10ff60898a1d185fa22e1d11e0bfa8a92efec811f11bca48cb8cafebefd929"
+      },
+      "plda/README.md": {
+       "blob": "5c01ad2e673203fe32a82d7a140eb817db9930b7",
+       "bytes": 220
+      },
+      "plda/plda.npz": {
+       "blob": "e61936ef2108eccdff801c440d5e3f6c6995aba4",
+       "bytes": 133852,
+       "sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255"
+      },
+      "plda/xvec_transform.npz": {
+       "blob": "b8079f30a35a68fe7d996bd7abc2170338ba6767",
+       "bytes": 134376,
+       "sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f"
+      },
+      "segmentation/pytorch_model.bin": {
+       "blob": "e3b91de5a5374fc40b556f9cc51317d280b4ea79",
+       "bytes": 5906507,
+       "sha256": "7ad24338d844fb95985486eb1a464e32d229f6d7a03c9abe60f978bacf3f816e"
+      }
+     },
+     "id": "pyannote/speaker-diarization-community-1",
+     "revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee"
+    }
+   },
+   "commands": [
+    "env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 python3 tools/run_community_benchmark.py sdm ihm aishell4 voxconverse msdwild ramc",
+    "if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting-channel1/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting-channel1 --alimeeting-channel 1 --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting-channel1 --alimeeting-channel 1 --device cuda; fi",
+    "if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava-excerpts/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava-excerpts --ava-excerpts --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava-excerpts --ava-excerpts --device cuda; fi",
+    "env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 python3 tools/run_community_benchmark.py sdm ihm aishell4 voxconverse msdwild ramc --independent",
+    "if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting-channel1/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting-channel1 --alimeeting-channel 1 --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting-channel1 --alimeeting-channel 1 --device cuda; fi",
+    "if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava-excerpts/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava-excerpts --ava-excerpts --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava-excerpts --ava-excerpts --device cuda; fi",
+    "python3 tools/ramc_two_participant_rescore.py"
+   ],
+   "conditions": {
+    "community-0b2c8acfb33d9a64": {
+     "condition": "collar 0, overlap included",
+     "dataset": "AliMeeting test channel 1",
+     "metrics": {
+      "DER_percent": {
+       "a": "20.32082793831891",
+       "b": "20.32082793831891",
+       "published": "20.3",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "community-1d8d94a1a012022e": {
+     "condition": "collar 0, overlap included",
+     "dataset": "VoxConverse v0.3 test",
+     "metrics": {
+      "DER_percent": {
+       "a": "11.142850594977679",
+       "b": "11.142862249739155",
+       "published": "11.2",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "community-27fdb75882f746ef": {
+     "condition": "collar 0, overlap included",
+     "dataset": "AVA-AVD test",
+     "metrics": {
+      "DER_percent": {
+       "a": "44.61060821689855",
+       "b": "44.61060821689855",
+       "published": "44.6",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "community-40b1464a050e13fb": {
+     "condition": "collar 0, overlap included",
+     "dataset": "REPERE phase2",
+     "metrics": {
+      "DER_percent": {
+       "a": "",
+       "b": "",
+       "published": "8.9",
+       "status": "BLOCKED_ACCESS"
+      }
+     },
+     "status": "BLOCKED_ACCESS"
+    },
+    "community-5cb795bbe83fe3d6": {
+     "condition": "sdm",
+     "dataset": "AMI test",
+     "metrics": {
+      "DER_percent": {
+       "a": "19.90860816335241",
+       "b": "19.90860816335241",
+       "published": "19.9",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "community-6520c0a48e30b9ed": {
+     "condition": "collar 0, overlap included",
+     "dataset": "RAMC test",
+     "metrics": {
+      "DER_percent": {
+       "a": "20.633203235086746",
+       "b": "20.633203235086746",
+       "published": "20.8",
+       "status": "PROTOCOL_UNVERIFIED"
+      }
+     },
+     "status": "PROTOCOL_UNVERIFIED"
+    },
+    "community-884baeb5e0ca68ce": {
+     "condition": "collar 0, overlap included",
+     "dataset": "Ego4D dev",
+     "metrics": {
+      "DER_percent": {
+       "a": "",
+       "b": "",
+       "published": "46.8",
+       "status": "BLOCKED_ACCESS"
+      }
+     },
+     "status": "BLOCKED_ACCESS"
+    },
+    "community-8e1bef951990a094": {
+     "condition": "ihm",
+     "dataset": "AMI test",
+     "metrics": {
+      "DER_percent": {
+       "a": "17.048543579940638",
+       "b": "17.048543579940638",
+       "published": "17.0",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "community-901e53f71a1ab960": {
+     "condition": "collar 0, overlap included",
+     "dataset": "CALLHOME Part 2",
+     "metrics": {
+      "DER_percent": {
+       "a": "",
+       "b": "",
+       "published": "26.7",
+       "status": "BLOCKED_ACCESS"
+      }
+     },
+     "status": "BLOCKED_ACCESS"
+    },
+    "community-c41aa5b7317d1f6c": {
+     "condition": "microphone 1, collar 0, overlap included",
+     "dataset": "AISHELL-4 test",
+     "metrics": {
+      "DER_percent": {
+       "a": "11.691138876634456",
+       "b": "11.691138876634456",
+       "published": "11.7",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "community-f71bf35e7f4007f1": {
+     "condition": "collar 0, overlap included",
+     "dataset": "MSDWild few.val",
+     "metrics": {
+      "DER_percent": {
+       "a": "23.416192551066008",
+       "b": "23.416192551066008",
+       "published": "22.8",
+       "status": "MISMATCH"
+      }
+     },
+     "status": "MISMATCH"
+    },
+    "community-fbd85f8256fce160": {
+     "condition": "collar 0, overlap included",
+     "dataset": "DIHARD 3 full",
+     "metrics": {
+      "DER_percent": {
+       "a": "",
+       "b": "",
+       "published": "20.2",
+       "status": "BLOCKED_ACCESS"
+      }
+     },
+     "status": "BLOCKED_ACCESS"
+    }
+   },
+   "environments": {
+    "community": {
+     "lock": "locks/environments/community.txt",
+     "sha256": "c92ceb340ee9dd6924fe79887f057442079a9dc869c9aeb59907ab9a77a2c527"
+    },
+    "community-independent": {
+     "lock": "locks/environments/community-independent.txt",
+     "sha256": "f9169d439496450ed89c30ab798bf32d84d462b0318e433c4cfb2988ef704710"
+    }
+   },
+   "not_passing": [
+    "community-40b1464a050e13fb",
+    "community-6520c0a48e30b9ed",
+    "community-884baeb5e0ca68ce",
+    "community-901e53f71a1ab960",
+    "community-f71bf35e7f4007f1",
+    "community-fbd85f8256fce160"
+   ],
+   "note": null,
+   "provisional_until_direct_check": [],
+   "readiness_basis": "approved scope 6 conditions: 6 PASS; independent re-audit: VERIFIED",
+   "ready": true,
+   "scripts": {
+    "recipes/community_benchmark.py": "52a6a7ec0fcaff644eac68b7dae8bfe26f41b66a99a1d702bcf1d262f2d44df3",
+    "recipes/dicow_batch_checkpoints.py": "12e9995b476e890cee572348fd9d62ac2c653d6a66d60562c7ed98f225246c33",
+    "recipes/dicow_cached_eval.py": "d39a47974423711e0a6fc5663b782427e082bcbfce4bbd1a1bc8699b3b55c1be",
+    "research_baseline/approved_scope.json": "d8abf785156c9142e26ad3c29c05c15139982b12cb8e6a54eaf3127b3c38657c",
+    "research_baseline/post_hoc_decisions.json": "43c22a82c9a0b029daec5a2224c5cb48550cb07ac610b13e698c6794afe66380",
+    "tools/acceptance_test.py": "1ec35a1abf0b8a089ad4024d49178adb03cdb3842b1dffe134300c630778fb33",
+    "tools/diarization_score_files.py": "7b1c0c71505c37e96237841bcbde3394c4cf3344a05cd3d748a54d2e2f12146d",
+    "tools/dicow_official_checks.py": "26cf4dc7c4c16f3fa156cad118040fd8e60e75d8c348702db2d4c749c0d28497",
+    "tools/dixtral_asr_runs.py": "73b44360d4eb0186b99e38791c7d7cfe8c8dae707e6e5a4335941161b3c7c197",
+    "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+    "tools/publish_protocol_audit.py": "d4ba39207ba75cd05e9a33ed44cb8d3438d9b40214b4c5798ff58e2023e7c7c7",
+    "tools/ramc_two_participant_rescore.py": "3e5a88d358e34632b60d1a1eab4832f7b612a130957c02abcf4deeb8e2e95e40",
+    "tools/results.py": "67c4b94d78da6f67f7dee6f4082feba270c9a1169310ae651d0d1e11b19b3dc8",
+    "tools/run_community_benchmark.py": "c45cbfd12f14eb15632619e3c2ccda3da98ff6a7c94de9d09ab65e0ac231b997",
+    "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+   },
+   "source": {
+    "commit": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a",
+    "commit_date": "2025-09-29",
+    "key": "community",
+    "url": "https://github.com/pyannote/pyannote-audio.git"
+   },
+   "strict_pass": [
+    "community-0b2c8acfb33d9a64",
+    "community-1d8d94a1a012022e",
+    "community-27fdb75882f746ef",
+    "community-5cb795bbe83fe3d6",
+    "community-8e1bef951990a094",
+    "community-c41aa5b7317d1f6c"
+   ]
+  },
+  "diarizen": {
+   "card": "research_baseline/BASELINE_CARDS.md",
+   "checkpoints": {
+    "diarizen": {
+     "files": {
+      "README.md": {
+       "blob": "c192b378c7c1e0c090236eacd386d870bf8e8428",
+       "bytes": 3794
+      },
+      "config.json": {
+       "blob": "0c57fb33f9cc7ef33c5202c4ea4834c656a80049",
+       "bytes": 37
+      },
+      "config.toml": {
+       "blob": "85b95648ceeb04b5ac1e960c2b3cb728266a9637",
+       "bytes": 603
+      },
+      "plda/LICENSE": {
+       "blob": "cbcc373b4d34954bbf8e271b4c8509713a790269",
+       "bytes": 551
+      },
+      "plda/README.md": {
+       "blob": "69ab0787dad4d9afc6eef6bad2365b2374cfd912",
+       "bytes": 515
+      },
+      "plda/plda.npz": {
+       "blob": "e61936ef2108eccdff801c440d5e3f6c6995aba4",
+       "bytes": 133852,
+       "sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255"
+      },
+      "plda/xvec_transform.npz": {
+       "blob": "b8079f30a35a68fe7d996bd7abc2170338ba6767",
+       "bytes": 134376,
+       "sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f"
+      },
+      "pytorch_model.bin": {
+       "blob": "54bbc7b0418101deac7a0dc5891d1d20ebaae1aa",
+       "bytes": 278066342,
+       "sha256": "0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675"
+      }
+     },
+     "id": "BUT-FIT/diarizen-wavlm-large-s80-md",
+     "revision": "6285693ddd5b38e8229acb93f864f3d04a82bee1"
+    },
+    "diarizen-v2": {
+     "files": {
+      "README.md": {
+       "blob": "bb3c28c1773bcd89803f85b72291f9dcf3e806db",
+       "bytes": 3823
+      },
+      "config.json": {
+       "blob": "0c57fb33f9cc7ef33c5202c4ea4834c656a80049",
+       "bytes": 37
+      },
+      "config.toml": {
+       "blob": "9e79d12b0c3a6959536b1843b817525d1fc66109",
+       "bytes": 657
+      },
+      "plda/LICENSE": {
+       "blob": "cbcc373b4d34954bbf8e271b4c8509713a790269",
+       "bytes": 551
+      },
+      "plda/README.md": {
+       "blob": "0c8a40a91f207c391e81ab9dd63a56080ff42463",
+       "bytes": 518
+      },
+      "plda/plda.npz": {
+       "blob": "e61936ef2108eccdff801c440d5e3f6c6995aba4",
+       "bytes": 133852,
+       "sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255"
+      },
+      "plda/xvec_transform.npz": {
+       "blob": "b8079f30a35a68fe7d996bd7abc2170338ba6767",
+       "bytes": 134376,
+       "sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f"
+      },
+      "pytorch_model.bin": {
+       "blob": "1435eff3ff42280f897f0c94d2620ff8232dd081",
+       "bytes": 278071526,
+       "sha256": "689a10f0cbde6345b4bf9b1670cf3196488634b34e5b07bea0fe40d508e1196b"
+      }
+     },
+     "id": "BUT-FIT/diarizen-wavlm-large-s80-md-v2",
+     "revision": "027b3e221b9d81dce2be794084f1dbd3ba2da403"
+    },
+    "embedding": {
+     "files": {
+      "README.md": {
+       "blob": "6b8a7afcd16051587687a13e556a8b0ee587f5ad",
+       "bytes": 3319
+      },
+      "config.yaml": {
+       "blob": "f6508f3ba9be494115516d34cab74943714b9460",
+       "bytes": 221
+      },
+      "pytorch_model.bin": {
+       "blob": "8ac248f7e8333ec1d22c55c5e2af4ac8d15596e3",
+       "bytes": 26645418,
+       "sha256": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56"
+      }
+     },
+     "id": "pyannote/wespeaker-voxceleb-resnet34-LM",
+     "revision": "837717ddb9ff5507820346191109dc79c958d614"
+    }
+   },
+   "commands": [
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-sdm/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-sdm --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-sdm --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-sdm/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-sdm --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-sdm --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-alimeeting/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-alimeeting --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-alimeeting --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-alimeeting/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-alimeeting --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-alimeeting --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-nsf/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-nsf --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-nsf --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-nsf/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-nsf --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-nsf --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-msdwild/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-msdwild --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-msdwild --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-msdwild/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-msdwild --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-msdwild --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-voxconverse/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-voxconverse --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-voxconverse --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-voxconverse/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-voxconverse --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-voxconverse --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-sdm/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-sdm --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-sdm --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-sdm/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-sdm --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-sdm --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-alimeeting/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-alimeeting --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-alimeeting --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-alimeeting/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-alimeeting --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-alimeeting --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-nsf/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-nsf --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-nsf --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-nsf/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-nsf --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-nsf --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-msdwild/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-msdwild --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-msdwild --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-msdwild/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-msdwild --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-msdwild --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-voxconverse/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-voxconverse --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-voxconverse --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-voxconverse/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-voxconverse --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-voxconverse --resume; fi"
+   ],
+   "conditions": {
+    "diarizen-0a6d9b456d2f4c17": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "RAMC test",
+     "metrics": {
+      "DER_percent": {
+       "a": "11.516134957804287",
+       "b": "11.516134957804287",
+       "published": "11.0",
+       "status": "PROTOCOL_UNVERIFIED"
+      }
+     },
+     "status": "PROTOCOL_UNVERIFIED"
+    },
+    "diarizen-0e9bcda28c7eaad8": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "MSDWild few.val",
+     "metrics": {
+      "DER_percent": {
+       "a": "15.749212398288433",
+       "b": "15.749212398288433",
+       "published": "15.8",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-0f150b3490dce9dd": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "AliMeeting test",
+     "metrics": {
+      "DER_percent": {
+       "a": "10.744949128895616",
+       "b": "10.744949128895616",
+       "published": "10.8",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-3414ef8e6ea5db27": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "RAMC test",
+     "metrics": {
+      "DER_percent": {
+       "a": "11.474358992546055",
+       "b": "11.474358992546055",
+       "published": "11.0",
+       "status": "PROTOCOL_UNVERIFIED"
+      }
+     },
+     "status": "PROTOCOL_UNVERIFIED"
+    },
+    "diarizen-50eaf369e536ddcf": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "AMI SDM",
+     "metrics": {
+      "DER_percent": {
+       "a": "13.920709056908523",
+       "b": "13.920709056908523",
+       "published": "13.9",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-78a4ce8d8481d42e": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "NOTSOFAR-1 SC",
+     "metrics": {
+      "DER_percent": {
+       "a": "17.88823739151747",
+       "b": "17.88823739151747",
+       "published": "17.9",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-813b06cb41dc1837": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "AISHELL-4 test",
+     "metrics": {
+      "DER_percent": {
+       "a": "10.011366630566787",
+       "b": "9.906002815409652",
+       "published": "10.1",
+       "status": "MISMATCH"
+      }
+     },
+     "status": "MISMATCH"
+    },
+    "diarizen-8878afb709642b6b": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "AMI SDM",
+     "metrics": {
+      "DER_percent": {
+       "a": "13.987287980526359",
+       "b": "13.987287980526359",
+       "published": "14.0",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-bd7371d26da99560": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "DIHARD3 full",
+     "metrics": {
+      "DER_percent": {
+       "a": "",
+       "b": "",
+       "published": "14.5",
+       "status": "BLOCKED_ACCESS"
+      }
+     },
+     "status": "BLOCKED_ACCESS"
+    },
+    "diarizen-bdc93d8fbbed3b9c": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "VoxConverse v0.3 test",
+     "metrics": {
+      "DER_percent": {
+       "a": "9.187083435176307",
+       "b": "9.187083435176307",
+       "published": "9.2",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-c7cfeb8de7c67844": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "AISHELL-4 test",
+     "metrics": {
+      "DER_percent": {
+       "a": "9.824086592336306",
+       "b": "9.984115547530198",
+       "published": "9.8",
+       "status": "MISMATCH"
+      }
+     },
+     "status": "MISMATCH"
+    },
+    "diarizen-c974c47d6fab8530": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "AliMeeting test",
+     "metrics": {
+      "DER_percent": {
+       "a": "12.48544739855105",
+       "b": "12.48544739855105",
+       "published": "12.5",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-da4e60704457a230": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "MSDWild few.val",
+     "metrics": {
+      "DER_percent": {
+       "a": "15.58000259864665",
+       "b": "15.58000259864665",
+       "published": "15.6",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-ebc490051d68c2cd": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "DIHARD3 full",
+     "metrics": {
+      "DER_percent": {
+       "a": "",
+       "b": "",
+       "published": "14.5",
+       "status": "BLOCKED_ACCESS"
+      }
+     },
+     "status": "BLOCKED_ACCESS"
+    },
+    "diarizen-f739a234ab8de457": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "VoxConverse v0.3 test",
+     "metrics": {
+      "DER_percent": {
+       "a": "9.161971184590305",
+       "b": "9.161971184590305",
+       "published": "9.1",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-f882feabec301b59": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "NOTSOFAR-1 SC",
+     "metrics": {
+      "DER_percent": {
+       "a": "16.72798709010869",
+       "b": "16.72798709010869",
+       "published": "16.7",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    }
+   },
+   "environments": {
+    "diarizen-gpu": {
+     "lock": "locks/environments/diarizen-gpu.txt",
+     "sha256": "578d62244a7975c7a3c136bd7df3c67b2992b169702aecdd7ffda5bd4af1bb5e"
+    },
+    "diarizen-independent": {
+     "lock": "locks/environments/diarizen-independent.txt",
+     "sha256": "c5ef14631e815a4ec58e52c04e5f524f566177f67c0245209be8f5ab8aec07ba"
+    },
+    "diarizen-official-torch211": {
+     "lock": "locks/environments/diarizen-official-torch211.txt",
+     "sha256": "4dd94287729020bc9237a41058eb0f054b92f4d6c3797cbc57b1afe991a21c57"
+    }
+   },
+   "not_passing": [
+    "diarizen-0a6d9b456d2f4c17",
+    "diarizen-3414ef8e6ea5db27",
+    "diarizen-813b06cb41dc1837",
+    "diarizen-bd7371d26da99560",
+    "diarizen-c7cfeb8de7c67844",
+    "diarizen-ebc490051d68c2cd"
+   ],
+   "note": null,
+   "provisional_until_direct_check": [],
+   "readiness_basis": "approved scope 10 conditions: 10 PASS; independent re-audit: VERIFIED",
+   "ready": true,
+   "scripts": {
+    "recipes/ami.py": "94a7e62cebe8469fa2bfff88d84996b09bcfe9b027f6a2d9919f8e331aeec3b0",
+    "recipes/dicow_batch_checkpoints.py": "12e9995b476e890cee572348fd9d62ac2c653d6a66d60562c7ed98f225246c33",
+    "recipes/dicow_cached_eval.py": "d39a47974423711e0a6fc5663b782427e082bcbfce4bbd1a1bc8699b3b55c1be",
+    "recipes/remediation_diarizen_batch32.sh": "2547cebc5fd142ede727b2a8e91cc92281140c9b0218c8455fa75dea745e4585",
+    "recipes/scheduled_gpu.py": "c3a31d146a1a87f2a4875ef1f80a5e983ef0572ed7b7f59ac3ce59e1da4fe2b9",
+    "research_baseline/approved_scope.json": "d8abf785156c9142e26ad3c29c05c15139982b12cb8e6a54eaf3127b3c38657c",
+    "research_baseline/post_hoc_decisions.json": "43c22a82c9a0b029daec5a2224c5cb48550cb07ac610b13e698c6794afe66380",
+    "tools/acceptance_test.py": "1ec35a1abf0b8a089ad4024d49178adb03cdb3842b1dffe134300c630778fb33",
+    "tools/diarization_score_files.py": "7b1c0c71505c37e96237841bcbde3394c4cf3344a05cd3d748a54d2e2f12146d",
+    "tools/dicow_official_checks.py": "26cf4dc7c4c16f3fa156cad118040fd8e60e75d8c348702db2d4c749c0d28497",
+    "tools/dixtral_asr_runs.py": "73b44360d4eb0186b99e38791c7d7cfe8c8dae707e6e5a4335941161b3c7c197",
+    "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+    "tools/publish_protocol_audit.py": "d4ba39207ba75cd05e9a33ed44cb8d3438d9b40214b4c5798ff58e2023e7c7c7",
+    "tools/results.py": "67c4b94d78da6f67f7dee6f4082feba270c9a1169310ae651d0d1e11b19b3dc8",
+    "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+   },
+   "source": {
+    "commit": "844f5555b0a98acd0931511fc641a8c5b8ba92c7",
+    "commit_date": "2026-08-04",
+    "key": "diarizen",
+    "url": "https://github.com/BUTSpeechFIT/DiariZen.git"
+   },
+   "strict_pass": [
+    "diarizen-0e9bcda28c7eaad8",
+    "diarizen-0f150b3490dce9dd",
+    "diarizen-50eaf369e536ddcf",
+    "diarizen-78a4ce8d8481d42e",
+    "diarizen-8878afb709642b6b",
+    "diarizen-bdc93d8fbbed3b9c",
+    "diarizen-c974c47d6fab8530",
+    "diarizen-da4e60704457a230",
+    "diarizen-f739a234ab8de457",
+    "diarizen-f882feabec301b59"
+   ]
+  },
+  "dicow": {
+   "card": "research_baseline/BASELINE_CARDS.md",
+   "checkpoints": {
+    "diarizen": {
+     "files": {
+      "README.md": {
+       "blob": "c192b378c7c1e0c090236eacd386d870bf8e8428",
+       "bytes": 3794
+      },
+      "config.json": {
+       "blob": "0c57fb33f9cc7ef33c5202c4ea4834c656a80049",
+       "bytes": 37
+      },
+      "config.toml": {
+       "blob": "85b95648ceeb04b5ac1e960c2b3cb728266a9637",
+       "bytes": 603
+      },
+      "plda/LICENSE": {
+       "blob": "cbcc373b4d34954bbf8e271b4c8509713a790269",
+       "bytes": 551
+      },
+      "plda/README.md": {
+       "blob": "69ab0787dad4d9afc6eef6bad2365b2374cfd912",
+       "bytes": 515
+      },
+      "plda/plda.npz": {
+       "blob": "e61936ef2108eccdff801c440d5e3f6c6995aba4",
+       "bytes": 133852,
+       "sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255"
+      },
+      "plda/xvec_transform.npz": {
+       "blob": "b8079f30a35a68fe7d996bd7abc2170338ba6767",
+       "bytes": 134376,
+       "sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f"
+      },
+      "pytorch_model.bin": {
+       "blob": "54bbc7b0418101deac7a0dc5891d1d20ebaae1aa",
+       "bytes": 278066342,
+       "sha256": "0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675"
+      }
+     },
+     "id": "BUT-FIT/diarizen-wavlm-large-s80-md",
+     "revision": "6285693ddd5b38e8229acb93f864f3d04a82bee1"
+    },
+    "dicow": {
+     "files": {
+      "FDDT.py": {
+       "blob": "c66160d0aeae57ebb55ede9db5d52062abe7480e",
+       "bytes": 3996
+      },
+      "README.md": {
+       "blob": "b34d871f8052c8b260f16ef1c16784299ccbeca7",
+       "bytes": 5545
+      },
+      "added_tokens.json": {
+       "blob": "1b33526d33aaa60d79f78ae8651dae50b730185a",
+       "bytes": 34648
+      },
+      "config.json": {
+       "blob": "f3261c62ab7a91f0c9af686d2705b259cc5a1cba",
+       "bytes": 2000
+      },
+      "config.py": {
+       "blob": "0bc6942913765ba7800346f4ad3d23e47e405eb7",
+       "bytes": 2558
+      },
+      "decoding.py": {
+       "blob": "b1015ac04e8f1159d6689056c5b2ca9648282974",
+       "bytes": 16250
+      },
+      "encoder.py": {
+       "blob": "ea0b960cbe937f47533bb639fbc54c6c18ac71c4",
+       "bytes": 10887
+      },
+      "generation.py": {
+       "blob": "c8edc0c96437e41b77da9e94af452130bdf44af2",
+       "bytes": 58224
+      },
+      "generation_config.json": {
+       "blob": "2f3a7bc5cbe945eee372b9b3a7d21e41ae6c7763",
+       "bytes": 3733
+      },
+      "layers.py": {
+       "blob": "95a77eecedc963b85abf8140ad135d49e8db6f76",
+       "bytes": 8518
+      },
+      "merges.txt": {
+       "blob": "6038932a2a1f09a66991b1c2adae0d14066fa29e",
+       "bytes": 493869
+      },
+      "model.safetensors": {
+       "blob": "c0a5818214c732c174e91d13c5a00af340f87ca0",
+       "bytes": 3568074944,
+       "sha256": "73dee45746bb4a6e5e99d8553f582a70b21b6f1499dea68433d6a7178eb4183b"
+      },
+      "modeling_dicow.py": {
+       "blob": "5cdfeb76a03eb0d200d062c11dde48fc7630cce6",
+       "bytes": 15126
+      },
+      "normalizer.json": {
+       "blob": "dd6ae819ad738ac1a546e9f9282ef325c33b9ea0",
+       "bytes": 52666
+      },
+      "preprocessor_config.json": {
+       "blob": "3f567c1115178e9fd2e1ef818dca934e22ca0c85",
+       "bytes": 357
+      },
+      "special_tokens_map.json": {
+       "blob": "312bc106291bb51bf2cc1648df070bef963a0639",
+       "bytes": 2186
+      },
+      "tokenizer.json": {
+       "blob": "33c8354828689f5daef89956ad477df739eccd16",
+       "bytes": 3930645
+      },
+      "tokenizer_config.json": {
+       "blob": "5bff1ae6346582c59a1999bb0e1784b6642540b4",
+       "bytes": 282873
+      },
+      "utils.py": {
+       "blob": "6a8995af505210b51bb96f0f72d408ba5f326045",
+       "bytes": 540
+      },
+      "vocab.json": {
+       "blob": "b45bc0e97a5511c917c112c42231cdbf455e200d",
+       "bytes": 835528
+      }
+     },
+     "id": "BUT-FIT/DiCoW_v3_3",
+     "revision": "c34b64d9a9c5148c65fd355bb188d60343a6b44f"
+    },
+    "embedding": {
+     "files": {
+      "README.md": {
+       "blob": "6b8a7afcd16051587687a13e556a8b0ee587f5ad",
+       "bytes": 3319
+      },
+      "config.yaml": {
+       "blob": "f6508f3ba9be494115516d34cab74943714b9460",
+       "bytes": 221
+      },
+      "pytorch_model.bin": {
+       "blob": "8ac248f7e8333ec1d22c55c5e2af4ac8d15596e3",
+       "bytes": 26645418,
+       "sha256": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56"
+      }
+     },
+     "id": "pyannote/wespeaker-voxceleb-resnet34-LM",
+     "revision": "837717ddb9ff5507820346191109dc79c958d614"
+    }
+   },
+   "commands": [
+    "env DICOW_CUDA_MEMORY_FRACTION=0.4 DICOW_GROUP_SIZE=256 DICOW_SESSION_GROUP_SIZE=16 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 DICOW_GPU_LOCK=/home/yereum/speech-official-XyMSS1/large-gpu.lock python3 -u tools/night_dicow_worker.py ami-sdm:oracle ami-sdm:diar ami-ihm:oracle ami-ihm:diar lsmix-1:oracle lsmix-1:diar lsmix-2:oracle lsmix-2:diar",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-dicow-ami-sdm-oracle-ctc-native.json tools/dicow_official_full.py || python3 -u tools/dicow_official_full.py dicow-ami-sdm-oracle-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-dicow-ami-sdm-oracle-ctc-native.json tools/dicow_launcher_batch.py || python3 -u tools/dicow_launcher_batch.py dicow-ami-sdm-oracle-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-diarizen-driver-dicow-ami-sdm-diar-direct-ctc-native.json tools/dicow_official_diar.py || python3 -u tools/dicow_official_diar.py dicow-ami-sdm-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-dicow-ami-sdm-diar-direct-ctc-native.json tools/dicow_official_full.py evidence/inputs/dicow-official-diarizen-driver-dicow-ami-sdm-diar-direct-ctc-native.json || python3 -u tools/dicow_official_full.py dicow-ami-sdm-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-dicow-ami-sdm-diar-direct-ctc-native.json tools/dicow_launcher_batch.py evidence/inputs/dicow-official-diarizen-driver-dicow-ami-sdm-diar-direct-ctc-native.json || python3 -u tools/dicow_launcher_batch.py dicow-ami-sdm-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-dicow-ami-ihm-oracle-ctc-native.json tools/dicow_official_full.py || python3 -u tools/dicow_official_full.py dicow-ami-ihm-oracle-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-dicow-ami-ihm-oracle-ctc-native.json tools/dicow_launcher_batch.py || python3 -u tools/dicow_launcher_batch.py dicow-ami-ihm-oracle-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-diarizen-driver-dicow-ami-ihm-diar-direct-ctc-native.json tools/dicow_official_diar.py || python3 -u tools/dicow_official_diar.py dicow-ami-ihm-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-dicow-ami-ihm-diar-direct-ctc-native.json tools/dicow_official_full.py evidence/inputs/dicow-official-diarizen-driver-dicow-ami-ihm-diar-direct-ctc-native.json || python3 -u tools/dicow_official_full.py dicow-ami-ihm-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-dicow-ami-ihm-diar-direct-ctc-native.json tools/dicow_launcher_batch.py evidence/inputs/dicow-official-diarizen-driver-dicow-ami-ihm-diar-direct-ctc-native.json || python3 -u tools/dicow_launcher_batch.py dicow-ami-ihm-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-dicow-lsmix-1-oracle-ctc-native.json tools/dicow_official_full.py || python3 -u tools/dicow_official_full.py dicow-lsmix-1-oracle-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-dicow-lsmix-1-oracle-ctc-native.json tools/dicow_launcher_batch.py || python3 -u tools/dicow_launcher_batch.py dicow-lsmix-1-oracle-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-1-diar-direct-ctc-native.json tools/dicow_official_diar.py || python3 -u tools/dicow_official_diar.py dicow-lsmix-1-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-dicow-lsmix-1-diar-direct-ctc-native.json tools/dicow_official_full.py evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-1-diar-direct-ctc-native.json || python3 -u tools/dicow_official_full.py dicow-lsmix-1-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-dicow-lsmix-1-diar-direct-ctc-native.json tools/dicow_launcher_batch.py evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-1-diar-direct-ctc-native.json || python3 -u tools/dicow_launcher_batch.py dicow-lsmix-1-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-dicow-lsmix-2-oracle-ctc-native.json tools/dicow_official_full.py || python3 -u tools/dicow_official_full.py dicow-lsmix-2-oracle-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-dicow-lsmix-2-oracle-ctc-native.json tools/dicow_launcher_batch.py || python3 -u tools/dicow_launcher_batch.py dicow-lsmix-2-oracle-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-2-diar-direct-ctc-native.json tools/dicow_official_diar.py || python3 -u tools/dicow_official_diar.py dicow-lsmix-2-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-dicow-lsmix-2-diar-direct-ctc-native.json tools/dicow_official_full.py evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-2-diar-direct-ctc-native.json || python3 -u tools/dicow_official_full.py dicow-lsmix-2-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-dicow-lsmix-2-diar-direct-ctc-native.json tools/dicow_launcher_batch.py evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-2-diar-direct-ctc-native.json || python3 -u tools/dicow_launcher_batch.py dicow-lsmix-2-diar-direct-ctc-native --installation a",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-b-dicow-ami-sdm-oracle-ctc-native.json tools/dicow_official_full.py || python3 -u tools/dicow_official_full.py dicow-ami-sdm-oracle-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-b-dicow-ami-sdm-oracle-ctc-native.json tools/dicow_launcher_batch.py || python3 -u tools/dicow_launcher_batch.py dicow-ami-sdm-oracle-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-ami-sdm-diar-direct-ctc-native.json tools/dicow_official_diar.py || python3 -u tools/dicow_official_diar.py dicow-ami-sdm-diar-direct-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-b-dicow-ami-sdm-diar-direct-ctc-native.json tools/dicow_official_full.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-ami-sdm-diar-direct-ctc-native.json || python3 -u tools/dicow_official_full.py dicow-ami-sdm-diar-direct-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-b-dicow-ami-sdm-diar-direct-ctc-native.json tools/dicow_launcher_batch.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-ami-sdm-diar-direct-ctc-native.json || python3 -u tools/dicow_launcher_batch.py dicow-ami-sdm-diar-direct-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-b-dicow-ami-ihm-oracle-ctc-native.json tools/dicow_official_full.py || python3 -u tools/dicow_official_full.py dicow-ami-ihm-oracle-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-b-dicow-ami-ihm-oracle-ctc-native.json tools/dicow_launcher_batch.py || python3 -u tools/dicow_launcher_batch.py dicow-ami-ihm-oracle-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-ami-ihm-diar-direct-ctc-native.json tools/dicow_official_diar.py || python3 -u tools/dicow_official_diar.py dicow-ami-ihm-diar-direct-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-b-dicow-ami-ihm-diar-direct-ctc-native.json tools/dicow_official_full.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-ami-ihm-diar-direct-ctc-native.json || python3 -u tools/dicow_official_full.py dicow-ami-ihm-diar-direct-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-b-dicow-ami-ihm-diar-direct-ctc-native.json tools/dicow_launcher_batch.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-ami-ihm-diar-direct-ctc-native.json || python3 -u tools/dicow_launcher_batch.py dicow-ami-ihm-diar-direct-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-b-dicow-lsmix-1-oracle-ctc-native.json tools/dicow_official_full.py || python3 -u tools/dicow_official_full.py dicow-lsmix-1-oracle-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-1-oracle-ctc-native.json tools/dicow_launcher_batch.py || python3 -u tools/dicow_launcher_batch.py dicow-lsmix-1-oracle-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-1-diar-direct-ctc-native.json tools/dicow_official_diar.py || python3 -u tools/dicow_official_diar.py dicow-lsmix-1-diar-direct-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-b-dicow-lsmix-1-diar-direct-ctc-native.json tools/dicow_official_full.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-1-diar-direct-ctc-native.json || python3 -u tools/dicow_official_full.py dicow-lsmix-1-diar-direct-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-1-diar-direct-ctc-native.json tools/dicow_launcher_batch.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-1-diar-direct-ctc-native.json || python3 -u tools/dicow_launcher_batch.py dicow-lsmix-1-diar-direct-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-b-dicow-lsmix-2-oracle-ctc-native.json tools/dicow_official_full.py || python3 -u tools/dicow_official_full.py dicow-lsmix-2-oracle-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-2-oracle-ctc-native.json tools/dicow_launcher_batch.py || python3 -u tools/dicow_launcher_batch.py dicow-lsmix-2-oracle-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-2-diar-direct-ctc-native.json tools/dicow_official_diar.py || python3 -u tools/dicow_official_diar.py dicow-lsmix-2-diar-direct-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-official-full-b-dicow-lsmix-2-diar-direct-ctc-native.json tools/dicow_official_full.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-2-diar-direct-ctc-native.json || python3 -u tools/dicow_official_full.py dicow-lsmix-2-diar-direct-ctc-native --installation b",
+    "python3 tools/dicow_step_done.py evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-2-diar-direct-ctc-native.json tools/dicow_launcher_batch.py evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-2-diar-direct-ctc-native.json || python3 -u tools/dicow_launcher_batch.py dicow-lsmix-2-diar-direct-ctc-native --installation b"
+   ],
+   "conditions": {
+    "dicow-003ec4adb1616973": {
+     "condition": "DiariZen tcpWER, 5 s collar",
+     "dataset": "LibriSpeechMix 1 speaker",
+     "metrics": {
+      "tcpWER_percent": {
+       "a": "1.7734769184426538",
+       "b": "1.7734769184426538",
+       "published": "1.8",
+       "status": "PASS"
+      }
+     },
+     "official_records": [
+      "evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-1-diar-direct-ctc-native.json",
+      "evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-1-diar-direct-ctc-native.json",
+      "evidence/inputs/dicow-official-full-b-dicow-lsmix-1-diar-direct-ctc-native.json",
+      "evidence/inputs/dicow-official-full-dicow-lsmix-1-diar-direct-ctc-native.json"
+     ],
+     "status": "PASS"
+    },
+    "dicow-266a800afcf6689d": {
+     "condition": "DiariZen tcpWER, 5 s collar",
+     "dataset": "AMI SDM",
+     "metrics": {
+      "tcpWER_percent": {
+       "a": "18.581363004172463",
+       "b": "18.581363004172463",
+       "published": "18.6",
+       "status": "PROVISIONAL"
+      }
+     },
+     "official_records": [],
+     "status": "PROVISIONAL"
+    },
+    "dicow-2b92bd83ac7be9ff": {
+     "condition": "oracle tcpWER, 5 s collar",
+     "dataset": "AMI IHM-mix",
+     "metrics": {
+      "tcpWER_percent": {
+       "a": "10.983031988873435",
+       "b": "10.983031988873435",
+       "published": "11.0",
+       "status": "PROVISIONAL"
+      }
+     },
+     "official_records": [],
+     "status": "PROVISIONAL"
+    },
+    "dicow-44fb5097e1d2dfb8": {
+     "condition": "DiariZen tcpWER, 5 s collar",
+     "dataset": "AMI IHM-mix",
+     "metrics": {
+      "tcpWER_percent": {
+       "a": "15.255632823365787",
+       "b": "15.255632823365787",
+       "published": "15.2",
+       "status": "PROVISIONAL"
+      }
+     },
+     "official_records": [],
+     "status": "PROVISIONAL"
+    },
+    "dicow-5221ea8d47ec0ec2": {
+     "condition": "oracle tcpWER, 5 s collar",
+     "dataset": "AMI SDM",
+     "metrics": {
+      "tcpWER_percent": {
+       "a": "14.430041724617523",
+       "b": "14.430041724617523",
+       "published": "14.5",
+       "status": "PASS"
+      }
+     },
+     "official_records": [
+      "evidence/inputs/dicow-official-full-b-dicow-ami-sdm-oracle-ctc-native.json",
+      "evidence/inputs/dicow-official-full-dicow-ami-sdm-oracle-ctc-native.json"
+     ],
+     "status": "PASS"
+    },
+    "dicow-8099b641ab930093": {
+     "condition": "oracle tcpWER, 5 s collar",
+     "dataset": "LibriSpeechMix 1 speaker",
+     "metrics": {
+      "tcpWER_percent": {
+       "a": "1.6962873710369757",
+       "b": "1.6962873710369757",
+       "published": "1.7",
+       "status": "PASS"
+      }
+     },
+     "official_records": [
+      "evidence/inputs/dicow-official-full-b-dicow-lsmix-1-oracle-ctc-native.json",
+      "evidence/inputs/dicow-official-full-dicow-lsmix-1-oracle-ctc-native.json"
+     ],
+     "status": "PASS"
+    },
+    "dicow-a4dbe262a81497be": {
+     "condition": "DiariZen tcpWER, 5 s collar",
+     "dataset": "LibriSpeechMix 2 speakers",
+     "metrics": {
+      "tcpWER_percent": {
+       "a": "3.0885232321710974",
+       "b": "3.0885232321710974",
+       "published": "3.1",
+       "status": "PASS"
+      }
+     },
+     "official_records": [
+      "evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+      "evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-2-diar-direct-ctc-native.json",
+      "evidence/inputs/dicow-official-full-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+      "evidence/inputs/dicow-official-full-dicow-lsmix-2-diar-direct-ctc-native.json"
+     ],
+     "status": "PASS"
+    },
+    "dicow-fbe3c560d4c2d0ce": {
+     "condition": "oracle tcpWER, 5 s collar",
+     "dataset": "LibriSpeechMix 2 speakers",
+     "metrics": {
+      "tcpWER_percent": {
+       "a": "2.1443632803674975",
+       "b": "2.1443632803674975",
+       "published": "2.1",
+       "status": "PASS"
+      }
+     },
+     "official_records": [
+      "evidence/inputs/dicow-official-full-b-dicow-lsmix-2-oracle-ctc-native.json",
+      "evidence/inputs/dicow-official-full-dicow-lsmix-2-oracle-ctc-native.json"
+     ],
+     "status": "PASS"
+    }
+   },
+   "environments": {
+    "diarizen-gpu": {
+     "lock": "locks/environments/diarizen-gpu.txt",
+     "sha256": "578d62244a7975c7a3c136bd7df3c67b2992b169702aecdd7ffda5bd4af1bb5e"
+    },
+    "diarizen-independent": {
+     "lock": "locks/environments/diarizen-independent.txt",
+     "sha256": "c5ef14631e815a4ec58e52c04e5f524f566177f67c0245209be8f5ab8aec07ba"
+    },
+    "dicow-independent": {
+     "lock": "locks/environments/dicow-independent.txt",
+     "sha256": "79ab593e78dde61473570fae2b1888170640e9ac01f690b201973416ccb6bbeb"
+    },
+    "dicow-official-torch270": {
+     "lock": "locks/environments/dicow-official-torch270.txt",
+     "sha256": "febb145b167853e95ba2bde44c555efba633e7160a76837d105dafba18202a66"
+    },
+    "dicow-official-torch270-b": {
+     "lock": "locks/environments/dicow-official-torch270-b.txt",
+     "sha256": "7b751614922e32a232aa71b2f7f3e28f5aae6f7fe4d21ff69611f72d719bdd10"
+    },
+    "dicow-paper": {
+     "lock": "locks/environments/dicow-paper.txt",
+     "sha256": "40b0c3f6291e56123b0abeda338e6e7750c38a27327a58762fefee46963d70cf"
+    }
+   },
+   "not_passing": [
+    "dicow-266a800afcf6689d",
+    "dicow-2b92bd83ac7be9ff",
+    "dicow-44fb5097e1d2dfb8"
+   ],
+   "note": "the official tree in installations a and b is the measurement (tools/dicow_official_full.py); the modified-tree worker only supplies the scored rosters (history). The other registered conditions (outside the approved scope) have only modified-tree history: python3 -u tools/night_dicow_worker.py ami-sdm:oracle ami-sdm:diar ami-ihm:oracle ami-ihm:diar nsf:oracle nsf:diar lsmix-1:oracle lsmix-1:diar lsmix-2:oracle lsmix-2:diar lsmix-3:oracle lsmix-3:diar libri2-clean:oracle libri2-clean:diar libri2-both:oracle libri2-both:diar libri3-clean:oracle libri3-clean:diar libri3-both:oracle libri3-both:diar",
+   "provisional_until_direct_check": [],
+   "readiness_basis": "approved scope 4 conditions: 4 PASS; independent re-audit: VERIFIED",
+   "ready": true,
+   "scripts": {
+    "locks/dicow-diarizen-driver-overlay-sitecustomize.py": "00298866a4890daa70497ba135717d21f6743d706fffebc4a7c330577a21f6da",
+    "recipes/dicow_batch_checkpoints.py": "12e9995b476e890cee572348fd9d62ac2c653d6a66d60562c7ed98f225246c33",
+    "recipes/dicow_batches.py": "3103aa4fa7a3ed450b20c11d75e22d5c4aadc4421e66c462132edf029bf310b8",
+    "recipes/dicow_cached_eval.py": "d39a47974423711e0a6fc5663b782427e082bcbfce4bbd1a1bc8699b3b55c1be",
+    "recipes/dicow_paper.sh": "eb32a61215e2a45d5259c1c41f8ea136f916e4b4dbfa6b3c281e4b42736dd55b",
+    "research_baseline/approved_scope.json": "d8abf785156c9142e26ad3c29c05c15139982b12cb8e6a54eaf3127b3c38657c",
+    "research_baseline/post_hoc_decisions.json": "43c22a82c9a0b029daec5a2224c5cb48550cb07ac610b13e698c6794afe66380",
+    "tools/acceptance_test.py": "1ec35a1abf0b8a089ad4024d49178adb03cdb3842b1dffe134300c630778fb33",
+    "tools/diarization_score_files.py": "7b1c0c71505c37e96237841bcbde3394c4cf3344a05cd3d748a54d2e2f12146d",
+    "tools/dicow_condition_status.py": "028b84d2c840f092a764325e41429ccf1e8c3a7f8b4aa977df594c47fd690a22",
+    "tools/dicow_launcher_batch.py": "dee2ef309d4ba84ac1c1b55a728643c6de7be7748fd429ded1dc4ad349e5098b",
+    "tools/dicow_official_checks.py": "26cf4dc7c4c16f3fa156cad118040fd8e60e75d8c348702db2d4c749c0d28497",
+    "tools/dicow_official_diar.py": "b13980c549ca3a651f71801a1cc692c651173572381ef72472b0a5e731999eed",
+    "tools/dicow_official_full.py": "a61df45c9a10ddf0f353a3f6f9418c9957c9431dd6c95703a78f33864f90f0f9",
+    "tools/dicow_official_tree_check.py": "0274e3e4e9d7a33a7bc94cf29881caf5b4769da0281261d6ff3f2f0ed86f76cf",
+    "tools/dicow_runs.py": "4f041ab482e0de2b3517fb70412a7cb892fce796ba59c654461a09731762a586",
+    "tools/dicow_step_done.py": "d957b134164479c02f9b73a22ec8625e8ddee4a8a2c6447b13d305fa3bbf2979",
+    "tools/dixtral_asr_runs.py": "73b44360d4eb0186b99e38791c7d7cfe8c8dae707e6e5a4335941161b3c7c197",
+    "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+    "tools/native_speaker_batches.py": "69f88ad538b61f1bdf1ae5dcb51ca90c07195e19b933638ecc01d6e19fb53d3a",
+    "tools/night_dicow_worker.py": "6b4d47fca970f0d0a7a88c0013ab54fe1ac7c9e0b8c58022880781e542498fd6",
+    "tools/publish_protocol_audit.py": "d4ba39207ba75cd05e9a33ed44cb8d3438d9b40214b4c5798ff58e2023e7c7c7",
+    "tools/repeat_dicow.py": "a7402b6c3a3137cdb0dcf19ad0a06a35d48e114c356cea87680e7b39036f89b6",
+    "tools/results.py": "67c4b94d78da6f67f7dee6f4082feba270c9a1169310ae651d0d1e11b19b3dc8",
+    "tools/run_dicow_primary.py": "a19ff95385a7fc731a4af3e1f25e219e289943644d46141f7652ac40e3d22e8f",
+    "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+   },
+   "source": {
+    "commit": "4f100c039dd14e4a329afb9e5159eba70bd634aa",
+    "commit_date": "2026-02-05",
+    "key": "ts-asr",
+    "url": "https://github.com/BUTSpeechFIT/TS-ASR-Whisper"
+   },
+   "strict_pass": [
+    "dicow-003ec4adb1616973",
+    "dicow-5221ea8d47ec0ec2",
+    "dicow-8099b641ab930093",
+    "dicow-a4dbe262a81497be",
+    "dicow-fbe3c560d4c2d0ce"
+   ]
+  },
+  "dixtral": {
+   "card": "research_baseline/BASELINE_CARDS.md",
+   "checkpoints": {
+    "dixtral": {
+     "files": {
+      "README.md": {
+       "blob": "d41e11a29836cf828fc4f7620d68269aa0d2c622",
+       "bytes": 2022
+      },
+      "config.json": {
+       "blob": "936e0cd70d2646f43d7162991debad23f8dc94de",
+       "bytes": 2542
+      },
+      "configuration_dixtral.py": {
+       "blob": "8996551be1eaced2399bb420da24f25b338d6b33",
+       "bytes": 2768
+      },
+      "generation_config.json": {
+       "blob": "d7775fa344304ca64e328e971709c0698a22132d",
+       "bytes": 103
+      },
+      "model-00001-of-00002.safetensors": {
+       "blob": "c8f5c9c0e4c163807da87c0f74ea5eb9ff21ca9f",
+       "bytes": 4974251192,
+       "sha256": "ed7c357a583f613b70454ba6b7e62e3fa07fb0313158f04eb98f5626d15963ca"
+      },
+      "model-00002-of-00002.safetensors": {
+       "blob": "5dbd2d0c9de98afeb9996f7b9696c33066e3e87b",
+       "bytes": 4379088336,
+       "sha256": "341e1387ef0549316eefb63b42ffd421c9d0ee828d0c540041399b6b0b86ff50"
+      },
+      "model.safetensors.index.json": {
+       "blob": "9735fb70eceea208ffa9981ed9e47b3c9452ffdb",
+       "bytes": 90612
+      },
+      "modeling_dixtral.py": {
+       "blob": "a60a0aeb6fb7e1e12329e259088ef9917bab7be1",
+       "bytes": 38723
+      },
+      "preprocessor_config.json": {
+       "blob": "a9f84a0f08fad60979c019eeb13dbfe70403adcd",
+       "bytes": 357
+      },
+      "tekken.json": {
+       "blob": "dc72fbe4ba7df5ec37bec9671b68727fb5e1f15b",
+       "bytes": 14894206,
+       "sha256": "4aaf3836c2a5332f029ce85a7a62255c966f47b6797ef81dedd0ade9c862e4a8"
+      }
+     },
+     "id": "BUT-FIT/Dixtral_QA",
+     "revision": "83d1ee5649097e4b6c0bd711080aa0cabadd96db"
+    }
+   },
+   "commands": [
+    "/home/yereum/speech-official-XyMSS1/env/dixtral-gpu/bin/python tools/dixtral_torch210_runtime.py build",
+    "python3 -u tools/run_dixtral_asr.py --pinned-runtime lsmix-1 lsmix-2 lsmix-3",
+    "/home/yereum/speech-official-XyMSS1/env/dixtral-independent/bin/python tools/dixtral_torch210_runtime.py build --independent",
+    "python3 -u tools/night_dixtral_b.py lsmix-1 lsmix-2 lsmix-3"
+   ],
+   "conditions": {
+    "dixtral-654eecffc1a50f62": {
+     "condition": "Table 3, oracle diarization, target-speaker ASR",
+     "dataset": "LibriSpeechMix 2 speakers",
+     "metrics": {
+      "cpWER_percent": {
+       "a": "3.1026432713306726",
+       "b": "3.1026432713306726",
+       "published": "3.1",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "dixtral-d88eefd031f03b50": {
+     "condition": "Table 3, oracle diarization, target-speaker ASR",
+     "dataset": "LibriSpeechMix 1 speaker",
+     "metrics": {
+      "cpWER_percent": {
+       "a": "2.1537766398072145",
+       "b": "2.1537766398072145",
+       "published": "2.2",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "dixtral-dc142421de1c7f08": {
+     "condition": "Table 3, oracle diarization, target-speaker ASR",
+     "dataset": "LibriSpeechMix 3 speakers",
+     "metrics": {
+      "cpWER_percent": {
+       "a": "5.6040866531114295",
+       "b": "5.6040866531114295",
+       "published": "5.6",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    }
+   },
+   "environments": {
+    "dixtral-torch210-1000": {
+     "lock": "locks/environments/dixtral-torch210-1000.txt",
+     "sha256": "af82543c17c5675b54bf4d32716b542ac38f7c375bdc47d43cf2b32641a24e8d"
+    },
+    "dixtral-torch210-1000-independent": {
+     "lock": "locks/environments/dixtral-torch210-1000-independent.txt",
+     "sha256": "e45ff40d661ab9203686d29c5c8f52c7551ee92e6fcdf83a4b1e9d7cdfa6b780"
+    }
+   },
+   "not_passing": [],
+   "note": null,
+   "provisional_until_direct_check": [],
+   "readiness_basis": "approved scope 3 conditions: 3 PASS; independent re-audit: VERIFIED",
+   "ready": true,
+   "scripts": {
+    "recipes/dicow_batch_checkpoints.py": "12e9995b476e890cee572348fd9d62ac2c653d6a66d60562c7ed98f225246c33",
+    "recipes/dicow_cached_eval.py": "d39a47974423711e0a6fc5663b782427e082bcbfce4bbd1a1bc8699b3b55c1be",
+    "research_baseline/approved_scope.json": "d8abf785156c9142e26ad3c29c05c15139982b12cb8e6a54eaf3127b3c38657c",
+    "research_baseline/post_hoc_decisions.json": "43c22a82c9a0b029daec5a2224c5cb48550cb07ac610b13e698c6794afe66380",
+    "tools/acceptance_test.py": "1ec35a1abf0b8a089ad4024d49178adb03cdb3842b1dffe134300c630778fb33",
+    "tools/diarization_score_files.py": "7b1c0c71505c37e96237841bcbde3394c4cf3344a05cd3d748a54d2e2f12146d",
+    "tools/dicow_official_checks.py": "26cf4dc7c4c16f3fa156cad118040fd8e60e75d8c348702db2d4c749c0d28497",
+    "tools/dixtral_asr_runs.py": "73b44360d4eb0186b99e38791c7d7cfe8c8dae707e6e5a4335941161b3c7c197",
+    "tools/dixtral_qa_native.py": "242fb05ba5650553679432b5b30dda3c9b99efbaf64365540111d12a2f1ea637",
+    "tools/dixtral_torch210_runtime.py": "f669ac13e2f651a4322329d29beb566b6eec3ad8f47063d65b8809cb41fe297b",
+    "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+    "tools/night_dixtral_b.py": "99c06eed3ee1fe2d65f5506dfaeb90d5ffb1f55e13a1bde61448fc0997b33e35",
+    "tools/publish_protocol_audit.py": "d4ba39207ba75cd05e9a33ed44cb8d3438d9b40214b4c5798ff58e2023e7c7c7",
+    "tools/results.py": "67c4b94d78da6f67f7dee6f4082feba270c9a1169310ae651d0d1e11b19b3dc8",
+    "tools/run_dixtral_asr.py": "6df4bf85dda9ddcaebdae859c46bc5441d8102963a9c2eff4fedf64fbdb2890e",
+    "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+   },
+   "source": {
+    "commit": "5f5a57f1b99cea3d5cb3bedd80f0efd470b0e453",
+    "commit_date": "2026-10-27",
+    "key": "dixtral",
+    "url": "https://github.com/BUTSpeechFIT/Dixtral.git"
+   },
+   "strict_pass": [
+    "dixtral-654eecffc1a50f62",
+    "dixtral-d88eefd031f03b50",
+    "dixtral-dc142421de1c7f08"
+   ]
+  }
+ },
+ "frozen_at": "2026-11-30 01:12:28 KST",
+ "git_head": "f1294882b841848af405087cf7f558120e717a1a",
+ "runner": {
+  "command": "python3 tools/reproduce.py --baselines",
+  "path": "tools/reproduce.py",
+  "sha256": "2031aa03939930b3fb4e91c9e3b09a66254e235206d7cdaddadda8a32cc792b3"
+ },
+ "verification": {
+  "fresh_sample": {},
+  "fresh_sample_tool": {
+   "path": "tools/fresh_sample_check.py",
+   "sha256": "32a49994d06bcaf587c1b6d6fc49e6b2e3ad9b6a54f018bdefbce2c852d1c60e"
+  },
+  "restored_inputs": {
+   "evidence/inputs/restore-repeatable-mono-20261128.json": "619a5559a7e8e12eb09d2453df581ebd7e0d8785f3b47340f691bdaede659b3b"
+  },
+  "reuse": {}
+ }
+}
