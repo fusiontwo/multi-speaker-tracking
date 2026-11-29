@@ -525,3 +525,17 @@ Outcome and tool fix, 2026-11-29 19:57 (no criterion changed): AMI SDM oracle, i
   (the measurement), 14.43449 8-process; paper 14.5, both inside the tolerance.
 - Installation b's check, started 19:55:29 with the previous tool version, is re-scored the same way after its mini decode.
   The LSMix-1/LSMix-2 records were written by the previous version; the fix does not touch their (even or identical) path.
+
+Outcome, 2026-11-29 20:20: AMI SDM oracle launcher check, installation b, and a defect in the shared table code
+- b (mini decode 19:55:29-20:14:49 with the previous tool version, re-scored 20:16 on CPU with the fixed tool, decode reused):
+  the same batch and the same 8-process hypothesis as a (byte-identical files); TS3003d 763/5267; condition 14.43004
+  single-process (the measurement, A = B), 14.43449 8-process; paper 14.5: both values inside the tolerance in both installations.
+- The queue's table step after this condition failed (20:14:49-20:15:38): `tools/results.py` stops in
+  `tools/publish_protocol_audit.py:323`. For a DiCoW AMI condition at PASS that file requires the paired A/B record
+  (`evidence/inputs/dicow-ami-sdm-oracle-native-paired.json`) to name the master row's runs, which are now [the scored A folder,
+  the official-tree B record]; `tools/results.py:1111-1117` requires the same file to name the modified-tree A/B runs. No data can
+  satisfy both, so any official-tree PASS of an AMI condition stops the table build. It never occurred before because no AMI
+  condition had passed on the official tree. Both files are verdict code bound in `audit/REAUDIT.json` for the three READY models,
+  so neither is changed here (user decision). The three table files the failed run had partly rewritten (evidence/results.csv,
+  evidence/master-evaluation.csv, evidence/model-status.csv; only the DiCoW AMI SDM row and timestamps differed) were restored to
+  the last consistent committed version; copies of the partial files are kept outside the repository.

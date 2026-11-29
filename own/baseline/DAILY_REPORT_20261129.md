@@ -4,6 +4,15 @@
 GPU·호스트 KPI 원자료: `.artifacts/logs/resource-sampler-20261129.csv` (12:25부터 15초 간격, `tools/resource_sampler.sh`), 커널 오류 기록: `.artifacts/logs/resource-sampler-20261129.kernel.log`.
 GPU 실행 체인: `recipes/priority_chain_20261129.sh` (로그 `.artifacts/logs/priority-chain-20261129.log`).
 
+## 0-5. 20:20 갱신
+- **DiCoW AMI SDM oracle: Strict PASS 확정. Strict PASS는 23 / 149(DiCoW 4/8)입니다.** A = B = 14.43004 (1-process, 측정값), 8-process 14.43449(a, b 모두), 논문 14.5, 둘 다 허용 오차 안입니다.
+  - launcher 검증에서 처음으로 마지막 배치가 달랐습니다(TS3003d 화자 MTD012ME, 759 → 763 errors). 이때 도구의 re-score 경로에 결함 2개가 드러나 고쳤습니다(PROTOCOL.md 19:57). b는 a와 8-process hypothesis가 바이트 단위로 같았고, 이미 끝난 mini decode를 재사용해 CPU에서 re-score했습니다.
+- **결정이 필요한 결함: 결과표 빌드가 멈춤.** 이 PASS 직후 큐의 tables 단계(`tools/results.py`)가 `tools/publish_protocol_audit.py:323`의 assert에서 멈췄습니다.
+  - 공식 트리에서 AMI 조건이 PASS하면, 같은 짝 기록 파일에 대해 `results.py`는 수정 트리 run 이름을 요구하고, `publish_protocol_audit.py`는 공식 트리 기록 이름을 요구합니다. 데이터로는 둘을 동시에 만족시킬 수 없습니다.
+  - 두 파일 모두 READY 3개 모델의 재감사 binding(verdict 코드 해시)에 묶여 있어 고치지 않았습니다. 고치면 세 모델의 binding을 감사자가 다시 확인해야 합니다(재추론은 필요 없음).
+  - 실패한 실행이 일부만 다시 쓴 결과표 3개는 마지막 일관된 commit 버전으로 되돌렸습니다(차이는 DiCoW AMI SDM 행과 timestamp뿐). GPU 큐는 영향 없이 계속 진행합니다(LSMix-2 DiariZen driver a, 20:15:39~).
+  - 권고: DiCoW 8개 조건이 끝난 뒤 DiCoW 승인 라운드에서 `publish_protocol_audit.py`의 DiCoW AMI 분기만 최소한으로 고치고(공식 트리 기록으로 확인), 같은 감사에서 READY 3개 모델 binding을 한 번만 다시 확인합니다. 그때까지는 조건별 값을 기록 파일에서 직접 보고합니다.
+
 ## 0-4. 19:37 갱신
 - **DiCoW AMI SDM oracle: A = B = 14.43004 (12969/89875), 논문 14.5, 오차 −0.070**(b 19:36:05). 이 조건은 화자 item이 63개(홀수)라 launcher 검증(00:08 등록)이 끝나야 Strict PASS로 셉니다. launcher a가 19:36에 시작했습니다(설치당 약 0.37 h, 추정). 확정 Strict PASS는 22 / 149 그대로입니다.
 - **tmpfs 잔여물 정리 완료**(19:36:02~19:36:05, 두 GPU lease를 잡은 상태, 정확한 경로 5개, 사용 중인 프로세스 0): 5개 모두 삭제했습니다(`evidence/inputs/tmpfs-leftover-cleanup-20261129.json`).
