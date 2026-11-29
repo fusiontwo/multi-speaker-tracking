@@ -69,7 +69,9 @@ def do_probe(d, az0):
     k = len(list(d.glob("probe-*"))) + 1
     p = qc.probe(d / f"probe-{k}", spk, az0)
     p["problems"] += problems
-    log(d, f"probe-{k}: " + ", ".join(f"{r['slot']}={r['usb']} az {r['az']} snr {r['snr_db']}" for r in p["speakers"])
+    log(d, f"probe-{k}: " + ", ".join(f"{r['slot']}={r['usb']} az {r['az']} snr {r['snr_db']} start {r['start_offset_ms']:+} ms"
+                                      + (f" (delayed {r['delay_frames'] / rig.FS_SPK * 1e3:.1f} ms)" if r["delay_frames"] else "")
+                                      for r in p["speakers"])
         + f" | UMA idle {min(p['idle_dbfs'])}..{max(p['idle_dbfs'])} dBFS | problems {p['problems']}")
     return p, f"probe-{k}"
 
@@ -88,13 +90,15 @@ def episode(nd, label, prog, cond, ring, probe_id):
     c0 = prog["content_start_s"]
     idx = {s: k for k, (s, _, _) in enumerate(ring)}
     gains = {idx[x["slot"]]: [[c0 + a, c0 + b, x["gain_db"]] for a, b in x["spans_s"]] for x in cond["gains"]}
+    delays = {k: sp["delay_frames"] for k, (_, _, sp) in enumerate(ring) if sp.get("delay_frames")}
     meta = {"label": label, "started": f"{now():%Y-%m-%dT%H:%M:%S}", "status": "recording", "probe": probe_id,
-            "ring": [[s, p, sp["usb"]] for s, p, sp in ring], "gains": gains, "program_sha256": prog["sha256"]}
+            "ring": [[s, p, sp["usb"]] for s, p, sp in ring], "gains": gains, "delays_frames": delays,
+            "program_sha256": prog["sha256"]}
     (ep / "episode.json").write_text(json.dumps(meta, indent=1))
     rig.alsa_conf(ep / "ring.conf", [sp for _, _, sp in ring])
     rec, meta["rec_mono"] = rig.record(ep / "uma16.wav")
     time.sleep(2)
-    meta["play"] = rig.play({"conf": str(ep / "ring.conf"), "gains": gains,
+    meta["play"] = rig.play({"conf": str(ep / "ring.conf"), "gains": gains, "delays": delays,
                              "inputs": [str(DATA / "programs" / prog["name"] / f"{p}.flac") for _, p, _ in ring]})
     time.sleep(2)
     capturing = rec.poll() is None  # arecord did not die mid-episode

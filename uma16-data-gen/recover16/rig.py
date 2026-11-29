@@ -1,8 +1,10 @@
 """Audio hardware: Jieli USB speakers (identified by USB port path), UMA-16 capture, synchronized playback.
 
 All speakers play from ONE aplay on an ALSA `multi` PCM, so they start together; Jieli endpoints are
-USB-adaptive (host clock), so they never drift apart. Playback is fed from a separate mlock'ed process
-with a 30 s read-ahead, so page-cache stalls under memory pressure cannot underrun aplay.
+USB-adaptive (host clock), so they never drift apart. A Jieli model with a shorter internal buffer starts earlier
+(the "USB Composite Device" by ~47 ms): the probe measures that, and playback delays such a speaker to match.
+Playback is fed from a separate mlock'ed process with a 30 s read-ahead, so page-cache stalls under memory
+pressure cannot underrun aplay.
 """
 import ctypes
 import hashlib
@@ -27,15 +29,16 @@ RAMP_S = 0.01
 
 
 def speakers():
-    """Every connected Jieli speaker as {card, pcm, usb}, sorted by USB port path."""
+    """Every connected Jieli speaker (any model) as {card, pcm, usb, model}, sorted by USB port path."""
     out = []
     for d in Path("/proc/asound").glob("card[0-9]*"):
         f = d / "stream0"
         head = f.read_text().splitlines()[0] if f.exists() else ""
-        if "UACDemoV1.0" in head:
+        if head.startswith("Jieli Technology "):
             cid = (d / "id").read_text().strip()
             usb = re.search(r"at usb-[0-9a-f:.]+-([0-9.]+),", head).group(1)
-            out.append({"card": int(d.name[4:]), "pcm": f"hw:CARD={cid},DEV=0", "usb": usb})
+            out.append({"card": int(d.name[4:]), "pcm": f"hw:CARD={cid},DEV=0", "usb": usb,
+                        "model": head.split(" at usb-")[0].removeprefix("Jieli Technology ")})
     return sorted(out, key=lambda s: [int(p) for p in s["usb"].split(".")])
 
 
@@ -102,8 +105,10 @@ def samples(wv):
 
 def play(spec):
     """Play in a child process that locks its memory. spec: conf, inputs (one mono 48 kHz S16 file per ring
-    speaker), gains {ring index: [[t0, t1, dB], ...]} in program seconds.
-    Returns aplay rc/stderr, spawn/end monotonic time, frames and SHA-256 of the exact stream played."""
+    speaker), gains {ring index: [[t0, t1, dB], ...]} in program seconds, delays {ring index: frames} (silence
+    before that speaker's input, to line up a speaker that starts early).
+    Returns aplay rc/stderr, spawn/end monotonic time, program frames played (the delay tail not counted)
+    and SHA-256 of the exact stream played."""
     r = subprocess.run([sys.executable, __file__, json.dumps(spec)], capture_output=True, text=True)
     if r.returncode:
         return {"aplay_rc": -1, "aplay_stderr": r.stderr[-2000:]}
@@ -123,13 +128,22 @@ def _feed(spec):
     import soundfile as sf
     locked = ctypes.CDLL("libc.so.6").mlockall(3) == 0  # MCL_CURRENT | MCL_FUTURE: no page faults while playing
     gains = {int(k): v for k, v in spec.get("gains", {}).items()}
+    delays = [int(spec.get("delays", {}).get(str(j), 0)) for j in range(len(spec["inputs"]))]
     q = queue.Queue(maxsize=PREFETCH_S)
 
     def reader():
         fs, i = [sf.SoundFile(f) for f in spec["inputs"]], 0
-        while len(a := np.stack([f.read(FS_SPK, dtype="int16") for f in fs], 1)):
-            q.put((i, a))
-            i += len(a)
+        pending = [np.zeros(d, np.int16) for d in delays]
+        while True:
+            cols = []
+            for j, f in enumerate(fs):
+                x = np.concatenate([pending[j], f.read(max(0, FS_SPK - len(pending[j])), dtype="int16")])
+                cols.append(x[:FS_SPK])
+                pending[j] = x[FS_SPK:]
+            if not (n := max(len(c) for c in cols)):
+                break
+            q.put((i, np.stack([np.pad(c, (0, n - len(c))) for c in cols], 1)))
+            i += n
         q.put(None)
 
     threading.Thread(target=reader, daemon=True).start()
@@ -142,7 +156,7 @@ def _feed(spec):
         i, a = item
         y = a
         for j, spans in gains.items():
-            g = gain((i + np.arange(len(a))) / FS_SPK, spans)
+            g = gain((i - delays[j] + np.arange(len(a))) / FS_SPK, spans)
             y[:, j] = np.clip(np.round(y[:, j] * g), -32768, 32767)
         b = np.repeat(y, 2, axis=1).tobytes()
         h.update(b)
@@ -157,7 +171,7 @@ def _feed(spec):
         pass
     rc = p.wait()
     print(json.dumps({"aplay_rc": rc, "aplay_stderr": p.stderr.read().decode(errors="replace").strip(),
-                      "spawn_mono": t0, "end_mono": time.monotonic(), "frames": frames,
+                      "spawn_mono": t0, "end_mono": time.monotonic(), "frames": max(0, frames - max(delays, default=0)),
                       "stream_sha256": h.hexdigest(), "mlockall": locked}))
 
 
