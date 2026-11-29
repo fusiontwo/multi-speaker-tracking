@@ -1,0 +1,44 @@
+{
+ "run": "dicow-ami-sdm-diar-direct-ctc-native",
+ "installation": "b",
+ "split": "ami-sdm",
+ "model": "BUT-FIT/diarizen-wavlm-large-s80-md",
+ "official_tree": "src/ts-asr-pristine-4f100c039dd1-b",
+ "diarizen_env": "diarizen-independent",
+ "manifest": "/home/yereum/speech-official-XyMSS1/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz",
+ "manifest_sha256": "a6f744adbf039d9ed5de0dd01ce0ea7b5d8b8f225ee6305e4bacfb65a813c5a2",
+ "attempt": "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-ami-sdm/attempt-002",
+ "driver_command": [
+  "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+  "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/utils/diarizen_diar.py",
+  "--model=BUT-FIT/diarizen-wavlm-large-s80-md",
+  "--input_cutset=/home/yereum/speech-official-XyMSS1/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz",
+  "--output_dir=/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-ami-sdm/attempt-002/rttm"
+ ],
+ "prepare_command": [
+  "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+  "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/utils/prepare_diar_cutset_from_rttm_dir.py",
+  "--rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-ami-sdm/attempt-002/rttm",
+  "--lhotse_manifest_path=/home/yereum/speech-official-XyMSS1/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz",
+  "--out_manifest_path=/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-ami-sdm/attempt-002/ami-sdm_cutset_test.jsonl.gz"
+ ],
+ "driver_returncode": 0,
+ "prepare_returncode": 0,
+ "failed_cut_lines": 0,
+ "rttm_written": 16,
+ "missing_rttm": [],
+ "n_missing": 0,
+ "recordings": 16,
+ "condition_recordings": 16,
+ "whole_condition": true,
+ "passed": true,
+ "n_differing": 0,
+ "diar_manifest": "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-ami-sdm/attempt-002/ami-sdm_cutset_test.jsonl.gz",
+ "evidence_sha256": {
+  ".artifacts/outputs/dicow-official-diarizen-b-ami-sdm/attempt-002/ami-sdm_cutset_test.jsonl.gz": "37d9b9acaf322b73c42ccc497c986dc37d89d13020d06131b735699bec870973"
+ },
+ "started_unix": 1795978097.636492,
+ "finished": "2026-11-30 04:02:24",
+ "tool_sha256": "b13980c549ca3a651f71801a1cc692c651173572381ef72472b0a5e731999eed",
+ "diar_manifest_sha256": "37d9b9acaf322b73c42ccc497c986dc37d89d13020d06131b735699bec870973"
+}
