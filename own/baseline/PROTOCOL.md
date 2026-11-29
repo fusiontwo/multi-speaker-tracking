@@ -607,3 +607,37 @@ sampler or eval-dataloader override in src/, the evaluation loop is the HF one, 
 code facts checked at their lines). So with an even count every natural batch is the same pair (and padding) as in one process,
 and the extra 8-rank batches repeat natural pairs and are dropped; an odd count differs only in the last batch, which the
 launcher check decodes. The rule is unchanged; this records its basis.
+
+## Registered 2026-11-30 01:37 KST: amendment v3 of the DiCoW verdict code, for the independent re-audit's Major findings (before any code change)
+The independent re-audit, phase 1 (`audit/reaudit-dicow/VERDICT_PHASE1.json`, 01:30, BLOCKING_FINDINGS), verified all five done
+conditions and the launcher rule, and found three Major gaps in the code that would declare DiCoW READY. They are new concrete
+defects (directive of 2026-11-30 §3), so the round's code is amended as follows; every change makes a check stricter, none is
+loosened, no measurement or tolerance changes, no GPU work is added:
+- DC-M1: one function in `tools/publish_protocol_audit.py` checks a DiCoW condition's official evidence end to end, per
+  installation, against its expected installation (a: env/dicow-official-torch270 + src/ts-asr-pristine-4f100c039dd1; b: the
+  -b pair) and against the outputs: the A/B record, its tree record and, for DiariZen segments, its driver record: run and
+  installation, current tool versions (dicow_official_full, dicow_official_tree_check, dicow_official_diar), commit and the
+  number of commit files compared, interpreter, tree, the exact official command (main.py of that tree,
+  +decode=dicow_v3_beam_joint[_diar], models/dicow, the condition manifest, for DiariZen the driver's cut set), the attempt folder,
+  the log naming the interpreter, all_session_wer.csv (path, SHA-256, every session once, the session ids equal to the
+  manifest's cuts, per-session values equal to the record, sums equal to main.py's totals), main.py's tcpWER equal to the record's
+  and to errors/length, the driver's model, environment, every cut with an RTTM and no failed cut, A and B in different attempts
+  on the same manifest. `tools/results.py` calls it: a condition that fails any check is not PASS (PROVISIONAL, the problems in
+  its note), and only this row changes, the tables still build. `dicow_official_pair` asserts it for every PASS row.
+- DC-M2: the same function requires both installations' launcher records (current `tools/dicow_launcher_batch.py`, same run,
+  installation and cut set, run after the decode it compares with; an odd count: the decode exit 0 and identical, or a successful
+  re-score). Every 8-process value must be inside the tolerance like A and B; one outside makes the condition SCORE_MISMATCH.
+  The four LibriSpeechMix oracle launcher records were written by an older tool version: they are re-run once now with the
+  current tool (even counts: CPU only, no GPU; the old records kept next to them as *-superseded-20261130.json).
+- DC-M3: `tools/acceptance_test.py` re-verifies every frozen DiCoW PASS from the stored official outputs: the same function,
+  and a re-score of every session's tcpWER (collar 5) from the stored ref.json / tcp_wer_hyp.json with meeteval in the official
+  environment, compared with all_session_wer.csv and the records. The freeze binds each official record and each
+  all_session_wer.csv by SHA-256.
+- Also, from the minor findings: `evidence/diagnostic-results.csv` joins the all-or-nothing snapshot (DC-m3); the evidence
+  of a DiCoW PASS row lists the official records first and the official command files (DC-m1); the launcher-rule basis is
+  corrected and extended to tree b and the configs (DC-m7: with an odd count the filler batches are shifted pairs, also dropped).
+  The card states the remaining minor points (DC-m2 roster dependence, DC-m9 driver environments sharing files, DC-m10 cut order).
+Tests before applying: the auditor's 21 end-to-end cases (`audit/reaudit-dicow/scripts/patches_adversarial_v2.py`; C00 accepted,
+C01-C20 rejected) plus launcher cases, the extended negative tests, and the READY models' rows and bindings unchanged except
+for the verdict-code hashes. The amended patches replace v2 and the package-entry patch at the round; their SHA-256 are
+registered here before they are applied. Phase 2 of the independent re-audit reviews them.
