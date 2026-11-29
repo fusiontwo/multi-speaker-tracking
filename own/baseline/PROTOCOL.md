@@ -714,3 +714,18 @@ and five minor findings; v4 resolves them on top of v3 (stricter only; no measur
 - evidence/verdict-code-fix-20261129/test_dicow_official_pair-v4.py ab0ecbb4550c0ba5181e58926a546c4820faac5d7e455d6b076fe025b8e25593
 They replace every earlier patch file of this round. Both apply to HEAD a3744324e. Sandbox results: the README there, "Amendment
 v4". Phase 2b of the independent re-audit reviews them as applied in the real tree.
+
+## Registered 2026-11-30 08:16 KST: amendment v5 for the re-audit's phase-2b part-1 findings (before any code change)
+Phase 2b part 1 (`audit/reaudit-dicow/VERDICT_PHASE2B_PART1.json`, BLOCKING_FINDINGS): AMI SDM DiariZen (A and B) and AMI IHM-mix
+DiariZen A verified from the outputs; all four AMI drivers verified (16/16 RTTMs, allocator captured, cut set read by each
+decode; AMI SDM a and b turn-identical to the approved DiariZen batch-32 runs); the paper's 18.6 is the registered,
+score-independent target of AMI SDM DiariZen (the checkpoint card's 18.7 is a disclosed source conflict). v5, on top of v4,
+stricter only:
+- P2B-M1: the segment driver's attempt is opened: the decoded cut set must be the file inside that attempt, its rttm/ names must
+  equal the condition's cut ids and be written by that run, and its driver.log must hold no "Failed to process cut".
+- P2B-m1: v3's launcher checks come back (single-process value and session equal to the whole decode's).
+- P2B-m2: the mini decode's own all_session_wer.csv must agree with its Metrics line, and acceptance re-scores the mini decode's
+  last session with meeteval against that csv.
+- P2B-m3: the two installations' decode attempts share no file (device, inode).
+- P2B-m4: an unreadable DiCoW record makes that row PROVISIONAL instead of stopping every table.
+- P2B-m5: item 0 and item N-1 are taken over cuts that have speakers (no index error).
