@@ -546,3 +546,16 @@ conditions are done (`evidence/verdict-code-fix-20261129/README.md`: patch, 23/2
 an injected failure, READY scope rows unchanged, acceptance dry run). Until then a DiCoW PASS that the combined tables cannot show
 is kept condition by condition in `evidence/dicow-official-condition-status.md`, generated from the records
 (`tools/dicow_condition_status.py`, read-only). No criterion changed.
+
+## Registered 2026-11-29 21:22 KST, before the switch (user message about 21:15): table step DEFERRED; remaining DiCoW steps in a second queue instance
+- The combined table step (`tools/results.py` + `tools/status_levels.py`) is DEFERRED until the prepared verdict-code fix is
+  applied after the last DiCoW condition: it stops at the known conflict (20:18) and is not run after each condition any more.
+  Each condition is still scored by the official main.py inside its decode; its A/B records, driver records and launcher checks are
+  written and kept as before; `evidence/dicow-official-condition-status.md` is regenerated from them. The consistent committed
+  tables and the frozen manifest are not touched.
+- `recipes/dicow_official_queue_20261129_rest.sh` holds exactly the remaining steps of the first queue (same functions, tools,
+  commands and order): LSMix-2 DiariZen installation b (driver, decode), AMI IHM-mix oracle a/b + launcher, AMI SDM DiariZen a/b,
+  AMI IHM-mix DiariZen a/b. The first instance (pid 101698) is ended between its steps while its running step (LSMix-2 DiariZen
+  decode a) continues; the second instance waits for that step's pid first, so no step runs twice and no passed record is rewritten.
+- `recipes/dicow_diar_launcher_20261129.sh` and `recipes/gpu_boundary_20261129.sh` (v4, singleton lock) are restarted with the
+  second instance's pid; their passed records and the singleton lock prevent any duplicate.

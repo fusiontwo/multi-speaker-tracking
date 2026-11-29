@@ -51,6 +51,11 @@ def users():
     return hits
 
 
+done_record = base/'evidence/inputs/tmpfs-leftover-cleanup-20261129.json'
+if done_record.is_file() and json.loads(done_record.read_text()).get('deleted') == [str(p) for p in PATHS]:
+    # already done (19:36): never repeat and never overwrite the record of the actual deletion
+    print('tmpfs cleanup already done:', json.loads(done_record.read_text())['before']['time'], '- nothing to do, record kept', flush=True)
+    raise SystemExit(0)
 record = dict(paths=[str(p) for p in PATHS], approval='user message "Execution Continuation & System Maintenance Approval" §3',
               first_attempt='2026-11-29 18:16 inside recipes/gpu_boundary_20261129.sh: stopped before deleting (df parse error)')
 record['exists'] = {str(p): p.is_dir() and not p.is_symlink() and p.parent == Path('/dev/shm') for p in PATHS}
