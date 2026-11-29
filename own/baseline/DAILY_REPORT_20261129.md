@@ -4,6 +4,13 @@
 GPU·호스트 KPI 원자료: `.artifacts/logs/resource-sampler-20261129.csv` (12:25부터 15초 간격, `tools/resource_sampler.sh`), 커널 오류 기록: `.artifacts/logs/resource-sampler-20261129.kernel.log`.
 GPU 실행 체인: `recipes/priority_chain_20261129.sh` (로그 `.artifacts/logs/priority-chain-20261129.log`).
 
+## 0-4. 19:37 갱신
+- **DiCoW AMI SDM oracle: A = B = 14.43004 (12969/89875), 논문 14.5, 오차 −0.070**(b 19:36:05). 이 조건은 화자 item이 63개(홀수)라 launcher 검증(00:08 등록)이 끝나야 Strict PASS로 셉니다. launcher a가 19:36에 시작했습니다(설치당 약 0.37 h, 추정). 확정 Strict PASS는 22 / 149 그대로입니다.
+- **tmpfs 잔여물 정리 완료**(19:36:02~19:36:05, 두 GPU lease를 잡은 상태, 정확한 경로 5개, 사용 중인 프로세스 0): 5개 모두 삭제했습니다(`evidence/inputs/tmpfs-leftover-cleanup-20261129.json`).
+  - swap 사용 7.978 → 3.243 GiB(SwapFree 약 4.76 GiB), `/dev/shm` 11.93 → 6.81 GB, MemAvailable 49.15 → 49.20 GiB, Shmem 5.51 → 5.47 GiB.
+  - 19:37 기준 Committed_AS 37.52 < CommitLimit 38.24 GiB, PSI memory some avg10 0.06.
+- swappiness가 60이어서 Nemotron은 실행하지 않았고, DiCoW를 곧바로 재개했습니다. 경계 스크립트 v4(pid 283676, singleton lock)가 사용자의 변경을 기다립니다. 변경되면 다음 DiCoW 단계 경계에서 memory gate(19:32 등록)를 확인한 뒤에만 smoke test를 1회 실행합니다.
+
 ## 0-3. 19:25 메모리 위험 재평가 (MemAvailable만으로 판단하지 않음)
 측정값: MemAvailable 45.6 GiB, MemFree 6.6 GiB, page cache 42.1 GiB(Inactive(file) 35.1, Active(file) 1.8, Dirty 0), AnonPages 5.7 GiB, Shmem 6.3 GiB(RAM)에 더해 swap에 약 8 GiB, SwapFree 0.01 / 8 GiB, Committed_AS 42.5 GiB > CommitLimit 38.2 GiB(overcommit 0, heuristic), PSI memory 0.00, oom_kill 0.
 - 위험 요인:
