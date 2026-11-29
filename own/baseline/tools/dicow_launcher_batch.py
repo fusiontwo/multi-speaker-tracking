@@ -1,5 +1,5 @@
 """DiCoW: the one batch in which a single process differs from the release's 8-process launcher (PROTOCOL.md, registered
-2026-11-29 00:08). Oracle conditions.
+2026-11-29 00:08). Oracle conditions, and (registered 2026-11-29 17:18) the DiariZen-segment conditions.
 
     python3 tools/dicow_launcher_batch.py RUN --installation a|b
 
@@ -16,6 +16,10 @@ count N, item N-1 is decoded alone here but together with item 0 under 8 GPUs. T
    whole-condition official decode (evidence/inputs/dicow-official-tree-condition-<a|b>-RUN.json);
 4. if they differ, re-scores that session with the release's calc_wer (src/utils/evaluation.py, collar 5) using the 8-process
    hypothesis for that speaker, and reports the condition's tcpWER with that session replaced. Both values are reported.
+DiariZen-segment conditions (`-diar` runs): with `data.use_diar` the dataset is built from the diarization cut set, so the items are
+the estimated speakers of the cut set the installation's official segment driver made (its passed record,
+evidence/inputs/dicow-official-diarizen-driver[-b]-RUN.json, the one the whole-condition decode read); the mini decode gets that
+cut list plus the reference cuts with the same ids and runs `+decode=dicow_v3_beam_joint_diar`. Everything else is the same.
 Writes evidence/inputs/dicow-launcher-batch[-b]-RUN.json.
 """
 import argparse
@@ -41,12 +45,20 @@ parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.R
 parser.add_argument('run')
 parser.add_argument('--installation', choices=SIDE, default='a')
 args = parser.parse_args()
-assert '-oracle' in args.run, 'oracle conditions only'
+assert '-oracle' in args.run or '-diar' in args.run, 'oracle or DiariZen-segment conditions only'
 env_name, pristine = SIDE[args.installation]
-split = args.run.removeprefix('dicow-').split('-oracle')[0]
+split = args.run.removeprefix('dicow-').split('-oracle')[0].split('-diar')[0]
 spec, = [c for c in registered if c[1] == split]
 manifest = reference_path(spec[5])
-cuts = [json.loads(line) for line in gzip.open(manifest, 'rt')]
+diar = None
+if '-diar' in args.run:  # the cut set of this installation's passed official segment driver
+    driver = json.loads((base/'evidence/inputs'/f"dicow-official-diarizen-driver{'-b' if args.installation == 'b' else ''}-{args.run}.json").read_bytes())
+    assert driver.get('passed') is True and driver.get('installation') == args.installation, 'no passed segment-driver record'
+    diar = Path(driver['diar_manifest'])
+    assert sha(diar) == driver['diar_manifest_sha256'], 'driver cut set changed'
+references = [json.loads(line) for line in gzip.open(manifest, 'rt')]
+cuts = [json.loads(line) for line in gzip.open(diar, 'rt')] if diar else references
+assert [c['id'] for c in cuts] == [c['id'] for c in references], 'diarization cut ids != the condition manifest'
 def speakers(c):
     sups = c.get('supervisions') or [s for t in c.get('tracks', []) for s in t.get('cut', {}).get('supervisions', [])]
     return sorted({s['speaker'] for s in sups})
@@ -56,6 +68,8 @@ n = sum(counts)
 label = 'dicow-launcher-batch' + ('-b' if args.installation == 'b' else '')
 out_record = base/'evidence/inputs'/f'{label}-{args.run}.json'
 record = dict(run=args.run, installation=args.installation, items=n, odd=n % 2 == 1, tool_sha256=sha(__file__), started_unix=time.time())
+if diar:
+    record.update(diar_manifest=str(diar), diar_manifest_sha256=sha(diar))
 if n % 2 == 0:
     record.update(needed=False, passed=True, note='even item count: one process forms exactly the 8-process batches')
     out_record.write_text(json.dumps(record, indent=1)+'\n'); print(args.run, args.installation, 'even', n); sys.exit(0)
@@ -68,17 +82,26 @@ assert pair[0] % 2 == 0, 'construction does not pair the last item with item 0'
 target_speaker = speakers(last)[-1]
 official = json.loads((base/'evidence/inputs'/f'dicow-official-tree-condition-{args.installation}-{args.run}.json').read_bytes())
 assert official.get('returncode') == 0 and official.get('per_session_sums_agree_with_main_py') is True, 'no passed whole-condition decode'
+assert official.get('diarization_manifest_sha256') == (sha(diar) if diar else None), 'the whole-condition decode read another cut set'
 out = root/'outputs'/f'dicow-launcher-batch-{args.installation}-{split}'
 attempt = out/f"attempt-{len(list(out.glob('attempt-*')))+1:03d}"
 (attempt/'decode').mkdir(parents=True)
 mini_path = attempt/'mini.jsonl.gz'
+by_id = {c['id']: c for c in references}
 with gzip.open(mini_path, 'wt') as stream:
     for c in mini:
-        stream.write(json.dumps(c)+'\n')
+        stream.write(json.dumps(by_id[c['id']] if diar else c)+'\n')
+if diar:  # the diarization cut list in that order; the reference cuts above have the same ids
+    mini_diar = attempt/'mini-diar.jsonl.gz'
+    with gzip.open(mini_diar, 'wt') as stream:
+        for c in mini:
+            stream.write(json.dumps(c)+'\n')
 python = str(root/'env'/env_name/'bin/python')
-command = [python, str(pristine/'src/main.py'), '+decode=dicow_v3_beam_joint', f'model.whisper_model={root}/models/dicow',
+command = [python, str(pristine/'src/main.py'), '+decode=dicow_v3_beam_joint'+('_diar' if diar else ''), f'model.whisper_model={root}/models/dicow',
            f'data.train_cutsets=[{mini_path}]', f'data.dev_cutsets=[{mini_path}]', f'data.eval_cutsets=[{mini_path}]',
            'training.save_visualizations=false', 'training.do_train=false', 'training.decode_only=true']
+if diar:  # as tools/dicow_official_tree_check.py does for the whole condition
+    command += [f'data.dev_diar_cutsets=[{mini_diar}]', f'data.eval_diar_cutsets=[{mini_diar}]']
 env = dict(os.environ, PYTHONPATH=f'{pristine}/src:{pristine}', HF_HUB_OFFLINE='1', HF_HUB_CACHE=str(root/'hub'), WANDB_MODE='disabled',
            MANIFEST_DIR=str(root/'data/manifests'), MANIFEST_DIR_DIAR=str(root/'data/manifests-diar'), EXPERIMENT_PATH=str(attempt/'decode'),
            MUSAN_ROOT=str(root/'data'), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', TOKENIZERS_PARALLELISM='false')
@@ -94,6 +117,7 @@ pick = lambda d: [s for s in json.loads((d/'tcp_wer_hyp.json').read_bytes()) if 
 eight, single = pick(mini_dir), pick(full_dir)
 identical = code == 0 and eight is not None and eight == single
 record.update(needed=True, prefix=[uid(c) for c in prefix], mini_cuts=[uid(c) for c in mini], mini_manifest_sha256=sha(mini_path),
+              mini_diar_manifest_sha256=sha(mini_diar) if diar else None,
               batch_in_mini=list(pair), batch_items=[f'{session}:{target_speaker}', f'{uid(first)}:{speakers(first)[0]}'],
               official_env=env_name, official_command=command, attempt=str(attempt), returncode=code,
               segments=[len(eight or []), len(single or [])], identical_to_single_process=identical)

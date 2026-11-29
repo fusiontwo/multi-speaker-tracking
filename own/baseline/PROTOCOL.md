@@ -430,3 +430,18 @@ swap-growth guard again; the unified-memory route stays BLOCKED (resource), the 
   applies (memory.high/max = max on the whole path), one NUMA node, zone_reclaim_mode 0.
 - Hypothesis, not verified: the reclaim is triggered by the UVM driver's own host allocations during GPU eviction (allocation
   flags / direct reclaim), independent of global free memory. Remaining remedies need root (user decision).
+
+## Registered 2026-11-29 17:18 KST, before the runs: DiCoW launcher check for the DiariZen-segment conditions (closes the 12:46 open point; no criterion changed)
+The 00:08 rule applies unchanged to the DiariZen-segment conditions. With `data.use_diar` the release's dataset is built from the
+diarization cut set (`src/data/local_datasets.py:640-648`; references matched by recording id), so its speaker items are the
+estimated speakers of the cut set the installation's own official segment driver made (sorted per cut, `:118`), the cut set the
+whole-condition decode read. Measured on CPU: LibriSpeechMix-1, installations a and b, 2,629 items (odd; last cut 1 speaker).
+- `tools/dicow_launcher_batch.py` (same tool, same construction): for a `-diar` run it takes the items from the passed driver
+  record's cut set (SHA-256 checked, and equal to the one the official whole-condition record names), writes the mini diarization
+  cut list [P, last, first] (P only when the last cut's count is even) and the reference cuts with the same ids, decodes it with
+  one official `src/main.py` process with `+decode=dicow_v3_beam_joint_diar`, and compares the last item's hypothesis with the
+  whole-condition decode of that installation; if it differs, the session is re-scored with the release's `calc_wer` (collar 5)
+  and both values are reported. Even item count: nothing to decode.
+- Order: LibriSpeechMix-1 DiariZen a and b now (both decodes passed); every other DiariZen-segment condition after its own
+  installation's decode passed. Each mini decode holds both GPU leases (a few minutes, serial with the queue).
+- The DiCoW approval reports the single-process value (the measurement) and, where the last item differs, the 8-process value.

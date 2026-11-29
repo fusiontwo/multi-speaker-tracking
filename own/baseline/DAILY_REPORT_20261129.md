@@ -12,25 +12,25 @@ GPU 실행 체인: `recipes/priority_chain_20261129.sh` (로그 `.artifacts/logs
 - 부팅 후 커널 로그에 Xid, OOM, panic 기록이 없습니다.
 - 재부팅: 11:40:50에 journal이 끊겼고(정상 종료 기록 없음), 11:45:21에 현재 부팅이 시작됐습니다. 원인은 기록되어 있지 않습니다.
 
-## 1. 모델별 READY와 승인 범위 (13:30 기준, `tools/status_levels.py`로 계산)
+## 1. 모델별 READY와 승인 범위 (17:25 갱신, `tools/status_levels.py` 16:54 계산 기준)
 | 모델 | READY | 승인 범위 | 현재 상태 |
 |---|---|---|---|
 | pyannote Community-1 | **READY** (01:20) | AMI SDM/IHM, AISHELL-4 ch0, AliMeeting ch1, VoxConverse, AVA-AVD (6) | 6 PASS. 신규 추론 재검증 13:01, 바이트 동일 |
 | Dixtral | **READY** (02:40) | LibriSpeechMix 1/2/3, Table 3 "QA+Summ ft" (3) | 3 PASS. 신규 추론 재검증 13:10, 바이트 동일 |
-| DiariZen s80-md + v2 | **READY** (13:13 계산, 13:31 acceptance 통과로 확정) | AMI SDM, AliMeeting, NOTSOFAR-1 SC, MSDWild few.val, VoxConverse v0.3 × 2개 checkpoint (10) | 10 PASS(오늘 새로 1개), 재감사 VERIFIED |
-| DiCoW v3.3 | 아님 | AMI SDM, AMI IHM-mix, LSMix 1, LSMix 2 × oracle/DiariZen segment (8) | 1 PASS, 7개 실행 대기 또는 실행 중(약 22.6 GPU-h) |
+| DiariZen s80-md + v2 | **READY** (13:13 계산, 13:31 acceptance 통과, 사용자 승인 17:15 이전 수신) | AMI SDM, AliMeeting, NOTSOFAR-1 SC, MSDWild few.val, VoxConverse v0.3 × 2개 checkpoint (10) | 10 PASS(오늘 새로 1개), 재감사 VERIFIED |
+| DiCoW v3.3 | 아님 | AMI SDM, AMI IHM-mix, LSMix 1, LSMix 2 × oracle/DiariZen segment (8) | 3 PASS(공식 트리, A = B), 5개 남음(약 20 GPU-h, 추정). AMI SDM oracle a 실행 중 |
 | Nemotron 3 | 아님 | AMI SDM, AliMeeting Far × 4 latency (8) | 4 MISMATCH, 4 PROVISIONAL. unified-memory 경로 BLOCKED (resource) |
 | LS-EEND | 아님 | 없음 | 4 MISMATCH. 저자 문의 필요 |
 | SPATEX | 아님 | 없음 | 공식 평가 자산 미공개. Independent Reproduction |
 | PhaseCoder | 아님 | 없음 | 공식 평가 자산 미공개 |
 
 ## 2. 집계 (149 조건 / 무료 공식 81 조건)
-- **Strict PASS는 20 / 149이고, 무료 공식 범위 81개 중 20개입니다.** 12:06에는 19 / 149였습니다. **BASELINE READY는 3 / 8 모델**입니다(MOSS와 ArrayDPS 제외).
+- **Strict PASS는 22 / 149이고, 무료 공식 범위 81개 중 22개입니다**(16:54 계산). 12:06에는 19, 13:13에는 20이었습니다. **BASELINE READY는 3 / 8 모델**입니다(MOSS와 ArrayDPS 제외).
 - 조건별 상태(149개):
   - community: PASS 6, MISMATCH 1, PROTOCOL_UNVERIFIED 1, BLOCKED_ACCESS 4
   - diarizen: PASS 10, MISMATCH 2, BLOCKED_ACCESS 2, PROTOCOL_UNVERIFIED 2
   - dixtral: PASS 3, MISMATCH 2, BLOCKED_ASSET 3, BLOCKED_ACCESS 1, PROTOCOL_UNVERIFIED 1
-  - dicow: PASS 1, PROVISIONAL 14, PARTIAL 3, NOT_STARTED 2
+  - dicow: PASS 3, PROVISIONAL 12, PARTIAL 3, NOT_STARTED 2
   - nemotron: MISMATCH 9, PROVISIONAL 11, BLOCKED_ACCESS 8, PROTOCOL_UNVERIFIED 4
   - lseend: MISMATCH 4, BLOCKED_ACCESS 5, BLOCKED_ASSET 8
   - spatex: BLOCKED_ASSET 12
@@ -53,12 +53,17 @@ GPU 실행 체인: `recipes/priority_chain_20261129.sh` (로그 `.artifacts/logs
 | DiariZen v2 | MSDWild few.val | 15.8 | 15.749 | 15.749 | −0.051 | PASS (판단 필요: CF7 UEM) |
 | DiariZen v2 | VoxConverse | 9.1 | 9.162 | 9.162 | +0.062 | **PASS (오늘 신규)** |
 | DiCoW | LSMix-1 oracle | 1.7 | 1.6963 | 1.6963 | −0.004 | PASS |
+| DiCoW | LSMix-1 DiariZen segment | 1.8 | 1.7735 | 1.7735 | −0.027 | **PASS (오늘 신규, 14:28)** · 8-process 마지막 배치 확인 대기 |
+| DiCoW | LSMix-2 oracle | 2.1 | 2.1444 | 2.1444 | +0.044 | **PASS (오늘 신규, 16:54)** · launcher: 짝수(5240), 동일 |
 | Nemotron | AMI SDM 0.32 s | 12.95 | 13.392 | – | +0.442 | MISMATCH |
 | LS-EEND | AMI (공식 `metrics.py`) | 20.76 / 20.97 / 16.66 | 21.213 / 21.568 / 17.597 | – | +0.45 / +0.60 / +0.94 | MISMATCH |
 
 Community-1과 Dixtral 값은 변동이 없습니다(§1과 `BASELINE_CARDS.md`).
 
 ## 4. 오늘 새로 얻은 Strict PASS
+- 14:28, DiCoW LSMix-1 DiariZen segment (공식 트리, 공식 segment driver): A = B = 1.77348 (942/53116), 논문 1.8, 오차 −0.027. driver는 a/b 각각 2620/2620.
+  - 이 조건은 DiariZen 추정 화자 item이 2,629개(홀수)라 8-process launcher의 마지막 배치가 1-process와 다릅니다. 확인(17:18 등록)은 GPU lease를 기다리는 중이며, 결과는 DiCoW 승인 때 함께 보고합니다.
+- 16:54, DiCoW LSMix-2 oracle (공식 트리): A = B = 2.14436 (2278/106232), 논문 2.1, 오차 +0.044. item 5,240개(짝수)라 launcher 배치가 1-process와 같습니다.
 - 12:59, DiariZen v2 VoxConverse v0.3 test (batch 32): A = B = 9.161971, 논문 9.1, 오차 +0.062 (허용 0.10). RTTM 232개는 A와 바이트 단위로 같습니다.
   - 정정: 13:00 채팅 보고의 "A 9.16202"는 이전 batch 4 실행의 값이었습니다. batch 32에서 A와 B는 정확히 같습니다.
   - B는 재부팅으로 손상된 이전 시도를 대신해 빈 폴더에서 다시 실행했습니다(11:51:58~12:59:57).
@@ -104,12 +109,25 @@ Community-1과 Dixtral 값은 변동이 없습니다(§1과 `BASELINE_CARDS.md`)
   - 당시 MemAvailable은 49 GiB였고, swap-in은 13:16:32에 약 60k pages(약 0.23 GiB) 늘었습니다.
   - page cache를 회수할 여지가 충분해 OOM 위험은 낮다고 판단합니다. 다만 swap 여유가 없다는 점은 §9.3의 swapoff/swapon 권고를 뒷받침합니다.
 
+### 13:18~17:22 구간 (DiCoW 공식 트리 큐 단독 사용)
+- GPU 사용률 평균은 72.0%(프로세스가 있는 표본만 72.6%)입니다. 15초 표본 968개 중 10% 미만은 11개입니다.
+- GPU 프로세스가 없던 표본은 8개(약 2분)입니다. 14:28:33~14:29:19와 16:54:05~16:54:51, 두 번 모두 조건 사이의 결과표 갱신(각 47 s) 구간입니다.
+- DiCoW는 1-process beam search라 사용률이 70%대에 머뭅니다. VRAM 최대 15,002 MiB(16,303 MiB 중)라 같은 GPU에 두 번째 작업을 동시에 올릴 수 없습니다. 동시 실행은 하지 않았습니다.
+- 온도 최대는 63 °C, 전력 최대는 249 W입니다. clock-event reason은 968개 중 967개가 0이었고, 1개가 SW power cap(0x4) 순간 표본입니다.
+- 호스트 MemAvailable 최솟값은 45.4 GiB입니다. SwapFree는 792~1,049 MiB 사이였습니다. 이 구간의 swap-out은 21,910 pages(약 86 MB), swap-in은 64,525 pages(약 252 MB)입니다.
+- 커널 로그: 16:54:54에 `NVRM: nvCheckOkFailedNoLog: Check failed: Out of memory [NV_ERR_NO_MEMORY] ... _memdescAllocInternal` 1줄이 있습니다.
+  - AMI SDM oracle a의 main.py가 시작한 직후입니다. decode 로그에 CUDA OOM이나 Traceback은 없고, 이후 정상 진행 중입니다(17:15 기준 7/32 배치). Xid, panic, host OOM-kill은 0건입니다.
+- CUDA OOM 0, host OOM 0, Xid 0, panic 0, 재부팅 0, 중복 실행 0입니다.
+
 ### 이벤트별 소요 시간 (로그 기준)
 - DiariZen v2 VoxConverse B: 11:51:58~12:59:57, 68 min.
 - Nemotron smoke test: 13:00:51~13:01:11, 20 s, guard에 걸려 중단(FAILED).
 - 신규 추론 검증: 13:01:11~13:12:20, 11 min.
   - Community-1 6개 경로, Dixtral, DiariZen b32 두 체크포인트 모두 바이트 단위로 같았습니다.
 - DiCoW LSMix-1 DiariZen driver a: 13:12:20~13:15:11, 3 min. 2620/2620으로 통과했습니다.
+- DiCoW LSMix-1 DiariZen decode a: 13:15:11~13:50:37 (35.4 min), driver b: 13:50:37~13:53:25 (2.8 min), decode b: 13:53:25~14:28:33 (35.1 min). 합계 1.27 h(추정 1.70 h).
+- DiCoW LSMix-2 oracle a: 14:29:20~15:41:51 (72.5 min), b: 15:41:51~16:54:04 (72.2 min). 합계 2.41 h(추정 2.40 h). launcher a/b: 짝수, GPU 0.
+- DiCoW AMI SDM oracle a: 16:54:51 시작, 실행 중. 17:15 기준 32 배치 중 7개, 배치당 약 205 s입니다(추정 종료 약 18:40, 관측 아님).
 
 ## 7. 제거한 중복 연산과 절약한 시간
 - DiCoW follow-up queue 3과 4는 같은 줄을 기다렸다가 동시에 시작해 GPU lease를 두고 경쟁하는 구조였습니다. 이를 직렬 큐 하나로 합쳤습니다.
@@ -118,6 +136,32 @@ Community-1과 Dixtral 값은 변동이 없습니다(§1과 `BASELINE_CARDS.md`)
 - LSMix-1 oracle A/B는 통과 기록을 재사용합니다. 다시 decode하지 않으므로 1.2 h를 아꼈습니다.
 
 ## 8. 모델별 남은 GPU 시간
+
+### DiCoW 17:25 갱신 (실제 완료와 남은 시간)
+실제 완료(공식 트리, A/B 각각 전체 조건 decode, 기록 확인): 3 / 8 승인 조건이 Strict PASS입니다.
+
+| Condition | 상태 | A | B | 논문 | 실측 GPU-h | 남은 GPU-h (추정) |
+|---|---|---:|---:|---:|---:|---:|
+| LSMix-1 oracle | **PASS** (03:30) | 1.6963 | 1.6963 | 1.7 | 1.2 | 0 |
+| LSMix-1 DiariZen segment | **PASS** (14:28) | 1.7735 | 1.7735 | 1.8 | 1.27 | launcher 확인 a/b 약 0.05 (lease 대기 중) |
+| LSMix-2 oracle | **PASS** (16:54) | 2.1444 | 2.1444 | 2.1 | 2.41 | 0 (짝수, 확인 완료) |
+| AMI SDM oracle | 실행 중 (a, 16:54~) | – | – | 14.5 | – | 약 3.9 (a 남은 1.35 + b 1.8 + launcher 0.74) |
+| LSMix-2 DiariZen segment | 대기 | – | – | 3.1 | – | 약 2.6 (driver 2개 약 0.15 + decode 2개 약 2.4 + launcher 약 0.05) |
+| AMI IHM-mix oracle | 대기 | – | – | 11.0 | – | 약 4.35 |
+| AMI SDM DiariZen segment | 대기 | – | – | 18.6 | – | 약 4.9 |
+| AMI IHM-mix DiariZen segment | 대기 | – | – | 15.2 | – | 약 4.3 |
+| **합계** | | | | | | **약 20 GPU-h** (12:35 추정 22.6에서 완료분 3.7 h와 진행분을 빼고, AMI 배치 실측 205 s/배치로 다시 계산) |
+
+- 추정입니다. 큐가 쉬지 않고 돌면 11-30 오후 1시 전후에 마지막 decode가 끝납니다(관측 아님). 그 뒤 독립 감사, freeze, acceptance가 이어집니다.
+- AMI 조건 decode는 배치당 205 s(EN2002a pilot 198 s/배치)로, 12:35에 가정한 설치당 1.55 h보다 약 15% 느립니다.
+- 표의 PROVISIONAL 값(예: AMI SDM oracle 14.43)은 수정 트리 값이라 공식 측정이 아닙니다. 공식 트리 decode가 끝나야 A/B 값이 생깁니다.
+
+**DiariZen-segment 조건의 launcher 동등성 확인 (17:18 등록, 12:46 미해결 항목 해소)**
+- release의 diar 모드에서는 dataset이 diarization cut set으로 만들어지므로, 배치 item은 공식 segment driver가 만든 추정 화자입니다(`src/data/local_datasets.py:640-648`, `:118`).
+- `tools/dicow_launcher_batch.py`를 같은 구성으로 diar 조건까지 확장했습니다(oracle 경로는 변경 없음). 그 설치의 driver cut set(SHA-256 확인)과 whole-condition decode가 읽은 cut set이 같을 때만 실행합니다.
+- `recipes/dicow_diar_launcher_20261129.sh`(로그 `.artifacts/logs/dicow-diar-launcher-20261129.log`)가 큐 옆에서 각 설치의 decode 통과를 기다렸다가 확인을 1회씩 실행합니다. mini decode는 두 GPU lease를 잡으므로 큐와 직렬입니다.
+- item 수(CPU 측정): LSMix-1 DiariZen a/b 2,629(홀수, 확인 필요), LSMix-2 DiariZen 5,207(12:35 예측, 홀수), AMI SDM DiariZen 69(예측, 홀수), AMI IHM-mix DiariZen 74(예측, 짝수). 실제 수는 각 driver 결과로 다시 셉니다.
+- `tools/results.py`와 `status_levels.py`는 launcher 기록을 읽지 않습니다. 그래서 DiCoW 독립 감사에서 8개 조건의 launcher 기록을 직접 확인하게 합니다.
 
 ### DiCoW (12:35 분석, 상세 근거는 `evidence/dicow-gpu-hours-20261129.md`)
 - 남은 시간은 약 **22.6 GPU-h**(범위 19.4~26.2)로 추정합니다. 기존 추정은 34 h였습니다.
@@ -219,7 +263,26 @@ Community-1과 Dixtral 값은 변동이 없습니다(§1과 `BASELINE_CARDS.md`)
 - 같은 시험은 반복하지 않았고, GPU는 바로 다음 작업으로 넘겼습니다.
 - NOTSOFAR-1 SC의 speaker-counting MISMATCH는 그대로 보존합니다.
 
-**관리자 조치 후보 (실행하지 않음)**
+**17:19 재측정 (읽기 전용, DiCoW AMI SDM oracle a 실행 중)**
+- MemAvailable 48.2 GiB, MemFree 3.3 GiB, page cache 49.0 GiB, Shmem 7.2 GiB, AnonPages 5.6 GiB입니다.
+- swap 8 GiB 중 7.0 GiB 사용(SwapFree 1.05 GiB)입니다. 그런데 **프로세스가 가진 swap은 다 합쳐도 약 60 MB**입니다(chrome 26 MB, claude 20 MB 등).
+  - 나머지 약 6.9 GiB는 tmpfs 페이지입니다. `/dev/shm`에 12 GiB, `/run/user/1000`에 2.1 GiB가 있습니다. 11:45 부팅 후 입력 복원이 만든 것입니다.
+  - 그중 약 5.1 GiB는 참조되지 않는 잔여물입니다: `/dev/shm/.official-rsl2019-5vkzvqnm.partial-boot-restore-20261129-1145`(5.05 GB, 디스크 사본 83개 중 82개 파일만 있음) 등 5개 폴더.
+- memory pressure(PSI) some/full avg10·60·300은 모두 0.00입니다. io pressure도 0.00입니다. vmstat 15초 동안 si/so는 0입니다.
+- 부팅 후 누적: compaction stall 15,064회(fail 7,268), direct reclaim scan 2.67M pages입니다. 현재 Normal zone에는 order-9 블록 554개, order-10 블록 228개가 비어 있습니다.
+- **13:01 기록에서 새로 읽은 근거**: oversubscribed 단계에서만 `pgmigrate_success` 371,625 pages(NUMA 이동 0)가 기록됐습니다. default와 managed 단계는 0입니다.
+  - 즉 UVM eviction이 큰 연속 호스트 메모리를 요구할 때 compaction과 reclaim이 함께 일어나고, 그 reclaim이 anon/tmpfs 페이지를 swap-out한 것으로 보입니다(가설, 검증 안 됨). 여유 메모리가 33 GiB여도 swap-out이 생긴 사실과 맞습니다.
+  - 이 경로는 `vm.swappiness`로 줄일 수 있지만, root 권한이 필요합니다. root 조치 없이는 시험 조건이 13:01과 같으므로 **재시도하지 않았습니다**.
+
+**관리자 조치 후보 (17:25 갱신, 실행하지 않음)**
+- 권장 순서: DiCoW 조건 경계에서 아래 A(필요하면 B)를 적용한 뒤 smoke test를 1회만 실행합니다. 실패하면 BLOCKED를 유지하고 바로 DiCoW를 이어서 실행합니다. 성공하면 Nemotron 승인 범위를 먼저 실행합니다(P2 > P4).
+- A. `sudo sysctl -w vm.swappiness=1` — 체인이 끝나면 `sudo sysctl -w vm.swappiness=60`으로 되돌립니다. 재부팅해도 원래 값으로 돌아갑니다.
+- B. (선택) smoke test 직전에 `sudo sysctl -w vm.compact_memory=1`을 실행합니다. 한 번 compaction해서 큰 연속 블록을 미리 확보합니다. 몇 초 CPU를 쓰고 데이터 위험은 없습니다.
+- C. (root 불필요, 삭제 확인 필요) 위 tmpfs 잔여물 5개(합계 약 5.1 GiB)를 지우면 swap과 RAM 점유가 줄어듭니다. 디스크 사본은 그대로 남습니다. 삭제 승인을 받기 전에는 지우지 않습니다.
+- **정정: 13:30에 권고한 1번 `swapoff/swapon`은 더 이상 권하지 않습니다.** swap에 있는 것은 거의 다 쓰지 않는 tmpfs 페이지입니다. 그래서 RAM 약 7 GiB만 다시 쓰게 되고, swap 증가량 guard에는 도움이 되지 않습니다.
+- guard 완화는 여전히 권하지 않습니다.
+
+**13:30 당시의 관리자 조치 후보 (기록용)**
 1. `sudo swapoff /swap.img && sudo swapon /swap.img`
    - 효과: 현재 swap 5.6 GiB를 RAM으로 되돌려 guard 여유를 8 GiB로 만듭니다.
    - 위험: MemAvailable이 약 47 GiB라 데이터 위험은 없습니다. 1~2분간 디스크 I/O가 늘어납니다.
@@ -235,7 +298,25 @@ Community-1과 Dixtral 값은 변동이 없습니다(§1과 `BASELINE_CARDS.md`)
 - 기존 Nemotron 값으로 보면 AMI SDM 0.32 s(A 13.392, 논문 12.95)와 0.64 s(A 13.176, 논문 13.06)는 이미 허용 오차 밖입니다. 카드 명령으로 다시 실행해도 READY가 될 가능성은 낮습니다(값이 바뀔지는 실행해야 알 수 있습니다).
 
 ## 10. 로컬 Git commit과 재실행 명령
-(진행에 따라 갱신)
+- 브랜치 `baseline-community-ready`에 로컬 commit만 만들었습니다(push 안 함).
+  - 기존: 58ce5e2a6 (Community-1 READY), 4aef5352d, 2220b21d0 (Dixtral READY), 97c55915c.
+  - **89d5ebe7e: DiariZen READY (13:37).** `own/baseline` 파일만 포함했습니다.
+  - 84cd65e88은 다른 세션이 만든 RECOVER-16 commit이며, 손대지 않았습니다.
+- 재실행 명령:
+  - READY 모델 reuse 검증: `python3 tools/reproduce.py --baselines`
+  - 대표 샘플 신규 추론: `python3 tools/reproduce.py --baselines --fresh-sample` 또는 `python3 tools/fresh_sample_check.py community dixtral diarizen`
+  - 고정(freeze): `python3 tools/reproduce.py --freeze`
+  - DiariZen 전체 공식 재현(빈 폴더에서 실행): `bash recipes/remediation_diarizen_batch32.sh`
+  - DiCoW 남은 공식 조건: `setsid nohup bash recipes/dicow_official_queue_20261129.sh >> .artifacts/logs/dicow-official-queue-20261129.log 2>&1 < /dev/null &`
+  - Nemotron 재시도(관리자 조치 이후): `flock .artifacts/large-gpu.lock flock .artifacts/dicow-second-gpu.lock bash -c 'python3 tools/release_own_page_cache.py && python3 -u tools/nemo_managed.py smoke cu13'`
 
-## 11. 진행 중인 실험과 다음 실행 순서
-(진행에 따라 갱신)
+## 11. 진행 중인 실험과 다음 실행 순서 (17:25)
+- GPU: DiCoW 공식 트리 큐(`recipes/dicow_official_queue_20261129.sh`)가 AMI SDM oracle a를 실행 중입니다(16:54:51 시작, 17:15 기준 7/32 배치).
+- 큐 옆에서 `recipes/dicow_diar_launcher_20261129.sh`가 LSMix-1 DiariZen launcher 확인 a의 GPU lease를 기다리고 있습니다(수 분짜리 mini decode).
+- 다음 순서(짧은 작업 우선, 변경 없음): AMI SDM oracle b → launcher a/b → LSMix-2 DiariZen → AMI IHM-mix oracle과 launcher → AMI SDM DiariZen → AMI IHM-mix DiariZen. DiariZen-segment 조건마다 launcher 확인이 decode 통과 직후 이어집니다.
+- 예상 시점(추정, 관측 아님): AMI SDM oracle a 약 18:40, b와 launcher 약 21:20, LSMix-2 DiariZen 약 00:00, 큐 전체 11-30 오후 1시 전후.
+- 8개 조건이 모두 끝나면: 독립 감사(launcher 기록 8개 포함) → BASELINE_CARDS 갱신 → reuse → freeze → acceptance → 별도 로컬 commit 순서로 진행합니다.
+- DiCoW 승인 전에 고칠 항목: `tools/fresh_sample_check.py`와 `tools/reproduce.py`의 DiCoW 항목이 아직 수정 트리를 가리킵니다. 공식 트리 경로로 바꾼 뒤 신규 추론 검증을 1회 실행합니다.
+- 사용자가 Nemotron 관리자 조치(§9.3 A)를 적용하면 DiCoW 조건 경계에서 smoke test를 1회만 다시 시도합니다.
+- Community-1, Dixtral, DiariZen은 승인 상태를 유지합니다. 새 결함이 발견되지 않는 한 재추론이나 재감사를 하지 않습니다. DiariZen의 제한 사항(NOTSOFAR-1 reference, MSDWild UEM, torch 2.8)은 §5와 `BASELINE_CARDS.md`에 그대로 둡니다.
+  - card 문구 중 "as the release's own scoring does"(CF7)는 공식 프로토콜과 완전히 일치한다고 읽힐 수 있습니다. card는 freeze 해시에 포함되므로 지금은 고치지 않습니다. DiCoW 승인 때 card와 freeze를 어차피 다시 만드니, 그때 "release에 채점 명령이 없어 공개된 공식 프로토콜과 완전히 일치하는 것은 아님"을 한 줄로 명시하겠습니다(DiariZen 판정에는 영향 없음).
