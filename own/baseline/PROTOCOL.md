@@ -608,7 +608,7 @@ code facts checked at their lines). So with an even count every natural batch is
 and the extra 8-rank batches repeat natural pairs and are dropped; an odd count differs only in the last batch, which the
 launcher check decodes. The rule is unchanged; this records its basis.
 
-## Registered 2026-11-30 01:37 KST: amendment v3 of the DiCoW verdict code, for the independent re-audit's Major findings (before any code change)
+## Registered 2026-11-30 01:32 KST: amendment v3 of the DiCoW verdict code, for the independent re-audit's Major findings (before any code change)
 The independent re-audit, phase 1 (`audit/reaudit-dicow/VERDICT_PHASE1.json`, 01:30, BLOCKING_FINDINGS), verified all five done
 conditions and the launcher rule, and found three Major gaps in the code that would declare DiCoW READY. They are new concrete
 defects (directive of 2026-11-30 §3), so the round's code is amended as follows; every change makes a check stricter, none is
