@@ -104,7 +104,7 @@ current tool in the real tree first, older records kept as *-superseded-20261130
   sample, reuse log, card).
 
 ## Amendment v4 (2026-11-30 02:5x-03:40, prepared, not applied): the re-audit's phase-2a findings
-Registered in PROTOCOL.md 2026-11-30 02:51 before the code changed. Files: `verdict-code-fix-v4.patch` (replaces v1-v3),
+Registered in PROTOCOL.md 2026-11-30 02:53 before the code changed. Files: `verdict-code-fix-v4.patch` (replaces v1-v3),
 `dicow-package-entries-v3.patch` (replaces the earlier package-entry patches; adds research_baseline/post_hoc_decisions.json),
 `test_dicow_official_pair-v4.py`.
 - P2A-M1: an odd-count launcher check is verified from its own attempt (folder, mini cut list hashes, the batch recomputed from
