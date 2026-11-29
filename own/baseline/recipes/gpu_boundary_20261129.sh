@@ -13,6 +13,9 @@
 # DiCoW was resumed at 18:16:28 because swappiness was 60. This version starts at the next DiCoW step boundary with step 2
 # (recipes/tmpfs_cleanup_20261129.py, both leases) and then step 3; the smoke test runs only after the cleanup record exists,
 # so swap is not full during the test (full swap would make the swap-growth guard meaningless).
+# Version 3 (18:52, user message received about 18:50): one instance only (non-blocking lock .artifacts/gpu-boundary.lock, held for the whole
+# run; a second start exits at once), and the smoke test runs only if SwapFree >= 3 GiB (3x the 1 GiB swap-growth guard) right
+# before it, measured after the cleanup; otherwise it is not run at that boundary and DiCoW resumes.
 #   setsid nohup bash recipes/gpu_boundary_20261129.sh <dicow queue pid> >> .artifacts/logs/gpu-boundary-20261129.log 2>&1 < /dev/null &
 set -uo pipefail
 if [[ ${1-} != --loaded-job-script ]]; then
@@ -28,6 +31,9 @@ L=(flock "$r/large-gpu.lock" flock "$r/dicow-second-gpu.lock")
 failed=()
 say() { echo "== $(date '+%F %T') $*"; }
 step() { local name=$1; shift; say "start: $name"; "$@"; local code=$?; say "end: $name exit $code"; [ $code -eq 0 ] || failed+=("$name"); return $code; }
+exec 9>"$r/gpu-boundary.lock"
+if ! flock -n 9; then say "another boundary instance holds $r/gpu-boundary.lock; this one exits without doing anything"; exit 0; fi
+say "boundary instance pid $$ pgid $(ps -o pgid= -p $$ | tr -d ' ') sid $(ps -o sid= -p $$ | tr -d ' ') holds the singleton lock"
 paused=0
 pause() { kill -STOP "$queue_pid" && paused=1 && say "DiCoW queue $queue_pid paused between steps (its running step continues)"; }
 resume() { if [ $paused = 1 ]; then kill -CONT "$queue_pid" && say "DiCoW queue $queue_pid resumed"; paused=0; fi; }
@@ -51,6 +57,11 @@ nemotron() {
     if ! python3 -c "import json,sys; sys.exit(0 if json.load(open('evidence/inputs/tmpfs-leftover-cleanup-20261129.json'))['deleted'] else 1)" 2>/dev/null; then
         say "tmpfs cleanup has not deleted the leftovers: Nemotron smoke test not run at this boundary"; return 1
     fi
+    local swapfree; swapfree=$(awk '/^SwapFree:/{print $2}' /proc/meminfo)
+    if [ "$swapfree" -lt $((3 * 1024 * 1024)) ]; then
+        say "SwapFree $((swapfree / 1024)) MiB < 3 GiB (3x the swap-growth guard): Nemotron smoke test not run at this boundary"; return 1
+    fi
+    say "SwapFree $((swapfree / 1024)) MiB >= 3 GiB: smoke test may run"
     bash recipes/host_state_20261129.sh before-smoke-swappiness-1
     local stamp; stamp=$(date +%Y%m%d-%H%M)
     cp -p evidence/inputs/nemotron-managed-allocator-smoke-cu13.json "evidence/inputs/nemotron-managed-allocator-smoke-cu13-before-$stamp.json"
@@ -94,7 +105,7 @@ else
     until [ "$(cat /proc/sys/vm/swappiness)" = 1 ]; do sleep 30; done
     say "vm.swappiness is 1 (set by the user)"
     if kill -0 "$queue_pid" 2>/dev/null; then pause; wait_boundary; fi
-    nemotron
+    nemotron || failed+=("nemotron not run")
     resume
 fi
 say "boundary done; failed steps: ${failed[*]:-none}"

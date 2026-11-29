@@ -485,3 +485,12 @@ Outcome, 2026-11-29 18:19 (first GPU boundary of the 18:03 registration):
   cleanup (`recipes/tmpfs_cleanup_20261129.py`, both leases, same five exact paths and checks), then Nemotron only if
   `vm.swappiness` is 1 and the cleanup deleted the leftovers: swap is full (7.996 of 8 GiB at 18:17), which would make the
   swap-growth guard meaningless, so the smoke test does not run before the cleanup. Commands and guards unchanged.
+
+## Registered 2026-11-29 18:52 KST, before the runs (user message about 18:50): swap headroom for the Nemotron smoke test; one boundary instance
+- At 18:51 SwapFree was 9 MB (swap full) with MemAvailable 46.4 GiB and vm.swappiness 60. Of the five tmpfs leftovers, 4.67 GiB
+  of the 4.71 GiB rsl2019 partial copy is in swap (mincore, read-only), so the cleanup is expected to free about 4.7 GiB of swap.
+- The smoke test runs only if SwapFree >= 3 GiB (three times the unchanged 1 GiB swap-growth guard) right before it, measured
+  after the cleanup. Otherwise it does not run at that boundary, DiCoW resumes, and this is reported. Guards and commands unchanged;
+  still one attempt only.
+- `recipes/gpu_boundary_20261129.sh` version 3 holds a non-blocking singleton lock (`.artifacts/gpu-boundary.lock`) for its whole
+  run; a second start exits at once without touching the queue. Version 2 (pid 238337) is replaced by version 3.
