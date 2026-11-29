@@ -21,6 +21,7 @@ POS = np.array([[.021, -.063], [.063, -.063], [.021, -.021], [.063, -.021], [.02
 POS -= POS.mean(0)
 REF = sweep(FS)
 PROBE_T0, PROBE_STEP = 2.0, 1.6
+EARLY_MS = 5  # a speaker starting this much before the others' median gets delayed by its lead
 
 
 def db(p):
@@ -87,7 +88,8 @@ def find(cap, origin, times, lag_lo, lag_hi, tol=0.03):
 
 def probe(d, spk, az0):
     """Each connected speaker in turn: sweep + band noise. Measures audibility, direction (-> S-slot by the
-    36-degree ring, S01 at az0 in the UMA frame), mic health and the feature calibration. Writes probe.json."""
+    36-degree ring, S01 at az0 in the UMA frame), start offset (-> playback delay of an early speaker), mic health
+    and the feature calibration. Writes probe.json."""
     d.mkdir(parents=True)
     n, fs = len(spk), rig.FS_SPK
     sw, i = sweep(fs), np.arange(int(0.8 * fs))
@@ -109,24 +111,29 @@ def probe(d, spk, az0):
     cap, problems = Capture(d), []
     if res["aplay_rc"] != 0 or res["aplay_stderr"]:
         problems.append(f"aplay: {res}")
-    ev = find(cap, int((res.get("spawn_mono", t_rec) - t_rec) * FS), PROBE_T0 + PROBE_STEP * np.arange(n), -0.5, 3.5)
+    ev = find(cap, int((res.get("spawn_mono", t_rec) - t_rec) * FS), PROBE_T0 + PROBE_STEP * np.arange(n), -0.5, 3.5, tol=0.1)
+    lat = np.array([e["frame"] - k * PROBE_STEP * FS for k, e in enumerate(ev)])
+    offset_ms = (lat - np.median(lat)) / FS * 1e3
     t0 = ev[0]["frame"] - int(PROBE_T0 * FS)
     idle = cap.read(t0 + int(0.3 * FS), t0 + int(1.7 * FS))
     idle_db = db((idle ** 2).mean(0))
     band = lambda seg: (np.abs(features.stft(seg.astype(np.float32))[0]) ** 2).mean((0, 1))  # noqa: E731
     rows, gains = [], []
-    for s, e in zip(spk, ev):
+    for s, e, off in zip(spk, ev, offset_ms):
         seg = cap.read(e["frame"] + int(0.7 * FS), e["frame"] + int(1.3 * FS))
         az = azimuth(seg)
         k = round(((az0 - az) % 360) / 36) % 10
         rows.append({**s, "slot": f"S{k + 1:02d}", "az": az, "az_err": angdiff(az, az0 - 36 * k),
                      "snr_db": round(float(db((seg ** 2).mean()) - db((idle ** 2).mean())), 1),
-                     "sweep_peak_ratio": e["peak_ratio"]})
+                     "sweep_peak_ratio": e["peak_ratio"], "start_offset_ms": round(float(off), 2),
+                     "delay_frames": int(round(-off * rig.FS_SPK / 1e3)) if off < -EARLY_MS else 0})
         gains.append(db(band(seg)))
     g = np.mean(gains, 0)
     for r in rows:
         if r["snr_db"] < 20 or r["az_err"] > 15 or r["sweep_peak_ratio"] < 20:
             problems.append(f"speaker {r['usb']} -> {r['slot']}: snr {r['snr_db']} dB, az err {r['az_err']} deg")
+        if r["start_offset_ms"] > EARLY_MS:  # only an early speaker can be lined up (by delaying it)
+            problems.append(f"speaker {r['usb']} -> {r['slot']} starts {r['start_offset_ms']} ms after the others")
     dup = {r["slot"] for r in rows if sum(q["slot"] == r["slot"] for q in rows) > 1}
     if dup:
         problems.append(f"two speakers in one slot: {sorted(dup)}")
