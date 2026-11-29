@@ -659,3 +659,19 @@ decodes' references against the official sources (AMI: the EMMA reference and ev
 LibriSpeechMix: the official lists pinned in locks/librispeechmix-test.json) and the scorer independently (meeteval directly).
 Protocol-dependent points stay limitations on the card: LibriSpeechMix cut order not repeatable from the release's preparation
 (DC-m10), AMI SDM DiariZen's paper value 18.6 versus the checkpoint card's 18.7, the driver's DiariZen environments sharing files.
+
+## Registered 2026-11-30 02:13 KST: AMI DiariZen-segment driver with the expandable_segments allocator (before the re-run)
+The official segment driver (`tools/dicow_official_diar.py`, the release's utils/diarizen_diar.py, model s80-md, hub config batch
+32) failed on every AMI cut at 02:10-02:12 in both installations, AMI SDM and AMI IHM-mix: 64 of 64 "Failed to process cut ...:
+batch_size (32) is probably too large" (pyannote's CUDA out-of-memory message; the process alone held 13.5 GB). The LibriSpeechMix
+recordings are short and passed. This is the 2026-11-28 15:39 case of the DiariZen model itself: the hub value 32 runs on this
+16 GB GPU only with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, which changes only how the caching allocator maps memory
+(controls in evidence/inputs/diarizen-official-call-check.json); the approved DiariZen measurement runs batch 32 that way.
+Hardware-forced, so the AMI drivers re-run with exactly that allocator setting and nothing else changed: same tool (its code is
+bound into every record and stays unchanged; the driver inherits the caller's environment), same model, config, batch 32,
+command, both leases. The setting is set for the driver steps only (the decodes run as before), and the driver process's own
+environment is captured while it runs (/proc/<pid>/environ: PYTORCH_CUDA_ALLOC_CONF) into
+evidence/inputs/dicow-official-diarizen-driver-allocator-20261130.json. The failed records are kept as
+*-failed-oom-20261130-0210.json, their attempts (attempt-001) stay; the new attempts are attempt-002. Order: AMI SDM a, b, then
+AMI IHM-mix a, b, each driver followed by its decode, then the launcher checks (recipes/dicow_diar_launcher_20261129.sh restarted
+on the new queue). The card states the allocator setting for the AMI driver runs.
