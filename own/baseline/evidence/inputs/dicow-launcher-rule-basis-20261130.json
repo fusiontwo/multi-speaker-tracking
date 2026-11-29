@@ -1,5 +1,5 @@
 {
- "created": "2026-11-30 00:46:34",
+ "created": "2026-11-30 01:40:02",
  "measured_runs": {
   "evidence/inputs/dixtral-torchrun-datapath-lsmix-1.json": {
    "passed": true,
@@ -79,6 +79,7 @@
  },
  "dicow_code_facts": [
   {
+   "tree": "src/ts-asr-pristine-4f100c039dd1",
    "file": "src/data/local_datasets.py",
    "line": 118,
    "text": "return sorted(spks)",
@@ -86,6 +87,7 @@
    "present": true
   },
   {
+   "tree": "src/ts-asr-pristine-4f100c039dd1",
    "file": "src/data/local_datasets.py",
    "line": 160,
    "text": "self.to_index_mapping = np.cumsum(",
@@ -93,6 +95,7 @@
    "present": true
   },
   {
+   "tree": "src/ts-asr-pristine-4f100c039dd1",
    "file": "src/data/local_datasets.py",
    "line": 482,
    "text": "class TS_ASR_Dataset(TS_ASR_DatasetSuperclass, Dataset):",
@@ -100,6 +103,7 @@
    "present": true
   },
   {
+   "tree": "src/ts-asr-pristine-4f100c039dd1",
    "file": "src/data/local_datasets.py",
    "line": 487,
    "text": "return self.to_index_mapping[-1]",
@@ -107,6 +111,7 @@
    "present": true
   },
   {
+   "tree": "src/ts-asr-pristine-4f100c039dd1",
    "file": "src/data/local_datasets.py",
    "line": 496,
    "text": "cut_index = np.searchsorted(self.to_index_mapping, idx, side='right')",
@@ -114,6 +119,7 @@
    "present": true
   },
   {
+   "tree": "src/ts-asr-pristine-4f100c039dd1",
    "file": "src/data/local_datasets.py",
    "line": 499,
    "text": "local_sid = (idx - self.to_index_mapping[cut_index]) % len(spks)",
@@ -121,6 +127,7 @@
    "present": true
   },
   {
+   "tree": "src/ts-asr-pristine-4f100c039dd1",
    "file": "src/utils/trainers.py",
    "line": 179,
    "text": "output = super().evaluation_loop(dataloader, description, prediction_loss_only, ignore_keys, metric_key_prefix)",
@@ -128,6 +135,7 @@
    "present": true
   },
   {
+   "tree": "src/ts-asr-pristine-4f100c039dd1",
    "file": "src/utils/evaluation.py",
    "line": 262,
    "text": "if (cut_id, spk_id) in processed_sessions_ids:",
@@ -135,6 +143,7 @@
    "present": true
   },
   {
+   "tree": "src/ts-asr-pristine-4f100c039dd1",
    "file": "src/utils/evaluation.py",
    "line": 276,
    "text": "processed_sessions_ids.add((cut_id, spk_id))",
@@ -142,15 +151,101 @@
    "present": true
   },
   {
+   "tree": "src/ts-asr-pristine-4f100c039dd1",
    "file": "configs/decode/dicow_v3_beam_joint.yaml",
    "line": 9,
    "text": "per_device_eval_batch_size: 2",
    "meaning": "two items per device batch",
    "present": true
+  },
+  {
+   "tree": "src/ts-asr-pristine-4f100c039dd1-b",
+   "file": "src/data/local_datasets.py",
+   "line": 118,
+   "text": "return sorted(spks)",
+   "meaning": "speakers of a cut in sorted order",
+   "present": true
+  },
+  {
+   "tree": "src/ts-asr-pristine-4f100c039dd1-b",
+   "file": "src/data/local_datasets.py",
+   "line": 160,
+   "text": "self.to_index_mapping = np.cumsum(",
+   "meaning": "item index = cumulative speaker count over the cuts, in cut-list order",
+   "present": true
+  },
+  {
+   "tree": "src/ts-asr-pristine-4f100c039dd1-b",
+   "file": "src/data/local_datasets.py",
+   "line": 482,
+   "text": "class TS_ASR_Dataset(TS_ASR_DatasetSuperclass, Dataset):",
+   "meaning": "map-style dataset (not iterable): sharded by the batch sampler",
+   "present": true
+  },
+  {
+   "tree": "src/ts-asr-pristine-4f100c039dd1-b",
+   "file": "src/data/local_datasets.py",
+   "line": 487,
+   "text": "return self.to_index_mapping[-1]",
+   "meaning": "len = number of (cut, speaker) items",
+   "present": true
+  },
+  {
+   "tree": "src/ts-asr-pristine-4f100c039dd1-b",
+   "file": "src/data/local_datasets.py",
+   "line": 496,
+   "text": "cut_index = np.searchsorted(self.to_index_mapping, idx, side='right')",
+   "meaning": "item idx -> its cut",
+   "present": true
+  },
+  {
+   "tree": "src/ts-asr-pristine-4f100c039dd1-b",
+   "file": "src/data/local_datasets.py",
+   "line": 499,
+   "text": "local_sid = (idx - self.to_index_mapping[cut_index]) % len(spks)",
+   "meaning": "item idx -> its speaker within the cut",
+   "present": true
+  },
+  {
+   "tree": "src/ts-asr-pristine-4f100c039dd1-b",
+   "file": "src/utils/trainers.py",
+   "line": 179,
+   "text": "output = super().evaluation_loop(dataloader, description, prediction_loss_only, ignore_keys, metric_key_prefix)",
+   "meaning": "the HF evaluation loop itself",
+   "present": true
+  },
+  {
+   "tree": "src/ts-asr-pristine-4f100c039dd1-b",
+   "file": "src/utils/evaluation.py",
+   "line": 262,
+   "text": "if (cut_id, spk_id) in processed_sessions_ids:",
+   "meaning": "an item seen before is dropped: the first occurrence is kept",
+   "present": true
+  },
+  {
+   "tree": "src/ts-asr-pristine-4f100c039dd1-b",
+   "file": "src/utils/evaluation.py",
+   "line": 276,
+   "text": "processed_sessions_ids.add((cut_id, spk_id))",
+   "meaning": "an item is marked seen when first processed",
+   "present": true
+  },
+  {
+   "tree": "src/ts-asr-pristine-4f100c039dd1-b",
+   "file": "configs/decode/dicow_v3_beam_joint.yaml",
+   "line": 9,
+   "text": "per_device_eval_batch_size: 2",
+   "meaning": "two items per device batch",
+   "present": true
+  },
+  {
+   "file": "configs/decode/dicow_v3_beam_joint_diar.yaml",
+   "meaning": "inherits dicow_v3_beam_joint and sets no batch size of its own",
+   "present": true
   }
  ],
  "sampler_or_dataloader_overrides_in_src": [],
- "rule": "accelerate 1.8.1 BatchSamplerShard (measured): consecutive pairs of items, batch j to rank j mod 8; an incomplete last pair is completed with item 0; when the pair count is not a multiple of 8, whole extra pairs repeat from the start. Even item count: every natural batch is the same pair as in one process (same partner, so the same padding), and the extra batches only repeat natural pairs, which the first-occurrence rule drops (they are gathered after the natural ones); hence the same hypotheses and the same score. Odd: only the last natural batch differs, [last item, item 0]; the launcher check decodes exactly that batch with the official process.",
+ "rule": "accelerate 1.8.1 BatchSamplerShard (measured for Dixtral; re-derived and run for DiCoW by the independent re-audit, audit/reaudit-dicow/out/launcher/summary.json): consecutive pairs of items, batch j to rank j mod 8; the items continue cyclically from item 0 until the last step is full; the gather is accelerator.gather (no truncation). Even item count: every natural batch is the same pair as in one process (same partner, so the same padding); the filler batches [0,1], [2,3], ... are gathered after every natural batch and dropped by the first-occurrence rule; hence the same hypotheses and the same score. Odd: the last natural batch is [last item, item 0]; the filler batches after it are shifted pairs [1,2], [3,4], ... and are dropped the same way; so only the last item can differ, and the launcher check decodes exactly that batch with the official process.",
  "conditions": {
   "dicow-ami-sdm-oracle-ctc-native": {
    "b": {
@@ -233,5 +328,6 @@
    }
   }
  },
+ "real_8_process_runs": "audit/reaudit-dicow/out/launcher/summary.json (independent re-audit, CPU, gloo, both environments)",
  "holds": true
 }

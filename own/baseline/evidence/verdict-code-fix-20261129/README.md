@@ -71,3 +71,34 @@ are done, and an independent auditor then verifies it.
   run" and "scored roster missing"; a DiariZen-segment run is tested on its own real driver records. 25/25 behave on AMI SDM
   oracle and LibriSpeechMix 1/2 oracle and DiariZen (`v2-negative-tests/`).
 - Tables with v2 in the sandbox: only the `evidence_path` of the five DiCoW PASS rows changes; no status and no other model's row.
+
+## Amendment v3 (2026-11-30 01:32-02:25, prepared, not applied): the independent re-audit's Major findings and the integrity gate
+Registered in PROTOCOL.md 2026-11-30 01:32 (DC-M1..M3) and 02:02 (integrity gate) before the code changed. Files:
+`verdict-code-fix-v3.patch` (publish_protocol_audit.py, results.py; replaces v1/v2), `dicow-package-entries-v2.patch`
+(reproduce.py, acceptance_test.py, fresh_sample_check.py, dicow_step_done.py, the overlay shim copy; replaces
+`../dicow-approval-prep-20261129/dicow-package-entries.patch`), `test_dicow_official_pair-v3.py`.
+- `dicow_official_evidence(run, commit)` checks a condition end to end per installation against its expected installation and the
+  stored outputs: record, tree record, decode command / log / command.json / attempt folder, all_session_wer.csv (hash, every
+  manifest cut once, per-session values, sums, main.py's tcpWER), driver (tool, model, environment, every cut, cut set read by
+  the decode), launcher record (tool, items, cut set, run after the decode, odd count: decoded and identical or re-scored). The
+  count is the registered condition's, never a modified-tree folder's. results.py: any problem -> that row PROVISIONAL (the
+  tables still build); every 8-process value must be inside the tolerance too, else SCORE_MISMATCH. A DiCoW PASS row's evidence
+  is the two official attempts and records only; no modified-tree record (folder, EMMA receipt, conditioning trace).
+- acceptance: every frozen DiCoW PASS re-verified (frozen SHA-256 of its records and per-session tables, the same end-to-end check,
+  frozen values) and every session re-scored with meeteval tcpWER collar 5 from the stored ref.json / tcp_wer_hyp.json in the
+  installation's own environment. The freeze binds the official records and tables by SHA-256 and names the run.
+- diagnostic-results.csv joins the all-or-nothing table set.
+
+Sandbox results (`v3/`, the real tree unchanged; the four LibriSpeechMix oracle launcher records were re-run on the CPU by the
+current tool in the real tree first, older records kept as *-superseded-20261130.json):
+- end-to-end cases `v3/adversarial_v3.py` (the re-audit's 21 + launcher L01-L06): 27/27 behave (`v3/adversarial-v3.log`); v2
+  let 13 of the 21 through;
+- negative tests v3 on five real conditions: 22/22, 22/22, 22/22, 27/27, 27/27 (`v3/negative-tests/`); the case "modified-tree
+  scored roster missing" is now expected to be accepted (it is no evidence);
+- tables: DiCoW 5 PASS (AMI SDM oracle, LibriSpeechMix 1/2 oracle and DiariZen), AMI IHM-mix oracle PROVISIONAL in the sandbox
+  only because its launcher records came after the sandbox's commit; Strict PASS 24; no modified-tree path in any DiCoW PASS row;
+  community, diarizen, dixtral: scope rows and scope entry equal to audit/REAUDIT.json, only the verdict-code hashes of
+  acceptance_test.py, publish_protocol_audit.py and results.py differ (`v3/ready-bindings-with-v3.json`);
+- acceptance with DiCoW READY simulated in the sandbox (never approval evidence): 228/244; the new DiCoW checks pass (5 official
+  evidence checks, 10 re-scores equal to the records); the 4 approved failures are the round's own outputs still to come (fresh
+  sample, reuse log, card).

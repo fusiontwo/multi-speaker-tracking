@@ -1,0 +1,209 @@
+{
+ "run": "dicow-lsmix-2-oracle-ctc-native",
+ "tool_sha256": "3bdcd3e21e7d2ac1c35d2c8df2ad4ec4b06eae8c1c7f092a62a26be86755ef00",
+ "cases": [
+  {
+   "case": "real records of the passed condition",
+   "expected": "accept",
+   "got": "accept",
+   "ok": true,
+   "detail": {
+    "problems": [],
+    "files": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librispeechmix_cutset_test-clean-2mix/0/all_session_wer.csv",
+     "evidence/inputs/dicow-official-full-dicow-lsmix-2-oracle-ctc-native.json",
+     "evidence/inputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native.json",
+     "evidence/inputs/dicow-launcher-batch-dicow-lsmix-2-oracle-ctc-native.json",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librispeechmix_cutset_test-clean-2mix/0/all_session_wer.csv",
+     "evidence/inputs/dicow-official-full-b-dicow-lsmix-2-oracle-ctc-native.json",
+     "evidence/inputs/dicow-official-tree-condition-b-dicow-lsmix-2-oracle-ctc-native.json",
+     "evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-2-oracle-ctc-native.json"
+    ],
+    "attempts": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native/attempt-001",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-oracle-ctc-native/attempt-001"
+    ],
+    "commands": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native/attempt-001/command.json",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-oracle-ctc-native/attempt-001/command.json"
+    ],
+    "a": 2.1443632803674975,
+    "eight_a": 2.1443632803674975,
+    "b": 2.1443632803674975,
+    "eight_b": 2.1443632803674975
+   }
+  },
+  {
+   "case": "row names another run (wrong run ID)",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: not the official-tree pair of its run: dicow-ami-ihm-oracle-ctc-native"
+  },
+  {
+   "case": "row B is the modified-tree history run",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: not the official-tree pair of its run: dicow-lsmix-2-oracle-ctc-native"
+  },
+  {
+   "case": "A record of another run",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native a: the record names another run or installation"
+  },
+  {
+   "case": "A record missing",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native a: missing evidence/inputs/dicow-official-full-dicow-lsmix-2-oracle-ctc-native.json"
+  },
+  {
+   "case": "B record missing",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native b: missing evidence/inputs/dicow-official-full-b-dicow-lsmix-2-oracle-ctc-native.json"
+  },
+  {
+   "case": "installations swapped",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native b: the record names another run or installation"
+  },
+  {
+   "case": "row checkpoint is another revision",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: checkpoint 0000000000000000000000000000000000000000 is not the frozen DiCoW revision"
+  },
+  {
+   "case": "decode used another model folder",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native a: not the official decode command"
+  },
+  {
+   "case": "A not passed",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native a: the record did not pass on the whole condition"
+  },
+  {
+   "case": "B not the whole condition",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native b: the record did not pass on the whole condition"
+  },
+  {
+   "case": "A covers one recording fewer than the condition",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native a: the record covers 2619 of 2620 recordings"
+  },
+  {
+   "case": "A and B count other than the scored run",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native a: the record covers 2621 of 2620 recordings; dicow-lsmix-2-oracle-ctc-native b: the record covers 2621 of 2620 recordings"
+  },
+  {
+   "case": "modified-tree scored roster (score.json) missing: not evidence, still accepted",
+   "expected": "accept",
+   "got": "accept",
+   "ok": true,
+   "detail": {
+    "problems": [],
+    "files": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librispeechmix_cutset_test-clean-2mix/0/all_session_wer.csv",
+     "evidence/inputs/dicow-official-full-dicow-lsmix-2-oracle-ctc-native.json",
+     "evidence/inputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native.json",
+     "evidence/inputs/dicow-launcher-batch-dicow-lsmix-2-oracle-ctc-native.json",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librispeechmix_cutset_test-clean-2mix/0/all_session_wer.csv",
+     "evidence/inputs/dicow-official-full-b-dicow-lsmix-2-oracle-ctc-native.json",
+     "evidence/inputs/dicow-official-tree-condition-b-dicow-lsmix-2-oracle-ctc-native.json",
+     "evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-2-oracle-ctc-native.json"
+    ],
+    "attempts": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native/attempt-001",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-oracle-ctc-native/attempt-001"
+    ],
+    "commands": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native/attempt-001/command.json",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-oracle-ctc-native/attempt-001/command.json"
+    ],
+    "a": 2.1443632803674975,
+    "eight_a": 2.1443632803674975,
+    "b": 2.1443632803674975,
+    "eight_b": 2.1443632803674975
+   }
+  },
+  {
+   "case": "B tree decode exit 1",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native b: the decode failed or is incomplete"
+  },
+  {
+   "case": "A written by an older tool version",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native a: record written by another tools/dicow_official_full.py"
+  },
+  {
+   "case": "launcher record a missing",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native a: missing evidence/inputs/dicow-launcher-batch-dicow-lsmix-2-oracle-ctc-native.json"
+  },
+  {
+   "case": "launcher record b by an older tool version",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native b: no passed launcher check by the current tools/dicow_launcher_batch.py"
+  },
+  {
+   "case": "B bound tree record changed after the fact",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native b: the bound tree record is missing or changed; dicow-lsmix-2-oracle-ctc-native b: tcpWER differs between main.py's metrics, the tree record, the record and errors/length"
+  },
+  {
+   "case": "A from another source commit",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native a: the record names another commit, environment or tree"
+  },
+  {
+   "case": "row score differs from the A record",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: score differs from the row"
+  },
+  {
+   "case": "A and B from the same installation environment",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-oracle-ctc-native: dicow-lsmix-2-oracle-ctc-native b: the record names another commit, environment or tree"
+  }
+ ],
+ "passed": true
+}

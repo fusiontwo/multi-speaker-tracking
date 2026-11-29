@@ -675,3 +675,12 @@ evidence/inputs/dicow-official-diarizen-driver-allocator-20261130.json. The fail
 *-failed-oom-20261130-0210.json, their attempts (attempt-001) stay; the new attempts are attempt-002. Order: AMI SDM a, b, then
 AMI IHM-mix a, b, each driver followed by its decode, then the launcher checks (recipes/dicow_diar_launcher_20261129.sh restarted
 on the new queue). The card states the allocator setting for the AMI driver runs.
+
+## Registered 2026-11-30 02:24 KST: files of amendment v3 (applied only at the round; SHA-256 checked right before)
+- evidence/verdict-code-fix-20261129/verdict-code-fix-v3.patch 5c051d06672ffafed3f04aea359670072225de6c950e87068b3cd20a587e0144
+  (replaces verdict-code-fix-v2.patch of the 00:47 registration);
+- evidence/verdict-code-fix-20261129/dicow-package-entries-v2.patch ea45b8e7a1c864231e1468d385d06ab40661a1301200d834771f2e3f508a2ed4
+  (replaces dicow-package-entries.patch);
+- evidence/verdict-code-fix-20261129/test_dicow_official_pair-v3.py 10e3a34c50a607c41e8bf7fbf0115322950d806aba91ece7144e82c7ced4f68a.
+Both patches apply to HEAD e28aa27f9 (git apply --check). Sandbox results in evidence/verdict-code-fix-20261129/README.md
+("Amendment v3"). The independent re-audit, phase 2, reviews these files as applied.

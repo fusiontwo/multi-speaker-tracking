@@ -1,0 +1,327 @@
+diff --git a/own/baseline/tools/publish_protocol_audit.py b/own/baseline/tools/publish_protocol_audit.py
+index 9cf3aef67..b0eeb707c 100644
+--- a/own/baseline/tools/publish_protocol_audit.py
++++ b/own/baseline/tools/publish_protocol_audit.py
+@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
+ import csv
+ from decimal import Decimal
+ import fcntl
++import gzip
+ import hashlib
+ import io
+ import json
+@@ -201,6 +202,180 @@ def update_comparison(baseline, units):
+     write(path,before+'<!-- condition comparison starts -->\n\n'+'\n'.join(table)+'\n\n<!-- condition comparison ends -->'+after)
+ 
+ 
++DICOW_INSTALLATIONS={'a':('dicow-official-torch270','src/ts-asr-pristine-4f100c039dd1','diarizen-gpu'),
++                     'b':('dicow-official-torch270-b','src/ts-asr-pristine-4f100c039dd1-b','diarizen-independent')}
++DICOW_DRIVER_MODEL='BUT-FIT/diarizen-wavlm-large-s80-md'
++DICOW_TOOLS=('tools/dicow_official_full.py','tools/dicow_official_tree_check.py','tools/dicow_official_diar.py','tools/dicow_launcher_batch.py')
++
++
++@lru_cache(None)
++def _commit_files(commit):
++    return len(subprocess.check_output(['git','-C',str(root/'src/ts-asr'),'ls-tree','-r','--name-only',commit],text=True).splitlines())
++
++
++@lru_cache(None)
++def _cut_items(path,digest):
++    """(session ids in order, speaker items) of a cut list: sessions named as the release names them (a MixedCut by its id,
++    otherwise by its recording), items counted as its dataset counts them (one per speaker of a cut). digest: cache key only."""
++    uids,items=[],0
++    with gzip.open(path,'rt') as stream:
++        for line in stream:
++            c=json.loads(line)
++            uids.append(c['id'] if c['type']=='MixedCut' else c['recording']['id'])
++            sups=c.get('supervisions') or [s for t in c.get('tracks',[]) for s in t.get('cut',{}).get('supervisions',[])]
++            items+=len({s['speaker'] for s in sups})
++    return tuple(uids),items
++
++
++def dicow_official_evidence(run,commit):
++    """Every check of a DiCoW condition's official measurement, end to end (amendment v3, PROTOCOL.md 2026-11-30 01:32; independent
++    re-audit DC-M1, DC-M2). Per installation (a: env/dicow-official-torch270 + src/ts-asr-pristine-4f100c039dd1, b: the -b pair):
++    the A/B record, the tree record of its decode, the decode's own attempt (command, log, all_session_wer.csv), for DiariZen
++    segments the driver record and its cut set, and the 8-process launcher record. Returns dict(problems, files, attempts,
++    commands, a, b, eight_a, eight_b): no problem means a and b are the untouched official tree's own whole-condition tcpWER in
++    their own installations, and eight_* the value under the release's 8-process batching. Read-only."""
++    from dicow_runs import conditions as registered, reference_path
++    problems,files,attempts,commands,out=[],[],[],[],{}
++    def need(ok,text):
++        if not ok:
++            problems.append(text)
++        return bool(ok)
++    rel=lambda path: '.artifacts/'+str(Path(path).relative_to(root))
++    diar='-diar' in run
++    split=run.removeprefix('dicow-').split('-oracle')[0].split('-diar')[0]
++    spec=[c for c in registered if c[1]==split]
++    if not need(len(spec)==1 and run==f"dicow-{split}-{'diar-direct' if diar else 'oracle'}-ctc-native",f'{run}: not a registered DiCoW run'):
++        return dict(problems=problems,files=files,attempts=attempts,commands=commands)
++    spec,=spec
++    manifest,count=str(reference_path(spec[5])),spec[2]  # the registered condition, never a modified-tree folder (integrity gate)
++    if not need(Path(manifest).is_file(),f'{run}: condition manifest missing'):
++        return dict(problems=problems,files=files,attempts=attempts,commands=commands)
++    uids,oracle_items=_cut_items(manifest,file_hash(manifest))
++    need(len(uids)==count==len(set(uids)),f'{run}: the manifest has {len(uids)} cuts, the condition {count}')
++    tool={t:file_hash(t) for t in DICOW_TOOLS}
++    n_files=_commit_files(commit)
++    records={}
++    for side,(env,tree,denv) in DICOW_INSTALLATIONS.items():
++        sfx='-b' if side=='b' else ''
++        label=f'{run} {side}'
++        python,main=f'{root}/env/{env}/bin/python',f'{root}/{tree}/src/main.py'
++        rpath,tpath=f'evidence/inputs/dicow-official-full{sfx}-{run}.json',f'evidence/inputs/dicow-official-tree-condition-{side}-{run}.json'
++        dpath,lpath=f'evidence/inputs/dicow-official-diarizen-driver{sfx}-{run}.json',f'evidence/inputs/dicow-launcher-batch{sfx}-{run}.json'
++        if not all([need((base/x).is_file(),f'{label}: missing {x}') for x in [rpath,tpath,lpath]+([dpath] if diar else [])]):
++            continue
++        R,T,L=read(base/rpath),read(base/tpath),read(base/lpath)
++        D=read(base/dpath) if diar else {}
++        # the A/B record
++        need(R.get('run')==run and R.get('installation')==side,f'{label}: the record names another run or installation')
++        need(all(R.get(k) is True for k in ('passed','whole_condition','official_process_ran','single_process')),f'{label}: the record did not pass on the whole condition')
++        need(type(R.get('recordings')) is int and R.get('recordings')==R.get('condition_recordings')==count,f"{label}: the record covers {R.get('recordings')} of {count} recordings")
++        need(R.get('tool_sha256')==tool['tools/dicow_official_full.py'],f'{label}: record written by another tools/dicow_official_full.py')
++        need(R.get('official_commit')==commit and R.get('official_env')==env and R.get('official_tree')==tree,f'{label}: the record names another commit, environment or tree')
++        bound=R.get('evidence_sha256') or {}
++        need(tpath in bound and all((base/f).is_file() and file_hash(f)==h for f,h in bound.items()),f'{label}: the bound tree record is missing or changed')
++        # the decode (tree record and its attempt)
++        need(T.get('name')==f'condition-{side}-{run}' and T.get('production_run')==run,f'{label}: the tree record is of another decode')
++        need(T.get('returncode')==0 and T.get('full_condition') is True and T.get('per_session_sums_agree_with_main_py') is True,f'{label}: the decode failed or is incomplete')
++        need(T.get('tool_sha256')==tool['tools/dicow_official_tree_check.py'],f'{label}: decode run by another tools/dicow_official_tree_check.py')
++        need(T.get('official_env')==env and T.get('official_python')==python and T.get('official_tree')==tree and T.get('official_commit')==commit,
++             f'{label}: the decode ran in another environment, interpreter, tree or commit')
++        need(n_files>0 and T.get('official_tree_files_equal_commit_blobs')==n_files,
++             f"{label}: the decode's tree was not compared file by file with the commit ({T.get('official_tree_files_equal_commit_blobs')} of {n_files})")
++        need(T.get('manifest')==manifest and T.get('manifest_sha256')==R.get('manifest_sha256')==file_hash(manifest),f'{label}: the decode read another condition manifest')
++        segments=D.get('diar_manifest') if diar else None
++        command=[python,main,'+decode=dicow_v3_beam_joint'+('_diar' if diar else ''),f'model.whisper_model={root}/models/dicow',
++                 f'data.train_cutsets=[{manifest}]',f'data.dev_cutsets=[{manifest}]',f'data.eval_cutsets=[{manifest}]',
++                 'training.save_visualizations=false','training.do_train=false','training.decode_only=true']
++        if diar:
++            command+=[f'data.dev_diar_cutsets=[{segments}]',f'data.eval_diar_cutsets=[{segments}]']
++        need(T.get('official_command')==command,f'{label}: not the official decode command')
++        attempt=Path(str(T.get('official_attempt') or '/nonexistent'))
++        if need(attempt.parent==root/'outputs'/f'dicow-official-tree-condition-{side}-{run}' and attempt.name.startswith('attempt-') and attempt.is_dir(),
++                f'{label}: the decode attempt is not in its own folder'):
++            attempts.append(rel(attempt))
++            log,cj=attempt/'decode.log',attempt/'command.json'
++            with (log.open(errors='replace') if log.is_file() else io.StringIO('')) as stream:
++                first=stream.readline().rstrip('\n')
++            need(T.get('official_log')==str(log) and first=='COMMAND '+json.dumps(command),f'{label}: the decode log does not start with the official command')
++            if need(cj.is_file() and json.loads(cj.read_bytes())==command,f'{label}: command.json is not the official command'):
++                commands.append(rel(cj))
++        table=Path(str(T.get('official_all_session_wer') or '/nonexistent'))
++        if need(table.is_file() and str(table).startswith(str(attempt/'decode')+'/') and file_hash(str(table))==T.get('official_all_session_wer_sha256'),
++                f"{label}: all_session_wer.csv is missing, outside the decode attempt or changed"):
++            files.append(rel(table))
++            with table.open() as stream:
++                rows=list(csv.DictReader(stream))
++            ids=[r['session_id'] for r in rows]
++            per={r['session_id']:[int(float(r['tcp_errors'])),int(float(r['tcp_length']))] for r in rows}
++            need(len(ids)==len(set(ids)) and set(ids)==set(uids),f'{label}: the sessions of all_session_wer.csv are not the condition cuts, each once')
++            need(per=={k:list(v) for k,v in (T.get('sessions') or {}).items()},f'{label}: per-session values differ from the tree record')
++            need(all(str(r.get('tcp_wer_hyp_json','')).startswith(str(attempt)+'/') for r in rows),f'{label}: hypothesis files outside the decode attempt')
++            e,n=sum(v[0] for v in per.values()),sum(v[1] for v in per.values())
++            need([e,n]==list(T.get('per_session_sums') or [])==[T.get('tcp_errors'),T.get('tcp_length')]==[R.get('tcp_errors'),R.get('tcp_length')],
++                 f"{label}: per-session sums differ from main.py's totals or the record")
++            wer=[v for k,v in (T.get('official_metrics') or {}).items() if k.endswith('_tcp_wer')]
++            need(n>0 and len(wer)==1 and abs(100*wer[0]-100*e/n)<1e-9 and T.get('tcpWER_percent')==R.get('tcpWER_percent')
++                 and isinstance(R.get('tcpWER_percent'),float) and abs(R['tcpWER_percent']-100*e/n)<1e-9,
++                 f"{label}: tcpWER differs between main.py's metrics, the tree record, the record and errors/length")
++        # the segments (DiariZen-segment conditions)
++        items=None
++        if diar:
++            need(D.get('run')==run and D.get('installation')==side and D.get('passed') is True and D.get('whole_condition') is True,f'{label}: the segment driver did not pass')
++            need(D.get('tool_sha256')==tool['tools/dicow_official_diar.py'] and D.get('model')==DICOW_DRIVER_MODEL and D.get('diarizen_env')==denv and D.get('official_tree')==tree,
++                 f'{label}: driver of another tool version, model, environment or tree')
++            need(D.get('driver_returncode')==0 and D.get('prepare_returncode')==0 and D.get('failed_cut_lines')==0 and D.get('n_missing')==0
++                 and D.get('rttm_written')==D.get('recordings')==D.get('condition_recordings')==count,f'{label}: the driver skipped or failed cuts')
++            dattempt=Path(str(D.get('attempt') or '/nonexistent'))
++            need(dattempt.parent==root/'outputs'/f'dicow-official-diarizen-{side}-{split}' and D.get('manifest')==manifest and D.get('driver_command')==
++                 [f'{root}/env/{denv}/bin/python',f'{root}/{tree}/utils/diarizen_diar.py',f'--model={DICOW_DRIVER_MODEL}',f'--input_cutset={manifest}',f"--output_dir={dattempt/'rttm'}"],
++                 f'{label}: not the official driver command')
++            if need(bool(segments) and Path(str(segments)).is_file() and file_hash(str(segments))==D.get('diar_manifest_sha256')==T.get('diarization_manifest_sha256')==R.get('diarization_manifest_sha256'),
++                    f'{label}: the decode did not read the driver segments'):
++                d_uids,items=_cut_items(str(segments),file_hash(str(segments)))
++                need(d_uids==uids,f'{label}: the driver cut set has other cuts')
++            files.append(dpath)
++        else:
++            need(T.get('diarization_manifest_sha256') is None and R.get('diarization_manifest_sha256') is None,f'{label}: an oracle decode read a diarization cut set')
++            items=oracle_items
++        # the release's 8-process batching (launcher check, PROTOCOL.md 2026-11-29 00:08 / 17:18)
++        eight=R.get('tcpWER_percent')
++        need(L.get('run')==run and L.get('installation')==side and L.get('passed') is True and L.get('tool_sha256')==tool['tools/dicow_launcher_batch.py'],
++             f'{label}: no passed launcher check by the current tools/dicow_launcher_batch.py')
++        need(items is not None and L.get('items')==items and L.get('odd')==(items%2==1),f"{label}: the launcher check counted {L.get('items')} items, the cut set has {items}")
++        need(L.get('started_unix',0)>=T.get('finished_unix',float('inf')),f'{label}: the launcher check ran before the decode it compares with')
++        if diar:
++            need(L.get('diar_manifest')==segments and L.get('diar_manifest_sha256')==D.get('diar_manifest_sha256'),f'{label}: the launcher check used another cut set')
++        if items is not None and items%2==1:
++            need(L.get('needed') is True and L.get('returncode')==0 and L.get('official_env')==env and (L.get('official_command') or [None,None])[:2]==[python,main],
++                 f'{label}: the launcher mini decode failed or was not the official one')
++            if L.get('identical_to_single_process') is not True:
++                ok8=need(L.get('rescore_returncode')==0 and isinstance(L.get('tcpWER_percent_eight_process'),float)
++                         and L.get('tcpWER_percent_single_process')==R.get('tcpWER_percent'),f'{label}: the last batch differs and was not re-scored')
++                eight=L['tcpWER_percent_eight_process'] if ok8 else None
++        elif items is not None:
++            need(L.get('needed') is False,f'{label}: the launcher record of an even count claims a decode')
++        files+=[rpath,tpath,lpath]
++        out[side],out['eight_'+side]=R.get('tcpWER_percent'),eight
++        records[side]=(R,T)
++    if len(records)==2:
++        (Ra,Ta),(Rb,Tb)=records['a'],records['b']
++        need(Ra.get('manifest_sha256')==Rb.get('manifest_sha256') and Ta.get('official_attempt')!=Tb.get('official_attempt'),f'{run}: A and B are one decode or read other cut lists')
++    return dict(problems=problems,files=files,attempts=attempts,commands=commands,**out)
++
++
++def dicow_official_pair(row,ck,hub,commit):
++    """The official-tree A/B measurement behind a DiCoW PASS row (tools/results.py makes a DiCoW row PASS only from it); the
++    modified-tree records are history and never back a PASS. Raises AssertionError for a run other than the row's, another
++    checkpoint, any problem of dicow_official_evidence, or a score other than the row's. Returns that check's result."""
++    run=row['evidence']
++    assert run and row['independent']=='dicow-official-full-b-'+run, f'not the official-tree pair of its run: {run}'
++    assert ck==row['checkpoint']==hub['dicow']['revision'], f'checkpoint {ck} is not the frozen DiCoW revision'
++    check=dicow_official_evidence(run,commit)
++    assert not check['problems'], f"{run}: "+'; '.join(check['problems'][:5])
++    assert abs(float(check['a'])-float(row['observed']))<1e-9 and abs(float(check['b'])-float(row['independent_observed']))<1e-9, f'{run}: score differs from the row'
++    return check
++
++
+ def build(rows,units):
+     sources=read(base/'locks/sources.json')
+     released=read(ev/'releases.json')
+@@ -291,7 +466,7 @@ def build(rows,units):
+             if c.startswith('0.32'):
+                 data.append('evidence/inputs/nemo-ami-sdm-headset-events.json')
+         direct_ids=m=='dicow' and any('-diar-direct-' in p for p in refs)
+-        if m=='dicow' and ds=='AMI SDM':
++        if m=='dicow' and ds=='AMI SDM' and status!='PASS':  # modified-tree receipts: history of a row that is not PASS, never a PASS's evidence
+             data.append('evidence/inputs/dicow-ami-sdm-conditioning-full.json')
+             turns='diar-direct' if direct_ids else ('diar' if c.startswith('DiariZen') else 'oracle')
+             receipt=f'evidence/inputs/dicow-ami-sdm-{turns}-ctc-native-all-emma-score.json'
+@@ -313,17 +488,20 @@ def build(rows,units):
+                     cause=('The diagnostic run assigned reference identities to the predicted RTTMs. '
+                            'The release consumes the original RTTM speaker labels. Six meetings lost target activity '
+                            'for unmapped speakers in the reference-aligned path.')
++        if m=='dicow' and status=='PASS':  # only the official-tree A/B records back a DiCoW PASS, on every dataset (the modified trees are history)
++            dicow_row,=metric_rows
++            official=dicow_official_pair(dicow_row,ck,hub,sources['ts-asr']['commit'])
++            data.extend(official['files'])
++            # the run evidence is the two official attempts and their command files are the commands (re-audit DC-m1; integrity
++            # gate 2026-11-30: no record of the modified trees is evidence of an official PASS, they stay history in the notes)
++            refs=list(official['attempts'])
++            commands=set(official['commands'])
+         if m=='dicow' and ds in ('AMI SDM','AMI IHM-mix'):
+             data.append('evidence/inputs/dicow-emma-publication-history.json')
+             channel='sdm' if ds=='AMI SDM' else 'ihm'
+             turns='diar-direct' if direct_ids else ('diar' if c.startswith('DiariZen') else 'oracle')
+-            if status=='PASS':
+-                pair=f'evidence/inputs/dicow-ami-{channel}-{turns}-native-paired.json'
+-                record=read(base/pair)
+-                assert len(record['rows'])==16 and record['runs']==[Path(path).name for path in refs]
+-                data.append(pair)
+             control=f'evidence/inputs/dicow-ami-{channel}-{turns}-ctc-native-all-emma-meeteval-043.json'
+-            if (base/control).is_file():
++            if (base/control).is_file() and status!='PASS':
+                 data.append(control)
+         if m=='dixtral' and ds=='NSF-QA eval' and 'speaker summary' in c:
+             data.append('evidence/inputs/dixtral-native-summary-repetitions.json')
+diff --git a/own/baseline/tools/results.py b/own/baseline/tools/results.py
+index af392bcce..566a2925b 100644
+--- a/own/baseline/tools/results.py
++++ b/own/baseline/tools/results.py
+@@ -12,7 +12,7 @@ from pathlib import Path
+ from tempfile import NamedTemporaryFile
+ from diarization_score_files import community_score_file, diarizen_score_file, verify_nemo_logged_score
+ from diagnostic_results import export as export_diagnostics
+-from publish_protocol_audit import build as publish_protocol
++from publish_protocol_audit import build as publish_protocol, dicow_official_evidence
+ from master_evaluation import evaluate as master_units, representative_table
+ 
+ BASE=Path(__file__).resolve().parents[1]
+@@ -1170,6 +1170,8 @@ def audit_resolved(row, evidence_name):
+     score = BASE/'.artifacts/outputs'/(row['evidence'] or '\0')/'score.json'
+     scored = json.loads(score.read_bytes()) if row['evidence'] and score.is_file() else {}
+     count = scored.get('recordings', scored.get('cuts'))
++    if row['model'] == 'dicow':  # the registered condition's count (dicow_runs.conditions), not the modified-tree folder's (integrity gate 2026-11-30)
++        count = next((c[2] for c in conditions if c[0] == row['dataset']), None)
+     for path, name, tool in resolving_evidence(row, evidence_name):
+         if not (count and tool and path.is_file() and (BASE/tool).is_file()):
+             return False
+@@ -1202,6 +1204,7 @@ for row in rows:
+ # process each, tools/dicow_official_full.py), environment A and B values ARE those two official decodes, and the status follows
+ # from them alone. The modified-tree values stay in the notes as history and can no longer make a condition PASS; until both
+ # official records exist the condition stays PROVISIONAL (loop above), with the official installation-a value noted if present.
++DICOW_COMMIT = json.loads((BASE/'locks/sources.json').read_bytes())['ts-asr']['commit']
+ for row in rows:
+     if row['model'] != 'dicow' or not row['evidence']:
+         continue
+@@ -1211,15 +1214,24 @@ for row in rows:
+         official[name] = json.loads(path.read_bytes()) if path.is_file() else None
+     history = (f"Modified-tree measurement, history only (not the baseline path): A {row['observed']}, B {row['independent_observed']} "
+                f"({row['evidence']}, {row['independent'] or 'no B folder'}).")
+-    if audit_resolved(row, 'dicow-official-full'):
+-        a, b, t, tol = official['dicow-official-full']['tcpWER_percent'], official['dicow-official-full-b']['tcpWER_percent'], row['published'], row['absolute_tolerance']
+-        inside_a, inside_b = abs(a-t) <= tol, abs(b-t) <= tol
++    check = dicow_official_evidence(row['evidence'], DICOW_COMMIT) if audit_resolved(row, 'dicow-official-full') else None
++    if check and check['problems']:  # amendment v3 (re-audit DC-M1/M2): any gap in the official evidence keeps the row from PASS
++        row['status'] = 'PROVISIONAL'
++        row['notes'] = ' '.join(filter(None, (row['notes'], history, 'PROVISIONAL (official evidence incomplete, '
++                                              'tools/publish_protocol_audit.dicow_official_evidence): ' + '; '.join(check['problems'][:4]))))
++    elif check:
++        a, b, t, tol = check['a'], check['b'], row['published'], row['absolute_tolerance']
++        eight = [check['eight_a'], check['eight_b']]
++        inside_a, inside_b, inside_8 = abs(a-t) <= tol, abs(b-t) <= tol, all(abs(v-t) <= tol for v in eight)
+         row.update(observed=a, delta=a-t, independent_observed=b, independent_minus_published=b-t, independent_minus_first=b-a,
+                    first_within_tolerance=inside_a, independent_within_tolerance=inside_b, independent='dicow-official-full-b-'+row['evidence'],
+-                   status='FULLY_REPRODUCED' if inside_a and inside_b else 'INDEPENDENT_MISMATCH' if inside_a else 'SCORE_MISMATCH',
+-                   notes=' '.join(filter(None, (f"Official tree, whole condition in one process: installation a {a}, installation b {b} "
+-                                                f"(evidence/inputs/dicow-official-full[-b]-{row['evidence']}.json).", history))))
+-    else:
++                   status=('FULLY_REPRODUCED' if inside_a and inside_b and inside_8 else 'SCORE_MISMATCH' if inside_a and inside_b
++                           else 'INDEPENDENT_MISMATCH' if inside_a else 'SCORE_MISMATCH'),
++                   notes=' '.join(filter(None, (f"Official tree, whole condition in one process: installation a {a}, installation b {b}; "
++                                                f"under the release's 8-process batching a {eight[0]}, b {eight[1]} "
++                                                f"(evidence/inputs/dicow-official-full[-b]-{row['evidence']}.json, dicow-launcher-batch[-b]-{row['evidence']}.json)"
++                                                + ('' if inside_8 else ': an 8-process value is outside the tolerance') + '.', history))))
++    elif not check:
+         first = official['dicow-official-full']
+         done_a = bool(first and first.get('passed') is True and first.get('whole_condition') is True)
+         row['notes'] = ' '.join(filter(None, (row['notes'], history, f"Official installation a (whole condition, one process): "
+@@ -1413,12 +1425,30 @@ if figure_start in updated:
+     prefix,figure=updated.split(figure_start)
+     _,suffix=figure.split(figure_end)
+     updated=prefix+figure_start+'\n'+'\n'.join(table)+'\n'+figure_end+suffix
+-write_csv(BASE/'evidence/results.csv', rows)
+-write_csv(BASE/'evidence/model-status.csv', summary)
+-write_csv(BASE/'evidence/master-evaluation.csv',master)
+-publish_protocol(rows,master)
++# All tables or none (2026-11-29): a check failing inside publish_protocol after the first files are written restores every output
++# to its bytes before this run, so a failed build never leaves a partly updated, inconsistent set of tables.
++OUTPUTS = [BASE/p for p in ('evidence/results.csv', 'evidence/model-status.csv', 'evidence/master-evaluation.csv',
++                            'master_evaluation.csv', 'official_protocol_manifest.json', 'root_cause_report.md', 'evidence/diagnostic-results.csv')]
++before_outputs = {p: p.read_bytes() if p.is_file() else None for p in OUTPUTS}
++try:
++    write_csv(BASE/'evidence/results.csv', rows)
++    write_csv(BASE/'evidence/model-status.csv', summary)
++    write_csv(BASE/'evidence/master-evaluation.csv',master)
++    publish_protocol(rows,master)
++    if not args.model or 'phasecoder' in args.model:
++        diagnostic_rows = export_diagnostics(BASE/'evidence')
++except BaseException:
++    for p, data in before_outputs.items():
++        if data is None:
++            p.unlink(missing_ok=True)
++        elif not p.is_file() or p.read_bytes() != data:
++            with NamedTemporaryFile(dir=p.parent, delete=False) as stream:
++                stream.write(data)
++            Path(stream.name).chmod(0o644)
++            Path(stream.name).replace(p)
++    raise
+ if updated!=content:
+     report.write_text(updated)
+ print(len(rows), 'metric rows')
+ if not args.model or 'phasecoder' in args.model:
+-    print(export_diagnostics(BASE/'evidence'), 'diagnostic metric rows')
++    print(diagnostic_rows, 'diagnostic metric rows')
