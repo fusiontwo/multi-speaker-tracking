@@ -445,3 +445,43 @@ whole-condition decode read. Measured on CPU: LibriSpeechMix-1, installations a 
 - Order: LibriSpeechMix-1 DiariZen a and b now (both decodes passed); every other DiariZen-segment condition after its own
   installation's decode passed. Each mini decode holds both GPU leases (a few minutes, serial with the queue).
 - The DiCoW approval reports the single-process value (the measurement) and, where the last item differs, the 8-process value.
+
+## Registered 2026-11-29 18:03 KST, before the runs: one GPU boundary; Nemotron smoke test, second and last attempt (user message "Execution Continuation & System Maintenance Approval")
+- Boundary (`recipes/gpu_boundary_20261129.sh`): the DiCoW queue shell is paused with SIGSTOP while AMI SDM oracle a runs; that
+  decode runs to its end, only the next step waits; SIGCONT resumes the queue (also on any exit of the script). At the boundary,
+  in this order: the LSMix-1 DiariZen launcher checks a and b (17:18 registration); the deletion of the five user-approved tmpfs
+  leftovers (exact paths; checks recorded in `evidence/inputs/tmpfs-leftover-cleanup-20261129.json`); Nemotron, only if the user
+  has set `vm.swappiness=1`. If not, DiCoW resumes at once and Nemotron runs at the first DiCoW step boundary after the change.
+- New basis for the attempt: the user's root action `vm.swappiness` 60 -> 1 (the user runs it; no compact_memory, swapoff or
+  drop_caches), and the 13:01 record, which shows compaction-driven page migration (`pgmigrate_success` 371,625, no NUMA
+  migration) only in the oversubscribed phase, i.e. reclaim tied to large host allocations, which swappiness weights.
+  The host state is recorded before the user's change, before and after the smoke test and after Nemotron
+  (`evidence/inputs/host-memory-state-*.json`; 18:02 before: swappiness 60, MemAvailable 45.15 GiB, swap used 6.97 GiB).
+- Same commands as the 12:10/12:22 registration (own clean page cache released, then `tools/nemo_managed.py smoke cu13`, both
+  leases); guards unchanged (MemAvailable >= 6 GiB, swap growth <= 1 GiB, time limit). One attempt.
+- Passed: the registered chain up to the approved scope (control-managed, feature equivalence, representatives = the card's
+  command, cu13 and cu12 x AMI SDM and AliMeeting Far x 4 latencies, tables). The other unified-memory card runs (IHM, AliMeeting
+  Near; outside the approved scope) wait until DiCoW is done. Failed: BLOCKED (resource), no further attempt, DiCoW resumes.
+- Afterwards the user restores `vm.swappiness` to 60; the restored value is recorded.
+
+Note 2026-11-29 18:12 (code reading of the untouched tree 4f100c0, no run, no criterion changed): the rest of the 00:08 argument
+holds unchanged for the DiariZen-segment conditions. `configs/decode/dicow_v3_beam_joint_diar.yaml` inherits
+`dicow_v3_beam_joint` (per-device eval batch 2, 5 beams, CTC weight 0.2, length penalty 0.1) and only adds `data.use_diar` and the
+diarization cut lists, which the commands override. Trainer, sampler, collator (padding within a batch) and
+`compute_longform_metrics` (`src/utils/evaluation.py:239-288`: an item already seen as (cut, speaker) is dropped, so the first
+occurrence is kept; outputs are grouped by recording; tcpWER per session, summed) are the same code in both modes. Hence every
+batch except the last is the same pair of items in one process and under 8 GPUs, with the same padding; only the last batch
+differs, and the launcher check decodes exactly that batch; the aggregation does not depend on the gather order (each speaker's
+segments keep their order, and per-session sums are order-free). Item counts come from each installation's own driver cut set.
+
+Outcome, 2026-11-29 18:19 (first GPU boundary of the 18:03 registration):
+- LibriSpeechMix-1 DiariZen-segment launcher check (17:18 registration): 2,629 items in both installations; the 8-process last
+  batch [908-31957-0025 speaker 1, 121-127105-0007 speaker 0] decoded with one official process (`+decode=dicow_v3_beam_joint_diar`)
+  gives the same hypothesis as the whole-condition decode, a (18:16:08) and b (18:16:16): `identical_to_single_process` true, so
+  the single-process value 1.7735 is also the 8-process value (evidence/inputs/dicow-launcher-batch[-b]-dicow-lsmix-1-diar-direct-ctc-native.json).
+- tmpfs cleanup: stopped before deleting anything (a parse error in the df record of the RAM/tmpfs state); all five paths intact.
+- vm.swappiness was 60, so Nemotron did not run; DiCoW resumed 18:16:28 (AMI SDM oracle b).
+- Version 2 of `recipes/gpu_boundary_20261129.sh` (started 18:18:59) pauses the queue at the next step boundary, runs the fixed
+  cleanup (`recipes/tmpfs_cleanup_20261129.py`, both leases, same five exact paths and checks), then Nemotron only if
+  `vm.swappiness` is 1 and the cleanup deleted the leftovers: swap is full (7.996 of 8 GiB at 18:17), which would make the
+  swap-growth guard meaningless, so the smoke test does not run before the cleanup. Commands and guards unchanged.

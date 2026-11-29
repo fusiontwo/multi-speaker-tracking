@@ -4,6 +4,32 @@
 GPU·호스트 KPI 원자료: `.artifacts/logs/resource-sampler-20261129.csv` (12:25부터 15초 간격, `tools/resource_sampler.sh`), 커널 오류 기록: `.artifacts/logs/resource-sampler-20261129.kernel.log`.
 GPU 실행 체인: `recipes/priority_chain_20261129.sh` (로그 `.artifacts/logs/priority-chain-20261129.log`).
 
+## 0-2. 18:20 갱신
+- **LSMix-1 DiariZen segment launcher 검증 통과**(a 18:16:08, b 18:16:16): 8-process 마지막 배치 [908-31957-0025 화자 1, 121-127105-0007 화자 0]의 hypothesis가 1-process 결과와 a, b 모두 같습니다. 따라서 **Strict PASS는 확정 22 / 149**입니다(DiCoW 3/8).
+- DiCoW AMI SDM oracle a: 16/16 회의, tcpWER 14.43004 (논문 14.5)입니다. b는 18:16:28부터 실행 중입니다(추정 종료 약 20:15). A/B가 모두 끝나야 판정합니다.
+- 첫 경계(18:16)의 tmpfs 정리는 RAM/tmpfs 기록 단계의 df 출력 해석 오류로 **삭제 전에 멈췄습니다**. 5개 경로는 그대로입니다. `recipes/tmpfs_cleanup_20261129.py`로 고쳐(statvfs 사용, 확인 항목은 같음) 다음 경계에서 실행합니다.
+- swap이 거의 다 찼습니다(18:17 기준 7.996 / 8 GiB, MemAvailable 46.6 GiB). 원인은 tmpfs 페이지이고, swap이 가득 차 있으면 Nemotron의 swap 증가 guard가 의미를 잃습니다. 그래서 smoke test는 tmpfs 정리 뒤에만 실행합니다.
+- swappiness가 60이어서 Nemotron은 실행하지 않았습니다. 경계 스크립트 v2가 다음 DiCoW 단계 경계에서 정리를 하고, 그때 swappiness가 1이면 smoke test를 실행합니다.
+
+## 0-1. 18:15 갱신 (사용자 지시 "Execution Continuation & System Maintenance Approval")
+- **Strict PASS 집계 정정: 확정 21 / 149 + 확인 대기 1.** `tools/status_levels.py`는 22를 계산하지만, DiCoW LSMix-1 DiariZen segment(1.7735)는 등록된 규칙(00:08, 하드웨어 때문에 생긴 차이는 전체 조건에서 동등해야 함)에 따라 8-process launcher 검증이 끝날 때까지 PROVISIONAL로 봅니다. status_levels.py를 고치면 READY 3개 모델의 재감사 binding(verdict 코드 해시)이 깨지므로, 코드는 그대로 두고 보고서와 card에서 정정합니다. 검증은 AMI SDM oracle a가 끝나는 경계(약 18:20)에 실행됩니다.
+- DiCoW diar 조건의 sampler, padding, 배치 구성, 마지막 배치, 출력 집계 동등성: 공식 코드를 읽어 확인했습니다(PROTOCOL.md 18:12 note). diar 설정은 oracle 설정을 그대로 상속하고, 다른 점은 `use_diar`와 cut set뿐입니다. 남은 차이는 마지막 배치 하나이며, launcher 검증이 바로 그 배치를 decode합니다.
+- 부팅 자동 시작 unit 25개 disable 완료(17:56, `--now` 없음):
+  - 먼저 1개를 시험했고, 그 unit의 `.wants` 링크와 instance 링크 2개만 지워진 것을 확인한 뒤 나머지 24개를 진행했습니다.
+  - 제거된 symlink는 25쌍(50개)이고, template 링크와 나머지 24개 unit은 그대로입니다. 의존성(RequiredBy)과 Also=는 없었습니다.
+  - 지금 상태는 25개 disabled, 24개 enabled입니다. DiCoW 큐, launcher 검증, sampler는 영향을 받지 않았습니다.
+  - 변경 전 symlink 목록은 scratchpad의 `units-backup/`에 백업했습니다.
+- tmpfs 잔여물 5개는 삭제 조건을 모두 확인했고, 경계에서 지웁니다(`recipes/gpu_boundary_20261129.sh`).
+  - 디스크 사본: `RELOCATED.json` inventory 해시와 비교했습니다. 3개는 정확히 일치합니다. Dixtral 환경 2개는 13:26 runtime 확인이 `runtime.json`의 python 경로를 다시 쓴 것(정확히 49 B) 외에는 모두 일치합니다.
+  - 참조: 실행 중인 프로세스(fd, cwd, maps), symlink, 다른 연구 프로젝트를 포함한 ~/proj, ~/.config, 환경 설정, manifest(.gz 포함), frozen evidence, 부팅 후 작성된 artifact 파일 11,874개 모두에서 참조가 없습니다. root 프로세스는 권한상 확인하지 못했지만, 폴더가 yereum 소유 700 권한입니다.
+- 16:54 NVRM 메시지(원문 2줄, KERN_WARNING = priority 4):
+  - `NVRM: nvCheckOkFailedNoLog: Check failed: Out of memory [NV_ERR_NO_MEMORY] (0x00000051) returned from _memdescAllocInternal(pMemDesc) @ mem_desc.c:1359`
+  - `NVRM: _kgmmuClientShadowFaultBufferPagesAllocate: Allocation failed with big page size, retrying with default page size`
+  - CUDA context를 만들 때 fault buffer용 호스트 big page 할당이 실패했고, driver가 기본 page 크기로 재시도해 정상 처리했습니다. Xid나 오류가 아니라 경고입니다. 부팅 후 1회뿐이고 decode에는 영향이 없습니다. 호스트 메모리 단편화(§9.3)와 맞는 현상입니다.
+- DiariZen card 문구 정정(18:05~18:08), freeze(18:08:34, `frozen_at`과 `git_head`만 바뀜), CPU acceptance(sandbox, 18:09~18:12) 결과 199/211, 승인 범위 실패 0, exit 0, 범위 밖 실패 12개는 run3와 같습니다.
+  - 정정: 17:25 보고에서 "card는 freeze 해시에 포함된다"고 했는데 틀렸습니다. `BASELINES_FROZEN.json`은 card를 경로로만 참조합니다.
+- Nemotron: 18:02에 기존 설정을 기록했습니다(swappiness 60, MemAvailable 45.15 GiB, swap 6.97 GiB 사용, PSI memory some avg60 0.54). 사용자가 `sudo sysctl -w vm.swappiness=1`을 실행하면 경계에서 smoke test를 1회 실행합니다(18:03 등록).
+
 ## 0. 12:16 시점 확인 사항 (실제 프로세스 기준)
 
 - GPU: RTX 5080에서 PID 17856 하나만 실행 중이었습니다(`env/diarizen-independent` python `recipes/ami.py diarizen-v2 voxconverse`, 13.5 GiB, 사용률 97%). 두 GPU lease(`large-gpu.lock`, `dicow-second-gpu.lock`)는 flock 17853/17855가 잡고 있습니다. unit은 `strict-remediation-rest.service`, 부모는 17800 → 17802(SIGSTOP 상태, 11:55부터) → 17807(`remediation_diarizen_batch32.sh`)입니다.

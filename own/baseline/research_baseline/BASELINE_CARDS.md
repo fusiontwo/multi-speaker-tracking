@@ -1,4 +1,4 @@
-# Baseline cards (status 2026-11-29 13:25 KST)
+# Baseline cards (status 2026-11-29 18:10 KST)
 
 An independent audit by four reviewers who took no part in the work (`audit/*/FINDINGS.md`) found false or premature PASS verdicts.
 This card set is rewritten from the corrected master table; the remediation of every finding is tracked in `audit/REMEDIATION.md`,
@@ -11,7 +11,9 @@ not yet approved. Readiness is computed (`tools/status_levels.py` from `research
 requires three things: every condition of the model's approved scope is Strict PASS, none is PROVISIONAL, and an independent re-audit
 has passed (`audit/REAUDIT.json`, bound to the model's master rows, its scope entry and the verdict code).
 
-**Strict PASS: 20 of 149 conditions (20 of the 81 in the zero-cost scope);** per model in `evidence/status-levels-by-model.csv`.
+**Strict PASS: 22 of 149 conditions (22 of the 81 in the zero-cost scope), as computed by `tools/status_levels.py`;** per model in
+`evidence/status-levels-by-model.csv`. That computation does not read the DiCoW 8-process launcher records (PROTOCOL.md 00:08 and
+17:18); the DiCoW approval checks them, and a DiCoW condition whose launcher check has not run counts as provisional there.
 Per-condition status is in `master_evaluation.csv`:
 - `status`;
 - `audit_verdict`: INVALID = an earlier PASS rested on an error and is now a mismatch; PROVISIONAL = inside the tolerance, but the
@@ -72,18 +74,22 @@ shown output-equivalent on the whole condition, not on a sample.
   (`audit/reaudit-diarizen/VERDICT.json`, `FINDINGS.md`); the binding is in `audit/REAUDIT.json`.
 - New inference from an empty folder on the batch-32 path: AMI SDM EN2002b, both checkpoints, RTTMs byte-identical
   (`evidence/inputs/fresh-sample-check-20261129-1301.json`).
-- Hardware-forced deviation: torch 2.8 / Python 3.12 instead of the release's torch 2.1.1 / Python 3.10 (no sm_120 kernels);
-  release environment equivalence shown on CPU samples only (re-audit CF2, for the user to accept).
-- Judgment-dependent, disclosed for the user's confirmation:
-  - NOTSOFAR-1 reference (post-hoc decision `diarizen-nsf-challenge-reference`): the official NOTSOFAR challenge evaluation
-    reference, i.e. Microsoft's annotations with the CHiME-8 normalization of `chime-utils` (`notsofar1.py`), which equals
-    DiariZen's released training RTTMs on 526/526 sessions. Adopted after the score against the raw annotations (s80 20.480,
-    v2 19.314) was known; the re-audit judges it backed by score-independent official evidence. Inferred, not shown: that the
+- What the approval covers, and what it does not: the 10 values come from the released code and checkpoints, but three points
+  are not a complete match of an officially specified protocol. They are part of the approved scope as disclosed here:
+  - Environment (hardware-forced, re-audit CF2): torch 2.8.0 / Python 3.12 instead of the release's torch 2.1.1 / Python 3.10,
+    which has no sm_120 kernels for this GPU. Equivalence between the two versions is shown on CPU samples only, not on the
+    full conditions.
+  - NOTSOFAR-1 reference (post-hoc decision `diarizen-nsf-challenge-reference`): chosen after the score against the raw
+    annotations (s80 20.480, v2 19.314) was known. Its basis is independent of the score: it is the official NOTSOFAR challenge
+    evaluation reference (Microsoft's annotations with the CHiME-8 normalization of `chime-utils`, `notsofar1.py`), and it equals
+    DiariZen's released training RTTMs on 526/526 sessions; the re-audit accepts it on that basis. Inferred, not shown: that the
     meeting-level reference applies to each single-channel device.
-  - Scorer for NOTSOFAR-1, MSDWild and VoxConverse (re-audit CF7): the release publishes no scoring command for them; dscore
-    without UEM, as used from the first run on and as the release's own scoring does. With a whole-recording UEM, MSDWild v2
-    would be 15.694 (0.106 from 15.8, outside the tolerance) and s80 15.523 (inside) because the output extends about 21 s past
-    the audio end; NOTSOFAR-1 and VoxConverse move by less than 0.005.
+  - Scoring of NOTSOFAR-1, MSDWild and VoxConverse (re-audit CF7): the release publishes no scoring command for these corpora.
+    Its recipe scores only AMI, AliMeeting and AISHELL-4 (`recipes/diar_ssl/run_stage.sh:85-91`: dscore, collar 0, no UEM). The
+    same setting is applied here to the other three, from the first run on, so their scoring is our extension, not an official
+    protocol. The MSDWild v2 PASS depends on it: with a whole-recording UEM, MSDWild v2 would be 15.694 (0.106 from 15.8, outside
+    the tolerance) and s80 15.523 (inside), because the output extends about 21 s past the audio end; NOTSOFAR-1 and
+    VoxConverse move by less than 0.005.
 - Use as a research baseline: offline, single channel, up to 4 (v2) / 2 (s80-md) overlapping speakers per local window; batch 32
   needs the 16 GB GPU alone (about 13.5 GB with `expandable_segments`).
 - Withdrawn from the approved scope:
