@@ -559,3 +559,16 @@ is kept condition by condition in `evidence/dicow-official-condition-status.md`,
   decode a) continues; the second instance waits for that step's pid first, so no step runs twice and no passed record is rewritten.
 - `recipes/dicow_diar_launcher_20261129.sh` and `recipes/gpu_boundary_20261129.sh` (v4, singleton lock) are restarted with the
   second instance's pid; their passed records and the singleton lock prevent any duplicate.
+
+### 2026-11-29 23:17 — DiCoW approval round: dry run and two prepared amendments (nothing applied)
+A sandbox dry run of the approval round (DiCoW READY simulated there only; no audit, no real file changed, no GPU) found two
+concrete defects, recorded in `evidence/dicow-approval-prep-20261129/README.md`:
+1. the prepared verdict-code fix covered only AMI rows (16 recordings fixed), so the LibriSpeechMix PASS rows of the approved scope
+   had no official-pair check and listed only the modified-tree folder as evidence. Amended as v2 (every DiCoW PASS row; the
+   scored run's own recording count), `evidence/verdict-code-fix-20261129/verdict-code-fix-v2.patch`;
+2. the DiCoW package entries (reproduce, acceptance, fresh-sample) still described the modified trees, so acceptance would have
+   checked those and not the official exported trees, installation b's environment, the segment driver's environments, overlays
+   and checkpoints. Prepared as `evidence/dicow-approval-prep-20261129/dicow-package-entries.patch` (adds the read-only helper
+   `tools/dicow_step_done.py` and the committed copy of the driver overlay's shim).
+Both are applied once, at the approval round, after the eighth condition, and reviewed by the independent auditor. The
+measurement, the tolerance and every existing check stay as they are.

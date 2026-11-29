@@ -58,3 +58,16 @@ are done, and an independent auditor then verifies it.
    that the READY models' scope rows are unchanged, and write the re-confirmed bindings once in `audit/REAUDIT.json`, together
    with the DiCoW verdict.
 3. `python3 tools/reproduce.py --baselines` (reuse, CPU), `--freeze`, and acceptance in a sandbox.
+
+## Amendment v2 (2026-11-29 23:05, prepared, not applied): a new concrete defect in v1
+- Found by the sandbox dry run of the approval round (`../dicow-approval-prep-20261129/README.md`): in v1, `dicow_official_pair`
+  runs only for AMI rows and requires 16 recordings. The four LibriSpeechMix PASS rows of the approved scope therefore became
+  PASS without the official-pair check, with only the modified-tree folder (history) in their `evidence_path`.
+- v2 (`verdict-code-fix-v2.patch`, replaces v1; the difference: `v2-addendum-publish_protocol_audit.diff`): the check runs for
+  every DiCoW PASS row, and the recording count it requires is the scored run's own `score.json` count (as
+  `results.audit_resolved` uses), so a LibriSpeechMix condition must cover its 2620 recordings exactly as an AMI one its 16.
+  Nothing is loosened; `results.py` is the same as in v1.
+- Negative tests v2 (`test_dicow_official_pair-v2.py`, `v2-addendum-test.diff`): 25 cases, adding "count other than the scored
+  run" and "scored roster missing"; a DiariZen-segment run is tested on its own real driver records. 25/25 behave on AMI SDM
+  oracle and LibriSpeechMix 1/2 oracle and DiariZen (`v2-negative-tests/`).
+- Tables with v2 in the sandbox: only the `evidence_path` of the five DiCoW PASS rows changes; no status and no other model's row.

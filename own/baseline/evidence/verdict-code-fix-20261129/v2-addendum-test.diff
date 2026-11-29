@@ -1,0 +1,76 @@
+--- a/test_dicow_official_pair.py	2026-11-29 23:03:22.100096618 +0900
++++ b/test_dicow_official_pair.py	2026-11-29 23:04:04.773707885 +0900
+@@ -1,7 +1,9 @@
+ """Negative tests of tools/publish_protocol_audit.dicow_official_pair (2026-11-29, user message "DiCoW Completion & Verdict-Code
+-Conflict Resolution" §1): the official-tree A/B check behind a DiCoW AMI PASS must accept the real records of a passed condition
+-and reject a wrong run, a missing A or B record, another checkpoint, an incomplete evaluation, a stale record, a modified-tree
+-(history) pair and a score other than the row's. Every case runs on copies in a temporary folder; no real file is changed.
++Conflict Resolution" §1): the official-tree A/B check behind a DiCoW PASS (every dataset) must accept the real records of a passed
++condition and reject a wrong run, a missing A or B record, another checkpoint, an incomplete evaluation, a stale record, a
++modified-tree (history) pair, a missing scored roster and a score other than the row's. Every case runs on copies in a temporary
++folder; no real file is changed. A DiariZen-segment RUN is tested on its own real driver records; for an oracle RUN the
++DiariZen-segment branch is tested on a synthetic relabelled copy.
+ 
+     python3 tools/test_dicow_official_pair.py [RUN]        (default dicow-ami-sdm-oracle-ctc-native; exit 0 only if every case behaves)
+ """
+@@ -23,6 +25,8 @@
+ rows = {(r['evidence'], r['condition']): r for r in __import__('csv').DictReader((real/'evidence/results.csv').open()) if r['model'] == 'dicow'}
+ names = lambda r, s: [f'evidence/inputs/dicow-official-full{"-b" if s == "b" else ""}-{r}.json', f'evidence/inputs/dicow-official-tree-condition-{s}-{r}.json']
+ sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
++drivers = lambda r: [f"evidence/inputs/dicow-official-diarizen-driver{x}-{r}.json" for x in ('', '-b')]
++score = lambda r: f'.artifacts/outputs/{r}/score.json'
+ 
+ 
+ def official_row(r):
+@@ -51,6 +55,10 @@
+     for s in 'ab':
+         for name in names(r, s):
+             shutil.copy2(real/name, folder/name)
++    for name in (drivers(r) if '-diar' in r else []):
++        shutil.copy2(real/name, folder/name)
++    (folder/score(r)).parent.mkdir(parents=True)
++    shutil.copy2(real/score(r), folder/score(r))  # the scored run's recording count (a real file, no link into .artifacts)
+     return folder
+ 
+ 
+@@ -83,7 +91,10 @@
+         c.replace('/models/dicow', '/models/other') for c in d['official_command']]), rebind=True)),
+     ('A not passed', False, lambda f, r: edit(f, A, lambda d: d.update(passed=False))),
+     ('B not the whole condition', False, lambda f, r: edit(f, B, lambda d: d.update(whole_condition=False))),
+-    ('A covers 15 of 16 recordings', False, lambda f, r: edit(f, A, lambda d: d.update(recordings=15))),
++    ('A covers one recording fewer than the condition', False, lambda f, r: edit(f, A, lambda d: d.update(recordings=d['recordings'] - 1))),
++    ('A and B count other than the scored run', False, lambda f, r: [edit(f, x, lambda d: d.update(recordings=d['recordings'] + 1,
++                                                                   condition_recordings=d['condition_recordings'] + 1)) for x in (A, B)]),
++    ('scored roster (score.json) missing', False, lambda f, r: (f/score(run)).unlink()),
+     ('B tree decode exit 1', False, lambda f, r: edit(f, TB, lambda d: d.update(returncode=1), rebind=True)),
+     ('A written by an older tool version', False, lambda f, r: edit(f, A, lambda d: d.update(tool_sha256='0'*64))),
+     ('B bound tree record changed after the fact', False, lambda f, r: edit(f, TB, lambda d: d.update(tcpWER_percent=1.0))),
+@@ -106,13 +117,17 @@
+         full.update(run=d, diarization_manifest_sha256=fake, evidence_sha256={new_tree: sha(folder/new_tree)})
+         (folder/new_full).write_text(json.dumps(full, indent=1) + '\n')
+         (folder/old_full).unlink(); (folder/old_tree).unlink()
++        if s == 'a':
++            (folder/score(d)).parent.mkdir(parents=True)
++            shutil.copy2(folder/score(r), folder/score(d))
+         driver = f"evidence/inputs/dicow-official-diarizen-driver{'-b' if s == 'b' else ''}-{d}.json"
+         (folder/driver).write_text(json.dumps(dict(run=d, installation=s, passed=True, diar_manifest_sha256=fake)) + '\n')
+     return folder, d
+ 
+ 
+-D = run.replace('-oracle-', '-diar-direct-')
+-DA, DB = (f"evidence/inputs/dicow-official-diarizen-driver{x}-{D}.json" for x in ('', '-b'))
++REAL_DIAR = '-diar' in run  # a real DiariZen-segment run: its own driver records; otherwise a synthetic relabelled copy
++D = run if REAL_DIAR else run.replace('-oracle-', '-diar-direct-')
++DA, DB = drivers(D)
+ diar_cases = [
+     ('DiariZen run with both passed driver records', True, lambda f, r: None),
+     ('DiariZen run, driver a missing', False, lambda f, r: (f/DA).unlink()),
+@@ -122,7 +137,7 @@
+ ]
+ results, ok = [], True
+ for name, expect, mutate in cases + diar_cases:
+-    if (name, expect, mutate) in diar_cases:
++    if (name, expect, mutate) in diar_cases and not REAL_DIAR:
+         folder, label = diar_workspace(run)
+         row = dict(copy.deepcopy(base_row), evidence=label, independent='dicow-official-full-b-'+label)
+     else:
