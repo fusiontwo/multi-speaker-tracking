@@ -641,3 +641,21 @@ Tests before applying: the auditor's 21 end-to-end cases (`audit/reaudit-dicow/s
 C01-C20 rejected) plus launcher cases, the extended negative tests, and the READY models' rows and bindings unchanged except
 for the verdict-code hashes. The amended patches replace v2 and the package-entry patch at the round; their SHA-256 are
 registered here before they are applied. Phase 2 of the independent re-audit reviews them.
+
+## Registered 2026-11-30 02:02 KST: v3 addendum for the user's "FINAL RESEARCH INTEGRITY GATE" (received about 01:58; sandbox only so far)
+The integrity gate forbids records of the earlier modified implementations as verification evidence of the official
+implementation. v3 (01:32) still used them in two places, both now removed in the v3 sandbox before any application:
+- the recording count a DiCoW record must cover came from the modified-tree scored run's score.json (tools/results.py
+  audit_resolved, and dicow_official_evidence): it is now the registered condition count (tools/dicow_runs.py conditions: 16 for
+  AMI, 2620 for LibriSpeechMix), and coverage is checked against the condition manifest's own cuts and all_session_wer.csv;
+- the evidence of a DiCoW PASS row listed the modified-tree scored folder and, for AMI, the modified-tree EMMA receipts and the
+  conditioning trace: a PASS row's run evidence is now the two official attempts only, its commands their command.json; the
+  modified-tree records stay history for rows that are not PASS and in the notes.
+The two official measurement tools still read the modified-tree folders as the condition's roster before decoding (they refuse
+otherwise; their code is bound into every record and is not changed). That is a precondition of running, not evidence: no PASS
+check reads those folders any more, and the card states it (re-audit DC-m2).
+Shared preprocessing and evaluation errors (A = B cannot rule them out): the independent re-audit, phase 2, checks the official
+decodes' references against the official sources (AMI: the EMMA reference and evaluator pinned in locks/dicow-emma-reference.json;
+LibriSpeechMix: the official lists pinned in locks/librispeechmix-test.json) and the scorer independently (meeteval directly).
+Protocol-dependent points stay limitations on the card: LibriSpeechMix cut order not repeatable from the release's preparation
+(DC-m10), AMI SDM DiariZen's paper value 18.6 versus the checkpoint card's 18.7, the driver's DiariZen environments sharing files.
