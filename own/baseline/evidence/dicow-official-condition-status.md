@@ -1,4 +1,4 @@
-# DiCoW approved conditions, from their own records (2026-11-30 02:10:47, `python3 tools/dicow_condition_status.py`)
+# DiCoW approved conditions, from their own records (2026-11-30 03:48:54, `python3 tools/dicow_condition_status.py`)
 
 Generated from the official whole-condition records and the launcher records, not from the combined tables (which cannot
 show an AMI PASS until the verdict-code fix of evidence/verdict-code-fix-20261129 is applied). Launcher column: even count,
@@ -11,7 +11,7 @@ identical last batch, or the 8-process tcpWER (a / b). SHA-256 of every record i
 | LibriSpeechMix 2 speakers | oracle | 2.1 | 2.1444 | 2.1444 | even / even | verified individually |
 | LibriSpeechMix 2 speakers | DiariZen | 3.1 | 3.0885 | 3.0885 | identical / identical | verified individually |
 | AMI SDM | oracle | 14.5 | 14.4300 | 14.4300 | 14.4345 / 14.4345 | verified individually |
-| AMI SDM | DiariZen | 18.6 | – | – | – / – | not measured yet |
+| AMI SDM | DiariZen | 18.6 | 18.5814 | – | – / – | A done, B open |
 | AMI IHM-mix | oracle | 11.0 | 10.9830 | 10.9830 | 10.9830 / 10.9830 | verified individually |
 | AMI IHM-mix | DiariZen | 15.2 | – | – | – / – | not measured yet |
 
