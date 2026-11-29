@@ -526,7 +526,7 @@ Outcome and tool fix, 2026-11-29 19:57 (no criterion changed): AMI SDM oracle, i
 - Installation b's check, started 19:55:29 with the previous tool version, is re-scored the same way after its mini decode.
   The LSMix-1/LSMix-2 records were written by the previous version; the fix does not touch their (even or identical) path.
 
-Outcome, 2026-11-29 20:20: AMI SDM oracle launcher check, installation b, and a defect in the shared table code
+Outcome, 2026-11-29 20:18: AMI SDM oracle launcher check, installation b, and a defect in the shared table code
 - b (mini decode 19:55:29-20:14:49 with the previous tool version, re-scored 20:16 on CPU with the fixed tool, decode reused):
   the same batch and the same 8-process hypothesis as a (byte-identical files); TS3003d 763/5267; condition 14.43004
   single-process (the measurement, A = B), 14.43449 8-process; paper 14.5: both values inside the tolerance in both installations.

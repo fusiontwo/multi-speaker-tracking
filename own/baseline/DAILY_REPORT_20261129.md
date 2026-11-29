@@ -4,7 +4,7 @@
 GPU·호스트 KPI 원자료: `.artifacts/logs/resource-sampler-20261129.csv` (12:25부터 15초 간격, `tools/resource_sampler.sh`), 커널 오류 기록: `.artifacts/logs/resource-sampler-20261129.kernel.log`.
 GPU 실행 체인: `recipes/priority_chain_20261129.sh` (로그 `.artifacts/logs/priority-chain-20261129.log`).
 
-## 0-5. 20:20 갱신
+## 0-5. 20:18 갱신
 - **DiCoW AMI SDM oracle: Strict PASS 확정. Strict PASS는 23 / 149(DiCoW 4/8)입니다.** A = B = 14.43004 (1-process, 측정값), 8-process 14.43449(a, b 모두), 논문 14.5, 둘 다 허용 오차 안입니다.
   - launcher 검증에서 처음으로 마지막 배치가 달랐습니다(TS3003d 화자 MTD012ME, 759 → 763 errors). 이때 도구의 re-score 경로에 결함 2개가 드러나 고쳤습니다(PROTOCOL.md 19:57). b는 a와 8-process hypothesis가 바이트 단위로 같았고, 이미 끝난 mini decode를 재사용해 CPU에서 re-score했습니다.
 - **결정이 필요한 결함: 결과표 빌드가 멈춤.** 이 PASS 직후 큐의 tables 단계(`tools/results.py`)가 `tools/publish_protocol_audit.py:323`의 assert에서 멈췄습니다.
