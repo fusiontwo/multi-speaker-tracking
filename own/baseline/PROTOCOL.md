@@ -511,3 +511,17 @@ Outcome, 2026-11-29 18:19 (first GPU boundary of the 18:03 registration):
 - `recipes/gpu_boundary_20261129.sh` version 4 (pid 283676, singleton lock) replaces version 3 (19:32).
 - Measured 19:31 (gate dry run, discarded): MemAvailable 46.5 GiB, SwapFree 0.02 GiB, Committed_AS 41.9 > CommitLimit 38.2 GiB,
   PSI 0, kernel clean (after narrowing the Xid pattern to NVIDIA's "NVRM: Xid": a network-driver boot line contains "XID").
+
+Outcome and tool fix, 2026-11-29 19:58 (no criterion changed): AMI SDM oracle, installation a, launcher check (00:08 registration)
+- First case with a differing last item: items 63, mini cut list [EN2002c, TS3003d, EN2002a], batch [TS3003d:MTD012ME,
+  EN2002a:FEO070]; the 8-process hypothesis of MTD012ME differs from the single-process one.
+- `tools/dicow_launcher_batch.py` had two defects on this path, never exercised before (every earlier check was even or
+  identical): the re-score printed the release's calc_wer table with `json.dumps`, which fails on a path column, so the re-score
+  exited 1; and the tool then still computed an "8-process" value with that session counted as 0/0 (14.43126, invalid, not used).
+- Fix (same construction, same scorer): print with `default=str`; report the 8-process value only when the re-score succeeded;
+  a mini decode that already ran with exit 0 for exactly the same mini cut list is reused instead of decoded again (no GPU); the
+  superseded record is kept in the attempt folder. Re-run for installation a at 19:57 (CPU, reused decode attempt-001):
+  session TS3003d 759/5267 single-process, 763/5267 with the 8-process hypothesis; condition tcpWER 14.43004 single-process
+  (the measurement), 14.43449 8-process; paper 14.5, both inside the tolerance.
+- Installation b's check, started 19:55:29 with the previous tool version, is re-scored the same way after its mini decode.
+  The LSMix-1/LSMix-2 records were written by the previous version; the fix does not touch their (even or identical) path.
