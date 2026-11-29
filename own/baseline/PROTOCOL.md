@@ -572,3 +572,38 @@ concrete defects, recorded in `evidence/dicow-approval-prep-20261129/README.md`:
    `tools/dicow_step_done.py` and the committed copy of the driver overlay's shim).
 Both are applied once, at the approval round, after the eighth condition, and reviewed by the independent auditor. The
 measurement, the tolerance and every existing check stay as they are.
+
+## Registered 2026-11-30 00:47 KST: user approval of the DiCoW approval round, its patches and the fresh-sample regression (before any of it runs)
+User message "FINAL OVERNIGHT EXECUTION DIRECTIVE, 2026-11-30" (received about 00:42) approves, for the round after the eighth
+DiCoW condition, exactly these files (SHA-256 checked again right before applying; a different hash means they are not applied):
+- `evidence/verdict-code-fix-20261129/verdict-code-fix-v2.patch` 3e4ca548ce0c18b77ad73835fe52e872e90a8e0332b1e4f59e6459cefaaaae10
+  (tools/publish_protocol_audit.py, tools/results.py), with `test_dicow_official_pair-v2.py`
+  9e1c7f0489353d8cc1e3f92e46dffde978513f5d3ee539ad09bf401a2beae870 as tools/test_dicow_official_pair.py;
+- `evidence/dicow-approval-prep-20261129/dicow-package-entries.patch` becea972750b952506a5c7d38385dad4aeb6aeb62de3fcc6f92013ce90144934
+  (tools/reproduce.py, tools/acceptance_test.py, tools/fresh_sample_check.py, new tools/dicow_step_done.py, new
+  locks/dicow-diarizen-driver-overlay-sitecustomize.py).
+No other code change, unless a new concrete defect is found (then recorded here before it is made).
+
+Fresh-sample regression (option 1), once, after the eighth condition, GPU about 15-20 min, in new folders
+`outputs/fresh-sample-<time>/` only (no stored output and no driver cut set is written): `tools/fresh_sample_check.py community
+diarizen dixtral dicow` as patched. Samples and criteria, fixed now:
+- community: one sample per corpus input path, as the 13:01 run (AMI SDM EN2002a, IHM, AISHELL-4, AliMeeting channel 1,
+  VoxConverse, AVA-AVD excerpts; shortest recording of at least 15 s; installation A); RTTM byte-identical to the scored run;
+- diarizen: AMI SDM EN2002b, s80-md and s80-md-v2, release batch 32; RTTM byte-identical to the b32 runs;
+- dixtral: LibriSpeechMix 2, group-00032, the README command path; every hypothesis and reference file byte-identical, no session
+  with a different error count;
+- dicow: official tree, installation a, LibriSpeechMix 2 speakers: the condition manifest's first 16 cuts with oracle turns; the
+  same cuts (extended to an even item count) with installation a's DiariZen segments (driver record of 2026-11-29); the official
+  segment driver on the first 4 cuts. Every compared file (ref.json, tcp_wer_hyp.json, tc_orc_wer_hyp.json; RTTM) byte-identical
+  to the stored measurement of record.
+A difference is reported as a failure; no criterion or tolerance changes. The full evaluations of the READY models are not re-run.
+
+Launcher rule basis for the even item counts (user directive §2.5): `evidence/inputs/dicow-launcher-rule-basis-20261130.json`
+(3b21a15a..., by `evidence/dicow-approval-prep-20261129/launcher-rule/basis.py`): the nine library files that do the 8-process
+batch split and gather (accelerate data_loader/accelerator/state/operations, transformers trainer, trainer_seq2seq,
+trainer_pt_utils, training_args, tokenization_mistral_common) are byte-identical in both DiCoW installations to those of the real
+8-process Dixtral measurement; DiCoW's dataset is map-style with one item per (cut, sorted speaker) in cut order, there is no
+sampler or eval-dataloader override in src/, the evaluation loop is the HF one, and the first occurrence of an item is kept (10
+code facts checked at their lines). So with an even count every natural batch is the same pair (and padding) as in one process,
+and the extra 8-rank batches repeat natural pairs and are dropped; an odd count differs only in the last batch, which the
+launcher check decodes. The rule is unchanged; this records its basis.
