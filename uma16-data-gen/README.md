@@ -4,8 +4,8 @@ This project automates the plan in `dataset_gen_plan.pptx`. Each night, one natu
 played through a 30 cm ring of USB speakers (S01–S10) around a UMA-16, and the UMA-16 records it. The night
 runs as matched A/B pairs: A is the original, and B changes exactly one thing.
 
-**The schedule is the deck's:** night 01 on 2026-11-25, then nights 02–14 from 11-30 to 12-12 (no capture on
-11-26 to 11-29), 01:00–09:00 KST. On a date without a night, the 01:00 timer does nothing.
+**The schedule is the deck's:** night 01 on 2026-11-25, then nights 02–14 from 12-01 to 12-13 (no capture on
+11-26 to 11-30), 01:00–09:00 KST. On a date without a night, the 01:00 timer does nothing.
 
 ## Commands (`.venv/bin/python -m recover16 …`)
 
@@ -57,19 +57,19 @@ in `recover16/design.py`; the frozen result is in `data/NXX_date/plan.json`.
 | night | date | source | target / key / standby slots | B (A is always the original at 0 dB) |
 |---|---|---|---|---|
 | 01 | 11-25 | ICSI Bmr031 (N=9) | S01 S06 / S03 / – | none: B = A, which measures repeatability |
-| 02 | 11-30 | Bmr031 | S08 / S02 S07 / – | least-speech participant at −9 dB for the whole content |
-| 03 | 12-01 | Bmr019 (RANK02, N=9) | S03 / S01 S02 / – | only the target's 0.3–1 s utterances at −6 dB |
-| 04 | 12-02 | Bmr019 | **S10** / S02 S05 / – | 3 s from every return after ≥ 120 s of silence at −9 dB |
-| 05 | 12-03 | Bmr011 (N=8) | S01 S06 / S03 S09 / – | the new leader of the first lasting leader change, −6 dB while leading |
-| 06 | 12-04 | Bmr031 | S01 / S06 / S02 | the key interferer alone moves from S06 (180°) to S02 (36°); S02 is silent in A, S06 in B |
-| 07 | 12-05 | WOLF wolf_1 (10 players) | S03 S07 / S01 S06 / – | least-speech player, −6 dB only while overlapping |
-| 08 | 12-06 | Buw001 (N=8), MISP fallback | S04 / S01 S05 / S09 S10 | least-speech participant at −9 dB |
-| 09 | 12-07 | Bmr028 (N=8, most overlap) | S02 S07 / S01 S03 / – | least-speech participant, −6 dB only in real overlaps |
-| 10 | 12-08 | Bmr019 (N=9) | S03 / S01 S07 / S10 | from the middle of its longest silence, the target plays from S10 |
-| 11 | 12-09 | WOLF wolf_2 | S04 S08 / S01 S05 / – | the two least-speech players, alternately −6 dB over their overlaps |
-| 12 | 12-10 | Bmr007 (N=8), MISP fallback | S06 / S01 S03 / S09 S10 | intermittent participant at −9 dB |
-| 13 | 12-11 | WOLF wolf_3 | S02 S09 / S04 S07 / – | least-speech player at −6 dB; **the UMA-16 is rotated 45°** |
-| 14 | 12-12 | Bro024 (holdout, N=8) | S05 / S01 S07 / – | least-speech participant never heard on an earlier night, −6 dB |
+| 02 | 12-01 | Bmr031 | S08 / S02 S07 / – | least-speech participant at −9 dB for the whole content |
+| 03 | 12-02 | Bmr019 (RANK02, N=9) | S03 / S01 S02 / – | only the target's 0.3–1 s utterances at −6 dB |
+| 04 | 12-03 | Bmr019 | **S10** / S02 S05 / – | 3 s from every return after ≥ 120 s of silence at −9 dB |
+| 05 | 12-04 | Bmr011 (N=8) | S01 S06 / S03 S09 / – | the new leader of the first lasting leader change, −6 dB while leading |
+| 06 | 12-05 | Bmr031 | S01 / S06 / S02 | the key interferer alone moves from S06 (180°) to S02 (36°); S02 is silent in A, S06 in B |
+| 07 | 12-06 | WOLF wolf_1 (10 players) | S03 S07 / S01 S06 / – | least-speech player, −6 dB only while overlapping |
+| 08 | 12-07 | Buw001 (N=8), MISP fallback | S04 / S01 S05 / S09 S10 | least-speech participant at −9 dB |
+| 09 | 12-08 | Bmr028 (N=8, most overlap) | S02 S07 / S01 S03 / – | least-speech participant, −6 dB only in real overlaps |
+| 10 | 12-09 | Bmr019 (N=9) | S03 / S01 S07 / S10 | from the middle of its longest silence, the target plays from S10 |
+| 11 | 12-10 | WOLF wolf_2 | S04 S08 / S01 S05 / – | the two least-speech players, alternately −6 dB over their overlaps |
+| 12 | 12-11 | Bmr007 (N=8), MISP fallback | S06 / S01 S03 / S09 S10 | intermittent participant at −9 dB |
+| 13 | 12-12 | WOLF wolf_3 | S02 S09 / S04 S07 / – | least-speech player at −6 dB; **the UMA-16 is rotated 45°** |
+| 14 | 12-13 | Bro024 (holdout, N=8) | S05 / S01 S07 / – | least-speech participant never heard on an earlier night, −6 dB |
 
 Nights 06, 07, 10, 11 and 13 need all 10 speakers; night 04 needs S10 (S09 stays free). Unique source material: 7 ICSI × 45 min + 3 WOLF × 30 min
 = 6.75 h. The 84 h are repetitions of it (slide 30).
@@ -120,9 +120,9 @@ Nights 06, 07, 10, 11 and 13 need all 10 speakers; night 04 needs S10 (S09 stays
 - The 10th speaker was installed on 11-29 at the S06 position (hub port 4.4.2.2). It is another Jieli model
   ("USB Composite Device") that starts ~47 ms earlier than the others; the probe measures that every night and
   playback delays it to match (`delay_frames` in probe.json, `delays_frames` in episode.json).
-- On 12-10 before leaving, rotate the UMA-16 **45° counter-clockwise seen from above**. If you turned it the
+- On 12-11 before leaving, rotate the UMA-16 **45° counter-clockwise seen from above**. If you turned it the
   other way, set `uma_rotation_deg` to −45 in `nights.json`.
-- On 12-11 before leaving, rotate it back.
+- On 12-12 before leaving, rotate it back.
 
 The probe checks the rotation: if most speakers land in different slots than on the previous night, the night
 aborts.
