@@ -1,0 +1,60 @@
+# Verdict-code fix for the DiCoW AMI pairing conflict (prepared 2026-11-29, not applied)
+
+Approved by the user ("DiCoW Completion & Verdict-Code Conflict Resolution" §1). Prepared and tested on CPU in a separate sandbox
+(git clone --shared + rsync of own/baseline, `.artifacts` symlinked read-only), while the GPU queue ran. The real
+`tools/publish_protocol_audit.py` and `tools/results.py` are unchanged. The fix is applied only after all eight DiCoW conditions
+are done, and an independent auditor then verifies it.
+
+## Defect
+- When a DiCoW AMI condition passes on the official tree, `tools/results.py:1111-1117` requires
+  `evidence/inputs/dicow-ami-<ch>-<turns>-native-paired.json` to name the modified-tree A/B runs (history). After that,
+  `results.py:1209-1221` makes the official records the row's A/B, and `tools/publish_protocol_audit.py:320-324` requires the same
+  paired file to name the row's refs. No data satisfies both, so the first official-tree AMI PASS (AMI SDM oracle,
+  2026-11-29 19:36) stopped the table build at 20:15.
+- `results.py` had already written three of its tables before the failing check, which left an inconsistent set.
+
+## Fix (`verdict-code-fix.patch`, +64/-9 lines in the two files)
+1. `publish_protocol_audit.dicow_official_pair(row, ck, hub, commit)`: a DiCoW AMI PASS is backed only by the condition's two
+   official whole-condition records (installations a and b) and their tree-condition records, plus, for DiariZen-segment runs,
+   the two driver records. The modified-tree paired record stays history in results.py, where it is checked for the history runs
+   as before, and it can no longer back a PASS. The check requires:
+   - the row's B is `dicow-official-full-b-<run>`;
+   - the row's checkpoint is the frozen DiCoW revision, and the decode command used `models/dicow`;
+   - both records exist, name the run and their own installation, and passed on the whole condition (16 of 16 recordings);
+   - each record was written by the current `tools/dicow_official_full.py` from the pinned source commit;
+   - the bound tree records are unchanged, and each tree decode exited 0 with per-session sums that agree with main.py;
+   - each score equals the row's;
+   - A and B decoded the same cut list in different installations;
+   - for DiariZen-segment runs, each driver record passed, belongs to its own installation, and produced the segments the decode
+     read.
+   The old assertion is replaced by this stricter check for the official pair. It is not removed or loosened.
+2. `results.py`: all tables or none. The six outputs written by the table step (evidence/results.csv, model-status.csv,
+   master-evaluation.csv, master_evaluation.csv, official_protocol_manifest.json, root_cause_report.md) are snapshotted. If
+   anything fails before `publish_protocol` returns, all six are restored byte for byte. REPORT.md is written only after success.
+
+## Tests (sandbox)
+- Before the fix (`sandbox-run0-before-fix.log`): the same failure at line 323; three tables partly rewritten.
+- With the fix (`sandbox-run1-with-fix.log`): exit 0. Only DiCoW rows change (AMI SDM oracle PASS; manifest evidence = the four
+  official records). Strict 23 / 149.
+- Negative tests (`test_dicow_official_pair.py`, `negative-tests-result.json`): 23 / 23 behave as expected.
+  - The real records are accepted.
+  - The following are all rejected: wrong run ID, the modified-tree history B, a record of another run, missing A, missing B,
+    swapped installations, another checkpoint revision, another model folder, a record that did not pass, an evaluation that was
+    not the whole condition, 15/16 recordings, a tree decode with exit 1, an older tool version, a bound record changed after the
+    fact, another source commit, a score other than the row's, and A and B from one installation.
+  - Synthetic DiariZen-segment cases: both drivers passed is accepted; a missing driver, a driver that did not pass, other
+    segments and the other installation's driver are rejected.
+- Rollback (`sandbox-rollback-injected-failure.log`): with a failure injected into publish (decode a recorded with another model
+  folder, binding kept valid), `results.py` exits 1 and all seven output files are byte-identical to before.
+- READY models (`fingerprint-with-fix-*.json`): for community, dixtral and diarizen the scope rows and scope entries are identical
+  to `audit/REAUDIT.json`. Only the verdict-code hashes of the two changed files differ.
+- Acceptance dry run (`sandbox-acceptance-with-fix.log`): 193/211. All 6 approved-scope failures are the expected consequences of
+  the code change: the frozen scripts of the three packages changed, the reuse log is not bound to the new tools, and there is no
+  current READY binding. No other check fails.
+
+## Procedure at the DiCoW approval round (no GPU re-inference)
+1. Apply the patch and add `tools/test_dicow_official_pair.py`; rebuild the tables (`tools/results.py`, `tools/status_levels.py`).
+2. Independent auditor: review the diff, run the negative tests (also on the real AMI DiariZen-segment records by then), confirm
+   that the READY models' scope rows are unchanged, and write the re-confirmed bindings once in `audit/REAUDIT.json`, together
+   with the DiCoW verdict.
+3. `python3 tools/reproduce.py --baselines` (reuse, CPU), `--freeze`, and acceptance in a sandbox.

@@ -4,6 +4,21 @@
 GPU·호스트 KPI 원자료: `.artifacts/logs/resource-sampler-20261129.csv` (12:25부터 15초 간격, `tools/resource_sampler.sh`), 커널 오류 기록: `.artifacts/logs/resource-sampler-20261129.kernel.log`.
 GPU 실행 체인: `recipes/priority_chain_20261129.sh` (로그 `.artifacts/logs/priority-chain-20261129.log`).
 
+## 0-6. 20:35 갱신 (사용자 지시 "DiCoW Completion & Verdict-Code Conflict Resolution")
+- **결과표 충돌 수정안 준비 완료, 미적용**(`evidence/verdict-code-fix-20261129/`). 실제 `tools/`의 verdict 코드는 바꾸지 않았습니다. 별도 sandbox에서 CPU로만 수정하고 시험했습니다.
+  - 수정 1: DiCoW AMI 조건의 PASS 근거를 공식 트리의 A/B whole-condition 기록 2개와 그 tree 기록(diar 조건은 driver 기록 2개도)으로만 인정합니다. 수정 트리의 짝 기록은 이력으로만 남고, PASS 근거로 쓸 수 없습니다. 기존 assertion을 지우거나 완화하지 않고 더 엄격한 공식 기록 검사로 바꿨습니다.
+  - 수정 2: 결과표를 모두 쓰거나 하나도 쓰지 않습니다. 도중에 실패하면 6개 출력 파일을 실행 전 바이트로 되돌립니다.
+  - 시험 결과:
+    - 수정 전 실패를 재현했습니다.
+    - 수정 후 exit 0이고, DiCoW 행만 바뀝니다(Strict 23).
+    - negative test 23/23: 잘못된 run ID, 수정 트리 이력 B, A 누락, B 누락, 다른 checkpoint 또는 모델 폴더, 미완료 평가, 15/16 녹음, 오래된 tool이나 commit, 사후 변경된 기록, 점수 불일치, 같은 설치, diar driver 오류를 모두 거부합니다.
+    - 실패를 주입했을 때 출력 7개가 바이트 단위로 같습니다.
+    - READY 3개 모델의 scope 행과 entry는 재감사 binding과 같고, 바뀌는 것은 verdict 코드 해시 2개뿐입니다.
+    - acceptance dry run의 승인 범위 실패 6건은 모두 코드 변경에서 예상되는 것입니다(frozen 스크립트 3, reuse 로그 1, READY binding 2).
+  - 적용 시점: DiCoW 8개 조건이 끝난 뒤입니다. 적용, 결과표 재생성, 독립 감사(READY binding 재확인 1회), reuse, freeze, acceptance 순서로 진행하고, GPU 재추론은 하지 않습니다.
+- **결과표에 아직 반영되지 않은 PASS는 따로 관리합니다**: `evidence/dicow-official-condition-status.md`(기록 파일에서 생성, SHA-256 포함). 지금 개별 검증 완료는 4/8입니다(LSMix-1 oracle, LSMix-1 DiariZen, LSMix-2 oracle, AMI SDM oracle).
+- 임시 폴더에만 있던 증거는 저장소로 옮겼습니다: `evidence/maintenance-20261129/`(unit symlink 전후 목록, 디스크 사본 검증, mincore 측정 스크립트, gate dry run, 일부만 쓰인 결과표).
+
 ## 0-5. 20:18 갱신
 - **DiCoW AMI SDM oracle: Strict PASS 확정. Strict PASS는 23 / 149(DiCoW 4/8)입니다.** A = B = 14.43004 (1-process, 측정값), 8-process 14.43449(a, b 모두), 논문 14.5, 둘 다 허용 오차 안입니다.
   - launcher 검증에서 처음으로 마지막 배치가 달랐습니다(TS3003d 화자 MTD012ME, 759 → 763 errors). 이때 도구의 re-score 경로에 결함 2개가 드러나 고쳤습니다(PROTOCOL.md 19:57). b는 a와 8-process hypothesis가 바이트 단위로 같았고, 이미 끝난 mini decode를 재사용해 CPU에서 re-score했습니다.

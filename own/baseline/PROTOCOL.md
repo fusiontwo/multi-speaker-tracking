@@ -539,3 +539,10 @@ Outcome, 2026-11-29 20:18: AMI SDM oracle launcher check, installation b, and a 
   so neither is changed here (user decision). The three table files the failed run had partly rewritten (evidence/results.csv,
   evidence/master-evaluation.csv, evidence/model-status.csv; only the DiCoW AMI SDM row and timestamps differed) were restored to
   the last consistent committed version; copies of the partial files are kept outside the repository.
+
+Note 2026-11-29 20:35 (user message "DiCoW Completion & Verdict-Code Conflict Resolution"): the fix of the 20:18 table defect is
+prepared and tested on CPU in a separate sandbox and NOT applied; the real verdict code is unchanged until the eight DiCoW
+conditions are done (`evidence/verdict-code-fix-20261129/README.md`: patch, 23/23 negative tests, all-or-nothing table write with
+an injected failure, READY scope rows unchanged, acceptance dry run). Until then a DiCoW PASS that the combined tables cannot show
+is kept condition by condition in `evidence/dicow-official-condition-status.md`, generated from the records
+(`tools/dicow_condition_status.py`, read-only). No criterion changed.
