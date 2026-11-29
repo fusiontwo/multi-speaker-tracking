@@ -512,7 +512,7 @@ Outcome, 2026-11-29 18:19 (first GPU boundary of the 18:03 registration):
 - Measured 19:31 (gate dry run, discarded): MemAvailable 46.5 GiB, SwapFree 0.02 GiB, Committed_AS 41.9 > CommitLimit 38.2 GiB,
   PSI 0, kernel clean (after narrowing the Xid pattern to NVIDIA's "NVRM: Xid": a network-driver boot line contains "XID").
 
-Outcome and tool fix, 2026-11-29 19:58 (no criterion changed): AMI SDM oracle, installation a, launcher check (00:08 registration)
+Outcome and tool fix, 2026-11-29 19:57 (no criterion changed): AMI SDM oracle, installation a, launcher check (00:08 registration)
 - First case with a differing last item: items 63, mini cut list [EN2002c, TS3003d, EN2002a], batch [TS3003d:MTD012ME,
   EN2002a:FEO070]; the 8-process hypothesis of MTD012ME differs from the single-process one.
 - `tools/dicow_launcher_batch.py` had two defects on this path, never exercised before (every earlier check was even or
