@@ -1,4 +1,4 @@
-# Models not yet BASELINE READY: what blocks them, what would unblock them, how to resume (2026-11-29 21:30 KST)
+# Models not yet BASELINE READY: what blocks them, what would unblock them, how to resume (2026-11-29 21:25 KST)
 
 Goal: all eight models of the zero-cost scope BASELINE READY (MOSS and ArrayDPS excluded). Finishing DiCoW does not complete the
 project. Computed status: `evidence/status-levels-by-model.csv`; per condition: `research_baseline/REMAINING_CONDITIONS.md`.
