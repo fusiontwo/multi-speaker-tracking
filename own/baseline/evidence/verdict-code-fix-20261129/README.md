@@ -121,3 +121,17 @@ citation in any DiCoW PASS entry of the manifest; community, diarizen, dixtral s
 verdict-code hashes of acceptance_test.py, publish_protocol_audit.py, results.py); acceptance with READY simulated in the sandbox
 (never approval evidence): 235/251, the DiCoW checks all pass (6 official evidence checks, 12 condition re-scores, 4 re-scores of
 the 8-process sessions); the 4 approved failures are the round's own outputs still to come (fresh sample, reuse log, card).
+
+## Amendment v5 (2026-11-30 08:16-08:42, prepared, not applied): the re-audit's phase-2b part-1 findings
+Registered in PROTOCOL.md 2026-11-30 08:16 before the code changed. Files: `verdict-code-fix-v5.patch` (replaces v1-v4),
+`dicow-package-entries-v4.patch` (replaces v1-v3); the test is `test_dicow_official_pair-v4.py`, unchanged.
+- P2B-M1: the driver's attempt is opened (cut set = the file inside it, an RTTM written by that run for every cut id, no
+  failed-cut line in driver.log). P2B-m1: the launcher's single-process value and session must equal the whole decode's again.
+  P2B-m2: the mini decode's own table must agree with its Metrics line; acceptance re-scores the mini decode's last session.
+  P2B-m3: A and B decode attempts share no file. P2B-m4: an unreadable DiCoW record demotes its row only. P2B-m5: item 0 / N-1
+  over cuts with speakers.
+Sandbox results (`v3/`, sandbox at HEAD 7521def19): end-to-end cases 35/35 (L12 = the re-audit's N24c, L13 = N22, L14 a truncated
+record); negative tests 22/22 x3, 27/27 x2; tables: DiCoW 7 PASS (IHM-mix DiariZen awaits its B record), Strict PASS 26; no
+modified-tree citation in any DiCoW PASS row; community, diarizen, dixtral scope rows and entries unchanged; acceptance with
+READY simulated in the sandbox (never approval evidence): 246/262, every DiCoW check passes (7 evidence checks, 14 condition
+re-scores, 6 re-scores of the 8-process sessions and 6 of the mini decodes); the 4 approved failures are the round's own outputs.

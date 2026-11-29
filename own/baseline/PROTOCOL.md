@@ -729,3 +729,9 @@ stricter only:
 - P2B-m3: the two installations' decode attempts share no file (device, inode).
 - P2B-m4: an unreadable DiCoW record makes that row PROVISIONAL instead of stopping every table.
 - P2B-m5: item 0 and item N-1 are taken over cuts that have speakers (no index error).
+
+## Registered 2026-11-30 08:43 KST: files of amendment v5 (applied only at the round; SHA-256 checked right before)
+- evidence/verdict-code-fix-20261129/verdict-code-fix-v5.patch 6769f144fd2e16b1dd036542da91cfd2da1c09f7259d8ecfe54caae66bdf0d4a
+- evidence/verdict-code-fix-20261129/dicow-package-entries-v4.patch b0e4aef6b832beb4b3fe7b3d7189738bad1d44db2697bf56cf38980098e42cfb
+- evidence/verdict-code-fix-20261129/test_dicow_official_pair-v4.py ab0ecbb4550c0ba5181e58926a546c4820faac5d7e455d6b076fe025b8e25593 (unchanged)
+They replace every earlier patch file. Both apply to HEAD 7521def19. Sandbox results: README "Amendment v5".

@@ -147,6 +147,13 @@ cases += [
      lambda: edit(launcher(SDM, 'a'), lambda d: d.update(session_eight_process=[759, 5267]))),
     ('L11 LSMix-1 DiariZen: launcher b claims identical though its decode is another attempt', 'dicow-lsmix-1-diar-direct-ctc-native', 'reject',
      lambda: edit(launcher('dicow-lsmix-1-diar-direct-ctc-native', 'b'), lambda d: d.update(attempt=d['attempt'].replace('lsmix-1', 'lsmix-2')))),
+    ('L12 (re-audit N24c) AMI SDM DiariZen: driver record a points at the failed OOM attempt-001, counts and cut set kept', 'dicow-ami-sdm-diar-direct-ctc-native', 'reject',
+     lambda: edit(driver('dicow-ami-sdm-diar-direct-ctc-native', 'a'), lambda d: d.update(attempt=d['attempt'].replace('attempt-002', 'attempt-001'),
+                  driver_command=[c.replace('attempt-002', 'attempt-001') for c in d['driver_command']]))),
+    ('L13 (re-audit N22) AMI SDM oracle: launcher a single-process session altered', SDM, 'reject',
+     lambda: edit(launcher(SDM, 'a'), lambda d: d.update(session_single_process=[700, 5267]))),
+    ('L14 (re-audit P2B-m4) LSMix-2 oracle: launcher record b truncated (unreadable)', 'dicow-lsmix-2-oracle-ctc-native', 'reject',
+     lambda: (P/launcher('dicow-lsmix-2-oracle-ctc-native', 'b')).write_text('{"run": ')),
 ]
 
 
