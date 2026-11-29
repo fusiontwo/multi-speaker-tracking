@@ -137,6 +137,16 @@ cases += [
      lambda: edit(launcher(R2, 'a'), lambda d: d.update(diar_manifest_sha256='e'*64))),
     ('L06 AMI SDM oracle: launcher a ran before the decode it compares with', SDM, 'reject',
      lambda: edit(launcher(SDM, 'a'), lambda d: d.update(started_unix=0))),
+    ('L07 (re-audit N09) AMI SDM oracle: launcher a claims identical, its attempt does not exist', SDM, 'reject',
+     lambda: edit(launcher(SDM, 'a'), lambda d: d.update(identical_to_single_process=True, attempt='/nonexistent/attempt-001'))),
+    ('L08 (re-audit N09b) AMI SDM oracle: launcher b invents 14.45, re-score folder missing', SDM, 'reject',
+     lambda: edit(launcher(SDM, 'b'), lambda d: d.update(tcpWER_percent_eight_process=14.45, rescore_folder='/nonexistent/sdm_TS3003d'))),
+    ('L09 AMI SDM oracle: launcher a claims a different batch than [last item, item 0]', SDM, 'reject',
+     lambda: edit(launcher(SDM, 'a'), lambda d: d.update(batch_items=['sdm_TS3003d:MTD011UID', 'sdm_EN2002a:FEO070']))),
+    ('L10 AMI SDM oracle: launcher a re-scored session counts altered (759 kept instead of 763)', SDM, 'reject',
+     lambda: edit(launcher(SDM, 'a'), lambda d: d.update(session_eight_process=[759, 5267]))),
+    ('L11 LSMix-1 DiariZen: launcher b claims identical though its decode is another attempt', 'dicow-lsmix-1-diar-direct-ctc-native', 'reject',
+     lambda: edit(launcher('dicow-lsmix-1-diar-direct-ctc-native', 'b'), lambda d: d.update(attempt=d['attempt'].replace('lsmix-1', 'lsmix-2')))),
 ]
 
 

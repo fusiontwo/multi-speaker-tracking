@@ -707,3 +707,10 @@ and five minor findings; v4 resolves them on top of v3 (stricter only; no measur
   but the table build still asserts on some modified-tree history records (it fails closed, never a false PASS) and acceptance
   still checks the modified trees and their environments as part of the package (the roster precondition). Stated as such on the
   card.
+
+## Registered 2026-11-30 03:41 KST: files of amendment v4 (applied only at the round; SHA-256 checked right before)
+- evidence/verdict-code-fix-20261129/verdict-code-fix-v4.patch 5bf49567bd5e664dc73a25d52bf8926e529f219baf58696181f2d812ce424961
+- evidence/verdict-code-fix-20261129/dicow-package-entries-v3.patch 6d57ffa1f3ebde311471c9447bb40b39368c931d0cbcf0e3c256792f9736f3d0
+- evidence/verdict-code-fix-20261129/test_dicow_official_pair-v4.py ab0ecbb4550c0ba5181e58926a546c4820faac5d7e455d6b076fe025b8e25593
+They replace every earlier patch file of this round. Both apply to HEAD a3744324e. Sandbox results: the README there, "Amendment
+v4". Phase 2b of the independent re-audit reviews them as applied in the real tree.

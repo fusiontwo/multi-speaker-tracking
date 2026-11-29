@@ -21,8 +21,13 @@ ok  C19 A decode with the oracle config on a DiariZen run (no _diar, no diar cut
 ok  C20 A tree record: sessions table empty -> reject (exit 0; [('PROVISIONAL', '3.0885232321710974', '3.0885232321710974')]; )
 ok  L01 LSMix-2 DiariZen: launcher record b missing -> reject (exit 0; [('PROVISIONAL', '3.0885232321710974', '3.0885232321710974')]; )
 ok  L02 LSMix-1 oracle: launcher record a by an older dicow_launcher_batch.py -> reject (exit 0; [('PROVISIONAL', '1.6962873710369757', '1.6962873710369757')]; )
-ok  L03 AMI SDM oracle: 8-process value b outside the tolerance (14.65) -> reject (exit 0; [('MISMATCH', '14.430041724617523', '14.430041724617523')]; )
+ok  L03 AMI SDM oracle: 8-process value b outside the tolerance (14.65) -> reject (exit 0; [('PROVISIONAL', '14.430041724617524', '14.430041724617524')]; )
 ok  L04 LSMix-2 DiariZen: launcher a counted another item number (even) -> reject (exit 0; [('PROVISIONAL', '3.0885232321710974', '3.0885232321710974')]; )
 ok  L05 LSMix-2 DiariZen: launcher a ran on another cut set -> reject (exit 0; [('PROVISIONAL', '3.0885232321710974', '3.0885232321710974')]; )
 ok  L06 AMI SDM oracle: launcher a ran before the decode it compares with -> reject (exit 0; [('PROVISIONAL', '14.430041724617524', '14.430041724617524')]; )
-27 / 27 cases behave as a correct verifier should
+ok  L07 (re-audit N09) AMI SDM oracle: launcher a claims identical, its attempt does not exist -> reject (exit 0; [('PROVISIONAL', '14.430041724617524', '14.430041724617524')]; )
+ok  L08 (re-audit N09b) AMI SDM oracle: launcher b invents 14.45, re-score folder missing -> reject (exit 0; [('PROVISIONAL', '14.430041724617524', '14.430041724617524')]; )
+ok  L09 AMI SDM oracle: launcher a claims a different batch than [last item, item 0] -> reject (exit 0; [('PROVISIONAL', '14.430041724617524', '14.430041724617524')]; )
+ok  L10 AMI SDM oracle: launcher a re-scored session counts altered (759 kept instead of 763) -> reject (exit 0; [('PROVISIONAL', '14.430041724617524', '14.430041724617524')]; )
+ok  L11 LSMix-1 DiariZen: launcher b claims identical though its decode is another attempt -> reject (exit 0; [('PROVISIONAL', '1.7734769184426538', '1.7734769184426538')]; )
+32 / 32 cases behave as a correct verifier should

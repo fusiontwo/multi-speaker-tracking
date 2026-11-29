@@ -102,3 +102,22 @@ current tool in the real tree first, older records kept as *-superseded-20261130
 - acceptance with DiCoW READY simulated in the sandbox (never approval evidence): 228/244; the new DiCoW checks pass (5 official
   evidence checks, 10 re-scores equal to the records); the 4 approved failures are the round's own outputs still to come (fresh
   sample, reuse log, card).
+
+## Amendment v4 (2026-11-30 02:5x-03:40, prepared, not applied): the re-audit's phase-2a findings
+Registered in PROTOCOL.md 2026-11-30 02:51 before the code changed. Files: `verdict-code-fix-v4.patch` (replaces v1-v3),
+`dicow-package-entries-v3.patch` (replaces the earlier package-entry patches; adds research_baseline/post_hoc_decisions.json),
+`test_dicow_official_pair-v4.py`.
+- P2A-M1: an odd-count launcher check is verified from its own attempt (folder, mini cut list hashes, the batch recomputed from
+  the cut set, main.py's Metrics line, the target speaker's hypothesis against the whole decode's, the re-score folder's
+  hypothesis and ref.json, the 8-process value recomputed); acceptance re-scores the 8-process session with meeteval.
+- P2A-M2: the official decode is DiCoW's implementation in the protocol manifest; a DiCoW PASS row cites only official records.
+- P2A-m1: main.py's Metrics line re-read from the decode log; P2A-m3: installation b has no file (device, inode) of a's
+  site-packages or tree, and other real paths (both venvs run the one base CPython interpreter, as venvs do; a first version of
+  this check compared the interpreter itself and failed every row, fixed before any result was used); P2A-m4: test's other run
+  relative to the tested one; P2A-m5: the AMI SDM DiariZen-label decision is attached to the DiariZen condition only.
+Sandbox results (`v3/`; sandbox at HEAD a3744324e): end-to-end cases 32/32 (`v3/adversarial-v3.log`, the re-audit's 21 + L01-L11,
+L07/L08 = the re-audit's N09/N09b); negative tests 22/22 x3, 27/27 x2; tables: DiCoW 6 PASS, Strict PASS 25, no modified-tree
+citation in any DiCoW PASS entry of the manifest; community, diarizen, dixtral scope rows and entries unchanged (only the
+verdict-code hashes of acceptance_test.py, publish_protocol_audit.py, results.py); acceptance with READY simulated in the sandbox
+(never approval evidence): 235/251, the DiCoW checks all pass (6 official evidence checks, 12 condition re-scores, 4 re-scores of
+the 8-process sessions); the 4 approved failures are the round's own outputs still to come (fresh sample, reuse log, card).
