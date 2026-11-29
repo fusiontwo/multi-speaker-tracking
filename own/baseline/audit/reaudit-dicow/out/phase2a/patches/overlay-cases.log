@@ -1,0 +1,9 @@
+O00 relocated copies, unchanged (baseline) | evidence accept (want accept) | re-score accept (want accept) | combined accept [] 0
+O01 one hypothesis segment removed in a copy (csv and records untouched) | evidence accept (want accept) | re-score reject (want reject) | combined reject [] 1
+O02 all_session_wer.csv +3 errors in one session, records made consistent, hypothesis files untouched | evidence reject (want accept) | re-score reject (want reject) | combined reject ['dicow-ami-sdm-oracle-ctc-native a: the last batch differs and was not re-scored'] 1
+O03 full forgery: hypothesis segment removed, csv and records re-computed (only the log Metrics line disagrees) | evidence reject (want reject) | re-score accept (want accept) | combined reject ['dicow-ami-sdm-oracle-ctc-native a: the last batch differs and was not re-scored'] 0
+O03b full forgery as O03, launcher single-process value made consistent | evidence accept (want reject) | re-score accept (want accept) | combined accept [] 0
+O04 one session tcp_wer_hyp.json deleted | evidence accept (want accept) | re-score reject (want reject) | combined reject [] None
+O05 duplicate session row in all_session_wer.csv (re-hashed) | evidence reject (want reject) | re-score accept (want reject) | combined reject ['dicow-ami-sdm-oracle-ctc-native a: the sessions of all_session_wer.csv are not the condition cuts, each once'] 0
+O06 decode.log holds only the COMMAND line (no process output, no Metrics line) | evidence accept (want reject) | re-score accept (want accept) | combined accept [] 0
+O07 condition manifest with its last cut removed | evidence reject (want reject) | re-score accept (want accept) | combined reject ['dicow-ami-sdm-oracle-ctc-native: the manifest has 15 cuts, the condition 16'] 0

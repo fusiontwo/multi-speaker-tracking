@@ -1,0 +1,470 @@
+{
+ "sandbox": "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/reaudit-dicow/p2a/repo2/own/baseline",
+ "cases": [
+  {
+   "case": "N00 baseline LSMix-2 DiariZen (real records)",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "accept",
+   "got": "accept",
+   "behaves": true,
+   "problems": [],
+   "values": [
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974
+   ]
+  },
+  {
+   "case": "N00b baseline AMI SDM oracle (real records)",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "accept",
+   "got": "accept",
+   "behaves": true,
+   "problems": [],
+   "values": [
+    14.430041724617523,
+    14.430041724617523,
+    14.434492350486787,
+    14.434492350486787
+   ]
+  },
+  {
+   "case": "N00c baseline AMI IHM-mix oracle (real records)",
+   "run": "dicow-ami-ihm-oracle-ctc-native",
+   "expected": "accept",
+   "got": "accept",
+   "behaves": true,
+   "problems": [],
+   "values": [
+    10.983031988873435,
+    10.983031988873435,
+    10.983031988873435,
+    10.983031988873435
+   ]
+  },
+  {
+   "case": "N01 launcher record a missing",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-diar-direct-ctc-native a: missing evidence/inputs/dicow-launcher-batch-dicow-lsmix-2-diar-direct-ctc-native.json"
+   ],
+   "values": [
+    null,
+    3.0885232321710974,
+    null,
+    3.0885232321710974
+   ]
+  },
+  {
+   "case": "N02 launcher record b by another tool version",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-diar-direct-ctc-native b: no passed launcher check by the current tools/dicow_launcher_batch.py"
+   ],
+   "values": [
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974
+   ]
+  },
+  {
+   "case": "N02b launcher record b = the superseded LSMix-2 oracle record (older tool)",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-oracle-ctc-native b: no passed launcher check by the current tools/dicow_launcher_batch.py"
+   ],
+   "values": [
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975
+   ]
+  },
+  {
+   "case": "N03 launcher record a for another cut set",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-diar-direct-ctc-native a: the launcher check used another cut set"
+   ],
+   "values": [
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974
+   ]
+  },
+  {
+   "case": "N04 launcher check started before the decode finished",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-diar-direct-ctc-native a: the launcher check ran before the decode it compares with"
+   ],
+   "values": [
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974
+   ]
+  },
+  {
+   "case": "N05 odd count, last batch differs, no re-score",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-ami-sdm-oracle-ctc-native a: the last batch differs and was not re-scored"
+   ],
+   "values": [
+    14.430041724617523,
+    14.430041724617523,
+    null,
+    14.434492350486787
+   ]
+  },
+  {
+   "case": "N05b odd count, re-score failed (rescore_returncode 1)",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-ami-sdm-oracle-ctc-native a: the last batch differs and was not re-scored"
+   ],
+   "values": [
+    14.430041724617523,
+    14.430041724617523,
+    null,
+    14.434492350486787
+   ]
+  },
+  {
+   "case": "N07 launcher b = copy of a (installation relabelled), odd DiariZen count",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-diar-direct-ctc-native b: the launcher check ran before the decode it compares with",
+    "dicow-lsmix-2-diar-direct-ctc-native b: the launcher check used another cut set",
+    "dicow-lsmix-2-diar-direct-ctc-native b: the launcher mini decode failed or was not the official one"
+   ],
+   "values": [
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974
+   ]
+  },
+  {
+   "case": "N07b launcher b = copy of a with b cut-set fields, mini decode in env A",
+   "run": "dicow-lsmix-1-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-1-diar-direct-ctc-native b: the launcher mini decode failed or was not the official one"
+   ],
+   "values": [
+    1.7734769184426538,
+    1.7734769184426538,
+    1.7734769184426538,
+    1.7734769184426538
+   ]
+  },
+  {
+   "case": "N07c launcher b = copy of a, even count (nothing decoded)",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "accept",
+   "got": "accept",
+   "behaves": true,
+   "problems": [],
+   "values": [
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975
+   ]
+  },
+  {
+   "case": "N08 odd count, identical claimed but mini decode exit 1",
+   "run": "dicow-lsmix-1-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-1-diar-direct-ctc-native a: the launcher mini decode failed or was not the official one"
+   ],
+   "values": [
+    1.7734769184426538,
+    1.7734769184426538,
+    1.7734769184426538,
+    1.7734769184426538
+   ]
+  },
+  {
+   "case": "N09 odd count, identical claimed, mini decode attempt does not exist (unexecuted side)",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "accept",
+   "behaves": false,
+   "problems": [],
+   "values": [
+    14.430041724617523,
+    14.430041724617523,
+    14.430041724617523,
+    14.434492350486787
+   ]
+  },
+  {
+   "case": "N09b odd count, re-score claimed, re-score folder does not exist and 8-process value invented",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "accept",
+   "behaves": false,
+   "problems": [],
+   "values": [
+    14.430041724617523,
+    14.430041724617523,
+    14.45,
+    14.434492350486787
+   ]
+  },
+  {
+   "case": "N10 decode attempt in the modified-tree outputs",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-oracle-ctc-native a: the decode attempt is not in its own folder",
+    "dicow-lsmix-2-oracle-ctc-native a: all_session_wer.csv is missing, outside the decode attempt or changed"
+   ],
+   "values": [
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975
+   ]
+  },
+  {
+   "case": "N11 A and B decode attempts are the same folder",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-oracle-ctc-native b: the decode attempt is not in its own folder",
+    "dicow-lsmix-2-oracle-ctc-native b: all_session_wer.csv is missing, outside the decode attempt or changed",
+    "dicow-lsmix-2-oracle-ctc-native: A and B are one decode or read other cut lists"
+   ],
+   "values": [
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975
+   ]
+  },
+  {
+   "case": "N12 B interpreter spelled differently, resolving to env A",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-oracle-ctc-native b: the decode ran in another environment, interpreter, tree or commit"
+   ],
+   "values": [
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975
+   ]
+  },
+  {
+   "case": "N12b B interpreter via a relative spelling of env B",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-oracle-ctc-native b: the decode ran in another environment, interpreter, tree or commit"
+   ],
+   "values": [
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975
+   ]
+  },
+  {
+   "case": "N17 decode attempt is a copy outside the official folder (sandbox path)",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-oracle-ctc-native a: the decode attempt is not in its own folder",
+    "dicow-lsmix-2-oracle-ctc-native a: all_session_wer.csv is missing, outside the decode attempt or changed"
+   ],
+   "values": [
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975
+   ]
+  },
+  {
+   "case": "N20 launcher items wrong",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-diar-direct-ctc-native b: the launcher check counted 5206 items, the cut set has 5207",
+    "dicow-lsmix-2-diar-direct-ctc-native b: the launcher mini decode failed or was not the official one"
+   ],
+   "values": [
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974,
+    3.0885232321710974
+   ]
+  },
+  {
+   "case": "N21 even count, launcher claims a decode",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-oracle-ctc-native a: the launcher record of an even count claims a decode"
+   ],
+   "values": [
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975
+   ]
+  },
+  {
+   "case": "N22 re-scored, single-process value differs from the record",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-ami-sdm-oracle-ctc-native b: the last batch differs and was not re-scored"
+   ],
+   "values": [
+    14.430041724617523,
+    14.430041724617523,
+    14.434492350486787,
+    null
+   ]
+  },
+  {
+   "case": "N23 record official_tree with a trailing slash",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-oracle-ctc-native a: the record names another commit, environment or tree"
+   ],
+   "values": [
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975
+   ]
+  },
+  {
+   "case": "N24 driver record of a failed-oom attempt relabelled passed (AMI SDM DiariZen, no decode record)",
+   "run": "dicow-ami-sdm-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-ami-sdm-diar-direct-ctc-native a: missing evidence/inputs/dicow-official-full-dicow-ami-sdm-diar-direct-ctc-native.json",
+    "dicow-ami-sdm-diar-direct-ctc-native a: missing evidence/inputs/dicow-official-tree-condition-a-dicow-ami-sdm-diar-direct-ctc-native.json",
+    "dicow-ami-sdm-diar-direct-ctc-native a: missing evidence/inputs/dicow-launcher-batch-dicow-ami-sdm-diar-direct-ctc-native.json",
+    "dicow-ami-sdm-diar-direct-ctc-native b: missing evidence/inputs/dicow-official-full-b-dicow-ami-sdm-diar-direct-ctc-native.json"
+   ],
+   "values": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "case": "N25 tree record of another commit but blob count kept",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-oracle-ctc-native a: the decode ran in another environment, interpreter, tree or commit"
+   ],
+   "values": [
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975
+   ]
+  },
+  {
+   "case": "N26 record tcpWER rounded (1e-6 off main.py)",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-oracle-ctc-native a: tcpWER differs between main.py's metrics, the tree record, the record and errors/length"
+   ],
+   "values": [
+    2.1443642803674976,
+    2.1443632803674975,
+    2.1443642803674976,
+    2.1443632803674975
+   ]
+  },
+  {
+   "case": "N27 launcher record of another run copied in",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-lsmix-2-oracle-ctc-native a: no passed launcher check by the current tools/dicow_launcher_batch.py",
+    "dicow-lsmix-2-oracle-ctc-native a: the launcher check counted 2620 items, the cut set has 5240"
+   ],
+   "values": [
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975,
+    2.1443632803674975
+   ]
+  }
+ ],
+ "behaving": 27,
+ "total": 29
+}
