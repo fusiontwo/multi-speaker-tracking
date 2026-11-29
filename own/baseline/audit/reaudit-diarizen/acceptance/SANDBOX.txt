@@ -1,0 +1,9 @@
+tools/acceptance_test.py was run by the DiariZen re-auditor in a sandbox, because it writes evidence/inputs/acceptance-test-<time>.json
+and runs tools/results.py --model M (which rewrites evidence/*.csv, master_evaluation.csv, official_protocol_manifest.json, REPORT.md).
+Sandbox: git clone --shared --no-checkout /home/yereum/proj/multi-speaker <scratch>/repo (alternates to the real object store, read
+only), checkout of the current branch, then rsync of the real working tree own/baseline (uncommitted changes included, .artifacts and
+audit/reaudit-dixtral/sandbox excluded; diff -rq empty), .artifacts symlinked to the real /home/yereum/speech-official-XyMSS1
+(read: outputs, data, models, envs). Run 2026-11-29 13:19:55-13:22:49 KST: cd <scratch>/repo/own/baseline && TMPDIR=<scratch>/tmp
+GIT_OPTIONAL_LOCKS=0 OMP_NUM_THREADS=2 nice -n 10 python3 tools/acceptance_test.py. No GPU, no lease. real_before.txt / real_after.txt:
+SHA-256 of the real master table, manifest, frozen file, REAUDIT.json, REPORT.md, evidence/*.csv and the evidence/inputs listing,
+identical before and after.

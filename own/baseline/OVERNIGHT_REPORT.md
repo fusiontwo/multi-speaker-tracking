@@ -7,15 +7,15 @@ changes, data and scorer) is in `audit/EVIDENCE_BY_MODEL.md`.
 ## Status (generated)
 
 <!-- generated:start -->
-_Generated 2026-11-29 03:36 KST by `python3 tools/morning_report.py` from master_evaluation.csv, evidence/free-scope-20261128.csv, evidence/status-levels-by-model.csv, audit/REAUDIT.json, research_baseline/BASELINES_FROZEN.json and the GPU queue logs._
+_Generated 2026-11-29 13:37 KST by `python3 tools/morning_report.py` from master_evaluation.csv, evidence/free-scope-20261128.csv, evidence/status-levels-by-model.csv, audit/REAUDIT.json, research_baseline/BASELINES_FROZEN.json and the GPU queue logs._
 
-**Strict PASS: 11 / 149 conditions; 11 / 81 in the zero-cost official scope.** **BASELINE READY: 2 model(s)**: pyannote Community-1, Dixtral.
+**Strict PASS: 20 / 149 conditions; 20 / 81 in the zero-cost official scope.** **BASELINE READY: 3 model(s)**: pyannote Community-1, Dixtral, DiariZen s80-md / v2.
 
 | model | READY | approval basis (computed) | re-audit | frozen | PASS | PROVISIONAL | MISMATCH | other non-pass |
 |---|---|---|---|---|---:|---:|---:|---|
 | pyannote Community-1 | **yes** | approved scope 6 conditions: 6 PASS; independent re-audit: VERIFIED | VERIFIED 2026-11-29 02:21 | ready | 6 | 0 | 1 | BLOCKED_ACCESS 4, PROTOCOL_UNVERIFIED 1 |
 | Dixtral | **yes** | approved scope 3 conditions: 3 PASS; independent re-audit: VERIFIED | VERIFIED 2026-11-29 02:28 | ready | 3 | 0 | 2 | BLOCKED_ACCESS 1, BLOCKED_ASSET 3, PROTOCOL_UNVERIFIED 1 |
-| DiariZen s80-md / v2 | no | approved scope 10 conditions: 1 PASS, 9 PROVISIONAL; independent re-audit: pending | –  | – | 1 | 9 | 2 | BLOCKED_ACCESS 2, PROTOCOL_UNVERIFIED 2 |
+| DiariZen s80-md / v2 | **yes** | approved scope 10 conditions: 10 PASS; independent re-audit: VERIFIED | VERIFIED 2026-11-29 13:13 | ready | 10 | 0 | 2 | BLOCKED_ACCESS 2, PROTOCOL_UNVERIFIED 2 |
 | DiCoW v3.3 | no | approved scope 8 conditions: 1 PASS, 7 PROVISIONAL; independent re-audit: pending | –  | – | 1 | 14 | 0 | NOT_STARTED 2, PARTIAL 3 |
 | Nemotron 3 | no | approved scope 8 conditions: 4 MISMATCH, 4 PROVISIONAL; independent re-audit: pending | –  | – | 0 | 11 | 9 | BLOCKED_ACCESS 8, PROTOCOL_UNVERIFIED 4 |
 | LS-EEND | no | approved scope 0 conditions: none; independent re-audit: pending; scope problems: no approved scope | –  | – | 0 | 0 | 4 | BLOCKED_ACCESS 5, BLOCKED_ASSET 8 |
@@ -128,19 +128,19 @@ _Generated 2026-11-29 03:36 KST by `python3 tools/morning_report.py` from master
 | lseend | AMI test | mixed headsets, 8 kHz, oracle  | DER_percent | 16.66 | 17.597 | 17.597 | 0.937 | 0.937 | MISMATCH |
 | lseend | AMI dev | mixed headsets, 8 kHz, oracle  | DER_percent | 16.74 | 17.922 | 17.922 | 1.182 | 1.182 | MISMATCH |
 | diarizen | AMI SDM | WavLM Large 80%, 16 s, 2-speak | DER_percent | 14.0 | 13.987 | 13.987 | -0.013 | -0.013 | PASS |
-| diarizen | AMI SDM | WavLM Large 80%, 16 s, 4-speak | DER_percent | 13.9 | 13.921 | 13.921 | 0.021 | 0.021 | PROVISIONAL |
-| diarizen | AliMeeting test | WavLM Large 80%, 16 s, 2-speak | DER_percent | 12.5 | 12.485 | 12.485 | -0.015 | -0.015 | PROVISIONAL |
-| diarizen | AliMeeting test | WavLM Large 80%, 16 s, 4-speak | DER_percent | 10.8 | 10.745 | 10.745 | -0.055 | -0.055 | PROVISIONAL |
+| diarizen | AMI SDM | WavLM Large 80%, 16 s, 4-speak | DER_percent | 13.9 | 13.921 | 13.921 | 0.021 | 0.021 | PASS |
+| diarizen | AliMeeting test | WavLM Large 80%, 16 s, 2-speak | DER_percent | 12.5 | 12.485 | 12.485 | -0.015 | -0.015 | PASS |
+| diarizen | AliMeeting test | WavLM Large 80%, 16 s, 4-speak | DER_percent | 10.8 | 10.745 | 10.745 | -0.055 | -0.055 | PASS |
 | diarizen | AISHELL-4 test | WavLM Large 80%, 16 s, 2-speak | DER_percent | 9.8 | 9.824 | 9.984 | 0.024 | 0.184 | MISMATCH |
 | diarizen | AISHELL-4 test | WavLM Large 80%, 16 s, 4-speak | DER_percent | 10.1 | 10.011 | 9.906 | -0.089 | -0.194 | MISMATCH |
-| diarizen | NOTSOFAR-1 SC | WavLM Large 80%, 16 s, 2-speak | DER_percent | 17.9 | 17.888 | 17.888 | -0.012 | -0.012 | PROVISIONAL |
-| diarizen | NOTSOFAR-1 SC | WavLM Large 80%, 16 s, 4-speak | DER_percent | 16.7 | 16.729 | 16.731 | 0.029 | 0.031 | PROVISIONAL |
-| diarizen | MSDWild few.val | WavLM Large 80%, 16 s, 2-speak | DER_percent | 15.6 | 15.580 | 15.580 | -0.020 | -0.020 | PROVISIONAL |
-| diarizen | MSDWild few.val | WavLM Large 80%, 16 s, 4-speak | DER_percent | 15.8 | 15.749 | 15.749 | -0.051 | -0.051 | PROVISIONAL |
+| diarizen | NOTSOFAR-1 SC | WavLM Large 80%, 16 s, 2-speak | DER_percent | 17.9 | 17.888 | 17.888 | -0.012 | -0.012 | PASS |
+| diarizen | NOTSOFAR-1 SC | WavLM Large 80%, 16 s, 4-speak | DER_percent | 16.7 | 16.728 | 16.728 | 0.028 | 0.028 | PASS |
+| diarizen | MSDWild few.val | WavLM Large 80%, 16 s, 2-speak | DER_percent | 15.6 | 15.580 | 15.580 | -0.020 | -0.020 | PASS |
+| diarizen | MSDWild few.val | WavLM Large 80%, 16 s, 4-speak | DER_percent | 15.8 | 15.749 | 15.749 | -0.051 | -0.051 | PASS |
 | diarizen | RAMC test | WavLM Large 80%, 16 s, 2-speak | DER_percent | 11.0 | 11.516 | 11.516 | 0.516 | 0.516 | PROTOCOL_UNVERIFIED |
 | diarizen | RAMC test | WavLM Large 80%, 16 s, 4-speak | DER_percent | 11.0 | 11.474 | 11.474 | 0.474 | 0.474 | PROTOCOL_UNVERIFIED |
-| diarizen | VoxConverse v0.3 test | WavLM Large 80%, 16 s, 2-speak | DER_percent | 9.2 | 9.187 | 9.187 | -0.013 | -0.013 | PROVISIONAL |
-| diarizen | VoxConverse v0.3 test | WavLM Large 80%, 16 s, 4-speak | DER_percent | 9.1 | 9.162 | 9.162 | 0.062 | 0.062 | PROVISIONAL |
+| diarizen | VoxConverse v0.3 test | WavLM Large 80%, 16 s, 2-speak | DER_percent | 9.2 | 9.187 | 9.187 | -0.013 | -0.013 | PASS |
+| diarizen | VoxConverse v0.3 test | WavLM Large 80%, 16 s, 4-speak | DER_percent | 9.1 | 9.162 | 9.162 | 0.062 | 0.062 | PASS |
 | spatex | LibriSpeech test-clean, 500  | 4ch fixed | reference_scale_ | 12.9 | 13.213 | 13.213 | 0.313 | 0.313 | BLOCKED_ASSET |
 | spatex | LibriSpeech test-clean, 500  | 4ch fixed | delta_IPD_mean | 0.614 | 0.613 | 0.613 | -0.001 | -0.001 | BLOCKED_ASSET |
 | spatex | LibriSpeech test-clean, 500  | 4ch fixed | delta_ITD_gccpha | 5.0 | 4.583 | 4.625 | -0.417 | -0.375 | BLOCKED_ASSET |
@@ -209,8 +209,8 @@ _Generated 2026-11-29 03:36 KST by `python3 tools/morning_report.py` from master
 | remediation-gpu-followup.log | dixtral launcher control | 11-28 23:33 | 11-29 01:59 | 2.44 | 0 |
 | remediation-gpu-queue.log | nemotron representatives and card equivalence | 11-28 23:58 | 11-29 00:06 | 0.12 | 0 |
 | remediation-gpu-queue.log | nemotron card runs | 11-29 00:06 | 11-29 01:05 | 0.99 | 0 |
-| remediation-gpu-queue.log | spatex table default-batch cuda 1_4ch_fixed | 11-29 01:05 | running | 2.52 | – |
-| remediation-gpu-rest.log | diarizen batch 32 | 11-29 01:06 | running | 2.52 | – |
+| remediation-gpu-queue.log | spatex table default-batch cuda 1_4ch_fixed | 11-29 01:05 | 11-29 01:06 | 0.00 | stopped |
+| remediation-gpu-rest.log | diarizen batch 32 | 11-29 01:06 | 11-29 11:49 | 10.72 | interrupted |
 | remediation-gpu-followup.log | nemotron allocator smoke cu13 (repeat after the swap guard) | 11-29 01:59 | 11-29 01:59 | 0.00 | 1 |
 | remediation-gpu-followup.log | tables | 11-29 01:59 | 11-29 02:00 | 0.02 | 0 |
 | remediation-gpu-followup2.log | dixtral data-path records | 11-29 01:59 | 11-29 01:59 | 0.00 | 0 |
@@ -218,6 +218,9 @@ _Generated 2026-11-29 03:36 KST by `python3 tools/morning_report.py` from master
 | remediation-gpu-followup2.log | dixtral new-inference check | 11-29 02:01 | 11-29 02:01 | 0.01 | 0 |
 | remediation-gpu-followup2.log | dicow official a lsmix-1 oracle | 11-29 02:01 | 11-29 02:37 | 0.60 | 0 |
 | remediation-gpu-followup2.log | tables | 11-29 02:37 | 11-29 02:38 | 0.02 | 0 |
+| remediation-gpu-rest.log | diarizen batch 32 | 11-29 11:49 | 11-29 11:49 | 0.00 | 1 |
+| remediation-gpu-rest.log | dicow official a dicow-ami-sdm-oracle-ctc-native | 11-29 11:49 | 11-29 11:51 | 0.04 | stopped |
+| remediation-gpu-rest.log | diarizen batch 32 | 11-29 11:51 | running | 1.76 | – |
 <!-- generated:end -->
 
 ## BASELINE READY approvals and their evidence
@@ -248,9 +251,9 @@ _Generated 2026-11-29 03:36 KST by `python3 tools/morning_report.py` from master
 | model | stage now (03:00) | next step | blocker / user action |
 |---|---|---|---|
 | DiariZen s80-md + v2 (approved together) | batch 32 (config.toml, no override) in A and B: s80-md AMI SDM 13.987 / 13.987 Strict PASS; 17 runs left (about 6 GPU-h measured) | when all 20 are done: re-run the new-inference check for community, dixtral and diarizen (regression), then audit phase 2, reuse, freeze, acceptance | none (independent audit phase 1 running: protocol, checkpoints, reference provenance) |
-| DiCoW v3.3 | official tree, LibriSpeechMix-1 oracle: installation a 1.6963 (paper 1.7), installation b decoding; the other oracle conditions follow DiariZen; then the official segment-driver conditions | about 34 GPU-h in total | none; READY needs all 8 approved conditions in A and B (after tonight) |
+| DiCoW v3.3 | official tree: LibriSpeechMix-1 oracle **Strict PASS**, A = B = 1.6963 (paper 1.7), one official process each, 2620/2620; the other oracle conditions follow DiariZen, then the launcher one-batch check (`recipes/remediation_gpu_followup4.sh`), then the official segment-driver conditions (`recipes/remediation_gpu_followup3.sh`) | about 34 GPU-h in total | none; READY needs all 8 approved conditions in A and B (after tonight) |
 | Nemotron 3 | NOTSOFAR-1 SC card command, both stacks: MISMATCH on speaker counting (DER inside) | the AMI SDM / AliMeeting Far card runs (unified memory) | **BLOCKED (resource)**: the swap-growth guard stopped the cu13 allocator smoke test twice. Cause measured: idle desktop apps already in swap, swappiness 60 (PROTOCOL.md 02:45). **User action (root)**: `sudo sysctl -w vm.swappiness=10`, then `systemctl --user start strict-remediation-followup` (about 2 GPU-h), then `sudo sysctl -w vm.swappiness=60` |
-| LS-EEND | MISMATCH with the official `metrics.py` (21.213 / 21.568 / 17.597 against 20.76 / 20.97 / 16.66) | – | first unverifiable stage: the 8 kHz conversion. No official source specifies it (README:38 points to the EEND CALLHOME recipe, which simulates at 8 kHz and does not resample); the closest SoX variant still misses (21.130 / 21.287). `audit/lseend-divergence/REPORT.md`; **user action**: send the drafted author questions (`research_baseline/AUTHOR_REQUESTS.md`, LS-EEND) |
+| LS-EEND | MISMATCH with the official `metrics.py` (21.213 / 21.568 / 17.597 against 20.76 / 20.97 / 16.66) | – | first unverifiable stage: the 8 kHz conversion. That it causes the gap is an **unverified hypothesis**, not a confirmed cause: changing it alone moves the score by -0.08/-0.28, the same order as the gap, but no tested variant closes it. No official source specifies it (README:38 points to the EEND CALLHOME recipe, which simulates at 8 kHz and does not resample); the closest SoX variant still misses (21.130 / 21.287). `audit/lseend-divergence/REPORT.md`; **user action**: send the drafted author questions (`research_baseline/AUTHOR_REQUESTS.md`, LS-EEND) |
 | SPATEX | independent reproduction only (4ch fixed 13.213, 2–8 matched 14.414 against 12.9 / 14.23) | – | **BLOCKED (asset)**: the authors' test sets `data/Testset/seg_2s/*` are unpublished; upstream HEAD is still the pinned 9d0cd2d5 (checked 02:50). **User action**: send the drafted request |
 | PhaseCoder | released 6M encoder: checkpoint and loader verified | – | **BLOCKED (asset)**: RSL2019/LOCATA evaluation lists, speech-frame rule, azimuth convention and the 1.5M checkpoint are unpublished; upstream HEAD is still the pinned 7db2e47 (checked 02:50). The Gemma-based Audio LLM is not released. **User action**: send the drafted request |
 <!-- stage:end -->
@@ -278,7 +281,47 @@ verifier changes), 2220b21d0 (Dixtral READY).
   conditions about 17 h; Nemotron about 2 h once unblocked. About 42 GPU-h in total, all chained in the queues
   (`strict-remediation-rest`, `strict-remediation-followup3`).
 
+## Reboot of 2026-11-29 11:41 / 11:45 (facts and inference kept apart)
+- Fact: the long boot (since 11-27 11:12) ends at 11:40:50 without a clean shutdown and without any OOM, panic or watchdog message
+  in the journal. Its last events: the wired interface `eno1` came up at 11:40:45 (Tailscale "link change"), and gsd-sharing
+  failed to stop a unit ("Timeout was reached"; the user systemd manager had stopped answering since about 03:30).
+- Fact: a short boot followed, 11:41:49–11:42:22, ending with a session logout; the current boot began at 11:45:21.
+- Inference, not proven: a manual reset or power cycle rather than an out-of-memory panic (no OOM record, MemAvailable over 40 GiB all
+  night).
+- Effects:
+  - 15 boot-enabled job units restarted excluded work (stopped at 11:48);
+  - partial RAM-backed folders were re-linked to their verified disk copies (12:00), the Dixtral pinned venvs included;
+  - one DiariZen output was damaged by the power loss: the folder is kept as
+    `outputs/diarizen-v2-independent-b32-voxconverse.interrupted-reboot-20261129-1140`, and the condition re-runs from nothing;
+  - the acceptance test after recovery: 190/202, 0 approved-scope failures (Community-1 and Dixtral intact).
+
+## Memory and swap (Nemotron), measured 12:00
+- `free -h`: 60 GiB RAM, 42 GiB available, 53 GiB buff/cache, 11 GiB shared (/dev/shm data); swap 8 GiB file, 1.9 GiB used.
+- `swapon --show`: /swap.img 8G, 1.9G used. `vm.swappiness` = 60.
+- `vmstat 1 10`: si = so = 0 after the first second. /proc/vmstat: pswpin 0, pswpout 497,917 since boot. Cold pages were pushed out
+  early and never read back: swap use, not memory shortage.
+- The failed guard (`evidence/inputs/nemotron-managed-allocator-smoke-cu13.json`, oversubscribed phase): in 8.1 s the 18 GiB
+  stress working set moved 11.9/17.8 GiB over PCIe and MemAvailable fell 47 -> 34 GiB. Reclaim swapped out 1.56 GiB (pswpout
+  408,129; swap-in 17 MB), above the 1 GiB swap-growth guard; the 6 GiB MemAvailable guard was never near.
+- Attempt registered (PROTOCOL.md 12:10): release the 23.8 GiB of clean page cache of our own files right before the smoke test
+  (user level), guard unchanged. If it trips again, the root commands are `sudo sysctl -w vm.swappiness=10` and/or
+  `sync; echo 1 | sudo tee /proc/sys/vm/drop_caches` before the chain, then `sudo sysctl -w vm.swappiness=60`.
+  - Risk: none to data. Lower swappiness only makes the kernel drop page cache before swapping. Do not use `swapoff`: with
+    vm.panic_on_oom=1 it removes the buffer before a panic reboot.
+
+## Boot-enabled units that run excluded or non-official work (exact list)
+- ArrayDPS (10): official-speech@array-{independent,inputs,primary,remaining-independent,remaining-primary,score-independent,score-primary,score-remaining-independent,score-remaining-primary,verified-input-links}.service
+- MOSS (6): official-speech@moss-{aishell-independent,aishell-primary,ali-independent,ali-primary,independent,podcast-inputs}.service
+- DiCoW on the modified trees (9): official-speech@dicow-{aligned-mixtures-primary,all-independent,ami-independent,ami-primary,lsmix1-independent,meetings-primary,mixture-masks-independent,mixtures-primary,noisy-primary}.service
+- Command (not run; your setting):
+  `systemctl --user disable official-speech@array-{independent,inputs,primary,remaining-independent,remaining-primary,score-independent,score-primary,score-remaining-independent,score-remaining-primary,verified-input-links}.service official-speech@moss-{aishell-independent,aishell-primary,ali-independent,ali-primary,independent,podcast-inputs}.service official-speech@dicow-{aligned-mixtures-primary,all-independent,ami-independent,ami-primary,lsmix1-independent,meetings-primary,mixture-masks-independent,mixtures-primary,noisy-primary}.service`
+- Also from the pre-audit pipeline, not excluded by you but superseded: diarizen-nsf-independent (batch 4), nemo-* (max_batch_dur
+  3000), dixtral-primary/independent (QA). The official queues run as `strict-remediation-*` units, which are not boot-enabled.
+
 ## Minimal user actions
+0. Note: from about 03:30 the user systemd manager stopped answering `systemctl --user` (it is alive and its units keep running;
+   no error in its journal). Work started after that runs as detached processes (`setsid`). A logout or reboot clears it; nothing
+   is required from you for the queues.
 1. Nemotron: lower swappiness with root as above, then start the unit.
 2. Author requests (LS-EEND, SPATEX, PhaseCoder, RAMC reference for Community-1 / DiariZen): drafts in `research_baseline/AUTHOR_REQUESTS.md`, not sent.
 3. Ego4D licence keys (Community-1 Ego4D dev).

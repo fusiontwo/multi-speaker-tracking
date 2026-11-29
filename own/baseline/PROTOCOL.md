@@ -370,3 +370,63 @@ Cause of the Nemotron guard stops, measured 2026-11-29 02:45 (no change to the g
 - User-level options are exhausted. Fix, needs root: lower swappiness for the duration of the chain
   (`sudo sysctl -w vm.swappiness=10`, then `sudo sysctl -w vm.swappiness=60`; no data risk; reverts on reboot anyway). Afterwards
   `systemctl --user start strict-remediation-followup` re-runs the gated chain unchanged.
+
+Implementation of the 00:08 DiCoW launcher check: `tools/dicow_launcher_batch.py` (queued by `recipes/remediation_gpu_followup4.sh` after the oracle decodes).
+
+## Registered 2026-11-29 12:10 KST: Nemotron allocator smoke test, one attempt after the reboot (guard and batches unchanged)
+
+Facts from the failed record (`evidence/inputs/nemotron-managed-allocator-smoke-cu13.json`, oversubscribed phase):
+- the 18 GiB stress working set moved 11.9 / 17.8 GiB over PCIe in 8.1 s;
+- MemAvailable fell from 47 to 34 GiB;
+- reclaim swapped out 1.56 GiB of idle pages (pswpout 408,129; swap-in only 17 MB), which trips the 1 GiB swap-growth guard.
+MemAvailable never came near its 6 GiB guard, so this is burst reclaim of cold pages, not memory shortage.
+
+After the 11:45 reboot (`free`, `vmstat`, /proc/vmstat at 12:00):
+- swap 1.9 GiB used with zero swap-in;
+- MemAvailable 44.8 GiB, page cache 54 GiB, of which 23.8 GiB are clean pages of this project's own data files (mincore).
+New basis for one attempt: release those clean pages with posix_fadvise(DONTNEED) immediately before the smoke test (user level;
+no setting changed, nothing swapped), so the burst can be served from free memory. If the swap-growth guard stops it again, the
+route stays BLOCKED, and the remaining remedy needs root: `sudo sysctl -w vm.swappiness=10` and/or
+`sync; echo 1 | sudo tee /proc/sys/vm/drop_caches` before the chain, then `sudo sysctl -w vm.swappiness=60`.
+
+## Registered 2026-11-29 12:22 KST, before the runs: page-cache release in the Nemotron chain, DiariZen new-inference path, GPU order
+- Implementation of the 12:10 attempt: `tools/release_own_page_cache.py` calls posix_fadvise(POSIX_FADV_DONTNEED) on every
+  regular file under `.artifacts` (its symlinked data folders included); it skips tmpfs files and files changed in the last
+  10 minutes, and records /proc/meminfo before and after. It runs inside both GPU leases right before
+  `tools/nemo_managed.py smoke cu13` (`recipes/priority_chain_20261129.sh`). One attempt; if a guard stops it, Nemotron's
+  unified-memory conditions stay BLOCKED (resource) and the chain goes on.
+- If the smoke test passes, the release is repeated before each step of the unchanged unified-memory chain of
+  `recipes/remediation_gpu_followup.sh` (control-managed, feature equivalence, representatives, card runs). It changes no
+  input, setting, batch or guard; only where the kernel finds free pages. Order: the approved scope (AMI SDM, AliMeeting Far,
+  cu13 then cu12) first, then AMI headset mix and AliMeeting Near.
+- DiariZen new-inference check: the scored measurement is now the release batch 32, so `tools/fresh_sample_check.py diarizen`
+  runs that path (recipes/ami.py without `--diarizen-batch`, both leases, `expandable_segments`, OMP_NUM_THREADS=1, as
+  `recipes/remediation_diarizen_batch32.sh`) on AMI SDM EN2002b for both checkpoints and requires byte-identical RTTMs with
+  `outputs/diarizen{,-v2}-b32-sdm/EN2002b.rttm`. The batch-4 comparison is history. Because the tool changed, the Community-1
+  and Dixtral checks are re-run with it (their earlier records become stale by design).
+- GPU order (user, "PRIORITY OVERRIDE", shortest completion first): DiariZen v2 VoxConverse B, smoke test, new-inference check,
+  Nemotron chain (only if the smoke test passed), then DiCoW.
+
+## Registered 2026-11-29 12:46 KST, before the runs: DiCoW queue order and restart safety (no criterion changed)
+- `recipes/dicow_official_queue_20261129.sh` replaces the DiCoW part of `remediation_gpu_queue_rest.sh` and the waiting
+  follow-up queues 3 and 4. Same tools and commands, A and B each decode the whole condition, each segment-condition decode reads
+  its own installation's driver cut set. Order, shortest completion first (estimates in `evidence/dicow-gpu-hours-20261129.md`):
+  LSMix-1 DiariZen segments, LSMix-2 oracle, AMI SDM oracle (+ launcher), LSMix-2 DiariZen, AMI IHM-mix oracle (+ launcher),
+  AMI SDM DiariZen, AMI IHM-mix DiariZen. Tables are rebuilt after each condition.
+- A driver or launcher step is not repeated when its passed record, written by the current version of its tool, exists (and,
+  for a driver, its cut set still has the recorded SHA-256). A repeated DiariZen driver on the GPU is not bitwise repeatable and
+  would invalidate decodes that already read the earlier cut set.
+- Open point for the DiCoW approval, not resolved here: the DiariZen-segment conditions of AMI SDM, LSMix-1 and LSMix-2 have an
+  odd speaker-item count, so the 8-process last-batch difference of the 00:08 registration applies to them as well;
+  `tools/dicow_launcher_batch.py` covers oracle conditions only. To be registered and run before DiCoW can be approved.
+
+Outcome, 2026-11-29 13:01 (Nemotron cu13 allocator smoke test, the one attempt registered at 12:10/12:22): FAILED, stopped by the
+swap-growth guard again; the unified-memory route stays BLOCKED (resource), the guard is unchanged and the test is not repeated.
+- Facts: `tools/release_own_page_cache.py` (evidence/inputs/nemotron-page-cache-release-20261129-1300-smoke.json) raised MemFree
+  from 1.08 to 33.54 GiB (page cache 49.6 -> 17.0 GiB) 9 s before the test. The oversubscribed phase then swapped out
+  501,747 pages (~1.9 GiB; swap-in 19,156 pages) in 4.1 s, swap growth 1.73 GiB > 1.0 GiB, while MemAvailable stayed >= 38.55 GiB
+  (evidence/inputs/nemotron-managed-allocator-smoke-cu13-20261129-1300.json). The default and managed phases passed their runs.
+- So the 12:10 basis (burst reclaim of page cache) is refuted: the swap-out happens with 33 GiB free. No cgroup memory limit
+  applies (memory.high/max = max on the whole path), one NUMA node, zone_reclaim_mode 0.
+- Hypothesis, not verified: the reclaim is triggered by the UVM driver's own host allocations during GPU eviction (allocation
+  flags / direct reclaim), independent of global free memory. Remaining remedies need root (user decision).

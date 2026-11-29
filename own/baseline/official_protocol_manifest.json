@@ -8916,7 +8916,7 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json"
       ],
-      "dataset_verification": "measured_not_independently_verified",
+      "dataset_verification": "verified_independent_audit",
       "protocol_verification": "verified",
       "command_files": [
         ".artifacts/outputs/diarizen-b32-sdm/command.json",
@@ -8988,11 +8988,11 @@
         "locks/ami-audio.json",
         "locks/ami-annotations.json"
       ],
-      "dataset_verification": "verified_source_roster",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/diarizen-v2-independent-sdm/command.json",
-        ".artifacts/outputs/diarizen-v2-sdm/command.json"
+        ".artifacts/outputs/diarizen-v2-b32-sdm/command.json",
+        ".artifacts/outputs/diarizen-v2-independent-b32-sdm/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 4-speaker overlap",
@@ -9005,28 +9005,24 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2/blob/027b3e221b9d81dce2be794084f1dbd3ba2da403/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-v2-sdm/command.json": {
-            "sha256": "a303895dccb5ebd366f47a4beb3247a5a0b4df16c75c73f6a24fff53a43a1667",
+          ".artifacts/outputs/diarizen-v2-b32-sdm/command.json": {
+            "sha256": "e95e7ba0b2e052d73c57504330b7239e84f6eb50d6d2389597440fbaa7cbc80c",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "sdm",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-sdm",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-sdm"
             ]
           },
-          ".artifacts/outputs/diarizen-v2-independent-sdm/command.json": {
-            "sha256": "d4ceb78abfe5a2ece7717a518b301bb7609fa8100c2183fd39cb24bca81fac52",
+          ".artifacts/outputs/diarizen-v2-independent-b32-sdm/command.json": {
+            "sha256": "a11dbd7ca91bb4549093749408796d24a976fbe14bcb4427f979754d99c513f6",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
-              "/home/yereum/proj/multi-speaker/own/baseline/recipes/ami.py",
+              "recipes/ami.py",
               "diarizen-v2",
               "sdm",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-sdm",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-sdm"
             ]
           }
         }
@@ -9036,13 +9032,13 @@
         "locks/ami-annotations.json": "e275a4ae4b726c3e00709222ed8d4ee0541e68e4dcf101c4bcd670f687e40239"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-v2-sdm",
-        ".artifacts/outputs/diarizen-v2-independent-sdm"
+        ".artifacts/outputs/diarizen-v2-b32-sdm",
+        ".artifacts/outputs/diarizen-v2-independent-b32-sdm"
       ],
       "protocol_notes": [
-        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+        "Official setting (config.toml batch 32, no override), whole condition: installation a 13.920709056908523 (diarizen-v2-b32-sdm), installation b 13.920709056908523 (diarizen-v2-independent-b32-sdm). Batch-4 measurement, history only (not the official setting): A 13.92123324912831, B 13.92123324912831 (diarizen-v2-sdm, diarizen-v2-independent-sdm)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9063,11 +9059,11 @@
       "dataset_evidence": [
         "evidence/inputs/diarizen-alimeeting-pair.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/diarizen-alimeeting/command.json",
-        ".artifacts/outputs/diarizen-independent-alimeeting/command.json"
+        ".artifacts/outputs/diarizen-b32-alimeeting/command.json",
+        ".artifacts/outputs/diarizen-independent-b32-alimeeting/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 2-speaker overlap",
@@ -9080,28 +9076,24 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md/blob/6285693ddd5b38e8229acb93f864f3d04a82bee1/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-alimeeting/command.json": {
-            "sha256": "6d1b0baede6d18eb1a96bc0d4852694f8acfef31b6d9cd0b8b1b83820e7a5ed4",
+          ".artifacts/outputs/diarizen-b32-alimeeting/command.json": {
+            "sha256": "d3864dc6ab3b945df5bdde3fd137bc6ae2917d53eae046ab2260909f418e6f45",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
               "recipes/ami.py",
               "diarizen",
               "alimeeting",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-alimeeting",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-alimeeting"
             ]
           },
-          ".artifacts/outputs/diarizen-independent-alimeeting/command.json": {
-            "sha256": "a4e6aee8887bc458a8eb736d346851ed955d2a0e09eb3a48db51575487dfcfeb",
+          ".artifacts/outputs/diarizen-independent-b32-alimeeting/command.json": {
+            "sha256": "643c5c976cc45e612debb2c876a89cf69bd7cfd574abb02b0d8bcd62ee7eb583",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
               "recipes/ami.py",
               "diarizen",
               "alimeeting",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-alimeeting",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-alimeeting"
             ]
           }
         }
@@ -9110,13 +9102,13 @@
         "evidence/inputs/diarizen-alimeeting-pair.json": "be7d5ac1c3b493ff2d3fe4e8be041c51ef180b52a8add9b9f90888f1cb38ae78"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-alimeeting",
-        ".artifacts/outputs/diarizen-independent-alimeeting"
+        ".artifacts/outputs/diarizen-b32-alimeeting",
+        ".artifacts/outputs/diarizen-independent-b32-alimeeting"
       ],
       "protocol_notes": [
-        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+        "Official setting (config.toml batch 32, no override), whole condition: installation a 12.48544739855105 (diarizen-b32-alimeeting), installation b 12.48544739855105 (diarizen-independent-b32-alimeeting). Batch-4 measurement, history only (not the official setting): A 12.48544739855105, B 12.48544739855105 (diarizen-alimeeting, diarizen-independent-alimeeting)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9137,11 +9129,11 @@
       "dataset_evidence": [
         "evidence/inputs/diarizen-alimeeting-pair.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/diarizen-v2-alimeeting/command.json",
-        ".artifacts/outputs/diarizen-v2-independent-alimeeting/command.json"
+        ".artifacts/outputs/diarizen-v2-b32-alimeeting/command.json",
+        ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 4-speaker overlap",
@@ -9154,28 +9146,24 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2/blob/027b3e221b9d81dce2be794084f1dbd3ba2da403/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-v2-alimeeting/command.json": {
-            "sha256": "a8105552c749a6e29e3c10808684bbc6d13096d531c236a1a0f52535d20bd10d",
+          ".artifacts/outputs/diarizen-v2-b32-alimeeting/command.json": {
+            "sha256": "8dec03dd280192c170d6765f9b392545f29f3ce730ba284c612b65678228c601",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "alimeeting",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-alimeeting",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-alimeeting"
             ]
           },
-          ".artifacts/outputs/diarizen-v2-independent-alimeeting/command.json": {
-            "sha256": "da5aa56d35b56ef324fbd33f13d36ed978ea9d15fb99ffc17de9c8b7537c8507",
+          ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting/command.json": {
+            "sha256": "affd6264317d6d2fa25d3e9f5fe0bfd337d981e4c89b02be461d2528b3bf72f3",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "alimeeting",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-alimeeting",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-alimeeting"
             ]
           }
         }
@@ -9184,13 +9172,13 @@
         "evidence/inputs/diarizen-alimeeting-pair.json": "be7d5ac1c3b493ff2d3fe4e8be041c51ef180b52a8add9b9f90888f1cb38ae78"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-v2-alimeeting",
-        ".artifacts/outputs/diarizen-v2-independent-alimeeting"
+        ".artifacts/outputs/diarizen-v2-b32-alimeeting",
+        ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting"
       ],
       "protocol_notes": [
-        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+        "Official setting (config.toml batch 32, no override), whole condition: installation a 10.744949128895616 (diarizen-v2-b32-alimeeting), installation b 10.744949128895616 (diarizen-v2-independent-b32-alimeeting). Batch-4 measurement, history only (not the official setting): A 10.745007111829901, B 10.744991501039902 (diarizen-v2-alimeeting, diarizen-v2-independent-alimeeting)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9384,11 +9372,11 @@
         "locks/nsf-audio.json",
         "locks/nsf-forced.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified_post_hoc_disclosed",
       "command_files": [
-        ".artifacts/outputs/diarizen-independent-nsf/command.json",
-        ".artifacts/outputs/diarizen-nsf/command.json"
+        ".artifacts/outputs/diarizen-b32-nsf/command.json",
+        ".artifacts/outputs/diarizen-independent-b32-nsf/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 2-speaker overlap",
@@ -9401,28 +9389,24 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md/blob/6285693ddd5b38e8229acb93f864f3d04a82bee1/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-nsf/command.json": {
-            "sha256": "eaba3679b4c17d6080499c000b3055ee07fc13b09c7c16ded70465af1241378d",
+          ".artifacts/outputs/diarizen-b32-nsf/command.json": {
+            "sha256": "49f55884be4ae19d2b8f6dea422aa7753a5b485b3cca02fd845e23b8af7d9d1f",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
               "recipes/ami.py",
               "diarizen",
               "nsf",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-nsf",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-nsf"
             ]
           },
-          ".artifacts/outputs/diarizen-independent-nsf/command.json": {
-            "sha256": "86456418eab757792cde1f5b1fe8f2d8977c213cebf23e15aabbc0a6015447e6",
+          ".artifacts/outputs/diarizen-independent-b32-nsf/command.json": {
+            "sha256": "0911e977542c1b5f3293bae6ca8de07e62e24381a45a0f27347d3ad9052e5516",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
               "recipes/ami.py",
               "diarizen",
               "nsf",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-nsf",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-nsf"
             ]
           }
         }
@@ -9432,13 +9416,13 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-nsf",
-        ".artifacts/outputs/diarizen-independent-nsf"
+        ".artifacts/outputs/diarizen-b32-nsf",
+        ".artifacts/outputs/diarizen-independent-b32-nsf"
       ],
       "protocol_notes": [
-        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+        "Official setting (config.toml batch 32, no override), whole condition: installation a 17.88823739151747 (diarizen-b32-nsf), installation b 17.88823739151747 (diarizen-independent-b32-nsf). Batch-4 measurement, history only (not the official setting): A 17.88823739151747, B 17.88823739151747 (diarizen-nsf, diarizen-independent-nsf)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9460,11 +9444,11 @@
         "locks/nsf-audio.json",
         "locks/nsf-forced.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified_post_hoc_disclosed",
       "command_files": [
-        ".artifacts/outputs/diarizen-v2-independent-nsf/command.json",
-        ".artifacts/outputs/diarizen-v2-nsf/command.json"
+        ".artifacts/outputs/diarizen-v2-b32-nsf/command.json",
+        ".artifacts/outputs/diarizen-v2-independent-b32-nsf/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 4-speaker overlap",
@@ -9477,28 +9461,24 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2/blob/027b3e221b9d81dce2be794084f1dbd3ba2da403/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-v2-nsf/command.json": {
-            "sha256": "dc97a536b8c11827c371d86189024f7724edcca0700d898f17be56dfe38d3abb",
+          ".artifacts/outputs/diarizen-v2-b32-nsf/command.json": {
+            "sha256": "7f61bbbc54e69f3d3eb5582aae65461f4394f08c6cd84a1a4607b5db8238b344",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "nsf",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-nsf",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-nsf"
             ]
           },
-          ".artifacts/outputs/diarizen-v2-independent-nsf/command.json": {
-            "sha256": "cdffb2dfcb82282389645e0d8471240ec9456181f6e55e1f4b6f5b5a831184b8",
+          ".artifacts/outputs/diarizen-v2-independent-b32-nsf/command.json": {
+            "sha256": "063f05c8533de3ff17196a48d8d1ebf975035df50add061ee7a99c517ea6489e",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
-              "/home/yereum/proj/multi-speaker/own/baseline/recipes/ami.py",
+              "recipes/ami.py",
               "diarizen-v2",
               "nsf",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-nsf",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-nsf"
             ]
           }
         }
@@ -9508,13 +9488,13 @@
         "locks/nsf-forced.json": "0708c74254f997412d331f71aa1cc14e065bcf7b35d7c1e191b2150e2b8ed8d3"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-v2-nsf",
-        ".artifacts/outputs/diarizen-v2-independent-nsf"
+        ".artifacts/outputs/diarizen-v2-b32-nsf",
+        ".artifacts/outputs/diarizen-v2-independent-b32-nsf"
       ],
       "protocol_notes": [
-        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+        "Official setting (config.toml batch 32, no override), whole condition: installation a 16.72798709010869 (diarizen-v2-b32-nsf), installation b 16.72798709010869 (diarizen-v2-independent-b32-nsf). Batch-4 measurement, history only (not the official setting): A 16.72902258322031, B 16.730897628565653 (diarizen-v2-nsf, diarizen-v2-independent-nsf)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "RUNNING",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9537,11 +9517,11 @@
         "locks/msdwild-audio.json",
         "evidence/inputs/diarizen-native-minibatch-msdwild.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/diarizen-independent-msdwild/command.json",
-        ".artifacts/outputs/diarizen-msdwild/command.json"
+        ".artifacts/outputs/diarizen-b32-msdwild/command.json",
+        ".artifacts/outputs/diarizen-independent-b32-msdwild/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 2-speaker overlap",
@@ -9554,28 +9534,24 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md/blob/6285693ddd5b38e8229acb93f864f3d04a82bee1/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-msdwild/command.json": {
-            "sha256": "d03045a7779a849775185856fe3c09e04e7fec189ed7d7851c7baba0e889c24f",
+          ".artifacts/outputs/diarizen-b32-msdwild/command.json": {
+            "sha256": "0b2eea786d92c887aa3c483ec95445bfbdec147f2c3b553cf474a2ee09f00707",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
               "recipes/ami.py",
               "diarizen",
               "msdwild",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-msdwild",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-msdwild"
             ]
           },
-          ".artifacts/outputs/diarizen-independent-msdwild/command.json": {
-            "sha256": "9bd0db3b9ab0f9d715f339f9eacbc86a4afa11201dc0fbac0d76ddfef9847a7e",
+          ".artifacts/outputs/diarizen-independent-b32-msdwild/command.json": {
+            "sha256": "f66f11befe6a481ee1e528a3b7c1ccd8a0eda5e08a5eb4a3eefaa4e93ff08531",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
               "recipes/ami.py",
               "diarizen",
               "msdwild",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-msdwild",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-msdwild"
             ]
           }
         }
@@ -9586,13 +9562,13 @@
         "evidence/inputs/diarizen-native-minibatch-msdwild.json": "daec8838c674705466a08535a43b8d22b610b9155d4a3339614d9653071499f9"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-msdwild",
-        ".artifacts/outputs/diarizen-independent-msdwild"
+        ".artifacts/outputs/diarizen-b32-msdwild",
+        ".artifacts/outputs/diarizen-independent-b32-msdwild"
       ],
       "protocol_notes": [
-        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+        "Official setting (config.toml batch 32, no override), whole condition: installation a 15.58000259864665 (diarizen-b32-msdwild), installation b 15.58000259864665 (diarizen-independent-b32-msdwild). Batch-4 measurement, history only (not the official setting): A 15.58000259864665, B 15.58000259864665 (diarizen-msdwild, diarizen-independent-msdwild)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9615,11 +9591,11 @@
         "locks/msdwild-audio.json",
         "evidence/inputs/diarizen-native-minibatch-msdwild.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/diarizen-v2-independent-msdwild/command.json",
-        ".artifacts/outputs/diarizen-v2-msdwild/command.json"
+        ".artifacts/outputs/diarizen-v2-b32-msdwild/command.json",
+        ".artifacts/outputs/diarizen-v2-independent-b32-msdwild/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 4-speaker overlap",
@@ -9632,28 +9608,24 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2/blob/027b3e221b9d81dce2be794084f1dbd3ba2da403/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-v2-msdwild/command.json": {
-            "sha256": "17fbde15262235f8f056ab3e14616799e0196bc8bb1e372614d96bc529574877",
+          ".artifacts/outputs/diarizen-v2-b32-msdwild/command.json": {
+            "sha256": "d93c2a98045e0787acfd4af40ccd2950b57a1bb1b757fe80c2ddb0dc1b6cd32f",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "msdwild",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-msdwild",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-msdwild"
             ]
           },
-          ".artifacts/outputs/diarizen-v2-independent-msdwild/command.json": {
-            "sha256": "c2b17666138824c26579f35120f50fe6d1ea172a1939c30a24569e47f442afaf",
+          ".artifacts/outputs/diarizen-v2-independent-b32-msdwild/command.json": {
+            "sha256": "fc1f569d1a16aa4e050ecc886999ec8ac108fbef01dcb2914421691f47f018cd",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "msdwild",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-msdwild",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-msdwild"
             ]
           }
         }
@@ -9664,13 +9636,13 @@
         "evidence/inputs/diarizen-native-minibatch-msdwild.json": "daec8838c674705466a08535a43b8d22b610b9155d4a3339614d9653071499f9"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-v2-msdwild",
-        ".artifacts/outputs/diarizen-v2-independent-msdwild"
+        ".artifacts/outputs/diarizen-v2-b32-msdwild",
+        ".artifacts/outputs/diarizen-v2-independent-b32-msdwild"
       ],
       "protocol_notes": [
-        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+        "Official setting (config.toml batch 32, no override), whole condition: installation a 15.749212398288433 (diarizen-v2-b32-msdwild), installation b 15.749212398288433 (diarizen-v2-independent-b32-msdwild). Batch-4 measurement, history only (not the official setting): A 15.749212398288433, B 15.749212398288433 (diarizen-v2-msdwild, diarizen-v2-independent-msdwild)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -9948,11 +9920,11 @@
         "locks/voxconverse-audio.json",
         "locks/voxconverse-refs.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/diarizen-independent-voxconverse/command.json",
-        ".artifacts/outputs/diarizen-voxconverse/command.json"
+        ".artifacts/outputs/diarizen-b32-voxconverse/command.json",
+        ".artifacts/outputs/diarizen-independent-b32-voxconverse/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 2-speaker overlap",
@@ -9965,28 +9937,24 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md/blob/6285693ddd5b38e8229acb93f864f3d04a82bee1/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-voxconverse/command.json": {
-            "sha256": "3649b94255429d7ac384c4adc354ba2efd8c79f7af52172c69c5335a4b566e34",
+          ".artifacts/outputs/diarizen-b32-voxconverse/command.json": {
+            "sha256": "74c78699f84fd5465eb82d68ac9bdff33247dbeafd2930f78f87228f00d8e5af",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
               "recipes/ami.py",
               "diarizen",
               "voxconverse",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-voxconverse",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-voxconverse"
             ]
           },
-          ".artifacts/outputs/diarizen-independent-voxconverse/command.json": {
-            "sha256": "e7882fccbbb1b92b1d9f71504dafe48ae1f57f998cce9f10f25be8a1bf76d76d",
+          ".artifacts/outputs/diarizen-independent-b32-voxconverse/command.json": {
+            "sha256": "fd2fcacf49025a4b8b5cf1ca25711e61a8f9d012e3da4b12fc60dbf43ddd3424",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
               "recipes/ami.py",
               "diarizen",
               "voxconverse",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-voxconverse",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-voxconverse"
             ]
           }
         }
@@ -9996,13 +9964,13 @@
         "locks/voxconverse-refs.json": "9b21c2c21b6ab8c933b22dd7dede18b1287c3509427d84f1abf3efec05f33b6c"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-voxconverse",
-        ".artifacts/outputs/diarizen-independent-voxconverse"
+        ".artifacts/outputs/diarizen-b32-voxconverse",
+        ".artifacts/outputs/diarizen-independent-b32-voxconverse"
       ],
       "protocol_notes": [
-        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+        "Official setting (config.toml batch 32, no override), whole condition: installation a 9.187083435176307 (diarizen-b32-voxconverse), installation b 9.187083435176307 (diarizen-independent-b32-voxconverse). Batch-4 measurement, history only (not the official setting): A 9.187083435176307, B 9.187083435176307 (diarizen-voxconverse, diarizen-independent-voxconverse)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "PASS",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -10024,11 +9992,11 @@
         "locks/voxconverse-audio.json",
         "locks/voxconverse-refs.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
+      "dataset_verification": "verified_independent_audit",
+      "protocol_verification": "verified",
       "command_files": [
-        ".artifacts/outputs/diarizen-v2-independent-voxconverse/command.json",
-        ".artifacts/outputs/diarizen-v2-voxconverse/command.json"
+        ".artifacts/outputs/diarizen-v2-b32-voxconverse/command.json",
+        ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse/command.json"
       ],
       "protocol_settings": {
         "description": "WavLM Large 80%, 16 s, 4-speaker overlap",
@@ -10041,28 +10009,24 @@
           "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2/blob/027b3e221b9d81dce2be794084f1dbd3ba2da403/config.toml"
         ],
         "observed_launch_settings": {
-          ".artifacts/outputs/diarizen-v2-voxconverse/command.json": {
-            "sha256": "60d612cc58119b038d82ed9af4fae6eca97850e29776117547f9e071edbe5ef8",
+          ".artifacts/outputs/diarizen-v2-b32-voxconverse/command.json": {
+            "sha256": "74a6d356bd501530debfdeb5e4890bf5a672aeb7de34547c1bf3f62f3ec005d7",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "voxconverse",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-voxconverse",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-voxconverse"
             ]
           },
-          ".artifacts/outputs/diarizen-v2-independent-voxconverse/command.json": {
-            "sha256": "92ff64027cef21f8b330438dc255009e7b988a5d708de7873809b48b36d3b273",
+          ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse/command.json": {
+            "sha256": "0640bc9f3bcc2cc7cc0cf736286aff33b9272b735a2ae5c82cd2f7df902a4ed1",
             "settings": [
               "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
               "recipes/ami.py",
               "diarizen-v2",
               "voxconverse",
-              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-voxconverse",
-              "--diarizen-batch",
-              "4"
+              "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-voxconverse"
             ]
           }
         }
@@ -10072,13 +10036,13 @@
         "locks/voxconverse-refs.json": "9b21c2c21b6ab8c933b22dd7dede18b1287c3509427d84f1abf3efec05f33b6c"
       },
       "run_evidence": [
-        ".artifacts/outputs/diarizen-v2-voxconverse",
-        ".artifacts/outputs/diarizen-v2-independent-voxconverse"
+        ".artifacts/outputs/diarizen-v2-b32-voxconverse",
+        ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse"
       ],
       "protocol_notes": [
-        "PROVISIONAL (independent audit 2026-11-28): Every scored run uses inference batch 4, while config.toml sets batch_size 32, which fits this GPU alone, so the change is not hardware-forced; equivalence was shown on 8 recordings only (audit/machinery/FINDINGS.md M9). Resolved only by batch-32 runs of the whole condition in both installations."
+        "Official setting (config.toml batch 32, no override), whole condition: installation a 9.161971184590305 (diarizen-v2-b32-voxconverse), installation b 9.161971184590305 (diarizen-v2-independent-b32-voxconverse). Batch-4 measurement, history only (not the official setting): A 9.162022293131102, B 9.162022293131102 (diarizen-v2-voxconverse, diarizen-v2-independent-voxconverse)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "RUNNING",
       "independently_measured_all_metrics": true,
       "metrics": {

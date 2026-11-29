@@ -267,6 +267,405 @@
     "community-c41aa5b7317d1f6c"
    ]
   },
+  "diarizen": {
+   "card": "research_baseline/BASELINE_CARDS.md",
+   "checkpoints": {
+    "diarizen": {
+     "files": {
+      "README.md": {
+       "blob": "c192b378c7c1e0c090236eacd386d870bf8e8428",
+       "bytes": 3794
+      },
+      "config.json": {
+       "blob": "0c57fb33f9cc7ef33c5202c4ea4834c656a80049",
+       "bytes": 37
+      },
+      "config.toml": {
+       "blob": "85b95648ceeb04b5ac1e960c2b3cb728266a9637",
+       "bytes": 603
+      },
+      "plda/LICENSE": {
+       "blob": "cbcc373b4d34954bbf8e271b4c8509713a790269",
+       "bytes": 551
+      },
+      "plda/README.md": {
+       "blob": "69ab0787dad4d9afc6eef6bad2365b2374cfd912",
+       "bytes": 515
+      },
+      "plda/plda.npz": {
+       "blob": "e61936ef2108eccdff801c440d5e3f6c6995aba4",
+       "bytes": 133852,
+       "sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255"
+      },
+      "plda/xvec_transform.npz": {
+       "blob": "b8079f30a35a68fe7d996bd7abc2170338ba6767",
+       "bytes": 134376,
+       "sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f"
+      },
+      "pytorch_model.bin": {
+       "blob": "54bbc7b0418101deac7a0dc5891d1d20ebaae1aa",
+       "bytes": 278066342,
+       "sha256": "0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675"
+      }
+     },
+     "id": "BUT-FIT/diarizen-wavlm-large-s80-md",
+     "revision": "6285693ddd5b38e8229acb93f864f3d04a82bee1"
+    },
+    "diarizen-v2": {
+     "files": {
+      "README.md": {
+       "blob": "bb3c28c1773bcd89803f85b72291f9dcf3e806db",
+       "bytes": 3823
+      },
+      "config.json": {
+       "blob": "0c57fb33f9cc7ef33c5202c4ea4834c656a80049",
+       "bytes": 37
+      },
+      "config.toml": {
+       "blob": "9e79d12b0c3a6959536b1843b817525d1fc66109",
+       "bytes": 657
+      },
+      "plda/LICENSE": {
+       "blob": "cbcc373b4d34954bbf8e271b4c8509713a790269",
+       "bytes": 551
+      },
+      "plda/README.md": {
+       "blob": "0c8a40a91f207c391e81ab9dd63a56080ff42463",
+       "bytes": 518
+      },
+      "plda/plda.npz": {
+       "blob": "e61936ef2108eccdff801c440d5e3f6c6995aba4",
+       "bytes": 133852,
+       "sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255"
+      },
+      "plda/xvec_transform.npz": {
+       "blob": "b8079f30a35a68fe7d996bd7abc2170338ba6767",
+       "bytes": 134376,
+       "sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f"
+      },
+      "pytorch_model.bin": {
+       "blob": "1435eff3ff42280f897f0c94d2620ff8232dd081",
+       "bytes": 278071526,
+       "sha256": "689a10f0cbde6345b4bf9b1670cf3196488634b34e5b07bea0fe40d508e1196b"
+      }
+     },
+     "id": "BUT-FIT/diarizen-wavlm-large-s80-md-v2",
+     "revision": "027b3e221b9d81dce2be794084f1dbd3ba2da403"
+    },
+    "embedding": {
+     "files": {
+      "README.md": {
+       "blob": "6b8a7afcd16051587687a13e556a8b0ee587f5ad",
+       "bytes": 3319
+      },
+      "config.yaml": {
+       "blob": "f6508f3ba9be494115516d34cab74943714b9460",
+       "bytes": 221
+      },
+      "pytorch_model.bin": {
+       "blob": "8ac248f7e8333ec1d22c55c5e2af4ac8d15596e3",
+       "bytes": 26645418,
+       "sha256": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56"
+      }
+     },
+     "id": "pyannote/wespeaker-voxceleb-resnet34-LM",
+     "revision": "837717ddb9ff5507820346191109dc79c958d614"
+    }
+   },
+   "commands": [
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-sdm/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-sdm --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-sdm --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-sdm/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-sdm --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-sdm --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-alimeeting/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-alimeeting --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-alimeeting --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-alimeeting/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-alimeeting --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-alimeeting --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-nsf/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-nsf --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-nsf --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-nsf/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-nsf --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-nsf --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-msdwild/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-msdwild --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-msdwild --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-msdwild/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-msdwild --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-msdwild --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-voxconverse/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-voxconverse --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-voxconverse --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-voxconverse/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-voxconverse --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-voxconverse --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-sdm/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-sdm --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-sdm --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-sdm/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-sdm --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-sdm --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-alimeeting/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-alimeeting --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-alimeeting --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-alimeeting/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-alimeeting --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-alimeeting --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-nsf/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-nsf --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-nsf --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-nsf/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-nsf --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-nsf --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-msdwild/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-msdwild --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-msdwild --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-msdwild/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-msdwild --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-msdwild --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-voxconverse/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-voxconverse --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-b32-voxconverse --resume; fi",
+    "if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-voxconverse/dscore.txt 2>/dev/null; then env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-voxconverse --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock flock /home/yereum/speech-official-XyMSS1/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-b32-voxconverse --resume; fi"
+   ],
+   "conditions": {
+    "diarizen-0a6d9b456d2f4c17": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "RAMC test",
+     "metrics": {
+      "DER_percent": {
+       "a": "11.516134957804287",
+       "b": "11.516134957804287",
+       "published": "11.0",
+       "status": "PROTOCOL_UNVERIFIED"
+      }
+     },
+     "status": "PROTOCOL_UNVERIFIED"
+    },
+    "diarizen-0e9bcda28c7eaad8": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "MSDWild few.val",
+     "metrics": {
+      "DER_percent": {
+       "a": "15.749212398288433",
+       "b": "15.749212398288433",
+       "published": "15.8",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-0f150b3490dce9dd": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "AliMeeting test",
+     "metrics": {
+      "DER_percent": {
+       "a": "10.744949128895616",
+       "b": "10.744949128895616",
+       "published": "10.8",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-3414ef8e6ea5db27": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "RAMC test",
+     "metrics": {
+      "DER_percent": {
+       "a": "11.474358992546055",
+       "b": "11.474358992546055",
+       "published": "11.0",
+       "status": "PROTOCOL_UNVERIFIED"
+      }
+     },
+     "status": "PROTOCOL_UNVERIFIED"
+    },
+    "diarizen-50eaf369e536ddcf": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "AMI SDM",
+     "metrics": {
+      "DER_percent": {
+       "a": "13.920709056908523",
+       "b": "13.920709056908523",
+       "published": "13.9",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-78a4ce8d8481d42e": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "NOTSOFAR-1 SC",
+     "metrics": {
+      "DER_percent": {
+       "a": "17.88823739151747",
+       "b": "17.88823739151747",
+       "published": "17.9",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-813b06cb41dc1837": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "AISHELL-4 test",
+     "metrics": {
+      "DER_percent": {
+       "a": "10.011366630566787",
+       "b": "9.906002815409652",
+       "published": "10.1",
+       "status": "MISMATCH"
+      }
+     },
+     "status": "MISMATCH"
+    },
+    "diarizen-8878afb709642b6b": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "AMI SDM",
+     "metrics": {
+      "DER_percent": {
+       "a": "13.987287980526359",
+       "b": "13.987287980526359",
+       "published": "14.0",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-bd7371d26da99560": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "DIHARD3 full",
+     "metrics": {
+      "DER_percent": {
+       "a": "",
+       "b": "",
+       "published": "14.5",
+       "status": "BLOCKED_ACCESS"
+      }
+     },
+     "status": "BLOCKED_ACCESS"
+    },
+    "diarizen-bdc93d8fbbed3b9c": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "VoxConverse v0.3 test",
+     "metrics": {
+      "DER_percent": {
+       "a": "9.187083435176307",
+       "b": "9.187083435176307",
+       "published": "9.2",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-c7cfeb8de7c67844": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "AISHELL-4 test",
+     "metrics": {
+      "DER_percent": {
+       "a": "9.824086592336306",
+       "b": "9.984115547530198",
+       "published": "9.8",
+       "status": "MISMATCH"
+      }
+     },
+     "status": "MISMATCH"
+    },
+    "diarizen-c974c47d6fab8530": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "AliMeeting test",
+     "metrics": {
+      "DER_percent": {
+       "a": "12.48544739855105",
+       "b": "12.48544739855105",
+       "published": "12.5",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-da4e60704457a230": {
+     "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+     "dataset": "MSDWild few.val",
+     "metrics": {
+      "DER_percent": {
+       "a": "15.58000259864665",
+       "b": "15.58000259864665",
+       "published": "15.6",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-ebc490051d68c2cd": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "DIHARD3 full",
+     "metrics": {
+      "DER_percent": {
+       "a": "",
+       "b": "",
+       "published": "14.5",
+       "status": "BLOCKED_ACCESS"
+      }
+     },
+     "status": "BLOCKED_ACCESS"
+    },
+    "diarizen-f739a234ab8de457": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "VoxConverse v0.3 test",
+     "metrics": {
+      "DER_percent": {
+       "a": "9.161971184590305",
+       "b": "9.161971184590305",
+       "published": "9.1",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    },
+    "diarizen-f882feabec301b59": {
+     "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+     "dataset": "NOTSOFAR-1 SC",
+     "metrics": {
+      "DER_percent": {
+       "a": "16.72798709010869",
+       "b": "16.72798709010869",
+       "published": "16.7",
+       "status": "PASS"
+      }
+     },
+     "status": "PASS"
+    }
+   },
+   "environments": {
+    "diarizen-gpu": {
+     "lock": "locks/environments/diarizen-gpu.txt",
+     "sha256": "578d62244a7975c7a3c136bd7df3c67b2992b169702aecdd7ffda5bd4af1bb5e"
+    },
+    "diarizen-independent": {
+     "lock": "locks/environments/diarizen-independent.txt",
+     "sha256": "c5ef14631e815a4ec58e52c04e5f524f566177f67c0245209be8f5ab8aec07ba"
+    },
+    "diarizen-official-torch211": {
+     "lock": "locks/environments/diarizen-official-torch211.txt",
+     "sha256": "4dd94287729020bc9237a41058eb0f054b92f4d6c3797cbc57b1afe991a21c57"
+    }
+   },
+   "not_passing": [
+    "diarizen-0a6d9b456d2f4c17",
+    "diarizen-3414ef8e6ea5db27",
+    "diarizen-813b06cb41dc1837",
+    "diarizen-bd7371d26da99560",
+    "diarizen-c7cfeb8de7c67844",
+    "diarizen-ebc490051d68c2cd"
+   ],
+   "note": null,
+   "provisional_until_direct_check": [],
+   "readiness_basis": "approved scope 10 conditions: 10 PASS; independent re-audit: VERIFIED",
+   "ready": true,
+   "scripts": {
+    "recipes/ami.py": "94a7e62cebe8469fa2bfff88d84996b09bcfe9b027f6a2d9919f8e331aeec3b0",
+    "recipes/dicow_batch_checkpoints.py": "12e9995b476e890cee572348fd9d62ac2c653d6a66d60562c7ed98f225246c33",
+    "recipes/dicow_cached_eval.py": "d39a47974423711e0a6fc5663b782427e082bcbfce4bbd1a1bc8699b3b55c1be",
+    "recipes/remediation_diarizen_batch32.sh": "2547cebc5fd142ede727b2a8e91cc92281140c9b0218c8455fa75dea745e4585",
+    "recipes/scheduled_gpu.py": "c3a31d146a1a87f2a4875ef1f80a5e983ef0572ed7b7f59ac3ce59e1da4fe2b9",
+    "research_baseline/approved_scope.json": "241319fe964f5745d17e95b4ca0a036f5a2dd0285bf692ca6383444888fe7200",
+    "research_baseline/post_hoc_decisions.json": "43c22a82c9a0b029daec5a2224c5cb48550cb07ac610b13e698c6794afe66380",
+    "tools/acceptance_test.py": "bbd17ce959ee93b10ae111767dc3cdf8cd1a1b24e9d11b14e4e8e408b44d1e64",
+    "tools/diarization_score_files.py": "7b1c0c71505c37e96237841bcbde3394c4cf3344a05cd3d748a54d2e2f12146d",
+    "tools/dicow_official_checks.py": "26cf4dc7c4c16f3fa156cad118040fd8e60e75d8c348702db2d4c749c0d28497",
+    "tools/dixtral_asr_runs.py": "73b44360d4eb0186b99e38791c7d7cfe8c8dae707e6e5a4335941161b3c7c197",
+    "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+    "tools/publish_protocol_audit.py": "12c35448e0f53344b6dd057a49ce730ef7ecfab943c68b7fb313e674dfca614a",
+    "tools/results.py": "5752017af5abbee9feaaecc809b01ab8dacd6138846b2651e079359431caef6c",
+    "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+   },
+   "source": {
+    "commit": "844f5555b0a98acd0931511fc641a8c5b8ba92c7",
+    "commit_date": "2026-08-04",
+    "key": "diarizen",
+    "url": "https://github.com/BUTSpeechFIT/DiariZen.git"
+   },
+   "strict_pass": [
+    "diarizen-0e9bcda28c7eaad8",
+    "diarizen-0f150b3490dce9dd",
+    "diarizen-50eaf369e536ddcf",
+    "diarizen-78a4ce8d8481d42e",
+    "diarizen-8878afb709642b6b",
+    "diarizen-bdc93d8fbbed3b9c",
+    "diarizen-c974c47d6fab8530",
+    "diarizen-da4e60704457a230",
+    "diarizen-f739a234ab8de457",
+    "diarizen-f882feabec301b59"
+   ]
+  },
   "dixtral": {
    "card": "research_baseline/BASELINE_CARDS.md",
    "checkpoints": {
@@ -413,25 +812,26 @@
    ]
   }
  },
- "frozen_at": "2026-11-29 03:36:45 KST",
- "git_head": "2220b21d0aabd3f33959ac7b588c057dc22f410b",
+ "frozen_at": "2026-11-29 13:27:29 KST",
+ "git_head": "84cd65e8803df0cff2090512a1607d85b43a8ec7",
  "runner": {
   "command": "python3 tools/reproduce.py --baselines",
   "path": "tools/reproduce.py",
-  "sha256": "b717a257c7a19e7a0452fd3092593639ef96e02a6502c5debb207ab743002da4"
+  "sha256": "21e4f48fbbd237541bed62f6dcf26fc946585eab2fa2056929878bc0a10832f3"
  },
  "verification": {
   "fresh_sample": {
-   "evidence/inputs/fresh-sample-check-20261129-0007.json": "7473a951c09592d39bff913fe6047d29453d3018344e336125cb614ba01c964c",
-   "evidence/inputs/fresh-sample-check-20261129-0201.json": "5c8dc78fb27ad7441a2d9d149a280831c602281f38cf0ae0bb192df8e39ecf3a"
+   "evidence/inputs/fresh-sample-check-20261129-1301.json": "b715df2f2ad14bddfe10e4a0d1a685c3a82ea5790147f5a4a3a17c8fc93f4f61"
   },
   "fresh_sample_tool": {
    "path": "tools/fresh_sample_check.py",
-   "sha256": "bd69139bd62110a25da848bfae56e5ac562f63f450efda2aca2cb27872449837"
+   "sha256": "d00e7e0fc339b020918ffb08f798c86d6f676a3b59745eb03327625cdb78deea"
   },
   "restored_inputs": {
    "evidence/inputs/restore-repeatable-mono-20261128.json": "619a5559a7e8e12eb09d2453df581ebd7e0d8785f3b47340f691bdaede659b3b"
   },
-  "reuse": {}
+  "reuse": {
+   "evidence/inputs/reproduce-baselines-reuse-20261129-1324.log": "b385e8e0f707aae3e1bbb724682d1442b7e714a2e052fe35501e0b733b7a7bb8"
+  }
  }
 }

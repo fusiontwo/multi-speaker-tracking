@@ -1,0 +1,1883 @@
+{
+ "auditor": "independent re-audit (fresh context), phase 2 (CPU only; no GPU job started, no lease touched, no process signalled)",
+ "written": "2026-11-29T13:12:54+09:00",
+ "written_by": "audit/reaudit-diarizen/scripts/build_verdict_phase2.py",
+ "model": "DiariZen 844f5555; BUT-FIT/diarizen-wavlm-large-s80-md @6285693d and -s80-md-v2 @027b3e22; embedding pyannote/wespeaker-voxceleb-resnet34-LM @837717dd",
+ "scope": "research_baseline/approved_scope.json entry diarizen: AMI SDM, AliMeeting test, NOTSOFAR-1 SC, MSDWild few.val, VoxConverse v0.3 test, both checkpoints (10 conditions)",
+ "official_setting": "config.toml batch 32 (no override), recipes/ami.py via recipes/remediation_diarizen_batch32.sh, A = env/diarizen-gpu -> outputs/<model>-b32-<corpus>, B = env/diarizen-independent -> outputs/<model>-independent-b32-<corpus>",
+ "phase1": "audit/reaudit-diarizen/VERDICT_PHASE1.json",
+ "overall_verdict": "VERIFIED",
+ "summary": {
+  "critical": 0,
+  "major": 0,
+  "minor": 8,
+  "info": 5,
+  "conditions_verified": 10,
+  "conditions": 10,
+  "new_inference_check": "PASS",
+  "scope_and_manifest_agree": true,
+  "acceptance_test": "final run 3: 199/211 passed; approved-scope failures 0; outside-scope 12; exit 0"
+ },
+ "conditions": [
+  {
+   "condition_id": "diarizen-8878afb709642b6b",
+   "checkpoint": "s80-md (BUT-FIT/diarizen-wavlm-large-s80-md @6285693d, 2-speaker overlap)",
+   "dataset": "AMI SDM",
+   "split": "test",
+   "paper": 14.0,
+   "A": 13.987287980526359,
+   "B": 13.987287980526359,
+   "abs_A_paper": 0.012712019473640979,
+   "abs_B_paper": 0.012712019473640979,
+   "tolerance": 0.1,
+   "A_folder": ".artifacts/outputs/diarizen-b32-sdm",
+   "B_folder": ".artifacts/outputs/diarizen-independent-b32-sdm",
+   "recordings": 16,
+   "own_exact_der_A": 13.98728798052602,
+   "master_A": 13.987287980526359,
+   "master_B": 13.987287980526359,
+   "master_status": "PASS",
+   "master_post_hoc": [],
+   "checks": {
+    "folders_clean": true,
+    "folders_clean_b": true,
+    "stored_equals_rescored": true,
+    "master_equals_rescored": true,
+    "master_evidence": true,
+    "master_status_pass": true,
+    "within_tolerance": true,
+    "ab_rttm_identical": true,
+    "ab_shared_inodes": true,
+    "ab_disjoint_in_time": true,
+    "batch32": true,
+    "reference_registered": true,
+    "new_inference_check_model": true
+   },
+   "judgment_dependent": [
+    "CF2 (torch 2.8.0/python 3.12 instead of the release 2.1.1/3.10; hardware-forced)"
+   ],
+   "verdict": "VERIFIED",
+   "verdict_note": "VERIFIED; the PASS depends on judgment items listed (user confirmation), none of them a choice made after the score without score-independent evidence"
+  },
+  {
+   "condition_id": "diarizen-50eaf369e536ddcf",
+   "checkpoint": "s80-md-v2 (BUT-FIT/diarizen-wavlm-large-s80-md-v2 @027b3e22, 4-speaker overlap)",
+   "dataset": "AMI SDM",
+   "split": "test",
+   "paper": 13.9,
+   "A": 13.920709056908523,
+   "B": 13.920709056908523,
+   "abs_A_paper": 0.020709056908522427,
+   "abs_B_paper": 0.020709056908522427,
+   "tolerance": 0.1,
+   "A_folder": ".artifacts/outputs/diarizen-v2-b32-sdm",
+   "B_folder": ".artifacts/outputs/diarizen-v2-independent-b32-sdm",
+   "recordings": 16,
+   "own_exact_der_A": 13.920709056908104,
+   "master_A": 13.920709056908523,
+   "master_B": 13.920709056908523,
+   "master_status": "PASS",
+   "master_post_hoc": [],
+   "checks": {
+    "folders_clean": true,
+    "folders_clean_b": true,
+    "stored_equals_rescored": true,
+    "master_equals_rescored": true,
+    "master_evidence": true,
+    "master_status_pass": true,
+    "within_tolerance": true,
+    "ab_rttm_identical": true,
+    "ab_shared_inodes": true,
+    "ab_disjoint_in_time": true,
+    "batch32": true,
+    "reference_registered": true,
+    "new_inference_check_model": true
+   },
+   "judgment_dependent": [
+    "CF2 (torch 2.8.0/python 3.12 instead of the release 2.1.1/3.10; hardware-forced)"
+   ],
+   "verdict": "VERIFIED",
+   "verdict_note": "VERIFIED; the PASS depends on judgment items listed (user confirmation), none of them a choice made after the score without score-independent evidence"
+  },
+  {
+   "condition_id": "diarizen-c974c47d6fab8530",
+   "checkpoint": "s80-md (BUT-FIT/diarizen-wavlm-large-s80-md @6285693d, 2-speaker overlap)",
+   "dataset": "AliMeeting test",
+   "split": "test",
+   "paper": 12.5,
+   "A": 12.48544739855105,
+   "B": 12.48544739855105,
+   "abs_A_paper": 0.014552601448949432,
+   "abs_B_paper": 0.014552601448949432,
+   "tolerance": 0.1,
+   "A_folder": ".artifacts/outputs/diarizen-b32-alimeeting",
+   "B_folder": ".artifacts/outputs/diarizen-independent-b32-alimeeting",
+   "recordings": 20,
+   "own_exact_der_A": 12.485447398550907,
+   "master_A": 12.48544739855105,
+   "master_B": 12.48544739855105,
+   "master_status": "PASS",
+   "master_post_hoc": [],
+   "checks": {
+    "folders_clean": true,
+    "folders_clean_b": true,
+    "stored_equals_rescored": true,
+    "master_equals_rescored": true,
+    "master_evidence": true,
+    "master_status_pass": true,
+    "within_tolerance": true,
+    "ab_rttm_identical": true,
+    "ab_shared_inodes": true,
+    "ab_disjoint_in_time": true,
+    "batch32": true,
+    "reference_registered": true,
+    "new_inference_check_model": true
+   },
+   "judgment_dependent": [
+    "CF2 (torch 2.8.0/python 3.12 instead of the release 2.1.1/3.10; hardware-forced)"
+   ],
+   "verdict": "VERIFIED",
+   "verdict_note": "VERIFIED; the PASS depends on judgment items listed (user confirmation), none of them a choice made after the score without score-independent evidence"
+  },
+  {
+   "condition_id": "diarizen-0f150b3490dce9dd",
+   "checkpoint": "s80-md-v2 (BUT-FIT/diarizen-wavlm-large-s80-md-v2 @027b3e22, 4-speaker overlap)",
+   "dataset": "AliMeeting test",
+   "split": "test",
+   "paper": 10.8,
+   "A": 10.744949128895616,
+   "B": 10.744949128895616,
+   "abs_A_paper": 0.05505087110438467,
+   "abs_B_paper": 0.05505087110438467,
+   "tolerance": 0.1,
+   "A_folder": ".artifacts/outputs/diarizen-v2-b32-alimeeting",
+   "B_folder": ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting",
+   "recordings": 20,
+   "own_exact_der_A": 10.744949128895524,
+   "master_A": 10.744949128895616,
+   "master_B": 10.744949128895616,
+   "master_status": "PASS",
+   "master_post_hoc": [],
+   "checks": {
+    "folders_clean": true,
+    "folders_clean_b": true,
+    "stored_equals_rescored": true,
+    "master_equals_rescored": true,
+    "master_evidence": true,
+    "master_status_pass": true,
+    "within_tolerance": true,
+    "ab_rttm_identical": true,
+    "ab_shared_inodes": true,
+    "ab_disjoint_in_time": true,
+    "batch32": true,
+    "reference_registered": true,
+    "new_inference_check_model": true
+   },
+   "judgment_dependent": [
+    "CF2 (torch 2.8.0/python 3.12 instead of the release 2.1.1/3.10; hardware-forced)"
+   ],
+   "verdict": "VERIFIED",
+   "verdict_note": "VERIFIED; the PASS depends on judgment items listed (user confirmation), none of them a choice made after the score without score-independent evidence"
+  },
+  {
+   "condition_id": "diarizen-78a4ce8d8481d42e",
+   "checkpoint": "s80-md (BUT-FIT/diarizen-wavlm-large-s80-md @6285693d, 2-speaker overlap)",
+   "dataset": "NOTSOFAR-1 SC",
+   "split": "eval",
+   "paper": 17.9,
+   "A": 17.88823739151747,
+   "B": 17.88823739151747,
+   "abs_A_paper": 0.011762608482527526,
+   "abs_B_paper": 0.011762608482527526,
+   "tolerance": 0.1,
+   "A_folder": ".artifacts/outputs/diarizen-b32-nsf",
+   "B_folder": ".artifacts/outputs/diarizen-independent-b32-nsf",
+   "recordings": 160,
+   "own_exact_der_A": 17.88823739151834,
+   "master_A": 17.88823739151747,
+   "master_B": 17.88823739151747,
+   "master_status": "PASS",
+   "master_post_hoc": [
+    "diarizen-nsf-challenge-reference"
+   ],
+   "checks": {
+    "folders_clean": true,
+    "folders_clean_b": true,
+    "stored_equals_rescored": true,
+    "master_equals_rescored": true,
+    "master_evidence": true,
+    "master_status_pass": true,
+    "within_tolerance": true,
+    "ab_rttm_identical": true,
+    "ab_shared_inodes": true,
+    "ab_disjoint_in_time": true,
+    "batch32": true,
+    "reference_registered": true,
+    "new_inference_check_model": true
+   },
+   "judgment_dependent": [
+    "F-NSF-POSTHOC (reference; auditor: backed by score-independent official code and the authors' released labels)",
+    "CF7 (scorer for this corpus not documented; immaterial here)",
+    "CF2 (torch 2.8.0/python 3.12 instead of the release 2.1.1/3.10; hardware-forced)"
+   ],
+   "verdict": "VERIFIED",
+   "verdict_note": "VERIFIED; the PASS depends on judgment items listed (user confirmation), none of them a choice made after the score without score-independent evidence"
+  },
+  {
+   "condition_id": "diarizen-f882feabec301b59",
+   "checkpoint": "s80-md-v2 (BUT-FIT/diarizen-wavlm-large-s80-md-v2 @027b3e22, 4-speaker overlap)",
+   "dataset": "NOTSOFAR-1 SC",
+   "split": "eval",
+   "paper": 16.7,
+   "A": 16.72798709010869,
+   "B": 16.72798709010869,
+   "abs_A_paper": 0.027987090108691604,
+   "abs_B_paper": 0.027987090108691604,
+   "tolerance": 0.1,
+   "A_folder": ".artifacts/outputs/diarizen-v2-b32-nsf",
+   "B_folder": ".artifacts/outputs/diarizen-v2-independent-b32-nsf",
+   "recordings": 160,
+   "own_exact_der_A": 16.727987090109476,
+   "master_A": 16.72798709010869,
+   "master_B": 16.72798709010869,
+   "master_status": "PASS",
+   "master_post_hoc": [
+    "diarizen-nsf-challenge-reference"
+   ],
+   "checks": {
+    "folders_clean": true,
+    "folders_clean_b": true,
+    "stored_equals_rescored": true,
+    "master_equals_rescored": true,
+    "master_evidence": true,
+    "master_status_pass": true,
+    "within_tolerance": true,
+    "ab_rttm_identical": true,
+    "ab_shared_inodes": true,
+    "ab_disjoint_in_time": true,
+    "batch32": true,
+    "reference_registered": true,
+    "new_inference_check_model": true
+   },
+   "judgment_dependent": [
+    "F-NSF-POSTHOC (reference; auditor: backed by score-independent official code and the authors' released labels)",
+    "CF7 (scorer for this corpus not documented; immaterial here)",
+    "CF2 (torch 2.8.0/python 3.12 instead of the release 2.1.1/3.10; hardware-forced)"
+   ],
+   "verdict": "VERIFIED",
+   "verdict_note": "VERIFIED; the PASS depends on judgment items listed (user confirmation), none of them a choice made after the score without score-independent evidence"
+  },
+  {
+   "condition_id": "diarizen-da4e60704457a230",
+   "checkpoint": "s80-md (BUT-FIT/diarizen-wavlm-large-s80-md @6285693d, 2-speaker overlap)",
+   "dataset": "MSDWild few.val",
+   "split": "few.val",
+   "paper": 15.6,
+   "A": 15.58000259864665,
+   "B": 15.58000259864665,
+   "abs_A_paper": 0.01999740135334882,
+   "abs_B_paper": 0.01999740135334882,
+   "tolerance": 0.1,
+   "A_folder": ".artifacts/outputs/diarizen-b32-msdwild",
+   "B_folder": ".artifacts/outputs/diarizen-independent-b32-msdwild",
+   "recordings": 490,
+   "own_exact_der_A": 15.5800567889178,
+   "master_A": 15.58000259864665,
+   "master_B": 15.58000259864665,
+   "master_status": "PASS",
+   "master_post_hoc": [],
+   "checks": {
+    "folders_clean": true,
+    "folders_clean_b": true,
+    "stored_equals_rescored": true,
+    "master_equals_rescored": true,
+    "master_evidence": true,
+    "master_status_pass": true,
+    "within_tolerance": true,
+    "ab_rttm_identical": true,
+    "ab_shared_inodes": true,
+    "ab_disjoint_in_time": true,
+    "batch32": true,
+    "reference_registered": true,
+    "new_inference_check_model": true
+   },
+   "judgment_dependent": [
+    "CF7 (scorer for this corpus not documented; immaterial: inside with either UEM)",
+    "CF2 (torch 2.8.0/python 3.12 instead of the release 2.1.1/3.10; hardware-forced)"
+   ],
+   "verdict": "VERIFIED",
+   "verdict_note": "VERIFIED; the PASS depends on judgment items listed (user confirmation), none of them a choice made after the score without score-independent evidence"
+  },
+  {
+   "condition_id": "diarizen-0e9bcda28c7eaad8",
+   "checkpoint": "s80-md-v2 (BUT-FIT/diarizen-wavlm-large-s80-md-v2 @027b3e22, 4-speaker overlap)",
+   "dataset": "MSDWild few.val",
+   "split": "few.val",
+   "paper": 15.8,
+   "A": 15.749212398288433,
+   "B": 15.749212398288433,
+   "abs_A_paper": 0.050787601711567376,
+   "abs_B_paper": 0.050787601711567376,
+   "tolerance": 0.1,
+   "A_folder": ".artifacts/outputs/diarizen-v2-b32-msdwild",
+   "B_folder": ".artifacts/outputs/diarizen-v2-independent-b32-msdwild",
+   "recordings": 490,
+   "own_exact_der_A": 15.749269129498193,
+   "master_A": 15.749212398288433,
+   "master_B": 15.749212398288433,
+   "master_status": "PASS",
+   "master_post_hoc": [],
+   "checks": {
+    "folders_clean": true,
+    "folders_clean_b": true,
+    "stored_equals_rescored": true,
+    "master_equals_rescored": true,
+    "master_evidence": true,
+    "master_status_pass": true,
+    "within_tolerance": true,
+    "ab_rttm_identical": true,
+    "ab_shared_inodes": true,
+    "ab_disjoint_in_time": true,
+    "batch32": true,
+    "reference_registered": true,
+    "new_inference_check_model": true
+   },
+   "judgment_dependent": [
+    "CF7 (scorer for this corpus not documented; MATERIAL for this condition: a whole-recording UEM gives 15.6941, |diff| 0.1059 > 0.1)",
+    "CF2 (torch 2.8.0/python 3.12 instead of the release 2.1.1/3.10; hardware-forced)"
+   ],
+   "verdict": "VERIFIED",
+   "verdict_note": "VERIFIED; the PASS depends on judgment items listed (user confirmation), none of them a choice made after the score without score-independent evidence"
+  },
+  {
+   "condition_id": "diarizen-bdc93d8fbbed3b9c",
+   "checkpoint": "s80-md (BUT-FIT/diarizen-wavlm-large-s80-md @6285693d, 2-speaker overlap)",
+   "dataset": "VoxConverse v0.3 test",
+   "split": "test",
+   "paper": 9.2,
+   "A": 9.187083435176307,
+   "B": 9.187083435176307,
+   "abs_A_paper": 0.012916564823692411,
+   "abs_B_paper": 0.012916564823692411,
+   "tolerance": 0.1,
+   "A_folder": ".artifacts/outputs/diarizen-b32-voxconverse",
+   "B_folder": ".artifacts/outputs/diarizen-independent-b32-voxconverse",
+   "recordings": 232,
+   "own_exact_der_A": 9.187083435176287,
+   "master_A": 9.187083435176307,
+   "master_B": 9.187083435176307,
+   "master_status": "PASS",
+   "master_post_hoc": [],
+   "checks": {
+    "folders_clean": true,
+    "folders_clean_b": true,
+    "stored_equals_rescored": true,
+    "master_equals_rescored": true,
+    "master_evidence": true,
+    "master_status_pass": true,
+    "within_tolerance": true,
+    "ab_rttm_identical": true,
+    "ab_shared_inodes": true,
+    "ab_disjoint_in_time": true,
+    "batch32": true,
+    "reference_registered": true,
+    "new_inference_check_model": true
+   },
+   "judgment_dependent": [
+    "CF7 (scorer for this corpus not documented; immaterial: inside with either UEM)",
+    "CF2 (torch 2.8.0/python 3.12 instead of the release 2.1.1/3.10; hardware-forced)"
+   ],
+   "verdict": "VERIFIED",
+   "verdict_note": "VERIFIED; the PASS depends on judgment items listed (user confirmation), none of them a choice made after the score without score-independent evidence"
+  },
+  {
+   "condition_id": "diarizen-f739a234ab8de457",
+   "checkpoint": "s80-md-v2 (BUT-FIT/diarizen-wavlm-large-s80-md-v2 @027b3e22, 4-speaker overlap)",
+   "dataset": "VoxConverse v0.3 test",
+   "split": "test",
+   "paper": 9.1,
+   "A": 9.161971184590305,
+   "B": 9.161971184590305,
+   "abs_A_paper": 0.061971184590305484,
+   "abs_B_paper": 0.061971184590305484,
+   "tolerance": 0.1,
+   "A_folder": ".artifacts/outputs/diarizen-v2-b32-voxconverse",
+   "B_folder": ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse",
+   "recordings": 232,
+   "own_exact_der_A": 9.161971184590385,
+   "master_A": 9.161971184590305,
+   "master_B": 9.161971184590305,
+   "master_status": "PASS",
+   "master_post_hoc": [],
+   "checks": {
+    "folders_clean": true,
+    "folders_clean_b": true,
+    "stored_equals_rescored": true,
+    "master_equals_rescored": true,
+    "master_evidence": true,
+    "master_status_pass": true,
+    "within_tolerance": true,
+    "ab_rttm_identical": true,
+    "ab_shared_inodes": true,
+    "ab_disjoint_in_time": true,
+    "batch32": true,
+    "reference_registered": true,
+    "new_inference_check_model": true
+   },
+   "judgment_dependent": [
+    "CF7 (scorer for this corpus not documented; immaterial: inside with either UEM)",
+    "CF2 (torch 2.8.0/python 3.12 instead of the release 2.1.1/3.10; hardware-forced)"
+   ],
+   "verdict": "VERIFIED",
+   "verdict_note": "VERIFIED; the PASS depends on judgment items listed (user confirmation), none of them a choice made after the score without score-independent evidence"
+  }
+ ],
+ "judgment_dependent": [
+  {
+   "id": "F-NSF-POSTHOC",
+   "conditions": [
+    "diarizen-78a4ce8d8481d42e",
+    "diarizen-f882feabec301b59"
+   ],
+   "assessment": "Auditor assessment: the choice is post hoc (raw-annotation score 20.480 known first), but it is backed by score-independent official code and artifacts, checked here and in phase 1: (1) the official CHiME-8 data generation, chimechallenge/chime-utils @152882404 chime_utils/dgen/notsofar1.py, writes the scoring transcriptions of every split including 'eval' (= 240629.1_eval_small_with_GT, lines 65-67, 133-138, 206-214) with normalize_notsofar1_annotation, which drops exactly the entries whose normalized text is empty (lines 84-115) - the rule that produces the scored reference; (2) DiariZen's own released NSF train_sc labels equal that normalization on 526/526 sessions and the raw annotations on 0/526 (out/nsf_reference_check.json); (3) the paper follows the CHiME-8 single-channel track (footnote 3). Residual: chime-utils emits eval sessions only per multi-channel device (lines 256-283), so the per-SC-device copy of the meeting's normalized turns is the natural, not the published, SC eval reference. Both NOTSOFAR-1 conditions are VERIFIED on this evidence, with the item kept for the user's confirmation. Choosing the raw annotations instead would put both outside.",
+   "blocks_verified": false
+  },
+  {
+   "id": "CF7-SCORER-UNDOCUMENTED",
+   "conditions": [
+    "diarizen-78a4ce8d8481d42e",
+    "diarizen-f882feabec301b59",
+    "diarizen-da4e60704457a230",
+    "diarizen-0e9bcda28c7eaad8",
+    "diarizen-bdc93d8fbbed3b9c",
+    "diarizen-f739a234ab8de457"
+   ],
+   "assessment": "Measured here (out/phase2/uem_check.json, extent_check.json): with a whole-recording UEM [0, frames/16000] instead of dscore's union extent, diarizen/nsf 17.8882 -> 17.8873; diarizen-v2/nsf 16.7280 -> 16.7272; diarizen/msdwild 15.5800 -> 15.5232; diarizen-v2/msdwild 15.7492 -> 15.6941; diarizen/voxconverse 9.1871 -> 9.1829; diarizen-v2/voxconverse 9.1620 -> 9.1582. The change comes from DiariZen output that ends after the audio (MSDWild: 225/229 turns, ~21 s in ~215 recordings) and a few reference turns past the end. It is MATERIAL for s80-md-v2 MSDWild (15.6941 would be 0.106 from 15.8, outside 0.10) and immaterial elsewhere. Neither X-LANCE/MSDWILD nor joonson/voxconverse publishes a UEM (out/msdwild/tree.json, out/voxconverse/tree.json; README without scoring rules, out/phase2/msdwild_readme/README.md); the release's only scoring command (recipes/diar_ssl/run_stage.sh:88-91) passes no UEM; the runner used the same no-UEM dscore call for every DiariZen corpus before any MSDWild run existed (recipes/ami.py commit 07a09b42f, 2026-11-26 00:53, added the msdwild mode with this scoring; first MSDWild folder 2026-11-26 ~05:04). So the setting is not a post-hoc choice and is the release's own scoring; but the v2 MSDWild PASS depends on it. Kept judgment-dependent for the user.",
+   "blocks_verified": false,
+   "material_for": [
+    "diarizen-0e9bcda28c7eaad8"
+   ]
+  },
+  {
+   "id": "CF2-ENV-VERSION",
+   "conditions": [
+    "diarizen-8878afb709642b6b",
+    "diarizen-50eaf369e536ddcf",
+    "diarizen-c974c47d6fab8530",
+    "diarizen-0f150b3490dce9dd",
+    "diarizen-78a4ce8d8481d42e",
+    "diarizen-f882feabec301b59",
+    "diarizen-da4e60704457a230",
+    "diarizen-0e9bcda28c7eaad8",
+    "diarizen-bdc93d8fbbed3b9c",
+    "diarizen-f739a234ab8de457"
+   ],
+   "assessment": "Hardware-forced (RTX 5080, sm_120: torch 2.1.1 has no kernels). Equivalence of the release environment with ours is shown on CPU for sample inputs only (evidence/inputs/diarizen-official-environment-check.json; PROTOCOL.md:107,125-126), never on a whole condition, and A and B share the same stack, so A = B cannot detect a stack effect. All 10 values are within 0.063 of the published ones. Accept as a documented deviation (user).",
+   "blocks_verified": false
+  }
+ ],
+ "findings": [
+  {
+   "severity": "Minor",
+   "id": "CF1-AB-HARDLINKS",
+   "text": "Installations A (env/diarizen-gpu) and B (env/diarizen-independent) share 26518 of 26780 common site-packages files as the same inode (uv-cache hard links), including every installed diarizen and pyannote.audio file and 11338 torch files; the interpreter is /usr/bin/python3.12 for both. So A = B shows run-to-run repeatability through two venvs, not two independent installations; an in-place edit would hit both. Mitigation verified here: every RECORD-listed file of both environments matches its recorded sha256 (26829 and 27173 files, 0 mismatches), the installed diarizen and pyannote.audio files equal the pinned checkout (0 differing), and each environment equals its lock (121/121, 122/122; B adds cython).",
+   "evidence": [
+    "audit/reaudit-diarizen/out/env_check.json"
+   ]
+  },
+  {
+   "severity": "Minor",
+   "id": "CF2-ENV-VERSION",
+   "judgment_dependent": true,
+   "text": "The release installs python 3.10 with torch 2.1.1/torchaudio 2.1.1 cu121 (README.md:8-13, constraints.txt); both installations run python 3.12.3, torch 2.8.0+cu128. Hardware-forced for the GPU (no sm_120 kernels in 2.1.1), and the package shows the release environment byte-identical on CPU for sample inputs (PROTOCOL.md:107,125-126), but never on a whole condition. Because the measured values are compared directly with the published ones, this cannot create a PASS the official code would not produce on this stack; it is a deviation from the documented environment to be accepted by the user.",
+   "evidence": [
+    ".artifacts/src/diarizen/README.md",
+    "PROTOCOL.md",
+    "audit/reaudit-diarizen/out/env_check.json"
+   ]
+  },
+  {
+   "severity": "Info",
+   "id": "CF3-RUNNER",
+   "text": "recipes/ami.py builds DiariZenPipeline(<hub dir>, <embedding .bin>, config_parse=None) directly instead of from_pretrained, which only resolves the same two paths (inference.py:96-119); the local embedding path contains no 'pyannote'/'wespeaker' token and falls back to the same PyannoteAudioPretrainedSpeakerEmbedding class the hub path selects (speaker_verification.py:744-768); torch.serialization.safe_globals only allow-lists classes for unpickling under torch>=2.6; annotation.write_rttm writes the same lines as to_rttm (pyannote.core _iter_rttm); PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True changes only the allocator. Official trees: DiariZen 844f5555 (287 tracked files, 0 differ; only untracked example/resampled.wav), dscore e02f949 (25 files, 0 differ), chime-utils 152882404 (47 files, 0 differ); each commit equals GitHub (DiariZen = main HEAD). ami.py is unchanged since commit eec25f943 and older than every batch-32 run.",
+   "evidence": [
+    "audit/reaudit-diarizen/out/git_tree_diarizen.json",
+    "audit/reaudit-diarizen/out/git_tree_dscore.json",
+    "audit/reaudit-diarizen/out/git_tree_chime_utils.json",
+    "audit/reaudit-diarizen/out/gh/diarizen_commit.json",
+    "audit/reaudit-diarizen/out/gh/diarizen_main.json"
+   ]
+  },
+  {
+   "severity": "Minor",
+   "id": "CF4-PROVENANCE-TOOL",
+   "text": "tools/acceptance_test.py provenance() (lines 557-568) turns every audit-registry entry into post_hoc=False, so with reference_registry.json present the NOTSOFAR-1 reference would pass 'reference provenance' without its post-hoc flag. The registry entry carries post_hoc=true and the decision id; adding the reference sha256 (070a2dc1...) to decision diarizen-nsf-challenge-reference makes provenance() take the ADOPTED branch (checked before the registry) and report post_hoc=True.",
+   "evidence": [
+    "tools/acceptance_test.py",
+    "audit/reaudit-diarizen/reference_registry.json"
+   ],
+   "phase2_status": "RESOLVED",
+   "phase2_note": "research_baseline/post_hoc_decisions.json decision diarizen-nsf-challenge-reference now carries reference_sha256 070a2dc1..., so tools/acceptance_test.py provenance() (lines 557-568) matches the ADOPTED branch first and reports post_hoc=True."
+  },
+  {
+   "severity": "Minor",
+   "id": "CF5-SCOPE",
+   "text": "The approved scope keeps 10 of the 16 README/Table VIII cells. Withdrawn, with non-PASS verdicts I re-scored from the stored outputs: RAMC s80 11.5161 / v2 11.4744 against 11.0 (publisher RTTM, A = B); AISHELL-4 s80 B 9.9841 against 9.8, v2 A 10.0114 / B 9.9060 against 10.1 (clock-seeded SoX dither straddles the tolerance; the fixed-seed and two-participant alternatives were registered after the scores and are not adopted). These verdicts are right and the withdrawal does not hide them (master rows, card and status-levels keep 16 conditions). DIHARD3 (BLOCKED_ACCESS, LDC licence) is out of the scope but not listed under 'withdrawn' in approved_scope.json; list it. Report DiariZen as reproduced on 10 of 16 cells, never as 'all datasets'. The withdrawn verdicts rest on batch-4 runs (immaterial: margins 0.47-0.52 for RAMC; AISHELL-4 fails on A/B dither).",
+   "evidence": [
+    "research_baseline/approved_scope.json",
+    "master_evaluation.csv",
+    "audit/reaudit-diarizen/out/rescore_withdrawn.json"
+   ]
+  },
+  {
+   "severity": "Info",
+   "id": "CF6-PAPER",
+   "text": "docs/diarizen.pdf is byte-identical to arXiv 2506.18623v3 (sha256 61915d86...); its Table VIII rows equal README.md:65-74 and both hub cards for all 10 in-scope cells; its Table I test statistics match every in-scope test set (recordings, speaker range, hours).",
+   "evidence": [
+    "audit/reaudit-diarizen/out/table1_check.json",
+    "audit/reaudit-diarizen/out/paper/abs.html"
+   ]
+  },
+  {
+   "severity": "Minor",
+   "id": "CF7-SCORER-UNDOCUMENTED",
+   "judgment_dependent": true,
+   "text": "For NOTSOFAR-1, MSDWild and VoxConverse the release has no scoring command; the scored setting (same dscore, collar 0, overlap, no UEM) follows the paper's 'DER without collar on all datasets' and the AMI/AliMeeting recipe. It was not chosen after a result (the same command is used everywhere), so it is consistent, but it is not documented by the authors.",
+   "evidence": [
+    ".artifacts/src/diarizen/recipes/diar_ssl/run_stage.sh"
+   ],
+   "phase2_status": "OPEN (materiality measured)",
+   "phase2_note": "Measured here (out/phase2/uem_check.json, extent_check.json): with a whole-recording UEM [0, frames/16000] instead of dscore's union extent, diarizen/nsf 17.8882 -> 17.8873; diarizen-v2/nsf 16.7280 -> 16.7272; diarizen/msdwild 15.5800 -> 15.5232; diarizen-v2/msdwild 15.7492 -> 15.6941; diarizen/voxconverse 9.1871 -> 9.1829; diarizen-v2/voxconverse 9.1620 -> 9.1582. The change comes from DiariZen output that ends after the audio (MSDWild: 225/229 turns, ~21 s in ~215 recordings) and a few reference turns past the end. It is MATERIAL for s80-md-v2 MSDWild (15.6941 would be 0.106 from 15.8, outside 0.10) and immaterial elsewhere. Neither X-LANCE/MSDWILD nor joonson/voxconverse publishes a UEM (out/msdwild/tree.json, out/voxconverse/tree.json; README without scoring rules, out/phase2/msdwild_readme/README.md); the release's only scoring command (recipes/diar_ssl/run_stage.sh:88-91) passes no UEM; the runner used the same no-UEM dscore call for every DiariZen corpus before any MSDWild run existed (recipes/ami.py commit 07a09b42f, 2026-11-26 00:53, added the msdwild mode with this scoring; first MSDWild folder 2026-11-26 ~05:04). So the setting is not a post-hoc choice and is the release's own scoring; but the v2 MSDWild PASS depends on it. Kept judgment-dependent for the user."
+  },
+  {
+   "severity": "Minor",
+   "id": "F-ALI-MANIFEST",
+   "text": "data/alimeeting/manifest.json describes far/*.flac as 8-channel files with the 8-channel PCM hash, but the scored files are mono channel-0 FLACs (symlinks into /home/yereum/baseline-backup-20261125-zHoBz4/snapshot/data_external/alimeeting_test/far, a snapshot no package record derives). recipes/ami.py:132-135 only checks that the manifest exists and never hashes the AliMeeting input, so recordings.json input_sha256 is self-recorded. Content verified independently here (channel 0 of the official archive, 20/20); the package's own channel-0 hashes (evidence/inputs/diarizen-alimeeting-pair.json microphone1_pcm_sha256) agree.",
+   "evidence": [
+    "audit/reaudit-diarizen/out/alimeeting_input_check.json",
+    "audit/reaudit-diarizen/out/alimeeting_archive_hashes.json"
+   ]
+  },
+  {
+   "severity": "Minor",
+   "id": "F-NSF-POSTHOC",
+   "judgment_dependent": true,
+   "text": "Score-independence judgment of decision diarizen-nsf-challenge-reference: the reference was adopted after the raw-annotation score (20.480, outside) was known, so it is post hoc. Its score-independent support is real and was reproduced here from official files: DiariZen's own released NOTSOFAR training labels are exactly this CHiME-8 normalization (526/526, raw 0/526), its data lists use CHiME-8 session ids and chime8/notsofar1_v2 paths, and the paper follows the CHiME-8 single-channel track. That meets the rule (official artifact and code), but the test reference itself is inferred: chime-utils builds single-channel data only for train (chime_utils/dgen/notsofar1.py:306-362), so the authors' own SC eval conversion is not public, and DiariZen's dev_sc meetings (MTG_30500-30774) are absent from microsoft/NOTSOFAR @ba8fd0f, so the normalization could not be checked on a second released split. Keep both NOTSOFAR-1 conditions flagged judgment-dependent (user confirmation), as the card and the master row already do.",
+   "evidence": [
+    "audit/reaudit-diarizen/out/nsf_reference_check.json"
+   ],
+   "phase2_status": "OPEN (judgment; auditor assessment below)",
+   "phase2_note": "Auditor assessment: the choice is post hoc (raw-annotation score 20.480 known first), but it is backed by score-independent official code and artifacts, checked here and in phase 1: (1) the official CHiME-8 data generation, chimechallenge/chime-utils @152882404 chime_utils/dgen/notsofar1.py, writes the scoring transcriptions of every split including 'eval' (= 240629.1_eval_small_with_GT, lines 65-67, 133-138, 206-214) with normalize_notsofar1_annotation, which drops exactly the entries whose normalized text is empty (lines 84-115) - the rule that produces the scored reference; (2) DiariZen's own released NSF train_sc labels equal that normalization on 526/526 sessions and the raw annotations on 0/526 (out/nsf_reference_check.json); (3) the paper follows the CHiME-8 single-channel track (footnote 3). Residual: chime-utils emits eval sessions only per multi-channel device (lines 256-283), so the per-SC-device copy of the meeting's normalized turns is the natural, not the published, SC eval reference. Both NOTSOFAR-1 conditions are VERIFIED on this evidence, with the item kept for the user's confirmation. Choosing the raw annotations instead would put both outside."
+  },
+  {
+   "severity": "Minor",
+   "id": "F-NSF-ATTRIBUTION",
+   "text": "The decision record and the card call the converter 'the official microsoft/NOTSOFAR converter'. microsoft/NOTSOFAR @ba8fd0f is the Hugging Face dataset holding the annotations and audio; the converter (sha256 1db1b608...) is chimechallenge/chime-utils @152882404 chime_utils/dgen/notsofar1.py normalize_notsofar1_annotation, applied by tools/diarizen_nsf_reference.py:94-105 as 'drop entries whose chime8-normalized text is empty'. The decision text also lacks the reference's sha256, which is why tools/acceptance_test.py provenance() does not match it (it searches the digest in the decision JSON).",
+   "evidence": [
+    "research_baseline/post_hoc_decisions.json",
+    "research_baseline/BASELINE_CARDS.md",
+    "audit/reaudit-diarizen/out/nsf_reference_check.json"
+   ],
+   "phase2_status": "RESOLVED",
+   "phase2_note": "post_hoc_decisions.json correction_2026_11_29 and research_baseline/BASELINE_CARDS.md:72 now name chime-utils."
+  },
+  {
+   "severity": "Minor",
+   "id": "F-NSF-VOLATILE",
+   "text": "The 160 NOTSOFAR input WAVs are symlinks into /run/user/1000/speech-official-audio-cache (tmpfs, cleared on reboot or logout); the machine has rebooted on OOM before. The runner asserts every input sha256 (recipes/ami.py:117-125), so loss would stop the run, not change it. The NSF batch-32 runs have not started.",
+   "evidence": [
+    "audit/reaudit-diarizen/out/nsf_reference_check.json"
+   ],
+   "phase2_status": "OPEN (extended)",
+   "phase2_note": "also MSDWild: data/diarization-benchmarks/msdwild/manifest.json points at /dev/shm/official-msdwild-7lhI45 (tmpfs, re-created 11:45:25 after the reboot). Every runner asserts each input sha256 (recipes/ami.py:117-125), and this audit re-hashed all 160 NSF and 490 MSDWild inputs at 12:3x: equal to the manifests and to every folder's recordings.json (out/phase2/input_hashes.json)."
+  },
+  {
+   "severity": "Info",
+   "id": "F-VOX-REFTXT",
+   "text": "Each VoxConverse folder writes its own reference.txt at scoring time (recipes/ami.py:244-247). The registered sha256 e0e817a71e14fc4f... is the exact derivation; the earlier batch-4 folders hold the same bytes. The batch-32 folders' copies must be compared with it in phase 2.",
+   "evidence": [
+    "audit/reaudit-diarizen/out/reference_check.json"
+   ],
+   "phase2_status": "RESOLVED",
+   "phase2_note": "all four batch-32 VoxConverse folders hold reference.txt with the registered sha256 e0e817a7... (out/phase2/folders.json reference_sha256)."
+  },
+  {
+   "severity": "Info",
+   "id": "P2-REBOOT-RERUN",
+   "text": "s80-md-v2 VoxConverse installation B: the first attempt (10:41) was cut by the 11:40 power loss; 6 RTTMs it had recorded are zero bytes (hash != recordings.json). The queue's resume at 11:49:13 refused it (AssertionError recipes/ami.py:195; queue log 'FAILED 11:49:16'); the folder was renamed *.interrupted-reboot-20261129-1140 and the condition re-run from nothing at 11:51:58 (no --resume in the process argv; folder and command.json born 11:51:59; every RTTM born later; no inode shared with the damaged folder; no tool, recipe, evidence file, master row or manifest names the damaged folder). The re-run equals installation A byte for byte on all 232 recordings and the undamaged recordings of the first attempt. Its log is appended to the first attempt's; the log checks use the last attempt only.",
+   "evidence": [
+    "audit/reaudit-diarizen/out/phase2/reboot_rerun_check.json",
+    "audit/reaudit-diarizen/out/phase2/folders.json",
+    ".artifacts/logs/remediation-gpu-rest.log",
+    ".artifacts/logs/diarizen-v2-independent-b32-voxconverse.log"
+   ]
+  },
+  {
+   "severity": "Minor",
+   "id": "P2-FRESH-SAMPLE-NOT-BATCH-DISCRIMINATING",
+   "text": "The new-inference sample AMI SDM EN2002b gives byte-identical RTTMs at batch 4 and batch 32 for both checkpoints (diarizen-gpu-batch4-sdm = diarizen-b32-sdm, diarizen-v2-sdm = diarizen-v2-b32-sdm), so the fresh RTTM comparison alone cannot show which batch ran; that the fresh run used batch 32 rests on its command.json (no --diarizen-batch) and its log ('Loaded configuration' batch_size 32, no 'Overriding'), both checked. Batch 4 and 32 differ on AMI only for ES2004d (s80) and EN2002d, ES2004d, IS1009a (v2); a future check could add ES2004d. The detection itself was validated on the 2026-11-28 batch-4 record (negative control: batch_size 4 and an 'Overriding' line found).",
+   "evidence": [
+    "audit/reaudit-diarizen/out/phase2/fresh_check.json",
+    "audit/reaudit-diarizen/out/phase2/fresh_check_negative_control_20261128-1725.json"
+   ]
+  },
+  {
+   "severity": "Info",
+   "id": "P2-DSCORE-TEXT",
+   "text": "Re-running dscore here (python 3.10, numpy 1.26.4, scipy 1.15.3) reproduces every OVERALL DER and every per-file DER column of all 20 dscore.txt files exactly; the files differ only in last digits of non-DER columns (JER, B3, GKT, which use scipy), as A and B already do.",
+   "evidence": [
+    "audit/reaudit-diarizen/out/phase2/folders.json"
+   ]
+  },
+  {
+   "severity": "Info",
+   "id": "P2-OWN-DER",
+   "text": "Own continuous-time DER agrees with dscore to < 1e-9 pp on AMI, AliMeeting, NOTSOFAR-1 and VoxConverse; on MSDWild it is 5.4e-5 pp higher because dscore writes turns with 3 decimals before md-eval (scorelib/rttm.py:80-109) and only the MSDWild reference has 6-decimal times; rounded the same way, the gap is 7.5e-06 pp. Immaterial.",
+   "evidence": [
+    "audit/reaudit-diarizen/out/phase2/folders.json",
+    "audit/reaudit-diarizen/out/phase2/msdwild_rounding.json"
+   ]
+  },
+  {
+   "severity": "Minor",
+   "id": "P2-CARD-NOT-UPDATED",
+   "text": "rule_consistency (tools/acceptance_test.py:220-262): research_baseline/BASELINE_CARDS.md (last written 03:36) still heads the DiariZen card 'PROVISIONAL (10 conditions)' (line 60) and its summary (lines 7-9) names only Community-1 and Dixtral as BASELINE READY, while DiariZen is computed READY and frozen. A documentation lag of the implementer, not a result problem; the card is not part of the REAUDIT binding, so updating it (READY, 10 Strict PASS, batch-32 measurement) needs no new binding, only a re-run of the acceptance test. It makes tools/acceptance_test.py exit 1 (1 approved-scope failure).",
+   "evidence": [
+    "audit/reaudit-diarizen/acceptance_test_run.log",
+    "research_baseline/BASELINE_CARDS.md"
+   ],
+   "phase2_status": "RESOLVED",
+   "phase2_note": "research_baseline/BASELINE_CARDS.md rewritten 13:24:38; the cards consistency check passes in acceptance run 2."
+  },
+  {
+   "severity": "Minor",
+   "id": "P2-REPRODUCE-ENV",
+   "text": "tools/reproduce.py DiariZen b32 commands omit OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1 and HF_HUB_OFFLINE=1 of the b32 recipe; they matter only if a folder were unfinished (none is).",
+   "evidence": [
+    "audit/reaudit-diarizen/acceptance/reproduce_py.diff"
+   ],
+   "phase2_status": "RESOLVED",
+   "phase2_note": "tools/reproduce.py now prefixes HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 (acceptance/reproduce_py_run2.diff); reuse re-run 1324, EXIT 0."
+  },
+  {
+   "severity": "Minor",
+   "id": "P2-CARD-WORDING",
+   "text": "Card review against this verdict (research_baseline/BASELINE_CARDS.md, DiariZen section, 13:24:38). Correct: the 10 values and papers, A = B, re-audit VERIFIED 10/10 0 Critical 0 Major, fresh sample 1301, CF2, the NOTSOFAR-1 judgment (raw-annotation scores re-computed here: s80 20.480, v2 19.314 batch 4 / 19.313 batch 32, out/phase2/nsf_raw_check.json), withdrawn AISHELL-4/RAMC/DIHARD3, 20/149 Strict PASS. Two statements are inaccurate: (1) 'A = B (RTTMs byte-identical in all 10 pairs; v2 VoxConverse differs in the 5th decimal, GPU repeatability)': in batch 32 v2 VoxConverse A = B exactly (9.161971184590305 both, 232/232 RTTMs identical); the 5th-decimal difference is between the batch-32 value and the earlier batch-4 value 9.162022 (history), not a GPU repeatability effect between A and B. (2) CF7 'the other conditions move by less than 0.005': s80-md MSDWild moves by 0.057 (15.580 -> 15.523, still inside 15.6 +- 0.10); only NOTSOFAR-1 and VoxConverse move by less than 0.005. Neither changes a verdict or a binding; the card should be corrected.",
+   "evidence": [
+    "research_baseline/BASELINE_CARDS.md",
+    "audit/reaudit-diarizen/out/phase2/folders.json",
+    "audit/reaudit-diarizen/out/phase2/uem_check.json"
+   ],
+   "phase2_status": "RESOLVED",
+   "phase2_note": "research_baseline/BASELINE_CARDS.md 13:32:56: line 66 \"Strict PASS, A = B exactly (RTTMs byte-identical in all 10 pairs)\"; lines 84-86 \"MSDWild v2 would be 15.694 (0.106 from 15.8, outside the tolerance) and s80 15.523 (inside) ...; NOTSOFAR-1 and VoxConverse move by less than 0.005\" - both agree with out/phase2/folders.json and uem_check.json."
+  }
+ ],
+ "folders": {
+  "diarizen-b32-alimeeting": {
+   "recordings": 20,
+   "rttm": 20,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 12.48544739855105,
+   "dscore_rescored": 12.48544739855105,
+   "reference_sha256": "bf8c28f6b349821ed36fa6dad5364716f84a23835df655f89fd8b3d1fe7a7fe9",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-b32-msdwild": {
+   "recordings": 490,
+   "rttm": 490,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 15.58000259864665,
+   "dscore_rescored": 15.58000259864665,
+   "reference_sha256": "2f7df1e3c45097184875f81b8c471c6b1994422d177d07577cc4e52ac06cb6bd",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": [
+    "own DER 15.5800567889178 vs dscore 15.58000259864665"
+   ]
+  },
+  "diarizen-b32-nsf": {
+   "recordings": 160,
+   "rttm": 160,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 17.88823739151747,
+   "dscore_rescored": 17.88823739151747,
+   "reference_sha256": "070a2dc14bfa137c1fcb9ffcd3b1571f8f08b80623f0f2f6ea1e038952865a1c",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-b32-sdm": {
+   "recordings": 16,
+   "rttm": 16,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 13.987287980526359,
+   "dscore_rescored": 13.987287980526359,
+   "reference_sha256": "aa9e5b61cff4b52ed9f9a7ced7576727eeac35f55300dc6bc86776ca09471bea",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-b32-voxconverse": {
+   "recordings": 232,
+   "rttm": 232,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 9.187083435176307,
+   "dscore_rescored": 9.187083435176307,
+   "reference_sha256": "e0e817a71e14fc4f04d43b7f0737b214480d90ccfdd61d37932994113e5d01f5",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-independent-b32-alimeeting": {
+   "recordings": 20,
+   "rttm": 20,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 12.48544739855105,
+   "dscore_rescored": 12.48544739855105,
+   "reference_sha256": "bf8c28f6b349821ed36fa6dad5364716f84a23835df655f89fd8b3d1fe7a7fe9",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-independent-b32-msdwild": {
+   "recordings": 490,
+   "rttm": 490,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 15.58000259864665,
+   "dscore_rescored": 15.58000259864665,
+   "reference_sha256": "2f7df1e3c45097184875f81b8c471c6b1994422d177d07577cc4e52ac06cb6bd",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": [
+    "own DER 15.5800567889178 vs dscore 15.58000259864665"
+   ]
+  },
+  "diarizen-independent-b32-nsf": {
+   "recordings": 160,
+   "rttm": 160,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 17.88823739151747,
+   "dscore_rescored": 17.88823739151747,
+   "reference_sha256": "070a2dc14bfa137c1fcb9ffcd3b1571f8f08b80623f0f2f6ea1e038952865a1c",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-independent-b32-sdm": {
+   "recordings": 16,
+   "rttm": 16,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 13.987287980526359,
+   "dscore_rescored": 13.987287980526359,
+   "reference_sha256": "aa9e5b61cff4b52ed9f9a7ced7576727eeac35f55300dc6bc86776ca09471bea",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-independent-b32-voxconverse": {
+   "recordings": 232,
+   "rttm": 232,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 9.187083435176307,
+   "dscore_rescored": 9.187083435176307,
+   "reference_sha256": "e0e817a71e14fc4f04d43b7f0737b214480d90ccfdd61d37932994113e5d01f5",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-v2-b32-alimeeting": {
+   "recordings": 20,
+   "rttm": 20,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 10.744949128895616,
+   "dscore_rescored": 10.744949128895616,
+   "reference_sha256": "bf8c28f6b349821ed36fa6dad5364716f84a23835df655f89fd8b3d1fe7a7fe9",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-v2-b32-msdwild": {
+   "recordings": 490,
+   "rttm": 490,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 15.749212398288433,
+   "dscore_rescored": 15.749212398288433,
+   "reference_sha256": "2f7df1e3c45097184875f81b8c471c6b1994422d177d07577cc4e52ac06cb6bd",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": [
+    "own DER 15.749269129498193 vs dscore 15.749212398288433"
+   ]
+  },
+  "diarizen-v2-b32-nsf": {
+   "recordings": 160,
+   "rttm": 160,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 16.72798709010869,
+   "dscore_rescored": 16.72798709010869,
+   "reference_sha256": "070a2dc14bfa137c1fcb9ffcd3b1571f8f08b80623f0f2f6ea1e038952865a1c",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-v2-b32-sdm": {
+   "recordings": 16,
+   "rttm": 16,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 13.920709056908523,
+   "dscore_rescored": 13.920709056908523,
+   "reference_sha256": "aa9e5b61cff4b52ed9f9a7ced7576727eeac35f55300dc6bc86776ca09471bea",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-v2-b32-voxconverse": {
+   "recordings": 232,
+   "rttm": 232,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 9.161971184590305,
+   "dscore_rescored": 9.161971184590305,
+   "reference_sha256": "e0e817a71e14fc4f04d43b7f0737b214480d90ccfdd61d37932994113e5d01f5",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-v2-independent-b32-alimeeting": {
+   "recordings": 20,
+   "rttm": 20,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 10.744949128895616,
+   "dscore_rescored": 10.744949128895616,
+   "reference_sha256": "bf8c28f6b349821ed36fa6dad5364716f84a23835df655f89fd8b3d1fe7a7fe9",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-v2-independent-b32-msdwild": {
+   "recordings": 490,
+   "rttm": 490,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 15.749212398288433,
+   "dscore_rescored": 15.749212398288433,
+   "reference_sha256": "2f7df1e3c45097184875f81b8c471c6b1994422d177d07577cc4e52ac06cb6bd",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": [
+    "own DER 15.749269129498193 vs dscore 15.749212398288433"
+   ]
+  },
+  "diarizen-v2-independent-b32-nsf": {
+   "recordings": 160,
+   "rttm": 160,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 16.72798709010869,
+   "dscore_rescored": 16.72798709010869,
+   "reference_sha256": "070a2dc14bfa137c1fcb9ffcd3b1571f8f08b80623f0f2f6ea1e038952865a1c",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-v2-independent-b32-sdm": {
+   "recordings": 16,
+   "rttm": 16,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32
+   ],
+   "log_config_loads": 1,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 13.920709056908523,
+   "dscore_rescored": 13.920709056908523,
+   "reference_sha256": "aa9e5b61cff4b52ed9f9a7ced7576727eeac35f55300dc6bc86776ca09471bea",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  },
+  "diarizen-v2-independent-b32-voxconverse": {
+   "recordings": 232,
+   "rttm": 232,
+   "zero_byte": 0,
+   "command_exact": true,
+   "batch_override": false,
+   "log_batch_sizes": [
+    32,
+    32
+   ],
+   "log_config_loads": 2,
+   "log_tracebacks_last_attempt": 0,
+   "other_env_in_log": 0,
+   "dscore_stored": 9.161971184590305,
+   "dscore_rescored": 9.161971184590305,
+   "reference_sha256": "e0e817a71e14fc4f04d43b7f0737b214480d90ccfdd61d37932994113e5d01f5",
+   "reference_registered": true,
+   "unexpected_files": [],
+   "problems": []
+  }
+ },
+ "ab_pairs": {
+  "diarizen/sdm": {
+   "a": "diarizen-b32-sdm",
+   "b": "diarizen-independent-b32-sdm",
+   "a_der": 13.987287980526359,
+   "b_der": 13.987287980526359,
+   "equal": true,
+   "rttm_byte_identical": 16,
+   "rttm_total": 16,
+   "shared_inodes": 0,
+   "a_interval": [
+    1795882244.0,
+    1795883112.4655626
+   ],
+   "b_interval": [
+    1795883460.0,
+    1795884315.5472524
+   ],
+   "disjoint_in_time": true
+  },
+  "diarizen/alimeeting": {
+   "a": "diarizen-b32-alimeeting",
+   "b": "diarizen-independent-b32-alimeeting",
+   "a_der": 12.48544739855105,
+   "b_der": 12.48544739855105,
+   "equal": true,
+   "rttm_byte_identical": 20,
+   "rttm_total": 20,
+   "shared_inodes": 0,
+   "a_interval": [
+    1795887457.0,
+    1795888472.9614592
+   ],
+   "b_interval": [
+    1795890605.0,
+    1795891612.009871
+   ],
+   "disjoint_in_time": true
+  },
+  "diarizen/nsf": {
+   "a": "diarizen-b32-nsf",
+   "b": "diarizen-independent-b32-nsf",
+   "a_der": 17.88823739151747,
+   "b_der": 17.88823739151747,
+   "equal": true,
+   "rttm_byte_identical": 160,
+   "rttm_total": 160,
+   "shared_inodes": 0,
+   "a_interval": [
+    1795891613.0,
+    1795893122.7459104
+   ],
+   "b_interval": [
+    1795893124.0,
+    1795894642.506937
+   ],
+   "disjoint_in_time": true
+  },
+  "diarizen/msdwild": {
+   "a": "diarizen-b32-msdwild",
+   "b": "diarizen-independent-b32-msdwild",
+   "a_der": 15.58000259864665,
+   "b_der": 15.58000259864665,
+   "equal": true,
+   "rttm_byte_identical": 490,
+   "rttm_total": 490,
+   "shared_inodes": 0,
+   "a_interval": [
+    1795894643.0,
+    1795895408.2679427
+   ],
+   "b_interval": [
+    1795895409.0,
+    1795896173.4049492
+   ],
+   "disjoint_in_time": true
+  },
+  "diarizen/voxconverse": {
+   "a": "diarizen-b32-voxconverse",
+   "b": "diarizen-independent-b32-voxconverse",
+   "a_der": 9.187083435176307,
+   "b_der": 9.187083435176307,
+   "equal": true,
+   "rttm_byte_identical": 232,
+   "rttm_total": 232,
+   "shared_inodes": 0,
+   "a_interval": [
+    1795896174.0,
+    1795900187.4237368
+   ],
+   "b_interval": [
+    1795900188.0,
+    1795904201.925524
+   ],
+   "disjoint_in_time": true
+  },
+  "diarizen-v2/sdm": {
+   "a": "diarizen-v2-b32-sdm",
+   "b": "diarizen-v2-independent-b32-sdm",
+   "a_der": 13.920709056908523,
+   "b_der": 13.920709056908523,
+   "equal": true,
+   "rttm_byte_identical": 16,
+   "rttm_total": 16,
+   "shared_inodes": 0,
+   "a_interval": [
+    1795904203.0,
+    1795905050.9524214
+   ],
+   "b_interval": [
+    1795905052.0,
+    1795905899.887319
+   ],
+   "disjoint_in_time": true
+  },
+  "diarizen-v2/alimeeting": {
+   "a": "diarizen-v2-b32-alimeeting",
+   "b": "diarizen-v2-independent-b32-alimeeting",
+   "a_der": 10.744949128895616,
+   "b_der": 10.744949128895616,
+   "equal": true,
+   "rttm_byte_identical": 20,
+   "rttm_total": 20,
+   "shared_inodes": 0,
+   "a_interval": [
+    1795905901.0,
+    1795906905.9340127
+   ],
+   "b_interval": [
+    1795906907.0,
+    1795907911.8357065
+   ],
+   "disjoint_in_time": true
+  },
+  "diarizen-v2/nsf": {
+   "a": "diarizen-v2-b32-nsf",
+   "b": "diarizen-v2-independent-b32-nsf",
+   "a_der": 16.72798709010869,
+   "b_der": 16.72798709010869,
+   "equal": true,
+   "rttm_byte_identical": 160,
+   "rttm_total": 160,
+   "shared_inodes": 0,
+   "a_interval": [
+    1795907912.0,
+    1795909424.7187421
+   ],
+   "b_interval": [
+    1795909425.0,
+    1795910942.8187706
+   ],
+   "disjoint_in_time": true
+  },
+  "diarizen-v2/msdwild": {
+   "a": "diarizen-v2-b32-msdwild",
+   "b": "diarizen-v2-independent-b32-msdwild",
+   "a_der": 15.749212398288433,
+   "b_der": 15.749212398288433,
+   "equal": true,
+   "rttm_byte_identical": 490,
+   "rttm_total": 490,
+   "shared_inodes": 0,
+   "a_interval": [
+    1795910943.0,
+    1795911709.590775
+   ],
+   "b_interval": [
+    1795911710.0,
+    1795912476.1457796
+   ],
+   "disjoint_in_time": true
+  },
+  "diarizen-v2/voxconverse": {
+   "a": "diarizen-v2-b32-voxconverse",
+   "b": "diarizen-v2-independent-b32-voxconverse",
+   "a_der": 9.161971184590305,
+   "b_der": 9.161971184590305,
+   "equal": true,
+   "rttm_byte_identical": 232,
+   "rttm_total": 232,
+   "shared_inodes": 0,
+   "a_interval": [
+    1795912477.0,
+    1795916492.3095646
+   ],
+   "b_interval": [
+    1795920719.0,
+    1795924796.484239
+   ],
+   "disjoint_in_time": true
+  }
+ },
+ "new_inference": {
+  "evidence": "/home/yereum/proj/multi-speaker/own/baseline/evidence/inputs/fresh-sample-check-20261129-1301.json",
+  "evidence_sha256": "b715df2f2ad14bddfe10e4a0d1a685c3a82ea5790147f5a4a3a17c8fc93f4f61",
+  "folder": "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301",
+  "created": "20261129-1301",
+  "problems": [],
+  "tool_sha256_recorded": "d00e7e0fc339b020918ffb08f798c86d6f676a3b59745eb03327625cdb78deea",
+  "tool_sha256_current": "d00e7e0fc339b020918ffb08f798c86d6f676a3b59745eb03327625cdb78deea",
+  "identical_flags": {
+   "community": true,
+   "diarizen": true,
+   "dixtral": true
+  },
+  "chain_start": "2026-11-29 13:01:11",
+  "chain_end": "2026-11-29 13:12:20",
+  "chain_exit": 0,
+  "top_birth": 1795924871.0,
+  "sample": "AMI SDM EN2002b, both checkpoints, batch 32",
+  "input": {
+   "link": "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/inputs/EN2002b.wav",
+   "target": "/home/yereum/baseline-build-20261125-id5jN1/assets/ami-mirror/wav/Array1-01/EN2002b.Array1-01.wav",
+   "sha256": "e3650cc84250caa0992ac0398f4a3127a8c14ed2c93edc10535245335cc41077",
+   "manifest_sha256": "e3650cc84250caa0992ac0398f4a3127a8c14ed2c93edc10535245335cc41077",
+   "recorded": "e3650cc84250caa0992ac0398f4a3127a8c14ed2c93edc10535245335cc41077"
+  },
+  "diarizen": {
+   "returncode": 0,
+   "byte_identical_recorded": true,
+   "recorded_stored": "/home/yereum/speech-official-XyMSS1/outputs/diarizen-b32-sdm/EN2002b.rttm",
+   "recorded_fresh": "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/diarizen-sdm-EN2002b/EN2002b.rttm",
+   "dest": "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/diarizen-sdm-EN2002b",
+   "dest_birth": 1795925441.0,
+   "files": [
+    ".run.lock",
+    "EN2002b.rttm",
+    "command.json",
+    "recordings.json"
+   ],
+   "fresh_sha256": "49fe5c94b36a42a95c580760aaa17e92aa30d457a00c31de865d9626be565ba4",
+   "stored_sha256": "49fe5c94b36a42a95c580760aaa17e92aa30d457a00c31de865d9626be565ba4",
+   "byte_identical_here": true,
+   "stored_equals_b32_record": true,
+   "stored_sha256_in_evidence": "49fe5c94b36a42a95c580760aaa17e92aa30d457a00c31de865d9626be565ba4",
+   "command": [
+    "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+    "recipes/ami.py",
+    "diarizen",
+    "smoke",
+    "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/diarizen-sdm-EN2002b",
+    "--smoke-file",
+    "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/inputs/EN2002b.wav"
+   ],
+   "command_exact": true,
+   "records": [
+    {
+     "uri": "EN2002b",
+     "seconds": 46.23712370300018,
+     "device": "cuda",
+     "torch": "2.8.0+cu128",
+     "input_sha256": "e3650cc84250caa0992ac0398f4a3127a8c14ed2c93edc10535245335cc41077",
+     "output_sha256": "49fe5c94b36a42a95c580760aaa17e92aa30d457a00c31de865d9626be565ba4"
+    }
+   ],
+   "fresh_rttm_mtime": 1795925489.799404,
+   "fresh_rttm_birth": 1795925489.0,
+   "fresh_nlink": 1,
+   "log": {
+    "path": "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/diarizen.log",
+    "configuration_loads": 1,
+    "batch_sizes": [
+     32
+    ],
+    "overriding": 0,
+    "inference_lines": [
+     "inference EN2002b /home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/inputs/EN2002b.wav"
+    ],
+    "gpu_env_site_packages": 6,
+    "other_env_site_packages": 0,
+    "tracebacks": 0
+   }
+  },
+  "diarizen-v2": {
+   "returncode": 0,
+   "byte_identical_recorded": true,
+   "recorded_stored": "/home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-b32-sdm/EN2002b.rttm",
+   "recorded_fresh": "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/diarizen-v2-sdm-EN2002b/EN2002b.rttm",
+   "dest": "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/diarizen-v2-sdm-EN2002b",
+   "dest_birth": 1795925490.0,
+   "files": [
+    ".run.lock",
+    "EN2002b.rttm",
+    "command.json",
+    "recordings.json"
+   ],
+   "fresh_sha256": "fee57ec82385283f6d29348d2f283c93f7daa85fd8678493005ba8c6331ef2d8",
+   "stored_sha256": "fee57ec82385283f6d29348d2f283c93f7daa85fd8678493005ba8c6331ef2d8",
+   "byte_identical_here": true,
+   "stored_equals_b32_record": true,
+   "stored_sha256_in_evidence": "fee57ec82385283f6d29348d2f283c93f7daa85fd8678493005ba8c6331ef2d8",
+   "command": [
+    "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+    "recipes/ami.py",
+    "diarizen-v2",
+    "smoke",
+    "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/diarizen-v2-sdm-EN2002b",
+    "--smoke-file",
+    "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/inputs/EN2002b.wav"
+   ],
+   "command_exact": true,
+   "records": [
+    {
+     "uri": "EN2002b",
+     "seconds": 46.64136140499977,
+     "device": "cuda",
+     "torch": "2.8.0+cu128",
+     "input_sha256": "e3650cc84250caa0992ac0398f4a3127a8c14ed2c93edc10535245335cc41077",
+     "output_sha256": "fee57ec82385283f6d29348d2f283c93f7daa85fd8678493005ba8c6331ef2d8"
+    }
+   ],
+   "fresh_rttm_mtime": 1795925539.49406,
+   "fresh_rttm_birth": 1795925539.0,
+   "fresh_nlink": 1,
+   "log": {
+    "path": "/home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/diarizen-v2.log",
+    "configuration_loads": 1,
+    "batch_sizes": [
+     32
+    ],
+    "overriding": 0,
+    "inference_lines": [
+     "inference EN2002b /home/yereum/speech-official-XyMSS1/outputs/fresh-sample-20261129-1301/inputs/EN2002b.wav"
+    ],
+    "gpu_env_site_packages": 6,
+    "other_env_site_packages": 0,
+    "tracebacks": 0
+   }
+  },
+  "batch4_vs_b32_EN2002b_identical": {
+   "diarizen": true,
+   "diarizen-v2": true
+  },
+  "other_models_identical": {
+   "community": true,
+   "dixtral": true
+  }
+ },
+ "scope_vs_manifest": {
+  "scope_entry": {
+   "datasets": [
+    "AMI SDM",
+    "AliMeeting test",
+    "AISHELL-4 test",
+    "MSDWild few.val",
+    "NOTSOFAR-1 SC",
+    "VoxConverse v0.3 test"
+   ],
+   "withdrawn": [
+    {
+     "datasets": [
+      "RAMC test"
+     ],
+     "verdict": "PROTOCOL_UNVERIFIED",
+     "reason": "as Community-1 RAMC"
+    },
+    {
+     "datasets": [
+      "AISHELL-4 test"
+     ],
+     "condition": "4-speaker overlap",
+     "verdict": "INVALID",
+     "reason": "s80-md-v2: the PASS rested on a fixed seed registered after the clock-seeded independent run failed (audit/machinery/FINDINGS.md M3)"
+    },
+    {
+     "datasets": [
+      "AISHELL-4 test"
+     ],
+     "condition": "2-speaker overlap",
+     "verdict": "MISMATCH",
+     "reason": "s80-md AISHELL-4 was never approved: its clock-seeded pair is outside the tolerance; the README conversion is inside in 5 of 8 dither draws"
+    }
+   ]
+  },
+  "master_rows": 16,
+  "in_scope": [
+   "diarizen-0e9bcda28c7eaad8",
+   "diarizen-0f150b3490dce9dd",
+   "diarizen-50eaf369e536ddcf",
+   "diarizen-78a4ce8d8481d42e",
+   "diarizen-8878afb709642b6b",
+   "diarizen-bdc93d8fbbed3b9c",
+   "diarizen-c974c47d6fab8530",
+   "diarizen-da4e60704457a230",
+   "diarizen-f739a234ab8de457",
+   "diarizen-f882feabec301b59"
+  ],
+  "in_scope_equals_expected": true,
+  "master": {
+   "diarizen-8878afb709642b6b": {
+    "status": "PASS",
+    "audit_verdict": "",
+    "A": "13.987287980526359",
+    "B": "13.987287980526359",
+    "evidence": [
+     ".artifacts/outputs/diarizen-b32-sdm",
+     ".artifacts/outputs/diarizen-independent-b32-sdm"
+    ],
+    "ok": true
+   },
+   "diarizen-50eaf369e536ddcf": {
+    "status": "PASS",
+    "audit_verdict": "",
+    "A": "13.920709056908523",
+    "B": "13.920709056908523",
+    "evidence": [
+     ".artifacts/outputs/diarizen-v2-b32-sdm",
+     ".artifacts/outputs/diarizen-v2-independent-b32-sdm"
+    ],
+    "ok": true
+   },
+   "diarizen-c974c47d6fab8530": {
+    "status": "PASS",
+    "audit_verdict": "",
+    "A": "12.48544739855105",
+    "B": "12.48544739855105",
+    "evidence": [
+     ".artifacts/outputs/diarizen-b32-alimeeting",
+     ".artifacts/outputs/diarizen-independent-b32-alimeeting"
+    ],
+    "ok": true
+   },
+   "diarizen-0f150b3490dce9dd": {
+    "status": "PASS",
+    "audit_verdict": "",
+    "A": "10.744949128895616",
+    "B": "10.744949128895616",
+    "evidence": [
+     ".artifacts/outputs/diarizen-v2-b32-alimeeting",
+     ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting"
+    ],
+    "ok": true
+   },
+   "diarizen-78a4ce8d8481d42e": {
+    "status": "PASS",
+    "audit_verdict": "",
+    "A": "17.88823739151747",
+    "B": "17.88823739151747",
+    "evidence": [
+     ".artifacts/outputs/diarizen-b32-nsf",
+     ".artifacts/outputs/diarizen-independent-b32-nsf"
+    ],
+    "ok": true
+   },
+   "diarizen-f882feabec301b59": {
+    "status": "PASS",
+    "audit_verdict": "",
+    "A": "16.72798709010869",
+    "B": "16.72798709010869",
+    "evidence": [
+     ".artifacts/outputs/diarizen-v2-b32-nsf",
+     ".artifacts/outputs/diarizen-v2-independent-b32-nsf"
+    ],
+    "ok": true
+   },
+   "diarizen-da4e60704457a230": {
+    "status": "PASS",
+    "audit_verdict": "",
+    "A": "15.58000259864665",
+    "B": "15.58000259864665",
+    "evidence": [
+     ".artifacts/outputs/diarizen-b32-msdwild",
+     ".artifacts/outputs/diarizen-independent-b32-msdwild"
+    ],
+    "ok": true
+   },
+   "diarizen-0e9bcda28c7eaad8": {
+    "status": "PASS",
+    "audit_verdict": "",
+    "A": "15.749212398288433",
+    "B": "15.749212398288433",
+    "evidence": [
+     ".artifacts/outputs/diarizen-v2-b32-msdwild",
+     ".artifacts/outputs/diarizen-v2-independent-b32-msdwild"
+    ],
+    "ok": true
+   },
+   "diarizen-bdc93d8fbbed3b9c": {
+    "status": "PASS",
+    "audit_verdict": "",
+    "A": "9.187083435176307",
+    "B": "9.187083435176307",
+    "evidence": [
+     ".artifacts/outputs/diarizen-b32-voxconverse",
+     ".artifacts/outputs/diarizen-independent-b32-voxconverse"
+    ],
+    "ok": true
+   },
+   "diarizen-f739a234ab8de457": {
+    "status": "PASS",
+    "audit_verdict": "",
+    "A": "9.161971184590305",
+    "B": "9.161971184590305",
+    "evidence": [
+     ".artifacts/outputs/diarizen-v2-b32-voxconverse",
+     ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse"
+    ],
+    "ok": true
+   }
+  },
+  "out_of_scope": {
+   "diarizen-c7cfeb8de7c67844": {
+    "dataset": "AISHELL-4 test",
+    "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+    "status": "MISMATCH",
+    "audit_verdict": ""
+   },
+   "diarizen-813b06cb41dc1837": {
+    "dataset": "AISHELL-4 test",
+    "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+    "status": "MISMATCH",
+    "audit_verdict": "INVALID"
+   },
+   "diarizen-bd7371d26da99560": {
+    "dataset": "DIHARD3 full",
+    "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+    "status": "BLOCKED_ACCESS",
+    "audit_verdict": ""
+   },
+   "diarizen-ebc490051d68c2cd": {
+    "dataset": "DIHARD3 full",
+    "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+    "status": "BLOCKED_ACCESS",
+    "audit_verdict": ""
+   },
+   "diarizen-0a6d9b456d2f4c17": {
+    "dataset": "RAMC test",
+    "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+    "status": "PROTOCOL_UNVERIFIED",
+    "audit_verdict": "PROVISIONAL"
+   },
+   "diarizen-3414ef8e6ea5db27": {
+    "dataset": "RAMC test",
+    "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+    "status": "PROTOCOL_UNVERIFIED",
+    "audit_verdict": "PROVISIONAL"
+   }
+  },
+  "manifest": {
+   "diarizen-8878afb709642b6b": {
+    "key": "diarizen-8878afb709642b6b",
+    "status": "PASS",
+    "run_evidence": [
+     ".artifacts/outputs/diarizen-b32-sdm",
+     ".artifacts/outputs/diarizen-independent-b32-sdm"
+    ],
+    "command_files": [
+     ".artifacts/outputs/diarizen-b32-sdm/command.json",
+     ".artifacts/outputs/diarizen-independent-b32-sdm/command.json"
+    ],
+    "command_sha256_current": true,
+    "protocol_verification": "verified",
+    "dataset_verification": "measured_not_independently_verified"
+   },
+   "diarizen-50eaf369e536ddcf": {
+    "key": "diarizen-50eaf369e536ddcf",
+    "status": "PASS",
+    "run_evidence": [
+     ".artifacts/outputs/diarizen-v2-b32-sdm",
+     ".artifacts/outputs/diarizen-v2-independent-b32-sdm"
+    ],
+    "command_files": [
+     ".artifacts/outputs/diarizen-v2-b32-sdm/command.json",
+     ".artifacts/outputs/diarizen-v2-independent-b32-sdm/command.json"
+    ],
+    "command_sha256_current": true,
+    "protocol_verification": "verified",
+    "dataset_verification": "measured_not_independently_verified"
+   },
+   "diarizen-c974c47d6fab8530": {
+    "key": "diarizen-c974c47d6fab8530",
+    "status": "PASS",
+    "run_evidence": [
+     ".artifacts/outputs/diarizen-b32-alimeeting",
+     ".artifacts/outputs/diarizen-independent-b32-alimeeting"
+    ],
+    "command_files": [
+     ".artifacts/outputs/diarizen-b32-alimeeting/command.json",
+     ".artifacts/outputs/diarizen-independent-b32-alimeeting/command.json"
+    ],
+    "command_sha256_current": true,
+    "protocol_verification": "verified",
+    "dataset_verification": "measured_not_independently_verified"
+   },
+   "diarizen-0f150b3490dce9dd": {
+    "key": "diarizen-0f150b3490dce9dd",
+    "status": "PASS",
+    "run_evidence": [
+     ".artifacts/outputs/diarizen-v2-b32-alimeeting",
+     ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting"
+    ],
+    "command_files": [
+     ".artifacts/outputs/diarizen-v2-b32-alimeeting/command.json",
+     ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting/command.json"
+    ],
+    "command_sha256_current": true,
+    "protocol_verification": "verified",
+    "dataset_verification": "measured_not_independently_verified"
+   },
+   "diarizen-78a4ce8d8481d42e": {
+    "key": "diarizen-78a4ce8d8481d42e",
+    "status": "PASS",
+    "run_evidence": [
+     ".artifacts/outputs/diarizen-b32-nsf",
+     ".artifacts/outputs/diarizen-independent-b32-nsf"
+    ],
+    "command_files": [
+     ".artifacts/outputs/diarizen-b32-nsf/command.json",
+     ".artifacts/outputs/diarizen-independent-b32-nsf/command.json"
+    ],
+    "command_sha256_current": true,
+    "protocol_verification": "verified_post_hoc_disclosed",
+    "dataset_verification": "measured_not_independently_verified"
+   },
+   "diarizen-f882feabec301b59": {
+    "key": "diarizen-f882feabec301b59",
+    "status": "PASS",
+    "run_evidence": [
+     ".artifacts/outputs/diarizen-v2-b32-nsf",
+     ".artifacts/outputs/diarizen-v2-independent-b32-nsf"
+    ],
+    "command_files": [
+     ".artifacts/outputs/diarizen-v2-b32-nsf/command.json",
+     ".artifacts/outputs/diarizen-v2-independent-b32-nsf/command.json"
+    ],
+    "command_sha256_current": true,
+    "protocol_verification": "verified_post_hoc_disclosed",
+    "dataset_verification": "measured_not_independently_verified"
+   },
+   "diarizen-da4e60704457a230": {
+    "key": "diarizen-da4e60704457a230",
+    "status": "PASS",
+    "run_evidence": [
+     ".artifacts/outputs/diarizen-b32-msdwild",
+     ".artifacts/outputs/diarizen-independent-b32-msdwild"
+    ],
+    "command_files": [
+     ".artifacts/outputs/diarizen-b32-msdwild/command.json",
+     ".artifacts/outputs/diarizen-independent-b32-msdwild/command.json"
+    ],
+    "command_sha256_current": true,
+    "protocol_verification": "verified",
+    "dataset_verification": "measured_not_independently_verified"
+   },
+   "diarizen-0e9bcda28c7eaad8": {
+    "key": "diarizen-0e9bcda28c7eaad8",
+    "status": "PASS",
+    "run_evidence": [
+     ".artifacts/outputs/diarizen-v2-b32-msdwild",
+     ".artifacts/outputs/diarizen-v2-independent-b32-msdwild"
+    ],
+    "command_files": [
+     ".artifacts/outputs/diarizen-v2-b32-msdwild/command.json",
+     ".artifacts/outputs/diarizen-v2-independent-b32-msdwild/command.json"
+    ],
+    "command_sha256_current": true,
+    "protocol_verification": "verified",
+    "dataset_verification": "measured_not_independently_verified"
+   },
+   "diarizen-bdc93d8fbbed3b9c": {
+    "key": "diarizen-bdc93d8fbbed3b9c",
+    "status": "PASS",
+    "run_evidence": [
+     ".artifacts/outputs/diarizen-b32-voxconverse",
+     ".artifacts/outputs/diarizen-independent-b32-voxconverse"
+    ],
+    "command_files": [
+     ".artifacts/outputs/diarizen-b32-voxconverse/command.json",
+     ".artifacts/outputs/diarizen-independent-b32-voxconverse/command.json"
+    ],
+    "command_sha256_current": true,
+    "protocol_verification": "verified",
+    "dataset_verification": "measured_not_independently_verified"
+   },
+   "diarizen-f739a234ab8de457": {
+    "key": "diarizen-f739a234ab8de457",
+    "status": "PASS",
+    "run_evidence": [
+     ".artifacts/outputs/diarizen-v2-b32-voxconverse",
+     ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse"
+    ],
+    "command_files": [
+     ".artifacts/outputs/diarizen-v2-b32-voxconverse/command.json",
+     ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse/command.json"
+    ],
+    "command_sha256_current": true,
+    "protocol_verification": "verified",
+    "dataset_verification": "measured_not_independently_verified"
+   }
+  },
+  "manifest_diarizen_entries": 16,
+  "frozen": {
+   "frozen_at": "2026-11-29 12:02:58 KST",
+   "git_head": "97c55915cb5082d7156884ca17aed0592032e4c6",
+   "has_diarizen": false
+  },
+  "withdrawn_listing_note": "DIHARD3 (BLOCKED_ACCESS) is outside the scope because no dataset prefix matches it; approved_scope.json does not list it under withdrawn (phase 1 CF5).",
+  "problems": [],
+  "agree": true
+ },
+ "binding": {
+  "scope_entry_sha256": "6796c9c4fc9e4531f7bbe30d4bc69d331b5a49887c9bb08b3e832997836ebe17",
+  "scope_rows_sha256": "48fc1c3d450459142d65a676ca8d145e7b1f726e71e9e2bdeca0da8ee526dc24",
+  "verdict_code_sha256": {
+   "tools/acceptance_test.py": "bbd17ce959ee93b10ae111767dc3cdf8cd1a1b24e9d11b14e4e8e408b44d1e64",
+   "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+   "tools/publish_protocol_audit.py": "12c35448e0f53344b6dd057a49ce730ef7ecfab943c68b7fb313e674dfca614a",
+   "tools/results.py": "5752017af5abbee9feaaecc809b01ab8dacd6138846b2651e079359431caef6c",
+   "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+  }
+ },
+ "outputs": [
+  "audit/reaudit-diarizen/out/phase2/"
+ ],
+ "scripts": [
+  "audit/reaudit-diarizen/scripts/phase2_folders.py",
+  "audit/reaudit-diarizen/scripts/phase2_uem_check.py",
+  "audit/reaudit-diarizen/scripts/phase2_extent_check.py",
+  "audit/reaudit-diarizen/scripts/phase2_msdwild_rounding.py",
+  "audit/reaudit-diarizen/scripts/phase2_fresh_check.py",
+  "audit/reaudit-diarizen/scripts/phase2_reboot_check.py",
+  "audit/reaudit-diarizen/scripts/phase2_scope_manifest.py",
+  "audit/reaudit-diarizen/scripts/build_verdict_phase2.py"
+ ],
+ "acceptance_test": {
+  "run": "2026-11-29 13:19:55-13:22:49 KST by this re-auditor in a sandbox (audit/reaudit-diarizen/acceptance/SANDBOX.txt), after the reuse (evidence/inputs/reproduce-baselines-reuse-20261129-1314.log, EXIT 0) and the freeze (BASELINES_FROZEN.json 13:17:18: community, diarizen, dixtral)",
+  "log": "audit/reaudit-diarizen/acceptance_test_run.log",
+  "report": "audit/reaudit-diarizen/acceptance/acceptance-test-20261129-1322-sandbox.json",
+  "passed": 198,
+  "total": 211,
+  "approved_scope_failures": [
+   "consistency: cards, readiness, frozen manifest, master table, approved scope"
+  ],
+  "outside_scope_failures": [
+   "diarizen: diarizen-independent-ramc: reference provenance",
+   "diarizen: diarizen-ramc: reference provenance",
+   "diarizen: diarizen-v2-independent-ramc: reference provenance",
+   "diarizen: diarizen-v2-ramc: reference provenance",
+   "community: DER re-score community-benchmark-msdwild",
+   "community: community-benchmark-msdwild: reference provenance",
+   "community: DER re-score community-benchmark-independent-msdwild",
+   "community: community-benchmark-independent-msdwild: reference provenance",
+   "community: DER re-score community-benchmark-ramc",
+   "community: community-benchmark-ramc: reference provenance",
+   "community: DER re-score community-benchmark-independent-ramc",
+   "community: community-benchmark-independent-ramc: reference provenance"
+  ],
+  "approved_checks_by_model": {
+   "community": "55 ok / 0 fail",
+   "dixtral": "34 ok / 0 fail",
+   "diarizen": "70 ok / 0 fail"
+  },
+  "exit": 1,
+  "cause_of_the_approved_failure": "rule_consistency (tools/acceptance_test.py:220-262): research_baseline/BASELINE_CARDS.md (last written 03:36) still heads the DiariZen card 'PROVISIONAL (10 conditions)' (line 60) and its summary (lines 7-9) names only Community-1 and Dixtral as BASELINE READY, while DiariZen is computed READY and frozen. A documentation lag of the implementer, not a result problem; the card is not part of the REAUDIT binding, so updating it (READY, 10 Strict PASS, batch-32 measurement) needs no new binding, only a re-run of the acceptance test.",
+  "reproduce_py_review": "git diff tools/reproduce.py (audit/reaudit-diarizen/acceptance/reproduce_py.diff): the DiariZen commands for sdm, alimeeting, nsf, msdwild, voxconverse now name the b32 folders (A diarizen-gpu -> <model>-b32-<corpus>, B diarizen-independent -> <model>-independent-b32-<corpus>) with recipes/ami.py ... --resume and PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True, both leases only if unfinished; AISHELL-4 and RAMC keep their batch-4 commands and are left out of the READY setting (approved_only); HELPERS adds recipes/remediation_diarizen_batch32.sh. Correct: on a finished folder ami.py --resume re-hashes every input and RTTM against recordings.json and exits without scoring (recipes/ami.py:189-196,235-236); the 20 verifications are in the 1314 log, and no file of any b32 folder changed after 13:01 (checked). Minor: for an UNFINISHED folder the command would not set OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, HF_HUB_OFFLINE=1 as recipes/remediation_diarizen_batch32.sh does; irrelevant to this reuse (all finished).",
+  "binding_still_current": true
+ },
+ "acceptance_test_run2": {
+  "run": "2026-11-29 13:29:01-13:31:55 KST, same sandbox procedure (audit/reaudit-diarizen/acceptance/SANDBOX.txt), after the card rewrite (13:24:38), the reproduce.py fix (13:24:48), the reuse evidence/inputs/reproduce-baselines-reuse-20261129-1324.log (EXIT 0, bound to reproduce.py 21e4f48f) and the freeze 13:27:29",
+  "log": "audit/reaudit-diarizen/acceptance_test_run2.log",
+  "report": "audit/reaudit-diarizen/acceptance/run2/acceptance-test-20261129-1331-sandbox.json",
+  "passed": 199,
+  "total": 211,
+  "approved_scope_failures": [],
+  "outside_scope_failures": [
+   "diarizen: diarizen-independent-ramc: reference provenance",
+   "diarizen: diarizen-ramc: reference provenance",
+   "diarizen: diarizen-v2-independent-ramc: reference provenance",
+   "diarizen: diarizen-v2-ramc: reference provenance",
+   "community: DER re-score community-benchmark-msdwild",
+   "community: community-benchmark-msdwild: reference provenance",
+   "community: DER re-score community-benchmark-independent-msdwild",
+   "community: community-benchmark-independent-msdwild: reference provenance",
+   "community: DER re-score community-benchmark-ramc",
+   "community: community-benchmark-ramc: reference provenance",
+   "community: DER re-score community-benchmark-independent-ramc",
+   "community: community-benchmark-independent-ramc: reference provenance"
+  ],
+  "approved_checks_by_model": {
+   "community": "55 ok / 0 fail",
+   "dixtral": "34 ok / 0 fail",
+   "diarizen": "70 ok / 0 fail"
+  },
+  "exit": 0,
+  "binding_still_current": true,
+  "real_files_unchanged_by_the_run": true
+ },
+ "acceptance_test_run3": {
+  "run": "2026-11-29 13:33:30-13:36:23 KST, same sandbox procedure (audit/reaudit-diarizen/acceptance/SANDBOX.txt), final record; since run 2 only research_baseline/BASELINE_CARDS.md changed (13:32:56) among the master table, manifest, frozen file, cards, REAUDIT.json, REPORT.md, tools/*.py, evidence/*.csv and the evidence/inputs listing (acceptance/run3/real_before.txt vs acceptance/run2/real_after.txt)",
+  "log": "audit/reaudit-diarizen/acceptance_test_run3.log",
+  "report": "audit/reaudit-diarizen/acceptance/run3/acceptance-test-20261129-1336-sandbox.json",
+  "passed": 199,
+  "total": 211,
+  "approved_scope_failures": [],
+  "outside_scope_failures": [
+   "diarizen: diarizen-independent-ramc: reference provenance",
+   "diarizen: diarizen-ramc: reference provenance",
+   "diarizen: diarizen-v2-independent-ramc: reference provenance",
+   "diarizen: diarizen-v2-ramc: reference provenance",
+   "community: DER re-score community-benchmark-msdwild",
+   "community: community-benchmark-msdwild: reference provenance",
+   "community: DER re-score community-benchmark-independent-msdwild",
+   "community: community-benchmark-independent-msdwild: reference provenance",
+   "community: DER re-score community-benchmark-ramc",
+   "community: community-benchmark-ramc: reference provenance",
+   "community: DER re-score community-benchmark-independent-ramc",
+   "community: community-benchmark-independent-ramc: reference provenance"
+  ],
+  "approved_checks_by_model": {
+   "community": "55 ok / 0 fail",
+   "dixtral": "34 ok / 0 fail",
+   "diarizen": "70 ok / 0 fail"
+  },
+  "exit": 0,
+  "binding_still_current": true,
+  "real_files_unchanged_by_the_run": true
+ }
+}

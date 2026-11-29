@@ -1,0 +1,402 @@
+{
+ "scope_entry": {
+  "datasets": [
+   "AMI SDM",
+   "AliMeeting test",
+   "AISHELL-4 test",
+   "MSDWild few.val",
+   "NOTSOFAR-1 SC",
+   "VoxConverse v0.3 test"
+  ],
+  "withdrawn": [
+   {
+    "datasets": [
+     "RAMC test"
+    ],
+    "verdict": "PROTOCOL_UNVERIFIED",
+    "reason": "as Community-1 RAMC"
+   },
+   {
+    "datasets": [
+     "AISHELL-4 test"
+    ],
+    "condition": "4-speaker overlap",
+    "verdict": "INVALID",
+    "reason": "s80-md-v2: the PASS rested on a fixed seed registered after the clock-seeded independent run failed (audit/machinery/FINDINGS.md M3)"
+   },
+   {
+    "datasets": [
+     "AISHELL-4 test"
+    ],
+    "condition": "2-speaker overlap",
+    "verdict": "MISMATCH",
+    "reason": "s80-md AISHELL-4 was never approved: its clock-seeded pair is outside the tolerance; the README conversion is inside in 5 of 8 dither draws"
+   }
+  ]
+ },
+ "master_rows": 16,
+ "in_scope": [
+  "diarizen-0e9bcda28c7eaad8",
+  "diarizen-0f150b3490dce9dd",
+  "diarizen-50eaf369e536ddcf",
+  "diarizen-78a4ce8d8481d42e",
+  "diarizen-8878afb709642b6b",
+  "diarizen-bdc93d8fbbed3b9c",
+  "diarizen-c974c47d6fab8530",
+  "diarizen-da4e60704457a230",
+  "diarizen-f739a234ab8de457",
+  "diarizen-f882feabec301b59"
+ ],
+ "in_scope_equals_expected": true,
+ "master": {
+  "diarizen-8878afb709642b6b": {
+   "status": "PASS",
+   "audit_verdict": "",
+   "A": "13.987287980526359",
+   "B": "13.987287980526359",
+   "evidence": [
+    ".artifacts/outputs/diarizen-b32-sdm",
+    ".artifacts/outputs/diarizen-independent-b32-sdm"
+   ],
+   "ok": true
+  },
+  "diarizen-50eaf369e536ddcf": {
+   "status": "PASS",
+   "audit_verdict": "",
+   "A": "13.920709056908523",
+   "B": "13.920709056908523",
+   "evidence": [
+    ".artifacts/outputs/diarizen-v2-b32-sdm",
+    ".artifacts/outputs/diarizen-v2-independent-b32-sdm"
+   ],
+   "ok": true
+  },
+  "diarizen-c974c47d6fab8530": {
+   "status": "PASS",
+   "audit_verdict": "",
+   "A": "12.48544739855105",
+   "B": "12.48544739855105",
+   "evidence": [
+    ".artifacts/outputs/diarizen-b32-alimeeting",
+    ".artifacts/outputs/diarizen-independent-b32-alimeeting"
+   ],
+   "ok": true
+  },
+  "diarizen-0f150b3490dce9dd": {
+   "status": "PASS",
+   "audit_verdict": "",
+   "A": "10.744949128895616",
+   "B": "10.744949128895616",
+   "evidence": [
+    ".artifacts/outputs/diarizen-v2-b32-alimeeting",
+    ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting"
+   ],
+   "ok": true
+  },
+  "diarizen-78a4ce8d8481d42e": {
+   "status": "PASS",
+   "audit_verdict": "",
+   "A": "17.88823739151747",
+   "B": "17.88823739151747",
+   "evidence": [
+    ".artifacts/outputs/diarizen-b32-nsf",
+    ".artifacts/outputs/diarizen-independent-b32-nsf"
+   ],
+   "ok": true
+  },
+  "diarizen-f882feabec301b59": {
+   "status": "PASS",
+   "audit_verdict": "",
+   "A": "16.72798709010869",
+   "B": "16.72798709010869",
+   "evidence": [
+    ".artifacts/outputs/diarizen-v2-b32-nsf",
+    ".artifacts/outputs/diarizen-v2-independent-b32-nsf"
+   ],
+   "ok": true
+  },
+  "diarizen-da4e60704457a230": {
+   "status": "PASS",
+   "audit_verdict": "",
+   "A": "15.58000259864665",
+   "B": "15.58000259864665",
+   "evidence": [
+    ".artifacts/outputs/diarizen-b32-msdwild",
+    ".artifacts/outputs/diarizen-independent-b32-msdwild"
+   ],
+   "ok": true
+  },
+  "diarizen-0e9bcda28c7eaad8": {
+   "status": "PASS",
+   "audit_verdict": "",
+   "A": "15.749212398288433",
+   "B": "15.749212398288433",
+   "evidence": [
+    ".artifacts/outputs/diarizen-v2-b32-msdwild",
+    ".artifacts/outputs/diarizen-v2-independent-b32-msdwild"
+   ],
+   "ok": true
+  },
+  "diarizen-bdc93d8fbbed3b9c": {
+   "status": "PASS",
+   "audit_verdict": "",
+   "A": "9.187083435176307",
+   "B": "9.187083435176307",
+   "evidence": [
+    ".artifacts/outputs/diarizen-b32-voxconverse",
+    ".artifacts/outputs/diarizen-independent-b32-voxconverse"
+   ],
+   "ok": true
+  },
+  "diarizen-f739a234ab8de457": {
+   "status": "PASS",
+   "audit_verdict": "",
+   "A": "9.161971184590305",
+   "B": "9.161971184590305",
+   "evidence": [
+    ".artifacts/outputs/diarizen-v2-b32-voxconverse",
+    ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse"
+   ],
+   "ok": true
+  }
+ },
+ "out_of_scope": {
+  "diarizen-c7cfeb8de7c67844": {
+   "dataset": "AISHELL-4 test",
+   "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+   "status": "MISMATCH",
+   "audit_verdict": ""
+  },
+  "diarizen-813b06cb41dc1837": {
+   "dataset": "AISHELL-4 test",
+   "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+   "status": "MISMATCH",
+   "audit_verdict": "INVALID"
+  },
+  "diarizen-bd7371d26da99560": {
+   "dataset": "DIHARD3 full",
+   "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+   "status": "BLOCKED_ACCESS",
+   "audit_verdict": ""
+  },
+  "diarizen-ebc490051d68c2cd": {
+   "dataset": "DIHARD3 full",
+   "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+   "status": "BLOCKED_ACCESS",
+   "audit_verdict": ""
+  },
+  "diarizen-0a6d9b456d2f4c17": {
+   "dataset": "RAMC test",
+   "condition": "WavLM Large 80%, 16 s, 2-speaker overlap",
+   "status": "PROTOCOL_UNVERIFIED",
+   "audit_verdict": "PROVISIONAL"
+  },
+  "diarizen-3414ef8e6ea5db27": {
+   "dataset": "RAMC test",
+   "condition": "WavLM Large 80%, 16 s, 4-speaker overlap",
+   "status": "PROTOCOL_UNVERIFIED",
+   "audit_verdict": "PROVISIONAL"
+  }
+ },
+ "manifest": {
+  "diarizen-8878afb709642b6b": {
+   "key": "diarizen-8878afb709642b6b",
+   "status": "PASS",
+   "run_evidence": [
+    ".artifacts/outputs/diarizen-b32-sdm",
+    ".artifacts/outputs/diarizen-independent-b32-sdm"
+   ],
+   "command_files": [
+    ".artifacts/outputs/diarizen-b32-sdm/command.json",
+    ".artifacts/outputs/diarizen-independent-b32-sdm/command.json"
+   ],
+   "command_sha256_current": true,
+   "protocol_verification": "verified",
+   "dataset_verification": "verified_independent_audit"
+  },
+  "diarizen-50eaf369e536ddcf": {
+   "key": "diarizen-50eaf369e536ddcf",
+   "status": "PASS",
+   "run_evidence": [
+    ".artifacts/outputs/diarizen-v2-b32-sdm",
+    ".artifacts/outputs/diarizen-v2-independent-b32-sdm"
+   ],
+   "command_files": [
+    ".artifacts/outputs/diarizen-v2-b32-sdm/command.json",
+    ".artifacts/outputs/diarizen-v2-independent-b32-sdm/command.json"
+   ],
+   "command_sha256_current": true,
+   "protocol_verification": "verified",
+   "dataset_verification": "verified_independent_audit"
+  },
+  "diarizen-c974c47d6fab8530": {
+   "key": "diarizen-c974c47d6fab8530",
+   "status": "PASS",
+   "run_evidence": [
+    ".artifacts/outputs/diarizen-b32-alimeeting",
+    ".artifacts/outputs/diarizen-independent-b32-alimeeting"
+   ],
+   "command_files": [
+    ".artifacts/outputs/diarizen-b32-alimeeting/command.json",
+    ".artifacts/outputs/diarizen-independent-b32-alimeeting/command.json"
+   ],
+   "command_sha256_current": true,
+   "protocol_verification": "verified",
+   "dataset_verification": "verified_independent_audit"
+  },
+  "diarizen-0f150b3490dce9dd": {
+   "key": "diarizen-0f150b3490dce9dd",
+   "status": "PASS",
+   "run_evidence": [
+    ".artifacts/outputs/diarizen-v2-b32-alimeeting",
+    ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting"
+   ],
+   "command_files": [
+    ".artifacts/outputs/diarizen-v2-b32-alimeeting/command.json",
+    ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting/command.json"
+   ],
+   "command_sha256_current": true,
+   "protocol_verification": "verified",
+   "dataset_verification": "verified_independent_audit"
+  },
+  "diarizen-78a4ce8d8481d42e": {
+   "key": "diarizen-78a4ce8d8481d42e",
+   "status": "PASS",
+   "run_evidence": [
+    ".artifacts/outputs/diarizen-b32-nsf",
+    ".artifacts/outputs/diarizen-independent-b32-nsf"
+   ],
+   "command_files": [
+    ".artifacts/outputs/diarizen-b32-nsf/command.json",
+    ".artifacts/outputs/diarizen-independent-b32-nsf/command.json"
+   ],
+   "command_sha256_current": true,
+   "protocol_verification": "verified_post_hoc_disclosed",
+   "dataset_verification": "verified_independent_audit"
+  },
+  "diarizen-f882feabec301b59": {
+   "key": "diarizen-f882feabec301b59",
+   "status": "PASS",
+   "run_evidence": [
+    ".artifacts/outputs/diarizen-v2-b32-nsf",
+    ".artifacts/outputs/diarizen-v2-independent-b32-nsf"
+   ],
+   "command_files": [
+    ".artifacts/outputs/diarizen-v2-b32-nsf/command.json",
+    ".artifacts/outputs/diarizen-v2-independent-b32-nsf/command.json"
+   ],
+   "command_sha256_current": true,
+   "protocol_verification": "verified_post_hoc_disclosed",
+   "dataset_verification": "verified_independent_audit"
+  },
+  "diarizen-da4e60704457a230": {
+   "key": "diarizen-da4e60704457a230",
+   "status": "PASS",
+   "run_evidence": [
+    ".artifacts/outputs/diarizen-b32-msdwild",
+    ".artifacts/outputs/diarizen-independent-b32-msdwild"
+   ],
+   "command_files": [
+    ".artifacts/outputs/diarizen-b32-msdwild/command.json",
+    ".artifacts/outputs/diarizen-independent-b32-msdwild/command.json"
+   ],
+   "command_sha256_current": true,
+   "protocol_verification": "verified",
+   "dataset_verification": "verified_independent_audit"
+  },
+  "diarizen-0e9bcda28c7eaad8": {
+   "key": "diarizen-0e9bcda28c7eaad8",
+   "status": "PASS",
+   "run_evidence": [
+    ".artifacts/outputs/diarizen-v2-b32-msdwild",
+    ".artifacts/outputs/diarizen-v2-independent-b32-msdwild"
+   ],
+   "command_files": [
+    ".artifacts/outputs/diarizen-v2-b32-msdwild/command.json",
+    ".artifacts/outputs/diarizen-v2-independent-b32-msdwild/command.json"
+   ],
+   "command_sha256_current": true,
+   "protocol_verification": "verified",
+   "dataset_verification": "verified_independent_audit"
+  },
+  "diarizen-bdc93d8fbbed3b9c": {
+   "key": "diarizen-bdc93d8fbbed3b9c",
+   "status": "PASS",
+   "run_evidence": [
+    ".artifacts/outputs/diarizen-b32-voxconverse",
+    ".artifacts/outputs/diarizen-independent-b32-voxconverse"
+   ],
+   "command_files": [
+    ".artifacts/outputs/diarizen-b32-voxconverse/command.json",
+    ".artifacts/outputs/diarizen-independent-b32-voxconverse/command.json"
+   ],
+   "command_sha256_current": true,
+   "protocol_verification": "verified",
+   "dataset_verification": "verified_independent_audit"
+  },
+  "diarizen-f739a234ab8de457": {
+   "key": "diarizen-f739a234ab8de457",
+   "status": "PASS",
+   "run_evidence": [
+    ".artifacts/outputs/diarizen-v2-b32-voxconverse",
+    ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse"
+   ],
+   "command_files": [
+    ".artifacts/outputs/diarizen-v2-b32-voxconverse/command.json",
+    ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse/command.json"
+   ],
+   "command_sha256_current": true,
+   "protocol_verification": "verified",
+   "dataset_verification": "verified_independent_audit"
+  }
+ },
+ "manifest_diarizen_entries": 16,
+ "frozen": {
+  "frozen_at": "2026-11-29 13:17:18 KST",
+  "git_head": "84cd65e8803df0cff2090512a1607d85b43a8ec7",
+  "has_diarizen": true,
+  "strict_pass": [
+   "diarizen-0e9bcda28c7eaad8",
+   "diarizen-0f150b3490dce9dd",
+   "diarizen-50eaf369e536ddcf",
+   "diarizen-78a4ce8d8481d42e",
+   "diarizen-8878afb709642b6b",
+   "diarizen-bdc93d8fbbed3b9c",
+   "diarizen-c974c47d6fab8530",
+   "diarizen-da4e60704457a230",
+   "diarizen-f739a234ab8de457",
+   "diarizen-f882feabec301b59"
+  ],
+  "conditions": [
+   "diarizen-0a6d9b456d2f4c17",
+   "diarizen-0e9bcda28c7eaad8",
+   "diarizen-0f150b3490dce9dd",
+   "diarizen-3414ef8e6ea5db27",
+   "diarizen-50eaf369e536ddcf",
+   "diarizen-78a4ce8d8481d42e",
+   "diarizen-813b06cb41dc1837",
+   "diarizen-8878afb709642b6b",
+   "diarizen-bd7371d26da99560",
+   "diarizen-bdc93d8fbbed3b9c",
+   "diarizen-c7cfeb8de7c67844",
+   "diarizen-c974c47d6fab8530",
+   "diarizen-da4e60704457a230",
+   "diarizen-ebc490051d68c2cd",
+   "diarizen-f739a234ab8de457",
+   "diarizen-f882feabec301b59"
+  ],
+  "ready": true,
+  "readiness_basis": "approved scope 10 conditions: 10 PASS; independent re-audit: VERIFIED",
+  "not_passing": [
+   "diarizen-0a6d9b456d2f4c17",
+   "diarizen-3414ef8e6ea5db27",
+   "diarizen-813b06cb41dc1837",
+   "diarizen-bd7371d26da99560",
+   "diarizen-c7cfeb8de7c67844",
+   "diarizen-ebc490051d68c2cd"
+  ]
+ },
+ "withdrawn_listing_note": "DIHARD3 (BLOCKED_ACCESS) is outside the scope because no dataset prefix matches it; approved_scope.json does not list it under withdrawn (phase 1 CF5).",
+ "problems": [],
+ "agree": true
+}

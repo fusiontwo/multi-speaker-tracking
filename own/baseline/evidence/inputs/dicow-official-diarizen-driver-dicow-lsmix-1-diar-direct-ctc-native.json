@@ -1,0 +1,44 @@
+{
+ "run": "dicow-lsmix-1-diar-direct-ctc-native",
+ "installation": "a",
+ "split": "lsmix-1",
+ "model": "BUT-FIT/diarizen-wavlm-large-s80-md",
+ "official_tree": "src/ts-asr-pristine-4f100c039dd1",
+ "diarizen_env": "diarizen-gpu",
+ "manifest": "/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-1mix.jsonl.gz",
+ "manifest_sha256": "342156a9d9a18a8434ca6e2526df7e9535414a6c286933bf21b513e37863b570",
+ "attempt": "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-lsmix-1/attempt-001",
+ "driver_command": [
+  "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+  "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/utils/diarizen_diar.py",
+  "--model=BUT-FIT/diarizen-wavlm-large-s80-md",
+  "--input_cutset=/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-1mix.jsonl.gz",
+  "--output_dir=/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-lsmix-1/attempt-001/rttm"
+ ],
+ "prepare_command": [
+  "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+  "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/utils/prepare_diar_cutset_from_rttm_dir.py",
+  "--rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-lsmix-1/attempt-001/rttm",
+  "--lhotse_manifest_path=/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-1mix.jsonl.gz",
+  "--out_manifest_path=/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-lsmix-1/attempt-001/librispeechmix_cutset_test-clean-1mix.jsonl.gz"
+ ],
+ "driver_returncode": 0,
+ "prepare_returncode": 0,
+ "failed_cut_lines": 0,
+ "rttm_written": 2620,
+ "missing_rttm": [],
+ "n_missing": 0,
+ "recordings": 2620,
+ "condition_recordings": 2620,
+ "whole_condition": true,
+ "passed": true,
+ "n_differing": 0,
+ "diar_manifest": "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-lsmix-1/attempt-001/librispeechmix_cutset_test-clean-1mix.jsonl.gz",
+ "evidence_sha256": {
+  ".artifacts/outputs/dicow-official-diarizen-a-lsmix-1/attempt-001/librispeechmix_cutset_test-clean-1mix.jsonl.gz": "a813d52220ddd9ce6ea30059219c2d09046c0a321bdb4e0608669fcfdf2d7808"
+ },
+ "started_unix": 1795925540.1509068,
+ "finished": "2026-11-29 13:15:11",
+ "tool_sha256": "b13980c549ca3a651f71801a1cc692c651173572381ef72472b0a5e731999eed",
+ "diar_manifest_sha256": "a813d52220ddd9ce6ea30059219c2d09046c0a321bdb4e0608669fcfdf2d7808"
+}

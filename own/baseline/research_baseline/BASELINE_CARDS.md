@@ -1,16 +1,17 @@
-# Baseline cards (status 2026-11-29 01:00 KST)
+# Baseline cards (status 2026-11-29 13:25 KST)
 
 An independent audit by four reviewers who took no part in the work (`audit/*/FINDINGS.md`) found false or premature PASS verdicts.
 This card set is rewritten from the corrected master table; the remediation of every finding is tracked in `audit/REMEDIATION.md`,
 and the pre-audit cards are kept in `research_baseline/history/BASELINE_CARDS-20261128-1940-pre-audit.md`.
 
 **pyannote Community-1 is BASELINE READY** for the 6 conditions of its approved scope (computed 2026-11-29 00:58).
-**Dixtral is BASELINE READY** for the 3 conditions of its approved scope (computed 2026-11-29 02:28). The other models are
+**Dixtral is BASELINE READY** for the 3 conditions of its approved scope (computed 2026-11-29 02:28).
+**DiariZen (s80-md and s80-md-v2, approved together) is BASELINE READY** for the 10 conditions of its approved scope (computed 2026-11-29 13:13). The other models are
 not yet approved. Readiness is computed (`tools/status_levels.py` from `research_baseline/approved_scope.json`). It
 requires three things: every condition of the model's approved scope is Strict PASS, none is PROVISIONAL, and an independent re-audit
 has passed (`audit/REAUDIT.json`, bound to the model's master rows, its scope entry and the verdict code).
 
-**Strict PASS, recounted from scratch: 6 of 149 conditions (6 of the 81 in the zero-cost scope), all pyannote Community-1.**
+**Strict PASS: 20 of 149 conditions (20 of the 81 in the zero-cost scope);** per model in `evidence/status-levels-by-model.csv`.
 Per-condition status is in `master_evaluation.csv`:
 - `status`;
 - `audit_verdict`: INVALID = an earlier PASS rested on an error and is now a mismatch; PROVISIONAL = inside the tolerance, but the
@@ -57,29 +58,39 @@ shown output-equivalent on the whole condition, not on a sample.
   (about 55 min on CPU).
 - Common protocol: `DIARIZATION.md`.
 
-## DiariZen s80-md / s80-md-v2 — PROVISIONAL (10 conditions); 2 withdrawn as unverified, 1 INVALID
-- Version: DiariZen 844f5555 (unmodified), checkpoints @ 6285693d (s80-md) and @ 027b3e22 (v2), embedding
-  `pyannote/wespeaker-voxceleb-resnet34-LM`; environments `diarizen-gpu` / `diarizen-independent` (torch 2.8.0+cu128).
-- Why PROVISIONAL (audit/machinery M9):
-  - Every scored run uses inference batch 4. The checkpoints' `config.toml` sets `batch_size = 32`, which fits this GPU when it runs
-    alone, so the change is not hardware-forced. Its equivalence was shown on 8 recordings only.
-  - The release environment (torch 2.1.1) has no kernels for this GPU, so torch 2.8.0 is hardware-forced.
-- Resolution, scheduled: batch-32 runs of each whole condition in both installations.
-- Inside the tolerance (A = B), PROVISIONAL:
-  - s80-md: AMI SDM 13.987, AliMeeting 12.485, NOTSOFAR-1 17.888, MSDWild 15.580, VoxConverse 9.187;
-  - v2: AMI SDM 13.921, AliMeeting 10.745, NOTSOFAR-1 16.729 / 16.731, MSDWild 15.749, VoxConverse 9.162.
-- NOTSOFAR-1 reference (disclosed; post-hoc decision `diarizen-nsf-challenge-reference`): the official NOTSOFAR challenge evaluation
-  reference: Microsoft's official annotations with the CHiME-8 normalization of `chime-utils` (corrected 2026-11-29 after the re-audit; earlier text named "the microsoft/NOTSOFAR converter") reproduce it exactly, and it equals DiariZen's released training RTTMs on
-  526/526 sessions. DiariZen does not release its test RTTM. It was adopted after the first score against the raw annotations
-  (20.480) was seen; the raw annotations give s80 20.480 and v2 19.314.
-- Withdrawn:
-  - v2 AISHELL-4, INVALID: the PASS rested on a fixed SoX seed registered after the clock-seeded independent run had failed.
-    - The README conversion gives A 10.011 / B 9.906 (paper 10.1).
-    - Of 8 further draws, 3 are inside the tolerance; the draws are listed in the master notes.
-  - RAMC (both checkpoints), PROTOCOL_UNVERIFIED: the publisher RTTM gives 11.516 / 11.474 against 11.0; reason as for Community-1.
-- Not passing: s80 AISHELL-4. The clock-seeded pair is 9.824 / 9.984 against 9.8; of 8 draws, 5 are inside.
-- Corrected statement: "our GPU reproduces those CPU RTTMs" was false for the scored AISHELL-4 run, whose RTTM differs by one turn
-  (audit/diarization M4).
+## DiariZen s80-md / s80-md-v2 — BASELINE READY (10 Strict PASS)
+- Version: DiariZen 844f5555 (unmodified), checkpoints `BUT-FIT/diarizen-wavlm-large-s80-md` @ 6285693d and `-s80-md-v2` @ 027b3e22,
+  embedding `pyannote/wespeaker-voxceleb-resnet34-LM`; environments `diarizen-gpu` (A) / `diarizen-independent` (B), torch 2.8.0+cu128.
+- Setting: the release's own inference batch 32 (`config.toml`, no override; `recipes/remediation_diarizen_batch32.sh` ->
+  `recipes/ami.py`), the official `DiariZenPipeline`, dscore. The earlier batch-4 runs are history.
+- Strict PASS, A = B exactly (RTTMs byte-identical in all 10 pairs):
+  - s80-md: AMI SDM 13.987, AliMeeting 12.485, NOTSOFAR-1 SC 17.888, MSDWild few.val 15.580, VoxConverse v0.3 9.187
+    (paper 14.0 / 12.5 / 17.9 / 15.6 / 9.2);
+  - v2: AMI SDM 13.921, AliMeeting 10.745, NOTSOFAR-1 SC 16.728, MSDWild few.val 15.749, VoxConverse v0.3 9.162
+    (paper 13.9 / 10.8 / 16.7 / 15.8 / 9.1).
+- Independent re-audit (fresh context, phases 1 and 2, 2026-11-29): VERIFIED 10/10, 0 Critical, 0 Major
+  (`audit/reaudit-diarizen/VERDICT.json`, `FINDINGS.md`); the binding is in `audit/REAUDIT.json`.
+- New inference from an empty folder on the batch-32 path: AMI SDM EN2002b, both checkpoints, RTTMs byte-identical
+  (`evidence/inputs/fresh-sample-check-20261129-1301.json`).
+- Hardware-forced deviation: torch 2.8 / Python 3.12 instead of the release's torch 2.1.1 / Python 3.10 (no sm_120 kernels);
+  release environment equivalence shown on CPU samples only (re-audit CF2, for the user to accept).
+- Judgment-dependent, disclosed for the user's confirmation:
+  - NOTSOFAR-1 reference (post-hoc decision `diarizen-nsf-challenge-reference`): the official NOTSOFAR challenge evaluation
+    reference, i.e. Microsoft's annotations with the CHiME-8 normalization of `chime-utils` (`notsofar1.py`), which equals
+    DiariZen's released training RTTMs on 526/526 sessions. Adopted after the score against the raw annotations (s80 20.480,
+    v2 19.314) was known; the re-audit judges it backed by score-independent official evidence. Inferred, not shown: that the
+    meeting-level reference applies to each single-channel device.
+  - Scorer for NOTSOFAR-1, MSDWild and VoxConverse (re-audit CF7): the release publishes no scoring command for them; dscore
+    without UEM, as used from the first run on and as the release's own scoring does. With a whole-recording UEM, MSDWild v2
+    would be 15.694 (0.106 from 15.8, outside the tolerance) and s80 15.523 (inside) because the output extends about 21 s past
+    the audio end; NOTSOFAR-1 and VoxConverse move by less than 0.005.
+- Use as a research baseline: offline, single channel, up to 4 (v2) / 2 (s80-md) overlapping speakers per local window; batch 32
+  needs the 16 GB GPU alone (about 13.5 GB with `expandable_segments`).
+- Withdrawn from the approved scope:
+  - v2 AISHELL-4, INVALID: the earlier PASS rested on a fixed SoX seed registered after the clock-seeded independent run had failed.
+  - s80 AISHELL-4, MISMATCH: the clock-seeded pair is 9.824 / 9.984 against 9.8; of 8 dither draws, 5 are inside.
+  - RAMC (both checkpoints), PROTOCOL_UNVERIFIED: the publisher RTTM gives 11.516 / 11.474 against 11.0 (reason as Community-1).
+  - DIHARD3: licensed data (BLOCKED_ACCESS).
 
 ## LS-EEND (AMI checkpoint) — INVALID as claimed; 0 Strict PASS
 - Official scorer restored: the released `metrics.py` with 10 ms labels. This is the README's "4. Evaluation" step, which also sets

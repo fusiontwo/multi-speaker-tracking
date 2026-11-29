@@ -11,6 +11,7 @@ import csv
 import datetime as dt
 import json
 import re
+import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -64,16 +65,19 @@ steps = []
 for log in sorted((root/'logs').glob('remediation-gpu-*.log')):
     starts = {}
     for line in log.read_text(errors='replace').splitlines():
-        m = re.match(r'== (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) (start|end): (.*?)( exit (-?\d+))?$', line)
+        m = re.match(r'== (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) (start|end): (.*?)( exit (\S+).*)?$', line)
         if not m:
             continue
         t = dt.datetime.strptime(m[1], '%Y-%m-%d %H:%M:%S')
         if m[2] == 'start':
+            if m[3] in starts:  # started again before an end line: the earlier run was interrupted (reboot or restart)
+                steps.append((log.name, m[3], starts.pop(m[3]), t, 'interrupted'))
             starts[m[3]] = t
         elif m[3] in starts:
             steps.append((log.name, m[3], starts.pop(m[3]), t, m[5]))
+    active = subprocess.run(['pgrep', '-f', log.name.removesuffix('.log').replace('remediation-gpu-', 'remediation_gpu_')], capture_output=True).returncode == 0
     for name, t in starts.items():
-        steps.append((log.name, name, t, None, 'running'))
+        steps.append((log.name, name, t, None, 'running' if active else 'no end line (queue not running)'))
 out += ['', '### GPU queue steps since 2026-11-28 23:28 (from the queue logs; wall time, steps share the GPU by leases)', '',
         '| queue log | step | start | end | wall h | exit |', '|---|---|---|---|---:|---|']
 for log, name, s, e, code in sorted(steps, key=lambda x: x[2]):

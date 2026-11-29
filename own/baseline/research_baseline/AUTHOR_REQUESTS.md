@@ -4,6 +4,44 @@ These are the only remaining routes to an official evaluation of SPATEX and Phas
 checked (`evidence/inputs/spatex-phasecoder-free-asset-final-20261128.json`, PROTOCOL.md "SPATEX and PhaseCoder: free official
 material exhausted"). Each request names the exact item and why it is needed. Nothing here has been sent; the user decides.
 
+**Status: NOT SENT.** No issue, comment, discussion post or e-mail has been made for any model.
+
+## Re-check of public official material (checked 2026-11-29 12:30 KST)
+
+Time-boxed, read-only. Each source was compared with the pinned state (SPATEX 9d0cd2d5, PhaseCoder 7db2e47, FS-EEND/LS-EEND
+adcdde13; last check 2026-11-29 02:50). Result: **no new official material for any of the three models**; no condition changes
+status, and every request below is still needed.
+- **All three GitHub repositories** (`gh api` repos, branches, tags, releases, commits, activity, events, issues/PRs in all states,
+  issue comments, forks, `git ls-remote`):
+  - HEAD is still the pinned commit, `main` is the only ref, with 0 tags, 0 releases, no force-push and no deleted branch.
+  - Events since the last check are stars and forks only.
+  - SPATEX: 0 issues; Pages last built 2026-09-28 from 9d0cd2d5.
+  - PhaseCoder: 0 issues; discussions disabled.
+  - FS-EEND: issues #1-#31 unchanged; newest activity is #28 on 2026-09-22 and #31 (open, 0 comments) on 2026-09-17.
+- **arXiv** (export API): no new versions.
+  - PhaseCoder: 2601.21124v2 (2026-08-05).
+  - SPATEX: 2611.03119v1 (2026-11-02, "Submitted to ICASSP 2027").
+  - LS-EEND: 2410.06670v2 (2025-09-08).
+- **Hugging Face** (`/api/arxiv/<id>/repos`, model/dataset/space search):
+  - Nothing for PhaseCoder or SPATEX.
+  - LS-EEND: three third-party CoreML/ONNX conversions only (FluidInference/ls-eend-coreml, GradientDescent2718/LS-EEND-ONNX,
+    aoiandroid/ls-eend-coreml; last modified 2026-04/05). These are not author material.
+- **Zenodo and DataCite**: Zenodo has 0 records for any model or repository name. DataCite lists only the arXiv DOIs.
+- **PhaseCoder papers and venue pages**:
+  - The PMLR record (mlresearch/v306, last commit 2026-09-29) still has `extras: []`.
+  - The ICML virtual page still links only the poster and OpenReview.
+  - OpenReview is still behind a challenge page (403 `ChallengeRequiredError`, also for a server-side fetch), so it stays unread.
+  - Kaggle Models: no PhaseCoder entry (`kaggle.com/models/google/phasecoder` returns 404).
+  - google-deepmind has no new audio repository; the authors' public repositories and gists are unchanged.
+- **SPATEX author account**: the author's other repositories have the same heads as on 2026-11-28, and there are 0 gists.
+  GitHub code search for `1_4ch_fixed` and `3_var_match 4_var_unmatch` finds only the official repository.
+- **LS-EEND**:
+  - The README's Drive file `ls_eend_ami_allspk_model.ckpt` is 49,977,074 bytes, last modified 2025-08-26 07:53:49 GMT.
+    This is the same size as the evaluated `ami.ckpt`. Read from a 1-byte range request; nothing was downloaded.
+  - Audio-WestlakeU has no new repository; the first author's account still has only the EEND_PyTorch fork.
+  - IEEE Xplore 11122273 (DOI 10.1109/TASLPRO.2025.3597446) lists no multimedia or supplementary item. Its PDF is still not
+    readable from this environment.
+
 ## PhaseCoder — https://github.com/google-deepmind/phasecoder/issues
 
 Paper: Dementyev, Zulfikar, Hersek, Getreuer, A. Kumar and V. Kumar, "PhaseCoder: Microphone Geometry-Agnostic Spatial Audio
@@ -20,6 +58,13 @@ What can be reproduced from public assets, by component:
 - **Full system (encoder plus Gemma 3n, the multimodal LLM of the paper):** not released. There are no adapter or fine-tuned
   LLM weights, no training or evaluation data and no evaluation code in the repository, so none of its results can be
   reproduced from public assets. None of them is among the 149 conditions.
+
+Checked 2026-11-29 12:30 KST: no new official material.
+- HEAD is still 7db2e47, with no tags or releases.
+- `checkpoints/v1` (6M) is still the only checkpoint; the 1.5M checkpoint is still unreleased.
+- No RSL2019 or LOCATA list, speech-frame rule or azimuth convention has been published.
+- The Gemma-based full system is still unreleased.
+- Items 1-9 below are unchanged.
 
 Context: the released 6M checkpoint runs, and its loader is equivalence-checked against the release
 (`evidence/inputs/phasecoder-official-loader-equivalence.json`). Table 1 cannot be reproduced because the paper and repository
@@ -41,6 +86,12 @@ do not define the following.
    orbax version or layout the checkpoint expects.
 
 ## SPATEX — https://github.com/Wenanzhi/SPATEX/issues
+
+Checked 2026-11-29 12:30 KST: no new official material.
+- HEAD is still 9d0cd2d5, with 0 issues, tags or releases.
+- No copy of `data/Testset/seg_2s/*`, no scene manifest, no fixed-array `97.pt` and no 9-10 microphone assets on GitHub,
+  Hugging Face or Zenodo.
+- Items 1-3 below are unchanged.
 
 Context: the earlier seed rule (42 + scene index) was recovered from the published demo audio, and the released builder then
 regenerates the authors' scenes. The microphone counts match on 500/500 scenes per subset. On the published six-second demo,
@@ -72,8 +123,10 @@ authors, with no internal file names.
 
 **Body:**
 > Hello, and thank you for releasing PhaseCoder. We are reproducing Table 1 of the paper (arXiv:2601.21124) with the released
-> checkpoint (`checkpoints/v1`) and the JAX loader in this repository. The model runs, but scoring it exactly as in the paper
-> needs a few details that we could not find in the paper or the repository:
+> checkpoint (`checkpoints/v1`) and the JAX loader in this repository. We are asking only about the spatial-encoder
+> localization rows of Table 1. We understand that the Gemma-based multimodal system is not released, and we do not ask about
+> it. The model runs, but scoring it exactly as in the paper needs a few details that we could not find in the paper or the
+> repository:
 > 1. **RSL2019 "dev":** the list of recordings that were scored (file names), and which microphones were used.
 > 2. **Speech frames:** the metrics are computed on 250 ms non-overlapping frames "where speech is detected". Which detector
 >    was used (or LOCATA's own VAD annotations), with which threshold, and on which signal and channel?
@@ -112,6 +165,54 @@ authors, with no internal file names.
 >
 > Thank you!
 
+### LS-EEND — new issue at https://github.com/Audio-WestlakeU/FS-EEND/issues
+
+Drafted 2026-11-29 12:30 KST; NOT SENT. This consolidates the LS-EEND questions in the audit section below. The body does not
+claim that any one stage causes the difference.
+
+**Title:** LS-EEND on AMI (Table VII): 8 kHz preprocessing, resampling and scoring details
+
+**Body:**
+> Hello, and thank you for releasing LS-EEND and the AMI checkpoint. We are reproducing Table VII (AMI headset mix) of the
+> paper (arXiv:2410.06670, IEEE TASLP) with the released code (commit adcdde13) and `ls_eend_ami_allspk_model.ckpt` from the
+> README. We follow the README: the test step, then `metrics.py` with 10 ms labels, no collar and no median filter, and
+> `ami_infer.yaml` as released. We obtain DER Dev 21.57 / Eval 21.21, and with oracle SAD Dev 17.92 / Eval 17.60. The paper
+> reports 20.97 / 20.76 and 16.74 / 16.66. We have not identified the cause of the difference. Several steps before scoring
+> are not specified in the paper or the repository, so we cannot check them against your setup. Could you share the
+> following?
+> 1. **Preprocessing commands:** the exact commands that produced the AMI Dev and Eval data directories used for Table VII,
+>    from the AMI release to `wav.scp`, `segments`, `utt2spk`, `reco2dur` and the reference RTTM. In particular:
+>    - which audio stream was used (Mix-Headset);
+>    - which annotation the reference RTTM was built from (for example word-level only, or words plus vocal sounds), and from
+>      which setup or commit;
+>    - how the RTTM was converted to `segments`.
+>
+>    If possible, the data directories themselves would help.
+> 2. **Resampling to 8 kHz:** the implementation of the down-sampling:
+>    - the tool and its version (for example sox, ffmpeg/soxr, librosa, torchaudio or Kaldi);
+>    - the filter and its parameters (for example the sox `rate` quality, phase and bandwidth options, the soxr precision, or
+>      the librosa `res_type`);
+>    - whether dither was applied, the output sample format (16-bit integer or float), and any gain or normalization;
+>    - whether the files were converted offline or resampled while loading.
+>
+>    The SHA-256 of a few of the 8 kHz WAV files (for example IS1008a and IS1009a) would also let us check our conversion
+>    directly.
+> 3. **Evaluation protocol:**
+>    - **Scorer:** `metrics.py` as in the README step (10 ms labels), the `preliminary_DER` printed by the test step (100 ms
+>      frames), or an external scorer (md-eval or dscore, and with which options).
+>    - **Collar and median filter:** the paper uses no collar for AMI, while the `metrics.py` `__main__` default is 50 frames.
+>      The README uses no median filter for AMI, while the code default is 11. Which values produced Table VII?
+>    - **Overlap handling and scored region:** was overlapped speech scored in full, for all speakers? How were frames with
+>      more active speakers than the model's maximum treated? Was the whole file scored, the reference extent, or a UEM?
+>    - **File lists:** the meeting IDs of the Dev (18) and Eval (16) sets. Is the DER pooled over all meetings or averaged per
+>      meeting?
+>    - **Maximum number of speakers:** `max_speakers` 4, as in `ami_infer.yaml`, or 5, as Section III-E of the paper suggests?
+>    - **Oracle-SAD rows:** was the SAD post-processing run (`sad_post_process.py`, whose line 61 is commented out in the
+>      release), and was its output scored by `metrics.py` with `datatype="sad_post"`?
+> 4. **Checkpoint:** is the released `ls_eend_ami_allspk_model.ckpt` the model behind Table VII?
+>
+> Thank you!
+
 ## Requests added after the independent audit (2026-11-28; not sent)
 
 These questions decide conditions that are now PROVISIONAL or INVALID, or that rest on a disclosed judgment
@@ -134,8 +235,10 @@ These questions decide conditions that are now PROVISIONAL or INVALID, or that r
 ### LS-EEND — https://github.com/Audio-WestlakeU/FS-EEND/issues (the LS-EEND code lives in the same organization)
 > Table VII (AMI): were the DER values computed with `metrics.py` (10 ms labels), as the README's evaluation step describes, or
 > with the `preliminary_DER` of the Lightning test step (100 ms model frames)? With the released AMI checkpoint, `metrics.py`
-> gives 21.21 / 21.57 / 17.60 (eval / dev / test with oracle SAD), and the test step gives 20.74 / 21.05 / 16.65. Which 8 kHz
+> gives 21.21 / 21.57 / 17.60 (Eval / Dev / Eval with oracle SAD), and the test step gives 20.74 / 21.05 / 16.65. Which 8 kHz
 > resampling was used?
+> (Label corrected 2026-11-29: the third value is Eval with oracle SAD. It was previously written as "test", the same split
+> as the paper's Eval.)
 >
 > Added 2026-11-29 after a first-divergence check (audit/lseend-divergence/REPORT.md); no stage contradicts an official
 > specification, so these are the open points:
@@ -145,6 +248,17 @@ These questions decide conditions that are now PROVISIONAL or INVALID, or that r
 > 3. whether metrics.py ran with 10 ms labels, collar 0 and median 1 (its __main__ defaults are 50 / 11);
 > 4. max_speakers 4 (ami_infer.yaml) or 5 (paper Sec. III-E);
 > 5. for the oracle-SAD rows, whether sad_post_process.py:61 was active and its output scored by metrics.py with datatype "sad_post".
+
+Checked 2026-11-29 12:30 KST: no new official material.
+- The FS-EEND HEAD is still adcdde13, with no tags or releases.
+- Issues #1-#31 are unchanged since the snapshot of 2026-11-29 01:31.
+- The Drive `ami.ckpt` is unchanged (size and 2025-08-26 modification time).
+- No arXiv v3, and nothing in the IEEE supplementary items, specifies the 16 -> 8 kHz conversion, the preprocessing commands or
+  the scoring protocol.
+- The 8 kHz conversion remains only the **first stage that cannot be verified**. It is not a demonstrated cause of the
+  difference: no tested variant closes the gap.
+- The ready-to-send draft below consolidates the questions above into the three items that decide the comparison:
+  preprocessing commands, resampling implementation and evaluation protocol.
 
 ### Nemotron 3 Diarization — https://huggingface.co/nvidia/ (model card discussion)
 > For AliMeeting: which microphone feeds the far-field condition, and how is the near-field headset mix built (sum, mean, or
