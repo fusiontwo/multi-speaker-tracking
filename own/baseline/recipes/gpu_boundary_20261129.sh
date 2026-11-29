@@ -16,6 +16,9 @@
 # Version 3 (18:52, user message received about 18:50): one instance only (non-blocking lock .artifacts/gpu-boundary.lock, held for the whole
 # run; a second start exits at once), and the smoke test runs only if SwapFree >= 3 GiB (3x the 1 GiB swap-growth guard) right
 # before it, measured after the cleanup; otherwise it is not run at that boundary and DiCoW resumes.
+# Version 4 (19:32, user message of about 19:30: stability first, panic_on_oom=1): the SwapFree check is part of
+# recipes/nemotron_memory_gate_20261129.py (swappiness, SwapFree, MemAvailable, Committed_AS/CommitLimit, memory PSI, kernel log,
+# idle GPU; read-only). Any failed check: no smoke test, Nemotron stays BLOCKED (resource), DiCoW resumes, no later attempt.
 #   setsid nohup bash recipes/gpu_boundary_20261129.sh <dicow queue pid> >> .artifacts/logs/gpu-boundary-20261129.log 2>&1 < /dev/null &
 set -uo pipefail
 if [[ ${1-} != --loaded-job-script ]]; then
@@ -57,11 +60,11 @@ nemotron() {
     if ! python3 -c "import json,sys; sys.exit(0 if json.load(open('evidence/inputs/tmpfs-leftover-cleanup-20261129.json'))['deleted'] else 1)" 2>/dev/null; then
         say "tmpfs cleanup has not deleted the leftovers: Nemotron smoke test not run at this boundary"; return 1
     fi
-    local swapfree; swapfree=$(awk '/^SwapFree:/{print $2}' /proc/meminfo)
-    if [ "$swapfree" -lt $((3 * 1024 * 1024)) ]; then
-        say "SwapFree $((swapfree / 1024)) MiB < 3 GiB (3x the swap-growth guard): Nemotron smoke test not run at this boundary"; return 1
+    if ! "${L[@]}" python3 recipes/nemotron_memory_gate_20261129.py; then
+        say "memory gate failed: Nemotron smoke test not run; Nemotron stays BLOCKED (resource); DiCoW resumes"
+        say "NEMOTRON FINISHED (not run): the user restores the setting now if it was changed: sudo sysctl -w vm.swappiness=60"
+        return 1
     fi
-    say "SwapFree $((swapfree / 1024)) MiB >= 3 GiB: smoke test may run"
     bash recipes/host_state_20261129.sh before-smoke-swappiness-1
     local stamp; stamp=$(date +%Y%m%d-%H%M)
     cp -p evidence/inputs/nemotron-managed-allocator-smoke-cu13.json "evidence/inputs/nemotron-managed-allocator-smoke-cu13-before-$stamp.json"

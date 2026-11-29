@@ -4,6 +4,17 @@
 GPU·호스트 KPI 원자료: `.artifacts/logs/resource-sampler-20261129.csv` (12:25부터 15초 간격, `tools/resource_sampler.sh`), 커널 오류 기록: `.artifacts/logs/resource-sampler-20261129.kernel.log`.
 GPU 실행 체인: `recipes/priority_chain_20261129.sh` (로그 `.artifacts/logs/priority-chain-20261129.log`).
 
+## 0-3. 19:25 메모리 위험 재평가 (MemAvailable만으로 판단하지 않음)
+측정값: MemAvailable 45.6 GiB, MemFree 6.6 GiB, page cache 42.1 GiB(Inactive(file) 35.1, Active(file) 1.8, Dirty 0), AnonPages 5.7 GiB, Shmem 6.3 GiB(RAM)에 더해 swap에 약 8 GiB, SwapFree 0.01 / 8 GiB, Committed_AS 42.5 GiB > CommitLimit 38.2 GiB(overcommit 0, heuristic), PSI memory 0.00, oom_kill 0.
+- 위험 요인:
+  1. swap이 가득 차서 anon/tmpfs 페이지를 더 내보낼 곳이 없습니다. tmpfs 페이지는 버릴 수도 없어 RAM에 고정됩니다. 회수할 수 있는 것은 clean page cache뿐입니다.
+  2. `vm.panic_on_oom=1`이라, OOM이 한 번만 나도 kernel panic과 재부팅으로 이어집니다. 진행 중인 decode도 잃습니다(재시작 안전 설계로 통과한 단계는 반복하지 않음).
+  3. Committed_AS가 CommitLimit보다 큽니다. 할당을 거부하지는 않지만(heuristic), 프로세스가 약속받은 메모리를 실제로 쓰면 남은 여유가 빠르게 줄어듭니다.
+  4. 큰 연속 호스트 할당이 실패할 수 있습니다. 16:54의 NVRM fallback이 그 예이고, Nemotron UVM eviction이 바로 이런 할당을 합니다.
+  5. 순간적인 큰 할당은 15초 간격 sampler로는 보이지 않습니다.
+- 완화: 다음 경계에서 tmpfs 정리로 swap 약 4.7 GiB를 확보합니다. 메모리를 많이 쓰는 작업은 동시에 시작하지 않습니다(acceptance 같은 CPU 작업도 GPU 작업과 겹치지 않게). Nemotron은 SwapFree ≥ 3 GiB일 때만 실행하고, guard(MemAvailable ≥ 6 GiB, swap 증가 ≤ 1 GiB)는 그대로 둡니다.
+- 판단: 지금 측정값에서 OOM 징후는 없지만, swap이 가득 찬 상태와 panic_on_oom=1이 겹쳐 안전 여유가 평소보다 작습니다. 위험이 없다고 보지 않습니다.
+
 ## 0-2. 18:20 갱신
 - **LSMix-1 DiariZen segment launcher 검증 통과**(a 18:16:08, b 18:16:16): 8-process 마지막 배치 [908-31957-0025 화자 1, 121-127105-0007 화자 0]의 hypothesis가 1-process 결과와 a, b 모두 같습니다. 따라서 **Strict PASS는 확정 22 / 149**입니다(DiCoW 3/8).
 - DiCoW AMI SDM oracle a: 16/16 회의, tcpWER 14.43004 (논문 14.5)입니다. b는 18:16:28부터 실행 중입니다(추정 종료 약 20:15). A/B가 모두 끝나야 판정합니다.
@@ -133,7 +144,7 @@ Community-1과 Dixtral 값은 변동이 없습니다(§1과 `BASELINE_CARDS.md`)
 - 호스트 MemAvailable 최솟값은 45.5 GiB였습니다.
 - **swap이 13:15:47~13:16:17에 가득 찼습니다(SwapFree 0).**
   - 당시 MemAvailable은 49 GiB였고, swap-in은 13:16:32에 약 60k pages(약 0.23 GiB) 늘었습니다.
-  - page cache를 회수할 여지가 충분해 OOM 위험은 낮다고 판단합니다. 다만 swap 여유가 없다는 점은 §9.3의 swapoff/swapon 권고를 뒷받침합니다.
+  - (19:25 정정) 당시 "page cache 여유가 있어 OOM 위험이 낮다"고 썼지만, MemAvailable만으로 OOM 위험을 판단할 수는 없습니다. §0-3의 위험 요인을 보세요. 13:30에 권고했던 swapoff/swapon은 17:25에 철회했습니다.
 
 ### 13:18~17:22 구간 (DiCoW 공식 트리 큐 단독 사용)
 - GPU 사용률 평균은 72.0%(프로세스가 있는 표본만 72.6%)입니다. 15초 표본 968개 중 10% 미만은 11개입니다.

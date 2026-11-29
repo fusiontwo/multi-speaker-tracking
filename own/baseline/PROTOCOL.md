@@ -494,3 +494,20 @@ Outcome, 2026-11-29 18:19 (first GPU boundary of the 18:03 registration):
   still one attempt only.
 - `recipes/gpu_boundary_20261129.sh` version 3 holds a non-blocking singleton lock (`.artifacts/gpu-boundary.lock`) for its whole
   run; a second start exits at once without touching the queue. Version 2 (pid 238337) is replaced by version 3.
+
+## Registered 2026-11-29 19:32 KST, before the runs (user message about 19:30: stability first, `vm.panic_on_oom=1`): memory gate for the Nemotron smoke test
+- Right before the one smoke attempt (after the tmpfs cleanup, at a DiCoW step boundary, inside both leases),
+  `recipes/nemotron_memory_gate_20261129.py` (read-only) must pass every check; SwapFree >= 3 GiB is necessary, not sufficient:
+  vm.swappiness 1 (the user's change; overcommit_memory and panic_on_oom recorded, never changed); SwapFree >= 3 GiB;
+  MemAvailable >= 30 GiB (worst-case host demand of the test about 21.5 GiB: at most 19 x 1 GiB managed blocks
+  (`int(1.15 x 15.9 GiB) + 1`) plus about 2.5 GiB RSS, plus the 6 GiB guard); Committed_AS <= CommitLimit; memory PSI some
+  avg10 <= 1.00 and full avg10 <= 0.10; since boot no OOM kill, page allocation failure, NVRM Xid, panic/BUG/Oops or hung task,
+  and no NVRM line other than the two known 16:54:54 warnings; no GPU compute process.
+- Any failed check: the test is not run, Nemotron stays BLOCKED (resource), DiCoW resumes; no later attempt today.
+- During the test the existing guard is unchanged (`tools/nemo_managed.py run_monitored`): /proc/meminfo every 1 s; MemAvailable
+  < 6 GiB, swap growth > 1 GiB or the time limit -> SIGTERM to the test's own process group, SIGKILL after 30 s. At the 13:01 rate
+  (1.9 GiB swapped out in 4.1 s) one sampling interval adds about 0.5 GiB beyond the 1 GiB guard, inside the >= 3 GiB SwapFree;
+  spikes shorter than 1 s are not resolved, but the test's total host demand is bounded as above.
+- `recipes/gpu_boundary_20261129.sh` version 4 (pid 283676, singleton lock) replaces version 3 (19:32).
+- Measured 19:31 (gate dry run, discarded): MemAvailable 46.5 GiB, SwapFree 0.02 GiB, Committed_AS 41.9 > CommitLimit 38.2 GiB,
+  PSI 0, kernel clean (after narrowing the Xid pattern to NVIDIA's "NVRM: Xid": a network-driver boot line contains "XID").
