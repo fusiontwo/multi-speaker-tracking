@@ -1,0 +1,54 @@
+{
+ "sandbox": "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/reaudit-dicow/p2b/repo/own/baseline",
+ "cases": [
+  {
+   "case": "N24b driver b of AMI SDM DiariZen replaced by its failed-oom record relabelled passed",
+   "run": "dicow-ami-sdm-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "problems": [
+    "dicow-ami-sdm-diar-direct-ctc-native b: not the official decode command",
+    "dicow-ami-sdm-diar-direct-ctc-native b: the decode log does not start with the official command",
+    "dicow-ami-sdm-diar-direct-ctc-native b: command.json is not the official command",
+    "dicow-ami-sdm-diar-direct-ctc-native b: the driver skipped or failed cuts"
+   ],
+   "values": [
+    18.581363004172463,
+    18.581363004172463,
+    18.582475660639776,
+    18.581363004172463
+   ]
+  },
+  {
+   "case": "N24c driver a of AMI SDM DiariZen pointing at the failed attempt-001 folder, counts kept",
+   "run": "dicow-ami-sdm-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "accept",
+   "behaves": false,
+   "problems": [],
+   "values": [
+    18.581363004172463,
+    18.581363004172463,
+    18.582475660639776,
+    18.582475660639776
+   ]
+  },
+  {
+   "case": "N22b launcher session_single_process differs from the whole decode session",
+   "run": "dicow-ami-sdm-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "accept",
+   "behaves": false,
+   "problems": [],
+   "values": [
+    18.581363004172463,
+    18.581363004172463,
+    18.582475660639776,
+    18.582475660639776
+   ]
+  }
+ ],
+ "behaving": 1,
+ "total": 3
+}

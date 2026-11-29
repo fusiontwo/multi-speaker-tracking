@@ -1,0 +1,26 @@
+GUARD allowed lock open /home/yereum/speech-official-XyMSS1/metrics-publish.lock a
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/baseline/audit/reaudit-dicow/scripts/patches_guarded_run.py", line 86, in <module>
+    runpy.run_path(tool, run_name='__main__')
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "tools/results.py", line 1217, in <module>
+    check = dicow_official_evidence(row['evidence'], DICOW_COMMIT) if audit_resolved(row, 'dicow-official-full') else None
+            ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/reaudit-dicow/p2b/repo3/own/baseline/tools/publish_protocol_audit.py", line 302, in dicow_official_evidence
+    R,T,L=read(base/rpath),read(base/tpath),read(base/lpath)
+                                            ~~~~^^^^^^^^^^^^
+  File "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/reaudit-dicow/p2b/repo3/own/baseline/tools/publish_protocol_audit.py", line 80, in read
+    return json.loads(path.read_bytes())
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/lib/python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/yereum/miniconda3/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/miniconda3/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 7 column 17 (char 200)
