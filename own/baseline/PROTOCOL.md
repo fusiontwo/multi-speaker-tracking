@@ -834,3 +834,28 @@ reads journalctl. A further attempt needs new evidence and the user's decision (
 max_batch_dur knob as a separate, user-approved condition: research_baseline/deep-search-20261130/nemotron.json).
 
 - 2026-11-30 11:30: the user restored vm.swappiness=60 (seen 11:30:08).
+
+## Note 2026-11-30 11:35 KST: results of the deep official search (read-only; nothing run; no status changes)
+Files: research_baseline/deep-search-20261130/{lseend,spatex,phasecoder,nemotron}.json (each finding with URL, revision, lines,
+SHA-256 and status). No finding resolves a blocker of a Strict condition:
+- LS-EEND: stays MISMATCH. New: the release's AMI config sets max_speakers 4 while the paper's rule gives 5 (CONFLICTING; our
+  5-speaker control already exists); the first author named Kaldi egs/ami/s5c in issue #7 (THIRD-PARTY CLUE for the data
+  preparation; s5c has no 8 kHz step); the released ami.ckpt is the file the released config loads (OFFICIAL PARTIAL), not shown
+  to be the Table VII model. No control experiment is justified. Track B: the raw AMI eval/dev rows meet the implementation
+  criteria from existing records (official code, released checkpoint, new inference in two installations, the README's evaluator)
+  with a MISMATCH 21.213 / 21.568; a candidate only, not independently confirmed.
+- SPATEX: stays BLOCKED (asset). New: the archived 4_var_unmatch per-scene CSV averages 13.80 dB while the paper's Table 2 says
+  13.82 (CONFLICTING; no published export gives 13.82); the paper says the dataset is public, the repository has only the
+  generator (CONFLICTING); the official demo selection rule (scripts/build_demo.py:58-66) agrees with the recovered seed rule
+  (seed 42 + index) on the published demo scenes (OFFICIAL PARTIAL, microphone count and geometry type only; check in
+  research_baseline/deep-search-20261130/spatex-demo-check/). Wording correction: the authors' microphone-count columns of
+  3_var_match and 4_var_unmatch are identical by construction, so "4_var_unmatch counts match 500/500" is the matched roster, not
+  independent evidence.
+- PhaseCoder: stays BLOCKED (asset). New: Orbax's own tests show the README loader can never read checkpoints/v1 without the
+  missing _METADATA (OFFICIAL PARTIAL); Appendix A/D fix the azimuth reference (centroid, atan2(y, x), counter-clockwise, 0 to the
+  right) (OFFICIAL PARTIAL); the colab's 37-step grid (9.73 deg) and Appendix A's 10 deg grid disagree (CONFLICTING); the public
+  LOCATA documentation and toolkit define the azimuth frame, the per-source VAD labels and Munkres assignment with a 30 deg gate
+  (OFFICIAL CONFIRMED; basis for a Track B evaluation).
+- Nemotron: max_batch_dur is NVIDIA's documented knob for feature-extraction OOM and, in the pinned source, only splits feature
+  extraction (OFFICIAL CONFIRMED); no official source states bitwise or DER invariance, so the 3000 runs stay a separate condition
+  without a user-approved amendment; the speaker-counting rule we use is the official one.
