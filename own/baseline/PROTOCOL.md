@@ -758,3 +758,16 @@ table: the same defect class as P2B-m4. v7: the reader takes a list or an object
 with a `condition_id` and verdict VERIFIED, and skips an unreadable file; nothing else changes. The re-audit is asked to write its
 conditions in the established list form with condition_id. The code change makes the 09:43 log a log of older code (it stays in
 the repository); the bindings become stale and the re-audit re-confirms them once more; then reuse, freeze and acceptance run again.
+
+## Outcome 2026-11-30 10:09 KST: DiCoW v3.3 BASELINE READY (the fourth)
+All eight conditions of the approved DiCoW scope are Strict PASS from the untouched official tree's own whole-condition A/B decodes
+(AMI SDM 14.430 / 18.581, AMI IHM-mix 10.983 / 15.256, LibriSpeechMix 1 1.696 / 1.773, LibriSpeechMix 2 2.144 / 3.089, oracle /
+DiariZen segments; A = B; every 8-process value inside the tolerance). The independent re-audit (`audit/reaudit-dicow/VERDICT.json`,
+phases 1, 2a, 2b and the final confirmation) VERIFIED all eight and re-confirmed the bindings of community, diarizen and dixtral; its
+seven Major findings were fixed before approval (amendments v3-v6, v7 for the audited-conditions reader), each registered here
+first. Fresh sample (evidence/inputs/fresh-sample-check-20261130-0912.json) identical for all four READY models; reuse
+(reproduce-baselines-reuse-20261130-0950.log) EXIT 0; freeze (research_baseline/BASELINES_FROZEN.json); acceptance
+(acceptance-test-20261130-1004.json) 254/266 with 0 approved-scope failures. Strict PASS 27 of 149 (27 of the 81 zero-cost).
+Limitations stated on the card: AMI SDM DiariZen holds against the paper's 18.6 only (checkpoint card 18.7); AMI drivers with the
+expandable_segments allocator; driver environments sharing files; the roster precondition; LibriSpeechMix cut order; shared base
+interpreter; the driver's torch 2.8 shim.

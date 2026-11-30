@@ -1,0 +1,282 @@
+{
+ "auditor": "independent re-audit (fresh context)",
+ "model": "dicow",
+ "finished": "2026-11-30 09:45 KST",
+ "tree": "c419aa54a (amendment v6 applied; round commit 61b380d90 with v5; fresh-sample records 8ec06e8eb)",
+ "scope": "DiCoW v3.3 (BUT-FIT/DiCoW_v3_3 @ c34b64d9; TS-ASR-Whisper 4f100c0 exported untouched as src/ts-asr-pristine-4f100c039dd1 and -b; pinned torch 2.7.0 installations env/dicow-official-torch270 and -b), the approved scope research_baseline/approved_scope.json dicow: AMI SDM, AMI IHM-mix, LibriSpeechMix 1 and 2 speakers, each with oracle turns and with DiariZen segments from the release's segment driver, tcpWER with a 5 s collar, tolerance 0.10 against the paper's Table 1.",
+ "model_verdict": "VERIFIED",
+ "model_verdict_reason": "All eight approved conditions are measured by the untouched official tree in two separately built installations (no shared files), each condition decoded whole in one official src/main.py process, every value re-scored here from the stored per-session files and by EMMA's own evaluator, inside the tolerance in both installations and under the release's 8-process batching; the references equal the official sources; the verdict code (amendments v3-v6) makes a DiCoW PASS depend only on the official records and outputs and rejects every adversarial case built in this audit. Binding is subject to the post-binding checks listed below.",
+ "conditions": [
+  {
+   "condition_id": "dicow-8099b641ab930093",
+   "dataset": "LibriSpeechMix 1 speaker",
+   "condition": "oracle tcpWER, 5 s collar",
+   "split": "test",
+   "run": "dicow-lsmix-1-oracle-ctc-native",
+   "paper": 1.7,
+   "A": 1.6962873710369757,
+   "B": 1.6962873710369757,
+   "eight_process": 1.6962873710369757,
+   "abs_A_paper": 0.003712628963024267,
+   "abs_B_paper": 0.003712628963024267,
+   "tolerance": 0.1,
+   "errors_length": [
+    901,
+    53116
+   ],
+   "items": "2620 (even)",
+   "recordings": 2620,
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-1-oracle-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-1-oracle-ctc-native/attempt-001",
+   "master_A": 1.6962873710369757,
+   "master_B": 1.6962873710369757,
+   "master_status": "PASS",
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-003ec4adb1616973",
+   "dataset": "LibriSpeechMix 1 speaker",
+   "condition": "DiariZen tcpWER, 5 s collar",
+   "split": "test",
+   "run": "dicow-lsmix-1-diar-direct-ctc-native",
+   "paper": 1.8,
+   "A": 1.7734769184426538,
+   "B": 1.7734769184426538,
+   "eight_process": 1.7734769184426538,
+   "abs_A_paper": 0.026523081557346284,
+   "abs_B_paper": 0.026523081557346284,
+   "tolerance": 0.1,
+   "errors_length": [
+    942,
+    53116
+   ],
+   "items": "2629 (odd; last batch identical)",
+   "recordings": 2620,
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-1-diar-direct-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-1-diar-direct-ctc-native/attempt-001",
+   "master_A": 1.7734769184426538,
+   "master_B": 1.7734769184426538,
+   "master_status": "PASS",
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-fbe3c560d4c2d0ce",
+   "dataset": "LibriSpeechMix 2 speakers",
+   "condition": "oracle tcpWER, 5 s collar",
+   "split": "test",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "paper": 2.1,
+   "A": 2.1443632803674975,
+   "B": 2.1443632803674975,
+   "eight_process": 2.1443632803674975,
+   "abs_A_paper": 0.04436328036749737,
+   "abs_B_paper": 0.04436328036749737,
+   "tolerance": 0.1,
+   "errors_length": [
+    2278,
+    106232
+   ],
+   "items": "5240 (even)",
+   "recordings": 2620,
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-oracle-ctc-native/attempt-001",
+   "master_A": 2.1443632803674975,
+   "master_B": 2.1443632803674975,
+   "master_status": "PASS",
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-a4dbe262a81497be",
+   "dataset": "LibriSpeechMix 2 speakers",
+   "condition": "DiariZen tcpWER, 5 s collar",
+   "split": "test",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "paper": 3.1,
+   "A": 3.0885232321710974,
+   "B": 3.0885232321710974,
+   "eight_process": 3.0885232321710974,
+   "abs_A_paper": 0.011476767828902723,
+   "abs_B_paper": 0.011476767828902723,
+   "tolerance": 0.1,
+   "errors_length": [
+    3281,
+    106232
+   ],
+   "items": "5207 (odd; last batch identical)",
+   "recordings": 2620,
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native/attempt-001",
+   "master_A": 3.0885232321710974,
+   "master_B": 3.0885232321710974,
+   "master_status": "PASS",
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-5221ea8d47ec0ec2",
+   "dataset": "AMI SDM",
+   "condition": "oracle tcpWER, 5 s collar",
+   "split": "test",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "paper": 14.5,
+   "A": 14.430041724617523,
+   "B": 14.430041724617523,
+   "eight_process": 14.434492350486787,
+   "abs_A_paper": 0.06995827538247745,
+   "abs_B_paper": 0.06995827538247745,
+   "tolerance": 0.1,
+   "errors_length": [
+    12969,
+    89875
+   ],
+   "items": "63 (odd; TS3003d 759 -> 763 / 5267 under 8 processes)",
+   "recordings": 16,
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native/attempt-002",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-ami-sdm-oracle-ctc-native/attempt-001",
+   "master_A": 14.430041724617523,
+   "master_B": 14.430041724617523,
+   "master_status": "PASS",
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-266a800afcf6689d",
+   "dataset": "AMI SDM",
+   "condition": "DiariZen tcpWER, 5 s collar",
+   "split": "test",
+   "run": "dicow-ami-sdm-diar-direct-ctc-native",
+   "paper": 18.6,
+   "A": 18.581363004172463,
+   "B": 18.581363004172463,
+   "eight_process": 18.582475660639776,
+   "abs_A_paper": 0.018636995827538527,
+   "abs_B_paper": 0.018636995827538527,
+   "tolerance": 0.1,
+   "errors_length": [
+    16700,
+    89875
+   ],
+   "items": "69 (odd; sdm_TS3003d 960 -> 961 / 5267)",
+   "recordings": 16,
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-diar-direct-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-ami-sdm-diar-direct-ctc-native/attempt-001",
+   "master_A": 18.581363004172463,
+   "master_B": 18.581363004172463,
+   "master_status": "PASS",
+   "verdict": "VERIFIED",
+   "verdict_note": "inside the paper's 18.6 +- 0.10 (registered 2026-11-26, score-independent); outside the checkpoint card's 18.7 +- 0.10: to be stated on the card"
+  },
+  {
+   "condition_id": "dicow-2b92bd83ac7be9ff",
+   "dataset": "AMI IHM-mix",
+   "condition": "oracle tcpWER, 5 s collar",
+   "split": "test",
+   "run": "dicow-ami-ihm-oracle-ctc-native",
+   "paper": 11.0,
+   "A": 10.983031988873435,
+   "B": 10.983031988873435,
+   "eight_process": 10.983031988873435,
+   "abs_A_paper": 0.016968011126564875,
+   "abs_B_paper": 0.016968011126564875,
+   "tolerance": 0.1,
+   "errors_length": [
+    9871,
+    89875
+   ],
+   "items": "63 (odd; hypothesis differs, TS3003d 470/5267 unchanged)",
+   "recordings": 16,
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-ihm-oracle-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-ami-ihm-oracle-ctc-native/attempt-001",
+   "master_A": 10.983031988873435,
+   "master_B": 10.983031988873435,
+   "master_status": "PASS",
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-44fb5097e1d2dfb8",
+   "dataset": "AMI IHM-mix",
+   "condition": "DiariZen tcpWER, 5 s collar",
+   "split": "test",
+   "run": "dicow-ami-ihm-diar-direct-ctc-native",
+   "paper": 15.2,
+   "A": 15.255632823365787,
+   "B": 15.255632823365787,
+   "eight_process": 15.255632823365787,
+   "abs_A_paper": 0.05563282336578723,
+   "abs_B_paper": 0.05563282336578723,
+   "tolerance": 0.1,
+   "errors_length": [
+    13711,
+    89875
+   ],
+   "items": "74 (even)",
+   "recordings": 16,
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-ihm-diar-direct-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-ami-ihm-diar-direct-ctc-native/attempt-001",
+   "master_A": 15.255632823365787,
+   "master_B": 15.255632823365787,
+   "master_status": "PASS",
+   "verdict": "VERIFIED"
+  }
+ ],
+ "what_was_checked": [
+  "measurement (every condition, both installations): records bound to their tree records; current tool versions; returncode 0; interpreter, exported tree (82/82 commit blobs, no extra file, every .pyc = its source; commit and trees re-hashed and confirmed on GitHub), src/main.py, +decode=dicow_v3_beam_joint[_diar], models/dicow (= locks/hub.json c34b64d9, 20/20 files); hydra overrides = command, effective config (batch 2, 5 beams, CTC 0.2, length penalty 0.1, bf16); torch 2.7.0+cu128; one Metrics line = all_session_wer.csv = record; every recording exactly once; Num examples = speaker items; environments A and B RECORD-verified against the lock = the release's requirements, 0 shared inodes (scripts/q1_*, p2a_*, p2b_*, p2b2_*)",
+  "independent re-score of every stored ref.json / tcp_wer_hyp.json with meeteval tcpwer (collar 5), all 16 records; per-session files written inside each official run's window, none shared with a modified-tree folder; A and B byte-identical in every condition",
+  "references and scoring against the official sources: AMI ref.json = the EMMA reference pinned at 8a0516cc (0 differences; blob ids confirmed on the EMMA Space); EMMA's own evaluator reproduces every official count, A and B, with meeteval 0.4.2 and 0.4.3; LibriSpeechMix manifests and ref.json = the official lists @ 869aa26 (confirmed on GitHub); audio = recorded AMI hashes and the per-file digests of the OpenSLR archive (md5 confirmed on openslr.org)",
+  "DiariZen segments: the release's utils/diarizen_diar.py in each installation's DiariZen environment, s80-md @ 6285693d (hub snapshots = lock), hub config batch 32; every cut an RTTM written by that run, no failed cut; the cut set re-derived from the RTTMs = the stored one = what the decode read; AMI drivers with the registered expandable_segments allocator (hardware-forced, captured from each running driver), AMI SDM a and b turn-identical to the approved DiariZen batch-32 runs",
+  "launcher rule: derived from the installed accelerate 1.8.1 / transformers 4.55.0 code and confirmed by real 8-process CPU runs in both environments; all 16 launcher records verified against their attempt folders; differing last batches re-scored with the release's calc_wer and meeteval",
+  "verdict code: amendments v3-v6 applied exactly as registered (files rebuilt from the registered patches on the pre-round HEAD are byte-identical); 21 phase-1 cases, 56 record-level and 13 output-level cases behave on v5; v6 adds only the P2B2-M1 guard and the not-an-object handling; tools/test_dicow_official_pair.py passes on all 8 conditions at c419aa54a (22/22 oracle, 27/27 DiariZen); allowlist scan of the real tables at c419aa54a: 0 non-official DiCoW records in the 8 PASS manifest entries and 24 table rows, implementation = tools/dicow_official_full.py + the exported tree's src/main.py, modified-tree values only in notes labelled 'history only'",
+  "fresh-sample regression (evidence/inputs/fresh-sample-check-20261130-0912.json, tool 32a49994 = the applied fresh_sample_check.py): DiCoW re-checked from its files against the 00:47 criteria: oracle mini list = the manifest's first 16 cuts, 48/48 files byte-identical to installation a's decode; DiariZen-segment mini list = the same cuts with driver a's cut set (32 items, even), 48/48 identical; driver on the first 4 cuts, 4/4 RTTMs identical, no failed cut (out/final/fresh_sample_dicow.json); community, diarizen, dixtral: identical per the record (not re-derived here)",
+  "READY models: community, diarizen, dixtral scope rows and scope entries unchanged against audit/REAUDIT.json; only the verdict-code hashes of tools/acceptance_test.py, tools/publish_protocol_audit.py and tools/results.py changed (the DiCoW round)",
+  "output bindings for later checks: out/q1_bind_outputs.json, out/phase2a/p2a_bind_outputs.json, out/phase2b/p2b_bind_outputs.json, out/phase2b2/p2b2_bind_outputs.json (all unchanged at c419aa54a)"
+ ],
+ "findings": {
+  "resolved": "phase 1 DC-M1, DC-M2, DC-M3 (amendment v3), phase 2a P2A-M1, P2A-M2 (v4), phase 2b P2B-M1 (v5), phase 2b part 2 P2B2-M1 (v6), and the minors addressed by v3-v6 (VERDICT_PHASE1.json, VERDICT_PHASE2A.json, VERDICT_PHASE2B_PART1.json, VERDICT_PHASE2B_PART2.json)",
+  "open_minor_or_disclosure": [
+   "DC-m2 / P2A-m2: the official measurement tools read the modified-tree folders as the condition's roster before decoding (a precondition, never evidence of a PASS); the table build still asserts on some modified-tree history records (fail-closed); acceptance checks the modified trees and their environments as part of the package",
+   "DC-m9: the segment driver's two DiariZen environments share 26,518 files (uv hard links, RECORD-verified), so driver A = B is a repeat, not two installations; the DiCoW decode installations share no file but use one uv base interpreter (CPython 3.11.18)",
+   "DC-m10: the LibriSpeechMix cut order is one realisation of the official 4-worker preparation's nondeterministic order; the authors' order is unknown (batch-2 partners depend on it)",
+   "the AMI SDM DiariZen PASS holds against the paper's 18.6, not against the checkpoint card's 18.7",
+   "the measurement is the single-process decode; the release uses torchrun with 8 processes: 8-process values 14.43449 (AMI SDM oracle) and 18.58248 (AMI SDM DiariZen), equal elsewhere",
+   "the segment driver runs DiariZen under torch 2.8 with the registered checkpoint-type allowlist shim; the AMI drivers ran with expandable_segments (registered, hardware-forced)",
+   "by design the evidence check alone accepts a consistent record-count edit and a coordinated mini-decode forgery; acceptance's re-scores reject both, so acceptance is part of the gate"
+  ]
+ },
+ "post_binding_checks": [
+  "the reproduce.py reuse log (DiCoW steps skipped as passed, nothing re-decoded)",
+  "reproduce.py --freeze (records and per-session tables bound by SHA-256)",
+  "the card (research_baseline/BASELINE_CARDS.md): the 18.6 vs 18.7 flag, the AMI driver allocator, DC-m2 / P2A-m2 as stated above, DC-m9, DC-m10, the shared base interpreter, the single-process measurement with the 8-process values, the driver's torch 2.8 shim",
+  "tools/acceptance_test.py in the real tree with 0 approved-scope failures, its DiCoW official-evidence checks and session re-scores included",
+  "any failure there voids this binding; it is also void if any bound row, the scope entry or a verdict-code file changes"
+ ],
+ "reaudit_binding": "audit/REAUDIT.json models.dicow (and re-confirmed community, diarizen, dixtral): first bound 2026-11-30 09:45 at c419aa54a; re-bound 09:55 at 9bb3d03b7 after amendment v7 (only tools/publish_protocol_audit.py changed, 108a8ff2...; scope rows and entries unchanged; scan 0 violations, v4 test 8/8, output bindings unchanged: out/final-v7/)",
+ "format_note": "2026-11-30 09:50: conditions rewritten as a list of objects with condition_id (the established VERDICT.json form; the 09:45 object-keyed version is kept as audit/reaudit-dicow/out/final/VERDICT-0945-object-form.json); content unchanged",
+ "final_confirmation": {
+  "date": "2026-11-30 10:05 KST",
+  "tree": "43874af29",
+  "result": "CONFIRMED: the binding in audit/REAUDIT.json (dicow; community, diarizen, dixtral re-confirmed at 09:55) stands",
+  "bindings_current": "tools/status_levels.py --fingerprint for the four models equals audit/REAUDIT.json at 43874af29 (scope rows, scope entry, verdict code); readiness: community, diarizen, dixtral, dicow READY (out/final-confirm/)",
+  "checks": [
+   "reuse: evidence/inputs/reproduce-baselines-reuse-20261130-0950.log EXIT 0; its 13 hashed tools equal the current files (publish_protocol_audit.py 108a8ff2, results.py e5d5ba0f, reproduce.py f6f6ed29, status_levels.py d421f3f8); DiCoW: the modified-tree roster worker printed \"large-gpu nothing left\" (the roster precondition, DC-m2), all 40 dicow_step_done.py tests passed so no official tool ran, results.py --model dicow and status_levels.py ran, ready models 4",
+   "freeze: research_baseline/BASELINES_FROZEN.json (frozen 09:53:31 at 37e4891f1): dicow ready, strict_pass = the 8 condition ids, not_passing and provisional empty, 6 environments (the two official installations, the two DiariZen driver environments, and dicow-paper / dicow-independent, the roster precondition), checkpoints dicow / diarizen / embedding, official records and per-session tables bound by SHA-256: all 98 hashed files equal the current files; verification = the fresh-sample record and the 09:50 reuse log",
+   "acceptance: evidence/inputs/acceptance-test-20261130-0957.json 254/266, failures in the approved scope 0; all 55 DiCoW checks pass (exported trees a and b, overlays a and b, checkpoints, 6 environments, results.py verification, official evidence for each of the 8 PASS conditions, the 16 condition re-scores, the 8-process session and launcher mini-decode re-scores of the 3 odd AMI conditions); the 12 failures outside the scope (community MSDWild/RAMC re-score and reference provenance, diarizen RAMC reference provenance) are the same 12 as in the pre-round acceptance of 2026-11-29 12:05",
+   "card (research_baseline/BASELINE_CARDS.md, header and \"DiCoW v3.3 - BASELINE READY (8 Strict PASS)\", from 487fe862d): states the 18.6 vs checkpoint-card 18.7 flag, the AMI driver allocator, the roster precondition and the table build asserting on history records, the driver environments sharing 26,518 files, the LibriSpeechMix cut order, the shared base interpreter, the single-process measurement with the 8-process values, the torch 2.8 shim; two Minor corrections below",
+   "after acceptance only evidence/master-evaluation.csv snapshot_utc changed (43874af29); no bound row, scope entry or verdict-code file changed"
+  ],
+  "findings": [
+   {
+    "id": "FC-m1",
+    "severity": "Minor",
+    "title": "Card miscounts the Major findings and the amendments",
+    "evidence": "\"Its eight Major findings on the approval code (DC-M1..M3, P2A-M1..M2, P2B-M1) were fixed before approval (amendments v3-v5)\": the list has six; with P2B2-M1 (fixed by v6) there were seven; the fixes are amendments v3-v6 (v7 changed the audited-conditions reader)",
+    "consequence": "correct to \"seven Major findings (DC-M1..M3, P2A-M1..M2, P2B-M1, P2B2-M1) ... amendments v3-v6, and v7 for the audited-conditions reader\""
+   },
+   {
+    "id": "FC-m2",
+    "severity": "Minor",
+    "title": "Card omits one clause of the registered P2A-m2 statement",
+    "evidence": "PROTOCOL.md 02:53: \"acceptance still checks the modified trees and their environments as part of the package (the roster precondition). Stated as such on the card.\" The card states the roster precondition and the table build, not that acceptance and the freeze check / list the modified source trees and the dicow-paper / dicow-independent environments",
+    "consequence": "add that clause; a card edit needs reproduce.py --freeze and acceptance again (BASELINE_CARDS.md is not part of any binding, so the REAUDIT entries stay valid if nothing else changes)"
+   }
+  ],
+  "remains_void_if": "any bound master row, the approved-scope entry or a verdict-code file changes, or a later freeze / acceptance run fails in the approved scope"
+ }
+}
