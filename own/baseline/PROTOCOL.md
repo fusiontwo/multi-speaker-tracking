@@ -859,3 +859,22 @@ SHA-256 and status). No finding resolves a blocker of a Strict condition:
 - Nemotron: max_batch_dur is NVIDIA's documented knob for feature-extraction OOM and, in the pinned source, only splits feature
   extraction (OFFICIAL CONFIRMED); no official source states bitwise or DER invariance, so the 3000 runs stay a separate condition
   without a user-approved amendment; the speaker-counting rule we use is the official one.
+
+## Registered 2026-11-30 11:36 KST: SPATEX Track B, "OFFICIAL MODEL — INDEPENDENT EVALUATION" (before any run; never a Strict PASS)
+Directive "PHASE 2" §5/§7 (Track B): the released variable-array model, unmodified, on test sets built by the official generator
+with its documented command, scored by the official evaluator; the result is an independent benchmark, not the paper's evaluation
+sets, and is never counted as Strict PASS or READY. Fixed in advance (plan: research_baseline/deep-search-20261130/spatex.json):
+1. Model: official tree src/spatex @ 9d0cd2d5 with no tracked change (git status clean), checkpoints/spatex_variable.pt and
+   configs/spatex_variable.json copied as experiments/spatex_variable/{85.pt,config.json} (README); SHA-256 checked first.
+2. Test sets: `python -m src.training.build_testsets --librispeech_root .artifacts/data/libri-verified/LibriSpeech
+   --out_root .artifacts/outputs/spatex-trackb-20261130/Testset --segments 2 --num_samples 500 --subsets 1_4ch_fixed 3_var_match
+   4_var_unmatch` (README defaults: seed, --n_workers 0) in the pinned CPU environment env/spatex (torch 2.4.1+cpu, numpy 1.23.5,
+   scipy 1.10.1, pyroomacoustics 0.9.0); a SHA-256 manifest of every written file.
+3. Evaluator: `python -m src.training.run_testsets spatex_variable --testset_root <that Testset> --segment seg_2s --subsets
+   1_4ch_fixed 3_var_match 4_var_unmatch --checkpoint 85.pt --paper_metrics --out_root .artifacts/outputs/spatex-trackb-20261130/metrics
+   --use_cuda --gpu_ids 0` (README) in env/spatex-gpu (torch 2.8.0+cu128: a hardware-forced deviation from the 2.4.1 pin, disclosed),
+   under both GPU leases (it starts at a GPU step boundary).
+4. Reported, descriptively, against the paper (2-8 unmatched against both 13.82, the paper, and 13.80, the archived CSV): every
+   metric the evaluator prints with --paper_metrics, per subset, over all 500 scenes. Nothing is tuned; no per-scene comparison with
+   the authors' CSVs; no PASS label whatever the outcome. Out of scope: 9-10 microphones (no generator), fixed-4 rows (no 97.pt).
+5. Independent check afterwards (a fresh-context reviewer, read-only): commands, hashes, tree state, coverage, metric aggregation.
