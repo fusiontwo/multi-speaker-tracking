@@ -1,0 +1,209 @@
+{
+ "model": "lseend",
+ "condition": "LS-EEND, released AMI checkpoint (ami.ckpt sha256 5b1df8f0...), AMI headset mix eval/dev, Table VII 20.76 / 20.97",
+ "search": "deep-search-20261201: score-independent official evidence for Strict blockers (a)-(e). Phase 2 (research_baseline/deep-search-20261130/lseend.json) not repeated; only new material or new readings of already-held material are listed.",
+ "created": "2026-12-01T02:40+09:00",
+ "rules_kept": "CPU only, read-only on the package and .artifacts; no inference; no rescoring; public pages and unauthenticated GitHub API only; nothing posted; no commit. Downloads only in the session scratchpad. Python that read downloaded or repository bytecode ran with -I from scripts outside the data directories.",
+ "status_before": {
+  "registered_evaluator": "official metrics.py gen_ref, 10 ms reference labels, collar 0, threshold 0.5, median 1: 21.213 eval / 21.568 dev (paper 20.76 / 20.97), MISMATCH",
+  "not_adopted": "test-step preliminary_DER at 100 ms: 20.736 / 21.051 (closeness is not evidence)"
+ },
+ "searched": [
+  {"source": "Official repository, every commit (208, all refs) incl. metrics.py, test_step/test_epoch_end, label loader, subsampling, RTTM writer, AMI configs", "where": ".artifacts/src/lseend (origin Audio-WestlakeU/FS-EEND), HEAD adcdde1327bc731cc4e718aa009b8d78317388e5, history sha256 (git log --all --format=%H) 68ada50f0a193c8fef8d6927703f1b39abf7d1466ac06e1671061b0f0823e9aa", "checked": "2026-12-01 02:00-02:35 KST", "result": "see findings F1-F3, F5, F8, F11"},
+  {"source": "The 25 cpython-39 .pyc files tracked in the first LS-EEND release (abb1e53) and the 9 in the first FS-EEND upload (b82479c): headers (source mtime, size), co_filename, disassembly compared with the compiled released source", "where": "audit/lseend-strict-search-20261201/pyc_headers.py, pyc_dis.py, pyc_vs_source.py (CPython 3.9.25, -I, marshal.loads + compile only, nothing executed)", "checked": "2026-12-01 02:05-02:30 KST", "result": "F3"},
+  {"source": "Released checkpoints (local copies): zip directory, data.pkl opcodes (pickletools, not unpickled), version record", "where": "/home/yereum/speech-official-XyMSS1/models/lseend/{ami,simu_1-8spk,ch,dih2,dih3}.ckpt", "checked": "2026-12-01 02:15 KST", "result": "F8"},
+  {"source": "LS-EEND arXiv TeX v1 and v2 incl. all commented-out text and tables", "where": ".artifacts/docs/lseend-v1-sources.tar.gz (a5f84591...), lseend-v2-sources.tar.gz (bb525f5a...)", "checked": "2026-12-01 02:10-02:25 KST", "result": "F5, F6, F7, F8"},
+  {"source": "FS-EEND arXiv e-print 2309.13916 (v1 only)", "where": "https://arxiv.org/e-print/2309.13916, sha256 3dc02a20ad5bd26dabae00dd642ec71c027bf4926cbdda9c2fc82820b82b1aa4; Template.tex sha256 bbb7c38bf9b7087e2de28188521b678c9979b68b5c90048b577f264af103dd5d", "checked": "2026-12-01 02:28 KST", "result": "F4"},
+  {"source": "hitachi-speech/EEND (bare clone)", "where": "https://github.com/hitachi-speech/EEND.git master b851eecd8d7a966487ed3e4ff934a1581a73cc9e (2021-08-31)", "checked": "2026-12-01 02:20 KST", "result": "F4"},
+  {"source": "First author's fork DiLiangWU/EEND_PyTorch (parent Xflick/EEND_PyTorch) (bare clone)", "where": "https://github.com/DiLiangWU/EEND_PyTorch.git master 8b9651b5932604243f8e265f659c47bb932c8f4a", "checked": "2026-12-01 02:20 KST", "result": "F4"},
+  {"source": "Official issues and comments re-fetched; pulls; repo metadata", "where": "https://api.github.com/repos/Audio-WestlakeU/FS-EEND/issues?state=all (sha256 59eda0893d71b69031c36a2cf93fa3656b549dfdf92239a1391a598b55ac1e7e, identical to Phase 2), /issues/comments pages 1-2 (0c922e60..., 4073b29b...), /pulls (0), has_discussions false", "checked": "2026-12-01 02:22 KST", "result": "F10; issues #5, #14, #22, #24, #25 re-read in full"},
+  {"source": "GitHub issue search for the first author outside the official repository", "where": "https://api.github.com/search/issues?q=commenter:DiLiangWU (36 hits, sha256 0048a107...), author:DiLiangWU (4 hits, sha256 19c2bc9a...), involves:DiLiangWU (40)", "checked": "2026-12-01 02:31 KST", "result": "new threads: kaldi-asr/kaldi#4848, #4895, hitachi-speech/EEND#39 (read via public pages, F4, F9); hitachi-speech/EEND#16/#23/#35/#38, chainer#8625, fairseq#5472, voxceleb_trainer#176/#177/#184 are about installation/code questions by title and were not read (the unauthenticated core API limit was exhausted at this point, shared address)"},
+  {"source": "arXiv export API and OpenAlex for the journal version", "where": "https://export.arxiv.org/api/query?id_list=2410.06670,2309.13916 ; https://api.openalex.org/works/doi:10.1109/TASLPRO.2025.3597446 (sha256 39060b03...)", "checked": "2026-12-01 02:34 KST", "result": "2410.06670 still v2 (2025-09-08); journal version not open access (only the arXiv green copy)"},
+  {"source": "Web search for talks, slides, third-party AMI reproductions", "where": "WebSearch '\"LS-EEND\" diarization AMI ...'; arXiv 2509.26177 (ETH benchmark) read", "checked": "2026-12-01 02:33 KST", "result": "no talk or slides; 2509.26177 does not evaluate LS-EEND"}
+ ],
+ "findings": [
+  {
+   "id": "F1",
+   "item": "The test-step value was renamed to 'preliminary' in direct response to the evaluation question of issue #5, and the name is unchanged in every LS-EEND test step. Commit 805ab3c (2023-10-26T10:45:25+08:00 = 02:45Z, train/oln_tfm_enc_dec.py) and 8969648 (11:18:53+08:00 = 03:18Z, train/oln_tfm_enc_dec_spk_pit.py), both by liangdi <csliangdi@163.com>, change \"test/DER\" to \"test/preliminary_DER\". They fall between the first author's two statements in issue #5: 2023-10-25T12:20:48Z (comment 1779152203) that this test-step code is written to watch the validation DER converge during training and 'we do not use this result in evaluation ... metrics.py computes the DER', and 2023-10-26T07:30:54Z (comment 1780565287) that it is 'an intermediate result with the oracle number of speakers ... the finally reported DER is computed from the saved preds by metrics.py'. The same key is printed by all four LS-EEND test steps and by the February-2025 compiled bytecode the authors shipped (F3). Phase 2 recorded the author statements; the rename commit and its timing are new.",
+   "url": "https://github.com/Audio-WestlakeU/FS-EEND/commit/8969648bcd373f1132578e0584838daa752f5084 ; https://github.com/Audio-WestlakeU/FS-EEND/commit/805ab3cc1ca41d76e3a60ed2cb2d635a58d10b67 ; https://github.com/Audio-WestlakeU/FS-EEND/issues/5",
+   "revision": "805ab3cc1ca41d76e3a60ed2cb2d635a58d10b67, 8969648bcd373f1132578e0584838daa752f5084; present at adcdde13",
+   "file_and_lines": "8969648 train/oln_tfm_enc_dec_spk_pit.py:252; adcdde13 LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py:279, oln_tfm_enc_dec_spk_pit.py:268, oln_tfm_enc_dec_on_the_fly.py:224, oln_tfm_enc_dec.py:270",
+   "date": "2023-10-26",
+   "sha256": "8b78a2b5be20967e2d1b4b9ca80821b4ead0ae401b7e3ac8753035de9e4f092d (LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py at adcdde13); df2b82dd04e08915282d01d511559b215b10710d71b07808ecf286838f362f08 (its .pyc)",
+   "official": true,
+   "blockers": ["a"],
+   "status": "OFFICIAL CONFIRMED",
+   "bearing": "The 100 ms value is the authors' declared intermediate/monitor metric since 2023-10, in code as well as in comments. Nothing official ever renamed it back or called it the reported DER."
+  },
+  {
+   "id": "F2",
+   "item": "The evaluator and its resolution never changed between the first upload and the release. metrics.py has six versions (4b34f5b 2023-09-28 'calculate der', 643a67d 2023-10-27, b20410c/abb1e53 2025-08-26, 8d179fe and 130ea36 2025-11-17). The only changes are the import path (datasets.dummy_dataset -> datasets.diarization_dataset), reading subsampling from the config, the hard-coded __main__ paths, and the 2025-11-17 comment 'Tolerance of 50 frames on both ends = 25 frames tolerance = 250ms tolerance', which restates 10 ms frames. The reference loader __getfulllabel__ computes T_ss but returns the full-resolution T (frame_shift 80 at 8 kHz = 10 ms) in every version: b82479c datasets/dummy_dataset.py:109-127 (2023-09-25, the first upload; its 2023-09-08 .pyc compiles to the same bytecode), b682505 datasets/diarization_dataset.py, FS-EEND HEAD, LS-EEND abb1e53 = adcdde13 diarization_dataset.py:117-135, and the 2025-02-12 .pyc (F3). The first author confirmed 0.01 s/frame labels on 2024-10-23, two weeks after arXiv v1 (issue #5 comment 2430915319). No second scorer (md-eval, dscore, a 100 ms metrics variant) was ever committed (132 files ever added; none is a scorer besides metrics.py).",
+   "url": "https://github.com/Audio-WestlakeU/FS-EEND/commits/main/LS-EEND/metrics.py ; https://github.com/Audio-WestlakeU/FS-EEND/blob/b82479c511980494eb721d95a1ee5a797fa06869/datasets/dummy_dataset.py#L109-L127",
+   "revision": "4b34f5b02b80f3c2f7b9ab6d5aa1110c7d211c33 .. 130ea361dae4391c0a738dc1c6c96021c7950841",
+   "file_and_lines": "LS-EEND/metrics.py:15,36-69,107 (adcdde13); LS-EEND/datasets/diarization_dataset.py:117-135; b82479c datasets/dummy_dataset.py:109-127",
+   "date": "2023-09-25 .. 2025-11-17",
+   "sha256": "4979bcaa4b6bf47b13cfd3221ecc522f3a560493897eb4a70fdc95ae7dca291f (metrics.py adcdde13); 2a67cdb503df9914665f38ced495570983d86eae26baee87c865e6ed920ff112 (diarization_dataset.py); 5cc5095d289be162dc6f7010577363e6f64f469dcb8a87e942b1bddcb2178f42 (b82479c dummy_dataset.py)",
+   "official": true,
+   "blockers": ["a"],
+   "status": "OFFICIAL CONFIRMED",
+   "bearing": "Answers the question 'did the evaluator or its default resolution change between the paper's preparation and the release': no. The only official final-DER path at any time is metrics.py with 10 ms reference labels."
+  },
+  {
+   "id": "F3",
+   "item": "The release is the authors' February-2025 LS-EEND working tree, and metrics.py was run on LS-EEND outputs in that tree. The 25 cpython-39 .pyc files committed in abb1e53 have source mtimes 2025-02-12 14:19:39 to 2025-02-14 19:13:55 +0800 and co_filename /mnt/home/liangdi/projects/pl_version/ls_eend/... (one leftover, nnet/conformer/decoder.pyc, is from /pl_version/pl_eend/ 2024-01-05). Of the 22 modules with released source, 21 compile to identical bytecode, constants and names. train/oln_tfm_enc_dec.py differs in one constant only, the save directory './data/onl_' -> './outputs/data/onl_' (a clean-up). The evaluation-relevant modules (diarization_dataset, feature, kaldi_data, loss, oln_tfm_enc_dec_spk_pit_on_the_fly) are among the identical ones, and the source sizes in the headers equal the abb1e53 file sizes. datasets/dummy_dataset.pyc (source not released) has the same mtime, size (5044) and bytecode as diarization_dataset.pyc. In the same tree, test_step saves to ./outputs/data/onl_allspk_version_10w_ver_204_ch_ver_88/preds (spk_pit_on_the_fly.py:256-262). gen_h5_output.py:5-6 reads that folder and writes preds_h5. metrics.py:102-105 scores /mnt/home/liangdi/projects/pl_version/ls_eend/outputs/data/onl_allspk_version_10w_ver_204_ch_ver_88/{preds_h5 | sad_post | self_sad_post}. So the authors' LS-EEND chain is test_step -> gen_h5_output -> metrics.py, for raw and oracle-SAD outputs; the test-step print is not the end of it. Limit: this tree postdates arXiv v1 (2024-10-09), which already carries Table VII, and the folder named is a CALLHOME run (ch_ver_88), not AMI.",
+   "url": "https://github.com/Audio-WestlakeU/FS-EEND/tree/abb1e530f43ab34749455dfc98c0a4694f508095/LS-EEND",
+   "revision": "abb1e530f43ab34749455dfc98c0a4694f508095 (pyc unchanged at adcdde13)",
+   "file_and_lines": "LS-EEND/**/__pycache__/*.cpython-39.pyc headers (bytes 8-16); LS-EEND/metrics.py:102-105; LS-EEND/visualize/gen_h5_output.py:5-6; LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py:256-262",
+   "date": "2025-02-12 .. 2025-02-14 (compile), 2025-08-26 (commit)",
+   "sha256": "f7a72ddcd696535338625c1c2c0a755edefdef8311513870afbf31e1acf9e90c (diarization_dataset.pyc), f9db3f88c19b79d67fb0e3d449a42379b23cd54f1c5decf51d6259f37f556f1d (dummy_dataset.pyc), 0f7577b217fb2126d6a017c7a649e189dd2607748c03af12c7e2f4761115acce (loss.pyc), d0f0142fb10fc34a87ee579a39dbb0f162f6f30c613da715a8a3425260fffa7c (feature.pyc); scripts: pyc_headers.py eb43b01c..., pyc_vs_source.py 790eb956..., pyc_dis.py b666c660...",
+   "official": true,
+   "blockers": ["a", "e"],
+   "status": "OFFICIAL PARTIAL",
+   "bearing": "Strengthens (a): in the authors' own LS-EEND tree, metrics.py is the scorer applied after the test step. For (e): the release code is the authors' 2025-02 code, so it is not shown to be the 2024 code behind Table VII. The evaluation path was already identical in 2023 (F2)."
+  },
+  {
+   "id": "F4",
+   "item": "In the code lineage, the frame counter is a training monitor and the reported DER is RTTM scoring against a finer reference. Line-level descent: (1) LS-EEND train/utils/loss.py:215-275 calc_diarization_error / report_diarization_error is hitachi-speech/EEND eend/chainer_backend/models.py:264-317, the same docstring including the label_delay diagram and the same speaker_miss/falarm/error formulas. In Hitachi it is called only inside the model's __call__ as a chainer reporter (models.py:388-396), i.e. in training and validation logs. (2) Hitachi's reported DER is make_rttm.py (threshold, medfilt(a,(median,1)), segments at s*frame_shift*subsampling/rate = 0.1 s) followed by md-eval.pl -c 0.25 against the reference RTTM (egs/callhome/v1/run.sh:156-163; egs/mini_librispeech/v1/run.sh:135-142 with med in 1 11). RESULT.md headlines it as 'Final DER' (result_th0.7_med11_collar0.25). (3) LS-EEND metrics.py:50-69 is a torch port of make_rttm.py:29-41: the same F.pad / diff / changes[::2], changes[1::2] segment extraction, medfilt(pred,(median,1)), hypothesis at s*subsampling. Its defaults median=11 and collar=50 frames of 10 ms (+-0.25 s) are Hitachi's med11 / -c 0.25. pyannote DER replaces md-eval, and the reference is the 10 ms label array from get_labeledSTFT, which is hitachi eend/feature.py:224-276 verbatim apart from whitespace and debug comments (np.rint(st*rate/frame_shift)). (4) The first author's own fork DiLiangWU/EEND_PyTorch has the same split: eend/pytorch_backend/train.py:158-173 computes report_diarization_error on the dev set and logs it as 'Dev Stats', and run.sh:68-80 scores with make_rttm.py --frame_shift=80 --subsampling=10 --sampling_rate=8000 then md-eval.pl -c 0.25. (5) In hitachi-speech/EEND#39 (2022-02-22) the first author quotes this md-eval figure as 'Final DER = 29.96%'. (6) The FS-EEND paper (2309.13916, Template.tex:196) says its DER uses 'the optimal mapping between predictions and ground truth ..., as the same evaluation metric for offline EEND [horiguchi2020end]'. So at 8 kHz, the ancestor scores a 100 ms hypothesis against the reference at RTTM time precision, which is what metrics.py does with a 10 ms reference. The 100 ms-label counter is the ancestor's monitor.",
+   "url": "https://github.com/hitachi-speech/EEND/blob/b851eecd8d7a966487ed3e4ff934a1581a73cc9e/eend/chainer_backend/models.py#L264-L317 ; https://github.com/hitachi-speech/EEND/blob/b851eecd8d7a966487ed3e4ff934a1581a73cc9e/eend/bin/make_rttm.py ; https://github.com/hitachi-speech/EEND/blob/b851eecd8d7a966487ed3e4ff934a1581a73cc9e/egs/mini_librispeech/v1/RESULT.md ; https://github.com/DiLiangWU/EEND_PyTorch/blob/8b9651b5932604243f8e265f659c47bb932c8f4a/run.sh#L68-L80 ; https://github.com/hitachi-speech/EEND/issues/39 ; https://arxiv.org/abs/2309.13916",
+   "revision": "hitachi b851eecd (2021-08-31; models.py/run.sh unchanged since ddf4df4 2020-10-28); author fork 8b9651b; FS-EEND e-print v1",
+   "file_and_lines": "hitachi eend/chainer_backend/models.py:264-317, 388-396; eend/bin/make_rttm.py:29-41; eend/feature.py:224-276; egs/callhome/v1/run.sh:156-163; egs/mini_librispeech/v1/run.sh:135-142; RESULT.md 'Final DER'; fork eend/pytorch_backend/train.py:158-173, run.sh:68-80; LS-EEND train/utils/loss.py:215-275, metrics.py:15,50-69,107, datasets/feature.py:255-316; FS-EEND Template.tex:196",
+   "date": "2019-2022 (ancestors), 2022-02-22 (author issue), 2023-09-25 (FS-EEND e-print)",
+   "sha256": "137ae0ce4b3fcbff4e41a6ebb5e0b0cfe51cc7d142b71dfd09a6a02e7d6fa574 (hitachi models.py); e54877f14549601685a55113e70b915d2e0214dc75e860937a49aef261d652c4 (make_rttm.py); 6697ebea30ba939556614f3f890909cfbca975a136f87981d24c80f50d698290 (feature.py); bc4a2eaba03310b8ee98cdf495609e3409d74cd0ddf31ea79ab9c5e22d1086c5 (callhome run.sh); ef9d1ffb8e57202a2538eea4d04e16fd406994528644bda4c68cf5d4e3d59dab (mini_librispeech run.sh); 916b071c919405e2c14a1a7922eb37e05f1b8d85eb1262ecb5e5f3a76dcd46fc (RESULT.md); f4ae3d4edf58919fb0a4bf8b2dcf8b97e79a5bd3580c5ae8eb9edcb1769b64c2 (fork run.sh); c9c59a7500232ff56964d521c4c3435f2fe9ce3a34346b51a24528a813056fc3 (fork train.py); 08642aa25640e9a8ef53b7526cb30c4a91c4b02b99c2fdf1246d2034dd907043 (LS-EEND loss.py)",
+   "official": false,
+   "blockers": ["a", "d"],
+   "status": "THIRD-PARTY CLUE",
+   "bearing": "Lineage supports metrics.py at 10 ms as the reported-DER path. It cannot by itself prove what was run for Table VII."
+  },
+  {
+   "id": "F5",
+   "item": "Code-path argument from the paper's metric definition. The paper defines a single DER for all tables (v2 tex:517: threshold 0.5, optimal speaker matching, collar 0.25 s for the simulated data and CALLHOME, none for DIHARD II/III and AMI). The README adds median filtering for the simulated data and CALLHOME (README:31,35). In the official code only metrics.py implements a collar (pyannote collar, metrics.py:107) or a median filter (metrics.py:59-63). report_diarization_error has neither (loss.py:215-258). So the published simulated and CALLHOME numbers can only come from metrics.py, or from a scorer that was never released. The paper defines no separate DER for AMI. The test step also does not perform the 'optimal speaker matching between the prediction and ground-truth label' that v2 added. It permutes labels by a BCE-cost Hungarian restricted to the first n_spk attractors, using the oracle speaker count (oln_tfm_enc_dec_spk_pit_on_the_fly.py:223-229 with loss.py:350-379), and then counts errors on max_speakers columns. pyannote's mapping inside metrics.py is the optimal mapping.",
+   "url": "https://arxiv.org/abs/2410.06670v2 ; https://github.com/Audio-WestlakeU/FS-EEND/blob/adcdde1327bc731cc4e718aa009b8d78317388e5/LS-EEND/README.md",
+   "revision": "arXiv v2; adcdde13",
+   "file_and_lines": "v2 bare_jrnl_new.tex:517; LS-EEND/README.md:31,35; LS-EEND/metrics.py:59-63,107; LS-EEND/train/utils/loss.py:215-258,350-379; LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py:223-229,238-251",
+   "date": "2025-09-08 (v2), 2025-08-26 (README)",
+   "sha256": "51b9a85aca850580f3994daa6d951a397fae55b12f069f90f7793dfaf4edd0d7 (v2 tex)",
+   "official": true,
+   "blockers": ["a"],
+   "status": "OFFICIAL PARTIAL",
+   "bearing": "This is an inference from official code and text, not a statement about Table VII. Phase 2 called the v2 matching sentence 'non-discriminating'. Read against the code, it fits metrics.py better than the test step, but the numerical effect of the matching is negligible (mapping term <= 0.0006 pp, audit/lseend-divergence/REPORT.md)."
+  },
+  {
+   "id": "F6",
+   "item": "Caveat that runs against F5 for one diagnostic row only. The paper's 'evaluation with appearance order' rows (v2 tex:1244; FS-EEND Template.tex Table 1) need a DER without optimal mapping. The only released code that computes one is the BCE test step (oln_tfm_enc_dec_on_the_fly.py:191-195; 100 ms, no collar). metrics.py always applies pyannote's optimal mapping, yet it sorts reference speakers by first appearance (metrics.py:40-46), which matters only for identity-based scoring. LS-EEND metrics.py:11 imports DiarizationErrorRate twice, which looks like an edited second metric name. In both papers the 1-speaker values of the appearance-order row equal the optimal-matching row (0.45 / 0.45; FS-EEND 0.6 / 0.6). That suggests one scorer, with the same collar and median, for both rows. Which scorer it was cannot be established.",
+   "url": "https://arxiv.org/abs/2410.06670v2",
+   "revision": "arXiv v2; adcdde13",
+   "file_and_lines": "v2 tex:1240-1244; LS-EEND/metrics.py:11,40-46; LS-EEND/train/oln_tfm_enc_dec_on_the_fly.py:191-195",
+   "date": "2025-09-08",
+   "sha256": null,
+   "official": true,
+   "blockers": ["a"],
+   "status": "UNVERIFIED",
+   "bearing": "This does not concern Table VII and does not support the 100 ms reading. It is recorded so that no one cites F5 as proof that the authors never used the frame counter."
+  },
+  {
+   "id": "F7",
+   "item": "New official context for max_speakers, which leaves the conflict in place. (1) v2 adds an ablation (tex:1284) whose models are 'pre-trained with up to Sim{1-4}spk data, and then adapted with real-world data containing no more than 4 speakers'. Its table has AMI Dev/Eval columns (tex:1240-1262), and the text gives the speaker maximum as '4 in this experiment' (tex:1296). So the paper does contain AMI models with S = 4: the ablation protocol, with AMI train either without the three 5-speaker meetings EN2001a/d/e (evidence/inputs/lseend-speaker-limit.json) or capped. v1 has no such ablation (v1:1129). (2) The released AMI training YAML (ami.yaml:22, unchanged since abb1e53) initialises from logs/simu/8spk/onlineConformerDA_retention_emb1dcnn_linear_nonautoreg_l2norm_1-8spk_16_25_avg_model.ckpt. That is exactly the zip root of the released simu_1-8spk.ckpt, i.e. the final-model lineage (Sim{1-8}, 25 epochs, tex:497), not the ablation's Sim{1-4}. The release therefore pairs the final-model lineage with S = 4, while the main-text rule (tex:330: S = maximum in the training set) gives 5 for AMI (Table II Train 3-5). (3) FS-EEND precedent: the first author wrote (issue #5 comment 1779190028, 2023-10-25T12:42:03Z) that 'the maximum number of speakers in the training set is 4, so max_speakers=4 at inference'. FS-EEND's CALLHOME infer YAML indeed uses 4, although CALLHOME Part 1 has 2-7 speakers. There, 'training set' meant the simulated pre-training set. LS-EEND's release values (CALLHOME 7, DIHARD II/III 10) follow the adaptation-set reading instead. (4) v1:1239 / v2:1414: 'the maximum number of speakers is arbitrarily set to 8 in this work' (the pre-training limit). Three official readings therefore exist: 4 (ablation protocol, release YAML), 5 (main-text rule on the adaptation set) and 8 (pre-training limit). None is tied to Table VII.",
+   "url": "https://arxiv.org/abs/2410.06670v2 ; https://github.com/Audio-WestlakeU/FS-EEND/blob/adcdde1327bc731cc4e718aa009b8d78317388e5/LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami.yaml#L22 ; https://github.com/Audio-WestlakeU/FS-EEND/issues/5#issuecomment-1779190028",
+   "revision": "arXiv v1/v2; abb1e53 / 635691f / adcdde13",
+   "file_and_lines": "v2 tex:330, 497, 1240-1262, 1284, 1296, 1414; v1 tex:256, 1129, 1239; LS-EEND/conf/..._ami.yaml:22,48; ..._ami_infer.yaml:22,48; FS-EEND/conf/spk_onl_tfm_enc_dec_nonautoreg_callhome_infer.yaml (max_speakers 4); simu_1-8spk.ckpt zip root",
+   "date": "2023-10-25 (FS-EEND statement), 2025-09-08 (v2 ablation), 2025-08-26 / 2025-09-25 (YAML)",
+   "sha256": "2fb4a44834afee066ddec4cbac33091d1acade274389291807acc7f88ea1387c (ami.yaml adcdde13); 295ab26e48b679bef4865a6dd67ce6c25361818dc622cdd529a3c17321e31ec4 (ami_infer.yaml); 9cbaceeae89c0fcca6bf7e38d47f33a0bb5fd6690081bacb72a24345594c9448 (simu_1-8spk.ckpt)",
+   "official": true,
+   "blockers": ["c"],
+   "status": "CONFLICTING",
+   "bearing": "A documented source for 'AMI with S = 4' now exists (the v2 ablation), but it is a different model family from Table VII's. The 5-speaker control already exists (21.030 / 21.760). An 8-speaker setting rests only on the pre-training sentence and would be chosen by plausibility, so no run is proposed."
+  },
+  {
+   "id": "F8",
+   "item": "Nothing from training is recoverable from the released asset, and the release training YAML is not the checkpoint's schedule. ami.ckpt data.pkl (pickletools opcodes only, never unpickled) is a collections.defaultdict(float) of 229 FloatStorage tensors with location 'cuda:0'. It holds no hyper_parameters, epoch, optimizer state, callbacks or Lightning metadata. Zip entries are dated 1980-01-01 (no timestamps), the 'version' record is 3, and there is no 'byteorder' record. The other released checkpoints have the same structure (simu cuda:4, ch cuda:1, dih2 cuda:2, dih3 cuda:3). The repository history never added a log, tensorboard event, hparams file or data manifest (132 files ever added). The schedule, by contrast, is official: v2 tex:504 gives AMI adaptation at 200 s -> 400 s -> 800 s -> 1600 s, with Adam 1e-5, a 50 s recurrent chunk and PIT (tex:504-506). The commented table note '*: new multi-step finetune results (200s->400s->800s->1600s)' sits under the AMI table in v1 (tex:1013) and v2 (tex:1101). The release ami.yaml encodes a single 200 s step (chunk_size 2000, max_epochs 10, averaging epochs 90-99), whereas ami_infer.yaml:22's comment names version_92 '..._281_285_avg_model.ckpt' and sad_post_process.py:90 names ami_ver_123. The other real-data YAMLs are single-step templates too (DIHARD III chunk 4000, others 2000). Inference-relevant settings agree across the training YAML, the inference YAML and the paper: logmel23_cummn, context 7, subsampling 10, label_delay 0, conv_delay 9 (9-frame look-ahead, tex:478), recurrent_chunk_size 500 = 50 s, sample_rate 8000, threshold 0.5, one chunk per recording (val_chunk_size 100000). The ami.ckpt archive name contains 'cummn', consistent with logmel23_cummn. max_speakers is the only inference setting in conflict (F7).",
+   "url": "https://drive.google.com/file/d/1Zbc-8fXr_9kydjYS5SAeIaYDr6O1Ik74/view (local copy) ; https://arxiv.org/abs/2410.06670v2",
+   "revision": "ami.ckpt sha256 5b1df8f0...; arXiv v1/v2; adcdde13",
+   "file_and_lines": "ami.ckpt <root>/data.pkl, <root>/version; v2 tex:504-506, 1101; v1 tex:425, 1013; LS-EEND/conf/..._ami.yaml:5-6,15,22,42,52-56; ..._ami_infer.yaml:22; LS-EEND/sad_post_process.py:90",
+   "date": "2025-08-26 (Drive upload)",
+   "sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e (ami.ckpt); eab0b7183075044e665dcdbd88d82c3e49094cd87c5ac862715fe6ca880e6afd (ch); 2d6de53d69d99a3ee3737425bff4aa7490b7981f527994ca552fb6b2adf25b0f (dih2); da62f7e16f422f1c6518bd781e2e54c318b16881fc168f60a20db7870372818c (dih3)",
+   "official": true,
+   "blockers": ["e"],
+   "status": "OFFICIAL PARTIAL",
+   "bearing": "Inference settings other than S are consistent. The training-time settings that produced ami.ckpt are not recoverable from public material."
+  },
+  {
+   "id": "F9",
+   "item": "How the first author obtained AMI, from his own posts in Kaldi. On 2023-12-17 he commented on kaldi-asr/kaldi#4848 ('Hi, I met the same problem with you. How did you solve this bug?'), an issue reporting that the AMI download in all three Kaldi AMI recipes is broken. On 2023-12-18 he opened kaldi-asr/kaldi#4895 ('AMI download manifest and license, files do not exist', quoting s5b/local/ami_download.sh). The Kaldi contributor desh2608 replied with the Edinburgh mirror (https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/) and Lhotse (icefall egs/ami/ASR/prepare.sh). The author did not say what he used. The same day he asked a user in FS-EEND#7 about s5c (Phase 2). This dates the authors' AMI preparation to after 2023-12-17, i.e. after FS-EEND and before LS-EEND v1. No post names an 8 kHz command, a resampler or dither.",
+   "url": "https://github.com/kaldi-asr/kaldi/issues/4848 ; https://github.com/kaldi-asr/kaldi/issues/4895",
+   "revision": "issue pages read 2026-12-01 02:33 KST (public HTML via WebFetch; API limit exhausted)",
+   "file_and_lines": "kaldi#4848 comment by DiLiangWU 2023-12-17; kaldi#4895 body 2023-12-18",
+   "date": "2023-12-17 / 2023-12-18",
+   "sha256": null,
+   "official": false,
+   "blockers": ["b", "d"],
+   "status": "UNVERIFIED",
+   "bearing": "Kaldi's s5c download stage did not work for the author. Whether s5c's data-preparation stage (BUT only_words RTTMs) and which 8 kHz tool were used stays unknown."
+  },
+  {
+   "id": "F10",
+   "item": "Release and discussion state unchanged since Phase 2. HEAD adcdde13, single branch; 31 issues (issues.json byte-identical to Phase 2, sha256 59eda089...); 135 comments, latest 2026-09-22; 0 pull requests; discussions disabled; arXiv 2410.06670 still v2 (2025-09-08). The TASLP version (10.1109/TASLPRO.2025.3597446) is not open access; OpenAlex lists only the arXiv copy.",
+   "url": "https://github.com/Audio-WestlakeU/FS-EEND ; https://api.openalex.org/works/doi:10.1109/TASLPRO.2025.3597446",
+   "revision": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+   "file_and_lines": "n/a",
+   "date": "checked 2026-12-01 02:22-02:34 KST",
+   "sha256": "59eda0893d71b69031c36a2cf93fa3656b549dfdf92239a1391a598b55ac1e7e (issues); 0c922e60c6a970d1902cc8216b970d930e865b3216b8136f186d84478b56dad8, 4073b29b22c4a4a983a1fe66f7f7b1a39411a2e194effff5daa9f0a3c7020f97 (comments p1, p2); 39060b0324a59b2b62e9767d2dbda2ee9bab30eee3343e801ee3712858fde195 (OpenAlex)",
+   "official": true,
+   "blockers": [],
+   "status": "OFFICIAL CONFIRMED",
+   "bearing": "No new author statement exists."
+  },
+  {
+   "id": "F11",
+   "item": "Sources that do not exist or could not be read. The repository has never held training logs, tensorboard events, Lightning hparams, wav.scp/segments/reco2dur or 8 kHz audio for AMI. The checkpoint holds no hparams (F8). The IEEE full text is not open (Phase 2: HTTP 418). The author's other GitHub threads (hitachi EEND #16/#23/#35/#38, chainer, fairseq, voxceleb_trainer) are installation or code questions by title and were not read after the API limit was reached. The ETH benchmark arXiv 2509.26177 does not evaluate LS-EEND. No talk, slides or thesis was found.",
+   "url": "n/a",
+   "revision": "n/a",
+   "file_and_lines": "git log --all --diff-filter=A (132 paths)",
+   "date": "2026-12-01",
+   "sha256": null,
+   "official": true,
+   "blockers": ["b", "e"],
+   "status": "UNAVAILABLE",
+   "bearing": "none"
+  }
+ ],
+ "blockers_after_search": {
+  "a_table_VII_scorer": {
+   "status": "RESOLVED in favour of the registered evaluator, short of an AMI-specific statement (official evidence is one-sided). Not literally confirmed for Table VII.",
+   "decisive_evidence": "Every official, score-independent source names metrics.py with 10 ms reference labels as the reported DER, and none names the 100 ms count: README '4. Evaluation' since the first release (abb1e53); author statements in issue #5 (2023-10-25/26, 2024-10-23), #14 (2024-12-03) and #25 (2025-11-17 comment). New in this search: the rename to 'preliminary_DER' within hours of the 2023-10-25 statement (F1); no change of evaluator or resolution from 2023-09-25 to 2025-11-17 (F2); metrics.py used after the test step in the authors' own 2025-02 LS-EEND tree (F3); Hitachi/EEND lineage, where the frame counter is a monitor and 'Final DER' is RTTM scoring (F4); only metrics.py can produce the collar/median results of the same metric definition (F5). Remaining gap: no document says 'Table VII AMI = metrics.py, 10 ms', and the Table VII run (2024) predates the released tree (2025-02). F6 records that one diagnostic row in the paper may have used another scoring path.",
+   "consequence": "The registered evaluator stays as it is. The 100 ms value has no official basis (the authors call it preliminary) and must not be adopted. The MISMATCH 21.213 / 21.568 stands under the official evaluator. Nothing needs to be rescored."
+  },
+  "b_16k_to_8k_conversion": {
+   "status": "STILL OPEN (UNKNOWN)",
+   "decisive_evidence": "No official source names the tool, options, dither, sample format or whether conversion was offline or on the fly. New: the author's AMI acquisition started after 2023-12-17 with a broken Kaldi download (kaldi#4848/#4895; F9). The release code is the 2025-02 tree and contains no resampling (F3; Phase 2). No manifest, hash or audio was ever committed (F11)."
+  },
+  "c_max_speakers": {
+   "status": "STILL OPEN (CONFLICTING, three official readings)",
+   "decisive_evidence": "4: release YAMLs and the v2 ablation protocol ('adapted with real-world data containing no more than 4 speakers', 'maximum number (4 in this experiment)', with AMI columns). 5: main-text rule tex:330 with Table II AMI Train 3-5. 8: 'arbitrarily set to 8 in this work' and the pre-training limit. The release AMI YAML belongs to the final-model lineage (init = simu_1-8spk) yet carries 4. In FS-EEND the author read 'training set' as the simulated set (issue #5) (F7). None ties a value to Table VII."
+  },
+  "d_reference_rttm_collar_overlap_uem_aggregation": {
+   "status": "PARTIAL (unchanged in substance; mechanics confirmed by lineage)",
+   "decisive_evidence": "Collar 0 (paper tex:517, README:35), overlap scored, pooled aggregation, ref+hyp extent without UEM, and threshold 0.5 are all official or verified (Phase 2 and the divergence report). New: the reference construction (get_labeledSTFT, np.rint at 10 ms) and the segment extraction are verbatim Hitachi EEND (F4). The exact reference files remain unpublished: BUT only_words is supported statistically and by the author's s5c question, but kaldi#4848/#4895 show the s5c download did not work for him (F9)."
+  },
+  "e_training_vs_inference_settings": {
+   "status": "STILL OPEN for training-time provenance; inference settings consistent except max_speakers",
+   "decisive_evidence": "The checkpoint is a bare averaged state_dict with no hparams, timestamps or logs (F8). The paper fixes the AMI schedule 200->400->800->1600 s. The release training YAML is a single-step template (200 s, 10 epochs, average 90-99) that cannot have produced '..._281_285_avg'. All inference-relevant settings agree across the YAMLs and the paper apart from S (F7, F8). The release code is the authors' 2025-02 tree, compiled bytecode-identical (F3), not shown to be the 2024 Table VII code."
+  }
+ },
+ "proposed_registered_experiment": {
+  "proposal": "none",
+  "why": "No new official basis changes the evaluator, the input or the settings. (a) supports the already-registered evaluator, so there is nothing to rescore. (b) has no official candidate; the Kaldi/EEND sox filter is already measured as the X variant. (c) offers three readings with no tie to Table VII: the 5-speaker control already exists (21.030 eval / 21.760 dev), and an 8-speaker run would be chosen by plausibility. (e) cannot be acted on without the authors.",
+  "if_authors_answer": "Register first in PROTOCOL.md as before. Add to the open author questions: (1) Was Table VII's AMI model decoded with S = 4 (as in the v2 ablation and the release YAML) or with S = 5 (tex:330)? (2) Confirm metrics.py gen_ref, collar 0, median 1, 10 ms labels for Table VII AMI. (3) Give the 8 kHz command, or the WAV SHA-256 of the dev/eval meetings."
+ },
+ "rescoring_of_existing_outputs": "Not needed: the evaluator is unchanged. The stored h5/npy of runs A and B remain the scored outputs.",
+ "strict_ready_reachable_with_public_material": {
+  "answer": false,
+  "why": "The official evaluator (now with stronger support) gives 21.213 / 21.568 against 20.76 / 20.97, which is outside the 0.10 tolerance. The only levers that could move it are the 8 kHz conversion (no official basis; blocker b) and S (CONFLICTING; S = 5 gives 21.030 / 21.760, still outside). The checkpoint's training provenance (e) and the exact reference files (d) are not public. Strict READY needs an author answer. Track B 'OFFICIAL IMPLEMENTATION - VERIFIED, RESULT MISMATCH' is unaffected and is better supported on the evaluator question."
+ },
+ "scripts": [
+  {"path": "audit/lseend-strict-search-20261201/pyc_headers.py", "sha256": "eb43b01c392fa2beb3d9db326e1f56d58a07f3f66ae01a6575d5d0c009bc1c3a", "use": "pyc header mtime/size, co_filename, nested function names, path-like constants (via git show; nothing executed)"},
+  {"path": "audit/lseend-strict-search-20261201/pyc_dis.py", "sha256": "b666c660b7b403a7fce94f8265616b5e08fd9f13102fc4f0c41b4f16a6421bab", "use": "disassembly of one tracked .pyc"},
+  {"path": "audit/lseend-strict-search-20261201/pyc_vs_source.py", "sha256": "790eb9563a4b557ad11acec13c8f920506dba308e164b862ba01d6e9949dbdf7", "use": "diff of a tracked .pyc against compile() of the tracked source (line numbers ignored)"},
+  {"command": "cd /tmp && /home/yereum/speech-official-XyMSS1/staging/lseend-upstream-python/cpython-3.9.25-linux-x86_64-gnu/bin/python3.9 -I audit/lseend-strict-search-20261201/pyc_vs_source.py .artifacts/src/lseend abb1e53 LS-EEND/<dir>/__pycache__/<m>.cpython-39.pyc LS-EEND/<dir>/<m>.py"}
+ ],
+ "notes": "Read-only search 2026-12-01 01:55-02:40 KST. No GPU, no inference, no rescoring, nothing posted. Downloads (about 95 MB, mostly two bare git clones) only in the session scratchpad. Nothing in the package was changed except this file and the three scripts above. The unauthenticated GitHub core limit (60/h, shared address) was exhausted during the search; the remaining author threads were read from public HTML."
+}

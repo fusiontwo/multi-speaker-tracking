@@ -1278,3 +1278,15 @@ conditional MAE 10.4 deg / Acc@10 69.5 %, overall 60.1 %; with the frozen gain r
 63.6 %, but 6,707 samples with |y| >= 1 (peak 1.93) at native level: the causal gain, raised during digital silence, clips at speech
 onsets (mostly 1 m sources); +10 dB: 280,945. Latency per 250 ms frame 13.6 ms (gain 0.10 ms). Recorded as a limitation of the
 research condition (clipping at onsets after silence on noise-free input); no setting changed after this result.
+
+## Outcome 2026-12-01 02:39 KST: PHASE 6 LS-EEND official-evidence search (research_baseline/deep-search-20261201/lseend.json)
+Blocker (a), which DER Table VII reports, resolved in favour of the registered evaluator: FS-EEND commits 805ab3c / 8969648
+(2023-10-26) renamed the test-step value "test/DER" to "test/preliminary_DER" between the first author's two issue-#5 comments
+("test-step DER monitors convergence; the final DER is metrics.py"); metrics.py's decision logic and 10 ms reference labels never
+changed (2023-09-25 to 2025-11-17); the committed .pyc files show the released code is the authors' 2025-02 working tree, whose
+output path is test_step -> gen_h5_output -> metrics.py; the frame counter descends line by line from hitachi EEND's training
+monitor, whose "final DER" was md-eval on RTTMs (metrics.py is its torch port). No official source points to the 100 ms value.
+MISMATCH 21.213 / 21.568 stands; no rescoring. Still open: (b) 16 -> 8 kHz conversion (UNKNOWN), (c) max_speakers 4 / 5 / 8 (three
+official statements, none tied to Table VII), (d) the authors' reference files (PARTIAL), (e) training settings (ami.ckpt holds no
+hparams; the release YAML cannot produce "281_285_avg"). No experiment to register; Strict needs the authors' answers (three
+questions drafted in the JSON).
