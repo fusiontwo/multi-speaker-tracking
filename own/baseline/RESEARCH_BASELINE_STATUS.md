@@ -18,7 +18,7 @@
 | DiCoW v3.3 | **READY** (8 PASS) | 예 (Strict 경로) | **예** | 화자별 ASR. 입력은 oracle 구간 또는 DiariZen 구간 |
 | Nemotron-3-Diarization | BLOCKED (하드웨어) | **예** (Track B, max_batch_dur=3000) | **예** | streaming 화자 분리, 지연 4종, 최대 8명, cu13 |
 | LS-EEND (AMI) | MISMATCH (자료) | **예** (Track B, 결과 MISMATCH) | **예 (제한)** | 8 kHz 화자 분리, 최대 4명, 논문 수치와 불일치를 함께 공개 |
-| SPATEX (variable-array) | BLOCKED (자료) | **예** (Track B, 생성기 장면) | **시뮬레이션 전용**. 실제 녹음은 **아니오** | 공식 생성기 계열 장면, oracle 방향, offline |
+| SPATEX (variable-array) | BLOCKED (자료) | **예** (Track B, 생성기 장면) | **시뮬레이션·실측 RIR 합성 장면만**. 실제 녹음은 **아니오** | 공식 생성기 장면 + MIRD 실측 RIR 선형 배열 장면, oracle 방향, offline |
 | PhaseCoder 6M encoder | BLOCKED (자료) | **예** (Track B, 35-frame 입력, 범위 정정) | **예 (단일 화자, 연구용 조건)** | 33 프레임 입력 + 고정 causal gain, 단일 화자 방위각 |
 
 PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입니다. 공개된 encoder만 검증했습니다.
@@ -243,9 +243,26 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
 
   - 실패 유형: 목표 제거, 16–18° 떨어진 옆 화자 선택, 좌표계 회전에 따라 최대 25 dB 차이.
   - 실제 녹음에는 마이크별 정답 신호가 없어서, 분리 품질은 측정하지 않았습니다.
+- **실측 RIR 합성 장면 (MIRD, 사전 등록 기준 PASS):**
+  - MIRD 8마이크 8 cm 선형 배열의 실측 RIR(RT60 0.16 / 0.36 / 0.61 s, 거리 1 / 2 m)로 장면 240개를 만들었습니다. 목표 1명, 간섭 2명, SIR −5~5 dB, 잡음 없음, 2 s입니다.
+  - 평균 reference SI-SNRi는 **15.41 dB**(기준 ≥ 10), 엉뚱한 화자를 고른 비율은 **3.3 %**(기준 ≤ 10 %)입니다.
+  - RT60 × 거리별 결과는 14.7–16.7 dB, 엉뚱한 화자 0–7.5 %입니다.
+  - 가장 가까운 간섭원과의 각도 차이별 결과:
+
+    | 각도 차이 | SI-SNRi | 엉뚱한 화자 |
+    |---|---:|---:|
+    | 15° | 10.8 dB | 12.5 % |
+    | 30° | 16.9 dB | 0 % |
+    | 45° | 16.0 dB | 0 % |
+    | 60° 이상 | 17.7 dB | 0 % |
+
+  - 방향별로는 정면(broadside)이 16.7 dB / 0 %, 측면(endfire)이 13.5 dB / 8.2 %입니다. 실패 8건은 모두 측면 목표 옆 15°에 간섭원이 있는 경우입니다.
+  - 다른 마이크 간격(3 cm, 4-4-4-8)은 시험하지 않았습니다.
+  - 이것은 실측 RIR을 합성곱한 장면이고, 실제 다중화자 녹음이 아닙니다.
 - **판정:**
-  - 연구용으로는 시뮬레이션 장면에 한해 쓸 수 있습니다. 공식 생성기 계열, 평면 위의 정지 화자, oracle 방향 조건입니다.
-  - 실제 다채널 녹음에는 **승인하지 않습니다**.
+  - 연구용으로 쓸 수 있는 범위는 공식 생성기 계열 장면과, MIRD 같은 실측 RIR 선형 배열(8 cm) 합성 장면입니다. 조건은 oracle 방향, 정지 화자, 잡음 없음, 2 s, offline입니다.
+  - 15° 이내로 붙은 측면 화자는 약점입니다.
+  - 실제 다채널 **녹음**에는 **승인하지 않습니다**. LOCATA NAO와 DICIT의 실패 결과를 보존합니다.
 - **Strict 해결 조건:** 저자 테스트셋이나 scene manifest가 필요합니다.
 
 ## 8. PhaseCoder (6M spatial encoder)
@@ -286,6 +303,14 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
   - **다만 eval Task 3의 5개 녹음은 11-26 진단 실행(`phase-locata-moving` 등, 원래 음량, gain 없음)에서 이미 처리된 적이 있습니다.**
   - 그래서 한 번도 쓰지 않은 **Task 5만** 따로 봐도 7개 기준을 모두 통과합니다: recall 95.9 %, precision 98.4 %, 오검출 3.7 %, MAE 7.4°, Acc@10 81.5 %, 전체 음성 프레임 Acc@10 78.1 %, clipping 0.
   - 이후 추가 검증(MIRD)에서도 고정 설정(`frozen-design.json`)은 바꾸지 않습니다.
+- **두 실행 경로를 구분합니다:**
+  - **Track B (VERIFIED):** 35 프레임 입력에 colab/부호 격자를 썼습니다. 공식 encoder를 등록한 그대로 실행했다는 검증일 뿐입니다.
+  - **연구용 경로 (RESEARCH READY):** 33 프레임 입력, 고정 causal gain, 부호 격자를 씁니다. 연구에는 이 경로만 씁니다.
+- **MIRD 특성 (승인에는 영향 없음, 설정 변경 없음):** 다른 방·선형 배열에서 앞뒤 대칭을 접어서 계산했습니다.
+  - gain 없이: recall 86.4 %, MAE 10.4°, Acc@10 69.5 %.
+  - gain 적용: recall 94.5 %, MAE 11.0°, Acc@10 67.3 %.
+  - 다만 gain이 무음 뒤 음성이 시작되는 순간 clipping을 냅니다. 원래 음량에서 6,707 샘플(최대 1.93)이고, 1 m 음원에서 주로 생깁니다. 잡음 없는 입력에서 나타나는 제한사항입니다.
+  - 프레임당 처리 지연은 13.6 ms(gain 0.1 ms)입니다.
 - **gain의 부작용:**
   - clipping은 원래 음량에서 0이고, +10 / +20 dB 입력에서 12 샘플입니다.
   - 무음 구간 음량이 중앙값 −71.6에서 −52.0 dBFS로 올라가지만, 오검출은 2.7 %에 그칩니다.
@@ -316,6 +341,23 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
 | SPATEX | 목표 화자 추출 | 학습: 목표 1 + 간섭 2; 호출당 목표 1명 | 학습 3명 | 다채널 2–8, 임의 배열 입력은 가능하나 검증은 선형·평면 | **정지 화자만** (호출당 방향 고정) | **항상 oracle DOA** | offline, 입력 전체 | 시뮬레이션 (실제 녹음 FAIL) | 없음 |
 | PhaseCoder 6M | 방위각 추정 | 프레임당 방향 1개 | 1개 (나머지 화자는 보고 안 됨) | 다채널, 임의 배열 (좌표 입력) | 이동 가능 (프레임 단위 독립) | 없음 (배열 좌표만) | 250 ms 블록, causal gain은 과거만 사용 | 실제 녹음 (LOCATA) + 합성 | **causal 공통 gain (연구용 조건)** |
 
+**구조적 지원과 실제 검증을 따로 봅니다** (검증 화자 수는 reference를 직접 센 값입니다)
+
+| 모델 | 구조적 최대 화자 | 실제 검증된 최대 화자 (데이터) | 다채널·공간 정보 사용 | 지연과 비용 |
+|---|---|---|---|---|
+| Community-1 | 제한 없음 | VoxConverse test: 232개 중 46개 녹음이 10명 이상, 최대 21명 (corpus DER PASS) / AVA-AVD 최대 16명 | 아니오 | offline, GPU RTF 0.055, 약 3.2 GB |
+| DiariZen | 제한 없음 | VoxConverse 같음 (PASS), MSDWild 4명 | 아니오 | offline, RTF 0.02–0.03, 13.7–14.1 GB |
+| Nemotron | 8명 | AMI 4명, AliMeeting 4명 (Track B) | 아니오 | streaming, 미래 0.08–30.4 s, step당 9–11 ms, RTF 0.003–0.04, 1.5 GiB (단일 스트림) |
+| LS-EEND | 4명 (AMI checkpoint) | AMI 4명 | 아니오 | frame-online, 미래 약 0.97 s, CPU RTF 0.025, host 5.2 GB |
+| DiCoW | 화자 분리 결과를 따름 | AMI 4명, LSMix 2–3명 | 아니오 | offline, RTF 0.11–0.15, 13.4–15.4 GB |
+| Dixtral | 미공개 | LSMix 3명 | 아니오 | offline, RTF 0.05–0.08, 10 GB 이상 |
+| SPATEX | 호출당 목표 1명 (학습 3명) | 3명 (시뮬레이션, 실측 RIR 합성) | **예** (2–8마이크, 좌표) | offline, GPU RTF 0.04–0.16, 2.1–6.8 GB, 호출당 6–10 s 한계 |
+| PhaseCoder | 프레임당 방향 1개 | 단일 화자 (승인), 복수 화자는 특성만 | **예** (좌표 입력) | 250 ms 블록, CPU 프레임당 13–29 ms |
+
+- 구조적 지원과 실제 검증은 다릅니다.
+  - Community-1과 DiariZen의 VoxConverse 결과는 10명 이상 녹음이 섞인 corpus 전체 성능입니다. 화자 수 구간별 성능은 검증하지 않았습니다.
+  - 나머지 모델은 10명 이상 환경에서 검증된 결과가 없습니다.
+
 **10명 이상 다중화자 환경**
 - **전체 화자 수 측면에서 적용할 수 있는 모델:** Community-1, DiariZen(clustering 기반), DiCoW(화자 분리 결과를 따름). 다만 Community-1과 DiariZen도 짧은 window 안에서는 동시 화자 2–4명이 한계입니다.
 - **구조적으로 제한되는 모델:**
@@ -325,6 +367,23 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
   - SPATEX는 정답 방향(oracle DOA)이 필요하고, 학습 범위가 3명입니다.
   - Dixtral은 정답 diarization이 필요하고, 검증 범위가 3명입니다.
 - **비교 원칙:** 지원하지 않는 화자 수로 줄이거나, 정답 정보(oracle 구간·DOA·화자 수)를 넣어서 정상 비교 결과로 처리하지 않습니다. oracle 입력이 필요한 모델(Dixtral, SPATEX, DiCoW oracle 조건)은 별도 표시합니다.
+- **태스크별 공통 평가 조건 제안 (아직 확정·실행하지 않음; 쓰기 전에 PROTOCOL에 별도 등록):**
+  - **화자 분리** (Community-1, DiariZen, Nemotron, LS-EEND):
+    - 같은 단일 채널 입력을 씁니다. LS-EEND는 8 kHz로 변환한다는 점을 공개합니다.
+    - DER(collar 0, overlap 포함, 녹음 전체), oracle 정보 없음.
+    - 녹음당 화자 수(≤ 4, 5–8, ≥ 9~10)와 overlap 비율 구간별로 보고합니다.
+    - 구조적 상한을 넘는 화자는 잘라내지 않습니다. 놓친 화자는 오류로 그대로 세고, "구조적 제한"으로 표시합니다.
+  - **화자별 ASR** (DiCoW, Dixtral):
+    - DiCoW는 공통 화자 분리 front-end(DiariZen)를 쓰는 system 조건을 주 결과로 합니다.
+    - oracle 구간 결과는 상한으로만 따로 표시합니다.
+    - Dixtral은 oracle diarization이 반드시 필요하므로, oracle 조건이라고 표시한 결과만 냅니다.
+  - **목표 화자 추출** (SPATEX):
+    - reference가 있는 시뮬레이션·실측 RIR 장면에서만 SI-SNRi와 공간 단서로 평가합니다.
+    - oracle DOA 조건과, 추정 DOA(예: PhaseCoder)를 쓰는 cascade 조건을 따로 둡니다.
+    - 호출당 마이크 8개, 6–10 s 이하입니다.
+  - **위치 추정** (PhaseCoder):
+    - 연구용 경로(33 프레임 + 고정 gain)를 씁니다.
+    - 검출 지표와 MAE/Acc@10으로 평가합니다. 다중화자는 가장 가까운 화자 기준으로 채점하고, 두 번째 화자를 찾지 못하는 점을 명시합니다.
 - **평가 프로토콜 분리:**
   - 우리 공통 데이터셋에 쓰는 평가 조건은 태스크별로 실행 전에 등록합니다.
   - 지표는 태스크마다 다릅니다: 화자 분리는 DER, 화자별 ASR은 tcpWER/cpWER, 목표 화자 추출은 SI-SNRi와 공간 단서, 위치 추정은 검출 지표와 MAE/Acc@10입니다.
@@ -337,7 +396,7 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
 | Nemotron Strict | VRAM 24 GB 이상 GPU(사용자 승인), 또는 새로운 공식 근거 |
 | LS-EEND Strict | 저자 답변(8 kHz 변환, max_speakers, 채점 해상도). CALLHOME·DIHARD는 유료라 제외 |
 | SPATEX Strict | 저자 테스트셋 또는 scene manifest |
-| SPATEX 실제 녹음 | 학습 계열 배열로 평면 위 음원을 녹음하고 정답 신호가 있는 공개 실측 데이터, 또는 저자 안내 |
+| SPATEX 실제 녹음 | 실측 RIR 합성 장면(MIRD)은 통과했지만 실제 녹음 2종은 실패했습니다. 필요한 것: 학습 계열 배열로 평면 위 음원을 녹음하고 정답 신호가 있는 실제 녹음 데이터, 또는 저자 안내 |
 | PhaseCoder Strict | 평가 목록, speech-frame rule, 격자 확인, 1.5M checkpoint. 전체 시스템은 Gemma LoRA와 projector |
 | DiCoW 승인 범위 밖 | LSMix-3, Libri3Mix를 GPU에서 진행 중. 끝나면 결과표를 한 번 재생성하고 바뀐 행만 감사 |
 | Community-1 Ego4D | licence key 설정 후 진행(후순위) |
@@ -345,6 +404,10 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
 - 4개 READY 모델은 변경하지 않았습니다. binding, frozen manifest, 판정 코드 hash가 그대로입니다.
 - UNKNOWN 파일 15개는 삭제하지 않았습니다.
 
-## 11. Git
-- branch `baseline-community-ready`.
-- 이 문서는 PHASE 5 증거 commit 1d954750b 다음 commit으로 들어갑니다. 최신 commit은 `git log -1`로 확인하세요.
+## 11. 고정 상태와 Git
+- branch `baseline-community-ready`. 마지막 증거 commit은 b771af89d(SPATEX MIRD)입니다. 이 문서의 최종판은 그다음 commit이고, `git log -1`로 확인할 수 있습니다.
+- 4개 READY 모델의 binding, `BASELINES_FROZEN.json`, `audit/REAUDIT.json`, 판정 코드 5개는 변경하지 않았습니다.
+- 이후 방침:
+  - 새로운 구체적 근거(저자 답변, 새 공식 자산, 24 GB 이상 GPU)가 없으면 반복 재현은 하지 않습니다.
+  - DiCoW 승인 범위 밖 추가 조건은 GPU가 비어 있을 때만 계속 돌립니다.
+  - 공통 benchmark 실험은 위 §9의 제안을 태스크별로 PROTOCOL에 등록한 뒤 시작합니다.
