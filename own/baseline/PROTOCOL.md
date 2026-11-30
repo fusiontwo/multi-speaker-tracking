@@ -800,3 +800,17 @@ and Nemotron would stay BLOCKED (resource) without a smoke test. The gate is kep
 large desktop applications before the attempt and to set vm.swappiness=1. Four independent read-only search agents started
 (LS-EEND, SPATEX, PhaseCoder official material; Nemotron's officially supported execution options), results to
 research_baseline/deep-search-20261130/. The author requests were sent by the user (their message).
+
+## Correction 2026-11-30 11:20 KST to the 11:1x note (measurement only; nothing run, no criterion changed)
+- Units: at 11:10 Committed_AS was 54,787,192 kB = 52.2 GiB and CommitLimit 40,092,820 kB = 38.2 GiB (the note wrote 54.8 / 40.1
+  "GiB", which were the kB values read as millions).
+- The per-application figures of that note (Chrome 13.5, VS Code 11.4 GiB) were VmData+VmStk, a virtual-size proxy, not physical
+  memory and not the exact commit charge. Re-measured at 11:2x per process tree (smaps_rollup; commit = the size of VMAs flagged
+  `ac`, accountable, in /proc/<pid>/smaps): Chrome 27 processes PSS 2.0 GiB, RSS 3.8 GiB (shared pages double-counted), SwapPss
+  0.15 GiB, accountable 13.2 GiB; the DiCoW decode 5 processes PSS 2.5, accountable 5.0 GiB; slack 3.1; the agent CLI 0.3; other
+  user processes 7.3 GiB. VS Code was no longer running (Committed_AS had fallen to 42.9 GiB). The rest of Committed_AS (about 14
+  GiB) is in root-owned processes and shared memory (Shmem 5.4 GiB), not attributable per user process here.
+- Gate projection: at the next DiCoW step boundary (decode exited) Committed_AS would be about 37.9 GiB against CommitLimit 38.2
+  GiB, a margin of about 0.3 GiB, less than its normal fluctuation; with Chrome closed about 24.7 GiB. SwapFree 4.1 GiB and
+  MemAvailable 46.9 GiB pass. The agent CLI runs in gnome-terminal and the GPU queue and boundary under the systemd user manager,
+  so closing Chrome affects neither.
