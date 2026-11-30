@@ -1,4 +1,4 @@
-# Baseline cards (status 2026-11-29 18:10 KST)
+# Baseline cards (status 2026-11-30 09:50 KST)
 
 An independent audit by four reviewers who took no part in the work (`audit/*/FINDINGS.md`) found false or premature PASS verdicts.
 This card set is rewritten from the corrected master table; the remediation of every finding is tracked in `audit/REMEDIATION.md`,
@@ -6,14 +6,17 @@ and the pre-audit cards are kept in `research_baseline/history/BASELINE_CARDS-20
 
 **pyannote Community-1 is BASELINE READY** for the 6 conditions of its approved scope (computed 2026-11-29 00:58).
 **Dixtral is BASELINE READY** for the 3 conditions of its approved scope (computed 2026-11-29 02:28).
-**DiariZen (s80-md and s80-md-v2, approved together) is BASELINE READY** for the 10 conditions of its approved scope (computed 2026-11-29 13:13). The other models are
-not yet approved. Readiness is computed (`tools/status_levels.py` from `research_baseline/approved_scope.json`). It
+**DiariZen (s80-md and s80-md-v2, approved together) is BASELINE READY** for the 10 conditions of its approved scope (computed 2026-11-29 13:13).
+**DiCoW v3.3 is BASELINE READY** for the 8 conditions of its approved scope (computed 2026-11-30 09:43; the bindings of the three
+models above were re-confirmed by the same re-audit after the DiCoW round changed the verdict code). The other models are not yet
+approved. Readiness is computed (`tools/status_levels.py` from `research_baseline/approved_scope.json`). It
 requires three things: every condition of the model's approved scope is Strict PASS, none is PROVISIONAL, and an independent re-audit
 has passed (`audit/REAUDIT.json`, bound to the model's master rows, its scope entry and the verdict code).
 
-**Strict PASS: 22 of 149 conditions (22 of the 81 in the zero-cost scope), as computed by `tools/status_levels.py`;** per model in
-`evidence/status-levels-by-model.csv`. That computation does not read the DiCoW 8-process launcher records (PROTOCOL.md 00:08 and
-17:18); the DiCoW approval checks them, and a DiCoW condition whose launcher check has not run counts as provisional there.
+**Strict PASS: 27 of 149 conditions (27 of the 81 in the zero-cost scope), as computed by `tools/status_levels.py`;** per model in
+`evidence/status-levels-by-model.csv`. A DiCoW condition is PASS only from its official records, which the verdict code checks end
+to end against the stored outputs, including the release's 8-process batching (launcher records, PROTOCOL.md 2026-11-29 00:08 and
+17:18; amendments v3-v6 of 2026-11-30).
 Per-condition status is in `master_evaluation.csv`:
 - `status`;
 - `audit_verdict`: INVALID = an earlier PASS rested on an error and is now a mismatch; PROVISIONAL = inside the tolerance, but the
@@ -108,31 +111,65 @@ shown output-equivalent on the whole condition, not on a sample.
 - Oracle SAD also runs a locally patched `sad_post_process.py` (line 61 changes the label resolution).
 - Author question prepared: which scorer produced Table VII.
 
-## DiCoW v3.3 — PROVISIONAL (14 conditions inside the tolerance, 8 of them in the approved setting)
-- Approved setting: AMI SDM and IHM-mix, LibriSpeechMix 1-2 speakers; oracle or DiariZen segments; tcpWER with a 5 s collar.
-- Why PROVISIONAL (audit/asr M1-M4):
-  - The scored outputs come from locally modified trees, mixed per group: legacy `ts-asr`, compact-CTC and CUDA-CTC. They ran under
-    torch 2.8.0, while the release pins torch 2.7.0, which runs on this GPU, so the change is not hardware-forced.
-  - The direct official checks cover samples only (one AMI session or 32 recordings), and three approved conditions have none.
-  - The DiariZen-segment driver uses batch 4, while the official `utils/diarizen_diar.py` uses batch 32.
-  - Installation B shares 99.96 % of its package bytes with A as hard links (identical bytes, RECORD-verified), so A = B is a
-    determinism check, not an independent installation.
-- Resolution, scheduled after tonight's decodes:
-  - the untouched official tree in the pinned torch 2.7.0 environment decodes each approved condition in full, in two separately
-    built installations;
-  - the official DiariZen driver supplies the segments;
-  - PASS only if those official outputs are inside the tolerance.
-- Inside the tolerance (A = B), PROVISIONAL, oracle / DiariZen segments:
+## DiCoW v3.3 — BASELINE READY (8 Strict PASS)
+- Version: `BUT-FIT/DiCoW_v3_3` @ c34b64d9; the release's code TS-ASR-Whisper 4f100c0, untouched, exported twice
+  (`src/ts-asr-pristine-4f100c039dd1` for A, `-b` for B; every file equal to the commit's blob, nothing else but bytecode); the
+  release's pinned torch 2.7.0 stack in two separately built environments, `dicow-official-torch270` (A) and `-b` (B), which share
+  no file (both venvs run the one base CPython 3.11 interpreter, as every venv does).
+- Setting: the release's decode profile `+decode=dicow_v3_beam_joint` (`_diar` for DiariZen segments), per-device eval batch 2,
+  ONE `src/main.py` process over each whole condition (`tools/dicow_official_full.py`); tcpWER with a 5 s collar is main.py's own
+  result. DiariZen segments come from the release's driver (`utils/diarizen_diar.py`, `BUT-FIT/diarizen-wavlm-large-s80-md`
+  @ 6285693d, hub config batch 32, then `utils/prepare_diar_cutset_from_rttm_dir.py`) run in each installation, labels used as
+  written.
+- Strict PASS (A = B, every recording of the condition; tcpWER %, paper value in brackets):
 
-  | condition | measured | paper |
+  | condition | A = B | under the release's 8-process batching (a / b) |
   |---|---|---|
-  | AMI SDM | 14.430 / 18.581 | 14.5 / 18.6 |
-  | AMI IHM-mix | 10.983 / 15.256 | 11.0 / 15.2 |
-  | LibriSpeechMix 1 speaker | 1.696 / 1.773 | 1.7 / 1.8 |
-  | LibriSpeechMix 2 speakers | 2.144 / 3.089 | 2.1 / 3.1 |
+  | AMI SDM, oracle | 14.430 [14.5] | 14.434 / 14.434 (last batch differs, re-scored) |
+  | AMI SDM, DiariZen segments | 18.581 [18.6] | 18.582 / 18.582 (re-scored) |
+  | AMI IHM-mix, oracle | 10.983 [11.0] | 10.983 / 10.983 (re-scored, same count) |
+  | AMI IHM-mix, DiariZen segments | 15.256 [15.2] | even item count: the same batches |
+  | LibriSpeechMix 1 speaker, oracle | 1.696 [1.7] | even item count |
+  | LibriSpeechMix 1 speaker, DiariZen segments | 1.773 [1.8] | identical last batch |
+  | LibriSpeechMix 2 speakers, oracle | 2.144 [2.1] | even item count |
+  | LibriSpeechMix 2 speakers, DiariZen segments | 3.089 [3.1] | identical last batch |
 
-  Outside the setting: LibriSpeechMix 3 speakers 3.293 / 21.705, Libri2Mix clean 3.758 / 3.452, Libri2Mix both 9.693 / 9.674.
-- Disclosed post-hoc decision: AMI SDM DiariZen uses the DiariZen RTTM labels directly, as the official `diarize.sh` does.
+- Launcher (hardware-forced: the release decodes with `torchrun --nproc-per-node=8`). The measurement is the single-process run;
+  the release's 8-process batch split (accelerate 1.8.1 / transformers 4.55, files byte-identical to a real 8-process run, and
+  re-run in both environments by the independent re-audit) differs from it only in the last batch of an odd item count. That
+  batch was decoded by the official process for every odd condition and installation, and every 8-process value is inside the
+  tolerance (`evidence/inputs/dicow-launcher-batch[-b]-*.json`, `evidence/inputs/dicow-launcher-rule-basis-20261130.json`).
+- Independent re-audit (fresh context; `audit/reaudit-dicow/`, phases 1, 2a, 2b): VERIFIED, all eight conditions (`audit/reaudit-dicow/VERDICT.json`, 2026-11-30); the binding is in `audit/REAUDIT.json`. It verified every value
+  from the stored outputs, the references against the official sources (AMI: every ref.json equal to the EMMA reference, EMMA's
+  own evaluator gives the official counts; LibriSpeechMix: the official lists) and the audio digests. Its eight Major findings
+  on the approval code (DC-M1..M3, P2A-M1..M2, P2B-M1) were fixed before approval (amendments v3-v5, PROTOCOL.md 2026-11-30).
+- New inference from empty folders (official tree, installation a, LibriSpeechMix 2): 16 recordings oracle, the same with
+  DiariZen segments, and the segment driver on 4: all 100 compared files byte-identical
+  (`evidence/inputs/fresh-sample-check-20261130-0912.json`).
+- Limitations and disclosed points:
+  - AMI SDM DiariZen segments: the registered target is the paper's Table 1 value 18.6 (set 2026-11-26, before any score). The
+    checkpoint card's "Performance Snapshot" says 18.7; against 18.7 the measured 18.581 is outside the tolerance (0.119). This
+    PASS holds against the paper value only.
+  - AMI DiariZen-segment drivers: run with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (hardware-forced: batch 32 runs out
+    of the 16 GB otherwise; the approved DiariZen measurement uses the same setting); captured from each running driver
+    (`evidence/inputs/dicow-official-diarizen-driver-allocator-20261130.json`). The first attempts failed (kept as
+    `*-failed-oom-20261130-0210.json`). LibriSpeechMix drivers ran without it.
+  - The segment driver runs in the DiariZen environments `diarizen-gpu` / `diarizen-independent`, which share 26,518 files as hard
+    links: driver A = B is a repetition, not two independent installations (the DiCoW decode installations are independent).
+    torch 2.8 in those environments (the release's 2.1.1 has no RTX 5080 kernels) needs a checkpoint-type allowlist shim
+    (`locks/dicow-diarizen-driver-overlay-sitecustomize.py`).
+  - Roster precondition: the official measurement tools read the earlier modified-tree scored folders as each condition's
+    recording list before they decode (they refuse otherwise). No PASS check reads them; a fresh checkout needs them first (the
+    modified-tree worker is the first command), and the table build still asserts on some modified-tree history records (it fails
+    closed, never a false PASS). The modified-tree runs (torch 2.8, local trees) are history only.
+  - LibriSpeechMix: the release's manifest preparation writes cuts in a non-repeatable order, so the authors' exact batch pairing
+    is unknown; the measurement uses the prepared manifest's order (one-process and 8-process agree on it, as above).
+  - Disclosed post-hoc decision (research_baseline/post_hoc_decisions.json): AMI SDM DiariZen segments use the DiariZen RTTM labels
+    directly, as the official `diarize.sh` does.
+  - Outside the approved scope (modified-tree history only, no official measurement): NOTSOFAR-1, LibriSpeechMix 3 speakers,
+    Libri2Mix and Libri3Mix.
+- Use as a research baseline: offline target-speaker ASR, one channel, oracle or DiariZen segments, beam 5 with CTC joint
+  decoding, about 13 GB of GPU memory for the official decode (both GPU leases).
 
 ## Dixtral — BASELINE READY (3 Strict PASS)
 - Version: `BUT-FIT/Dixtral_QA` @ 83d1ee56, Dixtral 5f5a57f (unmodified), the release's pinned runtime (torch 2.10.0+cu128). These
