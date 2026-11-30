@@ -735,3 +735,16 @@ stricter only:
 - evidence/verdict-code-fix-20261129/dicow-package-entries-v4.patch b0e4aef6b832beb4b3fe7b3d7189738bad1d44db2697bf56cf38980098e42cfb
 - evidence/verdict-code-fix-20261129/test_dicow_official_pair-v4.py ab0ecbb4550c0ba5181e58926a546c4820faac5d7e455d6b076fe025b8e25593 (unchanged)
 They replace every earlier patch file. Both apply to HEAD 7521def19. Sandbox results: README "Amendment v5".
+
+## Registered 2026-11-30 09:37 KST: amendment v6 for the re-audit's phase-2b part-2 findings (before any code change)
+Phase 2b part 2 (`audit/reaudit-dicow/VERDICT_PHASE2B_PART2.json`, BLOCKING_FINDINGS): all eight conditions verified, v5 applied
+exactly as registered (byte-identical files), the READY models' scope rows and entries unchanged. One Major and two minor findings,
+fixed in the real tree (the round is under way; no sandbox step is evidence):
+- P2B2-M1: `tools/publish_protocol_audit.py` added `evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json` (a modified-tree
+  aligned-label record of 2026-11-27) to the AMI SDM DiariZen row whatever its status; it gets the same `status!='PASS'` guard as
+  the other modified-tree receipts. The auditor's allowlist scan (`audit/reaudit-dicow/scripts/p2b2_scan_allowlist.py`) must then
+  find no non-official DiCoW record in any PASS row.
+- P2B2-m1: a DiCoW record that is valid JSON but not an object is an unreadable record of its row (PROVISIONAL), not an error
+  that stops every table.
+- P2B2-m2: an unreadable installation-b record is named as such in the row's note instead of "awaiting installation b".
+No measurement, tolerance or other check changes. The tables are rebuilt; the re-audit re-checks and then writes the bindings.
