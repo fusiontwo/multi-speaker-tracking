@@ -1,0 +1,266 @@
+{
+ "model": "nemotron",
+ "date": "2026-11-30",
+ "scope_note": "Official sources only (HF model card + revision history + discussions, NeMo Speech source at the pinned commit and the card-time snapshot 058046ec, NeMo GitHub PRs/commits/releases). Nothing was run; no GPU used. Fetched API responses and the model_config.yaml extracted from the pinned .nemo are kept in /tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/deep/nemotron/ (hf/, gh/, nemo_cfg/).",
+ "searched": [
+  {
+   "source": "HF model card README.md and diarization_evaluation.md at the pinned revision (local copies, git blobs 56ca97a9 / 36730d2e equal to locks/hub.json)",
+   "url": "https://huggingface.co/nvidia/Nemotron-3-Diarization/tree/52a432672732425e4c19765b9fec9b5810e6f4ba"
+  },
+  {
+   "source": "HF commit history (38 commits, 2026-09-01 .. 2026-11-10); README revisions f817d773, 9fc6cfb9, 81d3a138, c39e97fa (29-byte stubs) and f9b0717c (first README with results, 2026-09-18)",
+   "url": "https://huggingface.co/api/models/nvidia/Nemotron-3-Diarization/commits/main"
+  },
+  {
+   "source": "HF repo file tree at head (adds model.safetensors, Nemotron-3-Diarization.q8_0.gguf)",
+   "url": "https://huggingface.co/api/models/nvidia/Nemotron-3-Diarization/tree/main?recursive=true"
+  },
+  {
+   "source": "HF discussions #1-#9 (read #3, #5, #7, #8 in full)",
+   "url": "https://huggingface.co/nvidia/Nemotron-3-Diarization/discussions"
+  },
+  {
+   "source": "Pinned NeMo source: e2e_diarize_speech.py, sortformer_diar_models.py, features.py, audio_preprocessing.py, der.py, vad_utils.py, test_diar_sortformer_models.py, README.md, pyproject.toml, docker/Dockerfile, docs/source/asr/speaker_diarization/*.rst",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/tree/9b3fd8024303b2605990f4d07b86a43c204e32bb"
+  },
+  {
+   "source": "Card-time snapshot 058046ecdbf9 (2026-09-18) and 079e4877 (2026-11-12): oom_safe_feature_extraction + process_signal and e2e_diarize_speech.py identical to the pinned commit; der.py counting helper identical",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/tree/058046ecdbf9b6e5a1589b5e429328988520413f"
+  },
+  {
+   "source": "NeMo PR #16227 (body, files, 17 commits) and commit 6fb624e4 'Optimize OOM-safe Sortformer feature extraction'",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/pull/16227"
+  },
+  {
+   "source": "Commit history of e2e_diarize_speech.py and sortformer_diar_models.py",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/commits/main/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py"
+  },
+  {
+   "source": "NeMo releases (v3.0.0 2026-08-07 is the latest) and v3.0.0 e2e_diarize_speech.py / sortformer_diar_models.py / losses/aux_diarization_loss.py (404)",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/releases/tag/v3.0.0"
+  },
+  {
+   "source": "GitHub issue/PR search in NVIDIA-NeMo/Speech: 'max_batch_dur' (2 hits: #16227, #13201), 'oom_safe_feature_extraction' (0), 'Nemotron-3-Diarization' (17), 'sortformer out of memory' (14), 'sortformer memory' (16), 'e2e_diarize_speech OOM' (0), 'Sortformer batch_size DER' (7); read #16276 and #16311",
+   "url": "https://api.github.com/search/issues?q=repo:NVIDIA-NeMo/Speech+max_batch_dur"
+  },
+  {
+   "source": "Web search for max_batch_dur / Sortformer OOM guidance (nothing relevant beyond the repository)",
+   "url": "web search"
+  },
+  {
+   "source": "Local package records read for context (not official): PROTOCOL.md Nemotron sections, BASELINE_CARDS.md, OPEN_MODELS.md, audit/notready/FINDINGS.md N1, evidence/inputs/nemotron-batching-equivalence-subset4.json, nemotron-full-batch-features-*.json, nemotron-card-card-default-*-nsf-sc-*.json, nemotron-card-stft-memory.json, nemo-first-score-card-dependencies.json",
+   "url": "local"
+  }
+ ],
+ "findings": [
+  {
+   "item": "max_batch_dur is the officially documented knob for feature-extraction OOM: the evaluation script says 'Total padded-audio duration threshold, in seconds, for feature extraction. Above it, batches are split along the batch dimension; <= 0 disables splitting. Lower this value for feature-extraction OOMs.' Default 36000. The same text is in the card-time snapshot 058046ec (2026-09-18). This is exactly the failure here (OOM in the first batched STFT).",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py#L108-L111",
+   "official": true,
+   "published": "2026-09-06 (commit 6fb624e4), merged 2026-09-12 (PR #16227)",
+   "revision": "NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (locks/sources.json 'nemotron'; local checkout .artifacts/src/nemotron, clean)",
+   "file_and_lines": "examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py:108-111 (config), :347 (diar_model.max_batch_dur = cfg.max_batch_dur)",
+   "sha256": "c19271521b70fc086b0cd49cc3f3522ec76d4203e5aa5c00d4acbb031626a7e6 (git blob c66ac8af, same blob as at the #16227 merge)",
+   "resolves": "Q1 in part: NVIDIA's own guidance for a too-small GPU is to lower max_batch_dur. It answers 'which knob is supported'. It does not say that outputs are unchanged.",
+   "work_needed": "None to cite. It does not make 3000 the card's literal command.",
+   "sufficient_for_official_reproduction": false,
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "item": "Code path: max_batch_dur is read only in SortformerEncLabelModel.process_signal. When the padded batch is longer than max_batch_dur, oom_safe_feature_extraction runs the preprocessor on consecutive sub-batches. Each sub-batch is cropped to its own longest recording. The features are copied into one full-batch buffer (shape B x 128 x max_feature_length, filled with pad_value, dtype = model dtype). forward() then trims to processed_signal_length.max() and calls forward_streaming on the ORIGINAL batch. So max_batch_dur cannot change which recordings share a streaming batch, the padding the streaming encoder sees, or the cache/FIFO state: those are set by batch_size and presort_manifest. Per recording, the features cannot depend on the grouping: (a) the batch-wide peak normalisation is on the non-streaming path only (sortformer_diar_models.py:879), and the checkpoint has streaming_mode: true; (b) the checkpoint preprocessor has normalize: NA, so there are no batch or per-recording statistics; (c) dither 1e-5 is applied only when self.training (features.py:641-643); (d) pre-emphasis is masked per recording (features.py:646-649); (e) the STFT uses pad_mode='constant', i.e. zeros, the same as batch padding (features.py:452-464); (f) frames beyond seq_len are set to pad_value (features.py:708-711). The only way left for the grouping to matter is floating-point: cuFFT/cuBLAS kernels or plans chosen by tensor shape (STFT with autocast disabled, features.py:658-660; mel GEMM torch.matmul(fb, x), features.py:683-685). After that comes the cast to bf16 (audio_preprocessing.py:92-93).",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/nemo/collections/asr/models/sortformer_diar_models.py#L787-L889",
+   "official": true,
+   "published": "code at pinned commit 2026-11-25; identical in the card-time snapshot 058046ec (2026-09-18)",
+   "revision": "NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (locks/sources.json 'nemotron'; local checkout .artifacts/src/nemotron, clean); checkpoint config model_config.yaml from Nemotron-3-Diarization.nemo (sha256 867c53f5...)",
+   "file_and_lines": "nemo/collections/asr/models/sortformer_diar_models.py:357, 787-853 (oom_safe_feature_extraction), 855-890 (process_signal; 879-880 non-streaming-only peak normalisation; 882-885 split condition), 914-921 (forward -> forward_streaming on full batch); nemo/collections/asr/parts/preprocessing/features.py:452-464, 630-715; nemo/collections/asr/modules/audio_preprocessing.py:86-94; model_config.yaml (in .nemo): line 19 streaming_mode: true, lines 71-81 preprocessor normalize: NA, dither: 1.0e-05, n_fft 512, features 128",
+   "sha256": "sortformer_diar_models.py d50bb9448bec5cd8b35c18129e2c6a9ce0ac938ea3d7fea2a0668a540e4b6f16; features.py e6d88e90a19700e263b12f6783992d96c967b0ea71ac364594ced1ba86d46da1; audio_preprocessing.py 606ae81e82e3d77bebba5ecff08ce8761af681ad3535564f5acc24f17c536f62; model_config.yaml 0a738c13104761be11da4a315af0a94b3c14a1cd6509a3e788a78555751e1ccb",
+   "resolves": "Q1 code part. Semantically, max_batch_dur only groups the feature-extraction calls. It cannot change per-recording outputs through padding, masking, normalisation or the streaming cache. It also separates two things that audit N1 mixed together. The 0.26-point DER move on the 4-meeting test came from batch COMPOSITION (4-meeting vs 16-meeting dataloader batch, i.e. batch_size). That is not max_batch_dur, and all scored runs already keep the card's batch_size=32.",
+   "work_needed": "Remaining open point (numerical only): whether cuFFT/cuBLAS give bitwise-identical fp32 features, and hence identical bf16 features, for the card's AMI [12,4] / AliMeeting [17,3] feature sub-batches and for the 15/20 sub-batches at 3000. No official source settles this.",
+   "sufficient_for_official_reproduction": false,
+   "status": "OFFICIAL PARTIAL"
+  },
+  {
+   "item": "NVIDIA's unit test test_oom_safe_feature_extraction_matches_unsplit_output (added in the same commit as the 36000 default) requires the split path to equal the unsplit path on valid frames within rtol=atol=1e-5, with padding exactly pad_value. Further tests check the sub-batch crop/bound rule and bf16 storage. Limits: CPU only, a randomly initialised toy model, synthetic sines, and fp32 equivalence. The tolerance is 1e-5, not bitwise, and there is no DER-level check.",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/tests/collections/speaker_tasks/test_diar_sortformer_models.py#L429-L512",
+   "official": true,
+   "published": "2026-09-06 (commit 6fb624e4, PR #16227 merged 2026-09-12)",
+   "revision": "NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (locks/sources.json 'nemotron'; local checkout .artifacts/src/nemotron, clean)",
+   "file_and_lines": "tests/collections/speaker_tasks/test_diar_sortformer_models.py:429-461 (matches_unsplit_output), 463-496 (crops_and_bounds_sub_batches), 497-512 (bfloat16 storage)",
+   "sha256": "36c62dd0c09c156a876e6753a9d7ef3c85107492e0d1b9cc87ff78e513d29105",
+   "resolves": "Q1: shows the developers intend max_batch_dur splitting to be output-equivalent, to floating-point tolerance.",
+   "work_needed": "Not evidence of bitwise equality on CUDA or of DER invariance. Using it as such would be a judgment.",
+   "sufficient_for_official_reproduction": false,
+   "status": "OFFICIAL PARTIAL"
+  },
+  {
+   "item": "The value of max_batch_dur behind the card's numbers is not published. History: the e2e default was 100000 until commit 6fb624e4 (NVIDIA developer ipmedenn, 2026-09-06, 'Optimize OOM-safe Sortformer feature extraction') set it to 36000. PR #16227 merged it on 2026-09-12. The card README was a 29-byte stub until 2026-09-18, when f9b0717c added the results. The card's command and the subcard's command do not pass max_batch_dur. The subcard's 'Required Reporting Convention' lists model, code commit, dataset, reference, UEM, overlap, collar, post-processing, output resolution, streaming settings, precision and 'Hardware: GPU model and batch size'. It does not list max_batch_dur, and the card names no evaluation GPU; its RTX PRO 5000 Blackwell entry is the RTFx 'Test Hardware'. Release v3.0.0 / NGC 26.07.00 cannot load the checkpoint (finding on containers), so the card numbers were made with #16227-era or later code, where the script default is 36000. Whether NVIDIA overrode it is unknown.",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/commit/6fb624e4c24b0bb71aea2baf1059dba9b9de1f00",
+   "official": true,
+   "published": "commit 2026-09-06; card results 2026-09-18 (HF f9b0717c); subcard uploaded 2026-09-18 (HF e6901e90)",
+   "revision": "nvidia/Nemotron-3-Diarization @ 52a432672732425e4c19765b9fec9b5810e6f4ba (locks/hub.json; still the repo head on 2026-11-30); NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (locks/sources.json 'nemotron'; local checkout .artifacts/src/nemotron, clean)",
+   "file_and_lines": "diarization_evaluation.md:26-40 (command), 105-126 (Required Reporting Convention); README.md (card):188-205 (command), 542 (results from e2e_diarize_speech.py), 652-656 (RTFx test hardware RTX PRO 5000, BF16); commit 6fb624e4: e2e_diarize_speech.py '-max_batch_dur: float = 100000 / +max_batch_dur: float = 36000'",
+   "sha256": "card README 111370508eeeb0f397b13cef6c0d5c6cfa55a0f7089c8df7dd54dd2e8e597e86; diarization_evaluation.md 7bfbb965f50360f2fb261a81388448e0d2572aa4f77f1ec04995fed82ee68b71; commit API response 14e9c9dda03eb69b1aa35b5150fab2c6cdde761f25dd4f7a3c356759d41cabbd; HF commits API response bf2fa7fb366986850aaff5f4ce5324669c59406a0ca4242c281ba2ad51a97a14",
+   "resolves": "Q1 'recommended value': NVIDIA treats max_batch_dur as a resource default. It changed the default within the card's development week and does not list it among the settings to report. 36000 being 'the card's value' is an inference from the script default, not a published fact.",
+   "work_needed": "Only the authors can say which value (and GPU) produced the published numbers. That needs a question to NVIDIA, which the user must approve and send.",
+   "sufficient_for_official_reproduction": false,
+   "status": "UNVERIFIED"
+  },
+  {
+   "item": "Officially supported stacks: uv.lock extras cu12 = torch 2.11.0+cu129 and cu13 = torch 2.12.0+cu132, Python 3.13. They are mutually exclusive, and cu13 is the default and recommended. NeMo README: 'the combinations we actively test and support'. Any PyTorch >= 2.7 (CPU, CUDA) may be brought, but that is not the tested stack. Both supported stacks are already the scored pair here. No other officially supported CUDA/PyTorch combination exists at the pinned commit.",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/README.md#L61-L94",
+   "official": true,
+   "published": "2026-11-25 (pinned commit)",
+   "revision": "NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (locks/sources.json 'nemotron'; local checkout .artifacts/src/nemotron, clean)",
+   "file_and_lines": "README.md:61-67, 84-94, 121-133; pyproject.toml:240-249, 442-445, 516-527",
+   "sha256": "README.md 822b36f37286a654572e4709f635f8e86953c33af08bb9cbd808e9f36faff283; pyproject.toml a6c7ae48627973c9560d7a1faa7abd91fe153fdb3d44665c04c1501aa88401ee",
+   "resolves": "Q2 stacks: no further official stack to try. A stack change cannot reduce the STFT peak, because the featurizer runs in fp32 with autocast disabled.",
+   "work_needed": "None.",
+   "sufficient_for_official_reproduction": false,
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "item": "Official containers: the NeMo README points only to NGC nemo-speech:26.07.00 (= release v3.0.0, 2026-08-07; latest release). v3.0.0 has no nemo/collections/asr/losses/aux_diarization_loss.py (HTTP 404), but the checkpoint config instantiates nemo.collections.asr.losses.aux_diarization_loss.ActivityLoss/PhantomLoss. v3.0.0 also has no max_batch_dur in e2e_diarize_speech.py and defaults to precision '32'. So the official container cannot be the card's runtime for this checkpoint. This is inferred from the source; not run. A Dockerfile build from the pinned source (base nvcr.io/nvidia/cuda-dl-base:26.04-cuda13.2 or 25.06-cuda12.9) reproduces the same uv.lock stacks already used. Neither route changes GPU memory.",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/releases/tag/v3.0.0",
+   "official": true,
+   "published": "v3.0.0 2026-08-07; README pinned 2026-11-25",
+   "revision": "v3.0.0 (target fd6a8775) and NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (locks/sources.json 'nemotron'; local checkout .artifacts/src/nemotron, clean)",
+   "file_and_lines": "pinned README.md:14-19, 98-117; docker/Dockerfile:18-43; v3.0.0 e2e_diarize_speech.py:85 (precision '32'), no max_batch_dur field; v3.0.0 sortformer_diar_models.py:452-497 (old equal-division oom_safe path, model default 20000); model_config.yaml lines 7, 11 (aux loss _target_)",
+   "sha256": "v3.0.0 e2e_diarize_speech.py 5a16e5ec165573865e84a9a9a096139cfab585a9603bdf86cc4ab7d553a4796c; v3.0.0 sortformer_diar_models.py 4978dba1a02b414893123f66905a1e523d5bb65766903269b325746c67f6920a; releases API fe91d0b4ae22f7471083586de98e823aeb1843cc61926d2980ac49490706d054",
+   "resolves": "Q2 containers: no official container route for the 16 GB problem.",
+   "work_needed": "None. Optionally confirm 'cannot load' by a CPU-only restore attempt in such a container; not needed.",
+   "sufficient_for_official_reproduction": false,
+   "status": "OFFICIAL PARTIAL"
+  },
+  {
+   "item": "Official CPU path in the evaluation script: e2e_diarize_speech.py uses the CPU only when torch.cuda.is_available() is False, e.g. with GPUs hidden. Its comment 'If cuda is a negative number, inference will be on CPU only' contradicts the code: a negative value gives map_location cuda:<n> with the gpu accelerator. On CPU the model is not cast to bf16, because the cast is gated by torch.cuda.is_bf16_supported(). The run is therefore fp32, unlike the card's precision=bf16, and uses different kernels. NeMo README: GPU 'recommended for inference'.",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py#L326-L357",
+   "official": true,
+   "published": "2026-11-25 (pinned; identical in 058046ec)",
+   "revision": "NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (locks/sources.json 'nemotron'; local checkout .artifacts/src/nemotron, clean)",
+   "file_and_lines": "e2e_diarize_speech.py:132-133 (comment), 326-339 (device selection), 354-357 (bf16 cast gated on CUDA), 432 (autocast with model dtype); README.md:63-65",
+   "sha256": "c19271521b70fc086b0cd49cc3f3522ec76d4203e5aa5c00d4acbb031626a7e6",
+   "resolves": "Q2 CPU: an official CPU path exists, but not with the card's precision.",
+   "work_needed": "As a diagnostic only: host RAM for the card's AMI feature sub-batch is about the same as on GPU (~16 GiB+), and runtime is long.",
+   "sufficient_for_official_reproduction": false,
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "item": "Other official runtimes named on the card: NeMo-Speech.cpp (NVIDIA's native C++ runtime, card 'Run locally with NeMo-Speech.cpp'), with a q8_0 GGUF added by an NVIDIA account (HF PR #3); and a native Transformers implementation (HF PR #1 by HF staff). Both are different implementations: quantised weights, or a different feature front end and post-processing. HF discussion #8 shows the Transformers API has no post-processing configuration; the user there reports different DER, a third-party measurement. The card says its numbers come from e2e_diarize_speech.py.",
+   "url": "https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md",
+   "official": true,
+   "published": "Transformers PR #1 2026-09-23; GGUF PR #3 2026-09-23; discussion #8 2026-10-21..11-10",
+   "revision": "nvidia/Nemotron-3-Diarization @ 52a432672732425e4c19765b9fec9b5810e6f4ba (locks/hub.json; still the repo head on 2026-11-30)",
+   "file_and_lines": "card README.md:46-63 (NeMo-Speech.cpp), 207-330 (Transformers), 542 (results from e2e_diarize_speech.py); repo files Nemotron-3-Diarization.q8_0.gguf (lfs sha256 08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1), model.safetensors (lfs sha256 c074d86335b3b794f8fa5edc25594558f128bdb3914d27806a3a5a2e44963cb6)",
+   "sha256": "card README 111370508eeeb0f397b13cef6c0d5c6cfa55a0f7089c8df7dd54dd2e8e597e86; tree API bd01ab611d4781ea06e2b5ee7e2d29d5c6052568bbae3345ee1a5362f04cb52d; discussion #8 API dfc1358963d7dc11021eb730bcef657a4db014b4fbfac09df035bfb6bc0eb00a",
+   "resolves": "Q2: low-memory or CPU paths exist, but none is the card's evaluation.",
+   "work_needed": "None for Strict. Could be reported only as separate conditions.",
+   "sufficient_for_official_reproduction": false,
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "item": "No official memory-saving option keeps the card's command semantics. (1) precision: the card already uses bf16, and the featurizer forces fp32 with autocast disabled, so the STFT size does not depend on precision. (2) No chunked/streaming STFT option exists for Sortformer. FilterbankFeatures.forward_packed (packed, no B x T tensor) exists, but at the pinned commit only speechlm2 perception calls it; SortformerEncLabelModel always calls the dense preprocessor. (3) Streaming settings (spkcache_len, chunk_len, fifo_len, chunk_right_context, spkcache_update_period) define the card's latency conditions and run after feature extraction. (4) async_streaming / async_pad_to_max / async_desync_updates / compile_encoder change execution, and default to off or false in the card's command. (5) batch_size changes batch composition, which changes outputs (local 4-meeting control). NeMo docs (configs.rst:119, for older Sortformer models) also treat batch size as accuracy-relevant. (6) NVFP4 inference (PR #16276) is an open, unmerged PR: not released.",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/nemo/collections/asr/parts/preprocessing/features.py#L507-L520",
+   "official": true,
+   "published": "2026-11-25 (pinned)",
+   "revision": "NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (locks/sources.json 'nemotron'; local checkout .artifacts/src/nemotron, clean)",
+   "file_and_lines": "features.py:507-520 (forward_packed), 658-660 and 681-685 (autocast disabled); audio_preprocessing.py:86-94 (input cast to fp32); grep forward_packed: only nemo/collections/speechlm2/modules/perception.py:158; e2e_diarize_speech.py:115-131 (async/compile/streaming fields); docs/source/asr/speaker_diarization/configs.rst:119",
+   "sha256": "features.py e6d88e90a19700e263b12f6783992d96c967b0ea71ac364594ced1ba86d46da1; configs.rst cf82d61f3cdb107cb73323b2b57ce4bedec5cfe7076188221cc0bdfe17c7278e; PR #16276 API 3b266ce4e61204d22be5fffd625febb1f51d44cc37f4dc91b03348ff1c6f9342",
+   "resolves": "Q2 memory options: none officially keeps the card's literal command within 15.44 GiB.",
+   "work_needed": "None.",
+   "sufficient_for_official_reproduction": false,
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "item": "The card's 'Supported Hardware' list includes GeForce RTX 5080 (and 8 GB parts such as the RTX 5060). This means inference is supported on such GPUs. It does not say the batch_size=32 / max_batch_dur=36000 evaluation fits there. The card gives no evaluation GPU for its accuracy numbers.",
+   "url": "https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md",
+   "official": true,
+   "published": "2026-09-18 (card), unchanged at 52a43267",
+   "revision": "nvidia/Nemotron-3-Diarization @ 52a432672732425e4c19765b9fec9b5810e6f4ba (locks/hub.json; still the repo head on 2026-11-30)",
+   "file_and_lines": "card README.md:376-409 (Runtime Engine NeMo Framework v3.0; supported hardware incl. RTX 5080), 652-656",
+   "sha256": "111370508eeeb0f397b13cef6c0d5c6cfa55a0f7089c8df7dd54dd2e8e597e86",
+   "resolves": "Q2 context: running on this GPU is officially supported. The OOM is a property of the card's batch-32 evaluation, and the script's own remedy is max_batch_dur.",
+   "work_needed": "None.",
+   "sufficient_for_official_reproduction": false,
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "item": "Official speaker-counting rule (Q3). For each recording, the reference count and the hypothesis count are the number of unique speaker labels with at least one segment overlapping the manifest region [offset, offset+duration]. There is no minimum duration, no UEM restriction and no collar. SCA = correct / N recordings; MAE = mean |hyp - ref|. Hypothesis segments come from the bypassed post-processing used by the card's command (bypass_postprocessing=True; no YAML): onset = offset = 0.5, no padding, no filtering. So one frame above 0.5 on an extra channel counts as an extra speaker. NVIDIA staff (imedennikov, HF discussion #7): no known-speaker-count mode is implemented. Identical code in the card-time snapshot 058046ec.",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/nemo/collections/asr/metrics/der.py#L221-L243",
+   "official": true,
+   "published": "card/subcard 2026-09-18; code pinned 2026-11-25 (same in 058046ec); discussion #7 answer 2026-10-12",
+   "revision": "nvidia/Nemotron-3-Diarization @ 52a432672732425e4c19765b9fec9b5810e6f4ba (locks/hub.json; still the repo head on 2026-11-30); NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (locks/sources.json 'nemotron'; local checkout .artifacts/src/nemotron, clean)",
+   "file_and_lines": "der.py:221-243 (_count_speakers_in_manifest_region), 587-601, 640-641, 654-657; vad_utils.py:1955-1999 (ts_vad_post_processing bypass: onset/offset 0.5, pads 0, no filtering); e2e_diarize_speech.py:101 (bypass_postprocessing default True); card README.md:534-536; diarization_evaluation.md:78-103, 172-175",
+   "sha256": "der.py 34b42ccf8f05065cc72ff7af4e9ac125daa79ef3fe611f18db00e6806772e5fd; vad_utils.py c1a1d385307e34f7b1eb7deb949f00dcebec15b83f191df55a0951449a0dd27f; diarization_evaluation.md 7bfbb965f50360f2fb261a81388448e0d2572aa4f77f1ec04995fed82ee68b71; discussion #7 API 7d652c01570e4b0b7542c907ca7205b85c5f665c86545719d5545d77190c8404",
+   "resolves": "Q3: the rule is fully specified, and the official scorer is what the reproduction runs. No alternative official counting rule exists that could change the NOTSOFAR-1 SC MISMATCH, which stays as recorded.",
+   "work_needed": "None.",
+   "sufficient_for_official_reproduction": true,
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "item": "Local corroboration (NOT official; listed for context). The card's literal command (max_batch_dur 36000, unsplit features) on NOTSOFAR-1 SC gave predictions bitwise identical to the stored 3000 runs (split features) for 160/160 recordings at all four latencies in cu13. The cu12 card records carry no against-stored comparison. Features: card value vs 3000 are bitwise equal on valid frames for 160/160 recordings in both stacks at 30.4 s. AMI and AliMeeting card sub-batches ([12,4], [17,3]) were never computed, because they do not fit.",
+   "url": "local: evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-{0.32,0.64,1.04,30.4}.json; nemotron-full-batch-features-nemo-official-cu13-nsf-sc-30.4-cu1{2,3}.json",
+   "official": false,
+   "published": "2026-11-28/29 (local runs)",
+   "revision": "local package",
+   "file_and_lines": "against_stored.bitwise_recordings = 160, differing_recordings = [] (cu13, 4 files); batches[0..4].card_equals_3000 = true (both stacks)",
+   "sha256": "nemotron-card-card-default-cu13-nsf-sc-30.4.json prefix 8bae5edd1ef0d978; nemotron-full-batch-features-nemo-official-cu13-nsf-sc-30.4-cu13.json prefix 3d8414beedfb76e8; -cu12.json prefix b867253e4d37b2a7",
+   "resolves": "Supports the code analysis on this GPU and in these stacks: split vs unsplit feature extraction did not change a single bit where it could be tested.",
+   "work_needed": "Does not cover the AMI/AliMeeting card sub-batch shapes.",
+   "sufficient_for_official_reproduction": false,
+   "status": "UNVERIFIED"
+  }
+ ],
+ "options": [
+  {
+   "option": "A. The card's literal command (batch_size=32, script default max_batch_dur=36000) under the registered unified-memory allocator. This is the existing plan: user's vm.swappiness=1, then the memory gate, then the smoke test.",
+   "strict_or_separate": "Strict (card's literal command; only where the bytes live changes, provided the registered controls pass)",
+   "official_basis": "Card command + pinned script; the allocator is project code on public CUDA/PyTorch APIs, not an NVIDIA-documented route",
+   "status": "blocked by host memory gate (Committed_AS > CommitLimit)"
+  },
+  {
+   "option": "B. The card's literal command on a GPU with enough memory (more than about 16 GiB free for the first STFT; the full card sub-batch needs more).",
+   "strict_or_separate": "Strict",
+   "official_basis": "Card command unchanged",
+   "status": "excluded by the zero-cost rule (not free)"
+  },
+  {
+   "option": "C. Keep the scored runs at max_batch_dur=3000 and cite the official OOM guidance (e2e_diarize_speech.py:108-111), the code-path analysis, NVIDIA's 1e-5 equivalence unit test and the local bitwise evidence.",
+   "strict_or_separate": "Separate under the protocol as registered: the 2026-11-28 15:05 rule makes the literal command the scored command wherever it fits, and audit N1 stands. It could count as the card's evaluation only through a protocol amendment, registered and approved by the user before any further run. Even then it must be flagged judgment-dependent: no official source states bitwise or DER invariance, and the card's own max_batch_dur value is unpublished.",
+   "official_basis": "OFFICIAL CONFIRMED knob; OFFICIAL PARTIAL equivalence",
+   "status": "available now, no GPU"
+  },
+  {
+   "option": "D. Other max_batch_dur values below 36000 (any value that fits splits AMI/AliMeeting differently from the card).",
+   "strict_or_separate": "Same standing as C; no value under 36000 reproduces the card's [12,4]/[17,3] sub-batches",
+   "official_basis": "same as C",
+   "status": "no advantage over 3000"
+  },
+  {
+   "option": "E. CPU run of the official script with GPUs hidden (fp32).",
+   "strict_or_separate": "Separate condition (fp32 instead of the card's bf16, CPU kernels)",
+   "official_basis": "e2e_diarize_speech.py:326-357",
+   "status": "possible, slow, needs about 16+ GiB of host RAM for the card's AMI sub-batch"
+  },
+  {
+   "option": "F. NeMo-Speech.cpp (incl. q8_0 GGUF) or the Transformers implementation.",
+   "strict_or_separate": "Separate condition (different implementation/quantisation; card numbers come from e2e_diarize_speech.py)",
+   "official_basis": "card README.md:46-63, 207-330",
+   "status": "possible"
+  },
+  {
+   "option": "G. Smaller batch_size, async streaming, packed features, NVFP4.",
+   "strict_or_separate": "Separate condition (changes composition or execution, needs code changes, or is unreleased)",
+   "official_basis": "see the memory-options finding",
+   "status": "not recommended"
+  }
+ ],
+ "next_actions": [
+  "Correct the N1 wording in the package (main agent/user): max_batch_dur does not change dataloader batch composition (code: sortformer_diar_models.py:787-921). The 0.26-point DER difference was a batch_size/composition effect, and the scored runs keep the card's batch_size=32. What N1 should keep open is only the numerical question about feature sub-batch shapes, plus the fact that the card's own max_batch_dur value is unpublished.",
+  "Recommended now: keep the registered Strict route (option A) as the only one that can give a Strict PASS for AMI/AliMeeting. It needs the user's root action (vm.swappiness=1) and a passing memory gate, which means closing desktop apps until Committed_AS < CommitLimit. Until then the 11 conditions stay PROVISIONAL.",
+  "Optional GPU check that fits in memory (diagnostic, not a PASS): with the official featurizer, compute the card's exact tail sub-batches (AMI rows [12,16) and AliMeeting rows [17,20), cropped to their own longest row). Compare them with the 3000 features already hashed in nemotron-full-batch-features-*. This makes card_equals_3000 testable for 4/16 AMI and 3/20 AliMeeting recordings on the card's actual sub-batch shape. It must be registered before it runs.",
+  "Optional, CPU only: run nemo_compare_runs.py on the cu12 NOTSOFAR-1 card-command outputs against the stored cu12 runs. Those records lack an against_stored comparison.",
+  "If the user wants option C, register a protocol amendment before any run. It should cite e2e_diarize_speech.py:108-111, test_diar_sortformer_models.py:429-461 and the code analysis, and label the result judgment-dependent.",
+  "Author request (draft only; the user decides whether to send): ask NVIDIA (the card's NeMo authors, e.g. on HF discussions) which max_batch_dur and GPU produced the published AMI/AliMeeting numbers, and whether they consider max_batch_dur output-neutral on CUDA. That would settle the UNVERIFIED item.",
+  "No action on NOTSOFAR-1 SC: the official counting rule is fully specified and already in use, so the MISMATCH stays as recorded."
+ ]
+}
