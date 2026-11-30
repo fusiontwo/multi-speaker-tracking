@@ -748,3 +748,13 @@ fixed in the real tree (the round is under way; no sandbox step is evidence):
   that stops every table.
 - P2B2-m2: an unreadable installation-b record is named as such in the row's note instead of "awaiting installation b".
 No measurement, tolerance or other check changes. The tables are rebuilt; the re-audit re-checks and then writes the bindings.
+
+## Registered 2026-11-30 09:45 KST: amendment v7, the audited-conditions reader (before the code change)
+The reuse verification of 09:43 (`evidence/inputs/reproduce-baselines-reuse-20261130-0943.log`, kept, EXIT 1) stopped at its first
+step: `tools/publish_protocol_audit._audited_conditions` (it marks conditions an independent re-audit VERIFIED) reads every
+audit/reaudit-*/VERDICT.json and raised AttributeError on the new audit/reaudit-dicow/VERDICT.json, whose `conditions` is an object
+keyed by condition name instead of the list of objects with `condition_id` the earlier re-audits wrote. That one file stopped every
+table: the same defect class as P2B-m4. v7: the reader takes a list or an object of entries, counts only entries that are objects
+with a `condition_id` and verdict VERIFIED, and skips an unreadable file; nothing else changes. The re-audit is asked to write its
+conditions in the established list form with condition_id. The code change makes the 09:43 log a log of older code (it stays in
+the repository); the bindings become stale and the re-audit re-confirms them once more; then reuse, freeze and acceptance run again.
