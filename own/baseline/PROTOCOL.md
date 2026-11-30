@@ -1146,3 +1146,39 @@ would be a user-side preprocessing choice that needs the user's decision and its
 thresholds the investigator declared (no-source <= 20 %, precision >= 90 %, conditional Acc@10 >= 70 %, MAE <= 12 deg) were set
 by the investigator before the eval run, not in this protocol; they are reported, not binding. Task 2 (several speakers):
 conditional Acc@10 about 70-80 % against 94-98 % for Task 1.
+
+## Registered 2026-11-30 23:03 KST: PHASE 5 ("Complete All Eight Baselines"), fixed before any of its runs
+Strict PASS / BASELINE READY criteria unchanged; the four READY models and all Track B results untouched; three separate labels
+per model (STRICT OFFICIAL REPRODUCTION, VERIFIED OFFICIAL IMPLEMENTATION, RESEARCH BENCHMARK READY), never added together.
+1. PhaseCoder Track B correction (record kept, not deleted): the VERIFIED Track B result (2026-11-30 12:0x; colab grid 155.4 deg,
+   post-hoc signed grid 12.0 deg / 59.6 %) verifies the execution, as registered, of the unmodified official encoder with the
+   colab-formula input of 4352 samples = 35 STFT frames. The paper and model_hparams.py specify 33 frames (4000 samples). It is
+   therefore NOT a validation of the adopted 33-frame implementation and is not cited as one; it stays labelled "35-frame input".
+2. PhaseCoder official input scale: search the official code, colab, paper (data generation, source/RIR/noise scaling, SNR rules,
+   STFT magnitude handling, no-source class training) and related official Google DeepMind material for an input-scaling rule. If
+   one is found, it is registered here before use.
+3. PhaseCoder research preprocessing (only if no official rule is found; a separate research condition, never the paper
+   reproduction; the official encoder unmodified): one gain common to all microphones (inter-channel level and phase kept);
+   causal (computed from past samples only, so usable in streaming; no whole-recording normalisation); a maximum gain cap;
+   clipping and noise-amplification checks. Its form and parameters are fixed on synthetic scenes and LOCATA dev only, frozen in a
+   timestamped file before any holdout use, without searching for paper scores. The earlier LOCATA eval Task 1/2 +20/+30 dB
+   results stay diagnostics; LOCATA eval Task 1/2 is not a holdout for this condition.
+   Holdout: LOCATA eval Tasks 3-6 with the benchmark2 array (never used to set any input level; earlier diagnostic exposure of
+   some recordings with other model variants is disclosed), Tasks 3 and 5 (one moving talker) for the criteria, Tasks 4 and 6
+   (several talkers) for the multi-talker characteristics; plus a fresh synthetic holdout whose generator settings are fixed
+   before it is generated. If no unused recording remains, independent generalisation is recorded as not verifiable.
+   Research criteria for the 6M encoder, fixed now, before the holdout (single active talker, speech frames >= 50 % VAD):
+   detection recall (= localization coverage) >= 0.80; detection precision >= 0.90; false-alarm rate on frames without speech
+   <= 0.10; conditional MAE <= 12 deg and conditional Acc@10 >= 0.70; overall Acc@10 on all speech frames (no-source = failure)
+   >= 0.60; no clipped samples after the gain. Also reported: no-source rate, level sensitivity, multi-talker and overlap
+   behaviour. Approval needs all criteria on the holdout and an independent fresh-context review; multi-talker use is approved only
+   if the criteria also hold there. The unpublished 1.5M checkpoint and the Gemma-based full system stay BLOCKED.
+4. SPATEX: finish the functional checks (warm-up and CUDA synchronisation in timings; compute vs microphone count; memory vs
+   length; moving-talker and overlap constraints; whether any public multichannel corpus has a target reference image); the
+   quantitative result stays the VERIFIED Track B on official-generator scenes (not regenerated); no Strict claim.
+5. Nemotron final path: streaming settings per latency (chunk, right context = look-ahead, cache), algorithmic vs compute latency
+   (one single-stream GPU timing per latency on one AMI meeting, cu13, under both leases; nothing scored or recorded as a
+   result), maximum speakers, the memory the card's default command needs per condition (for a possible larger GPU, presented to
+   the user; no other machine or paid service without approval; no repeat of the OOM runs).
+6. GPU order: SPATEX checks, Nemotron single-stream timing, then the DiCoW extras resume (the boundary waits for GPU_DONE, now
+   created by the coordinator when both are done).
