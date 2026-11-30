@@ -141,8 +141,9 @@ shown output-equivalent on the whole condition, not on a sample.
   tolerance (`evidence/inputs/dicow-launcher-batch[-b]-*.json`, `evidence/inputs/dicow-launcher-rule-basis-20261130.json`).
 - Independent re-audit (fresh context; `audit/reaudit-dicow/`, phases 1, 2a, 2b): VERIFIED, all eight conditions (`audit/reaudit-dicow/VERDICT.json`, 2026-11-30); the binding is in `audit/REAUDIT.json`. It verified every value
   from the stored outputs, the references against the official sources (AMI: every ref.json equal to the EMMA reference, EMMA's
-  own evaluator gives the official counts; LibriSpeechMix: the official lists) and the audio digests. Its eight Major findings
-  on the approval code (DC-M1..M3, P2A-M1..M2, P2B-M1) were fixed before approval (amendments v3-v5, PROTOCOL.md 2026-11-30).
+  own evaluator gives the official counts; LibriSpeechMix: the official lists) and the audio digests. Its seven Major findings
+  on the approval code (DC-M1..M3, P2A-M1..M2, P2B-M1, P2B2-M1) were fixed before approval (amendments v3-v6), and v7 made the
+  reader of audited conditions robust (PROTOCOL.md 2026-11-30).
 - New inference from empty folders (official tree, installation a, LibriSpeechMix 2): 16 recordings oracle, the same with
   DiariZen segments, and the segment driver on 4: all 100 compared files byte-identical
   (`evidence/inputs/fresh-sample-check-20261130-0912.json`).
@@ -161,7 +162,9 @@ shown output-equivalent on the whole condition, not on a sample.
   - Roster precondition: the official measurement tools read the earlier modified-tree scored folders as each condition's
     recording list before they decode (they refuse otherwise). No PASS check reads them; a fresh checkout needs them first (the
     modified-tree worker is the first command), and the table build still asserts on some modified-tree history records (it fails
-    closed, never a false PASS). The modified-tree runs (torch 2.8, local trees) are history only.
+    closed, never a false PASS). For the same roster precondition, the freeze and acceptance also check the modified source trees
+    (`src/ts-asr`, `-cuda-ctc`, `-compact-ctc`) and their environments `dicow-paper` / `dicow-independent` as part of the package.
+    The modified-tree runs (torch 2.8, local trees) are history only.
   - LibriSpeechMix: the release's manifest preparation writes cuts in a non-repeatable order, so the authors' exact batch pairing
     is unknown; the measurement uses the prepared manifest's order (one-process and 8-process agree on it, as above).
   - Disclosed post-hoc decision (research_baseline/post_hoc_decisions.json): AMI SDM DiariZen segments use the DiariZen RTTM labels
