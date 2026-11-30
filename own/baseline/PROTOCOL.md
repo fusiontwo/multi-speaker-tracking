@@ -1261,3 +1261,20 @@ measured RIRs of an 8-microphone horizontal linear array, sources in 15 deg step
 - PhaseCoder secondary (characteristic only, approval unchanged): the frozen research condition on single sources from the same
   RIRs (16 kHz, LibriSpeech), azimuth error folded for the linear-array front/back mirror, level sensitivity; reported, not scored
   against the criteria.
+
+## Outcome 2026-12-01 01:50 KST: SPATEX on measured MIRD RIRs: criterion PASSED (evidence/inputs/spatex-mird-20261201.json)
+Three uniform 8 cm MIRD archives fetched read-only (sizes and SHA-256 recorded). Angle convention checked on direct-path delays
+before any run (00:49:19; SPATEX azimuth = -(MIRD angle) mod 360, slope r = 0.9999). Settings written first (seed 20261201), 240
+scenes generated with the official generator's mixing code (1 target + 2 interferers, SIR -5...5 dB, no noise, 2 s, 8 kHz).
+Official extract and official metric code: mean reference SI-SNRi 15.41 dB (median 16.55), wrong-talker rate 3.3 % (8 of 240):
+PASS (>= 10 dB, <= 10 %). Per RT60 x distance 14.67-16.65 dB, 0-7.5 % wrong talker; by separation to the nearest interferer 15 deg
+10.8 dB / 12.5 %, 30 deg 16.9 / 0, 45 deg 16.0 / 0, >= 60 deg 17.7 / 0; broadside 16.7 dB / 0 %, endfire 13.5 dB / 8.2 %; all 8
+failures are endfire targets with an interferer 15 deg away. dILD 0.67-0.98 dB (larger than on simulated scenes). Not tested:
+other MIRD spacings. Disclosed: MAT mic_factors not applied; 13-16 ms measurement delay in the RIRs; 1 m is outside the 1.5-3 m
+training range. Label: research use supported on measured-RIR linear-array convolutive scenes (8 mics, 8 cm, oracle azimuth, static
+talkers, no noise, 2 s, offline); NOT extended to live recordings (LOCATA NAO 3/6 and DICIT 4/8 failures stand).
+PhaseCoder secondary (characteristic only, frozen condition unchanged, front/back folded): native without gain recall 86.4 %,
+conditional MAE 10.4 deg / Acc@10 69.5 %, overall 60.1 %; with the frozen gain recall 94.5 %, conditional 11.0 deg / 67.3 %, overall
+63.6 %, but 6,707 samples with |y| >= 1 (peak 1.93) at native level: the causal gain, raised during digital silence, clips at speech
+onsets (mostly 1 m sources); +10 dB: 280,945. Latency per 250 ms frame 13.6 ms (gain 0.10 ms). Recorded as a limitation of the
+research condition (clipping at onsets after silence on noise-free input); no setting changed after this result.
