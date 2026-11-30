@@ -1226,3 +1226,16 @@ quieter drop recall to 72.9 %); 5 of 10 criteria recordings miss at least one cr
 48.3 %); the synthetic holdout is in-distribution; one array, one room, one campaign; the angle grid is inferred from the paper and
 the 33-frame input conflicts with the colab formula; one direction per frame (multi-talker: approved only as "nearest talker" on
 frames, never as localizing all talkers); latency 250 ms block. The 1.5M checkpoint and the Gemma-based system stay BLOCKED.
+
+## Outcome 2026-12-01 00:34 KST: SPATEX DICIT real-recording follow-up: criterion FAILED (evidence/inputs/spatex-research-dicit-20261130.json)
+60 LOCATA dev Task 1/2 DICIT members fetched read-only (CRC-32 checked; .artifacts/data/locata-dicit-dev/). The 13-microphone
+horizontal line is nested, so no 8-microphone uniform subset exists; the subset fixed from the official geometry before any audio
+(23:36:25) was microphones 5, 6, 7, 9, 10 (uniform 4 cm, 16 cm aperture). Lag check before any output: no exclusion. Result
+(official extract, CPU): 4 of 8 target cases meet "target >= -3 dB and interferers suppressed >= 10 dB" (50 % < 80 %): FAIL
+(without the oddly aligned task2/recording3: 2 of 5). Failures: two single loudspeakers attenuated (-11.8 dB) or removed (-25.6 dB
+at every steering angle), two neighbouring talkers 16-18 deg apart confused, frame-rotation dependence up to 25 dB; target level
+differences between channels not kept (4.1-5.3 dB). Deviations disclosed: 5 instead of 8 microphones (none uniform), sources 5-12
+deg above the array plane, 30 deg sweep grid fixed before running.
+Label: SPATEX is NOT research benchmark ready for real multichannel recordings. Its validated research scope is simulated scenes of
+the official generator family (horizontal linear / planar arrays, static talkers in the array plane, oracle azimuth, 8 kHz, 2-8
+mics, offline, <= 6-10 s per call on 16 GB), with quality as measured by the VERIFIED Track B.
