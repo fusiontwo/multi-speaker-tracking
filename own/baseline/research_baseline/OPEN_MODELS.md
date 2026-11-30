@@ -44,3 +44,10 @@ not passing. "Public implementation runs" (last column of the table above) stays
   2. `python3 tools/reproduce.py phasecoder` (A, then B), `python3 tools/results.py --model phasecoder`;
   3. the 1.5M checkpoint for its 3 conditions; the full Gemma 3n audio LLM is unreleased and stays out of scope.
 
+## Track B (verified official implementation; never counted as Strict PASS or READY), 2026-11-30
+| model | Track B status | result | evidence |
+|---|---|---|---|
+| SPATEX | VERIFIED (independent review) | released variable-array model, official generator scenes (500 each): reference SI-SNRi 13.205 / 14.404 / 13.460 dB (fixed-4 / 2-8 matched / 2-8 unmatched; paper 12.9 / 14.23 / 13.82) | evidence/inputs/spatex-trackb-20261130.json |
+| PhaseCoder 6M encoder | VERIFIED (independent review) | public LOCATA Task 1/2 (31 recordings, 540 frames): registered colab grid MAE 155.4 deg / Acc@10 0 %; adopted post-hoc signed grid MAE 12.0 deg / Acc@10 59.6 % (paper 6M LOCATA 7.44 / 86.96) | evidence/inputs/phasecoder-trackb-20261130.json |
+| LS-EEND | candidate (existing records; not separately reviewed) | official code + released AMI checkpoint, two installations, README evaluator: MISMATCH 21.213 / 21.568 | research_baseline/deep-search-20261130/lseend.json |
+| Nemotron | not reached | memory gate failed 2026-11-30 11:26 (new NVRM host-allocation failures); BLOCKED (resource) | evidence/inputs/nemotron-memory-gate-20261130-112618.json |

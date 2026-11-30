@@ -964,3 +964,5 @@ PhaseCoder Track B (review: every number recomputed; NOT VERIFIED only on the am
   at x10 gain the no-source share is 49 % and the signed-grid MAE 10.08 deg); disclosed as a limitation, nothing tuned.
 - PC-7/PC-8: A and B have identical package versions (reproducibility, not robustness); LOCATA's truths lie between 22 and 148 deg,
   so LOCATA alone cannot pin down the class-to-angle map (the synthetic release twin does).
+
+- 2026-11-30 14:12 (review PC-9, wording): the score-independent basis of the PhaseCoder grid amendment is the reviewer's re-run with the unmodified official package, audit/trackb-review-20261130/out/pc-direction-control-official.json (bit-identical to .artifacts/outputs/phase-directions-release, which was made on 11-26 with a near-release patched runtime). Both Track B results are VERIFIED by the independent review.
