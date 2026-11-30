@@ -814,3 +814,9 @@ research_baseline/deep-search-20261130/. The author requests were sent by the us
   GiB, a margin of about 0.3 GiB, less than its normal fluctuation; with Chrome closed about 24.7 GiB. SwapFree 4.1 GiB and
   MemAvailable 46.9 GiB pass. The agent CLI runs in gnome-terminal and the GPU queue and boundary under the systemd user manager,
   so closing Chrome affects neither.
+
+## Note 2026-11-30 11:22 KST: user root action for the one Nemotron attempt
+The user closed Chrome (Committed_AS 52.2 -> 29.2 GiB with the DiCoW decode running; about 24 GiB expected at the boundary, against
+CommitLimit 38.2 GiB) and set vm.swappiness=1 in their own terminal (seen at 11:22:06). The boundary (pid 2345611) runs the registered
+memory gate at the end of the running DiCoW step (Libri2Mix clean oracle a), then, only if every check passes, the one smoke test
+and the registered chain. Afterwards the user restores vm.swappiness=60 (sudo needs their terminal; the agent cannot run it).
