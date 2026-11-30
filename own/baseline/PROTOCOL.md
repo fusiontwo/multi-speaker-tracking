@@ -1205,3 +1205,24 @@ dry-source alignment lag (outside the propagation range given the official posit
 SPATEX outputs are examined. Functional criterion for real-data research use, fixed now: in at least 80 % of target cases the
 target changes by >= -3 dB and, where interferers are present, they are suppressed by >= 10 dB. Real-data separation quality
 remains unmeasured (no reference image).
+
+## Outcome 2026-12-01 00:21 KST: PhaseCoder research condition VERIFIED by the independent review (audit/phasecoder-research-review-20261130/VERDICT.json)
+Official input-scale search (item 2): no rule in the official code, colab, README, repository history, paper (v1/v2) or talk; the
+waveform goes straight to a linear-magnitude STFT. Research condition (item 3), frozen 2026-11-30 23:21:25 (runner 4b413cf0):
+official 6M encoder unmodified, 4000-sample (33-frame) inputs, official 38-way decoding on the signed grid, plus one causal gain
+common to all microphones: level = max(loudest frame of the past 2 s, quietest frame of the past 10 s + 30 dB), gain = -22 dBFS -
+level, limited to -20...+20 dB, 0 dB on the first frame. Holdout (LOCATA eval Tasks 3+5, benchmark2, 844 speech / 374 non-speech
+frames; read only after the freeze): recall 90.76 %, precision 98.71 %, false alarms 2.67 %, conditional MAE 7.43 deg,
+conditional Acc@10 80.94 %, overall Acc@10 73.46 %, 0 clipped: all seven criteria PASS pooled and per task (Task 3 recall 80.77 %,
+2 frames above the bar). Without the gain: recall 40.05 %, overall 35.31 % (FAIL). Synthetic holdout (54 streams, unseen speakers,
+rooms, 4-8-mic arrays): PASS. Tasks 4+6 (several talkers, nearest talker): recall 94.4 %, overall Acc@10 69.2 %; one direction per
+frame only. The review recomputed every number (<= 1e-7), confirmed the freeze order, the causality (300 perturbations), the
+coverage (all 20 Task 3-6 recordings) and found no Critical or Major finding; the cap of 20 dB was set by the dev clipping rule and
+is not a leak (the earlier eval diagnostic favoured +30 dB).
+Label: RESEARCH BENCHMARK READY for single-talker azimuth localization with the official 6M encoder and this frozen causal gain
+(a research condition: not the paper reproduction, not Track B). Limitations that go with it (review PR-1...PR-7): on LOCATA the
+gain sits at its 20 dB cap (Task 3 = a plain +20 dB boost); valid only in a narrow level window (inputs 10 dB louder clip, 10 dB
+quieter drop recall to 72.9 %); 5 of 10 criteria recordings miss at least one criterion individually; SNR 10 dB fails (overall
+48.3 %); the synthetic holdout is in-distribution; one array, one room, one campaign; the angle grid is inferred from the paper and
+the 33-frame input conflicts with the colab formula; one direction per frame (multi-talker: approved only as "nearest talker" on
+frames, never as localizing all talkers); latency 250 ms block. The 1.5M checkpoint and the Gemma-based system stay BLOCKED.
