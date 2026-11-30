@@ -1119,3 +1119,30 @@ use; official execution alone is not enough). Summary file: RESEARCH_BASELINE_ST
    registered separately and never mixed with paper reproduction.
 6. GPU order: PhaseCoder (CPU), SPATEX checks, LS-EEND / Nemotron paths, benchmark facts, then the DiCoW out-of-scope extras
    (paused at a step boundary while the SPATEX GPU checks run; no running step is killed).
+
+## Outcome 2026-11-30 22:39 KST: PhaseCoder output validity (PHASE 4 item 2; evidence/inputs/phasecoder-validity-20261130.json)
+Configuration fixed on synthetic scenes, the colab demo and LOCATA dev (frozen 22:36:25, runner checksum recorded), then one run
+on LOCATA eval. Causes of the no-source collapse:
+- C1, input length (fix adopted, official basis): Track B fed 4352 samples per inference (the colab formula, colab:192), which the
+  official STFT (utils.py:41-46) turns into 35 frames; the paper (33 STFT frames = 250 ms; non-overlapping 250 ms segments) and
+  model_hparams.py:30,45 (num_frames = 33) specify 33 frames = 4000 samples, as does the colab's own comment. The official demo
+  run as written (35 frames, -3 dBFS) prints "No source detected" for 10/10 seeds; its first 4000 samples detect 10/10. The
+  official material conflicts (colab formula vs paper/hparams); 33 frames adopted on the paper/hparams basis; authors to confirm.
+  Consequence for Track B: the VERIFIED Track B result stays as registered but used 35-frame inputs; this is disclosed with it.
+- C2, input level (no official fix): nothing in the official chain normalises the waveform; on synthetic 8-mic speech at 33
+  frames the no-source share is 98 % at -58 dBFS, 17 % at -46, 0 % from -34 to -16 dBFS; LOCATA speech frames sit at about -55
+  (dev) / -54 (eval) dBFS median, so the model mostly answers no-source.
+- Ruled out: sampling rate, geometry units/frame/channel order, the signed class-to-angle grid (0-1.6 deg on known directions),
+  the official decoding (argmax over all 38 classes, class 37 = no direction), VAD rule and timing.
+Held-out LOCATA eval, adopted configuration (33 frames, no gain, official 38-way decoding, signed grid): no-source 85.2 % of
+speech frames, precision 100 %, recall = coverage 14.8 %, conditional MAE 5.5 deg / Acc@10 85.3 % (n = 68), overall Acc@10 12.6 %.
+(Track B configuration: no-source 97.8 %, coverage 2.2 %, overall Acc@10 1.5 %.) Diagnostics only, NOT a configuration (a gain
+is not in the official pipeline, and these were run on the validation set after the freeze, so adopting any gain later would be
+post hoc): +20 dB gives no-source 8.9 %, coverage 91.1 %, conditional 6.3 deg / 80.4 %, overall Acc@10 73.2 %; +30 dB 0.7 % /
+99.3 % / 6.5 deg / 80.9 % / 80.4 %. The 37-way argmax is a diagnostic only.
+Decision: PhaseCoder is NOT research benchmark ready at native input levels (85 % of speech frames unlocalised). Its direction
+outputs are valid only for 250 ms / 16 kHz inputs at roughly -46 to -16 dBFS speech level with good SNR; any level normalisation
+would be a user-side preprocessing choice that needs the user's decision and its own registration before use. The validity
+thresholds the investigator declared (no-source <= 20 %, precision >= 90 %, conditional Acc@10 >= 70 %, MAE <= 12 deg) were set
+by the investigator before the eval run, not in this protocol; they are reported, not binding. Task 2 (several speakers):
+conditional Acc@10 about 70-80 % against 94-98 % for Task 1.
