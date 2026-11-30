@@ -1042,3 +1042,40 @@ Track B condition. Fixed before any new run and before the review:
   Limitations stated: max_batch_dur 3000 instead of the card's 36000 (bitwise-identical on a 4-meeting subset; full-batch
   equivalence not measurable on this GPU, and the unified-memory route that would test it is BLOCKED); the tables stay deferred.
 - An independent fresh-context review decides VERIFIED / NOT VERIFIED; findings never change the numbers.
+
+## Outcome 2026-11-30 21:21 KST: Nemotron Track B VERIFIED by the independent review (audit/trackb-review-nemotron-20261130/VERDICT.json)
+Two missing B runs done (cu12 AMI SDM 0.64: DER 13.0801, 21:09-21:12; 0.32: 13.0887, -21:18; one attempt each). The review
+(fresh context, CPU, read-only) checked all 16 runs: NeMo 9b3fd80 unmodified in both envs (787 nemo files), script equal to the
+commit; checkpoint sha256 867c53f5... = 52a4326; arguments = the card's and its latency table plus max_batch_dur=3000; the full
+official sets (16 AMI SDM Array1-01 meetings, 20 AliMeeting Test_Ali_far meetings, the card's references; collar 0, overlap
+included, whole recording); every DER recomputed with the official NeMo scorer and independently (max difference 1.2e-13), equal
+to score.json, the logs and the 42 filled master cells; RTTMs regenerate byte-identically; one attempt per run. No Critical or
+Major finding. Results (DER %, gap to the paper/card, tolerance 0.10):
+| condition | A cu13 | B cu12 | paper | Track B row |
+|---|---:|---:|---:|---|
+| AMI SDM 30.4 s | 11.1104 (-0.030) | 11.1284 (-0.012) | 11.14 | inside |
+| AMI SDM 1.04 s | 12.8155 (+0.016) | 12.6974 (-0.103) | 12.80 | MISMATCH (B) |
+| AMI SDM 0.64 s | 13.1760 (+0.116) | 13.0801 (+0.020) | 13.06 | MISMATCH (A) |
+| AMI SDM 0.32 s | 13.3918 (+0.442) | 13.0887 (+0.139) | 12.95 | MISMATCH (A, B) |
+| AliMeeting Far 30.4 s | 10.4732 (+0.003) | 10.4848 (+0.015) | 10.47 | inside |
+| AliMeeting Far 1.04 s | 10.8210 (+0.021) | 10.8377 (+0.038) | 10.80 | inside |
+| AliMeeting Far 0.64 s | 11.0197 (-0.010) | 11.0386 (+0.009) | 11.03 | MISMATCH (B speaker count 90 % / MAE 0.10 vs 85 % / 0.15) |
+| AliMeeting Far 0.32 s | 11.6392 (+0.039) | 11.6281 (+0.028) | 11.60 | inside |
+Disclosed (review minors; no number changes):
+- NM-1: the registration's limitation understated the max_batch_dur evidence. Full-batch feature equivalence WAS measured for B:
+  evidence/inputs/nemotron-full-batch-features-*-{sdm,ali-far}-30.4-cu12.json (2026-11-28) give the card's 36000 features bitwise
+  equal to the 3000 features, 16/16 and 20/20; for A the evidence is the 4-meeting subset (4/4 bitwise) and NOTSOFAR-1 SC, where the
+  card command and the 3000 runs agree on 160/160 recordings. Not shown: end-to-end card-command DER on AMI / AliMeeting (OOM here).
+- NM-2: A and B share 28,816 files by hard link and the same base interpreter (torch, CUDA libraries and nemo are separate).
+- NM-3: AliMeeting Far uses channel 0 of the 8-channel array; the card names no channel; no recorded basis.
+- NM-4: the A SDM 30.4 run was started outside the registered runner before the 2026-11-28 13:25 stack registration; same arguments,
+  later repeats bitwise identical.
+- NM-5: tools/reproduce.py nemotron runs B only when A is inside the tolerance, so a clean checkout would not regenerate B for SDM
+  0.64 / 0.32; use tools/run_nemo_latencies.py --stack cu12 directly (the Track B runner did).
+- NM-6: the deviation list also omits model_path (instead of pretrained_name) and output-only arguments (equivalent).
+- NM-7: A and B (different torch/CUDA stacks) are never bitwise equal: corpus DER differs by up to 0.30 points (SDM 0.32), single
+  meetings by up to 15.3 points; whether a row falls inside the tolerance depends on the stack for SDM 1.04, SDM 0.64, Ali 0.64.
+- NM-8: master_evaluation.csv lacks B for SDM 0.64 / 0.32 until the deferred rebuild.
+Status: Track B VERIFIED (official model, memory-forced max_batch_dur=3000; 4 of 8 conditions inside the tolerance in both
+installations, 4 MISMATCH). Strict official reproduction: NOT achieved and not achievable on this GPU (the card command needs more
+than 16 GB; the unified-memory route BLOCKED). Never counted as Strict PASS or READY.

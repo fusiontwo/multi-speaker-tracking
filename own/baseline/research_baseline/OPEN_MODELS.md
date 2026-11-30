@@ -50,4 +50,16 @@ not passing. "Public implementation runs" (last column of the table above) stays
 | SPATEX | VERIFIED (independent review) | released variable-array model, official generator scenes (500 each): reference SI-SNRi 13.205 / 14.404 / 13.460 dB (fixed-4 / 2-8 matched / 2-8 unmatched; paper 12.9 / 14.23 / 13.82) | evidence/inputs/spatex-trackb-20261130.json |
 | PhaseCoder 6M encoder | VERIFIED (independent review) | public LOCATA Task 1/2 (31 recordings, 540 frames): registered colab grid MAE 155.4 deg / Acc@10 0 %; adopted post-hoc signed grid MAE 12.0 deg / Acc@10 59.6 % (paper 6M LOCATA 7.44 / 86.96) | evidence/inputs/phasecoder-trackb-20261130.json |
 | LS-EEND | VERIFIED (independent review), result MISMATCH | official code + released AMI checkpoint, existing new inference, official metrics.py (10 ms): AMI eval / dev DER 21.213 / 21.568 (paper 20.76 / 20.97); A = B is repeatability (installations share files by hard link); the official run's 100 ms DER 20.736 / 21.051 disclosed, not adopted | audit/trackb-review-lseend-20261130/VERDICT.json |
-| Nemotron | not reached | gate failed 11:26; after the reboot the gate passed (19:52) but the last smoke test was stopped by the swap guard (+1.40 GiB in 7 s, swappiness 1): unified-memory route BLOCKED (resource) | evidence/inputs/nemotron-managed-allocator-smoke-cu13-20261130-1952.json |
+| Nemotron | VERIFIED (independent review); Strict not achievable on this GPU | official NeMo 9b3fd80 + checkpoint 52a4326, card arguments + max_batch_dur=3000 (memory-forced), A cu13 / B cu12, approved scope (AMI SDM, AliMeeting Far x 30.4/1.04/0.64/0.32): 4 of 8 inside +-0.10 in both, MISMATCH SDM 1.04 (B), 0.64 (A), 0.32 (A +0.44, B +0.14), Ali Far 0.64 (B speaker count) | audit/trackb-review-nemotron-20261130/VERDICT.json |
+
+### Nemotron: research execution path (Track B, not a Strict reproduction)
+- Command (installation A, the primary stack): `python3 -u tools/run_nemo_latencies.py <sdm|ali-far> --latencies <30.4|1.04|0.64|0.32> --stack cu13`
+  (env/nemotron-official-cu13; recipes/nemotron.py = the official e2e_diarize_speech.py of NeMo 9b3fd80 with the card's arguments,
+  checkpoint 52a4326, max_batch_dur=3000; scorer recipes/nemo_score.py: collar 0, overlap included, whole recording). Installation
+  B: the same with `--stack cu12` (not through `tools/reproduce.py`, which skips B when A is outside the tolerance).
+- Use with these numbers and limitations: A = cu13 values above; low-latency AMI SDM is worse than the paper (0.64 s +0.12, 0.32 s
+  +0.44 in A); the A/B stacks differ by up to 0.30 points per corpus and up to 15 points per meeting (GPU numerics); max_batch_dur
+  3000 instead of 36000 (feature equivalence shown for B on the full AMI / AliMeeting batches and on a 4-meeting subset for A;
+  end-to-end card DER not measurable here); AliMeeting Far = array channel 0; A and B share hard-linked files (repeatability, not
+  full independence). Outside this scope (AMI IHM-mix, AliMeeting Near, NOTSOFAR-1): measured but not reviewed in Track B.
+
