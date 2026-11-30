@@ -8,13 +8,13 @@
 [모델별 검증 단위 수](evidence/model-status.csv) · [조건별 관측값, 공개값, 차이와 독립 실행값](evidence/results.csv) · [입력·중간 지표와 채점 조건별 수치](evidence/diagnostic-results.csv) · [소스 커밋과 가중치 SHA-256](evidence/CATALOG.md) · [실행 기록 원본](evidence/execution.tar.gz) · [모든 스냅샷의 실행 기록 색인](evidence/execution-members.json) · [대용량 출력 해시](evidence/output-files.json)
 
 <!-- reproduction-summary -->
-**전체 149개 조건에서 22개(14.77%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +2개입니다. Community-1 6개, DiariZen 10개, DiCoW 3개, Dixtral 3개. 전체 분할에서 지표를 하나 이상 측정한 조건은 81개, 두 환경에서 모든 지표를 측정한 조건은 70개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 81개 측정, 70개 독립 측정, 22개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
+**전체 149개 조건에서 27개(18.12%)가 엄격 기준을 충족했습니다.** 11월 26일 23시 07분의 20개 대비 +7개입니다. Community-1 6개, DiariZen 10개, DiCoW 8개, Dixtral 3개. 전체 분할에서 지표를 하나 이상 측정한 조건은 81개, 두 환경에서 모든 지표를 측정한 조건은 70개입니다. ArrayDPS 제외 9종의 131개 조건에서는 각각 81개 측정, 70개 독립 측정, 27개 통과입니다. 모든 추적 조건을 통과한 모델은 10종 중 0종입니다. [전체 지표 394개](evidence/results.csv)
 
 | Model | Total | Measured | Independent | PASS | Published | Reproduced | Delta | Status |
 |---|---:|---:|---:|---:|---|---|---|---|
 | pyannote Community-1 | 12 | 8 | 8 | 6 | AMI SDM DER (%) 19.9 | 19.90861 / 19.90861 | +0.00861 / +0.00861 | PARTIALLY_REPRODUCED |
 | DiariZen | 16 | 14 | 14 | 10 | AMI SDM 2-overlap DER (%) 14 | 13.98729 / 13.98729 | -0.01271 / -0.01271 | PARTIALLY_REPRODUCED |
-| DiCoW v3.3 Turbo | 20 | 16 | 15 | 3 | AMI IHM oracle tcpWER (%) 11 | 10.98303 / 10.98303 | -0.01697 / -0.01697 | PARTIALLY_REPRODUCED |
+| DiCoW v3.3 Turbo | 20 | 16 | 15 | 8 | AMI IHM oracle tcpWER (%) 11 | 10.98303 / 10.98303 | -0.01697 / -0.01697 | PARTIALLY_REPRODUCED |
 | NVIDIA Nemotron 3 Diarization | 32 | 24 | 21 | 0 | AMI MHM 30.4 s DER (%) 9.25 | 9.20002 / 9.24068 | -0.04998 / -0.00932 | NOT_REPRODUCED |
 | LS-EEND | 17 | 4 | 4 | 0 | AMI 시험 DER (%) 20.76 | 21.21262 / 21.21262 | +0.45262 / +0.45262 | NOT_REPRODUCED |
 | MOSS-Transcribe-Diarize | 5 | 3 | 2 | 0 | Movies CER · cpCER (%) 6.36 · 12.76 | 8.18927 · 15.85579 / 8.18927 · 15.85579 | +1.82927 · +3.09579 / +1.82927 · +3.09579 | NOT_REPRODUCED |

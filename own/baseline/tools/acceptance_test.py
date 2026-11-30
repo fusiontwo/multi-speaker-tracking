@@ -24,6 +24,7 @@ evidence/inputs/acceptance-test-<time>.json; exits 1 if any approved-scope check
 import csv
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 import shlex
@@ -498,6 +499,43 @@ for model, trees in TREES.items():
         check(f'{model}: source tree src/{tree} @ {commit[:8]}', head == commit and len(explained) == len(edited),
               head=head[:12], edited=edited, documented_patches=explained, unexplained=[p for p in edited if p not in explained])
 
+# 1b'. DiCoW's measurement path (user directive 2026-11-28 §9 DiCoW): the official installations a and b are EXPORTED copies of the
+#     pinned commit (git archive, no .git), so every file the commit lists must equal its blob, and nothing else may be there but
+#     the bytecode Python writes (__pycache__), as tools/dicow_official_tree_check.py checks before each decode. The segment
+#     driver's overlays (PROTOCOL.md: lhotse and its missing dependencies at the DiCoW lock's versions, and the checkpoint-type
+#     allowlist shim) must hold exactly those distributions, each at the version of locks/environments/dicow-official-torch270.txt,
+#     and the shim equal to its committed copy (locks/dicow-diarizen-driver-overlay-sitecustomize.py).
+EXPORTED = dict(dicow=['ts-asr-pristine-4f100c039dd1', 'ts-asr-pristine-4f100c039dd1-b'])
+OVERLAYS = dict(dicow=['dicow-diarizen-driver-overlay-a', 'dicow-diarizen-driver-overlay-b'])
+for model, trees in EXPORTED.items():
+    if model not in frozen['baselines']:
+        continue
+    source = frozen['baselines'][model]['source']
+    listing = dict(reversed(l.split('\t', 1)) for l in subprocess.check_output(
+        ['git', '-C', str(r/'src'/source['key']), 'ls-tree', '-r', source['commit']], text=True).splitlines())
+    for tree in trees:
+        folder = r/'src'/tree
+        present = {str(f.relative_to(folder)) for f in folder.rglob('*') if f.is_file() or f.is_symlink()}
+        differing = sorted(path for path, meta in listing.items() if not (folder/path).is_file() or (folder/path).is_symlink()
+                           or blob(folder/path) != meta.split()[2])
+        extra = sorted(f for f in present - set(listing) if '__pycache__' not in Path(f).parts)
+        check(f'{model}: exported official tree src/{tree} @ {source["commit"][:8]}', bool(listing) and not differing and not extra,
+              files=len(listing), differing=differing[:5], extra=extra[:5])
+for model, overlays in OVERLAYS.items():
+    if model not in frozen['baselines']:
+        continue
+    import importlib.metadata as metadata
+    lock = dict(l.lower().replace('_', '-').split('==', 1) for l in (base/'locks/environments/dicow-official-torch270.txt').read_text().splitlines()
+                if '==' in l and not l.startswith('#'))
+    shim = (base/'locks/dicow-diarizen-driver-overlay-sitecustomize.py').read_bytes()
+    for overlay in overlays:
+        folder = r/'env'/overlay
+        found = {d.metadata['Name'].lower().replace('_', '-'): d.version for d in metadata.distributions(path=[str(folder)])}
+        wrong = {n: [v, lock.get(n)] for n, v in found.items() if lock.get(n) != v}
+        same_shim = (folder/'sitecustomize.py').is_file() and (folder/'sitecustomize.py').read_bytes() == shim
+        check(f'{model}: segment-driver overlay {overlay}', set(found) == {'lhotse', 'audioread', 'click', 'cytoolz', 'lilcom', 'toolz'}
+              and not wrong and same_shim, distributions=sorted(f'{n}=={v}' for n, v in found.items()), not_at_lock_version=wrong, shim_equal=same_shim)
+
 # 1c. (audit remediation) sample-level direct official checks no longer accept a condition: a deviation is resolved only by
 #     whole-condition evidence, which tools/results.py requires before a condition can be PASS (AUDIT_PROVISIONAL); section 6
 #     checks that every approved condition is PASS.
@@ -687,6 +725,83 @@ for f in sorted((base/'evidence/inputs').glob('dixtral-launcher-control-*.json')
               for u in json.loads((scored_run/g['attempt']/'completed.json').read_bytes())['transcript_sha256']]
     ok, problems = rule_coverage(decoded, roster)
     check(f'dixtral: launcher control {control["split"]} coverage', ok, scope=scope, decoded=len(decoded), roster=len(roster), problems=problems[:3])
+
+# 4d. DiCoW (amendment v3, independent re-audit DC-M3): every frozen DiCoW PASS re-verified from the stored official outputs: the
+#     frozen records and per-session tables unchanged (SHA-256), the end-to-end evidence check of the verdict code
+#     (tools/publish_protocol_audit.dicow_official_evidence: records, decode commands, logs, attempts, all_session_wer.csv,
+#     segment driver, launcher), the frozen values equal to it, and every session's tcpWER (collar 5) re-scored from the stored
+#     ref.json / tcp_wer_hyp.json with meeteval in the installation's own environment, equal to all_session_wer.csv and the totals.
+DICOW_RESCORE = r"""
+import csv, json, sys
+from decimal import Decimal
+from pathlib import Path
+import meeteval
+table = Path(sys.argv[1])
+rows = {r['session_id']: r for r in csv.DictReader(table.open())}
+errors = length = 0
+differing = []
+for s in sorted(rows):
+    ref = meeteval.io.load(table.parent/'wer'/s/'ref.json')
+    hyp = meeteval.io.load(table.parent/'wer'/s/'tcp_wer_hyp.json')
+    if len(hyp) == 0:  # as the release's calc_wer does for an empty hypothesis (utils/general.create_dummy_seg_list)
+        hyp = meeteval.io.SegLST([{'session_id': s, 'start_time': Decimal(0), 'end_time': Decimal(0), 'speaker': '', 'words': ''}])
+    (_, res), = meeteval.wer.tcpwer(reference=ref, hypothesis=hyp, collar=5).items()
+    errors, length = errors + res.errors, length + res.length
+    if (res.errors, res.length) != (int(float(rows[s]['tcp_errors'])), int(float(rows[s]['tcp_length']))):
+        differing.append(s)
+print(json.dumps(dict(sessions=len(rows), errors=errors, length=length, differing=differing[:5], n_differing=len(differing))))
+"""
+DICOW_SESSION_RESCORE = r"""
+import json, sys
+from decimal import Decimal
+from pathlib import Path
+import meeteval
+folder = Path(sys.argv[1])
+ref, hyp = meeteval.io.load(folder/'ref.json'), meeteval.io.load(folder/'tcp_wer_hyp.json')
+if len(hyp) == 0:
+    hyp = meeteval.io.SegLST([{'session_id': folder.name, 'start_time': Decimal(0), 'end_time': Decimal(0), 'speaker': '', 'words': ''}])
+(_, res), = meeteval.wer.tcpwer(reference=ref, hypothesis=hyp, collar=5).items()
+print(json.dumps([res.errors, res.length]))
+"""
+if 'dicow' in frozen['baselines']:
+    sys.path.insert(0, str(base/'tools'))
+    from publish_protocol_audit import dicow_official_evidence, DICOW_INSTALLATIONS
+    dicow_commit = frozen['baselines']['dicow']['source']['commit']
+    for cid, cond in sorted(frozen['baselines']['dicow']['conditions'].items()):
+        if cond['status'] != 'PASS':
+            continue
+        run, records = cond.get('official_run'), cond.get('official_records') or {}
+        changed = sorted(f for f, h in records.items() if not (base/f).is_file() or sha(base/f) != h)
+        evidence = dicow_official_evidence(run, dicow_commit) if run else dict(problems=['no official run frozen'])
+        metric, = cond['metrics'].values()
+        same = not evidence['problems'] and all(abs(float(metric[k]) - float(evidence[k])) < 1e-9 for k in ('a', 'b'))
+        check(f'dicow: official evidence {run}', bool(records) and not changed and same, frozen_records=len(records), changed=changed[:3],
+              problems=evidence['problems'][:4])
+        for side, (env, _, _) in DICOW_INSTALLATIONS.items():
+            tree_record = json.loads((base/'evidence/inputs'/f'dicow-official-tree-condition-{side}-{run}.json').read_bytes())
+            done = subprocess.run([str(r/'env'/env/'bin/python'), '-I', '-c', DICOW_RESCORE, tree_record['official_all_session_wer']],
+                                  capture_output=True, text=True, env=dict(os.environ, CUDA_VISIBLE_DEVICES=''))
+            got = json.loads(done.stdout.strip().splitlines()[-1]) if done.returncode == 0 and done.stdout.strip() else {}
+            launcher = json.loads((base/'evidence/inputs'/f"dicow-launcher-batch{'-b' if side == 'b' else ''}-{run}.json").read_bytes())
+            if launcher.get('needed') and launcher.get('identical_to_single_process') is not True:  # the 8-process session (re-audit P2A-M1)
+                again = subprocess.run([str(r/'env'/env/'bin/python'), '-I', '-c', DICOW_SESSION_RESCORE, str(launcher.get('rescore_folder'))],
+                                       capture_output=True, text=True, env=dict(os.environ, CUDA_VISIBLE_DEVICES=''))
+                counts = json.loads(again.stdout.strip().splitlines()[-1]) if again.returncode == 0 and again.stdout.strip() else None
+                check(f'dicow: re-score of the 8-process session {run} {side}', counts == launcher.get('session_eight_process'),
+                      rescored=counts, record=launcher.get('session_eight_process'), stderr=again.stderr[-300:] if again.returncode else '')
+                session = launcher['batch_items'][0].split(':')[0]  # the mini decode's own files of that session against its own table
+                mini_dir = next((Path(launcher['attempt'])/'decode').rglob(f'wer/{session}'), None)
+                mini_table = next((Path(launcher['attempt'])/'decode').rglob('all_session_wer.csv'), None)
+                own = subprocess.run([str(r/'env'/env/'bin/python'), '-I', '-c', DICOW_SESSION_RESCORE, str(mini_dir)], capture_output=True, text=True,
+                                     env=dict(os.environ, CUDA_VISIBLE_DEVICES='')) if mini_dir else None
+                own_counts = json.loads(own.stdout.strip().splitlines()[-1]) if own and own.returncode == 0 and own.stdout.strip() else None
+                row = next((x for x in csv.DictReader(mini_table.open()) if x['session_id'] == session), None) if mini_table else None
+                check(f'dicow: re-score of the launcher mini decode {run} {side}', bool(row) and own_counts == [int(float(row['tcp_errors'])), int(float(row['tcp_length']))],
+                      rescored=own_counts, mini_table=[row['tcp_errors'], row['tcp_length']] if row else None)
+            check(f'dicow: re-score {run} {side}', got.get('sessions') == len(tree_record['sessions']) and got.get('n_differing') == 0
+                  and [got.get('errors'), got.get('length')] == [tree_record['tcp_errors'], tree_record['tcp_length']],
+                  rescored=[got.get('errors'), got.get('length')], record=[tree_record['tcp_errors'], tree_record['tcp_length']],
+                  differing=got.get('differing'), stderr=done.stderr[-300:] if done.returncode else '')
 
 # 5. master-table rows of the frozen conditions
 rows = {}

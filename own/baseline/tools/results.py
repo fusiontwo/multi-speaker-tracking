@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from diarization_score_files import community_score_file, diarizen_score_file, verify_nemo_logged_score
 from diagnostic_results import export as export_diagnostics
-from publish_protocol_audit import build as publish_protocol
+from publish_protocol_audit import build as publish_protocol, dicow_official_evidence
 from master_evaluation import evaluate as master_units, representative_table
 
 BASE=Path(__file__).resolve().parents[1]
@@ -1170,10 +1170,15 @@ def audit_resolved(row, evidence_name):
     score = BASE/'.artifacts/outputs'/(row['evidence'] or '\0')/'score.json'
     scored = json.loads(score.read_bytes()) if row['evidence'] and score.is_file() else {}
     count = scored.get('recordings', scored.get('cuts'))
+    if row['model'] == 'dicow':  # the registered condition's count (dicow_runs.conditions), not the modified-tree folder's (integrity gate 2026-11-30)
+        count = next((c[2] for c in conditions if c[0] == row['dataset']), None)
     for path, name, tool in resolving_evidence(row, evidence_name):
         if not (count and tool and path.is_file() and (BASE/tool).is_file()):
             return False
-        record, side = json.loads(path.read_bytes()), ('b' if name.endswith('-b') else 'a')
+        try:
+            record, side = json.loads(path.read_bytes()), ('b' if name.endswith('-b') else 'a')
+        except ValueError:  # an unreadable resolving record resolves nothing (re-audit P2B-m4)
+            return False
         if not (record.get('passed') is True and record.get('whole_condition') is True and record.get('tool_sha256') == digest(BASE/tool)
                 and record.get('run', record.get('scored_run')) == row['evidence'] and type(n := record.get('recordings')) is int and n > 0
                 and n == record.get('condition_recordings') == count and record.get('installation', side) == side and record.get('n_differing', 0) == 0
@@ -1202,24 +1207,37 @@ for row in rows:
 # process each, tools/dicow_official_full.py), environment A and B values ARE those two official decodes, and the status follows
 # from them alone. The modified-tree values stay in the notes as history and can no longer make a condition PASS; until both
 # official records exist the condition stays PROVISIONAL (loop above), with the official installation-a value noted if present.
+DICOW_COMMIT = json.loads((BASE/'locks/sources.json').read_bytes())['ts-asr']['commit']
 for row in rows:
     if row['model'] != 'dicow' or not row['evidence']:
         continue
     official = {}
     for name in ('dicow-official-full', 'dicow-official-full-b'):
         path = BASE/'evidence/inputs'/f"{name}-{row['evidence']}.json"
-        official[name] = json.loads(path.read_bytes()) if path.is_file() else None
+        try:
+            official[name] = json.loads(path.read_bytes()) if path.is_file() else None
+        except ValueError:  # unreadable: the row cannot be resolved (re-audit P2B-m4)
+            official[name] = None
     history = (f"Modified-tree measurement, history only (not the baseline path): A {row['observed']}, B {row['independent_observed']} "
                f"({row['evidence']}, {row['independent'] or 'no B folder'}).")
-    if audit_resolved(row, 'dicow-official-full'):
-        a, b, t, tol = official['dicow-official-full']['tcpWER_percent'], official['dicow-official-full-b']['tcpWER_percent'], row['published'], row['absolute_tolerance']
-        inside_a, inside_b = abs(a-t) <= tol, abs(b-t) <= tol
+    check = dicow_official_evidence(row['evidence'], DICOW_COMMIT) if audit_resolved(row, 'dicow-official-full') else None
+    if check and check['problems']:  # amendment v3 (re-audit DC-M1/M2): any gap in the official evidence keeps the row from PASS
+        row['status'] = 'PROVISIONAL'
+        row['notes'] = ' '.join(filter(None, (row['notes'], history, 'PROVISIONAL (official evidence incomplete, '
+                                              'tools/publish_protocol_audit.dicow_official_evidence): ' + '; '.join(check['problems'][:4]))))
+    elif check:
+        a, b, t, tol = check['a'], check['b'], row['published'], row['absolute_tolerance']
+        eight = [check['eight_a'], check['eight_b']]
+        inside_a, inside_b, inside_8 = abs(a-t) <= tol, abs(b-t) <= tol, all(abs(v-t) <= tol for v in eight)
         row.update(observed=a, delta=a-t, independent_observed=b, independent_minus_published=b-t, independent_minus_first=b-a,
                    first_within_tolerance=inside_a, independent_within_tolerance=inside_b, independent='dicow-official-full-b-'+row['evidence'],
-                   status='FULLY_REPRODUCED' if inside_a and inside_b else 'INDEPENDENT_MISMATCH' if inside_a else 'SCORE_MISMATCH',
-                   notes=' '.join(filter(None, (f"Official tree, whole condition in one process: installation a {a}, installation b {b} "
-                                                f"(evidence/inputs/dicow-official-full[-b]-{row['evidence']}.json).", history))))
-    else:
+                   status=('FULLY_REPRODUCED' if inside_a and inside_b and inside_8 else 'SCORE_MISMATCH' if inside_a and inside_b
+                           else 'INDEPENDENT_MISMATCH' if inside_a else 'SCORE_MISMATCH'),
+                   notes=' '.join(filter(None, (f"Official tree, whole condition in one process: installation a {a}, installation b {b}; "
+                                                f"under the release's 8-process batching a {eight[0]}, b {eight[1]} "
+                                                f"(evidence/inputs/dicow-official-full[-b]-{row['evidence']}.json, dicow-launcher-batch[-b]-{row['evidence']}.json)"
+                                                + ('' if inside_8 else ': an 8-process value is outside the tolerance') + '.', history))))
+    elif not check:
         first = official['dicow-official-full']
         done_a = bool(first and first.get('passed') is True and first.get('whole_condition') is True)
         row['notes'] = ' '.join(filter(None, (row['notes'], history, f"Official installation a (whole condition, one process): "
@@ -1413,12 +1431,30 @@ if figure_start in updated:
     prefix,figure=updated.split(figure_start)
     _,suffix=figure.split(figure_end)
     updated=prefix+figure_start+'\n'+'\n'.join(table)+'\n'+figure_end+suffix
-write_csv(BASE/'evidence/results.csv', rows)
-write_csv(BASE/'evidence/model-status.csv', summary)
-write_csv(BASE/'evidence/master-evaluation.csv',master)
-publish_protocol(rows,master)
+# All tables or none (2026-11-29): a check failing inside publish_protocol after the first files are written restores every output
+# to its bytes before this run, so a failed build never leaves a partly updated, inconsistent set of tables.
+OUTPUTS = [BASE/p for p in ('evidence/results.csv', 'evidence/model-status.csv', 'evidence/master-evaluation.csv',
+                            'master_evaluation.csv', 'official_protocol_manifest.json', 'root_cause_report.md', 'evidence/diagnostic-results.csv')]
+before_outputs = {p: p.read_bytes() if p.is_file() else None for p in OUTPUTS}
+try:
+    write_csv(BASE/'evidence/results.csv', rows)
+    write_csv(BASE/'evidence/model-status.csv', summary)
+    write_csv(BASE/'evidence/master-evaluation.csv',master)
+    publish_protocol(rows,master)
+    if not args.model or 'phasecoder' in args.model:
+        diagnostic_rows = export_diagnostics(BASE/'evidence')
+except BaseException:
+    for p, data in before_outputs.items():
+        if data is None:
+            p.unlink(missing_ok=True)
+        elif not p.is_file() or p.read_bytes() != data:
+            with NamedTemporaryFile(dir=p.parent, delete=False) as stream:
+                stream.write(data)
+            Path(stream.name).chmod(0o644)
+            Path(stream.name).replace(p)
+    raise
 if updated!=content:
     report.write_text(updated)
 print(len(rows), 'metric rows')
 if not args.model or 'phasecoder' in args.model:
-    print(export_diagnostics(BASE/'evidence'), 'diagnostic metric rows')
+    print(diagnostic_rows, 'diagnostic metric rows')
