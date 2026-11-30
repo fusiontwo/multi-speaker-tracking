@@ -1,0 +1,454 @@
+{
+ "title": "Nemotron 3 Diarization research path facts (PHASE 5 item 5; diagnostics, nothing scored)",
+ "date": "2026-11-30",
+ "registration": "PROTOCOL.md 'Registered 2026-11-30 23:03 KST: PHASE 5' item 5 (commit 8fa6ca4f8)",
+ "sources": {
+  "recipe": "recipes/nemotron.py:57 (fifo, chunk, right, update per latency; spkcache_len=264, chunk_left_context=0)",
+  "card": "models/nemotron/README.md @52a4326 lines 151-159 (latency table and Input Buffer Latency note), 366 ([T, 8] output), 18 (up to eight speakers)",
+  "nemo": "NeMo 9b3fd80: sortformer_modules.py:270-313 streaming_feat_loader, 972-1050 streaming_update (synchronous: \"Should be used for training and evaluation, not for real streaming applications\", :976); sortformer_diar_models.py:879 (peak normalisation only when not streaming), 882-888 (max_batch_dur), 1084-1230 forward_streaming; features.py:454-463 (STFT center=True, constant pad), 648 (pre-emphasis), 702-706 (normalisation: none for \"NA\")",
+  "checkpoint_config": "Nemotron-3-Diarization.nemo model_config.yaml: streaming_mode true, high_resolution true, output_subsampling_factor 1 (10 ms output), max_num_of_spks 8, preprocessor n_fft 512 / window 25 ms (400 samples, hann) / stride 10 ms / normalize NA / dither 1e-5 (training only), encoder 31-layer Transformer, attn_mode full, feature_stacking x8 (80 ms frames), chunk_left_context 0"
+ },
+ "streaming": {
+  "latencies": {
+   "30.4": {
+    "spkcache_len": 264,
+    "fifo_len": 40,
+    "chunk_len": 340,
+    "chunk_right_context": 40,
+    "chunk_left_context": 0,
+    "spkcache_update_period": 300,
+    "frame_s": 0.08,
+    "chunk_s": 27.2,
+    "right_context_s": 3.2,
+    "fifo_s": 3.2,
+    "spkcache_s": 21.12,
+    "input_buffer_latency_s": 30.4,
+    "lookahead_s": {
+     "oldest_frame_of_chunk": 30.4025,
+     "newest_frame_of_chunk": 3.2025,
+     "mean_over_frames": 16.8025
+    },
+    "update_every_s": 27.2,
+    "encoder_input_frames_max": 684,
+    "timing": {
+     "meeting": "IS1009a",
+     "audio_duration_s": 838.9973125,
+     "torch": "2.12.0+cu132",
+     "cuda": "13.2",
+     "gpu": "NVIDIA GeForce RTX 5080",
+     "wall_total_s": 7.216186851999737,
+     "wall_script_s": 3.5114620109998214,
+     "test_batch_wall_s": 2.8686750840006425,
+     "steps": 31,
+     "warmup_steps_excluded": 5,
+     "step_ms": {
+      "first": [
+       2227.8818280010455,
+       13.330449000932276,
+       10.877611000978504,
+       10.72537599975476,
+       11.028340999473585
+      ],
+      "mean": 11.196145461536407,
+      "median": 10.625445500409114,
+      "p90": 11.348587000611587,
+      "p99": 22.97494199956418,
+      "max": 22.97494199956418,
+      "second_half_median": 10.726303500632639
+     },
+     "chunk_duration_s": 27.2,
+     "step_rtf_median": 0.0003906413786915116,
+     "step_rtf_p99": 0.0008446669852780949,
+     "rtf_steps": 0.0030571532814083133,
+     "rtf_test_batch": 0.0034191707664148717,
+     "memory": {
+      "allocated_before_inference_mib": 198.03125,
+      "peak_allocated_before_inference_mib": 580.09521484375,
+      "peak_allocated_inference_mib": 694.12109375,
+      "peak_reserved_inference_mib": 1134.0,
+      "nvidia_smi_process_peak_mib": 1520,
+      "nvidia_smi_samples": 15
+     },
+     "rtfx_steps": 327.1016883848684,
+     "steady_rtf_after_warmup": 0.0004136848880640826,
+     "spikes_over_50ms_after_warmup": [],
+     "spike_note": "isolated stalls, mostly in the first ~1-10 s of audio while the FIFO and speaker cache are still growing (new encoder input shapes); the 0.64 s run also has one at step 1304 (cause not isolated). Each exceeds the chunk duration once; p99 stays below 14 ms after warm-up.",
+     "timing_json_sha256": "83847dd4e0c8809edeee646b9dc5466cb05cbc7366786c4094563ea010ee5482",
+     "paper_rtfx_batch1_eager": 1340
+    }
+   },
+   "1.04": {
+    "spkcache_len": 264,
+    "fifo_len": 264,
+    "chunk_len": 9,
+    "chunk_right_context": 4,
+    "chunk_left_context": 0,
+    "spkcache_update_period": 222,
+    "frame_s": 0.08,
+    "chunk_s": 0.72,
+    "right_context_s": 0.32,
+    "fifo_s": 21.12,
+    "spkcache_s": 21.12,
+    "input_buffer_latency_s": 1.04,
+    "lookahead_s": {
+     "oldest_frame_of_chunk": 1.0425,
+     "newest_frame_of_chunk": 0.3225,
+     "mean_over_frames": 0.6825
+    },
+    "update_every_s": 0.72,
+    "encoder_input_frames_max": 541,
+    "timing": {
+     "meeting": "IS1009a",
+     "audio_duration_s": 838.9973125,
+     "torch": "2.12.0+cu132",
+     "cuda": "13.2",
+     "gpu": "NVIDIA GeForce RTX 5080",
+     "wall_total_s": 20.865763964000507,
+     "wall_script_s": 16.897715746001268,
+     "test_batch_wall_s": 16.244168555000215,
+     "steps": 1166,
+     "warmup_steps_excluded": 5,
+     "step_ms": {
+      "first": [
+       3044.370074001563,
+       12.863699999797973,
+       12.434330999894883,
+       12.072817000444047,
+       11.466157000540989
+      ],
+      "mean": 10.964230602069248,
+      "median": 9.499754998614662,
+      "p90": 12.017815999570303,
+      "p99": 13.962246999653871,
+      "max": 1002.1074449996377,
+      "second_half_median": 8.99577700147347
+     },
+     "chunk_duration_s": 0.72,
+     "step_rtf_median": 0.013194104164742588,
+     "step_rtf_p99": 0.019392009721741488,
+     "rtf_steps": 0.01885903395906842,
+     "rtf_test_batch": 0.01936140713799988,
+     "memory": {
+      "allocated_before_inference_mib": 198.03125,
+      "peak_allocated_before_inference_mib": 580.09521484375,
+      "peak_allocated_inference_mib": 694.12109375,
+      "peak_reserved_inference_mib": 1134.0,
+      "nvidia_smi_process_peak_mib": 1522,
+      "nvidia_smi_samples": 78
+     },
+     "rtfx_steps": 53.024985382093085,
+     "steady_rtf_after_warmup": 0.015237585021480917,
+     "spikes_over_50ms_after_warmup": [
+      [
+       13,
+       1002.1074
+      ]
+     ],
+     "spike_note": "isolated stalls, mostly in the first ~1-10 s of audio while the FIFO and speaker cache are still growing (new encoder input shapes); the 0.64 s run also has one at step 1304 (cause not isolated). Each exceeds the chunk duration once; p99 stays below 14 ms after warm-up.",
+     "timing_json_sha256": "00250562752548602a988adc1f7e4de6d19ddf007e97bf6331df7e181866bc98",
+     "paper_rtfx_batch1_eager": 38
+    }
+   },
+   "0.64": {
+    "spkcache_len": 264,
+    "fifo_len": 264,
+    "chunk_len": 6,
+    "chunk_right_context": 2,
+    "chunk_left_context": 0,
+    "spkcache_update_period": 222,
+    "frame_s": 0.08,
+    "chunk_s": 0.48,
+    "right_context_s": 0.16,
+    "fifo_s": 21.12,
+    "spkcache_s": 21.12,
+    "input_buffer_latency_s": 0.64,
+    "lookahead_s": {
+     "oldest_frame_of_chunk": 0.6425,
+     "newest_frame_of_chunk": 0.1625,
+     "mean_over_frames": 0.4025
+    },
+    "update_every_s": 0.48,
+    "encoder_input_frames_max": 536,
+    "timing": {
+     "meeting": "IS1009a",
+     "audio_duration_s": 838.9973125,
+     "torch": "2.12.0+cu132",
+     "cuda": "13.2",
+     "gpu": "NVIDIA GeForce RTX 5080",
+     "wall_total_s": 25.476528090999636,
+     "wall_script_s": 22.03908302399941,
+     "test_batch_wall_s": 21.437398817999565,
+     "steps": 1748,
+     "warmup_steps_excluded": 5,
+     "step_ms": {
+      "first": [
+       2134.072090999325,
+       875.2548140000727,
+       10.147082999537815,
+       9.753710000950377,
+       9.827596999457455
+      ],
+      "mean": 10.307036625944276,
+      "median": 9.333038000477245,
+      "p90": 10.771968998597004,
+      "p99": 12.496330000431044,
+      "max": 725.2001489996474,
+      "second_half_median": 9.814800500862475
+     },
+     "chunk_duration_s": 0.48,
+     "step_rtf_median": 0.01944382916766093,
+     "step_rtf_p99": 0.02603402083423134,
+     "rtf_steps": 0.025034907527215964,
+     "rtf_test_batch": 0.025551212737644574,
+     "memory": {
+      "allocated_before_inference_mib": 198.03125,
+      "peak_allocated_before_inference_mib": 580.09521484375,
+      "peak_allocated_inference_mib": 694.12109375,
+      "peak_reserved_inference_mib": 1134.0,
+      "nvidia_smi_process_peak_mib": 1522,
+      "nvidia_smi_samples": 101
+     },
+     "rtfx_steps": 39.94422583398318,
+     "steady_rtf_after_warmup": 0.021474085499112484,
+     "spikes_over_50ms_after_warmup": [
+      [
+       20,
+       725.2001
+      ],
+      [
+       21,
+       162.6554
+      ],
+      [
+       1304,
+       354.1976
+      ]
+     ],
+     "spike_note": "isolated stalls, mostly in the first ~1-10 s of audio while the FIFO and speaker cache are still growing (new encoder input shapes); the 0.64 s run also has one at step 1304 (cause not isolated). Each exceeds the chunk duration once; p99 stays below 14 ms after warm-up.",
+     "timing_json_sha256": "8bb3f101c1a1148ea28ca1ae7ca51b91ecfdc0cc07396b3998af890aca1cbb77",
+     "paper_rtfx_batch1_eager": null
+    }
+   },
+   "0.32": {
+    "spkcache_len": 264,
+    "fifo_len": 264,
+    "chunk_len": 3,
+    "chunk_right_context": 1,
+    "chunk_left_context": 0,
+    "spkcache_update_period": 222,
+    "frame_s": 0.08,
+    "chunk_s": 0.24,
+    "right_context_s": 0.08,
+    "fifo_s": 21.12,
+    "spkcache_s": 21.12,
+    "input_buffer_latency_s": 0.32,
+    "lookahead_s": {
+     "oldest_frame_of_chunk": 0.3225,
+     "newest_frame_of_chunk": 0.0825,
+     "mean_over_frames": 0.2025
+    },
+    "update_every_s": 0.24,
+    "encoder_input_frames_max": 532,
+    "timing": {
+     "meeting": "IS1009a",
+     "audio_duration_s": 838.9973125,
+     "torch": "2.12.0+cu132",
+     "cuda": "13.2",
+     "gpu": "NVIDIA GeForce RTX 5080",
+     "wall_total_s": 38.104043534000084,
+     "wall_script_s": 35.073790270000245,
+     "test_batch_wall_s": 34.51272488899849,
+     "steps": 3496,
+     "warmup_steps_excluded": 5,
+     "step_ms": {
+      "first": [
+       832.9040389999136,
+       11.440635000326438,
+       10.387972999524209,
+       9.597910999218584,
+       9.714227999211289
+      ],
+      "mean": 9.47666186708225,
+      "median": 9.142624001469812,
+      "p90": 10.553071999311214,
+      "p99": 11.663601999316597,
+      "max": 170.90060200098378,
+      "second_half_median": 9.001222000733833
+     },
+     "chunk_duration_s": 0.24,
+     "step_rtf_median": 0.03809426667279089,
+     "step_rtf_p99": 0.048598341663819156,
+     "rtf_steps": 0.040473397063452834,
+     "rtf_test_batch": 0.04113567990600505,
+     "memory": {
+      "allocated_before_inference_mib": 198.03125,
+      "peak_allocated_before_inference_mib": 580.09521484375,
+      "peak_allocated_inference_mib": 694.12109375,
+      "peak_reserved_inference_mib": 1134.0,
+      "nvidia_smi_process_peak_mib": 1522,
+      "nvidia_smi_samples": 163
+     },
+     "rtfx_steps": 24.707587515627452,
+     "steady_rtf_after_warmup": 0.03948810013300196,
+     "spikes_over_50ms_after_warmup": [
+      [
+       42,
+       170.9006
+      ]
+     ],
+     "spike_note": "isolated stalls, mostly in the first ~1-10 s of audio while the FIFO and speaker cache are still growing (new encoder input shapes); the 0.64 s run also has one at step 1304 (cause not isolated). Each exceeds the chunk duration once; p99 stays below 14 ms after warm-up.",
+     "timing_json_sha256": "bddf69e2e44a350b677c95fb5388332da7fd035d8b9623f6eb8bb522c3846aa5",
+     "paper_rtfx_batch1_eager": 12.5
+    }
+   }
+  },
+  "definitions": {
+   "input_buffer_latency": "card README.md:159: (CHUNK_LEN + RIGHT_CONTEXT) x 80 ms, excluding compute",
+   "lookahead": "future audio visible to the model for a frame: the rest of its chunk plus the right context, plus 2.5 ms of STFT window overhang (last feature frame centred at boundary-10 ms, hann support +-12.5 ms)",
+   "past_context": "encoder input per step = [speaker cache (<= spkcache_len compressed 80 ms frames selected from all history), FIFO (<= fifo_len most recent frames), chunk, right context]; left context 0 frames; full self-attention over that input only"
+  },
+  "whole_recording_visibility": {
+   "verdict": "No setting lets the model see beyond chunk + right context (+2.5 ms).",
+   "featurizer": "The official evaluation computes the Mel features of each whole (batch-padded) recording once (process_signal), then slices them into chunks. The featurizer is frame-local: pre-emphasis looks 1 sample back, the STFT window spans +-12.5 ms around each 10 ms frame, there is no normalisation (normalize NA -> features.py:702-706 no-op), and the batch peak normalisation is skipped in streaming mode (sortformer_diar_models.py:879). Masking beyond each recording's length uses pad_value. Each frame's features are therefore identical to a chunk-wise causal front end with 12.5 ms look-ahead; dither is training-only.",
+   "max_batch_dur": "Only changes how that frame-local feature computation is split along the batch axis (sortformer_diar_models.py:882-888); measured bitwise neutral (4-meeting test cu13; full-condition features cu12; NOTSOFAR-1 SC card command cu13).",
+   "batch_padding": "Recordings in a batch are padded to the longest; streaming_update and the cache operate per batch row (no cross-row reduction), so no information crosses recordings. Batch composition still changes outputs numerically (e.g. ES2004a: 4,448 decision frames between a 4- and a 16-meeting batch, evidence/inputs/nemotron-batching-equivalence-subset4.json), consistent with shape-dependent bf16 GEMM kernels; a single stream (batch 1) is therefore not bit-identical to the batched card evaluation.",
+   "evaluation_mode": "The card evaluation uses the synchronous batched path (async_streaming=false), which the code labels for evaluation, not real streaming; for one stream both paths have the same causal structure."
+  }
+ },
+ "max_speakers": {
+  "value": 8,
+  "sources": [
+   "card README.md:18 \"handles up to eight speakers\"",
+   "card README.md:366 output [T, 8]",
+   "checkpoint model_config.yaml max_num_of_spks 8, sortformer_modules num_spks 8",
+   "every stored predictions.pt has 8 speaker columns (num_speakers 8 in its metadata)",
+   "paper 2611.12246v1: training mixtures 1-8 speakers"
+  ],
+  "note": "A recording with more than 8 speakers cannot be fully represented (e.g. DIHARD III 9-speaker files)."
+ },
+ "card_command_memory": {
+  "definition": "Card command = default max_batch_dur 36000 with batch_size 32 (one batch per condition); peak = feature-extraction stage (STFT of the largest card sub-batch); the streaming stage afterwards needs about 5.6 GiB at batch 16 (control-default memory.json).",
+  "per_condition_gib": {
+   "AMI SDM": {
+    "card_sub_batches": [
+     [
+      0,
+      12
+     ],
+     [
+      12,
+      16
+     ]
+    ],
+    "allocated_peak": 21.444,
+    "source": "evidence/inputs/nemotron-full-batch-features-nemo-official-cu13-sdm-30.4-cu12.json (unified memory, cu12)"
+   },
+   "AMI MHM": {
+    "card_sub_batches": [
+     [
+      0,
+      12
+     ],
+     [
+      12,
+      16
+     ]
+    ],
+    "allocated_peak": 21.444,
+    "source": "...-ihm-30.4-cu12.json"
+   },
+   "AliMeeting Far": {
+    "card_sub_batches": [
+     [
+      0,
+      17
+     ],
+     [
+      17,
+      20
+     ]
+    ],
+    "allocated_peak": 21.061,
+    "source": "...-ali-far-30.4-cu12.json"
+   },
+   "AliMeeting Near": {
+    "card_sub_batches": [
+     [
+      0,
+      17
+     ],
+     [
+      17,
+      20
+     ]
+    ],
+    "allocated_peak": 21.053,
+    "source": "...-ali-near-30.4-cu12.json"
+   },
+   "NOTSOFAR-1 SC": {
+    "card_sub_batches": "never split (<= 32 x 479 s)",
+    "allocated_peak": 9.068,
+    "reserved_peak": 9.756,
+    "source": "outputs/nemo-card-card-default-cu1{2,3}-nsf-sc-*/memory.json (whole card command, default allocator, all four latencies)"
+   },
+   "NOTSOFAR-1 MHM": {
+    "allocated_peak": null,
+    "note": "not measured; same 160 session durations as SC, so the same ~9.1 GiB is expected"
+   }
+  },
+  "oom_records": [
+   "logs/nemo-official-cu13-sdm-30.4-literal.log (2026-11-28 16:42 and 16:50): \"Tried to allocate 6.80 GiB ... this process has 8.40 GiB memory in use ... 7.88 GiB is allocated by PyTorch\" (complex STFT of the first 12-meeting sub-batch; a second 6.80 GiB magnitude tensor follows while the first is alive: 7.88 + 6.80 + 6.80 = 21.5 GiB, matching the measured 21.44)",
+   "logs/nemotron-sdm.log (2026-11-25 22:34): same 6.80 GiB request at 7.88 GiB allocated"
+  ],
+  "non_pytorch_context_gib": "about 0.29 (8.40 in use - 7.88 allocated - 0.23 reserved-unallocated, OOM record)",
+  "device_need_estimate_gib": {
+   "ami": {
+    "low": 21.7,
+    "high": 22.5
+   },
+   "alimeeting": {
+    "low": 21.4,
+    "high": 22.1
+   },
+   "notsofar": {
+    "low": 9.4,
+    "high": 10.1
+   },
+   "basis": "allocated peak + 0.29 GiB context + 0 to 0.7 GiB allocator slack (reserved - allocated seen on NOTSOFAR-1 SC: 0.69)"
+  },
+  "this_gpu": {
+   "name": "RTX 5080 16 GB",
+   "exposed_gib": 15.44,
+   "desktop_gib": 0.75
+  },
+  "hardware_verdict": {
+   "headless_16gb": "NO for AMI SDM/MHM and AliMeeting Far/Near: even with the desktop gone (~15.44 + 0.75 = ~16.2 GiB) the need is ~21.4-22.5 GiB. NOTSOFAR-1 already runs as is.",
+   "gpu_24gb": "Expected YES for every condition, with a thin margin on AMI: a 24 GB card exposes about 23.5 GiB to PyTorch (this 16 GB card exposes 15.44 of 15.92 GiB). AMI needs ~21.7-22.5 GiB, so ~1.0-1.8 GiB is left headless and ~0.3-1.0 GiB with a 0.75 GiB desktop; AliMeeting ~0.4 GiB more room. Headless and PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True would be the safe setting. Not tested; no other machine used.",
+   "larger": "Any 32/40/48/80 GB GPU runs it with wide margin."
+  }
+ },
+ "alimeeting_channel": {
+  "verdict": "NOT OFFICIAL: no NVIDIA source names the AliMeeting far-field channel or a beamformed/averaged signal; channel index 0 is our convention (tools/verify_alimeeting.py writes block[:,0] of Test_Ali_far/audio_dir/*.wav).",
+  "searched": [
+   "NeMo 9b3fd80 tree + git history: only examples/speaker_tasks/diarization/README.md (v2.1 results \"AliMeeting Test (far)\", no input definition); no AliMeeting data-preparation code",
+   "card-time NeMo snapshots 058046ec and 079e4877: same README mention only",
+   "card @52a4326 (README, diarization_evaluation.md, ASR_INTEGRATION_GUIDE.md, explainability.md) and all 38 card revisions (docs/nemo-weights-history): \"AliMeeting Test Far ... Meetings, far-field conditions\" (unlike AMI SDM / NOTSOFAR SC, not called single-channel); model input \"16 kHz, single-channel\"",
+   "HF discussions copies (docs/nemo-mhm-release/hf_discussions): no AliMeeting mention",
+   "Nemotron paper 2611.12246v1 (docs/nemotron.pdf sha256 6359e960...): \"AliMeeting [20] near and far microphones (20 recordings, 2-4 speakers)\"; no channel, beamforming or averaging",
+   "Streaming Sortformer paper 2507.18446v1: AliMeeting near and far used for training only; no channel statement; evaluation DIHARD III, CALLHOME Part2, CH109",
+   "Sortformer paper 2409.06656: no AliMeeting",
+   "nvidia/diar_streaming_sortformer_4spk-v2.1 card: AliMeeting Test near/far results, no channel statement",
+   "Forced-alignment paper 2507.09226v2 (reference labels named by the card): first array channel stated only for AMI-SDM; AliMeeting far-field input not described"
+  ],
+  "consistency": "channel-0 Track B DER vs card: 30.4 s 10.473/10.485 vs 10.47; 1.04 s 10.821/10.838 vs 10.80; 0.64 s 11.020/11.039 vs 11.03; 0.32 s 11.639/11.628 vs 11.60 (A/B) - consistent, not proof."
+ },
+ "timing_protocol": {
+  "scope": "Diagnostic only (registered \"nothing scored or recorded as a result\"). One AMI SDM meeting (IS1009a, 839.0 s), batch 1, installation A (env/nemotron-official-cu13), official e2e_diarize_speech.py run in-process via runpy with the recipe arguments plus no_der=true; both GPU leases held (flock large-gpu.lock + dicow-second-gpu.lock).",
+  "instrumentation": "class-level wrapper on SortformerEncLabelModel.forward_streaming_step with torch.cuda.synchronize() before/after (synchronized wall time per step); first 5 steps excluded as warm-up; wrapper on test_batch for inference wall time and torch peak memory; nvidia-smi process memory sampled every 0.2 s. No file of the official tree changed.",
+  "scripts": [
+   "audit/nemotron-research-path-20261130/scripts/single_stream_timing.py",
+   "audit/nemotron-research-path-20261130/scripts/run_timing_queue.sh"
+  ],
+  "log": "audit/nemotron-research-path-20261130/out/gpu-timing.log"
+ }
+}

@@ -1,0 +1,254 @@
+Seed set to 42
+[NeMo W 2026-11-30 23:19:37 nemo_logging:365] /home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/lib/python3.13/site-packages/hydra/_internal/hydra.py:119: UserWarning: Future Hydra versions will no longer change working directory at job runtime by default.
+    See https://hydra.cc/docs/1.2/upgrades/1.1_to_1.2/changes_to_job_working_dir/ for more information.
+      ret = run_job(
+    
+[NeMo W 2026-11-30 23:19:37 modelPT:192] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-11-30 23:19:37 modelPT:199] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-11-30 23:19:37 modelPT:206] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-11-30 23:19:37 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-11-30 23:19:38 save_restore_connector:309] Model SortformerEncLabelModel was successfully restored from /home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo.
+[NeMo W 2026-11-30 23:19:38 nemo_logging:365] /home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/lib/python3.13/site-packages/lightning/fabric/connector.py:571: `precision=bf16` is supported for historical reasons but its usage is discouraged. Please set your precision to bf16-mixed instead!
+    
+Using bfloat16 Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+[NeMo I 2026-11-30 23:19:38 speaker_utils:92] Number of files to diarize: 1
+[NeMo I 2026-11-30 23:19:38 dataloader:628] We will be using a Lhotse DataLoader.
+[NeMo W 2026-11-30 23:19:38 dataloader:1334] The following configuration keys are ignored by Lhotse dataloader: subsampling_factor,soft_targets,session_len_sec,num_spks
+[NeMo I 2026-11-30 23:19:38 dataloader:1057] Creating a Lhotse DynamicCutSampler (bucketing is disabled, max_batch_duration=100000.0 max_batch_size=32)
+[NeMo I 2026-11-30 23:19:38 vad_utils:90] No postprocessing YAML file has been provided. Default postprocessing configurations will be applied.
+No saved prediction tensors found. Running inference on the dataset...
+0it [00:00, ?it/s]
+Streaming Steps:   0%|          | 0/1748 [00:00<?, ?it/s][A[NeMo W 2026-11-30 23:19:39 nemo_logging:365] /home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/lib/python3.13/site-packages/triton/language/core.py:2284: UserWarning: tl.make_block_ptr is deprecated. Use TensorDescriptor or tl.make_tensor_descriptor instead.
+      warn("tl.make_block_ptr is deprecated. Use TensorDescriptor or tl.make_tensor_descriptor instead.")
+    
+
+Streaming Steps:   0%|          | 1/1748 [00:02<1:02:08,  2.13s/it][A
+Streaming Steps:   0%|          | 2/1748 [00:03<40:33,  1.39s/it]  [A
+Streaming Steps:   1%|          | 13/1748 [00:03<04:11,  6.90it/s][A
+Streaming Steps:   1%|          | 21/1748 [00:03<03:32,  8.14it/s][A
+Streaming Steps:   1%|▏         | 25/1748 [00:04<02:58,  9.64it/s][A
+Streaming Steps:   2%|▏         | 36/1748 [00:04<01:36, 17.70it/s][A
+Streaming Steps:   3%|▎         | 47/1748 [00:04<01:02, 27.00it/s][A
+Streaming Steps:   3%|▎         | 57/1748 [00:04<00:46, 36.21it/s][A
+Streaming Steps:   4%|▍         | 67/1748 [00:04<00:36, 45.78it/s][A
+Streaming Steps:   4%|▍         | 78/1748 [00:04<00:29, 56.59it/s][A
+Streaming Steps:   5%|▌         | 88/1748 [00:04<00:25, 64.39it/s][A
+Streaming Steps:   6%|▌         | 99/1748 [00:04<00:22, 74.47it/s][A
+Streaming Steps:   6%|▋         | 111/1748 [00:04<00:19, 83.96it/s][A
+Streaming Steps:   7%|▋         | 122/1748 [00:05<00:18, 89.62it/s][A
+Streaming Steps:   8%|▊         | 134/1748 [00:05<00:16, 96.24it/s][A
+Streaming Steps:   8%|▊         | 146/1748 [00:05<00:15, 101.20it/s][A
+Streaming Steps:   9%|▉         | 158/1748 [00:05<00:15, 104.33it/s][A
+Streaming Steps:  10%|▉         | 169/1748 [00:05<00:14, 105.76it/s][A
+Streaming Steps:  10%|█         | 180/1748 [00:05<00:14, 106.83it/s][A
+Streaming Steps:  11%|█         | 192/1748 [00:05<00:14, 108.36it/s][A
+Streaming Steps:  12%|█▏        | 204/1748 [00:05<00:14, 109.56it/s][A
+Streaming Steps:  12%|█▏        | 216/1748 [00:05<00:13, 110.20it/s][A
+Streaming Steps:  13%|█▎        | 228/1748 [00:05<00:13, 111.36it/s][A
+Streaming Steps:  14%|█▎        | 240/1748 [00:06<00:13, 111.66it/s][A
+Streaming Steps:  14%|█▍        | 252/1748 [00:06<00:13, 111.70it/s][A
+Streaming Steps:  15%|█▌        | 264/1748 [00:06<00:13, 112.27it/s][A
+Streaming Steps:  16%|█▌        | 276/1748 [00:06<00:13, 112.25it/s][A
+Streaming Steps:  16%|█▋        | 288/1748 [00:06<00:13, 112.18it/s][A
+Streaming Steps:  17%|█▋        | 300/1748 [00:06<00:12, 112.55it/s][A
+Streaming Steps:  18%|█▊        | 312/1748 [00:06<00:12, 112.40it/s][A
+Streaming Steps:  19%|█▊        | 324/1748 [00:06<00:12, 111.05it/s][A
+Streaming Steps:  19%|█▉        | 336/1748 [00:06<00:12, 111.17it/s][A
+Streaming Steps:  20%|█▉        | 348/1748 [00:07<00:12, 110.51it/s][A
+Streaming Steps:  21%|██        | 360/1748 [00:07<00:12, 110.06it/s][A
+Streaming Steps:  21%|██▏       | 372/1748 [00:07<00:12, 110.54it/s][A
+Streaming Steps:  22%|██▏       | 384/1748 [00:07<00:12, 110.75it/s][A
+Streaming Steps:  23%|██▎       | 396/1748 [00:07<00:12, 111.16it/s][A
+Streaming Steps:  23%|██▎       | 408/1748 [00:07<00:12, 111.61it/s][A
+Streaming Steps:  24%|██▍       | 420/1748 [00:07<00:11, 111.31it/s][A
+Streaming Steps:  25%|██▍       | 432/1748 [00:07<00:11, 111.08it/s][A
+Streaming Steps:  25%|██▌       | 444/1748 [00:07<00:11, 111.67it/s][A
+Streaming Steps:  26%|██▌       | 456/1748 [00:08<00:11, 111.80it/s][A
+Streaming Steps:  27%|██▋       | 468/1748 [00:08<00:11, 112.11it/s][A
+Streaming Steps:  27%|██▋       | 480/1748 [00:08<00:11, 112.35it/s][A
+Streaming Steps:  28%|██▊       | 492/1748 [00:08<00:11, 112.59it/s][A
+Streaming Steps:  29%|██▉       | 504/1748 [00:08<00:11, 110.83it/s][A
+Streaming Steps:  30%|██▉       | 516/1748 [00:08<00:11, 111.11it/s][A
+Streaming Steps:  30%|███       | 528/1748 [00:08<00:11, 110.90it/s][A
+Streaming Steps:  31%|███       | 540/1748 [00:08<00:10, 110.55it/s][A
+Streaming Steps:  32%|███▏      | 552/1748 [00:08<00:11, 107.60it/s][A
+Streaming Steps:  32%|███▏      | 564/1748 [00:09<00:10, 108.53it/s][A
+Streaming Steps:  33%|███▎      | 576/1748 [00:09<00:10, 109.49it/s][A
+Streaming Steps:  34%|███▎      | 588/1748 [00:09<00:10, 110.12it/s][A
+Streaming Steps:  34%|███▍      | 600/1748 [00:09<00:10, 110.59it/s][A
+Streaming Steps:  35%|███▌      | 612/1748 [00:09<00:10, 110.64it/s][A
+Streaming Steps:  36%|███▌      | 624/1748 [00:09<00:10, 110.79it/s][A
+Streaming Steps:  36%|███▋      | 636/1748 [00:09<00:10, 110.14it/s][A
+Streaming Steps:  37%|███▋      | 648/1748 [00:09<00:10, 103.35it/s][A
+Streaming Steps:  38%|███▊      | 659/1748 [00:09<00:11, 96.95it/s] [A
+Streaming Steps:  38%|███▊      | 671/1748 [00:10<00:10, 100.84it/s][A
+Streaming Steps:  39%|███▉      | 682/1748 [00:10<00:10, 103.00it/s][A
+Streaming Steps:  40%|███▉      | 694/1748 [00:10<00:10, 105.27it/s][A
+Streaming Steps:  40%|████      | 705/1748 [00:10<00:10, 103.59it/s][A
+Streaming Steps:  41%|████      | 716/1748 [00:10<00:10, 102.74it/s][A
+Streaming Steps:  42%|████▏     | 727/1748 [00:10<00:10, 98.93it/s] [A
+Streaming Steps:  42%|████▏     | 737/1748 [00:10<00:10, 96.78it/s][A
+Streaming Steps:  43%|████▎     | 747/1748 [00:10<00:10, 95.84it/s][A
+Streaming Steps:  43%|████▎     | 757/1748 [00:10<00:10, 95.41it/s][A
+Streaming Steps:  44%|████▍     | 767/1748 [00:11<00:10, 96.66it/s][A
+Streaming Steps:  45%|████▍     | 778/1748 [00:11<00:09, 99.90it/s][A
+Streaming Steps:  45%|████▌     | 789/1748 [00:11<00:09, 96.94it/s][A
+Streaming Steps:  46%|████▌     | 799/1748 [00:11<00:09, 96.02it/s][A
+Streaming Steps:  46%|████▋     | 809/1748 [00:11<00:09, 95.16it/s][A
+Streaming Steps:  47%|████▋     | 820/1748 [00:11<00:09, 97.11it/s][A
+Streaming Steps:  48%|████▊     | 831/1748 [00:11<00:09, 97.99it/s][A
+Streaming Steps:  48%|████▊     | 842/1748 [00:11<00:09, 99.22it/s][A
+Streaming Steps:  49%|████▊     | 852/1748 [00:11<00:09, 98.69it/s][A
+Streaming Steps:  49%|████▉     | 862/1748 [00:11<00:08, 98.68it/s][A
+Streaming Steps:  50%|████▉     | 873/1748 [00:12<00:08, 99.80it/s][A
+Streaming Steps:  51%|█████     | 884/1748 [00:12<00:08, 100.84it/s][A
+Streaming Steps:  51%|█████     | 895/1748 [00:12<00:08, 100.49it/s][A
+Streaming Steps:  52%|█████▏    | 906/1748 [00:12<00:08, 99.87it/s] [A
+Streaming Steps:  52%|█████▏    | 916/1748 [00:12<00:08, 99.17it/s][A
+Streaming Steps:  53%|█████▎    | 927/1748 [00:12<00:08, 100.32it/s][A
+Streaming Steps:  54%|█████▎    | 938/1748 [00:12<00:08, 100.37it/s][A
+Streaming Steps:  54%|█████▍    | 949/1748 [00:12<00:07, 100.34it/s][A
+Streaming Steps:  55%|█████▍    | 960/1748 [00:12<00:07, 99.72it/s] [A
+Streaming Steps:  55%|█████▌    | 970/1748 [00:13<00:07, 99.66it/s][A
+Streaming Steps:  56%|█████▌    | 981/1748 [00:13<00:07, 100.27it/s][A
+Streaming Steps:  57%|█████▋    | 992/1748 [00:13<00:07, 100.42it/s][A
+Streaming Steps:  57%|█████▋    | 1003/1748 [00:13<00:07, 100.04it/s][A
+Streaming Steps:  58%|█████▊    | 1014/1748 [00:13<00:07, 99.18it/s] [A
+Streaming Steps:  59%|█████▊    | 1024/1748 [00:13<00:07, 98.70it/s][A
+Streaming Steps:  59%|█████▉    | 1035/1748 [00:13<00:07, 99.32it/s][A
+Streaming Steps:  60%|█████▉    | 1046/1748 [00:13<00:07, 99.68it/s][A
+Streaming Steps:  60%|██████    | 1056/1748 [00:13<00:06, 99.67it/s][A
+Streaming Steps:  61%|██████    | 1066/1748 [00:14<00:06, 98.57it/s][A
+Streaming Steps:  62%|██████▏   | 1076/1748 [00:14<00:06, 98.76it/s][A
+Streaming Steps:  62%|██████▏   | 1087/1748 [00:14<00:06, 99.55it/s][A
+Streaming Steps:  63%|██████▎   | 1098/1748 [00:14<00:06, 100.71it/s][A
+Streaming Steps:  63%|██████▎   | 1109/1748 [00:14<00:06, 100.38it/s][A
+Streaming Steps:  64%|██████▍   | 1120/1748 [00:14<00:06, 100.15it/s][A
+Streaming Steps:  65%|██████▍   | 1131/1748 [00:14<00:06, 99.92it/s] [A
+Streaming Steps:  65%|██████▌   | 1142/1748 [00:14<00:06, 100.70it/s][A
+Streaming Steps:  66%|██████▌   | 1153/1748 [00:14<00:05, 101.17it/s][A
+Streaming Steps:  67%|██████▋   | 1164/1748 [00:15<00:05, 100.58it/s][A
+Streaming Steps:  67%|██████▋   | 1175/1748 [00:15<00:05, 99.76it/s] [A
+Streaming Steps:  68%|██████▊   | 1186/1748 [00:15<00:05, 100.00it/s][A
+Streaming Steps:  68%|██████▊   | 1197/1748 [00:15<00:05, 100.55it/s][A
+Streaming Steps:  69%|██████▉   | 1208/1748 [00:15<00:05, 100.94it/s][A
+Streaming Steps:  70%|██████▉   | 1219/1748 [00:15<00:05, 100.89it/s][A
+Streaming Steps:  70%|███████   | 1230/1748 [00:15<00:05, 100.43it/s][A
+Streaming Steps:  71%|███████   | 1241/1748 [00:15<00:05, 99.87it/s] [A
+Streaming Steps:  72%|███████▏  | 1252/1748 [00:15<00:04, 99.86it/s][A
+Streaming Steps:  72%|███████▏  | 1263/1748 [00:15<00:04, 101.02it/s][A
+Streaming Steps:  73%|███████▎  | 1274/1748 [00:16<00:04, 101.32it/s][A
+Streaming Steps:  74%|███████▎  | 1285/1748 [00:16<00:04, 100.72it/s][A
+Streaming Steps:  74%|███████▍  | 1296/1748 [00:16<00:04, 100.15it/s][A
+Streaming Steps:  75%|███████▍  | 1307/1748 [00:16<00:08, 51.55it/s] [A
+Streaming Steps:  75%|███████▌  | 1318/1748 [00:16<00:07, 60.48it/s][A
+Streaming Steps:  76%|███████▌  | 1328/1748 [00:16<00:06, 67.79it/s][A
+Streaming Steps:  77%|███████▋  | 1339/1748 [00:17<00:05, 75.46it/s][A
+Streaming Steps:  77%|███████▋  | 1350/1748 [00:17<00:04, 82.24it/s][A
+Streaming Steps:  78%|███████▊  | 1361/1748 [00:17<00:04, 87.84it/s][A
+Streaming Steps:  78%|███████▊  | 1371/1748 [00:17<00:04, 90.90it/s][A
+Streaming Steps:  79%|███████▉  | 1382/1748 [00:17<00:03, 93.72it/s][A
+Streaming Steps:  80%|███████▉  | 1393/1748 [00:17<00:03, 96.18it/s][A
+Streaming Steps:  80%|████████  | 1404/1748 [00:17<00:03, 98.33it/s][A
+Streaming Steps:  81%|████████  | 1415/1748 [00:17<00:03, 99.34it/s][A
+Streaming Steps:  82%|████████▏ | 1426/1748 [00:17<00:03, 99.44it/s][A
+Streaming Steps:  82%|████████▏ | 1437/1748 [00:18<00:03, 98.86it/s][A
+Streaming Steps:  83%|████████▎ | 1448/1748 [00:18<00:03, 99.79it/s][A
+Streaming Steps:  83%|████████▎ | 1459/1748 [00:18<00:02, 100.43it/s][A
+Streaming Steps:  84%|████████▍ | 1470/1748 [00:18<00:02, 100.81it/s][A
+Streaming Steps:  85%|████████▍ | 1481/1748 [00:18<00:02, 100.32it/s][A
+Streaming Steps:  85%|████████▌ | 1492/1748 [00:18<00:02, 100.26it/s][A
+Streaming Steps:  86%|████████▌ | 1503/1748 [00:18<00:02, 100.12it/s][A
+Streaming Steps:  87%|████████▋ | 1514/1748 [00:18<00:02, 101.16it/s][A
+Streaming Steps:  87%|████████▋ | 1525/1748 [00:18<00:02, 101.61it/s][A
+Streaming Steps:  88%|████████▊ | 1536/1748 [00:19<00:02, 101.12it/s][A
+Streaming Steps:  89%|████████▊ | 1547/1748 [00:19<00:02, 100.20it/s][A
+Streaming Steps:  89%|████████▉ | 1558/1748 [00:19<00:01, 100.43it/s][A
+Streaming Steps:  90%|████████▉ | 1569/1748 [00:19<00:01, 100.74it/s][A
+Streaming Steps:  90%|█████████ | 1580/1748 [00:19<00:01, 101.04it/s][A
+Streaming Steps:  91%|█████████ | 1591/1748 [00:19<00:01, 101.19it/s][A
+Streaming Steps:  92%|█████████▏| 1602/1748 [00:19<00:01, 100.60it/s][A
+Streaming Steps:  92%|█████████▏| 1613/1748 [00:19<00:01, 99.37it/s] [A
+Streaming Steps:  93%|█████████▎| 1623/1748 [00:19<00:01, 99.26it/s][A
+Streaming Steps:  93%|█████████▎| 1634/1748 [00:20<00:01, 100.48it/s][A
+Streaming Steps:  94%|█████████▍| 1645/1748 [00:20<00:01, 100.86it/s][A
+Streaming Steps:  95%|█████████▍| 1656/1748 [00:20<00:00, 100.76it/s][A
+Streaming Steps:  95%|█████████▌| 1667/1748 [00:20<00:00, 100.32it/s][A
+Streaming Steps:  96%|█████████▌| 1678/1748 [00:20<00:00, 99.94it/s] [A
+Streaming Steps:  97%|█████████▋| 1689/1748 [00:20<00:00, 100.14it/s][A
+Streaming Steps:  97%|█████████▋| 1700/1748 [00:20<00:00, 100.45it/s][A
+Streaming Steps:  98%|█████████▊| 1711/1748 [00:20<00:00, 100.76it/s][A
+Streaming Steps:  99%|█████████▊| 1722/1748 [00:20<00:00, 99.72it/s] [A
+Streaming Steps:  99%|█████████▉| 1732/1748 [00:20<00:00, 98.68it/s][A
+Streaming Steps: 100%|█████████▉| 1742/1748 [00:21<00:00, 98.83it/s][AStreaming Steps: 100%|██████████| 1748/1748 [00:21<00:00, 82.62it/s]
+[NeMo I 2026-11-30 23:19:59 sortformer_diar_models:1591] Prediction and target frame counts differ (83899 vs 83900). Truncating both to 83899 frames.
+[NeMo I 2026-11-30 23:19:59 sortformer_diar_models:2012] batch 0: f1_acc=0.9196837544441223, precision=0.9289935827255249, recall=0.9105595350265503
+[NeMo I 2026-11-30 23:19:59 sortformer_diar_models:2017] batch 0: f1_acc_ats=0.7807092666625977, precision_ats=0.7886123657226562, recall_ats=0.7729638814926147
+1it [00:21, 21.44s/it]1it [00:21, 21.44s/it]
+[NeMo I 2026-11-30 23:19:59 sortformer_diar_models:2058] Batch F1Acc. MEAN: 0.9196837544441223
+[NeMo I 2026-11-30 23:19:59 sortformer_diar_models:2059] Batch Precision MEAN: 0.9289935827255249
+[NeMo I 2026-11-30 23:19:59 sortformer_diar_models:2060] Batch Recall MEAN: 0.9105595350265503
+[NeMo I 2026-11-30 23:19:59 sortformer_diar_models:2061] Batch ATS F1Acc. MEAN: 0.7807092666625977
+Inference profile: audio=839.00s, model_forward=21.331s (RTF=0.025424, 39.33x realtime), preprocessor=0.167s (0.78%, RTF=0.000199), main_inference=21.164s (99.22%, RTF=0.025225), calls=1
+Streaming step profile: total=21.020s, calls=1748, per_call=12.025ms
+  pre_encode: total=0.170s, step=0.81%, calls=1748, per_call=0.097ms
+  state_concat: total=0.035s, step=0.17%, calls=1748, per_call=0.020ms
+  frontend_encoder: total=19.874s, step=94.55%, calls=1748, per_call=11.370ms
+  forward_infer: total=0.528s, step=2.51%, calls=1748, per_call=0.302ms
+  prediction_mask: total=0.069s, step=0.33%, calls=1748, per_call=0.039ms
+  state_update: total=0.099s, step=0.47%, calls=1748, per_call=0.056ms
+  downsample_preds: total=0.034s, step=0.16%, calls=1748, per_call=0.019ms
+  other: total=0.212s, step=1.01%
+  cache_compress (inside state_update): total=0.038s, state_update=38.25%, calls=46, per_call=0.821ms
+Prediction tensors saved to /home/yereum/proj/multi-speaker/own/baseline/audit/nemotron-research-path-20261130/out/timing-0.64/predictions.pt
+TIMING {"meeting": "IS1009a", "audio_duration_s": 838.9973125, "latency": "0.64", "settings": {"spkcache_len": 264, "fifo_len": 264, "chunk_len": 6, "chunk_right_context": 2, "chunk_left_context": 0, "spkcache_update_period": 222, "batch": 1, "precision": "bf16", "max_batch_dur": "3000.0 (inactive: one recording)"}, "torch": "2.12.0+cu132", "cuda": "13.2", "gpu": "NVIDIA GeForce RTX 5080", "wall_total_s": 25.476528090999636, "wall_script_s": 22.03908302399941, "test_batch_wall_s": 21.437398817999565, "steps": 1748, "warmup_steps_excluded": 5, "step_ms": {"first": [2134.072090999325, 875.2548140000727, 10.147082999537815, 9.753710000950377, 9.827596999457455], "mean": 10.307036625944276, "median": 9.333038000477245, "p90": 10.771968998597004, "p99": 12.496330000431044, "max": 725.2001489996474, "second_half_median": 9.814800500862475}, "step_sum_s": 21.004220134020215, "step_sum_after_warmup_s": 17.965164839020872, "chunk_duration_s": 0.48, "step_rtf_median": 0.01944382916766093, "step_rtf_p99": 0.02603402083423134, "rtf_steps": 0.025034907527215964, "rtf_test_batch": 0.025551212737644574, "memory": {"allocated_before_inference_mib": 198.03125, "peak_allocated_before_inference_mib": 580.09521484375, "peak_allocated_inference_mib": 694.12109375, "peak_reserved_inference_mib": 1134.0, "nvidia_smi_process_peak_mib": 1522, "nvidia_smi_samples": 101}}
