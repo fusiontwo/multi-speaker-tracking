@@ -1,0 +1,2921 @@
+{
+ "meta": {
+  "title": "Research-benchmark facts for eight speech models (PHASE 4 item 5), from existing records only",
+  "registration": {
+   "value": "PROTOCOL.md \"Registered 2026-11-30 22:15 KST: PHASE 4\", item 5 (commit 45328c10d)",
+   "sources": [
+    "PROTOCOL.md:1083",
+    "PROTOCOL.md:1116-1119"
+   ]
+  },
+  "created": "2026-11-30 (KST)",
+  "method": [
+   "Read-only: no model run, no GPU use, no package file changed; only this JSON and .artifacts/outputs/research-benchmark-facts-20261130/TABLE.md were written.",
+   "tools/reproduce.py --show was NOT executed: the script runs tools/status_levels.py at import (tools/reproduce.py:184), which rewrites evidence/status-levels*.csv (tools/status_levels.py:124-136). The --show content (source, checkpoint, environments, commands) was read from tools/reproduce.py and the lock files instead (tools/reproduce.py:325-343).",
+   "RTF = time / audio duration. Audio durations were summed from the input headers or lhotse cut manifests the runs read (AMI SDM 16 x Array1-01 = 32624.30 s; AMI IHM-mix 32623.9 s; AliMeeting Test far = 38795.47 s; NOTSOFAR-1 eval SC = 60001.45 s; MSDWild few.val = 35468.58 s; VoxConverse test = 156730.11 s; LibriSpeechMix test-clean 1/2/3 = 19452.48 / 31392.77 / 42514.94 s). The timing scope of every RTF is stated next to it; different scopes are not comparable.",
+   "Peak VRAM from the resource sampler is the board-level nvidia-smi memory.used, sampled every ~15 s (peaks between samples can be missed), with gpu_pids showing a single compute process in every window quoted; the idle board with no compute process reads 491 MiB (resource-sampler-20261129.csv:140). Allocator peaks (torch.cuda.max_memory_allocated) are quoted only where a run recorded them.",
+   "The sampler covers 2026-11-29 12:25:24 to 2026-11-30 19:43:42 only (resource-sampler-20261129.csv:2 and last line); runs outside that window have no VRAM sample.",
+   "SPATEX, LS-EEND and PhaseCoder PHASE 4 measurements running now (.artifacts/outputs/spatex-research-20261130, lseend-research-20261130, phasecoder-validity-20261130) were not read or used."
+  ],
+  "hardware": {
+   "gpu": {
+    "value": "NVIDIA GeForce RTX 5080, 16 GB (total_memory 16573923328 bytes; 15.44 GiB usable to PyTorch)",
+    "sources": [
+     ".artifacts/outputs/community-benchmark-sdm/Evalsdm.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:10",
+     ".artifacts/outputs/community-benchmark-sdm/Evalsdm.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:18",
+     ".artifacts/outputs/nemo-card-control-default-cu13-sdm-30.4/memory.json:10"
+    ]
+   },
+   "cpu": {
+    "value": "AMD Ryzen 7 9800X3D, 8 cores / 16 threads",
+    "sources": [
+     "lscpu on 2026-11-30 (not a run record; thread counts of individual CPU runs are given where recorded)"
+    ]
+   }
+  },
+  "task_groups": {
+   "value": {
+    "diarization": [
+     "Community-1",
+     "DiariZen s80-md / s80-md-v2",
+     "Nemotron-3-Diarization",
+     "LS-EEND"
+    ],
+    "speaker-attributed / target-speaker ASR": [
+     "DiCoW v3.3",
+     "Dixtral"
+    ],
+    "target speech extraction": [
+     "SPATEX"
+    ],
+    "localization": [
+     "PhaseCoder 6M encoder"
+    ]
+   },
+   "sources": [
+    "PROTOCOL.md:1118"
+   ],
+   "note": "Tasks are never compared on one metric; a common-dataset protocol is registered separately."
+  },
+  "labels": {
+   "value": "Three separate labels per model: STRICT OFFICIAL REPRODUCTION, VERIFIED OFFICIAL IMPLEMENTATION (Track B), RESEARCH BENCHMARK READY. RESEARCH BENCHMARK READY has not been decided for any model yet (RESEARCH_BASELINE_STATUS.md does not exist at the time of writing).",
+   "sources": [
+    "PROTOCOL.md:1087-1089"
+   ]
+  }
+ },
+ "models": [
+  {
+   "model": "pyannote Community-1",
+   "task": "speaker diarization",
+   "identity": {
+    "name": {
+     "value": "pyannote/speaker-diarization-community-1 (pyannote.audio SpeakerDiarization pipeline, VBx clustering)",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:31",
+      ".artifacts/models/community/config.yaml:4-7"
+     ]
+    },
+    "checkpoints": {
+     "value": [
+      {
+       "repo": "pyannote/speaker-diarization-community-1",
+       "revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee"
+      },
+      {
+       "file": "segmentation/pytorch_model.bin",
+       "sha256": "7ad24338d844fb95985486eb1a464e32d229f6d7a03c9abe60f978bacf3f816e"
+      },
+      {
+       "file": "embedding/pytorch_model.bin",
+       "sha256": "6f10ff60898a1d185fa22e1d11e0bfa8a92efec811f11bca48cb8cafebefd929"
+      },
+      {
+       "file": "plda/plda.npz",
+       "sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255"
+      },
+      {
+       "file": "plda/xvec_transform.npz",
+       "sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f"
+      }
+     ],
+     "sources": [
+      "locks/hub.json:2-4",
+      "locks/hub.json:40",
+      "locks/hub.json:21",
+      "locks/hub.json:30",
+      "locks/hub.json:35"
+     ]
+    },
+    "repository": {
+     "value": {
+      "url": "https://github.com/pyannote/pyannote-audio.git",
+      "commit": "a1ed3bb0440d33d18622e1cb6b138431cfaf4f7a",
+      "tag": "4.0.0",
+      "modified": false
+     },
+     "sources": [
+      "locks/sources.json:22-25",
+      "research_baseline/BASELINE_CARDS.md:31"
+     ]
+    }
+   },
+   "execution": {
+    "environments": {
+     "value": {
+      "A": "community",
+      "B": "community-independent",
+      "stack": "torch 2.8.0+cu128, pyannote-audio 4.0.0"
+     },
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:31-32",
+      "locks/environments/community.txt:77",
+      "locks/environments/community.txt:102"
+     ]
+    },
+    "rerun": {
+     "value": [
+      "python3 tools/reproduce.py community   # both installations, approved scope plus history corpora",
+      "python3 tools/reproduce.py --baselines   # reuse verification of every READY model",
+      "python3 tools/reproduce.py --baselines --fresh-sample   # new inference on one recording per corpus"
+     ],
+     "sources": [
+      "tools/reproduce.py:1-7",
+      "research_baseline/OPEN_MODELS.md:10"
+     ]
+    },
+    "commands_as_shown": {
+     "value": [
+      "env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 python3 tools/run_community_benchmark.py sdm ihm aishell4 voxconverse msdwild ramc [--independent]",
+      "env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 .artifacts/env/community/bin/python recipes/community_benchmark.py alimeeting .artifacts/outputs/community-benchmark-alimeeting-channel1 --alimeeting-channel 1 --device cuda   (under flock large-gpu.lock)",
+      "env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 .artifacts/env/community/bin/python recipes/community_benchmark.py ava .artifacts/outputs/community-benchmark-ava-excerpts --ava-excerpts --device cuda",
+      "per corpus (as stored): .artifacts/env/community/bin/python recipes/community_benchmark.py <sdm|ihm|aishell4|voxconverse> .artifacts/outputs/community-benchmark-<corpus>"
+     ],
+     "sources": [
+      "tools/reproduce.py:41",
+      "tools/reproduce.py:121-129",
+      "research_baseline/BASELINES_FROZEN.json:49",
+      ".artifacts/outputs/community-benchmark-sdm/command.json:1-6"
+     ]
+    }
+   },
+   "input": {
+    "format": {
+     "value": "mono 16 kHz waveform; multichannel input is downmixed by averaging and other rates are resampled on load",
+     "sources": [
+      ".artifacts/models/community/README.md:40-43"
+     ]
+    },
+    "as_evaluated": {
+     "value": "one channel per recording: AMI SDM Array1-01 (16 kHz, 16-bit, mono WAV), AMI IHM headset mix, AISHELL-4 channel 0, AliMeeting channel 1, VoxConverse publisher audio, AVA-AVD container-timestamp excerpts",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:36-40",
+      "research_baseline/BASELINE_CARDS.md:61-62",
+      "header read of .artifacts/data/ami/sdm/EN2002a.Array1-01.wav (1 ch, 16000 Hz, 16 bit)"
+     ]
+    },
+    "geometry_or_direction": {
+     "value": "none",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:61-62"
+     ]
+    }
+   },
+   "output": {
+    "value": "speaker diarization (pyannote Annotation) written as one RTTM per recording (<run>/Eval<corpus>.SpeakerDiarization.Benchmark.test/rttm/<uri>.rttm); scored as DER, collar 0, overlap scored, by the official benchmark",
+    "sources": [
+     "evidence/inputs/fresh-sample-check-20261129-1301.json:21",
+     "research_baseline/BASELINE_CARDS.md:33-34"
+    ]
+   },
+   "processing_mode": {
+    "value": "offline: the whole recording is seen before output; no latency setting",
+    "sources": [
+     "research_baseline/BASELINE_CARDS.md:61"
+    ]
+   },
+   "limits": {
+    "speakers": {
+     "value": "number of speakers estimated by VBx clustering; config.yaml sets no maximum (num_speakers / min_speakers / max_speakers exist as options but are not used)",
+     "sources": [
+      ".artifacts/models/community/config.yaml:7",
+      ".artifacts/models/community/README.md:139-150",
+      "recipes/community_benchmark.py:255"
+     ]
+    },
+    "local_window": {
+     "value": "not recorded in the package (the segmentation window length and per-chunk / per-frame speaker limits are stored inside segmentation/pytorch_model.bin, which no record reads)",
+     "sources": [
+      ".artifacts/models/community/config.yaml:1-21"
+     ]
+    }
+   },
+   "oracle_information": {
+    "value": "none: num_speakers=\"auto\"; no oracle segments or VAD. Scoring only uses the official UEMs (e.g. AMI only_words UEMs) on the reference side.",
+    "sources": [
+     "recipes/community_benchmark.py:255",
+     "recipes/community_benchmark.py:47",
+     "research_baseline/BASELINE_CARDS.md:62"
+    ]
+   },
+   "speed": {
+    "hardware": "RTX 5080 (GPU); official pyannote benchmark timer (total_processing_time; seconds_per_hour / 3600 = RTF), model loading excluded",
+    "per_condition": {
+     "value": [
+      {
+       "condition": "AMI SDM",
+       "A": {
+        "total_processing_time_s": 1810.4,
+        "rtf": 0.0555,
+        "source": ".artifacts/outputs/community-benchmark-sdm/Evalsdm.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       },
+       "B": {
+        "total_processing_time_s": 1851.4,
+        "rtf": 0.0567,
+        "source": ".artifacts/outputs/community-benchmark-independent-sdm/Evalsdm.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       }
+      },
+      {
+       "condition": "AMI IHM (headset mix)",
+       "A": {
+        "total_processing_time_s": 1783.7,
+        "rtf": 0.0547,
+        "source": ".artifacts/outputs/community-benchmark-ihm/Evalihm.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       },
+       "B": {
+        "total_processing_time_s": 1971.5,
+        "rtf": 0.0604,
+        "source": ".artifacts/outputs/community-benchmark-independent-ihm/Evalihm.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       }
+      },
+      {
+       "condition": "AliMeeting test, channel 1",
+       "A": {
+        "total_processing_time_s": 4276.6,
+        "rtf": 0.1102,
+        "source": ".artifacts/outputs/community-benchmark-alimeeting-channel1/Evalalimeeting.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       },
+       "B": {
+        "total_processing_time_s": 4406.9,
+        "rtf": 0.1136,
+        "source": ".artifacts/outputs/community-benchmark-independent-alimeeting-channel1/Evalalimeeting.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       }
+      },
+      {
+       "condition": "AISHELL-4 test, channel 0",
+       "A": {
+        "total_processing_time_s": 14433.4,
+        "rtf": 0.3151,
+        "source": ".artifacts/outputs/community-benchmark-aishell4/Evalaishell4.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       },
+       "B": {
+        "total_processing_time_s": 2124.7,
+        "rtf": 0.0464,
+        "source": ".artifacts/outputs/community-benchmark-independent-aishell4/Evalaishell4.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       }
+      },
+      {
+       "condition": "VoxConverse test",
+       "A": {
+        "total_processing_time_s": 3370.1,
+        "rtf": 0.0215,
+        "source": ".artifacts/outputs/community-benchmark-voxconverse/Evalvoxconverse.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       },
+       "B": {
+        "total_processing_time_s": 2160.2,
+        "rtf": 0.0138,
+        "source": ".artifacts/outputs/community-benchmark-independent-voxconverse/Evalvoxconverse.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       }
+      },
+      {
+       "condition": "AVA-AVD excerpts",
+       "A": {
+        "total_processing_time_s": 391.8,
+        "rtf": 0.0242,
+        "source": ".artifacts/outputs/community-benchmark-ava-excerpts/Evalava.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       },
+       "B": {
+        "total_processing_time_s": 396.2,
+        "rtf": 0.0245,
+        "source": ".artifacts/outputs/community-benchmark-independent-ava-excerpts/Evalava.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+       }
+      }
+     ],
+     "sources": [
+      "per-row yml file:line listed in each entry"
+     ]
+    },
+    "representative": {
+     "value": "AMI SDM RTF 0.0555 (A) / 0.0567 (B); AMI IHM 0.0547 / 0.0604; AVA-AVD 0.0242 / 0.0245",
+     "sources": [
+      ".artifacts/outputs/community-benchmark-sdm/Evalsdm.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22",
+      ".artifacts/outputs/community-benchmark-independent-sdm/Evalsdm.SpeakerDiarization.Benchmark.test.NVIDIA-GeForce-RTX-5080.yml:20-22"
+     ]
+    },
+    "caveats": {
+     "value": "GPU sharing during these runs was not controlled (\"about 3.5 min per AliMeeting meeting next to another job\"); AISHELL-4 A switched transport mid-run and VoxConverse B is stitched from CPU attempts and a GPU run, so those two timings are not representative. CPU: about 55 min per AliMeeting meeting.",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:50-52",
+      "research_baseline/BASELINE_CARDS.md:62-63"
+     ]
+    }
+   },
+   "memory": {
+    "peak_vram": {
+     "value": "board 3,195-3,197 MiB (single compute process) during the 2026-11-29 13:01-13:10 fresh-sample re-inference of one recording per corpus (sdm EN2002a, ihm IS1009a, aishell4, alimeeting, voxconverse, ava); idle board 491 MiB",
+     "sources": [
+      ".artifacts/logs/resource-sampler-20261129.csv:145-179",
+      ".artifacts/logs/resource-sampler-20261129.csv:179",
+      ".artifacts/logs/resource-sampler-20261129.csv:140",
+      "evidence/inputs/fresh-sample-check-20261129-1301.json"
+     ]
+    },
+    "allocator_peak": {
+     "value": "not measured",
+     "sources": [
+      "no record"
+     ]
+    }
+   },
+   "status": {
+    "strict": {
+     "value": "BASELINE READY, 6 Strict PASS (A = B, DER %): AMI SDM 19.909, AMI IHM 17.049, VoxConverse 11.143 (card 19.9 / 17.0 / 11.2); AISHELL-4 11.691 (channel 0), AliMeeting 20.321 (channel 1), AVA-AVD 44.611 (excerpts)",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:7",
+      "research_baseline/BASELINE_CARDS.md:35-40",
+      "evidence/status-levels-by-model.csv:2"
+     ]
+    },
+    "audit": {
+     "value": "independent re-audit VERIFIED 6/6; new inference from an empty folder byte-identical on one recording per corpus",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:45-48",
+      "research_baseline/BASELINE_CARDS.md:57-59"
+     ]
+    },
+    "usable_scope": {
+     "value": "offline, single channel per recording as listed, speaker count estimated, no oracle: AMI SDM / IHM, AISHELL-4 ch0, AliMeeting ch1, VoxConverse v0.3, AVA-AVD excerpts",
+     "sources": [
+      "research_baseline/approved_scope.json:5-11",
+      "research_baseline/BASELINE_CARDS.md:61-62"
+     ]
+    },
+    "limitations": {
+     "value": [
+      "AISHELL-4 channel, AliMeeting channel and AVA-AVD excerpt definition were changed after a failing score (post hoc, identified by the authors' published posteriors; disclosed)",
+      "RAMC withdrawn (PROTOCOL_UNVERIFIED); MSDWild not passing (23.416 vs 22.8); Ego4D awaits the licence",
+      "AISHELL-4 A switched to channel-0 WAVs mid-run (samples identical); VoxConverse B stitched; AliMeeting reference = DiariZen recipe RTTM (third-party conversion)"
+     ],
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:38-44",
+      "research_baseline/BASELINE_CARDS.md:49-54"
+     ]
+    }
+   },
+   "not_measured": [
+    "allocator peak VRAM and VRAM on full-length conditions (only the one-recording fresh sample was sampled); measure with torch.cuda.max_memory_allocated around recipes/community_benchmark.py on one full condition (e.g. AMI SDM) with the GPU otherwise idle",
+    "segmentation local-window limits (read the specifications stored in segmentation/pytorch_model.bin)",
+    "RTF with the GPU guaranteed idle (the stored timers did not control sharing)"
+   ]
+  },
+  {
+   "model": "DiariZen (WavLM-Large s80-md and s80-md-v2)",
+   "task": "speaker diarization",
+   "identity": {
+    "name": {
+     "value": "DiariZen WavLM-Large pruned (s80) md, two released checkpoints approved together",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:66-68"
+     ]
+    },
+    "checkpoints": {
+     "value": [
+      {
+       "repo": "BUT-FIT/diarizen-wavlm-large-s80-md",
+       "revision": "6285693ddd5b38e8229acb93f864f3d04a82bee1",
+       "file": "pytorch_model.bin",
+       "sha256": "0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675"
+      },
+      {
+       "repo": "BUT-FIT/diarizen-wavlm-large-s80-md-v2",
+       "revision": "027b3e221b9d81dce2be794084f1dbd3ba2da403",
+       "file": "pytorch_model.bin",
+       "sha256": "689a10f0cbde6345b4bf9b1670cf3196488634b34e5b07bea0fe40d508e1196b"
+      },
+      {
+       "repo": "pyannote/wespeaker-voxceleb-resnet34-LM",
+       "revision": "837717ddb9ff5507820346191109dc79c958d614",
+       "file": "pytorch_model.bin",
+       "sha256": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56",
+       "role": "speaker embedding for clustering"
+      }
+     ],
+     "sources": [
+      "locks/hub.json:44-46",
+      "locks/hub.json:81",
+      "locks/hub.json:85-87",
+      "locks/hub.json:122",
+      "locks/hub.json:126-128",
+      "locks/hub.json:141"
+     ]
+    },
+    "repository": {
+     "value": {
+      "url": "https://github.com/BUTSpeechFIT/DiariZen.git",
+      "commit": "844f5555b0a98acd0931511fc641a8c5b8ba92c7",
+      "modified": false
+     },
+     "sources": [
+      "locks/sources.json:27-30",
+      "research_baseline/BASELINE_CARDS.md:67"
+     ]
+    }
+   },
+   "execution": {
+    "environments": {
+     "value": {
+      "A": "diarizen-gpu",
+      "B": "diarizen-independent",
+      "stack": "torch 2.8.0, Python 3.12 (release pins torch 2.1.1 / Python 3.10, which has no sm_120 kernels; hardware-forced)"
+     },
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:68",
+      "research_baseline/BASELINE_CARDS.md:82-84",
+      "locks/environments/diarizen-gpu.txt:109"
+     ]
+    },
+    "rerun": {
+     "value": [
+      "python3 tools/reproduce.py diarizen --setting   # approved scope, batch 32, both installations",
+      "python3 tools/reproduce.py --baselines"
+     ],
+     "sources": [
+      "tools/reproduce.py:180",
+      "research_baseline/OPEN_MODELS.md:10"
+     ]
+    },
+    "commands_as_shown": {
+     "value": [
+      "flock .artifacts/large-gpu.lock flock .artifacts/dicow-second-gpu.lock env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True .artifacts/env/diarizen-gpu/bin/python recipes/ami.py <diarizen|diarizen-v2> <sdm|alimeeting|nsf|msdwild|voxconverse> .artifacts/outputs/<model>-b32-<corpus> --resume   (B: env diarizen-independent, folder <model>-independent-b32-<corpus>)"
+     ],
+     "sources": [
+      "tools/reproduce.py:50-58",
+      "tools/reproduce.py:91-101",
+      "research_baseline/BASELINES_FROZEN.json:375"
+     ]
+    }
+   },
+   "input": {
+    "format": {
+     "value": "single channel, 16 kHz, 16-bit (selected_channel = 0 in config.toml)",
+     "sources": [
+      ".artifacts/models/diarizen/config.toml:16",
+      ".artifacts/models/diarizen-v2/config.toml:18",
+      "header reads of every input listed by recipes/ami.py: all 16000 Hz, 1 channel, 16 bit"
+     ]
+    },
+    "as_evaluated": {
+     "value": "AMI SDM Array1-01; AliMeeting Test far channel-0 FLAC; NOTSOFAR-1 eval single-channel; MSDWild few.val; VoxConverse v0.3 test",
+     "sources": [
+      "recipes/ami.py:108-125",
+      "recipes/ami.py:126-135",
+      "recipes/ami.py:178-183"
+     ]
+    },
+    "geometry_or_direction": {
+     "value": "none",
+     "sources": [
+      "recipes/ami.py:205-216"
+     ]
+    }
+   },
+   "output": {
+    "value": "one RTTM per recording; scored with dscore, collar 0, no UEM (the release scores only AMI / AliMeeting / AISHELL-4; the same setting is applied to the other corpora)",
+    "sources": [
+     "recipes/ami.py:216-222",
+     "research_baseline/BASELINE_CARDS.md:69-70",
+     "research_baseline/BASELINE_CARDS.md:90-92"
+    ]
+   },
+   "processing_mode": {
+    "value": "offline: 16 s sliding windows (seg_duration 16, segmentation_step 0.1), median filtering, then VBx clustering over the whole recording",
+    "sources": [
+     ".artifacts/models/diarizen/config.toml:18-22",
+     ".artifacts/models/diarizen/config.toml:24-33",
+     "research_baseline/BASELINE_CARDS.md:96"
+    ]
+   },
+   "limits": {
+    "local_window": {
+     "value": "s80-md: up to 2 overlapping speakers per local window; s80-md-v2: up to 4 (max_speakers_per_chunk 4, max_speakers_per_frame 4); window 16 s",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:96",
+      ".artifacts/models/diarizen-v2/config.toml:13-15",
+      ".artifacts/models/diarizen/config.toml:13"
+     ]
+    },
+    "speakers": {
+     "value": "VBx clustering min_speakers 1, max_speakers 20 per recording",
+     "sources": [
+      ".artifacts/models/diarizen/config.toml:26-27",
+      ".artifacts/models/diarizen-v2/config.toml:28-29"
+     ]
+    },
+    "memory": {
+     "value": "the release batch 32 needs the 16 GB GPU alone and PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True (otherwise CUDA OOM on AMI)",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:96-97",
+      "PROTOCOL.md:663-668"
+     ]
+    }
+   },
+   "oracle_information": {
+    "value": "none (speaker count estimated by clustering; no oracle segments or VAD)",
+    "sources": [
+     ".artifacts/models/diarizen/config.toml:24-27",
+     "research_baseline/BASELINE_CARDS.md:96"
+    ]
+   },
+   "speed": {
+    "hardware": "RTX 5080 alone (both GPU leases), batch 32, expandable_segments; timer = pipeline call per recording (model loading excluded)",
+    "timer_source": {
+     "value": "time.monotonic() around the pipeline call",
+     "sources": [
+      "recipes/ami.py:205",
+      "recipes/ami.py:228"
+     ]
+    },
+    "per_run": {
+     "value": [
+      {
+       "run": "diarizen-b32-sdm",
+       "recordings": 16,
+       "inference_s": 863.2,
+       "audio_s": 32624.3,
+       "rtf": 0.02646,
+       "source": ".artifacts/outputs/diarizen-b32-sdm/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-independent-b32-sdm",
+       "recordings": 16,
+       "inference_s": 850.8,
+       "audio_s": 32624.3,
+       "rtf": 0.02608,
+       "source": ".artifacts/outputs/diarizen-independent-b32-sdm/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-v2-b32-sdm",
+       "recordings": 16,
+       "inference_s": 843.8,
+       "audio_s": 32624.3,
+       "rtf": 0.02586,
+       "source": ".artifacts/outputs/diarizen-v2-b32-sdm/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-v2-independent-b32-sdm",
+       "recordings": 16,
+       "inference_s": 843.7,
+       "audio_s": 32624.3,
+       "rtf": 0.02586,
+       "source": ".artifacts/outputs/diarizen-v2-independent-b32-sdm/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-b32-alimeeting",
+       "recordings": 20,
+       "inference_s": 1011.6,
+       "audio_s": 38795.47,
+       "rtf": 0.02608,
+       "source": ".artifacts/outputs/diarizen-b32-alimeeting/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-independent-b32-alimeeting",
+       "recordings": 20,
+       "inference_s": 1002.6,
+       "audio_s": 38795.47,
+       "rtf": 0.02584,
+       "source": ".artifacts/outputs/diarizen-independent-b32-alimeeting/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-v2-b32-alimeeting",
+       "recordings": 20,
+       "inference_s": 1001.0,
+       "audio_s": 38795.47,
+       "rtf": 0.0258,
+       "source": ".artifacts/outputs/diarizen-v2-b32-alimeeting/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-v2-independent-b32-alimeeting",
+       "recordings": 20,
+       "inference_s": 1000.9,
+       "audio_s": 38795.47,
+       "rtf": 0.0258,
+       "source": ".artifacts/outputs/diarizen-v2-independent-b32-alimeeting/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-b32-nsf",
+       "recordings": 160,
+       "inference_s": 1501.8,
+       "audio_s": 60001.45,
+       "rtf": 0.02503,
+       "source": ".artifacts/outputs/diarizen-b32-nsf/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-independent-b32-nsf",
+       "recordings": 160,
+       "inference_s": 1511.1,
+       "audio_s": 60001.45,
+       "rtf": 0.02518,
+       "source": ".artifacts/outputs/diarizen-independent-b32-nsf/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-v2-b32-nsf",
+       "recordings": 160,
+       "inference_s": 1504.2,
+       "audio_s": 60001.45,
+       "rtf": 0.02507,
+       "source": ".artifacts/outputs/diarizen-v2-b32-nsf/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-v2-independent-b32-nsf",
+       "recordings": 160,
+       "inference_s": 1509.5,
+       "audio_s": 60001.45,
+       "rtf": 0.02516,
+       "source": ".artifacts/outputs/diarizen-v2-independent-b32-nsf/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-b32-msdwild",
+       "recordings": 490,
+       "inference_s": 759.6,
+       "audio_s": 35468.58,
+       "rtf": 0.02142,
+       "source": ".artifacts/outputs/diarizen-b32-msdwild/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-independent-b32-msdwild",
+       "recordings": 490,
+       "inference_s": 759.0,
+       "audio_s": 35468.58,
+       "rtf": 0.0214,
+       "source": ".artifacts/outputs/diarizen-independent-b32-msdwild/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-v2-b32-msdwild",
+       "recordings": 490,
+       "inference_s": 760.4,
+       "audio_s": 35468.58,
+       "rtf": 0.02144,
+       "source": ".artifacts/outputs/diarizen-v2-b32-msdwild/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-v2-independent-b32-msdwild",
+       "recordings": 490,
+       "inference_s": 760.4,
+       "audio_s": 35468.58,
+       "rtf": 0.02144,
+       "source": ".artifacts/outputs/diarizen-v2-independent-b32-msdwild/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-b32-voxconverse",
+       "recordings": 232,
+       "inference_s": 4003.1,
+       "audio_s": 156730.11,
+       "rtf": 0.02554,
+       "source": ".artifacts/outputs/diarizen-b32-voxconverse/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-independent-b32-voxconverse",
+       "recordings": 232,
+       "inference_s": 4003.9,
+       "audio_s": 156730.11,
+       "rtf": 0.02555,
+       "source": ".artifacts/outputs/diarizen-independent-b32-voxconverse/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-v2-b32-voxconverse",
+       "recordings": 232,
+       "inference_s": 4005.3,
+       "audio_s": 156730.11,
+       "rtf": 0.02556,
+       "source": ".artifacts/outputs/diarizen-v2-b32-voxconverse/recordings.json (\"seconds\" per recording, summed)"
+      },
+      {
+       "run": "diarizen-v2-independent-b32-voxconverse",
+       "recordings": 232,
+       "inference_s": 4067.0,
+       "audio_s": 156730.11,
+       "rtf": 0.02595,
+       "source": ".artifacts/outputs/diarizen-v2-independent-b32-voxconverse/recordings.json (\"seconds\" per recording, summed)"
+      }
+     ],
+     "sources": [
+      "per-run recordings.json listed in each entry; audio durations from input headers"
+     ]
+    },
+    "summary": {
+     "value": "RTF 0.0214-0.0265 over all 20 approved runs (both checkpoints, both installations); AMI SDM s80-md 863.2 s / 32624.3 s = 0.0265 (A), v2 843.8 s = 0.0259",
+     "sources": [
+      ".artifacts/outputs/diarizen-b32-sdm/recordings.json",
+      ".artifacts/outputs/diarizen-v2-b32-sdm/recordings.json"
+     ]
+    }
+   },
+   "memory": {
+    "peak_vram": {
+     "value": "board 13,749 MiB during the fresh-sample re-inference (AMI SDM EN2002b, s80-md then v2, 2026-11-29 13:10:41-13:12:19); board 14,011-14,052 MiB during the full v2 VoxConverse run of installation B (single process 17856, sampled 12:25:24-12:59:55); card: about 13.5 GB with expandable_segments",
+     "sources": [
+      ".artifacts/logs/resource-sampler-20261129.csv:182-188",
+      ".artifacts/logs/resource-sampler-20261129.csv:184",
+      ".artifacts/logs/resource-sampler-20261129.csv:2-139",
+      ".artifacts/logs/resource-sampler-20261129.csv:95",
+      "research_baseline/BASELINE_CARDS.md:97"
+     ]
+    },
+    "allocator_peak": {
+     "value": "not measured",
+     "sources": [
+      "no record"
+     ]
+    }
+   },
+   "status": {
+    "strict": {
+     "value": "BASELINE READY, 10 Strict PASS, A = B byte-identical RTTMs (DER %): s80-md AMI SDM 13.987, AliMeeting 12.485, NOTSOFAR-1 SC 17.888, MSDWild few.val 15.580, VoxConverse 9.187 (paper 14.0 / 12.5 / 17.9 / 15.6 / 9.2); v2 13.921 / 10.745 / 16.728 / 15.749 / 9.162 (paper 13.9 / 10.8 / 16.7 / 15.8 / 9.1)",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:9",
+      "research_baseline/BASELINE_CARDS.md:71-75",
+      "evidence/status-levels-by-model.csv:5"
+     ]
+    },
+    "audit": {
+     "value": "independent re-audit VERIFIED 10/10; fresh-sample RTTMs byte-identical (AMI SDM EN2002b, both checkpoints)",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:76-79"
+     ]
+    },
+    "usable_scope": {
+     "value": "offline, single channel, AMI SDM, AliMeeting far ch0, NOTSOFAR-1 SC, MSDWild few.val, VoxConverse v0.3",
+     "sources": [
+      "research_baseline/approved_scope.json:22-57",
+      "research_baseline/BASELINE_CARDS.md:96"
+     ]
+    },
+    "limitations": {
+     "value": [
+      "environment torch 2.8 / Python 3.12 instead of the release pins; equivalence shown on CPU samples only",
+      "NOTSOFAR-1 reference chosen after the raw-annotation score was known (CHiME-8 normalised challenge reference; post hoc, accepted on a score-independent basis)",
+      "NOTSOFAR-1 / MSDWild / VoxConverse scoring is our extension of the release recipe; MSDWild v2 PASS depends on scoring without UEM (15.694 with a whole-recording UEM)",
+      "withdrawn: v2 AISHELL-4 INVALID, s80 AISHELL-4 MISMATCH, RAMC PROTOCOL_UNVERIFIED, DIHARD3 licensed"
+     ],
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:80-95",
+      "research_baseline/BASELINE_CARDS.md:98-102"
+     ]
+    }
+   },
+   "not_measured": [
+    "allocator peak VRAM (torch.cuda.max_memory_allocated) of the batch-32 pipeline; measure on one AMI SDM recording with recipes/ami.py under both leases"
+   ]
+  },
+  {
+   "model": "Nemotron-3-Diarization",
+   "task": "streaming speaker diarization",
+   "identity": {
+    "name": {
+     "value": "nvidia/Nemotron-3-Diarization (Streaming Sortformer with arrival-order speaker cache and FIFO; 100M parameters)",
+     "sources": [
+      ".artifacts/models/nemotron/README.md:18-20",
+      ".artifacts/models/nemotron/README.md:346"
+     ]
+    },
+    "checkpoints": {
+     "value": [
+      {
+       "repo": "nvidia/Nemotron-3-Diarization",
+       "revision": "52a432672732425e4c19765b9fec9b5810e6f4ba",
+       "file": "Nemotron-3-Diarization.nemo",
+       "sha256": "867c53f552998f772e5b5e5c082962ae85ee7ca5669c2bc17d7f615133d4e96d"
+      }
+     ],
+     "sources": [
+      "locks/hub.json:232-234",
+      "locks/hub.json:243",
+      "audit/trackb-review-nemotron-20261130/VERDICT.json:19"
+     ]
+    },
+    "repository": {
+     "value": {
+      "url": "https://github.com/NVIDIA-NeMo/Speech",
+      "commit": "9b3fd8024303b2605990f4d07b86a43c204e32bb",
+      "program": "examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+      "modified": false
+     },
+     "sources": [
+      "locks/sources.json:77-80",
+      "audit/trackb-review-nemotron-20261130/VERDICT.json:9"
+     ]
+    }
+   },
+   "execution": {
+    "environments": {
+     "value": {
+      "A (primary research path)": "env/nemotron-official-cu13: torch 2.12.0+cu132, nemo-toolkit 3.1.0+9b3fd80, Python 3.13 (the release's recommended stack)",
+      "B (repeatability)": "env/nemotron-official-cu12: torch 2.11.0+cu129"
+     },
+     "sources": [
+      "PROTOCOL.md:1090-1093",
+      "locks/environments/nemotron-official-cu13.txt:64",
+      "locks/environments/nemotron-official-cu13.txt:145",
+      "locks/environments/nemotron-official-cu12.txt:145"
+     ]
+    },
+    "rerun": {
+     "value": [
+      "python3 -u tools/run_nemo_latencies.py <sdm|ali-far> --latencies <30.4|1.04|0.64|0.32> --stack cu13   # A",
+      "python3 -u tools/run_nemo_latencies.py <sdm|ali-far> --latencies <...> --stack cu12   # B, run directly (tools/reproduce.py nemotron skips B when A is outside the tolerance)"
+     ],
+     "sources": [
+      "research_baseline/OPEN_MODELS.md:55-59",
+      "PROTOCOL.md:1092-1093",
+      "PROTOCOL.md:1073-1074"
+     ]
+    },
+    "official_command": {
+     "value": "<env>/bin/python e2e_diarize_speech.py model_path=.artifacts/models/nemotron/Nemotron-3-Diarization.nemo dataset_manifest=<run>/audio.jsonl batch_size=32 collar=0 ignore_overlap=false precision=bf16 compile_encoder=false max_batch_dur=3000.0 chunk_left_context=0 spkcache_len=264 chunk_len=<340|9|6|3> chunk_right_context=<40|4|2|1> fifo_len=<40|264> spkcache_update_period=<300|222> out_rttm_dir=<run>/rttm out_preds_tensors=<run>/predictions.pt; scorer recipes/nemo_score.py (collar 0, overlap included, whole recording)",
+     "sources": [
+      ".artifacts/outputs/nemo-official-cu13-sdm-0.32/command.json:1-20",
+      "recipes/nemotron.py:55-62",
+      "tools/run_nemo_latencies.py:64-69",
+      "research_baseline/OPEN_MODELS.md:57-59"
+     ]
+    }
+   },
+   "input": {
+    "format": {
+     "value": "16 kHz single-channel waveform (wav, flac, opus, mp3), converted to 10 ms mel features; maximum duration not limited with chunked inference",
+     "sources": [
+      ".artifacts/models/nemotron/README.md:352-357"
+     ]
+    },
+    "as_evaluated": {
+     "value": "AMI Test SDM = <meeting>.Array1-01.wav (16 kHz, 16-bit, mono; 16 meetings); AliMeeting Test_Ali_far = channel 0 of the 8-channel array, lossless 16-bit mono FLAC (20 meetings; judgment-dependent: the card names no channel)",
+     "sources": [
+      "audit/trackb-review-nemotron-20261130/VERDICT.json:26",
+      "PROTOCOL.md:1093-1095",
+      ".artifacts/outputs/nemo-official-cu13-sdm-0.32/audio.jsonl:1",
+      "file(1) on the AliMeeting far FLAC: 16 bit, mono, 16 kHz"
+     ]
+    },
+    "geometry_or_direction": {
+     "value": "none",
+     "sources": [
+      ".artifacts/models/nemotron/README.md:354"
+     ]
+    }
+   },
+   "output": {
+    "value": "per-speaker activity probabilities, tensor [T, 8] at 10 ms frames (predictions.pt, e.g. [1, 297225, 8] for the padded AMI batch), binarised (onset/offset 0.5) into one RTTM per recording; DER, speaker-count accuracy (SCA) and count MAE",
+    "sources": [
+     ".artifacts/models/nemotron/README.md:362-366",
+     "audit/trackb-review-nemotron-20261130/out/predictions_A_cu13.json:11",
+     ".artifacts/logs/nemo-official-cu13-sdm-0.32.log:3225",
+     "audit/trackb-review-nemotron-20261130/VERDICT.json:29-31"
+    ]
+   },
+   "processing_mode": {
+    "value": "streaming (chunked, arrival-order speaker cache + FIFO; predictions record streaming_mode true). Input buffer latency = (chunk_len + right_context) x 80 ms: 30.4 s (offline-style: spkcache 264, fifo 40, chunk 340, right 40, update 300), 1.04 s (264/264/9/4/222), 0.64 s (264/264/6/2/222), 0.32 s (264/264/3/1/222); compute time not included in that latency. The evaluation streams all recordings of a test set as one batch (batch_size 32).",
+    "sources": [
+     ".artifacts/models/nemotron/README.md:20-22",
+     ".artifacts/models/nemotron/README.md:151-159",
+     "recipes/nemotron.py:55",
+     "audit/trackb-review-nemotron-20261130/out/predictions_A_cu13.json:15"
+    ]
+   },
+   "limits": {
+    "speakers": {
+     "value": "up to 8 speakers (8 output tracks, arrival-ordered)",
+     "sources": [
+      ".artifacts/models/nemotron/README.md:18",
+      ".artifacts/models/nemotron/README.md:366"
+     ]
+    },
+    "memory": {
+     "value": "the card's max_batch_dur 36000 needs 15.7-15.8 GiB for the first batched STFT on AMI / AliMeeting, more than the 15.44 GiB GPU; all scored runs use max_batch_dur 3000 (feature extraction split only; features shown bitwise equal to 36000 for B on the full batches and for A on a 4-meeting subset)",
+     "sources": [
+      "evidence/inputs/nemotron-card-stft-memory.json:34-35",
+      "evidence/inputs/nemotron-card-stft-memory.json:78-79",
+      "research_baseline/BASELINE_CARDS.md:214",
+      "PROTOCOL.md:1067-1070"
+     ]
+    }
+   },
+   "oracle_information": {
+    "value": "none: the number of speakers is estimated (SCA / MAE reported); the reference RTTM in the manifest is used only for scoring (UEM = whole recording)",
+    "sources": [
+     "audit/trackb-review-nemotron-20261130/VERDICT.json:4",
+     "audit/trackb-review-nemotron-20261130/VERDICT.json:31"
+    ]
+   },
+   "speed": {
+    "hardware": "RTX 5080; NeMo inference profiler (model forward incl. preprocessor, data loading excluded) and log wall (first NeMo log line to the scorer line, model already restored); GPU sharing on 2026-11-28 not recorded",
+    "per_run": {
+     "value": [
+      {
+       "run": "nemo-official-cu13-sdm-30.4",
+       "recordings": 16,
+       "audio_s": 32624.3,
+       "model_forward_s": 11.163,
+       "rtf_forward": 0.000342,
+       "log_wall_s": 57.0,
+       "rtf_log_wall": 0.001747,
+       "streaming_steps": 110,
+       "per_step_ms_batched": 95.198,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu13-sdm-30.4.log:121",
+        ".artifacts/logs/nemo-official-cu13-sdm-30.4.log:122",
+        ".artifacts/logs/nemo-official-cu13-sdm-30.4.log:2",
+        ".artifacts/logs/nemo-official-cu13-sdm-30.4.log:186"
+       ]
+      },
+      {
+       "run": "nemo-official-cu13-sdm-1.04",
+       "recordings": 16,
+       "audio_s": 32624.3,
+       "model_forward_s": 147.144,
+       "rtf_forward": 0.00451,
+       "log_wall_s": 177.0,
+       "rtf_log_wall": 0.005425,
+       "streaming_steps": 4129,
+       "per_step_ms_batched": 35.441,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu13-sdm-1.04.log:1108",
+        ".artifacts/logs/nemo-official-cu13-sdm-1.04.log:1109",
+        ".artifacts/logs/nemo-official-cu13-sdm-1.04.log:2",
+        ".artifacts/logs/nemo-official-cu13-sdm-1.04.log:1146"
+       ]
+      },
+      {
+       "run": "nemo-official-cu13-sdm-0.64",
+       "recordings": 16,
+       "audio_s": 32624.3,
+       "model_forward_s": 214.865,
+       "rtf_forward": 0.006586,
+       "log_wall_s": 239.0,
+       "rtf_log_wall": 0.007326,
+       "streaming_steps": 6193,
+       "per_step_ms_batched": 34.578,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu13-sdm-0.64.log:1614",
+        ".artifacts/logs/nemo-official-cu13-sdm-0.64.log:1615",
+        ".artifacts/logs/nemo-official-cu13-sdm-0.64.log:2",
+        ".artifacts/logs/nemo-official-cu13-sdm-0.64.log:1652"
+       ]
+      },
+      {
+       "run": "nemo-official-cu13-sdm-0.32",
+       "recordings": 16,
+       "audio_s": 32624.3,
+       "model_forward_s": 425.09,
+       "rtf_forward": 0.01303,
+       "log_wall_s": 437.0,
+       "rtf_log_wall": 0.013395,
+       "streaming_steps": 12385,
+       "per_step_ms_batched": 34.258,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu13-sdm-0.32.log:3184",
+        ".artifacts/logs/nemo-official-cu13-sdm-0.32.log:3185",
+        ".artifacts/logs/nemo-official-cu13-sdm-0.32.log:2",
+        ".artifacts/logs/nemo-official-cu13-sdm-0.32.log:3222"
+       ]
+      },
+      {
+       "run": "nemo-official-cu13-ali-far-30.4",
+       "recordings": 20,
+       "audio_s": 38795.47,
+       "model_forward_s": 6.977,
+       "rtf_forward": 0.00018,
+       "log_wall_s": 19.0,
+       "rtf_log_wall": 0.00049,
+       "streaming_steps": 77,
+       "per_step_ms_batched": 84.64,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu13-ali-far-30.4.log:119",
+        ".artifacts/logs/nemo-official-cu13-ali-far-30.4.log:120",
+        ".artifacts/logs/nemo-official-cu13-ali-far-30.4.log:2",
+        ".artifacts/logs/nemo-official-cu13-ali-far-30.4.log:159"
+       ]
+      },
+      {
+       "run": "nemo-official-cu13-ali-far-1.04",
+       "recordings": 20,
+       "audio_s": 38795.47,
+       "model_forward_s": 116.231,
+       "rtf_forward": 0.002996,
+       "log_wall_s": 127.0,
+       "rtf_log_wall": 0.003274,
+       "streaming_steps": 2907,
+       "per_step_ms_batched": 39.81,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu13-ali-far-1.04.log:985",
+        ".artifacts/logs/nemo-official-cu13-ali-far-1.04.log:986",
+        ".artifacts/logs/nemo-official-cu13-ali-far-1.04.log:2",
+        ".artifacts/logs/nemo-official-cu13-ali-far-1.04.log:1026"
+       ]
+      },
+      {
+       "run": "nemo-official-cu13-ali-far-0.64",
+       "recordings": 20,
+       "audio_s": 38795.47,
+       "model_forward_s": 171.944,
+       "rtf_forward": 0.004432,
+       "log_wall_s": 182.0,
+       "rtf_log_wall": 0.004691,
+       "streaming_steps": 4361,
+       "per_step_ms_batched": 39.283,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu13-ali-far-0.64.log:1429",
+        ".artifacts/logs/nemo-official-cu13-ali-far-0.64.log:1430",
+        ".artifacts/logs/nemo-official-cu13-ali-far-0.64.log:2",
+        ".artifacts/logs/nemo-official-cu13-ali-far-0.64.log:1472"
+       ]
+      },
+      {
+       "run": "nemo-official-cu13-ali-far-0.32",
+       "recordings": 20,
+       "audio_s": 38795.47,
+       "model_forward_s": 299.569,
+       "rtf_forward": 0.007722,
+       "log_wall_s": 309.0,
+       "rtf_log_wall": 0.007965,
+       "streaming_steps": 8721,
+       "per_step_ms_batched": 34.285,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu13-ali-far-0.32.log:2521",
+        ".artifacts/logs/nemo-official-cu13-ali-far-0.32.log:2522",
+        ".artifacts/logs/nemo-official-cu13-ali-far-0.32.log:2",
+        ".artifacts/logs/nemo-official-cu13-ali-far-0.32.log:2564"
+       ]
+      },
+      {
+       "run": "nemo-official-cu12-sdm-30.4",
+       "recordings": 16,
+       "audio_s": 32624.3,
+       "model_forward_s": 12.481,
+       "rtf_forward": 0.000383,
+       "log_wall_s": 66.0,
+       "rtf_log_wall": 0.002023,
+       "streaming_steps": 110,
+       "per_step_ms_batched": 107.427,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu12-sdm-30.4.log:134",
+        ".artifacts/logs/nemo-official-cu12-sdm-30.4.log:135",
+        ".artifacts/logs/nemo-official-cu12-sdm-30.4.log:2",
+        ".artifacts/logs/nemo-official-cu12-sdm-30.4.log:172"
+       ]
+      },
+      {
+       "run": "nemo-official-cu12-sdm-1.04",
+       "recordings": 16,
+       "audio_s": 32624.3,
+       "model_forward_s": 155.787,
+       "rtf_forward": 0.004775,
+       "log_wall_s": 173.0,
+       "rtf_log_wall": 0.005303,
+       "streaming_steps": 4129,
+       "per_step_ms_batched": 37.571,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu12-sdm-1.04.log:1174",
+        ".artifacts/logs/nemo-official-cu12-sdm-1.04.log:1175",
+        ".artifacts/logs/nemo-official-cu12-sdm-1.04.log:2",
+        ".artifacts/logs/nemo-official-cu12-sdm-1.04.log:1212"
+       ]
+      },
+      {
+       "run": "nemo-official-cu12-sdm-0.64",
+       "recordings": 16,
+       "audio_s": 32624.3,
+       "model_forward_s": 182.038,
+       "rtf_forward": 0.00558,
+       "log_wall_s": 187.0,
+       "rtf_log_wall": 0.005732,
+       "streaming_steps": 6193,
+       "per_step_ms_batched": 29.32,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu12-sdm-0.64.log:1578",
+        ".artifacts/logs/nemo-official-cu12-sdm-0.64.log:1579",
+        ".artifacts/logs/nemo-official-cu12-sdm-0.64.log:2",
+        ".artifacts/logs/nemo-official-cu12-sdm-0.64.log:1616"
+       ]
+      },
+      {
+       "run": "nemo-official-cu12-sdm-0.32",
+       "recordings": 16,
+       "audio_s": 32624.3,
+       "model_forward_s": 353.235,
+       "rtf_forward": 0.010827,
+       "log_wall_s": 358.0,
+       "rtf_log_wall": 0.010973,
+       "streaming_steps": 12385,
+       "per_step_ms_batched": 28.481,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu12-sdm-0.32.log:3046",
+        ".artifacts/logs/nemo-official-cu12-sdm-0.32.log:3047",
+        ".artifacts/logs/nemo-official-cu12-sdm-0.32.log:2",
+        ".artifacts/logs/nemo-official-cu12-sdm-0.32.log:3084"
+       ]
+      },
+      {
+       "run": "nemo-official-cu12-ali-far-30.4",
+       "recordings": 20,
+       "audio_s": 38795.47,
+       "model_forward_s": 6.916,
+       "rtf_forward": 0.000178,
+       "log_wall_s": 19.0,
+       "rtf_log_wall": 0.00049,
+       "streaming_steps": 77,
+       "per_step_ms_batched": 83.868,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu12-ali-far-30.4.log:118",
+        ".artifacts/logs/nemo-official-cu12-ali-far-30.4.log:119",
+        ".artifacts/logs/nemo-official-cu12-ali-far-30.4.log:2",
+        ".artifacts/logs/nemo-official-cu12-ali-far-30.4.log:158"
+       ]
+      },
+      {
+       "run": "nemo-official-cu12-ali-far-1.04",
+       "recordings": 20,
+       "audio_s": 38795.47,
+       "model_forward_s": 183.508,
+       "rtf_forward": 0.00473,
+       "log_wall_s": 193.0,
+       "rtf_log_wall": 0.004975,
+       "streaming_steps": 2907,
+       "per_step_ms_batched": 62.977,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu12-ali-far-1.04.log:1443",
+        ".artifacts/logs/nemo-official-cu12-ali-far-1.04.log:1444",
+        ".artifacts/logs/nemo-official-cu12-ali-far-1.04.log:2",
+        ".artifacts/logs/nemo-official-cu12-ali-far-1.04.log:1484"
+       ]
+      },
+      {
+       "run": "nemo-official-cu12-ali-far-0.64",
+       "recordings": 20,
+       "audio_s": 38795.47,
+       "model_forward_s": 153.198,
+       "rtf_forward": 0.003949,
+       "log_wall_s": 161.0,
+       "rtf_log_wall": 0.00415,
+       "streaming_steps": 4361,
+       "per_step_ms_batched": 35.017,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu12-ali-far-0.64.log:1298",
+        ".artifacts/logs/nemo-official-cu12-ali-far-0.64.log:1299",
+        ".artifacts/logs/nemo-official-cu12-ali-far-0.64.log:2",
+        ".artifacts/logs/nemo-official-cu12-ali-far-0.64.log:1340"
+       ]
+      },
+      {
+       "run": "nemo-official-cu12-ali-far-0.32",
+       "recordings": 20,
+       "audio_s": 38795.47,
+       "model_forward_s": 524.099,
+       "rtf_forward": 0.013509,
+       "log_wall_s": 534.0,
+       "rtf_log_wall": 0.013764,
+       "streaming_steps": 8721,
+       "per_step_ms_batched": 60.03,
+       "sources": [
+        ".artifacts/logs/nemo-official-cu12-ali-far-0.32.log:4046",
+        ".artifacts/logs/nemo-official-cu12-ali-far-0.32.log:4047",
+        ".artifacts/logs/nemo-official-cu12-ali-far-0.32.log:2",
+        ".artifacts/logs/nemo-official-cu12-ali-far-0.32.log:4089"
+       ]
+      }
+     ],
+     "sources": [
+      "sources listed per entry (log:line of the profile, step profile, first and last timestamps)"
+     ]
+    },
+    "summary": {
+     "value": "forward RTF, A (cu13): AMI SDM 0.00034 / 0.0045 / 0.0066 / 0.0130 and AliMeeting far 0.00018 / 0.0030 / 0.0044 / 0.0077 at 30.4 / 1.04 / 0.64 / 0.32 s; streaming step compute about 28-63 ms per step for the whole batch of 16-20 recordings at the low latencies (not a single-stream latency)",
+     "sources": [
+      "per-run entries"
+     ]
+    },
+    "control_rerun": {
+     "value": "stored command re-run (control-default, AMI SDM 30.4 s, cu13, 2026-11-28 23:31): monitored wall 18.1 s for 32624.3 s of audio (RTF 0.00055); cu12 control likewise",
+     "sources": [
+      "evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json:33",
+      "evidence/inputs/nemotron-card-control-default-cu12-sdm-30.4.json:33"
+     ]
+    }
+   },
+   "memory": {
+    "peak_vram_30_4s": {
+     "value": "AMI SDM 30.4 s with the stored command (max_batch_dur 3000): allocator peak 5.62 GiB allocated / 6.26 GiB reserved, board max 7,721 MiB (cu13); 5.59 / 6.04 GiB, board 7,453 MiB (cu12); host peak RSS 9.84 GiB",
+     "sources": [
+      "evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json:38",
+      "evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json:59-63",
+      ".artifacts/outputs/nemo-card-control-default-cu13-sdm-30.4/memory.json:3-7",
+      "evidence/inputs/nemotron-card-control-default-cu12-sdm-30.4.json:38",
+      "evidence/inputs/nemotron-card-control-default-cu12-sdm-30.4.json:62-63"
+     ]
+    },
+    "low_latency_context": {
+     "value": "no official-stack record for AMI SDM / AliMeeting at 1.04 / 0.64 / 0.32 s. Indicative only: older non-official env/nemotron, AliMeeting far 0.32 s and 0.64 s with max_batch_dur 3000 and allocator fraction 0.44: 5.22 GiB allocated / 5.65 GiB reserved; official cu13 card command on NOTSOFAR-1 SC 0.32 s (outside the scope, max_batch_dur 36000): 9.07 / 9.76 GiB, board 11,426 MiB",
+     "sources": [
+      ".artifacts/outputs/nemo-ali-far-0.32/cuda-memory.json:9-16",
+      ".artifacts/outputs/nemo-independent-ali-far-0.64/cuda-memory.json",
+      "evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.32.json:37",
+      "evidence/inputs/nemotron-card-card-default-cu13-nsf-sc-0.32.json:61-62"
+     ]
+    }
+   },
+   "status": {
+    "track_b": {
+     "value": "Track B VERIFIED (official model, memory-forced max_batch_dur 3000), DER % A cu13 / B cu12 / paper: AMI SDM 30.4 s 11.110 / 11.128 / 11.14 inside; 1.04 s 12.816 / 12.697 / 12.80 MISMATCH (B); 0.64 s 13.176 / 13.080 / 13.06 MISMATCH (A); 0.32 s 13.392 / 13.089 / 12.95 MISMATCH (A, B); AliMeeting far 30.4 s 10.473 / 10.485 / 10.47 inside; 1.04 s 10.821 / 10.838 / 10.80 inside; 0.64 s 11.020 / 11.039 / 11.03 MISMATCH (B speaker count 90 % / MAE 0.10 vs 85 % / 0.15); 0.32 s 11.639 / 11.628 / 11.60 inside. 4 of 8 inside in both installations.",
+     "sources": [
+      "PROTOCOL.md:1046-1066",
+      "audit/trackb-review-nemotron-20261130/VERDICT.json:2",
+      "audit/trackb-review-nemotron-20261130/VERDICT.json:54-367",
+      "research_baseline/OPEN_MODELS.md:53"
+     ]
+    },
+    "strict": {
+     "value": "Strict official reproduction NOT achieved and not achievable on this GPU (the card command needs more than 16 GB; unified-memory route BLOCKED); approved scope computed as 4 MISMATCH, 4 PROVISIONAL; never READY",
+     "sources": [
+      "PROTOCOL.md:1080-1082",
+      "evidence/status-levels-by-model.csv:3",
+      "research_baseline/OPEN_MODELS.md:12"
+     ]
+    },
+    "usable_scope": {
+     "value": "research path = installation A (cu13) values; AMI SDM and AliMeeting far at the four latencies; other corpora (AMI IHM-mix, AliMeeting near, NOTSOFAR-1) measured but not reviewed in Track B",
+     "sources": [
+      "research_baseline/OPEN_MODELS.md:60-64",
+      "PROTOCOL.md:1090-1095",
+      "research_baseline/approved_scope.json:88-95"
+     ]
+    },
+    "limitations": {
+     "value": [
+      "low-latency AMI SDM worse than the paper (0.64 s +0.12, 0.32 s +0.44 in A)",
+      "A/B (different torch/CUDA stacks) differ by up to 0.30 points per corpus and up to 15.3 points per meeting; inside/outside the tolerance depends on the stack for SDM 1.04, SDM 0.64, Ali 0.64",
+      "max_batch_dur 3000 instead of 36000; end-to-end card-command DER on AMI / AliMeeting not measurable here",
+      "AliMeeting far = array channel 0 (no official basis; not chosen by score)",
+      "A and B share 28,816 files by hard link (repeatability, not full independence)",
+      "the frozen card text (BASELINE_CARDS.md) predates Track B and still describes the conditions as PROVISIONAL"
+     ],
+     "sources": [
+      "research_baseline/OPEN_MODELS.md:60-64",
+      "PROTOCOL.md:1067-1079",
+      "research_baseline/BASELINE_CARDS.md:208-220"
+     ]
+    }
+   },
+   "not_measured": [
+    "peak VRAM for the approved conditions at 1.04 / 0.64 / 0.32 s in the official stacks (re-run one condition, e.g. tools/run_nemo_latencies.py sdm --latencies 0.32 --stack cu13, with --cuda-memory-fraction 1.0 so recipes/nemotron.py writes cuda-memory.json, or with the nemo_card_full_runs control-default hook)",
+    "single-stream (batch 1) per-chunk compute latency; the recorded step profile is for the whole test set as one batch",
+    "RTF with the GPU guaranteed idle for the 2026-11-28 runs (sharing not recorded)"
+   ]
+  },
+  {
+   "model": "LS-EEND (AMI checkpoint)",
+   "task": "streaming (frame-wise online) end-to-end speaker diarization",
+   "identity": {
+    "name": {
+     "value": "LS-EEND: long-form streaming EEND with online attractor extraction; released corpus-specific AMI checkpoint",
+     "sources": [
+      ".artifacts/src/lseend/LS-EEND/README.md:3",
+      "research_baseline/DIARIZATION.md:7"
+     ]
+    },
+    "checkpoints": {
+     "value": [
+      {
+       "file": "ami.ckpt (README Google Drive id 1Zbc-8fXr_9kydjYS5SAeIaYDr6O1Ik74)",
+       "bytes": 49977074,
+       "sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e"
+      }
+     ],
+     "sources": [
+      "locks/direct.json:12-16",
+      "audit/trackb-review-lseend-20261130/VERDICT.json:5"
+     ]
+    },
+    "repository": {
+     "value": {
+      "url": "https://github.com/Audio-WestlakeU/FS-EEND.git",
+      "commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+      "subdir": "LS-EEND",
+      "local_change": "patches/lseend-real-checkpoint.patch (checkpoint key rename as streaming_infer_dia.py:128-129 does; unmodified abb1e53 bit-identical on all 34 meetings)"
+     },
+     "sources": [
+      "locks/sources.json:57-60",
+      "audit/trackb-review-lseend-20261130/VERDICT.json:5",
+      "PROTOCOL.md:976-979"
+     ]
+    }
+   },
+   "execution": {
+    "environments": {
+     "value": {
+      "A": "env/lseend + env/lseend-lightning-overlay",
+      "B": "env/lseend-independent + overlay",
+      "stack": "torch 1.13.0+cpu, pytorch-lightning 1.8.2 (release pin), CPython 3.10.22, CPU"
+     },
+     "sources": [
+      ".artifacts/outputs/lseend-native-test/configuration.json:4-6",
+      "locks/environments/lseend.txt:61",
+      "audit/trackb-review-lseend-20261130/VERDICT.json:5"
+     ]
+    },
+    "rerun": {
+     "value": [
+      "python3 tools/reproduce.py lseend",
+      "test -f .artifacts/outputs/lseend-native-<test|dev>/score.json || env PYTHONPATH=.artifacts/env/lseend-lightning-overlay .artifacts/env/lseend/bin/python recipes/lseend_official_test_step.py --split <test|dev> --full --output .artifacts/outputs/lseend-native-<split>",
+      ".artifacts/env/lseend/bin/python -I -B tools/lseend_frame_rescore.py <test|dev> --out evidence/inputs/lseend-frame-rescore-<split>-primary.json",
+      "RTTM export: .artifacts/env/lseend/bin/python research_baseline/lseend_to_rttm.py <official run folder> <rttm folder>"
+     ],
+     "sources": [
+      "tools/reproduce.py:145-151",
+      "research_baseline/OPEN_MODELS.md:13",
+      "research_baseline/lseend_to_rttm.py:7"
+     ]
+    }
+   },
+   "input": {
+    "format": {
+     "value": "8 kHz mono, 16-bit PCM; features logmel23 (n_fft 1024, win 200, hop 80) with cumulative mean normalisation, splice +-7, subsampling 10",
+     "sources": [
+      ".artifacts/src/lseend/LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml:49-69",
+      ".artifacts/src/lseend/LS-EEND/README.md:37"
+     ]
+    },
+    "as_evaluated": {
+     "value": "AMI Mix-Headset (headset mix, the checkpoint's training condition) 16 kHz -> 8 kHz with ffmpeg aresample=8000:resampler=soxr, pcm_s16le (our conversion; the authors' command is unknown); single-distant-microphone input is out of domain for this checkpoint",
+     "sources": [
+      "recipes/lseend_ami.py:32-33",
+      "audit/trackb-review-lseend-20261130/VERDICT.json:39-41",
+      "research_baseline/DIARIZATION.md:7"
+     ]
+    },
+    "geometry_or_direction": {
+     "value": "none",
+     "sources": [
+      "recipes/lseend_official_test_step.py:65"
+     ]
+    }
+   },
+   "output": {
+    "value": "per-frame speaker logits [T, 4] at 100 ms (npy), sigmoid posteriors T_hat in one h5 per recording; decisions = posterior > 0.5, no median filter; RTTM written by research_baseline/lseend_to_rttm.py; DER by the release metrics.py gen_ref (10 ms labels, collar 0)",
+    "sources": [
+     "recipes/lseend_official_test_step.py:136-164",
+     "research_baseline/lseend_to_rttm.py:3-5",
+     "audit/trackb-review-lseend-20261130/VERDICT.json:26-29"
+    ]
+   },
+   "processing_mode": {
+    "value": "the model is frame-wise online (causal encoder, frame-in-frame-out); the measured runs use the release Lightning test step on whole recordings (chunk_size 100000 frames) on CPU, not the streaming_infer_dia.py loop. Algorithmic latency is not recorded (config conv_delay 9 is not interpreted in any record).",
+    "sources": [
+     ".artifacts/src/lseend/LS-EEND/README.md:3",
+     ".artifacts/src/lseend/LS-EEND/README.md:53-55",
+     ".artifacts/src/lseend/LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml:44",
+     ".artifacts/src/lseend/LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml:52",
+     ".artifacts/logs/lseend-native-test.log:7"
+    ]
+   },
+   "limits": {
+    "value": "max_speakers 4 in the release AMI inference YAML (paper Section III-E / Table II rule gives 5: CONFLICTING; release setting kept); README: up to 8 speakers and hour-long recordings for the simulated model; AMI checkpoint is corpus-specific",
+    "sources": [
+     ".artifacts/src/lseend/LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml:48",
+     "research_baseline/deep-search-20261130/lseend.json:298-301",
+     "PROTOCOL.md:13-15",
+     ".artifacts/src/lseend/LS-EEND/README.md:3"
+    ]
+   },
+   "oracle_information": {
+    "value": "none in the Track B rows (AMI eval / dev); the excluded oracle-SAD rows use oracle SAD through a locally patched sad_post_process.py",
+    "sources": [
+     "PROTOCOL.md:973-976",
+     "research_baseline/BASELINE_CARDS.md:111"
+    ]
+   },
+   "speed": {
+    "hardware": "CPU only (GPU available: False); Lightning test-loop timer, model loading excluded",
+    "runs": {
+     "value": [
+      {
+       "run": "lseend-native-test (A)",
+       "seconds": 735,
+       "audio_s": 32623.9,
+       "rtf": 0.0225,
+       "threads": "not recorded",
+       "sources": [
+        ".artifacts/logs/lseend-native-test.log:30",
+        ".artifacts/outputs/lseend-native-test/reco2dur"
+       ]
+      },
+      {
+       "run": "lseend-native-dev (A)",
+       "seconds": 680,
+       "audio_s": 34801.8,
+       "rtf": 0.0195,
+       "threads": "not recorded",
+       "sources": [
+        ".artifacts/logs/lseend-native-dev.log:30",
+        ".artifacts/outputs/lseend-native-dev/reco2dur"
+       ]
+      },
+      {
+       "run": "lseend-native-independent-test (B)",
+       "seconds": 915,
+       "audio_s": 32623.9,
+       "rtf": 0.028,
+       "threads": "not recorded",
+       "sources": [
+        ".artifacts/logs/lseend-native-independent-test.log:30"
+       ]
+      },
+      {
+       "run": "lseend-native-independent-dev (B)",
+       "seconds": 1033,
+       "audio_s": 34801.8,
+       "rtf": 0.0297,
+       "threads": "not recorded",
+       "sources": [
+        ".artifacts/logs/lseend-native-independent-dev.log:30"
+       ]
+      },
+      {
+       "run": "reviewer re-run of the unmodified release abb1e53, test (<= 2 threads, nice 10)",
+       "seconds": 473.96,
+       "audio_s": 32623.9,
+       "rtf": 0.0145,
+       "sources": [
+        "audit/trackb-review-lseend-20261130/out/unmodified_rerun_test.log:32",
+        "audit/trackb-review-lseend-20261130/VERDICT.json:3-4"
+       ]
+      },
+      {
+       "run": "reviewer re-run, dev (<= 2 threads, nice 10)",
+       "seconds": 501.94,
+       "audio_s": 34801.8,
+       "rtf": 0.0144,
+       "sources": [
+        "audit/trackb-review-lseend-20261130/out/unmodified_rerun_dev.log:32"
+       ]
+      }
+     ],
+     "sources": [
+      "per-run sources"
+     ]
+    }
+   },
+   "memory": {
+    "peak_vram": {
+     "value": "not applicable / not measured (all runs on CPU)",
+     "sources": [
+      ".artifacts/logs/lseend-native-test.log:7"
+     ]
+    },
+    "host_peak_rss": {
+     "value": "5.29 GB (test) / 5.17 GB (dev), reviewer re-run (GNU time maximum resident set size)",
+     "sources": [
+      "audit/trackb-review-lseend-20261130/out/unmodified_rerun_test.log:37",
+      "audit/trackb-review-lseend-20261130/out/unmodified_rerun_dev.log:37",
+      "audit/trackb-review-lseend-20261130/VERDICT.json:147",
+      "audit/trackb-review-lseend-20261130/VERDICT.json:160"
+     ]
+    }
+   },
+   "status": {
+    "track_b": {
+     "value": "Track B VERIFIED, result MISMATCH: official metrics.py (10 ms) AMI eval 21.213 / dev 21.568 (A = B) against the paper 20.76 / 20.97; the same official run prints a 100 ms-resolution DER 20.736 / 21.051, disclosed next to it and never adopted",
+     "sources": [
+      "research_baseline/OPEN_MODELS.md:52",
+      "audit/trackb-review-lseend-20261130/VERDICT.json:2-5",
+      "audit/trackb-review-lseend-20261130/VERDICT.json:52-101",
+      "PROTOCOL.md:984-993",
+      "PROTOCOL.md:1112-1113"
+     ]
+    },
+    "strict": {
+     "value": "0 Strict PASS (earlier PASSes counted the 100 ms preliminary DER and are withdrawn as INVALID); oracle-SAD test / dev 17.597 / 17.922 against 16.66 / 16.74 MISMATCH; no approved scope",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:104-112",
+      "research_baseline/OPEN_MODELS.md:13",
+      "evidence/status-levels-by-model.csv:4"
+     ]
+    },
+    "usable_scope": {
+     "value": "AMI headset mix at 8 kHz (its training condition), offline evaluation of a frame-online model; the SDM row is out of domain",
+     "sources": [
+      "research_baseline/DIARIZATION.md:7",
+      "PROTOCOL.md:973-975"
+     ]
+    },
+    "limitations": {
+     "value": [
+      "the authors' 16 -> 8 kHz conversion is unknown (ffmpeg soxr chosen at the package rebuild after an earlier scipy conversion had scored 21.927; disclosed)",
+      "max_speakers 4 (release) vs 5 (paper rule): CONFLICTING",
+      "which scorer and label resolution produced Table VII is unstated (10 ms metrics.py vs 100 ms test step); reference PARTIAL",
+      "literal README evaluation commands do not run as shipped (hard-coded author paths; their defaults collar 50 / median 11)",
+      "A and B share 22,458 site-package files and 1,195 overlay files by inode: repeatability, not two independent installations",
+      "author questions drafted, not sent"
+     ],
+     "sources": [
+      "PROTOCOL.md:980-1003",
+      "audit/trackb-review-lseend-20261130/VERDICT.json:106-135",
+      "research_baseline/OPEN_MODELS.md:13"
+     ]
+    }
+   },
+   "not_measured": [
+    "GPU speed and peak VRAM (all runs on CPU; a CUDA run of recipes/lseend_official_test_step.py with torch.cuda.max_memory_allocated would measure them)",
+    "streaming (frame-by-frame) latency with streaming_infer_dia.py",
+    "CPU thread counts of the stored A / B runs"
+   ]
+  },
+  {
+   "model": "DiCoW v3.3",
+   "task": "target-speaker (speaker-attributed) ASR conditioned on diarization",
+   "identity": {
+    "name": {
+     "value": "DiCoW v3.3 (Diarization-Conditioned Whisper, base Whisper large-v3-turbo, FDDT conditioning)",
+     "sources": [
+      ".artifacts/models/dicow/README.md:8",
+      ".artifacts/models/dicow/README.md:21-25",
+      ".artifacts/models/dicow/README.md:106-110"
+     ]
+    },
+    "checkpoints": {
+     "value": [
+      {
+       "repo": "BUT-FIT/DiCoW_v3_3",
+       "revision": "c34b64d9a9c5148c65fd355bb188d60343a6b44f",
+       "file": "model.safetensors",
+       "sha256": "73dee45746bb4a6e5e99d8553f582a70b21b6f1499dea68433d6a7178eb4183b"
+      },
+      {
+       "repo": "BUT-FIT/diarizen-wavlm-large-s80-md",
+       "revision": "6285693ddd5b38e8229acb93f864f3d04a82bee1",
+       "sha256": "0252b5d926600ad434778a85314f3164601914d36d355cbad3e7e30be968a675",
+       "role": "segment driver for the DiariZen-segment conditions"
+      },
+      {
+       "repo": "pyannote/wespeaker-voxceleb-resnet34-LM",
+       "revision": "837717ddb9ff5507820346191109dc79c958d614",
+       "role": "driver embedding"
+      }
+     ],
+     "sources": [
+      "locks/hub.json:145-147",
+      "locks/hub.json:196",
+      "locks/hub.json:44-46",
+      "locks/hub.json:81",
+      "tools/reproduce.py:210-212"
+     ]
+    },
+    "repository": {
+     "value": {
+      "url": "https://github.com/BUTSpeechFIT/TS-ASR-Whisper",
+      "commit": "4f100c039dd14e4a329afb9e5159eba70bd634aa",
+      "trees": "src/ts-asr-pristine-4f100c039dd1 (a) and -b (b), every file equal to the commit blob"
+     },
+     "sources": [
+      "locks/sources.json:107-110",
+      "research_baseline/BASELINE_CARDS.md:115-117"
+     ]
+    }
+   },
+   "execution": {
+    "environments": {
+     "value": {
+      "a": "dicow-official-torch270",
+      "b": "dicow-official-torch270-b",
+      "stack": "torch 2.7.0+cu128 (release pin), CPython 3.11; the segment driver runs in diarizen-gpu / diarizen-independent"
+     },
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:115-118",
+      "research_baseline/BASELINE_CARDS.md:158-161",
+      "locks/environments/dicow-official-torch270.txt:93"
+     ]
+    },
+    "rerun": {
+     "value": [
+      "python3 tools/reproduce.py dicow   # roster worker, then per condition and installation: driver, decode, launcher check",
+      "python3 -u tools/dicow_official_diar.py dicow-<split>-diar-direct-ctc-native --installation a   # DiariZen segments",
+      "python3 -u tools/dicow_official_full.py dicow-<split>-<oracle-ctc-native|diar-direct-ctc-native> --installation a   # one src/main.py process over the whole condition",
+      "python3 -u tools/dicow_launcher_batch.py dicow-<split>-<...> --installation a   # 8-process batching check"
+     ],
+     "sources": [
+      "tools/reproduce.py:70-89",
+      "tools/reproduce.py:132-140",
+      "research_baseline/OPEN_MODELS.md:11",
+      "research_baseline/BASELINES_FROZEN.json:820"
+     ]
+    },
+    "official_command": {
+     "value": ".artifacts/env/dicow-official-torch270/bin/python .artifacts/src/ts-asr-pristine-4f100c039dd1/src/main.py +decode=dicow_v3_beam_joint (+decode=dicow_v3_beam_joint_diar with data.use_diar=true and data.eval_diar_cutsets=[<driver cutset>]) model.whisper_model=.artifacts/models/dicow data.eval_cutsets=[<cutset>] training.do_train=false training.decode_only=true",
+     "sources": [
+      ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native/attempt-002/command.json:1-12",
+      ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native/attempt-002/decode/outputs/2026-11-29/16-54-53/.hydra/config.yaml:1"
+     ]
+    },
+    "precondition": {
+     "value": "a fresh checkout needs the modified-tree roster worker first (the official tools read its scored folders as each condition's recording list)",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:162-167"
+     ]
+    }
+   },
+   "input": {
+    "format": {
+     "value": "single channel, 16 kHz audio in 30 s windows plus a 4-channel STNO (silence / target / non-target / overlap) mask per target speaker derived from diarization",
+     "sources": [
+      ".artifacts/models/dicow/README.md:110",
+      ".artifacts/models/dicow/README.md:34-37"
+     ]
+    },
+    "as_evaluated": {
+     "value": "AMI SDM = <meeting>.Array1-01.wav, AMI IHM-mix = <meeting>.Mix-Headset.wav (both 16 kHz, channel 0, whole-meeting cuts); LibriSpeechMix test-clean 1/2 speakers = lhotse mixed cuts of 16 kHz LibriSpeech FLAC",
+     "sources": [
+      "cutset read: .artifacts/data/manifests/ami/ami-sdm_cutset_test.jsonl.gz line 1 (sampling_rate 16000, channel_ids [0])",
+      "cutset read: .artifacts/data/manifests/ami/ami-ihm-mix_cutset_test.jsonl.gz line 1"
+     ]
+    },
+    "geometry_or_direction": {
+     "value": "none",
+     "sources": [
+      ".artifacts/models/dicow/README.md:110"
+     ]
+    }
+   },
+   "output": {
+    "value": "per-speaker transcripts with segment timestamps (SegLST JSON: session_id, start_time, end_time, words, speaker; tc_orc_wer_hyp.json per session); tcpWER with a 5 s collar computed by main.py itself",
+    "sources": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native/attempt-002/decode/exp/DiCoW_v3_3_beam_joint/test_ami-sdm_cutset_test/0/wer/sdm_ES2004d/tc_orc_wer_hyp.json:1-8",
+     "research_baseline/BASELINE_CARDS.md:119-121"
+    ]
+   },
+   "processing_mode": {
+    "value": "offline: beam 5, CTC joint decoding weight 0.2, timestamps on, per-device eval batch 2, bf16, generation_max_length 445, one src/main.py process over the whole condition",
+    "sources": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native/attempt-002/decode/outputs/2026-11-29/16-54-53/.hydra/config.yaml:35",
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native/attempt-002/decode/outputs/2026-11-29/16-54-53/.hydra/config.yaml:47",
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native/attempt-002/decode/outputs/2026-11-29/16-54-53/.hydra/config.yaml:52",
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native/attempt-002/decode/outputs/2026-11-29/16-54-53/.hydra/config.yaml:67",
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native/attempt-002/decode/outputs/2026-11-29/16-54-53/.hydra/config.yaml:77-78",
+     "research_baseline/BASELINE_CARDS.md:119-121",
+     "research_baseline/BASELINE_CARDS.md:174-175"
+    ]
+   },
+   "limits": {
+    "value": "one target speaker per decoding request (speakers come from the diarization); \"in scenarios with >2 fully overlapping speakers, the model may struggle\"; accuracy depends on the diarization; approved scope up to 2-speaker LibriSpeechMix and 3-4-speaker AMI meetings",
+    "sources": [
+     ".artifacts/models/dicow/README.md:113-116",
+     "research_baseline/approved_scope.json:71-79"
+    ]
+   },
+   "oracle_information": {
+    "value": "\"oracle\" conditions: reference segments and speaker identities from the cutset supervisions (oracle diarization, hence oracle speaker count and VAD); \"DiariZen segments\" conditions: DiariZen s80-md RTTM labels used as written (no oracle)",
+    "sources": [
+     "research_baseline/BASELINE_CARDS.md:119-123",
+     "research_baseline/BASELINE_CARDS.md:170-171",
+     "diff of .hydra/config.yaml oracle vs diar: data.use_diar true and eval_diar_cutsets only in the diar runs"
+    ]
+   },
+   "speed": {
+    "hardware": "RTX 5080 with both GPU leases (GPU alone); Trainer test runtime of the single official main.py process (model loading excluded); condition wall = official record start-finish (load, decode, checks)",
+    "per_condition": {
+     "value": [
+      {
+       "installation": "a",
+       "run": "dicow-ami-sdm-oracle-ctc-native",
+       "recordings": 16,
+       "tcpWER_percent": 14.43,
+       "trainer_runtime_s": 4865.829,
+       "audio_s": 32624.3,
+       "rtf_trainer": 0.1491,
+       "condition_wall_s": 4871,
+       "peak_board_vram_mib": 15437,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native/attempt-002/decode.log:446",
+        "evidence/inputs/dicow-official-full-dicow-ami-sdm-oracle-ctc-native.json:61",
+        "evidence/inputs/dicow-official-full-dicow-ami-sdm-oracle-ctc-native.json:62",
+        ".artifacts/logs/resource-sampler-20261129.csv:1072-1394 (max at line 1230, pids 154757)"
+       ]
+      },
+      {
+       "installation": "a",
+       "run": "dicow-ami-sdm-diar-direct-ctc-native",
+       "recordings": 16,
+       "tcpWER_percent": 18.581,
+       "trainer_runtime_s": 4811.4382,
+       "audio_s": 32624.3,
+       "rtf_trainer": 0.1475,
+       "condition_wall_s": 4816,
+       "peak_board_vram_mib": 15057,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-diar-direct-ctc-native/attempt-001/decode.log:449",
+        "evidence/inputs/dicow-official-full-dicow-ami-sdm-diar-direct-ctc-native.json:121",
+        "evidence/inputs/dicow-official-full-dicow-ami-sdm-diar-direct-ctc-native.json:122",
+        ".artifacts/logs/resource-sampler-20261129.csv:3349-3667 (max at line 3364, pids 1404514)"
+       ]
+      },
+      {
+       "installation": "a",
+       "run": "dicow-ami-ihm-oracle-ctc-native",
+       "recordings": 16,
+       "tcpWER_percent": 10.983,
+       "trainer_runtime_s": 4763.9177,
+       "audio_s": 32623.87,
+       "rtf_trainer": 0.146,
+       "condition_wall_s": 4768,
+       "peak_board_vram_mib": 15029,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-ihm-oracle-ctc-native/attempt-001/decode.log:446",
+        "evidence/inputs/dicow-official-full-dicow-ami-ihm-oracle-ctc-native.json:61",
+        "evidence/inputs/dicow-official-full-dicow-ami-ihm-oracle-ctc-native.json:62",
+        ".artifacts/logs/resource-sampler-20261129.csv:2490-2804 (max at line 2702, pids 898375)"
+       ]
+      },
+      {
+       "installation": "a",
+       "run": "dicow-ami-ihm-diar-direct-ctc-native",
+       "recordings": 16,
+       "tcpWER_percent": 15.256,
+       "trainer_runtime_s": 4899.7818,
+       "audio_s": 32623.87,
+       "rtf_trainer": 0.1502,
+       "condition_wall_s": 5949,
+       "peak_board_vram_mib": 15018,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-ihm-diar-direct-ctc-native/attempt-001/decode.log:451",
+        "evidence/inputs/dicow-official-full-dicow-ami-ihm-diar-direct-ctc-native.json:133",
+        "evidence/inputs/dicow-official-full-dicow-ami-ihm-diar-direct-ctc-native.json:134",
+        ".artifacts/logs/resource-sampler-20261129.csv:4167-4560 (max at line 4366, pids 1854898,1892688)"
+       ]
+      },
+      {
+       "installation": "a",
+       "run": "dicow-lsmix-1-oracle-ctc-native",
+       "recordings": 2620,
+       "tcpWER_percent": 1.696,
+       "trainer_runtime_s": 2140.6971,
+       "audio_s": 19452.48,
+       "rtf_trainer": 0.11,
+       "condition_wall_s": 2148,
+       "peak_board_vram_mib": null,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-1-oracle-ctc-native/attempt-001/decode.log:423",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-1-oracle-ctc-native.json:1009",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-1-oracle-ctc-native.json:1010",
+        "no sampler rows (before 2026-11-29 12:25)"
+       ]
+      },
+      {
+       "installation": "a",
+       "run": "dicow-lsmix-1-diar-direct-ctc-native",
+       "recordings": 2620,
+       "tcpWER_percent": 1.773,
+       "trainer_runtime_s": 2118.8625,
+       "audio_s": 19452.48,
+       "rtf_trainer": 0.1089,
+       "condition_wall_s": 2126,
+       "peak_board_vram_mib": 14851,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-1-diar-direct-ctc-native/attempt-001/decode.log:423",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-1-diar-direct-ctc-native.json:1009",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-1-diar-direct-ctc-native.json:1010",
+        ".artifacts/logs/resource-sampler-20261129.csv:200-340 (max at line 215, pids 103135)"
+       ]
+      },
+      {
+       "installation": "a",
+       "run": "dicow-lsmix-2-oracle-ctc-native",
+       "recordings": 2620,
+       "tcpWER_percent": 2.144,
+       "trainer_runtime_s": 4346.7435,
+       "audio_s": 31392.77,
+       "rtf_trainer": 0.1385,
+       "condition_wall_s": 4351,
+       "peak_board_vram_mib": 13365,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native/attempt-001/decode.log:465",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-2-oracle-ctc-native.json:1009",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-2-oracle-ctc-native.json:1010",
+        ".artifacts/logs/resource-sampler-20261129.csv:495-782 (max at line 511, pids 123670)"
+       ]
+      },
+      {
+       "installation": "a",
+       "run": "dicow-lsmix-2-diar-direct-ctc-native",
+       "recordings": 2620,
+       "tcpWER_percent": 3.089,
+       "trainer_runtime_s": 4443.605,
+       "audio_s": 31392.77,
+       "rtf_trainer": 0.1415,
+       "condition_wall_s": 4448,
+       "peak_board_vram_mib": 15147,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/decode.log:496",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-2-diar-direct-ctc-native.json:481",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-2-diar-direct-ctc-native.json:482",
+        ".artifacts/logs/resource-sampler-20261129.csv:1888-2182 (max at line 2138, pids 402006)"
+       ]
+      },
+      {
+       "installation": "b",
+       "run": "dicow-ami-sdm-oracle-ctc-native",
+       "recordings": 16,
+       "tcpWER_percent": 14.43,
+       "trainer_runtime_s": 4756.542,
+       "audio_s": 32624.3,
+       "rtf_trainer": 0.1458,
+       "condition_wall_s": 4760,
+       "peak_board_vram_mib": 14994,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-ami-sdm-oracle-ctc-native/attempt-001/decode.log:446",
+        "evidence/inputs/dicow-official-full-b-dicow-ami-sdm-oracle-ctc-native.json:61",
+        "evidence/inputs/dicow-official-full-b-dicow-ami-sdm-oracle-ctc-native.json:62",
+        ".artifacts/logs/resource-sampler-20261129.csv:1397-1711 (max at line 1410, pids 237346)"
+       ]
+      },
+      {
+       "installation": "b",
+       "run": "dicow-ami-sdm-diar-direct-ctc-native",
+       "recordings": 16,
+       "tcpWER_percent": 18.581,
+       "trainer_runtime_s": 4784.4597,
+       "audio_s": 32624.3,
+       "rtf_trainer": 0.1467,
+       "condition_wall_s": 5849,
+       "peak_board_vram_mib": 15018,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-ami-sdm-diar-direct-ctc-native/attempt-001/decode.log:449",
+        "evidence/inputs/dicow-official-full-b-dicow-ami-sdm-diar-direct-ctc-native.json:121",
+        "evidence/inputs/dicow-official-full-b-dicow-ami-sdm-diar-direct-ctc-native.json:122",
+        ".artifacts/logs/resource-sampler-20261129.csv:3724-4110 (max at line 3949, pids 1619071,1656321)"
+       ]
+      },
+      {
+       "installation": "b",
+       "run": "dicow-ami-ihm-oracle-ctc-native",
+       "recordings": 16,
+       "tcpWER_percent": 10.983,
+       "trainer_runtime_s": 4798.1058,
+       "audio_s": 32623.87,
+       "rtf_trainer": 0.1471,
+       "condition_wall_s": 4811,
+       "peak_board_vram_mib": 15085,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-ami-ihm-oracle-ctc-native/attempt-001/decode.log:446",
+        "evidence/inputs/dicow-official-full-b-dicow-ami-ihm-oracle-ctc-native.json:61",
+        "evidence/inputs/dicow-official-full-b-dicow-ami-ihm-oracle-ctc-native.json:62",
+        ".artifacts/logs/resource-sampler-20261129.csv:2805-3123 (max at line 3023, pids 1081616)"
+       ]
+      },
+      {
+       "installation": "b",
+       "run": "dicow-ami-ihm-diar-direct-ctc-native",
+       "recordings": 16,
+       "tcpWER_percent": 15.256,
+       "trainer_runtime_s": 4933.7857,
+       "audio_s": 32623.87,
+       "rtf_trainer": 0.1512,
+       "condition_wall_s": 4938,
+       "peak_board_vram_mib": 15018,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-ami-ihm-diar-direct-ctc-native/attempt-001/decode.log:451",
+        "evidence/inputs/dicow-official-full-b-dicow-ami-ihm-diar-direct-ctc-native.json:133",
+        "evidence/inputs/dicow-official-full-b-dicow-ami-ihm-diar-direct-ctc-native.json:134",
+        ".artifacts/logs/resource-sampler-20261129.csv:4618-4944 (max at line 4783, pids 2092318)"
+       ]
+      },
+      {
+       "installation": "b",
+       "run": "dicow-lsmix-1-oracle-ctc-native",
+       "recordings": 2620,
+       "tcpWER_percent": 1.696,
+       "trainer_runtime_s": 2122.1575,
+       "audio_s": 19452.48,
+       "rtf_trainer": 0.1091,
+       "condition_wall_s": 2941,
+       "peak_board_vram_mib": null,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-1-oracle-ctc-native/attempt-001/decode.log:423",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-1-oracle-ctc-native.json:1009",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-1-oracle-ctc-native.json:1010",
+        "no sampler rows (before 2026-11-29 12:25)"
+       ]
+      },
+      {
+       "installation": "b",
+       "run": "dicow-lsmix-1-diar-direct-ctc-native",
+       "recordings": 2620,
+       "tcpWER_percent": 1.773,
+       "trainer_runtime_s": 2101.8962,
+       "audio_s": 19452.48,
+       "rtf_trainer": 0.1081,
+       "condition_wall_s": 2107,
+       "peak_board_vram_mib": 14839,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-1-diar-direct-ctc-native/attempt-001/decode.log:423",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-1-diar-direct-ctc-native.json:1009",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-1-diar-direct-ctc-native.json:1010",
+        ".artifacts/logs/resource-sampler-20261129.csv:352-491 (max at line 366, pids 116514)"
+       ]
+      },
+      {
+       "installation": "b",
+       "run": "dicow-lsmix-2-oracle-ctc-native",
+       "recordings": 2620,
+       "tcpWER_percent": 2.144,
+       "trainer_runtime_s": 4327.5763,
+       "audio_s": 31392.77,
+       "rtf_trainer": 0.1379,
+       "condition_wall_s": 4332,
+       "peak_board_vram_mib": 13368,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-oracle-ctc-native/attempt-001/decode.log:465",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-2-oracle-ctc-native.json:1009",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-2-oracle-ctc-native.json:1010",
+        ".artifacts/logs/resource-sampler-20261129.csv:783-1068 (max at line 1033, pids 138718)"
+       ]
+      },
+      {
+       "installation": "b",
+       "run": "dicow-lsmix-2-diar-direct-ctc-native",
+       "recordings": 2620,
+       "tcpWER_percent": 3.089,
+       "trainer_runtime_s": 4353.4549,
+       "audio_s": 31392.77,
+       "rtf_trainer": 0.1387,
+       "condition_wall_s": 4364,
+       "peak_board_vram_mib": 15037,
+       "sources": [
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/decode.log:496",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-2-diar-direct-ctc-native.json:481",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-2-diar-direct-ctc-native.json:482",
+        ".artifacts/logs/resource-sampler-20261129.csv:2201-2489 (max at line 2282, pids 674929)"
+       ]
+      }
+     ],
+     "sources": [
+      "sources listed per entry"
+     ]
+    },
+    "summary": {
+     "value": "Trainer RTF 0.108-0.110 (LibriSpeechMix 1 speaker), 0.138-0.142 (2 speakers), 0.146-0.151 (AMI SDM / IHM-mix), identical within 3 % between installations",
+     "sources": [
+      "per-condition entries"
+     ]
+    },
+    "diarizen_driver": {
+     "value": [
+      {
+       "record": "dicow-official-diarizen-driver-b-dicow-ami-ihm-diar-direct-ctc-native.json",
+       "split": "ami-ihm",
+       "installation": "b",
+       "wall_s": 851,
+       "rtf": 0.0261,
+       "source": "evidence/inputs/dicow-official-diarizen-driver-b-dicow-ami-ihm-diar-direct-ctc-native.json:40-41"
+      },
+      {
+       "record": "dicow-official-diarizen-driver-b-dicow-ami-sdm-diar-direct-ctc-native.json",
+       "split": "ami-sdm",
+       "installation": "b",
+       "wall_s": 846,
+       "rtf": 0.0259,
+       "source": "evidence/inputs/dicow-official-diarizen-driver-b-dicow-ami-sdm-diar-direct-ctc-native.json:40-41"
+      },
+      {
+       "record": "dicow-official-diarizen-driver-b-dicow-lsmix-1-diar-direct-ctc-native.json",
+       "split": "lsmix-1",
+       "installation": "b",
+       "wall_s": 168,
+       "rtf": 0.0086,
+       "source": "evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-1-diar-direct-ctc-native.json:40-41"
+      },
+      {
+       "record": "dicow-official-diarizen-driver-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+       "split": "lsmix-2",
+       "installation": "b",
+       "wall_s": 273,
+       "rtf": 0.0087,
+       "source": "evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-2-diar-direct-ctc-native.json:40-41"
+      },
+      {
+       "record": "dicow-official-diarizen-driver-dicow-ami-ihm-diar-direct-ctc-native.json",
+       "split": "ami-ihm",
+       "installation": "a",
+       "wall_s": 852,
+       "rtf": 0.0261,
+       "source": "evidence/inputs/dicow-official-diarizen-driver-dicow-ami-ihm-diar-direct-ctc-native.json:40-41"
+      },
+      {
+       "record": "dicow-official-diarizen-driver-dicow-ami-sdm-diar-direct-ctc-native.json",
+       "split": "ami-sdm",
+       "installation": "a",
+       "wall_s": 848,
+       "rtf": 0.026,
+       "source": "evidence/inputs/dicow-official-diarizen-driver-dicow-ami-sdm-diar-direct-ctc-native.json:40-41"
+      },
+      {
+       "record": "dicow-official-diarizen-driver-dicow-lsmix-1-diar-direct-ctc-native.json",
+       "split": "lsmix-1",
+       "installation": "a",
+       "wall_s": 171,
+       "rtf": 0.0088,
+       "source": "evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-1-diar-direct-ctc-native.json:40-41"
+      },
+      {
+       "record": "dicow-official-diarizen-driver-dicow-lsmix-2-diar-direct-ctc-native.json",
+       "split": "lsmix-2",
+       "installation": "a",
+       "wall_s": 273,
+       "rtf": 0.0087,
+       "source": "evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-2-diar-direct-ctc-native.json:40-41"
+      }
+     ],
+     "sources": [
+      "evidence/inputs/dicow-official-diarizen-driver-*.json (started_unix / finished)"
+     ],
+     "note": "segment driver wall, add to the decode for the DiariZen-segment conditions"
+    }
+   },
+   "memory": {
+    "peak_vram": {
+     "value": "board 13,365-15,437 MiB for a single official decode process (sampled per condition; maximum 15,437 MiB in AMI SDM oracle, installation a); card: about 13 GB for the official decode, both GPU leases",
+     "sources": [
+      ".artifacts/logs/resource-sampler-20261129.csv:1230",
+      "research_baseline/BASELINE_CARDS.md:175",
+      "per-condition peak_board_vram_mib entries"
+     ]
+    },
+    "allocator_peak": {
+     "value": "not measured for the official decode",
+     "sources": [
+      "no record"
+     ]
+    }
+   },
+   "status": {
+    "strict": {
+     "value": "BASELINE READY, 8 Strict PASS (A = B, tcpWER %): AMI SDM oracle 14.430 [14.5], AMI SDM DiariZen 18.581 [18.6], AMI IHM-mix oracle 10.983 [11.0], AMI IHM-mix DiariZen 15.256 [15.2], LibriSpeechMix-1 oracle 1.696 [1.7], DiariZen 1.773 [1.8], LibriSpeechMix-2 oracle 2.144 [2.1], DiariZen 3.089 [3.1]",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:10",
+      "research_baseline/BASELINE_CARDS.md:124-135",
+      "evidence/status-levels-by-model.csv:11"
+     ]
+    },
+    "audit": {
+     "value": "independent re-audit VERIFIED 8/8 (seven Major findings on the approval code fixed before approval); fresh-sample 100 files byte-identical",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:142-149"
+     ]
+    },
+    "usable_scope": {
+     "value": "offline target-speaker ASR, one channel, oracle or DiariZen segments: AMI SDM, AMI IHM-mix, LibriSpeechMix 1 and 2 speakers",
+     "sources": [
+      "research_baseline/approved_scope.json:71-79",
+      "research_baseline/BASELINE_CARDS.md:174-175"
+     ]
+    },
+    "limitations": {
+     "value": [
+      "AMI SDM DiariZen PASS holds against the paper value 18.6 only (checkpoint card says 18.7; 0.119 away)",
+      "AMI DiariZen-segment drivers need expandable_segments (hardware-forced); driver A = B is a repetition (environments share 26,518 files) and needs a checkpoint-type allowlist shim under torch 2.8",
+      "single-process decode instead of the release torchrun --nproc-per-node=8 (last batch differs on odd item counts; all 8-process values inside the tolerance)",
+      "roster precondition on the modified-tree history folders; LibriSpeechMix cut order not repeatable from the release preparation",
+      "post hoc: DiariZen RTTM labels used directly (as diarize.sh does)",
+      "outside the approved scope: NOTSOFAR-1, LibriSpeechMix 3, Libri2Mix, Libri3Mix (history only)"
+     ],
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:137-141",
+      "research_baseline/BASELINE_CARDS.md:150-173"
+     ]
+    }
+   },
+   "not_measured": [
+    "allocator peak VRAM of the official decode (record torch.cuda.max_memory_allocated in one tools/dicow_official_full.py condition)",
+    "board VRAM for LibriSpeechMix-1 oracle a/b (ran before the sampler started)"
+   ]
+  },
+  {
+   "model": "Dixtral (Dixtral_QA)",
+   "task": "speaker-attributed ASR / spoken QA (approved scope: LibriSpeechMix ASR)",
+   "identity": {
+    "name": {
+     "value": "Dixtral_QA: Voxtral-Mini-3B-2507 coupled with the DiCoW diarization-conditioned encoder; Table 3 \"QA+Summ ft\" row evaluated with +decode=qa_ft",
+     "sources": [
+      ".artifacts/models/dixtral/README.md:17",
+      ".artifacts/models/dixtral/README.md:26-28",
+      "research_baseline/BASELINE_CARDS.md:178-179"
+     ]
+    },
+    "checkpoints": {
+     "value": [
+      {
+       "repo": "BUT-FIT/Dixtral_QA",
+       "revision": "83d1ee5649097e4b6c0bd711080aa0cabadd96db",
+       "files": {
+        "model-00001-of-00002.safetensors": "ed7c357a583f613b70454ba6b7e62e3fa07fb0313158f04eb98f5626d15963ca",
+        "model-00002-of-00002.safetensors": "341e1387ef0549316eefb63b42ffd421c9d0ee828d0c540041399b6b0b86ff50",
+        "tekken.json": "4aaf3836c2a5332f029ce85a7a62255c966f47b6797ef81dedd0ade9c862e4a8"
+       }
+      },
+      {
+       "note": "README command path additionally loads mistralai/Voxtral-Mini-3B-2507@3060fe34b35ba5d44202ce9ff3c097642914f8f3 and FDDT tensors from BUT-FIT/DiCoW_v3_3_large@e4198692189ff6058eaa1e7b63401911e0d78974 before reinit_from Dixtral_QA overwrites them; the scored runs skip that preload (model.dixtral_load_fddt_from=null, +model.skip_reinit=true)"
+      }
+     ],
+     "sources": [
+      "locks/hub.json:355-357",
+      "locks/hub.json:378",
+      "locks/hub.json:383",
+      "locks/hub.json:400",
+      "evidence/inputs/dixtral-readme-command-check.json:2-6",
+      "evidence/inputs/audit-official-vs-pipeline-dixtral.json:60",
+      "research_baseline/BASELINE_CARDS.md:199"
+     ]
+    },
+    "repository": {
+     "value": {
+      "url": "https://github.com/BUTSpeechFIT/Dixtral.git",
+      "commit": "5f5a57f1b99cea3d5cb3bedd80f0efd470b0e453",
+      "modified": false
+     },
+     "sources": [
+      "locks/sources.json:37-40",
+      "research_baseline/BASELINE_CARDS.md:178"
+     ]
+    }
+   },
+   "execution": {
+    "environments": {
+     "value": {
+      "A": "/dev/shm/dixtral-torch210-1000/venv",
+      "B": "/dev/shm/dixtral-torch210-1000-independent/venv",
+      "stack": "torch 2.10.0+cu128, torchaudio 2.10.0, transformers 4.55.0, lhotse 1.28.0, meeteval 0.4.2 (the release pins), rebuilt in RAM after a reboot from locks/dixtral-torch210-cuda.json"
+     },
+     "sources": [
+      "tools/reproduce.py:152-155",
+      ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-primary/group-00032/attempt-001/runtime.json:1-15",
+      "locks/environments/dixtral-torch210-1000.txt"
+     ]
+    },
+    "rerun": {
+     "value": [
+      ".artifacts/env/dixtral-gpu/bin/python tools/dixtral_torch210_runtime.py build   # A runtime (B: env dixtral-independent, build --independent)",
+      "python3 -u tools/run_dixtral_asr.py --pinned-runtime lsmix-1 lsmix-2 lsmix-3   # A",
+      "python3 -u tools/night_dixtral_b.py lsmix-1 lsmix-2 lsmix-3   # B",
+      "python3 tools/reproduce.py dixtral --setting"
+     ],
+     "sources": [
+      "tools/reproduce.py:152-155",
+      "tools/reproduce.py:177-178",
+      "research_baseline/BASELINES_FROZEN.json:1194"
+     ]
+    }
+   },
+   "input": {
+    "format": {
+     "value": "single channel 16 kHz mixture plus oracle diarization conditioning (use_diar=False: the reference segments of the cut supervisions); LibriSpeechMix test-clean mixed cuts of 16 kHz LibriSpeech FLAC (sampling_rate 16000, channel 0)",
+     "sources": [
+      ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-primary/group-00032/attempt-001/decode.log:8",
+      "cut read: .artifacts/outputs/dixtral-asr-torch210-lsmix-2-primary/group-00032/attempt-001/reference.jsonl.gz line 1"
+     ]
+    },
+    "geometry_or_direction": {
+     "value": "none",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:200"
+     ]
+    }
+   },
+   "output": {
+    "value": "speaker-attributed transcripts per session (SegLST JSON tcp_wer_hyp.json / tc_orc_wer_hyp.json, one entry per speaker spanning the session); cpWER",
+    "sources": [
+     ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-primary/group-00032/attempt-001/decode/test_reference/0/wer/test-clean-2mix-0006/tc_orc_wer_hyp.json:1-15",
+     "research_baseline/BASELINE_CARDS.md:180"
+    ]
+   },
+   "processing_mode": {
+    "value": "offline; greedy (beam 1), up to 4000 new tokens, per-device eval batch 2, bf16, no timestamps; one process per 32-recording group",
+    "sources": [
+     ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-primary/group-00032/attempt-001/decode.log:8",
+     "research_baseline/BASELINE_CARDS.md:200"
+    ]
+   },
+   "limits": {
+    "value": "approved scope up to 3 speakers (LibriSpeechMix 3); the checkpoint is tuned for spoken QA (Dixtral_TS-ASR is the transcription checkpoint); a maximum audio length or speaker count of the model is not stated in any package record",
+    "sources": [
+     "research_baseline/approved_scope.json:80-87",
+     ".artifacts/models/dixtral/README.md:28"
+    ]
+   },
+   "oracle_information": {
+    "value": "oracle speaker segments (reference diarization, hence oracle speaker count and VAD)",
+    "sources": [
+     "research_baseline/BASELINE_CARDS.md:180",
+     "research_baseline/BASELINE_CARDS.md:200"
+    ]
+   },
+   "speed": {
+    "hardware": "RTX 5080; Trainer test_reference_runtime (model loading excluded) summed over the 82 groups; lease elapsed = whole group process including model load",
+    "per_split": {
+     "value": [
+      {
+       "run": "dixtral-asr-torch210-lsmix-1-primary",
+       "groups": 82,
+       "recordings": 2620,
+       "audio_s": 19452.48,
+       "trainer_runtime_s": 1170.92,
+       "rtf_trainer": 0.06019,
+       "lease_elapsed_s": 1854.2,
+       "sources": [
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-1-primary/group-*/attempt-*/decode.log (\"test_reference_runtime\", e.g. group-00032/attempt-001/decode.log:225 for lsmix-2-primary)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-1-primary/group-*/attempt-*/reference.jsonl.gz (mixture durations)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-1-primary/gpu-lease.jsonl (elapsed_seconds is cumulative within a lease; the value at the end of each lease is summed)"
+       ]
+      },
+      {
+       "run": "dixtral-asr-torch210-lsmix-1-independent",
+       "groups": 82,
+       "recordings": 2620,
+       "audio_s": 19452.48,
+       "trainer_runtime_s": 1175.34,
+       "rtf_trainer": 0.06042,
+       "lease_elapsed_s": 1923.2,
+       "sources": [
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-1-independent/group-*/attempt-*/decode.log (\"test_reference_runtime\", e.g. group-00032/attempt-001/decode.log:225 for lsmix-2-primary)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-1-independent/group-*/attempt-*/reference.jsonl.gz (mixture durations)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-1-independent/gpu-lease.jsonl (elapsed_seconds is cumulative within a lease; the value at the end of each lease is summed)"
+       ]
+      },
+      {
+       "run": "dixtral-asr-torch210-lsmix-2-primary",
+       "groups": 82,
+       "recordings": 2620,
+       "audio_s": 31392.77,
+       "trainer_runtime_s": 2559.71,
+       "rtf_trainer": 0.08154,
+       "lease_elapsed_s": 3212.4,
+       "sources": [
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-primary/group-*/attempt-*/decode.log (\"test_reference_runtime\", e.g. group-00032/attempt-001/decode.log:225 for lsmix-2-primary)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-primary/group-*/attempt-*/reference.jsonl.gz (mixture durations)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-primary/gpu-lease.jsonl (elapsed_seconds is cumulative within a lease; the value at the end of each lease is summed)"
+       ]
+      },
+      {
+       "run": "dixtral-asr-torch210-lsmix-2-independent",
+       "groups": 82,
+       "recordings": 2620,
+       "audio_s": 31392.77,
+       "trainer_runtime_s": 1482.21,
+       "rtf_trainer": 0.04722,
+       "lease_elapsed_s": 2048.4,
+       "sources": [
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-independent/group-*/attempt-*/decode.log (\"test_reference_runtime\", e.g. group-00032/attempt-001/decode.log:225 for lsmix-2-primary)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-independent/group-*/attempt-*/reference.jsonl.gz (mixture durations)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-2-independent/gpu-lease.jsonl (elapsed_seconds is cumulative within a lease; the value at the end of each lease is summed)"
+       ]
+      },
+      {
+       "run": "dixtral-asr-torch210-lsmix-3-primary",
+       "groups": 82,
+       "recordings": 2620,
+       "audio_s": 42514.94,
+       "trainer_runtime_s": 2312.12,
+       "rtf_trainer": 0.05438,
+       "lease_elapsed_s": 2867.2,
+       "sources": [
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-3-primary/group-*/attempt-*/decode.log (\"test_reference_runtime\", e.g. group-00032/attempt-001/decode.log:225 for lsmix-2-primary)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-3-primary/group-*/attempt-*/reference.jsonl.gz (mixture durations)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-3-primary/gpu-lease.jsonl (elapsed_seconds is cumulative within a lease; the value at the end of each lease is summed)"
+       ]
+      },
+      {
+       "run": "dixtral-asr-torch210-lsmix-3-independent",
+       "groups": 82,
+       "recordings": 2620,
+       "audio_s": 42514.94,
+       "trainer_runtime_s": 2296.77,
+       "rtf_trainer": 0.05402,
+       "lease_elapsed_s": 2805.0,
+       "sources": [
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-3-independent/group-*/attempt-*/decode.log (\"test_reference_runtime\", e.g. group-00032/attempt-001/decode.log:225 for lsmix-2-primary)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-3-independent/group-*/attempt-*/reference.jsonl.gz (mixture durations)",
+        ".artifacts/outputs/dixtral-asr-torch210-lsmix-3-independent/gpu-lease.jsonl (elapsed_seconds is cumulative within a lease; the value at the end of each lease is summed)"
+       ]
+      }
+     ],
+     "sources": [
+      "sources listed per entry"
+     ]
+    },
+    "summary": {
+     "value": "Trainer RTF 0.060 (LibriSpeechMix-1, A and B), 0.047-0.082 (LSMix-2, A/B differ: GPU sharing not controlled), 0.054 (LSMix-3, A and B); whole group processes including model loading: RTF 0.065-0.102",
+     "sources": [
+      "per-split entries"
+     ]
+    },
+    "caveats": {
+     "value": "earlier runs queued for the GPU lease between groups (wait excluded); A/B differences reflect concurrent jobs, not the model",
+     "sources": [
+      "compute_profile.md:84",
+      "compute_profile.md:106"
+     ]
+    }
+   },
+   "memory": {
+    "peak_vram": {
+     "value": "board 10,085 MiB in the only sampled row of a Dixtral process (fresh-sample decode of LibriSpeechMix-2 group 32, 2026-11-29 13:10:30; a lower bound of the peak); card: about 9.6 GB",
+     "sources": [
+      ".artifacts/logs/resource-sampler-20261129.csv:180-181",
+      ".artifacts/outputs/fresh-sample-20261129-1301/dixtral.log:1",
+      "research_baseline/BASELINE_CARDS.md:200-201",
+      "reproduction_commands.md:688"
+     ]
+    },
+    "allocator_peak": {
+     "value": "not measured for the approved (LibriSpeechMix ASR) path; NSF-QA staged-placement diagnostics are a different setting",
+     "sources": [
+      "evidence/inputs/dixtral-audio-blocks-608.json"
+     ]
+    }
+   },
+   "status": {
+    "strict": {
+     "value": "BASELINE READY, 3 Strict PASS (A = B byte-identical, cpWER %): LibriSpeechMix 1 / 2 / 3 speakers 2.154 / 3.103 / 5.604 (paper 2.2 / 3.1 / 5.6), oracle segments, all 2620 recordings per split",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:8",
+      "research_baseline/BASELINE_CARDS.md:180-181",
+      "evidence/status-levels-by-model.csv:9"
+     ]
+    },
+    "audit": {
+     "value": "independent re-audit VERIFIED 3/3; README-command fresh sample byte-identical",
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:190-193"
+     ]
+    },
+    "usable_scope": {
+     "value": "oracle speaker segments, offline, one channel, LibriSpeechMix 1-3 speakers",
+     "sources": [
+      "research_baseline/approved_scope.json:80-87",
+      "research_baseline/BASELINE_CARDS.md:200"
+     ]
+    },
+    "limitations": {
+     "value": [
+      "single process instead of torchrun --nproc-per-node=8 (hardware-forced; data-path equivalence shown, GPU rank placement / NCCL gather not measured)",
+      "installation B shares 17,581 package files with A by hard link",
+      "non-repeatable manifest order (authors' batch pairing unknowable for LSMix 1 and 3)",
+      "scored runs load the checkpoint through a different path than the README command (no output effect)",
+      "not in scope: NOTSOFAR-1 24.3 and AMI 19.4 (MISMATCH in A), Mixer 6 (licensed), NSF-QA tasks"
+     ],
+     "sources": [
+      "research_baseline/BASELINE_CARDS.md:182-189",
+      "research_baseline/BASELINE_CARDS.md:194-204"
+     ]
+    }
+   },
+   "not_measured": [
+    "peak VRAM (allocator or full-run board) of the approved LibriSpeechMix decode: run one 32-recording group of tools/run_dixtral_asr.py with torch.cuda.max_memory_allocated recorded, GPU otherwise idle",
+    "maximum input length / speaker count of the model (not documented in the records)"
+   ]
+  },
+  {
+   "model": "SPATEX (released variable-array model, epoch 85)",
+   "task": "array-flexible multichannel-to-multichannel target speech extraction with a direction clue",
+   "identity": {
+    "name": {
+     "value": "SPATEX: Array-Flexible Multichannel-to-Multichannel Target Speech Extraction Using Direction Clue (TAC-DeFTAN-II network)",
+     "sources": [
+      ".artifacts/src/spatex/README.md:1-3",
+      ".artifacts/src/spatex/configs/spatex_variable.json:2"
+     ]
+    },
+    "checkpoints": {
+     "value": [
+      {
+       "file": "checkpoints/spatex_variable.pt (= experiments/spatex_variable/85.pt, a symlink)",
+       "git_blob": "379699dc4ec6dab00ec833e8ccc16de9a495ed9c",
+       "bytes": 18513888,
+       "sha256": "99d873350c1346f6ded2bb1fc45c055381412b8f2d1bf1f2e4f2f7324896d815",
+       "config": "configs/spatex_variable.json sha256 0ec5d5d8f1430ad41dec9acf233f6e3d13b26816b40a909907cb8945808c18a3"
+      }
+     ],
+     "sources": [
+      "locks/git-weights.json:2-7",
+      "evidence/inputs/spatex-trackb-20261130.json:9-14",
+      "audit/trackb-review-20261130/VERDICT.json:137-150"
+     ]
+    },
+    "repository": {
+     "value": {
+      "url": "https://github.com/Wenanzhi/SPATEX.git",
+      "commit": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+      "modified": false
+     },
+     "sources": [
+      "locks/sources.json:102-105",
+      "evidence/inputs/spatex-trackb-20261130.json:4-8"
+     ]
+    }
+   },
+   "execution": {
+    "environments": {
+     "value": {
+      "generator": "env/spatex: torch 2.4.1+cpu, Python 3.8.20, numpy 1.23.5, scipy 1.10.1, pyroomacoustics 0.9.0 (all release pins)",
+      "evaluator": "env/spatex-gpu: torch 2.8.0+cu128, Python 3.12.3, numpy 1.26.4, scipy 1.16.3, pandas 3.0.6, torchaudio 2.8.0, soundfile 0.14.0 (hardware-forced deviation from the pins)"
+     },
+     "sources": [
+      "evidence/inputs/spatex-trackb-20261130.json:17",
+      "evidence/inputs/spatex-trackb-20261130.json:23",
+      "audit/trackb-review-20261130/VERDICT.json:137-143",
+      "locks/environments/spatex-gpu.txt:45"
+     ]
+    },
+    "rerun": {
+     "value": [
+      "setsid nohup bash recipes/spatex_trackb_20261130.sh >> .artifacts/logs/spatex-trackb-20261130.log 2>&1 < /dev/null &",
+      "(cd .artifacts/src/spatex && OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 nice -n 10 ../../env/spatex/bin/python -m src.training.build_testsets --librispeech_root .artifacts/data/libri-verified/LibriSpeech --out_root .artifacts/outputs/spatex-trackb-20261130/Testset --segments 2 --num_samples 500 --subsets 1_4ch_fixed 3_var_match 4_var_unmatch)",
+      "(cd .artifacts/src/spatex && flock large-gpu.lock flock dicow-second-gpu.lock ../../env/spatex-gpu/bin/python -m src.training.run_testsets spatex_variable --testset_root <Testset> --segment seg_2s --subsets 1_4ch_fixed 3_var_match 4_var_unmatch --checkpoint 85.pt --paper_metrics --out_root .artifacts/outputs/spatex-trackb-20261130/metrics --use_cuda --gpu_ids 0)",
+      "inference on own audio (README): python -m pact.infer --config configs/spatex_variable.json --checkpoint checkpoints/spatex_variable.pt --mixture <8 kHz multichannel wav> --geometry <mic coordinates json> --azimuth <deg> --output <target.wav> --device <cpu|cuda:0>"
+     ],
+     "sources": [
+      "recipes/spatex_trackb_20261130.sh:5",
+      "recipes/spatex_trackb_20261130.sh:15",
+      "recipes/spatex_trackb_20261130.sh:27-28",
+      "recipes/spatex_trackb_20261130.sh:33-35",
+      ".artifacts/src/spatex/README.md:57-67",
+      ".artifacts/src/spatex/docs/DATA_AND_METRICS.md:125-127"
+     ]
+    },
+    "thread_dependence": {
+     "value": "the generated test sets are byte-reproducible only with OMP_NUM_THREADS=4 / OPENBLAS_NUM_THREADS=1 (one thread changes 2,167 of 6,003 files by <= 1 LSB)",
+     "sources": [
+      "audit/trackb-review-20261130/VERDICT.json:165-170",
+      "PROTOCOL.md:948-949"
+     ]
+    }
+   },
+   "input": {
+    "format": {
+     "value": "8 kHz multichannel WAV, 2-8 valid microphones (max_n_mics 8); saved test sets are PCM16 written with clipping; the loader pads audio, coordinates and masks to 8 channels",
+     "sources": [
+      ".artifacts/src/spatex/README.md:57",
+      ".artifacts/src/spatex/docs/DATA_AND_METRICS.md:5",
+      ".artifacts/src/spatex/docs/DATA_AND_METRICS.md:32-35",
+      ".artifacts/src/spatex/configs/spatex_variable.json:4",
+      ".artifacts/src/spatex/configs/spatex_variable.json:47"
+     ]
+    },
+    "geometry_or_direction": {
+     "value": "required: microphone coordinates in metres in WAV channel order, and the target azimuth in degrees (measured from +y toward +x); an enrollment segment is used only by an auxiliary training branch",
+     "sources": [
+      ".artifacts/src/spatex/README.md:57-59",
+      ".artifacts/src/spatex/docs/DATA_AND_METRICS.md:7-8"
+     ]
+    },
+    "as_evaluated": {
+     "value": "official-generator scenes, 500 per subset, 2 s each: 1_4ch_fixed (4 mics, linear 4 cm), 3_var_match (2-8 mics, linear/planar 2.5-8 cm), 4_var_unmatch (2-8 mics, sparse/random); target + two interferers from LibriSpeech test-clean",
+     "sources": [
+      ".artifacts/src/spatex/docs/DATA_AND_METRICS.md:5-16",
+      "evidence/inputs/spatex-trackb-20261130.json:15-19"
+     ]
+    }
+   },
+   "output": {
+    "value": "multichannel target speech: one reverberant target image per valid input microphone (inference writes FLOAT WAV); the evaluator scores reference-channel SI-SNRi / SNRi, NB-PESQ, STOI and pairwise spatial cues (dILD, dIPD, dITD)",
+    "sources": [
+     ".artifacts/src/spatex/docs/DATA_AND_METRICS.md:6-7",
+     ".artifacts/src/spatex/docs/DATA_AND_METRICS.md:35-36",
+     ".artifacts/src/spatex/docs/DATA_AND_METRICS.md:60-71",
+     "evidence/inputs/spatex-trackb-20261130.json:32-83"
+    ]
+   },
+   "processing_mode": {
+    "value": "offline: whole 2 s segments in the evaluation (seg_2s, eval batch 8, AMP on); the inference CLI processes a whole WAV; no streaming mode is documented",
+    "sources": [
+     "recipes/spatex_trackb_20261130.sh:33-35",
+     "audit/trackb-review-20261130/VERDICT.json:18",
+     ".artifacts/src/spatex/README.md:61-67"
+    ]
+   },
+   "limits": {
+    "value": "2-8 microphones (the 9-10 microphone subsets of the paper are not generated by the release); one target per call selected by direction; geometry types: trained on linear/planar, tested also on sparse/random",
+    "sources": [
+     ".artifacts/src/spatex/docs/DATA_AND_METRICS.md:108-110",
+     ".artifacts/src/spatex/docs/DATA_AND_METRICS.md:12-19",
+     ".artifacts/src/spatex/configs/spatex_variable.json:4"
+    ]
+   },
+   "oracle_information": {
+    "value": "target direction = the ground-truth target azimuth of each scene (meta azim_deg); true array geometry and valid-microphone count from the scene metadata",
+    "sources": [
+     ".artifacts/src/spatex/src/training/dataset.py:683",
+     ".artifacts/src/spatex/src/training/build_testsets.py:20-26",
+     ".artifacts/src/spatex/docs/DATA_AND_METRICS.md:32-33"
+    ]
+   },
+   "speed": {
+    "hardware": "RTX 5080 alone (both leases), README evaluator (eval batch 8, 4 loader workers, AMP); timings include data loading and the paper metrics (PESQ / STOI / spatial cues on CPU)",
+    "runs": {
+     "value": [
+      {
+       "scope": "Track B evaluator test loop per subset (500 scenes x 2 s = 1000 s audio)",
+       "seconds": [
+        130,
+        131,
+        131
+       ],
+       "rtf_upper_bound": 0.131,
+       "sources": [
+        ".artifacts/logs/spatex-trackb-20261130.log:52",
+        ".artifacts/logs/spatex-trackb-20261130.log:75",
+        ".artifacts/logs/spatex-trackb-20261130.log:98"
+       ]
+      },
+      {
+       "scope": "Track B evaluator process, first sampled 12:40:21 to end 12:46:43 (3 subsets, 3000 s audio, incl. model load)",
+       "seconds": 382,
+       "rtf_upper_bound": 0.127,
+       "sources": [
+        ".artifacts/logs/resource-sampler-20261129.csv:5780-5805",
+        ".artifacts/logs/spatex-trackb-20261130.log:101"
+       ]
+      },
+      {
+       "scope": "earlier recovered-seed table run, 3_var_match, 250 two-scene forward + scoring batches",
+       "seconds": 155,
+       "scenes": 500,
+       "rtf_upper_bound": 0.155,
+       "sources": [
+        "evidence/model-throughput.csv:11"
+       ]
+      },
+      {
+       "scope": "reviewer CPU float32 control in the pinned env (README evaluator with metrics, 4_var_unmatch)",
+       "seconds": "about 73 min per subset",
+       "rtf_upper_bound": "about 4.4",
+       "sources": [
+        "audit/trackb-review-20261130/VERDICT.json:20"
+       ]
+      }
+     ],
+     "sources": [
+      "per-run sources"
+     ]
+    },
+    "pure_inference": {
+     "value": "not measured in existing records (PHASE 4 item 3 is measuring inference time, RTF and peak VRAM now)",
+     "sources": [
+      "PROTOCOL.md:1108-1111"
+     ]
+    }
+   },
+   "memory": {
+    "peak_vram": {
+     "value": "board 12,713-12,723 MiB for the single README-evaluator process (batch 8, AMP, caching allocator; not a per-utterance figure); a 2-scene Figure-2 CUDA pilot under allocator fraction 0.3 recorded 2.29 GiB allocated / 3.99 GiB reserved",
+     "sources": [
+      ".artifacts/logs/resource-sampler-20261129.csv:5780-5805",
+      ".artifacts/logs/resource-sampler-20261129.csv:5794",
+      "evidence/inputs/spatex-figure2-cuda-pilot-wave.json:60-63"
+     ]
+    }
+   },
+   "status": {
+    "track_b": {
+     "value": "Track B VERIFIED (official model, independent evaluation on official-generator scenes): reference SI-SNRi 13.205 / 14.404 / 13.460 dB (fixed-4 / 2-8 matched / 2-8 unmatched) against the paper 12.9 / 14.23 / 13.82 (archived CSV 13.80); PESQ-NB 3.244 / 3.403 / 3.317; STOI 0.874 / 0.894 / 0.864; pinned-CPU control on unmatched 13.471 dB",
+     "sources": [
+      "evidence/inputs/spatex-trackb-20261130.json:32-112",
+      "audit/trackb-review-20261130/VERDICT.json:9",
+      "research_baseline/OPEN_MODELS.md:50",
+      "PROTOCOL.md:943-950"
+     ]
+    },
+    "strict": {
+     "value": "BLOCKED (asset): the authors' saved test sets are unpublished; rebuilt 4_var_unmatch coordinates are not the authors'; no approved scope",
+     "sources": [
+      "research_baseline/OPEN_MODELS.md:14",
+      "research_baseline/BASELINE_CARDS.md:222-234",
+      "evidence/status-levels-by-model.csv:6"
+     ]
+    },
+    "research_path": {
+     "value": "PHASE 4 item 3: functional checks only (2-8 mic inputs, geometry and direction arguments, multichannel output, real LOCATA recording, inference time / RTF / VRAM); in progress, not included here",
+     "sources": [
+      "PROTOCOL.md:1108-1111"
+     ]
+    },
+    "usable_scope": {
+     "value": "8 kHz, 2-8 microphone arrays with known geometry and a known target direction; scores are an independent evaluation on generated scenes, not the paper's sets",
+     "sources": [
+      "PROTOCOL.md:863-880",
+      "PROTOCOL.md:950"
+     ]
+    },
+    "limitations": {
+     "value": [
+      "GPU environment differs from the pins (Python 3.12, torch 2.8, numpy, scipy, pandas, torchaudio, soundfile)",
+      "experiments/ copies are symlinks; evaluator exits 0 even if a subset fails (all three completed, 63/63 batches)",
+      "test sets depend on the generator thread count",
+      "dITD numerically fragile (CPU 12.31 vs GPU 13.79 us on the same unmatched scenes; implementation uncertainty about 1-1.5 us)",
+      "paper 9-10 microphone rows and fixed-array 97.pt not released"
+     ],
+     "sources": [
+      "audit/trackb-review-20261130/VERDICT.json:137-177",
+      "PROTOCOL.md:943-950",
+      "research_baseline/OPEN_MODELS.md:14"
+     ]
+    }
+   },
+   "not_measured": [
+    "pure model inference time, RTF and peak VRAM per utterance / per microphone count (PHASE 4 item 3 run with torch.cuda.max_memory_allocated around the model forward)",
+    "CPU inference RTF without the metric computation",
+    "algorithmic latency (no streaming mode documented)"
+   ]
+  },
+  {
+   "model": "PhaseCoder 6M spatial encoder",
+   "task": "microphone-geometry-agnostic sound source localization (azimuth classes)",
+   "identity": {
+    "name": {
+     "value": "PhaseCoder 6M encoder (released checkpoints/v1); the full PhaseCoder + Gemma 3n audio LLM is not released",
+     "sources": [
+      ".artifacts/src/phasecoder-pristine-7db2e47c/README.md:1-12",
+      "research_baseline/BASELINE_CARDS.md:237"
+     ]
+    },
+    "checkpoints": {
+     "value": [
+      {
+       "file": "checkpoints/v1 (Orbax OCDBT, 15 released files; per-file sha256 in locks/git-weights.json)",
+       "restore": "unmodified checkpoint_utils.load_model on a copy that adds the missing _METADATA (sha256 83eba75018a21886589eb8293e51337ae1b030185019e21ed45fb242f62caa8e, regenerated by an unmodified Orbax save)",
+       "model_file_sha256": "77ea50be4e6d3ec5f13fb7445bf65dadbc953aa4af529f513bb04ff2efeae125"
+      }
+     ],
+     "sources": [
+      "locks/git-weights.json:9-85",
+      "evidence/inputs/phasecoder-trackb-20261130.json:218-240",
+      "recipes/phasecoder_trackb_20261130.py:46-48",
+      "audit/trackb-review-20261130/VERDICT.json:183-200"
+     ]
+    },
+    "repository": {
+     "value": {
+      "url": "https://github.com/google-deepmind/phasecoder.git",
+      "commit": "7db2e47c4653041d5a526236f6f61e44debf3efa",
+      "tree": "pristine git-archive export .artifacts/src/phasecoder-pristine-7db2e47c (27 files equal to the commit blobs; the working tree carries local edits and is not used)"
+     },
+     "sources": [
+      "locks/sources.json:82-85",
+      "evidence/inputs/phasecoder-trackb-20261130.json:15-20",
+      "research_baseline/BASELINE_CARDS.md:240-241"
+     ]
+    }
+   },
+   "execution": {
+    "environments": {
+     "value": {
+      "A": "env/phasecoder",
+      "B": "env/phasecoder-independent",
+      "stack": "jax / jaxlib 0.12.1, flax 0.12.12, orbax-checkpoint 0.12.12, numpy 2.5.5, scipy 1.18.1; CPU (JAX_PLATFORMS=cpu)"
+     },
+     "sources": [
+      "evidence/inputs/phasecoder-trackb-20261130.json:542-569",
+      "locks/environments/phasecoder.txt:15",
+      "locks/environments/phasecoder.txt:33-34"
+     ]
+    },
+    "rerun": {
+     "value": [
+      "cd own/baseline && export CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=6 OPENBLAS_NUM_THREADS=6 MKL_NUM_THREADS=6 && nice -n 10 taskset -c 0-5 .artifacts/env/phasecoder/bin/python -I -B recipes/phasecoder_trackb_20261130.py <prepare|infer|score|compare|posthoc|check-truth|record> --env .artifacts/env/phasecoder --label A   (B: env phasecoder-independent, --label B)",
+      "tools/reproduce.py phasecoder runs the Table-1 layout path (recipes/phasecoder_release_layout.py rsl_dev / rsl / locata), whose recording lists and speech-frame rule are undocumented (scores unverified)"
+     ],
+     "sources": [
+      "evidence/inputs/phasecoder-trackb-20261130.json:5219-5230",
+      "recipes/phasecoder_trackb_20261130.py:8-18",
+      "tools/reproduce.py:160-166"
+     ]
+    }
+   },
+   "input": {
+    "format": {
+     "value": "multichannel float32 audio at 16 kHz, shape (batch, samples, mics), plus microphone coordinates (Cartesian, metres) turned into geometry embeddings; 4352-sample model input ((33 - 1) x 128 + 256), STFT window 256 / hop 128",
+     "sources": [
+      ".artifacts/src/phasecoder-pristine-7db2e47c/README.md:45-65",
+      ".artifacts/src/phasecoder-pristine-7db2e47c/phasecoder_jax/model_hparams.py:45-47",
+      "recipes/phasecoder_trackb_20261130.py:51-55"
+     ]
+    },
+    "as_evaluated": {
+     "value": "LOCATA final release, Tasks 1-2 (31 public recordings), array benchmark2 (NAO), microphones 1-8: 48 kHz IEEE-float -> scipy resample_poly(1, 3) -> 16 kHz float32; non-overlapping 250 ms frames (4000 samples), each inferred from the 4352-sample window centred on it (zero padding at the edges); local microphone coordinates R^T (mic - p) from the official position files; model input [1, 4352, 8], features [1, 35, 129, 16]",
+     "sources": [
+      "recipes/phasecoder_trackb_20261130.py:86-95",
+      "recipes/phasecoder_trackb_20261130.py:385-393",
+      "evidence/inputs/phasecoder-trackb-20261130.json:2774-2785",
+      "PROTOCOL.md:894-896"
+     ]
+    },
+    "geometry_or_direction": {
+     "value": "microphone geometry required (system input); no target direction",
+     "sources": [
+      ".artifacts/src/phasecoder-pristine-7db2e47c/README.md:45-56"
+     ]
+    }
+   },
+   "output": {
+    "value": "per frame: azimuth softmax over 38 classes (37 direction bins + no-source), distance softmax 13 (0.1-6.0 m + no-source), elevation softmax 18 (17 + no-source); Track B stores per-frame posteriors and decoded azimuths (npz + csv per recording)",
+    "sources": [
+     ".artifacts/src/phasecoder-pristine-7db2e47c/README.md:75-77",
+     ".artifacts/src/phasecoder-pristine-7db2e47c/phasecoder_jax/model_hparams.py:42-44",
+     "recipes/phasecoder_trackb_20261130.py:443-455"
+    ]
+   },
+   "processing_mode": {
+    "value": "frame-wise: one inference per 250 ms frame from a 272 ms window (batch 1, as the colab), frames independent; evaluation offline over each recording. Algorithmic latency per frame is the 272 ms window; compute latency see speed.",
+    "sources": [
+     "recipes/phasecoder_trackb_20261130.py:11-12",
+     "recipes/phasecoder_trackb_20261130.py:86-91",
+     "recipes/phasecoder_trackb_20261130.py:443-450"
+    ]
+   },
+   "limits": {
+    "value": "one azimuth class per frame (a single 38-way softmax: at most one direction or \"no source\" per frame); 37 direction bins of about 10 deg; variable microphone count through geometry embeddings (8 used); the class-to-angle mapping is not fixed by the release (colab grid vs paper Appendix B; LOCATA truths only span 22-148 deg)",
+    "sources": [
+     ".artifacts/src/phasecoder-pristine-7db2e47c/README.md:75",
+     "audit/trackb-review-20261130/VERDICT.json:573-634",
+     "PROTOCOL.md:965-966"
+    ]
+   },
+   "oracle_information": {
+    "value": "no oracle model input apart from the measured array geometry; scoring uses ground-truth VAD (frames with >= 50 % active samples) and the Track B decoding takes the argmax over the 37 direction classes, i.e. forces a direction on frames the model labels \"no source\" (97.96 % of scored frames). Under PHASE 4 such an argmax is a diagnostic only, never overall localization performance.",
+    "sources": [
+     "PROTOCOL.md:897-902",
+     "evidence/inputs/phasecoder-trackb-20261130.json:3243",
+     "audit/trackb-review-20261130/VERDICT.json:207-238",
+     "PROTOCOL.md:1104-1105"
+    ]
+   },
+   "speed": {
+    "hardware": "CPU, 6 threads (taskset 0-5, nice 10), JAX; output-file timestamps of the registered infer step (includes WAV reading, resampling, first-call compilation and writing)",
+    "runs": {
+     "value": [
+      {
+       "run": "Track B infer A",
+       "seconds": 22.55,
+       "recordings": 31,
+       "frames": 771,
+       "audio_s": 196.24,
+       "rtf": 0.115,
+       "ms_per_frame": 29.2,
+       "sources": [
+        ".artifacts/outputs/phasecoder-trackb-20261130/A/loader-check.json (mtime 2026-11-30 11:49:04.19)",
+        ".artifacts/outputs/phasecoder-trackb-20261130/A/eval-task2-recording13.npz (mtime 11:49:26.74)",
+        ".artifacts/outputs/phasecoder-trackb-20261130/A/run.json:99",
+        ".artifacts/outputs/phasecoder-trackb-20261130/A/recordings.json (n16 summed)",
+        "evidence/inputs/phasecoder-trackb-20261130.json:5223"
+       ]
+      },
+      {
+       "run": "Track B infer B",
+       "seconds": 22.03,
+       "recordings": 31,
+       "frames": 771,
+       "audio_s": 196.24,
+       "rtf": 0.112,
+       "sources": [
+        ".artifacts/outputs/phasecoder-trackb-20261130/B/loader-check.json (mtime 11:49:35.74)",
+        ".artifacts/outputs/phasecoder-trackb-20261130/B/eval-task2-recording13.npz (mtime 11:49:57.77)"
+       ]
+      },
+      {
+       "run": "earlier RSL2019 test raw run (independent, CPU, wall between first and last outputs, concurrent work included)",
+       "seconds": 674.72,
+       "recordings": 79,
+       "sources": [
+        "evidence/model-throughput.csv:9"
+       ]
+      }
+     ],
+     "sources": [
+      "per-run sources"
+     ]
+    }
+   },
+   "memory": {
+    "peak_vram": {
+     "value": "not applicable (CPU only, JAX_PLATFORMS=cpu, CUDA_VISIBLE_DEVICES empty)",
+     "sources": [
+      "evidence/inputs/phasecoder-trackb-20261130.json:5223"
+     ]
+    },
+    "host_peak_rss": {
+     "value": "not measured",
+     "sources": [
+      "no record"
+     ]
+    }
+   },
+   "status": {
+    "track_b": {
+     "value": "Track B VERIFIED (initial review NOT VERIFIED only on the amendment's documentation, corrected 14:11): registered colab grid MAE 155.44 deg, Acc@10 0 %; post-hoc signed grid -180 + 10 j (user decision, score-independent basis: synthetic known-direction control with the unmodified package, signed 2.81 vs colab 172.40 deg) MAE 12.00 deg, Acc@10 59.63 %, Munkres MAE 8.86 deg with 89.4 % associated; A = B bit-identical; paper Table 1 6M LOCATA 7.44 / 86.96 (different, unpublished protocol)",
+     "sources": [
+      "research_baseline/OPEN_MODELS.md:51",
+      "audit/trackb-review-20261130/VERDICT.json:183-238",
+      "audit/trackb-review-20261130/VERDICT.json:646-650",
+      "PROTOCOL.md:909-969",
+      "evidence/inputs/phasecoder-trackb-20261130.json:5617-5635"
+     ]
+    },
+    "strict": {
+     "value": "BLOCKED (asset): Table 1 needs unpublished lists, speech-frame rule, conventions and, for 3 of 7 conditions, the unreleased 1.5M checkpoint; the README loader cannot read checkpoints/v1 as released; 0 conditions measured; no approved scope",
+     "sources": [
+      "research_baseline/OPEN_MODELS.md:15",
+      "research_baseline/BASELINE_CARDS.md:236-242",
+      "evidence/status-levels-by-model.csv:7"
+     ]
+    },
+    "research_path": {
+     "value": "PHASE 4 item 2 (output validity on configuration / held-out LOCATA) is in progress; research approval is withheld unless the cause is identified and the held-out outputs are valid; the decision stays with the user",
+     "sources": [
+      "PROTOCOL.md:1096-1107"
+     ]
+    },
+    "usable_scope": {
+     "value": "none approved for research yet; Track B numbers are an independent evaluation on public LOCATA Tasks 1-2 with a post-hoc decoding grid",
+     "sources": [
+      "PROTOCOL.md:1105-1107",
+      "PROTOCOL.md:935-940"
+     ]
+    },
+    "limitations": {
+     "value": [
+      "the no-source class wins 98 % of scored frames; results depend on input level (x10 gain: no-source 49 %, signed-grid MAE 10.08 deg)",
+      "decoding grid adopted post hoc; LOCATA alone cannot identify the class-to-angle map",
+      "TDOA truth check covered 31 of 60 sources",
+      "A and B have identical package versions (reproducibility, not robustness)",
+      "secondary 10 deg grid used v_min = 0; label definitions are in Appendix B with inferred -180 / +180 bounds",
+      "Gemma LoRA and spatial projector unpublished (full-system blocker)"
+     ],
+     "sources": [
+      "PROTOCOL.md:951-968",
+      "audit/trackb-review-20261130/VERDICT.json:573-634",
+      "evidence/inputs/phasecoder-trackb-20261130.json:5628-5633",
+      "PROTOCOL.md:1106-1107"
+     ]
+    }
+   },
+   "not_measured": [
+    "host peak RSS of the CPU inference (wrap the infer step in /usr/bin/time -v)",
+    "GPU latency / VRAM (all runs on CPU)",
+    "per-frame compute latency without I/O and first-call compilation (time eval_step alone on warm-up frames)"
+   ]
+  }
+ ],
+ "not_measured_summary": {
+  "pyannote Community-1": [
+   "allocator peak VRAM and VRAM on full-length conditions (only the one-recording fresh sample was sampled); measure with torch.cuda.max_memory_allocated around recipes/community_benchmark.py on one full condition (e.g. AMI SDM) with the GPU otherwise idle",
+   "segmentation local-window limits (read the specifications stored in segmentation/pytorch_model.bin)",
+   "RTF with the GPU guaranteed idle (the stored timers did not control sharing)"
+  ],
+  "DiariZen (WavLM-Large s80-md and s80-md-v2)": [
+   "allocator peak VRAM (torch.cuda.max_memory_allocated) of the batch-32 pipeline; measure on one AMI SDM recording with recipes/ami.py under both leases"
+  ],
+  "Nemotron-3-Diarization": [
+   "peak VRAM for the approved conditions at 1.04 / 0.64 / 0.32 s in the official stacks (re-run one condition, e.g. tools/run_nemo_latencies.py sdm --latencies 0.32 --stack cu13, with --cuda-memory-fraction 1.0 so recipes/nemotron.py writes cuda-memory.json, or with the nemo_card_full_runs control-default hook)",
+   "single-stream (batch 1) per-chunk compute latency; the recorded step profile is for the whole test set as one batch",
+   "RTF with the GPU guaranteed idle for the 2026-11-28 runs (sharing not recorded)"
+  ],
+  "LS-EEND (AMI checkpoint)": [
+   "GPU speed and peak VRAM (all runs on CPU; a CUDA run of recipes/lseend_official_test_step.py with torch.cuda.max_memory_allocated would measure them)",
+   "streaming (frame-by-frame) latency with streaming_infer_dia.py",
+   "CPU thread counts of the stored A / B runs"
+  ],
+  "DiCoW v3.3": [
+   "allocator peak VRAM of the official decode (record torch.cuda.max_memory_allocated in one tools/dicow_official_full.py condition)",
+   "board VRAM for LibriSpeechMix-1 oracle a/b (ran before the sampler started)"
+  ],
+  "Dixtral (Dixtral_QA)": [
+   "peak VRAM (allocator or full-run board) of the approved LibriSpeechMix decode: run one 32-recording group of tools/run_dixtral_asr.py with torch.cuda.max_memory_allocated recorded, GPU otherwise idle",
+   "maximum input length / speaker count of the model (not documented in the records)"
+  ],
+  "SPATEX (released variable-array model, epoch 85)": [
+   "pure model inference time, RTF and peak VRAM per utterance / per microphone count (PHASE 4 item 3 run with torch.cuda.max_memory_allocated around the model forward)",
+   "CPU inference RTF without the metric computation",
+   "algorithmic latency (no streaming mode documented)"
+  ],
+  "PhaseCoder 6M spatial encoder": [
+   "host peak RSS of the CPU inference (wrap the infer step in /usr/bin/time -v)",
+   "GPU latency / VRAM (all runs on CPU)",
+   "per-frame compute latency without I/O and first-call compilation (time eval_step alone on warm-up frames)"
+  ]
+ }
+}
