@@ -1351,3 +1351,14 @@ copy-installed GPU environment from the same lock, no hard links, built offline)
 ones (tools/results.py registered_tolerance: reference SI-SNRi, reference SNRi, Figure-2 SI-SNRi, DOA drift 0.10; STOI 0.01);
 the other metrics are reported. Strict PASS of a condition needs A and B inside on every gated metric; the verdict code is changed
 only after every scope condition passes, and then through the usual approval round (auditor, fresh sample, freeze, acceptance).
+
+## Registered 2026-12-01 03:02 KST: LS-EEND third official max_speakers reading (8), before any run
+User instruction (2026-12-01): no author contact; reproduce as far as possible with the official code, model and evaluator, on the
+paper's stated facts. Three official readings of the inference speaker bound exist (deep-search-20261201/lseend.json): 4 (release
+YAML, v2 ablation), 5 (tex:330 rule on the AMI adaptation set; control already run: 21.030 / 21.760), 8 ("the maximum number of
+speakers is arbitrarily set to 8 in this work", v1:1239 / v2:1414; also tex:330 under the author's FS-EEND reading of "training
+set" as the simulated pre-training set, Sim 1-8). The 8 reading is run now with recipes/lseend_speaker_bound_eval.py (the 5
+control's code path, bound as a parameter), env/lseend, CPU, AMI eval (test) and dev, scored with metrics.py (collar 0, threshold
+0.5, median 1, 10 ms reference). All three readings are reported together. Because 4 and 5 are already known, adopting 8 (or any
+reading) for Strict would be a post-hoc decision that needs the user's approval and an independent installation (B) run; this
+registration adopts nothing.
