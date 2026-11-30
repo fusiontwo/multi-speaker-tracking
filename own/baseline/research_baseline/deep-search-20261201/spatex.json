@@ -1,0 +1,325 @@
+{
+ "model": "spatex",
+ "date": "2026-12-01",
+ "question": "Can the SPATEX authors' evaluation scenes be recovered from public material, or proven equal to the official generator's output? Is every asset the paper's tables need public?",
+ "answer_short": "No. The authors' scenes cannot be recovered or proven equal from public material. Fixed-4 (1_4ch_fixed) and 2-8 matched (3_var_match) are consistent with every published scene field under the recovered seed rule (seed = 42 + index, not published by the authors). They are equal at most up to PCM16 rounding, and on the fixed seg_2s set no author per-scene field can distinguish scenes at all. 2-8 unmatched stays unidentifiable (torch-drawn microphone coordinates). The 9-10 microphone sets have no published rule. The fixed-4 checkpoint 97.pt is not public. At most 5 of the 12 registered conditions, all on 85.pt, could become Strict, and only through (a) the authors' per-scene files or (b) a user-approved, pre-registered scene-identity amendment.",
+ "scope": "Public official material only (local official tree .artifacts/src/spatex, a blob:none partial clone at 9d0cd2d5; unauthenticated GitHub, Hugging Face, Zenodo and arXiv endpoints). CPU only, 2 threads, nice 10; MemAvailable stayed >= 46 GiB. No GPU, no SPATEX inference, no evaluation, no score used for identity. Metadata-only regeneration through the official generator, written only to .artifacts/outputs/spatex-strict-search-20261201/. No commit.",
+ "builds_on": [
+  "research_baseline/deep-search-20261130/spatex.json and spatex-demo-check/ (Phase 2; not repeated: Wayback, Software Heritage, PACT rename, X-LANCE org, code search, M2M-TSE predecessor, SOURCES.json ledger, the 13.80 vs 13.82 conflict)",
+  "PROTOCOL.md SPATEX sections (lines 151-195, 847-861, 863-880, 943-950, 1108-1290)",
+  "evidence/inputs/spatex-trackb-20261130.json, spatex-research-20261130.json, spatex-research-dicit-20261130.json, spatex-mird-20261201.json, spatex-published-scene-seeds.json, spatex-published-unmatched-geometry.json, spatex-unmatched-geometry-roster-500.json, spatex-author-wav.json, spatex-demo-rir-threads-*.json, spatex-demo-lsb-rounding.json",
+  "master_evaluation.csv: 12 SPATEX conditions"
+ ],
+ "searched_now": [
+  {"source": "Official repo refs and forks", "url": "git ls-remote https://github.com/Wenanzhi/SPATEX.git ; BaekMS/SPATEX ; runngezhang-jx/SPATEX", "checked": "2026-12-01 ~02:20 KST", "result": "HEAD = refs/heads/main = 9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05; forks identical; no other refs."},
+  {"source": "Repo metadata, issues (state=all), pulls (state=all), releases, tags, commit comments, events", "url": "https://api.github.com/repos/Wenanzhi/SPATEX{,/issues?state=all,/pulls?state=all,/releases,/tags,/comments,/events}", "checked": "2026-12-01", "result": "pushed_at 2026-09-28T14:00:14Z; has_discussions false; 0 issues, 0 PRs, 0 releases, 0 tags, 0 commit comments; the 11 events are stars and forks (latest 2026-11-13). Unchanged since Phase 2."},
+  {"source": "Full local history: deleted files, LFS, branches, stashes", "url": ".artifacts/src/spatex: git log --all --diff-filter=D; git ls-tree -r for each of the 7 commits", "checked": "2026-12-01", "result": "Deleted files only in 902fc8c (configs/archived, configs/manuscript, docs/REPRODUCIBILITY.md, VALIDATION.md, BASELINES.md, experiment_index.json, figures, results/* incl. per_scene CSVs and figure2_signed.csv, 5 tests), 988e765 (README_zh.md, requirements-{data,eval,dev}.txt) and 05de566 (docs/demo/preview.png). No .gitattributes or LFS pointer in any commit; one branch; no stash or tag. .gitignore excludes data/, *.wav, *.pt in every commit (test sets were never committed)."},
+  {"source": "Blob history of all code, configs and data_protocol files", "url": ".artifacts/src/spatex, all 7 commits", "checked": "2026-12-01", "result": "Every src/, pact/, scripts/, data_protocol/ file is blob-identical in every commit where present, except src/training/eval_doa_preservation.py (changed once in 902fc8c, checkpoint label parsing). configs/archived/* were renamed to configs/spatex_* with identical blobs; requirements*.txt were merged in 988e765 with identical pins. No alternative generator or RIR/geometry code version exists publicly."},
+  {"source": "arXiv abstract and e-print", "url": "https://arxiv.org/abs/2611.03119 ; https://arxiv.org/src/2611.03119", "checked": "2026-12-01", "result": "Only [v1]. E-print sha256 958dffd35014ab9db5f3e91f856b84a6f54556e3cdccdb7e2b695aea1fd396fb (unchanged); files main.tex (227e276b...), references.bib (0e753d7e...), IEEEbib.bst, spconf.sty, two figure PDFs, 00README.json. Only URL: the repository (main.tex:99). No seed, scene list, supplementary material or data link."},
+  {"source": "Project page", "url": "https://wenanzhi.github.io/SPATEX/ (+ /demo/manifest.json, /demo/data.js)", "checked": "2026-12-01", "result": "sha256 e4248ec9... / 88c060ae... / b68e3ec8...: identical to docs/index.html, docs/demo/manifest.json, docs/demo/data.js at 9d0cd2d5. Links only to the repo, demo and README anchors."},
+  {"source": "External data links in every commit and the arXiv source", "url": "git grep over all 7 commits for drive.google|pan.baidu|zenodo|huggingface|hf.co|dropbox|onedrive|figshare|1drv|modelscope|openslr|download; references.bib", "checked": "2026-12-01", "result": "None. The only download links are the epoch-85 checkpoint raw URL and the demo's own audio."},
+  {"source": "Hugging Face", "url": "https://huggingface.co/api/{models,datasets,spaces}?search=<spatex|array-flexible|pact-tse|tac_deftan2|mimo-tse|m2m-tse|librispeech-tse|spatial-tse|target-speech-extraction-multichannel> ; ?author=<X-LANCE|x-lance|SJTU-XLANCE|Wenanzhi|wenanzhi|ChangdaChen|changdachen|Changda|WenWen> ; /api/papers/2611.03119 ; /api/arxiv/2611.03119/repos", "checked": "2026-12-01", "result": "0 hits for every search term; X-LANCE org has 1 model and 4 datasets, none related; no paper page; no repo cites the paper."},
+  {"source": "Zenodo", "url": "https://zenodo.org/api/records?q=\"SPATEX\" OR \"array-flexible\" OR \"2611.03119\"", "checked": "2026-12-01", "result": "0 hits."},
+  {"source": "Authors' other GitHub accounts and repos", "url": "https://api.github.com/search/users?q=Changda+Chen ; /users/SmiteThyEnemy/repos ; /users/Wenanzhi/repos ; /repos/Wenanzhi/duplex_page/commits?since=2026-11-27", "checked": "2026-12-01", "result": "Co-first author Changda Chen (Waseda) = SmiteThyEnemy: 2 forks (nn-gev 2018, torchiva 2023), nothing SPATEX-related. Wenanzhi: 10 repos; only duplex_page moved (8 commits 2026-11-30, HEAD 4185fc4d0c68; 1561 paths, 0 matching spatex|pact|tse|testset|seg_2s|librispeech|var_match|unmatch|4ch). GitHub repository search for spatex/array-flexible: only Wenanzhi/SPATEX is relevant."},
+  {"source": "Guessed raw paths for unpublished assets", "url": "https://github.com/Wenanzhi/SPATEX/raw/refs/heads/main/{checkpoints/spatex_fixed4.pt,checkpoints/fixed4.pt,checkpoints/97.pt,data/Testset/seg_2s/1_4ch_fixed/meta.json}", "checked": "2026-12-01", "result": "404 for all four (control: data_protocol/1_4ch_fixed/meta.json returns 200)."},
+  {"source": "Not reachable this time", "url": "https://api.github.com/repos/Wenanzhi/SPATEX/actions/artifacts ; GitHub code/issue search", "checked": "2026-12-01", "result": "Unauthenticated API rate limit reached after the checks above. Phase 2 had 0 Actions artifacts, and code search found only the official repo."}
+ ],
+ "findings": [
+  {
+   "id": "F1",
+   "item": "The per-scene CSVs identify a scene only by its index and microphone count. Columns: sample_id, scene_id, sample_key, n_valid_mics, then 7 metrics. sample_id = scene_id = 6-digit index and sample_key = '<subset>/<index>' in all 500 rows of all 12 files (6 models). The exporter derives them from file stems (tests/test_detailed_testset_export.py@9f9f2b5:38-55, 109-110). No utterance IDs, crop offsets, azimuths, geometry type, spacing or aperture, coordinates, rt60, room, source distance, SIR, seed or file hash is published per scene for any seg_2s subset. In 1_4ch_fixed n_valid_mics is the constant 4, so the fixed CSVs carry no scene fingerprint at all.",
+   "url": "https://github.com/Wenanzhi/SPATEX/tree/9f9f2b5fe55ddbe15522a45d574526f368a05c48/results/per_scene",
+   "revision": "9f9f2b5fe55ddbe15522a45d574526f368a05c48 (removed in 902fc8c)",
+   "file_and_lines": "results/per_scene/{pact_full,independent_full,pact_pcm,pact_ipd,pact_coherence}/{3_var_match,4_var_unmatch}.csv, results/per_scene/{pact_full,pact_fixed4}/1_4ch_fixed.csv, header line 1",
+   "date": "2026-09-15",
+   "sha256": "pact_full: 506bc6b3a7ea58752ec2d759e92987c815bb96ea77d0eb422ade963a795629bc (1_4ch_fixed), 4d45fddcbda9c7f074a0c4fdc728c9000616882a2b3e2da043b3312a30000950 (3_var_match), e0b3085003d8327af8d19615b1b9963d739e5386c6de72c8b944278c919b9aec (4_var_unmatch); pact_fixed4/1_4ch_fixed 671fa0d5b01fd6090b0eaf9df75e0c63280e4fbef9c432f01f8f9e82e6007618; others in .artifacts/outputs/spatex-strict-search-20261201/metadata_comparison.json",
+   "official": true,
+   "blocker": "saved test sets / scene manifest",
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "id": "F2",
+   "item": "Metadata-only regeneration through the unmodified official generator is exact. regen_metadata.py runs the official __getitem__ and _sample_array. It substitutes only the audio load (same crop rule on the official resampled length), the RIR simulation (no random draws when room_dim is given) and a Random subclass that logs uniform(). The output equals scenes written by the unmodified builder on all 8 meta fields (n_valid_mics, geometry_type, sample_seed, azim_deg, source_azimuths_deg, mic_xyz, rt60, sir_db): default seed vs Track B 1500/1500 per field; recovered rule vs the Phase-1 recovered sets 1000/1000 (fixed, matched) and 1/1 (unmatched); recovered unmatched vs the roster-500 evidence 500/500 (utterances, geometry, count).",
+   "url": "audit/spatex-strict-search-20261201/regen_metadata.py ; compare_metadata.py",
+   "revision": "official tree 9d0cd2d5 (dataset.py 624e744d..., build_testsets.py 717d54c7... asserted at run time)",
+   "file_and_lines": ".artifacts/outputs/spatex-strict-search-20261201/metadata_comparison.json: validation_against_unmodified_builder",
+   "date": "2026-12-01",
+   "sha256": "regen_metadata.py 526c59b21d518f0a278ffc6478ffbeb7b81ba4ebf5f4866ae75228bf21a0fd0c; compare_metadata.py 1bcc87b0663ca09a6f1dc2cd90297c3c6b47387f2175117887687ba8d3eae9a8; metadata_comparison.json 8f3defd8b9cba39de195aa5c3f8fc80a3cbf6d6444e2d46f33ca472ba815e450",
+   "official": false,
+   "blocker": "none (method validation for F3-F6)",
+   "status": "OFFICIAL PARTIAL"
+  },
+  {
+   "id": "F3",
+   "item": "Field-by-field match against the authors, seg_2s (the paper's sets). The only author field is n_valid_mics. 1_4ch_fixed: 500/500 under either rule (uninformative, constant). 3_var_match: released default seed 73/500 (chance expectation 71.4; log10 P(>=73 by chance) = -0.36, i.e. chance level); recovered rule 500/500 (log10 P by chance = -422.55). 4_var_unmatch: the same numbers. The authors' 4_var_unmatch column equals their 3_var_match column 500/500, and the generator draws the count from the same per-index stream, so this is not independent evidence. Every archived model's CSV has the same roster (5 models x 2 subsets). Fields with no author data at seg_2s: utterances, crops, azimuths, geometry type, spacing/aperture, coordinates, rt60, room, distance, SIR: 0 published values, so match fraction not computable.",
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/results/per_scene/pact_full/3_var_match.csv",
+   "revision": "9f9f2b5 (CSVs); generator 9d0cd2d5",
+   "file_and_lines": "metadata_comparison.json: author_csv",
+   "date": "2026-12-01 (check)",
+   "sha256": "see F1; regenerated rosters: recovered seg_2s 1_4ch_fixed a8d7ac5783d80a56449ea1b1d5ac281b9cb844686ac78aac35ee60834903fa93, 3_var_match 280b031c3896c85dca669cbd8a2fe3dd74b648c2a0df320139625be81b112de7, 4_var_unmatch 522de7f105c005f31ba9ddfa1dbf4a732bb8d8473944de413d55e76c4ae64947; released 5af1f5b1..., 02a63970..., 7bf85911...",
+   "official": true,
+   "blocker": "seed rule; scene identity",
+   "status": "OFFICIAL PARTIAL"
+  },
+  {
+   "id": "F4",
+   "item": "Field-by-field match on the three published demo scenes (seg_6s, the only scenes with published parameters). Recovered rule: fixed idx 0 and matched idx 9 equal on azimuth, rt60, SIR, count, geometry and coordinates (max error 0.0 m). Unmatched idx 2 equals on azimuth, rt60, SIR, count and geometry, but its coordinates are off by up to 0.1397 m. Released default seed: fixed equal only on count, geometry and coordinates (all fixed by the subset); matched and unmatched equal only on geometry type (n = 7 vs 6, 6 vs 8); azimuth, rt60 and SIR differ in all three. Utterance identity of the demos rests on the Phase-1 waveform match (PCM within +-1 LSB), not on any published ID.",
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/docs/demo/manifest.json",
+   "revision": "9d0cd2d5",
+   "file_and_lines": "docs/demo/manifest.json scenes[]; metadata_comparison.json: demo_scenes",
+   "date": "2026-09-28 (manifest); 2026-12-01 (check)",
+   "sha256": "88c060aebcd8f6029b6c3134de7647f8c777672edafa5e0a567f1a765642cd5a",
+   "official": true,
+   "blocker": "seed rule; unmatched coordinates",
+   "status": "OFFICIAL PARTIAL"
+  },
+  {
+   "id": "F5",
+   "item": "New limitation: the seg_6s demos do not verify seg_2s values at the same index. Speaker and utterance choices come before the crop draws and are shared (21/21 indices). The crop draw randint(0, len - segment) has a different range at 2 s and 6 s, and the stream then diverges: source azimuths are equal at seg_2s and seg_6s in only 5/21 indices (recovered; 3/21 released), and rt60 and SIR in 7-8/21. The demos therefore verify the seed rule and the post-array code path, not seg_2s scene values. For seg_2s 1_4ch_fixed, index i shares every pre-array draw (utterances, crops, azimuths) with 3_var_match index i (500/500 by construction). The matched count roster therefore checks the stream position after the azimuths for fixed too. The fixed array draw consumes a different number of draws, though (rt60 equal fixed vs matched in only 234/500), so the fixed rt60, room, distance and SIR at seg_2s are checked by no author datum at all.",
+   "url": "audit/spatex-strict-search-20261201/compare_metadata.py",
+   "revision": "generator 9d0cd2d5",
+   "file_and_lines": "metadata_comparison.json: seg2_vs_seg6_prefix, fixed_vs_matched_prefix; dataset.py:59-60 (crop randint), 426-439 (draw order)",
+   "date": "2026-12-01",
+   "sha256": "8f3defd8b9cba39de195aa5c3f8fc80a3cbf6d6444e2d46f33ca472ba815e450 (metadata_comparison.json)",
+   "official": false,
+   "blocker": "scene identity of 1_4ch_fixed seg_2s",
+   "status": "OFFICIAL PARTIAL"
+  },
+  {
+   "id": "F6",
+   "item": "Exact RNG implementation. Per scene, random.Random(seed) (Mersenne Twister) supplies speakers, utterances, crops, azimuths, count, geometry, spacing or aperture, sparse cells, rt60, room, distance and SIR. A torch.Generator seeded with the same seed supplies the random-array coordinates torch.rand(n, 3) (dataset.py:381) and the 1-cm jitter torch.randn (dataset.py:386-392). Seed = _compose_sample_seed(42, 0, index) in the release (dataset.py:20-25, 298-300, 417-424). No numpy RNG feeds a scene. pyroomacoustics ShoeBox ISM is deterministic (use_rand_ism False by default, room.py:864). Our version check: the Python stream (1000 seeds, generator call pattern) is identical in Python 3.8.20, 3.10.22, 3.11.18, 3.12.3 and 3.13.12. The torch CPU stream (rand + randn, n = 2..8, 1000 seeds) is identical in torch 1.11.0, 1.13.0, 2.1.1, 2.4.1, 2.5.1, 2.7.0, 2.8.0, 2.10.0, 2.11.0 and 2.12.0. All 1563 regenerated scene metadata per rule, including every unmatched coordinate, are byte-identical between py3.8/torch 2.4.1 and py3.12/torch 2.8.0. So no Python or torch version explains the unmatched coordinate mismatch. In every tested torch version the global default generator is seeded non-deterministically at process start (torch.initial_seed() differs per process), while a fresh torch.Generator() starts at 67280421310721. If the authors' earlier code drew coordinates from the unseeded global generator, the coordinates cannot be recovered even in principle.",
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/src/training/dataset.py#L356-L394",
+   "revision": "9d0cd2d5",
+   "file_and_lines": "src/training/dataset.py:17-25, 298-300, 356-394, 417-439; audit/spatex-strict-search-20261201/rng_versions.py; .artifacts/outputs/spatex-strict-search-20261201/rng-versions/*.json (python_stream_sha256 a6412e45d62d..., torch_stream_sha256 d4947b65fc74... in all 10 environments)",
+   "date": "2026-12-01",
+   "sha256": "dataset.py 624e744ded3792475a0094eb41d9ba554ddfcc2a554e237feb6a586f218c1d01; rng_versions.py 002653810ef89642af739e772364bb2ccfd378ee16e395fc27f4a01c48445552",
+   "official": true,
+   "blocker": "seed rule; unmatched coordinates; generation environment",
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "id": "F7",
+   "item": "What the authors pinned. README@9f9f2b5:18-20: 'The experiment environment used Python 3.8.20, PyTorch/torchaudio 2.4.1 and CUDA 12.1 ... other Python/PyTorch versions have not yet been validated.' Requirements pin torch/torchaudio 2.4.1, numpy 1.23.5, scipy 1.10.1, soundfile 0.13.1, pyroomacoustics 0.9.0 (requirements-data.txt@9f9f2b5, merged into requirements.txt@988e765), pesq 0.0.4, pystoi 0.4.1. REPRODUCIBILITY.md@9f9f2b5:68-71: versions were 'observed in the experiment environment'. Not stated anywhere: build n_workers, thread counts (OMP/MKL/PRA_NUM_THREADS), CPU and BLAS. The authors' saved WAVs carry an FFmpeg 'Lavf58.29.100' INFO chunk (spatex-author-wav.json; local torchaudio writes Lavf60.16.100), so their torchaudio saved through FFmpeg 4.2.x. Even PCM-identical files would therefore not be byte-identical without that FFmpeg. Thread dependence of the PCM (+-1 LSB at k+0.5 rounding boundaries) arises because the DataLoader worker sets torch.set_num_threads(1) (torch/utils/data/_utils/worker.py:223, torch 2.4.1), pyroomacoustics builds fractional delays with num_threads taken from PRA_NUM_THREADS / OMP / MKL / cpu_count (parameters.py:115-160), and spatialize_source uses torch.fft (dataset.py:156-161).",
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/README.md#L18-L20",
+   "revision": "9f9f2b5; 988e765; 9d0cd2d5",
+   "file_and_lines": "README.md@9f9f2b5:18-20; requirements.txt (blob 10bf934c -> c51da6d7); requirements-data.txt@9f9f2b5; pyproject.toml requires-python >=3.8; docs/REPRODUCIBILITY.md@9f9f2b5:68-71; env/spatex torch/utils/data/_utils/worker.py:223 (sha256 cf62919a...), pyroomacoustics/parameters.py:115-160 (d9c4c7a4...)",
+   "date": "2026-09-15",
+   "sha256": "REPRODUCIBILITY.md@9f9f2b5 54bd37d48b823b541dce7a18ff73de6ab4ff3298ccc3b4cc17e5eba2ca805950",
+   "official": true,
+   "blocker": "byte identity (generation environment)",
+   "status": "OFFICIAL PARTIAL"
+  },
+  {
+   "id": "F8",
+   "item": "Demo selection rule vs the default seed: inconsistent. Re-derived independently from the metadata path for indices 0-20. Released default seed: first match fixed 0, matched 2 (published 9), unmatched 17 (published 2). Recovered rule: 0, 9, 2, all equal to the published source_scene. This agrees with Phase 2.",
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/scripts/build_demo.py#L58-L66",
+   "revision": "9d0cd2d5",
+   "file_and_lines": "scripts/build_demo.py:58-66; docs/demo/README.md:21-24; metadata/py38-torch241/{released,recovered}/seg_6s/*.jsonl",
+   "date": "2026-12-01 (check)",
+   "sha256": "build_demo.py 9efb95d4cdf74c0c8bb57c28b5bc93e1ee801fdb03592aacb77f6ff244d0b694",
+   "official": true,
+   "blocker": "seed rule",
+   "status": "OFFICIAL PARTIAL"
+  },
+  {
+   "id": "F9",
+   "item": "data_protocol/*/meta.json ('sanitized configurations of the three saved test conditions', README@9f9f2b5:143) are byte-identical to the meta.json the current builder writes for each subset (default input_dir data/LibriSpeech), apart from one trailing newline. They record no seed (no random_seed key, so the dataset default 42 applies) and no generator revision. They are consistent with the recovered rule's base seed 42 but cannot tell the composed seed from 42 + index.",
+   "url": "https://github.com/Wenanzhi/SPATEX/tree/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/data_protocol",
+   "revision": "all 7 commits (identical blobs)",
+   "file_and_lines": "data_protocol/{1_4ch_fixed,3_var_match,4_var_unmatch}/meta.json; build_testsets.py:198-203, 230-233",
+   "date": "2026-09-15",
+   "sha256": "d1cfbf70e0fc6545... (1_4ch_fixed), 3ec7cd925a1bd099... (3_var_match), 5a59117c51e9ba5e... (4_var_unmatch) (16-hex prefixes)",
+   "official": true,
+   "blocker": "seed rule (not resolved)",
+   "status": "OFFICIAL PARTIAL"
+  },
+  {
+   "id": "F10",
+   "item": "The paper's definition of random-array aperture conflicts with the code. main.tex:376-377: 'apertures of 5-25 cm. Aperture denotes the maximum distance between any microphone pair.' The code (dataset.py:379-383) draws coordinates uniformly in a box of side 'aperture' (z scaled by 0.2), so the maximum pair distance is 0.15-1.72 x aperture over the 253 random scenes at seg_2s (median 0.95). The authors' own archived note already flagged the paper summary as needing reconciliation (DATA_AND_METRICS.md@9f9f2b5:15-20). Published unmatched demo: Python-drawn aperture 0.18870 m, maximum pair distance of the published coordinates 0.22371 m (ratio 1.186). Monte Carlo with 200,000 draws: P(>= 0.2237 m) = 0.090 under the code definition and 0.010 under the paper's definition. This weakly favours the code's definition. It gives no sign of a different geometry rule in the earlier generator and says nothing about the torch stream.",
+   "url": "https://arxiv.org/abs/2611.03119v1",
+   "revision": "arXiv v1 main.tex 227e276b...; dataset.py 9d0cd2d5",
+   "file_and_lines": "main.tex:375-380; src/training/dataset.py:379-383; docs/DATA_AND_METRICS.md@9f9f2b5:15-20; audit/spatex-strict-search-20261201/aperture_definition_mc.py -> .artifacts/outputs/spatex-strict-search-20261201/aperture_definition_mc.json",
+   "date": "2026-11-02 (paper); 2026-12-01 (check)",
+   "sha256": "main.tex 227e276ba538bdab4fd8e95280bd1b8c7919acb0b9f56393fd1fc2aa33bc08c8; aperture_definition_mc.json 481ab4b3dd95d75b5a98672b2bab04c623c465333997b02266d6ee15431ef59d",
+   "official": true,
+   "blocker": "unmatched coordinates (not resolved)",
+   "status": "CONFLICTING"
+  },
+  {
+   "id": "F11",
+   "item": "The paper's 4ch-fixed rows come from two models, and the paper says which. main.tex:398-400: 'SPATEX (variable-array) is trained on the variable-array data and used unless otherwise specified. SPATEX (fixed-4) is trained separately on the fixed-array data.' Table 3 (main.tex:524-525): variable-array 12.90 / 0.614 / 5.00 and fixed-4 13.22 / 0.627 / 4.75. Figure 2 (main.tex:586-596) shows both variants. In the archive, table3_pact.csv has pact_full 85.pt 12.9032 and pact_fixed4 97.pt 13.2228, and figure2_signed.csv has 85.pt and 97.pt rows per offset. So the master-table '4ch fixed' rows (12.9 SI-SNRi, 2.166 deg drift, Figure 2 +-5/10/15) belong to the released 85.pt, and the '4ch fixed, fixed-array training' rows to 97.pt.",
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/results/table3_pact.csv",
+   "revision": "arXiv v1; 9f9f2b5",
+   "file_and_lines": "main.tex:398-400, 524-525, 586-596; results/table3_pact.csv rows 2-3; results/figure2_signed.csv (PACT rows, column checkpoint)",
+   "date": "2026-09-15 / 2026-11-02",
+   "sha256": "main.tex 227e276b...",
+   "official": true,
+   "blocker": "attribution of the 4ch fixed rows (resolved)",
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "id": "F12",
+   "item": "The fixed-4 checkpoint is not public. checkpoints/manifest.json and SHA256SUMS list only spatex_variable.pt (epoch 85, 99d87335...). The raw-URL probes for spatex_fixed4.pt, fixed4.pt and 97.pt return 404. configs/spatex_fixed4.json is public (random_seed 230, validation_seed 42, deterministic false, use_amp true, amp_dtype float16, eval_batch_size 8). experiment_index.json@9f9f2b5 names the run mctatt_logit_mean_fixed4_3090, epoch 97.",
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/checkpoints/manifest.json",
+   "revision": "9d0cd2d5",
+   "file_and_lines": "checkpoints/manifest.json; checkpoints/SHA256SUMS; configs/spatex_fixed4.json:266-273",
+   "date": "2026-09-28",
+   "sha256": "spatex_fixed4.json f782b2462b6c38e0f5891b539263e821a37e796327ff0e0a0e75dc9f398ab43c",
+   "official": true,
+   "blocker": "fixed-4 checkpoint (4 conditions)",
+   "status": "UNAVAILABLE"
+  },
+  {
+   "id": "F13",
+   "item": "9-10 microphone sets. Paper main.tex:384-389: each geometry condition has 500 mixtures with 2-8 microphones and 1,000 with 9-10, equally divided between nine and ten; the ablation uses Unmatched 9-10. The builder's 7 subsets (build_testsets.py:91-195) all have max_n_mics <= 8. README@988e765:180-182: the commands 'do not generate the paper's separate 9-10 microphone subsets'. Unpublished: subset configs (min/max mics, whether 9 and 10 are separate subsets, geometry ranges, jitter), seed and index offsets, per-scene data. The released 85.pt was trained on 2-8 microphones. These sets are needed for 2 of the 12 registered conditions (9-10 matched 15.04; 9-10 unmatched 15.98 plus the ablation row).",
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/988e7650fe145cb83f9a10cba76c04fa491ab17b/README.md#L180-L184",
+   "revision": "988e765; arXiv v1",
+   "file_and_lines": "main.tex:384-389, 498; build_testsets.py:91-195; README.md@988e765:180-184",
+   "date": "2026-09-28 / 2026-11-02",
+   "sha256": "README@988e765 447215e6d1cba2f5cc282789e8c9faa59824bad44c52148ad31e92d8cd42d572",
+   "official": true,
+   "blocker": "9-10 microphone sets (2 conditions)",
+   "status": "UNAVAILABLE"
+  },
+  {
+   "id": "F14",
+   "item": "Official CUDA evaluation configuration. run_testsets.py:254-268: --use_cuda, --gpu_ids, --eval_batch_size default 8, use_amp default True (--no_amp to disable). :185-188: these runtime keys override the training config. eval.py:145-147: autocast(enabled=use_amp and device.type == 'cuda', dtype=amp_dtype), so float16 on CUDA only and float32 on CPU. The configs set eval_batch_size 8 (spatex_variable.json:288; spatex_fixed4.json:267); amp_dtype float16 appears only in spatex_fixed4.json:271-272 (the variable config relies on the defaults). Command: README@9d0cd2d5:48-55 (--paper_metrics --use_cuda --gpu_ids 0). REPRODUCIBILITY.md@9f9f2b5:57-60: 'Archived metric exports from different inference batch sizes/precision modes have small differences ... does not ... infer missing precision metadata'. So the batch size and precision of each archived export, and the one behind 13.82, are not recorded.",
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/src/training/run_testsets.py#L254-L268",
+   "revision": "9d0cd2d5 (blob-identical in all commits)",
+   "file_and_lines": "src/training/run_testsets.py:185-188, 254-268; src/training/eval.py:126, 145-147, 264-274; configs/spatex_variable.json:287-289; docs/REPRODUCIBILITY.md@9f9f2b5:57-60",
+   "date": "2026-09-15",
+   "sha256": "run_testsets.py 3c73ec86f42ee5db80c79beff00fc2a63e6058ae0bebd4b8ea7273e5f03d03bf; eval.py 9008e2999d16daae17a046c3e6447bb8debf4c1c6619ec0aa5a6435ad1f04f21; spatex_variable.json 0ec5d5d8f1430ad41dec9acf233f6e3d13b26816b40a909907cb8945808c18a3",
+   "official": true,
+   "blocker": "evaluator settings (resolved for defaults); 2-8 unmatched target export (not resolved)",
+   "status": "OFFICIAL PARTIAL"
+  },
+  {
+   "id": "F15",
+   "item": "The paper says the dataset is public; the repository says it is not. Paper abstract (main.tex:99): 'Our code and dataset are available at https://github.com/Wenanzhi/SPATEX'. Repository: README@988e765:180 'Saved test audio and LibriSpeech recordings are not included'. New quote, archived REPRODUCIBILITY.md@9f9f2b5:72-73: 'Pretrained weights and original test audio are not bundled. Their release locations must be added only when actual approved artifacts exist.' The weights were released later (902fc8c); the original test audio was never released. REPRODUCIBILITY.md:49-50: 'The saved two-second WAV sets were generated before later training random protocol changes. Regenerated files have not been compared byte for byte.'",
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9f9f2b5fe55ddbe15522a45d574526f368a05c48/docs/REPRODUCIBILITY.md#L49-L73",
+   "revision": "arXiv v1; 9f9f2b5; 988e765",
+   "file_and_lines": "main.tex:99; docs/REPRODUCIBILITY.md@9f9f2b5:49-50, 72-73; README.md@988e765:180-184",
+   "date": "2026-09-15 / 2026-09-28 / 2026-11-02",
+   "sha256": "main.tex 227e276b...; REPRODUCIBILITY.md 54bd37d4...",
+   "official": true,
+   "blocker": "saved test sets",
+   "status": "CONFLICTING"
+  },
+  {
+   "id": "F16",
+   "item": "No author statements exist about the scenes. Repository: 0 issues and 0 PRs (state=all), discussions disabled, 0 commit comments, no wiki content. The 7 commit messages are one-line titles with no body and do not mention test sets or seeds. No Hugging Face, Zenodo or other author repository holds SPATEX material, and the project page equals the repository.",
+   "url": "https://api.github.com/repos/Wenanzhi/SPATEX/issues?state=all",
+   "revision": "n/a",
+   "file_and_lines": "n/a",
+   "date": "2026-12-01",
+   "sha256": null,
+   "official": true,
+   "blocker": "all",
+   "status": "UNAVAILABLE"
+  },
+  {
+   "id": "F17",
+   "item": "Torch stream of the unmatched coordinates: unresolved and not tested by fitting. Already refuted: a per-scene Generator, or the global generator, seeded with 42 + index (identical streams, checked). Every Python/torch version tested gives the same prediction (F6), and the generator code has no other public version. What remains are untested, code-derived hypotheses (see controlled_experiments CE2). Testing them against the single published unmatched coordinate set would choose a setting after seeing data, so per PROTOCOL practice they must be registered first.",
+   "url": "https://github.com/Wenanzhi/SPATEX/blob/9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05/src/training/dataset.py#L356-L392",
+   "revision": "9d0cd2d5",
+   "file_and_lines": "dataset.py:357-359 (fallback seeding), 381, 386-392",
+   "date": "2026-12-01",
+   "sha256": null,
+   "official": true,
+   "blocker": "unmatched coordinates",
+   "status": "UNVERIFIED"
+  }
+ ],
+ "field_match_table": {
+  "basis": "Authors' per-scene CSVs (seg_2s) and demo manifest (seg_6s) against metadata regenerated by the official generator (F2). Identifiers and scene parameters only, never scores.",
+  "1_4ch_fixed_seg_2s": {"author_fields": ["index", "n_valid_mics (constant 4)"], "n_valid_mics": {"released": "500/500 (uninformative)", "recovered": "500/500 (uninformative)"}, "all_other_fields": "no author data"},
+  "3_var_match_seg_2s": {"author_fields": ["index", "n_valid_mics"], "n_valid_mics": {"released": "73/500 (chance; log10 P = -0.36)", "recovered": "500/500 (log10 P by chance = -422.55)"}, "all_other_fields": "no author data"},
+  "4_var_unmatch_seg_2s": {"author_fields": ["index", "n_valid_mics (identical to 3_var_match column 500/500)"], "n_valid_mics": {"released": "73/500", "recovered": "500/500 (same evidence as 3_var_match)"}, "all_other_fields": "no author data"},
+  "demo_fixed_seg_6s_idx0": {"released": "azimuth/rt60/SIR 0/3; count, geometry, xyz equal (fixed by subset)", "recovered": "azimuth, rt60, SIR, count, geometry, xyz all equal (xyz error 0.0 m)"},
+  "demo_matched_seg_6s_idx9": {"released": "only geometry type equal (n 7 vs 6)", "recovered": "all equal (xyz error 0.0 m)"},
+  "demo_unmatched_seg_6s_idx2": {"released": "only geometry type equal (n 6 vs 8)", "recovered": "azimuth, rt60, SIR, count, geometry equal; xyz max error 0.1397 m"},
+  "better_seed_or_version": "None found. The recovered rule already gives the maximum on every published Python-RNG field. The released default is at chance level. data_protocol records no other seed. All 7 commits carry the same generator blobs, and Python 3.8-3.13 and torch 1.11-2.12 give identical streams, so no version changes any prediction, including the unmatched coordinates."
+ },
+ "scene_identity": {
+  "1_4ch_fixed": "Not provably equal. Under the recovered (unpublished) rule it is consistent with every published datum. The seg_2s pre-array draws are checked indirectly through the shared stream with 3_var_match; the seg_2s post-array draws are checked by nothing. Equality at most up to PCM16 rounding (+-1 LSB, thread- and machine-dependent); the container needs FFmpeg Lavf58.29.100.",
+  "3_var_match": "Not provably equal. The stream at seg_2s is identified at the count draw for 500/500 scenes. Geometry type, spacing, room and SIR at seg_2s are deterministic consequences but unpublished per scene. Equality at most up to PCM16 rounding.",
+  "4_var_unmatch": "Not recoverable. Python-RNG fields are consistent, but the microphone coordinates (torch.rand for random arrays, torch.randn 1-cm jitter on all 500 arrays) are unidentified, and the only published coordinate set is off by up to 0.140 m. If the earlier code used the unseeded global torch generator, recovery is impossible in principle.",
+  "9_10_microphones": "Not recoverable: no published generation rule or data.",
+  "provable_route": "None from public material. The cheapest route that would make fixed, matched and unmatched provable is the authors' per-scene meta/*.json for seg_2s (1500 small files with azim_deg, mic_xyz, rt60, sir_db). For unmatched, substituting published coordinates already reproduces the demo scene within +-1 LSB (Phase 1), so these files would reduce unmatched to the same +-1 LSB level as fixed and matched."
+ },
+ "conditions": [
+  {"condition": "4ch fixed (85.pt)", "could_become_strict": "only via (a) authors' seg_2s 1_4ch_fixed files or meta JSON, or (b) a user-approved, pre-registered amendment adopting the recovered rule with 'equal up to PCM16 rounding' as scene identity (CE1)", "other_requirements": "both installations inside 0.10 dB; Figure 2 offset 0 and DOA drift use the same scenes"},
+  {"condition": "2-8 matched (85.pt)", "could_become_strict": "same as 4ch fixed (a) or (b); stronger seg_2s evidence (count roster 500/500)", "other_requirements": "SRP-PHAT label cache for DOA drift / Pres@5 per eval_doa_preservation.py"},
+  {"condition": "4ch fixed, DOA cue error 5 deg (85.pt)", "could_become_strict": "same as 4ch fixed", "other_requirements": "signed offsets +-5 averaged (main.tex:590)"},
+  {"condition": "4ch fixed, DOA cue error 10 deg (85.pt)", "could_become_strict": "same as 4ch fixed", "other_requirements": "signed offsets +-10"},
+  {"condition": "4ch fixed, DOA cue error 15 deg (85.pt)", "could_become_strict": "same as 4ch fixed", "other_requirements": "signed offsets +-15"},
+  {"condition": "2-8 unmatched (85.pt)", "could_become_strict": "no, from public material", "needs": "authors' seg_2s 4_var_unmatch meta/*.json (coordinates) or saved WAVs, plus which export gave 13.82 (archived per-scene CSV gives 13.80)"},
+  {"condition": "9-10 matched (85.pt)", "could_become_strict": "no", "needs": "authors' 9-10 sets or their builder settings plus per-scene meta"},
+  {"condition": "9-10 unmatched (85.pt)", "could_become_strict": "no", "needs": "as 9-10 matched, plus coordinates"},
+  {"condition": "4ch fixed, fixed-array training (97.pt)", "could_become_strict": "no", "needs": "97.pt plus the 4ch fixed scene identity"},
+  {"condition": "fixed-4, DOA cue error 5 deg (97.pt)", "could_become_strict": "no", "needs": "97.pt"},
+  {"condition": "fixed-4, DOA cue error 10 deg (97.pt)", "could_become_strict": "no", "needs": "97.pt"},
+  {"condition": "fixed-4, DOA cue error 15 deg (97.pt)", "could_become_strict": "no", "needs": "97.pt"}
+ ],
+ "controlled_experiments_to_register_first": [
+  {
+   "id": "CE1",
+   "purpose": "Scene-identity amendment for 1_4ch_fixed and 3_var_match (5 conditions on 85.pt). Requires the user's decision: the rule is recovered, not published, and departs from the released default.",
+   "fixed_in_advance": [
+    "Generator: unmodified official tree 9d0cd2d5 (dataset.py 624e744d..., build_testsets.py 717d54c7...), with only dataset._compose_sample_seed replaced by (base, epoch, index) -> base + index, asserting epoch 0; builder command README@9d0cd2d5:39-42 restricted to 1_4ch_fixed 3_var_match, --segments 2 --num_samples 500, --n_workers 0, env/spatex (py3.8.20, torch 2.4.1+cpu), OMP/MKL/PRA_NUM_THREADS=1 recorded; per-file SHA-256 manifest.",
+    "Score-independent acceptance, all required: (i) per-scene meta equals metadata/py38-torch241/recovered/seg_2s/{1_4ch_fixed,3_var_match}.jsonl on every field (sha256 a8d7ac57..., 280b031c...); (ii) n_valid_mics 500/500 vs pact_full/3_var_match.csv (4d45fddc...); (iii) seg_6s demo indices 0 and 9, rebuilt by the same command, within +-1 LSB of the authors' WAV PCM (pcm sha256 dab84717..., c7ca57af..., 10d23644..., e8df6a4e...); (iv) a thread control (1 thread vs default) that only reports the count of +-1 LSB differences.",
+    "Label: 'recovered-rule scenes, equal to the authors' at most up to PCM16 rounding, seed rule unpublished'; recorded in research_baseline/post_hoc_decisions.json with what was known when (existing recovered-seed runs already compared scores, so the adoption is post hoc).",
+    "Evaluation afterwards (not run here): the official CUDA path (run_testsets --use_cuda --gpu_ids 0, eval_batch_size 8, AMP float16) in environments A and B, then eval_doa_preservation / eval_doa_mismatch as in PROTOCOL; tolerance unchanged."
+   ]
+  },
+  {
+   "id": "CE2",
+   "purpose": "Diagnostic only, never identity evidence on its own: which deterministic torch stream produced the unmatched coordinates.",
+   "fixed_in_advance": [
+    "Data: the only published unmatched coordinates, docs/demo/manifest.json scene 'unmatched' (seg_6s 4_var_unmatch index 2, 8 x 3 float32).",
+    "Closed hypothesis list, each implemented in the official _sample_array with Python seed 42 + index: H2 the torch Generator seeded with the released composed seed (42, 0, index); H3 the official fallback branch dataset.py:357-359 (Generator seeded with rng.randrange(2^63-1) before the count draw; it must also keep count, geometry, aperture, rt60 and SIR equal to the published values); H4 a fresh unseeded torch.Generator() per scene (default seed 67280421310721). Already refuted: a Generator or the global generator seeded with 42 + index. Untestable: the unseeded global generator (non-deterministic at process start).",
+    "Criterion: all 24 coordinates equal within 1e-9 m; anything else refutes the hypothesis. No variants added after seeing a result.",
+    "Consequence: even a hit identifies the stream for one seg_6s scene only; the 500 seg_2s unmatched coordinate sets stay unverified per scene, so 2-8 unmatched would still need an amendment like CE1 plus the 13.80/13.82 export question."
+   ]
+  },
+  {
+   "id": "CE3",
+   "purpose": "Author request (draft only, NOT SENT; the user decides).",
+   "fixed_in_advance": [
+    "Ask for data/Testset/seg_2s/{1_4ch_fixed,3_var_match,4_var_unmatch}/meta.json and meta/*.json (1500 small JSON files), and per-file SHA-256 of the mixture/target/enrollment WAVs.",
+    "Ask for the dataset.py revision that built data/Testset (the 'random protocol' before the change).",
+    "Ask for the 9-10 microphone subset configs and data, 97.pt, and the export behind Table 2's 13.82.",
+    "Quote main.tex:99 ('code and dataset are available') and REPRODUCIBILITY.md@9f9f2b5:72-73 ('release locations must be added only when actual approved artifacts exist')."
+   ]
+  }
+ ],
+ "still_blocked": {
+  "saved_test_sets_and_manifest": "Unpublished (F1, F15, F16). Checked: all 7 commits incl. deleted files, LFS, refs, forks, releases, tags, Actions artifacts (Phase 2), Pages, wiki, issues/PRs/comments, HF (search, authors, X-LANCE), Zenodo, arXiv e-print, project page, authors' other repos.",
+  "seed_rule": "42 + index recovered, not published; released default gives chance-level rosters (F3, F8, F9).",
+  "unmatched_coordinates": "Unidentified (F4, F6, F17).",
+  "byte_identity": "Unattainable from public material: +-1 LSB thread/machine dependence; FFmpeg Lavf58.29.100 container (F7).",
+  "fixed_seg_2s_post_array_draws": "No author datum (F5).",
+  "nine_ten_microphone_sets": "No rule and no data (F13).",
+  "fixed4_checkpoint_97pt": "Unpublished (F12).",
+  "unmatched_target_export": "13.82 (paper) vs 13.80 (archived per-scene CSV); export settings unrecorded (F14; Phase 2)."
+ },
+ "outputs": {
+  "scripts": {
+   "audit/spatex-strict-search-20261201/regen_metadata.py": "526c59b21d518f0a278ffc6478ffbeb7b81ba4ebf5f4866ae75228bf21a0fd0c",
+   "audit/spatex-strict-search-20261201/compare_metadata.py": "1bcc87b0663ca09a6f1dc2cd90297c3c6b47387f2175117887687ba8d3eae9a8",
+   "audit/spatex-strict-search-20261201/rng_versions.py": "002653810ef89642af739e772364bb2ccfd378ee16e395fc27f4a01c48445552",
+   "audit/spatex-strict-search-20261201/aperture_definition_mc.py": "b683ffc250bf35cf8a440cda5786366e13c18f9c1916c7dd337216c5991000f0"
+  },
+  "artifacts_dir": ".artifacts/outputs/spatex-strict-search-20261201/ (8.3 MB, 53 files; nothing outside it written)",
+  "metadata": "metadata/{py38-torch241,py312-torch280}/{released,recovered}/{seg_2s (500/subset), seg_6s (indices 0-20)}/<subset>.jsonl + summary-*.json; identical between the two environments",
+  "metadata_comparison": "metadata_comparison.json (8f3defd8b9cba39de195aa5c3f8fc80a3cbf6d6444e2d46f33ca472ba815e450)",
+  "rng_versions": "rng-versions/<env>.json for 10 environments (Python 3.8-3.13, torch 1.11-2.12)",
+  "aperture_mc": "aperture_definition_mc.json (481ab4b3dd95d75b5a98672b2bab04c623c465333997b02266d6ee15431ef59d)",
+  "web": "web/abs.html, web/arxiv-src/eprint.bin (958dffd3...) extracted to web/arxiv-src/x/ (untrusted, read only)"
+ },
+ "next_actions": [
+  "No status change: SPATEX stays BLOCKED (asset); no condition becomes Strict on public material.",
+  "User decisions: whether to register CE1 (5 conditions on 85.pt, label 'equal up to PCM16 rounding, seed rule recovered') and/or CE2 (diagnostic); whether to send the CE3 request.",
+  "Re-check only on a trigger: an author reply, a new commit, issue or release (git ls-remote, issues API), arXiv v2, or the ICASSP 2027 proceedings."
+ ]
+}
