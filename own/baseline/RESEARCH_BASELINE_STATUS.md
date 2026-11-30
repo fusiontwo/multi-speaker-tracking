@@ -1,0 +1,279 @@
+# RESEARCH BASELINE STATUS (2026-12-01)
+
+8개 모델의 상태를 세 가지로 **따로** 관리합니다. 세 상태를 하나의 성공률로 합치지 않습니다.
+
+- **STRICT OFFICIAL REPRODUCTION:** 기존 공식 재현 기준(공식 코드·가중치·데이터·평가기, A/B 두 설치, 공차 0.10, 독립 재감사, freeze, acceptance)을 모두 충족한 BASELINE READY입니다. 기준은 바꾸지 않았습니다.
+- **VERIFIED OFFICIAL IMPLEMENTATION:** 공식 코드와 공개 가중치가 실제로 실행됐고, 그 결과를 독립 검증한 경우입니다. 이것이 Track B이며, Strict 집계에는 넣지 않습니다.
+- **RESEARCH BENCHMARK READY:** 연구에 쓸 실행 경로의 입력·출력·평가 타당성을 확인한 경우입니다. 공식 실행에 성공했다는 것만으로는 부여하지 않습니다.
+
+근거는 `PROTOCOL.md`(모든 사전 등록과 결과), `research_baseline/BASELINE_CARDS.md`, `research_baseline/OPEN_MODELS.md`, `evidence/inputs/research-benchmark-facts-20261130.json`(사실 하나마다 출처 file:line), 각 `audit/*/VERDICT.json`에 있습니다.
+
+## 요약
+
+| 모델 | STRICT | VERIFIED | RESEARCH READY | 연구용 범위 (한 줄) |
+|---|---|---|---|---|
+| pyannote Community-1 | **READY** (6 PASS) | 예 (Strict 경로) | **예** | 단일 채널 16 kHz 화자 분리, offline |
+| DiariZen s80-md / v2 | **READY** (10 PASS) | 예 (Strict 경로) | **예** | 단일 채널 16 kHz 화자 분리, offline, GPU 16 GB 단독 |
+| Dixtral (Dixtral_QA) | **READY** (3 PASS) | 예 (Strict 경로) | **예 (제한)** | oracle diarization을 받는 화자별 ASR, LibriSpeechMix 최대 3명 |
+| DiCoW v3.3 | **READY** (8 PASS) | 예 (Strict 경로) | **예** | 화자별 ASR. 입력은 oracle 구간 또는 DiariZen 구간 |
+| Nemotron-3-Diarization | BLOCKED (하드웨어) | **예** (Track B, max_batch_dur=3000) | **예** | streaming 화자 분리, 지연 4종, 최대 8명, cu13 |
+| LS-EEND (AMI) | MISMATCH (자료) | **예** (Track B, 결과 MISMATCH) | **예 (제한)** | 8 kHz 화자 분리, 최대 4명, 논문 수치와 불일치를 함께 공개 |
+| SPATEX (variable-array) | BLOCKED (자료) | **예** (Track B, 생성기 장면) | **시뮬레이션 전용**. 실제 녹음은 **아니오** | 공식 생성기 계열 장면, oracle 방향, offline |
+| PhaseCoder 6M encoder | BLOCKED (자료) | **예** (Track B, 35-frame 입력, 범위 정정) | **예 (단일 화자, 연구용 조건)** | 33 프레임 입력 + 고정 causal gain, 단일 화자 방위각 |
+
+PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입니다. 공개된 encoder만 검증했습니다.
+
+## 1. pyannote Community-1
+- **구성요소:**
+  - checkpoint: `pyannote/speaker-diarization-community-1` @3533c8cf
+  - 코드: pyannote-audio a1ed3bb (4.0.0), 수정 없음
+  - 환경: `community` / `community-independent`
+- **실행:** `python3 tools/reproduce.py community` → `recipes/community_benchmark.py <corpus> <out> --device cuda`
+- **입출력:** mono 16 kHz, 녹음당 한 채널 → RTTM. 채점은 DER(collar 0, overlap 포함). oracle 정보는 쓰지 않습니다. 화자 수는 clustering이 추정합니다. offline이라 녹음 전체를 봅니다.
+- **논문 / 실측 (A = B):**
+
+  | 데이터 | 논문 | 실측 |
+  |---|---:|---:|
+  | AMI SDM | 19.9 | 19.909 |
+  | AMI IHM | 17.0 | 17.049 |
+  | AISHELL-4 | 11.7 | 11.691 |
+  | AliMeeting ch1 | 20.3 | 20.321 |
+  | VoxConverse | 11.2 | 11.143 |
+  | AVA-AVD | 44.6 | 44.611 |
+
+- **비용:** GPU RTF 약 0.055 (AMI SDM). GPU 메모리는 board 기준 약 3.2 GB.
+- **제한사항:**
+  - AISHELL-4, AliMeeting, AVA의 입력 정의는 사후 등록입니다.
+  - RAMC는 철회했고, MSDWild는 MISMATCH입니다.
+  - Ego4D 추가 조건은 licence key를 받은 뒤 후순위로 진행합니다.
+
+## 2. DiariZen (s80-md, v2)
+- **구성요소:**
+  - checkpoint: s80-md @6285693d, v2 @027b3e22
+  - 코드: DiariZen 844f5555, 수정 없음
+  - 환경: `diarizen-gpu` / `-independent` (torch 2.8; release pin은 2.1.1)
+- **실행:** `recipes/ami.py <model> <corpus> <out> --resume` (batch 32, `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, GPU lease 두 개)
+- **입출력:** mono 16 kHz channel 0 → RTTM. offline이며 16 s window 단위입니다. window당 겹치는 화자는 s80-md 최대 2명, v2 최대 4명입니다.
+- **논문 / 실측:** 10 PASS. AMI 14.0 / 13.987 (s80-md), 13.9 / 13.921 (v2) 등이며, 전체 수치는 카드에 있습니다.
+- **비용:** RTF 0.021–0.026. GPU 메모리 약 13.7–14.1 GB라 16 GB GPU를 단독으로 써야 합니다.
+- **제한사항:**
+  - torch 2.8을 씁니다.
+  - NOTSOFAR reference는 사후 등록입니다.
+  - NSF, MSDWild, VoxConverse 채점에는 우리 확장을 씁니다.
+
+## 3. Dixtral (Dixtral_QA)
+- **구성요소:**
+  - checkpoint: `BUT-FIT/Dixtral_QA` @83d1ee56
+  - 코드: Dixtral 5f5a57f, 수정 없음
+  - 환경: pinned runtime (torch 2.10)
+- **실행:** `python3 -u tools/run_dixtral_asr.py --pinned-runtime lsmix-1 lsmix-2 lsmix-3`
+- **입출력:** mono 16 kHz와 **oracle diarization** → 화자별 transcript(SegLST, timestamp 없음). 채점은 cpWER. offline, greedy decoding입니다.
+- **논문 / 실측:** LibriSpeechMix 1·2·3명 = 2.2 / 2.154, 3.1 / 3.103, 5.6 / 5.604
+- **비용:** RTF 0.047–0.082. GPU 메모리 10 GB 이상(측정 하한값).
+- **제한사항:**
+  - oracle diarization이 반드시 필요합니다.
+  - 검증 범위는 화자 3명까지입니다.
+  - 8-process torchrun 대신 단일 process로 실행합니다.
+  - B 환경은 A에 hard link돼 있습니다.
+  - NOTSOFAR-1과 AMI는 MISMATCH입니다.
+
+## 4. DiCoW v3.3
+- **구성요소:**
+  - checkpoint: `BUT-FIT/DiCoW_v3_3` @c34b64d9
+  - 코드: TS-ASR-Whisper 4f100c0, pristine tree a/b
+  - 환경: `dicow-official-torch270` / `-b`
+- **실행:**
+  - `python3 -u tools/dicow_official_full.py dicow-<split>-<oracle-ctc-native|diar-direct-ctc-native> --installation a`
+  - DiariZen 구간 조건은 먼저 `tools/dicow_official_diar.py`를 돌립니다.
+- **입출력:** mono 16 kHz, 30 s window와 diarization mask → 화자별 timestamp transcript. 채점은 tcpWER(collar 5 s). offline이며 beam 5입니다.
+- **oracle 사용:** oracle 조건은 정답 구간을 쓰고, DiariZen 조건은 쓰지 않습니다.
+- **논문 / 실측 (oracle / DiariZen):**
+
+  | 데이터 | oracle (논문 / 실측) | DiariZen (논문 / 실측) |
+  |---|---|---|
+  | AMI SDM | 14.5 / 14.430 | 18.6 / 18.581 |
+  | AMI IHM-mix | 11.0 / 10.983 | 15.2 / 15.256 |
+  | LSMix-1 | 1.7 / 1.696 | 1.8 / 1.773 |
+  | LSMix-2 | 2.1 / 2.144 | 3.1 / 3.089 |
+
+- **비용:** RTF 0.108–0.151. GPU 메모리는 board 기준 13.4–15.4 GB입니다.
+- **제한사항:**
+  - AMI SDM DiariZen의 PASS는 18.6 기준입니다. checkpoint 카드의 18.7 기준이면 공차 밖입니다.
+  - 8-process 대신 단일 process로 실행합니다.
+  - roster 사전 조건이 있습니다.
+  - DiariZen driver는 `expandable_segments`가 필요합니다.
+- **승인 범위 밖 추가 조건 (진행 중):**
+  - Libri2Mix clean: 3.758 / 3.452 (oracle / DiariZen)
+  - Libri2Mix both: 9.693 / 9.674 (oracle / DiariZen)
+  - LSMix-3, Libri3Mix: GPU에서 진행 중
+  - 결과표 재생성은 마지막에 한 번만 합니다.
+
+## 5. Nemotron-3-Diarization
+- **구성요소:**
+  - checkpoint: `nvidia/Nemotron-3-Diarization` @52a43267 (`.nemo` 867c53f5…)
+  - 코드: NeMo 9b3fd80, 수정 없음
+  - 연구 기본 환경: **cu13**. 공식 README가 "recommended / supported stack"으로 명시했고, 점수는 선택 근거로 쓰지 않았습니다.
+  - 반복성 확인용: cu12
+- **실행:**
+  - `python3 -u tools/run_nemo_latencies.py <sdm|ali-far|...> --latencies <30.4|1.04|0.64|0.32> --stack cu13`
+  - B 환경은 `--stack cu12`를 직접 실행합니다. `reproduce.py`는 A가 공차 밖이면 B를 건너뛰므로 쓰지 않습니다.
+- **공식 설정과 다른 점:**
+  - `max_batch_dur=3000`을 씁니다(카드 기본값 36000). feature 추출 호출을 나누는 설정일 뿐입니다. B 환경에서는 AMI와 AliMeeting 전체 배치의 feature가 비트 단위로 같았고, A 환경에서는 4개 회의 부분집합만 확인했습니다.
+  - `chunk_left_context=0`, `ignore_overlap=false`는 기본값과 같습니다.
+  - `model_path`와 출력 전용 인자는 결과에 영향이 없습니다.
+- **입출력:** mono 16 kHz → [T, 8] 화자 확률(10 ms) + RTTM. **최대 8명**이고 oracle 정보는 쓰지 않습니다.
+- **streaming:** 지연별로 미래 음성을 보는 구간(chunk에서 가장 오래된 / 최신 / 평균 프레임 기준)과 단일 스트림 연산 지연은 다음과 같습니다.
+
+  | 지연 | 미래 음성 구간 | step당 연산 (중앙값) | RTF |
+  |---|---|---|---|
+  | 30.4 s | 30.4 / 3.2 / 16.8 s | 10.6 ms | 0.0031 |
+  | 1.04 s | 1.04 / 0.32 / 0.68 s | 9.5 ms | 0.019 |
+  | 0.64 s | 0.64 / 0.16 / 0.40 s | 9.3 ms | 0.025 |
+  | 0.32 s | 0.32 / 0.08 / 0.20 s | 9.1 ms | 0.040 |
+
+  - 녹음 전체를 미리 보지 않습니다. feature는 프레임마다 그 위치에서만 계산됩니다.
+  - GPU 메모리는 단일 스트림에서 1.5 GiB, 16개 회의 batch에서 5.6 GiB입니다.
+- **논문 / 실측 (DER %, A cu13 / B cu12):**
+
+  | 조건 | 논문 | A | B | 판정 |
+  |---|---:|---:|---:|---|
+  | AMI SDM 30.4 s | 11.14 | 11.110 | 11.128 | 공차 안 |
+  | AMI SDM 1.04 s | 12.80 | 12.816 | 12.697 | MISMATCH (B) |
+  | AMI SDM 0.64 s | 13.06 | 13.176 | 13.080 | MISMATCH (A) |
+  | AMI SDM 0.32 s | 12.95 | 13.392 | 13.089 | MISMATCH (A·B) |
+  | AliMeeting Far 30.4 s | 10.47 | 10.473 | 10.485 | 공차 안 |
+  | AliMeeting Far 1.04 s | 10.80 | 10.821 | 10.838 | 공차 안 |
+  | AliMeeting Far 0.64 s | 11.03 | 11.020 | 11.039 | MISMATCH (B, 화자 수) |
+  | AliMeeting Far 0.32 s | 11.60 | 11.639 | 11.628 | 공차 안 |
+
+- **독립 검증:** VERIFIED. 16개 실행 전부 다시 채점했고, 코드·인자·데이터를 확인했으며, 실행은 조건마다 한 번뿐이었습니다.
+- **제한사항:**
+  - 저지연 AMI SDM 성능이 논문보다 나쁩니다.
+  - CUDA 스택이 다르면 결과가 비트 단위로 같지 않습니다. corpus 기준 최대 0.30, 회의 기준 최대 15.3포인트 차이가 납니다. 크게 벌어지는 것은 저지연 AMI SDM의 3–4개 회의입니다.
+  - A와 B는 hard link로 파일 28,816개를 공유합니다.
+  - AliMeeting Far는 channel 0을 씁니다. 공식 근거는 없으며 관례입니다. 카드 수치와는 0.04 이내로 맞습니다.
+- **Strict 해결 조건:** 카드 기본 명령은 AMI에 약 21.4 GiB(장치 기준 22.5 GiB까지)가 필요합니다. **24 GB 이상 GPU**에서는 실행될 것으로 보지만 테스트하지 않았습니다. 지금 16 GB GPU로는 화면 없이 부팅해도 불가능하고, unified-memory 경로도 BLOCKED입니다. 다른 장비는 사용자 승인이 있어야 씁니다.
+
+## 6. LS-EEND (AMI checkpoint)
+- **구성요소:**
+  - checkpoint: `ami.ckpt` 5b1df8f0…
+  - 코드: FS-EEND adcdde13 + key rename. 수정 없는 abb1e53과 비트 단위로 같습니다.
+  - 환경: `lseend`, 그리고 복사 설치한 독립 환경 `lseend-copyinstall-20261130`(inode 공유 0)
+- **실행:** `recipes/lseend_official_test_step.py --split test|dev --full` (CPU). 출력은 h5 = sigmoid(logits)이고 threshold 0.5, median filter 없음, collar 없음, `metrics.py`(10 ms)로 채점합니다.
+- **입출력:**
+  - 입력: 8 kHz mono. 16→8 kHz 변환은 우리가 정한 ffmpeg soxr이고 공식 근거가 없습니다.
+  - 출력: 100 ms 단위 [T, 4] logits.
+  - 최대 4명입니다(release 설정). 논문 Table II 규칙은 5명이라 충돌합니다.
+  - oracle 정보는 쓰지 않습니다.
+- **streaming:**
+  - 채점 경로는 회의 전체를 한 번에 decode합니다(최대 10,000 s).
+  - release의 streaming decoder도 결정이 거의 같습니다(DER 차이 0.002 이내).
+  - 미래 음성은 약 0.9 s(합성곱) + 70 ms(context)를 봅니다.
+  - release streaming 스크립트의 RTTM은 여분 열과 median 11을 쓰므로, 연구용으로 쓸 때는 화자 4열만 남겨야 합니다.
+- **논문 / 실측:**
+  - AMI eval / dev = 20.76 / 21.213, 20.97 / 21.568 (MISMATCH, 10 ms).
+  - 100 ms 값 20.736 / 21.051은 참고로만 함께 적고, 둘 중 하나를 고르지 않습니다.
+- **독립 검증:**
+  - Track B VERIFIED.
+  - 복사 설치 환경으로 대표 회의 IS1009a의 logits와 h5가 기존 A·B와 바이트 단위로 같았습니다. 회의 하나만 확인한 것이고, 전체 분할을 독립 재현한 것은 아닙니다.
+- **비용:** CPU RTF 약 0.025, host 메모리 약 5.2 GB. 49.5분 회의를 한 번에 처리합니다.
+- **Strict 해결 조건:**
+  - 저자 답변이 필요합니다(8 kHz 변환 명령, max_speakers, 10 ms와 100 ms 중 어느 채점인지).
+  - CALLHOME과 DIHARD는 유료(LDC)라 제외합니다.
+
+## 7. SPATEX (variable-array, epoch 85)
+- **구성요소:**
+  - checkpoint: `spatex_variable.pt` = `85.pt` (99d87335…)
+  - 코드: Wenanzhi/SPATEX 9d0cd2d5, 수정 없음
+  - 환경: `spatex` (CPU pin), `spatex-gpu` (torch 2.8; pin과 다름)
+- **실행:** 공식 트리에서 `python -m pact.infer --mixture <wav> --geometry <json> --azimuth <deg>`. `pact.inference.extract`와 출력이 같습니다.
+- **입출력:**
+  - 입력: 8 kHz 전용, 마이크 2–8개. 채널 순서는 좌표 순서와 같아야 합니다. 좌표 단위는 m입니다.
+  - 방향: **oracle 방위각 1개 고정**(+y에서 +x 방향, 정수 도). elevation 입력은 없습니다.
+  - 출력: 모든 입력 채널에서의 목표 화자 잔향 신호(입력 크기 그대로). NaN과 Inf는 없습니다.
+- **처리 방식과 메모리:**
+  - offline 전용이며 미래 음성 전체를 봅니다.
+  - 메모리가 마이크 수 × 길이²에 비례합니다. 16 GB GPU에서 한 번에 8마이크는 약 6초, 4마이크는 약 10초까지 됩니다.
+  - 이동 화자는 지원하지 않습니다. 한 번 호출에 목표 1명입니다.
+- **논문 / 실측 (Track B, 공식 생성기 장면 500개 × 3, reference SI-SNRi):** fixed-4 / matched / unmatched = 12.9 / 13.205, 14.23 / 14.404, 13.82 / 13.460. 원 논문의 평가셋은 아닙니다.
+- **비용:** 6초 입력을 2 / 4 / 6 / 8마이크로 처리하면 GPU에서 0.23 / 0.46 / 0.71 / 0.94 s(RTF 0.04–0.16), 최대 할당 2.1–6.8 GB입니다.
+- **실제 녹음:**
+
+  | 배열 | 결과 |
+  |---|---|
+  | LOCATA NAO (머리형 3-D) | 6건 중 3건만 추출 |
+  | LOCATA DICIT (선형, 4 cm 간격 5마이크, 사전 등록 기준) | 8건 중 4건 통과(기준 80 %) → **FAIL** |
+
+  - 실패 유형: 목표 제거, 16–18° 떨어진 옆 화자 선택, 좌표계 회전에 따라 최대 25 dB 차이.
+  - 실제 녹음에는 마이크별 정답 신호가 없어서, 분리 품질은 측정하지 않았습니다.
+- **판정:**
+  - 연구용으로는 시뮬레이션 장면에 한해 쓸 수 있습니다. 공식 생성기 계열, 평면 위의 정지 화자, oracle 방향 조건입니다.
+  - 실제 다채널 녹음에는 **승인하지 않습니다**.
+- **Strict 해결 조건:** 저자 테스트셋이나 scene manifest가 필요합니다.
+
+## 8. PhaseCoder (6M spatial encoder)
+- **구성요소:**
+  - `checkpoints/v1`에 `_METADATA`를 다시 만들어 넣은 복사본
+  - 코드: google-deepmind/phasecoder 7db2e47c, 수정 없는 export
+  - 환경: `phasecoder` (JAX, CPU)
+- **Track B (VERIFIED):** 공식 encoder를 등록한 그대로 실행했다는 것까지만 검증했습니다.
+  - 입력은 colab 수식대로 4352 샘플 = **35 STFT 프레임**이었습니다. 논문과 `model_hparams.py`는 33 프레임입니다.
+  - 그래서 33 프레임 구현의 검증으로는 쓰지 않습니다.
+  - colab 격자로는 155.4°, 사후 결정한 부호 격자로는 12.0° / 59.6 %였습니다.
+- **연구용 조건 (RESEARCH READY, 단일 화자):**
+  - 입력: 250 ms = 4000 샘플(33 프레임), 16 kHz, 마이크 좌표는 m 단위이고 채널 순서와 같아야 합니다.
+  - decoding: 공식 38-way argmax(class 37 = 음원 없음)를 부호 격자(−180 + 10j)에 대응시킵니다.
+  - 고정한 **causal 공통 gain**:
+    - 과거 2초 최대 프레임 음량과, 과거 10초 최소 프레임 음량 + 30 dB 중 큰 값을 음량으로 봅니다.
+    - −22 dBFS에 맞추되 gain은 ±20 dB로 제한합니다.
+    - 모든 마이크에 같은 gain을 줍니다.
+  - 실행: `recipes/phasecoder_research_20261130.py` (`.artifacts/env/phasecoder/bin/python -I -B`, `JAX_PLATFORMS=cpu`). 설정값은 `.artifacts/outputs/phasecoder-research-20261130/frozen-design.json`에 있습니다.
+- **holdout 결과 (LOCATA eval Task 3+5, 한 번만 사용):**
+
+  | 지표 | 결과 | 기준 |
+  |---|---:|---:|
+  | recall | 90.8 % | ≥ 80 % |
+  | precision | 98.7 % | ≥ 90 % |
+  | 무음 구간 오검출 | 2.7 % | ≤ 10 % |
+  | 방향을 낸 프레임 MAE | 7.4° | ≤ 12° |
+  | 방향을 낸 프레임 Acc@10 | 80.9 % | ≥ 70 % |
+  | 전체 음성 프레임 Acc@10 | 73.5 % | ≥ 60 % |
+  | clipping | 0 | 0 |
+
+  - 보정 없이 33 프레임만 쓰면 recall 40.0 %, 전체 Acc@10 35.3 %로 **미달**입니다.
+  - 새로 만든 합성 holdout에서도 통과했습니다.
+  - 독립 리뷰 VERIFIED, Critical·Major 결함 없음.
+- **비용:** CPU, 프레임당 약 29 ms(RTF 약 0.11). 지연은 250 ms 블록 단위입니다.
+- **제한사항:**
+  - LOCATA에서는 gain이 거의 항상 상한 20 dB에 붙어 있어 사실상 +20 dB와 같습니다.
+  - 입력 음량 범위가 좁습니다. 10 dB 더 크면 clipping, 10 dB 더 작으면 recall 72.9 %입니다.
+  - 녹음 단위로는 10개 중 5개가 기준 하나 이상을 못 넘습니다.
+  - SNR 10 dB에서는 기준을 못 넘습니다.
+  - 실제 녹음 근거는 배열 1종, 방 1곳입니다.
+  - 격자는 논문에서 추론한 것입니다.
+  - 프레임마다 방향을 하나만 냅니다. 다중 화자에서는 "가장 가까운 화자"로만 쓸 수 있습니다.
+- **Strict 해결 조건:** 평가 목록, speech-frame rule, 격자 확인, 1.5M checkpoint가 필요합니다. 전체 시스템은 Gemma LoRA와 spatial projector가 공개돼야 합니다.
+
+## 9. 공통 benchmark 적용 원칙
+- 태스크마다 지표가 다릅니다. 화자 분리는 DER, 화자별 ASR은 tcpWER/cpWER, 목표 화자 추출은 SI-SNRi와 공간 단서, 위치 추정은 MAE/Acc@10과 검출 지표입니다. 서로 다른 태스크를 한 지표로 비교하지 않습니다.
+- 우리 공통 데이터셋에 적용할 때는 태스크별 평가 조건을 실행 전에 등록합니다. 이 결과는 공식 논문 재현 결과와 섞지 않습니다.
+- 모델별 입력 형식, oracle 사용 여부, 미래 음성 접근, 화자 수 제한은 위 각 절과 `evidence/inputs/research-benchmark-facts-20261130.json`을 따릅니다.
+
+## 10. 미해결 문제와 필요한 조건
+
+| 범위 | 필요한 것 |
+|---|---|
+| Nemotron Strict | VRAM 24 GB 이상 GPU(사용자 승인), 또는 새로운 공식 근거 |
+| LS-EEND Strict | 저자 답변(8 kHz 변환, max_speakers, 채점 해상도). CALLHOME·DIHARD는 유료라 제외 |
+| SPATEX Strict | 저자 테스트셋 또는 scene manifest |
+| SPATEX 실제 녹음 | 학습 계열 배열로 평면 위 음원을 녹음하고 정답 신호가 있는 공개 실측 데이터, 또는 저자 안내 |
+| PhaseCoder Strict | 평가 목록, speech-frame rule, 격자 확인, 1.5M checkpoint. 전체 시스템은 Gemma LoRA와 projector |
+| DiCoW 승인 범위 밖 | LSMix-3, Libri3Mix를 GPU에서 진행 중. 끝나면 결과표를 한 번 재생성하고 바뀐 행만 감사 |
+| Community-1 Ego4D | licence key 설정 후 진행(후순위) |
+
+- 4개 READY 모델은 변경하지 않았습니다. binding, frozen manifest, 판정 코드 hash가 그대로입니다.
+- UNKNOWN 파일 15개는 삭제하지 않았습니다.
+
+## 11. Git
+- branch `baseline-community-ready`.
+- 이 문서는 PHASE 5 증거 commit 1d954750b 다음 commit으로 들어갑니다. 최신 commit은 `git log -1`로 확인하세요.
