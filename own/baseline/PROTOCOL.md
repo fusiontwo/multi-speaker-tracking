@@ -786,3 +786,17 @@ and every 8-process value inside the tolerance). The table step stays DEFERRED u
 stay valid meanwhile; then the tables are rebuilt once, and because the DiCoW binding covers all DiCoW rows, the re-audit
 re-confirms it for exactly the changed rows (outside the approved scope). The GPU boundary script is restarted on the new queue so
 that Nemotron (registered 18:03 / 19:32) takes the GPU at the next step boundary once vm.swappiness is 1.
+
+## Note 2026-11-30 11:12 KST: Phase 2 directive; Nemotron gate state; deep official search started (nothing run, no criterion changed)
+User message "PHASE 2 — Nemotron Priority & Deep Official Artifact Recovery" (about 11:05): Nemotron first, then LS-EEND, SPATEX and
+PhaseCoder from new official evidence, then independent evaluations of public official models (Track B, never counted as READY),
+then the extra DiCoW conditions. The GPU boundary (`recipes/gpu_boundary_20261129.sh`, restarted 10:12 on the extra-DiCoW queue)
+gives Nemotron the GPU at the next DiCoW step boundary once vm.swappiness is 1; the registered memory gate (19:32) then decides.
+Measured 11:10: MemAvailable 48.4 GiB, SwapFree 3.4 GiB, memory PSI 0, overcommit_memory 0, panic_on_oom 1, swappiness 60, no Xid /
+OOM / panic / hung-task line since boot, GPU 12.9 GB used by one DiCoW decode. Committed_AS 54.8 GiB > CommitLimit 40.1 GiB: by
+commit charge (VmData+VmStk) Chrome about 13.5 GiB, VS Code 11.4, the agent CLI 5.4, the DiCoW decode 4.8 (stopped at the
+boundary), cups 3.3. Without the DiCoW decode it is still about 45 GiB, so the gate's Committed_AS <= CommitLimit check would fail
+and Nemotron would stay BLOCKED (resource) without a smoke test. The gate is kept as registered; the user's options are to close
+large desktop applications before the attempt and to set vm.swappiness=1. Four independent read-only search agents started
+(LS-EEND, SPATEX, PhaseCoder official material; Nemotron's officially supported execution options), results to
+research_baseline/deep-search-20261130/. The author requests were sent by the user (their message).

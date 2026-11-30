@@ -112,7 +112,7 @@ for the saved test sets. The request:
    are pure PCM16 rounding: every differing sample lies within 0.01 LSB of the rounding boundary
    (`evidence/inputs/spatex-demo-lsb-rounding.json`).
 
-## Ready-to-send drafts (not sent; the user decides)
+## Drafts (sent by the user; reported in their message of 2026-11-30 about 11:05; no answer recorded yet)
 
 Each draft is self-contained for the repository's issue tracker. They ask only for the items listed above, phrased for the
 authors, with no internal file names.
