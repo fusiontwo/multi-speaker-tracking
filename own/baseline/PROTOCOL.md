@@ -1182,3 +1182,26 @@ per model (STRICT OFFICIAL REPRODUCTION, VERIFIED OFFICIAL IMPLEMENTATION, RESEA
    the user; no other machine or paid service without approval; no repeat of the OOM runs).
 6. GPU order: SPATEX checks, Nemotron single-stream timing, then the DiCoW extras resume (the boundary waits for GPU_DONE, now
    created by the coordinator when both are done).
+
+## Outcome 2026-11-30 23:31 KST: SPATEX research checks (evidence/inputs/spatex-research-20261130.json) and one registered follow-up
+Interface (official pact.inference.extract / pact.infer): 8 kHz only, 2-8 microphones (1, 9, 12 rejected), channel order = mic_xyz
+rows, metres in any frame (centred by the model; rotation matters because the azimuth is read in that frame), one fixed oracle
+azimuth per call (from +y toward +x, whole degrees, no elevation), output = reverberant target image at every input channel at
+input scale; offline only (non-causal attention, centred STFT), memory ~ M * T^2 (16 GB GPU: about 6 s per call at 8 mics, 10 s at
+4). Official-generator scenes, 2-8 mics (42 scenes fixed by name): shapes kept, no NaN/Inf, level within about 1 dB of the
+reference, phase cues kept; one 2-mic sparse scene extracts the wrong talker. Speed (GPU, warm, synchronised, median): 6 s input
+0.23 / 0.46 / 0.71 / 0.94 s for 2 / 4 / 6 / 8 mics (RTF 0.04-0.16), peak allocated 2.1-6.8 GB. Real recordings (LOCATA dev Task
+1/2, NAO head array, mics 1-8, 3-D, about 11 cm): runs, but direction conditioning is unreliable: 3 of 6 target cases extracted
+(target within 3 dB, interferer about -19 to -24 dB), 2 single-source targets removed (-30 / -37 dB), output depends on the
+coordinate frame (14-24 dB); the head array is outside the trained family (horizontal linear / square-grid, 2.5-8 cm). No local
+real corpus has a per-microphone target image; separation quality stays the Track B result.
+Follow-up registered now, before any download or run (closes the gap "no real recording from an array of the trained family"):
+LOCATA dev Task 1/2 recordings of the DICIT array (a horizontal linear array) are fetched read-only from the official Zenodo
+record 3630471 (dev.zip members of task1/task2 dicit only). Microphone subset fixed from the official geometry before any audio is
+processed: 8 microphones of the horizontal line forming a uniform spacing inside 2.5-8 cm (else the closest uniform horizontal
+subset; reported). Same measurements as the NAO test (least-squares projection on the dry loudspeaker signals: target change,
+interferer change, target-to-interferer in -> out; steering sweep; frame-rotation control), CPU only. Cases with an implausible
+dry-source alignment lag (outside the propagation range given the official positions) are excluded by that data check before
+SPATEX outputs are examined. Functional criterion for real-data research use, fixed now: in at least 80 % of target cases the
+target changes by >= -3 dB and, where interferers are present, they are suppressed by >= 10 dB. Real-data separation quality
+remains unmeasured (no reference image).
