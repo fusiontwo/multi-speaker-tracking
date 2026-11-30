@@ -15,13 +15,19 @@ import subprocess
 from tempfile import NamedTemporaryFile
 
 def _audited_conditions():
-    """condition_id -> VERDICT.json path, for every condition an independent re-audit (audit/reaudit-*/VERDICT.json) rated VERIFIED."""
+    """condition_id -> VERDICT.json path, for every condition an independent re-audit (audit/reaudit-*/VERDICT.json) rated VERIFIED.
+    `conditions` may be a list or an object of entries; only entries that are objects with a condition_id and verdict VERIFIED
+    count, and an unreadable file counts for nothing (amendment v7: one file of another shape never stops the tables)."""
     base=Path(__file__).resolve().parents[1]
     found={}
     for verdict in sorted((base/'audit').glob('reaudit-*/VERDICT.json')):
-        data=json.loads(verdict.read_text())
-        for c in data.get('conditions',[]):
-            if c.get('verdict')=='VERIFIED' and c.get('condition_id'):
+        try:
+            data=json.loads(verdict.read_text())
+        except ValueError:
+            continue
+        conditions=data.get('conditions',[]) if isinstance(data,dict) else []
+        for c in (conditions.values() if isinstance(conditions,dict) else conditions if isinstance(conditions,list) else []):
+            if isinstance(c,dict) and c.get('verdict')=='VERIFIED' and c.get('condition_id'):
                 found[c['condition_id']]=str(verdict.relative_to(base))
     return found
 AUDITED=_audited_conditions()
