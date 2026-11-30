@@ -1024,3 +1024,21 @@ with vm.swappiness=1 on a fresh boot. No NVRM, Xid or OOM line. As registered: t
 and is not repeated; nothing of the chain ran; the card's literal command remains impossible on this 16 GB GPU. Remaining route:
 the existing max_batch_dur=3000 runs as a separate condition, only with the user's approval (never a Strict PASS of the card
 command). The DiCoW zero-cost queue resumed at 19:53:30.
+
+## Registered 2026-11-30 20:06 KST: Nemotron Track B, "OFFICIAL MODEL — MEMORY-FORCED max_batch_dur" (user decision; never a Strict PASS)
+User decision (question answered about 20:05, after the last smoke test failed): report the max_batch_dur=3000 runs as a separate
+Track B condition. Fixed before any new run and before the review:
+- Scope: the approved scope, AMI Test SDM and AliMeeting Test Far x latencies 30.4 / 1.04 / 0.64 / 0.32 s (8 conditions), every
+  card metric of those rows. Installation A = env/nemotron-official-cu13, B = env/nemotron-official-cu12 (the release's two
+  pyproject stacks); outputs .artifacts/outputs/nemo-official-<stack>-<channel>-<latency>.
+- Procedure (unchanged since 2026-11-28 15:05): the official e2e_diarize_speech.py of NeMo 9b3fd80 with the card's arguments,
+  checkpoint 52a4326, plus max_batch_dur=3000 (card default 36000; feature extraction split only, NVIDIA's documented OOM knob),
+  chunk_left_context=0 and ignore_overlap=false (stated defaults); the card's batch composition (batch_size=32); scored by the
+  official scorer path recipes/nemo_score.py.
+- Existing runs are used as they are. The two missing B runs (cu12 SDM 0.64 and 0.32; never started because night_nemo_official.py
+  "repeat" runs B only when A is inside the paper tolerance, and A was outside) are run with the same tools/run_nemo_latencies.py
+  (recipes/nemotron_trackb_20261130.sh, at a DiCoW step boundary). Track B needs both installations whatever the paper value.
+- Reported as they are, with the gap to the paper per row; rows outside the 0.10 tolerance are reported as MISMATCH inside Track B.
+  Limitations stated: max_batch_dur 3000 instead of the card's 36000 (bitwise-identical on a 4-meeting subset; full-batch
+  equivalence not measurable on this GPU, and the unified-memory route that would test it is BLOCKED); the tables stay deferred.
+- An independent fresh-context review decides VERIFIED / NOT VERIFIED; findings never change the numbers.
