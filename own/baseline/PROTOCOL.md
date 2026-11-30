@@ -1239,3 +1239,25 @@ deg above the array plane, 30 deg sweep grid fixed before running.
 Label: SPATEX is NOT research benchmark ready for real multichannel recordings. Its validated research scope is simulated scenes of
 the official generator family (horizontal linear / planar arrays, static talkers in the array plane, oracle azimuth, 8 kHz, 2-8
 mics, offline, <= 6-10 s per call on 16 GB), with quality as measured by the VERIFIED Track B.
+
+## Registered 2026-12-01 00:38 KST: SPATEX on measured real room impulse responses (MIRD), before any download or run
+Gap: no real recording with a per-microphone target reference exists locally, and the two LOCATA arrays are outside the trained
+family or nested. The Multi-Channel Impulse Response Database (MIRD; Hadad, Heese, Vary, Gannot, IWAENC 2014; public download from
+RWTH IKS, https://www.iks.rwth-aachen.de/forschung/tools-downloads/databases/multi-channel-impulse-response-database/) gives
+measured RIRs of an 8-microphone horizontal linear array, sources in 15 deg steps from -90 to 90 deg at 1 m and 2 m, RT60 160 /
+360 / 610 ms. Fixed now:
+- Data: the three uniform 8-8-8-8-8-8-8 cm archives (RT60 160, 360, 610 ms), fetched read-only with SHA-256 recorded, into the new
+  folder .artifacts/data/mird/. The angle convention (sign of MIRD angles vs microphone index) is checked on the direct-path delays
+  of the RIRs before any SPATEX run; array on the x-axis, broadside = +y, SPATEX azimuth from +y toward +x.
+- Scenes (generated before inference, fixed seed, settings written first): LibriSpeech test-clean speech (the local verified copy,
+  speakers drawn by the seed), RIRs resampled to 8 kHz, one target + two interferers at distinct MIRD positions >= 15 deg apart
+  (the training rule), SIR uniform -5...5 dB, no added noise, 2 s segments; 40 scenes per RT60 x distance (240 in all). Reference
+  = the target convolved with its RIR at every microphone (the target image), as in the official generator.
+- Model and metric: official pact.inference.extract with the released spatex_variable checkpoint, unmodified; the official metric
+  code of the repository (reference SI-SNRi, dILD / dIPD / dITD). CPU.
+- Criterion for "research use on measured-RIR linear-array scenes", fixed now: mean reference SI-SNRi >= 10 dB over the 240 scenes
+  and wrong-talker rate (reference SI-SNRi < 0 dB) <= 10 %; reported per RT60 and distance. This is semi-real (measured RIRs,
+  convolutive mixing), not a live recording, and never the paper's sets or a Strict result.
+- PhaseCoder secondary (characteristic only, approval unchanged): the frozen research condition on single sources from the same
+  RIRs (16 kHz, LibriSpeech), azimuth error folded for the linear-array front/back mirror, level sensitivity; reported, not scored
+  against the criteria.
