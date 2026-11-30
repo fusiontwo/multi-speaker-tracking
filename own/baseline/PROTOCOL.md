@@ -1306,3 +1306,24 @@ N1 the colab formula counts frames without edge padding while utils.py's jax.sci
 snippets" fit 4000 samples only; N2 the paper's QA strings follow the endpoint-inclusive Appendix B grids (distance and elevation
 lists match exactly; azimuth 090 / 180 are not on the colab grid); N10 SPHERE (arXiv 2611.00402, same first author) scales PCM16 by
 1/32768 with no level normalisation. The 1.5M checkpoint and the Gemma adapter / projector are unavailable in every channel checked.
+
+## Outcome 2026-12-01 02:49 KST: PHASE 6 Nemotron Strict analysis (research_baseline/deep-search-20261201/nemotron.json)
+Memory of the card command (max_batch_dur 36000), AMI SDM: model 0.185 GiB, padded audio batch 2.834, targets 0.071, and at the
+first sub-batch's torch.stft (12 meetings): pre-emphasis mask 0.531, pre-emphasised copy 2.126, centre-padded copy 2.126,
+windowed frames 6.803, complex output 6.829 = 21.51 GiB (AliMeeting 21.11); this matches the measured 21.444 and the OOM line.
+Correction of earlier wording (PROTOCOL.md sections "Nemotron max_batch_dur (memory-forced) equivalence" and the 11-28 memory
+notes): the 6.80 GiB request is the windowed-frames tensor and the second large tensor the 6.83 GiB complex output; "15.2 GiB"
+is out of date. NeMo's oom_safe_feature_extraction pre-splits by duration only and catches no OOM; no official option lowers
+this peak while keeping features identical (expandable_segments saves about 0.23 GiB). Equivalence: nothing after features
+reads max_batch_dur; same-stack repeats bitwise; cu12 card features = 3000 features bitwise on the full conditions (unified
+memory); cu13 not measurable here without relaxing a guard (CPU FFT differs; cuFFT and cuBLAS guarantee bitwise results only per
+plan, version and GPU model). The four MISMATCH rows: card table and command byte-identical in all 21 card revisions with
+results; no official evaluation detail differs from our runs; the spread across three stacks (A, B, the earlier torch 2.8.0
+runs) is 0.32 / 0.17 / 0.48 / 0.50 DER points on AMI SDM (30.4 / 1.04 / 0.64 / 0.32 s), driven by one or two meetings (up to 15.3
+points per meeting), and the card values lie inside that range; AliMeeting Far spread <= 0.03; the AliMeeting 0.64 speaker-count
+row is one recording (R8008_M8014, a fourth stream peaking at 0.527 in A, 0.426 in B). Hardware for the literal command: about
+21.9-22.5 GiB visible to PyTorch (a board showing >= 23.5 GiB, e.g. RTX 3090/4090 class; not ECC 24 GB boards showing about
+22 GiB; 32 GB not required). Conclusion: Strict READY is not attainable on this machine, and on any other GPU the low-latency
+AMI SDM rows become new numerical draws (both installations inside on all 8 conditions estimated at about 1e-5 under a simple
+resampling model); not attainable without a scope or tolerance change, which is not made. Proposed E1 (cu13 tail-shape
+features, diagnostic) and E2 (other GPU, user approval) are not run.
