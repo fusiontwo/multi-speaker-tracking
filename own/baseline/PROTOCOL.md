@@ -905,3 +905,19 @@ research_baseline/deep-search-20261130/phasecoder.json, track_b_plan):
    scored frames, per task and split, and per recording; installation A, and B on the same frames (equality reported).
 7. Independent check afterwards by a fresh-context reviewer (read-only): export, loader, inputs, conventions, coverage, metrics.
 RSL2019 is not evaluated here: the array's 0 degree mark relative to the microphone frame is not fixed by public documentation.
+
+## Outcome 2026-11-30 11:58 KST: PhaseCoder Track B as registered (official encoder, public LOCATA; never a Strict PASS)
+Record evidence/inputs/phasecoder-trackb-20261130.json, runner recipes/phasecoder_trackb_20261130.py (the version that produced the
+registered run, 8ef2d9e6..., is kept as runner-as-used-for-registered-run.py in .artifacts/outputs/phasecoder-trackb-20261130/).
+Pristine export of 7db2e47c (27 files equal to the commit's blobs), released checkpoint with the regenerated _METADATA (83eba750...,
+reproduced by an unmodified Orbax save), unmodified load_model; all 31 public LOCATA Task 1/2 recordings, 540 scored frames
+(>= 50 % VAD), installations A and B bit-identical (31/31 recordings, 771 frames). Registered result (colab grid
+np.linspace(0, 360, 37)): MAE 155.44 deg, Acc@10 0 %; the no-source class wins the full argmax on 98 % of scored frames; Munkres
+(30 deg gate) associates 0.19 % of frames. An independent TDOA check of the truth (GCC-PHAT) agrees with the truth directions, not
+their opposites, for every source, so the 180 deg offset lies in the mapping of the model's classes to angles.
+Post-hoc diagnostic, NOT adopted: re-decoding the stored posteriors (no new inference) with a signed grid -180..+180 deg (the
+paper's Appendix A labels are atan2(y, x), signed; PROTOCOL.md 2026-11-26 had read the grid that way, and its synthetic-direction
+control then gave 35.0 deg against 146.7 deg for the colab grid) gives MAE 12.00 deg, Acc@10 59.63 % (Munkres MAE 8.86 deg,
+89.4 % associated). Adopting it would be a decision taken after the result: it needs the user's decision and a registered
+amendment that names its score-independent basis (Appendix A, the 2026-11-26 synthetic control), and stays disclosed as post hoc.
+The independent review (item 7) is still open.
