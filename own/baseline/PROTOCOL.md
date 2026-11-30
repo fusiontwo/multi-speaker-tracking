@@ -938,3 +938,29 @@ eq. 7), in place of the colab grid np.linspace(0, 360, 37, endpoint=False) regis
   evaluation of the official encoder on public LOCATA, labelled "post hoc decoding grid", never a Strict PASS, and not Table 1.
 Not entered in research_baseline/post_hoc_decisions.json (that register belongs to the 149 master-table conditions, and changing it
 would change verdict-code hashes of the READY package without any effect on them).
+
+## Correction 2026-11-30 14:11 KST: Track B outcomes after the independent review (audit/trackb-review-20261130/VERDICT.json)
+SPATEX Track B (VERIFIED by the review): reference SI-SNRi 13.204623 / 14.403841 / 13.460454 dB (fixed-4 / 2-8 matched / 2-8
+unmatched), 500 scenes each; the generator re-run by the reviewer gave all 6003 files byte-identical; the means re-derived from
+the evaluator's own batches. Disclosed (review minors): the GPU environment differs from the release pins in Python 3.12, numpy,
+scipy, pandas, torchaudio and soundfile, not only torch; the experiments/ copies are symlinks (content equal); the evaluator exits 0
+even if a subset fails (all three completed, 63/63 batches); the test sets depend on the generator's thread count (one thread:
+2167 files differ by at most 1 LSB); dITD is fragile across devices (CPU 12.31 against GPU 13.79 on the same unmatched scenes; the
+pinned CPU evaluator gives unmatched SI-SNRi 13.470877, +0.010 dB). Independent evaluation on official-generator scenes, not the
+paper's sets; never a Strict PASS.
+PhaseCoder Track B (review: every number recomputed; NOT VERIFIED only on the amendment's documentation, fixed here):
+- PC-1 (Major): the 12:02 amendment cited .artifacts/outputs/phase-directions-geometry, which was made with the locally modified
+  model (jnp.tile instead of the release's jnp.repeat; RUN_NOTES.md:88); that is not admissible evidence. The score-independent
+  basis is instead the release twin .artifacts/outputs/phase-directions-release (unmodified official package; re-run bit for bit
+  by the reviewer): synthetic known directions give signed grid 2.81 deg, colab grid 172.40 deg, colab + 180 deg 7.60 deg. It
+  supports the -180 deg origin and the 10 deg spacing. The adopted numbers do not change.
+- PC-2: the label definitions are in the paper's Appendix B (not A); the paper never states v_min / v_max as numbers, so -180/+180
+  is an inference (supported by the release twin above).
+- PC-3: the adoption is recorded here and in evidence/inputs/phasecoder-trackb-20261130.json; the run's own posthoc files keep
+  their original "not adopted" note (written before the decision; not edited).
+- PC-4: the registered 10 deg secondary grid used v_min = 0, unlike this protocol's earlier reading; disclosed.
+- PC-5: the TDOA check of the truth covered 31 of 60 sources (Task 2 sources with under 0.5 s of solo speech excluded).
+- PC-6: 98 % of scored frames are won by the no-source class and the result depends on input level (LOCATA at -62 to -48 dBFS RMS;
+  at x10 gain the no-source share is 49 % and the signed-grid MAE 10.08 deg); disclosed as a limitation, nothing tuned.
+- PC-7/PC-8: A and B have identical package versions (reproducibility, not robustness); LOCATA's truths lie between 22 and 148 deg,
+  so LOCATA alone cannot pin down the class-to-angle map (the synthetic release twin does).

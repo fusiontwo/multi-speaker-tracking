@@ -96,5 +96,19 @@
   "unmatched_2_8": 13.4709,
   "note": "built with --n_workers 4"
  },
- "independent_review": "open"
+ "independent_review": {
+  "verdict": "VERIFIED",
+  "file": "audit/trackb-review-20261130/VERDICT.json",
+  "disclosed": [
+   "GPU env differs from pins in Python 3.12, numpy, scipy, pandas, torchaudio, soundfile",
+   "experiments copies are symlinks",
+   "evaluator exit code does not prove completion (63/63 batches per subset in the log)",
+   "test sets depend on generator thread count (<= 1 LSB)",
+   "dITD fragile across devices"
+  ],
+  "pinned_cpu_control": {
+   "subset": "4_var_unmatch",
+   "reference_si_snri": 13.470877
+  }
+ }
 }

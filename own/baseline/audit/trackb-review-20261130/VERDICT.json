@@ -1,0 +1,616 @@
+{
+ "reviewer": "independent fresh-context review (read-only, CPU only, nice 10)",
+ "date": "2026-11-30",
+ "scripts": "/home/yereum/proj/multi-speaker/own/baseline/audit/trackb-review-20261130/scripts",
+ "outputs": "/home/yereum/proj/multi-speaker/own/baseline/audit/trackb-review-20261130/out",
+ "spatex": {
+  "model": "SPATEX (src/spatex @ 9d0cd2d5, checkpoints/spatex_variable.pt epoch 85)",
+  "label": "OFFICIAL MODEL - INDEPENDENT EVALUATION (Track B; never Strict PASS or BASELINE READY)",
+  "verdict": "VERIFIED",
+  "verdict_scope": "Executed as registered (PROTOCOL.md 11:36, b76afcd55); recorded numbers correct; only Minor findings.",
+  "checks": [
+   "Official tree: HEAD 9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05, `git status --porcelain` clean, `git diff --quiet HEAD -- src configs pact checkpoints` clean; no untracked non-ignored files; ignored items are only __pycache__, build/, pact_tse.egg-info, experiments/.",
+   "Checkpoint: checkpoints/spatex_variable.pt git blob 379699dc = HEAD blob, SHA-256 99d87335... = checkpoints/SHA256SUMS and manifest.json; config blob fc71db78 = HEAD. experiments/spatex_variable/85.pt and config.json are byte-identical (they are symlinks to the released files, see SPX-2).",
+   "Import resolution: in both env/spatex and env/spatex-gpu, `python -m src...` from the tree imports src/ and pact/ from the official tree (not the site-packages copy in env/spatex).",
+   "Generator: runner command = README.md build_testsets command (paths substituted), no --n_workers (default 0), no seed flag (dataset default random_seed 42 for dset=test, per-index composed seed); env/spatex = torch 2.4.1+cpu, torchaudio 2.4.1+cpu, numpy 1.23.5, scipy 1.10.1, pyroomacoustics 0.9.0, Python 3.8.20 (all requirements.txt pins).",
+   "Generator reproducibility: reviewer re-ran the same command in the same env (OMP_NUM_THREADS=4, OPENBLAS_NUM_THREADS=1 as the runner) into the audit folder: Testset.sha256 byte-identical (c9fd72e2...), i.e. all 6003 files reproduced bit for bit; tree status unchanged. Single-thread variant (OMP_NUM_THREADS=1): MANIFEST DIFFERS (1-LSB differences, see SPX-5)",
+   "Test sets complete: 3 subsets x 500 scenes x {mixture, target, enrollment, meta} + 3 meta.json = 6003 files; all 6003 in Testset.sha256, `sha256sum -c` passes for every file, manifest SHA-256 c9fd72e2... = record; all files written 11:36:34-11:39:35 (no pre-existing files reused by the generator's skip-existing logic).",
+   "Evaluator: runner command = README run_testsets command (--checkpoint 85.pt --paper_metrics --use_cuda --gpu_ids 0, defaults eval_batch_size 8, n_workers 4, AMP on) wrapped only in flock on both GPU leases; env/spatex-gpu; log shows 500 samples loaded and 63/63 batches for each subset; three tables updated (SHA-256 = record).",
+   "Aggregation re-derived from the evaluator's own per-batch output (tqdm postfix, 5 decimals; 62 batches of 8 + 1 of 4): scene-weighted means equal the record to <= 1e-6 for reference SI-SNRi, SI-SNRi, PESQ, n_valid_mics, dITD and loss in all three subsets (test_epoch averages per-sample values; loss per batch).",
+   "Numeric control (reviewer, not a result): README evaluator with --detailed, CPU float32 in the PINNED env/spatex (torch 2.4.1, Python 3.8) on the Track B 4_var_unmatch set (500 per-scene rows, ids 0-499; the other two subsets were not run - about 73 min per subset on CPU - and are covered by the exact per-batch re-derivation): per-scene CSV means equal the evaluator table to <= 4e-7; reference SI-SNRi 13.470877 vs registered GPU 13.460454 dB (see SPX-1, SPX-6).",
+   "Paper references in the record (12.90 / 14.23 / 13.82 and archived 13.80) match REPORT.md and the deep-search record."
+  ],
+  "recomputed": {
+   "reference_si_snri_registered_gpu": {
+    "1_4ch_fixed": 13.204623,
+    "3_var_match": 14.403841,
+    "4_var_unmatch": 13.460454
+   },
+   "rederived_from_evaluator_batch_means": {
+    "1_4ch_fixed": 13.204622,
+    "3_var_match": 14.403841,
+    "4_var_unmatch": 13.460454
+   },
+   "max_abs_dev_rederived_vs_record": 1e-06,
+   "batches_per_subset": {
+    "1_4ch_fixed": 63,
+    "3_var_match": 63,
+    "4_var_unmatch": 63
+   },
+   "cpu_pinned_env_control": {
+    "1_4ch_fixed": "missing",
+    "3_var_match": "missing",
+    "4_var_unmatch": {
+     "rows": 500,
+     "sample_ids_0_to_499": true,
+     "reference_scale_invariant_signal_noise_ratio_i": {
+      "cpu_per_scene_mean": 13.470877,
+      "cpu_evaluator_table": 13.470877,
+      "aggregation_abs_dev": 2e-07,
+      "registered_gpu": 13.460454,
+      "cpu_minus_gpu": 0.010423
+     },
+     "reference_signal_noise_ratio_i": {
+      "cpu_per_scene_mean": 14.692319,
+      "cpu_evaluator_table": 14.692319,
+      "aggregation_abs_dev": 2e-07,
+      "registered_gpu": 14.681613,
+      "cpu_minus_gpu": 0.010706
+     },
+     "pesq_nb": {
+      "cpu_per_scene_mean": 3.3156,
+      "cpu_evaluator_table": 3.3156,
+      "aggregation_abs_dev": 4e-07,
+      "registered_gpu": 3.31654,
+      "cpu_minus_gpu": -0.00094
+     },
+     "stoi": {
+      "cpu_per_scene_mean": 0.865917,
+      "cpu_evaluator_table": 0.865917,
+      "aggregation_abs_dev": 0.0,
+      "registered_gpu": 0.863944,
+      "cpu_minus_gpu": 0.001973
+     },
+     "scale_invariant_signal_noise_ratio_i": {
+      "cpu_per_scene_mean": 13.448146,
+      "cpu_evaluator_table": 13.448146,
+      "aggregation_abs_dev": 2e-07,
+      "registered_gpu": 13.438146,
+      "cpu_minus_gpu": 0.01
+     },
+     "signal_noise_ratio_i": {
+      "cpu_per_scene_mean": 14.686461,
+      "cpu_evaluator_table": 14.686461,
+      "aggregation_abs_dev": 3e-07,
+      "registered_gpu": 14.675967,
+      "cpu_minus_gpu": 0.010494
+     },
+     "delta_ILD_mean": {
+      "cpu_per_scene_mean": 0.219978,
+      "cpu_evaluator_table": 0.219978,
+      "aggregation_abs_dev": 2e-07,
+      "registered_gpu": 0.220011,
+      "cpu_minus_gpu": -3.3e-05
+     },
+     "delta_IPD_mean": {
+      "cpu_per_scene_mean": 0.67088,
+      "cpu_evaluator_table": 0.67088,
+      "aggregation_abs_dev": 4e-07,
+      "registered_gpu": 0.673992,
+      "cpu_minus_gpu": -0.003112
+     },
+     "delta_ITD_gccphat_mean": {
+      "cpu_per_scene_mean": 12.314286,
+      "cpu_evaluator_table": 12.314286,
+      "aggregation_abs_dev": 1e-07,
+      "registered_gpu": 13.792858,
+      "cpu_minus_gpu": -1.478572
+     },
+     "n_valid_mics": {
+      "cpu_per_scene_mean": 5.128,
+      "cpu_evaluator_table": 5.128,
+      "aggregation_abs_dev": 0.0,
+      "registered_gpu": 5.128,
+      "cpu_minus_gpu": 0.0
+     }
+    }
+   },
+   "regenerated_manifest_identical": true,
+   "single_thread_regeneration": {
+    "files": 6003,
+    "differing_files": 2167,
+    "by_subset_and_kind": {
+     "1_4ch_fixed/mixture": 463,
+     "1_4ch_fixed/target": 227,
+     "3_var_match/mixture": 463,
+     "3_var_match/target": 286,
+     "4_var_unmatch/mixture": 465,
+     "4_var_unmatch/target": 263
+    },
+    "max_abs_diff_lsb": 1,
+    "differing_samples_in_differing_wavs": 95985,
+    "samples_in_differing_wavs": 168016000
+   }
+  },
+  "findings": [
+   {
+    "id": "SPX-1",
+    "severity": "Minor",
+    "evidence": "env/spatex-gpu (the evaluator env) differs from README/requirements.txt in more than torch: Python 3.12.3 (README: Python 3.8), torch 2.8.0 and torchaudio 2.8.0 (pins 2.4.1), numpy 1.26.4 (1.23.5), scipy 1.16.3 (1.10.1), pandas 3.0.6 (2.0.3), soundfile 0.14.0 (0.13.1); pesq 0.0.4, pystoi 0.4.1, einops 0.8.1 match. PROTOCOL.md 11:36 item 3 and the record name only 'torch 2.8.0+cu128' as the disclosed deviation (the full list exists only in evidence/environments/spatex-gpu.txt).",
+    "consequence": "Disclosure of the hardware-forced deviation is incomplete. The reviewer's CPU float32 control in the fully pinned env/spatex (torch 2.4.1, Python 3.8, all requirements.txt pins) on the Track B 4_var_unmatch set gives reference SI-SNRi 13.470877 dB vs the registered GPU 13.460454 dB (+0.0104 dB), SNRi +0.0107, PESQ -0.0009, STOI +0.0020: small against the paper gaps (-0.34 to -0.36 dB). The registration and record should list every non-pinned package."
+   },
+   {
+    "id": "SPX-2",
+    "severity": "Minor",
+    "evidence": "experiments/spatex_variable/85.pt and config.json are symlinks (created 2026-11-25 22:16) to checkpoints/spatex_variable.pt and configs/spatex_variable.json, not the README's `cp` copies; registration item 1 says 'copied'. The runner's cmp check passes because cmp follows the links.",
+    "consequence": "No effect on the result (same bytes); wording of item 1/record should say symlinked."
+   },
+   {
+    "id": "SPX-3",
+    "severity": "Minor",
+    "evidence": "run_testsets.main catches every exception per subset (logging.exception) and still exits 0; the record's 'exit': 0 is therefore not evidence of success. Success is established here only by the three updated tables (SHA-256 = record) and the 63/63 batches per subset in the log.",
+    "consequence": "None for this run (all three subsets completed); a runner/record that relies on the exit code would not detect a failed subset."
+   },
+   {
+    "id": "SPX-4",
+    "severity": "Minor",
+    "evidence": "PROTOCOL.md has no outcome block for SPATEX Track B (PhaseCoder has one); the registered item-4 descriptive comparison with the paper (12.90 / 14.23 / 13.82 and archived 13.80) exists only as raw reference values in evidence/inputs/spatex-trackb-20261130.json and in the commit message of 7fb31de07; the record still says independent_review 'open'. The registered evaluator command (README) writes no per-scene file, so per-scene recomputation from stored outputs is impossible; the deep-search plan's --detailed, DOA preservation (Pres@5) and bootstrap CIs were dropped at registration (not a deviation from the registration).",
+    "consequence": "Outcome not yet documented in the protocol; means can be checked only via the per-batch log (done here, exact) or a new run (reviewer CPU control)."
+   },
+   {
+    "id": "SPX-5",
+    "severity": "Minor",
+    "evidence": "The generated test sets depend on the CPU thread count, which neither the README nor the registration fixes: the reviewer's rerun with the runner's OMP_NUM_THREADS=4 / OPENBLAS_NUM_THREADS=1 reproduces all 6003 files bit for bit, but OMP_NUM_THREADS=1 changes 2167 of 6003 files (1391 mixtures, 776 targets; at most 1 LSB of int16, 95,985 of 168,016,000 samples in those files). The record's generator entry lists 'README defaults: seed, --n_workers 0' but not the thread settings.",
+    "consequence": "The test sets are reproducible only with the recorded-in-runner thread settings; a third party running the README command with other threads gets 1-LSB-different WAVs (metric effect expected negligible, not measured). The record should state OMP_NUM_THREADS=4, OPENBLAS_NUM_THREADS=1."
+   },
+   {
+    "id": "SPX-6",
+    "severity": "Minor",
+    "evidence": "delta_ITD_gccphat_mean is numerically fragile: on the same 4_var_unmatch scenes the CPU float32 pinned-env control gives 12.314 us against the registered GPU (fp16 autocast, torch 2.8) 13.793 us (-1.48 us, -11 %), while SI-SNRi moves by only 0.010 dB; the earlier unregistered GPU run on the 1-LSB-different n_workers-4 sets gave 12.270 us. Integer-lag (125 us) GCC-PHAT near-ties flip under tiny numeric changes (cf. evidence/inputs/spatex-ditd-near-tie-analysis.json).",
+    "consequence": "The Track B dITD values (5.04 / 7.06 / 13.79 us) carry an implementation/precision uncertainty of order 1-1.5 us and should be reported with that caveat; the signal metrics are robust."
+   }
+  ]
+ },
+ "phasecoder": {
+  "model": "PhaseCoder 6M encoder (google-deepmind/phasecoder 7db2e47c, checkpoints/v1)",
+  "label": "OFFICIAL ENCODER - INDEPENDENT EVALUATION on public LOCATA (Track B; never Strict PASS or BASELINE READY)",
+  "verdict": "NOT VERIFIED",
+  "verdict_parts": {
+   "registered_result_colab_grid": "VERIFIED (items 1-6 as registered; every number recomputed; A = B)",
+   "posthoc_signed_grid_numbers": "VERIFIED (recomputed exactly)",
+   "adopted_amendment_as_written": "NOT VERIFIED: its cited score-independent basis is a run of a locally modified model (PC-1) and the record still says not adopted (PC-3)"
+  },
+  "verdict_scope": "The PhaseCoder Track B result as adopted at 12:02 is the signed-grid result, and the amendment that adopts it cites a modified-implementation run as its score-independent basis. Valid score-independent evidence does exist and the reviewer reproduced it with the unmodified official package (signed 2.81 deg vs colab 172.40 deg); the verdict becomes VERIFIED once the amendment cites that evidence (PC-1) and the record is aligned (PC-3). No number needs to change.",
+  "checks": [
+   "Export: 27 blobs of commit 7db2e47c4653 compared byte for byte with `git cat-file blob` (independent of the runner's blob-hash code), mode 100755 checked, mismatches [], extra files [], extra dirs []; phasecoder_model.py 77ea50be, checkpoint_utils.py 27a6956b.",
+   "Checkpoint copy: 15 released files byte-identical to the commit blobs (not equal: []); only extra file ['_METADATA'] (SHA-256 83eba750). Reviewer regenerated _METADATA by an unmodified Orbax save of the randomly initialised official model: identical=True; it holds only key names/types and write shapes.",
+   "Loader: reviewer restored a scratch copy with the unmodified load_model: 95 tensors, fingerprint equal to A/loader-check.json = True; vs the per-tensor hashes of the released OCDBT arrays (outputs/phase-restore-check.json): 94/95 equal, the only difference is sin_embeddings.pe (float64 in the official restore, hash 55517718... = the official-restore hash in phasecoder-official-loader-equivalence.json).",
+   "Coverage: 31 recordings = all public Task 1/2 benchmark2 recordings (dev T1 1-3, dev T2 1 and 3 - LOCATA's final release has no dev Task 2 recording 2 -, eval T1 1-13, eval T2 1-13); 771 complete 250 ms frames.",
+   "Inputs (item 3) re-implemented: reviewer re-inferred every frame (own framing x16[4000k-176, 4000k+4176) with zero padding, resample_poly(x,1,3) on float64 channels 1-8 -> float32, batch 1, official get_mag_phase_features/eval_step, embeddings from the stored local coordinates): posteriors bit-identical for 31/31 recordings (max abs diff 0.0); mic embeddings equal.",
+   "Reference arrays (items 3-4) re-derived from the raw LOCATA files with own parsing (R(i,j)=rotation_ij, local = R^T(x - p), nearest required_time row to the frame-centre array-clock time, centroid of local mics 1-8, atan2): tracker rows equal, centre times dev 0.0 s, VAD fractions dev 0.0, truth dev 0.0 deg, mic coordinates dev 0.0 m. ref_vec equals column 2 of the rotation matrix, consistent with R(i,j)=rotation_ij and LOCATA's 0 deg = local +y.",
+   "Decoding (item 5): no-source class index 37 and direction classes 0-36 confirmed in the colab and README; colab grid np.linspace(0,360,37,endpoint=False); argmax over the 37 direction classes as registered (\"argmax over the direction classes\"), no-source rate = argmax over 38 == 37.",
+   "Metrics (item 6) recomputed with own code from the stored posteriors and truths (nearest active source; Munkres after measures.m: all sources in the matrix, |angdiff| > 30 deg -> Inf, one-to-one assignment via scipy, error only for an active assigned source): 162 group comparisons (3 frame rules x colab/appendix10/signed x A,B x 9 groups) agree to 5.7e-14; every per-recording registered value agrees.",
+   "A = B: 31/31 posteriors and all other arrays equal between A/ and B/ npz files (reviewer check), loader digests equal.",
+   "Timeline: registration 11:38:03; prepare 11:48:37 KST; prepare/infer/score/compare receipts carry runner 8ef2d9e6 = runner-as-used-for-registered-run.py; posthoc/check-truth/record later with 442a1f08.",
+   "Grid basis, paper: Appendix B (not A) eq. 7 gives the signed atan2 label and eq. 11/12 an endpoint-inclusive grid with a non-circular nearest-label rule; v_min/v_max are not stated numerically (also in the LaTeX source), so -180/+180 is an inference - the only bounds under which signed labels populate all 37 classes.",
+   "Grid basis, synthetic control re-run by the reviewer with the UNMODIFIED official package (pristine export + checkpoint copy) on the stored simulated signals: signed MAE 2.81 deg, colab 172.40, colab+180 7.60, 10j (v_min 0) 177.19; bit-identical to outputs/phase-directions-release; it favours the signed grid's origin AND its 10 deg spacing over a 180-deg-rotated colab grid.",
+   "Alternative explanations of the 180 deg offset (diagnostics on LOCATA, ge50 frames): colab+180 MAE 11.83, signed 12.00, reflection y->-y (colab mirror) 41.08, reflection x->-x / reversed class order (180-10j) 125.51, colab+-90 78.1/82.8: the offset is a rotation, not a sign flip or class-order reversal; a shifted no-source index would give ~10 deg, not 180. Any orthogonal transform applied consistently to microphones and sources (frame rotation, handedness) leaves the model's task unchanged, so the evaluation frame cannot cause it; the offset persists at input gains 10 and 100 (colab MAE 157.8 / 147.7). A model-internal sign convention (e.g. phase or coordinate sign in training) would be observationally a 180-deg rotation too; only the 10-deg spacing evidence of the release-model control separates it from the colab grid.",
+   "TDOA check of the truth: lag sign convention correct (positive = first channel later; prediction = arrival(i) - arrival(j)); 28 pairs, 48 kHz, single-active samples, near-field prediction; truth closer than its point reflection for all 31 checked sources (mean abs dev <= 0.91 samples except dev T2 rec3 loudspeaker1 3.62 vs 8.25). Sound as a test of channel order, geometry and sign; by construction it is invariant to the frame orientation (which the model shares), so it cannot and need not test the frame."
+  ],
+  "recomputed": {
+   "registered_colab_grid_ge50": {
+    "scored_frames": 540,
+    "MAE_deg": 155.44321071636315,
+    "Acc10_le_percent": 0.0,
+    "Acc10_lt_percent": 0.0,
+    "munkres_associated": 1,
+    "munkres_association_rate_percent": 0.1851851851851852,
+    "munkres_MAE_associated_deg": 18.325343418234752,
+    "munkres_Acc10_le_percent_of_scored": 0.0,
+    "no_source_rate_percent_of_scored": 97.96296296296296
+   },
+   "secondary_appendix10_vmin0_ge50": {
+    "scored_frames": 540,
+    "MAE_deg": 153.80466612959702,
+    "Acc10_le_percent": 0.0,
+    "Acc10_lt_percent": 0.0,
+    "munkres_associated": 1,
+    "munkres_association_rate_percent": 0.1851851851851852,
+    "munkres_MAE_associated_deg": 16.703721796613138,
+    "munkres_Acc10_le_percent_of_scored": 0.0,
+    "no_source_rate_percent_of_scored": 97.96296296296296
+   },
+   "posthoc_signed_grid_ge50": {
+    "scored_frames": 540,
+    "MAE_deg": 12.000516906965498,
+    "Acc10_le_percent": 59.62962962962963,
+    "Acc10_lt_percent": 59.62962962962963,
+    "munkres_associated": 483,
+    "munkres_association_rate_percent": 89.44444444444444,
+    "munkres_MAE_associated_deg": 8.859898359398251,
+    "munkres_Acc10_le_percent_of_scored": 59.074074074074076,
+    "no_source_rate_percent_of_scored": 97.96296296296296
+   },
+   "posthoc_signed_grid_any": {
+    "scored_frames": 600,
+    "MAE_deg": 15.630250206553425,
+    "Acc10_le_percent": 58.5,
+    "Acc10_lt_percent": 58.5,
+    "munkres_associated": 529,
+    "munkres_association_rate_percent": 88.16666666666667,
+    "munkres_MAE_associated_deg": 8.963124261859383,
+    "munkres_Acc10_le_percent_of_scored": 58.166666666666664,
+    "no_source_rate_percent_of_scored": 98.0
+   },
+   "posthoc_signed_grid_all": {
+    "scored_frames": 482,
+    "MAE_deg": 12.130792401946664,
+    "Acc10_le_percent": 56.63900414937759,
+    "Acc10_lt_percent": 56.63900414937759,
+    "munkres_associated": 413,
+    "munkres_association_rate_percent": 85.68464730290457,
+    "munkres_MAE_associated_deg": 8.93426651829663,
+    "munkres_Acc10_le_percent_of_scored": 56.43153526970954,
+    "no_source_rate_percent_of_scored": 97.9253112033195
+   },
+   "registered_colab_any": {
+    "scored_frames": 600,
+    "MAE_deg": 150.50453120242446,
+    "Acc10_le_percent": 0.33333333333333337,
+    "Acc10_lt_percent": 0.33333333333333337,
+    "munkres_associated": 9,
+    "munkres_association_rate_percent": 1.5,
+    "munkres_MAE_associated_deg": 15.564575566080691,
+    "munkres_Acc10_le_percent_of_scored": 0.33333333333333337,
+    "no_source_rate_percent_of_scored": 98.0
+   },
+   "registered_colab_all": {
+    "scored_frames": 482,
+    "MAE_deg": 156.90715111370264,
+    "Acc10_le_percent": 0.0,
+    "Acc10_lt_percent": 0.0,
+    "munkres_associated": 0,
+    "munkres_association_rate_percent": 0.0,
+    "munkres_MAE_associated_deg": null,
+    "munkres_Acc10_le_percent_of_scored": 0.0,
+    "no_source_rate_percent_of_scored": 97.9253112033195
+   },
+   "per_group_ge50": {
+    "task1/dev": {
+     "colab": {
+      "scored_frames": 40,
+      "MAE_deg": 166.21386983699168,
+      "Acc10_le_percent": 0.0,
+      "Acc10_lt_percent": 0.0,
+      "munkres_associated": 0,
+      "munkres_association_rate_percent": 0.0,
+      "munkres_MAE_associated_deg": null,
+      "munkres_Acc10_le_percent_of_scored": 0.0,
+      "no_source_rate_percent_of_scored": 97.5
+     },
+     "signed": {
+      "scored_frames": 40,
+      "MAE_deg": 15.846058461338004,
+      "Acc10_le_percent": 55.00000000000001,
+      "Acc10_lt_percent": 55.00000000000001,
+      "munkres_associated": 37,
+      "munkres_association_rate_percent": 92.5,
+      "munkres_MAE_associated_deg": 11.230903881781224,
+      "munkres_Acc10_le_percent_of_scored": 55.00000000000001,
+      "no_source_rate_percent_of_scored": 97.5
+     }
+    },
+    "task1/eval": {
+     "colab": {
+      "scored_frames": 208,
+      "MAE_deg": 166.94526290240861,
+      "Acc10_le_percent": 0.0,
+      "Acc10_lt_percent": 0.0,
+      "munkres_associated": 1,
+      "munkres_association_rate_percent": 0.4807692307692308,
+      "munkres_MAE_associated_deg": 18.325343418234752,
+      "munkres_Acc10_le_percent_of_scored": 0.0,
+      "no_source_rate_percent_of_scored": 96.15384615384616
+     },
+     "signed": {
+      "scored_frames": 208,
+      "MAE_deg": 12.389618526924949,
+      "Acc10_le_percent": 64.90384615384616,
+      "Acc10_lt_percent": 64.90384615384616,
+      "munkres_associated": 195,
+      "munkres_association_rate_percent": 93.75,
+      "munkres_MAE_associated_deg": 9.061139148562253,
+      "munkres_Acc10_le_percent_of_scored": 64.90384615384616,
+      "no_source_rate_percent_of_scored": 96.15384615384616
+     }
+    },
+    "task1/dev+eval": {
+     "colab": {
+      "scored_frames": 248,
+      "MAE_deg": 166.8272962789543,
+      "Acc10_le_percent": 0.0,
+      "Acc10_lt_percent": 0.0,
+      "munkres_associated": 1,
+      "munkres_association_rate_percent": 0.4032258064516129,
+      "munkres_MAE_associated_deg": 18.325343418234752,
+      "munkres_Acc10_le_percent_of_scored": 0.0,
+      "no_source_rate_percent_of_scored": 96.37096774193549
+     },
+     "signed": {
+      "scored_frames": 248,
+      "MAE_deg": 12.947108838927054,
+      "Acc10_le_percent": 63.306451612903224,
+      "Acc10_lt_percent": 63.306451612903224,
+      "munkres_associated": 232,
+      "munkres_association_rate_percent": 93.54838709677419,
+      "munkres_MAE_associated_deg": 9.407179213773897,
+      "munkres_Acc10_le_percent_of_scored": 63.306451612903224,
+      "no_source_rate_percent_of_scored": 96.37096774193549
+     }
+    },
+    "task2/dev": {
+     "colab": {
+      "scored_frames": 41,
+      "MAE_deg": 149.64158106391017,
+      "Acc10_le_percent": 0.0,
+      "Acc10_lt_percent": 0.0,
+      "munkres_associated": 0,
+      "munkres_association_rate_percent": 0.0,
+      "munkres_MAE_associated_deg": null,
+      "munkres_Acc10_le_percent_of_scored": 0.0,
+      "no_source_rate_percent_of_scored": 100.0
+     },
+     "signed": {
+      "scored_frames": 41,
+      "MAE_deg": 12.983852779318601,
+      "Acc10_le_percent": 58.536585365853654,
+      "Acc10_lt_percent": 58.536585365853654,
+      "munkres_associated": 32,
+      "munkres_association_rate_percent": 78.04878048780488,
+      "munkres_MAE_associated_deg": 7.82413723831413,
+      "munkres_Acc10_le_percent_of_scored": 56.09756097560976,
+      "no_source_rate_percent_of_scored": 100.0
+     }
+    },
+    "task2/eval": {
+     "colab": {
+      "scored_frames": 251,
+      "MAE_deg": 145.14286647822755,
+      "Acc10_le_percent": 0.0,
+      "Acc10_lt_percent": 0.0,
+      "munkres_associated": 0,
+      "munkres_association_rate_percent": 0.0,
+      "munkres_MAE_associated_deg": null,
+      "munkres_Acc10_le_percent_of_scored": 0.0,
+      "no_source_rate_percent_of_scored": 99.20318725099602
+     },
+     "signed": {
+      "scored_frames": 251,
+      "MAE_deg": 10.904614238069309,
+      "Acc10_le_percent": 56.17529880478087,
+      "Acc10_lt_percent": 56.17529880478087,
+      "munkres_associated": 219,
+      "munkres_association_rate_percent": 87.25099601593625,
+      "munkres_MAE_associated_deg": 8.431474604418986,
+      "munkres_Acc10_le_percent_of_scored": 55.37848605577689,
+      "no_source_rate_percent_of_scored": 99.20318725099602
+     }
+    },
+    "task2/dev+eval": {
+     "colab": {
+      "scored_frames": 292,
+      "MAE_deg": 145.77453530703914,
+      "Acc10_le_percent": 0.0,
+      "Acc10_lt_percent": 0.0,
+      "munkres_associated": 0,
+      "munkres_association_rate_percent": 0.0,
+      "munkres_MAE_associated_deg": null,
+      "munkres_Acc10_le_percent_of_scored": 0.0,
+      "no_source_rate_percent_of_scored": 99.31506849315068
+     },
+     "signed": {
+      "scored_frames": 292,
+      "MAE_deg": 11.196562115436505,
+      "Acc10_le_percent": 56.5068493150685,
+      "Acc10_lt_percent": 56.5068493150685,
+      "munkres_associated": 251,
+      "munkres_association_rate_percent": 85.95890410958904,
+      "munkres_MAE_associated_deg": 8.354045139417568,
+      "munkres_Acc10_le_percent_of_scored": 55.47945205479452,
+      "no_source_rate_percent_of_scored": 99.31506849315068
+     }
+    },
+    "task1+task2/dev": {
+     "colab": {
+      "scored_frames": 81,
+      "MAE_deg": 157.82542737160472,
+      "Acc10_le_percent": 0.0,
+      "Acc10_lt_percent": 0.0,
+      "munkres_associated": 0,
+      "munkres_association_rate_percent": 0.0,
+      "munkres_MAE_associated_deg": null,
+      "munkres_Acc10_le_percent_of_scored": 0.0,
+      "no_source_rate_percent_of_scored": 98.76543209876543
+     },
+     "signed": {
+      "scored_frames": 81,
+      "MAE_deg": 14.39728768401954,
+      "Acc10_le_percent": 56.79012345679012,
+      "Acc10_lt_percent": 56.79012345679012,
+      "munkres_associated": 69,
+      "munkres_association_rate_percent": 85.18518518518519,
+      "munkres_MAE_associated_deg": 9.65095413408634,
+      "munkres_Acc10_le_percent_of_scored": 55.55555555555556,
+      "no_source_rate_percent_of_scored": 98.76543209876543
+     }
+    },
+    "task1+task2/eval": {
+     "colab": {
+      "scored_frames": 459,
+      "MAE_deg": 155.02281954190875,
+      "Acc10_le_percent": 0.0,
+      "Acc10_lt_percent": 0.0,
+      "munkres_associated": 1,
+      "munkres_association_rate_percent": 0.2178649237472767,
+      "munkres_MAE_associated_deg": 18.325343418234752,
+      "munkres_Acc10_le_percent_of_scored": 0.0,
+      "no_source_rate_percent_of_scored": 97.82135076252723
+     },
+     "signed": {
+      "scored_frames": 459,
+      "MAE_deg": 11.577557358073605,
+      "Acc10_le_percent": 60.130718954248366,
+      "Acc10_lt_percent": 60.130718954248366,
+      "munkres_associated": 414,
+      "munkres_association_rate_percent": 90.19607843137256,
+      "munkres_MAE_associated_deg": 8.728055730283566,
+      "munkres_Acc10_le_percent_of_scored": 59.694989106753816,
+      "no_source_rate_percent_of_scored": 97.82135076252723
+     }
+    },
+    "task1+task2/dev+eval": {
+     "colab": {
+      "scored_frames": 540,
+      "MAE_deg": 155.44321071636315,
+      "Acc10_le_percent": 0.0,
+      "Acc10_lt_percent": 0.0,
+      "munkres_associated": 1,
+      "munkres_association_rate_percent": 0.1851851851851852,
+      "munkres_MAE_associated_deg": 18.325343418234752,
+      "munkres_Acc10_le_percent_of_scored": 0.0,
+      "no_source_rate_percent_of_scored": 97.96296296296296
+     },
+     "signed": {
+      "scored_frames": 540,
+      "MAE_deg": 12.000516906965498,
+      "Acc10_le_percent": 59.62962962962963,
+      "Acc10_lt_percent": 59.62962962962963,
+      "munkres_associated": 483,
+      "munkres_association_rate_percent": 89.44444444444444,
+      "munkres_MAE_associated_deg": 8.859898359398251,
+      "munkres_Acc10_le_percent_of_scored": 59.074074074074076,
+      "no_source_rate_percent_of_scored": 97.96296296296296
+     }
+    }
+   },
+   "diagnostics_not_results": {
+    "colab_plus180_ge50": {
+     "scored_frames": 540,
+     "MAE_deg": 11.826928255542521,
+     "Acc10_le_percent": 57.03703703703704,
+     "Acc10_lt_percent": 57.03703703703704,
+     "munkres_associated": 486,
+     "munkres_association_rate_percent": 90.0,
+     "munkres_MAE_associated_deg": 9.251950976214957,
+     "munkres_Acc10_le_percent_of_scored": 56.2962962962963,
+     "no_source_rate_percent_of_scored": 97.96296296296296
+    },
+    "best_affine_fit": {
+     "MAE_deg": 11.50964955516935,
+     "step_deg": 10.309999999999983,
+     "offset_deg": -192.0,
+     "note": "diagnostic only; chosen on the evaluation scores, never a result"
+    },
+    "synthetic_control_official_package": {
+     "colab": 172.39864864864865,
+     "signed": 2.8125,
+     "colab_plus180": 7.601351351351369,
+     "appendix10_vmin0": 177.1875
+    },
+    "level": {
+     "note": "reviewer diagnostic only (input gain is not part of the registration; never a result)",
+     "locata_rms_dbfs_min": -61.87612389968098,
+     "locata_rms_dbfs_max": -47.99920247491465,
+     "locata_rms_dbfs_median": -54.50381588375048,
+     "synthetic_release_control_window_rms_dbfs": [
+      -42.064820146245985,
+      -42.06455840670792,
+      -42.064820146245985,
+      -42.06455840670792,
+      -42.064820146245985,
+      -42.06455840670792,
+      -42.06455840670792,
+      -42.064820146245985
+     ],
+     "by_gain": {
+      "1.0": {
+       "scored_frames": 540,
+       "no_source_rate_percent": 97.96296296296296,
+       "direction_class_same_as_gain1_percent": 100.0,
+       "MAE_signed_deg": 12.000516906965498,
+       "Acc10_signed_percent": 59.62962962962963,
+       "MAE_colab_deg": 155.44321071636315
+      },
+      "10.0": {
+       "scored_frames": 540,
+       "no_source_rate_percent": 49.25925925925926,
+       "direction_class_same_as_gain1_percent": 39.44444444444444,
+       "MAE_signed_deg": 10.083052580787523,
+       "Acc10_signed_percent": 67.5925925925926,
+       "MAE_colab_deg": 157.8135635382332
+      },
+      "100.0": {
+       "scored_frames": 540,
+       "no_source_rate_percent": 22.59259259259259,
+       "direction_class_same_as_gain1_percent": 24.444444444444443,
+       "MAE_signed_deg": 17.550015812937964,
+       "Acc10_signed_percent": 54.25925925925926,
+       "MAE_colab_deg": 147.6698531186623
+      }
+     }
+    }
+   },
+   "max_abs_dev_vs_stored": 5.684341886080802e-14
+  },
+  "findings": [
+   {
+    "id": "PC-1",
+    "severity": "Major",
+    "evidence": "The 12:02 amendment cites as score-independent basis '.artifacts/outputs/phase-directions-geometry: appendix_signed 35.0 deg against the colab grid 146.7 deg; run with the earlier patched loader'. That folder was produced with the locally modified model: its geometry_source_sha256 a26c9fd3... is the working-tree phasecoder_model.py, whose microphone-embedding hunk uses jnp.tile instead of the release's jnp.repeat (RUN_NOTES.md:88: '마이크 토큰 순서를 수정한 모델 ... 35.00°'; audit-official-vs-pipeline-spatex-phasecoder.json lists it 'without layout record', differing from phase-directions-release). It is a modified implementation, not the released encoder, and per the 2026-11-30 integrity rule must not serve as evidence. The release-layout twin (.artifacts/outputs/phase-directions-release) gives signed 2.81 deg vs colab 172.40 deg; the reviewer re-ran this control with the UNMODIFIED official package and reproduced it bit for bit (signed 2.81, colab 172.40, colab+180 7.60, 10j 177.19 deg).",
+    "consequence": "The documented basis of the post-hoc decision is wrong and must be corrected (cite phase-directions-release / the official-package re-run, 2.81 vs 172.40 deg, and RUN_NOTES:88). The decision itself is supported, more strongly than stated, by correct evidence that predates the registration; the adopted numbers (MAE 12.00 deg, Acc@10 59.63 %) are unaffected."
+   },
+   {
+    "id": "PC-2",
+    "severity": "Minor",
+    "evidence": "The label definition (eq. 7 atan2, eq. 11 grid, eq. 12 nearest label) is Appendix B in arXiv v2 (LaTeX source: \\appendix, A = 'Microphone Array Coordinate Transformations', B = 'Ground-Truth Localization Labels') and in the PMLR text; registration item 4, the outcome, the amendment and the runner say 'Appendix A'. The paper never states v_min/v_max numerically; 'eq. 11 with v_min = -180, v_max = 180' is an inference (well founded: with signed atan2 labels and the non-circular argmin of eq. 12 only [-180, 180] populates all 37 classes).",
+    "consequence": "Citation error; the amendment should say Appendix B and present -180/+180 as an inference from eq. 7 + 11/12, not as the paper's stated values."
+   },
+   {
+    "id": "PC-3",
+    "severity": "Minor",
+    "evidence": "After the 12:02 amendment adopted the signed grid, evidence/inputs/phasecoder-trackb-20261130.json (posthoc_signed_grid_diagnostic.note, deviations_from_registration) and posthoc-signed-grid-{A,B}.json still say 'not registered and not adopted ... an amendment would have to be registered by the user'; commit 826bb871f changed only PROTOCOL.md. The amendment also says the colab grid was 'registered at 12:0x' (it was registered at 11:38, 039c0dcf5).",
+    "consequence": "Record and protocol disagree on the status of the adopted result; the record must be regenerated/annotated with the amendment (keeping both results)."
+   },
+   {
+    "id": "PC-4",
+    "severity": "Minor",
+    "evidence": "Registered secondary 'Appendix-A 10 degree grid' was implemented with v_min = 0 (class j -> 10 j), justified by 'the paper's \"0 to 360 degrees\" / \"0-350 at 10 degree resolution\"' - phrases that come from an LLM prompt (Appendix D, line 1436) and the RSL2019 dataset description (line 411), not from the label definition; PROTOCOL.md (2026-11-26, line 11) had already read Appendix B as the signed -180..+180 grid. Disclosed in the record only after the results were known.",
+    "consequence": "Had the registered secondary followed the protocol's own prior reading, the signed-grid numbers would have been a registered secondary rather than post hoc. Both are reported, so no number changes; the interpretation note should be corrected."
+   },
+   {
+    "id": "PC-5",
+    "severity": "Minor",
+    "evidence": "The outcome block says the TDOA check 'agrees with the truth directions, not their opposites, for every source'; truth-tdoa-check.json checked 31 of 60 sources (29 skipped for < 0.5 s of single-active speech); eval Task 2 recordings 1, 3, 4, 5, 6 and 9 have no checked source.",
+    "consequence": "Overstated wording; the check is sound for what it tests (channel order, geometry, sign; common to all recordings), so the conclusion that the truth is not the cause of the 180 deg offset stands."
+   },
+   {
+    "id": "PC-6",
+    "severity": "Minor",
+    "evidence": "The model's own decision is 'no source' (argmax over 38 = 37) on 97.96 % of the 540 scored frames; both the registered and the adopted MAE use the argmax over the 37 direction classes regardless (registered interpretation, disclosed). LOCATA benchmark2 levels are -61.9 to -48.0 dBFS RMS (median -54.5) vs -42.1 dBFS for the synthetic-control windows. Reviewer level diagnostic (never a result): gain x10 lowers the no-source rate to 49.3 %, changes the direction class on 60.6 % of frames and gives signed MAE 10.08 deg / Acc@10 67.6 %; x100: 22.6 %, 17.55 deg. The colab-grid MAE stays 148-158 deg at every gain.",
+    "consequence": "The Track B number is sensitive to an input level the release does not specify (registration fixed no gain, correctly); the adopted MAE describes the direction posterior on frames the model itself mostly rejects. Report it with this caveat. The 180 deg offset is not a level artifact."
+   },
+   {
+    "id": "PC-7",
+    "severity": "Minor",
+    "evidence": "Installations A (env/phasecoder) and B (env/phasecoder-independent) have identical versions of every recorded package (jax/jaxlib 0.12.1, flax 0.12.12, orbax-checkpoint 0.12.12, numpy 2.5.5, scipy 1.18.1, tensorstore 0.1.86, ml_dtypes 0.7.0), and B re-verifies A's checkpoint copy rather than building its own.",
+    "consequence": "A = B shows installation reproducibility, not robustness to library versions; shared preprocessing/scoring errors are excluded here only by the reviewer's independent re-implementation (inputs, truth, metrics)."
+   },
+   {
+    "id": "PC-8",
+    "severity": "Minor",
+    "evidence": "All active LOCATA truths lie between 21.7 and 148.3 deg (paper convention), i.e. the front half-plane; on LOCATA the signed grid (MAE 12.00) and the 180-deg-rotated colab grid (11.83) are indistinguishable and a score-optimised affine map (10.31 deg steps, offset -192 deg) reaches 11.51.",
+    "consequence": "LOCATA alone cannot identify the class-to-angle map (only classes of about 20-33 are exercised); the choice of -180 + 10 j rests on the paper's equations and the release-model synthetic control (PC-1), which is why that control must be cited correctly."
+   }
+  ]
+ }
+}
