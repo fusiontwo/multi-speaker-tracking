@@ -1,0 +1,100 @@
+{
+ "label": "SPATEX Track B, OFFICIAL MODEL \u2014 INDEPENDENT EVALUATION (never a Strict PASS)",
+ "registration": "PROTOCOL.md 2026-11-30 11:3x (commit b76afcd55)",
+ "official_tree": {
+  "path": "/home/yereum/speech-official-XyMSS1/src/spatex",
+  "commit": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+  "clean_before_and_after": true
+ },
+ "checkpoint": {
+  "file": "checkpoints/spatex_variable.pt",
+  "sha256": "99d873350c1346f6ded2bb1fc45c055381412b8f2d1bf1f2e4f2f7324896d815",
+  "experiments_copy_equal": true
+ },
+ "config_sha256": "0ec5d5d8f1430ad41dec9acf233f6e3d13b26816b40a909907cb8945808c18a3",
+ "generator": {
+  "command": "python -m src.training.build_testsets --librispeech_root .artifacts/data/libri-verified/LibriSpeech --out_root .artifacts/outputs/spatex-trackb-20261130/Testset --segments 2 --num_samples 500 --subsets 1_4ch_fixed 3_var_match 4_var_unmatch (README defaults: seed, --n_workers 0)",
+  "environment": "env/spatex (torch 2.4.1+cpu, numpy 1.23.5, scipy 1.10.1, pyroomacoustics 0.9.0)",
+  "files": 6003,
+  "manifest_sha256": "c9fd72e2256fcf70f3872fefd0d03ef5401968426c685bf823fa8987c1c7d86f"
+ },
+ "evaluator": {
+  "command": "python -m src.training.run_testsets spatex_variable --testset_root <Testset> --segment seg_2s --subsets 1_4ch_fixed 3_var_match 4_var_unmatch --checkpoint 85.pt --paper_metrics --out_root .artifacts/outputs/spatex-trackb-20261130/metrics --use_cuda --gpu_ids 0",
+  "environment": "env/spatex-gpu (torch 2.8.0+cu128; hardware-forced deviation from the 2.4.1 pin, disclosed)",
+  "exit": 0,
+  "metric_files": {
+   "1_4ch_fixed": "ba6744e264e7920edad9dbe7b458466fe6e4a9ed0deaeb746cefbfb2126648df",
+   "3_var_match": "80e968dd1bfd27aece09980c00a2c91c2c8c226363d92d43d8783aae64e8a9f8",
+   "4_var_unmatch": "b07eeee775f7d8181eab512804ae1d83f2471330559c1131aed9e742a40e31af"
+  }
+ },
+ "samples_per_subset": 500,
+ "metrics": {
+  "1_4ch_fixed": {
+   "delta_ILD_mean": 0.140079,
+   "delta_IPD_mean": 0.616028,
+   "delta_ITD_gccphat_mean": 5.041667,
+   "loss": 0.167102,
+   "n_valid_mics": 4.0,
+   "pesq_nb": 3.244455,
+   "reference_scale_invariant_signal_noise_ratio": 9.786333,
+   "reference_scale_invariant_signal_noise_ratio_i": 13.204623,
+   "reference_signal_noise_ratio": 10.475304,
+   "reference_signal_noise_ratio_i": 13.901927,
+   "scale_invariant_signal_noise_ratio": 9.78337,
+   "scale_invariant_signal_noise_ratio_i": 13.219906,
+   "signal_noise_ratio": 10.48435,
+   "signal_noise_ratio_i": 13.925677,
+   "stoi": 0.874331
+  },
+  "3_var_match": {
+   "delta_ILD_mean": 0.166104,
+   "delta_IPD_mean": 0.624468,
+   "delta_ITD_gccphat_mean": 7.06131,
+   "loss": 0.157362,
+   "n_valid_mics": 5.128,
+   "pesq_nb": 3.402915,
+   "reference_scale_invariant_signal_noise_ratio": 10.911809,
+   "reference_scale_invariant_signal_noise_ratio_i": 14.403841,
+   "reference_signal_noise_ratio": 11.332471,
+   "reference_signal_noise_ratio_i": 14.82619,
+   "scale_invariant_signal_noise_ratio": 10.935752,
+   "scale_invariant_signal_noise_ratio_i": 14.420394,
+   "signal_noise_ratio": 11.387837,
+   "signal_noise_ratio_i": 14.871997,
+   "stoi": 0.894257
+  },
+  "4_var_unmatch": {
+   "delta_ILD_mean": 0.220011,
+   "delta_IPD_mean": 0.673992,
+   "delta_ITD_gccphat_mean": 13.792858,
+   "loss": 0.17423,
+   "n_valid_mics": 5.128,
+   "pesq_nb": 3.31654,
+   "reference_scale_invariant_signal_noise_ratio": 9.935136,
+   "reference_scale_invariant_signal_noise_ratio_i": 13.460454,
+   "reference_signal_noise_ratio": 11.147809,
+   "reference_signal_noise_ratio_i": 14.681613,
+   "scale_invariant_signal_noise_ratio": 9.945763,
+   "scale_invariant_signal_noise_ratio_i": 13.438146,
+   "signal_noise_ratio": 11.176304,
+   "signal_noise_ratio_i": 14.675967,
+   "stoi": 0.863944
+  }
+ },
+ "paper_reference_si_snri": {
+  "fixed4": 12.9,
+  "matched_2_8": 14.23,
+  "unmatched_2_8": {
+   "paper": 13.82,
+   "archived_csv": 13.8
+  }
+ },
+ "earlier_unregistered_run": {
+  "fixed4": 13.21273,
+  "matched_2_8": 14.41369,
+  "unmatched_2_8": 13.4709,
+  "note": "built with --n_workers 4"
+ },
+ "independent_review": "open"
+}
