@@ -921,3 +921,20 @@ control then gave 35.0 deg against 146.7 deg for the colab grid) gives MAE 12.00
 89.4 % associated). Adopting it would be a decision taken after the result: it needs the user's decision and a registered
 amendment that names its score-independent basis (Appendix A, the 2026-11-26 synthetic control), and stays disclosed as post hoc.
 The independent review (item 7) is still open.
+
+## Registered 2026-11-30 12:02 KST: PhaseCoder Track B amendment, decoding grid (POST HOC, user decision)
+User decision (question answered 2026-11-30 about 12:00): adopt for the PhaseCoder Track B result the signed decoding grid
+g_j = -180 + 10 j deg, j = 0..36 (the paper's Appendix A eq. 11 with v_min = -180, v_max = 180, the signed atan2(y, x) label range of
+eq. 7), in place of the colab grid np.linspace(0, 360, 37, endpoint=False) registered at 12:0x.
+- Taken AFTER the registered result was known (colab grid: MAE 155.44 deg, Acc@10 0 %); disclosed as post hoc.
+- Score-independent basis: the paper's Appendix A (labels are atan2(y, x), a signed range; eq. 11 an endpoint-inclusive grid), as
+  this protocol already read it before the registrations ("PhaseCoder v2 Appendix B gives the signed atan2(y, x) label and an
+  endpoint-inclusive grid ... a candidate grid of -180 to +180 in 10 degree steps"), and the 2026-11-26 synthetic-direction control
+  (known synthetic directions, not LOCATA; .artifacts/outputs/phase-directions-geometry: appendix_signed 35.0 deg against the colab
+  grid 146.7 deg; run with the earlier patched loader). The official colab's grid conflicts with it (CONFLICTING, deep search).
+- Adopted Track B result (stored posteriors re-decoded, no new inference, A = B): all 31 recordings, 540 scored frames: MAE 12.00 deg,
+  Acc@10 59.63 %; Munkres (30 deg gate) MAE 8.86 deg with 89.4 % of frames associated; per task/split in
+  .artifacts/outputs/phasecoder-trackb-20261130/posthoc-signed-grid-{A,B}.json. Both results stay reported. It is an independent
+  evaluation of the official encoder on public LOCATA, labelled "post hoc decoding grid", never a Strict PASS, and not Table 1.
+Not entered in research_baseline/post_hoc_decisions.json (that register belongs to the 149 master-table conditions, and changing it
+would change verdict-code hashes of the READY package without any effect on them).
