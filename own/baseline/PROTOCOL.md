@@ -1000,3 +1000,17 @@ match both installations. No Critical or Major finding. Disclosed (review minors
   resample_poly had given 21.927 % on eval; no reason was recorded. It cannot explain the MISMATCH (that value was further away).
 - LS-5: "only the key rename" is wording: the patch also adds map_location, a .get("state_dict") and drops a no-op line (all
   behaviour-neutral, abb1e53 bit-identical); the tree also carries an unused sad_post_process.py edit and __pycache__ folders.
+
+## Registered 2026-11-30 19:52 KST: Nemotron retry after the reboot (user decision: option (a))
+User message (about 19:50): rebooted (boot 19:44:44), set vm.swappiness=1 in their own terminal, "continue the reproduction".
+This is option (a) of the 11:26 gate failure. Runner recipes/nemotron_after_reboot_20261130.sh = nemotron() of
+recipes/gpu_boundary_20261129.sh v4 unchanged: the memory gate (recipes/nemotron_memory_gate_20261129.py, unchanged; any failed
+check -> nothing runs, BLOCKED), the one allocator smoke test (second and last attempt, guards unchanged), and only if it passed
+the control, feature equivalence, representatives and the approved-scope card runs (cu13 and cu12; AMI SDM and AliMeeting Far;
+latencies 30.4 / 1.04 / 0.64 / 0.32). Differences, none affecting a result: no DiCoW pause (no queue after the reboot), no tmpfs
+step (done 2026-11-29); the "tables" step is deferred to one rebuild after the DiCoW zero-cost extras (a rebuild now would change
+DiCoW's out-of-scope rows and its READY fingerprint mid-way); then the DiCoW zero-cost queue resumes (its step interrupted by the
+reboot, Libri2Mix clean DiariZen decode b, is repeated from the start; the interrupted attempt is kept).
+Inputs after the reboot: the five cu13 manifests' audio all exist; AMI SDM / IHM / AliMeeting on disk; NOTSOFAR SC from the
+content-addressed cache /run/user/1000/speech-official-audio-cache, re-created at boot, 160/160 files hash = name. Host: swappiness
+1, SwapFree 8.0 GiB, MemAvailable 47.1 GiB, Committed_AS 20.9 / CommitLimit 38.2 GiB, PSI 0, no NVRM line but the module load.
