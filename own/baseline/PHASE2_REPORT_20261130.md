@@ -140,3 +140,14 @@ Track B 결과는 Strict PASS와 BASELINE READY 집계에 넣지 않았습니다
    - SPATEX: 데이터셋 공개 위치.
 3. UNKNOWN 15개 파일 삭제 (cleanup branch의 `CODEBASE_CLEANUP.md`).
 4. (선택) Ego4D licence key.
+
+## 업데이트 2026-11-30 21:2x: Nemotron
+- **재부팅 후 재시도:** 사용자 결정 (a)로 19:52에 다시 시도했습니다. 메모리 gate는 통과했지만, 마지막 smoke 테스트가 swap 안전장치에 걸려 멈췄습니다(7초에 +1.40 GiB). 등록한 대로 unified-memory 경로는 BLOCKED이고, 다시 시도하지 않습니다.
+- **Strict 공식 재현:** 이 16 GB GPU에서는 불가능으로 확정했습니다.
+- **Track B (사용자 결정): VERIFIED.** 독립 리뷰 결과는 `audit/trackb-review-nemotron-20261130/VERDICT.json`에 있습니다.
+  - 공식 NeMo 9b3fd80, checkpoint 52a4326, 카드 인자에 max_batch_dur=3000을 더한 설정입니다.
+  - AMI SDM과 AliMeeting Far를 지연 4종으로 돌렸고, A(cu13)·B(cu12) 16개 실행 모두 공식 scorer로 다시 계산해 일치했습니다.
+  - 빠져 있던 B 실행 2개는 새로 추론했습니다(21:09-21:18, GPU 약 9분).
+  - 8개 조건 중 4개가 두 환경 모두 ±0.10 안에 들어왔습니다. MISMATCH 4개는 숨기지 않고 기록했습니다. SDM 1.04 (B −0.103), SDM 0.64 (A +0.116), SDM 0.32 (A +0.442, B +0.139), Ali Far 0.64 (B 화자 수)입니다.
+- **연구용 실행 경로와 제한사항:** `research_baseline/OPEN_MODELS.md`의 "Nemotron: research execution path"에 정리했습니다.
+- **READY와 Strict PASS:** 바뀌지 않았습니다. READY 4/8, Strict PASS 27/149입니다.
