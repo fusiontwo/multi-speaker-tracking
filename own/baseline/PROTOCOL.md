@@ -966,3 +966,17 @@ PhaseCoder Track B (review: every number recomputed; NOT VERIFIED only on the am
   so LOCATA alone cannot pin down the class-to-angle map (the synthetic release twin does).
 
 - 2026-11-30 14:12 (review PC-9, wording): the score-independent basis of the PhaseCoder grid amendment is the reviewer's re-run with the unmodified official package, audit/trackb-review-20261130/out/pc-direction-control-official.json (bit-identical to .artifacts/outputs/phase-directions-release, which was made on 11-26 with a near-release patched runtime). Both Track B results are VERIFIED by the independent review.
+
+## Registered 2026-11-30 14:13 KST: LS-EEND Track B, "OFFICIAL IMPLEMENTATION — VERIFIED, RESULT MISMATCH" (existing records; before the review; never a Strict PASS)
+Directive "PHASE 2": a model whose official code and checkpoint were run in a real new inference and scored by the official
+evaluator may be reported as Track B after an independent review. Scope fixed in advance, no new run and no rescoring choice:
+- Rows: AMI eval and AMI dev, mixed headsets, 8 kHz, no median filter (master_evaluation.csv: A = B 21.21262 / 21.56796 against the
+  paper's 20.76 / 20.97, MISMATCH). The oracle-SAD rows are NOT included (official sad_post_process.py needs a local one-line patch;
+  no evaluator stated). CALLHOME, DIHARD and the simulated sets: not available (access / assets).
+- Basis: research_baseline/deep-search-20261130/lseend.json track_b_implementation; official code adcdde13 with only the key rename
+  the official streaming_infer_dia.py:128-129 performs, unmodified abb1e53 bit-identical on all 34 meetings
+  (evidence/inputs/lseend-unmodified-release-equivalence-full.json); released checkpoint sha256 5b1df8f0...; two separately
+  provisioned installations with byte-identical outputs; README evaluator (metrics.py, 10 ms labels, no collar, no median filter).
+- Open Strict blockers stay open (8 kHz conversion command unknown; max_speakers 4 vs 5 CONFLICTING; reference PARTIAL). The Track B
+  value is the result of the official implementation on our 8 kHz input, not a reproduction of Table VII.
+- An independent fresh-context review (read-only) decides VERIFIED / NOT VERIFIED; a review finding never changes the numbers.
