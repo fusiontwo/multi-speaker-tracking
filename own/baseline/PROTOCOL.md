@@ -832,3 +832,5 @@ As registered (19:32, v4): no smoke test, Nemotron BLOCKED (resource), DiCoW res
 vm.swappiness=60. The agent's watcher had read a kernel log file that no longer updates and did not see the 10:11 lines; it now
 reads journalctl. A further attempt needs new evidence and the user's decision (e.g. a fresh boot, or the documented
 max_batch_dur knob as a separate, user-approved condition: research_baseline/deep-search-20261130/nemotron.json).
+
+- 2026-11-30 11:30: the user restored vm.swappiness=60 (seen 11:30:08).
