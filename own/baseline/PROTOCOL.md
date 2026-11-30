@@ -980,3 +980,23 @@ evaluator may be reported as Track B after an independent review. Scope fixed in
 - Open Strict blockers stay open (8 kHz conversion command unknown; max_speakers 4 vs 5 CONFLICTING; reference PARTIAL). The Track B
   value is the result of the official implementation on our 8 kHz input, not a reproduction of Table VII.
 - An independent fresh-context review (read-only) decides VERIFIED / NOT VERIFIED; a review finding never changes the numbers.
+
+## Outcome 2026-11-30 14:38 KST: LS-EEND Track B review (audit/trackb-review-lseend-20261130/VERDICT.json): VERIFIED, result MISMATCH
+Registered scope only (AMI eval / dev, mixed headsets, 8 kHz, no median filter). The reviewer recomputed DER with the official
+metrics.py gen_ref (collar 0, threshold 0.5, median 1, 10 ms labels) from the stored h5: 21.21262401342392 / 21.567969024181366,
+A = B, component counts equal score.json; re-ran the unmodified first release abb1e53 (34/34 meetings bit-identical); checkpoint
+5b1df8f0... (README Drive id); 16/16 eval and 18/18 dev meetings; the 8 kHz files re-created with the recorded ffmpeg soxr command
+match both installations. No Critical or Major finding. Disclosed (review minors; no number or label changes):
+- LS-1: the same official run also prints a 100 ms-resolution DER of 20.736 / 21.051 (within 0.10 of the paper's 20.76 / 20.97).
+  The registered evaluator is metrics.py at 10 ms (README; first author in issues #5 and #14), so the label stays MISMATCH; the open
+  Strict blocker is "scorer resolution and reference", not only "reference PARTIAL". Not adopted: choosing the scorer after the
+  score is forbidden; it needs the authors' answer.
+- LS-2: "README evaluator" = the official gen_ref with the README's AMI settings; the literal README commands do not run as shipped
+  (hard-coded author paths; their defaults are collar 50 and median 11).
+- LS-3: installations A and B share 22,458 of 24,932 package files and 1,195 overlay files by inode (uv hard links), and the
+  interpreter, source tree, checkpoint file and ffmpeg: A = B shows repeatability, not two independent installations (the DiCoW rule
+  would not accept it). "Separately provisioned" in the registration overstated this.
+- LS-4: ffmpeg soxr was fixed at the package rebuild (f6e6617eb, 2026-11-25 22:58) after a pre-reset pipeline with scipy
+  resample_poly had given 21.927 % on eval; no reason was recorded. It cannot explain the MISMATCH (that value was further away).
+- LS-5: "only the key rename" is wording: the patch also adds map_location, a .get("state_dict") and drops a no-op line (all
+  behaviour-neutral, abb1e53 bit-identical); the tree also carries an unused sad_post_process.py edit and __pycache__ folders.
