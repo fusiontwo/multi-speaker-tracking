@@ -153,6 +153,43 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
   - A와 B는 hard link로 파일 28,816개를 공유합니다.
   - AliMeeting Far는 channel 0을 씁니다. 공식 근거는 없으며 관례입니다. 카드 수치와는 0.04 이내로 맞습니다.
 - **Strict 해결 조건:** 카드 기본 명령은 AMI에 약 21.4 GiB(장치 기준 22.5 GiB까지)가 필요합니다. **24 GB 이상 GPU**에서는 실행될 것으로 보지만 테스트하지 않았습니다. 지금 16 GB GPU로는 화면 없이 부팅해도 불가능하고, unified-memory 경로도 BLOCKED입니다. 다른 장비는 사용자 승인이 있어야 씁니다.
+- **24 GB 이상 GPU를 확보했을 때 실행 절차 (Strict 시도용):**
+  1. **환경:**
+     - NeMo(NVIDIA-NeMo/Speech) @9b3fd8024303b2605990f4d07b86a43c204e32bb에서 `uv sync --extra all --extra cu13`을 실행합니다. 이것이 공식 권장 스택입니다(Python 3.13, PyTorch 2.12, CUDA 13.2).
+     - 반복성 확인용 B 환경은 `--extra cu12`로 만듭니다.
+     - 버전 고정 파일은 `locks/environments/nemotron-official-cu13.txt`, `-cu12.txt`입니다.
+  2. **checkpoint:** `nvidia/Nemotron-3-Diarization` @52a432672732425e4c19765b9fec9b5810e6f4ba의 `Nemotron-3-Diarization.nemo`입니다. sha256은 `locks/hub.json`의 nemotron 항목(867c53f5…)과 같아야 합니다.
+  3. **데이터:**
+     - AMI test SDM(Array1-01) 16개 회의와 forced-alignment reference(`.artifacts/src/forced/AMI/test/*.rttm`).
+     - AliMeeting Test far channel 0, 20개 회의.
+     - manifest는 `.artifacts/outputs/nemo-official-cu13-<channel>-<latency>/audio.jsonl`을 경로만 바꿔 씁니다.
+  4. **명령:** 저장된 `command.json`에서 `max_batch_dur=3000`만 뺀 명령입니다. 그러면 카드 기본값 36000이 적용됩니다.
+     ```
+     <env>/bin/python <NeMo>/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py \
+       model_path=<Nemotron-3-Diarization.nemo> dataset_manifest=<audio.jsonl> batch_size=32 collar=0 \
+       ignore_overlap=false precision=bf16 compile_encoder=false chunk_left_context=0 spkcache_len=264 \
+       chunk_len=<C> chunk_right_context=<R> fifo_len=<F> spkcache_update_period=<U> \
+       out_rttm_dir=<out>/rttm out_preds_tensors=<out>/predictions.pt
+     ```
+     지연별 C/R/F/U 값은 다음과 같습니다.
+
+     | 지연 | C | R | F | U |
+     |---|---:|---:|---:|---:|
+     | 30.4 s | 340 | 40 | 40 | 300 |
+     | 1.04 s | 9 | 4 | 264 | 222 |
+     | 0.64 s | 6 | 2 | 264 | 222 |
+     | 0.32 s | 3 | 1 | 264 | 222 |
+
+  5. **채점:** `python recipes/nemo_score.py <out>`(공식 NeMo scorer, collar 0, overlap 포함, 녹음 전체를 UEM으로)로 `score.json`을 만듭니다. 이후 Strict 판정(A·B 두 설치, 공차 0.10, 독립 재감사)은 기존 절차를 따릅니다.
+  6. **필요 메모리:**
+
+     | 조건 | 측정 최대 |
+     |---|---:|
+     | AMI SDM | 21.44 GiB |
+     | AliMeeting Far | 21.06 GiB |
+     | NOTSOFAR SC | 9.07 GiB (지금 GPU에서도 실행됨) |
+
+     `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`를 함께 쓰기를 권합니다.
 
 ## 6. LS-EEND (AMI checkpoint)
 - **구성요소:**
@@ -240,9 +277,19 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
   | 전체 음성 프레임 Acc@10 | 73.5 % | ≥ 60 % |
   | clipping | 0 | 0 |
 
-  - 보정 없이 33 프레임만 쓰면 recall 40.0 %, 전체 Acc@10 35.3 %로 **미달**입니다.
+  - 보정 없이 33 프레임만 쓰면 recall 40.0 %, 전체 Acc@10 35.3 %로 **미달**입니다. 원래 음량 결과와 보정 결과를 모두 보존합니다.
   - 새로 만든 합성 holdout에서도 통과했습니다.
   - 독립 리뷰 VERIFIED, Critical·Major 결함 없음.
+- **데이터 분리 확인:**
+  - gain 설정에는 합성 configuration 장면과 LOCATA dev만 썼습니다. 고정 시각은 23:21:25이고, holdout을 처음 읽은 것은 23:21:37입니다.
+  - 이전에 결과를 본 eval Task 1/2(+20 / +30 dB 진단)는 holdout에서 제외했습니다.
+  - **다만 eval Task 3의 5개 녹음은 11-26 진단 실행(`phase-locata-moving` 등, 원래 음량, gain 없음)에서 이미 처리된 적이 있습니다.**
+  - 그래서 한 번도 쓰지 않은 **Task 5만** 따로 봐도 7개 기준을 모두 통과합니다: recall 95.9 %, precision 98.4 %, 오검출 3.7 %, MAE 7.4°, Acc@10 81.5 %, 전체 음성 프레임 Acc@10 78.1 %, clipping 0.
+  - 이후 추가 검증(MIRD)에서도 고정 설정(`frozen-design.json`)은 바꾸지 않습니다.
+- **gain의 부작용:**
+  - clipping은 원래 음량에서 0이고, +10 / +20 dB 입력에서 12 샘플입니다.
+  - 무음 구간 음량이 중앙값 −71.6에서 −52.0 dBFS로 올라가지만, 오검출은 2.7 %에 그칩니다.
+  - 처리 지연은 250 ms 블록에 gain 계산 지연이 더해지지 않습니다(과거 프레임만 씀). 연산은 CPU에서 프레임당 약 29 ms입니다.
 - **비용:** CPU, 프레임당 약 29 ms(RTF 약 0.11). 지연은 250 ms 블록 단위입니다.
 - **제한사항:**
   - LOCATA에서는 gain이 거의 항상 상한 20 dB에 붙어 있어 사실상 +20 dB와 같습니다.
@@ -254,10 +301,34 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
   - 프레임마다 방향을 하나만 냅니다. 다중 화자에서는 "가장 가까운 화자"로만 쓸 수 있습니다.
 - **Strict 해결 조건:** 평가 목록, speech-frame rule, 격자 확인, 1.5M checkpoint가 필요합니다. 전체 시스템은 Gemma LoRA와 spatial projector가 공개돼야 합니다.
 
-## 9. 공통 benchmark 적용 원칙
-- 태스크마다 지표가 다릅니다. 화자 분리는 DER, 화자별 ASR은 tcpWER/cpWER, 목표 화자 추출은 SI-SNRi와 공간 단서, 위치 추정은 MAE/Acc@10과 검출 지표입니다. 서로 다른 태스크를 한 지표로 비교하지 않습니다.
-- 우리 공통 데이터셋에 적용할 때는 태스크별 평가 조건을 실행 전에 등록합니다. 이 결과는 공식 논문 재현 결과와 섞지 않습니다.
-- 모델별 입력 형식, oracle 사용 여부, 미래 음성 접근, 화자 수 제한은 위 각 절과 `evidence/inputs/research-benchmark-facts-20261130.json`을 따릅니다.
+## 9. 다중화자 연구용 호환성 표
+
+출처는 `evidence/inputs/research-benchmark-facts-20261130.json`(file:line), checkpoint 설정, 그리고 위 각 절입니다.
+
+| 모델 | 태스크 | 최대 전체 화자 | 최대 동시 발화 | 채널 / 배열 | 화자 이동 | oracle 입력 | 처리 방식, 미래 음성 | 검증 데이터 | 사용자 측 추가 처리 |
+|---|---|---|---|---|---|---|---|---|---|
+| Community-1 | 화자 분리 | 제한 없음 (VBx clustering) | 10 s window당 화자 3명, 동시 2명 (powerset) | 단일 채널 | 무관 | 없음 | offline, 녹음 전체 | 실제 녹음 | 없음 |
+| DiariZen | 화자 분리 | 제한 없음 (VBx; 1–20명 검증) | 16 s window당 s80-md 2명, v2 4명 | 단일 채널 | 무관 | 없음 | offline, 녹음 전체 | 실제 녹음 | 없음 (GPU 16 GB 단독) |
+| Nemotron | streaming 화자 분리 | **8명 (출력 8트랙 고정)** | 8명 (multi-label) | 단일 채널 | 무관 | 없음 | streaming, 미래 0.08–30.4 s (지연별) | 실제 녹음 | max_batch_dur=3000 (feature 추출을 나누는 설정일 뿐) |
+| LS-EEND (AMI) | 화자 분리 | **4명 (release 설정; 출력 4열)** | 4명 (multi-label) | 단일 채널, 8 kHz | 무관 | 없음 | frame-online 모델, 미래 약 0.97 s / 채점 경로는 녹음 전체 | 실제 녹음 | 16→8 kHz 변환 (우리 선택) |
+| DiCoW | 화자별 ASR | 화자 분리 결과를 따름 (요청 1회에 목표 1명) | 2명 이상 완전 중첩에서 약함 (카드 명시) | 단일 채널 | 무관 | oracle 조건에서는 정답 구간, DiariZen 조건에서는 없음 | offline | 실제 녹음, LSMix | 없음 |
+| Dixtral | 화자별 ASR / QA | 검증 범위 3명; 모델 한계 미공개 | 미공개 | 단일 채널 | 무관 | **항상 oracle diarization** | offline | LSMix (시뮬레이션) | 없음 |
+| SPATEX | 목표 화자 추출 | 학습: 목표 1 + 간섭 2; 호출당 목표 1명 | 학습 3명 | 다채널 2–8, 임의 배열 입력은 가능하나 검증은 선형·평면 | **정지 화자만** (호출당 방향 고정) | **항상 oracle DOA** | offline, 입력 전체 | 시뮬레이션 (실제 녹음 FAIL) | 없음 |
+| PhaseCoder 6M | 방위각 추정 | 프레임당 방향 1개 | 1개 (나머지 화자는 보고 안 됨) | 다채널, 임의 배열 (좌표 입력) | 이동 가능 (프레임 단위 독립) | 없음 (배열 좌표만) | 250 ms 블록, causal gain은 과거만 사용 | 실제 녹음 (LOCATA) + 합성 | **causal 공통 gain (연구용 조건)** |
+
+**10명 이상 다중화자 환경**
+- **전체 화자 수 측면에서 적용할 수 있는 모델:** Community-1, DiariZen(clustering 기반), DiCoW(화자 분리 결과를 따름). 다만 Community-1과 DiariZen도 짧은 window 안에서는 동시 화자 2–4명이 한계입니다.
+- **구조적으로 제한되는 모델:**
+  - Nemotron은 최대 8명입니다.
+  - LS-EEND AMI checkpoint는 4명입니다.
+  - PhaseCoder는 프레임당 방향 1개만 냅니다.
+  - SPATEX는 정답 방향(oracle DOA)이 필요하고, 학습 범위가 3명입니다.
+  - Dixtral은 정답 diarization이 필요하고, 검증 범위가 3명입니다.
+- **비교 원칙:** 지원하지 않는 화자 수로 줄이거나, 정답 정보(oracle 구간·DOA·화자 수)를 넣어서 정상 비교 결과로 처리하지 않습니다. oracle 입력이 필요한 모델(Dixtral, SPATEX, DiCoW oracle 조건)은 별도 표시합니다.
+- **평가 프로토콜 분리:**
+  - 우리 공통 데이터셋에 쓰는 평가 조건은 태스크별로 실행 전에 등록합니다.
+  - 지표는 태스크마다 다릅니다: 화자 분리는 DER, 화자별 ASR은 tcpWER/cpWER, 목표 화자 추출은 SI-SNRi와 공간 단서, 위치 추정은 검출 지표와 MAE/Acc@10입니다.
+  - 이 결과는 원 논문 재현 결과와 섞지 않습니다.
 
 ## 10. 미해결 문제와 필요한 조건
 
