@@ -305,6 +305,8 @@ def dicow_official_evidence(run,commit):
         try:
             R,T,L=read(base/rpath),read(base/tpath),read(base/lpath)
             D=read(base/dpath) if diar else {}
+            if not all(isinstance(x,dict) for x in (R,T,L,D)):  # valid JSON that is not a record (re-audit P2B2-m1)
+                raise ValueError('not a JSON object')
         except ValueError as error:  # an unreadable record is a problem of this row, not of every table (re-audit P2B-m4)
             need(False,f'{label}: unreadable record ({error})')
             continue
@@ -625,7 +627,7 @@ def build(rows,units):
             cause+=' Meeting R8004_M8006_MS805 loses a distinct speaker on numeric-label RTTM serialization. Original TextGrid speaker names remove this artifact. Both native runs still score 21.146653% DER.'
         if m=='community' and ds.startswith('MSD'):
             data.append('evidence/inputs/community-msdwild-fork-uem-full.json')
-        if m=='dicow' and ds=='AMI SDM' and c.startswith('DiariZen'):
+        if m=='dicow' and ds=='AMI SDM' and c.startswith('DiariZen') and status!='PASS':  # modified-tree record: history only (re-audit P2B2-M1)
             data.append('evidence/inputs/dicow-ami-sdm-diar-native-mask-pair.json')
         if m=='diarizen' and ds.startswith('RAMC'):
             data.append('evidence/inputs/diarizen-ramc-protocol-history.json')

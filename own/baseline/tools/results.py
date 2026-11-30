@@ -1177,7 +1177,9 @@ def audit_resolved(row, evidence_name):
             return False
         try:
             record, side = json.loads(path.read_bytes()), ('b' if name.endswith('-b') else 'a')
-        except ValueError:  # an unreadable resolving record resolves nothing (re-audit P2B-m4)
+            if not isinstance(record, dict):
+                raise ValueError('not a JSON object')
+        except ValueError:  # an unreadable resolving record resolves nothing (re-audit P2B-m4, P2B2-m1)
             return False
         if not (record.get('passed') is True and record.get('whole_condition') is True and record.get('tool_sha256') == digest(BASE/tool)
                 and record.get('run', record.get('scored_run')) == row['evidence'] and type(n := record.get('recordings')) is int and n > 0
@@ -1216,8 +1218,10 @@ for row in rows:
         path = BASE/'evidence/inputs'/f"{name}-{row['evidence']}.json"
         try:
             official[name] = json.loads(path.read_bytes()) if path.is_file() else None
-        except ValueError:  # unreadable: the row cannot be resolved (re-audit P2B-m4)
-            official[name] = None
+            if official[name] is not None and not isinstance(official[name], dict):
+                raise ValueError('not a JSON object')
+        except ValueError:  # unreadable: the row cannot be resolved (re-audit P2B-m4, P2B2-m1)
+            official[name] = 'unreadable'
     history = (f"Modified-tree measurement, history only (not the baseline path): A {row['observed']}, B {row['independent_observed']} "
                f"({row['evidence']}, {row['independent'] or 'no B folder'}).")
     check = dicow_official_evidence(row['evidence'], DICOW_COMMIT) if audit_resolved(row, 'dicow-official-full') else None
@@ -1239,9 +1243,11 @@ for row in rows:
                                                 + ('' if inside_8 else ': an 8-process value is outside the tolerance') + '.', history))))
     elif not check:
         first = official['dicow-official-full']
-        done_a = bool(first and first.get('passed') is True and first.get('whole_condition') is True)
+        done_a = bool(isinstance(first, dict) and first.get('passed') is True and first.get('whole_condition') is True)
+        unreadable = [n for n, v in official.items() if v == 'unreadable']
         row['notes'] = ' '.join(filter(None, (row['notes'], history, f"Official installation a (whole condition, one process): "
-                                              f"{first['tcpWER_percent']}; awaiting installation b." if done_a else '')))
+                                              f"{first['tcpWER_percent']}; " + ('installation b record unreadable.' if unreadable else 'awaiting installation b.')
+                                              if done_a else '', f"Unreadable official record(s): {', '.join(unreadable)}." if unreadable else '')))
 
 
 # DiariZen (user directive 2026-11-28 "Official Implementation First"): the official setting is the checkpoint's own config.toml
