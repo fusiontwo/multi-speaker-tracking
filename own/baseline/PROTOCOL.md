@@ -771,3 +771,18 @@ first. Fresh sample (evidence/inputs/fresh-sample-check-20261130-0912.json) iden
 Limitations stated on the card: AMI SDM DiariZen holds against the paper's 18.6 only (checkpoint card 18.7); AMI drivers with the
 expandable_segments allocator; driver environments sharing files; the roster precondition; LibriSpeechMix cut order; shared base
 interpreter; the driver's torch 2.8 shim.
+
+## Registered 2026-11-30 10:11 KST: DiCoW official path for the zero-cost conditions outside the approved scope (before any run)
+User message "FINAL BASELINE APPROVAL, REMAINING REPRODUCTION & CLEAN CODE" (about 10:05): continue the executable official
+reproduction; Nemotron has GPU priority as soon as the user's root action is in place. Until then the GPU runs the eight DiCoW
+conditions of the zero-cost scope that are outside the approved scope and have a complete roster, with exactly the approved
+procedure and tools (no change): per condition, installation a then b, `tools/dicow_official_full.py` (oracle) or
+`tools/dicow_official_diar.py` + `tools/dicow_official_full.py` (DiariZen segments), then `tools/dicow_launcher_batch.py` for a and b.
+Order, shortest first (speaker items): Libri2Mix clean, Libri2Mix both, LibriSpeechMix 3 speakers, Libri3Mix clean; oracle, then
+DiariZen segments. NOTSOFAR-1 and Libri3Mix both are not run (their rosters are incomplete, so the official tools refuse).
+A segment driver that fails with pyannote's batch-32 out-of-memory message is re-run once with the allocator setting of the 02:13
+registration (expandable_segments, captured from the running driver), nothing else changed. Strict PASS as registered (A and B
+and every 8-process value inside the tolerance). The table step stays DEFERRED until the last of them, so the four READY bindings
+stay valid meanwhile; then the tables are rebuilt once, and because the DiCoW binding covers all DiCoW rows, the re-audit
+re-confirms it for exactly the changed rows (outside the approved scope). The GPU boundary script is restarted on the new queue so
+that Nemotron (registered 18:03 / 19:32) takes the GPU at the next step boundary once vm.swappiness is 1.
