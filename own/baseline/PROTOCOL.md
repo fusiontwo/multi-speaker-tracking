@@ -1327,3 +1327,27 @@ row is one recording (R8008_M8014, a fourth stream peaking at 0.527 in A, 0.426 
 AMI SDM rows become new numerical draws (both installations inside on all 8 conditions estimated at about 1e-5 under a simple
 resampling model); not attainable without a scope or tolerance change, which is not made. Proposed E1 (cu13 tail-shape
 features, diagnostic) and E2 (other GPU, user approval) are not run.
+
+## Registered 2026-12-01 03:01 KST: SPATEX Strict attempt on recovered-rule scenes (user decision: CE1, POST HOC) and its approved scope
+User decision (question answered 2026-12-01): adopt the recovered scene rule (seed = 42 + index) for 1_4ch_fixed and 3_var_match
+as the authors' scenes "equal at most up to PCM16 rounding; rule recovered, not published; post hoc (recovered-seed runs had
+already been compared with the authors' per-scene CSVs on 2026-11-28)". Entered in this protocol; the label stays with every
+result. Approved scope for SPATEX (released 85.pt only): 4ch fixed; 2-8 matched; 4ch fixed with absolute DOA cue error 5, 10, 15
+deg (5 conditions, every published metric of those master rows). Not in scope (not recoverable): 2-8 unmatched, 9-10 matched /
+unmatched, every 97.pt row.
+Scene identity (score-independent, all required BEFORE any evaluation; spec research_baseline/deep-search-20261201/spatex.json
+CE1): unmodified official tree 9d0cd2d5 with only dataset._compose_sample_seed replaced by (base, epoch, index) -> base + index
+(epoch 0 asserted); builder command README@9d0cd2d5:39-42 for 1_4ch_fixed and 3_var_match, --segments 2 --num_samples 500
+--n_workers 0, env/spatex (py3.8.20, torch 2.4.1+cpu), thread settings recorded, per-file SHA-256 manifest; (i) per-scene meta
+equal on every field to .artifacts/outputs/spatex-strict-search-20261201 metadata/py38-torch241/recovered/seg_2s jsonl; (ii)
+n_valid_mics 500/500 against pact_full/3_var_match.csv; (iii) seg_6s demo indices rebuilt the same way within +-1 LSB of the
+authors' published demo WAV PCM; (iv) a thread control reporting the count of +-1 LSB differences. Any failure: stop, no
+evaluation.
+Evaluation (only after identity passes): the official CUDA path (src.training.run_testsets --use_cuda --gpu_ids 0, release
+eval_batch_size 8, AMP float16 as released, --paper_metrics) and the official DOA scripts as in this protocol's SPATEX sections
+(eval_doa_preservation for DOA drift / Pres@5 with the SRP-PHAT label cache; Figure 2 offsets; eval_doa_mismatch for the +-5,
++-10, +-15 deg cue errors, signed offsets averaged per main.tex:590), in installation A (env/spatex-gpu) and installation B (a new
+copy-installed GPU environment from the same lock, no hard links, built offline). Gated metrics and tolerances are the registered
+ones (tools/results.py registered_tolerance: reference SI-SNRi, reference SNRi, Figure-2 SI-SNRi, DOA drift 0.10; STOI 0.01);
+the other metrics are reported. Strict PASS of a condition needs A and B inside on every gated metric; the verdict code is changed
+only after every scope condition passes, and then through the usual approval round (auditor, fresh sample, freeze, acceptance).
