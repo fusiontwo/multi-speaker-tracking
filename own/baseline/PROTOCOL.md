@@ -1014,3 +1014,13 @@ reboot, Libri2Mix clean DiariZen decode b, is repeated from the start; the inter
 Inputs after the reboot: the five cu13 manifests' audio all exist; AMI SDM / IHM / AliMeeting on disk; NOTSOFAR SC from the
 content-addressed cache /run/user/1000/speech-official-audio-cache, re-created at boot, 160/160 files hash = name. Host: swappiness
 1, SwapFree 8.0 GiB, MemAvailable 47.1 GiB, Committed_AS 20.9 / CommitLimit 38.2 GiB, PSI 0, no NVRM line but the module load.
+
+## Outcome 2026-11-30 19:54 KST: Nemotron retry after the reboot: gate PASSED, smoke test FAILED (last attempt)
+Memory gate 19:52:45 passed (evidence/inputs/nemotron-memory-gate-20261130-195245.json). Smoke test cu13 (second and last
+attempt, guards unchanged; evidence/inputs/nemotron-managed-allocator-smoke-cu13-20261130-1952.json): default and managed phases
+exit 0; the oversubscribed phase was stopped by the unchanged guard after 7.1 s: "swap use grew by 1.40 GiB, above the 1.0 GiB guard" (host
+MemAvailable minimum 25.71 GiB, GPU 15834 MiB, PCIe rx/tx 28.34/53.66 GiB),
+with vm.swappiness=1 on a fresh boot. No NVRM, Xid or OOM line. As registered: the unified-memory route stays BLOCKED (resource)
+and is not repeated; nothing of the chain ran; the card's literal command remains impossible on this 16 GB GPU. Remaining route:
+the existing max_batch_dur=3000 runs as a separate condition, only with the user's approval (never a Strict PASS of the card
+command). The DiCoW zero-cost queue resumed at 19:53:30.
