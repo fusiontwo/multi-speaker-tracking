@@ -1079,3 +1079,43 @@ Disclosed (review minors; no number changes):
 Status: Track B VERIFIED (official model, memory-forced max_batch_dur=3000; 4 of 8 conditions inside the tolerance in both
 installations, 4 MISMATCH). Strict official reproduction: NOT achieved and not achievable on this GPU (the card command needs more
 than 16 GB; the unified-memory route BLOCKED). Never counted as Strict PASS or READY.
+
+## Registered 2026-11-30 22:15 KST: PHASE 4 (research-grade finalization), fixed before any of its runs
+User directive "PHASE 4 — Research-Grade Baseline Finalization". Strict PASS / BASELINE READY criteria unchanged; Track B never
+added to them; the four READY models, their bindings and all Track B results untouched (no edit of tools/results.py,
+master_evaluation.py, publish_protocol_audit.py, status_levels.py, acceptance_test.py, reproduce.py, fresh_sample_check.py,
+BASELINE_CARDS.md, BASELINES_FROZEN.json, audit/REAUDIT.json). Three separate labels per model: STRICT OFFICIAL REPRODUCTION,
+VERIFIED OFFICIAL IMPLEMENTATION (Track B), RESEARCH BENCHMARK READY (input, output and evaluation validity checked for research
+use; official execution alone is not enough). Summary file: RESEARCH_BASELINE_STATUS.md.
+1. Nemotron research path, fixed on official support, not on scores: installation A, env/nemotron-official-cu13 (the release
+   README: "uv sync --extra all --extra cu13  # CUDA 13.x (recommended)", "our supported stack (Python 3.13, PyTorch 2.12, CUDA
+   13.2)"); B = cu12 (the documented alternative) as the repeatability check. Command: tools/run_nemo_latencies.py <channel>
+   --latencies <L> --stack cu13 (B: --stack cu12, run directly, whatever A scored; reproduce.py is not changed). AliMeeting Far
+   input = array channel 0, kept as it is (no official basis: the card names no channel; not chosen by score, no other channel
+   run); disclosed as a judgment-dependent input. No repeat of the card's default-batch command.
+2. PhaseCoder output validity (official 6M encoder; CPU). Configuration data: synthetic scenes with known directions made for
+   this purpose, the official colab demo, and LOCATA dev Task 1/2 (5 recordings). Validation data: LOCATA eval Task 1/2 (26
+   recordings), used once after the configuration is fixed (its Track B scores are already known; disclosed). Steps, each from
+   the official code / colab / paper only: input amplitude and normalisation, sampling rate and STFT, microphone geometry and
+   channel order, class-to-angle mapping, the official decoding of the no-source class, speech-frame selection, temporal
+   alignment of truth and frames. A change is adopted only if the official code or demo specifies it (not because it scores
+   better) and is fixed on the configuration data. Metrics on speech frames (>= 50 % official VAD): no-source prediction rate
+   (also on non-speech frames), source detection precision and recall, localization coverage, conditional MAE and Acc@10 (frames
+   with a predicted source and an active truth), overall Acc@10 on all speech frames (no-source = failure). An argmax that
+   excludes the no-source class is reported only as a diagnostic, never as overall localization performance. Research approval
+   is withheld unless the cause is identified and the held-out outputs are valid; the decision stays with the user. Gemma LoRA
+   and the spatial projector (unpublished) remain the full-system blocker.
+3. SPATEX research path (released spatex_variable, 85.pt): functional checks only, no paper claim and no repeat of the
+   official-generator evaluation: 2-8 microphone inputs, array geometry and target-direction arguments, multichannel output,
+   the official pre/post-processing, application to a real multichannel recording with known geometry and direction (public
+   LOCATA), inference time, RTF and peak VRAM; GPU work short and under both leases.
+4. LS-EEND research path: MISMATCH by metrics.py (10 ms) kept; the official run's 100 ms values reported next to it, never
+   chosen. A copy-installed environment (no hard links to the existing ones, built offline from the same locks) runs one
+   representative AMI meeting on CPU and is compared with the stored outputs; no full re-evaluation. Input/output interface and
+   long-recording processing documented from the code and the existing runs.
+5. Benchmark facts for all eight models (checkpoint, repository/commit, environment and command, input format and channels,
+   output format, streaming/offline, speaker or window limits, oracle information, latency/RTF, peak VRAM, reproduction status,
+   usable scope, limitations) from existing records; tasks are not compared on one metric; any common-dataset protocol is
+   registered separately and never mixed with paper reproduction.
+6. GPU order: PhaseCoder (CPU), SPATEX checks, LS-EEND / Nemotron paths, benchmark facts, then the DiCoW out-of-scope extras
+   (paused at a step boundary while the SPATEX GPU checks run; no running step is killed).
