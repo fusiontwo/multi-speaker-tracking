@@ -1290,3 +1290,19 @@ MISMATCH 21.213 / 21.568 stands; no rescoring. Still open: (b) 16 -> 8 kHz conve
 official statements, none tied to Table VII), (d) the authors' reference files (PARTIAL), (e) training settings (ami.ckpt holds no
 hparams; the release YAML cannot produce "281_285_avg"). No experiment to register; Strict needs the authors' answers (three
 questions drafted in the JSON).
+
+## Outcome 2026-12-01 02:43 KST: PHASE 6 SPATEX and PhaseCoder official-evidence searches (research_baseline/deep-search-20261201/)
+SPATEX (spatex.json): repository, history (7 commits, no LFS, data/ and *.wav ignored), arXiv v1 source, HF, Zenodo, author pages:
+no scene manifest, seed or test-set archive. The per-scene CSVs identify scenes only by index and microphone count. The recovered
+rule (seed = 42 + index) matches the authors' 3_var_match counts 500/500 (chance about 1e-422) and every published field of the
+fixed and matched demos; the README default seed matches 73/500 (chance). Identity stays unprovable without the authors' files
+(rule unpublished; equal at most up to PCM16 rounding). Existing recovered-seed runs (2026-11-28, evidence/inputs/
+spatex-golden-comparison.json) give SI-SNRi 12.906 / 14.231 against the authors' CSV means 12.903 / 14.233 (paper 12.9 / 14.23);
+that agreement is not identity evidence. Strict-capable only with the user's decision on CE1 (scene-identity amendment, post hoc) or
+the authors' meta files (CE3, not sent). 2-8 unmatched (coordinates), 9-10 mic sets (no rule) and all 97.pt rows: not recoverable.
+No approved scope is registered for SPATEX.
+PhaseCoder (phasecoder.json): nothing new settles a Strict blocker; all 7 conditions stay BLOCKED. Strengthened (OFFICIAL PARTIAL):
+N1 the colab formula counts frames without edge padding while utils.py's jax.scipy.signal.stft pads, and the paper's "250 ms
+snippets" fit 4000 samples only; N2 the paper's QA strings follow the endpoint-inclusive Appendix B grids (distance and elevation
+lists match exactly; azimuth 090 / 180 are not on the colab grid); N10 SPHERE (arXiv 2611.00402, same first author) scales PCM16 by
+1/32768 with no level normalisation. The 1.5M checkpoint and the Gemma adapter / projector are unavailable in every channel checked.
