@@ -878,3 +878,30 @@ sets, and is never counted as Strict PASS or READY. Fixed in advance (plan: rese
    metric the evaluator prints with --paper_metrics, per subset, over all 500 scenes. Nothing is tuned; no per-scene comparison with
    the authors' CSVs; no PASS label whatever the outcome. Out of scope: 9-10 microphones (no generator), fixed-4 rows (no 97.pt).
 5. Independent check afterwards (a fresh-context reviewer, read-only): commands, hashes, tree state, coverage, metric aggregation.
+
+## Registered 2026-11-30 11:38 KST: PhaseCoder Track B, "OFFICIAL ENCODER — INDEPENDENT EVALUATION" on public LOCATA (before any run; never a Strict PASS)
+Directive "PHASE 2" §6: the released 6M encoder, unmodified, on the public LOCATA protocol; not Table 1 (its recording lists,
+speech-frame rule and decoding are unpublished); never counted as Strict PASS or READY. Fixed in advance (plan:
+research_baseline/deep-search-20261130/phasecoder.json, track_b_plan):
+1. Model: a pristine export of google-deepmind/phasecoder 7db2e47c (git archive, every file equal to the commit's blob; the working
+   tree src/phasecoder carries local patches and is not used), phasecoder_model.py SHA-256 77ea50be...; checkpoint checkpoints/v1 as
+   released, restored by the unmodified checkpoint_utils.load_model on a copy that adds only the missing _METADATA (83eba750...;
+   equivalence: evidence/inputs/phasecoder-official-loader-equivalence.json, 16/16 bit-identical). Environment env/phasecoder (A)
+   and env/phasecoder-independent (B), CPU.
+2. Data: LOCATA final release (local copy, manifest data/locata/manifest.json), array benchmark2 (NAO), microphones 1-8; every
+   public recording of Task 1 (dev 1-3, eval 1-13) and Task 2 (dev and eval, all public), none dropped (the paper's 14-recording
+   list is unknown); Task 3 not in this evaluation.
+3. Input: 48 kHz -> 16 kHz by scipy.signal.resample_poly(x, 1, 3); non-overlapping 250 ms frames (4000 samples) on the array clock,
+   the model input of 4352 samples centred on each frame (zero padding at the recording edges); microphone coordinates in metres
+   from the official array position and orientation files, in the array's own frame.
+4. Truth and scored frames: source azimuth from the 8-microphone centroid in the array frame, the paper's convention (Appendix A:
+   atan2(y, x), counter-clockwise; checked numerically against LOCATA's own azimuth); a frame is scored if at least 50 % of its
+   samples are active for at least one source by the official VAD_benchmark2_<source>.txt (variants "any active" and "all active"
+   reported too).
+5. Decoding: argmax over the direction classes on the official colab's grid (np.linspace(0, 360, 37, endpoint=False)); the
+   no-source class reported as its own rate; the Appendix-A 10 degree grid reported as a secondary.
+6. Metrics: circular absolute error to the nearest active source (primary) and the LOCATA-style Munkres assignment with a 30 degree
+   gate (secondary, implemented after the official measures.m); MAE and Acc@10 (error <= 10 deg; < 10 also reported) pooled over
+   scored frames, per task and split, and per recording; installation A, and B on the same frames (equality reported).
+7. Independent check afterwards by a fresh-context reviewer (read-only): export, loader, inputs, conventions, coverage, metrics.
+RSL2019 is not evaluated here: the array's 0 degree mark relative to the microphone frame is not fixed by public documentation.
