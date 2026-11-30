@@ -1,0 +1,1354 @@
+{
+ "created": "2026-11-30T22:33:34+0900",
+ "env_script": "/home/yereum/proj/multi-speaker/own/baseline/recipes/lseend_research_20261130_env.sh",
+ "env_script_sha256": "7af53e544726702bd15649ba5265473974185fa50bf79c0f1b79be0a5090e9e6",
+ "interface": {
+  "cited_lines": [
+   {
+    "fact": "input sampling rate 8 kHz",
+    "file": "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml",
+    "lines": [
+     63
+    ],
+    "text": "sample_rate: 8000"
+   },
+   {
+    "fact": "AMI decoding speaker limit 4",
+    "file": "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml",
+    "lines": [
+     48
+    ],
+    "text": "max_speakers: 4"
+   },
+   {
+    "fact": "features",
+    "file": "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml",
+    "lines": [
+     51
+    ],
+    "text": "feat_type: logmel23_cummn"
+   },
+   {
+    "fact": "100 ms output frames",
+    "file": "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml",
+    "lines": [
+     56
+    ],
+    "text": "subsampling: 10"
+   },
+   {
+    "fact": "one chunk up to 100000 output frames",
+    "file": "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml",
+    "lines": [
+     54
+    ],
+    "text": "val_chunk_size: 100000"
+   },
+   {
+    "fact": "retention chunk 500 frames",
+    "file": "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml",
+    "lines": [
+     42
+    ],
+    "text": "recurrent_chunk_size: 500"
+   },
+   {
+    "fact": "9-frame look-ahead conv",
+    "file": "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml",
+    "lines": [
+     44
+    ],
+    "text": "conv_delay: 9"
+   },
+   {
+    "fact": "FFT size 256 from the 200-sample window",
+    "file": "LS-EEND/datasets/feature.py",
+    "lines": [
+     20,
+     183
+    ],
+    "text": "fft_size = 1 << (frame_size-1).bit_length()"
+   },
+   {
+    "fact": "23 log-mel + cumulative mean normalisation",
+    "file": "LS-EEND/datasets/feature.py",
+    "lines": [
+     80
+    ],
+    "text": "elif transform_type == 'logmel23_cummn':"
+   },
+   {
+    "fact": "causal cumulative mean",
+    "file": "LS-EEND/datasets/feature.py",
+    "lines": [
+     89
+    ],
+    "text": "cummean = cumsum / idx[:, None]"
+   },
+   {
+    "fact": "reads the file as is, no resampling",
+    "file": "LS-EEND/datasets/kaldi_data.py",
+    "lines": [
+     90
+    ],
+    "text": "data, samplerate = sf.read(wav_rxfilename, start=start, stop=end)"
+   },
+   {
+    "fact": "frame count from reco2dur",
+    "file": "LS-EEND/datasets/diarization_dataset_on_the_fly.py",
+    "lines": [
+     74
+    ],
+    "text": "data_len = int(self.data.reco2dur[rec] * rate / frame_shift)"
+   },
+   {
+    "fact": "last partial 100 ms frame dropped",
+    "file": "LS-EEND/datasets/diarization_dataset_on_the_fly.py",
+    "lines": [
+     75
+    ],
+    "text": "data_len = int(data_len / self.subsampling)"
+   },
+   {
+    "fact": "symmetric conv: conv_delay future frames",
+    "file": "LS-EEND/nnet/model/onl_conformer_retention_enc_1dcnn_tfm_retention_enc_linear_non_autoreg_pos_enc_l2norm_emb_loss_mask.py",
+    "lines": [
+     72
+    ],
+    "text": "self.cnn = nn.Conv1d(n_units, n_units, kernel_size=2 * conv_delay + 1, padding=conv_delay)"
+   },
+   {
+    "fact": "padding to the retention chunk",
+    "file": "LS-EEND/nnet/model/onl_conformer_retention_enc_1dcnn_tfm_retention_enc_linear_non_autoreg_pos_enc_l2norm_emb_loss_mask.py",
+    "lines": [
+     83,
+     133,
+     282
+    ],
+    "text": "pad_seqlen = math.ceil(seq_len / self.recurrent_chunk_size) * self.recurrent_chunk_size"
+   },
+   {
+    "fact": "max_speakers + 2 attractors",
+    "file": "LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py",
+    "lines": [
+     215
+    ],
+    "text": "preds, embs, attractors = self.model.test(feats, clip_lengths, self.max_spks + 2)"
+   },
+   {
+    "fact": "saved logits = columns 1..max_speakers",
+    "file": "LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py",
+    "lines": [
+     254
+    ],
+    "text": "preds = [torch.cat([p[label_delay:, 1:-1]"
+   },
+   {
+    "fact": "100 ms DER printed by the test step",
+    "file": "LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py",
+    "lines": [
+     279
+    ],
+    "text": "\"test/preliminary_DER\": stats_avg['DER']"
+   },
+   {
+    "fact": "h5 T_hat = sigmoid(logits)",
+    "file": "LS-EEND/visualize/gen_h5_output.py",
+    "lines": [
+     14
+    ],
+    "text": "pred = 1 / (1 + np.exp(-pred))"
+   },
+   {
+    "fact": "threshold",
+    "file": "LS-EEND/metrics.py",
+    "lines": [
+     59
+    ],
+    "text": "pred = torch.where(torch.from_numpy(data['T_hat'][:]).float() > threshold, 1, 0)"
+   },
+   {
+    "fact": "median filter (only if median > 1)",
+    "file": "LS-EEND/metrics.py",
+    "lines": [
+     61
+    ],
+    "text": "pred = medfilt(pred, (median, 1))"
+   },
+   {
+    "fact": "hypothesis at 100 ms x10, reference at 10 ms",
+    "file": "LS-EEND/metrics.py",
+    "lines": [
+     69
+    ],
+    "text": "hypothesis[Segment(s*subsampling, e*subsampling)] = str(spkid)"
+   },
+   {
+    "fact": "__main__ default collar (not the AMI setting)",
+    "file": "LS-EEND/metrics.py",
+    "lines": [
+     107
+    ],
+    "text": "metric = DiarizationErrorRate(collar=50)"
+   },
+   {
+    "fact": "RTTM writer defaults",
+    "file": "LS-EEND/train/utils/make_rttm.py",
+    "lines": [
+     10
+    ],
+    "text": "def make_rttm(rec, pred, frame_shift=80, threshold=0.5, median=11, subsampling=10, sampling_rate=8000):"
+   },
+   {
+    "fact": "frame-by-frame streaming loop",
+    "file": "LS-EEND/streaming_infer_dia.py",
+    "lines": [
+     81
+    ],
+    "text": "for t in range(T):"
+   },
+   {
+    "fact": "flush of conv_delay frames",
+    "file": "LS-EEND/streaming_infer_dia.py",
+    "lines": [
+     91
+    ],
+    "text": "for _ in range(model.delay):"
+   },
+   {
+    "fact": "streaming RTTM uses columns 1..",
+    "file": "LS-EEND/streaming_infer_dia.py",
+    "lines": [
+     154
+    ],
+    "text": "stream_pred = torch.sigmoid(preds[:, 1:]).detach().cpu().float()"
+   },
+   {
+    "fact": "entry point forces OMP threads (default 1)",
+    "file": "LS-EEND/train_dia_fintun_real.py",
+    "lines": [
+     12
+    ],
+    "text": "os.environ[\"OMP_NUM_THREADS\"] = str(temp_args.OMP_NUM_THREADS)"
+   },
+   {
+    "fact": "AMI scoring setting",
+    "file": "LS-EEND/README.md",
+    "lines": [
+     35
+    ],
+    "text": "no collar tolerance and no median filtering are used"
+   },
+   {
+    "fact": "8 kHz statement (no tool named)",
+    "file": "LS-EEND/README.md",
+    "lines": [
+     37
+    ],
+    "text": "down-sampled to 8 kHz"
+   }
+  ],
+  "input": "8 kHz mono PCM read as is by soundfile (no resampling in the release; README: \"down-sampled to 8 kHz\", tool not named). Here: ffmpeg 6.1.1 aresample=8000:resampler=soxr, pcm_s16le from the 16 kHz AMI Mix-Headset WAV (the stored runs' conversion; judgment-dependent, Strict blocker 1). Features: STFT 200-sample (25 ms) Hann window, FFT 256, hop 80 (10 ms), center=True; |X|^2 x 23 mel (librosa, sr 8000); log10; cumulative mean normalisation (causal); splice +-7 frames (345 dims); subsample x10 -> 100 ms model frames.",
+  "max_speakers": {
+   "effect": "max_speakers + 2 attractors are decoded; changing 4 -> 5 changes the shared heads too (IS1008a: max |logit diff| 0.411, 29 changed decisions, 5th head never active)",
+   "five_speaker_control_DER": {
+    "dev": 21.76018302430554,
+    "test": 21.030491751611976
+   },
+   "note": "diagnostic only; not adopted. AMI eval/dev meetings have 3-4 speakers (Table II).",
+   "paper_table_ii_ami_train_max": 5,
+   "release_ami_infer_yaml": 4,
+   "status": "CONFLICTING (unresolved; release value kept for every reported number)"
+  },
+  "output": "Lightning test step saves logits (T, max_speakers) float32 per meeting at 100 ms frames (columns 1..max_speakers of the max_speakers+2 attractor scores; column 0 and the last are dropped). h5 T_hat = sigmoid(logits) (visualize/gen_h5_output.py formula; written by our runner because the release script hard-codes author paths). Decisions: T_hat > 0.5; median filter medfilt(median,1) only when median > 1: AMI uses none (README), metrics.py __main__ default 11 and collar 50 are not the AMI setting. RTTM: train/utils/make_rttm.py (threshold 0.5, median default 11, 100 ms resolution) is called only by streaming_infer_dia.py; the Lightning path writes no RTTM (the research benchmark converts h5 itself: research_baseline/lseend_to_rttm.py).",
+  "processing": "Offline (Lightning test, the scored path): the whole meeting is one chunk (val_chunk_size 100000 frames = 10000 s > any AMI meeting); encoder and decoder run in parallel over the sequence with chunkwise retention (recurrent_chunk_size 500 frames), sequence padded to a multiple of 500; a symmetric Conv1d (kernel 19, conv_delay 9) gives 0.9 s look-ahead, splice +70 ms. Streaming (streaming_infer_dia.py): the same weights frame by frame with retention states and a 19-frame conv buffer; outputs lag 9 frames (0.9 s), flushed with 9 zero frames; equivalent up to float rounding (stored full runs: 14 of 326,232 test and 18 of 348,011 dev decisions differ; DER 21.2146 vs 21.2126 test, 21.5666 vs 21.5680 dev).",
+  "streaming_stored": {
+   "approx_full_test_split_seconds": 4183.661932468414,
+   "approx_rtf": 0.12823930690888202,
+   "dev": {
+    "DER": 21.566575249575,
+    "changed": 18,
+    "frames": 348011,
+    "lightning": 21.567969024181366
+   },
+   "test": {
+    "DER": 21.214577904191852,
+    "changed": 14,
+    "frames": 326232,
+    "lightning": 21.21262401342392
+   },
+   "timing_method": "output folder mtimes, includes ffmpeg, features and per-meeting scoring; thread count not recorded"
+  }
+ },
+ "limitations": [
+  "One meeting (IS1009a, the shortest eval meeting) was re-run; long-recording memory/time come from the stored full-split runs (process peaks, not per-meeting peaks).",
+  "The 8 kHz conversion (ffmpeg soxr) is ours; the authors' tool is unknown (Strict blocker 1, judgment-dependent input). Bit identity here shows repeatability of our pipeline, not equality with the authors' input.",
+  "max_speakers 4 (release) vs 5 (paper Table II rule): CONFLICTING; 4 kept. Changing it changes the shared heads.",
+  "Scorer resolution unresolved: metrics.py 10 ms gives the MISMATCH; the test step prints 100 ms values close to the paper; both reported, neither chosen.",
+  "Timing is one thread (the entry point forces OMP_NUM_THREADS=1) on a shared host (a DiCoW GPU decode used one core); no GPU timing exists for the official CPU-only environment (torch 1.13.0+cpu).",
+  "Offline (Lightning) path: one chunk of at most val_chunk_size 100000 frames (10000 s); a longer recording would be split into chunks that test_step saves under the same file name (last chunk overwrites), so the offline path as released is valid only up to 10000 s per recording (code reading, not tested). The streaming path has no such limit.",
+  "streaming_infer_dia.py writes RTTM from sigmoid(preds[:, 1:]) (keeps the extra last attractor column) with make_rttm median 11 by default; the scored path uses columns 1..max_speakers and no median filter for AMI.",
+  "The base interpreter was copied, so nothing is shared by inode; uv wrote two interpreter-info entries into its own cache (~/.cache/uv/interpreter-v6) while querying the copied interpreter."
+ ],
+ "long_recording": {
+  "gpu": {
+   "backend_control": {
+    "changed_decisions": 0,
+    "env": "/home/yereum/speech-official-XyMSS1/env/arraydps-gpu/bin/python",
+    "max_abs_logit_difference": 0.007980585098266602,
+    "note": "non-official environment (torch 2.8 cu128); diagnostic only",
+    "peak_cuda_allocated_bytes": 1355189760,
+    "record": "evidence/inputs/lseend-ami-backend-control.json",
+    "recording": "IS1008a",
+    "timing": "not recorded",
+    "torch": "2.8.0+cu128"
+   },
+   "official_environment": "torch 1.13.0+cpu (README: CPU PyTorch 1.13.0); no CUDA build in the official environments, so no GPU RTF exists for the official path",
+   "this_check": "CPU only by rule; no GPU run"
+  },
+  "one_pass": "Each AMI meeting (838.8-2972.3 s eval, dev similar) is decoded in one pass (one chunk) by the scored path.",
+  "timing": {
+   "dev": {
+    "longest": {
+     "audio_seconds": 2970.0,
+     "frames_100ms": 29700,
+     "rtf": 0.0198,
+     "seconds": 58.85,
+     "uid": "TS3004c"
+    },
+    "max_audio_seconds": 2970.0,
+    "meetings": 18,
+    "method": "difference of consecutive preds/*.npy mtimes (data loading + features + model + test-step metrics; excludes start-up); approximate",
+    "min_audio_seconds": 943.833375,
+    "per_meeting": [
+     {
+      "audio_seconds": 2416.981375,
+      "frames_100ms": 24169,
+      "rtf": 0.0191,
+      "seconds": 46.22,
+      "uid": "IB4011"
+     },
+     {
+      "audio_seconds": 2750.8,
+      "frames_100ms": 27508,
+      "rtf": 0.0213,
+      "seconds": 58.56,
+      "uid": "TS3004d"
+     },
+     {
+      "audio_seconds": 943.833375,
+      "frames_100ms": 9438,
+      "rtf": 0.0227,
+      "seconds": 21.44,
+      "uid": "IS1008a"
+     },
+     {
+      "audio_seconds": 1616.064,
+      "frames_100ms": 16160,
+      "rtf": 0.0182,
+      "seconds": 29.46,
+      "uid": "ES2011c"
+     },
+     {
+      "audio_seconds": 1780.65075,
+      "frames_100ms": 17806,
+      "rtf": 0.0186,
+      "seconds": 33.18,
+      "uid": "IB4001"
+     },
+     {
+      "audio_seconds": 2970.0,
+      "frames_100ms": 29700,
+      "rtf": 0.0198,
+      "seconds": 58.85,
+      "uid": "TS3004c"
+     },
+     {
+      "audio_seconds": 1113.845375,
+      "frames_100ms": 11138,
+      "rtf": 0.0192,
+      "seconds": 21.39,
+      "uid": "ES2011a"
+     },
+     {
+      "audio_seconds": 2246.058625,
+      "frames_100ms": 22460,
+      "rtf": 0.0182,
+      "seconds": 40.93,
+      "uid": "TS3004b"
+     },
+     {
+      "audio_seconds": 1982.325375,
+      "frames_100ms": 19823,
+      "rtf": 0.0195,
+      "seconds": 38.56,
+      "uid": "ES2011d"
+     },
+     {
+      "audio_seconds": 2392.832,
+      "frames_100ms": 23928,
+      "rtf": 0.0206,
+      "seconds": 49.32,
+      "uid": "IB4004"
+     },
+     {
+      "audio_seconds": 2023.253375,
+      "frames_100ms": 20232,
+      "rtf": 0.0198,
+      "seconds": 40.06,
+      "uid": "IB4003"
+     },
+     {
+      "audio_seconds": 1768.5,
+      "frames_100ms": 17685,
+      "rtf": 0.0202,
+      "seconds": 35.66,
+      "uid": "IS1008b"
+     },
+     {
+      "audio_seconds": 1546.333375,
+      "frames_100ms": 15463,
+      "rtf": 0.0198,
+      "seconds": 30.59,
+      "uid": "IS1008c"
+     },
+     {
+      "audio_seconds": 1581.269375,
+      "frames_100ms": 15812,
+      "rtf": 0.0182,
+      "seconds": 28.79,
+      "uid": "ES2011b"
+     },
+     {
+      "audio_seconds": 1882.368,
+      "frames_100ms": 18823,
+      "rtf": 0.019,
+      "seconds": 35.8,
+      "uid": "IB4002"
+     },
+     {
+      "audio_seconds": 1345.322625,
+      "frames_100ms": 13453,
+      "rtf": 0.0183,
+      "seconds": 24.57,
+      "uid": "TS3004a"
+     },
+     {
+      "audio_seconds": 1480.833375,
+      "frames_100ms": 14808,
+      "rtf": 0.0187,
+      "seconds": 27.69,
+      "uid": "IS1008d"
+     }
+    ],
+    "rtf_range": [
+     0.0182,
+     0.0227
+    ],
+    "run": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-dev",
+    "total_audio_seconds": 34801.825749999996,
+    "trackb_reviewer_rerun_max_rss_kb": 5166164,
+    "unmodified_release_full_split_cpu": {
+     "elapsed_seconds": 909.9,
+     "peak_rss_kb": 5085692,
+     "rtf_including_startup": 0.02614518004130861,
+     "source": "evidence/inputs/lseend-unmodified-release-equivalence-full.json (OMP_NUM_THREADS=1, CPU)"
+    }
+   },
+   "test": {
+    "longest": {
+     "audio_seconds": 2972.256,
+     "frames_100ms": 29722,
+     "rtf": 0.0249,
+     "seconds": 74.02,
+     "uid": "EN2002c"
+    },
+    "max_audio_seconds": 2972.256,
+    "meetings": 16,
+    "method": "difference of consecutive preds/*.npy mtimes (data loading + features + model + test-step metrics; excludes start-up); approximate",
+    "min_audio_seconds": 838.833375,
+    "per_meeting": [
+     {
+      "audio_seconds": 1505.642625,
+      "frames_100ms": 15056,
+      "rtf": 0.0208,
+      "seconds": 31.27,
+      "uid": "TS3003a"
+     },
+     {
+      "audio_seconds": 2334.368,
+      "frames_100ms": 23343,
+      "rtf": 0.0216,
+      "seconds": 50.31,
+      "uid": "ES2004c"
+     },
+     {
+      "audio_seconds": 2345.493375,
+      "frames_100ms": 23454,
+      "rtf": 0.021,
+      "seconds": 49.36,
+      "uid": "ES2004b"
+     },
+     {
+      "audio_seconds": 2210.304,
+      "frames_100ms": 22103,
+      "rtf": 0.0231,
+      "seconds": 51.08,
+      "uid": "TS3003b"
+     },
+     {
+      "audio_seconds": 838.833375,
+      "frames_100ms": 8388,
+      "rtf": 0.024,
+      "seconds": 20.14,
+      "uid": "IS1009a"
+     },
+     {
+      "audio_seconds": 1944.5,
+      "frames_100ms": 19445,
+      "rtf": 0.0235,
+      "seconds": 45.78,
+      "uid": "IS1009d"
+     },
+     {
+      "audio_seconds": 2052.333375,
+      "frames_100ms": 20523,
+      "rtf": 0.021,
+      "seconds": 43.12,
+      "uid": "IS1009b"
+     },
+     {
+      "audio_seconds": 2209.89875,
+      "frames_100ms": 22098,
+      "rtf": 0.0231,
+      "seconds": 50.98,
+      "uid": "EN2002d"
+     },
+     {
+      "audio_seconds": 2570.0,
+      "frames_100ms": 25700,
+      "rtf": 0.023,
+      "seconds": 59.12,
+      "uid": "TS3003c"
+     },
+     {
+      "audio_seconds": 2222.29075,
+      "frames_100ms": 22222,
+      "rtf": 0.0223,
+      "seconds": 49.59,
+      "uid": "ES2004d"
+     },
+     {
+      "audio_seconds": 2618.2,
+      "frames_100ms": 26182,
+      "rtf": 0.0228,
+      "seconds": 59.74,
+      "uid": "TS3003d"
+     },
+     {
+      "audio_seconds": 1049.35475,
+      "frames_100ms": 10493,
+      "rtf": 0.0217,
+      "seconds": 22.73,
+      "uid": "ES2004a"
+     },
+     {
+      "audio_seconds": 2972.256,
+      "frames_100ms": 29722,
+      "rtf": 0.0249,
+      "seconds": 74.02,
+      "uid": "EN2002c"
+     },
+     {
+      "audio_seconds": 1820.833375,
+      "frames_100ms": 18208,
+      "rtf": 0.024,
+      "seconds": 43.74,
+      "uid": "IS1009c"
+     },
+     {
+      "audio_seconds": 2142.709375,
+      "frames_100ms": 21427,
+      "rtf": 0.0227,
+      "seconds": 48.57,
+      "uid": "EN2002a"
+     }
+    ],
+    "rtf_range": [
+     0.0208,
+     0.0249
+    ],
+    "run": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-test",
+    "total_audio_seconds": 32623.865749999997,
+    "trackb_reviewer_rerun_max_rss_kb": 5287460,
+    "unmodified_release_full_split_cpu": {
+     "elapsed_seconds": 801.6,
+     "peak_rss_kb": 5240612,
+     "rtf_including_startup": 0.024570969183809865,
+     "source": "evidence/inputs/lseend-unmodified-release-equivalence-full.json (OMP_NUM_THREADS=1, CPU)"
+    }
+   }
+  }
+ },
+ "research_use": "Usable as a research baseline for AMI-style 8 kHz diarization under a disclosed protocol: the released ami.ckpt with the release code and the pinned environment gives byte-identical outputs in three installations (A, B, and this copy install sharing no files). Run it as the stored runs did: 8 kHz mono PCM, the released AMI infer YAML (max_speakers 4), train_dia_fintun_real.py --configs <yaml> --test_from_folder <dir with ami.ckpt> on CPU (one thread, RTF about 0.02), h5 = sigmoid(logits), decision > 0.5, no median filter, no collar, scored with metrics.py gen_ref at 10 ms (100 ms test-step value reported alongside). For streaming claims use streaming_infer_dia.streaming_predict (equivalent decisions up to rounding, RTF about 0.05 on one thread) and take columns 1..max_speakers. Never report it as a reproduction of Table VII.",
+ "scope": "PHASE 4 item 4 (PROTOCOL.md \"Registered 2026-11-30 22:15 KST\"): LS-EEND research execution path. One AMI meeting on CPU in a copy-installed environment, compared with the stored outputs; no full re-evaluation. Track B label unchanged: OFFICIAL IMPLEMENTATION - VERIFIED, RESULT MISMATCH (metrics.py 10 ms 21.213 / 21.568 vs paper 20.76 / 20.97; the same run prints 100 ms 20.736 / 21.051; reported side by side, neither chosen).",
+ "script": "/home/yereum/proj/multi-speaker/own/baseline/recipes/lseend_research_20261130.py",
+ "script_sha256": "f0bcfb8e9ba584b0593becc1125673aebd64fe2e9c86f48793e398064c764539",
+ "steps": {
+  "compare": {
+   "dtype": "float32",
+   "fresh_sample_20261128_printed_100ms": "0.2667049863486133",
+   "h5": "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/lightning-run/IS1009a.h5",
+   "h5_sha256": "5e76e9acb359b73d92a0a37480a3c943218a708676011c8a175d841e020cc26b",
+   "meeting": "IS1009a",
+   "metrics_py_10ms": {
+    "new": {
+     "DER_percent": 27.18493938446045,
+     "components": {
+      "confusion": 9478.0,
+      "correct": 55252.0,
+      "false alarm": 4580.0,
+      "missed detection": 4860.0,
+      "total": 69590.0
+     },
+     "printed": "1  chunks\nIS1009a\nder:  tensor(0.2718)\nspeaker score:  tensor(69590.)\nmean der:  tensor(0.2718)\nmean speaker confusion rate:  tensor(0.1362)\nmean speaker false alarm rate:  tensor(0.0658)\nmean speaker miss rate:  tensor(0.0698)\n"
+    },
+    "stored_A": {
+     "DER_percent": 27.18493938446045,
+     "components": {
+      "confusion": 9478.0,
+      "correct": 55252.0,
+      "false alarm": 4580.0,
+      "missed detection": 4860.0,
+      "total": 69590.0
+     },
+     "printed": "1  chunks\nIS1009a\nder:  tensor(0.2718)\nspeaker score:  tensor(69590.)\nmean der:  tensor(0.2718)\nmean speaker confusion rate:  tensor(0.1362)\nmean speaker false alarm rate:  tensor(0.0658)\nmean speaker miss rate:  tensor(0.0698)\n"
+    },
+    "stored_B": {
+     "DER_percent": 27.18493938446045,
+     "components": {
+      "confusion": 9478.0,
+      "correct": 55252.0,
+      "false alarm": 4580.0,
+      "missed detection": 4860.0,
+      "total": 69590.0
+     },
+     "printed": "1  chunks\nIS1009a\nder:  tensor(0.2718)\nspeaker score:  tensor(69590.)\nmean der:  tensor(0.2718)\nmean speaker confusion rate:  tensor(0.1362)\nmean speaker false alarm rate:  tensor(0.0658)\nmean speaker miss rate:  tensor(0.0698)\n"
+    }
+   },
+   "metrics_py_settings": "official metrics.py gen_ref, DiarizationErrorRate(collar=0, skip_overlap=False), threshold 0.5, median 1 (README:35 AMI: no collar, no median filter); reference = 10 ms frames from the Kaldi files, hypothesis = 100 ms frames x10",
+   "npy": "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/lightning-run/outputs/data/onl_allspk_version_10w_ver_204_ch_ver_88/preds/IS1009a.npy",
+   "npy_sha256": "c3dee71908f363a46f18e8980aece59124b0497a3630f291b2a4ac1e898747da",
+   "official_run_printed_100ms": {
+    "percent": 26.670498634861328,
+    "source": "Lightning test_epoch_end (train/oln_tfm_enc_dec_spk_pit_on_the_fly.py), 100 ms model frames",
+    "test_preliminary_DER": "0.2667049863486133"
+   },
+   "shape": [
+    8388,
+    4
+   ],
+   "stored": {
+    "A": {
+     "bit_identical_values": 33552,
+     "h5_bytes_identical": true,
+     "h5_datasets": [
+      "T_hat"
+     ],
+     "h5_datasets_identical": true,
+     "h5_sha256_file": "5e76e9acb359b73d92a0a37480a3c943218a708676011c8a175d841e020cc26b",
+     "h5_sha256_record": "5e76e9acb359b73d92a0a37480a3c943218a708676011c8a175d841e020cc26b",
+     "max_abs_difference": 0.0,
+     "npy": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-test/outputs/data/onl_allspk_version_10w_ver_204_ch_ver_88/preds/IS1009a.npy",
+     "npy_bytes_identical": true,
+     "npy_sha256_file": "c3dee71908f363a46f18e8980aece59124b0497a3630f291b2a4ac1e898747da",
+     "npy_sha256_record": "c3dee71908f363a46f18e8980aece59124b0497a3630f291b2a4ac1e898747da",
+     "shape_equal": true,
+     "values": 33552
+    },
+    "B": {
+     "bit_identical_values": 33552,
+     "h5_bytes_identical": true,
+     "h5_datasets": [
+      "T_hat"
+     ],
+     "h5_datasets_identical": true,
+     "h5_sha256_file": "5e76e9acb359b73d92a0a37480a3c943218a708676011c8a175d841e020cc26b",
+     "h5_sha256_record": "5e76e9acb359b73d92a0a37480a3c943218a708676011c8a175d841e020cc26b",
+     "max_abs_difference": 0.0,
+     "npy": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-independent-test/outputs/data/onl_allspk_version_10w_ver_204_ch_ver_88/preds/IS1009a.npy",
+     "npy_bytes_identical": true,
+     "npy_sha256_file": "c3dee71908f363a46f18e8980aece59124b0497a3630f291b2a4ac1e898747da",
+     "npy_sha256_record": "c3dee71908f363a46f18e8980aece59124b0497a3630f291b2a4ac1e898747da",
+     "shape_equal": true,
+     "values": 33552
+    }
+   },
+   "stored_A_full_run_metrics_py_line": "der:  tensor(0.2718)"
+  },
+  "env-check": {
+   "build_log": "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/env-build/build.log",
+   "build_log_sha256": "df8e198c92dbf44af1799ebb1ca1ba470e9c5230fdccfadc3b19a1dab8b2eaef",
+   "content_base_python_vs_uv_cpython": {
+    "compared": 4080,
+    "differing": [],
+    "differing_only_by_env_path_in_script_shebang_or_its_RECORD_hash": [],
+    "differing_unexplained": [],
+    "equal": 4080,
+    "left": "/home/yereum/.local/share/uv/python/cpython-3.10.22-linux-x86_64-gnu",
+    "only_left": [],
+    "only_right": [],
+    "right": "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/base-python/cpython-3.10.22-linux-x86_64-gnu"
+   },
+   "content_overlay_vs_A": {
+    "compared": 1242,
+    "differing": [
+     "Markdown-3.4.1.dist-info/RECORD",
+     "bin/markdown_py",
+     "bin/tensorboard",
+     "bin/tqdm",
+     "tensorboard-2.11.0.dist-info/RECORD",
+     "tqdm-4.64.1.dist-info/RECORD"
+    ],
+    "differing_only_by_env_path_in_script_shebang_or_its_RECORD_hash": [
+     "Markdown-3.4.1.dist-info/RECORD",
+     "bin/markdown_py",
+     "bin/tensorboard",
+     "bin/tqdm",
+     "tensorboard-2.11.0.dist-info/RECORD",
+     "tqdm-4.64.1.dist-info/RECORD"
+    ],
+    "differing_unexplained": [],
+    "equal": 1236,
+    "left": "/home/yereum/speech-official-XyMSS1/env/lseend-lightning-overlay",
+    "only_left": [],
+    "only_right": [],
+    "right": "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/lightning-overlay"
+   },
+   "content_site_vs_A": {
+    "compared": 22670,
+    "differing": [
+     "cffi-2.1.1.dist-info/RECORD",
+     "charset_normalizer-3.5.3.dist-info/RECORD",
+     "fonttools-4.65.0.dist-info/RECORD",
+     "idna-3.20.dist-info/RECORD",
+     "markdown_it_py-4.3.0.dist-info/RECORD",
+     "numba-0.68.1.dist-info/RECORD",
+     "numpy-1.23.5.dist-info/RECORD",
+     "pyannote.database-5.1.3.dist-info/RECORD",
+     "pyannote.metrics-3.2.1.dist-info/RECORD",
+     "pygments-2.21.0.dist-info/RECORD",
+     "sympy-1.14.0.dist-info/RECORD",
+     "tabulate-0.10.0.dist-info/RECORD",
+     "torch-1.13.0+cpu.dist-info/RECORD",
+     "typer-0.29.1.dist-info/RECORD"
+    ],
+    "differing_only_by_env_path_in_script_shebang_or_its_RECORD_hash": [
+     "cffi-2.1.1.dist-info/RECORD",
+     "charset_normalizer-3.5.3.dist-info/RECORD",
+     "fonttools-4.65.0.dist-info/RECORD",
+     "idna-3.20.dist-info/RECORD",
+     "markdown_it_py-4.3.0.dist-info/RECORD",
+     "numba-0.68.1.dist-info/RECORD",
+     "numpy-1.23.5.dist-info/RECORD",
+     "pyannote.database-5.1.3.dist-info/RECORD",
+     "pyannote.metrics-3.2.1.dist-info/RECORD",
+     "pygments-2.21.0.dist-info/RECORD",
+     "sympy-1.14.0.dist-info/RECORD",
+     "tabulate-0.10.0.dist-info/RECORD",
+     "torch-1.13.0+cpu.dist-info/RECORD",
+     "typer-0.29.1.dist-info/RECORD"
+    ],
+    "differing_unexplained": [],
+    "equal": 22656,
+    "left": "/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages",
+    "only_left": [],
+    "only_right": [],
+    "right": "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/lib/python3.10/site-packages"
+   },
+   "entries": 31055,
+   "environment": "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130",
+   "freeze_equals_lock": true,
+   "freeze_vs_lock_differences": [],
+   "independent": true,
+   "interpreter_prefixes": [
+    "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130",
+    "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/base-python/cpython-3.10.22-linux-x86_64-gnu",
+    "3.10.22 (main, Oct  9 2026, 15:21:30) [Clang 22.1.3 ]",
+    1
+   ],
+   "network_downloads": [],
+   "other_trees": {
+    "A": {
+     "entries": 26850,
+     "regular_files": 24969
+    },
+    "A_overlay": {
+     "entries": 2104,
+     "regular_files": 1849
+    },
+    "B": {
+     "entries": 27257,
+     "regular_files": 25344
+    },
+    "B_overlay": {
+     "entries": 2104,
+     "regular_files": 1849
+    },
+    "uv_cpython_3.10.22_shared_by_A_and_B": {
+     "entries": 5400,
+     "regular_files": 4080
+    }
+   },
+   "overlay_freeze_equals_lock": true,
+   "overlay_freeze_vs_lock_differences": [],
+   "pyvenv_cfg": "home = /home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/base-python/cpython-3.10.22-linux-x86_64-gnu/bin\nimplementation = CPython\nuv = 0.13.10\nversion_info = 3.10.22\ninclude-system-site-packages = false\n",
+   "record_check_overlay": {
+    "dists": 14,
+    "files": 1227,
+    "mismatched": [],
+    "missing": []
+   },
+   "record_check_site": {
+    "dists": 65,
+    "files": 22628,
+    "mismatched": [],
+    "missing": []
+   },
+   "regular_files": 28029,
+   "regular_files_linked_outside_the_new_environment": [],
+   "regular_files_with_nlink_gt_1": 0,
+   "shared_inodes_with": {
+    "A": {
+     "count": 0,
+     "examples": []
+    },
+    "A_overlay": {
+     "count": 0,
+     "examples": []
+    },
+    "B": {
+     "count": 0,
+     "examples": []
+    },
+    "B_overlay": {
+     "count": 0,
+     "examples": []
+    },
+    "uv_cpython_3.10.22_shared_by_A_and_B": {
+     "count": 0,
+     "examples": []
+    }
+   },
+   "site_dists_equal_A_installed": true,
+   "site_vs_A_installed_differences": [],
+   "symlinks": 1053,
+   "symlinks_resolving_outside_the_new_environment": {},
+   "venv_python": "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/base-python/cpython-3.10.22-linux-x86_64-gnu/bin/python3.10",
+   "venv_python_inside_new_environment": true
+  },
+  "env-check-after-runs": {
+   "build_log": "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/env-build/build.log",
+   "build_log_sha256": "df8e198c92dbf44af1799ebb1ca1ba470e9c5230fdccfadc3b19a1dab8b2eaef",
+   "content_base_python_vs_uv_cpython": {
+    "compared": 4080,
+    "differing": [],
+    "differing_only_by_env_path_in_script_shebang_or_its_RECORD_hash": [],
+    "differing_unexplained": [],
+    "equal": 4080,
+    "left": "/home/yereum/.local/share/uv/python/cpython-3.10.22-linux-x86_64-gnu",
+    "only_left": [],
+    "only_right": [],
+    "right": "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/base-python/cpython-3.10.22-linux-x86_64-gnu"
+   },
+   "content_overlay_vs_A": {
+    "compared": 1242,
+    "differing": [
+     "Markdown-3.4.1.dist-info/RECORD",
+     "bin/markdown_py",
+     "bin/tensorboard",
+     "bin/tqdm",
+     "tensorboard-2.11.0.dist-info/RECORD",
+     "tqdm-4.64.1.dist-info/RECORD"
+    ],
+    "differing_only_by_env_path_in_script_shebang_or_its_RECORD_hash": [
+     "Markdown-3.4.1.dist-info/RECORD",
+     "bin/markdown_py",
+     "bin/tensorboard",
+     "bin/tqdm",
+     "tensorboard-2.11.0.dist-info/RECORD",
+     "tqdm-4.64.1.dist-info/RECORD"
+    ],
+    "differing_unexplained": [],
+    "equal": 1236,
+    "left": "/home/yereum/speech-official-XyMSS1/env/lseend-lightning-overlay",
+    "only_left": [],
+    "only_right": [],
+    "right": "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/lightning-overlay"
+   },
+   "content_site_vs_A": {
+    "compared": 22670,
+    "differing": [
+     "cffi-2.1.1.dist-info/RECORD",
+     "charset_normalizer-3.5.3.dist-info/RECORD",
+     "fonttools-4.65.0.dist-info/RECORD",
+     "idna-3.20.dist-info/RECORD",
+     "markdown_it_py-4.3.0.dist-info/RECORD",
+     "numba-0.68.1.dist-info/RECORD",
+     "numpy-1.23.5.dist-info/RECORD",
+     "pyannote.database-5.1.3.dist-info/RECORD",
+     "pyannote.metrics-3.2.1.dist-info/RECORD",
+     "pygments-2.21.0.dist-info/RECORD",
+     "sympy-1.14.0.dist-info/RECORD",
+     "tabulate-0.10.0.dist-info/RECORD",
+     "torch-1.13.0+cpu.dist-info/RECORD",
+     "typer-0.29.1.dist-info/RECORD"
+    ],
+    "differing_only_by_env_path_in_script_shebang_or_its_RECORD_hash": [
+     "cffi-2.1.1.dist-info/RECORD",
+     "charset_normalizer-3.5.3.dist-info/RECORD",
+     "fonttools-4.65.0.dist-info/RECORD",
+     "idna-3.20.dist-info/RECORD",
+     "markdown_it_py-4.3.0.dist-info/RECORD",
+     "numba-0.68.1.dist-info/RECORD",
+     "numpy-1.23.5.dist-info/RECORD",
+     "pyannote.database-5.1.3.dist-info/RECORD",
+     "pyannote.metrics-3.2.1.dist-info/RECORD",
+     "pygments-2.21.0.dist-info/RECORD",
+     "sympy-1.14.0.dist-info/RECORD",
+     "tabulate-0.10.0.dist-info/RECORD",
+     "torch-1.13.0+cpu.dist-info/RECORD",
+     "typer-0.29.1.dist-info/RECORD"
+    ],
+    "differing_unexplained": [],
+    "equal": 22656,
+    "left": "/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages",
+    "only_left": [],
+    "only_right": [],
+    "right": "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/lib/python3.10/site-packages"
+   },
+   "entries": 31055,
+   "environment": "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130",
+   "freeze_equals_lock": true,
+   "freeze_vs_lock_differences": [],
+   "independent": true,
+   "interpreter_prefixes": [
+    "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130",
+    "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/base-python/cpython-3.10.22-linux-x86_64-gnu",
+    "3.10.22 (main, Oct  9 2026, 15:21:30) [Clang 22.1.3 ]",
+    1
+   ],
+   "network_downloads": [],
+   "other_trees": {
+    "A": {
+     "entries": 26850,
+     "regular_files": 24969
+    },
+    "A_overlay": {
+     "entries": 2104,
+     "regular_files": 1849
+    },
+    "B": {
+     "entries": 27257,
+     "regular_files": 25344
+    },
+    "B_overlay": {
+     "entries": 2104,
+     "regular_files": 1849
+    },
+    "uv_cpython_3.10.22_shared_by_A_and_B": {
+     "entries": 5400,
+     "regular_files": 4080
+    }
+   },
+   "overlay_freeze_equals_lock": true,
+   "overlay_freeze_vs_lock_differences": [],
+   "pyvenv_cfg": "home = /home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/base-python/cpython-3.10.22-linux-x86_64-gnu/bin\nimplementation = CPython\nuv = 0.13.10\nversion_info = 3.10.22\ninclude-system-site-packages = false\n",
+   "record_check_overlay": {
+    "dists": 14,
+    "files": 1227,
+    "mismatched": [],
+    "missing": []
+   },
+   "record_check_site": {
+    "dists": 65,
+    "files": 22628,
+    "mismatched": [],
+    "missing": []
+   },
+   "regular_files": 28029,
+   "regular_files_linked_outside_the_new_environment": [],
+   "regular_files_with_nlink_gt_1": 0,
+   "shared_inodes_with": {
+    "A": {
+     "count": 0,
+     "examples": []
+    },
+    "A_overlay": {
+     "count": 0,
+     "examples": []
+    },
+    "B": {
+     "count": 0,
+     "examples": []
+    },
+    "B_overlay": {
+     "count": 0,
+     "examples": []
+    },
+    "uv_cpython_3.10.22_shared_by_A_and_B": {
+     "count": 0,
+     "examples": []
+    }
+   },
+   "site_dists_equal_A_installed": true,
+   "site_vs_A_installed_differences": [],
+   "symlinks": 1053,
+   "symlinks_resolving_outside_the_new_environment": {},
+   "venv_python": "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/base-python/cpython-3.10.22-linux-x86_64-gnu/bin/python3.10",
+   "venv_python_inside_new_environment": true
+  },
+  "prepare": {
+   "checkpoint": "/home/yereum/speech-official-XyMSS1/models/lseend/ami.ckpt",
+   "checkpoint_sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e",
+   "command": [
+    "ffmpeg",
+    "-nostdin",
+    "-loglevel",
+    "error",
+    "-threads",
+    "1",
+    "-i",
+    "/home/yereum/speech-official-XyMSS1/data/ami/ihm/IS1009a.Mix-Headset.wav",
+    "-af",
+    "aresample=8000:resampler=soxr",
+    "-c:a",
+    "pcm_s16le",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/work/IS1009a.wav"
+   ],
+   "evaluation_yaml_differences_from_stored_A": [
+    {
+     "key": ".data.train_data_dir",
+     "new": "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/work/empty-train",
+     "stored": "/dev/shm/tmp231157f4/empty-train"
+    },
+    {
+     "key": ".data.val_data_dir",
+     "new": "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/work",
+     "stored": "/dev/shm/tmp231157f4"
+    },
+    {
+     "key": ".log.log_dir",
+     "new": "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/lightning-run/logs/model",
+     "stored": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-test/logs/model"
+    }
+   ],
+   "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+   "kaldi_lines_equal_to_stored_A": {
+    "reco2dur": true,
+    "segments": true,
+    "utt2spk": true
+   },
+   "meeting": "IS1009a",
+   "pcm_8k_equals_stored": {
+    "A": true,
+    "B": true
+   },
+   "pcm_8k_format": {
+    "channels": 1,
+    "frames": 6710667,
+    "samplerate": 8000,
+    "seconds": 838.833375,
+    "subtype": "PCM_16"
+   },
+   "pcm_8k_wav_sha256": "cf1bc779f4ff5e43223965c3929100f1d13fc7e372caedfc8e9af54a02053690",
+   "raw": "/home/yereum/speech-official-XyMSS1/data/ami/ihm/IS1009a.Mix-Headset.wav",
+   "raw_format": {
+    "channels": 1,
+    "frames": 13421333,
+    "samplerate": 16000,
+    "subtype": "PCM_16"
+   },
+   "raw_sha256": "6eb5a0ede0d9e72794f976ce7bea5b78133eae969f99b4c5418b43c2468d25b1",
+   "reason": "IS1009a, AMI eval (test): the meeting of the earlier fresh-sample check (evidence/inputs/fresh-sample-check-20261128-1725.json, \"AMI test IS1009a (the runner's pilot recording)\": recipes/lseend_official_test_step.py takes min(roster, key=frames) without --full); it is also the first meeting of src/ami/lists/test.meetings.txt. Chosen before this run, not by score. It is the shortest eval meeting (838.8 s), so long-recording figures come from the stored full-split runs, not from it.",
+   "reference": "/home/yereum/speech-official-XyMSS1/src/ami/only_words/rttms/test/IS1009a.rttm",
+   "reference_segments": 195,
+   "reference_sha256": "ba38d35ca567f3f1e061d90fdc33579ce60d2060fc8664eaeb77d2e0fcd88b01",
+   "reference_speakers": [
+    "FIE088",
+    "FIO084",
+    "FIO087",
+    "FIO089"
+   ],
+   "split": "test",
+   "yaml_released_sha256": "295ab26e48b679bef4865a6dd67ce6c25361818dc622cdd529a3c17321e31ec4"
+  },
+  "run": {
+   "checkpoint_lines": [
+    "Load from checkpoint /home/yereum/speech-official-XyMSS1/models/lseend/ami.ckpt ... ",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/work/checkpoint/ami.ckpt"
+   ],
+   "command": [
+    "nice",
+    "-n",
+    "10",
+    "/usr/bin/time",
+    "-v",
+    "-o",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/lightning-run/stdout.txt.time",
+    "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/bin/python",
+    "-B",
+    "-v",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/source/LS-EEND/train_dia_fintun_real.py",
+    "--configs",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/lightning-run/evaluation.yaml",
+    "--test_from_folder",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/work/checkpoint"
+   ],
+   "cpu_model": "AMD Ryzen 7 9800X3D 8-Core Processor",
+   "cpu_percent": "99%",
+   "cwd": "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/lightning-run",
+   "device_lines": [
+    "GPU available: False, used: False",
+    "TPU available: False, using: 0 TPU cores",
+    "IPU available: False, using: 0 IPUs",
+    "HPU available: False, using: 0 HPUs"
+   ],
+   "imported_by_location": {
+    "checkpoint": 0,
+    "env_A": 0,
+    "env_B": 0,
+    "exported_source": 19,
+    "new_environment": 3438,
+    "other": [
+     "/tmp/tmpc4n5z8ps/_remote_module_non_scriptable.py"
+    ],
+    "overlay_A": 0,
+    "overlay_B": 0,
+    "stored_tree": 0,
+    "system": 0,
+    "this_run_outputs": 0,
+    "uv_cpython_shared": 0
+   },
+   "imported_files": 3458,
+   "imported_other_note": "/tmp/tmp*/_remote_module_non_scriptable.py is generated by torch.distributed.nn at import time in a TemporaryDirectory that torch removes at exit (checked: gone after the run)",
+   "loadavg_before": [
+    "6.53",
+    "3.72",
+    "2.71"
+   ],
+   "mapped_by_location": {
+    "checkpoint": 0,
+    "env_A": 0,
+    "env_B": 0,
+    "exported_source": 0,
+    "new_environment": 242,
+    "other": [],
+    "overlay_A": 0,
+    "overlay_B": 0,
+    "stored_tree": 0,
+    "system": 14,
+    "this_run_outputs": 0,
+    "uv_cpython_shared": 0
+   },
+   "max_rss_kb": 1830184,
+   "min_mem_available_kb": 34606912,
+   "printed_test_metrics": "{'test/diarization_error': 1856.0,\n 'test/frames': 8388.0,\n 'test/preliminary_DER': 0.2667049863486133,\n 'test/speaker_error': 950.0,\n 'test/speaker_error_rate': 0.13651386693490444,\n 'test/speaker_falarm': 439.0,\n 'test/speaker_falarm_rate': 0.06308377640465584,\n 'test/speaker_miss': 467.0,\n 'test/speaker_miss_rate': 0.06710734300905302,\n 'test/speaker_scored': 6959.0,\n 'test/speech_falarm': 211.0,\n 'test/speech_miss': 104.0,\n 'test/speech_scored': 6048.0}",
+   "printed_test_preliminary_DER": "0.2667049863486133",
+   "returncode": 0,
+   "sampled_vmhwm_kb": 1830184,
+   "started": "2026-11-30T22:29:20+0900",
+   "stopped_by_memory_guard": null,
+   "stored_command_A": [
+    "/home/yereum/speech-official-XyMSS1/env/lseend/bin/python",
+    "/home/yereum/speech-official-XyMSS1/src/lseend/LS-EEND/train_dia_fintun_real.py",
+    "--configs",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-test/evaluation.yaml",
+    "--test_from_folder",
+    "/dev/shm/tmp231157f4/checkpoint"
+   ],
+   "system_seconds": 2.52,
+   "time_elapsed": "0:18.35",
+   "tqdm_seconds_per_it": [
+    13.89,
+    13.9
+   ],
+   "tqdm_test_loop_seconds": [
+    13,
+    13
+   ],
+   "user_seconds": 15.75,
+   "wall_seconds": 18.68052053451538
+  },
+  "source": {
+   "archive_equals_blobs": true,
+   "blob_mismatch": [],
+   "commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+   "extra_files_in_export": [],
+   "files_different_from_stored_tree": [],
+   "files_equal_to_stored_tree": 72,
+   "key_files": {
+    "LS-EEND/conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml": "295ab26e48b679bef4865a6dd67ce6c25361818dc622cdd529a3c17321e31ec4",
+    "LS-EEND/metrics.py": "4979bcaa4b6bf47b13cfd3221ecc522f3a560493897eb4a70fdc95ae7dca291f",
+    "LS-EEND/streaming_infer_dia.py": "4101e3e840413aa46512caab31c41928fb9b3089f3c85542b8a5d2e5e868bacc",
+    "LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py": "8b78a2b5be20967e2d1b4b9ca80821b4ead0ae401b7e3ac8753035de9e4f092d",
+    "LS-EEND/train_dia_fintun_real.py": "da58a54d695795c8b9f8b60da56acc34f52cce56b9e185ecc6885e26d96c38f9"
+   },
+   "matches_stored_configuration": {
+    "native_test_step": true,
+    "patch": true,
+    "patched_entry": true,
+    "scorer": true
+   },
+   "patches": {
+    "lseend-oracle-sad-frames.patch": "0afbb8e7a4f7ed8c4017eb6404e98c636b0f25898352feb507b4dda1ca58d6d0",
+    "lseend-real-checkpoint.patch": "ebb0ab4396da482174d7259233cce06cd62dcf7d551e13445ddcff94c3a18404"
+   },
+   "stored_configuration": {
+    "checkpoint_sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e",
+    "lightning_version": "1.8.2",
+    "native_test_step_sha256": "8b78a2b5be20967e2d1b4b9ca80821b4ead0ae401b7e3ac8753035de9e4f092d",
+    "patch_sha256": "ebb0ab4396da482174d7259233cce06cd62dcf7d551e13445ddcff94c3a18404",
+    "patched_entry_sha256": "da58a54d695795c8b9f8b60da56acc34f52cce56b9e185ecc6885e26d96c38f9",
+    "pilot": false,
+    "python": "/home/yereum/speech-official-XyMSS1/env/lseend/bin/python",
+    "scorer_sha256": "4979bcaa4b6bf47b13cfd3221ecc522f3a560493897eb4a70fdc95ae7dca291f",
+    "source_commit": "adcdde1327bc731cc4e718aa009b8d78317388e5",
+    "split": "test",
+    "torch_version": "1.13.0+cpu"
+   },
+   "tracked_files": 72
+  },
+  "streaming": {
+   "child": {
+    "feature_dim": 345,
+    "feature_seconds": 0.1139555850004399,
+    "feature_sha256": "89bf94e0b02ff2d57e99420d1c434f91ce4aed406912a1f8ce842e137e3122d4",
+    "frames": 8389,
+    "import_and_yaml_seconds": 2.7720133049988362,
+    "model_load_seconds": 0.2227855040000577,
+    "offline_model_test_seconds": 13.922568836998835,
+    "streaming_ms_per_frame": 5.392244660865451,
+    "streaming_seconds": 45.235540460000266,
+    "streaming_vs_offline_changed_decisions": 0,
+    "streaming_vs_offline_max_abs_logit": 0.004111349582672119,
+    "torch_threads": 1
+   },
+   "command": [
+    "nice",
+    "-n",
+    "10",
+    "/usr/bin/time",
+    "-v",
+    "-o",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/streaming-run/stdout.txt.time",
+    "/home/yereum/speech-official-XyMSS1/env/lseend-copyinstall-20261130/bin/python",
+    "-B",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/streaming-run/child.py",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/source/LS-EEND",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/work/IS1009a.wav",
+    "/home/yereum/speech-official-XyMSS1/models/lseend/ami.ckpt",
+    "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/streaming-run"
+   ],
+   "cpu_percent": "99%",
+   "cwd": "/home/yereum/speech-official-XyMSS1/outputs/lseend-research-20261130/streaming-run",
+   "mapped_by_location": {
+    "checkpoint": 0,
+    "env_A": 0,
+    "env_B": 0,
+    "exported_source": 0,
+    "new_environment": 266,
+    "other": [],
+    "overlay_A": 0,
+    "overlay_B": 0,
+    "stored_tree": 0,
+    "system": 13,
+    "this_run_outputs": 0,
+    "uv_cpython_shared": 0
+   },
+   "max_rss_kb": 1684140,
+   "min_mem_available_kb": 34442636,
+   "returncode": 0,
+   "rtf": {
+    "audio_seconds": 838.833375,
+    "features": 0.00013585008464933802,
+    "offline_model_test": 0.01659753802356616,
+    "streaming_model": 0.05392672944135093
+   },
+   "sampled_vmhwm_kb": 1684140,
+   "started": "2026-11-30T22:30:30+0900",
+   "stopped_by_memory_guard": null,
+   "stored_streaming": {
+    "changed_decisions": 0,
+    "feature_sha256_identical": true,
+    "max_abs_difference": 0.0,
+    "npy": "/home/yereum/speech-official-XyMSS1/outputs/lseend-streaming-test/IS1009a/IS1009a.npy",
+    "npy_bytes_identical": true,
+    "npy_sha256_record": "3b6e8573d9d7143d6b1eb1504cb6adbfda782b887dc2629d06c96560ca88686d",
+    "stored_python": "/home/yereum/speech-official-XyMSS1/env/lseend-independent/bin/python"
+   },
+   "system_seconds": 2.46,
+   "time_elapsed": "1:02.85",
+   "user_seconds": 60.34,
+   "wall_seconds": 63.13503074645996
+  }
+ },
+ "summary": {
+  "bit_identity": {
+   "A": {
+    "h5": true,
+    "npy": true,
+    "values": "33552/33552"
+   },
+   "B": {
+    "h5": true,
+    "npy": true,
+    "values": "33552/33552"
+   }
+  },
+  "cpu_run_IS1009a": {
+   "audio_seconds": 838.833375,
+   "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+   "lightning_test_loop_seconds": 13.9,
+   "peak_rss_kb": 1830184,
+   "rtf_test_loop": 0.016570632993709866,
+   "rtf_whole_process": 0.022269643878339223,
+   "threads": 1,
+   "wall_seconds_whole_process": 18.68052053451538
+  },
+  "cpu_streaming_IS1009a": {
+   "peak_rss_kb": 1684140,
+   "rtf": {
+    "audio_seconds": 838.833375,
+    "features": 0.00013585008464933802,
+    "offline_model_test": 0.01659753802356616,
+    "streaming_model": 0.05392672944135093
+   },
+   "streaming_ms_per_100ms_frame": 5.392244660865451
+  },
+  "der_IS1009a": {
+   "metrics_py_10ms_percent": 27.18493938446045,
+   "official_printed_100ms_percent": 26.670498634861328,
+   "stored_A_metrics_py_10ms_percent": 27.18493938446045
+  },
+  "inode_separation": {
+   "base_interpreter": "copied into the environment (byte-equal to the uv CPython 3.10.22 that A and B share; 4080/4080 files equal); not shared",
+   "entries_unchanged_by_runs": true,
+   "files_with_nlink_gt_1": 0,
+   "freeze_equals_lock": true,
+   "independent_after_runs": true,
+   "independent_before_runs": true,
+   "offline_from_uv_cache": true,
+   "overlay_freeze_equals_lock": true,
+   "regular_files": 28029,
+   "shared_inodes": {
+    "A": 0,
+    "A_overlay": 0,
+    "B": 0,
+    "B_overlay": 0,
+    "uv_cpython_3.10.22_shared_by_A_and_B": 0
+   }
+  },
+  "streaming_bit_identity_with_stored": true
+ }
+}
