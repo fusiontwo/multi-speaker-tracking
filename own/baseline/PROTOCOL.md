@@ -820,3 +820,15 @@ The user closed Chrome (Committed_AS 52.2 -> 29.2 GiB with the DiCoW decode runn
 CommitLimit 38.2 GiB) and set vm.swappiness=1 in their own terminal (seen at 11:22:06). The boundary (pid 2345611) runs the registered
 memory gate at the end of the running DiCoW step (Libri2Mix clean oracle a), then, only if every check passes, the one smoke test
 and the registered chain. Afterwards the user restores vm.swappiness=60 (sudo needs their terminal; the agent cannot run it).
+
+## Outcome 2026-11-30 11:27 KST: Nemotron memory gate FAILED at the 11:26 boundary; Nemotron stays BLOCKED (resource)
+`evidence/inputs/nemotron-memory-gate-20261130-112618.json`, measured right after the DiCoW decode (Libri2Mix clean oracle a) ended:
+swappiness 1, SwapFree 4.4 GiB, MemAvailable 51.1 GiB, Committed_AS 24.1 GiB <= CommitLimit 38.2 GiB, GPU idle: passed.
+Failed: (1) the kernel check: two new NVRM lines at 10:11:46, two seconds after a DiCoW decode started, "Out of memory
+[NV_ERR_NO_MEMORY] ... system_mem.c:356" and "... pRmApi->Alloc(... NV01_MEMORY_SYSTEM ...) @ nv_gpu_ops.c:4969": the NVIDIA driver
+failed a host-memory allocation (the same class as 2026-11-29 16:54, and exactly the kind of allocation the unified-memory route
+makes in bulk); (2) memory PSI full avg10 0.27 > 0.1 (avg60 0.13, avg300 0.03), at the moment the decode released its memory.
+As registered (19:32, v4): no smoke test, Nemotron BLOCKED (resource), DiCoW resumed (11:26:18), no later attempt. The user restores
+vm.swappiness=60. The agent's watcher had read a kernel log file that no longer updates and did not see the 10:11 lines; it now
+reads journalctl. A further attempt needs new evidence and the user's decision (e.g. a fresh boot, or the documented
+max_batch_dur knob as a separate, user-approved condition: research_baseline/deep-search-20261130/nemotron.json).
