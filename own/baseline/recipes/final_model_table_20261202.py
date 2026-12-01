@@ -146,7 +146,7 @@ ROWS = [
          official_checkpoint='yes: spatex_variable.pt epoch 85 (99d87335...); fixed-array 97.pt unreleased',
          official_dataset='yes: Heiheihaha17/SPATEX-testsets @e644e84, 7 sets, 3,500 scenes',
          evaluation_conditions='run_testsets --paper_metrics and eval_doa_preservation (offset 0; +-5/10/15 deg); 9-10 mic sets with loader budget 9/10',
-         paper_performance='Table 1-3, Figure 2 (25 cells): e.g. 4ch 12.9, 2-8 matched 14.23, 9-10 unmatched 15.98 SI-SNRi',
+         paper_performance='Table 1-3, Figure 2 (31 cells): e.g. 4ch 12.9, 2-8 matched 14.23, 9-10 unmatched 15.98 SI-SNRi',
          our_performance='12.898 / 14.231 / 15.970 SI-SNRi; all 19 toleranced values inside 0.10 (A = B byte-identical)',
          deviations_from_official='9/10-mic loader budget (no official command); soundfile backend for 9-channel WAVs; n_workers 0; torch 2.8',
          latency='offline (whole 2 s scene)', rtf='GPU RTF 0.04-0.16 (earlier measurement)', peak_vram='~12.4 GB (run_testsets batch 8), 4-5 GB (DOA runs)',

@@ -217,6 +217,12 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
 - **Strict 해결 조건:**
   - 저자 답변이 필요합니다(8 kHz 변환 명령, max_speakers, 10 ms와 100 ms 중 어느 채점인지).
   - CALLHOME과 DIHARD는 유료(LDC)라 제외합니다.
+- **2026-12-02 paper-faithful 트랙 (IMPLEMENTATION COMPLETE, PAPER-FAITHFUL, Strict는 MISMATCH 그대로):**
+  - 16→8 kHz를 공식 계보(Hitachi `make_mixture.py:39`, Kaldi와 같은 SoX `rate`)의 `sox -R ... rate 8000`으로 바꾸고,
+    max_speakers는 논문 규칙대로 5로 정했습니다(01:59 등록). `metrics.py` 10 ms 평가기는 그대로입니다.
+  - eval / dev DER **20.993 / 21.451**(논문 20.76 / 20.97, +0.233 / +0.481), MS/FA/SC eval 11.48/3.81/5.69, dev 9.70/4.98/6.77.
+    공식 config(S=4) 21.130 / 21.287, S=8 20.562 / 21.984. A = B 바이트 단위 일치.
+  - 상세: `FINAL_BASELINE_REPRODUCTION_REPORT.md`, `evidence/inputs/lseend-paperfaithful-20261202.json`.
 
 ## 7. SPATEX (variable-array, epoch 85)
 - **구성요소:**
@@ -264,6 +270,14 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
   - 15° 이내로 붙은 측면 화자는 약점입니다.
   - 실제 다채널 **녹음**에는 **승인하지 않습니다**. LOCATA NAO와 DICIT의 실패 결과를 보존합니다.
 - **Strict 해결 조건:** 저자 테스트셋이나 scene manifest가 필요합니다.
+- **2026-12-02 저자 공개 테스트셋 평가 (IMPLEMENTATION COMPLETE, PAPER-FAITHFUL, Strict는 READY 아님):**
+  - 저자가 공개한 7개 평가셋(`Heiheihaha17/SPATEX-testsets` @e644e84, 3,500장면)을 공식 checkpoint와 공식 평가기로 A·B 두
+    설치에서 모두 돌렸습니다(A = B 바이트 단위 일치). 논문 셀 31개 중 공차가 등록된 19개 값은 모두 0.10 안입니다.
+  - 예: 4ch fixed 12.898(논문 12.9), 2–8 matched 14.231(14.23), 9–10 unmatched 15.970(15.98). dITD는 +0.27–0.46으로 GCC-PHAT
+    정수 lag 동점 때문입니다(저자 장면별 export와 대조).
+  - Strict는 공차 미등록 지표(dIPD, dITD, dILD, PESQ, Pres@5)와 2026-12-01 결정 때문에 READY가 아니며, master는 바꾸지 않았습니다.
+  - fixed-array 모델 재학습은 16 GB GPU에서 micro-batch 1도 OOM이라 HARDWARE-BLOCKED입니다.
+  - 상세: `FINAL_BASELINE_REPRODUCTION_REPORT.md`, `evidence/inputs/spatex-official-20261202.json`.
 
 ## 8. PhaseCoder (6M spatial encoder)
 - **구성요소:**
@@ -325,6 +339,14 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
   - 격자는 논문에서 추론한 것입니다.
   - 프레임마다 방향을 하나만 냅니다. 다중 화자에서는 "가장 가까운 화자"로만 쓸 수 있습니다.
 - **Strict 해결 조건:** 평가 목록, speech-frame rule, 격자 확인, 1.5M checkpoint가 필요합니다. 전체 시스템은 Gemma LoRA와 spatial projector가 공개돼야 합니다.
+- **2026-12-02 paper-faithful 트랙 (구성요소별):**
+  - **6M encoder: COMPONENT COMPLETE.** 33 프레임 입력, 공개 녹음 전체(LOCATA Task 1/2/3, RSL2019 dev 25,920 / test 80), 01:59 등록
+    규칙. RAW(논문 진폭)와 GAIN(연구용 causal gain, 설계 변경 없음)을 따로 보고합니다. A = B 비트 단위 일치.
+  - RAW: RSL dev 4.61° / 97.99 %(논문 4.33 / 95.54), RSL test 10.26 / 83.38(11.63 / 82.31), LOCATA 3.82 / 92.59(7.44 / 86.96,
+    단 방향을 낸 speech frame은 12.2 %뿐), Task 3 5.67°(9.85). GAIN: 4.61 / 98.05, 12.44 / 80.79, 5.87 / 87.04, 6.67°.
+  - **1.5M encoder: INCOMPLETE** (checkpoint 없음, 학습 데이터 명세 부족, 학습 6–12 GPU 시간). **Gemma LLM: INCOMPLETE**
+    (projector·LoRA 미공개, gated licence, 80 GB급 GPU 필요). 전체 시스템은 INCOMPLETE입니다.
+  - 상세: `FINAL_BASELINE_REPRODUCTION_REPORT.md`, `evidence/inputs/phasecoder-paperfaithful-20261202.json`.
 
 ## 9. 다중화자 연구용 호환성 표
 
