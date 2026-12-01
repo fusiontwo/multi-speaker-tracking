@@ -1409,3 +1409,47 @@ author datum, not shown to be the authors' scenes; recovered rule, post hoc.
   result; the second attempt, from scratch, is the measurement). No value is affected. DiCoW binding re-bound 14:30 after the 8
   out-of-scope conditions became PASS on the unchanged verdict code (audit/reaudit-dicow-20261201/VERDICT.json); card updated
   (16 Strict PASS, 35 of 149); freeze and acceptance follow.
+
+## Registered 2026-12-02 01:42 KST: SPATEX on the authors' released test sets (before any inference on them)
+New official asset (user directive "FINAL AUTONOMOUS BASELINE REPRODUCTION DIRECTIVE", 2026-12-02; author e-mail quoted there):
+the authors released all seven evaluation sets, HF dataset Heiheihaha17/SPATEX-testsets @ e644e8496c99e74b259bc01e1f098553ae0d0ef9
+(CC BY 4.0). Downloaded by recipes/spatex_official_download_20261202.sh to .artifacts/data/spatex-official-testsets-e644e84/
+(7 archives, LFS sha256 verified against the hub tree listing; 14,007 extracted files listed in files.sha256, sha256 of that list
+1f223bd2...; 3,500 scenes, 10,500 WAVs, all 8 kHz PCM_16, mixture/target 16,000 frames, enrollment 24,000 frames;
+wav_format_summary.json). Microphone counts: 1_4ch_fixed 4; 3_var_match and 4_var_unmatch 2-8 (58/73/75/60/76/84/74 scenes);
+9ch_* 9; 10ch_* 10.
+Fact found before any inference (no score involved): the CE1 recovered scenes of 2026-12-01 equal the released WAVs up to PCM16
+rounding: 1_4ch_fixed and 3_var_match, 1,500 files each, 500 sample-identical (max |diff| 0) and 1,000 with max |diff| 1 LSB; none
+byte-identical (header); per-scene meta differ only in keys the release omits (dataset_epoch, sample_seed, source_azimuths_deg).
+Evaluation (new inference, both installations A = env/spatex-gpu, B = env/spatex-gpu-b, official tree 9d0cd2d5 clean, released
+85.pt sha256 99d87335...), script recipes/spatex_official_20261202_gpu.sh, outputs .artifacts/outputs/spatex-official-20261202:
+1. README command, unchanged: python -m src.training.run_testsets spatex_variable --testset_root <released root> --segment seg_2s
+   --subsets 1_4ch_fixed 3_var_match 4_var_unmatch --checkpoint 85.pt --paper_metrics --use_cuda --gpu_ids 0 (+ --n_workers 0,
+   loaders only; + --detailed --detailed_out_root, the documented per-scene export; aggregates unaffected).
+2. 9- and 10-microphone sets: the release gives no command for them (README: the bundled generator "does not generate the
+   separate 9-10 microphone subsets"). run_testsets passes the config's test_data.max_n_mics (8) to the loader, which would SLICE
+   9/10-channel scenes to their first 8 channels (dataset.py:685-697). Choice, fixed now on code evidence only: the loader's
+   documented default budget, the subset's own meta.json max_n_mics (dataset.py:581-583: "Defaults to the max_n_mics recorded in
+   the subset's meta.json"), i.e. 9 for 9ch_*, 10 for 10ch_*. Implemented without touching tracked files: experiment folders
+   experiments/spatex_variable_budget9 and _budget10 (untracked, like the README's experiments/spatex_variable), each = the
+   released config with only test_data.max_n_mics changed + a byte copy of 85.pt; same run_testsets command otherwise. The network
+   is channel-count agnostic (network_TACDeFTAN2.py:360-440: b, m, n = input.size(); every per-channel op is masked; geometry
+   embedding is per-microphone MLP), so max_n_mics only sets padding. Deviation from a README command: none exists for 9-10.
+3. eval_doa_preservation (official, docs/DATA_AND_METRICS.md): SRP-PHAT label cache built on CPU per installation and subset
+   (--build_label_cache, tools/spatex_figure2.py arguments), then offset 0 on all 7 subsets and offsets -15 -10 -5 5 10 15 on
+   1_4ch_fixed; --max_n_mics = the subset's meta value (9/10 for those sets, default 8 otherwise); --batch_size 2 --n_workers 0;
+   explicit --pretrain_path to the released 85.pt; at most 2 parallel processes (4 caused CUDA OOM on 2026-12-01).
+Metric mapping (paper Table 1/2/3, Figure 2): "4ch fixed" = 1_4ch_fixed; "2-8 matched/unmatched" = 3_var_match / 4_var_unmatch;
+"9-10 matched/unmatched" = the 1,000 scenes of 9ch_* + 10ch_* pooled (equal sizes, so the mean of the two subset means);
+SI-SNRi/SNRi = reference_* columns; dIPD/dITD/dILD/PESQ/STOI from run_testsets --paper_metrics; DOA drift and Pres@5 from
+eval_doa_preservation offset 0; Figure 2 cue error m = mean of offsets -m and +m (documented in DATA_AND_METRICS.md).
+Verdicts: the Strict criteria, tolerances and verdict code are unchanged (user, 2026-12-01 and 2026-12-02). These runs are first
+reported under the new, separate PAPER-FAITHFUL track (directive section 2.B), with per-metric paper differences; whether any
+condition can become Strict PASS is decided afterwards under the unchanged rules (rows without a registered tolerance cannot pass;
+nothing is adopted retroactively).
+- 2026-12-02 01:45 amendment (environment only, before any inference; no score known): torchaudio 2.8's ffmpeg backend in
+  env/spatex-gpu(-b) cannot open the 9-channel WAVs ("Failed to create input filter ... channel_layout=0x0"), so the label caches
+  of 9ch_* failed. Every run of this registration therefore sets TORIO_USE_FFMPEG_VERSION=5 (FFmpeg 5 is absent, so torchaudio
+  falls back to its soundfile backend; requirements.txt pins soundfile 0.13.1 next to torchaudio 2.4.1). Measured on all 10,500
+  released files (records/backend-equality-A.json): wherever ffmpeg decodes (9,500 files) it equals soundfile bit for bit, and
+  soundfile equals int16/32768 on all 10,500; the only change is that the 1,000 nine-channel files become readable.
