@@ -1739,3 +1739,19 @@ inside in A and B on the released data; 4ch fixed, 2-8 matched and 9-10 unmatche
 (dIPD, dITD, dILD, PESQ, Pres@5), which cannot pass under the existing criteria (audit SPX-M2; user decision 2026-12-01: no tolerance
 added afterwards, scope not narrowed). The verdict code, master_evaluation.csv, registers and scope are not changed (directive
 2026-12-02 section 8), so the master table still shows SPATEX as before; this record is the PAPER-FAITHFUL result.
+- 2026-12-02 03:46 amendment to the SPATEX fixed-4 retraining plan (hardware-forced, before any training step completed): batch 8
+  on one 16 GB GPU runs out of memory in the first forward (probe, 15.35 GiB in use, alone on the GPU). The release's own
+  gradient_accumulation_steps option (train.py:554-601, train_epoch_accumulated) is set to 4: micro-batch 2, effective global batch
+  8 = the release's 8 ranks x 1 sample whose DDP gradients are averaged (each micro-batch loss is divided by the group size, so the
+  update is the mean of the same 8 per-sample gradients up to summation order). PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True.
+  Nothing else changes.
+- 2026-12-02 03:54: micro-batch 2 also ran out of memory (14.75 GiB allocated by PyTorch, first forward). Last attempt: gradient_accumulation_steps 8
+  (micro-batch 1 = exactly the per-rank batch of the release's 8-GPU run). If that does not fit either, the retraining is recorded as
+  hardware-blocked and not attempted again.
+- 2026-12-02 03:55 outcome: micro-batch 1 also runs out of memory in the first training forward (15.28 GiB in use by this process
+  alone, under both leases; logs .artifacts/outputs/spatex-fixed4-retrain-20261202/throughput*.log). The release's per-rank training
+  step (one 2-s scene padded to 8 microphone slots, AMP fp16) needs more than the 15.47 GiB of this GPU. As registered, the fixed-4
+  retraining is HARDWARE-BLOCKED on this machine and not attempted again; no memory-saving change (activation checkpointing etc.) is
+  made to the official training code. Prepared for a larger GPU: env/spatex-train-gpu, data/librispeech-spatex-train,
+  outputs/spatex-fixed4-retrain-20261202/exp (config = release + n_workers 12; set gradient_accumulation_steps to 1 on an 8-GPU or
+  large-memory setup). The Table 3 fixed-4 row and the Figure 2 fixed-array curve stay not reproduced (authors' 97.pt unreleased).
