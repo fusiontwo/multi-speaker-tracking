@@ -30,5 +30,9 @@ RECOVER-16 capture (recover16.service) runs 01:00-09:00 nightly: never stop it; 
 - 05:05 PhaseCoder finished (agent): 6M COMPONENT COMPLETE (RAW/GAIN, A = B bitwise), 1.5M and Gemma INCOMPLETE (commit 28e446e13).
 - 05:2x Final report sections SPATEX, LS-EEND, PhaseCoder, READY-4; recipes/final_model_table_20261202.py (Nemotron row pending);
   recipes/final_paper_vs_reproduction_20261202.py (re-run after the Nemotron record is final); status file updated.
-- Remaining: Nemotron queue (lean-e2e conditions) -> agent writes its record -> fill the Nemotron row/section -> re-run both table
-  scripts -> commit. Background waiter on .artifacts/outputs/nemotron-paperfaithful-20261202/QUEUE_DONE.
+- 05:45 Nemotron queue end; 05:53 agent Outcome: all 24 zero-cost conditions in both stacks, card batching proven bitwise equal on
+  16 GB via tools/nemotron_lean_frontend.py (commit 3284dc359).
+- 06:1x Final report complete; FINAL_MODEL_TABLE_20261202.csv (8 rows, 20 fields) and PAPER_VS_REPRODUCTION_20261202.csv (715 rows)
+  regenerated; status file and post-hoc register (13 entries) updated (commit 19dbdccba).
+- Directive work is complete. Open items need the user: SPATEX tolerance decision, Nemotron patch route for Strict, Gemma licence,
+  RSL2019 archive (18 GB) deletion, push approval. GPU is idle; no background job of this directive is running.

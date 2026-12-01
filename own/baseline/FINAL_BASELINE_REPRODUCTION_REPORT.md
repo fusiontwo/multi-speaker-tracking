@@ -32,7 +32,7 @@
   기준입니다(다른 checkpoint의 평가 데이터는 유료 LDC).
 - **B:** 7/8 + PhaseCoder 6M RAW 구성요소.
 - **A:** 4/8, Strict PASS 35/149 그대로입니다. 판정 코드, `master_evaluation.csv`, 승인 범위, freeze 파일은 시작 commit
-  7a7a83c36 이후 한 줄도 바뀌지 않았습니다(`git diff --stat 7a7a83c36 HEAD -- <보호 파일>` 결과 0줄, 이번 작업은 추가만 했음).
+  7a7a83c36 이후 한 줄도 바뀌지 않았습니다(`git diff --stat 7a7a83c36 HEAD -- <보호 파일>` 결과 변경 0줄).
 - 모델별 20개 항목 표: `research_baseline/paper_faithful/FINAL_MODEL_TABLE_20261202.csv`
   (`python3 recipes/final_model_table_20261202.py`. 차이 열은 결과표에서 계산하며 손으로 적지 않음).
 - 논문 Table·Figure 셀별 대응표: `research_baseline/paper_faithful/PAPER_VS_REPRODUCTION_20261202.csv`
