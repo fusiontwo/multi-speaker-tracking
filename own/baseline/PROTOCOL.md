@@ -1362,3 +1362,29 @@ control's code path, bound as a parameter), env/lseend, CPU, AMI eval (test) and
 0.5, median 1, 10 ms reference). All three readings are reported together. Because 4 and 5 are already known, adopting 8 (or any
 reading) for Strict would be a post-hoc decision that needs the user's approval and an independent installation (B) run; this
 registration adopts nothing.
+
+## Outcome 2026-12-01 13:47 KST: SPATEX Strict attempt measured (evidence/inputs/spatex-strict-20261201.json); LS-EEND max_speakers 8
+(The coordinator session was interrupted by an expired login from about 03:30 to 13:46; the GPU work had finished at 04:12 and
+the DiCoW extras queue ran to its end at 12:26 with no failed step. The SPATEX record was written by its collect script at 13:47.)
+SPATEX scene identity (i)-(iii) passed before any evaluation (4,002 files; per-scene meta equal on every field; 3_var_match
+microphone counts 500/500 against the authors' CSV; demo published fields and coordinates equal). Installation B
+(env/spatex-gpu-b): copy-installed, 0 shared inodes with A. Official CUDA evaluator and eval_doa_preservation, A = B on every
+value. Gated metrics (registered tolerances), A / B against the paper:
+4ch fixed: reference SI-SNRi 12.8978 (12.9), Figure-2 SI-SNRi 12.9057 (12.8984), DOA drift 2.1672 (2.1661): inside.
+2-8 matched: reference SI-SNRi 14.2311 (14.23), reference SNRi 14.8144 (14.81), STOI 0.891005 (0.891), DOA drift 2.8700
+(2.871): inside. Cue error 5 / 10 / 15 deg: SI-SNRi 12.0665 / 9.1098 / 4.6937 (12.0742 / 9.1193 / 4.6999), DOA drift 2.3222 /
+3.1495 / 4.8866 (2.3224 / 3.1467 / 4.8868): inside. Reported, no registered tolerance: dIPD 0.6162 / 0.6145 (0.614 / 0.615), dITD
+5.29 / 6.26 (5.0 / 6.0; the documented GCC-PHAT near-tie effect), dILD 0.1651 (0.165), PESQ 3.4116 (3.41), Pres@5 90.8 (90.4).
+Amendment (registered now, official basis, independent of scores): the registration named eval_doa_mismatch for the cue-error
+SI-SNRi. On the released 85.pt it stops before any inference (KeyError in _best_checkpoint, eval_doa_mismatch.py:53: it always
+selects "best" from val_metrics, which is empty in the released checkpoint), so it cannot produce a number; the official
+docs/DATA_AND_METRICS.md@9d0cd2d5 gives eval_doa_preservation with --offsets -15 -10 -5 0 5 10 15 on 1_4ch_fixed as the cue-error
+command (the route of tools/spatex_figure2.py already used for the registered DOA drift runs). The cue-error SI-SNRi is therefore
+taken from those eval_doa_preservation runs. No alternative existed that could produce a different value, so there is no
+selection by score; disclosed and put to the independent audit.
+Other deviations (record "deviations"): thread control 1 vs 4 threads; run_testsets --n_workers 0 (loaders only); first A
+DOA group lost 5 runs to CUDA OOM at start-up with 4 parallel processes, re-run unchanged with 2 parallel.
+LS-EEND max_speakers 8 (third official reading, CPU, A): AMI eval 20.6316 (paper 20.76, -0.128), dev 22.4274 (paper 20.97,
++1.457): outside. All three official readings fail (4: 21.213 / 21.568; 5: 21.030 / 21.760; 8: 20.632 / 22.427). Nothing adopted;
+LS-EEND stays MISMATCH. (The first dev attempt failed on the partly restored /dev/shm AMI dev folder; relinked to its verified
+disk copy, evidence/inputs/shm-relink-after-reboot-20261201.json, and re-run.)
