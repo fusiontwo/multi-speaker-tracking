@@ -172,8 +172,8 @@ shown output-equivalent on the whole condition, not on a sample.
     directly, as the official `diarize.sh` does.
   - Outside the approved scope, measured on the same official path (2026-11-30 / 12-01, re-audited 2026-12-01,
     audit/reaudit-dicow-20261201/VERDICT.json): LibriSpeechMix 3 speakers, Libri2Mix clean and both, Libri3Mix clean, oracle and
-    DiariZen segments (8 Strict PASS, A = B; all even item counts, so the 8-process value equals the one-process value). They count
-    in the Strict PASS total but not in the READY scope, which stays the 8 approved conditions. NOTSOFAR-1 and Libri3Mix both:
+    DiariZen segments (all 8 inside the tolerance in A and B, A = B; all even item counts, so the 8-process value equals the
+    one-process value). They count in the master-table total; the approved scope stays the 8 conditions above. NOTSOFAR-1 and Libri3Mix both:
     no official measurement (incomplete rosters).
 - Use as a research baseline: offline target-speaker ASR, one channel, oracle or DiariZen segments, beam 5 with CTC joint
   decoding, about 13 GB of GPU memory for the official decode (both GPU leases).
