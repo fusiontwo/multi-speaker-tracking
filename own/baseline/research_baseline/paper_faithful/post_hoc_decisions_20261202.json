@@ -48,6 +48,38 @@
    "decision": "Paper-faithful max_speakers = 5 (paper rule 'maximum in the training set' applied to the AMI adaptation set); 4 (release YAML) and 8 reported too.",
    "result_known_before": "yes: 4 / 5 / 8 known on the soxr input (4 was closer to the paper than 5)",
    "score_independent_evidence": "v1 tex:256 / v2 tex:330 rule; release infer YAMLs set the adaptation-set maximum for CALLHOME (7), DIHARD (10), simulated (8); AMI train 3-5 speakers."
+  },
+  {
+   "id": "phasecoder-speech-frame-rule",
+   "model": "phasecoder",
+   "registered": "PROTOCOL.md 2026-12-02 01:59",
+   "decision": "Speech frames = GI-DOAEnet 2/3 activity threshold over each 250 ms block; LOCATA official VAD labels, RSL2019 WebRTC VAD mode 0; MAE/Acc@10 averaged per recording; multi-source frames scored against the nearest active source. Other thresholds, VAD modes and pooling are reported as diagnostics only.",
+   "result_known_before": "yes in part: every recording had been processed in earlier PhaseCoder runs (2026-11-26..11-30) under other framings and VAD modes; disclosed in the record (seen_before).",
+   "score_independent_evidence": "PhaseCoder v2 L340 adopts \"the same metrics\" as GI-DOAEnet; GI-DOAEnet text L603-604 (WebRTC VAD on RSL), eqs. 26-27 (per-utterance averaging), main.py:13,17-21 (0.6666 activity threshold)."
+  },
+  {
+   "id": "phasecoder-full-public-populations",
+   "model": "phasecoder",
+   "registered": "PROTOCOL.md 2026-12-02 01:59",
+   "decision": "LOCATA Task 2: all 15 public recordings (paper reports 14, omitted one unknown); RSL2019 dev: complete archive population (25,920 speech members) instead of the unpublished 26,199 roster; RSL2019 test: all 80.",
+   "result_known_before": "no for these exact populations at 4000-sample framing with the registered rule",
+   "score_independent_evidence": "No recording list is published (official re-search 2026-12-02, 20 channels); dropping data is forbidden by the directive."
+  },
+  {
+   "id": "phasecoder-grid-and-axes",
+   "model": "phasecoder",
+   "registered": "PROTOCOL.md 2026-12-02 01:59",
+   "decision": "Azimuth grid origin -180 deg (Appendix B endpoint-inclusive grid, signed atan2); RSL2019 0-degree reference = dataset authors' axes. The colab grid is a diagnostic only.",
+   "result_known_before": "yes: both grids and both RSL axes had been run 2026-11-26..11-28",
+   "score_independent_evidence": "PhaseCoder v2 Appendix B (L599-647); RSL2019 dataset documentation."
+  },
+  {
+   "id": "phasecoder-rsl-rerun-6ch",
+   "model": "phasecoder",
+   "registered": "PROTOCOL.md Outcome 2026-12-02 05:05 (implementation incident)",
+   "decision": "RSL run 1 left out 8 six-channel dev files contrary to registered items 3 and 6; the runner was fixed without changing any setting and RSL was re-run in A and B. Run 1 is kept (rsl-run1-6ch-dev-excluded); difference < 0.01.",
+   "result_known_before": "run 1 metrics were known; the fix restores the registered population, it does not choose between results",
+   "score_independent_evidence": "Registration items 3 and 6 (ReSpeaker 6-channel files -> channels 1-4)."
   }
  ]
 }

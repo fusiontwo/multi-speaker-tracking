@@ -109,4 +109,100 @@
   `python3 recipes/spatex_official_20261202_collect.py`. 독립 검증은 `bash recipes/spatex_official_20261202_independent2.sh` →
   `recipes/spatex_official_20261202_independent_score.py`입니다.
 
+## LS-EEND — AMI checkpoint, 공식 전처리 복원 (2026-12-02)
+
+- **설정 (01:59 실행 전 등록, 점수가 아니라 구현 근거로 선택):**
+  - **오디오·정답:** AMI Mix-Headset 16 kHz(논문 v2 tex:437/459, release YAML 경로 `ami/mhs`), BUT `only_words` RTTM
+    (Table II overlap 13.4/14.1/14.6이 13.39/14.13/14.58과 일치). eval 16회의, dev 18회의 전체.
+  - **16→8 kHz:** 기존 ffmpeg soxr(근거 없음)를 버리고 `sox -R -t wav - -t wav - rate 8000`으로 바꿨습니다.
+    FS-EEND README:38이 Hitachi EEND recipe로 보내고, 그 recipe의 유일한 16→8 kHz 단계가 `make_mixture.py:39`(b851eec)입니다.
+    Kaldi `resample_data_dir.sh`도 같은 SoX `rate`이며, Kaldi s5c 경로와 PCM이 같다는 것을 확인했습니다.
+  - **PCM 스케일:** 공식 `kaldi_data.py:90`이 soundfile로 읽으므로 float [-1, 1)입니다.
+  - **checkpoint·프로그램·채점:** 공개 `ami.ckpt`(5b1df8f0…), README의 `train_dia_fintun_real.py --test_from_folder`(key rename
+    patch만), CPU 1 thread. 채점은 **`metrics.py` 10 ms 평가기를 유지**했습니다(collar 0, median 1, threshold 0.5, overlap 포함).
+  - **max_speakers:** 논문 규칙(학습셋 최대 화자 수, v1 tex:256, v2 tex:330)에 따라 AMI Train 최대 5명을 paper-faithful로
+    정했습니다. release YAML 값 4는 공식 config로, README의 "arbitrarily set to 8"은 세 번째 읽기로 함께 보고합니다.
+    soxr 결과로는 4가 논문에 더 가까웠으므로 근접성으로 고른 값이 아닙니다.
+  - **공개:** 이 SoX 명령은 2026-11-29에 "X variant"로 이미 실행했던 것이라 등록이 완전히 blind는 아닙니다.
+- **결과 (DER %, A = B: PCM·예측·h5·DER 성분이 모두 바이트 단위로 같음):**
+
+  | 읽기 | eval DER | dev DER | eval MS / FA / SC | dev MS / FA / SC | oracle SAD eval / dev |
+  |---|---:|---:|---|---|---|
+  | 논문 Table VII | 20.76 | 20.97 | 미공개 | 미공개 | 16.66 / 16.74 |
+  | **paper-faithful (S=5, sox -R)** | **20.993 (+0.233)** | **21.451 (+0.481)** | 11.484 / 3.814 / 5.694 | 9.699 / 4.981 / 6.770 | 17.306 / 17.837 |
+  | 공식 config (S=4, sox -R) | 21.130 (+0.370) | 21.287 (+0.317) | 11.480 / 3.646 / 6.005 | 9.786 / 4.793 / 6.707 | 17.519 / 17.621 |
+  | 세 번째 읽기 (S=8, sox -R) | 20.562 (−0.198) | 21.984 (+1.015) | 11.236 / 3.856 / 5.471 | 9.760 / 5.407 / 6.818 | 17.110 / 18.388 |
+  | 기존 Track B (S=4, ffmpeg soxr) | 21.213 | 21.568 | | | 17.597 / 17.922 |
+
+  - 상대 차이(paper-faithful): eval +1.1 %, dev +2.3 %. 공차 0.10 안에 들어오는 읽기는 없습니다.
+  - S=8의 eval만 논문보다 낮지만 dev는 +1.0이라, 어느 한 읽기를 고르지 않았습니다.
+- **dither 진단 (등록된 진단, 선택에 쓰지 않음):** `-R` 없이(시계 seed TPDF dither) S=5로 3번 돌리면 eval 21.07–21.15,
+  dev 21.55–22.31입니다. dev 분산은 거의 ES2011d 한 회의(29.1–46.6 %) 때문입니다. 저자 변환의 dither 결과는 알 수 없으므로
+  논문과 dev 차이 0.48 중 상당 부분이 이 불안정성 범위 안에 있습니다.
+- **공식 구현과 다른 점:** decoder key rename(공식 `streaming_infer_dia.py:128-129`와 같은 rename), oracle SAD 행에만
+  `sad_post_process.py:61` 수정(공개 파일은 shape 오류로 멈춤), `metrics.py`를 `__main__` 대신 `gen_ref`로 호출(collar 0, median 1;
+  README:35), 8 kHz 변환은 저자 진술이 아니라 코드 계보로 복원, reference는 BUT 파일(저자 파일 미공개), CPU 1 thread(저자는 GPU),
+  A·B가 오프라인으로 구할 수 있는 같은 SoX 14.4.2 binary를 공유, `ami.ckpt`가 Table VII 모델이라는 증거는 없음.
+- **재현하지 못한 논문 셀:** Table III(simulated, LDC Switchboard/SRE), IV(CALLHOME, LDC 유료), V·VI(DIHARD II/III, LDC 유료),
+  IX(ablation checkpoint 미공개), Table VIII RTF(하드웨어 의존, 우리 CPU RTF는 따로 보고).
+- **비용:** CPU 1 thread, end-to-end RTF 0.015–0.025, peak RSS 4.7–7.3 GiB, GPU 사용 없음.
+- **판정:** IMPLEMENTATION COMPLETE **예**, PAPER-FAITHFUL **예**(논문 차이 eval +0.233 / dev +0.481 공개), STRICT **MISMATCH**
+  (기준·판정 코드·master 변경 없음).
+- **기록:** `evidence/inputs/lseend-paperfaithful-20261202.json`, `research_baseline/paper_faithful/lseend_20261202.csv`,
+  출력 `.artifacts/outputs/lseend-paperfaithful-20261202`(5.5 GB).
+- **재실행:** `setsid nohup nice -n 10 bash recipes/lseend_paperfaithful_20261202.sh > .artifacts/logs/lseend-paperfaithful-20261202-driver.log 2>&1 < /dev/null &`
+  → `.artifacts/env/lseend/bin/python -I -B recipes/lseend_paperfaithful_20261202.py collect` →
+  `.artifacts/env/lseend/bin/python -I recipes/lseend_paperfaithful_20261202_record.py`.
+
+## PhaseCoder — 구성요소별 판정 (2026-12-02)
+
+전체 시스템은 **INCOMPLETE**입니다. 공개된 6M encoder만 COMPONENT COMPLETE이고, 1.5M encoder와 Gemma 기반 LLM은 INCOMPLETE입니다.
+Strict 7개 조건은 BLOCKED 그대로입니다.
+
+- **공식 자료 재검색 (01:55–02:01, 20개 경로):** 새 자료 없음. GitHub HEAD 7db2e47c(branch `main`만, tag·release·issue·PR
+  없음), arXiv v3 없음, Kaggle·TF Hub·Hugging Face 0건. OpenReview는 403 bot 확인 페이지라 우회하지 않았습니다.
+  1.5M checkpoint, 평가 목록, speech-frame 규칙, projector·LoRA 모두 미공개입니다.
+- **(1) 6M encoder — COMPONENT COMPLETE.** 공개 checkpoint와 코드 수정 없음, 16 kHz, 4000-sample(33 STFT frame) 비중첩 입력,
+  38-class decoding(class 37 = 음원 없음, Appendix B 격자). 공개 녹음 전체를 썼습니다(LOCATA Task 1/2/3, RSL2019 dev 25,920개
+  전체, test 80개). 01:59 등록 규칙: GI-DOAEnet의 2/3 활성 임계값, LOCATA 공식 VAD, RSL은 WebRTC mode 0, 녹음별 평균.
+  설치 A·B의 출력은 245,299 frame 전체에서 비트 단위로 같습니다.
+
+  | 데이터 | 논문 MAE / Acc@10 | RAW (논문 진폭) | GAIN (연구용 causal gain, 논문 아님) |
+  |---|---|---|---|
+  | RSL2019 dev | 4.33° / 95.54 % | 4.61 (+0.28) / 97.99 (+2.45), recall 96.2 % | 4.61 (+0.28) / 98.05 (+2.51) |
+  | RSL2019 test | 11.63° / 82.31 % | 10.26 (−1.37) / 83.38 (+1.07), recall 84.4 % | 12.44 (+0.81) / 80.79 (−1.52) |
+  | LOCATA Task 1+2 | 7.44° / 86.96 % | 3.82 (−3.62) / 92.59 (+5.63), recall 12.2 % | 5.87 (−1.57) / 87.04 (+0.08), recall 88.3 % |
+  | LOCATA Task 3 (Sec. 4.1) | 9.85° | 5.67 (−4.18), recall 10.9 % | 6.67 (−3.18) |
+
+  - 주 읽기는 "speech frame 중 모델이 방향을 낸 frame, 녹음별 평균"입니다. RAW는 LOCATA에서 speech frame의 12.2 %에서만
+    방향을 내므로, 모든 speech frame 기준 Acc@10은 11.2 %에 그칩니다. RAW의 낮은 LOCATA 오차는 매우 적은 frame에 대한 값입니다.
+  - MAE와 Acc@10 쌍이 0.10° / 0.10 %p 안에 함께 들어온 조건은 없습니다. GAIN LOCATA Acc@10 한 칸만 0.10 %p 안인데, MAE는 1.57°
+    차이고 gain은 논문에 없으므로 우연한 일치로 봅니다.
+  - RAW는 어디서도 clipping이 없습니다. GAIN은 RSL test에서 57 sample(최대 진폭 2.20)을 clip하고, LOCATA에서는 speech frame의
+    95 %에서 gain이 상한 20 dB에 붙습니다. **gain 설계는 바꾸지 않았습니다**(2026-11-30 23:21 동결).
+  - 오검출(RAW, 비음성 frame): LOCATA 0 %, RSL test 0.9 %, RSL dev 15.7 %. GAIN LOCATA 단일 화자 5.19° / 91.6 %, 2명 이상
+    7.94° / 67.9 %. RSL test의 노트북 가림 녹음은 24.07° / 52.6 %.
+  - 다른 임계값·VAD mode·평균 방식·colab 격자 결과는 모두 기록에 있고 주 결과로 고르지 않았습니다. 모든 녹음은 이전 작업에서
+    처리한 적이 있어 holdout이 아닙니다.
+  - 첫 RSL 실행이 6채널 dev 파일 8개를 등록과 달리 건너뛰어, 설정 변경 없이 고친 뒤 A·B 모두 다시 돌렸습니다(첫 실행 결과는
+    보존, 차이 < 0.01). 채점기는 기존에 검토한 frame metric 함수와 LOCATA에서 정확히 같습니다.
+  - 판정: RAW는 PAPER-FAITHFUL **예**(논문 차이 공개), GAIN은 논문 조건이 아니므로 PAPER-FAITHFUL **아니오**(연구용 조건).
+- **(2) 1.5M encoder — INCOMPLETE (학습하지 않음, random weight 보고 없음).**
+  - 구조는 충분히 명시돼 있습니다. 공식 코드에 논문 Small 설정을 넣으면 1,533,253 parameter로 논문 1.5M과 맞습니다.
+    (논문 Large 행은 84.7M으로 계산돼 논문의 34M과 맞지 않습니다.)
+  - 학습 데이터는 충분히 명시돼 있지 않습니다: LibriSpeech subset, room simulator와 분포, 음성·RIR 레벨, Freesound subset,
+    optimizer 세부, Small 모델의 step 수가 없습니다.
+  - 계산량은 약 7.1e17 FLOP으로 RTX 5080 30 % 활용 기준 6–12시간, RIR 150만 개 생성에 6코어 약 8시간, 학습 오디오도 없습니다.
+- **(3) Gemma spatial audio LLM — INCOMPLETE (실행한 것 없음).** projector, LoRA weight, special token id, QA 데이터, 채점기가
+  모두 미공개입니다. `google/gemma-3n-E4B-it`는 gated이고 이 계정 HF token은 HTTP 403이라 **licence 수락은 사용자 조치**가
+  필요합니다. 15.7 GB weight의 LoRA 학습은 16 GB 공유 GPU에서 불가능합니다(논문은 H100).
+- **비용:** CPU 추론(4코어, nice 10). 기존 측정 frame당 13–29 ms(250 ms 블록), GPU 사용 없음.
+- **기록:** `evidence/inputs/phasecoder-paperfaithful-20261202.json`, `research_baseline/paper_faithful/phasecoder_20261202.csv`
+  (논문 표 셀마다 1행, 224행), 출력 `.artifacts/outputs/phasecoder-paperfaithful-20261202/`(383 MB). RSL2019 원본 archive
+  18 GB(`data/rsl2019-archive-20261202`, MD5·SHA-256 검증)는 남겨 두었습니다. 삭제하려면 사용자 확인이 필요합니다.
+- **재실행:** `bash recipes/phasecoder_paperfaithful_fetch_20261202.sh` →
+  `CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=4 nice -n 10 taskset -c 12-15 .artifacts/env/phasecoder/bin/python -I -B recipes/phasecoder_paperfaithful_20261202.py infer-locata --label A`
+  (B는 `env/phasecoder-independent`), `infer-rsl --label A|B`, `... phasecoder_paperfaithful_20261202.py score`, `... params`,
+  마지막으로 `python3 -I -B recipes/phasecoder_paperfaithful_record_20261202.py`.
+
 <!-- SECTIONS BELOW ARE FILLED IN AS RESULTS ARRIVE -->
