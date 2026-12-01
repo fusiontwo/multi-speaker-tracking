@@ -96,7 +96,13 @@
     - 이번 지시 8절(판정 코드 변경 금지)에 따라 `master_evaluation.csv`와 판정 코드는 바꾸지 않았습니다.
 - **fixed-array 학습 모델 (Table 3 fixed-4 행, Figure 2 fixed 곡선):** 저자 checkpoint(97.pt)는 공개되지 않았습니다.
   공식 `train.py`로 재학습하는 계획을 등록했고(02:17), 학습 데이터(train-clean-100, dev-clean)는 바이트 단위로 검증해 복원했습니다.
-  결과는 아래 "SPATEX fixed-4 재학습" 항목에 적습니다.
+  - 공식 학습 단계는 16 GB GPU에 들어가지 않았습니다. batch 8, micro-batch 2(누적 4), 원 학습의 GPU당 배치와 같은 micro-batch 1(누적 8)
+    모두 첫 forward에서 OOM이 났고, 마지막 시도에서도 프로세스 하나가 15.28 GB를 썼습니다.
+  - 그래서 **하드웨어 한계(HARDWARE-BLOCKED)** 로 기록했습니다. 공식 학습 코드를 고치는 우회(activation checkpointing 등)는
+    쓰지 않았습니다.
+  - 더 큰 GPU에서 바로 돌릴 수 있도록 환경 `env/spatex-train-gpu`, 데이터 `data/librispeech-spatex-train`, 실험 폴더
+    `outputs/spatex-fixed4-retrain-20261202/exp`를 남겨 두었습니다.
+  - Table 3의 fixed-4 행과 Figure 2의 fixed-array 곡선(조건 4개)은 재현하지 못했습니다.
 - **비용:** 공식 평가 7세트(3,500장면) 전체가 설치당 약 55분입니다. 이 중 run_testsets(PESQ·STOI 포함) 약 18분, DOA 13개 실행이
   약 37분입니다. 피크 GPU 메모리는 run_testsets batch 8에서 약 12.4 GB(board), DOA 실행당 약 4–5 GB입니다.
 - **재실행:** `bash recipes/spatex_official_20261202_labels.sh` → `bash recipes/spatex_official_20261202_gpu.sh` →
