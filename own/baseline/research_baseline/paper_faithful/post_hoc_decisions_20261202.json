@@ -1,0 +1,53 @@
+{
+ "description": "Post-hoc / judgment decisions of the 2026-12-02 PAPER-FAITHFUL track (directive 2026-12-02). Separate from research_baseline/post_hoc_decisions.json, which belongs to the frozen Strict machinery and is not changed. Each entry: what was decided, whether any result of that exact setting was known before, and the score-independent evidence.",
+ "decisions": [
+  {
+   "id": "spatex-released-9-10-loader-budget",
+   "model": "spatex",
+   "registered": "PROTOCOL.md 2026-12-02 01:42",
+   "decision": "9ch_*/10ch_* evaluated with run_testsets via config copies whose only change is test_data.max_n_mics = subset meta value (9/10); the release has no 9-10 command and its run_testsets would slice to 8 channels.",
+   "result_known_before": "no (no 9-10 microphone result of any kind existed before)",
+   "score_independent_evidence": "dataset.py:581-583 loader docstring (default = subset meta.json max_n_mics); network channel-agnostic (network_TACDeFTAN2.py:360-440); independent all-channel pact.infer path agrees per scene within AMP noise."
+  },
+  {
+   "id": "spatex-soundfile-backend",
+   "model": "spatex",
+   "registered": "PROTOCOL.md 2026-12-02 01:45",
+   "decision": "TORIO_USE_FFMPEG_VERSION=5 so torchaudio 2.8 uses soundfile (ffmpeg cannot open 9-channel WAVs).",
+   "result_known_before": "no",
+   "score_independent_evidence": "bit-identical decode on all 9,500 files ffmpeg can open (records/backend-equality-A.json); requirements.txt pins soundfile."
+  },
+  {
+   "id": "spatex-cue-error-command",
+   "model": "spatex",
+   "registered": "PROTOCOL.md 2026-12-02 01:42 (first proposed 2026-12-01 after CE1 values were known)",
+   "decision": "Figure 2 cue-error SI-SNRi and DOA drift from eval_doa_preservation --offsets +-m (mean of the signed pair).",
+   "result_known_before": "yes: CE1 values on scenes equal to the released ones up to 1 LSB (2026-12-01)",
+   "score_independent_evidence": "docs/DATA_AND_METRICS.md@9d0cd2d5 names this command for cue-error tests; eval_doa_mismatch stops before inference on the released checkpoint (KeyError, eval_doa_mismatch.py:53); no alternative could produce a number."
+  },
+  {
+   "id": "spatex-9-10-pooling",
+   "model": "spatex",
+   "registered": "PROTOCOL.md 2026-12-02 01:42",
+   "decision": "Paper '9-10' cells = 9ch_* and 10ch_* pooled over the 1,000 scenes.",
+   "result_known_before": "no",
+   "score_independent_evidence": "paper labels the condition '9-10 microphones'; the release has exactly these two 500-scene subsets per geometry split."
+  },
+  {
+   "id": "lseend-sox-R-resampling",
+   "model": "lseend",
+   "registered": "PROTOCOL.md 2026-12-02 01:59",
+   "decision": "16 -> 8 kHz with `sox -R -t wav - -t wav - rate 8000` instead of ffmpeg soxr.",
+   "result_known_before": "yes: the same command was run at max_speakers 4 on 2026-11-29 (X variant: 21.130 / 21.287)",
+   "score_independent_evidence": "FS-EEND README:38 -> Hitachi EEND run_prepare_shared.sh -> make_mixture.py:39 (b851eec); Kaldi resample_data_dir.sh uses the same SoX rate effect; no lineage tool uses soxr."
+  },
+  {
+   "id": "lseend-max-speakers-5",
+   "model": "lseend",
+   "registered": "PROTOCOL.md 2026-12-02 01:59",
+   "decision": "Paper-faithful max_speakers = 5 (paper rule 'maximum in the training set' applied to the AMI adaptation set); 4 (release YAML) and 8 reported too.",
+   "result_known_before": "yes: 4 / 5 / 8 known on the soxr input (4 was closer to the paper than 5)",
+   "score_independent_evidence": "v1 tex:256 / v2 tex:330 rule; release infer YAMLs set the adaptation-set maximum for CALLHOME (7), DIHARD (10), simulated (8); AMI train 3-5 speakers."
+  }
+ ]
+}
