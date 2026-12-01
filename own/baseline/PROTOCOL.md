@@ -1801,3 +1801,55 @@ Strict conditions stay BLOCKED and master_evaluation.csv is unchanged. Whole sys
   code are unreleased; google/gemma-3n-E4B-it is gated and this account's token gets HTTP 403 (licence not accepted - user action);
   its 15.74 GB bf16 weights do not fit LoRA training on the shared 16 GB card (paper: 1x H100). Specified by the paper: projector
   shape, LoRA r/alpha/dropout, token sequence, prompts, curriculum. Nothing of it was implemented or run.
+
+## Note 2026-12-02 05:49 KST: Nemotron paper-faithful track, spy-file diagnostic (nothing scored)
+All 32 lean end-to-end runs (04:14-05:45) completed (exit 0, no guard, scored, compared), but each lean-spy.json shows zero
+counters while each memory.json (sitecustomize, main-process only) shows 13.84-13.89 GiB allocated, the patched path's footprint
+(the unpatched 36000 path cannot fit: torch.stft alone needs >= 15.8 GiB). The tool therefore marked them NOT PASSED; this is a
+recording defect, not a crash and not a tolerance verdict. Diagnostic, before any change to the patch: one GPU run of the same lean
+command on the 3 AMI excerpts of the CPU dry run (scratch folder, both leases), with the spy written per process id (pid, parent,
+id of the SPY object, counters), to find which process writes the zero file. If the main process's counters are non-zero there,
+the spy is fixed to write from the main process only (as the memory hook does) and the AMI SDM and AliMeeting Far 30.4 s lean runs
+are repeated once per stack as spy-carrying representatives; the 32 runs stay the records.
+- Diagnostic result 05:50: in the GPU run the main process (pid 656307) recorded test_batch 1, process_signal 1 and the lean
+  featurizer counts; a torch._inductor compile-worker child (pid 656324, which imports the hook through the inherited PYTHONPATH)
+  wrote lean-spy.json 1.5 s later with its own zero counters. Patch v3 (sha256 9483387f...; no computational change) writes the
+  record only from a process that ran a patched function. Representatives as registered: lean-e2e AMI SDM and AliMeeting Far
+  30.4 s, cu13 and cu12, output suffix -spyrep (tools/nemotron_paperfaithful_20261202.py sha256 7d9b9f14..., NEMOTRON_PF_SUFFIX),
+  one attempt each, both leases; compared with the stored runs as before.
+
+## Outcome 2026-12-02 05:53 KST: Nemotron paper-faithful track (registration 02:07, amendments 02:44 and 05:49)
+Summary evidence/inputs/nemotron-paperfaithful-20261202.json (sha256 18a39406...), table research_baseline/paper_faithful/nemotron_20261202.csv
+(6ce9adc3...; 156 rows), runs .artifacts/outputs/nemotron-paperfaithful-20261202/. Every GPU step ran under both leases (queue 02:08-05:45,
+recheck 02:44-02:55, diagnostic and representatives 05:48-05:51); no guard fired (host MemAvailable >= 23.5 GiB throughout).
+- Memory route: patch v1 fitted the FFT but ran out of memory at |X|^2 (cu13 AMI SDM, 02:41; kept in interrupted/); patch v2 fits.
+  Feature-level checks with v2, whole conditions, all 10 valid: NOTSOFAR-1 SC (160/160, both stacks) lean_card == official_card
+  (unmodified, card value) == official_3000; AMI SDM, AMI MHM (16/16), AliMeeting Far, Near (20/20), both stacks: lean_3000 ==
+  official_3000 and lean_card == official_3000 bitwise on every recording; in cu12 also lean_card == the stored official card
+  features computed by the unmodified code under unified memory on 2026-11-28; official_3000 reproduced the stored hashes in all
+  ten. Peak allocated: card composition 13.79-13.85 GiB (FFT of [12 x 297226 x 512] AMI, [17 x 209302 x 512] AliMeeting; 15.47 GiB
+  device), 3000 route 4.75-5.54 GiB, NOTSOFAR card 6.06-6.08 (patched) / 6.8-9.1 (official).
+- End to end with the card's argument set (max_batch_dur default 36000) + patch v2, AMI SDM/MHM and AliMeeting Far/Near x 4
+  latencies x 2 stacks (32 runs): all completed (exit 0, scored), whole-run peak 13.84-13.89 GiB; 31 are bitwise identical
+  (predictions.pt and RTTMs) to the stored max_batch_dur=3000 runs, the 32nd (cu12 AliMeeting Near 30.4 s, no stored B run) is
+  bitwise identical to today's Track-B call for that condition. The tool's own PASSED flag was false for all 32 only because
+  lean-spy.json was overwritten by a torch._inductor compile-worker child (diagnosed 05:49); patch v3 (record written only by a
+  process that ran patched code; no computational change) repeated AMI SDM and AliMeeting Far 30.4 s in both stacks: PASSED, spy
+  shows test_batch 1, process_signal 1, lean featurizer 2, official featurizer 0, sub-batches [0,12],[12,16] / [0,17],[17,20],
+  identical to the stored runs. Decision rule (02:07): the stored 3000 runs are the card-default outputs and are the paper-faithful
+  results for AMI SDM/MHM and AliMeeting Far/Near in both stacks.
+- New condition runs: AliMeeting Near 30.4 s B (DER 6.4198, SCA 95, MAE 0.05; A 6.4101 / 95 / 0.05; card 6.40 / 90 / 0.10);
+  NOTSOFAR-1 MHM with the card's literal command, A / B / card DER: 30.4 s 6.757 / 6.749 / 6.77; 1.04 s 7.790 / 7.757 / 7.70;
+  0.64 s 8.027 / 7.987 / 7.99; 0.32 s 8.575 / 8.685 / 8.65 (SCA, MAE and 3-4 / 5-7 speaker DERs in the summary; peak 9.06 GiB).
+- Single-stream compute latency, B (IS1009a, batch 1, median step): 11.6 / 11.5 / 11.2 / 11.4 ms at 30.4 / 1.04 / 0.64 / 0.32 s
+  (A, 2026-11-30: 10.6 / 9.5 / 9.3 / 9.1 ms); official-profiler RTFx batch 1 eager A / B: 303 / 290, 52 / 46, 39 / 34, 24 / 20
+  (card 1340, 38, 25, 12.5 on an RTX PRO 5000); batch 32 eager (NOTSOFAR-1 SC card runs) 6780 / 7069, 422 / 410, 285 / 279,
+  144 / 142 (card 12196, 581, 391, 199). torch.compile RTFx not measured.
+- Verdicts: implementation_complete = true (all 24 zero-cost conditions of the card tables scored in both official stacks);
+  paper_faithful = true (NOTSOFAR-1 by the card's literal command; AMI and AliMeeting by runs shown bitwise equal to the card's
+  batch composition on whole conditions and end to end), with stated input-definition deviations (AliMeeting far channel 0; local
+  headset mixes for AliMeeting Near and NOTSOFAR-1 MHM) and the unchanged results: DER within 0.10 of the card in both stacks for
+  19 of 24 conditions; outside: AMI SDM 1.04 (B -0.103), 0.64 (A +0.116), 0.32 (A +0.442, B +0.139), NOTSOFAR-1 SC 1.04 (A +0.125),
+  0.32 (A -0.124, B -0.153); SCA/MAE equal to the card in both stacks for 15 of 24. DIHARD III and CALLHOME Part 2 not run (paid
+  LDC audio). Strict: unchanged (criteria, tolerances, verdict code, master_evaluation.csv and frozen files untouched; the card
+  command still cannot run unmodified on 16 GB, and the patched route is a compatibility patch, not the unmodified official path).

@@ -1,0 +1,4690 @@
+{
+ "title": "Nemotron-3-Diarization: paper-faithful track (2026-12-02)",
+ "registration": "PROTOCOL.md 'Registered 2026-12-02 02:07 KST: Nemotron paper-faithful track'",
+ "model": {
+  "checkpoint": "nvidia/Nemotron-3-Diarization @52a432672732425e4c19765b9fec9b5810e6f4ba, .nemo sha256 867c53f5...",
+  "code": "NVIDIA-NeMo/Speech @9b3fd8024303b2605990f4d07b86a43c204e32bb (unmodified; installed nemo byte-identical)",
+  "stacks": {
+   "A": "env/nemotron-official-cu13 (torch 2.12.0+cu132, the README-recommended stack)",
+   "B": "env/nemotron-official-cu12 (torch 2.11.0+cu129)"
+  },
+  "gpu": "RTX 5080 16 GB (PyTorch sees 15.44 GiB)"
+ },
+ "card_command_arguments": "batch_size=32 collar=0 precision=bf16 compile_encoder=false spkcache_len=264 chunk_len/chunk_right_context/fifo_len/spkcache_update_period per latency; max_batch_dur default 36000",
+ "metrics_definition": {
+  "DER": "NeMo score_labels, collar 0, overlap included, whole recording as UEM (recipes/nemo_score.py)",
+  "SCA": "card: 1 when predicted and reference speaker counts are equal (NeMo _count_speakers_in_manifest_region), mean x100",
+  "MAE": "card: |predicted - reference speaker count|, mean",
+  "RTFx": "card: total audio duration / total processing time; ours from the official InferenceProfiler (model_forward)",
+  "algorithmic_latency": "card: Input Buffer Latency = (CHUNK_LEN + RIGHT_CONTEXT) x 80 ms, excluding compute",
+  "compute_latency": "median synchronized wall time of one streaming step, single stream, batch 1, after 5 warm-up steps"
+ },
+ "inventory": [
+  {
+   "dataset": "DIHARD III",
+   "latency": "30.4",
+   "in_paper_table1": true,
+   "scope": "OUT: LDC2022S14 audio (paid LDC licence; zero-cost rule 2026-11-28)",
+   "before_today": "BLOCKED_ACCESS",
+   "today": "not run"
+  },
+  {
+   "dataset": "DIHARD III",
+   "latency": "1.04",
+   "in_paper_table1": true,
+   "scope": "OUT: LDC2022S14 audio (paid LDC licence; zero-cost rule 2026-11-28)",
+   "before_today": "BLOCKED_ACCESS",
+   "today": "not run"
+  },
+  {
+   "dataset": "DIHARD III",
+   "latency": "0.64",
+   "in_paper_table1": false,
+   "scope": "OUT: LDC2022S14 audio (paid LDC licence; zero-cost rule 2026-11-28)",
+   "before_today": "BLOCKED_ACCESS",
+   "today": "not run"
+  },
+  {
+   "dataset": "DIHARD III",
+   "latency": "0.32",
+   "in_paper_table1": true,
+   "scope": "OUT: LDC2022S14 audio (paid LDC licence; zero-cost rule 2026-11-28)",
+   "before_today": "BLOCKED_ACCESS",
+   "today": "not run"
+  },
+  {
+   "dataset": "CALLHOME-Part2",
+   "latency": "30.4",
+   "in_paper_table1": true,
+   "scope": "OUT: LDC2001S97 audio (paid LDC licence; zero-cost rule 2026-11-28)",
+   "before_today": "BLOCKED_ACCESS",
+   "today": "not run"
+  },
+  {
+   "dataset": "CALLHOME-Part2",
+   "latency": "1.04",
+   "in_paper_table1": true,
+   "scope": "OUT: LDC2001S97 audio (paid LDC licence; zero-cost rule 2026-11-28)",
+   "before_today": "BLOCKED_ACCESS",
+   "today": "not run"
+  },
+  {
+   "dataset": "CALLHOME-Part2",
+   "latency": "0.64",
+   "in_paper_table1": false,
+   "scope": "OUT: LDC2001S97 audio (paid LDC licence; zero-cost rule 2026-11-28)",
+   "before_today": "BLOCKED_ACCESS",
+   "today": "not run"
+  },
+  {
+   "dataset": "CALLHOME-Part2",
+   "latency": "0.32",
+   "in_paper_table1": true,
+   "scope": "OUT: LDC2001S97 audio (paid LDC licence; zero-cost rule 2026-11-28)",
+   "before_today": "BLOCKED_ACCESS",
+   "today": "not run"
+  },
+  {
+   "dataset": "AMI Test SDM",
+   "latency": "30.4",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AMI Test SDM",
+   "latency": "1.04",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AMI Test SDM",
+   "latency": "0.64",
+   "in_paper_table1": false,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AMI Test SDM",
+   "latency": "0.32",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AMI Test MHM",
+   "latency": "30.4",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AMI Test MHM",
+   "latency": "1.04",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AMI Test MHM",
+   "latency": "0.64",
+   "in_paper_table1": false,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AMI Test MHM",
+   "latency": "0.32",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AliMeeting Test Far",
+   "latency": "30.4",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AliMeeting Test Far",
+   "latency": "1.04",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AliMeeting Test Far",
+   "latency": "0.64",
+   "in_paper_table1": false,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AliMeeting Test Far",
+   "latency": "0.32",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AliMeeting Test Near",
+   "latency": "30.4",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A run (2026-11-28); B never started",
+   "today": "A: REUSED, B: MEASURED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AliMeeting Test Near",
+   "latency": "1.04",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AliMeeting Test Near",
+   "latency": "0.64",
+   "in_paper_table1": false,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "AliMeeting Test Near",
+   "latency": "0.32",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+   "route_B": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output"
+  },
+  {
+   "dataset": "NOTSOFAR1 SC",
+   "latency": "30.4",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "card literal command (max_batch_dur default 36000), official code unmodified",
+   "route_B": "card literal command (max_batch_dur default 36000), official code unmodified"
+  },
+  {
+   "dataset": "NOTSOFAR1 SC",
+   "latency": "1.04",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "card literal command (max_batch_dur default 36000), official code unmodified",
+   "route_B": "card literal command (max_batch_dur default 36000), official code unmodified"
+  },
+  {
+   "dataset": "NOTSOFAR1 SC",
+   "latency": "0.64",
+   "in_paper_table1": false,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "card literal command (max_batch_dur default 36000), official code unmodified",
+   "route_B": "card literal command (max_batch_dur default 36000), official code unmodified"
+  },
+  {
+   "dataset": "NOTSOFAR1 SC",
+   "latency": "0.32",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "A and B runs exist",
+   "today": "A: REUSED, B: REUSED",
+   "route_A": "card literal command (max_batch_dur default 36000), official code unmodified",
+   "route_B": "card literal command (max_batch_dur default 36000), official code unmodified"
+  },
+  {
+   "dataset": "NOTSOFAR1 MHM",
+   "latency": "30.4",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "torch 2.8.0 runs only (2026-11-26), not the official stacks",
+   "today": "A: MEASURED, B: MEASURED",
+   "route_A": "card literal command (max_batch_dur default 36000), official code unmodified",
+   "route_B": "card literal command (max_batch_dur default 36000), official code unmodified"
+  },
+  {
+   "dataset": "NOTSOFAR1 MHM",
+   "latency": "1.04",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "torch 2.8.0 runs only (2026-11-26), not the official stacks",
+   "today": "A: MEASURED, B: MEASURED",
+   "route_A": "card literal command (max_batch_dur default 36000), official code unmodified",
+   "route_B": "card literal command (max_batch_dur default 36000), official code unmodified"
+  },
+  {
+   "dataset": "NOTSOFAR1 MHM",
+   "latency": "0.64",
+   "in_paper_table1": false,
+   "scope": "IN (zero-cost)",
+   "before_today": "torch 2.8.0 runs only (2026-11-26), not the official stacks",
+   "today": "A: MEASURED, B: MEASURED",
+   "route_A": "card literal command (max_batch_dur default 36000), official code unmodified",
+   "route_B": "card literal command (max_batch_dur default 36000), official code unmodified"
+  },
+  {
+   "dataset": "NOTSOFAR1 MHM",
+   "latency": "0.32",
+   "in_paper_table1": true,
+   "scope": "IN (zero-cost)",
+   "before_today": "torch 2.8.0 runs only (2026-11-26), not the official stacks",
+   "today": "A: MEASURED, B: MEASURED",
+   "route_A": "card literal command (max_batch_dur default 36000), official code unmodified",
+   "route_B": "card literal command (max_batch_dur default 36000), official code unmodified"
+  }
+ ],
+ "conditions": [
+  {
+   "dataset": "AMI Test SDM",
+   "channel": "sdm",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 11.14,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-sdm-30.4",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 11.110406061193217,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "miss_fa_conf": {
+     "miss": 5.8369386533608205,
+     "false_alarm": 4.095792141050918,
+     "confusion": 1.177675266781479
+    },
+    "recordings": 16,
+    "rtf_batch": 0.000342,
+    "rtfx_batch": 2922.64,
+    "step_ms_batch": 95.198,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-sdm-30.4.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.538,
+     "card_composition_feature_stage_allocated_peak_gib": 13.85,
+     "whole_run_allocated_peak_gib_3000_route": 5.615,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-sdm-30.4/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-sdm-30.4/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": {
+      "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-sdm-30.4-spyrep/record.json",
+      "passed": true,
+      "identical_to_stored": true,
+      "composition": {
+       "fft_input_shapes": [
+        [
+         12,
+         297226,
+         512
+        ],
+        [
+         4,
+         178685,
+         512
+        ]
+       ],
+       "sub_batches": [
+        [
+         0,
+         12
+        ],
+        [
+         12,
+         16
+        ]
+       ],
+       "patched_code_ran": true,
+       "official_featurizer_calls": 0,
+       "test_batch_calls": 1,
+       "process_signal_calls": 1
+      }
+     },
+     "DER_percent": 11.110406061193217,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 4554.93
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-sdm-30.4",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 11.128408165518215,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "miss_fa_conf": {
+     "miss": 5.831736095356014,
+     "false_alarm": 4.121094541628436,
+     "confusion": 1.1755775285337664
+    },
+    "recordings": 16,
+    "rtf_batch": 0.000383,
+    "rtfx_batch": 2613.85,
+    "step_ms_batch": 107.427,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-sdm-30.4.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.514,
+     "card_composition_feature_stage_allocated_peak_gib": 13.827,
+     "whole_run_allocated_peak_gib_3000_route": 5.615,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-sdm-30.4/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-sdm-30.4/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": {
+      "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-sdm-30.4-spyrep/record.json",
+      "passed": true,
+      "identical_to_stored": true,
+      "composition": {
+       "fft_input_shapes": [
+        [
+         12,
+         297226,
+         512
+        ],
+        [
+         4,
+         178685,
+         512
+        ]
+       ],
+       "sub_batches": [
+        [
+         0,
+         12
+        ],
+        [
+         12,
+         16
+        ]
+       ],
+       "patched_code_ran": true,
+       "official_featurizer_calls": 0,
+       "test_batch_calls": 1,
+       "process_signal_calls": 1
+      }
+     },
+     "DER_percent": 11.128408165518215,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 4594.59
+    }
+   },
+   "diff_A": {
+    "DER_percent": -0.029593938806783626,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": -0.011591834481786023,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.018002104324997603,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 30.4,
+    "chunk_len": 340,
+    "right_context": 40,
+    "fifo_len": 40,
+    "spkcache_len": 264,
+    "spkcache_update_period": 300,
+    "lookahead_oldest_frame_s": 30.4,
+    "lookahead_newest_frame_s": 3.2,
+    "compute_step_ms_single_stream_A": 10.625445500409114,
+    "compute_step_ms_single_stream_B": 11.632989502686542,
+    "rtf_single_stream_A": 0.0030571532814083133,
+    "rtf_single_stream_B": 0.0032385527599712656
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AMI Test SDM",
+   "channel": "sdm",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 12.8,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-sdm-1.04",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 12.815482810532888,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "miss_fa_conf": {
+     "miss": 6.672695122048931,
+     "false_alarm": 3.9415582347063793,
+     "confusion": 2.201229453777578
+    },
+    "recordings": 16,
+    "rtf_batch": 0.00451,
+    "rtfx_batch": 221.72,
+    "step_ms_batch": 35.441,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-sdm-1.04.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.538,
+     "card_composition_feature_stage_allocated_peak_gib": 13.85,
+     "whole_run_allocated_peak_gib_3000_route": 5.615,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-sdm-1.04/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-sdm-1.04/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 12.815482810532888,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 280.11
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-sdm-1.04",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 12.697407727012052,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "miss_fa_conf": {
+     "miss": 6.59419708821756,
+     "false_alarm": 3.976847875148562,
+     "confusion": 2.126362763645932
+    },
+    "recordings": 16,
+    "rtf_batch": 0.004775,
+    "rtfx_batch": 209.42,
+    "step_ms_batch": 37.571,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-sdm-1.04.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.514,
+     "card_composition_feature_stage_allocated_peak_gib": 13.827,
+     "whole_run_allocated_peak_gib_3000_route": 5.615,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-sdm-1.04/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-sdm-1.04/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 12.697407727012052,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 269.76
+    }
+   },
+   "diff_A": {
+    "DER_percent": 0.01548281053288747,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": -0.10259227298794826,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.11807508352083573,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 1.04,
+    "chunk_len": 9,
+    "right_context": 4,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 1.04,
+    "lookahead_newest_frame_s": 0.32,
+    "compute_step_ms_single_stream_A": 9.499754998614662,
+    "compute_step_ms_single_stream_B": 11.531541007570922,
+    "rtf_single_stream_A": 0.01885903395906842,
+    "rtf_single_stream_B": 0.02145672837534786
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "dataset": "AMI Test SDM",
+   "channel": "sdm",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 13.06,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-sdm-0.64",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 13.175955309462658,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "miss_fa_conf": {
+     "miss": 6.516112751769749,
+     "false_alarm": 3.9727694039737007,
+     "confusion": 2.6870731537192083
+    },
+    "recordings": 16,
+    "rtf_batch": 0.006586,
+    "rtfx_batch": 151.84,
+    "step_ms_batch": 34.578,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-sdm-0.64.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.538,
+     "card_composition_feature_stage_allocated_peak_gib": 13.85,
+     "whole_run_allocated_peak_gib_3000_route": 5.615,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-sdm-0.64/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-sdm-0.64/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 13.175955309462658,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 189.77
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-sdm-0.64",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 13.080132130661074,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "miss_fa_conf": {
+     "miss": 6.844488184004804,
+     "false_alarm": 3.9587371230258337,
+     "confusion": 2.2769068236304353
+    },
+    "recordings": 16,
+    "rtf_batch": 0.00558,
+    "rtfx_batch": 179.22,
+    "step_ms_batch": 29.32,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-sdm-0.64.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.514,
+     "card_composition_feature_stage_allocated_peak_gib": 13.827,
+     "whole_run_allocated_peak_gib_3000_route": 5.615,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-sdm-0.64/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-sdm-0.64/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 13.080132130661074,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 181.17
+    }
+   },
+   "diff_A": {
+    "DER_percent": 0.11595530946265775,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": 0.020132130661073333,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.09582317880158442,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.64,
+    "chunk_len": 6,
+    "right_context": 2,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.64,
+    "lookahead_newest_frame_s": 0.16,
+    "compute_step_ms_single_stream_A": 9.333038000477245,
+    "compute_step_ms_single_stream_B": 11.229408002691343,
+    "rtf_single_stream_A": 0.025034907527215964,
+    "rtf_single_stream_B": 0.028767656208925303
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AMI Test SDM",
+   "channel": "sdm",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 12.95,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-sdm-0.32",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 13.39177998081325,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "miss_fa_conf": {
+     "miss": 7.264031654786539,
+     "false_alarm": 4.0303987031255835,
+     "confusion": 2.097349622901129
+    },
+    "recordings": 16,
+    "rtf_batch": 0.01303,
+    "rtfx_batch": 76.75,
+    "step_ms_batch": 34.258,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-sdm-0.32.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.538,
+     "card_composition_feature_stage_allocated_peak_gib": 13.85,
+     "whole_run_allocated_peak_gib_3000_route": 5.615,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-sdm-0.32/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-sdm-0.32/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 13.39177998081325,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 96.32
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-sdm-0.32",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 13.088690234109915,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "miss_fa_conf": {
+     "miss": 6.934870615398939,
+     "false_alarm": 4.02316944581772,
+     "confusion": 2.130650172893256
+    },
+    "recordings": 16,
+    "rtf_batch": 0.010827,
+    "rtfx_batch": 92.36,
+    "step_ms_batch": 28.481,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-sdm-0.32.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.514,
+     "card_composition_feature_stage_allocated_peak_gib": 13.827,
+     "whole_run_allocated_peak_gib_3000_route": 5.615,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-sdm-0.32/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-sdm-0.32/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 13.088690234109915,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 92.76
+    }
+   },
+   "diff_A": {
+    "DER_percent": 0.4417799808132514,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": 0.13869023410991588,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.30308974670333555,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.32,
+    "chunk_len": 3,
+    "right_context": 1,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.32,
+    "lookahead_newest_frame_s": 0.08,
+    "compute_step_ms_single_stream_A": 9.142624001469812,
+    "compute_step_ms_single_stream_B": 11.357837996911258,
+    "rtf_single_stream_A": 0.040473397063452834,
+    "rtf_single_stream_B": 0.04942278692777045
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "dataset": "AMI Test MHM",
+   "channel": "ihm",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 9.25,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ihm-30.4",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 9.200022583071599,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "miss_fa_conf": {
+     "miss": 4.72764881770262,
+     "false_alarm": 3.653390845139689,
+     "confusion": 0.8189829202292896
+    },
+    "recordings": 16,
+    "rtf_batch": 0.000194,
+    "rtfx_batch": 5147.66,
+    "step_ms_batch": 54.382,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ihm-30.4.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.538,
+     "card_composition_feature_stage_allocated_peak_gib": 13.85,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ihm-30.4/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ihm-30.4/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 9.200022583071599,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 4532.97
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-ihm-30.4",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 9.240677753215062,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "miss_fa_conf": {
+     "miss": 4.703403643771846,
+     "false_alarm": 3.656432983475,
+     "confusion": 0.8808411259682165
+    },
+    "recordings": 16,
+    "rtf_batch": 0.000215,
+    "rtfx_batch": 4654.95,
+    "step_ms_batch": 59.792,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-ihm-30.4.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.514,
+     "card_composition_feature_stage_allocated_peak_gib": 13.827,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ihm-30.4/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ihm-30.4/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 9.240677753215062,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 4853.56
+    }
+   },
+   "diff_A": {
+    "DER_percent": -0.0499774169284013,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": -0.009322246784938315,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.04065517014346298,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 30.4,
+    "chunk_len": 340,
+    "right_context": 40,
+    "fifo_len": 40,
+    "spkcache_len": 264,
+    "spkcache_update_period": 300,
+    "lookahead_oldest_frame_s": 30.4,
+    "lookahead_newest_frame_s": 3.2,
+    "compute_step_ms_single_stream_A": 10.625445500409114,
+    "compute_step_ms_single_stream_B": 11.632989502686542,
+    "rtf_single_stream_A": 0.0030571532814083133,
+    "rtf_single_stream_B": 0.0032385527599712656
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AMI Test MHM",
+   "channel": "ihm",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 9.48,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ihm-1.04",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 9.510287263183981,
+     "SCA_percent": 81.25,
+     "speaker_count_MAE": 0.1875
+    },
+    "miss_fa_conf": {
+     "miss": 4.914719431518367,
+     "false_alarm": 3.599848374685519,
+     "confusion": 0.9957194569800952
+    },
+    "recordings": 16,
+    "rtf_batch": 0.00353,
+    "rtfx_batch": 283.31,
+    "step_ms_batch": 27.77,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ihm-1.04.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.538,
+     "card_composition_feature_stage_allocated_peak_gib": 13.85,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ihm-1.04/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ihm-1.04/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 9.510287263183981,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 280.11
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-ihm-1.04",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 9.486965595533551,
+     "SCA_percent": 81.25,
+     "speaker_count_MAE": 0.1875
+    },
+    "miss_fa_conf": {
+     "miss": 4.905914781143978,
+     "false_alarm": 3.617244558600325,
+     "confusion": 0.9638062557892467
+    },
+    "recordings": 16,
+    "rtf_batch": 0.007706,
+    "rtfx_batch": 129.77,
+    "step_ms_batch": 60.741,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-ihm-1.04.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.514,
+     "card_composition_feature_stage_allocated_peak_gib": 13.827,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ihm-1.04/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ihm-1.04/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 9.486965595533551,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 271.46
+    }
+   },
+   "diff_A": {
+    "DER_percent": 0.030287263183980784,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": 0.006965595533550584,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.0233216676504302,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 1.04,
+    "chunk_len": 9,
+    "right_context": 4,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 1.04,
+    "lookahead_newest_frame_s": 0.32,
+    "compute_step_ms_single_stream_A": 9.499754998614662,
+    "compute_step_ms_single_stream_B": 11.531541007570922,
+    "rtf_single_stream_A": 0.01885903395906842,
+    "rtf_single_stream_B": 0.02145672837534786
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AMI Test MHM",
+   "channel": "ihm",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 9.62,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ihm-0.64",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 9.68980685506016,
+     "SCA_percent": 81.25,
+     "speaker_count_MAE": 0.1875
+    },
+    "miss_fa_conf": {
+     "miss": 5.0325605043980195,
+     "false_alarm": 3.5959203389228027,
+     "confusion": 1.0613260117393353
+    },
+    "recordings": 16,
+    "rtf_batch": 0.009286,
+    "rtfx_batch": 107.68,
+    "step_ms_batch": 48.815,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ihm-0.64.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.538,
+     "card_composition_feature_stage_allocated_peak_gib": 13.85,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ihm-0.64/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ihm-0.64/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 9.68980685506016,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 189.84
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-ihm-0.64",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 9.607556293447079,
+     "SCA_percent": 81.25,
+     "speaker_count_MAE": 0.1875
+    },
+    "miss_fa_conf": {
+     "miss": 4.990697672195611,
+     "false_alarm": 3.6031579537535996,
+     "confusion": 1.013700667497868
+    },
+    "recordings": 16,
+    "rtf_batch": 0.011509,
+    "rtfx_batch": 86.89,
+    "step_ms_batch": 60.495,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-ihm-0.64.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.514,
+     "card_composition_feature_stage_allocated_peak_gib": 13.827,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ihm-0.64/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ihm-0.64/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 9.607556293447079,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 182.69
+    }
+   },
+   "diff_A": {
+    "DER_percent": 0.06980685506016115,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": -0.012443706552920375,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.08225056161308153,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.64,
+    "chunk_len": 6,
+    "right_context": 2,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.64,
+    "lookahead_newest_frame_s": 0.16,
+    "compute_step_ms_single_stream_A": 9.333038000477245,
+    "compute_step_ms_single_stream_B": 11.229408002691343,
+    "rtf_single_stream_A": 0.025034907527215964,
+    "rtf_single_stream_B": 0.028767656208925303
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AMI Test MHM",
+   "channel": "ihm",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 10.05,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ihm-0.32",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 10.014872708227156,
+     "SCA_percent": 81.25,
+     "speaker_count_MAE": 0.1875
+    },
+    "miss_fa_conf": {
+     "miss": 5.255823371129015,
+     "false_alarm": 3.6562950843471365,
+     "confusion": 1.1027542527510052
+    },
+    "recordings": 16,
+    "rtf_batch": 0.016334,
+    "rtfx_batch": 61.22,
+    "step_ms_batch": 42.968,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ihm-0.32.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.538,
+     "card_composition_feature_stage_allocated_peak_gib": 13.85,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ihm-0.32/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ihm-0.32/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 10.014872708227156,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 96.84
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-ihm-0.32",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 10.044892930481291,
+     "SCA_percent": 81.25,
+     "speaker_count_MAE": 0.1875
+    },
+    "miss_fa_conf": {
+     "miss": 5.241816162749817,
+     "false_alarm": 3.6591700722244846,
+     "confusion": 1.1439066955069899
+    },
+    "recordings": 16,
+    "rtf_batch": 0.021174,
+    "rtfx_batch": 47.23,
+    "step_ms_batch": 55.701,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-ihm-0.32.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 5.514,
+     "card_composition_feature_stage_allocated_peak_gib": 13.827,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.889,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ihm-0.32/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ihm-0.32/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 10.044892930481291,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.889493465423584,
+     "rtfx": 93.15
+    }
+   },
+   "diff_A": {
+    "DER_percent": -0.035127291772845126,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": -0.00510706951870965,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.030020222254135476,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.32,
+    "chunk_len": 3,
+    "right_context": 1,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.32,
+    "lookahead_newest_frame_s": 0.08,
+    "compute_step_ms_single_stream_A": 9.142624001469812,
+    "compute_step_ms_single_stream_B": 11.357837996911258,
+    "rtf_single_stream_A": 0.040473397063452834,
+    "rtf_single_stream_B": 0.04942278692777045
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AliMeeting Test Far",
+   "channel": "ali-far",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 10.47,
+    "SCA_percent": 100.0,
+    "speaker_count_MAE": 0.0
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ali-far-30.4",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 10.473178981375131,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "miss_fa_conf": {
+     "miss": 5.6348397548450935,
+     "false_alarm": 4.146146063159576,
+     "confusion": 0.692193163370461
+    },
+    "recordings": 20,
+    "rtf_batch": 0.00018,
+    "rtfx_batch": 5560.67,
+    "step_ms_batch": 84.64,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ali-far-30.4.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.778,
+     "card_composition_feature_stage_allocated_peak_gib": 13.817,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.848,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-far-30.4/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting far-field input = array channel 0 (the card names no channel; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-far-30.4/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": {
+      "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-far-30.4-spyrep/record.json",
+      "passed": true,
+      "identical_to_stored": true,
+      "composition": {
+       "fft_input_shapes": [
+        [
+         17,
+         209302,
+         512
+        ],
+        [
+         3,
+         183219,
+         512
+        ]
+       ],
+       "sub_batches": [
+        [
+         0,
+         17
+        ],
+        [
+         17,
+         20
+        ]
+       ],
+       "patched_code_ran": true,
+       "official_featurizer_calls": 0,
+       "test_batch_calls": 1,
+       "process_signal_calls": 1
+      }
+     },
+     "DER_percent": 10.473178981375131,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.848219871520996,
+     "rtfx": 5930.96
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-ali-far-30.4",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 10.484806345725366,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "miss_fa_conf": {
+     "miss": 5.6342922780483295,
+     "false_alarm": 4.142470147524182,
+     "confusion": 0.7080439201528542
+    },
+    "recordings": 20,
+    "rtf_batch": 0.000178,
+    "rtfx_batch": 5609.19,
+    "step_ms_batch": 83.868,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-ali-far-30.4.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.754,
+     "card_composition_feature_stage_allocated_peak_gib": 13.794,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.848,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-far-30.4/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting far-field input = array channel 0 (the card names no channel; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-far-30.4/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": {
+      "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-far-30.4-spyrep/record.json",
+      "passed": true,
+      "identical_to_stored": true,
+      "composition": {
+       "fft_input_shapes": [
+        [
+         17,
+         209302,
+         512
+        ],
+        [
+         3,
+         183219,
+         512
+        ]
+       ],
+       "sub_batches": [
+        [
+         0,
+         17
+        ],
+        [
+         17,
+         20
+        ]
+       ],
+       "patched_code_ran": true,
+       "official_featurizer_calls": 0,
+       "test_batch_calls": 1,
+       "process_signal_calls": 1
+      }
+     },
+     "DER_percent": 10.484806345725366,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.848219871520996,
+     "rtfx": 6245.38
+    }
+   },
+   "diff_A": {
+    "DER_percent": 0.0031789813751306184,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": 0.014806345725364878,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.01162736435023426,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 30.4,
+    "chunk_len": 340,
+    "right_context": 40,
+    "fifo_len": 40,
+    "spkcache_len": 264,
+    "spkcache_update_period": 300,
+    "lookahead_oldest_frame_s": 30.4,
+    "lookahead_newest_frame_s": 3.2,
+    "compute_step_ms_single_stream_A": 10.625445500409114,
+    "compute_step_ms_single_stream_B": 11.632989502686542,
+    "rtf_single_stream_A": 0.0030571532814083133,
+    "rtf_single_stream_B": 0.0032385527599712656
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AliMeeting Test Far",
+   "channel": "ali-far",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 10.8,
+    "SCA_percent": 95.0,
+    "speaker_count_MAE": 0.05
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ali-far-1.04",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 10.820957098936141,
+     "SCA_percent": 95.0,
+     "speaker_count_MAE": 0.05
+    },
+    "miss_fa_conf": {
+     "miss": 5.812769713792159,
+     "false_alarm": 4.1637174613032135,
+     "confusion": 0.8444699238407698
+    },
+    "recordings": 20,
+    "rtf_batch": 0.002996,
+    "rtfx_batch": 333.78,
+    "step_ms_batch": 39.81,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ali-far-1.04.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.778,
+     "card_composition_feature_stage_allocated_peak_gib": 13.817,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.848,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-far-1.04/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting far-field input = array channel 0 (the card names no channel; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-far-1.04/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 10.820957098936141,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.848219871520996,
+     "rtfx": 386.46
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-ali-far-1.04",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 10.837668176399163,
+     "SCA_percent": 95.0,
+     "speaker_count_MAE": 0.05
+    },
+    "miss_fa_conf": {
+     "miss": 5.823119632283289,
+     "false_alarm": 4.171668910018071,
+     "confusion": 0.8428796340978021
+    },
+    "recordings": 20,
+    "rtf_batch": 0.00473,
+    "rtfx_batch": 211.41,
+    "step_ms_batch": 62.977,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-ali-far-1.04.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.754,
+     "card_composition_feature_stage_allocated_peak_gib": 13.794,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.848,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-far-1.04/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting far-field input = array channel 0 (the card names no channel; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-far-1.04/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 10.837668176399163,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.848219871520996,
+     "rtfx": 379.4
+    }
+   },
+   "diff_A": {
+    "DER_percent": 0.020957098936140284,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": 0.03766817639916198,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.016711077463021695,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 1.04,
+    "chunk_len": 9,
+    "right_context": 4,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 1.04,
+    "lookahead_newest_frame_s": 0.32,
+    "compute_step_ms_single_stream_A": 9.499754998614662,
+    "compute_step_ms_single_stream_B": 11.531541007570922,
+    "rtf_single_stream_A": 0.01885903395906842,
+    "rtf_single_stream_B": 0.02145672837534786
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AliMeeting Test Far",
+   "channel": "ali-far",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 11.03,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ali-far-0.64",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 11.019717246483735,
+     "SCA_percent": 85.0,
+     "speaker_count_MAE": 0.15
+    },
+    "miss_fa_conf": {
+     "miss": 5.941687464267336,
+     "false_alarm": 4.183452696310243,
+     "confusion": 0.894577085906155
+    },
+    "recordings": 20,
+    "rtf_batch": 0.004432,
+    "rtfx_batch": 225.63,
+    "step_ms_batch": 39.283,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ali-far-0.64.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.778,
+     "card_composition_feature_stage_allocated_peak_gib": 13.817,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.848,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-far-0.64/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting far-field input = array channel 0 (the card names no channel; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-far-0.64/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 11.019717246483735,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.848219871520996,
+     "rtfx": 261.07
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-ali-far-0.64",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 11.038644301457468,
+     "SCA_percent": 90.0,
+     "speaker_count_MAE": 0.1
+    },
+    "miss_fa_conf": {
+     "miss": 5.925967059103257,
+     "false_alarm": 4.20717669083652,
+     "confusion": 0.9055005515176927
+    },
+    "recordings": 20,
+    "rtf_batch": 0.003949,
+    "rtfx_batch": 253.24,
+    "step_ms_batch": 35.017,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-ali-far-0.64.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.754,
+     "card_composition_feature_stage_allocated_peak_gib": 13.794,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.848,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-far-0.64/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting far-field input = array channel 0 (the card names no channel; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-far-0.64/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 11.038644301457468,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.848219871520996,
+     "rtfx": 256.55
+    }
+   },
+   "diff_A": {
+    "DER_percent": -0.01028275351626462,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": 0.008644301457469084,
+    "SCA_percent": 5.0,
+    "speaker_count_MAE": -0.04999999999999999
+   },
+   "ab_spread": {
+    "DER_percent": 0.018927054973733703,
+    "SCA_percent": 5.0,
+    "speaker_count_MAE": 0.04999999999999999
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.64,
+    "chunk_len": 6,
+    "right_context": 2,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.64,
+    "lookahead_newest_frame_s": 0.16,
+    "compute_step_ms_single_stream_A": 9.333038000477245,
+    "compute_step_ms_single_stream_B": 11.229408002691343,
+    "rtf_single_stream_A": 0.025034907527215964,
+    "rtf_single_stream_B": 0.028767656208925303
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AliMeeting Test Far",
+   "channel": "ali-far",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 11.6,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ali-far-0.32",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 11.639174206856087,
+     "SCA_percent": 85.0,
+     "speaker_count_MAE": 0.15
+    },
+    "miss_fa_conf": {
+     "miss": 6.292672231637974,
+     "false_alarm": 4.3124486577563985,
+     "confusion": 1.0340533174617144
+    },
+    "recordings": 20,
+    "rtf_batch": 0.007722,
+    "rtfx_batch": 129.5,
+    "step_ms_batch": 34.285,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ali-far-0.32.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.778,
+     "card_composition_feature_stage_allocated_peak_gib": 13.817,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.848,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-far-0.32/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting far-field input = array channel 0 (the card names no channel; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-far-0.32/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 11.639174206856087,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.848219871520996,
+     "rtfx": 133.5
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-ali-far-0.32",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 11.628068248978938,
+     "SCA_percent": 85.0,
+     "speaker_count_MAE": 0.15
+    },
+    "miss_fa_conf": {
+     "miss": 6.286780338491892,
+     "false_alarm": 4.317037034719702,
+     "confusion": 1.0242508757673472
+    },
+    "recordings": 20,
+    "rtf_batch": 0.013509,
+    "rtfx_batch": 74.02,
+    "step_ms_batch": 60.03,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-ali-far-0.32.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.754,
+     "card_composition_feature_stage_allocated_peak_gib": 13.794,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.848,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-far-0.32/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting far-field input = array channel 0 (the card names no channel; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-far-0.32/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 11.628068248978938,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.848219871520996,
+     "rtfx": 130.7
+    }
+   },
+   "diff_A": {
+    "DER_percent": 0.03917420685608697,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": 0.028068248978938115,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.011105957877148853,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.32,
+    "chunk_len": 3,
+    "right_context": 1,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.32,
+    "lookahead_newest_frame_s": 0.08,
+    "compute_step_ms_single_stream_A": 9.142624001469812,
+    "compute_step_ms_single_stream_B": 11.357837996911258,
+    "rtf_single_stream_A": 0.040473397063452834,
+    "rtf_single_stream_B": 0.04942278692777045
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AliMeeting Test Near",
+   "channel": "ali-near",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 6.4,
+    "SCA_percent": 90.0,
+    "speaker_count_MAE": 0.1
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ali-near-30.4",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 6.4100668990575205,
+     "SCA_percent": 95.0,
+     "speaker_count_MAE": 0.05
+    },
+    "miss_fa_conf": {
+     "miss": 3.272294884559264,
+     "false_alarm": 2.662092889084615,
+     "confusion": 0.4756791254136413
+    },
+    "recordings": 20,
+    "rtf_batch": 0.000184,
+    "rtfx_batch": 5432.67,
+    "step_ms_batch": 86.473,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ali-near-30.4.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.775,
+     "card_composition_feature_stage_allocated_peak_gib": 13.812,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.843,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-near-30.4/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting near = local sum of the near-field headsets (NVIDIA mix unpublished; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-near-30.4/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 6.4100668990575205,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.84293270111084,
+     "rtfx": 6510.95
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemotron-paperfaithful-20261202/trackb-cu12-ali-near-30.4",
+    "status": "MEASURED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 6.419843270428248,
+     "SCA_percent": 95.0,
+     "speaker_count_MAE": 0.05
+    },
+    "miss_fa_conf": {
+     "miss": 3.2750844091903777,
+     "false_alarm": 2.6638917414168297,
+     "confusion": 0.4808671198210418
+    },
+    "recordings": 20,
+    "rtf_batch": 0.000182,
+    "rtfx_batch": 5505.93,
+    "step_ms_batch": 85.926,
+    "profile_log": ".artifacts/outputs/nemotron-paperfaithful-20261202/trackb-cu12-ali-near-30.4.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.752,
+     "card_composition_feature_stage_allocated_peak_gib": 13.789,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.843,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-near-30.4/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting near = local sum of the near-field headsets (NVIDIA mix unpublished; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-near-30.4/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": null,
+     "identical_to_trackb_run": true,
+     "spy_representative": null,
+     "DER_percent": 6.419843270428248,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.84293270111084,
+     "rtfx": 6660.36
+    }
+   },
+   "diff_A": {
+    "DER_percent": 0.010066899057520118,
+    "SCA_percent": 5.0,
+    "speaker_count_MAE": -0.05
+   },
+   "diff_B": {
+    "DER_percent": 0.019843270428247628,
+    "SCA_percent": 5.0,
+    "speaker_count_MAE": -0.05
+   },
+   "ab_spread": {
+    "DER_percent": 0.00977637137072751,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 30.4,
+    "chunk_len": 340,
+    "right_context": 40,
+    "fifo_len": 40,
+    "spkcache_len": 264,
+    "spkcache_update_period": 300,
+    "lookahead_oldest_frame_s": 30.4,
+    "lookahead_newest_frame_s": 3.2,
+    "compute_step_ms_single_stream_A": 10.625445500409114,
+    "compute_step_ms_single_stream_B": 11.632989502686542,
+    "rtf_single_stream_A": 0.0030571532814083133,
+    "rtf_single_stream_B": 0.0032385527599712656
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AliMeeting Test Near",
+   "channel": "ali-near",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 6.59,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ali-near-1.04",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 6.580410393820908,
+     "SCA_percent": 85.0,
+     "speaker_count_MAE": 0.15
+    },
+    "miss_fa_conf": {
+     "miss": 3.3069423446970947,
+     "false_alarm": 2.678986458813215,
+     "confusion": 0.5944815903105992
+    },
+    "recordings": 20,
+    "rtf_batch": 0.004519,
+    "rtfx_batch": 221.28,
+    "step_ms_batch": 60.148,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ali-near-1.04.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.775,
+     "card_composition_feature_stage_allocated_peak_gib": 13.812,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.843,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-near-1.04/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting near = local sum of the near-field headsets (NVIDIA mix unpublished; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-near-1.04/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 6.580410393820908,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.84293270111084,
+     "rtfx": 390.02
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-ali-near-1.04",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 6.595844025424801,
+     "SCA_percent": 85.0,
+     "speaker_count_MAE": 0.15
+    },
+    "miss_fa_conf": {
+     "miss": 3.3223499059773447,
+     "false_alarm": 2.674710925733747,
+     "confusion": 0.5987831937137102
+    },
+    "recordings": 20,
+    "rtf_batch": 0.005569,
+    "rtfx_batch": 179.55,
+    "step_ms_batch": 74.081,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-ali-near-1.04.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.752,
+     "card_composition_feature_stage_allocated_peak_gib": 13.789,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.843,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-near-1.04/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting near = local sum of the near-field headsets (NVIDIA mix unpublished; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-near-1.04/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 6.595844025424801,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.84293270111084,
+     "rtfx": 381.53
+    }
+   },
+   "diff_A": {
+    "DER_percent": -0.00958960617909188,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": 0.005844025424801558,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.015433631603893438,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 1.04,
+    "chunk_len": 9,
+    "right_context": 4,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 1.04,
+    "lookahead_newest_frame_s": 0.32,
+    "compute_step_ms_single_stream_A": 9.499754998614662,
+    "compute_step_ms_single_stream_B": 11.531541007570922,
+    "rtf_single_stream_A": 0.01885903395906842,
+    "rtf_single_stream_B": 0.02145672837534786
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AliMeeting Test Near",
+   "channel": "ali-near",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 6.74,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ali-near-0.64",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 6.737536234491093,
+     "SCA_percent": 85.0,
+     "speaker_count_MAE": 0.15
+    },
+    "miss_fa_conf": {
+     "miss": 3.3905498726594874,
+     "false_alarm": 2.6885542675946903,
+     "confusion": 0.6584320942369154
+    },
+    "recordings": 20,
+    "rtf_batch": 0.008003,
+    "rtfx_batch": 124.96,
+    "step_ms_batch": 71.019,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ali-near-0.64.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.775,
+     "card_composition_feature_stage_allocated_peak_gib": 13.812,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.843,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-near-0.64/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting near = local sum of the near-field headsets (NVIDIA mix unpublished; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-near-0.64/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 6.737536234491093,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.84293270111084,
+     "rtfx": 263.2
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-ali-near-0.64",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 6.717279593010966,
+     "SCA_percent": 85.0,
+     "speaker_count_MAE": 0.15
+    },
+    "miss_fa_conf": {
+     "miss": 3.3899241848917647,
+     "false_alarm": 2.6749455586466424,
+     "confusion": 0.652409849472559
+    },
+    "recordings": 20,
+    "rtf_batch": 0.005542,
+    "rtfx_batch": 180.42,
+    "step_ms_batch": 49.147,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-ali-near-0.64.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.752,
+     "card_composition_feature_stage_allocated_peak_gib": 13.789,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.843,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-near-0.64/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting near = local sum of the near-field headsets (NVIDIA mix unpublished; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-near-0.64/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 6.717279593010966,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.84293270111084,
+     "rtfx": 258.07
+    }
+   },
+   "diff_A": {
+    "DER_percent": -0.0024637655089074784,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": -0.022720406989034103,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.020256641480126625,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.64,
+    "chunk_len": 6,
+    "right_context": 2,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.64,
+    "lookahead_newest_frame_s": 0.16,
+    "compute_step_ms_single_stream_A": 9.333038000477245,
+    "compute_step_ms_single_stream_B": 11.229408002691343,
+    "rtf_single_stream_A": 0.025034907527215964,
+    "rtf_single_stream_B": 0.028767656208925303
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "AliMeeting Test Near",
+   "channel": "ali-near",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 7.19,
+    "SCA_percent": 80.0,
+    "speaker_count_MAE": 0.2
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-official-cu13-ali-near-0.32",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 7.208522701646778,
+     "SCA_percent": 80.0,
+     "speaker_count_MAE": 0.2
+    },
+    "miss_fa_conf": {
+     "miss": 3.6295365296071336,
+     "false_alarm": 2.745413643486777,
+     "confusion": 0.8335725285528698
+    },
+    "recordings": 20,
+    "rtf_batch": 0.014618,
+    "rtfx_batch": 68.41,
+    "step_ms_batch": 64.924,
+    "profile_log": ".artifacts/logs/nemo-official-cu13-ali-near-0.32.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.775,
+     "card_composition_feature_stage_allocated_peak_gib": 13.812,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.843,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-near-0.32/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting near = local sum of the near-field headsets (NVIDIA mix unpublished; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu13-ali-near-0.32/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 7.208522701646778,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.84293270111084,
+     "rtfx": 134.25
+    }
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-official-cu12-ali-near-0.32",
+    "status": "REUSED",
+    "route": "official script with max_batch_dur=3000; its features are bitwise equal to the card default (36000) batch composition on the whole condition (compatibility-patch check), so this run is the card-default output",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 7.212746094078925,
+     "SCA_percent": 80.0,
+     "speaker_count_MAE": 0.2
+    },
+    "miss_fa_conf": {
+     "miss": 3.6332385155661804,
+     "false_alarm": 2.7683033876560827,
+     "confusion": 0.8112041908566613
+    },
+    "recordings": 20,
+    "rtf_batch": 0.011057,
+    "rtfx_batch": 90.44,
+    "step_ms_batch": 49.094,
+    "profile_log": ".artifacts/logs/nemo-official-cu12-ali-near-0.32.log",
+    "vram": {
+     "route_3000_feature_stage_allocated_peak_gib": 4.752,
+     "card_composition_feature_stage_allocated_peak_gib": 13.789,
+     "whole_run_allocated_peak_gib_3000_route": null,
+     "source": "check evidence (feature stage) and evidence/inputs/nemotron-card-control-default-cu13-sdm-30.4.json (whole run, AMI SDM 30.4 A)",
+     "card_composition_whole_run_allocated_peak_gib": 13.843,
+     "card_composition_whole_run_source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-near-0.32/memory.json"
+    },
+    "deviations": [
+     "max_batch_dur=3000 instead of the card default 36000 (feature extraction split only)",
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "AliMeeting near = local sum of the near-field headsets (NVIDIA mix unpublished; judgment-dependent)"
+    ],
+    "card_lean_end_to_end": {
+     "record": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-lean-cu12-ali-near-0.32/record.json",
+     "completed": true,
+     "tool_passed_flag": false,
+     "tool_flag_note": "False only because lean-spy.json was overwritten with zero counters by a torch._inductor compile-worker child (diagnosed 05:49, PROTOCOL note); memory.json (main process only) shows the patched path footprint",
+     "identical_to_stored": true,
+     "identical_to_trackb_run": null,
+     "spy_representative": null,
+     "DER_percent": 7.212746094078925,
+     "fft_input_shapes": [],
+     "patched_code_ran": false,
+     "allocated_peak_gib": 13.84293270111084,
+     "rtfx": 131.31
+    }
+   },
+   "diff_A": {
+    "DER_percent": 0.01852270164677794,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "diff_B": {
+    "DER_percent": 0.022746094078924806,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "ab_spread": {
+    "DER_percent": 0.004223392432146866,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.32,
+    "chunk_len": 3,
+    "right_context": 1,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.32,
+    "lookahead_newest_frame_s": 0.08,
+    "compute_step_ms_single_stream_A": 9.142624001469812,
+    "compute_step_ms_single_stream_B": 11.357837996911258,
+    "rtf_single_stream_A": 0.040473397063452834,
+    "rtf_single_stream_B": 0.04942278692777045
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "NOTSOFAR1 SC",
+   "channel": "nsf-sc",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 11.0,
+    "SCA_percent": 78.12,
+    "speaker_count_MAE": 0.2188,
+    "DER_3_4_spk_percent": 7.94,
+    "DER_5_7_spk_percent": 13.21
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-30.4",
+    "status": "REUSED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 10.994349605722029,
+     "SCA_percent": 80.625,
+     "speaker_count_MAE": 0.19375,
+     "DER_3_4_spk_percent": 7.867729769119249,
+     "DER_5_7_spk_percent": 13.2628864661932
+    },
+    "miss_fa_conf": {
+     "miss": 6.017828897435192,
+     "false_alarm": 2.7273219395206367,
+     "confusion": 2.2491987687662003
+    },
+    "recordings": 160,
+    "rtf_batch": 0.000148,
+    "rtfx_batch": 6779.58,
+    "step_ms_batch": 112.64,
+    "profile_log": ".artifacts/logs/nemo-card-card-default-cu13-nsf-sc-30.4.log",
+    "vram": {
+     "allocated_peak_gib": 9.068,
+     "reserved_peak_gib": 9.756,
+     "source": ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-30.4/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ]
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-30.4",
+    "status": "REUSED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 10.95626515009874,
+     "SCA_percent": 79.375,
+     "speaker_count_MAE": 0.20625,
+     "DER_3_4_spk_percent": 7.907184440559334,
+     "DER_5_7_spk_percent": 13.168543054552053
+    },
+    "miss_fa_conf": {
+     "miss": 6.002283891800545,
+     "false_alarm": 2.7157296765986447,
+     "confusion": 2.2382515816995503
+    },
+    "recordings": 160,
+    "rtf_batch": 0.000141,
+    "rtfx_batch": 7069.18,
+    "step_ms_batch": 108.318,
+    "profile_log": ".artifacts/logs/nemo-card-card-default-cu12-nsf-sc-30.4.log",
+    "vram": {
+     "allocated_peak_gib": 9.068,
+     "reserved_peak_gib": 9.756,
+     "source": ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-30.4/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ]
+   },
+   "diff_A": {
+    "DER_percent": -0.005650394277971316,
+    "SCA_percent": 2.5049999999999955,
+    "speaker_count_MAE": -0.02504999999999999,
+    "DER_3_4_spk_percent": -0.07227023088075146,
+    "DER_5_7_spk_percent": 0.0528864661931987
+   },
+   "diff_B": {
+    "DER_percent": -0.04373484990125931,
+    "SCA_percent": 1.2549999999999955,
+    "speaker_count_MAE": -0.012550000000000006,
+    "DER_3_4_spk_percent": -0.0328155594406665,
+    "DER_5_7_spk_percent": -0.041456945447947646
+   },
+   "ab_spread": {
+    "DER_percent": 0.038084455623287994,
+    "SCA_percent": 1.25,
+    "speaker_count_MAE": 0.012499999999999983,
+    "DER_3_4_spk_percent": 0.039454671440084965,
+    "DER_5_7_spk_percent": 0.09434341164114635
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 30.4,
+    "chunk_len": 340,
+    "right_context": 40,
+    "fifo_len": 40,
+    "spkcache_len": 264,
+    "spkcache_update_period": 300,
+    "lookahead_oldest_frame_s": 30.4,
+    "lookahead_newest_frame_s": 3.2,
+    "compute_step_ms_single_stream_A": 10.625445500409114,
+    "compute_step_ms_single_stream_B": 11.632989502686542,
+    "rtf_single_stream_A": 0.0030571532814083133,
+    "rtf_single_stream_B": 0.0032385527599712656
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ],
+    "DER_3_4_spk_percent": [
+     true,
+     true
+    ],
+    "DER_5_7_spk_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "NOTSOFAR1 SC",
+   "channel": "nsf-sc",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 12.77,
+    "SCA_percent": 60.62,
+    "speaker_count_MAE": 0.4062,
+    "DER_3_4_spk_percent": 8.96,
+    "DER_5_7_spk_percent": 15.44
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-1.04",
+    "status": "REUSED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 12.89479303586101,
+     "SCA_percent": 61.875,
+     "speaker_count_MAE": 0.39375,
+     "DER_3_4_spk_percent": 8.934571504095967,
+     "DER_5_7_spk_percent": 15.768154362130247
+    },
+    "miss_fa_conf": {
+     "miss": 6.692277010795506,
+     "false_alarm": 2.6578462413060975,
+     "confusion": 3.544669783759407
+    },
+    "recordings": 160,
+    "rtf_batch": 0.002368,
+    "rtfx_batch": 422.37,
+    "step_ms_batch": 52.931,
+    "profile_log": ".artifacts/logs/nemo-card-card-default-cu13-nsf-sc-1.04.log",
+    "vram": {
+     "allocated_peak_gib": 9.068,
+     "reserved_peak_gib": 9.756,
+     "source": ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-1.04/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ]
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-1.04",
+    "status": "REUSED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 12.74807134074625,
+     "SCA_percent": 60.625,
+     "speaker_count_MAE": 0.4125,
+     "DER_3_4_spk_percent": 8.96445081683403,
+     "DER_5_7_spk_percent": 15.493298798221957
+    },
+    "miss_fa_conf": {
+     "miss": 6.665783348673123,
+     "false_alarm": 2.6508371027412814,
+     "confusion": 3.431450889331848
+    },
+    "recordings": 160,
+    "rtf_batch": 0.002438,
+    "rtfx_batch": 410.25,
+    "step_ms_batch": 54.539,
+    "profile_log": ".artifacts/logs/nemo-card-card-default-cu12-nsf-sc-1.04.log",
+    "vram": {
+     "allocated_peak_gib": 9.068,
+     "reserved_peak_gib": 9.756,
+     "source": ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-1.04/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ]
+   },
+   "diff_A": {
+    "DER_percent": 0.12479303586101054,
+    "SCA_percent": 1.2550000000000026,
+    "speaker_count_MAE": -0.012450000000000017,
+    "DER_3_4_spk_percent": -0.025428495904034065,
+    "DER_5_7_spk_percent": 0.3281543621302472
+   },
+   "diff_B": {
+    "DER_percent": -0.021928659253749316,
+    "SCA_percent": 0.005000000000002558,
+    "speaker_count_MAE": 0.006299999999999972,
+    "DER_3_4_spk_percent": 0.0044508168340282594,
+    "DER_5_7_spk_percent": 0.05329879822195771
+   },
+   "ab_spread": {
+    "DER_percent": 0.14672169511475985,
+    "SCA_percent": 1.25,
+    "speaker_count_MAE": 0.01874999999999999,
+    "DER_3_4_spk_percent": 0.029879312738062325,
+    "DER_5_7_spk_percent": 0.27485556390828947
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 1.04,
+    "chunk_len": 9,
+    "right_context": 4,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 1.04,
+    "lookahead_newest_frame_s": 0.32,
+    "compute_step_ms_single_stream_A": 9.499754998614662,
+    "compute_step_ms_single_stream_B": 11.531541007570922,
+    "rtf_single_stream_A": 0.01885903395906842,
+    "rtf_single_stream_B": 0.02145672837534786
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     false,
+     true
+    ],
+    "DER_3_4_spk_percent": [
+     true,
+     true
+    ],
+    "DER_5_7_spk_percent": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "NOTSOFAR1 SC",
+   "channel": "nsf-sc",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 13.35,
+    "SCA_percent": 55.0,
+    "speaker_count_MAE": 0.4625,
+    "DER_3_4_spk_percent": 9.47,
+    "DER_5_7_spk_percent": 16.16
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-0.64",
+    "status": "REUSED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 13.3204402409075,
+     "SCA_percent": 56.25,
+     "speaker_count_MAE": 0.45625,
+     "DER_3_4_spk_percent": 9.426164828407495,
+     "DER_5_7_spk_percent": 16.145953984107482
+    },
+    "miss_fa_conf": {
+     "miss": 6.921095261804713,
+     "false_alarm": 2.6712326673701576,
+     "confusion": 3.7281123117326302
+    },
+    "recordings": 160,
+    "rtf_batch": 0.003507,
+    "rtfx_batch": 285.11,
+    "step_ms_batch": 52.353,
+    "profile_log": ".artifacts/logs/nemo-card-card-default-cu13-nsf-sc-0.64.log",
+    "vram": {
+     "allocated_peak_gib": 9.068,
+     "reserved_peak_gib": 9.756,
+     "source": ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-0.64/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ]
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-0.64",
+    "status": "REUSED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 13.293623306146914,
+     "SCA_percent": 55.0,
+     "speaker_count_MAE": 0.4625,
+     "DER_3_4_spk_percent": 9.492318675206509,
+     "DER_5_7_spk_percent": 16.051681568368465
+    },
+    "miss_fa_conf": {
+     "miss": 6.923725525542874,
+     "false_alarm": 2.6740245674274186,
+     "confusion": 3.6958732131766197
+    },
+    "recordings": 160,
+    "rtf_batch": 0.003579,
+    "rtfx_batch": 279.41,
+    "step_ms_batch": 53.443,
+    "profile_log": ".artifacts/logs/nemo-card-card-default-cu12-nsf-sc-0.64.log",
+    "vram": {
+     "allocated_peak_gib": 9.068,
+     "reserved_peak_gib": 9.756,
+     "source": ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-0.64/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ]
+   },
+   "diff_A": {
+    "DER_percent": -0.02955975909249986,
+    "SCA_percent": 1.25,
+    "speaker_count_MAE": -0.006250000000000033,
+    "DER_3_4_spk_percent": -0.04383517159250516,
+    "DER_5_7_spk_percent": -0.014046015892517971
+   },
+   "diff_B": {
+    "DER_percent": -0.05637669385308541,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0,
+    "DER_3_4_spk_percent": 0.022318675206507876,
+    "DER_5_7_spk_percent": -0.10831843163153465
+   },
+   "ab_spread": {
+    "DER_percent": 0.026816934760585553,
+    "SCA_percent": 1.25,
+    "speaker_count_MAE": 0.006250000000000033,
+    "DER_3_4_spk_percent": 0.06615384679901304,
+    "DER_5_7_spk_percent": 0.09427241573901668
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.64,
+    "chunk_len": 6,
+    "right_context": 2,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.64,
+    "lookahead_newest_frame_s": 0.16,
+    "compute_step_ms_single_stream_A": 9.333038000477245,
+    "compute_step_ms_single_stream_B": 11.229408002691343,
+    "rtf_single_stream_A": 0.025034907527215964,
+    "rtf_single_stream_B": 0.028767656208925303
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ],
+    "DER_3_4_spk_percent": [
+     true,
+     true
+    ],
+    "DER_5_7_spk_percent": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "dataset": "NOTSOFAR1 SC",
+   "channel": "nsf-sc",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 14.53,
+    "SCA_percent": 55.0,
+    "speaker_count_MAE": 0.4625,
+    "DER_3_4_spk_percent": 10.28,
+    "DER_5_7_spk_percent": 17.61
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-0.32",
+    "status": "REUSED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 14.406268950021673,
+     "SCA_percent": 53.125,
+     "speaker_count_MAE": 0.475,
+     "DER_3_4_spk_percent": 10.27693894373871,
+     "DER_5_7_spk_percent": 17.402327894776786
+    },
+    "miss_fa_conf": {
+     "miss": 7.5033386716421875,
+     "false_alarm": 2.731978534931939,
+     "confusion": 4.170951743447546
+    },
+    "recordings": 160,
+    "rtf_batch": 0.006946,
+    "rtfx_batch": 143.96,
+    "step_ms_batch": 51.934,
+    "profile_log": ".artifacts/logs/nemo-card-card-default-cu13-nsf-sc-0.32.log",
+    "vram": {
+     "allocated_peak_gib": 9.068,
+     "reserved_peak_gib": 9.756,
+     "source": ".artifacts/outputs/nemo-card-card-default-cu13-nsf-sc-0.32/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ]
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-0.32",
+    "status": "REUSED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 14.377219964636343,
+     "SCA_percent": 55.625,
+     "speaker_count_MAE": 0.45625,
+     "DER_3_4_spk_percent": 10.225078241863516,
+     "DER_5_7_spk_percent": 17.38983008043634
+    },
+    "miss_fa_conf": {
+     "miss": 7.508584504907678,
+     "false_alarm": 2.7174753488449785,
+     "confusion": 4.151160110883686
+    },
+    "recordings": 160,
+    "rtf_batch": 0.00705,
+    "rtfx_batch": 141.85,
+    "step_ms_batch": 52.713,
+    "profile_log": ".artifacts/logs/nemo-card-card-default-cu12-nsf-sc-0.32.log",
+    "vram": {
+     "allocated_peak_gib": 9.068,
+     "reserved_peak_gib": 9.756,
+     "source": ".artifacts/outputs/nemo-card-card-default-cu12-nsf-sc-0.32/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129"
+    ]
+   },
+   "diff_A": {
+    "DER_percent": -0.12373104997832662,
+    "SCA_percent": -1.875,
+    "speaker_count_MAE": 0.012499999999999956,
+    "DER_3_4_spk_percent": -0.0030610562612896075,
+    "DER_5_7_spk_percent": -0.20767210522321378
+   },
+   "diff_B": {
+    "DER_percent": -0.1527800353636568,
+    "SCA_percent": 0.625,
+    "speaker_count_MAE": -0.006250000000000033,
+    "DER_3_4_spk_percent": -0.05492175813648359,
+    "DER_5_7_spk_percent": -0.22016991956365928
+   },
+   "ab_spread": {
+    "DER_percent": 0.029048985385330184,
+    "SCA_percent": 2.5,
+    "speaker_count_MAE": 0.01874999999999999,
+    "DER_3_4_spk_percent": 0.05186070187519398,
+    "DER_5_7_spk_percent": 0.012497814340445501
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.32,
+    "chunk_len": 3,
+    "right_context": 1,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.32,
+    "lookahead_newest_frame_s": 0.08,
+    "compute_step_ms_single_stream_A": 9.142624001469812,
+    "compute_step_ms_single_stream_B": 11.357837996911258,
+    "rtf_single_stream_A": 0.040473397063452834,
+    "rtf_single_stream_B": 0.04942278692777045
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     false,
+     false
+    ],
+    "DER_3_4_spk_percent": [
+     true,
+     true
+    ],
+    "DER_5_7_spk_percent": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "dataset": "NOTSOFAR1 MHM",
+   "channel": "nsf-mhm",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 6.77,
+    "SCA_percent": 93.75,
+    "speaker_count_MAE": 0.0625,
+    "DER_3_4_spk_percent": 5.25,
+    "DER_5_7_spk_percent": 7.86
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-30.4",
+    "status": "MEASURED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 6.757332690393049,
+     "SCA_percent": 93.75,
+     "speaker_count_MAE": 0.0625,
+     "DER_3_4_spk_percent": 5.1956455462211,
+     "DER_5_7_spk_percent": 7.890423707600756
+    },
+    "miss_fa_conf": {
+     "miss": 3.5734469262444244,
+     "false_alarm": 2.224618292893591,
+     "confusion": 0.9592674712550342
+    },
+    "recordings": 160,
+    "rtf_batch": 0.000155,
+    "rtfx_batch": 6439.39,
+    "step_ms_batch": 119.247,
+    "profile_log": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-30.4/inference.log",
+    "vram": {
+     "allocated_peak_gib": 9.061,
+     "reserved_peak_gib": 9.385,
+     "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-30.4/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "NOTSOFAR-1 MHM = local mix of the close-talk headsets (NVIDIA mix manifest unpublished; input definition unverified)"
+    ]
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-30.4",
+    "status": "MEASURED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 6.748898213377936,
+     "SCA_percent": 93.75,
+     "speaker_count_MAE": 0.0625,
+     "DER_3_4_spk_percent": 5.216403805597006,
+     "DER_5_7_spk_percent": 7.860808274146434
+    },
+    "miss_fa_conf": {
+     "miss": 3.558811492260013,
+     "false_alarm": 2.233787480450085,
+     "confusion": 0.9562992406678378
+    },
+    "recordings": 160,
+    "rtf_batch": 0.000146,
+    "rtfx_batch": 6868.41,
+    "step_ms_batch": 110.383,
+    "profile_log": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-30.4/inference.log",
+    "vram": {
+     "allocated_peak_gib": 9.061,
+     "reserved_peak_gib": 9.385,
+     "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-30.4/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "NOTSOFAR-1 MHM = local mix of the close-talk headsets (NVIDIA mix manifest unpublished; input definition unverified)"
+    ]
+   },
+   "diff_A": {
+    "DER_percent": -0.012667309606950283,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0,
+    "DER_3_4_spk_percent": -0.0543544537788998,
+    "DER_5_7_spk_percent": 0.030423707600755634
+   },
+   "diff_B": {
+    "DER_percent": -0.0211017866220633,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0,
+    "DER_3_4_spk_percent": -0.03359619440299433,
+    "DER_5_7_spk_percent": 0.0008082741464336962
+   },
+   "ab_spread": {
+    "DER_percent": 0.008434477015113018,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0,
+    "DER_3_4_spk_percent": 0.020758259375905475,
+    "DER_5_7_spk_percent": 0.029615433454321938
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 30.4,
+    "chunk_len": 340,
+    "right_context": 40,
+    "fifo_len": 40,
+    "spkcache_len": 264,
+    "spkcache_update_period": 300,
+    "lookahead_oldest_frame_s": 30.4,
+    "lookahead_newest_frame_s": 3.2,
+    "compute_step_ms_single_stream_A": 10.625445500409114,
+    "compute_step_ms_single_stream_B": 11.632989502686542,
+    "rtf_single_stream_A": 0.0030571532814083133,
+    "rtf_single_stream_B": 0.0032385527599712656
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ],
+    "DER_3_4_spk_percent": [
+     true,
+     true
+    ],
+    "DER_5_7_spk_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "NOTSOFAR1 MHM",
+   "channel": "nsf-mhm",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 7.7,
+    "SCA_percent": 79.37,
+    "speaker_count_MAE": 0.2062,
+    "DER_3_4_spk_percent": 5.85,
+    "DER_5_7_spk_percent": 9.02
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-1.04",
+    "status": "MEASURED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 7.789571612618534,
+     "SCA_percent": 77.5,
+     "speaker_count_MAE": 0.225,
+     "DER_3_4_spk_percent": 5.879130456783751,
+     "DER_5_7_spk_percent": 9.175703092703221
+    },
+    "miss_fa_conf": {
+     "miss": 3.8826718989029043,
+     "false_alarm": 2.234198918353262,
+     "confusion": 1.6727007953623678
+    },
+    "recordings": 160,
+    "rtf_batch": 0.002406,
+    "rtfx_batch": 415.58,
+    "step_ms_batch": 53.821,
+    "profile_log": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-1.04/inference.log",
+    "vram": {
+     "allocated_peak_gib": 9.061,
+     "reserved_peak_gib": 9.385,
+     "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-1.04/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "NOTSOFAR-1 MHM = local mix of the close-talk headsets (NVIDIA mix manifest unpublished; input definition unverified)"
+    ]
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-1.04",
+    "status": "MEASURED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 7.757097406689279,
+     "SCA_percent": 78.75,
+     "speaker_count_MAE": 0.2125,
+     "DER_3_4_spk_percent": 5.860329205025764,
+     "DER_5_7_spk_percent": 9.133308396867923
+    },
+    "miss_fa_conf": {
+     "miss": 3.8976893823688274,
+     "false_alarm": 2.2311131340794472,
+     "confusion": 1.6282948902410035
+    },
+    "recordings": 160,
+    "rtf_batch": 0.002445,
+    "rtfx_batch": 408.93,
+    "step_ms_batch": 54.699,
+    "profile_log": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-1.04/inference.log",
+    "vram": {
+     "allocated_peak_gib": 9.061,
+     "reserved_peak_gib": 9.385,
+     "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-1.04/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "NOTSOFAR-1 MHM = local mix of the close-talk headsets (NVIDIA mix manifest unpublished; input definition unverified)"
+    ]
+   },
+   "diff_A": {
+    "DER_percent": 0.08957161261853397,
+    "SCA_percent": -1.8700000000000045,
+    "speaker_count_MAE": 0.01880000000000001,
+    "DER_3_4_spk_percent": 0.02913045678375159,
+    "DER_5_7_spk_percent": 0.1557030927032219
+   },
+   "diff_B": {
+    "DER_percent": 0.05709740668927843,
+    "SCA_percent": -0.6200000000000045,
+    "speaker_count_MAE": 0.0063,
+    "DER_3_4_spk_percent": 0.010329205025763954,
+    "DER_5_7_spk_percent": 0.11330839686792338
+   },
+   "ab_spread": {
+    "DER_percent": 0.03247420592925554,
+    "SCA_percent": 1.25,
+    "speaker_count_MAE": 0.012500000000000011,
+    "DER_3_4_spk_percent": 0.018801251757987636,
+    "DER_5_7_spk_percent": 0.042394695835298535
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 1.04,
+    "chunk_len": 9,
+    "right_context": 4,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 1.04,
+    "lookahead_newest_frame_s": 0.32,
+    "compute_step_ms_single_stream_A": 9.499754998614662,
+    "compute_step_ms_single_stream_B": 11.531541007570922,
+    "rtf_single_stream_A": 0.01885903395906842,
+    "rtf_single_stream_B": 0.02145672837534786
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ],
+    "DER_3_4_spk_percent": [
+     true,
+     true
+    ],
+    "DER_5_7_spk_percent": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "dataset": "NOTSOFAR1 MHM",
+   "channel": "nsf-mhm",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 7.99,
+    "SCA_percent": 79.37,
+    "speaker_count_MAE": 0.2062,
+    "DER_3_4_spk_percent": 6.07,
+    "DER_5_7_spk_percent": 9.39
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-0.64",
+    "status": "MEASURED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 8.026794952221204,
+     "SCA_percent": 80.0,
+     "speaker_count_MAE": 0.2,
+     "DER_3_4_spk_percent": 6.04687396689218,
+     "DER_5_7_spk_percent": 9.463337918992476
+    },
+    "miss_fa_conf": {
+     "miss": 4.04730583701665,
+     "false_alarm": 2.2415460237671225,
+     "confusion": 1.7379430914374303
+    },
+    "recordings": 160,
+    "rtf_batch": 0.003571,
+    "rtfx_batch": 280.0,
+    "step_ms_batch": 53.302,
+    "profile_log": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-0.64/inference.log",
+    "vram": {
+     "allocated_peak_gib": 9.061,
+     "reserved_peak_gib": 9.385,
+     "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-0.64/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "NOTSOFAR-1 MHM = local mix of the close-talk headsets (NVIDIA mix manifest unpublished; input definition unverified)"
+    ]
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-0.64",
+    "status": "MEASURED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 7.98656220297491,
+     "SCA_percent": 80.0,
+     "speaker_count_MAE": 0.2,
+     "DER_3_4_spk_percent": 6.080632348301509,
+     "DER_5_7_spk_percent": 9.369420482764042
+    },
+    "miss_fa_conf": {
+     "miss": 4.0461009117287725,
+     "false_alarm": 2.2385484047582684,
+     "confusion": 1.701912886487869
+    },
+    "recordings": 160,
+    "rtf_batch": 0.003619,
+    "rtfx_batch": 276.32,
+    "step_ms_batch": 54.031,
+    "profile_log": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-0.64/inference.log",
+    "vram": {
+     "allocated_peak_gib": 9.061,
+     "reserved_peak_gib": 9.385,
+     "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-0.64/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "NOTSOFAR-1 MHM = local mix of the close-talk headsets (NVIDIA mix manifest unpublished; input definition unverified)"
+    ]
+   },
+   "diff_A": {
+    "DER_percent": 0.03679495222120366,
+    "SCA_percent": 0.6299999999999955,
+    "speaker_count_MAE": -0.006199999999999983,
+    "DER_3_4_spk_percent": -0.02312603310782002,
+    "DER_5_7_spk_percent": 0.07333791899247544
+   },
+   "diff_B": {
+    "DER_percent": -0.0034377970250902834,
+    "SCA_percent": 0.6299999999999955,
+    "speaker_count_MAE": -0.006199999999999983,
+    "DER_3_4_spk_percent": 0.01063234830150872,
+    "DER_5_7_spk_percent": -0.020579517235958633
+   },
+   "ab_spread": {
+    "DER_percent": 0.04023274924629394,
+    "SCA_percent": 0.0,
+    "speaker_count_MAE": 0.0,
+    "DER_3_4_spk_percent": 0.03375838140932874,
+    "DER_5_7_spk_percent": 0.09391743622843407
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.64,
+    "chunk_len": 6,
+    "right_context": 2,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.64,
+    "lookahead_newest_frame_s": 0.16,
+    "compute_step_ms_single_stream_A": 9.333038000477245,
+    "compute_step_ms_single_stream_B": 11.229408002691343,
+    "rtf_single_stream_A": 0.025034907527215964,
+    "rtf_single_stream_B": 0.028767656208925303
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ],
+    "DER_3_4_spk_percent": [
+     true,
+     true
+    ],
+    "DER_5_7_spk_percent": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "dataset": "NOTSOFAR1 MHM",
+   "channel": "nsf-mhm",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 8.65,
+    "SCA_percent": 74.38,
+    "speaker_count_MAE": 0.2687,
+    "DER_3_4_spk_percent": 6.57,
+    "DER_5_7_spk_percent": 10.16
+   },
+   "A": {
+    "stack": "cu13",
+    "run": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-0.32",
+    "status": "MEASURED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 8.574624520300153,
+     "SCA_percent": 76.25,
+     "speaker_count_MAE": 0.25,
+     "DER_3_4_spk_percent": 6.571981046660791,
+     "DER_5_7_spk_percent": 10.02765391810158
+    },
+    "miss_fa_conf": {
+     "miss": 4.385684123957322,
+     "false_alarm": 2.2833363593611535,
+     "confusion": 1.9056040369816765
+    },
+    "recordings": 160,
+    "rtf_batch": 0.006918,
+    "rtfx_batch": 144.56,
+    "step_ms_batch": 51.71,
+    "profile_log": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-0.32/inference.log",
+    "vram": {
+     "allocated_peak_gib": 9.061,
+     "reserved_peak_gib": 9.385,
+     "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-0.32/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "NOTSOFAR-1 MHM = local mix of the close-talk headsets (NVIDIA mix manifest unpublished; input definition unverified)"
+    ]
+   },
+   "B": {
+    "stack": "cu12",
+    "run": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-0.32",
+    "status": "MEASURED",
+    "route": "card literal command (max_batch_dur default 36000), official code unmodified",
+    "track": "PAPER_FAITHFUL",
+    "metrics": {
+     "DER_percent": 8.68462538255645,
+     "SCA_percent": 77.5,
+     "speaker_count_MAE": 0.2375,
+     "DER_3_4_spk_percent": 6.609933015822827,
+     "DER_5_7_spk_percent": 10.189930265796512
+    },
+    "miss_fa_conf": {
+     "miss": 4.404022499070315,
+     "false_alarm": 2.2935047532539334,
+     "confusion": 1.987098130232201
+    },
+    "recordings": 160,
+    "rtf_batch": 0.007095,
+    "rtfx_batch": 140.94,
+    "step_ms_batch": 53.048,
+    "profile_log": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-0.32/inference.log",
+    "vram": {
+     "allocated_peak_gib": 9.061,
+     "reserved_peak_gib": 9.385,
+     "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-0.32/memory.json"
+    },
+    "deviations": [
+     "chunk_left_context=0 and ignore_overlap=false passed explicitly (script defaults; needed for the tensor export)",
+     "model_path=<local .nemo> instead of pretrained_name; output-only arguments added",
+     "RTX 5080 16 GB (card: RTX PRO 5000); stacks A cu13 torch 2.12.0+cu132 / B cu12 torch 2.11.0+cu129",
+     "NOTSOFAR-1 MHM = local mix of the close-talk headsets (NVIDIA mix manifest unpublished; input definition unverified)"
+    ]
+   },
+   "diff_A": {
+    "DER_percent": -0.07537547969984715,
+    "SCA_percent": 1.8700000000000045,
+    "speaker_count_MAE": -0.018699999999999994,
+    "DER_3_4_spk_percent": 0.0019810466607905752,
+    "DER_5_7_spk_percent": -0.13234608189842056
+   },
+   "diff_B": {
+    "DER_percent": 0.03462538255644887,
+    "SCA_percent": 3.1200000000000045,
+    "speaker_count_MAE": -0.031200000000000006,
+    "DER_3_4_spk_percent": 0.039933015822827045,
+    "DER_5_7_spk_percent": 0.029930265796512145
+   },
+   "ab_spread": {
+    "DER_percent": 0.11000086225629602,
+    "SCA_percent": 1.25,
+    "speaker_count_MAE": 0.012500000000000011,
+    "DER_3_4_spk_percent": 0.03795196916203647,
+    "DER_5_7_spk_percent": 0.1622763476949327
+   },
+   "latency_and_compute": {
+    "algorithmic_input_buffer_s": 0.32,
+    "chunk_len": 3,
+    "right_context": 1,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222,
+    "lookahead_oldest_frame_s": 0.32,
+    "lookahead_newest_frame_s": 0.08,
+    "compute_step_ms_single_stream_A": 9.142624001469812,
+    "compute_step_ms_single_stream_B": 11.357837996911258,
+    "rtf_single_stream_A": 0.040473397063452834,
+    "rtf_single_stream_B": 0.04942278692777045
+   },
+   "track": "PAPER_FAITHFUL",
+   "within_0.10_A_B": {
+    "DER_percent": [
+     true,
+     true
+    ],
+    "DER_3_4_spk_percent": [
+     true,
+     true
+    ],
+    "DER_5_7_spk_percent": [
+     false,
+     true
+    ]
+   }
+  }
+ ],
+ "lean_frontend_checks": {
+  "cu13:nsf-sc": {
+   "status": "done",
+   "evidence": ".artifacts/outputs/nemotron-paperfaithful-20261202/check-cu13-nsf-sc/evidence.json",
+   "recordings": 160,
+   "patch_valid": true,
+   "lean_3000_equals_official_3000": true,
+   "lean_card_equals_official_card": true,
+   "lean_card_equals_stored_official_card": null,
+   "lean_card_equals_official_3000": true,
+   "official_card_equals_official_3000": true,
+   "official_3000_equals_stored_3000": true,
+   "lean_phases_ran_patched_code": true,
+   "official_phases_ran_official_code": true,
+   "any_oom": false,
+   "lean_card_peak_allocated_gib": 6.081,
+   "official_3000_peak_allocated_gib": 2.98,
+   "card_sub_batches": [
+    [
+     [
+      0,
+      32
+     ]
+    ],
+    [
+     [
+      0,
+      32
+     ]
+    ],
+    [
+     [
+      0,
+      32
+     ]
+    ],
+    [
+     [
+      0,
+      32
+     ]
+    ],
+    [
+     [
+      0,
+      32
+     ]
+    ]
+   ],
+   "lean_card_fft_shapes": [
+    [
+     32,
+     47938,
+     512
+    ],
+    [
+     32,
+     36591,
+     512
+    ],
+    [
+     32,
+     36016,
+     512
+    ],
+    [
+     32,
+     35910,
+     512
+    ],
+    [
+     32,
+     35814,
+     512
+    ]
+   ],
+   "monitor": {
+    "exit_code": 0,
+    "wall_s": 23.2,
+    "stopped_by_guard": null,
+    "host_min_available_gib": 24.08,
+    "gpu_used_max_mib": 10034
+   }
+  },
+  "cu13:sdm": {
+   "status": "done",
+   "evidence": ".artifacts/outputs/nemotron-paperfaithful-20261202/check-cu13-sdm/evidence.json",
+   "recordings": 16,
+   "patch_valid": true,
+   "lean_3000_equals_official_3000": true,
+   "lean_card_equals_official_card": null,
+   "lean_card_equals_stored_official_card": null,
+   "lean_card_equals_official_3000": true,
+   "official_card_equals_official_3000": null,
+   "official_3000_equals_stored_3000": true,
+   "lean_phases_ran_patched_code": true,
+   "official_phases_ran_official_code": true,
+   "any_oom": false,
+   "lean_card_peak_allocated_gib": 13.85,
+   "official_3000_peak_allocated_gib": 5.538,
+   "card_sub_batches": [
+    [
+     [
+      0,
+      12
+     ],
+     [
+      12,
+      16
+     ]
+    ]
+   ],
+   "lean_card_fft_shapes": [
+    [
+     12,
+     297226,
+     512
+    ],
+    [
+     4,
+     178685,
+     512
+    ]
+   ],
+   "monitor": {
+    "exit_code": 0,
+    "wall_s": 17.1,
+    "stopped_by_guard": null,
+    "host_min_available_gib": 23.54,
+    "gpu_used_max_mib": 6394
+   }
+  },
+  "cu13:ihm": {
+   "status": "done",
+   "evidence": ".artifacts/outputs/nemotron-paperfaithful-20261202/check-cu13-ihm/evidence.json",
+   "recordings": 16,
+   "patch_valid": true,
+   "lean_3000_equals_official_3000": true,
+   "lean_card_equals_official_card": null,
+   "lean_card_equals_stored_official_card": null,
+   "lean_card_equals_official_3000": true,
+   "official_card_equals_official_3000": null,
+   "official_3000_equals_stored_3000": true,
+   "lean_phases_ran_patched_code": true,
+   "official_phases_ran_official_code": true,
+   "any_oom": false,
+   "lean_card_peak_allocated_gib": 13.85,
+   "official_3000_peak_allocated_gib": 5.538,
+   "card_sub_batches": [
+    [
+     [
+      0,
+      12
+     ],
+     [
+      12,
+      16
+     ]
+    ]
+   ],
+   "lean_card_fft_shapes": [
+    [
+     12,
+     297226,
+     512
+    ],
+    [
+     4,
+     178685,
+     512
+    ]
+   ],
+   "monitor": {
+    "exit_code": 0,
+    "wall_s": 21.2,
+    "stopped_by_guard": null,
+    "host_min_available_gib": 30.48,
+    "gpu_used_max_mib": 14694
+   }
+  },
+  "cu13:ali-far": {
+   "status": "done",
+   "evidence": ".artifacts/outputs/nemotron-paperfaithful-20261202/check-cu13-ali-far/evidence.json",
+   "recordings": 20,
+   "patch_valid": true,
+   "lean_3000_equals_official_3000": true,
+   "lean_card_equals_official_card": null,
+   "lean_card_equals_stored_official_card": null,
+   "lean_card_equals_official_3000": true,
+   "official_card_equals_official_3000": null,
+   "official_3000_equals_stored_3000": true,
+   "lean_phases_ran_patched_code": true,
+   "official_phases_ran_official_code": true,
+   "any_oom": false,
+   "lean_card_peak_allocated_gib": 13.817,
+   "official_3000_peak_allocated_gib": 4.778,
+   "card_sub_batches": [
+    [
+     [
+      0,
+      17
+     ],
+     [
+      17,
+      20
+     ]
+    ]
+   ],
+   "lean_card_fft_shapes": [
+    [
+     17,
+     209302,
+     512
+    ],
+    [
+     3,
+     183219,
+     512
+    ]
+   ],
+   "monitor": {
+    "exit_code": 0,
+    "wall_s": 22.2,
+    "stopped_by_guard": null,
+    "host_min_available_gib": 31.54,
+    "gpu_used_max_mib": 5554
+   }
+  },
+  "cu13:ali-near": {
+   "status": "done",
+   "evidence": ".artifacts/outputs/nemotron-paperfaithful-20261202/check-cu13-ali-near/evidence.json",
+   "recordings": 20,
+   "patch_valid": true,
+   "lean_3000_equals_official_3000": true,
+   "lean_card_equals_official_card": null,
+   "lean_card_equals_stored_official_card": null,
+   "lean_card_equals_official_3000": true,
+   "official_card_equals_official_3000": null,
+   "official_3000_equals_stored_3000": true,
+   "lean_phases_ran_patched_code": true,
+   "official_phases_ran_official_code": true,
+   "any_oom": false,
+   "lean_card_peak_allocated_gib": 13.812,
+   "official_3000_peak_allocated_gib": 4.775,
+   "card_sub_batches": [
+    [
+     [
+      0,
+      17
+     ],
+     [
+      17,
+      20
+     ]
+    ]
+   ],
+   "lean_card_fft_shapes": [
+    [
+     17,
+     209221,
+     512
+    ],
+    [
+     3,
+     182965,
+     512
+    ]
+   ],
+   "monitor": {
+    "exit_code": 0,
+    "wall_s": 23.2,
+    "stopped_by_guard": null,
+    "host_min_available_gib": 31.36,
+    "gpu_used_max_mib": 5554
+   }
+  },
+  "cu12:nsf-sc": {
+   "status": "done",
+   "evidence": ".artifacts/outputs/nemotron-paperfaithful-20261202/check-cu12-nsf-sc/evidence.json",
+   "recordings": 160,
+   "patch_valid": true,
+   "lean_3000_equals_official_3000": true,
+   "lean_card_equals_official_card": true,
+   "lean_card_equals_stored_official_card": true,
+   "lean_card_equals_official_3000": true,
+   "official_card_equals_official_3000": true,
+   "official_3000_equals_stored_3000": true,
+   "lean_phases_ran_patched_code": true,
+   "official_phases_ran_official_code": true,
+   "any_oom": false,
+   "lean_card_peak_allocated_gib": 6.057,
+   "official_3000_peak_allocated_gib": 2.957,
+   "card_sub_batches": [
+    [
+     [
+      0,
+      32
+     ]
+    ],
+    [
+     [
+      0,
+      32
+     ]
+    ],
+    [
+     [
+      0,
+      32
+     ]
+    ],
+    [
+     [
+      0,
+      32
+     ]
+    ],
+    [
+     [
+      0,
+      32
+     ]
+    ]
+   ],
+   "lean_card_fft_shapes": [
+    [
+     32,
+     47938,
+     512
+    ],
+    [
+     32,
+     36591,
+     512
+    ],
+    [
+     32,
+     36016,
+     512
+    ],
+    [
+     32,
+     35910,
+     512
+    ],
+    [
+     32,
+     35814,
+     512
+    ]
+   ],
+   "monitor": {
+    "exit_code": 0,
+    "wall_s": 26.2,
+    "stopped_by_guard": null,
+    "host_min_available_gib": 34.71,
+    "gpu_used_max_mib": 9938
+   }
+  },
+  "cu12:sdm": {
+   "status": "done",
+   "evidence": ".artifacts/outputs/nemotron-paperfaithful-20261202/check-cu12-sdm/evidence.json",
+   "recordings": 16,
+   "patch_valid": true,
+   "lean_3000_equals_official_3000": true,
+   "lean_card_equals_official_card": null,
+   "lean_card_equals_stored_official_card": true,
+   "lean_card_equals_official_3000": true,
+   "official_card_equals_official_3000": null,
+   "official_3000_equals_stored_3000": true,
+   "lean_phases_ran_patched_code": true,
+   "official_phases_ran_official_code": true,
+   "any_oom": false,
+   "lean_card_peak_allocated_gib": 13.827,
+   "official_3000_peak_allocated_gib": 5.514,
+   "card_sub_batches": [
+    [
+     [
+      0,
+      12
+     ],
+     [
+      12,
+      16
+     ]
+    ]
+   ],
+   "lean_card_fft_shapes": [
+    [
+     12,
+     297226,
+     512
+    ],
+    [
+     4,
+     178685,
+     512
+    ]
+   ],
+   "monitor": {
+    "exit_code": 0,
+    "wall_s": 18.1,
+    "stopped_by_guard": null,
+    "host_min_available_gib": 30.79,
+    "gpu_used_max_mib": 12318
+   }
+  },
+  "cu12:ihm": {
+   "status": "done",
+   "evidence": ".artifacts/outputs/nemotron-paperfaithful-20261202/check-cu12-ihm/evidence.json",
+   "recordings": 16,
+   "patch_valid": true,
+   "lean_3000_equals_official_3000": true,
+   "lean_card_equals_official_card": null,
+   "lean_card_equals_stored_official_card": true,
+   "lean_card_equals_official_3000": true,
+   "official_card_equals_official_3000": null,
+   "official_3000_equals_stored_3000": true,
+   "lean_phases_ran_patched_code": true,
+   "official_phases_ran_official_code": true,
+   "any_oom": false,
+   "lean_card_peak_allocated_gib": 13.827,
+   "official_3000_peak_allocated_gib": 5.514,
+   "card_sub_batches": [
+    [
+     [
+      0,
+      12
+     ],
+     [
+      12,
+      16
+     ]
+    ]
+   ],
+   "lean_card_fft_shapes": [
+    [
+     12,
+     297226,
+     512
+    ],
+    [
+     4,
+     178685,
+     512
+    ]
+   ],
+   "monitor": {
+    "exit_code": 0,
+    "wall_s": 19.2,
+    "stopped_by_guard": null,
+    "host_min_available_gib": 29.93,
+    "gpu_used_max_mib": 6318
+   }
+  },
+  "cu12:ali-far": {
+   "status": "done",
+   "evidence": ".artifacts/outputs/nemotron-paperfaithful-20261202/check-cu12-ali-far/evidence.json",
+   "recordings": 20,
+   "patch_valid": true,
+   "lean_3000_equals_official_3000": true,
+   "lean_card_equals_official_card": null,
+   "lean_card_equals_stored_official_card": true,
+   "lean_card_equals_official_3000": true,
+   "official_card_equals_official_3000": null,
+   "official_3000_equals_stored_3000": true,
+   "lean_phases_ran_patched_code": true,
+   "official_phases_ran_official_code": true,
+   "any_oom": false,
+   "lean_card_peak_allocated_gib": 13.794,
+   "official_3000_peak_allocated_gib": 4.754,
+   "card_sub_batches": [
+    [
+     [
+      0,
+      17
+     ],
+     [
+      17,
+      20
+     ]
+    ]
+   ],
+   "lean_card_fft_shapes": [
+    [
+     17,
+     209302,
+     512
+    ],
+    [
+     3,
+     183219,
+     512
+    ]
+   ],
+   "monitor": {
+    "exit_code": 0,
+    "wall_s": 22.2,
+    "stopped_by_guard": null,
+    "host_min_available_gib": 31.68,
+    "gpu_used_max_mib": 8838
+   }
+  },
+  "cu12:ali-near": {
+   "status": "done",
+   "evidence": ".artifacts/outputs/nemotron-paperfaithful-20261202/check-cu12-ali-near/evidence.json",
+   "recordings": 20,
+   "patch_valid": true,
+   "lean_3000_equals_official_3000": true,
+   "lean_card_equals_official_card": null,
+   "lean_card_equals_stored_official_card": true,
+   "lean_card_equals_official_3000": true,
+   "official_card_equals_official_3000": null,
+   "official_3000_equals_stored_3000": true,
+   "lean_phases_ran_patched_code": true,
+   "official_phases_ran_official_code": true,
+   "any_oom": false,
+   "lean_card_peak_allocated_gib": 13.789,
+   "official_3000_peak_allocated_gib": 4.752,
+   "card_sub_batches": [
+    [
+     [
+      0,
+      17
+     ],
+     [
+      17,
+      20
+     ]
+    ]
+   ],
+   "lean_card_fft_shapes": [
+    [
+     17,
+     209221,
+     512
+    ],
+    [
+     3,
+     182965,
+     512
+    ]
+   ],
+   "monitor": {
+    "exit_code": 0,
+    "wall_s": 23.2,
+    "stopped_by_guard": null,
+    "host_min_available_gib": 30.02,
+    "gpu_used_max_mib": 5478
+   }
+  }
+ },
+ "single_stream_timing": {
+  "cu13:30.4": {
+   "source": "evidence/inputs/nemotron-research-path-20261130.json (2026-11-30, reused)",
+   "step_ms_median": 10.625445500409114,
+   "step_ms_p99": 22.97494199956418,
+   "step_ms_mean": 11.196145461536407,
+   "rtf_steps": 0.0030571532814083133,
+   "rtf_test_batch": 0.0034191707664148717,
+   "nvidia_smi_process_peak_mib": 1520,
+   "peak_allocated_inference_mib": 694.12109375,
+   "official_profiler_rtfx_batch1": 303.47,
+   "meeting": "IS1009a"
+  },
+  "cu12:30.4": {
+   "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/timing-cu12-30.4.json (2026-12-02)",
+   "step_ms_median": 11.632989502686542,
+   "step_ms_p99": 13.16379799391143,
+   "step_ms_mean": 11.717651768636781,
+   "rtf_steps": 0.0032385527599712656,
+   "rtf_test_batch": 0.0035813506303736258,
+   "nvidia_smi_process_peak_mib": 1464,
+   "peak_allocated_inference_mib": 694.12109375,
+   "official_profiler_rtfx_batch1": 290.27,
+   "meeting": "IS1009a"
+  },
+  "cu13:1.04": {
+   "source": "evidence/inputs/nemotron-research-path-20261130.json (2026-11-30, reused)",
+   "step_ms_median": 9.499754998614662,
+   "step_ms_p99": 13.962246999653871,
+   "step_ms_mean": 10.964230602069248,
+   "rtf_steps": 0.01885903395906842,
+   "rtf_test_batch": 0.01936140713799988,
+   "nvidia_smi_process_peak_mib": 1522,
+   "peak_allocated_inference_mib": 694.12109375,
+   "official_profiler_rtfx_batch1": 52.01,
+   "meeting": "IS1009a"
+  },
+  "cu12:1.04": {
+   "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/timing-cu12-1.04.json (2026-12-02)",
+   "step_ms_median": 11.531541007570922,
+   "step_ms_p99": 19.888353010173887,
+   "step_ms_mean": 12.928225807882693,
+   "rtf_steps": 0.02145672837534786,
+   "rtf_test_batch": 0.021983269070371386,
+   "nvidia_smi_process_peak_mib": 1464,
+   "peak_allocated_inference_mib": 694.62109375,
+   "official_profiler_rtfx_batch1": 45.8,
+   "meeting": "IS1009a"
+  },
+  "cu13:0.64": {
+   "source": "evidence/inputs/nemotron-research-path-20261130.json (2026-11-30, reused)",
+   "step_ms_median": 9.333038000477245,
+   "step_ms_p99": 12.496330000431044,
+   "step_ms_mean": 10.307036625944276,
+   "rtf_steps": 0.025034907527215964,
+   "rtf_test_batch": 0.025551212737644574,
+   "nvidia_smi_process_peak_mib": 1522,
+   "peak_allocated_inference_mib": 694.12109375,
+   "official_profiler_rtfx_batch1": 39.33,
+   "meeting": "IS1009a"
+  },
+  "cu12:0.64": {
+   "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/timing-cu12-0.64.json (2026-12-02)",
+   "step_ms_median": 11.229408002691343,
+   "step_ms_p99": 18.375387997366488,
+   "step_ms_mean": 11.900318048879244,
+   "rtf_steps": 0.028767656208925303,
+   "rtf_test_batch": 0.0294599225346095,
+   "nvidia_smi_process_peak_mib": 1466,
+   "peak_allocated_inference_mib": 694.62109375,
+   "official_profiler_rtfx_batch1": 34.21,
+   "meeting": "IS1009a"
+  },
+  "cu13:0.32": {
+   "source": "evidence/inputs/nemotron-research-path-20261130.json (2026-11-30, reused)",
+   "step_ms_median": 9.142624001469812,
+   "step_ms_p99": 11.663601999316597,
+   "step_ms_mean": 9.47666186708225,
+   "rtf_steps": 0.040473397063452834,
+   "rtf_test_batch": 0.04113567990600505,
+   "nvidia_smi_process_peak_mib": 1522,
+   "peak_allocated_inference_mib": 694.12109375,
+   "official_profiler_rtfx_batch1": 24.39,
+   "meeting": "IS1009a"
+  },
+  "cu12:0.32": {
+   "source": ".artifacts/outputs/nemotron-paperfaithful-20261202/timing-cu12-0.32.json (2026-12-02)",
+   "step_ms_median": 11.357837996911258,
+   "step_ms_p99": 20.042910997290164,
+   "step_ms_mean": 11.63404022304824,
+   "rtf_steps": 0.04942278692777045,
+   "rtf_test_batch": 0.05037408174057358,
+   "nvidia_smi_process_peak_mib": 1464,
+   "peak_allocated_inference_mib": 694.62109375,
+   "official_profiler_rtfx_batch1": 19.94,
+   "meeting": "IS1009a"
+  }
+ },
+ "rtfx_table": [
+  {
+   "latency": "30.4",
+   "setting": "b1_eager",
+   "card": 1340,
+   "A": 303.47,
+   "B": 290.27,
+   "source": "single-stream timing logs (IS1009a, batch 1, eager): audit/nemotron-research-path-20261130/out/timing-<lat>.log; .artifacts/outputs/nemotron-paperfaithful-20261202/timing-cu12-<lat>.log"
+  },
+  {
+   "latency": "30.4",
+   "setting": "b1_compiled",
+   "card": 4385,
+   "A": null,
+   "B": null,
+   "source": "not measured"
+  },
+  {
+   "latency": "30.4",
+   "setting": "b32_eager",
+   "card": 12196,
+   "A": 6779.58,
+   "B": 7069.18,
+   "source": "official InferenceProfiler of the NOTSOFAR-1 SC card-command runs (5 batches of 32): logs/nemo-card-card-default-<stack>-nsf-sc-<lat>.log"
+  },
+  {
+   "latency": "30.4",
+   "setting": "b32_compiled",
+   "card": 15113,
+   "A": null,
+   "B": null,
+   "source": "not measured"
+  },
+  {
+   "latency": "1.04",
+   "setting": "b1_eager",
+   "card": 38,
+   "A": 52.01,
+   "B": 45.8,
+   "source": "single-stream timing logs (IS1009a, batch 1, eager): audit/nemotron-research-path-20261130/out/timing-<lat>.log; .artifacts/outputs/nemotron-paperfaithful-20261202/timing-cu12-<lat>.log"
+  },
+  {
+   "latency": "1.04",
+   "setting": "b1_compiled",
+   "card": 164,
+   "A": null,
+   "B": null,
+   "source": "not measured"
+  },
+  {
+   "latency": "1.04",
+   "setting": "b32_eager",
+   "card": 581,
+   "A": 422.37,
+   "B": 410.25,
+   "source": "official InferenceProfiler of the NOTSOFAR-1 SC card-command runs (5 batches of 32): logs/nemo-card-card-default-<stack>-nsf-sc-<lat>.log"
+  },
+  {
+   "latency": "1.04",
+   "setting": "b32_compiled",
+   "card": 865,
+   "A": null,
+   "B": null,
+   "source": "not measured"
+  },
+  {
+   "latency": "0.64",
+   "setting": "b1_eager",
+   "card": 25,
+   "A": 39.33,
+   "B": 34.21,
+   "source": "single-stream timing logs (IS1009a, batch 1, eager): audit/nemotron-research-path-20261130/out/timing-<lat>.log; .artifacts/outputs/nemotron-paperfaithful-20261202/timing-cu12-<lat>.log"
+  },
+  {
+   "latency": "0.64",
+   "setting": "b1_compiled",
+   "card": 113,
+   "A": null,
+   "B": null,
+   "source": "not measured"
+  },
+  {
+   "latency": "0.64",
+   "setting": "b32_eager",
+   "card": 391,
+   "A": 285.11,
+   "B": 279.41,
+   "source": "official InferenceProfiler of the NOTSOFAR-1 SC card-command runs (5 batches of 32): logs/nemo-card-card-default-<stack>-nsf-sc-<lat>.log"
+  },
+  {
+   "latency": "0.64",
+   "setting": "b32_compiled",
+   "card": 579,
+   "A": null,
+   "B": null,
+   "source": "not measured"
+  },
+  {
+   "latency": "0.32",
+   "setting": "b1_eager",
+   "card": 12.5,
+   "A": 24.39,
+   "B": 19.94,
+   "source": "single-stream timing logs (IS1009a, batch 1, eager): audit/nemotron-research-path-20261130/out/timing-<lat>.log; .artifacts/outputs/nemotron-paperfaithful-20261202/timing-cu12-<lat>.log"
+  },
+  {
+   "latency": "0.32",
+   "setting": "b1_compiled",
+   "card": 54,
+   "A": null,
+   "B": null,
+   "source": "not measured"
+  },
+  {
+   "latency": "0.32",
+   "setting": "b32_eager",
+   "card": 199,
+   "A": 143.96,
+   "B": 141.85,
+   "source": "official InferenceProfiler of the NOTSOFAR-1 SC card-command runs (5 batches of 32): logs/nemo-card-card-default-<stack>-nsf-sc-<lat>.log"
+  },
+  {
+   "latency": "0.32",
+   "setting": "b32_compiled",
+   "card": 292,
+   "A": null,
+   "B": null,
+   "source": "not measured"
+  }
+ ],
+ "memory_route": {
+  "card_default_need": "AMI ~21.4-21.5 GiB, AliMeeting ~21.1 GiB allocated (one batched torch.stft of the first sub-batch); NOTSOFAR-1 9.07 GiB (fits)",
+  "options_reviewed": {
+   "official options": "max_batch_dur is the only memory option (documented OOM knob); expandable_segments saves ~0.23 GiB; insufficient alone",
+   "CPU feature extraction": "not equivalent: CPU FFT differs from cuFFT (evidence/inputs/nemo-frontend-full-sdm-{cpu,cuda}.json); not used",
+   "split feature extraction, batch kept": "max_batch_dur=3000 (the existing runs); equal to the card features where measured",
+   "unified memory": "BLOCKED by the swap guard 2026-11-29/30; not retried",
+   "tensor lifetime": "tools/nemotron_lean_frontend.py: same operations, host-resident waveform, early frees; ~13.9 GiB expected"
+  },
+  "patch": "tools/nemotron_lean_frontend.py",
+  "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0",
+  "check_tool": "tools/nemotron_lean_frontend_check.py"
+ },
+ "verdict": {
+  "implementation_complete": true,
+  "implementation_complete_reason": "every zero-cost condition of the card tables (6 datasets x 4 latencies) has a scored run in both official stacks with the official script, checkpoint and scorer",
+  "paper_faithful": true,
+  "paper_faithful_reason": "every zero-cost condition runs the card command literally (NOTSOFAR-1) or a route shown bitwise equal to the card's batch composition on the whole condition (AMI, AliMeeting); remaining stated deviations are input definitions the card does not specify (AliMeeting channel 0, local headset mixes for AliMeeting Near and NOTSOFAR-1 MHM)",
+  "strict": "unchanged: Strict criteria, tolerances and verdict code not touched; master_evaluation.csv not edited; Strict status of every Nemotron row stays as recorded (AMI SDM 1.04/0.64/0.32 and AliMeeting Far 0.64 MISMATCH in Track B; card command not runnable unmodified on 16 GB)",
+  "out_of_scope": {
+   "DIHARD III": "LDC2022S14 audio (paid LDC licence; zero-cost rule 2026-11-28)",
+   "CALLHOME-Part2": "LDC2001S97 audio (paid LDC licence; zero-cost rule 2026-11-28)"
+  },
+  "within_0_10_both_stacks_DER": [
+   "AMI Test SDM 30.4",
+   "AMI Test MHM 30.4",
+   "AMI Test MHM 1.04",
+   "AMI Test MHM 0.64",
+   "AMI Test MHM 0.32",
+   "AliMeeting Test Far 30.4",
+   "AliMeeting Test Far 1.04",
+   "AliMeeting Test Far 0.64",
+   "AliMeeting Test Far 0.32",
+   "AliMeeting Test Near 30.4",
+   "AliMeeting Test Near 1.04",
+   "AliMeeting Test Near 0.64",
+   "AliMeeting Test Near 0.32",
+   "NOTSOFAR1 SC 30.4",
+   "NOTSOFAR1 SC 0.64",
+   "NOTSOFAR1 MHM 30.4",
+   "NOTSOFAR1 MHM 1.04",
+   "NOTSOFAR1 MHM 0.64",
+   "NOTSOFAR1 MHM 0.32"
+  ],
+  "outside_0_10_DER": [
+   "AMI Test SDM 1.04 A +0.015 B -0.103",
+   "AMI Test SDM 0.64 A +0.116 B +0.020",
+   "AMI Test SDM 0.32 A +0.442 B +0.139",
+   "NOTSOFAR1 SC 1.04 A +0.125 B -0.022",
+   "NOTSOFAR1 SC 0.32 A -0.124 B -0.153"
+  ]
+ }
+}
