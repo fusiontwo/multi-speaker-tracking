@@ -6238,6 +6238,7 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
+        ".artifacts/outputs/nemo-official-cu12-sdm-0.64/command.json",
         ".artifacts/outputs/nemo-official-cu13-sdm-0.64/command.json"
       ],
       "protocol_settings": {
@@ -6275,6 +6276,29 @@
               "spkcache_update_period=222",
               "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.64/rttm",
               "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.64/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-official-cu12-sdm-0.64/command.json": {
+            "sha256": "1dd530b170627a7b3bd25eb170bf970c43b18cfe72fbf0d8eba9af0031ad4534",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-0.64/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "max_batch_dur=3000.0",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=6",
+              "chunk_right_context=2",
+              "fifo_len=264",
+              "spkcache_update_period=222",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-0.64/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-0.64/predictions.pt"
             ]
           }
         },
@@ -6327,7 +6351,8 @@
         "evidence/inputs/nemo-ami-sdm-manual-event-overlap.json": "568eb4fdcd3e2a9259be4616e363b28109c2e861bfe2c6cb6d23a64b1967a226"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-official-cu13-sdm-0.64"
+        ".artifacts/outputs/nemo-official-cu13-sdm-0.64",
+        ".artifacts/outputs/nemo-official-cu12-sdm-0.64"
       ],
       "protocol_notes": [
         "NVIDIA model card, additional 0.64 s latency. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.6980%, SCA 87.50, MAE 0.1250.",
@@ -6335,7 +6360,7 @@
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Release card dataset table",
@@ -6372,6 +6397,7 @@
       "dataset_verification": "verified_public_input",
       "protocol_verification": "unverified",
       "command_files": [
+        ".artifacts/outputs/nemo-official-cu12-sdm-0.32/command.json",
         ".artifacts/outputs/nemo-official-cu13-sdm-0.32/command.json"
       ],
       "protocol_settings": {
@@ -6409,6 +6435,29 @@
               "spkcache_update_period=222",
               "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.32/rttm",
               "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.32/predictions.pt"
+            ]
+          },
+          ".artifacts/outputs/nemo-official-cu12-sdm-0.32/command.json": {
+            "sha256": "b56b944210012af752b01b87bfff16a64b261b5f449f044ede0cab05dd78968e",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py",
+              "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+              "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-0.32/audio.jsonl",
+              "batch_size=32",
+              "collar=0",
+              "ignore_overlap=false",
+              "precision=bf16",
+              "compile_encoder=false",
+              "max_batch_dur=3000.0",
+              "chunk_left_context=0",
+              "spkcache_len=264",
+              "chunk_len=3",
+              "chunk_right_context=1",
+              "fifo_len=264",
+              "spkcache_update_period=222",
+              "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-0.32/rttm",
+              "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-0.32/predictions.pt"
             ]
           }
         },
@@ -6464,7 +6513,8 @@
         "evidence/inputs/nemo-ami-sdm-headset-events.json": "495954e689d1e47dcdda4fdb8c769ec25305e60ede8c266dc208308c95ad9468"
       },
       "run_evidence": [
-        ".artifacts/outputs/nemo-official-cu13-sdm-0.32"
+        ".artifacts/outputs/nemo-official-cu13-sdm-0.32",
+        ".artifacts/outputs/nemo-official-cu12-sdm-0.32"
       ],
       "protocol_notes": [
         "Original paper Table 1 and NVIDIA model card. Scored pair: the release's pinned stacks (torch 2.12.0+cu132 and 2.11.0+cu129, Python 3.13), same official script, arguments, checkpoint and inputs. The earlier torch 2.8.0+cu128 runs gave DER 12.8946%, SCA 81.25, MAE 0.1875.",
@@ -6472,7 +6522,7 @@
       ],
       "status": "MISMATCH",
       "previous_status": "MISMATCH",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "DER_percent": {
           "table": "Table 1 and release card",
@@ -14851,14 +14901,25 @@
       "split": "test-clean",
       "condition": "oracle tcpWER, 5 s collar",
       "dataset_evidence": [
-        "locks/librispeechmix-test.json"
+        "locks/librispeechmix-test.json",
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librispeechmix_cutset_test-clean-3mix/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-3-oracle-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-lsmix-3-oracle-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-dicow-lsmix-3-oracle-ctc-native.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librispeechmix_cutset_test-clean-3mix/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-3-oracle-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-lsmix-3-oracle-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-3-oracle-ctc-native.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
-      "command_files": [],
+      "dataset_verification": "measured_not_independently_verified",
+      "protocol_verification": "verified",
+      "command_files": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-oracle-ctc-native/attempt-001/command.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-oracle-ctc-native/attempt-001/command.json"
+      ],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
-        "implementation": "tools/dicow_official_full.py",
+        "implementation": "tools/dicow_official_full.py: src/main.py of the exported official tree (src/ts-asr-pristine-4f100c039dd1, -b), +decode=dicow_v3_beam_joint",
         "method_sources": [
           "evidence/inputs/dicow-published-targets.json",
           "evidence/inputs/dicow-launcher-rule-basis-20261130.json"
@@ -14867,21 +14928,60 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_greedy.yaml",
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint.yaml"
         ],
-        "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "mixture_batch_membership": "evidence/inputs/dicow-mixture-pair-membership.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "observed_launch_settings": {
+          ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-oracle-ctc-native/attempt-001/command.json": {
+            "sha256": "4414155a385e9610d91c9b1353dc04fe65c92d2dad4684bbbfabc1be9ef53fbf",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/src/main.py",
+              "+decode=dicow_v3_beam_joint",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true"
+            ]
+          },
+          ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-oracle-ctc-native/attempt-001/command.json": {
+            "sha256": "25bcc4f19df4796decd968e613b9a6d36597e876ff0fe0101f757363de77c717",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270-b/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/src/main.py",
+              "+decode=dicow_v3_beam_joint",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true"
+            ]
+          }
+        },
+        "speaker_order_source": "evidence/inputs/dicow-launcher-rule-basis-20261130.json",
+        "batching": "the release's dataset-index enumeration (one item per cut and sorted speaker) and per_device_eval_batch_size 2, one process; the 8-process batching checked by the launcher records"
       },
       "dataset_evidence_sha256": {
-        "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0"
+        "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0",
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librispeechmix_cutset_test-clean-3mix/0/all_session_wer.csv": "c38c320788765aae73cef9431c577bdf788b7c71060ca62ae2678b515a274686",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-3-oracle-ctc-native.json": "dd2c1df9c65181e4187f19cf2714120ec8a078ab7f4d429d9beebee4b554ce96",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-lsmix-3-oracle-ctc-native.json": "1cef02f159b529959454c23d1031dd118e95259dae4685c5a12b86404f5f70b1",
+        "evidence/inputs/dicow-launcher-batch-dicow-lsmix-3-oracle-ctc-native.json": "36ef85eaaae7f2c7a47453f2368e0b6ebb747dc519f45630cd9f12931c5e5f03",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librispeechmix_cutset_test-clean-3mix/0/all_session_wer.csv": "18e297d275af6211dc25f4b6ff44f7febebdb89d9faeddb06d648fe1bc8ea2f1",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-3-oracle-ctc-native.json": "8b527021e972b93709250257449a58ad8f56f01b93c7c427abfc1d5138141b19",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-lsmix-3-oracle-ctc-native.json": "63bf7201c3b6751829b0213bf1a6c44905a6fafe5c48e3298040a1b98bd5fe69",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-3-oracle-ctc-native.json": "fd5fcedd1222e2a7e4bf958be790bed076b4e0fe00a600a7ce274ce062124391"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-lsmix-3-oracle-ctc-native",
-        ".artifacts/outputs/dicow-independent-lsmix-3-oracle-native"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-oracle-ctc-native/attempt-001",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-oracle-ctc-native/attempt-001"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 3.2934206893089337, B 3.2934206893089337 (dicow-lsmix-3-oracle-ctc-native, dicow-independent-lsmix-3-oracle-native)."
+        "Official tree, whole condition in one process: installation a 3.2934206893089337, installation b 3.2934206893089337; under the release's 8-process batching a 3.2934206893089337, b 3.2934206893089337 (evidence/inputs/dicow-official-full[-b]-dicow-lsmix-3-oracle-ctc-native.json, dicow-launcher-batch[-b]-dicow-lsmix-3-oracle-ctc-native.json). Modified-tree measurement, history only (not the baseline path): A 3.2934206893089337, B 3.2934206893089337 (dicow-lsmix-3-oracle-ctc-native, dicow-independent-lsmix-3-oracle-native)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14901,16 +15001,26 @@
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
         "locks/librispeechmix-test.json",
-        "evidence/inputs/dicow-direct-predicted-ids.json",
-        "evidence/inputs/dicow-diar-scripts-at-submission.json",
-        "evidence/inputs/dicow-direct-predicted-roster.json"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-3mix/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-3-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-3-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-lsmix-3-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-dicow-lsmix-3-diar-direct-ctc-native.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-3mix/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-3-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-3-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-lsmix-3-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-3-diar-direct-ctc-native.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
-      "command_files": [],
+      "dataset_verification": "measured_not_independently_verified",
+      "protocol_verification": "verified",
+      "command_files": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-diar-direct-ctc-native/attempt-001/command.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-diar-direct-ctc-native/attempt-001/command.json"
+      ],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
-        "implementation": "tools/dicow_official_full.py",
+        "implementation": "tools/dicow_official_full.py: src/main.py of the exported official tree (src/ts-asr-pristine-4f100c039dd1, -b), +decode=dicow_v3_beam_joint_diar",
         "method_sources": [
           "evidence/inputs/dicow-published-targets.json",
           "evidence/inputs/dicow-launcher-rule-basis-20261130.json"
@@ -14920,25 +15030,67 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint.yaml",
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
-        "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "mixture_batch_membership": "evidence/inputs/dicow-mixture-pair-membership.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
-        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
+        "observed_launch_settings": {
+          ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-diar-direct-ctc-native/attempt-001/command.json": {
+            "sha256": "77ff248a582e42b2a16633e58dc5eb1619336ebc86f5e4bed79b1f8dad35ffc5",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/src/main.py",
+              "+decode=dicow_v3_beam_joint_diar",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true",
+              "data.dev_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-lsmix-3/attempt-001/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "data.eval_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-lsmix-3/attempt-001/librispeechmix_cutset_test-clean-3mix.jsonl.gz]"
+            ]
+          },
+          ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-diar-direct-ctc-native/attempt-001/command.json": {
+            "sha256": "2a1302889a689207c956a4ea293b888d5413d2f2bd1ed55677491521e38985d5",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270-b/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/src/main.py",
+              "+decode=dicow_v3_beam_joint_diar",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true",
+              "data.dev_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-lsmix-3/attempt-001/librispeechmix_cutset_test-clean-3mix.jsonl.gz]",
+              "data.eval_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-lsmix-3/attempt-001/librispeechmix_cutset_test-clean-3mix.jsonl.gz]"
+            ]
+          }
+        },
+        "speaker_order_source": "evidence/inputs/dicow-launcher-rule-basis-20261130.json",
+        "batching": "the release's dataset-index enumeration (one item per cut and sorted speaker) and per_device_eval_batch_size 2, one process; the 8-process batching checked by the launcher records",
+        "speaker_ids": "labels of the release's segment driver (utils/diarizen_diar.py, utils/prepare_diar_cutset_from_rttm_dir.py) in each installation, used as written"
       },
       "dataset_evidence_sha256": {
         "locks/librispeechmix-test.json": "a5e5db330671e3648efd01348bf996dff5487032e7a256f6dd20860177e59cc0",
-        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
-        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
-        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-3mix/0/all_session_wer.csv": "912d09ac2bc5d0f80dfe93a9d2f1d007e018b73678c20983d013ae26431c745e",
+        "evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-3-diar-direct-ctc-native.json": "8bf4decec53c53030d6b071bda8c1e0af84da4968b8f916464d7b1d92f78160a",
+        "evidence/inputs/dicow-official-full-dicow-lsmix-3-diar-direct-ctc-native.json": "989bb79ffb90ce3ddc94915542e80ac9f4a4214e24f9a335a420e777bc33b15f",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-lsmix-3-diar-direct-ctc-native.json": "32ad14db8dbf471959ca4d62546b4e3e9d75fe866d1e4e5bf1e62bb4ba4520a9",
+        "evidence/inputs/dicow-launcher-batch-dicow-lsmix-3-diar-direct-ctc-native.json": "97aaaadb3303a5206e6aedfeabe111abe49d32ef5d8c2f96d3d5b465db29d4e0",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-3mix/0/all_session_wer.csv": "d7c42317150119781d4ab37f77717986810462daea1d1967c95cd806210fd973",
+        "evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-3-diar-direct-ctc-native.json": "bb70cc8e82788f5df31adc092f00981fc6b31bf03d51aba5a1cd7298beb33f96",
+        "evidence/inputs/dicow-official-full-b-dicow-lsmix-3-diar-direct-ctc-native.json": "8070238a6564e5abd33b327acffb29e5450d2be8335752acafcb3d3ba96b7481",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-lsmix-3-diar-direct-ctc-native.json": "fe85049a877333a06e16ac52e6cfcb7fd7b002703e8629619629741443ce910d",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-3-diar-direct-ctc-native.json": "6106773498f0c8cef7b03afdf4cae5b7c1090d5d75c3feaaf5cdee3d9f1d9bc7"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-lsmix-3-diar-direct-ctc-native",
-        ".artifacts/outputs/dicow-independent-lsmix-3-diar-direct-native"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-diar-direct-ctc-native/attempt-001",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-diar-direct-ctc-native/attempt-001"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. Release preparation collects completed worker results in scheduler order. The frozen manifest fixes both runs' evaluation order. The authors' exact run order is unknown. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 21.705324196099102, B 21.705324196099102 (dicow-lsmix-3-diar-direct-ctc-native, dicow-independent-lsmix-3-diar-direct-native)."
+        "Official tree, whole condition in one process: installation a 21.70469663880312, installation b 21.70469663880312; under the release's 8-process batching a 21.70469663880312, b 21.70469663880312 (evidence/inputs/dicow-official-full[-b]-dicow-lsmix-3-diar-direct-ctc-native.json, dicow-launcher-batch[-b]-dicow-lsmix-3-diar-direct-ctc-native.json). Modified-tree measurement, history only (not the baseline path): A 21.705324196099102, B 21.705324196099102 (dicow-lsmix-3-diar-direct-ctc-native, dicow-independent-lsmix-3-diar-direct-native)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -14957,14 +15109,25 @@
       "split": "test",
       "condition": "oracle tcpWER, 5 s collar",
       "dataset_evidence": [
-        "locks/librimix-test.json"
+        "locks/librimix-test.json",
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri2mix_test-clean_noisy/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-full-dicow-libri2-both-oracle-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri2-both-oracle-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri2-both-oracle-ctc-native.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri2mix_test-clean_noisy/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-full-b-dicow-libri2-both-oracle-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri2-both-oracle-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri2-both-oracle-ctc-native.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
-      "command_files": [],
+      "dataset_verification": "measured_not_independently_verified",
+      "protocol_verification": "verified",
+      "command_files": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-oracle-ctc-native/attempt-001/command.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-oracle-ctc-native/attempt-001/command.json"
+      ],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
-        "implementation": "tools/dicow_official_full.py",
+        "implementation": "tools/dicow_official_full.py: src/main.py of the exported official tree (src/ts-asr-pristine-4f100c039dd1, -b), +decode=dicow_v3_beam_joint",
         "method_sources": [
           "evidence/inputs/dicow-published-targets.json",
           "evidence/inputs/dicow-launcher-rule-basis-20261130.json"
@@ -14973,21 +15136,60 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_greedy.yaml",
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint.yaml"
         ],
-        "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "mixture_batch_membership": "evidence/inputs/dicow-mixture-pair-membership.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "observed_launch_settings": {
+          ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-oracle-ctc-native/attempt-001/command.json": {
+            "sha256": "4fbe5164ecb2f391066e3164dfbc1a5264b94f5ba854ec43624b96d062f626ed",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/src/main.py",
+              "+decode=dicow_v3_beam_joint",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true"
+            ]
+          },
+          ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-oracle-ctc-native/attempt-001/command.json": {
+            "sha256": "1cee3bc0b4ac616f89a424a9295357b938d05df0456fd4661927d28caaaaf465",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270-b/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/src/main.py",
+              "+decode=dicow_v3_beam_joint",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true"
+            ]
+          }
+        },
+        "speaker_order_source": "evidence/inputs/dicow-launcher-rule-basis-20261130.json",
+        "batching": "the release's dataset-index enumeration (one item per cut and sorted speaker) and per_device_eval_batch_size 2, one process; the 8-process batching checked by the launcher records"
       },
       "dataset_evidence_sha256": {
-        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5"
+        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5",
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri2mix_test-clean_noisy/0/all_session_wer.csv": "26e3e985bfab7f4c24c5d62852e9a522ddb898ab4664bfbbf7e237e6a3029b8c",
+        "evidence/inputs/dicow-official-full-dicow-libri2-both-oracle-ctc-native.json": "5912f9795d18ed4cce09572c6b44e83049c57b8dabc657995e21daf176796d0b",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri2-both-oracle-ctc-native.json": "0355d6e86a3b7ffd303dab05292b3603ffa4ce243cabd33504698eb8494efa83",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri2-both-oracle-ctc-native.json": "a41f1091c8d7fb2c43045e8456dd8298967cbf5d8774800af8fe72a6d898a9cd",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri2mix_test-clean_noisy/0/all_session_wer.csv": "c3c101a92e821aa6519350c4557d8925a0d5b7f7b406a40bd1dac465a91b8904",
+        "evidence/inputs/dicow-official-full-b-dicow-libri2-both-oracle-ctc-native.json": "2fcc6dfa1cf908b8bfa04e4c1ec637714b595cd051dfa3055a48d2cd6bd73711",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri2-both-oracle-ctc-native.json": "22a81bfd8a3e0996bf7bcd9f66a940c5069f34e493c323d846fb7747e6565b91",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri2-both-oracle-ctc-native.json": "bb9c01f4d20408c8e206e5b892813c36f6568ae33aee20e8a6f91b766a6d0c56"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-libri2-both-oracle-ctc-native",
-        ".artifacts/outputs/dicow-independent-libri2-both-oracle-native"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-oracle-ctc-native/attempt-001",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-oracle-ctc-native/attempt-001"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 9.69319697643397, B 9.69319697643397 (dicow-libri2-both-oracle-ctc-native, dicow-independent-libri2-both-oracle-native)."
+        "Official tree, whole condition in one process: installation a 9.69319697643397, installation b 9.69319697643397; under the release's 8-process batching a 9.69319697643397, b 9.69319697643397 (evidence/inputs/dicow-official-full[-b]-dicow-libri2-both-oracle-ctc-native.json, dicow-launcher-batch[-b]-dicow-libri2-both-oracle-ctc-native.json). Modified-tree measurement, history only (not the baseline path): A 9.69319697643397, B 9.69319697643397 (dicow-libri2-both-oracle-ctc-native, dicow-independent-libri2-both-oracle-native)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "PARTIAL",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -15007,16 +15209,26 @@
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
         "locks/librimix-test.json",
-        "evidence/inputs/dicow-direct-predicted-ids.json",
-        "evidence/inputs/dicow-diar-scripts-at-submission.json",
-        "evidence/inputs/dicow-direct-predicted-roster.json"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri2mix_test-clean_noisy/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-diarizen-driver-dicow-libri2-both-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-full-dicow-libri2-both-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri2-both-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri2-both-diar-direct-ctc-native.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-diar-direct-ctc-native/attempt-002/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri2mix_test-clean_noisy/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-diarizen-driver-b-dicow-libri2-both-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-full-b-dicow-libri2-both-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri2-both-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri2-both-diar-direct-ctc-native.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
-      "command_files": [],
+      "dataset_verification": "measured_not_independently_verified",
+      "protocol_verification": "verified",
+      "command_files": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-diar-direct-ctc-native/attempt-001/command.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-diar-direct-ctc-native/attempt-002/command.json"
+      ],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
-        "implementation": "tools/dicow_official_full.py",
+        "implementation": "tools/dicow_official_full.py: src/main.py of the exported official tree (src/ts-asr-pristine-4f100c039dd1, -b), +decode=dicow_v3_beam_joint_diar",
         "method_sources": [
           "evidence/inputs/dicow-published-targets.json",
           "evidence/inputs/dicow-launcher-rule-basis-20261130.json"
@@ -15026,25 +15238,67 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint.yaml",
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
-        "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "mixture_batch_membership": "evidence/inputs/dicow-mixture-pair-membership.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
-        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
+        "observed_launch_settings": {
+          ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-diar-direct-ctc-native/attempt-001/command.json": {
+            "sha256": "901894c10ad19b2627c1e35ff41b10bb8cc4ef623607d2b877e8729aac784be6",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/src/main.py",
+              "+decode=dicow_v3_beam_joint_diar",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true",
+              "data.dev_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-libri2-both/attempt-001/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "data.eval_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-libri2-both/attempt-001/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]"
+            ]
+          },
+          ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-diar-direct-ctc-native/attempt-002/command.json": {
+            "sha256": "32f19945437f879c5fc2fbc60f2220c433c5f721b6f7f49f45e9240020bce135",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270-b/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/src/main.py",
+              "+decode=dicow_v3_beam_joint_diar",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true",
+              "data.dev_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-libri2-both/attempt-001/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]",
+              "data.eval_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-libri2-both/attempt-001/librimix_cutset_libri2mix_test-clean_noisy.jsonl.gz]"
+            ]
+          }
+        },
+        "speaker_order_source": "evidence/inputs/dicow-launcher-rule-basis-20261130.json",
+        "batching": "the release's dataset-index enumeration (one item per cut and sorted speaker) and per_device_eval_batch_size 2, one process; the 8-process batching checked by the launcher records",
+        "speaker_ids": "labels of the release's segment driver (utils/diarizen_diar.py, utils/prepare_diar_cutset_from_rttm_dir.py) in each installation, used as written"
       },
       "dataset_evidence_sha256": {
         "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5",
-        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
-        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
-        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri2mix_test-clean_noisy/0/all_session_wer.csv": "f1687669d6b6df6e874fbb7026533130c40c43bf6299c28aee407184639f6e56",
+        "evidence/inputs/dicow-official-diarizen-driver-dicow-libri2-both-diar-direct-ctc-native.json": "abaf9949cb9f0e9034efa2aeeb751ee34575602f9b5a7c2140fd0fc3564e19b1",
+        "evidence/inputs/dicow-official-full-dicow-libri2-both-diar-direct-ctc-native.json": "3a8e8e35a3531bd23fc3812780aed813f4fb8928fdc2fdcbf893da7b326e2cd0",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri2-both-diar-direct-ctc-native.json": "c383b9687dfe0a3db7e5803385a43f8ae07dd39a97fbfc9c2bb32f3ea9e73dc5",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri2-both-diar-direct-ctc-native.json": "ea97f6fd178b28062f2d67be6c1ec1f49b3c9eb949548c923da3c65a3fe1aab9",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-diar-direct-ctc-native/attempt-002/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri2mix_test-clean_noisy/0/all_session_wer.csv": "df349d2c7d65573e21c598ccd07fe722278d2cb92f23a596623575367b1ae636",
+        "evidence/inputs/dicow-official-diarizen-driver-b-dicow-libri2-both-diar-direct-ctc-native.json": "6db2214fe64bb9748f6bde13dc3d8b7de360b15d7c308890c34683f8cef77bf0",
+        "evidence/inputs/dicow-official-full-b-dicow-libri2-both-diar-direct-ctc-native.json": "e5d20a926d0630c32a43d0cef94be583bcc868b76401f58cea84af73e5e591ad",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri2-both-diar-direct-ctc-native.json": "699a6f5213aa63be6f09096fb6c2e8ff2191064ecebb092e1c0f1391271c3b2b",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri2-both-diar-direct-ctc-native.json": "f016fbda89e4becf83f9751bd5c24b5f4b1a6c2a07ffc1053422db01680e8165"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-libri2-both-diar-direct-ctc-native",
-        ".artifacts/outputs/dicow-independent-libri2-both-diar-direct-native"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-diar-direct-ctc-native/attempt-001",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-diar-direct-ctc-native/attempt-002"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 9.673632725655848, B 9.673632725655848 (dicow-libri2-both-diar-direct-ctc-native, dicow-independent-libri2-both-diar-direct-native)."
+        "Official tree, whole condition in one process: installation a 9.673632725655846, installation b 9.673632725655846; under the release's 8-process batching a 9.673632725655846, b 9.673632725655846 (evidence/inputs/dicow-official-full[-b]-dicow-libri2-both-diar-direct-ctc-native.json, dicow-launcher-batch[-b]-dicow-libri2-both-diar-direct-ctc-native.json). Modified-tree measurement, history only (not the baseline path): A 9.673632725655848, B 9.673632725655848 (dicow-libri2-both-diar-direct-ctc-native, dicow-independent-libri2-both-diar-direct-native)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -15063,14 +15317,25 @@
       "split": "test",
       "condition": "oracle tcpWER, 5 s collar",
       "dataset_evidence": [
-        "locks/librimix-test.json"
+        "locks/librimix-test.json",
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri2mix_test-clean/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-full-dicow-libri2-clean-oracle-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri2-clean-oracle-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri2-clean-oracle-ctc-native.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri2mix_test-clean/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-full-b-dicow-libri2-clean-oracle-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri2-clean-oracle-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri2-clean-oracle-ctc-native.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
-      "command_files": [],
+      "dataset_verification": "measured_not_independently_verified",
+      "protocol_verification": "verified",
+      "command_files": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-oracle-ctc-native/attempt-001/command.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-oracle-ctc-native/attempt-001/command.json"
+      ],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
-        "implementation": "tools/dicow_official_full.py",
+        "implementation": "tools/dicow_official_full.py: src/main.py of the exported official tree (src/ts-asr-pristine-4f100c039dd1, -b), +decode=dicow_v3_beam_joint",
         "method_sources": [
           "evidence/inputs/dicow-published-targets.json",
           "evidence/inputs/dicow-launcher-rule-basis-20261130.json"
@@ -15079,21 +15344,60 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_greedy.yaml",
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint.yaml"
         ],
-        "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "mixture_batch_membership": "evidence/inputs/dicow-mixture-pair-membership.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "observed_launch_settings": {
+          ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-oracle-ctc-native/attempt-001/command.json": {
+            "sha256": "4183c402d143433768374e5dca8985a25c116367da41b9937b167bc6b2bbaa3e",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/src/main.py",
+              "+decode=dicow_v3_beam_joint",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true"
+            ]
+          },
+          ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-oracle-ctc-native/attempt-001/command.json": {
+            "sha256": "56c27075010c7e97edb7f963e388d0d7299a21cd082aa1e86362486b1e8d0ad3",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270-b/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/src/main.py",
+              "+decode=dicow_v3_beam_joint",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true"
+            ]
+          }
+        },
+        "speaker_order_source": "evidence/inputs/dicow-launcher-rule-basis-20261130.json",
+        "batching": "the release's dataset-index enumeration (one item per cut and sorted speaker) and per_device_eval_batch_size 2, one process; the 8-process batching checked by the launcher records"
       },
       "dataset_evidence_sha256": {
-        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5"
+        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5",
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri2mix_test-clean/0/all_session_wer.csv": "e5374a3f213575291a149755a1f8605cdd596b3542f8b6f5e05d241f78529914",
+        "evidence/inputs/dicow-official-full-dicow-libri2-clean-oracle-ctc-native.json": "756bf00d1acd529f4789ac8f30bb81caeeda8930d3d5dae81b2b56baa359f30d",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri2-clean-oracle-ctc-native.json": "f242ca8465441e3b96911168e7ecb56a2a0dd8d2debd1cf2197ef906228298d3",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri2-clean-oracle-ctc-native.json": "dab386a8045434a30513adf9eb11caa48449b748c26c31b2ec48e018305c96af",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri2mix_test-clean/0/all_session_wer.csv": "5fbaf96174e8869ab8687bca73d61710f10fd02427e72b776c1fad9d634ab06f",
+        "evidence/inputs/dicow-official-full-b-dicow-libri2-clean-oracle-ctc-native.json": "eb05b41a357d8a880571e6bbcec0576bf0077d5498becba7082528b50d945996",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri2-clean-oracle-ctc-native.json": "0493ea82a272ff508765770e6948e780f1b18a77bed7dbe10df1c1dd49cbbf14",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri2-clean-oracle-ctc-native.json": "5b43f32ca244481c2e45462343ecb16cf2bea7738a0ce0ccd4871951762c8050"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-libri2-clean-oracle-ctc-native",
-        ".artifacts/outputs/dicow-independent-libri2-clean-oracle-native"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-oracle-ctc-native/attempt-001",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-oracle-ctc-native/attempt-001"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 3.75811471765229, B 3.75811471765229 (dicow-libri2-clean-oracle-ctc-native, dicow-independent-libri2-clean-oracle-native)."
+        "Official tree, whole condition in one process: installation a 3.7581147176522895, installation b 3.7581147176522895; under the release's 8-process batching a 3.7581147176522895, b 3.7581147176522895 (evidence/inputs/dicow-official-full[-b]-dicow-libri2-clean-oracle-ctc-native.json, dicow-launcher-batch[-b]-dicow-libri2-clean-oracle-ctc-native.json). Modified-tree measurement, history only (not the baseline path): A 3.75811471765229, B 3.75811471765229 (dicow-libri2-clean-oracle-ctc-native, dicow-independent-libri2-clean-oracle-native)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -15113,16 +15417,26 @@
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
         "locks/librimix-test.json",
-        "evidence/inputs/dicow-direct-predicted-ids.json",
-        "evidence/inputs/dicow-diar-scripts-at-submission.json",
-        "evidence/inputs/dicow-direct-predicted-roster.json"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri2mix_test-clean/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-diarizen-driver-dicow-libri2-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-full-dicow-libri2-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri2-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri2-clean-diar-direct-ctc-native.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri2mix_test-clean/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-diarizen-driver-b-dicow-libri2-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-full-b-dicow-libri2-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri2-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri2-clean-diar-direct-ctc-native.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
-      "command_files": [],
+      "dataset_verification": "measured_not_independently_verified",
+      "protocol_verification": "verified",
+      "command_files": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-diar-direct-ctc-native/attempt-001/command.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-diar-direct-ctc-native/attempt-001/command.json"
+      ],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
-        "implementation": "tools/dicow_official_full.py",
+        "implementation": "tools/dicow_official_full.py: src/main.py of the exported official tree (src/ts-asr-pristine-4f100c039dd1, -b), +decode=dicow_v3_beam_joint_diar",
         "method_sources": [
           "evidence/inputs/dicow-published-targets.json",
           "evidence/inputs/dicow-launcher-rule-basis-20261130.json"
@@ -15132,25 +15446,67 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint.yaml",
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
-        "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "mixture_batch_membership": "evidence/inputs/dicow-mixture-pair-membership.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
-        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
+        "observed_launch_settings": {
+          ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-diar-direct-ctc-native/attempt-001/command.json": {
+            "sha256": "163c3971eab2033207c1ce363017199d71f4fad996b57a43fe05c9306af4d067",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/src/main.py",
+              "+decode=dicow_v3_beam_joint_diar",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true",
+              "data.dev_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-libri2-clean/attempt-001/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "data.eval_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-libri2-clean/attempt-001/librimix_cutset_libri2mix_test-clean.jsonl.gz]"
+            ]
+          },
+          ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-diar-direct-ctc-native/attempt-001/command.json": {
+            "sha256": "998818b1d096e9d7d0ce6a8f39878c97208b117352d2dbb89e670718cff51b71",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270-b/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/src/main.py",
+              "+decode=dicow_v3_beam_joint_diar",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true",
+              "data.dev_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-libri2-clean/attempt-001/librimix_cutset_libri2mix_test-clean.jsonl.gz]",
+              "data.eval_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-libri2-clean/attempt-001/librimix_cutset_libri2mix_test-clean.jsonl.gz]"
+            ]
+          }
+        },
+        "speaker_order_source": "evidence/inputs/dicow-launcher-rule-basis-20261130.json",
+        "batching": "the release's dataset-index enumeration (one item per cut and sorted speaker) and per_device_eval_batch_size 2, one process; the 8-process batching checked by the launcher records",
+        "speaker_ids": "labels of the release's segment driver (utils/diarizen_diar.py, utils/prepare_diar_cutset_from_rttm_dir.py) in each installation, used as written"
       },
       "dataset_evidence_sha256": {
         "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5",
-        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
-        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
-        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri2mix_test-clean/0/all_session_wer.csv": "5feaf6bccbb6880b3ad6b1a8387d371c66e2514ec4405796ea192cc349b1dee3",
+        "evidence/inputs/dicow-official-diarizen-driver-dicow-libri2-clean-diar-direct-ctc-native.json": "99c669d9a508fa6a2c86dd7da30e7e1d3dd7f3140789fbb3f10a4670c707a086",
+        "evidence/inputs/dicow-official-full-dicow-libri2-clean-diar-direct-ctc-native.json": "b64a0ead37769e1a113bcad664c511ee0acf8de3a445adfd75260632403f41a1",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri2-clean-diar-direct-ctc-native.json": "91c0c91231b80e975d8ae7a553f962c5c5b79344ff30b4f9fe9efac90c9c4ff1",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri2-clean-diar-direct-ctc-native.json": "249c04d75b90e8a5a73c5a5575b09677601ffe98bb1d96daa951db87db53fb1c",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri2mix_test-clean/0/all_session_wer.csv": "c4ab3f91d0c9d33ff236ac76c47cdc30df6c3dc78b412c99c6619f3b75025b14",
+        "evidence/inputs/dicow-official-diarizen-driver-b-dicow-libri2-clean-diar-direct-ctc-native.json": "aa7429f2876da3b2657e853f11c8896f2029e8cfc71124c2c056eb29e519af7b",
+        "evidence/inputs/dicow-official-full-b-dicow-libri2-clean-diar-direct-ctc-native.json": "eff768a5e80d3e1b79094766eec63753544b956af3f8c7567cf7e8f7d0185349",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri2-clean-diar-direct-ctc-native.json": "e5f5d64b5ab774d69090b623a55e928ff719abb1e008574d41562c74237252b8",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri2-clean-diar-direct-ctc-native.json": "424665af8f54fb054a18ce40191e4e38c10a773cee3b348dbad60d8300c1f4ca"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-libri2-clean-diar-direct-ctc-native",
-        ".artifacts/outputs/dicow-independent-libri2-clean-diar-direct-native"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-diar-direct-ctc-native/attempt-001",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-diar-direct-ctc-native/attempt-001"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 3.452200978212539, B 3.452200978212539 (dicow-libri2-clean-diar-direct-ctc-native, dicow-independent-libri2-clean-diar-direct-native)."
+        "Official tree, whole condition in one process: installation a 3.4522009782125394, installation b 3.4522009782125394; under the release's 8-process batching a 3.4522009782125394, b 3.4522009782125394 (evidence/inputs/dicow-official-full[-b]-dicow-libri2-clean-diar-direct-ctc-native.json, dicow-launcher-batch[-b]-dicow-libri2-clean-diar-direct-ctc-native.json). Modified-tree measurement, history only (not the baseline path): A 3.452200978212539, B 3.452200978212539 (dicow-libri2-clean-diar-direct-ctc-native, dicow-independent-libri2-clean-diar-direct-native)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -15269,14 +15625,25 @@
       "split": "test",
       "condition": "oracle tcpWER, 5 s collar",
       "dataset_evidence": [
-        "locks/librimix-test.json"
+        "locks/librimix-test.json",
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri3mix_test-clean/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-full-dicow-libri3-clean-oracle-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri3-clean-oracle-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri3-clean-oracle-ctc-native.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri3mix_test-clean/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-full-b-dicow-libri3-clean-oracle-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri3-clean-oracle-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri3-clean-oracle-ctc-native.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
-      "command_files": [],
+      "dataset_verification": "measured_not_independently_verified",
+      "protocol_verification": "verified",
+      "command_files": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-oracle-ctc-native/attempt-001/command.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-oracle-ctc-native/attempt-001/command.json"
+      ],
       "protocol_settings": {
         "description": "oracle tcpWER, 5 s collar",
-        "implementation": "tools/dicow_official_full.py",
+        "implementation": "tools/dicow_official_full.py: src/main.py of the exported official tree (src/ts-asr-pristine-4f100c039dd1, -b), +decode=dicow_v3_beam_joint",
         "method_sources": [
           "evidence/inputs/dicow-published-targets.json",
           "evidence/inputs/dicow-launcher-rule-basis-20261130.json"
@@ -15285,21 +15652,60 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_greedy.yaml",
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint.yaml"
         ],
-        "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "mixture_batch_membership": "evidence/inputs/dicow-mixture-pair-membership.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches"
+        "observed_launch_settings": {
+          ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-oracle-ctc-native/attempt-001/command.json": {
+            "sha256": "eea079db6e925810722068855b1c99f088af9e7709764dd19f1179eb2dc1371f",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/src/main.py",
+              "+decode=dicow_v3_beam_joint",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true"
+            ]
+          },
+          ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-oracle-ctc-native/attempt-001/command.json": {
+            "sha256": "2e1116d2fe91717a864f7f7a5c8f02a3c711f2e3dc52a62630c1b32bce194f6a",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270-b/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/src/main.py",
+              "+decode=dicow_v3_beam_joint",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true"
+            ]
+          }
+        },
+        "speaker_order_source": "evidence/inputs/dicow-launcher-rule-basis-20261130.json",
+        "batching": "the release's dataset-index enumeration (one item per cut and sorted speaker) and per_device_eval_batch_size 2, one process; the 8-process batching checked by the launcher records"
       },
       "dataset_evidence_sha256": {
-        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5"
+        "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5",
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri3mix_test-clean/0/all_session_wer.csv": "a19d81fbb2fd69b783c91ec9792a0df100d01ed24646c23f483c34e150c3b48b",
+        "evidence/inputs/dicow-official-full-dicow-libri3-clean-oracle-ctc-native.json": "0895e020fea0bf18475b86c3594c796eeedbb22a05aaafb6c5d79c424362d299",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri3-clean-oracle-ctc-native.json": "04393f6a5cd26e4849d4e09c48a49f7626a2a4c3a93e16fd03478ed7bad7d94c",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri3-clean-oracle-ctc-native.json": "afedb21d6c2e0122569aeed579ac51d79ac7dba9be5691e0b4a929d99afc4556",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri3mix_test-clean/0/all_session_wer.csv": "c46a7661dae3c8b15e662a79d17a71568dccaa2d1b12fdaf2939bd96b1e89f26",
+        "evidence/inputs/dicow-official-full-b-dicow-libri3-clean-oracle-ctc-native.json": "f8ea504fd821c15bdbc76706e571510086e9bae168f55490e2aaa9acc877e7d7",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri3-clean-oracle-ctc-native.json": "c3f57b9986be9d206bc06efe77f41019f80c570ff9236c972805d53a093ab9c7",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri3-clean-oracle-ctc-native.json": "04df5c44cf994906483b17a0d75702f5a62c31b3f6f009d7a33188b9e20c626d"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-libri3-clean-oracle-ctc-native",
-        ".artifacts/outputs/dicow-independent-libri3-clean-oracle-native"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-oracle-ctc-native/attempt-001",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-oracle-ctc-native/attempt-001"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. PROVISIONAL (independent audit 2026-11-28): Not measured by the official path: the stored values come from locally modified trees under torch 2.8.0 (history). The untouched official tree in the pinned torch 2.7.0 installations is the baseline path (user directive 2026-11-28 §9); the condition is measured only by its whole-condition official decodes in installations a and b. Modified-tree measurement, history only (not the baseline path): A 16.031845239901212, B 16.031845239901212 (dicow-libri3-clean-oracle-ctc-native, dicow-independent-libri3-clean-oracle-native)."
+        "Official tree, whole condition in one process: installation a 16.031845239901212, installation b 16.031845239901212; under the release's 8-process batching a 16.031845239901212, b 16.031845239901212 (evidence/inputs/dicow-official-full[-b]-dicow-libri3-clean-oracle-ctc-native.json, dicow-launcher-batch[-b]-dicow-libri3-clean-oracle-ctc-native.json). Modified-tree measurement, history only (not the baseline path): A 16.031845239901212, B 16.031845239901212 (dicow-libri3-clean-oracle-ctc-native, dicow-independent-libri3-clean-oracle-native)."
       ],
-      "status": "PROVISIONAL",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
       "independently_measured_all_metrics": true,
       "metrics": {
@@ -15319,16 +15725,26 @@
       "condition": "DiariZen tcpWER, 5 s collar",
       "dataset_evidence": [
         "locks/librimix-test.json",
-        "evidence/inputs/dicow-direct-predicted-ids.json",
-        "evidence/inputs/dicow-diar-scripts-at-submission.json",
-        "evidence/inputs/dicow-direct-predicted-roster.json"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri3mix_test-clean/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-diarizen-driver-dicow-libri3-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-full-dicow-libri3-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri3-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri3-clean-diar-direct-ctc-native.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri3mix_test-clean/0/all_session_wer.csv",
+        "evidence/inputs/dicow-official-diarizen-driver-b-dicow-libri3-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-full-b-dicow-libri3-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri3-clean-diar-direct-ctc-native.json",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri3-clean-diar-direct-ctc-native.json"
       ],
-      "dataset_verification": "unverified",
-      "protocol_verification": "unverified",
-      "command_files": [],
+      "dataset_verification": "measured_not_independently_verified",
+      "protocol_verification": "verified",
+      "command_files": [
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-diar-direct-ctc-native/attempt-001/command.json",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-diar-direct-ctc-native/attempt-001/command.json"
+      ],
       "protocol_settings": {
         "description": "DiariZen tcpWER, 5 s collar",
-        "implementation": "tools/dicow_official_full.py",
+        "implementation": "tools/dicow_official_full.py: src/main.py of the exported official tree (src/ts-asr-pristine-4f100c039dd1, -b), +decode=dicow_v3_beam_joint_diar",
         "method_sources": [
           "evidence/inputs/dicow-published-targets.json",
           "evidence/inputs/dicow-launcher-rule-basis-20261130.json"
@@ -15338,26 +15754,69 @@
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint.yaml",
           "https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/configs/decode/dicow_v3_beam_joint_diar.yaml"
         ],
-        "speaker_order_source": "evidence/inputs/dicow-native-batch-order.json",
-        "mixture_batch_membership": "evidence/inputs/dicow-mixture-pair-membership.json",
-        "batching": "TS-ASR dataset-index enumeration and two-speaker evaluation minibatches",
-        "speaker_ids": "Predicted RTTM labels from prepare_diar_cutset_from_rttm_dir.py, in the cutset named in create_emma_submission_dicow.sh"
+        "observed_launch_settings": {
+          ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-diar-direct-ctc-native/attempt-001/command.json": {
+            "sha256": "e1925e411a038154565bee6a23b7551402afb54d7e03739ed7c8b5373dda0bfa",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/src/main.py",
+              "+decode=dicow_v3_beam_joint_diar",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true",
+              "data.dev_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-libri3-clean/attempt-001/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "data.eval_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-libri3-clean/attempt-001/librimix_cutset_libri3mix_test-clean.jsonl.gz]"
+            ]
+          },
+          ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-diar-direct-ctc-native/attempt-001/command.json": {
+            "sha256": "967490c581263c98c0323d38b8a2561430d52a24ab83bfd95244fc55f41aa6ea",
+            "settings": [
+              "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270-b/bin/python",
+              "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/src/main.py",
+              "+decode=dicow_v3_beam_joint_diar",
+              "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+              "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "training.save_visualizations=false",
+              "training.do_train=false",
+              "training.decode_only=true",
+              "data.dev_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-libri3-clean/attempt-001/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+              "data.eval_diar_cutsets=[/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-b-libri3-clean/attempt-001/librimix_cutset_libri3mix_test-clean.jsonl.gz]"
+            ]
+          }
+        },
+        "speaker_order_source": "evidence/inputs/dicow-launcher-rule-basis-20261130.json",
+        "batching": "the release's dataset-index enumeration (one item per cut and sorted speaker) and per_device_eval_batch_size 2, one process; the 8-process batching checked by the launcher records",
+        "speaker_ids": "labels of the release's segment driver (utils/diarizen_diar.py, utils/prepare_diar_cutset_from_rttm_dir.py) in each installation, used as written"
       },
       "dataset_evidence_sha256": {
         "locks/librimix-test.json": "abc2d3fa06b14b6e0fbdc378011b37c107b739fcd26b5d33d1767e993b2a28e5",
-        "evidence/inputs/dicow-direct-predicted-ids.json": "1992d955923b18c1e0054cfe2d3ccfaf1a84ae89a8d9a3ea534fb068d7970f7a",
-        "evidence/inputs/dicow-diar-scripts-at-submission.json": "bfaecf83c8f5a1e72da143532d906543c7b76906dc120bc37cfae2b9f0391c62",
-        "evidence/inputs/dicow-direct-predicted-roster.json": "e80c9d3d41231ff57d95ec83f1f594736b075c2a5305eeeb4673ebda565c8870"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri3mix_test-clean/0/all_session_wer.csv": "832a5055f7f0a63c1526dbbf14cf7d13bc89f5584e0d584ff3b36dfd59dfa970",
+        "evidence/inputs/dicow-official-diarizen-driver-dicow-libri3-clean-diar-direct-ctc-native.json": "5dcff16c198439bbee6bb6755ebbe4a998cd867cc56c34165dd9d2e8b2a8a0c5",
+        "evidence/inputs/dicow-official-full-dicow-libri3-clean-diar-direct-ctc-native.json": "97c0fcabac7bb2990d8b038f17761a15681bebda80662916b5218997ba9d80bd",
+        "evidence/inputs/dicow-official-tree-condition-a-dicow-libri3-clean-diar-direct-ctc-native.json": "8f887280151d7df2ef9a9a3489d9323018d011184ec78c10f34055a9cb5364e5",
+        "evidence/inputs/dicow-launcher-batch-dicow-libri3-clean-diar-direct-ctc-native.json": "c0e7bed75549c86bf52fb51b1a04548e09d999a559352c5ae329ccb1b6c314c0",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librimix_cutset_libri3mix_test-clean/0/all_session_wer.csv": "1ad9f94151f4b7163b4390e26dcbc2fe99c67ae71de572f8a021be3b61ecb23b",
+        "evidence/inputs/dicow-official-diarizen-driver-b-dicow-libri3-clean-diar-direct-ctc-native.json": "739dd9c81e5c66b7c649e52cfc136c53436d0ca5c200aa3d75fd619c82353208",
+        "evidence/inputs/dicow-official-full-b-dicow-libri3-clean-diar-direct-ctc-native.json": "a50f0b594e29c08dbd9ca00f1c172a88da72ba2e5287aad98d0c7cb8856d7728",
+        "evidence/inputs/dicow-official-tree-condition-b-dicow-libri3-clean-diar-direct-ctc-native.json": "e83888246ce5108eee6419a4ba16bc93ffa50162c141367f68c4a9cdc9965669",
+        "evidence/inputs/dicow-launcher-batch-b-dicow-libri3-clean-diar-direct-ctc-native.json": "db73478876991fb1031a9cbbe214e0fd0e36d938b5b4cd805bcbd2e91ce62550"
       },
       "run_evidence": [
-        ".artifacts/outputs/dicow-libri3-clean-diar-direct-ctc-native"
+        ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-diar-direct-ctc-native/attempt-001",
+        ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-diar-direct-ctc-native/attempt-001"
       ],
       "protocol_notes": [
-        "Training repository beam=5 CTC=0.2. Modified-tree measurement, history only (not the baseline path): A 31.564288184857734, B None (dicow-libri3-clean-diar-direct-ctc-native, no B folder)."
+        "Official tree, whole condition in one process: installation a 31.568535834996997, installation b 31.568535834996997; under the release's 8-process batching a 31.568535834996997, b 31.568535834996997 (evidence/inputs/dicow-official-full[-b]-dicow-libri3-clean-diar-direct-ctc-native.json, dicow-launcher-batch[-b]-dicow-libri3-clean-diar-direct-ctc-native.json). Modified-tree measurement, history only (not the baseline path): A 31.564288184857734, B None (dicow-libri3-clean-diar-direct-ctc-native, no B folder)."
       ],
-      "status": "PARTIAL",
+      "status": "PASS",
       "previous_status": "NOT_STARTED",
-      "independently_measured_all_metrics": false,
+      "independently_measured_all_metrics": true,
       "metrics": {
         "tcpWER_percent": {
           "table": "Table 1",

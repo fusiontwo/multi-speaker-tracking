@@ -1,10 +1,20 @@
 {
- "time": "2026-12-01 03:19:49",
- "name": "official-ami-dev-kXnS7L",
- "reason": "after the 2026-11-30 19:44 reboot the boot restore recreated /dev/shm/official-ami-dev-kXnS7L with only manifest.json; LS-EEND dev input missing",
- "disk_copy": "/home/yereum/speech-official-XyMSS1/staging/shm-relocated/official-ami-dev-kXnS7L",
- "disk_copy_inventory_sha256_matches_RELOCATED_json": true,
- "entries": 20,
- "partial_kept_as": "/dev/shm/.official-ami-dev-kXnS7L.partial-boot-restore-20261201",
- "action": "rename partial dir aside (not deleted), symlink /dev/shm/official-ami-dev-kXnS7L -> disk copy"
+ "first": {
+  "time": "2026-12-01 03:19:49",
+  "name": "official-ami-dev-kXnS7L",
+  "reason": "after the 2026-11-30 19:44 reboot the boot restore recreated /dev/shm/official-ami-dev-kXnS7L with only manifest.json; LS-EEND dev input missing",
+  "disk_copy": "/home/yereum/speech-official-XyMSS1/staging/shm-relocated/official-ami-dev-kXnS7L",
+  "disk_copy_inventory_sha256_matches_RELOCATED_json": true,
+  "entries": 20,
+  "partial_kept_as": "/dev/shm/.official-ami-dev-kXnS7L.partial-boot-restore-20261201",
+  "action": "rename partial dir aside (not deleted), symlink /dev/shm/official-ami-dev-kXnS7L -> disk copy"
+ },
+ "later": {
+  "time": "2026-12-01 14:09:08",
+  "names": [
+   "official-moss-google-k6sH1j",
+   "official-rsl2019-5vkzvqnm"
+  ],
+  "check": "every relocated folder compared with RELOCATED.json inventory hashes: these two were partial in /dev/shm, their disk copies match the recorded inventory; partial dirs renamed to /dev/shm/.<name>.partial-boot-restore-20261201 (not deleted) and symlinks to the disk copies created. nsf-close, ramc, vox, wham equal in /dev/shm (left as they are). Dixtral runtimes are rebuilt by tools/dixtral_torch210_runtime.py build (reproduce.py), not relinked."
+ }
 }
