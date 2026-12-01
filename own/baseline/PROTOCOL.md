@@ -1755,3 +1755,49 @@ added afterwards, scope not narrowed). The verdict code, master_evaluation.csv, 
   made to the official training code. Prepared for a larger GPU: env/spatex-train-gpu, data/librispeech-spatex-train,
   outputs/spatex-fixed4-retrain-20261202/exp (config = release + n_workers 12; set gradient_accumulation_steps to 1 on an 8-GPU or
   large-memory setup). The Table 3 fixed-4 row and the Figure 2 fixed-array curve stay not reproduced (authors' 97.pt unreleased).
+
+## Outcome 2026-12-02 05:05 KST: PhaseCoder PAPER-FAITHFUL / IMPLEMENTATION tracks (evidence/inputs/phasecoder-paperfaithful-20261202.json)
+As registered 2026-12-02 01:59 (runner recipes/phasecoder_paperfaithful_20261202.py, record builder
+recipes/phasecoder_paperfaithful_record_20261202.py, outputs .artifacts/outputs/phasecoder-paperfaithful-20261202/, one row per
+paper table cell in research_baseline/paper_faithful/phasecoder_20261202.csv, 224 rows). Never a Strict PASS: the 7 PhaseCoder
+Strict conditions stay BLOCKED and master_evaluation.csv is unchanged. Whole system: INCOMPLETE.
+- Official re-search (20 channels, 01:55-02:01; official-search-20261202.json): nothing new. GitHub byte-identical (HEAD 7db2e47c,
+  main only, 0 tags/releases/issues/PRs), arXiv has no v3, Kaggle/TF Hub/HF 0 hits, OpenReview HTTP 403 (not bypassed). No 1.5M
+  checkpoint, no evaluation list, no speech-frame rule, no projector/LoRA/BSA-ESA ids. GI-DOAEnet (the metric source the paper
+  names): WebRTC VAD for RSL Dev/Eval (mode not stated), per-utterance MAE/ACC10 averaged over the dataset (eqs. 26-27).
+- (1) Public 6M encoder: COMPONENT COMPLETE. All Table 1 cells and the Sec. 4.1 Task 3 claim measured, RAW and GAIN separately;
+  installations A and B bit-identical on all 245,299 frames. Primary reading (speech frames with a direction, mean over recordings;
+  ours vs paper, absolute difference):
+  RAW (paper-faithful conditions): RSL dev 4.609 deg / 97.99 % (4.33 / 95.54: +0.28 deg, +2.45 pp; recall 96.2 %);
+  RSL test 10.263 / 83.38 (11.63 / 82.31: -1.37, +1.07; recall 84.4 %); LOCATA T1+2 3.817 / 92.59 (7.44 / 86.96: -3.62, +5.63)
+  but only on 12.2 % of speech frames (Acc@10 over all speech frames 11.2 %); LOCATA T3 MAE 5.672 (9.85: -4.18; recall 10.9 %).
+  GAIN (research condition, not the paper's): RSL dev 4.610 / 98.05 (+0.28, +2.51); RSL test 12.441 / 80.79 (+0.81, -1.52);
+  LOCATA T1+2 5.875 / 87.04 (-1.57, +0.08; recall 88.3 %); LOCATA T3 6.665 (-3.18).
+  No reading reproduces a paper cell pair within the tolerances (0.10 deg, 0.10 pp). The one cell inside 0.10 pp (LOCATA GAIN
+  Acc@10, +0.08 pp) is coincidental: its MAE is 1.57 deg off and the gain is not in the paper.
+  Secondary readings (A, all in the record): 37-way argmax on all speech frames (no-source ignored) LOCATA RAW 7.06 deg / 83.1 %,
+  GAIN 6.39 / 84.9; RSL test RAW by WebRTC mode 0-3: 10.26 -> 8.89 deg. 50 % activity threshold instead of 2/3: LOCATA RAW
+  7.36 / 75.9 (few detected frames per recording), GAIN 5.86 / 86.95; RSL test RAW 10.49 / 83.06, GAIN 13.15 / 79.81; RSL dev
+  4.62 / 97.9. Pooled frames instead of the recording mean: LOCATA RAW 4.22 / 92.65, GAIN 6.36 / 84.53; RSL dev RAW 4.51 / 98.21;
+  RSL test RAW 10.18 / 83.68, GAIN 12.57 / 80.72. Colab grid: 160-176 deg MAE (signed grid confirmed again).
+  Detection: RAW false alarms on non-speech frames LOCATA 0 %, RSL test 0.9 %, RSL dev 15.7 % (10,298 WebRTC non-speech frames);
+  GAIN 0 %, 3.2 %, 19.6 %. Gain and clipping: LOCATA gain at the 20 dB cap on 95 % of speech frames, 0 clipped samples; RSL dev
+  median -0.8 dB, 0 clipped; RSL test median +8.2 dB, 57 clipped samples (5 frames, max |y| 2.20); RAW 0 clipped everywhere.
+  Single talker vs >= 2 active (LOCATA T1+2 pooled): GAIN 5.19 deg / 91.6 % vs 7.94 / 67.9 %; RAW 4.65 / 91.7 vs 5.92 / 81.6 (on
+  11-19 % of the frames). RSL test by condition (RAW): t1 4.79 / 95.6, t2 6.19 / 94.2, t3 6.01 / 91.1, t4 (laptop occlusion)
+  24.07 / 52.6. RSL dev angle mod 10 = 0: 3.84 / 99.41; = 5: 5.38 / 96.57.
+  Seen before (no holdout): every LOCATA Task 1-3 recording and the complete RSL dev and test sets (11-26 to 11-30 runs).
+  Incident, corrected before reporting: RSL run 1 (04:16) accepted only 4-channel dev files and left out 8 six-channel dev members,
+  contrary to registered items 3 and 6; the runner was fixed (no setting changed) and RSL re-run in A and B (05:05). Run 1 is kept
+  as {A,B}/rsl-run1-6ch-dev-excluded and metrics-run1-6ch-dev-excluded.json (its RSL dev values differ by < 0.01 deg / 0.01 pp).
+- (2) 1.5M encoder: INCOMPLETE. No official checkpoint. Architecture sufficiently specified: the official model code with the
+  printed Small configuration has 1,533,253 parameters (paper 1.5M; Medium 6,138,437 = the released checkpoint; the printed Large row
+  gives 84.7M, not 34M). Training data NOT sufficiently specified (LibriSpeech subsets, simulator and its distributions, wall
+  materials, microphone and source placement, speech/RIR levels, Freesound subset and distractor spatialisation, label bounds,
+  optimizer details, the Small model's steps and stop). Not feasible today: 358.4M training examples ~ 7.1e17 FLOP (XLA count, 3x
+  forward) = 1.7-3.5 h of the RTX 5080 at 100 % of peak, 6-12 h at 30 %, on a GPU held by SPATEX and then Nemotron; 1.5M RIRs ~ 8 h
+  on 6 cores (measured 0.115 s per set); training audio not on disk. Not trained; nothing reported for it.
+- (3) Gemma spatial audio LLM: INCOMPLETE. Projector and LoRA weights, BSA/ESA token ids, QA datasets, Task 4 scorer and inference
+  code are unreleased; google/gemma-3n-E4B-it is gated and this account's token gets HTTP 403 (licence not accepted - user action);
+  its 15.74 GB bf16 weights do not fit LoRA training on the shared 16 GB card (paper: 1x H100). Specified by the paper: projector
+  shape, LoRA r/alpha/dropout, token sequence, prompts, curriculum. Nothing of it was implemented or run.
