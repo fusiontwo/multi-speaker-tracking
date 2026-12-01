@@ -1453,3 +1453,264 @@ nothing is adopted retroactively).
   falls back to its soundfile backend; requirements.txt pins soundfile 0.13.1 next to torchaudio 2.4.1). Measured on all 10,500
   released files (records/backend-equality-A.json): wherever ffmpeg decodes (9,500 files) it equals soundfile bit for bit, and
   soundfile equals int16/32768 on all 10,500; the only change is that the 1,000 nine-channel files become readable.
+
+## Registered 2026-12-02 01:59 KST: PhaseCoder PAPER-FAITHFUL evaluation of the public 6M encoder, RAW and GAIN conditions (before any run of it)
+User directive 2026-12-02: PAPER-FAITHFUL and IMPLEMENTATION tracks are reported separately; Strict criteria unchanged. Three
+components are reported separately: (1) public 6M Spatial Encoder, (2) 1.5M Spatial Encoder, (3) Gemma-based Spatial Audio LLM; a
+partly done component is "COMPONENT COMPLETE", never the whole system. The official evaluation lists and the speech-frame rule are
+unpublished (deep searches 11-30 and 12-01; re-search 12-02 in .artifacts/outputs/phasecoder-paperfaithful-20261202/
+official-search-20261202.json), so the selection rule below is defined from the paper's text before any result of this evaluation.
+Label: "paper-faithful conditions, our selection rule" - never a Strict PASS. Fixed in advance:
+1. Model: as Track B item 1 (pristine 7db2e47c export, checkpoints/v1 plus the regenerated _METADATA, unmodified load_model,
+   get_mag_phase_features, eval_step; state digest equal to Track B). Installation A = env/phasecoder, B = env/phasecoder-independent;
+   CPU. A and B posteriors are compared; the CSV columns ours_A / ours_B are these two installations.
+2. Input (v2 L220 "33 STFT frames (a total of 250 ms)", L349 "250 ms non-overlapping audio frames"; model_hparams.py num_frames 33;
+   deep-search N1): 16 kHz; non-overlapping 4000-sample frames from the first sample of each recording, the remainder dropped; each
+   frame alone is one model input (33 STFT frames under the release STFT). Resampling scipy.signal.resample_poly (48 kHz: 1/3).
+3. Microphones and channel order: LOCATA NAO microphones 1-8 in released order (v2 L345), metres, array frame, from
+   position_array_benchmark2 (the research loader recipes/phasecoder_research_20261130.py load_recording, rigid check < 1 mm).
+   RSL2019: ReSpeaker MIC1-4, radius 32 mm, the recording authors' axes (evidence/inputs/rsl-recording-geometry.json, bearings
+   135/225/315/45 deg); dev 4-channel files channels 0-3, test 6-channel files channels 1-4.
+4. Truth (Appendix B): azimuth atan2 about the microphone centroid. LOCATA: official source and array positions at the frame centre on
+   the array clock (research loader; frames > 0.25 s from a valid tracker row unscored). RSL: the angle in the file name
+   (dev RSL_<cm>_<deg>_*.wav, test test_<cm>_<deg>_t<type>.wav).
+5. Decoding (Appendix B, deep-search N2): argmax over the 38 classes; class 37 = no source; class j < 37 -> -180 + 10 j deg. The
+   colab grid is computed from the same posteriors as a labelled diagnostic only.
+6. Recordings - the full public splits matching the paper's conditions, none dropped: LOCATA Task 1 dev 1-3 + eval 1-13 = 16 (paper:
+   16) and Task 2 dev 1, 3 + eval 1-13 = 15 public NAO recordings (paper: 14; the omitted one is unknown, so all 15 are used);
+   LOCATA Task 3 dev 1-3 + eval 1-5 for the Sec. 4.1 claim (9.85 deg). RSL2019 dev: the complete archive population, 25,920 speech
+   members of Zenodo 4925958 (MD5 dd52ddd1..., SHA-256 068678d9...), the stereo RSL_100_210_F001_30.wav reported as unscorable;
+   the registered subsets by filename angle modulo 10 also reported ("PhaseCoder RSL development population"). RSL2019 test: all 80.
+7. Speech frames (the paper: frames "where speech is detected"; it adopts GI-DOAEnet's metrics, v2 L340): a source is active in a
+   frame if its activity covers >= 2/3 of the frame (GI-DOAEnet af865978 model/FFT.py:52 vad_threshold=2/3, model/main.py:20
+   0.6666). Activity: LOCATA the official VAD_benchmark2_<source>.txt (sample level, array clock). RSL the WebRTC VAD that
+   GI-DOAEnet names for RSL Dev/Eval (py-webrtcvad 2.0.14, library default aggressiveness 0, 10 ms decisions on MIC1 int16 at the
+   native 48 kHz; 25 decisions per frame, active if >= 17). Speech frame: >= 1 active source, all active sources with known truth.
+   Non-speech frame: no active VAD sample (LOCATA) / no speech decision (RSL) in the frame. Other frames are ambiguous and enter no
+   rate. Secondary, reported, never substituted: threshold 50 %; RSL WebRTC modes 1-3.
+8. Scoring: circular absolute error to the nearest active source (GI-DOAEnet's minimum-error permutation reduced to one estimate);
+   Acc@10 = error <= 10 deg. PRIMARY comparison with Table 1: speech frames on which the model outputs a direction (conditional
+   MAE / Acc@10). Also reported: detection precision and recall, no-source rate on speech and on non-speech frames, localization
+   coverage, Acc@10 over all speech frames (no source = miss), the 37-way argmax on all speech frames (the reading that ignores
+   the no-source class), all model-detected frames regardless of VAD (the reading "detected by the model"), single-talker versus
+   overlapping (>= 2 active) frames.
+9. Aggregation: PRIMARY = mean over recordings of the per-recording metric (GI-DOAEnet eqs. 26-27: per utterance, then averaged over
+   the dataset); recordings without a scored frame are counted and excluded from that metric. LOCATA = unweighted mean of the dev and
+   eval values (v2 L349), each the mean over that split's Task 1 and Task 2 recordings. Secondary: frames pooled per split, overall
+   and per task.
+10. Two input conditions, run and reported separately: RAW = the official amplitude (unit full scale: int16/32768, float WAV as
+   stored; deep-search N10), no gain. GAIN = the frozen research causal common gain, unchanged (frozen-design.json SHA-256
+   e74f9cc1..., runner 4b413cf0...; cap 20 dB, target -22 dBFS), applied per recording from its first frame. Gain statistics and
+   clipped samples (|y| >= 1) reported.
+11. Paper values, 6M (Table 1): RSL dev 4.33 deg / 95.54 %, RSL test 11.63 deg / 82.31 %, LOCATA 7.44 deg / 86.96 %; LOCATA Task 3
+   MAE 9.85 deg (Sec. 4.1). Absolute differences are reported for every reading; no setting is chosen by score; tolerances
+   unchanged.
+12. Seen before - nothing here is a holdout: LOCATA Task 1/2 dev and eval (Track B and validity 11-30, research configuration on dev),
+   Task 3 dev and eval (11-26 diagnostics, research configuration and holdout), the complete RSL dev population and all RSL test
+   recordings (11-26 to 11-28 diagnostics at 4000-sample framing, unit-scale and cast PCM, these axes, WebRTC modes 0-3).
+13. 1.5M encoder and Gemma system: assessed from the paper; implemented or trained only if the architecture and training data are
+   specified and training fits on this machine today; otherwise the missing information or compute is documented. Untrained or
+   random weights never count.
+Outputs: .artifacts/outputs/phasecoder-paperfaithful-20261202/, evidence/inputs/phasecoder-paperfaithful-20261202.json,
+research_baseline/paper_faithful/phasecoder_20261202.csv; runner recipes/phasecoder_paperfaithful_20261202.py.
+
+## Registered 2026-12-02 01:59 KST: LS-EEND paper-faithful configuration (separate PAPER-FAITHFUL track; Strict criteria unchanged, LS-EEND stays STRICT MISMATCH)
+User directive 2026-12-02 (via the coordinator): complete LS-EEND as "PAPER-FAITHFUL REPRODUCTION" / "IMPLEMENTATION COMPLETE"
+with the official model, checkpoint and evaluator, preprocessing restored from the strongest implementation evidence, full splits,
+and an honest paper difference; a difference > 0.10 does not block this track. Settings are fixed below by implementation evidence
+only, never by closeness to Table VII. Scope: Table VII AMI headset mix, eval (test, 16 meetings) 20.76 and dev (18) 20.97
+(primary); oracle-SAD 16.66 / 16.74 (secondary, see 8). Evidence record: evidence/inputs/lseend-paperfaithful-20261202.json.
+1. Audio: AMI Mix-Headset 16 kHz (Edinburgh files, sha-locked manifests), unchanged. Basis: v1 tex:381 / v2 tex:437,459 "AMI head(set)
+   mix"; ami_infer.yaml:76 val_data_dir .../ami/mhs/data/test; the first author's Kaldi s5c question (FS-EEND#7), s5c find_audios
+   = *Mix-Headset.wav.
+2. Partition and reference: BUT AMI-diarization-setup 2509d89 lists and only_words RTTMs, Kaldi segments/utt2spk as before
+   (lseend_ami.prepare logic; must be byte-identical to outputs/lseend-native-<split>/{segments,utt2spk,reco2dur}). Basis: s5c
+   run.sh:61-77 uses only_words; Table II overlap 13.4/14.1/14.6 = only_words 13.39/14.13/14.58 (word_and_vocalsounds 15.70/16.49/
+   16.16 does not fit); EEND-EDA TASLP (Table II rows identical) uses the BUT/VBx setup. No UEM (ref+hyp extent), as verified.
+3. 16 -> 8 kHz (CHANGED from our ffmpeg soxr, which has no basis): `sox -R -t wav - -t wav - rate 8000` (SoX 14.4.2,
+   .artifacts/tools/sox, binary sha256 85af8756...) from the 16 kHz file on stdin to an 8 kHz PCM16 WAV. Basis: (a) FS-EEND
+   README.md:38 (adcdde13) sends data preparation to hitachi-speech/EEND egs/callhome/v1/run_prepare_shared.sh, and paper v2
+   tex:390 follows the recipe of [horiguchi2022online]; in that recipe the only 16 -> 8 kHz conversion is eend/bin/make_mixture.py:39
+   (b851eec) `resample_cmd = "sox -R -t wav - -t wav - rate {}"` ("-R forces the default random seed for reproducibility"),
+   applied to every utterance (:77) and to the raw 16 kHz MUSAN noise (:100; local/make_musan.py:7 keeps MUSAN at 16 kHz;
+   run_prepare_shared.sh:45 simu_opts_overlap=yes selects make_mixture.py, :196 --rate=8000). The 8 kHz simulated data that the
+   AMI conversion is meant to match (LS-EEND/README.md:37, v2 tex:468) was produced with this command. (b) EEND-vector-clustering
+   (dd1a0cd) eend/bin/make_mixture.py is a symlink to the same Hitachi file. (c) Kaldi's generic utils/data/resample_data_dir.sh
+   (e02e35f, sha256 2fd2c4c8...) uses the same SoX rate effect at default quality (`sox -t wav - -c 1 -b 16 -t wav - rate $freq`,
+   no -R); measured now on a 2 s IS1008a excerpt: the s5c chain `sox f -t wav - remix 1 | sox -R -t wav - -c 1 -b 16 -t wav - rate
+   8000` gives PCM identical to the Hitachi command (0/16000 samples differ; the remix stage is the identity on the mono file).
+   (d) In every lineage tool the conversion is SoX `rate` at default quality followed by SoX's automatic TPDF dither to 16 bit
+   (`sox -V3` effects chain: input -> rate -> dither -> output); no lineage tool uses ffmpeg, soxr, librosa or torchaudio
+   (third-party ONNX/CoreML ports use librosa, their own choice). (e) -R: the authors' dither draw is unknowable; -R is Hitachi's
+   documented setting and makes the draw repeatable, so A and B can be compared byte for byte. DISCLOSURE: this exact command was
+   already run on both full splits at max_speakers 4 on 2026-11-29 (installation A only; 21.130 eval / 21.287 dev, "X" variant,
+   evidence/inputs/lseend-ami-upstream-sox-{test,dev}.json), so this registration is not blind; the choice rests on (a)-(d) only.
+4. Reading and PCM scale: plain 8 kHz PCM16 WAV files in wav.scp (the recipe materialises evaluation audio as WAV files,
+   run_prepare_shared.sh:215-228 wav-copy), read by the official kaldi_data.load_wav -> soundfile float64 in [-1, 1) (kaldi_data.py:90).
+   Kaldi int16 scaling is not on the official path: feature.py:61-89 takes |STFT| of that float signal; logmel23_cummn is
+   log10(max(mel, 1e-10)) minus the cumulative mean, so a constant gain cancels except at the 1e-10 floor. Diagnostic (reported,
+   changes nothing): per meeting, the number of mel bins below the floor and the max feature difference float vs x32768.
+   Reading through a pipe (float32) was already measured: 0 changed decisions on IS1008a (evidence/inputs/lseend-kaldi-reader.json).
+5. Features, frames: unchanged official code (STFT 200/80 samples = 25/10 ms at 8 kHz, FFT 256, logmel23_cummn, splice +-7,
+   subsampling 10 -> 100 ms; v2 tex:472; release YAML context 7, label_delay 0, chunk 100000 = one chunk per meeting).
+6. Checkpoint and program: released ami.ckpt (sha256 5b1df8f0..., the file ami_infer.yaml:22 loads) with the README inference
+   program, `train_dia_fintun_real.py --configs <ami_infer.yaml with paths, n_workers 0 and max_speakers set> --test_from_folder
+   <dir with ami.ckpt>`, CPU, OMP/OPENBLAS/MKL threads 1 (as README.md:209 here), patched only by patches/lseend-real-checkpoint.patch
+   (the key rename of streaming_infer_dia.py:128-129). Output preds -> T_hat = sigmoid (gen_h5_output.py).
+7. max_speakers: PAPER-FAITHFUL reading = 5. Basis: the paper's rule (v1 tex:256, v2 tex:330) "S is set to the maximum number
+   appeared in the training set"; the release operationalises that rule for adapted models as the maximum of the adaptation set
+   for every other dataset (infer YAMLs: CALLHOME 7 = Table II Part 1 2-7, DIHARD II 10, DIHARD III 10; simulated 8; commit 635691f
+   for the training YAMLs); the AMI adaptation set has 3-5 speakers (Table II; EN2001a/d/e among the 136 public train meetings);
+   the training code labels every speaker of a recording (num_speakers empty -> feature.py:293-295) and trains with max(n_spks)+2
+   attractors (oln_tfm_enc_dec_spk_pit_on_the_fly.py:60-80), so max_speakers acts only at test time (:215, :238). The release AMI
+   value 4 (ami_infer.yaml:48) is reported as the OFFICIAL_CONFIG reading; 8 (v1 tex:1239 / v2 tex:1414 "arbitrarily set to 8";
+   pre-training maximum) as the third reading. All three are run and reported. DISCLOSURE: all three are known on the soxr input
+   (4: 21.213 / 21.568; 5: 21.030 / 21.760; 8: 20.632 / 22.427); by mean absolute distance to the paper 4 (0.525) is closer than
+   5 (0.530) and 8 (0.793), so this reading is not the closest one.
+8. Decoding and scoring: threshold 0.5, median 1, collar 0, overlap scored, official metrics.py gen_ref with 10 ms reference
+   labels (registered evaluator), pooled over meetings; per-meeting components from the same metric object. Oracle-SAD rows:
+   official sad_func with the local line-61 patch (patches/lseend-oracle-sad-frames.patch; stops with a shape error otherwise),
+   scored by metrics.py at 10 ms (metrics.py:103 datatype "sad_post"); secondary, reported with that caveat.
+Runs (recipes/lseend_paperfaithful_20261202.py; outputs .artifacts/outputs/lseend-paperfaithful-20261202/; nice -n 10; at most 4
+concurrent processes; a new process starts only while MemAvailable > 16 GiB):
+- Pilot: shortest dev meeting IS1008a, S = 5, installation A (smoke test of the program; not a result).
+- A: env/lseend + env/lseend-lightning-overlay, source .artifacts/src/lseend (adcdde13 + the two patches above), conversion from
+  the raw 16 kHz files, both splits, S = 5, 4, 8. Checks: segments/utt2spk/reco2dur byte-equal to the stored native runs; each
+  8 kHz WAV byte-equal to the 2026-11-29 X-run WAV (sha256 in outputs/lseend-upstream-sox-<split>/<uid>.json).
+- B (independent re-run): env/lseend-copyinstall-20261130 + its own overlay, a fresh `git archive adcdde13` tree with the same two
+  patches (all files compared with A's tree), conversion repeated from the raw files (same SoX binary: the only one available
+  offline; disclosed), both splits, S = 5, 4, 8. IMPLEMENTATION VERIFIED needs A = B (8 kHz PCM, preds, DER components).
+- Diagnostic, registered now and never replacing a result: three clock-seeded SoX draws (same command without -R = the behaviour
+  of Kaldi resample_data_dir.sh and Hitachi make_mixture_nooverlap.py:40), installation A, S = 5, both splits; all three reported
+  as the spread due to the unknowable dither draw; none is selected.
+Reported whatever the values: paper, official-config (S = 4, this input), paper-faithful (S = 5), S = 8, the Track B soxr values,
+A/B, |difference| in points, miss / false alarm / confusion, RTF and peak RSS (/usr/bin/time -v). The Strict verdict stays
+MISMATCH; master_evaluation.csv and the verdict code are not touched.
+
+## Registered 2026-12-02 02:07 KST: Nemotron paper-faithful track (before any of its GPU runs)
+User directive 2026-12-02 (via the coordinator): a separate PAPER-FAITHFUL REPRODUCTION track for Nemotron-3-Diarization on this
+16 GB RTX 5080, aiming at "PAPER-FAITHFUL REPRODUCTION" + "IMPLEMENTATION COMPLETE". Strict criteria, tolerances, verdict code,
+master_evaluation.csv and every frozen file are unchanged; nothing in this track can make a Strict PASS or READY.
+1. Inventory (card @52a4326 tables = the 32 master conditions; paper 2611.12246v1 Table 1 = DER at 30.4 / 1.04 / 0.32 s; the card
+   adds 0.64 s, SCA, speaker-count MAE, subgroup DERs and an RTFx table):
+   - DIHARD III eval and CALLHOME Part 2 (8 conditions): paid LDC audio (LDC2022S14, LDC2001S97; zero-cost rule 2026-11-28) - out
+     of scope, not run.
+   - Reused as they are, not re-run (official stacks A = env/nemotron-official-cu13, B = env/nemotron-official-cu12, one run each):
+     AMI SDM x4 and AliMeeting Far x4 (Track B VERIFIED 2026-11-30), AMI MHM x4 A/B, AliMeeting Near 1.04/0.64/0.32 A/B and 30.4 A
+     (all max_batch_dur=3000); NOTSOFAR-1 SC x4 A/B with the card's literal command (2026-11-29 card-default runs; they fit, 9.07 GiB).
+   - Free and not yet run in the official stacks: AliMeeting Near 30.4 s in B (never started: the night runner ran B only when A was
+     inside the tolerance), run with tools/run_nemo_latencies.py's call (recipes/nemotron.py --feature-budget 3000) into this
+     track's folder; NOTSOFAR-1 MHM x4 in A and B (only torch 2.8.0 runs exist), run with the card's literal argument set (NOTSOFAR
+     batches are never split at 36000), input = the existing local headset mix (data/nemotron-eval/mhm.json, manifest checked row
+     by row against the 2026-11-26 runs). NVIDIA's mix is unpublished, so that input stays judgment-dependent and is labelled so.
+2. Memory route for the card's default batch composition (max_batch_dur 36000) on AMI SDM/MHM and AliMeeting Far/Near:
+   - Reviewed: official options (max_batch_dur is the only one; expandable_segments saves ~0.23 GiB) - insufficient; CPU feature
+     extraction - CPU FFT differs from cuFFT (evidence/inputs/nemo-frontend-full-sdm-{cpu,cuda}.json), not equivalent, not used;
+     splitting feature extraction with the batch kept = max_batch_dur=3000 (the existing route); unified memory - BLOCKED, not
+     retried; tensor lifetime - new compatibility patch tools/nemotron_lean_frontend.py (sha256 9aad87d6...), outside the official
+     tree: the waveform batch stays in host memory (test_batch, process_signal), each feature sub-batch is moved to the GPU inside
+     the featurizer, the time mask is freed after its last use, and torch.stft is replaced by the same operations (torch/functional.py
+     centre padding, window zero-padded to n_fft, as_strided framing, window product, torch._fft_r2c, transpose) with each input
+     freed once its successor exists. Sub-batch boundaries, shapes, dtypes, the cuFFT/cuBLAS calls and everything after the STFT are
+     the official code verbatim; the patch asserts the sha256 of the two official files it copies (NeMo 9b3fd80) and counts the calls
+     of every patched function (spy; the official featurizer is wrapped with a counter too). Expected peak at the 12-meeting AMI
+     sub-batch: 6.80 (frames) + 6.83 (complex) + ~0.26 GiB, against 15.44 GiB exposed. CPU checks done before this entry (no GPU):
+     lean == official bitwise for features and STFT (4 shapes, both stacks), and end to end on 3 AMI excerpts with a forced split
+     (predictions identical, spy counts as expected, official featurizer never called).
+   - Validation, tools/nemotron_lean_frontend_check.py (sha256 afcef90e...), whole conditions, both stacks, nothing scored: per
+     official test batch the features official_3000, lean_3000, lean_card and official_card (only where 36000 does not split the
+     batch: NOTSOFAR-1 SC). The patch is valid for a stack and condition iff lean_3000 == official_3000 on every recording,
+     lean_card == official_card where that runs, lean_card == the stored unified-memory official card features where they exist
+     (cu12: SDM, MHM, Ali Far, Ali Near, NSF SC; evidence/inputs/nemotron-full-batch-features-*-cu12.json), lean phases ran only the
+     patched featurizer and official phases only the official one, and nothing ran out of memory.
+   - Decision rule, fixed now: where the patch is valid and lean_card == official_3000 bitwise on every recording, the stored 3000
+     runs are the card-default outputs (nothing after the features reads max_batch_dur; same-stack repeats are bitwise identical)
+     and are the paper-faithful results. Where valid but not equal, the end-to-end patched runs (card composition) are the
+     paper-faithful results for that stack and condition and the 3000 runs stay Track B. Where not valid or not fitting, the 3000
+     route stays the paper-faithful route with the deviation stated.
+   - End to end (tools/nemotron_paperfaithful_20261202.py lean-e2e, sha256 9b5921f5...): the card's argument set with max_batch_dur
+     removed plus the patch, for AMI SDM, AliMeeting Far, AMI MHM, AliMeeting Near x 4 latencies x both stacks, only where the
+     stack's NOTSOFAR-1 SC check and the condition's check passed; one attempt each; each compared exactly with the stored run
+     (tools/nemo_compare_runs.py). A failure (OOM, guard) is recorded and not retried.
+3. Reported per runnable condition: DER (collar 0, overlap included, whole recording; recipes/nemo_score.py = NeMo's scorer), SCA and
+   speaker-count MAE (the card's definitions via NeMo's _count_speakers_in_manifest_region, as in every earlier score), NOTSOFAR
+   subgroup DERs; algorithmic latency = (chunk_len + right_context) x 80 ms (card) plus look-ahead of the oldest/newest frame;
+   compute latency per streaming step, single stream (IS1009a, batch 1; A from 2026-11-30 reused, B measured now with the unchanged
+   audit/nemotron-research-path-20261130/scripts/single_stream_timing.py); RTF and RTFx from each run's official InferenceProfiler
+   line (batch 32, eager; the card's batch-32 eager RTFx is on an RTX PRO 5000); peak VRAM (memory.json of the run where present,
+   otherwise the named record); A/B spread |A - B|; every difference from the card's command. No tuning, no selection, one attempt.
+4. GPU: every step "flock large-gpu.lock flock dicow-second-gpu.lock nice -n 10", started only with MemAvailable >= 12 GiB; guards
+   MemAvailable >= 10 GiB and swap growth <= 1 GiB; PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True (the trackb and timing calls
+   keep the environments of their earlier runs). Order (recipes/nemotron_paperfaithful_20261202_gpu.sh, sha256 e0a06c9f...): checks
+   cu13 NSF SC and SDM; Ali Near 30.4 B; NSF MHM card x4 A then B; B timings; remaining checks; lean end-to-end runs.
+5. Outputs .artifacts/outputs/nemotron-paperfaithful-20261202/; summary evidence/inputs/nemotron-paperfaithful-20261202.json and
+   research_baseline/paper_faithful/nemotron_20261202.csv; verdict fields implementation_complete, paper_faithful (+ reason),
+   strict (unchanged).
+
+## Registered 2026-12-02 02:17 KST: SPATEX fixed-4 model, independent retraining plan (directive 4.4; nothing trained yet)
+The paper's fixed-array-trained model (Table 3 "fixed-4" row, Figure 2 fixed-array curve; archived as pact_fixed4 97.pt) is not
+released (checkpoints/manifest.json lists only spatex_variable.pt). Plan, fixed before any training: official
+src.training.train with configs/spatex_fixed4.json materialised by the official scripts/prepare_experiment.py; the only other
+change is n_workers 64 -> 12 (data-loader processes, 16-core host; no numeric role). Data: LibriSpeech train-clean-100 and dev-clean
+rebuilt byte-for-byte from HF openslr/librispeech_asr @71cacbfb parquet (CC BY 4.0; the same source's test split equals the verified
+test-clean FLACs on all 2,620 files; counts 28,539 / 2,703 utterances, 251 / 40 speakers = LibriSpeech's), test-clean = the verified
+copy. One GPU, batch 8 (= the release's global batch 8), all other settings as released (99 epochs, Adam 5e-4, AMP fp16, clip 0.5,
+seed 230). Checkpoint selection exactly as the release (best validation SI-SNRi). The selected checkpoint is evaluated once on the
+released 1_4ch_fixed set with the same commands as the variable model (run_testsets --paper_metrics; eval_doa_preservation offsets
+0, +-5, +-10, +-15). It is labelled "independently retrained, not the authors' 97.pt" and never enters the Strict table. It runs only
+if the measured GPU throughput makes 99 epochs fit the day after the higher-priority GPU work (SPATEX evaluation, Nemotron);
+otherwise the measured throughput and the missing GPU-hours are reported.
+
+## Amendment 2026-12-02 02:44 KST to "Registered 2026-12-02 02:07 KST: Nemotron paper-faithful track" (before any v2 run)
+- Fact: the cu13 AMI SDM check (02:41, patch v1) ran out of memory in its lean_card phase after the batched FFT had fit: at
+  view_as_real(X).pow(2).sum(-1) the complex spectrum (6.83 GiB), the full |.|^2 temporary (6.83 GiB) and the sum's output (3.42
+  GiB requested at 13.88 GiB allocated, 1.10 GiB free of 15.47 GiB). Its official_3000 and lean_3000 phases ran and were bitwise
+  equal on 16/16 recordings, and official_3000 reproduced the stored hashes. The cu13 NOTSOFAR-1 SC check (v1) passed: lean_card ==
+  official_card == official_3000 == stored on 160/160 recordings (lean peak 7.56 GiB, official card 6.8-9.1 GiB).
+- Change (patch v2, tools/nemotron_lean_frontend.py sha256 8e6ab0c1...; check tool sha256 21ce846f..., which now moves an earlier
+  attempt's folder aside instead of deleting it and also counts the new function): |X|^2 summed over (re, im) is computed one
+  batch row at a time into a tensor with the official full-tensor reduction's layout (probed on a slice of the same tensor;
+  contiguous), and the complex spectrum is freed before sqrt. The sum of two squares has one rounding (a + b) whatever the
+  chunking; sqrt, pow, the mel matmul and everything else run on the full tensors as before. CPU checks repeated with v2 (both
+  stacks, synthetic shapes; end to end on the 3 AMI excerpts): all bitwise equal, spy counts as expected.
+- Both v1 check folders are kept (moved to .artifacts/outputs/nemotron-paperfaithful-20261202/interrupted/ by the re-run). The two
+  cu13 checks are re-run once with v2 (recipes/nemotron_paperfaithful_20261202_recheck.sh, sha256 04633b10..., same leases and guards);
+  every later check and end-to-end run of the main queue uses v2 (each copies the patch when it starts). The validity criteria
+  and the decision rule are unchanged. This is a fix of a memory failure, not a repeat chosen by a result: no score exists for
+  any lean phase.
+
+## Outcome 2026-12-02 03:31 KST: LS-EEND paper-faithful track measured: IMPLEMENTATION COMPLETE, PAPER-FAITHFUL REPRODUCTION with a residual difference; Strict stays MISMATCH
+Record: evidence/inputs/lseend-paperfaithful-20261202.json (+ research_baseline/paper_faithful/lseend_20261202.csv); outputs
+.artifacts/outputs/lseend-paperfaithful-20261202/ (A/, B/, dither/, pilot/, summary.json); driver recipes/lseend_paperfaithful_20261202.sh
+(02:03-03:30, 0 failed jobs, watchdog never fired), runner recipes/lseend_paperfaithful_20261202.py, record
+recipes/lseend_paperfaithful_20261202_record.py. Pilot IS1008a (S=5) ran first: 11.864 (smoke test only).
+Input and implementation checks (all passed): the 34 8 kHz WAVs made by A and by B (separate conversions from the sha-locked 16 kHz
+files) are byte-identical to each other and to the 2026-11-29 X-run files; Kaldi segments/utt2spk/reco2dur byte-equal to the
+native runs; B's tree (git archive adcdde13 + the two patches) equals A's tree on 72/72 tracked files; A = B for every split and
+bound (identical preds .npy, h5 and DER components, raw and oracle SAD). At S=4 the README test program reproduces the X-run
+logits bit for bit (0 of 1,304,928 / 1,392,044 decisions changed, max |logit difference| 0).
+DER % (metrics.py, 10 ms, collar 0, median 1), A = B, signed difference to the paper (eval 20.76, dev 20.97):
+- PAPER-FAITHFUL (S=5): eval 20.9926 (+0.233), dev 21.4512 (+0.481). Miss / FA / confusion: eval 11.484 / 3.814 / 5.694,
+  dev 9.699 / 4.981 / 6.770.
+- OFFICIAL CONFIG (S=4, release YAML, same input): eval 21.1301 (+0.370), dev 21.2866 (+0.317); M/FA/C eval 11.480 / 3.646 / 6.005,
+  dev 9.786 / 4.793 / 6.707.
+- Third reading S=8: eval 20.5623 (-0.198), dev 21.9845 (+1.015); M/FA/C eval 11.236 / 3.856 / 5.471, dev 9.760 / 5.407 / 6.818.
+- Track B (S=4, earlier ffmpeg soxr input, unchanged): 21.2126 / 21.5680. Effect of the restored conversion at equal S (SoX -R
+  minus soxr): S4 -0.083 / -0.281, S5 -0.038 / -0.309, S8 -0.069 / -0.443 (eval / dev).
+- Oracle SAD (secondary; local line-61 patch; paper 16.66 / 16.74): S5 17.306 / 17.837, S4 17.519 / 17.621, S8 17.110 / 18.388.
+- Lightning test-step "preliminary_DER" (100 ms, reported only, not adopted): S5 20.518 / 20.942, S4 20.659 / 20.775.
+Registered dither diagnostic (clock-seeded SoX draws, A, S=5; none selected): eval 21.067 / 21.147 / 21.069, dev 21.672 /
+22.306 / 21.549. With the -R draw the four eval values span 20.993-21.147 and the dev values 21.451-22.306; the dev spread comes
+from one meeting, ES2011d (29.1 / 34.3 / 46.6 / 30.4 % DER; head activity moves between the first two speakers), so +-1 LSB of
+TPDF dither alone moves the pooled dev DER by up to 0.85 points, more than the paper difference. The authors' draw is unknowable.
+Scale diagnostic: 7/16 eval and 4/18 dev meetings have mel bins below the 1e-10 floor (digital silence, e.g. ES2004d 1,461 bins);
+there an int16-scaled input would change features by up to 1.01; elsewhere the difference is float rounding (<= 2.4e-7). The
+official reader gives float [-1, 1), which all runs use. SoX reports clipping in 14 of 34 meetings (e.g. IS1009d 4,404 samples in
+rate, 3,879 in dither); this is inherent to the lineage command and identical in A and B.
+Cost: one single-thread CPU process per split and bound (4 concurrent): wall-clock RTF 0.015-0.025 (pilot alone 0.017); peak RSS
+of the process 4.7-4.9 GiB (S4), 5.3-5.5 GiB (S5), 7.1-7.3 GiB (S8). MemAvailable at every spot check >= 26.7 GiB (lowest seen
+28,019,872 kB); recover16 untouched.
+Verdict fields (record): implementation_complete true; paper_faithful true (all settings fixed by implementation evidence in the
+01:59 registration; residual unknowns disclosed: authors' 8 kHz files and dither draw, Table VII checkpoint identity, the S
+conflict, unpublished reference files); paper difference eval 0.233 / dev 0.481 points (> 0.10); strict MISMATCH. The Strict
+criteria, master_evaluation.csv and the verdict code are unchanged.
