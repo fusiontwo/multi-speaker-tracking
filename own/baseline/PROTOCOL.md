@@ -1388,3 +1388,18 @@ LS-EEND max_speakers 8 (third official reading, CPU, A): AMI eval 20.6316 (paper
 +1.457): outside. All three official readings fail (4: 21.213 / 21.568; 5: 21.030 / 21.760; 8: 20.632 / 22.427). Nothing adopted;
 LS-EEND stays MISMATCH. (The first dev attempt failed on the partly restored /dev/shm AMI dev folder; relinked to its verified
 disk copy, evidence/inputs/shm-relink-after-reboot-20261201.json, and re-run.)
+
+## Outcome 2026-12-01 14:08 KST: SPATEX Strict attempt: independent audit NOT VERIFIED; user decision: criteria kept, READY withheld
+Audit (audit/reaudit-spatex/VERDICT.json): all 13 gated values recomputed (A = B, all inside); no Critical; Major SPX-M1 (the
+cue-error command amendment was written after the values were known and needs a decision), SPX-M2 (the existing verdict code
+requires every metric row of a PASS condition to carry a registered tolerance and be inside it: publish_protocol_audit.py:924-926,
+master_evaluation.py:189-190; 4ch fixed and 2-8 matched contain dIPD, dITD, dILD, PESQ and Pres@5 rows with no registered
+tolerance, the only 14 such rows in the master table), SPX-M3 (the label "equal up to PCM16 rounding" overstates: the +-1 LSB
+comparison covers only the two 6-s demo scenes; 4ch fixed at 2 s has no per-scene author datum; source utterance, offset, RIR and
+target of the evaluated scenes are implied by same code + seed, not compared), SPX-M4 (post-hoc decisions not in the registers).
+User decision (2026-12-01, question answered): keep the Strict criteria; no tolerance is added after the results and the scope is
+not narrowed; SPATEX is NOT BASELINE READY. Status: 4ch fixed and 2-8 matched cannot be Strict PASS under the existing criteria
+(rows without a registered tolerance; dITD 5.29 / 6.26 against 5.0 / 6.0); the three cue-error conditions stay unconfirmed (the
+command amendment is not adopted). No verdict code, register or scope was changed; the sandbox patch is not applied. The measured
+values stay recorded as the strongest evidence, labelled per the audit's required_label_text: scenes consistent with every published
+author datum, not shown to be the authors' scenes; recovered rule, post hoc.

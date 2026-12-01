@@ -1,0 +1,953 @@
+{
+ "model": "spatex",
+ "checkpoint": "checkpoints/spatex_variable.pt (85.pt) sha256 99d873350c1346f6ded2bb1fc45c055381412b8f2d1bf1f2e4f2f7324896d815",
+ "official_tree": "Wenanzhi/SPATEX 9d0cd2d5 (no tracked change, no untracked file; ignored experiments/ symlinks content-equal)",
+ "record": "evidence/inputs/spatex-strict-20261201.json",
+ "auditor": "independent fresh-context re-auditor, 2026-12-01",
+ "date": "2026-12-01",
+ "verdict": "NOT VERIFIED",
+ "verdict_summary": "Measurement verified: every gated and reported value recomputes from the outputs (DOA values per scene, table values at table level), A = B, all 13 gated values of the 5 conditions are inside the registered tolerance in A and B (smallest margin 0.0905 dB, cue error 10 deg SI-SNRi), scene identity checks (i)-(iii) ran before any evaluation output and re-run here, and an independent CPU rebuild reproduces the evaluated scenes. Not VERIFIED for Strict PASS / BASELINE READY now because (SPX-M1) the cue-error SI-SNRi of 3 of the 5 conditions rests on a post-hoc command amendment that the record itself leaves to the user decision, (SPX-M2) the existing verdict code cannot emit PASS for a condition with un-toleranced rows, and (SPX-M3, SPX-M4) the post-hoc label is incomplete and not yet in the registers. All four are decision, label or machinery items; none needs a new measurement.",
+ "path_to_verified": [
+  "User decision adopting the cue-error command amendment (this audit finds its official basis correct and no selection by score), recorded as post hoc in research_baseline/post_hoc_decisions.json together with CE1; PROTOCOL.md, the record and the commit text aligned on that status.",
+  "Verdict-code change implementing \"gate on registered metrics only, others reported\" for these rows, reviewed, then reconfirmation of the four READY fingerprints.",
+  "approved_scope.json entry for the 5 SPATEX conditions; the required label text carried in metric_notes / cards.",
+  "Fingerprint-bound re-audit (status_levels.py --fingerprint spatex) after those changes."
+ ],
+ "conditions": [
+  {
+   "condition_id": "spatex-17bb419231e73579",
+   "condition": "4ch fixed (1_4ch_fixed, seg_2s, 500 scenes)",
+   "gated": [
+    {
+     "metric": "reference_scale_invariant_signal_noise_ratio_i",
+     "published": 12.9,
+     "A": 12.897758,
+     "B": 12.897758,
+     "diff_A": -0.0022420000000007434,
+     "diff_B": -0.0022420000000007434,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "evaluator table only (run_testsets without --detailed: no per-scene output exists); table == log final line == record; A table == B table"
+    },
+    {
+     "metric": "Figure2_reference_SI_SNRi_dB",
+     "published": 12.898358666181563,
+     "A": 12.905684345960617,
+     "B": 12.905684345960617,
+     "diff_A": 0.007325679779054184,
+     "diff_B": 0.007325679779054184,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "recomputed from per_sample.csv of A and B (500 rows each; drift re-derived per scene with the official geometry_aware_error_deg; label caches rebuilt on CPU byte-identical)"
+    },
+    {
+     "metric": "DOA_drift_deg",
+     "published": 2.1660718660569365,
+     "A": 2.167219608389618,
+     "B": 2.167219608389618,
+     "diff_A": 0.0011477423326815561,
+     "diff_B": 0.0011477423326815561,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "recomputed from per_sample.csv of A and B (500 rows each; drift re-derived per scene with the official geometry_aware_error_deg; label caches rebuilt on CPU byte-identical)"
+    }
+   ],
+   "reported": [
+    {
+     "metric": "delta_IPD_mean",
+     "published": 0.614,
+     "A": 0.616182,
+     "B": 0.616182,
+     "diff_A": 0.0021820000000000173,
+     "diff_B": 0.0021820000000000173,
+     "tolerance": null,
+     "inside_A": null,
+     "inside_B": null,
+     "recompute_basis": "evaluator table only (run_testsets without --detailed: no per-scene output exists); table == log final line == record; A table == B table"
+    },
+    {
+     "metric": "delta_ITD_gccphat_mean",
+     "published": 5.0,
+     "A": 5.291667,
+     "B": 5.291667,
+     "diff_A": 0.29166700000000034,
+     "diff_B": 0.29166700000000034,
+     "tolerance": null,
+     "inside_A": null,
+     "inside_B": null,
+     "recompute_basis": "evaluator table only (run_testsets without --detailed: no per-scene output exists); table == log final line == record; A table == B table"
+    }
+   ],
+   "all_gated_inside_A_and_B": true,
+   "auditor_status": "gate met in A and B; measurement verified (scene identity under the CE1 label only)"
+  },
+  {
+   "condition_id": "spatex-6d9b1c1a7c521169",
+   "condition": "2-8 matched (3_var_match, seg_2s, 500 scenes)",
+   "gated": [
+    {
+     "metric": "reference_scale_invariant_signal_noise_ratio_i",
+     "published": 14.23,
+     "A": 14.2311,
+     "B": 14.2311,
+     "diff_A": 0.0010999999999992127,
+     "diff_B": 0.0010999999999992127,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "evaluator table only (run_testsets without --detailed: no per-scene output exists); table == log final line == record; A table == B table"
+    },
+    {
+     "metric": "reference_signal_noise_ratio_i",
+     "published": 14.81,
+     "A": 14.81437,
+     "B": 14.81437,
+     "diff_A": 0.004369999999999763,
+     "diff_B": 0.004369999999999763,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "evaluator table only (run_testsets without --detailed: no per-scene output exists); table == log final line == record; A table == B table"
+    },
+    {
+     "metric": "stoi",
+     "published": 0.891,
+     "A": 0.891005,
+     "B": 0.891005,
+     "diff_A": 5.000000000032756e-06,
+     "diff_B": 5.000000000032756e-06,
+     "tolerance": 0.01,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "evaluator table only (run_testsets without --detailed: no per-scene output exists); table == log final line == record; A table == B table"
+    },
+    {
+     "metric": "DOA_drift_deg",
+     "published": 2.871,
+     "A": 2.8699903285719564,
+     "B": 2.8699903285719564,
+     "diff_A": -0.0010096714280436458,
+     "diff_B": -0.0010096714280436458,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "recomputed from per_sample.csv of A and B (500 rows each; drift re-derived per scene with the official geometry_aware_error_deg; label caches rebuilt on CPU byte-identical)"
+    }
+   ],
+   "reported": [
+    {
+     "metric": "pesq_nb",
+     "published": 3.41,
+     "A": 3.411576,
+     "B": 3.411576,
+     "diff_A": 0.0015760000000000218,
+     "diff_B": 0.0015760000000000218,
+     "tolerance": null,
+     "inside_A": null,
+     "inside_B": null,
+     "recompute_basis": "evaluator table only (run_testsets without --detailed: no per-scene output exists); table == log final line == record; A table == B table"
+    },
+    {
+     "metric": "delta_IPD_mean",
+     "published": 0.615,
+     "A": 0.614504,
+     "B": 0.614504,
+     "diff_A": -0.0004959999999999409,
+     "diff_B": -0.0004959999999999409,
+     "tolerance": null,
+     "inside_A": null,
+     "inside_B": null,
+     "recompute_basis": "evaluator table only (run_testsets without --detailed: no per-scene output exists); table == log final line == record; A table == B table"
+    },
+    {
+     "metric": "delta_ITD_gccphat_mean",
+     "published": 6.0,
+     "A": 6.263691,
+     "B": 6.263691,
+     "diff_A": 0.2636909999999997,
+     "diff_B": 0.2636909999999997,
+     "tolerance": null,
+     "inside_A": null,
+     "inside_B": null,
+     "recompute_basis": "evaluator table only (run_testsets without --detailed: no per-scene output exists); table == log final line == record; A table == B table"
+    },
+    {
+     "metric": "delta_ILD_mean",
+     "published": 0.165,
+     "A": 0.165065,
+     "B": 0.165065,
+     "diff_A": 6.499999999998174e-05,
+     "diff_B": 6.499999999998174e-05,
+     "tolerance": null,
+     "inside_A": null,
+     "inside_B": null,
+     "recompute_basis": "evaluator table only (run_testsets without --detailed: no per-scene output exists); table == log final line == record; A table == B table"
+    },
+    {
+     "metric": "Pres_at_5_percent",
+     "published": 90.4,
+     "A": 90.8,
+     "B": 90.8,
+     "diff_A": 0.3999999999999915,
+     "diff_B": 0.3999999999999915,
+     "tolerance": null,
+     "inside_A": null,
+     "inside_B": null,
+     "recompute_basis": "recomputed from per_sample.csv of A and B (500 rows each; drift re-derived per scene with the official geometry_aware_error_deg; label caches rebuilt on CPU byte-identical)"
+    }
+   ],
+   "all_gated_inside_A_and_B": true,
+   "auditor_status": "gate met in A and B; measurement verified (scene identity under the CE1 label only)"
+  },
+  {
+   "condition_id": "spatex-18c7b341d8772d86",
+   "condition": "4ch fixed, absolute DOA cue error 5 deg",
+   "gated": [
+    {
+     "metric": "reference_scale_invariant_signal_noise_ratio_i",
+     "published": 12.07420798420906,
+     "A": 12.066546515285967,
+     "B": 12.066546515285967,
+     "diff_A": -0.00766146892309294,
+     "diff_B": -0.00766146892309294,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "recomputed from per_sample.csv of A and B (500 rows each; drift re-derived per scene with the official geometry_aware_error_deg; label caches rebuilt on CPU byte-identical); |e| = mean of signed offsets -5 and +5 (main.tex:590)",
+     "gate_status": "inside on the substitute route (eval_doa_preservation); the registered eval_doa_mismatch cannot run on 85.pt; adoption of the post-hoc command amendment is pending the user decision (record: \"NOT a gate result until the user decides\")"
+    },
+    {
+     "metric": "DOA_drift_deg",
+     "published": 2.322438121799948,
+     "A": 2.322216807130575,
+     "B": 2.322216807130575,
+     "diff_A": -0.00022131466937302946,
+     "diff_B": -0.00022131466937302946,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "recomputed from per_sample.csv of A and B (500 rows each; drift re-derived per scene with the official geometry_aware_error_deg; label caches rebuilt on CPU byte-identical); |e| = mean of signed offsets -5 and +5 (main.tex:590)"
+    }
+   ],
+   "reported": [],
+   "signed_offsets": {
+    "A": {
+     "neg_SI": 12.130843497276306,
+     "pos_SI": 12.00224953329563,
+     "neg_drift": 2.312474534921538,
+     "pos_drift": 2.331959079339612
+    },
+    "B": {
+     "neg_SI": 12.130843497276306,
+     "pos_SI": 12.00224953329563,
+     "neg_drift": 2.312474534921538,
+     "pos_drift": 2.331959079339612
+    }
+   },
+   "all_gated_inside_A_and_B": true,
+   "auditor_status": "values inside in A and B; DOA drift gate met as registered; SI-SNRi gate NOT yet a registered gate result (post-hoc command amendment awaiting the user decision)"
+  },
+  {
+   "condition_id": "spatex-48b93757a3b2f5aa",
+   "condition": "4ch fixed, absolute DOA cue error 10 deg",
+   "gated": [
+    {
+     "metric": "reference_scale_invariant_signal_noise_ratio_i",
+     "published": 9.119324382901194,
+     "A": 9.109775374263524,
+     "B": 9.109775374263524,
+     "diff_A": -0.009549008637669942,
+     "diff_B": -0.009549008637669942,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "recomputed from per_sample.csv of A and B (500 rows each; drift re-derived per scene with the official geometry_aware_error_deg; label caches rebuilt on CPU byte-identical); |e| = mean of signed offsets -10 and +10 (main.tex:590)",
+     "gate_status": "inside on the substitute route (eval_doa_preservation); the registered eval_doa_mismatch cannot run on 85.pt; adoption of the post-hoc command amendment is pending the user decision (record: \"NOT a gate result until the user decides\")"
+    },
+    {
+     "metric": "DOA_drift_deg",
+     "published": 3.146717287802412,
+     "A": 3.1495195741724196,
+     "B": 3.1495195741724196,
+     "diff_A": 0.0028022863700076783,
+     "diff_B": 0.0028022863700076783,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "recomputed from per_sample.csv of A and B (500 rows each; drift re-derived per scene with the official geometry_aware_error_deg; label caches rebuilt on CPU byte-identical); |e| = mean of signed offsets -10 and +10 (main.tex:590)"
+    }
+   ],
+   "reported": [],
+   "signed_offsets": {
+    "A": {
+     "neg_SI": 8.865827179193497,
+     "pos_SI": 9.353723569333553,
+     "neg_drift": 3.229721330686845,
+     "pos_drift": 3.069317817657994
+    },
+    "B": {
+     "neg_SI": 8.865827179193497,
+     "pos_SI": 9.353723569333553,
+     "neg_drift": 3.229721330686845,
+     "pos_drift": 3.069317817657994
+    }
+   },
+   "all_gated_inside_A_and_B": true,
+   "auditor_status": "values inside in A and B; DOA drift gate met as registered; SI-SNRi gate NOT yet a registered gate result (post-hoc command amendment awaiting the user decision)"
+  },
+  {
+   "condition_id": "spatex-1ae8bb6c607b5a19",
+   "condition": "4ch fixed, absolute DOA cue error 15 deg",
+   "gated": [
+    {
+     "metric": "reference_scale_invariant_signal_noise_ratio_i",
+     "published": 4.69989420068264,
+     "A": 4.693734380692243,
+     "B": 4.693734380692243,
+     "diff_A": -0.00615981999039672,
+     "diff_B": -0.00615981999039672,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "recomputed from per_sample.csv of A and B (500 rows each; drift re-derived per scene with the official geometry_aware_error_deg; label caches rebuilt on CPU byte-identical); |e| = mean of signed offsets -15 and +15 (main.tex:590)",
+     "gate_status": "inside on the substitute route (eval_doa_preservation); the registered eval_doa_mismatch cannot run on 85.pt; adoption of the post-hoc command amendment is pending the user decision (record: \"NOT a gate result until the user decides\")"
+    },
+    {
+     "metric": "DOA_drift_deg",
+     "published": 4.8867891719508325,
+     "A": 4.886559108784419,
+     "B": 4.886559108784419,
+     "diff_A": -0.0002300631664136077,
+     "diff_B": -0.0002300631664136077,
+     "tolerance": 0.1,
+     "inside_A": true,
+     "inside_B": true,
+     "recompute_basis": "recomputed from per_sample.csv of A and B (500 rows each; drift re-derived per scene with the official geometry_aware_error_deg; label caches rebuilt on CPU byte-identical); |e| = mean of signed offsets -15 and +15 (main.tex:590)"
+    }
+   ],
+   "reported": [],
+   "signed_offsets": {
+    "A": {
+     "neg_SI": 4.355896298825741,
+     "pos_SI": 5.031572462558747,
+     "neg_drift": 5.067357842192109,
+     "pos_drift": 4.7057603753767285
+    },
+    "B": {
+     "neg_SI": 4.355896298825741,
+     "pos_SI": 5.031572462558747,
+     "neg_drift": 5.067357842192109,
+     "pos_drift": 4.7057603753767285
+    }
+   },
+   "all_gated_inside_A_and_B": true,
+   "auditor_status": "values inside in A and B; DOA drift gate met as registered; SI-SNRi gate NOT yet a registered gate result (post-hoc command amendment awaiting the user decision)"
+  }
+ ],
+ "scene_identity": {
+  "scope_note": "Evaluated scenes = 1000 seg_2s scenes (500 1_4ch_fixed, 500 3_var_match). The only waveform-level author records are two seg_6s demo scenes (fixed index 0, matched index 9); with seed 42 + index the seg_6s and seg_2s scenes of the same index are DIFFERENT scenes (other crop draw, so other azimuth / RT60 / SIR / count; e.g. fixed index 0 azimuth 321.18 at seg_6s vs 212.58 at seg_2s). No evaluated scene was compared with an author waveform.",
+  "source_utterance": {
+   "compared": "seg_6s demo scenes only (2 scenes): built PCM within +-1 LSB of the authors' published demo PCM (mixture 530 and 530, target 106 and 187 samples differ by one step; author files tie to manifest source_hashes and to the per-mic demo WAVs committed at 9d0cd2d5), which implies the same target/interferer utterances.",
+   "implied": "all 1000 evaluated seg_2s scenes: same official code + recovered seed rule + same LibriSpeech test-clean roster. The utterance draws precede the microphone-count draw, so the 3_var_match count fingerprint (500/500) checks the stream position, not the utterance identities themselves; 1_4ch_fixed shares the pre-array draws with 3_var_match by construction.",
+   "unverifiable": "the utterance actually used in any evaluated seg_2s scene (the authors' per-scene CSV has no utterance field)."
+  },
+  "segment_offset": {
+   "compared": "seg_6s demo scenes only, implied by the +-1 LSB PCM equality (2 scenes).",
+   "implied": "evaluated seg_2s scenes: randint crop with the seg_2s max_start, before the count draw; consistent with the 500/500 count fingerprint of 3_var_match (a different crop consumption would shift the stream).",
+   "unverifiable": "the crop offset of any evaluated seg_2s scene (seg_6s crops are different draws)."
+  },
+  "rir_room": {
+   "compared": "seg_6s demo scenes: RT60 and input SIR exactly equal to the published manifest values; room / RIR implied by the +-1 LSB target PCM (every differing sample within 0.004 LSB of the rounding boundary, rebuilt here).",
+   "implied": "evaluated seg_2s scenes: RT60, room size, source distance and SIR are post-array draws, consequences of code + seed only.",
+   "unverifiable": "room / RT60 / SIR / source distance of every evaluated seg_2s scene in both subsets (no author per-scene datum); check (i) compares them only with our own earlier metadata regeneration (same code), not with an author record."
+  },
+  "geometry": {
+   "compared": "3_var_match seg_2s: microphone count 500/500 against the authors' pact_full/3_var_match.csv (chance about 1e-422; the released seed rule gives 73/500); seg_6s demos: count, geometry type and mic_xyz equal to the published manifest (max error 0.0 m). 1_4ch_fixed: count is the constant 4 (no fingerprint).",
+   "implied": "3_var_match seg_2s geometry type, spacing and coordinates (drawn at/after the count draw, no author datum); 1_4ch_fixed coordinates are fixed by the subset config (4 cm linear), so geometry there is fixed by construction.",
+   "unverifiable": "per-scene geometry type and coordinates of the 500 evaluated 3_var_match scenes."
+  },
+  "target_reference_waveform": {
+   "compared": "seg_6s demo scenes only: within +-1 LSB of the authors' PCM16 (fixed 106 / 192000, matched 187 / 288000 samples differ).",
+   "implied": "evaluated seg_2s targets: same code + seed; the independent CPU rebuild in this audit reproduces 40/40 sampled seg_2s scenes and both demo scenes byte for byte, so the files are what the rule produces; thread count changes about 0.07 % of target samples by one LSB (1 vs 4 threads).",
+   "unverifiable": "every evaluated seg_2s target waveform against the authors' (no author waveform for any evaluated scene)."
+  },
+  "rng": {
+   "compared": "seed rule seed = 42 + index: 3_var_match counts 500/500 against the authors' CSV; demo seeds 42 (fixed index 0) and 51 (matched index 9) reproduce every published field and the PCM within +-1 LSB.",
+   "implied": "1_4ch_fixed indices 1-499 follow the same rule (shared builder code and base seed 42, confirmed only at index 0 via the demo); Python random / torch.Generator streams identical across library versions (earlier search finding).",
+   "unverifiable": "the authors' actual seed function at build time (the released function is different and gives chance-level counts); the authors' thread / library state (+-1 LSB pattern differs from both our 1- and 4-thread builds)."
+  },
+  "falsification_check_score_based_not_identity_evidence": {
+   "description": "Post-hoc, score-based diagnostic run by this audit (NOT admissible as score-independent identity evidence): per-scene SI-SNRi of the offset-0 eval_doa_preservation runs against the authors' per-scene CSV.",
+   "1_4ch_fixed": {
+    "corr": 0.9999383692888411,
+    "median_abs_diff": 0.017976760864257812,
+    "max_abs_diff": 0.6724838018417358,
+    "n_over_0p1": 28,
+    "n_over_1": 0,
+    "shifted_by_one_median_abs_diff": 3.4859766960144043
+   },
+   "3_var_match": {
+    "corr": 0.9998537557429864,
+    "median_abs_diff": 0.017169952392578125,
+    "max_abs_diff": 1.451996088027954,
+    "n_over_0p1": 27,
+    "n_over_1": 1,
+    "shifted_by_one_median_abs_diff": 3.4482598304748535
+   },
+   "reading": "Per-scene agreement to a median 0.017-0.018 dB (correlation 0.9999) against 3.4-3.5 dB for a one-index shift: the scenes are not grossly different from the authors' in either subset, including 1_4ch_fixed, which has no score-independent per-scene check. It cannot show equality."
+  }
+ },
+ "checks": {
+  "manifests": {
+   "Testset": {
+    "listing": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/Testset.sha256",
+    "listing_sha256": "4c75100ac4a80e513825afc9bc75152dd5667845ee9d0de05f4eae8a75a23686",
+    "files_listed": 4002,
+    "files_present": 4002,
+    "listing_equals_directory": true,
+    "hash_mismatches": []
+   },
+   "demo_seg6": {
+    "listing": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/demo-seg6/Testset.sha256",
+    "listing_sha256": "5e4a04cd2a9f11b9a42606f4f0e1d7bd656d240672fac7c35c92503e4e4a4263",
+    "files_listed": 4002,
+    "files_present": 4002,
+    "listing_equals_directory": true,
+    "hash_mismatches": []
+   }
+  },
+  "check_i": {
+   "note": "compares the built meta with OUR OWN metadata-only regeneration (audit/spatex-strict-search-20261201/regen_metadata.py, same official code and rule); a build-consistency check, not an author comparison",
+   "equal": {
+    "1_4ch_fixed": {
+     "azim_deg": 500,
+     "geometry_type": 500,
+     "mic_xyz": 500,
+     "n_valid_mics": 500,
+     "rt60": 500,
+     "sample_seed": 500,
+     "sir_db": 500,
+     "source_azimuths_deg": 500
+    },
+    "3_var_match": {
+     "azim_deg": 500,
+     "geometry_type": 500,
+     "mic_xyz": 500,
+     "n_valid_mics": 500,
+     "rt60": 500,
+     "sample_seed": 500,
+     "sir_db": 500,
+     "source_azimuths_deg": 500
+    }
+   }
+  },
+  "check_ii": {
+   "1_4ch_fixed": {
+    "n_valid_equal": 500,
+    "histogram": {
+     "2": 0,
+     "3": 0,
+     "4": 500,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0
+    }
+   },
+   "3_var_match": {
+    "n_valid_equal": 500,
+    "histogram": {
+     "2": 58,
+     "3": 73,
+     "4": 75,
+     "5": 60,
+     "6": 76,
+     "7": 84,
+     "8": 74
+    }
+   }
+  },
+  "check_iii": {
+   "fixed": {
+    "mixture": {
+     "differing": 530,
+     "max_abs": 1,
+     "author_file_matches_manifest_hash": true,
+     "author_pcm_equals_committed_per_mic_demo_wavs": true
+    },
+    "target": {
+     "differing": 106,
+     "max_abs": 1,
+     "author_file_matches_manifest_hash": true,
+     "author_pcm_equals_committed_per_mic_demo_wavs": true
+    }
+   },
+   "matched": {
+    "mixture": {
+     "differing": 530,
+     "max_abs": 1,
+     "author_file_matches_manifest_hash": true,
+     "author_pcm_equals_committed_per_mic_demo_wavs": true
+    },
+    "target": {
+     "differing": 187,
+     "max_abs": 1,
+     "author_file_matches_manifest_hash": true,
+     "author_pcm_equals_committed_per_mic_demo_wavs": true
+    }
+   }
+  },
+  "rounding_boundary": {
+   "fixed": {
+    "mixture": {
+     "rebuilt_equals_built_demo_file": true,
+     "differing_vs_author": 530,
+     "max_abs_vs_author": 1,
+     "max_distance_from_rounding_boundary_lsb": 0.008617974817752838,
+     "median_distance_from_boundary_lsb_differing": 0.0015101125463843346,
+     "median_distance_from_boundary_lsb_all": 0.25016250275075436
+    },
+    "target": {
+     "rebuilt_equals_built_demo_file": true,
+     "differing_vs_author": 106,
+     "max_abs_vs_author": 1,
+     "max_distance_from_rounding_boundary_lsb": 0.0020235031843185425,
+     "median_distance_from_boundary_lsb_differing": 0.00038114096969366074,
+     "median_distance_from_boundary_lsb_all": 0.24991679888626095
+    }
+   },
+   "matched": {
+    "mixture": {
+     "rebuilt_equals_built_demo_file": true,
+     "differing_vs_author": 530,
+     "max_abs_vs_author": 1,
+     "max_distance_from_rounding_boundary_lsb": 0.008827269077301025,
+     "median_distance_from_boundary_lsb_differing": 0.0011738073080778122,
+     "median_distance_from_boundary_lsb_all": 0.24951626732945442
+    },
+    "target": {
+     "rebuilt_equals_built_demo_file": true,
+     "differing_vs_author": 187,
+     "max_abs_vs_author": 1,
+     "max_distance_from_rounding_boundary_lsb": 0.003915518522262573,
+     "median_distance_from_boundary_lsb_differing": 0.0005336469039320946,
+     "median_distance_from_boundary_lsb_all": 0.29257288964367945
+    }
+   }
+  },
+  "independent_rebuild": {
+   "seg2_indices": {
+    "1_4ch_fixed": [
+     0,
+     1,
+     9,
+     34,
+     43,
+     71,
+     72,
+     76,
+     84,
+     98,
+     117,
+     119,
+     127,
+     165,
+     250,
+     456,
+     462,
+     475,
+     495,
+     499
+    ],
+    "3_var_match": [
+     0,
+     1,
+     9,
+     19,
+     49,
+     84,
+     89,
+     155,
+     232,
+     250,
+     275,
+     319,
+     338,
+     400,
+     423,
+     430,
+     440,
+     453,
+     489,
+     499
+    ]
+   },
+   "all_identical": {
+    "1_4ch_fixed": true,
+    "3_var_match": true
+   },
+   "released_rule_control": {
+    "1_4ch_fixed": {
+     "000000": {
+      "released_azim": 180.35782441949323,
+      "built_azim": 212.57730448165427,
+      "released_n": 4,
+      "built_n": 4
+     },
+     "000001": {
+      "released_azim": 182.4514388695988,
+      "built_azim": 179.37800272729842,
+      "released_n": 4,
+      "built_n": 4
+     },
+     "000009": {
+      "released_azim": 237.5122944204133,
+      "built_azim": 263.32988985283583,
+      "released_n": 4,
+      "built_n": 4
+     }
+    },
+    "3_var_match": {
+     "000000": {
+      "released_azim": 180.35782441949323,
+      "built_azim": 212.57730448165427,
+      "released_n": 6,
+      "built_n": 3
+     },
+     "000001": {
+      "released_azim": 182.4514388695988,
+      "built_azim": 179.37800272729842,
+      "released_n": 4,
+      "built_n": 4
+     },
+     "000009": {
+      "released_azim": 237.5122944204133,
+      "built_azim": 263.32988985283583,
+      "released_n": 8,
+      "built_n": 6
+     }
+    }
+   }
+  },
+  "doa_runs": {
+   "A 1_4ch_fixed +0": {
+    "SI_SNRi": 12.905684345960617,
+    "DOA_drift": 2.167219608389618,
+    "Pres5_percent": 89.2,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 5.728750807065808e-14
+   },
+   "A 1_4ch_fixed -5": {
+    "SI_SNRi": 12.130843497276306,
+    "DOA_drift": 2.312474534921538,
+    "Pres5_percent": 88.6,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 8.526512829121202e-14
+   },
+   "A 1_4ch_fixed +5": {
+    "SI_SNRi": 12.00224953329563,
+    "DOA_drift": 2.331959079339612,
+    "Pres5_percent": 88.4,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 5.687117443642364e-14
+   },
+   "A 1_4ch_fixed -10": {
+    "SI_SNRi": 8.865827179193497,
+    "DOA_drift": 3.229721330686845,
+    "Pres5_percent": 80.4,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 8.532063944244328e-14
+   },
+   "A 1_4ch_fixed +10": {
+    "SI_SNRi": 9.353723569333553,
+    "DOA_drift": 3.069317817657994,
+    "Pres5_percent": 80.80000000000001,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 1.13464793116691e-13
+   },
+   "A 1_4ch_fixed -15": {
+    "SI_SNRi": 4.355896298825741,
+    "DOA_drift": 5.067357842192109,
+    "Pres5_percent": 65.2,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 1.1368683772161603e-13
+   },
+   "A 1_4ch_fixed +15": {
+    "SI_SNRi": 5.031572462558747,
+    "DOA_drift": 4.7057603753767285,
+    "Pres5_percent": 68.60000000000001,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 8.526512829121202e-14
+   },
+   "B 1_4ch_fixed +0": {
+    "SI_SNRi": 12.905684345960617,
+    "DOA_drift": 2.167219608389618,
+    "Pres5_percent": 89.2,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 5.728750807065808e-14
+   },
+   "B 1_4ch_fixed -5": {
+    "SI_SNRi": 12.130843497276306,
+    "DOA_drift": 2.312474534921538,
+    "Pres5_percent": 88.6,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 8.526512829121202e-14
+   },
+   "B 1_4ch_fixed +5": {
+    "SI_SNRi": 12.00224953329563,
+    "DOA_drift": 2.331959079339612,
+    "Pres5_percent": 88.4,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 5.687117443642364e-14
+   },
+   "B 1_4ch_fixed -10": {
+    "SI_SNRi": 8.865827179193497,
+    "DOA_drift": 3.229721330686845,
+    "Pres5_percent": 80.4,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 8.532063944244328e-14
+   },
+   "B 1_4ch_fixed +10": {
+    "SI_SNRi": 9.353723569333553,
+    "DOA_drift": 3.069317817657994,
+    "Pres5_percent": 80.80000000000001,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 1.13464793116691e-13
+   },
+   "B 1_4ch_fixed -15": {
+    "SI_SNRi": 4.355896298825741,
+    "DOA_drift": 5.067357842192109,
+    "Pres5_percent": 65.2,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 1.1368683772161603e-13
+   },
+   "B 1_4ch_fixed +15": {
+    "SI_SNRi": 5.031572462558747,
+    "DOA_drift": 4.7057603753767285,
+    "Pres5_percent": 68.60000000000001,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 8.526512829121202e-14
+   },
+   "A 3_var_match +0": {
+    "SI_SNRi": 14.241942613840104,
+    "DOA_drift": 2.8699903285719564,
+    "Pres5_percent": 90.8,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 1.1363132657038477e-13
+   },
+   "B 3_var_match +0": {
+    "SI_SNRi": 14.241942613840104,
+    "DOA_drift": 2.8699903285719564,
+    "Pres5_percent": 90.8,
+    "n_valid": 500,
+    "summary_matches": true,
+    "record_matches": true,
+    "drift_rederived_max_abs_diff": 1.1363132657038477e-13
+   }
+  },
+  "doa_A_equals_B": {
+   "1_4ch_fixed +0": {
+    "per_sample_bytes_equal": true,
+    "values_equal_excluding_paths": true
+   },
+   "1_4ch_fixed -5": {
+    "per_sample_bytes_equal": true,
+    "values_equal_excluding_paths": true
+   },
+   "1_4ch_fixed +5": {
+    "per_sample_bytes_equal": true,
+    "values_equal_excluding_paths": true
+   },
+   "1_4ch_fixed -10": {
+    "per_sample_bytes_equal": true,
+    "values_equal_excluding_paths": true
+   },
+   "1_4ch_fixed +10": {
+    "per_sample_bytes_equal": true,
+    "values_equal_excluding_paths": true
+   },
+   "1_4ch_fixed -15": {
+    "per_sample_bytes_equal": true,
+    "values_equal_excluding_paths": true
+   },
+   "1_4ch_fixed +15": {
+    "per_sample_bytes_equal": true,
+    "values_equal_excluding_paths": true
+   },
+   "3_var_match +0": {
+    "per_sample_bytes_equal": true,
+    "values_equal_excluding_paths": true
+   }
+  },
+  "tables_A_equals_B": {
+   "1_4ch_fixed": {
+    "value_lines_equal": true,
+    "header_lines_differ": [
+     [
+      "# Updated: 2026-12-01T03:22:00",
+      "# Updated: 2026-12-01T03:48:02"
+     ]
+    ]
+   },
+   "3_var_match": {
+    "value_lines_equal": true,
+    "header_lines_differ": [
+     [
+      "# Updated: 2026-12-01T03:24:19",
+      "# Updated: 2026-12-01T03:50:20"
+     ]
+    ]
+   }
+  },
+  "env_b": {
+   "files_a": 23756,
+   "files_b": 21150,
+   "shared_inodes": 0,
+   "b_multi_link": 0,
+   "a_multi_link": 20967,
+   "common": 21150,
+   "common_py_or_so_or_size_differing": [
+    "bin/activate",
+    "bin/activate.bat",
+    "bin/activate.csh",
+    "bin/activate.fish",
+    "bin/activate.nu",
+    "bin/cffi-gen-src",
+    "bin/f2py",
+    "bin/fonttools",
+    "bin/isympy",
+    "bin/proton",
+    "bin/proton-viewer",
+    "bin/pyftmerge",
+    "bin/pyftsubset",
+    "bin/torchfrtrace",
+    "bin/torchrun",
+    "bin/tqdm",
+    "bin/ttx"
+   ],
+   "only_a": 0,
+   "only_b": 0,
+   "only_a_pycache": 2606
+  },
+  "timeline": {
+   "registration_commit": "f89896e5c 2026-12-01 03:01:12",
+   "build_start": "03:10:28",
+   "build_seg2_end": "03:13:58",
+   "identity_main_json": "03:14:23",
+   "thread_control_json": "03:18:55",
+   "label_cache_start": "03:19:04",
+   "first_gpu_output": "03:22:00 (eval-A run_testsets 1_4ch_fixed table)",
+   "gpu_done": "04:12:03",
+   "collect_script_mtime": "03:26 (after the A run_testsets tables and the eval_doa_mismatch failure existed)",
+   "amendment_and_record": "13:47 (all values known)",
+   "recipes_committed": "333fbf5c2 13:47:57 (after the run; hashes in the record match)"
+  }
+ },
+ "findings": [
+  {
+   "id": "SPX-M1",
+   "severity": "Major",
+   "title": "Cue-error SI-SNRi (3 of 5 conditions) has no registered gate result yet; the documents disagree on its status",
+   "evidence": "Registration (f89896e5c) names eval_doa_mismatch for the +-5/10/15 deg cue errors; it stops at eval_doa_mismatch.py:53 (KeyError; 85.pt has val_metrics={} and the script has no checkpoint argument, lines 157-170) in A and B. The record (conditions[*].metrics, deviations[0]) says the substitute eval_doa_preservation values are \"NOT a gate result until the user decides\" (gate_status NOT EVALUABLE AS REGISTERED), while PROTOCOL.md \"Outcome 2026-12-01 13:47\" calls the amendment \"registered now\" and commit 333fbf5c2 says \"all gated metrics of the 5 approved conditions inside\". The amendment was written at 13:47, after every value was known (GPU_DONE 04:12).",
+   "substance": "Factually correct and free of selection by score: (a) eval_doa_mismatch cannot run unmodified on the released checkpoint; (b) docs/DATA_AND_METRICS.md@9d0cd2d5 lines 84-91 and 105-106 give eval_doa_preservation with --offsets -15 -10 -5 0 5 10 15 on 1_4ch_fixed for cue-error tests and say the released weights need explicit checkpoint paths (\"best\" needs a full training checkpoint); (c) the eval_doa_preservation runs used were registered before any result (for the cue-error DOA drift and \"Figure 2 offsets\"), one run per offset, all reported; no other unmodified official route produces a number, so there was no choice between values. Two disclosures are missing: the registration itself lists \"Figure 2 offsets\" under eval_doa_preservation (ambiguous registration), and the substitute is a different numeric path from the registered tool (eval_doa_mismatch runs test_epoch with AMP float16 by default, eval.py:126; eval_doa_preservation runs fp32, no AMP); effect about 0.01 dB, margins >= 0.090 dB.",
+   "consequence": "Until the user adopts the amendment (and it is entered as post hoc), spatex-18c7b341d8772d86, -48b93757a3b2f5aa and -1ae8bb6c607b5a19 are not Strict PASS, so SPATEX cannot be BASELINE READY. PROTOCOL.md, the record and the commit message must use one status."
+  },
+  {
+   "id": "SPX-M2",
+   "severity": "Major",
+   "title": "Existing verdict code has no reported-only path: a None-tolerance metric blocks PASS",
+   "evidence": "tools/results.py:41-51 registered_tolerance returns None for delta_IPD_mean, delta_ITD_gccphat_mean, delta_ILD_mean, pesq_nb and Pres_at_5_percent, so within() gives None (results.py:71-72). But tools/publish_protocol_audit.py:924-926 asserts, for every metric row of a PASS condition, absolute_tolerance not empty; tools/master_evaluation.py:189-190 asserts first/independent_within_tolerance is True for every metric of a PASS unit; tools/status_levels.py:114 counts a condition as numerically inside only if every row is \"True\". The 14 empty-tolerance rows of the whole master table are all SPATEX rows; no existing PASS has one. 4ch fixed has 2 and 2-8 matched has 5 such rows.",
+   "consequence": "The premise \"treated as reported-only under the existing verdict code\" is wrong: the current code cannot emit PASS for 4ch fixed or 2-8 matched (AssertionError). The registered rule (gate only registered metrics; the others reported) needs a reviewed verdict-code change. Because verdict-code hashes are part of every REAUDIT fingerprint (status_levels.py VERDICT_CODE), that change marks the four READY models \"VERIFIED but stale\" until reconfirmed."
+  },
+  {
+   "id": "SPX-M3",
+   "severity": "Major",
+   "title": "The short label overstates what was compared; it must say which scenes were checked against author records",
+   "evidence": "Label \"recovered-rule scenes, equal to the authors' at most up to PCM16 rounding, seed rule unpublished, post hoc\". The +-1 LSB comparison covers only the two seg_6s demo scenes, which are different scenes from the evaluated seg_2s ones (fixed index 0: azimuth 321.18 / RT60 0.278 at seg_6s vs 212.58 / 0.165 at seg_2s). For the 1000 evaluated scenes the only author datum compared is the 3_var_match microphone count (500/500); 1_4ch_fixed seg_2s has none (constant 4). Check (i) compares with our own regeneration, not with the authors.",
+   "consequence": "\"Equal ... up to PCM16 rounding\" reads as shown for the evaluated scenes; it is an upper bound inferred from code + seed. With required_label_text the evidence does support the CE1 claim (consistent with every published author datum, equality at most up to rounding, not proven)."
+  },
+  {
+   "id": "SPX-M4",
+   "severity": "Major",
+   "title": "The post-hoc decisions are not yet in the registers the master table reads",
+   "evidence": "research_baseline/post_hoc_decisions.json has no SPATEX entry (record deviations[6] says so); tools/publish_protocol_audit.py:541-545 writes protocol_verified \"verified_post_hoc_disclosed\" only when an adopted decision exists, otherwise \"verified\". research_baseline/approved_scope.json has no \"spatex\" model entry (status_levels readiness reports \"no approved scope\").",
+   "consequence": "If the verdict code made the five conditions PASS now, the master table would label them protocol \"verified\" without the post-hoc disclosure. CE1 (and the cue-error amendment, once adopted) must be entered as adopted post-hoc decisions, and the 5-condition scope entered in approved_scope.json, before READY."
+  },
+  {
+   "id": "SPX-m1",
+   "severity": "Minor",
+   "title": "A = B bitwise is expected and limits what the pair proves",
+   "evidence": "Same RTX 5080, driver and CUDA 12.8 / cuDNN 91002; B is a byte copy of the same wheels from the same uv cache (0 shared inodes, 0 multi-link files, freeze == lock 84421449...); both run the single official tree and the single checkpoint file; inputs and batches identical. Every table value and every per_sample.csv are byte-identical (8/8).",
+   "consequence": "The pair shows installation independence and run repeatability only; it gives no evidence about other GPUs, drivers or the release pins (Python 3.8 / torch 2.4.1 vs 3.12 / 2.8.0 in both). Disclose with the result."
+  },
+  {
+   "id": "SPX-m2",
+   "severity": "Minor",
+   "title": "Gated table metrics cannot be recomputed per scene",
+   "evidence": "run_testsets was run with the README command (no --detailed), so no per-scene file exists for reference SI-SNRi (4ch fixed, 2-8 matched), reference SNRi and STOI; tqdm postfixes are abbreviated running values.",
+   "consequence": "These 4 gated values were checked at table level only (table == final log line == record; A == B). Margins are wide (<= 0.0044 dB / 0.000005 STOI from the published values), so no gate depends on it."
+  },
+  {
+   "id": "SPX-m3",
+   "severity": "Minor",
+   "title": "4ch-fixed dITD / dIPD: the authors' fixed export matches eval batch 2, not the release default 8",
+   "evidence": "evidence/inputs/spatex-golden-comparison.json: the 2026-11-28 CUDA batch-2 run equals the authors' fixed dITD on 500/500 scenes (mean 5.0000004) and dIPD to a median 0.0003; the release-default batch-8 run here gives dITD 5.291667 and dIPD 0.616182. For 3_var_match the authors' export matches batch 8.",
+   "consequence": "Reported-only metrics, gated values inside on both paths. The record attributes the dITD gap to the GCC-PHAT near-tie effect; for 4ch fixed the batch size is the documented cause. Correct the explanation."
+  },
+  {
+   "id": "SPX-m4",
+   "severity": "Minor",
+   "title": "Deviations checked: none affects a gated value",
+   "evidence": "n_workers 0 (run_testsets / eval_doa_preservation defaults 4): SavedTSETestset has no random operation, loader order kept. Thread control 1 vs 4 (spec said 1 vs default): reporting only, recounted here exactly (seg_2s mixtures 44,797 / 54,771 and targets 23,459 / 28,096 samples off by one LSB, none by more). OOM: 5 A runs failed in the first forward pass (0/500), wrote no output, re-run with the unchanged command. eval_doa_preservation batch 2 / no AMP / cuda:0 are its own argparse defaults (lines 979, 984, 983); the docs example uses --device cpu, so the DOA path is the CUDA fp32 path, not the documented CPU one.",
+   "consequence": "Disclosure only."
+  },
+  {
+   "id": "SPX-m5",
+   "severity": "Minor",
+   "title": "Wording: \"against the paper\" for Figure-2 / DOA values",
+   "evidence": "Figure-2 SI-SNRi, 4ch-fixed DOA drift and the cue-error targets are the authors' archived figure2_signed.csv values (9f9f2b5; the paper's Figure 2 is a plot), the same values as the master table; PROTOCOL.md calls them \"the paper\".",
+   "consequence": "Say \"authors' archived Figure-2 CSV\"."
+  },
+  {
+   "id": "SPX-m6",
+   "severity": "Minor",
+   "title": "Recipes not committed before the run; collect script finished after first results",
+   "evidence": "Recipes were committed only in 333fbf5c2 (13:47); their file times (03:10-03:26) and the record hashes match. collect.py (03:26) was written after the A run_testsets tables (03:22, 03:24) existed.",
+   "consequence": "No effect found: this audit recomputed every value independently and agrees to <= 1e-12. Disclosure only."
+  }
+ ],
+ "required_label_text": "SPATEX released variable-array model (85.pt), Strict reproduction on RECOVERED-RULE scenes (user decision CE1, POST HOC). The 2-s test scenes (4ch fixed, 2-8 matched; 500 each) were regenerated with the official builder (9d0cd2d5) using the unpublished seed rule seed = 42 + index, recovered by us, in place of the released one; the rule was adopted after recovered-seed scores had already been compared with the authors' per-scene results. The scenes are consistent with every published author datum but are NOT shown to be the authors' scenes: per evaluated scene only the 2-8 matched microphone count was compared (500/500); 4ch-fixed scenes have no per-scene author datum; the waveform comparison (+-1 PCM16 step, every differing sample within 0.009 LSB of the rounding boundary) covers only two published 6-s demo scenes, which are different scenes from the evaluated 2-s ones. Equality with the authors' scenes is therefore at most up to PCM16 rounding and is inferred, not verified. Cue-error SI-SNRi from eval_doa_preservation with signed offsets averaged (official docs), not the registered eval_doa_mismatch, which cannot run on the released checkpoint [post-hoc amendment; valid only once adopted by the user]. Installations A and B are byte-identical copies on one RTX 5080 with torch 2.8.0+cu128 (not the release pins), and agree bit for bit. dIPD, dITD, dILD, PESQ and Pres@5 are reported without a tolerance (dITD 5.29 vs 5.0 at the release batch 8; 6.26 vs 6.0)."
+}
