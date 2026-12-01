@@ -1,0 +1,401 @@
+{
+ "auditor": "independent re-audit (fresh context), DiCoW delta round",
+ "model": "dicow",
+ "finished": "2026-12-01 14:30 KST",
+ "tree": "7b6cc9e20 (table rebuild) on HEAD fb67c7760 (adds only recipes/nemotron_card_e2_24gb.sh)",
+ "scope": "Only the rows changed by the rebuild 7b6cc9e20: the 8 DiCoW conditions outside the approved scope that moved to PASS (LibriSpeechMix 3 speakers, Libri2Mix both, Libri2Mix clean, Libri3Mix clean; oracle and DiariZen segments; tcpWER, 5 s collar, tolerance 0.10 against the paper's Table 1). The 8 approved conditions were not re-audited or re-run (audit/reaudit-dicow/VERDICT.json stands).",
+ "model_verdict": "VERIFIED",
+ "model_verdict_reason": "All 8 changed rows are backed by the untouched official tree in the two registered installations, decoded whole in one official src/main.py process per installation by the registered queue (PROTOCOL.md 2026-11-30 10:11, committed 10:11:03 before the first decode at 10:11:44), with the approved tools unchanged; the verdict code's own check reports 0 problems for all 8; an independent meeteval re-score reproduces every session and every total in both installations; all 16 speaker-item counts are even, so the registered launcher rule needs no mini decode; references equal the pinned official LibriSpeechMix list and LibriMix metadata with OpenSLR transcripts; the rebuild used the bound verdict code byte for byte; only these 8 DiCoW rows and 6 Nemotron rows changed; the other READY models' bindings are unchanged.",
+ "conditions": [
+  {
+   "condition_id": "dicow-73e1dcef865b2018",
+   "dataset": "LibriSpeechMix 3 speakers",
+   "condition": "oracle tcpWER, 5 s collar",
+   "run": "dicow-lsmix-3-oracle-ctc-native",
+   "metric": "tcpWER_percent",
+   "A": 3.2934206893089337,
+   "B": 3.2934206893089337,
+   "eight_process_a": 3.2934206893089337,
+   "eight_process_b": 3.2934206893089337,
+   "paper": 3.3,
+   "tolerance": 0.1,
+   "abs_A_paper": 0.006579310691066098,
+   "abs_B_paper": 0.006579310691066098,
+   "inside": true,
+   "errors_length": [
+    5248,
+    159348
+   ],
+   "items": "7860 (even)",
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-oracle-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-oracle-ctc-native/attempt-001",
+   "master_status": "PASS",
+   "in_approved_scope": false,
+   "evidence_checked": [
+    "verdict code dicow_official_evidence: 0 problems; dicow_official_pair: ok",
+    "records: A/B dicow-official-torch270 + src/ts-asr-pristine-4f100c039dd1 / dicow-official-torch270-b + src/ts-asr-pristine-4f100c039dd1-b; interpreter = env python in tree record, command.json and decode.log line 1; official main.py command with the registered manifest",
+    "decode attempts: a ['attempt-001'], b ['attempt-001'] (measurement: attempt-001 / attempt-001)",
+    "re-score meeteval 0.4.2 tcpWER collar 5 from stored ref.json/tcp_wer_hyp.json, 2620 sessions: a 5248/159348 = 3.293421, b 5248/159348 = 3.293421; per-session = all_session_wer.csv = tree record (0+0 differing); A/B hypothesis files byte-identical in 2620/2620 sessions",
+    "launcher: items a 7860 / b 7860 (independently counted from the cut list each decode read), even, needed false, current tool; 8-process value = single-process value (registered even-count rule, as for LSMix-1/2 oracle and AMI IHM-mix DiariZen)",
+    "references: manifest = NaoyukiKanda/LibriSpeechMix @ 869aa26 list/test-clean-3mix.jsonl (every mixture's speakers and transcripts, delays within 1e-5 s; transcripts = OpenSLR test-clean archive record); every ref.json of a and b = manifest supervisions normalized by the release's whisper_nsf normalizer"
+   ],
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-901d053e6d5ee81f",
+   "dataset": "LibriSpeechMix 3 speakers",
+   "condition": "DiariZen tcpWER, 5 s collar",
+   "run": "dicow-lsmix-3-diar-direct-ctc-native",
+   "metric": "tcpWER_percent",
+   "A": 21.70469663880312,
+   "B": 21.70469663880312,
+   "eight_process_a": 21.70469663880312,
+   "eight_process_b": 21.70469663880312,
+   "paper": 21.7,
+   "tolerance": 0.1,
+   "abs_A_paper": 0.0046966388031215445,
+   "abs_B_paper": 0.0046966388031215445,
+   "inside": true,
+   "errors_length": [
+    34586,
+    159348
+   ],
+   "items": "6110 (even)",
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-3-diar-direct-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-3-diar-direct-ctc-native/attempt-001",
+   "master_status": "PASS",
+   "in_approved_scope": false,
+   "evidence_checked": [
+    "verdict code dicow_official_evidence: 0 problems; dicow_official_pair: ok",
+    "records: A/B dicow-official-torch270 + src/ts-asr-pristine-4f100c039dd1 / dicow-official-torch270-b + src/ts-asr-pristine-4f100c039dd1-b; interpreter = env python in tree record, command.json and decode.log line 1; official main.py command with the registered manifest; DiariZen driver record: release utils/diarizen_diar.py, s80-md, diarizen-gpu / diarizen-independent, 3000/3000 or 2620/2620 RTTMs written by that run, 0 failed cuts, cut set read by the decode",
+    "decode attempts: a ['attempt-001'], b ['attempt-001'] (measurement: attempt-001 / attempt-001)",
+    "re-score meeteval 0.4.2 tcpWER collar 5 from stored ref.json/tcp_wer_hyp.json, 2620 sessions: a 34586/159348 = 21.704697, b 34586/159348 = 21.704697; per-session = all_session_wer.csv = tree record (0+0 differing); A/B hypothesis files byte-identical in 2620/2620 sessions",
+    "launcher: items a 6110 / b 6110 (independently counted from the cut list each decode read), even, needed false, current tool; 8-process value = single-process value (registered even-count rule, as for LSMix-1/2 oracle and AMI IHM-mix DiariZen)",
+    "references: manifest = NaoyukiKanda/LibriSpeechMix @ 869aa26 list/test-clean-3mix.jsonl (every mixture's speakers and transcripts, delays within 1e-5 s; transcripts = OpenSLR test-clean archive record); every ref.json of a and b = manifest supervisions normalized by the release's whisper_nsf normalizer"
+   ],
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-3f46530a5d95df49",
+   "dataset": "Libri2Mix both",
+   "condition": "oracle tcpWER, 5 s collar",
+   "run": "dicow-libri2-both-oracle-ctc-native",
+   "metric": "tcpWER_percent",
+   "A": 9.69319697643397,
+   "B": 9.69319697643397,
+   "eight_process_a": 9.69319697643397,
+   "eight_process_b": 9.69319697643397,
+   "paper": 9.7,
+   "tolerance": 0.1,
+   "abs_A_paper": 0.0068030235660287985,
+   "abs_B_paper": 0.0068030235660287985,
+   "inside": true,
+   "errors_length": [
+    10900,
+    112450
+   ],
+   "items": "6000 (even)",
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-oracle-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-oracle-ctc-native/attempt-001",
+   "master_status": "PASS",
+   "in_approved_scope": false,
+   "evidence_checked": [
+    "verdict code dicow_official_evidence: 0 problems; dicow_official_pair: ok",
+    "records: A/B dicow-official-torch270 + src/ts-asr-pristine-4f100c039dd1 / dicow-official-torch270-b + src/ts-asr-pristine-4f100c039dd1-b; interpreter = env python in tree record, command.json and decode.log line 1; official main.py command with the registered manifest",
+    "decode attempts: a ['attempt-001'], b ['attempt-001'] (measurement: attempt-001 / attempt-001)",
+    "re-score meeteval 0.4.2 tcpWER collar 5 from stored ref.json/tcp_wer_hyp.json, 3000 sessions: a 10900/112450 = 9.693197, b 10900/112450 = 9.693197; per-session = all_session_wer.csv = tree record (0+0 differing); A/B hypothesis files byte-identical in 3000/3000 sessions",
+    "launcher: items a 6000 / b 6000 (independently counted from the cut list each decode read), even, needed false, current tool; 8-process value = single-process value (registered even-count rule, as for LSMix-1/2 oracle and AMI IHM-mix DiariZen)",
+    "references: manifest = JorisCos/LibriMix @ b898ca3 metadata/Libri2Mix/libri2mix_test-clean.csv (+ WHAM test noise) (every mixture's speakers and transcripts; transcripts = OpenSLR test-clean archive record); every ref.json of a and b = manifest supervisions normalized by the release's whisper_nsf normalizer"
+   ],
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-f9f0974e6bce72f6",
+   "dataset": "Libri2Mix both",
+   "condition": "DiariZen tcpWER, 5 s collar",
+   "run": "dicow-libri2-both-diar-direct-ctc-native",
+   "metric": "tcpWER_percent",
+   "A": 9.673632725655846,
+   "B": 9.673632725655846,
+   "eight_process_a": 9.673632725655846,
+   "eight_process_b": 9.673632725655846,
+   "paper": 9.7,
+   "tolerance": 0.1,
+   "abs_A_paper": 0.026367274344153202,
+   "abs_B_paper": 0.026367274344153202,
+   "inside": true,
+   "errors_length": [
+    10878,
+    112450
+   ],
+   "items": "5992 (even)",
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-both-diar-direct-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-both-diar-direct-ctc-native/attempt-002",
+   "master_status": "PASS",
+   "in_approved_scope": false,
+   "evidence_checked": [
+    "verdict code dicow_official_evidence: 0 problems; dicow_official_pair: ok",
+    "records: A/B dicow-official-torch270 + src/ts-asr-pristine-4f100c039dd1 / dicow-official-torch270-b + src/ts-asr-pristine-4f100c039dd1-b; interpreter = env python in tree record, command.json and decode.log line 1; official main.py command with the registered manifest; DiariZen driver record: release utils/diarizen_diar.py, s80-md, diarizen-gpu / diarizen-independent, 3000/3000 or 2620/2620 RTTMs written by that run, 0 failed cuts, cut set read by the decode",
+    "decode attempts: a ['attempt-001'], b ['attempt-001', 'attempt-002'] (measurement: attempt-001 / attempt-002)",
+    "re-score meeteval 0.4.2 tcpWER collar 5 from stored ref.json/tcp_wer_hyp.json, 3000 sessions: a 10878/112450 = 9.673633, b 10878/112450 = 9.673633; per-session = all_session_wer.csv = tree record (0+0 differing); A/B hypothesis files byte-identical in 3000/3000 sessions",
+    "launcher: items a 5992 / b 5992 (independently counted from the cut list each decode read), even, needed false, current tool; 8-process value = single-process value (registered even-count rule, as for LSMix-1/2 oracle and AMI IHM-mix DiariZen)",
+    "references: manifest = JorisCos/LibriMix @ b898ca3 metadata/Libri2Mix/libri2mix_test-clean.csv (+ WHAM test noise) (every mixture's speakers and transcripts; transcripts = OpenSLR test-clean archive record); every ref.json of a and b = manifest supervisions normalized by the release's whisper_nsf normalizer"
+   ],
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-a7a95d72f78d4f5a",
+   "dataset": "Libri2Mix clean",
+   "condition": "oracle tcpWER, 5 s collar",
+   "run": "dicow-libri2-clean-oracle-ctc-native",
+   "metric": "tcpWER_percent",
+   "A": 3.7581147176522895,
+   "B": 3.7581147176522895,
+   "eight_process_a": 3.7581147176522895,
+   "eight_process_b": 3.7581147176522895,
+   "paper": 3.8,
+   "tolerance": 0.1,
+   "abs_A_paper": 0.04188528234771027,
+   "abs_B_paper": 0.04188528234771027,
+   "inside": true,
+   "errors_length": [
+    4226,
+    112450
+   ],
+   "items": "6000 (even)",
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-oracle-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-oracle-ctc-native/attempt-001",
+   "master_status": "PASS",
+   "in_approved_scope": false,
+   "evidence_checked": [
+    "verdict code dicow_official_evidence: 0 problems; dicow_official_pair: ok",
+    "records: A/B dicow-official-torch270 + src/ts-asr-pristine-4f100c039dd1 / dicow-official-torch270-b + src/ts-asr-pristine-4f100c039dd1-b; interpreter = env python in tree record, command.json and decode.log line 1; official main.py command with the registered manifest",
+    "decode attempts: a ['attempt-001'], b ['attempt-001'] (measurement: attempt-001 / attempt-001)",
+    "re-score meeteval 0.4.2 tcpWER collar 5 from stored ref.json/tcp_wer_hyp.json, 3000 sessions: a 4226/112450 = 3.758115, b 4226/112450 = 3.758115; per-session = all_session_wer.csv = tree record (0+0 differing); A/B hypothesis files byte-identical in 3000/3000 sessions",
+    "launcher: items a 6000 / b 6000 (independently counted from the cut list each decode read), even, needed false, current tool; 8-process value = single-process value (registered even-count rule, as for LSMix-1/2 oracle and AMI IHM-mix DiariZen)",
+    "references: manifest = JorisCos/LibriMix @ b898ca3 metadata/Libri2Mix/libri2mix_test-clean.csv (every mixture's speakers and transcripts; transcripts = OpenSLR test-clean archive record); every ref.json of a and b = manifest supervisions normalized by the release's whisper_nsf normalizer"
+   ],
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-04317dcc4363597c",
+   "dataset": "Libri2Mix clean",
+   "condition": "DiariZen tcpWER, 5 s collar",
+   "run": "dicow-libri2-clean-diar-direct-ctc-native",
+   "metric": "tcpWER_percent",
+   "A": 3.4522009782125394,
+   "B": 3.4522009782125394,
+   "eight_process_a": 3.4522009782125394,
+   "eight_process_b": 3.4522009782125394,
+   "paper": 3.5,
+   "tolerance": 0.1,
+   "abs_A_paper": 0.04779902178746065,
+   "abs_B_paper": 0.04779902178746065,
+   "inside": true,
+   "errors_length": [
+    3882,
+    112450
+   ],
+   "items": "6004 (even)",
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri2-clean-diar-direct-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri2-clean-diar-direct-ctc-native/attempt-001",
+   "master_status": "PASS",
+   "in_approved_scope": false,
+   "evidence_checked": [
+    "verdict code dicow_official_evidence: 0 problems; dicow_official_pair: ok",
+    "records: A/B dicow-official-torch270 + src/ts-asr-pristine-4f100c039dd1 / dicow-official-torch270-b + src/ts-asr-pristine-4f100c039dd1-b; interpreter = env python in tree record, command.json and decode.log line 1; official main.py command with the registered manifest; DiariZen driver record: release utils/diarizen_diar.py, s80-md, diarizen-gpu / diarizen-independent, 3000/3000 or 2620/2620 RTTMs written by that run, 0 failed cuts, cut set read by the decode",
+    "decode attempts: a ['attempt-001'], b ['attempt-001'] (measurement: attempt-001 / attempt-001)",
+    "re-score meeteval 0.4.2 tcpWER collar 5 from stored ref.json/tcp_wer_hyp.json, 3000 sessions: a 3882/112450 = 3.452201, b 3882/112450 = 3.452201; per-session = all_session_wer.csv = tree record (0+0 differing); A/B hypothesis files byte-identical in 3000/3000 sessions",
+    "launcher: items a 6004 / b 6004 (independently counted from the cut list each decode read), even, needed false, current tool; 8-process value = single-process value (registered even-count rule, as for LSMix-1/2 oracle and AMI IHM-mix DiariZen)",
+    "references: manifest = JorisCos/LibriMix @ b898ca3 metadata/Libri2Mix/libri2mix_test-clean.csv (every mixture's speakers and transcripts; transcripts = OpenSLR test-clean archive record); every ref.json of a and b = manifest supervisions normalized by the release's whisper_nsf normalizer"
+   ],
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-19881c06dc2cd0e7",
+   "dataset": "Libri3Mix clean",
+   "condition": "oracle tcpWER, 5 s collar",
+   "run": "dicow-libri3-clean-oracle-ctc-native",
+   "metric": "tcpWER_percent",
+   "A": 16.031845239901212,
+   "B": 16.031845239901212,
+   "eight_process_a": 16.031845239901212,
+   "eight_process_b": 16.031845239901212,
+   "paper": 16.0,
+   "tolerance": 0.1,
+   "abs_A_paper": 0.03184523990121235,
+   "abs_B_paper": 0.03184523990121235,
+   "inside": true,
+   "errors_length": [
+    26420,
+    164797
+   ],
+   "items": "9000 (even)",
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-oracle-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-oracle-ctc-native/attempt-001",
+   "master_status": "PASS",
+   "in_approved_scope": false,
+   "evidence_checked": [
+    "verdict code dicow_official_evidence: 0 problems; dicow_official_pair: ok",
+    "records: A/B dicow-official-torch270 + src/ts-asr-pristine-4f100c039dd1 / dicow-official-torch270-b + src/ts-asr-pristine-4f100c039dd1-b; interpreter = env python in tree record, command.json and decode.log line 1; official main.py command with the registered manifest",
+    "decode attempts: a ['attempt-001'], b ['attempt-001'] (measurement: attempt-001 / attempt-001)",
+    "re-score meeteval 0.4.2 tcpWER collar 5 from stored ref.json/tcp_wer_hyp.json, 3000 sessions: a 26420/164797 = 16.031845, b 26420/164797 = 16.031845; per-session = all_session_wer.csv = tree record (0+0 differing); A/B hypothesis files byte-identical in 3000/3000 sessions",
+    "launcher: items a 9000 / b 9000 (independently counted from the cut list each decode read), even, needed false, current tool; 8-process value = single-process value (registered even-count rule, as for LSMix-1/2 oracle and AMI IHM-mix DiariZen)",
+    "references: manifest = JorisCos/LibriMix @ b898ca3 metadata/Libri3Mix/libri3mix_test-clean.csv (every mixture's speakers and transcripts; transcripts = OpenSLR test-clean archive record); every ref.json of a and b = manifest supervisions normalized by the release's whisper_nsf normalizer"
+   ],
+   "verdict": "VERIFIED"
+  },
+  {
+   "condition_id": "dicow-a2ed0fe0cdecc738",
+   "dataset": "Libri3Mix clean",
+   "condition": "DiariZen tcpWER, 5 s collar",
+   "run": "dicow-libri3-clean-diar-direct-ctc-native",
+   "metric": "tcpWER_percent",
+   "A": 31.568535834996997,
+   "B": 31.568535834996997,
+   "eight_process_a": 31.568535834996997,
+   "eight_process_b": 31.568535834996997,
+   "paper": 31.6,
+   "tolerance": 0.1,
+   "abs_A_paper": 0.03146416500300475,
+   "abs_B_paper": 0.03146416500300475,
+   "inside": true,
+   "errors_length": [
+    52024,
+    164797
+   ],
+   "items": "6188 (even)",
+   "A_folder": ".artifacts/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-diar-direct-ctc-native/attempt-001",
+   "B_folder": ".artifacts/outputs/dicow-official-tree-condition-b-dicow-libri3-clean-diar-direct-ctc-native/attempt-001",
+   "master_status": "PASS",
+   "in_approved_scope": false,
+   "evidence_checked": [
+    "verdict code dicow_official_evidence: 0 problems; dicow_official_pair: ok",
+    "records: A/B dicow-official-torch270 + src/ts-asr-pristine-4f100c039dd1 / dicow-official-torch270-b + src/ts-asr-pristine-4f100c039dd1-b; interpreter = env python in tree record, command.json and decode.log line 1; official main.py command with the registered manifest; DiariZen driver record: release utils/diarizen_diar.py, s80-md, diarizen-gpu / diarizen-independent, 3000/3000 or 2620/2620 RTTMs written by that run, 0 failed cuts, cut set read by the decode",
+    "decode attempts: a ['attempt-001'], b ['attempt-001'] (measurement: attempt-001 / attempt-001)",
+    "re-score meeteval 0.4.2 tcpWER collar 5 from stored ref.json/tcp_wer_hyp.json, 3000 sessions: a 52024/164797 = 31.568536, b 52024/164797 = 31.568536; per-session = all_session_wer.csv = tree record (0+0 differing); A/B hypothesis files byte-identical in 3000/3000 sessions",
+    "launcher: items a 6188 / b 6188 (independently counted from the cut list each decode read), even, needed false, current tool; 8-process value = single-process value (registered even-count rule, as for LSMix-1/2 oracle and AMI IHM-mix DiariZen)",
+    "references: manifest = JorisCos/LibriMix @ b898ca3 metadata/Libri3Mix/libri3mix_test-clean.csv (every mixture's speakers and transcripts; transcripts = OpenSLR test-clean archive record); every ref.json of a and b = manifest supervisions normalized by the release's whisper_nsf normalizer"
+   ],
+   "verdict": "VERIFIED"
+  }
+ ],
+ "checks": {
+  "1_records_and_installations": {
+   "result": "PASS",
+   "detail": "56 records (8 x A/B record, tree record a/b, launcher a/b; 4 x driver a/b), each committed once (d0d18cc9c / 2a23ac6df), unmodified; a = env/dicow-official-torch270 + src/ts-asr-pristine-4f100c039dd1, b = env/dicow-official-torch270-b + src/ts-asr-pristine-4f100c039dd1-b in every A/B and tree record, command.json and decode.log line 1; drivers in diarizen-gpu / diarizen-independent with the release's utils/diarizen_diar.py of the same tree, model BUT-FIT/diarizen-wavlm-large-s80-md @ 6285693d (hub cache unchanged since approval), default allocator (no OOM retry). Trees: 82/82 commit 4f100c0 blob ids, no file outside the commit except __pycache__, nothing modified after the 2026-11-30 10:09 approval, 0 shared inodes a/b. Environments: no file modified/changed after approval (dicow-official-torch270, -b, diarizen-gpu, diarizen-independent); dicow a/b share 0 inodes. Checkpoint models/dicow/model.safetensors sha256 73dee457... = locks/hub.json. Script: scripts/records_survey.py, scripts/installations.py; out/records_survey.json, out/installations.json."
+  },
+  "2_official_evidence_function": {
+   "result": "PASS",
+   "detail": "tools/publish_protocol_audit.dicow_official_evidence(run, 4f100c0...) and dicow_official_pair(row, c34b64d9, hub, commit) run read-only for all 8 runs: 0 problems each, pair assertion ok, a = b = the row's values, eight_a = eight_b = single-process values. Script: scripts/official_evidence.py; out/official_evidence.json."
+  },
+  "3_independent_rescore": {
+   "result": "PASS",
+   "detail": "All 8 conditions x 2 installations (not only the 3-speaker ones) re-scored with meeteval 0.4.2 (the release's pinned scorer, official env) tcpwer(collar=5) from every stored wer/<session>/ref.json and tcp_wer_hyp.json, sessions taken from the registered manifest: errors and length equal all_session_wer.csv for every session, equal the tree record's sessions and the A/B record's totals; tcpWER equal up to 3.6e-15. LSMix-3 DiariZen 34586/159348 = 21.704697; Libri3Mix clean oracle 26420/164797 = 16.031845; Libri3Mix clean DiariZen 52024/164797 = 31.568536. 0 empty hypotheses. A and B tcp_wer_hyp.json byte-identical in every session of all 8. Script: scripts/rescore_tcpwer.py; out/rescore_tcpwer.json."
+  },
+  "4_launcher_rule": {
+   "result": "PASS (no odd count)",
+   "detail": "Items counted independently from the cut list each decode read (oracle: condition manifest; DiariZen: that installation's driver cut set): LSMix-3 7860 / 6110, Libri2Mix both 6000 / 5992, Libri2Mix clean 6000 / 6004, Libri3Mix clean 9000 / 6188, identical in a and b, all even; every launcher record agrees (items, odd false, needed false, passed, current tools/dicow_launcher_batch.py dee2ef30..., started after its decode finished). Under the registered rule (PROTOCOL.md 2026-11-29 00:08 / 17:18 and the 2026-11-30 rule basis) an even count needs no mini decode and the 8-process value is the single-process value, exactly as for the approved even-count conditions (LSMix-1/2 oracle, AMI IHM-mix DiariZen). The odd-count branch was not exercised by any of the 8. Script: scripts/launcher_items.py; out/launcher_items.json."
+  },
+  "5_references": {
+   "result": "PASS",
+   "detail": "Metadata on disk = locks/librispeechmix-test.json (NaoyukiKanda/LibriSpeechMix @ 869aa26) and locks/librimix-test.json (JorisCos/LibriMix @ b898ca3), size and git blob id, all 9 files; LibriSpeech test-clean transcripts (87 trans.txt, 2620 utterances) = the OpenSLR archive record evidence/inputs/librispeech-test-clean.json. LSMix-3 manifest: the 2620 official list ids, every mixture's speakers and texts exact, delays within 1e-5 s (25 mixtures differ at the 7th decimal from float summation of padding offsets); Libri2Mix clean / both and Libri3Mix clean manifests: the 3000 metadata mixture_IDs, every mixture's sources -> LibriSpeech speakers and transcripts exact. Every decode record names the manifest's SHA-256. Every ref.json in all 16 decode attempts = the manifest supervisions on the mixture timeline normalized by the release's own eval_text_norm (whisper_nsf). Audio: the 2620 LibriSpeech sources = archive hashes; Libri2Mix both noise (tmpfs, restored at boot after the 19:44 reboot) = recorded hashes (2463 base, 537 extended), last modified 19:45:05, before decode b of Libri2Mix both DiariZen (19:53:31). Scripts: scripts/references.py, scripts/inputs_after_reboot.py."
+  },
+  "6_rebuild_verdict_code": {
+   "result": "PASS",
+   "detail": "SHA-256 of tools/results.py, master_evaluation.py, status_levels.py, acceptance_test.py, publish_protocol_audit.py at HEAD and in the working tree equal the REAUDIT dicow entry; no diff in these files nor in research_baseline/approved_scope.json since 9bb3d03b7; 7b6cc9e20 changed no code. master_evaluation.csv 7b6cc9e20 vs parent: 394 = 394 rows, same keys; changed exactly the 8 DiCoW rows (status PROVISIONAL/PARTIAL -> PASS; A/B, evidence_path, notes; float formatting in the last digit) and 6 Nemotron rows (AMI SDM 0.64 / 0.32 s: B values added, status MISMATCH unchanged); evidence/results.csv, status-levels.csv, master-evaluation snapshot and official_protocol_manifest.json changed only for the same 10 conditions; also evidence/inputs/shm-relink-after-reboot-20261201.json (MOSS/RSL tmpfs relinks, unrelated to DiCoW)."
+  },
+  "7_other_ready_models": {
+   "result": "PASS",
+   "detail": "python3 tools/status_levels.py --fingerprint community / diarizen / dixtral: scope_rows_sha256, scope_entry_sha256 and verdict_code_sha256 equal their REAUDIT entries (out/fingerprint_*.json)."
+  }
+ },
+ "findings": [
+  {
+   "id": "D1-M1",
+   "severity": "Major (package follow-up; not a defect of the 8 conditions, does not block this re-binding, blocks acceptance)",
+   "text": "research_baseline/BASELINE_CARDS.md line 114 says 'DiCoW v3.3 — BASELINE READY (8 Strict PASS)', the master table now has 16 DiCoW PASS. tools/acceptance_test.rule_consistency (check scope 'approved') fails on it: run read-only here with the re-bound DiCoW fingerprint in memory, its only problem is 'line 114: says 8 Strict PASS for dicow, the master table has 16' (scripts/card_consistency.py). The card is also stale at line 16 ('Strict PASS: 27 of 149 ... 27 of the 81') and lines 172-173 ('Outside the approved scope (modified-tree history only, no official measurement): NOTSOFAR-1, LibriSpeechMix 3 speakers, Libri2Mix and Libri3Mix'; now only NOTSOFAR-1 and Libri3Mix both lack an official measurement), and the BASELINES_FROZEN.json dicow 'note' says the same. The existing binding note makes acceptance with 0 approved-scope failures a post-binding condition, so the card must be corrected (and freeze/acceptance re-run as the package rules require) by the implementing session."
+  },
+  {
+   "id": "D1-m1",
+   "severity": "Minor (documentation)",
+   "text": "PROTOCOL.md 2026-11-30 19:52 says the queue step interrupted by the reboot was 'Libri2Mix clean DiariZen decode b'. It was Libri2Mix both DiariZen decode b: attempt-001 started 19:16:16, its decode.log stops at 1041/2996 batches at 19:43:56, the boot ended 19:44:04; Libri2Mix clean DiariZen b finished 15:29 with one attempt. The repeat (attempt-002, 19:53:31-21:08:52) started from scratch and is the measurement; attempt-001 holds no result, so nothing was selected. No value is affected."
+  },
+  {
+   "id": "D1-m2",
+   "severity": "Minor (documentation)",
+   "text": "The LibriMix cutsets' cut order comes from lhotse-butf's ThreadPoolExecutor/as_completed (lhotse/recipes/librimix.py:433-443): not the metadata order and not repeatable, the same class as the disclosed LibriSpeechMix cut-order limitation (DC-m10). The card names only LibriSpeechMix; for the six LibriMix rows now PASS it should say so too. A and B read the same stored manifest; no criterion is affected."
+  },
+  {
+   "id": "D1-i1",
+   "severity": "Info",
+   "text": "evidence/status-levels-by-model.csv (regenerated at the rebuild) shows dicow baseline_ready False because the binding was stale then; with this re-binding status_levels.readiness('dicow') computes True ('approved scope 8 conditions: 8 PASS; independent re-audit: VERIFIED', checked in memory). The file changes only when tools/status_levels.py is run (not run here: it writes evidence files)."
+  },
+  {
+   "id": "D1-i2",
+   "severity": "Info",
+   "text": "This VERDICT.json lists the 8 conditions as VERIFIED with condition_id (the form amendment v7 asks for). At the next table rebuild publish_protocol_audit._audited_conditions will set dataset_verified and independent_inference_verified of these 8 rows to verified_independent_audit; neither field is in status_levels.ROW_FIELDS, so the DiCoW fingerprint recorded here does not change."
+  },
+  {
+   "id": "D1-i3",
+   "severity": "Info",
+   "text": "Known, disclosed limitations seen again: the two DiariZen driver environments share 26,518 files by inode (DC-m9); A = B is byte-identical output (repeatability across two separately built DiCoW installations with 0 shared inodes). env/dicow-official-torch270 also holds its own .uv-cache folder (not on sys.path)."
+  }
+ ],
+ "reaudit_binding": {
+  "dicow": {
+   "scope_entry_sha256": "0ad74b3f5652b996feedee637f63854c6cbb6c8d366b28cfaca5bb04320f8afe",
+   "scope_rows_sha256": "cc15f175b5b3cbaf6b88b562908f7df3819413b3c0821f1a7a5fa17f11b5d808",
+   "verdict_code_sha256": {
+    "tools/acceptance_test.py": "d011c8ce57a394f2f2e77473dcb5fe7306b9b6165bdb45fdd708dfefd0c0c3e3",
+    "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+    "tools/publish_protocol_audit.py": "108a8ff2a6abb4a7e82c38096dc5bafc3aefe3dec7578385de5a499bddead4f6",
+    "tools/results.py": "e5d5ba0f46dcd41fc43750dcc7c9ee3f0c05e085cd162f3aad91e15458e2afb0",
+    "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+   }
+  },
+  "previous_scope_rows_sha256": "6191d7d8070bbc0a0ed4bd34828e01b5fa577f5459c39bc514b53eb51a0c5eb4",
+  "verdict_code_sha256_now": {
+   "tools/acceptance_test.py": "d011c8ce57a394f2f2e77473dcb5fe7306b9b6165bdb45fdd708dfefd0c0c3e3",
+   "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+   "tools/publish_protocol_audit.py": "108a8ff2a6abb4a7e82c38096dc5bafc3aefe3dec7578385de5a499bddead4f6",
+   "tools/results.py": "e5d5ba0f46dcd41fc43750dcc7c9ee3f0c05e085cd162f3aad91e15458e2afb0",
+   "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+  },
+  "community": {
+   "scope_entry_sha256": "5ed26d2e8bca67e9065e39c6c21f5ae2c2d9d30c3aa1454967b24902536b4484",
+   "scope_rows_sha256": "3439b809c70486349af4d3fac5e2901b7a8889c2a0b20bb30dbacf9187c3f616",
+   "verdict_code_sha256": {
+    "tools/acceptance_test.py": "d011c8ce57a394f2f2e77473dcb5fe7306b9b6165bdb45fdd708dfefd0c0c3e3",
+    "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+    "tools/publish_protocol_audit.py": "108a8ff2a6abb4a7e82c38096dc5bafc3aefe3dec7578385de5a499bddead4f6",
+    "tools/results.py": "e5d5ba0f46dcd41fc43750dcc7c9ee3f0c05e085cd162f3aad91e15458e2afb0",
+    "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+   }
+  },
+  "diarizen": {
+   "scope_entry_sha256": "6796c9c4fc9e4531f7bbe30d4bc69d331b5a49887c9bb08b3e832997836ebe17",
+   "scope_rows_sha256": "48fc1c3d450459142d65a676ca8d145e7b1f726e71e9e2bdeca0da8ee526dc24",
+   "verdict_code_sha256": {
+    "tools/acceptance_test.py": "d011c8ce57a394f2f2e77473dcb5fe7306b9b6165bdb45fdd708dfefd0c0c3e3",
+    "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+    "tools/publish_protocol_audit.py": "108a8ff2a6abb4a7e82c38096dc5bafc3aefe3dec7578385de5a499bddead4f6",
+    "tools/results.py": "e5d5ba0f46dcd41fc43750dcc7c9ee3f0c05e085cd162f3aad91e15458e2afb0",
+    "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+   }
+  },
+  "dixtral": {
+   "scope_entry_sha256": "7d6e8ea843f37d35f055008ebf99d1e46d0ca4d1d4d20cfed1ff181002605f87",
+   "scope_rows_sha256": "4f4ad2f665e1794b5fb2bc7ed4f4236729dcb928475ace5056ab1026dbe23f16",
+   "verdict_code_sha256": {
+    "tools/acceptance_test.py": "d011c8ce57a394f2f2e77473dcb5fe7306b9b6165bdb45fdd708dfefd0c0c3e3",
+    "tools/master_evaluation.py": "51d3bfa1641d79c22a1afc3238370a7d6c3475f7e96efe215434f611b98733a4",
+    "tools/publish_protocol_audit.py": "108a8ff2a6abb4a7e82c38096dc5bafc3aefe3dec7578385de5a499bddead4f6",
+    "tools/results.py": "e5d5ba0f46dcd41fc43750dcc7c9ee3f0c05e085cd162f3aad91e15458e2afb0",
+    "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81"
+   }
+  }
+ },
+ "constraints_kept": "CPU only, nice -n 10; no inference, no commit, no push; writes only audit/reaudit-dicow-20261201/ and the dicow entry of audit/REAUDIT.json; Python run with -B / PYTHONDONTWRITEBYTECODE=1 (no .pyc written into tools/ or the official trees).",
+ "format_note": "conditions is a list of objects with condition_id and verdict (amendment v7 reader)."
+}

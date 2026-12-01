@@ -1403,3 +1403,9 @@ not narrowed; SPATEX is NOT BASELINE READY. Status: 4ch fixed and 2-8 matched ca
 command amendment is not adopted). No verdict code, register or scope was changed; the sandbox patch is not applied. The measured
 values stay recorded as the strongest evidence, labelled per the audit's required_label_text: scenes consistent with every published
 author datum, not shown to be the authors' scenes; recovered rule, post hoc.
+
+- 2026-12-01 (correction, re-audit D1-m1): the 19:52 block "Nemotron retry after the reboot" names the DiCoW step interrupted by the
+  reboot as "Libri2Mix clean DiariZen decode b"; it was Libri2Mix both DiariZen decode b (first attempt stopped at 35 % with no
+  result; the second attempt, from scratch, is the measurement). No value is affected. DiCoW binding re-bound 14:30 after the 8
+  out-of-scope conditions became PASS on the unchanged verdict code (audit/reaudit-dicow-20261201/VERDICT.json); card updated
+  (16 Strict PASS, 35 of 149); freeze and acceptance follow.

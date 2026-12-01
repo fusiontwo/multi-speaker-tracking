@@ -13,7 +13,7 @@ approved. Readiness is computed (`tools/status_levels.py` from `research_baselin
 requires three things: every condition of the model's approved scope is Strict PASS, none is PROVISIONAL, and an independent re-audit
 has passed (`audit/REAUDIT.json`, bound to the model's master rows, its scope entry and the verdict code).
 
-**Strict PASS: 27 of 149 conditions (27 of the 81 in the zero-cost scope), as computed by `tools/status_levels.py`;** per model in
+**Strict PASS: 35 of 149 conditions (35 of the 81 in the zero-cost scope), as computed by `tools/status_levels.py`;** per model in
 `evidence/status-levels-by-model.csv`. A DiCoW condition is PASS only from its official records, which the verdict code checks end
 to end against the stored outputs, including the release's 8-process batching (launcher records, PROTOCOL.md 2026-11-29 00:08 and
 17:18; amendments v3-v6 of 2026-11-30).
@@ -111,7 +111,7 @@ shown output-equivalent on the whole condition, not on a sample.
 - Oracle SAD also runs a locally patched `sad_post_process.py` (line 61 changes the label resolution).
 - Author question prepared: which scorer produced Table VII.
 
-## DiCoW v3.3 — BASELINE READY (8 Strict PASS)
+## DiCoW v3.3 — BASELINE READY (16 Strict PASS)
 - Version: `BUT-FIT/DiCoW_v3_3` @ c34b64d9; the release's code TS-ASR-Whisper 4f100c0, untouched, exported twice
   (`src/ts-asr-pristine-4f100c039dd1` for A, `-b` for B; every file equal to the commit's blob, nothing else but bytecode); the
   release's pinned torch 2.7.0 stack in two separately built environments, `dicow-official-torch270` (A) and `-b` (B), which share
@@ -165,12 +165,16 @@ shown output-equivalent on the whole condition, not on a sample.
     closed, never a false PASS). For the same roster precondition, the freeze and acceptance also check the modified source trees
     (`src/ts-asr`, `-cuda-ctc`, `-compact-ctc`) and their environments `dicow-paper` / `dicow-independent` as part of the package.
     The modified-tree runs (torch 2.8, local trees) are history only.
-  - LibriSpeechMix: the release's manifest preparation writes cuts in a non-repeatable order, so the authors' exact batch pairing
-    is unknown; the measurement uses the prepared manifest's order (one-process and 8-process agree on it, as above).
+  - LibriSpeechMix and LibriMix: the release's manifest preparation writes cuts in a non-repeatable order (a thread pool), so the
+    authors' exact batch pairing is unknown; the measurement uses the prepared manifest's order (one-process and 8-process agree on
+    it, as above).
   - Disclosed post-hoc decision (research_baseline/post_hoc_decisions.json): AMI SDM DiariZen segments use the DiariZen RTTM labels
     directly, as the official `diarize.sh` does.
-  - Outside the approved scope (modified-tree history only, no official measurement): NOTSOFAR-1, LibriSpeechMix 3 speakers,
-    Libri2Mix and Libri3Mix.
+  - Outside the approved scope, measured on the same official path (2026-11-30 / 12-01, re-audited 2026-12-01,
+    audit/reaudit-dicow-20261201/VERDICT.json): LibriSpeechMix 3 speakers, Libri2Mix clean and both, Libri3Mix clean, oracle and
+    DiariZen segments (8 Strict PASS, A = B; all even item counts, so the 8-process value equals the one-process value). They count
+    in the Strict PASS total but not in the READY scope, which stays the 8 approved conditions. NOTSOFAR-1 and Libri3Mix both:
+    no official measurement (incomplete rosters).
 - Use as a research baseline: offline target-speaker ASR, one channel, oracle or DiariZen segments, beam 5 with CTC joint
   decoding, about 13 GB of GPU memory for the official decode (both GPU leases).
 
