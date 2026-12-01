@@ -20,3 +20,12 @@ RECOVER-16 capture (recover16.service) runs 01:00-09:00 nightly: never stop it; 
 - SPATEX released sets: 3,500 scenes / 10,500 WAVs, sha list `.artifacts/data/spatex-official-testsets-e644e84/files.sha256`.
 - CE1 recovered scenes = released scenes up to 1 LSB PCM16 (`evidence/inputs/spatex-ce1-vs-released-20261202.json`).
 - torchaudio 2.8 ffmpeg cannot read 9-ch WAVs; runs use `TORIO_USE_FFMPEG_VERSION=5` (soundfile backend, bit-identical decode).
+
+## Progress log
+- 03:41 SPATEX official A/B finished (all exit 0, A = B); collect -> evidence/inputs/spatex-official-20261202.json (commit b71a27815).
+- 03:31 LS-EEND paper-faithful finished (agent): S=5 eval 20.993 / dev 21.451, A = B (commit eb6829aa1).
+- SPATEX fixed-4 retraining: env/spatex-train-gpu (torch 2.8 + pyroomacoustics 0.9.0); data .artifacts/data/librispeech-spatex-train;
+  experiment .artifacts/outputs/spatex-fixed4-retrain-20261202/exp (prepared, not started); throughput probe
+  recipes/spatex_fixed4_throughput_20261202.sh queued on the GPU leases.
+- Nemotron (agent): queue recipes/nemotron_paperfaithful_20261202_gpu.sh, log .artifacts/outputs/nemotron-paperfaithful-20261202/queue.log.
+- PhaseCoder (agent): CPU, outputs .artifacts/outputs/phasecoder-paperfaithful-20261202/.
