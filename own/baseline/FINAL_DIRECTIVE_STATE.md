@@ -24,8 +24,11 @@ RECOVER-16 capture (recover16.service) runs 01:00-09:00 nightly: never stop it; 
 ## Progress log
 - 03:41 SPATEX official A/B finished (all exit 0, A = B); collect -> evidence/inputs/spatex-official-20261202.json (commit b71a27815).
 - 03:31 LS-EEND paper-faithful finished (agent): S=5 eval 20.993 / dev 21.451, A = B (commit eb6829aa1).
-- SPATEX fixed-4 retraining: env/spatex-train-gpu (torch 2.8 + pyroomacoustics 0.9.0); data .artifacts/data/librispeech-spatex-train;
-  experiment .artifacts/outputs/spatex-fixed4-retrain-20261202/exp (prepared, not started); throughput probe
-  recipes/spatex_fixed4_throughput_20261202.sh queued on the GPU leases.
+- 03:54 SPATEX fixed-4 retraining HARDWARE-BLOCKED: OOM at batch 8, micro-batch 2 and micro-batch 1 on 16 GB (commit 2346b25f5).
+  Prepared for a larger GPU: env/spatex-train-gpu, data .artifacts/data/librispeech-spatex-train, exp .artifacts/outputs/spatex-fixed4-retrain-20261202/exp.
 - Nemotron (agent): queue recipes/nemotron_paperfaithful_20261202_gpu.sh, log .artifacts/outputs/nemotron-paperfaithful-20261202/queue.log.
-- PhaseCoder (agent): CPU, outputs .artifacts/outputs/phasecoder-paperfaithful-20261202/.
+- 05:05 PhaseCoder finished (agent): 6M COMPONENT COMPLETE (RAW/GAIN, A = B bitwise), 1.5M and Gemma INCOMPLETE (commit 28e446e13).
+- 05:2x Final report sections SPATEX, LS-EEND, PhaseCoder, READY-4; recipes/final_model_table_20261202.py (Nemotron row pending);
+  recipes/final_paper_vs_reproduction_20261202.py (re-run after the Nemotron record is final); status file updated.
+- Remaining: Nemotron queue (lean-e2e conditions) -> agent writes its record -> fill the Nemotron row/section -> re-run both table
+  scripts -> commit. Background waiter on .artifacts/outputs/nemotron-paperfaithful-20261202/QUEUE_DONE.
