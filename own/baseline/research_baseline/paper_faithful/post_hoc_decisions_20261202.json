@@ -80,6 +80,30 @@
    "decision": "RSL run 1 left out 8 six-channel dev files contrary to registered items 3 and 6; the runner was fixed without changing any setting and RSL was re-run in A and B. Run 1 is kept (rsl-run1-6ch-dev-excluded); difference < 0.01.",
    "result_known_before": "run 1 metrics were known; the fix restores the registered population, it does not choose between results",
    "score_independent_evidence": "Registration items 3 and 6 (ReSpeaker 6-channel files -> channels 1-4)."
+  },
+  {
+   "id": "nemotron-lean-frontend-route",
+   "model": "nemotron",
+   "registered": "PROTOCOL.md 2026-12-02 02:07, amendment 02:44 (v2 after the v1 OOM)",
+   "decision": "Card batch composition (max_batch_dur 36000) on AMI/AliMeeting run through tools/nemotron_lean_frontend.py (same operations, host-resident waveform, early frees; v2 computes the magnitude per batch row). Used only as a proof of equality: reported values are the unmodified max_batch_dur=3000 runs, shown bitwise equal (features 10/10 stack x channel, end-to-end 31/31).",
+   "result_known_before": "yes: the 3000 runs and their DER existed (Track B, 2026-11-26..30); the route can only confirm or refute equality, it cannot change a score",
+   "score_independent_evidence": "max_batch_dur is documented as an OOM knob only; bitwise feature and RTTM equality."
+  },
+  {
+   "id": "nemotron-spy-file-fix",
+   "model": "nemotron",
+   "registered": "PROTOCOL.md note 2026-12-02 05:49",
+   "decision": "The lean-e2e \"NOT PASSED\" flags came from a torch._inductor compile worker overwriting lean-spy.json with zero counts; v3 changes only which process writes the record. AMI SDM and AliMeeting Far 30.4 re-run in both stacks: PASSED (patched path used, official featurizer called 0 times).",
+   "result_known_before": "yes (all 32 runs had finished and were bitwise equal); the fix concerns the bookkeeping only",
+   "score_independent_evidence": "diagnostic GPU run on three AMI excerpts (05:49)."
+  },
+  {
+   "id": "nemotron-input-definitions",
+   "model": "nemotron",
+   "registered": "earlier Track B registrations (2026-11-26..30), restated 02:07",
+   "decision": "AliMeeting Far = array channel 0; AliMeeting Near and NOTSOFAR-1 MHM = own sums of the headset recordings (NVIDIA mix unpublished; marked official_dataset=no).",
+   "result_known_before": "yes: AliMeeting Track B runs and a 2026-11-26 NOTSOFAR-1 MHM run existed; today's NOTSOFAR-1 MHM card-default runs are new in both stacks",
+   "score_independent_evidence": "the card names no channel and publishes no mix."
   }
  ]
 }

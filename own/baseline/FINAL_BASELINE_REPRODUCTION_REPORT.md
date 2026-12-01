@@ -14,6 +14,29 @@
   평가, 비교 가능한 지표, 추론·채점 명령, 검증과 실패 분석, 재실행 문서를 모두 갖춘 경우입니다. 공개 구성요소 일부만 갖춘 경우는
   **COMPONENT COMPLETE**로 따로 적습니다.
 
+## 요약 (2026-12-02 06시 기준)
+
+| 모델 | C. IMPLEMENTATION | B. PAPER-FAITHFUL | A. STRICT | 논문 대비 (주 결과) |
+|---|---|---|---|---|
+| pyannote Community-1 | COMPLETE | 예 | **READY** (6 PASS) | 6셀, −0.057 … +0.049 DER |
+| DiariZen s80-md / v2 | COMPLETE | 예 | **READY** (10 PASS) | 10셀, −0.055 … +0.062 DER |
+| Dixtral_QA | COMPLETE | 예 | **READY** (3 PASS) | 3셀, −0.046 … +0.004 cpWER |
+| DiCoW v3.3 | COMPLETE | 예 | **READY** (16 PASS, 승인 8) | 16셀, −0.070 … +0.056 tcpWER |
+| Nemotron-3-Diarization | **COMPLETE** (무료 24조건 × 2 stack) | **예** | READY 아님 (16 GB 하드웨어) | 24셀, −0.124 … +0.442 DER, 19/24가 두 stack 모두 0.10 이내 |
+| LS-EEND (AMI) | **COMPLETE** | **예** | MISMATCH | eval +0.233 / dev +0.481 DER |
+| SPATEX (variable-array) | **COMPLETE** (fixed-array 재학습은 HARDWARE-BLOCKED) | **예** (저자 공개 평가셋) | READY 아님 (공차 미등록 지표) | 31셀, 공차 등록 19개 모두 0.10 이내, dITD +0.27–0.46 |
+| PhaseCoder | **COMPONENT COMPLETE** (6M만; 1.5M·Gemma INCOMPLETE) | 6M RAW만 예 | BLOCKED | RAW: RSL dev +0.28° / test −1.37°, LOCATA −3.62°(recall 12 %) |
+
+- **C:** 7/8 COMPLETE + PhaseCoder COMPONENT COMPLETE. 다만 SPATEX는 공개된
+  variable-array 모델 기준이고(논문의 fixed-array 모델은 checkpoint 미공개, 16 GB에서 재학습 불가), LS-EEND는 AMI checkpoint
+  기준입니다(다른 checkpoint의 평가 데이터는 유료 LDC).
+- **B:** 7/8 + PhaseCoder 6M RAW 구성요소.
+- **A:** 4/8, Strict PASS 35/149 그대로입니다. 판정 코드, `master_evaluation.csv`, 승인 범위, freeze 파일은 시작 commit
+  7a7a83c36 이후 한 줄도 바뀌지 않았습니다(`git diff --stat 7a7a83c36 HEAD -- <보호 파일>` 결과 0줄, 이번 작업은 추가만 했음).
+- 모델별 20개 항목 표: `research_baseline/paper_faithful/FINAL_MODEL_TABLE_20261202.csv`
+  (`python3 recipes/final_model_table_20261202.py`. 차이 열은 결과표에서 계산하며 손으로 적지 않음).
+- 논문 Table·Figure 셀별 대응표: `research_baseline/paper_faithful/PAPER_VS_REPRODUCTION_20261202.csv`
+  (715행, `python3 recipes/final_paper_vs_reproduction_20261202.py`).
 
 ## SPATEX — 저자 공개 평가셋 7개 (2026-12-02 신규, 공식 원본 데이터)
 
@@ -205,6 +228,69 @@ Strict 7개 조건은 BLOCKED 그대로입니다.
   (B는 `env/phasecoder-independent`), `infer-rsl --label A|B`, `... phasecoder_paperfaithful_20261202.py score`, `... params`,
   마지막으로 `python3 -I -B recipes/phasecoder_paperfaithful_record_20261202.py`.
 
+## NVIDIA Nemotron-3-Diarization — 16 GB 메모리 경로와 남은 조건 (2026-12-02)
+
+- **등록:** PROTOCOL.md 02:07 등록, 02:44 수정(v1 OOM), 05:49 메모(spy 파일 진단), 05:53 Outcome.
+- **메모리 경로 (호환 patch, 공식 트리 밖, Strict에는 쓰지 않음):**
+  - 카드 기본 batching(`max_batch_dur` 36000)은 AMI에서 약 21.4 GiB, AliMeeting에서 약 21.1 GiB가 필요합니다.
+    원인은 첫 sub-batch의 batched `torch.stft` 하나입니다. NOTSOFAR-1은 9.07 GiB로 그대로 들어갑니다.
+  - 검토한 대안:
+    - 공식 옵션은 `max_batch_dur`뿐이고, `expandable_segments`는 약 0.23 GiB만 줄여 부족합니다.
+    - CPU feature 추출은 cuFFT와 값이 달라 쓰지 않았습니다.
+    - unified memory는 swap 보호 장치에 막혀 다시 시도하지 않았습니다.
+  - `tools/nemotron_lean_frontend.py`(sha256 9483387f…): 같은 연산을 같은 tensor에 수행하되 waveform을 host에 두고 중간
+    tensor를 일찍 해제합니다(v2는 magnitude를 batch 행 단위로 계산). 카드 batching 피크는 **13.84–13.89 GiB / 15.47 GiB**입니다.
+  - **feature 수준 검사 10개(2 stack × 5 channel) 모두 비트 단위 일치:**
+    - NOTSOFAR-1 SC 160/160: patch 적용 카드 기본 경로 = 수정 없는 카드 경로.
+    - AMI SDM/MHM 16/16, AliMeeting Far/Near 20/20: patch 적용 카드 기본 경로 = 공식 3000 경로.
+    - cu12에서는 2026-11-28 unified memory로 수정 없이 계산한 카드 기본 feature와도 같습니다.
+  - **end-to-end 32회 실행:** 31회가 기존 `max_batch_dur=3000` 실행과 예측·RTTM이 비트 단위로 같습니다. 나머지 1회(cu12
+    AliMeeting Near 30.4)는 비교할 기존 실행이 없고 오늘의 B 실행과 같습니다. 세 조건은 제가 따로 RTTM 해시로도 확인했습니다.
+  - queue.log의 "exit 1 / NOT PASSED" 32줄은 실패가 아닙니다. `torch._inductor` compile worker가 같은 hook을 읽어 spy 기록
+    파일을 0으로 덮어쓴 문제였고, 기록 주체만 고친 v3로 AMI SDM과 AliMeeting Far 30.4를 두 stack에서 다시 돌려 모두 PASSED를
+    확인했습니다(공식 featurizer 호출 0회, patch 경로 사용 확인).
+- **결과 (DER %, A cu13 / B cu12, 괄호 안은 논문·카드 값; NOTSOFAR-1 MHM은 오늘 새로 실행):**
+
+  | 조건 | 30.4 s | 1.04 s | 0.64 s | 0.32 s |
+  |---|---|---|---|---|
+  | AMI SDM | 11.110 / 11.128 (11.14) | 12.815 / 12.697 (12.80) | 13.176 / 13.080 (13.06) | 13.392 / 13.089 (12.95) |
+  | AMI MHM | 9.200 / 9.241 (9.25) | 9.510 / 9.487 (9.48) | 9.690 / 9.608 (9.62) | 10.015 / 10.045 (10.05) |
+  | AliMeeting Far | 10.473 / 10.485 (10.47) | 10.821 / 10.838 (10.80) | 11.020 / 11.039 (11.03) | 11.639 / 11.628 (11.60) |
+  | AliMeeting Near | 6.410 / 6.420 (6.40) | 6.580 / 6.596 (6.59) | 6.738 / 6.717 (6.74) | 7.209 / 7.213 (7.19) |
+  | NOTSOFAR-1 SC | 10.994 / 10.956 (11.00) | 12.895 / 12.748 (12.77) | 13.320 / 13.294 (13.35) | 14.406 / 14.377 (14.53) |
+  | NOTSOFAR-1 MHM | 6.757 / 6.749 (6.77) | 7.790 / 7.757 (7.70) | 8.027 / 7.987 (7.99) | 8.575 / 8.685 (8.65) |
+
+  - 24개 조건 중 19개는 두 stack 모두 논문과 0.10 이내입니다. 0.10 밖: AMI SDM 1.04(B −0.103), 0.64(A +0.116),
+    0.32(A +0.442, B +0.139), NOTSOFAR-1 SC 1.04(A +0.125), 0.32(A −0.124, B −0.153). A/B 최대 차이는 0.30(AMI SDM 0.32)입니다.
+  - NOTSOFAR-1 MHM 화자 수 구간별 DER(A, 3–4명 / 5–7명): 5.20 / 7.89(5.25 / 7.86), 5.88 / 9.18(5.85 / 9.02),
+    6.05 / 9.46(6.07 / 9.39), 6.57 / 10.03(6.57 / 10.16).
+  - **화자 수 추정(SCA / MAE, NeMo 채점기):** 24개 중 15개 조건에서 카드와 같습니다. 다른 조건: AliMeeting Near 30.4
+    (95 / 0.05 대 90 / 0.10), AliMeeting Far 0.64 B(90 / 0.10 대 85 / 0.15), NOTSOFAR-1 SC 4개 지연, NOTSOFAR-1 MHM 1.04·0.64·0.32
+    (예: 0.32 A 76.25 / 0.25 대 74.38 / 0.2687).
+- **지연·속도·메모리 (RTX 5080; 카드는 RTX PRO 5000):**
+
+  | 지연 | step 시간 A / B (ms) | RTFx batch 1 eager A / B (카드) | RTFx batch 32 eager A / B (카드) |
+  |---|---|---|---|
+  | 30.4 s | 10.6 / 11.6 | 303 / 290 (1340) | 6780 / 7069 (12196) |
+  | 1.04 s | 9.5 / 11.5 | 52 / 46 (38) | 422 / 410 (581) |
+  | 0.64 s | 9.3 / 11.2 | 39 / 34 (25) | 285 / 279 (391) |
+  | 0.32 s | 9.1 / 11.4 | 24 / 20 (12.5) | 144 / 142 (199) |
+
+  - step 시간은 단일 스트림(IS1009a) 중앙값이고, A는 2026-11-30 측정값을 재사용, B는 오늘 측정했습니다. compiled 모드 RTFx는
+    재지 않았습니다(카드 평가 명령은 `compile_encoder=false`).
+  - 피크 VRAM: 카드 batching(AMI/AliMeeting, patch) 13.84–13.89 GiB, 3000 경로 5.6 GiB, NOTSOFAR-1 9.06–9.07 GiB, 단일 스트림 약 1.5 GiB.
+- **공식과 다른 점:** AMI/AliMeeting의 카드 batching에는 메모리 patch가 필요합니다(보고 값은 이와 같다고 증명된 수정 없는 3000
+  실행). `chunk_left_context=0`, `ignore_overlap=false`는 기본값과 같은 값을 명시했습니다. 로컬 `.nemo`를 `model_path`로 씁니다.
+  AliMeeting Far는 배열 channel 0(카드에 명시 없음)입니다. AliMeeting Near와 NOTSOFAR-1 MHM 입력은 우리가 headset 녹음을 더해
+  만든 것이고(NVIDIA mix 미공개) CSV에 `official_dataset=no`로 표시했습니다. 새 실행은 `expandable_segments`를 씁니다(수치 영향 없음).
+- **판정:** IMPLEMENTATION COMPLETE **예**(무료 조건 24개 × 두 stack 모두 채점), PAPER-FAITHFUL **예**, STRICT **READY 아님**
+  (카드 명령은 16 GB에서 수정 없이 돌지 않고, 기존 Track B MISMATCH 4행은 그대로, 기준·판정 코드 변경 없음).
+  DIHARD III와 CALLHOME Part 2는 유료 LDC 오디오라 범위 밖입니다.
+- **기록:** `evidence/inputs/nemotron-paperfaithful-20261202.json`, `research_baseline/paper_faithful/nemotron_20261202.csv`(156행),
+  출력 `.artifacts/outputs/nemotron-paperfaithful-20261202/`.
+- **재실행:** `bash recipes/nemotron_paperfaithful_20261202_gpu.sh`(각 단계가 두 GPU lease를 잡음) →
+  `python3 tools/nemotron_paperfaithful_summary_20261202.py`. 기존 3000 경로는 `python3 -u tools/run_nemo_latencies.py <channel> --latencies <lat> --stack cu13|cu12`.
+
 ## STRICT READY 4개 모델 — 보호 (변경 없음)
 
 지시 8절에 따라 다시 추론하거나 다시 감사하지 않았습니다. binding, `BASELINES_FROZEN.json`, `audit/REAUDIT.json`, 판정 코드 5개,
@@ -221,4 +307,36 @@ Strict 7개 조건은 BLOCKED 그대로입니다.
 - 네 모델 모두 IMPLEMENTATION COMPLETE, PAPER-FAITHFUL(Strict 경로가 곧 paper-faithful 경로), STRICT READY입니다.
 - 독립 재감사(VERIFIED)와 acceptance(승인 범위 실패 0)는 2026-12-01 기준 그대로입니다.
 
-<!-- SECTIONS BELOW ARE FILLED IN AS RESULTS ARRIVE -->
+## 공식 구현과 달라진 점 (전체)
+
+모든 결정은 실행 전에 PROTOCOL.md에 등록했고, paper-faithful 트랙의 사후 결정은
+`research_baseline/paper_faithful/post_hoc_decisions_20261202.json`에 모았습니다. 기존 Strict 등록부는 freeze 대상이라 그대로입니다.
+
+| 모델 | 달라진 점 | 근거 |
+|---|---|---|
+| SPATEX | 9·10마이크 loader budget, soundfile 백엔드, `n_workers 0`, torch 2.8 | loader 문서 기본값, 9,500파일 비트 일치, 독립 CPU 경로 일치 |
+| LS-EEND | `sox -R` 8 kHz 변환, max_speakers 5, key rename, oracle SAD patch, `gen_ref` 호출, BUT reference, CPU 1 thread | Hitachi `make_mixture.py:39`, 논문 규칙, 공식 `streaming_infer_dia.py:128-129` |
+| Nemotron | 16 GB tensor-lifetime patch(비트 일치 증명) 또는 같은 값의 3000 경로, AliMeeting channel 0, headset 합 입력 2종 | feature 10/10, end-to-end 31/31 비트 일치 |
+| PhaseCoder | speech-frame 규칙·녹음 목록·평균 방식(미공개), 공개 녹음 전체, 격자 원점 −180°, RSL 축, GAIN은 연구용 추가 | GI-DOAEnet 논문·코드, Appendix B |
+| READY 4 | 기존 Strict 기록 그대로(torch 2.8, 단일 process 등) | 2026-12-01 감사 |
+
+## 남은 한계와 필요한 조건
+
+| 범위 | 상태 | 필요한 것 |
+|---|---|---|
+| SPATEX fixed-array 모델 | HARDWARE-BLOCKED | 저자 97.pt 공개, 또는 24 GB 이상 GPU(환경·데이터·실험 폴더는 준비됨) |
+| SPATEX Strict | READY 아님 | dIPD/dITD/dILD/PESQ/Pres@5 공차에 대한 **사용자 결정**, 또는 범위 변경. 공차 안인 5개 조건을 master에 넣는 것도 판정 코드 변경·재binding 승인이 필요 |
+| Nemotron Strict | READY 아님 | 24 GB 이상 GPU(수정 없는 카드 명령), 또는 compatibility patch 경로를 Strict에 인정할지 사용자 결정 |
+| LS-EEND | MISMATCH | 저자 답변(8 kHz 변환, dither, max_speakers). CALLHOME·DIHARD·simulated는 유료 LDC |
+| PhaseCoder 1.5M | INCOMPLETE | 저자 checkpoint, 또는 학습 데이터 생성기·설정 + 6–12 GPU 시간 |
+| PhaseCoder Gemma LLM | INCOMPLETE | projector·LoRA 공개, **Gemma licence 수락(사용자 조치)**, QA 평가셋, 80 GB급 GPU |
+| 디스크 | 82 GB 여유 | RSL2019 archive 18 GB(`data/rsl2019-archive-20261202`)는 남겨 둠. 삭제하려면 사용자 확인 필요 |
+
+## Git과 재개
+
+- branch `baseline-community-ready`, 로컬 commit만 했습니다(push 안 함; push는 사용자 승인 후, 승인되면 main에도 반영).
+- 진행 상태와 재개 명령: `FINAL_DIRECTIVE_STATE.md`. 모델별 재실행 명령은 각 절과 `FINAL_MODEL_TABLE_20261202.csv`의
+  `rerun_command` 열에 있습니다.
+- 금지 사항 준수: 유료 클라우드·비용 지출 없음, root 명령·시스템 설정 변경 없음, 재부팅 없음, 기존 데이터 삭제 없음(우리가
+  만든 parquet 중복본 6.7 GB만 지우고 sha 목록과 `REMOVED.txt`를 남김), 외부 업로드 없음, 인증 우회 없음(OpenReview 403,
+  Gemma gated는 그대로 둠). RECOVER-16 야간 캡처는 건드리지 않았습니다.

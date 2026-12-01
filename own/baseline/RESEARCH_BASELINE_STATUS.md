@@ -1,4 +1,4 @@
-# RESEARCH BASELINE STATUS (2026-12-01)
+# RESEARCH BASELINE STATUS (2026-12-02)
 
 8개 모델의 상태를 세 가지로 **따로** 관리합니다. 세 상태를 하나의 성공률로 합치지 않습니다.
 
@@ -22,6 +22,17 @@
 | PhaseCoder 6M encoder | BLOCKED (자료) | **예** (Track B, 35-frame 입력, 범위 정정) | **예 (단일 화자, 연구용 조건)** | 33 프레임 입력 + 고정 causal gain, 단일 화자 방위각 |
 
 PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입니다. 공개된 encoder만 검증했습니다.
+
+**2026-12-02 지시의 세 상태** (상세: `FINAL_BASELINE_REPRODUCTION_REPORT.md`, 20개 항목 표
+`research_baseline/paper_faithful/FINAL_MODEL_TABLE_20261202.csv`). 위 표의 STRICT 열은 바뀌지 않았습니다.
+
+| 모델 | IMPLEMENTATION | PAPER-FAITHFUL | STRICT |
+|---|---|---|---|
+| Community-1, DiariZen, Dixtral, DiCoW | COMPLETE | 예 | READY |
+| Nemotron-3-Diarization | COMPLETE (무료 24조건 × 2 stack) | 예 | READY 아님 |
+| LS-EEND (AMI) | COMPLETE | 예 (+0.233 / +0.481 DER) | MISMATCH |
+| SPATEX (variable-array) | COMPLETE (fixed-array 재학습 HARDWARE-BLOCKED) | 예 (저자 공개 평가셋) | READY 아님 |
+| PhaseCoder | COMPONENT COMPLETE (6M만) | 6M RAW만 예 | BLOCKED |
 
 ## 1. pyannote Community-1
 - **구성요소:**
@@ -152,6 +163,13 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
   - CUDA 스택이 다르면 결과가 비트 단위로 같지 않습니다. corpus 기준 최대 0.30, 회의 기준 최대 15.3포인트 차이가 납니다. 크게 벌어지는 것은 저지연 AMI SDM의 3–4개 회의입니다.
   - A와 B는 hard link로 파일 28,816개를 공유합니다.
   - AliMeeting Far는 channel 0을 씁니다. 공식 근거는 없으며 관례입니다. 카드 수치와는 0.04 이내로 맞습니다.
+- **2026-12-02 paper-faithful 트랙 (IMPLEMENTATION COMPLETE, PAPER-FAITHFUL, Strict는 READY 아님):**
+  - 무료 카드 조건 24개(AMI SDM/MHM, AliMeeting Far/Near, NOTSOFAR-1 SC/MHM × 4개 지연)를 두 stack 모두 채점했습니다.
+    NOTSOFAR-1 MHM은 카드 명령 그대로 새로 실행했습니다(30.4 s 6.757 / 6.749, 논문 6.77).
+  - 16 GB용 tensor-lifetime patch(`tools/nemotron_lean_frontend.py`)로 카드 기본 batching이 13.84–13.89 GiB에 들어갑니다.
+    feature 10/10, end-to-end 31/31이 기존 3000 실행과 비트 단위로 같아, 3000 경로 결과가 카드 batching 결과와 같음을 증명했습니다.
+  - DER은 19/24 조건이 두 stack 모두 0.10 이내, 화자 수 정확도는 15/24가 카드와 같습니다.
+  - 상세: `FINAL_BASELINE_REPRODUCTION_REPORT.md`, `evidence/inputs/nemotron-paperfaithful-20261202.json`.
 - **Strict 해결 조건:** 카드 기본 명령은 AMI에 약 21.4 GiB(장치 기준 22.5 GiB까지)가 필요합니다. **24 GB 이상 GPU**에서는 실행될 것으로 보지만 테스트하지 않았습니다. 지금 16 GB GPU로는 화면 없이 부팅해도 불가능하고, unified-memory 경로도 BLOCKED입니다. 다른 장비는 사용자 승인이 있어야 씁니다.
 - **24 GB 이상 GPU를 확보했을 때 실행 절차 (Strict 시도용):**
   1. **환경:**
@@ -415,11 +433,12 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
 
 | 범위 | 필요한 것 |
 |---|---|
-| Nemotron Strict | VRAM 24 GB 이상 GPU(사용자 승인), 또는 새로운 공식 근거 |
+| Nemotron Strict | VRAM 24 GB 이상 GPU(사용자 승인), 또는 compatibility patch 경로를 Strict에 인정할지 사용자 결정 |
 | LS-EEND Strict | 저자 답변(8 kHz 변환, max_speakers, 채점 해상도). CALLHOME·DIHARD는 유료라 제외 |
-| SPATEX Strict | 저자 테스트셋 또는 scene manifest |
+| SPATEX Strict | 저자 테스트셋은 2026-12-02 확보·평가 완료. 공차 미등록 지표(dIPD/dITD/dILD/PESQ/Pres@5)에 대한 사용자 결정, 또는 범위 변경 |
+| SPATEX fixed-array 모델 | 저자 97.pt 공개, 또는 24 GB 이상 GPU에서 공식 재학습(준비 완료) |
 | SPATEX 실제 녹음 | 실측 RIR 합성 장면(MIRD)은 통과했지만 실제 녹음 2종은 실패했습니다. 필요한 것: 학습 계열 배열로 평면 위 음원을 녹음하고 정답 신호가 있는 실제 녹음 데이터, 또는 저자 안내 |
-| PhaseCoder Strict | 평가 목록, speech-frame rule, 격자 확인, 1.5M checkpoint. 전체 시스템은 Gemma LoRA와 projector |
+| PhaseCoder Strict | 평가 목록, speech-frame rule, 격자 확인, 1.5M checkpoint. 전체 시스템은 Gemma LoRA와 projector, Gemma licence 수락(사용자) |
 | DiCoW 승인 범위 밖 | LSMix-3, Libri3Mix를 GPU에서 진행 중. 끝나면 결과표를 한 번 재생성하고 바뀐 행만 감사 |
 | Community-1 Ego4D | licence key 설정 후 진행(후순위) |
 
@@ -427,7 +446,7 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
 - UNKNOWN 파일 15개는 삭제하지 않았습니다.
 
 ## 11. 고정 상태와 Git
-- branch `baseline-community-ready`. 마지막 증거 commit은 b771af89d(SPATEX MIRD)입니다. 이 문서의 최종판은 그다음 commit이고, `git log -1`로 확인할 수 있습니다.
+- branch `baseline-community-ready`. 2026-12-01 기준점은 7a7a83c36(태그 `baseline-4ready-35pass-20261201`)이고, 2026-12-02 지시의 작업은 그 뒤 commit들에 추가만 했습니다(보호 파일 변경 0줄). 최신 상태는 `git log -1`로 확인할 수 있습니다.
 - 4개 READY 모델의 binding, `BASELINES_FROZEN.json`, `audit/REAUDIT.json`, 판정 코드 5개는 변경하지 않았습니다.
 - 이후 방침:
   - 새로운 구체적 근거(저자 답변, 새 공식 자산, 24 GB 이상 GPU)가 없으면 반복 재현은 하지 않습니다.
