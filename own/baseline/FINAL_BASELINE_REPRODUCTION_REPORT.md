@@ -205,4 +205,20 @@ Strict 7개 조건은 BLOCKED 그대로입니다.
   (B는 `env/phasecoder-independent`), `infer-rsl --label A|B`, `... phasecoder_paperfaithful_20261202.py score`, `... params`,
   마지막으로 `python3 -I -B recipes/phasecoder_paperfaithful_record_20261202.py`.
 
+## STRICT READY 4개 모델 — 보호 (변경 없음)
+
+지시 8절에 따라 다시 추론하거나 다시 감사하지 않았습니다. binding, `BASELINES_FROZEN.json`, `audit/REAUDIT.json`, 판정 코드 5개,
+`master_evaluation.csv`는 이번 작업에서 바뀌지 않았습니다. 아래 수치는 `master_evaluation.csv`의 PASS 행에서 계산했습니다
+(`recipes/final_model_table_20261202.py`).
+
+| 모델 | Strict PASS | 논문 대비 절대 차이 | 최대 상대 차이 | 공식 checkpoint | 재실행 |
+|---|---:|---|---:|---|---|
+| pyannote Community-1 | 6 | −0.057 … +0.049 (DER) | 0.51 % | `pyannote/speaker-diarization-community-1` @3533c8cf | `python3 tools/reproduce.py community` |
+| DiariZen s80-md / v2 | 10 | −0.055 … +0.062 (DER) | 0.68 % | s80-md @6285693d, v2 @027b3e22 | `python3 recipes/ami.py <model> <corpus> <out> --resume` |
+| Dixtral_QA | 3 | −0.046 … +0.004 (cpWER) | 2.10 % | `BUT-FIT/Dixtral_QA` @83d1ee56 | `python3 -u tools/run_dixtral_asr.py --pinned-runtime lsmix-1 lsmix-2 lsmix-3` |
+| DiCoW v3.3 | 16 (승인 8) | −0.070 … +0.056 (tcpWER) | 2.11 % | `BUT-FIT/DiCoW_v3_3` @c34b64d9 | `python3 -u tools/dicow_official_full.py dicow-<split>-<...> --installation a` |
+
+- 네 모델 모두 IMPLEMENTATION COMPLETE, PAPER-FAITHFUL(Strict 경로가 곧 paper-faithful 경로), STRICT READY입니다.
+- 독립 재감사(VERIFIED)와 acceptance(승인 범위 실패 0)는 2026-12-01 기준 그대로입니다.
+
 <!-- SECTIONS BELOW ARE FILLED IN AS RESULTS ARRIVE -->
