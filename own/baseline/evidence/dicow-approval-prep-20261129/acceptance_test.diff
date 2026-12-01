@@ -1,0 +1,46 @@
+--- a/own/baseline/tools/acceptance_test.py	2026-11-29 23:09:07.639782038 +0900
++++ b/own/baseline/tools/acceptance_test.py	2026-11-29 23:09:07.651290702 +0900
+@@ -498,6 +498,43 @@
+         check(f'{model}: source tree src/{tree} @ {commit[:8]}', head == commit and len(explained) == len(edited),
+               head=head[:12], edited=edited, documented_patches=explained, unexplained=[p for p in edited if p not in explained])
+ 
++# 1b'. DiCoW's measurement path (user directive 2026-11-28 §9 DiCoW): the official installations a and b are EXPORTED copies of the
++#     pinned commit (git archive, no .git), so every file the commit lists must equal its blob, and nothing else may be there but
++#     the bytecode Python writes (__pycache__), as tools/dicow_official_tree_check.py checks before each decode. The segment
++#     driver's overlays (PROTOCOL.md: lhotse and its missing dependencies at the DiCoW lock's versions, and the checkpoint-type
++#     allowlist shim) must hold exactly those distributions, each at the version of locks/environments/dicow-official-torch270.txt,
++#     and the shim equal to its committed copy (locks/dicow-diarizen-driver-overlay-sitecustomize.py).
++EXPORTED = dict(dicow=['ts-asr-pristine-4f100c039dd1', 'ts-asr-pristine-4f100c039dd1-b'])
++OVERLAYS = dict(dicow=['dicow-diarizen-driver-overlay-a', 'dicow-diarizen-driver-overlay-b'])
++for model, trees in EXPORTED.items():
++    if model not in frozen['baselines']:
++        continue
++    source = frozen['baselines'][model]['source']
++    listing = dict(reversed(l.split('\t', 1)) for l in subprocess.check_output(
++        ['git', '-C', str(r/'src'/source['key']), 'ls-tree', '-r', source['commit']], text=True).splitlines())
++    for tree in trees:
++        folder = r/'src'/tree
++        present = {str(f.relative_to(folder)) for f in folder.rglob('*') if f.is_file() or f.is_symlink()}
++        differing = sorted(path for path, meta in listing.items() if not (folder/path).is_file() or (folder/path).is_symlink()
++                           or blob(folder/path) != meta.split()[2])
++        extra = sorted(f for f in present - set(listing) if '__pycache__' not in Path(f).parts)
++        check(f'{model}: exported official tree src/{tree} @ {source["commit"][:8]}', bool(listing) and not differing and not extra,
++              files=len(listing), differing=differing[:5], extra=extra[:5])
++for model, overlays in OVERLAYS.items():
++    if model not in frozen['baselines']:
++        continue
++    import importlib.metadata as metadata
++    lock = dict(l.lower().replace('_', '-').split('==', 1) for l in (base/'locks/environments/dicow-official-torch270.txt').read_text().splitlines()
++                if '==' in l and not l.startswith('#'))
++    shim = (base/'locks/dicow-diarizen-driver-overlay-sitecustomize.py').read_bytes()
++    for overlay in overlays:
++        folder = r/'env'/overlay
++        found = {d.metadata['Name'].lower().replace('_', '-'): d.version for d in metadata.distributions(path=[str(folder)])}
++        wrong = {n: [v, lock.get(n)] for n, v in found.items() if lock.get(n) != v}
++        same_shim = (folder/'sitecustomize.py').is_file() and (folder/'sitecustomize.py').read_bytes() == shim
++        check(f'{model}: segment-driver overlay {overlay}', set(found) == {'lhotse', 'audioread', 'click', 'cytoolz', 'lilcom', 'toolz'}
++              and not wrong and same_shim, distributions=sorted(f'{n}=={v}' for n, v in found.items()), not_at_lock_version=wrong, shim_equal=same_shim)
++
+ # 1c. (audit remediation) sample-level direct official checks no longer accept a condition: a deviation is resolved only by
+ #     whole-condition evidence, which tools/results.py requires before a condition can be PASS (AUDIT_PROVISIONAL); section 6
+ #     checks that every approved condition is PASS.

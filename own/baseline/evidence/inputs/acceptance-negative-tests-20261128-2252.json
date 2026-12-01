@@ -1,0 +1,310 @@
+{
+ "run": "2026-11-28 22:52:46",
+ "tool_sha256": "33a004a6dea77a208115d62e48afc1a0787bc42dd2a455a7e562c518ede88d18",
+ "cases": [
+  {
+   "case": "listed files: correct",
+   "expected_ok": true,
+   "got_ok": true,
+   "problems": [],
+   "caught": true
+  },
+  {
+   "case": "listed files: an evidence file is missing",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "missing: gone.json"
+   ],
+   "caught": true
+  },
+  {
+   "case": "listed files: an evidence file changed",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "changed: e.json"
+   ],
+   "caught": true
+  },
+  {
+   "case": "listed files: nothing listed",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "nothing listed"
+   ],
+   "caught": true
+  },
+  {
+   "case": "fresh sample: correct",
+   "expected_ok": true,
+   "got_ok": true,
+   "problems": [],
+   "caught": true
+  },
+  {
+   "case": "fresh sample: a sub-check exited 1",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "x: a sub-check failed (exit codes [1])"
+   ],
+   "caught": true
+  },
+  {
+   "case": "fresh sample: a nested sub-check exited 1",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "y: a sub-check failed (exit codes [0, 1])"
+   ],
+   "caught": true
+  },
+  {
+   "case": "fresh sample: outputs not identical",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "x: fresh outputs not identical to the stored ones"
+   ],
+   "caught": true
+  },
+  {
+   "case": "fresh sample: stale tool version",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "stale: written by another version of tools/fresh_sample_check.py (or no tool hash recorded)"
+   ],
+   "caught": true
+  },
+  {
+   "case": "fresh sample: a model missing",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "z: missing"
+   ],
+   "caught": true
+  },
+  {
+   "case": "fresh sample: no verdict recorded (older tool)",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "no identity verdict recorded",
+    "x: fresh outputs not identical to the stored ones",
+    "y: fresh outputs not identical to the stored ones"
+   ],
+   "caught": true
+  },
+  {
+   "case": "coverage: whole condition",
+   "expected_ok": true,
+   "got_ok": true,
+   "problems": [],
+   "caught": true
+  },
+  {
+   "case": "coverage: empty output",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "0 of 0 recordings"
+   ],
+   "caught": true
+  },
+  {
+   "case": "coverage: partial sample",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "32 of 2620 recordings"
+   ],
+   "caught": true
+  },
+  {
+   "case": "coverage: count unknown",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "None of 2620 recordings"
+   ],
+   "caught": true
+  },
+  {
+   "case": "both sides: both ran",
+   "expected_ok": true,
+   "got_ok": true,
+   "problems": [],
+   "caught": true
+  },
+  {
+   "case": "both sides: one folder read twice",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "the two sides do not have distinct output folders"
+   ],
+   "caught": true
+  },
+  {
+   "case": "both sides: official log missing",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "no official log naming the official interpreter"
+   ],
+   "caught": true
+  },
+  {
+   "case": "both sides: log names another interpreter",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "no official log naming the official interpreter"
+   ],
+   "caught": true
+  },
+  {
+   "case": "both sides: official outputs older than the check",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "official outputs older than the check: not produced by it"
+   ],
+   "caught": true
+  },
+  {
+   "case": "both sides: official side wrote nothing",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "the official side wrote no output"
+   ],
+   "caught": true
+  },
+  {
+   "case": "both sides: an output shared by hard link",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "an output file is shared between the two sides"
+   ],
+   "caught": true
+  },
+  {
+   "case": "reference: same reference and metric",
+   "expected_ok": true,
+   "got_ok": true,
+   "problems": [],
+   "caught": true
+  },
+  {
+   "case": "reference: another reference",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "reference /tmp/tmpb262b0j7/other.rttm is not the scored reference"
+   ],
+   "caught": true
+  },
+  {
+   "case": "reference: another metric",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "metric JER_percent is not the scored metric DER_percent"
+   ],
+   "caught": true
+  },
+  {
+   "case": "re-score: inside bound and tolerance",
+   "expected_ok": true,
+   "got_ok": true,
+   "problems": [],
+   "caught": true
+  },
+  {
+   "case": "re-score: outside the rounding bound",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "|20.4 - 20.321| > bound 0.002"
+   ],
+   "caught": true
+  },
+  {
+   "case": "re-score: a bound wider than the tolerance cannot carry a PASS",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "outside 44.6 +- 0.1 after re-scoring"
+   ],
+   "caught": true
+  },
+  {
+   "case": "consistency: nothing ready, said so, nothing frozen",
+   "expected_ok": true,
+   "got_ok": true,
+   "problems": [],
+   "caught": true
+  },
+  {
+   "case": "consistency: cards claim readiness that is not computed",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "the cards do not say that no model is BASELINE READY"
+   ],
+   "caught": true
+  },
+  {
+   "case": "consistency: a READY model whose card does not say so",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "the card of READY model community does not say so"
+   ],
+   "caught": true
+  },
+  {
+   "case": "consistency: frozen models differ from READY models",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "frozen models ['dicow'] differ from the READY models []"
+   ],
+   "caught": true
+  },
+  {
+   "case": "consistency: frozen PASS is PROVISIONAL in the master table",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "dicow: frozen Strict PASS not PASS in the master table: ['c2']"
+   ],
+   "caught": true
+  },
+  {
+   "case": "consistency: a card heading claims READY for a model that is not READY",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "cards claim BASELINE READY for ['dicow'], which is not computed READY"
+   ],
+   "caught": true
+  },
+  {
+   "case": "consistency: READY model with a non-PASS scope condition",
+   "expected_ok": false,
+   "got_ok": false,
+   "problems": [
+    "community: approved scope has non-PASS conditions ['c3'] or is empty"
+   ],
+   "caught": true
+  }
+ ],
+ "all_caught": true
+}

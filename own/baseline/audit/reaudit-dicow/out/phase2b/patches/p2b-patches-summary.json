@@ -1,0 +1,15 @@
+{
+ "written": "2026-11-30T08:15:00+09:00",
+ "scope": "phase 2b part 1, question 1: amendment v4 (verdict-code-fix-v4.patch, dicow-package-entries-v3.patch, test_dicow_official_pair-v4.py) in sandboxes p2b/repo, repo2 (overlay), repo3; CPU only",
+ "sha256_checked": {"verdict-code-fix-v4.patch": "5bf49567bd5e664dc73a25d52bf8926e529f219baf58696181f2d812ce424961", "dicow-package-entries-v3.patch": "6d57ffa1f3ebde311471c9447bb40b39368c931d0cbcf0e3c256792f9736f3d0", "test_dicow_official_pair-v4.py": "ab0ecbb4550c0ba5181e58926a546c4820faac5d7e455d6b076fe025b8e25593"},
+ "applies_to_head": "both patches apply together to HEAD 829727244 (git apply --check)",
+ "registered_v4_test": "22/22 or 27/27 on the 7 conditions with A and B records (incl. AMI IHM-mix oracle: P2A-m4 fixed); AMI IHM-mix DiariZen: the test crashes (FileNotFoundError, B record not yet written)",
+ "phase1_cases_on_v4": "21/21 (phase1-cases-on-v4.json)",
+ "record_cases": "44/46 (record-cases.json): N09, N09b and 17 launcher cases L01-L12 rejected; gaps N22 (launcher single-process value differs from the record; rejected under v3) and N24 (obsolete: driver b now real); extras (record-cases-extra.json): N24b rejected, N24c and N22b gaps",
+ "overlay_cases": "overlay-cases.json + overlay-cases-f08.json (F08 rerun with an effective forgery): F01-F05, F07, F08, M02, M03 rejected, B00 and control M04 accepted; gaps F06 (coordinated mini-decode + re-score forgery) and M01 (b attempt made of hard links to a's files)",
+ "rollback_v4": "injected failure after the diagnostic export: all 8 outputs byte-identical afterwards (rollback-v4-*.sha256); master_evaluation.csv had changed before the injection and was restored",
+ "malformed_record": "truncated AMI SDM DiariZen launcher record: results.py exit 1, no tables (malformed-launcher-record-results.log)",
+ "ready_bindings": "community, diarizen, dixtral: scope_rows_sha256 and scope_entry_sha256 equal audit/REAUDIT.json; verdict code differs only in tools/acceptance_test.py, tools/publish_protocol_audit.py, tools/results.py; research_baseline/post_hoc_decisions.json is in no binding (v4-ready-binding-comparison.json)",
+ "dicow_rows_v4": "7 PASS (A = B): AMI SDM oracle 14.430041724617523 (8-process 14.434492350486787), AMI SDM DiariZen 18.581363004172463 (8-process 18.582475660639776), AMI IHM-mix oracle 10.983031988873435, LSMix-1 oracle 1.6962873710369757, LSMix-1 DiariZen 1.7734769184426538, LSMix-2 oracle 2.1443632803674975, LSMix-2 DiariZen 3.0885232321710974; AMI IHM-mix DiariZen PROVISIONAL (A 15.255632823365787, B record missing)",
+ "p2a_m2_scan": "tables-scan.json: the 7 DiCoW PASS units name tools/dicow_official_full.py / the exported tree's src/main.py as implementation, method_sources = dicow-published-targets.json + dicow-launcher-rule-basis-20261130.json, run_evidence and command_files the official attempts; modified-tree names only in history-labelled notes; the post-hoc decision dicow-ami-sdm-diarizen-direct-labels is on the AMI SDM DiariZen row only"
+}

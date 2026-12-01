@@ -33,7 +33,9 @@ def native_group(folder, cuts, revision, env_name):
     if Path(env_name).parent.name.startswith('dixtral-torch210-'):
         assert runtime['wheel_lock_sha256']==sha(base/'locks/dixtral-torch210-cuda.json')
         install=runtime['installation']
-        assert install['python']==runtime['python'] and install['cuda']=='12.8'
+        # the venv was moved from /dev/shm to disk with a verified byte-identical copy (tools/relocate_shm.py), leaving a symlink:
+        # the same interpreter is recorded under either spelling, so compare the resolved files
+        assert Path(install['python']).resolve()==Path(runtime['python']).resolve() and install['cuda']=='12.8'
         assert install['torch']==install['torchaudio']==runtime['packages']['torch']==runtime['packages']['torchaudio']=='2.10.0+cu128'
     log=(folder/'decode.log').read_text(errors='replace')
     assert 'All model checkpoint weights were used when initializing DixtralForConditionalGeneration.' in log

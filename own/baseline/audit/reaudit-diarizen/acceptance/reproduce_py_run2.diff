@@ -1,0 +1,53 @@
+diff --git a/own/baseline/tools/reproduce.py b/own/baseline/tools/reproduce.py
+index 2e6f82cbe..a28b0e5f7 100644
+--- a/own/baseline/tools/reproduce.py
++++ b/own/baseline/tools/reproduce.py
+@@ -48,12 +48,29 @@ def gpu(command, folder, done):
+ 
+ 
+ DIARIZEN_DONE = "grep -q 'OVERALL' {d}/dscore.txt 2>/dev/null"
++# The measurement of record of the approved DiariZen scope is the release batch 32 (recipes/remediation_diarizen_batch32.sh:
++# config.toml, no --diarizen-batch, both GPU leases, expandable_segments allocator), folders <model>[-independent]-b32-<corpus>.
++DIARIZEN_B32 = ('sdm', 'alimeeting', 'nsf', 'msdwild', 'voxconverse')
++
++
++def gpu2(command, folder, done):
++    """gpu() for a runner that holds both GPU leases (DiariZen batch 32 needs the GPU alone)."""
++    return f'if {done.format(d=folder)}; then {command}; else flock {r}/large-gpu.lock flock {r}/dicow-second-gpu.lock {command}; fi'
+ COMMUNITY_DONE = 'test -f {d}/score.json'
+ 
+ 
+-def diarizen(installation):
++def diarizen(installation, approved_only=False):
+     out = []
+     for corpus, first, second in DIARIZEN:
++        if corpus in DIARIZEN_B32:
++            for model in ('diarizen', 'diarizen-v2'):
++                env, name = (('diarizen-gpu', f'{model}-b32-{corpus}') if installation == 'A' else
++                             ('diarizen-independent', f'{model}-independent-b32-{corpus}'))
++                out.append(gpu2(f'env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True {E(env)} recipes/ami.py {model} {corpus} '
++                                f'{r}/outputs/{name} --resume', f'{r}/outputs/{name}', DIARIZEN_DONE))
++            continue
++        if approved_only:  # AISHELL-4 and RAMC are withdrawn from the approved scope; their batch-4 runs stay the record
++            continue
+         for model in ('diarizen', 'diarizen-v2'):
+             if installation == 'A':
+                 name = first if model == 'diarizen' and first else f'{model}-{corpus}'
+@@ -128,7 +145,7 @@ SETTINGS = {  # each model's card setting; which of them is READY is computed be
+     'dixtral': dict(A=[MODELS['dixtral']['A'][0], 'python3 -u tools/run_dixtral_asr.py --pinned-runtime lsmix-1 lsmix-2 lsmix-3'],
+                     B=[MODELS['dixtral']['B'][0], 'python3 -u tools/night_dixtral_b.py lsmix-1 lsmix-2 lsmix-3']),
+     'dicow': dict(A=[MODELS['dicow']['A'][0].replace(DICOW, 'ami-sdm:oracle ami-sdm:diar ami-ihm:oracle ami-ihm:diar lsmix-1:oracle lsmix-1:diar lsmix-2:oracle lsmix-2:diar')]),
+-    'diarizen': {},  # s80-md and s80-md-v2, every corpus of the release
++    'diarizen': dict(A=diarizen('A', approved_only=True), B=diarizen('B', approved_only=True)),  # s80-md and s80-md-v2, approved scope, batch 32
+ }
+ # Readiness is computed (independent audit M8, re-audit 2026-11-29): tools/status_levels.py from the master table, the approved
+ # scope and audit/REAUDIT.json. Only computed-READY models are reused, fresh-sampled and frozen.
+@@ -164,7 +181,7 @@ SCOPE = {
+                      reference_envs=['diarizen-official-torch211']),
+ }
+ HELPERS = {'dicow': ['recipes/dicow_batches.py', 'recipes/dicow_paper.sh', 'tools/repeat_dicow.py', 'tools/dicow_runs.py'],
+-           'diarizen': ['recipes/scheduled_gpu.py'], 'dixtral': ['tools/dixtral_qa_native.py'], 'community': [], 'lseend': ['patches/lseend-real-checkpoint.patch']}
++           'diarizen': ['recipes/scheduled_gpu.py', 'recipes/remediation_diarizen_batch32.sh'], 'dixtral': ['tools/dixtral_qa_native.py'], 'community': [], 'lseend': ['patches/lseend-real-checkpoint.patch']}
+ if args.freeze:
+     import csv, hashlib, re, time
+     sha = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()

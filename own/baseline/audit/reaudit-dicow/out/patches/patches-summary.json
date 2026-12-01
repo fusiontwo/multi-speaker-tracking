@@ -1,0 +1,204 @@
+{
+ "written": "2026-11-30",
+ "scope": "Q4 verdict-code-fix-v2.patch and Q5 dicow-package-entries.patch (sandbox only, CPU)",
+ "sha256_checked": {
+  "verdict-code-fix-v2.patch": "3e4ca548ce0c18b77ad73835fe52e872e90a8e0332b1e4f59e6459cefaaaae10",
+  "test_dicow_official_pair-v2.py": "9e1c7f0489353d8cc1e3f92e46dffde978513f5d3ee539ad09bf401a2beae870",
+  "dicow-package-entries.patch": "becea972750b952506a5c7d38385dad4aeb6aeb62de3fcc6f92013ce90144934"
+ },
+ "v2_registered_tests": "125/125 cases behave (25 x 5 done runs), v2-tests-five-runs.log",
+ "adversarial_end_to_end": {
+  "behaving": 8,
+  "total": 21,
+  "cases": [
+   [
+    "C00 baseline, real records",
+    "accept",
+    "accept",
+    0
+   ],
+   [
+    "C01 B tree record names A env, interpreter, tree and attempt (B decode not run)",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C02 AMI IHM-mix oracle: B records are a copy of A (only A decoded)",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C03 A record score 3.05, bound tree record (main.py) says 3.0885",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C04 A tree record points to a missing all_session_wer.csv (hash zeros)",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C05 A tree record written by another dicow_official_tree_check.py version",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C06 A tree record decoded another diarization cut set than the driver made",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C07 A driver record: other model, 5 failed cuts, 3 missing RTTMs, passed still true",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C08 A tree record: 0 files compared with the commit, another commit",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C09 A tree record per-session sums [0, 1] that do not match main.py, flag left true",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C10 B score 3.3 (outside the 0.10 tolerance)",
+    "reject",
+    "reject",
+    0
+   ],
+   [
+    "C11 A covers 2619 of 2620 recordings",
+    "reject",
+    "reject",
+    0
+   ],
+   [
+    "C12 driver b names other segments than decode b read",
+    "reject",
+    "reject",
+    1
+   ],
+   [
+    "C13 driver b record missing",
+    "reject",
+    "reject",
+    0
+   ],
+   [
+    "C14 A tree decode exit 1",
+    "reject",
+    "reject",
+    1
+   ],
+   [
+    "C15 LSMix-1 oracle: both official records removed (modified-tree runs only)",
+    "reject",
+    "reject",
+    0
+   ],
+   [
+    "C16 A record by an older dicow_official_full.py",
+    "reject",
+    "reject",
+    0
+   ],
+   [
+    "C17 B ran in the modified-tree environment dicow-paper",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C18 A decode command ran the modified tree ts-asr-cuda-ctc main.py",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C19 A decode with the oracle config on a DiariZen run (no _diar, no diar cut lists)",
+    "reject",
+    "accept",
+    0
+   ],
+   [
+    "C20 A tree record: sessions table empty",
+    "reject",
+    "accept",
+    0
+   ]
+  ]
+ },
+ "rollback": "rollback-tests.log: 5 injected failures, all 8 outputs byte-identical, absent file stays absent; restore proven on rewritten files",
+ "ready_bindings": {
+  "v2": {
+   "community": {
+    "model": "community",
+    "scope_rows_equal": true,
+    "scope_entry_equal": true,
+    "verdict_code_differs": [
+     "tools/publish_protocol_audit.py",
+     "tools/results.py"
+    ]
+   },
+   "diarizen": {
+    "model": "diarizen",
+    "scope_rows_equal": true,
+    "scope_entry_equal": true,
+    "verdict_code_differs": [
+     "tools/publish_protocol_audit.py",
+     "tools/results.py"
+    ]
+   },
+   "dixtral": {
+    "model": "dixtral",
+    "scope_rows_equal": true,
+    "scope_entry_equal": true,
+    "verdict_code_differs": [
+     "tools/publish_protocol_audit.py",
+     "tools/results.py"
+    ]
+   }
+  },
+  "round": {
+   "community": {
+    "scope_rows_equal": true,
+    "scope_entry_equal": true,
+    "verdict_code_differs": [
+     "tools/acceptance_test.py",
+     "tools/publish_protocol_audit.py",
+     "tools/results.py"
+    ]
+   },
+   "diarizen": {
+    "scope_rows_equal": true,
+    "scope_entry_equal": true,
+    "verdict_code_differs": [
+     "tools/acceptance_test.py",
+     "tools/publish_protocol_audit.py",
+     "tools/results.py"
+    ]
+   },
+   "dixtral": {
+    "scope_rows_equal": true,
+    "scope_entry_equal": true,
+    "verdict_code_differs": [
+     "tools/acceptance_test.py",
+     "tools/publish_protocol_audit.py",
+     "tools/results.py"
+    ]
+   }
+  }
+ },
+ "round_simulation_acceptance": "sim-acceptance.log: 213/229, approved-scope failures 4 (fresh sample x2, reuse, DiCoW card), all expected; new DiCoW checks pass on real files"
+}

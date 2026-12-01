@@ -1,0 +1,31 @@
+== 2026-11-30 12:56:14 start 4_var_unmatch
+=== /home/yereum/proj/multi-speaker/own/baseline/audit/trackb-review-20261130/out/spatex-cpu-eval/exp-4_var_unmatch ===
+SavedTSETestset: 500 samples from /home/yereum/speech-official-XyMSS1/outputs/spatex-trackb-20261130/Testset/seg_2s/4_var_unmatch (max_n_mics=8, azim=cycpos/d_model=40)
+Loaded saved testset from /home/yereum/speech-official-XyMSS1/outputs/spatex-trackb-20261130/Testset/seg_2s/4_var_unmatch containing 500 samples
+Using device: CPU
+/home/yereum/speech-official-XyMSS1/src/spatex/src/helpers/utils.py:141: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state_dict = torch.load(checkpoint, map_location='cpu')
+Loaded pretrain weights from /home/yereum/proj/multi-speaker/own/baseline/audit/trackb-review-20261130/out/spatex-cpu-eval/exp-4_var_unmatch/85.pt
+
+  with autocast(
+/home/yereum/speech-official-XyMSS1/env/spatex/lib/python3.8/site-packages/torch/functional.py:666: UserWarning: stft with return_complex=False is deprecated. In a future pytorch release, stft will return complex tensors for all inputs, and return_complex=False will raise an error.
+Note: you can still call torch.view_as_real on the complex output to recover the old return format. (Triggered internally at ../aten/src/ATen/native/SpectralOps.cpp:873.)
+  return _VF.stft(input, n_fft, hop_length, win_length, window,  # type: ignore[attr-defined]
+/home/yereum/speech-official-XyMSS1/env/spatex/lib/python3.8/site-packages/torch/functional.py:666: UserWarning: A window was not provided. A rectangular window will be applied,which is known to cause spectral leakage. Other windows such as torch.hann_window or torch.hamming_window can are recommended to reduce spectral leakage.To suppress this warning and use a rectangular window, explicitly set `window=torch.ones(n_fft, device=<device>)`. (Triggered internally at ../aten/src/ATen/native/SpectralOps.cpp:836.)
+  return _VF.stft(input, n_fft, hop_length, win_length, window,  # type: ignore[attr-defined]
+
+  with autocast(
+
+Test: signal_noise_ratio=11.1868 signal_noise_ratio_i=14.6865 scale_invariant_signal_noise_ratio=9.9558 scale_invariant_signal_noise_ratio_i=13.4481 delta_ILD_mean=0.2200 delta_IPD_mean=0.6709 delta_ITD_gccphat_mean=12.3143 n_valid_mics=5.1280 reference_signal_noise_ratio=11.1585 reference_signal_noise_ratio_i=14.6923 reference_scale_invariant_signal_noise_ratio=9.9456 reference_scale_invariant_signal_noise_ratio_i=13.4709 pesq_nb=3.3156 stoi=0.8659 loss=0.1735
+Wrote 500 per-sample rows to /home/yereum/proj/multi-speaker/own/baseline/audit/trackb-review-20261130/out/spatex-cpu-eval/exp-4_var_unmatch/per_sample.csv
+Updated /home/yereum/proj/multi-speaker/own/baseline/audit/trackb-review-20261130/out/spatex-cpu-eval/metrics/4_var_unmatch.txt [/home/yereum/proj/multi-speaker/own/baseline/audit/trackb-review-20261130/out/spatex-cpu-eval/exp-4_var_unmatch]
+== 2026-11-30 14:09:01 end 4_var_unmatch
+== 2026-11-30 14:09:01 start 3_var_match
+=== /home/yereum/proj/multi-speaker/own/baseline/audit/trackb-review-20261130/out/spatex-cpu-eval/exp-3_var_match ===
+SavedTSETestset: 500 samples from /home/yereum/speech-official-XyMSS1/outputs/spatex-trackb-20261130/Testset/seg_2s/3_var_match (max_n_mics=8, azim=cycpos/d_model=40)
+Loaded saved testset from /home/yereum/speech-official-XyMSS1/outputs/spatex-trackb-20261130/Testset/seg_2s/3_var_match containing 500 samples
+Using device: CPU
+/home/yereum/speech-official-XyMSS1/src/spatex/src/helpers/utils.py:141: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state_dict = torch.load(checkpoint, map_location='cpu')
+Loaded pretrain weights from /home/yereum/proj/multi-speaker/own/baseline/audit/trackb-review-20261130/out/spatex-cpu-eval/exp-3_var_match/85.pt
+

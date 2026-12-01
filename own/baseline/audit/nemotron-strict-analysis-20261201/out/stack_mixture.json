@@ -1,0 +1,203 @@
+{
+ "model": "Illustrative spread model built only from stored outputs (CPU; no score is fitted, nothing is selected).\n\nInput: out/stack_spread.json (per-meeting error seconds and speaker counts of every stored run).\nModel (an assumption, stated with the result): for each meeting, the outcome of an unseen CUDA stack / GPU is one of the outcomes\nalready observed for that meeting on the three distinct numeric stacks (A cu13, B cu12, T28 torch 2.8.0; T28a and T28b are\nbitwise identical and count once), drawn uniformly and independently across meetings. Meetings are processed as independent\nrows of one batch, so cross-meeting independence is plausible but not proven; three stacks under-sample the true spread.\nReported per condition: mean, standard deviation and 5-95 % range of corpus DER and SCA, the probability that one run is\ninside the 0.10 DER tolerance and has the card's SCA/MAE, and the probability that two independent runs both are.\nUsage: python -I stack_mixture.py IN_stack_spread.json OUT.json\n",
+ "seed": 20261201,
+ "draws": 200000,
+ "conditions": {
+  "sdm-30.4": {
+   "stacks": [
+    "A_cu13",
+    "B_cu12",
+    "T28b_torch280"
+   ],
+   "meetings": 16,
+   "meetings_whose_outcome_differs_across_stacks": 16,
+   "DER_mean": 11.2212,
+   "DER_std": 0.14,
+   "DER_p05_p95": [
+    11.0969,
+    11.4374
+   ],
+   "card_DER": 11.14,
+   "card_DER_percentile": 53.7,
+   "SCA_values": [
+    81.25,
+    87.5
+   ],
+   "SCA_card": 87.5,
+   "P_one_run_DER_inside_0_10": 0.6679,
+   "P_one_run_all_card_metrics": 0.6679,
+   "P_two_independent_runs_all_card_metrics": 0.4461
+  },
+  "sdm-1.04": {
+   "stacks": [
+    "A_cu13",
+    "B_cu12",
+    "T28a_torch280"
+   ],
+   "meetings": 16,
+   "meetings_whose_outcome_differs_across_stacks": 16,
+   "DER_mean": 12.7918,
+   "DER_std": 0.1787,
+   "DER_p05_p95": [
+    12.499,
+    13.0745
+   ],
+   "card_DER": 12.8,
+   "card_DER_percentile": 50.1,
+   "SCA_values": [
+    81.25,
+    87.5
+   ],
+   "SCA_card": 87.5,
+   "P_one_run_DER_inside_0_10": 0.3588,
+   "P_one_run_all_card_metrics": 0.2843,
+   "P_two_independent_runs_all_card_metrics": 0.0808
+  },
+  "sdm-0.64": {
+   "stacks": [
+    "A_cu13",
+    "B_cu12",
+    "T28a_torch280"
+   ],
+   "meetings": 16,
+   "meetings_whose_outcome_differs_across_stacks": 16,
+   "DER_mean": 12.9849,
+   "DER_std": 0.4813,
+   "DER_p05_p95": [
+    12.3867,
+    13.9261
+   ],
+   "card_DER": 13.06,
+   "card_DER_percentile": 58.6,
+   "SCA_values": [
+    87.5
+   ],
+   "SCA_card": 87.5,
+   "P_one_run_DER_inside_0_10": 0.1454,
+   "P_one_run_all_card_metrics": 0.1454,
+   "P_two_independent_runs_all_card_metrics": 0.0211
+  },
+  "sdm-0.32": {
+   "stacks": [
+    "A_cu13",
+    "B_cu12",
+    "T28a_torch280"
+   ],
+   "meetings": 16,
+   "meetings_whose_outcome_differs_across_stacks": 16,
+   "DER_mean": 13.1246,
+   "DER_std": 0.172,
+   "DER_p05_p95": [
+    12.8805,
+    13.4282
+   ],
+   "card_DER": 12.95,
+   "card_DER_percentile": 18.7,
+   "SCA_values": [
+    81.25,
+    87.5
+   ],
+   "SCA_card": 87.5,
+   "P_one_run_DER_inside_0_10": 0.3537,
+   "P_one_run_all_card_metrics": 0.1795,
+   "P_two_independent_runs_all_card_metrics": 0.0322
+  },
+  "ali-far-30.4": {
+   "stacks": [
+    "A_cu13",
+    "B_cu12",
+    "T28a_torch280"
+   ],
+   "meetings": 20,
+   "meetings_whose_outcome_differs_across_stacks": 20,
+   "DER_mean": 10.4781,
+   "DER_std": 0.0059,
+   "DER_p05_p95": [
+    10.4687,
+    10.4882
+   ],
+   "card_DER": 10.47,
+   "card_DER_percentile": 8.5,
+   "SCA_values": [
+    100.0
+   ],
+   "SCA_card": 100.0,
+   "P_one_run_DER_inside_0_10": 1.0,
+   "P_one_run_all_card_metrics": 1.0,
+   "P_two_independent_runs_all_card_metrics": 1.0
+  },
+  "ali-far-1.04": {
+   "stacks": [
+    "A_cu13",
+    "B_cu12",
+    "T28a_torch280"
+   ],
+   "meetings": 20,
+   "meetings_whose_outcome_differs_across_stacks": 20,
+   "DER_mean": 10.8321,
+   "DER_std": 0.0096,
+   "DER_p05_p95": [
+    10.8156,
+    10.8474
+   ],
+   "card_DER": 10.8,
+   "card_DER_percentile": 0.0,
+   "SCA_values": [
+    95.0
+   ],
+   "SCA_card": 95.0,
+   "P_one_run_DER_inside_0_10": 1.0,
+   "P_one_run_all_card_metrics": 1.0,
+   "P_two_independent_runs_all_card_metrics": 1.0
+  },
+  "ali-far-0.64": {
+   "stacks": [
+    "A_cu13",
+    "B_cu12",
+    "T28a_torch280"
+   ],
+   "meetings": 20,
+   "meetings_whose_outcome_differs_across_stacks": 20,
+   "DER_mean": 11.0217,
+   "DER_std": 0.0144,
+   "DER_p05_p95": [
+    10.9987,
+    11.0459
+   ],
+   "card_DER": 11.03,
+   "card_DER_percentile": 71.0,
+   "SCA_values": [
+    85.0,
+    90.0
+   ],
+   "SCA_card": 85.0,
+   "P_one_run_DER_inside_0_10": 1.0,
+   "P_one_run_all_card_metrics": 0.6686,
+   "P_two_independent_runs_all_card_metrics": 0.447
+  },
+  "ali-far-0.32": {
+   "stacks": [
+    "A_cu13",
+    "B_cu12",
+    "T28a_torch280"
+   ],
+   "meetings": 20,
+   "meetings_whose_outcome_differs_across_stacks": 20,
+   "DER_mean": 11.6297,
+   "DER_std": 0.0115,
+   "DER_p05_p95": [
+    11.6114,
+    11.6493
+   ],
+   "card_DER": 11.6,
+   "card_DER_percentile": 0.1,
+   "SCA_values": [
+    85.0
+   ],
+   "SCA_card": 85.0,
+   "P_one_run_DER_inside_0_10": 1.0,
+   "P_one_run_all_card_metrics": 1.0,
+   "P_two_independent_runs_all_card_metrics": 1.0
+  }
+ }
+}

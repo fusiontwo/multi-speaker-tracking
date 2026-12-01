@@ -1,0 +1,324 @@
+diff --git a/own/baseline/locks/dicow-diarizen-driver-overlay-sitecustomize.py b/own/baseline/locks/dicow-diarizen-driver-overlay-sitecustomize.py
+new file mode 100644
+index 000000000..bd95d9431
+--- /dev/null
++++ b/own/baseline/locks/dicow-diarizen-driver-overlay-sitecustomize.py
+@@ -0,0 +1,10 @@
++# DiCoW official segment driver under torch 2.8 (hardware-forced: the DiariZen release's torch 2.1.1 has no RTX 5080 kernels).
++# torch >= 2.6 loads checkpoints with weights_only=True and rejects these types stored in the pyannote/DiariZen checkpoints;
++# allowlisting them only permits their deserialization (weights unchanged). recipes/ami.py:89-91 does the same for every scored
++# DiariZen run. No official code is changed.
++try:
++    import torch
++    from pyannote.audio.core.task import Problem, Resolution, Specifications
++    torch.serialization.add_safe_globals([Problem, Resolution, Specifications, torch.torch_version.TorchVersion])
++except Exception as error:  # never run unpatched silently
++    raise SystemExit(f'sitecustomize: could not allowlist checkpoint types: {error!r}')
+diff --git a/own/baseline/tools/acceptance_test.py b/own/baseline/tools/acceptance_test.py
+index ba21e16c7..420caa337 100644
+--- a/own/baseline/tools/acceptance_test.py
++++ b/own/baseline/tools/acceptance_test.py
+@@ -498,6 +498,43 @@ for model, trees in TREES.items():
+         check(f'{model}: source tree src/{tree} @ {commit[:8]}', head == commit and len(explained) == len(edited),
+               head=head[:12], edited=edited, documented_patches=explained, unexplained=[p for p in edited if p not in explained])
+ 
++# 1b'. DiCoW's measurement path (user directive 2026-11-28 §9 DiCoW): the official installations a and b are EXPORTED copies of the
++#     pinned commit (git archive, no .git), so every file the commit lists must equal its blob, and nothing else may be there but
++#     the bytecode Python writes (__pycache__), as tools/dicow_official_tree_check.py checks before each decode. The segment
++#     driver's overlays (PROTOCOL.md: lhotse and its missing dependencies at the DiCoW lock's versions, and the checkpoint-type
++#     allowlist shim) must hold exactly those distributions, each at the version of locks/environments/dicow-official-torch270.txt,
++#     and the shim equal to its committed copy (locks/dicow-diarizen-driver-overlay-sitecustomize.py).
++EXPORTED = dict(dicow=['ts-asr-pristine-4f100c039dd1', 'ts-asr-pristine-4f100c039dd1-b'])
++OVERLAYS = dict(dicow=['dicow-diarizen-driver-overlay-a', 'dicow-diarizen-driver-overlay-b'])
++for model, trees in EXPORTED.items():
++    if model not in frozen['baselines']:
++        continue
++    source = frozen['baselines'][model]['source']
++    listing = dict(reversed(l.split('\t', 1)) for l in subprocess.check_output(
++        ['git', '-C', str(r/'src'/source['key']), 'ls-tree', '-r', source['commit']], text=True).splitlines())
++    for tree in trees:
++        folder = r/'src'/tree
++        present = {str(f.relative_to(folder)) for f in folder.rglob('*') if f.is_file() or f.is_symlink()}
++        differing = sorted(path for path, meta in listing.items() if not (folder/path).is_file() or (folder/path).is_symlink()
++                           or blob(folder/path) != meta.split()[2])
++        extra = sorted(f for f in present - set(listing) if '__pycache__' not in Path(f).parts)
++        check(f'{model}: exported official tree src/{tree} @ {source["commit"][:8]}', bool(listing) and not differing and not extra,
++              files=len(listing), differing=differing[:5], extra=extra[:5])
++for model, overlays in OVERLAYS.items():
++    if model not in frozen['baselines']:
++        continue
++    import importlib.metadata as metadata
++    lock = dict(l.lower().replace('_', '-').split('==', 1) for l in (base/'locks/environments/dicow-official-torch270.txt').read_text().splitlines()
++                if '==' in l and not l.startswith('#'))
++    shim = (base/'locks/dicow-diarizen-driver-overlay-sitecustomize.py').read_bytes()
++    for overlay in overlays:
++        folder = r/'env'/overlay
++        found = {d.metadata['Name'].lower().replace('_', '-'): d.version for d in metadata.distributions(path=[str(folder)])}
++        wrong = {n: [v, lock.get(n)] for n, v in found.items() if lock.get(n) != v}
++        same_shim = (folder/'sitecustomize.py').is_file() and (folder/'sitecustomize.py').read_bytes() == shim
++        check(f'{model}: segment-driver overlay {overlay}', set(found) == {'lhotse', 'audioread', 'click', 'cytoolz', 'lilcom', 'toolz'}
++              and not wrong and same_shim, distributions=sorted(f'{n}=={v}' for n, v in found.items()), not_at_lock_version=wrong, shim_equal=same_shim)
++
+ # 1c. (audit remediation) sample-level direct official checks no longer accept a condition: a deviation is resolved only by
+ #     whole-condition evidence, which tools/results.py requires before a condition can be PASS (AUDIT_PROVISIONAL); section 6
+ #     checks that every approved condition is PASS.
+diff --git a/own/baseline/tools/dicow_step_done.py b/own/baseline/tools/dicow_step_done.py
+new file mode 100644
+index 000000000..e3e0d9bb8
+--- /dev/null
++++ b/own/baseline/tools/dicow_step_done.py
+@@ -0,0 +1,19 @@
++"""Exit 0 if a DiCoW official step need not run again: its record passed, was written by the current version of its tool, and
++its cut set is unchanged (a driver's own cut set; for a DiariZen-segment decode or launcher check, the cut set of the
++installation's current driver record). Read-only. Used by tools/reproduce.py (the same test as recipes/dicow_official_queue_20261129*.sh).
++
++    python3 tools/dicow_step_done.py RECORD TOOL [DRIVER_RECORD]
++"""
++import hashlib
++import json
++from pathlib import Path
++import sys
++
++h = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
++load = lambda p: json.loads(Path(p).read_bytes()) if Path(p).is_file() else {}
++record, tool, driver = (sys.argv[1:] + [None])[:3]
++d, m = load(record), load(record).get('diar_manifest')
++ok = (d.get('passed') is True and d.get('tool_sha256') == h(tool) and (not m or (Path(m).is_file() and h(m) == d.get('diar_manifest_sha256')))
++      and (driver is None or (load(driver).get('passed') is True and d.get('diarization_manifest_sha256', d.get('diar_manifest_sha256'))
++                              == load(driver).get('diar_manifest_sha256'))))
++sys.exit(0 if ok else 1)
+diff --git a/own/baseline/tools/fresh_sample_check.py b/own/baseline/tools/fresh_sample_check.py
+index 53a23e94b..d749daa92 100644
+--- a/own/baseline/tools/fresh_sample_check.py
++++ b/own/baseline/tools/fresh_sample_check.py
+@@ -9,12 +9,15 @@ folder outputs/fresh-sample-<time>/<model>/..., and its outputs are compared wit
+              VoxConverse, AVA-AVD excerpts; shortest recording of >= 15 s; GPU, installation A)  RTTM bytes
+   lseend     recipes/lseend_official_test_step.py --split test (pilot, CPU)         logits (every HDF5 dataset)
+   diarizen   recipes/ami.py {diarizen,diarizen-v2} smoke, AMI SDM EN2002b, release batch 32 as the scored b32 runs (GPU)  RTTM bytes
+-  dicow      tools/dicow_group_size_pilot.py, LibriSpeechMix-2 256-511 (production launcher, GPU)  speaker batches and tokens
++  dicow      the untouched official tree, installation a, as the whole-condition decodes of record ran (one src/main.py process,
++             both leases): LibriSpeechMix 2 speakers, the condition's first 16 recordings with oracle turns, the same recordings with
++             installation a's DiariZen segments, and the official segment driver on the first 4 (GPU)  per-recording WER files, RTTM bytes
+   dixtral    tools/dixtral_readme_command_check.py, LibriSpeechMix-2 group-00032 (official README path, GPU)  hypothesis files
+ Every GPU job takes the leases its runner takes in the single command.  Writes evidence/inputs/fresh-sample-check-<time>.json,
+ with stored_sha256[model] = the SHA-256 of every stored file each comparison read, so that tools/acceptance_test.py can tell
+ evidence about outputs that were replaced since (stale) from current evidence. A comparison of zero files is never identical.
+ """
++import gzip
+ import hashlib
+ import json
+ import os
+@@ -119,14 +122,84 @@ def diarizen():
+ 
+ 
+ def dicow():
+-    name = f'fresh-sample-{stamp}-dicow'
+-    code = run(['env', f'DICOW_PILOT_NAME={name}', 'python3', 'tools/dicow_group_size_pilot.py'], top/'dicow.log')
+-    evidence = base/'evidence/inputs'/f'{name}.json'
+-    data = json.loads(evidence.read_bytes()) if evidence.is_file() else None
+-    stored = r/'outputs/dicow-lsmix-2-oracle-ctc-native'
+-    return dict(returncode=code, sample='LibriSpeechMix 2 speakers, recordings 256-511, oracle turns', evidence=str(evidence.relative_to(base)),
+-                stored_files=[str(stored/f'group-{g:05d}/speaker-batches/identity.json') for g in range(256, 512, 32)],
+-                summary={k: v for k, v in (data or {}).items() if not isinstance(v, (list, dict))})
++    """Official DiCoW tree, installation a (user directive 2026-11-28 §9 DiCoW: the official tree is the baseline path), one sample per
++    inference path of the approved scope, each in a new folder and compared with the stored measurement of record:
++    - oracle decode: the first 16 cuts of the LibriSpeechMix 2-speaker manifest (32 items = the whole decode's first 16 batches of
++      per_device_eval_batch_size 2), command as tools/dicow_official_tree_check.py --condition; files ref.json, tcp_wer_hyp.json,
++      tc_orc_wer_hyp.json of every recording against the stored whole-condition decode of installation a;
++    - DiariZen-segment decode: the same first cuts (extended to an even item count, so the batches are again the whole decode's
++      first ones) with the segments of installation a's passed driver record, +decode=dicow_v3_beam_joint_diar; same files;
++    - segment driver: utils/diarizen_diar.py on the first 4 cuts, environment and overlay as tools/dicow_official_diar.py; every
++      RTTM against the driver attempt of record."""
++    env_name, oracle_run, diar_run = 'dicow-official-torch270', 'dicow-lsmix-2-oracle-ctc-native', 'dicow-lsmix-2-diar-direct-ctc-native'
++    load = lambda p: json.loads(Path(p).read_bytes())
++    tree_a = {k: load(base/'evidence/inputs'/f'dicow-official-tree-condition-a-{k}.json') for k in (oracle_run, diar_run)}
++    driver_a = load(base/'evidence/inputs'/f'dicow-official-diarizen-driver-{diar_run}.json')
++    assert all(v['returncode'] == 0 and v['official_env'] == env_name for v in tree_a.values()) and driver_a['passed'] is True
++    pristine = r/tree_a[oracle_run]['official_tree']
++    cuts = [json.loads(l) for l in gzip.open(tree_a[oracle_run]['manifest'], 'rt')]
++    diar = {c['id']: c for c in map(json.loads, gzip.open(driver_a['diar_manifest'], 'rt'))}
++    speakers = lambda c: {s['speaker'] for s in (c.get('supervisions') or [s for x in c.get('tracks', []) for s in x.get('cut', {}).get('supervisions', [])])}
++    k = 16
++    while sum(len(speakers(diar[c['id']])) for c in cuts[:k]) % 2:
++        k += 1
++    uid = lambda c: c['id'] if c['type'] == 'MixedCut' else c['recording']['id']
++    out, stored_files = dict(sample=f'LibriSpeechMix 2 speakers: first 16 (oracle) / {k} (DiariZen segments) / 4 (driver) recordings'), []
++    leases = ['flock', str(r/'large-gpu.lock'), 'flock', str(r/'dicow-second-gpu.lock')]
++
++    def write(path, rows):
++        with gzip.open(path, 'wt') as stream:
++            for row in rows:
++                stream.write(json.dumps(row)+'\n')
++
++    def decode(name, n, segments):
++        dest = top/f'dicow-{name}'
++        (dest/'decode').mkdir(parents=True)
++        ref = dest/'mini.jsonl.gz'
++        write(ref, cuts[:n])
++        command = [E(env_name), str(pristine/'src/main.py'), '+decode=dicow_v3_beam_joint'+('_diar' if segments else ''), f'model.whisper_model={r}/models/dicow',
++                   f'data.train_cutsets=[{ref}]', f'data.dev_cutsets=[{ref}]', f'data.eval_cutsets=[{ref}]',
++                   'training.save_visualizations=false', 'training.do_train=false', 'training.decode_only=true']
++        if segments:
++            hyp = dest/'mini-diar.jsonl.gz'
++            write(hyp, [diar[c['id']] for c in cuts[:n]])
++            command += [f'data.dev_diar_cutsets=[{hyp}]', f'data.eval_diar_cutsets=[{hyp}]']
++        env = dict(os.environ, PYTHONPATH=f'{pristine}/src:{pristine}', HF_HUB_OFFLINE='1', HF_HUB_CACHE=str(r/'hub'), WANDB_MODE='disabled',
++                   MANIFEST_DIR=str(r/'data/manifests'), MANIFEST_DIR_DIAR=str(r/'data/manifests-diar'), EXPERIMENT_PATH=str(dest/'decode'),
++                   MUSAN_ROOT=str(r/'data'), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', TOKENIZERS_PARALLELISM='false')
++        for key in ('DICOW_CUDA_MEMORY_FRACTION', 'REPRO_CUDA_MEMORY_FRACTION', 'DICOW_BATCH_CHECKPOINTS', 'DICOW_CACHE_CUT_FEATURES'):
++            env.pop(key, None)
++        with (dest/'decode.log').open('x') as log:
++            log.write('COMMAND '+json.dumps(command)+'\n'); log.flush()
++            code = subprocess.run(leases+command, cwd=dest/'decode', env=env, stdout=log, stderr=subprocess.STDOUT).returncode
++        stored_wer = next(Path(tree_a[segments and diar_run or oracle_run]['official_attempt']).joinpath('decode').rglob('wer'))
++        fresh_wer = next((dest/'decode').rglob('wer'), None)
++        same = compared = 0
++        for c in cuts[:n]:
++            for f in sorted((stored_wer/uid(c)).iterdir()):
++                stored_files.append(str(f))
++                compared += 1
++                same += bool(fresh_wer) and (fresh_wer/uid(c)/f.name).is_file() and (fresh_wer/uid(c)/f.name).read_bytes() == f.read_bytes()
++        return dict(returncode=code, recordings=n, command=command, files=[same, compared])
++
++    out['oracle'] = decode('oracle', 16, False)
++    out['diarizen_segments'] = decode('diarizen-segments', k, True)
++    dest = top/'dicow-segment-driver'
++    (dest/'rttm').mkdir(parents=True)
++    write(dest/'mini.jsonl.gz', cuts[:4])
++    command = [E(driver_a['diarizen_env']), str(pristine/'utils/diarizen_diar.py'), f"--model={driver_a['model']}",
++               f"--input_cutset={dest/'mini.jsonl.gz'}", f"--output_dir={dest/'rttm'}"]
++    env = dict(os.environ, HF_HUB_OFFLINE='1', HF_HUB_CACHE=str(r/'hub'), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
++               PYTHONPATH=f"{r}/env/dicow-diarizen-driver-overlay-a:{r}/src/dicow-diarizen-root-a")
++    with (dest/'driver.log').open('x') as log:
++        code = subprocess.run(leases+command, cwd=pristine, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
++    same = 0
++    for c in cuts[:4]:
++        f = Path(driver_a['attempt'])/'rttm'/f'{uid(c)}.rttm'
++        stored_files.append(str(f))
++        same += (dest/'rttm'/f.name).is_file() and (dest/'rttm'/f.name).read_bytes() == f.read_bytes()
++    out['segment_driver'] = dict(returncode=code, recordings=4, command=command, files=[same, 4])
++    return dict(out, stored_files=stored_files)
+ 
+ 
+ def dixtral():
+@@ -163,10 +236,9 @@ def identical(model, res):
+             isinstance(v, dict) and v.get('identical') is True and count(v.get('datasets')) for v in recordings.values())
+     if model == 'diarizen':
+         return all(res.get(m, {}).get('returncode') == 0 and res[m].get('byte_identical') is True for m in ('diarizen', 'diarizen-v2'))
+-    if model == 'dicow':
+-        s = res.get('summary', {})
+-        return res.get('returncode') == 0 and count(s.get('recordings')) and all(s.get(k) == s['recordings'] for k in
+-                                                                               ('same_input_tensor_hashes', 'same_generation_settings', 'same_labels', 'same_tokens'))
++    if model == 'dicow':  # every sample ran (exit 0) and every stored file it was compared with is byte-identical
++        return all(res.get(k, {}).get('returncode') == 0 and count(res[k].get('files', [0, 0])[1]) and res[k]['files'][0] == res[k]['files'][1]
++                   for k in ('oracle', 'diarizen_segments', 'segment_driver'))
+     if model == 'dixtral':
+         # every recording has a hypothesis and a reference file: [identical, compared] must be [2n, 2n] for n recordings
+         return res.get('returncode') == 0 and bool(res.get('rows')) and all(
+diff --git a/own/baseline/tools/reproduce.py b/own/baseline/tools/reproduce.py
+index a28b0e5f7..73fd82466 100644
+--- a/own/baseline/tools/reproduce.py
++++ b/own/baseline/tools/reproduce.py
+@@ -57,6 +57,35 @@ def gpu2(command, folder, done):
+     """gpu() for a runner that holds both GPU leases (DiariZen batch 32 needs the GPU alone)."""
+     return f'if {done.format(d=folder)}; then {command}; else flock {r}/large-gpu.lock flock {r}/dicow-second-gpu.lock {command}; fi'
+ COMMUNITY_DONE = 'test -f {d}/score.json'
++# DiCoW (user directive 2026-11-28 §9 DiCoW; PROTOCOL.md 2026-11-29): the UNTOUCHED official tree in the pinned torch 2.7.0
++# installations a (env/dicow-official-torch270, src/ts-asr-pristine-4f100c039dd1) and b (env/dicow-official-torch270-b, its own
++# copy) is the baseline path. Per approved condition and installation, as recipes/dicow_official_queue_20261129*.sh ran them:
++# the official DiariZen segment driver (DiariZen-segment conditions; utils/diarizen_diar.py in the installation's DiariZen
++# environment), the whole-condition decode in ONE src/main.py process, and the release's 8-process launcher check (PROTOCOL.md
++# 00:08 / 17:18). A step whose passed record was written by the current version of its tool, on an unchanged cut set (for a
++# DiariZen-segment decode or launcher check: the cut set of the installation's current driver record), is not repeated; every
++# other step runs and takes both GPU leases itself. The modified-tree worker comes first: its scored first-installation folders
++# (history, never a measurement) give each condition's roster, which tools/dicow_official_full.py checks the official manifest
++# against; with every item finished it only verifies them.
++DICOW_APPROVED = [('ami-sdm', 'oracle'), ('ami-sdm', 'diar'), ('ami-ihm', 'oracle'), ('ami-ihm', 'diar'),
++                  ('lsmix-1', 'oracle'), ('lsmix-1', 'diar'), ('lsmix-2', 'oracle'), ('lsmix-2', 'diar')]
++def dicow_done(record, tool, driver=None):
++    return f'python3 tools/dicow_step_done.py {record} {tool}' + (f' {driver}' if driver else '')
++
++
++def dicow_official(i):
++    s, out = ('-b' if i == 'b' else ''), []
++    for split, kind in DICOW_APPROVED:
++        run = f"dicow-{split}-{'oracle-ctc-native' if kind == 'oracle' else 'diar-direct-ctc-native'}"
++        record = lambda label: f'evidence/inputs/{label}{s}-{run}.json'
++        driver = record('dicow-official-diarizen-driver') if kind == 'diar' else None
++        if driver:
++            out.append(f"{dicow_done(driver, 'tools/dicow_official_diar.py')} || python3 -u tools/dicow_official_diar.py {run} --installation {i}")
++        out.append(f"{dicow_done(record('dicow-official-full'), 'tools/dicow_official_full.py', driver)} || "
++                   f"python3 -u tools/dicow_official_full.py {run} --installation {i}")
++        out.append(f"{dicow_done(record('dicow-launcher-batch'), 'tools/dicow_launcher_batch.py', driver)} || "
++                   f"python3 -u tools/dicow_launcher_batch.py {run} --installation {i}")
++    return out
+ 
+ 
+ def diarizen(installation, approved_only=False):
+@@ -101,11 +130,14 @@ MODELS = {
+     'diarizen': dict(source='diarizen', checkpoint='diarizen', envs=('diarizen-gpu', 'diarizen-independent'),
+                      A=diarizen('A'), B=diarizen('B'), score=[]),
+     'dicow': dict(
+-        source='ts-asr', checkpoint='dicow', envs=('dicow-paper', 'dicow-independent'),
++        source='ts-asr', checkpoint='dicow', envs=('dicow-official-torch270', 'dicow-official-torch270-b'),
+         A=[f'env DICOW_CUDA_MEMORY_FRACTION=0.4 DICOW_GROUP_SIZE=256 DICOW_SESSION_GROUP_SIZE=16 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 '
+-           f'DICOW_GPU_LOCK={r}/large-gpu.lock python3 -u tools/night_dicow_worker.py {DICOW}'],
+-        B=[], score=[],
+-        note='one worker runs both installations: the independent run of a condition starts only after its first result is inside tolerance'),
++           f"DICOW_GPU_LOCK={r}/large-gpu.lock python3 -u tools/night_dicow_worker.py {' '.join(f'{s}:{k}' for s, k in DICOW_APPROVED)}"]
++          + dicow_official('a'),
++        B=dicow_official('b'), score=[],
++        note=('the official tree in installations a and b is the measurement (tools/dicow_official_full.py); the modified-tree worker '
++              'only supplies the scored rosters (history). The other registered conditions (outside the approved scope) have only '
++              f'modified-tree history: python3 -u tools/night_dicow_worker.py {DICOW}')),
+     'nemotron': dict(
+         source='nemotron', checkpoint='nemotron', envs=('nemotron-official-cu13', 'nemotron-official-cu12'),
+         A=[f'env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 python3 -u tools/night_nemo_official.py first {NEMO}'],
+@@ -144,7 +176,7 @@ SETTINGS = {  # each model's card setting; which of them is READY is computed be
+     'lseend': {},
+     'dixtral': dict(A=[MODELS['dixtral']['A'][0], 'python3 -u tools/run_dixtral_asr.py --pinned-runtime lsmix-1 lsmix-2 lsmix-3'],
+                     B=[MODELS['dixtral']['B'][0], 'python3 -u tools/night_dixtral_b.py lsmix-1 lsmix-2 lsmix-3']),
+-    'dicow': dict(A=[MODELS['dicow']['A'][0].replace(DICOW, 'ami-sdm:oracle ami-sdm:diar ami-ihm:oracle ami-ihm:diar lsmix-1:oracle lsmix-1:diar lsmix-2:oracle lsmix-2:diar')]),
++    'dicow': {},  # MODELS['dicow'] is already the approved scope (DICOW_APPROVED)
+     'diarizen': dict(A=diarizen('A', approved_only=True), B=diarizen('B', approved_only=True)),  # s80-md and s80-md-v2, approved scope, batch 32
+ }
+ # Readiness is computed (independent audit M8, re-audit 2026-11-29): tools/status_levels.py from the master table, the approved
+@@ -175,12 +207,15 @@ SCOPE = {
+     'community': dict(datasets=None, checkpoints=['hub:community'], reference_envs=[]),
+     'lseend': dict(datasets=['AMI eval', 'AMI dev', 'AMI test'], checkpoints=['direct:lseend/ami.ckpt'], reference_envs=[]),
+     'dixtral': dict(datasets=['LibriSpeechMix'], checkpoints=['hub:dixtral'], reference_envs=[]),
+-    'dicow': dict(datasets=['AMI SDM', 'AMI IHM-mix', 'LibriSpeechMix 1', 'LibriSpeechMix 2'], checkpoints=['hub:dicow'],
+-                  reference_envs=['dicow-official-torch270']),
++    'dicow': dict(datasets=['AMI SDM', 'AMI IHM-mix', 'LibriSpeechMix 1', 'LibriSpeechMix 2'],
++                  checkpoints=['hub:dicow', 'hub:diarizen', 'hub:embedding'],  # the segment driver runs DiariZen s80-md (and its embedding)
++                  reference_envs=['diarizen-gpu', 'diarizen-independent', 'dicow-paper', 'dicow-independent']),  # driver; roster (history)
+     'diarizen': dict(datasets=None, checkpoints=['hub:diarizen', 'hub:diarizen-v2', 'hub:embedding'],
+                      reference_envs=['diarizen-official-torch211']),
+ }
+-HELPERS = {'dicow': ['recipes/dicow_batches.py', 'recipes/dicow_paper.sh', 'tools/repeat_dicow.py', 'tools/dicow_runs.py'],
++HELPERS = {'dicow': ['recipes/dicow_batches.py', 'recipes/dicow_paper.sh', 'tools/repeat_dicow.py', 'tools/dicow_runs.py', 'tools/run_dicow_primary.py',
++                     'tools/dicow_official_tree_check.py', 'tools/native_speaker_batches.py', 'tools/dicow_condition_status.py',
++                     'locks/dicow-diarizen-driver-overlay-sitecustomize.py'],
+            'diarizen': ['recipes/scheduled_gpu.py', 'recipes/remediation_diarizen_batch32.sh'], 'dixtral': ['tools/dixtral_qa_native.py'], 'community': [], 'lseend': ['patches/lseend-real-checkpoint.patch']}
+ if args.freeze:
+     import csv, hashlib, re, time
+@@ -214,12 +249,14 @@ if args.freeze:
+         for c in by_id.values():
+             c['status'] = 'PASS' if {m['status'] for m in c['metrics'].values()} == {'PASS'} else sorted({m['status'] for m in c['metrics'].values()})[0]
+         provisional = []
+-        if model == 'dicow':
+-            sys.path.insert(0, str(base/'tools'))
+-            from dicow_official_checks import check_result
++        if model == 'dicow':  # the official tree is the measurement: a PASS must be backed by its official records a and b
++            # (tools/publish_protocol_audit.dicow_official_pair puts them into the row's evidence_path); the sample-level identity
++            # checks of the modified trees (tools/dicow_official_checks.py) are history and no longer decide anything
+             for cid, cond in by_id.items():
+-                cond['direct_official_check'] = check_result(cond['dataset'], cond['condition'])
+-                if cond['status'] == 'PASS' and cond['direct_official_check']['identical'] is not True:
++                listed = [p for r in conditions if r['condition_id'] == cid for p in json.loads(r['evidence_path'] or '[]')]
++                run = Path(listed[0]).name if listed else None  # the scored run folder comes first
++                cond['official_records'] = sorted({p for p in listed if Path(p).name.startswith(('dicow-official-full-', 'dicow-official-diarizen-driver'))})
++                if cond['status'] == 'PASS' and not {f'evidence/inputs/dicow-official-full{s}-{run}.json' for s in ('', '-b')} <= set(cond['official_records']):
+                     provisional.append(cid)
+         out['baselines'][model] = dict(
+             provisional_until_direct_check=sorted(provisional),

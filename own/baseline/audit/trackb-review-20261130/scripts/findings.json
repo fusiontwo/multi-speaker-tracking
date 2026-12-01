@@ -1,0 +1,90 @@
+{
+ "spatex": [
+  {
+   "id": "SPX-1",
+   "severity": "Minor",
+   "evidence": "env/spatex-gpu (the evaluator env) differs from README/requirements.txt in more than torch: Python 3.12.3 (README: Python 3.8), torch 2.8.0 and torchaudio 2.8.0 (pins 2.4.1), numpy 1.26.4 (1.23.5), scipy 1.16.3 (1.10.1), pandas 3.0.6 (2.0.3), soundfile 0.14.0 (0.13.1); pesq 0.0.4, pystoi 0.4.1, einops 0.8.1 match. PROTOCOL.md 11:36 item 3 and the record name only 'torch 2.8.0+cu128' as the disclosed deviation (the full list exists only in evidence/environments/spatex-gpu.txt).",
+   "consequence": "Disclosure of the hardware-forced deviation is incomplete. The reviewer's CPU float32 control in the fully pinned env/spatex (torch 2.4.1, Python 3.8, all requirements.txt pins) on the Track B 4_var_unmatch set gives reference SI-SNRi 13.470877 dB vs the registered GPU 13.460454 dB (+0.0104 dB), SNRi +0.0107, PESQ -0.0009, STOI +0.0020: small against the paper gaps (-0.34 to -0.36 dB). The registration and record should list every non-pinned package."
+  },
+  {
+   "id": "SPX-2",
+   "severity": "Minor",
+   "evidence": "experiments/spatex_variable/85.pt and config.json are symlinks (created 2026-11-25 22:16) to checkpoints/spatex_variable.pt and configs/spatex_variable.json, not the README's `cp` copies; registration item 1 says 'copied'. The runner's cmp check passes because cmp follows the links.",
+   "consequence": "No effect on the result (same bytes); wording of item 1/record should say symlinked."
+  },
+  {
+   "id": "SPX-3",
+   "severity": "Minor",
+   "evidence": "run_testsets.main catches every exception per subset (logging.exception) and still exits 0; the record's 'exit': 0 is therefore not evidence of success. Success is established here only by the three updated tables (SHA-256 = record) and the 63/63 batches per subset in the log.",
+   "consequence": "None for this run (all three subsets completed); a runner/record that relies on the exit code would not detect a failed subset."
+  },
+  {
+   "id": "SPX-4",
+   "severity": "Minor",
+   "evidence": "PROTOCOL.md has no outcome block for SPATEX Track B (PhaseCoder has one); the registered item-4 descriptive comparison with the paper (12.90 / 14.23 / 13.82 and archived 13.80) exists only as raw reference values in evidence/inputs/spatex-trackb-20261130.json and in the commit message of 7fb31de07; the record still says independent_review 'open'. The registered evaluator command (README) writes no per-scene file, so per-scene recomputation from stored outputs is impossible; the deep-search plan's --detailed, DOA preservation (Pres@5) and bootstrap CIs were dropped at registration (not a deviation from the registration).",
+   "consequence": "Outcome not yet documented in the protocol; means can be checked only via the per-batch log (done here, exact) or a new run (reviewer CPU control)."
+  },
+  {
+   "id": "SPX-5",
+   "severity": "Minor",
+   "evidence": "The generated test sets depend on the CPU thread count, which neither the README nor the registration fixes: the reviewer's rerun with the runner's OMP_NUM_THREADS=4 / OPENBLAS_NUM_THREADS=1 reproduces all 6003 files bit for bit, but OMP_NUM_THREADS=1 changes 2167 of 6003 files (1391 mixtures, 776 targets; at most 1 LSB of int16, 95,985 of 168,016,000 samples in those files). The record's generator entry lists 'README defaults: seed, --n_workers 0' but not the thread settings.",
+   "consequence": "The test sets are reproducible only with the recorded-in-runner thread settings; a third party running the README command with other threads gets 1-LSB-different WAVs (metric effect expected negligible, not measured). The record should state OMP_NUM_THREADS=4, OPENBLAS_NUM_THREADS=1."
+  },
+  {
+   "id": "SPX-6",
+   "severity": "Minor",
+   "evidence": "delta_ITD_gccphat_mean is numerically fragile: on the same 4_var_unmatch scenes the CPU float32 pinned-env control gives 12.314 us against the registered GPU (fp16 autocast, torch 2.8) 13.793 us (-1.48 us, -11 %), while SI-SNRi moves by only 0.010 dB; the earlier unregistered GPU run on the 1-LSB-different n_workers-4 sets gave 12.270 us. Integer-lag (125 us) GCC-PHAT near-ties flip under tiny numeric changes (cf. evidence/inputs/spatex-ditd-near-tie-analysis.json).",
+   "consequence": "The Track B dITD values (5.04 / 7.06 / 13.79 us) carry an implementation/precision uncertainty of order 1-1.5 us and should be reported with that caveat; the signal metrics are robust."
+  }
+ ],
+ "phasecoder": [
+  {
+   "id": "PC-1",
+   "severity": "Major",
+   "evidence": "The 12:02 amendment cites as score-independent basis '.artifacts/outputs/phase-directions-geometry: appendix_signed 35.0 deg against the colab grid 146.7 deg; run with the earlier patched loader'. That folder was produced with the locally modified model: its geometry_source_sha256 a26c9fd3... is the working-tree phasecoder_model.py, whose microphone-embedding hunk uses jnp.tile instead of the release's jnp.repeat (RUN_NOTES.md:88: '마이크 토큰 순서를 수정한 모델 ... 35.00°'; audit-official-vs-pipeline-spatex-phasecoder.json lists it 'without layout record', differing from phase-directions-release). It is a modified implementation, not the released encoder, and per the 2026-11-30 integrity rule must not serve as evidence. The release-layout twin (.artifacts/outputs/phase-directions-release) gives signed 2.81 deg vs colab 172.40 deg; the reviewer re-ran this control with the UNMODIFIED official package and reproduced it bit for bit (signed 2.81, colab 172.40, colab+180 7.60, 10j 177.19 deg).",
+   "consequence": "The documented basis of the post-hoc decision is wrong and must be corrected (cite phase-directions-release / the official-package re-run, 2.81 vs 172.40 deg, and RUN_NOTES:88). The decision itself is supported, more strongly than stated, by correct evidence that predates the registration; the adopted numbers (MAE 12.00 deg, Acc@10 59.63 %) are unaffected."
+  },
+  {
+   "id": "PC-2",
+   "severity": "Minor",
+   "evidence": "The label definition (eq. 7 atan2, eq. 11 grid, eq. 12 nearest label) is Appendix B in arXiv v2 (LaTeX source: \\appendix, A = 'Microphone Array Coordinate Transformations', B = 'Ground-Truth Localization Labels') and in the PMLR text; registration item 4, the outcome, the amendment and the runner say 'Appendix A'. The paper never states v_min/v_max numerically; 'eq. 11 with v_min = -180, v_max = 180' is an inference (well founded: with signed atan2 labels and the non-circular argmin of eq. 12 only [-180, 180] populates all 37 classes).",
+   "consequence": "Citation error; the amendment should say Appendix B and present -180/+180 as an inference from eq. 7 + 11/12, not as the paper's stated values."
+  },
+  {
+   "id": "PC-3",
+   "severity": "Minor",
+   "evidence": "After the 12:02 amendment adopted the signed grid, evidence/inputs/phasecoder-trackb-20261130.json (posthoc_signed_grid_diagnostic.note, deviations_from_registration) and posthoc-signed-grid-{A,B}.json still say 'not registered and not adopted ... an amendment would have to be registered by the user'; commit 826bb871f changed only PROTOCOL.md. The amendment also says the colab grid was 'registered at 12:0x' (it was registered at 11:38, 039c0dcf5).",
+   "consequence": "Record and protocol disagree on the status of the adopted result; the record must be regenerated/annotated with the amendment (keeping both results)."
+  },
+  {
+   "id": "PC-4",
+   "severity": "Minor",
+   "evidence": "Registered secondary 'Appendix-A 10 degree grid' was implemented with v_min = 0 (class j -> 10 j), justified by 'the paper's \"0 to 360 degrees\" / \"0-350 at 10 degree resolution\"' - phrases that come from an LLM prompt (Appendix D, line 1436) and the RSL2019 dataset description (line 411), not from the label definition; PROTOCOL.md (2026-11-26, line 11) had already read Appendix B as the signed -180..+180 grid. Disclosed in the record only after the results were known.",
+   "consequence": "Had the registered secondary followed the protocol's own prior reading, the signed-grid numbers would have been a registered secondary rather than post hoc. Both are reported, so no number changes; the interpretation note should be corrected."
+  },
+  {
+   "id": "PC-5",
+   "severity": "Minor",
+   "evidence": "The outcome block says the TDOA check 'agrees with the truth directions, not their opposites, for every source'; truth-tdoa-check.json checked 31 of 60 sources (29 skipped for < 0.5 s of single-active speech); eval Task 2 recordings 1, 3, 4, 5, 6 and 9 have no checked source.",
+   "consequence": "Overstated wording; the check is sound for what it tests (channel order, geometry, sign; common to all recordings), so the conclusion that the truth is not the cause of the 180 deg offset stands."
+  },
+  {
+   "id": "PC-6",
+   "severity": "Minor",
+   "evidence": "The model's own decision is 'no source' (argmax over 38 = 37) on 97.96 % of the 540 scored frames; both the registered and the adopted MAE use the argmax over the 37 direction classes regardless (registered interpretation, disclosed). LOCATA benchmark2 levels are -61.9 to -48.0 dBFS RMS (median -54.5) vs -42.1 dBFS for the synthetic-control windows. Reviewer level diagnostic (never a result): gain x10 lowers the no-source rate to 49.3 %, changes the direction class on 60.6 % of frames and gives signed MAE 10.08 deg / Acc@10 67.6 %; x100: 22.6 %, 17.55 deg. The colab-grid MAE stays 148-158 deg at every gain.",
+   "consequence": "The Track B number is sensitive to an input level the release does not specify (registration fixed no gain, correctly); the adopted MAE describes the direction posterior on frames the model itself mostly rejects. Report it with this caveat. The 180 deg offset is not a level artifact."
+  },
+  {
+   "id": "PC-7",
+   "severity": "Minor",
+   "evidence": "Installations A (env/phasecoder) and B (env/phasecoder-independent) have identical versions of every recorded package (jax/jaxlib 0.12.1, flax 0.12.12, orbax-checkpoint 0.12.12, numpy 2.5.5, scipy 1.18.1, tensorstore 0.1.86, ml_dtypes 0.7.0), and B re-verifies A's checkpoint copy rather than building its own.",
+   "consequence": "A = B shows installation reproducibility, not robustness to library versions; shared preprocessing/scoring errors are excluded here only by the reviewer's independent re-implementation (inputs, truth, metrics)."
+  },
+  {
+   "id": "PC-8",
+   "severity": "Minor",
+   "evidence": "All active LOCATA truths lie between 21.7 and 148.3 deg (paper convention), i.e. the front half-plane; on LOCATA the signed grid (MAE 12.00) and the 180-deg-rotated colab grid (11.83) are indistinguishable and a score-optimised affine map (10.31 deg steps, offset -192 deg) reaches 11.51.",
+   "consequence": "LOCATA alone cannot identify the class-to-angle map (only classes of about 20-33 are exercised); the choice of -180 + 10 j rests on the paper's equations and the release-model synthetic control (PC-1), which is why that control must be cited correctly."
+  }
+ ]
+}

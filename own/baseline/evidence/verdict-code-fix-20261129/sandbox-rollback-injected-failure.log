@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/fix-tables/repo/own/baseline/tools/results.py", line 1425, in <module>
+    publish_protocol(rows,master)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/fix-tables/repo/own/baseline/tools/publish_protocol_audit.py", line 363, in build
+    data.extend(dicow_official_pair(dicow_row,ck,hub,sources['ts-asr']['commit']))
+                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/fix-tables/repo/own/baseline/tools/publish_protocol_audit.py", line 228, in dicow_official_pair
+    assert (command.get('returncode')==0 and command.get('full_condition') is True and command.get('per_session_sums_agree_with_main_py') is True
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and f'model.whisper_model={root}/models/dicow' in command.get('official_command',[])), f'{tree}: other checkpoint or incomplete'
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: evidence/inputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native.json: other checkpoint or incomplete

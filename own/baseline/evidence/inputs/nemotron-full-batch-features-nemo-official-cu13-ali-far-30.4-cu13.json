@@ -1,0 +1,405 @@
+{
+ "run": "nemo-official-cu13-ali-far-30.4",
+ "stack": "cu13",
+ "card_max_batch_dur": 36000.0,
+ "ours_max_batch_dur": 3000.0,
+ "tool_sha256": "c9ef4d36c95ca582bba3ac66cd4a4732055e8ed37c70a33467977c51001ab0b4",
+ "allocator_source_sha256": "feb95f4135dc635384ae7d7e552990b6e5a30fa68160df5e68b9f30336f2af91",
+ "default": {
+  "mode": "default",
+  "command": [
+   "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+   "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-30.4/audio.jsonl",
+   "batch_size=32",
+   "collar=0",
+   "ignore_overlap=false",
+   "precision=bf16",
+   "compile_encoder=false",
+   "max_batch_dur=3000.0",
+   "chunk_left_context=0",
+   "spkcache_len=264",
+   "chunk_len=340",
+   "chunk_right_context=40",
+   "fifo_len=40",
+   "spkcache_update_period=300",
+   "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-full-batch-features-nemo-official-cu13-ali-far-30.4-cu13-default/rttm",
+   "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-full-batch-features-nemo-official-cu13-ali-far-30.4-cu13-default/predictions.pt"
+  ],
+  "monitor": {
+   "exit_code": 0,
+   "wall_s": 13.1,
+   "stopped_by_guard": null,
+   "host_min_available_gib": 44.51,
+   "swap_growth_max_gib": 0.0,
+   "job_rss_max_gib": 7.89,
+   "gpu_used_max_mib": 6793,
+   "pcie_rx_gib": 0.08,
+   "pcie_tx_gib": 0.01,
+   "dmon_seconds": 12,
+   "vmstat_delta": {
+    "pswpin": 1332,
+    "pswpout": 0,
+    "pgmajfault": 2110,
+    "numa_pages_migrated": 0,
+    "pgmigrate_success": 0,
+    "pgmigrate_fail": 0
+   },
+   "guards": {
+    "min_available_gib": 6.0,
+    "max_swap_growth_gib": 1.0,
+    "time_limit_s": 1800
+   }
+  },
+  "result": {
+   "card_max_batch_dur": 36000.0,
+   "ours_max_batch_dur": 3000.0,
+   "allocator": "PyTorch caching allocator",
+   "batches": [
+    {
+     "batch": 0,
+     "recording_ids": [
+      "R8004_M8005",
+      "R8002_M8002",
+      "R8009_M8025",
+      "R8002_M8003",
+      "R8009_M8022",
+      "R8009_M8021",
+      "R8009_M8026",
+      "R8004_M8006",
+      "R8009_M8023",
+      "R8005_M8008",
+      "R8008_M8014",
+      "R8009_M8028",
+      "R8008_M8015",
+      "R8009_M8027",
+      "R8005_M8007",
+      "R8009_M8024",
+      "R8008_M8016",
+      "R8006_M8012",
+      "R8008_M8017",
+      "R8005_M8009"
+     ],
+     "sessions": 20,
+     "padded_samples": 33488219,
+     "sample_lengths": [
+      33488219,
+      33064320,
+      33040909,
+      32674016,
+      32296964,
+      32134382,
+      31729812,
+      31443440,
+      31403685,
+      31373144,
+      30993467,
+      30768696,
+      30338966,
+      30099969,
+      29914705,
+      29671581,
+      29423682,
+      29314928,
+      29120832,
+      28431840
+     ],
+     "sub_batches_ours": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       8
+      ],
+      [
+       8,
+       9
+      ],
+      [
+       9,
+       10
+      ],
+      [
+       10,
+       11
+      ],
+      [
+       11,
+       12
+      ],
+      [
+       12,
+       13
+      ],
+      [
+       13,
+       14
+      ],
+      [
+       14,
+       15
+      ],
+      [
+       15,
+       16
+      ],
+      [
+       16,
+       17
+      ],
+      [
+       17,
+       18
+      ],
+      [
+       18,
+       19
+      ],
+      [
+       19,
+       20
+      ]
+     ],
+     "sub_batches_card": [
+      [
+       0,
+       17
+      ],
+      [
+       17,
+       20
+      ]
+     ],
+     "ours": {
+      "dtype": "torch.bfloat16",
+      "shape": [
+       20,
+       128,
+       209312
+      ],
+      "memory": {
+       "allocated_peak_gib": 4.785
+      },
+      "recordings": {
+       "R8004_M8005": {
+        "full_sha256": "7a5013aabcd8c2f3ac4eb04b865014ac76ec58403db3c8f4c08f5c0a1cf64a12",
+        "valid_sha256": "e0e472c124284c3e44981cf2a7fe901273a36b7da8ae2c511642e8c9d708ef0e",
+        "length": 209301,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8002_M8002": {
+        "full_sha256": "3427681065238e62b534ed15f273eb47911130f77429b70e54cc22ed38516083",
+        "valid_sha256": "052079a8c29ccce2896cfe08054e727ba75cdd0a32ee7b321a0d6ad30439ecc7",
+        "length": 206652,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8009_M8025": {
+        "full_sha256": "d5f1e59a449281b870b9bec8dbd9fc476963ccb7325b2392d52646c0f724dbf9",
+        "valid_sha256": "40927a4207b725aca1ba180a77d9432c75bc296b91eb5c8c3014c947c275c0ad",
+        "length": 206505,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8002_M8003": {
+        "full_sha256": "f5637e9b9ecd9a5d7602a4a0e5074f22ffa882db591f62aa1fe9608281860f2d",
+        "valid_sha256": "7b1c46345b31edd123d4ecc98055c5b69c2a6030309d9f5d5fd14ae6a864eea4",
+        "length": 204212,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8009_M8022": {
+        "full_sha256": "cd876e17fda140f8556e1dac3cd930c255f4272e9e1152d90b93e5e9aa3e5be0",
+        "valid_sha256": "9024d940009ace241fca97b93a806ef8e3716deb4f411ec5738d268311853326",
+        "length": 201856,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8009_M8021": {
+        "full_sha256": "ba5f3b61cd9cb9433b2db46c88566568ac0cdf50721fd679fd108b584830635f",
+        "valid_sha256": "66790695e06a780d71340169a761048b5a5ecd15129598a0ce69e932e2d2799e",
+        "length": 200839,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8009_M8026": {
+        "full_sha256": "d19280cbfd4913d0e1d864177af31e0c835d86897e50d58098d0d4cce02fac22",
+        "valid_sha256": "18b1ef173997f8cc3ddddb21aeb40df11a6de215a1dfd0393967c100ce89b150",
+        "length": 198311,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8004_M8006": {
+        "full_sha256": "be22f555693665e939c25a4f94ad427804e207c45f63b00996e419f3309f3d9f",
+        "valid_sha256": "4b5b6e5c0c2c105291fe910e93da294cd69f09c035452d92d4477c89f85bbda1",
+        "length": 196521,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8009_M8023": {
+        "full_sha256": "4c2a39b65955c25794cd6481f57673d3797cdb0ab893cd07e7fc76b49e16c97d",
+        "valid_sha256": "cf412099887861bd17bf9d7c2c4e6a019cf0d9fcb6d4755897d57c66467cbfd4",
+        "length": 196273,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8005_M8008": {
+        "full_sha256": "97fcf8d5e626600f6616c1e1f57d70471c91c0dc85053d9825193fb4d6dae198",
+        "valid_sha256": "e588f468c251ec178a8918e1565a3bd4bb587db4655bbd7f9d08583dd1403923",
+        "length": 196082,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8008_M8014": {
+        "full_sha256": "a39949737c41d6abe4e95fd565533d6615baa08ef4a0f685ac487a9d32f48fa8",
+        "valid_sha256": "229ab8ef162bb43069b2c2bf64c9612fabce2338082456cf5f466e1ea2101ac6",
+        "length": 193709,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8009_M8028": {
+        "full_sha256": "27dbfa51db58253f7c56ea33a212145f97bd25efdf63ab4ac2f03db62ec0afe7",
+        "valid_sha256": "affe88cc45b59f574fbbe74e7b1a30550c8f5071cd1ec3c00a5c2bdcfe4882a9",
+        "length": 192304,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8008_M8015": {
+        "full_sha256": "437295ddf04b3ee35dffc6de2b7b8078cb81a1718b01b1e4ef6b5ae070e4578f",
+        "valid_sha256": "a0e7394c4f966a4c3fc70ec9c1c4f6f655f6496884d4c45ff13b629bce64b374",
+        "length": 189618,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8009_M8027": {
+        "full_sha256": "98504bcc008b419e21bd63be348b5ca8fc8dc98b76a6ae3353da585b9a7687fd",
+        "valid_sha256": "9c24e598e91b07624f7a195c76b9ec9064b1d30797561215c70b9c03ab522403",
+        "length": 188124,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8005_M8007": {
+        "full_sha256": "ec15cad127e8cc6cba9e16c473e3206c44bc9af5976cf63391455483cbbcd20f",
+        "valid_sha256": "36a63dbf1f9d4a34b9fe340dbc9e7ad34d1d3018e46152830107d615d924901b",
+        "length": 186966,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8009_M8024": {
+        "full_sha256": "5a236e81902d9126b633639b372fd594040a81021bfb51828a39a57d1ce4a90f",
+        "valid_sha256": "d39d8de479dbef3e379fc835cc7c632c5e7fa6575037e9205b1511bc55436dcd",
+        "length": 185447,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8008_M8016": {
+        "full_sha256": "5da69395a51a0c103a97cd37cf7c93e78f6a2bf259c7d2e0c73839018afcfa1a",
+        "valid_sha256": "bf73fbda6409741ea4127e915287496282a7a399db2f5198f9b82a130d3460d6",
+        "length": 183898,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8006_M8012": {
+        "full_sha256": "524cb040522876aab08b43430139809c61117950ce4d34d462c005924ff7c071",
+        "valid_sha256": "14ff426c476f2751a26b7cda23a470bdbe4206e1cc415dce1742389a23eb04b9",
+        "length": 183218,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8008_M8017": {
+        "full_sha256": "9e5928cdf5ecb640eef1b79874cb28500f9730efe1b0aa0883eec07e674fa688",
+        "valid_sha256": "b4b9036da98ad1b638f5f10992efc5a2cf99dec119d56577c094bbc5fb574796",
+        "length": 182005,
+        "row_shape": [
+         128,
+         209312
+        ]
+       },
+       "R8005_M8009": {
+        "full_sha256": "2c6c222c385729dd7a7ad1c838e87c7a2ffbae55864c2d29bced5a5101beec64",
+        "valid_sha256": "413dfd7fcaa25fb02d6f4400b52dc070c59d40440c3b871eadd6b5673a35f173",
+        "length": 177699,
+        "row_shape": [
+         128,
+         209312
+        ]
+       }
+      }
+     },
+     "card": null,
+     "card_skipped": "the card value splits this batch; its STFT does not fit the GPU with the default allocator"
+    }
+   ],
+   "recordings": 20,
+   "loader_manifest": "/tmp/tmpegp1ep_a.json",
+   "manifest_recordings": 20
+  },
+  "allocator_active": true
+ },
+ "managed": {
+  "skipped": "the allocator smoke test has not passed for cu13"
+ },
+ "passed": false
+}

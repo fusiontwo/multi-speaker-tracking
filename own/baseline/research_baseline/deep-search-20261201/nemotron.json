@@ -1,0 +1,853 @@
+{
+ "model": "nemotron",
+ "date": "2026-12-01",
+ "question": "Can Nemotron-3-Diarization become a Strict official reproduction (BASELINE READY) of the approved scope (AMI Test SDM and AliMeeting Test Far x 30.4 / 1.04 / 0.64 / 0.32 s, every card metric, card command in installations A = env/nemotron-official-cu13 and B = env/nemotron-official-cu12, both inside the 0.10 tolerance), and what exactly blocks it?",
+ "rules_followed": "CPU only, read-only; no GPU, no inference (stored predictions/RTTMs read with CUDA hidden). Web: public pages only, no login, nothing posted. Writes: this file and audit/nemotron-strict-analysis-20261201/ (scripts + outputs). No commit. Scope and tolerance unchanged. Phase 2 (research_baseline/deep-search-20261130/nemotron.json) is not repeated; its findings are cited where needed.",
+ "scratch_copies": "Fetched public pages/API responses (HF commits API, README + diarization_evaluation.md at all 38 card revisions, HF discussions list, GitHub commits/search/PR #16276 and #16517 JSON) kept in the session scratchpad deep1201/nemotron/ (not durable).",
+ "summary": {
+  "memory": "The card command's GPU peak is the first feature-extraction sub-batch's torch.stft, not the model: AMI SDM allocated 21.51 GiB = resident 3.09 GiB (bf16 weights 0.185, padded audio batch [16, 47,556,096] fp32 2.834, 10-ms targets 0.071) + transient 18.42 GiB (pre-emphasis mask 0.53, pre-emphasised copy 2.13, centre-padded copy 2.13, windowed frames [12, 297,226, 512] fp32 6.80, complex output [12, 297,226, 257] c64 6.83). The model's arithmetic predicts the measured hook peak (no targets) 21.435 vs 21.444 GiB and the OOM record (7.874 vs 7.88 GiB allocated at a 6.803 vs 6.80 GiB request) to within 9 MB. AliMeeting Far: 21.11 GiB. oom_safe_feature_extraction never catches OOM; it splits by a fixed duration budget, and 36000 s admits 12 x 2972.3 s = 35,667 s. No official option keeps features, batch composition, padding and outputs identical while lowering this.",
+  "equivalence": "B (cu12): the card's 36000 features equal the 3000 features bitwise for the whole condition (AMI 16/16, AliMeeting Far 20/20, the card's real [12,4]/[17,3] partition), the 3000 features are allocator-independent, and nothing after feature extraction reads max_batch_dur; the end-to-end card command was never run on AMI/AliMeeting (skipped by the gate that waited for cu13). A (cu13): not shown on AMI/AliMeeting; the card's head sub-batch needs 21.4 GiB and the unified-memory route is BLOCKED. NVIDIA's cuFFT documentation (section 2.13) says bitwise reproducibility holds only for identical plan parameters, cuFFT version and GPU model, and that batched plans may combine signals across batches, so equivalence cannot be argued; it has to be measured per stack.",
+  "mismatch": "No evaluation detail differs: the card's latency table and command are unchanged in all 21 result revisions, the subcard has one version, the processor config agrees, the paper (v1, only version) repeats the numbers and names no accuracy-evaluation GPU. The four MISMATCH rows are numerical: AMI SDM per-meeting DER moves by up to 15.3 points between stacks; corpus spread across three stacks is 0.17 / 0.48 / 0.50 points at 1.04 / 0.64 / 0.32 s; one-LSB dither at 30.4 s already gives sd 0.30 (range 0.99). The card's AMI SDM values lie inside the observed three-stack range at all four latencies. AliMeeting Far 0.64: one recording, R8008_M8014, whose fourth (phantom) stream peaks at 0.527 for 15 frames in A (counted) and 0.426 in B (not counted).",
+  "verdict": "Strict READY is not achievable on this machine (memory, and cu13 equivalence unprovable), and is not realistically achievable on a 24 GB or larger GPU either: the card command fits there (needs about 21.9-22.5 GiB visible), but a different GPU gives different bits (cuBLAS: same architecture and SM count required; cuFFT: same GPU model required), so the AMI SDM rows become new draws whose spread exceeds the 0.10 tolerance. Under an illustrative model built from our three stacks, the chance that both installations land inside on all 8 conditions is about 1e-5 (about 3e-3 for one installation). Without a scope or tolerance change, Strict READY is not attainable."
+ },
+ "searched": [
+  {
+   "source": "HF commits API (38 commits, head 52a43267 2026-11-10; response sha256 bf2fa7fb... identical to Phase 2's)",
+   "url": "https://huggingface.co/api/models/nvidia/Nemotron-3-Diarization/commits/main",
+   "date": "fetched 2026-12-01"
+  },
+  {
+   "source": "README.md and diarization_evaluation.md at every one of the 38 revisions (61 files 200, 15 404: subcard absent before e6901e90)",
+   "url": "https://huggingface.co/nvidia/Nemotron-3-Diarization/raw/<rev>/README.md",
+   "date": "fetched 2026-12-01"
+  },
+  {
+   "source": "HF discussions list (#1-#9, unchanged; sha256 8e74d4f7...)",
+   "url": "https://huggingface.co/api/models/nvidia/Nemotron-3-Diarization/discussions",
+   "date": "fetched 2026-12-01"
+  },
+  {
+   "source": "HF repo nvidia/Nemotron-3-Diarization-preview (the subcard command names Nemotron-3-Diarization-preview.nemo): HTTP 401 for API and page",
+   "url": "https://huggingface.co/nvidia/Nemotron-3-Diarization-preview",
+   "date": "2026-12-01"
+  },
+  {
+   "source": "NeMo GitHub: commits since 2026-11-20 on sortformer_diar_models.py, features.py, audio_preprocessing.py, sortformer_utils.py, e2e_diarize_speech.py; main head 9ed722a2 (2026-11-30)",
+   "url": "https://api.github.com/repos/NVIDIA-NeMo/Speech/commits?path=...&since=2026-11-20",
+   "date": "2026-12-01"
+  },
+  {
+   "source": "NeMo GitHub issue/PR search: Nemotron-3-Diarization (17), max_batch_dur (2), sortformer reproduce/DER AMI/stft memory/deterministic, e2e_diarize_speech; read PR #16276 (body, reviews, file list), issue #16517, PR #16227 page",
+   "url": "https://api.github.com/search/issues?q=repo:NVIDIA-NeMo/Speech+...",
+   "date": "2026-12-01"
+  },
+  {
+   "source": "Pinned NeMo source: oom_safe_feature_extraction/process_signal/forward/test_batch, FilterbankFeatures, AudioToMelSpectrogramPreprocessor, lhotse diarization dataset, InferenceProfiler, e2e script, functional tests, streaming configs, diarization README",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/tree/9b3fd8024303b2605990f4d07b86a43c204e32bb",
+   "date": "2026-11-25 (commit)"
+  },
+  {
+   "source": "Card-time NeMo snapshot 058046ec uv.lock / pyproject (local copy) against the pinned 9b3fd80 lock",
+   "url": "https://github.com/NVIDIA-NeMo/Speech/tree/058046ecdbf9b6e5a1589b5e429328988520413f",
+   "date": "2026-09-18 (commit)"
+  },
+  {
+   "source": "Nemotron paper arXiv 2611.12246 (abs page: v1 only, 'Submitted to ICASSP 2027'); local PDF sha256 6359e960...",
+   "url": "https://arxiv.org/abs/2611.12246",
+   "date": "v1 2026-11-09"
+  },
+  {
+   "source": "cuFFT documentation v13.5 section 2.13 Accuracy and Performance; cuBLAS documentation v13.5 section 2.1.4 Results Reproducibility; NVPL FFT 'Accuracy and performance considerations'",
+   "url": "https://docs.nvidia.com/cuda/cufft/index.html ; https://docs.nvidia.com/cuda/cublas/index.html ; https://docs.nvidia.com/nvpl/latest/fft/usage/accuracy_and_performance.html",
+   "date": "fetched 2026-12-01"
+  },
+  {
+   "source": "NVIDIA developer blog (Streaming Sortformer post, 2025-08-18, 2026-09 update mentioning Nemotron 3 Diarization); web search for any NVIDIA blog/technical report with evaluation details",
+   "url": "https://developer.nvidia.com/blog/?p=104696",
+   "date": "fetched 2026-12-01"
+  },
+  {
+   "source": "Local records (not official): OOM logs, full-batch feature records (both stacks, 5 channels), managed-allocator smoke records, card-* records, control-default/managed memory.json, Track B VERDICT and recomputes, dither control, source-revision control, all stored RTTMs/predictions of A, B and the torch 2.8.0 diagnostic runs",
+   "url": "local",
+   "date": "2026-11-25 .. 2026-11-30"
+  }
+ ],
+ "findings": [
+  {
+   "id": "M1",
+   "item": "oom_safe_feature_extraction does not catch OOM and never splits on failure. It pre-splits the padded batch by a fixed duration budget: a sub-batch grows while (rows x longest row)/sr <= max_batch_dur, each sub-batch is cropped to its own longest row, run through the preprocessor and copied into one full-batch bf16 buffer. There is no try/except for torch.OutOfMemoryError in sortformer_diar_models.py, features.py, audio_preprocessing.py or e2e_diarize_speech.py. With the script default 36000 the AMI SDM batch (16 rows, longest 47,556,096 samples = 2972.3 s) splits [0,12) + [12,16) (12 x 2972.3 = 35,667 s <= 36000) and AliMeeting Far (20 rows, longest 33,488,219) [0,17) + [17,20) (35,581 s). Any max_batch_dur in [35,667.1, 38,639.3) s gives the identical AMI partition and therefore the identical memory: no value keeps the card's partition and fits. That is why the card command failed: the budget, not an error handler, decides the sub-batch, and the first sub-batch's STFT does not fit.",
+   "url_or_path": "https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/nemo/collections/asr/models/sortformer_diar_models.py#L787-L889",
+   "revision": "NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (local clean checkout .artifacts/src/nemotron)",
+   "file_and_lines": "sortformer_diar_models.py:787-853 (oom_safe_feature_extraction, loop 814-836), 855-889 (process_signal; 882 split condition), 2041-2048 (test_batch moves audio, lengths and targets to the GPU); e2e_diarize_speech.py:108-111, 347",
+   "date": "2026-11-25 (pinned commit; identical in card-time snapshot 058046ec)",
+   "sha256": "sortformer_diar_models.py d50bb9448bec5cd8b35c18129e2c6a9ce0ac938ea3d7fea2a0668a540e4b6f16; e2e_diarize_speech.py c19271521b70fc086b0cd49cc3f3522ec76d4203e5aa5c00d4acbb031626a7e6",
+   "official": true,
+   "blocker": "memory (card command on 16 GB)",
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "id": "M2",
+   "item": "Exact peak decomposition (local arithmetic on the official code path, checked against two independent local measurements). Peak = end of ATen's _fft_r2c inside torch.stft for the head sub-batch, when these are alive at once: resident bf16 weights (99,263,843 params, 0.185 GiB), the whole padded audio batch fp32 (AMI 2.834 / Ali 2.495 GiB), the 10-ms targets fp32 [B, T/160+1, 4] moved by test_batch (0.071 / 0.062 GiB); transient pre-emphasis mask bool (0.531), pre-emphasised copy fp32 (2.126), torch/functional.py centre-padded copy fp32 (2.126), windowed frames as_strided(...).mul(window) [12, 297,226, 512] fp32 (6.803), complex output [12, 297,226, 257] complex64 (6.829). AMI: resident 3.019 (+0.071 targets) + transient 18.416 = 21.435 GiB without targets (hook measured 21.444, residual 9 MB = cuFFT workspace/buffers) and 21.506 GiB in the official command. AliMeeting Far: 2.680 (+0.062) + 18.372 = 21.052 (measured 21.061), official 21.114 GiB. The OOM record (cu13, 2026-11-28 16:42/16:52) fits the same model: predicted 7.874 GiB allocated when the 6.803 GiB windowed-frames tensor is requested; logged 7.88 / 6.80 GiB, raised inside _VF.stft; non-PyTorch memory of the process 0.29 GiB (8.40 - 7.88 - 0.226), the same in the torch 2.8.0 OOM of 2026-11-25. The second, lower peak is at the magnitude (complex 6.83 + pow 6.83 + resident). The streaming stage afterwards stays below the whole-run peaks of the 3000 runs (5.615 GiB cu13 / 5.592 GiB cu12 allocated). The 3000 path's own peak (5.52 GiB) is also feature extraction: one 2972-s row's STFT (1.53 GiB) plus the resident batch and the 1.13 GiB feature buffer.",
+   "url_or_path": "audit/nemotron-strict-analysis-20261201/out/memory_decomposition.json (scripts/memory_decomposition.py); evidence/inputs/nemotron-full-batch-features-nemo-official-cu13-{sdm,ali-far}-30.4-cu12.json (managed.result.batches[0].card.memory); .artifacts/logs/nemo-official-cu13-sdm-30.4-literal.log:209-231, 362-384; .artifacts/logs/nemotron-sdm.log",
+   "revision": "NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (local clean checkout .artifacts/src/nemotron); checkpoint 867c53f5...",
+   "file_and_lines": "features.py:452-464 (stft), 630-715 (forward: 646-649 pre-emphasis, 658-664 STFT + magnitude, 683-685 mel); audio_preprocessing.py:86-94; audio_to_diar_label_lhotse.py:57-60, 104 (targets at 10 ms, subsampling_factor = output_subsampling_factor 1); torch/functional.py:681 (_VF.stft in the traceback)",
+   "date": "computed 2026-12-01 from records of 2026-11-25 .. 11-28",
+   "sha256": "memory_decomposition.json afde33fb1092eccc8e5b4121f30971764fd109f2f86ba7b519425877636375f2; literal log 6dfc1a411a91845fd131fc9084596f1c667332ee1f078e6ab92bd79aa1bbfeb0; sdm feature record 91b5ade66199715ad52d20f00c215ce12088f1d15f0d4ca34e5c2b7d32ff7447; ali-far feature record 6d51bf367097155f2d02f2fd46eff6052cb164aa0337cc94b4c11ed5820ec02b",
+   "official": false,
+   "blocker": "memory",
+   "status": "UNVERIFIED",
+   "status_note": "local derivation; matches two local measurements to 9 MB; no NVIDIA source states these figures"
+  },
+  {
+   "id": "M3",
+   "item": "Correction to the local narrative: PROTOCOL.md:238-239 and the research-path record (oom_records) say the 6.80 GiB request is the complex STFT and a second 6.80 GiB 'magnitude' tensor follows. The traceback shows the OOM is raised inside _VF.stft (before any magnitude) and 6.80 GiB is the windowed-frames tensor (6.803 GiB); the complex output is 6.829 GiB. The totals (7.88 + 6.80 + 6.83 = 21.5 GiB) and all conclusions are unchanged. PROTOCOL.md:203 ('needs 15.2 GiB') is superseded by the measured 21.44 GiB.",
+   "url_or_path": "PROTOCOL.md:203, 237-241; evidence/inputs/nemotron-research-path-20261130.json card_command_memory.oom_records; .artifacts/logs/nemo-official-cu13-sdm-30.4-literal.log:221-231",
+   "revision": "local package (branch baseline-community-ready, HEAD d1190e1ad)",
+   "file_and_lines": "as listed",
+   "date": "2026-11-28 / 2026-11-30 records",
+   "sha256": "literal log 6dfc1a41...",
+   "official": false,
+   "blocker": "memory (description only)",
+   "status": "CONFLICTING",
+   "status_note": "internal records disagree on the mechanism, not on the numbers"
+  },
+  {
+   "id": "M4",
+   "item": "No official, documented memory option keeps inputs, features, batch composition, padding and outputs identical and lowers the peak. Checked: every DiarizationConfig field (e2e_diarize_speech.py:80-140: max_batch_dur only re-partitions feature extraction; batch_size / batch_duration / use_lhotse change batch composition; cuda selects a device; matmul_precision changes numerics; async_*/compile_encoder change execution; session_len_sec changes the input); preprocessor/featurizer fields (features.py:276-309, audio_preprocessing.py:253-287: exact_pad, snip_edges, pad_to, use_grads, deprecated stft_conv/use_torchaudio; none chunks the STFT or moves it to the host); FilterbankFeatures.forward_packed is a different (packed) algorithm and Sortformer never calls it; the CPU path exists only when CUDA is unavailable and then runs the whole model in fp32 (Phase 2). No commit after 9b3fd80 touches these files (main head 9ed722a2, 2026-11-30; only c02239ab 2026-11-21 on features.py, before the pin).",
+   "url_or_path": "https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py#L80-L140",
+   "revision": "NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (local clean checkout .artifacts/src/nemotron); NeMo main 9ed722a2e806c61834899e63be540dfa2460b030 (2026-11-30)",
+   "file_and_lines": "e2e_diarize_speech.py:80-140; features.py:276-309, 507-520; audio_preprocessing.py:253-287",
+   "date": "2026-11-25 / checked 2026-12-01",
+   "sha256": "features.py e6d88e90a19700e263b12f6783992d96c967b0ea71ac364594ced1ba86d46da1; audio_preprocessing.py 606ae81e82e3d77bebba5ecff08ce8761af681ad3535564f5acc24f17c536f62; commits API (features.py) d497e451...; (other four files) 4f53cda1... (empty list)",
+   "official": true,
+   "blocker": "memory",
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "id": "M5",
+   "item": "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True is a PyTorch-documented allocator setting (named in the OOM message itself). It only removes caching-allocator fragmentation (here 0.23 GiB reserved-but-unallocated at the OOM); the 21.5 GiB of live tensors is unchanged, so it cannot make the card command fit 16 GB. It does not change any kernel or value. On a 24 GB board it is a margin-saver, but adding it is still a deviation from the literal command and should be registered as a fallback only.",
+   "url_or_path": "https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf (URL as printed in the OOM message)",
+   "revision": "PyTorch docs (stable)",
+   "file_and_lines": "literal log :231",
+   "date": "2026-11-28 (log)",
+   "sha256": "n/a (documentation page)",
+   "official": true,
+   "blocker": "memory (margin on a larger GPU)",
+   "status": "OFFICIAL CONFIRMED",
+   "status_note": "official PyTorch documentation, not NVIDIA/NeMo"
+  },
+  {
+   "id": "E1",
+   "item": "cuFFT documentation, section 2.13 Accuracy and Performance (v13.5): results are deterministic (bitwise reproducible) only while the plan input parameters, the cuFFT version and the GPU model stay the same, and 'performance optimizations in batched mode can combine signal from different batches for processing'. The batch count is a plan parameter: the card's 12-row (AMI) / 17-row (AliMeeting) STFT plan and the 3000 path's 1-2-row plans are different plans, so NVIDIA gives no basis to argue card == 3000; it can only be measured, per stack and per GPU. NVPL FFT's documentation states the same about cuFFT: batched and non-batched results 'could exhibit differences'.",
+   "url_or_path": "https://docs.nvidia.com/cuda/cufft/index.html (section 2.13); https://docs.nvidia.com/nvpl/latest/fft/usage/accuracy_and_performance.html",
+   "revision": "cuFFT doc v13.5; NVPL FFT doc (c) 2023",
+   "file_and_lines": "cuFFT 2.13; NVPL 'Accuracy and performance considerations'",
+   "date": "fetched 2026-12-01",
+   "sha256": "n/a (live documentation pages)",
+   "official": true,
+   "blocker": "equivalence (A cu13) and cross-GPU reproducibility",
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "id": "E2",
+   "item": "cuBLAS documentation, section 2.1.4 Results Reproducibility (v13.5): bit-wise identical results only from the same toolkit version on GPUs with the same architecture and the same number of SMs (and single-stream or per-stream workspace). The mel GEMM (fp32, autocast disabled) and every encoder GEMM therefore may change bits on another GPU model even with our exact stacks.",
+   "url_or_path": "https://docs.nvidia.com/cuda/cublas/index.html (section 2.1.4)",
+   "revision": "cuBLAS doc v13.5",
+   "file_and_lines": "2.1.4",
+   "date": "fetched 2026-12-01",
+   "sha256": "n/a (live documentation page)",
+   "official": true,
+   "blocker": "MISMATCH rows (GPU dependence) and equivalence on any other GPU",
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "id": "E3",
+   "item": "Downstream of feature extraction nothing depends on max_batch_dur. It is read only at sortformer_diar_models.py:357 (init default), 819-830 (loop) and 882 (split condition), and set at e2e_diarize_speech.py:347. forward() slices processed_signal[:, :, :len.max()] and passes (processed_signal, processed_signal_length) to forward_streaming. In the split path the buffer is created once with shape (B, 128, max_feature_length) from the GLOBAL longest input (pad_to 16), dtype = model dtype (bf16), filled with pad_value, so shape, strides, dtype and padding are identical for any partition; the featurizer masks frames >= seq_len to pad_value. Both AMI/AliMeeting commands (3000 and 36000) take the split path. Determinism settings of the official script: seed_everything(42) and torch.backends.cudnn.deterministic = True at import (:76-77), torch.set_float32_matmul_precision('highest') by default (:134, :326; no TF32), dither only when training (features.py:642-643), scores_add_rnd 0 in the checkpoint. Residual non-official assumption: PyTorch's cuDNN path tries convolution plans in heuristic order and skips a plan whose workspace allocation fails, so a run that hits OOM during streaming could choose another Conv1d plan; neither path is near OOM after feature extraction.",
+   "url_or_path": "https://github.com/NVIDIA-NeMo/Speech/blob/9b3fd8024303b2605990f4d07b86a43c204e32bb/nemo/collections/asr/models/sortformer_diar_models.py#L855-L935",
+   "revision": "NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (local clean checkout .artifacts/src/nemotron)",
+   "file_and_lines": "sortformer_diar_models.py:357, 806-853, 882, 916-921; e2e_diarize_speech.py:76-77, 134, 326, 347, 432; features.py:642-643, 708-711; model_config.yaml (in .nemo) sortformer_modules.scores_add_rnd 0",
+   "date": "2026-11-25",
+   "sha256": "sortformer_diar_models.py d50bb944...; e2e c1927152...; features.py e6d88e90...",
+   "official": true,
+   "blocker": "equivalence (both stacks)",
+   "status": "OFFICIAL CONFIRMED",
+   "status_note": "code fact; the cuDNN fallback remark is PyTorch behaviour, not NVIDIA documentation"
+  },
+  {
+   "id": "E4",
+   "item": "New cross-check from existing records: at max_batch_dur 3000 the bf16 features of the two official stacks are bitwise identical for every recording (full rows and valid frames): AMI SDM 16/16, AliMeeting Far 20/20, AMI IHM 16/16, AliMeeting Near 20/20, NOTSOFAR-1 SC 160/160 (default-allocator passes, 2026-11-28). So cu12 (cuFFT 11.4.1.4, cuBLAS 12.9.1.4) and cu13 (cuFFT 12.2.0.46, cuBLAS 13.4.0.1) compute the front end identically at the 3000 shapes on this GPU; the stack divergence starts in the encoder (first differing op: bf16 GELU, Phase 1).",
+   "url_or_path": "evidence/inputs/nemotron-full-batch-features-nemo-official-cu13-<ch>-30.4-{cu12,cu13}.json (default.result.batches[*].ours.recordings[*].full_sha256 / valid_sha256)",
+   "revision": "local records 2026-11-28 23:32-23:58",
+   "file_and_lines": "default.result.batches[*].ours.recordings",
+   "date": "2026-11-28",
+   "sha256": "sdm cu12 91b5ade6...; sdm cu13 29aa975a00c142b7095b27d7a535333c5437c63f642a548818f9871349f1d424; ali-far cu12 6d51bf36...; ali-far cu13 60a293f77a139f1257f2d88e1cbd71a3b8234d426b313405c6770fdb5b8a60d6",
+   "official": false,
+   "blocker": "equivalence (A cu13; supporting only)",
+   "status": "UNVERIFIED",
+   "status_note": "local measurement; it does not transfer to cu13's 12/17-row plans (E1)"
+  },
+  {
+   "id": "E5",
+   "item": "Stack B (cu12) equivalence state. Measured: card 36000 features = 3000 features bitwise for the whole condition at the card's real partition (AMI [0,12)+[12,16) 16/16, AliMeeting Far [0,17)+[17,20) 20/20; max_abs_difference 0.0), computed under the unified-memory allocator; the 3000 features are identical under both allocators; the cu12 allocator smoke test passed (2026-11-28 23:30); control-default and control-managed (unified memory) both reproduce the scored AMI SDM 30.4 run bitwise, so the streaming stage is independent of allocator and memory layout. Not done: the end-to-end card command on AMI/AliMeeting in cu12. The card-managed cu12 records exist only as 'skipped: the representative card-managed run cu13:sdm:30.4 has not passed' (a gate, not a cu12 failure). Feature extraction does not read the streaming settings, so the result covers all four latencies.",
+   "url_or_path": "evidence/inputs/nemotron-full-batch-features-nemo-official-cu13-{sdm,ali-far}-30.4-cu12.json; nemotron-managed-allocator-smoke-cu12.json; nemotron-card-control-{default,managed}-cu12-sdm-30.4.json; nemotron-card-card-managed-cu12-*.json",
+   "revision": "local records",
+   "file_and_lines": "comparison.card_equals_3000 = true; managed.result.batches[0].card_equals_3000 = true; skipped fields",
+   "date": "2026-11-28 .. 2026-11-30",
+   "sha256": "smoke cu12 c17dde69...; control-managed cu12 de0a1c97...; control-default cu12 47342119...; card-managed cu12 sdm 30.4 d84fb5f0...",
+   "official": false,
+   "blocker": "equivalence (B)",
+   "status": "UNVERIFIED",
+   "status_note": "local; equivalence derived stage by stage, never observed end to end"
+  },
+  {
+   "id": "E6",
+   "item": "Stack A (cu13) equivalence state. The cu13 full-batch feature records have passed=false only because their unified-memory pass was skipped ('the allocator smoke test has not passed for cu13'); the cu13 card-sub-batch features for AMI/AliMeeting were never computed. The cu13 smoke test was stopped three times by the unchanged 1 GiB swap-growth guard (2026-11-28 23:30, 11-29 01:59 / 13:01, 11-30 19:52, the last registered attempt); the route is BLOCKED. Available cu13 evidence: the 4-meeting AMI subset (card = 3000, 4/4 predictions bitwise) and NOTSOFAR-1 SC (card command with unsplit 32-row features = stored 3000 runs, 160/160 predictions at all four latencies), i.e. batch-shape invariance where it could be tested, not at the [12 x 297,226]- or [17 x 209,302]-frame plans. CPU features cannot fill the gap: the CPU FFT is a different implementation and no source states bitwise equality with cuFFT.",
+   "url_or_path": "evidence/inputs/nemotron-full-batch-features-nemo-official-cu13-{sdm,ali-far}-30.4-cu13.json; nemotron-managed-allocator-smoke-cu13*.json; nemotron-card-card-default-cu13-nsf-sc-*.json; nemotron-batching-equivalence-subset4.json",
+   "revision": "local records",
+   "file_and_lines": "managed.skipped; against_stored.bitwise_recordings 160",
+   "date": "2026-11-28 .. 2026-11-30",
+   "sha256": "smoke cu13 last d2e51889...; nsf-sc card 30.4 8bae5edd...",
+   "official": false,
+   "blocker": "equivalence (A)",
+   "status": "UNAVAILABLE",
+   "status_note": "the measurement that would decide it cannot be made on this GPU without the blocked route"
+  },
+  {
+   "id": "X1",
+   "item": "Arguments of the low-latency runs equal the card exactly. The card's latency table (30.4: 264/40/340/40/300; 1.04: 264/264/9/4/222; 0.64: 264/264/6/2/222; 0.32: 264/264/3/1/222) and the e2e command (batch_size 32, collar 0, precision bf16, compile_encoder false, spkcache_len 264) are byte-for-byte the same in all 21 README revisions that carry results (f9b0717c 2026-09-18 .. 52a43267 2026-11-10); the AMI SDM and AliMeeting Far result rows never changed; diarization_evaluation.md has one version (7bfbb965..., from e6901e90 2026-09-18) whose command adds ignore_overlap=false. The Transformers processor_config.json streaming_modes give the same (chunk, right context): (9,4) / (6,2) / (3,1). Our stored commands and predictions.pt metadata carry exactly these values (Track B review C1-arguments); our additions are max_batch_dur=3000, chunk_left_context=0 (= checkpoint value; required by the tensor export) and output paths.",
+   "url_or_path": "https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md",
+   "revision": "nvidia/Nemotron-3-Diarization @ 52a432672732425e4c19765b9fec9b5810e6f4ba (repo head on 2026-12-01); all 38 revisions fetched",
+   "file_and_lines": "README.md:151-159 (latency table), 192-205 (command), 604-616 (AMI SDM), 580-590 (AliMeeting Far); diarization_evaluation.md:26-40; processor_config.json streaming_modes",
+   "date": "2026-09-18 .. 2026-11-10",
+   "sha256": "README @52a43267 111370508eeeb0f397b13cef6c0d5c6cfa55a0f7089c8df7dd54dd2e8e597e86; README @f9b0717c df07e4cf15586fe0cc840405fd0ea8ab2b17b2e6af4779ef96dd9720f209445b; diarization_evaluation.md 7bfbb965f50360f2fb261a81388448e0d2572aa4f77f1ec04995fed82ee68b71; processor_config.json 91726746788a024a2f0f2f699a6c3667f0d74e6a0e9288fc44fe3018e23af68e",
+   "official": true,
+   "blocker": "MISMATCH rows (rules out an argument difference)",
+   "status": "OFFICIAL CONFIRMED"
+  },
+  {
+   "id": "X2",
+   "item": "No other official evaluation detail exists. Paper arXiv 2611.12246 (v1 is the only version; 'Submitted to ICASSP 2027') Table 1 gives the same AMI-SDM (11.14 / 12.80 / 12.95) and Ali-Far (10.47 / 10.80 / 11.60) values for 30.4 / 1.04 / 0.32 s, has no 0.64 s column, states collar 0 and scored overlap, and names no GPU for the accuracy evaluation (training on 64 A100-SXM4-80GB; RTFx on one RTX PRO 5000 Blackwell in bf16). No NeMo CI/functional test checks Nemotron DER (the streaming functional test uses a tiny 4-speaker model); the NeMo example configs are training configs; no NVIDIA blog or technical report gives evaluation details (developer blog 2025-08-18, 2026-09 update: a one-line mention); the preview repository named in the subcard command requires a login (HTTP 401). NeMo card-time and pinned sources gave bitwise-identical CPU outputs on four AMI recordings (local control), so the code revision is not a cause.",
+   "url_or_path": "https://arxiv.org/abs/2611.12246; .artifacts/docs/nemotron.pdf; tests/functional_tests/L2_Speaker_dev_run_EndtoEnd_Streaming_Diarizer_Inference.sh; https://developer.nvidia.com/blog/?p=104696; https://huggingface.co/nvidia/Nemotron-3-Diarization-preview; evidence/inputs/nemo-release-source-control-cpu.json",
+   "revision": "paper v1; NVIDIA-NeMo/Speech @ 9b3fd8024303b2605990f4d07b86a43c204e32bb (local clean checkout .artifacts/src/nemotron)",
+   "file_and_lines": "paper Table 1, Section 3.1, 3.2, Table 2",
+   "date": "paper 2026-11-09; others fetched 2026-12-01",
+   "sha256": "nemotron.pdf 6359e9603ef93ec97c1c07b6801ec1a62501c3f37283f7ea968ce257c96e4af5; source control 117d5b91391daa1ceae1edead47190d269af20ad6e8d9614d591156e5e209d53",
+   "official": true,
+   "blocker": "MISMATCH rows",
+   "status": "UNAVAILABLE",
+   "status_note": "no official evaluation detail beyond the card command exists in public sources"
+  },
+  {
+   "id": "X3",
+   "item": "GPU, stack and precision of NVIDIA's accuracy numbers. Precision bf16 is official (card command; card 'Precision: BF16'). The evaluation GPU is not published anywhere public: the card's RTX PRO 5000 Blackwell is the RTFx test hardware; PR #16276 (open, by an NVIDIA developer and paper co-author) measured its BF16 and NVFP4 DER on an RTX PRO 6000 Blackwell Max-Q with compiled encoders and streaming CUDA graphs (a different execution path), and reports AMI SDM 30.4 s as the one configuration that moved by more than 0.5 points with precision (+0.82). The card-time NeMo lock (058046ec, 2026-09-18) pins the same torch 2.11.0+cu129 / 2.12.0+cu132 and the same cuFFT / cuBLAS / cuDNN (cu13 9.20.0.48) as our installations, but whether NVIDIA ran from that lock is unknown.",
+   "url_or_path": "https://github.com/NVIDIA-NeMo/Speech/pull/16276; card README.md:652-656; .artifacts/src/nemotron-publication-058046ecdbf9b6e5a1589b5e429328988520413f/uv.lock",
+   "revision": "PR #16276 (open, created 2026-09-16); card @52a43267; NeMo 058046ec",
+   "file_and_lines": "PR body 'Results'; README.md:652-656; uv.lock torch/nvidia-* entries",
+   "date": "2026-09-16 .. 2026-10-16",
+   "sha256": "PR JSON 47f548250fb89f29d1c9681d5982188f0f7337e247d9d7845b94c8fd9d0a45c6; PR comments b36a3a0d...; card-time uv.lock aca0322611c32f834851720b72c04f75c6352e4ed9093b93f531420a3f196786; pinned uv.lock c36a12d87465ab78a9b5b7504dd90b5559ae50ba17cb2066bd66b6dca527159d",
+   "official": true,
+   "blocker": "MISMATCH rows (which GPU/stack to match)",
+   "status": "OFFICIAL PARTIAL",
+   "status_note": "precision confirmed; evaluation GPU UNAVAILABLE; GPUs named are speed/precision-study hardware only"
+  },
+  {
+   "id": "X4",
+   "item": "Cross-stack variation measured on stored outputs (A cu13, B cu12, and the non-official torch 2.8.0 runs as a third numeric stack; same NeMo 9b3fd80, same inputs: references, audio, offsets and durations verified identical for every run; independent scorer equals each stored score.json). AMI SDM corpus DER spread across the three stacks: 0.32 (30.4 s), 0.17 (1.04), 0.48 (0.64), 0.50 (0.32) points; per meeting A-B up to 0.4 / 6.9 / 15.3 / 5.6 points, and one or two meetings carry most of each corpus difference (0.64 s: TS3003b +0.88 corpus points, ES2004b -0.49; 0.32 s: TS3003c +0.28, ES2004a -0.17, ES2004b +0.13; 1.04 s: ES2004a +0.20). AliMeeting Far spread <= 0.03 points at every latency. The card's AMI SDM values lie inside the three-stack range at all four latencies; inside the A-B interval only at 1.04 s (0.012 / 0.020 / 0.139 points outside at 30.4 / 0.64 / 0.32 s). Same-stack repeats are bitwise identical, so a re-run on this GPU cannot change any row. Existing one-LSB dither control (torch 2.8.0, 30.4 s, 8 seeds): DER 11.03-12.02, sd 0.30, 3/8 within 0.10 of the card. Conclusion: for AMI SDM the variation from bit-level numeric differences (stack, GPU, LSB input noise) is larger than the 0.10 tolerance; for AliMeeting Far it is not, except the speaker count at 0.64 s (X5).",
+   "url_or_path": "audit/nemotron-strict-analysis-20261201/out/stack_spread.json (scripts/stack_spread.py); evidence/inputs/nemo-ami-sdm-dither-sensitivity.json",
+   "revision": "local outputs .artifacts/outputs/nemo-official-cu1{3,2}-*, nemo-{sdm,ali-far}-*, nemo-independent-*",
+   "file_and_lines": "per condition: runs, spread_max_minus_min, meetings_ranked_by_A_minus_B, per_meeting",
+   "date": "computed 2026-12-01",
+   "sha256": "stack_spread.json 7ffac48738f04e385d326e524a30c745e3e3e3a2bec442a355771a0d4937981e; dither e7e9ba19d24ff3f71cf95038470c98dc87eedd7973218e53ee1225c55fdb067a",
+   "official": false,
+   "blocker": "MISMATCH rows",
+   "status": "UNVERIFIED",
+   "status_note": "local measurement; consistent with E1/E2 (NVIDIA documents that bits change with stack and GPU model)"
+  },
+  {
+   "id": "X5",
+   "item": "AliMeeting Far 0.64 s speaker count: one recording, R8008_M8014 (reference 3 speakers). With post-processing bypassed a stream counts if one 10-ms frame exceeds 0.5. A (cu13): output channel 3 peaks at 0.5273 for 15 frames (486.83-487.17 s, 0.16 s in the RTTM) -> 4 speakers; torch 2.8.0: 0.5078 for 4 frames -> 4; B (cu12): the same channel peaks at 0.4258 in that span -> 3. A and the diagnostic stack therefore give 17/20 = 85 % (R8008_M8014, R8008_M8016 3->4, R8009_M8022 2->3), exactly the card's 85 % / MAE 0.15; B gives 18/20 = 90 % / 0.10, better than the card. The same recording is over-counted in all three stacks at 0.32 s (3-24 frames, peak 0.508-0.555). The DER effect is negligible (B 11.039 vs card 11.03). It is a near-threshold phantom stream decided by bf16 rounding, not an evaluation difference.",
+   "url_or_path": "audit/nemotron-strict-analysis-20261201/out/alifar_count_flip.json (scripts/count_flip.py)",
+   "revision": "local outputs nemo-official-cu1{3,2}-ali-far-0.64/predictions.pt, nemo-ali-far-0.64/predictions.pt.zst",
+   "file_and_lines": "'0.64'.count_flips.R8008_M8014",
+   "date": "computed 2026-12-01",
+   "sha256": "alifar_count_flip.json 05c4aa016401f5595ac6c4acbe43739f72e19b6e2a48fc13dd773fdbd3630a3b",
+   "official": false,
+   "blocker": "MISMATCH row AliMeeting Far 0.64 (B, SCA/MAE)",
+   "status": "UNVERIFIED",
+   "status_note": "local; which recordings the card miscounted is not published"
+  },
+  {
+   "id": "X6",
+   "item": "Illustrative spread model (an assumption, not a measurement): each meeting's outcome on an unseen GPU/stack is one of its three observed stack outcomes, uniformly and independently. Resulting corpus-DER sd: AMI SDM 0.14 / 0.18 / 0.48 / 0.17 (30.4 / 1.04 / 0.64 / 0.32 s); AliMeeting Far <= 0.015. The card's AMI values sit at the 54th / 50th / 59th / 19th percentile (central, i.e. consistent with being one draw). Probability that one run matches every card metric within tolerance: 0.67 / 0.28 / 0.15 / 0.18 (AMI), 1 / 1 / 0.67 / 1 (Ali); two independent installations: 0.45 / 0.08 / 0.02 / 0.03 and 1 / 1 / 0.45 / 1. Product over the 8 conditions: about 3e-3 for one installation, about 1e-5 for both. Three stacks under-sample the true spread, so these are optimistic.",
+   "url_or_path": "audit/nemotron-strict-analysis-20261201/out/stack_mixture.json (scripts/stack_mixture.py, seed 20261201, 200,000 draws)",
+   "revision": "local",
+   "file_and_lines": "conditions.*",
+   "date": "computed 2026-12-01",
+   "sha256": "stack_mixture.json 5a23ec9287e9390b87926caacb2960c63884a867a7ca79cdfa672da774bbb6f6",
+   "official": false,
+   "blocker": "achievability of Strict at 0.10 on any hardware",
+   "status": "UNVERIFIED",
+   "status_note": "model-based; no score was fitted or selected"
+  },
+  {
+   "id": "S1",
+   "item": "Nothing new was published: HF repo head still 52a43267 (commits API response byte-identical to Phase 2's), discussions #1-#9 unchanged, no new NeMo commit to the five relevant files after the pin, PR #16276 still open, issue #16517 (NEST checkpoint / data provenance) unanswered by NVIDIA.",
+   "url_or_path": "https://huggingface.co/api/models/nvidia/Nemotron-3-Diarization/commits/main; https://github.com/NVIDIA-NeMo/Speech/issues/16517",
+   "revision": "nvidia/Nemotron-3-Diarization @ 52a432672732425e4c19765b9fec9b5810e6f4ba (repo head on 2026-12-01)",
+   "file_and_lines": "n/a",
+   "date": "checked 2026-12-01",
+   "sha256": "HF commits bf2fa7fb366986850aaff5f4ce5324669c59406a0ca4242c281ba2ad51a97a14; discussions 8e74d4f7f84c14a0be3a7b0249f618cd0c88e770faa20d7927f8908954f15e9f; issue 16517 eb3d8fa9...",
+   "official": true,
+   "blocker": "all (state check)",
+   "status": "OFFICIAL CONFIRMED"
+  }
+ ],
+ "memory_decomposition": {
+  "sdm": {
+   "B": 16,
+   "T": 47556096,
+   "longest_s": 2972.26,
+   "card_sub_batches": [
+    [
+     0,
+     12
+    ],
+    [
+     12,
+     16
+    ]
+   ],
+   "sub_batches": [
+    {
+     "rows": [
+      0,
+      12
+     ],
+     "local_samples": 47556096,
+     "stft_frames": 297226,
+     "transient_at_stft": {
+      "timemask_bool": 570673152,
+      "preemph_x_fp32": 2282692608,
+      "center_padded_fp32": 2282717184,
+      "windowed_frames_fp32": 7304626176,
+      "complex_out_c64": 7333159872
+     },
+     "transient_at_stft_gib": 18.4159,
+     "transient_at_magnitude_gib": 14.1906
+    },
+    {
+     "rows": [
+      12,
+      16
+     ],
+     "local_samples": 28589568,
+     "stft_frames": 178685,
+     "transient_at_stft": {
+      "timemask_bool": 114358272,
+      "preemph_x_fp32": 457433088,
+      "center_padded_fp32": 457441280,
+      "windowed_frames_fp32": 1463787520,
+      "complex_out_c64": 1469505440
+     },
+     "transient_at_stft_gib": 3.6904,
+     "transient_at_magnitude_gib": 2.8437
+    }
+   ],
+   "resident_bytes": {
+    "weights_bf16": 198527686,
+    "audio_batch_fp32": 3043590144,
+    "lengths": 128
+   },
+   "resident_gib": 3.0195,
+   "targets_10ms_fp32_gib": 0.0709,
+   "full_feature_buffer_bf16_gib": 1.1339,
+   "predicted_hook_peak_gib": 21.4353,
+   "predicted_official_peak_gib": 21.5062,
+   "predicted_official_allocated_at_window_alloc_gib": 7.8737,
+   "windowed_frames_request_gib": 6.803,
+   "measured_hook_card_allocated_peak_gib": 21.444,
+   "measured_hook_3000_allocated_peak_gib_default_allocator": 5.522,
+   "hook_residual_gib": 0.0087
+  },
+  "ali-far": {
+   "B": 20,
+   "T": 33488219,
+   "longest_s": 2093.01,
+   "card_sub_batches": [
+    [
+     0,
+     17
+    ],
+    [
+     17,
+     20
+    ]
+   ],
+   "sub_batches": [
+    {
+     "rows": [
+      0,
+      17
+     ],
+     "local_samples": 33488219,
+     "stft_frames": 209302,
+     "transient_at_stft": {
+      "timemask_bool": 569299723,
+      "preemph_x_fp32": 2277198892,
+      "center_padded_fp32": 2277233708,
+      "windowed_frames_fp32": 7287058432,
+      "complex_out_c64": 7315523504
+     },
+     "transient_at_stft_gib": 18.3716,
+     "transient_at_magnitude_gib": 14.1564
+    },
+    {
+     "rows": [
+      17,
+      20
+     ],
+     "local_samples": 29314928,
+     "stft_frames": 183219,
+     "transient_at_stft": {
+      "timemask_bool": 87944784,
+      "preemph_x_fp32": 351779136,
+      "center_padded_fp32": 351785280,
+      "windowed_frames_fp32": 1125697536,
+      "complex_out_c64": 1130094792
+     },
+     "transient_at_stft_gib": 2.838,
+     "transient_at_magnitude_gib": 2.1869
+    }
+   ],
+   "resident_bytes": {
+    "weights_bf16": 198527686,
+    "audio_batch_fp32": 2679057520,
+    "lengths": 160
+   },
+   "resident_gib": 2.68,
+   "targets_10ms_fp32_gib": 0.0624,
+   "full_feature_buffer_bf16_gib": 0.9981,
+   "predicted_hook_peak_gib": 21.0515,
+   "predicted_official_peak_gib": 21.1139,
+   "predicted_official_allocated_at_window_alloc_gib": 7.5142,
+   "windowed_frames_request_gib": 6.7866,
+   "measured_hook_card_allocated_peak_gib": 21.061,
+   "measured_hook_3000_allocated_peak_gib_default_allocator": 4.761,
+   "hook_residual_gib": 0.0095
+  },
+  "oom_record_check": {
+   "source": ".artifacts/logs/nemo-official-cu13-sdm-30.4-literal.log:231 and :384 (cu13, 2026-11-28 16:42 / 16:52)",
+   "requested_gib": 6.8,
+   "allocated_by_pytorch_gib": 7.88,
+   "reserved_unallocated_gib": 0.226,
+   "process_in_use_gib": 8.4,
+   "total_capacity_gib": 15.44,
+   "non_pytorch_context_gib": 0.294,
+   "predicted_allocated_at_request_gib": 7.8737,
+   "predicted_request_gib": 6.803
+  },
+  "control_default_3000_runs": {
+   "cu13": {
+    "allocated_peak_gib": 5.615,
+    "reserved_peak_gib": 6.26,
+    "device_used_max_gib": 7.54,
+    "device_used_minus_reserved_gib": 1.28
+   },
+   "cu12": {
+    "allocated_peak_gib": 5.592,
+    "reserved_peak_gib": 6.045,
+    "device_used_max_gib": 7.278,
+    "device_used_minus_reserved_gib": 1.233
+   }
+  },
+  "device_need": {
+   "per_condition": {
+    "sdm": {
+     "allocated_peak_gib": 21.5062,
+     "context_gib": 0.294,
+     "device_need_expandable_segments_gib": 21.85,
+     "device_need_default_allocator_gib": [
+      22.03,
+      22.5
+     ]
+    },
+    "ali-far": {
+     "allocated_peak_gib": 21.1139,
+     "context_gib": 0.294,
+     "device_need_expandable_segments_gib": 21.46,
+     "device_need_default_allocator_gib": [
+      21.64,
+      22.11
+     ]
+    }
+   },
+   "note": "headless; add the memory of any other process on the GPU (desktop here ~0.75 GiB). 0.23 GiB = reserved-unallocated in the OOM record; 0.70 GiB = reserved-allocated on the NOTSOFAR-1 card runs (9.756-9.068); expandable_segments margin 0.05 GiB is an assumption."
+  }
+ },
+ "equivalence_status": {
+  "B_cu12": {
+   "feature_stage": "MEASURED bitwise equal on the whole condition at the card's partition (AMI 16/16, AliMeeting Far 20/20), unified-memory allocator; 3000 features allocator-independent",
+   "downstream": "identical input tensors by code (E3); streaming stage deterministic and allocator/memory-layout independent (control-default and control-managed reproduce the scored run bitwise)",
+   "missing": [
+    "an observed end-to-end card-command run on AMI SDM and AliMeeting Far (any latency) compared with the stored 3000 runs; possible only via unified memory here (BLOCKED in the protocol: the chain was gated on cu13's representative) or on a GPU with >= ~22 GiB usable"
+   ],
+   "status": "equivalent by derivation, not observed"
+  },
+  "A_cu13": {
+   "feature_stage": "NOT measured for the card's head sub-batches ([12 rows x 47,556,096 samples], [17 rows x 33,488,219]) nor tail sub-batches; cuFFT/cuBLAS docs give no batch-count invariance (E1, E2); supporting evidence only: cross-stack 3000 feature identity (E4), 4-meeting subset, NOTSOFAR-1 SC card command 160/160",
+   "downstream": "same code argument as B; same-stack repeats bitwise (SDM 30.4 and 1.04); no unified-memory control for cu13",
+   "missing": [
+    "card sub-batch features for AMI and AliMeeting (needs ~21.4 GiB, or the BLOCKED unified-memory route)",
+    "an end-to-end card-command run on AMI/AliMeeting",
+    "a memory-layout control (control-managed) for cu13"
+   ],
+   "status": "unproven; not provable on this GPU without relaxing a guard"
+  }
+ },
+ "mismatch_analysis": {
+  "per_condition": {
+   "sdm-30.4": {
+    "card_DER": 11.14,
+    "A_cu13": 11.1104,
+    "B_cu12": 11.1284,
+    "T28_torch280_diagnostic": 11.426,
+    "A_SCA": 87.5,
+    "B_SCA": 87.5,
+    "T28_SCA": 81.25,
+    "card_SCA": 87.5,
+    "card_inside_A_B_interval": false,
+    "card_distance_to_A_B_interval": 0.012,
+    "card_inside_three_stack_range": true,
+    "three_stack_spread": 0.3156,
+    "largest_per_meeting_A_minus_B_corpus_points": [
+     {
+      "uid": "TS3003c",
+      "A_minus_B_points": -0.0237,
+      "cumulative": -0.0237
+     },
+     {
+      "uid": "IS1009c",
+      "A_minus_B_points": -0.016,
+      "cumulative": -0.0397
+     },
+     {
+      "uid": "EN2002c",
+      "A_minus_B_points": 0.0141,
+      "cumulative": -0.0256
+     }
+    ],
+    "illustrative_model_DER_sd": 0.14,
+    "illustrative_P_one_run_all_card_metrics": 0.6679,
+    "illustrative_P_two_runs_all_card_metrics": 0.4461
+   },
+   "sdm-1.04": {
+    "card_DER": 12.8,
+    "A_cu13": 12.8155,
+    "B_cu12": 12.6974,
+    "T28_torch280_diagnostic": 12.863,
+    "A_SCA": 87.5,
+    "B_SCA": 87.5,
+    "T28_SCA": 81.25,
+    "card_SCA": 87.5,
+    "card_inside_A_B_interval": true,
+    "card_distance_to_A_B_interval": 0.0,
+    "card_inside_three_stack_range": true,
+    "three_stack_spread": 0.1656,
+    "largest_per_meeting_A_minus_B_corpus_points": [
+     {
+      "uid": "ES2004a",
+      "A_minus_B_points": 0.2034,
+      "cumulative": 0.2034
+     },
+     {
+      "uid": "ES2004c",
+      "A_minus_B_points": -0.1147,
+      "cumulative": 0.0888
+     },
+     {
+      "uid": "IS1009d",
+      "A_minus_B_points": -0.1138,
+      "cumulative": -0.025
+     }
+    ],
+    "illustrative_model_DER_sd": 0.1787,
+    "illustrative_P_one_run_all_card_metrics": 0.2843,
+    "illustrative_P_two_runs_all_card_metrics": 0.0808
+   },
+   "sdm-0.64": {
+    "card_DER": 13.06,
+    "A_cu13": 13.176,
+    "B_cu12": 13.0801,
+    "T28_torch280_diagnostic": 12.698,
+    "A_SCA": 87.5,
+    "B_SCA": 87.5,
+    "T28_SCA": 87.5,
+    "card_SCA": 87.5,
+    "card_inside_A_B_interval": false,
+    "card_distance_to_A_B_interval": 0.02,
+    "card_inside_three_stack_range": true,
+    "three_stack_spread": 0.478,
+    "largest_per_meeting_A_minus_B_corpus_points": [
+     {
+      "uid": "TS3003b",
+      "A_minus_B_points": 0.8788,
+      "cumulative": 0.8788
+     },
+     {
+      "uid": "ES2004b",
+      "A_minus_B_points": -0.4891,
+      "cumulative": 0.3897
+     },
+     {
+      "uid": "ES2004c",
+      "A_minus_B_points": -0.2,
+      "cumulative": 0.1897
+     }
+    ],
+    "illustrative_model_DER_sd": 0.4813,
+    "illustrative_P_one_run_all_card_metrics": 0.1454,
+    "illustrative_P_two_runs_all_card_metrics": 0.0211
+   },
+   "sdm-0.32": {
+    "card_DER": 12.95,
+    "A_cu13": 13.3918,
+    "B_cu12": 13.0887,
+    "T28_torch280_diagnostic": 12.8946,
+    "A_SCA": 87.5,
+    "B_SCA": 87.5,
+    "T28_SCA": 81.25,
+    "card_SCA": 87.5,
+    "card_inside_A_B_interval": false,
+    "card_distance_to_A_B_interval": 0.139,
+    "card_inside_three_stack_range": true,
+    "three_stack_spread": 0.4972,
+    "largest_per_meeting_A_minus_B_corpus_points": [
+     {
+      "uid": "TS3003c",
+      "A_minus_B_points": 0.2781,
+      "cumulative": 0.2781
+     },
+     {
+      "uid": "ES2004a",
+      "A_minus_B_points": -0.1652,
+      "cumulative": 0.1129
+     },
+     {
+      "uid": "ES2004b",
+      "A_minus_B_points": 0.1257,
+      "cumulative": 0.2386
+     }
+    ],
+    "illustrative_model_DER_sd": 0.172,
+    "illustrative_P_one_run_all_card_metrics": 0.1795,
+    "illustrative_P_two_runs_all_card_metrics": 0.0322
+   },
+   "ali-far-30.4": {
+    "card_DER": 10.47,
+    "A_cu13": 10.4732,
+    "B_cu12": 10.4848,
+    "T28_torch280_diagnostic": 10.4762,
+    "A_SCA": 100.0,
+    "B_SCA": 100.0,
+    "T28_SCA": 100.0,
+    "card_SCA": 100.0,
+    "card_inside_A_B_interval": false,
+    "card_distance_to_A_B_interval": 0.003,
+    "card_inside_three_stack_range": false,
+    "three_stack_spread": 0.0116,
+    "largest_per_meeting_A_minus_B_corpus_points": [
+     {
+      "uid": "R8005_M8009",
+      "A_minus_B_points": -0.0078,
+      "cumulative": -0.0078
+     },
+     {
+      "uid": "R8004_M8006",
+      "A_minus_B_points": -0.0076,
+      "cumulative": -0.0154
+     },
+     {
+      "uid": "R8008_M8016",
+      "A_minus_B_points": 0.0037,
+      "cumulative": -0.0117
+     }
+    ],
+    "illustrative_model_DER_sd": 0.0059,
+    "illustrative_P_one_run_all_card_metrics": 1.0,
+    "illustrative_P_two_runs_all_card_metrics": 1.0
+   },
+   "ali-far-1.04": {
+    "card_DER": 10.8,
+    "A_cu13": 10.821,
+    "B_cu12": 10.8377,
+    "T28_torch280_diagnostic": 10.8378,
+    "A_SCA": 95.0,
+    "B_SCA": 95.0,
+    "T28_SCA": 95.0,
+    "card_SCA": 95.0,
+    "card_inside_A_B_interval": false,
+    "card_distance_to_A_B_interval": 0.021,
+    "card_inside_three_stack_range": false,
+    "three_stack_spread": 0.0168,
+    "largest_per_meeting_A_minus_B_corpus_points": [
+     {
+      "uid": "R8008_M8015",
+      "A_minus_B_points": -0.0115,
+      "cumulative": -0.0115
+     },
+     {
+      "uid": "R8008_M8016",
+      "A_minus_B_points": -0.0096,
+      "cumulative": -0.0211
+     },
+     {
+      "uid": "R8002_M8003",
+      "A_minus_B_points": 0.0056,
+      "cumulative": -0.0155
+     }
+    ],
+    "illustrative_model_DER_sd": 0.0096,
+    "illustrative_P_one_run_all_card_metrics": 1.0,
+    "illustrative_P_two_runs_all_card_metrics": 1.0
+   },
+   "ali-far-0.64": {
+    "card_DER": 11.03,
+    "A_cu13": 11.0197,
+    "B_cu12": 11.0386,
+    "T28_torch280_diagnostic": 11.0066,
+    "A_SCA": 85.0,
+    "B_SCA": 90.0,
+    "T28_SCA": 85.0,
+    "card_SCA": 85.0,
+    "card_inside_A_B_interval": true,
+    "card_distance_to_A_B_interval": 0.0,
+    "card_inside_three_stack_range": true,
+    "three_stack_spread": 0.032,
+    "largest_per_meeting_A_minus_B_corpus_points": [
+     {
+      "uid": "R8008_M8016",
+      "A_minus_B_points": 0.0152,
+      "cumulative": 0.0152
+     },
+     {
+      "uid": "R8006_M8012",
+      "A_minus_B_points": -0.0087,
+      "cumulative": 0.0065
+     },
+     {
+      "uid": "R8005_M8007",
+      "A_minus_B_points": -0.0067,
+      "cumulative": -0.0002
+     }
+    ],
+    "illustrative_model_DER_sd": 0.0144,
+    "illustrative_P_one_run_all_card_metrics": 0.6686,
+    "illustrative_P_two_runs_all_card_metrics": 0.447
+   },
+   "ali-far-0.32": {
+    "card_DER": 11.6,
+    "A_cu13": 11.6392,
+    "B_cu12": 11.6281,
+    "T28_torch280_diagnostic": 11.6217,
+    "A_SCA": 85.0,
+    "B_SCA": 85.0,
+    "T28_SCA": 85.0,
+    "card_SCA": 85.0,
+    "card_inside_A_B_interval": false,
+    "card_distance_to_A_B_interval": 0.028,
+    "card_inside_three_stack_range": false,
+    "three_stack_spread": 0.0174,
+    "largest_per_meeting_A_minus_B_corpus_points": [
+     {
+      "uid": "R8004_M8006",
+      "A_minus_B_points": 0.0115,
+      "cumulative": 0.0115
+     },
+     {
+      "uid": "R8005_M8009",
+      "A_minus_B_points": 0.0093,
+      "cumulative": 0.0208
+     },
+     {
+      "uid": "R8009_M8028",
+      "A_minus_B_points": -0.0074,
+      "cumulative": 0.0134
+     }
+    ],
+    "illustrative_model_DER_sd": 0.0115,
+    "illustrative_P_one_run_all_card_metrics": 1.0,
+    "illustrative_P_two_runs_all_card_metrics": 1.0
+   }
+  },
+  "explanation": "The four MISMATCH rows are not explained by any official evaluation detail (X1, X2). They are the outcome of bit-level numeric differences between stacks (and, per NVIDIA's cuBLAS/cuFFT documentation, GPU models), amplified by speaker-cache decisions in a few AMI SDM meetings (X4) and by a near-threshold phantom stream in one AliMeeting recording (X5). The card's own AMI SDM values are non-monotonic in latency (13.06 at 0.64 s > 12.95 at 0.32 s), which is consistent with the same noise.",
+  "no_experiment_justified": "No official basis changes any argument, input or scorer of these rows; on this GPU/stack a re-run is bitwise identical, and perturbation or seed runs would only select among outcomes. Nothing is proposed to 'fix' them."
+ },
+ "hardware": {
+  "requirement": "Torch-visible GPU memory (headless) for the literal card command, both stacks (tensor sizes are stack-independent; non-PyTorch context 0.29 GiB at the feature stage in cu13 and torch 2.8.0; cu12 device-wide figures differ from cu13 by <= 0.05 GiB): AMI SDM 21.51 GiB allocated -> about 21.85 GiB with expandable_segments, 22.0-22.5 GiB with the default allocator; AliMeeting Far 21.11 GiB allocated -> about 21.5-22.1 GiB. Add the memory of any other process (desktop here about 0.75 GiB). The streaming stage that follows needs far less (whole-run peak of the 3000 runs 5.6 GiB allocated).",
+  "gpu_16gb_this_machine": "NO (15.44 GiB visible; even headless, about 16.2 GiB, short by about 6 GiB).",
+  "gpu_24gb": "YES for boards that expose about 23.5 GiB or more to PyTorch (24 GiB GDDR without ECC, e.g. RTX 3090/4090-class or 24 GB RTX workstation boards): margin about 1.1-1.8 GiB headless, 0.4-1.1 GiB with a 0.75 GiB desktop. NOT safe for ECC-enabled 24 GB data-centre boards that expose only about 22 GiB (e.g. A10/A10G/L4-class): margin -0.5 to +0.6 GiB for AMI. Check torch.cuda.get_device_properties(0).total_memory before use. These board figures are typical values, not measured here.",
+  "gpu_32gb": "Not required; about 9 GiB margin (also covers a desktop and the default allocator).",
+  "caveat": "Any other GPU model changes the numerics (E1, E2): there the card command and the 3000 command must be compared again in both stacks, and every score is a new outcome, not our RTX 5080 numbers."
+ },
+ "strict_verdict": {
+  "this_machine": "NOT ACHIEVABLE. The card command cannot run (21.5 GiB allocated against 15.44 GiB visible), the unified-memory route is BLOCKED by the registered guards, cu13 equivalence cannot be measured, and independently of memory 4 of 8 conditions are MISMATCH in at least one installation with outputs that repeat bitwise.",
+  "gpu_24gb_or_larger": "The card command becomes runnable and equivalence becomes directly measurable, but Strict READY is not realistically achievable: AMI SDM at 1.04 / 0.64 / 0.32 s varies by more than the 0.10 tolerance across stacks and (per NVIDIA's documentation) GPU models; the illustrative probability that both installations land inside on all 8 conditions is about 1e-5. Even NVIDIA's own GPU and libraries would at best reproduce one installation's numbers; the second installation (cu12) is a different numeric stack and remains a separate outcome.",
+  "without_scope_change": "Not attainable. The blocker that remains after memory is solved is numerical irreproducibility of AMI SDM (and one speaker-count threshold case) relative to a 0.10 tolerance and the two-stack rule, not an official-procedure gap."
+ },
+ "proposed_experiments": [
+  {
+   "id": "E1",
+   "status": "PROPOSED, NOT RUN; requires a PROTOCOL.md registration first; GPU (this machine, default allocator, fits 16 GB)",
+   "purpose": "Diagnostic for stack A only: whether cu13's official featurizer gives the 3000 features at the card's tail sub-batch shapes (AMI rows [12,16), AliMeeting rows [17,20)) and at the head width L0 for k = 1, 2, 3, 4, 6, 8 rows. Cannot prove k = 12 / 17 (cuFFT 2.13) and cannot make a Strict PASS.",
+   "command": "python3 audit/nemotron-strict-analysis-20261201/scripts/proposed_e1_cu13_card_shape_features.py --registered \"<exact PROTOCOL.md heading>\" sdm ali-far",
+   "writes": "audit/nemotron-strict-analysis-20261201/out/e1-{sdm,ali-far}-cu13.json; .artifacts/outputs/nemo-e1-card-shape-features-<ch>-cu13/",
+   "guards": "both GPU leases (flock), tools/nemo_managed.run_monitored unchanged (MemAvailable >= 6 GiB, swap growth <= 1 GiB, 1800 s); each sweep step runs only if torch.cuda.mem_get_info shows its need + 0.3 GiB",
+   "script_sha256": "6160e942e561554dac0b0ad549c70d7798da07f5014987a9e24bd36c8041cd0e"
+  },
+  {
+   "id": "E2",
+   "status": "PROPOSED, NOT RUN; needs the user's approval to use another machine and a PROTOCOL.md registration; tools/nemo_card_full_runs.py refuses card-default where 36000 splits a batch (splits_at_card), so that gate needs a registered capacity-based change, or the literal commands below are run directly",
+   "purpose": "Literal card command vs stored 3000 command on a GPU exposing >= 23.5 GiB (headless preferred; the RTX PRO 5000 Blackwell named for the card's RTFx is the closest documented NVIDIA hardware), both stacks, AMI SDM and AliMeeting Far, all four latencies: measure equivalence there and score.",
+   "commands": {
+    "card": "OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 <ROOT>/env/nemotron-official-<cu13|cu12>/bin/python <ROOT>/src/nemotron/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py model_path=<ROOT>/models/nemotron/Nemotron-3-Diarization.nemo dataset_manifest=<OUT>/audio.jsonl batch_size=32 collar=0 ignore_overlap=false precision=bf16 compile_encoder=false chunk_left_context=0 spkcache_len=264 chunk_len=<C> chunk_right_context=<R> fifo_len=<F> spkcache_update_period=<U> out_rttm_dir=<OUT>/rttm out_preds_tensors=<OUT>/predictions.pt",
+    "same_gpu_3000": "the same command with max_batch_dur=3000 added, into <OUT3000>",
+    "latency_values": {
+     "30.4": "C=340 R=40 F=40 U=300",
+     "1.04": "C=9 R=4 F=264 U=222",
+     "0.64": "C=6 R=2 F=264 U=222",
+     "0.32": "C=3 R=1 F=264 U=222"
+    },
+    "manifest": "<OUT>/audio.jsonl = .artifacts/outputs/nemo-official-cu13-<sdm|ali-far>-<lat>/audio.jsonl with paths rewritten only (16 AMI Array1-01 / 20 AliMeeting Test_Ali_far channel-0 files, forced-alignment RTTMs)",
+    "compare": "<ROOT>/env/nemotron-official-<stack>/bin/python tools/nemo_compare_runs.py compare <OUT3000> <OUT> --json <OUT>/compare-3000.json",
+    "score": "<ROOT>/env/nemotron-official-<stack>/bin/python recipes/nemo_score.py <OUT>",
+    "record": "nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv; python -c 'import torch; p=torch.cuda.get_device_properties(0); print(p.name, p.total_memory, p.multi_processor_count)'",
+    "oom_fallback": "only if the literal command OOMs: one registered re-run with PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True, nothing else changed"
+   },
+   "expected": "card == 3000 bitwise on that GPU is likely (it held in cu12 here) but must be shown per stack; the scores are new outcomes and the AMI SDM low-latency rows are unlikely to be inside 0.10 in both stacks (X6)."
+  },
+  {
+   "id": "author_request",
+   "status": "draft for the user to decide (nothing sent)",
+   "text": "Ask NVIDIA (HF discussion on nvidia/Nemotron-3-Diarization or NeMo issue) for: the GPU model, driver, torch/CUDA library versions and max_batch_dur behind the card's AMI SDM and AliMeeting Far rows; per-recording DER/speaker counts or prediction tensors for those rows at all four latencies; and whether they consider a 0.10-point reproduction tolerance meaningful given cross-GPU variation at low latency."
+  }
+ ],
+ "corrections_for_the_package": [
+  "PROTOCOL.md:238-239 and evidence/inputs/nemotron-research-path-20261130.json (oom_records): the 6.80 GiB request is the windowed-frames tensor inside ATen's stft and the second large tensor is the 6.83 GiB complex output (M3); totals unchanged.",
+  "PROTOCOL.md:203 '15.2 GiB' is superseded by the measured 21.44 GiB (21.51 GiB with the official command's targets).",
+  "The cu13 full-batch feature records say passed=false because their unified-memory pass was skipped, not because a comparison failed (E6).",
+  "RESEARCH_BASELINE_STATUS.md section 5 '24 GB or more': true only for boards exposing about 23.5 GiB or more; ECC-enabled 24 GB boards (about 22 GiB visible) are not safe; and a new GPU gives new numbers (hardware.caveat)."
+ ],
+ "analysis_scripts_sha256": {
+  "count_flip.py": "c0417860b4592de6ff785bb6f35242b016baf8b1ff19cadd25097e738fc551f5",
+  "memory_decomposition.py": "264eda17ff679e995b3de6353e8e42c76f3083171268cb1f2acd60677cf22f1d",
+  "proposed_e1_cu13_card_shape_features.py": "6160e942e561554dac0b0ad549c70d7798da07f5014987a9e24bd36c8041cd0e",
+  "stack_mixture.py": "bb88aa23c89b3e0a05d60860e9f7f2382df3f7fd9137ef8f6c06e068e747a30e",
+  "stack_spread.py": "cf98e0c720a05a79efcbb7db21732e22d9405e027376ac4f0a11ba6bdf92fad8"
+ },
+ "analysis_outputs_sha256": {
+  "alifar_count_flip.json": "05c4aa016401f5595ac6c4acbe43739f72e19b6e2a48fc13dd773fdbd3630a3b",
+  "memory_decomposition.json": "afde33fb1092eccc8e5b4121f30971764fd109f2f86ba7b519425877636375f2",
+  "stack_mixture.json": "5a23ec9287e9390b87926caacb2960c63884a867a7ca79cdfa672da774bbb6f6",
+  "stack_spread.json": "7ffac48738f04e385d326e524a30c745e3e3e3a2bec442a355771a0d4937981e"
+ }
+}

@@ -1,0 +1,861 @@
+                                           JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                                                                                1
+
+
+
+
+                                             Efficient and Robust Speaker Diarization via Structured Pruning of
+                                                                                            Self-Supervised Models
+                                                 Jiangyu Han, Petr Pálka, Marc Delcroix, Federico Landini, Johan Rohdin, Jan Černocký, Lukáš Burget
+
+
+
+
+                                              Abstract—This work presents a framework for compressing                  for this purpose. Knowledge distillation trains a compact
+                                           self-supervised models for speaker diarization through structured           student to imitate a larger teacher [7]–[9], while structured
+                                           pruning guided by knowledge distillation. We investigate pruning            pruning [10]–[14] automatically removes groups of redundant
+                                           objectives that target reducing both model parameters and
+                                                                                                                       parameters—such as attention heads or intermediate dimen-
+arXiv:2506.18623v3 [eess.AS] 16 Sep 2026
+
+
+
+
+                                           computational complexity, where knowledge distillation enables
+                                           compact models and pruning removes unnecessary parameters                   sions of feed-forward networks—from large pre-trained mod-
+                                           to improve hardware efficiency. We further analyze alternative              els. Unlike unstructured pruning, which removes individual
+                                           pruning strategies, showing that a simple overall pruning ap-               weights and typically depends on support for sparse matrix op-
+                                           proach provides the best balance between efficiency and accuracy.           erations [15], [16], structured pruning preserves architectural
+                                           Compared to the original unpruned model, our method achieves
+                                           up to 80% model size reduction and 4x faster inference without              regularity, making it more compatible with standard inference
+                                           performance degradation. Comprehensive experiments across                   frameworks and capable of delivering real improvements in
+                                           eight public diarization datasets demonstrate that the pruned               runtime and memory efficiency. Moreover, combining pruning
+                                           models consistently match or surpass the performance of their               with distillation objectives has been shown to further enhance
+                                           uncompressed counterparts. Furthermore, we show strong out-                 the performance of compressed models [12], [15], [17].
+                                           of-domain generalization on the CHiME-6 dataset, achieving
+                                           accuracy comparable to the top systems in the CHiME-7 chal-                    In the field of speech processing, model compression has
+                                           lenge without any domain adaptation. These results highlight                been extensively explored for SSL models through the SU-
+                                           that structured pruning, when guided by distillation, can yield             PERB benchmark [7], [18] and in automatic speech recog-
+                                           efficient and generalizable diarization systems suitable for real-          nition (ASR) tasks [19], [20]. Although their results are
+                                           world applications.                                                         promising, performance often degrades sharply at high pruning
+                                              Index Terms—Speaker diarization, WavLM, model compres-                   ratios. Speaker diarization poses an additional challenge, as
+                                           sion, knowledge distillation, structured pruning                            it must handle long multi-speaker recordings under diverse
+                                                                                                                       acoustic conditions—yet it may require less representational
+                                                                                                                       capacity than content-based tasks such as ASR. This raises
+                                                                    I. I NTRODUCTION
+                                                                                                                       an important question: can large self-supervised models be
+                                              Understanding multi-speaker conversations requires identi-               pruned more aggressively for diarization without loss of accu-
+                                           fying when each person is speaking and attributing speech                   racy? In this paper, we show that the answer is yes: structured
+                                           segments to the correct speaker—a task known as speaker                     pruning guided by distillation can yield compact and efficient
+                                           diarization. In recent years, pre-trained self-supervised learn-            diarization models that generalize well across domains.
+                                           ing (SSL) models have revolutionized speech representation                     In our previous work [21], we investigated structured prun-
+                                           learning, leading to major advances across a wide range of                  ing of WavLM models for speaker diarization. Unlike existing
+                                           tasks [1]. Among them, WavLM [2] has become a cornerstone                   approaches that often struggle to maintain acoustic represen-
+                                           in state-of-the-art speaker diarization systems [3]–[5]. These              tation integrity at high sparsity, we demonstrated that fine-
+                                           systems leverage the contextualized acoustic representations                tuning the WavLM model with a diarization objective before
+                                           offered by SSL models, substantially reducing diarization                   structured pruning is instrumental in guiding self-supervised
+                                           error rates (DER) in complex conversational scenarios. Despite              models to retain robust task-specific knowledge during the
+                                           these gains, SSL-based diarization systems remain difficult to              compression process. With this strategy, we achieved up
+                                           deploy in practice due to the high computational and memory                 to 80% parameter reduction for both WavLM Base+ and
+                                           demands of large models such as WavLM. With hundreds                        WavLM Large models, together with 4.0× and 2.6× infer-
+                                           of millions of parameters, these models incur high inference                ence speedups on a single GPU without performance loss.
+                                           latency and require considerable hardware resources, limiting               Nevertheless, a comprehensive analysis of structured pruning
+                                           their use in latency-critical and on-device applications.                   behaviors was beyond the scope of that study.
+                                              The limitations of large pre-trained models have motivated                  Building on these initial findings, in this paper, we incorpo-
+                                           growing interest in model compression techniques [6] aimed at               rate new pruning objectives based on the number of multiply-
+                                           reducing resource consumption while preserving performance.                 accumulate operations (MACs), alternative pruning strategies,
+                                           Two complementary approaches have been widely explored                      and a substantially broader experimental evaluation into the
+                                                                                                                       framework. We also analyze the influence of training data
+                                             Jiangyu Han, Petr Pálka, Federico Landini, Johan Rohdin, Jan Černocký,   quantity on pruning effectiveness, showing that using only
+                                           and Lukáš Burget are with Brno University of Technology, Speech@FIT,
+                                           Czechia Republic. Marc Delcroix is with NTT, Inc., Japan. Corresponding     half of the available data can substantially reduce training
+                                           author: ihan@fit.vut.cz                                                     time while maintaining comparable performance. Whereas
+JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                                                                                    2
+
+
+
+                                                                                A. Speaker diarization pipeline
+                                                                                   This subsection describes the speaker diarization pipeline
+                                                                                used in the proposed framework, which corresponds to the
+                                                                                model architecture employed in both Stage 1 (pre-fine-
+                                                                                tuning) and Stage 3 (re-fine-tuning after pruning). We adopt
+                                                                                DiariZen [5], which follows the EEND-VC (end-to-end neural
+                                                                                diarization with vector clustering) paradigm [33], [34] by com-
+Fig. 1. Overview of the proposed method: (a) WavLM-based end-to-end             bining a local end-to-end neural diarization (EEND) module
+diarization model used for fine-tuning, and (b) structured pruning applied to
+its WavLM component (light-colored regions denote pruned units).                with a Pyannote-based [35] backend for speaker clustering and
+                                                                                stitching of local-window decisions. As shown in Figure 1(a),
+                                                                                the EEND module comprises a pre-trained WavLM [2], a
+our earlier study focused on meeting-style datasets such as                     Conformer [36], and a linear classifier.
+AMI [22], [23], AISHELL-4 [24], and AliMeeting [25], the                           Formally, given an input speech signal x with T frames,
+present work expands to a diverse compound dataset covering                     speaker diarization aims to estimate frame-level speaker labels.
+eight public diarization corpora—AMI, AISHELL-4, AliMeet-                       Conventionally, it is formulated as a multi-label classification
+ing, NOTSOFAR-1 [26], MSDWild [27], DIHARD-3 [28],                              problem [37], where speaker activity is represented by a binary
+RAMC [29], and VoxConverse [30]—and further evaluates                           matrix Y ∈ {0, 1}T ×C indicating the joint activity of C
+generalization to out-of-domain data using CHiME-6 [31].                        speakers. Alternatively, as adopted in this paper, diarization
+Notably, even without any domain adaptation, our method                         is modeled as a multi-class classification problem [38], where
+remains competitive and achieves results comparable to the                      each frame is assigned to one of K mutually exclusive classes
+third-place system in the CHiME-7 challenge [32].                               (e.g., silence, single-speaker activity, or overlapping speech).
+   The main contributions of this paper are as follows:                            Following SUPERB [39], hidden representations from all
+   1) We incorporate new pruning objectives, sparsity schedul-                  WavLM layers are combined via a learnable layer-wise
+      ing strategies, and data-efficient training schemes into                  weighted sum used as input to the Conformer. The Conformer
+      our structured pruning framework.                                         consists of four blocks, each comprising a feed-forward mod-
+   2) We conduct comprehensive evaluations across eight di-                     ule (input and hidden dimensions of 256 and 1024, respec-
+      verse diarization corpora and demonstrate robust out-                     tively), a multi-head self-attention module with four heads,
+      of-domain generalization without domain adaptation.                       and a convolution module with kernel size 31. All dropout
+      Notably, our pruned models achieve state-of-the-art per-                  rates in the Conformer are set to 0.1. The Conformer output
+      formance on the majority of public benchmark datasets.                    is passed to a linear layer that produces frame-level logits, and
+   3) We release all trained models and code to support                         a final softmax yields powerset labels for the EEND objective.
+      reproducibility and future research within the speaker                    The model is trained with the powerset loss [38], supporting
+      diarization community1 .                                                  up to four speakers with at most two overlapping speakers.
+                                                                                   We consider both WavLM Base+ and WavLM Large vari-
+                                                                                ants (approximately 94.4 M and 316.6 M parameters, respec-
+  II. K NOWLEDGE D ISTILLATION -G UIDED S TRUCTURED
+                                                                                tively), while the Conformer and linear layers contribute an
+               P RUNING F RAMEWORK
+                                                                                additional 6.1 M parameters.
+   The proposed framework follows a three-stage pipeline
+to obtain compact yet high-performing diarization models                        B. Structured pruning guided by knowledge distillation
+from large self-supervised backbones. Stage 1: A pre-trained
+WavLM model is first fine-tuned within an end-to-end diariza-                      This subsection describes Stage 2 (pruning + distillation)
+tion framework to adapt it to the speaker diarization task.                     of the proposed framework. Our objective here is to provide
+Stage 2: The fine-tuned model then undergoes structured                         a self-contained description of structured pruning as adopted
+pruning guided by knowledge distillation, which removes                         in our framework. A complete theoretical treatment is beyond
+redundant components while preserving the performance of                        the scope of this paper, and interested readers may consult the
+the task. Stage 3: The pruned model is re-finetuned within                      original work [10] for further theoretical details if necessary.
+the same diarization pipeline to recover any performance loss.                     As illustrated in Figure 1(b), structured pruning is applied
+The overall architecture and pruning strategy are illustrated                   exclusively to the WavLM model. Following prior studies [10],
+in Figure 1, where pruning operates across different architec-                  [12], [18], we formulate pruning as minimizing
+tural components, including individual convolutional neural                                             L(θ) + λ∥θ∥0 ,                       (1)
+network (CNN) kernels, complete attention heads in multi-
+head attention (MHA) layers, and rows and columns of weight                     where L(θ) is the training loss, ∥θ∥0 is an L0 regularization
+matrices corresponding to specific intermediate dimensions in                   term that penalizes the number of nonzero parameters (thus
+the feed-forward (FFN) layers. Detailed training configurations                 encouraging pruning), and λ > 0 controls the pruning strength.
+for these stages are provided in Section III-B, and an ablation                 To ensure structured pruning, we group the parameters of
+of alternative pruning strategies is presented in Section IV-E3.                WavLM into J disjoint groups (e.g., CNN kernels or MHA
+                                                                                heads) and count parameters in ∥θ∥0 as nonzero when at least
+  1 https://github.com/BUTSpeechFIT/DiariZen                                    one parameter in their group is nonzero; thus, all parameters
+JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                                                                         3
+
+
+
+within a group are pruned or retained jointly. We therefore          zj drawn from the Hard-Concrete distributions using the
+denote the prunable parameters as θ = {θj }Jj=1 , where θj           reparameterization trick [10], [12]:
+represents the parameters of jth group.                                                                                   
+                                                                                            log uj − log(1 − uj ) + log αj
+     Distillation loss: While various options for the training             sj = sigmoid                                      ,
+loss L(θ) are possible (see Sec. IV-E3), we obtain the best                                               β
+performance using a distillation-based loss inspired by [18].              zj = min(1, max(0, (ζ − γ)sj + γ)),                 (4)
+Specifically, the fine-tuned WavLM serves as both the fixed
+                                                                     where uj ∼ U (0, 1), β is a temperature parameter control-
+teacher and the initialization for the student, whose parameters
+                                                                     ling how closely the continuous distribution approximates a
+θ are trainable and prunable. Given the tth frame outputs from
+                                             (i)             (i)     discrete gate, sj ∈ (0, 1) follows a binary-concrete distribu-
+the ith Transformer layer of the teacher ht and student ĥt ,
+                                                                     tion [40], [41], and (γ, ζ) = (−0.1, 1.1) stretch sj beyond
+the distillation loss combines L1 penalty and cosine distances
+                                                                     (0, 1). The final clamping to (0, 1) yields a nonzero probability
+with equal weights [7], [18]:
+                                                                     mass at zj = 0. Following [10], [18], we fix β = 2/3
+                  T                                                  throughout our experiments. Equation (4) thus provides a
+                                (i)   (i)          (i)   (i)         differentiable reparameterization of zj for back-propagation.
+                 XX
+       L(θ) =              L1 (ht , ĥt ) − cos(ht , ĥt ),    (2)
+                 i∈S t=1                                                   Expected sparsity and optimization: The Hard-Concrete
+                                                                     distribution also enables a closed-form expression for the
+where T is the number of frames and S denotes the set of             expected ∥θ∥0 term, allowing its gradient with respect to α
+transformer layers used for teacher–student matching. We set         to be computed without Monte Carlo sampling:
+S = {0, 4, 8, 12} for the Base+ model and S = {0, 8, 16, 24}
+                                                                                           J                               
+for the Large model, where index 0 denotes the input to                                    X                             −γ
+                                                                      Eq(z|α) [∥θ∥0 ] =        Nj sigmoid log αj − β log      , (5)
+the first transformer layer. Note that the distillation loss only                                                         ζ
+                                                                                           j=1
+constrains the prunable student model to mimic the behavior of
+its teacher and does not determine which modules are pruned.         where Nj is the number of parameters in group j. To pre-
+For example, although the distillation loss is computed on the       cisely control sparsity, we adopt the augmented-Lagrangian
+outputs of the transformer layers, in our framework, all CNN         formulation [11]:
+and Transformer layers are target to pruning. We next describe
+                                                                       max min Eq(z|α) L(θ) + λ1 (∥θ∥0 − t) + λ2 (∥θ∥0 − t)2 ,
+                                                                                                                           
+how this loss is combined with structured pruning through
+                                                                      λ1 ,λ2 θ̃,α
+stochastic gating to enforce sparsity in WavLM.
+                                                                                                                                  (6)
+      Stochastic gating and relaxation: Direct optimization
+of (1) is intractable due to the discrete, combinatorial, and non-   where λ1 , λ2 ∈ R are learnable Lagrange multipliers, initial-
+differentiable nature of ∥θ∥0 . Following [10], we express each      ized to zeros and dynamically updated during training, and t
+parameter group as θj = θ̃j zj , where θ̃j are learnable weights     is the pre-defined target sparsity.
+and zj is a stochastic gate indicating whether the group is               Inference: At inference time, the stochastic gates are
+active. Modeling the gates as independent Bernoulli random           replaced by deterministic estimates
+variables and denoting their collection as z = {zj }Jj=1 allows
+the original objective (1) to be equivalently rewritten as the            ẑj = min(1, max(0, (ζ − γ) sigmoid(log αj ) + γ)),
+minimization of its expected value over z:
+                                                                     and the remaining parameters θ̃j with ẑj > 0 are retained,
+                  min Eq(z|α) [L(θ) + λ∥θ∥0 ] ,                (3)   yielding a dense and hardware-efficient pruned model suitable
+                  θ̃,α                                               for deployment in real-time diarization systems.
+
+where α = {αj } are the parameters controlling the activation
+probability of each gate. Note that θ in the expectation depends     C. Structured pruning based on MACs
+on z through the stochastic gating mechanism defined above.             This subsection extends Stage 2 (pruning + distillation)
+At the optimum, the Bernoulli gates become deterministic (i.e.,      by introducing MAC-based structured pruning. In addition to
+each zj equals 0 or 1 with probability 1), thus defining the         parameter count, pruning can also be guided by the number
+pattern of structured pruning.                                       of multiply–accumulate operations (MACs), providing a more
+   If zj were truly Bernoulli, optimization of (3) would remain      direct estimate of computational cost. The key difference from
+intractable because of non-differentiability. Following [10],        parameter-based pruning lies in the sparsity objective, which
+we replace the Bernoulli gates with Hard-Concrete gates—             is now defined with respect to the total MACs, rather than the
+continuous relaxations of Bernoulli distributions defined on         number of parameters. Specifically, we compute the MACs for
+[0, 1]. This formulation assigns nonzero probability mass to         each prunable group and define the computational sparsity as
+zj = 0, and its location parameter αj > 0 controls the sparsity      the ratio of pruned to total MACs.
+level: smaller αj yields a higher probability of zj being zero.         Following [19], we estimate MACs using the formulas
+      Reparameterization:      To compute gradients of               implemented in the DeepSpeed2 FLOPs profiler. For an input
+Eq(z|α) [L(θ)] in (3) with respect to both θ̃ and α, the
+expectation is approximated empirically via samples of                 2 https://github.com/deepspeedai/DeepSpeed
+JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                                                                           4
+
+
+
+                                                                TABLE I
+  I NFORMATION ABOUT THE DIFFERENT DATASETS INCLUDES THE NUMBER OF RECORDINGS , THE MINIMUM AND MAXIMUM NUMBER OF SPEAKERS ,
+      TOTAL DURATION ( IN HOURS ), AND THE AVERAGE LENGTH ( IN MINUTES ). T HE CHARACTERISTICS OF EACH DATASET ARE ALSO PROVIDED .
+
+                        Train               Development                  Test
+  Dataset                                                                             Characteristics
+              #recs #spk #hrs min/rec #recs #spk #hrs min/rec #recs #spk #hrs min/rec
+  AMI          134 3-5     79.7 35.7    18    4    9.7  32.3    16   3-4    9.1 34.1  Meetings in English in different rooms
+  AISHELL-4    173 3-7     97.2 33.8    18   4-7   9.9  33.8    20   5-7 12.7   38.2  Discussions in Mandarin in different rooms
+  AliMeeting   209 2-4 111.4    32.0     8   2-4   4.2  31.5    20   2-4 10.8   32.4  Meetings in Mandarin in different rooms
+  NOTSOFAR-1 526 4-8       54.3  6.2   117 4-6 12.2      6.2   160 3-7 16.7      6.3  Meetings in English in different rooms
+  MSDWild     2476 2-4     66.1  1.6   177 3-10 4.1      1.4   490 2-4      9.9  1.2  Daily casual conversations (multilingual)
+  DIHARD3      204 1-10 27.4     8.1    50   1-8   6.7   8.1   259 1-9 33.0      7.7  Wide variety of domains
+  RAMC         289   2    149.6 31.1    19    2    9.9  31.2    43    2    20.6 28.8  Phone calls in Mandarin
+  VoxConverse  174 1-20 16.5     5.7    42 1-15 3.8      5.4   232 1-21 43.5    11.3  Wide variety of domains (multilingual)
+  CHiME-6       14   4     35.4 151      2    4    4.5  134      4    4    10.0 150   Dinner parties in English at home
+
+
+
+sequence of length T and hidden size d, the MACs for the             is used for development and the test set is used for system
+MHA and FFN modules are                                              evaluation. For NOTSOFAR-1, we follow the official single-
+                                                                     channel track condition3 . For MSDWild, we adopt the official
+            MACMHA = 4T hddhead + 2T 2 hdhead ,                (7)
+                                                                     partition into few.train/many.val/few.val as train/dev/test. For
+                                  int
+             MACFFN = 2T dd             ,                      (8)   DIHARD3, we use the official “full” partition. For VoxCon-
+where h is the number of attention heads, dhead is the dimen-        verse, we use the latest annotations4 from Version 0.3. For
+sionality of each head, and dint is the size of the intermediate     CHiME-6, we follow the data split established in the CHiME-
+FFN layer. For a 1D convolution layer with kernel size K, C in       7 challenge [32]. Detailed information can be found in Table I.
+input channels, and C out output channels, the corresponding
+MACs are                                                             B. Configurations
+                 MACCNN = T out C out C in K,                (9)
+                                                                        All models are trained using the AdamW optimizer [42]. We
+where T out is the length of the output sequence.                    now detail the training settings for our three stage pipeline.
+   For each prunable group, the associated MACs depend on               Stage 1 (pre-fine-tuning). In the first stage, the complete
+h, d, dint , C in , and C out . Because the total MAC count is       EEND system (including the WavLM front end) is optimized
+strongly correlated with input sequence length, we consis-           using the powerset loss to adapt WavLM to the diarization
+tently estimate MACs using a one-second pseudo input signal          task. The learning rate is set to 2×10−5 for WavLM parameters
+throughout this paper for comparability.                             and 1× 10−3 for all remaining parameters. Training stops if
+                                                                     the validation loss fails to improve for 10 epochs, typically
+                  III. E XPERIMENTAL S ETUP                          converging within 20 epochs.
+                                                                        Stage 2 (pruning + distillation). Only the WavLM param-
+A. Datasets
+                                                                     eters are pruned and updated using a knowledge distillation
+   For experiments in Sections IV-A, IV-B, IV-C, IV-D, and           objective. This stage begins by gradually increasing the target
+IV-E, we use the far-field single-channel recordings from AMI        sparsity over the first five epochs. The target sparsity is then
+[22], [23], AISHELL-4 [24], and AliMeeting [25] for system           kept fixed for the remainder of the pruning phase, which usu-
+evaluation. Our model is trained on the combination of the           ally takes about 25 epochs before early stopping is triggered
+training sets from these three corpora, and their corresponding      by the validation loss showing no improvement for 5 epochs.
+development sets are merged for validation. Then, in the Sec-        During this stage, the learning rate for the student WavLM
+tion IV-F, we further evaluate the effectiveness of our method       parameters θ is set to 2×10−4 , and the learning rates for the
+on a larger, multi-domain compound dataset, consisting of            sparsity-related parameters α, λ1 , and λ2 are set to 2×10−2 .
+AMI, AISHELL-4, AliMeeting, NOTSOFAR-1 [26], MSD-                       (distillation continuation within Stage 2) Following [18],
+Wild [27], DIHARD-3 [28], RAMC [29], and VoxConverse                 the pruning pattern is then frozen and distillation contin-
+[30] corpora. Finally, as shown in Section IV-G, the out-of-         ues without further pruning for about 15 additional epochs,
+domain performance on CHiME6 [31] is also considered.                again stopping early if the validation distillation loss does
+   Note that for AMI and AliMeeting, we consistently use             not improve for 5 epochs. In this phase, the sparsity-related
+the first channel from the first far-field microphone array.         parameters remain fixed, and the learning rate for the student
+For AISHELL-4, we convert the multi-channel recordings               WavLM parameters θ is maintained at 2×10−4 .
+into a single-channel audio by averaging across channels.               Stage 3 (re-fine-tuning after pruning). The complete
+When constructing the compound dataset, we directly use the          EEND system is re-finetuned using the powerset loss with the
+official train/dev/test splits when available. For AISHELL-4         pruned WavLM restored in place. The same learning rates as
+and DIHARD3, which provide only training or development              in Stage 1 are used. Early stopping is applied with a patience
+data, we randomly split the available data into new training and     of 5 epochs, typically converging within 10 epochs.
+development subsets using an 80/20% ratio, while keeping the
+original test sets unchanged. These subsets are then combined          3 https://www.chimechallenge.org/challenges/chime8/task2/data
+
+to form the compound dataset. For AliMeeting, the eval set             4 https://github.com/joonson/voxconverse/tree/master
+JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                                                                             5
+
+
+
+                                                            TABLE II
+  D IARIZATION PERFORMANCE ACROSS DIFFERENT DATASETS . I NFERENCE SPEEDUPS ON BOTH GPU AND CPU ARE REPORTED RELATIVE TO THE
+ UNPRUNED MODEL . E VALUATIONS WERE CONDUCTED ON A SINGLE NVIDIA RTX A5000 GPU AND AN I NTEL X EON E5-2640 V 4 2.40 GH Z CPU,
+          RESPECTIVELY, WITH THE INPUT BATCH SIZE TUNED TO MAXIMIZE UTILIZATION OF EACH DEVICE COMPUTATIONAL CAPACITY.
+
+                                      Pruning              Complexity      Speedup↗                DER (%)
+             System                                                                                                     Macro
+                               Sparsity    Objective   Params    MACs     GPU    CPU    AMI    AISHELL-4   AliMeeting
+             Fbank                -            -           -         -      -      -    19.7      12.5        21.0       17.7
+                                 0%            -        94.4M      6.9G     -      -    15.6      11.8        17.7       15.0
+                                80%         Params      18.8M      1.1G   4.0×   4.5×   15.8      12.1        17.9       15.3
+             WavLM Base+        80%         MACs        26.5M      1.4G   3.5×   3.9×   15.7      12.0        17.9       15.2
+                                90%         Params       9.4M      0.6G   5.9×   7.5×   16.9      11.8        18.5       15.7
+                                90%         MACs        13.3M      0.7G   5.4×   6.8×   16.5      12.2        19.2       16.0
+                                 0%            -       316.6M     17.8G     -      -    14.8      11.3        16.3       14.1
+                                80%         Params      63.3M      3.8G   2.6×   3.1×   15.1      11.3        15.8       14.1
+             WavLM Large        80%         MACs        70.2M      3.6G   3.5×   4.3×   15.2      11.2        16.7       14.4
+                                90%         Params      30.6M      1.8G   3.4×   5.2×   15.7      11.2        17.6       14.8
+                                90%         MACs        35.2M      1.8G   5.2×   7.2×   15.8      11.2        17.6       14.8
+
+
+
+   To obtain global diarization results, we extract local speaker         WavLM. For a 30-minute input recording processed on a sin-
+embeddings using a ResNet34-LM model trained with the We-                 gle NVIDIA RTX A5000 GPU, the unpruned WavLM Base+
+Speaker toolkit [43] on the VoxCeleb2 dataset [44]. For models            model requires 27.3 s for feature extraction. After applying
+trained on the compound dataset comprising AMI, AISHELL-                  structured pruning with 80% sparsity, the processing time is
+4, and AliMeeting, agglomerative hierarchical clustering is               reduced to 7.2 s, substantially narrowing the computational
+applied. For models trained on the larger compound dataset                gap relative to the Fbank system.
+described in Section III-A, VBx clustering [45] is used instead.             In terms of diarization performance, there is no significant
+Detailed configurations are available in our repository.5                 difference between using the number of parameters or MACs
+   For evaluation, we report DER without collar on all datasets           as the pruning criterion. However, the pruning behavior is
+except CHiME-6. For CHiME-6, we additionally follow the                   strongly influenced by the selected objective, with each crite-
+official evaluation protocol and report DER with a 0.25 s collar.         rion more effectively constraining its respective target metric.
+We further report the macro-averaged DER to reflect overall               For example, when pruning is guided by MACs, the resulting
+performance across all datasets.                                          models typically achieve the desired MAC count, but the
+                                                                          number of parameters often becomes difficult to control. Inter-
+                                                                          estingly, pruning based on parameter count generally tends to
+               IV. R ESULTS AND D ISCUSSIONS
+                                                                          yield MACs comparable to those achieved by pruning directly
+A. Overall performance                                                    for MACs, and in the case of WavLM Base+, sometimes
+   Table II presents the overall performance of the WavLM-                even lower. In contrast, pruning for MACs frequently results
+based diarization system under different sparsity levels. Both            in models with substantially higher parameter counts. These
+the number of parameters and the number of MACs are con-                  findings suggest that using the number of parameters as the
+sidered as pruning objectives. For clearer comparison, we also            pruning objective may offer a more favorable trade-off be-
+report the post-pruning characteristics of each WavLM model,              tween model efficiency and performance. We therefore adopt
+including the number of parameters, MACs, and inference                   it as the default pruning criterion in subsequent experiments.
+                                                                             Besides, our experiments reveal distinct pruning patterns
+speedup relative to the unpruned model. Further discussion
+                                                                          between WavLM Base+ and WavLM Large. When pruning by
+is provided in Section IV-B. To ensure a robust evaluation of
+                                                                          parameter count at the same sparsity level, the pruned Base+
+inference acceleration, each setting is executed five times, and
+                                                                          model achieves significantly higher inference acceleration than
+the average inference speedup is reported.
+                                                                          the pruned Large model (e.g. when using a single GPU, 4.0×
+   For reference, results using traditional filterbank (Fbank)
+                                                                          vs. 2.6×; 5.9× vs. 3.4×). However, this discrepancy vanishes
+features as input to the Conformer model are also provided. As
+                                                                          when MACs are used for pruning: in such cases, the pruned
+shown, WavLM-based models consistently outperform those
+                                                                          Base+ models often become slower, while the Large models
+using Fbank features, with the Large model achieving better
+                                                                          benefit from considerable speedups. Additionally, although
+results than the Base+ one in all settings. Both pruned WavLM
+                                                                          MACs are generally correlated with computational complexity,
+Base+ and Large models retain performance comparable to
+                                                                          they are not always reliable indicators of actual inference
+their unpruned counterparts even at 80% sparsity, and this
+                                                                          speed. For instance, when pruning WavLM Large using either
+trend remains consistent across different pruning objectives.
+                                                                          objective, the resulting models may exhibit similar MACs but
+At 90% sparsity, a higher inference speedup can be achieved,
+                                                                          differ substantially in real-world acceleration.
+albeit typically at the cost of some performance degradation.
+From a computational perspective, the Fbank- and WavLM-
+based systems share the same diarization backend and differ               B. Inference time for CNN and Trans. layers
+only in the front-end feature extraction, i.e., Fbank versus                 As illustrated, WavLM [2] consists of several CNN layers
+                                                                          followed by Transformer (Trans.) layers. In Figure 2, we com-
+  5 https://github.com/BUTSpeechFIT/DiariZen                              pare the absolute inference times of the CNN and Transformer
+JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                                                                                  6
+
+
+
+                                                            TABLE III
+P ERFORMANCE COMPARISON UNDER DIFFERENT SPARSITY SETUPS . T HE PRUNING OBJECTIVE IS THE NUMBER OF PARAMETERS AND SPARSITY IS 80%.
+
+                                         Params                 MACs           Speedup↗              DER (%)
+       System          Sparsity                                                                                                 Macro
+                                    All  CNNs Trans         All CNNs Trans    GPU CPU        AMI AISHELL-4 AliMeeting
+                           -       94.4M 4.2M 90.2M        6.9G 2.4G  4.5G      -     -      15.8   12.1      17.9               15.3
+       WavLM Base+      overall   18.8M 0.6M 18.2M        1.1G  0.2G 0.9G     4.0× 4.5×      15.8   12.1      17.9               15.3
+                       separate    18.9M 0.9M 18.1M       1.2G  0.3G  0.9G    3.9× 4.4×      15.7   11.8      17.9               15.1
+                           -      315.6M 4.2M 311.4M      17.8G 2.4G 15.4G      -     -      15.1   11.3      15.8               14.1
+       WavLM Large      overall   63.3M 1.4M 61.9M        3.8G  0.7G 3.1G     2.6× 3.1×      15.1   11.3      15.8               14.1
+                       separate    64.5M 0.8M 63.7M       3.6G  0.5G  3.1G    2.6× 3.8×      15.2   11.2      17.5               14.6
+
+
+layers separately for both unpruned and pruned (80% sparsity)
+WavLM Base+ and Large models, with parameter count as
+the pruning objective. Each input sample corresponds to an
+8-second local window in the EEND-VC framework, and the
+batch size is adjusted to fully utilize GPU resources. Since
+the Base+ model has fewer parameters than the Large model,
+it supports a larger batch size. Specifically, we set batch size
+to 230 for the Base+ and 150 for the Large models. As we
+can see, although CNNs contain a small number of parameters
+(4.2 million, 4.4% of all parameters for WavLM Base+ and
+1.3% of all parameters for WavLM Large; see Table III), they
+are quite computationally intensive and slow during inference,
+accounting for 35.9% and 22.5% of the total inference time for
+the Base+ and Large models, respectively. After pruning, it is
+clear that both models achieve notable and similar acceleration
+in the Transformer layers. However, as shown by the overall
+pruning results reported in Table III, the Base+ model removes      Fig. 2. Absolute inference time comparison between CNN and Transformer
+more CNN parameters than the Large model, which likely              layers, with the number of parameters as the pruning objective. All reported
+                                                                    numbers are averaged over five runs.
+contributes to a higher overall speedup (4.0× vs. 2.6×).
+                                                                    same time, enforcing separate sparsity constraints across CNN
+C. Separate sparsity constraints for CNN and Trans. layers          and Transformer components limits the ability to optimally
+   As previously shown, CNNs have a significant impact              allocate sparsity in a global manner, which may introduce
+on inference speed. We also observe that WavLM Base+                unnecessary constraints on representation learning and lead to
+and Large exhibit different pruning behaviors for CNN and           degraded diarization performance. These results indicate that
+Transformer layers. Given these differences, it is natural to       the original overall pruning is more effective at preserving
+ask whether explicitly encouraging the WavLM Large model            model performance. We therefore adopt the overall pruning
+to prune more CNN layers can further accelerate inference.          strategy in subsequent experiments.
+   To explore this, we impose separate sparsity constraints
+on the CNN and Transformer components by modifying the              D. Analysis under different sparsity levels
+Lagrangian terms in the final loss as                                  As shown in Table II, leveraging a pre-trained large model
+          X                                        2              consistently proves advantageous. For example, at 80% spar-
+                    λ1 ∥θm ∥0 − t + λ2 ∥θm ∥0 − t .
+                                                                    sity, the pruned WavLM Large contains fewer parameters
+      m∈{cnn,trans}
+                                                                    than the unpruned WavLM Base+ (63.3M vs. 94.4M) while
+The results are reported in Table III, where sparsity is com-       delivering significantly better performance. Note that both
+puted for the overall model as well as separately for the CNN       WavLM Base+ and WavLM Large are pre-trained using the
+and Transformer layers.                                             same corpus, which raises a natural question: if our goal is to
+   Compared with pruning based on overall parameter sparsity,       obtain a small model, is it always beneficial to use the largest
+the separate constraint removes parameters from CNN and             pre-trained model and then prune it to the desired size?
+Transformer layers more evenly but provides no clear advan-            To address the above question, we evaluate the pruning
+tage. For WavLM Base+, it even results in a higher MAC              performance of WavLM Base+ and WavLM Large under
+count. For WavLM Large, although fewer CNN parameters               various sparsity levels, as illustrated in Figure 3. As indicated,
+and MACs are retained, the inference speed on a single GPU          for the same pruning sparsity, the pruned WavLM Large
+remains unchanged and the overall performance degrades. This        consistently outperforms its Base+ counterpart. Furthermore,
+behavior can be attributed to system-level factors: for the Large   both the Large and Base+ models can retain similar perfor-
+model, inference time is dominated by the Transformer layers,       mance to the unpruned models even after removing 85% of
+and reductions in CNN parameters and MACs alone may                 their parameters. However, at 94% sparsity, where the pruned
+not translate into additional GPU wall-clock speedups. At the       WavLM Large (green rectangle) has the same number of pa-
+JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                                                                                            7
+
+
+
+                                                                                                             TABLE IV
+                                                                                    P ERFORMANCE UNDER DIFFERENT PRUNING SETUPS . T HE PRUNING
+                                                                                   OBJECTIVE IS THE NUMBER OF PARAMETERS . WAV LM BASE + IS USED .
+
+                                                                                                                               DER (%)
+                                                                                  Sparsity            Params MACs                               Macro
+                                                                                                                       AMI AISHELL-4 AliMeeting
+                                                                                  0 –> 60%       37.7M          2.3G   15.8   11.7      17.7    15.1
+                                                                                  0 –> 80%       18.8M          1.1G   15.8   12.1      17.9    15.3
+                                                                                  0 –> 90%        9.4M          0.6G   16.9   11.8      18.5    15.7
+                                                                                  0 –> 60 –> 80% 18.9M          1.2G   15.6   12.3      18.1    15.3
+                                                                                  0 –> 60 –> 90% 9.4M           0.6G   16.6   12.0      18.6    15.7
+
+
+                                                                                  identical performance to those pruned from scratch. These
+                                                                                  results highlight the potential of progressive pruning as a
+                                                                                  flexible and practical solution for real-world deployment.
+
+                                                                                                             TABLE V
+                                                                                    E FFECTS OF EXTENDED TRAINING AT 90% SPARSITY. T HE PRUNING
+                                                                                   OBJECTIVE IS THE NUMBER OF PARAMETERS . WAV LM BASE + IS USED .
+
+                                                                                                                           DER (%)
+                                                                                    Training Epochs                                             Macro
+                                                                                                              AMI      AISHELL-4   AliMeeting
+                                                                                    warmup=5, total=30        16.9        11.8        18.5      15.7
+                                                                                    warmup=10, total=35       16.6        12.5        18.6      15.9
+                                                                                    warmup=15, total=40       16.6        12.2        18.4      15.8
+
+Fig. 3. Performance comparisons between WavLM Base+ and WavLM Large
+under different pruning setups. The blue and green rectangles indicate that the                                TABLE VI
+pruned Base+ and Large models have a similar number of parameters.                  C OMPARISON OF PRUNING STRATEGIES FOR WAV LM BASE + AT 80%
+                                                                                  SPARSITY. preFT INDICATES WHETHER WAV LM WAS FINE - TUNED ON THE
+                                                                                                   DIARIZATION TASK BEFORE PRUNING .
+rameters (18.8M) as the Base+ model (blue rectangle) pruned
+                                                                                                                             DER (%)
+at 80%, its performance degrades significantly. Our results                        Pruning strategy        preFT
+                                                                                                                     AMI AISHELL-4 AliMeeting
+                                                                                                                                                Macro
+suggest that excessive pruning can completely undermine a                          Unpruned baseline        –        15.6   11.8      17.7       15.0
+model’s performance. Thus, in scenarios requiring a compact                        Prune w/                 –        16.7   12.0      18.3       15.7
+                                                                                   diarization loss         ✓        17.0   12.1      19.7       16.3
+and efficient model, pruning a smaller model may be more                                                    –        16.5   11.9      19.5       16.0
+reasonable than pruning a larger one.                                              Prune w/ distillation
+                                                                                                            ✓        15.7   12.1      19.1       15.6
+                                                                                     + post-distillation    ✓        15.8   12.1      17.9       15.3
+
+E. Ablation analysis                                                                 2) Extended training at 90% sparsity: As discussed earlier,
+   1) Progressive pruning from already pruned models: Our                         system performance typically degrades at high sparsity levels
+results in Table II and Figure 3 demonstrate that our method                      such as 90%. Even when the warm-up strategy is employed,
+can achieve performance comparable to the unpruned model                          which linearly increases the target sparsity over a certain num-
+even at high sparsity levels. However, in a new application                       ber of epochs, the target sparsity at each warm-up step may
+scenario, it is often difficult to determine how many parameters                  still be too high to preserve the original unpruned performance.
+can be safely removed without causing significant performance                     In addition, higher sparsity levels may require longer training
+degradation. One straightforward approach is to run multiple                      schedules to allow the model to better adapt.
+pruning experiments at different sparsity levels and select the                      To investigate these assumptions, we evaluate different
+best outcome. However, it is widely recognized that knowledge                     training setups for pruning WavLM Base+ at 90% sparsity, as
+distillation-based training is resource-intensive, meaning that                   shown in Table V. As observed, although finer-grained sparsity
+obtaining a well-performing pruned model for a new task can                       warm-up strategies and extended training epochs are applied,
+be costly. A more flexible alternative is to first prune the model                the performance remains largely unchanged. These findings
+to a relatively conservative sparsity level and then incremen-                    suggest that simply increasing training time or smoothing the
+tally increase the sparsity based on the already pruned model.                    sparsity schedule does not effectively mitigate the performance
+In this framework, the conservatively pruned model serves                         degradation at high sparsity levels.
+as the teacher for subsequent pruning stages. Since both the                         3) Comparison of pruning alternatives: Table VI compares
+teacher and student models have already undergone pruning,                        alternative pruning strategies for WavLM Base+ at a fixed
+their parameter counts and MACs are significantly reduced. As                     80% sparsity. The first row reports the unpruned baseline.
+a result, subsequent training toward higher sparsity becomes                      The last row corresponds to the pruning strategy used in our
+faster and more computationally efficient.                                        main results (same as the line WavLM Base+ 80% Params
+   To explore this idea, Table IV presents an experiment where                    in Table II), i.e., the three-stage pipeline: Stage 1 trains the
+we obtain 80% and 90% sparsity models either directly from                        entire EEND system on the diarization task to adapt WavLM;
+the unpruned model (0% sparsity) or from a model that has                         Stage 2 prunes WavLM under a distillation objective and then
+been pruned to 60% sparsity. As shown, the models obtained                        continues distillation without further pruning as described in
+by further pruning from already pruned models exhibit nearly                      Sec. III-B; and Stage 3 re-finetunes the EEND system after
+JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                                                                                         8
+
+
+
+
+                                                                           Fig. 5. Relative time consumption of WavLM Base+ across different stages
+                                                                           of the pipeline when using the full dataset. The dashed green box represents
+                                                                           the time saved when using half of the dataset for model pruning.
+                                                                                                      TABLE VII
+                                                                               P ERFORMANCE WHEN TRAINING MODELS WITH DIFFERENT DATA
+                                                                                RATIOS AT THE PRUNING AND FURTHER FINE - TUNING ( FUR FT)
+                                                                                                       STAGES .
+
+                                                                                                                DER (%)
+Fig. 4. Macro DER and cosine similarity between the layer outputs of the       Pruning     FurFT                                           Macro
+                                                                                                    AMI     AISHELL-4 AliMeeting
+pruned model and its teacher for WavLM Base+ under different pruning
+                                                                               100%        100%     15.8       12.1      17.9               15.3
+setups. The triangle points show the performance for 80% sparsity when
+                                                                                            50%     16.2       12.5      18.5               15.7
+distilling knowledge from the original (not fine-tuned) WavLM.
+                                                                               50%          50%*    17.0       12.0      18.8               15.9
+                                                                                           100%     15.8       12.0      17.6               15.1
+                                                                                            25%     16.6       12.1      17.8               15.5
+pruning. The same Stage 3 re-finetuning is applied to all                      25%
+                                                                                           100%     15.9       12.1      17.9               15.3
+alternatives in Table VI. The preFT indicates whether Stage 1                  5%
+                                                                                             5%     19.1       14.2      21.8               18.4
+                                                                                           100%     16.3       12.0      19.3               15.9
+(diarization pre-fine-tuning before pruning) was performed.
+                                                                                * Only the remaining 50% of the data is used.
+   As a Stage 2 alternative, rows 2–3 apply pruning directly
+under the diarization (powerset) loss, meaning that the entire
+EEND model is optimized while enforcing sparsity via L0 reg-               maintain competitive performance even when trained on only
+ularization. This task-loss-based approach, commonly used in               half of the available data. In the current pruning setup, the
+pruning for other tasks [19], produces the largest degradation             default strategy utilizes the full training set for model pruning.
+relative to the unpruned model, regardless of whether Stage 1              However, high-quality annotated data remain scarce in many
+pre-fine-tuning is used.                                                   real-world scenarios, and training with knowledge distillation
+   Rows 4–5 prune WavLM under a distillation loss in-                      is computationally intensive. This motivates an investigation
+stead of the diarization loss. When pruning starts from an                 into how varying the amount of training data influences the
+unadapted WavLM (preFT=–), performance remains clearly                     diarization performance of pruned models. One promising
+below the baseline. Initializing both teacher and student from             direction for reducing overall training cost is to limit the
+a diarization-adapted WavLM (preFT=✓) narrows this gap,                    amount of data used during the pruning stage.
+although the result on AliMeeting remains below the baseline.                 To this end, we analyze the relative time cost across different
+   Finally, in the last row, once pruning has been completed               training stages in Figure 5. As observed, most of the training
+and the target sparsity is in effect, distillation is continued for        cost is incurred during Stage 2 (67.7% of total), while Stage 3
+about 15 epochs with pruning frozen (see Sec. III-B). This                 accounts for only 7.6%, motivating the use of reduced training
+post-pruning distillation step recovers most of the remaining              data during pruning and reserving more data for final fine-
+gap and yields the strongest pruned model, which is why it is              tuning. Based on this observation, we study the impact of
+adopted as our default approach.                                           training data size on pruning and subsequent fine-tuning by
+   4) Teacher–student representation similarity: Figure 4                  sampling 50%, 25%, and 5% subsets from AMI, AISHELL-
+shows the cosine similarity between the layer outputs of the               4, and AliMeeting. For each setting, we train WavLM Base+
+pruned model and its teacher, along with the corresponding                 models with 80% sparsity, while the teacher model is always
+DER at different sparsity levels. The cosine similarity is                 trained on the full dataset. Results are reported in Table VII.
+averaged over Transformer layers {0, 4, 8, 12} and computed                   As shown, our method achieves comparable performance
+on the full development set. When the teacher is the Stage 1               even when both pruning and fine-tuning are performed on
+(pre-fine-tuned) WavLM Base+, the similarity decreases as                  reduced subsets. Although performance degradation is ob-
+sparsity increases but remains relatively high even at 90%                 served in some cases, it is largely compensated when the
+sparsity. Notably, a lower similarity does not necessarily imply           full dataset is used for the final fine-tuning stage. We further
+worse DER when sparsity is below 85%. Beyond 85% sparsity,                 examined the case in which fine-tuning uses only the portion
+both similarity and DER degrade in a coupled fashion.                      of the data not seen during pruning (e.g., for the 50% pruning
+   In contrast, when the original (unadapted) WavLM Base+                  condition, the remaining 50% is used for fine-tuning). This
+is used as the teacher—shown by the triangle markers—the                   configuration yields slightly worse performance compared
+pruned model still achieves high cosine similarity but performs            with using the same data as pruning. Fine-tuning on the entire
+much worse in terms of DER. This demonstrates that matching                dataset consistently leads to the best results. Notably, pruning
+the teacher’s internal representations is not sufficient unless the        with only 5% of the data still yields reasonable performance.
+teacher itself has been pre-fine-tuned to the diarization task                In summary, using 50% or 25% of the data for pruning,
+beforehand. In other words, WavLM pre-fine-tuning (Stage 1)                followed by fine-tuning on the full dataset, provides high
+is crucial for effective pruning.                                          training efficiency with no observed performance degradation.
+   5) Effects of data quantity: In our previous work [5],                  As highlighted by the green dashed box in Figure 5, the 50%
+we demonstrated that a WavLM-based diarization model can                   setting significantly reduces overall training time. These results
+JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                                                                                                    9
+
+
+
+                                                            TABLE VIII
+  P ERFORMANCE ACROSS DIFFERENT DATASETS WITH VARYING LOCAL EEND WINDOW LENGTHS DURING TRAINING AND INFERENCE . N O DOMAIN
+ ADAPTATION ; ALL SYSTEM USES THE SAME CLUSTERING HYPER - PARAMETERS . T HE EVALUATION COLLAR IS SET TO 0 SECONDS FOR ALL DATASETS .
+                                               T HE BEST RESULTS ARE SHOWN IN BOLD .
+                                                Window                                         DER (%)
+ System                            Sparsity                                                                                                             Macro
+                                              Train Infer      AMI      AIS-4      AliM      NSF       MSD       DH3      RAMC      VoxC
+                                     0%         8s    8s       16.3      10.9      15.8      19.3      17.8      16.5      10.9      9.6                 14.6
+                                     0%         8s   12s       16.1      10.5      16.0      19.7      17.5      16.4      11.2      9.5                 14.6
+                                    80%         8s    8s       16.7      11.2      16.2      20.7      18.0      16.9      11.5     10.1                 15.2
+ WavLM Base+
+                                    80%         8s   12s       16.2      10.9      16.3      21.4      18.0      16.8      11.7     10.0                 15.2
+                                    80%        12s   12s       15.9      11.1      15.8      19.8      17.6      16.1      11.3      9.8                 14.7
+                                    80%        16s   16s       15.8      10.7      14.1      20.3      17.4      15.9      11.4      9.7                 14.4
+                                     0%         8s    8s       15.7      10.6      15.0      18.2      16.6      15.4      11.1      9.5                 14.0
+                                    80%         8s    8s       15.1      10.3      15.1      18.3      16.8      15.2      11.1      9.3                 13.9
+ WavLM Large                        80%        12s   12s       14.9      10.2      13.9      18.0      16.2      14.9      11.0      9.2                 13.5
+                                    80%        16s   16s       14.0       9.8      12.5      17.9      15.6      14.5      11.0      9.2                 13.1
+      w/ 4spk overlap powerset      80%        16s   16s       13.9      10.1      10.8      16.7      15.8      14.5      11.0      9.1                 12.7
+ State-of-the-art by submission*      -          -     -     15.2 [46] 10.2 [47] 11.4 [46] 19.7 [48] 17.3 [47] 14.5 [46] 10.7 [47] 9.3†[4]                -
+ * Potentially over-optimistic, as state-of-the-art results are typically achieved through fine-tuning on each specific dataset.
+ † For consistency, we report all state-of-the-art results without a collar. Many prior works use a 0.25-s collar, so their numbers are not directly comparable.
+
+
+
+demonstrate that the proposed framework can be effectively
+applied in resource-constrained scenarios, reducing reliance on
+large-scale labeled data while maintaining strong performance.
+   6) Visualization of Layer-wise Pruning Patterns: Figure 6
+shows how the number of parameters retained in the convolu-
+tional (CNN), multi-head attention (MHA), and feed-forward
+network (FFN) components of WavLM Base+ changes under
+different sparsity levels. The middle CNN layers are more
+strongly preserved, indicating higher task relevance. Among
+the Transformer blocks, the 9th and 10th layers are almost
+completely removed after pruning. However, due to residual
+connections [49], information can still propagate to deeper
+layers even when attention heads are removed.
+   In most prunable units, higher sparsity yields a roughly
+proportional reduction in parameters. However, for some
+components—such as the first and last two MHA layers—the
+structure remains unchanged beyond a certain sparsity level,
+suggesting that the current pruning strategy has reached its
+structural limit for these parts.                                                 Fig. 6. Visualizations of CNN channels, attention heads, and FFN interme-
+                                                                                  diate dimensions from the pruned WavLM Base+. The original sizes of these
+                                                                                  components are 512, 12, and 3072, respectively. The pruning sparsity levels
+F. Generalization beyond meeting scenarios                                        are set to {60%, 70%, 80%, 85%, 90%}.
+   As discussed above, we have demonstrated that our pro-
+posed pruning method can safely remove over 80% of redun-
+dant parameters while maintaining performance comparable to                       NOTSOFAR-1 (NSF), MSDWild (MSD), DIHARD-3 (DH3),
+the unpruned model. However, since the training data consist                      RAMC, and VoxConverse (VoxC). Further details about these
+solely of meeting recordings from AMI, AISHELL-4, and                             datasets are provided in Section III-A. We then applied our
+AliMeeting, our analysis is limited to the meeting scenario                       pruning strategy to the pre-trained models to eliminate redun-
+and may not generalize well to other domains such as phone                        dant parameters. For speaker-embedding clustering, we adopt
+calls, YouTube recordings, or daily conversations.                                VBx [45], which demonstrates superior performance in our
+   Our ambition is to develop a general diarization pipeline,                     experimental setup. A detailed analysis of VBx clustering
+based on EEND-VC, that is both simple and effective across                        within the DiariZen framework can be found in [50].
+diverse scenarios. An ideal approach is expected to have the                         The results are presented in Table VIII, where we also
+following characteristics: 1) the EEND model is lightweight                       examine the effect of using longer local EEND windows
+and easy to deploy; 2) the clustering component uses the                          (i.e., the segment length in the EEND-VC framework). Using
+same hyperparameters across datasets, avoiding over-tuning                        longer windows increase the likelihood that each speaker is
+for each individual case; and 3) the overall pipeline achieves                    captured with more speech, leading to more representative
+competitive performance compared to state-of-the-art systems.                     and discriminative speaker embeddings. However, they also
+   Following these principles, we pre-trained WavLM-based                         increase the chance that more speakers co-occur within the
+EEND models on a larger, multi-domain compound dataset                            same window, which can conflict with the assumptions of
+comprising AMI, AISHELL-4 (AIS-4), AliMeeting (AliM),                             the powerset formulation—by default trained with up to four
+JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                                                                               10
+
+
+
+speakers and at most two overlapping. Such violations can                                       TABLE IX
+degrade local EEND performance.                                          O UT- OF - DOMAIN PERFORMANCE ON CH I ME-6. S EGMENT
+                                                                            LENGTH USED FOR BOTH TRAINING AND INFERENCE .
+   In our experiments, the local window size during training for
+both the unpruned WavLM Base+ and WavLM Large models,                                                           collar=0s   collar=0.25s
+                                                                       System               Sparsity Window
+                                                                                                               Dev Eval     Dev Eval
+as well as for the distillation-guided pruning stage, was fixed                               0%         8s    39.4 44.9    34.5 38.4
+at 8 seconds. During inference, window lengths of 8 or 12 sec-         WavLM Base+           80%         8s    40.3 44.3    35.6 37.8
+onds were used. Increasing the window length during training                                 80%        16s    39.9 44.0    35.1 37.5
+                                                                                              0%         8s    40.9 42.4    35.8 35.4
+is challenging due to GPU memory requirements; however,                                      80%         8s    40.9 43.3    35.8 37.0
+once WavLM is pruned, the reduced model size makes longer-             WavLM Large
+                                                                                             80%        16s    41.2 42.0    36.2 35.4
+window fine-tuning feasible. We therefore experimented with                + DOVER-Lap*      80%        16s    38.0 40.0    32.8 33.3
+                                                                       * The DOVER-Lap [54] across arrays is applied.
+12- and 16-second windows for both fine-tuning and inference
+of the pruned model, while longer windows exceeded our
+available GPU memory capacity.                                     Table VIII, specifically rows 1, 3, and 6 for WavLM Base+,
+   As shown in the table, longer local windows generally           and rows 7, 8, and 10 for WavLM Large, on the CHiME-6
+improve performance. However, the default powerset con-            dataset [31]. The results are summarized in Table IX. Since
+figuration assumes up to four speakers with at most two            CHiME-6 consists of recordings from six microphone arrays,
+overlapping speakers, which may not always hold in practice.       each equipped with four channels, we follow the official Kaldi
+To examine this effect, we adjust the overlapping constraint in    recipe [51] for preprocessing, including Weighted Prediction
+the powerset [38] configuration to allow up to four overlap-       Error (WPE) [52] dereverberation and BeamformIt [53] beam-
+ping speakers. This relaxed assumption significantly reduces       forming. The beamformed audio from the first array is used.
+DER—primarily the MISS error—on the AliMeeting and                    As shown in the results, both the WavLM Base+ and
+NOTSOFAR-1 datasets. Notably, for pruned WavLM Large,              WavLM Large pruned models achieve strong performance in
+our best setup achieves superior performance to current state-     this out-of-domain setting. While pruning does not always
+of-the-art systems on most datasets. It is important to note,      yield further gains, it provides up to 80% parameter reduction
+however, that most state-of-the-art results are obtained through   with only minor degradation. Moreover, using longer input
+extensive fine-tuning on individual datasets. In contrast, our     windows leads to consistently better results, consistent with
+systems are trained without any further domain adaptation and      the trends observed in Table VIII. These findings indicate that
+use identical hyperparameters across all datasets. As suggested    our pruning method remains robust under domain shifts and
+by prior works [4], [38], although dataset-specific tuning can     can be effectively applied to unseen real-world scenarios.
+lead to better performance, it contradicts our objective of           In the last row of Table IX, we apply DOVER-Lap [54] to
+building a generalizable diarization system.                       fuse the diarization outputs obtained from the beamformed
+   Another noteworthy observation is that WavLM Base+ and          recordings of each microphone array. Without any domain
+WavLM Large exhibit different behaviors under pruning. At          adaptation, our system achieves a DER of 33.3% (with a 0.25 s
+80% sparsity, compared to the unpruned model, the pruned           collar) on the CHiME-6 evaluation set, which is comparable to
+Base+ model performs worse across all datasets (see the 1st        the third-place system in the CHiME-7 challenge6 . It should
+and 3rd rows), whereas the pruned WavLM Large generally            be noted that applying BeamformIt independently to each
+shows improved performance (see the 7th and 8th rows). This        device is not permitted under the official CHiME-7 rules.
+suggests that pruning may act as a form of regularization          Nevertheless, our objective here is to analyze the out-of-
+for larger models, alleviating overfitting and leading to better   domain generalization capability of our method rather than to
+generalization across diverse domains. These findings point        compete within the challenge framework. Overall, these results
+to the potential of applying our method to other large-model       demonstrate that the pruned models maintain competitive
+domains, such as large language models, where high parameter       performance on in-domain datasets and generalize effectively
+counts have increasingly become the norm.                          to challenging out-of-domain conditions.
+
+                                                                                            V. C ONCLUSION
+G. Out-of-domain evaluation on CHiME-6
+                                                                      In this paper, we presented an in-depth study on com-
+   While our model achieves strong performance on in-domain        pressing the self-supervised WavLM model for end-to-end
+datasets, an important question arises: How well does it gener-    speaker diarization through structured pruning. Our approach
+alize to out-of-domain (OOD) scenarios? On one hand, model         achieves up to 80% model size reduction and 4× inference
+pruning substantially reduces the number of parameters, which      acceleration without compromising performance. We explored
+could increase sensitivity to domain shifts. On the other hand,    multiple pruning strategies, including MAC-based objectives,
+the pruning mechanism in our framework introduces a reg-           component-wise pruning, and progressive sparsity schedules.
+ularization effect that may enhance robustness. By removing        Furthermore, we showed that pruning with reduced data,
+redundant parameters, the model is encouraged to learn more        followed by fine-tuning on the full dataset, offers an effi-
+intrinsic and transferable representations, which are essential    cient training strategy that preserves performance while sub-
+for maintaining performance under unseen conditions.               stantially reducing computational cost. Extensive evaluations
+   To investigate the out-of-domain generalization capability
+of our approach, we evaluate the pre-trained models listed in       6 https://www.chimechallenge.org/challenges/chime7/task1/results
+JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                                                                                                    11
+
+
+
+across eight diverse diarization datasets demonstrate that the                      [17] F. Lagunas, E. Charlaix, V. Sanh, and A. M. Rush, “Block pruning for
+pruned models not only retain state-of-the-art performance                               faster transformers,” in Proc. EMNLP, 2021, pp. 10 619–10 629.
+                                                                                    [18] Y. Peng, Y. Sudo, S. Muhammad, and S. Watanabe, “DPHuBERT: Joint
+in-domain but also generalize effectively to out-of-domain                               distillation and pruning of self-supervised speech models,” in Proc.
+conditions, including strong results on the CHiME-6 dataset                              Interspeech, 2023, pp. 62–66.
+without domain adaptation. All models and code are publicly                         [19] Y. Peng, K. Kim, F. Wu, P. Sridhar, and S. Watanabe, “Structured
+                                                                                         pruning of self-supervised pre-trained models for speech recognition
+released to support reproducibility and further research in                              and understanding,” in Proc. ICASSP. IEEE, 2023, pp. 1–5.
+speaker diarization and model compression.                                          [20] H. Jiang, L. L. Zhang, Y. Li, Y. Wu, S. Cao, T. Cao, Y. Yang, J. Li,
+                                                                                         M. Yang, and L. Qiu, “Accurate and structured pruning for efficient
+                                                                                         automatic speech recognition,” in Proc. Interspeech, 2023, pp. 4104–
+                     VI. ACKNOWLEDGEMENTS                                                4108.
+                                                                                    [21] J. Han, F. Landini, J. Rohdin, A. Silnova, M. Diez, J. Cernocky,
+  The work was supported by Ministry of Education, Youth                                 and L. Burget, “Fine-tune before structured pruning: Towards compact
+and Sports of the Czech Republic (MoE) through the OP                                    and accurate self-supervised models for speaker diarization,” in Proc.
+JAK project "Linguistics, Artificial Intelligence and Language                           Interspeech, 2025, pp. 1583–1587.
+                                                                                    [22] J. Carletta, S. Ashby, S. Bourban, M. Flynn, M. Guillemot, T. Hain,
+and Speech Technologies: from Research to Applications"                                  J. Kadlec, V. Karaiskos, W. Kraaij, M. Kronenthal et al., “The AMI
+(ID:CZ.02.01.01/00/23_020/0008518). Computing on IT4I su-                                meeting corpus: A pre-announcement,” in International workshop on
+percomputer was supported by MoE through the e-INFRA CZ                                  machine learning for multimodal interaction. Springer, 2005, pp. 28–
+                                                                                         39.
+(ID:90254).                                                                         [23] W. Kraaij, T. Hain, M. Lincoln, and W. Post, “The AMI meeting
+                                                                                         corpus,” in Proc. International Conference on Methods and Techniques
+                                                                                         in Behavioral Research, 2005, pp. 1–4.
+                               R EFERENCES                                          [24] Y. Fu, L. Cheng, S. Lv, Y. Jv, Y. Kong, Z. Chen, Y. Hu, L. Xie, J. Wu,
+                                                                                         H. Bu et al., “AISHELL-4: An open source dataset for speech en-
+ [1] A. Mohamed, H.-y. Lee, L. Borgholt, J. D. Havtorn, J. Edin, C. Igel,
+                                                                                         hancement, separation, recognition and speaker diarization in conference
+     K. Kirchhoff, S.-W. Li, K. Livescu, L. Maaløe et al., “Self-supervised
+                                                                                         scenario,” in Proc. Interspeech, 2021, pp. 3665–3669.
+     speech representation learning: A review,” IEEE Journal of Selected
+     Topics in Signal Processing, vol. 16, no. 6, pp. 1179–1210, 2022.              [25] F. Yu, S. Zhang, Y. Fu, L. Xie, S. Zheng, Z. Du, W. Huang, P. Guo,
+ [2] S. Chen, C. Wang, Z. Chen, Y. Wu, S. Liu, Z. Chen, J. Li, N. Kanda,                 Z. Yan, B. Ma et al., “M2MeT: The ICASSP 2022 multi-channel multi-
+     T. Yoshioka, X. Xiao et al., “Wavlm: Large-scale self-supervised pre-               party meeting transcription challenge,” in Proc. ICASSP. IEEE, 2022,
+     training for full stack speech processing,” IEEE Journal of Selected                pp. 6167–6171.
+     Topics in Signal Processing, vol. 16, no. 6, pp. 1505–1518, 2022.              [26] A. Vinnikov, A. Ivry, A. Hurvitz, I. Abramovski, S. Koubi, I. Gurvich,
+ [3] N. Tawara, M. Delcroix, A. Ando, and A. Ogawa, “NTT speaker                         S. Peer, X. Xiao, B. M. Elizalde, N. Kanda et al., “Notsofar-1 challenge:
+     diarization system for CHiME-7: multi-domain, multi-microphone end-                 New datasets, baseline, and tasks for distant meeting transcription,” in
+     to-end and vector clustering diarization,” in Proc. ICASSP. IEEE, 2024,             Proc. Interspeech, 2024, pp. 5003–5007.
+     pp. 11 281–11 285.                                                             [27] T. Liu, S. Fan, X. Xiang, H. Song, S. Lin, J. Sun, T. Han, S. Chen,
+ [4] A. Plaquet, N. Tawara, M. Delcroix, S. Horiguchi, A. Ando, and                      B. Yao, S. Liu et al., “MSDWild: Multi-modal speaker diarization dataset
+     S. Araki, “Mamba-based segmentation model for speaker diarization,”                 in the wild.” in Proc. Interspeech, 2022, pp. 1476–1480.
+     in Proc. ICASSP. IEEE, 2024, pp. 1–5.                                          [28] N. Ryant, P. Singh, V. Krishnamohan, R. Varma, K. Church, C. Cieri,
+ [5] J. Han, F. Landini, J. Rohdin, A. Silnova, M. Diez, and L. Burget,                  J. Du, S. Ganapathy, and M. Liberman, “The third dihard diarization
+     “Leveraging self-supervised learning for speaker diarization,” in Proc.             challenge,” in Proc. Interspeech, 2021, pp. 3570–3574.
+     ICASSP. IEEE, 2025, pp. 1–5.                                                   [29] Z. Yang, Y. Chen, L. Luo, R. Yang, L. Ye, G. Cheng, J. Xu, Y. Jin,
+ [6] H. Cheng, M. Zhang, and J. Q. Shi, “A survey on deep neural network                 Q. Zhang, P. Zhang et al., “Open source magicdata-ramc: A rich an-
+     pruning: Taxonomy, comparison, analysis, and recommendations,” IEEE                 notated mandarin conversational (ramc) speech dataset,” arXiv preprint
+     Transactions on Pattern Analysis and Machine Intelligence, 2024.                    arXiv:2203.16844, 2022.
+ [7] H.-J. Chang, S.-w. Yang, and H.-y. Lee, “DistilHuBERT: Speech repre-           [30] J. S. Chung, J. Huh, A. Nagrani, T. Afouras, and A. Zisserman, “Spot
+     sentation learning by layer-wise distillation of hidden-unit bert,” in Proc.        the conversation: speaker diarisation in the wild,” in Proc. Interspeech,
+     ICASSP. IEEE, 2022, pp. 7087–7091.                                                  2020, pp. 299–303.
+ [8] T. Ashihara, T. Moriya, K. Matsuura, and T. Tanaka, “Deep versus               [31] S. Watanabe, M. Mandel, J. Barker, E. Vincent, A. Arora, X. Chang,
+     wide: An analysis of student architectures for task-agnostic knowledge              S. Khudanpur, V. Manohar, D. Povey, D. Raj et al., “CHiME-6
+     distillation of self-supervised speech models,” in Proc. Interspeech,               challenge: Tackling multispeaker speech recognition for unsegmented
+     2022, pp. 411–415.                                                                  recordings,” arXiv preprint arXiv:2004.09249, 2020.
+ [9] S. Gandhi, P. von Platen, and A. M. Rush, “Distil-Whisper: Robust              [32] S. Cornell, M. Wiesner, S. Watanabe, D. Raj, X. Chang, P. Garcia,
+     knowledge distillation via large-scale pseudo labelling,” arXiv preprint            M. Maciejewski, Y. Masuyama, Z.-Q. Wang, S. Squartini et al., “The
+     arXiv:2311.00430, 2023.                                                             chime-7 dasr challenge: Distant meeting transcription with multiple
+[10] C. Louizos, M. Welling, and D. P. Kingma, “Learning sparse neural                   devices in diverse scenarios,” arXiv preprint arXiv:2306.13734, 2023.
+     networks through L0 regularization,” in Proc. ICLR, 2018.                      [33] K. Kinoshita, M. Delcroix, and N. Tawara, “Integrating end-to-end
+[11] Z. Wang, J. Wohlwend, and T. Lei, “Structured pruning of large language             neural and clustering-based diarization: Getting the best of both worlds,”
+     models,” in Proc. EMNLP, 2020, pp. 6151–6162.                                       in Proc. ICASSP, 2021, pp. 7198–7202.
+[12] M. Xia, Z. Zhong, and D. Chen, “Structured pruning learns compact              [34] ——, “Advances in integration of end-to-end neural and clustering-based
+     and accurate models,” in Proc. ACL, 2022, pp. 1513–1528.                            diarization for real conversational speech,” in Proc. Interspeech, 2021,
+[13] M. Xia, T. Gao, Z. Zeng, and D. Chen, “Sheared LLaMA: Accelerating                  pp. 3565–3569.
+     language model pre-training via structured pruning,” in Proc. ICLR,            [35] H. Bredin, “pyannote. audio 2.1 speaker diarization pipeline: principle,
+     2024.                                                                               benchmark, and recipe,” in Proc. Interspeech, 2023, pp. 1983–1987.
+[14] S. Athanasoulias, N. Temenos, I. Kappos, I. Kokos, P. A. G.-A. Navaro,         [36] A. Gulati, J. Qin, C.-C. Chiu, N. Parmar, Y. Zhang, J. Yu, W. Han,
+     N. Ipiotis, A. Doulamis, and N. Doulamis, “Isomorphic structured                    S. Wang, Z. Zhang, Y. Wu et al., “Conformer: Convolution-augmented
+     pruning of temporal CNNs for scalable NILM on edge devices,” Energy                 transformer for speech recognition,” in Proc. Interspeech, 2020, pp.
+     Reports, vol. 14, pp. 3048–3061, 2025.                                              5036–5040.
+[15] V. Sanh, T. Wolf, and A. Rush, “Movement pruning: Adaptive sparsity            [37] Y. Fujita, N. Kanda, S. Horiguchi, Y. Xue, K. Nagamatsu, and S. Watan-
+     by fine-tuning,” Advances in neural information processing systems,                 abe, “End-to-end neural speaker diarization with self-attention,” in Proc.
+     vol. 33, pp. 20 378–20 389, 2020.                                                   ASRU. IEEE, 2019, pp. 296–303.
+[16] S. Huang, D. Xu, I. E. Yen, Y. Wang, S.-E. Chang, B. Li, S. Chen,              [38] A. Plaquet and H. Bredin, “Powerset multi-class cross entropy loss for
+     M. Xie, S. Rajasekaran, H. Liu et al., “Sparse progressive distillation:            neural speaker diarization,” in Proc. Interspeech, 2023, pp. 3222–3226.
+     Resolving overfitting under pretrain-and-finetune paradigm,” in Proc.          [39] S.-w. Yang, P.-H. Chi, Y.-S. Chuang, C.-I. J. Lai, K. Lakhotia, Y. Y.
+     ACL, 2022, pp. 190–200.                                                             Lin, A. T. Liu, J. Shi, X. Chang, G.-T. Lin et al., “SUPERB: Speech
+JOURNAL OF LATEX CLASS FILES, VOL. 18, NO. 9, SEPTEMBER 2020                    12
+
+
+
+     processing universal performance benchmark,” in Proc. Interspeech,
+     2021, pp. 1194–1198.
+[40] E. Jang, S. Gu, and B. Poole, “Categorical reparameterization with
+     gumbel-softmax,” arXiv preprint arXiv:1611.01144, 2016.
+[41] C. J. Maddison, A. Mnih, and Y. W. Teh, “The concrete distribution:
+     A continuous relaxation of discrete random variables,” in Proc. ICLR,
+     2017.
+[42] I. Loshchilov and F. Hutter, “Decoupled weight decay regularization,”
+     in Proc. ICLR, 2019.
+[43] S. Wang, Z. Chen, B. Han, H. Wang, C. Liang, B. Zhang, X. Xiang,
+     W. Ding, J. Rohdin, A. Silnova et al., “Advancing speaker embedding
+     learning: Wespeaker toolkit for research and production,” Speech Com-
+     munication, vol. 162, p. 103104, 2024.
+[44] J. S. Chung, A. Nagrani, and A. Zisserman, “Voxceleb2: Deep speaker
+     recognition,” in Proc. Interspeech, 2018, pp. 1086–1090.
+[45] F. Landini, J. Profant, M. Diez, and L. Burget, “Bayesian hmm clustering
+     of x-vector sequences (vbx) in speaker diarization: theory, implemen-
+     tation and analysis on standard tasks,” Computer Speech & Language,
+     vol. 71, p. 101254, 2022.
+[46] S. J. Broughton and L. Samarakoon, “Pushing the limits of end-to-end
+     diarization,” in Proc. Interspeech, 2025, pp. 5218–5222.
+[47] A. Plaquet, N. Tawara, M. Delcroix, S. Horiguchi, A. Ando, S. Araki,
+     and H. Bredin, “Dissecting the segmentation model of end-to-end
+     diarization with vector clustering,” arXiv preprint arXiv:2506.11605,
+     2025.
+[48] S.-T. Niu, J. Du, R.-Y. Wang, G.-B. Yang, T. Gao, J. Pan, and Y. Hu,
+     “Dcf-ds: Deep cascade fusion of diarization and separation for speech
+     recognition under realistic single-channel conditions,” IEEE Transac-
+     tions on Audio, Speech and Language Processing, 2025.
+[49] K. He, X. Zhang, S. Ren, and J. Sun, “Deep residual learning for image
+     recognition,” in Proceedings of the IEEE conference on computer vision
+     and pattern recognition, 2016, pp. 770–778.
+[50] P. Pálka, J. Han, M. Delcroix, N. Tawara, and L. Burget, “Vbx
+     for end-to-end neural and clustering-based diarization,” arXiv preprint
+     arXiv:2510.19572, 2025.
+[51] D. Povey, A. Ghoshal, G. Boulianne, L. Burget, O. Glembek, N. Goel,
+     M. Hannemann, P. Motlicek, Y. Qian, P. Schwarz et al., “The kaldi
+     speech recognition toolkit,” in IEEE 2011 workshop on automatic speech
+     recognition and understanding. IEEE Signal Processing Society, 2011.
+[52] L. Drude, J. Heymann, C. Boeddeker, and R. Haeb-Umbach, “NARA-
+     WPE: A python package for weighted prediction error dereverberation
+     in numpy and tensorflow for online and offline processing,” in Speech
+     Communication; 13th ITG-Symposium. VDE, 2018, pp. 1–5.
+[53] X. Anguera, C. Wooters, and J. Hernando, “Acoustic beamforming for
+     speaker diarization of meetings,” IEEE Transactions on Audio, Speech,
+     and Language Processing, vol. 15, no. 7, pp. 2011–2022, 2007.
+[54] D. Raj, L. P. Garcia-Perera, Z. Huang, S. Watanabe, D. Povey, A. Stol-
+     cke, and S. Khudanpur, “Dover-lap: A method for combining overlap-
+     aware diarization outputs,” in 2021 IEEE Spoken Language Technology
+     Workshop (SLT). IEEE, 2021, pp. 881–888.
+

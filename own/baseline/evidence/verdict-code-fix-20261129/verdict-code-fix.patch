@@ -1,0 +1,102 @@
+diff --git a/own/baseline/tools/publish_protocol_audit.py b/own/baseline/tools/publish_protocol_audit.py
+index 9cf3aef67..9d2c36143 100644
+--- a/own/baseline/tools/publish_protocol_audit.py
++++ b/own/baseline/tools/publish_protocol_audit.py
+@@ -201,6 +201,47 @@ def update_comparison(baseline, units):
+     write(path,before+'<!-- condition comparison starts -->\n\n'+'\n'.join(table)+'\n\n<!-- condition comparison ends -->'+after)
+ 
+ 
++def dicow_official_pair(row,ck,hub,commit):
++    """Files of the official-tree A/B measurement behind a DiCoW PASS row. tools/results.py makes a DiCoW row PASS only from the
++    two whole-condition official records (installations a and b of the untouched tree, tools/dicow_official_full.py); the
++    modified-tree paired records (evidence/inputs/dicow-ami-*-native-paired.json) are history and never back a PASS. Raises
++    AssertionError for a run other than the row's, a missing A or B record, another checkpoint, an incomplete evaluation, a
++    record written by an older tool version or bound to changed evidence, or a score other than the row's."""
++    run=row['evidence']
++    assert run and row['independent']=='dicow-official-full-b-'+run, f'not the official-tree pair of its run: {run}'
++    assert ck==row['checkpoint']==hub['dicow']['revision'], f'checkpoint {ck} is not the frozen DiCoW revision'
++    tool=file_hash('tools/dicow_official_full.py')
++    files,records=[],{}
++    for side,name,value in (('a','dicow-official-full',row['observed']),('b','dicow-official-full-b',row['independent_observed'])):
++        path=f'evidence/inputs/{name}-{run}.json'
++        assert (base/path).is_file(), f'missing official record {path}'
++        record=read(base/path)
++        assert record.get('run')==run and record.get('installation')==side, f'{path}: other run or installation'
++        assert (record.get('passed') is True and record.get('whole_condition') is True and record.get('official_process_ran') is True
++                and record.get('single_process') is True and type(record.get('recordings')) is int
++                and record['recordings']==record.get('condition_recordings')==16), f'{path}: incomplete evaluation'
++        assert record.get('tool_sha256')==tool and record.get('official_commit')==commit, f'{path}: stale record'
++        bound=record.get('evidence_sha256') or {}
++        tree=f'evidence/inputs/dicow-official-tree-condition-{side}-{run}.json'
++        assert tree in bound and all((base/f).is_file() and file_hash(f)==h for f,h in bound.items()), f'{path}: bound evidence changed'
++        command=read(base/tree)
++        assert (command.get('returncode')==0 and command.get('full_condition') is True and command.get('per_session_sums_agree_with_main_py') is True
++                and f'model.whisper_model={root}/models/dicow' in command.get('official_command',[])), f'{tree}: other checkpoint or incomplete'
++        assert abs(float(record['tcpWER_percent'])-float(value))<1e-9, f'{path}: score differs from the row'
++        if '-diar' in run:
++            driver=f"evidence/inputs/dicow-official-diarizen-driver{'-b' if side=='b' else ''}-{run}.json"
++            assert (base/driver).is_file(), f'missing driver record {driver}'
++            segments=read(base/driver)
++            assert (segments.get('passed') is True and segments.get('installation')==side
++                    and segments.get('diar_manifest_sha256')==record.get('diarization_manifest_sha256')), f'{driver}: not the decoded segments'
++            files.append(driver)
++        records[side]=record
++        files+=[path,tree]
++    assert (records['a']['manifest_sha256']==records['b']['manifest_sha256'] and records['a']['official_env']!=records['b']['official_env']),\
++        f'{run}: A and B decode other cut lists or share one installation'
++    return files
++
++
+ def build(rows,units):
+     sources=read(base/'locks/sources.json')
+     released=read(ev/'releases.json')
+@@ -317,11 +358,9 @@ def build(rows,units):
+             data.append('evidence/inputs/dicow-emma-publication-history.json')
+             channel='sdm' if ds=='AMI SDM' else 'ihm'
+             turns='diar-direct' if direct_ids else ('diar' if c.startswith('DiariZen') else 'oracle')
+-            if status=='PASS':
+-                pair=f'evidence/inputs/dicow-ami-{channel}-{turns}-native-paired.json'
+-                record=read(base/pair)
+-                assert len(record['rows'])==16 and record['runs']==[Path(path).name for path in refs]
+-                data.append(pair)
++            if status=='PASS':  # only the official-tree A/B records back a PASS (the paired record of the modified trees is history)
++                dicow_row,=metric_rows
++                data.extend(dicow_official_pair(dicow_row,ck,hub,sources['ts-asr']['commit']))
+             control=f'evidence/inputs/dicow-ami-{channel}-{turns}-ctc-native-all-emma-meeteval-043.json'
+             if (base/control).is_file():
+                 data.append(control)
+diff --git a/own/baseline/tools/results.py b/own/baseline/tools/results.py
+index af392bcce..591c36931 100644
+--- a/own/baseline/tools/results.py
++++ b/own/baseline/tools/results.py
+@@ -1413,10 +1413,26 @@ if figure_start in updated:
+     prefix,figure=updated.split(figure_start)
+     _,suffix=figure.split(figure_end)
+     updated=prefix+figure_start+'\n'+'\n'.join(table)+'\n'+figure_end+suffix
+-write_csv(BASE/'evidence/results.csv', rows)
+-write_csv(BASE/'evidence/model-status.csv', summary)
+-write_csv(BASE/'evidence/master-evaluation.csv',master)
+-publish_protocol(rows,master)
++# All tables or none (2026-11-29): a check failing inside publish_protocol after the first files are written restores every output
++# to its bytes before this run, so a failed build never leaves a partly updated, inconsistent set of tables.
++OUTPUTS = [BASE/p for p in ('evidence/results.csv', 'evidence/model-status.csv', 'evidence/master-evaluation.csv',
++                            'master_evaluation.csv', 'official_protocol_manifest.json', 'root_cause_report.md')]
++before_outputs = {p: p.read_bytes() if p.is_file() else None for p in OUTPUTS}
++try:
++    write_csv(BASE/'evidence/results.csv', rows)
++    write_csv(BASE/'evidence/model-status.csv', summary)
++    write_csv(BASE/'evidence/master-evaluation.csv',master)
++    publish_protocol(rows,master)
++except BaseException:
++    for p, data in before_outputs.items():
++        if data is None:
++            p.unlink(missing_ok=True)
++        elif not p.is_file() or p.read_bytes() != data:
++            with NamedTemporaryFile(dir=p.parent, delete=False) as stream:
++                stream.write(data)
++            Path(stream.name).chmod(0o644)
++            Path(stream.name).replace(p)
++    raise
+ if updated!=content:
+     report.write_text(updated)
+ print(len(rows), 'metric rows')

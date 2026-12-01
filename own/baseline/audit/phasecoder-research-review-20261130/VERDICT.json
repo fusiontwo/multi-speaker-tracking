@@ -1,0 +1,981 @@
+{
+ "verdict": "VERIFIED",
+ "label_judgment": "\"RESEARCH BENCHMARK READY for single-talker localization with the frozen causal gain\" is a fair label for the stated scope, provided the limitations below accompany it. Not for multi-talker localization; not a validation of the plain official pipeline (plain 33-frame fails recall and overall Acc@10).",
+ "reviewer": "independent fresh-context review, 2026-12-01, CPU only (taskset 4 cores, nice 10), read-only on package and .artifacts; scripts in audit/phasecoder-research-review-20261130/scripts",
+ "checks": [
+  {
+   "id": "1a",
+   "item": "Pristine export equals commit 7db2e47c",
+   "result": "PASS",
+   "evidence": "27 blobs in the commit, 27 files exported, 0 mismatched, 0 extra, 0 missing (git ls-tree vs blob SHA-1 of every exported file; out/c1_export_checkpoint.json)"
+  },
+  {
+   "id": "1b",
+   "item": "Checkpoint copy equals the release plus _METADATA",
+   "result": "PASS",
+   "evidence": "15 released files byte-identical; only extra file _METADATA 83eba750; checkpoint hashes unchanged after the reviewer's re-runs"
+  },
+  {
+   "id": "1c",
+   "item": "Input 4000 samples = 33 STFT frames",
+   "result": "PASS",
+   "evidence": "official get_mag_phase_features: 4000 -> 33 frames, 4352 -> 35 frames; hparams num_frames 33 (model_hparams.py:45); paper v2 tex line 220 '33 STFT frames (a total of 250 ms)'; colab cell 11 formula (33-1)*128+256 = 4352 conflicts with its own comment expecting num_frames; the mic-embedding layout (phasecoder_model.py jnp.repeat by num_frames) depends on F, so 33 matches the hparams"
+  },
+  {
+   "id": "1d",
+   "item": "Decoding: official 38-way argmax, class 37 = no source, signed grid -180 + 10 j",
+   "result": "PASS",
+   "evidence": "runner uses pv.frame_metrics (argmax over 38, class 37 no-source, GRIDS signed); the reviewer's own decoder reproduces every number to 1e-7. The signed grid is the Track B post-hoc adopted grid (not the colab mapping), basis: synthetic known directions"
+  },
+  {
+   "id": "2",
+   "item": "No official input-scale rule",
+   "result": "PASS",
+   "evidence": "utils.py:38-55 waveform -> jax.scipy.signal.stft -> |.|, angle (no normalisation; magnitude scales x10 for x10 input: 10.0); phasecoder_model.py:229-239 linear projection of raw patches, no norm layer before it; checkpoint_utils.eval_step passes features unchanged; README:65 unit-variance noise; colab: unit sine + 0.01 noise, WAV option casts to float32 unscaled; paper v2 lines 220, 275, 507: no level rule, +10 dB only for the Gemma input. OpenReview not checked (unreadable per the investigator)"
+  },
+  {
+   "id": "3a",
+   "item": "Freeze before any holdout read",
+   "result": "PASS",
+   "evidence": "frozen-design.json written 23:21:25.016 KST (investigator transcript: freeze command 14:21:24.95Z); first holdout LOCATA byte written 23:21:46 (locata-eval-holdout created 23:21:39), first synthetic holdout stream 23:21:37; before the freeze only the eval.zip central directory was read (5 range requests, 354,672 bytes: names/sizes/CRC); holdout run 23:50:47-00:02:30, once (assert on holdout.json / holdout-locata absence)"
+  },
+  {
+   "id": "3b",
+   "item": "Runner checksum at freeze equals the runner that produced holdout.json",
+   "result": "PASS",
+   "evidence": "frozen 4b413cf0 = holdout receipt = current file = committed b6d4e73d4 (cmd_holdout asserts it); the config run used d8d2e955, which the reviewer reconstructed byte-exactly from the investigator transcript: the only differences d8d2e955 -> 4b413cf0 are the cap-rule text, the new select-cap subcommand and freeze reading cap-selection.json; gain, data loading, truth, frame sets and metrics are unchanged"
+  },
+  {
+   "id": "3c",
+   "item": "Parameters from configuration data only (beyond disclosures)",
+   "result": "PASS",
+   "evidence": "DESIGN (T -22, N 8, M 40, D 30, G_min -20, candidates 10/20/30/40) written 14:14:20Z before any PHASE 5 model run; candidates = PHASE 4 DEV_GAINS_DB; cap chosen 14:20:34Z on dev + synthetic-config outputs; no other eval Task 1/2 or holdout use found in the transcript or in .artifacts/outputs"
+  },
+  {
+   "id": "3d",
+   "item": "Cap 20 dB vs the earlier +20 dB eval diagnostic",
+   "result": "NOT A LEAK",
+   "evidence": "cap fixed by the pre-declared \"largest candidate with no clipping\" element (cap 30/40 clip 3 dev samples, 4/8 synthetic-config samples); the eval Task 1/2 diagnostic favoured +30 dB (overall 80.4 vs 73.2 %), so eval knowledge would not select 20; dev Task 3+5 with cap 20 (legitimate configuration data) already showed recall 92.3 / overall 74.7 %. Revision of the FA part of the rule moved it to the coordinator's instruction (\"noise-only frames ... on dev\")"
+  },
+  {
+   "id": "4",
+   "item": "Causal common gain; clipping counts",
+   "result": "PASS",
+   "evidence": "runner causal_gain_db: 300 random perturbations of frames >= k changed g[0..k] 0 times; one scalar per frame broadcast over samples and microphones (out-in level - gain max 4.1e-07 dB); reviewer's own gain equals the stored gains exactly on all 20 recordings x 5 offsets; own |y| >= 1 counts equal the stored counts for every recording and offset (0 at native level; 12 at +10/+20 dB, eval/task5/recording1)"
+  },
+  {
+   "id": "5a",
+   "item": "Holdout recordings complete",
+   "result": "PASS",
+   "evidence": "official eval.zip directory (reviewer read): Task 3-6 recordings with benchmark2 = exactly the 20 frozen recordings (Task 5/6 recordings 6-10 hold only the dummy head); 140/140 inventory members match name, size and CRC-32; all 20 processed; raw file SHA-256 = fetched.json; npz SHA-256 = holdout.json"
+  },
+  {
+   "id": "5b",
+   "item": "Truth for moving talkers / moving array",
+   "result": "PASS",
+   "evidence": "tracker timestamps identical across required_time / array / source files; R orthonormal, det +1; local microphone geometry rigid to <= 2e-14 m while the Task 5/6 array moves up to 2.88 m and turns up to 329 deg; reviewer truth (Cartesian unit-vector interpolation to frame centres) vs stored truth: max 4.6e-06 deg; NaN pattern equal; 0 unknown-truth frames"
+  },
+  {
+   "id": "5c",
+   "item": "VAD rule",
+   "result": "PASS",
+   "evidence": "speech: some source >= 50 % VAD-active samples in the 12000-sample (48 kHz) frame; non-speech: no VAD-active sample of any source; 0-50 % frames excluded from both (Task 3+5: 844 speech, 374 non-speech, 111 ambiguous); reviewer VAD fractions equal the stored ones exactly"
+  },
+  {
+   "id": "5d",
+   "item": "Criteria recomputed (Task 3+5 pooled, per task; Task 4+6)",
+   "result": "PASS",
+   "evidence": "see recomputed; agc passes all seven pooled and per task (Task 3 recall 80.77 % = 231/286, two frames above the threshold); plain33 fails recall and overall Acc@10"
+  },
+  {
+   "id": "5e",
+   "item": "Inference spot check",
+   "result": "PASS",
+   "evidence": "eval/task5/recording1 re-run on CPU with the official package and own gain: posterior max |diff| 0.0, argmax disagreements 0"
+  },
+  {
+   "id": "6",
+   "item": "Synthetic holdout fixed before generation; disjointness",
+   "result": "PASS with limitation",
+   "evidence": "settings written 23:15:31 (before the config results), SHA cf05f2b5 in frozen-design.json, generator 702d9f40 asserted; streams generated 23:21:36+ after the freeze; speakers disjoint (8 vs 4 LibriSpeech test-clean speakers, 0 shared utterances), rooms independently drawn (other seed, wider ranges), arrays: NAO-8 SHARED with the configuration streams, random 4-8 mic arrays new; reviewer re-run of all 54 streams reproduces the investigator to 5.6e-15"
+  },
+  {
+   "id": "7",
+   "item": "Overall",
+   "result": "VERIFIED",
+   "evidence": "all registered criteria pass on the Task 3+5 holdout (pooled and per task) and on the synthetic holdout; freeze and runner integrity hold; no leak found that invalidates the holdout"
+  }
+ ],
+ "recomputed": {
+  "source": "reviewer: own truth (Cartesian interpolation), own VAD fractions, own gain, own decoding, applied to the stored posteriors (out/c5_holdout_recompute.json); max |difference| to the investigator's holdout.json over every group, variant and metric: 1.0e-07",
+  "locata_task3+5_pooled_criteria": {
+   "agc_frozen_native": {
+    "recall": {
+     "value": 90.76,
+     "threshold": ">= 80.0",
+     "pass_": true
+    },
+    "precision": {
+     "value": 98.71,
+     "threshold": ">= 90.0",
+     "pass_": true
+    },
+    "false_alarm_rate": {
+     "value": 2.67,
+     "threshold": "<= 10.0",
+     "pass_": true
+    },
+    "cond_MAE": {
+     "value": 7.43,
+     "threshold": "<= 12.0",
+     "pass_": true
+    },
+    "cond_Acc10": {
+     "value": 80.94,
+     "threshold": ">= 70.0",
+     "pass_": true
+    },
+    "overall_Acc10": {
+     "value": 73.46,
+     "threshold": ">= 60.0",
+     "pass_": true
+    },
+    "clipped_samples": {
+     "value": 0,
+     "threshold": "== 0",
+     "pass_": true
+    },
+    "no_source_rate": 9.24,
+    "speech_frames": 844,
+    "nonspeech_frames": 374,
+    "all_pass": true
+   },
+   "plain33_native": {
+    "recall": {
+     "value": 40.05,
+     "threshold": ">= 80.0",
+     "pass_": false
+    },
+    "precision": {
+     "value": 99.71,
+     "threshold": ">= 90.0",
+     "pass_": true
+    },
+    "false_alarm_rate": {
+     "value": 0.27,
+     "threshold": "<= 10.0",
+     "pass_": true
+    },
+    "cond_MAE": {
+     "value": 5.01,
+     "threshold": "<= 12.0",
+     "pass_": true
+    },
+    "cond_Acc10": {
+     "value": 88.17,
+     "threshold": ">= 70.0",
+     "pass_": true
+    },
+    "overall_Acc10": {
+     "value": 35.31,
+     "threshold": ">= 60.0",
+     "pass_": false
+    },
+    "clipped_samples": {
+     "value": 0,
+     "threshold": "== 0",
+     "pass_": true
+    },
+    "no_source_rate": 59.95,
+    "speech_frames": 844,
+    "nonspeech_frames": 374,
+    "all_pass": false
+   }
+  },
+  "locata_task3": {
+   "agc_frozen_native": {
+    "recall": {
+     "value": 80.77,
+     "threshold": ">= 80.0",
+     "pass_": true
+    },
+    "precision": {
+     "value": 99.57,
+     "threshold": ">= 90.0",
+     "pass_": true
+    },
+    "false_alarm_rate": {
+     "value": 0.75,
+     "threshold": "<= 10.0",
+     "pass_": true
+    },
+    "cond_MAE": {
+     "value": 7.42,
+     "threshold": "<= 12.0",
+     "pass_": true
+    },
+    "cond_Acc10": {
+     "value": 79.65,
+     "threshold": ">= 70.0",
+     "pass_": true
+    },
+    "overall_Acc10": {
+     "value": 64.34,
+     "threshold": ">= 60.0",
+     "pass_": true
+    },
+    "clipped_samples": {
+     "value": 0,
+     "threshold": "== 0",
+     "pass_": true
+    },
+    "no_source_rate": 19.23,
+    "speech_frames": 286,
+    "nonspeech_frames": 133,
+    "all_pass": true
+   },
+   "plain33_native": {
+    "recall": {
+     "value": 8.74,
+     "threshold": ">= 80.0",
+     "pass_": false
+    },
+    "precision": {
+     "value": 100.0,
+     "threshold": ">= 90.0",
+     "pass_": true
+    },
+    "false_alarm_rate": {
+     "value": 0.0,
+     "threshold": "<= 10.0",
+     "pass_": true
+    },
+    "cond_MAE": {
+     "value": 4.54,
+     "threshold": "<= 12.0",
+     "pass_": true
+    },
+    "cond_Acc10": {
+     "value": 84.0,
+     "threshold": ">= 70.0",
+     "pass_": true
+    },
+    "overall_Acc10": {
+     "value": 7.34,
+     "threshold": ">= 60.0",
+     "pass_": false
+    },
+    "clipped_samples": {
+     "value": 0,
+     "threshold": "== 0",
+     "pass_": true
+    },
+    "no_source_rate": 91.26,
+    "speech_frames": 286,
+    "nonspeech_frames": 133,
+    "all_pass": false
+   }
+  },
+  "locata_task5": {
+   "agc_frozen_native": {
+    "recall": {
+     "value": 95.88,
+     "threshold": ">= 80.0",
+     "pass_": true
+    },
+    "precision": {
+     "value": 98.35,
+     "threshold": ">= 90.0",
+     "pass_": true
+    },
+    "false_alarm_rate": {
+     "value": 3.73,
+     "threshold": "<= 10.0",
+     "pass_": true
+    },
+    "cond_MAE": {
+     "value": 7.44,
+     "threshold": "<= 12.0",
+     "pass_": true
+    },
+    "cond_Acc10": {
+     "value": 81.5,
+     "threshold": ">= 70.0",
+     "pass_": true
+    },
+    "overall_Acc10": {
+     "value": 78.14,
+     "threshold": ">= 60.0",
+     "pass_": true
+    },
+    "clipped_samples": {
+     "value": 0,
+     "threshold": "== 0",
+     "pass_": true
+    },
+    "no_source_rate": 4.12,
+    "speech_frames": 558,
+    "nonspeech_frames": 241,
+    "all_pass": true
+   },
+   "plain33_native": {
+    "recall": {
+     "value": 56.09,
+     "threshold": ">= 80.0",
+     "pass_": false
+    },
+    "precision": {
+     "value": 99.68,
+     "threshold": ">= 90.0",
+     "pass_": true
+    },
+    "false_alarm_rate": {
+     "value": 0.41,
+     "threshold": "<= 10.0",
+     "pass_": true
+    },
+    "cond_MAE": {
+     "value": 5.04,
+     "threshold": "<= 12.0",
+     "pass_": true
+    },
+    "cond_Acc10": {
+     "value": 88.5,
+     "threshold": ">= 70.0",
+     "pass_": true
+    },
+    "overall_Acc10": {
+     "value": 49.64,
+     "threshold": ">= 60.0",
+     "pass_": false
+    },
+    "clipped_samples": {
+     "value": 0,
+     "threshold": "== 0",
+     "pass_": true
+    },
+    "no_source_rate": 43.91,
+    "speech_frames": 558,
+    "nonspeech_frames": 241,
+    "all_pass": false
+   }
+  },
+  "locata_task4+6_characteristics_nearest_talker": {
+   "agc_frozen_native": {
+    "recall": {
+     "value": 94.41,
+     "threshold": ">= 80.0",
+     "pass_": true
+    },
+    "precision": {
+     "value": 99.36,
+     "threshold": ">= 90.0",
+     "pass_": true
+    },
+    "false_alarm_rate": {
+     "value": 4.37,
+     "threshold": "<= 10.0",
+     "pass_": true
+    },
+    "cond_MAE": {
+     "value": 9.27,
+     "threshold": "<= 12.0",
+     "pass_": true
+    },
+    "cond_Acc10": {
+     "value": 73.32,
+     "threshold": ">= 70.0",
+     "pass_": true
+    },
+    "overall_Acc10": {
+     "value": 69.22,
+     "threshold": ">= 60.0",
+     "pass_": true
+    },
+    "clipped_samples": {
+     "value": 0,
+     "threshold": "== 0",
+     "pass_": true
+    },
+    "no_source_rate": 5.59,
+    "speech_frames": 2469,
+    "nonspeech_frames": 343,
+    "all_pass": true
+   },
+   "plain33_native": {
+    "recall": {
+     "value": 57.55,
+     "threshold": ">= 80.0",
+     "pass_": false
+    },
+    "precision": {
+     "value": 99.93,
+     "threshold": ">= 90.0",
+     "pass_": true
+    },
+    "false_alarm_rate": {
+     "value": 0.29,
+     "threshold": "<= 10.0",
+     "pass_": true
+    },
+    "cond_MAE": {
+     "value": 7.59,
+     "threshold": "<= 12.0",
+     "pass_": true
+    },
+    "cond_Acc10": {
+     "value": 78.33,
+     "threshold": ">= 70.0",
+     "pass_": true
+    },
+    "overall_Acc10": {
+     "value": 45.08,
+     "threshold": ">= 60.0",
+     "pass_": false
+    },
+    "clipped_samples": {
+     "value": 0,
+     "threshold": "== 0",
+     "pass_": true
+    },
+    "no_source_rate": 42.45,
+    "speech_frames": 2469,
+    "nonspeech_frames": 343,
+    "all_pass": false
+   },
+   "by_active_talkers_agc": {
+    "active=1": {
+     "speech_frames": 1740,
+     "recall": 92.87,
+     "cond_MAE": 9.42,
+     "cond_Acc10": 75.12,
+     "overall_Acc10": 69.77
+    },
+    "active=2": {
+     "speech_frames": 729,
+     "recall": 98.08,
+     "cond_MAE": 8.95,
+     "cond_Acc10": 69.23,
+     "overall_Acc10": 67.9
+    }
+   }
+  },
+  "locata_task3+5_level_sensitivity": {
+   "offset_-20dB": {
+    "agc_overall_Acc10": 35.31,
+    "agc_recall": 40.05,
+    "agc_clipped": 0,
+    "plain_overall_Acc10": 0.83,
+    "plain_clipped": 0
+   },
+   "offset_-10dB": {
+    "agc_overall_Acc10": 61.26,
+    "agc_recall": 72.87,
+    "agc_clipped": 0,
+    "plain_overall_Acc10": 7.23,
+    "plain_clipped": 0
+   },
+   "offset_+0dB": {
+    "agc_overall_Acc10": 73.46,
+    "agc_recall": 90.76,
+    "agc_clipped": 0,
+    "plain_overall_Acc10": 35.31,
+    "plain_clipped": 0
+   },
+   "offset_+10dB": {
+    "agc_overall_Acc10": 77.84,
+    "agc_recall": 95.26,
+    "agc_clipped": 12,
+    "plain_overall_Acc10": 61.26,
+    "plain_clipped": 0
+   },
+   "offset_+20dB": {
+    "agc_overall_Acc10": 77.84,
+    "agc_recall": 95.38,
+    "agc_clipped": 12,
+    "plain_overall_Acc10": 73.7,
+    "plain_clipped": 0
+   }
+  },
+  "locata_per_recording_agc_native": {
+   "eval/task3/recording1": {
+    "recall": 83.9,
+    "precision": 100.0,
+    "false_alarm_rate": 0.0,
+    "cond_MAE": 7.7,
+    "cond_Acc10": 75.0,
+    "overall_Acc10": 62.9,
+    "speech_frames": 62,
+    "nonspeech_frames": 23,
+    "fails": [],
+    "speech_gain_median_db": 20.0,
+    "speech_frames_at_20dB_cap_pct": 100.0,
+    "speech_level_dbfs_median": -60.2
+   },
+   "eval/task3/recording2": {
+    "recall": 85.4,
+    "precision": 100.0,
+    "false_alarm_rate": 0.0,
+    "cond_MAE": 8.7,
+    "cond_Acc10": 65.7,
+    "overall_Acc10": 56.1,
+    "speech_frames": 41,
+    "nonspeech_frames": 43,
+    "fails": [
+     "cond_Acc10",
+     "overall_Acc10"
+    ],
+    "speech_gain_median_db": 20.0,
+    "speech_frames_at_20dB_cap_pct": 100.0,
+    "speech_level_dbfs_median": -57.1
+   },
+   "eval/task3/recording3": {
+    "recall": 75.4,
+    "precision": 100.0,
+    "false_alarm_rate": 0.0,
+    "cond_MAE": 6.1,
+    "cond_Acc10": 83.7,
+    "overall_Acc10": 63.1,
+    "speech_frames": 65,
+    "nonspeech_frames": 17,
+    "fails": [
+     "recall"
+    ],
+    "speech_gain_median_db": 20.0,
+    "speech_frames_at_20dB_cap_pct": 100.0,
+    "speech_level_dbfs_median": -61.7
+   },
+   "eval/task3/recording4": {
+    "recall": 73.6,
+    "precision": 98.1,
+    "false_alarm_rate": 5.3,
+    "cond_MAE": 7.4,
+    "cond_Acc10": 86.8,
+    "overall_Acc10": 63.9,
+    "speech_frames": 72,
+    "nonspeech_frames": 19,
+    "fails": [
+     "recall"
+    ],
+    "speech_gain_median_db": 20.0,
+    "speech_frames_at_20dB_cap_pct": 100.0,
+    "speech_level_dbfs_median": -59.7
+   },
+   "eval/task3/recording5": {
+    "recall": 91.3,
+    "precision": 100.0,
+    "false_alarm_rate": 0.0,
+    "cond_MAE": 7.5,
+    "cond_Acc10": 83.3,
+    "overall_Acc10": 76.1,
+    "speech_frames": 46,
+    "nonspeech_frames": 31,
+    "fails": [],
+    "speech_gain_median_db": 20.0,
+    "speech_frames_at_20dB_cap_pct": 100.0,
+    "speech_level_dbfs_median": -56.3
+   },
+   "eval/task4/recording1": {
+    "recall": 95.1,
+    "precision": 99.6,
+    "false_alarm_rate": 4.8,
+    "cond_MAE": 6.9,
+    "cond_Acc10": 79.6,
+    "overall_Acc10": 75.7,
+    "speech_frames": 263,
+    "nonspeech_frames": 21,
+    "fails": [],
+    "speech_gain_median_db": 18.38,
+    "speech_frames_at_20dB_cap_pct": 27.8,
+    "speech_level_dbfs_median": -46.6
+   },
+   "eval/task4/recording2": {
+    "recall": 94.4,
+    "precision": 99.5,
+    "false_alarm_rate": 2.5,
+    "cond_MAE": 6.6,
+    "cond_Acc10": 78.0,
+    "overall_Acc10": 73.6,
+    "speech_frames": 197,
+    "nonspeech_frames": 40,
+    "fails": [],
+    "speech_gain_median_db": 18.73,
+    "speech_frames_at_20dB_cap_pct": 0.0,
+    "speech_level_dbfs_median": -49.4
+   },
+   "eval/task4/recording3": {
+    "recall": 94.3,
+    "precision": 100.0,
+    "false_alarm_rate": 0.0,
+    "cond_MAE": 8.2,
+    "cond_Acc10": 72.4,
+    "overall_Acc10": 68.3,
+    "speech_frames": 227,
+    "nonspeech_frames": 16,
+    "fails": [],
+    "speech_gain_median_db": 19.37,
+    "speech_frames_at_20dB_cap_pct": 44.1,
+    "speech_level_dbfs_median": -49.2
+   },
+   "eval/task4/recording4": {
+    "recall": 95.7,
+    "precision": 99.0,
+    "false_alarm_rate": 10.0,
+    "cond_MAE": 8.8,
+    "cond_Acc10": 71.8,
+    "overall_Acc10": 68.7,
+    "speech_frames": 211,
+    "nonspeech_frames": 20,
+    "fails": [],
+    "speech_gain_median_db": 18.89,
+    "speech_frames_at_20dB_cap_pct": 11.4,
+    "speech_level_dbfs_median": -47.9
+   },
+   "eval/task4/recording5": {
+    "recall": 94.9,
+    "precision": 99.5,
+    "false_alarm_rate": 7.7,
+    "cond_MAE": 9.7,
+    "cond_Acc10": 71.2,
+    "overall_Acc10": 67.6,
+    "speech_frames": 216,
+    "nonspeech_frames": 13,
+    "fails": [],
+    "speech_gain_median_db": 18.27,
+    "speech_frames_at_20dB_cap_pct": 6.5,
+    "speech_level_dbfs_median": -47.5
+   },
+   "eval/task5/recording1": {
+    "recall": 98.2,
+    "precision": 100.0,
+    "false_alarm_rate": 0.0,
+    "cond_MAE": 9.4,
+    "cond_Acc10": 69.1,
+    "overall_Acc10": 67.9,
+    "speech_frames": 56,
+    "nonspeech_frames": 25,
+    "fails": [
+     "cond_Acc10"
+    ],
+    "speech_gain_median_db": 20.0,
+    "speech_frames_at_20dB_cap_pct": 83.9,
+    "speech_level_dbfs_median": -52.0
+   },
+   "eval/task5/recording2": {
+    "recall": 96.9,
+    "precision": 93.9,
+    "false_alarm_rate": 13.6,
+    "cond_MAE": 7.3,
+    "cond_Acc10": 83.9,
+    "overall_Acc10": 81.2,
+    "speech_frames": 96,
+    "nonspeech_frames": 44,
+    "fails": [
+     "false_alarm_rate"
+    ],
+    "speech_gain_median_db": 19.7,
+    "speech_frames_at_20dB_cap_pct": 45.8,
+    "speech_level_dbfs_median": -49.8
+   },
+   "eval/task5/recording3": {
+    "recall": 96.5,
+    "precision": 99.1,
+    "false_alarm_rate": 1.5,
+    "cond_MAE": 5.4,
+    "cond_Acc10": 90.9,
+    "overall_Acc10": 87.7,
+    "speech_frames": 114,
+    "nonspeech_frames": 65,
+    "fails": [],
+    "speech_gain_median_db": 20.0,
+    "speech_frames_at_20dB_cap_pct": 64.9,
+    "speech_level_dbfs_median": -51.0
+   },
+   "eval/task5/recording4": {
+    "recall": 93.7,
+    "precision": 99.2,
+    "false_alarm_rate": 1.8,
+    "cond_MAE": 9.7,
+    "cond_Acc10": 73.1,
+    "overall_Acc10": 68.5,
+    "speech_frames": 127,
+    "nonspeech_frames": 57,
+    "fails": [],
+    "speech_gain_median_db": 19.62,
+    "speech_frames_at_20dB_cap_pct": 22.0,
+    "speech_level_dbfs_median": -53.3
+   },
+   "eval/task5/recording5": {
+    "recall": 95.8,
+    "precision": 99.4,
+    "false_alarm_rate": 2.0,
+    "cond_MAE": 6.5,
+    "cond_Acc10": 84.2,
+    "overall_Acc10": 80.6,
+    "speech_frames": 165,
+    "nonspeech_frames": 50,
+    "fails": [],
+    "speech_gain_median_db": 19.39,
+    "speech_frames_at_20dB_cap_pct": 37.6,
+    "speech_level_dbfs_median": -51.1
+   },
+   "eval/task6/recording1": {
+    "recall": 89.5,
+    "precision": 100.0,
+    "false_alarm_rate": 0.0,
+    "cond_MAE": 11.9,
+    "cond_Acc10": 61.7,
+    "overall_Acc10": 55.2,
+    "speech_frames": 248,
+    "nonspeech_frames": 10,
+    "fails": [
+     "cond_Acc10",
+     "overall_Acc10"
+    ],
+    "speech_gain_median_db": 12.68,
+    "speech_frames_at_20dB_cap_pct": 6.9,
+    "speech_level_dbfs_median": -48.2
+   },
+   "eval/task6/recording2": {
+    "recall": 96.7,
+    "precision": 99.1,
+    "false_alarm_rate": 4.2,
+    "cond_MAE": 12.5,
+    "cond_Acc10": 64.4,
+    "overall_Acc10": 62.2,
+    "speech_frames": 331,
+    "nonspeech_frames": 72,
+    "fails": [
+     "cond_MAE",
+     "cond_Acc10"
+    ],
+    "speech_gain_median_db": 19.23,
+    "speech_frames_at_20dB_cap_pct": 26.0,
+    "speech_level_dbfs_median": -49.0
+   },
+   "eval/task6/recording3": {
+    "recall": 96.4,
+    "precision": 99.2,
+    "false_alarm_rate": 2.2,
+    "cond_MAE": 5.7,
+    "cond_Acc10": 92.4,
+    "overall_Acc10": 89.1,
+    "speech_frames": 137,
+    "nonspeech_frames": 46,
+    "fails": [],
+    "speech_gain_median_db": 20.0,
+    "speech_frames_at_20dB_cap_pct": 94.9,
+    "speech_level_dbfs_median": -54.1
+   },
+   "eval/task6/recording4": {
+    "recall": 94.6,
+    "precision": 99.2,
+    "false_alarm_rate": 3.3,
+    "cond_MAE": 10.4,
+    "cond_Acc10": 71.2,
+    "overall_Acc10": 67.3,
+    "speech_frames": 257,
+    "nonspeech_frames": 61,
+    "fails": [],
+    "speech_gain_median_db": 20.0,
+    "speech_frames_at_20dB_cap_pct": 63.0,
+    "speech_level_dbfs_median": -52.4
+   },
+   "eval/task6/recording5": {
+    "recall": 93.5,
+    "precision": 98.9,
+    "false_alarm_rate": 9.1,
+    "cond_MAE": 9.0,
+    "cond_Acc10": 78.7,
+    "overall_Acc10": 73.6,
+    "speech_frames": 382,
+    "nonspeech_frames": 44,
+    "fails": [],
+    "speech_gain_median_db": 18.51,
+    "speech_frames_at_20dB_cap_pct": 8.6,
+    "speech_level_dbfs_median": -50.9
+   }
+  },
+  "synthetic_holdout_rerun": {
+   "source": "reviewer CPU re-run of all 54 streams with the unmodified official package and own gain/metrics (out/c6_synthetic.json); max |difference| to the investigator: 5.6e-15",
+   "agc_frozen": {
+    "recall": {
+     "value": 92.25,
+     "threshold": ">= 80.0",
+     "pass_": true
+    },
+    "precision": {
+     "value": 99.62,
+     "threshold": ">= 90.0",
+     "pass_": true
+    },
+    "false_alarm_rate": {
+     "value": 0.49,
+     "threshold": "<= 10.0",
+     "pass_": true
+    },
+    "cond_MAE": {
+     "value": 9.68,
+     "threshold": "<= 12.0",
+     "pass_": true
+    },
+    "cond_Acc10": {
+     "value": 75.94,
+     "threshold": ">= 70.0",
+     "pass_": true
+    },
+    "overall_Acc10": {
+     "value": 70.06,
+     "threshold": ">= 60.0",
+     "pass_": true
+    },
+    "clipped_samples": {
+     "value": 0,
+     "threshold": "== 0",
+     "pass_": true
+    },
+    "no_source_rate": null,
+    "speech_frames": 1987,
+    "nonspeech_frames": 1441,
+    "all_pass": true
+   },
+   "plain33": {
+    "recall": {
+     "value": 72.92,
+     "threshold": ">= 80.0",
+     "pass_": false
+    },
+    "precision": {
+     "value": 97.38,
+     "threshold": ">= 90.0",
+     "pass_": true
+    },
+    "false_alarm_rate": {
+     "value": 2.71,
+     "threshold": "<= 10.0",
+     "pass_": true
+    },
+    "cond_MAE": {
+     "value": 10.76,
+     "threshold": "<= 12.0",
+     "pass_": true
+    },
+    "cond_Acc10": {
+     "value": 73.71,
+     "threshold": ">= 70.0",
+     "pass_": true
+    },
+    "overall_Acc10": {
+     "value": 53.75,
+     "threshold": ">= 60.0",
+     "pass_": false
+    },
+    "clipped_samples": {
+     "value": 9001,
+     "threshold": "== 0",
+     "pass_": false
+    },
+    "no_source_rate": null,
+    "speech_frames": 1987,
+    "nonspeech_frames": 1441,
+    "all_pass": false
+   },
+   "agc_subgroups_failing": {
+    "level=-35": [
+     "cond_MAE"
+    ],
+    "snr=10": [
+     "cond_MAE",
+     "cond_Acc10",
+     "overall_Acc10"
+    ]
+   }
+  }
+ },
+ "findings": [
+  {
+   "id": "PR-1",
+   "severity": "Minor",
+   "evidence": "On LOCATA the frozen gain is cap-bound: Task 3 speech frames 100 % at the 20 dB cap (Task 3+5 speech median 20.0 dB, p10 18.2 dB); Task 3 agc results are identical to plain33 +20 dB (recall 80.8, overall 64.3); the +20 dB eval Task 1/2 diagnostic (overall 73.2 %) was known when the criteria and cap candidates were set",
+   "consequence": "Not a leak (cap fixed by a pre-declared clipping element on dev; eval knowledge favoured 30 dB), but the LOCATA holdout mainly confirms a ~+20 dB boost; the adaptive part is exercised mostly on the synthetic holdout and on Task 4-6 (per-recording speech median gain 12.7-20.0 dB, 0-95 % of speech frames at the cap). Must be stated with the label."
+  },
+  {
+   "id": "PR-2",
+   "severity": "Minor",
+   "evidence": "Cap rule revised at 14:20:30Z after the dev results (the rule written before the dev run selected no candidate); reconstructed d8d2e955 -> 4b413cf0 diff touches only rule text, select-cap and freeze",
+   "consequence": "A dev-informed design decision before the freeze; disclosed, allowed by the registration, and aligned with the coordinator's \"noise-only frames\" instruction; the holdout false-alarm criterion itself was not changed."
+  },
+  {
+   "id": "PR-3",
+   "severity": "Minor",
+   "evidence": "Record conclusions: \"Task 3 recordings 2-4 individually miss one criterion ...; Task 5 recording 2 has FA 13.6 %\". Recomputed: Task 3 rec 2 misses two (cond Acc@10 65.7, overall 56.1); Task 5 rec 1 misses cond Acc@10 (69.1); 5 of 10 criteria recordings miss >= 1 criterion. Synthetic subgroup level -35 dBFS misses cond MAE (12.6 deg), not mentioned",
+   "consequence": "Documentation understates the per-recording spread; numbers in the record are otherwise exact. Correct the spread statement in the outcome."
+  },
+  {
+   "id": "PR-4",
+   "severity": "Minor",
+   "evidence": "The registration does not fix the pooling level; the pass is pooled (Task 3+5) and per task, Task 3 recall 80.77 % = 231/286 (threshold met by 2 frames), overall 64.3 %",
+   "consequence": "The claim holds as pooled/per-task; per-recording it does not. State the pooling and the Task 3 margin."
+  },
+  {
+   "id": "PR-5",
+   "severity": "Minor",
+   "evidence": "Native-level peak after gain 0.842 (1.5 dB headroom); input +10 dB -> 12 clipped samples (eval/task5/recording1), max |y| 1.2; input -10 dB -> recall 72.9 %, overall 61.3 %; -20 dB -> overall 35.3 %",
+   "consequence": "The no-clipping and recall criteria hold only in a narrow level window around LOCATA levels (about -50 to -62 dBFS speech); the gain has no limiter or look-ahead. Operating range must accompany the label."
+  },
+  {
+   "id": "PR-6",
+   "severity": "Minor",
+   "evidence": "Synthetic holdout uses the same generator family (shoebox image-source rooms, white noise, LibriSpeech test-clean) and shares the NAO-8 geometry with the configuration streams; SNR 10 dB subgroup fails (cond Acc@10 57.7, overall 48.3, cond MAE 15.1)",
+   "consequence": "Synthetic holdout is in-distribution for the design; it is not evidence for real noise types or low SNR."
+  },
+  {
+   "id": "PR-7",
+   "severity": "Minor",
+   "evidence": "command-select-cap.json: nice 0, cpu_affinity 0-15; command-fetch.json: cpu_affinity 0-15 (rule: nice 10, <= 4 threads); 7.1 GB of public eval data downloaded into .artifacts (disclosed)",
+   "consequence": "Process deviation only; no effect on any number."
+  },
+  {
+   "id": "PR-8",
+   "severity": "Minor",
+   "evidence": "PROTOCOL.md has no Outcome block for this condition (last block: SPATEX outcome 23:31); commit b6d4e73d4 says \"pending independent review\"",
+   "consequence": "Record the outcome, the label scope and the limitations below in PROTOCOL.md / RESEARCH_BASELINE_STATUS.md."
+  }
+ ],
+ "limitations_required_with_label": [
+  "Research condition, not the paper reproduction and not Track B: official 6M encoder unmodified, 33-frame (4000-sample) inputs per paper/hparams (the official colab formula gives 35 frames; authors unconfirmed), official 38-way argmax with the paper-inferred signed grid -180 + 10 j (adopted post hoc in Track B; v_min/v_max not stated in the paper), plus a non-official causal common gain (T -22 dBFS, N 8, M 40, D 30 dB, G_min -20 dB, G_max 20 dB).",
+  "Single active talker only; Task 4+6 numbers are nearest-talker characteristics; the model returns one direction per 250 ms frame and never reports the second talker.",
+  "Evidence is one array (NAO head, 8 mics), one room and one recording campaign (LOCATA); on LOCATA the gain is mostly at its 20 dB cap, i.e. close to a fixed +20 dB boost; the +20 dB effect was known from the eval Task 1/2 diagnostic.",
+  "Narrow level window: 1.5 dB peak headroom at native level; inputs 10 dB louder clip (no limiter); inputs 10 dB quieter fail recall (72.9 %).",
+  "Pass is pooled / per task; Task 3 recall is 2 frames above 80 %; 5 of 10 criteria recordings miss at least one criterion individually; Task 5 rec 2 false-alarm rate 13.6 %.",
+  "Low SNR is weak: synthetic SNR 10 dB fails (overall Acc@10 48.3 %); synthetic holdout uses white noise and shares the NAO geometry with the configuration data.",
+  "Precision is detection precision (direction correctness enters only the conditional/overall Acc@10 and MAE); ambiguous 0-50 % VAD frames are excluded from every rate.",
+  "Eval Task 3 recordings were processed earlier (11-26, native level); Task 3 is also the paper's moving-source condition (MAE 9.85 deg, protocol unknown) - not comparable.",
+  "Latency: 250 ms block plus the gain's one-frame causality; resampling filter is zero-phase (sub-millisecond look-ahead)."
+ ],
+ "zip_directory": {
+  "task3_6_recordings_with_benchmark2": [
+   "eval/task3/recording1",
+   "eval/task3/recording2",
+   "eval/task3/recording3",
+   "eval/task3/recording4",
+   "eval/task3/recording5",
+   "eval/task4/recording1",
+   "eval/task4/recording2",
+   "eval/task4/recording3",
+   "eval/task4/recording4",
+   "eval/task4/recording5",
+   "eval/task5/recording1",
+   "eval/task5/recording2",
+   "eval/task5/recording3",
+   "eval/task5/recording4",
+   "eval/task5/recording5",
+   "eval/task6/recording1",
+   "eval/task6/recording2",
+   "eval/task6/recording3",
+   "eval/task6/recording4",
+   "eval/task6/recording5"
+  ],
+  "frozen_holdout_equals_benchmark2_list": true
+ }
+}

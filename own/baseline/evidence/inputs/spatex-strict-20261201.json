@@ -1,0 +1,1803 @@
+{
+  "deviations": [
+    "Cue-error SI-SNRi: the registration names eval_doa_mismatch. Run as registered (A and B), it stops before any inference with KeyError: scale_invariant_signal_noise_ratio_i in _best_checkpoint (eval_doa_mismatch.py:53): the script has no checkpoint argument and always selects \"best\" from payload[\"val_metrics\"], which is empty in the released 85.pt (keys: model_state_dict, epoch, train_metrics, val_metrics={}). docs/DATA_AND_METRICS.md@9d0cd2d5 says the \"best\" selector requires validation history from a full training checkpoint and gives eval_doa_preservation with --offsets -15 -10 -5 0 5 10 15 on 1_4ch_fixed as the cue-error command. The cue-error SI-SNRi values in this record come from eval_doa_preservation (the runs registered for the cue-error DOA drift, the route of tools/spatex_figure2.py); they are reported with inside/outside but are NOT a gate result until the user decides.",
+    "Thread control (iv): 1 thread against 4 threads (OMP/MKL/PRA_NUM_THREADS=4), not against the default thread count (os.cpu_count() = 16 for pyroomacoustics on this machine), because this run was limited to 4 CPU threads. A 1-vs-16 pyroomacoustics control on the same two demo scenes exists from 2026-11-28 (evidence/inputs/spatex-demo-rir-threads-*.json).",
+    "run_testsets: --n_workers 0 (README/argparse default 4) and OMP/MKL/OPENBLAS_NUM_THREADS=1, for the 4-thread limit; the workers only load saved WAVs (no numeric effect). eval_batch_size 8 and AMP float16 are the release defaults (not passed).",
+    "eval_doa_preservation: the arguments of tools/spatex_figure2.py (one offset per run, --n_workers 0, --batch_size 2, no AMP, explicit checkpoint path), called directly (without the waveform-saving wrapper recipes/spatex_figure2.py). Runs were parallel processes under one lease acquisition: the first A group (4 parallel) lost 5 of 8 runs to CUDA OOM at start-up (logs in eval-A/failed-oom-attempt1); those 5 were re-run unchanged with 2 parallel; B ran with 2 parallel.",
+    "SRP-PHAT label caches were built on CPU (eval_doa_preservation --build_label_cache returns before any CUDA call) after the identity checks and before the GPU phase, one per installation; A and B caches are byte-identical.",
+    "The official evaluator appends to the git-ignored experiments/spatex_variable/run_testsets.log in the official tree (unavoidable with the README command); no tracked file changed (tree checked before and after).",
+    "Not done here because the brief forbids editing research_baseline/*.json: the CE1 spec asks for an entry in research_baseline/post_hoc_decisions.json.",
+    "Installation A is env/spatex-gpu (Python 3.12.3, torch 2.8.0+cu128) as registered, not the release pins (Python 3.8.20, torch 2.4.1): hardware-forced for the RTX 5080 and disclosed since Track B; installation B uses the same lock."
+  ],
+  "figure2_signed_offsets": {
+    "source": "src/spatex@9f9f2b5:results/figure2_signed.csv (comparison only)",
+    "csv_sha256": "fff961dd543afa80480030c1f1469dac608a8d1413a2d947b1e0a90497acf229",
+    "per_signed_offset": {
+      "-15": {
+        "authors": {
+          "SI_SNRi_dB": 4.374352051734924,
+          "DOA_drift_deg": 5.059240694081861,
+          "n_valid_doa": 500
+        },
+        "A": {
+          "SI_SNRi_dB": 4.355896298825741,
+          "DOA_drift_deg": 5.06735784219211,
+          "Pres_at_5_percent": 65.2,
+          "valid_scenes": 500
+        },
+        "B": {
+          "SI_SNRi_dB": 4.355896298825741,
+          "DOA_drift_deg": 5.06735784219211,
+          "Pres_at_5_percent": 65.2,
+          "valid_scenes": 500
+        }
+      },
+      "-10": {
+        "authors": {
+          "SI_SNRi_dB": 8.885287327289582,
+          "DOA_drift_deg": 3.2223694946770647,
+          "n_valid_doa": 500
+        },
+        "A": {
+          "SI_SNRi_dB": 8.865827179193497,
+          "DOA_drift_deg": 3.2297213306868455,
+          "Pres_at_5_percent": 80.4,
+          "valid_scenes": 500
+        },
+        "B": {
+          "SI_SNRi_dB": 8.865827179193497,
+          "DOA_drift_deg": 3.2297213306868455,
+          "Pres_at_5_percent": 80.4,
+          "valid_scenes": 500
+        }
+      },
+      "-5": {
+        "authors": {
+          "SI_SNRi_dB": 12.144251867771148,
+          "DOA_drift_deg": 2.310847936297144,
+          "n_valid_doa": 500
+        },
+        "A": {
+          "SI_SNRi_dB": 12.130843497276306,
+          "DOA_drift_deg": 2.3124745349215385,
+          "Pres_at_5_percent": 88.6,
+          "valid_scenes": 500
+        },
+        "B": {
+          "SI_SNRi_dB": 12.130843497276306,
+          "DOA_drift_deg": 2.3124745349215385,
+          "Pres_at_5_percent": 88.6,
+          "valid_scenes": 500
+        }
+      },
+      "+0": {
+        "authors": {
+          "SI_SNRi_dB": 12.898358666181563,
+          "DOA_drift_deg": 2.1660718660569365,
+          "n_valid_doa": 500
+        },
+        "A": {
+          "SI_SNRi_dB": 12.905684345960617,
+          "DOA_drift_deg": 2.167219608389618,
+          "Pres_at_5_percent": 89.2,
+          "valid_scenes": 500
+        },
+        "B": {
+          "SI_SNRi_dB": 12.905684345960617,
+          "DOA_drift_deg": 2.167219608389618,
+          "Pres_at_5_percent": 89.2,
+          "valid_scenes": 500
+        }
+      },
+      "+5": {
+        "authors": {
+          "SI_SNRi_dB": 12.004164100646973,
+          "DOA_drift_deg": 2.334028307302752,
+          "n_valid_doa": 500
+        },
+        "A": {
+          "SI_SNRi_dB": 12.00224953329563,
+          "DOA_drift_deg": 2.3319590793396117,
+          "Pres_at_5_percent": 88.4,
+          "valid_scenes": 500
+        },
+        "B": {
+          "SI_SNRi_dB": 12.00224953329563,
+          "DOA_drift_deg": 2.3319590793396117,
+          "Pres_at_5_percent": 88.4,
+          "valid_scenes": 500
+        }
+      },
+      "+10": {
+        "authors": {
+          "SI_SNRi_dB": 9.353361438512804,
+          "DOA_drift_deg": 3.0710650809277595,
+          "n_valid_doa": 500
+        },
+        "A": {
+          "SI_SNRi_dB": 9.353723569333553,
+          "DOA_drift_deg": 3.069317817657994,
+          "Pres_at_5_percent": 80.8,
+          "valid_scenes": 500
+        },
+        "B": {
+          "SI_SNRi_dB": 9.353723569333553,
+          "DOA_drift_deg": 3.069317817657994,
+          "Pres_at_5_percent": 80.8,
+          "valid_scenes": 500
+        }
+      },
+      "+15": {
+        "authors": {
+          "SI_SNRi_dB": 5.025436349630356,
+          "DOA_drift_deg": 4.714337649819805,
+          "n_valid_doa": 500
+        },
+        "A": {
+          "SI_SNRi_dB": 5.031572462558747,
+          "DOA_drift_deg": 4.7057603753767285,
+          "Pres_at_5_percent": 68.6,
+          "valid_scenes": 500
+        },
+        "B": {
+          "SI_SNRi_dB": 5.031572462558747,
+          "DOA_drift_deg": 4.7057603753767285,
+          "Pres_at_5_percent": 68.6,
+          "valid_scenes": 500
+        }
+      }
+    }
+  },
+  "name": "SPATEX Strict attempt on recovered-rule scenes (user decision CE1, POST HOC)",
+  "protocol": "PROTOCOL.md \"Registered 2026-12-01 03:01 KST\" (commit f89896e5c); spec research_baseline/deep-search-20261201/spatex.json CE1",
+  "label": "recovered-rule scenes, equal to the authors' at most up to PCM16 rounding, seed rule unpublished, post hoc",
+  "written": "2026-12-01T13:47:08+0900",
+  "inputs": {
+    "official_tree": {
+      "path": "/home/yereum/speech-official-XyMSS1/src/spatex",
+      "commit": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05"
+    },
+    "checkpoint": {
+      "path": "/home/yereum/speech-official-XyMSS1/src/spatex/checkpoints/spatex_variable.pt",
+      "sha256": "99d873350c1346f6ded2bb1fc45c055381412b8f2d1bf1f2e4f2f7324896d815"
+    },
+    "config_sha256": "0ec5d5d8f1430ad41dec9acf233f6e3d13b26816b40a909907cb8945808c18a3",
+    "testset_manifest": {
+      "path": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/Testset.sha256",
+      "sha256": "4c75100ac4a80e513825afc9bc75152dd5667845ee9d0de05f4eae8a75a23686"
+    },
+    "demo_seg6_manifest": {
+      "path": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/demo-seg6/Testset.sha256",
+      "sha256": "5e4a04cd2a9f11b9a42606f4f0e1d7bd656d240672fac7c35c92503e4e4a4263"
+    },
+    "recipes": {
+      "spatex_strict_20261201_build.py": "b990bafcb9c23df5f1d327e7f058beba07f9fedefff5f14368983c66b4dc6f91",
+      "spatex_strict_20261201_collect.py": "c61c947d160d714d85cc81fd0c52f6b7b4134ed948ed3b056c77397d7a6008c8",
+      "spatex_strict_20261201_env_b.sh": "56647e642aa96d964b24c3e013b03cc442742983180ce0e0d1f9f1fdc71a8b89",
+      "spatex_strict_20261201_env_check.py": "9ebe97b359a6f3d82c9e293bd0c6c6e32585ba4457235b2d49e02fa3d1ff9814",
+      "spatex_strict_20261201_gpu.sh": "42b547b0156460618b8c51356ce1d7c6d7291f2a0cebc9f176252a4745451c41",
+      "spatex_strict_20261201_gpu_resume.sh": "4cf837602df37e2181ef67c4cd61fe19f2ddf121b2b2b4499679e400079cbd3b",
+      "spatex_strict_20261201_identity.py": "e20d7131e2b1da4d77e40dace00f58bb82d1b18e2b4671667822a4e707df7bf0",
+      "spatex_strict_20261201_memguard.sh": "ba0b99391bfeb6f6fc2c2d39d447aa2b0c0a2e3e565f9030f7344adca98cc16c"
+    }
+  },
+  "scene_build": {
+    "main": {
+      "purpose": "SPATEX Strict attempt (PROTOCOL.md 2026-12-01 03:01 KST, CE1): official builder, only dataset._compose_sample_seed replaced by (base, epoch, index) -> base + index, epoch 0 asserted",
+      "official_command": [
+        "python",
+        "-m",
+        "src.training.build_testsets",
+        "--librispeech_root",
+        "/home/yereum/speech-official-XyMSS1/data/libri-verified/LibriSpeech",
+        "--out_root",
+        "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/Testset",
+        "--segments",
+        "2",
+        "--num_samples",
+        "500",
+        "--subsets",
+        "1_4ch_fixed",
+        "3_var_match",
+        "--n_workers",
+        "0"
+      ],
+      "wrapper": "/home/yereum/proj/multi-speaker/own/baseline/recipes/spatex_strict_20261201_build.py",
+      "wrapper_sha256": "b990bafcb9c23df5f1d327e7f058beba07f9fedefff5f14368983c66b4dc6f91",
+      "cwd": "/home/yereum/speech-official-XyMSS1/src/spatex",
+      "python": "/home/yereum/speech-official-XyMSS1/env/spatex/bin/python",
+      "python_version": "3.8.20",
+      "versions": {
+        "torch": "2.4.1+cpu",
+        "torchaudio": "2.4.1+cpu",
+        "numpy": "1.23.5",
+        "scipy": "1.10.1",
+        "pyroomacoustics": "0.9.0"
+      },
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.2.5",
+      "threads": {
+        "environment": {
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "PRA_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1"
+        },
+        "torch_num_threads": 1,
+        "torch_num_interop_threads": 16,
+        "pyroomacoustics_num_threads": 1,
+        "os_cpu_count": 16,
+        "sched_affinity_cpus": 16
+      },
+      "tree_before": {
+        "head": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+        "tracked_changes": [],
+        "source_sha256": {
+          "src/training/dataset.py": "624e744ded3792475a0094eb41d9ba554ddfcc2a554e237feb6a586f218c1d01",
+          "src/training/build_testsets.py": "717d54c7cfc10756ccf4508eb339113a354f59a845e70ff6a485d0ec97ae5855"
+        }
+      },
+      "released_seed_function_replaced": "src.training.dataset._compose_sample_seed",
+      "start": "2026-12-01T03:10:29+0900",
+      "seconds": 209.3,
+      "end": "2026-12-01T03:13:58+0900",
+      "seed_function_calls": 1000,
+      "seed_function_bases": [
+        42
+      ],
+      "tree_after": {
+        "head": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+        "tracked_changes": [],
+        "source_sha256": {
+          "src/training/dataset.py": "624e744ded3792475a0094eb41d9ba554ddfcc2a554e237feb6a586f218c1d01",
+          "src/training/build_testsets.py": "717d54c7cfc10756ccf4508eb339113a354f59a845e70ff6a485d0ec97ae5855"
+        }
+      },
+      "built": {
+        "seg_2s/1_4ch_fixed": {
+          "scenes": 500,
+          "sample_seed_is_42_plus_index": true
+        },
+        "seg_2s/3_var_match": {
+          "scenes": 500,
+          "sample_seed_is_42_plus_index": true
+        }
+      },
+      "manifest": {
+        "path": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/Testset.sha256",
+        "files": 4002,
+        "sha256": "4c75100ac4a80e513825afc9bc75152dd5667845ee9d0de05f4eae8a75a23686"
+      }
+    },
+    "demo_seg6": {
+      "purpose": "SPATEX Strict attempt (PROTOCOL.md 2026-12-01 03:01 KST, CE1): official builder, only dataset._compose_sample_seed replaced by (base, epoch, index) -> base + index, epoch 0 asserted",
+      "official_command": [
+        "python",
+        "-m",
+        "src.training.build_testsets",
+        "--librispeech_root",
+        "/home/yereum/speech-official-XyMSS1/data/libri-verified/LibriSpeech",
+        "--out_root",
+        "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/demo-seg6/Testset",
+        "--segments",
+        "6",
+        "--num_samples",
+        "500",
+        "--subsets",
+        "1_4ch_fixed",
+        "3_var_match",
+        "--n_workers",
+        "0"
+      ],
+      "wrapper": "/home/yereum/proj/multi-speaker/own/baseline/recipes/spatex_strict_20261201_build.py",
+      "wrapper_sha256": "b990bafcb9c23df5f1d327e7f058beba07f9fedefff5f14368983c66b4dc6f91",
+      "cwd": "/home/yereum/speech-official-XyMSS1/src/spatex",
+      "python": "/home/yereum/speech-official-XyMSS1/env/spatex/bin/python",
+      "python_version": "3.8.20",
+      "versions": {
+        "torch": "2.4.1+cpu",
+        "torchaudio": "2.4.1+cpu",
+        "numpy": "1.23.5",
+        "scipy": "1.10.1",
+        "pyroomacoustics": "0.9.0"
+      },
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.2.5",
+      "threads": {
+        "environment": {
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "PRA_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1"
+        },
+        "torch_num_threads": 1,
+        "torch_num_interop_threads": 16,
+        "pyroomacoustics_num_threads": 1,
+        "os_cpu_count": 16,
+        "sched_affinity_cpus": 16
+      },
+      "tree_before": {
+        "head": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+        "tracked_changes": [],
+        "source_sha256": {
+          "src/training/dataset.py": "624e744ded3792475a0094eb41d9ba554ddfcc2a554e237feb6a586f218c1d01",
+          "src/training/build_testsets.py": "717d54c7cfc10756ccf4508eb339113a354f59a845e70ff6a485d0ec97ae5855"
+        }
+      },
+      "released_seed_function_replaced": "src.training.dataset._compose_sample_seed",
+      "start": "2026-12-01T03:10:29+0900",
+      "seconds": 223.6,
+      "end": "2026-12-01T03:14:12+0900",
+      "seed_function_calls": 1000,
+      "seed_function_bases": [
+        42
+      ],
+      "tree_after": {
+        "head": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+        "tracked_changes": [],
+        "source_sha256": {
+          "src/training/dataset.py": "624e744ded3792475a0094eb41d9ba554ddfcc2a554e237feb6a586f218c1d01",
+          "src/training/build_testsets.py": "717d54c7cfc10756ccf4508eb339113a354f59a845e70ff6a485d0ec97ae5855"
+        }
+      },
+      "built": {
+        "seg_6s/1_4ch_fixed": {
+          "scenes": 500,
+          "sample_seed_is_42_plus_index": true
+        },
+        "seg_6s/3_var_match": {
+          "scenes": 500,
+          "sample_seed_is_42_plus_index": true
+        }
+      },
+      "manifest": {
+        "path": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/demo-seg6/Testset.sha256",
+        "files": 4002,
+        "sha256": "5e4a04cd2a9f11b9a42606f4f0e1d7bd656d240672fac7c35c92503e4e4a4263"
+      }
+    },
+    "thread_control_seg2": {
+      "purpose": "SPATEX Strict attempt (PROTOCOL.md 2026-12-01 03:01 KST, CE1): official builder, only dataset._compose_sample_seed replaced by (base, epoch, index) -> base + index, epoch 0 asserted",
+      "official_command": [
+        "python",
+        "-m",
+        "src.training.build_testsets",
+        "--librispeech_root",
+        "/home/yereum/speech-official-XyMSS1/data/libri-verified/LibriSpeech",
+        "--out_root",
+        "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/thread-control-4/seg2/Testset",
+        "--segments",
+        "2",
+        "--num_samples",
+        "500",
+        "--subsets",
+        "1_4ch_fixed",
+        "3_var_match",
+        "--n_workers",
+        "0"
+      ],
+      "wrapper": "/home/yereum/proj/multi-speaker/own/baseline/recipes/spatex_strict_20261201_build.py",
+      "wrapper_sha256": "b990bafcb9c23df5f1d327e7f058beba07f9fedefff5f14368983c66b4dc6f91",
+      "cwd": "/home/yereum/speech-official-XyMSS1/src/spatex",
+      "python": "/home/yereum/speech-official-XyMSS1/env/spatex/bin/python",
+      "python_version": "3.8.20",
+      "versions": {
+        "torch": "2.4.1+cpu",
+        "torchaudio": "2.4.1+cpu",
+        "numpy": "1.23.5",
+        "scipy": "1.10.1",
+        "pyroomacoustics": "0.9.0"
+      },
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.2.5",
+      "threads": {
+        "environment": {
+          "OMP_NUM_THREADS": "4",
+          "MKL_NUM_THREADS": "4",
+          "PRA_NUM_THREADS": "4",
+          "OPENBLAS_NUM_THREADS": "4"
+        },
+        "torch_num_threads": 4,
+        "torch_num_interop_threads": 16,
+        "pyroomacoustics_num_threads": 4,
+        "os_cpu_count": 16,
+        "sched_affinity_cpus": 16
+      },
+      "tree_before": {
+        "head": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+        "tracked_changes": [],
+        "source_sha256": {
+          "src/training/dataset.py": "624e744ded3792475a0094eb41d9ba554ddfcc2a554e237feb6a586f218c1d01",
+          "src/training/build_testsets.py": "717d54c7cfc10756ccf4508eb339113a354f59a845e70ff6a485d0ec97ae5855"
+        }
+      },
+      "released_seed_function_replaced": "src.training.dataset._compose_sample_seed",
+      "start": "2026-12-01T03:14:33+0900",
+      "seconds": 120.2,
+      "end": "2026-12-01T03:16:33+0900",
+      "seed_function_calls": 1000,
+      "seed_function_bases": [
+        42
+      ],
+      "tree_after": {
+        "head": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+        "tracked_changes": [],
+        "source_sha256": {
+          "src/training/dataset.py": "624e744ded3792475a0094eb41d9ba554ddfcc2a554e237feb6a586f218c1d01",
+          "src/training/build_testsets.py": "717d54c7cfc10756ccf4508eb339113a354f59a845e70ff6a485d0ec97ae5855"
+        }
+      },
+      "built": {
+        "seg_2s/1_4ch_fixed": {
+          "scenes": 500,
+          "sample_seed_is_42_plus_index": true
+        },
+        "seg_2s/3_var_match": {
+          "scenes": 500,
+          "sample_seed_is_42_plus_index": true
+        }
+      },
+      "manifest": {
+        "path": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/thread-control-4/seg2/Testset.sha256",
+        "files": 4002,
+        "sha256": "26db35d3fa09f644daceb46990f194716ae4d5f85bffb05ab46ceddb68707620"
+      }
+    },
+    "thread_control_seg6": {
+      "purpose": "SPATEX Strict attempt (PROTOCOL.md 2026-12-01 03:01 KST, CE1): official builder, only dataset._compose_sample_seed replaced by (base, epoch, index) -> base + index, epoch 0 asserted",
+      "official_command": [
+        "python",
+        "-m",
+        "src.training.build_testsets",
+        "--librispeech_root",
+        "/home/yereum/speech-official-XyMSS1/data/libri-verified/LibriSpeech",
+        "--out_root",
+        "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/thread-control-4/seg6/Testset",
+        "--segments",
+        "6",
+        "--num_samples",
+        "500",
+        "--subsets",
+        "1_4ch_fixed",
+        "3_var_match",
+        "--n_workers",
+        "0"
+      ],
+      "wrapper": "/home/yereum/proj/multi-speaker/own/baseline/recipes/spatex_strict_20261201_build.py",
+      "wrapper_sha256": "b990bafcb9c23df5f1d327e7f058beba07f9fedefff5f14368983c66b4dc6f91",
+      "cwd": "/home/yereum/speech-official-XyMSS1/src/spatex",
+      "python": "/home/yereum/speech-official-XyMSS1/env/spatex/bin/python",
+      "python_version": "3.8.20",
+      "versions": {
+        "torch": "2.4.1+cpu",
+        "torchaudio": "2.4.1+cpu",
+        "numpy": "1.23.5",
+        "scipy": "1.10.1",
+        "pyroomacoustics": "0.9.0"
+      },
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.2.5",
+      "threads": {
+        "environment": {
+          "OMP_NUM_THREADS": "4",
+          "MKL_NUM_THREADS": "4",
+          "PRA_NUM_THREADS": "4",
+          "OPENBLAS_NUM_THREADS": "4"
+        },
+        "torch_num_threads": 4,
+        "torch_num_interop_threads": 16,
+        "pyroomacoustics_num_threads": 4,
+        "os_cpu_count": 16,
+        "sched_affinity_cpus": 16
+      },
+      "tree_before": {
+        "head": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+        "tracked_changes": [],
+        "source_sha256": {
+          "src/training/dataset.py": "624e744ded3792475a0094eb41d9ba554ddfcc2a554e237feb6a586f218c1d01",
+          "src/training/build_testsets.py": "717d54c7cfc10756ccf4508eb339113a354f59a845e70ff6a485d0ec97ae5855"
+        }
+      },
+      "released_seed_function_replaced": "src.training.dataset._compose_sample_seed",
+      "start": "2026-12-01T03:16:34+0900",
+      "seconds": 130.4,
+      "end": "2026-12-01T03:18:44+0900",
+      "seed_function_calls": 1000,
+      "seed_function_bases": [
+        42
+      ],
+      "tree_after": {
+        "head": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+        "tracked_changes": [],
+        "source_sha256": {
+          "src/training/dataset.py": "624e744ded3792475a0094eb41d9ba554ddfcc2a554e237feb6a586f218c1d01",
+          "src/training/build_testsets.py": "717d54c7cfc10756ccf4508eb339113a354f59a845e70ff6a485d0ec97ae5855"
+        }
+      },
+      "built": {
+        "seg_6s/1_4ch_fixed": {
+          "scenes": 500,
+          "sample_seed_is_42_plus_index": true
+        },
+        "seg_6s/3_var_match": {
+          "scenes": 500,
+          "sample_seed_is_42_plus_index": true
+        }
+      },
+      "manifest": {
+        "path": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/thread-control-4/seg6/Testset.sha256",
+        "files": 4002,
+        "sha256": "f5caffbcab6a33afc5ed37403f945582034aff3bf6382d879bec78b230abcd3d"
+      }
+    }
+  },
+  "identity_checks": {
+    "main": {
+      "main_testset": {
+        "manifest": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/Testset.sha256",
+        "manifest_sha256": "4c75100ac4a80e513825afc9bc75152dd5667845ee9d0de05f4eae8a75a23686",
+        "files": 4002
+      },
+      "demo_testset": {
+        "manifest": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/demo-seg6/Testset.sha256",
+        "manifest_sha256": "5e4a04cd2a9f11b9a42606f4f0e1d7bd656d240672fac7c35c92503e4e4a4263",
+        "files": 4002
+      },
+      "check_i": {
+        "1_4ch_fixed": {
+          "jsonl": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-search-20261201/metadata/py38-torch241/recovered/seg_2s/1_4ch_fixed.jsonl",
+          "jsonl_sha256": "a8d7ac5783d80a56449ea1b1d5ac281b9cb844686ac78aac35ee60834903fa93",
+          "scenes": 500,
+          "compared_fields": [
+            "azim_deg",
+            "geometry_type",
+            "mic_xyz",
+            "n_valid_mics",
+            "rt60",
+            "sample_seed",
+            "sir_db",
+            "source_azimuths_deg"
+          ],
+          "equal": {
+            "azim_deg": "500/500",
+            "geometry_type": "500/500",
+            "mic_xyz": "500/500",
+            "n_valid_mics": "500/500",
+            "rt60": "500/500",
+            "sample_seed": "500/500",
+            "sir_db": "500/500",
+            "source_azimuths_deg": "500/500"
+          },
+          "scenes_with_any_difference": [],
+          "fields_only_in_built_meta": {
+            "dataset_epoch": [
+              "0"
+            ],
+            "min_angle_gap": [
+              "15.0"
+            ],
+            "seen_unseen_geometry": [
+              "\"seen\""
+            ],
+            "sensor_position_error_std": [
+              "0.0"
+            ]
+          },
+          "passed": true
+        },
+        "3_var_match": {
+          "jsonl": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-search-20261201/metadata/py38-torch241/recovered/seg_2s/3_var_match.jsonl",
+          "jsonl_sha256": "280b031c3896c85dca669cbd8a2fe3dd74b648c2a0df320139625be81b112de7",
+          "scenes": 500,
+          "compared_fields": [
+            "azim_deg",
+            "geometry_type",
+            "mic_xyz",
+            "n_valid_mics",
+            "rt60",
+            "sample_seed",
+            "sir_db",
+            "source_azimuths_deg"
+          ],
+          "equal": {
+            "azim_deg": "500/500",
+            "geometry_type": "500/500",
+            "mic_xyz": "500/500",
+            "n_valid_mics": "500/500",
+            "rt60": "500/500",
+            "sample_seed": "500/500",
+            "sir_db": "500/500",
+            "source_azimuths_deg": "500/500"
+          },
+          "scenes_with_any_difference": [],
+          "fields_only_in_built_meta": {
+            "dataset_epoch": [
+              "0"
+            ],
+            "min_angle_gap": [
+              "15.0"
+            ],
+            "seen_unseen_geometry": [
+              "\"seen\""
+            ],
+            "sensor_position_error_std": [
+              "0.0"
+            ]
+          },
+          "passed": true
+        }
+      },
+      "check_ii": {
+        "3_var_match": {
+          "author_csv": "src/spatex@9f9f2b5:results/per_scene/pact_full/3_var_match.csv",
+          "author_csv_sha256": "4d45fddcbda9c7f074a0c4fdc728c9000616882a2b3e2da043b3312a30000950",
+          "columns_read": [
+            "sample_id",
+            "n_valid_mics"
+          ],
+          "n_valid_mics_equal": "500/500",
+          "author_values": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "passed": true,
+          "registered_check": true
+        },
+        "1_4ch_fixed": {
+          "author_csv": "src/spatex@9f9f2b5:results/per_scene/pact_full/1_4ch_fixed.csv",
+          "author_csv_sha256": "506bc6b3a7ea58752ec2d759e92987c815bb96ea77d0eb422ade963a795629bc",
+          "columns_read": [
+            "sample_id",
+            "n_valid_mics"
+          ],
+          "n_valid_mics_equal": "500/500",
+          "author_values": [
+            4
+          ],
+          "passed": true,
+          "registered_check": false,
+          "note": "reported only: the column is the constant 4 and carries no scene fingerprint"
+        }
+      },
+      "check_iii": {
+        "fixed": {
+          "subset": "1_4ch_fixed",
+          "index": 0,
+          "sample_seed": 42,
+          "published_fields_equal": {
+            "azimuth": true,
+            "rt60": true,
+            "input_sir_db": true,
+            "microphones": true,
+            "geometry": true,
+            "mic_xyz_max_abs_error_m": 0.0
+          },
+          "signals": {
+            "mixture": {
+              "author_wav_sha256": "e934009febfc218450d1e261fafaadee882b3a59f15be342fa75edde50c94faa",
+              "author_pcm_sha256": "dab84717f69eae97d4c51978a7c4ae3be5d827ec4c19297285113c9efe7cb61d",
+              "built_wav": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/demo-seg6/Testset/seg_6s/1_4ch_fixed/mixture/000000.wav",
+              "built_wav_sha256": "2c37071d45b840e675aaa940ffa3f0e1d7c0aa30d8b105135df362c4c7dd1d84",
+              "built_pcm_sha256": "d1d568644715b6e7e9d83dc5c67745893cd26a1c66e4469034aeef30ef4ed8bb",
+              "samples": 192000,
+              "different_samples": 530,
+              "samples_off_by_one": 530,
+              "max_abs_pcm16_difference": 1
+            },
+            "target": {
+              "author_wav_sha256": "bdbc69ad0af52a8f7f980f0d4c751cfa70af11a327d0ce6ec46a9dea442c35f3",
+              "author_pcm_sha256": "c7ca57afc51e9717c1a95415d2b547c45f500c42594d8fa9d88f11b460172915",
+              "built_wav": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/demo-seg6/Testset/seg_6s/1_4ch_fixed/target/000000.wav",
+              "built_wav_sha256": "79d2cf4c4c19f6fbc4b1f69e2e9f8cceccad208b5d168ad59822d8c543f8350c",
+              "built_pcm_sha256": "bb5988b5964b801ae55a6e7713d37e2e7151baf8d5d9a6883b1b930800623bad",
+              "samples": 192000,
+              "different_samples": 106,
+              "samples_off_by_one": 106,
+              "max_abs_pcm16_difference": 1
+            }
+          },
+          "passed": true
+        },
+        "matched": {
+          "subset": "3_var_match",
+          "index": 9,
+          "sample_seed": 51,
+          "published_fields_equal": {
+            "azimuth": true,
+            "rt60": true,
+            "input_sir_db": true,
+            "microphones": true,
+            "geometry": true,
+            "mic_xyz_max_abs_error_m": 0.0
+          },
+          "signals": {
+            "mixture": {
+              "author_wav_sha256": "d9549ec8415d5dd12fdcda800e464563a13f8f1a2a39ed412dd5c274d44f30d9",
+              "author_pcm_sha256": "10d23644dbc76312feaee57a45662e99bb8bb2e2ba868b38bf886158f88d6527",
+              "built_wav": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/demo-seg6/Testset/seg_6s/3_var_match/mixture/000009.wav",
+              "built_wav_sha256": "a1525bab108d0fbb05159c2dc3c151f2b711bf90ca467adf14a9902cc7b5dacb",
+              "built_pcm_sha256": "c39e380c07eefdb4d78a1e9e8df4b501fc1a5646b135c7a51ea89b0cf358234b",
+              "samples": 288000,
+              "different_samples": 530,
+              "samples_off_by_one": 530,
+              "max_abs_pcm16_difference": 1
+            },
+            "target": {
+              "author_wav_sha256": "bd794e3e8030323f46a5359a0cfe72a61acf6bb7ed1a7b22283813565942c295",
+              "author_pcm_sha256": "e8df6a4e9d05a81aea65d5123a3715516c2edfa929ecaf1008a9aa88a50a542d",
+              "built_wav": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/demo-seg6/Testset/seg_6s/3_var_match/target/000009.wav",
+              "built_wav_sha256": "64394ce8a3e8dbc3e1348f5cbe247450a7bb1b8b81934feafcba097f0a2482fa",
+              "built_pcm_sha256": "0e73c4c93b84244116bda64cf46e9827a5344583df5a7b51d82752d090efee6d",
+              "samples": 288000,
+              "different_samples": 187,
+              "samples_off_by_one": 187,
+              "max_abs_pcm16_difference": 1
+            }
+          },
+          "passed": true
+        }
+      },
+      "passed_i": true,
+      "passed_ii": true,
+      "passed_iii": true,
+      "passed_i_to_iii": true,
+      "script_sha256": "e20d7131e2b1da4d77e40dace00f58bb82d1b18e2b4671667822a4e707df7bf0"
+    },
+    "thread_control_iv": {
+      "description": "Thread control (iv): the same wrapper and builder commands with OMP/MKL/PRA_NUM_THREADS=4 (torch 4 threads, pyroomacoustics 4 threads) instead of 1; counts only, no pass/fail.",
+      "control_seg2": {
+        "manifest": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/thread-control-4/seg2/Testset.sha256",
+        "manifest_sha256": "26db35d3fa09f644daceb46990f194716ae4d5f85bffb05ab46ceddb68707620",
+        "files": 4002
+      },
+      "control_seg6": {
+        "manifest": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/thread-control-4/seg6/Testset.sha256",
+        "manifest_sha256": "f5caffbcab6a33afc5ed37403f945582034aff3bf6382d879bec78b230abcd3d",
+        "files": 4002
+      },
+      "one_vs_four_threads_seg2": {
+        "seg_2s/1_4ch_fixed": {
+          "scenes": 500,
+          "meta_byte_identical": 500,
+          "mixture": {
+            "files": 500,
+            "files_with_differences": 500,
+            "samples": 32000000,
+            "samples_off_by_one_lsb": 44797,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 1
+          },
+          "target": {
+            "files": 500,
+            "files_with_differences": 499,
+            "samples": 32000000,
+            "samples_off_by_one_lsb": 23459,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 1
+          },
+          "enrollment": {
+            "files": 500,
+            "files_with_differences": 0,
+            "samples": 12000000,
+            "samples_off_by_one_lsb": 0,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 0
+          }
+        },
+        "seg_2s/3_var_match": {
+          "scenes": 500,
+          "meta_byte_identical": 500,
+          "mixture": {
+            "files": 500,
+            "files_with_differences": 500,
+            "samples": 41136000,
+            "samples_off_by_one_lsb": 54771,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 1
+          },
+          "target": {
+            "files": 500,
+            "files_with_differences": 500,
+            "samples": 41136000,
+            "samples_off_by_one_lsb": 28096,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 1
+          },
+          "enrollment": {
+            "files": 500,
+            "files_with_differences": 0,
+            "samples": 12000000,
+            "samples_off_by_one_lsb": 0,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 0
+          }
+        }
+      },
+      "one_vs_four_threads_seg6": {
+        "seg_6s/1_4ch_fixed": {
+          "scenes": 500,
+          "meta_byte_identical": 500,
+          "mixture": {
+            "files": 500,
+            "files_with_differences": 500,
+            "samples": 96000000,
+            "samples_off_by_one_lsb": 126989,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 1
+          },
+          "target": {
+            "files": 500,
+            "files_with_differences": 500,
+            "samples": 96000000,
+            "samples_off_by_one_lsb": 61218,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 1
+          },
+          "enrollment": {
+            "files": 500,
+            "files_with_differences": 0,
+            "samples": 12000000,
+            "samples_off_by_one_lsb": 0,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 0
+          }
+        },
+        "seg_6s/3_var_match": {
+          "scenes": 500,
+          "meta_byte_identical": 500,
+          "mixture": {
+            "files": 500,
+            "files_with_differences": 500,
+            "samples": 116304000,
+            "samples_off_by_one_lsb": 150533,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 1
+          },
+          "target": {
+            "files": 500,
+            "files_with_differences": 500,
+            "samples": 116304000,
+            "samples_off_by_one_lsb": 72412,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 1
+          },
+          "enrollment": {
+            "files": 500,
+            "files_with_differences": 0,
+            "samples": 12000000,
+            "samples_off_by_one_lsb": 0,
+            "samples_off_by_more_than_one_lsb": 0,
+            "max_abs_pcm16_difference": 0
+          }
+        }
+      },
+      "demo_against_authors_four_threads": {
+        "fixed": {
+          "subset": "1_4ch_fixed",
+          "index": 0,
+          "sample_seed": 42,
+          "published_fields_equal": {
+            "azimuth": true,
+            "rt60": true,
+            "input_sir_db": true,
+            "microphones": true,
+            "geometry": true,
+            "mic_xyz_max_abs_error_m": 0.0
+          },
+          "signals": {
+            "mixture": {
+              "author_wav_sha256": "e934009febfc218450d1e261fafaadee882b3a59f15be342fa75edde50c94faa",
+              "author_pcm_sha256": "dab84717f69eae97d4c51978a7c4ae3be5d827ec4c19297285113c9efe7cb61d",
+              "built_wav": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/thread-control-4/seg6/Testset/seg_6s/1_4ch_fixed/mixture/000000.wav",
+              "built_wav_sha256": "8ecd27933f799ea8d2266929f4e88af6cf64c657979769c794f0e5952385ae2f",
+              "built_pcm_sha256": "13503aac99f033b8878e9a773225d8f170851033cb13cd21444db79fd1d66935",
+              "samples": 192000,
+              "different_samples": 517,
+              "samples_off_by_one": 517,
+              "max_abs_pcm16_difference": 1
+            },
+            "target": {
+              "author_wav_sha256": "bdbc69ad0af52a8f7f980f0d4c751cfa70af11a327d0ce6ec46a9dea442c35f3",
+              "author_pcm_sha256": "c7ca57afc51e9717c1a95415d2b547c45f500c42594d8fa9d88f11b460172915",
+              "built_wav": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/thread-control-4/seg6/Testset/seg_6s/1_4ch_fixed/target/000000.wav",
+              "built_wav_sha256": "cde929851a9e783bbf78e5cfd6c69e3c25a6b505dd0a6b97b44d9d10150e756e",
+              "built_pcm_sha256": "86a6d424090f44d0a13ebf4ef3468576a08ca158b54a88a74362d3fd4d448b8f",
+              "samples": 192000,
+              "different_samples": 117,
+              "samples_off_by_one": 117,
+              "max_abs_pcm16_difference": 1
+            }
+          },
+          "passed": true
+        },
+        "matched": {
+          "subset": "3_var_match",
+          "index": 9,
+          "sample_seed": 51,
+          "published_fields_equal": {
+            "azimuth": true,
+            "rt60": true,
+            "input_sir_db": true,
+            "microphones": true,
+            "geometry": true,
+            "mic_xyz_max_abs_error_m": 0.0
+          },
+          "signals": {
+            "mixture": {
+              "author_wav_sha256": "d9549ec8415d5dd12fdcda800e464563a13f8f1a2a39ed412dd5c274d44f30d9",
+              "author_pcm_sha256": "10d23644dbc76312feaee57a45662e99bb8bb2e2ba868b38bf886158f88d6527",
+              "built_wav": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/thread-control-4/seg6/Testset/seg_6s/3_var_match/mixture/000009.wav",
+              "built_wav_sha256": "f8f2596252d2a325ce64f6390e0550b1cae3a514ef34fa08ad03abfe8da87b09",
+              "built_pcm_sha256": "c18769d73c05ad1c4a9d9c71c4574f5e7150c3d80390c32e174cb088030ebe8e",
+              "samples": 288000,
+              "different_samples": 522,
+              "samples_off_by_one": 522,
+              "max_abs_pcm16_difference": 1
+            },
+            "target": {
+              "author_wav_sha256": "bd794e3e8030323f46a5359a0cfe72a61acf6bb7ed1a7b22283813565942c295",
+              "author_pcm_sha256": "e8df6a4e9d05a81aea65d5123a3715516c2edfa929ecaf1008a9aa88a50a542d",
+              "built_wav": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/thread-control-4/seg6/Testset/seg_6s/3_var_match/target/000009.wav",
+              "built_wav_sha256": "e43170964a67866fecc52158e60cb4d580f67bde0974134c91afbb3bb850ee61",
+              "built_pcm_sha256": "ce4ffe5eba2c3b67fdf14b15092008a1ed7762262f4bcb449c73c6ef77e0888f",
+              "samples": 288000,
+              "different_samples": 178,
+              "samples_off_by_one": 178,
+              "max_abs_pcm16_difference": 1
+            }
+          },
+          "passed": true
+        }
+      },
+      "script_sha256": "e20d7131e2b1da4d77e40dace00f58bb82d1b18e2b4671667822a4e707df7bf0"
+    }
+  },
+  "installation_b": {
+    "build_log_dir": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/env-b-build",
+    "env_check": {
+      "environment_a": "/home/yereum/speech-official-XyMSS1/env/spatex-gpu",
+      "environment_b": "/home/yereum/speech-official-XyMSS1/env/spatex-gpu-b",
+      "regular_files": {
+        "a": 23756,
+        "b": 21150
+      },
+      "shared_inodes_b_with_a": 0,
+      "shared_inode_paths": [],
+      "b_files_with_more_than_one_link": 0,
+      "b_multi_link_paths": [],
+      "common_files_compared": 21150,
+      "common_files_with_different_bytes": [
+        "bin/activate",
+        "bin/activate.bat",
+        "bin/activate.csh",
+        "bin/activate.fish",
+        "bin/activate.nu",
+        "bin/cffi-gen-src",
+        "bin/f2py",
+        "bin/fonttools",
+        "bin/isympy",
+        "bin/proton",
+        "bin/proton-viewer",
+        "bin/pyftmerge",
+        "bin/pyftsubset",
+        "bin/torchfrtrace",
+        "bin/torchrun",
+        "bin/tqdm",
+        "bin/ttx",
+        "lib/python3.12/site-packages/cffi-2.1.1.dist-info/RECORD",
+        "lib/python3.12/site-packages/fonttools-4.68.0.dist-info/RECORD",
+        "lib/python3.12/site-packages/numpy-1.26.4.dist-info/RECORD",
+        "lib/python3.12/site-packages/sympy-1.14.0.dist-info/RECORD",
+        "lib/python3.12/site-packages/torch-2.8.0.dist-info/RECORD",
+        "lib/python3.12/site-packages/tqdm-4.67.3.dist-info/RECORD",
+        "lib/python3.12/site-packages/triton-3.4.0.dist-info/RECORD"
+      ],
+      "only_in_a_excluding_pycache": [],
+      "only_in_b_excluding_pycache": [],
+      "symlinks_a": {
+        "bin/python3": "python",
+        "bin/python": "/usr/bin/python3.12",
+        "bin/python3.12": "python"
+      },
+      "symlinks_b": {
+        "bin/python3": "python",
+        "bin/python": "/usr/bin/python3.12",
+        "bin/python3.12": "python"
+      },
+      "pyvenv_cfg_a": "home = /usr/bin\nimplementation = CPython\nuv = 0.13.10\nversion_info = 3.12.3\ninclude-system-site-packages = false\n",
+      "pyvenv_cfg_b": "home = /usr/bin\nimplementation = CPython\nuv = 0.13.10\nversion_info = 3.12.3\ninclude-system-site-packages = false\n"
+    }
+  },
+  "evaluation": {
+    "A": {
+      "python": "/home/yereum/speech-official-XyMSS1/env/spatex-gpu/bin/python",
+      "cuda_check": "/home/yereum/speech-official-XyMSS1/env/spatex-gpu/bin/python 3.12.3 2.8.0+cu128 12.8 91002 True NVIDIA GeForce RTX 5080",
+      "run_testsets": {
+        "log_sha256": "784151bc011c222f8d646d2262c319601c8dfa08f2a3b06e0959caf6a5d2607d",
+        "tables": {
+          "1_4ch_fixed": {
+            "values": {
+              "delta_ILD_mean": 0.136703,
+              "delta_IPD_mean": 0.616182,
+              "delta_ITD_gccphat_mean": 5.291667,
+              "loss": 0.17174,
+              "n_valid_mics": 4.0,
+              "pesq_nb": 3.228619,
+              "reference_scale_invariant_signal_noise_ratio": 9.361588,
+              "reference_scale_invariant_signal_noise_ratio_i": 12.897758,
+              "reference_signal_noise_ratio": 10.287014,
+              "reference_signal_noise_ratio_i": 13.818715,
+              "scale_invariant_signal_noise_ratio": 9.387355,
+              "scale_invariant_signal_noise_ratio_i": 12.901951,
+              "signal_noise_ratio": 10.322329,
+              "signal_noise_ratio_i": 13.832029,
+              "stoi": 0.868357
+            },
+            "sha256": "1f2c288272b359ca3a32f44a297d6a77bbed997ed22bc34979261eea60a8f336"
+          },
+          "3_var_match": {
+            "values": {
+              "delta_ILD_mean": 0.165065,
+              "delta_IPD_mean": 0.614504,
+              "delta_ITD_gccphat_mean": 6.263691,
+              "loss": 0.157959,
+              "n_valid_mics": 5.142,
+              "pesq_nb": 3.411576,
+              "reference_scale_invariant_signal_noise_ratio": 10.804695,
+              "reference_scale_invariant_signal_noise_ratio_i": 14.2311,
+              "reference_signal_noise_ratio": 11.381533,
+              "reference_signal_noise_ratio_i": 14.81437,
+              "scale_invariant_signal_noise_ratio": 10.813682,
+              "scale_invariant_signal_noise_ratio_i": 14.229816,
+              "signal_noise_ratio": 11.415538,
+              "signal_noise_ratio_i": 14.834573,
+              "stoi": 0.891005
+            },
+            "sha256": "5f25c64fac44e82c575f0589353fa60332b7781c68a7e37ff5eb028fa558f71c"
+          }
+        },
+        "log_has_traceback": false
+      },
+      "eval_doa_mismatch": {
+        "log": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/eval-A/doa-mismatch.log",
+        "log_tail": [
+          "  File \"/home/yereum/speech-official-XyMSS1/src/spatex/src/training/eval_doa_mismatch.py\", line 53, in _best_checkpoint",
+          "    values = np.asarray(payload['val_metrics'][base_metric], dtype=np.float64)",
+          "                        ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+          "KeyError: 'scale_invariant_signal_noise_ratio_i'"
+        ],
+        "output_written": false
+      },
+      "label_caches": {
+        "1_4ch_fixed": {
+          "labels_csv_sha256": "0e9de79002ea545629af9c02b6d2be807a9c77d10fc781e8975fbf085ed5c0ac",
+          "labels_json": {
+            "angle_grid_step": 1.0,
+            "estimator": "srp_phat",
+            "gcc_interpolation": 16,
+            "num_samples": 500,
+            "rank_one_error": "reflection_resolved",
+            "rank_two_error": "circular",
+            "sample_rate": 8000,
+            "sign": 1.0,
+            "speed_of_sound": 343.0,
+            "srp_activity_threshold_db": -40.0,
+            "srp_frame_length": 1024,
+            "srp_frequency_max": 3500.0,
+            "srp_frequency_min": 200.0,
+            "srp_hop_length": 256,
+            "srp_sidelobe_exclusion_deg": 10.0,
+            "testset": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/Testset/seg_2s/1_4ch_fixed"
+          }
+        },
+        "3_var_match": {
+          "labels_csv_sha256": "1bf5eda0fea6731e72046f1b8ac5df3ea5ba7cbc907577a00f452299a69e7320",
+          "labels_json": {
+            "angle_grid_step": 1.0,
+            "estimator": "srp_phat",
+            "gcc_interpolation": 16,
+            "num_samples": 500,
+            "rank_one_error": "reflection_resolved",
+            "rank_two_error": "circular",
+            "sample_rate": 8000,
+            "sign": 1.0,
+            "speed_of_sound": 343.0,
+            "srp_activity_threshold_db": -40.0,
+            "srp_frame_length": 1024,
+            "srp_frequency_max": 3500.0,
+            "srp_frequency_min": 200.0,
+            "srp_hop_length": 256,
+            "srp_sidelobe_exclusion_deg": 10.0,
+            "testset": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/Testset/seg_2s/3_var_match"
+          }
+        }
+      },
+      "eval_doa_preservation": {
+        "1_4ch_fixed +0": {
+          "values": {
+            "SI_SNRi_dB": 12.905684345960617,
+            "DOA_drift_deg": 2.167219608389618,
+            "Pres_at_5_percent": 89.2
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "62caf8d39f1bdb08a00a879d19f2310f51c102006cc1e1c2021064eca5984ab2",
+          "summary_sha256": "6588b8f9119af1137b2bde9802c35faa2b8806d671dbcd6726ee6d811e8f5718",
+          "manifest_sha256": "93398872d2566f8b2dca9b34c15b20271652ad80d97a0989820e125512a87f0f"
+        },
+        "1_4ch_fixed -5": {
+          "values": {
+            "SI_SNRi_dB": 12.130843497276306,
+            "DOA_drift_deg": 2.3124745349215385,
+            "Pres_at_5_percent": 88.6
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "69ef8debd853cf1b73f79519bf8852c03da37d480eb5f0ff9ad540ea782a12d3",
+          "summary_sha256": "70e459863ae2a3c079dccd1f4256f03a6022d9139442414fb26c06e246883a89",
+          "manifest_sha256": "5a837d1cda418781217c8f1f7c68bf074a57303c4f86b18dfce699cf9c229d97"
+        },
+        "1_4ch_fixed +5": {
+          "values": {
+            "SI_SNRi_dB": 12.00224953329563,
+            "DOA_drift_deg": 2.3319590793396117,
+            "Pres_at_5_percent": 88.4
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "4afeeff92e1b5454a60e34bb4cc6823f6f92ddc3439e0b6675484e563f956725",
+          "summary_sha256": "d542018b6e09dd9822b1d4aeb511f4b4933ce21924e7cd2212701114c22d001d",
+          "manifest_sha256": "78d771a3fd4507e7801eea449381803cd7b41b1884db38e9733238b662cdbdcc"
+        },
+        "1_4ch_fixed -10": {
+          "values": {
+            "SI_SNRi_dB": 8.865827179193497,
+            "DOA_drift_deg": 3.2297213306868455,
+            "Pres_at_5_percent": 80.4
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "5396ed0e1a2f4a83ac97fa4ae173d07888193854ba86208dd1e5252a851fe8ac",
+          "summary_sha256": "94cf7f6304f298317e0b28202e9eb960001fe42f07a76195383b75aa0fd55772",
+          "manifest_sha256": "8dad5fd5a6541318075dcc6cbdba54935d582a9f2bd084c340ef21c65248cc70"
+        },
+        "1_4ch_fixed +10": {
+          "values": {
+            "SI_SNRi_dB": 9.353723569333553,
+            "DOA_drift_deg": 3.069317817657994,
+            "Pres_at_5_percent": 80.8
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "86c25fa35e6092d29bd92c2054172ed8d778a211cf410f5cd87aac85827dc5c7",
+          "summary_sha256": "79a6b7b812b4f8e6d0e13bec917bd21d92ca45d9aef5ef7f8f2579db45accd84",
+          "manifest_sha256": "075d507a1cefc9bed046a8d7dc18f1997e495242e9c3f067bf29dd10498323f8"
+        },
+        "1_4ch_fixed -15": {
+          "values": {
+            "SI_SNRi_dB": 4.355896298825741,
+            "DOA_drift_deg": 5.06735784219211,
+            "Pres_at_5_percent": 65.2
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "cad80e361267844cb89ba537463221ee47f835471b372dfb1d8c0f3256d4c099",
+          "summary_sha256": "9ddf4ac18eb9d5b414b4bf5c1a9f7568235b25902cfecd47fae1c1764267fe08",
+          "manifest_sha256": "b6a1cd31daa1a43050420372531bef38acffbb45dd3110e7cb1580fe1918f163"
+        },
+        "1_4ch_fixed +15": {
+          "values": {
+            "SI_SNRi_dB": 5.031572462558747,
+            "DOA_drift_deg": 4.7057603753767285,
+            "Pres_at_5_percent": 68.6
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "95d8294710c42292af355c0f4724aa2febdd79982fb422a629776db7ec751ff4",
+          "summary_sha256": "d18e06d8d6a2b9b8dea3525e93d596f7e9d8227ad320f87a47efa6400f301b68",
+          "manifest_sha256": "d402d9e223eaaffde93fa27e74dbfd7ad4cea222f508918ca2e525a996908115"
+        },
+        "3_var_match +0": {
+          "values": {
+            "SI_SNRi_dB": 14.241942613840104,
+            "DOA_drift_deg": 2.869990328571957,
+            "Pres_at_5_percent": 90.8
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "4a1e239039b0280283fa83b8a196d5d2191b437c8dd69b9fb65e79e40e304431",
+          "summary_sha256": "1ddc63d1eb5df339447e4265844f409bd84091f331acc612681599e09c442ba9",
+          "manifest_sha256": "ef5cc59d87f9118ba38d3c7e89093df52b04dc11cd3215c1b0b80b3387cb84f7"
+        }
+      },
+      "doa_exit_codes": [
+        "3_var_match 0 exit 1",
+        "1_4ch_fixed -10 exit 1",
+        "1_4ch_fixed 10 exit 1",
+        "1_4ch_fixed -15 exit 1",
+        "1_4ch_fixed 15 exit 1",
+        "1_4ch_fixed -5 exit 0",
+        "1_4ch_fixed 0 exit 0",
+        "1_4ch_fixed 5 exit 0",
+        "1_4ch_fixed -10 exit 0",
+        "3_var_match 0 exit 0",
+        "1_4ch_fixed 10 exit 0",
+        "1_4ch_fixed -15 exit 0",
+        "1_4ch_fixed 15 exit 0"
+      ],
+      "failed_first_attempt": {
+        "folder": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/eval-A/failed-oom-attempt1",
+        "cause": "CUDA out of memory at start-up: 4 parallel eval_doa_preservation processes x ~4.4 GB > 15.5 GB",
+        "logs": {
+          "doa-1_4ch_fixed/offset-+10.log": true,
+          "doa-1_4ch_fixed/offset-+15.log": true,
+          "doa-1_4ch_fixed/offset--10.log": true,
+          "doa-1_4ch_fixed/offset--15.log": true,
+          "doa-3_var_match/offset-+0.log": true
+        },
+        "outputs_written": []
+      }
+    },
+    "B": {
+      "python": "/home/yereum/speech-official-XyMSS1/env/spatex-gpu-b/bin/python",
+      "cuda_check": "/home/yereum/speech-official-XyMSS1/env/spatex-gpu-b/bin/python 3.12.3 2.8.0+cu128 12.8 91002 True NVIDIA GeForce RTX 5080",
+      "run_testsets": {
+        "log_sha256": "7478813d8d6946776b4e1ac05a199a64279f253745cb3aef949674448ac797b7",
+        "tables": {
+          "1_4ch_fixed": {
+            "values": {
+              "delta_ILD_mean": 0.136703,
+              "delta_IPD_mean": 0.616182,
+              "delta_ITD_gccphat_mean": 5.291667,
+              "loss": 0.17174,
+              "n_valid_mics": 4.0,
+              "pesq_nb": 3.228619,
+              "reference_scale_invariant_signal_noise_ratio": 9.361588,
+              "reference_scale_invariant_signal_noise_ratio_i": 12.897758,
+              "reference_signal_noise_ratio": 10.287014,
+              "reference_signal_noise_ratio_i": 13.818715,
+              "scale_invariant_signal_noise_ratio": 9.387355,
+              "scale_invariant_signal_noise_ratio_i": 12.901951,
+              "signal_noise_ratio": 10.322329,
+              "signal_noise_ratio_i": 13.832029,
+              "stoi": 0.868357
+            },
+            "sha256": "bec8a55a77ea17cea877df7412dd94722baaa5ca8f544ad0860c3936cbf626f8"
+          },
+          "3_var_match": {
+            "values": {
+              "delta_ILD_mean": 0.165065,
+              "delta_IPD_mean": 0.614504,
+              "delta_ITD_gccphat_mean": 6.263691,
+              "loss": 0.157959,
+              "n_valid_mics": 5.142,
+              "pesq_nb": 3.411576,
+              "reference_scale_invariant_signal_noise_ratio": 10.804695,
+              "reference_scale_invariant_signal_noise_ratio_i": 14.2311,
+              "reference_signal_noise_ratio": 11.381533,
+              "reference_signal_noise_ratio_i": 14.81437,
+              "scale_invariant_signal_noise_ratio": 10.813682,
+              "scale_invariant_signal_noise_ratio_i": 14.229816,
+              "signal_noise_ratio": 11.415538,
+              "signal_noise_ratio_i": 14.834573,
+              "stoi": 0.891005
+            },
+            "sha256": "3f8b8d439e5b4440b39770092d5fce2b9e6c5614d1f21fdf476bd00c35fb2c9c"
+          }
+        },
+        "log_has_traceback": false
+      },
+      "eval_doa_mismatch": {
+        "log": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/eval-B/doa-mismatch.log",
+        "log_tail": [
+          "  File \"/home/yereum/speech-official-XyMSS1/src/spatex/src/training/eval_doa_mismatch.py\", line 53, in _best_checkpoint",
+          "    values = np.asarray(payload['val_metrics'][base_metric], dtype=np.float64)",
+          "                        ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+          "KeyError: 'scale_invariant_signal_noise_ratio_i'"
+        ],
+        "output_written": false
+      },
+      "label_caches": {
+        "1_4ch_fixed": {
+          "labels_csv_sha256": "0e9de79002ea545629af9c02b6d2be807a9c77d10fc781e8975fbf085ed5c0ac",
+          "labels_json": {
+            "angle_grid_step": 1.0,
+            "estimator": "srp_phat",
+            "gcc_interpolation": 16,
+            "num_samples": 500,
+            "rank_one_error": "reflection_resolved",
+            "rank_two_error": "circular",
+            "sample_rate": 8000,
+            "sign": 1.0,
+            "speed_of_sound": 343.0,
+            "srp_activity_threshold_db": -40.0,
+            "srp_frame_length": 1024,
+            "srp_frequency_max": 3500.0,
+            "srp_frequency_min": 200.0,
+            "srp_hop_length": 256,
+            "srp_sidelobe_exclusion_deg": 10.0,
+            "testset": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/Testset/seg_2s/1_4ch_fixed"
+          }
+        },
+        "3_var_match": {
+          "labels_csv_sha256": "1bf5eda0fea6731e72046f1b8ac5df3ea5ba7cbc907577a00f452299a69e7320",
+          "labels_json": {
+            "angle_grid_step": 1.0,
+            "estimator": "srp_phat",
+            "gcc_interpolation": 16,
+            "num_samples": 500,
+            "rank_one_error": "reflection_resolved",
+            "rank_two_error": "circular",
+            "sample_rate": 8000,
+            "sign": 1.0,
+            "speed_of_sound": 343.0,
+            "srp_activity_threshold_db": -40.0,
+            "srp_frame_length": 1024,
+            "srp_frequency_max": 3500.0,
+            "srp_frequency_min": 200.0,
+            "srp_hop_length": 256,
+            "srp_sidelobe_exclusion_deg": 10.0,
+            "testset": "/home/yereum/speech-official-XyMSS1/outputs/spatex-strict-20261201/Testset/seg_2s/3_var_match"
+          }
+        }
+      },
+      "eval_doa_preservation": {
+        "1_4ch_fixed +0": {
+          "values": {
+            "SI_SNRi_dB": 12.905684345960617,
+            "DOA_drift_deg": 2.167219608389618,
+            "Pres_at_5_percent": 89.2
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "62caf8d39f1bdb08a00a879d19f2310f51c102006cc1e1c2021064eca5984ab2",
+          "summary_sha256": "6588b8f9119af1137b2bde9802c35faa2b8806d671dbcd6726ee6d811e8f5718",
+          "manifest_sha256": "f5c8464d68d7cabd248cacf5afc41fe34eaebd15dfb4c7f8c087e30f00bd06e7"
+        },
+        "1_4ch_fixed -5": {
+          "values": {
+            "SI_SNRi_dB": 12.130843497276306,
+            "DOA_drift_deg": 2.3124745349215385,
+            "Pres_at_5_percent": 88.6
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "69ef8debd853cf1b73f79519bf8852c03da37d480eb5f0ff9ad540ea782a12d3",
+          "summary_sha256": "70e459863ae2a3c079dccd1f4256f03a6022d9139442414fb26c06e246883a89",
+          "manifest_sha256": "f4f32a75dd7057649bbe9a844ec8d8a361f517894dfb7c99ae772594053062c2"
+        },
+        "1_4ch_fixed +5": {
+          "values": {
+            "SI_SNRi_dB": 12.00224953329563,
+            "DOA_drift_deg": 2.3319590793396117,
+            "Pres_at_5_percent": 88.4
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "4afeeff92e1b5454a60e34bb4cc6823f6f92ddc3439e0b6675484e563f956725",
+          "summary_sha256": "d542018b6e09dd9822b1d4aeb511f4b4933ce21924e7cd2212701114c22d001d",
+          "manifest_sha256": "b987dfac9958b47661c77362aaf2acde220369b3624917f59499b95a8c63abbe"
+        },
+        "1_4ch_fixed -10": {
+          "values": {
+            "SI_SNRi_dB": 8.865827179193497,
+            "DOA_drift_deg": 3.2297213306868455,
+            "Pres_at_5_percent": 80.4
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "5396ed0e1a2f4a83ac97fa4ae173d07888193854ba86208dd1e5252a851fe8ac",
+          "summary_sha256": "94cf7f6304f298317e0b28202e9eb960001fe42f07a76195383b75aa0fd55772",
+          "manifest_sha256": "f5ae4945e661859efb10bf862c4dfc807bed5b23c24ff98fd420fec6fca4c56e"
+        },
+        "1_4ch_fixed +10": {
+          "values": {
+            "SI_SNRi_dB": 9.353723569333553,
+            "DOA_drift_deg": 3.069317817657994,
+            "Pres_at_5_percent": 80.8
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "86c25fa35e6092d29bd92c2054172ed8d778a211cf410f5cd87aac85827dc5c7",
+          "summary_sha256": "79a6b7b812b4f8e6d0e13bec917bd21d92ca45d9aef5ef7f8f2579db45accd84",
+          "manifest_sha256": "4aeeb803374e1771a3055469c82480597934f31c8c3041c1270b888ada5f50cb"
+        },
+        "1_4ch_fixed -15": {
+          "values": {
+            "SI_SNRi_dB": 4.355896298825741,
+            "DOA_drift_deg": 5.06735784219211,
+            "Pres_at_5_percent": 65.2
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "cad80e361267844cb89ba537463221ee47f835471b372dfb1d8c0f3256d4c099",
+          "summary_sha256": "9ddf4ac18eb9d5b414b4bf5c1a9f7568235b25902cfecd47fae1c1764267fe08",
+          "manifest_sha256": "ab52e0c6afad32544f0719a9caf699968bc3b63817c24ddeddce30ada2abf3ff"
+        },
+        "1_4ch_fixed +15": {
+          "values": {
+            "SI_SNRi_dB": 5.031572462558747,
+            "DOA_drift_deg": 4.7057603753767285,
+            "Pres_at_5_percent": 68.6
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "95d8294710c42292af355c0f4724aa2febdd79982fb422a629776db7ec751ff4",
+          "summary_sha256": "d18e06d8d6a2b9b8dea3525e93d596f7e9d8227ad320f87a47efa6400f301b68",
+          "manifest_sha256": "012f40a199723d51ee4edfb21db4d27765a143a11e4c9971306afdd75913eb62"
+        },
+        "3_var_match +0": {
+          "values": {
+            "SI_SNRi_dB": 14.241942613840104,
+            "DOA_drift_deg": 2.869990328571957,
+            "Pres_at_5_percent": 90.8
+          },
+          "valid_scenes": 500,
+          "per_sample_sha256": "4a1e239039b0280283fa83b8a196d5d2191b437c8dd69b9fb65e79e40e304431",
+          "summary_sha256": "1ddc63d1eb5df339447e4265844f409bd84091f331acc612681599e09c442ba9",
+          "manifest_sha256": "c0882a62381050364ac0628f435b037d111fdfd15eb90a21141f4f251b6f2016"
+        }
+      },
+      "doa_exit_codes": [
+        "1_4ch_fixed 0 exit 0",
+        "3_var_match 0 exit 0",
+        "1_4ch_fixed -5 exit 0",
+        "1_4ch_fixed 5 exit 0",
+        "1_4ch_fixed -10 exit 0",
+        "1_4ch_fixed 10 exit 0",
+        "1_4ch_fixed -15 exit 0",
+        "1_4ch_fixed 15 exit 0"
+      ]
+    }
+  },
+  "conditions": [
+    {
+      "condition_id": "spatex-17bb419231e73579",
+      "condition": "4ch fixed",
+      "metrics": [
+        {
+          "metric": "reference_scale_invariant_signal_noise_ratio_i",
+          "source": "table",
+          "published": 12.9,
+          "A": 12.897758,
+          "B": 12.897758,
+          "signed_difference_A": -0.0022420000000007434,
+          "signed_difference_B": -0.0022420000000007434,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true,
+          "authors_per_scene_csv_mean": 12.903151672840119,
+          "recovered_seed_20261128": {
+            "value": 12.906162377595901,
+            "run": "spatex-recovered-seed/table-cuda/1_4ch_fixed/500",
+            "note": "CUDA, eval batch 2 (no batch-8 CUDA run of 1_4ch_fixed exists)"
+          }
+        },
+        {
+          "metric": "delta_IPD_mean",
+          "source": "table",
+          "published": 0.614,
+          "A": 0.616182,
+          "B": 0.616182,
+          "signed_difference_A": 0.0021820000000000173,
+          "signed_difference_B": 0.0021820000000000173,
+          "registered_tolerance": null,
+          "gated": false,
+          "inside_A": null,
+          "inside_B": null,
+          "authors_per_scene_csv_mean": 0.613842451274395,
+          "recovered_seed_20261128": {
+            "value": 0.6137090157270432,
+            "run": "spatex-recovered-seed/table-cuda/1_4ch_fixed/500",
+            "note": "CUDA, eval batch 2 (no batch-8 CUDA run of 1_4ch_fixed exists)"
+          }
+        },
+        {
+          "metric": "delta_ITD_gccphat_mean",
+          "source": "table",
+          "published": 5.0,
+          "A": 5.291667,
+          "B": 5.291667,
+          "signed_difference_A": 0.29166700000000034,
+          "signed_difference_B": 0.29166700000000034,
+          "registered_tolerance": null,
+          "gated": false,
+          "inside_A": null,
+          "inside_B": null,
+          "authors_per_scene_csv_mean": 5.0000004425048825,
+          "recovered_seed_20261128": {
+            "value": 5.0000004425048825,
+            "run": "spatex-recovered-seed/table-cuda/1_4ch_fixed/500",
+            "note": "CUDA, eval batch 2 (no batch-8 CUDA run of 1_4ch_fixed exists)"
+          }
+        },
+        {
+          "metric": "Figure2_reference_SI_SNRi_dB",
+          "source": "eval_doa_preservation offsets [0]",
+          "published": 12.898358666181563,
+          "A": 12.905684345960617,
+          "B": 12.905684345960617,
+          "signed_difference_A": 0.007325679779054184,
+          "signed_difference_B": 0.007325679779054184,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true
+        },
+        {
+          "metric": "DOA_drift_deg",
+          "source": "eval_doa_preservation offsets [0]",
+          "published": 2.1660718660569365,
+          "A": 2.167219608389618,
+          "B": 2.167219608389618,
+          "signed_difference_A": 0.0011477423326815561,
+          "signed_difference_B": 0.0011477423326815561,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true
+        }
+      ]
+    },
+    {
+      "condition_id": "spatex-6d9b1c1a7c521169",
+      "condition": "2-8 matched",
+      "metrics": [
+        {
+          "metric": "reference_scale_invariant_signal_noise_ratio_i",
+          "source": "table",
+          "published": 14.23,
+          "A": 14.2311,
+          "B": 14.2311,
+          "signed_difference_A": 0.0010999999999992127,
+          "signed_difference_B": 0.0010999999999992127,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true,
+          "authors_per_scene_csv_mean": 14.232910522460937,
+          "recovered_seed_20261128": {
+            "value": 14.231036419391632,
+            "run": "spatex-recovered-seed/table-default-batch-cuda/3_var_match/500",
+            "note": "CUDA, eval batch 8 (release default)"
+          }
+        },
+        {
+          "metric": "reference_signal_noise_ratio_i",
+          "source": "table",
+          "published": 14.81,
+          "A": 14.81437,
+          "B": 14.81437,
+          "signed_difference_A": 0.004369999999999763,
+          "signed_difference_B": 0.004369999999999763,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true,
+          "authors_per_scene_csv_mean": 14.813709905624389,
+          "recovered_seed_20261128": {
+            "value": 14.814363865733146,
+            "run": "spatex-recovered-seed/table-default-batch-cuda/3_var_match/500",
+            "note": "CUDA, eval batch 8 (release default)"
+          }
+        },
+        {
+          "metric": "pesq_nb",
+          "source": "table",
+          "published": 3.41,
+          "A": 3.411576,
+          "B": 3.411576,
+          "signed_difference_A": 0.0015760000000000218,
+          "signed_difference_B": 0.0015760000000000218,
+          "registered_tolerance": null,
+          "gated": false,
+          "inside_A": null,
+          "inside_B": null,
+          "authors_per_scene_csv_mean": 3.411479187965393,
+          "recovered_seed_20261128": {
+            "value": 3.411645792722702,
+            "run": "spatex-recovered-seed/table-default-batch-cuda/3_var_match/500",
+            "note": "CUDA, eval batch 8 (release default)"
+          }
+        },
+        {
+          "metric": "stoi",
+          "source": "table",
+          "published": 0.891,
+          "A": 0.891005,
+          "B": 0.891005,
+          "signed_difference_A": 5.000000000032756e-06,
+          "signed_difference_B": 5.000000000032756e-06,
+          "registered_tolerance": 0.01,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true,
+          "authors_per_scene_csv_mean": 0.8910467241829245,
+          "recovered_seed_20261128": {
+            "value": 0.891003242615768,
+            "run": "spatex-recovered-seed/table-default-batch-cuda/3_var_match/500",
+            "note": "CUDA, eval batch 8 (release default)"
+          }
+        },
+        {
+          "metric": "delta_IPD_mean",
+          "source": "table",
+          "published": 0.615,
+          "A": 0.614504,
+          "B": 0.614504,
+          "signed_difference_A": -0.0004959999999999409,
+          "signed_difference_B": -0.0004959999999999409,
+          "registered_tolerance": null,
+          "gated": false,
+          "inside_A": null,
+          "inside_B": null,
+          "authors_per_scene_csv_mean": 0.6146104154586792,
+          "recovered_seed_20261128": {
+            "value": 0.6145076882243157,
+            "run": "spatex-recovered-seed/table-default-batch-cuda/3_var_match/500",
+            "note": "CUDA, eval batch 8 (release default)"
+          }
+        },
+        {
+          "metric": "delta_ITD_gccphat_mean",
+          "source": "table",
+          "published": 6.0,
+          "A": 6.263691,
+          "B": 6.263691,
+          "signed_difference_A": 0.2636909999999997,
+          "signed_difference_B": 0.2636909999999997,
+          "registered_tolerance": null,
+          "gated": false,
+          "inside_A": null,
+          "inside_B": null,
+          "authors_per_scene_csv_mean": 6.000000513076782,
+          "recovered_seed_20261128": {
+            "value": 6.263691032409668,
+            "run": "spatex-recovered-seed/table-default-batch-cuda/3_var_match/500",
+            "note": "CUDA, eval batch 8 (release default)"
+          }
+        },
+        {
+          "metric": "delta_ILD_mean",
+          "source": "table",
+          "published": 0.165,
+          "A": 0.165065,
+          "B": 0.165065,
+          "signed_difference_A": 6.499999999998174e-05,
+          "signed_difference_B": 6.499999999998174e-05,
+          "registered_tolerance": null,
+          "gated": false,
+          "inside_A": null,
+          "inside_B": null,
+          "authors_per_scene_csv_mean": 0.16504641917720436,
+          "recovered_seed_20261128": {
+            "value": 0.16505602759309113,
+            "run": "spatex-recovered-seed/table-default-batch-cuda/3_var_match/500",
+            "note": "CUDA, eval batch 8 (release default)"
+          }
+        },
+        {
+          "metric": "DOA_drift_deg",
+          "source": "eval_doa_preservation offsets [0]",
+          "published": 2.871,
+          "A": 2.869990328571957,
+          "B": 2.869990328571957,
+          "signed_difference_A": -0.0010096714280432018,
+          "signed_difference_B": -0.0010096714280432018,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true
+        },
+        {
+          "metric": "Pres_at_5_percent",
+          "source": "eval_doa_preservation offsets [0]",
+          "published": 90.4,
+          "A": 90.8,
+          "B": 90.8,
+          "signed_difference_A": 0.3999999999999915,
+          "signed_difference_B": 0.3999999999999915,
+          "registered_tolerance": null,
+          "gated": false,
+          "inside_A": null,
+          "inside_B": null
+        }
+      ]
+    },
+    {
+      "condition_id": "spatex-18c7b341d8772d86",
+      "condition": "4ch fixed, absolute DOA cue error 5 deg",
+      "metrics": [
+        {
+          "metric": "reference_scale_invariant_signal_noise_ratio_i",
+          "source": "eval_doa_preservation offsets [-5, 5]",
+          "published": 12.07420798420906,
+          "A": 12.066546515285967,
+          "B": 12.066546515285967,
+          "signed_difference_A": -0.00766146892309294,
+          "signed_difference_B": -0.00766146892309294,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true,
+          "registered_tool": "eval_doa_mismatch",
+          "registered_tool_ran": false,
+          "note": "Value from eval_doa_preservation (the official cue-error command of docs/DATA_AND_METRICS.md and the route of tools/spatex_figure2.py). The registration names eval_doa_mismatch for this metric; see deviations. Not a gate result until the user decides.",
+          "gate_status": "NOT EVALUABLE AS REGISTERED"
+        },
+        {
+          "metric": "DOA_drift_deg",
+          "source": "eval_doa_preservation offsets [-5, 5]",
+          "published": 2.322438121799948,
+          "A": 2.322216807130575,
+          "B": 2.322216807130575,
+          "signed_difference_A": -0.00022131466937302946,
+          "signed_difference_B": -0.00022131466937302946,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true
+        }
+      ]
+    },
+    {
+      "condition_id": "spatex-48b93757a3b2f5aa",
+      "condition": "4ch fixed, absolute DOA cue error 10 deg",
+      "metrics": [
+        {
+          "metric": "reference_scale_invariant_signal_noise_ratio_i",
+          "source": "eval_doa_preservation offsets [-10, 10]",
+          "published": 9.119324382901194,
+          "A": 9.109775374263524,
+          "B": 9.109775374263524,
+          "signed_difference_A": -0.009549008637669942,
+          "signed_difference_B": -0.009549008637669942,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true,
+          "registered_tool": "eval_doa_mismatch",
+          "registered_tool_ran": false,
+          "note": "Value from eval_doa_preservation (the official cue-error command of docs/DATA_AND_METRICS.md and the route of tools/spatex_figure2.py). The registration names eval_doa_mismatch for this metric; see deviations. Not a gate result until the user decides.",
+          "gate_status": "NOT EVALUABLE AS REGISTERED"
+        },
+        {
+          "metric": "DOA_drift_deg",
+          "source": "eval_doa_preservation offsets [-10, 10]",
+          "published": 3.146717287802412,
+          "A": 3.1495195741724196,
+          "B": 3.1495195741724196,
+          "signed_difference_A": 0.0028022863700076783,
+          "signed_difference_B": 0.0028022863700076783,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true
+        }
+      ]
+    },
+    {
+      "condition_id": "spatex-1ae8bb6c607b5a19",
+      "condition": "4ch fixed, absolute DOA cue error 15 deg",
+      "metrics": [
+        {
+          "metric": "reference_scale_invariant_signal_noise_ratio_i",
+          "source": "eval_doa_preservation offsets [-15, 15]",
+          "published": 4.69989420068264,
+          "A": 4.693734380692243,
+          "B": 4.693734380692243,
+          "signed_difference_A": -0.00615981999039672,
+          "signed_difference_B": -0.00615981999039672,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true,
+          "registered_tool": "eval_doa_mismatch",
+          "registered_tool_ran": false,
+          "note": "Value from eval_doa_preservation (the official cue-error command of docs/DATA_AND_METRICS.md and the route of tools/spatex_figure2.py). The registration names eval_doa_mismatch for this metric; see deviations. Not a gate result until the user decides.",
+          "gate_status": "NOT EVALUABLE AS REGISTERED"
+        },
+        {
+          "metric": "DOA_drift_deg",
+          "source": "eval_doa_preservation offsets [-15, 15]",
+          "published": 4.8867891719508325,
+          "A": 4.88655910878442,
+          "B": 4.88655910878442,
+          "signed_difference_A": -0.0002300631664127195,
+          "signed_difference_B": -0.0002300631664127195,
+          "registered_tolerance": 0.1,
+          "gated": true,
+          "inside_A": true,
+          "inside_B": true
+        }
+      ]
+    }
+  ]
+}

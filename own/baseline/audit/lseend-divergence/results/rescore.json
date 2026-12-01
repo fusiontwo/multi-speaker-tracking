@@ -1,0 +1,630 @@
+{
+ "inputs": {
+  "test": {
+   "run": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-test",
+   "oracle_run": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-test-oracle-sad",
+   "independent": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-independent-test",
+   "h5_sha256": {
+    "EN2002b": "2ff906a9d5506fb29c9a1c18db94e5c15fccaddcc62d42e9e5898c666378cbab",
+    "TS3003a": "6bab2753d45e256ec99c633f016077ffef0fb8ee1051bfc3dd87cc05cc8c90d1",
+    "ES2004c": "6aea675291b6e5e2dcc6c5c9ac6fa82e3066b0622cd87f990c1248a93f8c85ef",
+    "ES2004b": "5145ee1a302a5e7e8ac54e345661c530842845c26a8fb3eb4d3551572843574f",
+    "TS3003b": "66f80346d1139acb886159f4c5b27e15aae386d2df72bc32cab3853d4bfd7cfe",
+    "IS1009a": "5e76e9acb359b73d92a0a37480a3c943218a708676011c8a175d841e020cc26b",
+    "IS1009d": "1e631c5a457a4bb64cd9ee87b5301be8b616c4eb289fa90ce30b3e53747cbf9d",
+    "IS1009b": "4e7317dcabf48670985dfcc08efce280bb896441700f04880dfecca8a488b3ca",
+    "EN2002d": "d7c72bc5b4d1d6019605c2129f3c4de70c7c2276731551d9f0ff6e0bd84d2955",
+    "TS3003c": "fad6573f60655699a957e41a819fb0ff059ca135fd269c8f9eef614dc84d1503",
+    "ES2004d": "997ec6107203b8569d93b2a4b5a4e43a68d87c37e14b278447ce250a4b52ac26",
+    "TS3003d": "eac209e719f4fe2f3c09f64f23ae2cb3a3f8d310f51fbedf227a964a00b2d2f8",
+    "ES2004a": "b38745a45b0d26a1987443f17e148119a1d8ad40bfec99b4e9c9193ae83130fb",
+    "EN2002c": "910499184f69658525a13483378c4aa47de1e5213baec2843804497e3b2d03bc",
+    "IS1009c": "889a38c05a1850e5695e98c6f580983e8b584c06f7f8994a76aabee5676b218c",
+    "EN2002a": "522c50fcbf7843ef03f0f054e7d91db7e83f952d41358cb09c58ad92058114a9"
+   }
+  },
+  "dev": {
+   "run": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-dev",
+   "oracle_run": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-dev-oracle-sad",
+   "independent": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-independent-dev",
+   "h5_sha256": {
+    "IB4010": "f411e256151a0d63568a84fd775ded94363672a64df46488f4ec7489632712d2",
+    "IB4011": "7baa54df2661e0bdf644d80f821473496dace96b2e74aee6c8da4c3dde6d5c6c",
+    "TS3004d": "819c263894fdcb62240db53f2f29c1de98a3071714cc6ffb93aa07c7ebf005e7",
+    "IS1008a": "ff0905df542752bead265474bf2752c3621319f62322cafbe1854eb2c62617c2",
+    "ES2011c": "ec0d117c08a5aed31f31dde94b5e95cad302a717fdf33d2057811e0df4f72a7f",
+    "IB4001": "cce2540b6559b6c9595b617c12e3ca8103c774bb1decbad3b2009faa8d3dbb1c",
+    "TS3004c": "f7e575195abea02afba674012df453c32c9dff95e8d0447e1dfa885c215abcd1",
+    "ES2011a": "6a60ccdca68b9bb42c4a94818d9b38b1c7d9388cf65e5431365b1a6b36d86375",
+    "TS3004b": "7dda39f98cb58e970f5da378d83d591dc686dca7fb9d4eb12731183e2da48b82",
+    "ES2011d": "3c4bc9b06c00e5e34bd799b3d089973202503b845d69743e45810736cc4aebca",
+    "IB4004": "e4cf56be0ddf246a28db9976d78ddbf06160a80642dedf1609f10d2ca383d427",
+    "IB4003": "f04b924e0b11f0f74dbef4c784376744f39cd99301e1a0d7978710a048e5f10c",
+    "IS1008b": "4f24a475e952607e95ae7f42b169da97bc904bec9851bffe99e3ed3b046a7eae",
+    "IS1008c": "1cc2f9018e3b4cb43677eaf652d057b256cbe16e0c672671ac0c02feeeeb8da6",
+    "ES2011b": "3f48a55f2f0ea897b76385689d8e231cecdb2ea25d9d34cb8b30b48cacf0fbf9",
+    "IB4002": "f1f48bae88423f33baec160ec2a452953fc53e1d7e2b5c751b1b3977cf430332",
+    "TS3004a": "ecd5aca6c777ca387818732dadfbe0ad77355a215f7cf90b6d23af4ee895fd7f",
+    "IS1008d": "5f6bf3643098f6b0db20ceb9f07cb94e64ab54c2eb5dd2499545c3cdce34bca7"
+   }
+  }
+ },
+ "splits": {
+  "test": {
+   "threshold_path_mismatch_decisions": 0,
+   "independent_h5_identical": true,
+   "independent_sad_h5_identical": true,
+   "stored_score_json": {
+    "DER_percent": 21.21262401342392,
+    "records": 16,
+    "pilot": false,
+    "components": {
+     "missed detection": 349317.0,
+     "false alarm": 115789.0,
+     "confusion": 186416.0,
+     "total": 3071388.0,
+     "correct": 2535655.0
+    }
+   },
+   "stored_oracle_score_json": {
+    "recordings": 16,
+    "raw_run": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-test",
+    "python": "/home/yereum/speech-official-XyMSS1/env/lseend/bin/python",
+    "DER_percent": 17.597386240959167,
+    "components": {
+     "confusion": 231994.0,
+     "missed detection": 234299.0,
+     "total": 3071388.0,
+     "false alarm": 74191.0,
+     "correct": 2605095.0
+    }
+   },
+   "recordings": 16,
+   "variants": {
+    "R0_metrics_collar0_median1 (README AMI setting; what our run scored)": {
+     "DER": 21.21262401342392,
+     "components": {
+      "missed detection": 349317.0,
+      "confusion": 186416.0,
+      "correct": 2535655.0,
+      "false alarm": 115789.0,
+      "total": 3071388.0
+     }
+    },
+    "R1_metrics_collar50_median11 (literal __main__ of metrics.py: collar=50 hard-coded, median default 11)": {
+     "DER": 15.031273663043976,
+     "components": {
+      "missed detection": 188773.0,
+      "confusion": 126916.0,
+      "correct": 2047218.0,
+      "false alarm": 39486.0,
+      "total": 2362907.0
+     }
+    },
+    "R2_metrics_collar0_median11 (median only)": {
+     "DER": 21.724314987659454,
+     "components": {
+      "missed detection": 386040.0,
+      "confusion": 176116.0,
+      "correct": 2509232.0,
+      "false alarm": 105082.0,
+      "total": 3071388.0
+     }
+    },
+    "R3_metrics_collar50_median1 (collar only)": {
+     "DER": 15.260778367519379,
+     "components": {
+      "missed detection": 187343.0,
+      "confusion": 130771.0,
+      "correct": 2044793.0,
+      "false alarm": 42484.0,
+      "total": 2362907.0
+     }
+    },
+    "P100_test_step_preliminary_DER (100 ms, labels T[::10], PIT-BCE perm over first n_spk outputs)": {
+     "DER": 20.735828417392664,
+     "speaker_scored_mean": 19197.75,
+     "miss_mean": 2140.4375,
+     "fa_mean": 679.3125,
+     "conf_mean": 1161.0625,
+     "recordings": 16
+    },
+    "P10_test_step_formula_at_10ms (same official code, hyp repeated x10, full 10 ms labels)": {
+     "DER": 21.212624390015197,
+     "speaker_scored_mean": 191961.75,
+     "miss_mean": 21832.3125,
+     "fa_mean": 7236.8125,
+     "conf_mean": 11651.0,
+     "recordings": 16
+    },
+    "F10_count_10ms_hungarian (should equal R0)": {
+     "miss": 349317,
+     "fa": 115789,
+     "conf": 186416,
+     "total": 3071388,
+     "DER": 21.212624390015197
+    },
+    "F100_count_100ms_hungarian (labels T[::10])": {
+     "miss": 34247,
+     "fa": 10869,
+     "conf": 18577,
+     "total": 307164,
+     "DER": 20.735828417392664
+    },
+    "D1_count_100ms_labels_T[5::10] (DIAGNOSTIC: mid-window label sample)": {
+     "miss": 34918,
+     "fa": 11610,
+     "conf": 18630,
+     "total": 307094,
+     "DER": 21.217607638052193
+    },
+    "D2_count_10ms_hyp_frame_i_on_[10i-5,10i+5) (DIAGNOSTIC: centred placement)": {
+     "miss": 345137,
+     "fa": 111619,
+     "conf": 185561,
+     "total": 3071388,
+     "DER": 20.91292275674711
+    },
+    "S_R0_metrics_collar0_median1 on stored oracle-SAD decisions": {
+     "DER": 17.597386240959167,
+     "components": {
+      "missed detection": 234299.0,
+      "confusion": 231994.0,
+      "correct": 2605095.0,
+      "false alarm": 74191.0,
+      "total": 3071388.0
+     }
+    },
+    "S_R1_metrics_collar50_median11 on stored oracle-SAD decisions (literal __main__)": {
+     "DER": 12.166623771190643,
+     "components": {
+      "missed detection": 120414.0,
+      "confusion": 146104.0,
+      "correct": 2096389.0,
+      "false alarm": 20968.0,
+      "total": 2362907.0
+     }
+    },
+    "S_P100_test_step_counter on oracle-SAD decisions (the withdrawn 100 ms count)": {
+     "DER": 16.65364430727559,
+     "speaker_scored_mean": 19197.75,
+     "miss_mean": 1367.5,
+     "fa_mean": 365.25,
+     "conf_mean": 1464.375,
+     "recordings": 16
+    },
+    "S_F10_count_10ms_hungarian": {
+     "miss": 234299,
+     "fa": 74191,
+     "conf": 231994,
+     "total": 3071388,
+     "DER": 17.597385937563082
+    },
+    "S_F100_count_100ms_hungarian": {
+     "miss": 21880,
+     "fa": 5844,
+     "conf": 23430,
+     "total": 307164,
+     "DER": 16.65364430727559
+    },
+    "D3_sad_func_at_10ms_scored_10ms (DIAGNOSTIC)": {
+     "miss": 220745,
+     "fa": 60360,
+     "conf": 237403,
+     "total": 3071388,
+     "DER": 16.881878811794536
+    }
+   },
+   "stored_sad_decisions_equal_sad_func_at_100ms": true,
+   "per_recording": [
+    {
+     "uid": "EN2002b",
+     "n_spk": 4,
+     "frames100": 17868,
+     "F10_DER": 22.40768945786852,
+     "F100_DER": 21.762858466766204
+    },
+    {
+     "uid": "TS3003a",
+     "n_spk": 4,
+     "frames100": 15056,
+     "F10_DER": 17.04533270953342,
+     "F100_DER": 16.467036712435487
+    },
+    {
+     "uid": "ES2004c",
+     "n_spk": 4,
+     "frames100": 23343,
+     "F10_DER": 10.218448007770208,
+     "F100_DER": 9.689784275271885
+    },
+    {
+     "uid": "ES2004b",
+     "n_spk": 4,
+     "frames100": 23454,
+     "F10_DER": 11.159176910503572,
+     "F100_DER": 10.832102412604629
+    },
+    {
+     "uid": "TS3003b",
+     "n_spk": 4,
+     "frames100": 22103,
+     "F10_DER": 18.926668497665478,
+     "F100_DER": 18.382029876977153
+    },
+    {
+     "uid": "IS1009a",
+     "n_spk": 4,
+     "frames100": 8388,
+     "F10_DER": 27.184940364994972,
+     "F100_DER": 26.67049863486133
+    },
+    {
+     "uid": "IS1009d",
+     "n_spk": 4,
+     "frames100": 19445,
+     "F10_DER": 17.529621534568044,
+     "F100_DER": 17.011732229123535
+    },
+    {
+     "uid": "IS1009b",
+     "n_spk": 4,
+     "frames100": 20523,
+     "F10_DER": 28.573805957730073,
+     "F100_DER": 28.36911601653059
+    },
+    {
+     "uid": "EN2002d",
+     "n_spk": 4,
+     "frames100": 22098,
+     "F10_DER": 26.647956380867672,
+     "F100_DER": 26.263871763255242
+    },
+    {
+     "uid": "TS3003c",
+     "n_spk": 4,
+     "frames100": 25700,
+     "F10_DER": 15.892305661871452,
+     "F100_DER": 15.562476904397403
+    },
+    {
+     "uid": "ES2004d",
+     "n_spk": 4,
+     "frames100": 22222,
+     "F10_DER": 22.801885664168395,
+     "F100_DER": 22.2797669438773
+    },
+    {
+     "uid": "TS3003d",
+     "n_spk": 4,
+     "frames100": 26182,
+     "F10_DER": 23.893659978554247,
+     "F100_DER": 23.262445625906235
+    },
+    {
+     "uid": "ES2004a",
+     "n_spk": 4,
+     "frames100": 10493,
+     "F10_DER": 18.0176082648387,
+     "F100_DER": 17.567421206541752
+    },
+    {
+     "uid": "EN2002c",
+     "n_spk": 3,
+     "frames100": 29722,
+     "F10_DER": 24.798722350492277,
+     "F100_DER": 24.29451153892144
+    },
+    {
+     "uid": "IS1009c",
+     "n_spk": 4,
+     "frames100": 18208,
+     "F10_DER": 27.16273785856291,
+     "F100_DER": 26.81603029346797
+    },
+    {
+     "uid": "EN2002a",
+     "n_spk": 4,
+     "frames100": 21427,
+     "F10_DER": 24.85515322536024,
+     "F100_DER": 24.23391720374837
+    }
+   ]
+  },
+  "dev": {
+   "threshold_path_mismatch_decisions": 0,
+   "independent_h5_identical": true,
+   "independent_sad_h5_identical": true,
+   "stored_score_json": {
+    "DER_percent": 21.567969024181366,
+    "records": 18,
+    "pilot": false,
+    "components": {
+     "confusion": 214825.0,
+     "missed detection": 306288.0,
+     "correct": 2634752.0,
+     "total": 3155865.0,
+     "false alarm": 159543.0
+    }
+   },
+   "stored_oracle_score_json": {
+    "recordings": 18,
+    "raw_run": "/home/yereum/speech-official-XyMSS1/outputs/lseend-native-dev",
+    "python": "/home/yereum/speech-official-XyMSS1/env/lseend/bin/python",
+    "DER_percent": 17.92183816432953,
+    "components": {
+     "correct": 2690598.0,
+     "missed detection": 202247.0,
+     "total": 3155865.0,
+     "false alarm": 100322.0,
+     "confusion": 263020.0
+    }
+   },
+   "recordings": 18,
+   "variants": {
+    "R0_metrics_collar0_median1 (README AMI setting; what our run scored)": {
+     "DER": 21.567969024181366,
+     "components": {
+      "missed detection": 306288.0,
+      "confusion": 214825.0,
+      "correct": 2634752.0,
+      "false alarm": 159543.0,
+      "total": 3155865.0
+     }
+    },
+    "R1_metrics_collar50_median11 (literal __main__ of metrics.py: collar=50 hard-coded, median default 11)": {
+     "DER": 14.569345116615295,
+     "components": {
+      "missed detection": 149636.0,
+      "confusion": 140133.0,
+      "correct": 2087311.0,
+      "false alarm": 56556.0,
+      "total": 2377080.0
+     }
+    },
+    "R2_metrics_collar0_median11 (median only)": {
+     "DER": 22.04216569662094,
+     "components": {
+      "missed detection": 336389.0,
+      "confusion": 207868.0,
+      "correct": 2611608.0,
+      "false alarm": 151364.0,
+      "total": 3155865.0
+     }
+    },
+    "R3_metrics_collar50_median1 (collar only)": {
+     "DER": 14.767277240753174,
+     "components": {
+      "missed detection": 148762.0,
+      "confusion": 142284.0,
+      "correct": 2086034.0,
+      "false alarm": 59984.0,
+      "total": 2377080.0
+     }
+    },
+    "P100_test_step_preliminary_DER (100 ms, labels T[::10], PIT-BCE perm over first n_spk outputs)": {
+     "DER": 21.050947747199835,
+     "speaker_scored_mean": 17538.666666666668,
+     "miss_mean": 1660.5,
+     "fa_mean": 839.1666666666666,
+     "conf_mean": 1192.388888888889,
+     "recordings": 18
+    },
+    "P10_test_step_formula_at_10ms (same official code, hyp repeated x10, full 10 ms labels)": {
+     "DER": 21.568444784551936,
+     "speaker_scored_mean": 175325.83333333334,
+     "miss_mean": 17016.0,
+     "fa_mean": 8863.5,
+     "conf_mean": 11935.555555555555,
+     "recordings": 18
+    },
+    "F10_count_10ms_hungarian (should equal R0)": {
+     "miss": 306288,
+     "fa": 159543,
+     "conf": 214825,
+     "total": 3155865,
+     "DER": 21.567969479049324
+    },
+    "F100_count_100ms_hungarian (labels T[::10])": {
+     "miss": 29889,
+     "fa": 15105,
+     "conf": 21461,
+     "total": 315696,
+     "DER": 21.05031422634433
+    },
+    "D1_count_100ms_labels_T[5::10] (DIAGNOSTIC: mid-window label sample)": {
+     "miss": 30584,
+     "fa": 15974,
+     "conf": 21465,
+     "total": 315522,
+     "DER": 21.55887703551575
+    },
+    "D2_count_10ms_hyp_frame_i_on_[10i-5,10i+5) (DIAGNOSTIC: centred placement)": {
+     "miss": 301442,
+     "fa": 154702,
+     "conf": 214293,
+     "total": 3155865,
+     "DER": 21.244159683636656
+    },
+    "S_R0_metrics_collar0_median1 on stored oracle-SAD decisions": {
+     "DER": 17.92183816432953,
+     "components": {
+      "missed detection": 202247.0,
+      "confusion": 263020.0,
+      "correct": 2690598.0,
+      "false alarm": 100322.0,
+      "total": 3155865.0
+     }
+    },
+    "S_R1_metrics_collar50_median11 on stored oracle-SAD decisions (literal __main__)": {
+     "DER": 11.953110247850418,
+     "components": {
+      "missed detection": 86329.0,
+      "confusion": 163363.0,
+      "correct": 2127388.0,
+      "false alarm": 34443.0,
+      "total": 2377080.0
+     }
+    },
+    "S_P100_test_step_counter on oracle-SAD decisions (the withdrawn 100 ms count)": {
+     "DER": 16.84056814150322,
+     "speaker_scored_mean": 17538.666666666668,
+     "miss_mean": 1021.3888888888889,
+     "fa_mean": 449.05555555555554,
+     "conf_mean": 1483.1666666666667,
+     "recordings": 18
+    },
+    "S_F10_count_10ms_hungarian": {
+     "miss": 202247,
+     "fa": 100322,
+     "conf": 263020,
+     "total": 3155865,
+     "DER": 17.921837594447165
+    },
+    "S_F100_count_100ms_hungarian": {
+     "miss": 18385,
+     "fa": 8083,
+     "conf": 26697,
+     "total": 315696,
+     "DER": 16.84056814150322
+    },
+    "D3_sad_func_at_10ms_scored_10ms (DIAGNOSTIC)": {
+     "miss": 185505,
+     "fa": 82781,
+     "conf": 270390,
+     "total": 3155865,
+     "DER": 17.069044461661065
+    }
+   },
+   "stored_sad_decisions_equal_sad_func_at_100ms": true,
+   "per_recording": [
+    {
+     "uid": "IB4010",
+     "n_spk": 4,
+     "frames100": 29605,
+     "F10_DER": 17.738042897223163,
+     "F100_DER": 17.139696586599243
+    },
+    {
+     "uid": "IB4011",
+     "n_spk": 4,
+     "frames100": 24169,
+     "F10_DER": 16.17576482263273,
+     "F100_DER": 15.660691785554608
+    },
+    {
+     "uid": "TS3004d",
+     "n_spk": 4,
+     "frames100": 27508,
+     "F10_DER": 23.820713375434075,
+     "F100_DER": 22.841990624556086
+    },
+    {
+     "uid": "IS1008a",
+     "n_spk": 4,
+     "frames100": 9438,
+     "F10_DER": 11.676330041414463,
+     "F100_DER": 11.32364192807957
+    },
+    {
+     "uid": "ES2011c",
+     "n_spk": 4,
+     "frames100": 16160,
+     "F10_DER": 19.18240607678095,
+     "F100_DER": 18.856666238932377
+    },
+    {
+     "uid": "IB4001",
+     "n_spk": 4,
+     "frames100": 17806,
+     "F10_DER": 17.0760308053117,
+     "F100_DER": 16.218955904713635
+    },
+    {
+     "uid": "TS3004c",
+     "n_spk": 4,
+     "frames100": 29700,
+     "F10_DER": 17.97450122692841,
+     "F100_DER": 17.17243524236904
+    },
+    {
+     "uid": "ES2011a",
+     "n_spk": 4,
+     "frames100": 11138,
+     "F10_DER": 16.995992667434027,
+     "F100_DER": 16.65956540264167
+    },
+    {
+     "uid": "TS3004b",
+     "n_spk": 4,
+     "frames100": 22460,
+     "F10_DER": 15.511534181760377,
+     "F100_DER": 14.902474390757286
+    },
+    {
+     "uid": "ES2011d",
+     "n_spk": 4,
+     "frames100": 19823,
+     "F10_DER": 31.19393447860601,
+     "F100_DER": 30.70401769259123
+    },
+    {
+     "uid": "IB4004",
+     "n_spk": 4,
+     "frames100": 23928,
+     "F10_DER": 12.624310443218565,
+     "F100_DER": 12.288038932400578
+    },
+    {
+     "uid": "IB4003",
+     "n_spk": 4,
+     "frames100": 20232,
+     "F10_DER": 10.037645302839222,
+     "F100_DER": 9.878232962053993
+    },
+    {
+     "uid": "IS1008b",
+     "n_spk": 4,
+     "frames100": 17685,
+     "F10_DER": 29.568189745378444,
+     "F100_DER": 29.445840312674484
+    },
+    {
+     "uid": "IS1008c",
+     "n_spk": 4,
+     "frames100": 15463,
+     "F10_DER": 13.352539433420047,
+     "F100_DER": 12.890513040985956
+    },
+    {
+     "uid": "ES2011b",
+     "n_spk": 4,
+     "frames100": 15812,
+     "F10_DER": 19.383480401231395,
+     "F100_DER": 18.946142250239824
+    },
+    {
+     "uid": "IB4002",
+     "n_spk": 4,
+     "frames100": 18823,
+     "F10_DER": 70.34107443896748,
+     "F100_DER": 70.00128254456843
+    },
+    {
+     "uid": "TS3004a",
+     "n_spk": 4,
+     "frames100": 13453,
+     "F10_DER": 32.636291285316354,
+     "F100_DER": 31.875993640699523
+    },
+    {
+     "uid": "IS1008d",
+     "n_spk": 4,
+     "frames100": 14808,
+     "F10_DER": 30.966431552125265,
+     "F100_DER": 30.441523922031895
+    }
+   ]
+  }
+ }
+}

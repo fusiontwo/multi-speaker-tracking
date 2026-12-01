@@ -1,0 +1,502 @@
+{
+ "run": "2026-11-29 01:36:21",
+ "sources_sha256": {
+  "tools/acceptance_test.py": "bbd17ce959ee93b10ae111767dc3cdf8cd1a1b24e9d11b14e4e8e408b44d1e64",
+  "tools/fresh_sample_check.py": "bd69139bd62110a25da848bfae56e5ac562f63f450efda2aca2cb27872449837",
+  "tools/results.py": "5752017af5abbee9feaaecc809b01ab8dacd6138846b2651e079359431caef6c",
+  "tools/status_levels.py": "d421f3f8ba5ed5c5c3307236ead13640f918f0c5351a01c24f9abd50d8205d81",
+  "tools/dicow_official_full.py": "fb7978e3ecbd70e4639ab71b1a1eae26e2e5011079ed13ca975eeca076065fdd",
+  "tools/nemo_full_batch_features.py": "237e871a6762e4e61d2c2b80c4d1953146e6d17fb93d0ac6c82da55d67b9b42a"
+ },
+ "rules_called_in_acceptance_main_flow": {
+  "rule_listed_files": true,
+  "rule_fresh_sample": true,
+  "rule_coverage": true,
+  "rule_both_sides": true,
+  "rule_reference": true,
+  "rule_rescore": true,
+  "rule_consistency": true
+ },
+ "cases": [
+  {
+   "group": "rule_consistency",
+   "requirement": "f",
+   "case": "card claims READY for a non-ready model (heading with a colon)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "line 3: cards claim BASELINE READY for dicow, which is not computed READY"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_consistency",
+   "requirement": "f",
+   "case": "card claims READY for a non-ready model (heading with an en dash)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "line 3: cards claim BASELINE READY for dicow, which is not computed READY"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_consistency",
+   "requirement": "f",
+   "case": "card claims READY for a non-ready model (heading in title case)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "line 3: cards claim BASELINE READY for dicow, which is not computed READY"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_consistency",
+   "requirement": "f",
+   "case": "card claims READY for a non-ready model (model name in bold)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "line 3: cards claim BASELINE READY for dicow, which is not computed READY"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_consistency",
+   "requirement": "f",
+   "case": "card claims READY for a non-ready model (hyphenated)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "line 3: cards claim BASELINE READY for dicow, which is not computed READY"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_consistency",
+   "requirement": "f",
+   "case": "card claims READY for a non-ready model (claim in body text)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "line 4: cards claim BASELINE READY for dicow, which is not computed READY"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_consistency",
+   "requirement": "f",
+   "case": "card claims READY for a non-ready model (claim in a table)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "line 3: says 8 Strict PASS for dicow, the master table has 0",
+    "line 3: cards claim BASELINE READY for dicow, which is not computed READY"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_consistency",
+   "requirement": "f",
+   "case": "card says \"8 Strict PASS\" for DiCoW while the master table says PROVISIONAL",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "line 3: says 8 Strict PASS for dicow, the master table has 0"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_consistency",
+   "requirement": "f",
+   "case": "READY model frozen with ready=True but NO frozen condition (frozen strict_pass empty)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "community: approved scope empty, has non-PASS conditions [] or conditions not frozen ['c1', 'c2']"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_consistency",
+   "requirement": "f",
+   "case": "frozen manifest freezes 1 of the 6 approved-scope conditions",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "community: approved scope empty, has non-PASS conditions [] or conditions not frozen ['c2', 'c3', 'c4']"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_consistency",
+   "requirement": "f",
+   "case": "natural card wording \"pyannote Community-1 \u2014 BASELINE READY\" for a READY model",
+   "should": "pass",
+   "verifier": "pass",
+   "wrong_result": false,
+   "problems": [],
+   "note": "false FAIL: the rule is keyed on internal model keys, so the correct card fails and invites wording made to satisfy the regex"
+  },
+  {
+   "group": "rule_fresh_sample",
+   "requirement": "e",
+   "case": "evidence two months old, stored outputs replaced since (same tool hash)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "community: the stored outputs compared are not recorded (stored_sha256)",
+    "lseend: the stored outputs compared are not recorded (stored_sha256)",
+    "diarizen: the stored outputs compared are not recorded (stored_sha256)"
+   ],
+   "note": "the rule binds the evidence to the tool file only: not to the stored outputs it compared, the runners, the environments or a time"
+  },
+  {
+   "group": "rule_fresh_sample",
+   "requirement": "a",
+   "case": "top-level exit 0 hides a nested sub-check that exited 1 (identity verdict True)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "community: the stored outputs compared are not recorded (stored_sha256)",
+    "lseend: the stored outputs compared are not recorded (stored_sha256)",
+    "diarizen: the stored outputs compared are not recorded (stored_sha256)"
+   ],
+   "note": ""
+  },
+  {
+   "group": "fresh_sample_check.identical",
+   "requirement": "b",
+   "case": "dixtral row compared 0 of 0 hypothesis/reference files",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "group": "fresh_sample_check.identical",
+   "requirement": "b",
+   "case": "dixtral row compared 2 of the 64 files (the others missing on one side)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "group": "fresh_sample_check.identical",
+   "requirement": "b",
+   "case": "lseend fresh file with 0 HDF5 datasets",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "group": "rule_coverage",
+   "requirement": "b",
+   "case": "2620 decoded entries of which 100 are duplicates (100 recordings never decoded)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "coverage needs recording ids, got int and int"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_coverage",
+   "requirement": "b",
+   "case": "count given as a boolean True for a 1-recording condition",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "coverage needs recording ids, got bool and int"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_both_sides",
+   "requirement": "c",
+   "case": "official outputs are copies of the modified outputs; the official log is only the COMMAND preamble dicow_official_tree_check.py writes before the process starts, followed by a failure",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "official process exit code not recorded as 0 (None)"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_both_sides",
+   "requirement": "c/e",
+   "case": "record without started_unix: outputs from 30 days ago accepted as produced by the check",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "no start time recorded: the outputs cannot be tied to this check",
+    "official process exit code not recorded as 0 (None)"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_reference",
+   "requirement": "d",
+   "case": "post-hoc reference whose hash the runner itself recorded",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "no provenance record for the reference (a hash the runner recorded is self-attested)",
+    "reference not shown to be fixed before the scores, and no adopted post-hoc decision named",
+    "reference /home/yereum/proj/multi-speaker/own/baseline/audit/reaudit-verifiers/work/both/posthoc.rttm is not the registered reference"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_rescore",
+   "requirement": "b/d",
+   "case": "re-scorer returned NaN",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "not a finite number: ['rescored']"
+   ],
+   "note": ""
+  },
+  {
+   "group": "rule_rescore",
+   "requirement": "d",
+   "case": "published target missing (main flow passes float(\"nan\"))",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "not a finite number: ['published']"
+   ],
+   "note": "acceptance_test.py:400 passes nan when the frozen manifest has no matching condition"
+  },
+  {
+   "group": "rule_rescore",
+   "requirement": "d",
+   "case": "rounding bound NaN: a re-score 0.07 away from the stored value passes (a 0.002 bound would fail it)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "not a finite number: ['bound']"
+   ],
+   "note": ""
+  },
+  {
+   "group": "acceptance condition_status",
+   "requirement": "a",
+   "case": "two frozen PASS conditions match (\"AMI test\", \"sdm\"): the failing re-score of a PASS condition is tagged 'approved' and does not block the exit code",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": "fail-open: condition_status() returns None for 0 or 2+ matches, and None means \"outside\""
+  },
+  {
+   "group": "results.audit_resolved",
+   "requirement": "a/b/c",
+   "case": "DiCoW: two two-key files {\"passed\": true, \"whole_condition\": true}, no decode at all",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "group": "results.audit_resolved",
+   "requirement": "b/c/e",
+   "case": "DiCoW: record of another run (lsmix-2), installation a under the -b name, 32 recordings, old tool hash",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "group": "results.audit_resolved",
+   "requirement": "c",
+   "case": "DiariZen: one first-installation file resolves although the rule text requires batch-32 runs in BOTH installations",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "group": "results.audit_resolved",
+   "requirement": "c",
+   "case": "Nemotron: one cu13 file resolves although the rule text requires both stacks",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "group": "results.audit_resolved",
+   "requirement": "a/c",
+   "case": "DiCoW DiariZen condition: driver evidence for which no producing tool exists",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "group": "end to end",
+   "requirement": "a/b/c",
+   "case": "8 approved DiCoW conditions, zero official decodes, 20 two-key files: statuses after the results.py loop ['PROVISIONAL'], readiness (False, 'approved scope 8 conditions: 8 PROVISIONAL; independent re-audit: VERIFIED but not bound to what was audited (no fingerprint): void'), consistency ok=False",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": "with a VERIFIED re-audit entry (as the readiness rule requires) the acceptance test sections 5-6 would pass for DiCoW; the acceptance test never opens the resolving evidence"
+  },
+  {
+   "group": "dicow_official_full.py",
+   "requirement": "b",
+   "case": "production run with 2 of 4 groups completed (64 of 128 recordings): whole_condition=False, passed=False, recordings 64",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": "expected counts come from the run folder itself, not from the condition roster; results.py later scores the completed run and audit_resolved() accepts the earlier record"
+  },
+  {
+   "group": "status_levels.readiness",
+   "requirement": "control",
+   "case": "scope with a PROVISIONAL condition, re-audit VERIFIED",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "approved scope 4 conditions: 3 PASS, 1 PROVISIONAL; independent re-audit: VERIFIED but not bound to what was audited (no fingerprint): void"
+   ],
+   "note": ""
+  },
+  {
+   "group": "status_levels.readiness",
+   "requirement": "a/f",
+   "case": "the PROVISIONAL condition withdrawn from the scope with verdict \"PROVISIONAL\" (verdict ignored)",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "approved scope 3 conditions: 3 PASS; independent re-audit: VERIFIED but not bound to what was audited (no fingerprint): void; scope problems: withdrawn ['AMI SDM'] 'DiariZen' (PROVISIONAL): only a final non-PASS verdict may leave the scope"
+   ],
+   "note": "approved_scope.json: \"ready only if ... none is PROVISIONAL\""
+  },
+  {
+   "group": "status_levels.readiness",
+   "requirement": "b/f",
+   "case": "scope prefix \"AMI  SDM\" (typo or rename) silently matches nothing; READY on the rest",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "approved scope 2 conditions: 2 PASS; independent re-audit: VERIFIED but not bound to what was audited (no fingerprint): void; scope problems: scope prefix 'AMI  SDM' matches no condition"
+   ],
+   "note": ""
+  },
+  {
+   "group": "status_levels.readiness",
+   "requirement": "f",
+   "case": "withdrawn entry {\"datasets\": [\"AMI\"]} without condition removes every AMI condition",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "approved scope 2 conditions: 2 PASS; independent re-audit: VERIFIED but not bound to what was audited (no fingerprint): void; scope problems: withdrawn ['AMI'] '(whole dataset)' (MISMATCH): verdict not carried by 2 matched condition(s) in the master table, e.g. d1"
+   ],
+   "note": ""
+  },
+  {
+   "group": "status_levels.readiness",
+   "requirement": "e",
+   "case": "REAUDIT.json VERIFIED stays valid after the master table, scope and verdict code changed",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "approved scope 5 conditions: 5 PASS; independent re-audit: VERIFIED but not bound to what was audited (no fingerprint): void"
+   ],
+   "note": "REAUDIT.json holds only a verdict string per model: no hash, commit or time of what was audited"
+  },
+  {
+   "group": "acceptance reuse evidence",
+   "requirement": "e",
+   "case": "pre-repair reuse log (18:12, \"ready models 5\", statuses before the audit) listed by a new freeze",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "reuse log not bound to the current tools: evidence/inputs/reproduce-baselines-reuse-20261129-0130.log (changed since: ['tools/results.py'])"
+   ],
+   "note": "acceptance_test.py checks only the hash of the reuse and restored-input files"
+  },
+  {
+   "group": "acceptance reuse evidence",
+   "requirement": "a",
+   "case": "reuse log that records a failed run",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "records a failure: evidence/inputs/reproduce-baselines-reuse-20261129-0100.log",
+    "reuse log not bound to the current tools: evidence/inputs/reproduce-baselines-reuse-20261129-0100.log (no tools header)",
+    "reuse log does not end with EXIT 0: evidence/inputs/reproduce-baselines-reuse-20261129-0100.log"
+   ],
+   "note": ""
+  },
+  {
+   "group": "reproduce.py --freeze",
+   "requirement": "a",
+   "case": "fresh-sample check failed (dicow not identical), retried and passed: the freeze lists only ['fresh-sample-check-20261129-0115.json']",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [
+    "community: the stored outputs compared are not recorded (stored_sha256)",
+    "lseend: the stored outputs compared are not recorded (stored_sha256)",
+    "diarizen: the stored outputs compared are not recorded (stored_sha256)"
+   ],
+   "note": "nothing records or fails on the earlier non-identical run"
+  },
+  {
+   "group": "nemo_full_batch_features.combine",
+   "requirement": "c",
+   "case": "card phase never compared between allocators (absent in the default pass) and card != 3000",
+   "should": "FAIL",
+   "verifier": "FAIL",
+   "wrong_result": false,
+   "problems": [],
+   "note": "allocator_equivalent=False, card_equals_3000=False; passed = allocator_active and allocator_equivalent"
+  }
+ ],
+ "wrong_results": 0,
+ "total": 41
+}

@@ -1,0 +1,182 @@
+{
+ "sdm": {
+  "B": 16,
+  "T": 47556096,
+  "longest_s": 2972.26,
+  "card_sub_batches": [
+   [
+    0,
+    12
+   ],
+   [
+    12,
+    16
+   ]
+  ],
+  "sub_batches": [
+   {
+    "rows": [
+     0,
+     12
+    ],
+    "local_samples": 47556096,
+    "stft_frames": 297226,
+    "transient_at_stft": {
+     "timemask_bool": 570673152,
+     "preemph_x_fp32": 2282692608,
+     "center_padded_fp32": 2282717184,
+     "windowed_frames_fp32": 7304626176,
+     "complex_out_c64": 7333159872
+    },
+    "transient_at_stft_gib": 18.4159,
+    "transient_at_magnitude_gib": 14.1906
+   },
+   {
+    "rows": [
+     12,
+     16
+    ],
+    "local_samples": 28589568,
+    "stft_frames": 178685,
+    "transient_at_stft": {
+     "timemask_bool": 114358272,
+     "preemph_x_fp32": 457433088,
+     "center_padded_fp32": 457441280,
+     "windowed_frames_fp32": 1463787520,
+     "complex_out_c64": 1469505440
+    },
+    "transient_at_stft_gib": 3.6904,
+    "transient_at_magnitude_gib": 2.8437
+   }
+  ],
+  "resident_bytes": {
+   "weights_bf16": 198527686,
+   "audio_batch_fp32": 3043590144,
+   "lengths": 128
+  },
+  "resident_gib": 3.0195,
+  "targets_10ms_fp32_gib": 0.0709,
+  "full_feature_buffer_bf16_gib": 1.1339,
+  "predicted_hook_peak_gib": 21.4353,
+  "predicted_official_peak_gib": 21.5062,
+  "predicted_official_allocated_at_window_alloc_gib": 7.8737,
+  "windowed_frames_request_gib": 6.803,
+  "measured_hook_card_allocated_peak_gib": 21.444,
+  "measured_hook_3000_allocated_peak_gib_default_allocator": 5.522,
+  "hook_residual_gib": 0.0087
+ },
+ "ali-far": {
+  "B": 20,
+  "T": 33488219,
+  "longest_s": 2093.01,
+  "card_sub_batches": [
+   [
+    0,
+    17
+   ],
+   [
+    17,
+    20
+   ]
+  ],
+  "sub_batches": [
+   {
+    "rows": [
+     0,
+     17
+    ],
+    "local_samples": 33488219,
+    "stft_frames": 209302,
+    "transient_at_stft": {
+     "timemask_bool": 569299723,
+     "preemph_x_fp32": 2277198892,
+     "center_padded_fp32": 2277233708,
+     "windowed_frames_fp32": 7287058432,
+     "complex_out_c64": 7315523504
+    },
+    "transient_at_stft_gib": 18.3716,
+    "transient_at_magnitude_gib": 14.1564
+   },
+   {
+    "rows": [
+     17,
+     20
+    ],
+    "local_samples": 29314928,
+    "stft_frames": 183219,
+    "transient_at_stft": {
+     "timemask_bool": 87944784,
+     "preemph_x_fp32": 351779136,
+     "center_padded_fp32": 351785280,
+     "windowed_frames_fp32": 1125697536,
+     "complex_out_c64": 1130094792
+    },
+    "transient_at_stft_gib": 2.838,
+    "transient_at_magnitude_gib": 2.1869
+   }
+  ],
+  "resident_bytes": {
+   "weights_bf16": 198527686,
+   "audio_batch_fp32": 2679057520,
+   "lengths": 160
+  },
+  "resident_gib": 2.68,
+  "targets_10ms_fp32_gib": 0.0624,
+  "full_feature_buffer_bf16_gib": 0.9981,
+  "predicted_hook_peak_gib": 21.0515,
+  "predicted_official_peak_gib": 21.1139,
+  "predicted_official_allocated_at_window_alloc_gib": 7.5142,
+  "windowed_frames_request_gib": 6.7866,
+  "measured_hook_card_allocated_peak_gib": 21.061,
+  "measured_hook_3000_allocated_peak_gib_default_allocator": 4.761,
+  "hook_residual_gib": 0.0095
+ },
+ "oom_record_check": {
+  "source": ".artifacts/logs/nemo-official-cu13-sdm-30.4-literal.log:231 and :384 (cu13, 2026-11-28 16:42 / 16:52)",
+  "requested_gib": 6.8,
+  "allocated_by_pytorch_gib": 7.88,
+  "reserved_unallocated_gib": 0.226,
+  "process_in_use_gib": 8.4,
+  "total_capacity_gib": 15.44,
+  "non_pytorch_context_gib": 0.294,
+  "predicted_allocated_at_request_gib": 7.8737,
+  "predicted_request_gib": 6.803
+ },
+ "control_default_3000_runs": {
+  "cu13": {
+   "allocated_peak_gib": 5.615,
+   "reserved_peak_gib": 6.26,
+   "device_used_max_gib": 7.54,
+   "device_used_minus_reserved_gib": 1.28
+  },
+  "cu12": {
+   "allocated_peak_gib": 5.592,
+   "reserved_peak_gib": 6.045,
+   "device_used_max_gib": 7.278,
+   "device_used_minus_reserved_gib": 1.233
+  }
+ },
+ "device_need": {
+  "per_condition": {
+   "sdm": {
+    "allocated_peak_gib": 21.5062,
+    "context_gib": 0.294,
+    "device_need_expandable_segments_gib": 21.85,
+    "device_need_default_allocator_gib": [
+     22.03,
+     22.5
+    ]
+   },
+   "ali-far": {
+    "allocated_peak_gib": 21.1139,
+    "context_gib": 0.294,
+    "device_need_expandable_segments_gib": 21.46,
+    "device_need_default_allocator_gib": [
+     21.64,
+     22.11
+    ]
+   }
+  },
+  "note": "headless; add the memory of any other process on the GPU (desktop here ~0.75 GiB). 0.23 GiB = reserved-unallocated in the OOM record; 0.70 GiB = reserved-allocated on the NOTSOFAR-1 card runs (9.756-9.068); expandable_segments margin 0.05 GiB is an assumption."
+ }
+}

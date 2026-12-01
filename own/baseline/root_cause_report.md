@@ -289,19 +289,19 @@ LibriSpeechMix 단일 화자 2,620개 전체의 FLAC과 LibriSpeech 배포본 �
 
 | Model | Total | Measured | Independent | Previous PASS | Current PASS | New PASS | Revoked PASS | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| community | 12 | 8 | 8 | 3 | 7 | 4 | 0 | PARTIALLY_REPRODUCED |
-| diarizen | 16 | 14 | 14 | 8 | 13 | 5 | 0 | PARTIALLY_REPRODUCED |
-| dicow | 20 | 13 | 12 | 1 | 12 | 11 | 0 | PARTIALLY_REPRODUCED |
-| nemotron | 32 | 24 | 17 | 8 | 11 | 4 | 1 | PARTIALLY_REPRODUCED |
-| lseend | 17 | 4 | 4 | 0 | 3 | 3 | 0 | PARTIALLY_REPRODUCED |
+| community | 12 | 8 | 8 | 3 | 6 | 3 | 0 | PARTIALLY_REPRODUCED |
+| diarizen | 16 | 14 | 14 | 8 | 10 | 2 | 0 | PARTIALLY_REPRODUCED |
+| dicow | 20 | 16 | 16 | 1 | 16 | 15 | 0 | PARTIALLY_REPRODUCED |
+| nemotron | 32 | 24 | 23 | 8 | 0 | 0 | 8 | NOT_REPRODUCED |
+| lseend | 17 | 4 | 4 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | moss | 5 | 3 | 2 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
 | spatex | 12 | 6 | 3 | 0 | 0 | 0 | 0 | BLOCKED |
 | dixtral | 10 | 6 | 3 | 0 | 3 | 3 | 0 | PARTIALLY_REPRODUCED |
 | phasecoder | 7 | 0 | 0 | 0 | 0 | 0 | 0 | BLOCKED |
 | arraydps | 18 | 0 | 0 | 0 | 0 | 0 | 0 | NOT_REPRODUCED |
-| 전체 | 149 | 78 | 63 | 20 | 49 | 30 | 1 | 전체 조건 통과 모델 0/10 |
+| 전체 | 149 | 81 | 73 | 20 | 35 | 23 | 8 | 전체 조건 통과 모델 0/10 |
 
-엄격한 통과율은 32.89%다. ArrayDPS를 제외한 9종은 49/131(37.40%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 9개다.
+엄격한 통과율은 23.49%다. ArrayDPS를 제외한 9종은 35/131(26.72%)이다. 기준 시점의 독립 미통과 27개 중 새로 PASS로 전환한 조건은 1개다.
 
 <!-- condition comparison ends -->
 

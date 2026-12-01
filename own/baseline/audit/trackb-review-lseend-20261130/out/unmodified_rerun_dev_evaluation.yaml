@@ -1,0 +1,81 @@
+data:
+  augment: null
+  chunk_size: 100000
+  chunk_step: 100000
+  context_recp: 7
+  feat:
+    f_max: 4000
+    hop_length: 80
+    n_fft: 1024
+    n_mels: 23
+    power: 1
+    sample_rate: 8000
+    win_length: 200
+  feat_type: logmel23_cummn
+  label_delay: 0
+  max_speakers: 4
+  num_speakers: null
+  scaler:
+    dims:
+    - 1
+    - 2
+    normtype: minmax
+    statistic: instance
+  shuffle: false
+  subsampling: 10
+  train_data_dir: /tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/unmod/dev/empty-train
+  use_last_samples: true
+  val_chunk_size: 100000
+  val_chunk_step: 100000
+  val_data_dir: /tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/work/dev
+debug:
+  log_every_n_steps: 5
+  num_sanity_val_steps: 3
+log:
+  end_epoch: 9
+  log_dir: /tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/unmod/dev/logs/model
+  model_name: spk_onl_tfm_enc_dec_10w_ami_infer
+  save_avg_path: null
+  save_top_k: -1
+  start_epoch: 1
+model:
+  arch: onlineConformerDA_cummn_retention_emb1dcnn_linear_nonautoreg_l2norm
+  params:
+    conv_delay: 9
+    conv_expansion_factor: 2
+    conv_kernel_size: 16
+    dec_n_layers: 2
+    dropout: 0.1
+    enc_n_layers: 4
+    feed_forward_expansion_factor: 4
+    half_step_residual: true
+    max_seqlen: 100000
+    n_heads: 4
+    n_units: 256
+    recurrent_chunk_size: 500
+task:
+  max_speakers: null
+  spk_attractor:
+    consis_weight: 1
+    dec_dropout: 0.5
+    enable: true
+    enc_dropout: 0.5
+    shuffle: true
+training:
+  batch_size: 1
+  dist_strategy: null
+  early_stop_epoch: 500
+  grad_accm: 1
+  grad_clip: 5
+  init_ckpt: /home/yereum/speech-official-XyMSS1/models/lseend/ami.ckpt
+  lr: 1.0e-05
+  max_epochs: 500
+  n_workers: 0
+  opt: adam
+  schedule_scale: null
+  scheduler: null
+  seed: 777
+  shuffle: true
+  sync_batchnorm: true
+  val_interval: 1
+  warm_steps: null

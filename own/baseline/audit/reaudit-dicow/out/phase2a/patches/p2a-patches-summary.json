@@ -1,0 +1,106 @@
+{
+ "written": "2026-11-30T02:55+09:00",
+ "scope": "phase 2a Q1: verdict-code-fix-v3.patch, dicow-package-entries-v2.patch, test_dicow_official_pair-v3.py (sandbox only, CPU)",
+ "sha256_checked": {
+  "verdict-code-fix-v3.patch": "5c051d06672ffafed3f04aea359670072225de6c950e87068b3cd20a587e0144",
+  "dicow-package-entries-v2.patch": "ea45b8e7a1c864231e1468d385d06ab40661a1301200d834771f2e3f508a2ed4",
+  "test_dicow_official_pair-v3.py": "10e3a34c50a607c41e8bf7fbf0115322950d806aba91ece7144e82c7ced4f68a"
+ },
+ "applies_to_head": "679fea370: both patches git apply --check OK",
+ "registered_tests": "22/22, 27/27, 22/22, 27/27, 22/22 on LSMix-1 oracle, LSMix-1 DiariZen, LSMix-2 oracle, LSMix-2 DiariZen, AMI SDM oracle; AMI IHM-mix oracle 20/22 (2 test-harness artefacts: the \"other run\" is hard-coded as ami-ihm-oracle, lines 87/89)",
+ "phase1_cases_on_v3": "21/21",
+ "new_record_cases": "27/29",
+ "new_record_gaps": [
+  "N09 odd count, identical claimed, mini decode attempt does not exist (unexecuted side)",
+  "N09b odd count, re-score claimed, re-score folder does not exist and 8-process value invented"
+ ],
+ "overlay_cases": [
+  [
+   "O00 relocated copies, unchanged (baseline)",
+   "accept",
+   "accept",
+   "accept"
+  ],
+  [
+   "O01 one hypothesis segment removed in a copy (csv and records untouched)",
+   "accept",
+   "reject",
+   "reject"
+  ],
+  [
+   "O02 all_session_wer.csv +3 errors in one session, records made consistent, hypothesis files untouched",
+   "reject",
+   "reject",
+   "reject"
+  ],
+  [
+   "O03 full forgery: hypothesis segment removed, csv and records re-computed (only the log Metrics line disagrees)",
+   "reject",
+   "accept",
+   "reject"
+  ],
+  [
+   "O03b full forgery as O03, launcher single-process value made consistent",
+   "accept",
+   "accept",
+   "accept"
+  ],
+  [
+   "O04 one session tcp_wer_hyp.json deleted",
+   "accept",
+   "reject",
+   "reject"
+  ],
+  [
+   "O05 duplicate session row in all_session_wer.csv (re-hashed)",
+   "reject",
+   "accept",
+   "reject"
+  ],
+  [
+   "O06 decode.log holds only the COMMAND line (no process output, no Metrics line)",
+   "accept",
+   "accept",
+   "accept"
+  ],
+  [
+   "O07 condition manifest with its last cut removed",
+   "reject",
+   "accept",
+   "reject"
+  ]
+ ],
+ "n06_eight_process_outside_tolerance": "results.csv SCORE_MISMATCH, master MISMATCH (n06-rows.txt)",
+ "rollback_v3": "failure injected after the diagnostic export: all 7 outputs + REPORT.md byte-identical afterwards (rollback-v3-*.sha256)",
+ "ready_bindings": {
+  "community": {
+   "scope_rows_equal": true,
+   "scope_entry_equal": true,
+   "verdict_code_differs": [
+    "tools/acceptance_test.py",
+    "tools/publish_protocol_audit.py",
+    "tools/results.py"
+   ]
+  },
+  "diarizen": {
+   "scope_rows_equal": true,
+   "scope_entry_equal": true,
+   "verdict_code_differs": [
+    "tools/acceptance_test.py",
+    "tools/publish_protocol_audit.py",
+    "tools/results.py"
+   ]
+  },
+  "dixtral": {
+   "scope_rows_equal": true,
+   "scope_entry_equal": true,
+   "verdict_code_differs": [
+    "tools/acceptance_test.py",
+    "tools/publish_protocol_audit.py",
+    "tools/results.py"
+   ]
+  }
+ },
+ "dicow_rows": "6 PASS (AMI SDM oracle, AMI IHM-mix oracle, LSMix-1/2 oracle and DiariZen), AMI SDM DiariZen and AMI IHM-mix DiariZen PROVISIONAL (no official A/B records; failed-oom / in-progress drivers cannot pass, N24)",
+ "simulated_acceptance": "sim/sim-acceptance.log: 231/247, 4 approved-scope failures (fresh sample, card, ...), all 6 DiCoW official-evidence checks and 12 re-scores ok; simulated READY, never approval evidence"
+}

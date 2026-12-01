@@ -1,0 +1,126 @@
+--- a/own/baseline/tools/fresh_sample_check.py	2026-11-29 23:09:07.640347429 +0900
++++ b/own/baseline/tools/fresh_sample_check.py	2026-11-29 23:10:06.502250736 +0900
+@@ -9,12 +9,15 @@
+              VoxConverse, AVA-AVD excerpts; shortest recording of >= 15 s; GPU, installation A)  RTTM bytes
+   lseend     recipes/lseend_official_test_step.py --split test (pilot, CPU)         logits (every HDF5 dataset)
+   diarizen   recipes/ami.py {diarizen,diarizen-v2} smoke, AMI SDM EN2002b, release batch 32 as the scored b32 runs (GPU)  RTTM bytes
+-  dicow      tools/dicow_group_size_pilot.py, LibriSpeechMix-2 256-511 (production launcher, GPU)  speaker batches and tokens
++  dicow      the untouched official tree, installation a, as the whole-condition decodes of record ran (one src/main.py process,
++             both leases): LibriSpeechMix 2 speakers, the condition's first 16 recordings with oracle turns, the same recordings with
++             installation a's DiariZen segments, and the official segment driver on the first 4 (GPU)  per-recording WER files, RTTM bytes
+   dixtral    tools/dixtral_readme_command_check.py, LibriSpeechMix-2 group-00032 (official README path, GPU)  hypothesis files
+ Every GPU job takes the leases its runner takes in the single command.  Writes evidence/inputs/fresh-sample-check-<time>.json,
+ with stored_sha256[model] = the SHA-256 of every stored file each comparison read, so that tools/acceptance_test.py can tell
+ evidence about outputs that were replaced since (stale) from current evidence. A comparison of zero files is never identical.
+ """
++import gzip
+ import hashlib
+ import json
+ import os
+@@ -119,14 +122,84 @@
+ 
+ 
+ def dicow():
+-    name = f'fresh-sample-{stamp}-dicow'
+-    code = run(['env', f'DICOW_PILOT_NAME={name}', 'python3', 'tools/dicow_group_size_pilot.py'], top/'dicow.log')
+-    evidence = base/'evidence/inputs'/f'{name}.json'
+-    data = json.loads(evidence.read_bytes()) if evidence.is_file() else None
+-    stored = r/'outputs/dicow-lsmix-2-oracle-ctc-native'
+-    return dict(returncode=code, sample='LibriSpeechMix 2 speakers, recordings 256-511, oracle turns', evidence=str(evidence.relative_to(base)),
+-                stored_files=[str(stored/f'group-{g:05d}/speaker-batches/identity.json') for g in range(256, 512, 32)],
+-                summary={k: v for k, v in (data or {}).items() if not isinstance(v, (list, dict))})
++    """Official DiCoW tree, installation a (user directive 2026-11-28 §9 DiCoW: the official tree is the baseline path), one sample per
++    inference path of the approved scope, each in a new folder and compared with the stored measurement of record:
++    - oracle decode: the first 16 cuts of the LibriSpeechMix 2-speaker manifest (32 items = the whole decode's first 16 batches of
++      per_device_eval_batch_size 2), command as tools/dicow_official_tree_check.py --condition; files ref.json, tcp_wer_hyp.json,
++      tc_orc_wer_hyp.json of every recording against the stored whole-condition decode of installation a;
++    - DiariZen-segment decode: the same first cuts (extended to an even item count, so the batches are again the whole decode's
++      first ones) with the segments of installation a's passed driver record, +decode=dicow_v3_beam_joint_diar; same files;
++    - segment driver: utils/diarizen_diar.py on the first 4 cuts, environment and overlay as tools/dicow_official_diar.py; every
++      RTTM against the driver attempt of record."""
++    env_name, oracle_run, diar_run = 'dicow-official-torch270', 'dicow-lsmix-2-oracle-ctc-native', 'dicow-lsmix-2-diar-direct-ctc-native'
++    load = lambda p: json.loads(Path(p).read_bytes())
++    tree_a = {k: load(base/'evidence/inputs'/f'dicow-official-tree-condition-a-{k}.json') for k in (oracle_run, diar_run)}
++    driver_a = load(base/'evidence/inputs'/f'dicow-official-diarizen-driver-{diar_run}.json')
++    assert all(v['returncode'] == 0 and v['official_env'] == env_name for v in tree_a.values()) and driver_a['passed'] is True
++    pristine = r/tree_a[oracle_run]['official_tree']
++    cuts = [json.loads(l) for l in gzip.open(tree_a[oracle_run]['manifest'], 'rt')]
++    diar = {c['id']: c for c in map(json.loads, gzip.open(driver_a['diar_manifest'], 'rt'))}
++    speakers = lambda c: {s['speaker'] for s in (c.get('supervisions') or [s for x in c.get('tracks', []) for s in x.get('cut', {}).get('supervisions', [])])}
++    k = 16
++    while sum(len(speakers(diar[c['id']])) for c in cuts[:k]) % 2:
++        k += 1
++    uid = lambda c: c['id'] if c['type'] == 'MixedCut' else c['recording']['id']
++    out, stored_files = dict(sample=f'LibriSpeechMix 2 speakers: first 16 (oracle) / {k} (DiariZen segments) / 4 (driver) recordings'), []
++    leases = ['flock', str(r/'large-gpu.lock'), 'flock', str(r/'dicow-second-gpu.lock')]
++
++    def write(path, rows):
++        with gzip.open(path, 'wt') as stream:
++            for row in rows:
++                stream.write(json.dumps(row)+'\n')
++
++    def decode(name, n, segments):
++        dest = top/f'dicow-{name}'
++        (dest/'decode').mkdir(parents=True)
++        ref = dest/'mini.jsonl.gz'
++        write(ref, cuts[:n])
++        command = [E(env_name), str(pristine/'src/main.py'), '+decode=dicow_v3_beam_joint'+('_diar' if segments else ''), f'model.whisper_model={r}/models/dicow',
++                   f'data.train_cutsets=[{ref}]', f'data.dev_cutsets=[{ref}]', f'data.eval_cutsets=[{ref}]',
++                   'training.save_visualizations=false', 'training.do_train=false', 'training.decode_only=true']
++        if segments:
++            hyp = dest/'mini-diar.jsonl.gz'
++            write(hyp, [diar[c['id']] for c in cuts[:n]])
++            command += [f'data.dev_diar_cutsets=[{hyp}]', f'data.eval_diar_cutsets=[{hyp}]']
++        env = dict(os.environ, PYTHONPATH=f'{pristine}/src:{pristine}', HF_HUB_OFFLINE='1', HF_HUB_CACHE=str(r/'hub'), WANDB_MODE='disabled',
++                   MANIFEST_DIR=str(r/'data/manifests'), MANIFEST_DIR_DIAR=str(r/'data/manifests-diar'), EXPERIMENT_PATH=str(dest/'decode'),
++                   MUSAN_ROOT=str(r/'data'), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', TOKENIZERS_PARALLELISM='false')
++        for key in ('DICOW_CUDA_MEMORY_FRACTION', 'REPRO_CUDA_MEMORY_FRACTION', 'DICOW_BATCH_CHECKPOINTS', 'DICOW_CACHE_CUT_FEATURES'):
++            env.pop(key, None)
++        with (dest/'decode.log').open('x') as log:
++            log.write('COMMAND '+json.dumps(command)+'\n'); log.flush()
++            code = subprocess.run(leases+command, cwd=dest/'decode', env=env, stdout=log, stderr=subprocess.STDOUT).returncode
++        stored_wer = next(Path(tree_a[segments and diar_run or oracle_run]['official_attempt']).joinpath('decode').rglob('wer'))
++        fresh_wer = next((dest/'decode').rglob('wer'), None)
++        same = compared = 0
++        for c in cuts[:n]:
++            for f in sorted((stored_wer/uid(c)).iterdir()):
++                stored_files.append(str(f))
++                compared += 1
++                same += bool(fresh_wer) and (fresh_wer/uid(c)/f.name).is_file() and (fresh_wer/uid(c)/f.name).read_bytes() == f.read_bytes()
++        return dict(returncode=code, recordings=n, command=command, files=[same, compared])
++
++    out['oracle'] = decode('oracle', 16, False)
++    out['diarizen_segments'] = decode('diarizen-segments', k, True)
++    dest = top/'dicow-segment-driver'
++    (dest/'rttm').mkdir(parents=True)
++    write(dest/'mini.jsonl.gz', cuts[:4])
++    command = [E(driver_a['diarizen_env']), str(pristine/'utils/diarizen_diar.py'), f"--model={driver_a['model']}",
++               f"--input_cutset={dest/'mini.jsonl.gz'}", f"--output_dir={dest/'rttm'}"]
++    env = dict(os.environ, HF_HUB_OFFLINE='1', HF_HUB_CACHE=str(r/'hub'), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
++               PYTHONPATH=f"{r}/env/dicow-diarizen-driver-overlay-a:{r}/src/dicow-diarizen-root-a")
++    with (dest/'driver.log').open('x') as log:
++        code = subprocess.run(leases+command, cwd=pristine, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
++    same = 0
++    for c in cuts[:4]:
++        f = Path(driver_a['attempt'])/'rttm'/f'{uid(c)}.rttm'
++        stored_files.append(str(f))
++        same += (dest/'rttm'/f.name).is_file() and (dest/'rttm'/f.name).read_bytes() == f.read_bytes()
++    out['segment_driver'] = dict(returncode=code, recordings=4, command=command, files=[same, 4])
++    return dict(out, stored_files=stored_files)
+ 
+ 
+ def dixtral():
+@@ -163,10 +236,9 @@
+             isinstance(v, dict) and v.get('identical') is True and count(v.get('datasets')) for v in recordings.values())
+     if model == 'diarizen':
+         return all(res.get(m, {}).get('returncode') == 0 and res[m].get('byte_identical') is True for m in ('diarizen', 'diarizen-v2'))
+-    if model == 'dicow':
+-        s = res.get('summary', {})
+-        return res.get('returncode') == 0 and count(s.get('recordings')) and all(s.get(k) == s['recordings'] for k in
+-                                                                               ('same_input_tensor_hashes', 'same_generation_settings', 'same_labels', 'same_tokens'))
++    if model == 'dicow':  # every sample ran (exit 0) and every stored file it was compared with is byte-identical
++        return all(res.get(k, {}).get('returncode') == 0 and count(res[k].get('files', [0, 0])[1]) and res[k]['files'][0] == res[k]['files'][1]
++                   for k in ('oracle', 'diarizen_segments', 'segment_driver'))
+     if model == 'dixtral':
+         # every recording has a hypothesis and a reference file: [identical, compared] must be [2n, 2n] for n recordings
+         return res.get('returncode') == 0 and bool(res.get('rows')) and all(

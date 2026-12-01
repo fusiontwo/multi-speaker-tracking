@@ -1,0 +1,23 @@
+ok   real records of the passed condition -> accept 
+ok   row names another run (wrong run ID) -> reject (AssertionError: not the official-tree pair of its run: dicow-lsmix-1-oracle-ctc-native)
+ok   row B is the modified-tree history run -> reject (AssertionError: not the official-tree pair of its run: dicow-ami-ihm-oracle-ctc-native)
+ok   A record of another run -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native a: the record names another run or installation)
+ok   A record missing -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native a: missing evidence/inputs/dicow-official-full-dicow-ami-ihm-oracle-ctc-native.json)
+ok   B record missing -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native b: missing evidence/inputs/dicow-official-full-b-dicow-ami-ihm-oracle-ctc-native.json)
+ok   installations swapped -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native b: the record names another run or installation)
+ok   row checkpoint is another revision -> reject (AssertionError: checkpoint 0000000000000000000000000000000000000000 is not the frozen DiCoW revision)
+ok   decode used another model folder -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native a: not the official decode command)
+ok   A not passed -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native a: the record did not pass on the whole condition)
+ok   B not the whole condition -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native b: the record did not pass on the whole condition)
+ok   A covers one recording fewer than the condition -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native a: the record covers 15 of 16 recordings)
+ok   A and B count other than the scored run -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native a: the record covers 17 of 16 recordings; dicow-ami-ihm-oracle-ctc-native b: the record covers 17 of 16 recordings)
+ok   modified-tree scored roster (score.json) missing: not evidence, still accepted -> accept 
+ok   B tree decode exit 1 -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native b: the decode failed or is incomplete)
+ok   A written by an older tool version -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native a: record written by another tools/dicow_official_full.py)
+ok   launcher record a missing -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native a: missing evidence/inputs/dicow-launcher-batch-dicow-ami-ihm-oracle-ctc-native.json)
+ok   launcher record b by an older tool version -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native b: no passed launcher check by the current tools/dicow_launcher_batch.py)
+ok   B bound tree record changed after the fact -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native b: the bound tree record is missing or changed; dicow-ami-ihm-oracle-ctc-native b: main.py's Metrics line in the decode log differs from the records; dicow-ami-ihm-oracle-ctc-native b: tcpWER differs between main.py's metrics, the tree record, the record and errors/length)
+ok   A from another source commit -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native a: the record names another commit, environment or tree)
+ok   row score differs from the A record -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: score differs from the row)
+ok   A and B from the same installation environment -> reject (AssertionError: dicow-ami-ihm-oracle-ctc-native: dicow-ami-ihm-oracle-ctc-native b: the record names another commit, environment or tree)
+22 / 22 cases behave; PASSED /tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/reaudit-dicow/final-v7-test/repo/own/baseline/evidence/inputs/dicow-official-pair-negative-tests-dicow-ami-ihm-oracle-ctc-native.json

@@ -1,0 +1,20 @@
+GUARD allowed lock open /home/yereum/speech-official-XyMSS1/metrics-publish.lock a
+INJECT after diagnostic export; diagnostic-results.csv now b2684bffc11362c3b85e7e1eff87c203ebb7b66515303386d90563b01cefe233 master_evaluation.csv 12430c9efc9ddbacb616e408e9a86415002f501178d0d0a13c6007e72194dd96
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/baseline/audit/reaudit-dicow/scripts/patches_guarded_run.py", line 86, in <module>
+    runpy.run_path(tool, run_name='__main__')
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/yereum/proj/multi-speaker/own/baseline/audit/reaudit-dicow/scripts/p2a_patches_rollback_v3.py", line 23, in <module>
+    runpy.run_path(os.path.join(tools, 'results.py'), run_name='__main__')
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/reaudit-dicow/p2a/repo2/own/baseline/tools/results.py", line 1439, in <module>
+    diagnostic_rows = export_diagnostics(BASE/'evidence')
+  File "/home/yereum/proj/multi-speaker/own/baseline/audit/reaudit-dicow/scripts/p2a_patches_rollback_v3.py", line 20, in broken
+    raise RuntimeError('injected after the diagnostic export')
+RuntimeError: injected after the diagnostic export

@@ -1,0 +1,274 @@
+{
+ "run": "dicow-lsmix-2-diar-direct-ctc-native",
+ "tool_sha256": "ac358b36333b26fd6c28d0746028270c616806f78a109b657b3d6fd18a4c8a63",
+ "cases": [
+  {
+   "case": "real records of the passed condition",
+   "expected": "accept",
+   "got": "accept",
+   "ok": true,
+   "detail": {
+    "problems": [],
+    "files": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-2mix/0/all_session_wer.csv",
+     "evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-full-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-launcher-batch-dicow-lsmix-2-diar-direct-ctc-native.json",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-2mix/0/all_session_wer.csv",
+     "evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-full-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-2-diar-direct-ctc-native.json"
+    ],
+    "attempts": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native/attempt-001"
+    ],
+    "commands": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/command.json",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/command.json"
+    ],
+    "a": 3.0885232321710974,
+    "eight_a": 3.0885232321710974,
+    "b": 3.0885232321710974,
+    "eight_b": 3.0885232321710974
+   }
+  },
+  {
+   "case": "row names another run (wrong run ID)",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: not the official-tree pair of its run: dicow-ami-ihm-oracle-ctc-native"
+  },
+  {
+   "case": "row B is the modified-tree history run",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: not the official-tree pair of its run: dicow-lsmix-2-diar-direct-ctc-native"
+  },
+  {
+   "case": "A record of another run",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the record names another run or installation"
+  },
+  {
+   "case": "A record missing",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: missing evidence/inputs/dicow-official-full-dicow-lsmix-2-diar-direct-ctc-native.json"
+  },
+  {
+   "case": "B record missing",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: missing evidence/inputs/dicow-official-full-b-dicow-lsmix-2-diar-direct-ctc-native.json"
+  },
+  {
+   "case": "installations swapped",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the record names another run or installation"
+  },
+  {
+   "case": "row checkpoint is another revision",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: checkpoint 0000000000000000000000000000000000000000 is not the frozen DiCoW revision"
+  },
+  {
+   "case": "decode used another model folder",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: not the official decode command"
+  },
+  {
+   "case": "A not passed",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the record did not pass on the whole condition"
+  },
+  {
+   "case": "B not the whole condition",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the record did not pass on the whole condition"
+  },
+  {
+   "case": "A covers one recording fewer than the condition",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the record covers 2619 of 2620 recordings"
+  },
+  {
+   "case": "A and B count other than the scored run",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the record covers 2621 of 2620 recordings; dicow-lsmix-2-diar-direct-ctc-native b: the record covers 2621 of 2620 recordings"
+  },
+  {
+   "case": "modified-tree scored roster (score.json) missing: not evidence, still accepted",
+   "expected": "accept",
+   "got": "accept",
+   "ok": true,
+   "detail": {
+    "problems": [],
+    "files": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-2mix/0/all_session_wer.csv",
+     "evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-full-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-launcher-batch-dicow-lsmix-2-diar-direct-ctc-native.json",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-2mix/0/all_session_wer.csv",
+     "evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-full-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-2-diar-direct-ctc-native.json"
+    ],
+    "attempts": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native/attempt-001"
+    ],
+    "commands": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/command.json",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/command.json"
+    ],
+    "a": 3.0885232321710974,
+    "eight_a": 3.0885232321710974,
+    "b": 3.0885232321710974,
+    "eight_b": 3.0885232321710974
+   }
+  },
+  {
+   "case": "B tree decode exit 1",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the decode failed or is incomplete"
+  },
+  {
+   "case": "A written by an older tool version",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: record written by another tools/dicow_official_full.py"
+  },
+  {
+   "case": "launcher record a missing",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: missing evidence/inputs/dicow-launcher-batch-dicow-lsmix-2-diar-direct-ctc-native.json"
+  },
+  {
+   "case": "launcher record b by an older tool version",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: no passed launcher check by the current tools/dicow_launcher_batch.py"
+  },
+  {
+   "case": "B bound tree record changed after the fact",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the bound tree record is missing or changed; dicow-lsmix-2-diar-direct-ctc-native b: main.py's Metrics line in the decode log differs from the records; dicow-lsmix-2-diar-direct-ctc-native b: tcpWER differs between main.py's metrics, the tree record, the record and errors/length"
+  },
+  {
+   "case": "A from another source commit",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the record names another commit, environment or tree"
+  },
+  {
+   "case": "row score differs from the A record",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: score differs from the row"
+  },
+  {
+   "case": "A and B from the same installation environment",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the record names another commit, environment or tree"
+  },
+  {
+   "case": "DiariZen run with both passed driver records",
+   "expected": "accept",
+   "got": "accept",
+   "ok": true,
+   "detail": {
+    "problems": [],
+    "files": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-2mix/0/all_session_wer.csv",
+     "evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-full-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-launcher-batch-dicow-lsmix-2-diar-direct-ctc-native.json",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-2mix/0/all_session_wer.csv",
+     "evidence/inputs/dicow-official-diarizen-driver-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-full-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native.json",
+     "evidence/inputs/dicow-launcher-batch-b-dicow-lsmix-2-diar-direct-ctc-native.json"
+    ],
+    "attempts": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native/attempt-001"
+    ],
+    "commands": [
+     ".artifacts/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/command.json",
+     ".artifacts/outputs/dicow-official-tree-condition-b-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/command.json"
+    ],
+    "a": 3.0885232321710974,
+    "eight_a": 3.0885232321710974,
+    "b": 3.0885232321710974,
+    "eight_b": 3.0885232321710974
+   }
+  },
+  {
+   "case": "DiariZen run, driver a missing",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: missing evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-2-diar-direct-ctc-native.json"
+  },
+  {
+   "case": "DiariZen run, driver b not passed",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the segment driver did not pass"
+  },
+  {
+   "case": "DiariZen run, decode read other segments",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the decode did not read the driver segments; dicow-lsmix-2-diar-direct-ctc-native a: the launcher check counted 5207 items, the cut set has None; dicow-lsmix-2-diar-direct-ctc-native a: the launcher check used another cut set"
+  },
+  {
+   "case": "DiariZen run, driver of the other installation",
+   "expected": "reject",
+   "got": "reject",
+   "ok": true,
+   "detail": "AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the segment driver did not pass"
+  }
+ ],
+ "passed": true
+}

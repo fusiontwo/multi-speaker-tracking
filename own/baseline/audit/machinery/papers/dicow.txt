@@ -1,0 +1,358 @@
+                                                         SE-DICOW: SELF-ENROLLED DIARIZATION-CONDITIONED WHISPER
+
+                                                      Alexander Polok⋆      Dominik Klement⋆      Samuele Cornell‡        Matthew Wiesner†
+                                                                   Jan Černocký⋆   Sanjeev Khudanpur†        Lukáš Burget⋆
+                                                                     ⋆
+                                                                       Speech@FIT, Brno University of Technology, Czechia
+                                                              ‡
+                                                                Language Technologies Institute, Carnegie Mellon University, USA
+                                                                       †
+                                                                         CLSP & HLTCOE, Johns Hopkins University, USA
+arXiv:2601.19194v1 [eess.AS] 27 Jan 2026
+
+
+
+
+                                                                       ABSTRACT                                              Hello, how are you guys?
+
+
+                                           Speaker-attributed automatic speech recognition (ASR) in multi-                        Whisper Decoder
+                                           speaker environments remains a major challenge. While some
+                                           approaches achieve strong performance when fine-tuned on specific                      Whisper Encoder
+                                           domains, few systems generalize well across out-of-domain datasets.                    Transformer block
+                                           Our prior work, Diarization-Conditioned Whisper (DiCoW), lever-                                L
+                                                                                                                                        FDDT
+                                           ages speaker diarization outputs as conditioning information and,
+                                           with minimal fine-tuning, demonstrated strong multilingual and
+
+
+
+
+                                                                                                                                                                                    ....
+                                                                                                                                        MLP
+                                           multi-domain performance. In this paper, we address a key limita-
+                                           tion of DiCoW: ambiguity in Silence–Target–Non-target–Overlap
+                                                                                                                                  Transformer block                           Transformer block
+                                           (STNO) masks, where two or more fully overlapping speakers may                                 1              Cross Attention              1
+                                           have nearly identical conditioning despite differing transcriptions.                         FDDT                                        FDDT
+                                           We introduce SE-DiCoW (Self-Enrolled Diarization-Conditioned
+                                                                                                                                         PE                                          PE
+                                           Whisper), which uses diarization output to locate an enrollment
+                                                                                                                                       FDDT                                         FDDT
+                                           segment anywhere in the conversation where the target speaker is
+                                           most active. This enrollment segment is used as fixed conditioning                         Conv1D                                       Conv1D
+                                           via cross-attention at each encoder layer. We further refine DiCoW
+                                           with improved data segmentation, model initialization, and augmen-                       Input mixture                          Enrollment mixture
+
+                                           tation. Together, these advances yield substantial gains: SE-DiCoW
+                                           reduces macro-averaged tcpWER by 52.4% relative to the original
+                                           DiCoW on the EMMA MT-ASR benchmark.
+                                               Index Terms— target-speaker ASR, DiCoW, diarization condi-                  Mary     James      Michael               Mary      James       Michael
+                                           tioning, multi-speaker ASR, Whisper                                                    Mary STNO mask                            Mary          mask
+                                                                                                                                                 Silence                                 Silence
+                                                                                                                                                Target speaker                       Target speaker
+                                                                  1. INTRODUCTION                                                             Non-target speaker                    Non-target speaker
+                                                                                                                                                    Overlap                              Overlap
+
+                                           Speaker-attributed automatic speech recognition (ASR) is critical for
+                                           applications such as meetings, interviews, and other multi-party con-     Fig. 1. Overview of the SE-DiCoW model architecture. Newly in-
+                                           versations, where transcripts must capture who spoke what. Despite        troduced parameter blocks are highlighted in red.
+                                           recent advances [1, 2, 3], current single-speaker ASR models per-
+                                           form poorly in multi-talker scenarios, struggling with overlapping             To address limitations of TS-ASR approaches, we introduced
+                                           speech, spontaneous dialogue, and, importantly, failing to provide        Diarization-Conditioned Whisper (DiCoW) [14, 15, 16], a target-
+                                           speaker attribution. Over recent years, several challenges [4, 5, 6]      speaker ASR framework that conditions Whisper [1] on frame-level
+                                           have driven the development of novel solutions for these difficult        diarization masks instead of speaker embeddings. By avoiding
+                                           conditions. Modular multi-talker ASR approaches that combine di-          explicit speaker-identity modeling, DiCoW scales effectively to
+                                           arization, source separation, and ASR [7] have dominated the field,       real-world conversations with unknown speakers and demonstrates
+                                           but they are complex, often fail to generalize across domains, and are    good cross-domain performance. Notably, it outperformed several
+                                           prone to cascading errors. In contrast, simpler end-to-end strategies,    speech-augmented large language models [17] in a recent multi-
+                                           such as speaker-token conditioning [8, 9] or multi-decoder architec-      lingual challenge [18]. The diarization-conditioning paradigm has
+                                           tures [10], alleviate some of these issues but generally underperform     since been extended beyond Whisper, including its adaptation to
+                                           modular approaches.                                                       the Parakeet-TDT model [19], as well as DiCoW extensions that
+                                                Target-speaker ASR (TS-ASR) offers a middle ground by di-            explore end-to-end multi-talker modeling with serialized output
+                                           rectly conditioning ASR models on speaker identity using embed-           training [20] and inference-time scaling via speaker-agnostic activ-
+                                           dings or enrollment audio [11, 12]. While effective in controlled         ity streams [21].
+                                           settings, these methods often depend on speaker-specific representa-          Despite these successes, DiCoW has a key limitation: while the
+                                           tions [13] that are difficult to generalize, particularly when training   diarization output is converted into speaker-specific Silence–Target–
+                                           data is limited, or speaker variability is high.                          Non-target–Overlap (STNO) masks to condition the ASR model,
+in regions with fully overlapped speech, these masks can become                   nearly identical STNO conditioning. This makes it difficult for the
+ambiguous, providing nearly identical conditioning even though the                model to distinguish speakers and produce accurate transcriptions
+transcriptions for different speakers should differ. To address this,             (see Figure 2). Such ambiguity fundamentally limits the model’s
+we introduce SE-DiCoW (Self-Enrolled Diarization-Conditioned                      ability to maintain speaker-specific context in highly challenging
+Whisper), which resolves this ambiguity by automatically selecting                scenarios, including recordings with multiple simultaneous conver-
+the best available segments of the target speaker’s speech based                  sations, as expected in the CHiME-9 MCoRec Challenge5 .
+on diarization outputs and incorporating them as additional condi-                     To address this limitation, we introduce a self-enrollment mech-
+tioning examples via cross-attention. In addition, we enhance the                 anism that automatically selects the most relevant reference segment
+original DiCoW framework with improved model initialization, re-                  of the target speaker within a recording. The model scans the en-
+fined training data segmentation, and data augmentations. Combined                tire recording R to identify a segment [tstart , tend ] of fixed length6
+with self-enrollment, these advances yield a substantially stronger               that maximizes the sum of target speaker probabilities ptT , derived
+system: on the EMMA MT-ASR benchmark1 , SE-DiCoW2 reduces                         during inference from the diarization output d(s, t):
+macro-averaged tcpWER by 52.4 % over the original DiCoW3 with
+                                                                                                                                            tend
+oracle diarization, and with real diarization attains state-of-the-art                                                                      X
+performance on AMI SDM [22] and Libri2Mix [23] while remaining                                        [tstart , tend ] = arg max                      ptT .   (3)
+                                                                                                                            tstart ,tend
+comparable to domain-tuned systems on other datasets.                                                                                      t=tstart
+
+
+                                                                                         This self-enrollment segment is then incorporated as additional
+                             2. METHOD                                            conditioning via cross-attention at each encoder layer l. Let Z(l) =
+                                                                                  [zl1 , zl2 , . . . , zlT ] denote the sequence of hidden representations at
+This section reviews DiCoW and introduces our extensions. The                     layer l. The cross-attention mechanism operates as follows:
+enhanced SE-DiCoW architecture is shown in Figure 1, where the
+original DiCoW structure is also visible.                                            Z(l)              (l) (l−1)
+                                                                                      se = EncoderLayer (Zse     , STNOse )                                   (4)
+                                                                                         (l)                                (l−1)
+2.1. DiCoW: Diarization-Conditioned Whisper                                         C          = CrossAttention(Q = Z                , K = Z(l)       (l)
+                                                                                                                                            se , V = Zse )    (5)
+
+DiCoW [16] builds upon the Whisper architecture to perform target-                   Z(l)
+                                                                                      aug = MLP([Z
+                                                                                                   (l−1)
+                                                                                                         ; C(l) ]) + Z(l−1)                                   (6)
+                                                                                         (l)                    (l)
+speaker ASR by conditioning directly on frame-by-frame speaker                       Z         = EncoderLayer         (Z(l)
+                                                                                                                        aug , STNO),                          (7)
+activity probabilities, d(s, t), where s indexes speakers and t indexes
+time. This approach avoids explicit speaker identity modeling and                 where Q, K, V stand for the query, key, and value matrices used in
+enables generalization to unseen speakers.                                        cross-attention, [Z(l−1) ; C(l) ] denotes concatenation along the fea-
+    For a given target speaker sk , DiCoW constructs a Silence–                   ture dimension, and the MLP is a 2-layer feedforward network. The
+Target–Non-target–Overlap (STNO) mask from the diarization out-                   processing of the input mixture X, conditioned on its correspond-
+put to capture four frame-level speech probabilities for: target                  ing STNO mask and the self-enrollment segment Xse together with
+speaker active, non-target active, overlap of target, or silence:                 STNOse , is illustrated in the Figure 1. Newly added modules are
+                                                                                  highlighted in red. Loss is computed only on the representations of
+             S                                      S
+             Y                                      Y                             X and not on those coming from the self-enrollment segment Xse .
+     ptS =       (1 − d(s, t)),   ptT = d(sk , t)           (1 − d(s, t))         This mechanism enables the model to maintain consistent speaker-
+             s=1                                     s=1
+                                                    s̸=sk                         specific representations even when the STNO masks are ambiguous,
+                                                                                  as illustrated in Figure 2.
+    ptN = 1 − ptS − d(sk , t),          ptO = d(sk , t) − ptT .
+                 
+                                                                            (1)
+
+     Instead of directly masking the input audio, DiCoW integrates                2.3. Additional DiCoW Improvements
+STNO masks through Frame-Level Diarization-Dependent Trans-
+formations (FDDT), which modulate the internal representations of                 Beyond the self-enrollment mechanism, we introduce several ad-hoc
+each Transformer layer. Each layer is augmented with four learnable               refinements to improve system performance. The model without
+affine transformation matrices4 , (Wil , bli ), corresponding to the four         self-enrollment, released as DiCoW v3.37 , represents an upgraded
+STNO categories i ∈ {S, T , N , O}. The input to the Transformer                  variant of the original DiCoW.
+encoder block at layer l and frame t is transformed as a probabilis-                   Pre-Positional Embedding FDDT Layer: We introduce an ad-
+tic blend of corresponding transformations, weighted by the STNO                  ditional FDDT module immediately after the convolutional subsam-
+probabilities:                                                                    pling and before summing with the positional embedding, as high-
+                           X                                                      lighted in Figure 1. In contrast, the original DiCoW applies the
+                 ẑlt =             (Wil zlt + bli )pti .             (2)         first FDDT only after the sequence has been augmented with posi-
+                        i∈{S,T ,N ,O}                                             tional embeddings. This new layer uses the same STNO condition-
+                                                                                  ing mechanism as in Eq. (2). To mitigate overly aggressive suppres-
+2.2. Self-Enrolled Diarization-Conditioned Whisper                                sion, we increase the initialization diagonal scaling factor [16] from
+                                                                                  0.1 to 0.5 for the non-target and silence transformation matrices. For
+Despite DiCoW’s success, a critical limitation arises in fully over-              further details on FDDT initialization, see Section 4.4 of our prior
+lapped speech regions, where different target speakers may receive                work [16].
+  1 https://huggingface.co/spaces/BUT-FIT/EMMA_                                      5 https://www.chimechallenge.org/current/task1/
+leaderboard                                                                       index
+  2 https://huggingface.co/BUT-FIT/SE_DiCoW                                          6 SE-DiCoW operates under Whisper’s long-form sequential decoding,
+  3 https://huggingface.co/BUT-FIT/DiCoW_v1                                       processing the recording in 30 s windows.
+  4 Throughout this work, we restrict these matrices to diagonal form.               7 https://huggingface.co/BUT-FIT/DiCoW_v3_3
+                  James STNO mask                                                                             James STNO mask
+
+                               Silence                                                                                    Silence
+                           Target speaker                                                                              Target speaker
+                         Non-target speaker                                                                          Non-target speaker
+                              Overlap                                                                                    Overlap
+
+
+                 Michael STNO mask                                                                           Michael STNO mask
+
+                               Silence                                                                                    Silence
+                           Target speaker                                                                             Target speaker
+                         Non-target speaker                                                                          Non-target speaker
+                              Overlap                                                                                    Overlap
+
+
+
+
+Fig. 2. STNO ambiguity in highly overlapping speech regions. The STNO masks of James and Michael differ only at the positions highlighted
+in red, leaving a single (non-)target speaker frame for the model to exploit to track the target speaker.
+    Data Augmentations: To improve robustness against diariza-              permutation WER (tcpWER) [27] with a 5 s collar. Both the train-
+tion errors, we apply Gaussian noise ϵt ∼ N (0, 0.22 ) to STNO              ing10 and inference11 codes are publicly available.
+masks with probability 0.75, followed by re-normalization:                      We report results under two diarization conditions. First, oracle
+                                                                            diarization, which uses reference speaker activity to construct STNO
+                           max pt + ϵt , 0
+                                             
+                      t
+                    p̃ = P                                                  masks, provides an upper bound on achievable performance. Sec-
+                                     t    t
+                             i max (pi + ϵi , 0)                            ond, real diarization, where STNO masks are derived from DiariZen,
+                                                                            a Pyannote-style diarization system [28], which serves as a state-of-
+Additional augmentations include segment-wise STNO most-likely-             the-art diarization front-end. For evaluation, we include multiple do-
+class activity flips, applied to each training sample with probabil-        mains and recording conditions. On AMI, we report results on both
+ity 0.3. The recording is divided into segments with lengths sam-           the SDM (single distant microphone) and IHM-Mix (mixture of in-
+pled uniformly from [0.1, 1.0] s, and for each segment, the dominant        dividual headset microphones) settings. On LibriSpeechMix [8], we
+class is flipped independently with probability 0.1. Further, we ap-        evaluate mixtures of 1, 2, and 3 speakers. Unlike Libri2Mix/3Mix,
+ply SpecAugment jointly to the concatenated input signal and STNO           these mixtures do not contain fully overlapped speech and better
+mask [24], and add MUSAN noises [25] with probability 0.3.                  mimic real-world conversational patterns.
+     Corrected Training Data Segmentation: In prior work [16],
+30 s training segments were prepared so that each segment ended
+with an explicit end-of-segment timestamp, which differs from                                           4. RESULTS
+Whisper’s original training data. We corrected this by not enforc-
+ing an end timestamp when an utterance extends beyond the 30 s              Table 1 reports tcpWER across both real and synthetic multi-speaker
+window; such segment labels are now terminated solely with the              benchmarks. All results are obtained using the CHiME-8 text
+end-of-sequence (EOS) token.                                                normalization and follow the evaluation protocol of the EMMA
+                                                                            MT-ASR Benchmark. In addition to ASR performance, we also
+                    3. EXPERIMENTAL SETUP                                   report the diarization error rate (DER)12 of DiariZen and the cor-
+                                                                            responding mean
+                                                                                          PN speaker counting error (MSCE), computed as
+We follow the experimental protocol of the DiCoW paper, train-              MSCE = N1        r=1 |Cr − Ch |, where N is the number of recordings
+ing on a mixture of AMI [22], NOTSOFAR-18 [6], and Libri2Mix/               in the dataset, Cr is the reference number of speakers, and Ch is the
+3Mix [23]. In addition, we synthesize extra training mixtures from          number of speakers inferred by the diarization system.
+LibriSpeech [26] by randomly overlapping up to three segments with               We first evaluate oracle diarization to set upper bounds. While
+partial overlap ratios sampled uniformly in the range [0.8, 1.0]. For       competitive, baseline DiCoW falters in heavy overlap—most no-
+the LibriSpeech-based data, we construct on-the-fly enrollment mix-         tably in Libri3Mix-both, where three LibriSpeech recordings are
+tures Xse by mixing three segments: one from the target speaker             mixed without temporal offsets, creating a scenario challenging even
+(not used in the input mixture) and two from other speakers. The            for humans.
+target speaker segment is overlapped with the others with an over-               Corrected training data segmentation yields consistent improve-
+lap ratio sampled uniformly from [0.3, 1.0], which can result in fully      ments, particularly on AMI and NOTSOFAR-1, where long-form
+overlapped signals. This overlap distribution mimics conditions ob-         sequential decoding is employed. Refinements to model initializa-
+served in real datasets such as AMI or NOTSOFAR-1.                          tion further reduce error rates, and data augmentation provides addi-
+     All models use Whisper-large-v3-turbo9 as the backbone, fine-          tional gains. Consequently, DiCoW v3.3 shows further reductions in
+tuned with a learning rate of 2 × 10−6 , batch size of 96, 2k warm-         tcpWER across all evaluated benchmarks.
+up steps, and 40k total training steps under a cosine decay sched-               SE-DiCoW outperforms all other variants, achieving the lowest
+ule. Performance is measured using time-constrained minimum-
+                                                                              10 https://github.com/BUTSpeechFIT/TS-ASR-Whisper
+   8 We use version 240825.1, a subset of the original challenge dataset.     11 https://github.com/BUTSpeechFIT/DiCoW
+   9 https://huggingface.co/openai/                                           12 Reported DER is computed using segment-level annotations, with a
+whisper-large-v3-turbo                                                      0.25 s collar applied to mitigate errors introduced by imprecise labels.
+Table 1. tcpWER (%) (5 s collar) on real and synthetic datasets using oracle and DiariZen diarization. SE-DiCoW consistently yields the
+lowest error rates, especially in high-overlap conditions. Dark grey indicates degradation caused by DiariZen’s limit of two concurrent
+speakers. (∗ ) Denotes models trained on the original NOTSOFAR-1 dataset, which is a superset of the currently public release (containing
+the restricted Dev-set-2 and using Dev-set-1 for training).
+                                    NOTSOFAR-1                AMI                  LibriSpeechMix           Libri2Mix          Libri3Mix
+                                     Small-SDM         SDM     IHM-Mix         1          2       3        Both Clean        Both     Clean
+                                                                                   oracle diarization
+           ∗
+   DiCoW                                  19.6         17.5          13.7     1.8        6.1      14.6     15.9     6.9      49.1      39.5
+   + flexible data seg.                   17.6         16.0          12.5     1.9        3.3      7.1      14.0     6.6      45.2      35.9
+   + new model init..                     16.6         15.4          12.8     1.8        3.5      7.1      10.4     4.0      39.6      29.1
+   + augmentations [DiCoW v3.3]           16.0         14.5          11.0     1.7        2.1      3.3       9.7     3.8      27.7      16.0
+   SE-DiCoW                               15.8         14.3          11.0     1.7        2.1      2.9       7.7     2.8      19.9       9.7
+                                                                                DiariZen diarization
+   DER [0.25 s collar]                    12.6         10.4          21.9     12.2     13.2     21.7       9.1     12.9      27.6      29.6
+   MSCE                                   0.37         0.38          0.69      0.0     0.01     0.67       0.0      0.0      0.99      0.94
+   DiCoW∗                                29.8          21.4      17.0      6.4      17.9     32.5     21.6     16.1     52.4      47.1
+   DiCoW v3.3                            26.6          18.6      15.2      1.8       3.1     21.7      9.7      3.5     38.6      31.6
+   SE-DiCoW                              26.1          18.5      15.3      1.8       3.0     21.1      8.7      3.4     35.6      29.3
+   SOTA (as of September 2025)         23.6∗ [7]     21.2 [29] 14.9 [29] 2.2 [19] 2.8 [19] 5.0 [19] 9.2 [30] 3.6 [30] 28.1 [30] 16.5 [30]
+
+                                                                            error rate of 9.61%. This appears to be the best scenario because
+Table 2. Analysis of self-enrollment mixture composition on                 the model can utilize context to learn what the target speaker sounds
+Libri3Mix Clean test set. tcpWER (%) is reported for different num-         like when slightly overlapped. Notable degradation is observed only
+bers of speakers in the enrollment segment and varying overlap ratios       when the segment is fully overlapped with too many speakers: while
+with the target speaker.                                                    performance remains stable at 9.87% with 3 speakers, it degrades
+                                Overlap Ratio w/ Target Speaker             to 12.2% and 12.4% with 4 and 5 speakers, respectively. Neverthe-
+    Enrollment Composition
+                                0% 25% 50% 75% 100%                         less, SE-DiCoW still significantly outperforms the baseline DiCoW.
+    Target speaker only        9.67   –   –    –               –            These results highlight SE-DiCoW’s practicality: even when clean
+    Target + 1 interferer        –  9.66 9.68 9.66            9.67          segments are unavailable, the self-enrollment mechanism naturally
+    Target + 2 interferers       –  9.61 9.72 9.73            9.87          selects regions with a high proportion of frames having large ptT val-
+                                                                            ues, thereby favoring cleaner references while preserving robustness
+tcpWER across all benchmarks. On Libri3Mix-clean, SE-DiCoW                  in more challenging cases.
+reduces error by more than 75% relative to the original DiCoW. Cru-
+cially, these improvements are not limited to fully overlapped syn-                                     5. CONCLUSION
+thetic data; absolute tcpWER reductions of 0.2 are also observed
+on NOTSOFAR-1 and AMI-SDM. These results demonstrate that                   We introduced SE-DiCoW (Self-Enrolled Diarization-Conditioned
+self-enrollment effectively resolves STNO ambiguity in overlapped           Whisper), which addresses a key limitation of the original DiCoW:
+regions and, combined with improved initialization, segmentation,           ambiguity in STNO conditioning during fully overlapped speech. By
+and augmentation, produces a state-of-the-art system for TS-ASR.            automatically selecting target-speaker reference segments and incor-
+     When moving from oracle to real diarization with DiariZen,             porating them via cross-attention, SE-DiCoW effectively resolves
+performance degrades noticeably across datasets. Nevertheless,              speaker disambiguation when different speakers receive nearly iden-
+SE-DiCoW remains comparable to state-of-the-art approaches, each            tical conditioning. Comprehensive evaluation shows substantial
+fine-tuned for a specific domain and typically evaluated using WER          gains across the diverse datasets of the EMMA MT-ASR bench-
+or cpWER—both of which represent lower bounds on tcpWER.                    mark. SE-DiCoW reduces macro-average tcpWER by 52.4% over
+The degradation is particularly pronounced on datasets with more            DiCoW, with over 75% relative improvement on Libri3Mix clean
+than two simultaneously overlapping speakers, reflecting a limita-          and consistent gains on real conversational data. Enrollment analysis
+tion of the DiariZen [28] system, which models a powerset of 11             further demonstrates robustness to imperfect reference enrollment
+classes with at most two active speakers at a time [31]. This issue is      segments, underscoring its practicality in real-world settings. In
+most evident in Libri3Mix, where the mean speaker counting error            addition to self-enrollment, improvements in initialization, data
+indicates that one speaker is consistently missing.                         segmentation, and augmentation contribute to overall effectiveness.
+                                                                            The resulting framework achieves performance on par with the best
+4.1. Analysis of Self-Enrollment Mixture Composition                        domain-tuned systems reported in the literature, while preserving
+In Table 1, SE-DiCoW was evaluated with enrollment overlap ratios           DiCoW’s strong cross-domain generalization. Future work will
+sampled from U [0.3, 1.0], reflecting real conversational conditions.       focus on jointly fine-tuning diarization and TS-ASR within a uni-
+To analyze the effect of enrollment composition, we performed a             fied framework, aiming to mitigate the degradation observed with
+controlled study on Libri3Mix clean by varying (1) the number of            inferred diarization (Table 1).
+concurrent speakers and (2) the overlap ratio with the target speaker.
+    Table 2 shows SE-DiCoW works best with 3 speakers (Target
++ 2 interferers) and minimal overlap (25%), achieving the lowest
+                  6. ACKNOWLEDGEMENTS                                    [14] A. Polok et al., “BUT/JHU system description for CHiME-8
+                                                                              NOTSOFAR-1 challenge,” in 8th International Workshop on
+This work, done at JSALT 2025, was partially supported by Min-                Speech Processing in Everyday Environments (CHiME 2024),
+istry of Education, Youth and Sports of the Czech Republic (MoE)              2024, pp. 18–22.
+through the OP JAK project “Linguistics, Artificial Intelligence         [15] A. Polok et al., “Target speaker ASR with Whisper,” in 2025
+and Language and Speech Technologies: from Research to Appli-                 IEEE International Conference on Acoustics, Speech and Sig-
+cations” (ID:CZ.02.01.01/00/23 020/0008518), Brno Ph.D. Talent                nal Processing (ICASSP), 2025, pp. 1–5.
+Scholarship Programme, and by Johns Hopkins University via cor-
+porate gifts. Computing on IT4I supercomputer was supported by           [16] A. Polok et al., “DiCoW: Diarization-conditioned Whisper
+MoE through the e-INFRA CZ (ID:90254).                                        for target speaker automatic speech recognition,” Computer
+                                                                              Speech & Language, vol. 95, pp. 101841, 2026.
+                        7. REFERENCES                                    [17] Z. Chen et al., “SALM: Speech-augmented language model
+                                                                              with in-context learning for speech recognition and transla-
+ [1] A. Radford et al., “Robust speech recognition via large-scale            tion,” in ICASSP 2024 - 2024 IEEE International Conference
+     weak supervision,” in International conference on machine                on Acoustics, Speech and Signal Processing (ICASSP), 2024,
+     learning. PMLR, 2023, pp. 28492–28518.                                   pp. 13521–13525.
+ [2] Y. Peng et al., “Reproducing Whisper-style training using an        [18] A. Polok et al., “BUT system for the MLC-SLM challenge,”
+     open-source toolkit and publicly available data,” in 2023 IEEE           arXiv:2506.13414, 2025.
+     Automatic Speech Recognition and Understanding Workshop
+     (ASRU), 2023, pp. 1–8.                                              [19] W. Wang et al., “Speaker targeting via self-speaker adaptation
+                                                                              for multi-talker ASR,” in Interspeech 2025, 2025, pp. 5498–
+ [3] K. C. Puvvada et al., “Less is more: Accurate speech recog-              5502.
+     nition & translation without web-scale data,” in Interspeech
+     2024, 2024, pp. 3964–3968.                                          [20] M. Kocour et al.,           “Adapting diarization-conditioned
+                                                                              Whisper for end-to-end multi-talker speech recognition,”
+ [4] S. Cornell et al., “The CHiME-7 DASR challenge: Distant
+                                                                              arXiv:2510.03723, 2025.
+     meeting transcription with multiple devices in diverse scenar-
+     ios,” in 7th International Workshop on Speech Processing in         [21] X. He et al., “Scaling multi-talker ASR with speaker-agnostic
+     Everyday Environments (CHiME 2023), 2023, pp. 1–6.                       activity streams,” arXiv:2510.03630, 2025.
+ [5] S. Cornell et al., “The CHiME-8 DASR challenge for general-         [22] I. Mccowan et al., “The AMI meeting corpus,” Int’l. Conf. on
+     izable and array agnostic distant automatic speech recognition           Methods and Techniques in Behavioral Research, 01 2005.
+     and diarization,” in 8th International Workshop on Speech Pro-      [23] J. Cosentino et al., “LibriMix: An open-source dataset for
+     cessing in Everyday Environments (CHiME 2024), 2024, pp.                 generalizable speech separation,” arXiv: Audio and Speech
+     1–6.                                                                     Processing, 2020.
+ [6] A. Vinnikov et al., “NOTSOFAR-1 challenge: New datasets,            [24] D. S. Park et al., “SpecAugment: A simple data augmenta-
+     baseline, and tasks for distant meeting transcription,” in Inter-        tion method for automatic speech recognition,” in Interspeech
+     speech 2024, 2024, pp. 5003–5007.                                        2019. Sept. 2019, pp. 2613–2617, ISCA.
+ [7] S. Niu et al., “The USTC-NERCSLIP systems for the CHiME-            [25] D. Snyder, G. Chen, D. Povey,              “MUSAN: A mu-
+     8 NOTSOFAR-1 challenge,” in 8th International Workshop on                sic, speech, and noise corpus,” arXiv:1510.08484, 2015,
+     Speech Processing in Everyday Environments (CHiME 2024),                 arXiv:1510.08484v1.
+     2024, pp. 31–36.
+                                                                         [26] V. Panayotov et al., “Librispeech: An ASR corpus based on
+ [8] N. Kanda et al., “Serialized output training for end-to-end over-        public domain audio books,” in 2015 IEEE International Con-
+     lapped speech recognition,” in Interspeech 2020, 2020, pp.               ference on Acoustics, Speech and Signal Processing (ICASSP),
+     2797–2801.                                                               2015, pp. 5206–5210.
+ [9] S. Cornell et al., “One model to rule them all? Towards end-        [27] T. v. Neumann et al., “MeetEval: A toolkit for computation
+     to-end joint speaker diarization and speech recognition,” in             of word error rates for meeting transcription systems,” in Pro-
+     2024 IEEE International Conference on Acoustics, Speech and              ceedings of the 7th International Workshop on Speech Process-
+     Signal Processing (ICASSP). IEEE, 2024, pp. 11856–11860.                 ing in Everyday Environments (CHiME 2023), 2023, pp. 27–
+[10] D. Yu, X. Chang, Y. Qian, “Recognizing multi-talker speech               32.
+     with permutation invariant training,” in Interspeech 2017,          [28] J. Han et al., “Fine-tune before structured pruning: Towards
+     2017, pp. 2456–2460.                                                     compact and accurate self-supervised models for speaker di-
+[11] N. Kanda et al., “Auxiliary interference speaker loss for target-        arization,” in Interspeech 2025, 2025, pp. 1583–1587.
+     speaker speech recognition,” in Interspeech 2019, 2019, pp.
+                                                                         [29] N. Kanda et al., “Large-scale pre-training of end-to-end multi-
+     236–240.
+                                                                              talker ASR for meeting transcription with single distant micro-
+[12] H. Ma et al., “Extending Whisper with prompt tuning to                   phone,” in Interspeech 2021, 2021, pp. 3430–3434.
+     target-speaker ASR,” in 2024 IEEE International Conference
+                                                                         [30] H. Shi et al.,       “Serialized output prompting for large
+     on Acoustics, Speech and Signal Processing (ICASSP). IEEE,
+                                                                              language model-based multi-talker speech recognition,”
+     2024, pp. 12516–12520.
+                                                                              arXiv:2509.04488, 2025.
+[13] Z. Huang et al., “Adapting self-supervised models to multi-
+                                                                         [31] A. Plaquet, H. Bredin, “Powerset multi-class cross entropy loss
+     talker speech recognition using speaker embeddings,” in 2023
+                                                                              for neural speaker diarization,” in Interspeech 2023, 2023, pp.
+     IEEE International Conference on Acoustics, Speech and Sig-
+                                                                              3222–3226.
+     nal Processing (ICASSP), 2023, pp. 1–5.
+

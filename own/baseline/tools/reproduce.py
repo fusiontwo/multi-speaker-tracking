@@ -48,12 +48,58 @@ def gpu(command, folder, done):
 
 
 DIARIZEN_DONE = "grep -q 'OVERALL' {d}/dscore.txt 2>/dev/null"
+# The measurement of record of the approved DiariZen scope is the release batch 32 (recipes/remediation_diarizen_batch32.sh:
+# config.toml, no --diarizen-batch, both GPU leases, expandable_segments allocator), folders <model>[-independent]-b32-<corpus>.
+DIARIZEN_B32 = ('sdm', 'alimeeting', 'nsf', 'msdwild', 'voxconverse')
+
+
+def gpu2(command, folder, done):
+    """gpu() for a runner that holds both GPU leases (DiariZen batch 32 needs the GPU alone)."""
+    return f'if {done.format(d=folder)}; then {command}; else flock {r}/large-gpu.lock flock {r}/dicow-second-gpu.lock {command}; fi'
 COMMUNITY_DONE = 'test -f {d}/score.json'
+# DiCoW (user directive 2026-11-28 §9 DiCoW; PROTOCOL.md 2026-11-29): the UNTOUCHED official tree in the pinned torch 2.7.0
+# installations a (env/dicow-official-torch270, src/ts-asr-pristine-4f100c039dd1) and b (env/dicow-official-torch270-b, its own
+# copy) is the baseline path. Per approved condition and installation, as recipes/dicow_official_queue_20261129*.sh ran them:
+# the official DiariZen segment driver (DiariZen-segment conditions; utils/diarizen_diar.py in the installation's DiariZen
+# environment), the whole-condition decode in ONE src/main.py process, and the release's 8-process launcher check (PROTOCOL.md
+# 00:08 / 17:18). A step whose passed record was written by the current version of its tool, on an unchanged cut set (for a
+# DiariZen-segment decode or launcher check: the cut set of the installation's current driver record), is not repeated; every
+# other step runs and takes both GPU leases itself. The modified-tree worker comes first: its scored first-installation folders
+# (history, never a measurement) give each condition's roster, which tools/dicow_official_full.py checks the official manifest
+# against; with every item finished it only verifies them.
+DICOW_APPROVED = [('ami-sdm', 'oracle'), ('ami-sdm', 'diar'), ('ami-ihm', 'oracle'), ('ami-ihm', 'diar'),
+                  ('lsmix-1', 'oracle'), ('lsmix-1', 'diar'), ('lsmix-2', 'oracle'), ('lsmix-2', 'diar')]
+def dicow_done(record, tool, driver=None):
+    return f'python3 tools/dicow_step_done.py {record} {tool}' + (f' {driver}' if driver else '')
 
 
-def diarizen(installation):
+def dicow_official(i):
+    s, out = ('-b' if i == 'b' else ''), []
+    for split, kind in DICOW_APPROVED:
+        run = f"dicow-{split}-{'oracle-ctc-native' if kind == 'oracle' else 'diar-direct-ctc-native'}"
+        record = lambda label: f'evidence/inputs/{label}{s}-{run}.json'
+        driver = record('dicow-official-diarizen-driver') if kind == 'diar' else None
+        if driver:
+            out.append(f"{dicow_done(driver, 'tools/dicow_official_diar.py')} || python3 -u tools/dicow_official_diar.py {run} --installation {i}")
+        out.append(f"{dicow_done(record('dicow-official-full'), 'tools/dicow_official_full.py', driver)} || "
+                   f"python3 -u tools/dicow_official_full.py {run} --installation {i}")
+        out.append(f"{dicow_done(record('dicow-launcher-batch'), 'tools/dicow_launcher_batch.py', driver)} || "
+                   f"python3 -u tools/dicow_launcher_batch.py {run} --installation {i}")
+    return out
+
+
+def diarizen(installation, approved_only=False):
     out = []
     for corpus, first, second in DIARIZEN:
+        if corpus in DIARIZEN_B32:
+            for model in ('diarizen', 'diarizen-v2'):
+                env, name = (('diarizen-gpu', f'{model}-b32-{corpus}') if installation == 'A' else
+                             ('diarizen-independent', f'{model}-independent-b32-{corpus}'))
+                out.append(gpu2(f'env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True {E(env)} recipes/ami.py {model} {corpus} '
+                                f'{r}/outputs/{name} --resume', f'{r}/outputs/{name}', DIARIZEN_DONE))
+            continue
+        if approved_only:  # AISHELL-4 and RAMC are withdrawn from the approved scope; their batch-4 runs stay the record
+            continue
         for model in ('diarizen', 'diarizen-v2'):
             if installation == 'A':
                 name = first if model == 'diarizen' and first else f'{model}-{corpus}'
@@ -84,11 +130,14 @@ MODELS = {
     'diarizen': dict(source='diarizen', checkpoint='diarizen', envs=('diarizen-gpu', 'diarizen-independent'),
                      A=diarizen('A'), B=diarizen('B'), score=[]),
     'dicow': dict(
-        source='ts-asr', checkpoint='dicow', envs=('dicow-paper', 'dicow-independent'),
+        source='ts-asr', checkpoint='dicow', envs=('dicow-official-torch270', 'dicow-official-torch270-b'),
         A=[f'env DICOW_CUDA_MEMORY_FRACTION=0.4 DICOW_GROUP_SIZE=256 DICOW_SESSION_GROUP_SIZE=16 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 '
-           f'DICOW_GPU_LOCK={r}/large-gpu.lock python3 -u tools/night_dicow_worker.py {DICOW}'],
-        B=[], score=[],
-        note='one worker runs both installations: the independent run of a condition starts only after its first result is inside tolerance'),
+           f"DICOW_GPU_LOCK={r}/large-gpu.lock python3 -u tools/night_dicow_worker.py {' '.join(f'{s}:{k}' for s, k in DICOW_APPROVED)}"]
+          + dicow_official('a'),
+        B=dicow_official('b'), score=[],
+        note=('the official tree in installations a and b is the measurement (tools/dicow_official_full.py); the modified-tree worker '
+              'only supplies the scored rosters (history). The other registered conditions (outside the approved scope) have only '
+              f'modified-tree history: python3 -u tools/night_dicow_worker.py {DICOW}')),
     'nemotron': dict(
         source='nemotron', checkpoint='nemotron', envs=('nemotron-official-cu13', 'nemotron-official-cu12'),
         A=[f'env HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 python3 -u tools/night_nemo_official.py first {NEMO}'],
@@ -116,15 +165,33 @@ MODELS = {
            for c, n, x in (('rsl_dev', 'phase-rsl-dev-fractional', ''), ('rsl', 'phase-rsl-fractional', ''), ('locata', 'phase-locata-tracked', ' --tracked-microphones'))],
         score=[], note='the evaluated recording lists and speech-frame rule are undocumented; scores stay unverified'),
 }
+# The code and registers that decide a verdict are part of every frozen model (audit/machinery/FINDINGS.md M7).
+VERDICT_CODE = {'tools/results.py', 'tools/status_levels.py', 'tools/master_evaluation.py', 'tools/publish_protocol_audit.py',
+                'tools/diarization_score_files.py', 'tools/acceptance_test.py', 'tools/dicow_official_checks.py', 'tools/dixtral_asr_runs.py',
+                'recipes/dicow_batch_checkpoints.py', 'recipes/dicow_cached_eval.py', 'research_baseline/approved_scope.json',
+                'research_baseline/post_hoc_decisions.json'}
 # BASELINE READY models (research_baseline/BASELINE_CARDS.md) and the part of their commands that is the card's setting.
-READY = {
+SETTINGS = {  # each model's card setting; which of them is READY is computed below, never written here
     'community': {},
     'lseend': {},
     'dixtral': dict(A=[MODELS['dixtral']['A'][0], 'python3 -u tools/run_dixtral_asr.py --pinned-runtime lsmix-1 lsmix-2 lsmix-3'],
                     B=[MODELS['dixtral']['B'][0], 'python3 -u tools/night_dixtral_b.py lsmix-1 lsmix-2 lsmix-3']),
-    'dicow': dict(A=[MODELS['dicow']['A'][0].replace(DICOW, 'ami-sdm:oracle ami-sdm:diar ami-ihm:oracle ami-ihm:diar lsmix-1:oracle lsmix-1:diar lsmix-2:oracle lsmix-2:diar')]),
-    'diarizen': {},  # s80-md and s80-md-v2, every corpus of the release
+    'dicow': {},  # MODELS['dicow'] is already the approved scope (DICOW_APPROVED)
+    'diarizen': dict(A=diarizen('A', approved_only=True), B=diarizen('B', approved_only=True)),  # s80-md and s80-md-v2, approved scope, batch 32
 }
+# Readiness is computed (independent audit M8, re-audit 2026-11-29): tools/status_levels.py from the master table, the approved
+# scope and audit/REAUDIT.json. Only computed-READY models are reused, fresh-sampled and frozen.
+subprocess.run([sys.executable, str(base/'tools/status_levels.py')], check=True, stdout=subprocess.DEVNULL)
+import csv as _csv
+with (base/'evidence/status-levels-by-model.csv').open() as _stream:
+    _computed = {r['model'] for r in _csv.DictReader(_stream) if r['baseline_ready'] == 'True'}
+READY = {m: s for m, s in SETTINGS.items() if m in _computed}
+def REUSE_TOOLS():
+    """SHA-256 of the tools a reuse verification runs; recorded on the first line of its log."""
+    import hashlib
+    return {f: hashlib.sha256((base/f).read_bytes()).hexdigest() for f in sorted({'tools/reproduce.py', *VERDICT_CODE}) if (base/f).is_file()}
+
+
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument('model', choices=MODELS, nargs='?')
 parser.add_argument('--baselines', action='store_true')
@@ -140,13 +207,16 @@ SCOPE = {
     'community': dict(datasets=None, checkpoints=['hub:community'], reference_envs=[]),
     'lseend': dict(datasets=['AMI eval', 'AMI dev', 'AMI test'], checkpoints=['direct:lseend/ami.ckpt'], reference_envs=[]),
     'dixtral': dict(datasets=['LibriSpeechMix'], checkpoints=['hub:dixtral'], reference_envs=[]),
-    'dicow': dict(datasets=['AMI SDM', 'AMI IHM-mix', 'LibriSpeechMix 1', 'LibriSpeechMix 2'], checkpoints=['hub:dicow'],
-                  reference_envs=['dicow-official-torch270']),
+    'dicow': dict(datasets=['AMI SDM', 'AMI IHM-mix', 'LibriSpeechMix 1', 'LibriSpeechMix 2'],
+                  checkpoints=['hub:dicow', 'hub:diarizen', 'hub:embedding'],  # the segment driver runs DiariZen s80-md (and its embedding)
+                  reference_envs=['diarizen-gpu', 'diarizen-independent', 'dicow-paper', 'dicow-independent']),  # driver; roster (history)
     'diarizen': dict(datasets=None, checkpoints=['hub:diarizen', 'hub:diarizen-v2', 'hub:embedding'],
                      reference_envs=['diarizen-official-torch211']),
 }
-HELPERS = {'dicow': ['recipes/dicow_batches.py', 'recipes/dicow_paper.sh', 'tools/repeat_dicow.py', 'tools/dicow_runs.py'],
-           'diarizen': ['recipes/scheduled_gpu.py'], 'dixtral': ['tools/dixtral_qa_native.py'], 'community': [], 'lseend': ['patches/lseend-real-checkpoint.patch']}
+HELPERS = {'dicow': ['recipes/dicow_batches.py', 'recipes/dicow_paper.sh', 'tools/repeat_dicow.py', 'tools/dicow_runs.py', 'tools/run_dicow_primary.py',
+                     'tools/dicow_official_tree_check.py', 'tools/native_speaker_batches.py', 'tools/dicow_condition_status.py',
+                     'locks/dicow-diarizen-driver-overlay-sitecustomize.py'],
+           'diarizen': ['recipes/scheduled_gpu.py', 'recipes/remediation_diarizen_batch32.sh'], 'dixtral': ['tools/dixtral_qa_native.py'], 'community': [], 'lseend': ['patches/lseend-real-checkpoint.patch']}
 if args.freeze:
     import csv, hashlib, re, time
     sha = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -154,11 +224,17 @@ if args.freeze:
     rows = list(csv.DictReader((base/'master_evaluation.csv').open()))
     out = dict(frozen_at=time.strftime('%Y-%m-%d %H:%M:%S %Z'), git_head=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=base, text=True).strip(),
                runner=dict(path='tools/reproduce.py', sha256=sha(__file__), command='python3 tools/reproduce.py --baselines'), baselines={})
+    sys.path.insert(0, str(base/'tools'))
+    import status_levels  # readiness is computed, never written by hand (audit remediation 2026-11-28)
+    by_condition = {}
+    for row in rows:
+        by_condition.setdefault(row['condition_id'], []).append(row)
     for model, setting in READY.items():
         spec = dict(MODELS[model], **setting)
         scope = SCOPE[model]
+        ready, basis = status_levels.readiness(model, by_condition)
         commands = spec['A'] + spec.get('B', []) + spec['score']
-        scripts = sorted({m for c in commands for m in re.findall(r'(?:tools|recipes)/[\w.-]+\.(?:py|sh)', c)} | set(HELPERS[model]) | {'tools/results.py', 'tools/status_levels.py'})
+        scripts = sorted({m for c in commands for m in re.findall(r'(?:tools|recipes)/[\w.-]+\.(?:py|sh)', c)} | set(HELPERS[model]) | VERDICT_CODE)
         envs = [Path(e).parent.name if e.startswith('/') else e for e in spec['envs']] + scope['reference_envs']
         checkpoints = {}
         for key in scope['checkpoints']:
@@ -173,12 +249,20 @@ if args.freeze:
         for c in by_id.values():
             c['status'] = 'PASS' if {m['status'] for m in c['metrics'].values()} == {'PASS'} else sorted({m['status'] for m in c['metrics'].values()})[0]
         provisional = []
-        if model == 'dicow':
-            sys.path.insert(0, str(base/'tools'))
-            from dicow_official_checks import check_result
+        if model == 'dicow':  # the official tree is the measurement: a PASS must be backed by its official records a and b
+            # (tools/publish_protocol_audit.dicow_official_pair puts them into the row's evidence_path); the sample-level identity
+            # checks of the modified trees (tools/dicow_official_checks.py) are history and no longer decide anything
             for cid, cond in by_id.items():
-                cond['direct_official_check'] = check_result(cond['dataset'], cond['condition'])
-                if cond['status'] == 'PASS' and cond['direct_official_check']['identical'] is not True:
+                listed = [p for r in conditions if r['condition_id'] == cid for p in json.loads(r['evidence_path'] or '[]')]
+                # the run, from its official installation-a record (the evidence lists the official attempts first)
+                run = next((Path(x).name[len('dicow-official-full-'):-len('.json')] for x in listed if Path(x).name.startswith('dicow-official-full-')
+                            and not Path(x).name.startswith('dicow-official-full-b-')), None)
+                # every official record and per-session table the PASS rests on, bound by SHA-256 (re-audit DC-M3)
+                cond['official_run'] = run
+                cond['official_records'] = {p: sha(base/p) for p in sorted({p for p in listed if Path(p).name.startswith((
+                    'dicow-official-full-', 'dicow-official-tree-condition-', 'dicow-official-diarizen-driver', 'dicow-launcher-batch'))
+                    or Path(p).name == 'all_session_wer.csv'}) if (base/p).is_file()}
+                if cond['status'] == 'PASS' and not {f'evidence/inputs/dicow-official-full{s}-{run}.json' for s in ('', '-b')} <= set(cond['official_records']):
                     provisional.append(cid)
         out['baselines'][model] = dict(
             provisional_until_direct_check=sorted(provisional),
@@ -187,11 +271,20 @@ if args.freeze:
             scripts={s: sha(base/s) for s in scripts if (base/s).is_file()}, commands=commands,
             conditions=by_id, strict_pass=sorted(k for k, c in by_id.items() if c['status'] == 'PASS'),
             not_passing=sorted(k for k, c in by_id.items() if c['status'] != 'PASS'),
-            card='research_baseline/BASELINE_CARDS.md', note=spec.get('note'))
+            card='research_baseline/BASELINE_CARDS.md', note=spec.get('note'), ready=ready, readiness_basis=basis)
+    # EVERY evidence file written by the current version of its tool is listed, not only the newest one: a failed check followed
+    # by a passing retry with the same code must stay visible, and tools/acceptance_test.py fails on any listed failure
+    # (verifier re-audit 2026-11-28 23:18). Files written by older tool versions are stale and are not listed.
+    fresh_tool = sha(base/'tools/fresh_sample_check.py')
+    # ... and that concerns a frozen (READY) model: a check of a model not yet READY belongs to that model's later approval
+    current = lambda f: (json.loads(f.read_bytes()).get('tool_sha256') == fresh_tool
+                         and bool(set(json.loads(f.read_bytes()).get('models', {})) & set(out['baselines'])))
+    reuse_tools = json.dumps(REUSE_TOOLS(), sort_keys=True)
+    bound = lambda f: f.read_text(errors='replace').split('\n', 1)[0] == f'# tools {reuse_tools}'
     out['verification'] = dict(
-        fresh_sample={str(f.relative_to(base)): sha(f) for f in sorted((base/'evidence/inputs').glob('fresh-sample-check-*.json'))},
-        fresh_sample_tool=dict(path='tools/fresh_sample_check.py', sha256=sha(base/'tools/fresh_sample_check.py')),
-        reuse={str(f.relative_to(base)): sha(f) for f in sorted((base/'evidence/inputs').glob('reproduce-baselines-reuse-*.log'))},
+        fresh_sample={str(f.relative_to(base)): sha(f) for f in sorted((base/'evidence/inputs').glob('fresh-sample-check-*.json')) if current(f)},
+        fresh_sample_tool=dict(path='tools/fresh_sample_check.py', sha256=fresh_tool),
+        reuse={str(f.relative_to(base)): sha(f) for f in sorted((base/'evidence/inputs').glob('reproduce-baselines-reuse-*.log')) if bound(f)},
         restored_inputs={str(f.relative_to(base)): sha(f) for f in sorted((base/'evidence/inputs').glob('restore-repeatable-mono-*.json'))})
     target = base/'research_baseline/BASELINES_FROZEN.json'
     target.write_text(json.dumps(out, indent=1, sort_keys=True)+'\n')
@@ -203,14 +296,32 @@ if args.baselines and args.fresh_sample:
     print('$', ' '.join(command), flush=True)
     raise SystemExit(0 if args.dry_run else subprocess.run(command, cwd=base).returncode)
 if args.baselines:
+    # The reuse verification writes its own evidence log: first line '# tools {...}' (SHA-256 of the tools it runs, so that a log
+    # of older code is recognisably stale), then every command's output, a 'failed (N): ...' line at the first failure, and
+    # 'EXIT <code>' as the last line (audit/machinery/FINDINGS.md M6, verifier re-audit 2026-11-28 23:18).
     assert args.model is None, '--baselines takes no model'
-    for model, setting in READY.items():
-        flags = ['--installation', args.installation] + (['--dry-run'] if args.dry_run else []) + (['--setting'] if setting else [])
-        print('#', model, flush=True)
-        subprocess.run([sys.executable, __file__, model, *flags], check=True)
-    raise SystemExit(0)
+    import time
+    log_path = base/'evidence/inputs'/f"reproduce-baselines-reuse-{time.strftime('%Y%m%d-%H%M')}.log"
+    code = 0
+    with (open(os.devnull, 'w') if args.dry_run else log_path.open('x')) as log:
+        log.write(f'# tools {json.dumps(REUSE_TOOLS(), sort_keys=True)}\n')
+        for model, setting in READY.items():
+            flags = ['--installation', args.installation] + (['--dry-run'] if args.dry_run else []) + (['--setting'] if setting else [])
+            print('#', model, flush=True)
+            log.write(f'# {model}\n')
+            log.flush()
+            done = subprocess.run([sys.executable, __file__, model, *flags], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            sys.stdout.write(done.stdout)
+            log.write(done.stdout)
+            if done.returncode:
+                code = done.returncode
+                log.write(f'failed ({code}): {model}\n')
+                break
+        log.write(f'EXIT {code}\n')
+    print('wrote', log_path if not args.dry_run else '(dry run, no log)', 'EXIT', code)
+    raise SystemExit(code)
 assert args.model, 'MODEL or --baselines'
-spec = dict(MODELS[args.model], **READY[args.model]) if args.setting else MODELS[args.model]
+spec = dict(MODELS[args.model], **SETTINGS[args.model]) if args.setting else MODELS[args.model]
 if args.show or args.dry_run:
     sources = json.loads((base/'locks/sources.json').read_bytes())
     hub = json.loads((base/'locks/hub.json').read_bytes())

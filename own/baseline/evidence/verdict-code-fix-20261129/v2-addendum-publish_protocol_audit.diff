@@ -1,0 +1,46 @@
+--- a/publish_protocol_audit.py	2026-11-29 23:03:22.099888459 +0900
++++ b/publish_protocol_audit.py	2026-11-29 23:03:22.110460230 +0900
+@@ -206,11 +206,16 @@
+     two whole-condition official records (installations a and b of the untouched tree, tools/dicow_official_full.py); the
+     modified-tree paired records (evidence/inputs/dicow-ami-*-native-paired.json) are history and never back a PASS. Raises
+     AssertionError for a run other than the row's, a missing A or B record, another checkpoint, an incomplete evaluation, a
+-    record written by an older tool version or bound to changed evidence, or a score other than the row's."""
++    record written by an older tool version or bound to changed evidence, or a score other than the row's. Used for every DiCoW
++    PASS, AMI and LibriSpeechMix alike; the recording count is the scored run's own (score.json), as in results.audit_resolved."""
+     run=row['evidence']
+     assert run and row['independent']=='dicow-official-full-b-'+run, f'not the official-tree pair of its run: {run}'
+     assert ck==row['checkpoint']==hub['dicow']['revision'], f'checkpoint {ck} is not the frozen DiCoW revision'
+     tool=file_hash('tools/dicow_official_full.py')
++    scored=base/'.artifacts/outputs'/run/'score.json'
++    assert scored.is_file(), f'no scored roster for {run}'
++    count=read(scored).get('recordings',read(scored).get('cuts'))
++    assert type(count) is int and count>0, f'{run}: no recording count in score.json'
+     files,records=[],{}
+     for side,name,value in (('a','dicow-official-full',row['observed']),('b','dicow-official-full-b',row['independent_observed'])):
+         path=f'evidence/inputs/{name}-{run}.json'
+@@ -219,7 +224,7 @@
+         assert record.get('run')==run and record.get('installation')==side, f'{path}: other run or installation'
+         assert (record.get('passed') is True and record.get('whole_condition') is True and record.get('official_process_ran') is True
+                 and record.get('single_process') is True and type(record.get('recordings')) is int
+-                and record['recordings']==record.get('condition_recordings')==16), f'{path}: incomplete evaluation'
++                and record['recordings']==record.get('condition_recordings')==count), f'{path}: incomplete evaluation'
+         assert record.get('tool_sha256')==tool and record.get('official_commit')==commit, f'{path}: stale record'
+         bound=record.get('evidence_sha256') or {}
+         tree=f'evidence/inputs/dicow-official-tree-condition-{side}-{run}.json'
+@@ -354,13 +359,13 @@
+                     cause=('The diagnostic run assigned reference identities to the predicted RTTMs. '
+                            'The release consumes the original RTTM speaker labels. Six meetings lost target activity '
+                            'for unmapped speakers in the reference-aligned path.')
++        if m=='dicow' and status=='PASS':  # only the official-tree A/B records back a DiCoW PASS, on every dataset (the modified trees are history)
++            dicow_row,=metric_rows
++            data.extend(dicow_official_pair(dicow_row,ck,hub,sources['ts-asr']['commit']))
+         if m=='dicow' and ds in ('AMI SDM','AMI IHM-mix'):
+             data.append('evidence/inputs/dicow-emma-publication-history.json')
+             channel='sdm' if ds=='AMI SDM' else 'ihm'
+             turns='diar-direct' if direct_ids else ('diar' if c.startswith('DiariZen') else 'oracle')
+-            if status=='PASS':  # only the official-tree A/B records back a PASS (the paired record of the modified trees is history)
+-                dicow_row,=metric_rows
+-                data.extend(dicow_official_pair(dicow_row,ck,hub,sources['ts-asr']['commit']))
+             control=f'evidence/inputs/dicow-ami-{channel}-{turns}-ctc-native-all-emma-meeteval-043.json'
+             if (base/control).is_file():
+                 data.append(control)

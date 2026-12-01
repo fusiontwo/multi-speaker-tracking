@@ -1,0 +1,341 @@
+{
+ "run": "nemo-official-cu13-sdm-30.4",
+ "stack": "cu13",
+ "card_max_batch_dur": 36000.0,
+ "ours_max_batch_dur": 3000.0,
+ "tool_sha256": "c9ef4d36c95ca582bba3ac66cd4a4732055e8ed37c70a33467977c51001ab0b4",
+ "allocator_source_sha256": "feb95f4135dc635384ae7d7e552990b6e5a30fa68160df5e68b9f30336f2af91",
+ "default": {
+  "mode": "default",
+  "command": [
+   "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+   "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-30.4/audio.jsonl",
+   "batch_size=32",
+   "collar=0",
+   "ignore_overlap=false",
+   "precision=bf16",
+   "compile_encoder=false",
+   "max_batch_dur=3000",
+   "chunk_left_context=0",
+   "spkcache_len=264",
+   "chunk_len=340",
+   "chunk_right_context=40",
+   "fifo_len=40",
+   "spkcache_update_period=300",
+   "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-full-batch-features-nemo-official-cu13-sdm-30.4-cu13-default/rttm",
+   "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-full-batch-features-nemo-official-cu13-sdm-30.4-cu13-default/predictions.pt"
+  ],
+  "monitor": {
+   "exit_code": 0,
+   "wall_s": 10.1,
+   "stopped_by_guard": null,
+   "host_min_available_gib": 45.01,
+   "swap_growth_max_gib": 0.0,
+   "job_rss_max_gib": 7.03,
+   "gpu_used_max_mib": 7656,
+   "pcie_rx_gib": 0.02,
+   "pcie_tx_gib": 1.3,
+   "dmon_seconds": 9,
+   "vmstat_delta": {
+    "pswpin": 205,
+    "pswpout": 0,
+    "pgmajfault": 212,
+    "numa_pages_migrated": 0,
+    "pgmigrate_success": 0,
+    "pgmigrate_fail": 0
+   },
+   "guards": {
+    "min_available_gib": 6.0,
+    "max_swap_growth_gib": 1.0,
+    "time_limit_s": 1800
+   }
+  },
+  "result": {
+   "card_max_batch_dur": 36000.0,
+   "ours_max_batch_dur": 3000.0,
+   "allocator": "PyTorch caching allocator",
+   "batches": [
+    {
+     "batch": 0,
+     "recording_ids": [
+      "EN2002c",
+      "TS3003d",
+      "TS3003c",
+      "ES2004b",
+      "ES2004c",
+      "ES2004d",
+      "TS3003b",
+      "EN2002d",
+      "EN2002a",
+      "IS1009b",
+      "IS1009d",
+      "IS1009c",
+      "EN2002b",
+      "TS3003a",
+      "ES2004a",
+      "IS1009a"
+     ],
+     "sessions": 16,
+     "padded_samples": 47556096,
+     "sample_lengths": [
+      47556096,
+      41891200,
+      41120000,
+      37527894,
+      37349888,
+      35556651,
+      35364864,
+      35358379,
+      34283350,
+      32838997,
+      31114581,
+      29133482,
+      28589568,
+      24090282,
+      16789675,
+      13423957
+     ],
+     "sub_batches_ours": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       8
+      ],
+      [
+       8,
+       9
+      ],
+      [
+       9,
+       10
+      ],
+      [
+       10,
+       11
+      ],
+      [
+       11,
+       12
+      ],
+      [
+       12,
+       13
+      ],
+      [
+       13,
+       14
+      ],
+      [
+       14,
+       16
+      ]
+     ],
+     "sub_batches_card": [
+      [
+       0,
+       12
+      ],
+      [
+       12,
+       16
+      ]
+     ],
+     "ours": {
+      "dtype": "torch.bfloat16",
+      "shape": [
+       16,
+       128,
+       297232
+      ],
+      "memory": {
+       "allocated_peak_gib": 5.545
+      },
+      "recordings": {
+       "EN2002c": {
+        "full_sha256": "76579d7f8e7354693182746cc5bf356dc7ee82ac8489845cc8c514a66fd61990",
+        "valid_sha256": "b9c6cf2688bcedd3709829695cdaf4f3b97aad9b3f4f9d5b045b0184119eb556",
+        "length": 297225,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "TS3003d": {
+        "full_sha256": "15cc43fd3f50fdbf280194c4c7984c25686b5b95f4536a6809584158d531a5a9",
+        "valid_sha256": "78ed11701603a08486c71112aa7e92db7670451c1ec171a9168b30c31e05b16f",
+        "length": 261820,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "TS3003c": {
+        "full_sha256": "2b13f803ba7c8a332790b24f002175da27e1ff4023cc31d4bfb1abd818480cce",
+        "valid_sha256": "87e548c44d4ae6b032ef964bb944babede53435e72db9dc4c7ddaaf58bd2b933",
+        "length": 257000,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "ES2004b": {
+        "full_sha256": "a197a121ebbf0f05387bf77d0067eb726c69c29ae50e8c663a593305746c5b0a",
+        "valid_sha256": "4b8e9ab488a2b8761e510be18ee667f99e482d194e7473bed37941c299297532",
+        "length": 234549,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "ES2004c": {
+        "full_sha256": "4e5a0acb2aefba10aa67b86f8dc277a34bc660b8443503f5e1dc9424a56b837f",
+        "valid_sha256": "4159cbec0a944fac4244f2e7dd851262080fc6f77d5d180807c64f61c0b68a47",
+        "length": 233436,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "ES2004d": {
+        "full_sha256": "b54f58d10980b4a3b786ba4150c2c751718342e04794ce6439f98eb97764d349",
+        "valid_sha256": "6d17f06a023d506836244fd36eedc28db8e0490592201e021d92307aad4a3461",
+        "length": 222229,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "TS3003b": {
+        "full_sha256": "ec6b645e2f1e0f24c81b25a874b63b7d7091bbbff1ad8ea76d3e25b103794b40",
+        "valid_sha256": "958df0602c67d9fd4d3c9c6f3b13c9ac375d13c46882cbf921abb78d290fdfde",
+        "length": 221030,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "EN2002d": {
+        "full_sha256": "95acfd0d31987fe98c7baca0610fcad924f4066c67f74bacd3281ee9242f004b",
+        "valid_sha256": "ddbf9c0f7d0cc15ffd5c6182ef0e2fe7fd6f0e6c60aaaacaf0be5aefa1b4a839",
+        "length": 220989,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "EN2002a": {
+        "full_sha256": "84a01af63d665cbae759dd17ce23c4399c3e592c909495949b72d420db6ec2d2",
+        "valid_sha256": "d3d2f44c19aa8688d0c23343bf37b982514bbfbc7dd5ec3c62acac166ecfdd65",
+        "length": 214270,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "IS1009b": {
+        "full_sha256": "79ad11cb24de647f34d3f233a37190a310d96a773c10b2c292a35552dfb54b52",
+        "valid_sha256": "1446c4ba44416079e63f152ba23d54cc67fa0bd819e9ff02fb9df864775979f4",
+        "length": 205243,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "IS1009d": {
+        "full_sha256": "9073bbe9d0cc2126ac7dcbd8566579e166b75def8b20e62866ac89ff5854a5f8",
+        "valid_sha256": "ef59811223ff57733b348f408daee69afea41abdb2801b67b2f0131aae21e148",
+        "length": 194466,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "IS1009c": {
+        "full_sha256": "279e9824a7b0f14db4dcc86ed1db1897a37fe584d0846ef662995407f374a542",
+        "valid_sha256": "c62bed6583e54ab6f2d100c290ee9c31aefc0023cd0e0c17fc526983dafcf1e2",
+        "length": 182084,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "EN2002b": {
+        "full_sha256": "f6661eb949c81f1550bf6947ffa4170521d56eb9f3893edbe724f51f839913c8",
+        "valid_sha256": "aef9dcdb53f05b3d50958e3c8b31399228b65e7914833e8d5f6988f205f82dce",
+        "length": 178684,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "TS3003a": {
+        "full_sha256": "afb91076e39e27abacec3e9d8fb74e79f01ddfae26553d19af2dbec8a3264301",
+        "valid_sha256": "818fc8e203f82446bac4faa265259d8fe472fcb0f29ab331345e1f5862e5a29f",
+        "length": 150564,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "ES2004a": {
+        "full_sha256": "a932724258d1c20263e3ec45305d753703cf9f84e9a9a412e98cdc5745029b0c",
+        "valid_sha256": "6f26095276bfe6677b4b2812a7200366e2ded7bee2192e6788a348cf3283fd9d",
+        "length": 104935,
+        "row_shape": [
+         128,
+         297232
+        ]
+       },
+       "IS1009a": {
+        "full_sha256": "85c9fbfd53feb9af71e581aa9ca3310a0ebf44e9195056a66c3462f4701730f6",
+        "valid_sha256": "36f71f5011442ff3af1f516ca4657759438f5b9bed5f44ae267bd6d83e14a5e9",
+        "length": 83899,
+        "row_shape": [
+         128,
+         297232
+        ]
+       }
+      }
+     },
+     "card": null,
+     "card_skipped": "the card value splits this batch; its STFT does not fit the GPU with the default allocator"
+    }
+   ],
+   "recordings": 16,
+   "loader_manifest": "/tmp/tmp6r1i6fwj.json",
+   "manifest_recordings": 16
+  },
+  "allocator_active": true
+ },
+ "managed": {
+  "skipped": "the allocator smoke test has not passed for cu13"
+ },
+ "passed": false
+}

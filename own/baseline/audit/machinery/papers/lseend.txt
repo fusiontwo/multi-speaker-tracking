@@ -1,0 +1,1064 @@
+                                                                                                                                                                                        1
+
+
+
+
+                                            LS-EEND: Long-Form Streaming End-to-End
+                                          Neural Diarization with Online Attractor Extraction
+                                                                                                       Di Liang, Xiaofei Li
+
+
+
+
+                                             Abstract—This work proposes a frame-wise online/streaming                 clustering-based methods can handle a variable number of
+                                          end-to-end neural diarization (EEND) method, which detects                   speakers, they struggle with speech overlap, as each frame
+                                          speaker activities in a frame-in-frame-out fashion. The proposed             is assigned to only one speaker. Additionally, each module in
+                                          model mainly consists of a causal embedding encoder and an
+                                          online attractor decoder. Speakers are modelled in the self-                 the cascaded system is trained independently, which makes it
+arXiv:2410.06670v2 [eess.AS] 8 Sep 2025
+
+
+
+
+                                          attention-based decoder along both the time and speaker di-                  difficult to optimize the whole diarization system.
+                                          mensions, and frame-wise speaker attractors are automatically                   End-to-end approaches have been proposed to address these
+                                          generated and updated for new speakers and existing speakers,                issues [10]–[14]. In [10], [11], the diarization task is formu-
+                                          respectively. Retention mechanism is employed and especially                 lated as a multi-label classification problem and an end-to-
+                                          adapted for long-form diarization with a linear temporal com-
+                                          plexity. A multi-step progressive training strategy is proposed              end neural diarization (EEND) model is designed to compute
+                                          for gradually learning from easy tasks to hard tasks in terms of             frame-wise activity probabilities for each speaker. Permutation
+                                          the number of speakers and audio length. Finally, the proposed               invariant training (PIT) loss is employed to cope with the
+                                          model (referred to as long-form streaming EEND, LS-EEND)                     speaker permutation ambiguity [15]. The fixed output dimen-
+                                          is able to perform streaming diarization for a high (up to 8)                sion of EEND in [10], [11] limits the number of speakers
+                                          and flexible number speakers and very long (say one hour)
+                                          audio recordings. Experiments on various simulated and real-                 it can handle. An extended EEND model with a LSTM-
+                                          world datasets show that: 1) when not using oracle speech                    based encoder-decoder module is proposed to accommodate a
+                                          activity information, the proposed model achieves new state-of-              flexible number of attractors, which serve as speaker centroids
+                                          the-art online diarization error rate on all datasets, including             [12]. The attention mechanism is utilized to replace LSTM
+                                          CALLHOME (12.11%), DIHARD II (27.58%), DIHARD III                            to better model the global context of embeddings [16], [17],
+                                          (19.61%), and AMI (20.76%); 2) Due to the frame-in-frame-
+                                          out processing fashion and the linear temporal complexity, the               thereby enhancing diarization performance.
+                                          proposed model achieves several times lower real-time-factor                    Offline diarization systems are effective for applications like
+                                          than comparison online diarization models. Code is available on              meeting minutes. However, in some online scenarios, such as
+                                          our github page 1 .                                                          multi-party human-robot interaction or real-time subtitling of
+                                             Index Terms—Streaming speaker diarization, end-to-end di-                 video conferences, the system needs to process audio streams
+                                          arization, long-form diarization, linear complexity                          and recognize/respond to the speaking person in real time.
+                                                                                                                       To meet these demands, several online/streaming diarization
+                                                                 I. I NTRODUCTION                                      methods have been proposed [18]–[27]. In an online cascaded
+                                               PEAKER diarization is a task of identifying speakers                    system, each module needs to operate in real time. Typically,
+                                          S    and their active time intervals within an audio recording,
+                                          aiming to determine ”who spoke when” in a multi-speaker
+                                                                                                                       sufficient audio frames are collected within a chunk (e.g., 2
+                                                                                                                       s) for embedding extraction, and a short chunk shift (e.g., 0.5
+                                          scenario [1]. This technique is extensively utilized in real-                s) is used to achieve low diarization latency [18]–[21], then
+                                          world applications, including video conferences [2], medical                 the system performs incremental clustering of extracted em-
+                                          systems [3], and telephone speech analysis [4]. Additionally,                beddings. Along the time increases, re-clustering from scratch
+                                          it serves as a crucial pre-processing step for many speech                   for each new segment becomes time-consuming. One solution
+                                          processing tasks. Leveraging the estimated utterance bound-                  is to cluster with centroids, which tracks global speaker label
+                                          aries is essential for improving accuracy of automatic speech                information [18], [21]. Another approach is to select represen-
+                                          recognition (ASR) [5] and speech translation [6]. Moreover,                  tative segments for local clustering, which requires addressing
+                                          jointly modeling speaker diarization and speech separation has               the permutation ambiguity problem [19], [20]. For end-to-end
+                                          been shown to be complementary to each other [7], [8].                       models, the offline EEND is adapted for online inference in
+                                             Conventional speaker diarization methods are developed                    [25]–[27]. A speaker tracing buffer (STB) is introduced to
+                                          based on a cascaded framework [9], consisting of four se-                    restore previous frames and diarization results. For each new
+                                          quential stages: speech activity detection (SAD), speech seg-                chunk, the new frames are stacked with the buffered frames
+                                          mentation, embedding extraction, and clustering. Although                    to perform local diarization. The new diarization results are
+                                                                                                                       then permuted according to the buffered diarization results to
+                                             Di Liang is with Zhejiang University and also with Westlake University,
+                                          Hangzhou, China, e-mail: liangdi@westlake.edu.cn. Xiaofei Li is with the     ensure consistent speaker order. Since all the buffered frames
+                                          School of Engineering, Westlake University, Hangzhou 310030, China, and      need to be re-fed to the diarization model for each chunk
+                                          also with the Institute of Advanced Technology, Westlake Institute for Ad-   inference, STB-based methods require redundant computa-
+                                          vanced Study, Hangzhou 310024, China. Corresponding author: Xiaofei Li,
+                                          e-mail: lixiaofei@westlake.edu.cn.                                           tions. Additionally, a frame selection strategy needs to be
+                                             1 https://github.com/Audio-WestlakeU/FS-EEND                              designed carefully to ensure that the buffer is informative
+                                                                                                                                    2
+
+
+
+enough to solve the speaker permutation ambiguity. Recently,          1) We adapt Retention to replace the masked self-attention
+online diarization methods based on target-speaker tracking              used in [31]. This way, the model has a linear temporal
+are proposed to perform chunk-wise inference by extracting               complexity, and thus can be used for long-form diariza-
+target-speaker embeddings in real time [28], [29].                       tion.
+   Different from the block- or chunk-wise methods, in this           2) We enhance the Transformer encoder used in [31] with
+work, we propose a novel frame-wise streaming end-to-end                 Conformer encoder, and validate its superiority on mul-
+neural diarization model, which processes audio streams in a             tiple diarization datasets.
+frame-in-frame-out manner. The proposed model mainly con-             3) We propose a new multi-step progressive training strategy
+sists of a causal embedding encoder and a non-autoregressive             to enable the model to process a high number of speakers
+online attractor decoder. At each frame, the encoder extracts            and very long audio recordings.
+speaker embedding, and the decoder updates the attractor of           4) We conduct through experiments on multiple simulated
+each speaker, then diaraization results are obtained by taking           and real-world datasets, and compare with more SOTA
+the inner product between speaker embedding and attractors.              online diarization methods, to fully evaluate the proposed
+The non-autoregressive decoder processes a two-dimensional               model under diverse conditions.
+sequence including the time dimension and speaker dimension,           The organization of this paper is as follows. Section II
+where each speaker inhabits one step of speaker sequence. The       reviews and compares with related works. Section III describes
+length of attractor/speaker sequence is set to a constant value,    the proposed LS-EEND system in detail. Section IV and
+and the model can process flexible number of speakers that is       V presents the experimental setup and results, respectively.
+not larger than this maximum value. In this work, we set the        Section VI concludes the paper.
+sequence length to a large value, i.e. 8, which is sufficiently
+high for lots of real applications.
+                                                                                        II. R ELATED W ORKS
+   For embedding extracting and attractor updating, the en-
+coder and decoder retrieve useful historical information               Speaker diarization is essentially a speaker-oriented frame
+through a self-attention mechanism, respectively. For long-         clustering problem. Cascaded diarization system [32] sepa-
+form diarization (e.g. for one hour of audio recordings),           rately performs frame/segment-wise speaker embedding ex-
+the quadratic temporal complexity of self-attention brings          traction and speaker embedding clustering, then speaker di-
+significant computational challenge, thence we adapt the Re-        arization is completed based on the cluster assignment of
+tention mechanism [30] into our model to achieve a linear           speaker embeddings. Pre-trained speaker embedding networks
+temporal complexity and a constant computation cost as the          [33], [34] are normally used, which provide unchanging
+time increases. Retention removes the softmax function when         speaker embeddings, namely one speaker is always repre-
+computing the self-attention values, so that the computation        sented with the same embedding when he/she presents in
+can be formulated in a recursive way and has a linear temporal      different contexts. Clustering can be performed with traditional
+complexity.                                                         methods, such as hierarchical clustering [35] and spectral
+   In addition, a look-ahead mechanism is implemented to            clustering [36]. For online diarization, one core difficulty is
+leverage some future frames for making more confident de-           to make the clustering step online through online/incremental
+cisions. Especially when a new speaker appears or a new             clustering algorithms [18]–[21], where clustering centroids or
+utterance starts, there is no sufficient information for making     representative frames should be well organized and memorized
+reliable decisions, leveraging future information would be          to keep the speaker consistency over a long time period.
+helpful. An embedding similarity loss is introduced to facilitate   A recurrent neural network (RNN)-based online clustering
+the training of encoder.                                            method is proposed in UIS-RNN [9], where each speaker is
+   Overall, the proposed model is designed to perform stream-       modeled by an instance of RNN, and RNN instances can be
+ing end-to-end diarization for flexible number of speakers and      generated for flexible number of speakers.
+varying audio lengths. However, directly training the model            EEND methods integrates speaker embedding extraction
+with a high number of speakers and long audio recordings            and clustering into a single network [10], [11]. To handle
+is difficult. To resolve this problem, we propose a multi-          flexible number of speakers, Horiguchi et al. [12], [13] propose
+step training strategy which progresses from easy to difficult      the EEND-EDA system, where a flexible number of attractors
+tasks in terms of both the number of speakers and audio             are generated by an encoder-decoder-based attractor extractor.
+length. This strategy is effective for gradually learning more      Different from the pre-trained unchanging speaker embeddings
+difficult tasks without sacrificing the performance of easy         [33], [34], EEND methods generate changing/local speaker
+tasks. The proposed model is referred to as LS-EEND for             embeddings, namely one speaker is represented with different
+its core characteristic of Long-form Streaming EEND. Ex-            embeddings when he/she presents in different contexts. Al-
+periments are conducted with multiple simulated and real-           though the extractor can output attractor for unlimited number
+world datasets, on which the proposed model consistently            of speakers, the performance will largely drop when test
+outperforms other state-of-the-art (SOTA) online diarization        speakers are more than training speakers. To really handle
+methods, with several times lower computational cost.               unlimited number of speakers, [27], [37] proposes to further
+   This paper is an extension of our previous conference paper,     transform the local attractors obtained within signal blocks
+i.e. FS-EEND [31]. The new contributions of this extension          to global attractors, then the global attractors can be clustered
+are as follows:                                                     with an unsupervised clustering method. Note that the number
+                                                                                                                                                  3
+
+
+
+of speakers within one short block is limited, while the number         original labels of 3 speakers    reordered and padded labels
+of global speakers can be unlimited.
+
+
+
+
+                                                                       speakers
+                                                                                  0 0 0 1 1 1 0 0          0   0   0   0   0   0   0   0    ter
+   Based on the offline EEND methods, several block-wise                          0 0 1 1 1 0 0 0          0   0   0   0   0   0   1   1   spk3
+online EEND methods have been proposed [24], [26], [27],                          0 0 0 0 0 0 1 1          0   0   0   1   1   1   0   0   spk2
+which need to solve the speaker permutation ambiguity be-                                                  0   0   1   1   1   0   0   0   spk1
+                                                                                       time                1   1   0   0   0   0   0   0   spk0
+tween blocks. The BW-EEND-EDA method [24] transfers the
+hidden state of attractor extractor across blocks to solve the      Fig. 1: An example of label permutation according to the
+speaker permutation ambiguity. Speaker tracing buffer (STB)         speaker appearance order. spk0 represents an extra non-speech
+is proposed in [26] to store previous feature frames and            speaker. ‘ter’ stands for the termination of active speakers.
+diarization results, which is then used together with a new
+feature block for diarization inference, and the speaker permu-
+tation ambiguity can be resolved by aligning the diarization        speakers, we append an explicit speaker termination marker
+results of buffering frames. In [27], STB is further improved       (zero label) above the active speaker labels, serving as a
+by applying block-wise buffer updating.                             speaker counter. This adjustment increases the number of
+   At a high level, the proposed LS-EEND model follows the          speaker tracks from the number of active speakers S to S + 2.
+principle of EEND-EDA, namely using an attractor extractor
+for handling flexible number speakers, and training the speaker
+embedding encoder and the attractor extractor together. How-        B. Model Architecture
+ever, the proposed method is prominently different from the            The architecture of the proposed causal neural diarization
+block-wise online EEND methods [24], [26], [27] developed           model is shown in Fig. 2, which mainly consists of a speaker
+based on EEND-EDA, as the proposed method leverages one             embedding encoder and an attractor decoder. The input Log-
+single model to frame-wisely update speaker attractors and          Mel feature sequence is denoted as X = (x1 , . . . , xt , . . . , xT )
+maintain speaker consistency along the entire audio stream.         with xt ∈ RF , where T, F stands for the number of frames
+Actually, the proposed attractor decoder shares a similar spirit    and the feature dimension, respectively. The input vectors are
+with UIS-RNN [9] in the sense that both models accommodate          normalized with the cumulative mean vector as xt −µt , where
+each speaker in a network, and the historical information of the    µt = t−1            1
+                                                                             t µt−1 + t xt .
+speaker are stored in and can be retrieved from the network’s          1) Causal Embedding Encoder: The causal embedding
+hidden states, which is crucial for accurately maintaining          encoder takes as input the feature sequence X and extracts
+speaker consistency over long periods of time. However, the         frame-wise speaker embeddings E = (e1 , . . . , et , . . . eT ),
+implementation of the two models are totally different.             with et ∈ RD where D denotes embedding dimension. As
+                                                                    shown in Fig. 2(b), the proposed encoder block employs the
+      III. T HE P ROPOSED F RAME - WISE S TREAMING                  architecture of Conformer [40], which has been validated
+       E ND - TO -E ND N EURAL D IARIZATION S YSTEM                 effectiveness for multiple speech processing tasks [41], [42].
+                                                                    The multi-head Retention module is followed by a convolution
+  This section provides a detailed description of the proposed
+                                                                    module then a feed-forward module. Retention and convolu-
+LS-EEND system. Firstly, we briefly introduce the speaker
+                                                                    tion are expected to capture global and local dependencies,
+order of appearance to accommodate streaming applications.
+                                                                    respectively. It should be noted that the convolution module
+Next, we present the proposed end-to-end causal diarization
+                                                                    in our implementation of Conformer is modified to be causal.
+model. Finally, we outline the training strategy and inference
+                                                                    N encoder blocks are cascaded.
+process.
+                                                                       In most of speaker embedding networks, self-attention-
+                                                                    based encoders are normally adopted for learning long-term
+A. Label Permutation based on Speaker Appearance Order              dependency. As for streaming diarization, the system needs
+   In offline scenarios, frame-level speaker embeddings are         to continuously process significantly long audio streams (e.g.
+clustered to determine speaker activity timestamps, where the       a meeting of hours) in an online manner. The masked self-
+order of speakers is arbitrary. The diarization model can be        attention mechanism can realize online processing by prevent-
+trained using the PIT loss [15], similar to techniques employed     ing the use of future information, such as in our previous
+in the source separation field [38]. However, in streaming          work [31], but it faces a huge computational challenge due
+scenarios, speakers appear sequentially. The speakers’ order        to the quadratic temporal complexity of self-attention. Linear
+should thus align with their appearance order.                      temporal complexity can be achieved by truncating the masked
+   Fig. 1 illustrates an example of diarization label permutation   self-attention with a constant truncation length, which however
+according to speaker appearance order. The label value 1            constrains the retrieval of full historical information. In this
+indicates active speech, while 0 inactive speech. An additional     work, we adapt the Retention mechanism [30], which has
+speaker is introduced for non-speech frames, denoted as spk0 .      a linear temporal complexity and retains the capability of
+The introduction of non-speech speaker trains the network to        full history retrieval. As a successor to the (masked and
+explicitly integrate SAD as an auxiliary task, which has been       causal) self-attention mechanism, Retention removes the soft-
+shown to be able to reinforce speaker diarization [39]. The         max function on the attention values, so that the computation
+actual speakers are sequentially labeled from spk1 to spks          of attention can be formulated in a recursive way and has a
+following their appearance order. To determine the number of        linear complexity w.r.t time steps. Similar to self-attention, for
+                                                                                                                                              4
+
+
+
+                                  ෝ𝒆11 …… 𝒚
+                                  𝒚            …𝒚
+                                          ෝ𝒆𝑡𝑡 … ෝ𝒆𝑇𝑇 Diarization Results
+                                                                                                                 +
+                                           Sigmoid
+                                                                                                       Feed Forward Module
+
+                                                               T×(S+2)×D                                         +
+
+                                  𝒂𝑠,1 … 𝒂𝒔,𝑡 … 𝒂𝑠,𝑇           Attractors      S+2             Cross-Attractor Self-Attention Module
+                                                                 Attractor Decoder                 T×(S+2)×D
+                                                                                                                 +
+                                           L2Norm
+                                                                                                    Temporal Retention Module
+                              Online Attractor Decoder Block                  ×M                   (S+2)×T×D
+
+
+                                                                       Decoder Input             (c) Online Attractor Decoder Block
+                                                                       Out: T×(S+2)×D
+                                            Linear
+                                                                       In: T×(S+2)×2D
+                  T×(S+2)×D
+                                                                              T×(S+2)×D                     LayerNorm
+               Speaker-Index PE        C      𝒆1 … 𝒆𝑡 … 𝒆 𝑇
+                                    S+2                               S+2
+                                                                                                                 +
+                                                 repeat        Embedding Encoder                        1/2 ×
+                                                                                     T×D               Feed Forward Module
+                                  𝒆𝒆11 …… 𝒆𝒆𝑡𝑡 …
+                                               … 𝒆𝒆𝑇𝑇        Embeddings
+                                                                                                                 +
+                                      Conv1D + L2Norm
+                                                                                                    Causal Convolution Module
+                            Causal Embedding Encoder Block                    ×N                                 +
+
+                                                                                                         Retention Module
+                                     Linear + LayerNorm
+                                                                                                                 +
+                                  𝒙𝒆11 …… 𝒙𝒆𝑡𝑡 …
+                                               … 𝒙𝒆𝑇𝑇     Audio Features                                1/2 ×
+                                                                                                       Feed Forward Module
+                   C : concatenation operation             : inner product operation                      T×D
+
+
+                                         (a) Overview                                           (b) Causal Embedding Encoder Block
+
+Fig. 2: Network architecture of the proposed LS-EEND model. ‘S+2’ is the number of speakers corresponding to
+the augmented speaker label in Fig. 1. The data dimensions are presented in the form of “batch dimension ×
+dimension of one sample in batch”.
+
+
+a given input sequence X ∈ RT ×D , Retention also computes                      lower triangular mask matrix, which combines causal masking
+the key, query and value vectors, denoted as K, Q, V ∈ RT ×D ,                  (similar to masked self-attention [44]) and exponential decay,
+with trainable matrices WK , WQ , WV ∈ RD×D , then aggre-                       where γ ∈ R is a constant exponential decay factor. It can
+gates the value vectors. However, the specific computations are                 be seen that, different from the self-attention mechanism, the
+somehow different. Specifically, Retention can be formulated                    softmax function is not applied to the attention scores of
+in a parallel way as:                                                           QK ⊤ ⊙ Γ. By doing this, Retention can be re-formulated in
+                                                                                a recurrent way as:
+            Retention(X) = (QK ⊤ ⊙ Γ)V
+   Q = (XWQ ) ⊙ Θ, K = (XWK ) ⊙ Θ̄, V = XWV ,                           (1)                        Retention(Xt ) = Qt St
+                                                                                                   St = γSt−1 + Kt⊤ Vt ,                    (2)
+where ⊤ and ⊙ denote matrix/vector transpose and element-
+wise product, respectively. Θ, Θ̄ ∈ CT ×D/2 (Θt = eitθ ,                        where Kt , Qt , Vt ∈ R1×D are the key, query and value
+Θ̄t = e−itθ ) and Γ ∈ RT ×T together provide the so-called                      vectors at frame t, St ∈ RD×D is the state matrix which
+xPos √ [43] as a relative rotary position embedding, where                      is recursively updated along time. The parallel representation
+i = −1 denotes the imaginary unit, θ ∈ R1×D/2 is a                              Eq. (1) is suitable for efficient training, while the recurrent
+constant vector. The relative positional embedding terms, i.e.                  representation Eq. (2) has a linear temporal complexity and
+Θ and Θ̄ are removed in this work as positional embedding                       can be used for inference. In between, [30] also provides
+has no significant impact on the model’s performance, similar                   a chuckwise recurrent representation, which facilitates the
+to the findings in the previous neural diarization methods [13],                training with long sequences. Within each chunk, computation
+[17]. Γ (Γt1 t2 = γ t1 −t2 , for t2 ≤ t1 ; 0 otherwise) is a                    follows the parallel representation as shown in Eq. (1). While
+                                                                                                                                          5
+
+
+
+state recurrence is performed across chunks using the recurrent        features and attractors of appeared speakers. The decoder takes
+representation in Eq. (2). Specifically, let B and i denote the        as input the embeddings, and is designed to immediately detect
+length and index of chunk, respectively. The input sequence,           new speakers when they appear, and to update the attractors
+key, query and value of the i-th (non-overlapped) chunk are            of existing speakers as more speaker embeddings are collected
+denoted as X[i] , K[i] , Q[i] , V[i] ∈ RB×D , respectively. The        over time. Unlike sequence generation tasks such as speech
+chunk-wise state matrix Ri ∈ RD×D can be recursively                   recognition or machine translation, the multiple attractors in
+computed as:                                                           diarization task do not follow a certain ordered semantic
+            ⊤                                                          dependency, making parallel processing more effective. There-
+      Ri = K[i] (V[i] ⊙ ζ) + γ B Ri−1 , ζmn = γ B−m−1 ,          (3)
+                                                                       fore, we propose a non-autoregressive attractor decoder to
+and then the chunk-wise Retention can be computed as                   simultaneously generate multiple attractors. The architecture
+                             ⊤
+                                                                       of the proposed attractor decoder is depicted in Fig. 2(a)
+   Retention(X[i] ) = (Q[i] K[i] ⊙ Γ)V[i] + (Q[i] Ri−1 ) ⊙ ξ ,         and (c), including decoder input, decoder block, and decoder
+                      |       {z       } |         {z      }
+                            Inner-chunk           Cross-chunk          output. The decoder data has two sequence dimensions: the
+                      ξmn = γ m+1 ,                              (4)   time-frame dimension T and the attractor dimension S + 2.
+                                                                          Decoder Input. At each frame, the speaker embedding
+where Γ ∈ RB×B and γ are similarly defined as in Eq. (1).              is fed into the decoder to generate/update the corresponding
+This design allows Retention to maintain linear memory                 attractors. All the S + 2 attractors share the same repeated
+complexity for processing long sequences.                              embedding as their input source, and the decoder determines
+   Removing softmax could degrade the numerical scale sta-             whether the embedding is used for attractor updating. To
+bility. To compensate for this, three extra normalization factors      distinguish the input to multiple attractors from each other,
+are applied to the attention scores of QK ⊤ ⊙ Γ in Eq. (1) and         we first repeat the speaker embedding S + 2 times, which
+a group normalization layer is added right after the retention         are then concatenated (in the feature dimension) with a posi-
+layer, please refer to [30] for more details.                          tional embedding (PE) [47] along the speaker/attractor index
+   Retention also uses multiple heads, and multi-scale retention       (speaker-index PE):
+assigns different γ for each head as
+                                                                               Speaker-Index PE(s, 2d) = sin(s/100002d/D) ,
+                           −5−arange(0,h)     h                                                                                        (6)
+                 γ =1−2                     ∈R                   (5)
+                                                                           Speaker-Index PE(s, 2d + 1) = cos(s/100002d/D ),
+where h denotes the number of Retention heads. γ controls
+                                                                       where s indexes the speakers/attractors, and d indexes the
+the forgetting rate of past information. In addition, after the
+                                                                       feature dimension. Note that the same speaker-index PE is
+multi-head retention and the group normalization layer, an
+                                                                       utilized for all time frames. A linear layer is then applied to
+extra swish gate [45] is applied to increase the non-linearity
+                                                                       restore the feature dimension D. Thus, the input dimension of
+of retention layers.
+                                                                       the attractor decoder is T × (S + 2) × D.
+   Speaker diarization learns voiceprint of speakers, which are
+                                                                          Decoder Architecture. To derive the attractor as,t of
+time-invariant in a very long time period, e.g. in the entire
+                                                                       the s-th speaker at frame t, besides the speaker embedding
+audio stream to be processed. In the proposed model, to keep
+                                                                       extracted at frame t, two more information sources need to be
+the consistency of speaker embedding along the entire audio
+                                                                       considered:
+stream, we set γ = 1 to not have information decay.
+   2) Convolutional Look-ahead: For most online/streaming              • The attractor of previous frames for the same speaker,
+
+applications, a short response latency is acceptable. Leveraging         i.e., as,t′ , t′ < t, which helps maintain the attractor’s
+some future frames can significantly improve the quality of              consistency of a specific speaker over time. To refer to the
+speaker embeddings. Especially, the birth of a new speaker               extracted attractor of previous frames, recursive computation
+is subtle and difficult to detect, when the speaker appears in           is normally required, which however causes implementation
+only a few frames. Therefore, we implement a look-ahead                  difficulties of parallel computation during training. Instead,
+mechanism to utilize a few future frames and make more                   we design a non-recursive scheme by applying a tempo-
+confident decisions, by adopting 1-dimensional convolution               ral Retention module in the hidden space of attractors,
+along the time dimension. The latency, defined as the number             which is also proved to be effective for retrieving the
+of utilized future frames, is determined by the convolution              attractor information of previous frames. Specifically, let
+kernel and padding size.                                                 H ∈ RT ×(S+2)×D denote the hidden units of attractors. The
+   Finally, the embeddings are normalized by L2-norm, which              temporal Retention module processes the hidden sequence
+is widely used in representation learning [46], to enhance the           of each speaker/attractor independently, and the attractor
+stability of embeddings.                                                 axis is taken into the batch dimension:
+   3) Online Attractor Decoder: In contrast to the block-wise                            Temporal Retention(H[:, s, :]).               (7)
+online diarization methods [24], [27], which generate block-
+wise attractors to perform diarization for the entire block,             For the same reason as stated above, in temporal Retention,
+we design an online attractor decoder to extract attractors              γ is set to 1 and the positional embedding terms are
+frame by frame. This approach eliminates the need for buffer             removed.
+                                                                                                                                     ′
+design, allowing the network to automatically select and utilize       • The attractor of other speakers at frame t, i.e., as′ ,t , s ̸= s.
+previous information, such as previous representative acoustic           By leveraging information from other attractors, the distance
+                                                                                                                                                       6
+
+
+
+  between attractors can be enlarged to better distinguish                         {1, . . . , T }). The mean square error between the two cosine
+  different speakers. To this end, we develop a cross-attractor                    similarities is minimized as
+  self-attention module which processes each time frame inde-                                                T   T
+                                                                                                      1     X   X
+  pendently, following the standard multi-head self-attention                         Le =                           (⟨ej , ek ⟩ − ⟨y j , y k ⟩)2 , (11)
+                                                                                                T (T − 1)/2 j=1
+  mechanism [47]:                                                                                              k=j+1
+
+               Cross-Attractor Self-attention(H[t, :, :]).                  (8)    where ⟨·, ·⟩ denotes cosine similarity. It should be noted that
+                                                                                   the embedding similarity loss is suitable for various situations,
+After, a feed-forward module is employed. Each of the three                        including two frames from the same, different, and overlapped
+modules incorporates a residual connection and layer normal-                       speakers. The higher the overlap between two frames, the
+ization. M decoder blocks are cascaded.                                            smaller the angle between their corresponding embedding
+   Decoder Output. The decoder output vectors are then L2-                         vectors should be.
+norm normalized to have unit length, serving as the final                             The total training loss is defined as the sum of diarization
+attractors At = (a0,t , a1,t , . . . , aS,t , ater,t ). Speaker activities         loss and embedding similarity loss
+are calculated by taking the inner product between the frame-
+wise attractors and the speaker embedding et as:                                                             L = Ld + Le .                         (12)
+
+                     ŷ t = σ(A⊤
+                               t et ) ∈ (0, 1)
+                                               S+2
+                                                   ,                        (9)    D. Training Strategy
+where σ(·) denotes the element-wise sigmoid function. Here,                           The challenges of streaming diarization lie in two aspects:
+ŷ t = (ŷ0,t , ŷ1,t . . . , ŷS,t , ŷter,t ) denotes the posterior probabili-   1) processing long audio streams, where maintaining the con-
+ties of non-speech, S active speakers, and termination of active                   sistency of speaker identities in long recordings is particularly
+speakers.                                                                          difficult; 2) handling a high and flexible number of speakers,
+                                                                                   where increased speakers leads to higher task complexity.
+                                                                                   In real-world scenarios, more speakers often correlate with
+C. Training Loss                                                                   longer speech, further complicating the processing. STB-based
+   The diarization loss is defined as the binary cross entropy                     online diarization methods [26], [27] perform block-wise (100
+(BCE) between the estimated posterior speech activities Ŷ and                     s) processing, which avoids the challenges associated with
+the ground truth Y (as shown in the right table of Fig.1)                          variable-length inference but needs to resolve the speaker
+                   T X                                                             permutation ambiguity between chunks.
+           1       X
+                                                                                      In this work, we aim to leverage one single end-to-end
+Ld =                       [−ys,t log ŷs,t −(1−ys,t ) log(1−ŷs,t )],
+       T (S + 2) t=1                                                               model performing streaming diarization frame by frame, which
+                       s∈S
+                                                                (10)               can directly handle a high and flexible number of speakers
+where S = {0, 1, . . . , S, ter}. The diarization loss trains the                  and varying audio lengths, without requiring additional design
+network to: i) maintain the consistency of speaker embedding                       or extensions during inference. It is crucial to develop an
+(and also its corresponding attractor) extracted at different                      effective training strategy that allows the model better learning
+frames for the same speaker, and disentangle out speech con-                       such challenging tasks. A trivial approach would be to train
+tent information; ii) better discriminate speaker embeddings                       directly with a large number of speakers (up to 8 speakers in
+(and also the corresponding attractors) for different speakers,                    this work) and long audio recordings (at the hour-level in this
+by leveraging such as their different vocal tract attributes (e.g.,                work). However, this faces two difficulties: 1) directly learning
+length and shape), vocal fold properties (e.g., fundamental                        such a complex task, the model may converge to a sub-
+frequency F0), and speaking styles (e.g., prosody including                        optimal point, which will be verified in Section V-B3; 2) the
+rhythm and intensity) [48], [49]; and iii) to be able to handle                    training cost can be excessively high. Although the proposed
+overlapped speakers in terms of both speaker embedding                             model has a linear complexity w.r.t time steps, processing
+learning and attractor learning, by performing kind of multi-                      very long audio recordings is still very time-consuming. To
+class classification.                                                              address these challenges, we propose a multi-step training
+   Note that both the embeddings and attractors are estimated                      strategy that progresses from easy to difficult tasks in terms
+within each recording and are only used for speaker diarization                    of both the number of speakers and audio length. Specifically,
+of that recording. Embeddings (and also attractors) could be                       first we progressively train the model with linearly increased
+different for the same speaker when appearing in different                         number of speakers. At this stage, the audio length is kept
+recordings. A similar observation is discussed in [13].                            constant and relatively short (say 100 s), and a large amount of
+   Embedding similarity loss. The clustering effect of the                         simulated training data are used to fully establish the model’s
+frame-wise speaker embeddings has a salient impact on di-                          foundational capability for handling a high number speakers.
+arization performance. In addition to the indirect training                        Then, using a relatively small amount of real-world data,
+of speaker embeddings made by the diarization loss. To                             we progressively fine-tune the model with doubly increased
+regulate the distribution of these embeddings, we introduce an                     audio length to enhance the model’s ability for processing
+extra direct embedding similarity loss. The cosine similarity                      long recordings. This strategy gradually learns more difficult
+between each pair of embeddings (⟨ej , ek ⟩, j, k ∈ {1, . . . , T })               tasks and hopefully without sacrificing the performance of
+is constrained to be consistent with the cosine similarity                         easy tasks. Detailed settings for this strategy will be provided
+between their corresponding diarization labels (⟨y j , y k ⟩, j, k ∈               in Section IV-C.
+                                                                                                                                                                                          7
+
+
+
+TABLE I: Simulated Mixtures for Training. Ovl and                                                       TABLE II: Real-world Recordings. Recording (Rec) duration
+Avg dur stand for overlap ratio and average duration, respec-                                           is presented in the format of minimum/average/maximum
+tively. β controls the intervals of multiple utterances of the                                          duration. Ovl stands for overlap ratio.
+same speaker. The larger β, the larger the intervals.
+                                                                                                                Dataset           Split   #Spk       #Rec   Ovl (%)   Duration (mins)
+
+                     #Spk          #Mixtures             β        Ovl (%)            Avg dur (mins)        CALLHOME [52]
+                                                                                                                                 Part 1   2−7        249     17.0      0.86/2.10/10.11
+                                                                                                                                 Part 2   2−6        250     16.7      0.77/2.05/10.01
+  Sim1spk               1            100,000              2           0.0                 1.29
+                                                                                                                                  Dev     1−10       192      9.8      0.45/7.44/11.62
+                                                                                                            DIHARD II [53]
+  Sim2spk               2            100,000              2          34.7                 1.49                                    Test     1−9       194      8.9      0.63/6.96/13.50
+                                                                                                                                  Dev     1−10       254     10.7      0.45/8.07/11.62
+  Sim3spk               3            100,000              5          34.7                 2.53              DIHARD III [54]
+                                                                                                                                  Test     1−9       259     9.4       0.63/7.65/13.50
+  Sim4spk               4            100,000              9          32.0                 3.99                                   Train    3−5        136     13.4     7.97/35.59/90.25
+                                                                                                         AMI headset mix [55]    Dev       4         18      14.1     15.73/32.22/49.50
+  Sim5spk               5            100,000             13          30.8                 5.52                                   Test     3−4         16     14.6     13.98/33.98/49.53
+  Sim6spk               6            100,000             17          30.0                 7.09
+  Sim7spk               7            100,000             21          29.6                 8.73
+                                                                                                        III [54] 4 , and AMI head set mix recordings [55] 5 . The
+  Sim8spk               8            100,000             25          29.3                10.38
+                                                                                                        detailed statistical information of these datasets are shown in
+                                                                                                        Table II. The CALLHOME data is split into Part 1 and Part
+                                                                                                        2 according to the Kaldi recipe 6 , which are used for model
+E. Inference                                                                                            adaptation and evaluation, respectively. For the DIHARD II
+   At inference, the proposed model processes audio streams                                             and DIHARD III datasets, model adaptation and evaluation
+frame by frame, with the recurrent paradigm of Retention and                                            are conducted on the Dev set and Test set, respectively. The
+a linear computational complexity w.r.t frames. The maximum                                             AMI headset mix recordings are divided into three subsets:
+number of speakers S is set to the maximum number appeared                                              Train, Dev, and Test. We perform model adaptation using the
+in the training set. Regardless of the actual number of speakers,                                       Train set and evaluation on the Dev and Test sets.
+the network always outputs activity probabilities for S + 2 at-                                            CALLHOME consists of telephone conversations sampled
+tractors. Since the first attractor represents non-speech, speech                                       at 8 kHz. DIHARD II and DIHARD III include recordings
+activity are evaluated starting from the second attractor. When                                         sampled at 16 kHz from diverse domains. AMI comprises
+the actual number of speakers is smaller than the preset S,                                             meeting recordings sampled at 16 kHz. In our experiments,
+it can be automatically detected by the speaker termination                                             the recordings in DIHARD II, DIHARD III and AMI are
+marker.                                                                                                 down-sampled to 8 kHz to align with the sampling rate of
+                                                                                                        the simulated dataset.
+                             IV. E XPERIMENTAL S ETUP
+A. Datasets                                                                                             B. Model Configuration
+   1) Simulated Mixtures: We follow the recipe presented                                                   Following the feature extraction method presented in [12],
+in [27] to simulate speech mixtures using Switchboard-2                                                 [27], the input audio features are set to 23-dimensional Log-
+(Phase I & II & III), Switchboard Cellular (Part 1 & 2),                                                Mels for every 10 ms, which are then concatenated with left
+and 2004-2008 NIST Speaker Recognition Evaluation (SRE)                                                 and right 7 frames, and downsampled by a factor of 10,
+corpora. The corpus contains multilingual utterances in over                                            resulting in a 345-dimensional feature for every 0.1 s. The
+twenty languages, the randomly generated mixtures include                                               number of stacked blocks in encoder and decoder are set
+some multilingual scenarios. Background Noise from MUSAN                                                to N =4 and M =2, respectively. For both the encoder and
+corpus [50] and Simulated Room Impulse Response [51] are                                                decoder, the number of attention heads and hidden units are
+applied to the synthesized mixtures. The sampling rate is                                               set to 4 and 256, respectively. The feed-forward dimension
+8 kHz. The detailed statistical information of the simulated                                            is set to 1024 in the encoder and 2048 in the decoder. The
+dataset are provided in Table I. For each of the 1∼8 speakers                                           convolution kernel size in the Conformer module is set to
+cases, 100,000 mixtures are generated for training. The overlap                                         16, with a zero-padding of 15 to ensure causality. In the
+ratios between speakers are set quite high, i.e. about 29%                                              look-ahead module, the kernel size and padding are set to
+to 35%. Audio duration is accordingly increased when more                                               19 and 9, respectively. Consequently, each frame attends to its
+speakers are involved. Besides, for each of the 1∼8 speakers                                            previous and future 9 frames. Overall, the processing latency
+cases, another 500 mixtures are generated for test.                                                     is (1 + 9) × 0.1 + 7 × 0.01 = 1.07 s. In the following, we
+   2) Real-world Recordings: We also evaluate the perfor-                                               approximate the overall delay as 1 s for presentation simplicity.
+mance of the proposed method on various real-world datasets,                                            As already mentioned, the decay factor γ in Retention is set
+including CALLHOME [52] 2 , DIHARD II [53] 3 , DIHARD                                                   to 1.
+
+  2 https://catalog.ldc.upenn.edu/LDC2001S97                                                              4 https://catalog.ldc.upenn.edu/LDC2022S12 (and LDC2022S14)
+  3 h t t p s : / / c a t a l o g . l d c . u p e n n . e d u / L D C 2 0 2 1 S 10                        5 https://groups.inf.ed.ac.uk/ami/corpus
+                                                                                     (and LDC2021S11,
+LDC2022S06, LDC2022S07)                                                                                   6 https://github.com/kaldi-asr/kaldi/tree/master/egs/callhome diarization/v2
+                                                                                                                                    8
+
+
+
+C. Training Setup                                                    not be perfect. To ensure a fair comparison with diarization
+   The training process is divided into two stages: short-           methods [9], [19], [20], [23] that utilize the oracle SAD, we
+recording pre-training and long-segment adaptation. Pre-             apply the SAD post-processing method presented in [13] to
+training is progressively conducted with linearly increased          the diarization results of the proposed model.
+number of speakers, using the very large simulated dataset, and
+the length of training segments is set to 100 s. Specifically, the                   V. E XPERIMENTAL R ESULTS
+model is trained in multiple steps with the subsets of Sim2spk,
+Sim{1-4}spk, Sim{1-6}spk and Sim{1-8}spk for 100, 50, 50                This section presents the results. The fully trained model,
+and 25 epochs, respectively. Training segments are randomly          namely pre-training to 8 speakers and fine-tuning with long
+extracted from the original recordings in an on-the-fly manner.      audio, is considered as our final proposal, referred to as LS-
+For each step, the Noam optimizer [47] with 100,000 warm-up          EEND (prop.). We also provide comparisons with some other
+steps is utilized.                                                   configurations of the proposed model, which will be referred
+   The pre-trained model cannot directly generalize to longer        to as LS-EEND (*), where * specifies the configuration. For
+audio streams and real-world data. At the adaption stage,            all comparison methods, the results are directly quoted from
+the pre-trained models are fine-tuned and adapted to specific        their papers or their subsequent papers by the same authors.
+applications/datasets. The fine-tuning process is also progres-      Except that our previously proposed FS-EEND model [31] is
+sively conducted, but now with doubly increased audio lengths,       re-trained using data presented in this work.
+using respective adaption data of each dataset. For real-world
+datasets, adaption is completed simultaneously for longer            A. Results on Simulated Data
+audio streams and real-world data. Audio length is increased
+from 200 s until it approximates the average recording duration         Table III shows the diarization performance on the simulated
+of each dataset. Specifically, audio length is progressively         dataset. We compare with the series of EEND methods [12],
+set to 200 s and 400 s for the simulated dataset, to 200 s           [13], [17], [24], [26], [27], [37] on the same test set. For the
+for CALLHOME, to 200 s and 400 s for DIHARD II and                   proposed method, the final model (with long-segment adap-
+DIHARD III, to 200 s, 400 s, 800 s, and 1600 s for AMI. The          tion) and the models at three pre-training steps, i.e. Sim{1-
+adaption segments are also randomly extracted from the orig-         4}spk, Sim{1-6}spk and Sim{1-8}spk, are all evaluated. Note
+inal recordings in an on-the-fly manner. When training with          that, all the comparison methods were trained in a similar
+long sequence, the chunk-wise recurrent paradigm described           way as the proposed LS-EEND (Sim{1-4}spk) model. It can
+in Section III-B is used for the Retention modules, with a           be seen that the proposed LS-EEND (Sim{1-4}spk) model
+recurrent chunk length of 50 s. The Adam optimizer [56] with         achieves comparable performance with the advanced EEND-
+a learning rate of 1 × 10−5 is used. In our experiments, we          GLA-Large model for 1∼4 speakers, which demonstrates the
+find that the model fine-tuned using the BCE loss (according         effectiveness of the proposed attractor decoder for learning
+to the speaker appearance order) does not converge well when         consistent speaker attractors over a long time period in a
+adapted to real-world recordings. Therefore, we utilize the PIT      streaming way.
+loss [15] for real-world datasets.                                      As a common phenomenon presented in [13], [27], [37],
+   As mentioned in Section III-E, during the inference stage,        the model trained with Sim{1-4}spk has a large performance
+the model outputs activity probabilities corresponding to the        degradation for the unseen case of 5 speakers. By increasing
+maximum number of attractors. To enable the network au-              the number of training speakers to 6 and further to 8, the pro-
+tomatically handle a flexible number of speakers below this          posed model can handle more and more speakers, and achieves
+upper bound, the termination marker (as illustrated in Fig.          much lower DERs than comparison methods for 5∼6 speakers.
+1) is adopted. During training, for a training sample with s         Moreover, along with the increase of training speakers, the
+(s ≤ S) actual speakers, the (s+1)-th attractor is designated        proposed model performs even noticeably better for smaller
+as the termination marker (with all zero labels), and the            numbers of speakers. Specifically, the Sim{1-6}spk model
+diarization loss is computed on the 0-th to the (s+1)-th             performs better for 1∼4 speakers compared to the Sim{1-
+attractor. By training the network to be aware of an explicit        4}spk model, while the Sim{1-8}spk model performs better
+termination marker, then the network can automatically count         for 1∼6 speakers compared to the Sim{1-6}spk model. This
+active speakers at inference.                                        demonstrates that the proposed self-attention-based attractor
+                                                                     decoder is able to progressively accommodate a higher number
+                                                                     of speakers/attractors, and learning for more speakers is even
+D. Evaluation Setup                                                  helpful for improving the distinction of attractors for smaller
+   Diarization error rate (DER) is adopted as the evalua-            numbers of speakers. This property, namely the number of
+tion metric, which is computed after performing the optimal          training speakers can be effectively increased without sac-
+speaker matching between the prediction and ground-truth             rificing the performance of smaller numbers of speakers, is
+label. The decision of diarization results is made using a           important, as it provides a simple yet effective way for the
+threshold of 0.5. For the simulated data and CALLHOME, a             proposed model to handle a high (although not unlimited)
+collar tolerance of 0.25 s is used. For DIHARD II, DIHARD            number of speakers. Finally, the pre-trained Sim{1-8}spk
+III and AMI, no collar tolerance is used. Note that our system       is further improved after the adaption using long segment,
+automatically outputs SAD information, which however may             especially for 7∼8 speakers that have large recording duration.
+                                                                                                                                                                                              9
+
+
+
+           TABLE III: DERs (%) on the simulated dataset.                                                                      TABLE V: DERs (%) on DIHARD II.
+                                    latency                             Number of speakers                                                                  latency    Number of speakers
+ Methods
+                                                                                                                   Methods
+                                      (s)          1    2        3           4         5       6       7    8
+                                                                                                                                                              (s)     ≤4      ≥5       all
+ Offline
+  EEND-EDA [12], [13], [27], [37]      -      0.15     3.19     6.60        9.26   23.11 34.97         -    -      Offline
+  EEND-GLA-Small [37]                  -      0.25     3.53     6.79        8.98   12.44 17.98         -    -       EEND-GLA-Large [37]                        -      21.40   43.62   28.33
+  EEND-GLA-Large [37]                  -      0.09     3.54     5.74        6.79   12.51 20.42
+  AED-EEND-EE [17]                     -      0.07     2.45     4.71        7.04     -     -           -    -
+                                                                                                                    AED-EEND-EE [17]                           -        -       -     24.64
+ Online                                                                                                            Online
+  BW-EDA-EEND [24]                    10      1.03     6.10     12.58       19.17   -     -            -    -       Overlap-aware speaker embeddings [18]     1       27.00   52.62   34.99
+  FS-EEND [31]                         1      0.44     4.94     11.01       14.93   -     -            -    -
+  EEND-EDA + FW-STB [25]–[27]          1      1.50     5.91      9.79       11.92 26.57 37.31          -    -
+                                                                                                                    EEND-EDA + FW-STB [25]–[27]               1       25.63   50.45   33.37
+  EEND-GLA-Small + BW-STB [27]         1      1.19     5.18      9.41       13.19 16.95 22.55          -    -       EEND-GLA-Small + BW-STB [27]              1       23.96   48.06   31.47
+  EEND-GLA-Large + BW-STB [27]         1      1.12     4.61      8.14       11.38 17.27 25.77          -    -       EEND-GLA-Large + BW-STB [27]              1       22.62   47.06   30.24
+  LS-EEND (Sim{1-4}spk)                1      0.45     4.14     7.99 11.34 25.44  -     -     -                     LS-EEND (Sim{1-4}spk)                     1       21.56   47.32   29.59
+  LS-EEND (Sim{1-6}spk)                1      0.38     3.17     6.48 8.98 12.29 16.68 24.94   -
+  LS-EEND (Sim{1-8}spk)                1      0.34     2.96     6.30 8.38 11.30 15.63 20.75 26.17
+                                                                                                                    LS-EEND (long pre-train)                  1       20.74   43.88   27.95
+  LS-EEND (prop.)                      1      0.34     2.84     6.25 8.34 11.26 15.36 19.53 23.35                   LS-EEND (prop.)                           1       20.52   43.17   27.58
+                                                                                                                   Online (with oracle SAD)
+                                                                                                                    UIS-RNN [9]                               1         -       -      30.9
+               TABLE IV: DERs (%) on CALLHOME.                                                                      UIS-RNN-SML [23]                          1         -       -      27.3
+                                                                                                                    Core sample selection [20]                1         -       -     23.1
+                                            latency                         Number of speakers
+ Methods                                                                                                            EEND-EDA + FW-STB [25]–[27]               1       16.56   42.58   24.67
+                                              (s)           2           3          4       5       6       all      EEND-GLA-Small + BW-STB [27]              1       15.29   40.85   23.26
+ Offline
+                                                                                                                    EEND-GLA-Large + BW-STB [27]              1       13.55   40.39   21.92
+  EEND-GLA-Large [37]                          -        7.11 11.88 14.37 25.95 21.95 11.84                          LS-EEND (Sim{1-4}spk)                     1       14.82   40.91   22.95
+  AED-EEND-EE [17]                             -        5.69 9.81 12.44 23.35 21.72 10.08                           LS-EEND (long pre-train)                  1       13.00   37.48   20.63
+                                                                                                                    LS-EEND (prop.)                           1       13.05   37.18   20.57
+ Online
+  BW-EEND-EDA [24]                            10       11.82       18.30         25.93   -     -     -
+  FS-EEND [31]                                 1        10.1        14.6          21.2   -     -     -
+  EEND-EDA + FW-STB [25]–[27]                  1        9.08       13.33         19.36 30.09 37.21 14.93
+  EEND-GLA-Small + BW-STB [27]                 1        9.01       12.73         19.45 32.26 36.78 14.80         respectively. These two datasets are challenging in the sense
+  EEND-GLA-Large + BW-STB [27]                 1        9.20       12.42         18.21 29.54 35.03 14.29
+                                                                                                                 that up to 9 speakers can be involved in the test recordings.
+   LS-EEND (Sim{1-4}spk)                      1         7.12 12.60 17.63 29.05 36.76 13.58
+   LS-EEND (prop.)                            1         7.03 11.59 15.30 24.63 27.89 12.11                       The proposed model achieves the best performance among
+                                                                                                                 online methods under most conditions, which again verifies
+                                                                                                                 that the proposed model can simply handle a large number
+   Compared to our previous work FS-EEND [31], the present                                                       speakers by progressively increasing the training speakers. For
+work not only reduces the computational complexity (will                                                         the case with oracle SAD on DIHARD III, the proposed model
+be shown later), but also largely improves the diarization                                                       performs better than EEND-GLA-Small and Conformer OTS-
+performance, mainly by adopting the Conformer architecture,                                                      VAD, but comparable or worse than their variants, i.e. EEND-
+the Retention mechanism and the new training strategy. For                                                       GLA-Large and ResNet OTS-VAD. The encoder architecture
+example, the DERs is reduced from 14.93% to 8.34% for 4                                                          of the proposed model, i.e. four stacks of Conformer blocks, is
+speakers.                                                                                                        more similar to the one of EEND-GLA-Small and Conformer
+                                                                                                                 OTS-VAD. These results show that leveraging a larger encoder
+                                                                                                                 as in EEND-GLA-Large or a CNN encoder as in ResNet OTS-
+B. Results on Real-world Recordings                                                                              VAD is possibly more suitable for some scenarios.
+   In this section, we present the results on real-world datasets.                                                  In the proposed training strategy, model adaption with real-
+The results of two SOTA offline end-to-end diarization meth-                                                     world datasets is always based on the short-segment pre-
+ods, i.e. EEND-GLA-Large [37] and AED-EEND-EE [17], are                                                          trained model. One alternative model for real-world adaption
+also provided for reference. Scores are directly quoted from                                                     could be the one already fine-tuned with simulated long
+their papers when available. For AED-EEND-EE [17], among                                                         segments, e.g. the last model in Table III. The results of this
+different variants, the best-performing system for each dataset                                                  setting (long pre-train) are also provided in Table V and VI,
+is adopted. For comparison, the results of online diarization                                                    where adaption is performed directly using 400 s real-world
+methods in the literature are also directly quoted from their                                                    data. It can be seen that this alternative performs slightly worse
+papers.                                                                                                          than the proposed one, which means it is better to conduct
+   1) Results on CALLHOME: Table IV shows the results on                                                         model adaption starting with short segments.
+CALLHOME. The proposed model achieves new SOTA per-                                                                 3) Results on AMI: AMI has an average recording duration
+formance compared to other online methods. The performance                                                       of 33 minutes, which pose significant challenges especially for
+advantages get more clear along with the increase of speakers.                                                   online diarization systems to maintain the speaker consistency
+Considering that other online methods all used Sim{1-4}spk at                                                    over such a long time period. As discussed in Section III-D,
+the pre-training stage, we also provide the results (in grey) of                                                 the block-wise online diarization methods [26], [27] can
+the proposed model adapted from the pre-trained Sim{1-4}spk                                                      simply process long audio streams block by block, however
+model for reference, which also show certain performance                                                         the difficulty of resolving the speaker permutation ambiguity
+advantages.                                                                                                      between chunks gets higher for them with the increase of
+   2) Results on DIHARD II and DIHARD III: Table V                                                               audio length. This work aims to leverage one single model
+and VI show the results on DIHARD II and DIHARD III,                                                             to process long audio streams frame by frame, and speaker
+                                                                                                                                                                                    10
+
+
+
+             TABLE VI: DERs (%) on DIHARD III.
+                                                                                                             27     200s                                           400s->1600s
+                                           latency    Number of speakers                                            200s->400s                                     1600s
+  Methods                                                                                                    26     200s->400s->800s
+                                             (s)     ≤4       ≥5       all
+                                                                                                                    200s->400s->800s->1600s
+                                                                                                             25
+
+
+
+
+                                                                                Diarization erorr rate (%)
+  Offline
+   EEND-GLA-Large [37]                        -      13.64   43.67   19.49
+  Online
+                                                                                                             24
+   Overlap-aware speaker embeddings [18]      1      21.07   54.28   27.55
+   EEND-EDA + FW-STB [25]–[27]                1      19.00   50.21   25.09                                   23
+   EEND-GLA-Small + BW-STB [27]               1      15.87   47.27   22.00
+   EEND-GLA-Large + BW-STB [27]               1      14.81   45.17   20.73                                   22
+   LS-EEND (Sim{1-4}spk)                      1      14.56   46.01   20.69
+   LS-EEND (long pre-train)                   1      14.35   42.57   19.85                                   21
+   LS-EEND (prop.)                            1      13.96   42.98   19.61
+  Online (with oracle SAD)                                                                                   20
+   Zhang et al. [19]                         0.5        -      -     19.57
+   Core sample selection [20]                 1         -      -      19.3                                   19
+   EEND-EDA + FW-STB [25]–[27]                1      12.80   42.46   18.58                                        200     600     1000        1400          1800         2200
+   EEND-GLA-Small + BW-STB [27]               1      9.91    40.21   15.82                                                               Time (s)
+   EEND-GLA-Large + BW-STB [27]               1       8.85   38.86   14.70
+   Conformer OTS-VAD [28] *                  0.8        -      -     16.33            Fig. 3: DER curve with respect to audio length, for the AMI
+   ResNet OTS-VAD [28] *                     0.4        -      -     13.65            Dev set. ‘->’ denotes the next step of adaptation.
+    LS-EEND (Sim{1-4}spk)                     1      10.35   39.29   15.99
+    LS-EEND (long pre-train)                  1       9.48   36.69   14.78
+    LS-EEND (prop.)                           1       9.23   37.05   14.65                                              TABLE VII: DERs (%) on AMI.
+  ∗ : with accumulation-based inference process [28].                                                                                                latency
+                                                                                                        Methods                                                    Dev      Eval
+                                                                                                                                                        (s)
+
+embeddings and attractors are kept consistent along the entire                                          Offline
+stream. This is achieved by training with long segments in a                                             AED-EEND-EE + Conformer [17]                   -          13.63    13.00
+progressive way. To analyze the effectiveness of this training                                          Online
+strategy, DER of the proposed model w.r.t audio length with                                              Overlap-aware speaker embeddings [18]         1             -      30.4
+different training strategies is plotted in Fig. 3. Note that the                                        SSep AMI + VAD E2E [22]                       5             -      27.2
+                                                                                                         LS-EEND (prop.)                               1           20.97    20.76
+DER curves were smoothed using the Savizky-Golay filter
+                                                                                                        Online (with oracle SAD)
+[57] for visualization purpose. It can be seen that the 200s                                             Conservative SD [21]                         0.5            -      22.88
+model suffers from the length extrapolation problem, namely                                              Core sample selection [20]                    1             -      19.0
+the performance decreases when test audio length is larger                                               LS-EEND (prop.)                               1           16.74    16.66
+than training audio length. Directly fine-tuning with 1600 s
+data solves the length extrapolation problem, but degrades the
+performance of short audio part. The proposed progressive                                We first compare the complexity between the proposed
+training strategy, i.e. 200s->400s->800s->1600s, gradually                            model and our previous model FS-EEND [31], which use
+improve the performance of longer audio without degrading                             Retention and causal self-attention, respectively. At inference,
+the performance of short audio part. This demonstrates that                           Retention uses the recurrent paradigm. The FLOPS and RTF
+there does exist an optimization point being optimal for both                         as a function of audio length are shown in Fig. 4. Due
+the short and long audio parts, and the proposed training                             to the quadratic temporal complexity of self-attention, FS-
+strategy is effective for reaching such optimal point. When the                       EEND roughly has a linear increase in FLOPS/RTF with
+progress step is set to a larger value, the 400s->1600s model                         audio length. In contrast, due to the linear complexity of
+has a prominent performance decrease. Table VII shows the                             Retention, the FLOPS/RTF of the proposed model remains
+comparison results on AMI. We can see that the proposed                               constant regardless of the audio length, which makes the model
+model outperforms other online systems by a large margin.                             suitable for processing very long audio streams.
+                                                                                         Additionally, we compare RTFs with several SOTA online
+C. Computational Efficiency Analysis                                                  methods in Table VIII. The cascaded clustering-based methods
+   To assess the computational efficiency, we measure the                             [19], [20] usually exhibit a high RTF. [19] improves the
+floating point operations per second (FLOPS) 7 and real time                          computational efficiency by utilizing restored checkpoint state
+factor (RTF). Our finally proposed model, i.e. the model                              in agglomerative hierarchy clustering (AHC). In block-wise
+trained with Sim{1-8}spk, is evaluated. The calculation is                            online diarization methods [27], [28], normally a large block
+performed on an AMD EPYC 7742 64-Core CPU @ 2.25                                      length is required to ensure the processing accuracy, while
+GHz using a single thread, without using any GPU.                                     a small block shift is required to have a small processing
+                                                                                      latency. As a result, due to the large block overlap, the
+  7 FLOPS (G/s) is calculated by counting the number of floating point
+                                                                                      computational efficiency becomes lower, as every frame needs
+operations and then dividing by the sequence length. We use the official tool
+provided by PyTorch (torch.utils.flop counter.FlopCounterMode) for FLOPS              to be processed block   length
+                                                                                                         block shift times. In contrast, the proposed
+computation.                                                                          model processes once per frame, resulting in the RTF about
+                                                                                                                                                                                  11
+
+
+
+                                                       0.25                                                                       Groud-truth label
+                    FS-EEND                                       FS-EEND                                  1.0
+          0.9       LS-EEND                            0.20       LS-EEND
+
+
+
+
+                                                                                             Probability
+                                        Real time factor
+FLOPS (G/s)
+
+                                                                                                           0.5
+          0.8                                          0.15
+                                                       0.10                                                0.0
+          0.7                                                                                                        Prediction of LS-EEND-w/o termination marker
+                                                       0.05
+          0.6
+
+
+
+
+                                                                                             Probability
+                                                                                                           0.6
+                0      100 200 300 400                        0     100 200 300 400
+                          Time (s)                                     Time (s)                            0.4
+                    (a) FLOPS (G/s)                                  (b) RTF
+                                                                                                                                Prediction of LS-EEND
+Fig. 4: FLOPS and RTF comparison between FS-EEND [31]
+                                                                                                           0.6
+
+
+
+
+                                                                                             Probability
+with self-attention and the proposed LS-EEND with Retention.
+
+                    TABLE VIII: Real time factor comparison.                                               0.4
+
+                     Method                                Device              #Thread RTF                       0      20         40             60           80           100
+   Core sample selection [20] †
+                                                                                                                                       Time (s)
+       Zhang et al. [19] †
+                                       NVIDIA Geforce RTX 3090 GPU
+                                Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz
+                                                                                 1
+                                                                                 1
+                                                                                      0.10
+                                                                                      0.10
+                                                                                                                        spk_1       spk_2              spk_3        spk_4
+EEND-GLA-Small + BW-STB [27] † Intel Xeon Gold 6132 CPU @ 2.60 GHz               7   0.16
+    ResNet OTS-VAD [28] †              NVIDIA Geforce RTX 3090 GPU               -    0.16     Fig. 5: An example of predicted speaker activities (for two
+  EEND-EDA + FW-STB [26]*        AMD EPYC 7742 64-Core CPU @ 2.25 GHz            1   0.247     ground truth speakers) when using or not using the speaker
+        LS-EEND (prop.)          AMD EPYC 7742 64-Core CPU @ 2.25 GHz            1   0.028
+                                                                                               termination marker.
+      † : RTF values are quoted from their original papers.
+      ∗ : run inference on the same platform as the proposed model.
+
+                                                                                               BCE achieves better speaker embeddings than PIT, as we have
+an order of magnitude lower than that of EEND-EDA + FW-                                        observed considerably smaller embedding similarity loss for
+STB when using the same computing device, and several times                                    BCE than for PIT (the embedding similarity losses are not
+lower than other methods although some of them use GPUs                                        shown here). As a result, BCE noticeably outperforms PIT on
+or multiple threads.                                                                           simulated test sets. By contrast, when adapting the model with
+                                                                                               a small amount of real-world data, the more challenging BCE
+D. Ablation Study                                                                              task cannot be well trained, as it has a larger generalization
+   Table IX shows the results of ablation experiments to verify                                error (which is not shown here) than PIT. Overall, using BCE
+the effectiveness of the various schemes proposed in this work.                                with a large amount of simulated data for pre-training and
+Due to the largely increased training cost with more speakers,                                 using PIT for adaption (if only a small amount of real-world
+all ablation studies are conducted on data with no more than 4                                 data are available) is the optimal training configuration for the
+speakers. Specifically, the ablation models are pre-trained with                               proposed model.
+up to Sim{1-4}spk data, and then adapted with real-world data                                     Next, on top of the LS-EEND (Sim{1-4}spk) model with
+containing no more than 4 speakers.                                                            the optimal training configuration, i.e. BCE pre-training plus
+   We first compare when training the model with BCE loss                                      PIT adaption, we conduct ablation experiments by either
+(according to the speaker appearance order) or PIT loss. Note                                  removing one component (w/o one component) or replacing
+that the diarization performance is always measured with the                                   one component with an alternative (with an alternative). When
+best matching speaker order. We can see that BCE noticeably                                    evaluated with appearance order, the DERs get higher. This
+outperforms PIT for pre-training with simulated datasets.                                      performance degradation reflects the enrollment failure rate for
+However, when adapting the BCE pre-trained model to real-                                      speakers appearing, with the failure rate rising as the number
+world datasets, PIT noticeably outperforms BCE. Due to the                                     of speaker increases. The effectiveness of L2-normalization,
+worse performance of PIT pre-training, PIT pre-training plus                                   embedding similarity loss, look-ahead, convolution module in
+PIT adaption does not perform as well as BCE pre-training                                      Conformer, non-speech marker and termination marker are
+plus PIT adaption. Appearance order is a natural arrangement                                   validated, as the DERs get higher (for most conditions) for
+of speaker order for online diarization, which is also consistent                              both simulated and real-world data when any of these compo-
+with the causal learning of the diarization network, in the                                    nents is removed. When removing the embedding similarity
+sense that the network can sequentially arrange speaker based                                  loss, the performance degradation on simulated data becomes
+on historical information for both speaker embedding learning                                  more prominent as the number of speakers increases, which
+and attractor learning. Note that, in EEND, the changing/local                                 indicates that it is indeed more difficult for distinguishing
+speaker embeddings are learned based on certain rules, which                                   more speakers, and the proposed embedding similarity loss
+means the order of multiple speaker embeddings also does                                       helps to mitigate this problem. The performance degradation is
+matter. However, generally speaking, BCE training is more                                      also significant for the longest AMI data, which indicates that
+challenging than PIT training, as BCE forces a certain con-                                    the embedding similarity loss is also helpful for maintaining
+straint compared to PIT. When training with a large amount of                                  the consistence of speaker embeddings along a very long
+simulated data, both BCE and PIT can be well trained to have                                   period. The considerable performance degradation caused by
+a small generalization error from training to test. In addition,                               removing the non-speech marker suggests that the non-speech
+                                                                                                                                                                                 12
+
+
+
+                                                                       TABLE IX: DERs (%) of ablation experiments.
+                                                                            Simulated datasets                                       Real-word datasets
+ Methods
+                                                       Diarization                 Number of speakers            Diarization CALLHOME DIHARD II DIHARD III           AMI
+                                                          loss                                                      loss
+                                                                        1          2     3       4     All (≤ 4)                ≤4       ≤4        ≤4             Dev     Eval
+                                                                                                                  PIT        11.67        21.56           14.56   23.63 22.39
+                                                             BCE       0.45    4.14    7.99    11.34     7.59
+ LS-EEND (Sim{1-4}spk)                                                                                            BCE        14.07        24.48           16.45   40.53 36.08
+                                                             PIT       0.77    6.89    13.40 18.79      12.63     PIT        14.32        25.38           16.98   33.74 29.07
+           evaluation with appearance order                  BCE       0.45 5.68       11.39   17.46    11.25      -           -            -               -       -       -
+           w/o L2-normalization                              BCE       0.45 4.10        8.17   11.86     7.65     PIT        11.71        21.73           14.62   23.24   23.59
+           w/o embedding similarity loss                     BCE       0.45 4.74       10.69   15.16     9.97     PIT        12.77        23.89           16.70   27.54   27.57
+           w/o look-ahead                                    BCE       0.49 5.48       10.67   14.03     9.68     PIT        12.76        22.97           15.74   29.07   27.71
+           w/o convolution module                            BCE       0.46 4.94       11.87   16.77    10.97     PIT        13.26        22.91           16.42   28.73   29.32
+           w/o non-speech marker                             BCE       0.47 3.90        8.63   11.86     7.93     PIT        12.15        21.80           15.23   23.60   23.39
+           w/o termination marker                            BCE       0.84 10.24      14.02   11.89    10.81     PIT        12.65        23.17           15.39   25.43   24.53
+           with γ=Eq.(5)                                     BCE       0.37 3.92       8.95    18.74    10.68     PIT        17.61        29.57           23.88   41.63   45.37
+           with masked self-attention                        BCE       0.53 3.76        7.95    9.86     6.93     PIT        11.69        21.02           14.03   20.59   22.69
+
+
+
+
+                                      200s                                         400s->1600s           progressive training strategy on one of the baseline sys-
+                               36                                                  1600s
+                                      200s->400s                                                         tems, LS-EEND(Sim{1-4})-w/o embedding similarity loss. It
+                                      200s->400s->800s                                                   is demonstrated that the proposed training strategy remains
+                               34     200s->400s->800s->1600s
+                                                                                                         effective when applied to alternative models.
+  Diarization erorr rate (%)
+
+
+
+
+                               32                                                                           Furthermore, Fig. 7 visualizes and compares the speaker
+                                                                                                         embeddings for different ablation cases. It can be seen that
+                               30                                                                        each component enhances the embedding distribution with
+                                                                                                         better clustering of same speakers and discrimination between
+                               28                                                                        different speakers. Specifically, PIT (pre-)training achieves less
+                                                                                                         concentrated intra-speaker embeddings and less distinct em-
+                               26                                                                        beddings between single-speaker and overlapped speakers. The
+                                                                                                         embedding similarity loss improves clustering for individual
+                               24                                                                        speaker and also causes embeddings of overlapping speech
+                                    200    600      1000        1400        1800       2200              to be distributed in between single-speaker embeddings. The
+                                                           Time (s)
+                                                                                                         look-ahead mechanism helps to remove some outliers. When
+Fig. 6: DER curve with respect to audio length of LS-EEND                                                γ=Eq.(5), the embeddings for same speakers exhibit noticeable
+(Sim{1-4}spk)-w/o embedding similarity loss, for the AMI                                                 discontinuities, indicating that information decay can impair
+Dev set. ‘->’ denotes the next step of adaptation.                                                       the model’s ability to maintain speaker consistency over long
+                                                                                                         periods of time.
+
+attractor helps improve the discriminability of speech and
+non-speech frames to some extent. Removing the termination                                                                     VI. C ONCLUSION
+marker causes a significant performance degradation when
+the number of active speakers is smaller than the maximum                                                   This paper proposes the LS-EEND model, for long-form
+number (4 in this experiment), such as the results of 2 and 3                                            streaming end-to-end neural diarization. The key point of LS-
+speakers in the simulated test sets. Fig. 5 shows an example                                             EEND is to model speakers within the self-attention-based
+where fake speakers are detected when there is no termination                                            decoder along both the time and speaker dimensions, which
+marker. In contrast, the detection of active speakers can be                                             enables information retrieval from historical frames and in
+correctly terminated when the termination marker is used.                                                between speakers. Another important point of LS-EEND is the
+   To verify our new setting of γ = 1 in Retention, its perfor-                                          adaptation of Retention, which ensures the exploitation of very
+mance is compared with the original γ setting as specified in                                            long-term dependencies for the same speaker and meanwhile
+(5). The significant performance degradation on simulated data                                           the constant computation cost. With the multi-step progressive
+with 4 speakers and on real-world data when setting γ=Eq.(5)                                             training strategy, the proposed model is able to handle a high
+indicates that information decay over time is detrimental to                                             number of speakers and very long audio recordings, which is
+long-speech diarization. When we replace the Retention mod-                                              crucial for real applications. Note that the maximum number
+ule with masked self-attention, performance can be slightly                                              of speakers is arbitrarily set to 8 in this work. As shown in the
+improved, but with a quadratic temporal complexity. Note that                                            present experiments that diarization performance is reasonably
+the audio length when fine-tuning on AMI is increased only                                               decreased when the number of speakers is increased to 8, we
+up to 800 s, due to the limit of GPU memory.                                                             believe that it can be further increased if necessary, with a
+   In Fig. 6, we evaluate the effectiveness of the proposed                                              reasonable performance decrease.
+                                                                                                                                                           13
+
+
+
+
+   spk_1                                  spk_1                                 [6] M. Yang, N. Kanda, X. Wang, J. Chen, P. Wang, J. Xue, J. Li,
+   spk_2                                  spk_2                                     and T. Yoshioka, “Diarist: Streaming speech translation with speaker
+   spk_3                                  spk_3                                     diarization,” in Proc. IEEE Int. Conf. Acoust., Speech, Signal Process.,
+                                                                                    2024, pp. 10 866–10 870.
+   spk_4                                  spk_4                                 [7] S. Maiti, Y. Ueda, S. Watanabe, C. Zhang, M. Yu, S.-X. Zhang, and
+   overlap                                overlap                                   Y. Xu, “Eend-ss: Joint end-to-end neural speaker diarization and speech
+                                                                                    separation for flexible number of speakers,” in Proc. IEEE Spoken Lang.
+                                                                                    Technol. Workshop, 2023, pp. 480–487.
+                                                                                [8] H. Taherian and D. Wang, “Multi-channel conversational speaker sep-
+                                                                                    aration via neural diarization,” IEEE/ACM Trans. Audio, Speech, Lang.
+                                                                                    Process., vol. 32, pp. 2467–2476, 2024.
+                                                                                [9] A. Zhang, Q. Wang, Z. Zhu, J. Paisley, and C. Wang, “Fully supervised
+                                                                                    speaker diarization,” in Proc. IEEE Int. Conf. Acoust., Speech, Signal
+                                                                                    Process., 2019, pp. 6301–6305.
+      (a) proposed model                    (b) PIT (pre-)training             [10] Y. Fujita, N. Kanda, S. Horiguchi, K. Nagamatsu, and S. Watanabe,
+                                                                                    “End-to-end neural speaker diarization with permutation-free objec-
+                                                                                    tives,” in Proc. Interspeech, 2019, pp. 4300–4304.
+   spk_1                                                                       [11] Y. Fujita, N. Kanda, S. Horiguchi, Y. Xue, K. Nagamatsu, and S. Watan-
+   spk_2                                                                            abe, “End-to-end neural speaker diarization with self-attention,” in Proc.
+   spk_3                                                                            IEEE Autom. Speech Recognit. Understanding Workshop, 2019, pp. 296–
+   spk_4                                                                            303.
+   overlap                                                                     [12] S. Horiguchi, Y. Fujita, S. Watanabe, Y. Xue, and K. Nagamatsu, “End-
+                                                                                    to-end speaker diarization for an unknown number of speakers with
+                                                                                    encoder-decoder based attractors,” in Proc. Interspeech, 2020, pp. 269–
+                                          spk_1                                     273.
+                                          spk_2                                [13] S. Horiguchi, Y. Fujita, S. Watanabe, Y. Xue, and P. Garcı́a, “Encoder-
+                                                                                    decoder based attractors for end-to-end neural diarization,” IEEE/ACM
+                                          spk_3                                     Trans. Audio, Speech, Lang. Process., vol. 30, pp. 1493–1507, 2022.
+                                          spk_4                                [14] S. Horiguchi, P. Garcı́a, Y. Fujita, S. Watanabe, and K. Nagamatsu,
+                                          overlap                                   “End-to-end speaker diarization as post-processing,” in Proc. IEEE Int.
+                                                                                    Conf. Acoust., Speech, Signal Process., 2021, pp. 7188–7192.
+     (c) w/o similarity loss                  (d) w/o look-ahead               [15] D. Yu, M. Kolbæk, Z.-H. Tan, and J. Jensen, “Permutation invariant
+                                                                                    training of deep models for speaker-independent multi-talker speech
+                                                                                    separation,” in Proc. IEEE Int. Conf. Acoust., Speech, Signal Process.,
+   spk_1                                  spk_1                                     2017, pp. 241–245.
+   spk_2                                  spk_2                                [16] M. Rybicka, J. Villalba, N. Dehak, and K. Kowalczyk, “End-to-end neu-
+   spk_3                                  spk_3                                     ral speaker diarization with an iterative refinement of non-autoregressive
+   spk_4                                  spk_4                                     attention-based attractors,” in Proc. Interspeech, 2022, pp. 5090–5094.
+   overlap                                overlap                              [17] Z. Chen, B. Han, S. Wang, and Y. Qian, “Attention-based encoder-
+                                                                                    decoder end-to-end neural diarization with embedding enhancer,”
+                                                                                    IEEE/ACM Trans. Audio, Speech, Lang. Process., vol. 32, pp. 1636–
+                                                                                    1649, 2024.
+                                                                               [18] J. M. Coria, H. Bredin, S. Ghannay, and S. Rosset, “Overlap-aware low-
+                                                                                    latency online speaker diarization based on end-to-end local segmenta-
+                                                                                    tion,” in Proc. IEEE Autom. Speech Recognit. Understanding Workshop,
+                                                                                    2021, pp. 1139–1146.
+                                                                               [19] Y. Zhang, Q. Lin, W. Wang, L. Yang, X. Wang, J. Wang, and M. Li,
+                                                                                    “Low-Latency Online Speaker Diarization with Graph-Based Label
+      (e) w/o convolution                           (f) γ=Eq.(5)
+                                                                                    Generation,” in Proc. Odyssey, 2022, pp. 162–169.
+Fig. 7: t-SNE visualization [58] of speaker embeddings in 2-                   [20] Y. Yue, J. Du, M.-K. He, Y. Yeung, and R. Wang, “Online speaker
+                                                                                    diarization with core samples selection,” in Proc. Interspeech, 2022, pp.
+dimensional space, for the case of 4 speakers.                                      1466–1470.
+                                                                               [21] Y. Kwon, H.-S. Heo, B.-J. Lee, Y. J. Kim, and J.-W. Jung, “Absolute
+                                                                                    decision corrupts absolutely: Conservative online speaker diarisation,” in
+                                                                                    Proc. IEEE Int. Conf. Acoust., Speech, Signal Process., 2023, pp. 1–5.
+                            R EFERENCES                                        [22] E. Gruttadauria, M. Fontaine, and S. Essid, “Online speaker diarization
+                                                                                    of meetings guided by speech separation,” in Proc. IEEE Int. Conf.
+[1] T. J. Park, N. Kanda, D. Dimitriadis, K. J. Han, S. Watanabe, and               Acoust., Speech, Signal Process., 2024, pp. 11 356–11 360.
+    S. Narayanan, “A review of speaker diarization: Recent advances with       [23] E. Fini and A. Brutti, “Supervised online diarization with sample mean
+    deep learning,” Comput. Speech Lang., vol. 72, no. 101317, 2022.                loss for multi-domain data,” in Proc. IEEE Int. Conf. Acoust., Speech,
+[2] N. Dawalatabad, S. Madikeri, C. C. Sekhar, and H. A. Murthy, “Novel             Signal Process., 2020, pp. 7134–7138.
+    architectures for unsupervised information bottleneck based speaker di-    [24] E. Han, C. Lee, and A. Stolcke, “Bw-eda-eend: Streaming end-to-end
+    arization of meetings,” IEEE/ACM Trans. Audio, Speech, Lang. Process.,          neural speaker diarization for a variable number of speakers,” in Proc.
+    vol. 29, pp. 14–27, 2021.                                                       IEEE Int. Conf. Acoust., Speech, Signal Process., 2021, pp. 7193–7197.
+[3] G. Finley, E. Edwards, A. Robinson, N. Sadoughi, J. Fone, M. Miller,       [25] Y. Xue, S. Horiguchi, Y. Fujita, S. Watanabe, P. Garcı́a, and K. Naga-
+    D. Suendermann-Oeft, M. Brenndoerfer, and N. Axtmann, “An Auto-                 matsu, “Online end-to-end neural diarization with speaker-tracing
+    mated Assistant for Medical Scribes,” in Proc. Interspeech, 2018, pp.           buffer,” in IEEE Spoken Language Technology Workshop (SLT), 2021,
+    3212–3213.                                                                      pp. 841–848.
+[4] L. Serafini, S. Cornell, G. Morrone, E. Zovato, A. Brutti, and S. Squar-   [26] Y. Xue, S. Horiguchi, Y. Fujita, Y. Takashima, S. Watanabe, L. P. G.
+    tini, “An experimental review of speaker diarization methods with               Perera, and K. Nagamatsu, “Online streaming end-to-end neural diariza-
+    application to two-speaker conversational telephone speech recordings,”         tion handling overlapping speech and flexible numbers of speakers,” in
+    Comput. Speech Lang., vol. 82, 2023.                                            Proc. Interspeech, 2021, pp. 3116–3120.
+[5] S. Cornell, J.-W. Jung, S. Watanabe, and S. Squartini, “One model to       [27] S. Horiguchi, S. Watanabe, P. Garcı́a, Y. Takashima, and Y. Kawaguchi,
+    rule them all ? towards end-to-end joint speaker diarization and speech         “Online neural diarization of unlimited numbers of speakers using global
+    recognition,” in Proc. IEEE Int. Conf. Acoust., Speech, Signal Process.,        and local attractors,” IEEE/ACM Trans. Audio, Speech, Lang. Process.,
+    2024, pp. 11 856–11 860.                                                        vol. 31, pp. 706–720, 2023.
+                                                                                                                                                             14
+
+
+
+[28] W. Wang and M. Li, “Online neural speaker diarization with target             [51] T. Ko, V. Peddinti, D. Povey, M. L. Seltzer, and S. Khudanpur, “A
+     speaker tracking,” IEEE/ACM Trans. Audio, Speech, Lang. Process.,                  study on data augmentation of reverberant speech for robust speech
+     vol. 32, pp. 5078–5091, 2024.                                                      recognition,” in Proc. IEEE Int. Conf. Acoust., Speech, Signal Process.,
+[29] M. Cheng, Y. Lin, and M. Li, “Sequence-to-sequence neural diarization              2017, pp. 5220–5224.
+     with automatic speaker detection and representation,” arXiv preprint          [52] A. F. Martin and M. A. Przybocki, “The nist speaker recognition
+     arXiv:2411.13849, 2024.                                                            evaluations: 1996-2001,” in 2001: A Speaker Odyssey-The Speaker
+[30] Y. Sun, L. Dong, S. Huang, S. Ma, Y. Xia, J. Xue, J. Wang, and F. Wei,             Recognition Workshop, 2001.
+     “Retentive network: A successor to Transformer for large language             [53] N. Ryant, K. Church, C. Cieri, A. Cristia, J. Du, S. Ganapathy, and
+     models,” arXiv preprint arXiv: 2307.08621, 2023.                                   M. Liberman, “The second dihard diarization challenge: dataset, task,
+[31] D. Liang, N. Shao, and X. Li, “Frame-wise streaming end-to-end speaker             and baselines,” in Proc. Interspeech, 2019, pp. 978–982.
+     diarization with non-autoregressive self-attention-based attractors,” in      [54] N. Ryant, P. Singh, V. Krishnamohan, R. Varma, K. Church, C. Cieri,
+     Proc. IEEE Int. Conf. Acoust., Speech, Signal Process., 2024, pp.                  J. Du, S. Ganapathy, and M. Liberman, “The third DIHARD diarization
+     10 521–10 525.                                                                     challenge,” in Proc. Interspeech, 2021, pp. 3570–3574.
+[32] D. Garcia-Romero, D. Snyder, G. Sell, D. Povey, and A. McCree,                [55] J. Carletta, S. Ashby, S. Bourban, M. Flynn, M. Guillemot, T. Hain,
+     “Speaker diarization using deep neural network embeddings,” in Proc.               J. Kadlec, V. Karaiskos, W. Kraaij, M. Kronenthal et al., “The ami meet-
+     IEEE Int. Conf. Acoust., Speech, Signal Process., 2017, pp. 4930–4934.             ing corpus: A pre-announcement,” in Machine Learning for Multimodal
+[33] D. Snyder, D. Garcia-Romero, G. Sell, D. Povey, and S. Khudanpur,                  Interaction. Springer, 2006, pp. 28–39.
+     “X-vectors: Robust dnn embeddings for speaker recognition,” in Proc.          [56] D. P. Kingma and J. Ba, “Adam: A method for stochastic optimization,”
+     IEEE Int. Conf. Acoust., Speech, Signal Process., 2018, pp. 5329–5333.             in Proc. Int. Conf. Learn. Representations, 2015.
+[34] N. J. M. S. Mary, S. Umesh, and S. V. Katta, “S-vectors and tesa:             [57] A. Savitzky and M. J. E. Golay, “Smoothing and differentiation of data
+     Speaker embeddings and a speaker authenticator based on transformer                by simplified least squares procedures,” Analytical Chemistry, vol. 36,
+     encoder,” IEEE/ACM Trans. Audio, Speech, Lang. Process., vol. 30, pp.              no. 8, pp. 1627–1639, 1964.
+     404–413, 2022.                                                                [58] L. Van der Maaten and G. Hinton, “Visualizing data using t-sne.” Journal
+[35] A. Bouguettaya, Q. Yu, X. Liu, X. Zhou, and A. Song, “Efficient                    of machine learning research, vol. 9, no. 11, 2008.
+     agglomerative hierarchical clustering,” Expert Syst. Appl., vol. 42, no. 5,
+     pp. 2785–2797, 2015.
+[36] D. Huang, C.-D. Wang, J.-S. Wu, J.-H. Lai, and C.-K. Kwoh, “Ultra-
+     scalable spectral clustering and ensemble clustering,” IEEE Trans.
+     Knowl. Data Eng., vol. 32, no. 6, pp. 1212–1226, 2019.
+[37] S. Horiguchi, S. Watanabe, P. Garcı́a, Y. Xue, Y. Takashima, and
+     Y. Kawaguchi, “Towards neural diarization for unlimited numbers of
+     speakers using global and local attractors,” in Proc. IEEE Autom. Speech
+     Recognit. Understanding Workshop, 2021, pp. 98–105.
+[38] C. Quan and X. Li, “Multi-channel narrow-band deep speech separation
+     with full-band permutation invariant training,” in Proc. IEEE Int. Conf.
+     Acoust., Speech, Signal Process., 2022, pp. 541–545.
+[39] Y. Takashima, Y. Fujita, S. Watanabe, S. Horiguchi, P. Garcı́a, and
+     K. Nagamatsu, “End-to-end speaker diarization conditioned on speech
+     activity and overlap detection,” in 2021 IEEE Spoken Language Tech-
+     nology Workshop (SLT), 2021, pp. 849–856.
+[40] A. Gulati, J. Qin, C.-C. Chiu, N. Parmar, Y. Zhang, J. Yu, W. Han,
+     S. Wang, Z. Zhang, Y. Wu, and R. Pang, “Conformer: Convolution-
+     augmented transformer for speech recognition,” in Proc. Interspeech,
+     2020, pp. 5036–5040.
+[41] Z. Borsos, R. Marinier, D. Vincent, E. Kharitonov, O. Pietquin, M. Shar-
+     ifi, D. Roblek, O. Teboul, D. Grangier, M. Tagliasacchi, and N. Zeghi-
+     dour, “Audiolm: A language modeling approach to audio generation,”
+     IEEE/ACM Trans. Audio, Speech, Lang. Process., vol. 31, pp. 2523–
+     2533, 2023.
+[42] S. Chen, C. Wang, Z. Chen, Y. Wu, S. Liu, Z. Chen, J. Li, N. Kanda,
+     T. Yoshioka, X. Xiao et al., “Wavlm: Large-scale self-supervised pre-
+     training for full stack speech processing,” IEEE J. Selected Topics Signal
+     Process., vol. 16, no. 6, pp. 1505–1518, 2022.
+[43] Y. Sun, L. Dong, B. Patra, S. Ma, S. Huang, A. Benhaim, V. Chaudhary,
+     X. Song, and F. Wei, “A length-extrapolatable transformer,” in Proc.
+     Annu. Meeting Assoc. Comput. Linguistics, 2023, pp. 14 590–14 604.
+[44] A. Nicolson and K. K. Paliwal, “Masked multi-head self-attention for
+     causal speech enhancement,” Speech Communication, vol. 125, pp. 80–
+     96, 2020.
+[45] P. Ramachandran, B. Zoph, and Q. V. Le, “Swish: a self-gated activation
+     function,” arXiv preprint arXiv:1710.05941, 2017.
+[46] X. Li, N. Shao, and X. Li, “Self-supervised audio teacher-student
+     transformer for both clip-level and frame-level tasks,” IEEE/ACM Trans.
+     Audio, Speech, Lang. Process., vol. 32, pp. 1336–1351, 2024.
+[47] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+     Ł. Kaiser, and I. Polosukhin, “Attention is all you need,” in Proc. Adv.
+     Neural Inf. Process. Syst., 2017.
+[48] S. Wang, Z. Chen, K. A. Lee, Y. Qian, and H. Li, “Overview of speaker
+     modeling and its applications: From the lens of deep speaker representa-
+     tion learning,” IEEE/ACM Trans. Audio, Speech, Lang. Process., vol. 32,
+     pp. 4971–4998, 2024.
+[49] D. O’Shaughnessy, “Review of methods for automatic speaker verifi-
+     cation,” IEEE/ACM Trans. Audio, Speech, Lang. Process., vol. 32, pp.
+     1776–1789, 2024.
+[50] D. Snyder, G. Chen, and D. Povey, “Musan: A music, speech, and noise
+     corpus,” CoRR, 2015.
+

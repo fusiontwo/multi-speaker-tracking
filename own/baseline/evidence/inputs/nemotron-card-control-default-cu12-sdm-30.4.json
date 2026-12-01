@@ -1,0 +1,115 @@
+{
+ "spec": "cu12:sdm:30.4:control-default",
+ "mode": "control-default",
+ "stack": "cu12",
+ "channel": "sdm",
+ "latency": "30.4",
+ "source_run": "nemo-official-cu12-sdm-30.4",
+ "tool_sha256": "4106c8b1a62ea7f4ce1bb7c2afa6488c89c92e974296c1cbd53cd7ebbf2ab544",
+ "allocator_source_sha256": "feb95f4135dc635384ae7d7e552990b6e5a30fa68160df5e68b9f30336f2af91",
+ "compare_tool_sha256": "c55aba4e3f12840ed67d8f9c55e94e983af76e426f3d1abfeca462a0a7eb327d",
+ "command": [
+  "model_path=/home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo",
+  "dataset_manifest=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-control-default-cu12-sdm-30.4/audio.jsonl",
+  "batch_size=32",
+  "collar=0",
+  "ignore_overlap=false",
+  "precision=bf16",
+  "compile_encoder=false",
+  "max_batch_dur=3000.0",
+  "chunk_left_context=0",
+  "spkcache_len=264",
+  "chunk_len=340",
+  "chunk_right_context=40",
+  "fifo_len=40",
+  "spkcache_update_period=300",
+  "out_rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-control-default-cu12-sdm-30.4/rttm",
+  "out_preds_tensors=/home/yereum/speech-official-XyMSS1/outputs/nemo-card-control-default-cu12-sdm-30.4/predictions.pt"
+ ],
+ "allocator": "PyTorch caching allocator",
+ "reference_seconds": 90.9,
+ "monitor": {
+  "exit_code": 0,
+  "wall_s": 18.1,
+  "stopped_by_guard": null,
+  "host_min_available_gib": 44.69,
+  "swap_growth_max_gib": 0.0,
+  "job_rss_max_gib": 11.89,
+  "gpu_used_max_mib": 7453,
+  "pcie_rx_gib": 0.57,
+  "pcie_tx_gib": 3.91,
+  "dmon_seconds": 17,
+  "vmstat_delta": {
+   "pswpin": 53626,
+   "pswpout": 0,
+   "pgmajfault": 35685,
+   "numa_pages_migrated": 0,
+   "pgmigrate_success": 0,
+   "pgmigrate_fail": 0
+  },
+  "guards": {
+   "min_available_gib": 6.0,
+   "max_swap_growth_gib": 1.0,
+   "time_limit_s": 1354.560785293579
+  }
+ },
+ "slowdown": 0.2,
+ "memory": {
+  "library": null,
+  "host_peak_rss_gib": 9.823047637939453,
+  "cuda_initialized": true,
+  "allocator": "PyTorch caching allocator",
+  "allocated_peak": 5.59171724319458,
+  "reserved_peak": 6.044921875,
+  "allocation_count": 131536,
+  "allocator_active": true,
+  "total_gib": 15.4356689453125
+ },
+ "allocator_active": true,
+ "score": {
+  "recordings": 16,
+  "DER_percent": 11.128408165518215,
+  "confusion_percent": 1.1755775285337664,
+  "false_alarm_percent": 4.121094541628436,
+  "miss_percent": 5.831736095356014,
+  "SCA_percent": 87.5,
+  "speaker_count_MAE": 0.125
+ },
+ "stored_score": {
+  "recordings": 16,
+  "DER_percent": 11.128408165518215,
+  "confusion_percent": 1.1755775285337664,
+  "false_alarm_percent": 4.121094541628436,
+  "miss_percent": 5.831736095356014,
+  "SCA_percent": 87.5,
+  "speaker_count_MAE": 0.125
+ },
+ "against_stored": {
+  "recordings": [
+   16,
+   16
+  ],
+  "same_ids_same_order": true,
+  "same_id_set": true,
+  "duplicates": [],
+  "missing_in_b": [],
+  "missing_in_a": [],
+  "counts_consistent": true,
+  "settings_equal": true,
+  "settings_differing": [],
+  "model_equal": true,
+  "manifest_equal": true,
+  "bitwise_recordings": 16,
+  "differing_recordings": [],
+  "bitwise_agrees_with_hashes": true,
+  "rttm_same_names": true,
+  "rttm_differing": [],
+  "rttm_files": [
+   16,
+   16
+  ],
+  "identical": true,
+  "per_recording_differences": {}
+ },
+ "passed": true
+}

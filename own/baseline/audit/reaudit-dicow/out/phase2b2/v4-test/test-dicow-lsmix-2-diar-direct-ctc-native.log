@@ -1,0 +1,28 @@
+ok   real records of the passed condition -> accept 
+ok   row names another run (wrong run ID) -> reject (AssertionError: not the official-tree pair of its run: dicow-ami-ihm-oracle-ctc-native)
+ok   row B is the modified-tree history run -> reject (AssertionError: not the official-tree pair of its run: dicow-lsmix-2-diar-direct-ctc-native)
+ok   A record of another run -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the record names another run or installation)
+ok   A record missing -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: missing evidence/inputs/dicow-official-full-dicow-lsmix-2-diar-direct-ctc-native.json)
+ok   B record missing -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: missing evidence/inputs/dicow-official-full-b-dicow-lsmix-2-diar-direct-ctc-native.json)
+ok   installations swapped -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the record names another run or installation)
+ok   row checkpoint is another revision -> reject (AssertionError: checkpoint 0000000000000000000000000000000000000000 is not the frozen DiCoW revision)
+ok   decode used another model folder -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: not the official decode command)
+ok   A not passed -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the record did not pass on the whole condition)
+ok   B not the whole condition -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the record did not pass on the whole condition)
+ok   A covers one recording fewer than the condition -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the record covers 2619 of 2620 recordings)
+ok   A and B count other than the scored run -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the record covers 2621 of 2620 recordings; dicow-lsmix-2-diar-direct-ctc-native b: the record covers 2621 of 2620 recordings)
+ok   modified-tree scored roster (score.json) missing: not evidence, still accepted -> accept 
+ok   B tree decode exit 1 -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the decode failed or is incomplete)
+ok   A written by an older tool version -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: record written by another tools/dicow_official_full.py)
+ok   launcher record a missing -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: missing evidence/inputs/dicow-launcher-batch-dicow-lsmix-2-diar-direct-ctc-native.json)
+ok   launcher record b by an older tool version -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: no passed launcher check by the current tools/dicow_launcher_batch.py)
+ok   B bound tree record changed after the fact -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the bound tree record is missing or changed; dicow-lsmix-2-diar-direct-ctc-native b: main.py's Metrics line in the decode log differs from the records; dicow-lsmix-2-diar-direct-ctc-native b: tcpWER differs between main.py's metrics, the tree record, the record and errors/length)
+ok   A from another source commit -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the record names another commit, environment or tree)
+ok   row score differs from the A record -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: score differs from the row)
+ok   A and B from the same installation environment -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the record names another commit, environment or tree)
+ok   DiariZen run with both passed driver records -> accept 
+ok   DiariZen run, driver a missing -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: missing evidence/inputs/dicow-official-diarizen-driver-dicow-lsmix-2-diar-direct-ctc-native.json)
+ok   DiariZen run, driver b not passed -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the segment driver did not pass)
+ok   DiariZen run, decode read other segments -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native a: the decode did not read the driver segments; dicow-lsmix-2-diar-direct-ctc-native a: the launcher check counted 5207 items, the cut set has None; dicow-lsmix-2-diar-direct-ctc-native a: the launcher check used another cut set)
+ok   DiariZen run, driver of the other installation -> reject (AssertionError: dicow-lsmix-2-diar-direct-ctc-native: dicow-lsmix-2-diar-direct-ctc-native b: the segment driver did not pass)
+27 / 27 cases behave; PASSED /tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/reaudit-dicow/p2b2-mytest/repo/own/baseline/evidence/inputs/dicow-official-pair-negative-tests-dicow-lsmix-2-diar-direct-ctc-native.json

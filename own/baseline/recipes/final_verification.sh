@@ -10,7 +10,8 @@ base=$(cd "$(dirname "$0")/.." && pwd -P)
 r=$(realpath "$base/.artifacts")
 cd "$base"
 export PATH=/home/yereum/miniconda3/bin:/usr/local/bin:/usr/bin:/bin
-step() { echo "== $(date +%T) $1"; shift; "$@"; echo "== exit $? $(date +%T)"; }
+# audit remediation 2026-11-28: a failed step stops the run (no freeze after a failure, audit/machinery/FINDINGS.md M6)
+step() { echo "== $(date +%T) $1"; shift; "$@"; code=$?; echo "== exit $code $(date +%T)"; if [ $code -ne 0 ]; then echo "== final verification FAILED at: $1"; exit 1; fi; }
 while systemctl --user is-active --quiet strict-dicow-final-checks.service strict-dicow-watchdog.service; do sleep 60; done
 stamp=$(date +%Y%m%d-%H%M)
 step "freeze" python3 tools/reproduce.py --freeze

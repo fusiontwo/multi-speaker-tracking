@@ -1,0 +1,97 @@
+{
+ "description": "Single source of the research-baseline scope (independent audit remediation 2026-11-28). For each model: the datasets of the card's setting (prefixes of the master-table dataset name, optionally restricted by a condition substring) and the conditions withdrawn from it, with the reason. A model is BASELINE READY only if every condition in its scope is PASS in master_evaluation.csv, none is PROVISIONAL, and audit/REAUDIT.json records a passed independent re-audit for it. tools/status_levels.py computes readiness from this file; tools/acceptance_test.py fails when this file, the master table, research_baseline/BASELINES_FROZEN.json and research_baseline/BASELINE_CARDS.md disagree.",
+ "models": {
+  "community": {
+   "datasets": [
+    "AMI test",
+    "AISHELL-4 test",
+    "AliMeeting test channel 1",
+    "VoxConverse v0.3 test",
+    "AVA-AVD test"
+   ],
+   "withdrawn": [
+    {
+     "datasets": [
+      "RAMC test"
+     ],
+     "verdict": "PROTOCOL_UNVERIFIED",
+     "reason": "reference definition chosen after the scores were known; official basis inferred, author confirmation requested (audit/machinery/FINDINGS.md M1)"
+    }
+   ]
+  },
+  "diarizen": {
+   "datasets": [
+    "AMI SDM",
+    "AliMeeting test",
+    "AISHELL-4 test",
+    "MSDWild few.val",
+    "NOTSOFAR-1 SC",
+    "VoxConverse v0.3 test"
+   ],
+   "withdrawn": [
+    {
+     "datasets": [
+      "RAMC test"
+     ],
+     "verdict": "PROTOCOL_UNVERIFIED",
+     "reason": "as Community-1 RAMC"
+    },
+    {
+     "datasets": [
+      "AISHELL-4 test"
+     ],
+     "condition": "4-speaker overlap",
+     "verdict": "INVALID",
+     "reason": "s80-md-v2: the PASS rested on a fixed seed registered after the clock-seeded independent run failed (audit/machinery/FINDINGS.md M3)"
+    },
+    {
+     "datasets": [
+      "AISHELL-4 test"
+     ],
+     "condition": "2-speaker overlap",
+     "verdict": "MISMATCH",
+     "reason": "s80-md AISHELL-4 was never approved: its clock-seeded pair is outside the tolerance; the README conversion is inside in 5 of 8 dither draws"
+    }
+   ]
+  },
+  "lseend": {
+   "datasets": [],
+   "withdrawn": [
+    {
+     "datasets": [
+      "AMI eval",
+      "AMI dev",
+      "AMI test"
+     ],
+     "verdict": "MISMATCH",
+     "reason": "the PASSes rested on the test step's 100 ms preliminary DER; the released metrics.py fails all three (audit/diarization/FINDINGS.md C1); all four AMI rows are MISMATCH with the released metrics.py (three of them were the withdrawn PASSes, audit_verdict INVALID)"
+    }
+   ]
+  },
+  "dicow": {
+   "datasets": [
+    "AMI SDM",
+    "AMI IHM-mix",
+    "LibriSpeechMix 1 speaker",
+    "LibriSpeechMix 2 speakers"
+   ],
+   "withdrawn": []
+  },
+  "dixtral": {
+   "datasets": [
+    "LibriSpeechMix 1 speaker",
+    "LibriSpeechMix 2 speakers",
+    "LibriSpeechMix 3 speakers"
+   ],
+   "withdrawn": []
+  },
+  "nemotron": {
+   "datasets": [
+    "AMI Test SDM",
+    "AliMeeting Test Far"
+   ],
+   "withdrawn": [],
+   "registered": "2026-11-29 01:30 KST, before any card-command result on these datasets (user overnight directive: AMI SDM and AliMeeting Far are the conditions relevant to the research); all four latencies of the card (30.4, 1.04, 0.64, 0.32 s), every published metric (DER, SCA, speaker-count MAE). No latency is chosen by its result."
+  }
+ }
+}

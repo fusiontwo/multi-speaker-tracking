@@ -1,0 +1,56 @@
+{
+ "title": "SPATEX 2-8 matched dITD: recovered-seed run (official scorer, CUDA, default batch) against the authors per-scene CSV (9f9f2b5 results/per_scene/pact_full/3_var_match.csv)",
+ "date": "2026-11-28",
+ "scenes": 500,
+ "identical_dITD_scenes": 486,
+ "differing_scenes": [
+  "000023",
+  "000024",
+  "000043",
+  "000090",
+  "000094",
+  "000111",
+  "000184",
+  "000187",
+  "000193",
+  "000216",
+  "000263",
+  "000283",
+  "000285",
+  "000383"
+ ],
+ "sum_of_differences_us": 131.845,
+ "mean_shift_us": 0.2637,
+ "recovered_mean": 6.2637,
+ "author_mean": 6.0,
+ "scorer": "official compute_itd_gccphat: GCC-PHAT, argmax over +-8 lags at fs=8000 (125 us per lag), per pair |ITD(pred) - ITD(target)|, mean over valid pairs",
+ "margins": {
+  "differing": {
+   "scenes": 14,
+   "pred_min_margin_median": 0.00145,
+   "target_min_margin_median": 0.0163,
+   "pred_pairs_below_1_percent": 13,
+   "target_pairs_below_1_percent": 4
+  },
+  "agreeing": {
+   "scenes": 60,
+   "pred_min_margin_median": 0.099,
+   "target_min_margin_median": 0.0932,
+   "pred_pairs_below_1_percent": 8,
+   "target_pairs_below_1_percent": 8
+  }
+ },
+ "example": {
+  "scene": "000216",
+  "mics": 3,
+  "pair_0_2": {
+   "pred_lag": 1,
+   "pred_margin": 0.0015,
+   "target_lag": 3
+  },
+  "predicted_difference_us": 83.33333333333333,
+  "observed_difference_us": 83.333
+ },
+ "tool": "tools/spatex_itd_margins.py",
+ "conclusion": "FACT: 486/500 scenes give exactly the authors per-scene dITD; the 0.2637 difference of the mean comes entirely from 14 scenes. In 13 of them the model output has a microphone pair whose two highest GCC-PHAT peaks are within 1 % (median 0.15 %), against 8 of 60 agreeing scenes, so the official argmax flips by whole 125-us lags under numeric differences far below the other metrics resolution (scene 000216: one flipped pair accounts for the full +83.33 us). The difference is a discontinuity of the official scorer, not a protocol difference."
+}

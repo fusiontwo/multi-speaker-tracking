@@ -1,0 +1,882 @@
+{
+ "sandbox": "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/v3/repo/own/baseline",
+ "cases": [
+  {
+   "case": "C00 baseline, real records",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "accept",
+   "got": "accept",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "FULLY_REPRODUCED",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-official-full-b-dicow-lsmix-2-diar-direct-ctc-native"
+    ]
+   ],
+   "master": [
+    [
+     "PASS",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C01 B tree record names A env, interpreter, tree and attempt (B decode not run)",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C02 AMI IHM-mix oracle: B records are a copy of A (only A decoded)",
+   "run": "dicow-ami-ihm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "10.983031988873435",
+     "10.983031988873435",
+     "dicow-independent-ami-ihm-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "10.983031988873435",
+     "10.983031988873435"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C03 A record score 3.05, bound tree record (main.py) says 3.0885",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C04 A tree record points to a missing all_session_wer.csv (hash zeros)",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C05 A tree record written by another dicow_official_tree_check.py version",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C06 A tree record decoded another diarization cut set than the driver made",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C07 A driver record: other model, 5 failed cuts, 3 missing RTTMs, passed still true",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C08 A tree record: 0 files compared with the commit, another commit",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C09 A tree record per-session sums [0, 1] that do not match main.py, flag left true",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C10 B score 3.3 (outside the 0.10 tolerance)",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C11 A covers 2619 of 2620 recordings",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C12 driver b names other segments than decode b read",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C13 driver b record missing",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C14 A tree decode exit 1",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C15 LSMix-1 oracle: both official records removed (modified-tree runs only)",
+   "run": "dicow-lsmix-1-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "1.6962873710369757",
+     "1.6962873710369757",
+     "dicow-independent-lsmix-1-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "1.6962873710369757",
+     "1.6962873710369757"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C16 A record by an older dicow_official_full.py",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C17 B ran in the modified-tree environment dicow-paper",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "2.1443632803674975",
+     "2.1443632803674975",
+     "dicow-independent-lsmix-2-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "2.1443632803674975",
+     "2.1443632803674975"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C18 A decode command ran the modified tree ts-asr-cuda-ctc main.py",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "2.1443632803674975",
+     "2.1443632803674975",
+     "dicow-independent-lsmix-2-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "2.1443632803674975",
+     "2.1443632803674975"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C19 A decode with the oracle config on a DiariZen run (no _diar, no diar cut lists)",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "C20 A tree record: sessions table empty",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L01 LSMix-2 DiariZen: launcher record b missing",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L02 LSMix-1 oracle: launcher record a by an older dicow_launcher_batch.py",
+   "run": "dicow-lsmix-1-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "1.6962873710369757",
+     "1.6962873710369757",
+     "dicow-independent-lsmix-1-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "1.6962873710369757",
+     "1.6962873710369757"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L03 AMI SDM oracle: 8-process value b outside the tolerance (14.65)",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524",
+     "dicow-independent-ami-sdm-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L04 LSMix-2 DiariZen: launcher a counted another item number (even)",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L05 LSMix-2 DiariZen: launcher a ran on another cut set",
+   "run": "dicow-lsmix-2-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974",
+     "dicow-independent-lsmix-2-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "3.0885232321710974",
+     "3.0885232321710974"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L06 AMI SDM oracle: launcher a ran before the decode it compares with",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524",
+     "dicow-independent-ami-sdm-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L07 (re-audit N09) AMI SDM oracle: launcher a claims identical, its attempt does not exist",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524",
+     "dicow-independent-ami-sdm-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L08 (re-audit N09b) AMI SDM oracle: launcher b invents 14.45, re-score folder missing",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524",
+     "dicow-independent-ami-sdm-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L09 AMI SDM oracle: launcher a claims a different batch than [last item, item 0]",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524",
+     "dicow-independent-ami-sdm-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L10 AMI SDM oracle: launcher a re-scored session counts altered (759 kept instead of 763)",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524",
+     "dicow-independent-ami-sdm-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L11 LSMix-1 DiariZen: launcher b claims identical though its decode is another attempt",
+   "run": "dicow-lsmix-1-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "1.7734769184426538",
+     "1.7734769184426538",
+     "dicow-independent-lsmix-1-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "1.7734769184426538",
+     "1.7734769184426538"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L12 (re-audit N24c) AMI SDM DiariZen: driver record a points at the failed OOM attempt-001, counts and cut set kept",
+   "run": "dicow-ami-sdm-diar-direct-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "18.581363004172463",
+     "18.581363004172463",
+     "dicow-independent-ami-sdm-diar-direct-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "18.581363004172463",
+     "18.581363004172463"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L13 (re-audit N22) AMI SDM oracle: launcher a single-process session altered",
+   "run": "dicow-ami-sdm-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524",
+     "dicow-independent-ami-sdm-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "14.430041724617524",
+     "14.430041724617524"
+    ]
+   ],
+   "guard_lines": []
+  },
+  {
+   "case": "L14 (re-audit P2B-m4) LSMix-2 oracle: launcher record b truncated (unreadable)",
+   "run": "dicow-lsmix-2-oracle-ctc-native",
+   "expected": "reject",
+   "got": "reject",
+   "behaves": true,
+   "results_py_exit": 0,
+   "error": null,
+   "results_csv": [
+    [
+     "PROVISIONAL",
+     "2.1443632803674975",
+     "2.1443632803674975",
+     "dicow-independent-lsmix-2-oracle-native"
+    ]
+   ],
+   "master": [
+    [
+     "PROVISIONAL",
+     "2.1443632803674975",
+     "2.1443632803674975"
+    ]
+   ],
+   "guard_lines": []
+  }
+ ],
+ "behaving": 35,
+ "total": 35
+}

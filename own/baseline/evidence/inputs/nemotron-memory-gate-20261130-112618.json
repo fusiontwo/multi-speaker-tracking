@@ -1,0 +1,45 @@
+{
+ "time": "2026-11-30 11:26:18",
+ "values": {
+  "swappiness": 1,
+  "overcommit_memory": 0,
+  "panic_on_oom": 1,
+  "SwapFree_gib": 4.401,
+  "MemAvailable_gib": 51.063,
+  "Committed_AS_gib": 24.148,
+  "CommitLimit_gib": 38.235,
+  "Shmem_gib": 5.242,
+  "AnonPages_gib": 1.946,
+  "psi_memory": {
+   "some": {
+    "avg10": 0.27,
+    "avg60": 0.13,
+    "avg300": 0.03,
+    "total": 41373925.0
+   },
+   "full": {
+    "avg10": 0.27,
+    "avg60": 0.13,
+    "avg300": 0.03,
+    "total": 41217196.0
+   }
+  },
+  "kernel_bad_lines": [],
+  "kernel_nvrm_other": [
+   "2026-11-30T10:11:46+09:00 yereum-PC kernel: NVRM: nvCheckOkFailedNoLog: Check failed: Out of memory [NV_ERR_NO_MEMORY] (0x00000051) returned from rmStatus @ system_mem.c:356",
+   "2026-11-30T10:11:46+09:00 yereum-PC kernel: NVRM: nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] (0x00000051) returned from pRmApi->Alloc(pRmApi, device->session->handle, isSystemMemory ? device->handle : device->subhandle, &physHandle, isSystemMemory ? NV01_MEMORY_SYSTEM : NV01_MEMORY_LOCAL_USER, &memAllocParams, sizeof(memAllocParams)) @ nv_gpu_ops.c:4969"
+  ],
+  "gpu_compute_apps": []
+ },
+ "checks": {
+  "swappiness_is_1": true,
+  "swapfree_ge_3gib": true,
+  "memavailable_ge_30gib": true,
+  "committed_le_limit": true,
+  "psi_some_avg10_le_1": true,
+  "psi_full_avg10_le_0_1": false,
+  "kernel_clean": false,
+  "gpu_idle": true
+ },
+ "passed": false
+}

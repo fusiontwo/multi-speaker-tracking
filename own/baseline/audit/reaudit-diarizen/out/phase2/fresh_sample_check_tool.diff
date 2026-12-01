@@ -1,0 +1,36 @@
+diff --git a/own/baseline/tools/fresh_sample_check.py b/own/baseline/tools/fresh_sample_check.py
+index b6d19aac2..53a23e94b 100644
+--- a/own/baseline/tools/fresh_sample_check.py
++++ b/own/baseline/tools/fresh_sample_check.py
+@@ -8,7 +8,7 @@ folder outputs/fresh-sample-<time>/<model>/..., and its outputs are compared wit
+   community  recipes/community_benchmark.py, one sample per corpus input path (AMI SDM EN2002a, IHM, AISHELL-4, AliMeeting channel 1,
+              VoxConverse, AVA-AVD excerpts; shortest recording of >= 15 s; GPU, installation A)  RTTM bytes
+   lseend     recipes/lseend_official_test_step.py --split test (pilot, CPU)         logits (every HDF5 dataset)
+-  diarizen   recipes/ami.py {diarizen,diarizen-v2} smoke, AMI SDM EN2002b (GPU)       RTTM bytes
++  diarizen   recipes/ami.py {diarizen,diarizen-v2} smoke, AMI SDM EN2002b, release batch 32 as the scored b32 runs (GPU)  RTTM bytes
+   dicow      tools/dicow_group_size_pilot.py, LibriSpeechMix-2 256-511 (production launcher, GPU)  speaker batches and tokens
+   dixtral    tools/dixtral_readme_command_check.py, LibriSpeechMix-2 group-00032 (official README path, GPU)  hypothesis files
+ Every GPU job takes the leases its runner takes in the single command.  Writes evidence/inputs/fresh-sample-check-<time>.json,
+@@ -105,13 +105,17 @@ def diarizen():
+     wav.parent.mkdir(parents=True, exist_ok=True)
+     if not wav.exists():
+         wav.symlink_to(r/'data/ami/sdm/EN2002b.Array1-01.wav')
+-    for model, stored in (('diarizen', 'diarizen-gpu-batch4-sdm'), ('diarizen-v2', 'diarizen-v2-sdm')):
++    # The scored measurement is the release batch 32 (recipes/remediation_diarizen_batch32.sh: config.toml, no --diarizen-batch,
++    # both GPU leases, expandable_segments allocator), so the fresh run takes exactly that path and is compared with its b32 RTTM.
++    scored = (('diarizen', 'diarizen-b32-sdm'), ('diarizen-v2', 'diarizen-v2-b32-sdm'))
++    for model, stored in scored:
+         dest = top/f'{model}-sdm-EN2002b'
+-        code = run(['flock', r/'large-gpu.lock', E('diarizen-gpu'), 'recipes/ami.py', model, 'smoke', dest, '--smoke-file', wav,
+-                    '--diarizen-batch', '4'], top/f'{model}.log', env=dict(ENV, PYTHONPATH=str(r/'src/diarizen')))
++        code = run(['flock', r/'large-gpu.lock', 'flock', r/'dicow-second-gpu.lock', E('diarizen-gpu'), 'recipes/ami.py', model, 'smoke',
++                    dest, '--smoke-file', wav], top/f'{model}.log',
++                   env=dict(ENV, OMP_NUM_THREADS='1', PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True'))  # the b32 recipe's environment
+         out[model] = dict(returncode=code, **(rttm_compare(dest/'EN2002b.rttm', r/'outputs'/stored/'EN2002b.rttm') if code == 0 else {}))
+-    return dict(sample='AMI SDM EN2002b, both checkpoints', input_sha256=sha(wav),
+-                stored_files=[str(r/'outputs'/s/'EN2002b.rttm') for s in ('diarizen-gpu-batch4-sdm', 'diarizen-v2-sdm')], **out)
++    return dict(sample='AMI SDM EN2002b, both checkpoints, batch 32', input_sha256=sha(wav),
++                stored_files=[str(r/'outputs'/s/'EN2002b.rttm') for _, s in scored], **out)
+ 
+ 
+ def dicow():

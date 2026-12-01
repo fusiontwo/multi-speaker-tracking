@@ -1,0 +1,171 @@
+{
+ "description": "Register of every protocol, input, scorer or seed decision taken after a result of the condition it governs was known (independent audit 2026-11-28, audit/*/FINDINGS.md). A decision is adopted only with evidence that does not depend on any score: an official document, an official artifact or code of the release or benchmark, or author confirmation. Adopted decisions are disclosed on the conditions they touch (master table column protocol_verified = verified_post_hoc_disclosed; column post_hoc_decisions). Decisions that are not adopted are withdrawn and never decide a status.",
+ "registered": "2026-11-28 23:10 KST",
+ "decisions": [
+  {
+   "id": "lseend-100ms-test-step-scorer",
+   "model": "lseend",
+   "datasets": [
+    "AMI eval",
+    "AMI dev",
+    "AMI test"
+   ],
+   "kind": "scorer",
+   "decision": "Count the Lightning test step's preliminary_DER on 100 ms model frames instead of the released metrics.py (10 ms labels).",
+   "result_known_before": "yes: metrics.py gave 21.21 / 21.57 / 17.60 against 20.76 / 20.97 / 16.66 (MISMATCH on 11-26, PROTOCOL_UNVERIFIED on 11-27); the switch appears in commit eec25f943 (11-28 19:49), justified by agreement with the paper.",
+   "score_independent_evidence": "none; the README (step 4 Evaluation) and the first author (FS-EEND issue #5, 2023-10-26) name metrics.py as the final scorer.",
+   "adopted": false,
+   "audit": "audit/diarization/FINDINGS.md C1; audit/machinery/FINDINGS.md M4"
+  },
+  {
+   "id": "ramc-two-participant-reference",
+   "model": "community",
+   "datasets": [
+    "RAMC test"
+   ],
+   "kind": "reference",
+   "decision": "Score RAMC against the publisher RTTM without the placeholder G00000000 instead of the publisher RTTM.",
+   "result_known_before": "yes: both references' scores were known when PROTOCOL.md 'RAMC reference definition' was registered (2026-11-28).",
+   "score_independent_evidence": "partial: frame targets in aplaquet/IS2024-powerset-calibration (2024, not the Community-1 release) and five BUT DiaPer result tables (not the DiariZen release); the link to the evaluated releases is inferred.",
+   "adopted": false,
+   "audit": "audit/machinery/FINDINGS.md M1; audit/diarization/FINDINGS.md M2"
+  },
+  {
+   "id": "ramc-two-participant-reference-diarizen",
+   "model": "diarizen",
+   "datasets": [
+    "RAMC test"
+   ],
+   "kind": "reference",
+   "decision": "As ramc-two-participant-reference, for both DiariZen checkpoints.",
+   "result_known_before": "yes (as above).",
+   "score_independent_evidence": "partial (as above).",
+   "adopted": false,
+   "audit": "audit/machinery/FINDINGS.md M1; audit/diarization/FINDINGS.md M2"
+  },
+  {
+   "id": "diarizen-aishell4-fixed-seed-sox",
+   "model": "diarizen",
+   "datasets": [
+    "AISHELL-4 test"
+   ],
+   "kind": "seed",
+   "decision": "Convert AISHELL-4 to mono with a fixed-seed SoX dither (sox -R) instead of the README's clock-seeded SoX command, and score that pair.",
+   "result_known_before": "yes: registered after both checkpoints' clock-seeded independent runs had failed (v2: A 10.011 inside, B 9.906 outside).",
+   "score_independent_evidence": "none; the README command is the clock-seeded conversion.",
+   "adopted": false,
+   "audit": "audit/machinery/FINDINGS.md M3; audit/diarization/FINDINGS.md M3"
+  },
+  {
+   "id": "diarizen-nsf-challenge-reference",
+   "model": "diarizen",
+   "datasets": [
+    "NOTSOFAR-1 SC"
+   ],
+   "kind": "reference",
+   "decision": "Score NOTSOFAR-1 against the official NOTSOFAR challenge evaluation reference (CHiME-normalized annotations) instead of the raw annotations; DiariZen does not release its test RTTM.",
+   "result_known_before": "yes: outputs/diarizen-nsf/dscore.txt (11-26 02:19:59) gave 20.480 against the raw annotations; the reference was created at 02:25:22.",
+   "score_independent_evidence": "yes: Microsoft's official annotations (huggingface.co/datasets/microsoft/NOTSOFAR @ba8fd0f) with the CHiME-8 normalization of the official challenge utilities (chimechallenge/chime-utils @1528824, chime_utils/dgen/notsofar1.py normalize_notsofar1_annotation, sha256 1db1b608...) produces this reference exactly (160 recordings, 32,270 evaluation turns, evidence/inputs/diarizen-nsf-challenge-eval.json), and DiariZen's released training RTTMs equal the same normalization on 526/526 sessions (evidence/inputs/diarizen-nsf-reference.json).",
+   "adopted": true,
+   "audit": "audit/diarization/FINDINGS.md M1; audit/machinery/FINDINGS.md M5",
+   "reference_sha256": "070a2dc14bfa137c1fcb9ffcd3b1571f8f08b80623f0f2f6ea1e038952865a1c",
+   "correction_2026_11_29": "Independent DiariZen re-audit phase 1 (audit/reaudit-diarizen/VERDICT_PHASE1.json): the converter is chime-utils, not 'the microsoft/NOTSOFAR converter' as written before; the reference is re-derived byte for byte from the official sources (audit/reaudit-diarizen/reference_registry.json). Still a decision taken after a failing score (the user is asked to confirm it)."
+  },
+  {
+   "id": "community-aishell4-channel0",
+   "model": "community",
+   "datasets": [
+    "AISHELL-4 test"
+   ],
+   "kind": "input",
+   "decision": "Use microphone channel 0 of the AISHELL-4 array instead of the archived eight-channel downmix.",
+   "result_known_before": "yes: the downmix gave 11.211 (outside 11.7 +- 0.1).",
+   "score_independent_evidence": "yes: the authors' published benchmark posteriors identify the channel (PROTOCOL.md 'Community-1 AISHELL-4 input').",
+   "adopted": true,
+   "audit": "audit/diarization/FINDINGS.md (minor: inputs redefined after failing scores)"
+  },
+  {
+   "id": "community-alimeeting-channel1",
+   "model": "community",
+   "datasets": [
+    "AliMeeting test channel 1"
+   ],
+   "kind": "input",
+   "decision": "Use channel index 1 of the eight-channel AliMeeting recordings instead of channel 0.",
+   "result_known_before": "yes: channel 0 gave 21.147; the channel rule came after the decisive pilot meeting's result.",
+   "score_independent_evidence": "yes: only channel 1 reproduces the authors' published benchmark posteriors (20 of 20 meetings, evidence/inputs/community-benchmark-protocol-first-divergence.json).",
+   "adopted": true,
+   "audit": "audit/diarization/FINDINGS.md (minor)"
+  },
+  {
+   "id": "community-ava-excerpts",
+   "model": "community",
+   "datasets": [
+    "AVA-AVD test"
+   ],
+   "kind": "input",
+   "decision": "Cut the 5-minute AVA-AVD excerpts by container timestamps instead of sample-index windows.",
+   "result_known_before": "yes: the sample-index windows gave 45.263.",
+   "score_independent_evidence": "yes: the timestamp rule reproduces the authors' published benchmark posteriors on all 54 excerpts (evidence/inputs/ava-avd-benchmark-excerpts.json).",
+   "adopted": true,
+   "audit": "audit/diarization/FINDINGS.md (minor)"
+  },
+  {
+   "id": "dicow-ami-sdm-diarizen-direct-labels",
+   "model": "dicow",
+   "datasets": [
+    "AMI SDM"
+   ],
+   "kind": "protocol",
+   "decision": "Use DiariZen RTTM speaker labels directly instead of reference-aligned labels for the AMI SDM DiariZen condition.",
+   "result_known_before": "yes: the aligned labels gave 18.1919 (11-27 14:25 / 15:31); PROTOCOL.md switched at 16:39.",
+   "score_independent_evidence": "yes: the official diarize.sh does no alignment for AMI and create_emma_submission_dicow.sh reads the unaligned cutsets; alignment would also leak the reference.",
+   "adopted": true,
+   "audit": "audit/asr/FINDINGS.md (minor)",
+   "condition": "DiariZen"
+  },
+  {
+   "id": "nemotron-pinned-stacks",
+   "model": "nemotron",
+   "datasets": [
+    "AMI",
+    "AliMeeting",
+    "NOTSOFAR1"
+   ],
+   "kind": "environment",
+   "decision": "Evaluate in the release's two pinned stacks (uv.lock extras cu13 and cu12) instead of the first torch 2.8.0 environments.",
+   "result_known_before": "yes: registered after one passing result; applied to every condition (AliMeeting far 0.64 s went from PASS to MISMATCH).",
+   "score_independent_evidence": "yes: the release's uv.lock pins.",
+   "adopted": true,
+   "audit": "audit/notready/FINDINGS.md N7"
+  },
+  {
+   "id": "nemotron-alimeeting-near-mix",
+   "model": "nemotron",
+   "datasets": [
+    "AliMeeting Test Near"
+   ],
+   "kind": "input",
+   "decision": "Build the AliMeeting near-field headset mix locally as the equal-weight mean of the headset channels.",
+   "result_known_before": "the construction precedes the scored stacks, but the card does not publish its mix; a judgment, not an official input.",
+   "score_independent_evidence": "none.",
+   "adopted": false,
+   "audit": "audit/notready/FINDINGS.md N2"
+  },
+  {
+   "id": "acceptance-community-rttm-bound",
+   "model": "community",
+   "datasets": [
+    "RAMC test",
+    "AliMeeting test channel 1",
+    "AVA-AVD test"
+   ],
+   "kind": "verifier",
+   "decision": "Widen the acceptance test's RTTM re-score bound to 2 x segments x 1 ms / total after two checks failed by about 0.001.",
+   "result_known_before": "yes: changed four minutes after the failing run (18:24 -> 18:28); the bound reaches 0.136 for AVA-AVD, above the 0.10 tolerance.",
+   "score_independent_evidence": "partial: RTTM times are rounded to 1 ms, but no bound may exceed the tolerance.",
+   "adopted": false,
+   "audit": "audit/diarization/FINDINGS.md (minor)"
+  }
+ ]
+}

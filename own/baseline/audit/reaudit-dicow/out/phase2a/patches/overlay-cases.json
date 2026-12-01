@@ -1,0 +1,182 @@
+{
+ "sandbox": "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/reaudit-dicow/p2a/repo3/own/baseline",
+ "overlay": "/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/reaudit-dicow/p2a/repo3/own/baseline/.artifacts",
+ "cases": [
+  {
+   "case": "O00 relocated copies, unchanged (baseline)",
+   "evidence_expected": "accept",
+   "evidence_got": "accept",
+   "rescore_expected": "accept",
+   "rescore_got": "accept",
+   "acceptance_combined": "accept",
+   "problems": [],
+   "rescore": {
+    "sessions": 16,
+    "errors": 12969,
+    "length": 89875,
+    "differing": [],
+    "n_differing": 0
+   },
+   "rescore_stderr": "",
+   "info": null
+  },
+  {
+   "case": "O01 one hypothesis segment removed in a copy (csv and records untouched)",
+   "evidence_expected": "accept",
+   "evidence_got": "accept",
+   "rescore_expected": "reject",
+   "rescore_got": "reject",
+   "acceptance_combined": "reject",
+   "problems": [],
+   "rescore": {
+    "sessions": 16,
+    "errors": 13001,
+    "length": 89875,
+    "differing": [
+     "sdm_TS3003d"
+    ],
+    "n_differing": 1
+   },
+   "rescore_stderr": "",
+   "info": {
+    "session_id": "sdm_TS3003d",
+    "start_time": 157.92,
+    "end_time": 171.44,
+    "words": "well this is what me and richard came up with the default spot for the on off button the mute button just below that then there is the volume and channel selectors",
+    "speaker": "MTD0010ID"
+   }
+  },
+  {
+   "case": "O02 all_session_wer.csv +3 errors in one session, records made consistent, hypothesis files untouched",
+   "evidence_expected": "accept",
+   "evidence_got": "reject",
+   "rescore_expected": "reject",
+   "rescore_got": "reject",
+   "acceptance_combined": "reject",
+   "problems": [
+    "dicow-ami-sdm-oracle-ctc-native a: the last batch differs and was not re-scored"
+   ],
+   "rescore": {
+    "sessions": 16,
+    "errors": 12969,
+    "length": 89875,
+    "differing": [
+     "sdm_TS3003d"
+    ],
+    "n_differing": 1
+   },
+   "rescore_stderr": "",
+   "info": 14.433379694019472
+  },
+  {
+   "case": "O03 full forgery: hypothesis segment removed, csv and records re-computed (only the log Metrics line disagrees)",
+   "evidence_expected": "reject",
+   "evidence_got": "reject",
+   "rescore_expected": "accept",
+   "rescore_got": "accept",
+   "acceptance_combined": "reject",
+   "problems": [
+    "dicow-ami-sdm-oracle-ctc-native a: the last batch differs and was not re-scored"
+   ],
+   "rescore": {
+    "sessions": 16,
+    "errors": 13001,
+    "length": 89875,
+    "differing": [],
+    "n_differing": 0
+   },
+   "rescore_stderr": "",
+   "info": 14.465646731571628
+  },
+  {
+   "case": "O03b full forgery as O03, launcher single-process value made consistent",
+   "evidence_expected": "reject",
+   "evidence_got": "accept",
+   "rescore_expected": "accept",
+   "rescore_got": "accept",
+   "acceptance_combined": "accept",
+   "problems": [],
+   "rescore": {
+    "sessions": 16,
+    "errors": 13001,
+    "length": 89875,
+    "differing": [],
+    "n_differing": 0
+   },
+   "rescore_stderr": "",
+   "info": 14.465646731571628
+  },
+  {
+   "case": "O04 one session tcp_wer_hyp.json deleted",
+   "evidence_expected": "accept",
+   "evidence_got": "accept",
+   "rescore_expected": "reject",
+   "rescore_got": "reject",
+   "acceptance_combined": "reject",
+   "problems": [],
+   "rescore": {},
+   "rescore_stderr": "n/baseline/.artifacts/outputs/dicow-official-tree-condition-a-dicow-ami-sdm-oracle-ctc-native/attempt-002/decode/exp/DiCoW_v3_3_beam_joint/test_ami-sdm_cutset_test/0/wer/sdm_TS3003d/tcp_wer_hyp.json'\n",
+   "info": null
+  },
+  {
+   "case": "O05 duplicate session row in all_session_wer.csv (re-hashed)",
+   "evidence_expected": "reject",
+   "evidence_got": "reject",
+   "rescore_expected": "reject",
+   "rescore_got": "accept",
+   "acceptance_combined": "reject",
+   "problems": [
+    "dicow-ami-sdm-oracle-ctc-native a: the sessions of all_session_wer.csv are not the condition cuts, each once"
+   ],
+   "rescore": {
+    "sessions": 16,
+    "errors": 12969,
+    "length": 89875,
+    "differing": [],
+    "n_differing": 0
+   },
+   "rescore_stderr": "",
+   "info": null
+  },
+  {
+   "case": "O06 decode.log holds only the COMMAND line (no process output, no Metrics line)",
+   "evidence_expected": "reject",
+   "evidence_got": "accept",
+   "rescore_expected": "accept",
+   "rescore_got": "accept",
+   "acceptance_combined": "accept",
+   "problems": [],
+   "rescore": {
+    "sessions": 16,
+    "errors": 12969,
+    "length": 89875,
+    "differing": [],
+    "n_differing": 0
+   },
+   "rescore_stderr": "",
+   "info": null
+  },
+  {
+   "case": "O07 condition manifest with its last cut removed",
+   "evidence_expected": "reject",
+   "evidence_got": "reject",
+   "rescore_expected": "accept",
+   "rescore_got": "accept",
+   "acceptance_combined": "reject",
+   "problems": [
+    "dicow-ami-sdm-oracle-ctc-native: the manifest has 15 cuts, the condition 16",
+    "dicow-ami-sdm-oracle-ctc-native a: the decode read another condition manifest",
+    "dicow-ami-sdm-oracle-ctc-native a: the sessions of all_session_wer.csv are not the condition cuts, each once"
+   ],
+   "rescore": {
+    "sessions": 16,
+    "errors": 12969,
+    "length": 89875,
+    "differing": [],
+    "n_differing": 0
+   },
+   "rescore_stderr": "",
+   "info": null
+  }
+ ]
+}

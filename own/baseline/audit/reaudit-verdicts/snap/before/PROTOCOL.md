@@ -1,0 +1,202 @@
+# Acceptance policy
+
+The unit is a model, a released checkpoint revision, a dataset and partition, and a published evaluation condition. The source of the target number must distinguish the paper, a release card and a later leaderboard. Compare absolute differences in the units reported. Fix tolerances before processing benchmark audio: 0.10 percentage points for DER, WER, CER and classification accuracy, 0.10 dB for separation, 0.10 degrees for angular errors, 0.01 for unit-interval metrics. Compare unrounded observations. Every reported primary metric in a unit must pass.
+
+FULLY_REPRODUCED requires all expected recordings, official input channel, references, preprocessing, checkpoint, decoding, postprocessing and scorer. Repeat a passing unit once from raw audio in a separately provisioned environment. Preserve source revisions, configuration, environment, per-recording inputs and outputs, hashes and complete execution logs. Paper-level success requires all paper claims in scope. An example, data preparation, rescoring or an unverified protocol cannot establish a benchmark score.
+
+Record the first divergence in order of dataset, preprocessing, checkpoint, inference, postprocessing and scoring. Save failing artifacts. Test code fixes on a minimal input before a new full run. Freeze all parameters selected by the authors. Distinguish an unavailable asset (BLOCKED), an observed mismatch, a smoke test and incomplete work.
+
+For ArrayDPS, the PESQ acceptance tolerance is 0.01 PESQ units. Apply the same absolute tolerance to each within-mixture standard deviation as to its corresponding mean. Determine each oracle maximum separately for each metric and use only the mixture reconstruction SNR to select the likelihood trial. The two-speaker and three-speaker MERL controls are dataset or runtime diagnostics. No benchmark separation-quality score had been computed when these additional conditions were registered.
+
+PhaseCoder v2 Appendix B gives the signed `atan2(y, x)` label and an endpoint-inclusive grid. With 37 directional classes, these equations imply a candidate grid of −180° to +180° in 10° steps. The release notebook uses 0° to 360° with the endpoint excluded. Figure 2 shows fractional waveform amplitudes and Figure 4 shows a discrete azimuth trajectory on LOCATA Task 3. Before any new RSL or LOCATA Table 1 evaluation, compare these two documented interpretations on a fixed independent control. Use the first lexicographic 16 kHz WSJ0 development utterance, the four published STARSS23 microphone positions, a horizontal source at 1.5 m in each of eight directions beginning at 0° and spaced by 45°, and the four highest-energy 250 ms windows of the dry speech. Retain the two decodings and all posterior probabilities. Check the published Task 3 trajectory independently of model outputs. Do not choose any additional rotation, per-recording gain or angle mapping using benchmark scores.
+
+## LS-EEND AMI speaker limit check
+
+Section III-E uses the maximum speaker count in the training set at inference. Table II and the 136 public AMI training RTTMs put this maximum at five. The released AMI inference YAML sets it to four. Compare these two documented settings on the shortest development meeting, using the verified new 8 kHz input and checkpoint. Compare the first four activity tracks and the extra track at the published threshold. Keep the release setting for the reported benchmark. Do not choose an upper bound using the evaluation DER.
+
+## PhaseCoder Figure 4 time grid
+
+The paper uses 250 ms non-overlapping frames for Table 1 and describes a 160 ms hop for its spatial-token sequence. Of 55 independently digitized Figure 4 marker centers, 51 are within one horizontal pixel of integer multiples of 160 ms from time zero. For this qualitative plot, compare the signed 10-degree output on the identified Task 3 recording at the printed 160 ms spacing. Use the 51 unambiguous centers for the comparison. At each grid instant report all three conventional placements of a 250 ms window (beginning, midpoint, end). Do not fit a time lag or angular offset. Keep Table 1's non-overlapping protocol.
+
+## RAMC speaker identities
+
+DiariZen Table I specifies exactly two speakers in each of the 43 RAMC test conversations. The dataset publisher's RTTM converter also emits G00000000, which occurs in all 43 recordings in addition to both participants. Before looking at the first model's complete RAMC score, preserve the publisher's RTTM and separately score the two identified participants as a diagnostic with the original hypotheses and scorer. Exclude only G00000000 in that diagnostic. Keep the scored time region unchanged. Check the source transcripts to establish what the placeholder represents. Neither numerical closeness nor an inferred treatment of unknown intervals establishes the paper's reference protocol.
+
+## Community-1 AISHELL-4 input
+
+The authors identify microphone 1 with AISHELL.SpeakerDiarization.Benchmark.test and archive a separate MixBenchmark. The 3.1 card attributes its 12.2% DER to Benchmark.test. The Community-1 comparison row carries forward the same 12.2% and reports 11.7% for the new model. Use the zero-based channel index 0 in the database passed to the official benchmark. This identification follows the named legacy comparison. The Community-1 card does not separately publish a channel manifest. Keep the eight-channel averaged inference as a diagnostic. [Author protocol](https://github.com/FrenchKrab/IS2023-powerset-diarization/blob/6e87578f24891d5b61e0dcd0e5ab4a085a65e251/README.md) · [3.1 card](https://github.com/pyannote/hf-speaker-diarization-3.1/blob/0c6d72ac70c2dca2b11b236f5ca3d54d0c133109/README.md) · [Community-1 card](https://huggingface.co/pyannote/speaker-diarization-community-1)
+
+## PhaseCoder moving-source evaluation
+
+Section 4.1 additionally reports 9.85° MAE for LOCATA Task 3. Use the three development and five evaluation recordings, NAO microphones 1–8 in released order, and the same non-overlapping 250 ms windows as the static analysis. At each center, use the array sample clock, nearest valid tracking timestamp and source activity at that microphone-array time. Report MAE among detected directions and MAE conditional on official speech activity, using the signed 10° grid for both. Preserve the pooled frames and unweighted mean of the two splits. The paper does not identify its VAD, silence handling or exact Task 3 averaging rule, so these are diagnostic scores. The existing raw recording identified from Figure 4 has the same window grid and will be counted once.
+
+## PhaseCoder RSL development population
+
+The RSL2019 authors describe recordings of RSR2015 speech at azimuth intervals of 5°. PhaseCoder Section 4.1 describes TIMIT speech at azimuth intervals of 10°. Original development filenames include angles halfway between the reported 10° positions. Before the full development score is available, register the two subsets by source filename angle modulo 10, retain each count and score, and also report the complete archive population. Use original source azimuths for the angular errors. No subset or WebRTC setting establishes the authors' exact selection. [Dataset authors](https://bidishasharma.github.io/RSL2019/) · [PhaseCoder Section 4.1](https://arxiv.org/abs/2601.21124v2)
+
+## Dixtral native QA batching
+
+Use the released `+decode_qa=qa_ft` evaluator with the merged Dixtral_QA checkpoint, four questions per batch in release order, beam 1 and 1,000 new tokens. Paper §3.2.2 scores one generated summary per speaker and device against the best of five references. The released loader presents each reference as a separate example with the same prompt. Preserve all five native answers and their original four-row batch companions. If all five answers agree, score that text once. If the native answers differ, report the first occurrence in source order as a diagnostic and retain all alternatives. The authors' choice among differing answers would then be needed to establish the exact protocol. [Paper](https://arxiv.org/abs/2606.18134v1) · [QA decoding configuration](https://github.com/BUTSpeechFIT/Dixtral/blob/5f5a57f1b99cea3d5cb3bedd80f0efd470b0e453/configs/decode_qa/qa_ft.yaml)
+
+## DiCoW evaluation batch order
+
+Use the order returned by the released LhotseLongFormDataset on each complete source manifest. For estimated turns, preserve the predicted RTTM speaker labels in the direct cutset named by the EMMA submission script. The separate reference-aligned export is for enrollment diagnostics. [Released input selection](https://github.com/BUTSpeechFIT/TS-ASR-Whisper/blob/4f100c039dd14e4a329afb9e5159eba70bd634aa/scripts/create_emma_submission_dicow.sh#L75-L85) The official single-device sampler uses two speaker examples per batch. Split subprocesses only after a complete batch or the last example. The run verifier compares the ordered list of (cut, speaker) batches with the batches actually decoded. A completed batch from this clean rebuild can be retained when its inputs, neighbours, masks, source revision, checkpoint, installation and report digest all agree. Store an explicit reuse receipt. Earlier scores with changed batches remain available as protocol-unverified measurements.
+
+## ArrayDPS fixed-observation spectrum reuse
+
+Use the already registered first Table 2 observation and primary trial-0 seed for the 400-step candidate check. Keep the existing prior, guidance, temporal padding, IVA, solver, dtype, seed and diffusion schedule. Check bitwise equality of the filter, spatial images and both guidance gradients for 2- and 3-speaker controls on CPU and CUDA. For the full trial, require byte-identical channel-one estimates and the same reconstruction SNR as the saved verified raw baseline for this seed. Report any difference and the measured time, including unfavourable results. These implementation checks do not change the paper-score criteria.
+
+## DiariZen AISHELL-4 repeatable SoX dither
+
+Registered 2026-11-28 02:00 KST, before any audio was converted or scored under this rule. The authors' mono conversion `sox in.wav -c 1 out.wav` seeds its dither from the clock, so two conversions of the same recording differ by up to two PCM16 units. In `L_R004S02C01` that noise alone moves both checkpoints between five and six speakers, and the first conversion (A) is inside the tolerance for both checkpoints while the second (B) is outside for both. Run one further pair with the authors' command and SoX's documented repeatable flag (`sox -R in.wav -c 1 out.wav`, SoX 14.4.2 from the same binary) in both installations. Require byte-identical mono PCM between the two installations before inference. Use the same release TOML, batch override, dscore command and reference as the existing runs, for both checkpoints. This is the only additional conversion: do not try `-D`, other seeds, other SoX builds or any per-recording choice, and report the result whatever it is. The two earlier clock-seeded conversions stay in the evidence as measured, and a pass under this rule is reported together with the earlier out-of-tolerance repeat.
+
+## MOSS Podcast stop position control
+
+Registered 2026-11-28 02:28 KST, before the control was decoded. Podcast `val_000000` (2,958 s) ends with EOS after 16,347 generated tokens at 2,063.77 s, and 18 of 25 episodes end at 16,330–16,479 generated tokens. Upstream issue OpenMOSS/MOSS-Transcribe-Diarize#26 reports the same stop near 16.3k tokens on three decoders. Decode the same episode once more with its first 600 s removed losslessly (2,358 s remain) and nothing else changed: release processor, timestamp prompt, greedy decoding, 65,536-token limit, revision `10304d9`. If the stop is tied to the number of generated tokens, EOS comes again at about 16.3k–16.5k tokens and the transcript runs past 1,463.77 s of the trimmed file, the point where the full-episode run stopped. If the stop is tied to the audio content, EOS comes at about 1,464 s after roughly 11.5k tokens. Report the token count, the last timestamp and whether the final segment is complete, whatever the result. This is a diagnosis of the released weights. It is not a way to score the Podcast condition: the official procedure decodes each episode in one pass and stays the scored protocol.
+
+## Community-1 AliMeeting single-meeting sensitivity control
+
+Registered 2026-11-28 02:40 KST, before any perturbed input was decoded. The published pyannote 3.1 AliMeeting output names reference speakers `8031`–`8034`, so the integer/string label collision seen with a `1`–`4` reference cannot have occurred in the authors' scoring. Their reference speech time (44,840.78 s) equals ours, and the difference between 21.1467% and the card's 20.3% (379 ± 22 s of error) equals the effect of one meeting, `R8004_M8006_MS805`, having four speaker clusters instead of five (386.7 s). Test whether that cluster count is numerically unstable: decode this one meeting on CPU with the release pipeline, once unchanged and eight times after adding triangular dither of at most one PCM16 unit (NumPy `default_rng(seed)`, seeds 0–7, `integers(0,2)+integers(0,2)-1`), and score each output against the same reference and evaluated region. Report the speaker count and meeting DER of all nine runs. This is a diagnosis: the scored condition keeps the unperturbed official inputs, and no perturbed output replaces a benchmark result.
+
+## Nemotron AMI SDM sensitivity control
+
+Registered 2026-11-28 03:10 KST, before any perturbed input was decoded. The AMI SDM input (Array1-01, 16 meetings), references, checkpoint, script and streaming settings match every documented item of the model card, the two installations agree exactly, and the 30.4 s setting still differs from the card (DER 11.426 vs 11.14, 13 vs 14 of 16 speaker counts). NeMo pull request #16276 names AMI SDM at 30.4 s as the one configuration that moved more than 0.5 points under a precision change. Test whether the speaker count and DER of this condition are numerically unstable: decode the 16 meetings eight times with triangular dither of at most one PCM16 unit added to the input (NumPy `default_rng(seed)`, seeds 0–7, `integers(0,2)+integers(0,2)-1`), with the command of the scored run otherwise unchanged (bf16, batch 32, 30.4 s latency settings, collar 0, overlap scored). Report DER, speaker counting accuracy and the per-meeting counts of all eight runs next to the unperturbed run. This is a diagnosis of sensitivity: no perturbed output replaces a benchmark result, and no seed is selected.
+
+## Dixtral AMI SDM runtime control
+
+Registered 2026-11-28 11:25 KST, before the control was decoded beyond the four cuts an earlier session had left. On the pinned PyTorch 2.10.0 runtime the official decode of the 110 AMI SDM cuts gives cpWER 19.6851% (17,692 errors in 89,875 words) against the published 19.4; the three LibriSpeechMix conditions pass on the same runtime. The 300 s cuts come from the authors' `utils/chunk_longform_cutset.py`, the configuration, weights, requirements and scorer are the released ones, and `use_flash_attention` is never read by the code. On the first four cuts the earlier installation (PyTorch 2.8.0, same transformers 4.55.0, lhotse 1.28.0, meeteval 0.4.2, same GPU) made 1,274 errors where the pinned runtime makes 1,287, with scattered one-to-nine-word differences in the transcripts. Decode the remaining 106 cuts once in that earlier installation with nothing else changed (`python -u tools/run_dixtral_asr.py ami-sdm`, first environment only) to measure how far the runtime alone moves the full-split score. Whatever the result, it is a diagnostic: the authors' requirements pin PyTorch 2.10.0, so this run cannot count as a reproduction and the AMI SDM condition keeps the pinned-runtime result. If the two runtimes differ by less than 0.10 points the runtime is ruled out as the cause; if they differ by more, the per-cut differences are reported and the cause stays open until the operation that differs is identified.
+
+## Dixtral NOTSOFAR-1 repetition control
+
+Registered 2026-11-28 11:30 KST, before any control was decoded. On the pinned PyTorch 2.10.0 runtime the official decode of the 160 NOTSOFAR-1 eval-small single-channel sessions gives cpWER 25.6773% (60,528 errors in 235,726 words; 11,328 insertions) against the published 24.3, so the independent run was not started. One session, `sdm_MTG_32069_sc_plaza_0` (roster index 61), has 4,019 errors on 1,349 reference words: the transcript of speaker Beth is 3,994 words against 395 in the reference, the phrase "i mean it is just it is a bit worrying that" repeated up to the 4,000-token generation limit of the released configuration. The same meeting on the other device (`meetup_0`) has 321 errors. The whole-split excess over the published rate is 3,247 errors. Test whether this repetition is numerically unstable: decode this one session, with the released code, configuration, weights and its native speaker batches, (a) once in the earlier installation (PyTorch 2.8.0, other packages equal) from the unchanged audio, and (b) four times in the pinned runtime from audio with one PCM16 step of triangular dither added (`default_rng(seed)`, `integers(0,2)+integers(0,2)-1`, seeds 0–3, the generator of the earlier sensitivity controls). Report for each run the words produced per speaker and the cp errors of the session. If the repetition is absent in any control, it is a numerically unstable event and the published score is consistent with a run in which it did not occur; if it is present in all five, it is a stable property of the released weights on this input. In both cases the condition stays a mismatch at the value measured on the unmodified input in the pinned runtime, and no transcript from a control replaces the scored one.
+
+## Dixtral AMI SDM early-stop control
+
+Registered 2026-11-28 11:33 KST, before any control was decoded. In the scored pinned-runtime AMI SDM run, 10 of the 276 target-speaker inputs with at least 100 reference words received a transcript shorter than half the reference, 1,590 words missing in total; the whole-split excess over the published rate is 256 errors. The two largest cases are `sdm_IS1009b-9-2`, speaker FIO089 (17 words, the first 17 of the 390-word reference, then end of sequence) and `sdm_ES2004c-6-0`, speaker FEE016 (11 words against 254). Test whether such an early stop is numerically unstable: decode each of these two 300 s cuts, with the released code, configuration, weights and native speaker batches, (a) once in the earlier installation (PyTorch 2.8.0) from the unchanged audio and (b) four times in the pinned runtime from the meeting audio with one PCM16 step of triangular dither (`default_rng(seed)`, `integers(0,2)+integers(0,2)-1`, seeds 0–3). Report the words produced per speaker and the cp errors of the cut for every run. If the named speaker's transcript recovers to more than half of the reference in any control, the early stop is a numerically unstable event whose size exceeds the whole-split excess, and the published score is consistent with a run in which it did not occur; if it stays short in all five, it is a stable property of the released weights on this input and the excess remains unexplained by it. In both cases the condition stays a mismatch at the value measured on the unmodified input in the pinned runtime, and no transcript from a control replaces a scored one.
+
+## RAMC reference definition
+
+Registered 2026-11-28 after the section "RAMC speaker identities". That section required proof other than numerical closeness; two author-published artifacts now give it (`tools/ramc_reference_definition.py`, `evidence/inputs/ramc-official-reference-definition.json`). (1) Plaquet and Bredin published the per-frame reference targets of pyannote's private protocol `RAMC.SpeakerDiarization.Benchmark` (test, 43 files, 2024-02-02). They have two labels in every file and, on 16,175,012 frames at least 60 ms from a transcript boundary, never differ from the two participants with every G00000000 row dropped; they differ from the publisher RTTM on 411,783 frames and from the FrenchKrab converter, which marks "[+]" rows as overlap, on 96,507. (2) Five RAMC result tables of BUTSpeechFIT/DiaPer give a dscore reference time per file that equals the same two-participant reference within 0.1 s on all 43 files; the other two definitions differ by more than four minutes on some file. The scored reference is therefore the publisher RTTM without G00000000 rows (`.artifacts/data/ramc-speaker-reference`), with each release's own scorer unchanged: the benchmark UEM and `DiarizationErrorRate(collar=0, skip_overlap=False)` for Community-1, `score.py --collar 0` without a UEM for DiariZen. Stored outputs are re-scored; nothing is re-inferred (`tools/ramc_two_participant_rescore.py`). Limits, to be reported with the result: the scores under each candidate were already known when this was registered; the pyannote artifact predates the Community-1 benchmark by 18 months; the BUT tables come from the DiariZen authors' laboratory, not from the DiariZen release, whose papers only state two speakers per RAMC recording. The publisher-reference scores stay in the notes.
+
+## LS-EEND AMI oracle-SAD scoring
+
+Registered 2026-11-28 after an audit of the released code (`evidence/inputs/lseend-oracle-sad-official-scorer.json`). The only oracle-SAD code of the release is `sad_func` in `LS-EEND/sad_post_process.py`; with the 10 ms labels the pinned script loads it stops with a shape error, so it runs only on labels at the 100 ms model frames. Its decisions are counted with the release's own `pit_loss_multispk` and `report_diarization_error` on those frames, the counter behind the accepted raw AMI entries. NIST md-eval-22 and pyannote.metrics give the same miss, false-alarm, confusion and total counts on both splits. The paper's raw-minus-SAD difference (4.10 eval, 4.23 dev) agrees with this count (4.08, 4.21) and not with the released 10 ms `metrics.py` (3.62, 3.65). A split passes when this count is inside 0.10 in both installations. No unmodified official program prints an oracle-SAD DER and the authors' 8 kHz files are unpublished, so a pass here is judgment-dependent in the same way as the two raw AMI entries and is reported as such. The `metrics.py` construction applied at 100 ms (which overwrites coincident segments and would put dev inside the tolerance) is not used: choosing it would select the scorer by its result.
+
+## Community-1 AliMeeting input channel
+
+Registered 2026-11-28 13:15 KST, while the two full runs were in progress and before any corpus score existed (one pilot meeting was known). The card names the row "AliMeeting (channel 1)"; the earlier runs fed the first microphone (index 0), following the reading "microphone 1" that is correct for AISHELL-4. The authors' own benchmark posteriors (Plaquet and Bredin's published inference files of `AliMeeting.SpeakerDiarization.Benchmark`, test, 20 meetings) are reproduced by the published checkpoint only from channel index 1 of the original eight-channel recordings (mean difference at most 1.1e-6 in 20 of 20 meetings; index 0 gives 0.003–0.045), and pyannote defines the protocol key as a zero-indexed channel (`evidence/inputs/community-benchmark-protocol-first-divergence.json`). The scored input is therefore the original eight-channel WAV of the OpenSLR archive (sha256 as in the manifest) with `channel: 1` in `database.yml`, the mechanism already used for AISHELL-4; reference, UEM, benchmark program and scorer are unchanged (`recipes/community_benchmark.py --alimeeting-channel 1`). The pair of full runs started at 13:05 is the scored pair whatever it gives; the channel-0 runs (21.147%) stay as a diagnostic.
+
+## Nemotron official dependency stack
+
+Registered 2026-11-28 13:25 KST, after one result was known (AMI SDM, 30.4 s, first official stack). The release pins its runtime in `pyproject.toml` and `uv.lock`: extra `cu13` = `torch==2.12.0+cu132` ("supported stack: Python 3.13, PyTorch 2.12, CUDA 13.2", README) and extra `cu12` = `torch==2.11.0+cu129`. Every earlier Nemotron run here used torch 2.8.0+cu128 on Python 3.12 in both installations. With the same official script, arguments, checkpoint and input files, the first official stack gives AMI SDM at 30.4 s DER 11.1104%, SCA 87.5, MAE 0.125 (card 11.14 / 87.5 / 0.125) where torch 2.8.0 gave 11.4260 / 81.25 / 0.1875. From now on the scored pair of every Nemotron condition is the run in `env/nemotron-official-cu13` (first installation) and the run in `env/nemotron-official-cu12` (second installation), both built from the pinned lock (`freeze.txt` inside each environment; the installed `nemo` package is byte-identical to the pinned source). Conditions are re-run in this order: the nine that failed and have a verified input (AMI SDM, NOTSOFAR1 SC, AliMeeting Near 30.4 s), then the eleven that passed under torch 2.8.0 (regression), then NOTSOFAR1 MHM, whose input definition stays unverified. Whatever each official-stack pair gives is the result of record; the torch 2.8.0 runs stay as diagnostics, and a condition not yet re-run keeps its torch 2.8.0 entry with a note saying so.
+
+## Community-1 AVA-AVD benchmark excerpts
+
+Registered 2026-11-28 14:22 KST, before any Community-1 run on these excerpts. The earlier input cut each 5-minute window from a full decode by sample index; it reproduces the authors' published benchmark posteriors (Plaquet and Bredin, `AVA-AVD.SpeakerDiarization.Benchmark`, test) in 15 of 54 files only. Cutting each window from the original AVA video by container timestamps, `ffmpeg -i <video> -ss <900|1200|1500> -t 300 -vn -ac 1 -ar 16000`, reproduces them in 54 of 54 files (mean absolute posterior difference 1.2e-6, chunk counts equal; `evidence/inputs/ava-avd-benchmark-excerpts.json`). The scored input is therefore those 54 WAVs (`.artifacts/data/ava-avd/benchmark-excerpts`), with the reference RTTMs and the [0, 300] s UEM unchanged and the official benchmark program and scorer as before (`recipes/community_benchmark.py ava --ava-excerpts`). The pair of runs started next is the scored pair whatever it gives; the sample-index runs (45.263%) stay as a diagnostic.
+
+## Zero-cost official scope
+
+Registered 2026-11-28 14:45 KST on the user's instruction that no paid dataset, licence, service or cloud GPU may be used. All 149 conditions and their criteria stay unchanged; `tools/free_scope.py` writes the fixed list `evidence/free-scope-20261128.csv`. A condition is in the zero-cost scope when every asset it needs is free: public and present, regenerated exactly by a public rule (AVA-AVD excerpts), or free after an approval the user must request (Ego4D). Out of scope are conditions that need a paid licence or service (30: LDC2001S97, LDC2022S06/S07/S14, LDC2025S07, the Switchboard/SRE sources, ELRA-E0044, the Gemini judge of the NSF-QA accuracy tasks), an asset the authors never released (9: SPATEX fixed-array checkpoint and 9–10-microphone sets, PhaseCoder 1.5M checkpoint), and the two models the user removed from the mandatory set (23: MOSS, ArrayDPS; their results and code are kept). The scope has 87 conditions: 81 eligible for Strict PASS and 6 SPATEX conditions on the released checkpoint whose authors' scenes are unpublished, which can only be reported as an independent reproduction unless scene identity is proven. Reproduction failures, environment differences and compute cost never move a condition out of the scope. Tolerances and the two-installation rule are unchanged.
+
+## Nemotron literal card command and repeatability
+
+Registered 2026-11-28 15:05 KST, before either control ran. Every Nemotron run so far adds three arguments that the card's command (README.md:192-205) does not pass: `max_batch_dur=3000` (script default 36000; added to bound GPU memory), `chunk_left_context=0` and `ignore_overlap=false` (both stated to equal the defaults). Two controls on the first official stack (cu13), AMI SDM at 30.4 s and 1.04 s: (1) the card's argument set with `max_batch_dur` and `ignore_overlap` removed (`chunk_left_context=0` must stay: with the prediction-tensor export the official script raises on its default None, `sortformer_utils.py:319`; first attempt 15:05), (2) an unchanged repeat of the stored command. They compare the official prediction tensors session by session (`tools/nemo_official_controls.py`). If the literal command is bitwise identical to the stored run, the stored runs stand. If it is not, the literal command becomes the scored command wherever it fits in GPU memory and every Nemotron condition is re-run with it in both stacks, whatever the scores. If the repeat is not bitwise identical, the stack is not run-to-run deterministic: the first run stays the scored run (no selection among repeats) and the result is reported with that caveat.
+
+## DiariZen AISHELL-4 dither repetition
+
+Registered 2026-11-28 15:10 KST, before any draw. The README's mono conversion `sox in.wav -c 1 out.wav` dithers with a clock seed, so each execution gives a different input; the release environment (torch 2.1.1, CPU) and ours (torch 2.8.0, CPU) give byte-identical output on the same input, and the speaker count of meeting L_R004S02C01 follows the input (6 from the first conversion, 5 from the second). Control: eight further executions of that command for this meeting, each diarized with the scored configuration of both checkpoints, one input diarized twice; corpus DER per draw with the other 19 meetings of the first scored run (`tools/diarizen_dither_repetition.py`). Every draw is reported; none is selected, and the status of both AISHELL-4 conditions stays as determined by the registered runs.
+
+## DiariZen batch, device and allocator controls
+
+Run 2026-11-28 15:39-16:00 KST; nothing here changes a scored run. The scored runs use `--diarizen-batch 4`, which sets the
+segmentation and the embedding batch together (`config.toml` `batch_size`, read twice at `inference.py:55-56`), because the hub
+value 32 ran out of GPU memory. That error (15:13) left 5.05 GiB reserved but unallocated, so the controls run the README call
+(`DiariZenPipeline.from_pretrained`, hub configuration untouched) with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`.
+This setting changes only how the caching allocator maps memory. With it, batch 32 runs alone on the 16 GB GPU (13.25 GB).
+Criteria: byte identity where the platform is repeatable (CPU). On GPU the pipeline is not bitwise repeatable: identical input
+and configuration gave two RTTMs that differ in one turn, 0.009% DER between them, speaker count unchanged
+(`evidence/inputs/diarizen-gpu-run-to-run-variation.json`). So on GPU an output counts as unchanged when it equals one of the
+outputs the same input already gave.
+Results (`evidence/inputs/diarizen-official-call-check.json`):
+- hub batch 32 on GPU against the stored batch-4 runs: L_R004S02C01 inputs A and B, AMI SDM EN2002b, IS1009b, ES2004a, all
+  byte-identical (s80);
+- hub batch 32 on CPU against the release environment's batch 4 on CPU: inputs A and B byte-identical;
+- the README call at segmentation batch 4, 8 and 16 (embedding 32) on GPU gives, for input A, the release environment's CPU
+  RTTM byte for byte, and for input B the stored RTTM;
+- the release environment (torch 2.1.1) cannot run on this GPU; on CPU it equals ours byte for byte
+  (`evidence/inputs/diarizen-official-environment-check.json`).
+Two rows of the GPU batch-32 run and three AMI rows were printed by the tool, which then stopped before writing its file: on a
+pair without a stored mono input, and on the uncached v2 hub snapshot. They were added afterwards from the job logs, each
+checked against the RTTM the tool had kept. The tool now writes after every row. The v2 hub snapshot (revision 027b3e22,
+byte-identical to `models/diarizen-v2`) was fetched for the v2 rows.
+
+## Nemotron: first differing operation between the two pinned stacks
+
+Run 2026-11-28 16:00-16:07 KST: `tools/nemo_first_divergence_ops.py nemo-official-cu13-sdm-30.4 EN2002b`. The card's command
+runs unchanged on the first 30.4 s of EN2002b, which is one chunk with an empty speaker cache, in both stacks. A global module
+forward hook records every module call (958 in each stack, same order and classes;
+`evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json`).
+- FACT: the mel front end and all calls up to the first Transformer block's feed-forward projection (calls 0-13) are bitwise
+  identical. Call 14, the bf16 GELU of that feed-forward, gets bitwise-equal input and returns different values in 1.26 % of
+  the elements, by at most 1.5e-5 (one bf16 step). This is the elementwise kernel of torch 2.12.0+cu132 against
+  2.11.0+cu129.
+- FACT: one further operation differs on equal input, a bf16 `Linear` on a 40-frame input (call 479, cuBLAS).
+- Within this first chunk the difference grows through the 62 Transformer blocks: 30 in the residual stream and 0.75 in the
+  output logits, with 80 % of the logits different. Across chunks, `nemotron-official-stack-stage-comparison.json` shows that
+  the first decision differences fall mostly in chunks that read the compressed speaker cache, and that the outputs separate by
+  more than 0.5 after 5-873 chunks, depending on latency.
+- Within one stack, two installations are bitwise identical on every session. The differences are therefore a property of
+  the two official stacks, not of our installations. The pre-registered rule (both stacks inside the tolerance) is unchanged.
+
+## SPATEX and PhaseCoder: free official material exhausted
+
+Checked 2026-11-28: arXiv LaTeX sources, PMLR, repository history, issues and releases, Hugging Face, Zenodo, the SPATEX
+builder and LOCATA's VAD (`evidence/inputs/spatex-phasecoder-free-asset-final-20261128.json`). None of the 10 in-scope
+conditions has a published evaluation protocol: the SPATEX saved scenes, and PhaseCoder's speech-frame rule and recording
+lists, are missing. They stay out of Strict PASS. One channel was not readable automatically: the PhaseCoder OpenReview forum,
+which shows a challenge page.
+The SPATEX scene builder seeds itself and is repeatable for a fixed `--n_workers`. The README default (0) and 4 differ by one
+LSB in 13 of 27 test WAVs, and the stored regenerated set reproduces only with `--n_workers 4`. Rebuilding our independent
+scenes therefore needs `--n_workers 4`.
+
+## Nemotron max_batch_dur (memory-forced) equivalence
+
+The card's command (default `max_batch_dur` 36000) batches all 16 AMI meetings at once and needs 15.2 GiB. The desktop keeps
+about 0.75 GiB of the 16 GB GPU, so that command cannot run here (out of memory twice, 16:42 and 16:50). Controlled test, cu13,
+AMI SDM 30.4 s, meetings IS1009a, ES2004a, TS3003a and EN2002b in one batch: the card value and our 3000 give bitwise-identical
+predictions for all four meetings (`evidence/inputs/nemotron-batching-equivalence-subset4.json`). The same meetings inside the
+full 16-meeting batch give slightly different predictions, because each meeting is padded to the longest one in its batch. The
+scored runs therefore keep the card's batch composition (`batch_size=32`, so all AMI or AliMeeting meetings form one batch).
+
+## Single command: reuse verification and fresh-sample verification
+
+`python3 tools/reproduce.py --baselines` re-runs every BASELINE READY model in its card's setting. Each runner verifies the
+hashes of the stored inputs and outputs, finishes interrupted work and re-scores; on a checkout without outputs it runs the full
+inference. Its first real executions found three defects that the dry run did not show, all fixed on 2026-11-28:
+- the LS-EEND runner refuses an existing output folder, so finished splits are now skipped;
+- the Dixtral runner compared interpreter paths as strings across the relocation symlink, and now compares resolved paths;
+- the DiariZen s80 AMI SDM folder predates `command.json`, so the driver now verifies such a folder, refuses to extend it and
+  writes nothing into it. One verification-written `command.json` was relabelled
+  `verification-command-20261128T170345.json`.
+The single command's DiariZen AISHELL-4 steps now equal the stored commands argument for argument, including the
+hard-link-only `--share-identical-mono` of the v2 `sox -R` runs and the registered s80 `sox -R` run they depend on.
+`python3 tools/reproduce.py --baselines --fresh-sample` (`tools/fresh_sample_check.py`) starts each READY inference path from
+nothing on a representative sample in a new folder and compares the result with the stored scored outputs:
+- pyannote: AMI SDM EN2002a;
+- LS-EEND: the runner's pilot recording;
+- DiariZen: AMI SDM EN2002b, both checkpoints;
+- DiCoW: LibriSpeechMix-2 recordings 256-511, through the production launcher;
+- Dixtral: LibriSpeechMix-2 group-00032 (recordings 32-63), through the official README command.
+On GPU the comparison allows only the run-to-run variation measured for that model. A result outside it fails the check.
+Reuse verification passed on 2026-11-28 at 18:12 KST: all 59 commands exited 0, and the 43 frozen metric rows were unchanged.
+Two further fixes were needed before that:
+- A reuse step now takes the GPU lease only for a folder that still needs inference, so it no longer waits up to 15 minutes
+  per DiCoW group.
+- The 20 lossless mono inputs of the registered `sox -R` AISHELL-4 runs were missing. They were regenerated with the driver's
+  conversion and accepted only where both recorded hashes matched, which held for 20/20
+  (`tools/restore_repeatable_mono.py`).
+The full-batch equivalence cannot be run on this machine at any desktop setting. The official feature extraction with the
+card's `max_batch_dur` builds a 6.80 GiB complex STFT for its first sub-batch (about 12 AMI meetings). It then allocates a
+second 6.80 GiB for the magnitude while the first is alive (`features.py:658-664`), on top of 7.88 GiB already allocated. The
+GPU exposes 15.44 GiB and the desktop holds about 0.75 GiB. Nemotron is therefore not a baseline: equivalence with the official
+full batch is undemonstrable here, and 8 of its 12 far-field conditions fail in the pinned stacks.

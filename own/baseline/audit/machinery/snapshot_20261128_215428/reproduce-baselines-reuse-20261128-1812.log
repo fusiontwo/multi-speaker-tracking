@@ -1,0 +1,716 @@
+# community
+$ env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 python3 tools/run_community_benchmark.py sdm ihm aishell4 voxconverse msdwild ramc
+$ if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting-channel1/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting-channel1 --alimeeting-channel 1 --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-alimeeting-channel1 --alimeeting-channel 1 --device cuda; fi
+$ if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava-excerpts/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava-excerpts --ava-excerpts --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-ava-excerpts --ava-excerpts --device cuda; fi
+$ env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 python3 tools/run_community_benchmark.py sdm ihm aishell4 voxconverse msdwild ramc --independent
+$ if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting-channel1/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting-channel1 --alimeeting-channel 1 --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py alimeeting /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-alimeeting-channel1 --alimeeting-channel 1 --device cuda; fi
+$ if test -f /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava-excerpts/score.json; then env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava-excerpts --ava-excerpts --device cuda; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock env HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/yereum/speech-official-XyMSS1/env/community-independent/bin/python recipes/community_benchmark.py ava /home/yereum/speech-official-XyMSS1/outputs/community-benchmark-independent-ava-excerpts --ava-excerpts --device cuda; fi
+$ python3 tools/ramc_two_participant_rescore.py
+Loading speaker turns from reference RTTMs...
+Loading speaker turns from system RTTMs...
+WARNING: No universal evaluation map specified. Approximating from reference and speaker turn extents...
+Trimming reference speaker turns to UEM scoring regions...
+Trimming system speaker turns to UEM scoring regions...
+Checking for overlapping reference speaker turns...
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000168
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000169
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-423, SPEAKER: G00000464
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-716, SPEAKER: G00000131
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-100, SPEAKER: G00000185
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-105, SPEAKER: G00000290
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000583
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000584
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-123, SPEAKER: G00000639
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-126, SPEAKER: G00000364
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000230
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000231
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000282
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000283
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000671
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000672
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000045
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000046
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-17, SPEAKER: G00000092
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-26, SPEAKER: G00000243
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-27, SPEAKER: G00000537
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000284
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000285
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000326
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000327
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000489
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000490
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-53, SPEAKER: G00000528
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000533
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000534
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000621
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000622
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-68, SPEAKER: G00000680
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-73, SPEAKER: G00000129
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000391
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000392
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000429
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000430
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000661
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000662
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-81, SPEAKER: G00000141
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-82, SPEAKER: G00000322
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-88, SPEAKER: G00000155
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-91, SPEAKER: G00000341
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-94, SPEAKER: G00000094
+Checking for overlapping system speaker turns...
+Scoring...
+Loading speaker turns from reference RTTMs...
+Loading speaker turns from system RTTMs...
+WARNING: No universal evaluation map specified. Approximating from reference and speaker turn extents...
+Trimming reference speaker turns to UEM scoring regions...
+Trimming system speaker turns to UEM scoring regions...
+Checking for overlapping reference speaker turns...
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000168
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000169
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-423, SPEAKER: G00000464
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-716, SPEAKER: G00000131
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-100, SPEAKER: G00000185
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-105, SPEAKER: G00000290
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000583
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000584
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-123, SPEAKER: G00000639
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-126, SPEAKER: G00000364
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000230
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000231
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000282
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000283
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000671
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000672
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000045
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000046
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-17, SPEAKER: G00000092
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-26, SPEAKER: G00000243
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-27, SPEAKER: G00000537
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000284
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000285
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000326
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000327
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000489
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000490
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-53, SPEAKER: G00000528
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000533
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000534
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000621
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000622
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-68, SPEAKER: G00000680
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-73, SPEAKER: G00000129
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000391
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000392
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000429
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000430
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000661
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000662
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-81, SPEAKER: G00000141
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-82, SPEAKER: G00000322
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-88, SPEAKER: G00000155
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-91, SPEAKER: G00000341
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-94, SPEAKER: G00000094
+Checking for overlapping system speaker turns...
+Scoring...
+Loading speaker turns from reference RTTMs...
+Loading speaker turns from system RTTMs...
+WARNING: No universal evaluation map specified. Approximating from reference and speaker turn extents...
+Trimming reference speaker turns to UEM scoring regions...
+Trimming system speaker turns to UEM scoring regions...
+Checking for overlapping reference speaker turns...
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000168
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000169
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-423, SPEAKER: G00000464
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-716, SPEAKER: G00000131
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-100, SPEAKER: G00000185
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-105, SPEAKER: G00000290
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000583
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000584
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-123, SPEAKER: G00000639
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-126, SPEAKER: G00000364
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000230
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000231
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000282
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000283
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000671
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000672
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000045
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000046
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-17, SPEAKER: G00000092
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-26, SPEAKER: G00000243
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-27, SPEAKER: G00000537
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000284
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000285
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000326
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000327
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000489
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000490
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-53, SPEAKER: G00000528
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000533
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000534
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000621
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000622
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-68, SPEAKER: G00000680
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-73, SPEAKER: G00000129
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000391
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000392
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000429
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000430
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000661
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000662
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-81, SPEAKER: G00000141
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-82, SPEAKER: G00000322
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-88, SPEAKER: G00000155
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-91, SPEAKER: G00000341
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-94, SPEAKER: G00000094
+Checking for overlapping system speaker turns...
+Scoring...
+Loading speaker turns from reference RTTMs...
+Loading speaker turns from system RTTMs...
+WARNING: No universal evaluation map specified. Approximating from reference and speaker turn extents...
+Trimming reference speaker turns to UEM scoring regions...
+Trimming system speaker turns to UEM scoring regions...
+Checking for overlapping reference speaker turns...
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000168
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-04-387, SPEAKER: G00000169
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-423, SPEAKER: G00000464
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-11-716, SPEAKER: G00000131
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-100, SPEAKER: G00000185
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-105, SPEAKER: G00000290
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000583
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-121, SPEAKER: G00000584
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-123, SPEAKER: G00000639
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-126, SPEAKER: G00000364
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000230
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-128, SPEAKER: G00000231
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000282
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-135, SPEAKER: G00000283
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000671
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-142, SPEAKER: G00000672
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000045
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-151, SPEAKER: G00000046
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-17, SPEAKER: G00000092
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-26, SPEAKER: G00000243
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-27, SPEAKER: G00000537
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000284
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-3, SPEAKER: G00000285
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000326
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-39, SPEAKER: G00000327
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000489
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-45, SPEAKER: G00000490
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-53, SPEAKER: G00000528
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000533
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-56, SPEAKER: G00000534
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000621
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-65, SPEAKER: G00000622
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-68, SPEAKER: G00000680
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-73, SPEAKER: G00000129
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000391
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-75, SPEAKER: G00000392
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000429
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-77, SPEAKER: G00000430
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000661
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-8, SPEAKER: G00000662
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-81, SPEAKER: G00000141
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-82, SPEAKER: G00000322
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-88, SPEAKER: G00000155
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-91, SPEAKER: G00000341
+WARNING: Merging overlapping speaker turns. FILE: CTS-CN-F2F-2019-11-15-94, SPEAKER: G00000094
+Checking for overlapping system speaker turns...
+Scoring...
+diarizen-ramc 11.03924475207116
+diarizen-independent-ramc 11.03924475207116
+diarizen-v2-ramc 10.996017115935377
+diarizen-v2-independent-ramc 10.996017115935377
+community-benchmark-ramc {'benchmark_rttm:publisher': 20.634261, 'benchmark_rttm:participants': 20.849797}
+community-benchmark-independent-ramc {'benchmark_rttm:publisher': 20.634261, 'benchmark_rttm:participants': 20.849797, 'in_memory:publisher': 20.633203, 'in_memory:participants': 20.848735}
+$ python3 tools/results.py --model community
+394 metric rows
+$ python3 tools/status_levels.py
+community    12 functional   8 numerical   7 strict   7 (58.3%) ready=True
+nemotron     32 functional  24 numerical  12 strict  11 (34.4%) ready=True
+lseend       17 functional   4 numerical   3 strict   3 (17.6%) ready=True
+diarizen     16 functional  14 numerical  13 strict  13 (81.2%) ready=True
+spatex       12 functional   4 numerical   0 strict   0 (0.0%) ready=False
+phasecoder    7 functional   0 numerical   0 strict   0 (0.0%) ready=False
+arraydps     18 functional   0 numerical   0 strict   0 (0.0%) ready=False
+dixtral      10 functional   6 numerical   3 strict   3 (30.0%) ready=False
+moss          5 functional   3 numerical   0 strict   0 (0.0%) ready=False
+dicow        20 functional  10 numerical  10 strict   9 (45.0%) ready=True
+strict 46 / 149 | ready models 5
+# lseend
+$ test -f /home/yereum/speech-official-XyMSS1/outputs/lseend-native-test/score.json || env PYTHONPATH=/home/yereum/speech-official-XyMSS1/env/lseend-lightning-overlay /home/yereum/speech-official-XyMSS1/env/lseend/bin/python recipes/lseend_official_test_step.py --split test --full --output /home/yereum/speech-official-XyMSS1/outputs/lseend-native-test
+$ test -f /home/yereum/speech-official-XyMSS1/outputs/lseend-native-dev/score.json || env PYTHONPATH=/home/yereum/speech-official-XyMSS1/env/lseend-lightning-overlay /home/yereum/speech-official-XyMSS1/env/lseend/bin/python recipes/lseend_official_test_step.py --split dev --full --output /home/yereum/speech-official-XyMSS1/outputs/lseend-native-dev
+$ test -f /home/yereum/speech-official-XyMSS1/outputs/lseend-native-independent-test/score.json || env PYTHONPATH=/home/yereum/speech-official-XyMSS1/env/lseend-independent-lightning-overlay /home/yereum/speech-official-XyMSS1/env/lseend-independent/bin/python recipes/lseend_official_test_step.py --split test --full --output /home/yereum/speech-official-XyMSS1/outputs/lseend-native-independent-test
+$ test -f /home/yereum/speech-official-XyMSS1/outputs/lseend-native-independent-dev/score.json || env PYTHONPATH=/home/yereum/speech-official-XyMSS1/env/lseend-independent-lightning-overlay /home/yereum/speech-official-XyMSS1/env/lseend-independent/bin/python recipes/lseend_official_test_step.py --split dev --full --output /home/yereum/speech-official-XyMSS1/outputs/lseend-native-independent-dev
+$ /home/yereum/speech-official-XyMSS1/env/lseend/bin/python -I -B tools/lseend_frame_rescore.py test --out evidence/inputs/lseend-frame-rescore-test-primary.json
+/home/yereum/speech-official-XyMSS1/env/lseend-lightning-overlay/torchmetrics/utilities/imports.py:23: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import DistributionNotFound, get_distribution
+EN2002b (178680, 4) {'A_raw_ref10ms': 22.408, 'B_raw_ref100ms': 21.763, 'A_sad_ref10ms': 19.205, 'B_sad_ref100ms': 18.288, 'C_sad_lightning_perm_ref100ms': 18.288, 'C_raw_lightning_perm_ref100ms': 21.763}
+TS3003a (150560, 4) {'A_raw_ref10ms': 17.045, 'B_raw_ref100ms': 16.467, 'A_sad_ref10ms': 10.847, 'B_sad_ref100ms': 9.748, 'C_sad_lightning_perm_ref100ms': 9.748, 'C_raw_lightning_perm_ref100ms': 16.467}
+ES2004c (233430, 4) {'A_raw_ref10ms': 10.218, 'B_raw_ref100ms': 9.69, 'A_sad_ref10ms': 7.455, 'B_sad_ref100ms': 6.552, 'C_sad_lightning_perm_ref100ms': 6.552, 'C_raw_lightning_perm_ref100ms': 9.69}
+ES2004b (234540, 4) {'A_raw_ref10ms': 11.159, 'B_raw_ref100ms': 10.832, 'A_sad_ref10ms': 8.179, 'B_sad_ref100ms': 7.439, 'C_sad_lightning_perm_ref100ms': 7.439, 'C_raw_lightning_perm_ref100ms': 10.832}
+TS3003b (221030, 4) {'A_raw_ref10ms': 18.927, 'B_raw_ref100ms': 18.382, 'A_sad_ref10ms': 14.135, 'B_sad_ref100ms': 12.906, 'C_sad_lightning_perm_ref100ms': 12.906, 'C_raw_lightning_perm_ref100ms': 18.382}
+IS1009a (83880, 4) {'A_raw_ref10ms': 27.185, 'B_raw_ref100ms': 26.67, 'A_sad_ref10ms': 23.383, 'B_sad_ref100ms': 22.36, 'C_sad_lightning_perm_ref100ms': 22.36, 'C_raw_lightning_perm_ref100ms': 26.67}
+IS1009d (194450, 4) {'A_raw_ref10ms': 17.53, 'B_raw_ref100ms': 17.012, 'A_sad_ref10ms': 14.498, 'B_sad_ref100ms': 13.302, 'C_sad_lightning_perm_ref100ms': 13.302, 'C_raw_lightning_perm_ref100ms': 17.012}
+IS1009b (205230, 4) {'A_raw_ref10ms': 28.574, 'B_raw_ref100ms': 28.369, 'A_sad_ref10ms': 26.848, 'B_sad_ref100ms': 26.318, 'C_sad_lightning_perm_ref100ms': 26.318, 'C_raw_lightning_perm_ref100ms': 28.369}
+EN2002d (220980, 4) {'A_raw_ref10ms': 26.648, 'B_raw_ref100ms': 26.264, 'A_sad_ref10ms': 24.037, 'B_sad_ref100ms': 23.278, 'C_sad_lightning_perm_ref100ms': 23.278, 'C_raw_lightning_perm_ref100ms': 26.264}
+TS3003c (257000, 4) {'A_raw_ref10ms': 15.892, 'B_raw_ref100ms': 15.562, 'A_sad_ref10ms': 8.732, 'B_sad_ref100ms': 7.607, 'C_sad_lightning_perm_ref100ms': 7.607, 'C_raw_lightning_perm_ref100ms': 15.562}
+ES2004d (222220, 4) {'A_raw_ref10ms': 22.802, 'B_raw_ref100ms': 22.28, 'A_sad_ref10ms': 19.051, 'B_sad_ref100ms': 18.002, 'C_sad_lightning_perm_ref100ms': 18.002, 'C_raw_lightning_perm_ref100ms': 22.28}
+TS3003d (261820, 4) {'A_raw_ref10ms': 23.894, 'B_raw_ref100ms': 23.262, 'A_sad_ref10ms': 17.772, 'B_sad_ref100ms': 16.249, 'C_sad_lightning_perm_ref100ms': 16.249, 'C_raw_lightning_perm_ref100ms': 23.262}
+ES2004a (104930, 4) {'A_raw_ref10ms': 18.018, 'B_raw_ref100ms': 17.567, 'A_sad_ref10ms': 14.107, 'B_sad_ref100ms': 13.051, 'C_sad_lightning_perm_ref100ms': 13.051, 'C_raw_lightning_perm_ref100ms': 17.567}
+EN2002c (297220, 3) {'A_raw_ref10ms': 24.799, 'B_raw_ref100ms': 24.295, 'A_sad_ref10ms': 21.759, 'B_sad_ref100ms': 21.114, 'C_sad_lightning_perm_ref100ms': 21.114, 'C_raw_lightning_perm_ref100ms': 24.295}
+IS1009c (182080, 4) {'A_raw_ref10ms': 27.163, 'B_raw_ref100ms': 26.816, 'A_sad_ref10ms': 24.551, 'B_sad_ref100ms': 23.761, 'C_sad_lightning_perm_ref100ms': 23.761, 'C_raw_lightning_perm_ref100ms': 26.816}
+EN2002a (214270, 4) {'A_raw_ref10ms': 24.855, 'B_raw_ref100ms': 24.234, 'A_sad_ref10ms': 22.139, 'B_sad_ref100ms': 21.142, 'C_sad_lightning_perm_ref100ms': 21.142, 'C_raw_lightning_perm_ref100ms': 24.234}
+{
+ "lightning": {
+  "diarization_error": 3980.8125,
+  "speaker_scored": 19197.75,
+  "speaker_miss": 2140.4375,
+  "speaker_falarm": 679.3125,
+  "speaker_error": 1161.0625,
+  "preliminary_DER": 0.20735828417392663
+ },
+ "summary": {
+  "A_raw_ref10ms": {
+   "DER": 21.212624390015197,
+   "miss": 11.373261860761323,
+   "fa": 3.7699242166733735,
+   "conf": 6.069438312580501,
+   "n_total": 3071388,
+   "n_miss": 349317,
+   "n_fa": 115789,
+   "n_conf": 186416
+  },
+  "B_raw_ref100ms": {
+   "DER": 20.735828417392664,
+   "miss": 11.149418551653188,
+   "fa": 3.5385006055397117,
+   "conf": 6.047909260199763,
+   "n_total": 307164,
+   "n_miss": 34247,
+   "n_fa": 10869,
+   "n_conf": 18577
+  },
+  "A_sad_ref10ms": {
+   "DER": 17.597385937563082,
+   "miss": 7.628440301257933,
+   "fa": 2.415552838000279,
+   "conf": 7.553392798304871,
+   "n_total": 3071388,
+   "n_miss": 234299,
+   "n_fa": 74191,
+   "n_conf": 231994
+  },
+  "B_sad_ref100ms": {
+   "DER": 16.65364430727559,
+   "miss": 7.123230586917738,
+   "fa": 1.9025667070359809,
+   "conf": 7.627847013321873,
+   "n_total": 307164,
+   "n_miss": 21880,
+   "n_fa": 5844,
+   "n_conf": 23430
+  },
+  "C_sad_lightning_perm_ref100ms": {
+   "DER": 16.65364430727559,
+   "miss": 7.123230586917738,
+   "fa": 1.9025667070359809,
+   "conf": 7.627847013321873,
+   "n_total": 307164,
+   "n_miss": 21880,
+   "n_fa": 5844,
+   "n_conf": 23430
+  },
+  "C_raw_lightning_perm_ref100ms": {
+   "DER": 20.735828417392664,
+   "miss": 11.149418551653188,
+   "fa": 3.5385006055397117,
+   "conf": 6.047909260199763,
+   "n_total": 307164,
+   "n_miss": 34247,
+   "n_fa": 10869,
+   "n_conf": 18577
+  }
+ }
+}
+$ /home/yereum/speech-official-XyMSS1/env/lseend/bin/python -I -B tools/lseend_frame_rescore.py dev --out evidence/inputs/lseend-frame-rescore-dev-primary.json
+/home/yereum/speech-official-XyMSS1/env/lseend-lightning-overlay/torchmetrics/utilities/imports.py:23: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import DistributionNotFound, get_distribution
+IB4010 (296050, 4) {'A_raw_ref10ms': 17.738, 'B_raw_ref100ms': 17.14, 'A_sad_ref10ms': 14.92, 'B_sad_ref100ms': 13.894, 'C_sad_lightning_perm_ref100ms': 13.894, 'C_raw_lightning_perm_ref100ms': 17.14}
+IB4011 (241690, 4) {'A_raw_ref10ms': 16.176, 'B_raw_ref100ms': 15.661, 'A_sad_ref10ms': 13.002, 'B_sad_ref100ms': 12.007, 'C_sad_lightning_perm_ref100ms': 12.007, 'C_raw_lightning_perm_ref100ms': 15.661}
+TS3004d (275080, 4) {'A_raw_ref10ms': 23.821, 'B_raw_ref100ms': 22.842, 'A_sad_ref10ms': 18.638, 'B_sad_ref100ms': 16.653, 'C_sad_lightning_perm_ref100ms': 16.653, 'C_raw_lightning_perm_ref100ms': 22.842}
+IS1008a (94380, 4) {'A_raw_ref10ms': 11.676, 'B_raw_ref100ms': 11.324, 'A_sad_ref10ms': 8.206, 'B_sad_ref100ms': 7.141, 'C_sad_lightning_perm_ref100ms': 7.141, 'C_raw_lightning_perm_ref100ms': 11.324}
+ES2011c (161600, 4) {'A_raw_ref10ms': 19.182, 'B_raw_ref100ms': 18.857, 'A_sad_ref10ms': 15.044, 'B_sad_ref100ms': 14.269, 'C_sad_lightning_perm_ref100ms': 14.269, 'C_raw_lightning_perm_ref100ms': 18.857}
+IB4001 (178060, 4) {'A_raw_ref10ms': 17.076, 'B_raw_ref100ms': 16.219, 'A_sad_ref10ms': 13.278, 'B_sad_ref100ms': 11.778, 'C_sad_lightning_perm_ref100ms': 11.778, 'C_raw_lightning_perm_ref100ms': 16.219}
+TS3004c (297000, 4) {'A_raw_ref10ms': 17.975, 'B_raw_ref100ms': 17.172, 'A_sad_ref10ms': 13.654, 'B_sad_ref100ms': 12.227, 'C_sad_lightning_perm_ref100ms': 12.227, 'C_raw_lightning_perm_ref100ms': 17.172}
+ES2011a (111380, 4) {'A_raw_ref10ms': 16.996, 'B_raw_ref100ms': 16.66, 'A_sad_ref10ms': 12.847, 'B_sad_ref100ms': 12.079, 'C_sad_lightning_perm_ref100ms': 12.079, 'C_raw_lightning_perm_ref100ms': 16.66}
+TS3004b (224600, 4) {'A_raw_ref10ms': 15.512, 'B_raw_ref100ms': 14.902, 'A_sad_ref10ms': 12.187, 'B_sad_ref100ms': 11.137, 'C_sad_lightning_perm_ref100ms': 11.137, 'C_raw_lightning_perm_ref100ms': 14.902}
+ES2011d (198230, 4) {'A_raw_ref10ms': 31.194, 'B_raw_ref100ms': 30.704, 'A_sad_ref10ms': 26.739, 'B_sad_ref100ms': 25.507, 'C_sad_lightning_perm_ref100ms': 25.507, 'C_raw_lightning_perm_ref100ms': 30.704}
+IB4004 (239280, 4) {'A_raw_ref10ms': 12.624, 'B_raw_ref100ms': 12.288, 'A_sad_ref10ms': 10.878, 'B_sad_ref100ms': 10.22, 'C_sad_lightning_perm_ref100ms': 10.22, 'C_raw_lightning_perm_ref100ms': 12.288}
+IB4003 (202320, 4) {'A_raw_ref10ms': 10.038, 'B_raw_ref100ms': 9.878, 'A_sad_ref10ms': 8.978, 'B_sad_ref100ms': 8.58, 'C_sad_lightning_perm_ref100ms': 8.58, 'C_raw_lightning_perm_ref100ms': 9.878}
+IS1008b (176850, 4) {'A_raw_ref10ms': 29.568, 'B_raw_ref100ms': 29.446, 'A_sad_ref10ms': 22.153, 'B_sad_ref100ms': 20.966, 'C_sad_lightning_perm_ref100ms': 20.966, 'C_raw_lightning_perm_ref100ms': 29.446}
+IS1008c (154630, 4) {'A_raw_ref10ms': 13.353, 'B_raw_ref100ms': 12.891, 'A_sad_ref10ms': 10.405, 'B_sad_ref100ms': 9.48, 'C_sad_lightning_perm_ref100ms': 9.48, 'C_raw_lightning_perm_ref100ms': 12.891}
+ES2011b (158120, 4) {'A_raw_ref10ms': 19.383, 'B_raw_ref100ms': 18.946, 'A_sad_ref10ms': 16.76, 'B_sad_ref100ms': 15.965, 'C_sad_lightning_perm_ref100ms': 15.965, 'C_raw_lightning_perm_ref100ms': 18.946}
+IB4002 (188230, 4) {'A_raw_ref10ms': 70.341, 'B_raw_ref100ms': 70.001, 'A_sad_ref10ms': 64.729, 'B_sad_ref100ms': 63.441, 'C_sad_lightning_perm_ref100ms': 63.441, 'C_raw_lightning_perm_ref100ms': 70.014}
+TS3004a (134530, 4) {'A_raw_ref10ms': 32.636, 'B_raw_ref100ms': 31.876, 'A_sad_ref10ms': 26.385, 'B_sad_ref100ms': 24.871, 'C_sad_lightning_perm_ref100ms': 24.871, 'C_raw_lightning_perm_ref100ms': 31.876}
+IS1008d (148080, 4) {'A_raw_ref10ms': 30.966, 'B_raw_ref100ms': 30.442, 'A_sad_ref10ms': 28.135, 'B_sad_ref100ms': 27.149, 'C_sad_lightning_perm_ref100ms': 27.149, 'C_raw_lightning_perm_ref100ms': 30.442}
+{
+ "lightning": {
+  "diarization_error": 3692.0555555555557,
+  "speaker_scored": 17538.666666666668,
+  "speaker_miss": 1660.5,
+  "speaker_falarm": 839.1666666666666,
+  "speaker_error": 1192.388888888889,
+  "preliminary_DER": 0.21050947747199836
+ },
+ "summary": {
+  "A_raw_ref10ms": {
+   "DER": 21.567969479049324,
+   "miss": 9.705358118930944,
+   "fa": 5.055444386879667,
+   "conf": 6.807166973238716,
+   "n_total": 3155865,
+   "n_miss": 306288,
+   "n_fa": 159543,
+   "n_conf": 214825
+  },
+  "B_raw_ref100ms": {
+   "DER": 21.05031422634433,
+   "miss": 9.467652425117835,
+   "fa": 4.784666261213319,
+   "conf": 6.7979955400131775,
+   "n_total": 315696,
+   "n_miss": 29889,
+   "n_fa": 15105,
+   "n_conf": 21461
+  },
+  "A_sad_ref10ms": {
+   "DER": 17.921837594447165,
+   "miss": 6.408607465781965,
+   "fa": 3.178906575534758,
+   "conf": 8.33432355313044,
+   "n_total": 3155865,
+   "n_miss": 202247,
+   "n_fa": 100322,
+   "n_conf": 263020
+  },
+  "B_sad_ref100ms": {
+   "DER": 16.84056814150322,
+   "miss": 5.823640464244083,
+   "fa": 2.5603745375297753,
+   "conf": 8.45655313972936,
+   "n_total": 315696,
+   "n_miss": 18385,
+   "n_fa": 8083,
+   "n_conf": 26697
+  },
+  "C_sad_lightning_perm_ref100ms": {
+   "DER": 16.84056814150322,
+   "miss": 5.823640464244083,
+   "fa": 2.5603745375297753,
+   "conf": 8.45655313972936,
+   "n_total": 315696,
+   "n_miss": 18385,
+   "n_fa": 8083,
+   "n_conf": 26697
+  },
+  "C_raw_lightning_perm_ref100ms": {
+   "DER": 21.05094774719984,
+   "miss": 9.467652425117835,
+   "fa": 4.784666261213319,
+   "conf": 6.7986290608686835,
+   "n_total": 315696,
+   "n_miss": 29889,
+   "n_fa": 15105,
+   "n_conf": 21463
+  }
+ }
+}
+$ env LSEEND_OVERLAY=lseend-independent-lightning-overlay /home/yereum/speech-official-XyMSS1/env/lseend-independent/bin/python -I -B tools/lseend_frame_rescore.py test --run 'lseend-native-independent-{split}' --out evidence/inputs/lseend-frame-rescore-test-independent.json
+/home/yereum/speech-official-XyMSS1/env/lseend-independent-lightning-overlay/torchmetrics/utilities/imports.py:23: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import DistributionNotFound, get_distribution
+EN2002b (178680, 4) {'A_raw_ref10ms': 22.408, 'B_raw_ref100ms': 21.763, 'A_sad_ref10ms': 19.205, 'B_sad_ref100ms': 18.288, 'C_sad_lightning_perm_ref100ms': 18.288, 'C_raw_lightning_perm_ref100ms': 21.763}
+TS3003a (150560, 4) {'A_raw_ref10ms': 17.045, 'B_raw_ref100ms': 16.467, 'A_sad_ref10ms': 10.847, 'B_sad_ref100ms': 9.748, 'C_sad_lightning_perm_ref100ms': 9.748, 'C_raw_lightning_perm_ref100ms': 16.467}
+ES2004c (233430, 4) {'A_raw_ref10ms': 10.218, 'B_raw_ref100ms': 9.69, 'A_sad_ref10ms': 7.455, 'B_sad_ref100ms': 6.552, 'C_sad_lightning_perm_ref100ms': 6.552, 'C_raw_lightning_perm_ref100ms': 9.69}
+ES2004b (234540, 4) {'A_raw_ref10ms': 11.159, 'B_raw_ref100ms': 10.832, 'A_sad_ref10ms': 8.179, 'B_sad_ref100ms': 7.439, 'C_sad_lightning_perm_ref100ms': 7.439, 'C_raw_lightning_perm_ref100ms': 10.832}
+TS3003b (221030, 4) {'A_raw_ref10ms': 18.927, 'B_raw_ref100ms': 18.382, 'A_sad_ref10ms': 14.135, 'B_sad_ref100ms': 12.906, 'C_sad_lightning_perm_ref100ms': 12.906, 'C_raw_lightning_perm_ref100ms': 18.382}
+IS1009a (83880, 4) {'A_raw_ref10ms': 27.185, 'B_raw_ref100ms': 26.67, 'A_sad_ref10ms': 23.383, 'B_sad_ref100ms': 22.36, 'C_sad_lightning_perm_ref100ms': 22.36, 'C_raw_lightning_perm_ref100ms': 26.67}
+IS1009d (194450, 4) {'A_raw_ref10ms': 17.53, 'B_raw_ref100ms': 17.012, 'A_sad_ref10ms': 14.498, 'B_sad_ref100ms': 13.302, 'C_sad_lightning_perm_ref100ms': 13.302, 'C_raw_lightning_perm_ref100ms': 17.012}
+IS1009b (205230, 4) {'A_raw_ref10ms': 28.574, 'B_raw_ref100ms': 28.369, 'A_sad_ref10ms': 26.848, 'B_sad_ref100ms': 26.318, 'C_sad_lightning_perm_ref100ms': 26.318, 'C_raw_lightning_perm_ref100ms': 28.369}
+EN2002d (220980, 4) {'A_raw_ref10ms': 26.648, 'B_raw_ref100ms': 26.264, 'A_sad_ref10ms': 24.037, 'B_sad_ref100ms': 23.278, 'C_sad_lightning_perm_ref100ms': 23.278, 'C_raw_lightning_perm_ref100ms': 26.264}
+TS3003c (257000, 4) {'A_raw_ref10ms': 15.892, 'B_raw_ref100ms': 15.562, 'A_sad_ref10ms': 8.732, 'B_sad_ref100ms': 7.607, 'C_sad_lightning_perm_ref100ms': 7.607, 'C_raw_lightning_perm_ref100ms': 15.562}
+ES2004d (222220, 4) {'A_raw_ref10ms': 22.802, 'B_raw_ref100ms': 22.28, 'A_sad_ref10ms': 19.051, 'B_sad_ref100ms': 18.002, 'C_sad_lightning_perm_ref100ms': 18.002, 'C_raw_lightning_perm_ref100ms': 22.28}
+TS3003d (261820, 4) {'A_raw_ref10ms': 23.894, 'B_raw_ref100ms': 23.262, 'A_sad_ref10ms': 17.772, 'B_sad_ref100ms': 16.249, 'C_sad_lightning_perm_ref100ms': 16.249, 'C_raw_lightning_perm_ref100ms': 23.262}
+ES2004a (104930, 4) {'A_raw_ref10ms': 18.018, 'B_raw_ref100ms': 17.567, 'A_sad_ref10ms': 14.107, 'B_sad_ref100ms': 13.051, 'C_sad_lightning_perm_ref100ms': 13.051, 'C_raw_lightning_perm_ref100ms': 17.567}
+EN2002c (297220, 3) {'A_raw_ref10ms': 24.799, 'B_raw_ref100ms': 24.295, 'A_sad_ref10ms': 21.759, 'B_sad_ref100ms': 21.114, 'C_sad_lightning_perm_ref100ms': 21.114, 'C_raw_lightning_perm_ref100ms': 24.295}
+IS1009c (182080, 4) {'A_raw_ref10ms': 27.163, 'B_raw_ref100ms': 26.816, 'A_sad_ref10ms': 24.551, 'B_sad_ref100ms': 23.761, 'C_sad_lightning_perm_ref100ms': 23.761, 'C_raw_lightning_perm_ref100ms': 26.816}
+EN2002a (214270, 4) {'A_raw_ref10ms': 24.855, 'B_raw_ref100ms': 24.234, 'A_sad_ref10ms': 22.139, 'B_sad_ref100ms': 21.142, 'C_sad_lightning_perm_ref100ms': 21.142, 'C_raw_lightning_perm_ref100ms': 24.234}
+{
+ "lightning": {
+  "diarization_error": 3980.8125,
+  "speaker_scored": 19197.75,
+  "speaker_miss": 2140.4375,
+  "speaker_falarm": 679.3125,
+  "speaker_error": 1161.0625,
+  "preliminary_DER": 0.20735828417392663
+ },
+ "summary": {
+  "A_raw_ref10ms": {
+   "DER": 21.212624390015197,
+   "miss": 11.373261860761323,
+   "fa": 3.7699242166733735,
+   "conf": 6.069438312580501,
+   "n_total": 3071388,
+   "n_miss": 349317,
+   "n_fa": 115789,
+   "n_conf": 186416
+  },
+  "B_raw_ref100ms": {
+   "DER": 20.735828417392664,
+   "miss": 11.149418551653188,
+   "fa": 3.5385006055397117,
+   "conf": 6.047909260199763,
+   "n_total": 307164,
+   "n_miss": 34247,
+   "n_fa": 10869,
+   "n_conf": 18577
+  },
+  "A_sad_ref10ms": {
+   "DER": 17.597385937563082,
+   "miss": 7.628440301257933,
+   "fa": 2.415552838000279,
+   "conf": 7.553392798304871,
+   "n_total": 3071388,
+   "n_miss": 234299,
+   "n_fa": 74191,
+   "n_conf": 231994
+  },
+  "B_sad_ref100ms": {
+   "DER": 16.65364430727559,
+   "miss": 7.123230586917738,
+   "fa": 1.9025667070359809,
+   "conf": 7.627847013321873,
+   "n_total": 307164,
+   "n_miss": 21880,
+   "n_fa": 5844,
+   "n_conf": 23430
+  },
+  "C_sad_lightning_perm_ref100ms": {
+   "DER": 16.65364430727559,
+   "miss": 7.123230586917738,
+   "fa": 1.9025667070359809,
+   "conf": 7.627847013321873,
+   "n_total": 307164,
+   "n_miss": 21880,
+   "n_fa": 5844,
+   "n_conf": 23430
+  },
+  "C_raw_lightning_perm_ref100ms": {
+   "DER": 20.735828417392664,
+   "miss": 11.149418551653188,
+   "fa": 3.5385006055397117,
+   "conf": 6.047909260199763,
+   "n_total": 307164,
+   "n_miss": 34247,
+   "n_fa": 10869,
+   "n_conf": 18577
+  }
+ }
+}
+$ env LSEEND_OVERLAY=lseend-independent-lightning-overlay /home/yereum/speech-official-XyMSS1/env/lseend-independent/bin/python -I -B tools/lseend_frame_rescore.py dev --run 'lseend-native-independent-{split}' --out evidence/inputs/lseend-frame-rescore-dev-independent.json
+/home/yereum/speech-official-XyMSS1/env/lseend-independent-lightning-overlay/torchmetrics/utilities/imports.py:23: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import DistributionNotFound, get_distribution
+IB4010 (296050, 4) {'A_raw_ref10ms': 17.738, 'B_raw_ref100ms': 17.14, 'A_sad_ref10ms': 14.92, 'B_sad_ref100ms': 13.894, 'C_sad_lightning_perm_ref100ms': 13.894, 'C_raw_lightning_perm_ref100ms': 17.14}
+IB4011 (241690, 4) {'A_raw_ref10ms': 16.176, 'B_raw_ref100ms': 15.661, 'A_sad_ref10ms': 13.002, 'B_sad_ref100ms': 12.007, 'C_sad_lightning_perm_ref100ms': 12.007, 'C_raw_lightning_perm_ref100ms': 15.661}
+TS3004d (275080, 4) {'A_raw_ref10ms': 23.821, 'B_raw_ref100ms': 22.842, 'A_sad_ref10ms': 18.638, 'B_sad_ref100ms': 16.653, 'C_sad_lightning_perm_ref100ms': 16.653, 'C_raw_lightning_perm_ref100ms': 22.842}
+IS1008a (94380, 4) {'A_raw_ref10ms': 11.676, 'B_raw_ref100ms': 11.324, 'A_sad_ref10ms': 8.206, 'B_sad_ref100ms': 7.141, 'C_sad_lightning_perm_ref100ms': 7.141, 'C_raw_lightning_perm_ref100ms': 11.324}
+ES2011c (161600, 4) {'A_raw_ref10ms': 19.182, 'B_raw_ref100ms': 18.857, 'A_sad_ref10ms': 15.044, 'B_sad_ref100ms': 14.269, 'C_sad_lightning_perm_ref100ms': 14.269, 'C_raw_lightning_perm_ref100ms': 18.857}
+IB4001 (178060, 4) {'A_raw_ref10ms': 17.076, 'B_raw_ref100ms': 16.219, 'A_sad_ref10ms': 13.278, 'B_sad_ref100ms': 11.778, 'C_sad_lightning_perm_ref100ms': 11.778, 'C_raw_lightning_perm_ref100ms': 16.219}
+TS3004c (297000, 4) {'A_raw_ref10ms': 17.975, 'B_raw_ref100ms': 17.172, 'A_sad_ref10ms': 13.654, 'B_sad_ref100ms': 12.227, 'C_sad_lightning_perm_ref100ms': 12.227, 'C_raw_lightning_perm_ref100ms': 17.172}
+ES2011a (111380, 4) {'A_raw_ref10ms': 16.996, 'B_raw_ref100ms': 16.66, 'A_sad_ref10ms': 12.847, 'B_sad_ref100ms': 12.079, 'C_sad_lightning_perm_ref100ms': 12.079, 'C_raw_lightning_perm_ref100ms': 16.66}
+TS3004b (224600, 4) {'A_raw_ref10ms': 15.512, 'B_raw_ref100ms': 14.902, 'A_sad_ref10ms': 12.187, 'B_sad_ref100ms': 11.137, 'C_sad_lightning_perm_ref100ms': 11.137, 'C_raw_lightning_perm_ref100ms': 14.902}
+ES2011d (198230, 4) {'A_raw_ref10ms': 31.194, 'B_raw_ref100ms': 30.704, 'A_sad_ref10ms': 26.739, 'B_sad_ref100ms': 25.507, 'C_sad_lightning_perm_ref100ms': 25.507, 'C_raw_lightning_perm_ref100ms': 30.704}
+IB4004 (239280, 4) {'A_raw_ref10ms': 12.624, 'B_raw_ref100ms': 12.288, 'A_sad_ref10ms': 10.878, 'B_sad_ref100ms': 10.22, 'C_sad_lightning_perm_ref100ms': 10.22, 'C_raw_lightning_perm_ref100ms': 12.288}
+IB4003 (202320, 4) {'A_raw_ref10ms': 10.038, 'B_raw_ref100ms': 9.878, 'A_sad_ref10ms': 8.978, 'B_sad_ref100ms': 8.58, 'C_sad_lightning_perm_ref100ms': 8.58, 'C_raw_lightning_perm_ref100ms': 9.878}
+IS1008b (176850, 4) {'A_raw_ref10ms': 29.568, 'B_raw_ref100ms': 29.446, 'A_sad_ref10ms': 22.153, 'B_sad_ref100ms': 20.966, 'C_sad_lightning_perm_ref100ms': 20.966, 'C_raw_lightning_perm_ref100ms': 29.446}
+IS1008c (154630, 4) {'A_raw_ref10ms': 13.353, 'B_raw_ref100ms': 12.891, 'A_sad_ref10ms': 10.405, 'B_sad_ref100ms': 9.48, 'C_sad_lightning_perm_ref100ms': 9.48, 'C_raw_lightning_perm_ref100ms': 12.891}
+ES2011b (158120, 4) {'A_raw_ref10ms': 19.383, 'B_raw_ref100ms': 18.946, 'A_sad_ref10ms': 16.76, 'B_sad_ref100ms': 15.965, 'C_sad_lightning_perm_ref100ms': 15.965, 'C_raw_lightning_perm_ref100ms': 18.946}
+IB4002 (188230, 4) {'A_raw_ref10ms': 70.341, 'B_raw_ref100ms': 70.001, 'A_sad_ref10ms': 64.729, 'B_sad_ref100ms': 63.441, 'C_sad_lightning_perm_ref100ms': 63.441, 'C_raw_lightning_perm_ref100ms': 70.014}
+TS3004a (134530, 4) {'A_raw_ref10ms': 32.636, 'B_raw_ref100ms': 31.876, 'A_sad_ref10ms': 26.385, 'B_sad_ref100ms': 24.871, 'C_sad_lightning_perm_ref100ms': 24.871, 'C_raw_lightning_perm_ref100ms': 31.876}
+IS1008d (148080, 4) {'A_raw_ref10ms': 30.966, 'B_raw_ref100ms': 30.442, 'A_sad_ref10ms': 28.135, 'B_sad_ref100ms': 27.149, 'C_sad_lightning_perm_ref100ms': 27.149, 'C_raw_lightning_perm_ref100ms': 30.442}
+{
+ "lightning": {
+  "diarization_error": 3692.0555555555557,
+  "speaker_scored": 17538.666666666668,
+  "speaker_miss": 1660.5,
+  "speaker_falarm": 839.1666666666666,
+  "speaker_error": 1192.388888888889,
+  "preliminary_DER": 0.21050947747199836
+ },
+ "summary": {
+  "A_raw_ref10ms": {
+   "DER": 21.567969479049324,
+   "miss": 9.705358118930944,
+   "fa": 5.055444386879667,
+   "conf": 6.807166973238716,
+   "n_total": 3155865,
+   "n_miss": 306288,
+   "n_fa": 159543,
+   "n_conf": 214825
+  },
+  "B_raw_ref100ms": {
+   "DER": 21.05031422634433,
+   "miss": 9.467652425117835,
+   "fa": 4.784666261213319,
+   "conf": 6.7979955400131775,
+   "n_total": 315696,
+   "n_miss": 29889,
+   "n_fa": 15105,
+   "n_conf": 21461
+  },
+  "A_sad_ref10ms": {
+   "DER": 17.921837594447165,
+   "miss": 6.408607465781965,
+   "fa": 3.178906575534758,
+   "conf": 8.33432355313044,
+   "n_total": 3155865,
+   "n_miss": 202247,
+   "n_fa": 100322,
+   "n_conf": 263020
+  },
+  "B_sad_ref100ms": {
+   "DER": 16.84056814150322,
+   "miss": 5.823640464244083,
+   "fa": 2.5603745375297753,
+   "conf": 8.45655313972936,
+   "n_total": 315696,
+   "n_miss": 18385,
+   "n_fa": 8083,
+   "n_conf": 26697
+  },
+  "C_sad_lightning_perm_ref100ms": {
+   "DER": 16.84056814150322,
+   "miss": 5.823640464244083,
+   "fa": 2.5603745375297753,
+   "conf": 8.45655313972936,
+   "n_total": 315696,
+   "n_miss": 18385,
+   "n_fa": 8083,
+   "n_conf": 26697
+  },
+  "C_raw_lightning_perm_ref100ms": {
+   "DER": 21.05094774719984,
+   "miss": 9.467652425117835,
+   "fa": 4.784666261213319,
+   "conf": 6.7986290608686835,
+   "n_total": 315696,
+   "n_miss": 29889,
+   "n_fa": 15105,
+   "n_conf": 21463
+  }
+ }
+}
+$ python3 tools/results.py --model lseend
+394 metric rows
+$ python3 tools/status_levels.py
+community    12 functional   8 numerical   7 strict   7 (58.3%) ready=True
+nemotron     32 functional  24 numerical  12 strict  11 (34.4%) ready=True
+lseend       17 functional   4 numerical   3 strict   3 (17.6%) ready=True
+diarizen     16 functional  14 numerical  13 strict  13 (81.2%) ready=True
+spatex       12 functional   4 numerical   0 strict   0 (0.0%) ready=False
+phasecoder    7 functional   0 numerical   0 strict   0 (0.0%) ready=False
+arraydps     18 functional   0 numerical   0 strict   0 (0.0%) ready=False
+dixtral      10 functional   6 numerical   3 strict   3 (30.0%) ready=False
+moss          5 functional   3 numerical   0 strict   0 (0.0%) ready=False
+dicow        20 functional  10 numerical  10 strict   9 (45.0%) ready=True
+strict 46 / 149 | ready models 5
+# dixtral
+$ /home/yereum/speech-official-XyMSS1/env/dixtral-gpu/bin/python tools/dixtral_torch210_runtime.py build
+2.10.0+cu128 2.10.0+cu128 12.8
+$ python3 -u tools/run_dixtral_asr.py --pinned-runtime lsmix-1 lsmix-2 lsmix-3
+$ /home/yereum/speech-official-XyMSS1/env/dixtral-independent/bin/python tools/dixtral_torch210_runtime.py build --independent
+2.10.0+cu128 2.10.0+cu128 12.8
+$ python3 -u tools/night_dixtral_b.py lsmix-1 lsmix-2 lsmix-3
+lsmix-1 first environment 2.1537766398072145 published 2.2 inside tolerance: starting the independent run
+lsmix-1 independent 2.1537766398072145
+lsmix-2 first environment 3.1026432713306726 published 3.1 inside tolerance: starting the independent run
+lsmix-2 independent 3.1026432713306726
+lsmix-3 first environment 5.6040866531114295 published 5.6 inside tolerance: starting the independent run
+lsmix-3 independent 5.6040866531114295
+$ python3 tools/results.py --model dixtral
+394 metric rows
+$ python3 tools/status_levels.py
+community    12 functional   8 numerical   7 strict   7 (58.3%) ready=True
+nemotron     32 functional  24 numerical  12 strict  11 (34.4%) ready=True
+lseend       17 functional   4 numerical   3 strict   3 (17.6%) ready=True
+diarizen     16 functional  14 numerical  13 strict  13 (81.2%) ready=True
+spatex       12 functional   4 numerical   0 strict   0 (0.0%) ready=False
+phasecoder    7 functional   0 numerical   0 strict   0 (0.0%) ready=False
+arraydps     18 functional   0 numerical   0 strict   0 (0.0%) ready=False
+dixtral      10 functional   6 numerical   3 strict   3 (30.0%) ready=False
+moss          5 functional   3 numerical   0 strict   0 (0.0%) ready=False
+dicow        20 functional  10 numerical  10 strict   9 (45.0%) ready=True
+strict 46 / 149 | ready models 5
+# dicow
+$ env DICOW_CUDA_MEMORY_FRACTION=0.4 DICOW_GROUP_SIZE=256 DICOW_SESSION_GROUP_SIZE=16 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 DICOW_GPU_LOCK=/home/yereum/speech-official-XyMSS1/large-gpu.lock python3 -u tools/night_dicow_worker.py ami-sdm:oracle ami-sdm:diar ami-ihm:oracle ami-ihm:diar lsmix-1:oracle lsmix-1:diar lsmix-2:oracle lsmix-2:diar
+large-gpu nothing left
+$ python3 tools/results.py --model dicow
+394 metric rows
+$ python3 tools/status_levels.py
+community    12 functional   8 numerical   7 strict   7 (58.3%) ready=True
+nemotron     32 functional  24 numerical  12 strict  11 (34.4%) ready=True
+lseend       17 functional   4 numerical   3 strict   3 (17.6%) ready=True
+diarizen     16 functional  14 numerical  13 strict  13 (81.2%) ready=True
+spatex       12 functional   4 numerical   0 strict   0 (0.0%) ready=False
+phasecoder    7 functional   0 numerical   0 strict   0 (0.0%) ready=False
+arraydps     18 functional   0 numerical   0 strict   0 (0.0%) ready=False
+dixtral      10 functional   6 numerical   3 strict   3 (30.0%) ready=False
+moss          5 functional   3 numerical   0 strict   0 (0.0%) ready=False
+dicow        20 functional  10 numerical  10 strict   9 (45.0%) ready=True
+strict 46 / 149 | ready models 5
+# diarizen
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-gpu-batch4-sdm/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-gpu-batch4-sdm --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-gpu-batch4-sdm --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-sdm/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-sdm --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-sdm --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-alimeeting/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-alimeeting --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-alimeeting --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-alimeeting/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-alimeeting --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-alimeeting --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-sox/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen aishell4 /home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-sox --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen aishell4 /home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-sox --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen aishell4 /home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr --diarizen-batch 4 --sox-repeatable --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen aishell4 /home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr --diarizen-batch 4 --sox-repeatable --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-aishell4-soxr/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 aishell4 /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-aishell4-soxr --diarizen-batch 4 --sox-repeatable --share-identical-mono /home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 aishell4 /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-aishell4-soxr --diarizen-batch 4 --sox-repeatable --share-identical-mono /home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-nsf/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-nsf --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-nsf --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-nsf/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-nsf --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-nsf --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-msdwild/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-msdwild --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-msdwild --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-msdwild/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-msdwild --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-msdwild --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-ramc/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen ramc /home/yereum/speech-official-XyMSS1/outputs/diarizen-ramc --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen ramc /home/yereum/speech-official-XyMSS1/outputs/diarizen-ramc --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-ramc/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 ramc /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-ramc --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 ramc /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-ramc --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-voxconverse/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-voxconverse --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-voxconverse --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-voxconverse/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-voxconverse --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-voxconverse --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-sdm-3/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-sdm-3 --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-sdm-3 --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-sdm/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-sdm --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 sdm /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-sdm --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-alimeeting/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-alimeeting --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-alimeeting --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-alimeeting/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-alimeeting --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 alimeeting /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-alimeeting --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-aishell4/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen aishell4 /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-aishell4 --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen aishell4 /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-aishell4 --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-aishell4-soxr/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 aishell4 /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-aishell4-soxr --diarizen-batch 4 --sox-repeatable --share-identical-mono /home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 aishell4 /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-aishell4-soxr --diarizen-batch 4 --sox-repeatable --share-identical-mono /home/yereum/speech-official-XyMSS1/outputs/diarizen-aishell4-soxr --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-nsf/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-nsf --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-nsf --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-nsf/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-nsf --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 nsf /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-nsf --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-msdwild/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-msdwild --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-msdwild --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-msdwild/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-msdwild --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 msdwild /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-msdwild --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-ramc/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen ramc /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-ramc --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen ramc /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-ramc --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-ramc/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 ramc /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-ramc --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 ramc /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-ramc --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-voxconverse/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-voxconverse --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-independent-voxconverse --diarizen-batch 4 --resume; fi
+$ if grep -q 'OVERALL' /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-voxconverse/dscore.txt 2>/dev/null; then /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-voxconverse --diarizen-batch 4 --resume; else flock /home/yereum/speech-official-XyMSS1/large-gpu.lock /home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python recipes/ami.py diarizen-v2 voxconverse /home/yereum/speech-official-XyMSS1/outputs/diarizen-v2-independent-voxconverse --diarizen-batch 4 --resume; fi
+$ python3 tools/results.py --model diarizen
+394 metric rows
+$ python3 tools/status_levels.py
+community    12 functional   8 numerical   7 strict   7 (58.3%) ready=True
+nemotron     32 functional  24 numerical  12 strict  11 (34.4%) ready=True
+lseend       17 functional   4 numerical   3 strict   3 (17.6%) ready=True
+diarizen     16 functional  14 numerical  13 strict  13 (81.2%) ready=True
+spatex       12 functional   4 numerical   0 strict   0 (0.0%) ready=False
+phasecoder    7 functional   0 numerical   0 strict   0 (0.0%) ready=False
+arraydps     18 functional   0 numerical   0 strict   0 (0.0%) ready=False
+dixtral      10 functional   6 numerical   3 strict   3 (30.0%) ready=False
+moss          5 functional   3 numerical   0 strict   0 (0.0%) ready=False
+dicow        20 functional  10 numerical  10 strict   9 (45.0%) ready=True
+strict 46 / 149 | ready models 5
+EXIT 0

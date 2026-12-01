@@ -1,0 +1,67 @@
+{
+ "config_sha256": {
+  "base.yaml": "e39266258e1b723ac4d2e192ecc45104946c25da0abe843336b3157ca1a77a00",
+  "decode/w_lora.yaml": "0250036d7bcf546c38e0d8bcc8b059cbd607400fa82ed9aaf4965442e8835089",
+  "decode/qa_ft.yaml": "bbbf6e910e27efcb738eb91c8672e246417eb6da350713f21927bf4ae08caa02"
+ },
+ "distinct_diff_sets": [
+  {
+   "diff": [
+    [
+     "data.dev_cutsets",
+     "['${oc.env:MANIFEST_DIR}/notsofar1/notsofar1_sdm_dev_set_240825.1_dev1_cutset.jsonl.gz']",
+     "<run-specific>"
+    ],
+    [
+     "data.eval_cutsets",
+     "['${oc.env:MANIFEST_DIR}/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz', '${oc.env:MANIFEST_DIR}/ami/ami-sdm_cutset_test_300s.jsonl.gz', '${oc.env:MANIFEST_DIR}/librispeechmix/librispeechmix_cutset_test-clean-1mix.jsonl.gz', '${oc.env:MANIFEST_DIR}/librispeechmix/librispeechmix_cutset_test-clean-2mix.jsonl.gz', '${oc.env:MANIFEST_DIR}/librispeechmix/librispeechmix_cutset_test-clean-3mix.jsonl.gz', '${oc.env:MANIFEST_DIR}/mixer6/mixer6_ch4_cutset_eval.jsonl.gz']",
+     "<run-specific>"
+    ],
+    [
+     "model.dixtral_base_model",
+     "mistralai/Voxtral-Mini-3B-2507",
+     "<run-specific>"
+    ],
+    [
+     "model.dixtral_load_fddt_from",
+     "BUT-FIT/DiCoW_v3_3_large",
+     "None"
+    ],
+    [
+     "model.skip_reinit",
+     "<absent>",
+     "True"
+    ],
+    [
+     "training.learning_rate",
+     "6e-5",
+     "6e-05"
+    ],
+    [
+     "training.output_dir",
+     "${oc.env:EXPERIMENT_PATH}/${exp_dir}/${experiment}",
+     "<run-specific>"
+    ],
+    [
+     "training.report_to",
+     "<absent>",
+     "[]"
+    ],
+    [
+     "training.save_visualizations",
+     "True",
+     "False"
+    ]
+   ],
+   "runs": [
+    "lsmix-1-independent",
+    "lsmix-1-primary",
+    "lsmix-2-independent",
+    "lsmix-2-primary",
+    "lsmix-3-independent",
+    "lsmix-3-primary"
+   ],
+   "n_groups": 492
+  }
+ ]
+}

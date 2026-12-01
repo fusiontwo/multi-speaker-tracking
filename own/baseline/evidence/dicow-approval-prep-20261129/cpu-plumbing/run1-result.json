@@ -1,0 +1,69 @@
+{
+ "sample": "LibriSpeechMix 2 speakers: first 16 (oracle) / 1 (DiariZen segments) / 4 (driver) recordings",
+ "oracle": {
+  "returncode": 1,
+  "recordings": 1,
+  "command": [
+   "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/bin/python",
+   "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/src/main.py",
+   "+decode=dicow_v3_beam_joint",
+   "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+   "data.train_cutsets=[/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/approval-prep/fresh-plumbing/run1/dicow-oracle/mini.jsonl.gz]",
+   "data.dev_cutsets=[/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/approval-prep/fresh-plumbing/run1/dicow-oracle/mini.jsonl.gz]",
+   "data.eval_cutsets=[/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/approval-prep/fresh-plumbing/run1/dicow-oracle/mini.jsonl.gz]",
+   "training.save_visualizations=false",
+   "training.do_train=false",
+   "training.decode_only=true"
+  ],
+  "files": [
+   0,
+   3
+  ]
+ },
+ "diarizen_segments": {
+  "returncode": 1,
+  "recordings": 1,
+  "command": [
+   "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/bin/python",
+   "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/src/main.py",
+   "+decode=dicow_v3_beam_joint_diar",
+   "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+   "data.train_cutsets=[/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/approval-prep/fresh-plumbing/run1/dicow-diarizen-segments/mini.jsonl.gz]",
+   "data.dev_cutsets=[/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/approval-prep/fresh-plumbing/run1/dicow-diarizen-segments/mini.jsonl.gz]",
+   "data.eval_cutsets=[/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/approval-prep/fresh-plumbing/run1/dicow-diarizen-segments/mini.jsonl.gz]",
+   "training.save_visualizations=false",
+   "training.do_train=false",
+   "training.decode_only=true",
+   "data.dev_diar_cutsets=[/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/approval-prep/fresh-plumbing/run1/dicow-diarizen-segments/mini-diar.jsonl.gz]",
+   "data.eval_diar_cutsets=[/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/approval-prep/fresh-plumbing/run1/dicow-diarizen-segments/mini-diar.jsonl.gz]"
+  ],
+  "files": [
+   0,
+   3
+  ]
+ },
+ "segment_driver": {
+  "returncode": 0,
+  "recordings": 1,
+  "command": [
+   "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+   "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/utils/diarizen_diar.py",
+   "--model=BUT-FIT/diarizen-wavlm-large-s80-md",
+   "--input_cutset=/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/approval-prep/fresh-plumbing/run1/dicow-segment-driver/mini.jsonl.gz",
+   "--output_dir=/tmp/claude-1000/-home-yereum-proj-multi-speaker-own-baseline/f7a08ee9-d7c2-4f24-b54b-2955bbb26a0b/scratchpad/approval-prep/fresh-plumbing/run1/dicow-segment-driver/rttm"
+  ],
+  "files": [
+   1,
+   1
+  ]
+ },
+ "stored_files": [
+  "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librispeechmix_cutset_test-clean-2mix/0/wer/test-clean-2mix-0021/ref.json",
+  "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librispeechmix_cutset_test-clean-2mix/0/wer/test-clean-2mix-0021/tc_orc_wer_hyp.json",
+  "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librispeechmix_cutset_test-clean-2mix/0/wer/test-clean-2mix-0021/tcp_wer_hyp.json",
+  "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-2mix/0/wer/test-clean-2mix-0021/ref.json",
+  "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-2mix/0/wer/test-clean-2mix-0021/tc_orc_wer_hyp.json",
+  "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-tree-condition-a-dicow-lsmix-2-diar-direct-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint_diar/test_librispeechmix_cutset_test-clean-2mix/0/wer/test-clean-2mix-0021/tcp_wer_hyp.json",
+  "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-diarizen-a-lsmix-2/attempt-001/rttm/test-clean-2mix-0021.rttm"
+ ]
+}
