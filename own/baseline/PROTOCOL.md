@@ -1714,3 +1714,28 @@ Verdict fields (record): implementation_complete true; paper_faithful true (all 
 01:59 registration; residual unknowns disclosed: authors' 8 kHz files and dither draw, Table VII checkpoint identity, the S
 conflict, unpublished reference files); paper difference eval 0.233 / dev 0.481 points (> 0.10); strict MISMATCH. The Strict
 criteria, master_evaluation.csv and the verdict code are unchanged.
+
+## Outcome 2026-12-02 03:42 KST: SPATEX on the authors' released test sets (registration 01:42; record evidence/inputs/spatex-official-20261202.json)
+New inference on all 3,500 released scenes, installations A (01:46-02:41) and B (02:41-03:41, one wait for a Nemotron lease), every
+run exit 0, official tree still clean afterwards. A = B on every value of every subset (tables, per-scene exports, DOA summaries).
+Paper conditions (A = B; paper in brackets): 4ch fixed SI-SNRi 12.8975 (12.9), Figure-2 SI-SNRi 12.9057 (12.8984), DOA drift 2.1674
+(2.1661), dIPD 0.6162 (0.614), dITD 5.2917 (5.0); 2-8 matched SI-SNRi 14.2310 (14.23), SNRi 14.8143 (14.81), PESQ 3.4116 (3.41),
+STOI 0.8910 (0.891), dIPD 0.6145 (0.615), dITD 6.2685 (6.0), dILD 0.1651 (0.165), DOA drift 2.8704 (2.871), Pres@5 90.8 (90.4);
+2-8 unmatched SI-SNRi 13.8000 (13.82); 9-10 matched SI-SNRi 15.0276 (15.04); 9-10 unmatched SI-SNRi 15.9697 (15.98), SNRi 16.2496
+(16.26), PESQ 3.6465 (3.65), STOI 0.9207 (0.923), dIPD 0.6078 (0.604), dITD 7.3542 (6.89), dILD 0.2035 (0.203), DOA drift 1.2359
+(1.235), Pres@5 96.9 (97.0); cue error 5/10/15 deg SI-SNRi 12.0666 / 9.1098 / 4.6938 (12.0742 / 9.1193 / 4.6999), DOA drift 2.3223
+/ 3.1495 / 4.8866 (2.3224 / 3.1467 / 4.8868). All 19 values that carry a registered tolerance are inside it in A and B.
+Per scene against the authors' archived exports of the same checkpoint (src/spatex@9f9f2b5 results/per_scene/pact_full, 500 scenes
+each of 1_4ch_fixed / 3_var_match / 4_var_unmatch): microphone counts equal 500/500; reference SI-SNRi mean |diff| 0.036 / 0.028 /
+0.037 dB (p95 0.11 / 0.07 / 0.13); dITD exactly equal on 487 / 486 / 493 scenes, the rest differ by whole GCC-PHAT lag steps
+(near-tie argmax flips under different numerics), which accounts for the whole dITD gap (5.29 vs 5.00, 6.27 vs 6.00). So the dITD
+difference is not a data-reconstruction effect. Figure 2 signed offsets equal the authors' signed values to <= 0.01 dB / 0.01 deg.
+Independent check (evidence/inputs/spatex-official-independent-20261202.json): pact.infer in the pinned CPU env (torch 2.4.1, fp32),
+25 scenes per subset, all channels without a loader budget (9/10 via a validation-only config with model_params.max_n_mics 10, same
+state dict), own numpy SI-SNR: per-scene |diff| to the GPU exports mean 0.008-0.020 dB, max 0.13 dB; the 9/10-channel budget runs
+equal the native all-channel path within AMP noise.
+Strict (criteria unchanged): the conditions whose metrics all carry a tolerance (2-8 unmatched, 9-10 matched, cue error 5/10/15) are
+inside in A and B on the released data; 4ch fixed, 2-8 matched and 9-10 unmatched still contain rows without a registered tolerance
+(dIPD, dITD, dILD, PESQ, Pres@5), which cannot pass under the existing criteria (audit SPX-M2; user decision 2026-12-01: no tolerance
+added afterwards, scope not narrowed). The verdict code, master_evaluation.csv, registers and scope are not changed (directive
+2026-12-02 section 8), so the master table still shows SPATEX as before; this record is the PAPER-FAITHFUL result.

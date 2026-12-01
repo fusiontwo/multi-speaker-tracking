@@ -78,7 +78,7 @@ def doa_run(E, subset, offset, python):
     manifest = read(result / 'manifest.json')
     assert manifest['num_samples'] == 500 and manifest['offsets_deg'] == [float(offset)]
     assert manifest['estimator'] == 'srp_phat' and manifest['signal_metric_scope'] == 'reference_channel_0'
-    assert manifest['use_amp'] is False and Path(manifest['testset']) == O / 'Testset/seg_2s' / subset
+    assert manifest['use_amp'] is False and Path(manifest['testset']).resolve() == (O / 'Testset/seg_2s' / subset).resolve()
     assert Path(manifest['checkpoint']) == CHECKPOINT and manifest['checkpoint_epoch'] == 85
     assert Path(manifest['label_cache']) == E / ('doa-%s' % subset) / 'labels.csv'
     items = list(csv.DictReader(open(result / 'per_sample.csv')))
