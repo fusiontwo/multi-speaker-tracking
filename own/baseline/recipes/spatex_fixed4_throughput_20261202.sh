@@ -10,4 +10,4 @@ E=$R/outputs/spatex-fixed4-retrain-20261202/throughput
 cd $R/src/spatex
 export PYTHONDONTWRITEBYTECODE=1 TORIO_USE_FFMPEG_VERSION=5
 start=$(date +%s.%N)
-flock $R/large-gpu.lock flock $R/dicow-second-gpu.lock bash -c "echo leases \$(date +%T); s=\$(date +%s.%N); nice -n 10 $R/env/spatex-train-gpu/bin/python -m src.training.train $E --use_cuda --gpu_ids 0 --n_train_items 1600 --n_test_items 80; echo exit \$? wall \$(echo \"\$(date +%s.%N) - \$s\" | bc)"
+flock $R/large-gpu.lock flock $R/dicow-second-gpu.lock bash -c "echo leases \$(date +%T); s=\$(date +%s.%N); PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nice -n 10 $R/env/spatex-train-gpu/bin/python -m src.training.train $E --use_cuda --gpu_ids 0 --n_train_items 1600 --n_test_items 80; echo exit \$? wall \$(echo \"\$(date +%s.%N) - \$s\" | bc)"
