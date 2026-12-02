@@ -23,7 +23,7 @@
 
 PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입니다. 공개된 encoder만 검증했습니다.
 
-**2026-12-02 지시의 세 상태 — 10시간 지시(10:00–20:00) 반영** (상세: `FINAL_BASELINE_REPRODUCTION_REPORT.md` 첫 절, 구성요소별 표
+**2026-12-02 지시의 세 상태 — 10시간 지시와 MASTER DIRECTIVE(18:49–21:47) 반영** (상세: `FINAL_BASELINE_REPRODUCTION_REPORT.md` 첫 절, 구성요소별 표
 `research_baseline/paper_faithful/FINAL_MODEL_TABLE_20261202.csv`). 위 표의 STRICT 열은 바뀌지 않았습니다. "우리 가중치" 행은 저자 모델이 아닙니다.
 
 | 모델 / 구성요소 | IMPLEMENTATION | PAPER-FAITHFUL | STRICT | 10시간 지시에서 |
@@ -33,12 +33,12 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
 | LS-EEND (AMI) | COMPLETE | 예 (+0.233 / +0.481 DER) | MISMATCH | 가설 13개·진단 2개, 공식 근거 있는 오류 없음 |
 | SPATEX variable-array | COMPLETE | 예; 별도 PF 허용오차로 30/31셀, 7/8조건 (사후, 2개 판단 의존) | READY 아님 | dITD = 실행 수치의 lag 뒤집힘, 바꾼 것 없음 |
 | SPATEX fixed-4 (저자 97.pt) | BLOCKED (미공개) | — | — | — |
-| SPATEX fixed-4 독립 재학습 (우리 가중치) | 학습·평가 완료, 재현 안 됨 | 아니오 (학습량 0.6 %) | 해당 없음 | 메모리 부족 해결(activation checkpointing, 동등성 확인), 750 step, SI-SNRi −2.22 |
+| SPATEX fixed-4 독립 재학습 (우리 가중치) | ARCHITECTURE IMPLEMENTED (학습 경로 = 공식, 비트 동일); TRAINING VALIDATED 아님 | 아니오 (학습량 0.60 %) | 해당 없음 | 750 step 평가 SI-SNRi −2.22; 작은 학습셋 Gate 3 미통과 (1,896 step, 방향 전환 3/16, 공개 85.pt 15/16); 전체 학습 약 226 GPU-h |
 | PhaseCoder 6M | COMPONENT COMPLETE | RAW 예 | BLOCKED | 변경 없음 (LLM의 고정 encoder) |
 | PhaseCoder 1.5M (저자) | BLOCKED (미공개) | — | — | — |
-| PhaseCoder 1.5M 독립 재학습 (우리 가중치) | INCOMPLETE (위치를 배우지 못함) | 아니오 | 해당 없음 | 103k step, 합성 검증 방위각 무작위 수준, 최적화 실패(파이프라인 버그 아님) |
-| PhaseCoder LLM (Gemma, 공식) | BLOCKED (licence 403, 자산 미공개) | — | — | 우회 안 함 |
-| PhaseCoder 대체 LLM (Granite Speech 2B, 우리 가중치) | 축소 규모 COMPLETE (학습·평가), 논문 수치 재현 안 됨 | 아니오 (대체 LLM, 축소 학습) | 해당 없음 | 2,036 step(논문의 18.5 %), 고정 PhaseCoder-6M 공간 token + projector + LoRA; 합성 T1 방위각 19.5° (논문 4.75°), T2 55.3 % (76.8 %); 공간 token 없는 Base는 위치 출력 0.4–3.6 % |
+| PhaseCoder 1.5M 독립 재학습 (우리 가중치) | ARCHITECTURE IMPLEMENTED; TRAINING VALIDATED 아님 | 아니오 | 해당 없음 | v1 103k step 무작위 수준; Gate 1·2 통과, 고정 배열 하나는 학습되지만 무작위 배열은 모든 조건에서 실패 (repeat/tile 배치는 원인 아님); Gate 3e·curriculum 대기 (디스크) |
+| PhaseCoder LLM (Gemma, 공식) | ARCHITECTURE IMPLEMENTED (무작위 작은 Gemma3n, 가중치 없음); 가중치 BLOCKED (licence 403) | — | — | 논문 연결 방식 확정, licence 받는 날 쓸 명령 준비; 우회 안 함 |
+| PhaseCoder 대체 LLM (Granite Speech 2B, 우리 가중치) | 학습한 참고 실험, IMPLEMENTATION COMPLETE 아님 | 아니오 (대체 LLM, 축소 학습) | 해당 없음 | 합성 T1 방위각 19.5° (논문 4.75°); 대조 실험에서 T1만 공간 정보 사용, T2·T4는 사용 안 함; RSL WER은 pseudo-reference |
 
 ## 1. pyannote Community-1
 - **구성요소:**
