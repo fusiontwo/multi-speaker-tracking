@@ -154,3 +154,15 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
 - 18:25 PLLM evaluation COMPLETE: all four steps exit 0 (sft:test 16:45, baseline:test 17:33, sft:rsl 17:45, baseline:rsl 18:25), before the
   disk floor (free 20.6e9 B at 18:25; floor not touched). No GPU job remains; no new GPU work will be started (disk at the floor).
   PLLM agent scoring (A + independent B) and writing the record.
+- 18:30 FINAL STATE of the 10-hour directive (all GPU work finished; no job running; GPU idle):
+  - PLLM (substitute LLM, not Gemma): trained 2,036 steps, evaluated 4/4 (SFT/baseline x synthetic/RSL), scorers A = B (2.8e-14); paper not
+    reproduced (synthetic T1 azimuth 19.5 vs 4.75 deg, T2 55.3 vs 76.8 %); 5.02 GPU-h; commit da779562d. Official Gemma system BLOCKED (403).
+  - P15 1.5M retrain: did not learn localization (optimisation failure, no bug); 3.77 GPU-h. SPX fixed-4 retrain: 750 steps, not reproduced;
+    2.7 GPU-h. NEM equivalence 12/12, no Strict round; 0.36 GPU-h. LSE gap analysis, no officially grounded error; CPU. SPX variable PF
+    protocol 30/31 cells, 7/8 conditions (post hoc, 2 judgment-dependent); dITD = execution numerics; 0.17 GPU-h. Total lease time 12.0 GPU-h.
+  - Protected Strict files: 0 changed lines vs dcfa171c6 and vs 7a7a83c36 (master_evaluation.csv, 5 verdict-code files, approved_scope.json,
+    audit/REAUDIT.json, BASELINES_FROZEN.json, locks/, patches/, post_hoc_decisions.json). READY 4/8, Strict PASS 35/149.
+  - Tables regenerated: FINAL_MODEL_TABLE_20261202.csv (14 component rows, no PENDING), PAPER_VS_REPRODUCTION_20261202.csv (870 rows: 715 reused, 155 new).
+  - Not done (disclosed): SPATEX fixed-4 retrain has no installation-B run and no independent re-score (disk floor reached; no further data writes).
+  - Disk 20 GB free at 18:28 and falling ~3.7 GB/h from RECOVER-16 N02 probe-2 alone (not touched): user decision pending.
+  - No push, no merge, nothing deleted.
