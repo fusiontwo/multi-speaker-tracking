@@ -216,3 +216,6 @@ Guard bukd2ojnf: disk < 12 GB, MemAvailable < 12 GiB, GPU > 83 C, > 1 GPU comput
   per-layer embeddings ~11.4 GiB, EXCLUSIVE only); download 15.7 GB impossible with the current disk. Granite controls: localization
   uses spatial tokens (T1 19.7 -> 88.3 zeroed / 85.0 shuffled; rotation +90 deg moves answers), T2 and T4 do NOT (T2 ~51-58 % in every
   condition) -> the substitute is not a working spatial-reasoning system. RSL WER relabelled pseudo-reference. 24 GPU-min.
+- 20:48 guard: DISK 11.7 GB (all of the drop is RECOVER-16 probe-2, measured 3.69 GB/h; probe-2 = 72.6 GB). Our stop threshold 8 GB at
+  ~21:47, disk full ~23:57. Guard re-armed at 9 GB. At < 8 GB every writing job of ours stops (agents told); commits stop below 2 GB.
+  GPU: SPX Gate 3 continuation holds the double lease (one compute app, 5.5 GB).
