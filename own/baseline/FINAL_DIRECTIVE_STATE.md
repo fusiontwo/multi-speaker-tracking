@@ -143,3 +143,5 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   scripts/chain_eval_after_train.sh (pid 2777739; snapshot in recipes/phasecoder_llm_20261202/) starts run_eval.sh
   sft:test baseline:test sft:rsl baseline:rsl as soon as the driver exits with training_complete (per-step disk floor 20.5 GB kept).
   Watcher on the chain -> then the PLLM agent scores (A jiwer + B independent) and records.
+- 16:31 PLLM training COMPLETE (2,036 steps; val all 7.011 -> 1.372 -> 1.091 -> 0.373 -> 0.242 -> 0.247 after stages 0-5). Chain started
+  run_eval.sh at 16:31:33 (sft:test first). Free disk 26 GB at 16:32 (-> 20.5 GB floor ~18:00).
