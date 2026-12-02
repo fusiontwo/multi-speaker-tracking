@@ -123,3 +123,8 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   Script snapshot committed: recipes/phasecoder_llm_20261202/ (SHA256SUMS). Watcher bw4i9x17s -> then resume the PLLM agent for
   `scripts/run_eval.sh baseline:test baseline:rsl sft:test sft:rsl` (~60-90 min L lease) + scoring (A jiwer, B independent) + pllm_record.py.
   Resume training: cd .artifacts/outputs/phasecoder-llm-20261202 && setsid nohup bash scripts/run_train.sh >> logs/train-driver.log 2>&1 < /dev/null &
+- 15:00 P15: TRAINING COMPLETE 14:59:36 (Stage 1 99k steps + Stage 2). Synthetic validation azimuth stayed at CHANCE for the whole run
+  (clean MAE ~89-91 deg, Acc@10 ~4.4-6.1 %; clean loss flat ~6.6; only the noisy loss fell in Stage 2): the model learned class priors and
+  no-source handling but no spatial information. P15 agent resumed: (1) diagnostic = released 6M on our synthetic validation set (data/label
+  bug vs optimization), (2) registered evaluation as registered, labelled "training did not learn localization", (3) only if a concrete
+  pipeline bug is found (evidence not from RSL/LOCATA): Amendment before any step, corrected v2 retrain on the S lease stopping by 17:45, same eval; v1 kept.
