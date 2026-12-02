@@ -86,7 +86,7 @@ ROW_SPATEX_FIXED4_RETRAIN = dict(
                     'per scene vs the authors\' fixed-4 export: mean |d| 15.64 dB SI-SNRi, 40.0 us dITD',
     deviations_from_official='activation checkpointing per block (training-only overlay, equivalence shown); 2 epochs instead of the release schedule; epoch 0 held the lease 75 min (> 60-min rule, disclosed)',
     independent_verification='overlay equivalence (outputs, loss, gradients equal to the official model); official tree clean after training; no installation-B run',
-    gpu_hours_this_run='~2.9 (174 lease-min: training 75.4 + 55.4, eval 2.3 EXCLUSIVE + 18.9 L, profiling 11.7, dITD 10.0)',
+    gpu_hours_this_run='~2.7 (164 lease-min: training 75.4 + 55.4, eval 2.3 EXCLUSIVE + 18.9 L, profiling/throughput 11.7; the 10-min dITD check is counted in the variable-array row)',
     peak_vram='4.72 GiB per training step; segment peak 8.55 GiB allocated / 9.43 GiB reserved (validation); unpatched official step ~17.3 GiB',
     latency='offline (whole 2 s scene)', rtf='not measured for the retrain', supported_speakers='one target per call, 4 fixed microphones',
     input_output_format='4-channel 8 kHz WAV + oracle target DOA -> 4-channel target estimate',
