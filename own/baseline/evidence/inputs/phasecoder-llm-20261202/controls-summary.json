@@ -1,0 +1,993 @@
+{
+ "registration": "PROTOCOL.md \"Registered 2026-12-02 18:58 KST: PLLM spatial-information controls\" (block appended ~18:53)",
+ "label": "SUBSTITUTE LLM (Granite SFT checkpoint) reference experiment; not the Gemma system",
+ "test": {
+  "sft": {
+   "examples": 512,
+   "headline": {
+    "T1_az": 19.66889972520191,
+    "T1_el": 8.159053471795747,
+    "T1_dist": 1.058120921772991,
+    "T1_cov": 0.9840637450199203,
+    "T1_count_acc": 0.9609375,
+    "T1_az_best": 16.66792005002267,
+    "T2_acc": 55.46875,
+    "T3_wer_mean": 12.902800159177442,
+    "T3_wer_median": 4.0,
+    "T3_az": 15.268964133169913,
+    "T3_el": 7.197853956460542,
+    "T3_dist": 1.1371551573742185,
+    "T4_acc": 51.5625,
+    "T4_wer_mean": 72.66039135835103,
+    "T4_wer_median": 96.55172413793103
+   },
+   "scorer_A": {
+    "n": {
+     "T1": 128,
+     "T2": 128,
+     "T3": 128,
+     "T4": 128
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 19.66889972520191,
+      "mae_el_deg": 8.159053471795747,
+      "mae_dist_m": 1.058120921772991,
+      "n_az": 247,
+      "n_el": 247,
+      "n_dist": 247,
+      "coverage": 0.9840637450199203,
+      "count_accuracy": 0.9609375,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 4,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.5748987854251012
+     },
+     "best_assignment": {
+      "mae_az_deg": 16.66792005002267,
+      "mae_el_deg": 8.60548598954646,
+      "mae_dist_m": 1.0847696170838892,
+      "n_az": 246,
+      "n_el": 246,
+      "n_dist": 246,
+      "coverage": 0.9800796812749004,
+      "count_accuracy": 0.9609375,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 4,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.6463414634146342
+     }
+    },
+    "T2": {
+     "accuracy_pct": 55.46875,
+     "n": 128,
+     "not_yes_no": 0,
+     "by_category": {
+      "Multi speaker azimuth outside": 69.23076923076923,
+      "Multi speaker azimuth within": 56.25,
+      "Multi speaker distance closer": 54.54545454545454,
+      "Multi speaker distance further": 50.0,
+      "Single speaker azimuth back": 66.66666666666666,
+      "Single speaker azimuth front": 52.63157894736842,
+      "Single speaker azimuth left": 55.55555555555556,
+      "Single speaker azimuth right": 53.333333333333336,
+      "Single speaker distance closer": 36.36363636363637,
+      "Single speaker distance further": 60.0
+     },
+     "recall_yes_pct": 64.0625,
+     "recall_no_pct": 46.875
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 12.902800159177442,
+      "wer_median_pct": 4.0,
+      "n": 127,
+      "filtered_over_3": 0
+     },
+     "formatted_outputs": 127,
+     "primary": {
+      "mae_az_deg": 15.268964133169913,
+      "mae_el_deg": 7.197853956460542,
+      "mae_dist_m": 1.1371551573742185,
+      "n_az": 244,
+      "n_el": 244,
+      "n_dist": 244,
+      "coverage": 0.9682539682539683,
+      "count_accuracy": 0.9453125,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 8,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.7213114754098361
+     },
+     "best_assignment": {
+      "mae_az_deg": 12.855135795727184,
+      "mae_el_deg": 8.482980334838828,
+      "mae_dist_m": 1.141508145889447,
+      "n_az": 242,
+      "n_el": 242,
+      "n_dist": 242,
+      "coverage": 0.9603174603174603,
+      "count_accuracy": 0.9453125,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 8,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.7396694214876033
+     }
+    },
+    "T4": {
+     "accuracy_pct": 51.5625,
+     "n": 128,
+     "wer": {
+      "wer_mean_pct": 72.66039135835103,
+      "wer_median_pct": 96.55172413793103,
+      "n": 100,
+      "filtered_over_3": 1
+     },
+     "none_target_accuracy_pct": 100.0,
+     "none_targets": 28,
+     "by_category": {
+      "Area back": 77.77777777777779,
+      "Area front": 44.44444444444444,
+      "Area left": 70.0,
+      "Area right": 50.0,
+      "Azimuth comparison left": 63.63636363636363,
+      "Azimuth comparison right": 52.94117647058824,
+      "Distance comparison closer": 20.0,
+      "Distance comparison further": 68.75,
+      "Specific distance": 50.0,
+      "Specific location": 35.294117647058826
+     }
+    }
+   },
+   "ab_max_abs_diff": 1.4210854715202004e-14,
+   "ab_compared": 25,
+   "separation": {
+    "two_speaker_scenes": 124,
+    "outputs_with_two_sources": 121,
+    "share_two_sources": 0.9758064516129032,
+    "pearson_r_separation": 0.6521253484962328,
+    "mae_separation_deg": 25.57434857693363,
+    "share_pred_sep_lt10_when_true_gt30": 0.025,
+    "true_sep_gt30": 80
+   }
+  },
+  "zero": {
+   "examples": 512,
+   "headline": {
+    "T1_az": 88.30184367210562,
+    "T1_el": 23.33448769377819,
+    "T1_dist": 1.3162812837826443,
+    "T1_cov": 0.9442231075697212,
+    "T1_count_acc": 0.921875,
+    "T1_az_best": 76.11133043952297,
+    "T2_acc": 50.78125,
+    "T3_wer_mean": 55.56256884303515,
+    "T3_wer_median": 51.42857142857142,
+    "T3_az": 94.79237524562805,
+    "T3_el": 22.079030802069582,
+    "T3_dist": 1.377568389308613,
+    "T4_acc": 39.84375,
+    "T4_wer_mean": 92.50169171972074,
+    "T4_wer_median": 100.0
+   },
+   "scorer_A": {
+    "n": {
+     "T1": 128,
+     "T2": 128,
+     "T3": 128,
+     "T4": 128
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 88.30184367210562,
+      "mae_el_deg": 23.33448769377819,
+      "mae_dist_m": 1.3162812837826443,
+      "n_az": 237,
+      "n_el": 237,
+      "n_dist": 237,
+      "coverage": 0.9442231075697212,
+      "count_accuracy": 0.921875,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 14,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.08860759493670886
+     },
+     "best_assignment": {
+      "mae_az_deg": 76.11133043952297,
+      "mae_el_deg": 23.487606215482735,
+      "mae_dist_m": 1.300434185141452,
+      "n_az": 237,
+      "n_el": 237,
+      "n_dist": 237,
+      "coverage": 0.9442231075697212,
+      "count_accuracy": 0.921875,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 14,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.08438818565400844
+     }
+    },
+    "T2": {
+     "accuracy_pct": 50.78125,
+     "n": 128,
+     "not_yes_no": 0,
+     "by_category": {
+      "Multi speaker azimuth outside": 61.53846153846154,
+      "Multi speaker azimuth within": 56.25,
+      "Multi speaker distance closer": 36.36363636363637,
+      "Multi speaker distance further": 50.0,
+      "Single speaker azimuth back": 55.55555555555556,
+      "Single speaker azimuth front": 42.10526315789473,
+      "Single speaker azimuth left": 33.33333333333333,
+      "Single speaker azimuth right": 66.66666666666666,
+      "Single speaker distance closer": 63.63636363636363,
+      "Single speaker distance further": 40.0
+     },
+     "recall_yes_pct": 100.0,
+     "recall_no_pct": 1.5625
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 55.56256884303515,
+      "wer_median_pct": 51.42857142857142,
+      "n": 127,
+      "filtered_over_3": 0
+     },
+     "formatted_outputs": 127,
+     "primary": {
+      "mae_az_deg": 94.79237524562805,
+      "mae_el_deg": 22.079030802069582,
+      "mae_dist_m": 1.377568389308613,
+      "n_az": 251,
+      "n_el": 251,
+      "n_dist": 251,
+      "coverage": 0.996031746031746,
+      "count_accuracy": 0.96875,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 0,
+      "slot_misses": 1,
+      "slot_false_alarms": 4,
+      "acc10_az": 0.043824701195219126
+     },
+     "best_assignment": {
+      "mae_az_deg": 86.59182228124337,
+      "mae_el_deg": 21.94850112532897,
+      "mae_dist_m": 1.3544004667399847,
+      "n_az": 251,
+      "n_el": 251,
+      "n_dist": 251,
+      "coverage": 0.996031746031746,
+      "count_accuracy": 0.96875,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 0,
+      "slot_misses": 1,
+      "slot_false_alarms": 4,
+      "acc10_az": 0.055776892430278883
+     }
+    },
+    "T4": {
+     "accuracy_pct": 39.84375,
+     "n": 128,
+     "wer": {
+      "wer_mean_pct": 92.50169171972074,
+      "wer_median_pct": 100.0,
+      "n": 100,
+      "filtered_over_3": 4
+     },
+     "none_target_accuracy_pct": 85.71428571428571,
+     "none_targets": 28,
+     "by_category": {
+      "Area back": 77.77777777777779,
+      "Area front": 33.33333333333333,
+      "Area left": 70.0,
+      "Area right": 35.714285714285715,
+      "Azimuth comparison left": 27.27272727272727,
+      "Azimuth comparison right": 52.94117647058824,
+      "Distance comparison closer": 33.33333333333333,
+      "Distance comparison further": 43.75,
+      "Specific distance": 10.0,
+      "Specific location": 23.52941176470588
+     }
+    }
+   },
+   "ab_max_abs_diff": 7.105427357601002e-14,
+   "ab_compared": 25,
+   "separation": {
+    "two_speaker_scenes": 124,
+    "outputs_with_two_sources": 117,
+    "share_two_sources": 0.9435483870967742,
+    "pearson_r_separation": -0.067200670861966,
+    "mae_separation_deg": 56.45720671234327,
+    "share_pred_sep_lt10_when_true_gt30": 0.01282051282051282,
+    "true_sep_gt30": 78
+   }
+  },
+  "shuffle": {
+   "examples": 512,
+   "headline": {
+    "T1_az": 84.94988611624755,
+    "T1_el": 32.98020551836397,
+    "T1_dist": 1.3579092875815415,
+    "T1_cov": 0.9561752988047809,
+    "T1_count_acc": 0.90625,
+    "T1_az_best": 77.6433310857345,
+    "T2_acc": 57.8125,
+    "T3_wer_mean": 17.042939430151886,
+    "T3_wer_median": 4.651162790697675,
+    "T3_az": 89.95246746141315,
+    "T3_el": 30.4945317912743,
+    "T3_dist": 1.3494182280729778,
+    "T4_acc": 50.0,
+    "T4_wer_mean": 75.86195403754897,
+    "T4_wer_median": 100.0
+   },
+   "scorer_A": {
+    "n": {
+     "T1": 128,
+     "T2": 128,
+     "T3": 128,
+     "T4": 128
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 84.94988611624755,
+      "mae_el_deg": 32.98020551836397,
+      "mae_dist_m": 1.3579092875815415,
+      "n_az": 240,
+      "n_el": 240,
+      "n_dist": 240,
+      "coverage": 0.9561752988047809,
+      "count_accuracy": 0.90625,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 11,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.04583333333333333
+     },
+     "best_assignment": {
+      "mae_az_deg": 77.6433310857345,
+      "mae_el_deg": 33.55505549152215,
+      "mae_dist_m": 1.3836749131477348,
+      "n_az": 239,
+      "n_el": 239,
+      "n_dist": 239,
+      "coverage": 0.952191235059761,
+      "count_accuracy": 0.90625,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 11,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.058577405857740586
+     }
+    },
+    "T2": {
+     "accuracy_pct": 57.8125,
+     "n": 128,
+     "not_yes_no": 0,
+     "by_category": {
+      "Multi speaker azimuth outside": 61.53846153846154,
+      "Multi speaker azimuth within": 68.75,
+      "Multi speaker distance closer": 54.54545454545454,
+      "Multi speaker distance further": 50.0,
+      "Single speaker azimuth back": 66.66666666666666,
+      "Single speaker azimuth front": 52.63157894736842,
+      "Single speaker azimuth left": 66.66666666666666,
+      "Single speaker azimuth right": 53.333333333333336,
+      "Single speaker distance closer": 36.36363636363637,
+      "Single speaker distance further": 66.66666666666666
+     },
+     "recall_yes_pct": 67.1875,
+     "recall_no_pct": 48.4375
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 17.042939430151886,
+      "wer_median_pct": 4.651162790697675,
+      "n": 127,
+      "filtered_over_3": 0
+     },
+     "formatted_outputs": 127,
+     "primary": {
+      "mae_az_deg": 89.95246746141315,
+      "mae_el_deg": 30.4945317912743,
+      "mae_dist_m": 1.3494182280729778,
+      "n_az": 241,
+      "n_el": 241,
+      "n_dist": 241,
+      "coverage": 0.9563492063492064,
+      "count_accuracy": 0.8984375,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 0,
+      "slot_misses": 11,
+      "slot_false_alarms": 2,
+      "acc10_az": 0.06639004149377593
+     },
+     "best_assignment": {
+      "mae_az_deg": 84.27476566311601,
+      "mae_el_deg": 30.22998849831922,
+      "mae_dist_m": 1.335876070631599,
+      "n_az": 240,
+      "n_el": 240,
+      "n_dist": 240,
+      "coverage": 0.9523809523809523,
+      "count_accuracy": 0.8984375,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 0,
+      "slot_misses": 11,
+      "slot_false_alarms": 2,
+      "acc10_az": 0.07916666666666666
+     }
+    },
+    "T4": {
+     "accuracy_pct": 50.0,
+     "n": 128,
+     "wer": {
+      "wer_mean_pct": 75.86195403754897,
+      "wer_median_pct": 100.0,
+      "n": 100,
+      "filtered_over_3": 2
+     },
+     "none_target_accuracy_pct": 100.0,
+     "none_targets": 28,
+     "by_category": {
+      "Area back": 77.77777777777779,
+      "Area front": 44.44444444444444,
+      "Area left": 70.0,
+      "Area right": 50.0,
+      "Azimuth comparison left": 36.36363636363637,
+      "Azimuth comparison right": 47.05882352941176,
+      "Distance comparison closer": 40.0,
+      "Distance comparison further": 68.75,
+      "Specific distance": 50.0,
+      "Specific location": 29.411764705882355
+     }
+    }
+   },
+   "ab_max_abs_diff": 5.684341886080802e-14,
+   "ab_compared": 25,
+   "separation": {
+    "two_speaker_scenes": 124,
+    "outputs_with_two_sources": 114,
+    "share_two_sources": 0.9193548387096774,
+    "pearson_r_separation": 0.025266543533683086,
+    "mae_separation_deg": 54.861090787457165,
+    "share_pred_sep_lt10_when_true_gt30": 0.09210526315789473,
+    "true_sep_gt30": 76
+   }
+  },
+  "rotate90": {
+   "examples": 384,
+   "headline": {
+    "T1_az": 21.027290503774136,
+    "T1_el": 8.08138822848796,
+    "T1_dist": 1.0400491370207032,
+    "T1_cov": 0.9800796812749004,
+    "T1_count_acc": 0.953125,
+    "T1_az_best": 14.549303268271077,
+    "T2_acc": 50.78125,
+    "T3_wer_mean": 11.769270367698063,
+    "T3_wer_median": 4.166666666666666,
+    "T3_az": 14.486307275716106,
+    "T3_el": 7.267634197973795,
+    "T3_dist": 1.0985333028981805
+   },
+   "scorer_A": {
+    "n": {
+     "T1": 128,
+     "T2": 128,
+     "T3": 128
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 21.027290503774136,
+      "mae_el_deg": 8.08138822848796,
+      "mae_dist_m": 1.0400491370207032,
+      "n_az": 246,
+      "n_el": 246,
+      "n_dist": 246,
+      "coverage": 0.9800796812749004,
+      "count_accuracy": 0.953125,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 5,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.6341463414634146
+     },
+     "best_assignment": {
+      "mae_az_deg": 14.549303268271077,
+      "mae_el_deg": 9.435034241064773,
+      "mae_dist_m": 1.058021924914679,
+      "n_az": 244,
+      "n_el": 244,
+      "n_dist": 244,
+      "coverage": 0.9721115537848606,
+      "count_accuracy": 0.953125,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 5,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.6762295081967213
+     }
+    },
+    "T2": {
+     "accuracy_pct": 50.78125,
+     "n": 128,
+     "not_yes_no": 0,
+     "by_category": {
+      "Multi speaker azimuth outside": 69.23076923076923,
+      "Multi speaker azimuth within": 62.5,
+      "Multi speaker distance closer": 54.54545454545454,
+      "Multi speaker distance further": 40.0,
+      "Single speaker azimuth back": 55.55555555555556,
+      "Single speaker azimuth front": 36.84210526315789,
+      "Single speaker azimuth left": 66.66666666666666,
+      "Single speaker azimuth right": 33.33333333333333,
+      "Single speaker distance closer": 45.45454545454545,
+      "Single speaker distance further": 53.333333333333336
+     },
+     "recall_yes_pct": 60.9375,
+     "recall_no_pct": 40.625
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 11.769270367698063,
+      "wer_median_pct": 4.166666666666666,
+      "n": 127,
+      "filtered_over_3": 0
+     },
+     "formatted_outputs": 127,
+     "primary": {
+      "mae_az_deg": 14.486307275716106,
+      "mae_el_deg": 7.267634197973795,
+      "mae_dist_m": 1.0985333028981805,
+      "n_az": 246,
+      "n_el": 246,
+      "n_dist": 246,
+      "coverage": 0.9761904761904762,
+      "count_accuracy": 0.9453125,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 6,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.7073170731707317
+     },
+     "best_assignment": {
+      "mae_az_deg": 12.609318613924119,
+      "mae_el_deg": 7.822940000022768,
+      "mae_dist_m": 1.0940856605944838,
+      "n_az": 246,
+      "n_el": 246,
+      "n_dist": 246,
+      "coverage": 0.9761904761904762,
+      "count_accuracy": 0.9453125,
+      "zero_speaker_scenes": 1,
+      "zero_speaker_all_none": 1,
+      "slot_misses": 6,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.7276422764227642
+     }
+    }
+   },
+   "ab_max_abs_diff": 1.5987211554602254e-14,
+   "ab_compared": 20,
+   "separation": {
+    "two_speaker_scenes": 124,
+    "outputs_with_two_sources": 119,
+    "share_two_sources": 0.9596774193548387,
+    "pearson_r_separation": 0.6882939644230656,
+    "mae_separation_deg": 22.72434260187146,
+    "share_pred_sep_lt10_when_true_gt30": 0.02564102564102564,
+    "true_sep_gt30": 78
+   },
+   "vs_original_truth": {
+    "T1_az": 91.81982646041354,
+    "T1_el": 8.08138822848796,
+    "T1_dist": 1.0400491370207032,
+    "T1_cov": 0.9800796812749004,
+    "T1_count_acc": 0.953125,
+    "T1_az_best": 89.96612555066923,
+    "T2_acc": 53.90625,
+    "T3_wer_mean": 11.769270367698063,
+    "T3_wer_median": 4.166666666666666,
+    "T3_az": 89.98472083412177,
+    "T3_el": 7.267634197973795,
+    "T3_dist": 1.0985333028981805
+   }
+  },
+  "t2_rotation_changed_items": {
+   "n": 28,
+   "sft_vs_original": [
+    64.28571428571429,
+    28
+   ],
+   "rotate90_vs_rotated": [
+    42.857142857142854,
+    28
+   ],
+   "rotate90_vs_original": [
+    57.14285714285714,
+    28
+   ]
+  },
+  "mono_and_prompt_identical_to_sft": {
+   "zero": true,
+   "shuffle": true,
+   "rotate90": true
+  }
+ },
+ "rsl": {
+  "sft": {
+   "examples": 256,
+   "headline": {
+    "T1_az": 58.144654088050316,
+    "T1_el": 9.371069182389936,
+    "T1_dist": 1.1037735849056605,
+    "T1_cov": 0.6516393442622951,
+    "T1_count_acc": 0.390625,
+    "T1_az_best": 23.39622641509434,
+    "T2_acc": 52.34375
+   },
+   "scorer_A": {
+    "n": {
+     "T1": 128,
+     "T2": 128
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 58.144654088050316,
+      "mae_el_deg": 9.371069182389936,
+      "mae_dist_m": 1.1037735849056605,
+      "n_az": 159,
+      "n_el": 159,
+      "n_dist": 159,
+      "coverage": 0.6516393442622951,
+      "count_accuracy": 0.390625,
+      "zero_speaker_scenes": 4,
+      "zero_speaker_all_none": 4,
+      "slot_misses": 85,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.2389937106918239
+     },
+     "best_assignment": {
+      "mae_az_deg": 23.39622641509434,
+      "mae_el_deg": 9.371069182389936,
+      "mae_dist_m": 1.0911949685534592,
+      "n_az": 159,
+      "n_el": 159,
+      "n_dist": 159,
+      "coverage": 0.6516393442622951,
+      "count_accuracy": 0.390625,
+      "zero_speaker_scenes": 4,
+      "zero_speaker_all_none": 4,
+      "slot_misses": 85,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.559748427672956
+     }
+    },
+    "T2": {
+     "accuracy_pct": 52.34375,
+     "n": 128,
+     "not_yes_no": 0,
+     "by_category": {
+      "Multi speaker azimuth outside": 78.57142857142857,
+      "Multi speaker azimuth within": 58.82352941176471,
+      "Multi speaker distance closer": 53.84615384615385,
+      "Multi speaker distance further": 27.27272727272727,
+      "Single speaker azimuth back": 21.428571428571427,
+      "Single speaker azimuth front": 66.66666666666666,
+      "Single speaker azimuth left": 50.0,
+      "Single speaker azimuth right": 58.333333333333336,
+      "Single speaker distance closer": 41.66666666666667,
+      "Single speaker distance further": 63.63636363636363
+     },
+     "recall_yes_pct": 26.153846153846157,
+     "recall_no_pct": 79.36507936507937
+    }
+   },
+   "ab_max_abs_diff": 8.881784197001252e-16,
+   "ab_compared": 11,
+   "separation": {
+    "two_speaker_scenes": 120,
+    "outputs_with_two_sources": 46,
+    "share_two_sources": 0.38333333333333336,
+    "pearson_r_separation": 0.31019964304797565,
+    "mae_separation_deg": 44.34782608695652,
+    "share_pred_sep_lt10_when_true_gt30": 0.027777777777777776,
+    "true_sep_gt30": 36
+   }
+  },
+  "zero": {
+   "examples": 256,
+   "headline": {
+    "T1_az": 96.12903225806451,
+    "T1_el": 4.23963133640553,
+    "T1_dist": 1.1262672811059906,
+    "T1_cov": 0.889344262295082,
+    "T1_count_acc": 0.8515625,
+    "T1_az_best": 80.13824884792626,
+    "T2_acc": 50.78125
+   },
+   "scorer_A": {
+    "n": {
+     "T1": 128,
+     "T2": 128
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 96.12903225806451,
+      "mae_el_deg": 4.23963133640553,
+      "mae_dist_m": 1.1262672811059906,
+      "n_az": 217,
+      "n_el": 217,
+      "n_dist": 217,
+      "coverage": 0.889344262295082,
+      "count_accuracy": 0.8515625,
+      "zero_speaker_scenes": 4,
+      "zero_speaker_all_none": 3,
+      "slot_misses": 27,
+      "slot_false_alarms": 5,
+      "acc10_az": 0.07373271889400922
+     },
+     "best_assignment": {
+      "mae_az_deg": 80.13824884792626,
+      "mae_el_deg": 4.285714285714286,
+      "mae_dist_m": 1.1262672811059906,
+      "n_az": 217,
+      "n_el": 217,
+      "n_dist": 217,
+      "coverage": 0.889344262295082,
+      "count_accuracy": 0.8515625,
+      "zero_speaker_scenes": 4,
+      "zero_speaker_all_none": 3,
+      "slot_misses": 27,
+      "slot_false_alarms": 5,
+      "acc10_az": 0.0967741935483871
+     }
+    },
+    "T2": {
+     "accuracy_pct": 50.78125,
+     "n": 128,
+     "not_yes_no": 0,
+     "by_category": {
+      "Multi speaker azimuth outside": 78.57142857142857,
+      "Multi speaker azimuth within": 17.647058823529413,
+      "Multi speaker distance closer": 46.15384615384615,
+      "Multi speaker distance further": 54.54545454545454,
+      "Single speaker azimuth back": 78.57142857142857,
+      "Single speaker azimuth front": 25.0,
+      "Single speaker azimuth left": 66.66666666666666,
+      "Single speaker azimuth right": 33.33333333333333,
+      "Single speaker distance closer": 75.0,
+      "Single speaker distance further": 36.36363636363637
+     },
+     "recall_yes_pct": 100.0,
+     "recall_no_pct": 0.0
+    }
+   },
+   "ab_max_abs_diff": 8.881784197001252e-16,
+   "ab_compared": 11,
+   "separation": {
+    "two_speaker_scenes": 120,
+    "outputs_with_two_sources": 106,
+    "share_two_sources": 0.8833333333333333,
+    "pearson_r_separation": 0.18520854404238246,
+    "mae_separation_deg": 61.367924528301884,
+    "share_pred_sep_lt10_when_true_gt30": 0.0,
+    "true_sep_gt30": 94
+   }
+  },
+  "shuffle": {
+   "examples": 256,
+   "headline": {
+    "T1_az": 99.1875,
+    "T1_el": 8.4375,
+    "T1_dist": 1.151875,
+    "T1_cov": 0.6557377049180327,
+    "T1_count_acc": 0.40625,
+    "T1_az_best": 78.5,
+    "T2_acc": 53.125
+   },
+   "scorer_A": {
+    "n": {
+     "T1": 128,
+     "T2": 128
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 99.1875,
+      "mae_el_deg": 8.4375,
+      "mae_dist_m": 1.151875,
+      "n_az": 160,
+      "n_el": 160,
+      "n_dist": 160,
+      "coverage": 0.6557377049180327,
+      "count_accuracy": 0.40625,
+      "zero_speaker_scenes": 4,
+      "zero_speaker_all_none": 4,
+      "slot_misses": 84,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.0625
+     },
+     "best_assignment": {
+      "mae_az_deg": 78.5,
+      "mae_el_deg": 8.4375,
+      "mae_dist_m": 1.13625,
+      "n_az": 160,
+      "n_el": 160,
+      "n_dist": 160,
+      "coverage": 0.6557377049180327,
+      "count_accuracy": 0.40625,
+      "zero_speaker_scenes": 4,
+      "zero_speaker_all_none": 4,
+      "slot_misses": 84,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.10625
+     }
+    },
+    "T2": {
+     "accuracy_pct": 53.125,
+     "n": 128,
+     "not_yes_no": 0,
+     "by_category": {
+      "Multi speaker azimuth outside": 78.57142857142857,
+      "Multi speaker azimuth within": 52.94117647058824,
+      "Multi speaker distance closer": 53.84615384615385,
+      "Multi speaker distance further": 36.36363636363637,
+      "Single speaker azimuth back": 21.428571428571427,
+      "Single speaker azimuth front": 66.66666666666666,
+      "Single speaker azimuth left": 50.0,
+      "Single speaker azimuth right": 66.66666666666666,
+      "Single speaker distance closer": 41.66666666666667,
+      "Single speaker distance further": 63.63636363636363
+     },
+     "recall_yes_pct": 29.230769230769234,
+     "recall_no_pct": 77.77777777777779
+    }
+   },
+   "ab_max_abs_diff": 4.440892098500626e-16,
+   "ab_compared": 11,
+   "separation": {
+    "two_speaker_scenes": 120,
+    "outputs_with_two_sources": 48,
+    "share_two_sources": 0.4,
+    "pearson_r_separation": 0.0820893821798329,
+    "mae_separation_deg": 61.25,
+    "share_pred_sep_lt10_when_true_gt30": 0.11904761904761904,
+    "true_sep_gt30": 42
+   }
+  },
+  "rotate90": {
+   "examples": 256,
+   "headline": {
+    "T1_az": 59.192546583850934,
+    "T1_el": 7.577639751552795,
+    "T1_dist": 1.2043478260869565,
+    "T1_cov": 0.6598360655737705,
+    "T1_count_acc": 0.4296875,
+    "T1_az_best": 28.229813664596275,
+    "T2_acc": 54.6875
+   },
+   "scorer_A": {
+    "n": {
+     "T1": 128,
+     "T2": 128
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 59.192546583850934,
+      "mae_el_deg": 7.577639751552795,
+      "mae_dist_m": 1.2043478260869565,
+      "n_az": 161,
+      "n_el": 161,
+      "n_dist": 161,
+      "coverage": 0.6598360655737705,
+      "count_accuracy": 0.4296875,
+      "zero_speaker_scenes": 4,
+      "zero_speaker_all_none": 4,
+      "slot_misses": 83,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.2670807453416149
+     },
+     "best_assignment": {
+      "mae_az_deg": 28.229813664596275,
+      "mae_el_deg": 7.577639751552795,
+      "mae_dist_m": 1.1826086956521737,
+      "n_az": 161,
+      "n_el": 161,
+      "n_dist": 161,
+      "coverage": 0.6598360655737705,
+      "count_accuracy": 0.4296875,
+      "zero_speaker_scenes": 4,
+      "zero_speaker_all_none": 4,
+      "slot_misses": 83,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.546583850931677
+     }
+    },
+    "T2": {
+     "accuracy_pct": 54.6875,
+     "n": 128,
+     "not_yes_no": 0,
+     "by_category": {
+      "Multi speaker azimuth outside": 71.42857142857143,
+      "Multi speaker azimuth within": 64.70588235294117,
+      "Multi speaker distance closer": 69.23076923076923,
+      "Multi speaker distance further": 27.27272727272727,
+      "Single speaker azimuth back": 42.857142857142854,
+      "Single speaker azimuth front": 41.66666666666667,
+      "Single speaker azimuth left": 66.66666666666666,
+      "Single speaker azimuth right": 50.0,
+      "Single speaker distance closer": 41.66666666666667,
+      "Single speaker distance further": 63.63636363636363
+     },
+     "recall_yes_pct": 22.727272727272727,
+     "recall_no_pct": 88.70967741935483
+    }
+   },
+   "ab_max_abs_diff": 4.440892098500626e-16,
+   "ab_compared": 11,
+   "separation": {
+    "two_speaker_scenes": 120,
+    "outputs_with_two_sources": 51,
+    "share_two_sources": 0.425,
+    "pearson_r_separation": 0.10712338615149232,
+    "mae_separation_deg": 61.86274509803921,
+    "share_pred_sep_lt10_when_true_gt30": 0.021739130434782608,
+    "true_sep_gt30": 46
+   },
+   "vs_original_truth": {
+    "T1_az": 88.38509316770187,
+    "T1_el": 7.577639751552795,
+    "T1_dist": 1.2043478260869565,
+    "T1_cov": 0.6598360655737705,
+    "T1_count_acc": 0.4296875,
+    "T1_az_best": 73.81987577639751,
+    "T2_acc": 53.90625
+   }
+  },
+  "t2_rotation_changed_items": {
+   "n": 25,
+   "sft_vs_original": [
+    44.0,
+    25
+   ],
+   "rotate90_vs_rotated": [
+    52.0,
+    25
+   ],
+   "rotate90_vs_original": [
+    48.0,
+    25
+   ]
+  },
+  "mono_and_prompt_identical_to_sft": {
+   "zero": true,
+   "shuffle": true,
+   "rotate90": true
+  }
+ },
+ "leak_checks": {
+  "test": {
+   "t1_t3_prompts_are_fixed_variations": true,
+   "t1_t3_prompts_without_digits": true,
+   "t2_prompts_with_numbers": 55,
+   "t4_prompts_with_numbers": 27,
+   "note": "T2 thresholds and T4 location/distance questions are question parameters by design (paper Appendix D), not answers"
+  },
+  "rsl": {
+   "t1_t3_prompts_are_fixed_variations": true,
+   "t1_t3_prompts_without_digits": true,
+   "t2_prompts_with_numbers": 54,
+   "t4_prompts_with_numbers": 0,
+   "note": "T2 thresholds and T4 location/distance questions are question parameters by design (paper Appendix D), not answers"
+  },
+  "system_prompts": "one fixed Appendix D system prompt per task (pllm_common.PROMPTS), identical for every example",
+  "mono_input": "evaluation mono = mean of all channels (+10 dB); no spatial token is derived from it; the zero control measures what mono audio + prompt alone yield"
+ }
+}

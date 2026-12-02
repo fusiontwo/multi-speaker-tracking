@@ -1,0 +1,82 @@
+{
+ "basis": {
+  "granite_measured_ms_per_token": 0.57,
+  "granite_decoder_core_params_approx": 2400000000.0,
+  "gemma_tokens_per_example_estimate": 1200,
+  "scaling": "training time per token proportional to decoder-core parameters (estimate; QLoRA dequantisation adds ~30-50 %)",
+  "lease_cap_GiB": 11.0,
+  "card_GiB": 15.47
+ },
+ "E4B": {
+  "param_counts": {
+   "text_total": 6866696688,
+   "per_layer_embeddings": 2348810240,
+   "token_embeddings": 537395200,
+   "text_core": 3980491248,
+   "audio_tower": 681348640,
+   "embed_audio": 3345408,
+   "embed_vision": 4460544,
+   "lm_head_tied": true,
+   "lora_r8_params": 19210240,
+   "projector_params": 4722688,
+   "vision_tower": "stubbed (timm missing); MobileNet-V5 ~0.3B per Google (not counted)"
+  },
+  "vram_GiB_estimate": {
+   "weights_bf16_all_on_gpu": 14.06,
+   "train_total_bf16_all_on_gpu": 15.81,
+   "weights_bf16_ple_on_cpu": 9.68,
+   "train_total_bf16_ple_on_cpu": 11.44,
+   "weights_4bit_ple_on_cpu": 4.12,
+   "train_total_4bit_ple_on_cpu": 5.88
+  },
+  "fit": {
+   "bf16_all_on_gpu": "does NOT fit 16 GB",
+   "bf16_ple_on_cpu": "fits only EXCLUSIVE (<=15.47 GiB)",
+   "4bit_ple_on_cpu": "fits L (<=11 GiB)"
+  },
+  "ms_per_token_estimate": 0.945,
+  "train_gpu_hours_estimate": {
+   "our_reduced_plan": 5.1,
+   "paper_full": 27.7
+  },
+  "eval_gpu_hours_estimate_4x2048": 2.8,
+  "download_GB": 15.74
+ },
+ "E2B": {
+  "param_counts": {
+   "text_total": 4456156768,
+   "per_layer_embeddings": 2013265920,
+   "token_embeddings": 537395200,
+   "text_core": 1905495648,
+   "audio_tower": 681348640,
+   "embed_audio": 3345408,
+   "embed_vision": 4460544,
+   "lm_head_tied": true,
+   "lora_r8_params": 10567680,
+   "projector_params": 4722688,
+   "vision_tower": "stubbed (timm missing); MobileNet-V5 ~0.3B per Google (not counted)"
+  },
+  "vram_GiB_estimate": {
+   "weights_bf16_all_on_gpu": 9.57,
+   "train_total_bf16_all_on_gpu": 11.19,
+   "weights_bf16_ple_on_cpu": 5.82,
+   "train_total_bf16_ple_on_cpu": 7.44,
+   "weights_4bit_ple_on_cpu": 3.16,
+   "train_total_4bit_ple_on_cpu": 4.78
+  },
+  "fit": {
+   "bf16_all_on_gpu": "fits only EXCLUSIVE (<=15.47 GiB)",
+   "bf16_ple_on_cpu": "fits L (<=11 GiB)",
+   "4bit_ple_on_cpu": "fits L (<=11 GiB)"
+  },
+  "ms_per_token_estimate": 0.453,
+  "train_gpu_hours_estimate": {
+   "our_reduced_plan": 2.5,
+   "paper_full": 13.3
+  },
+  "eval_gpu_hours_estimate_4x2048": 1.4,
+  "download_GB": 10.9
+ },
+ "disk_today": "free 18-19 GB and falling ~3.6 GB/h (RECOVER-16 probe): neither checkpoint can be downloaded today without the user freeing space",
+ "honest_summary": "paper-faithful E4B in bf16 does NOT fit the 11 GiB L lease (~12-13 GiB even with per-layer embeddings on CPU); it needs the EXCLUSIVE lease or 4-bit quantisation (a deviation, bitsandbytes not installed); E2B with PLE on CPU fits the L lease but is not the paper's model; download needs >= 16 GB (E4B) / 11 GB (E2B) of free disk"
+}

@@ -2671,3 +2671,101 @@ path; data, target alignment, DOA encoding, losses, optimizer, resume checked); 
 selection has not emerged after <= 880 steps. Gate 3 stays NOT PASS as registered (criteria not changed); Gate 4 not started.
 Next step needs either a longer tiny-set run (more than one 30-min hold, i.e. a model+optimizer snapshot between holds: 55.6 MB
 per official checkpoint, above the 50-MB allowance) or the user's decision. Gate 5 (full training) prepared, not started.
+
+## Amendment 2026-12-02 20:06 KST to "Registered 2026-12-02 19:03 KST (appended 18:53): SPATEX fixed-4 training-path stage gates" (Gate 3 step budget only; coordinator approval 2026-12-02 ~20:00)
+Criteria (i)-(v) of Gate 3 are unchanged, including (iii) as worded (leakage at the end lower than at the start, where the start is
+the random-initialisation output at -29.13 dB; this baseline makes (iii) misleading -- a trained model such as 85.pt sits at -27.8 dB
+on these scenes -- and it is reported as worded, with that note). Only the step budget changes:
+- At most 3 further GPU holds (EXCLUSIVE double flock, <= 30 min each, queued behind PhaseCoder), same 16 scenes, same settings
+  (micro-batch 1 x accumulation 2, official step function), each continuing from ONE saved model+Adam+GradScaler state (~55 MB,
+  overwritten in place: .artifacts/outputs/spatex-fixed4-retrain-20261202/gates/gate3_state.pt). Disclosure: hold 0 (19:16-19:41)
+  did not save its state, so hold 1 restarts from the same seed-230 initialisation and re-covers hold 0's ~880 steps; holds 2-3
+  extend the training (~880 steps per hold).
+- After every hold: the switch test (fraction of the 16 scenes whose swapped-DOA output is closer to interferer 1 than to the
+  target) and the swapped-DOA effect E = [SI-SNR to interferer 1 (swapped) - (normal)] + [SI-SNR to target (normal) - (swapped)],
+  scene means; hold-0 values: 3/16 and E0 = 5.84 + 8.29 = 14.13 dB.
+- Stop early: after hold 2, if the switch rate is <= 3/16 AND E <= 14.13 dB. Stop also if free disk < 8 GB.
+- Pass rule (coordinator): Gate 3 passes when (v) reaches >= 12/16 (with the normal-DOA output closer to the target in >= 12/16);
+  (i), (ii), (iv) are re-checked on the same hold, (iii) is reported as worded. Then Gate 4 runs within one more hold: start
+  checkpoint run/1.pt (the reduced official run on fresh scenes; the Gate-3 state is a 16-scene model and is not used), official
+  resume of model/Adam/scheduler/GradScaler, 2 chunks of 600 fresh epoch-2 training scenes (micro-batch 1 x accumulation 8),
+  validation SI-SNRi (official network.metrics, all valid mics) on the first 200 dev-clean validation scenes (seed 42) before and
+  after each chunk; PASS if the last value >= +1 dB and the values increase (registered 18:53). Nothing else is saved.
+Driver: recipes/spatex_fixed4_gate3cont_20261202.sh.
+- 2026-12-02 19:59 correction: the amendment above was appended at 19:59 KST (heading typed 20:06); no hold had started.
+- 2026-12-02 20:01 correction (scale, all SPATEX fixed-4 blocks of today: Registered 10:19, Amendments 11:11 / 11:13, Outcome 16:01):
+  train.py:740 runs epochs start..epochs inclusive, so the release's fixed-4 run is 100 epochs = 1,000,000 scenes = 125,000 optimizer
+  steps (not 99 / 990,000 / 123,750). Our reduced retrain (750 steps, 6,000 scenes) is 0.60 % of it (not 0.61 %); the remaining
+  compute is ~124,250 steps (~226 GPU-hours on this GPU with the overlay, Gate 5 record). Corrected files:
+  recipes/spatex_fixed4_collect_20261202.py (PAPER_SCALE), evidence/inputs/spatex-fixed4-retrain-20261202.json and
+  research_baseline/paper_faithful/spatex_fixed4_20261202.csv (regenerated; values otherwise unchanged).
+
+## Outcome 2026-12-02 20:08 KST: PhaseCoder LLM - directive 18:49 (official Gemma system: spec + architecture without weights; Granite SUBSTITUTE spatial controls; RSL pseudo-reference WER)
+The Granite system stays a separate SUBSTITUTE reference experiment; it does not replace the official Gemma system. Files under
+.artifacts/outputs/phasecoder-llm-20261202/ (gemma/, controls/, scripts/).
+1. Official Gemma system: BLOCKED (licence; 18:49 HTTP 403 for gemma-3n-E4B-it, E2B-it, E4B, gemma-3-4b-it with a valid token).
+   (a) Paper specification with file:line citations in gemma/paper-gemma-integration-citations.json: model gemma-3n-e4b-it
+   (v2 tex L300, v1 text L394-395), no revision stated anywhere (bib L159-164 cites only the Gemma 3 report); Step 2 trainable =
+   LoRA on the Gemma decoder + spatial projector from scratch, frozen = Gemma base, USM audio encoder and its projection, text
+   embedding, tokenizer, PhaseCoder (tex L300/L302/L309, architecture figure legend, talk.en.vtt L142); the 5 curriculum stages
+   only change data mix and LR (L311, L649-671); token order [BSA][S1..S188][ESA][BoA][A1..A188][EoA], BSA/ESA = unused vocab
+   entries (L304, L306); label mask = answer tokens only (L311); attention mask NOT specified (library causal/sliding-window);
+   prompts = Appendix D system prompts + user variations (L673-1059), chat-template placement not stated. Unspecified: revision,
+   BSA/ESA ids, LoRA target list, EOS in the loss, padding.
+   (b) Releases re-checked 18:58 (gemma/release-recheck-20261202.json): repo HEAD 7db2e47c unchanged (0 releases/tags), HF 0
+   models/datasets/spaces for phasecoder, arXiv v1/v2 only; one third-party replication repo (Daniellb12/PhaseCoder, encoder
+   scripts, not official). Projector, LoRA, BSA/ESA ids and QA data remain unreleased.
+   (c) ARCHITECTURE IMPLEMENTED (random tiny Gemma3n, no official weights): scripts/pllm_gemma3n.py builds a tiny random
+   Gemma3nForConditionalGeneration from the library config classes (real token-id layout, real audio front end; 6 layers,
+   width 64), real PhaseCoder-6M tokens and real mono audio from our test split, projector 256->D->D, BSA/188 spatial/ESA placed
+   directly before <boa>, LoRA r8/a16/p0.1 on q,k,v,o,gate,up,down of every decoder layer, answer-only labels. Verified
+   (gemma/verify-tiny-gemma3n.json, ok = true): 188 spatial + 188 audio tokens per example, audio tower 188 tokens for 30 s;
+   gradients only on LoRA/projector (audio tower, audio embedder, base frozen), no NaN; HF loss = manual answer-only CE
+   (12.4801 vs 12.4801), prompt labels ignored, answer label changes the loss; spatial tokens change the answer logits; causal:
+   spatial hidden states unchanged when later audio changes (0.0); left padding equivalent with position ids (1.3e-5).
+   Findings: transformers 4.55.0 get_placeholder_mask lacks defaults (every audio input raises TypeError; fixed in-process,
+   no numerical change); left-padded training batches give NaN gradients (use batch 1 as the paper, or right padding); the
+   KV-shared layers' k/v LoRA never trains (30 of 245 modules in E4B); timm missing -> vision tower stubbed. Dry runs: 5 training
+   steps (one per curriculum stage) and cached greedy evaluation on the tiny model (gemma/tiny-dryrun/). Licence-day commands:
+   scripts/gemma_when_licensed.sh check | download <sha> | smoke | train | eval. Estimate (gemma/gemma3n-resource-estimate.json,
+   exact meta-device counts: E4B text 6.87B incl. 2.35B per-layer embeddings, audio 0.68B; E2B text 4.46B): E4B bf16 does NOT fit
+   the 11 GiB L lease (~15.8 GiB on GPU; ~11.4 GiB with per-layer embeddings on CPU -> EXCLUSIVE only; 4-bit ~5.9 GiB would be a
+   deviation and needs bitsandbytes); E2B bf16 with PLE on CPU ~7.4 GiB fits L but is not the paper's model; download 15.7 GB (E4B)
+   impossible today (free disk ~17 GB, falling); training ~5.1 GPU-h (E4B, our reduced plan) / ~28 GPU-h (paper scale),
+   evaluation ~2.8 GPU-h.
+2. Spatial controls on the Granite SFT checkpoint (registered; header 18:58, the block was appended ~18:53 before any control
+   run; SUBSTITUTE reference experiment; controls/controls-summary.json, scored by A and B, max |A-B| <= 7.1e-14; mono input
+   and prompt byte-identical across conditions). Encoder-level rotation check: detected windows whose azimuth class moved by
+   +9 classes: synthetic 95.8 %, RSL 99.6 %.
+   Synthetic (first 128 per task):
+     C0 sft: T1 az/el/dist 19.7/8.2/1.06 (best-assignment az 16.7, coverage 98 %), T2 55.5 %, T3 az 15.3 WER 12.9/4.0, T4 acc 51.6 % WER 72.7/96.6; two-speaker separation r 0.65, MAE 25.6 deg, two sources reported 98 %
+     C1 zero: T1 az/el/dist 88.3/23.3/1.32 (best-assignment az 76.1, coverage 94 %), T2 50.8 %, T3 az 94.8 WER 55.6/51.4, T4 acc 39.8 % WER 92.5/100.0; two-speaker separation r -0.07, MAE 56.5 deg, two sources reported 94 %
+     C2 shuffle: T1 az/el/dist 84.9/33.0/1.36 (best-assignment az 77.6, coverage 96 %), T2 57.8 %, T3 az 90.0 WER 17.0/4.7, T4 acc 50.0 % WER 75.9/100.0; two-speaker separation r 0.03, MAE 54.9 deg, two sources reported 92 %
+     C3 rotate90 (vs rotated truth): T1 az/el/dist 21.0/8.1/1.04 (best-assignment az 14.5, coverage 98 %), T2 50.8 %, T3 az 14.5 WER 11.8/4.2; two-speaker separation r 0.69, MAE 22.7 deg, two sources reported 96 %
+       same C3 outputs vs ORIGINAL truth: T1 az 91.8 (best 90.0), T2 53.9 %, T3 az 90.0
+     T2 items whose answer changes under the rotation (n=28): C0 vs original 64.3 %, C3 vs rotated 42.9 %, C3 vs original 57.1 %
+   RSL2019 (first 128 T1 + 128 T2):
+     C0 sft: T1 az/el/dist 58.1/9.4/1.10 (best-assignment az 23.4, coverage 65 %), T2 52.3 %; two-speaker separation r 0.31, MAE 44.3 deg, two sources reported 38 %
+     C1 zero: T1 az/el/dist 96.1/4.2/1.13 (best-assignment az 80.1, coverage 89 %), T2 50.8 %; two-speaker separation r 0.19, MAE 61.4 deg, two sources reported 88 %
+     C2 shuffle: T1 az/el/dist 99.2/8.4/1.15 (best-assignment az 78.5, coverage 66 %), T2 53.1 %; two-speaker separation r 0.08, MAE 61.2 deg, two sources reported 40 %
+     C3 rotate90 (vs rotated truth): T1 az/el/dist 59.2/7.6/1.20 (best-assignment az 28.2, coverage 66 %), T2 54.7 %; two-speaker separation r 0.11, MAE 61.9 deg, two sources reported 42 %
+       same C3 outputs vs ORIGINAL truth: T1 az 88.4 (best 73.8), T2 53.9 %
+     T2 items whose answer changes under the rotation (n=25): C0 vs original 44.0 %, C3 vs rotated 52.0 %, C3 vs original 48.0 %
+   Conclusion (rule registered before the runs): LOCALIZATION uses the spatial tokens - shuffling or zeroing them takes the
+   synthetic T1 azimuth MAE from 19.7 to 85.0 / 88.3 deg (chance ~90) and the two-speaker separation correlation from 0.65
+   to 0.03 / -0.07, and rotating the array geometry by +90 deg moves the answers with the tokens (21.0 deg vs the rotated
+   truth, 91.8 vs the original). SPATIAL REASONING (T2) and TARGETED TRANSCRIPTION (T4) do NOT use spatial information:
+   shuffling leaves T2 at 57.8 % (C0 55.5 %) and T4 at 50.0 % (C0 51.6 %), and on rotation-changed T2 items the answers do not
+   follow the rotated truth; RSL T2 is 50.8-54.7 % in every condition. Zeroing (out-of-distribution input) also degrades
+   T3 transcription (WER 12.9 -> 55.6 %), shuffling only mildly (17.0 %). RSL elevation is lowest with zeroed tokens (4.2 deg)
+   because the RSL truth is an assumed level source (090), i.e. that metric mainly measures the output prior.
+   Leak checks: T1/T3 prompts are the fixed Appendix D variations without digits; T2 thresholds / T4 locations are question
+   parameters by design; system prompts fixed per task; mono input = channel mean, identical across conditions.
+   bf16 batched generation is not batch-invariant (406/512 C0 outputs equal the full run); controls compare with C0 run alike.
+   GPU: 3 holds under large-gpu then dicow-second (19:11:54-19:16:28, 19:41:00-19:56:28, 20:03:24-20:07:22) = 24 min, peak
+   10.38 GiB. New files ~23 MB (controls/, gemma/, data/specs-*sub*.jsonl); free disk 14.3 GB at 20:08.
+3. RSL2019 WER relabelled as "pseudo-reference WER (reference metric, not comparable to the paper)" in
+   research_baseline/paper_faithful/phasecoder_llm_20261202.csv (track and status of the 8 RSL WER cells) and
+   evidence/inputs/phasecoder-llm-20261202.json (rsl2019_wer_label, per-score labels); numbers unchanged.
+- Records updated: evidence/inputs/phasecoder-llm-20261202.json (spatial_controls, official_gemma_system, rsl2019_wer_label),
+  research_baseline/paper_faithful/phasecoder_llm_20261202.csv (RSL WER relabel). Nothing committed.

@@ -1,0 +1,212 @@
+{
+ "component": "PhaseCoder full spatial-audio LLM with the OFFICIAL Gemma 3n backbone",
+ "official_system_status": "BLOCKED (google/gemma-3n-E4B-it / E2B-it / E4B / gemma-3-4b-it HTTP 403 at 18:49; licence acceptance is a user action; no bypass)",
+ "architecture_status": "ARCHITECTURE IMPLEMENTED (random tiny Gemma3n, no official weights)",
+ "code": "scripts/pllm_gemma3n.py (verify, count, train, eval); scripts/gemma_when_licensed.sh (check, download, smoke, train, eval)",
+ "paper_spec_with_citations": "gemma/paper-gemma-integration-citations.json",
+ "release_recheck": "gemma/release-recheck-20261202.json (no projector / LoRA / QA data released)",
+ "verification_tiny": {
+  "ok": true,
+  "shapes": {
+   "input_ids": [
+    2,
+    948
+   ],
+   "input_features": [
+    2,
+    2997,
+    128
+   ],
+   "input_features_mask": [
+    2,
+    2997
+   ],
+   "spatial_in": [
+    2,
+    188,
+    256
+   ],
+   "n_spatial_per_example": [
+    188,
+    188
+   ],
+   "n_audio_per_example": [
+    188,
+    188
+   ],
+   "bsa_before_spatial": [
+    true,
+    true
+   ],
+   "esa_then_boa": [
+    true,
+    true
+   ],
+   "audio_tower_tokens": [
+    2,
+    188,
+    64
+   ]
+  },
+  "forward_backward": {
+   "layout": "single unpadded example",
+   "loss": 12.482074737548828,
+   "logits": [
+    1,
+    948,
+    262400
+   ],
+   "hook_calls": 1,
+   "trainable_tensors": 88,
+   "tensors_with_finite_nonzero_grad": 42,
+   "tensors_with_nan_grad": 0,
+   "grad_only_on_trainable": true,
+   "frozen_tensors_with_grad": [],
+   "projector_grad": true,
+   "lora_modules": 42,
+   "lora_B_with_grad": 38,
+   "lora_A_zero_grad_expected_at_init": 42,
+   "lora_B_without_grad": [
+    "layers.4.self_attn.k_proj.lora_B.default.weight",
+    "layers.4.self_attn.v_proj.lora_B.default.weight",
+    "layers.5.self_attn.k_proj.lora_B.default.weight",
+    "layers.5.self_attn.v_proj.lora_B.default.weight"
+   ],
+   "kv_shared_layers": [
+    4,
+    5
+   ],
+   "trainable_params": 69760,
+   "frozen_params": 42476312,
+   "audio_tower_frozen": true,
+   "embed_audio_frozen": true,
+   "note": "LoRA B is zero-initialised, so LoRA A receives zero gradient at step 0 by construction (standard LoRA)"
+  },
+  "padded_batch_backward": {
+   "right": {
+    "loss": 12.480108261108398,
+    "finite_logits": true,
+    "tensors_with_finite_nonzero_grad": 42,
+    "tensors_with_nan_grad": 0
+   },
+   "left": {
+    "loss": 12.480108261108398,
+    "finite_logits": true,
+    "tensors_with_finite_nonzero_grad": 0,
+    "tensors_with_nan_grad": 80
+   },
+   "conclusion": "train with batch 1 (paper) or RIGHT padding; LEFT-padded batches give NaN gradients in transformers 4.55 Gemma3n (generation-only left padding is fine)"
+  },
+  "label_mask": {
+   "hf_loss": 12.480108261108398,
+   "manual_answer_ce": 12.480109214782715,
+   "equal": true,
+   "answer_tokens": 182,
+   "loss_unchanged_when_prompt_labels_masked": true,
+   "loss_changes_with_answer_label": true
+  },
+  "spatial_path": {
+   "max_answer_logit_change_other_scene": 0.6862832307815552,
+   "max_answer_logit_change_no_scatter": 0.6950666904449463,
+   "spatial_tokens_influence_answer": true
+  },
+  "masks": {
+   "causal_spatial_hidden_change_when_audio_changes": 0.0,
+   "audio_hidden_change_when_audio_changes": 2.7869889736175537,
+   "causal_ok": true,
+   "left_padding_max_logit_diff": 0.00016795843839645386,
+   "left_padding_max_logit_diff_with_position_ids": 1.3418495655059814e-05,
+   "left_padding_ok": true,
+   "attention": "Gemma3n causal (full) + sliding-window causal masks from the library"
+  }
+ },
+ "dry_runs": {
+  "train": "gemma/tiny-dryrun/train.jsonl (5 optimizer steps, one per curriculum stage, real PhaseCoder tokens + real mono, byte stand-in tokenizer, CPU)",
+  "eval": "gemma/tiny-dryrun/eval-{baseline,sft}-test-limit2.jsonl (cached greedy generate, spatial scatter on the prompt pass only)"
+ },
+ "library_notes": [
+  "transformers 4.55.0 Gemma3nModel.get_placeholder_mask lacks default arguments, so every audio input raises TypeError; fixed in-process (defaults None, no numerical change)",
+  "left-padded batches give NaN gradients (fully masked pad query rows); train with batch 1 (paper) or right padding",
+  "timm is not installed: the vision tower is stubbed (images are not used by the paper)",
+  "KV-shared Gemma 3n layers do not use their own k/v projections: LoRA on those (30 modules in E4B) never trains"
+ ],
+ "resource_estimate": {
+  "E4B": {
+   "param_counts": {
+    "text_total": 6866696688,
+    "per_layer_embeddings": 2348810240,
+    "token_embeddings": 537395200,
+    "text_core": 3980491248,
+    "audio_tower": 681348640,
+    "embed_audio": 3345408,
+    "embed_vision": 4460544,
+    "lm_head_tied": true,
+    "lora_r8_params": 19210240,
+    "projector_params": 4722688,
+    "vision_tower": "stubbed (timm missing); MobileNet-V5 ~0.3B per Google (not counted)"
+   },
+   "vram_GiB_estimate": {
+    "weights_bf16_all_on_gpu": 14.06,
+    "train_total_bf16_all_on_gpu": 15.81,
+    "weights_bf16_ple_on_cpu": 9.68,
+    "train_total_bf16_ple_on_cpu": 11.44,
+    "weights_4bit_ple_on_cpu": 4.12,
+    "train_total_4bit_ple_on_cpu": 5.88
+   },
+   "fit": {
+    "bf16_all_on_gpu": "does NOT fit 16 GB",
+    "bf16_ple_on_cpu": "fits only EXCLUSIVE (<=15.47 GiB)",
+    "4bit_ple_on_cpu": "fits L (<=11 GiB)"
+   },
+   "ms_per_token_estimate": 0.945,
+   "train_gpu_hours_estimate": {
+    "our_reduced_plan": 5.1,
+    "paper_full": 27.7
+   },
+   "eval_gpu_hours_estimate_4x2048": 2.8,
+   "download_GB": 15.74
+  },
+  "E2B": {
+   "param_counts": {
+    "text_total": 4456156768,
+    "per_layer_embeddings": 2013265920,
+    "token_embeddings": 537395200,
+    "text_core": 1905495648,
+    "audio_tower": 681348640,
+    "embed_audio": 3345408,
+    "embed_vision": 4460544,
+    "lm_head_tied": true,
+    "lora_r8_params": 10567680,
+    "projector_params": 4722688,
+    "vision_tower": "stubbed (timm missing); MobileNet-V5 ~0.3B per Google (not counted)"
+   },
+   "vram_GiB_estimate": {
+    "weights_bf16_all_on_gpu": 9.57,
+    "train_total_bf16_all_on_gpu": 11.19,
+    "weights_bf16_ple_on_cpu": 5.82,
+    "train_total_bf16_ple_on_cpu": 7.44,
+    "weights_4bit_ple_on_cpu": 3.16,
+    "train_total_4bit_ple_on_cpu": 4.78
+   },
+   "fit": {
+    "bf16_all_on_gpu": "fits only EXCLUSIVE (<=15.47 GiB)",
+    "bf16_ple_on_cpu": "fits L (<=11 GiB)",
+    "4bit_ple_on_cpu": "fits L (<=11 GiB)"
+   },
+   "ms_per_token_estimate": 0.453,
+   "train_gpu_hours_estimate": {
+    "our_reduced_plan": 2.5,
+    "paper_full": 13.3
+   },
+   "eval_gpu_hours_estimate_4x2048": 1.4,
+   "download_GB": 10.9
+  },
+  "disk_today": "free 18-19 GB and falling ~3.6 GB/h (RECOVER-16 probe): neither checkpoint can be downloaded today without the user freeing space",
+  "honest_summary": "paper-faithful E4B in bf16 does NOT fit the 11 GiB L lease (~12-13 GiB even with per-layer embeddings on CPU); it needs the EXCLUSIVE lease or 4-bit quantisation (a deviation, bitsandbytes not installed); E2B with PLE on CPU fits the L lease but is not the paper's model; download needs >= 16 GB (E4B) / 11 GB (E2B) of free disk"
+ },
+ "what_is_needed": [
+  "user accepts the Gemma licence on Hugging Face (google/gemma-3n-E4B-it)",
+  ">= 40 GB free disk for the 15.7 GB download plus the 20 GB floor",
+  "EXCLUSIVE GPU lease (bf16 E4B ~11.4 GiB with PLE on CPU) or an approved 4-bit deviation; ~5 GPU-h at our reduced plan, ~28 GPU-h at the paper scale"
+ ]
+}
