@@ -2161,3 +2161,33 @@ GPU: EXCLUSIVE lease, first pair per step (10:14 default, 10:27:59 patch after t
    necessary cause. Feature extraction, precision (bf16 as the card), postprocessing, scorer and AMI/NOTSOFAR-1 SC inputs are
    excluded by existing evidence; GPU architecture is not separable on one GPU.
 5. Strict: nothing changed or run. Decision basis reported to the coordinator (record field strict_decision_basis).
+
+## Outcome 2026-12-02 11:05 KST: LS-EEND residual-gap analysis (registration 10:15): no officially grounded difference found; status unchanged
+Record: evidence/inputs/lseend-gap-20261202.json (13 hypotheses: evidence, test, effect on DER, verdict); outputs
+.artifacts/outputs/lseend-gap-20261202/ (pcm/, extent/, features/, decomp/, D1-sox1441/, D2-pipe-control/, tools/, downloads/, logs/;
+148 MB); scripts recipes/lseend_gap_20261202.py, recipes/lseend_gap_20261202{,_d2}.sh, recipes/lseend_gap_20261202_record.py.
+Timing note: the registration block was appended at 10:13 (heading says 10:15); the diagnostic driver started at 10:14:42, after the
+append. After the coordinator's RAM limit (10:18, <= 2 LS-EEND processes) the two D2 processes were stopped at 10:19 (partial dirs
+kept as D2-pipe-control/aborted-1019-run-*-S5) and D2 was re-run one process at a time after D1 (10:33-11:02); 0 failed jobs.
+Diagnostics (S = 5, installation A, metrics.py 10 ms; never replacing a result; paper eval 20.76 / dev 20.97):
+- D2 pipe control (our PCM, float32 pipe reader): eval 20.9920 / dev 21.4521 (oracle SAD 17.305 / 17.836). Reader effect vs the
+  paper-faithful run (float64 file reader): -0.0006 / +0.0009; 18 / 20 changed decisions of 1.63 M / 1.74 M, max |logit diff|
+  0.013 / 0.029 (a CPU proxy for small numerical differences such as GPU arithmetic).
+- D1 SoX 14.4.1 (other code family; no official source names a version): eval 21.0645 / dev 21.4287 (oracle 17.351 / 17.813).
+  SoX-version effect D1 - D2: +0.073 / -0.023 (949 / 708 changed decisions). It moves eval away from the paper and closes neither gap.
+Other hypotheses (no inference): SoX 14.4.2 release build = our PCM 34/34 (Ubuntu git20190427 = 14.4.2 release + non-numeric
+patches); Kaldi s5c chain = our PCM 34/34 full meetings; default rate settings in every lineage command; sources 34/34 Mix-Headset
+16 kHz mono PCM_16; reco2dur = 8 kHz length 34/34, a Kaldi 6-digit reco2dur would move one 100 ms frame in EN2002d, reference speech
+outside the extent 0.05 s / 0 s; RTTM times on the 10 ms grid (2 of 16,157 lines have 3 decimals); librosa 0.10.2.post1 gives
+features bit-identical to 0.9.2 on 34/34; BUT only_words RTTMs never modified since 2020-12-23 (full history); pyannote.core 5.0.0 /
+metrics 3.2.1 were the latest releases from 2022 until 2025-02, i.e. what an unpinned install before arXiv v1 gets; ami.ckpt
+tensors match every model hyper-parameter of paper Sec. IV-B (FF 1024/2048, kernel 16, look-ahead 19, retention decay 0 = gamma 1).
+Where the gap lives: 71 s (eval) / 152 s (dev) of scored error. The four SoX draws give eval sd 0.063 (paper 4.9 sd below their
+mean) and dev sd 0.385 (2.0 sd), the dev spread coming from ES2011d (0.90 pooled points). Raw minus oracle SAD is 3.69 / 3.61 here vs
+4.10 / 4.23 in the paper, while the oracle-SAD gap (+0.65 / +1.10) exceeds the raw gap, so the excess lies in speaker assignment
+(confusion/overlap), not in speech detection (oracle rows use the local line-61 patch). IB4002 alone is 16.2 % of the dev error
+(DER 70.3 %, one head carries all speakers, identical for every input and S; audio/reference alignment peaks at lag 0).
+Conclusion: no new officially grounded error, so no fix is registered and no paper-faithful result is re-run. The residual remains
+attributed to undisclosed or unknowable items (the authors' 8 kHz files: SoX version family and dither draw; Table VII checkpoint
+identity; the max_speakers conflict; GPU arithmetic). Status unchanged: C IMPLEMENTATION COMPLETE, B PAPER-FAITHFUL (eval +0.233 /
+dev +0.481), A STRICT MISMATCH; master_evaluation.csv, verdict code and frozen files untouched; no GPU used.

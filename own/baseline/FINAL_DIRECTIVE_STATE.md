@@ -90,3 +90,8 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   all READY bindings and forces re-audits of the 4 READY models (forbidden by this directive); (2) even if admitted, at most
   4/8 in-scope conditions pass and Nemotron cannot become READY (AMI SDM 1.04/0.64/0.32 DER fail on any route).
   Nemotron stays PAPER-FAITHFUL + IMPLEMENTATION COMPLETE; Strict not READY.
+- 11:03 LSE finished (CPU only, 148 MB): no officially grounded error found; no fix registered; paper-faithful result unchanged
+  (eval 20.993 / dev 21.451). Diagnostics (registered, replace nothing): D2 pipe float32 reader 20.992 / 21.452; D1 SoX 14.4.1
+  21.065 / 21.429. SoX 14.4.2 source build, Kaldi s5c chain, inputs, boundaries, 10 ms grid, librosa 0.10.2, reference history,
+  scorer versions and checkpoint hyper-parameters all checked equal. Excess is in speaker assignment; IB4002 = 16 % of dev error.
+  Status unchanged: C yes, B yes, A MISMATCH.
