@@ -275,7 +275,7 @@
 | PhaseCoder 1.5M | 저자 checkpoint 미공개, 독립 재학습은 위치를 배우지 못함 | 저자 checkpoint, 또는 논문 일정(약 70만 step, 이 GPU에서 약 28 GPU-h) |
 | PhaseCoder Gemma LLM | BLOCKED | Gemma licence 수락(사용자), projector·LoRA·QA 평가셋 공개, 논문 규모 학습에는 80 GB급 GPU |
 | PhaseCoder Strict | BLOCKED | 평가 목록, speech-frame 규칙(미공개) |
-| SPATEX fixed-4 | 저자 97.pt 미공개, 축소 재학습 재현 안 됨 | 97.pt, 또는 논문 규모 학습(약 225 GPU-h, 메모리 문제는 해결됨) |
+| SPATEX fixed-4 | 저자 97.pt 미공개, 축소 재학습 재현 안 됨 | 97.pt, 또는 논문 규모 학습(약 225 GPU-h, 메모리 문제는 해결됨). 재학습 평가는 설치 A만 돌렸고 독립 재채점이 없습니다(디스크 하한 도달로 추가 쓰기 중단) |
 | SPATEX Strict | READY 아님 | 미등록 지표 허용오차에 대한 사용자 결정 |
 | Nemotron Strict | READY 아님 | 24 GB 이상 GPU, 또는 판정 코드 변경 승인(권장하지 않음, 최대 4/8) |
 | LS-EEND | MISMATCH | 저자 정보(8 kHz 파일, dither, max_speakers, Table VII checkpoint) |
