@@ -1,0 +1,355 @@
+{
+ "status": "PRELIMINARY (training running; this file is replaced by recipes/spatex_fixed4_collect_20261202.py after the evaluation)",
+ "label": "INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint",
+ "registration": [
+  "PROTOCOL.md Registered 2026-12-02 10:19 KST",
+  "Amendment 10:52 (leases)",
+  "Amendment 11:11 (epoch length)",
+  "Amendment 11:13 (2 epochs)"
+ ],
+ "oom_analysis": {
+  "official_micro_batch_1": {
+   "status": "OOM",
+   "oom_message": "CUDA out of memory. Tried to allocate 128.00 MiB. GPU 0 has a total capacity of 15.47 GiB of which 114.12 MiB is free. Including non-PyTorch memory, this process has 15.29 GiB memory in use. Of the allocated memory 14.48 GiB is allocated by PyTorch, and 498.72 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segm",
+   "peak_allocated_MiB": 14887.28076171875,
+   "per_block": [
+    {
+     "block": 0,
+     "retained_MiB": 2762.03564453125,
+     "transient_peak_above_in_MiB": 3063.1083984375
+    },
+    {
+     "block": 1,
+     "retained_MiB": 2762.05712890625,
+     "transient_peak_above_in_MiB": 3063.1298828125
+    },
+    {
+     "block": 2,
+     "retained_MiB": 2762.05712890625,
+     "transient_peak_above_in_MiB": 3063.1298828125
+    },
+    {
+     "block": 3,
+     "retained_MiB": 2762.05712890625,
+     "transient_peak_above_in_MiB": 3063.1298828125
+    }
+   ],
+   "attention_shapes": {
+    "block0.intra_att": {
+     "input": [
+      1040,
+      126,
+      64
+     ],
+     "output": [
+      1040,
+      126,
+      64
+     ]
+    },
+    "block0.inter_att": {
+     "input": [
+      1032,
+      127,
+      64
+     ],
+     "output": [
+      1032,
+      127,
+      64
+     ]
+    }
+   },
+   "live_at_oom_by_source_line_MiB": [
+    {
+     "line": "src/training/network_DeFTAN2.py:375",
+     "MiB": 3061.7,
+     "n_tensors": 281
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:537",
+     "MiB": 1729.6,
+     "n_tensors": 99
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:504",
+     "MiB": 1260.0,
+     "n_tensors": 5
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:506",
+     "MiB": 950.1,
+     "n_tensors": 10
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:412",
+     "MiB": 659.1,
+     "n_tensors": 58
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:538",
+     "MiB": 648.2,
+     "n_tensors": 27
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:503",
+     "MiB": 640.0,
+     "n_tensors": 10
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:536",
+     "MiB": 576.1,
+     "n_tensors": 36
+    },
+    {
+     "line": "src/training/array_agnostic_blocks.py:185",
+     "MiB": 554.3,
+     "n_tensors": 50
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:488",
+     "MiB": 512.0,
+     "n_tensors": 8
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:463",
+     "MiB": 496.4,
+     "n_tensors": 31
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:692",
+     "MiB": 327.5,
+     "n_tensors": 20
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:493",
+     "MiB": 320.0,
+     "n_tensors": 8
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:508",
+     "MiB": 319.9,
+     "n_tensors": 5
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:505",
+     "MiB": 314.9,
+     "n_tensors": 5
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:401",
+     "MiB": 314.1,
+     "n_tensors": 28
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:496",
+     "MiB": 256.0,
+     "n_tensors": 4
+    },
+    {
+     "line": "src/training/array_agnostic_blocks.py:175",
+     "MiB": 246.2,
+     "n_tensors": 30
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:468",
+     "MiB": 224.4,
+     "n_tensors": 21
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:466",
+     "MiB": 224.3,
+     "n_tensors": 21
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:464",
+     "MiB": 160.3,
+     "n_tensors": 20
+    },
+    {
+     "line": "src/training/network_TACDeFTAN2.py:374",
+     "MiB": 132.5,
+     "n_tensors": 5
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:481",
+     "MiB": 128.0,
+     "n_tensors": 1
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:491",
+     "MiB": 128.0,
+     "n_tensors": 4
+    },
+    {
+     "line": "src/training/network_DeFTAN2.py:645",
+     "MiB": 81.9,
+     "n_tensors": 5
+    }
+   ],
+   "n_params": 4567660
+  }
+ },
+ "overlay_memory": {
+  "ckpt_mb1": {
+   "mode": "ckpt",
+   "micro_batch": 1,
+   "status": "ok",
+   "peak_allocated_MiB": 4833.77294921875,
+   "peak_reserved_MiB": 5358.0
+  },
+  "ckpt_mb2": {
+   "mode": "ckpt",
+   "micro_batch": 2,
+   "status": "ok",
+   "peak_allocated_MiB": 9620.8037109375,
+   "peak_reserved_MiB": 10374.0
+  },
+  "ckpt_mb4": {
+   "mode": "ckpt",
+   "micro_batch": 4,
+   "status": "OOM",
+   "peak_allocated_MiB": 9440.4072265625,
+   "peak_reserved_MiB": 11216.0
+  },
+  "eval_nograd_b8": {
+   "mode": "official",
+   "micro_batch": 8,
+   "status": "ok",
+   "peak_allocated_MiB": 8500.650390625,
+   "peak_reserved_MiB": 10008.0
+  },
+  "eval_nograd_b4": {
+   "mode": "official",
+   "micro_batch": 4,
+   "status": "ok",
+   "peak_allocated_MiB": 4268.0693359375,
+   "peak_reserved_MiB": 5034.0
+  }
+ },
+ "equivalence": {
+  "gpu_fp32_mb1_4000": {
+   "precision": "fp32",
+   "device": "cuda:0",
+   "samples": 4000,
+   "loss": {
+    "official_1": 0.3906581699848175,
+    "official_2": 0.3906581699848175,
+    "overlay": 0.3906581699848175,
+    "abs_overlay_minus_official_1": 0.0,
+    "abs_official_2_minus_1": 0.0
+   },
+   "output_max_abs": {
+    "overlay_vs_official_1": 0.0,
+    "official_2_vs_1": 0.0,
+    "overlay_bitwise_equal_official_1": true
+   },
+   "grads": {
+    "overlay_vs_official_1": {
+     "n_params_tensors": 737,
+     "n_bitwise_equal": 708,
+     "max_abs_diff": 7.450580596923828e-09,
+     "max_per_tensor_rel_l2": 3.426644104113397e-07,
+     "global_rel_l2": 2.1879339160327974e-08
+    },
+    "official_2_vs_1": {
+     "n_params_tensors": 737,
+     "n_bitwise_equal": 708,
+     "max_abs_diff": 7.450580596923828e-09,
+     "max_per_tensor_rel_l2": 3.5902912054720826e-07,
+     "global_rel_l2": 2.2106638329045067e-08
+    }
+   },
+   "peak_allocated_MiB": {
+    "official_1": 8330.91357421875,
+    "official_2": 8346.33837890625,
+    "overlay": 2183.31982421875
+   },
+   "files_unchanged_after": true
+  },
+  "gpu_amp_mb1_4000": {
+   "precision": "amp",
+   "device": "cuda:0",
+   "samples": 4000,
+   "loss": {
+    "official_1": 0.392833411693573,
+    "official_2": 0.392833411693573,
+    "overlay": 0.392833411693573,
+    "abs_overlay_minus_official_1": 0.0,
+    "abs_official_2_minus_1": 0.0
+   },
+   "output_max_abs": {
+    "overlay_vs_official_1": 0.0,
+    "official_2_vs_1": 0.0,
+    "overlay_bitwise_equal_official_1": true
+   },
+   "grads": {
+    "overlay_vs_official_1": {
+     "n_params_tensors": 737,
+     "n_bitwise_equal": 737,
+     "max_abs_diff": 0.0,
+     "max_per_tensor_rel_l2": 0.0,
+     "global_rel_l2": 0.0
+    },
+    "official_2_vs_1": {
+     "n_params_tensors": 737,
+     "n_bitwise_equal": 737,
+     "max_abs_diff": 0.0,
+     "max_per_tensor_rel_l2": 0.0,
+     "global_rel_l2": 0.0
+    }
+   },
+   "peak_allocated_MiB": {
+    "official_1": 5039.72509765625,
+    "official_2": 5055.263671875,
+    "overlay": 1373.02197265625
+   },
+   "files_unchanged_after": true
+  },
+  "cpu_fp32_mb1_2000": {
+   "precision": "fp32",
+   "device": "cpu",
+   "samples": 2000,
+   "loss": {
+    "official_1": 0.27131807804107666,
+    "official_2": 0.27131807804107666,
+    "overlay": 0.27131807804107666,
+    "abs_overlay_minus_official_1": 0.0,
+    "abs_official_2_minus_1": 0.0
+   },
+   "output_max_abs": {
+    "overlay_vs_official_1": 0.0,
+    "official_2_vs_1": 0.0,
+    "overlay_bitwise_equal_official_1": true
+   },
+   "grads": {
+    "overlay_vs_official_1": {
+     "n_params_tensors": 737,
+     "n_bitwise_equal": 737,
+     "max_abs_diff": 0.0,
+     "max_per_tensor_rel_l2": 0.0,
+     "global_rel_l2": 0.0
+    },
+    "official_2_vs_1": {
+     "n_params_tensors": 737,
+     "n_bitwise_equal": 737,
+     "max_abs_diff": 0.0,
+     "max_per_tensor_rel_l2": 0.0,
+     "global_rel_l2": 0.0
+    }
+   },
+   "peak_allocated_MiB": {
+    "official_1": null,
+    "official_2": null,
+    "overlay": null
+   },
+   "files_unchanged_after": true
+  }
+ },
+ "commands": {
+  "memprofile": "cd .artifacts/src/spatex && flock large-gpu.lock flock dicow-second-gpu.lock env TORIO_USE_FFMPEG_VERSION=5 taskset -c 12-15 env/spatex-train-gpu/bin/python -I tools/spatex_fixed4_compat/memprofile.py --mode official --micro_batch 1 --out .../memprofile/official_mb1.json --history <scratch>",
+  "equivalence": "env/spatex-train-gpu/bin/python -I tools/spatex_fixed4_compat/equivalence.py --precision fp32|amp --fraction 0.711 --out .../equivalence/gpu_<p>_mb1_4000.json ; --device cpu --samples 2000 for the CPU check",
+  "training": "SPATEX_RETRAIN_EPOCHS=2 setsid nohup bash recipes/spatex_fixed4_retrain_20261202.sh >> .artifacts/outputs/spatex-fixed4-retrain-20261202/run/driver.log 2>&1 < /dev/null &",
+  "evaluation_prepared": "setsid nohup bash recipes/spatex_fixed4_eval_20261202.sh >> .artifacts/outputs/spatex-fixed4-retrain-20261202/eval/eval.log 2>&1 < /dev/null & ; then python3 recipes/spatex_fixed4_collect_20261202.py"
+ }
+}

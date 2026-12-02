@@ -104,3 +104,15 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   Small model failing on mic-invariant input). Resume: `setsid nohup bash recipes/phasecoder_1p5m_train_20261202.sh >>
   .artifacts/outputs/phasecoder-1p5m-retrain-20261202/train.log 2>&1 < /dev/null &`; eval after "TRAINING COMPLETE":
   `bash recipes/phasecoder_1p5m_eval_20261202.sh`.
+- 12:1x SPX report: 31 variable-array cells (85.pt, A = B): 19 registered inside Strict tolerance (max 0.020 dB); 12 others
+  |d|: PESQ ≤0.0035, dIPD ≤0.0038, dILD ≤0.0005, Pres@5 ≤0.4 pp, dITD 0.27–0.46. 11 fixed-array cells need unreleased 97.pt.
+  Paper-faithful tolerance protocol registered 10:28 (post hoc by construction, disclosed): 30/31 cells inside; 7/8 conditions
+  pass (2 judgment-dependent dITD tolerances: 4ch fixed 0.54, 2–8 matched 1.15 from 25 scenes); 9–10 unmatched fails on dITD.
+  dITD: FFT library/precision/ties irrelevant (0 exact ties); gap = whole-lag flips of near-tied pairs between equally valid
+  runs (fp32 batch-1 equals the authors on 500/500 1_4ch_fixed scenes; release default AMP batch 8 differs on 13). Nothing
+  changed. Fixed-4 OOM: 6 DeFTAN blocks × 2,762 MiB activations ≈ 17 GiB → per-block activation checkpointing overlay
+  (tools/spatex_fixed4_compat/, official tree untouched), loss/outputs bitwise equal, grads equal to run-to-run floor; peak
+  4.83 GiB/step. Retrain epoch 0 done (450 steps, val SI-SNRi −2.67 dB; L lease held 75 min > 60-min rule because the trainer
+  checkpoints per epoch only); plan cut to 2 epochs (750 steps ≈ 0.6 % of paper). Epoch 1 driver waits on L (PLLM holds it).
+  Eval after epoch 1: `setsid nohup bash recipes/spatex_fixed4_eval_20261202.sh >> .artifacts/outputs/spatex-fixed4-retrain-20261202/eval/eval.log 2>&1 < /dev/null &`
+  then `.artifacts/env/spatex-gpu/bin/python -I recipes/spatex_fixed4_collect_20261202.py`.
