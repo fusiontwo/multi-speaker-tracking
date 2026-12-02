@@ -2191,3 +2191,60 @@ Conclusion: no new officially grounded error, so no fix is registered and no pap
 attributed to undisclosed or unknowable items (the authors' 8 kHz files: SoX version family and dither draw; Table VII checkpoint
 identity; the max_speakers conflict; GPU arithmetic). Status unchanged: C IMPLEMENTATION COMPLETE, B PAPER-FAITHFUL (eval +0.233 /
 dev +0.481), A STRICT MISMATCH; master_evaluation.csv, verdict code and frozen files untouched; no GPU used.
+
+## Amendment 2026-12-02 11:11 KST to "Registered 2026-12-02 10:19 KST: SPATEX fixed-4 INDEPENDENT RETRAIN" (segment length only; no validation value known yet)
+Measured after the start: while an S-lease job shares the GPU (my dITD check 10:58-11:08, then PhaseCoder 1.5M training from
+11:08), the trainer runs at ~0.8 micro-batches/s instead of 1.27, so epoch 0 (3,600 scenes, running since 10:49:55, no
+checkpoint yet) will take ~70 min instead of ~53 min. Epoch 0 is left to finish unchanged (stopping it would discard 20 min of
+GPU work; the official trainer checkpoints only at epoch end); the overrun is disclosed. To keep later segments <= 60 min under
+sharing, epochs 1 and 2 use --n_train_items 2399 (2,400 scenes = 300 optimizer steps each). Total planned: 3,600 + 2 x 2,400 =
+8,400 scenes, 1,050 optimizer steps (0.85 % of the release's 123,750). This is a resource decision fixed before any validation
+number exists; epoch count (3), selection rule, data stream (per (seed, epoch, index)) and everything else are unchanged.
+Implementation: the driver now takes the per-epoch item count from items_for() and can wait for a running trainer pid
+(SPATEX_WAIT_PID); the old driver shell is stopped (its trainer keeps running) and the new driver resumes from epoch 1 after
+0.pt exists.
+
+## Outcome 2026-12-02 11:12 KST: SPATEX PAPER-FAITHFUL tolerance protocol applied (registration 10:28; record evidence/inputs/spatex-paperfaithful-tolerance-20261202.json)
+Command: python3 -I recipes/spatex_paperfaithful_20261202.py (reads research_baseline/paper_faithful/spatex_official_20261202.csv,
+the installation-A per-scene exports and the dITD second execution; no inference). 31 variable-array cells (85.pt), A = B:
+- (a) 19 cells with a registered tolerance: all inside in A and B (unchanged facts; largest |diff| 0.0200 dB, 2-8 unmatched SI-SNRi).
+- (b) PESQ 3.4116 / 3.6465 (paper 3.41 / 3.65, |d| 0.0016 / 0.0035, T 0.10); dIPD 0.6162 / 0.6145 / 0.6078 (0.614 / 0.615 / 0.604,
+  |d| 0.0022 / 0.0005 / 0.0038, T 0.010); dILD 0.1651 / 0.2035 (0.165 / 0.203, |d| 0.0001 / 0.0005, T 0.010); Pres@5 90.8 / 96.9
+  (90.4 / 97.0, |d| 0.4 / 0.1 pp, T 1.0): all PF-INSIDE.
+- (c) dITD: 4ch fixed 5.2917 vs 5.00, |d| 0.2917, T = 3 sd(D)/sqrt(500) = 0.544 from the GPU fp32 batch-1 execution of all 500
+  scenes (D non-zero on 13 scenes): PF-INSIDE, JUDGMENT-DEPENDENT. 2-8 matched 6.2685 vs 6.00, |d| 0.2685, T = 1.146 (estimated
+  from 25-scene CPU samples; the GPU leg reached 290/500 scenes in its 10-min S-lease window, where it gives 0.926): PF-INSIDE,
+  JUDGMENT-DEPENDENT. 9-10 unmatched 7.3542 vs 6.89, |d| 0.4642, T = 0.166 (estimated from 25-scene CPU samples of 9ch_unmatch and
+  10ch_unmatch; GPU leg not reached): PF-OUTSIDE.
+Result: 30/31 cells PF-INSIDE; conditions PAPER-FAITHFUL PASS: 4ch fixed (dITD judgment-dependent), 2-8 matched (dITD
+judgment-dependent, sample-estimated tolerance), 2-8 unmatched, 9-10 matched, cue error 5/10/15 deg; 9-10 unmatched PAPER-FAITHFUL
+NOT PASS (dITD only). The 11 fixed-array cells (Table 3 fixed-4 row, Figure 2 fixed-array curve) are not judged: they need the
+unreleased authors' fixed-4 checkpoint. Strict: unchanged, nothing becomes Strict PASS; master_evaluation.csv, registers, approved
+scope, verdict code, freeze files untouched. Earlier audit findings (audit/reaudit-spatex/VERDICT.json): SPX-M3 resolved (released
+WAVs), SPX-M4 resolved for this track (paper_faithful/post_hoc_decisions_20261202.json; frozen Strict register unchanged), SPX-M1
+partly resolved (eval_doa_preservation registered before the released-data runs; still post hoc w.r.t. CE1; Strict adoption open),
+SPX-M2 unchanged for Strict by user decision (addressed only by this separate protocol); SPX-m3 confirmed and explained (dITD block).
+
+## Outcome 2026-12-02 11:12 KST: SPATEX dITD gap analysis (record evidence/inputs/spatex-ditd-20261202.json)
+Tools: tools/spatex_ditd/ditd_diag.py (per-pair GCC-PHAT detail, official model/loader/metric), ditd_summary.py,
+recipes/spatex_ditd_20261202_evidence.py; GPU only in one S-lease window 10:58:33-11:08:33 (cap 2.5 GiB, peak 1.19 GiB).
+- Metric implementation: on fixed waveforms (CPU fp32 outputs of 7 x 25 scenes + released targets, 4,856 pairs x 2 sides) numpy
+  f64/f32, scipy f64 and torch CPU f32 give the official lag on every pair (0 changes); cuFFT vs CPU on the same tensors: 0 of
+  6,000 (1_4ch_fixed, 500 scenes) and 0 of 7,798 (3_var_match partial). Exact ties at the maximum: 0 everywhere, so the argmax tie
+  rule (first maximum in torch 2.4.1/2.8 and numpy, documented) never acts. No interpolation in code or paper ("125-us lag grid");
+  fs 8000 and +-8 lags hard-coded; metric code identical between the authors' archive commit 9f9f2b5 and 9d0cd2d5; aggregation
+  (pairs -> scene -> subset) reproduces both our table and the authors' printed 5.00 / 6.00 from per-scene values.
+- Execution numerics are the whole gap: on 1_4ch_fixed the GPU fp32 batch-1 execution of the released scenes equals the authors'
+  per-scene dITD on 500/500 (mean 5.0000004 = paper 5.00), and so did CUDA AMP batch 2 and CPU fp32 batch 8 on the CE1 scenes
+  (2026-11-28 records); the release-default CUDA AMP batch 8 differs on exactly 13 scenes, each by whole lag quanta (+0.2917).
+  On 3_var_match the authors are closer to AMP batch 8 (278/290 of the first 290 scenes equal) than to fp32 batch 1 (249/290).
+  Over the three subsets with author per-scene data our values are higher in 19 and lower in 15 differing scenes.
+- Conclusion: no data, code, FFT, tie-breaking, interpolation, sampling-rate or aggregation difference; no difference of the
+  official code or environment that could be fixed. Nothing was changed; the release-default batch 8 AMP result stays (batch 2 or
+  fp32 is NOT adopted for 1_4ch_fixed, that would be choosing a setting by its agreement with the paper).
+
+## Amendment 2026-12-02 11:13 KST to "Registered 2026-12-02 10:19 KST: SPATEX fixed-4 INDEPENDENT RETRAIN" (epoch count; no validation value known yet)
+With GPU sharing, epoch 0 alone holds the L lease ~77 min (ends ~12:07); three epochs plus evaluation would hold GPU leases ~4.3 h,
+well over this stream's ~3 h budget, and the PhaseCoder LLM stream has L priority from ~13:00. The run is therefore fixed now at
+2 epochs (0: 3,600 scenes; 1: 2,400 scenes) = 6,000 scenes, 750 optimizer steps (0.61 % of the release's 123,750). Decided on
+lease time only, before any validation number exists; selection rule unchanged (best of the 2 validation SI-SNRi values).

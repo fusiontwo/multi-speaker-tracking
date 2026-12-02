@@ -95,3 +95,12 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   21.065 / 21.429. SoX 14.4.2 source build, Kaldi s5c chain, inputs, boundaries, 10 ms grid, librosa 0.10.2, reference history,
   scorer versions and checkpoint hyper-parameters all checked equal. Excess is in speaker assignment; IB4002 = 16 % of dev error.
   Status unchanged: C yes, B yes, A MISMATCH.
+- 11:2x P15 training running (driver recipes/phasecoder_1p5m_train_20261202.sh, S lease, peak 1.42 GiB, ~6.8 steps/s at
+  batch 512 next to SPATEX on L). Registered 10:25 (PROTOCOL ~2001): 99k Stage-1 steps on ~25k generated rooms, Stage 2 4,433
+  steps with ESC-50 distractors (Freesound-derived; substitute for the paper's Freesound subset), checkpoint rule fixed in
+  advance, Stage-1 cutoff 17:15. 6M wiring check: training-side model = official eval_step bitwise (pristine release).
+  FINDING: working copy src/phasecoder has a local edit (jnp.tile vs release jnp.repeat) that changes posteriors up to 0.67;
+  all evaluations use the pristine 7db2e47c tree. Synthetic val at 6k steps: azimuth still at chance (paper also reports the
+  Small model failing on mic-invariant input). Resume: `setsid nohup bash recipes/phasecoder_1p5m_train_20261202.sh >>
+  .artifacts/outputs/phasecoder-1p5m-retrain-20261202/train.log 2>&1 < /dev/null &`; eval after "TRAINING COMPLETE":
+  `bash recipes/phasecoder_1p5m_eval_20261202.sh`.
