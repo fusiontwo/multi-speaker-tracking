@@ -39,7 +39,7 @@ WHY_NA = {'PhaseCoder': 'encoder-only row: not part of the LLM track (encoder re
 
 
 def values(sc):
-    """12 values in COLS order from a scorer-A result of one condition/split."""
+    """12 values in COLS order from a scorer result (A or B) of one condition/split."""
     t1, t3 = sc['T1']['primary'], sc['T3']['primary']
     return [t1['mae_az_deg'], t1['mae_el_deg'], t1['mae_dist_m'], sc['T2']['accuracy_pct'],
             sc['T3']['wer']['wer_mean_pct'], sc['T3']['wer']['wer_median_pct'], t3['mae_az_deg'], t3['mae_el_deg'],
@@ -50,54 +50,97 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+COMPONENT = {
+    'sft': 'SUBSTITUTE spatial-audio LLM (NOT Gemma 3n): granite-speech-3.3-2b + frozen PhaseCoder-6M spatial tokens + projector '
+           '+ LoRA, fine-tuned (reduced-scale retrain, registered end-of-stage-5 checkpoint)',
+    'baseline': 'SUBSTITUTE LLM baseline (NOT Gemma 3n): granite-speech-3.3-2b as released, no spatial tokens, untuned',
+}
+SPLIT_NAME = {'Synthetic': 'synthetic test (test-clean speakers, held-out RIRs, 512 per task, seed 2026120203)',
+              'RSL2019': 'RSL2019 QA from the dev population (512 per task; DiCoW reference transcripts)', 'All': 'all'}
+
+
 def main():
     scores = {}
     for split in ('test', 'rsl'):
-        p = C.OUT / f'eval/score-A-{split}.json'
-        if p.exists():
-            scores[split] = json.loads(p.read_text())
+        for sc in ('A', 'B'):
+            p = C.OUT / f'eval/score-{sc}-{split}.json'
+            if p.exists():
+                scores[(sc, split)] = json.loads(p.read_text())
+    runs = {p.stem: json.loads(p.read_text()) for p in sorted((C.OUT / 'eval').glob('*-run.json'))}
     rows = []
     for (ds, row), pv in PAPER.items():
         cond = OURS_ROW.get(row)
-        sc = scores.get(SPLIT.get(ds, ''), {}).get(cond) if cond else None
-        ov = values(sc) if sc else [None] * 12
-        for col, p, o in zip(COLS, pv, ov):
-            note = ''
+        split = SPLIT.get(ds, '')
+        sa = scores.get(('A', split), {}).get(cond) if cond else None
+        sb = scores.get(('B', split), {}).get(cond) if cond else None
+        va = values(sa) if sa else [None] * 12
+        vb = values(sb) if sb else [None] * 12
+        for k, (col, p, a, b) in enumerate(zip(COLS, pv, va, vb)):
             if cond is None:
-                note = WHY_NA[row]
-            elif sc is None:
-                note = f'not evaluated ({SPLIT[ds]} split missing)'
-            rows.append(dict(dataset=ds, paper_row=row, column=col, paper_value='' if p is None else p,
-                             ours_condition=('SFT (fine-tuned substitute)' if cond == 'sft' else
-                                             'untuned substitute (baseline)' if cond == 'baseline' else ''),
-                             ours='' if o is None else round(o, 4),
-                             abs_diff='' if (o is None or p is None) else round(abs(o - p), 4),
-                             track='SUBSTITUTE LLM, reduced-scale retrain' if cond else '', note=note))
+                status, comp = 'NOT RUN: ' + WHY_NA[row], f'paper row "{row}" (not reproduced)'
+            elif sa is None:
+                status = (f'NOT RUN: {cond}:{split} evaluation missing (disk floor / not reached); command: '
+                          f'bash scripts/run_eval.sh {cond}:{split}')
+                comp = COMPONENT[cond]
+            else:
+                comp = COMPONENT[cond]
+                status = 'MEASURED (SUBSTITUTE LLM, reduced-scale retrain)'
+                if col.startswith(('T1 MAE', 'T3 MAE')):
+                    loc = sa['T1' if col.startswith('T1') else 'T3']['primary']
+                    status += f'; localization coverage {100 * loc["coverage"]:.1f} %'
+                    if a is None:
+                        status += ' - no localization output, MAE undefined'
+                if col == 'T4 Acc (%)':
+                    status += '; Task 4 accuracy = our attribution definition (the paper does not define it)'
+                if ds == 'RSL2019' and 'WER' in col:
+                    status += '; references = DiCoW v3.3 consensus transcripts (no Gemini, no TIMIT text)'
+                if col.startswith('T3 WER') or col.startswith('T4 WER'):
+                    w = sa['T3' if col.startswith('T3') else 'T4']['wer']
+                    status += f'; {w["filtered_over_3"]} of {w["n"]} outputs with WER > 3.0 filtered'
+            rows.append(dict(
+                model='PhaseCoder spatial-audio LLM', component=comp, paper_table='Table 3 (arXiv v2 tab:main-results)',
+                paper_condition=row, dataset=ds, split=SPLIT_NAME[ds], metric=col,
+                paper_value='' if p is None else p, ours_A='' if a is None else round(a, 4), ours_B='' if b is None else round(b, 4),
+                abs_diff_A='' if (a is None or p is None) else round(abs(a - p), 4),
+                rel_diff_A_percent='' if (a is None or p in (None, 0, 0.0)) else round(100 * (a - p) / p, 2),
+                track='SUBSTITUTE LLM, reduced-scale retrain' if cond else '',
+                status=status, official_checkpoint='no (Gemma 3n licence HTTP 403; projector/LoRA unreleased)' if cond else '',
+                official_dataset='no (QA sets unreleased; regenerated by the registered procedure)' if cond else '',
+                source_record=(f'.artifacts/outputs/phasecoder-llm-20261202/eval/score-A-{split}.json' if cond else
+                               '.artifacts/docs/phasecoder-v2-source.tar.gz (example_paper.tex tab:main-results)')))
     csv_path = PKG / 'research_baseline/paper_faithful/phasecoder_llm_20261202.csv'
     with open(csv_path, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
     ev = dict(
-        title='PhaseCoder spatial-audio LLM - SUBSTITUTE LLM system (not PhaseCoder\'s Gemma system), reduced-scale retrain',
+        title="PhaseCoder spatial-audio LLM - SUBSTITUTE LLM system (not PhaseCoder's Gemma system), reduced-scale retrain",
         track='SUBSTITUTE LLM, reduced-scale retrain', official_gemma_system='BLOCKED (google/gemma-3n-E4B-it HTTP 403)',
         outputs=str(C.OUT), csv=str(csv_path.relative_to(PKG)), csv_sha256=sha(csv_path), csv_rows=len(rows),
-        scores={k: v for k, v in scores.items()},
+        scores_A={s: scores[('A', s)] for s in ('test', 'rsl') if ('A', s) in scores},
+        scores_B={s: scores[('B', s)] for s in ('test', 'rsl') if ('B', s) in scores},
         independent_check={s: json.loads((C.OUT / f'eval/score-AB-{s}.json').read_text())
                            for s in ('test', 'rsl') if (C.OUT / f'eval/score-AB-{s}.json').exists()},
-        runs={p.stem: json.loads(p.read_text()) for p in sorted((C.OUT / 'eval').glob('*-run.json'))},
+        eval_runs={k: {kk: vv for kk, vv in v.items() if kk != 'single_stream'} | {'single_stream_rtf': v['single_stream']['rtf'],
+                                                                                    'single_stream_mean_sec': v['single_stream']['mean_sec']}
+                   for k, v in runs.items()},
+        eval_outputs_sha256={p.name: sha(p) for p in sorted((C.OUT / 'eval').glob('*.jsonl'))},
         training=dict(plan=json.loads((C.OUT / 'plan.json').read_text()),
-                      log_sha256=sha(C.OUT / 'logs/train.jsonl') if (C.OUT / 'logs/train.jsonl').exists() else None),
+                      log_sha256=sha(C.OUT / 'logs/train.jsonl'),
+                      events=[json.loads(l) for l in (C.OUT / 'logs/train.jsonl').read_text().splitlines()
+                              if '"event": "step"' not in l],
+                      checkpoint_sha256=sha(C.OUT / 'ckpt/resume.pt')),
         data=json.loads((C.OUT / 'data/specs-stats.json').read_text()),
         rsl=json.loads((C.OUT / 'data/rsl-transcripts.json').read_text()) if (C.OUT / 'data/rsl-transcripts.json').exists() else None,
         checks={p.name: json.loads(p.read_text()) for p in sorted((C.OUT / 'checks').glob('*.json'))},
+        cpu_vs_gpu_encoder=(C.OUT / 'checks/cpu-vs-gpu-encoder.txt').read_text(),
     )
     extra = C.OUT / 'record-extra.json'
     if extra.exists():
         ev.update(json.loads(extra.read_text()))
     out = PKG / 'evidence/inputs/phasecoder-llm-20261202.json'
     out.write_text(json.dumps(ev, indent=1))
-    print(json.dumps(dict(csv=str(csv_path), rows=len(rows), evidence=str(out))))
+    print(json.dumps(dict(csv=str(csv_path), rows=len(rows), evidence=str(out), evidence_sha256=sha(out))))
 
 
 if __name__ == '__main__':

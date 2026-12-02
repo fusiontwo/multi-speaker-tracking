@@ -2394,3 +2394,68 @@ compute for the release scale on this GPU with the overlay: ~123,000 steps (~984
 Outputs: research_baseline/paper_faithful/spatex_fixed4_20261202.csv (11 rows, track INDEPENDENT RETRAIN (reduced scale)),
 evidence/inputs/spatex-fixed4-retrain-20261202.json; commands: recipes/spatex_fixed4_retrain_20261202.sh (SPATEX_RETRAIN_EPOCHS=2),
 recipes/spatex_fixed4_eval_20261202.sh, recipes/spatex_fixed4_collect_20261202.py.
+
+## Outcome 2026-12-02 18:26 KST: PhaseCoder spatial LLM, substitute system (PLLM) - SUBSTITUTE LLM, reduced-scale retrain (registration 12:14)
+Everything below is the SUBSTITUTE system (granite-speech-3.3-2b + frozen PhaseCoder-6M spatial tokens + projector + LoRA), never
+PhaseCoder's Gemma system; track "SUBSTITUTE LLM, reduced-scale retrain"; never a Strict PASS. Official Gemma system: BLOCKED
+(google/gemma-3n-E4B-it HTTP 403 at 10:02). Record evidence/inputs/phasecoder-llm-20261202.json; table
+research_baseline/paper_faithful/phasecoder_llm_20261202.csv (132 rows = every cell of the paper's Table 3, ours only for the
+"Gemma SFT (Ours)" and "Gemma (Baseline)" rows); outputs .artifacts/outputs/phasecoder-llm-20261202/.
+- Training as registered (plan.json f93e8ab6..., no change): 2,036 optimizer steps = 16,288 example visits (paper 11,000 / 88,000),
+  three L-lease segments 13:36:17-14:31:21, 14:46:33-15:41:36, 16:00:29-16:31:09 (2.35 h lease, 2.31 h of step compute), peak
+  6.62 GiB allocated (cap 11.0). Validation loss (dev-clean, teacher forced) after stage 0-5: 7.011, 1.372, 1.091, 0.373, 0.242,
+  0.247 (reported only). Registered checkpoint = end of stage 5 (ckpt/resume.pt, sha256 9d43a421...). Before training, val and
+  RSL spatial tokens were re-embedded on GPU (CPU/GPU encoder platform difference, checks/cpu-vs-gpu-encoder.txt; registered).
+- Evaluation: started by the coordinator's chain (scripts/chain_eval_after_train.sh -> scripts/run_eval.sh, order sft:test,
+  baseline:test, sft:rsl, baseline:rsl; each one L-lease step with run_eval.sh's 20.5 GB disk check); greedy, <= 1024 new tokens,
+  batch 16 (left padding) plus 32 examples at batch 1 for the single-stream RTF. Scored on CPU (cores 4-7) by scorer A
+  (scripts/pllm_score.py, jiwer) and independently by scorer B (scripts/pllm_score_independent.py); every compared number agrees
+  (max |A - B| below). PRIMARY localization reading: slots matched to the chronological sources.
+  max |A - B| per split/condition: {"test": {"baseline": 1.4210854715202004e-14, "sft": 2.842170943040401e-14}, "rsl": {"baseline": 2.842170943040401e-14, "sft": 1.4210854715202004e-14}}.
+- Results (Table 3 cells; ours = scorer A = scorer B):
+  Synthetic, SFT substitute (fine-tuned) vs paper "Gemma SFT (Ours)" (ours vs paper, signed difference): T1 az 19.54 vs 4.75 (+14.79); el 8.61 vs 3.15 (+5.46); dist 1.075 vs 0.75 (+0.32); T2 acc 55.27 vs 76.76 (-21.49); T3 WER mean 14.27 vs 10.63 (+3.64); median 3.57 vs 0.0 (+3.57); T3 az 13.82 vs 5.25 (+8.57); el 7.15 vs 3.32 (+3.83); dist 1.069 vs 0.73 (+0.34); T4 acc 50.39 vs 44.92 (+5.47); T4 WER mean 73.65 vs 8.77 (+64.88); median 97.10 vs 0.0 (+97.10).
+  Synthetic, untuned substitute vs paper "Gemma (Baseline)" (ours vs paper, signed difference): T1 az 111.49 vs 74.28 (+37.21); el 30.86 vs 83.87 (-53.01); dist 2.078 vs 1.45 (+0.63); T2 acc 1.76 vs 48.44 (-46.68); T3 WER mean 14.96 vs 6.4 (+8.56); median 2.94 vs 0.0 (+2.94); T3 az 92.66 vs 89.38 (+3.28); el 85.60 vs 38.25 (+47.35); dist 2.191 vs 1.48 (+0.71); T4 acc 47.66 vs 39.65 (+8.01); T4 WER mean 102.50 vs 23.71 (+78.79); median 100.00 vs 8.33 (+91.67).
+  RSL2019, SFT substitute (fine-tuned) vs paper "Gemma SFT (Ours)" (ours vs paper, signed difference): T1 az 52.89 vs 11.92 (+40.97); el 8.22 vs 8.68 (-0.46); dist 1.109 vs 1.28 (-0.17); T2 acc 48.05 vs 73.83 (-25.78); T3 WER mean 56.95 vs 51.8 (+5.15); median 54.55 vs 42.86 (+11.69); T3 az 45.92 vs 20.11 (+25.81); el 6.92 vs 10.05 (-3.13); dist 1.156 vs 1.51 (-0.35); T4 acc 35.35 vs 52.73 (-17.38); T4 WER mean 97.95 vs 48.41 (+49.54); median 100.00 vs 42.86 (+57.14).
+  RSL2019, untuned substitute vs paper "Gemma (Baseline)" (ours vs paper, signed difference): T1 az 93.93 vs 91.65 (+2.28); el 57.71 vs 66.18 (-8.47); dist 0.507 vs 1.05 (-0.54); T2 acc 1.37 vs 53.91 (-52.54); T3 WER mean 56.59 vs 30.55 (+26.04); median 53.33 vs 16.67 (+36.66); T3 az 100.56 vs 90.09 (+10.47); el 82.44 vs 13.47 (+68.97); dist 1.333 vs 1.32 (+0.01); T4 acc 40.62 vs 38.09 (+2.53); T4 WER mean 149.78 vs 42.9 (+106.88); median 142.86 vs 35.41 (+107.45).
+- Source detection / no-source handling and coverage:
+  test/baseline: T1 coverage 0.4 %, exact count 2.5 %, 0-speaker all-none 12/12, slot misses 982, false alarms 0, best-assignment az 85.43; T3 coverage 1.4 %; T2 non-yes/no 499, yes/no recall 0.4/3.1; T4 none-target accuracy 20.2 % (119); WER > 3.0 filtered T3 25/502, T4 55/393
+  test/sft: T1 coverage 98.1 %, exact count 95.5 %, 0-speaker all-none 12/12, slot misses 19, false alarms 4, best-assignment az 16.57; T3 coverage 96.2 %; T2 non-yes/no 0, yes/no recall 58.6/52.0; T4 none-target accuracy 95.8 % (119); WER > 3.0 filtered T3 1/502, T4 7/393
+  rsl/baseline: T1 coverage 1.4 %, exact count 2.0 %, 0-speaker all-none 10/10, slot misses 975, false alarms 0, best-assignment az 79.64; T3 coverage 3.6 %; T2 non-yes/no 501, yes/no recall 0.0/2.8; T4 none-target accuracy 11.1 % (108); WER > 3.0 filtered T3 50/502, T4 23/404
+  rsl/sft: T1 coverage 66.6 %, exact count 40.6 %, 0-speaker all-none 10/10, slot misses 330, false alarms 0, best-assignment az 26.11; T3 coverage 71.0 %; T2 non-yes/no 0, yes/no recall 20.2/76.4; T4 none-target accuracy 97.2 % (108); WER > 3.0 filtered T3 3/502, T4 2/404
+- RTF (LLM stage; spatial tokens 0.14 s per 30 s scene on GPU, RTF 0.005, checks/encoder-bench-gpu.json) and peak VRAM:
+  baseline:rsl RTF batched 0.2920 (wall 2330 s for 7982 s audio), single-stream 0.2329, peak VRAM 8.58 GiB allocated / 10.32 reserved
+  baseline:test RTF batched 0.1095 (wall 2758 s for 25189 s audio), single-stream 0.1413, peak VRAM 8.78 GiB allocated / 10.00 reserved
+  sft:rsl RTF batched 0.0856 (wall 683 s for 7982 s audio), single-stream 0.1884, peak VRAM 9.76 GiB allocated / 10.06 reserved
+  sft:test RTF batched 0.0300 (wall 757 s for 25189 s audio), single-stream 0.0908, peak VRAM 10.46 GiB allocated / 10.87 reserved
+- Reading (synthetic): the fine-tuned substitute learned the answer formats (all T3 outputs formatted, no non-yes/no T2
+  answer), source counting (T1 exact count 95.5 %, 0-speaker scenes all 'none') and partial localization: T1 azimuth 19.5 deg
+  (best assignment 16.6, Acc@10 60.5 %), elevation 8.6 deg, distance 1.08 m against the paper's 4.75 / 3.15 / 0.75 (format floor
+  2.49 / 2.56 / 0.135). Spatial reasoning is near chance (T2 55.3 % vs 76.76 %), transcription is unharmed (T3 WER 14.3 / 3.6 vs
+  the untuned substitute's 15.0 / 2.9; paper SFT 10.63 / 0.0), and targeted transcription is not reproduced (T4 accuracy 50.4 % by
+  our definition, WER 73.7 / 97.1 vs 8.77 / 0.0: 96 of 393 speaker targets answered 'none', and most other answers name the
+  wrong speaker). Only one cell of either row is within 0.10 of the paper: the untuned substitute's RSL T3 distance (1.333 vs
+  1.32 m), coincidental (3.6 % localization coverage).
+- The untuned substitute (paper row "Gemma (Baseline)") ignores the spatial output instructions: localization fields in 0.4 %
+  (T1) / 1.4 % (T3) of the slots, so its MAEs rest on a handful of slots and are not comparable; a yes/no first word in 13 of 512
+  T2 answers (accuracy 1.8 % vs Gemma's 48.4 %); for T4 it transcribes the whole scene (WER 102.5 / 100). Its 0-speaker 'all
+  none' counts only reflect that it never outputs locations.
+- RSL2019 (real recordings, 4-mic ReSpeaker, never seen in training): the SFT substitute often reports one source for the two
+  concatenated recordings (330 slot misses, exact count 40.6 %); order-matched azimuth 52.9 deg vs best assignment 26.1 deg;
+  elevation 8.2 deg is measured against an assumed level source (90 deg), so it mainly reflects the output prior; T2 48.1 %
+  (yes recall 20 %, no recall 76 %); WER is against DiCoW-consensus references (no TIMIT text), so RSL WER values carry reference
+  noise for both conditions.
+- Why far from the paper (all registered): substitute 2B LLM instead of Gemma 3n E4B; 18.5 % of the paper's steps; scenes shared
+  between T1/T3/T4; our room/array/level/question distributions; spatial tokens from the encoder on GPU; Task 4 accuracy and RSL
+  references are our definitions/substitutes. Nothing was tuned on validation or test data; the registered end-of-stage-5
+  checkpoint is the only model evaluated.
+- GPU lease time (wall, KST): S 0.17 h (test-split tokens); L 4.84 h = 0.59 h smoke + train-split tokens, 2.35 h training (3
+  segments), 1.90 h evaluation (sft:test 14.2 min, baseline:test 47.8, sft:rsl 12.4, baseline:rsl 39.9); total 5.02 h; training
+  peak 6.62 GiB, evaluation peak 10.46 GiB allocated / 10.87 reserved (sft:test, batch 16), all under the 11.0 GiB cap. All four
+  evaluation steps ran (run_eval.sh disk check passed each time; 20.6 GB free at 18:25). Stream disk 6.9 GB of its 7 GB cap.
+- Status proposal: "PhaseCoder full LLM system (official)" stays BLOCKED (Gemma licence, unreleased projector/LoRA/QA data);
+  substitute system = IMPLEMENTATION COMPLETE at reduced scale (end-to-end built, trained as registered, evaluated on both QA sets
+  with an independent re-score); paper numbers NOT reproduced.
+- Rerun: training bash scripts/run_train.sh (resumes ckpt/resume.pt; complete); evaluation bash scripts/run_eval.sh
+  sft:test baseline:test sft:rsl baseline:rsl; scoring env/dixtral/bin/python -I -B scripts/pllm_score.py <test|rsl> baseline sft,
+  python3 -I -B scripts/pllm_score_independent.py <test|rsl> baseline sft; record python3 -I -B scripts/pllm_record.py (all
+  from .artifacts/outputs/phasecoder-llm-20261202, L lease for GPU steps).
