@@ -136,3 +136,10 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   20.5 GB (PLLM run_eval.sh per-step floor; our 20 GB floor) at ~18:15. Remaining L-lease work: SPX DOA eval ~0.4 h, PLLM training ~1.9 h,
   PLLM eval 1-1.5 h -> ~19:00-19:30. Floor NOT relaxed, rig NOT touched (directive); deletion of own/regenerable files or caches NOT done
   (no approval). Mitigation: PLLM eval order sft:test first. User asked to decide on the probe.
+- 16:01 SPX DONE (commit 3c0d2b534): fixed-4 independent reduced retrain (2 epochs, 6,000 scenes, 750 steps = 0.61 %; val SI-SNRi -2.671 -> -2.381;
+  selected epoch 1) evaluated on released 1_4ch_fixed with the variable-array commands (installation A only): SI-SNRi -2.219 (paper 13.22),
+  dITD 42.63 (4.75), drift 15.07 (2.070); no fixed-4 cell reproduced; ~2.9 GPU-h; peak 4.72 GiB/step (unpatched ~17.3 GiB).
+- 16:0x PLLM at global step 1400/2036 (stage 4; later stages are faster than sized) -> training end expected ~16:45. Chain
+  scripts/chain_eval_after_train.sh (pid 2777739; snapshot in recipes/phasecoder_llm_20261202/) starts run_eval.sh
+  sft:test baseline:test sft:rsl baseline:rsl as soon as the driver exits with training_complete (per-step disk floor 20.5 GB kept).
+  Watcher on the chain -> then the PLLM agent scores (A jiwer + B independent) and records.
