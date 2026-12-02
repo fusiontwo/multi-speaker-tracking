@@ -38,7 +38,7 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
 | PhaseCoder 1.5M (저자) | BLOCKED (미공개) | — | — | — |
 | PhaseCoder 1.5M 독립 재학습 (우리 가중치) | INCOMPLETE (위치를 배우지 못함) | 아니오 | 해당 없음 | 103k step, 합성 검증 방위각 무작위 수준, 최적화 실패(파이프라인 버그 아님) |
 | PhaseCoder LLM (Gemma, 공식) | BLOCKED (licence 403, 자산 미공개) | — | — | 우회 안 함 |
-| PhaseCoder 대체 LLM (Granite Speech 2B, 우리 가중치) | 학습 완료, 평가 진행 중 | 아니오 (대체 LLM, 축소 학습) | 해당 없음 | 2,036 step 축소 학습(논문 단계의 0.185배), 고정 PhaseCoder-6M 공간 token + projector + LoRA |
+| PhaseCoder 대체 LLM (Granite Speech 2B, 우리 가중치) | 학습·평가 진행 중 | 아니오 (대체 LLM, 축소 학습) | 해당 없음 | 2,036 step 축소 학습(논문 단계의 0.185배), 고정 PhaseCoder-6M 공간 token + projector + LoRA |
 
 ## 1. pyannote Community-1
 - **구성요소:**

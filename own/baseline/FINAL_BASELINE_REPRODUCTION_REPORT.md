@@ -35,7 +35,7 @@
 | PhaseCoder 1.5M, 저자 checkpoint | INCOMPLETE | BLOCKED (미공개) | — | — | 0 |
 | PhaseCoder 1.5M, 독립 재학습 | INCOMPLETE (학습 안 함) | INCOMPLETE (모델이 위치를 배우지 못함) | **새로 학습 103k step + 사전 등록 평가** | RSL dev 96.84° / 3.10 % (논문 22.12° / 28.03 %) | 3.77 |
 | PhaseCoder LLM, 공식 (Gemma) | INCOMPLETE | BLOCKED (Gemma licence 미수락, HTTP 403; 우회 안 함) | — | — | 0 |
-| PhaseCoder LLM, 대체 LLM (Granite Speech 2B) | 없음 | 학습 완료 후 평가 진행 중 | **새로 학습 2,036 step + 평가** | 평가 진행 중 | 약 3 |
+| PhaseCoder LLM, 대체 LLM (Granite Speech 2B) | 없음 | 학습·평가 진행 중 | **새로 학습 2,036 step + 평가** | 평가 진행 중 | 약 3 |
 
 - **A (STRICT):** READY 4/8, Strict PASS 35/149 그대로입니다. 판정 코드, `master_evaluation.csv`, 승인 범위, freeze 파일, binding은 바꾸지 않았습니다. Nemotron은 Strict 라운드를 열지 않았습니다(아래 Nemotron 절). 새로 STRICT READY가 된 모델은 없습니다.
 - **B (PAPER-FAITHFUL):** 이전과 같습니다. 7개 모델과 PhaseCoder 6M RAW입니다. SPATEX는 별도 paper-faithful 허용오차 프로토콜로 조건별 판정을 더했습니다. 이 프로토콜은 결과를 안 뒤에 정한 사후 기준이고, 그 사실을 공개합니다.
