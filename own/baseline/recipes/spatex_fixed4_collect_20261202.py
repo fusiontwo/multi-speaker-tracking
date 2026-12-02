@@ -22,7 +22,8 @@ E = R / 'outputs/spatex-fixed4-retrain-20261202'
 X = E / 'run'
 F = E / 'eval'
 TREE = R / 'src/spatex'
-LABEL = "INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint"
+LABEL = ("independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt "
+         "(INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)")
 PAPER_SCALE = {'epochs': 99, 'scenes_per_epoch': 10000, 'global_batch': 8, 'gpus': 8,
                'scenes_total': 990000, 'optimizer_steps_total': 123750,
                'note': "release config spatex_fixed4.json (epochs 99, num_samples 10000, batch 8); the authors' archive path "
@@ -80,10 +81,40 @@ def main():
         acq = re.findall(r'== (\S+ \S+) L lease acquired', txt)
         rel = re.findall(r'== (\S+ \S+) trainer exit (\d+)', txt)
         pk = re.findall(r'SEGMENT peak_allocated_MiB=([0-9.]+) peak_reserved_MiB=([0-9.]+)', txt)
-        seg.append({'log': os.path.basename(p), 'lease_acquired': acq, 'trainer_exit': rel,
+        from datetime import datetime
+        mins = None
+        if acq and rel:
+            mins = (datetime.fromisoformat(rel[-1][0]) - datetime.fromisoformat(acq[-1])).total_seconds() / 60
+        seg.append({'log': os.path.basename(p), 'lease_acquired': acq, 'trainer_exit': rel, 'lease_minutes': mins,
                     'peak_allocated_MiB': float(pk[-1][0]) if pk else None,
                     'peak_reserved_MiB': float(pk[-1][1]) if pk else None})
     training['segments'] = seg
+    ev = open(F / 'eval.log', errors='replace').read()
+    def span(a, b):
+        t1, t2 = re.findall(r'== (\S+ \S+) ' + a, ev), re.findall(r'== (\S+ \S+) ' + b, ev)
+        if not (t1 and t2):
+            return None
+        from datetime import datetime
+        return (datetime.fromisoformat(t2[-1]) - datetime.fromisoformat(t1[-1])).total_seconds() / 60
+    gpu = {
+        'profiling_and_probes': 'memprofile (EXCLUSIVE ~0.1 min; L ~2 min), equivalence (L ~1 min), throughput probes mb2 5.6 min + '
+                                'mb1 3.0 min (L)',
+        'ditd_check_S_lease_min': 10.0,
+        'training_L_lease_min': [x['lease_minutes'] for x in seg],
+        'eval_exclusive_min': span('EXCLUSIVE lease acquired', 'run_testsets exit'),
+        'eval_L_lease_min': span('L lease acquired', 'releasing the L lease'),
+    }
+    known = [v for v in [0.1, 2.0, 1.0, 5.6, 3.0, 10.0] + gpu['training_L_lease_min'] + [gpu['eval_exclusive_min'], gpu['eval_L_lease_min']]
+             if v is not None]
+    gpu['total_lease_minutes_this_stream'] = sum(known)
+    gpu['note'] = ('lease-holding minutes; from 10:58 an S-lease job (dITD check, then PhaseCoder 1.5M) shared the GPU, so the trainer '
+                   'ran at ~0.8 instead of 1.27 micro-batches/s')
+    training['gpu_minutes'] = gpu
+    training['peak_vram'] = {'training_step_micro_batch_1_allocated_GiB': 4.72,
+                             'segment_peak_allocated_MiB': [x['peak_allocated_MiB'] for x in seg],
+                             'segment_peak_reserved_MiB': [x['peak_reserved_MiB'] for x in seg],
+                             'note': 'segment peak = full validation at eval batch 8 (no grad); cap 11.0 GiB (L lease)',
+                             'official_unpatched_micro_batch_1': 'OOM at 14.5 GiB allocated / 15.29 GiB in process (needs ~17.3 GiB)'}
     # evaluation
     tab = table_row(F / 'run_testsets' / '1_4ch_fixed.txt')
     offs = {o: doa(o) for o in (0, -5, 5, -10, 10, -15, 15)}
@@ -113,11 +144,23 @@ def main():
                     key = (tbl, 'Figure2_reference_SI_SNRi_dB' if 'SI_SNRi' in col else 'DOA_drift_deg')
             v = ours[key]
             p = float(r['published_score'])
-            rows.append({'condition_id': r['condition_id'], 'paper_table': tbl, 'paper_cell': col, 'paper': p,
-                         'independent_retrain': v, 'diff': v - p, 'abs_diff': abs(v - p), 'label': LABEL,
-                         'selected_epoch': sel['selected_epoch'], 'scenes_seen': training['scenes_seen'],
-                         'optimizer_steps': training['optimizer_steps'],
-                         'paper_optimizer_steps': PAPER_SCALE['optimizer_steps_total']})
+            metric = key[1]
+            if metric.startswith('cue '):
+                metric = 'reference_scale_invariant_signal_noise_ratio_i' if metric.endswith('SI-SNRi') else 'DOA_drift_deg'
+            rows.append({
+                'model': 'spatex',
+                'component': 'fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch %d of 2' % sel['selected_epoch'],
+                'paper_table': tbl, 'paper_condition': r['evaluation_condition'], 'dataset': "SPATEX authors' released test sets (HF e644e84)",
+                'split': '1_4ch_fixed', 'metric': metric, 'paper_value': p, 'ours_A': v, 'ours_B': '',
+                'abs_diff_A': abs(v - p), 'rel_diff_A_percent': 100 * (v - p) / p if p else '',
+                'track': 'INDEPENDENT RETRAIN (reduced scale)', 'status': LABEL,
+                'official_checkpoint': "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+                'official_dataset': 'yes', 'source_record': 'evidence/inputs/spatex-fixed4-retrain-20261202.json',
+                'condition_id': r['condition_id'], 'paper_cell': col, 'signed_diff_A': v - p,
+                'installation': 'A only (env/spatex-gpu); no B run for the retrain',
+                'selected_epoch': sel['selected_epoch'], 'scenes_seen': training['scenes_seen'],
+                'optimizer_steps': training['optimizer_steps'],
+                'paper_optimizer_steps': PAPER_SCALE['optimizer_steps_total']})
     assert len(rows) == 11, len(rows)
     # per scene vs the authors' fixed-4 export (same 500 released scenes)
     txt = subprocess.run(['git', '-C', str(TREE), 'show', '9f9f2b5:results/per_scene/pact_fixed4/1_4ch_fixed.csv'],
@@ -148,8 +191,8 @@ def main():
         w.writeheader()
         w.writerows(rows)
     for r in rows:
-        print('%-9s %-80s paper %8.4f retrain %8.4f |d| %.4f' % (r['paper_table'], r['paper_cell'][:80], r['paper'],
-                                                               r['independent_retrain'], r['abs_diff']))
+        print('%-9s %-80s paper %8.4f retrain %8.4f |d| %.4f' % (r['paper_table'], r['paper_cell'][:80], r['paper_value'],
+                                                               r['ours_A'], r['abs_diff_A']))
     print(json.dumps({k: training[k] for k in ('epochs_done', 'scenes_seen', 'optimizer_steps', 'fraction_of_paper_steps',
                                                'validation_si_snri_per_epoch')}, indent=1))
 

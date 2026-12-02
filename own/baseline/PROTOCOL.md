@@ -2369,3 +2369,28 @@ never a working 1.5M PhaseCoder, never a Strict PASS; master_evaluation.csv unto
   (no-source ignored): RAW 91.8 / 89.7 / 85.4 deg, GAIN 92.3 / 89.1 / 59.6 deg (RSL dev / test / LOCATA) - chance. False detections
   on non-speech frames 0 % everywhere: the model outputs "no source" on > 99 % of real speech frames. Cost (CPU, 4 threads): model
   RTF 0.005 (RSL) / 0.014 (LOCATA), peak RSS 1.9 GB.
+
+## Outcome 2026-12-02 16:01 KST: SPATEX fixed-4 INDEPENDENT RETRAIN (reduced scale) evaluated (registration 10:19; amendments 10:52, 11:11, 11:13; record evidence/inputs/spatex-fixed4-retrain-20261202.json)
+Label on every value: independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt. It is never the
+fixed-array paper model, never enters the Strict table or master_evaluation.csv.
+Training (official trainer 9d0cd2d5 byte-identical + per-block checkpointing overlay, release spatex_fixed4 config, micro-batch 1 x
+accumulation 8, AMP fp16, Adam 5e-4 constant, seed 230): epoch 0 = 3,600 scenes / 450 steps (L lease 10:49:55-12:05:20, 75.4 min,
+over the 60-min segment limit because an S-lease job shared the GPU; disclosed in the 11:11 amendment), epoch 1 = 2,400 scenes /
+300 steps (L lease 12:40:56-13:36:17, 55.4 min). Total 6,000 scenes, 750 optimizer steps = 0.61 % of the release's 990,000 scenes /
+123,750 steps. Validation (1,000 dev-clean scenes, seed 42) SI-SNRi -2.671 -> -2.381 dB, train loss 0.4127 -> 0.3864. Selected by
+the registered rule: epoch 1 (run/1.pt, sha256 35e6745b...). Peak VRAM: training step 4.72 GiB (micro-batch 1); segment peak 8.55 GiB
+allocated / 9.43 GiB reserved (validation at eval batch 8); cap 11.0 GiB. The unpatched official step needs ~17.3 GiB (OOM at 14.5).
+Evaluation, once, same released 1_4ch_fixed set and the same official commands and metric definitions as the variable-array runs
+(recipes/spatex_fixed4_eval_20261202.sh: run_testsets --paper_metrics --detailed under EXCLUSIVE 14:44:15-14:46:33; 7
+eval_doa_preservation runs under L 15:41:36-16:00:29, all exit 0; tree clean), installation A only. Paper fixed-4 cells (ours /
+paper / |diff|): Table 3 SI-SNRi -2.219 / 13.22 / 15.44; dIPD 0.918 / 0.627 / 0.291; dITD 42.63 / 4.75 / 37.88; Figure 2 offset 0
+SI-SNRi -2.218 / 13.238 / 15.46, DOA drift 15.07 / 2.070 / 13.00; cue error 5 deg SI-SNRi -2.212 / 11.423 / 13.63, drift 15.15 /
+2.507 / 12.64; 10 deg -2.229 / 6.468 / 8.70, 15.58 / 4.241 / 11.34; 15 deg -2.222 / 1.279 / 3.50, 16.16 / 7.142 / 9.01. Per scene
+against the authors' archived pact_fixed4 export (same 500 scenes): mean |diff| SI-SNRi 15.64 dB, dITD 40.0 us. The reduced
+model is far from the paper, as expected after 0.6 % of the training; nothing about the fixed-4 paper cells is reproduced.
+GPU lease minutes of this stream: training 130.8, evaluation 21.2, dITD check 10.0, profiling/probes ~11.7 (total ~174). Remaining
+compute for the release scale on this GPU with the overlay: ~123,000 steps (~984,000 scenes) at ~0.79 s/scene unshared ~= 216 h +
+99 validations (~9 h), i.e. ~225 GPU-hours (~9.4 days); the authors' archive names a 3090 (24 GB) fixed-4 run.
+Outputs: research_baseline/paper_faithful/spatex_fixed4_20261202.csv (11 rows, track INDEPENDENT RETRAIN (reduced scale)),
+evidence/inputs/spatex-fixed4-retrain-20261202.json; commands: recipes/spatex_fixed4_retrain_20261202.sh (SPATEX_RETRAIN_EPOCHS=2),
+recipes/spatex_fixed4_eval_20261202.sh, recipes/spatex_fixed4_collect_20261202.py.
