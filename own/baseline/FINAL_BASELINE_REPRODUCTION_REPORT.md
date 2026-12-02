@@ -236,6 +236,24 @@
    - SPATEX fixed-4 epoch 0 checkpoint.
    - 지우려면 확인해 주세요.
 
+### 남은 구성요소와 필요한 조건 (10시간 지시 종료 시점)
+
+| 구성요소 | 상태 | 필요한 것 |
+|---|---|---|
+| PhaseCoder 1.5M | 저자 checkpoint 미공개, 독립 재학습은 위치를 배우지 못함 | 저자 checkpoint, 또는 논문 일정(약 70만 step, 이 GPU에서 약 28 GPU-h) |
+| PhaseCoder Gemma LLM | BLOCKED | Gemma licence 수락(사용자), projector·LoRA·QA 평가셋 공개, 논문 규모 학습에는 80 GB급 GPU |
+| PhaseCoder Strict | BLOCKED | 평가 목록, speech-frame 규칙(미공개) |
+| SPATEX fixed-4 | 저자 97.pt 미공개, 축소 재학습 재현 안 됨 | 97.pt, 또는 논문 규모 학습(약 225 GPU-h, 메모리 문제는 해결됨) |
+| SPATEX Strict | READY 아님 | 미등록 지표 허용오차에 대한 사용자 결정 |
+| Nemotron Strict | READY 아님 | 24 GB 이상 GPU, 또는 판정 코드 변경 승인(권장하지 않음, 최대 4/8) |
+| LS-EEND | MISMATCH | 저자 정보(8 kHz 파일, dither, max_speakers, Table VII checkpoint) |
+
+### 재개와 Git
+
+- branch `baseline-community-ready`, 로컬 commit만 했습니다. remote push와 main 병합은 하지 않았습니다(이번 지시에서 금지).
+- 진행 기록과 재개 명령: `FINAL_DIRECTIVE_STATE.md`의 "FINAL 10-HOUR AUTONOMOUS REPRODUCTION" 절. 모델별 재실행·재개 명령은 위 각 절과 `FINAL_MODEL_TABLE_20261202.csv`의 `rerun_command`, `resume_command` 열에 있습니다.
+- 사전 등록과 결과: `PROTOCOL.md` 2001행 이후(PhaseCoder 1.5M 10:25, SPATEX 허용오차 10:28, SPATEX fixed-4 10:19와 수정 3건, PLLM 12:14, Nemotron·LS-EEND 결과 블록).
+
 ---
 
 아래는 이전 지시(2026-12-02 06시 기준)의 결과입니다. 위 10시간 지시 결과가 우선합니다.
