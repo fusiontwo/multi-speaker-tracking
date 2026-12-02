@@ -208,3 +208,11 @@ Guard bukd2ojnf: disk < 12 GB, MemAvailable < 12 GiB, GPU > 83 C, > 1 GPU comput
   Approved: one 55.6 MB checkpoint (overwritten), Gate 3 continuation <= 3 holds x 30 min with a registered stopping rule.
   Correction: paper scale is 125,000 steps (not 123,750); our 750 steps = 0.60 %.
 - 19:57 disk 14 GB free (falling ~4 GB/h; full ~23:30). GPU: one job at a time (double flock), verified.
+- 20:10 PLLM DONE (c76f036c4): paper pins gemma-3n-e4b-it (no revision), LoRA on the decoder + projector trained, USM audio encoder,
+  text embedding and PhaseCoder frozen, token order [BSA][S x188][ESA][BoA][A x188][EoA], loss on answers only. No new official assets
+  (one unofficial third-party repo Daniellb12/PhaseCoder). ARCHITECTURE IMPLEMENTED on a random tiny Gemma3n (no weights): shapes,
+  masks, gradients only on LoRA+projector, spatial tokens change logits; transformers 4.55 audio crash patched in-process; batch 1.
+  Licence-day script: scripts/gemma_when_licensed.sh (snapshot recipes/phasecoder_llm_20261202/). E4B bf16 needs ~15.8 GiB (CPU
+  per-layer embeddings ~11.4 GiB, EXCLUSIVE only); download 15.7 GB impossible with the current disk. Granite controls: localization
+  uses spatial tokens (T1 19.7 -> 88.3 zeroed / 85.0 shuffled; rotation +90 deg moves answers), T2 and T4 do NOT (T2 ~51-58 % in every
+  condition) -> the substitute is not a working spatial-reasoning system. RSL WER relabelled pseudo-reference. 24 GPU-min.
