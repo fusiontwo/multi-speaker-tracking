@@ -36,3 +36,36 @@ RECOVER-16 capture (recover16.service) runs 01:00-09:00 nightly: never stop it; 
   regenerated; status file and post-hoc register (13 entries) updated (commit 19dbdccba).
 - Directive work is complete. Open items need the user: SPATEX tolerance decision, Nemotron patch route for Strict, Gemma licence,
   RSL2019 archive (18 GB) deletion, push approval. GPU is idle; no background job of this directive is running.
+
+# FINAL 10-HOUR AUTONOMOUS REPRODUCTION (2026-12-02 ~10:00 → ~20:00 KST) — run state
+
+Start: commit dcfa171c6 (branch baseline-community-ready). User decisions in this directive: SPATEX paper-faithful
+tolerance protocol allowed (no retroactive Strict change); Nemotron memory compatibility patch approved, Strict only if it is
+proven an equivalent execution path under the existing criteria; PhaseCoder paper-based independent re-implementation and
+retraining approved (kept apart from official assets); RSL2019 archive NOT to be deleted; no further deletion of data or
+important files; local commits and recovery tags allowed; NO remote push and NO main merge; RECOVER-16 untouched.
+
+## Resource guards (this directive)
+- Disk: 59 GB free at 10:05. RECOVER-16 N03 starts 2026-12-03 01:00 and needs ~31 GB at its start → this directive may add at
+  most ~20 GB; stop writing new data if free space falls below 42 GB.
+- RAM: MemAvailable > 10 GiB (swap is ~full of tmpfs pages; this is known, not process memory).
+- GPU (RTX 5080, 15.47 GiB usable): lease slots
+  - EXCLUSIVE = `flock .artifacts/large-gpu.lock flock .artifacts/dicow-second-gpu.lock` (Nemotron checks, SPATEX steps that need >11 GB).
+  - L = `flock .artifacts/large-gpu.lock` only, job capped at ≤ 11.0 GiB (torch.cuda.set_per_process_memory_fraction or JAX fraction).
+  - S = `flock .artifacts/dicow-second-gpu.lock` only, job capped at ≤ 2.5 GiB (JAX: XLA_PYTHON_CLIENT_MEM_FRACTION=0.16).
+  - Long jobs run in segments of ≤ 60 min that checkpoint and release the lease (resume from checkpoint), so other work can interleave.
+- New env: `.artifacts/env/phasecoder-gpu` (same pins as env/phasecoder + jax[cuda13]==0.12.1, soundfile, pyroomacoustics;
+  log `.artifacts/logs/env-phasecoder-gpu.log`), CudaDevice verified 10:04.
+
+## Workstreams (agents write files, the orchestrator commits)
+| Stream | Scope | Output folder |
+|---|---|---|
+| P15 | PhaseCoder 1.5M Small: paper-based data generation + retrain (independent re-implementation) + evaluation | `.artifacts/outputs/phasecoder-1p5m-retrain-20261202/` |
+| PLLM | PhaseCoder full spatial audio LLM: Gemma access check; if 403, open substitute LLM (labelled substitute) + projector + LoRA + QA eval | `.artifacts/outputs/phasecoder-llm-20261202/` |
+| SPX | SPATEX: final cell audit, dITD tie analysis, fixed-4 OOM analysis + training compatibility patch + reduced retrain | `.artifacts/outputs/spatex-fixed4-retrain-20261202/`, `.artifacts/outputs/spatex-ditd-20261202/` |
+| NEM | Nemotron: patch equivalence vs unmodified default path, mismatch-condition analysis, joint DER+SCA count | `.artifacts/outputs/nemotron-equivalence-20261202/` |
+| LSE | LS-EEND: SoX version/settings, PCM, boundaries, frame alignment, reference, MS/FA/SC (CPU) | `.artifacts/outputs/lseend-gap-20261202/` |
+
+## Progress log (10-hour directive)
+- 10:04 JAX CUDA env built (4.3 GB); Gemma `google/gemma-3n-E4B-it` still HTTP 403 with the user's token (fine-grained token
+  that reads other gated repos, e.g. pyannote) → licence not accepted; no bypass, no ungated mirror.
