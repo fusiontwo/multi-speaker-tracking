@@ -2248,3 +2248,86 @@ With GPU sharing, epoch 0 alone holds the L lease ~77 min (ends ~12:07); three e
 well over this stream's ~3 h budget, and the PhaseCoder LLM stream has L priority from ~13:00. The run is therefore fixed now at
 2 epochs (0: 3,600 scenes; 1: 2,400 scenes) = 6,000 scenes, 750 optimizer steps (0.61 % of the release's 123,750). Decided on
 lease time only, before any validation number exists; selection rule unchanged (best of the 2 validation SI-SNRi values).
+
+## Registered 2026-12-02 12:14 KST: PhaseCoder spatial LLM, substitute system (PLLM) - SUBSTITUTE LLM, NOT PhaseCoder's Gemma system; reduced-scale retrain (before any training step)
+User directive 2026-12-02 (10-hour directive): paper-based independent re-implementation and retraining approved, kept apart from
+official assets. Track label everywhere: "SUBSTITUTE LLM, reduced-scale retrain". Never a Strict PASS; the official Gemma system
+stays BLOCKED. Outputs .artifacts/outputs/phasecoder-llm-20261202/ (scripts/, data/, ckpt/, eval/, logs/, checks/).
+1. Official system: google/gemma-3n-E4B-it and gemma-3n-E2B-it config.json HTTP 403 with the user's token at 10:02:47 KST
+   (access/hf-access-check.txt; licence not accepted - user action; no mirror, no other account). Projector, LoRA, BSA/ESA ids
+   and QA sets unreleased (official-search-20261202.json). -> "PhaseCoder full LLM system (official)" = BLOCKED.
+2. Substitute LLM: ibm-granite/granite-speech-3.3-2b @ 4ac2f02f413c (Apache-2.0, not gated; 4 shards 6.02 GB, sha256 = LFS oids,
+   model/.../sha256.txt), transformers 4.55.0 GraniteSpeech (env/dixtral-gpu, read only: torch 2.8.0+cu128, peft 0.17.1).
+   LLM granite-3.3-2b-instruct, 40 layers, hidden 2048 (= the paper's D); own audio encoder (16-layer conformer + 2-layer Q-former
+   projector, ~10 audio tokens/s). Reason: ungated, permissive, audio-capable, D = 2048, bf16 weights 6 GB fit LoRA training in the
+   11 GiB L lease and the 7 GB disk cap. Not chosen: Qwen2-Audio-7B, Voxtral-Mini-3B, Phi-4-multimodal (weights 9-16 GB exceed
+   the lease/disk), Qwen2.5-Omni-3B (research licence). Its shipped speech LoRA (r=64 on q,v, enabled whenever audio is input) is
+   merged into the frozen bf16 weights (W += 0.5 B A in fp64); smoke check: same greedy transcript of a dev-clean utterance, last-logit argmax equal, max |logit difference| 0.13 (bf16).
+3. Kept from the paper (Sec. 3.3): frozen official PhaseCoder-6M (released checkpoint, unmodified loader/features/eval_step,
+   state digest 43c5b6ac... = Track B), run on the GPU (JAX default matmul precision) for every split
+   used by the LLM, on 250 ms (4000-sample) windows at a 160 ms (2560-sample) hop, scene zero-padded to 30 s
+   -> 188 spatial tokens; windows inside the padding are the all-zero window (computed once per scene); 256-D embedding (CLS output
+   of eval_step); 2-layer MLP projector from scratch (Linear 256->2048, GELU, Linear 2048->2048); sequence
+   [system][user: BSA, 188 spatial, ESA, audio tokens, user prompt][assistant], BSA/ESA = <|start_of_plugin|> 49157 /
+   <|end_of_plugin|> 49158 (reserved, unused by Granite Speech; their embeddings stay frozen); LoRA r=8, alpha=16, dropout 0.1 on
+   q,k,v,o,gate,up,down of all 40 LLM layers (14.0M parameters; projector 4.7M); audio encoder frozen; Appendix D system prompts
+   and user-prompt variations verbatim (data/prompts-appendixD.json extracted from the v2 LaTeX source); CE on the answer tokens
+   (+ end-of-text); batch 1 x 8 accumulation; AdamW; each stage starts at lr 4e-5, linear decay to 0, no warm-up; the paper's 5
+   stage task mixtures (Appendix C). Training mono = original LibriSpeech segments concatenated (dropped speaker = silence);
+   evaluation mono = mean of all channels + 10 dB (Sec. 4.2). Platform note (checks/cpu-vs-gpu-encoder.txt): the same official
+   encoder on CPU vs GPU differs in speech windows (mean |d| 0.038, azimuth / distance / elevation argmax agreement 95.5 / 82 /
+   94 %; GPU 'highest' precision does not change this; GPU reruns repeat to 6e-5), so val and RSL, first embedded on CPU, were
+   re-embedded on GPU before training (CPU files kept as *-cpu); the CPU route stays the paper-faithful encoder track.
+4. Data (ours where the paper is silent; specs data/specs-*.jsonl, stats data/specs-stats.json): LibriSpeech-PC transcripts
+   (OpenSLR 145 manifests, CC BY 4.0, sha256 96d4eae2...), utterances 1-15 s; two utterances of different speakers concatenated
+   without overlap (scene <= 30 s); pyroomacoustics 0.10.1 image-source shoebox rooms U(3,10.5) x U(3,10.5) x U(2.5,5.0) m, RT60
+   Gamma(4, 0.47/4) clipped 0.08-1.42 s via inverse Sabine; 8 microphones uniform in a ball of diameter U(7,18) cm (spacing >= 1 cm),
+   centroid >= 0.5 m from walls; sources >= 0.3 m from walls, 0.3-6.0 m from the centroid; each reverberant source image scaled to
+   the dry utterance's RMS (mean over channels; level-preserving, keeps DRR and inter-channel level); no noise; 5 % of scenes drop
+   one or both speakers (one/both 50/50). Labels (Appendix B, atan2 about the centroid): azimuth 0-360 (0 = +x = right, 90 = front,
+   counter-clockwise), elevation as the polar angle 0-180 (090 = horizontal; Appendix D/I outputs), distance in decimeters; targets
+   snapped to the Appendix D lists (10 deg azimuth/elevation, 12 distance values linspace(0.1, 6.0, 12) m); field names as the
+   system prompts (distance_meters_k, decimeter values). Task 2: 10 categories uniform, single-speaker categories on 1-speaker
+   scenes, exactly balanced yes/no by rejection sampling, thresholds 0.5-5.5 m / 20,30,45,60,90,120 deg, regions left 90<az<270,
+   right az<90 or >270, front 0<az<180, back 180<az<360 (Appendix D Task 4 context). Task 4: 10 categories uniform; 'specific'
+   questions target an audible speaker, or with p 0.2 an empty location (>= 90 deg / >= 1.5 m away -> 'none'); area questions
+   with two matching speakers re-drawn; comparisons need two audible speakers, else 'none'.
+   Train: train-clean-100 (251 speakers), 3,000 two-speaker scenes each used for one T1, one T3 and one T4 example (scene sharing
+   between tasks: disk cap) + 2,400 Task-2 scenes = 5,400 scenes, 11,400 QA (paper: <= 5,000 per task, unshared). Validation:
+   dev-clean 32 per task. TEST (generated 10:15 KST with seed 2026120203, before any training; data/specs-test.jsonl sha256
+   2eb26c48...): test-clean, 39 speakers disjoint from train/val (asserted), 512 unseen examples per task, separate scenes per task.
+   RSL2019 QA (phase A seeded 10:30, before training; scripts/pllm_rsl.py): 360 recordings (4-channel dev population, 1-5 s,
+   6 speakers, 30 phrase indices), 576 two-recording scenes shared by T1/T3/T4 + 576 T2 scenes; truth azimuth = file-name angle
+   (recording authors' axes, as the paper-faithful encoder evaluation), elevation 90 (assumed level), distance 1.0/1.5 m;
+   encoder input RAW, ReSpeaker MIC1-4 geometry. Transcripts: no Gemini -> DiCoW v3.3 (local copy, Whisper-large-v3-turbo based,
+   CPU, greedy, all-target STNO; independent of granite) per recording; the 30 phrases = per-phrase-index consensus (word-level
+   medoid of the transcripts; the exact-string mode was replaced before any evaluation because its agreement was 0.15-0.3); recordings matched with difflib.get_close_matches (cutoff 0.6), unmatched recordings and every scene
+   containing one discarded; first 512 surviving examples per task in the seeded order. Built 11:38
+   (before training): 355/360 recordings matched (23 to a phrase other than their file-name index), 1,024 scenes kept, 512 per
+   task (data/specs-rsl.jsonl sha256 cc5b60fa..., rsl-transcripts.json). Reference noise (ASR consensus, no TIMIT text) affects
+   baseline and SFT alike and is a stated limitation.
+5. Reduced scale (deviation): stage lengths = paper x 0.185 -> 370 / 278 / 278 / 555 / 555 = 2,036 optimizer steps = 16,288 example visits (per task T1 4,667 / T2 3,881 / T3 2,661 / T4
+   5,079; unique examples 3,000 / 2,400 / 2,661 / 3,000; paper 11,000 steps = 88,000 visits) with the paper's per-stage task shares; per-task pools consumed in a seeded order. Gradient checkpointing,
+   frozen bf16 backbone, PEFT LoRA (fp32 adapter/projector weights, bf16 autocast), grad-norm clip 1.0, AdamW betas (0.9, 0.999),
+   eps 1e-8, weight decay 0.01 (paper silent on these). Segments <= 55 min under the L lease capped at 11.0 GiB
+   (torch.cuda.set_per_process_memory_fraction); resume checkpoint stores Adam moments in bf16 (disk cap). Measured before
+   training (checks/smoke.json, logs/smoke.jsonl): ids 1,440 = system + BSA@992 + 188 spatial + ESA@1181 + 120 audio tokens (11.8 s) + prompt + 118 answer tokens; inputs_embeds (1440, 2048); one forward+backward 0.94 s, peak 6.28 GiB, finite gradients on projector and LoRA; 3 optimizer steps (8 examples, ~10k tokens each; dev-clean stage-1 data, nothing saved) 5.6-6.5 s per step, peak 6.42 GiB, loss 6.16 -> 2.06; mean tokens per example T1 1,369 / T2 657 / T3 1,589 / T4 869 -> 0.570 ms per token. Expected GPU time 2.96 GPU-h in 4 segments (sizing rule fixed before training: the largest stage scale on a 0.005 grid whose expected time <= 3.0 h, chosen below the ~4 h allowance so that evaluation fits under L-lease interleaving; plan.json sha256 f93e8ab6...).
+6. Checkpoint rule (fixed now): THE model = the checkpoint at the end of stage 5 (ckpt/resume.pt with state.done). Validation
+   loss (dev-clean, teacher forced) is logged after each stage and only reported; nothing is selected on validation or test.
+7. Evaluation, never mixed: "baseline" = the released model (speech LoRA merged), same system/user prompts and mono input, NO
+   spatial tokens (the paper's "Gemma (Baseline)" row); "SFT" = the registered checkpoint with spatial tokens. Greedy, <= 1024 new
+   tokens, batch 16 with left padding (+ 32 examples at batch 1 for single-stream RTF). Metrics (scripts/pllm_score.py docstring):
+   T1/T3 localization MAE over slots _1/_2 matched to the chronological sources (PRIMARY; best assignment secondary), azimuth
+   circular, elevation |pred - polar|, distance |dm/10 - m|, with coverage, exact source-count accuracy, all-none rate on 0-speaker
+   scenes, slot misses/false alarms; T2 accuracy (first word yes/no); T3 WER on the concatenated transcript_1/2 (whole output if
+   no transcript_ field) vs the audible references; T4 WER on speaker targets (first [...] content); WER normalisation: lower case,
+   hyphens -> space, keep [a-z0-9'], strip edge apostrophes; outputs with WER > 3.0 filtered (counted), mean and median;
+   T4 accuracy (ours; the paper does not define it) = attributed outcome (none / audible speaker with the lowest WER) equals the
+   target. RTF = LLM-stage wall time / audio duration; spatial-token extraction timed separately; peak VRAM = max allocated.
+   Independent re-scoring by scripts/pllm_score_independent.py (own parser, normaliser, edit distance; no shared code), compared
+   number by number. Not run: Gemma (2-stage) and Gemini rows (no Gemma licence, paid external service).
+8. Reporting: evidence/inputs/phasecoder-llm-20261202.json; research_baseline/paper_faithful/phasecoder_llm_20261202.csv, one
+   row per cell of the paper's LLM table (v2 Table 3, Synthetic and RSL2019 x Task 1-4 columns) with paper value, ours, abs
+   diff, track label. Reference floor of the answer format (perfect labels scored against the continuous truth, test split):
+   azimuth 2.49 deg, elevation 2.56 deg, distance 0.135 m (checks/scorer-selftest-A-test.json; scorers A and B agreed to 7e-15 on
+   perfect and perturbed synthetic outputs). Scorer A runs in env/dixtral (jiwer 2.5.2, rapidfuzz 2.13.7), B in plain python3.
