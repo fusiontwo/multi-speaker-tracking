@@ -151,3 +151,6 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
 - 18:11 guard alert DISK 20 GiB (= 21.5 GB; RECOVER-16). PLLM eval: baseline:test done 17:33, sft:rsl done 17:45, baseline:rsl started
   17:45 (free > 20.5 GB then) and is at T3. Floor watcher (b6hk6k72v): if free < 20.0e9 B before it ends, the baseline:rsl eval is stopped
   (our 20 GB floor; not relaxed) and reported as partial. Memory 31 GiB available.
+- 18:25 PLLM evaluation COMPLETE: all four steps exit 0 (sft:test 16:45, baseline:test 17:33, sft:rsl 17:45, baseline:rsl 18:25), before the
+  disk floor (free 20.6e9 B at 18:25; floor not touched). No GPU job remains; no new GPU work will be started (disk at the floor).
+  PLLM agent scoring (A + independent B) and writing the record.
