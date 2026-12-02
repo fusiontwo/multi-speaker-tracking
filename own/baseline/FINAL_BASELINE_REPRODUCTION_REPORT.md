@@ -40,7 +40,7 @@
 - **A (STRICT):** READY 4/8, Strict PASS 35/149 그대로입니다. 판정 코드, `master_evaluation.csv`, 승인 범위, freeze 파일, binding은 바꾸지 않았습니다. Nemotron은 Strict 라운드를 열지 않았습니다(아래 Nemotron 절). 새로 STRICT READY가 된 모델은 없습니다.
 - **B (PAPER-FAITHFUL):** 이전과 같습니다. 7개 모델과 PhaseCoder 6M RAW입니다. SPATEX는 별도 paper-faithful 허용오차 프로토콜로 조건별 판정을 더했습니다. 이 프로토콜은 결과를 안 뒤에 정한 사후 기준이고, 그 사실을 공개합니다.
 - **C (IMPLEMENTATION):** 새로 학습한 세 구성요소(SPATEX fixed-4 재학습, PhaseCoder 1.5M 재학습, 대체 LLM)는 모두 저자 가중치가 아닌 **우리 가중치**입니다. 논문 모델과 섞지 않습니다.
-  - 세 구성요소 모두 논문 수치를 재현하지 못했습니다. SPATEX fixed-4(학습량 0.6 %)와 PhaseCoder 1.5M(위치를 배우지 못함)은 성능이 무작위 수준이거나 그보다 나쁩니다. 대체 LLM은 답 형식과 위치 일부를 배웠지만 논문 Gemma SFT보다 크게 나쁩니다.
+  - 세 구성요소 모두 논문 수치를 재현하지 못했습니다. SPATEX fixed-4(학습량 0.6 %)는 SI-SNRi가 −2.2 dB로 혼합 신호보다 나쁘고, PhaseCoder 1.5M은 위치를 배우지 못해 무작위 수준입니다. 대체 LLM은 답 형식과 위치 일부를 배웠지만 논문 Gemma SFT보다 크게 나쁩니다.
   - PhaseCoder 전체 시스템(공식 Gemma LLM)은 여전히 BLOCKED입니다.
 - 학습하지 않은 출력은 성능으로 보고하지 않았습니다. random weight도, 크기만 맞춘 모델도 결과로 쓰지 않았습니다.
 - 표 두 개를 다시 만들었습니다.
