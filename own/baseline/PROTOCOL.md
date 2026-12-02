@@ -2577,3 +2577,26 @@ no scored result changed: paper-faithful S=5 stays eval 20.993 / dev 21.451 (met
 Conclusion: no official-implementation error, so no fix control is registered and no condition is re-evaluated. Status unchanged
 (C COMPLETE, B PAPER-FAITHFUL, A STRICT MISMATCH). Resources: one process at a time on cores 12-15 (nice 10), internals test 75 s
 and 3.5 GiB peak, MemAvailable >= 28 GiB, no GPU, disk 17 GB free at the end.
+
+## Outcome 2026-12-02 19:14 KST: Nemotron NEM 9.1 / 9.2 (directive 18:49; registration 18:54)
+- 9.1 final diff table: evidence/inputs/nemotron-patch-diff-table-20261202.json and .md (math ops form-only for STFT and abs(X)^2,
+  allocation/lifetime changed, STFT values, padding, batch composition, precision, posterior, RTTM, DER/SCA unchanged; file:line for
+  both sides). Coverage split: (a) compared directly with the unmodified default path - NOTSOFAR-1 SC 160/160, AMI SDM [12,16),
+  AliMeeting Far [17,20), the split loop at max_batch_dur=3000, cu12 whole-condition features; (b) OPEN - first card sub-batches AMI
+  [0,12) and AliMeeting [0,17): no unmodified-default reference in cu13 at any level, cu12 features only; needs >= 22 GiB GPU.
+- 9.2 CPU analysis (existing outputs; evidence/inputs/nemotron-mismatch-analysis-20261202.json, margins from
+  tools/nemotron_mismatch_margins_20261202.py): our SCA equals the official script's own logged Spk. Count Acc. (der.py:221-241,
+  588-601, 640, 656) for A and B in all 12 mismatching conditions; counts rebuilt from posteriors (any 10 ms frame p > 0.5,
+  vad_utils.py:2139-2146) equal the RTTM counts on every recording. Streaming settings equal the card table (README.md:153-156).
+  Channels: AMI Array1-01 (get_ami_data.py:30); AliMeeting Far channel 0 by the official lhotse loader
+  (audio_to_diar_label_lhotse.py:63,75); NOTSOFAR-1 sc ch0. No official data prep documents a headset mix (card README.md:481,485
+  text only; chime-utils notsofar1.py:181-199 per-speaker lapel devices; lhotse ali_meeting.py:136-173 per-speaker headset
+  recordings). Margins: only 0.02-0.06 % of speaker-frames lie within one bf16 step of 0.5, yet A and B disagree on 0.04-0.95 % of
+  frame decisions (divergence through the streaming state); AliMeeting Far 0.64 B flip at a 7/19-step count margin; AliMeeting Near
+  30.4 miscount at 97 steps in every stack (not floating point); NOTSOFAR-1 MHM flips in identical session pairs at 1.5-29 steps.
+- GPU control (as registered; one EXCLUSIVE hold 18:53:45-19:11:54, 3 runs, 17.6 GPU-min, 6.9 GB peak, all exit 0): AMI SDM 0.32 s,
+  stack A, 1-LSB TPDF dither, seeds 0/1/2: DER 13.068 / 13.330 / 15.101 (sd 1.106 pp), SCA 87.5 and MAE 0.125 in all three (same
+  miscounted EN2002c, ES2004b). Unperturbed A 13.392 and B 13.089 lie inside the range; the card 12.95 lies 0.118 below it.
+  Registered rule: sd >= 0.15 met, card inside range not met -> INCONCLUSIVE. Reading: an inaudible 1-LSB perturbation moves this
+  condition's DER by up to 2.0 pp, more than any A/B/card gap, while the speaker count stays fixed. Registered values unchanged; no
+  status change; no second experiment.
