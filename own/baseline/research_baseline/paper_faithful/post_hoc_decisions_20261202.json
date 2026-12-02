@@ -104,6 +104,15 @@
    "decision": "AliMeeting Far = array channel 0; AliMeeting Near and NOTSOFAR-1 MHM = own sums of the headset recordings (NVIDIA mix unpublished; marked official_dataset=no).",
    "result_known_before": "yes: AliMeeting Track B runs and a 2026-11-26 NOTSOFAR-1 MHM run existed; today's NOTSOFAR-1 MHM card-default runs are new in both stacks",
    "score_independent_evidence": "the card names no channel and publishes no mix."
+  },
+  {
+   "id": "spatex-pf-tolerance-protocol-20261202-1028",
+   "model": "spatex",
+   "registered": "PROTOCOL.md 2026-12-02 10:28 KST (10-hour directive; outcome 11:12)",
+   "decision": "Separate PAPER-FAITHFUL tolerance track for the 31 variable-array cells: (a) the 19 cells with a registered Strict tolerance keep it; (b) PESQ, dIPD, dILD and Pres@5 get T = 10 display units of the printed paper value (PESQ 0.10, dIPD 0.010 rad, dILD 0.010 dB, Pres@5 1.0 pp; the same 10x ratio the registered SI-SNRi/SNRi and STOI tolerances have to their printed precision); (c) dITD gets T = max(0.10, 3 sd(D)/sqrt(N)), D = per-scene difference between the official AMP batch-8 export and a GPU fp32 batch-1 execution (1_4ch_fixed all 500 scenes: T 0.544; 2-8 matched T 1.146 and 9-10 unmatched T 0.166 estimated from 25-scene CPU samples because the GPU leg did not finish in its window). Result: 30/31 cells inside, 7/8 conditions PAPER-FAITHFUL PASS, 9-10 unmatched NOT PASS (dITD |d| 0.464). Strict criteria, verdict code and master_evaluation.csv unchanged; no Strict PASS.",
+   "result_known_before": "yes: all 31 A/B values (and the dITD differences) were known when the protocol was written; disclosed as post hoc",
+   "score_independent_evidence": "display precision of the paper tables; dITD dispersion measured from executions that differ only in numerics (no setting chosen by agreement with the paper); the two dITD PASSes (4ch fixed, 2-8 matched) are flagged JUDGMENT-DEPENDENT (record evidence/inputs/spatex-paperfaithful-tolerance-20261202.json).",
+   "adopted_for": "PAPER-FAITHFUL track only (not Strict)"
   }
  ]
 }
