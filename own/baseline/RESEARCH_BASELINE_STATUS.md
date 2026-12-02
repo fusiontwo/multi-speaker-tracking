@@ -23,16 +23,22 @@
 
 PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입니다. 공개된 encoder만 검증했습니다.
 
-**2026-12-02 지시의 세 상태** (상세: `FINAL_BASELINE_REPRODUCTION_REPORT.md`, 20개 항목 표
-`research_baseline/paper_faithful/FINAL_MODEL_TABLE_20261202.csv`). 위 표의 STRICT 열은 바뀌지 않았습니다.
+**2026-12-02 지시의 세 상태 — 10시간 지시(10:00–20:00) 반영** (상세: `FINAL_BASELINE_REPRODUCTION_REPORT.md` 첫 절, 구성요소별 표
+`research_baseline/paper_faithful/FINAL_MODEL_TABLE_20261202.csv`). 위 표의 STRICT 열은 바뀌지 않았습니다. "우리 가중치" 행은 저자 모델이 아닙니다.
 
-| 모델 | IMPLEMENTATION | PAPER-FAITHFUL | STRICT |
-|---|---|---|---|
-| Community-1, DiariZen, Dixtral, DiCoW | COMPLETE | 예 | READY |
-| Nemotron-3-Diarization | COMPLETE (무료 24조건 × 2 stack) | 예 | READY 아님 |
-| LS-EEND (AMI) | COMPLETE | 예 (+0.233 / +0.481 DER) | MISMATCH |
-| SPATEX (variable-array) | COMPLETE (fixed-array 재학습 HARDWARE-BLOCKED) | 예 (저자 공개 평가셋) | READY 아님 |
-| PhaseCoder | COMPONENT COMPLETE (6M만) | 6M RAW만 예 | BLOCKED |
+| 모델 / 구성요소 | IMPLEMENTATION | PAPER-FAITHFUL | STRICT | 10시간 지시에서 |
+|---|---|---|---|---|
+| Community-1, DiariZen, Dixtral, DiCoW | COMPLETE | 예 | READY | 변경·재실행 없음 |
+| Nemotron-3-Diarization | COMPLETE | 예 | READY 아님 | 16 GB 패치 = 수정 없는 기본 경로 12/12 비트 동일; DER+SCA 동시 통과 A 14 / B 15 / 둘 다 12 (24조건 중); Strict 라운드 안 함 |
+| LS-EEND (AMI) | COMPLETE | 예 (+0.233 / +0.481 DER) | MISMATCH | 가설 13개·진단 2개, 공식 근거 있는 오류 없음 |
+| SPATEX variable-array | COMPLETE | 예; 별도 PF 허용오차로 30/31셀, 7/8조건 (사후, 2개 판단 의존) | READY 아님 | dITD = 실행 수치의 lag 뒤집힘, 바꾼 것 없음 |
+| SPATEX fixed-4 (저자 97.pt) | BLOCKED (미공개) | — | — | — |
+| SPATEX fixed-4 독립 재학습 (우리 가중치) | 학습·평가 완료, 재현 안 됨 | 아니오 (학습량 0.6 %) | 해당 없음 | 메모리 부족 해결(activation checkpointing, 동등성 확인), 750 step, SI-SNRi −2.22 |
+| PhaseCoder 6M | COMPONENT COMPLETE | RAW 예 | BLOCKED | 변경 없음 (LLM의 고정 encoder) |
+| PhaseCoder 1.5M (저자) | BLOCKED (미공개) | — | — | — |
+| PhaseCoder 1.5M 독립 재학습 (우리 가중치) | INCOMPLETE (위치를 배우지 못함) | 아니오 | 해당 없음 | 103k step, 합성 검증 방위각 무작위 수준, 최적화 실패(파이프라인 버그 아님) |
+| PhaseCoder LLM (Gemma, 공식) | BLOCKED (licence 403, 자산 미공개) | — | — | 우회 안 함 |
+| PhaseCoder 대체 LLM (Granite Speech 2B, 우리 가중치) | 학습 완료, 평가 진행 중 | 아니오 (대체 LLM, 축소 학습) | 해당 없음 | 2,036 step 축소 학습(논문 단계의 0.185배), 고정 PhaseCoder-6M 공간 token + projector + LoRA |
 
 ## 1. pyannote Community-1
 - **구성요소:**
@@ -433,12 +439,12 @@ PhaseCoder의 1.5M checkpoint와 Gemma 기반 전체 Audio LLM은 **BLOCKED**입
 
 | 범위 | 필요한 것 |
 |---|---|
-| Nemotron Strict | VRAM 24 GB 이상 GPU(사용자 승인), 또는 compatibility patch 경로를 Strict에 인정할지 사용자 결정 |
+| Nemotron Strict | VRAM 24 GB 이상 GPU(사용자 승인), 또는 compatibility patch 경로를 Strict에 인정할지 사용자 결정. 2026-12-02 10시간 지시: 패치 = 기본 경로 12/12 비트 동일이지만, 인정하려면 판정 코드 변경(READY 4 binding 무효)이 필요하고 그래도 8조건 중 최대 4개만 통과하므로 Strict 라운드를 열지 않음 |
 | LS-EEND Strict | 저자 답변(8 kHz 변환, max_speakers, 채점 해상도). CALLHOME·DIHARD는 유료라 제외 |
 | SPATEX Strict | 저자 테스트셋은 2026-12-02 확보·평가 완료. 공차 미등록 지표(dIPD/dITD/dILD/PESQ/Pres@5)에 대한 사용자 결정, 또는 범위 변경 |
-| SPATEX fixed-array 모델 | 저자 97.pt 공개, 또는 24 GB 이상 GPU에서 공식 재학습(준비 완료) |
+| SPATEX fixed-array 모델 | 저자 97.pt 공개. 16 GB 메모리 문제는 해결(activation checkpointing overlay, 동등성 확인)했고 750 step 축소 재학습은 재현하지 못함(SI-SNRi −2.22); 논문 규모는 약 225 GPU-h 더 필요 |
 | SPATEX 실제 녹음 | 실측 RIR 합성 장면(MIRD)은 통과했지만 실제 녹음 2종은 실패했습니다. 필요한 것: 학습 계열 배열로 평면 위 음원을 녹음하고 정답 신호가 있는 실제 녹음 데이터, 또는 저자 안내 |
-| PhaseCoder Strict | 평가 목록, speech-frame rule, 격자 확인, 1.5M checkpoint. 전체 시스템은 Gemma LoRA와 projector, Gemma licence 수락(사용자) |
+| PhaseCoder Strict | 평가 목록, speech-frame rule, 격자 확인, 1.5M checkpoint. 전체 시스템은 Gemma LoRA와 projector, Gemma licence 수락(사용자). 1.5M 독립 재학습(103k step)은 위치를 배우지 못했고, 논문 일정(약 70만 step, 약 28 GPU-h)이 필요 |
 | DiCoW 승인 범위 밖 | LSMix-3, Libri3Mix를 GPU에서 진행 중. 끝나면 결과표를 한 번 재생성하고 바뀐 행만 감사 |
 | Community-1 Ego4D | licence key 설정 후 진행(후순위) |
 
