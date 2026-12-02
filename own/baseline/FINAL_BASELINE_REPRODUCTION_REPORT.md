@@ -166,6 +166,7 @@
 | Figure 2 DOA drift (0/5/10/15°) | 15.07 / 15.15 / 15.58 / 16.16 | 2.070 / 2.507 / 4.241 / 7.142 | +13.00 … +9.01 |
 
   - 저자의 fixed-4 장면별 결과와 비교하면 평균 |차이|는 SI-SNRi 15.64 dB, dITD 40.0 µs입니다.
+  - **독립 재채점(18:4x, CPU만):** 공식 CPU 추론 경로(`pact.inference`, torch 2.4.1 fp32, 공식 트리 수정 없음)와 우리 float64 numpy 채점으로 25장면을 다시 계산했습니다. GPU 평가와의 차이는 SI-SNRi 평균 0.00055 dB, 최대 0.0017 dB이고, SNRi는 최대 0.0002 dB입니다. 파형은 저장하지 않았고 기록은 13.6 KB JSON 하나입니다(`evidence/inputs/spatex-fixed4-independent-20261202.json`).
   - 학습량 0.6 %로는 SI-SNRi가 음수입니다. **이 수치를 논문의 fixed-array 모델로 읽으면 안 됩니다.**
 - **GPU:** 약 2.7시간(lease 164분: 학습 75.4 + 55.4, 평가 2.3 EXCLUSIVE + 18.9 L, 프로파일링·처리량 측정 11.7). dITD 점검 10분은 variable-array 쪽에 넣었습니다. 최대 메모리는 학습 step 4.72 GiB, 검증 중 8.55 GiB(할당).
 - **남은 것:** 논문 규모로 학습하려면 이 GPU에서 약 225 GPU-h(약 9.4일)가 더 필요합니다. 아니면 저자 97.pt가 있어야 합니다.
@@ -275,7 +276,7 @@
 | PhaseCoder 1.5M | 저자 checkpoint 미공개, 독립 재학습은 위치를 배우지 못함 | 저자 checkpoint, 또는 논문 일정(약 70만 step, 이 GPU에서 약 28 GPU-h) |
 | PhaseCoder Gemma LLM | BLOCKED | Gemma licence 수락(사용자), projector·LoRA·QA 평가셋 공개, 논문 규모 학습에는 80 GB급 GPU |
 | PhaseCoder Strict | BLOCKED | 평가 목록, speech-frame 규칙(미공개) |
-| SPATEX fixed-4 | 저자 97.pt 미공개, 축소 재학습 재현 안 됨 | 97.pt, 또는 논문 규모 학습(약 225 GPU-h, 메모리 문제는 해결됨). 재학습 평가는 설치 A만 돌렸고 독립 재채점이 없습니다(디스크 하한 도달로 추가 쓰기 중단) |
+| SPATEX fixed-4 | 저자 97.pt 미공개, 축소 재학습 재현 안 됨 | 97.pt, 또는 논문 규모 학습(약 225 GPU-h, 메모리 문제는 해결됨). 재학습 평가는 설치 A GPU만 돌렸습니다. 독립 CPU 재채점(25장면)은 일치합니다 |
 | SPATEX Strict | READY 아님 | 미등록 지표 허용오차에 대한 사용자 결정 |
 | Nemotron Strict | READY 아님 | 24 GB 이상 GPU, 또는 판정 코드 변경 승인(권장하지 않음, 최대 4/8) |
 | LS-EEND | MISMATCH | 저자 정보(8 kHz 파일, dither, max_speakers, Table VII checkpoint) |

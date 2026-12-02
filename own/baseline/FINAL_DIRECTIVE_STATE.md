@@ -166,3 +166,5 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   - Not done (disclosed): SPATEX fixed-4 retrain has no installation-B run and no independent re-score (disk floor reached; no further data writes).
   - Disk 20 GB free at 18:28 and falling ~3.7 GB/h from RECOVER-16 N02 probe-2 alone (not touched): user decision pending.
   - No push, no merge, nothing deleted.
+- 18:4x SPX fixed-4 independent re-score (CPU only, in memory, 25 scenes, official pact.inference CPU path, own numpy SI-SNR): mean |d| 0.00055 dB,
+  max 0.0017 dB vs the GPU eval; only a 13.6 KB JSON written (evidence/inputs/spatex-fixed4-independent-20261202.json). Gap closed except installation B.

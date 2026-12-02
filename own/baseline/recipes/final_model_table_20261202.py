@@ -85,7 +85,9 @@ ROW_SPATEX_FIXED4_RETRAIN = dict(
     our_performance='SI-SNRi -2.219, dIPD 0.918, dITD 42.63; Figure 2 SI-SNRi -2.218 / -2.212 / -2.229 / -2.222, drift 15.07 / 15.15 / 15.58 / 16.16 (installation A); '
                     'per scene vs the authors\' fixed-4 export: mean |d| 15.64 dB SI-SNRi, 40.0 us dITD',
     deviations_from_official='activation checkpointing per block (training-only overlay, equivalence shown); 2 epochs instead of the release schedule; epoch 0 held the lease 75 min (> 60-min rule, disclosed)',
-    independent_verification='overlay equivalence (outputs, loss, gradients equal to the official model); official tree clean after training; no installation-B run',
+    independent_verification='overlay equivalence (outputs, loss, gradients equal to the official model); official tree clean after training; '
+                             'independent CPU re-score (official pact.inference CPU path, torch 2.4.1 fp32, own float64 numpy SI-SNR) on 25 scenes: SI-SNRi mean |d| 0.00055 dB, max 0.0017 dB vs the GPU evaluation '
+                             '(evidence/inputs/spatex-fixed4-independent-20261202.json); no installation-B GPU run',
     gpu_hours_this_run='~2.7 (164 lease-min: training 75.4 + 55.4, eval 2.3 EXCLUSIVE + 18.9 L, profiling/throughput 11.7; the 10-min dITD check is counted in the variable-array row)',
     peak_vram='4.72 GiB per training step; segment peak 8.55 GiB allocated / 9.43 GiB reserved (validation); unpatched official step ~17.3 GiB',
     latency='offline (whole 2 s scene)', rtf='not measured for the retrain', supported_speakers='one target per call, 4 fixed microphones',
