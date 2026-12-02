@@ -24,10 +24,12 @@ F = E / 'eval'
 TREE = R / 'src/spatex'
 LABEL = ("independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt "
          "(INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)")
-PAPER_SCALE = {'epochs': 99, 'scenes_per_epoch': 10000, 'global_batch': 8, 'gpus': 8,
-               'scenes_total': 990000, 'optimizer_steps_total': 123750,
-               'note': "release config spatex_fixed4.json (epochs 99, num_samples 10000, batch 8); the authors' archive path "
-                       "names the fixed-4 run 'mctatt_logit_mean_fixed4_3090' (results/SOURCES.json)"}
+PAPER_SCALE = {'epochs': 100, 'scenes_per_epoch': 10000, 'global_batch': 8, 'gpus': 8,
+               'scenes_total': 1000000, 'optimizer_steps_total': 125000,
+               'note': "release config spatex_fixed4.json (epochs 99, num_samples 10000, batch 8); train.py:740 runs epochs "
+                       "start..epochs inclusive = 100 epochs (corrected 2026-12-02 20:0x; earlier text said 99 epochs / 990,000 "
+                       "scenes / 123,750 steps); the authors' archive path names the fixed-4 run 'mctatt_logit_mean_fixed4_3090' "
+                       "(results/SOURCES.json)"}
 
 
 def sha(p):

@@ -2769,3 +2769,30 @@ The Granite system stays a separate SUBSTITUTE reference experiment; it does not
    evidence/inputs/phasecoder-llm-20261202.json (rsl2019_wer_label, per-score labels); numbers unchanged.
 - Records updated: evidence/inputs/phasecoder-llm-20261202.json (spatial_controls, official_gemma_system, rsl2019_wer_label),
   research_baseline/paper_faithful/phasecoder_llm_20261202.csv (RSL WER relabel). Nothing committed.
+
+## Outcome 2026-12-02 20:33 KST: SPATEX fixed-4 Gate 3 continuation, hold 1 (EXCLUSIVE 20:07:22-20:32:44, 25.3 min)
+Restarted from the seed-230 initialisation (hold-0 state was not saved); it reproduces hold 0 exactly where they overlap (pass-10
+SI-SNRi -7.2632 dB, leakage -8.56, loss 0.4066, identical). After 118 passes = 944 optimizer steps: training loss 0.4915 -> 0.2360
+(0.48x); SI-SNRi on the 16 training scenes +4.30 dB; leakage -14.00 dB (as worded vs the random-init -29.13: still not met); 944
+gradient norms finite (median 0.199); peak 4.88 GiB. Switch test: normal DOA closer to the target 16/16; swapped DOA closer to
+interferer 1 in 3/16 (target 0.86 -> -7.95, interferer 1 -18.02 -> -10.97; E = 15.86 dB > E0 14.13). Verdict by the registered rule:
+CONTINUE (hold 2 queued). State saved: gates/gate3_state.pt (55.7 MB, overwritten in place).
+
+## Outcome 2026-12-02 21:09 KST: SPATEX fixed-4 Gate 3 continuation, hold 2 (EXCLUSIVE 20:43:52-21:09:11)
+Continued from the saved state (pass 118 -> 237, 1,896 optimizer steps in total): training loss 0.2360 -> 0.1503; SI-SNRi on the
+16 training scenes +9.11 dB; leakage -22.04 dB (as worded vs -29.13 at the random init: still not met); gradient norms finite.
+Switch test: normal DOA closer to the target 16/16; swapped DOA closer to interferer 1 in 3/16; E = 26.29 dB (> E0 14.13: the
+swapped-DOA effect grew, mostly as target suppression). Registered early-stop needs both "switch <= 3/16" and "E <= 14.13", so
+the rule says CONTINUE: hold 3 (the last allowed) is queued.
+
+## Outcome 2026-12-02 21:27 KST: SPATEX fixed-4 Gate 3 continuation stopped before hold 3 (disk floor); Gate 3 NOT PASS; Gate 4 not run
+Hold 3 was waiting for the EXCLUSIVE lease and was withdrawn before acquiring it: free disk 9.5 GB (21:12) -> 8.7 GB (21:27), falling
+~3.2 GB/h because of RECOVER-16, would cross the 8-GB stop floor (~21:40) inside the ~26-min hold, so the hold could not finish under
+the registered stop rule; no GPU was used for it (pre-emptive use of the "stop if free disk < 8 GB" rule, disclosed).
+Gate 3 result over holds 0-2 (criteria unchanged): (i) PASS (loss 0.4915 -> 0.1503); (ii) PASS (SI-SNRi on the 16 training scenes
++9.11 dB at 1,896 steps); (iii) not met as worded (leakage -22.04 dB vs the random-init -29.13 dB; from the first trained
+evaluation -8.56 dB it fell steadily); (iv) PASS (all norms finite); (v) NOT met: swapped DOA closer to interferer 1 in 3/16 at hold
+0, 1 and 2 (normal DOA closer to the target 16/16), while the swapped-DOA effect grew from E0 14.13 to 15.86 to 26.29 dB (at hold 2:
+target 5.67 -> -7.76 dB, interferer 1 -25.82 -> -12.95 dB when the DOA is swapped). So the DOA cue now suppresses the target strongly
+but does not yet hand the output to the interferer. The 85.pt control (19:57) shows the measurement is valid. Gate 3: NOT PASS;
+Gate 4: not run (it needs Gate 3 PASS). State kept: gates/gate3_state.pt (55.7 MB, pass 237) for a later hold 3 if the user wants it.

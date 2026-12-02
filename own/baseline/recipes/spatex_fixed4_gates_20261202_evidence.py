@@ -68,6 +68,32 @@ CHECKS = {
 }
 
 
+ADDON = {
+    'status': 'DESIGN ONLY (not built, not run; user decision pending: 226 GPU-h, dedicated window, ~5.6 GB disk)',
+    'why': 'one official epoch (10,000 scenes) holds the GPU ~2.26 h; the official trainer checkpoints only at epoch end '
+           '(train.py:842), so <= 30-min lease holds are impossible without a mid-epoch save/resume',
+    'design': [
+        'overlay only (train_overlay.py), official tree unchanged; wrap train.train_epoch_accumulated so that, after every K-th '
+        'completed accumulation group (optimizer step) and before a deadline, it saves {model, Adam, LR scheduler, GradScaler, '
+        'epoch, micro-batches consumed, torch/cuda/python/numpy RNG states, train metric partial sums} to one file overwritten in place '
+        '(~56 MB), then exits cleanly',
+        'resume: rebuild the epoch exactly as the trainer does (data_train.set_epoch(epoch), set_random_seed(_epoch_seed), loader '
+        'generator seeded with _process_seed), restore the saved states, skip the first B consumed micro-batches by iterating the '
+        'sampler indices only (no scene generation), restore RNG states, continue the same accumulation group boundary',
+        'the epoch-end path (validation, scheduler step, official <epoch>.pt) stays the official code',
+        'data-loader workers: scenes are seeded per (seed, epoch, index) (dataset.py:417-424), so skipping indices does not change '
+        'later scenes; worker RNG (seed_data_worker) does not affect scene content'],
+    'equivalence_check_required_before_use': [
+        'E1 (CPU fp32, deterministic): N steps uninterrupted vs the same N steps split at step k (save, new process, resume): '
+        'parameters, Adam state, GradScaler state and the next-batch indices bitwise equal; k at an accumulation-group boundary and '
+        'one k mid-group (must be refused or handled)',
+        'E2 (GPU AMP): same split on GPU; differences no larger than two uninterrupted repeats (non-deterministic kernels)',
+        'E3: the epoch-end validation numbers of an uninterrupted short epoch (--n_train_items) and of the split epoch agree within '
+        'the E2 floor; the official <epoch>.pt from both paths loads and resumes',
+        'E4: dropout/RNG continuity: the dropout masks of the first resumed micro-batch equal those of the uninterrupted run (CPU)'],
+}
+
+
 def main():
     out = {'title': 'SPATEX fixed-4 training path: stage gates (user directive 2026-12-02 18:49)',
            'registration': 'PROTOCOL.md "Registered 2026-12-02 19:03 KST" (appended 18:53, corrected in the next line)',
@@ -80,7 +106,9 @@ def main():
            'gate3_tiny_set': load(G / 'gate3_tiny_gpu.json'),
            'gate3_first_broken_point_switch_reference': load(G / 'gate3_switchref.json'),
            'gate4': load(G / 'gate4.json'),
-           'gate5_prepared': load(G / 'gate5.json')}
+           'gate5_prepared': load(G / 'gate5.json'),
+           'gate5_mid_epoch_checkpoint_addon_design': ADDON,
+           'gate3_continuation': {h: load(G / ('gate3_hold%d.json' % h)) for h in (1, 2, 3)}}
     (BASE / 'evidence/inputs/spatex-fixed4-gates-20261202.json').write_text(json.dumps(out, indent=1) + '\n')
     print('written', os.path.getsize(BASE / 'evidence/inputs/spatex-fixed4-gates-20261202.json'))
 

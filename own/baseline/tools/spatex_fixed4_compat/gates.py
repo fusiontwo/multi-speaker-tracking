@@ -165,15 +165,22 @@ def mode_tiny(a, device):
                             'mix_si_snr_int_sum': si_snr(mix, i1 + i2)})
         model.train()
         keys = out[0].keys()
-        return {k: float(np.mean([o[k] for o in out])) for k in keys} | (
-            {'frac_closer_to_int1_than_target': float(np.mean([o['si_snr_int1'] > o['si_snr_target'] for o in out]))}
-            if switch else {})
+        return {k: float(np.mean([o[k] for o in out])) for k in keys} | {
+            'frac_closer_to_int1_than_target': float(np.mean([o['si_snr_int1'] > o['si_snr_target'] for o in out]))}
 
     t0 = time.time()
-    curve = [{'pass': 0, 'optimizer_steps': 0, 'eval': evaluate(), 'switch': evaluate(True)}]
-    losses = []
     gen = random.Random(230)
     n = 0
+    if a.state and os.path.exists(a.state):  # Gate 3 continuation (amendment 2026-12-02 20:0x): resume the saved state
+        st = torch.load(a.state, map_location='cpu', weights_only=False)
+        model.load_state_dict(st['model_state_dict'])
+        opt.load_state_dict(st['optim_state_dict'])
+        scaler.load_state_dict(st['scaler_state_dict'])
+        n = int(st['passes'])
+        gen.setstate(st['shuffle_rng_state'])
+    n0 = n
+    curve = [{'pass': n, 'optimizer_steps': n * a.n_scenes // a.accum, 'eval': evaluate(), 'switch': evaluate(True)}]
+    losses = []
     while time.time() - t0 < a.minutes * 60:
         order = list(range(a.n_scenes))
         gen.shuffle(order)
@@ -182,7 +189,7 @@ def mode_tiny(a, device):
         res = official_steps(model, opt, scaler, batches, device, p, a.accum)
         n += 1
         losses.append(res['loss'])
-        if n % a.eval_every == 0:
+        if (n - n0) % a.eval_every == 0:
             curve.append({'pass': n, 'optimizer_steps': n * a.n_scenes // a.accum, 'train_loss': res['loss'],
                           'eval': evaluate(), 'switch': evaluate(True),
                           'grad_norm_recent': {'mean': float(np.mean(norms[-50:])), 'max': float(np.max(norms[-50:])),
@@ -192,11 +199,14 @@ def mode_tiny(a, device):
             print(json.dumps({k: (round(v, 3) if isinstance(v, float) else v) for k, v in curve[-1]['eval'].items()}
                              | {'pass': n, 'loss': round(res['loss'], 4), 'switch_frac': curve[-1]['switch'][
                                  'frac_closer_to_int1_than_target']}), flush=True)
-    if n % a.eval_every:
+    if (n - n0) % a.eval_every:
         curve.append({'pass': n, 'optimizer_steps': n * a.n_scenes // a.accum, 'train_loss': losses[-1],
                       'eval': evaluate(), 'switch': evaluate(True), 'elapsed_min': (time.time() - t0) / 60})
     torch.nn.utils.clip_grad_norm_ = orig_clip
-    return {'mode': 'tiny', 'device': str(device), 'n_scenes': a.n_scenes, 'accumulation': a.accum, 'micro_batch': 1,
+    if a.state:
+        torch.save({'model_state_dict': model.state_dict(), 'optim_state_dict': opt.state_dict(),
+                    'scaler_state_dict': scaler.state_dict(), 'passes': n, 'shuffle_rng_state': gen.getstate()}, a.state)
+    return {'mode': 'tiny', 'start_pass': n0, 'state': a.state, 'device': str(device), 'n_scenes': a.n_scenes, 'accumulation': a.accum, 'micro_batch': 1,
             'passes': n, 'optimizer_steps': n * a.n_scenes // a.accum, 'train_loss_per_pass': losses,
             'grad_norms': {'n': len(norms), 'all_finite': bool(np.isfinite(norms).all()), 'first10': norms[:10],
                            'last10': norms[-10:], 'median': float(np.median(norms)) if norms else None},
@@ -309,6 +319,7 @@ def main():
     ap.add_argument('--threads', type=int, default=4)
     ap.add_argument('--val_scenes', type=int, default=200)
     ap.add_argument('--ckpts', default='')
+    ap.add_argument('--state', default='')
     ap.add_argument('--chunk', type=int, default=600)
     ap.add_argument('--chunks', type=int, default=2)
     ap.add_argument('--out', required=True)
