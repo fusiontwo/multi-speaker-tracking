@@ -68,7 +68,32 @@ def pending(model, component):
                 implementation_status='PENDING')
 
 
-ROW_SPATEX_FIXED4_RETRAIN = pending('SPATEX', 'fixed-4 model, INDEPENDENT RETRAIN (reduced scale)')
+ROW_SPATEX_FIXED4_RETRAIN = dict(
+    model='SPATEX', component='fixed-4 model, INDEPENDENT RETRAIN (reduced scale, 750 steps) - not the paper\'s 97.pt',
+    diff=lambda: pf('spatex_fixed4_20261202.csv', lambda r: r['ours_A'] != '', 'metric units'),
+    implementation_status='IMPLEMENTATION COMPLETE as a reduced-scale retrain (official trainer + activation-checkpointing overlay proven equivalent; trained, evaluated); paper cells not reproduced',
+    strict_status='n/a (never Strict: own weights)', paper_faithful_status='no (0.6 % of the paper\'s training)',
+    previous_status='HARDWARE-BLOCKED (official training step OOM on 16 GB)', result_origin=NEW,
+    new_this_run='OOM cause found (6 blocks x ~2.7 GiB activations, ~17.3 GiB per step); per-block activation-checkpointing overlay outside the official tree, '
+                 'proven equal to the official model (outputs, loss, gradients) -> 4.72 GiB per training step; 2-epoch reduced retrain; evaluation with the variable-array commands and metrics',
+    training_run='yes: 2 epochs, 3,600 + 2,400 scenes = 6,000 scenes, 750 optimizer steps (paper 990,000 scenes, 123,750 steps); val SI-SNRi -2.671 -> -2.381 dB; selected epoch 1 by the registered rule',
+    inference_run='yes: run_testsets --paper_metrics and eval_doa_preservation (offsets 0/5/10/15 deg) on the released 1_4ch_fixed set (500 scenes), installation A only',
+    steps_and_data_scale='750 of 123,750 optimizer steps (0.61 %); 6,000 of 990,000 training scenes',
+    official_checkpoint='no (own weights; official trainer and config; 97.pt unreleased)', official_dataset='yes: released 1_4ch_fixed (500 scenes)',
+    evaluation_conditions='same commands and metric definitions as the variable-array rows',
+    paper_performance='Table 3 fixed-4: SI-SNRi 13.22, dIPD 0.627, dITD 4.75; Figure 2 fixed-array: SI-SNRi 13.238 / 11.423 / 6.468 / 1.279 and DOA drift 2.070 / 2.507 / 4.241 / 7.142 at cue error 0/5/10/15 deg',
+    our_performance='SI-SNRi -2.219, dIPD 0.918, dITD 42.63; Figure 2 SI-SNRi -2.218 / -2.212 / -2.229 / -2.222, drift 15.07 / 15.15 / 15.58 / 16.16 (installation A); '
+                    'per scene vs the authors\' fixed-4 export: mean |d| 15.64 dB SI-SNRi, 40.0 us dITD',
+    deviations_from_official='activation checkpointing per block (training-only overlay, equivalence shown); 2 epochs instead of the release schedule; epoch 0 held the lease 75 min (> 60-min rule, disclosed)',
+    independent_verification='overlay equivalence (outputs, loss, gradients equal to the official model); official tree clean after training; no installation-B run',
+    gpu_hours_this_run='~2.9 (174 lease-min: training 75.4 + 55.4, eval 2.3 EXCLUSIVE + 18.9 L, profiling 11.7, dITD 10.0)',
+    peak_vram='4.72 GiB per training step; segment peak 8.55 GiB allocated / 9.43 GiB reserved (validation); unpatched official step ~17.3 GiB',
+    latency='offline (whole 2 s scene)', rtf='not measured for the retrain', supported_speakers='one target per call, 4 fixed microphones',
+    input_output_format='4-channel 8 kHz WAV + oracle target DOA -> 4-channel target estimate',
+    rerun_command='SPATEX_RETRAIN_EPOCHS=2 bash recipes/spatex_fixed4_retrain_20261202.sh; bash recipes/spatex_fixed4_eval_20261202.sh; .artifacts/env/spatex-gpu/bin/python -I recipes/spatex_fixed4_collect_20261202.py',
+    resume_command='SPATEX_RETRAIN_EPOCHS=2 setsid nohup bash recipes/spatex_fixed4_retrain_20261202.sh >> .artifacts/outputs/spatex-fixed4-retrain-20261202/run/driver.log 2>&1 < /dev/null & (skips epochs whose checkpoint exists)',
+    remaining_components='full-scale training (~225 more GPU-h on this GPU, ~9.4 days) or the authors\' 97.pt',
+    limitations='never read as the paper\'s fixed-array model; 0.6 % training gives negative SI-SNRi')
 ROW_PHASECODER_1P5M_RETRAIN = dict(
     model='PhaseCoder', component='1.5M encoder, INDEPENDENT RETRAIN (reduced scale) - registered model did not learn localization',
     diff=lambda: pf('phasecoder_1p5m_20261202.csv', lambda r: r['condition'].startswith('RAW') and r['ours_A'] != '', 'deg / %'),
