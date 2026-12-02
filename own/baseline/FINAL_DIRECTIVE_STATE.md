@@ -69,3 +69,12 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
 ## Progress log (10-hour directive)
 - 10:04 JAX CUDA env built (4.3 GB); Gemma `google/gemma-3n-E4B-it` still HTTP 403 with the user's token (fine-grained token
   that reads other gated repos, e.g. pyannote) → licence not accepted; no bypass, no ungated mirror.
+- 10:15 DISK FINDING (not ours, not touched): RECOVER-16 N02 probe failed at 01:00:22 (no speakers found); probe-2
+  (rig.py pid 512249, `inputs: []`) has been recording the UMA-16 since 01:05 without stopping: 31 GB at 10:04 in
+  `uma16-data-gen/data/N02_2026-12-02/probe-2`, growing ~1 MiB/s (~3.4 GB/h). This alone takes free disk from 58 GB to ~24 GB
+  by 20:00 and fills the disk around midnight; N03 (01:00) will not have its ~31 GB. The directive forbids touching RECOVER-16,
+  so it is left running; the user must decide (reported in the final summary; a push notification was not delivered because
+  the terminal is active).
+- Revised disk rule for this directive (because the rig, not this work, is crossing the 42/60 GB marks): this directive's
+  total new disk ≤ 15 GB (P15 3, PLLM 7, SPX 2, NEM 1, LSE 1, envs counted: phasecoder-gpu 4.3 GB already), and an absolute
+  floor: stop writing if free < 20 GB.
