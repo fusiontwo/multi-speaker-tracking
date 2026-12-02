@@ -76,9 +76,9 @@ ROW_SPATEX_FIXED4_RETRAIN = dict(
     previous_status='HARDWARE-BLOCKED (official training step OOM on 16 GB)', result_origin=NEW,
     new_this_run='OOM cause found (6 blocks x ~2.7 GiB activations, ~17.3 GiB per step); per-block activation-checkpointing overlay outside the official tree, '
                  'proven equal to the official model (outputs, loss, gradients) -> 4.72 GiB per training step; 2-epoch reduced retrain; evaluation with the variable-array commands and metrics',
-    training_run='yes: 2 epochs, 3,600 + 2,400 scenes = 6,000 scenes, 750 optimizer steps (paper 990,000 scenes, 123,750 steps); val SI-SNRi -2.671 -> -2.381 dB; selected epoch 1 by the registered rule',
+    training_run='yes: 2 epochs, 3,600 + 2,400 scenes = 6,000 scenes, 750 optimizer steps (paper 100 epochs = 1,000,000 scenes, 125,000 steps); val SI-SNRi -2.671 -> -2.381 dB; selected epoch 1 by the registered rule',
     inference_run='yes: run_testsets --paper_metrics and eval_doa_preservation (offsets 0/5/10/15 deg) on the released 1_4ch_fixed set (500 scenes), installation A only',
-    steps_and_data_scale='750 of 123,750 optimizer steps (0.61 %); 6,000 of 990,000 training scenes',
+    steps_and_data_scale='750 of 125,000 optimizer steps (0.60 %); 6,000 of 1,000,000 training scenes; stage gates (master directive): overlay == unpatched over two optimizer steps (bitwise); tiny-set Gate 3 NOT PASS after 1,896 steps (train SI-SNRi +9.11 dB, DOA switch 3/16 vs released 85.pt 15/16)',
     official_checkpoint='no (own weights; official trainer and config; 97.pt unreleased)', official_dataset='yes: released 1_4ch_fixed (500 scenes)',
     evaluation_conditions='same commands and metric definitions as the variable-array rows',
     paper_performance='Table 3 fixed-4: SI-SNRi 13.22, dIPD 0.627, dITD 4.75; Figure 2 fixed-array: SI-SNRi 13.238 / 11.423 / 6.468 / 1.279 and DOA drift 2.070 / 2.507 / 4.241 / 7.142 at cue error 0/5/10/15 deg',
@@ -94,7 +94,7 @@ ROW_SPATEX_FIXED4_RETRAIN = dict(
     input_output_format='4-channel 8 kHz WAV + oracle target DOA -> 4-channel target estimate',
     rerun_command='SPATEX_RETRAIN_EPOCHS=2 bash recipes/spatex_fixed4_retrain_20261202.sh; bash recipes/spatex_fixed4_eval_20261202.sh; .artifacts/env/spatex-gpu/bin/python -I recipes/spatex_fixed4_collect_20261202.py',
     resume_command='SPATEX_RETRAIN_EPOCHS=2 setsid nohup bash recipes/spatex_fixed4_retrain_20261202.sh >> .artifacts/outputs/spatex-fixed4-retrain-20261202/run/driver.log 2>&1 < /dev/null & (skips epochs whose checkpoint exists)',
-    remaining_components='full-scale training (~225 more GPU-h on this GPU, ~9.4 days) or the authors\' 97.pt',
+    remaining_components='DOA-based target selection not yet learned (Gate 3); full-scale training (~226 GPU-h, ~9.4 days, 5.6 GB checkpoints; one epoch ~2.26 h needs a dedicated GPU window or a mid-epoch checkpoint add-on) or the authors\' 97.pt',
     limitations='never read as the paper\'s fixed-array model; 0.6 % training gives negative SI-SNRi')
 ROW_PHASECODER_1P5M_RETRAIN = dict(
     model='PhaseCoder', component='1.5M encoder, INDEPENDENT RETRAIN (reduced scale) - registered model did not learn localization',
