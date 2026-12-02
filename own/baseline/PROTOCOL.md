@@ -2459,3 +2459,121 @@ research_baseline/paper_faithful/phasecoder_llm_20261202.csv (132 rows = every c
   sft:test baseline:test sft:rsl baseline:rsl; scoring env/dixtral/bin/python -I -B scripts/pllm_score.py <test|rsl> baseline sft,
   python3 -I -B scripts/pllm_score_independent.py <test|rsl> baseline sft; record python3 -I -B scripts/pllm_record.py (all
   from .artifacts/outputs/phasecoder-llm-20261202, L lease for GPU steps).
+
+## Registered 2026-12-02 18:58 KST: PLLM spatial-information controls on the existing Granite SFT checkpoint (SUBSTITUTE LLM; before any control run)
+User directive 18:49 (via the coordinator). Model: the registered end-of-stage-5 checkpoint (ckpt/resume.pt sha256 9d43a421...),
+unchanged; decoding, batching, prompts and mono input exactly as the 18:26 Outcome (scripts/pllm_eval.py code path). The Granite
+system stays a separate SUBSTITUTE reference experiment; nothing here concerns or replaces the official Gemma system.
+1. Fixed subsets (specs order, no selection by outcome): synthetic test - the first 128 scenes of each task (ids
+   test-t{1,2,3,4}-0000..0127, 512 examples); RSL2019 QA - the first 128 T1 and the first 128 T2 examples of specs-rsl.jsonl.
+2. Conditions (only the spatial tokens change; the mono input and the prompt are byte-identical across conditions, checked by
+   hash): C0 "sft" unmodified (rerun on the subset); C1 "zero" - the 188 projected spatial soft tokens set to zero vectors (BSA/ESA
+   kept); C2 "shuffle" - each example receives the PhaseCoder embeddings of the next scene of the same task subset (cyclic shift by
+   one in specs order, a derangement); C3 "rotate90" - spatial tokens recomputed by the unmodified PhaseCoder-6M from the same
+   multichannel audio with the microphone coordinates rotated by +90 deg about the vertical axis through the centroid (exactly a
+   rotation of the whole scene, so every source azimuth becomes az + 90; elevation and distance unchanged); synthetic T1/T2/T3 and
+   RSL T1/T2 (T4 excluded: its targets name absolute locations). C3 is scored against the rotated truth (PRIMARY; T2 answers
+   recomputed with the registered region rules) and, secondary, against the original truth; an encoder-level check reports the
+   share of detected windows whose azimuth class moved by +9 classes (+-1).
+3. Two-speaker separation (analysis of C0/C2/C3 outputs, no extra run): T1 scenes of the subset with two audible speakers -
+   share of outputs reporting two sources, Pearson r and MAE between predicted and true angular separation, and the share with
+   predicted separation < 10 deg when the true separation is > 30 deg.
+4. Leak checks (CPU): T1/T3 user prompts are only the fixed Appendix D variations (no number); system prompts identical for every
+   example of a task; T2 thresholds and T4 location questions are question parameters by design (paper Appendix D), not answers;
+   the evaluation mono input is the channel mean (no spatial tokens), and C1 measures what mono audio + prompt alone yield.
+5. Metrics: scorer A and the independent scorer B as registered 12:14; RSL WER is pseudo-reference (not comparable to the paper).
+   Interpretation fixed now: if C2 (shuffle) does not lower SFT localization/reasoning performance (T1 azimuth MAE, T2 accuracy),
+   the substitute is reported as NOT using spatial information for that metric.
+GPU: each step under `flock .artifacts/large-gpu.lock flock .artifacts/dicow-second-gpu.lock` (in this order), <= 30 min per hold,
+after checking nvidia-smi --query-compute-apps; LLM capped at 11.0 GiB; outputs .artifacts/outputs/phasecoder-llm-20261202/controls/.
+
+## Registered 2026-12-02 19:03 KST: SPATEX fixed-4 training-path stage gates (user directive 18:49; before any gate run)
+Tool: tools/spatex_fixed4_compat/gates.py (official tree unchanged; data in memory; no checkpoint written; one small JSON per run in
+.artifacts/outputs/spatex-fixed4-retrain-20261202/gates/). GPU only as flock large-gpu.lock flock dicow-second-gpu.lock, <= 30 min
+per hold, after checking nvidia-smi; CPU taskset 12-15, nice 10.
+- Gate 2b (overlay, optimizer level): two full official optimizer steps (train.train_epoch_accumulated: GradScaler, unscale,
+  clip 0.5, non-finite checks, Adam 5e-4) on 4 in-memory official training items (epoch 0, idx 0-3) cropped to 2,000 samples,
+  micro-batch 1 x accumulation 2, same initial weights / optimizer / scaler / seed, runs: unpatched #1, unpatched #2, overlay.
+  PASS: overlay vs unpatched #1 parameters, buffers, Adam exp_avg / exp_avg_sq / step and scaler scale bitwise equal, or, where
+  not bitwise, no larger than unpatched #2 vs #1. Run on CPU fp32 and on GPU with AMP fp16 (the training setting).
+- Gate 3 (tiny set, capacity and conditioning): 16 official training items (epoch 0, idx 0-15, full 2-s scenes, 8 slots, with the
+  dataset's own source components), official step function, micro-batch 1 x accumulation 2 (smaller than the release's 8 so that
+  enough steps fit one <= 30-min hold; the gate tests the path, not the paper's batch), training from the seed-230 initialisation,
+  ~20 min. PASS if all of: (i) mean training loss of the last pass <= 0.7 x the first pass; (ii) reference-channel SI-SNRi on the
+  16 training scenes >= +3 dB at the end; (iii) interference leakage (SI-SNR of the output vs the interferer sum, channel 0) lower
+  at the end than at the start; (iv) every pre-clip gradient norm finite; (v) target switch: with the target DOA replaced by
+  interferer 1's DOA, the output is closer (SI-SNR) to interferer 1 than to the target in >= 75 % of the 16 scenes at the end,
+  while the normal-DOA output is closer to the target. If it fails, the first broken point is located before anything else.
+- Gate 4 (small-scale validation, only after Gate 3 PASS): criterion fixed now: validation SI-SNRi on unseen dev-clean scenes
+  (official validation set, seed 42, the first 200 scenes) rises clearly above 0 dB (>= +1 dB) and increases between the
+  checkpoints compared; run, steps and budget registered separately before it starts.
+- Gate 5 (full training): not started (disk). Prepared only: GPU-hours from the measured unshared step rate, checkpoint disk,
+  command and resume procedure. Validation criteria are not changed for time, and no small-step model is called a reproduction.
+- 2026-12-02 18:53 correction: the heading time of the block above should read 18:53 KST (typed 19:03); it was appended before any gate run.
+
+## Registered 2026-12-02 18:54 KST: Nemotron AMI SDM 0.32 s one-LSB dither control (NEM 9.2), before any run
+User directive 18:49 (Nemotron priority 7; via the coordinator): the 24 condition results stay as recorded and are not re-run; at
+most two controlled GPU experiments, one factor each, registered before running. This is the only one run in this window.
+- Question: is the largest DER gap (AMI SDM 0.32 s, A 13.392 / B 13.089 vs card 12.95) inside the model's sensitivity to an
+  imperceptible input perturbation (floating-point/input sensitivity), or a systematic difference?
+- Run: tools/nemotron_lowlat_dither_20261202.py (sha256 3bdc804b...) with the stored stack-A command of nemo-official-cu13-sdm-0.32
+  unchanged (official script, cu13, bf16, batch 32, max_batch_dur=3000 = bitwise equal to the card composition, 0.32 s settings),
+  ONE change: seeded TPDF dither {-1,0,+1} PCM16 LSB on every sample (definition of the 2026-11-28 30.4 s control); prediction
+  tensors not exported (output option). Seeds 0, 1, 2, fixed now, one attempt each, all reported, none selected.
+- Expected under the sensitivity hypothesis: DER spread with sd >= 0.15 pp (the 30.4 s control gave sd 0.30) and a range containing
+  12.95. Rejected if sd < 0.05 pp and 12.95 lies outside the range. The registered A/B values stay the results; no status change.
+- Resources: one EXCLUSIVE hold (flock .artifacts/large-gpu.lock flock .artifacts/dicow-second-gpu.lock), started only with no
+  other compute app on the GPU, <= 30 min (~6 min per seed, ~5.6 GiB); 2 CPU cores (taskset -c 14-15), nice 10; guards
+  MemAvailable >= 12 GiB, disk free >= 8 GB; dithered WAVs in /dev/shm only (~1 GB, removed per seed); new disk ~3 MB.
+- Second experiment: none run. The NOTSOFAR-1 MHM and AliMeeting Near count gaps depend on a headset mix that no official data prep
+  documents (any mix chosen to test them would be tuning toward the card); the remaining gaps are covered by existing A/B/torch 2.8 runs.
+
+## Registered 2026-12-02 19:12 KST: LS-EEND internals test (directive 18:49), one-meeting re-runs of the released model, diagnostic only
+Purpose: read what the stored outputs do not contain (the test step saves only heads 1..S; embeddings and attractors are not
+written): attractor and embedding evolution in the IB4002 speaker collapse, the behaviour of all S+2 attractors (silence head 0,
+speaker heads 1..S, termination head S+1), and the look-ahead. No DER is produced or reported from these runs; the paper-faithful
+result (eval 20.993 / dev 21.451, metrics.py 10 ms, sox -R, S = 5) is unchanged whatever they show.
+Setup: dev meetings IB4002 (collapse) and IB4001 (same four participants, normal), the paper-faithful 8 kHz WAVs
+(A/data-dev), official feature path (datasets/diarization_dataset_on_the_fly.KaldiDiarizationDataset, val, as in the README
+program), official model class OnlineConformerRetentionDADiarization built from the release ami_infer.yaml, released ami.ckpt
+with the registered key rename only, model.test(feats, ilens, max_nspks = S + 2 = 7) exactly as the test step calls it, eval
+mode, no_grad, CPU, 1 thread. Script recipes/lseend_internals_20261202.py; outputs .artifacts/outputs/lseend-errloc-20261202/.
+Control: heads 1..5 of this call must equal the stored preds/<uid>.npy of A/run-dev-S5 bit for bit (else the test is void).
+Reported: per 30 s window the activity of all 7 heads, the pairwise cosine of the speaker attractors, the cosine of each
+reference speaker's mean solo embedding (IB4002 vs IB4001); silence-head agreement with reference silence; termination-head
+activity. Look-ahead (paper tex:474: kernel 19, padding 9, latency (1+9) x 0.1 + 7 x 0.01 = 1.07 s): on IB4001's first 300 s,
+(i) add Gaussian noise to the model input at 100 ms frame 1500 only and find the first output frame that changes (expected
+1491, all earlier frames bit-identical); (ii) add one impulse to the 8 kHz waveform at 150.035 s, recompute the official features
+and find the first changed output frame (expected from the stated latency: frame ceil((150035 - 982.5) / 100) = 1491).
+Resources: one process, `nice -n 10 taskset -c 12-15`, MemAvailable > 12 GiB, new files < 5 MB, no GPU.
+Correction (appended 18:58 KST): the heading time "19:12" of the block above is wrong; that block was appended at 18:57 KST, before
+any run of the internals test.
+
+## Outcome 2026-12-02 19:04 KST: LS-EEND error localisation (directive 18:49; internals test registered 18:57): no official-implementation error; result stands
+Record: evidence/inputs/lseend-errloc-20261202.json; outputs .artifacts/outputs/lseend-errloc-20261202/ (frames, refine, ib4002_heads,
+internals, f0, ib4002_alignment_f0, heads_used; 0.3 MB); scripts recipes/lseend_errloc_20261202.py, recipes/lseend_internals_20261202.py,
+recipes/lseend_errloc_20261202_record.py. Frame-level attribution reproduces the stored metrics.py components on 16/16 eval and 18/18
+dev meetings; the internals test reproduces the stored heads 1..5 bit for bit (IB4002, IB4001). No DER was computed in a new way and
+no scored result changed: paper-faithful S=5 stays eval 20.993 / dev 21.451 (metrics.py 10 ms, sox -R).
+1. IB4002 (16.2 % of the dev error, DER 70.3 %): head 0 takes all four speakers from the first 30 s window (not at a 50 s retention
+   block boundary, not a later state drift); the encoder embeddings of the four speakers are almost collinear (pairwise cosine of
+   mean single-speaker embeddings 0.88-0.99, nearest-centroid accuracy 0.50-0.64) while the same participants in IB4001 give
+   0.05-0.29 and 0.95-0.98. Reference timing is right (energy/reference lag -1..0 x 100 ms in every 300 s block, as in IB4001).
+   Reference FIO093 (F) regions carry male pitch (~116 Hz) and MIO091 (M) female pitch (~195 Hz) throughout, the only such cases in
+   34 meetings: the documented AMI data problem "IB4002: channel mapping for audio is wrong ... A->3; B->2; C->0; D->1"
+   (groups.inf.ed.ac.uk/ami/corpus/dataproblems.shtml). It renames speakers consistently; the optimal mapping makes DER invariant to
+   it. IB4002 has the lowest Mix-Headset SNR of the 34 meetings (7.5 dB vs >= 12.2 dB). Verdict: model failure on this recording.
+2. No retention-block effect (chunkwise = recurrent algebraically; DER by position in the 50 s block 20.0-22.1 / 20.1-22.5 with no
+   first-bin peak). Raised error at meeting start (first 100 s 34.8 / 24.4), in the first 5 s after silences of >= 5 s (36.9 /
+   42.5) and after 1600 s (pooled 20.56 -> 22.27 / 21.14 -> 22.64): model properties consistent with the recipe.
+3. Alignment: audio energy vs reference best lag 0 / -1 x 10 ms; scored hypothesis 40-50 ms late (best lag -4 / -5), caused by the
+   official hold of decision i over [100 i, 100 i + 100) ms (metrics.py:69), which the authors' scorer shares; not changed.
+4. Checkpoint: S+2 = 7 attractors; termination head never active; silence head agrees with "no speaker head" on 97-99 % of frames;
+   5th head active only in 3 meetings (60 frames in total); look-ahead measured exactly 9 frames (input noise at frame 1500 and an
+   audio impulse at 150.035 s both first change output frame 1491; earlier frames bit-identical), as paper tex:474 implies.
+5. Error concentration: top 10 speakers carry 39 / 42 % of miss+confusion; speaker merges (IS1009b FIO087, TS3003b MTD0010ID, IB4002,
+   IS1008d FIE073, IS1008b MIE085), mostly low-SNR Idiap recordings and late-entering speakers; EN2002 overlap; utterances < 0.5 s
+   are 62 / 59 % uncovered; only 3.6 / 3.9 % of false alarm lies on vocal sounds that only_words omits.
+Conclusion: no official-implementation error, so no fix control is registered and no condition is re-evaluated. Status unchanged
+(C COMPLETE, B PAPER-FAITHFUL, A STRICT MISMATCH). Resources: one process at a time on cores 12-15 (nice 10), internals test 75 s
+and 3.5 GiB peak, MemAvailable >= 28 GiB, no GPU, disk 17 GB free at the end.
