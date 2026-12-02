@@ -1,7 +1,8 @@
 # FINAL BASELINE REPRODUCTION REPORT (2026-12-02)
 
-지시: "FINAL AUTONOMOUS BASELINE REPRODUCTION DIRECTIVE" (2026-12-02). 기준점: commit 7a7a83c36, 태그
-`baseline-4ready-35pass-20261201` (STRICT READY 4/8, Strict PASS 35/149).
+지시: "FINAL AUTONOMOUS BASELINE REPRODUCTION DIRECTIVE" (2026-12-02 새벽) → "FINAL 10-HOUR AUTONOMOUS REPRODUCTION"
+(2026-12-02 10:00–20:00, 시작 commit dcfa171c6). 기준점: commit 7a7a83c36, 태그 `baseline-4ready-35pass-20261201`
+(STRICT READY 4/8, Strict PASS 35/149). 10시간 지시의 결과는 바로 아래 절에 있고, 그 뒤는 이전 지시(06시 기준)의 결과입니다.
 
 세 상태를 모델마다 따로 판정합니다. 하나의 성공률로 합치지 않습니다.
 
@@ -13,6 +14,231 @@
 - **C. IMPLEMENTATION COMPLETE**: 동작하는 모델, 학습된 checkpoint(또는 명확히 구분한 재학습 모델), 재현 가능한 환경, 실제 데이터셋
   평가, 비교 가능한 지표, 추론·채점 명령, 검증과 실패 분석, 재실행 문서를 모두 갖춘 경우입니다. 공개 구성요소 일부만 갖춘 경우는
   **COMPONENT COMPLETE**로 따로 적습니다.
+
+## 10시간 지시 결과 (2026-12-02 10:00–20:00 KST, 시작 commit dcfa171c6)
+
+지시: "FINAL 10-HOUR AUTONOMOUS REPRODUCTION". 이전 작업에서 끝나지 않은 구성요소를 실제로 학습·평가하는 데 집중했습니다. 이전 결과를 다시 확인하는 작업은 하지 않았습니다.
+
+결과마다 이번 작업에서 **새로 실행한 것**인지 **기존 결과를 재사용한 것**인지 구분합니다. 표 두 개에는 이 구분이 `result_origin` 열로 들어 있고, git으로 판정합니다(시작 commit 이후 바뀐 파일이면 새 결과).
+
+### 구성요소별 요약
+
+| 모델 / 구성요소 | 이전 상태 | 이번 C / B / A | 이번 작업에서 실제 실행 | 논문 대비 | GPU-h |
+|---|---|---|---|---|---:|
+| Community-1, DiariZen, Dixtral, DiCoW | READY | 그대로 (C 예 / B 예 / **A READY**) | 없음 (보호 대상, 재사용) | 기존 PASS 35개 그대로 | 0 |
+| Nemotron-3-Diarization | C 예 / B 예 / A 아님 | 그대로 | 동등성 추론 24회 (성능 값은 재사용) | DER 19/24가 두 stack 모두 0.10 이내; DER+SCA 동시 통과 A 14/24, B 15/24, 둘 다 12/24 | 0.36 |
+| LS-EEND (AMI) | C 예 / B 예 / A MISMATCH | 그대로 | CPU 진단 2개 (결과 재사용) | eval +0.233 / dev +0.481 DER | 0 |
+| SPATEX variable-array | C 예 / B 예 / A 아님 | 그대로 | dITD 진단만 (3,500 장면 결과 재사용) | 31셀 중 30셀이 paper-faithful 허용오차 안, 7/8 조건 PASS (2개는 판단 의존) | 0.17 |
+| SPATEX fixed-4, 저자 checkpoint | BLOCKED | BLOCKED (97.pt 미공개) | — | — | 0 |
+| SPATEX fixed-4, 독립 축소 재학습 | HARDWARE-BLOCKED | C 구현·학습·평가 완료, 논문 셀 재현 안 됨 | **새로 학습 750 step + 평가** | SI-SNRi −2.22 (논문 13.22) | 2.7 |
+| PhaseCoder 6M | COMPONENT COMPLETE / B RAW 예 / A BLOCKED | 그대로 | 없음 (LLM의 고정 encoder로 사용) | RAW RSL dev +0.28°, test −1.37° | 0 |
+| PhaseCoder 1.5M, 저자 checkpoint | INCOMPLETE | BLOCKED (미공개) | — | — | 0 |
+| PhaseCoder 1.5M, 독립 재학습 | INCOMPLETE (학습 안 함) | INCOMPLETE (모델이 위치를 배우지 못함) | **새로 학습 103k step + 사전 등록 평가** | RSL dev 96.84° / 3.10 % (논문 22.12° / 28.03 %) | 3.77 |
+| PhaseCoder LLM, 공식 (Gemma) | INCOMPLETE | BLOCKED (Gemma licence 미수락, HTTP 403; 우회 안 함) | — | — | 0 |
+| PhaseCoder LLM, 대체 LLM (Granite Speech 2B) | 없음 | 학습 완료 후 평가 진행 중 | **새로 학습 2,036 step + 평가** | 평가 진행 중 | 약 3 |
+
+- **A (STRICT):** READY 4/8, Strict PASS 35/149 그대로입니다. 판정 코드, `master_evaluation.csv`, 승인 범위, freeze 파일, binding은 바꾸지 않았습니다. Nemotron은 Strict 라운드를 열지 않았습니다(아래 Nemotron 절). 새로 STRICT READY가 된 모델은 없습니다.
+- **B (PAPER-FAITHFUL):** 이전과 같습니다. 7개 모델과 PhaseCoder 6M RAW입니다. SPATEX는 별도 paper-faithful 허용오차 프로토콜로 조건별 판정을 더했습니다. 이 프로토콜은 결과를 안 뒤에 정한 사후 기준이고, 그 사실을 공개합니다.
+- **C (IMPLEMENTATION):** 새로 학습한 세 구성요소(SPATEX fixed-4 재학습, PhaseCoder 1.5M 재학습, 대체 LLM)는 모두 저자 가중치가 아닌 **우리 가중치**입니다. 논문 모델과 섞지 않습니다.
+  - SPATEX fixed-4 재학습과 PhaseCoder 1.5M 재학습은 논문 수치를 재현하지 못했습니다.
+  - PhaseCoder 전체 시스템(공식 Gemma LLM)은 여전히 BLOCKED입니다.
+- 학습하지 않은 출력은 성능으로 보고하지 않았습니다. random weight도, 크기만 맞춘 모델도 결과로 쓰지 않았습니다.
+- 표 두 개를 다시 만들었습니다.
+  - `research_baseline/paper_faithful/FINAL_MODEL_TABLE_20261202.csv`: 14행, 구성요소별로 지시 11절의 항목을 모두 담았습니다.
+  - `research_baseline/paper_faithful/PAPER_VS_REPRODUCTION_20261202.csv`: 논문 셀별 행입니다.
+  - 생성 명령: `python3 recipes/final_model_table_20261202.py`, `python3 recipes/final_paper_vs_reproduction_20261202.py`. 차이 열은 결과표에서 계산하며 손으로 적지 않습니다.
+
+### PhaseCoder 1.5M — 독립 재학습 (새로 학습·평가, 실패)
+
+- **이전 상태:** INCOMPLETE(학습 안 함). **이번 상태:** INCOMPLETE. 구현, 학습, 사전 등록 평가는 모두 끝났지만 모델이 위치를 배우지 못해 논문 행을 재현하지 못했습니다.
+- **공식 자료:** 마지막 검색에서도 저자 1.5M checkpoint는 어디에도 없었습니다. 그래서 논문을 따라 독립 재학습했습니다(10:25 등록, 학습 전).
+- **구현:**
+  - 모델: pristine 공식 코드 7db2e47c를 Small 크기로 만들었습니다(1,533,253 파라미터, assert로 확인).
+  - 데이터: pyroomacoustics image-source 방, 7–18 cm 공 안에 마이크 3–8개, LibriSpeech train-clean-100 음성, 2단계 잡음은 ESC-50.
+  - 손실: CE_az + CE_el + 0.5 CE_dist. 학습은 2단계입니다.
+- **학습 규모:** 103,433 step × 512 = 5,300만 조각. 방 25,984개(RIR 51,968개)를 썼습니다. 논문의 약 70만 step 대비 약 15 %이고 RIR 150만 개보다 훨씬 적습니다. GPU 3.77시간(S lease), 최대 1.60 GiB.
+- **결과:** 합성 검증셋에서 방위각이 처음부터 끝까지 무작위 수준이었습니다(clean MAE 약 90°, Acc@10 약 5 %, 방위각 CE ≈ ln 37). 레이블 분포, '음원 없음' 클래스, 거리(MAE 2.54 → 1.45 m)만 배웠습니다.
+- **진단:** 공개 6M 모델은 같은 합성 검증셋에서 26.7° / 64.6 %로 위치를 잡습니다(마이크 4–8개에서 9.8–20.0°, 3개에서는 실패해 논문 Appendix G와 같은 경향). 고전적인 SRP-PHAT도 우리 레이블을 맞힙니다(중앙값 오차 3.3°).
+  - 따라서 채널·좌표 순서, 회전·반사 augmentation, 좌표계, RIR 선택, 격자는 모두 일관되고, 파이프라인 버그가 아니라 **최적화 실패**입니다.
+  - 가능한 원인: 학습량 15 %, 2-block/2-head 모델, 마이크 embedding 배치(`jnp.repeat`). 논문도 Small 모델이 "마이크 불변 입력을 제대로 다루는 법을 배우지 못했다"고 적었습니다.
+  - 결과를 본 뒤 하이퍼파라미터를 바꾸는 v2 재학습은 하지 않았습니다.
+- **사전 등록 평가**(규칙으로 고른 checkpoint s2-004433, CPU, A = B 비트 동일, 독립 재채점 9e-16 이내):
+
+| 조건 | 세트 | 우리 (MAE° / Acc@10 %) | 논문 | 방향을 낸 음성 프레임 비율 |
+|---|---|---|---|---|
+| RAW | RSL dev | 96.84 / 3.10 | 22.12 / 28.03 | 0.17 % |
+| RAW | RSL test | 100.00 / 0.00 | 27.77 / 45.73 | 0.01 % |
+| RAW | LOCATA T1+2 | 정의 불가 (방향 출력 0개) | 12.87 / 40.00 | 0 % |
+| GAIN | RSL dev | 100.76 / 5.31 | 22.12 / 28.03 | 0.20 % |
+| GAIN | RSL test | 97.56 / 6.23 | 27.77 / 45.73 | 0.60 % |
+| GAIN | LOCATA T1+2 | 59.24 / 2.78 | 12.87 / 40.00 | 8.4 % |
+
+  - 실제 음성 프레임의 99 % 이상을 '음원 없음'으로 판정합니다. 그래서 비음성 프레임의 오검출도 0 %입니다.
+  - 37개 방향 중 최댓값을 강제로 골라도 85–92°로 무작위 수준입니다.
+  - CPU RTF 0.005(RSL) / 0.014(LOCATA), 최대 RSS 1.9 GB.
+  - 모든 결과 행에 "registered model; synthetic validation azimuth at chance – training did not learn localization"을 붙였습니다. **이 수치를 PhaseCoder-1.5M 성능으로 읽으면 안 됩니다.**
+- **남은 것:** 위치를 배우는 1.5M 모델. 논문 전체 일정(약 70만 step, 이 처리 속도로 약 28 GPU-h)이나 저자 checkpoint가 필요합니다.
+- **재실행:**
+  - 학습: `bash recipes/phasecoder_1p5m_train_20261202.sh`(RIR 생성기 `recipes/phasecoder_1p5m_retrain_20261202.py rirgen --workers 3` 병행).
+  - 평가: `bash recipes/phasecoder_1p5m_eval_20261202.sh`.
+  - 진단: `recipes/phasecoder_1p5m_diagnose_20261202.py synth|trainbatch`.
+
+### PhaseCoder 공간 오디오 LLM — 공식 Gemma 시스템(BLOCKED)과 대체 LLM(새로 학습·평가)
+
+- **공식 시스템: BLOCKED.**
+  - 10:02에 다시 확인했지만 `google/gemma-3n-E4B-it`, `gemma-3n-E2B-it`, `gemma-3-4b-it` 모두 사용자 token으로 HTTP 403이었습니다. 같은 token으로 pyannote gated repo는 200으로 읽히므로 licence를 수락하지 않은 상태입니다.
+  - mirror나 다른 계정으로 우회하지 않았습니다.
+  - projector, LoRA, BSA/ESA token id, 공간 QA 평가셋도 미공개입니다.
+- **대체 LLM(독립 구현, 저자 시스템 아님):** `ibm-granite/granite-speech-3.3-2b` @4ac2f02f를 썼습니다.
+  - 고른 이유: Apache-2.0이고 gated가 아니며, LLM hidden 크기가 논문의 D와 같은 2048이고, 6.02 GB weight로 L lease(11 GiB) 안에서 LoRA 학습이 됩니다.
+  - 내장 speech LoRA는 고정 weight에 병합했습니다. 표준 PEFT 로딩과 전사 결과·top 예측이 같음을 확인했습니다.
+  - 제외한 후보: Qwen2-Audio-7B, Voxtral-Mini-3B, Phi-4-multimodal(weight 9–16 GB로 lease·디스크 초과), Qwen2.5-Omni-3B(연구용 licence).
+- **논문에서 그대로 가져온 것(Sec. 3.3, Appendix C·D):**
+  - 공식 PhaseCoder-6M을 고정해 썼습니다(공개 checkpoint, state digest가 Track B와 같음). 160 ms hop으로 공간 token 188개를 만듭니다.
+  - projector는 처음부터 학습했습니다(256→2048→2048).
+  - BSA/ESA는 쓰이지 않는 예약 token 두 개에 대응시켰습니다.
+  - LoRA r=8, α=16, dropout 0.1을 LLM 40층 전체의 q,k,v,o,gate,up,down에 붙였습니다(1,400만 파라미터, projector 470만).
+  - Appendix D의 system prompt와 질문 변형은 LaTeX 원문에서 그대로 가져왔습니다.
+  - 5단계 과제 혼합 비율, batch 1×8, 단계마다 lr 4e-5에서 0으로 선형 감소하는 설정을 따랐습니다.
+- **데이터(논문에 없는 부분은 우리 선택, 12:14 학습 전 등록):** LibriSpeech-PC 전사, pyroomacoustics 방, 마이크 8개, 두 화자를 이어 붙인 장면(≤ 30 s)입니다.
+  - 학습: train-clean-100, 5,400 장면, QA 11,400개.
+  - 검증: dev-clean, 과제마다 32개.
+  - 테스트: test-clean, 과제마다 512개. 학습 전에 seed를 고정해 만들었고, 화자가 학습·검증과 겹치지 않음을 코드로 확인했습니다.
+  - RSL2019 QA: 과제마다 512개, 학습 전에 만들었습니다. Gemini를 쓸 수 없어 전사 정답은 DiCoW v3.3(CPU, Granite와 독립)으로 만들고 문장별 합의로 정했습니다(녹음 360개 중 355개 일치). 이 정답의 잡음은 baseline과 SFT에 똑같이 작용하며, 한계로 적습니다.
+- **학습 규모(축소):** 논문 단계 길이의 0.185배입니다. 370/278/278/555/555 = 2,036 optimizer step, 예시 16,288회입니다(논문은 11,000 step, 88,000회). 크기는 학습 전에 "예상 GPU 시간 ≤ 3시간" 규칙으로 정했습니다.
+  - 모델은 5단계 끝 checkpoint로 미리 정했고, 검증 loss는 보고만 합니다.
+  - 1단계 검증 loss는 7.01에서 1.37로 내려갔습니다.
+- **발견:** 같은 공식 encoder라도 CPU와 GPU의 embedding이 음성 구간에서 다릅니다(평균 |차이| 0.03–0.04, 방위각 argmax 일치 93–95 %). GPU를 full precision으로 돌려도 바뀌지 않고, GPU 재실행은 정확히 반복됩니다. 그래서 LLM이 보는 모든 분할은 GPU embedding을 씁니다. paper-faithful encoder 트랙은 CPU 경로 그대로입니다.
+- **평가(등록, 섞지 않음):**
+  - "baseline"은 공개 모델(speech LoRA 병합)에 같은 prompt를 주되 공간 token은 넣지 않은 것입니다. 논문의 "Gemma (Baseline)" 행에 해당합니다. "SFT"는 등록 checkpoint에 공간 token을 넣은 것입니다.
+  - 지표: 과제 1·3 위치 MAE(방위각·고도·거리), coverage, 화자 수 정확도, 0명 장면의 none 비율, 과제 2 정확도, 과제 3·4 WER, RTF, 최대 VRAM.
+  - 채점기 A(jiwer)와 독립 채점기 B를 함께 씁니다.
+- **결과:** 평가 진행 중(학습 완료 후 자동 시작, 합성 test의 SFT부터). 끝나면 이 자리에 채웁니다.
+
+### SPATEX fixed-4 — 저자 checkpoint(BLOCKED)와 독립 축소 재학습(새로 학습·평가)
+
+- **저자 fixed-4 모델(97.pt):** 여전히 공개되지 않았습니다. Table 3 fixed-4 행과 Figure 2 fixed-array 곡선 11셀은 **BLOCKED(자산)**입니다. variable-array 모델이나 우리 재학습 모델을 이 셀의 결과로 쓰지 않습니다.
+- **이전 상태:** 재학습 HARDWARE-BLOCKED(16 GB에서 메모리 부족). **이번 상태:** 축소 재학습은 구현·학습·평가까지 마쳤지만 논문 셀은 재현하지 못했습니다.
+- **메모리 부족 해결:**
+  - 원인: 블록 6개가 각각 약 2.7 GiB의 activation을 붙잡아 공식 학습 step 하나에 약 17.3 GiB가 필요했습니다.
+  - 해결: 공식 코드 밖에 블록 단위 activation checkpointing overlay를 붙였습니다. 공식 모델과 출력, loss, gradient가 같음을 확인했고, step당 4.72 GiB로 줄었습니다. 공식 트리는 학습 뒤에도 깨끗합니다.
+- **학습 규모:** 2 epoch, 6,000 장면, 750 optimizer step입니다. 논문은 990,000 장면, 123,750 step이므로 0.61 %입니다. 검증 SI-SNRi는 −2.671 → −2.381 dB였고, 등록 규칙에 따라 epoch 1을 골랐습니다.
+  - epoch 0이 다른 작업과 GPU를 나눠 쓰는 바람에 lease를 75분 잡아 60분 규칙을 넘었습니다. PROTOCOL에 공개했습니다.
+- **평가:** variable-array와 같은 명령·지표로 공개 1_4ch_fixed 500 장면을 평가했습니다. 설치 A에서만 돌렸습니다.
+
+| 셀 | 우리 | 논문 | 차이 |
+|---|---:|---:|---:|
+| Table 3 SI-SNRi | −2.219 | 13.22 | −15.44 |
+| Table 3 dIPD | 0.918 | 0.627 | +0.291 |
+| Table 3 dITD | 42.63 | 4.75 | +37.88 |
+| Figure 2 SI-SNRi (방향 단서 오차 0/5/10/15°) | −2.218 / −2.212 / −2.229 / −2.222 | 13.238 / 11.423 / 6.468 / 1.279 | −15.46 … −3.50 |
+| Figure 2 DOA drift (0/5/10/15°) | 15.07 / 15.15 / 15.58 / 16.16 | 2.070 / 2.507 / 4.241 / 7.142 | +13.00 … +9.01 |
+
+  - 저자의 fixed-4 장면별 결과와 비교하면 평균 |차이|는 SI-SNRi 15.64 dB, dITD 40.0 µs입니다.
+  - 학습량 0.6 %로는 SI-SNRi가 음수입니다. **이 수치를 논문의 fixed-array 모델로 읽으면 안 됩니다.**
+- **GPU:** 약 2.7시간(lease 164분: 학습 75.4 + 55.4, 평가 2.3 EXCLUSIVE + 18.9 L, 프로파일링·처리량 측정 11.7). dITD 점검 10분은 variable-array 쪽에 넣었습니다. 최대 메모리는 학습 step 4.72 GiB, 검증 중 8.55 GiB(할당).
+- **남은 것:** 논문 규모로 학습하려면 이 GPU에서 약 225 GPU-h(약 9.4일)가 더 필요합니다. 아니면 저자 97.pt가 있어야 합니다.
+- **재실행:**
+  - 학습: `SPATEX_RETRAIN_EPOCHS=2 bash recipes/spatex_fixed4_retrain_20261202.sh` (checkpoint가 있는 epoch는 건너뜀).
+  - 평가: `bash recipes/spatex_fixed4_eval_20261202.sh`.
+  - 정리: `.artifacts/env/spatex-gpu/bin/python -I recipes/spatex_fixed4_collect_20261202.py`.
+
+### SPATEX variable-array — 셀 점검, paper-faithful 허용오차, dITD (기존 결과 재집계 + dITD 진단)
+
+- **이전 상태:** C 예 / B 예 / A READY 아님. **이번 상태:** 같음. 3,500 장면 A/B 결과는 다시 돌리지 않았습니다.
+- **31셀 점검:** 등록 허용오차가 있는 19셀은 A·B 모두 Strict 허용오차 안입니다(최대 |차이| 0.020 dB). 나머지 12셀은 PESQ ≤ 0.0035, dIPD ≤ 0.0038, dILD ≤ 0.0005, Pres@5 ≤ 0.4 %p, dITD 0.27–0.46입니다.
+- **Strict:** `master_evaluation.csv`의 SPATEX 42행은 그대로 BLOCKED_ASSET입니다. 12셀은 등록된 Strict 허용오차가 없어 기준을 바꾸지 않는 한 그 셀이 속한 조건은 통과할 수 없습니다.
+- **paper-faithful 허용오차 프로토콜(10:28 등록, 결과를 안 뒤에 정한 사후 기준임을 공개):**
+  - (a) 등록 허용오차 19셀은 그대로 씁니다.
+  - (b) PESQ 0.10, dIPD 0.010 rad, dILD 0.010 dB, Pres@5 1.0 %p. 논문 표시 자릿수의 10단위로, 등록된 SI-SNRi·STOI 허용오차와 같은 비율입니다.
+  - (c) dITD는 같은 모델을 정당하게 두 번 실행했을 때 장면별 차이의 3 sd/√N입니다. 4ch fixed는 GPU fp32 batch 1로 500장면 전부를 써서 0.544, 2-8 matched는 25장면 표본으로 추정해 1.146, 9-10 unmatched는 0.166입니다.
+  - 결과: 31셀 중 30셀이 안에 들어옵니다. 8조건 중 7조건이 PAPER-FAITHFUL PASS입니다. 그중 4ch fixed와 2-8 matched는 dITD 허용오차에 판단이 들어가 **JUDGMENT-DEPENDENT**로 표시합니다. 9-10 unmatched는 dITD(|차이| 0.464 > 0.166) 때문에 NOT PASS입니다.
+  - 사후 결정 등록부 `research_baseline/paper_faithful/post_hoc_decisions_20261202.json`에 추가했습니다.
+- **dITD 원인 분석:** 지표 구현(numpy/scipy/torch, cuFFT vs CPU에서 lag 변화 0), 정확한 동점(0건, argmax 규칙이 작동할 일이 없음), 보간(없음), 표본화율, 집계는 원인이 아닙니다.
+  - 차이는 거의 같은 두 GCC-PHAT 봉우리 사이에서 lag가 한 칸씩 뒤집히는 실행 수치 문제입니다.
+  - 1_4ch_fixed를 GPU fp32 batch 1로 돌리면 500/500장면이 저자 값과 같습니다. release 기본값인 AMP batch 8은 13장면이 다릅니다.
+  - 논문과 맞는 설정을 골라 쓰면 그것 자체가 결과를 보고 고르는 것이므로 아무것도 바꾸지 않았습니다.
+- **감사 지적:** SPX-M3 해결, SPX-M4는 paper-faithful 트랙에서 해결, SPX-M1 일부 해결, SPX-M2는 Strict에서 그대로입니다(사용자 결정).
+- **GPU:** 10분(dITD 진단, S lease, 최대 1.19 GiB).
+- **기록:** `evidence/inputs/spatex-paperfaithful-tolerance-20261202.json`, `evidence/inputs/spatex-ditd-20261202.json`.
+- **재실행:** `python3 -I recipes/spatex_paperfaithful_20261202.py`; `bash recipes/spatex_ditd_gpu_20261202.sh`; `python3 recipes/spatex_ditd_20261202_evidence.py`.
+
+### Nemotron-3-Diarization — 16 GB 패치와 공식 기본 경로의 동등성 (새로 실행)
+
+- **이전 상태:** C 예 / B 예 / A READY 아님. **이번 상태:** 같음.
+- **새로 한 일:** 16 GB 메모리 패치(`tools/nemotron_lean_frontend.py`)와 **수정하지 않은 카드 기본 경로**를 12쌍에서 직접 비교했습니다.
+  12쌍 모두 같았습니다: 특징(valid+padded) 비트 단위, posterior와 RTTM 동일, NeMo DER/SCA/MAE 비트 단위.
+  spy로 패치가 실제로 실행됐음을 확인했습니다(torch.stft 0회 호출, lean featurizer가 인스턴스에 바인딩).
+  - 비교 범위: NOTSOFAR-1 SC 전체(30.4 s, 1.04 s; cu13·cu12 모두 카드 명령 그대로), AMI SDM과 AliMeeting Far의 마지막 카드 sub-batch, AMI SDM 전체(3000 경로).
+  - 이전 "31/31"은 저장된 max_batch_dur=3000 실행과의 비교였고, 기본 경로와의 직접 비교는 이전에는 NOTSOFAR-1 SC "10/10"뿐이었습니다. 이번에 그 구분을 기록했습니다.
+  - 남은 한계: AMI([0,12))와 AliMeeting([0,17))의 첫 카드 sub-batch는 수정 없이 약 21 GiB가 필요해, cu13에서는 기본 경로 기준값이 없습니다(3000 경로를 통한 이행 관계로만 연결).
+- **코드 차이 분류:** 장치 배치, 텐서 수명, empty_cache, 도달 불가 분기 보호가 대부분입니다. 값이 바뀔 수 있는 두 곳(torch.stft → 같은 ATen 연산, |X|²를 행 단위로 계산)도 비교한 곳에서는 모두 비트 단위로 같았습니다.
+- **DER+SCA 동시 통과 수(새 실행 없이 기존 결과로 계산):** A 14/24, B 15/24, 둘 다 12/24.
+  - CUDA/PyTorch stack에 따라 달라지는 실패: AMI SDM 1.04/0.64/0.32 s DER, NOTSOFAR-1 SC.
+  - 입력 정의가 원인인 실패: AliMeeting Near 화자 수(세 환경 모두 19/20 vs 카드 18/20), NOTSOFAR-1 MHM 화자 수(우리 headset 합성은 짝을 이룬 세션을 같게 만들어 짝수 합계만 가능한데 카드 값 127/127/119는 홀수).
+- **Strict 결정:** Strict 라운드를 열지 않았습니다.
+  - 패치는 공식 함수 4개와 torch.stft 호출을 바꾸므로 "카드 명령"이 아니고, 기존 기록 유형으로 담을 수 없습니다. 인정하려면 새 기준 등록과 판정 코드(`tools/results.py`) 변경이 필요합니다.
+  - 판정 코드를 바꾸면 READY 4개 모델의 재감사 binding이 모두 무효가 됩니다.
+  - 그렇게 해도 승인 범위 8조건 중 최대 4개만 통과하므로 Nemotron은 READY가 될 수 없습니다(AMI SDM 1.04/0.64/0.32 s DER는 어느 경로로도 실패).
+- **실제 실행:** 학습 없음. 추론 24회(공식 checkpoint, 동등성 확인용). 성능 값은 하나도 바꾸지 않았습니다.
+- **GPU:** 21.8분(0.36 GPU-h, EXCLUSIVE lease 10:14–10:49). 최대 VRAM: 수정 없는 NOTSOFAR-1 카드 경로 9.06 GiB, 패치 ≤ 6.09 GiB.
+- **기록:** `evidence/inputs/nemotron-equivalence-20261202.json`, PROTOCOL.md "Outcome 2026-12-02 10:56 KST".
+- **재실행:** `bash recipes/nemotron_equivalence_20261202_gpu.sh`; `python3 tools/nemotron_equivalence_diff_20261202.py`; `python3 tools/nemotron_equivalence_record_20261202.py`.
+
+### LS-EEND — 남은 차이 분석 (CPU 진단만 새로 실행)
+
+- **이전 상태:** C 예 / B 예 / A MISMATCH. **이번 상태:** 같음. paper-faithful 결과(eval 20.993 / dev 21.451, 논문 20.76 / 20.97)는 다시 돌리지 않았습니다.
+- **새로 한 일:** 가설 13개를 확인했습니다. 등록한 진단 2개만 실제로 추론했습니다.
+  - D2(float32 pipe reader): eval 20.992 / dev 21.452. reader 효과 −0.0006 / +0.0009.
+  - D1(SoX 14.4.1): eval 21.065 / dev 21.429. eval은 논문에서 더 멀어지고 어느 차이도 줄지 않았습니다.
+  - 같다고 확인한 것: SoX 14.4.2 원본 빌드와 Ubuntu 빌드(PCM 34/34 동일), Kaldi s5c 경로(34/34), 원본 16 kHz 파일, reco2dur와 경계, 10 ms 격자, librosa 0.9.2 vs 0.10.2(특징 비트 동일), BUT reference 이력(2020-12-23 이후 변경 없음), pyannote 지표 버전, checkpoint 하이퍼파라미터.
+- **차이가 있는 곳:** 화자 할당입니다. oracle SAD 차이(+0.65 / +1.10)가 raw 차이보다 커서 음성 검출이 아니라 혼동·겹침 쪽입니다. IB4002 한 회의가 dev 오류의 16 %입니다(DER 70.3 %, 한 head가 모든 화자를 맡음).
+- **결론:** 공식 근거가 있는 오류는 찾지 못했습니다. 고칠 것이 없어 등록한 수정도, 재실행도 없습니다. 남은 차이는 공개되지 않은 항목(저자의 8 kHz 파일: SoX 계열과 dither, Table VII checkpoint 동일성, max_speakers 불일치, GPU 연산)으로 남깁니다.
+- 100 ms preliminary_DER은 쓰지 않았고, S=4/5/8을 다시 돌리지 않았습니다.
+- **GPU:** 0(CPU만). 디스크 148 MB.
+- **기록:** `evidence/inputs/lseend-gap-20261202.json`, PROTOCOL.md "Outcome 2026-12-02 11:05 KST".
+- **재실행:** `bash recipes/lseend_gap_20261202.sh`; `bash recipes/lseend_gap_20261202_d2.sh`; `.artifacts/env/lseend/bin/python -I recipes/lseend_gap_20261202_record.py`.
+
+### STRICT READY 4개 (Community-1, DiariZen, Dixtral, DiCoW) — 변경 없음
+
+코드, checkpoint, 범위, master, frozen manifest, binding, 기준, 결과를 바꾸지 않았습니다. 재추론과 재감사도 하지 않았습니다. 표의 수치는 모두 기존 결과입니다.
+
+### 자원, 사건, 규칙 위반
+
+- **GPU:** 이번 작업에서 사용한 lease 시간은 아래와 같습니다. GPU는 RTX 5080 16 GB 한 장이고, 세 lease(EXCLUSIVE / L ≤ 11 GiB / S ≤ 2.5 GiB)로 나눠 썼습니다.
+
+  | 작업 | lease | GPU-h | 최대 VRAM |
+  |---|---|---:|---|
+  | Nemotron 동등성 | EXCLUSIVE | 0.36 | 9.06 GiB |
+  | SPATEX dITD 진단 | S | 0.17 | 1.19 GiB |
+  | SPATEX fixed-4 재학습·평가 | L(+EXCLUSIVE 2.3분) | 2.7 | 8.55 GiB(할당) |
+  | PhaseCoder 1.5M 재학습·진단 | S | 3.77 | 1.60 GiB |
+  | PhaseCoder 대체 LLM 학습·평가 | L | 약 3 (집계 중) | 6.6 GiB(학습) |
+
+- **RAM 경보(10:18):** MemAvailable이 6.7 GiB로 떨어졌습니다. 원인은 PhaseCoder 1.5M의 RIR 생성기 6 worker와 LS-EEND 추론 4개 동시 실행이었습니다. 우리 RIR 생성 프로세스를 멈춰 24.7 GiB로 회복했고, 이후 RIR 생성기는 ≤ 8 GB·3 worker·image order 100, LS-EEND는 동시 2개 이하로 제한했습니다. 잃은 데이터는 없습니다(생성 중이던 RIR만 버림).
+- **60분 규칙 초과:** SPATEX fixed-4 epoch 0가 GPU를 다른 작업과 나눠 쓰는 바람에 L lease를 75분 잡았습니다. 공식 trainer가 epoch 끝에서만 checkpoint를 쓰기 때문입니다. 공개했고, 이후 epoch 수를 2로 줄였습니다(검증 값을 보기 전, lease 시간만으로 결정).
+- **실수 한 건:** 상태 파일을 커밋하면서 `git commit -a`로 사용자의 RECOVER-16 작업 파일 3개(`uma16-data-gen/README.md`, `dataset_gen_plan.pptx`, `nights.json`)를 함께 커밋했습니다. 곧바로 그 커밋을 되돌려 해당 파일을 원래의 미커밋 상태로 돌려놓았고, 파일 내용은 바뀌지 않았습니다. 이후 커밋은 모두 경로를 명시해서만 했습니다.
+- **디스크:** 이번 작업이 새로 쓴 양은 약 13.9 GB입니다(JAX GPU 환경 4.3 GB, 대체 LLM 6.9 GB, PhaseCoder 1.5M 1.7 GB, SPATEX 0.2 GB, Nemotron 0.6 GB, LS-EEND 0.15 GB). 한도 15 GB 이내입니다. 디스크 감소의 대부분은 RECOVER-16 N02 probe-2입니다(아래).
+- 유료 클라우드, 비용 지출, root 명령, 재부팅, 외부 장비 접근, 인증 우회, 메일 발송, remote push, main 병합은 하지 않았습니다. 데이터는 하나도 지우지 않았습니다(RSL2019 원본 archive 18 GB 포함).
+
+### 사용자 결정이 필요한 것
+
+1. **RECOVER-16 N02 probe-2 (긴급).** 01:00 probe가 스피커를 찾지 못한 뒤 01:05부터 UMA-16 녹음을 멈추지 않고 계속하고 있습니다(`uma16-data-gen/data/N02_2026-12-02/probe-2`, rig.py pid 512249). 15:22에 50 GB였고 시간당 약 3.7 GB씩 늘어납니다.
+   - 16:04 기준 여유 공간은 28 GB입니다. 이번 작업의 하한 20 GB에는 18:15경 닿습니다.
+   - 이대로면 자정 무렵 디스크가 가득 차고, N03(12-03 01:00)은 필요한 약 31 GB를 확보하지 못합니다.
+   - 지시에 따라 건드리지 않았습니다. 멈출지, probe-2 파일을 지울지 결정해 주세요.
+2. **Gemma licence.** `google/gemma-3n-E4B-it` 등의 licence를 Hugging Face에서 수락하면 공식 LLM 경로를 다시 시도할 수 있습니다. 다만 projector·LoRA·QA 평가셋은 여전히 미공개이고, 논문 규모 학습에는 80 GB급 GPU가 필요합니다.
+3. **Strict 기준 (선택).**
+   - Nemotron: 16 GB 패치 경로를 Strict에 인정하려면 새 기준 등록과 판정 코드 변경이 필요합니다. 그러면 READY 4개 모델의 재감사 binding이 무효가 되고, 그렇게 해도 8조건 중 최대 4개만 통과합니다. 권장하지 않습니다.
+   - SPATEX: 허용오차가 등록되지 않은 지표(dIPD·dITD·dILD·PESQ·Pres@5)를 Strict에 넣을지 결정해야 합니다.
+4. **정리 후보(지우지 않았음).** 이번 작업에서 만든 것 중 다시 만들 수 있는 파일입니다.
+   - PhaseCoder 1.5M RIR ring 826 MB(seed로 재생성 가능).
+   - SPATEX fixed-4 epoch 0 checkpoint.
+   - 지우려면 확인해 주세요.
+
+---
+
+아래는 이전 지시(2026-12-02 06시 기준)의 결과입니다. 위 10시간 지시 결과가 우선합니다.
 
 ## 요약 (2026-12-02 06시 기준)
 
