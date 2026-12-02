@@ -168,3 +168,20 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   - No push, no merge, nothing deleted.
 - 18:31 SPX fixed-4 independent re-score (CPU only, in memory, 25 scenes, official pact.inference CPU path, own numpy SI-SNR): mean |d| 0.00055 dB,
   max 0.0017 dB vs the GPU eval; only a 13.6 KB JSON written (evidence/inputs/spatex-fixed4-independent-20261202.json). Gap closed except installation B.
+
+# MASTER DIRECTIVE — Complete Reproduction of All Eight Baselines (started 2026-12-02 18:49 KST, from tag baseline-10h-final-20261202 = 013e5f7d0)
+
+## Safety check 18:49 (directive section 2)
+- Disk: 19.2 GB free of 1,554 GB. RECOVER-16 N02 probe-2 = 65.4 GB and growing ~3.6 GB/h (rig.py pid 512249, recover16.service active
+  since 01:00, recover16.timer shows NO next elapse while the service runs -> N03 at 12-03 01:00 may not start at all). Disk full ~00:10.
+  N03 needs ~31 GB > free space, so usable space for this work = 0 under section 2. Not touched (needs user approval).
+- Consequence (section 2): no large downloads, no scaled training (Gate 5) until the user resolves the disk. Allowed: CPU analysis, code
+  verification, Gate 1-4 diagnostics with in-memory data and small outputs. Write budget for the whole directive while this holds:
+  <= 300 MB new files in total (results/JSON/logs/small checkpoints <= 50 MB each), and every writing job stops if free < 8 GB.
+- RAM: MemAvailable 41 GiB, swap full (tmpfs pages), PSI 0. Guard: MemAvailable > 12 GiB; CPU jobs capped per stream.
+- GPU: idle. Rule for this directive: ONE active GPU job at a time. Every GPU job takes BOTH locks
+  `flock .artifacts/large-gpu.lock flock .artifacts/dicow-second-gpu.lock <cmd>` (same order everywhere: no deadlock), checks
+  `nvidia-smi --query-compute-apps` is empty before heavy work, runs <= 60 min, and the lease counts as released only when no compute
+  app of that job remains.
+- Gemma: 18:49 re-check HTTP 403 for gemma-3n-E4B-it, gemma-3n-E2B-it, gemma-3n-E4B, gemma-3-4b-it; token valid (whoami ok, fine-grained;
+  pyannote community-1 = 200). Licence acceptance (and gated-repo read permission of the token) = user action. Not bypassed.
