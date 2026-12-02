@@ -2,7 +2,7 @@
 
 지시: "FINAL AUTONOMOUS BASELINE REPRODUCTION DIRECTIVE" (2026-12-02 새벽) → "FINAL 10-HOUR AUTONOMOUS REPRODUCTION"
 (2026-12-02 10:00–20:00, 시작 commit dcfa171c6). 기준점: commit 7a7a83c36, 태그 `baseline-4ready-35pass-20261201`
-(STRICT READY 4/8, Strict PASS 35/149). 10시간 지시의 결과는 바로 아래 절에 있고, 그 뒤는 이전 지시(06시 기준)의 결과입니다.
+(STRICT READY 4/8, Strict PASS 35/149). 이후 "MASTER DIRECTIVE"(18:49–). 가장 최근 지시의 결과가 맨 위에 있고, 아래로 10시간 지시, 이전 지시(06시 기준) 순입니다.
 
 세 상태를 모델마다 따로 판정합니다. 하나의 성공률로 합치지 않습니다.
 
@@ -14,6 +14,150 @@
 - **C. IMPLEMENTATION COMPLETE**: 동작하는 모델, 학습된 checkpoint(또는 명확히 구분한 재학습 모델), 재현 가능한 환경, 실제 데이터셋
   평가, 비교 가능한 지표, 추론·채점 명령, 검증과 실패 분석, 재실행 문서를 모두 갖춘 경우입니다. 공개 구성요소 일부만 갖춘 경우는
   **COMPONENT COMPLETE**로 따로 적습니다.
+
+## MASTER DIRECTIVE 결과 (2026-12-02 18:49–21:47 KST, 기준 태그 `baseline-10h-final-20261202`)
+
+지시: "MASTER DIRECTIVE — Complete Reproduction of All Eight Baselines". 21:47에 남은 디스크가 우리 하한 8 GB에 닿아 새 작업을 멈췄습니다. 디스크를 줄인 것은 전부 RECOVER-16 N02 probe-2(시간당 3.69 GB, 21:46 기준 약 75 GB)입니다. 이 녹음은 사용자 승인 없이 멈추거나 지울 수 없어 그대로 두었습니다. 그래서 이번 지시에서 한 일은 Gate 1–4 진단, CPU 분석, 실행 준비까지입니다. 큰 학습(Gate 5)은 시작하지 않았습니다.
+
+### 상태 (지시 14절의 5단계)
+
+| 모델 / 구성요소 | 5단계 상태 | 학습 검증 | 이번 지시에서 새로 확인한 것 |
+|---|---|---|---|
+| Community-1, DiariZen, Dixtral, DiCoW | **5 STRICT** (승인 범위) | 해당 없음 (공식 checkpoint) | 변경·재실행 없음 (Strict PASS 35/149 보존) |
+| Nemotron-3-Diarization | 4 PAPER-FAITHFUL | 해당 없음 | 패치와 원본 차이 표, 불일치 원인, dither 대조 실험 |
+| LS-EEND (AMI) | 4 PAPER-FAITHFUL | 해당 없음 | IB4002 오류 위치 (encoder 단계), 공식 구현 오류 없음 |
+| SPATEX variable-array | 4 PAPER-FAITHFUL | 해당 없음 | 재실행 없음 (기본 설정 AMP batch 8과 fp32 batch 1을 따로 보고) |
+| SPATEX fixed-4, 저자 97.pt | BLOCKED (미공개) | — | — |
+| SPATEX fixed-4, 우리 재학습 | 1 ARCHITECTURE IMPLEMENTED | Gate 2b 통과, **Gate 3 미통과** | 학습 경로 = 공식 경로 (optimizer step 2회 비트 동일). 작은 학습셋에서 방향으로 화자를 고르는 능력이 아직 안 생김 |
+| PhaseCoder 6M | 4 PAPER-FAITHFUL (RAW) | 해당 없음 | 재실행 없음 |
+| PhaseCoder 1.5M, 저자 checkpoint | BLOCKED (미공개) | — | — |
+| PhaseCoder 1.5M, 우리 재학습 | 1 ARCHITECTURE IMPLEMENTED | Gate 1·2 통과. Gate 3은 **고정 배열 하나만** 학습됨 | 원인 범위를 좁힘: 여러 배열 형태를 처음부터 배우지 못함 (아래) |
+| PhaseCoder LLM, 공식 Gemma | 1 ARCHITECTURE IMPLEMENTED (무작위 작은 Gemma3n, 가중치 없음) | 실제 학습 불가 (licence 403) | 논문 연결 방식 확정, licence 받는 날 쓸 명령 준비 |
+| PhaseCoder LLM, Granite 대체 | 학습한 참고 실험, **IMPLEMENTATION COMPLETE 아님** | T1만 공간 정보 사용 | 대조 실험: T2·T4는 공간 정보를 쓰지 않음 |
+
+- 8개 모델 중 IMPLEMENTATION COMPLETE 이상인 것은 7개입니다. PhaseCoder는 6M 구성요소만 해당합니다. PhaseCoder 1.5M, Gemma 전체 시스템, SPATEX fixed-4는 아직 학습이 검증되지 않았습니다.
+- 사전 등록 시각이 실제 기록 시각과 다르게 적힌 블록 3개가 있습니다(SPATEX 19:03 → 실제 18:53, PLLM 18:58 → 18:53, LS-EEND 19:12 → 18:57). 모두 실행 전에 기록됐고, 바로 뒤에 정정 줄을 붙였습니다.
+
+### PhaseCoder 1.5M — 학습 실패 원인 분석 (Gate 1–3)
+
+- **Gate 1 (구조): 통과.**
+  - 파라미터는 1,533,253개(6M은 6,138,437개)이고, 두 모델은 head 수(2 vs 4)와 block 수(2 vs 5)만 다릅니다.
+  - C = 3..8 모두에서 shape가 맞고 값이 유한합니다.
+  - 45개 파라미터 텐서 전부에 gradient가 전달되고, AdamW step 1회 뒤 모두 바뀝니다.
+- **마이크 embedding 배치(`jnp.repeat` vs `jnp.tile`):**
+  - 공개 코드 `phasecoder_model.py:230-237`은 patch p를 채널 p mod C에 대응시키는데, `:225-226`의 `jnp.repeat`는 그 patch에 마이크 ⌊p/33⌋의 embedding을 붙입니다.
+  - 그래서 C = 3..8에서 자기 채널의 마이크 embedding을 받는 patch가 33/27/20/17/14/15 %뿐입니다. 기하학적으로 어긋난 배치입니다.
+  - 그래도 저자가 학습에 쓴 배치는 이것입니다. 공개 6M은 우리 합성 검증셋에서 `repeat`로 27.1° / 64.6 %, `tile`로 55.1° / 15.1 %입니다.
+  - **실패 원인은 아닙니다.** 배열 형태가 무작위일 때 `tile`도 `repeat`과 똑같이 실패합니다.
+- **Gate 2 (데이터): 통과.**
+  - 특징은 공식 함수와 같습니다(크기 상대오차 2e-7, 위상 4e-4 rad).
+  - 레벨 중앙값은 −30 dBFS이고, '음원 없음' 레이블은 버린 예시(5.2 %)에만 붙습니다.
+  - 학습·검증 사이에 방, 화자, ESC clip 겹침이 없습니다.
+  - 공개 6M은 무작위 배열 81.6 %, 원형 배열 97.3 %로 같은 데이터에서 위치를 잡습니다.
+- **Gate 3 (작은 학습셋):**
+  - 첫 설계에는 누출이 있었습니다. 같은 조각을 반복해 썼기 때문에 채널을 모두 같게 만든 대조군도 100 %를 맞혔습니다. 그래서 설계를 폐기하고, 누출 없는 설계(무반향, 예시마다 다른 조각, 학습에 안 쓴 조각으로 평가)로 바꿨습니다.
+  - **배열 형태 하나로 고정:** 3–6k step 정체 뒤 학습됩니다. 8k step에서 학습에 안 쓴 조각의 Acc@10은 seed별로 47 / 91 / 90 %(등록 loss), 방위각 손실만 쓰면 95 / 40 / 93 %입니다. 학습률 1e-3에서는 한 클래스로 붕괴했습니다.
+  - **예시마다 무작위 배열(Gate 3d):** 모든 조건이 무작위 수준(Acc@10 3–8 %)에 머뭅니다. 시험한 조건은 `repeat`·`tile` × 등록 loss·방위각 손실만, 6M 구조를 처음부터 학습, 고정 무작위 배열 8개, embedding 5배, `tile` 30,000 step입니다. 좌표를 바꿔 넣는 대조군에서도 배열 정보를 쓰는 흔적이 없습니다.
+- **원인 판단:** 파이프라인 버그가 아니라 서로 다른 배열 형태 사이에서 일반화하는 것을 처음부터 배우지 못하는 문제입니다.
+  - 논문도 Small 모델이 "마이크 불변 입력을 제대로 다루지 못했다"고 적었습니다.
+  - 아직 섞여 있는 두 요인이 있습니다. 음원 위치가 격자 위인지 연속인지, 배열이 규칙적인 원형인지 무작위인지입니다.
+  - 다음 실험은 이 둘을 분리하는 Gate 3e(GPU 약 12분)이고, 그다음 배열 다양성을 점차 늘리는 curriculum 진단입니다. Gate 4는 실행 전에 등록해 두었고, 디스크 때문에 실행하지 못했습니다.
+- **다시 시작할 명령:** `.artifacts/outputs/phasecoder-1p5m-retrain-20261202/gates/NEXT-COMMANDS.txt`에 순서대로 있습니다(사본: `evidence/inputs/phasecoder-1p5m-gates-20261202/`).
+- **GPU:** 단독 lease로 여러 번 썼고, 결과 파일은 388 KB입니다.
+
+### PhaseCoder Gemma 전체 시스템
+
+- **논문 확정 사항** (v2 tex L300–311, L649–671, L673–1059, 그림 범례, 발표 자막):
+  - 모델은 `gemma-3n-e4b-it`이고 revision은 명시되지 않았습니다.
+  - 학습하는 부분: 디코더 LoRA, 처음부터 학습하는 공간 projector.
+  - 고정하는 부분: Gemma 본체, USM 오디오 encoder와 projection, 텍스트 embedding, PhaseCoder.
+  - token 순서: [BSA][공간 188][ESA][BoA][오디오 188][EoA]. BSA/ESA는 쓰이지 않는 어휘 항목을 씁니다.
+  - loss는 답 token에만 걸리고, 5단계 curriculum은 데이터 구성과 학습률만 바꿉니다.
+  - 명시되지 않은 것: revision, attention mask, chat template 위치, BSA/ESA id, LoRA 대상 목록, padding.
+- **공식 자산:** 저장소 HEAD 7db2e47c 그대로이고, Hugging Face에 0건, arXiv는 v1/v2뿐입니다. 비공식 제3자 재현 저장소(Daniellb12/PhaseCoder)가 하나 있지만 공식이 아닙니다.
+- **접근:** 18:49 재확인에서도 Gemma 4종 모두 HTTP 403이었습니다. token은 유효합니다. 우회하지 않았습니다.
+- **구조 구현:** 무작위로 초기화한 작은 Gemma3n(라이브러리 config 클래스로 직접 생성, gated config 다운로드 없음)에 실제 PhaseCoder-6M token과 실제 오디오를 넣어 확인했습니다(`scripts/pllm_gemma3n.py`).
+  - shape, mask, LoRA와 projector에만 gradient가 가는지, 답 token만의 loss, 공간 token이 logit을 바꾸는지를 모두 확인했습니다.
+  - transformers 4.55의 오디오 입력 crash는 프로세스 안에서 패치했습니다(수치 변화 없음).
+  - 왼쪽 padding을 쓰면 NaN이 나서 batch 1로 둡니다(논문과 같음).
+  - KV를 공유하는 층의 k/v LoRA는 학습되지 않는다는 것을 발견했습니다(E4B 245개 모듈 중 30개).
+- **licence 받는 날 쓸 명령:** `scripts/gemma_when_licensed.sh check | download <sha> | smoke | train | eval`.
+- **자원 예상:**
+  - E4B bf16은 GPU 메모리 약 15.8 GiB, per-layer embedding을 CPU로 옮기면 약 11.4 GiB로 EXCLUSIVE lease에서만 됩니다.
+  - 다운로드에 15.7 GB가 필요합니다.
+  - 학습은 축소 규모 약 5.1 GPU-h, 논문 규모 약 28 GPU-h, 평가 약 2.8 GPU-h입니다.
+- **Granite 대체 모델 대조 실험** (등록 후 실행, 합성 데이터 과제당 128개, 채점기 A·B 7e-14 이내 일치):
+
+  | 조건 | T1 방위각 | T2 정확도 | T4 정확도 | 두 화자 분리 r |
+  |---|---|---|---|---|
+  | 원래 SFT | 19.7° | 55.5 % | 51.6 % | 0.65 |
+  | 공간 token 0 | 88.3° | 50.8 % | 39.8 % | −0.07 |
+  | 장면 사이 섞기 | 85.0° | 57.8 % | 50.0 % | 0.03 |
+  | 배열 +90° 회전 (회전한 정답 기준) | 21.0° | 50.8 % | — | 0.69 |
+
+  - 위치(T1)는 공간 정보를 씁니다. 회전하면 답도 따라 움직입니다.
+  - T2·T4는 공간 정보를 쓰지 않습니다. 그래서 지시 14절 기준으로 완료가 아닙니다.
+  - 정답 누출 점검은 통과했습니다. T1·T3 prompt에 숫자가 없고, mono 입력은 채널 평균입니다.
+  - RSL2019 WER은 "pseudo-reference WER(참고 지표, 논문과 비교 불가)"로 다시 표시했습니다.
+  - GPU 24분.
+
+### SPATEX fixed-4 — 학습 경로 검증 (Gate 2b, 3)
+
+- **구조:** fixed-4와 variable-array는 같은 network입니다(`model_params` 동일). fixed-4가 다른 점은 4 cm 간격 4마이크 선형 배열, 센서 위치 오차 없음, 8슬롯 padding, epoch 99와 그 밖의 실행 설정뿐입니다.
+- **학습 요소 대조:** loss, 목표 신호 정렬, RIR·SIR, DOA gate, Adam과 plateau schedule, GradScaler, resume을 코드와 대조했습니다(file:line은 `evidence/inputs/spatex-fixed4-gates-20261202.json`).
+- **정정:** `train.py:740`이 epoch 0부터 `epochs`까지 포함하므로 논문 학습량은 100 epoch = 1,000,000 장면 = 125,000 step입니다. 우리 750 step은 0.60 %입니다.
+- **Gate 2b: 통과.** optimizer step 2회 동안 overlay 경로와 수정하지 않은 공식 경로가 비트 단위로 같습니다. 파라미터 749개, Adam 상태 2,211개, loss, GradScaler 모두 CPU fp32와 GPU AMP에서 확인했습니다.
+- **Gate 3 (학습 장면 16개, 1,896 step, GPU 25분씩 3번): 미통과.**
+  - loss 0.4915 → 0.1503, 학습 장면 SI-SNRi −7.3 → +9.11 dB로 좋아졌습니다.
+  - 하지만 목표 방향을 간섭원 쪽으로 바꿨을 때 간섭원을 꺼내는 경우는 3/16에 그쳤습니다(기준 12/16).
+  - 방향을 바꾸면 목표 화자를 억누르는 효과는 14.1 → 26.3 dB로 커졌지만, 출력을 간섭원으로 넘기지는 못합니다.
+  - 공개 85.pt는 같은 시험에서 15/16이므로 시험 자체는 유효합니다.
+  - 네 번째 연장은 디스크 하한 때문에 GPU를 잡기 전에 철회했습니다. 학습 상태는 `gate3_state.pt`(55.7 MB)로 남겨 두었습니다.
+- **Gate 5 (준비만 함):**
+  - 약 226 GPU-h(9.4일), checkpoint 5.6 GB가 필요합니다.
+  - epoch 하나가 약 2.26시간이라 GPU 30분 규칙과 맞지 않습니다. GPU를 이 학습에만 맡기거나, epoch 중간에 checkpoint를 저장하는 장치(설계와 동등성 점검 E1–E4는 기록함)가 필요합니다. 둘 다 사용자 결정입니다.
+- **variable-array:** 다시 돌리지 않았고 허용오차도 바꾸지 않았습니다.
+
+### Nemotron — 패치와 원본 차이, 불일치 원인
+
+- **패치와 원본 차이 표:** `evidence/inputs/nemotron-patch-diff-table-20261202.json`, `.md`.
+  - 수식은 두 곳만 다시 썼습니다(STFT를 같은 torch 연산으로 재구성, |X|²를 batch 행 단위로 계산). 비교한 모든 곳에서 값이 같습니다.
+  - 바뀐 것은 메모리 할당뿐입니다. NOTSOFAR-1 최대 9.06 → 6.09 GiB이고, AMI card batch는 패치 13.9 GiB, 원본 약 21.4 GiB입니다.
+  - 그 밖의 STFT 입출력, padding, batch 구성, precision, posterior, RTTM, DER/SCA는 같습니다.
+- **원본과 직접 비교해 비트 동일한 범위:** NOTSOFAR-1 SC 160개 전체(두 환경 모두), AMI [12,16)와 AliMeeting [17,20) 마지막 sub-batch, 패치의 분할 loop, cu12 AMI·AliMeeting(특징 수준).
+- **검증하지 못한 범위:** AMI [0,12)와 AliMeeting [0,17) 첫 sub-batch. 원본으로 돌리려면 22 GB 이상 GPU가 필요합니다.
+- **불일치 원인:**
+  - 화자 수 정의는 카드 채점기(`der.py:221-241`)와 같고, 우리 SCA는 공식 스크립트가 직접 기록한 값과 12조건 모두에서 같습니다.
+  - streaming 설정과 입력 채널은 카드 그대로입니다.
+  - AliMeeting Near와 NOTSOFAR-1 MHM headset 혼합은 공식 데이터 준비 스크립트에 없어서 우리가 직접 만든 입력입니다. AliMeeting Near의 화자 수 오류는 이 입력 때문이고, threshold에서 97 bf16 단위나 떨어져 있어 부동소수점 효과가 아닙니다.
+  - AliMeeting Far 0.64 s B는 부동소수점 효과입니다.
+  - 두 환경 A·B는 threshold 근처 반올림이 아니라 streaming 상태를 거치며 갈라집니다.
+- **dither 대조 실험(등록 후 1회, 17.6 GPU-min):** AMI SDM 0.32 s에 들리지 않는 1-LSB dither를 넣으니 DER이 13.07 / 13.33 / 15.10이었습니다. 등록 규칙에 따라 INCONCLUSIVE입니다. 카드 값 12.95는 이 범위보다 0.118 낮습니다. 이 조건은 아주 작은 입력 변화로도 DER이 2점까지 움직입니다. 상태는 바꾸지 않았습니다.
+
+### LS-EEND — 오류 위치 분석 (CPU)
+
+- **IB4002 (DER 70.3 %, dev 오류의 16.2 %):**
+  - 첫 30초부터 출력 하나가 화자 4명을 모두 맡습니다. block 경계보다 앞이라 경계 효과가 아닙니다.
+  - 원인은 encoder 단계에 이미 있습니다. 화자 평균 embedding의 cosine이 0.88–0.99로, 같은 네 사람이 나오는 IB4001(0.05–0.29)과 대조됩니다.
+  - IB4002는 34개 회의 중 headset 혼합 잡음이 가장 심합니다(음성 대 침묵 7.5 dB).
+  - AMI가 문서로 공개한 IB4002 채널 매핑 오류는 화자 이름만 바꾸므로 DER에는 영향이 없습니다.
+- **block 경계와 streaming 상태:** 영향이 없습니다(경계 안 위치별 DER 20.0–22.5).
+- **시간 정렬:** 오디오와 reference 정렬이 맞습니다. 채점 hypothesis가 40–50 ms 늦은 것은 공식 채점기(`metrics.py:69`) 동작이라 그대로 둡니다.
+- **look-ahead:** 9 frame으로 논문 식과 같습니다.
+- **오류가 몰리는 곳:** 긴 침묵 직후, 늦게 등장하는 화자, 0.5초 미만 발화, Idiap 회의입니다.
+- **결론:** 공식 구현 오류가 없어 결과(eval 20.993 / dev 21.451)를 유지합니다.
+
+### 결정이 필요한 것
+
+1. **RECOVER-16 N02 probe-2 (긴급):** 01:05부터 녹음이 멈추지 않고 있습니다(rig.py pid 512249, recover16.service).
+   - 디스크는 23:55경 가득 찹니다.
+   - service가 계속 실행 중이라 recover16.timer에 다음 실행 예약이 없습니다. 그래서 N03(12-03 01:00)이 아예 시작되지 않을 수 있습니다.
+   - 녹음 중지 또는 probe-2 이동·삭제를 승인해 주시면, PhaseCoder 1.5M Gate 3e부터 바로 이어서 진행합니다.
+2. **Gemma licence 수락**, 그리고 token에 gated repo 읽기 권한이 있는지 확인. 디스크 15.7 GB도 필요합니다.
+3. **SPATEX fixed-4 전체 학습:** GPU를 약 9.4일 이 학습에만 맡길지, epoch 중간 checkpoint 장치를 만들지 정해 주세요.
+4. **지워도 되는 후보(다시 만들 수 있음, 지우지 않음):** PhaseCoder 1.5M v1 RIR ring 826 MB, SPATEX fixed-4 epoch 0 checkpoint. 둘을 합쳐도 녹음 약 15분 분량이라 근본 해결은 아닙니다.
+
+---
 
 ## 10시간 지시 결과 (2026-12-02 10:00–20:00 KST, 시작 commit dcfa171c6)
 
