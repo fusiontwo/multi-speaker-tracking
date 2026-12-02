@@ -35,7 +35,7 @@
 | PhaseCoder 1.5M, 저자 checkpoint | INCOMPLETE | BLOCKED (미공개) | — | — | 0 |
 | PhaseCoder 1.5M, 독립 재학습 | INCOMPLETE (학습 안 함) | INCOMPLETE (모델이 위치를 배우지 못함) | **새로 학습 103k step + 사전 등록 평가** | RSL dev 96.84° / 3.10 % (논문 22.12° / 28.03 %) | 3.77 |
 | PhaseCoder LLM, 공식 (Gemma) | INCOMPLETE | BLOCKED (Gemma licence 미수락, HTTP 403; 우회 안 함) | — | — | 0 |
-| PhaseCoder LLM, 대체 LLM (Granite Speech 2B) | 없음 | 학습·평가 진행 중 | **새로 학습 2,036 step + 평가** | 평가 진행 중 | 약 3 |
+| PhaseCoder LLM, 대체 LLM (Granite Speech 2B) | 없음 | C 축소 규모 완료, 논문 수치 재현 안 됨 | **새로 학습 2,036 step + 평가 4개** | 합성 T1 방위각 19.5° (논문 4.75°), T2 55.3 % (76.8 %); 공간 token 없는 Base는 위치 출력 0.4–3.6 % | 5.02 |
 
 - **A (STRICT):** READY 4/8, Strict PASS 35/149 그대로입니다. 판정 코드, `master_evaluation.csv`, 승인 범위, freeze 파일, binding은 바꾸지 않았습니다. Nemotron은 Strict 라운드를 열지 않았습니다(아래 Nemotron 절). 새로 STRICT READY가 된 모델은 없습니다.
 - **B (PAPER-FAITHFUL):** 이전과 같습니다. 7개 모델과 PhaseCoder 6M RAW입니다. SPATEX는 별도 paper-faithful 허용오차 프로토콜로 조건별 판정을 더했습니다. 이 프로토콜은 결과를 안 뒤에 정한 사후 기준이고, 그 사실을 공개합니다.
@@ -113,7 +113,38 @@
   - "baseline"은 공개 모델(speech LoRA 병합)에 같은 prompt를 주되 공간 token은 넣지 않은 것입니다. 논문의 "Gemma (Baseline)" 행에 해당합니다. "SFT"는 등록 checkpoint에 공간 token을 넣은 것입니다.
   - 지표: 과제 1·3 위치 MAE(방위각·고도·거리), coverage, 화자 수 정확도, 0명 장면의 none 비율, 과제 2 정확도, 과제 3·4 WER, RTF, 최대 VRAM.
   - 채점기 A(jiwer)와 독립 채점기 B를 함께 씁니다.
-- **결과:** 평가 진행 중(학습 완료 후 자동 시작, 합성 test의 SFT부터). 끝나면 이 자리에 채웁니다.
+- **학습:** 2,036 step을 모두 마쳤습니다(16:31). 검증 loss(전체)는 7.011에서 단계 1–5 뒤 1.372 / 1.091 / 0.373 / 0.242 / 0.247로 내려갔습니다. 평가한 모델은 등록 규칙대로 5단계 끝 checkpoint입니다.
+- **평가:** 4개 모두 실행했습니다(SFT·baseline × 합성·RSL2019, 16:31–18:25). 디스크 하한 전에 끝났습니다. 채점기 A와 독립 채점기 B가 모든 값에서 같습니다(최대 차이 2.8e-14).
+
+  "SFT"는 학습한 대체 시스템이고 논문의 Gemma SFT 행과 비교합니다. "Base"는 학습 전 대체 모델이고 논문의 Gemma Baseline 행과 비교합니다. Base 행은 SFT 성능이 아닙니다. 괄호 안이 논문 값입니다.
+
+  | 세트 | 행 | T1 MAE 방위각 / 고도 / 거리 | T2 정확도 | T3 WER 평균 / 중앙값 | T3 MAE 방위각 / 고도 / 거리 | T4 정확도(우리 정의) | T4 WER 평균 / 중앙값 |
+  |---|---|---|---|---|---|---|---|
+  | 합성 | SFT | 19.5° / 8.6° / 1.08 m (4.75 / 3.15 / 0.75) | 55.3 % (76.8) | 14.3 / 3.6 (10.6 / 0.0) | 13.8° / 7.2° / 1.07 m (5.25 / 3.32 / 0.73) | 50.4 % (44.9) | 73.7 / 97.1 (8.8 / 0.0) |
+  | 합성 | Base | 111.5° / 30.9° / 2.08 m (74.3 / 83.9 / 1.45) | 1.8 % (48.4) | 15.0 / 2.9 (6.4 / 0.0) | 92.7° / 85.6° / 2.19 m | 47.7 % (39.7) | 102.5 / 100 (23.7 / 8.3) |
+  | RSL2019 | SFT | 52.9° / 8.2° / 1.11 m (11.9 / 8.7 / 1.28) | 48.1 % (73.8) | 57.0 / 54.5 (51.8 / 42.9) | 45.9° / 6.9° / 1.16 m (20.1 / 10.1 / 1.51) | 35.4 % (52.7) | 98.0 / 100 (48.4 / 42.9) |
+  | RSL2019 | Base | 93.9° / 57.7° / 0.51 m (91.7 / 66.2 / 1.05) | 1.4 % (53.9) | 56.6 / 53.3 (30.6 / 16.7) | 100.6° / 82.4° / 1.33 m (90.1 / 13.5 / 1.32) | 40.6 % (38.1) | 149.8 / 142.9 (42.9 / 35.4) |
+
+  - **해석:** 학습한 대체 시스템은 답 형식과 위치 일부를 배웠지만 논문 수치는 재현하지 못했습니다.
+    - 공간 token이 없는 Base는 공간 지시를 무시합니다. 위치를 낸 비율이 0.4–3.6 %이고, T2에 예/아니오로 답한 것은 512개 중 11–13개뿐입니다.
+    - SFT 합성 T1의 방위각을 최적 배정으로 다시 맞추면 16.6°, Acc@10 60.5 %입니다. 답 형식 자체의 하한은 2.49° / 2.56° / 0.135 m입니다.
+  - **논문 0.10 이내인 셀:** Base RSL T3 거리(1.333 vs 1.32 m) 하나뿐입니다. Base가 위치를 낸 비율이 3.6 %라 우연으로 봅니다.
+  - **화자 수와 '음원 없음' 처리(SFT):**
+    - 합성 T1: coverage 98.1 %, 화자 수 정답 95.5 %, 0명 장면 12개 모두 "none", 놓친 칸 19개·오경보 4개. T4 "none" 대상은 95.8 % 정답.
+    - RSL T1: coverage 66.6 %, 화자 수 정답 40.6 %. 두 녹음 중 하나만 답하는 경우가 많습니다(놓친 칸 330개). 최적 배정으로 보면 방위각 26.1°, 등록된 시간순 읽기로는 52.9°입니다. 0명 장면 10/10 "none".
+  - **T4:** 합성 SFT에서 화자 대상 393개 중 96개를 "none"으로 답했고, 나머지도 대부분 다른 화자를 골랐습니다. T4 정확도는 논문에 정의가 없어 우리가 정했습니다.
+  - **RSL WER:** 대체 정답(DiCoW 합의 전사, Gemini·TIMIT 문장 없음)으로 채점해 잡음이 있습니다. 두 행에 똑같이 작용합니다.
+  - **비용:**
+    - 공간 token 단계 RTF 0.005(30 s 장면당 0.14 s).
+    - LLM 단계 batch 16: SFT RTF 0.030(합성) / 0.086(RSL), Base 0.110 / 0.292. 단일 stream 0.09–0.23.
+    - 최대 VRAM: 학습 6.62 GiB, 평가 10.46 GiB(할당) / 10.87 GiB(예약). 모두 11 GiB 한도 안입니다.
+  - **GPU:** lease 5.02시간(학습 2.35, 평가 1.90, smoke와 공간 token 추출 0.59 L, 0.17 S). 디스크 6.88 GB(한도 7 GB).
+- **상태:** 공식 시스템("PhaseCoder full LLM system")은 **BLOCKED**입니다. 대체 시스템은 **축소 규모 IMPLEMENTATION COMPLETE**이고, 논문 수치는 재현되지 않았습니다.
+- **기록:** `evidence/inputs/phasecoder-llm-20261202.json`, `research_baseline/paper_faithful/phasecoder_llm_20261202.csv`(132행. 재현하지 않은 논문 행 PhaseCoder, Gemma 2-stage, Gemini, Random도 빈 값으로 포함), PROTOCOL.md "Outcome 18:26", 스크립트 사본 `recipes/phasecoder_llm_20261202/`.
+- **재실행:** `.artifacts/outputs/phasecoder-llm-20261202/`에서 실행합니다.
+  - 학습·재개: `setsid nohup bash scripts/run_train.sh >> logs/train-driver.log 2>&1 < /dev/null &`
+  - 평가: `bash scripts/run_eval.sh sft:test baseline:test sft:rsl baseline:rsl`
+  - 채점: `cd scripts && for s in test rsl; do ../../../env/dixtral/bin/python -I -B pllm_score.py $s baseline sft && python3 -I -B pllm_score_independent.py $s baseline sft; done && python3 -I -B pllm_record.py`
 
 ### SPATEX fixed-4 — 저자 checkpoint(BLOCKED)와 독립 축소 재학습(새로 학습·평가)
 
@@ -213,7 +244,8 @@
   | SPATEX dITD 진단 | S | 0.17 | 1.19 GiB |
   | SPATEX fixed-4 재학습·평가 | L(+EXCLUSIVE 2.3분) | 2.7 | 8.55 GiB(할당) |
   | PhaseCoder 1.5M 재학습·진단 | S | 3.77 | 1.60 GiB |
-  | PhaseCoder 대체 LLM 학습·평가 | L | 약 3 (집계 중) | 6.6 GiB(학습) |
+  | PhaseCoder 대체 LLM 학습·평가 | L(+S 0.17) | 5.02 | 10.46 GiB(평가), 6.62 GiB(학습) |
+  | **합계** (lease 시간의 합; L과 S는 동시에 쓰였으므로 벽시계 시간보다 큼) | | **12.0** | |
 
 - **RAM 경보(10:18):** MemAvailable이 6.7 GiB로 떨어졌습니다. 원인은 PhaseCoder 1.5M의 RIR 생성기 6 worker와 LS-EEND 추론 4개 동시 실행이었습니다. 우리 RIR 생성 프로세스를 멈춰 24.7 GiB로 회복했고, 이후 RIR 생성기는 ≤ 8 GB·3 worker·image order 100, LS-EEND는 동시 2개 이하로 제한했습니다. 잃은 데이터는 없습니다(생성 중이던 RIR만 버림).
 - **60분 규칙 초과:** SPATEX fixed-4 epoch 0가 GPU를 다른 작업과 나눠 쓰는 바람에 L lease를 75분 잡았습니다. 공식 trainer가 epoch 끝에서만 checkpoint를 쓰기 때문입니다. 공개했고, 이후 epoch 수를 2로 줄였습니다(검증 값을 보기 전, lease 시간만으로 결정).
