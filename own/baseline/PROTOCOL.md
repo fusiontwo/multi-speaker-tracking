@@ -1853,3 +1853,147 @@ recheck 02:44-02:55, diagnostic and representatives 05:48-05:51); no guard fired
   0.32 (A -0.124, B -0.153); SCA/MAE equal to the card in both stacks for 15 of 24. DIHARD III and CALLHOME Part 2 not run (paid
   LDC audio). Strict: unchanged (criteria, tolerances, verdict code, master_evaluation.csv and frozen files untouched; the card
   command still cannot run unmodified on 16 GB, and the patched route is a compatibility patch, not the unmodified official path).
+
+## Registered 2026-12-02 10:10 KST: Nemotron patch equivalence vs unmodified default path (NEM), before any of its runs
+User decision (10-hour directive 2026-12-02, via the coordinator): the Nemotron 16 GB memory compatibility patch is approved on the
+condition that it is shown to keep the official model's math, checkpoint, inputs, batch composition and outputs; Strict may be
+pursued only if the patched route is an equivalent execution path under the EXISTING Strict criteria. This entry changes no
+criterion, tolerance, verdict code, master_evaluation.csv row or frozen file, and runs no approval machinery.
+1. What the earlier comparisons compared (read from the 05:53 Outcome and the stored check/run records, before this entry):
+   - "feature check 10/10": per stack x channel (cu13/cu12 x NOTSOFAR-1 SC, AMI SDM, AMI MHM, AliMeeting Far, Near). Only NOTSOFAR-1
+     SC (160 recordings) compared the patch with the UNMODIFIED official default path (official_card, max_batch_dur 36000; batches
+     never split there, so the patch's split code did not run). AMI/AliMeeting compared lean_card with the UNMODIFIED official path
+     at max_batch_dur=3000 (different sub-batch composition, per-recording features equal) and lean_3000 with official_3000; only in
+     cu12 also with the stored 2026-11-28 unified-memory features of the unmodified default path (official code + unified-memory
+     allocator). cu13 AMI/AliMeeting has no unmodified-default reference at all.
+   - "end to end 31/31": the 32 patched end-to-end runs (card arguments, max_batch_dur default 36000) against the STORED
+     max_batch_dur=3000 runs of the unmodified code (Track B / paper-faithful records), predictions.pt and RTTMs; the 32nd (cu12
+     AliMeeting Near 30.4) against today's Track-B call. No end-to-end comparison with the unmodified default path exists for any
+     condition; no NOTSOFAR-1 run was ever made with the patch end to end.
+2. New GPU comparison (tools/nemotron_equivalence_20261202.py sha256 f31758d7..., queue recipes/nemotron_equivalence_20261202_gpu.sh
+   sha256 ccd28f1a..., patch tools/nemotron_lean_frontend.py v3 sha256 9483387f... unchanged): per case and stack, two runs of the
+   official e2e_diarize_speech.py with the SAME argument list, manifest and environment, MODE=default (unmodified official code) and
+   MODE=patch (NEMOTRON_LEAN=1). A passive observer in both modes (sitecustomize hook; changes no value) records per test batch the
+   SHA-256 of every recording's features as the model receives them (valid frames and whole padded row), torch.stft call count
+   (official featurizer > 0, patch = 0), the featurizer forward bound on the INSTANCE (NeMo binds self.forward = no_grad(forward) in
+   features.py:429), the process_signal/test_batch implementations that ran, the device of the audio at process_signal, sub-batch
+   boundaries and peak GPU memory; the patch's own spy (lean counters) is recorded too. Cases (unmodified path fits in 16 GB):
+   - nsf-sc-30.4, nsf-sc-1.04: NOTSOFAR-1 SC, the card's literal command (stored 2026-11-29 card-default runs' commands), whole set.
+   - sdm-sub4-30.4, sdm-sub4-0.32: AMI SDM, card arguments (max_batch_dur removed -> 36000), recordings EN2002b, TS3003a, ES2004a,
+     IS1009a = the card composition's last sub-batch [12,16) of the full condition (same feature tensor as in the full card run).
+   - ali-far-sub3-30.4: AliMeeting Far, card arguments, R8006_M8012, R8008_M8017, R8005_M8009 = last sub-batch [17,20).
+   - sdm-3000-30.4: AMI SDM whole set with max_batch_dur=3000 in BOTH modes: exercises the patched oom_safe_feature_extraction
+     (split path) against the official one end to end (not the card value; a code-path check only).
+   Order: cu13 then cu12, each case default then patch (all 12 pairs; ~25-30 min GPU). EXCLUSIVE lease per step
+   (flock large-gpu.lock flock dicow-second-gpu.lock nice -n 10 taskset -c 12-15), MemAvailable >= 12 GiB and disk >= 20 GB to
+   start, guards MemAvailable >= 10 GiB and swap growth <= 1 GiB, PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True in both modes.
+   Posteriors are written to /dev/shm by the official script and stored losslessly as predictions.pt.zst (disk budget <= 1 GB).
+3. Criterion per pair, fixed now: EQUIVALENT iff (a) every recording's features are bitwise equal (valid frames and padded rows,
+   same order, lengths, dtypes, batch shapes), (b) predictions and RTTMs identical (tools/nemo_compare_runs.py), (c) the NeMo scorer's
+   DER/SCA/MAE (recipes/nemo_score.py) bitwise equal, and (d) the spy proves the default run executed only official code (torch.stft
+   calls > 0, no lean function, audio on cuda) and the patch run executed the patch (lean featurizer bound on the instance, lean_stft
+   = lean_power_sum = featurizer calls, official featurizer calls 0, torch.stft calls 0, test_batch 1, audio on cpu at
+   process_signal). Full-set default runs are also compared with the stored runs of the same command (observer passivity). Links:
+   default-run features vs the 02:xx check's lean_card/official_3000/official_card hashes for the same recordings. One attempt each;
+   a failure (OOM, guard) is recorded and not retried. Whatever the outcome, the cu13 AMI/AliMeeting FIRST card sub-batch
+   ([0,12) / [0,17), ~21 GiB unmodified) stays without an unmodified-default reference on this GPU; that limitation is reported.
+4. Code diff: the patched functions against the official NeMo 9b3fd80 bodies (test_batch, process_signal, oom_safe_feature_extraction,
+   FilterbankFeatures.forward/stft, torch.stft internals), each change classified as allocation/lifetime/device-placement only or
+   possibly value-changing (STFT, padding, feature order, batch composition, precision/dtype, posterior, RTTM, scorer).
+5. Mismatching conditions (DER outside 0.10 of the card in either stack, or SCA/MAE not equal to the card): cause analysis on
+   EXISTING outputs only (A/B stacks, torch 2.8.0 runs, independent re-implementation runs, repeat/dither/postprocessing/count
+   evidence); no re-run of the 24 conditions. Any targeted GPU re-run is registered by an amendment before it runs. Joint DER+SCA
+   counts per stack and in both stacks, computed from the registered paper-faithful records (no environment chosen after the fact).
+6. Decision basis for Strict equivalence (report to the coordinator; no approval procedure, no verdict-code change). Outputs:
+   .artifacts/outputs/nemotron-equivalence-20261202/, evidence/inputs/nemotron-equivalence-20261202.json, Outcome block here.
+
+## Registered 2026-12-02 10:15 KST: LS-EEND residual-gap analysis (LSE stream), two input/reader diagnostics before any run
+Scope: find whether an officially grounded difference explains the paper-faithful residual (S=5: eval 20.993 vs 20.76, +0.233;
+dev 21.451 vs 20.97, +0.481). Registered evaluator unchanged (metrics.py gen_ref, 10 ms, collar 0, median 1); the 100 ms
+preliminary_DER is never adopted; S=4/5/8 paper-faithful runs are not repeated. A result can change only through a separate fix
+registration that cites a new officially grounded error. Record: evidence/inputs/lseend-gap-20261202.json; outputs
+.artifacts/outputs/lseend-gap-20261202/; script recipes/lseend_gap_20261202.py.
+Facts measured before this registration (no inference; in-memory PCM, no 8 kHz file written):
+- Our SoX is Ubuntu noble 14.4.2+git20190427-4build4. Its upstream tarball is byte-identical to the sox-14.4.2 release tarball
+  (sha256 81a6956d...); the 30 Debian patches touch rate/dither numerics nowhere (effects_i_dsp.c malloc->calloc + NULL check,
+  fft4g.c size guards). A SoX 14.4.2 built here from the release tarball gives PCM identical to our files on 34/34 meetings;
+  the Kaldi s5c chain (`sox f -t wav - remix 1 | sox -R -t wav - -c 1 -b 16 -t wav - rate 8000`) is identical on 34/34 full
+  meetings (previously a 2 s excerpt). SoX -V3 chain for all builds: input -> rate -> dither -> output.
+- The lineage pins no SoX version: Hitachi tools/Makefile and environment.yml install none (Kaldi uses the system package).
+  The other code family is SoX 14.4.1 (system package of e.g. Ubuntu 16.04 and CentOS 7); its rate.c was rewritten in 14.4.2
+  ("'Rate' now much faster", ChangeLog). 14.4.1 built here from sox-14.4.1.tar.gz (sha256 9a8c2c6f...) with the same Hitachi
+  command differs from our PCM in 148.8 M of 539.4 M samples (mostly +-1 LSB; RMS 0.19-8.7 LSB per meeting; max 732 LSB).
+- BUT AMI-diarization-setup full history: the per-meeting only_words RTTMs are unchanged since 126863e (2020-12-23); 5a7aeca
+  (2023-10-17) only added concatenated files. Any clone the authors could have used gives our reference.
+Diagnostics (installation A env + tree, S = 5, both splits; reported whatever the values, never replacing a result, never
+selected; the status does not depend on them):
+- D1 "SoX 14.4.1": wav.scp line `<uid> <sox-14.4.1> -R -t wav - -t wav - rate 8000 < <16 kHz Mix-Headset> |` (official
+  kaldi_data pipe branch -> float32 reader); no audio written to disk.
+- D2 "pipe control": wav.scp line `<uid> cat <paper-faithful 8 kHz WAV> |` (same pipe/float32 branch, our SoX 14.4.2 PCM).
+  SoX-version effect = D1 - D2; reader-precision effect (float32 pipe vs float64 file; Kaldi pipe wav.scp is a lineage form) =
+  D2 - paper-faithful. Both reported with miss / false alarm / confusion, oracle-SAD rows and per-meeting values.
+Why only as diagnostics: no official source names a SoX version, so neither family is more official; the numbers bound what an
+unknowable version or reader difference can contribute. Resources: CPU only (`nice -n 10 taskset -c 12-15`), <= 4 processes,
+a process starts only while MemAvailable > 16 GiB; new disk <= 1 GB for this stream (runs ~20 MB each), stop below 20 GB free;
+no GPU.
+
+## Amendment 2026-12-02 10:16 KST to "Registered 2026-12-02 10:10 KST: Nemotron patch equivalence vs unmodified default path (NEM)" (lease grouping only)
+The first pair (cu13 ali-far-sub3-30.4) runs with the per-step queue: default 10:14 (exit 0, 10 s, observer record complete), patch
+waiting. Between the two steps another stream's queued `flock -w 600` step (SPX probe) took the large-gpu lease, so per-step release
+interleaves every run. The remaining 11 pairs run in the registered order with ONE EXCLUSIVE lease hold for the block
+(recipes/nemotron_equivalence_20261202_gpu_block.sh sha256 1f727c68...; same tool, same runs, same guards checked before every run,
+expected <= 30 min; GPU priority of this stream until ~11:15 per the coordinator). Nothing else changes.
+
+## Registered 2026-12-02 10:19 KST: SPATEX fixed-4 INDEPENDENT RETRAIN (reduced scale) with a training compatibility overlay (amends the 02:17 plan and its 03:55 HARDWARE-BLOCKED outcome; nothing trained yet)
+User decision (10-hour directive, 2026-12-02): a training compatibility patch outside the official tree is allowed if it is proven
+numerically equivalent; a reduced-scale retrain is allowed and labelled as such. Measured before this registration (records in
+.artifacts/outputs/spatex-fixed4-retrain-20261202/memprofile and .../equivalence; tools in tools/spatex_fixed4_compat/):
+- OOM cause (official model, micro-batch 1 = one 2-s scene in 8 microphone slots, AMP fp16, exclusive lease, memory history on):
+  every DeFTAN block keeps 2,762 MiB of autograd activations alive (identical for blocks 0-3; 6 blocks -> 16.2 GiB) on top of
+  0.7 GiB for encoder/TAC; the forward dies inside block 4 (5th of 6) at 14.5 GiB allocated. network_DeFTAN2.py:485 (the q/k/v
+  .float() copy, 128 MiB) is only the allocation that crossed the limit. Live memory at the OOM by allocating line:
+  InverseDenseBlock1d conv stacks (:375) 3.06 GiB, co-attention einsum / masked logit aggregation / softmax (:503-508) 3.4 GiB,
+  FeedForward (:536-538) 2.9 GiB, PreNorm LayerNorm (:412) 0.66 GiB, TAC blocks 0.8 GiB, q/k/v casts (:481-496) 1.3 GiB.
+  Shapes: intra attention 1,040 sequences x 126 tokens, inter (co-)attention 1,032 x 127, logits [B,8,129,4,127,127] fp32.
+  Optimizer/gradients are negligible (4.356 M parameters: weights+grads+Adam ~70 MB). Hence: AMP (already on) and gradient
+  accumulation (micro-batch 1 already) cannot help; removing the .float() copies would save < 0.3 GiB per block; a fused
+  SDPA kernel cannot express the microphone-averaged co-attention logits without reformulating the math. The activation memory
+  itself must not be kept -> per-block activation checkpointing.
+- Overlay: tools/spatex_fixed4_compat/overlay.py re-binds, at run time only, DeFTANblock.forward_multichannel so that in a
+  grad-enabled training forward the UNCHANGED official block function runs under torch.utils.checkpoint (non-reentrant,
+  preserve_rng_state=True; recompute in backward). train_overlay.py applies it and runs the official src.training.train via
+  runpy (all official arguments; optional per-process memory fraction; optional clean exit after N checkpointed epochs).
+  The official tree stays byte-identical (git clean at 9d0cd2d5; sha256 checked before/after each step).
+- Equivalence (tools/spatex_fixed4_compat/equivalence.py, same initial weights, same real training items, same RNG seed,
+  dropout active, input cropped to 4,000 samples so that the unpatched model fits): fp32: loss and output bitwise equal,
+  gradients bitwise equal on 708/737 parameter tensors, max per-tensor relative L2 difference 3.4e-7 = the unpatched model's own
+  run-to-run floor (3.6e-7, same 708/737); AMP fp16: loss, output and all 737 gradient tensors bitwise equal.
+  Peak at full size (2-s scene): micro-batch 1 4.83 GiB, micro-batch 2 9.62 GiB allocated (official: > 15.47 GiB).
+- Throughput probe (official trainer through the overlay, L lease, cap 11.0 GiB): micro-batch 1 0.79 s per scene, micro-batch 2
+  0.82 s per scene; segment peak 8.5 GiB allocated / 9.4 GiB reserved (the full validation at eval batch 8 dominates).
+Plan (fixed now):
+- Config: .artifacts/outputs/spatex-fixed4-retrain-20261202/run/config.json (sha256 c9df7ee9...) = configs/spatex_fixed4.json
+  (release) with only: data paths, n_workers 64 -> 3 (loader processes; CPU guard taskset 12-15), gradient_accumulation_steps 8
+  (micro-batch 1 = the release's per-rank batch on 8 GPUs; update = mean of the same 8 per-sample gradients, official option,
+  amendment 03:46). Everything else as released: Adam 5e-4, AMP fp16 (init scale 1024), clip 0.5, train seed 230, validation
+  seed 42, 1,000 dev-clean validation scenes, eval_batch_size 8, fix_lr_epochs 50 (so the LR is the constant 5e-4 throughout).
+- Reduced scale: one release epoch (10,000 scenes) takes ~2.2 h here and a lease segment may hold the GPU <= 60 min, so the epoch
+  is shortened with the OFFICIAL --n_train_items 3599 (3,600 micro-batches = 3,600 freshly simulated scenes = 450 optimizer
+  steps per epoch; scenes are drawn per (seed, epoch, index) as in the release). Exactly 3 epochs (0, 1, 2), fixed now, not
+  extended or shortened because of any validation value; one segment = one process = one epoch + full validation + official
+  checkpoint <epoch>.pt, then exit; next segment resumes with the official --start_epoch. Total 10,800 scenes, 1,350 optimizer
+  steps (release: 99 epochs x 10,000 = 990,000 scenes, 123,750 steps; this is 1.09 %). Driver recipes/spatex_fixed4_retrain_20261202.sh,
+  outputs .artifacts/outputs/spatex-fixed4-retrain-20261202/run. GPU: L lease (large-gpu.lock), per-process cap 0.711 x 15.47 =
+  11.0 GiB, expandable_segments; ~2.7 GPU-hours. Guards: MemAvailable >= 10 GiB and free disk >= 21 GB before each segment.
+- Checkpoint selection (fixed now, release rule): the epoch with the highest validation SI-SNRi (base_metric
+  scale_invariant_signal_noise_ratio_i, 1,000-scene dev-clean validation, seed 42); exact tie -> the later epoch (the release
+  trainer flags the latest epoch equal to the maximum). No test-set number is ever used for selection.
+- Evaluation, once, of the selected checkpoint only: the same official commands as the variable-array runs of 01:42 on the
+  released 1_4ch_fixed set: run_testsets --paper_metrics --detailed (experiment folder = release spatex_fixed4.json byte copy +
+  the selected checkpoint, untracked under experiments/ like spatex_variable), and eval_doa_preservation offsets 0, -5, 5, -10, 10,
+  -15, 15 (--max_n_mics 8, --batch_size 2, the existing 1_4ch_fixed SRP-PHAT label cache of installation A). It needs > 11 GiB at
+  eval batch 8 (12.4 GB board for the variable runs), so it runs under the EXCLUSIVE lease (~30 min). Reported against the paper's
+  fixed-4 cells (Table 3 SI-SNRi 13.22, dIPD 0.627, dITD 4.75; Figure 2 SI-SNRi 13.2384 / DOA drift 2.0696 and cue errors 5/10/15)
+  and per scene against the authors' archived pact_fixed4 export, with absolute differences, steps/data done vs the paper's and
+  the remaining compute. Label: "INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint". It never enters
+  the Strict table or master_evaluation.csv, and the variable-array (85.pt) results are never labelled as the fixed-array model.

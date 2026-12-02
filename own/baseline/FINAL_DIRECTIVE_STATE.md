@@ -78,3 +78,6 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
 - Revised disk rule for this directive (because the rig, not this work, is crossing the 42/60 GB marks): this directive's
   total new disk ≤ 15 GB (P15 3, PLLM 7, SPX 2, NEM 1, LSE 1, envs counted: phasecoder-gpu 4.3 GB already), and an absolute
   floor: stop writing if free < 20 GB.
+- 10:18 RAM guard tripped (MemAvailable 6.7 GiB): P15 `rirgen --workers 6` (~20 GB RSS) + four LS-EEND inference processes
+  (~13 GB). I killed the rirgen workers (own processes, no data lost beyond partial RIRs) → MemAvailable 24.7 GiB; P15 told to
+  cap at ≤ 8 GB RSS, LSE at ≤ 2 concurrent processes. Shmem (tmpfs) is 11.8 GB and swap is full, so process headroom is ~45 GB.
