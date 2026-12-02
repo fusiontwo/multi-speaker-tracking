@@ -148,3 +148,6 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
 - 17:02 guard alert DISK 24 GB (expected: RECOVER-16 probe-2; MemAvailable 39 GiB, GPU 61 C, no kernel errors). Guard re-armed at the
   21 GB disk mark. PLLM eval: sft:test done 16:45 (14 min); baseline:test running (slow: the untuned model writes long transcripts).
   Expected: sft:rsl ~17:45-18:00; baseline:rsl likely blocked by run_eval.sh's 20.5 GB floor (~18:00) -> reported as not run, with its command.
+- 18:11 guard alert DISK 20 GiB (= 21.5 GB; RECOVER-16). PLLM eval: baseline:test done 17:33, sft:rsl done 17:45, baseline:rsl started
+  17:45 (free > 20.5 GB then) and is at T3. Floor watcher bj... : if free < 20.0e9 B before it ends, the baseline:rsl eval is stopped
+  (our 20 GB floor; not relaxed) and reported as partial. Memory 31 GiB available.
